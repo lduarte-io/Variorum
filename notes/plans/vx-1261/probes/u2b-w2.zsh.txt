@@ -1,0 +1,21 @@
+#!/bin/zsh
+# Window 2's driver: the legs in order, each through u2b-leg.zsh; W2.alldone at the end.
+R=<the session scratch>/u2b-leg.zsh
+A=DerivedData/vx1261-u2; V=DerivedData/vx1261-u2r; W=DerivedData/vx1261-u2/w2
+cd ~/dev/variorum-vx-1261/App/Variorum || exit 9
+mkdir -p $W
+slice=(TakeCardDoorTests TakeChoiceBadgeTests TakeDoorFlushFirstTests TakeLabelLineTests TakePaneDurabilityTests TakePaneMeasureTests TakeToBlockDoorTests CopyAllTakesDoorTests TakesArticleRenderTests TakesArticleScrollTests TakesArticleWatchTests TakesBarTakeCountTests TakesPanelBlockLabelTests TakeMovedReceiptWordingTests TakesProseFaceTests TakesBoardSoakTests TakesBoardTests QuitFinalizeSurfacesTests TakesBufferConvergenceTests TakesPresentationTests LensesReorderTests TakesCalloutOneLawTests TakesCardHeightTests TakesChooseRingTests TakesDivideTests TakesEmptyBlockFaceTests TakesEmptyStateTests TakesEntryBandTests TakesExpansionMemoryTests TakesExpansionRemountTests TakesSeededEntryLandingTests TakesLateRemeasureReaimTests TakesSlotSplitExpandAllTests TakesExpansionCostTests TakesFindBoardTests)
+twelve=(BookIndexColumnHeightsTests:5 BookMastheadModeRowMountedTests:5 CalmButtonDisabledFaceTests:3 LibraryReturnPlaceMountTests:5 MastheadLayoutTests:14 MembershipChoiceTests:20 OutlineRoomTests:9 PrinceFreshStoreTests:11 TakesCardHeightTests:17 VX347CommitLeavesMountTests:13 VX895SearchFacetHeaderTests:3 WriteTakesPanelRoutedCommandTests:38)
+$R $V $W PIN-R 9 "" -- LeftWindowsLetGoTests
+$R $A $W PIN-A 15 "" -- LeftWindowsLetGoTests LeftWindowsCoverageTests
+for n in 1 2 3; do
+  $R $V $W L1a-R$n 58 "" -- TakesArticleScrollTests TakesCardHeightTests
+  $R $A $W L1a-A$n 58 "" -- TakesArticleScrollTests TakesCardHeightTests
+done
+$R $V $W L0-R 17 "" -- TakesCardHeightTests
+$R $A $W L0-A 17 "" -- TakesCardHeightTests
+$R $A $W SLICE-A 244 "TEST_RUNNER_VX1261_PROBE=1" -- $slice ZZVX1261U2bCensusProbe
+$R $V $W SLICE-R 244 "TEST_RUNNER_VX1261_PROBE=1" -- $slice ZZVX1261U2bCensusProbe
+for t in $twelve; do $R $A $W T-${t%%:*} ${t##*:} "" -- ${t%%:*}; done
+$R $A $W ACT-A 46 "ACTIVE=1" -- ActiveHostRecorderTests BookcaseMastheadPopoverTests LibraryWhenGridKeysRuleTests LibraryWhenGridKeysPopoverTests TagColorEscapeTests TwoWindowMountTests TakesFindBoardTests
+print -r -- "ALL DONE $(date '+%F %T')" > $W/W2.alldone
