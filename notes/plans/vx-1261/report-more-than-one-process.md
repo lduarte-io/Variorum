@@ -13,7 +13,7 @@ The working record behind it is `notes/plans/vx-1261/unit-5-processes.md`.
 ## What a whole run costs today
 
 - The whole Mac run, after this run's earlier fix, took **2,933 seconds (about 49 minutes)** in its own result line, plus about half a minute for Xcode to finish. One more change in this run is predicted to take off about 3.5 more minutes.
-- Every test runs one after another, in one copy of the Debug app. Nobody chose that. It was Xcode's default when the test target was made, and it has stayed.
+- Every test runs one after another, in one copy of the Debug app. It has been that way since the test target was made in July; no decision to make it so is on record. Two later things now rest on it: your ruling to keep the width cap off the Mac scheme (R-984-6) took it as given, and the teardown this run added assumes one test at a time in a process.
 - The tests fall into three groups:
   - **Tests that draw nothing and share nothing** — about a fifth of the time (570 seconds, 3,862 tests). They use stores in memory or in throwaway folders.
   - **Tests that draw windows, or touch something shared that could be separated** — about two thirds of the time (1,925 seconds, 2,934 tests).
