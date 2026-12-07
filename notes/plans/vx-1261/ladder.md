@@ -370,3 +370,16 @@ None.
 **NOT VERIFIED by me (said for the gate):**
 - **The activated host.** The Library rig after L2, before or after n4, has run only in the normal host (unit 3's window and the fix window). n3's guard has never run activated. The gate's activated leg is the first activated reading of both. A difference would now show as a named red, not a silent fallback.
 - **Whole runs.** No whole run has carried the guard or the new scan rule yet.
+
+### DISPOSITIONS — round 2 (the orchestrator, 2026-12-07; no BLOCKER and no MAJOR, so this is the ladder's final round — its fixes get the orchestrator's line-by-line check against each finding)
+
+- **r2-m1 — ACCEPTED; fixed by the orchestrator (the report).** Option 4 now says its try ran before the teardown's guard and what the switch would do on the tree that merges; the "what a whole run costs" line says the teardown now says so by name.
+- **r2-n1 — ACCEPTED; the comment session.** `CommentPanelHostLifecycleTests.swift`'s header line takes the same caveat m2 gave the trait's file: what was measured is a test that awaited (three yields), not "each time a test awaits".
+- **r2-n2 — ACCEPTED as words; the handling is a ticket.** Both headers (`LeftWindowsCoverage.swift`, `LeftWindowsLetGo.swift`) name the three shapes the scan does not see — a generic window class, a top-level closure that makes a window, an initializer on an inferred type — and say none is in the target; teaching the scan to see them is a Debt ticket filed at the closeout (it changes the scan's parser, which wants its own fixtures and its own review, not a final-round edit).
+- **r2-n3 — ACCEPTED; the comment session corrects the fix record in place:** no key went; 1,389 is `defaults read | grep -c ' = '`, 1,388 is the top-level keys of `defaults export`.
+- **r2-n4 — ACCEPTED; fixed by the orchestrator (the plan's F-1261-4):** the type is `TakesSeededEntryLandingTests`. The first comment on VX-953 carries the same slip and is corrected on the ticket at the closeout.
+- **r2-n5 — ACCEPTED; fixed by the orchestrator (the report):** question 1 is yes or no; question 2 is the list against the app's lines.
+
+### ROUND 2 COMMENT SESSION BRIEF (a fresh implementer; COMMENTS AND ONE RECORD ONLY — no code line)
+
+Read: CLAUDE.md's "Comments in code" · this file's ROUND 2 findings r2-n1, r2-n2, r2-n3 and their dispositions · `notes/plans/vx-1261-faster-test-runs.md`'s F-1261-6 (the measured fact) and ENVIRONMENT TRAPS. Do exactly three things: (1) r2-n1's comment in `CommentPanelHostLifecycleTests.swift`; (2) r2-n2's sentences in the two headers; (3) r2-n3's correction in this file's ROUND 1 FIXES, in place. Prove comments-only with the kept stripper (`notes/plans/vx-1261/probes/comment-strip.py.txt`: SAME for each Swift file). Then `build-for-testing` (scheme `Variorum`, `platform=macOS`, `Debug`) into `DerivedData/vx1261-final` at the final SHA; say how you checked no probe is in it and that the coverage scan's headless reading is still 0 uncovered. No stage window is owed for a comment-only change. Record: a "ROUND 2 FIXES" section at the end of this file. Do not edit the plan file or the report.

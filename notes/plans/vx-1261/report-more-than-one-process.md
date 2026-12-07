@@ -13,7 +13,7 @@ The working record behind it is `notes/plans/vx-1261/unit-5-processes.md`.
 ## What a whole run costs today
 
 - The whole Mac run, after this run's earlier fix, took **2,933 seconds (about 49 minutes)** in its own result line, plus about half a minute for Xcode to finish. One more change in this run is predicted to take off about 3.5 more minutes.
-- Every test runs one after another, in one copy of the Debug app. It has been that way since the test target was made in July; no decision to make it so is on record. Two later things now rest on it: your ruling to keep the width cap off the Mac scheme (R-984-6) took it as given, and the teardown this run added assumes one test at a time in a process.
+- Every test runs one after another, in one copy of the Debug app. It has been that way since the test target was made in July; no decision to make it so is on record. Two later things now rest on it: your ruling to keep the width cap off the Mac scheme (R-984-6) took it as given, and the teardown this run added assumes one test at a time in a process — and now says so by name if that is ever broken.
 - The tests fall into three groups:
   - **Tests that draw nothing and share nothing** — about a fifth of the time (570 seconds, 3,862 tests). They use stores in memory or in throwaway folders.
   - **Tests that draw windows, or touch something shared that could be separated** — about two thirds of the time (1,925 seconds, 2,934 tests).
@@ -71,14 +71,14 @@ Each option says what it would change, what it would save, what it risks, and wh
 
 4. **Xcode's own parallel-testing switch.**
    - What changes: one option on the test command, or one setting in the scheme.
-   - What it does, measured: one process, many tests at once inside it. The tests that draw windows were written to run one at a time, and three of them failed in a small try. The teardown this run added also assumes one test at a time in a process.
+   - What it does, measured: one process, many tests at once inside it. The tests that draw windows were written to run one at a time, and three of them failed in a small try. That try ran before this run's teardown gained its guard. On the tree that merges, a window test that starts while another is still inside is stopped by name before it runs, so with the switch on most window tests would be stopped, not three.
    - What it would take: rewriting how hundreds of window tests wait and clean up, so they can share one process at the same moment. That is a large change. Its saving is not measured.
 
 ## Your questions
 
 Most important first. Each can be answered on its own.
 
-1. **Do you want the Mac's test run split into two processes running at once?** No (stay as it is) · Yes, kept apart by a list only · Yes, with small test-only changes in the app.
-2. **If yes, may the app carry a few lines that only run under tests, so each test process keeps its own settings and note memories?** This is the difference between options 2 and 3. It touches every saved setting in the app.
+1. **Do you want the Mac's test run split into two processes running at once?** Yes or no. No means it stays as it is.
+2. **If yes: kept apart by a list only, or with a few lines in the app that only run under tests?** The list needs no change to the app, but the note memories stay shared and the list must be kept up (option 2). The app lines give each test process its own settings and note memories, and touch every saved setting in the app (option 3).
 3. **May a gate's result be two result lines, one per process, read together?** Today a gate quotes one line. A split gate would quote both, and fail if either fails.
 4. **Before a split is used for a gate, should every slice first be checked against a whole run, test by test, to catch tests whose result depends on what ran before them?** Once at the start, or every time the list of slices changes?
