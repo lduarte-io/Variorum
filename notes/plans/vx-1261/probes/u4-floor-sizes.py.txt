@@ -1,0 +1,166 @@
+"""Static count of the fixed waits each phone test function makes (a pattern count, not a parse).
+
+For every func in the phone test target: its turns of `settle(N)` (HostedSurface / SceneHostedSurface:
+a 20-ms sleep + a yield + a layout pass each), its mounts (`withHostedSurface` / `withSceneSurface`
+settle 20 turns before the body), and its fixed `Task.sleep`s, plus those of the helpers it calls
+(same file first, then any file), loops with a literal count multiplying their bodies.
+"""
+import re, os, sys, json
+from collections import defaultdict, Counter
+
+root = sys.argv[1]
+
+def strip(src):
+    # blank comments and string literals, keep newlines and length
+    out = []
+    i, n = 0, len(src)
+    while i < n:
+        c = src[i]
+        if src.startswith('//', i):
+            j = src.find('\n', i)
+            j = n if j < 0 else j
+            out.append(' ' * (j - i)); i = j; continue
+        if src.startswith('/*', i):
+            j = src.find('*/', i + 2); j = n if j < 0 else j + 2
+            out.append(re.sub(r'[^\n]', ' ', src[i:j])); i = j; continue
+        if src.startswith('"""', i):
+            j = src.find('"""', i + 3); j = n if j < 0 else j + 3
+            out.append('"' + re.sub(r'[^\n]', ' ', src[i + 1:j - 1]) + '"'); i = j; continue
+        if c == '"':
+            j = i + 1
+            while j < n and src[j] != '"' and src[j] != '\n':
+                if src[j] == '\\': j += 2; continue
+                j += 1
+            j = min(j + 1, n)
+            out.append('"' + ' ' * (j - i - 2) + '"' if j - i >= 2 else src[i:j]); i = j; continue
+        out.append(c); i += 1
+    return ''.join(out)
+
+def match_brace(s, i):
+    depth = 0
+    for j in range(i, len(s)):
+        if s[j] == '{': depth += 1
+        elif s[j] == '}':
+            depth -= 1
+            if depth == 0: return j
+    return len(s) - 1
+
+ARRAYS = {}  # (file, name) -> element count of a let NAME = [ ... ] literal
+funcs = {}  # (file, name) -> body
+byname = defaultdict(list)
+func_re = re.compile(r'\bfunc\s+([A-Za-z_][A-Za-z0-9_]*)\s*(<[^>{]*>)?\s*\(')
+for fn in sorted(os.listdir(root)):
+    if not fn.endswith('.swift'): continue
+    s = strip(open(os.path.join(root, fn), encoding='utf-8', errors='replace').read())
+    for am in re.finditer(r'\blet\s+([A-Za-z_][A-Za-z0-9_]*)\s*(?::\s*\[[^\]=]*\])?\s*=\s*\[', s):
+        k0 = am.end() - 1; depth = 0
+        for j in range(k0, len(s)):
+            if s[j] in '[(': depth += 1
+            elif s[j] in '])':
+                depth -= 1
+                if depth == 0: break
+        inner = s[k0 + 1:j]
+        # count top-level commas
+        d2 = 0; parts = 1 if inner.strip() else 0
+        for ch in inner:
+            if ch in '[(': d2 += 1
+            elif ch in '])': d2 -= 1
+            elif ch == ',' and d2 == 0: parts += 1
+        if inner.strip().endswith(','): parts -= 1
+        ARRAYS[(fn, am.group(1))] = parts
+    for m in func_re.finditer(s):
+        k = s.find('{', m.end())
+        if k < 0: continue
+        e = match_brace(s, k)
+        funcs[(fn, m.group(1), m.start())] = s[k:e + 1]
+        byname[m.group(1)].append((fn, m.group(1), m.start()))
+
+settle_re = re.compile(r'\.settle\(\s*(\d*)\s*\)')
+mount_re = re.compile(r'\bwith(?:Hosted|Scene)Surface\s*\(')
+sleep_re = re.compile(r'Task\.sleep\((?:for:\s*)?\.?(milliseconds|seconds)\(\s*([0-9.]+)\s*\)\s*\)|Task\.sleep\(nanoseconds:\s*([0-9_]+)')
+call_re = re.compile(r'\b([a-z][A-Za-z0-9_]*)\s*\(')
+loop_re = re.compile(r'\bfor\s+[^{]*?\bin\s+([^{]*)\{')
+
+def literal_count(expr):
+    expr = expr.strip()
+    m = re.match(r'^(\d+)\s*\.\.<\s*(\d+)$', expr)
+    if m: return int(m.group(2)) - int(m.group(1))
+    m = re.match(r'^(\d+)\s*\.\.\.\s*(\d+)$', expr)
+    if m: return int(m.group(2)) - int(m.group(1)) + 1
+    m = re.match(r'^\[(.*)\]$', expr, re.S)
+    if m and m.group(1).strip():
+        return len([x for x in m.group(1).split(',') if x.strip()])
+    return None
+
+memo = {}
+SKIP = {'settle', 'settleBar', 'if', 'for', 'while', 'switch', 'guard', 'return', 'print', 'min', 'max', 'abs'}
+
+def cost(key, depth=0, stack=()):
+    if key in memo: return memo[key]
+    if depth > 6 or key in stack: return (Counter(), 0.0, 0)
+    body = funcs[key]
+    t, sl, unk = cost_text(body, key[0], depth, stack + (key,))
+    memo[key] = (t, sl, unk)
+    return memo[key]
+
+def cost_text(body, fn, depth, stack):
+    turns = Counter(); sleeps = 0.0; unknown = 0
+    # loops: handle innermost-first by recursion on the loop body
+    pos = 0
+    pieces = []
+    for m in loop_re.finditer(body):
+        if m.start() < pos: continue
+        k = m.end() - 1
+        e = match_brace(body, k)
+        n = literal_count(m.group(1))
+        if n is None:
+            nm = m.group(1).strip().split('.')[-1].strip()
+            n = ARRAYS.get((fn, nm))
+        inner_body = body[k + 1:e]
+        if ' where ' in m.group(1) or re.search(r'\bbreak\b|\breturn\b', inner_body):
+            # a loop that ends on its condition is an event wait, not a fixed count
+            pieces.append(body[pos:m.start()]); pos = e + 1
+            continue
+        inner = cost_text(inner_body, fn, depth, stack)
+        mult = n if n is not None else 1
+        if n is None and (inner[0] or inner[1]): unknown += 1
+        for kk, vv in inner[0].items(): turns[kk] += vv * mult
+        sleeps += inner[1] * mult; unknown += inner[2]
+        pieces.append(body[pos:m.start()]); pos = e + 1
+    pieces.append(body[pos:])
+    flat = ''.join(pieces)
+    for m in settle_re.finditer(flat):
+        turns[int(m.group(1)) if m.group(1) else 20] += 1
+    for m in re.finditer(r'\bsettleBar\([^)]*?(?:turns:\s*(\d+))?\s*\)', flat):
+        turns[int(m.group(1)) if m.group(1) else 12] += 1
+    for m in re.finditer(r'\bsettle\(\s*window\s*(?:,\s*(\d+))?\s*\)', flat):
+        sleeps += 0.010 * (int(m.group(1)) if m.group(1) else 30)
+    for m in sleep_re.finditer(flat):
+        if m.group(1) == 'milliseconds': sleeps += float(m.group(2)) / 1000
+        elif m.group(1) == 'seconds': sleeps += float(m.group(2))
+        else: sleeps += int(m.group(3).replace('_', '')) / 1e9
+    for m in call_re.finditer(flat):
+        name = m.group(1)
+        if name in ('withHostedSurface', 'withSceneSurface', 'withHostedRow'):
+            turns['M'] += 1; continue
+        if name in SKIP or name not in byname: continue
+        cands = [k for k in byname[name] if k[0] == fn] or byname[name]
+        if len(cands) != 1:
+            # ambiguous helper (overloads, or a name in many files): take the same file's first
+            cands = cands[:1]
+        c = cost(cands[0], depth + 1, stack)
+        turns.update(c[0]); sleeps += c[1]; unknown += c[2]
+    return turns, sleeps, unknown
+
+disp = {}
+for fn in sorted(os.listdir(root)):
+    if not fn.endswith('.swift'): continue
+    raw = open(os.path.join(root, fn), encoding='utf-8', errors='replace').read()
+    for m in re.finditer(r'@Test\s*\(\s*"((?:[^"\\]|\\.)*)"[^)]*\)\s*(?:@MainActor\s*)?(?:(?:private|fileprivate|internal|static|nonisolated)\s+)*func\s+([A-Za-z_][A-Za-z0-9_]*)', raw):
+        disp[m.group(1)] = (fn, m.group(2))
+json.dump(disp, open(sys.argv[2] + '.disp', 'w'))
+result = {}
+for key in funcs:
+    c = cost(key); result['%s::%s::%d' % key] = [dict(c[0]), c[1], c[2]]
+json.dump(result, open(sys.argv[2], 'w'))
+print('funcs', len(funcs))

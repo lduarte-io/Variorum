@@ -1,0 +1,55 @@
+import re, sys, json
+from collections import defaultdict, Counter
+
+ZW = '​'
+lines = open(sys.argv[1], encoding='utf-8', errors='replace').read().split('\n')
+d = json.load(open(sys.argv[2]))
+m = json.load(open(sys.argv[3]))
+end_lines = {t['line']: t for t in d['tests']}
+start = re.compile(r'^◇ Test (.+?) started\.$')
+app = re.compile(r'^\d{4}-\d\d-\d\d [0-9:.]+-0700 VariorumMobile\[\d+:\d+\] (.*)$')
+cur = None
+order = 0
+in_test = False
+by_kind_test = defaultdict(Counter)
+between = Counter()
+kinds = {
+    'kbfeedback': '[UIKBFeedbackGenerator]',
+    'haptic': 'CHHapticPattern',
+    'unbalanced': 'Unbalanced calls to begin/end appearance',
+    'candidate': '[CandidateGeneration]',
+    'firstresp': 'First responder issue',
+    'swiftui': '[SwiftUI]',
+    'refusal': '[refusals] unworded',
+    'hmac': 'hmac check failed',
+    'reparent': '_UIReparentingView',
+    'constraints': '[LayoutConstraints]',
+}
+for i, raw in enumerate(lines):
+    line = raw.lstrip(ZW)
+    s = start.match(line)
+    if s and not line.startswith('◇ Test case') and not line.startswith('◇ Test run'):
+        cur = s.group(1); in_test = True
+        continue
+    if i in end_lines:
+        in_test = False
+        continue
+    a = app.match(line)
+    body = a.group(1) if a else line
+    for k, needle in kinds.items():
+        if needle in body:
+            if in_test:
+                t = None
+                by_kind_test[k][cur] += 1
+            else:
+                between[k] += 1
+# map test names to suites for display
+name_suite = {}
+for t in d['tests']:
+    name_suite.setdefault(t['name'].split('(')[0], (t['order'], m[t['suite']]['type']))
+for k in kinds:
+    c = by_kind_test[k]
+    print('==', k, 'in tests', sum(c.values()), 'tests', len(c), 'between tests', between[k])
+    for name, n in c.most_common(8):
+        o = name_suite.get(name.split('(')[0])
+        print('   ', n, o, name[:70])

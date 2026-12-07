@@ -1,0 +1,26 @@
+"""The slack bands of PIECE 3: run after u4-floor-sizes (floor3.json), u4-parse (parsed.json) and u4-suitemap (suitemap.json).
+For every executed test: the settle sizes its function makes (and the harness mounts, key 'M'), times its cases;
+then the turns a fixed settle spends beyond what its event would need, for a band of 'needs k turns'."""
+import json
+from collections import Counter, defaultdict
+d = json.load(open('parsed.json')); m = json.load(open('suitemap.json')); r = json.load(open('floor3.json'))
+idx = defaultdict(list)
+for k, v in r.items():
+    f, n, p = k.split('::'); idx[n].append((f, v))
+hist = Counter()
+for t in d['tests']:
+    base = t['name'].split('(')[0]; f = m[t['suite']]['file']
+    c = [v for (ff, v) in idx.get(base, []) if ff == f] or [v for (ff, v) in idx.get(base, [])]
+    if not c: continue
+    k = t['cases'] or 1
+    for n, cnt in c[0][0].items(): hist[n] += cnt * k
+M = hist.pop('M')
+h = {int(n): c for n, c in hist.items()}
+T = 0.0229
+tot = sum(n * c for n, c in h.items())
+print('explicit calls', sum(h.values()), 'turns', tot, '= %.0f s' % (tot * T), '; mounts', M, '=', M * 20, 'turns = %.0f s' % (M * 20 * T))
+for k in (5, 10, 15, 20):
+    keep = sum(min(n, k) * c for n, c in h.items())
+    print('explicit: an event needing %2d turns leaves %5d turns = %4.0f s' % (k, tot - keep, (tot - keep) * T))
+for k in (3, 5, 10):
+    print('mount: a first frame needing %2d turns leaves %5d turns = %4.0f s' % (k, M * (20 - k), M * (20 - k) * T))

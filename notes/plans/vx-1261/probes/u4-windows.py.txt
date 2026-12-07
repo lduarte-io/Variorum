@@ -1,0 +1,48 @@
+import re, sys, json
+from collections import defaultdict, Counter
+
+ZW = '​'
+lines = open(sys.argv[1], encoding='utf-8', errors='replace').read().split('\n')
+d = json.load(open(sys.argv[2]))
+# map line -> current test (by start/end)
+start = re.compile(r'^◇ Test (.+?) started\.$')
+end_lines = {t['line']: t for t in d['tests']}
+cur = None
+cur_suite = None
+suite_start = re.compile(r'^◇ Suite (.+?) started\.$')
+fr = re.compile(r'First responder issue detected: (.*?) \(first responder window is <UIWindow: (0x[0-9a-f]+);(.*?)>, key window is <UIWindow: (0x[0-9a-f]+);')
+kinds = Counter()
+per_test = defaultdict(list)
+first_seen = {}  # window addr -> test order where first seen
+order_of_start = 0
+test_order = 0
+other = Counter()
+for i, raw in enumerate(lines):
+    line = raw.lstrip(ZW)
+    m = start.match(line)
+    if m and not line.startswith('◇ Test case') and not line.startswith('◇ Test run'):
+        cur = m.group(1)
+        test_order += 1
+        continue
+    if i in end_lines:
+        cur = None
+        continue
+    m = fr.search(line)
+    if m:
+        kinds[m.group(1)] += 1
+        frw, hidden, keyw = m.group(2), 'hidden = YES' in m.group(3), m.group(4)
+        per_test[(test_order, cur)].append((frw, hidden, keyw))
+        continue
+    # other UIKit/SwiftUI warnings
+    mm = re.match(r'^\d{4}-\d\d-\d\d [0-9:.]+-0700 VariorumMobile\[\d+:\d+\] (\[[^\]]+\] )?(.{0,60})', line)
+    if mm:
+        other[(mm.group(1) or '') + mm.group(2)[:50]] += 1
+print('first-responder kinds', kinds)
+print('tests with such lines', len(per_test))
+for (o, name), lst in sorted(per_test.items()):
+    frs = Counter((f, h) for f, h, k in lst)
+    keys = Counter(k for f, h, k in lst)
+    print(o, name, len(lst), dict(frs), dict(keys))
+print('--- other app lines (top 40)')
+for k, v in other.most_common(40):
+    print(v, k)
