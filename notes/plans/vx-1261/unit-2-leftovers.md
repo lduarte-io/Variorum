@@ -1,6 +1,6 @@
 # VX-1261 UNIT 2 — what a test leaves behind, let go (VX-1266; lever L1, with VX-953's trace and the log-archive pair)
 
-**SECOND SESSION — NOT DONE (kept current):** the first act HOLDS (window 1); the class-rule, sheet and key-window pins have not yet run in a host (one hung by its own construction — rebuilt); the mechanical edits, the scan green, window 2 (piece 6) and the final products are NOT DONE. VX-953's arm is untouched (A-1261-13).
+**SECOND SESSION — NOT DONE (kept current):** the cleanup and the final build at the final SHA (S7) are in progress; the orchestrator's whole-Mac run (it closes the unit) has not run; "every edited suite in three launches" is replaced by three whole-Mac runs before the merge (ruled). VX-953's arm is untouched (A-1261-13).
 
 **FIRST SESSION — NOT DONE (its first line — the FIRST SESSION is closed on its evidence):** no teardown is built (the second session's, after the architect rules the hook — THE PROPOSAL); VX-953's arm is traced only to the bound (not a leftover's doing; case (b) against (c) and the commit that moved it NOT shown); the H-a hook's two unknowns, the teardown's saving and the trigger's whole-run total are NOT measured; S1's memgraph trace of a real Takes board not read. No committed test, product file, scheme, canon, plan file, QUESTIONS, TICKETS, AppSpecRecord or Linear touched.
 
@@ -20,8 +20,8 @@ The brief is the plan's UNIT 2 BRIEF, SECOND SESSION, built to **A-1261-12**; A-
 | S3 | The first act (A-1261-12): in a hosted run, the scope around every test function and every case; the sweep when a test throws; the hops change no verdict (a handful of suites alone, before and after) | **DONE — IT HOLDS** (window 1, 21:47:25 → 21:54:21; WINDOW 1, READ below). One of my rule pins hung leg P by its own construction (a class swap on a KVO-observed window); it is rebuilt and runs in window 2. The trait's cost: about 0.09 ms a test |
 | S4 | The pin (f) + the rule pins; the coverage scan (a source scan, failing by name) | WRITTEN (`0315cae0c`; the class-rule pin rebuilt at `15d5074ff` — now 9 tests): `LeftWindowsLetGoTests.swift`, `LeftWindowsCoverage.swift` + `LeftWindowsCoverageTests.swift` (the scan; its 5 fixture tests GREEN headless in a scratch package; its real-tree test RED by design until S5). The pin's revert leg is window 2's |
 | S5 | The mechanical edits: the trait on every suite of every file that makes a window (its own commit(s)) | DONE — 7 at `bb9c2be84` + 538 at `5dce2d89b` (306 files, one line each, the scan's own target list applied by a script; nothing else in those commits); the scan then reads **0 uncovered** headless (its own code at `-Onone` over the 872 sources). The class-rule pin rebuilt at `15d5074ff` |
-| S6 | Piece 6, measured like for like (window 2) | READY — WINDOW PLAN 2 below; PENDING the GO |
-| S7 | Cleanup, the final `build-for-testing` at the final SHA into `DerivedData/vx1261-u2`, the return | NOT STARTED |
+| S6 | Piece 6, measured like for like (window 2) | **DONE** (window 2, 22:08:10 → 22:30:33; WINDOW 2, READ below): every listed leg ran, nothing added; every verdict as predicted |
+| S7 | Cleanup, the final `build-for-testing` at the final SHA into `DerivedData/vx1261-u2`, the return | IN-PROGRESS — the census probe to delete (text kept), `DerivedData/vx1261-u2r` and unit 1's leftover build logs to delete (`vx1261-u1/window/` KEPT), then the final build with no probe |
 
 ### THE TEARDOWN AS BUILT (TRACED — the code; its hosted behaviour PENDING window 1)
 
@@ -106,11 +106,65 @@ No restart in any leg. Zero instances at every leg's start and end (each `.meta`
 7. **At the end:** zero instances by both forms; `git status --porcelain` empty; the new `.ips` count; Problem Reporter; the Debug defaults key count; the terminal frontmost; `Tools/stage release --who vx-1261`; the result lines in the ENVIRONMENT TRAPS' form.
 8. **Not in this window, said plainly:** "every suite whose file you edited, green in three launches" (piece 6) — the 306 edited files hold about half the target's suites; three launches of them is most of three whole runs. What this window gives instead: every leg above holds edited files (the twelve, the slice's 35, the activated set), and the orchestrator's whole-Mac run on these products covers every edited suite once. FOR THE ORCHESTRATOR 3.
 
+### WINDOW 2, READ (claim `vx-1261`, 22:08:10 → 22:30:33 on 2026-12-06, dec5's GO for 40 minutes, QUIET, one host at a time; the renew not spent; every leg the READY listed ran, in its order, and nothing else)
+
+**Machine (MEASURED):** at the claim zero Variorum instances by both strict forms; `git status --porcelain` empty; HEAD `d7e2ba21c` (the orchestrator's notes-only ruling; `git diff 5dce2d89b HEAD -- App` empty, so both product sets are the tree's, REVERT's two lines aside); no other build; **0** `Variorum-*.ips` (the first session's one is gone from the folder — not by me); no Problem Reporter; the Debug defaults domain at 1,389 keys; load 2.18 5.35 4.88 (the five- and fifteen-minute figures from my builds before the window). At the release: zero instances by both forms, `git status --porcelain` empty, **no new `.ips`** (0), no Problem Reporter, the defaults domain at **1,389 keys**, the terminal (ghostty) frontmost, load 2.75 2.74 3.14. No restart in any leg; zero instances at every leg's start and end (each `.meta`).
+
+| Leg | Products | Start → end (1-min load) | The run's own line | Executed / expected | Every failing test |
+|---|---|---|---|---|---|
+| PIN-R | REVERT | 22:08:14 (2.18) → 22:08:35 (2.40) | "✘ Test run with 9 tests in 1 suite failed after 2.110 seconds with 7 issues." | 9 of 9 (passed 6, failed 3) — **RED ON PURPOSE, exactly as predicted** | `theNextTestFindsItReleased()` — 3 issues: `hostings["left-by-a-test"]?.object == nil` (`:115`), `models[…]?.object == nil` (`:117`), `contentOfLiveWindow(…) == nil` (`:119`); `eachCaseIsLetGoBeforeTheNext(_:)` — 3 issues: case k → 2 (case 1 alive), case k → 3 (cases 1 and 2 alive), `:128`; `aTestThatThrowsIsLetGoAndItsErrorStands()` — 1 issue, `isReleased("left-by-a-throw")` (`:148`). GREEN on the revert: `aTestLeavesAMountWithItsContent` and the five rule pins |
+| PIN-A | AFTER | 22:08:36 (2.45) → 22:08:47 (3.24) | "✔ Test run with 15 tests in 2 suites passed after 4.127 seconds." | 15 of 15 — GREEN | none (the 9 pins; the scan's real-tree test with 0 uncovered and its 5 fixtures) |
+| L1a-R1 · L1a-A1 · L1a-R2 · L1a-A2 · L1a-R3 · L1a-A3 | R · A · R · A · R · A | 22:08:47 (3.24) → 22:16:17 (2.78) | "✔ Test run with 58 tests in 2 suites passed after 60.180 / 56.401 / 60.383 / 56.334 / 60.305 / 56.542 seconds." | 58 of 58 each — GREEN | none |
+| L0-R · L0-A | R · A | 22:16:18 (2.78) → 22:17:06 (2.80) | "✔ Test run with 17 tests in 1 suite passed after 11.732 / 11.417 seconds." | 17 of 17 each — GREEN | none |
+| SLICE-A | AFTER | 22:17:06 (2.80) → 22:20:41 (2.46) | "✘ Test run with 244 tests in 36 suites failed after 204.139 seconds with 3 issues (including 2 known issues)." | 244 of 244 (passed 241, failed 1, expected failures 2) — RED as predicted | **VX-953 sighting:** `TakesSeededEntryLandingTests.theWalksNoteLandsOnceAndStays(_:)` case `w2MarginGridP25toP35`, `TakesExpansionMemoryTests.swift:1009` "second.articleLandingCorrections == 0" (`w2MarginGridP23toP33` passed this time). Known as known: `TakesFindBoardTests.escWithNoBuiltPaneForTheRingIsANamedBoundary` and `commandFRightAfterTheLandingsSecondCorrectionMisroutesTheFieldsFocus(_:)` |
+| SLICE-R | REVERT | 22:20:43 (2.50) → 22:24:30 (2.84) | "✘ Test run with 244 tests in 36 suites failed after 213.281 seconds with 3 issues (including 2 known issues)." | 244 of 244 (passed 241, failed 1, expected failures 2) — RED as predicted | **VX-953 sighting:** the same test, case `w2MarginGridP25toP35`, `:1009`; the same two known issues as known |
+| T-… (twelve) | AFTER | 22:24:32 (2.84) → 22:29:40 (3.04) | each "✔ Test run with N tests in 1 suite passed after …" (the table below) | each its exact count — GREEN | none |
+| **ACT-A** (ACTIVATED) | AFTER | 22:29:40 (3.04) → 22:30:22 (2.80) | "━ Test run with 47 tests in 9 suites passed after 32.522 seconds with 2 known issues." | 46 executed (passed 44, expected failures 2), 1 skipped (A-1260-8's test, by its own trait in an active app) — GREEN | none; known as known: `TakesFindBoardTests.escWithNoBuiltPaneForTheRingIsANamedBoundary` (`ringHoldsIt`) and `commandFRightAfterTheLandingsSecondCorrectionMisroutesTheFieldsFocus(_:)` (`held`). **The author guard:** "GUARD OK (author: idle 61818s)". **The hold:** "ACTIVE-HOST\|HOLD ACTIVE pid=61899 after 884 ms at 22:29:43.393; frontmost: pid 61899 io.lduarte.Variorum.debug (this test app); key window: #178195 AppKitWindow". **The close:** "ACTIVE-HOST\|CLOSE pid=61899 active since 22:29:43.393 (31 s); 2 event(s): 0 resign(s), 0 other app(s) took the front, 2 posted resign(s) not counted; active now: true; frontmost: pid 61899 io.lduarte.Variorum.debug (this test app); key window: #178195 AppKitWindow; verdict: held the front". After the run: "0 process(es) at …/vx1261-u2/…/Variorum; frontmost: 2008 ghostty" — **the terminal frontmost again**. Constraint (e) holds: the key-window rigs (`LibraryWhenGridKeysPopoverTests`, `TagColorEscapeTests`, `TwoWindowMountTests`) reach their claims in the active app with every test's leftovers let go at its end |
+
+**THE BEFORE-AND-AFTER TABLE (MEASURED; conditions: the Pro, QUIET, the normal host, one host at a time, load 2.2–3.9 through the window; REVERT and AFTER differ in exactly the sweep's two lines — the trait's hops, the 545 edits, the pins and the census probe are in both):**
+
+| Measure | REVERT (no sweep) | AFTER (the teardown) | Change | Kept run on the BEFORE run's code (continuity only) |
+|---|---|---|---|---|
+| **The like-for-like slice:** `TakesCardHeightTests`' own seconds after `TakesArticleScrollTests` (L1a, three launches) | 15.090 · 15.180 · 15.098 | 11.311 · 11.281 · 11.346 | **−3.81 s a launch (−25 %); back to its alone time** | 14.765 (the first session's L1a) |
+| The L1a slice whole (58 tests) | 60.180 · 60.383 · 60.305 | 56.401 · 56.334 · 56.542 | −3.86 s (−6.4 %) | 59.903 |
+| `TakesArticleScrollTests` inside L1a (it runs first — nothing left before it) | 45.088 · 45.202 · 45.206 | 45.089 · 45.052 · (A3 not read) | none — as predicted | — |
+| `TakesCardHeightTests` alone (L0) | 11.732 | 11.417 | −0.32 s (its own tests' leftovers) | 11.652 (L0); 11.61–11.64 (unit 1) |
+| The 35-suite Takes slice (243 tests + the census) | 213.281 s | 204.139 s | **−9.14 s (−4.3 %)**; per suite, the saving sits in card heights (17.26 → 11.40 s) and the board soak (26.34 → 24.45 s); the 35 suites' own seconds sum 206.3 → 197.2 | 213.336 (S3), 212.8 (unit 1's P2) |
+| **The census after the slice** — test-class windows | 147, **125 still holding content** | 147, **0 holding content** | every test window emptied at its test's end | 157 windows, 108 Takes boards (P2) |
+| — the host's footprint | **1,637 MB** | **441 MB** | −1,196 MB (−73 %) | 1.65 GB (P2) |
+| — the EXCLUDED windows (the trait never touches them) | 9, all holding content: 7 × `NSStatusBarWindow` (`NSStatusBarContentView`), 1 × `TUINSWindow` (an `NSView`), 1 × `SwiftUI.AppKitWindow` (the app's own scene, `AppKitWindowHostingView<…>`) | the same 9, the same contents | none — **no SwiftUI sheet or popover window survives this slice at all**; the 9 are the host's own windows at launch | — |
+
+**The twelve suites alone with the trait (one launch each) beside unit 1's three launches without it — none moved:**
+
+| TYPE | Tests | With the trait | Unit 1, alone ×3 (median) | Change |
+|---|---|---|---|---|
+| BookIndexColumnHeightsTests | 5 | 18.585 | 18.48 | +0.6 % |
+| BookMastheadModeRowMountedTests | 5 | 19.467 | 19.43 | +0.2 % |
+| CalmButtonDisabledFaceTests | 3 | 18.793 | 18.91 | −0.6 % |
+| LibraryReturnPlaceMountTests | 5 | 27.414 | 27.52 | −0.4 % |
+| MastheadLayoutTests | 14 | 20.046 | 19.97 | +0.4 % |
+| MembershipChoiceTests | 20 | 19.392 | 19.38 | +0.1 % |
+| OutlineRoomTests | 9 | 5.901 | 5.90 | 0.0 % |
+| PrinceFreshStoreTests | 11 | 22.431 | 21.98 | +2.1 % |
+| TakesCardHeightTests | 17 | 11.419 | 11.63 | −1.8 % |
+| VX347CommitLeavesMountTests | 13 | 13.441 | 13.46 | −0.1 % |
+| VX895SearchFacetHeaderTests | 3 | 22.994 | 23.12 | −0.5 % |
+| WriteTakesPanelRoutedCommandTests | 38 | 25.936 | 25.87 | +0.3 % |
+
+**What the window shows (MEASURED, with the readings marked):**
+- **The teardown does what A-1261-12 ruled:** every test window is emptied at its test's end (125 → 0 holding content after the slice), the left graphs and their models go with them (the footprint 1,637 → 441 MB), and a suite that pays for earlier tests' leftovers is back at its alone pace (card heights 15.1 → 11.3 s against 11.4 alone).
+- **Constraint (f):** the pin is RED without the teardown (PIN-R, 7 issues in exactly the three tests predicted) and GREEN with it (PIN-A).
+- **Constraint (d):** VX-229's cells kept recording their 9 known issues (window 1); the trait never touches the excluded windows, and the census shows them holding what they held.
+- **Constraint (e):** the activated leg held the front and passed with the key-window rigs reaching their claims.
+- **Constraints (a)–(c):** no expectation changed; every suite the windows ran kept its verdict alone, in the slice and activated; the twelve alone sit within −1.8 % … +2.1 % of their runs without the trait.
+- **VX-953's arm (A-1261-13):** red in both slices by `w2MarginGridP25toP35` — with and without the sweep, as on main. In a fresh host the slice's turns were already fast, so the sweep changes nothing for it here; the change the ruling predicts is in WHOLE runs.
+- **READING — what a whole run gains:** the fresh-host slice saves 9.1 s because leftovers start from zero there; in a whole run the late suites carry the leftovers of thousands of earlier tests (unit 1: the same 243 tests 1.27× slower in the run than alone), and the like-for-like shows a suite that pays for them coming back to its alone time. Whether SwiftUI's sheet and popover windows from other parts of the run still hold reacting graphs is not shown by this slice (none survived it). My prediction for the orchestrator's whole run is in THE RETURN below.
+
 ### FOR THE ORCHESTRATOR (second session)
 
 1. **(RULED — stands.) The local pool around the trait's own reads** (THE TEARDOWN AS BUILT): I read A-1261-12's "touches no autorelease pool" as "never drains, pushes into or observes the runner's pool"; the snapshot and the sweep wrap their own synchronous reads in a local `autoreleasepool { }`, as the measured cure did. If the ruling meant no `autoreleasepool` at all, the two wrappers come out (two lines), and the `NSApp.windows` arrays they read would then be autoreleased into the runner's pool, retaining every window present at each test's two hops.
 2. **(RULED — A-1261-12's last bullet: both items stand as built.) The coverage is per FILE, so the edit is larger than the ruling's estimate:** 545 suite declarations in 313 files (316 files make a window; 280 of them call `NSWindow(`/`NSPanel(` themselves, 36 through helpers such as `SurfaceComposition.host`). A per-suite rule would edit fewer suites but cannot see a window a suite makes through a rig its file declares; the per-file rule errs only toward a suite that never makes a window carrying the trait. Built as the ruling's "one-line edit on every suite that mounts", read per file; yours to narrow.
-3. **"Every suite whose file you edited, green in three launches" (piece 6) is not run in window 2** — the 306 edited files hold about half the target's suites, so three launches is most of three whole runs. Window 2 runs every edited suite of the twelve, the 35-suite slice (twice) and the activated set; the orchestrator's whole-Mac run on the AFTER products runs every edited suite once. Yours to rule whether more launches are owed.
+3. **(RULED — A-1261-12, `d7e2ba21c`: this window's legs plus three whole-Mac runs before the merge stand in its place.) "Every suite whose file you edited, green in three launches" (piece 6) is not run in window 2** — the 306 edited files hold about half the target's suites, so three launches is most of three whole runs. Window 2 runs every edited suite of the twelve, the 35-suite slice (twice) and the activated set; the orchestrator's whole-Mac run on the AFTER products runs every edited suite once. Yours to rule whether more launches are owed.
 
 ## FIRST SESSION
 
