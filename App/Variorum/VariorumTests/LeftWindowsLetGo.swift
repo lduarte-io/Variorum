@@ -27,9 +27,11 @@
 //  What it never touches: a window that existed when the test began, whoever made it; and every
 //  other class of window — SwiftUI's sheets, popovers and scenes, the status-bar and text-input
 //  windows, the app's own. So what the APP's windows hold stays exactly as the runner leaves it
-//  (the dismissed comments hosts `CommentPanelReleaseTests` reads keep their panels). It records
-//  nothing and expects nothing: a test's verdict is its own. The hosted scheme runs one test at
-//  a time, which is what makes "new since the test began" the test's own.
+//  (the dismissed comments hosts `CommentPanelReleaseTests` reads keep their panels). The sweep
+//  records nothing and expects nothing: a test's verdict is its own. The hosted scheme runs one
+//  test at a time, which is what makes "new since the test began" the test's own; a test that
+//  enters the scope while another test's is open is stopped by name before its body runs
+//  (`LeftWindowsLetGo.AnotherTestInside`).
 //
 //  Its coverage is pinned: `LeftWindowsCoverageTests` fails by name for any test in a file that
 //  makes a window when no suite around it carries the trait.
@@ -44,18 +46,37 @@ import Testing
 struct LeftWindowsLetGo: TestTrait, SuiteTrait, TestScoping {
     var isRecursive: Bool { true }
 
+    /// True in the task running inside one of this trait's scopes and in the tasks it starts,
+    /// so a scope opened from inside a running test is that test's own; a second test running
+    /// beside it is in no such task.
+    @TaskLocal static var inside = false
+
+    /// A test that entered the scope while another test's scope was open.
+    struct AnotherTestInside: Error, CustomStringConvertible {
+        let entering: String
+        let inside: [String]
+        var description: String {
+            "`.leftWindowsLetGo`: \(entering) entered its scope while \(inside.joined(separator: ", ")) "
+                + "was inside one. The trait empties, at a test's end, every window of the test's own "
+                + "classes born since the test began, so it holds only while one test runs at a time "
+                + "in a host; this test was stopped before its body ran."
+        }
+    }
+
     func provideScope(
         for test: Test, testCase: Test.Case?,
         performing function: @concurrent @Sendable () async throws -> Void
     ) async throws {
-        let before = await MainActor.run { LeftWindows.snapshot() }
+        let name = String(describing: test.id)
+        let nested = Self.inside
+        let (before, token) = try await MainActor.run { try LeftWindows.enterScope(name, nested: nested) }
         do {
-            try await function()
+            try await Self.$inside.withValue(true) { try await function() }
         } catch {
-            await MainActor.run { LeftWindows.letGo(bornAfter: before) }
+            await MainActor.run { LeftWindows.letGo(bornAfter: before); LeftWindows.leaveScope(token) }
             throw error
         }
-        await MainActor.run { LeftWindows.letGo(bornAfter: before) }
+        await MainActor.run { LeftWindows.letGo(bornAfter: before); LeftWindows.leaveScope(token) }
     }
 }
 
@@ -66,6 +87,27 @@ extension Trait where Self == LeftWindowsLetGo {
 
 @MainActor
 enum LeftWindows {
+    /// The test inside each open scope, by the scope's token.
+    private static var scopes: [Int: String] = [:]
+    private static var lastToken = 0
+
+    /// Opens a scope for `test`: the app's windows now, and the scope's token. A test that
+    /// enters from outside every open scope (`nested` false) while one is open is a second
+    /// test running beside it, and is refused by name.
+    static func enterScope(_ test: String, nested: Bool) throws -> (Set<ObjectIdentifier>, Int) {
+        if !nested, !scopes.isEmpty {
+            throw LeftWindowsLetGo.AnotherTestInside(
+                entering: test, inside: scopes.sorted { $0.key < $1.key }.map(\.value))
+        }
+        lastToken += 1
+        scopes[lastToken] = test
+        return (snapshot(), lastToken)
+    }
+
+    static func leaveScope(_ token: Int) {
+        scopes[token] = nil
+    }
+
     /// The app's windows right now, by identity (never a reference: a snapshot keeps nothing
     /// alive). A window freed during the test whose address a new window then takes reads as
     /// old — the safe side: it is left alone.

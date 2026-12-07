@@ -37,6 +37,8 @@ private final class LeftRecord {
 
 @Observable private final class LeftModel { var n = 0 }
 
+@MainActor private final class LeftFlag { var value = false }
+
 private struct LeftFace: View {
     let model: LeftModel
     var body: some View {
@@ -147,6 +149,33 @@ struct LeftWindowsLetGoTests {
                      "premise: the throwing body left its mount")
         #expect(LeftRecord.shared.isReleased("left-by-a-throw"),
                 "a test that throws has what it left released all the same")
+    }
+
+    // MARK: - One test at a time
+
+    /// A test that enters the scope while another test is inside one is stopped by name before
+    /// its body runs (either test's sweep would empty the other's windows). A test running beside
+    /// this one runs in no task of this test's scope; that task is made here by construction —
+    /// `inside` unset — while this test's own scope is open. A scope opened from inside this
+    /// test is this test's own, and is let in.
+    @Test func aSecondTestEnteringWhileOneIsInsideIsStoppedByName() async throws {
+        let test = try #require(Test.current, "premise: a test is running")
+        try #require(LeftWindowsLetGo.inside, "premise: this test runs inside the trait's scope")
+        let refused = await #expect(throws: LeftWindowsLetGo.AnotherTestInside.self,
+                                    "a second test is stopped at the scope's door") {
+            try await LeftWindowsLetGo.$inside.withValue(false) {
+                try await LeftWindowsLetGo().provideScope(for: test, testCase: nil) {
+                    Issue.record("the second test's body ran while another test was inside")
+                }
+            }
+        }
+        #expect(refused?.inside == [String(describing: test.id)], "it names the test inside")
+        #expect(refused?.description.contains("leftWindowsLetGo") == true, "it names the trait")
+        let ran = LeftFlag()
+        try await LeftWindowsLetGo().provideScope(for: test, testCase: Test.Case.current) { @MainActor in
+            ran.value = true
+        }
+        #expect(ran.value, "a scope opened from inside the running test is let in")
     }
 
     // MARK: - The rules: which windows the sweep takes (it is called directly here)
