@@ -11,17 +11,17 @@
 //  through one await outlives its test — closed or not, every reference the test held dropped
 //  or not — and keeps its content view, and with it the SwiftUI graph, its models and their
 //  `@AppStorage` subscriptions. Those left graphs answer every later change they subscribe to:
-//  a standard-defaults write that changes a key they hold, an appearance change. Late in a
-//  whole run one such write costs most of a second. A test cannot drain that pool (it is not
-//  the test's); it can empty a left window: `contentView = nil` frees the hosting view and all
-//  it holds, and the empty shell left in the pool reacts to nothing.
+//  a standard-defaults write that changes a key they hold, an appearance change. With a few
+//  dozen suites' leftovers standing, one such write takes most of a second. A test cannot drain
+//  that pool (it is not the test's); it can empty a left window: `contentView = nil` frees the
+//  hosting view and all it holds, and the empty shell left in the pool reacts to nothing.
 //
 //  What it does, once per test function and once per case of a parameterized one: it notes the
 //  app's windows before the test, and after it — when the test throws too — it takes every
 //  window that did not exist before and whose class is exactly `NSWindow` or `NSPanel` or a
 //  class of this test bundle: it ends any sheet still attached to it, orders it out and sets its
-//  content to nil. It closes and releases nothing, and its own reads run in a pool of their own
-//  so they add nothing to the runner's.
+//  content to nil. It neither closes nor releases the window itself (the runner's pool keeps the
+//  shell), and its own reads run in a pool of their own so they add nothing to the runner's.
 //
 //  What it never touches: a window that existed when the test began, whoever made it; and every
 //  other class of window — SwiftUI's sheets, popovers and scenes, the status-bar and text-input
@@ -59,7 +59,7 @@ struct LeftWindowsLetGo: TestTrait, SuiteTrait, TestScoping {
 }
 
 extension Trait where Self == LeftWindowsLetGo {
-    /// Every window a test made and left is emptied when the test ends.
+    /// Every window of the test's own classes that a test made is emptied when the test ends.
     static var leftWindowsLetGo: Self { Self() }
 }
 
