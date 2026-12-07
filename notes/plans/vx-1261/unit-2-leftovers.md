@@ -1,6 +1,6 @@
 # VX-1261 UNIT 2 — what a test leaves behind, let go (VX-1266; lever L1, with VX-953's trace and the log-archive pair)
 
-**SECOND SESSION — NOT DONE (kept current):** the trait is written but NOT built or run; the first act (the scope's runs in a hosted run, the hops' verdicts) is PENDING a window; the pin, the coverage scan, the mechanical edits, the measurements (pieces 5–6) and the final products are NOT STARTED. VX-953's arm is untouched (A-1261-13).
+**SECOND SESSION — NOT DONE (kept current):** the first act HOLDS (window 1); the class-rule, sheet and key-window pins have not yet run in a host (one hung by its own construction — rebuilt); the mechanical edits, the scan green, window 2 (piece 6) and the final products are NOT DONE. VX-953's arm is untouched (A-1261-13).
 
 **FIRST SESSION — NOT DONE (its first line — the FIRST SESSION is closed on its evidence):** no teardown is built (the second session's, after the architect rules the hook — THE PROPOSAL); VX-953's arm is traced only to the bound (not a leftover's doing; case (b) against (c) and the commit that moved it NOT shown); the H-a hook's two unknowns, the teardown's saving and the trigger's whole-run total are NOT measured; S1's memgraph trace of a real Takes board not read. No committed test, product file, scheme, canon, plan file, QUESTIONS, TICKETS, AppSpecRecord or Linear touched.
 
