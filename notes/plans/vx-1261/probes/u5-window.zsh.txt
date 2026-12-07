@@ -1,0 +1,52 @@
+#!/bin/zsh
+# VX-1261 unit 5's window driver (throwaway; its text is kept under notes/plans/vx-1261/probes/). Normal host only,
+# nothing activated; the legs in the READY's order; two-at-once legs start their two runners together.
+# Before the first leg and after every leg: the Debug defaults domain exported, the fixed shared suites copied (read
+# only), the dev store's folders listed. The before and after exports of the domain go to ~/.variorum/ (A-1261-6 (b)).
+R=<the session scratch>/u5-leg.zsh
+P=DerivedData/vx1261-u3; W=DerivedData/vx1261-evidence/u5
+PREF=~/Library/Containers/io.lduarte.Variorum.debug/Data/Library/Preferences
+SUPP=~/Library/Containers/io.lduarte.Variorum.debug/Data/Library/Application\ Support
+cd ~/dev/variorum-vx-1261/App/Variorum || exit 9
+mkdir -p $W
+H1=(BookIndexColumnHeightsTests MembershipChoiceTests SampleLibraryTests TakesCardHeightTests)
+H2=(BookMastheadModeRowMountedTests CalmButtonDisabledFaceTests LaunchFurnitureTests MastheadLayoutTests PrinceFreshStoreTests)
+LB=(TakesCardHeightTests OutlineRoomTests PaneSurfaceTests TakesMarginGridAlignmentTests SurfaceSizeMemoryTests NoteMemoryDefaultsTests MastheadLayoutTests ProtectionCrossingRouteTests RoadLockRouteTests)
+LC=(PrinceSeedTests TutorialCurrencyTests LibraryPagingModelTests AutosaveRegistryLifecycleTests BookIndexColumnHeightsTests MembershipChoiceTests)
+log() { print -r -- "$(date '+%T') $*" >> $W/WINDOW.log }
+hosts() { pgrep -lf "MacOS/Variorum$" | grep DerivedData | tr '\n' ';' }
+snap() {
+  local tag=$1
+  defaults export io.lduarte.Variorum.debug $W/$tag.debug.plist
+  for f in io.lduarte.Variorum.hosted-tests.note-memory io.lduarte.Variorum.vx306-reminder-tests io.lduarte.Variorum.vx307-crossing-tests; do
+    cp "$PREF/$f.plist" "$W/$tag.$f.plist" 2>/dev/null || print -r -- "absent" > "$W/$tag.$f.absent"
+  done
+  { print -r -- "prefs files: $(ls $PREF | wc -l | tr -d ' ')"
+    print -r -- "tmp entries: $(ls ~/Library/Containers/io.lduarte.Variorum.debug/Data/tmp | wc -l | tr -d ' ')"
+    for d in Variorum-dev Variorum; do find "$SUPP/$d" -type f -exec stat -f "%z %Sm %N" -t '%F %T' {} + 2>&1 | sed "s|$HOME|~|"; done
+  } > $W/$tag.container.txt
+  log "snap $tag: debug keys $(python3 -I -c 'import plistlib,sys; print(len(plistlib.load(open(sys.argv[1],"rb"))))' $W/$tag.debug.plist)"
+}
+settle() { for i in {1..60}; do [[ -z "$(hosts)" ]] && return 0; sleep 1; done; log "a host is still up after 60 s: $(hosts)" }
+sample() { local out=$1; shift; while true; do local all=1; for d in "$@"; do [[ -e $W/$d.done ]] || all=0; done; (( all )) && break; print -r -- "$(date '+%T') $(hosts)" >> $W/$out.hosts; sleep 1; done }
+one() { local leg=$1 expect=$2; shift 2; log "leg $leg start"; sample $leg $leg & $R $P $W $leg $expect "$@"; wait; log "leg $leg done"; settle; snap $leg }
+two() { # two hosts at once: two LEG EXPECT_A LIST_A_NAME EXPECT_B LIST_B_NAME
+  local leg=$1; local ea=$2; local -a la; la=("${(@P)3}"); local eb=$4; local -a lb; lb=("${(@P)5}")
+  log "leg $leg start (two at once: ${3} and ${5})"; sample $leg ${leg}a ${leg}b &
+  $R $P $W ${leg}a $ea -- $la & $R $P $W ${leg}b $eb -- $lb &
+  wait; log "leg $leg done"; settle; snap $leg }
+[[ -e ~/.variorum/vx1261-u5-debug-before.plist ]] && { print -r -- "REFUSE: the before copy exists"; exit 8 }
+[[ -e $W/P0.debug.plist ]] && { print -r -- "REFUSE: $W already holds a window"; exit 8 }
+defaults export io.lduarte.Variorum.debug ~/.variorum/vx1261-u5-debug-before.plist
+snap P0
+one A1 59 -- $H1
+one A2 51 -- $H2
+two A3 59 H1 51 H2
+grep -q "Test run with" $W/A3a.log && grep -q "Test run with" $W/A3b.log || { log "A3 did not run two at once: B dropped"; SKIPB=1 }
+one B0 88 -- $LB
+if [[ -z $SKIPB ]]; then two B1 88 LB 88 LB; two B2 88 LB 88 LB; fi
+one C 75 -parallel-testing-enabled YES -parallel-testing-worker-count 2 -- $LC
+defaults export io.lduarte.Variorum.debug ~/.variorum/vx1261-u5-debug-after.plist
+snap P9
+log "ALL DONE"
+print -r -- DONE > $W/WINDOW.alldone
