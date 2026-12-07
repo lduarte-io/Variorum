@@ -1,6 +1,29 @@
 # VX-1261 UNIT 2 — what a test leaves behind, let go (VX-1266; lever L1, with VX-953's trace and the log-archive pair)
 
-**NOT DONE (first line — the FIRST SESSION is closed on its evidence):** no teardown is built (the second session's, after the architect rules the hook — THE PROPOSAL); VX-953's arm is traced only to the bound (not a leftover's doing; case (b) against (c) and the commit that moved it NOT shown); the H-a hook's two unknowns, the teardown's saving and the trigger's whole-run total are NOT measured; S1's memgraph trace of a real Takes board not read. No committed test, product file, scheme, canon, plan file, QUESTIONS, TICKETS, AppSpecRecord or Linear touched.
+**SECOND SESSION — NOT DONE (kept current):** the trait is written but NOT built or run; the first act (the scope's runs in a hosted run, the hops' verdicts) is PENDING a window; the pin, the coverage scan, the mechanical edits, the measurements (pieces 5–6) and the final products are NOT STARTED. VX-953's arm is untouched (A-1261-13).
+
+**FIRST SESSION — NOT DONE (its first line — the FIRST SESSION is closed on its evidence):** no teardown is built (the second session's, after the architect rules the hook — THE PROPOSAL); VX-953's arm is traced only to the bound (not a leftover's doing; case (b) against (c) and the commit that moved it NOT shown); the H-a hook's two unknowns, the teardown's saving and the trigger's whole-run total are NOT measured; S1's memgraph trace of a real Takes board not read. No committed test, product file, scheme, canon, plan file, QUESTIONS, TICKETS, AppSpecRecord or Linear touched.
+
+## SECOND SESSION — build the ruled teardown and measure it (pieces 5–6, built to A-1261-12)
+
+The brief is the plan's UNIT 2 BRIEF, SECOND SESSION, built to **A-1261-12**; A-1261-13 keeps VX-953's margin-grid arm exactly as it is (its suite still gets the trait's one-line edit on its `@Suite` line, which changes no line of the arm). Constraints (a)–(f), S-1…S-6, F-1261-6/-7, the ENVIRONMENT TRAPS and the WINDOW PLAN shape bind. Evidence classes as the first session's: MEASURED · TRACED · READING · PENDING.
+
+**Runs I started that are still alive:** none. **Reverts in flight:** none. **Probes in the tree:** none. **Products:** `DerivedData/vx1261-u2` still holds the FIRST session's products at `1b20a7f94` (+ its gated probe) — kept as this session's BASE (the BEFORE run's code) until the final build replaces them.
+
+### LIVE STATUS (second session)
+
+| # | Piece | State |
+|---|---|---|
+| S0 | Required reading (CLAUDE.md and its canon; the plan whole; `SessionResiliencyProtocol`; unit 1's record whole and its probe text; this record whole and its probe text and leg runner; `vx-1233-dec-5-sitting.md`'s 701-D/701-E rows, "What the whole-target leg adds", "Leg D's other red"; TEXTKIT2_NOTES §0, §3, §4; the VX-229 suite whole; `TakesExpansionMemoryTests.swift` around the arm; VX-953's text and comments (Linear, read-only); `HostedEventWait.swift`; `Tools/assert-tests-ran --help`; `Tools/active-host`'s header; P-1…P-9; VX-1260's H-1…H-5) | DONE |
+| S1 | Headless check of Swift Testing's scope semantics on this toolchain (a scratch package outside the repo, `swift test`): a recursive suite trait's `provideScope` runs once per test function and once per case of a parameterized one, nested suites inherit it, `MainActor.run` inside it lands on the main thread | DONE — MEASURED: plain 1 scope, `param(_:)` 3 scopes (one per case), a nested suite's test 1, an unscoped suite 0; "5 tests in 3 suites passed … with 1 known issue". The HOSTED check is the first act (S3) |
+| S2 | The trait `LeftWindowsLetGo.swift` (A-1261-12's shape) | WRITTEN, not yet built |
+| S3 | The first act (A-1261-12): in a hosted run, the scope around every test function and every case; the sweep when a test throws; the hops change no verdict (a handful of suites alone, before and after) | NOT STARTED — window 1 |
+| S4 | The pin (f) + the rule pins; the coverage scan (a source scan, failing by name) | NOT STARTED |
+| S5 | The mechanical edits: the trait on every suite of every file that makes a window (its own commit(s)) | NOT STARTED |
+| S6 | Piece 6, measured like for like (window 2) | NOT STARTED |
+| S7 | Cleanup, the final `build-for-testing` at the final SHA into `DerivedData/vx1261-u2`, the return | NOT STARTED |
+
+## FIRST SESSION
 
 The brief is `notes/plans/vx-1261-faster-test-runs.md`, UNIT 2 BRIEF, FIRST SESSION (pieces 1–4, then RETURN with the proposal). S-1…S-6, A-1261-9/-10/-11, F-1261-1/-2/-4, the ENVIRONMENT TRAPS and the WINDOW PLAN shape bind. Evidence classes on every claim: **MEASURED** (a named run or log) · **TRACED** (code, read by me) · **READING** (not yet shown) · **PENDING** (a window owes it).
 
