@@ -1,0 +1,15 @@
+#!/bin/zsh
+# Window 1's driver: the legs in order, each through u2b-leg.zsh; W1.alldone at the end.
+R=<the session scratch>/u2b-leg.zsh
+P=DerivedData/vx1261-u2; W=DerivedData/vx1261-u2/w1
+cd ~/dev/variorum-vx-1261/App/Variorum || exit 9
+mkdir -p $W
+$R $P $W P 20 "TEST_RUNNER_VX1261_PROBE=1" -- LeftWindowsLetGoTests LeftWindowsCoverageTests ZZVX1261U2bAProbe ZZVX1261U2bBProbe
+$R $P $W H-TakesCardHeightTests 17 "" -- TakesCardHeightTests
+$R $P $W H-OutlineRoomTests 9 "" -- OutlineRoomTests
+$R $P $W H-MembershipChoiceTests 20 "" -- MembershipChoiceTests
+$R $P $W H-VX347CommitLeavesMountTests 13 "" -- VX347CommitLeavesMountTests
+$R $P $W H-WriteTakesPanelRoutedCommandTests 38 "" -- WriteTakesPanelRoutedCommandTests
+$R $P $W H-CommentPanelHostSuites 6 "" -- CommentPanelHostSuites
+$R $P $W H-TakesFindBoardTests 7 "" -- TakesFindBoardTests
+print -r -- "ALL DONE $(date '+%F %T')" > $W/W1.alldone

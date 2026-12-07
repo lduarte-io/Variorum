@@ -1,0 +1,77 @@
+//
+//  ZZVX1261U2bAProbeTests.swift — VX-1261 unit 2's SECOND-session throwaway probe (never
+//  committed as code; its text is kept under notes/plans/vx-1261/probes/). Gated by
+//  VX1261_PROBE=1 (TEST_RUNNER_VX1261_PROBE=1 in front of xcodebuild).
+//
+//  The first act (A-1261-12), the parts the committed pin does not hold:
+//  - a NESTED suite inherits the trait (its test's window is released when that test ends —
+//    checked by the B file's suite, which runs after this file's);
+//  - what the scope's two main-actor hops cost: the gap between consecutive trivial test
+//    bodies, in a suite with the trait (A) and one without (C, in the C file);
+//  - a test whose expectation FAILS (no throw) is let go too (B checks; the failure is
+//    wrapped as a known issue so the leg stays readable).
+//
+
+import AppKit
+import Foundation
+import SwiftUI
+import Testing
+@testable import Variorum
+
+nonisolated let u2bOn = ProcessInfo.processInfo.environment["VX1261_PROBE"] == "1"
+
+@MainActor
+enum U2b {
+    final class Weak { weak var object: AnyObject?; init(_ o: AnyObject?) { object = o } }
+    static var hostings: [String: Weak] = [:]
+    static var starts: [String: [ContinuousClock.Instant]] = [:]
+
+    static func say(_ s: String) { print("U2BPROBE \(s)") }
+
+    static func leave(_ tag: String) async {
+        let window = NSWindow(contentRect: NSRect(x: 80, y: 80, width: 300, height: 140),
+                              styleMask: [.titled], backing: .buffered, defer: false)
+        window.isReleasedWhenClosed = false
+        let hosting = NSHostingView(rootView: Text("u2b \(tag)").frame(width: 300, height: 140))
+        hosting.frame = NSRect(x: 0, y: 0, width: 300, height: 140)
+        window.contentView = hosting
+        window.orderFrontRegardless()
+        for _ in 0..<3 { await HostedEventWait.turn(window, hosting) }
+        hostings[tag] = Weak(hosting)
+        window.orderOut(nil)
+        window.close()
+    }
+
+    static func stamp(_ suite: String) { starts[suite, default: []].append(.now) }
+
+    static func gaps(_ suite: String) -> String {
+        let s = (starts[suite] ?? []).sorted()
+        guard s.count > 2 else { return "n/a" }
+        let ms = zip(s.dropFirst(), s).map { pair -> Double in
+            let d = pair.0 - pair.1
+            return Double(d.components.seconds) * 1000 + Double(d.components.attoseconds) / 1e15
+        }.sorted()
+        return String(format: "n=%d median=%.3f ms p90=%.3f ms max=%.3f ms", ms.count, ms[ms.count / 2], ms[ms.count * 9 / 10], ms.last!)
+    }
+}
+
+@MainActor
+@Suite("ZZ VX-1261 U2b A — the trait's scope, hosted", .serialized, .enabled(if: u2bOn), .leftWindowsLetGo)
+struct ZZVX1261U2bAProbe {
+    @MainActor @Suite("nested, inheriting the trait", .serialized)
+    struct Nested {
+        @Test func aNestedTestLeavesAWindow() async {
+            await U2b.leave("nested")
+            #expect(U2b.hostings["nested"]?.object != nil, "inside its own test the nested test's mount is alive")
+        }
+    }
+
+    @Test func aTestWhoseExpectationFailsLeavesAWindow() async {
+        await U2b.leave("failed")
+        withKnownIssue("the probe's own failing expectation: a test that fails is let go too") {
+            #expect(Bool(false), "a failing expectation, recorded")
+        }
+    }
+
+    @Test(arguments: 0..<30) func trivialWithTheTrait(_ n: Int) { U2b.stamp("A") }
+}
