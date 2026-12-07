@@ -241,6 +241,23 @@ Fifty slowest suites by primary class: FIX 9 suites 495.0 s · TURN 12 suites 34
 
 Hundred slowest tests by primary class: FIX 21 tests 415.1 s · TURN 14 tests 167.6 s · SEED 19 tests 165.5 s · CLOCK-PIN 16 tests 149.0 s · SWEEP 9 tests 76.1 s · SERV 8 tests 58.3 s · WORK 5 tests 47.9 s · NEVER 4 tests 39.9 s · SCAN 2 tests 22.2 s · MOUNT 2 tests 16.4 s
 
+## PIECE 3 — does a test cost more late in a run than alone?
+
+### What the kept logs already show (MEASURED; same products, same machine, the same night)
+
+VX-1233's window kept solo legs run on the very products of its whole-run leg 701-E (`DerivedData/vx1233-701main`, main's code `81406a289`, quiet, load ≈ 1–2). Per test, matched by suite and name:
+
+| Solo leg (fresh host) | Tests in common | Alone | Same tests inside 701-E | Ratio (sum) | Per-test ratio, tests ≥ 0.5 s alone |
+|---|---|---|---|---|---|
+| 701-D — the 35 suites before the Esc pin, in run order (701-E orders 5,451–5,694) | 244 | 220.6 s | 279.6 s | **1.27×** | median 1.31× (quartiles 1.17 · 1.31 · 1.40; 81 tests) |
+| front-Fctl — ten at-risk suites (701-E orders 257–6,570) | 56 | 55.5 s | 90.7 s | **1.63×** | median 1.60× (quartiles 1.19 · 1.60 · 2.26; 35 tests) |
+| 701-A — `TakesFindBoardTests` alone | 7 | 7.9 s | 14.7 s | **1.85×** | median 1.96× |
+| VX-1260's `lane-solo` (`LanePlusLandingTests`, a clock-bound suite) against whole-1 (order ≈ 2,465) | 2 | 3.63 s | 3.81 s | 1.05× | — |
+
+- **A gradient, one suite:** `TakesFindBoardTests` took 7.92 s alone (701-A), 9.95 s after 35 suites in the same host (701-D), and 14.67 s inside the whole run (701-E).
+- **Per suite, within 701-D → 701-E:** the turn-paced Takes suites stretch most (`TakesCardHeightTests` 16.25 → 23.81 s, 1.47×; the search board 1.47×; VX-428's seeded board 1.44×), the landing-paced ones least (VX-756 35.51 → 38.08 s, 1.07×; the entry band 1.13×). In front-Fctl, `VX347CommitLeavesMountTests` (drained fixed turns) 13.46 → 31.72 s (2.36×) and the two-window mounts 1.79 → 5.77 s (3.22×).
+- **Reading (not yet shown):** what stretches is per-turn work, not wall-clock waits — a fixed sleep or a product clock takes its seconds whatever the host holds; a draw, a layout, a run-loop slice take longer late in a run. What makes them longer is the window's question.
+
 ## FOR THE ORCHESTRATOR
 
 *(None yet.)*
