@@ -128,7 +128,7 @@ Read: CLAUDE.md and its canon · `notes/plans/vx-1261-faster-test-runs.md` whole
 | n1 | the hollow key-window pin removed; constraint (e) rests on the activated legs | DONE (`037bcbb05`) |
 | n3 | the trait refuses by name a test that enters its scope while another test's scope is open; a pin that enters twice by construction, red without the guard by behavioural revert | DONE (`2e866a9a9`) — RED on the REVERT products (4 issues), GREEN on the AFTER products; the nested scope of the throwing pin let in (the window) |
 | n4 | `Rig.type`'s wait fails by name when its bound expires | DONE (`47eb7da89`) — the rig's suites GREEN in the window, six fallback lines, no typing wait failure |
-| W | the WINDOW PLAN, READY, the window, the cleanup, the final `build-for-testing` into `DerivedData/vx1261-final` | WINDOW RUN AND READ (02:11:34–02:14:50, every verdict as predicted); the revert products deleted; the final build — the next commit |
+| W | the WINDOW PLAN, READY, the window, the cleanup, the final `build-for-testing` into `DerivedData/vx1261-final` | DONE — the window run and read (02:11:34–02:14:50, every verdict as predicted); the revert products deleted; the FINAL products at `f35921122` (code = `47eb7da89`), no probe |
 
 ### Per finding
 
@@ -191,3 +191,24 @@ Read: CLAUDE.md and its canon · `notes/plans/vx-1261-faster-test-runs.md` whole
 | CPH | AFTER | 02:13:52 (2.34) → 02:14:44 (2.67) | "━ Test run with 6 tests in 3 suites passed after 41.811 seconds with 9 known issues." | executed 6 of 6 expected (passed 3, expected failures 3), skipped 0 — GREEN | as predicted: VX-229's nine known issues recorded as known; VX-257's suite passed |
 
 **After the window:** `DerivedData/vx1261-fixr` and its build log deleted (nothing else deleted — the older product sets are the orchestrator's to prune); `git status --porcelain` empty; the scratch `u3-leg.zsh` and `r1fix-w.zsh` live only in the session's scratch folder (their texts are `probes/u3-leg.zsh.txt` and `probes/r1fix-w.zsh.txt`).
+
+**THE FINAL PRODUCTS (MEASURED):** `App/Variorum/DerivedData/vx1261-final`, `build-for-testing` (scheme `Variorum`, `platform=macOS`, `Debug`) at `f35921122`, whose `App/` is `47eb7da89`'s (`git diff 47eb7da89 HEAD -- App` empty: every commit since is notes only) — `** TEST BUILD SUCCEEDED **` (02:16:39; incremental over the window's AFTER products, the same code). No probe in them: no `VariorumTests/scratchpad/` folder exists; `strings -a` on the built `VariorumTests` binary — 0 lines matching `U2CENSUS|U2BPROBE|U2PROBE|U1PROBE|ZZ VX-1261|VX1261_PROBE`; `nm` — 0 symbols matching `ZZVX1261|U2Census|U2bAProbe|U2bBProbe|U1Probe`. The fixes are in them: 41 `AnotherTestInside` symbols, the guard's text, and the names of m1's and n3's pins (one string each); the removed key-window pin's name: 0. The window's evidence (`w-r1fix/`) sits inside this folder and was not touched by the build.
+
+### FOR THE ORCHESTRATOR
+
+1. **The scan's three smaller shapes are still missed (MEASURED headless under m1; not in the disposition, so not handled).** Each was compiled into the scan standalone with a fixture; none exists in the target today (grep). For a ticket:
+   - **A top-level closure stored in a `let` or `var` that makes a window**, e.g. `let makeOne = { _ = NSWindow(…) }` in one file and `makeOne()` in a suite of another file. The closure's own file is counted (it calls `NSWindow(` directly), but the scan records helpers only from DECLARATIONS that open braces (types, extensions, global functions), and a `let`/`var` opens none, so `makeOne` never becomes a helper and the calling file is not counted. Measured: the fixture's `LetUser.swift` was not a window file, its test not reported.
+   - **A generic window class**, e.g. `final class GenericWindow<T>: NSWindow {}` and a suite constructing `GenericWindow<Int>(contentRect: …)`. `windowClasses(in:)` requires `:` right after the class's name, so a generic parameter list hides the superclass and `GenericWindow` is never a window class; and the construction site's `GenericWindow<Int>(` is not a name followed by `(`. Measured: the fixture's user was not a window file.
+   - **An initializer called on an inferred type**, e.g. `let w: NSWindow = .init(contentRect: …)`. The call is `.init(` after a dot, which the scan skips (a member access); the type name stands before `=`, not before `(`. Measured: the fixture's file was not a window file.
+   The trait's header ("fails by name for any test in a file that makes a window") and the scan's header define "makes a window" by the shapes they read; neither names these three. Whether to handle them or say them in the headers is yours (it was not disposed here).
+2. **Unit 3's record, S7 row, corrected in place under n4** (one marked clause: the never-moved road now fails by name), and **unit 2's record's pin list marked under n1** — outside the two records m2 and n2 name, said here so the edit is seen; nothing else in either changed.
+3. **n3's guard changes what a parallel run would do (READING, for the report's option 4 and the gate):** under the scheme's one-test-at-a-time runs it never fires (this window, and the scratch package's serial run). If in-process parallelism is ever turned on, every mounted test that enters while another mounted test is inside fails by name with `AnotherTestInside` before its body runs, instead of the silent emptying the reviewer traced. The report's option 4 would need the trait reworked, and the guard now makes that loud.
+4. **n4 has no red-on-old pin:** the road it changes (the keystrokes never reaching the field's binding) is reached by no measured leg and the rig has no knob to force it; the window shows the road the pin's fallback exists for unchanged (six fallback lines, eight typed lines).
+5. **The Debug defaults domain read 1,388 top-level keys** before and after this window, against 1,389 in unit 2's windows. One key went between those windows and this one; nothing of this session wrote the domain. Not traced.
+
+### NOT VERIFIED (by this session)
+
+- No whole-Mac run: the guard (n3) and the scan's new rule (m1) are read on this window's 9 + 7 + 26 + 6 tests and the standalone scan over the real tree, not on a whole run. The gate's whole runs are the first that will (A-1261-7).
+- No activated leg: constraint (e) after n1 rests on window 2's ACT-A and the gate's activated run, neither re-run here.
+- m4's wait was never seen to expire, and n4's by-name failure was never seen to fire (no leg reaches either road).
+- The three smaller shapes were measured only on fixtures, standalone.
