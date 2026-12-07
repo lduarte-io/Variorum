@@ -212,3 +212,161 @@ Read: CLAUDE.md and its canon · `notes/plans/vx-1261-faster-test-runs.md` whole
 - No activated leg: constraint (e) after n1 rests on window 2's ACT-A and the gate's activated run, neither re-run here.
 - m4's wait was never seen to expire, and n4's by-name failure was never seen to fire (no leg reaches either road).
 - The three smaller shapes were measured only on fixtures, standalone.
+
+## ROUND 2
+
+**Reviewer:** Opus, cold, `notes/REVIEW_PROMPT.md` verbatim. **Reviewed SHA:** `6fe27ec08` (branch `vx-1261-faster-test-runs`; merge base with `origin/main` `fcaac2623`; its code is `47eb7da89`'s — `git diff 47eb7da89 HEAD -- App Tools Sources` is empty). **Seams: none.** Every code change is under `App/Variorum/VariorumTests/`. The diff touches no editor-seam file (`BlockRangeIndex`, `EditorTextView`, `PaneTextAuthority`, `PaneSurface`), nothing under `Sources/VariorumCore/Sync/`, no custody or keychain code, no schema and no default's meaning. So SyncSpec, the sync postmortem, CastleRules and TEXTKIT2_NOTES were not owed in full. **Anchor:** ROUND 1's findings, its DISPOSITIONS and the ROUND 1 FIXES record above.
+
+**What I ran (read-only):**
+- `git diff origin/main...HEAD` whole, and `git diff 6a19ec93d HEAD` (round 1's fixes).
+- A script over the `-U0` diff of the 312 one-line files: it strips the trait from each added line and compares the result with the removed line.
+- The expectation lines of `LibraryControlsFlowTests.swift`, main against HEAD.
+- `LeftWindowsCoverage.swift` compiled standalone (`swiftc -O`, my scratch folder) over the target at HEAD, and over a fixture of the three smaller shapes.
+- Greps of the kept logs: `vx1261-final/w-r1fix/` (OWN, REVERT, RIG, CPH) and `vx1261-evidence/whole-u2/`.
+- Greps of the product's teardown roads (`onDisappear`, `teardown()`, `CommandRouter.unregisterDetail`, the per-note memory writers, `.standard` writers) and of the ObjectIdentifier-keyed DEBUG oracles.
+- `defaults read` and `defaults export` of the Debug domain, both read-only (finding r2-n3).
+
+No hosted test was run and the stage was not used.
+
+### BLOCKER / MAJOR
+
+None.
+
+### MINOR
+
+**r2-m1 · [MINOR] · `notes/plans/vx-1261/report-more-than-one-process.md:72–75` (option 4), with `:16` · Option 4's "what it does, measured" describes the tree from before round 1's n3 guard. On the tree that merges, the same switch would stop many more tests than the three it reports.**
+- **Evidence (TRACED + the kept records).**
+  - Leg C ran on `DerivedData/vx1261-u3`, built at `ca4db55ad` (`unit-5-processes.md:81`). That is before `2e866a9a9`, the commit that added the guard.
+  - On the merging tree, `LeftWindows.enterScope` (`LeftWindowsLetGo.swift:97–101`) throws `AnotherTestInside` for any test that enters from outside every scope while another scope is open.
+  - In leg C all six suites started at once in one host (`unit-5-processes.md:140`).
+  - Its two mounted suites both carry the trait: `BookIndexColumnHeightsTests.swift:92` and `MembershipChoiceTests.swift:122`.
+  - So on this tree, every test of either suite that starts while a test of the other is inside is refused by name before its body runs. That is not "three of them failed in a small try". The pure suites carry no trait and are unaffected.
+- **Why it matters.** Option 4 is the one-flag option on her list, and this line is its evidence for a call only she makes. It is the same class as round 1's M1 (a premise the run's own later change altered). The stake is smaller: the option's conclusion (a large rewrite) does not flip. The fix record's FOR THE ORCHESTRATOR 3 already words the change; the report does not carry it.
+- Record-class: no pin applies.
+- **Fix:**
+  - Option 4: say leg C ran before the guard. On the tree that merges, the switch stops every window test that starts while another is running, by name, before its body runs.
+  - `:16` "assumes one test at a time in a process" → "assumes, and since this run's last fixes enforces by name, one test at a time in a process".
+
+### NIT
+
+**r2-n1 · [NIT] · `App/Variorum/VariorumTests/CommentPanelHostLifecycleTests.swift:17` · m2's residual: "each time a test awaits, AppKit's window work autoreleases every window" is still in the header.**
+- It is the same unmeasured per-await generalization m2 reworded at `LeftWindowsLetGo.swift:9–12`: "Each time a test awaits" became "While a test awaits … (three awaited yields in the measured cases; fewer was not measured)".
+- Round 1's m2 named this file only at `:134` (fixed). The header line was not named, so it was not touched.
+- Unit 2's record keeps "every time a test awaits" in its mechanism paragraph, but qualifies it in the next sentence.
+- **Fix:** the same caveat, comments only (SAME by the kept stripper).
+
+**r2-n2 · [NIT] · `App/Variorum/VariorumTests/LeftWindowsCoverage.swift:10–15` and `LeftWindowsLetGo.swift:36–37` · The scan's three smaller shapes are still undisposed (the fix record's FOR THE ORCHESTRATOR 1), and both headers claim more than the scan reads.**
+- **Reproduced at HEAD.**
+  - My standalone build over the target: "files 872 window 316 helpers 383 uncovered 0 unparsed []".
+  - The fixture held: a generic `class GenericWindow<T>: NSWindow` with a suite constructing `GenericWindow<Int>(…)`; a top-level `let makeOne = { _ = NSWindow(…) }` with a suite calling `makeOne()`; and `let w: NSWindow = .init(…)`.
+  - The scan found only the closure's own file (plus a control file using `NSWindow(contentViewController:)`). The three users were not found.
+- **Where the headers overclaim.**
+  - `windowClasses(in:)` (`:286–287`) requires `:` right after the class's name, so a generic class is missed. The scan's header line "or the initializer of a window class the target declares" is therefore false for a generic class.
+  - The trait's header, "fails by name for any test in a file that makes a window", is false for all three shapes.
+- **Today:** none of the three exists in the target (the fix session's grep; my run shows 0 uncovered). No bug today, so no pin today.
+- **Fix:** a disposition is owed. Either handle the generic class (one fixture, red on the old scan, pins it) and name the other two in the scan's header, or name all three there. Either way, narrow the trait's header to "a file the scan reads as making one".
+
+**r2-n3 · [NIT] · the fix record's FOR THE ORCHESTRATOR 5 ("One key went between those windows and this one … Not traced"), with its window's "1,388 keys" · No key went: the two numbers come from two ways of counting.**
+- MEASURED by me, read-only, 2026-12-07, on the same domain in the same minute:
+  - `defaults read io.lduarte.Variorum.debug | grep -c ' = '` gives 1,389. That is unit 1's method (`unit-1-profile.md:383`), and units 2 and 3 quote the same 1,389.
+  - The top-level keys of a `defaults export` of the domain number 1,388.
+- Unit 5's record already says so (`unit-5-processes.md:124`: "dec5 counted 1,389 by its own read; the export holds 1,388").
+- **Fix:** say that no key went, and name the counting method beside every key count in the records (or settle on one method).
+
+**r2-n4 · [NIT] · `notes/plans/vx-1261-faster-test-runs.md:127` (F-1261-4) · The VX-953 test is named under the wrong type.**
+- F-1261-4 names it `TakesExpansionMemoryTests.theWalksNoteLandsOnceAndStays(_:)`. Its suite is `TakesSeededEntryLandingTests` (`TakesExpansionMemoryTests.swift:634`; the test is at `:899`).
+- An `-only-testing` built from that line runs zero tests silently, which is the plan's own ENVIRONMENT TRAP.
+- F-1261-8, row 2w and the bisect brief name it right.
+- **Fix:** put the type name in place.
+
+**r2-n5 · [NIT] · `notes/plans/vx-1261/report-more-than-one-process.md:81–82` · Question 1's third answer and question 2 ask the same thing.**
+- Q1 offers "Yes, with small test-only changes in the app". Q2 asks whether the app may carry those lines.
+- Two answers to one choice can disagree: "kept apart by a list only" on Q1 and "yes" on Q2.
+- The page says each question can be answered on its own (focus 9).
+- **Fix:** Q1 asks split or not; Q2 carries the app-lines choice. Or Q1 keeps its three answers and Q2 goes.
+
+### ROUND 1's FIXES, re-checked
+
+- **M1 (the orchestrator's): holds.**
+  - HER BUNDLE's LEADS item now says: red alone, green in every whole run, cause unknown, no pin.
+  - Its L4 item gives the stake as about 15–30 s a whole run.
+  - F-1261-8's slow-turns sentence is corrected in place against F-1261-10.
+  - A-1261-9's L4 line agrees.
+  - The tail figures match `whole-u2/meta.txt`: 22:37:34 → 23:26:57 against the run line's 2,932.7 s.
+- **m1: holds.**
+  - A private window-maker is a helper of its own file only (`LeftWindowsCoverage.swift:301–323`). A non-private declaration that calls it becomes a global helper. The private name never leaves its file, so `Namesake.swift` stays out.
+  - The pin is red on the REVERT products by exactly its two expectations (`LeftWindowsCoverageTests.swift:103`, `:105`, read in `REVERT.log`) and green on the AFTER products.
+  - The real tree's window-file set is unchanged (my run: 316, 0 uncovered).
+- **m2: holds in the two comments and two records it named.** Exception r2-n1.
+- **m3 (the orchestrator's): holds.**
+  - "since the test target was made in July; no decision to make it so is on record" is true: `parallelizable = "NO"` arrived with `b18ce7fcd`, 2026-07-06, "author's pre-created app target".
+- **m4: holds.**
+  - The premise is a `#require` (`LeftWindowsLetGoTests.swift:261`).
+  - The sheet's coming off is waited for with `HostedEventWait.until` under the shared bound. Its expiry is a `#require` naming the wait, apart from the claim (`:265–269`).
+  - The claim's synchronous half is read right after the sweep.
+  - Keeping the pre-sweep content view for the turns is correct: `parent.contentView!` after the sweep would trap.
+  - The three presentation turns before the premise are the one fixed count left. They fail as the premise, by name.
+- **n1: holds.**
+  - The hollow pin is gone.
+  - Constraint (e) is said to rest on window 2's ACT-A and the gate's activated run, both before n3's guard. The gate's activated leg is the first activated reading of the guard.
+- **n2: holds.** The three lines are corrected in place and marked.
+- **n3: holds.** Traced:
+  - A recursive suite trait gets a scope per test case (the default `scopeProvider` returns nil for the suite itself). So each case enters from a task outside every scope.
+  - A second scope inside a running test (a doubled trait instance, or the pins' explicit `provideScope`) sees `inside` through `$inside.withValue(true)` around `function()`, and is let in.
+  - `leaveScope` runs on both the return and the throw path.
+  - A refused test throws before its snapshot, so it neither sweeps nor is swept.
+  - Hosted evidence, read in `OWN.log`: the parameterized `eachCaseIsLetGoBeforeTheNext(_:)` ran its three cases in turn under the guard and passed. The throwing pin's nested scope was let in. RIG's and CPH's parameterized suites passed too.
+  - Red on old, read in `REVERT.log`: exactly the pin's four issues (`:164` ×2, `:172`, `:173`).
+- **n4: holds.**
+  - `Rig.type` now fails by name at its bound in every case (`LibraryControlsFlowTests.swift:771`). Main's version (`origin/main`, `:600–611`) returned false for a query that never moved and fell back.
+  - So the pin now holds more than main's, never less (H-4).
+  - The replacement road still returns false (`:772`). RIG's log shows six fallback lines, as unit 3 measured.
+
+### CLEAN BILL (each Review focus named)
+
+- **Focus 1 — waits.**
+  - Every wait the run changed waits for its event under `HostedEventWait.bound`.
+  - The rig's `wait` (`LibraryControlsFlowTests.swift:623–650`) waits for three things: the act's own event; `catalogLanded`; and the frames and model facts equal across one more forced draw. After n4, every wait of the rig fails by name: through `settle` (`:668–671`) and through `type` (`:771`).
+  - m4's wait is `HostedEventWait.until`.
+  - No shorter sleep and no smaller turn count against a clock was introduced.
+- **Focus 2 — nothing pins less.**
+  - Every `#expect`/`#require` line of main's `LibraryControlsFlowTests.swift` is in HEAD's (91 → 93). The two added lines are the rig's failure `#require`s.
+  - In the 312 one-line files, every hunk is the trait alone, with six exceptions:
+    - five comment hunks: `CommentPanelHostLifecycleTests.swift` ×4 and `TakesEntryBandTests.swift` ×1;
+    - `@Suite(.leftWindowsLetGo)` on `TakePaneMeasureTests`, an implicit suite before (an unnamed `@Suite` keeps the type's name).
+- **Focus 3 — the teardown hides no leak, crash or state.** I traced what the sweep's late disappearance runs after a test's body:
+  - **The per-note memory.** The detail's `onDisappear` → `CommandRouter.unregisterDetail` persists the leaving note's current block to the shared per-note memory suite (`CommandRouter.swift:155`, `CurrentBlockMemory.persist`). That is the app's own write when a note leaves the screen, and `remember` already wrote that key at the block change. Only the offset can be fresher.
+  - **The test's own session.** Write's, Takes' and Canvas' teardowns write only to the test's own session and in-memory store (`EditorViewModel.swift:648–699`, `TakesViewModel.swift:647–659`, `CanvasViewModel.swift:176–184`). Their flush Tasks land in the next test's first awaits, against the old session.
+  - **Standard defaults.** No product `.standard` writer sits on a teardown road (grep).
+  - **Read's landing story.** Read's `landing.end()` writes no story line (`HostedEventWait.swift`'s note on `readEditLandingEnded`).
+  - **Address reuse.** The sweep now frees boards whose addresses a later board may reuse. `ArrivalFlashOracle`'s three readers each `reset()` first (`RestoreLandingTests.swift:259`, `ModeSwitchFeelTests.swift:406`, `TakesEntryBandTests.swift:518`, `:552`, `:575`, `:610`). The other identity-keyed oracles release by owner or by session on disappear (`HelperViewOracle.release`, `TourOfferCardOracle.release(owner:)`, `BoardCommentFaceOracle`).
+  - **Known issues.** VX-229's cells still record their known issue: CPH "━ Test run with 6 tests in 3 suites passed after 41.811 seconds with 9 known issues.".
+  - **Crashes.** A crash at teardown would show as a restart, and row 2w had none (`meta.txt`: "restarts: 0", "ips at end: 0").
+- **Focus 4 — split and parallel untouched.**
+  - `git diff --name-only origin/main...HEAD` lists only `App/Variorum/VariorumTests/` and `notes/plans/vx-1261*`. The schemes, the project file, `Package.swift` and `Tools/` are byte-identical. No test plan exists.
+  - `parallelizable = "NO"` stands (`Variorum.xcscheme:34`).
+  - The guard changes no setting. Under the serial scheme it never fires (OWN, RIG, CPH).
+- **Focus 5 — fence.** No product file, canon, skill, CLAUDE.md, QUESTIONS, TICKETS or AppSpecRecord changed.
+- **Focus 6 — numbers.** I read the fix window's four result lines in their logs, and they match the record:
+  - OWN: "✔ Test run with 16 tests in 2 suites passed after 4.480 seconds."
+  - REVERT: "✘ Test run with 16 tests in 2 suites failed after 3.875 seconds with 6 issues."
+  - RIG: "✔ Test run with 29 tests in 5 suites passed after 70.713 seconds."
+  - CPH: "━ Test run with 6 tests in 3 suites passed after 41.811 seconds with 9 known issues."
+  - `OWN.meta` names tree `1e462baea`, whose App equals `47eb7da89`'s.
+  - `whole-u2/meta.txt` quotes "━ Test run with 6967 tests in 1218 suites passed after 2932.726 seconds with 16 known issues.", with 0 restarts and 0 `.ips`.
+  - Predictions are marked as predictions. Exception: r2-m1's stale line.
+- **Focus 7 — comments.**
+  - The round-1 comment edits follow the rule: what is true now, one pointer, no ids.
+  - Measured AppKit mechanism notes and oracle explanations are kept.
+  - The n3 error text and the trait's header say the same thing.
+  - Exception: r2-n1.
+- **Focus 8 — `Tools/`.** No script was added or changed.
+- **Focus 9 — the report.**
+  - Measured and reading are marked line by line.
+  - Four options are offered without a choice.
+  - m3's line is now verified.
+  - Exceptions: r2-m1 and r2-n5.
+
+**NOT VERIFIED by me (said for the gate):**
+- **The activated host.** The Library rig after L2, before or after n4, has run only in the normal host (unit 3's window and the fix window). n3's guard has never run activated. The gate's activated leg is the first activated reading of both. A difference would now show as a named red, not a silent fallback.
+- **Whole runs.** No whole run has carried the guard or the new scan rule yet.
