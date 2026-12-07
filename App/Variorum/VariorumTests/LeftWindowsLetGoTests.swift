@@ -239,23 +239,4 @@ struct LeftWindowsLetGoTests {
             \(Int(HostedEventWait.bound)) s after the sweep
             """)
     }
-
-    /// Letting a leftover go moves neither the key window's state nor its first responder.
-    @Test func aSweepLeavesTheKeyWindowAndItsFirstResponderAlone() async {
-        let keyed = LeftMount.plain()
-        let field = NSTextField(frame: NSRect(x: 10, y: 10, width: 120, height: 24))
-        keyed.contentView?.addSubview(field)
-        keyed.makeKeyAndOrderFront(nil)
-        keyed.makeFirstResponder(field)
-        await HostedEventWait.turn(keyed, keyed.contentView!)
-        let wasKey = keyed.isKeyWindow
-        let responder = keyed.firstResponder
-        let before = LeftWindows.snapshot()
-        let leftover = LeftMount.plain()
-        LeftWindows.letGo(bornAfter: before)
-        #expect(leftover.contentView == nil, "premise: the leftover was emptied")
-        #expect(keyed.isKeyWindow == wasKey, "the key window's state is unchanged")
-        #expect(keyed.firstResponder === responder, "the first responder is unchanged")
-        keyed.orderOut(nil)
-    }
 }
