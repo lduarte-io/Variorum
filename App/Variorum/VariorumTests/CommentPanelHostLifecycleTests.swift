@@ -14,11 +14,12 @@
 //  table is in the run record § U5). THE TEST RUNNER DOES NOT: it keeps every
 //  dismissed host's panel alive and observing for the test's lifetime
 //  (W1, u5c: 1 → 2 → 3 per opening), even with every turn drained in its own
-//  `autoreleasepool` (u5c): each time a test awaits, AppKit's window work
+//  `autoreleasepool` (u5c): while a test awaits, AppKit's window work
 //  autoreleases every window — the dismissed hosts' sheet and popover windows,
 //  which hold the panels, among them — into the runner's never-popped
-//  main-thread pool, which no pool of this rig reaches
-//  (`notes/plans/vx-1261/unit-2-leftovers.md`, PIECE 1). So
+//  main-thread pool, which no pool of this rig reaches (three awaited yields in
+//  the measured cases; fewer was not measured —
+//  `notes/plans/vx-1261/unit-2-leftovers.md`, PIECE 1). So
 //  `CommentPanelReleaseTests` keeps running and printing its census,
 //  and each alive/observing expectation sits inside a NON-INTERMITTENT
 //  `withKnownIssue` naming that runner fact: the suite stays green while the

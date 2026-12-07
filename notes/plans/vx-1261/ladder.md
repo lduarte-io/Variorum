@@ -383,3 +383,18 @@ None.
 ### ROUND 2 COMMENT SESSION BRIEF (a fresh implementer; COMMENTS AND ONE RECORD ONLY — no code line)
 
 Read: CLAUDE.md's "Comments in code" · this file's ROUND 2 findings r2-n1, r2-n2, r2-n3 and their dispositions · `notes/plans/vx-1261-faster-test-runs.md`'s F-1261-6 (the measured fact) and ENVIRONMENT TRAPS. Do exactly three things: (1) r2-n1's comment in `CommentPanelHostLifecycleTests.swift`; (2) r2-n2's sentences in the two headers; (3) r2-n3's correction in this file's ROUND 1 FIXES, in place. Prove comments-only with the kept stripper (`notes/plans/vx-1261/probes/comment-strip.py.txt`: SAME for each Swift file). Then `build-for-testing` (scheme `Variorum`, `platform=macOS`, `Debug`) into `DerivedData/vx1261-final` at the final SHA; say how you checked no probe is in it and that the coverage scan's headless reading is still 0 uncovered. No stage window is owed for a comment-only change. Record: a "ROUND 2 FIXES" section at the end of this file. Do not edit the plan file or the report.
+
+## ROUND 2 FIXES (the comment session: Opus implementer, fresh; comments and this record only — no code line)
+
+**NOT DONE (kept current):** r2-n2 and r2-n3 not yet landed; the stripper's proof over all three Swift files, the headless scan and the final `build-for-testing` PENDING. No stage window (none is owed for comments). The plan file and the report are not touched here.
+
+**Pre-fix tree:** `4a788f4af` (code = `47eb7da89`'s: `git diff 47eb7da89 4a788f4af -- App Tools Sources` empty).
+
+### LIVE STATUS
+
+| Finding | What lands | State |
+|---|---|---|
+| r2-n1 | `CommentPanelHostLifecycleTests.swift`'s header: "each time a test awaits" → "while a test awaits", with the caveat the trait's header carries (three awaited yields in the measured cases; fewer was not measured) | DONE (this commit) — SAME by the kept stripper |
+| r2-n2 | both headers name the three shapes the scan does not see and say none is in the target; the trait's header narrowed to a file the scan reads as making a window | PENDING |
+| r2-n3 | ROUND 1 FIXES corrected in place: no key went; 1,389 and 1,388 are two counting methods | PENDING |
+| P | the stripper over the three Swift files against `4a788f4af`; the scan headless over the target; the final `build-for-testing` into `DerivedData/vx1261-final`, no probe | PENDING |
