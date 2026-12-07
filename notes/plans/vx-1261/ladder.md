@@ -386,7 +386,7 @@ Read: CLAUDE.md's "Comments in code" · this file's ROUND 2 findings r2-n1, r2-n
 
 ## ROUND 2 FIXES (the comment session: Opus implementer, fresh; comments and this record only — no code line)
 
-**NOT DONE (kept current):** the other records' key counts (units 1, 2, 3 and 5) are not touched, because the disposition names this file's ROUND 1 FIXES only. Teaching the scan the shapes is not done either (the closeout's Debt ticket). No hosted run and no stage window: none is owed for comments, and the edited suites were not run. The plan file and the report are not touched here. Everything disposed to this session has landed, and so has the orchestrator's correction to r2-n2 (the absence clause out of both headers). The products' rebuild at the correction's SHA is PENDING.
+**NOT DONE (kept current):** the other records' key counts (units 1, 2, 3 and 5) are not touched, because the disposition names this file's ROUND 1 FIXES only. Teaching the scan the shapes is not done either (the closeout's Debt ticket). No hosted run and no stage window: none is owed for comments, and the edited suites were not run. The plan file and the report are not touched here. Everything disposed to this session has landed, and so has the orchestrator's correction to r2-n2 (the absence clause out of both headers). The final products are rebuilt at the correction's SHA `62a932d59` (P2).
 
 **Pre-fix tree:** `4a788f4af` (code = `47eb7da89`'s: `git diff 47eb7da89 4a788f4af -- App Tools Sources` empty).
 
@@ -398,8 +398,8 @@ Read: CLAUDE.md's "Comments in code" · this file's ROUND 2 findings r2-n1, r2-n
 | r2-n2 | both headers name the three shapes the scan does not see and say none is in the target; the trait's header narrowed to a file the scan reads as making a window | DONE (`52e085d93`) — SAME by the kept stripper ×2; each shape MEASURED unseen on the scan compiled standalone; the absence re-grepped |
 | r2-n3 | ROUND 1 FIXES corrected in place: no key went; 1,389 and 1,388 are two counting methods | DONE (`eef253bc0`) — words only; the two methods MEASURED on the same domain in the same second, the one extra line found |
 | P | the stripper over the three Swift files against `4a788f4af`; the scan headless over the target; the final `build-for-testing` into `DerivedData/vx1261-final`, no probe | DONE (`4f20717f4`) — SAME ×3; 872 files, 316 window files, 0 uncovered; `** TEST BUILD SUCCEEDED **` at `eef253bc0`, no probe. Superseded as the final products by P2 |
-| r2-n2′ | the orchestrator's correction: "none is in this target" out of both headers (an absence claim no pin derives — CLAUDE.md's comment rule); the grep's absence stays in this record, dated | DONE (this commit) — SAME by the kept stripper ×2 against `4a788f4af` |
-| P2 | the final `build-for-testing` into `DerivedData/vx1261-final` at the correction's SHA, the same no-probe check | PENDING |
+| r2-n2′ | the orchestrator's correction: "none is in this target" out of both headers (an absence claim no pin derives — CLAUDE.md's comment rule); the grep's absence stays in this record, dated | DONE (`62a932d59`) — SAME by the kept stripper ×2 against `4a788f4af` |
+| P2 | the final `build-for-testing` into `DerivedData/vx1261-final` at the correction's SHA, the same no-probe check | DONE (this commit) — `** TEST BUILD SUCCEEDED **` at `62a932d59`; no probe; the scan headless 872 · 316 · 0 uncovered |
 
 ### Per finding
 
@@ -430,7 +430,13 @@ Read: CLAUDE.md's "Comments in code" · this file's ROUND 2 findings r2-n1, r2-n
   - **No probe in the products.** No `VariorumTests/scratchpad/` folder exists. On the built `VariorumTests` binary (stamped 02:38:13), `strings -a` finds 0 lines matching `U2CENSUS|U2BPROBE|U2PROBE|U1PROBE|ZZ VX-1261|VX1261_PROBE`, and `nm` finds 0 symbols matching `ZZVX1261|U2Census|U2bAProbe|U2bBProbe|U1Probe`.
   - **Round 1's fixes are in the products:** 41 `AnotherTestInside` symbols, and one string each for m1's and n3's pin names.
   - **Nothing deleted:** the round-1 window's evidence (`vx1261-final/w-r1fix/`) and `DerivedData/vx1261-evidence` are untouched.
-- **The final SHA** is the commit that lands this section. It is notes only on top of `eef253bc0`, so the products are its code.
+- **The final SHA** is the commit that lands this section. It is notes only on top of `eef253bc0`, so the products are its code. *(Superseded by P2 below: the products were rebuilt at `62a932d59`.)*
+- **P2 — the products rebuilt at the orchestrator's correction (MEASURED).** `App/Variorum/DerivedData/vx1261-final` was rebuilt with `build-for-testing` (scheme `Variorum`, `platform=macOS`, `Debug`) at `62a932d59`, from 02:40:52 to 02:41:34 (incremental; load 2.25 2.19 2.53 at the start; no other build running): `** TEST BUILD SUCCEEDED **`. Both edited files were recompiled, and neither has a warning; the one compiler warning is still `SurfaceSizeMemoryTests.swift`'s. Log: `DerivedData/vx1261-final-r2b-build.log` (ignored).
+  - **No probe:** no `VariorumTests/scratchpad/` folder exists. On the rebuilt `VariorumTests` binary (stamped 02:41:33), `strings -a` finds 0 lines matching the probe pattern above and `nm` finds 0 probe symbols.
+  - **Round 1's fixes are in it:** 41 `AnotherTestInside` symbols, and one string each for m1's and n3's pin names.
+  - **The scan, headless, from the file at `62a932d59`:** "real: files 872 window 316 helpers 383 uncovered 0 unparsed []", the window-file set identical by `diff`.
+  - **Nothing deleted:** `vx1261-final/w-r1fix/` and `DerivedData/vx1261-evidence` are untouched.
+  - **The final SHA** is the commit that lands this paragraph. It is notes only on top of `62a932d59`, so the products are its code.
 
 ### FOR THE ORCHESTRATOR
 
