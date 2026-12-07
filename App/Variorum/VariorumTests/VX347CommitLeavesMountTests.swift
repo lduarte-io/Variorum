@@ -259,7 +259,7 @@ enum SavepointFieldRig {
 // MARK: - The leave-ways, one cell each
 
 @MainActor
-@Suite("VX-347 — ⌘S always commits; only ⎋ doesn't (the product's presenter)", .serialized)
+@Suite("VX-347 — ⌘S always commits; only ⎋ doesn't (the product's presenter)", .serialized, .leftWindowsLetGo)
 struct VX347CommitLeavesMountTests {
     private typealias Rig = SavepointFieldRig
 

@@ -38,7 +38,7 @@ import VariorumCore
 @testable import Variorum
 
 @MainActor
-@Suite("Write's take panel — every routed command acts on the panel's block (VX-154)", .serialized)
+@Suite("Write's take panel — every routed command acts on the panel's block (VX-154)", .serialized, .leftWindowsLetGo)
 struct WriteTakesPanelRoutedCommandTests {
     // MARK: - The harness
 

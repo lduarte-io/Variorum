@@ -386,7 +386,7 @@ private final class CommentTakePanelRig {
 /// process — two hosts presenting at once would read each other's windows.
 /// (`-only-testing:VariorumTests/CommentPanelHostSuites` runs both.)
 @MainActor
-@Suite("VX-282 U5 — the comments panel's hosts", .serialized)
+@Suite("VX-282 U5 — the comments panel's hosts", .serialized, .leftWindowsLetGo)
 struct CommentPanelHostSuites {
 
 // MARK: - VX-229 — a dismissed host lets go of its panel

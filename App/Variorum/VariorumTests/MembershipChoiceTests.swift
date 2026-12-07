@@ -119,7 +119,7 @@ private func members(_ db: AppDatabase, _ readingID: String) async throws -> [St
 }
 
 @MainActor
-@Suite("The membership choice (13i-c U4)", .serialized)
+@Suite("The membership choice (13i-c U4)", .serialized, .leftWindowsLetGo)
 struct MembershipChoiceTests {
     // MARK: - The words
 
