@@ -1,0 +1,22 @@
+# VX-1261 unit 5 — per-type seconds from a result bundle's test tree (read only).
+# usage: xcrun xcresulttool get test-results tests --path RUN.xcresult > tests.json
+#        python3 -I u5-types.py tests.json > types.tsv
+# A parameterized test's own duration in the bundle is the MEAN of its cases; its seconds are the
+# SUM of its "Arguments" children. The -only-testing unit is the first path component (a nested
+# suite counts under its parent).
+import json,sys,collections
+d=json.load(open(sys.argv[1]))
+agg=collections.OrderedDict()
+def walk(n):
+    if n.get("nodeType")=="Test Case":
+        top=n["nodeIdentifier"].split("/")[0]
+        a=[c for c in n.get("children",[]) if c.get("nodeType")=="Arguments"]
+        dur=sum(c.get("durationInSeconds",0) for c in a) if a else n.get("durationInSeconds",0.0)
+        g=agg.setdefault(top,{"tests":0,"secs":0.0,"res":collections.Counter()})
+        g["tests"]+=1; g["secs"]+=dur; g["res"][n.get("result")]+=1
+        return
+    for c in n.get("children",[]): walk(c)
+for n in d["testNodes"]: walk(n)
+print("types",len(agg),"tests",sum(a["tests"] for a in agg.values()),"secs %.1f"%sum(a["secs"] for a in agg.values()), file=sys.stderr)
+for i,(k,a) in enumerate(agg.items()):
+    print("%d\t%s\t%d\t%.3f\t%s"%(i,k,a["tests"],a["secs"],",".join("%s:%d"%(r,c) for r,c in sorted(a["res"].items()))))
