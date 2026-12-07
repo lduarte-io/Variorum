@@ -1,6 +1,6 @@
 # VX-1261 UNIT 1 — the profile: where the hour goes, measured (VX-1266)
 
-**NOT DONE (first line, kept current):** piece 1 is done (the 860 s were the parameterized tests); pieces 2–4 are open; no probe is written; no window has run. No test, product file, scheme, canon, plan file, QUESTIONS, TICKETS, AppSpecRecord or Linear touched.
+**NOT DONE (first line, kept current):** pieces 1 and 2 are done (the 860 s were the parameterized tests; the slow hundred classed); pieces 3–4 are open; no probe is written; no window has run. No test, product file, scheme, canon, plan file, QUESTIONS, TICKETS, AppSpecRecord or Linear touched.
 
 The brief is `notes/plans/vx-1261-faster-test-runs.md`, UNIT 1 BRIEF; S-1…S-6, A-1261-1…8, the ENVIRONMENT TRAPS and the WINDOW PLAN shape bind. This unit measures and reads; it changes no test. Evidence classes on every claim: **MEASURED** (a named run or log) · **TRACED** (code, read by me) · **READING** (not yet shown) · **PENDING** (a window owes it).
 
@@ -12,8 +12,8 @@ The brief is `notes/plans/vx-1261-faster-test-runs.md`, UNIT 1 BRIEF; S-1…S-6,
 |---|---|---|
 | 0 | Required reading (CLAUDE.md and its canon; the plan whole; `SessionResiliencyProtocol`; VX-1266's text under THE ROSTER; `vx-1233-dec-5-sitting.md` THE TEST HARNESS and THE WINDOW's 701-D/701-E rows, "What the whole-target leg adds", INV-701-READ's "Why the real pin passes alone…"; `vx-1260/unit-4-waits.md` Tables 1 and 3 and the second session's settle-hop trace; `HostedEventWait.swift`; `Tools/assert-tests-ran`) | DONE |
 | 1 | Piece 1 — the run's time accounted whole (the BEFORE log and bundle) | DONE (this commit) — below; one READING left for the window (the 144-s tail is the log archive's collection) |
-| 2 | Piece 2 — what the slowest hundred tests and fifty slowest suites wait on | IN-PROGRESS — rankings done; reading the suites |
-| 3 | Piece 3 — alone against in-run; what piles up (the probe) | NOT STARTED |
+| 2 | Piece 2 — what the slowest hundred tests and fifty slowest suites wait on | DONE (this commit) — every one classed; the T rows traced, the G rows READINGS from the wait vocabulary |
+| 3 | Piece 3 — alone against in-run; what piles up (the probe) | IN-PROGRESS — the kept logs' alone-against-in-run comparison written below; the probe written (ignored `scratchpad/ZZVX1261U1ProbeTests.swift`), `build-for-testing` running into `DerivedData/vx1261-u1` |
 | 4 | The WINDOW PLAN, then READY | NOT STARTED |
 | 5 | The window, read | NOT STARTED |
 | 6 | Piece 4 — the levers table, the recommended order and cut | NOT STARTED |
@@ -57,6 +57,189 @@ Sum 3,443.0 s. **The tail recurs in every kept whole run** — xcodebuild's "Tes
 **The app's own log volume (MEASURED):** 1,393,816 of the log's lines are the host's; 1,378,160 of them are AppKit's pair "[AppKit] Invalid view geometry: width is infinity." / "… width is too large." (689,089 + 689,084), 7,285 SwiftUI "Modifying state during view update", 857 × 3 SQLCipher "hmac check failed" lines (protection tests opening with a wrong key). The geometry pairs are carried by 1,407 tests (2,309.5 s of the run). Through the first three tenths of the run they are near zero (115 · 1,500 · 96 lines a tenth); from test ≈ 2,500 they appear in a third to a half of the tests, most often in a FIXED count per test whatever its length — 364 from test ≈ 2,620, then 408 from ≈ 3,000 to the end (816 = twice that in some) — so a bounded set of ≈ 204 views is laid out again by those tests, not a pile that keeps growing. Who holds those views and what re-lays them out is NOT traced (a READING: views left by the Library suites around order 2,537–2,630, re-laid out by a shared change some later tests make). Its cost in seconds is not measured; the 13-s flush above is the forwarding of these lines.
 
 **The per-test defaults files (VX-964), counted:** `~/Library/Containers/io.lduarte.Variorum.debug/Data/Library/Preferences` holds 30,538 plists (120 MB, the oldest born 2026-07-22); 280 were born during the BEFORE run and 200 during the activated gate run.
+
+## PIECE 2 — what the slow tests wait on (the BEFORE run's seconds; classes by reading)
+
+**The classes** (a test's PRIMARY class is where most of its seconds go; ALSO names a second):
+- **FIX** — a fixed wall-clock wait (Table 3's T4: `settle(0.35)`, `timeout: 1.5) { false }`, `wait(seconds: 1) { false }`) standing in for "the layout, the query or Write's settle hop has landed". No product clock decides what the test reads after it, or only Write's settle hop, which is no clock (VX-1260 unit 4's second session, `HostedEventWait.swift`'s header).
+- **TURN** — a fixed count of turns (T3: `until: { false }, maxTurns: N`, `turns(40)`, `pump()` = 6 turns) standing in for the same. A turn is a forced draw, a 20-ms pump, a yield and a 20-ms sleep: ≈ 45 ms alone, more in a whole run (piece 3).
+- **CLOCK-PIN** — a wait through a product clock whose real pace the test PINS (Table 1's C-number): the landings' hold and quiet look (C1), the arrival state's life (C2), the flash (C3). S-3: these keep their pace.
+- **CLOCK-SIT** — a product clock sat through that the test does not pin (C28's 3-s settle debounce under the real services; C8's paging; C9's sidebar settle).
+- **SEED** — a large fixture built per test: the sample library's books seeded through the operations (Sherlock ≈ 3.9 s a test; the Welcome launch set ≈ 6.5 s).
+- **SERV** — the real services booted per test (`AppBootstrap`, `AppServices`, the protection road, a fake server).
+- **NEVER** — a bounded wait for an event the test host never delivers, so it runs to its bound in every run (VX-229's rig: the runner keeps the dismissed panel).
+- **SWEEP** — the multiplier: mounts or states repeated across widths, voices, modes or cases (as ALSO it multiplies the primary's wait).
+- **SCAN** — a scan over the source tree.
+- **WORK** — real work that is the test's point (a randomized soak, a pixel comparison, a measured cost).
+- **MOUNT** — a heavy surface mounted per test with event waits: the seconds are the mount and its renders.
+
+**Evidence per row:** T = TRACED (the test's lines and its helper read by me); L = MEASURED in the log (its logged seeds, its silences); G = READING (classed from the file's wait vocabulary, counted by pattern, and the per-test durations — not read line by line).
+
+**Across the whole run, where a count is cheap (MEASURED):** 75 tests whose log shows a sample-library seed hold **322.3 s** (13 suites; the seeding roads that do not log — `SampleLibrarySeeder.seed` called directly — are not in it, so it is a floor); the Library controls rig's two suites hold **290.2 s**, of which the fixed settles' floor, by the rig's arithmetic, is ≈ 230 s (VX-175's sweep 2 × 13 × (0.5 + 10 × 0.35) + mounts ≈ 106 s of 131.2; VX-350's 2 × 10 × (0.5 + 9 × 0.35) + mounts ≈ 75 s of 93.5; the rest ≈ 49 s over the other eight tests); the real-services suites (VX-509, VX-544, VX-510) **96.6 s**, ≈ 6.1 s of each drill arm two silences of ≈ 3.07 s each.
+
+### The fifty slowest suites
+
+| # | Suite (leaf) | Tests | Seconds | Class | Also | Ev. | What the seconds are |
+|---|---|---|---|---|---|---|---|
+| 1 | VX-175 — the Library's controls row fits the default window with the p | 8 | 184.2 | FIX | SWEEP | T | `settle(0.35)` after every state act, `settle(0.5)` per resize, 1.2 + 1.0 s at the mount (`LibraryControlsFlowTests.swift` rig); 13 widths × 10 states × 2 voices in the sweep — a fixed-wait floor of ≈ 106 s of its 131 s |
+| 2 | VX-350 — the Library's controls and panel at narrow widths | 2 | 106.0 | FIX | SWEEP | T | the same rig: 10 rooms × 9 states × 2 voices (floor ≈ 75 s of 93.5 s), 7 widths × 2 voices |
+| 3 | The Welcome arrangement — the shelf, the classics, the quicknote (13i- | 16 | 84.6 | SEED |  | T+L | the launch set seeded per test (49 logged seeds in 13 tests, ≈ 6.5 s a test); the claims are the arrangement's |
+| 4 | Outline's landing (Act 10 correction round, batch B) | 27 | 67.5 | CLOCK-PIN | TURN | T | C1 `bookOutline` (1-s hold, 0.25-s quiet) — the landings are the claim; `{ false }` settles of 3–24 turns between steps |
+| 5 | The takes article's scroll memory and its reveal rule (17p a, row 1) | 41 | 59.0 | TURN | CLOCK-PIN | T | 54 `{ false }` settles of 2–20 turns, two boards a test (A then B); C1 `takesArticle` landings pinned |
+| 6 | The sample library — Sherlock as a real book | 17 | 58.2 | SEED |  | T+L | Sherlock seeded per test (≈ 3.9 s each, 15 of 17 tests); here the seed IS the claim |
+| 7 | 13s-b U2 — the tour starts in the real shell | 11 | 51.2 | TURN | SEED | T | the real shell mounted; `settle(turns: 30/40) { false }` per tour step; the Prince seeded in some |
+| 8 | Opening a note: the start on the run's first open, where she was on a  | 12 | 49.9 | FIX | CLOCK-PIN | T | fixed `timeout: 1.5 / 0.5) { false }` settles (Write's settle hop — no clock, VX-1260 R1) and C1 landings in Read and Takes |
+| 9 | 18l-c U8 — the mode switch's comfort band and flash on Write and note  | 8 | 49.8 | FIX | CLOCK-PIN | T | fixed 1.5 / 0.5 / 0.6 s settles; `carryIntoRead` waits for Read's `DONE` (C1 `readNoteEdit`) with a 2-s floor; C3 flash pinned |
+| 10 | Write's take panel — every routed command acts on the panel's block (V | 38 | 47.1 | MOUNT | TURN | G | 38 tests ≈ 1.2 s each: the editor and its take panel sheet mounted per test; event waits with turn bounds, 21 fixed-turn sites |
+| 11 | Note Read's far landing arrives at its anchor and holds (18l U1) | 7 | 46.7 | CLOCK-PIN | SEED | T+L | C1 `readNote` landings pinned; Sherlock seeded in two tests (8.8–8.9 s) |
+| 12 | Read ▸ Scroll's chapter landing (ladder R1-4, pin-first; batch H) | 9 | 45.0 | CLOCK-PIN | MOUNT | G | C1 `readingFlow` landings pinned over long books (reveals of far stories) |
+| 13 | VX-509 — THE STANDING FIRST-RUN DRILL: every first-run arm to its firs | 11 | 40.9 | SERV | CLOCK-SIT | T+L | real services booted per arm; two ≈ 3.07-s silences per arm in the log — READING: C28's 3-s settle debounce, which `AppServices` builds at its default (`Shared/AppServices.swift:220`), sat through |
+| 14 | VX-544 — her offline typed unlock syncs once the vault answers (bootst | 5 | 38.6 | SERV | CLOCK-SIT | T | real services; a fixed 3.5-s sleep to let a settle window (C28) pass, then event waits up to 10 s |
+| 15 | 18l U0 — the Outline's live note keeps its height across a width chang | 1 | 38.4 | TURN | SWEEP | T | 15 widths × 25 fixed turns × 2 voices (≈ 465 turns a voice) |
+| 16 | VX-756 — open takes, another block in Write, back to Takes: one settle | 2 | 38.2 | CLOCK-PIN | FIX | T | C1 landings pinned; fixed `wait(seconds: 1) { false }` and 0.2 s; 4 fan styles × walk returns |
+| 17 | The launch's furniture — the field guide at a fresh store's birth (17y | 18 | 37.2 | SEED |  | T+L | the launch's seeds per test (15 logged seeds in 10 tests) |
+| 18 | The board soak (13b 1a, P-7) | 5 | 35.3 | WORK | TURN | T | a randomized soak — its steps are its point (unit 2's settle shape) |
+| 19 | VX-229 (GUARD, a known issue in the runner) — a dismissed comments hos | 3 | 33.4 | NEVER |  | T | `turns(until: alive.isEmpty, max: 150)` after each dismissal: the runner keeps the panel (the known issue), so every wait runs its full 150 drained turns |
+| 20 | The flow's estimate measured against Sherlock (batch H) | 1 | 29.4 | SEED | WORK | T+L | Sherlock seeded, then each story's estimate read against its mount (a fixed 3-s settle, 0.1-s steps) |
+| 21 | VX-347 — ⌘S always commits; only ⎋ doesn't (the product's presenter) | 13 | 28.7 | TURN | MOUNT | G | drained fixed turns (`turns(40)`, `turns(60)`) and event waits; the product's presenter mounted per test |
+| 22 | VX-823 — the Library comes back where she left it (mounted) | 5 | 28.1 | FIX |  | T | fixed `settle(timeout: 0.4 / 0.7 / 1 / 1.5)` between steps |
+| 23 | The outline's room (18d batch 3, U-13) | 9 | 24.8 | TURN |  | G | fixed loops of turns and 30-ms sleeps around drags |
+| 24 | The membership choice (13i-c U4) | 20 | 24.6 | TURN |  | G | `settle(until: { false })` — 60 rounds of 10 yields — after every act; event waits |
+| 25 | Take card heights on long blocks (QoL batch 2 — L3 · L4) | 17 | 24.2 | TURN |  | G | `{ false }` settles of 4–12 turns |
+| 26 | VX-895 — the search sheet's group header follows the picked facet | 3 | 24.0 | FIX | SWEEP | T | fixed 1.0- and 0.8-s settles per facet pick × 2 voices |
+| 27 | The Prince seeds fresh stores only — R-633-16 (VX-633 U2b) | 11 | 23.4 | SEED |  | T+L | launch seeds per test |
+| 28 | VX-1036 ladder R2-2 — a tags switch move keeps her place in the Outlin | 7 | 23.3 | MOUNT |  | G | event waits; fixed 0.1-s turns |
+| 29 | The masthead title LEADS in every mode (17o batch d, row 11 — her U-8) | 14 | 22.6 | TURN | SWEEP | T | `settle(until: { false }, maxTurns: 6/8)` × voices × modes × widths |
+| 30 | VX-1106 — the book's mode row sits at one height in every mode | 1 | 22.2 | TURN | SWEEP | G | a 12-turn settle per mode × voices |
+| 31 | 18l-c U8 — the Takes entry landing's comfort band and arrival flash | 11 | 21.1 | CLOCK-PIN | TURN | T | C1/C2 pinned (the arrival and its 1.2-s state); fixed-turn settles |
+| 32 | Every door into Write lands where the caret was (17o batch b — rows 7  | 11 | 20.9 | FIX |  | G | fixed settles (Write's settle hop) |
+| 33 | Tutorial contract — books & the bookcase, the eleven lessons (§25) | 13 | 20.7 | SEED | MOUNT | L | lesson one seeds four books (9 s); the rest ≈ 1 s mounts |
+| 34 | Write keeps the page's top air and its lines still (18l U0b — KnownIss | 7 | 20.6 | SWEEP | TURN | G | parameterized cases × pumps |
+| 35 | The Takes article's landing is watched by the one authority (18l-b U2) | 12 | 20.3 | CLOCK-PIN | TURN | G | C1 `takesArticle` pinned; fixed-turn settles |
+| 36 | A re-font at a paragraph-gap top keeps HER line at the top (18k C6b —  | 4 | 20.0 | SWEEP | TURN | G | parameterized cases × pumps |
+| 37 | VX-887 — the mode row, mounted with its real faces | 5 | 19.7 | TURN | SWEEP | G | resize sweeps both ways × voices, 4–12-turn settles |
+| 38 | 18o U2 — row 66 (R-18k-5): the launch honours a seeded book's tombston | 7 | 19.6 | SEED |  | L | seeds per test |
+| 39 | 17y B1 (k) — the Library scrolls through every note; the books leave r | 5 | 19.5 | MOUNT | CLOCK-SIT | G | a long listing scrolled; C8's 200-ms paging between pages |
+| 40 | Calm buttons are honest when disabled (VX-194) | 3 | 19.0 | WORK | SWEEP | T | bitmaps rendered (`cacheDisplay`, 8 run-loop slices each) and compared pixel by pixel in Debug-built Swift loops, every voice × role |
+| 41 | The book Index's column knows its own heights (13u4 UNIT F3) | 5 | 18.5 | CLOCK-PIN | TURN | G | C1 `bookIndex` pinned; fixed-turn settles |
+| 42 | Note Read's derived heights match what its rows draw (18l U1) | 2 | 17.5 | SEED |  | L | Sherlock seeded (3 seeds in 2 tests) |
+| 43 | VX-510 unit A — the first round after the act (planted road, real serv | 5 | 17.1 | SERV | CLOCK-SIT | G | the same real-services rig (C28) |
+| 44 | U1b — the scrolling sections' windows, as drawn | 9 | 16.7 | FIX | CLOCK-SIT | G | `settle(minimum: 0.5)`; C9's sidebar settle |
+| 45 | 18l-c U5 — the index tiers speak ONE metrics vocabulary | 2 | 16.3 | SWEEP | MOUNT | G | 2 voices × 5 shapes, a theme adoption wait each |
+| 46 | VX-281 ladder R1 — the shared icon clicked on every host (R1-5), its o | 8 | 16.2 | MOUNT |  | G | event waits on each host |
+| 47 | L6 — in-post find & replace (QoL batch 3) | 17 | 15.9 | TURN |  | G | `pump()` — 6 turns — after every step |
+| 48 | VX-1069 — words that fold to nothing drop out of the band's quote besi | 4 | 15.3 | FIX | SWEEP | G | fixed settles × voices |
+| 49 | 18l-c U7 — search in Takes, on a mounted board | 8 | 15.2 | MOUNT | CLOCK-PIN | T | event waits (VX-1260); the board mounted per test |
+| 50 | VX-292 U4 — the first-open tour offer, a card in the band | 8 | 14.8 | TURN | SWEEP | G | fixed-turn settles × 4 cases |
+
+Fifty slowest suites by primary class: FIX 9 suites 495.0 s · TURN 12 suites 346.1 s · SEED 8 suites 290.6 s · CLOCK-PIN 7 suites 257.2 s · MOUNT 5 suites 121.3 s · SERV 3 suites 96.6 s · SWEEP 3 suites 56.8 s · WORK 2 suites 54.4 s · NEVER 1 suites 33.4 s
+
+### The hundred slowest tests
+
+| # | Seconds | Test | Suite | Class | Also |
+|---|---|---|---|---|---|
+| 1 | 131.2 | `withThePanelClosedEachWidthHasOneLineCount(voice:)` | VX-175 — the Library's controls row fits the default wi | FIX | SWEEP |
+| 2 | 93.5 | `atNarrowRoomsTheFieldIsNeverAPillAndTheRowFits(voice:)` | VX-350 — the Library's controls and panel at narrow wid | FIX | SWEEP |
+| 3 | 38.4 | `theLiveNoteIsAsTallAsItsTextAfterTheWindowNarrowsAndWidens(_:)` | 18l U0 — the Outline's live note keeps its height acros | TURN | SWEEP |
+| 4 | 29.4 | `theEstimateIsWithinTheStatedBoundOfEverySherlockStory()` | The flow's estimate measured against Sherlock (batch H) | SEED | WORK |
+| 5 | 22.2 | `theModeRowSitsAtOneHeightInEveryMode(voice:)` | VX-1106 — the book's mode row sits at one height in eve | TURN | SWEEP |
+| 6 | 19.8 | `withThePanelOpenTheDefaultWindowHasOneLineCount(voice:)` | VX-175 — the Library's controls row fits the default wi | FIX | SWEEP |
+| 7 | 19.2 | `theWalksNoteLandsOnceAndStays(_:)` | VX-756 — open takes, another block in Write, back to Ta | CLOCK-PIN | FIX |
+| 8 | 18.9 | `openTakesEnteredOnAnotherBlockLandOnceAndStay(style:)` | VX-756 — open takes, another block in Write, back to Ta | CLOCK-PIN | FIX |
+| 9 | 15.3 | `theBandDrawsTheTagAlonesCountsLine(voice:)` | VX-1069 — words that fold to nothing drop out of the ba | FIX | SWEEP |
+| 10 | 14.5 | `theCardSitsInTheBandAboveTheWordsCardAndItsLeavingMovesNothing(withW…` | VX-292 U4 — the first-open tour offer, a card in the ba | TURN | SWEEP |
+| 11 | 14.3 | `randomizedBoardSoakHoldsEveryInvariant(seed:)` | The board soak (13b 1a, P-7) | WORK | TURN |
+| 12 | 13.9 | `noViewPaintsALiteralColour()` | No literal colour outside the token layer (18j) | SCAN |  |
+| 13 | 13.4 | `thePanelTakesItsWidthFirstAndStaysWholeOnTheWindow(voice:)` | VX-1105 — the List panel's width: the Library's rule, w | SWEEP | MOUNT |
+| 14 | 12.8 | `typingWithThePanelOpenNeverChangesTheLineCount(voice:)` | VX-175 — the Library's controls row fits the default wi | FIX | SWEEP |
+| 15 | 12.6 | `atNarrowWindowsThePanelStaysWhole(voice:)` | VX-350 — the Library's controls and panel at narrow wid | FIX | SWEEP |
+| 16 | 12.1 | `aDismissedPopoverLetsGoOfItsPanelsModelAndItsObservation()` | VX-229 (GUARD, a known issue in the runner) — a dismiss | NEVER |  |
+| 17 | 12.1 | `herStep9TheNetworkComingBackHealsItByItself()` | VX-544 — her offline typed unlock syncs once the vault  | SERV | CLOCK-SIT |
+| 18 | 12.1 | `theDrawnGroupsHeaderFollowsEveryFacetPick(voice:)` | VX-895 — the search sheet's group header follows the pi | FIX | SWEEP |
+| 19 | 11.7 | `theDrawnCountsLineIsThePickedFacetsOwnNumbers(voice:)` | VX-895 — the search sheet's group header follows the pi | FIX | SWEEP |
+| 20 | 11.7 | `theEditFacesDerivedHeightsAreNearWhatItsRowsDraw(_:)` | Note Read's derived heights match what its rows draw (1 | SEED |  |
+| 21 | 11.4 | `atRestTheFirstHeaderDrawsOneLine(voice:dark:)` | VX-349 — the List's first header draws one line at rest | FIX | SWEEP |
+| 22 | 11.2 | `aResizeSweepHasOneAnswerPerWidthBothWays(voice:)` | VX-887 — the mode row, mounted with its real faces | TURN | SWEEP |
+| 23 | 11.1 | `theTakePanelsNestedCommentsSheetLetsGoOfItsPanel()` | VX-229 (GUARD, a known issue in the runner) — a dismiss | NEVER |  |
+| 24 | 10.8 | `theSheetSaysWhyForAFieldOfOnlyPunctuationAndNothingMatchesOtherwise(…` | R-980-5 — a field of only punctuation says why its answ | FIX | SWEEP |
+| 25 | 10.8 | `aDisabledCalmButtonIsVisiblyDistinctAndQuieterInEveryVoiceAndRole()` | Calm buttons are honest when disabled (VX-194) | WORK | SWEEP |
+| 26 | 10.6 | `theFieldCollapsesOnFocusLossOnceTheNoteCarriesATag()` | The masthead's one tag door (correction round, row 15) | TURN |  |
+| 27 | 10.5 | `theSearchDoorOpensTheFieldBelowAndTypingNeverMovesTheLines(voice:)` | VX-350 — the 🔍 door opens the field below the controls | FIX | SWEEP |
+| 28 | 10.4 | `theSlotHeightHandleFollowsThePointerOneToOneInsteadOfHalfOfIt()` | 13e rider — the takes slot-height drag (the E12 class) | TURN |  |
+| 29 | 10.4 | `theListsSwitchMovesNoPageFromWhereItCanBeClicked(voice:)` | VX-1111 — the List's tags switch, where a door can reac | SWEEP | MOUNT |
+| 30 | 10.2 | `aDismissedSheetLetsGoOfItsPanel()` | VX-229 (GUARD, a known issue in the runner) — a dismiss | NEVER |  |
+| 31 | 10.0 | `anExistingStoreNeverGainsThePrinceAtLaunch(_:)` | The Prince seeds fresh stores only — R-633-16 (VX-633 U | SEED |  |
+| 32 | 9.5 | `openingACollapsedStoryLandsAtItsTopWithThreeStoriesExpanded()` | Outline's landing (Act 10 correction round, batch B) | CLOCK-PIN | TURN |
+| 33 | 9.5 | `herScrollToTheVeryEndClampsToTheLastNoteAndNinePointsUpTheTopEdgeAns…` | Outline's landing (Act 10 correction round, batch B) | CLOCK-PIN | TURN |
+| 34 | 9.1 | `aRevealOfAFarChaptersFirstStoryLandsAtThatChaptersHeading()` | Read ▸ Scroll's chapter landing (ladder R1-4, pin-first | CLOCK-PIN | MOUNT |
+| 35 | 9.1 | `randomizedCompareBoardSoakHoldsEveryInvariant(seed:)` | The board soak (13b 1a, P-7) | WORK | TURN |
+| 36 | 9.0 | `aGapTopRefontKeepsHerLineAtTheTop(_:)` | A re-font at a paragraph-gap top keeps HER line at the  | SWEEP | TURN |
+| 37 | 9.0 | `lessonOneTheThreeKinds()` | Tutorial contract — books & the bookcase, the eleven le | SEED | MOUNT |
+| 38 | 8.9 | `onTheRealStoryTheReadFaceLandsAColdFarBlockAtItsAnchorAndItStays()` | Note Read's far landing arrives at its anchor and holds | CLOCK-PIN | SEED |
+| 39 | 8.8 | `onTheRealStoryTheEditFaceLandsAColdFarBlockCentredAndItStays()` | Note Read's far landing arrives at its anchor and holds | CLOCK-PIN | SEED |
+| 40 | 8.7 | `ritualOneTheClassicsWalk()` | Tutorial rituals — books & the bookcase, R1…R5 (§25) | SEED |  |
+| 41 | 8.6 | `aModeRoundTripAfterAReopenStillRevealsTheCaret()` | Opening a note: the start on the run's first open, wher | FIX | CLOCK-PIN |
+| 42 | 8.6 | `theLibraryComesBackWhereSheLeftItThroughTheShell(openedFromARow:)` | VX-823 — the Library comes back where she left it, thro | FIX |  |
+| 43 | 8.6 | `theBarKeepsItsScrubberAndSpeaksApproximately()` | Read pagination — the surface (13c 2C) | MOUNT | CLOCK-PIN |
+| 44 | 8.6 | `anEntryLandingStillReachesAFarBlockWithFansOpenAboveIt(style:)` | VX-428 — a seeded board still lands where it should (mo | CLOCK-PIN | MOUNT |
+| 45 | 8.5 | `restoreTutorialPutsTheGuideOnWelcome()` | The Welcome arrangement — the shelf, the classics, the  | SEED |  |
+| 46 | 8.3 | `theReadEditLivePaneIsItsReadTierLineForLine(_:_:)` | 18l-c U5 — the index tiers speak ONE metrics vocabulary | SWEEP | MOUNT |
+| 47 | 8.3 | `noShippedWordSpeaksTheRetiredVocabulary()` | No dead vocabulary in the shipped words (13i-d U6) | SCAN |  |
+| 48 | 8.1 | `theMastheadsRowIsTheWidthsOwnAnswerThroughEveryState(voice:)` | VX-887 — the book's masthead, mounted | TURN | SWEEP |
+| 49 | 8.1 | `aModeSwitchIntoWriteFlashesTheCaretsLineAndAReopenDoesNot()` | 18l-c U8 — the mode switch's comfort band and flash on  | FIX | CLOCK-PIN |
+| 50 | 8.1 | `theOrderPopoverNeverOutlivesItsBoard()` | librarywalkpolish VR-115/VR-118 — one masthead popover  | TURN |  |
+| 51 | 8.0 | `theNavigatorIsTheWidthSheLeftItAtAcrossARemount()` | The outline's room (18d batch 3, U-13) | TURN |  |
+| 52 | 8.0 | `theBookIndexsLivePaneIsItsReadTierLineForLine(_:_:)` | 18l-c U5 — the index tiers speak ONE metrics vocabulary | SWEEP | MOUNT |
+| 53 | 7.9 | `aClickIntoTheLandedBlockDuringTheHoldDoesNotMoveThePage(_:)` | Note Read's far landing arrives at its anchor and holds | CLOCK-PIN | SEED |
+| 54 | 7.8 | `aPageLandingReDrawsNoRowAlreadyBuilt(cards:)` | 17y B1 (k) — the Library scrolls through every note; th | MOUNT | CLOCK-SIT |
+| 55 | 7.7 | `aFlowTornDownMidLandingLeaksNoDoneIntoTheNextFlow()` | Read ▸ Scroll's chapter landing (ladder R1-4, pin-first | CLOCK-PIN | MOUNT |
+| 56 | 7.7 | `theIndexsChapterPanelIsTheWidthSheLeftItAtAndKeepsItsOwnMemory()` | The outline's room (18d batch 3, U-13) | TURN |  |
+| 57 | 7.6 | `writeOpensAtTheStart(_:)` | Opening a note: the start on the run's first open, wher | FIX | CLOCK-PIN |
+| 58 | 7.6 | `"A fresh store seeds the tutorial with the new chapter AND both book…` | The 5a drill — the tutorial's chapter + both seeded boo | SEED |  |
+| 59 | 7.6 | `everyOrderFormDecidesAtItsOwnLineAndNoActiveTabMovesIt(voice:)` | VX-887 — the mode row, mounted with its real faces | TURN | SWEEP |
+| 60 | 7.5 | `randomizedCanvasBoardSoakHoldsEveryInvariant(seed:)` | The board soak (13b 1a, P-7) | WORK | TURN |
+| 61 | 7.4 | `aSearchNeverSqueezesTheSegmentedControlsOrFlipsTheRow(voice:)` | VX-175 — the Library's controls row fits the default wi | FIX | SWEEP |
+| 62 | 7.4 | `theAnswerSheetComesBackWhereSheLeftIt()` | VX-823 — the Library comes back where she left it (moun | FIX |  |
+| 63 | 7.3 | `anUndoneAIsTakesCloseTheFansTheyCollapsed(style:)` | VX-733 — an undo that collapses an open fan takes its w | SWEEP | TURN |
+| 64 | 7.2 | `theColumnDoesNotMoveUnderALandingWhileTheBookIsStillLoading()` | The book Index's column knows its own heights (13u4 UNI | CLOCK-PIN | TURN |
+| 65 | 7.2 | `aClaimedElsewhereStoryComesBackIntoAnOwnedBookAsACopy()` | The Welcome arrangement — the shelf, the classics, the  | SEED |  |
+| 66 | 7.1 | `theTitleLeadsWithRowTwoAndReachesPastTheOldCenteredMeasure()` | The masthead title LEADS in every mode (17o batch d, ro | TURN | SWEEP |
+| 67 | 7.1 | `aMissingPrinceIsRestoredBeforeTheTourStartsOnTheBookcase()` | 13s-b U2 — the tour starts in the real shell | TURN | SEED |
+| 68 | 7.1 | `theClassicsSeedReadsPristineAndAForeignTagStillEdits()` | The Welcome arrangement — the shelf, the classics, the  | SEED |  |
+| 69 | 7.0 | `aRevealOfTheTwelfthStoryWithElevenUnloadedAboveLandsAndHolds()` | Read ▸ Scroll's chapter landing (ladder R1-4, pin-first | CLOCK-PIN | MOUNT |
+| 70 | 6.9 | `theTitleLinesAreRealizedOnlyWithTheirNearStories()` | VX-881 — the title lines in Read ▸ Scroll (hosted) | CLOCK-PIN | MOUNT |
+| 71 | 6.8 | `aSecondArrangementWritesNothing()` | The Welcome arrangement — the shelf, the classics, the  | SEED |  |
+| 72 | 6.8 | `theFlowRealizesOnlyTheNearStoriesAtTheMount()` | Read ▸ Scroll's chapter landing (ladder R1-4, pin-first | CLOCK-PIN | MOUNT |
+| 73 | 6.8 | `theClassicsDoorSpeaksAReceiptWhenItsArrangementWrote()` | The Welcome arrangement — the shelf, the classics, the  | SEED |  |
+| 74 | 6.7 | `stepsOneAndTwoNeverPutTheCaretBackInTheQuickEntry()` | VX-112 — the tour's steps 1–2 never put the caret back  | TURN |  |
+| 75 | 6.7 | `aReopenLetsGoOfTheOutgoingSessionsPendingLoad()` | VX-544 — her offline typed unlock syncs once the vault  | SERV | CLOCK-SIT |
+| 76 | 6.7 | `aStoryOwnedElsewhereComesBackIntoAPlainBookAsACopy()` | The Welcome arrangement — the shelf, the classics, the  | SEED |  |
+| 77 | 6.7 | `aCaretLineMidBandComesBackExactly()` | 18l-c U8 — the mode switch's comfort band and flash on  | FIX | CLOCK-PIN |
+| 78 | 6.7 | `aSharedSherlockStoryLeavesSherlockPlainAndForksNothing()` | The Welcome arrangement — the shelf, the classics, the  | SEED |  |
+| 79 | 6.6 | `herOfflineTypedUnlockSyncsAtTheNextRoundOnceTheVaultAnswers()` | VX-544 — her offline typed unlock syncs once the vault  | SERV | CLOCK-SIT |
+| 80 | 6.6 | `theCaptureAtAGapTopNamesHerLine(_:)` | A re-font at a paragraph-gap top keeps HER line at the  | SWEEP | TURN |
+| 81 | 6.6 | `theRestoreDoorArrangesAnExistingStoreAdoptingHerWelcome()` | The Welcome arrangement — the shelf, the classics, the  | SEED |  |
+| 82 | 6.6 | `theArrangementTagsTheClassicsAndMintsNoGathering()` | The Welcome arrangement — the shelf, the classics, the  | SEED |  |
+| 83 | 6.6 | `aSignOutLetsGoOfTheOfflineUnlocksPendingLoad()` | VX-544 — her offline typed unlock syncs once the vault  | SERV | CLOCK-SIT |
+| 84 | 6.6 | `aTailReturnOnAFloatingViewportLeavesTheLinesAboveItStill(_:)` | Write keeps the lines above a tail ⏎ still on a floatin | SWEEP | TURN |
+| 85 | 6.6 | `theLockLetsGoOfTheOfflineUnlocksPendingLoad()` | VX-544 — her offline typed unlock syncs once the vault  | SERV | CLOCK-SIT |
+| 86 | 6.6 | `arm3_theCastleSetUpUnderAlwaysAskRunsItsFirstRound()` | VX-509 — THE STANDING FIRST-RUN DRILL: every first-run  | SERV | CLOCK-SIT |
+| 87 | 6.6 | `arm5_theCastleJoinRunsItsFirstRound()` | VX-509 — THE STANDING FIRST-RUN DRILL: every first-run  | SERV | CLOCK-SIT |
+| 88 | 6.6 | `arm4_theCastleSetUpUnderTouchIDRunsItsFirstRound()` | VX-509 — THE STANDING FIRST-RUN DRILL: every first-run  | SERV | CLOCK-SIT |
+| 89 | 6.6 | `anExistingStoresLaunchIsNeverRetrofitted()` | The Welcome arrangement — the shelf, the classics, the  | SEED |  |
+| 90 | 6.6 | `theClassicsDoorMintsTheGatheringOnWelcomeAndAdoptsOnASecondPress()` | The Welcome arrangement — the shelf, the classics, the  | SEED |  |
+| 91 | 6.6 | `theTakePanelsNestedSheetKeepsTheDraftForTheReopen()` | VX-257 — a host's closing keeps the half-typed comment; | NEVER |  |
+| 92 | 6.5 | `restoringSherlockSaysStoriesCameBack()` | The Welcome arrangement — the shelf, the classics, the  | SEED |  |
+| 93 | 6.5 | `theRowsWearTheTablesGeometry(voice:)` | librarywalkpolish VR-113 — the List's face on the lazy  | SWEEP | MOUNT |
+| 94 | 6.5 | `theExplicitRestoreStillMintsAndAWholeCopyReadsPresent(_:)` | 18o U2 — row 66 (R-18k-5): the launch honours a seeded  | SEED |  |
+| 95 | 6.4 | `aCaretLineInTheBottomRoomRisesTheMinimumIntoTheBand()` | 18l-c U8 — the mode switch's comfort band and flash on  | FIX | CLOCK-PIN |
+| 96 | 6.4 | `deepInABookATitlesToggleLeavesTheLineSheWasReadingWhereItWas()` | VX-1098 — Read's note-titles switch keeps the reading p | CLOCK-PIN | MOUNT |
+| 97 | 6.4 | `rapidClickingAcrossExpandedStoriesSettlesWithProseOnScreen()` | Outline's landing (Act 10 correction round, batch B) | CLOCK-PIN | TURN |
+| 98 | 6.3 | `aCaretOffThePageLandsAtTheTopAirNeverFlush()` | 18l-c U8 — the mode switch's comfort band and flash on  | FIX | CLOCK-PIN |
+| 99 | 6.3 | `aSeededRemountCostsOnlyWhatIsOnScreen(style:)` | VX-428 — what a seeded remount costs (measured; P3-boun | WORK |  |
+| 100 | 6.3 | `theListComesBackWhereSheLeftItDeepInTheLibrary()` | VX-823 — the Library comes back where she left it (moun | FIX |  |
+
+Hundred slowest tests by primary class: FIX 21 tests 415.1 s · TURN 14 tests 167.6 s · SEED 19 tests 165.5 s · CLOCK-PIN 16 tests 149.0 s · SWEEP 9 tests 76.1 s · SERV 8 tests 58.3 s · WORK 5 tests 47.9 s · NEVER 4 tests 39.9 s · SCAN 2 tests 22.2 s · MOUNT 2 tests 16.4 s
 
 ## FOR THE ORCHESTRATOR
 
