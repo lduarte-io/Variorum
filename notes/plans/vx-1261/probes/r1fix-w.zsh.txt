@@ -1,0 +1,15 @@
+#!/bin/zsh
+# VX-1261 ladder round 1's fix window: the legs in order, each through unit 3's leg runner (`u3-leg.zsh.txt`, unchanged);
+# R1FIX.alldone at the end. F = the AFTER products (the round-1 fixes, built at 47eb7da89); V = the REVERT products (the same
+# tree with m1's scan fix and n3's guard reverted in the working tree only, then restored).
+R=<the session scratch>/u3-leg.zsh
+F=DerivedData/vx1261-final; V=DerivedData/vx1261-fixr; W=DerivedData/vx1261-final/w-r1fix
+cd ~/dev/variorum-vx-1261/App/Variorum || exit 9
+mkdir -p $W
+own=(LeftWindowsLetGoTests LeftWindowsCoverageTests)
+rig=(LibraryControlsFlowRuleTests LibraryControlsStableWidthsTests LibraryControlsGeometryTests VX350NarrowLibraryTests LibraryControlsU3cProbe)
+$R $F $W OWN 16 "" -- $own
+$R $V $W REVERT 16 "" -- $own
+$R $F $W RIG 26 "" -- $rig
+$R $F $W CPH 6 "" -- CommentPanelHostSuites
+print -r -- "ALL DONE $(date '+%F %T')" > $W/R1FIX.alldone
