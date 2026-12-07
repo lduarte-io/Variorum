@@ -110,3 +110,22 @@ Opus cold reviewers (CLAUDE.md's standing cast), a fresh one per round, each run
 ### ROUND 1 FIX BRIEF (a fresh implementer; test code and this run's records only)
 
 Read: CLAUDE.md and its canon · `notes/plans/vx-1261-faster-test-runs.md` whole (ENVIRONMENT TRAPS, A-1261-12, S-1…S-6 bind) · this file's ROUND 1 whole, findings and dispositions · the files each finding names. Apply m1, m2 (the code comments and the two records), m4, n1, n2, n3, n4 exactly as disposed; nothing else. Each code fix lands with its pin where one is named (m1's fixture red on the old scan by behavioural revert; n3's guard with a test that enters the scope twice by construction); m2 and n2 are words only. Record: a "ROUND 1 FIXES" section at the end of this file — per finding: the commit, what changed, the pin and its revert result, or why none. Then a WINDOW PLAN for one short window (the trait's and the scan's suites, the Library rig's four suites, and any suite whose file you edited; the revert leg red on purpose) and READY in the plan's form; after the window, the result lines, the cleanup, and the final `build-for-testing` into `DerivedData/vx1261-final` (no probe). M1 and m3 are the orchestrator's and already landed: do not edit the plan file or the report.
+
+## ROUND 1 FIXES (the fix session: Opus implementer, fresh; test code and this run's records only)
+
+**NOT DONE (kept current):** every finding below is still to land; no hosted run has been made; nothing was built. M1 and m3 are the orchestrator's (landed before this session); the plan file and the report are not touched here.
+
+**Pre-fix tree:** `286b9e8e2` (code = `960a8579b`, the reviewed `6a19ec93d`'s code). **Reverts in flight:** none. **Probes in the tree:** none. **Runs I started that are still alive:** none.
+
+### LIVE STATUS
+
+| Finding | What lands | State |
+|---|---|---|
+| m2 | the two code comments (`LeftWindowsLetGo.swift`'s header, `CommentHostRig.turns(_:)`'s doc) and the two records (unit 2's PIECE 1, the comment pass's table) say what the probe ran: three awaited yields; fewer not measured | NOT STARTED |
+| n2 | unit 2's record: the second session's NOT DONE line and "THE TEARDOWN AS BUILT" corrected in place | NOT STARTED |
+| m1 | the scan treats a file's own private window-makers as helpers of that file; the reviewer's two-file fixture as its own fixture test, red on the old scan by behavioural revert | NOT STARTED |
+| m4 | `aSheetStillAttachedIsEnded`: its premise a `#require`; AppKit's end of the sheet waited for under the shared bound, failing by name apart from the claim | NOT STARTED |
+| n1 | the hollow key-window pin removed; constraint (e) rests on the activated legs | NOT STARTED |
+| n3 | the trait refuses by name a test that enters its scope while another test's scope is open; a pin that enters twice by construction, red without the guard by behavioural revert | NOT STARTED |
+| n4 | `Rig.type`'s wait fails by name when its bound expires | NOT STARTED |
+| W | the WINDOW PLAN, READY, the window, the cleanup, the final `build-for-testing` into `DerivedData/vx1261-final` | NOT STARTED |
