@@ -605,12 +605,11 @@ struct LibraryControlsGeometryTests {
                 && theme.settings == settings
         }
 
-        /// **The audit that shows the wait reads what a fixed wait read** — off
-        /// in every ordinary run. With `VARIORUM_LIBRARY_RIG_AUDIT` set, after
-        /// every wait the rig keeps turning for half a second (the longest of
-        /// the fixed waits it replaced but the mount's, the panel's and the
-        /// typed field's, whose model events the listing forcing covers) and
-        /// says whether anything it reads moved after the wait returned.
+        /// **The audit that shows the wait never returns early** — off in every
+        /// ordinary run. With `VARIORUM_LIBRARY_RIG_AUDIT` set, after every
+        /// wait the rig keeps turning for half a second and records an issue,
+        /// by name, if anything it reads moved after the wait returned (the
+        /// listing's late reads are `ListingHold`'s to show).
         let audit = ProcessInfo.processInfo.environment["VARIORUM_LIBRARY_RIG_AUDIT"] != nil
         private(set) var audited = 0
         private(set) var movedAfterTheWait: [String] = []
