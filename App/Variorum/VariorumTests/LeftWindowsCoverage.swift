@@ -16,7 +16,7 @@
 //  test in such a file is COVERED when the test itself, or a suite around it, carries the trait;
 //  a suite named in the scan's opt-outs is let through.
 //
-//  Three shapes make a window the scan does not see, and none is in this target. A generic
+//  Three shapes make a window the scan does not see. A generic
 //  window class, and every class below one: a class is read as a window class only when `:`
 //  follows its name, and `W<Int>(` is no name followed by `(`. A top-level closure stored in a
 //  `let` or `var` that makes a window: the file that declares it is counted, but a stored
