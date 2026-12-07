@@ -750,11 +750,12 @@ struct LibraryControlsGeometryTests {
 
         /// TYPING, for real: the field first responder, `chunk` inserted
         /// through its field editor — the binding's own road. Returns false
-        /// if the keystrokes did not reach the model as typed (the pin then
-        /// says so). Its event: the field's binding set the query and the
-        /// search its setter spawned (`LibraryCatalogView.header`) landed.
-        /// When the query never moves, the keystrokes did not reach the
-        /// binding at all: the bound's end says so and the pin falls back.
+        /// if the keystrokes reached the model other than as typed (the pin
+        /// then says so). Its event: the field's binding set the query and
+        /// the search its setter spawned (`LibraryCatalogView.header`)
+        /// landed. When that never comes — the keystrokes never reached the
+        /// binding, or its search never landed — the wait fails by name at
+        /// its bound.
         func type(_ chunk: String, into field: NSTextField) async throws -> Bool {
             let before = model.query
             let asked = model.askedQuestion
@@ -767,12 +768,7 @@ struct LibraryControlsGeometryTests {
                 model.query != before && model.askedQuestion > asked
             }
             print("[library rig typed] \"\(chunk)\" · the query at the insert's return \"\(atTheInsert)\" · now \"\(model.query)\"")
-            if let failure {
-                // Only a query that never moved is the pin's fallback; a moved
-                // query whose search never landed fails here, by name.
-                try #require(model.query == before, "\(failure)")
-                return false
-            }
+            try #require(failure == nil, "\(failure ?? "")")
             return model.query == before + chunk
         }
     }
