@@ -1,0 +1,57 @@
+# VX-1321 — the Dec 11 sitting: wave 1's handoffs, the tag design sitting, wave 2's kickoff
+
+**STATUS: OPEN (2026-12-11).** A sitting, not a build: tickets, rulings and kickoff messages only. Worktree `~/dev/variorum-vx-1321`, branch `vx-1321-dec-11-sitting`.
+
+## FOR A LATER READER
+
+*(Kept current; rewritten at the closeout.)*
+
+**What it is.** The author's sitting on the five wave 1 handoffs (the dec5 coordinator's, VX-1260, VX-1261, VX-1202, VX-1278), the design sitting for the tag fold (VX-1186) and for what a tag's deletion does to what names it (the memo `notes/plans/vx-1278/memo-tag-delete.md`), and the composition and kickoff of wave 2.
+
+**What is settled so far.**
+
+- **One wave.** Wave 2 is the tag fold (VX-1186), Takes & Compare (VX-1170), Wings (VX-1086) and the lanes and tags polish round (VX-1232), run together (R-1321-1). Only the fold touches `Sync/`; Wings' choices are synced settings with no schema event. The `wave 2` label is on all four umbrellas.
+- **The bugs she meets in the app are fixed in this wave** (R-1321-3): the lane "+" flash (VX-1258, raised to High, first in the polish round), the find bar's lost keyboard (VX-1293, in Takes & Compare), the Takes margin-grid landing regression (VX-953, re-seated under Takes & Compare as a confirmed bug, bisect first).
+- **The 90-day rule's behaviour stays; its two sentences are corrected** (R-1321-2; VX-1253).
+- **The gate's written list exists:** `notes/KnownFlakes.md` (VX-1311), with VX-499 and VX-1287 on it. Its sentence on who adds a line, and its place for a kept red log, are this session's wording and PROVISIONAL until she has read them.
+- **The design sitting's record is its own file:** `notes/plans/vx-1186/design-sitting.md`.
+
+**Still open here.** The design sitting's rounds; where the tag-delete build runs; her read of the words for VX-949, VX-1254 and VX-1253's four tool descriptions; the kickoff messages and the tmux windows.
+
+## SITTING RECORD (her words verbatim)
+
+### The kickoff (2026-12-11)
+
+Her ask: "i'd like for us to handle the handoffs from the last session and get wave 2 out. we're still focused on getting everything done for 1.7. I know that we have to go through the tag fold design sitting - we'll handle that in this session. I want you to give me your take on what we should do about all of the handoffs and the different issues that they raised. I don't really see why wave 2 & 3 have to be separate ? I don't see a sync effort that collides, but maybe I've missed that."
+
+On the kickoff to come: "Once we're done, I'll have you kick off in new tmux shells all of the wave 2 orchestrators + a stage coordinator (should be dec11). i'll do fable 5.2 orchestrators, opus 5.5 builders & reviewers. once we know all of the final tickets that will be in there and such."
+
+On the disk: "the disk seems low. do we need to clear that one folder that had a ton of things in it before? … the build caches should also be deleted."
+
+On the coordinator's handoff: "I want the bugs found in it that i'll hit in the app fixed".
+
+On the docs pass's handoff: "I'm not sure how to handle some of these issues (the 10 newest being at any time, not just after 90 days, is one of the bigger issues imo), but then also we do need to handle the testing / flakes / etc."
+
+### Batch 1 (2026-12-11, in chat)
+
+- **R-1321-1 — one wave.** "one wave - yes." Asked after the trace: only the tag fold touches `Sync/`; Wings' ticket says "No schema change (the choices are synced settings)"; the two waves had been cut for load and for one dependency — the polish round held three tag-delete tickets (VX-1277, VX-1294, VX-1295) that wait on the design sitting. Those three leave the polish round for the tag-delete build, whose home is decided at the end of the design sitting. `wave 2` now labels VX-1186, VX-1170, VX-1086 and VX-1232.
+- **R-1321-2 — the 90-day rule: the behaviour stays, the sentences are fixed.** "90 dya behavior - fix the sentences for now." Told first what the code does (`Domain/SavepointPruning`): a take's ten newest quiet commits are kept at any age; every other quiet commit is removed once it is 90 days old; nothing younger than 90 days is ever removed; a ⌘S commit never is. So a take she stopped editing keeps its last ten, and a take she edits weekly keeps the last 90 days and no quiet commit older than that. OverallModel I5 and Settings' help line take the draft's wording ("A take's ten newest quiet commits are always kept; its older ones are removed once they are 90 days old."). On VX-1253.
+- **R-1321-3 — the recommendations stand.** "I agree with your recommendations." As offered, each one:
+  - VX-1258 (the lane "+" flash): fixed first in the polish round; the known-issue mark stays until the fix, which removes it. Raised to High.
+  - VX-1293 (the find bar's lost keyboard): first batch of Takes & Compare.
+  - VX-953 (the Takes landing jump): seated under Takes & Compare, relabelled a confirmed bug, the bisect first; whether the jump shows in the app is still unwatched.
+  - VX-949 (the restore runbook's lost-Mac advice): fixed for 1.7; the words are hers and come to her as a before and after.
+  - The Mac test run is not split into two processes for 1.7; VX-1266's cheaper levers come first.
+  - A merge gate runs with the test app in front when she is away and in the background when she is at the Pro; one in-front run on main at the wave's end.
+  - The written list of known flakes is written before the kickoff, with VX-499 and VX-1287; VX-953 is not on it.
+  - VX-1315: `-collect-test-diagnostics never` for targeted runs, not for gates. VX-1316: after Takes & Compare merges. VX-1317: parked until the fold merges.
+  - The coordinator's overnight calls stand (the phone leg accepted on the run's own line; the two phone waivers; the conditions for a known-issue mark; the two-host measurement's shape), and VX-1260's other three calls: the popover test runs in the background only; the unrun Fable review is dropped.
+  - The harness's next run trails this wave: the coordinator starts it after the wave's first merge. It is not needed for 1.7.
+  - VX-1309 and VX-1303 ride the docs residuals (VX-1300).
+- **R-1321-4 — the Fable limit is not expected to bite.** "wave 1 only stopped because I told it to use fable implementers as well, since I was on the last day of my week. I don't think it'll be an issue this time."
+- **The disk.** "i deleted the symbol cache, was at 33GB." Before that this session removed, at her word on build caches, VX-1151's leftover global build folder and the 26 per-run folders of 2026-12-05 (5.2 GiB), after checking that no kept build folder pointed into them. Kept: `vx1260-evidence` until VX-1258 and VX-1293 close; main's own build folders.
+
+## Corrections to what the handoffs said
+
+- The VX-1278 handoff's message for the design sitting says to start with the fold memo's choice between A, B, C and D. That choice is ruled: A, a fold pointer (R-1151-8, 2026-12-03), with the account's tag winning and the colour carried (R-1151-3). The sitting does not ask it again.
+- The coordinator's handoff reads the wave's stop at the Fable limit as the orchestrators' own use; her account is R-1321-4.
