@@ -94,6 +94,9 @@ extension Queries {
     /// `bookcaseAggregates` all list through here, on the Mac's wing-scoped
     /// arm AND the phone's all-wings arm. The pickers keep archived books
     /// (`Queries.readings`); the Archived surface reads `archivedReadings`.
+    ///
+    /// The wing form reads a dangling wing pointer as Home's (`wingScope`'s
+    /// rule), so a book whose wing is gone is on Home's Bookcase (VX-1021).
     static func bookcaseReadings(_ db: Database, wingID: String?) throws -> [Reading] {
         guard let wingID else {
             return try Reading.fetchAll(
@@ -106,7 +109,7 @@ extension Queries {
         return try Reading.fetchAll(
             db,
             sql: """
-                SELECT * FROM reading WHERE wing_id = ? AND deleted_at IS NULL
+                SELECT * FROM reading WHERE \(boundWingScopeSQL(column: "wing_id")) AND deleted_at IS NULL
                   AND archived_at IS NULL
                 ORDER BY name, id
                 """,
@@ -116,14 +119,16 @@ extension Queries {
     // The three per-book count statements behind `bookshelf` — split out so a
     // pin can read the SHIPPED text (the `catalogPostsSQL` discipline) and
     // assert two things: none names `container` (the P1 reason above), and
-    // the WING-scoped form DRIVES FROM THE WING'S READINGS — `reading r WHERE
-    // r.wing_id = ?`, the `wingArchivedCountsSQL` shape — so the held read's
-    // work is the wing's own, never every wing's (ladder A round 1, MINOR 2:
-    // these GROUP BYs scanned the whole store under a "one wing's" contract,
-    // and U5's wings would have inherited the silent cross-wing cost into a
-    // HELD read). `wingScoped: false` (a nil wing — the phone's all-wings
-    // read) keeps the shipped store-wide shape. One placeholder when scoped:
-    // the wing's id.
+    // the WING-scoped form DRIVES FROM THE WING'S READINGS — `reading r
+    // CROSS JOIN` the pair table under the wing predicate, the
+    // `wingArchivedCountsSQL` shape — so the held read's work is the wing's
+    // own, never every wing's (ladder A round 1, MINOR 2: these GROUP BYs
+    // scanned the whole store under a "one wing's" contract, and U5's wings
+    // would have inherited the silent cross-wing cost into a HELD read).
+    // `wingScoped: false` (a nil wing — the phone's all-wings read) keeps the
+    // shipped store-wide shape. One placeholder when scoped: the wing's id,
+    // through `boundWingScopeSQL`, so a dangling wing pointer counts as Home's
+    // (VX-1021).
 
     static func bookcaseMemberCountsSQL(wingScoped: Bool) -> String {
         wingScoped
@@ -131,7 +136,7 @@ extension Queries {
                 SELECT rp.reading_id AS reading_id, COUNT(*) AS n
                 FROM reading r
                 CROSS JOIN reading_post rp ON rp.reading_id = r.id
-                WHERE r.wing_id = ? AND r.deleted_at IS NULL
+                WHERE \(boundWingScopeSQL(column: "r.wing_id")) AND r.deleted_at IS NULL
                   AND rp.deleted_at IS NULL AND rp.status = 'member'
                 GROUP BY rp.reading_id
                 """
@@ -148,7 +153,7 @@ extension Queries {
                 SELECT rs.reading_id AS reading_id, COUNT(*) AS n
                 FROM reading r
                 CROSS JOIN reading_section rs ON rs.reading_id = r.id
-                WHERE r.wing_id = ? AND r.deleted_at IS NULL
+                WHERE \(boundWingScopeSQL(column: "r.wing_id")) AND r.deleted_at IS NULL
                   AND rs.deleted_at IS NULL
                 GROUP BY rs.reading_id
                 """
@@ -164,7 +169,7 @@ extension Queries {
                 SELECT rp.reading_id AS reading_id, COUNT(*) AS n
                 FROM reading r
                 CROSS JOIN reading_post rp ON rp.reading_id = r.id
-                WHERE r.wing_id = ? AND r.deleted_at IS NULL
+                WHERE \(boundWingScopeSQL(column: "r.wing_id")) AND r.deleted_at IS NULL
                   AND rp.deleted_at IS NULL AND rp.status = 'arrival'
                 GROUP BY rp.reading_id
                 """
@@ -302,7 +307,7 @@ extension Queries {
         FROM reading r
         CROSS JOIN reading_post rp ON rp.reading_id = r.id
         \(shownMemberNoteJoinSQL)
-        WHERE r.wing_id = ? AND r.deleted_at IS NULL
+        WHERE \(boundWingScopeSQL(column: "r.wing_id")) AND r.deleted_at IS NULL
           AND \(liveMemberRowSQL)
         GROUP BY rp.reading_id
         """

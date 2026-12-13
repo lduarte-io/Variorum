@@ -30,11 +30,24 @@ extension Queries {
         column: String, wingID: String
     ) -> (sql: String, arguments: [(any DatabaseValueConvertible)?]) {
         if wingID.isEmpty {
-            return ("(\(column) = '' OR \(column) NOT IN "
-                    + "(SELECT w.id FROM wing w WHERE w.deleted_at IS NULL))", [])
+            return ("(\(column) = '' OR \(column) NOT IN \(liveWingIDsSQL))", [])
         }
         return ("\(column) = ?", [wingID])
     }
+
+    /// `wingScope` with the wing as ONE bound parameter, `:wing` (bind the
+    /// wing's id positionally or by that name), for a statement whose text is
+    /// fixed while its wing varies per call — a pin reads the shipped SQL. It
+    /// answers exactly as `wingScope` does: Home's arm takes the dangling
+    /// pointers, any other wing matches its own id. `column` is a
+    /// compile-time column reference, never user data.
+    static func boundWingScopeSQL(column: String) -> String {
+        "(\(column) = :wing OR (:wing = '' AND \(column) NOT IN \(liveWingIDsSQL)))"
+    }
+
+    /// The live additional wings' ids — the dangling rule's one subquery,
+    /// over the `wing` table alone (author-scale; P1-trivial).
+    static let liveWingIDsSQL = "(SELECT w.id FROM wing w WHERE w.deleted_at IS NULL)"
 
     /// **THE DANGLING-WING RULE as one function** (VX-892 — the VX-912 run,
     /// `notes/plans/fixes/vx-912-open-source-gating.md` B2): the wing a
@@ -54,7 +67,7 @@ extension Queries {
     /// reference (`home.wing_id`), never user data. The subquery is over the
     /// `wing` table alone (author-scale — a handful of rows; P1-trivial).
     public static func effectiveWingSQL(_ column: String) -> String {
-        "CASE WHEN \(column) = '' OR \(column) NOT IN (SELECT w.id FROM wing w WHERE w.deleted_at IS NULL) "
+        "CASE WHEN \(column) = '' OR \(column) NOT IN \(liveWingIDsSQL) "
             + "THEN '' ELSE \(column) END"
     }
 
