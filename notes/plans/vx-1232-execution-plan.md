@@ -239,7 +239,7 @@ dec11 holds the stage between grants. REQUEST early (what, minutes, claim `vx-12
 | # | Item | State |
 |---|---|---|
 | 0 | Kickoff: worktree, branch, the in-flight row on main (`9d466004e`), VX-1232 In Progress, announced to dec11, this plan | DONE 2026-12-13 |
-| 1 | Batch 1 — the Outline column's row identity (VX-1258 · VX-1229) | BUILT, WINDOW OWED — the fix `19247dfe4` (pins `1912ddaae` before it), both trees built headless at `4f85c1fa3`, the record and its WINDOW PLAN in `notes/plans/vx-1232/batch-1-flash.md`; READY sent to dec11 03:42 for the test legs (the orchestrator's hands; self-release at the SEAM), the look a separate READY; no hosted test has run |
+| 1 | Batch 1 — the Outline column's row identity (VX-1258 · VX-1229) | TESTS RUN AND READ (the window 03:41–03:58, "BATCH 1 — THE WINDOW" below: old red on every leg, fixed green on every leg, 60 presses with no blank frame, F7 743 tests in 146 suites with 4 standing known issues); the fix `19247dfe4`, pins `1912ddaae`. OWED: the implementer's closing step (record, probe text kept, probe and throwaway worktree gone, a final build), the look (its own READY), and batch 2's pieces 1a and 1b (A-1232-10, -11) |
 | 2 | Batch 2 — the page's and the List's note drags (VX-1270 · VX-1228 · VX-1230), led by batch 1's residual (A-1232-10) | NOT STARTED — brief below |
 | 3 | Batch 3 — the gathering's sheets and the inline tag field (VX-1274 · VX-1275 · VX-1225) | NOT STARTED — brief written at the seam; A-1232-7's PostDetailView ask ANSWERED (land it here) |
 | 4 | Batch 4 — the drag sweep (VX-1276) | NOT STARTED |
@@ -291,7 +291,7 @@ dec11 holds the stage between grants. REQUEST early (what, minutes, claim `vx-12
 
 **The evidence that closes your part:** the class table · the fix's commit · the guard plain again · VX-1229 measured and pinned or recorded hollow · both trees built, their SHAs and paths · the WINDOW PLAN · then, inside the window the orchestrator opens, every leg's own result line against its prediction.
 
-### BATCH 1 — THE WINDOW (2026-12-13 03:41–PENDING, claim `vx-1232`, dec11's GO, QUIET from the other three efforts; the orchestrator's hands; every leg `test-without-building` on the prebuilt trees — FIXED `4f85c1fa3` in `DerivedData/vx1232-b1`, OLD the same commit with `19247dfe4`'s four product files reversed in `DerivedData/vx1232-b1-old`; each leg through `Tools/assert-tests-ran`; zero instances, zero new `.ips` and no Problem Reporter after every leg)
+### BATCH 1 — THE WINDOW (2026-12-13 03:41–03:58, claim `vx-1232`, dec11's GO, QUIET from the other three efforts; the orchestrator's hands; every leg `test-without-building` on the prebuilt trees — FIXED `4f85c1fa3` in `DerivedData/vx1232-b1`, OLD the same commit with `19247dfe4`'s four product files reversed in `DerivedData/vx1232-b1-old`; each leg through `Tools/assert-tests-ran`; zero instances, zero new `.ips` and no Problem Reporter after every leg)
 
 | Leg | The run's own line | Against the prediction |
 |---|---|---|
@@ -303,7 +303,7 @@ dec11 holds the stage between grants. REQUEST early (what, minutes, claim `vx-12
 | F4 — the guard, FIXED, `Tools/active-host`, 15 presses (03:46, load 3.1) | "✔ Test run with 6 tests in 3 suites passed after 28.864 seconds." | GREEN: 15 of 15 `blank=[]`; the front held (0 resigns). |
 | F5 — VX-1229's pin, FIXED (03:47) | "✔ Test run with 4 tests in 1 suite passed after 7.123 seconds." | GREEN: `VX-1229 MAKES` 0 · 0 · 0 · 0. |
 | F6 — the class probe, FIXED (03:47, load 3.7) | "✔ Test run with 4 tests in 1 suite passed after 67.523 seconds." | Every act: "re-made 0", "blank frames 0", "rows 0" — all twenty-one rows. **The collapse to a card: the card itself blank in frame 0 in 8 of 8 reps (two frames in one), no other row blank** — brief step 6's stop condition. Ruled below (A-1232-11). |
-| F7 — 146 suite types on FIXED | PENDING | PENDING |
+| F7 — the 146 suite types that mount or read the Outline, FIXED (03:49–03:58, load 3.1) | "━ Test run with 743 tests in 146 suites passed after 551.247 seconds with 4 known issues." | As predicted: 743 executed, 146 suites of 146 named, 0 restarts; the 4 known issues are `IndexTierMetricsTests`' standing ones; none added, and the flash guard's known-issue mark is gone. |
 
 **Read by the orchestrator:** the flash is gone on the fixed tree (60 presses, zero blank frames, against 12 red presses of 30 on the old tree in the same window, both hosts) and no other row is re-made by any act the probe drives. VX-1258's pin is red-on-old and green-on-new in one window; so is VX-1229's.
 
