@@ -253,3 +253,25 @@ Each is a minimal hunk: the comparison and its bound argument, nothing restructu
   - (a) hold the read (`observe` instead of a one-shot): ∝ the Open rows, but it re-runs whenever `container` is written, i.e. at autosave rate;
   - (b) key the reads on a store-level wing-move signal.
 - Neither is this ticket's rename, and the brief's fence keeps this batch to the sighting. Recommend a ticket.
+
+## 8. After QUIET OFF — the runs
+
+- `swift build --build-tests`: "Build complete! (48.82 sec)". The WIP commits compiled clean, with no hunk changed.
+- The new core suites: "Test run with 25 tests in 8 suites passed after 0.161 seconds".
+
+**The behavioural reverts, ANNOUNCED before they run.** Each row's fix is undone by one exact string swap in its file. Then the pins are run, the file is restored (`git restore --staged --worktree <file>`) and checked by `git diff`:
+
+| Row | The revert | The pins that must turn red |
+|---|---|---|
+| C1 | `writeReadingShelf`: `sameEffectiveWing(db, shelf.wingId, reading.wingId)` → `shelf.wingId == reading.wingId` | `herDoorPutsItOnAHomeShelf`, `theWiresActLandsReadsBackAndUndoes` |
+| C1 read-back | `Queries.resolvedShelf`: the same swap | `theWiresActLandsReadsBackAndUndoes` |
+| C2 | `shelfMates`: `let wing = reading.wingId` | `aDropBeforeAHomeBookLandsThere`, `sendToTopPutsItFirstAmongHomesBooks` |
+| C3 | `filterAssociation`: `tag.wingId == source.wingId` | `theOutflowIsTheAssociation` |
+| C4 | `liveTagIDs`: argument `wingID` (stored) | `duplicateWithTagsKeepsThem`, `theWiresDuplicateListsThem`, `aPromotedVersionWearsThem` |
+| C5 | `copyLiveTags`: argument `wingID` (stored) | `theOwnForkKeepsThem`, `aCopyIntoABookKeepsThem` |
+| C6 | `starredGatheringRow`: `wing_id = ''` | `theStarredGatheringIsFoundNotMintedTwice` |
+| C7 | `tourLandmarks`: `wing_id = ?` with the given id | `theToursLandmarksAreFoundInHome` |
+| C9 | `requireBookNameFree`: `wingScope` over the handed id | `herGuardCountsHomesNames`, `theWiresDuplicateBookCountsHomesNames` |
+| O1 | `ruleMatchSQL`: `c.wing_id = ?` with `[wingID]` | the four `DanglingWingRuleReadTests` collect/assemble pins |
+| O2 | `livingBooks`: `wing_id = ?` with `[wingID]` | `aHomeLivingBookCollectsAGoneWingsNote`, `aGoneWingsLivingBookCollectsAHomeNote` |
+| VX-1188 | `timelinePage`: `if let wingID, false {` | `eachStampLensPagesOneWing`, `theKeysetSeekPagesAcrossOtherWingsRows` |
