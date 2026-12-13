@@ -657,7 +657,7 @@ The closer's record is accepted. Checked, not trusted: the tree clean at `7baea1
 | # | Deliverable | Status |
 |---|---|---|
 | R | Required reading (the brief's list, in full) | DONE |
-| 1 | The SWEEP TABLE (every site, every verdict PENDING first, then flipped) | NOT-STARTED |
+| 1 | The SWEEP TABLE (every site, every verdict PENDING first, then flipped) | IN-PROGRESS — committed with every verdict PENDING (S1–S66, F1–F5); flipped as each class lands |
 | 2 | The core entry points beside the resolver (a rule through the resolver in one call; a batch of stored ids → live roots); `RuleGrammar`'s doc sentence | NOT-STARTED |
 | 3 | The sites, class by class, each with its pins | NOT-STARTED |
 | 4 | The Index's one bounded hunk (`BookIndexGrouping.swift`), its pin in that file's hosted suite (OWED) | NOT-STARTED |
@@ -666,6 +666,84 @@ The closer's record is accepted. Checked, not trusted: the tree clean at `7baea1
 | 7 | The whole core package | NOT-STARTED |
 | 8 | `build-for-testing` for `Variorum` and `VariorumMobile`; the hosted suites OWED | NOT-STARTED |
 | 9 | Canon DRAFTS in the record | NOT-STARTED |
+
+##### Deliverable 1 — THE SWEEP TABLE
+
+Found by: `grep` over `Sources/` and `App/` (tests excluded) for SQL over `tag` binding an id (`t.id = ?`, `root.id = ?`, `applied.id = ?`, `id IN (…)`, `json_each(?) … tag`, `tag_id IN (SELECT id FROM tag …)`), record fetches by key (`Tag.fetchOne(db, key:`, `Tag.fetchAll(db, keys:`, `liveTag(db,`, `Queries.tagIsLive`, `Queries.liveTags`), every caller of `RuleGrammar.read`/`decode`, of `GatheringLanes.decode`/`read`, of `autoTagIDs`/`autoTagIds`/`groupingTagId`, of `ruleMatchSQL`/`gatheringMembership`/`tagFamilySections`, and every revival of an application (`UPDATE post_tag|block_tag SET deleted_at = NULL`). Classes: READ (decides what is shown or matched), LABEL (names a tag), ACT (writes with the id), VALIDATE (checks ids being written), MOVE (the wing move's re-point), REVIVE (puts back an application row). A row is FIXED with its named pin, or SAFE with its mechanism; FACE rows are outside the fence (a view, view model or sheet): reported, never built; NOT MINE rows are fenced off by the brief.
+
+| # | File · function | The stored thing that supplies the id | Class | Verdict |
+|---|---|---|---|---|
+| S1 | `Queries/ReadingAssembly.swift` · `gatheringMembership` (the one membership predicate: the assembly's gathering arm, the search's `.book` scope, the AI door's reach through a shared gathering, `noteIsInGathering`) | a gathering's rule | READ | PENDING |
+| S2 | `ReadingAssembly.swift` · `assembleReading`, the lanes arm (one `ruleSQL` flag per lane) | a lane's rule | READ | PENDING |
+| S3 | `ReadingAssembly.swift` · `assembleReading` / `filteredIDs`, the view-local filter | the filter bar's draft (session-held ids picked from live tags) | READ | PENDING |
+| S4 | `ReadingAssembly.swift` · `assembleReading`, the grouping arm | a stored group-by (`grouping_tag_id`) | READ | PENDING |
+| S5 | `ReadingAssembly.swift` · `tagFamilySections(rootID:)` | the Index's group choice (one Mac), handed in by `BookIndexGrouping` | READ | PENDING |
+| S6 | `ReadingAssembly.swift` · `gatheringLaneNames` (lane headings everywhere; the lane move's names; the mint's refusal) | a lane's rule (its positive tags' names) | LABEL | PENDING |
+| S7 | `ReadingAssembly.swift` · `ruleTagPaths` (the Bookcase's and the phone's shelf chips) | a gathering's rule | LABEL | PENDING |
+| S8 | `Queries/ShelfQueries.swift` · `bookWordCounts` | a gathering's rule | READ | PENDING |
+| S9 | `ShelfQueries.swift` · `poolShownByGathering` (the Pool's tuck, the phone's Bookless door) | a gathering's rule | READ | PENDING |
+| S10 | `ShelfQueries.swift` · `readingsContaining` (the membership chip) | a gathering's rule | READ | PENDING |
+| S11 | `ShelfQueries.swift` · `smartBookMembership` (the Library card) | a gathering's rule | READ | PENDING |
+| S12 | `Operations/Operations+Intake.swift` · `livingBooks` (feeds `intakeAfterTagging`'s hearing — `appliedTag` — and its match, and `intakeAfterStarring`) | a book's collecting rule | READ | PENDING |
+| S13 | `Operations+Intake.swift` · `intakeSweep` (backfill, catch-up, a rule edit's sweep) | a book's collecting rule | READ | PENDING |
+| S14 | `Operations+Intake.swift` · `livingBooksHolding` (the un-tag report — `remove_tag`'s `still_in_books`) | a book's collecting rule | READ | PENDING |
+| S15 | `Operations+Intake.swift` · `intakeBookFacts` | a book's rule — its readability only | READ | PENDING |
+| S16 | `Queries/GatheringMintQueries.swift` · `gatheringMintOutcome` / `mintOutcome` / `RuleTagFacts` / `filedLane` / `laneRuleTags` (the "+ new note" door, its hover, the wire's mint plan) | a gathering's rule and its lanes | READ (the planner) | PENDING |
+| S17 | `GatheringMintQueries.swift` · `gatheringCollectOutcome` | a term handed in by its one caller (S18) | READ | PENDING |
+| S18 | `Operations/Operations+SmartCollect.swift` · `collectPostIntoSmartReading` (the collect door) | a gathering's rule; the plan's tag ids | ACT | PENDING |
+| S19 | `Operations+SmartCollect.swift` · `newPostInGathering` (the plan applied; the rule's and the lane's belts) | a gathering's rule and lanes; the plan's tag ids | ACT | PENDING |
+| S20 | `Operations/Operations+MCPWrites.swift` · the wire's mint into a gathering (the plan applied; the belt's `gathering.term`) | a gathering's rule; the plan's tag ids | ACT | PENDING |
+| S21 | `Queries/LaneQueries.swift` · `laneMoveOutcome` / `laneNoteFacts` (her drag's lighting and the move's plan) | a gathering's rule and lanes | READ (the planner) | PENDING |
+| S22 | `LaneQueries.swift` · `noteIsInGathering` | a gathering's rule (through S1) | READ | PENDING |
+| S23 | `Operations/Operations+Lanes.swift` · `moveNoteToLaneRows` (the plan's adds; the step-4 belt; the names) | a lane's rule; the plan's tag ids | ACT | PENDING |
+| S24 | `Operations+Lanes.swift` · `flipLaneMoveRows` (the lane move's undo and redo) | an application row's own `tag_id` | REVIVE | PENDING |
+| S25 | `Operations/Operations+ReadingFilter.swift` · `Queries.filterAssociation` (Save this filter as a gathering; the save door's sentence) | a book's or gathering's rule; a book's tagging list | READ | PENDING |
+| S26 | `Queries/SearchQueries.swift` · `searchTagAssociations` (through `SearchComposer.tagPaths`) | readings' rules (positive tags) and tagging lists | READ / LABEL | PENDING |
+| S27 | `SearchQueries.swift` · `searchGathering` | a gathering's rule (through S1) | READ | PENDING |
+| S28 | `Domain/SearchComposer.swift` · `composeFilter`, the `.tag(id:)` term | `SearchFilter.tag(id:)` | READ | PENDING |
+| S29 | `Domain/SearchTagAssociation.swift` · `associate` | paths handed in by S26 | READ | PENDING |
+| S30 | `Queries/MCPGrantQueries.swift` · the gathering-grant reach (`mcpGatheringMembersSQL` over `gatheringMembership`) | a shared gathering's rule (through S1) | READ | PENDING |
+| S31 | `MCPGrantQueries.swift` · grantable gatherings' `needsStar` | a gathering's rule | READ | PENDING |
+| S32 | `Domain/RuleEditing.swift` · the rule editor's brain | the stored rule it edits | READ | PENDING |
+| S33 | `Domain/NotePlacingTags.swift`, `Domain/GatheringLanes.swift` (`matches`), `Domain/GatheringLaneMove.swift` | rule tags handed in as rows by callers | READ | PENDING |
+| S34 | `Domain/GatheringMint.swift` · the planner | liveness handed in by S16 | READ | PENDING |
+| S35 | `Operations/Operations+StarredGathering.swift` · the starred gathering's rule test | a gathering's rule (`== .rule(.star)`) | READ | PENDING |
+| S36 | `Operations/Operations+Reading.swift` · `writeReadingQuerySpec` / `normalizedRuleSpec` | a rule being written | VALIDATE | PENDING |
+| S37 | `Operations/Operations+MCPCarriage.swift` · `setBookRule`, `restoreCollectingColumns` | a rule and tagging list the wire writes (by path) | VALIDATE | PENDING |
+| S38 | `Sources/VariorumMCP/MCPBookRules.swift` · `facts`, `lanes` (the wire's rule read) | a book's rule, tagging list and lanes | LABEL | PENDING |
+| S39 | `Operations/Operations+MCPLanes.swift` · `setGatheringLanesForClient`'s answer, `moveNoteToLaneForClient`'s refusal | lanes the act wrote; worn tags | LABEL | PENDING |
+| S40 | `Operations/Operations+WingBookMove.swift` · `adoptReadingTags` (her book move, Move Everything, the wire's `move_book_to_wing`) | every id a book or gathering stores | MOVE | PENDING |
+| S41 | `Operations+WingBookMove.swift` · `wingContentsMovePreview` (the confirm's carried paths) | every id the wing's readings store | READ | PENDING |
+| S42 | `Operations/Operations+MCPBookWingMove.swift` · the wire's book move undo and redo | the columns' stored bytes | MOVE | PENDING |
+| S43 | `Operations/Operations+ReadingConversion.swift` · the bind (lanes → chapters) | a gathering's rule and lanes (through the assembly) | READ | PENDING |
+| S44 | `Operations+Reading.swift` · `writeDuplicateReading` | a book's rule, tagging list, group-by, lanes | ACT | PENDING |
+| S45 | `Operations/Operations+Quicknote.swift` · the Quicknotes gathering's mint | a tag found by path | ACT | PENDING |
+| S46 | `Operations+Intake.swift` · `applyAutoTag` (a note written in, or added to, a book) | a book's tagging list | ACT | PENDING |
+| S47 | `Operations+Intake.swift` · `tagAllMembers` ("also tag the N current members") | a book's tagging list, or one id a face hands in | ACT | PENDING |
+| S48 | `Operations+Intake.swift` · `writeReadingOutflow` (`setReadingOutflow`) | a tagging list being written | VALIDATE | PENDING |
+| S49 | `Operations+Reading.swift` · `insertReading`'s outflow check (`createReading`; the spawn) | a tagging list being written | VALIDATE | PENDING |
+| S50 | `Queries/CollectingQueries.swift` · `membersMissingTag(tagID:)` | a tagging-list id a face hands in | READ | PENDING |
+| S51 | `CollectingQueries.swift` · `membersMissingAnyOutflowTag` | a book's tagging list | READ | PENDING |
+| S52 | `Queries/TagQueries.swift` · `tagIsLive(id:wingID:)` (the spawn's prefill and chosen set, Mac) | a gathering rule's positive tags | VALIDATE | PENDING |
+| S53 | `Operations+MCPWrites.swift` · `mintedNoteTags`' outflow order (`create_note` into a book, `add_note_to_book`); `Operations+MCPDuplicate.swift` (the copy filed into a book) | a book's tagging list | LABEL (order) | PENDING |
+| S54 | `TagQueries.swift` · `tagPaths(ids:)` (every face's and the wire's term and list labels) | any stored id a face or the wire names | LABEL | PENDING |
+| S55 | `TagQueries.swift` · `liveTags(ids:)` (`BookCardTags`' rule rows) | a rule's and lanes' tag ids | LABEL | PENDING |
+| S56 | `Queries/ArrivalQueries.swift` · `arrivalTagPaths` ("Tagged #…") | an Arrivals row's `tagged` provenance | LABEL | PENDING |
+| S57 | `TagQueries.swift` · `taggedPostItems` (the folder view), `everythingTagged` (the Canvas filter; seeders) | a tag id the navigation or a picker holds | READ | PENDING |
+| S58 | `Queries/TagUsageQueries.swift` · `tagSubtreeIsWorn`, `tagSubtree` | a live tag id its callers hand in | READ | PENDING |
+| S59 | `Queries/UnusedTagQueries.swift` (the unused sweep's "still named by") | rules, lanes, tagging lists | READ | NOT MINE (VX-1323) — PENDING its record line |
+| S60 | `Operations/Operations+Container.swift` · `restoreContainer`'s `post_tag` revival | an application row's own `tag_id` | REVIVE | PENDING |
+| S61 | `Operations/Operations+Placement.swift` · `flipBlockCascadeTombstones`' `block_tag` revival (`restoreBlock`, the delete-block undo) | an application row's own `tag_id` | REVIVE | PENDING |
+| S62 | `Operations+MCPWrites.swift` · the wire's `remove_tag` undo revival | an application row's own `tag_id` | REVIVE | PENDING |
+| S63 | `Operations/Operations+MCPTagReplace.swift` · the wire's `replace_tag` undo revival | an application row's own `tag_id` | REVIVE | PENDING |
+| S64 | `Operations/Operations+Tag.swift` · `deleteTag`, `revertTagDeletion`, `deleteUnusedTags` | — | — | NOT MINE (VX-1323) — PENDING its record line |
+| S65 | `Sync/` — `TagFold.swift`, `Repairs.swift`, `SeededFurnitureDedupe.swift`, `SampleLibraryDedupe.swift`, `BookWingMend.swift` | rules (the furniture fold's keeper re-point), applications | — | NOT MINE (`Sync/`) — PENDING its record line |
+| S66 | `App/…/BookView/BookIndexGrouping.swift` · `BookIndexGroupingBrain.resolve`, the stored-grouping match beside `groupingTagId`, `BookIndexGroupingModel.fetch` | the Index's group choice (one Mac); a stored group-by | READ / LABEL | PENDING (the granted hunk) |
+| F1 | `App/…/Core/Views/RemoveFromBook.swift` · `wornRuleTags` (a gathering's "remove #tag" door) — `Tag.fetchOne` liveness of the rule's positive ids | a gathering's rule | READ | FACE — PENDING its report line |
+| F2 | `App/…/BookView/BookCardTags.swift` · `fetch`/`track` — the rule's ids matched by id against `liveTags` rows | a book's or gathering's rule and lanes | READ | FACE — PENDING its report line |
+| F3 | `App/…/BookView/BookSettingsSheet.swift` · `lanesSection` — a lane's name by `wingTags.first { $0.id == id }` | a lane's rule | LABEL | FACE — PENDING its report line |
+| F4 | `App/…/Readings/RuleEditor.swift` · `liveTagIDs` / `storedOutflowHasDead` / `OutflowDraft.written(live:)` (a save drops a "dead" tagging-list entry) and the lane title, receipt and name prompt (`tags.first { $0.id == id }`) | a tagging list; a lane's rule | VALIDATE / LABEL | FACE — PENDING its report line |
+| F5 | `App/…/BookView/BookIndexView.swift` · `groups` (`resolve`'s second caller; the `sectionsRoot` guard) | the Index's group choice | READ | FACE — PENDING (depends on S66's build) |
 
 ## 9. Held for her (the morning bundle — nothing here stops the run)
 
