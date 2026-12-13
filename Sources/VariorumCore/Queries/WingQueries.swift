@@ -288,8 +288,8 @@ extension Queries {
     /// in the note's OWN wing (a surface may offer them as notes), and the
     /// OTHER wings that hold one (a surface only NAMES those — no preview, no
     /// content across, no deep link). Wing ids as surfaces read them (a
-    /// dangling pointer is Home's), distinct, Home first then by switcher
-    /// order.
+    /// dangling pointer is Home's), distinct, in her wing order (`WingOrder` —
+    /// Home where she placed it).
     public struct VersionPeerSplit: Equatable, Sendable {
         public let sameWing: [String]
         public let otherWings: [String]
@@ -308,10 +308,11 @@ extension Queries {
             let wing = try effectiveWing(db, ofPost: peer) ?? ""
             if wing == mine { same.append(peer) } else { others.insert(wing) }
         }
-        let order = try wings(db).map(\.id)
+        let order = WingOrder.orderedIDs(
+            wings: try wings(db).map { WingOrder.Place(id: $0.id, position: $0.position) },
+            homePosition: try wingChoices(db).homePosition)
         let sorted = others.sorted { a, b in
-            if a.isEmpty != b.isEmpty { return a.isEmpty }
-            return (order.firstIndex(of: a) ?? .max) < (order.firstIndex(of: b) ?? .max)
+            (order.firstIndex(of: a) ?? .max) < (order.firstIndex(of: b) ?? .max)
         }
         return VersionPeerSplit(sameWing: same, otherWings: sorted)
     }

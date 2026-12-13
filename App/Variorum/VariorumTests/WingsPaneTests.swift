@@ -170,13 +170,12 @@ struct WingsPaneTests {
     /// Draws `image` into an sRGB bitmap under `appearance` and reads the
     /// centre of the dot back as the numbers the canvas holds.
     ///
-    /// The canvas's samples ARE sRGB, so they are read as they stand. Asking
-    /// the bitmap for an `NSColor` (`colorAt`) and converting that to sRGB
-    /// reads them through the device space the bitmap was made in — numbers
-    /// already sRGB re-read as another space's, about twenty a channel
-    /// lighter than the ink drawn (plum's light ink #724B7C came back
-    /// #86608F) — while the real menu's dot matches the pane's swatch on
-    /// screen.
+    /// The canvas's samples ARE sRGB (the drawing lands #724B7C for plum's
+    /// light ink), so they are read as they stand. Measured: the retagged
+    /// bitmap still names its space calibrated RGB, so `colorAt` builds its
+    /// colour in Generic RGB, and converting that to sRGB re-reads the sRGB
+    /// numbers through Generic RGB's curve — about twenty a channel lighter
+    /// (#86608F light, #C6A6CF dark), the dot itself unchanged.
     private static func dotPixel(_ image: NSImage, appearance: NSAppearance.Name) throws -> UInt32 {
         let scale: CGFloat = 2
         let rep = try #require(NSBitmapImageRep(
