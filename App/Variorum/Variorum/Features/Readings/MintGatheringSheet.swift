@@ -112,6 +112,15 @@ struct MintGatheringSheet: View {
         #endif
     }
 
+    /// The lanes list's name in the DEBUG reorder oracle (`ReorderLineProbe`).
+    static let lanesProbe = "new-gathering-lanes"
+    /// The height the lanes list grows to before it scrolls — about nine
+    /// lanes (PROVISIONAL P-1232-B3-1).
+    static let lanesMaxHeight: CGFloat = 240
+    /// The lanes list's row menu renders the lane menu's Move Up / Move Down
+    /// on a lane not made yet — the drag's twins (VX-1275).
+    static let contextMenuCapabilities: [CapabilityID] = [.moveLaneUp, .moveLaneDown]
+
     /// The quick path chip's press.
     private func pressQuickPath() {
         model.turnLanePerTag(!model.lanePerTagOn)

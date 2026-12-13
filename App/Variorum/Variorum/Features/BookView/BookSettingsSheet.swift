@@ -587,6 +587,13 @@ struct BookSettingsSheet: View {
         // wing row — the Bookcase row's act, a second door on one declaration.
         + [.moveBookToWing]
 
+    /// The REGISTRY acts this sheet renders as `.contextMenu` doors: a Lanes
+    /// row's right-click, Move Up / Move Down — the row drag's twins and a
+    /// second renderer of the lane heading menu's acts (VX-1274).
+    static let contextMenuCapabilities: [CapabilityID] = [.moveLaneUp, .moveLaneDown]
+    /// The Lanes list's name in the DEBUG reorder oracle (`ReorderLineProbe`).
+    static let lanesProbe = "gathering-settings-lanes"
+
     let structure: BookStructureModel
     /// The Edit… handoff (W-1): the host presents the editor AFTER this
     /// sheet dismisses. The default does nothing (a pin's mount).

@@ -265,6 +265,33 @@ final class RuleEditorModel: Identifiable {
     var mintLanePerTag = false
     var quickPathTagIDs: [String]? { isMint ? GatheringLaneEdits.quickPathTagIDs(draft) : nil }
 
+    /// **The order she gave the quick path's lanes** (VX-1275) — tag ids, as
+    /// the sheet's lanes list left them; empty until she moves one. Held
+    /// beside the rule, never in it: the rule's terms keep the order picked.
+    var mintLaneOrder: [String] = []
+
+    /// The quick path's lanes in the order the sheet lists them and the mint
+    /// makes them: hers where she arranged them, a tag picked since at the end
+    /// (`GatheringLaneEdits.arranged`); nil where no quick path is offered.
+    var quickPathLanes: [String]? {
+        quickPathTagIDs.map { GatheringLaneEdits.arranged($0, order: mintLaneOrder) }
+    }
+
+    /// The lanes list's drag: the lane at `index` lands before `before` (nil
+    /// — last). Writes nothing where the order would not change.
+    func moveQuickPathLane(from index: Int, before: Int?) {
+        guard let lanes = quickPathLanes,
+              let new = ReorderGaps.moved(lanes, from: index, before: before) else { return }
+        mintLaneOrder = new
+    }
+
+    /// The lanes list's Move Up / Move Down — the drag's twins.
+    func moveQuickPathLane(at index: Int, up: Bool) {
+        guard let lanes = quickPathLanes,
+              let new = ReorderGaps.moved(lanes, at: index, up: up) else { return }
+        mintLaneOrder = new
+    }
+
     /// Whether the mint makes a lane per tag — what the chip shows.
     var lanePerTagOn: Bool {
         guard mintLanePerTag, quickPathTagIDs != nil, case .or? = draft else { return false }
@@ -466,11 +493,12 @@ final class RuleEditorModel: Identifiable {
     func mint(through readings: ReadingsViewModel) async -> String? {
         guard let wing = mintWingID, let spec = mintSpec else { return nil }
         let trimmed = mintName.trimmingCharacters(in: .whitespacesAndNewlines)
-        // VX-1037 (L-8) — the quick path: one lane per picked tag, in order,
-        // born WITH the gathering in the mint's one transaction (ladder round
-        // 1, O-F12 — it was a second write after the mint).
+        // VX-1037 (L-8) — the quick path: one lane per picked tag, in the
+        // order the sheet lists them (VX-1275), born WITH the gathering in
+        // the mint's one transaction (ladder round 1, O-F12 — it was a second
+        // write after the mint).
         let lanes: [GatheringLanes.Lane] = lanePerTagOn
-            ? (quickPathTagIDs ?? []).map { GatheringLanes.Lane(rule: .tag($0)) } : []
+            ? (quickPathLanes ?? []).map { GatheringLanes.Lane(rule: .tag($0)) } : []
         return await readings.create(
             name: trimmed.isEmpty ? "Untitled" : trimmed, kind: .gathering,
             querySpec: spec, wingId: wing, shelfId: mintShelfID, lanes: lanes)

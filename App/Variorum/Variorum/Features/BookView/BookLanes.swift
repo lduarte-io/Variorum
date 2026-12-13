@@ -823,26 +823,20 @@ nonisolated enum GatheringLaneEdits {
         (lane.lane.name ?? "", lane.name)
     }
 
-    /// Move Up / Move Down — nil at the edge.
+    /// Move Up / Move Down — nil at the edge (the reorder lists' one rule,
+    /// `ReorderGaps`).
     static func moved(_ lanes: [GatheringLanes.Lane], at index: Int, up: Bool) -> [GatheringLanes.Lane]? {
-        let target = up ? index - 1 : index + 1
-        guard lanes.indices.contains(index), lanes.indices.contains(target) else { return nil }
-        var new = lanes
-        new.swapAt(index, target)
-        return new
+        ReorderGaps.moved(lanes, at: index, up: up)
     }
 
-    /// The settings sheet's drag: `index` lands before `before` (nil — last).
+    /// The settings sheet's drag: `index` lands before `before` (nil — last);
+    /// nil where the set would read the same (`ReorderGaps.moved`, the
+    /// reorder lists' one rule).
     static func moved(
         _ lanes: [GatheringLanes.Lane], from index: Int, before: Int?
     ) -> [GatheringLanes.Lane]? {
-        guard lanes.indices.contains(index) else { return nil }
-        var new = lanes
-        let lane = new.remove(at: index)
-        var slot = before.map { $0 > index ? $0 - 1 : $0 } ?? new.count
-        slot = min(max(0, slot), new.count)
-        new.insert(lane, at: slot)
-        return new == lanes ? nil : new
+        guard let new = ReorderGaps.moved(lanes, from: index, before: before), new != lanes else { return nil }
+        return new
     }
 
     static func removed(_ lanes: [GatheringLanes.Lane], at index: Int) -> [GatheringLanes.Lane]? {
@@ -907,6 +901,16 @@ nonisolated enum GatheringLaneEdits {
             return nil
         }
         return ids.count == terms.count ? ids : nil
+    }
+
+    /// **New Gathering's lanes in her order** (VX-1275): the ids of `order`
+    /// still picked, in her order, then every picked id she has not placed,
+    /// in the order picked — so a tag picked or dropped after she arranged
+    /// the list keeps the rest where she put them. A permutation of `picked`
+    /// (picked ids are distinct — one term per tag).
+    static func arranged(_ picked: [String], order: [String]) -> [String] {
+        let kept = order.filter(picked.contains)
+        return kept + picked.filter { !kept.contains($0) }
     }
 
     /// A lane rule asks for a NAME when made (L-8 item 4, PROVISIONAL): any
