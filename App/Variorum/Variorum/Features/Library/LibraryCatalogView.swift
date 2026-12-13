@@ -138,6 +138,15 @@ struct LibraryCatalogView: View {
     /// return mark, are this pane's (`LibraryCatalogPlace.swift` — the ruling's
     /// per-pane amendment). Harness mounts are the primary pane.
     var placeKey: String = PaneID.primary.raw
+
+    /// **What the listing re-asks on**: the wing she stands in, or — in the
+    /// All Wings Library — its key and the wings switched out of it
+    /// (`AllWingsLibraryKey.reask`), so a wing switched out in Settings ▸ Wings
+    /// leaves the listing at once. The remembered place keys on `wingKey`.
+    private var listingKey: String {
+        guard model.showsAllWings else { return model.wingKey }
+        return AllWingsLibraryKey.reask(outOfAll: wings?.choices.outOfAll ?? [])
+    }
     // VX-738 (her R-736-7): the quick-entry bar's "in ‹wing›" label is gone,
     // and with it this view's `onSwitchWing` (VX-644 — the label's press).
     // The tutorial door's property LEFT with the \u{22EF} menu (the post-13l
@@ -353,8 +362,9 @@ struct LibraryCatalogView: View {
         // depth (its scroll lands on the rows the model still holds, reading
         // nothing); a new wing is a new question (`listingAppeared`).
         // VX-1041: keyed on the wing OR the All Wings Library (`wingKey`), so
-        // the cross-wing follow after opening a row never starts it over.
-        .task(id: model.wingKey) { await model.listingAppeared(placeKey: placeKey) }
+        // the cross-wing follow after opening a row never starts it over —
+        // and, in the All Wings Library, on the wings switched out of it.
+        .task(id: listingKey) { await model.listingAppeared(placeKey: placeKey) }
         // 17y B3 item (l): the book rows' menu facts — the listed books only.
         .task(id: model.listedBookIDs) { await model.bookRowDoors.load(model.listedBookIDs) }
         // VX-268: who reaches the listed books and gatherings — HELD while

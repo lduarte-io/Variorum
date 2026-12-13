@@ -71,9 +71,8 @@ final class LibraryCatalogModel {
     /// wing she stands in.
     var showsAllWings: Bool { allWingsPicked && session.wing.wingCount > 1 }
 
-    /// The All Wings Library's own key. A wing id is a UUID and Home is `''`,
-    /// so no wing can be named this.
-    nonisolated static let allWingsKey = "all wings"
+    /// The All Wings Library's own key (`AllWingsLibraryKey.place`).
+    nonisolated static let allWingsKey = AllWingsLibraryKey.place
 
     /// **What the listing is keyed on** — the wing she stands in, or the All
     /// Wings Library's own key. The view's re-ask and the remembered place

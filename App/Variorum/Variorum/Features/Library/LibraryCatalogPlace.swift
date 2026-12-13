@@ -190,8 +190,9 @@ extension LibraryCatalogModel {
     /// Before the pane has reported its surface: the mode's own answer.
     nonisolated static func drawsSelection(_ mode: Mode) -> Bool { mode != .notes }
 
-    /// **The mount's read** (the catalog's `.task(id: wingKey)` — the wing she
-    /// stands in, or the All Wings Library, its own place):
+    /// **The mount's read** (the catalog's `.task(id: listingKey)` — the wing
+    /// she stands in, or the All Wings Library, its own place, re-asked too
+    /// when a wing is switched out of it or back in):
     /// - a remembered place in THIS wing → the SAME question re-asked IN
     ///   PLACE to the place's depth (Q5), the pane's scroll told when it lands;
     /// - the wing moved since the listing was read → a NEW question
