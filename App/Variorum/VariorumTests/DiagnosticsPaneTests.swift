@@ -52,7 +52,10 @@ struct DiagnosticsPaneTests {
         // 13n-b U1 (a CONSEQUENTIAL pin edit, annotated in place): the MCP
         // pane is the eleventh — placed beside Tags, so THIS ruling's
         // neighbours (Data Safety before, Acknowledgments after) still hold.
-        #expect(panes.count == 11)
+        // VX-1088 (a CONSEQUENTIAL pin edit, annotated in place — R-1036-24):
+        // Settings ▸ Wings is the twelfth pane, after Tags; this ruling's
+        // neighbours still hold.
+        #expect(panes.count == 12)
         let index = try #require(panes.firstIndex(of: .diagnostics))
         #expect(panes[index - 1] == .dataSafety)
         #expect(panes[index + 1] == .acknowledgments)

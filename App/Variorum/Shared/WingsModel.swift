@@ -86,7 +86,7 @@ final class WingsModel {
     }
 
     /// What the one tracked read answers: the live wings and her choices.
-    struct Snapshot: Equatable, Sendable {
+    nonisolated struct Snapshot: Equatable, Sendable {
         let wings: [Wing]
         let choices: WingChoices
 

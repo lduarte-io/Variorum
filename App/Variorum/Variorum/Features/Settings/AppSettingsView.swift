@@ -45,6 +45,9 @@ struct AppSettingsView: View {
     let mcp: MCPDoor?
     @State private var theme: ThemeStore
     @State private var tags: TagsViewModel
+    /// VX-1088: Settings ▸ Wings' brain — the window's own (a feature never
+    /// holds another window's), tracking the wings and her choices.
+    @State private var wings: WingsModel
     /// The pane on screen; General opens.
     @State private var pane: SettingsPane = .general
     /// The search field. Session-lived and nothing else — no storage, nothing
@@ -87,6 +90,7 @@ struct AppSettingsView: View {
         self.roadDoors = roadDoors
         _theme = State(initialValue: ThemeStore(session: session))
         _tags = State(initialValue: tags ?? TagsViewModel(session: session))
+        _wings = State(initialValue: WingsModel(session: session))
     }
 
     private var tokens: VoiceTokens { theme.tokens(for: scheme) }
@@ -122,6 +126,10 @@ struct AppSettingsView: View {
         .writing: ["segmentation", "cadence", "pruning"],
         .shortcuts: [],
         .tags: ["tagManager"],
+        // VX-1088: the Starred choice, the order, the colour, each card's two
+        // switches and the switcher's doors.
+        .wings: ["wingsStarred", "wingsOrder", "wingsColour", "wingsAllSearch", "wingsAllStarred",
+                 "wingsDoors"],
         // The MCP pane's rows: Waiting renders while an ask waits; the open
         // book renders in the Shared with AI tab, and a search finding it
         // opens the pane on that tab (`MCPPaneTab.holding`); a search for the
@@ -200,6 +208,8 @@ struct AppSettingsView: View {
         // Settings ▸ Tags on the old wing's vocabulary (and a root tag minted
         // there landing, unseen, in the new).
         .task(id: session.wing.currentID) { await tags.start() }
+        // VX-1088: the wings and her choices, held while Settings is open.
+        .task { await wings.track() }
         // ⌥⌘, (MCP Settings…): the pane OPENS at MCP — on a fresh
         // window (appear) and on a window already up (the request changing).
         .onAppear { adoptMCPRequest() }
@@ -414,6 +424,8 @@ struct AppSettingsView: View {
             ShortcutsSettingsPane(tokens: tokens)
         case .tags:
             TagManagerPane(session: session, tags: tags)
+        case .wings:
+            WingsPane(session: session, wings: wings, tokens: tokens)
         case .protection:
             if protection != nil {
                 // The protection road's sections (`ProtectionPane`).

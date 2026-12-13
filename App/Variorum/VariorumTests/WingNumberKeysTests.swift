@@ -110,9 +110,13 @@ struct WingNumberKeysTests {
     }
 
     /// The fork's drafts, verbatim (PROVISIONAL — hers to tune).
+    /// VX-1088 (A JUSTIFIED EDIT — the contract moved, P-1086-A-2): ⌘1–⌘9 follow
+    /// her order, where Home need not be first, so the span's sentence names
+    /// where the order is set instead of "Home first".
     @Test func theRefusalsAreTheDraftedWords() {
         #expect(WingCopy.noWingAtNumber(5, wingCount: 3)
-                    == "There's no wing 5 \u{2014} \u{2318}1\u{2013}\u{2318}3 go to your 3 wings, Home first.")
+                    == "There's no wing 5 \u{2014} \u{2318}1\u{2013}\u{2318}3 go to your 3 wings, in the order "
+                    + "Settings \u{25B8} Wings sets.")
         #expect(WingCopy.noWingAtNumber(2, wingCount: 1)
                     == "There is only one wing so far \u{2014} New Wing\u{2026} under the wing name at the "
                     + "top of the Bookcase makes another, and then \u{2318}2 goes to it.")

@@ -865,6 +865,13 @@ nonisolated enum CapabilityID: String, CaseIterable, Sendable {
     // VX-435; `WingBookMoveDoor.drawn`) and the switcher's "Move Everything to
     // Another Wing ▸" (`.surface`, additional wings only).
     case moveBookToWing, moveWingContents
+    // SETTINGS ▸ WINGS (VX-1088): the pane's own acts on her wing choices —
+    // a wing's place in her order (the card's drag, with Move Up / Move Down
+    // on its context menu and VoiceOver actions as the keyboard road), its
+    // colour (the swatch's popover), its two switches, and the Starred
+    // choice. `.surface`, the pane their only renderer (the switcher's three
+    // acts and Move Everything join it as `.surface` doors already declared).
+    case reorderWing, setWingColor, setWingInAllWings, setWingInAllStarred, setStarredScope
     // BOOK ARCHIVE (R-13ie-1): a book — or a gathering — put away under
     // Archived, kept forever, out of the Bookcase. Each its own door with its
     // own words (Archive may ask on an OWNED book — the delete confirm's

@@ -2395,6 +2395,43 @@ nonisolated enum CapabilityRegistry {
             shortcutLabel: nil, takesAccess: .native,
             unavailableNote: WingCopy.unavailableNote,
             availability: always),
+        // VX-1088 — Settings ▸ Wings' own acts, `.setTagColor`'s shape: app
+        // scope, always available as an act, each acting on the card it sits
+        // on (or the pane's one Starred choice), the pane their only
+        // renderer. The note is where the acts live, spoken by a door that
+        // could not act; the refusal road is the operation's own
+        // (`wingNotFound`, `invalidTint`). The reorder's context menu is
+        // its keyboard road (Move Up / Move Down).
+        Capability(
+            id: .reorderWing, verb: WingsPaneCopy.reorderVerb, scope: .app,
+            doors: [.surface, .contextMenu],
+            shortcutLabel: nil, takesAccess: nil,
+            unavailableNote: WingsPaneCopy.home,
+            availability: always),
+        Capability(
+            id: .setWingColor, verb: WingsPaneCopy.colourVerb, scope: .app,
+            doors: [.surface],
+            shortcutLabel: nil, takesAccess: nil,
+            unavailableNote: WingsPaneCopy.home,
+            availability: always),
+        Capability(
+            id: .setWingInAllWings, verb: WingsPaneCopy.allWingsVerb, scope: .app,
+            doors: [.surface],
+            shortcutLabel: nil, takesAccess: nil,
+            unavailableNote: WingsPaneCopy.home,
+            availability: always),
+        Capability(
+            id: .setWingInAllStarred, verb: WingsPaneCopy.allStarredVerb, scope: .app,
+            doors: [.surface],
+            shortcutLabel: nil, takesAccess: nil,
+            unavailableNote: WingsPaneCopy.home,
+            availability: always),
+        Capability(
+            id: .setStarredScope, verb: WingsPaneCopy.starredScopeVerb, scope: .app,
+            doors: [.surface],
+            shortcutLabel: nil, takesAccess: nil,
+            unavailableNote: WingsPaneCopy.home,
+            availability: always),
 
         Capability(
             id: .newPost, verb: "New Note", scope: .app,

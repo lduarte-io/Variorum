@@ -64,6 +64,10 @@ struct DragTypeDeclarationTests {
         // sidebar AI section's row reorder (the VX-878 run, batch 3).
         ("MCPTrailDragToken (the sidebar AI section's reorder — VX-874)",
          MCPTrailDragToken.exportedContentTypes()),
+        // VX-1088 (A JUSTIFIED EDIT — a new drag token is a new line):
+        // Settings ▸ Wings' card reorder.
+        ("WingCardDragToken (Settings ▸ Wings' reorder — VX-1088)",
+         WingCardDragToken.exportedContentTypes()),
     ]
 
     @Test func theAppsDragTokensExportDeclaredDataTypes() {

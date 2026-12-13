@@ -8,19 +8,22 @@ Read before code (in this session's own context): CLAUDE.md and its loaded canon
 
 ## LIVE STATUS
 
-**QUIET** (the stage coordinator, relayed by the orchestrator) held every build and run from the start of the code work until **QUIET OFF**, which arrived after pieces 1–3 and 6 were written; the queue then ran (below).
+**QUIET windows:** the first (the stage coordinator's) held every build and run until pieces 1–3 and 6 were written; at QUIET OFF the core queue ran (below). A second QUIET (the orchestrator's hosted window) arrived while the first Mac `build-for-testing` was running: that build was let finish; nothing new is started until QUIET OFF.
 
 | # | Piece | Status |
 |---|---|---|
-| 0 | This record | DONE (this commit) |
-| 1 | Core: the pure rules (`Domain/WingChoices.swift`, `Domain/WingOrder.swift`, `Domain/WingColor.swift`; `FractionalIndex.isValidKey`) + their Swift Testing pins (`WingChoicesRulesTests`) | DONE (`591ccef77`; one duplicate helper removed at the first build) — GREEN: `swift test --filter 'WingChoicesRulesTests\|WingChoiceOperationsTests\|WingOperationsTests\|WingContentsMoveTests\|WingScopedReadsTests\|FractionalIndex'` → "Test run with 57 tests in 8 suites passed after 0.425 seconds." |
-| 2 | Core: the read (`Queries.wingChoices`, `Queries/WingChoiceQueries.swift`) and the operations (`Operations+WingChoices.swift`; `deleteWing` prunes) + state-transition pins (`WingChoiceOperationsTests`) | DONE (`591ccef77` + the helper fix in this commit) — GREEN in the same run |
-| 3 | The shared model (`WingsModel` reads the choices in its one tracked read; `rows` follow the order rule; `color(of:)`; the choice acts in `Shared/WingChoiceActs.swift`; `contentsMoveAsk(from:to:)` beside the current-wing forward; the menu's alerts moved into ONE `WingActAlerts` modifier that carries each ask's wing) + shared-brain pins | CODE WRITTEN (this commit) — pins NOT yet written; compile PENDING (QUIET) |
-| 4 | The colour door extracted (a Tag-free door in `TagColorDoor.swift`; `TagColorDoor` a thin wrapper; zero tag-colour test edits) | CODE WRITTEN (this commit: `ColorChoiceDoor` in `TagColorDoor.swift`, the source pins' strings kept in that file) — Mac compile PENDING |
-| 5 | The pane (`SettingsPane.wings`, catalog rows, the body, the drag with its line, Move Up / Move Down, the registry) | NOT-STARTED |
-| 6 | The legend (the dot in the ▾ list on both hosts and in ⌘L's sheet — `Core/Views/WingDot.swift`) | CODE WRITTEN (this commit) — pins NOT yet written; compile PENDING (QUIET) |
-| 7 | Close: core suites, core whole, Mac `build-for-testing`, the phone build; the OWED hosted list | NOT-STARTED |
+| 0 | This record | DONE |
+| 1 | Core: the pure rules (`Domain/WingChoices.swift`, `Domain/WingOrder.swift`, `Domain/WingColor.swift`; `FractionalIndex.isValidKey`) + their Swift Testing pins (`WingChoicesRulesTests`) | DONE (`591ccef77`) — GREEN: `swift test --filter 'WingChoicesRulesTests\|WingChoiceOperationsTests\|WingOperationsTests\|WingContentsMoveTests\|WingScopedReadsTests\|FractionalIndex'` → "Test run with 57 tests in 8 suites passed after 0.425 seconds." |
+| 2 | Core: the read (`Queries.wingChoices`, `Queries/WingChoiceQueries.swift`) and the operations (`Operations+WingChoices.swift`; `deleteWing` prunes) + state-transition pins (`WingChoiceOperationsTests`) | DONE (`591ccef77`, `ff6d86862` — a duplicate private helper removed at the first build) — GREEN in the same run |
+| 3 | The shared model (`WingsModel` reads the choices in its one tracked read; `rows` follow the order rule; `color(of:)`; the choice acts in `Shared/WingChoiceActs.swift`; `contentsMoveAsk(from:to:)` beside the current-wing forward; the menu's alerts moved into ONE `WingActAlerts` modifier that carries each ask's wing) + shared-brain pins (`WingOrderBrainTests`, Mac hosted; `MobileWingOrderTests`, phone hosted) | CODE + PINS WRITTEN (`be341da0f`, this commit; `Snapshot` made `nonisolated` at the first Mac build) — Mac compile PENDING |
+| 4 | The colour door extracted (`ColorChoiceDoor` in `TagColorDoor.swift`; `TagColorDoor` a thin wrapper; zero tag-colour test edits) | CODE WRITTEN (`ff6d86862`) — Mac compile PENDING |
+| 5 | The pane (`SettingsPane.wings`, six catalog rows, `Features/Settings/WingsPane.swift` + `WingsPaneCopy.swift` + `WingsPaneDrag.swift`, the five registry acts, the drag type declared in `VariorumInfo.plist`) + pins (`WingsPaneTests`) and the pins that change with the contract | CODE + PINS WRITTEN (this commit) — Mac compile PENDING |
+| 6 | The legend (`Core/Views/WingDot.swift` — the ▾ list on both hosts and ⌘L's sheet) + its pin (in `WingsPaneTests`) | CODE + PIN WRITTEN (`be341da0f`, this commit) — Mac compile PENDING |
+| 7 | Close: core suites, core whole, Mac `build-for-testing`, the phone build; the OWED hosted list | IN-PROGRESS — the first Mac `build-for-testing` (started before the second QUIET) is running |
 
-**THE QUEUE (held under QUIET; run in this order at QUIET OFF):**
+**THE QUEUE (run in this order; held under QUIET):**
 1. `swift build --build-tests` — RUN: one error (a private `requireLiveWing` duplicated `Operations+Shelf.swift`'s identical internal helper; the duplicate removed), then clean.
 2. `swift test --filter 'WingChoicesRulesTests|WingChoiceOperationsTests|WingOperationsTests|WingContentsMoveTests|WingScopedReadsTests|FractionalIndex'` — RUN, GREEN (57 tests in 8 suites).
+3. `xcodebuild build-for-testing -scheme Variorum -destination 'platform=macOS'` (from `App/Variorum/`) — first run: two errors (`WingsModel.Snapshot` main-actor isolated by the target's default; made `nonisolated`); the re-run is IN FLIGHT. Then fix anything it shows and re-run until clean.
+4. The phone scheme's build-for-testing (`xcodebuild build-for-testing -scheme VariorumMobile -destination 'generic/platform=iOS Simulator'`) — `Shared/` changed.
+5. The core package whole: `SWT_EXPERIMENTAL_MAXIMUM_PARALLELIZATION_WIDTH=24 swift test`, its result line quoted here.

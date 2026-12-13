@@ -97,14 +97,16 @@ nonisolated extension WingCopy {
         + "wing name at the top of the Bookcase makes another, and then \u{2318}L switches between them."
     /// **VX-824 — a ⌘digit no wing answers** (P-828-1 (i), the words as drafted
     /// at the fork — PROVISIONAL, hers to tune): with one wing, ⌘L's ruled
-    /// note's shape naming the next chord; with several, the span that works.
+    /// note's shape naming the next chord; with several, the span that works,
+    /// in her order (VX-1088 — Home need not be first, so the sentence names
+    /// where the order is set; P-1086-B2-1).
     static func noWingAtNumber(_ number: Int, wingCount: Int) -> String {
         guard wingCount > 1 else {
             return "There is only one wing so far \u{2014} \(newWingVerb) under the wing name at the top "
                 + "of the Bookcase makes another, and then \u{2318}2 goes to it."
         }
         return "There's no wing \(number) \u{2014} \u{2318}1\u{2013}\u{2318}\(wingCount) go to your "
-            + "\(wingCount) wings, Home first."
+            + "\(wingCount) wings, in the order Settings \u{25B8} Wings sets."
     }
     /// THE SWITCHER's one quiet line (round 5, her ruling: the wing-isolation
     /// UI makes clear Snippets is the one room shared across wings).
