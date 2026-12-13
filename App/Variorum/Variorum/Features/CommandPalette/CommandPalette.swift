@@ -28,9 +28,9 @@ struct PaletteItem: Identifiable, Equatable {
         /// 13o U2 (D7): the road to the rest — the Library's answer sheet on
         /// the same words (R-13o-9: no capped listing without a road).
         case allMatches
-        /// VX-1041 (P-1086-A-8): the last row while more than one wing takes
-        /// part — the same words re-asked across the wings taking part, in
-        /// place, the palette staying open.
+        /// The last row while more than one wing takes part: the same words
+        /// re-asked across the wings taking part, in place, the palette
+        /// staying open (P-1086-A-8).
         case searchAllWings
     }
     let id: String
@@ -85,8 +85,8 @@ final class PaletteModel {
     /// Generation-stamped adoption (round 2, MINOR — the Phase 8 ruling).
     private var generation = 0
 
-    /// **The palette widened to every wing taking part** (VX-1041, P-1086-A-8;
-    /// R-1036-27): its last row's press re-asks the same words across the
+    /// **The palette widened to every wing taking part** (P-1086-A-8): its
+    /// last row's press re-asks the same words across the
     /// wings taking part, in place; the wider scope lasts until the palette
     /// closes and is never remembered — each open starts in the wing she
     /// stands in (`prepare`).
@@ -142,8 +142,8 @@ final class PaletteModel {
             }
         }
         let query = query
-        // 13i-d U5: ⌘K searches the CURRENT WING (§9) — or, widened by its
-        // last row (VX-1041), the wings taking part.
+        // ⌘K searches the wing she stands in — or, widened by its last row,
+        // the wings taking part (VX-1041).
         let wing = session.wing.currentID
         let widened = widened
         // 13o U2 (D7): the body search rides the same read — the one AST
@@ -184,9 +184,9 @@ final class PaletteModel {
                 // As typed (untrimmed): the Library reads the SAME question —
                 // a word still being typed stays the same prefix there.
                 words: query, allWings: widened))
-            // VX-1041 (P-1086-A-8): while more than one wing takes part, the
-            // road wider — drawn until it has widened (P-2: pressed again it
-            // would change nothing).
+            // While more than one wing takes part, the road wider — drawn
+            // until it has widened (P-2: pressed again it would change
+            // nothing).
             if !widened, takingPart > 1 {
                 result.append(PaletteItem(
                     id: "search-all-wings", kind: .searchAllWings,
@@ -448,8 +448,7 @@ struct CommandPaletteView: View {
 nonisolated enum CommandPaletteCopy {
     /// The road row (PROVISIONAL P-13o-U2-5).
     static let allMatches = "All matches in the Library \u{203A}"
-    /// VX-1041 — the last row while more than one wing takes part (W-8, as
-    /// drawn; R-1036-27).
+    /// The last row while more than one wing takes part (R-1036-27).
     static func searchAllWings(_ words: String) -> String {
         "Search all wings for \u{201C}\(words)\u{201D} \u{203A}"
     }

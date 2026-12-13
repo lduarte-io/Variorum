@@ -2,13 +2,11 @@
 //  WingsPane.swift
 //  Variorum (Mac)
 //
-//  **Settings ▸ Wings** (VX-1088; the design `notes/plans/vx-1036-organizing-inside-a-book.md`
-//  §4d W-5′ and §4f, drawn as frame 7 of `notes/plans/vx-1036/mockup-3-round-2.html`;
-//  the run's fills `notes/plans/vx-1086-execution-plan.md` §3, P-1086-A-10).
-//  Top to bottom: the Starred choice; one card per wing in HER order — the
-//  grip, the ⌘-number its place gives it (the first nine), the colour swatch,
-//  the name, what it holds, the two switches, and on every wing but Home
-//  Rename… · Move Everything… · Delete…; New Wing… below.
+//  **Settings ▸ Wings** (P-1086-A-10). Top to bottom: the Starred choice;
+//  one card per wing in HER order — the grip, the ⌘-number its place gives
+//  it (the first nine), the colour swatch, the name, what it holds, the two
+//  switches, and on every wing but Home Rename… · Move Everything… ·
+//  Delete…; New Wing… below.
 //
 //  Every door is the switcher's own act with its own alert and confirm (one
 //  set, `WingActAlerts`); the pane's own acts — a wing's place, its colour,

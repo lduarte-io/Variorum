@@ -126,7 +126,7 @@ extension LibraryCatalogModel {
         return result.sorted { $0.path < $1.path }
     }
 
-    // MARK: - The bulk bar's tag acts, BY PATH (VX-1041 — P-1086-A-12, PROVISIONAL)
+    // MARK: - The bulk bar's tag acts, BY PATH (PROVISIONAL P-1086-A-12)
 
     /// **The bulk Tag menu's rows** — each PATH once: in the All Wings Library
     /// the union of the picked notes' wings' vocabularies (a pick that spans

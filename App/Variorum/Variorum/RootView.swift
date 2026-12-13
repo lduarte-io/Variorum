@@ -802,7 +802,7 @@ struct RootView: View {
     }
 
     /// **What this window's wing switches do to its All Wings Library**
-    /// (VX-1041, P-1086-A-6): any deliberate switch (the ▾ list, ⌘L, ⌘1–⌘9,
+    /// (P-1086-A-6): any deliberate switch (the ▾ list, ⌘L, ⌘1–⌘9,
     /// a cycle — `WingsModel.goTo`) ends it, and the Library masthead's word,
     /// pressed while it reads "All wings", returns the Library to the wing she
     /// stands in and moves her nowhere; once the store holds Home alone the
@@ -815,7 +815,7 @@ struct RootView: View {
         wings.onlyHomeLeft = { [weak catalog] in _ = catalog?.leaveAllWings() }
     }
 
-    /// **This window's All Wings Library door** (VX-1041, P-1086-A-5) — the
+    /// **This window's All Wings Library door** (P-1086-A-5) — the
     /// masthead ▾ list's last entry on both hosts: the Library shows every
     /// wing taking part, in place where the focused pane shows the Library,
     /// else the focused pane opens the Library in it. The standing wing does
@@ -1686,7 +1686,7 @@ struct RootView: View {
 
     /// **⌘K's road to the rest** (R-13o-9): the Library's field
     /// takes the palette's words and its answer sheet asks them; the focused
-    /// pane goes to the Library. `allWings` (VX-1041, P-1086-A-8): pressed
+    /// pane goes to the Library. `allWings`: pressed
     /// after the palette widened, the Library shows All wings; otherwise the
     /// Library answers in its own scope (PROVISIONAL P-1086-B3-2).
     private func searchLibrary(_ words: String, allWings: Bool = false) {

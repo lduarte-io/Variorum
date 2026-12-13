@@ -52,7 +52,7 @@ final class StarsModel {
     }
 
     /// Held: Starred as the sidebar shows it, standing in her wing — ∝ the
-    /// stars she keeps, never the corpus (VX-643's P1 check, `StarsP1Tests`,
+    /// stars she keeps, never the corpus (pinned by `StarsP1Tests` and
     /// `StarredAcrossWingsTests`; the Open list's class — a list of her own
     /// deliberate acts, scrolling in its window of 7). The one read holds
     /// her Starred choice and each wing's switch beside the stars, so a choice
@@ -177,7 +177,7 @@ nonisolated enum StarCopy {
     }
 }
 
-/// **Starred's row face across wings** (VX-1087; R-1036-25, P-1086-A-4): the
+/// **Starred's row face across wings** (P-1086-A-4): the
 /// standing wing's rows wear the normal ★; another wing's ★ wears that wing's
 /// colour, and its hover and VoiceOver name the wing. Nothing else on the row
 /// says the wing — no name, no dot.

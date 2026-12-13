@@ -1,9 +1,8 @@
 import Foundation
 
-/// **How many wings a Library read looks in** — one wing (every shipped
-/// scope: "nothing should cross wings") or the ALL WINGS LIBRARY's span, the
-/// wings taking part (R-1036-22, R-1036-36; `notes/plans/vx-1086-execution-plan.md`
-/// §3, P-1086-A-6). `''` is the virtual Home wing.
+/// **How many wings a Library read looks in** — one wing (every other scope)
+/// or the ALL WINGS LIBRARY's span, the wings taking part (P-1086-A-6). `''`
+/// is the virtual Home wing.
 ///
 /// The span is a SCOPE, never a wing she stands in: it is not stored and the
 /// app's standing wing does not move. A read handed `.allWings` also says,

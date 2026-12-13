@@ -61,8 +61,8 @@ nonisolated enum SettingsPane: String, CaseIterable, Identifiable, Sendable {
     /// ⌘/ helper shows, because two copies of a list is two lists.
     case shortcuts
     case tags
-    /// VX-1088: the wings — her order, a colour for each, each wing's two
-    /// switches, the Starred choice and the switcher's doors (P-1086-A-10).
+    /// The wings — her order, a colour for each, each wing's two switches,
+    /// the Starred choice and the switcher's doors (P-1086-A-10).
     /// After Tags (both are a wing's own furniture), before MCP.
     case wings
     /// 13n-b U1: the MCP door (R-13n-5 named it "MCP"). Beside Tags and
@@ -356,7 +356,7 @@ nonisolated enum SettingsCatalog {
             // colour is chosen here, so the colour words find it.
             keywords: ["tag", "tags", "hierarchy", "rename", "promote", "gathering",
                        "label", "folder", "colour", "color", "swatch"]),
-        // MARK: Wings (VX-1088 — the pane's rows; words PROVISIONAL P-1086-B2-1)
+        // MARK: Wings (the pane's rows; words PROVISIONAL P-1086-B2-1)
         SettingsRow(
             id: "wingsStarred", pane: .wings, title: WingsPaneCopy.starredTitle,
             blurb: "This wing\u{2019}s stars, or every wing\u{2019}s \u{2014} a star from another wing "

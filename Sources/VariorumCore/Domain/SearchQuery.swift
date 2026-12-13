@@ -228,9 +228,8 @@ public struct SearchDayRange: Equatable, Sendable {
 
 /// **WHERE A SEARCH LOOKS** — the scope is not part of the query (a saved
 /// search runs in whatever place she asks it from); the WING is never
-/// optional: search scopes by wing (the 13i sitting record §12 — "nothing
-/// should cross wings"), and crosses them only in the All Wings Library, her
-/// deliberate pick (R-1036-22).
+/// optional: search scopes by wing, and crosses wings only in the All Wings
+/// Library, her deliberate pick (R-1036-22).
 public struct SearchScope: Equatable, Sendable {
     public enum Within: Equatable, Sendable {
         /// The whole library of the wing (the Library field, ⌘K).

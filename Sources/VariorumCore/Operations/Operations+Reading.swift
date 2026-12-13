@@ -1114,8 +1114,8 @@ extension Operations {
     /// rule.
     ///
     /// ── WHICH WING (VX-816) ──────────────────────────────────────────────
-    /// Only the readings of the TARGET'S WING count — wings isolate totally
-    /// (the tag vocabulary is already per-wing), so "Posted" in one wing never
+    /// Only the readings of the TARGET'S WING count — book names are per-wing,
+    /// as the tag vocabulary is — so "Posted" in one wing never
     /// blocks "posted" in another. A MINT names the wing it lands in (this
     /// form — every create door states it, so one that forgets does not
     /// compile); a RENAME checks the book's own wing (`excluding:`).

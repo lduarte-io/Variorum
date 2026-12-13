@@ -2,8 +2,8 @@
 //  WingsPaneDrag.swift
 //  Variorum (Mac)
 //
-//  **Settings ▸ Wings' reorder drag** (VX-1088; her rule that every drag
-//  shows a line where it will drop). The Open list's idiom, copied in
+//  **Settings ▸ Wings' reorder drag** (VX-1088): like every drag, it shows a
+//  line where it will drop. The Open list's idiom, copied in
 //  behaviour (`Features/Library/OpenListDrag.swift` — its pure gap rule,
 //  `SidebarLayout.OpenListDrop`, is read, never edited): each card offers TWO
 //  half-card drops split at its midline — the upper half the slot before it,

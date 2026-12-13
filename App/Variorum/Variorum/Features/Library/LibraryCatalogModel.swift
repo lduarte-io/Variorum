@@ -58,12 +58,11 @@ final class LibraryCatalogModel {
 
     // MARK: - The All Wings Library (P-1086-A-6)
 
-    /// **Her pick of the All Wings Library** (R-1036-22): this window's, in
-    /// memory only — a launch opens in her wing. It is the Library's view
-    /// alone: the app's standing wing does not move, so new notes, the
-    /// Bookcase, the Pool, tags, the capture doors, the Trash door and
-    /// Archived stay where she stands (`notes/plans/vx-1086-execution-plan.md`
-    /// §3).
+    /// **Her pick of the All Wings Library**: this window's, in memory only —
+    /// a launch opens in her wing. It is the Library's view alone: the app's
+    /// standing wing does not move, so new notes, the Bookcase, the Pool,
+    /// tags, the capture doors, the Trash door and Archived stay where she
+    /// stands.
     private(set) var allWingsPicked = false
 
     /// **The Library shows All wings** — her pick, while a second wing exists:

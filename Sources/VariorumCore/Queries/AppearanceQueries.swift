@@ -309,9 +309,9 @@ extension Queries {
         return listed + columnOnly
     }
 
-    /// **The Starred section of ONE wing** (13i-d U5 — PROVISIONAL
-    /// P-13id-U5-10: §9's total isolation reaches the sidebar's Starred too —
-    /// a star belongs to its thing, and the thing lives in one library). The
+    /// **The Starred section of ONE wing** — the phone's Starred, and the
+    /// sidebar's on "This wing" (`sidebarStarred`): a star belongs to its
+    /// thing, and the thing lives in one library (PROVISIONAL P-13id-U5-10). The
     /// union above, filtered to the targets that live in `wingID` as surfaces
     /// read wings (a dangling pointer is Home's). The list stays STORE-WIDE —
     /// one star list across every wing (it is the list she keeps, not a room).
@@ -327,7 +327,7 @@ extension Queries {
         }
     }
 
-    /// **Starred in the sidebar** (VX-1087; P-1086-A-9): the store-wide list in
+    /// **Starred in the sidebar** (P-1086-A-9): the store-wide list in
     /// her one star order (the union above — never regrouped by wing), each
     /// row saying its thing's EFFECTIVE wing, less the rows her choices keep
     /// out (`WingChoices.showsStar`): on "This wing" exactly the rows

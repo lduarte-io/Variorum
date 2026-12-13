@@ -98,8 +98,8 @@ nonisolated extension WingCopy {
     /// **VX-824 — a ⌘digit no wing answers** (P-828-1 (i), the words as drafted
     /// at the fork — PROVISIONAL, hers to tune): with one wing, ⌘L's ruled
     /// note's shape naming the next chord; with several, the span that works,
-    /// in her order (VX-1088 — Home need not be first, so the sentence names
-    /// where the order is set; P-1086-B2-1).
+    /// in her order (Home need not be first, so the sentence names where the
+    /// order is set — PROVISIONAL P-1086-B2-1).
     static func noWingAtNumber(_ number: Int, wingCount: Int) -> String {
         guard wingCount > 1 else {
             return "There is only one wing so far \u{2014} \(newWingVerb) under the wing name at the top "
@@ -126,14 +126,13 @@ nonisolated extension WingCopy {
     /// The ▾ beside the cycling word: the list and the wing acts.
     static let menuDoorHelp = "Every wing \u{2014} switch to one, or make, rename, move or delete a wing"
 
-    // MARK: - VX-1041 — the All Wings Library (P-1086-A-5/-A-6; the words
-    // PROVISIONAL P-1086-B3-1)
+    // MARK: - The All Wings Library (the words PROVISIONAL P-1086-B3-1)
 
     /// The ▾ list's last entry and the Library masthead's word while the
-    /// Library shows it (frame 5a's "All wings").
+    /// Library shows it.
     static let allWings = "All wings"
     /// The search band's place chip in the All Wings Library — "in: all
-    /// wings" (R-1036-41's words).
+    /// wings" (R-1036-41).
     static let allWingsChipPlace = "all wings"
     /// The ▾ list entry's verb (the registry's `.showAllWings`).
     static let showAllWingsVerb = "Show All Wings"
@@ -163,8 +162,8 @@ nonisolated extension WingCopy {
     static func deleteTitle(_ name: String) -> String { "Delete the wing \u{201C}\(name)\u{201D}?" }
     /// The delete confirm's one sentence, on every door that asks it (the
     /// masthead menu's and a Settings ▸ Wings card's — one `WingActAlerts`):
-    /// what goes with the wing, and what becomes of its Trash. PROVISIONAL
-    /// P-1086-A-11 (`notes/plans/vx-1086-execution-plan.md` §3).
+    /// what goes with the wing, and what becomes of its Trash (PROVISIONAL
+    /// P-1086-A-11).
     static let deleteMessage = "It's empty. Its shelves go with it. Anything deleted from it that "
         + "is still in the Trash stays there, and comes back to Home if you put it back."
 

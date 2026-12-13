@@ -140,8 +140,7 @@ enum SidebarSearchCopy {
     /// The prompt (PROVISIONAL P-819-B3c — her eye on the walk).
     static let prompt = "Search"
     static let help = "Search the Library in this wing \u{2014} \u{23CE} moves into the Library, esc clears"
-    /// VX-1041: the hover while the Library shows All wings (PROVISIONAL
-    /// P-1086-B3-1).
+    /// The hover while the Library shows All wings (PROVISIONAL P-1086-B3-1).
     static let helpAllWings = "Search the Library in all wings \u{2014} \u{23CE} moves into the Library, "
         + "esc clears"
     static let accessibilityLabel = "Search the Library"

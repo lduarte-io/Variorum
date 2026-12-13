@@ -142,9 +142,9 @@ extension Queries {
             arguments: StatementArguments([readingID] + scope.arguments)) ?? false
     }
 
-    /// The live ADDITIONAL wings in switcher order — `(position, id)`, the
+    /// The live ADDITIONAL wings in their rows' order — `(position, id)`, the
     /// fractional-index sort key (AppSpec §6). Home is virtual and never a
-    /// row; the switcher lists it first by itself.
+    /// row; her order places it (`WingOrder`).
     public static func wings(_ db: Database) throws -> [Wing] {
         try Wing.fetchAll(
             db,

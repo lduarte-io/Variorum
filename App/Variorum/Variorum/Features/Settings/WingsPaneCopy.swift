@@ -2,9 +2,8 @@
 //  WingsPaneCopy.swift
 //  Variorum (Mac)
 //
-//  Every word Settings ▸ Wings says (VX-1088). The frame's own sentences
-//  where it has them (`notes/plans/vx-1036/mockup-3-round-2.html`, frame 7);
-//  PROVISIONAL as a set (P-1086-B2-1, `notes/plans/vx-1086/batch-2-record.md`).
+//  Every word Settings ▸ Wings says — the mockup's own sentences where it
+//  has them — PROVISIONAL as a set (P-1086-B2-1).
 //
 
 import Foundation

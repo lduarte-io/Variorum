@@ -28,8 +28,8 @@ nonisolated enum LibraryCopy {
     /// PROVISIONAL words, her copy pass.
     static func notesPicked(_ count: Int) -> String { "\(count) notes selected" }
 
-    /// **The bulk Tag act's one line** (VX-1041, P-1086-A-12 — the words
-    /// PROVISIONAL P-1086-B3-3): said only when some picked note did not get
+    /// **The bulk Tag act's one line** (the words PROVISIONAL P-1086-B3-3):
+    /// said only when some picked note did not get
     /// the tag — how many did, of how many, which wings have no tag of that
     /// path, and the last refusal's reason. nil when every note wears it.
     static func bulkTagged(

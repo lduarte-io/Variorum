@@ -792,8 +792,8 @@ struct SidebarView: View {
                     font: tokens.navigation,
                     color: current ? tokens.ink : tokens.muted,
                     weight: current ? .semibold : .regular)
-                // THE one star, on the right — and it is the un-star door (her
-                // ruling: "un-star anywhere").
+                // THE one star, on the right — and it is the un-star door, as
+                // every star is.
                 if let starDoor {
                     Button(StarCopy.glyph) { starDoor.toggle(item.target) }
                         .buttonStyle(.plain)
@@ -1509,7 +1509,7 @@ struct SidebarView: View {
 }
 
 /// VX-1087: another wing's ★ says its wing to VoiceOver; the standing wing's
-/// keeps the star's own label, exactly as before.
+/// keeps the star's own label.
 private struct StarredRowWingLabel: ViewModifier {
     let label: String?
 

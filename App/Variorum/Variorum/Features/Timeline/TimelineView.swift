@@ -313,10 +313,10 @@ struct TimelineView: View {
         }
         .background(tokens.surface)
         // Every lens lists the wing she stands in, so a switch made in place
-        // (the Library masthead's word) lists the new wing's (VX-1188) — or,
-        // in the All Wings Library, the wings taking part, which the
-        // cross-wing follow after an open does not start over and a wing
-        // switched out of it (or back in) re-reads (VX-1041).
+        // (the Library masthead's word) lists the new wing's — or, in the All
+        // Wings Library, the wings taking part, which the cross-wing follow
+        // after an open does not start over and a wing switched out of it (or
+        // back in) re-reads (VX-1041).
         .task(id: allWings
               ? AllWingsLibraryKey.reask(outOfAll: wings?.choices.outOfAll ?? [])
               : session.wing.currentID) {

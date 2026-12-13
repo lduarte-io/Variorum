@@ -122,9 +122,7 @@ extension Queries {
     // the WING-scoped form DRIVES FROM THE WING'S READINGS — `reading r
     // CROSS JOIN` the pair table under the wing predicate, the
     // `wingArchivedCountsSQL` shape — so the held read's work is the wing's
-    // own, never every wing's (ladder A round 1, MINOR 2: these GROUP BYs
-    // scanned the whole store under a "one wing's" contract, and U5's wings
-    // would have inherited the silent cross-wing cost into a HELD read).
+    // own, never a scan of every wing's.
     // `wingScoped: false` (a nil wing — the phone's all-wings read) keeps the
     // shipped store-wide shape. One placeholder when scoped: the wing's id,
     // through `boundWingScopeSQL`, so a dangling wing pointer counts as Home's

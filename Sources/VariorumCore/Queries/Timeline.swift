@@ -233,7 +233,7 @@ extension Queries {
     /// re-ordering a listing the caller asked for in release would be a
     /// quieter lie than the one being closed.
     ///
-    /// `wingID` (13i-d U5, additive — §9's total isolation): one wing's notes
+    /// `wingID`: one wing's notes
     /// (`wingScope` — Home also lists a dangling wing's). nil = every wing,
     /// byte-identical for every existing caller (the phone's among them).
     /// `wings`: the same over a span (the All Wings Library's Timeline); on

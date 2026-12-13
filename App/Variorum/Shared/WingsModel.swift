@@ -73,10 +73,9 @@ final class WingsModel {
     /// an act from any window's brain, Settings ▸ Wings' included, re-asks
     /// every window's one-shot wing reads: the sidebar's note rows (their
     /// doors' wing, the Open indicator), the note ▾ menu's context, the pane's
-    /// "what it holds". VX-425's rule ("the wing listings re-ask after any
-    /// move") reaches every door this way, ⌘K's selector included, which has
-    /// no surface's `onDone` to call (VX-377). Never a decision (P-4) — each
-    /// read asks the store again.
+    /// "what it holds" — so the wing listings re-ask after a move from any
+    /// door, ⌘K's selector included, which has no surface's `onDone` to call
+    /// (VX-425). Never a decision (P-4) — each read asks the store again.
     var actGeneration: Int { session.wing.actGeneration }
 
     init(
@@ -231,13 +230,13 @@ final class WingsModel {
 
     /// **A deliberate switch was made** — wired by the window that owns this
     /// model to what such a switch ends there (the Mac: its Library's All
-    /// Wings view, VX-1041 — P-1086-A-6: "it stays until she picks a wing").
+    /// Wings view, P-1086-A-6).
     /// Composition, never a broadcast (P-4); the cross-wing follow never
     /// passes here. A model no window wired ends nothing.
     @ObservationIgnored var deliberateSwitchMade: () -> Void = {}
 
     /// **The Library masthead's word, pressed while it reads "All wings"**
-    /// (VX-1041, P-1086-A-6): wired by the window to its Library's scope —
+    /// (P-1086-A-6): wired by the window to its Library's scope —
     /// true when the press returned that Library to the wing she stands in,
     /// so the in-place cycle moves her nowhere. A model no window wired
     /// answers false.
@@ -246,8 +245,7 @@ final class WingsModel {
     /// **The store holds Home alone** — said at every read that finds no
     /// other wing (here or by sync, whatever window is showing), wired by the
     /// window to what one wing ends there (the Mac: its Library's All Wings
-    /// pick — P-1086-A-6, "once the last other wing is gone, the scope falls
-    /// back to her wing"), so a wing made later never brings the pick back.
+    /// pick, P-1086-A-6), so a wing made later never brings the pick back.
     /// A model no window wired ends nothing.
     @ObservationIgnored var onlyHomeLeft: () -> Void = {}
 
@@ -498,12 +496,11 @@ struct NoteMenuWingContext: Equatable, Sendable {
         current?.postID == postID
     }
 
-    /// **VX-377 — the context's LOAD key**: the note, and the session's wing-act
+    /// **The context's LOAD key**: the note, and the session's wing-act
     /// signal (`WingsModel.actGeneration`). A move of THIS note from any other
     /// door — ⌘K's selector, a sidebar or Library row, another window —
     /// re-loads it, so the note ▾ menu never lists the wing the note now lives
-    /// in (VX-425's rule; before, only the bar's own doors' `onDone` re-asked
-    /// it).
+    /// in (VX-425).
     struct LoadKey: Equatable, Sendable {
         let postID: String
         let wingActs: Int

@@ -361,9 +361,9 @@ struct LibraryCatalogView: View {
         // where it was left re-asks the SAME question in place to that place's
         // depth (its scroll lands on the rows the model still holds, reading
         // nothing); a new wing is a new question (`listingAppeared`).
-        // VX-1041: keyed on the wing OR the All Wings Library (`wingKey`), so
-        // the cross-wing follow after opening a row never starts it over —
-        // and, in the All Wings Library, on the wings switched out of it.
+        // Keyed on `listingKey` — the wing, or the All Wings Library with the
+        // wings switched out of it — so the cross-wing follow after opening a
+        // row never starts an All Wings Library over (VX-1041).
         .task(id: listingKey) { await model.listingAppeared(placeKey: placeKey) }
         // 17y B3 item (l): the book rows' menu facts — the listed books only.
         .task(id: model.listedBookIDs) { await model.bookRowDoors.load(model.listedBookIDs) }
@@ -723,11 +723,10 @@ struct LibraryCatalogView: View {
                 // the Bookcase only, which is weird". The Library lists ONE
                 // wing, so it says which — "Library · Home ▾" — and cycles
                 // and switches exactly as the Bookcase's does (one view).
-                // VX-870 (the VX-914 run, batch 4): save that its cycling word
-                // switches IN PLACE — she stays in the Library, re-scoped.
-                // VX-1041: the word reads "All wings" while the Library shows
-                // the All Wings Library (its ▾ list's last entry). The quiet
-                // line that stood after it is gone (R-1036-23).
+                // Save that its cycling word switches IN PLACE — she stays in
+                // the Library, re-scoped (VX-870) — and that the word reads
+                // "All wings" while the Library shows the All Wings Library
+                // (its ▾ list's last entry).
                 if let wings {
                     WingSwitcherMenu(tokens: tokens, wings: wings, host: .library)
                 }
@@ -940,10 +939,10 @@ struct LibraryCatalogView: View {
     /// The pick's doors (13e E8, 13l Act 2, 13n-c U3) — their own row since
     /// the UX walk's W-UX-3 (`LibraryBulkRow`, its own view since UXR1-3).
     private var bulkRow: some View {
-        // VX-1041 (P-1086-A-12): the Tag and Untag menus list each PATH once
-        // and act by path — each note its own wing's tag of it — so a pick
-        // spanning wings in the All Wings Library tags each note in its own
-        // vocabulary; a one-wing pick offers its wing's tags as ever.
+        // The Tag and Untag menus list each PATH once and act by path — each
+        // note its own wing's tag of it — so a pick spanning wings in the All
+        // Wings Library tags each note in its own vocabulary; a one-wing pick
+        // offers its wing's tags (P-1086-A-12).
         let offers = model.bulkTagOffers(selectedPosts, standing: tags.tags)
         let worn = model.bulkWornOffers(selectedPosts)
         return LibraryBulkRow(
