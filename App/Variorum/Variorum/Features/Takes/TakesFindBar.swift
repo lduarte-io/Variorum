@@ -86,6 +86,7 @@ struct TakesFindBar: View {
             text = find.query
             fieldFocused = true
         }
+        .task { await askAgainIfTheRequestDidNotLand() }
         .onChange(of: text) { _, new in find.setQuery(new) }
         .onChange(of: fieldFocused, initial: true) { _, focused in find.fieldFocusChanged(focused) }
         // ⌘F while the bar is open takes the field again.
@@ -106,6 +107,31 @@ struct TakesFindBar: View {
     /// The whole check's length — a pin staging her click waits past it.
     static var askAgainBound: Duration { lookInterval * looks }
 
+    /// **The bar's focus request can be carried out against the wrong view.**
+    /// When the update that inserts the bar also re-lays the article's lazy
+    /// column, SwiftUI's focus bridge can hand the request to a READ pane (it
+    /// takes the first view in its platform subtree that accepts first
+    /// responder), or carry it out against nothing at all — and the field
+    /// never holds the keyboard.
+    /// So, for a bounded few looks after appearing, the bar checks its field
+    /// and, if the field does not hold the keyboard, asks ONCE more. A click
+    /// of hers since the bar appeared is her moving the keyboard on purpose
+    /// and cancels the ask; a key does not — a character typed while a read
+    /// pane held the keyboard went nowhere, and she pressed ⌘F to type here
+    /// (A-1170-17).
+    private func askAgainIfTheRequestDidNotLand() async {
+        let clicks = PointerDownsSince()
+        defer { clicks.stop() }
+        for look in 1...Self.looks {
+            try? await Task.sleep(for: Self.lookInterval)
+            if Task.isCancelled || fieldFocused || clicks.arrived { return }
+            if look >= 2 {
+                fieldFocused = true
+                return
+            }
+        }
+    }
+
     // MARK: - The bar's words (registry-sourced where the registry speaks)
 
     static var nextHelp: String {
@@ -122,6 +148,30 @@ struct TakesFindBar: View {
 
     static let scopeHelp = "On: each block's chosen take only. Off: every take on the "
         + "board — a block whose other takes match says so, and stepping to one opens its fan."
+}
+
+/// Whether a mouse-down has reached the app since this was made — the bar's
+/// one-more-ask gate. A local monitor sees every mouse-down the app
+/// dispatches; it lives only for the bar's bounded check. Any window's click
+/// counts, so the gate errs toward leaving the keyboard where she put it.
+@MainActor
+private final class PointerDownsSince {
+    private(set) var arrived = false
+    private var monitor: Any?
+
+    init() {
+        monitor = NSEvent.addLocalMonitorForEvents(
+            matching: [.leftMouseDown, .rightMouseDown, .otherMouseDown]
+        ) { [weak self] event in
+            MainActor.assumeIsolated { self?.arrived = true }
+            return event
+        }
+    }
+
+    func stop() {
+        if let monitor { NSEvent.removeMonitor(monitor) }
+        monitor = nil
+    }
 }
 
 // MARK: - The off-scope marker (R-18l-10's first half)
