@@ -101,8 +101,8 @@ struct WingsPane: View {
             }
             .pickerStyle(.segmented)
             .font(tokens.small)
-            .fixedSize()
             .lineLimit(1)
+            .fixedSize()
             .accessibilityHint(CapabilityRegistry.capability(.setStarredScope).verb)
             Text(WingsPaneCopy.starredLine)
                 .font(tokens.small)
@@ -245,6 +245,7 @@ struct WingsPane: View {
                 }
             }
             .menuIndicator(.hidden)
+            .lineLimit(1)
             .fixedSize()
             .accessibilityLabel(CapabilityRegistry.capability(.moveWingContents).verb)
             Button(WingsPaneCopy.deleteLabel) {

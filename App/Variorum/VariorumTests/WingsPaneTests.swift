@@ -205,8 +205,8 @@ struct WingsPaneTests {
         #expect(image.size.width == WingDot.diameter)
         let light = try Self.dotPixel(image, appearance: .aqua)
         let dark = try Self.dotPixel(image, appearance: .darkAqua)
-        #expect(Self.near(light, TagColorInk.value(.plum, dark: false)), String(light, radix: 16))
-        #expect(Self.near(dark, TagColorInk.value(.plum, dark: true)), String(dark, radix: 16))
+        #expect(Self.near(light, TagColorInk.value(.plum, dark: false)), "light: \(String(light, radix: 16))")
+        #expect(Self.near(dark, TagColorInk.value(.plum, dark: true)), "dark: \(String(dark, radix: 16))")
         let custom = WingDot.menuImage(.custom(0x2F5CCF), mark: nil)
         #expect(Self.near(try Self.dotPixel(custom, appearance: .aqua),
                           TagColorInk.value(.custom(0x2F5CCF), dark: false)))
