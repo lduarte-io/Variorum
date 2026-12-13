@@ -1,5 +1,39 @@
 # VX-1170 UNIT 1 — the margin-grid landing: bisect, mechanism, fix (VX-953)
 
+## SECOND SESSION (pieces A–F of the plan's "UNIT 1, SECOND SESSION BRIEF"; a fresh implementer, 2026-12-13)
+
+**NOT DONE (first line, kept current):** window 2 has not run — the first bad commit inside `6a04dc044..05fae59aa` is not yet named; the bracket trees are building (B below); the mechanism (C), what her hands would see (D), the PROPOSAL (E) and the fix, its pin and the look (F) not started. No product or test file changed.
+
+Evidence classes as below: **MEASURED** · **TRACED** · **READING** · **PENDING**. **Runs I started that are still alive:** the build of `8225e8fc8` (its own session, started 04:53:50). **The throwaway worktree:** `~/dev/variorum-vx-1170-bisect` exists (detached), the probe placed in its ignored scratchpad only for the length of each build. **Reverts in flight:** none.
+
+### LIVE STATUS (second session)
+
+| # | Piece | State |
+|---|---|---|
+| R | Required reading: CLAUDE.md and its canon; the plan whole; the first session's record whole; `SessionResiliencyProtocol`; TEXTKIT2_NOTES in full; the glide's diff (`8225e8fc8..bbf867206`) and `TakesRailGlide.swift`; `TakesArticleScroll`'s step, report road and in-storm re-aim; `TakesBoardView`'s row report and spend | IN PROGRESS — still to read: VX-982's record sections, VX-770's, `inv-vx-701.md` §9.3–9.4, SurfaceContracts' Takes line, `TakesExpansionMemoryTests.swift`, the glide's pins |
+| A | Housekeeping | DONE — `vx1170-u1-1-a5fbc6151` (the archive-built tree) deleted first, then `vx1170-u1-7-e644314d8` and `vx1170-u1-8-d613d3f39`; `vx1170-u1-9-6a04dc044` (green reference) and `vx1170-u1-11-05fae59aa` kept until window 2 is read; `~/dev/variorum-vx-1170-archive-tree` confirmed gone; the bisect worktree was absent (removed by the first session) and is re-created for this session's builds |
+| B | The bracket: range listed, trees chosen, built one at a time; WINDOW PLAN; READY | IN PROGRESS — the range and the choice below; build 1 of 3 (`8225e8fc8`) running |
+| C | The mechanism on the named commit (the probe on the last good and the first bad tree) | NOT STARTED — the probe's session-2 text is written (`probes/ZZVX1170U1S2PassProbeTests.swift.txt`) and compiles into every bracket product |
+| D | What her hands would see | NOT STARTED |
+| E | PROPOSAL | NOT STARTED |
+| F | After the ruling: the fix, its pin, the window, the look | NOT STARTED |
+
+### B — the range and the bracket (TRACED, `git log`)
+
+`git rev-list --count 6a04dc044..05fae59aa` = 1,248 commits (main's first-parent line plus every merged branch). Limited to `Features/Takes` and `Surface`: eleven, of which the product ones are VX-982's tail on its own branch (`dfcbd9b8a` the take panel's history door; the glide's four `f62f16aef` · `966c366b9` · `e8f6707a6` · `bbf867206`; comment passes `6e8f26a4a`, `698ad4c6b`, `bcff42c6c`) and VX-984's (`6337af2cd` five DEBUG oracles' teardowns, `bfb21932d` docs, the merge `269a019d4`). The shape of the history that matters (TRACED, `git merge-base --is-ancestor`): `6a04dc044` sits on VX-982's branch; that branch merged main at `d96b3ef19` and `3d3675628` (bringing VX-1162, VX-978's purge-teardown test harness and VX-1166's batches 1–5) before `dfcbd9b8a`; `dfcbd9b8a..bbf867206` is linear with no merge, and holds, beside the glide, VX-982 batch 3b's ⌘K over the take panel (`3f8584568`, `d54dca025`: `CommandPalette`, `CommandRouter`, `PaletteOverPanel`, `WriteTakesPanel`, `RootView`) and batch 4's pieces 1–2 (Export Block's and a book's Own flush-first doors: `ShellActions`, `BookStateDoors`, and two test files). The branch then merged main again at `85723b967` and `a16391d85` (VX-1166's merge and later batches) before landing on main at `12ab7cea2`; main then took VX-1168 (`b4fb8cafc`) and VX-984 (`81406a289`, recorded red by VX-1233).
+
+**The bracket, built one at a time (each with the session-2 probe compiled in, inert unless named):**
+
+| Tag | Tree | Why | Build |
+|---|---|---|---|
+| w2-1 | `8225e8fc8` (12-03 17:33) | the LAST tree before the glide — tighter than the brief's lead `dfcbd9b8a`: it also holds the ⌘K-over-panel and the flush-first doors, so a green here leaves only the glide's four commits in range (of which only `bbf867206` compiles — `966c366b9` MEASURED not to, by the first session; `f62f16aef` adds the same file with the same isolation error, `e8f6707a6` changes it only in a key — READING, the subjects and the diffs) | RUNNING (04:53:50) |
+| w2-2 | `bbf867206` (12-03 18:28) | the FIRST compiling tree with the glide | PENDING |
+| w2-3 | `12ab7cea2` (12-04 00:14, VX-982's merge on main) | run in window 2 ONLY IF w2-1 and w2-2 do not decide (both green: the cause is later; both red: earlier) — built ahead so the window needs no third trip | PENDING |
+
+If `8225e8fc8` does not compile it is recorded and `dfcbd9b8a` takes its place (then the commits between are pruned by trace or bisected in a later window).
+
+## FIRST SESSION
+
 **NOT DONE (first line, kept current):** the bisect is NOT finished — window 1 places the first bad tree in `6a04dc044..05fae59aa` (not adjacent; a second window bisects it); the fix tree's group stopped after one launch (the dev store changed, restored); the mechanism (piece 4), the proposal (piece 5), the fix, its pin and the Debug-app look (piece 6) not started — a fresh implementer takes them (A-1170-14). No product or test file changed.
 
 The brief is `notes/plans/vx-1170-takes-compare-follow-ups.md`, UNIT 1 BRIEF (pieces 0–6); S-1…S-5, A-1170-2, A-1170-3 and the ENVIRONMENT TRAPS bind. Evidence classes on every claim: **MEASURED** (a named run or log) · **TRACED** (code or history, read by me) · **READING** (not yet shown) · **PENDING** (a window owes it).
