@@ -292,3 +292,10 @@ Each is a minimal hunk: the comparison and its bound argument, nothing restructu
 - The holds stayed green throughout: `anotherLiveWingsShelfStillRefuses`, `aLiveWingsNoteIsUnchanged`, `aLiveWingsNamesStayItsOwn`, `liveWingsAreUnchanged`.
 
 Every adjudicated row is **FIXED**, its pin verified red-on-old by behavioural revert.
+
+**The neighbour suites and the benchmark.** One run of every suite §5 names plus `TagTimelineQueryTests`, `TimelineWingScopeTests` and `PerfBenchmarkTests`. The first filter group: "Test run with 123 tests in 34 suites passed after 6.219 seconds". The second: "Test run with 720 tests in 143 suites failed after 249.524 seconds with 8 issues (including 6 known issues)". The six known issues are `TagPathFoldTermsTests`' own; the two reds are below.
+- **Two pins turned red, both by O1 and both pinning the very state the ruling now reads as Home's.** Each used an id with no wing row (`'other-wing'`) to stand for "another wing":
+  - `StarContextTests.theStarTermStaysInsideTheGatheringsWingAndOutOfTheArchive` — a starred note "moved to another wing" by a raw write was expected to leave a Home gathering.
+  - `PoolTuckTests.eachGatheringsLetterHolds` — a gathering "in another wing" was expected to tuck nothing in Home.
+  - A pointer naming no wing row is the dangling state. It now reads as Home's (her ruling, "It reads as Home's, everywhere"), so the note stays and the gathering tucks.
+- **JUSTIFIED EDITS (two pins, intent kept):** each now points at a LIVE wing it creates (`ops.createWing(name: "Other")`), with a comment saying why. The boundaries they guard — another live wing's note leaves a Home gathering; another live wing's gathering tucks nothing in Home — are unchanged and green. Run with `RuleWingScopingTests`: "Test run with 21 tests in 3 suites passed after 0.266 seconds".
