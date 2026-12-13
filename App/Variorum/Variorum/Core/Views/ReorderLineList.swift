@@ -177,6 +177,9 @@ struct ReorderLineList<Row: View, RowMenu: View>: View {
         if let maxHeight {
             ScrollView(.vertical) {
                 rows
+                    // Room for the line's upper half over the first row's
+                    // gap, inside the scroll view's clip.
+                    .padding(.top, ReorderLineMetrics.lineThickness / 2)
                     .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { contentHeight = $0 }
             }
             .scrollBounceBehavior(.basedOnSize)

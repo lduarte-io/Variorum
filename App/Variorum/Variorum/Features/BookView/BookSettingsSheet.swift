@@ -838,25 +838,27 @@ struct BookSettingsSheet: View {
                 .font(tokens.small)
                 .foregroundStyle(tokens.muted)
                 .lineLimit(2)
-        }
-        ReorderLineList(
-            tokens: tokens, count: lanes.count,
-            chipTitle: { index in
-                lanes.indices.contains(index)
-                    ? GatheringLanes.displayName(lanes[index], at: index, tagName: leaf) : ""
-            },
-            move: { from, before in
-                // The set as stored when the drop lands — the rows drawn.
-                let stored = GatheringLanes.decode(structure.reading?.lanes)
-                Task { await structure.writeLanes(GatheringLaneEdits.moved(stored, from: from, before: before)) }
-            },
-            probe: Self.lanesProbe
-        ) { index in
-            if lanes.indices.contains(index) {
-                laneRow(lanes, index, reading: reading, leaf: leaf)
+        } else {
+            // No list (and so no end zone's room) while there is no lane.
+            ReorderLineList(
+                tokens: tokens, count: lanes.count,
+                chipTitle: { index in
+                    lanes.indices.contains(index)
+                        ? GatheringLanes.displayName(lanes[index], at: index, tagName: leaf) : ""
+                },
+                move: { from, before in
+                    // The set as stored when the drop lands — the rows drawn.
+                    let stored = GatheringLanes.decode(structure.reading?.lanes)
+                    Task { await structure.writeLanes(GatheringLaneEdits.moved(stored, from: from, before: before)) }
+                },
+                probe: Self.lanesProbe
+            ) { index in
+                if lanes.indices.contains(index) {
+                    laneRow(lanes, index, reading: reading, leaf: leaf)
+                }
+            } menu: { index in
+                laneRowMenu(lanes, index)
             }
-        } menu: { index in
-            laneRowMenu(lanes, index)
         }
         HStack(spacing: 8) {
             // Gate fix (P-8): the chrome vocabulary's menu, as the wing row's
