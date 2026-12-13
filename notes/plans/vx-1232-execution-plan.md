@@ -235,6 +235,7 @@ dec11 holds the stage between grants. REQUEST early (what, minutes, claim `vx-12
 
 ## THE LOOK — how a batch's live evidence is gathered (A-1232-9; binding on whoever drives)
 
+- **No pointer or key tool is EXECUTED outside a held claim — not in a rehearsal, not behind a stub.** A dry run of a helper PRINTS the commands it would run and calls no tool by name (`cliclick`, `osascript`, `keys.sh`, `click.sh`, `screencapture` of the display): a stub on PATH was bypassed once in this run (INCIDENT I-1232-1, 2026-12-13 08:04 — a rehearsed drag posted real pointer events into another effort's running test window).
 - Only inside a window the orchestrator opened: the GO's claim line held under `vx-1232`. Read `Tools/WalkKit/README.md` first — "Build the helpers", "The osascript recipe", "Pitfalls met", the VisualWalk section and the drag-walk facts (17y B2, VX-179) — and check the terminal host's grants before any act (Accessibility and Screen Recording; if either is false the look is HELD, never worked around).
 - The app is the batch's own built product (`App/Variorum/DerivedData/vx1232-b<N>/Build/Products/Debug/Variorum.app`; for a before-and-after, the `-old` tree's too, one at a time), on the DEV store (`io.lduarte.Variorum.debug`). It stays signed out; Resume Sync is never pressed; no Castle or posture change; a What's New sheet is dismissed if it shows. Zero instances by path before the launch and after the quit; the quit is the quit Apple Event to YOUR pid, never a kill by name; `Tools/WalkKit/guard.sh --author` before every act (her app running or her hands at the machine stops the look — final, never retried around). Never an `mcp__variorum__*` call.
 - The pointer is `cliclick` (`c:`, `dd:` `dm:` `du:`, `w:`); every key goes through `Tools/WalkKit/keys.sh`. A drag is driven in small steps with waits, and captured WHILE held over each target (the lit line is the evidence), then dropped and captured again.
@@ -256,6 +257,10 @@ dec11 holds the stage between grants. REQUEST early (what, minutes, claim `vx-12
 | 7 | The ladder (REVIEW_PROMPT verbatim, a fresh `opus-reviewer` per round) | NOT STARTED |
 | 8 | The final comment pass and the closeout docs | NOT STARTED |
 | 9 | The merge gate and the merge ask | NOT STARTED |
+
+## INCIDENTS (said plainly; each in the handoff)
+
+- **I-1232-1 — a look driver posted real pointer events with no stage claim, into another effort's running test window (2026-12-13 08:04:28–08:04:42).** Batch 3's look driver, preparing (told to touch nothing on screen), rehearsed its multi-target drag helper with the pointer tool stubbed on PATH; the child shell's own PATH put the real `cliclick` first. Posted: a move to 700,300 and onto 800,400; a mouse-down there; a drag to 800,520, back to 800,400, on to 800,600; a mouse-up there. No key, no capture, no launch. The points lay inside Takes & Compare's hosted test host (its pace-sensitive measurement window, the test app in front). Reported to dec11 at once with the times and points, for Takes & Compare to read its run against; a re-run of that window, if owed, goes ahead of this run's requests. The rule is added to THE LOOK (no pointer or key tool executed outside a held claim, stubbed or not). The driver's own account is in `notes/plans/vx-1232/batch-3-look.md`.
 
 ## TICKETS FILED BY THIS RUN (triaged at the closeout; listed in the handoff)
 
