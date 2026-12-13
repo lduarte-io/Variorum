@@ -15,12 +15,12 @@ Read before code (in this session's own context): CLAUDE.md and its loaded canon
 | 2 | VX-1133 — a dangling-wing book's bulk tagging and outflow: trace, pins red-on-old, fix, pins green | DONE (this commit) — FIXED, pin `DanglingWingBulkTaggingTests` |
 | 3 | The dangling-wing class sweep table | TABLE DONE (`6c53a3ceb`); ADJUDICATED (the plan's §9, `abcc1ec42`): TAKE C1–C7, C9 (the name guard), O1 (`ruleMatchSQL`'s wing predicate and its bound argument only), O2 (`livingBooks`); C8 NOT built (P-1086-B1-1) but owes one visibility pin; the write-side stamps not taken |
 | 3a | C8 — the visibility pin (P-1086-B1-1) | PIN WRITTEN, GREEN on the current tree (`DanglingWingShelfVisibilityTests`) — as the ruling requires |
-| 3b | C1 · C2 — the shelf doors (`writeReadingShelf`, `shelfMates`) | NOT-STARTED |
-| 3c | C3 — `filterAssociation` | NOT-STARTED |
-| 3d | C4 · C5 — the copies' tags (`liveTagIDs(of:inWing:)`, `copyLiveTags`) | NOT-STARTED |
-| 3e | C6 · C7 — the starred gathering's seed, the tour's landmarks | NOT-STARTED |
-| 3f | C9 — the book name guard reads its wing as the effective wing | NOT-STARTED |
-| 3g | O1 · O2 — the rule read's wing predicate, the living books by the note's effective wing | NOT-STARTED |
+| 3b | C1 · C2 — the shelf doors (`writeReadingShelf`, `shelfMates`; with C1, its wire read-back `Queries.resolvedShelf`) | WRITTEN, PENDING compile + green run + per-row revert (QUEUED under QUIET) |
+| 3c | C3 — `filterAssociation` | WRITTEN, PENDING (QUEUED under QUIET) |
+| 3d | C4 · C5 — the copies' tags (`liveTagIDs(of:inWing:)`, `copyLiveTags`) | WRITTEN, PENDING (QUEUED under QUIET) |
+| 3e | C6 · C7 — the starred gathering's seed, the tour's landmarks | WRITTEN, PENDING (QUEUED under QUIET) |
+| 3f | C9 — the book name guard reads its wing as the effective wing | WRITTEN, PENDING (QUEUED under QUIET) |
+| 3g | O1 · O2 — the rule read's wing predicate, the living books by the note's effective wing | WRITTEN, PENDING (QUEUED under QUIET) — `ruleMatchSQL`'s signature UNCHANGED (two lines: the predicate and its bound argument) |
 | 4 | VX-1188 — the Timeline's three non-library views list every wing | NOT-STARTED (after the adjudication, per the brief's order) |
 | 5 | VX-1222 — the Open list keeps a renamed wing's old name | NOT-STARTED (after the adjudication) |
 | 6 | Close: `swift build`, touched suites, the core package whole, `build-for-testing` (Mac), the phone scheme if a shared file changed | NOT-STARTED |
@@ -157,3 +157,35 @@ Each new row reads as Home's wherever the rule is composed, so each is SAFE as r
   - O1 + O2: `aHomeLivingBookCollectsAGoneWingsNote` and `aGoneWingsLivingBookCollectsAHomeNote` — no member row.
 - GREEN, as they must be: C8's visibility pin `theBookIsListedUnshelvedAndTheShelfIsOnNoStrip`, and the holds `anotherLiveWingsShelfStillRefuses`, `aLiveWingsNamesStayItsOwn` and `liveWingsAreUnchanged`.
 - The hold `aLiveWingsNoteIsUnchanged` errored `.postHasNoBlocks`. That is a fixture bug in the pin (a duplicate needs a block), now fixed by seeding one. Its run is QUEUED under QUIET.
+
+## 5. The adjudicated rows' fixes (written under QUIET; compile and runs QUEUED)
+
+Each is a minimal hunk: the comparison and its bound argument, nothing restructured, no tag-id handling touched.
+- **The rule's one home grows one function:** `Queries.sameEffectiveWing(_:_:_:)` (`WingQueries.swift`). The Operations twin `sameEffectiveWing` (`Operations+Tag.swift`) now forwards to it, so the comparison has ONE home; behaviour is byte-identical.
+- **C1** `writeReadingShelf` (`Operations+Shelf.swift`): `shelf.wingId == reading.wingId` becomes `sameEffectiveWing`. With it, the wire's read-back `Queries.resolvedShelf` (`ShelfQueries+Resolved.swift`) compares the same way. Without that, a dangling book put on a Home shelf reads as unshelved on the wire: `list_books` would carry no shelf, and `set_book_shelf(null)` would treat it as already off and write nothing. Pinned by `theWiresActLandsReadsBackAndUndoes`' read-back and take-off assertions.
+  - This does NOT build C8 (P-1086-B1-1). For a gone wing's own shelf holding a gone wing's book, the literal comparison and the effective one both answer "the same wing", so `resolvedShelf`'s answer there is unchanged.
+  - Found, out of fence: the wire's REDO of `set_book_shelf` (`replayReadingShelf(…, ontoLiveShelfOnly: true)`, `Operations+MCPShelves.swift`) probes `shelf WHERE id = ? AND wing_id = reading.wingId` — the STORED ids. For a dangling book on a Home shelf, the redo therefore goes quiet: nothing written, the entry retired. The undo works (exact-value compare-and-set). A ticket, not an edit (`Operations+MCP*` is fenced). The pin exercises the undo only.
+- **C2** `shelfMates`: the book's effective wing, computed once; its shelves by that wing (literal — `Queries.shelves`' own reading, C8 unbuilt); its mates through `wingScope`.
+- **C3** `filterAssociation` (`Operations+ReadingFilter.swift`): `Queries.sameEffectiveWing` in the outflow filter.
+- **C4** `liveTagIDs(of:inWing:)` (`Operations+Versions.swift`) and **C5** `copyLiveTags` (`Operations+Ownership.swift`): `effectiveWingSQL("t.wing_id") = ?`, bound to the handed wing's effective id.
+- **C6** `starredGatheringRow` (`Operations+StarredGathering.swift`): `wingScope(…, "")` for `wing_id = ''`.
+- **C7** `tourLandmarks` (`TourQueries.swift`): `wingScope` over the given wing, for the seeded book and the readme.
+- **C9** `requireBookNameFree` (`Operations+Reading.swift`): the handed wing is read as its effective wing before `wingScope`. That heals O5 (the wire's `duplicate_book`) and the app-side twins (`DuplicateBook.swift`, `BookRowActs.swift`) with no edit under `Sources/VariorumMCP/`, `Operations+MCP*` or `Features/`.
+- **O1** `Queries.ruleMatchSQL` (`ReadingAssembly.swift`), the tag fold's terms honoured:
+  - the predicate `c.wing_id = ?` becomes `effectiveWingSQL("c.wing_id") = effectiveWingSQL("?")`;
+  - the bound argument `[wingID]` becomes `[wingID, wingID, wingID]` (the projection's three placeholders), still first, so every other bound argument keeps its order;
+  - signature unchanged; nothing else in the function. Positional placeholders, not a named one, because one statement can compose several rule matches (the Pool's gathering exclusion ORs every gathering's), and a repeated named parameter would bind once.
+- **O2** `livingBooks` (`Operations+Intake.swift`): `effectiveWingSQL("wing_id") = ?`, bound to the note's effective wing; the doc line says so. `appliedTag` (the coordinator's line ~232) is untouched.
+
+**QUEUED under QUIET, in order:**
+1. `swift build --build-tests`.
+2. The new suites: `DanglingWingShelfVisibilityTests`, `DanglingWingShelfDoorsTests`, `DanglingWingFilterAssociationTests`, `DanglingWingCopyTagsTests`, `DanglingWingSeedLookupTests`, `DanglingWingNameGuardTests`, `DanglingWingRuleReadTests`.
+3. One behavioural revert per row, each pin seen red again: C1 · C1's read-back · C2 · C3 · C4 · C5 · C6 · C7 · C9 · O1 · O2.
+4. The neighbour suites:
+   - shelves: `BookcaseShelfTests`, `MCPShelvesActsTests`;
+   - the filter and the copies: `ReadingFilterTests`, `FilterBarCoreTests`, `OwnershipOperationsTests`, `OwnershipBookDoorsTests`, `MCPDuplicate*`, `NoteVersions*`, `Duplicate*`;
+   - the starred gathering and the tour: `StarredNotesGatheringTests`, `TourQueries*`, `Tutorial*`;
+   - the name guard: `BookNam*`;
+   - the rule read: `Intake*`, `Gathering*`, `Lane*`, `SearchGatheringScopeMeasurementTests`, `LibraryPoolPagingTests`, `StarContextTests`, `WireIntakeNeverFencesTests`, `ReadingAssembly*`, `SmartCollect*`;
+   - the wing rule: `DanglingWing*`.
+5. The close.

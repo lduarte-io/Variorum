@@ -190,7 +190,8 @@ extension Operations {
     // MARK: - The facts the table reads
 
     /// The live, unfinished, UNARCHIVED BOOKS with a READABLE rule in one
-    /// wing — the candidates any act can reach (a gathering never
+    /// wing, as surfaces read wings (a dangling pointer is Home's, on either
+    /// side) — the candidates any act can reach (a gathering never
     /// materializes; a malformed rule runs nothing; an archived book's
     /// auto-ingestion is paused — 13i-e, R-13ie-4, the same truth
     /// `IntakeDecision.intakeRuns` states, filtered here as the cheap
@@ -205,10 +206,10 @@ extension Operations {
                 SELECT * FROM reading
                 WHERE deleted_at IS NULL AND kind = 'book' AND locked = 0
                   AND archived_at IS NULL
-                  AND query_spec IS NOT NULL AND wing_id = ?
+                  AND query_spec IS NOT NULL AND \(Queries.effectiveWingSQL("wing_id")) = ?
                 ORDER BY id
                 """,
-            arguments: [wingID]
+            arguments: [try Queries.wingIsLive(db, id: wingID) ? wingID : ""]
         ).compactMap { book in
             guard case .rule(let term) = RuleGrammar.read(book.querySpec) else { return nil }
             return (book, term)

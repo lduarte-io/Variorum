@@ -63,6 +63,14 @@ extension Queries {
         liveWingIDs.contains(stored) ? stored : ""
     }
 
+    /// Do two stored wing pointers name the same library as surfaces read
+    /// them (each a dangling pointer read as Home's)? Two point reads of the
+    /// `wing` table at most.
+    public static func sameEffectiveWing(_ db: Database, _ a: String, _ b: String) throws -> Bool {
+        guard a != b else { return true }
+        return try (wingIsLive(db, id: a) ? a : "") == (wingIsLive(db, id: b) ? b : "")
+    }
+
     /// `effectiveWingID` as a SQL projection over a compile-time column
     /// reference (`home.wing_id`), never user data. The subquery is over the
     /// `wing` table alone (author-scale — a handful of rows; P1-trivial).

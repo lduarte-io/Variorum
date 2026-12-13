@@ -358,7 +358,8 @@ extension Operations {
     }
 
     /// The note's live tags in `wingID` — every live application of a live tag
-    /// of that wing, in application order (`created_at, id`): what
+    /// of that wing, both wings as surfaces read them (a dangling pointer is
+    /// Home's), in application order (`created_at, id`): what
     /// `applyLiveTags` applies, and (VX-371) the head of `duplicate_note`'s
     /// answered tag list — one statement, so the two can never disagree.
     func liveTagIDs(_ db: Database, of postID: String, inWing wingID: String) throws -> [String] {
@@ -366,11 +367,12 @@ extension Operations {
             db,
             sql: """
                 SELECT pt.tag_id FROM post_tag pt
-                JOIN tag t ON t.id = pt.tag_id AND t.deleted_at IS NULL AND t.wing_id = ?
+                JOIN tag t ON t.id = pt.tag_id AND t.deleted_at IS NULL
+                 AND \(Queries.effectiveWingSQL("t.wing_id")) = ?
                 WHERE pt.post_id = ? AND pt.deleted_at IS NULL
                 ORDER BY pt.created_at, pt.id
                 """,
-            arguments: [wingID, postID])
+            arguments: [try Queries.wingIsLive(db, id: wingID) ? wingID : "", postID])
     }
 
     /// MAKE OUTLINE POST (taste checkpoint, Sitting 9 — R99; her batch-10
