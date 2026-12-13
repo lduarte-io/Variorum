@@ -4,6 +4,8 @@
 
 **Machinery (the resiliency protocol's honesty line):** batch 3's first implementer wrote every piece and ended past its context line before one build finished. **A continuation session took over on 2026-12-13 ("BATCH 3 — THE CONTINUATION BRIEF")** and adopted everything as committed (no uncommitted edits were left; `App/Variorum/DerivedData/vx1232-b3-full/` adopted as found). It built the fixed tree, fixed what did not compile (each fix its own commit — "COMPILE FIXES"), read every piece as its reviewer ("CORRECTIONS"), ran the trait probe and made A-1232-14's change ("THE TRAIT PROBE — MEASURED"), and writes the WINDOW PLAN and the walk checklist. At the coordinator's word it also kept batch 2's drop timing probe as text (`notes/plans/vx-1232/probes/ZZVX1270DropTimingTests.swift.txt`, `f1f927ea5`), deleted the ignored scratch copy and removed batch 2's throwaway worktree `~/dev/variorum-vx-1232-b2-old` (its products in `DerivedData/vx1232-b2-old` kept). The first fixed build here (`bft-fixed-1`) still carried that probe; every build after it does not.
 
+**WAITING-FOR-BUILDS (07:5x):** everything but two builds is done — the code, its compile fix and corrections, the trait probe and A-1232-14, the old worktree and its DerivedData, the WINDOW PLAN and the walk checklist. At QUIET OFF: `bft-fixed-3` (the fixed tree at the code of `cf0c29a35`), `bft-old-1`, the binary checks, READY.
+
 **Not done (said first):** no hosted run, no stage claim and no walk by either session; every red/green below is PENDING the window. **QUIET (the coordinator's, from 07:42, about 40 minutes):** the fixed build in flight then (`bft-fixed-2`, PID 61708) was allowed to finish its product; the final fixed build at the corrected code and the old tree's build wait for QUIET OFF.
 
 ## LIVE STATUS
@@ -19,8 +21,8 @@
 | 4b | VX-1225 part B — the masthead's `.zIndex(1)` made outermost (`PostDetailView.swift`, dec11's answer in); the book card's clip replaced by its rounded ground (`BookView.swift`) | WRITTEN (`3a8fb87dd`); COMPILED |
 | 4c | VX-1225 / A-1232-14 — the two `.transition`-then-DEBUG-read sites (`MastheadTagCluster.swift`'s field, `ShelfView.swift`'s foot hint), measured FIRST by the headless trait probe | **DONE** — MEASURED: a geometry read outside `.transition` drops it (T1, T2 never applied; T0, T3, T4, T5 applied; three runs identical); both sites reordered, the transition outermost (`9ed7cc785`) — "THE TRAIT PROBE — MEASURED" |
 | 4d | VX-1225 — the sweep of every `.zIndex` / `.transition` site in the app target | **DONE** — "THE SWEEP", its final column after the probe |
-| 5 | Headless builds — fixed `DerivedData/vx1232-b3`, old `DerivedData/vx1232-b3-old` | IN-PROGRESS — `bft-fixed-1` (07:33, carried batch 2's probe): the app target compiled; the test target failed on one error (fixed, `dd6399644`). `bft-fixed-2` (07:39, PID 61708) running when QUIET began (07:42), allowed to finish. REMAINING at QUIET OFF: the final fixed build at the corrected code (`cf0c29a35` and after), the binary checks, the old tree by the recipe below into `DerivedData/vx1232-b3-old` |
-| 6 | The WINDOW PLAN and the walk checklist, then READY | IN-PROGRESS — written below; the build lines, SHAs and the binary checks PENDING the builds |
+| 5 | Headless builds — fixed `DerivedData/vx1232-b3`, old `DerivedData/vx1232-b3-old` | IN-PROGRESS — `bft-fixed-1` (07:33, carried batch 2's probe): the app target compiled, the test target failed on one error (fixed, `dd6399644`). `bft-fixed-2` (07:39–07:43, PID 61708): **`** TEST BUILD SUCCEEDED **`** at the code of `9ed7cc785`; its test binary has no `ZZ1270|`. The OLD worktree `~/dev/variorum-vx-1232-b3-old` (detached at `cf0c29a35`, five reversals applied clean and checked) and its `DerivedData/vx1232-b3-old` (packages copied, repointed) are MADE. **WAITING FOR QUIET OFF:** the final fixed build at the code of `cf0c29a35` (`bft-fixed-3`), the old build (`bft-old-1`), the binary checks (WINDOW PLAN §1) |
+| 6 | The WINDOW PLAN and the walk checklist, then READY | WRITTEN — the legs O1, F1, W, F2 with arrays (evaluated in zsh: 3 · 7 · 273 selections), totals, predicted reds by name, minutes; the walk rows S1a–S2, S1t, N1–N4, N1t, F1–F3 (F1m, F1t/F2t, F3t), H1, W4t′ and the optional old rows. PENDING only the final builds' lines and binary checks, then READY |
 | 7 | Read-through of the uncompiled code (while QUIET) — two corrections: `ReorderLineList`'s menu type parameter renamed `RowMenu` (it shadowed SwiftUI's `Menu`); `LaneReorderTests`' wait loop no longer awaits inside a `for … where` | DONE (this commit) |
 | 8 | The continuation's read of every piece as its reviewer (against its brief, its ruling and its pin) | DONE — product code: two corrections (`cf0c29a35`); pins: one correction (`b84f29255`); everything else read as built — "CORRECTIONS" |
 | 9 | Batch 2's drop timing probe handed off (the coordinator's word): its text kept, the ignored copy deleted, batch 2's throwaway worktree removed | DONE (`f1f927ea5`); the binary check of the final fixed tree (no `ZZ1270|`) PENDING |
@@ -120,7 +122,7 @@ T5 .transition then .padding(0)                                                 
 |---|---|---|---|---|
 | 1 | VX-1275's pins (`abb0280b1`) | `NewGatheringLanesListTests.swift:73`: "instance method 'run' is unavailable from asynchronous contexts" — the settle helper turned `RunLoop.main.run(until:)` inside an `async` function | the turn moved into a synchronous main-actor helper (`laneListPump()`) the loop calls — batch 2's precedent | `dd6399644` |
 
-The app target compiled at the first build (`bft-fixed-1`); the test target's only error was the one above. *(PENDING: the next build's own result line — `bft-fixed-2`, then the final build after QUIET OFF.)*
+The app target compiled at the first build (`bft-fixed-1`); the test target's only error was the one above. `bft-fixed-2` (07:39–07:43): `** TEST BUILD SUCCEEDED **`, no further error, at the code of `9ed7cc785` (the corrections of `cf0c29a35` were edited while it ran and are compiled by the final build). Warnings in the files this batch touched: only pre-existing ones — `BookView.swift`'s `outlineSpace` pair and `ShelfView.swift:768–769`'s deprecated `Text +` (neither the batch's lines).
 
 ## CORRECTIONS MADE READING THE PIECES AS THEIR REVIEWER (the continuation)
 
@@ -139,98 +141,156 @@ Read and kept as built (a reviewer's checklist, so the next reader need not re-d
 - **"Variorum list row"** — the new drag type's description in `VariorumInfo.plist` (the system may show it where it names a dragged item's kind; the four existing entries' pattern: "Variorum open note", "Variorum AI activity row", …).
 - No new chrome words otherwise. Moved: "Move Up" / "Move Down" (the registry's verbs) now also on a Lanes row's and a New Gathering lane row's right-click; "Drag to put this lane in another place" (the grip's hover) now also on New Gathering's rows; New Gathering's row hover is the tag's own path ("#week/monday" — her words). **Retired:** the quick path's sentence "‹names› — in the order picked" (`BookLanesCopy.quickPathLine`).
 
-## WINDOW PLAN (DRAFT — the build lines, SHAs and totals are PENDING the builds after QUIET OFF)
+## WINDOW PLAN (every leg `test-without-building` on prebuilt trees; nothing built and no source edited inside the window)
 
-*(Filled at READY: the trees' SHAs and paths; the old tree's reversals; each leg's array, knobs, `--expect-at-least`, prediction and minutes.)*
+**1. The products (both headless, no stage):**
+- **FIXED** — the code of `cf0c29a35` (every later commit is `notes/` only: from the repo root, `git diff --stat cf0c29a35 HEAD -- ':(exclude)notes'` must print nothing), built into `App/Variorum/DerivedData/vx1232-b3` (made by the first session: its `SourcePackages/` copied from `vx1232-b2f`, no build database cloned):
+  `cd ~/dev/variorum-vx-1232/App/Variorum && xcodebuild build-for-testing -scheme Variorum -destination 'platform=macOS' -configuration Debug -derivedDataPath DerivedData/vx1232-b3`
+  `bft-fixed-1` (07:33–07:37, still carrying batch 2's probe): the app target compiled; `** TEST BUILD FAILED **` on the one test-file error (COMPILE FIXES 1). `bft-fixed-2` (07:39–07:43, PID 61708): `** TEST BUILD SUCCEEDED **` at the code of `9ed7cc785` — `cf0c29a35`'s two files were edited while it ran and were NOT compiled by it (their objects, 07:01 and 07:33, are older than the edits, 07:40). Its test binary holds `VX-1274 LINE`, `VX-1275 EIGHT`, `VX-1225 LIST` once each and no `ZZ1270|`. **`bft-fixed-3` — the final build at the code of `cf0c29a35` — PENDING QUIET OFF** (incremental: the two files and what depends on them).
+- **OLD** — `~/dev/variorum-vx-1232-b3-old`, a throwaway worktree detached at `cf0c29a35` (made 07:45), the batch's product fixes reversed newest first — every one applied clean:
+  ```zsh
+  B=App/Variorum/Variorum/Features
+  git show cf0c29a35 -- $B/BookView/BookSettingsSheet.swift | git apply -R                            # C2 (the list only with a lane)
+  git show 9ed7cc785 -- $B/Tags/MastheadTagCluster.swift $B/Shelf/ShelfView.swift | git apply -R      # A-1232-14
+  git show 3a8fb87dd -- $B/Takes/PostDetailView.swift $B/BookView/BookView.swift | git apply -R        # VX-1225 part B
+  git show 84599181f -- $B/Readings/MintGatheringSheet.swift $B/BookView/BookLanes.swift | git apply -R  # VX-1275 part B
+  git show 027d1b662 -- $B/BookView/BookSettingsSheet.swift $B/BookView/BookLanes.swift | git apply -R  # VX-1274 part B
+  ```
+  KEPT on it: every test file as the branch leaves them; part A (`abb0280b1`, `da6b7cbf7` and C3 of `cf0c29a35` — the component, its token and declared type, its oracle, the sheets' two names and menu declarations, the pure moves forwarded to the one rule, `arranged` and the mint model's order: on this tree nothing lists a lane, so the mint makes them in the order picked, as before); VX-1225 part A (`ba15152a4`, the list's oracle); the registry's comments. **Checked after the reversal (07:46):** against the pre-batch tree `89cf874dc`, `BookView.swift`, `PostDetailView.swift`, `MastheadTagCluster.swift` and `ShelfView.swift` differ in 0 lines; `BookSettingsSheet.swift` only in part A's two declarations, `MintGatheringSheet.swift` only in part A's three, `BookLanes.swift` only in part A's forwards and `arranged`. On the old tree: the card's `.clipShape(RoundedRectangle(cornerRadius: 10))` stands; the masthead's `.zIndex(1)` is followed by `#if DEBUG`; the field's and the hint's transitions are followed by their DEBUG reads; no `ReorderLineList(` in either sheet; `dragPayload`, `draggedLane` and `quickPathLine` are back (3 hits). On the fixed tree, every one of those the other way. Its DerivedData `App/Variorum/DerivedData/vx1232-b3-old` (in THIS worktree) was made 07:46 with only `SourcePackages/` APFS-copied from `vx1232-b3`, `workspace-state.json` repointed (its own packages; the local package at the throwaway worktree); no build database. **Build PENDING QUIET OFF:**
+  `cd ~/dev/variorum-vx-1232-b3-old/App/Variorum && xcodebuild build-for-testing -scheme Variorum -destination 'platform=macOS' -configuration Debug -derivedDataPath ~/dev/variorum-vx-1232/App/Variorum/DerivedData/vx1232-b3-old`
+  The throwaway worktree stays until the window's last old leg has run (its `.xctestrun` names its sources); removed after the window (`git worktree remove --force ~/dev/variorum-vx-1232-b3-old`), the products kept for the walk's old rows.
+- **Binary checks after both builds (PENDING):** each test binary (`…/Debug/Variorum.app/Contents/PlugIns/VariorumTests.xctest/Contents/MacOS/VariorumTests`, written by its own build) holds `VX-1274 LINE`, `VX-1275 EIGHT` and `VX-1225 LIST` once each and **no `ZZ1270|`**; the FIXED app's code (`Variorum.debug.dylib`, demangled) holds `BookSettingsSheet.laneRow`, `BookSettingsSheet.laneRowMenu`, `MintGatheringSheet.laneRow` and `MintGatheringSheet.laneMenu` and NOT `BookLanesCopy.dragPayload`/`draggedLane`/`quickPathLine`; the OLD app's the reverse; both hold `ReorderGaps` and `TagMatchListProbe` (part A, kept). The modifier orders (VX-1225 B, A-1232-14) carry no symbol: the source checks above are their evidence. Neither `.xctestrun` names the other tree's DerivedData.
 
-**The old tree (A-1232-3's recipe), PENDING:** `git worktree add --detach ../variorum-vx-1232-b3-old <fixed HEAD>`; in it, newest first, `git show 3a8fb87dd -- <PostDetailView.swift> <BookView.swift> | git apply -R` (VX-1225 B), `git show 84599181f -- <MintGatheringSheet.swift> <BookLanes.swift> | git apply -R` (VX-1275 B; the two registry files of that commit are comments only and stay), `git show 027d1b662 -- <BookSettingsSheet.swift> <BookLanes.swift> | git apply -R` (VX-1274 B), and 4c's commit if one lands; every test file and every part-A file kept.
+**2. Preconditions at the GO and after EVERY leg** (batch 2's list): zero Variorum instances by path (`pgrep -lx Variorum`; `pgrep -lf "MacOS/Variorum$"`; the installed app's folder only ever bracketed, `/Applications/[V]ariorum.app/Contents/MacOS`); `git status --porcelain` in this worktree shows nothing of this batch's (another session commits notes here by path); `uptime` and other `xcodebuild`/`swift-build`/`swift-frontend`; the count of new `~/Library/Logs/DiagnosticReports/Variorum-*.ips`; `pgrep -fl "Problem Reporter"`; the frontmost app.
 
-**Legs (draft):** O1 the pins on OLD (`LaneReorderTests GatheringRuleGateTests TagMatchListOverPageTests` — RED exactly in the seven named above: two of `LaneReorderTests`, three of `GatheringRuleGateTests` counting the voice arguments as one test, all three of `TagMatchListOverPageTests`); F1 the same on FIXED (GREEN); F2 the regression set on FIXED — every top-level suite type of the 109 test files that read a changed type (`BookSettingsSheet`, `BookSettingsModel`, `MintGatheringSheet`, `RuleEditorModel`, `GatheringLaneEdits`, `BookLanesCopy`, `ReorderLine…`, `DragTitleChip`, `ChipDragSource`, `TagInlineField`, `PostDetailView(`, `MastheadTagCluster`, `MastheadGeometry`, `BookView(`, `BookCardTagsModel`, …: 181 types, derived mechanically) ∪ batch 2's book set ∪ the wording sweeps (`DeadVocabularyTests VocabularySweepTests CommitVocabularyTests StatusSeamVocabularyTests SnippetsVocabularyTests CopyRegisterPinTests Phase13pCopySweepTests`) ∪ the chrome lints (`ShellChromeTests ChromeLineLimitTests ChromeMenuRowSizeTests NoLiteralColourTests`) ∪ the tag field's (`CaptureTagDoorsTests TagSuggestOrderTests MastheadTagsObservationTests`) ∪ `BookcaseDragFaceTests` ∪ `TutorialWalkTests.swift`'s eleven types and `TutorialCurrencyTests`.
-
-**The regression array (derived, every name checked to be a top-level suite type; 270 types, 1,547 `@Test` declarations; the pins' three suites are their own legs):**
+**3. The commands** (zsh, from `~/dev/variorum-vx-1232/App/Variorum`; `W` a fresh session-scratch folder; each leg in its own session — perl `POSIX::setsid` — polled in calls well under three minutes; a leg at 0 % CPU for three minutes is `sample`d into the scratchpad and only its own PID stopped):
 
 ```zsh
+X=DerivedData/vx1232-b3/Build/Products/Variorum_Variorum_macosx27.0-arm64.xctestrun
+XO=DerivedData/vx1232-b3-old/Build/Products/Variorum_Variorum_macosx27.0-arm64.xctestrun
+pins=(LaneReorderTests GatheringRuleGateTests TagMatchListOverPageTests)
+pins=(${pins/#/-only-testing:VariorumTests/})
+words=(DeadVocabularyTests VocabularySweepTests CommitVocabularyTests StatusSeamVocabularyTests SnippetsVocabularyTests
+  CopyRegisterPinTests Phase13pCopySweepTests)
+words=(${words/#/-only-testing:VariorumTests/})
 reg=(
   ArchivedBooksGroupTests ArchivedMarkTests ArrivalArmsTests AscentDoorTests AscentRoutingTests BindDoorTests
   BlockHistoryCommitsCaptureTests BlockHistoryHostTests BlockHistoryPaneTests BookAnchorTests BookArchiveDeclarationTests
-  BookArchiveDoorActTests BookArchivedLineTests BookArrivalsReviewTests BookArrivalsTests BookAscentDeclarationTests
-  BookCardHeightStabilityTests BookCardTagsTests BookCarryLiveBlockTests BookCarryTests BookChooserOrderTests
+  BookArchivedLineTests BookArchiveDoorActTests BookArrivalsReviewTests BookArrivalsTests BookAscentDeclarationTests
+  BookCardHeightStabilityTests BookCardTagsTests BookCarryLiveBlockTests BookCarryTests BookcaseCensusMenuTests
+  BookcaseCensusOverlayTests BookcaseDragFaceTests BookcaseHintYieldsTests BookcaseMastheadPopoverTests
+  BookcasePlacingGripTests BookcaseQuickEntryPlacementTests BookcaseRowFreezeTests BookChooserOrderTests
   BookCollectingDoorsTests BookDoorsEverywhereTests BookDropTests BookEditHereRiderTests BookFilterBarTests BookFocusFoldTests
   BookFoldDisclosureTests BookIndexCarryAnchorTests BookIndexCarryBlockTests BookIndexColumnHeightsTests BookIndexEditingTests
-  BookIndexLandingTests BookIndexTakesTests BookIndexToOutlineBlockLandingTests BookIndexToOutlineCarryTests BookLanesFacesTests
-  BookLeavingRegistryTests BookLeavingSavepointTests BookListAIMarksFaceTests BookListAIMarksHoldTests BookListAIMarksHostTests
-  BookListAIMarksMountedTests BookListModeRulesTests BookListMountedTests BookListPanelMountedTests BookListPanelRuleTests
-  BookListPanelStateTests BookListPanelWidthTests BookListRowsTests BookListSelectionTests BookListTagsSwitchPlaceTests
-  BookListTitleClickTests BookMastheadFitsItsColumnTests BookMastheadModeRowMountedTests BookMastheadModeRowRuleTests
-  BookMastheadMountedTests BookMastheadRowHeightTests BookMastheadSourceTests BookMastheadStableWidthsTests BookMintArrivalTests
-  BookMintLandingTests BookNamePerWingDoorTests BookNavigatorFollowTests BookNavigatorViewedPairTests BookNoteBoxOpenDoorTests
-  BookNoteStepTests BookNoteTitleMenuTests BookOpenDoorMountTests BookOpenDoorRuleTests BookOpenDoorShellTests
-  BookOraclesOwnershipTests BookOrderConversionTests BookOrderDialNamesTests BookOrderDialSavesTests BookOutlineCostTests
-  BookOutlineFacesTests BookOutlineLandingTests BookOutlineRowsTests BookOutlineTravelTests BookOutlineViewedTests
-  BookPageKeepHomeTests BookPanelActingTests BookPanelBrainTests BookPanelDeclarationTests BookPanelDragGateTests
-  BookPanelMCPMarksTests BookPinBoundaryTests BookPinRegistryTests BookPinStoreTests BookPlaceMemoryTests BookReadMintTests
-  BookRedesignMountTests BookRenameRepaintTests BookSettingsArchiveRowTests BookSettingsSheetTests BookStateDoorsTests
-  BookStructureModelTests BookTagChordTests BookTagsSwitchHostsTests BookTagsSwitchPlaceTests BookTagsSwitchTests
-  BookViewDropGateTests BookViewTests BookWindowRoadTests BookcaseDragFaceTests BookcasePlacingGripTests CalloutEmojiPickerTests
-  CalloutSwatchTests CalmPageHoverTests CapabilityRegistryTests CaptureTagDoorsTests ChapterDropLineTests ChromeLineLimitTests
-  ChromeMenuRowSizeTests ComesBackReceiptTests CommentPanelDoorsTests CommitVocabularyTests CommitsFaceDoorsTests
-  CompareAnchorWholeTests CompareLeavingSavepointTests CompareLensesAlignmentTests CompareOnePlacementTests ContextBarDoorsTests
-  ContextBarTests CopyRegisterPinTests CurrentBlockContinuityTests DeadVocabularyTests DebugOracleOwnershipTests
+  BookIndexLandingTests BookIndexTakesTests BookIndexToOutlineBlockLandingTests BookIndexToOutlineCarryTests
+  BookLanesFacesTests BookLeavingRegistryTests BookLeavingSavepointTests BookListAIMarksFaceTests BookListAIMarksHoldTests
+  BookListAIMarksHostTests BookListAIMarksMountedTests BookListModeRulesTests BookListMountedTests BookListPanelMountedTests
+  BookListPanelRuleTests BookListPanelStateTests BookListPanelWidthTests BookListRowsTests BookListSelectionTests
+  BookListTagsSwitchPlaceTests BookListTitleClickTests BookMastheadFitsItsColumnTests BookMastheadModeRowMountedTests
+  BookMastheadModeRowRuleTests BookMastheadMountedTests BookMastheadRowHeightTests BookMastheadSourceTests
+  BookMastheadStableWidthsTests BookMintArrivalTests BookMintLandingTests BookNamePerWingDoorTests BookNavigatorFollowTests
+  BookNavigatorViewedPairTests BookNoteBoxOpenDoorTests BookNoteStepTests BookNoteTitleMenuTests BookOpenDoorMountTests
+  BookOpenDoorRuleTests BookOpenDoorShellTests BookOraclesOwnershipTests BookOrderConversionTests BookOrderDialNamesTests
+  BookOrderDialSavesTests BookOutlineCostTests BookOutlineFacesTests BookOutlineLandingTests BookOutlineRowsTests
+  BookOutlineTravelTests BookOutlineViewedTests BookPageKeepHomeTests BookPanelActingTests BookPanelBrainTests
+  BookPanelDeclarationTests BookPanelDragGateTests BookPanelMCPMarksTests BookPinBoundaryTests BookPinRegistryTests
+  BookPinStoreTests BookPlaceMemoryTests BookReadMintTests BookRedesignMountTests BookRenameRepaintTests
+  BookSettingsArchiveRowTests BookSettingsSheetTests BookStateDoorsTests BookStructureModelTests BookTagChordTests
+  BookTagsSwitchHostsTests BookTagsSwitchPlaceTests BookTagsSwitchTests BookViewDropGateTests BookViewTests BookWindowRoadTests
+  CalloutEmojiPickerTests CalloutSwatchTests CalmPageHoverTests CapabilityRegistryTests CaptureTagDoorsTests
+  ChapterDropLineTests ChromeLineLimitTests ChromeMenuRowSizeTests ComesBackReceiptTests CommentPanelDoorsTests
+  CommitsFaceDoorsTests CompareAnchorWholeTests CompareLeavingSavepointTests CompareLensesAlignmentTests
+  CompareOnePlacementTests ContextBarDoorsTests ContextBarTests CurrentBlockContinuityTests DebugOracleOwnershipTests
   DebugOracleScopingTests DebugOracleSingletonWindowTests DebugOracleTwoWindowTests DivergeDoorTests DocumentImportDoorTests
   DragTypeDeclarationTests DuplicateBookNameDoorTests DuplicateDoorsTests EmptyLaneDropTests ForwardDestinationTests
-  GatheringRuleGateTests HelperCurrencyTests IndexClickCaretTests IndexLandingCaretTests IndexTierMetricsTests
-  InlineEditorWidthReflowTests JournalBooksTests JournalPrivateFaceTests LaneDropLineTests LaneEditFacesTests LaneMintFacesTests
-  LaneMoveFacesTests LanePlusFlashTests LaneTagsSwitchTests LibraryPanelHostTests LibraryPreviewBrainTests LibraryTagFaceTests
-  LineageFaceDoorsTests ListLaneRowDropTests MCPAskAndReceiptTests MCPPrivateRowVisibilityTests MCPShareFacesTests
-  MarginHoverCommentTests MastheadLayoutTests MastheadStampTests MastheadTagDoorTests MastheadTagsObservationTests
-  MembershipChoiceTests MintArrivalScrollTests ModeSwitchCarryTests ModeSwitchFeelTests ModesSherlockMeasureTests
+  HelperCurrencyTests IndexClickCaretTests IndexLandingCaretTests IndexTierMetricsTests InlineEditorWidthReflowTests
+  JournalBooksTests JournalPrivateFaceTests LaneDropLineTests LaneEditFacesTests LaneMintFacesTests LaneMoveFacesTests
+  LanePlusFlashTests LaneTagsSwitchTests LibraryPanelHostTests LibraryPreviewBrainTests LibraryTagFaceTests
+  LineageFaceDoorsTests ListLaneRowDropTests MarginHoverCommentTests MastheadLayoutTests MastheadStampTests
+  MastheadTagDoorTests MastheadTagsObservationTests MCPAskAndReceiptTests MCPPrivateRowVisibilityTests MCPShareFacesTests
+  MembershipChoiceTests MintArrivalScrollTests ModesSherlockMeasureTests ModeSwitchCarryTests ModeSwitchFeelTests
   MultiBookEditNoteRuleTests MultiBookEditNoteTriggerTests NavigatorReadRowsTests NewBookSheetTests NewNoteInBookTests
   NoLiteralColourTests NoteBoxCompositionTests NoteBoxGeometryTests NoteBoxSlotTests NoteOpenLandingTests
   NoteTagDeclarationTests NoteVersionsPaneTests OpenListDragFaceTests OpenListDragMountTests OpenListDropDoorTests
   OpenListDropRuleTests OutflowChooserTests OutlineCollapseFaceTests OutlineExpandPageTests OutlineLandingTeardownTests
-  OutlinePlaceKeepingTests OutlineRoomTests OutlineWritingSurfaceTests OwnershipBadgeTests PageDomainTests PagePaginatorTests
-  PagedAnchorReportTests PagedReadViewTests PaneBookBlurTests PaneFocusCatcherTests PaneHeldModeTests PaneLayoutTests
-  PaneLineMetricsScopeTests PaneMountTests PaneSplitDoorTests PaneSplitModelTests PaneUnmountTests Phase13pCopySweepTests
+  OutlinePlaceKeepingTests OutlineRoomTests OutlineWritingSurfaceTests OwnershipBadgeTests PagedAnchorReportTests
+  PageDomainTests PagedReadViewTests PagePaginatorTests PaneBookBlurTests PaneFocusCatcherTests PaneHeldModeTests
+  PaneLayoutTests PaneLineMetricsScopeTests PaneMountTests PaneSplitDoorTests PaneSplitModelTests PaneUnmountTests
   PostDetailModeMemoryTests PostDetailRoutingTests ReadingFlowEstimateMeasureTests ReadingFlowEstimateTests
   RestoreLandingRewriteHopTests RestoreLandingTests RuleEditorMakeTagTests RuleEditorTests ScrubAndOutlineTests
-  SearchPickerBrainTests SharedMarkDoorTests ShellChromeTests ShortcutCatalogTests SideColumnTests SidebarNoteBoxDoorFacesTests
-  SidebarNoteBoxTakesCellClickTests SidebarRowLeadsTests SidebarSmokeTests SnippetsVocabularyTests SpreadBookViewTests
-  StatusSeamVocabularyTests TagChipFitTests TagColorDoorTests TagColorFacesTests TagPathHeadingIdentityTests
-  TagSuggestOrderTests TimelineAndReadingsTests TitleQuickfillTests TourClosingCardTests TourEndCardAsideGateTests
-  TourEndCardTests TourEngineTests TourEntryTests TourPoolTuckTests TourScriptTests TourSpotlightTests TrashPoolHonestyTests
-  TrashSurfaceTests TrayPanelMoveTests TutorialBookShapeTests TutorialCurrencyTests TutorialDeletionActsTests TutorialDoorTests
-  TutorialFannedMatrixTests TutorialLibraryActsTests TutorialLookingActsTests TutorialPrivacyChapterTests
-  TutorialStructureActsTests TutorialTakesActsTests TutorialWherePlacesActsTests TutorialWritingActsTests VX1134TagNameInkTests
-  VX1136SuggestionInkTests VX351BookBoxStampsTests VX351HoverWordsTests VX351SpeakerHoverCompositionTests VX351StampGapsTests
-  VersionDoorsTests VocabularySweepTests WingBookMoveDoorTests WingContentsArchivedWordsTests WingDestinationsDeadWingTests
-  WriteTakesPanelTests
+  SearchPickerBrainTests SharedMarkDoorTests ShellChromeTests ShortcutCatalogTests SidebarNoteBoxDoorFacesTests
+  SidebarNoteBoxTakesCellClickTests SidebarRowLeadsTests SidebarSmokeTests SideColumnTests SpreadBookViewTests
+  StatusToastCardsBandTests StatusToastEmptyBandRuleTests TagChipFitTests TagColorDoorTests TagColorFacesTests
+  TagPathHeadingIdentityTests TagSuggestOrderTests TimelineAndReadingsTests TitleQuickfillTests TourClosingCardTests
+  TourEndCardAsideGateTests TourEndCardTests TourEngineTests TourEntryTests TourOfferCardTests TourPoolTuckTests
+  TourScriptTests TourSpotlightTests TrashPoolHonestyTests TrashSurfaceTests TrayPanelMoveTests TutorialBookShapeTests
+  TutorialCurrencyTests TutorialDeletionActsTests TutorialDoorTests TutorialFannedMatrixTests TutorialLibraryActsTests
+  TutorialLookingActsTests TutorialPrivacyChapterTests TutorialStructureActsTests TutorialTakesActsTests
+  TutorialWherePlacesActsTests TutorialWritingActsTests VersionDoorsTests VX1134TagNameInkTests VX1136SuggestionInkTests
+  VX351BookBoxStampsTests VX351HoverWordsTests VX351SpeakerHoverCompositionTests VX351StampGapsTests WingBookMoveDoorTests
+  WingContentsArchivedWordsTests WingDestinationsDeadWingTests WriteTakesPanelTests
 )
 reg=(${reg/#/-only-testing:VariorumTests/})
+# normal:  xcodebuild test-without-building -xctestrun "$X|$XO" -destination 'platform=macOS' \
+#            -resultBundlePath "$W/<leg>.xcresult" "${sel[@]}" 2>&1 | tee "$W/<leg>.log"; print -r -- "xcodebuild exit: ${pipestatus[1]}"
+# then:    ../../Tools/assert-tests-ran "$W/<leg>.xcresult" "$W/<leg>.log" --expect-at-least <N>
 ```
+
+`pins` is the batch's three pin suites: **22 `@Test` declarations** (`LaneReorderTests` 5 · `GatheringRuleGateTests` 14 — its own 8, `NewGatheringQuickPathTests`' 3 and this batch's `NewGatheringLanesListTests`' 3, all extensions of one serialized suite · `TagMatchListOverPageTests` 3); `eightTagsLayOutInsideTheSheetAtItsNarrowest(voice:)` is one test of two cases. `words` is the seven wording sweeps the traps list (owed: the batch moved user-facing words — the row menus' "Move Up"/"Move Down" on two new renderers, the grip's hover on New Gathering's rows, the drag type's description "Variorum list row", and the quick path's sentence retired): **37**. `reg` is every top-level suite type of the test files that read a type this batch changed — the first session's derivation (`BookSettingsSheet`, `BookSettingsModel`, `MintGatheringSheet`, `RuleEditorModel`, `GatheringLaneEdits`, `BookLanesCopy`, `ReorderLine…`, `DragTitleChip`, `ChipDragSource`, `TagInlineField`, `PostDetailView(`, `MastheadTagCluster`, `MastheadGeometry`, `BookView(`, `BookCardTagsModel`, …) ∪ batch 2's book set ∪ the chrome lints (`ShellChromeTests ChromeLineLimitTests ChromeMenuRowSizeTests NoLiteralColourTests`) ∪ the tag field's (`CaptureTagDoorsTests TagSuggestOrderTests MastheadTagsObservationTests`) ∪ `TutorialWalkTests.swift`'s eleven types and `TutorialCurrencyTests` — **plus**, for A-1232-14, every type whose file mounts `ShelfView(` or reads the hint's oracle (`BookcaseCensusMenuTests BookcaseCensusOverlayTests BookcaseHintYieldsTests BookcaseMastheadPopoverTests BookcaseQuickEntryPlacementTests BookcaseRowFreezeTests StatusToastCardsBandTests StatusToastEmptyBandRuleTests TourOfferCardTests`; the env-gated capture rigs among them left out) — **minus** the pins' `GatheringRuleGateTests` and the seven `words` (each runs in its own leg): **273 types, 1,532 `@Test` declarations** (the first session's array held 272 types, not the 270 it said; re-derived and re-counted here). Every name was checked to be a TOP-LEVEL type declared in the test target, none nested (no indented `@Suite` in any selected file), none an `XCTestCase`. Skipped by their own trait: `BlockHistoryCommitsCaptureTests`' 2 (a disabled capture harness). Known issues: `IndexTierMetricsTests`' standing four.
+
+**4. The legs, in order** (OLD first, so a surprise on the old tree stops the window early). No leg takes the screen's front: every one is the normal host.
+
+| Leg | Products · selection · knobs · `--expect-at-least` | Predicted, before it runs | Min |
+|---|---|---|---|
+| **O1** — the pins, RED ON OLD | `XO` · `pins` · — · 22 | "✘ Test run with 22 tests in 3 suites failed after … with 8 issues"; `assert-tests-ran` exits 1 (RED). **Exactly these 7 tests fail** (each at its first claim): `LaneReorderTests.aLaneHeldOverAGapLightsOneLineCentredInThatGap` (1 — "each lane row stands as a drop target naming the gap before it") · `LaneReorderTests.aDropWritesTheWholeSetInItsNewOrder` (1 — "the end zone stands under the last lane") · `GatheringRuleGateTests.theMintedLanesFollowTheListAfterAReorder` (1 — "the chip on lists one row per lane") · `GatheringRuleGateTests.eightTagsLayOutInsideTheSheetAtItsNarrowest(voice:)` (2 — one per voice, "eight lanes, eight rows listed") · `TagMatchListOverPageTests.inANotesMastheadInWriteTheMatchesDrawOverThePage`, `.inANotesMastheadInTakesTheMatchesDrawOverTheBoard`, `.onABookCardTheMatchesDrawOverTheCardsBelow` (1 each — `share >= 0.02`; each `VX-1225 LIST` line reading "differing 0 of N" or a handful, share ≈ 0.000). GREEN: `LaneReorderTests`' three pure and declaration tests, `GatheringRuleGateTests`' other twelve (the gate's, the quick path's, `theChipOffListsNothingAndMintsNoLane`). **A pin GREEN here is HOLLOW: recorded, never "fixed"** | ≈ 2 |
+| **F1** — the pins, GREEN ON FIXED | `X` · `pins` · — · 22 | "✔ Test run with 22 tests in 3 suites passed"; six `VX-1274 LINE` lines (row 0 over gaps 2, 3, 4; row 2 over gaps 0, 1, 4), each `midY` within 1.5 pt of its `seat`, `h 2.0`; two `VX-1275 EIGHT` lines, every row `16…464` in a 480-pt sheet; three `VX-1225 LIST` lines, share well over 0.02 (the list's ground, border and words — a reading). **The Write arm is the one risk said in advance:** if it alone reads ≈ 0 here while Takes and the card read the list, `cacheDisplay` is drawing the editor's AppKit view after the SwiftUI layer — a harness fact for the walk (F1) to settle, not a product verdict | ≈ 2 |
+| **W** — the wording sweeps, FIXED | `X` · `words` · — · 37 | "✔ Test run with 37 tests in 7 suites passed" — no retired phrase, sentence case | ≈ 1 |
+| **F2** — every suite that reads a file this batch changed, FIXED | `X` · `reg` · — · 1500 | "Test run with 1532 tests in 273 suites passed after ≈ 1,050 s with 4 known issues" (`IndexTierMetricsTests`' standing four); no failure; `skipped:` `BlockHistoryCommitsCaptureTests`' two. Watched in it: `MastheadLayoutTests` (the field now slides in Debug; its reads wait for the masthead's reports to go quiet), `BookcaseHintYieldsTests` (the hint now fades in; its reads are frames, after a settle), `CapabilityRegistryTests` (the two new renderers' union), `DragTypeDeclarationTests` (the new type) | ≈ 18 |
+
+**5. Order and length:** O1, F1, W, F2 — ≈ 23 minutes of legs, ≈ 28 with the checks. **QUIET preferred** for O1 and F1 (pixel reads of a drawn window; mounted sheets) and for F2 (book suites post real pointer events); W needs none. After the last leg: `Tools/stage release --who vx-1232` only if the GO makes the look a separate claim.
+
+**6. After the window (no stage):** the throwaway worktree removed (`git worktree remove --force ~/dev/variorum-vx-1232-b3-old`; the OLD products in `DerivedData/vx1232-b3-old` KEPT for the walk's old rows); every leg's own line written into this record against its prediction; `App/Variorum/DerivedData/vx1232-b3-full/` deleted (the first session's scratch copies — no longer needed).
 
 ## THE WALK CHECKLIST (for the look on the Debug app; written for a driver who has never seen this code)
 
-**The rules are THE LOOK's** (the plan, binding). The app: FIXED `App/Variorum/DerivedData/vx1232-b3/Build/Products/Debug/Variorum.app` (every row); OLD `…/vx1232-b3-old/…` for the optional before-rows. Captures only under `App/Variorum/DerivedData/vx1232-b3-screens/`. `words-guard` before any capture that could include Settings. A drag, every time: the press at the row's centre (read from a still first), small steps with waits, a capture WHILE HELD over each target, then the release and a capture after.
+**The rules are THE LOOK's** (the plan file, binding): the window's claim held under `vx-1232`; `Tools/WalkKit/README.md` read first (the osascript recipe, "Pitfalls met", the VisualWalk section, the drag-walk facts); the grants checked (Accessibility and Screen Recording — either false ⇒ the look is HELD); zero instances by path before every launch and after every quit; the quit is the quit Apple Event to YOUR pid; `Tools/WalkKit/guard.sh --author` before every act (her app or her hands ⇒ stop, final); the app signed out, Resume Sync never pressed, no Castle or posture change; never an `mcp__variorum__*` call; every key through `Tools/WalkKit/keys.sh`; the pointer by `cliclick`; `words-guard` before any capture that could include Settings.
 
-| Row | Dressing | The gesture | What the captures must let the orchestrator read |
+**The apps:** FIXED `App/Variorum/DerivedData/vx1232-b3/Build/Products/Debug/Variorum.app` (every row); OLD `App/Variorum/DerivedData/vx1232-b3-old/Build/Products/Debug/Variorum.app` (the optional `…o` rows only, one app at a time). **Captures** only under `App/Variorum/DerivedData/vx1232-b3-screens/`, each file named for its row (`S1a-held.png`, …); stills by `walk-cap`, motion by a screen recording of the window's rect, raw and uncut.
+
+**Every drag, the same way** (batch 2's look learned that a press with no hover before it may never become a drag): read the row's centre from a still first; move the pointer onto the row (`cliclick m:`) and wait 1 s (the hover move — the drag's chip is drawn where the pointer last hovered); press (`dd:`); move in small steps (`dm:`, 10–20 pt, 0.1 s apart) to the target; wait 1 s; capture WHILE HELD; then the next target or the release (`du:`) and a capture 1 s after it.
+
+**The dressing in the dev store** (the agents' to make, through the app's own doors; say in the report what was made): **"this week"** — a gathering with five lanes, monday · tuesday · wednesday · thursday · friday (batch 2's look used it; if it holds fewer than four lanes, add some with its settings sheet's "+ add lane"). **Tags for New Gathering:** at least eight in the Home wing, one or two with long names (the store has the `week/…` days, "harbour", "husk-tag", "sherlock holmes", "vx980walk"; make what is missing by typing it into a note's ＃ field). **A note with no tags** (the field stays open on its first click) and a note with tags; a **book with three or more notes** whose Outline shows cards (garden log, harbour review).
+
+| Row | Dressing / place | The gesture | What the captures must let the orchestrator read |
 |---|---|---|---|
-| **S1** — Gathering Settings ▸ Lanes, the drag | "this week" (five lanes) — its Gathering Settings (the book's masthead gear, or its Bookcase row's Book Settings…) | (a) lane 1's row (its grip or its name) held over lane 4's row; (b) held over lane 2's row (its own next row); (c) held under the last lane (the end zone, just under its row); then dropped there; a capture mid-drag showing the drag's image | (a) a 2-pt line centred in the gap ABOVE lane 4, nothing else lit; (b) NOTHING lit; (c) a line just under the last lane; after the drop the lane stands last; the image is a small chip of the lane's name at the pointer, not the row |
-| **S2** — the twins | as S1 | right-click the first lane's row; then the last's; then a middle one — choose Move Down | the first lane's menu offers Move Down only, the last's Move Up only, a middle one both; Move Down moves it one place |
-| **S1t** — Terminal voice | as S1 | S1(a) held, in Terminal (⌘K "Use Terminal Voice"), then Study restored | the same line in Terminal |
-| **N1** — New Gathering, two tags | the Bookcase's "Create Gathering…" (the New Book sheet's gathering door) | pick two tags in the rule; press "a lane for each tag: off" | the chip reads on; two rows under it, the order picked, no sentence |
-| **N2** — four tags | as N1 | four tags, one long name among them (e.g. "sherlock holmes"); the chip on; drag the first lane's row under the last (held, then dropped) | every name whole in its row (a long one wraps or ends "…" inside the row), nothing past the sheet's side; held: a line under the last row; after: the first lane stands last |
-| **N3** — eight tags | as N1 | eight tags; the chip on; scroll the lanes list if it scrolls | the rows inside the sheet; the list scrolls past about nine rows (eight may fit) |
-| **N4** — Create, then the order | after N2's drag | Create; open the new gathering's Gathering Settings | its Lanes in the order the list showed |
-| **N1t** — Terminal voice | as N2 | N2's list in Terminal, then Study restored | the same rows in Terminal |
-| **F1** — the tag field in a note's header, Write | any note (one with no tags keeps the field open) | press the masthead's ＃; type one letter that matches several tags (the INV walk used "h") | the whole list of matches drawn OVER the divider and the page (the OLD app shows only its top edge) |
-| **F2** — the same in Takes | as F1, ⌘2 | as F1 | the same, over the board |
-| **F3** — a book card | a book or gathering whose Outline shows tags (the masthead's tags switch on "all tags"); a card with cards under it | press a card's "+"; type the letter | the list drawn over the card's foot and the cards below, not cut at the card's edge |
-| **F1o / F3o** — optional, OLD | as F1 / F3 | as F1 / F3 on the OLD app | the before: the list cut |
+| **S1a** — Gathering Settings ▸ Lanes, the line in a gap | "this week" ▸ its settings sheet (the Bookcase row's right-click, the item ending "Settings…"; the sheet's title reads "Gathering Settings"); the Lanes section, five rows | the first lane's row (monday — its grip "⠿" or its words, not edit… or remove) → held over the FOURTH row (thursday) | `S1a-held.png`: a 2-pt line in the ring's colour in the gap ABOVE thursday, centred between wednesday and thursday, as wide as the rows, nothing else lit; at the pointer a small chip reading "monday", not the whole row |
+| **S1b** — its own two gaps light nothing | continuing S1a, not released | held over monday's own row; then held over the SECOND row (tuesday) | `S1b-own.png`, `S1b-next.png`: NO line in either |
+| **S1c** — the end zone, then the drop | continuing, not released | held just under the last row (friday) — the end zone, the 16-pt band under it; then released there | `S1c-held.png`: a line just under friday; `S1c-after.png` (1 s after): monday stands last, the rest in order; the gathering's page shows the lanes in that order (`S1c-page.png`, the sheet closed) |
+| **S2** — the twins | as S1, after S1c | right-click the first row; capture; Esc. Right-click the last row; capture; Esc. Right-click a middle row; choose "Move Down" | `S2-first.png`: the menu offers "Move Down" only; `S2-last.png`: "Move Up" only; `S2-middle.png`: both; `S2-after.png`: that lane one place down. (Restore monday first if wanted — the dev store's content is yours.) |
+| **S1t** — Terminal | as S1a | the voice to Terminal (⌘K, "Use Terminal Voice"); S1a's hold again; capture; release where it lights nothing; the voice back to Study (⌘K, "Use Study Voice") | `S1t-held.png`: the same line in Terminal's ring colour; the voice restored (a still after) |
+| **N1** — New Gathering, two tags | the Bookcase masthead's "+ New Book" ▸ "Create Gathering…" | in the rule, "+ tag" twice (two tags, e.g. week/monday and harbour); press the chip "a lane for each tag: off" | `N1-off.png` before the press: the chip alone, NO rows listed; `N1-on.png` after: the chip reads "a lane for each tag: on" and two rows under it, in the order picked, each a grip and the tag's name in its colour; no sentence ending "in the order picked" anywhere |
+| **N2** — four tags, a long name, the drag | as N1, Cancel and reopen, or add two more | four tags, "sherlock holmes" among them; the chip on; the first row held over the third (S1a's shape); then held under the last row (the end zone); released there | `N2-list.png`: every name whole inside its row (a long one wraps to a second line, or ends "…" inside the row), nothing past the sheet's right edge; `N2-gap.png`: the line above the third row; `N2-end.png`: a line under the last row — and over the FIRST row's gap (a second drag, the last row held over the first) the line drawn whole, not half (`N2-top.png`); `N2-after.png`: the first lane now last |
+| **N3** — eight tags | as N1 | eight tags, two or more with long names; the chip on; scroll the lanes list if it scrolls | `N3-list.png`: eight rows inside the sheet's width; the list stands about 240 pt tall at most — with eight rows it may just fit, else it scrolls (`N3-scrolled.png`) |
+| **N4** — Create, and the order | after N2's drop (four tags, the first moved last) | type a name; Create; open the new gathering's settings sheet | `N4-lanes.png`: its Lanes in the order N2's list showed (the first-picked lane last), and the new gathering's page in that order |
+| **N1t** — Terminal | as N2 | N2's list in Terminal (⌘K as in S1t), a hold over a gap captured; Study restored | `N1t-held.png`: the same rows and line in Terminal |
+| **F1** — the tag field in a note's header, Write | a note with NO tags, opened in Write (⌘1) | press the masthead's "＃" (or ⌘⇧I); type `h` (`keys.sh`) — a letter several tags start with; capture 1 s after; then Esc | `F1-open.png`: the whole list of matches drawn OVER the masthead's divider and the page — every row readable; on OLD only its top edge shows (INV-1225's picture) |
+| **F1m** — the field's slide-in (A-1232-14) | as F1, the field closed | a screen recording of the masthead's row two (2 s), during which "＃" is pressed | `F1m.mov`: the field slides in from the right and fades in over about 0.18 s; on OLD it appears at once |
+| **F2** — the same in Takes | as F1, ⌘2 | as F1 | `F2-open.png`: the list over the Takes board, whole |
+| **F1t / F2t** — Terminal, if minutes allow | as F1 / F2 | as F1 / F2 in Terminal; Study restored | the same, in Terminal |
+| **F3** — a book card | a book with three or more notes, Outline; its tags switch (the masthead chip "tags: …") set to "All tags" (it then reads "tags: all"); a card with cards under it | press that card's "+" (in its header, after its pills); type `h`; capture 1 s after; Esc | `F3-open.png`: the list drawn over the card's foot and the cards below — not cut at the card's rounded edge |
+| **F3t** — Terminal, if minutes allow | as F3 | as F3 in Terminal; Study restored | the same, in Terminal |
+| **H1** — optional: the Bookcase foot's hint (A-1232-14) | the Bookcase; any act that puts a receipt on the bottom line (e.g. star then unstar a book from its row's menu) | a screen recording of the bottom bar's right end while the receipt line fades and "⌘J today · ⌘N new note" comes back | `H1.mov`: the hint fades in after the line has gone (≈ 0.18 s delay, ≈ 0.18 s fade); on OLD it appears at once |
+| **W4t′** — batch 2's re-take (the coordinator's row) | "this week" ▸ List, the Terminal voice (⌘K as in S1t); "monday" clicked in the navigator so monday's rows lead the List | a monday row: the hover move, pressed, moved in steps onto a tuesday row and HELD there two seconds; a still WHILE HELD; then moved off onto the empty band under the toolbar; released there; Study restored | `W4tp-held.png`: the line under the "tuesday" heading and every tuesday row outlined, as batch 2's Study stills showed; `W4tp-off.png`; `W4tp-after.png`: nothing moved (monday's row still under monday) |
+| **F1o / F3o / S1o / N1o** — optional, OLD | as F1 / F3 / S1a / N1 on the OLD app | the same gestures | the befores: F — the list cut (only its top edge, or cut at the card); S — the old drag: no line, the whole row as the image; N — one sentence cut at the sheet's edge |
+
+**Every new user-facing string, word for word** (for the orchestrator's read of the stills): "Move Up", "Move Down" (the registry's verbs, on the two lists' row menus); "Drag to put this lane in another place" (the grip's hover, now on New Gathering's rows too); a New Gathering row's hover is its tag's path ("#week/monday" — her words); "Variorum list row" (the drag type's description in the bundle — the system may show it in a drag's kind). Retired: "‹names› — in the order picked".
 
 ## FOR THE ORCHESTRATOR
 
-1. **A third site of VX-1225's shape, not edited:** `Features/Shelf/ShelfView.swift`, the Bookcase foot's "⌘J today · ⌘N new note" hint — `.transition(.asymmetric(insertion: .opacity…))` then a DEBUG `.onGeometryChange` (VX-409's oracle). Debug-only, and only its delayed fade-in at stake. The Bookcase foot is not a surface this batch names; a one-line move if you rule it in (here, batch 5, or a ticket), after 4c's measurement says whether a transition is lost the same way.
+1. **A-1232-14 came to "the trait is lost": the third site IS edited** (`9ed7cc785`) — `Features/Shelf/ShelfView.swift`'s foot hint and `Features/Tags/MastheadTagCluster.swift`'s field, each with the probe's line as its evidence ("THE TRAIT PROBE — MEASURED"). No hosted pin can see whether SwiftUI ran a transition on a real view; the walk's F1m and H1 recordings are the only live evidence, and both are worth reading (a Debug build has not shown either animation for as long as the read sat outside). `BookcaseHintYieldsTests` and the other suites that mount `ShelfView` joined the regression leg for it.
 2. **The reorder targets are whole rows naming the gap BEFORE them** (the brief's road — R19's chapters, an end zone). The Open list (VX-424) later moved to row HALVES (upper half: before; lower half: after), which lights the nearest gap; that would be the refinement if her walk finds a row's lower half lighting the gap above it odd. Not built; a line for VX-1286 if it shows.
 3. **A string payload retired:** the old lane drag's `"book-lane:N"` `String` is replaced by a declared custom type (`io.lduarte.variorum.reorder-row`, one new `UTExportedTypeDeclarations` entry). The book page's own note drags still carry `String` payloads (`postDragPayload`) — batch 4's inventory may want the same look at whether a text field takes them.
 4. **Canon (the closeout's):** SurfaceContracts "Lanes in a gathering" — "the ordered rows … drag to reorder" becomes the lit line in the gap and the end zone, with Move Up / Move Down on each row's right-click; the New Gathering quick path's "in the order picked" becomes the listed, reorderable lanes (P-1232-B3-1), the chip off listing nothing.
-5. **Builds:** the fixed tree is `DerivedData/vx1232-b3` (packages cloned from `vx1232-b2f`, `workspace-state.json` repointed; no build database cloned). Nothing has compiled; the first build after QUIET OFF will surface whatever the uncompiled pieces need (each fix its own commit).
+5. **Builds:** FIXED `DerivedData/vx1232-b3` built at the code of `9ed7cc785` (`bft-fixed-2`, SUCCEEDED 07:43); the final build at the code of `cf0c29a35` and the OLD tree's build wait for QUIET OFF (the old worktree and its DerivedData are made and checked — WINDOW PLAN §1). Each is a plain incremental `build-for-testing`; nothing else waits on them but the binary checks and READY.
+6. **A miscount corrected:** the first session's regression array held 272 types, not 270; re-derived with A-1232-14's additions and the pins' and sweeps' own legs taken out, it is 273 types, 1,532 `@Test` declarations.
+7. **One walk row added at the coordinator's word:** W4t′ (batch 2's Terminal re-take of the List's drop line).
