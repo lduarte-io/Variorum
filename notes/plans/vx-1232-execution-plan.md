@@ -655,6 +655,23 @@ Phase B's fix list on this run's ground firms up to suspects 2, 3, 4, 5 (both ha
 
 ---
 
+### BATCH 4 — PHASE B BRIEF (the sweep's fixes; a fresh implementer, spawned when a walk driver's seat frees)
+
+**You are the implementer of the sweep's fixes.** One acceptance unit: every drag on THIS RUN'S surfaces lights only where its drop acts, exactly where the thing will land. The verdicts are in: the plan's "BATCH 4 — LEG A, READ" (suspects 2, 3, 4, 5 confirmed on stills) and, by the time you read this, the legs D/B and C readings beside it (suspect 6, and suspect 1's laned case). A-1232-16 rules scope: fix (a)'s six suspects with ONE mechanic; the payload type (b) only if leg E showed the hazard; the pointer badge (c) is NOT changed; other efforts' and nobody's surfaces (d, e) are not edited.
+
+**Required reading, in this order:** CLAUDE.md and its loaded canon · this plan: ARCHITECT'S RULINGS (A-1232-16 whole), THE FENCE, ENVIRONMENT TRAPS, "BATCH 4 — LEG A, READ" and the later leg readings, and this brief · `notes/plans/vx-1232/batch-4-drag-sweep.md` (THE INVENTORY's rows for S1–S10b with their file:line) · the walk reports (`batch-4-look-a.md`, `-b.md`) · batch 2's record (the `LaneDropTarget` seats, `ChapterDropLineTests`, `ListLaneRowDropTests` — your mechanic and your pin patterns) · the code: `BookView.swift`'s note-row and chapter-heading drops and the two end zones, `BookPanelView.swift:583-596`, `BookStructureModel.acceptDrop` and `BookDrag`.
+
+**The fixes, each its own commit with its pin (red on the tree before it):**
+1. **Suspect 2 (the page's note rows light no-op slots):** a row's drop target lights only where the drop would CHANGE the order — never the dragged note's own slot pair; `dropLights` learns the in-flight note and the slot arithmetic (the pure rule pinned headless, the lit states pinned as `LaneDropLineTests` pins lanes). Hand order only; a laned gathering's rows follow leg C's verdict.
+2. **Suspect 3 (a chapter over cards):** a CHAPTER in flight over a run of cards lights the chapter BOUNDARY it will land at (the `LineSeat` boundary form batch 2 built for headings), never a card's top.
+3. **Suspect 4 (a heading lights for itself):** a heading's target refuses its own no-op (itself; the boundary that equals its current place).
+4. **Suspect 5a (the end zones' sibling bar):** both chapter end zones draw the overlay line the headings use — no sibling row, no layout push.
+5. **Suspect 5b (a note on the chapter end zone acts unlit):** give the note case an honest lit target that says what the drop does, and make the drop match the light — the landing itself (unfiled at the end) stays as it is unless the walk's reading says it contradicts a ruled line; if you find it does, STOP and return rather than change a landing.
+6. **Suspect 6 (the Book Panel's rows):** the Panel's note-over-chapter-row case takes the under-the-name seat (VX-1228's class); its every-row top line obeys the false-offer rule; an end zone if the walk's reading says one is owed.
+7. **(b) only if leg E confirmed the hazard:** the book page's note drags take a declared type (`BookDrag` payloads; the reorder row's precedent) so a stray drop cannot type into an editor or mint a scrap; every reader updated; the lanes' and List's accept roads unchanged.
+**Builds free; write a piece, BUILD it, then the next. The WINDOW PLAN:** old tree by the traps' recipe (`DerivedData/vx1232-b4`, `-b4-old`); the pins red-on-old by name; the fixed pins; `LaneDropLineTests`, `ChapterDropLineTests`, `ListLaneRowDropTests`, `LanePlusFlashTests` at 15 presses, `MintArrivalScrollTests`, `BookOutlineCostTests` and the full regression set of suites reading the changed files; the wording sweeps only if a word moved. End READY with the window plan and a walk checklist of the changed drags (the drivers re-walk only what changed).
+**Not yours:** any surface outside THE FENCE; the pointer's badge; `Operations/`; the landings' semantics. Watch your context; return PARTIAL at ~350k with the rest listed.
+
 ### BATCH 5 BRIEF — the small ones (VX-1271 · VX-1269 · VX-1272 · VX-1273 · VX-1185 · VX-1196 · VX-1231)
 
 **You are the batch's implementer.** Seven small members; pin-before-fix binds each bug-class one. Take them in this order and commit each alone (`Part of VX-<member>`).
