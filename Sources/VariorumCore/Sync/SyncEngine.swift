@@ -508,8 +508,8 @@ public struct SyncEngine: Sendable {
     /// (sorted by `precedesInDrain`) that are a DELETE — tombstoned with no
     /// fold pointer — and that a LIVE `tag` row of the same `(wing_id, path)`
     /// FOLLOWS later in the batch: her delete of a path she made again before
-    /// this push. Each is cut into a chunk of its own end (`drainChunks`),
-    /// and if the server does not accept it — rejected or deferred — the
+    /// this push. Each ends its chunk (`drainChunks`), and if the server
+    /// does not accept it — rejected or deferred — the
     /// drain iteration ends before the recreation is sent; the merged
     /// tombstone keeps its `created_at`, so it re-sorts to the same place and
     /// re-leads the next iteration. A retirement carries a pointer and never

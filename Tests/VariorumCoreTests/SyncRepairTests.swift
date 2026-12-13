@@ -150,7 +150,7 @@ struct SyncRepairTests {
             if earlierCopyHasTheSmallerID {
                 try theNoteWearsTheKeeperOnce()
             } else {
-                // R4, the crossed dedupe (the VX-1151 session 3a record): the
+                // R4, the crossed dedupe: the
                 // keeper's application holds the larger id, so A's arrival
                 // leg tombstones B's application (the keeper is already worn
                 // here) while B's pure-duplicate rule tombstones A's (the
