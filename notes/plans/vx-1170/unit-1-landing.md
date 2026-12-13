@@ -2,7 +2,7 @@
 
 ## SECOND SESSION (pieces A–F of the plan's "UNIT 1, SECOND SESSION BRIEF"; a fresh implementer, 2026-12-13)
 
-**NOT DONE (first line, kept current):** window 2 has not run — the first bad commit inside `6a04dc044..05fae59aa` is not yet named; the three bracket trees are BUILT and the WINDOW PLAN is final (READY returned); the mechanism (C) is traced in code but not measured; what her hands would see (D), the PROPOSAL (E) and the fix, its pin and the look (F) not started. No product or test file changed.
+**NOT DONE (first line, kept current):** window 2 RAN and names the first bad commit (the rail glide, `bbf867206`; WINDOW 2, READ); the mechanism (C) is measured at its first hop (the glide's animation) but not yet traced pass by pass; what her hands would see (D), the PROPOSAL (E) and the fix, its pin and the look (F) not started. No product or test file changed.
 
 Evidence classes as below: **MEASURED** · **TRACED** · **READING** · **PENDING**. **Runs I started that are still alive:** none. **The throwaway worktree:** `~/dev/variorum-vx-1170-bisect` removed (`git worktree remove`) after the third build; the probe was placed in its ignored scratchpad only for the length of each build and removed after each (the porcelain empty before and after every build). **Reverts in flight:** none.
 
@@ -12,7 +12,7 @@ Evidence classes as below: **MEASURED** · **TRACED** · **READING** · **PENDIN
 |---|---|---|
 | R | Required reading: CLAUDE.md and its canon; the plan whole; the first session's record whole; `SessionResiliencyProtocol`; TEXTKIT2_NOTES in full; the glide's diff (`8225e8fc8..bbf867206`) and `TakesRailGlide.swift`; `TakesArticleScroll`'s step, report road and in-storm re-aim; `TakesBoardView`'s row report and spend | IN PROGRESS — still to read: VX-982's record sections, VX-770's, `inv-vx-701.md` §9.3–9.4, SurfaceContracts' Takes line, `TakesExpansionMemoryTests.swift`, the glide's pins |
 | A | Housekeeping | DONE — `vx1170-u1-1-a5fbc6151` (the archive-built tree) deleted first, then `vx1170-u1-7-e644314d8` and `vx1170-u1-8-d613d3f39`; `vx1170-u1-9-6a04dc044` (green reference) and `vx1170-u1-11-05fae59aa` kept until window 2 is read; `~/dev/variorum-vx-1170-archive-tree` confirmed gone; the bisect worktree was absent (removed by the first session) and is re-created for this session's builds |
-| B | The bracket: range listed, trees chosen, built one at a time; WINDOW PLAN; READY | DONE (this commit) — all three trees built (no build failed, the lockfile untouched); the WINDOW PLAN below is final; READY returned. Window 2 itself is PENDING the GO |
+| B | The bracket: range listed, trees chosen, built one at a time; WINDOW PLAN; READY; window 2 | DONE — all three trees built; READY returned; window 2 run 05:28–05:35 (WINDOW 2, READ): `8225e8fc8` GREEN ×3, `bbf867206` RED ×3, COND-3 not needed; the stage released |
 | C | The mechanism on the named commit (the probe on the last good and the first bad tree) | NOT STARTED — the probe's session-2 text is written (`probes/ZZVX1170U1S2PassProbeTests.swift.txt`) and compiles into every bracket product |
 | D | What her hands would see | NOT STARTED |
 | E | PROPOSAL | NOT STARTED |
@@ -63,6 +63,24 @@ If `8225e8fc8` does not compile it is recorded and `dfcbd9b8a` takes its place (
 5. **Forced or reverted legs:** none reverted (nothing is built after the bisect until the ruling). The one FORCED arm is the probe's `p25toP35RM` (Reduce Motion set on the probe's hosting root through `_accessibilityReduceMotion`, the settable twin of the value the board reads) — predicted GREEN on w2-2 if the glide's animation is the mechanism, and a no-op on w2-1.
 6. **Minutes, honestly** (each arm leg ≈ 1 minute wall — window 1's 35-s runs; each probe leg ≈ 1 minute — three cases of about 3–9 s each plus the host): A1, A2 = 2; the boundary's four relaunches = 4; PRB-1, PRB-2 = 2; my checks and polling ≈ 3 → **11 minutes**, plus up to 5 if COND-3 runs → **at most 16 minutes**. Expected executed per leg: 2 for every arm leg, 1 test (3 cases) for each probe leg.
 7. **At the end:** zero instances by path; `git status --porcelain` empty; the new `.ips` count; Problem Reporter; the Debug defaults key count as at the start; `Tools/stage release --who vx-1170`; the result lines in the traps' form, every failing test named.
+
+### WINDOW 2, READ (claim `vx-1170`, 05:28:32 → released 05:35:23 on 2026-12-13, the coordinator's GO for 25 minutes; the normal host; QUIET — the other effort's build (PID 64289) had already ended at the claim, the 1-minute load 5.86 at A1's start, 2.86–3.83 by the probe legs)
+
+Zero instances at every leg's start and end; zero `Variorum-*.ips`; no Problem Reporter; no restart in any leg; the Debug defaults at 1,389 keys before and after; `git status --porcelain` empty at the release. Red logs kept in `~/dev/variorum/App/Variorum/DerivedData/vx1170-evidence/u1-w2-A2*.log`.
+
+| Leg | Tree | The run's own line | Executed / expected | Failing | P25toP35 · P23toP33 (aims · hops) |
+|---|---|---|---|---|---|
+| A1 | `8225e8fc8` | "✔ Test run with 2 tests in 1 suite passed after 35.359 seconds." | 2 / 2 — GREEN | none | 9 · 0 · 9 · 0 |
+| A2 | `bbf867206` | "✘ Test run with 2 tests in 1 suite failed after 35.530 seconds with 2 issues." | 2 / 2 — RED | `theWalksNoteLandsOnceAndStays(_:)` cases `w2MarginGridP25toP35` and `w2MarginGridP23toP33` | 27 · 1 · 27 · 1 |
+| A1b | `8225e8fc8` | "✔ Test run with 2 tests in 1 suite passed after 35.589 seconds." | 2 / 2 — GREEN | none | 11 · 0 · 9 · 0 |
+| A1c | `8225e8fc8` | "✔ Test run with 2 tests in 1 suite passed after 35.322 seconds." | 2 / 2 — GREEN | none | 9 · 0 · 9 · 0 |
+| A2b | `bbf867206` | "✘ Test run with 2 tests in 1 suite failed after 35.539 seconds with 1 issue." | 2 / 2 — RED | case `w2MarginGridP25toP35` | 27 · 1 · 26 · 0 |
+| A2c | `bbf867206` | "✘ Test run with 2 tests in 1 suite failed after 35.584 seconds with 2 issues." | 2 / 2 — RED | cases `w2MarginGridP25toP35` and `w2MarginGridP23toP33` | 27 · 1 · 27 · 1 |
+| COND-3 | `12ab7cea2` | NOT RUN — A1 and A2 disagree, so the boundary is decided | — | — | — |
+| PRB1 | `8225e8fc8` + probe | "✔ Test run with 1 test in 1 suite passed after 13.342 seconds." | 1 / 1 (three cases) | none | `p25toP35` 9 · 0 · `p23toP33` 9 · 0 · `p25toP35RM` 9 · 0 |
+| PRB2 | `bbf867206` + probe | "✔ Test run with 1 test in 1 suite passed after 13.706 seconds." | 1 / 1 (three cases) | none | `p25toP35` 27 · 1 (glide peak 133.0, 232 draws) · `p23toP33` 27 · 1 (peak 133.0, 218 draws) · `p25toP35RM` **9 · 0** (glide peak 0.0) |
+
+**The step table (MEASURED, windows 1 and 2):** `e644314d8` GREEN · `d613d3f39` GREEN · `6a04dc044` GREEN ×3 · **`8225e8fc8` GREEN ×3** · `f62f16aef`, `966c366b9`, `e8f6707a6` do not compile (`966c366b9` MEASURED; the other two READING — the same new file before its compile fix) · **`bbf867206` RED ×3** · the tip `05fae59aa` RED ×3. **The first bad commit is VX-982 batch 4's rail glide** — `f62f16aef..bbf867206`, one change that first compiles at `bbf867206` (`TakesRailGlide.swift` new; `TakesBoardView.swift`'s two measure readers routed through `TakesRailGlideColumn`). Nothing else sits in that range. The landing's files are byte-identical between `bbf867206` and the tip (`git diff --stat` empty over `TakesRailGlide.swift`, `TakesBoardView.swift`, `TakesArticleScroll.swift`, `PaneSurface.swift`). **The forced arm decides the mechanism's first hop:** on the glide tree, Reduce Motion alone (the glide's animation taken away, nothing else) brings `p25toP35` back to 9 aims and no hop — so it is the glide's ANIMATION, not the modifier's structure, that spends the pocket.
 
 ### FOR THE ORCHESTRATOR
 
