@@ -156,8 +156,12 @@ struct MastheadTagCluster: View {
                             onDismiss: { fieldOpen = false },
                             uses: uses)
                             .offset(x: -Self.fieldGap)
-                            .transition(.move(edge: .trailing).combined(with: .opacity))
                             .mastheadGeometryProbe(.field, in: geometryProbeSpace)
+                            // The transition stays the OUTERMOST modifier: a
+                            // geometry read applied outside a transition drops
+                            // it (measured on macOS 27 — the field then appears
+                            // with no slide; notes/plans/vx-1232/batch-3-sheets-and-field.md).
+                            .transition(.move(edge: .trailing).combined(with: .opacity))
                     }
                 }
         }

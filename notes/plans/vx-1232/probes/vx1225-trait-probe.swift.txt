@@ -81,7 +81,7 @@ struct ZCase: View {
     renderer.scale = 1
     guard let image = renderer.cgImage,
           let data = image.dataProvider?.data, let bytes = CFDataGetBytePtr(data) else { return "no image" }
-    let x = 25, y = 65
+    let x = 25, y = 55  // inside the 10-pt overhang (50…60), below the mast
     let offset = y * image.bytesPerRow + x * (image.bitsPerPixel / 8)
     let (r, g, b) = (bytes[offset], bytes[offset + 1], bytes[offset + 2])
     let name = r > 200 && g < 80 && b < 80 ? "RED (mast over page)" : (b > 200 && r < 80 ? "BLUE (page over mast)" : "other \(r),\(g),\(b)")
