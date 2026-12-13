@@ -1,10 +1,10 @@
 # VX-1170 UNIT 1 — the margin-grid landing: bisect, mechanism, fix (VX-953)
 
-**NOT DONE (first line, kept current):** no hosted test run, no app launched, no stage claimed; no product or test file changed; the window (piece 3) not run, so no step of the bisect has a verdict; the mechanism (piece 4), the proposal (piece 5), the fix, its pin and the Debug-app look (piece 6) not started. FOR THE ORCHESTRATOR F-1 (below) asks a ruling the window's pre-B1 legs depend on.
+**NOT DONE (first line, kept current):** no hosted test run, no app launched, no stage claimed; no product or test file changed; the window (piece 3) not run, so no step of the bisect has a verdict; the six pre-flip candidates (the fix tree among them) do not build in this repository's history and were skipped (F-2 asks a ruling); the mechanism (piece 4), the proposal (piece 5), the fix, its pin and the Debug-app look (piece 6) not started.
 
 The brief is `notes/plans/vx-1170-takes-compare-follow-ups.md`, UNIT 1 BRIEF (pieces 0–6); S-1…S-5, A-1170-2, A-1170-3 and the ENVIRONMENT TRAPS bind. Evidence classes on every claim: **MEASURED** (a named run or log) · **TRACED** (code or history, read by me) · **READING** (not yet shown) · **PENDING** (a window owes it).
 
-**Runs I started that are still alive:** none. **Reverts in flight:** none (no revert is planned before the ruling). **Probes in the tree:** none yet. **The bisect worktree:** not yet made.
+**Runs I started that are still alive:** the current tree's `build-for-testing` (its own session; `build.done` lands in its products folder at the end). **Reverts in flight:** none (no revert is planned before the ruling). **Probes in the tree:** none yet (piece 0's probe text is written; it goes into the bisect worktree's ignored scratchpad for the tip's build only). **The bisect worktree:** `~/dev/variorum-vx-1170-bisect`, detached, checked out at the tree being built. **Machinery note:** the first build was started with a shell `&` to detach it (the traps forbid that even with a foreground poll); every later start forks inside perl (`exit 0 if fork; POSIX::setsid(); exec`), no shell `&`.
 
 ## LIVE STATUS
 
@@ -13,7 +13,7 @@ The brief is `notes/plans/vx-1170-takes-compare-follow-ups.md`, UNIT 1 BRIEF (pi
 | R | Required reading (CLAUDE.md and its canon; the plan whole; `SessionResiliencyProtocol`; TEXTKIT2_NOTES in full; VX-1261's F-1261-4/-8/-10, A-1261-11/-13 and the VX-953 bisect brief; `vx-1261/unit-2-leftovers.md` both PIECE 3 sections and its window; `inv-vx-701.md` §9 whole; VX-770's FOR A LATER READER, BATCH 1 RECORD, THE W2 CYCLE and the W2 re-walk; SurfaceContracts' Takes line; `TakesExpansionMemoryTests.swift` whole; `TakesArticleScroll`'s landing, the in-storm re-aim and the row reports; `LandingAuthority`'s policy, decision and look; `TakesBoardView`'s landing spend and report roads; `TakesBoardLayout`'s margin-card arithmetic and measured-height sink; `PaneSurface`'s publish and deferred delivery; `Tools/assert-tests-ran --help`). `Tools/WalkKit/README.md` is piece 6's | DONE |
 | 0 | Piece 0 — what a whole run has that a solo launch lacks, from the kept logs | DONE (this commit) — below |
 | 1 | Piece 1 — the candidate set, re-derived and ordered | DONE (this commit) — below |
-| 2 | Piece 2 — every candidate built headless, one at a time | NOT STARTED |
+| 2 | Piece 2 — every candidate built headless, one at a time | IN PROGRESS — the fix tree FAILED to build (F-2, the public history's redaction lines); the five other pre-flip trees not built for the same reason; the five post-flip trees building in order |
 | 3 | Piece 3 — the WINDOW PLAN, then READY | NOT STARTED |
 | 4 | Piece 4 — the mechanism | NOT STARTED |
 | 5 | Piece 5 — PROPOSAL | NOT STARTED |
@@ -77,6 +77,23 @@ Eleven trees to build.
 - B1's own effect (a heavy host → an inert one) is invisible to this bisect: every tree after B1 runs inert, and the two before it run on a refusing host.
 - **What I would do by default (the window plan does it):** run the fix tree's leg as planned, with read-only pre/post checks that the dev store is untouched (the files' sizes, modification times and checksums under the Debug container's `Variorum-dev/`, the Debug defaults domain's key count), and STOP the window at the first change. **What I will NOT do without a ruling:** move or replace the dev store so the old host could open a library (that would recreate a heavy host, but it is a dev-store act with Castle posture at stake and a first-run on an old binary — the architect's and dec11's call).
 
-## PIECE 2 — the builds (NOT STARTED)
+**F-2 — the six pre-flip candidates do not compile in this repository's history (MEASURED for the fix tree; TRACED for the other five).** The publication pass (VX-988, the repository's flip to public on 2026-11-11) rewrote every pre-flip commit, replacing 23 lines in 10 Swift files with `*[removed for publication]*`. Three are in product comments whose `//` went with them (`EditorTextView.swift:756`, `CapabilityRegistry.swift:410`, `CaretPress.swift:8`); the rest are in test files, several in code (stripped tokens and emails in `AuthSessionTests`, a parameter in `KeychainOffMainTests`, a property in `OneRefreshAuthorityTests`, two in `WriteTopAirTests`). The fix tree's build failed on them (below); `git grep` finds the same 23 lines at `3c1b5ede2`, `0440e4a19`, `6e24ac6af`, `51480a73b` and `4478a3647`, so each fails the same way and none was built. The five post-flip trees carry one such line, inside a comment (`WriteTopAirTests.swift:9`), and build. The brief's rule for a tree that does not build is "recorded with its error's first lines and skipped, never patched" — done. Its cost: the bisect cannot reach the fix tree, VX-912 B1, VX-926 U4 or VX-782, and the margin-grid red's first sighting (2026-11-09) sits among them. **The roads, for a ruling:**
+- **(a) Build them from the unfiltered archive clone** (`~/dev/variorum-private-archive`, which holds the record's own pre-flip SHAs — `a5fbc6151` is the fix commit there, checked): `git archive <pre-flip sha>` into a throwaway folder (nothing written into that repository), each product in this unit's ignored `DerivedData`, nothing from it ever committed or pushed. Faithful to what ran on 2026-11-04. CLAUDE.md calls that clone reference only, so this is the orchestrator's call (or hers). **My recommendation, if `e644314d8` (the first post-flip candidate) is red in this window.**
+- **(b) Patch the 23 lines in the throwaway worktree.** The three product lines can become comments with no change to what compiles; the twenty test-file lines need stand-in code invented in test files this arm never runs. The brief forbids it.
+- **(c) Skip them (the brief's rule, the default this window runs).** Then the step table can say at best "the first bad tree is at or before `e644314d8`" when that tree is red.
+
+## PIECE 2 — the builds (IN PROGRESS)
+
+Each tree checked out in the one throwaway worktree `~/dev/variorum-vx-1170-bisect` (`git worktree add --detach`; nothing is ever committed from it), built `build-for-testing -scheme Variorum -destination 'platform=macOS' -configuration Debug -derivedDataPath <its own fresh folder> -disableAutomaticPackageResolution` into `App/Variorum/DerivedData/vx1170-u1-<n>-<sha>/` of THIS worktree (ignored), one at a time, started in its own session and polled; the lockfile checked (`git status --porcelain` in the built tree) before and after. The runner is the scratch `bld.zsh` (its `build.meta` per tree records the start and end, `uptime`, the other builds running, the porcelain and the folder's size). Other efforts were compiling on this Mac throughout (VX-1232's build at the first start; the load 4.7–18.6).
+
+| n | Tree | Result | Products | Lockfile |
+|---|---|---|---|---|
+| 1 | `68a0a8071` | **TEST BUILD FAILED** (exit 65; 03:26:31 → 03:27:30): "EditorTextView.swift:756:19: error: Expected ',' separator", "CapabilityRegistry.swift:410:19: error: Expected ',' separator", "CaretPress.swift:8:11: error: Expected ',' separator" — F-2's redaction lines | removed; the log kept at `App/Variorum/DerivedData/vx1170-u1-evidence/build-1-68a0a8071.log` | unchanged |
+| 2–6 | `3c1b5ede2` · `0440e4a19` · `6e24ac6af` · `51480a73b` · `4478a3647` | NOT BUILT — the same 23 lines (F-2) | — | — |
+| 7 | `e644314d8` | PENDING (building) | | |
+| 8 | `d613d3f39` | NOT STARTED | | |
+| 9 | `6a04dc044` | NOT STARTED | | |
+| 10 | `966c366b9` | NOT STARTED | | |
+| 11 | `05fae59aa` (+ the probe) | NOT STARTED | | |
 
 ## PIECE 3 — the WINDOW PLAN (NOT STARTED)
