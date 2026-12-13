@@ -223,4 +223,29 @@ struct RemoveReleaseDoorTests {
             }.isEmpty)
         }
     }
+
+    /// A rule term naming a copy a sync fold RETIRED reads as its survivor
+    /// (VX-1186): the honest door offers the survivor the note wears. The
+    /// copy's row is retired raw, as a fold leaves it.
+    @Test func aGatheringNamingARetiredCopyOffersItsSurvivor() async throws {
+        try await withRemoveWorld { session, db in
+            let ops = session.operations
+            let walk = try ops.createTag(name: "walk")
+            let copy = try ops.createTag(name: "walk-copy")
+            let gathering = try ops.createReading(
+                name: "Walks", kind: .gathering, querySpec: try RuleGrammar.encode(.tag(copy.id)))
+            let note = try ops.createPost(title: "n")
+            _ = try ops.applyTag(walk.id, toPost: note.id)
+            try await db.write { db in
+                try db.execute(
+                    sql: "UPDATE tag SET deleted_at = ?, folded_into = ? WHERE id = ?",
+                    arguments: ["2026-12-02T00:00:00.000Z", walk.id, copy.id])
+            }
+            let g = try await book(db, gathering.id)
+            let worn = try await db.read {
+                try RemoveFromBookDoor.wornRuleTags($0, postID: note.id, gathering: g)
+            }
+            #expect(worn.map(\.id) == [walk.id], "the door offers the survivor the note wears")
+        }
+    }
 }
