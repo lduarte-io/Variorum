@@ -68,9 +68,15 @@ extension GatheringRuleGateTests {
         }
     }
 
+    /// One turn of the main run loop — synchronous: `RunLoop.run(until:)` is
+    /// unavailable from an async context.
+    private func laneListPump() {
+        RunLoop.main.run(until: Date().addingTimeInterval(0.03))
+    }
+
     private func laneListSettle(until condition: () -> Bool = { false }, turns: Int = 40) async {
         for _ in 0..<turns where !condition() {
-            RunLoop.main.run(until: Date().addingTimeInterval(0.03))
+            laneListPump()
             for _ in 0..<8 { await Task.yield() }
         }
     }
