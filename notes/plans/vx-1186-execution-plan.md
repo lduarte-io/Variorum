@@ -557,11 +557,11 @@ The implementer's record is accepted. Checked, not trusted: the tree clean at `8
 
 #### BATCH 1c RECORD
 
-**NOT DONE (first, by contract): deliverables 4–6 are PENDING.**
+**NOT DONE (first, by contract): deliverable 5 (the whole core package) is PENDING; deliverable 6 is not owed.**
 
 *The implementer's working record (`opus-implementer`, xhigh). Opened before any code. No QUIET window was on at hand-off.*
 
-**LIVE STATUS** (no revert is in flight; no run is in flight. **QUIET is ON** — the coordinator's message, from 07:42 for about 40 minutes: no `swift build`, `swift test` or `xcodebuild` until it is lifted by message. Typed work is committed as WIP meanwhile.)
+**LIVE STATUS** (no revert is in flight; no run is in flight. A QUIET window ran 07:42–08:17; deliverable 4 was typed under it and run after it lifted.)
 
 | # | Deliverable | Status |
 |---|---|---|
@@ -569,7 +569,7 @@ The implementer's record is accepted. Checked, not trusted: the tree clean at `8
 | 1 | AR-5: B1's provisional retirement runs no colour rule; pins for both arms; red-on-old by revert | DONE (`53889b660`; reverts recorded at this commit) — red on the pre-fix tree, green with the fix (88 tests in 14 suites; the soak's default run green); RED with the three hunks reverted and RED with the ride alone reverted |
 | 2 | AR-3: the VX-1334 pins in their own file (the tag-colour road; the confirm pin for a note's title), held as known issues naming VX-1334 | DONE (this commit) — both RED on the tree as it stands (the confirm pin RED: the road is general); held, "2 tests … passed … with 8 known issues" |
 | 3 | AR-2: I5's exclusion in the oracle, its ORACLE doc, its coverage count; teeth shown with rule 1 reverted | DONE (`3cb559e9b`; the teeth recorded at this commit) — the default run green, 0 set aside; batch 1b's 14 red seeds green, 15 set aside; with rule 1 reverted I5 RED on seed 4 (default) and on 64 of 1,000 seeds, restored |
-| 4 | THE BAR: default seeds, then 1–1000, every invariant green, no `withKnownIssue` in the file | IN-PROGRESS — WIP (this commit, typed under QUIET, NOT yet built or run): the file's last `withKnownIssue` and the empty known-red map retired, every invariant a plain expectation, the doc brought to what is true. NEXT, once QUIET lifts: the default run, then 1–1000 |
+| 4 | THE BAR: default seeds, then 1–1000, every invariant green, no `withKnownIssue` in the file | **MET** (`272ea7182`, run at this commit) — the default run and seeds 1–1000 green on every invariant, no known issue, no `withKnownIssue` in the file; 0 and 54 colour acts set aside |
 | 5 | The whole core package | PENDING |
 | 6 | `build-for-testing` for both apps, only if a `Sources/` line beyond deliverable 1 changed since `88a127cbf` | NOT OWED (checked by `git diff 88a127cbf --stat -- Sources/`: only `Sync/Merge.swift`, `Sync/Repairs.swift`, `Sync/TagFold.swift`, all deliverable 1's hunks) — re-checked at the close |
 
@@ -606,8 +606,8 @@ The implementer's record is accepted. Checked, not trusted: the tree clean at `8
 ##### Deliverable 4 — THE BAR
 
 - **The file** (typed under QUIET; built and run after it lifts): the last `withKnownIssue` in `TagPathFoldSoakTests.swift` (the held-red block for I3, I4, I6, I7) is gone with the empty `TagFoldSoakRun.knownRed` map it served and the report's `excluding:` parameter; every invariant — the thrown step, I1–I7 — is one plain `#expect(reds.isGreen(…))`. The doc says what is true: green on every invariant and every seed asked, no red held, a red on any invariant and any seed fails (and "the record traces every red it found", not "holds"). Nothing in the generator or the oracle changed for this.
-- **The default run:** PENDING.
-- **Seeds 1–1000:** PENDING.
+- **The default run** (27 seeds): **"Test run with 1 test in 1 suite passed after 3.810 seconds."** — every invariant green, no known issue. `tag.path fold soak over 27 seed(s): a step threw green · I1 … green · I2 … green · I3 … green · I4 … green · I5 the colour green · I6 … green · I7 … green`; **coverage: folds 32 · stranding splits 34 · delete-then-remints 22 · rejects 17 · asked I3 49 · I4 41 · I5 10 · I6 28 · I7 27 · colour acts set aside 0.** `grep -c withKnownIssue` on the file: 0.
+- **Seeds 1–1000** (`TAG_FOLD_SOAK_SEEDS=1-1000`): **"Test run with 1 test in 1 suite passed after 183.313 seconds."** — `tag.path fold soak over 1000 seed(s)`: every invariant green on every seed, the thrown step and I1–I7. **coverage: folds 1272 · stranding splits 1278 · delete-then-remints 708 · rejects 380 · asked I3 1742 · I4 1704 · I5 402 · I6 1135 · I7 1000 · colour acts set aside 54.** No red seed, so nothing to trace and no widening of the exclusion. (Batch 1b's run asked I5 418 times; 402 now — paths whose only colour acts were set aside are no longer asked, and deliverable 1's ride changed a few weaves: rejects 375 → 380, stranding splits 1,275 → 1,278.)
 
 ## 9. Held for her (the morning bundle — nothing here stops the run)
 
