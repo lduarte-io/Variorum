@@ -74,6 +74,9 @@ final class BookStructureModel {
         self.session = session
         self.readingID = readingID
         self.laneMoves = LaneMoveDoor(session: session, readingID: readingID)
+        #if DEBUG
+        LaneDropTrace.start()
+        #endif
     }
 
     nonisolated struct Snapshot: Equatable, Sendable {
@@ -246,6 +249,9 @@ final class BookStructureModel {
     /// for byte.
     func postDragPayload(_ postID: String) -> String {
         inFlight = .post(postID)
+        #if DEBUG
+        LaneDropTrace.note("payload post:\(LaneDropTrace.short(postID))")
+        #endif
         guard lanesActive else { return BookDrag.post(postID).payload }
         return laneMoves.beginDrag(
             postID, destinations: lanes.map { .lane($0.index) } + [.unfiled])
@@ -255,6 +261,9 @@ final class BookStructureModel {
     /// row), recording the chapter in flight (`inFlight`).
     func chapterDragPayload(_ sectionID: String) -> String {
         inFlight = .chapter(sectionID)
+        #if DEBUG
+        LaneDropTrace.note("payload chapter:\(LaneDropTrace.short(sectionID))")
+        #endif
         return BookDrag.chapter(sectionID).payload
     }
 
@@ -710,6 +719,9 @@ final class BookStructureModel {
         // book." The offer's act IS the bind's confirm (P-2: fire-and-DO — the
         // door opens the real sheet, with the order she is looking through).
         // Nothing is filed and nothing is written by the drag itself.
+        #if DEBUG
+        LaneDropTrace.note("dispatch \(LaneDropTrace.payload(items)) onto \(LaneDropTrace.site(postSite))")
+        #endif
         if reading?.kind == .gathering, case .post(let postID) = drag {
             // A LANED gathering's drop under another lane's heading (or onto
             // a note in another lane) is the lane move, the ONE act Move to

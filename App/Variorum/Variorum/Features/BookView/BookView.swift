@@ -1286,8 +1286,15 @@ struct BookView: View {
         // dropped between posts snaps to the nearest chapter boundary).
         .draggable(structure.postDragPayload(entry.postID))
         .dropDestination(for: String.self) { items, _ in
-            acceptDrop(items, chapter: .post(entry.postID), post: .post(entry.postID))
+            let accepted = acceptDrop(items, chapter: .post(entry.postID), post: .post(entry.postID))
+            #if DEBUG
+            LaneDropTrace.note("drop navigator/note-\(LaneDropTrace.short(entry.postID)) \(LaneDropTrace.payload(items)) → \(accepted)")
+            #endif
+            return accepted
         } isTargeted: { targeted in
+            #if DEBUG
+            LaneDropTrace.note("hover navigator/note-\(LaneDropTrace.short(entry.postID)) \(targeted ? "on" : "off")")
+            #endif
             if targeted {
                 postDropTarget = entry.postID
             } else if postDropTarget == entry.postID {
@@ -4992,6 +4999,11 @@ private struct OutlinePostRow: View {
         structure.dropLights(.post(entry.postID), entries: model.entries)
     }
 
+    #if DEBUG
+    /// The row's note in the live drop trace (`LaneDropTrace`).
+    fileprivate var traceID: String { LaneDropTrace.short(entry.postID) }
+    #endif
+
     fileprivate func accept(_ items: [String]) -> Bool {
         structure.acceptDrop(
             items, chapter: .post(entry.postID), post: .post(entry.postID),
@@ -5177,8 +5189,17 @@ private extension View {
             .contentShape(Rectangle())
             .draggable(row.dragPayload)
             .dropDestination(for: String.self) { items, _ in
-                row.accept(items)
-            } isTargeted: { targeted.wrappedValue = $0 }
+                let accepted = row.accept(items)
+                #if DEBUG
+                LaneDropTrace.note("drop page/card-\(row.traceID) \(LaneDropTrace.payload(items)) → \(accepted)")
+                #endif
+                return accepted
+            } isTargeted: { on in
+                #if DEBUG
+                LaneDropTrace.note("hover page/card-\(row.traceID) \(on ? "on" : "off")")
+                #endif
+                targeted.wrappedValue = on
+            }
             .overlay(alignment: .top) {
                 // VX-1037: in a laned gathering the bar draws only where the
                 // drop would act (`dropLights` — the false-offer rule).

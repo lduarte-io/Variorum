@@ -140,6 +140,9 @@ final class BookViewModel {
     }
 
     private func applyEntries(_ new: [Queries.ReadingEntry]) {
+        #if DEBUG
+        LaneDropTrace.note("entries n=\(new.count)")
+        #endif
         let anchor: (postID: String, wasRight: Bool)? = {
             guard let indices = Self.spreadIndices(
                 leftIndex: spreadLeftIndex, count: entries.count)

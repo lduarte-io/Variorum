@@ -328,7 +328,15 @@ final class LaneMoveDoor {
     /// gathering's lanes and the trailing group, read for this note alone.
     func beginDrag(_ postID: String, destinations: [GatheringLanes.Destination]) -> String {
         let payload = BookStructureModel.BookDrag.post(postID).payload
-        guard dragged != postID else { return payload }
+        guard dragged != postID else {
+            #if DEBUG
+            LaneDropTrace.note("begin \(LaneDropTrace.short(postID)) kept lit=\(lit.count)")
+            #endif
+            return payload
+        }
+        #if DEBUG
+        LaneDropTrace.note("begin \(LaneDropTrace.short(postID)) fresh (was \(dragged.map(LaneDropTrace.short) ?? "-"))")
+        #endif
         dragged = postID
         lit = []
         lightRead?.cancel()
@@ -342,8 +350,16 @@ final class LaneMoveDoor {
                     return false
                 })
             }) ?? []
-            guard let self, !Task.isCancelled, self.dragged == postID else { return }
+            guard let self, !Task.isCancelled, self.dragged == postID else {
+                #if DEBUG
+                LaneDropTrace.note("lit \(LaneDropTrace.short(postID)) dropped (stale)")
+                #endif
+                return
+            }
             self.lit = lit
+            #if DEBUG
+            LaneDropTrace.note("lit \(LaneDropTrace.short(postID)) \(lit.map(LaneDropTrace.destination).sorted())")
+            #endif
         }
         return payload
     }
@@ -359,6 +375,9 @@ final class LaneMoveDoor {
     /// until the next drag overwrites it — SwiftUI gives no drag-ended signal;
     /// the record is read only while a target is under the cursor.)
     func endDrag() {
+        #if DEBUG
+        LaneDropTrace.note("end drag \(dragged.map(LaneDropTrace.short) ?? "-")")
+        #endif
         dragged = nil
         lit = []
         lightRead?.cancel()
@@ -379,12 +398,21 @@ final class LaneMoveDoor {
                 try ops.moveNoteToLane(postID, in: readingID, to: destination, allowRemoving: allowing)
             }
             if move.alreadyThere {
+                #if DEBUG
+                LaneDropTrace.note("move \(LaneDropTrace.short(postID)) → \(LaneDropTrace.destination(destination)): already there")
+                #endif
                 if !quietIfThere { session.status.refuse(LaneMoveCopy.alreadyThere(lane: laneName)) }
                 return
             }
+            #if DEBUG
+            LaneDropTrace.note("move \(LaneDropTrace.short(postID)) → \(LaneDropTrace.destination(destination)): moved")
+            #endif
             session.status.receipt(LaneMoveCopy.moved(
                 lane: move.laneName ?? laneName, added: move.addedPaths, removed: move.removedPaths))
         } catch OperationError.laneMoveRemovesTags(_, _, let tagIDs) {
+            #if DEBUG
+            LaneDropTrace.note("move \(LaneDropTrace.short(postID)) → \(LaneDropTrace.destination(destination)): asks")
+            #endif
             // R-1036-32 — ask first, naming the tags (their paths, read now).
             let paths = (try? await session.database.read { db in
                 try Queries.tagPaths(db, ids: tagIDs)
@@ -394,6 +422,9 @@ final class LaneMoveDoor {
                 sentence: LaneMoveCopy.asksFirst(lane: laneName, removing: tagIDs.compactMap { paths[$0] }),
                 tagIDs: tagIDs)
         } catch {
+            #if DEBUG
+            LaneDropTrace.note("move \(LaneDropTrace.short(postID)) → \(LaneDropTrace.destination(destination)): refused")
+            #endif
             session.status.refuse(OpsRefusalCopy.message(for: error))
         }
     }
@@ -462,12 +493,41 @@ struct LaneDropTarget: ViewModifier {
     /// (`LaneDropProbe`); nil records nothing.
     var probe: LaneDropSite? = nil
 
+    #if DEBUG
+    /// The target's name in the live drop trace (`LaneDropTrace`).
+    /// A lane key or a room's name as it stands (`lane-2`, `air-lane-3`); a
+    /// row's or a chapter's id shortened.
+    private var traceName: String {
+        guard let probe else { return "target" }
+        let name: String
+        if probe.name.hasPrefix("row-") {
+            name = "row-" + LaneDropTrace.short(String(probe.name.dropFirst(4)))
+        } else if probe.name.count > 20 {
+            name = "chapter-" + LaneDropTrace.short(probe.name)
+        } else {
+            name = probe.name
+        }
+        return probe.face.rawValue + "/" + name
+    }
+    #endif
+
     @ViewBuilder
     func body(content: Content) -> some View {
         if enabled {
             content
                 .contentShape(Rectangle())
-                .dropDestination(for: String.self) { items, _ in accept(items) } isTargeted: { targeted($0) }
+                .dropDestination(for: String.self) { items, _ in
+                    let accepted = accept(items)
+                    #if DEBUG
+                    LaneDropTrace.note("drop \(traceName) \(LaneDropTrace.payload(items)) → \(accepted)")
+                    #endif
+                    return accepted
+                } isTargeted: { on in
+                    #if DEBUG
+                    LaneDropTrace.note("hover \(traceName) \(on ? "on" : "off")")
+                    #endif
+                    targeted(on)
+                }
                 .overlay(alignment: line.alignment) {
                     if lit {
                         Rectangle().fill(tokens.ring).frame(height: 2)
