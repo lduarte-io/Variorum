@@ -548,6 +548,15 @@ Captures only under the ignored `App/Variorum/DerivedData/vx1232-b2-screens/`. T
 
 Builds are free unless the orchestrator sends QUIET; hosted tests wait for the orchestrator's GO as always.
 
+### BATCH 3 — THE WINDOW (2026-12-13 08:25–PENDING, claim `vx-1232`, dec11's GO, QUIET gathered; the orchestrator's hands; `test-without-building` on the prebuilt trees — FIXED the code of `cf0c29a35` in `DerivedData/vx1232-b3`, OLD that commit with the batch's five product fixes reversed in `DerivedData/vx1232-b3-old`; the selections read from the record's own block; each leg through `Tools/assert-tests-ran`; zero instances, zero `.ips`, no Problem Reporter after every leg)
+
+| Leg | The run's own line | Against the prediction |
+|---|---|---|
+| W — the seven wording sweeps, FIXED (08:25, load 16) | "✔ Test run with 37 tests in 7 suites passed after 12.250 seconds." | GREEN, 37 of 37: the row menus' words and the drag type's description pass `DeadVocabularyTests` and the six sweeps. |
+| O1 — the three pin suites, OLD (08:28, load 7.5, the other efforts' jobs ended) | "✘ Test run with 22 tests in 3 suites failed after 29.196 seconds with 8 issues." | RED in exactly the seven predicted tests and no other: `LaneReorderTests.aLaneHeldOverAGapLightsOneLineCentredInThatGap` and `.aDropWritesTheWholeSetInItsNewOrder` · `GatheringRuleGateTests.theMintedLanesFollowTheListAfterAReorder` and `.eightTagsLayOutInsideTheSheetAtItsNarrowest(voice:)` (two issues, one per voice) · `TagMatchListOverPageTests`' three (the masthead in Write, the masthead in Takes, a book card). No pin is hollow. |
+| F1 — the pins, FIXED (08:29, load 4.2) | "✔ Test run with 22 tests in 3 suites passed after 26.474 seconds." | GREEN, 22 of 22 — the Write arm of the match-list pin among them (the risk named in advance did not occur). |
+| F2 — the 273 suite types, FIXED (from 08:30) | PENDING | PENDING |
+
 ### THE LOOKS FOR BATCHES 3 AND 4 — the drivers' brief (A-1232-9; one fresh session per assignment, because a look of half an hour fills a driver's context)
 
 **You drive and record; you judge nothing.** Required reading for every driver: CLAUDE.md and its loaded canon · this plan: ENVIRONMENT TRAPS, THE LOOK (every rule binds), "BATCH 2 — THE LOOK, READ" (what a capture must be able to show; and the traced fact that an automated press with no pointer movement over the source begins no drag — EVERY drag gesture starts with a hover move: off the source and back onto its centre in a few steps over about 0.4 s) and this brief · the walk rows of your assignment, in the record it names · `notes/plans/vx-1232/batch-2-look.md` (the previous driver's report: the recorder line, the helpers, the guarded drag script, the ⌘K voice switch, the quit by pid that worked on this Mac) · `Tools/WalkKit/README.md` (the sections THE LOOK names). You change no tracked file except your own report; you build nothing; you run no test.
