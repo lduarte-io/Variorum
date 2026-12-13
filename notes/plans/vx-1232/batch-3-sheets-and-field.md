@@ -20,7 +20,7 @@
 | 4c | VX-1225 — the field's `.transition` then its DEBUG probe (`MastheadTagCluster.swift`): measured FIRST by the headless probe (`notes/plans/vx-1232/probes/vx1225-trait-probe.swift.txt` — the z-index cases INV's way, the transition cases by a custom transition in a window never ordered in); changed only if the trait is lost | THE PROBE IS WRITTEN, NOT RUN (QUIET) — runs headless at QUIET OFF |
 | 4d | VX-1225 — the sweep of every `.zIndex` / `.transition` site in the app target | DONE by reading — "THE SWEEP" below |
 | 5 | Headless builds — fixed `DerivedData/vx1232-b3`, old `DerivedData/vx1232-b3-old` | HELD (QUIET since 07:20) |
-| 6 | The WINDOW PLAN and the walk checklist, then READY | DRAFTED below; the build lines and SHAs PENDING. The regression set is derived and checked (every name a top-level suite type): 270 types beside the pins, 1,547 `@Test` declarations — the list is kept in this session's scratch until READY writes it here |
+| 6 | The WINDOW PLAN and the walk checklist, then READY | DRAFTED below; the build lines and SHAs PENDING. The regression set is derived and checked (every name a top-level suite type): 270 types beside the pins, 1,547 `@Test` declarations — the array is under the WINDOW PLAN |
 | 7 | Read-through of the uncompiled code (while QUIET) — two corrections: `ReorderLineList`'s menu type parameter renamed `RowMenu` (it shadowed SwiftUI's `Menu`); `LaneReorderTests`' wait loop no longer awaits inside a `for … where` | DONE (this commit) |
 
 No revert is in flight in this worktree. (`App/Variorum/DerivedData/vx1232-b3-full/` holds the three split files' full versions as they were before the part-A/part-B commits; ignored, deleted at the batch's end.)
@@ -101,6 +101,67 @@ No revert is in flight in this worktree. (`App/Variorum/DerivedData/vx1232-b3-fu
 **The old tree (A-1232-3's recipe), PENDING:** `git worktree add --detach ../variorum-vx-1232-b3-old <fixed HEAD>`; in it, newest first, `git show 3a8fb87dd -- <PostDetailView.swift> <BookView.swift> | git apply -R` (VX-1225 B), `git show 84599181f -- <MintGatheringSheet.swift> <BookLanes.swift> | git apply -R` (VX-1275 B; the two registry files of that commit are comments only and stay), `git show 027d1b662 -- <BookSettingsSheet.swift> <BookLanes.swift> | git apply -R` (VX-1274 B), and 4c's commit if one lands; every test file and every part-A file kept.
 
 **Legs (draft):** O1 the pins on OLD (`LaneReorderTests GatheringRuleGateTests TagMatchListOverPageTests` — RED exactly in the seven named above: two of `LaneReorderTests`, three of `GatheringRuleGateTests` counting the voice arguments as one test, all three of `TagMatchListOverPageTests`); F1 the same on FIXED (GREEN); F2 the regression set on FIXED — every top-level suite type of the 109 test files that read a changed type (`BookSettingsSheet`, `BookSettingsModel`, `MintGatheringSheet`, `RuleEditorModel`, `GatheringLaneEdits`, `BookLanesCopy`, `ReorderLine…`, `DragTitleChip`, `ChipDragSource`, `TagInlineField`, `PostDetailView(`, `MastheadTagCluster`, `MastheadGeometry`, `BookView(`, `BookCardTagsModel`, …: 181 types, derived mechanically) ∪ batch 2's book set ∪ the wording sweeps (`DeadVocabularyTests VocabularySweepTests CommitVocabularyTests StatusSeamVocabularyTests SnippetsVocabularyTests CopyRegisterPinTests Phase13pCopySweepTests`) ∪ the chrome lints (`ShellChromeTests ChromeLineLimitTests ChromeMenuRowSizeTests NoLiteralColourTests`) ∪ the tag field's (`CaptureTagDoorsTests TagSuggestOrderTests MastheadTagsObservationTests`) ∪ `BookcaseDragFaceTests` ∪ `TutorialWalkTests.swift`'s eleven types and `TutorialCurrencyTests`.
+
+**The regression array (derived, every name checked to be a top-level suite type; 270 types, 1,547 `@Test` declarations; the pins' three suites are their own legs):**
+
+```zsh
+reg=(
+  ArchivedBooksGroupTests ArchivedMarkTests ArrivalArmsTests AscentDoorTests AscentRoutingTests BindDoorTests
+  BlockHistoryCommitsCaptureTests BlockHistoryHostTests BlockHistoryPaneTests BookAnchorTests BookArchiveDeclarationTests
+  BookArchiveDoorActTests BookArchivedLineTests BookArrivalsReviewTests BookArrivalsTests BookAscentDeclarationTests
+  BookCardHeightStabilityTests BookCardTagsTests BookCarryLiveBlockTests BookCarryTests BookChooserOrderTests
+  BookCollectingDoorsTests BookDoorsEverywhereTests BookDropTests BookEditHereRiderTests BookFilterBarTests BookFocusFoldTests
+  BookFoldDisclosureTests BookIndexCarryAnchorTests BookIndexCarryBlockTests BookIndexColumnHeightsTests BookIndexEditingTests
+  BookIndexLandingTests BookIndexTakesTests BookIndexToOutlineBlockLandingTests BookIndexToOutlineCarryTests BookLanesFacesTests
+  BookLeavingRegistryTests BookLeavingSavepointTests BookListAIMarksFaceTests BookListAIMarksHoldTests BookListAIMarksHostTests
+  BookListAIMarksMountedTests BookListModeRulesTests BookListMountedTests BookListPanelMountedTests BookListPanelRuleTests
+  BookListPanelStateTests BookListPanelWidthTests BookListRowsTests BookListSelectionTests BookListTagsSwitchPlaceTests
+  BookListTitleClickTests BookMastheadFitsItsColumnTests BookMastheadModeRowMountedTests BookMastheadModeRowRuleTests
+  BookMastheadMountedTests BookMastheadRowHeightTests BookMastheadSourceTests BookMastheadStableWidthsTests BookMintArrivalTests
+  BookMintLandingTests BookNamePerWingDoorTests BookNavigatorFollowTests BookNavigatorViewedPairTests BookNoteBoxOpenDoorTests
+  BookNoteStepTests BookNoteTitleMenuTests BookOpenDoorMountTests BookOpenDoorRuleTests BookOpenDoorShellTests
+  BookOraclesOwnershipTests BookOrderConversionTests BookOrderDialNamesTests BookOrderDialSavesTests BookOutlineCostTests
+  BookOutlineFacesTests BookOutlineLandingTests BookOutlineRowsTests BookOutlineTravelTests BookOutlineViewedTests
+  BookPageKeepHomeTests BookPanelActingTests BookPanelBrainTests BookPanelDeclarationTests BookPanelDragGateTests
+  BookPanelMCPMarksTests BookPinBoundaryTests BookPinRegistryTests BookPinStoreTests BookPlaceMemoryTests BookReadMintTests
+  BookRedesignMountTests BookRenameRepaintTests BookSettingsArchiveRowTests BookSettingsSheetTests BookStateDoorsTests
+  BookStructureModelTests BookTagChordTests BookTagsSwitchHostsTests BookTagsSwitchPlaceTests BookTagsSwitchTests
+  BookViewDropGateTests BookViewTests BookWindowRoadTests BookcaseDragFaceTests BookcasePlacingGripTests CalloutEmojiPickerTests
+  CalloutSwatchTests CalmPageHoverTests CapabilityRegistryTests CaptureTagDoorsTests ChapterDropLineTests ChromeLineLimitTests
+  ChromeMenuRowSizeTests ComesBackReceiptTests CommentPanelDoorsTests CommitVocabularyTests CommitsFaceDoorsTests
+  CompareAnchorWholeTests CompareLeavingSavepointTests CompareLensesAlignmentTests CompareOnePlacementTests ContextBarDoorsTests
+  ContextBarTests CopyRegisterPinTests CurrentBlockContinuityTests DeadVocabularyTests DebugOracleOwnershipTests
+  DebugOracleScopingTests DebugOracleSingletonWindowTests DebugOracleTwoWindowTests DivergeDoorTests DocumentImportDoorTests
+  DragTypeDeclarationTests DuplicateBookNameDoorTests DuplicateDoorsTests EmptyLaneDropTests ForwardDestinationTests
+  GatheringRuleGateTests HelperCurrencyTests IndexClickCaretTests IndexLandingCaretTests IndexTierMetricsTests
+  InlineEditorWidthReflowTests JournalBooksTests JournalPrivateFaceTests LaneDropLineTests LaneEditFacesTests LaneMintFacesTests
+  LaneMoveFacesTests LanePlusFlashTests LaneTagsSwitchTests LibraryPanelHostTests LibraryPreviewBrainTests LibraryTagFaceTests
+  LineageFaceDoorsTests ListLaneRowDropTests MCPAskAndReceiptTests MCPPrivateRowVisibilityTests MCPShareFacesTests
+  MarginHoverCommentTests MastheadLayoutTests MastheadStampTests MastheadTagDoorTests MastheadTagsObservationTests
+  MembershipChoiceTests MintArrivalScrollTests ModeSwitchCarryTests ModeSwitchFeelTests ModesSherlockMeasureTests
+  MultiBookEditNoteRuleTests MultiBookEditNoteTriggerTests NavigatorReadRowsTests NewBookSheetTests NewNoteInBookTests
+  NoLiteralColourTests NoteBoxCompositionTests NoteBoxGeometryTests NoteBoxSlotTests NoteOpenLandingTests
+  NoteTagDeclarationTests NoteVersionsPaneTests OpenListDragFaceTests OpenListDragMountTests OpenListDropDoorTests
+  OpenListDropRuleTests OutflowChooserTests OutlineCollapseFaceTests OutlineExpandPageTests OutlineLandingTeardownTests
+  OutlinePlaceKeepingTests OutlineRoomTests OutlineWritingSurfaceTests OwnershipBadgeTests PageDomainTests PagePaginatorTests
+  PagedAnchorReportTests PagedReadViewTests PaneBookBlurTests PaneFocusCatcherTests PaneHeldModeTests PaneLayoutTests
+  PaneLineMetricsScopeTests PaneMountTests PaneSplitDoorTests PaneSplitModelTests PaneUnmountTests Phase13pCopySweepTests
+  PostDetailModeMemoryTests PostDetailRoutingTests ReadingFlowEstimateMeasureTests ReadingFlowEstimateTests
+  RestoreLandingRewriteHopTests RestoreLandingTests RuleEditorMakeTagTests RuleEditorTests ScrubAndOutlineTests
+  SearchPickerBrainTests SharedMarkDoorTests ShellChromeTests ShortcutCatalogTests SideColumnTests SidebarNoteBoxDoorFacesTests
+  SidebarNoteBoxTakesCellClickTests SidebarRowLeadsTests SidebarSmokeTests SnippetsVocabularyTests SpreadBookViewTests
+  StatusSeamVocabularyTests TagChipFitTests TagColorDoorTests TagColorFacesTests TagPathHeadingIdentityTests
+  TagSuggestOrderTests TimelineAndReadingsTests TitleQuickfillTests TourClosingCardTests TourEndCardAsideGateTests
+  TourEndCardTests TourEngineTests TourEntryTests TourPoolTuckTests TourScriptTests TourSpotlightTests TrashPoolHonestyTests
+  TrashSurfaceTests TrayPanelMoveTests TutorialBookShapeTests TutorialCurrencyTests TutorialDeletionActsTests TutorialDoorTests
+  TutorialFannedMatrixTests TutorialLibraryActsTests TutorialLookingActsTests TutorialPrivacyChapterTests
+  TutorialStructureActsTests TutorialTakesActsTests TutorialWherePlacesActsTests TutorialWritingActsTests VX1134TagNameInkTests
+  VX1136SuggestionInkTests VX351BookBoxStampsTests VX351HoverWordsTests VX351SpeakerHoverCompositionTests VX351StampGapsTests
+  VersionDoorsTests VocabularySweepTests WingBookMoveDoorTests WingContentsArchivedWordsTests WingDestinationsDeadWingTests
+  WriteTakesPanelTests
+)
+reg=(${reg/#/-only-testing:VariorumTests/})
+```
 
 ## THE WALK CHECKLIST (for the look on the Debug app; written for a driver who has never seen this code)
 
