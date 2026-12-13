@@ -2,18 +2,18 @@
 
 *The implementer's record (A-1232-8). The brief is `notes/plans/vx-1232-execution-plan.md`, "BATCH 2 BRIEF". Nothing in this record is canon; what canon or another file should say is under FOR THE ORCHESTRATOR.*
 
-**Not done by this session (said first):** everything below is PENDING until its row says otherwise. No `xcodebuild` and no `swift build`/`swift test` until the orchestrator's message says batch 1's look is done (A-1232-12). No hosted run, no stage claim, no walk: the window and the live drag walk are the orchestrator's.
+**Not done by this session (said first):** NOTHING HAS BEEN BUILT — every piece is written and committed, but the stage coordinator's QUIET (and the second look after it) held every `xcodebuild`/`swift` run, so no line of this batch has compiled yet; both trees, the WINDOW PLAN's SHAs and every red/green are PENDING. **VX-1270's FIX is not written**: its mechanism (the first drag of a just-dropped card never begins) lives in SwiftUI's/AppKit's handling of that press, so it waits for the live trace leg (W-T) the committed instrument serves. No hosted run, no stage claim, no walk by this session.
 
 ## LIVE STATUS
 
 | # | Piece | State |
 |---|---|---|
-| 0 | Required reading (CLAUDE.md and its canon; the plan's KICKOFF, ROSTER rows, BINDING PRINCIPLES, ARCHITECT'S RULINGS, FENCE, TRAPS, BATCH 1 — THE WINDOW and this brief; batch 1's record; SessionResiliencyProtocol; SurfaceContracts "The Bookcase and books"; OperationContracts in full; the dec-5 sitting's THE LOOK 1/3/4/5 and R-1233-8/-13/-18; VX-1151's BATCH 5 and 5b) | DONE (docs); the code: IN PROGRESS |
+| 0 | Required reading (CLAUDE.md and its canon; the plan's KICKOFF, ROSTER rows, BINDING PRINCIPLES, ARCHITECT'S RULINGS incl. A-1232-13, FENCE, TRAPS, BATCH 1 — THE WINDOW, BATCH 1 — THE LOOK, READ and this brief; batch 1's record and the look's report; SessionResiliencyProtocol; SurfaceContracts "The Bookcase and books"; OperationContracts in full; the dec-5 sitting's THE LOOK 1/3/4/5 and R-1233-8/-13/-18; VX-1151's BATCH 5 and 5b) and the code each piece touches | DONE |
 | 1 | This record, LIVE STATUS first | DONE (this commit) |
 | 1a | A tag-path heading keeps its identity under an insert above it (A-1232-10) — `Part of VX-1258` | CODE + PINS COMMITTED (this commit; Wings' answer for the Library's one token recorded in the plan under A-1232-7). Not built (QUIET); red/green PENDING the window. See "1a" below |
 | 1b | A note collapsing to its card never draws that card blank (A-1232-11) — `Part of VX-1258` | CODE + PINS COMMITTED (this commit; written before any build — compile PENDING the builds, red/green PENDING the window). See "1b — A ROW BORN NEAR" below |
 | 1c | Opening a note never empties the page under it (A-1232-13) — `Part of VX-1258` | CODE + PIN COMMITTED (this commit). Not built (QUIET); red/green PENDING the window. See "1c" below |
-| 2 | VX-1270 — the drag's stutter: measured first, then fixed with a red-on-old pin | INSTRUMENT COMMITTED (the live drop trace — this commit); the trace by reading below; the hosted timing probe and the fix NEXT, after 1c (the brief's order). Not built (QUIET) |
+| 2 | VX-1270 — the drag's stutter: measured first, then fixed with a red-on-old pin | INSTRUMENT COMMITTED (`4bf3eb755`, `bbece95b3` — the live drop trace); the trace by reading written; the hosted timing probe written (ignored scratchpad, `ZZVX1270DropTimingTests`). **The fix WAITS for the live trace leg W-T** (the mechanism is not readable from the repo). Not built |
 | 3 | VX-1228 — the chapter heading's line under the chapter's name for a NOTE in flight | CODE + PIN COMMITTED — part A `4d7132a4b` (the one mechanic and the oracle), part B this commit (the seat by what is in flight). Not built (A-1232-12); red/green PENDING the window. See "VX-1228" below |
 | 4 | VX-1230 — List takes the drop among a lane's notes through the one move road | CODE + PINS COMMITTED — part A `a66eb6a4a` (the pins, the pure names), part B this commit (the rows' drop and the lit target). Not built (A-1232-12); red/green PENDING the window. See "VX-1230" below |
 | 5 | Headless builds — fixed `DerivedData/vx1232-b2`, old `DerivedData/vx1232-b2-old` | NOT STARTED — held by QUIET (dec11, from ~04:35) and the second look after it; nothing built yet, so nothing of this batch has compiled |
