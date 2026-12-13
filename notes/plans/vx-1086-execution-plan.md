@@ -1,0 +1,274 @@
+# VX-1086 — Wings: the EXECUTION PLAN and run record
+
+**Ticket** VX-1086 (Umbrella, Books, Medium, `1.7`, `wave 2`) · **Branch** `vx-1086-wings` · **Worktree** `~/dev/variorum-vx-1086` (Pro) · **Shape** `/architect-phase` · **Stage coordinator** dec11 (claim name `vx-1086`) · **Design record** `notes/plans/vx-1036-organizing-inside-a-book.md` (§4f over §4d over §4b; rulings in §5) · **Mockup** `notes/plans/vx-1036/mockup-3-round-2.html`, frames 5–7 (`?only=f5` · `f6` · `f7`, `?theme=dark`; render off-screen, never a window on her screen)
+
+**STATUS — OPEN. Kicked off 2026-12-13 at her kickoff message (§2): an overnight away run, no kickoff sitting — the design is closed. Batch 1 is briefed (§9); nothing is built yet.**
+
+---
+
+## FOR A LATER READER
+
+*(Written whole at the closeout. Until then, the state in lines.)*
+
+- The run builds the three wings features of the closed VX-1036 design — the All Wings Library (VX-1041), Starred by wing colour (VX-1087), Settings ▸ Wings (VX-1088) — and four fixes (VX-1021, VX-1133, VX-1188, VX-1222).
+- No schema change and nothing under `Sources/VariorumCore/Sync/`: the choices are five synced `setting` keys (§3, P-1086-A-1), and additional wings reorder through the existing `wing.position` column.
+- Four batches, strictly sequential (§4); the live state is §8; each batch's brief is in §9 and its record is the implementer's own file under `notes/plans/vx-1086/`.
+
+---
+
+## 1. The roster (the Linear sub-issue listing, read 2026-12-13 at kickoff — the listing is the roster)
+
+| Ticket | What | Kind | Batch |
+|---|---|---|---|
+| VX-1088 | Settings ▸ Wings: reorder the wings, a colour for each, the two per-wing switches, rename · Move Everything… · Delete · New Wing, the Starred choice | Feature | 2 |
+| VX-1041 | The All Wings Library: "all wings" last in the wing dropdown, its search, the ⌘K row, the Library's line removed | Feature | 3 |
+| VX-1087 | Starred across wings: other wings' stars wear their wing's colour | Feature | 4 |
+| VX-1021 | A book whose wing was deleted shows on no Bookcase | Bug (ruled 2026-12-05) | 1 |
+| VX-1133 | A dangling-wing book's bulk tagging refuses and its outflow skips | Bug (ruled 2026-12-05) | 1 |
+| VX-1188 | The Timeline's Entry date, Last touched and Major revision views list notes from every wing | Bug, rider | 1 |
+| VX-1222 | After a wing is renamed, the sidebar's Open list keeps the old name | Bug, rider | 1 |
+
+Seen on the board and NOT in this run (listed for her in the handoff, never built here): VX-987 (a "wing blind" search — the All Wings Library may answer it), VX-1022 (the switcher can switch into a wing deleted while its list stood open), VX-834 (the view a wing opens on — the design says it "fits this pane"), VX-957, VX-1067.
+
+## 2. Her words for this run, and the rulings that bind it
+
+**The kickoff message (2026-12-13, verbatim):**
+
+> Wings: the All Wings Library, Starred by wing colour, and a Wings pane in Settings. The design is closed and the members are VX-1086's sub-issues. Read first: the ticket VX-1086 (my rulings, the colour ruling of 2026-12-03 included); `notes/plans/vx-1036-orchestrator-handoff.md`; the design record `notes/plans/vx-1036-organizing-inside-a-book.md`, §4f first, then §4d's wings; the mockups it names; SurfaceContracts' sections for the Library, the sidebar, search and Settings. The choices are synced settings: no schema change, and nothing under `Sync/`.
+>
+> VX-1021 and VX-1133 (a book whose wing was deleted) are ruled on their tickets; VX-1188 and VX-1222 are small fixes that ride. Every drag this run builds shows a line where the drop will land (my rule of 2026-12-05); the Wings pane's reorder is one.
+>
+> The fence. You own the Library, the sidebar, the toolbar's wing label, search across wings, ⌘K's row and Settings ▸ Wings. The tag fold (VX-1186) owns `Sync/`, `Domain/RuleGrammar` and the tag queries; the polish round (VX-1232) owns lanes, gatherings and book pages, and reuses the tag colour selector you also reuse — if either of you must change the selector itself, say so to dec11 first; Takes & Compare (VX-1170) owns the Takes and Compare boards and the editor seam.
+>
+> This is an overnight run and I am away: do not wait for me. The cast is CLAUDE.md's: you orchestrate on Fable; Opus implements and cold-reviews. No kickoff sitting is needed: the design is closed; where it is silent, build the most defensible reading, mark it PROVISIONAL and list it for me. The stage coordinator is dec11, a session on this Mac: announce yourself to it and take every stage act and your merge through it. What needs me is held and bundled for the morning while the rest continues; the features I should try with my own hands go onto VX-1286.
+
+**The rulings, by id (the design record §5 holds her words; nothing here is re-asked):**
+
+| id | What it rules for this run |
+|---|---|
+| R-1036-9 | Search across wings and Starred across wings are planned whole — "I don't want it to be halfbaked". |
+| R-1036-11 | A wing stays out of all-wings Starred by its OWN per-wing setting ("a per wing "exclude from general starred""). |
+| R-1036-12 | These choices sync ("i think they should sync"). |
+| R-1036-13 | `#tag` in an all-wings search matches that path in every wing taking part (held with her doubt). |
+| R-1036-22 | All wings is a wing option showing an All Wings Library — "it should just be a Wing option … it should provide a view of your All Wings library … even though it's not a normal wing that the picker will choose. then you can search several times in all wings". |
+| R-1036-23 | The Library's line goes — "everything — sortable, searchable". |
+| R-1036-24 | Settings ▸ Wings reorders the wings ("which also changes the default keyboard shortcut for each and lets cycling through be more natural") and colours them. |
+| R-1036-25 | Starred across wings by star colour, no wing name — "whatever wing you're in can have the normal star color, and other wings can just have other color stars". |
+| R-1036-26 | No line names a left-out wing — "it's a deliberate choice to exclude it, made for privacy." |
+| R-1036-27 | ⌘K as drawn — "command K looks good." |
+| R-1036-36 | One per-wing switch decides both all-wings search and the All Wings Library. |
+| R-1036-41 | Home reorders and takes a colour like any wing; all-wings Starred keeps her one star order; a search in the All Wings Library shows the "in: all wings" chip. |
+| the colour ruling, 2026-12-03 (on VX-1086) | A wing's colour is chosen the way a tag's is — "yeah i want wings to follow on being able to choose the color for them." The twelve defaults plus hex; it supersedes W-5′'s fixed token set and widens W-9′'s "token names only" for the colour value; it stays a synced setting, the theme tints the validated-hex precedent. |
+| the dangling-wing ruling, 2026-12-05 (on VX-1021 and VX-1133) | Her pick: "It reads as Home's, everywhere" — a book whose wing is gone shows in Home and every door treats it as Home's; nothing of hers is deleted by a sync race. |
+| the drag rule, 2026-12-05 | Every drag shows a line where it will drop; the Wings pane's reorder is one. |
+
+**The fence, as this run reads it.** Mine: `Features/Library/`, the sidebar (`SidebarView`, Stars, the Open list), the toolbar's wing label, the wing switcher's faces, the search's wing scope, `Features/CommandPalette/`'s last row, `Features/Settings/` for the new pane, and the core's wing queries and operations. Not mine, and never edited here: `Sources/VariorumCore/Sync/`, `Domain/RuleGrammar`, `Queries/TagQueries.swift` and the queries that read a rule's or a lane's tags (VX-1186); the lanes' and gatherings' faces, book pages, Gathering Settings, New Gathering, the inline tag field (VX-1232); the Takes and Compare boards and the editor seam (VX-1170); the MCP door (no effort's this wave — its answers stay byte-unchanged). Two borders are crossed only as told to dec11 first: the colour selector's door (batch 2) and the search composer's wing predicate (batch 3).
+
+## 3. The design as this run builds it
+
+The design's wings lines (W-1, W-2′, W-3′, W-4′, W-5′ as amended by the colour ruling, W-6, W-8, W-9′, W-10; §4f's wings bullet) are built as written. Where the design is silent, the architect's fill is below, each PROVISIONAL and listed for her in the handoff (ids `P-1086-A-<k>`; batch fills are `P-1086-B<n>-<k>`).
+
+**P-1086-A-1 — storage: five synced `setting` keys, ids, enums, hex and position keys only (the PLAIN promise "enum semantics, no prose" holds; no key carries a wing's name).**
+
+| key | value | absent or malformed reads as |
+|---|---|---|
+| `starred_scope` | `wing` · `all` | `wing` |
+| `wings_out_of_all` | a JSON array of wing ids (`""` is Home): the wings switched OUT of all-wings search and the All Wings Library | none out — every wing takes part, a new wing included |
+| `wings_out_of_starred` | a JSON array of wing ids: the wings switched out of all-wings Starred | none out |
+| `wing_colors` | a JSON object, wing id → a colour as `TagColorChoice.stored` writes it (a default's name, or `#RRGGBB`); canonical: keys sorted, hex uppercase | no chosen colour — the wing wears its default (P-1086-A-3) |
+| `wing_home_position` | Home's place: a fractional-index key in `wing.position`'s own key space | Home first |
+
+Each is one row, written through `upsertSetting` by its own operation, no-op guarded on the canonical string. An id naming no live wing is ignored at read and dropped at the next write of that key; `deleteWing` drops the wing's id from the three id-holding keys in its own transaction. Under sync each key is whole-value compare-and-set — two devices changing the same key offline keep the later one whole (the lanes column's posture). The alternative for the record: one key per wing (finer merges, an unbounded key space, rows that outlive their wing — `setting` is never tombstoned).
+
+**P-1086-A-2 — the order.** One pure rule (`Domain`) orders Home and the additional wings by `(position, id)`, Home's position being `wing_home_position`; `WingsModel.rows` reads it, so the switcher's list, ⌘L's sheet, ⌘1–⌘9, both cycles, Settings ▸ Wings and the phone's wing list all follow her order. A reorder of an additional wing writes its `wing.position` (the existing synced column, `FractionalIndex.between`); a reorder of Home writes the setting. Her door is undo-less (the wing mint's and rename's posture). **The AI door's `list_wings` stays byte-unchanged** — Home first, then the additional wings in their order (MCPSpec's own words) — a follow-up ticket asks whether it should follow Home's place.
+
+**P-1086-A-3 — a wing with no chosen colour wears a default from the twelve.** Home: sea. An additional wing: by its rank among the live additional wings in creation order (`created_at`, id), through the fixed sequence clay · ochre · plum · slate · rose · brick · sand · moss · iris · lagoon · cobalt · sea, wrapping. The pane's swatch shows it inside the dashed ring (the tag swatch's "none chosen" face) and the popover's "none" returns to it. The alternative for the record: a hue hashed from the id (never shifts when a wing is deleted, but two wings can collide).
+
+**P-1086-A-4 — where a wing's colour shows.** The pane's swatch; a dot per wing in the masthead dropdown and in ⌘L's sheet (the legend); a dot leading every row of the All Wings Library (books, notes, cards, timeline rows, search groups); another wing's ★ in all-wings Starred. The dot's and the star's hover and VoiceOver label name the wing ("in ‹wing›"); nothing on the row does. The Open list's cross-wing indicator stays the wing's name (R-1036-25's own contrast). Every colour resolves through `TagColorInk` — no literal colour outside the token layer.
+
+**P-1086-A-5 — "all wings" in the dropdown.** The masthead ▾ list's last entry on BOTH hosts, drawn only while a second wing exists. On the Library it switches the Library to All wings in place; on the Bookcase it opens the Library in All wings. ⌘L's sheet, ⌘1–⌘9 and the two cycles never reach it ("not a normal wing that the picker will choose").
+
+**P-1086-A-6 — what All wings is.** A view of the Library only, per window, in memory (a launch opens in her wing): the app's standing wing does not change, so the sidebar's "in ‹wing›", new notes, the Bookcase, the Pool, tags, the capture doors, the Trash door and Archived stay where she was. It stays until she picks a wing: any deliberate switch (the ▾ list, ⌘L, ⌘1–⌘9, a cycle) ends it; a press on the Library masthead's word while it reads "all wings" returns to the Library of the wing she stands in; the cross-wing follow ("Now in …") after opening a row never ends it. A wing switched out is absent, the standing wing included, and nothing says so. "The Library remembers where you were" keys All wings as its own place.
+
+**P-1086-A-7 — a row's acts run in the row's own wing.** In the All Wings Library every row act (the tag "+" and its suggestions, add to book, Move or Copy to Wing, share, star, delete, export) reads the NOTE's wing, never the app's. What a bulk act over a selection that spans wings does is an in-batch fork reserved for the architect (batch 3 returns the inventory before building that half).
+
+**P-1086-A-8 — ⌘K.** While more than one wing takes part, the palette's results end with "Search all wings for “‹words›” ›" after "All matches in the Library ›"; pressing it re-asks the same words across the wings taking part, in place, until the palette closes; "All matches in the Library ›" pressed after widening opens the All Wings Library with the words.
+
+**P-1086-A-9 — Starred.** `starred_scope = all` lists every star in her one star order: the standing wing's with the normal ★, another wing's in that wing's colour, none from a wing switched out of all-wings Starred — whose own stars still show while she stands in it. Opening another wing's star is an ordinary open: the app's wing follows it ("Now in …"), a book as a note. **The phone's Starred stays this wing's** and its wing list follows her order; the phone's colour faces and its All Wings Library are MobileSoul rows, not this run's.
+
+**P-1086-A-10 — Settings ▸ Wings.** The twelfth pane, after Tags, as frame 7 draws it: the Starred choice; one card per wing in her order — grip, the ⌘-number its place gives it (the first nine), the colour swatch opening the tag colour popover, the name, what it holds, the two switches; Rename… · Move Everything… · Delete… on every wing but Home; New Wing… below. The reorder is a drag with a line where the card will land, with Move Up / Move Down as its keyboard and VoiceOver road.
+
+**The colour selector's reuse (the colour ruling's "the run's plan settles how").** The brain `TagColorSelector` is used as it is. The popover is extracted from `TagColorDoor.swift` into one Tag-free door taking a title, a stored choice, the "none" face and the write; `TagColorDoor` keeps its name, its init and its behaviour as a wrapper, every existing pin unmodified. dec11 is told before batch 2 starts (her fence line).
+
+## 4. The batches (four, strictly sequential; one acceptance unit per implementer session; a fresh `opus-implementer` each)
+
+| # | Batch | Members | Kind · acceptance evidence |
+|---|---|---|---|
+| 1 | **The four fixes** | VX-1021 · VX-1133 · VX-1188 · VX-1222 | Operations/domain plus two app call sites — a red-on-old pin per member (behavioural revert), the dangling-wing class sweep table, the core package whole; the hosted pins at the orchestrator's window. |
+| 2 | **Settings ▸ Wings** | VX-1088 | UI + operations — the five keys and their operations (state-transition tests), her order everywhere it reads, the pane; hosted pins; the walk, both voices. |
+| 3 | **The All Wings Library** | VX-1041 | UI + queries — the reads over a set of wings (query tests, the P1 pin), the dropdown's entry, the rows' dots, the search and its chip, `#tag`, ⌘K's row, the removed line; hosted pins; the walk. |
+| 4 | **Starred across wings** | VX-1087 | UI + one read — the across-wings list with the per-wing switch, the stars' colours; hosted pins; the walk. |
+
+Then: the ladder over the COMBINED diff (`opus-reviewer`, `notes/REVIEW_PROMPT.md` verbatim; a fresh reviewer per round; hard cap five), the orchestrator's acceptance walk on the dev-store Debug build, the final comment pass, `origin/main` merged in, the merge gate at dec11's window (the core package whole · the whole Mac target under `Tools/active-host` · the whole phone target, since `App/Variorum/Shared/` changes), the closeout, and the merge through dec11.
+
+**Sizing (for her, in the handoff):** four units under one theme. Two are phase-sized by the guidance's table — the All Wings Library (a new view of the Library) and Settings ▸ Wings (a new pane with its operations) — so the run sits AT the guidance's line, not past it; the fixes and Starred are small.
+
+## 5. Owed at the close (beyond CLAUDE.md's standing ritual)
+
+- **Canon deltas, two-file shape:** AppSpec §7 (the `setting` comment's key list), §9 (the new operations' one line; the dangling-wing doors), §12 (twelve panes; ⌘1–⌘9 "in her order"; the All Wings Library and Starred's choice) · SurfaceContracts (The app — the sidebar's pane count, Settings ▸ Wings, the Open list and Starred, the keyboard family; The Library — All wings, the search's chip, ⌘K's row; The Bookcase and books — the wing switcher's entry and dots, the phone's wing list order) · OperationContracts (the Bookcase operations — the wing choices and the reorder; `tagAllMembers` / `applyAutoTag`; `bookcaseReadings`) · MCPSpec only if a wire answer moves (the plan: none does) · the dated entry and narratives to `notes/AppSpecRecord.md` · `notes/plans/run-finals-ledger.md` · `Tools/canon-size`'s line in the handoff.
+- **The design record takes the colour ruling** (`notes/plans/vx-1036-organizing-inside-a-book.md`: W-5′ and W-9′ amended in place with a pointer here; its STATUS line when all three umbrellas have merged).
+- **MOBILE PARITY:** `notes/MobileSoul.md` rows — the phone's wing list follows her order (shipped through the shared model); the phone's Starred stays this wing's; wing colours, all-wings Starred and the All Wings Library are not on the phone (VM-133 holds the search).
+- **VX-1286** gets this run's hands-on items for her final look, replacing its one wings line.
+- QUESTIONS: one bundle of every PROVISIONAL, at the merge moment on latest main; the rulings reconciled against what shipped ("every", "everywhere" — the dangling-wing ruling above all); every ticket this run files triaged and seated; the filed-tickets checklist in the handoff and again as the session's last message; the handoff `notes/handoffs/vx-1086-handoff.md` with suggested 1.7 release-note lines for VX-1259 (the notes file itself is not edited here); the in-flight row retired; evidence and build debris deleted after the merge (a red's log kept in the main checkout's ignored `App/Variorum/DerivedData/vx1086-evidence/`); the worktree removed and the branch deleted both sides; memory updated.
+
+## 6. Environment traps (binding; every batch brief carries this section verbatim)
+
+- Work ONLY in `~/dev/variorum-vx-1086` on branch `vx-1086-wings`. Never switch `~/dev/variorum` off `main`; never commit from it. (`~/dev/variorum-vx-1186` is another effort's worktree — one digit away; check the path you type.)
+- **Two writers share this worktree: the orchestrator keeps the plan file, you keep your batch record and the code.** Never edit `notes/plans/vx-1086-execution-plan.md`. Commit by PATHSPEC only — never `git add -A`, `git add .` or `git commit -a`. If a file you did not change moves under your reads, write nothing, report, stop.
+- **The fence:** zero lines under `Sources/VariorumCore/Sync/`, `Sources/VariorumCore/Domain/RuleGrammar*`, `Sources/VariorumCore/Queries/TagQueries.swift`, `Sources/VariorumMCP/`, the lanes' and gatherings' faces and book pages (`Features/BookView/`), the Takes and Compare boards or the editor seam. No schema change, no migration. A fix that seems to need one of those is recorded with its mechanism and returned to the orchestrator, never made.
+- Instance checks use the bracket form so the pattern cannot match itself: `pgrep -fl '[V]ariorum.app/Contents/MacOS'`, and discriminate by PATH (the test host matches mid-run). A real-store instance (`/Applications/Variorum.app`) is never quit or killed. No Release build and no `/Applications` act in this run.
+- Headless `swift build` / `swift test` on the core package never needs the stage; a whole-package `swift test` is prefixed `SWT_EXPERIMENTAL_MAXIMUM_PARALLELIZATION_WIDTH=24`. `xcodebuild build` and `build-for-testing` (from `App/Variorum/`, `-scheme Variorum -destination 'platform=macOS'`) compile without the runner and need no stage. EVERY `xcodebuild test` / `test-without-building` run, every simulator run and anything on screen needs a HELD stage claim: the ORCHESTRATOR asks dec11 for it (claim `vx-1086`) — an implementer never claims the stage, never launches the app and never runs a hosted test; it ends its turn with the hosted runs listed as OWED: the exact `-only-testing` TYPE names (a file can hold several types; nested suites are named by their parent) and, per pin, the one-line behavioural revert that turns it red.
+- Never add a custom build configuration. zsh `pipestatus`. A build is stopped only by the PID your own command started — never `pkill` or `killall` by pattern.
+- The resiliency protocol binds (`notes/SessionResiliencyProtocol.md`): commit per coherent piece and push after every commit (`git pull --rebase` first; the pre-push guard runs; a refusal is fixed in the commits, never bypassed); your batch record's LIVE STATUS section written at the START and flipped in the same commit as each piece; unverified claims marked PENDING; synchronous foreground waits only (poll a log with a `grep -q … && break; sleep 5` loop — never end a turn waiting on a background run); never spawn subagents except ONE Sonnet at a time for external facts, read-only; commit before any behavioural revert, announce the revert in the record first, restore with `git restore --staged --worktree <file>` and verify by `git diff`.
+- Commits: no attribution trailer of any kind; messages say `Part of VX-<member>`. The repo is PUBLIC — every commit message and note is public copy; placeholder vocabulary for identifiers.
+- The server is UNTOUCHED: no PAT use, no Supabase act. The dev store (`io.lduarte.Variorum.debug`) is the only store any walk or test touches; `mcp__variorum__*` tools reach her REAL app and are never called.
+- A fix needs a self-traced concrete mechanism; every bug-class fix lands with a red-on-old pin verified by behavioural revert; a pin green on both sides exposes the finding as hollow — record it, do not fix it. Ambiguity that does not gate the core: build the most spec-defensible option, mark it PROVISIONAL (`P-1086-B<n>-<k>`) with the alternatives beside it, IN YOUR RECORD — `notes/QUESTIONS.md` is a shared ledger touched only at the merge moment, by the orchestrator. Ambiguity that gates the core: STOP and report.
+- Rendered words are sentence case, never capitals for emphasis; a copy-touching change adds `DeadVocabularyTests` and the wording sweeps to its OWED hosted list.
+- Comments in code follow CLAUDE.md's comment rule (what is true now and why, at most one pointer; no dates, no her-words, no round ids, no tombstones).
+
+## 7. Binding principles — the 13b constitution, P-1…P-9 (copied byte-verbatim from the `/architect-phase` skill; binding in every batch, with the skill's applying notes beneath)
+
+- **P-1 — One capability registry.** Every user-facing act is declared
+  exactly once: verb, scope (block/take/post/book), per-mode availability
+  rule, its doors (menu / context / bar / shortcut / palette), and its
+  refusal copy. Surfaces render their doors FROM the registry; gating is
+  data, never per-view if-statements. A registry-walk test asserts every
+  declared door exists and every rendered door is declared. This kills the
+  D3/D4 class structurally — the capability matrix stays green by
+  construction instead of by audit.
+- **P-2 — Fire-and-DO (R115).** A rendered door either performs the act —
+  including any mode-switch choreography, done visibly for the user — or
+  delivers the operations layer's real refusal. A door that can never act in
+  its context isn't rendered. Lecture-and-redirect is retired.
+- **P-3 — One text surface, one liveness authority.** ONE TK2 surface
+  component (live + read modes; one measurement brain — the width-gated
+  remeasure; the shared canary) that every pane composes; the live editor
+  core's identity machinery (`BlockRangeIndex`, crystallization) becomes its
+  live mode, not a sibling implementation. "What text does this pane show,
+  and is it live" is answered by ONE pure, unit-tested authority
+  (`PaneTextAuthority`); views never re-derive it. Its invariants stated as
+  code: exactly one live pane; the live pane is buffer-authoritative; read
+  panes are projection-authoritative once caught up.
+- **P-4 — Broadcasts carry signals, never decisions.** NotificationCenter
+  may announce that something happened (mode changed, post opened); no
+  listener derives business state or availability from a broadcast, and no
+  flow's correctness depends on broadcast ordering. Cross-feature flows
+  route through composition. (Stage 0's survey enumerates today's
+  notification bus; Stage 1 disciplines it.)
+- **P-5 — The friction doctrine (R116).** Repeated pushback against a rule
+  marks an under-architected feature. The response is never another patch:
+  write the feature's DESIGN MEMO — intended behavior whole, edge cases
+  enumerated on paper, refusal wordings, undo story — get the author's
+  rulings on the product-flavored edges, then build to the memo. Happy path
+  ships first, but the edges are *decided at design time*, not discovered by
+  the author. First two memos owed: **merge** and **the W ceremony**.
+- **P-6 — The tutorial is the executable spec (R113).** The guided tutorial
+  flow is the contract for every happy path. It stays green — automated
+  where the harness allows, screenshot-walked otherwise — and any change
+  that breaks a tutorial step is a regression by definition.
+- **P-7 — Find bugs before she does.** Every layer keeps a proactive
+  harness: the ops-layer soaks (exist), the board/view-model invariant soak
+  (Stage 1), the registry walk (P-1), the per-batch scripted screenshot
+  walkthrough. Red-on-old stays absolute: no bug-class fix without a pin
+  that fails on the pre-fix code.
+- **P-8 — Standing law, consolidated.** P1–P3 performance invariants bind
+  the rebuilt layer exactly as they bind the substrate (invalidation ∝
+  realized rows; one live editor; virtualized long views). Overlays, never
+  rendering attributes. Chrome `fixedSize` texts always carry a `lineLimit`
+  (the b6dae25 class). `Theme/VoiceControls.swift` is THE chrome vocabulary.
+  Complexity lives in the store; restraint lives in the UI.
+- **P-9 — No god objects in the frontend either.** A view model mixing
+  board layout, text authority, and gesture routing splits by concern
+  (`TakesViewModel` at 890 lines is the standing counterexample). Same
+  hygiene rule as the substrate, applied where it was being waived.
+
+**Applying the constitution — the skill's precisions (copied verbatim; they bind the same way):**
+
+- **P-1's scope is the ROUTED vocabulary, grown incrementally.** The
+  registry covers acts routed through shared doors (menu bar, bottom
+  bars, take-card context menus, shortcuts, the ⌘K palette);
+  surface-local doors that already work are NOT retro-declared
+  wholesale — the registry grows to cover them as work touches them
+  (the 1b scope call, reviewer-sustained). Acts whose ONLY doors are
+  inline on cards/rows declare the `.surface` door case rather than
+  mis-filing under `.contextMenu` (the 3D precedent).
+- **P-3 keeps TWO deliberate surface kinds.** The FULL-DOCUMENT editor
+  (`EditorTextView` + `BlockRangeIndex` + crystallization/reconciler —
+  the app's riskiest, best-tested identity machinery, AppSpec §15 risk
+  1) is never absorbed into the pane surface; the PANE surface
+  (`PaneSurface`) is the one component every pane composes. Both kinds
+  consult the ONE authority (`PaneTextAuthority`) and the ONE per-post
+  autosave coordinator (`AppSession.autosave(forPost:)`). Any liveness
+  extension (cross-post editing, canvas cards) extends the authority's
+  one-live-ring contract ON the authority — never a second liveness
+  mechanism beside it.
+- **Layer placement:** storage-coupled code lives feature-side, never
+  in the shared `Registry/`/`Surface/` layers; the storage owner keeps
+  its plumbing — cross-seam moves route bytes through a few NAMED
+  internal primitives on the owner rather than exposing storage
+  internals (the 3C seam). Parity refactors keep every pre-move name
+  as computed forwards/typealiases so every existing pin compiles and
+  passes UNMODIFIED — zero test edits is the parity proof (the 3C
+  pattern).
+- **The overlay/sink delivery law (the starved-host and N14 classes,
+  each ended in 13b only after recurring adjacent):** every
+  equality-gated sink delivers its stored state AT WIRE TIME — wiring
+  is the delivery — and overlay geometry refreshes trigger on EVERY
+  input axis (storage edits, width reflows, AND the first post-layout
+  display pass); state computed before layout exists is garbage that
+  equality gates then freeze. The closing form for any recurrence of a
+  fixed class is the sweep table: instance × host/path, each cell
+  FIXED-with-named-pin or provably SAFE with the mechanism stated.
+
+## 8. LIVE STATUS and ledger
+
+| # | Item | Status |
+|---|---|---|
+| 0 | Kickoff: preflight, the worktree, the in-flight row (`eef2cd675` on main), the tickets In Progress, dec11 told | DONE 2026-12-13 |
+| 1 | Batch 1 — the four fixes (VX-1021 · VX-1133 · VX-1188 · VX-1222) | BRIEFED (§9) |
+| 2 | Batch 2 — Settings ▸ Wings (VX-1088) | not briefed — at batch 1's seam |
+| 3 | Batch 3 — the All Wings Library (VX-1041) | not briefed — at batch 2's seam |
+| 4 | Batch 4 — Starred across wings (VX-1087) | not briefed — at batch 3's seam |
+| 5 | The ladder · the acceptance walk · the final comment pass | — |
+| 6 | The merge gate (core · whole Mac · whole phone) | — |
+| 7 | The closeout and the merge through dec11 | — |
+
+**Preflight, as read (2026-12-13):** CLAUDE.md and its loaded canon; the master plan's in-flight table and latest closeout; `notes/handoffs/vx-1321-handoff.md`; `notes/plans/vx-1036-orchestrator-handoff.md`; the design record's §1, §4b wings, §4d wings, §4e, §4f, §5 and §6; mockup 3's frames 5–7 (rendered off-screen and read as text); SurfaceContracts — The app, The Library, and the wing switcher's line of The Bookcase and books; OperationContracts in full; MCPSpec in full (batch 1 changes `tagAllMembers` and `applyAutoTag`, which the wire reaches); SessionResiliencyProtocol; PhaseSizingGuidance; KnownFlakes; the workflow-transition record's §2–§6; the two agent definitions; the board snapshot and `notes/QUESTIONS.md` searched for wings. SyncSpec, TEXTKIT2_NOTES and CastleRules are not read: the run touches none of their seams.
+
+**The code as surveyed (one read-only survey, spot-checked; file paths are leads to re-trace, never facts to build on):** Home is prepended by `WingsModel.rows` (`App/Variorum/Shared/WingsModel.swift`), which ⌘L's brain, ⌘1–⌘9 (`Workspace/WingNumberKeys.swift`) and both cycles read; `Queries.wings` orders by `(position, id)` and no operation writes `wing.position` after the mint. `Queries.wingScope(column:wingID:)` (`Queries/WingQueries.swift`) is the dangling-wing rule's one SQL home; `sameEffectiveWing` (`Operations/Operations+Tag.swift`) is its operations-side comparison. The Library's listing, its search (`SearchScope(wingID:)`, `SearchComposer`'s injected `wingScope`), `searchCatalog`, `catalogBooks` and `catalogNotesPage` each take ONE wing; `CatalogHit` and `TimelineItem` carry no wing id. `Queries.starred(db)` is store-wide in her star order and `starred(db, wingID:)` filters it; `StarsModel` observes the filtered form. The settings keys have no allow-list anywhere; `ThemeStore` observes only `themeSettings`' own fourteen keys. `SettingsPane` has eleven cases and `DiagnosticsPaneTests` pins the count. The colour popover is `TagColorDoor` (bound to a `Tag`) over the Tag-free brain `TagColorSelector`; colours resolve through `Shared/Theme/TagColorInk`. The Open list draws its own insertion line (`Features/Library/OpenListDrag.swift`); no shared drop-line helper exists. The palette's last row is `PaletteItem.Kind.allMatches`.
+
+## 9. Batch briefs and records
+
+### BATCH 1 — the four fixes (VX-1021 · VX-1133 · VX-1188 · VX-1222)
+
+**For a fresh `opus-implementer`. Your record is `notes/plans/vx-1086/batch-1-record.md` — create it first, with its LIVE STATUS section, and keep it current from the first commit. Read before any code: CLAUDE.md and its loaded canon; this plan's §2, §3, §6, §7 and this brief; `notes/OperationContracts.md` in full; `notes/MCPSpec.md` in full (`tagAllMembers` and `applyAutoTag` are reached by the wire's adds and mints — nothing a client is answered may change); SurfaceContracts' The app (the Open list and Starred bullet) and the wing switcher's line; the four tickets' agent notes as quoted below. §6 binds.**
+
+**The unit.** Four small defects of one family — a wing that is gone, renamed, or not asked about. Pin before fix, PER MEMBER: trace the mechanism yourself, write the pin, watch it fail on the pre-fix tree, fix, watch it pass; a pin green on both sides is recorded as hollow and not fixed. Core pins are verified by a headless behavioural revert; a hosted pin's revert is run by the orchestrator at its window from the one-line recipe you record.
+
+**1. VX-1021 — a book whose wing was deleted shows on no Bookcase.** Her ruling: "It reads as Home's, everywhere". The lead: `Queries.bookcaseReadings` and the count statements beside it (`Sources/VariorumCore/Queries/ShelfQueries.swift` — the member, chapter and arrival counts, and the member-stamps statement the aggregates read) match the wing by literal equality where `Queries.wingScope` states the dangling rule. The pin: a book whose `wing_id` names no live wing lists on Home's Bookcase with its true counts and on no other wing's; a book of a live wing is unchanged; the store-wide arm (`wingID: nil`) is unchanged. The phone reads the same query (`Queries.bookshelf(db, wingID:)`), so the fix is phone-visible: say so in the record.
+
+**2. VX-1133 — a dangling-wing book's bulk tagging refuses and its outflow skips.** The lead: in `Operations+Intake.swift`, `tagAllMembers` compares the tag's stored wing with the reading's and filters member notes by the stored `c.wing_id`, and `applyAutoTag` compares the note's stored wing with the tag's; `writeReadingOutflow` is the fixed precedent (`sameEffectiveWing`). One pin per door, each on a book whose wing dangles holding Home tags and member notes: `tagAllMembers` applies and returns the count; a mint-inside and a hand-add apply the outflow. Hold what must not move: a tag of ANOTHER live wing still refuses (`tagAllMembers`) and still skips (`applyAutoTag`); every application still goes through the one road, so living books hear it; a wire actor's would-be seat still bells (MCPSpec, A-809-11).
+
+**3. The dangling-wing class sweep (the ruling's word is "everywhere").** Enumerate every place under `Sources/VariorumCore/Queries/` and `Operations/` that compares a READING's, a NOTE's or a SHELF's stored `wing_id` by literal equality where a dangling id would give a different answer than Home's, and verdict each in a table in your record — instance × the door or reader it serves × verdict: **FIXED** with its named pin (the same effective-wing swap, on a door she can reach, inside the fence) · **SAFE** with the mechanism stated (a deliberately raw comparison — the wing delete's emptiness guard, a move's source test — or a place a dangling id cannot arrive) · **OUT OF FENCE** (anything under `Sources/VariorumMCP/`, the `Operations+MCP*` files, `Queries/MCP*`, `Queries/TagQueries.swift`, a rule's or a lane's tag reads, `Sync/`) with what a dangling-wing book does there today — these become tickets, never edits. Do the two ticketed doors first and bring the table to a committed seam BEFORE fixing anything beyond them: the orchestrator adjudicates which further FIXED rows this batch takes. The existing suites are your map: `DanglingWingRuleTests`, `DanglingWingReadersTests`, `DanglingWingLaneTests`, `DanglingWingOutflowTests`.
+
+**4. VX-1188 — the Timeline's Entry date, Last touched and Major revision views list notes from every wing.** The lead: `Queries.timelinePage` (`Sources/VariorumCore/Queries/Timeline.swift`) takes no wing, and `TimelineViewModel.loadMore` (`Features/Timeline/TimelineView.swift`) passes the wing only on its `.library` lens. First establish what the ticket could not: which running surface mounts this view model — if none does, record that as the finding's true reach and still fix the query and its caller. The fix: `timelinePage` gains the wing through `wingScope` (a parameter whose default keeps today's store-wide answer, so every existing pin compiles unmodified) and the caller passes the standing wing on all three lenses. Pins: core — pages scoped to a wing, the keyset seek intact across rows of other wings, a dangling-wing note reading as Home's; `PerfBenchmarkTests.timelinePageIsFlatOrUnderBudgetInCorpusSize` re-run and its numbers recorded (VX-942); the caller's pin is hosted (OWED). Batch 3 will pass a SET of wings through this same parameter — shape it so that is a widening, not a rewrite, and say in your record how.
+
+**5. VX-1222 — after a wing is renamed, the sidebar's Open list keeps the old name.** The lead (unverified): `SidebarView` caches each cross-wing row's wing name from a one-shot database read keyed on a string that no rename changes; `WingsModel.rename` reloads its wings and bumps nothing that key reads. The fix must hold on EVERY rename road — her Rename Wing door, a rename arriving by sync, the wire's `rename_wing` (the sighting) — so prefer reading the name at draw from the observable `WingsModel` (which tracks the `wing` table) over adding the rename to a key. Check the neighbouring one-shot read of the note rows' wing ids for the same shape after a note's wing move, and pin or dismiss it. The pin is hosted (OWED): rename a wing while a cross-wing row shows → the row reads the new name.
+
+**Close.** `swift build`; the touched core suites; then the core package whole under the width cap, its result line quoted in the record; `xcodebuild build-for-testing` for the Mac scheme compiling clean; the phone scheme building if a shared file changed. End your turn with: what you did NOT do as the record's first line; every member dispositioned (FIXED with its pin · DISMISSED AS HOLLOW · returned to the orchestrator); the sweep table; the OWED hosted list — `-only-testing` type names and each pin's one-line revert; every PROVISIONAL (`P-1086-B1-<k>`) with its alternatives; anything a later batch should know. Do not start batch 2's work.
+
+*(Batch 1's record: `notes/plans/vx-1086/batch-1-record.md`. The orchestrator's adjudications and the hosted window's result are appended below this line.)*
+
+## 10. THE LADDER
+
+*(Not started.)*
