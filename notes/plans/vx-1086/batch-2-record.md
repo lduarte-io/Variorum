@@ -13,12 +13,14 @@ Read before code (in this session's own context): CLAUDE.md and its loaded canon
 | # | Piece | Status |
 |---|---|---|
 | 0 | This record | DONE (this commit) |
-| 1 | Core: the pure rules (`Domain/WingChoices.swift`, `Domain/WingOrder.swift`, `Domain/WingColor.swift`) + their Swift Testing pins | NOT-STARTED |
-| 2 | Core: the read (`Queries.wingChoices`) and the operations (`Operations+WingChoices.swift`; `deleteWing` prunes) + state-transition pins | NOT-STARTED |
+| 1 | Core: the pure rules (`Domain/WingChoices.swift`, `Domain/WingOrder.swift`, `Domain/WingColor.swift`; `FractionalIndex.isValidKey`) + their Swift Testing pins (`WingChoicesRulesTests`) | WRITTEN (this commit) — compile and run PENDING (QUIET) |
+| 2 | Core: the read (`Queries.wingChoices`, `Queries/WingChoiceQueries.swift`) and the operations (`Operations+WingChoices.swift`; `deleteWing` prunes) + state-transition pins (`WingChoiceOperationsTests`) | WRITTEN (this commit) — compile and run PENDING (QUIET) |
 | 3 | The shared model (`WingsModel` reads the choices in its one tracked read; `rows` follow the order rule; the acts take the wing they act on) + shared-brain pins | NOT-STARTED |
 | 4 | The colour door extracted (a Tag-free door in `TagColorDoor.swift`; `TagColorDoor` a thin wrapper; zero tag-colour test edits) | NOT-STARTED |
 | 5 | The pane (`SettingsPane.wings`, catalog rows, the body, the drag with its line, Move Up / Move Down, the registry) | NOT-STARTED |
 | 6 | The legend (the dot in the ▾ list on both hosts and in ⌘L's sheet) | NOT-STARTED |
 | 7 | Close: core suites, core whole, Mac `build-for-testing`, the phone build; the OWED hosted list | NOT-STARTED |
 
-**THE QUEUE (held under QUIET; run in this order at QUIET OFF):** (filled as pieces land)
+**THE QUEUE (held under QUIET; run in this order at QUIET OFF):**
+1. `swift build --build-tests` — fix any compile error the WIP commits carry.
+2. `swift test --filter 'WingChoicesRulesTests|WingChoiceOperationsTests|WingOperationsTests|WingContentsMoveTests|WingScopedReadsTests|FractionalIndex'` — all green.

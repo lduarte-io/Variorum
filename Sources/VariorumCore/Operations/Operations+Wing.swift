@@ -95,6 +95,8 @@ extension Operations {
             wing.deletedAt = now
             wing.updatedAt = now
             try wing.update(db)
+            // Its switches and its colour leave the wing choices with it.
+            try pruneWingChoices(db)
         }
     }
 
