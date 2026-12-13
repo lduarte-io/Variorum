@@ -1,0 +1,126 @@
+VX788|HOST active=false windows=8
+VX788|S1-terminal-wrap2-read|SUMMARY panesEverRealized=1 living=1 firstPassMs=60 bornAtSeed24=0 firstCommittedOff=0 everOff=0 lastHeightChangeMs=60 heightSteps=1 paneLayoutPasses=2 (per pane 2)
+VX788|S1-terminal-wrap2-read|REALIZED 60:1
+VX788|S1-terminal-wrap2-read|CONTENT 
+VX788|S1-terminal-wrap2-read|OFFPASSES 
+VX788|S1-terminal-wrap2-live|SUMMARY panesEverRealized=1 living=1 firstPassMs=34 bornAtSeed24=0 firstCommittedOff=0 everOff=0 lastHeightChangeMs=34 heightSteps=1 paneLayoutPasses=2 (per pane 2)
+VX788|S1-terminal-wrap2-live|REALIZED 34:1
+VX788|S1-terminal-wrap2-live|CONTENT 
+VX788|S1-terminal-wrap2-live|OFFPASSES 
+VX788|S1-terminal-short-read|SUMMARY panesEverRealized=1 living=1 firstPassMs=13 bornAtSeed24=0 firstCommittedOff=0 everOff=0 lastHeightChangeMs=13 heightSteps=1 paneLayoutPasses=2 (per pane 2)
+VX788|S1-terminal-short-read|REALIZED 13:1
+VX788|S1-terminal-short-read|CONTENT 
+VX788|S1-terminal-short-read|OFFPASSES 
+VX788|S1-terminal-short-live|SUMMARY panesEverRealized=1 living=1 firstPassMs=16 bornAtSeed24=0 firstCommittedOff=0 everOff=0 lastHeightChangeMs=16 heightSteps=1 paneLayoutPasses=2 (per pane 2)
+VX788|S1-terminal-short-live|REALIZED 16:1
+VX788|S1-terminal-short-live|CONTENT 
+VX788|S1-terminal-short-live|OFFPASSES 
+VX788|S1-terminal-empty-read|SUMMARY panesEverRealized=1 living=1 firstPassMs=15 bornAtSeed24=0 firstCommittedOff=0 everOff=0 lastHeightChangeMs=15 heightSteps=1 paneLayoutPasses=2 (per pane 2)
+VX788|S1-terminal-empty-read|REALIZED 15:1
+VX788|S1-terminal-empty-read|CONTENT 
+VX788|S1-terminal-empty-read|OFFPASSES 
+VX788|S1-terminal-empty-live|SUMMARY panesEverRealized=1 living=1 firstPassMs=17 bornAtSeed24=0 firstCommittedOff=0 everOff=0 lastHeightChangeMs=17 heightSteps=1 paneLayoutPasses=2 (per pane 2)
+VX788|S1-terminal-empty-live|REALIZED 17:1
+VX788|S1-terminal-empty-live|CONTENT 
+VX788|S1-terminal-empty-live|OFFPASSES 
+VX788|HOST active=false windows=15
+VX788|S1-study-wrap2-read|SUMMARY panesEverRealized=1 living=1 firstPassMs=21 bornAtSeed24=0 firstCommittedOff=0 everOff=0 lastHeightChangeMs=21 heightSteps=1 paneLayoutPasses=2 (per pane 2)
+VX788|S1-study-wrap2-read|REALIZED 21:1
+VX788|S1-study-wrap2-read|CONTENT 
+VX788|S1-study-wrap2-read|OFFPASSES 
+VX788|S1-study-wrap2-live|SUMMARY panesEverRealized=1 living=1 firstPassMs=21 bornAtSeed24=0 firstCommittedOff=0 everOff=0 lastHeightChangeMs=21 heightSteps=1 paneLayoutPasses=2 (per pane 2)
+VX788|S1-study-wrap2-live|REALIZED 21:1
+VX788|S1-study-wrap2-live|CONTENT 
+VX788|S1-study-wrap2-live|OFFPASSES 
+VX788|S1-study-short-read|SUMMARY panesEverRealized=1 living=1 firstPassMs=12 bornAtSeed24=0 firstCommittedOff=0 everOff=0 lastHeightChangeMs=12 heightSteps=1 paneLayoutPasses=2 (per pane 2)
+VX788|S1-study-short-read|REALIZED 12:1
+VX788|S1-study-short-read|CONTENT 
+VX788|S1-study-short-read|OFFPASSES 
+VX788|S1-study-short-live|SUMMARY panesEverRealized=1 living=1 firstPassMs=15 bornAtSeed24=0 firstCommittedOff=0 everOff=0 lastHeightChangeMs=15 heightSteps=1 paneLayoutPasses=2 (per pane 2)
+VX788|S1-study-short-live|REALIZED 15:1
+VX788|S1-study-short-live|CONTENT 
+VX788|S1-study-short-live|OFFPASSES 
+VX788|S1-study-empty-read|SUMMARY panesEverRealized=1 living=1 firstPassMs=11 bornAtSeed24=0 firstCommittedOff=0 everOff=0 lastHeightChangeMs=11 heightSteps=1 paneLayoutPasses=2 (per pane 2)
+VX788|S1-study-empty-read|REALIZED 11:1
+VX788|S1-study-empty-read|CONTENT 
+VX788|S1-study-empty-read|OFFPASSES 
+VX788|S1-study-empty-live|SUMMARY panesEverRealized=1 living=1 firstPassMs=16 bornAtSeed24=0 firstCommittedOff=0 everOff=0 lastHeightChangeMs=16 heightSteps=1 paneLayoutPasses=2 (per pane 2)
+VX788|S1-study-empty-live|REALIZED 16:1
+VX788|S1-study-empty-live|CONTENT 
+VX788|S1-study-empty-live|OFFPASSES 
+VX788|S2-stack-terminal|SUMMARY panesEverRealized=14 living=14 firstPassMs=157 bornAtSeed24=0 firstCommittedOff=0 everOff=0 lastHeightChangeMs=157 heightSteps=14 paneLayoutPasses=28 (per pane 2)
+VX788|S2-stack-terminal|REALIZED 157:14
+VX788|S2-stack-terminal|CONTENT 157:5188 188:5325
+VX788|S2-stack-terminal|WRITES 157:0
+VX788|S2-stack-terminal|OFFPASSES 
+VX788|S2-stack-study|SUMMARY panesEverRealized=14 living=14 firstPassMs=75 bornAtSeed24=0 firstCommittedOff=0 everOff=0 lastHeightChangeMs=75 heightSteps=14 paneLayoutPasses=28 (per pane 2)
+VX788|S2-stack-study|REALIZED 75:14
+VX788|S2-stack-study|CONTENT 75:5431 99:5626
+VX788|S2-stack-study|WRITES 75:0
+VX788|S2-stack-study|OFFPASSES 
+VX788|S2-marginGrid-terminal|SUMMARY panesEverRealized=9 living=9 firstPassMs=71 bornAtSeed24=0 firstCommittedOff=0 everOff=0 lastHeightChangeMs=71 heightSteps=9 paneLayoutPasses=22 (per pane 2)
+VX788|S2-marginGrid-terminal|REALIZED 71:9
+VX788|S2-marginGrid-terminal|CONTENT 71:6702 97:7508
+VX788|S2-marginGrid-terminal|WRITES 71:0 97:4
+VX788|S2-marginGrid-terminal|OFFPASSES 
+VX788|S2-marginGrid-study|SUMMARY panesEverRealized=9 living=9 firstPassMs=55 bornAtSeed24=0 firstCommittedOff=0 everOff=0 lastHeightChangeMs=55 heightSteps=9 paneLayoutPasses=22 (per pane 2)
+VX788|S2-marginGrid-study|REALIZED 55:9
+VX788|S2-marginGrid-study|CONTENT 55:6730 88:7612
+VX788|S2-marginGrid-study|WRITES 55:0 88:4
+VX788|S2-marginGrid-study|OFFPASSES 
+VX788|S4-mount-terminal-sameOrder|SUMMARY panesEverRealized=16 living=16 firstPassMs=62 bornAtSeed24=0 firstCommittedOff=0 everOff=0 lastHeightChangeMs=62 heightSteps=16 paneLayoutPasses=32 (per pane 2)
+VX788|S4-mount-terminal-sameOrder|REALIZED 62:16
+VX788|S4-mount-terminal-sameOrder|CONTENT 
+VX788|S4-mount-terminal-sameOrder|OFFPASSES 
+VX788|S5-toggleoff-terminal-sameOrder|SUMMARY panesEverRealized=16 living=16 firstPassMs=27 bornAtSeed24=0 firstCommittedOff=0 everOff=0 lastHeightChangeMs=27 heightSteps=16 paneLayoutPasses=32 (per pane 2)
+VX788|S5-toggleoff-terminal-sameOrder|REALIZED 27:16
+VX788|S5-toggleoff-terminal-sameOrder|CONTENT 
+VX788|S5-toggleoff-terminal-sameOrder|OFFPASSES 
+VX788|S5-toggleoff-terminal-sameOrder|REMADE panesBefore=16 panesAfter=16 kept=16 new=0 tracked=16
+VX788|S5-toggleon-terminal-sameOrder|SUMMARY panesEverRealized=16 living=16 firstPassMs=20 bornAtSeed24=0 firstCommittedOff=0 everOff=0 lastHeightChangeMs=20 heightSteps=16 paneLayoutPasses=32 (per pane 2)
+VX788|S5-toggleon-terminal-sameOrder|REALIZED 20:16
+VX788|S5-toggleon-terminal-sameOrder|CONTENT 
+VX788|S5-toggleon-terminal-sameOrder|OFFPASSES 
+VX788|S5-toggleon-terminal-sameOrder|REMADE panesBefore=16 panesAfter=16 kept=16 new=0 tracked=16
+VX788|S4-mount-terminal-reordered|SUMMARY panesEverRealized=16 living=16 firstPassMs=49 bornAtSeed24=0 firstCommittedOff=0 everOff=0 lastHeightChangeMs=49 heightSteps=16 paneLayoutPasses=32 (per pane 2)
+VX788|S4-mount-terminal-reordered|REALIZED 49:16
+VX788|S4-mount-terminal-reordered|CONTENT 
+VX788|S4-mount-terminal-reordered|OFFPASSES 
+VX788|S5-toggleoff-terminal-reordered|SUMMARY panesEverRealized=16 living=16 firstPassMs=57 bornAtSeed24=0 firstCommittedOff=0 everOff=0 lastHeightChangeMs=57 heightSteps=16 paneLayoutPasses=41 (per pane 2)
+VX788|S5-toggleoff-terminal-reordered|REALIZED 57:16
+VX788|S5-toggleoff-terminal-reordered|CONTENT 
+VX788|S5-toggleoff-terminal-reordered|OFFPASSES 
+VX788|S5-toggleoff-terminal-reordered|REMADE panesBefore=16 panesAfter=16 kept=10 new=6 tracked=16
+VX788|S5-toggleon-terminal-reordered|SUMMARY panesEverRealized=12 living=12 firstPassMs=60 bornAtSeed24=0 firstCommittedOff=0 everOff=0 lastHeightChangeMs=60 heightSteps=12 paneLayoutPasses=31 (per pane 2)
+VX788|S5-toggleon-terminal-reordered|REALIZED 60:12
+VX788|S5-toggleon-terminal-reordered|CONTENT 
+VX788|S5-toggleon-terminal-reordered|OFFPASSES 
+VX788|S5-toggleon-terminal-reordered|REMADE panesBefore=16 panesAfter=12 kept=8 new=4 tracked=12
+VX788|S4-mount-study-sameOrder|SUMMARY panesEverRealized=16 living=16 firstPassMs=44 bornAtSeed24=0 firstCommittedOff=0 everOff=0 lastHeightChangeMs=44 heightSteps=16 paneLayoutPasses=32 (per pane 2)
+VX788|S4-mount-study-sameOrder|REALIZED 44:16
+VX788|S4-mount-study-sameOrder|CONTENT 
+VX788|S4-mount-study-sameOrder|OFFPASSES 
+VX788|S5-toggleoff-study-sameOrder|SUMMARY panesEverRealized=16 living=16 firstPassMs=21 bornAtSeed24=0 firstCommittedOff=0 everOff=0 lastHeightChangeMs=21 heightSteps=16 paneLayoutPasses=32 (per pane 2)
+VX788|S5-toggleoff-study-sameOrder|REALIZED 21:16
+VX788|S5-toggleoff-study-sameOrder|CONTENT 
+VX788|S5-toggleoff-study-sameOrder|OFFPASSES 
+VX788|S5-toggleoff-study-sameOrder|REMADE panesBefore=16 panesAfter=16 kept=16 new=0 tracked=16
+VX788|S5-toggleon-study-sameOrder|SUMMARY panesEverRealized=16 living=16 firstPassMs=21 bornAtSeed24=0 firstCommittedOff=0 everOff=0 lastHeightChangeMs=21 heightSteps=16 paneLayoutPasses=32 (per pane 2)
+VX788|S5-toggleon-study-sameOrder|REALIZED 21:16
+VX788|S5-toggleon-study-sameOrder|CONTENT 
+VX788|S5-toggleon-study-sameOrder|OFFPASSES 
+VX788|S5-toggleon-study-sameOrder|REMADE panesBefore=16 panesAfter=16 kept=16 new=0 tracked=16
+VX788|S4-mount-study-reordered|SUMMARY panesEverRealized=16 living=16 firstPassMs=50 bornAtSeed24=0 firstCommittedOff=0 everOff=0 lastHeightChangeMs=50 heightSteps=16 paneLayoutPasses=32 (per pane 2)
+VX788|S4-mount-study-reordered|REALIZED 50:16
+VX788|S4-mount-study-reordered|CONTENT 
+VX788|S4-mount-study-reordered|OFFPASSES 
+VX788|S5-toggleoff-study-reordered|SUMMARY panesEverRealized=16 living=16 firstPassMs=61 bornAtSeed24=0 firstCommittedOff=0 everOff=0 lastHeightChangeMs=61 heightSteps=16 paneLayoutPasses=40 (per pane 2)
+VX788|S5-toggleoff-study-reordered|REALIZED 61:16
+VX788|S5-toggleoff-study-reordered|CONTENT 
+VX788|S5-toggleoff-study-reordered|OFFPASSES 
+VX788|S5-toggleoff-study-reordered|REMADE panesBefore=16 panesAfter=16 kept=10 new=6 tracked=16
+VX788|S5-toggleon-study-reordered|SUMMARY panesEverRealized=10 living=10 firstPassMs=59 bornAtSeed24=0 firstCommittedOff=0 everOff=0 lastHeightChangeMs=59 heightSteps=10 paneLayoutPasses=26 (per pane 2)
+VX788|S5-toggleon-study-reordered|REALIZED 59:10
+VX788|S5-toggleon-study-reordered|CONTENT 
+VX788|S5-toggleon-study-reordered|OFFPASSES 
+VX788|S5-toggleon-study-reordered|REMADE panesBefore=16 panesAfter=10 kept=7 new=3 tracked=10

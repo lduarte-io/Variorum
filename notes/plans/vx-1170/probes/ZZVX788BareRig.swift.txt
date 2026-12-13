@@ -179,6 +179,7 @@ struct ReplicaPane: NSViewRepresentable {
     let voice: Voice
     @Binding var height: CGFloat
     var widthBeforeInstall: CGFloat? = nil   // road A
+    var skipInstall = false                  // road E: no height before width
 
     @MainActor final class Coordinator {
         weak var view: RigPane?
@@ -228,7 +229,7 @@ struct ReplicaPane: NSViewRepresentable {
             c?.publish()
         }
         Log.note("makeNSView")
-        c.publish()   // the install measure
+        if !(skipInstall && view.frame.width <= 0) { c.publish() }   // the install measure (road E skips it)
         return view
     }
     func updateNSView(_ view: RigPane, context: Context) {}
@@ -238,13 +239,14 @@ struct TodayHost: View {
     let text: String
     let voice: Voice
     var widthBeforeInstall: CGFloat? = nil
+    var skipInstall = false
     @State private var height: CGFloat
-    init(text: String, voice: Voice, seed: CGFloat = 24, widthBeforeInstall: CGFloat? = nil) {
-        self.text = text; self.voice = voice; self.widthBeforeInstall = widthBeforeInstall
+    init(text: String, voice: Voice, seed: CGFloat = 24, widthBeforeInstall: CGFloat? = nil, skipInstall: Bool = false) {
+        self.text = text; self.voice = voice; self.widthBeforeInstall = widthBeforeInstall; self.skipInstall = skipInstall
         _height = State(initialValue: seed)
     }
     var body: some View {
-        ReplicaPane(text: text, voice: voice, height: $height, widthBeforeInstall: widthBeforeInstall)
+        ReplicaPane(text: text, voice: voice, height: $height, widthBeforeInstall: widthBeforeInstall, skipInstall: skipInstall)
             .frame(height: height)
     }
 }
@@ -434,6 +436,26 @@ final class LiveBox: ObservableObject { @Published var text: String; init(_ t: S
     }
 }
 
+@MainActor func partE() {
+    print("=== PART E — road E: today's road with no publish before the pane has width")
+    let text = prose(60) + "\n" + prose(40, seed: 5)
+    let board = (0..<20).map { i in prose(20 + (i * 13) % 90, seed: i) }
+    for v in [Voice.terminal, .study] {
+        FileHandle.standardError.write("=== E1 ROAD-E \(v)\n".data(using: .utf8)!)
+        drive("E1 ROAD E one pane \(v)", width: 400, root: AnyView(TodayHost(text: text, voice: v, skipInstall: true)))
+    }
+    FileHandle.standardError.write("=== E2 ROAD-E board\n".data(using: .utf8)!)
+    drive("E2 ROAD E a VStack of 20", width: 400, root: AnyView(VStack(spacing: 8) {
+        ForEach(0..<20, id: \.self) { i in TodayHost(text: board[i], voice: .study, skipInstall: true) }
+    }))
+    FileHandle.standardError.write("=== E3 ROAD-E lazy\n".data(using: .utf8)!)
+    drive("E3 ROAD E a LazyVStack of 60 in a 700-pt ScrollView", width: 400, root: AnyView(
+        ScrollView { LazyVStack(spacing: 8) {
+            ForEach(0..<60, id: \.self) { i in TodayHost(text: board[i % 20], voice: .study, skipInstall: true) }
+        } }.frame(height: 700)))
+    FileHandle.standardError.write("=== PART E ends\n".data(using: .utf8)!)
+}
+
 @main
 struct Main {
     @MainActor static func main() {
@@ -443,5 +465,6 @@ struct Main {
         if which.contains("A") { partA() }
         if which.contains("B") { partB() }
         if which.contains("C") { partC() }
+        if which.contains("E") { partE() }
     }
 }
