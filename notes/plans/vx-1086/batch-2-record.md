@@ -1,6 +1,6 @@
 # VX-1086 — BATCH 2 record: Settings ▸ Wings (VX-1088)
 
-**NOT DONE (first line, kept current):** in progress — nothing is built yet; no hosted suite has run (they are the orchestrator's, at a stage window); no walk, no capture, no screen act.
+**NOT DONE (first line, kept current):** no hosted suite has RUN — every Mac and phone pin is compiled (`build-for-testing` green on both schemes) and OWED to the orchestrator's stage window (§7); no walk, no capture, no screen act (§8 lists the rows); the ▾ list's coloured dot is unverified in a real menu until that walk; no canon, QUESTIONS or plan-file line was touched (the close's).
 
 Implementer: `opus-implementer` (Opus, xhigh), a fresh session briefed by `notes/plans/vx-1086-execution-plan.md` §2, §3, §6, §7 and §9 BATCH 2. Worktree `~/dev/variorum-vx-1086`, branch `vx-1086-wings`, from batch 1's close at `6661a4434`.
 
@@ -8,25 +8,26 @@ Read before code (in this session's own context): CLAUDE.md and its loaded canon
 
 ## LIVE STATUS
 
-**QUIET windows:** the first (the stage coordinator's) held every build and run until pieces 1–3 and 6 were written; at QUIET OFF the core queue ran (below). A second QUIET (the orchestrator's hosted window) arrived while the first Mac `build-for-testing` was running: that build was let finish; nothing new is started until QUIET OFF.
+**QUIET windows:** the first (the stage coordinator's) held every build and run until pieces 1–3 and 6 were written; at QUIET OFF the core queue ran (below). A second QUIET (the orchestrator's hosted window) arrived while the first Mac `build-for-testing` was running: that build was let finish and nothing new started until QUIET OFF, after which the rest of the queue ran.
 
 | # | Piece | Status |
 |---|---|---|
 | 0 | This record | DONE |
 | 1 | Core: the pure rules (`Domain/WingChoices.swift`, `Domain/WingOrder.swift`, `Domain/WingColor.swift`; `FractionalIndex.isValidKey`) + their Swift Testing pins (`WingChoicesRulesTests`) | DONE (`591ccef77`) — GREEN: `swift test --filter 'WingChoicesRulesTests\|WingChoiceOperationsTests\|WingOperationsTests\|WingContentsMoveTests\|WingScopedReadsTests\|FractionalIndex'` → "Test run with 57 tests in 8 suites passed after 0.425 seconds." |
 | 2 | Core: the read (`Queries.wingChoices`, `Queries/WingChoiceQueries.swift`) and the operations (`Operations+WingChoices.swift`; `deleteWing` prunes) + state-transition pins (`WingChoiceOperationsTests`) | DONE (`591ccef77`, `ff6d86862` — a duplicate private helper removed at the first build) — GREEN in the same run |
-| 3 | The shared model (`WingsModel` reads the choices in its one tracked read; `rows` follow the order rule; `color(of:)`; the choice acts in `Shared/WingChoiceActs.swift`; `contentsMoveAsk(from:to:)` beside the current-wing forward; the menu's alerts moved into ONE `WingActAlerts` modifier that carries each ask's wing) + shared-brain pins (`WingOrderBrainTests`, Mac hosted; `MobileWingOrderTests`, phone hosted) | CODE + PINS WRITTEN (`be341da0f`, this commit; `Snapshot` made `nonisolated` at the first Mac build) — Mac compile PENDING |
-| 4 | The colour door extracted (`ColorChoiceDoor` in `TagColorDoor.swift`; `TagColorDoor` a thin wrapper; zero tag-colour test edits) | CODE WRITTEN (`ff6d86862`) — Mac compile PENDING |
-| 5 | The pane (`SettingsPane.wings`, six catalog rows, `Features/Settings/WingsPane.swift` + `WingsPaneCopy.swift` + `WingsPaneDrag.swift`, the five registry acts, the drag type declared in `VariorumInfo.plist`) + pins (`WingsPaneTests`) and the pins that change with the contract | CODE + PINS WRITTEN (this commit) — Mac compile PENDING |
-| 6 | The legend (`Core/Views/WingDot.swift` — the ▾ list on both hosts and ⌘L's sheet) + its pin (in `WingsPaneTests`) | CODE + PIN WRITTEN (`be341da0f`, this commit) — Mac compile PENDING |
-| 7 | Close: core suites, core whole, Mac `build-for-testing`, the phone build; the OWED hosted list | IN-PROGRESS — the first Mac `build-for-testing` (started before the second QUIET) is running |
+| 3 | The shared model (`WingsModel` reads the choices in its one tracked read; `rows` follow the order rule; `color(of:)`; the choice acts in `Shared/WingChoiceActs.swift`; `contentsMoveAsk(from:to:)` beside the current-wing forward; the menu's alerts moved into ONE `WingActAlerts` modifier that carries each ask's wing) + shared-brain pins (`WingOrderBrainTests`, Mac hosted; `MobileWingOrderTests`, phone hosted) | DONE (`be341da0f`, `8122d39f3`) — compiles on both schemes; hosted pins OWED |
+| 4 | The colour door extracted (`ColorChoiceDoor` in `TagColorDoor.swift`; `TagColorDoor` a thin wrapper; zero tag-colour test edits) | DONE (`ff6d86862`) — compiles; its parity proof (the unmodified tag-colour pins) OWED |
+| 5 | The pane (`SettingsPane.wings`, six catalog rows, `Features/Settings/WingsPane.swift` + `WingsPaneCopy.swift` + `WingsPaneDrag.swift`, the five registry acts, the drag type declared in `VariorumInfo.plist`) + pins (`WingsPaneTests`) and the pins that change with the contract | DONE (`8122d39f3`, `70066809f`) — compiles; hosted pins OWED |
+| 6 | The legend (`Core/Views/WingDot.swift` — the ▾ list on both hosts and ⌘L's sheet) + its pin (in `WingsPaneTests`) | DONE (`be341da0f`) — compiles; the pin OWED; the real menu's colour at the walk |
+| 7 | Close: core suites, core whole, Mac `build-for-testing`, the phone build; the OWED hosted list | DONE — §1's runs; Mac and phone `build-for-testing` "** TEST BUILD SUCCEEDED **"; the core package whole green (the queue below) |
 
-**THE QUEUE (run in this order; held under QUIET):**
+**THE QUEUE (all run, in this order, outside the QUIET windows):**
 1. `swift build --build-tests` — RUN: one error (a private `requireLiveWing` duplicated `Operations+Shelf.swift`'s identical internal helper; the duplicate removed), then clean.
 2. `swift test --filter 'WingChoicesRulesTests|WingChoiceOperationsTests|WingOperationsTests|WingContentsMoveTests|WingScopedReadsTests|FractionalIndex'` — RUN, GREEN (57 tests in 8 suites).
-3. `xcodebuild build-for-testing -scheme Variorum -destination 'platform=macOS'` (from `App/Variorum/`) — first run: two errors (`WingsModel.Snapshot` main-actor isolated by the target's default; made `nonisolated`); the re-run is IN FLIGHT. Then fix anything it shows and re-run until clean.
-4. The phone scheme's build-for-testing (`xcodebuild build-for-testing -scheme VariorumMobile -destination 'generic/platform=iOS Simulator'`) — `Shared/` changed.
-5. The core package whole: `SWT_EXPERIMENTAL_MAXIMUM_PARALLELIZATION_WIDTH=24 swift test`, its result line quoted here.
+3. `xcodebuild build-for-testing -scheme Variorum -destination 'platform=macOS'` (from `App/Variorum/`) — RUN three times: two errors (`WingsModel.Snapshot` main-actor isolated by the target's default; made `nonisolated`), then two in the new dot pin (a `String` where Swift Testing wants a `Comment`; interpolated), then "** TEST BUILD SUCCEEDED **".
+4. `xcodebuild build-for-testing -scheme VariorumMobile -destination 'generic/platform=iOS Simulator'` — RUN: "** TEST BUILD SUCCEEDED **" (nothing booted).
+5. `SWT_EXPERIMENTAL_MAXIMUM_PARALLELIZATION_WIDTH=24 swift test` — RUN, GREEN: "Test run with 4633 tests in 645 suites passed after 340.191 seconds with 15 known issues." and "Test run with 925 tests in 159 suites passed after 45.165 seconds." (the fifteen known issues are main's own, as batch 1 recorded).
+6. `ChromeLineLimitTests`' rule replicated headless over the whole `Variorum/` tree — two of the pane's lines put their `lineLimit` after the `fixedSize`; reordered; 0 offenders. `NoLiteralColourTests`' forms and hues replicated headless over every touched app file — 0 offenders (the dot's ink comes through `TagColorInk.color`, never a component-built colour).
 
 ## 1. The store's side (core; headless; GREEN)
 
