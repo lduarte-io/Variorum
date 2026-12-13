@@ -581,12 +581,14 @@ struct LanesTagColorSyncTests {
         }
     }
 
-    /// Two devices create the same tag path offline, each colouring its own.
-    /// SyncSpec §7's tag.path repair (untouched) keeps the lexically smaller
-    /// id — A's (AA… < BB…) — WITH ITS OWN COLOUR; B's duplicate dies on both
-    /// devices still carrying its own token on the dead row. Deterministic
-    /// on both sides, every repair write pushed.
-    @Test func theTagPathRepairKeepsTheKeepersColourAndTheDuplicatesDiesWithItsRow() async throws {
+    /// VX-1151 pin (c): two devices create the same tag path offline, each
+    /// colouring its own. The fold keeps the EARLIER-CREATED copy — A's (its
+    /// clock runs 1,000 s behind B's) — WITH ITS OWN COLOUR; B's copy retires
+    /// into it, and once the keeper's colour is the server's the retired
+    /// copy's own colour is spent (NULL), so it can never be carried later
+    /// (notes/plans/vx-1186/design.md §5, "The colour"). Deterministic on both
+    /// sides, every repair write pushed.
+    @Test func bothColouredTheKeeperKeepsItsOwnAndTheRetiredCopysIsSpent() async throws {
         let (a, b, server) = try furniturePair()
         try a.with { ops, _ in _ = try ops.createPost(title: "a note", profile: .generic) }
         try await productionQuiescence(a, b, server: server)
@@ -594,14 +596,13 @@ struct LanesTagColorSyncTests {
         let tagB = try b.with { ops, _ in try ops.createTag(name: "monday").id }
         try setColor(a, tagA, "sage")
         try setColor(b, tagB, "rose")
-        #expect(tagA < tagB, "A's id is the deterministic keeper")
 
         // Concurrent production rounds: the mirror accepts both duplicates
         // (§2) before either device meets the other's.
         try await runProduction([.pull(a), .pull(b), .push(a), .push(b)])
         try await b.pull()
         #expect(try b.db.deletedAt("tag", tagB) != nil)
-        #expect(try b.outboxContains("tag", tagB), "the repair's tombstone pushes")
+        #expect(try b.outboxContains("tag", tagB), "the repair's retirement pushes")
 
         try await productionQuiescence(a, b, server: server)
         #expect(try a.syncedDump() == b.syncedDump())
@@ -609,15 +610,15 @@ struct LanesTagColorSyncTests {
             #expect(try client.db.deletedAt("tag", tagA) == nil)
             #expect(try color(client, tagA) == "sage", "\(client.name): the keeper keeps its own colour")
             #expect(try client.db.deletedAt("tag", tagB) != nil)
-            #expect(try color(client, tagB) == "rose", "\(client.name): the duplicate's colour stays on its dead row")
+            #expect(try color(client, tagB) == nil, "\(client.name): the retired copy's colour is spent")
         }
     }
 
-    /// RECORDED, ACCEPTED (the brief's ruling — and flagged for her: see the
-    /// batch record): when ONLY the larger-id duplicate carries a colour, the
-    /// smaller-id keeper stands with NONE — the colour is lost from view with
-    /// its row, deterministically on both devices.
-    @Test func aColourOnTheLargerIdDuplicateIsLostWithItsRowOnBothDevices() async throws {
+    /// VX-1151 pin (h), the opposite of the colour lost with its row: when
+    /// ONLY the retired copy carries a colour, the fold CARRIES it onto the
+    /// uncoloured keeper (rule 1, byte for byte), deterministically on both
+    /// devices, the carry pushed; then the retired copy's is spent.
+    @Test func aColourOnlyTheRetiredCopyCarriesIsCarriedOntoTheKeeperOnBothDevices() async throws {
         let (a, b, server) = try furniturePair()
         try a.with { ops, _ in _ = try ops.createPost(title: "a note", profile: .generic) }
         try await productionQuiescence(a, b, server: server)
@@ -626,12 +627,16 @@ struct LanesTagColorSyncTests {
         try setColor(b, tagB, "rose")
 
         try await runProduction([.pull(a), .pull(b), .push(a), .push(b)])
+        try await b.pull()
+        #expect(try color(b, tagA) == "rose", "B's fold carried its copy's colour to the keeper")
+        #expect(try b.outboxContains("tag", tagA), "the carry pushes")
         try await productionQuiescence(a, b, server: server)
         #expect(try a.syncedDump() == b.syncedDump())
         for client in [a, b] {
             #expect(try client.db.fetchString(
                 "SELECT id FROM tag WHERE path = 'monday' AND deleted_at IS NULL") == tagA)
-            #expect(try color(client, tagA) == nil, "\(client.name): the keeper stands uncoloured")
+            #expect(try color(client, tagA) == "rose", "\(client.name): the keeper wears the carried colour")
+            #expect(try color(client, tagB) == nil, "\(client.name): spent on the retired copy")
         }
     }
 

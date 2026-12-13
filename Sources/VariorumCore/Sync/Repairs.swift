@@ -295,12 +295,21 @@ extension SyncEngine {
         }
         try resolved.apply(db)
         noteApplied(resolved, touched: &touched)
-        // W1's third step: the copy a fold just retired is settled at once
-        // (its applications and sub-tags), now that both rows stand here;
-        // the post-batch pass settles it again with its colour.
+        // W1's third step: the copy a fold just retired is settled at once —
+        // its applications, its sub-tags and the class's colour — now that
+        // both rows stand here, before any later row of the batch can
+        // overwrite the retired copy's colour (its own server row, retired
+        // elsewhere, lands whole over it). The post-batch pass settles it
+        // again. The colour rules may write the landed row's own colour (a
+        // carry onto it, or its spent colour), so what landed is the row as
+        // it now stands — a merge comparing it with the server's must see it.
         if let foldedCopy {
             touched.foldedTagIDs.insert(foldedCopy)
-            try settleFoldedTags(db, [foldedCopy], colour: false, touched: &touched)
+            try settleFoldedTags(db, [foldedCopy], colour: true, touched: &touched)
+            let stored: SyncValue = try String.fetchOne(
+                db, sql: "SELECT color FROM tag WHERE id = ?", arguments: [resolved.rowID]
+            ).map { .text($0) } ?? .null
+            if (resolved.columns["color"] ?? .null) != stored { resolved.columns["color"] = stored }
         }
         return resolved
     }

@@ -218,9 +218,56 @@ extension SyncEngine {
         }
     }
 
-    /// The colour rules of one live root's class (design §5, "The colour").
-    /// Built in its own deliverable; nothing here yet.
-    func settleClassColour(_ db: Database, rootID: String, touched: inout TouchedRows) throws {}
+    /// The colour rules of one live root's class (design §5, "The colour";
+    /// R-1151-3's carry, made order-independent). The class's RETIRED members
+    /// — every dead row whose fold chain reaches `rootID` — are taken in K's
+    /// order (`tagKeeperOutranks`):
+    /// - rule 1 (carry): the root's colour NULL and a member's not ⇒ the root
+    ///   takes the member's stored value byte for byte (never parsed); the
+    ///   root enqueued.
+    /// - rule 2 (spent): the root's colour and a member's both set, and the
+    ///   root NOT in the outbox (its colour is the server's) ⇒ the member's
+    ///   colour becomes NULL; the member enqueued.
+    /// State-driven, so a colour that reaches a retired copy late — a reject
+    /// merge, the overlay's ride, a device that coloured its copy before it
+    /// learned of the fold — is carried in any order; spending the member is
+    /// what makes a carry happen once, and waiting for a clean root keeps a
+    /// carry that a concurrent edit of the root rejects free to run again.
+    /// No write touches `updated_at`.
+    func settleClassColour(_ db: Database, rootID: String, touched: inout TouchedRows) throws {
+        guard let root = try Row.fetchOne(
+            db, sql: "SELECT color FROM tag WHERE id = ? AND deleted_at IS NULL", arguments: [rootID])
+        else { return }
+        var rootColour: String? = root["color"]
+        var members: [(rank: TagRank, colour: String?)] = []
+        var frontier = [rootID]
+        var seen: Set<String> = [rootID]
+        while let next = frontier.popLast() {
+            let rows = try Row.fetchAll(
+                db,
+                sql: "SELECT id, created_at, color FROM tag WHERE folded_into = ? AND deleted_at IS NOT NULL",
+                arguments: [next])
+            for row in rows {
+                let id: String = row["id"]
+                guard seen.insert(id).inserted else { continue }
+                frontier.append(id)
+                members.append((TagRank(id: id, createdAt: row["created_at"]), row["color"]))
+            }
+        }
+        for member in members.sorted(by: { Self.tagKeeperOutranks($0.rank, $1.rank) }) {
+            guard let colour = member.colour else { continue }
+            if rootColour == nil {
+                try db.execute(sql: "UPDATE tag SET color = ? WHERE id = ?", arguments: [colour, rootID])
+                try enqueueExplicitly(db, table: "tag", rowID: rootID)
+                touched.inlineRepairs += 1
+                rootColour = colour
+            } else if try !isEnqueued(db, table: "tag", rowID: rootID) {
+                try db.execute(sql: "UPDATE tag SET color = NULL WHERE id = ?", arguments: [member.rank.id])
+                try enqueueExplicitly(db, table: "tag", rowID: member.rank.id)
+                touched.inlineRepairs += 1
+            }
+        }
+    }
 
     /// The settle's post-batch occasions (design §5), all ∝ the batch: every
     /// `tag` row the batch landed or merged and every copy a fold in it

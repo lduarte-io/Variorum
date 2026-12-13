@@ -75,6 +75,11 @@ struct TagFoldDedupeRuleTests {
     }
 }
 
+/// A tag row's stored colour.
+func tagColour(_ client: SyncClient, _ tagID: String) throws -> String? {
+    try client.db.fetchString("SELECT color FROM tag WHERE id = ?", [tagID])
+}
+
 /// What a tag row says about the fold: its tombstone and its pointer.
 func foldPointer(_ client: SyncClient, _ tagID: String) throws -> String? {
     try client.db.fetchString("SELECT folded_into FROM tag WHERE id = ?", [tagID])
@@ -91,37 +96,37 @@ func roundsPastTheBand(_ clients: [SyncClient], server: FakeSyncServer, rounds: 
     }
 }
 
+/// Two devices and one note; B's copy of `ideas` minted and pushed first,
+/// A's minted after it on a clock 1,000 s behind — so A's is the
+/// earlier-created, the keeper — and folded by A's pull.
+func foldedTagPair(
+    server: FakeSyncServer, bTransport: (any SyncTransport)? = nil
+) async throws -> (a: SyncClient, b: SyncClient, note: String, keeper: String, duplicate: String) {
+    let a = try SyncClient(name: "A", prefix: "AA", transport: server)
+    let b = try SyncClient(name: "B", prefix: "BB", transport: bTransport ?? server, clockOffset: 1000, seed: 2)
+    let note = try a.with { ops, _ in try ops.createPost(title: "n", profile: .generic).id }
+    try await roundsPastTheBand([a, b], server: server, rounds: 2)
+    let duplicate = try b.with { ops, _ in try ops.createTag(name: "ideas").id }
+    _ = try await b.push()
+    await server.advanceClock(by: 2)
+    let keeper = try a.with { ops, _ in try ops.createTag(name: "ideas").id }
+    _ = try await a.pull()
+    #expect(try a.db.deletedAt("tag", duplicate) != nil, "A's pull folded B's copy")
+    #expect(try foldPointer(a, duplicate) == keeper, "W1: the retirement carries its pointer")
+    #expect(try a.outboxContains("tag", duplicate))
+    return (a, b, note, keeper, duplicate)
+}
+
+func convergedByteIdentical(_ clients: [SyncClient]) throws {
+    let dump = try clients[0].syncedDump()
+    for client in clients.dropFirst() {
+        #expect(try client.syncedDump() == dump, "\(client.name) converged byte-identical")
+    }
+}
+
 /// The pointer and the settle (design §5: W1, the settle, W2, W3, W4).
 @Suite("tag.path — the fold's write side: the pointer and the settle")
 struct TagFoldSettleTests {
-    /// Two devices and one note; B's copy of `ideas` minted and pushed first,
-    /// A's minted after it on a clock 1,000 s behind — so A's is the
-    /// earlier-created, the keeper — and folded by A's pull.
-    private func foldedPair(
-        server: FakeSyncServer, bTransport: (any SyncTransport)? = nil
-    ) async throws -> (a: SyncClient, b: SyncClient, note: String, keeper: String, duplicate: String) {
-        let a = try SyncClient(name: "A", prefix: "AA", transport: server)
-        let b = try SyncClient(name: "B", prefix: "BB", transport: bTransport ?? server, clockOffset: 1000, seed: 2)
-        let note = try a.with { ops, _ in try ops.createPost(title: "n", profile: .generic).id }
-        try await roundsPastTheBand([a, b], server: server, rounds: 2)
-        let duplicate = try b.with { ops, _ in try ops.createTag(name: "ideas").id }
-        _ = try await b.push()
-        await server.advanceClock(by: 2)
-        let keeper = try a.with { ops, _ in try ops.createTag(name: "ideas").id }
-        _ = try await a.pull()
-        #expect(try a.db.deletedAt("tag", duplicate) != nil, "A's pull folded B's copy")
-        #expect(try foldPointer(a, duplicate) == keeper, "W1: the retirement carries its pointer")
-        #expect(try a.outboxContains("tag", duplicate))
-        return (a, b, note, keeper, duplicate)
-    }
-
-    private func converged(_ clients: [SyncClient]) throws {
-        let dump = try clients[0].syncedDump()
-        for client in clients.dropFirst() {
-            #expect(try client.syncedDump() == dump, "\(client.name) converged byte-identical")
-        }
-    }
-
     /// E17 — R2 by hand. A folds B's copy and pushes the keeper and the
     /// retirement; then A colours the keeper, so the feed carries the keeper
     /// AFTER the retirement. B wears its copy on the note (unpushed) and pulls:
@@ -129,7 +134,7 @@ struct TagFoldSettleTests {
     /// settle moves the wearing to the survivor once the keeper has landed.
     @Test func aWearingOfTheDuplicateSurvivesMeetingItsRetirementBeforeTheKeeper() async throws {
         let server = FakeSyncServer()
-        let (a, b, note, keeper, duplicate) = try await foldedPair(server: server)
+        let (a, b, note, keeper, duplicate) = try await foldedTagPair(server: server)
         _ = try await a.push()
         try a.with { ops, _ in try ops.setTagColor(keeper, .token(.sea)) }
         _ = try await a.push()
@@ -145,22 +150,22 @@ struct TagFoldSettleTests {
         #expect(try b.outboxContains("post_tag", wearing), "the settle's move pushes")
 
         try await productionQuiescence([a, b], server: server)
-        try converged([a, b])
+        try convergedByteIdentical([a, b])
         for client in [a, b] {
             #expect(try liveWearings(client, note: note) == [keeper], "\(client.name)")
             #expect(try client.db.fetchString("SELECT tag_id FROM post_tag WHERE id = ?", [wearing]) == keeper)
         }
     }
 
-    /// E18, the wearing — R3 by hand: the retirement reaches B as the reject
+    /// E18 — R3 by hand: the retirement reaches B as the reject
     /// of B's own push, which carries B's acked copy (dirty: her colour) and a
     /// fresh wearing of it. B has never seen the survivor, so the reject's row
     /// cannot land (its pointer names a row this store lacks) and DEFERS; the
     /// wearing lands on the server live, and at the next pull the retirement
     /// lands with its survivor and the settle moves the wearing.
-    @Test func aRetirementMetThroughARejectDefersAndTheWearingEndsOnTheSurvivor() async throws {
+    @Test func aRetirementMetThroughARejectDefersAndTheWearingAndColourEndOnTheSurvivor() async throws {
         let server = FakeSyncServer()
-        let (a, b, note, keeper, duplicate) = try await foldedPair(server: server)
+        let (a, b, note, keeper, duplicate) = try await foldedTagPair(server: server)
         _ = try await a.push()
         try b.with { ops, _ in try ops.setTagColor(duplicate, .token(.sea)) }
         let wearing = try b.with { ops, _ in try ops.applyTag(duplicate, toPost: note).id }
@@ -172,10 +177,14 @@ struct TagFoldSettleTests {
                 "the wearing reached the server live")
 
         try await productionQuiescence([a, b], server: server)
-        try converged([a, b])
+        try convergedByteIdentical([a, b])
         for client in [a, b] {
             #expect(try foldPointer(client, duplicate) == keeper, "\(client.name)")
             #expect(try liveWearings(client, note: note) == [keeper], "\(client.name)")
+            // E18's colour half: B's colour rode the merged retirement and
+            // the settle carried it to the survivor, then spent it.
+            #expect(try tagColour(client, keeper) == "sea", "\(client.name): the colour is on the survivor")
+            #expect(try tagColour(client, duplicate) == nil, "\(client.name): the retired copy's is spent")
         }
     }
 
@@ -186,7 +195,7 @@ struct TagFoldSettleTests {
     /// lands, nothing dies — and the next round, past the band, lands both.
     @Test func aRetirementWhoseSurvivorIsNotYetVisibleStallsThePullUntilBothLand() async throws {
         let server = FakeSyncServer(visibilityHorizon: 2)
-        let (a, b, note, keeper, duplicate) = try await foldedPair(server: server)
+        let (a, b, note, keeper, duplicate) = try await foldedTagPair(server: server)
         _ = try await a.push()
         await server.advanceClock(by: 2)
         try a.with { ops, _ in try ops.setTagColor(keeper, .token(.sea)) }
@@ -206,7 +215,7 @@ struct TagFoldSettleTests {
         #expect(try liveWearings(b, note: note) == [keeper])
 
         try await roundsPastTheBand([a, b], server: server)
-        try converged([a, b])
+        try convergedByteIdentical([a, b])
         #expect(try liveWearings(a, note: note) == [keeper])
     }
 
@@ -249,7 +258,7 @@ struct TagFoldSettleTests {
             _ = try await a.push()
         }
         try await productionQuiescence([a, b, c], server: server)
-        try converged([a, b, c])
+        try convergedByteIdentical([a, b, c])
         for client in [a, b, c] {
             #expect(try client.db.fetchString(
                 "SELECT id FROM tag WHERE path = 'ideas' AND deleted_at IS NULL") == survivor, "\(client.name)")
@@ -271,7 +280,7 @@ struct TagFoldSettleTests {
     /// finds it.
     @Test func herDeleteOfTheSurvivorTakesTheWearingsStillUnderTheRetiredCopy() async throws {
         let server = FakeSyncServer()
-        let (a, b, note, keeper, duplicate) = try await foldedPair(server: server)
+        let (a, b, note, keeper, duplicate) = try await foldedTagPair(server: server)
         _ = try await a.push()
         let wearing = try b.with { ops, _ in try ops.applyTag(duplicate, toPost: note).id }
         try a.with { ops, _ in try ops.deleteTag(keeper) }
@@ -284,7 +293,7 @@ struct TagFoldSettleTests {
         #expect(try b.outboxContains("post_tag", wearing))
 
         try await productionQuiescence([a, b], server: server)
-        try converged([a, b])
+        try convergedByteIdentical([a, b])
         #expect(try a.db.deletedAt("post_tag", wearing) == stamp)
     }
 
@@ -317,7 +326,7 @@ struct TagFoldSettleTests {
         #expect(try foldPointer(a, copies[2]) == copies[1],
                 "W5, two different survivors: A's retirement met B's and the server's row won whole")
         try await productionQuiescence([a, b, c], server: server)
-        try converged([a, b, c])
+        try convergedByteIdentical([a, b, c])
         for client in [a, b, c] {
             let answers = try await client.db.read { db in try Queries.resolveTags(db, ids: copies) }
             #expect(copies.allSatisfy { answers[$0] == .live(rootID: copies[0]) }, "\(client.name): \(answers)")
@@ -345,7 +354,7 @@ struct TagFoldSettleTests {
         #expect(try a.db.fetchString("SELECT parent_id FROM tag WHERE id = ?", [child]) == keeper)
         #expect(try a.outboxContains("tag", child), "the re-parent pushes")
         try await productionQuiescence([a, b], server: server)
-        try converged([a, b])
+        try convergedByteIdentical([a, b])
         #expect(try b.db.fetchString("SELECT parent_id FROM tag WHERE id = ?", [child]) == keeper)
 
         try a.with { ops, _ in try ops.deleteTag(child) }
@@ -359,7 +368,7 @@ struct TagFoldSettleTests {
         #expect(try b.db.fetchString("SELECT path FROM tag WHERE id = ?", [child]) == "thoughts/sub")
         try a.with { ops, _ in try ops.deleteTag(keeper) }
         try await productionQuiescence([a, b], server: server)
-        try converged([a, b])
+        try convergedByteIdentical([a, b])
         #expect(try b.db.deletedAt("tag", child) != nil, "the survivor's delete carries it")
     }
 
@@ -400,7 +409,7 @@ struct TagFoldSettleTests {
     /// the same rows writes nothing.
     @Test func aSecondSettleWritesNothing() async throws {
         let server = FakeSyncServer()
-        let (a, b, note, keeper, duplicate) = try await foldedPair(server: server)
+        let (a, b, note, keeper, duplicate) = try await foldedTagPair(server: server)
         _ = try await a.push()
         _ = try b.with { ops, _ in try ops.applyTag(duplicate, toPost: note) }
         try await productionQuiescence([a, b], server: server)
@@ -469,6 +478,86 @@ struct TagFoldOverlayTests {
         for client in [a, b] {
             #expect(try liveWearings(client, note: note) == [keeper], "\(client.name)")
             #expect(try liveWearings(client, note: other) == [keeper], "\(client.name): the wearing A never saw")
+        }
+    }
+}
+
+/// The colour (design §5, "The colour"; R-1151-3's carry).
+@Suite("tag.path — the fold's write side: the colour")
+struct TagFoldColourTests {
+    /// VX-1151 pin (b): two copies stamped alike (the sample books' fixed
+    /// clock) fall to the smaller id, and the colour only the retired copy
+    /// carries is carried onto the keeper — the root enqueued on the device
+    /// that carried it — and then spent on the retired copy.
+    @Test func equalStampsCarryTheRetiredCopysColourOntoTheSmallerIDKeeper() async throws {
+        let server = FakeSyncServer()
+        let a = try SyncClient(name: "A", prefix: "CC", transport: server)
+        let b = try SyncClient(name: "B", prefix: "BB", transport: server, clockOffset: 1000, seed: 2)
+        try await productionQuiescence([a, b], server: server)
+        let larger = try a.with { ops, _ in try ops.createTag(name: "machiavelli").id }
+        let smaller = try b.with { ops, _ in try ops.createTag(name: "machiavelli").id }
+        try a.with { ops, _ in try ops.setTagColor(larger, .token(.plum)) }
+        for (client, id) in [(a, larger), (b, smaller)] {
+            try client.with { _, db in
+                try db.write { db in
+                    try db.execute(
+                        sql: "UPDATE tag SET created_at = '1532-01-04T00:00:00.000Z' WHERE id = ?", arguments: [id])
+                }
+            }
+        }
+        _ = try await a.push()
+        _ = try await b.pull()
+        #expect(try foldPointer(b, larger) == smaller, "equal stamps: the smaller id keeps")
+        #expect(try tagColour(b, smaller) == "plum", "rule 1 carried the colour")
+        #expect(try b.outboxContains("tag", smaller), "the carry pushes")
+        try await productionQuiescence([a, b], server: server)
+        try convergedByteIdentical([a, b])
+        for client in [a, b] {
+            #expect(try tagColour(client, smaller) == "plum", "\(client.name)")
+            #expect(try tagColour(client, larger) == nil, "\(client.name): spent once the keeper's colour is the server's")
+        }
+    }
+
+    /// E25, the first shape: B colours its copy AFTER A's retirement of it
+    /// reached the server, not yet knowing of the fold. B's pull meets the
+    /// retirement over its dirty, coloured copy: the server's row wins and
+    /// lands retired, the colour rides it (colour is the only divergence),
+    /// and the carry takes it to the survivor.
+    @Test func aColourSetOnTheCopyAfterItsRetirementElsewhereIsCarried() async throws {
+        let server = FakeSyncServer()
+        let (a, b, _, keeper, duplicate) = try await foldedTagPair(server: server)
+        _ = try await a.push()
+        try b.with { ops, _ in try ops.setTagColor(duplicate, .token(.moss)) }
+
+        _ = try await b.pull()
+        #expect(try foldPointer(b, duplicate) == keeper, "the retirement landed")
+        #expect(try tagColour(b, keeper) == "moss", "the ride and the carry")
+        #expect(try b.outboxContains("tag", keeper) && b.outboxContains("tag", duplicate))
+        try await productionQuiescence([a, b], server: server)
+        try convergedByteIdentical([a, b])
+        for client in [a, b] {
+            #expect(try tagColour(client, keeper) == "moss", "\(client.name)")
+            #expect(try tagColour(client, duplicate) == nil, "\(client.name)")
+        }
+    }
+
+    /// E25, the third shape: once the carry has run and the retired copy's
+    /// colour is spent, her clearing of the survivor's colour stands — the
+    /// colour is not carried again.
+    @Test func aClearingOfTheSurvivorAfterTheCarryStands() async throws {
+        let server = FakeSyncServer()
+        let (a, b, _, keeper, duplicate) = try await foldedTagPair(server: server)
+        _ = try await a.push()
+        try b.with { ops, _ in try ops.setTagColor(duplicate, .token(.moss)) }
+        try await productionQuiescence([a, b], server: server)
+        #expect(try tagColour(a, keeper) == "moss" && tagColour(a, duplicate) == nil)
+
+        try a.with { ops, _ in try ops.setTagColor(keeper, nil) }
+        try await productionQuiescence([a, b], server: server)
+        try convergedByteIdentical([a, b])
+        for client in [a, b] {
+            #expect(try tagColour(client, keeper) == nil, "\(client.name): her clearing stands")
+            #expect(try tagColour(client, duplicate) == nil, "\(client.name)")
         }
     }
 }
