@@ -30,3 +30,21 @@ Checked at 08:02, before any GO: `vis-tcc` reads `AX 1 SCREEN 1`; System Events'
 ## THE ORDER OF THE ROWS (the orchestrator's)
 
 The reorder drags (S1a–c, S2; N1–N4) and the tag field's list (F1, F1m, F2, F3) first; then H1 and W4t′; then the voice rows (S1t, N1t, F1t/F2t, F3t); the OLD rows last, if minutes allow.
+
+## THE REMAINDER — DRIVEN BY THE ORCHESTRATOR (2026-12-13 14:57:39–15:09:42, claim `vx-1232`, dec11's GO; the driver session died at the Opus budget limit mid-look, so the orchestrator's own hands drove these rows under THE LOOK's rules; captures in the same ignored folder)
+
+| Row | Driven | Files |
+|---|---|---|
+| S1t | Gathering Settings ▸ Lanes ("this week"), Terminal: monday's row pressed after the hover move, held over the gap above tuesday's row; released over its own row (no reorder) | `S1t-held.png`, `S1t-own-held.png`, `S1t-after.png` |
+| N1t | New Gathering, Terminal: #machiavelli and #husk-tag picked (TWO tags, not four — the picker was driven by row clicks; the typing road was unavailable, below), the chip pressed ON, the first lane row dragged over the end zone, held, released over its own row; the sheet CANCELLED (no gathering minted) | `N1t-on.png`, `N1t-held.png` |
+| The voice restore | ⌘K, "use study voice" typed and entered, at 15:07:39; the Bookcase in Study in the proof still | `restore-study.png` |
+| H1 (optional) | ATTEMPTED, NOT SETTLED: 9 s recorded at 38 fps around a star-then-unstar of a catalog row, but STARRING SPEAKS NO BOTTOM-LINE RECEIPT — the hint never left the bar (16 samples steady), so no fade could show. The star was taken off again (net zero). | `H1c.mov` |
+| F1t · F2t · F3t · the OLD befores | NOT DRIVEN (the claim's minutes went to the rows above) | — |
+
+**Machinery facts (for the walk kit's record):**
+- The Create Gathering SHEET is its own WINDOW (480 pt wide), and it MOVES AND GROWS as rule rows are added — every point must be re-read from a fresh capture of the SHEET's own bounds (`walk-cap` lists it as a second window), never carried across captures of the main window.
+- `keys.sh`'s author guard reads the walk's OWN synthetic pointer events as a person at the machine (HID idle 1 s → STOP). The road: a pause of about 6 s with no synthetic events before any `keys.sh` call.
+- The morning's unquittable instance did not recur: the per-pid quit Apple Event landed at once this time. (The morning fallback that worked: the quit addressed to the DEBUG BUNDLE ID, after confirming her app is not running.)
+- The tag picker popover is also its own window (326 pt wide); `walk-cap`'s window listing is the reliable way to find both.
+
+**Store after the remainder:** the voice Study; a star put on and taken off one row; the N1t sheet cancelled; everything else as the earlier looks left it. Defaults against `~/.variorum/dec11-debug-defaults-pre-vx1232-look3b.plist`: none added, none removed, three bookkeeping changes.
