@@ -369,14 +369,14 @@ The implementer's record above is accepted whole. Checked, not trusted: thirteen
 
 *The implementer's working record (`opus-implementer`, xhigh). Opened before any code. No QUIET window was on at hand-off.*
 
-**LIVE STATUS** (no revert is in flight at this commit. ANNOUNCED, starting right after it: deliverable 3's revert — the overlay's `folded_into` line in `Sync/Merge.swift` removed; restored by `git restore --staged --worktree`, checked by `git diff`)
+**LIVE STATUS** (no revert is in flight: deliverable 3's revert ran on the committed tree `13424c4e6` and was restored by `git restore --staged --worktree`, `git diff` empty after)
 
 | # | Deliverable | Status |
 |---|---|---|
 | R | Required reading (brief's list, in full) | DONE |
 | 1 | The one dedupe rule (closes R4); the keeper pin's larger-id arm un-armed; E19 by hand; red-on-old | DONE (`4711d8007`) — 51 tests in 8 suites green; the soak's I4 re-baselined to {862}; RED with it reverted (below) |
 | 2 | W1 writes the pointer; the settle (W2, W3, W4); its occasions, first among the post-batch repairs; the pins; red-on-old for the trigger guard and for the settle | DONE (`3a7697492`) — 58 tests green, E28's 103 unmodified, the soak's I4/I6 known reds gone; RED with each mechanism reverted (below) |
-| 3 | The merge overlay (W5); B5's comment; the rename; red-on-old for the overlay's pointer | IN-PROGRESS — built and green (this commit); NEXT: the revert (announced above) |
+| 3 | The merge overlay (W5); B5's comment; the rename; red-on-old for the overlay's pointer | DONE (`13424c4e6`) — 55 tests green; RED with the overlay's pointer reverted (below) |
 | 4 | The colour: rule 1 (carry), rule 2 (spent), W5's ride; pins (b), (c), (h), E18's colour half, E25; the two `LanesTagColorSyncTests` docs; red-on-old for rule 1 | NOT-STARTED |
 | 5 | B1; pins E26, E32; red-on-old | NOT-STARTED |
 | 6 | The push's pre-pass; pin E31 | NOT-STARTED |
@@ -418,6 +418,7 @@ The implementer's record above is accepted whole. Checked, not trusted: thirteen
 - **Renamed:** `SyncRepairTests.aRejectDeliveredRetirementCascadesTheStrandedApplicationBeforeTheKeeperArrives` → `aRejectDeliveredRetirementDefersAndTheStrandedApplicationReachesTheKeeper` (green, unchanged otherwise; its keeper comment now says A's copy keeps because it is the earlier-created).
 - **Pins:** the overlay — `TagFoldOverlayTests.aRetirementRacingAnEditOfItsCopyStaysARetirement` (A's fold of B's copy is rejected by B's colour edit; the merged row stays retired with its pointer and is re-sent in the same push; A then colours the keeper so the feed carries the retirement first; B, wearing its copy on a second note it never pushed, meets it and the wearing ends on the keeper on both devices). **Local deleted / server retired → retired** and **local retired / server deleted → deleted**: E21's two arms now assert the copy's pointer on every device (the survivor where the fold reached the server first, none where her delete did). **Two different survivors**: E23 asserts A's retirement of the latest copy (into the earliest) lands as B's (into the middle) after A's next pull.
 - **Run:** "Test run with 55 tests in 8 suites passed after 0.799 seconds." (`TagFoldOverlayTests`, `TagFoldSettleTests`, `TagFoldDedupeRuleTests`, `SyncRepairTests`, `TagPathDrainConvergenceTests`, `TheDrainOrderTests`, `LanesTagColorSyncTests`, `SyncMergeTests`). The soak's default map unchanged: green but I5 (4). "Test run with 1 test in 1 suite passed after 3.452 seconds with 1 known issue."
+- **Red-on-old** (the overlay's `folded_into` line removed): `aRetirementRacingAnEditOfItsCopyStaysARetirement` RED, 7 issues — the merged row lands as a plain tombstone with no pointer on A and on the server, B's pull meets a plain delete, its cascade takes the wearing B never pushed, and that wearing is gone on both devices ("Test run with 1 test in 1 suite failed … with 7 issues."). The soak's default seeds stay green without it (no default weave races a retirement against an edit of the same copy AND then delivers it ahead of the keeper to a device wearing that copy unpushed) — the 1–1000 run at the bar is the wider net.
 
 ## 9. Held for her (the morning bundle — nothing here stops the run)
 
