@@ -56,6 +56,10 @@ On the docs pass's handoff: "I'm not sure how to handle some of these issues (th
 
 Its record is its own file, `notes/plans/vx-1186/design-sitting.md`: four rounds, R-1186-1 … R-1186-12, each her pick as offered or her own words, with what she said between the rounds. Between rounds 1 and 2: "it's now a new day - it's december 13th at 1am. I still want to move forward with what our plans were".
 
+### The launch (2026-12-13, by the question tool)
+
+- **R-1321-5 — "Start now, I'm away (Recommended)".** Asked with the two acts named — merging this sitting's notes-only PR (#74) so the new sessions read their records from main, and opening five windows in the Pro's `variorum` tmux session with their kickoff messages pasted (dec11 on Opus; vx-1186, vx-1170, vx-1086 and vx-1232 as Fable orchestrators with Opus implementers and reviewers) — and with what the messages say: she is away overnight, no session waits for her, each holds what needs her for the morning, and merge gates run with the test app in front. The option as she read it: "Merge #74 and start all five windows with the messages as written: an overnight run, nobody waits for you, gates run with the test app in front."
+
 ### What followed from the rulings (this session's acts, each from a ruling)
 
 - VX-1322 filed at her word in round 2 ("maybe file a ticket for that"), then widened in her words and moved to Todo.
