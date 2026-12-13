@@ -140,10 +140,4 @@ extension Operations {
     private func liveWingIDs(_ db: Database) throws -> Set<String> {
         Set(try Queries.wings(db).map(\.id)).union([""])
     }
-
-    /// Home, or a live additional wing; anything else refuses `wingNotFound`.
-    private func requireLiveWing(_ db: Database, _ wingID: String) throws {
-        guard !wingID.isEmpty else { return }
-        _ = try liveWingRow(db, wingID)
-    }
 }
