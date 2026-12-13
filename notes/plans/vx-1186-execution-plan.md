@@ -753,6 +753,21 @@ Found by: `grep` over `Sources/` and `App/` (tests excluded) for SQL over `tag` 
 
 `App/Variorum/Variorum/Features/BookView/BookIndexGrouping.swift`: `Snapshot` gains `survivors` (defaulted, so every existing construction stands); `fetch` fills it by ONE core call (`Queries.foldedTagSurvivors`); the model holds it from `adopt`. **The two matches:** the stored grouping beside `groupingTagId` looks its id up through the map before matching `live`; the REMEMBERED family is read through the map in `adopt` (in memory for the session, never written back to the per-Mac preference), so every reader of the choice — `resolve`'s match in the control AND in `BookIndexView.groups`, `familyRootID` and with it the held read's key and `sectionsRoot` — matches the survivor. The core read the family calls (`Queries.tagFamilySections`) reads its root through the fold too (S5). **PROVISIONAL P-1186-B2-2 (an implementation reading of the grant, for the orchestrator):** the grant's letter puts the map lookup inside `BookIndexGroupingBrain.resolve`; but `resolve` has a second caller outside the grant (`BookIndexView.groups`, which also guards `sectionsRoot == family.id`), so a lookup inside `resolve` alone would check the survivor family in the menu while the Index drew the shipped look — worse than today's consistent fallback. Built instead: the remembered id is read through the map once, in the model, where both callers read it (one line in `adopt`). *Alternative (the letter):* `resolve(…, survivors:)` with the map, plus two lines in `BookIndexView.swift` (pass `grouping.survivors`; compare `sectionsRoot` through it) — face line F5, to be asked of the file's owner. Its pin `BookIndexGroupingTests.aRememberedOrStoredFamilyARetiredCopyReadsAsItsSurvivor` is OWED to a stage window.
 
+##### Deliverable 6 — red-on-old by behavioural revert, one representative site per class
+
+ANNOUNCED before the first starts; each runs on the committed tree `6f7aeaefd`, one at a time: the edit, a build, the batch's suites (`TagPathFoldTermsTests`, `TagFoldPutBackTests`, `TagFoldReadSitesTests`, and the wire's `MCPRuleReadThroughFoldTests` where it reads the site), then `git restore --staged --worktree <file>` and `git diff` empty before the next.
+
+| # | Class · site | The revert |
+|---|---|---|
+| R1 | READ · `Queries.gatheringMembership` (S1) | `storedRule(db, …)` → `RuleGrammar.read(…)` |
+| R2 | ACT · `Operations.applyAutoTag` (S46) | `tagIDsReadThroughFolds(db, book.autoTagIDs)` → `book.autoTagIDs` |
+| R3 | LABEL · `Queries.tagPaths` (S54) | the stored ids bound to the statement as they are |
+| R4 | VALIDATE · `writeReadingOutflow` (S48) | `liveTag(db, tagIDReadThroughFolds(…))` → `liveTag(db, tagID)` |
+| R5 | MOVE · `adoptReadingTags` (S40) | `Tag.fetchOne(db, key: tagIDReadThroughFolds(…))` → `Tag.fetchOne(db, key: id)` |
+| R6 | REVIVE · `reviveApplication` (S24, S60–S63) | revives only under the row's own LIVE tag (the old roads' rule) |
+
+The Index's hunk (S66) is hosted: its red-on-old is OWED with its hosted run.
+
 ##### PROVISIONALs (this batch's)
 
 - **P-1186-B2-1 — an id handed in by an AI client: NOT BUILT, because nothing takes one.** MCPSpec read in full: every wire tool names a tag by its PATH (`apply_tag`, `remove_tag`, `replace_tag`, `rename_tag`, `list_notes`' filter, `set_book_rule`'s rule and outflow, `create_gathering`, `set_gathering_lanes`, `move_note_to_lane`'s `allow_removing`), resolved by the operation among the wing's LIVE tags — which is the survivor after a fold. No tool's input schema declares a tag id (`MCPToolCatalog.swift`: `tag_ids` appears only in answers). So the provisional has no site; no MCPSpec sentence is owed. What the wire READS is fixed (S38): a rule, a tagging list and lanes read back name the survivor's path, so a client that sends a rule back unchanged writes the survivor (the wire takes paths).
