@@ -74,14 +74,15 @@ final class LibraryCatalogModel {
     /// The All Wings Library's own key (`AllWingsLibraryKey.place`).
     nonisolated static let allWingsKey = AllWingsLibraryKey.place
 
-    /// **What the listing is keyed on** — the wing she stands in, or the All
-    /// Wings Library's own key. The view's re-ask and the remembered place
-    /// read it, so the cross-wing follow after opening a row (which moves the
-    /// standing wing) never starts an All Wings Library over.
+    /// **What the listing's place is keyed on** — the wing she stands in, or
+    /// the All Wings Library's own key. The remembered place reads it, and so
+    /// does a one-wing listing's re-ask (`LibraryCatalogView.listingKey`), so
+    /// the cross-wing follow after opening a row (which moves the standing
+    /// wing) never starts an All Wings Library over.
     var wingKey: String { showsAllWings ? Self.allWingsKey : session.wing.currentID }
 
     /// The ▾ list's "All wings" (P-1086-A-5). Writes the pick; the view's
-    /// re-ask, keyed on `wingKey`, reads the new question.
+    /// re-ask (`LibraryCatalogView.listingKey`) reads the new question.
     func showAllWings() {
         allWingsPicked = true
     }

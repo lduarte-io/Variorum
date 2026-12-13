@@ -292,17 +292,16 @@ final class WingsModel {
         if let nextWing { switchSaying(nextWing.id) }
     }
 
-    /// **VX-870 (the VX-914 run, batch 4) — the LIBRARY masthead's cycle
-    /// switches IN PLACE**: the next wing, said ("Now in …" — a cycle is blind
-    /// until it is said), and NO landing — she stays in the Library and it
-    /// re-scopes to the new wing under her (its listing re-asks on the wing:
-    /// `LibraryCatalogView`'s `.task(id: model.wingKey)`), so clicking
-    /// again keeps cycling where her pointer already is. The deliberate carve-
-    /// out from VX-833's one road (the vx-828 record's Q-B2 (b) shape, the
-    /// Library only): the Bookcase's cycle (`cycle`, which lands where she
-    /// already stands), ⌘L, the ▾ list and ⌘1–⌘9 all still land on the wing's
+    /// **The LIBRARY masthead's cycle switches IN PLACE** (VX-870): the next
+    /// wing, said ("Now in …" — a cycle is blind until it is said), and NO
+    /// landing — she stays in the Library and it re-scopes to the new wing
+    /// under her (its listing re-asks on the wing:
+    /// `LibraryCatalogView.listingKey`), so clicking again keeps cycling where
+    /// her pointer already is. The Library's carve-out from the one deliberate
+    /// road: the Bookcase's cycle (`cycle`, which lands where she already
+    /// stands), ⌘L, the ▾ list and ⌘1–⌘9 all still land on the wing's
     /// Bookcase. While the word reads "All wings" its press returns the
-    /// Library to the wing she stands in instead (VX-1041).
+    /// Library to the wing she stands in instead.
     func cycleInPlace() {
         if libraryWordLeavesAllWings() { return }
         if let nextWing { goTo(nextWing.id, saying: true, landing: false) }
