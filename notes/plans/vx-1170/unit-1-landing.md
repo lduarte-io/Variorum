@@ -2,7 +2,7 @@
 
 ## SECOND SESSION (pieces A–F of the plan's "UNIT 1, SECOND SESSION BRIEF"; a fresh implementer, 2026-12-13)
 
-**NOT DONE (first line, kept current):** the fix is now the unobserved latch (`1a2366035`, A-1170-16); FIX2 is building and REVERT2 follows; part 2 (part 1 re-run on FIX2, the revert's red legs, the look) has not run — part 1's greens were on the superseded wiring; every green and red for FIX2 is PENDING. Hop 2's cause is not shown.
+**NOT DONE (first line, kept current):** the fix is the unobserved latch (`1a2366035`, A-1170-16); FIX2 and REVERT2 are BUILT and the revert restored; part 2 (part 1 re-run on FIX2, the revert's red legs, then the look) is READY and has not run — every green and red for FIX2 is PENDING; part 1's greens were on the superseded wiring. Hop 2's cause is not shown.
 
 Evidence classes as below: **MEASURED** · **TRACED** · **READING** · **PENDING**. **Runs I started that are still alive:** none. **The throwaway worktree:** `~/dev/variorum-vx-1170-bisect` removed (`git worktree remove`) after the third build; the probe was placed in its ignored scratchpad only for the length of each build and removed after each (the porcelain empty before and after every build). **Reverts in flight:** none.
 
@@ -16,7 +16,7 @@ Evidence classes as below: **MEASURED** · **TRACED** · **READING** · **PENDIN
 | C | The mechanism on the named commit (the probe on the last good and the first bad tree) | DONE (this commit) — MEASURED at every hop but one (hop 2's cause, NOT SHOWN); below |
 | D | What her hands would see | DONE (this commit) — a READING until the look |
 | E | PROPOSAL | DONE (this commit) — option (1): the board's first projection never glides; waiting for the ruling |
-| F | After the ruling: the fix, its pin, the window, the look | IN PROGRESS — pins `0e2174016`, fix `ff4a27b95`, the latch `1a2366035` (A-1170-16); part 1 run (on the superseded wiring); FIX2 building, REVERT2 named and next; part 2's plan below |
+| F | After the ruling: the fix, its pin, the window, the look | IN PROGRESS — pins `0e2174016`, fix `ff4a27b95`, the latch `1a2366035` (A-1170-16); part 1 run (on the superseded wiring); FIX2 and REVERT2 BUILT (the revert restored, `git diff` empty); part 2 READY |
 
 ### B — the range and the bracket (TRACED, `git log`)
 
@@ -202,8 +202,8 @@ Zero instances at every leg's start and end; zero `Variorum-*.ips`; no Problem R
 
 | Product | Tree | Folder | State |
 |---|---|---|---|
-| FIX2 | `1a2366035` | `App/Variorum/DerivedData/vx1170-u1-fix2` (its `Debug/Variorum.app` = the FIX app) | BUILDING (06:16:47) |
-| REVERT2 | `1a2366035` + the one-line revert above | `App/Variorum/DerivedData/vx1170-u1-revert2` (its `Debug/Variorum.app` = the PRE-FIX app) | after FIX2 |
+| FIX2 | `1a2366035` | `App/Variorum/DerivedData/vx1170-u1-fix2` (its `Debug/Variorum.app` = the FIX app) | **TEST BUILD SUCCEEDED** (exit 0; 06:16:47 → 06:27:15, the load up to 67 with another effort's builds); `git diff` and porcelain empty at both ends |
+| REVERT2 | `e65fe6f6e` (code = `1a2366035`) + the one-line revert above | `App/Variorum/DerivedData/vx1170-u1-revert2` (its `Debug/Variorum.app` = the PRE-FIX app) | **TEST BUILD SUCCEEDED** (exit 0; 06:27:23 → 06:31:24); its build saw exactly the one-line diff; RESTORED at 06:31 with `git restore --staged --worktree`, `git diff` empty, porcelain clean |
 
 **PART 2's WINDOW PLAN (the coordinator's order and A-1170-16).** Preconditions and the runner as part 1 (`probes/u1-leg.zsh.txt`, folder `DerivedData/vx1170-u1-w4-window/`); red logs to `~/dev/variorum/App/Variorum/DerivedData/vx1170-evidence/`. **QUIET legs first:**
 
