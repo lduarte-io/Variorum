@@ -930,16 +930,24 @@ struct LibraryCatalogView: View {
     /// The pick's doors (13e E8, 13l Act 2, 13n-c U3) — their own row since
     /// the UX walk's W-UX-3 (`LibraryBulkRow`, its own view since UXR1-3).
     private var bulkRow: some View {
-        LibraryBulkRow(
-            tokens: tokens, count: selectedPosts.count, tags: tags.tags, worn: model.tagsOn(selectedPosts),
+        // VX-1041 (P-1086-A-12): the Tag and Untag menus list each PATH once
+        // and act by path — each note its own wing's tag of it — so a pick
+        // spanning wings in the All Wings Library tags each note in its own
+        // vocabulary; a one-wing pick offers its wing's tags as ever.
+        let offers = model.bulkTagOffers(selectedPosts, standing: tags.tags)
+        let worn = model.bulkWornOffers(selectedPosts)
+        return LibraryBulkRow(
+            tokens: tokens, count: selectedPosts.count, tags: offers, worn: worn,
             canShare: mcpShareRoad?.canShare == true,
             onTag: { tagID in
+                guard let path = offers.first(where: { $0.id == tagID })?.path else { return }
                 let ids = Array(selectedPosts)
-                Task { await model.applyTag(tagID, to: ids) }
+                Task { await model.applyTagPath(path, to: ids) }
             },
             onUntag: { tagID in
+                guard let path = worn.first(where: { $0.id == tagID })?.path else { return }
                 let ids = Array(selectedPosts)
-                Task { await model.removeTag(tagID, from: ids) }
+                Task { await model.removeTagPath(path, from: ids) }
             },
             // 13n-c U3 (VX-156 item 2; mockup §2): the grant sheet pre-filled
             // with these notes, in the listing's order; ONE act mints them on

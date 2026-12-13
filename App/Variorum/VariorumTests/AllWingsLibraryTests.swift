@@ -219,6 +219,65 @@ struct AllWingsLibraryTests {
         }
     }
 
+    // MARK: - The bulk acts by path (P-1086-A-12, PROVISIONAL)
+
+    /// A pick spanning three wings: the Tag menu lists each path once; Tag
+    /// gives each note its OWN wing's tag of the path, leaves the note whose
+    /// wing has none as it is (minting nothing) and says so in one line.
+    @Test func aMixedPickIsTaggedEachInItsOwnWing() async throws {
+        try await withLibrary { session, _, model, w in
+            let ops = session.operations
+            try ops.setWingTakesPartInAll(w.attic, true)
+            let studioEssays = try ops.createTag(name: "essays", wingID: w.studio)
+            let homeEssays = try #require(try await session.database.read {
+                try Queries.allTags($0, wingID: "").first { $0.path == "essays" }
+            })
+            model.showAllWings()
+            await model.search()
+            let pick: Set<String> = [w.home1, w.studio1, w.attic1]
+            let paths = model.bulkTagOffers(pick, standing: []).map(\.path)
+            #expect(paths == ["attic", "drafts", "essays"], "each path once, every picked wing's")
+
+            await model.applyTagPath("essays", to: Array(pick))
+            let worn = try await session.database.read { try TagChips.load($0, postIDs: Array(pick)) }
+            #expect(worn[w.home1]?.contains { $0.id == homeEssays.id } == true, "Home's note wears Home's")
+            #expect(worn[w.studio1]?.contains { $0.id == studioEssays.id } == true, "Studio's wears Studio's")
+            #expect(worn[w.attic1]?.contains { $0.path == "essays" } != true, "Attic's is left as it is")
+            let atticTags = try await session.database.read { try Queries.allTags($0, wingID: w.attic) }
+            #expect(!atticTags.contains { $0.path == "essays" }, "nothing is minted")
+            #expect(model.lastError == "Tagged 2 of 3 notes. Attic has no tag \u{201C}essays\u{201D}.")
+        }
+    }
+
+    /// Untag lists each worn path once and takes each note's own tag off.
+    @Test func untagByPathTakesEachNotesOwnTagOff() async throws {
+        try await withLibrary { session, _, model, w in
+            let ops = session.operations
+            let studioEssays = try ops.createTag(name: "essays", wingID: w.studio)
+            _ = try ops.applyTag(studioEssays.id, toPost: w.studio1)
+            model.showAllWings()
+            await model.search()
+            await model.loadNearExtras(generation: model.searchGeneration, replacing: true)
+            let pick: Set<String> = [w.home1, w.studio1]
+            #expect(model.bulkWornOffers(pick).filter { $0.path == "essays" }.count == 1, "one row per path")
+
+            await model.removeTagPath("essays", from: Array(pick))
+            let worn = try await session.database.read { try TagChips.load($0, postIDs: Array(pick)) }
+            #expect(worn.values.allSatisfy { !$0.contains { $0.path == "essays" } }, "both taken off")
+            #expect(worn[w.studio1]?.contains { $0.path == "drafts" } == true, "nothing else moves")
+        }
+    }
+
+    /// A one-wing listing's pick is offered the standing wing's vocabulary as
+    /// it is.
+    @Test func aOneWingPickIsOfferedItsWingsTagsAsEver() async throws {
+        try await withLibrary { session, _, model, w in
+            await model.search()
+            let standing = try await session.database.read { try Queries.allTags($0, wingID: "") }
+            #expect(model.bulkTagOffers([w.home1], standing: standing) == standing)
+        }
+    }
+
     // MARK: - The faces
 
     /// The masthead's quiet line is gone in every scope (R-1036-23).

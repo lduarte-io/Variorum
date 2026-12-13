@@ -110,9 +110,9 @@ Read before code (in this session's own context): CLAUDE.md and its loaded canon
 | b2 | The scope's state (the catalog, per window, in memory; the place key; the deliberate switch ends it; the word returns; the one-wing fallback) | WRITTEN (the next commit) — compile QUEUED (QUIET); §3b.1 |
 | b3 | The faces: the ▾ list's entry on both hosts (one declared act), the masthead word, the removed line, the rows' dots, the chip, the sidebar field | WRITTEN (the next commit) — compile QUEUED; §3b.2 |
 | b4 | R7 (a row's tag "+" suggestions read the row's wing) · R12 (Move / Copy to Wing from the row's wing) | WRITTEN (the next commit) — compile QUEUED; pins to write; §3b.3 |
-| b5 | ⌘K's row (P-1086-A-8) | — |
-| b6 | The bulk acts by path (P-1086-A-12) | — |
-| b7 | H-1 and the Timeline's lenses over the span | the lenses over the span WRITTEN (the next commit); H-1's trace and pin — §3b.4 |
+| b5 | ⌘K's row (P-1086-A-8) | WRITTEN (the next commit) — compile QUEUED; §3b.5 |
+| b6 | The bulk acts by path (P-1086-A-12) | WRITTEN (the next commit) — compile QUEUED; §3b.6 |
+| b7 | H-1 and the Timeline's lenses over the span | WRITTEN (`d2ca0146e`, `a970b5802`) — H-1 traced REAL, the pin rewritten to be able to fail; §3b.4 |
 | b8 | Close: core suites, core whole, Mac `build-for-testing`, phone build, OWED list, walk rows | — |
 
 ### 3b.1 The scope's state (P-1086-A-6)
@@ -142,3 +142,17 @@ Read before code (in this session's own context): CLAUDE.md and its loaded canon
 - **Why the pin passed under its own revert.** `aSwitchInPlaceReloadsTheMountedTimeline` loaded the model by hand (`setLens(.entryDate)`) before mounting, so its premise settle ("Home's rows") was already true before the window ever laid out; the switch then landed BEFORE the view's first `.task`, which read Studio with or without the key. Green on both sides by its own ordering, not by the code.
 - **The pin, rewritten:** the model is handed over unread (its default lens, Last touched, is a stamp lens); the premise waits for Home's rows, which only the mounted view's own task can load; then the switch; then Studio's rows. Its one revert: in `TimelineView`, `.task(id: allWings ? LibraryCatalogModel.allWingsKey : session.wing.currentID) { … }` → `.task { … }` — the rows stay Home's. OWED hosted (the list at the close).
 - **The keyed line stays.** It is now keyed on the All Wings Library or the standing wing (the cross-wing follow after an open from an All-wings Timeline never reloads it), and the model's `allWings` is set from the Library's scope before each reload; the lenses pass `Queries.allWingsSpan` to `library` and `timelinePage` (3a's span forms), each row wearing its dot.
+
+### 3b.5 ⌘K's row (P-1086-A-8)
+
+- `PaletteItem.Kind.searchAllWings` (the new kind, declared once; its words `CommandPaletteCopy.searchAllWings` — "Search all wings for “‹words›” ›"). `PaletteModel.refresh` reads `Queries.allWingsSpan` in its one read: while it holds more than one wing and the field asks words, the row follows "All matches in the Library ›" — until the palette widens (P-2: pressed again it would change nothing).
+- Its press (`CommandPaletteView.pick` — no dismiss) runs `widenToAllWings()`: `widened = true`, the same words re-asked over the span in place (titles and passages); typing on keeps it; `prepare()` (once per open) narrows it again — never remembered.
+- "All matches in the Library ›" read after widening carries `allWings` and runs `onSearchAllWings` (RootView: `searchLibrary(words, allWings: true)` — the Library shown in All wings with the words). Before widening it is today's road: the words carried, the Library answering in its own scope (PROVISIONAL P-1086-B3-2).
+- The palette's rows wear no dot (P-1086-A-4 does not list them); opening a row from another wing is the ordinary open, the follow included.
+
+### 3b.6 The bulk acts by path (P-1086-A-12, PROVISIONAL)
+
+- **The menus** (`LibraryCatalogTagActs.swift`): `bulkTagOffers(_:standing:)` — in the All Wings Library each PATH once, the union of the picked notes' wings' vocabularies (`wingVocabularies`, read with the listing), in path order; on a one-wing listing the standing wing's vocabulary exactly as today. `bulkWornOffers` — `tagsOn` deduped by path. `LibraryBulkRow` is unchanged: a row's id is a representative tag of its path; the catalog maps it back to the path.
+- **Tag** (`applyTagPath`): one read at the act (`BulkTagPlan.read` — each picked note's effective wing, that wing's tag of the path by `Queries.allTags`, the names of the wings without one), then one runner body applying each note's own wing's tag through `ops.applyTag` in id order, a refusal counted and the turn moving on; nothing minted. The one line (`LibraryCopy.bulkTagged`, PROVISIONAL P-1086-B3-3): "Tagged 2 of 3 notes. Attic has no tag “essays”." (+ " The rest refused: ‹reason›"), said only when some note did not get it, through the model's `report`, after the refresh.
+- **Untag** (`removeTagPath`): each note's own worn tag of the path, read at the act (`TagChips.load`), taken off in id order, every note its turn.
+- Share and Delete unchanged. The old id-keyed `applyTag(_:to:)` / `removeTag(_:from:)` stay (their pins and the row's chip ✕ use them).

@@ -1684,8 +1684,11 @@ struct RootView: View {
 
     /// **⌘K's road to the rest** (R-13o-9): the Library's field
     /// takes the palette's words and its answer sheet asks them; the focused
-    /// pane goes to the Library.
-    private func searchLibrary(_ words: String) {
+    /// pane goes to the Library. `allWings` (VX-1041, P-1086-A-8): pressed
+    /// after the palette widened, the Library shows All wings; otherwise the
+    /// Library answers in its own scope (PROVISIONAL P-1086-B3-2).
+    private func searchLibrary(_ words: String, allWings: Bool = false) {
+        if allWings { catalog.showAllWings() }
         catalog.query = words
         Task { await catalog.search() }
         adopt(.library, in: router.workspace.focusedPane)
@@ -1781,6 +1784,9 @@ struct RootView: View {
             // … and the road row opens the Library's answer sheet on the
             // same words (R-13o-9).
             onSearchLibrary: { words in searchLibrary(words) },
+            // VX-1041: after widening, the same road into the All Wings
+            // Library.
+            onSearchAllWings: { words in searchLibrary(words, allWings: true) },
             deferPick: deferPick)
         .environment(theme)
     }
