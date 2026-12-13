@@ -294,6 +294,29 @@ struct AllWingsLibraryTests {
         }
     }
 
+    /// The listed wings' vocabularies (each row's "+" suggestions) are read
+    /// once per span, not per question: a tag made in Studio outside the
+    /// listing's rows is not read by the next keystroke's question, and is by
+    /// the in-place re-ask every row act runs.
+    @Test func theWingsVocabulariesAreReadOncePerSpanAndAgainAfterARowAct() async throws {
+        try await withLibrary { session, _, model, w in
+            model.showAllWings()
+            await model.search()
+            #expect(model.wingVocabularies[w.studio]?.map(\.path) == ["drafts"], "the premise: Studio's")
+            _ = try session.operations.createTag(name: "sketches", wingID: w.studio)
+            model.query = "ferry"
+            await model.search()
+            #expect(model.wingVocabularies[w.studio]?.map(\.path) == ["drafts"],
+                    "a new question over the same span reads no vocabulary")
+            await model.refresh()
+            #expect(Set(model.wingVocabularies[w.studio]?.map(\.path) ?? []) == ["drafts", "sketches"],
+                    "a row act's re-ask reads them again")
+            model.leaveAllWings()
+            await model.search()
+            #expect(model.wingVocabularies.isEmpty, "a one-wing listing holds none")
+        }
+    }
+
     // MARK: - The faces
 
     /// The masthead's quiet line is gone in every scope (R-1036-23).

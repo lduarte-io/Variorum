@@ -1215,10 +1215,10 @@ struct SidebarView: View {
     }
 
     /// The indicator's read key: the rows shown, the wing she stands in, and
-    /// the after-act re-ask (the ladder's m-3 — a move from a row changes
-    /// neither of the others). VX-377: + the session's wing-act signal
-    /// (`WingsModel.actGeneration`) — a move from ANY door (⌘K's selector, the
-    /// note ▾ menu, the Library's rows, another window's) re-asks it too.
+    /// the after-act re-ask (a move from a row changes neither of the
+    /// others), + the session's wing-act signal (`WingsModel.actGeneration`,
+    /// VX-377) — a move from ANY door (⌘K's selector, the note ▾ menu, the
+    /// Library's rows, another window's) re-asks it too.
     private var openWingsKey: String {
         workspace.openNotes.shown.joined(separator: ",") + "|" + session.wing.currentID
             + "|\(wingActGeneration)|\(wings?.actGeneration ?? 0)"
@@ -1460,9 +1460,9 @@ struct SidebarView: View {
         return WorkspaceNaming.label(for: destination, titles: stars.titles)
     }
 
-    /// The wing read's key: the note rows, the wing she stands in, and the
-    /// after-act re-ask (the ladder's m-3). VX-377: + the session's wing-act
-    /// signal — a move from ANY door, in any window, re-asks the rows' doors too.
+    /// The wing read's key: the note rows, the wing she stands in, the
+    /// after-act re-ask, and the session's wing-act signal (VX-377) — a move
+    /// from ANY door, in any window, re-asks the rows' doors too.
     private var noteRowsWingKey: String {
         noteRowIDs.joined(separator: ",") + "|" + session.wing.currentID + "|\(wingActGeneration)"
             + "|\(wings?.actGeneration ?? 0)"

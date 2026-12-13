@@ -1441,7 +1441,7 @@ struct LibraryCatalogView: View {
         NoteTagsRow(
             tokens: tokens,
             tags: rowTags,
-            // R7 (VX-1041): the row's OWN wing's vocabulary in All wings.
+            // A row's "+" suggests its OWN wing's tags in All wings (VX-1041).
             allTags: model.suggestedTags(for: hit, standing: tags.tags),
             onApply: { path in
                 Task { await model.applyTypedPath(path, to: [hit.id]) }
@@ -1493,7 +1493,7 @@ struct LibraryCatalogView: View {
             CatalogNoteLine(
                 tokens: tokens, title: name.lead.text,
                 date: stamps.listDay,
-                // R7 (VX-1041): the "+" suggests the row's OWN wing's tags.
+                // A row's "+" suggests its OWN wing's tags (VX-1041).
                 tags: extras.tags, allTags: model.suggestedTags(for: hit, standing: tags.tags),
                 onTitleTap: { openHit(hit) },
                 onApply: { path in Task { await model.applyTypedPath(path, to: [hit.id]) } },
@@ -1588,8 +1588,8 @@ struct LibraryCatalogView: View {
         if let wings {
             WingNoteDoors(
                 wings: wings, postID: hit.id, title: hit.title,
-                // R12 (VX-1041): from the row's OWN wing in All wings (nil —
-                // the standing wing — on a one-wing row).
+                // A row's wing doors start from its OWN wing in All wings
+                // (nil — the standing wing — on a one-wing row; VX-1041).
                 fromWing: hit.wingID,
                 onAsk: { wingMove = $0 },
                 onDone: { Task { await model.refresh() } })

@@ -101,10 +101,11 @@ final class LibraryCatalogModel {
     @ObservationIgnored private(set) var listedSpan: WingSpan = .one("")
     @ObservationIgnored private(set) var listedWingKey = ""
 
-    /// **Each listed wing's tag vocabulary, in the All Wings Library** (the
-    /// inventory's R7): a row's tag "+" suggests its OWN wing's tags, never
-    /// the standing wing's — a pick names a path the row's wing then adopts.
-    /// Read once per listing, ∝ the listed wings' tags; empty on a one-wing
+    /// **Each listed wing's tag vocabulary, in the All Wings Library**
+    /// (VX-1041): a row's tag "+" suggests its OWN wing's tags, never the
+    /// standing wing's — a pick names a path the row's wing then adopts. Read
+    /// once per span and again after an act on the listing's rows
+    /// (`vocabulariesSpan`), ∝ the listed wings' tags; empty on a one-wing
     /// listing, whose rows read the standing wing's held vocabulary.
     private(set) var wingVocabularies: [String: [Tag]] = [:]
 
@@ -807,7 +808,7 @@ final class LibraryCatalogModel {
         await read(
             noteDepth: max(Self.pageSize, noteHits.count),
             groupDepth: max(LibrarySearchModel.groupPageSize, searchState.groups.count),
-            startingOver: false)
+            startingOver: false, rereadingVocabularies: true)
     }
 
     /// **VX-408 — the QUESTION token, beside the read generation.** The
@@ -824,8 +825,17 @@ final class LibraryCatalogModel {
     @ObservationIgnored private(set) var askedQuestion = 0
     @ObservationIgnored private(set) var listedQuestion = 0
 
+    /// The span the held `wingVocabularies` were read over (nil: none held).
+    /// A read over the same span keeps them — a keystroke, a sort or scope
+    /// pick reads no vocabulary — and an act on the listing's rows re-reads
+    /// them (`refresh`, the in-place re-ask every row act runs, a tag made
+    /// from a row's "+" included).
+    @ObservationIgnored private var vocabulariesSpan: WingSpan?
+
     /// The one read behind both doors.
-    private func read(noteDepth: Int, groupDepth: Int, startingOver: Bool) async {
+    private func read(
+        noteDepth: Int, groupDepth: Int, startingOver: Bool, rereadingVocabularies: Bool = false
+    ) async {
         searchGeneration += 1
         let generation = searchGeneration
         // VX-408: a read carrying a question not yet listed is that
@@ -862,11 +872,13 @@ final class LibraryCatalogModel {
             let wing = session.wing.currentID
             let allWings = showsAllWings
             let key = wingKey
+            let heldVocabularies = rereadingVocabularies ? nil : vocabulariesSpan
             let listing = try await session.database.read { db in
                 try Self.listing(
                     db, question: question, scope: scope, sort: sort, direction: direction,
                     day: day, wings: allWings ? try Queries.allWingsSpan(db) : .one(wing),
-                    noteDepth: noteDepth, groupDepth: groupDepth, order: order)
+                    noteDepth: noteDepth, groupDepth: groupDepth, order: order,
+                    vocabulariesHeldFor: heldVocabularies)
             }
             #if DEBUG
             if let gate = listingAnswerGate { await gate(generation) }
@@ -880,7 +892,10 @@ final class LibraryCatalogModel {
             listedNarrowing = listing.narrowing
             listedSpan = listing.wings
             listedWingKey = key
-            if wingVocabularies != listing.vocabularies { wingVocabularies = listing.vocabularies }
+            if listing.vocabulariesRead || !listing.wings.isAllWings {
+                if wingVocabularies != listing.vocabularies { wingVocabularies = listing.vocabularies }
+                vocabulariesSpan = listing.wings.isAllWings ? listing.wings : nil
+            }
             notesCursor = listing.next
             notesHaveMore = listing.next != nil
             searchState.land(
@@ -934,8 +949,10 @@ final class LibraryCatalogModel {
         var narrowing: SearchQuery?
         /// The wings the read looked in (the next pages ask the same).
         var wings: WingSpan = .one("")
-        /// Each listed wing's tag vocabulary — the All Wings Library's only.
+        /// Each listed wing's tag vocabulary — the All Wings Library's only,
+        /// and only when this read asked for it (`vocabulariesRead`).
         var vocabularies: [String: [Tag]] = [:]
+        var vocabulariesRead = false
     }
 
     /// **One read, every arm the scope shows** — and only those: a scope
@@ -968,18 +985,22 @@ final class LibraryCatalogModel {
     /// The same read over a span of wings (`WingSpan` — one wing, or the All
     /// Wings Library's): every arm asks the span, and on the All Wings
     /// Library's span each row says its wing and each listed wing's
-    /// vocabulary is read for its rows' "+".
+    /// vocabulary is read for its rows' "+" — unless the caller already holds
+    /// them for this very span (`vocabulariesHeldFor`), since they scale with
+    /// the wings' tags, not the question.
     nonisolated static func listing(
         _ db: Database, question: LibrarySearchQuestion?, scope: Scope,
         sort: Queries.LibrarySort, direction: SortDirection, day: DayBounds?, wings: WingSpan,
-        noteDepth: Int, groupDepth: Int, order: SearchOrder = .relevance
+        noteDepth: Int, groupDepth: Int, order: SearchOrder = .relevance,
+        vocabulariesHeldFor held: WingSpan? = nil
     ) throws -> Listing {
         var listing = Listing()
         listing.wings = wings
-        if wings.isAllWings {
+        if wings.isAllWings, wings != held {
             for wing in wings.wingIDs {
                 listing.vocabularies[wing] = try Queries.allTags(db, wingID: wing)
             }
+            listing.vocabulariesRead = true
         }
         if let question {
             guard question.answers else { return listing }
