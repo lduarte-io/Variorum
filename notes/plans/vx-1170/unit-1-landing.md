@@ -132,3 +132,24 @@ Each tree checked out in the one throwaway worktree `~/dev/variorum-vx-1170-bise
 6. **Minutes, honestly** (each arm leg about 1 minute wall — VX-1261's V1 legs 48–56 s): B7, B8, B9, B11 = 4; the boundary's four relaunches = 4; P1 = 1; P2 = 1.5; the dev-store copy = 1; the fix tree's group 1–3; the compare = 1; my checks and polling ≈ 4 → **20 minutes for the whole window**. Expected executed per leg: 2 for every arm leg (B7–B11, the boundary, B1 if it runs), 1 for P1, 3 for P2.
 7. **At the end:** zero instances by path; `git status --porcelain` empty; the new `.ips` count; Problem Reporter; the Debug defaults key count as at the start; `Tools/stage release --who vx-1170`; the result lines in the traps' form, every failing test named.
 8. **A second window** is asked only if (i) a boundary falls between two built trees that are not adjacent in history (`git log` between them, bisected), or (ii) B1 is GREEN (A-1170-11): the five other pre-flip trees, built from the archive clone the same way, bisected between n1 and the first red (the pre-B1 one, `6f067ad43`'s twin, with the dev-store check around it).
+
+## WINDOW 1, READ (claim `vx-1170`, 04:31:41 on 2026-12-13, the coordinator's GO for 30 minutes; the normal host unless named; QUIET gathered — both other jobs had ended and the 1-minute load was 7.62 at B7's start)
+
+Leg 5 first (the coordinator's order): `devstore-guard.zsh pre` at zero instances, 04:31:45 — the dev store's two folders copied WHOLE (1.3 GB) to `~/.variorum/dec11-devstore-pre-vx1170/store/`, their snapshot (257 lines) and the Debug defaults export beside them. Zero `Variorum-*.ips` at the start.
+
+| Leg | Tree | The run's own line | Executed / expected | Failing | P25toP35 · P23toP33 (aims · hops) |
+|---|---|---|---|---|---|
+| B7 | `e644314d8` | "✔ Test run with 2 tests in 1 suite passed after 35.370 seconds." | 2 / 2 — GREEN | none | 11 · 0 · 9 · 0 |
+| B8 | `d613d3f39` | "✔ Test run with 2 tests in 1 suite passed after 35.305 seconds." | 2 / 2 — GREEN | none | 9 · 0 · 9 · 0 |
+| B9 | `6a04dc044` | "✔ Test run with 2 tests in 1 suite passed after 35.135 seconds." | 2 / 2 — GREEN | none | 9 · 0 · 9 · 0 |
+| B11 | `05fae59aa` (tip) | "✘ Test run with 2 tests in 1 suite failed after 35.334 seconds with 1 issue." | 2 / 2 — RED | `theWalksNoteLandsOnceAndStays(_:)` case `w2MarginGridP25toP35` | 27 · 1 · 26 · 0 |
+| B9b | `6a04dc044` | "✔ Test run with 2 tests in 1 suite passed after 35.289 seconds." | 2 / 2 — GREEN | none | 9 · 0 · 9 · 0 |
+| B9c | `6a04dc044` | "✔ Test run with 2 tests in 1 suite passed after 35.570 seconds." | 2 / 2 — GREEN | none | 9 · 0 · 9 · 0 |
+| B11b | `05fae59aa` | "✘ Test run with 2 tests in 1 suite failed after 35.516 seconds with 1 issue." | 2 / 2 — RED | case `w2MarginGridP25toP35` | 27 · 1 · 26 · 0 |
+| B11c | `05fae59aa` | "✘ Test run with 2 tests in 1 suite failed after 35.393 seconds with 2 issues." | 2 / 2 — RED | case `w2MarginGridP25toP35` (both issues) | 27 · 1 · 26 · 0 |
+| P1 | `05fae59aa` + probe, normal | "✔ Test run with 1 test in 1 suite passed after 9.236 seconds." | 1 / 1 | none | the probe's own staging: 27 · 1 (891 passes, 37 turns) · 27 · 1 (913 passes, 38 turns) |
+| P2 | `05fae59aa` + probe, `Tools/active-host` | "✘ Test run with 5 tests in 3 suites failed after 9.822 seconds with 2 issues." | 5 / 3 | the road's own source-order pins `theHoldsFileSortsBeforeEveryOtherSourceFileOfTheTarget()` and `theClosesFileSortsAfterEveryOtherSourceFileOfTheTarget()` — tripped by the throwaway probe file compiled into this product, not by the app; the front act held (`ACTIVE-HOST|HOLD ACTIVE … after 795 ms`, the probe read `active=true`) | 27 · 1 (981 passes) · 25 · 0 (919 passes) |
+
+No restart in any leg; zero instances at every leg's start and end; zero `.ips`; no Problem Reporter; the Debug defaults at 1,389 keys. Red logs kept in `~/dev/variorum/App/Variorum/DerivedData/vx1170-evidence/u1-B11*.log`.
+
+**The boundary (MEASURED, three launches each):** `6a04dc044` (2026-12-03 14:24) GREEN 3 of 3, P25toP35 at 9 aims every time; the tip RED 3 of 3, P25toP35 at 27 aims and 1 hop every time. Not adjacent: between them sit `966c366b9` (never compiled) and every commit that reached main after it — so the first bad tree is in `6a04dc044..05fae59aa`, and `81406a289` (main, 2026-12-04, measured red by VX-1233) bounds it from above (READING until a tree there is run). The active host does not rescue the tip (P2). The bisect of that range is a second window (A-1170-2).
