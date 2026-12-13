@@ -371,7 +371,7 @@ extension Operations {
         else { return }
         for tagID in outflow {
             guard let tag = try Tag.fetchOne(db, key: tagID), tag.deletedAt == nil,
-                  post.wingId == tag.wingId,
+                  try sameEffectiveWing(db, post.wingId, tag.wingId),
                   try liveApplication(db, table: "post_tag", tagID: tagID,
                                       targetColumn: "post_id", targetID: postID) == nil
             else { continue }
@@ -403,7 +403,7 @@ extension Operations {
             var touched: Set<String> = []
             for tagID in tagIDs {
                 let tag = try liveTag(db, tagID)
-                guard tag.wingId == reading.wingId else {
+                guard try sameEffectiveWing(db, tag.wingId, reading.wingId) else {
                     throw OperationError.tagNotFound(id: tagID)
                 }
                 let postIDs = try String.fetchAll(
@@ -411,14 +411,14 @@ extension Operations {
                     sql: """
                         SELECT rp.post_id FROM reading_post rp
                         JOIN container c ON c.id = rp.post_id AND c.deleted_at IS NULL
-                         AND c.kind = 'post' AND c.wing_id = ?
+                         AND c.kind = 'post' AND \(Queries.effectiveWingSQL("c.wing_id")) = ?
                         WHERE rp.reading_id = ? AND rp.deleted_at IS NULL AND rp.status = 'member'
                           AND NOT EXISTS (SELECT 1 FROM post_tag pt
                                           WHERE pt.post_id = rp.post_id AND pt.tag_id = ?
                                             AND pt.deleted_at IS NULL)
                         ORDER BY rp.position, rp.id
                         """,
-                    arguments: [tag.wingId, readingID, tagID])
+                    arguments: [try Queries.wingIsLive(db, id: tag.wingId) ? tag.wingId : "", readingID, tagID])
                 for postID in postIDs {
                     try insertPostTag(db, tagID: tagID, postID: postID, now: now)
                     touched.insert(postID)
