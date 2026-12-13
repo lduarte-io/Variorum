@@ -1,0 +1,19 @@
+#!/bin/zsh
+# usage: devstore-guard.zsh pre|post — the fix tree's group (a pre-B1 host booting the production road beside the dev
+# store). pre: at zero instances, copy the dev store's two folders WHOLE, snapshot them, export the Debug defaults.
+# post: at zero instances, snapshot and export again, and diff both against the pre files. Restoring is done by hand
+# from the copy (and any key the leg ADDED deleted, since `defaults import` merges), and recorded.
+G=$HOME/.variorum/dec11-devstore-pre-vx1170
+S="$HOME/Library/Containers/io.lduarte.Variorum.debug/Data/Library/Application Support"
+SNAP=/private/tmp/claude-501/s/955130487300/scratchpad/u1/devstore-snap.zsh
+n=$(( $(pgrep -x Variorum | wc -l) + $(pgrep -f 'MacOS/Variorum$' | wc -l) ))
+[[ $n -eq 0 ]] || { print "REFUSED: $n Variorum instance(s) running"; exit 2; }
+case $1 in
+  pre)  rm -rf $G && mkdir -p $G/store && for d in Variorum-dev Variorum; do [[ -d "$S/$d" ]] && ditto "$S/$d" "$G/store/$d"; done
+        $SNAP $G/pre.snap; defaults export io.lduarte.Variorum.debug $G/defaults-pre.plist
+        print "pre: $(wc -l < $G/pre.snap) lines; copy $(du -sh $G/store | cut -f1)";;
+  post) $SNAP $G/post.snap; defaults export io.lduarte.Variorum.debug $G/defaults-post.plist
+        if diff -q $G/pre.snap $G/post.snap >/dev/null; then print "store: UNCHANGED"; else print "store: CHANGED"; diff $G/pre.snap $G/post.snap | sed -E 's/ [0-9a-f]{16}$//'; fi
+        diff <(plutil -convert xml1 -o - $G/defaults-pre.plist) <(plutil -convert xml1 -o - $G/defaults-post.plist) >/dev/null \
+          && print "defaults: UNCHANGED" || { print "defaults: CHANGED"; diff <(defaults read $G/defaults-pre.plist | grep -E '^    "?[^ ]+"? = ' | cut -d= -f1 | sort -u) <(defaults read $G/defaults-post.plist | grep -E '^    "?[^ ]+"? = ' | cut -d= -f1 | sort -u); };;
+esac
