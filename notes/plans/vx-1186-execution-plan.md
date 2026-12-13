@@ -140,7 +140,7 @@ Her kickoff message is kept verbatim in `notes/handoffs/vx-1321-handoff.md`, "Ki
 | 0c | The cold design read | DONE (`73b2831e8`) — 0 BLOCKER · 2 MAJOR · 13 MINOR · 1 SUSPICION |
 | 0d | The findings dispositioned; the design amended | DONE (section 8, batch 0) |
 | 1a | Batch 1a — the schema event, the resolver, the oracle, the keeper and the drain | DONE (tip `629f2cc14`) — verified by the orchestrator (below); its hosted suites are OWED to one stage window after batch 1b |
-| 1b | Batch 1b — the pointer's write side, to the bar | IN-PROGRESS — a fresh `opus-implementer`; its record is `#### BATCH 1b RECORD` in section 8 (opened) |
+| 1b | Batch 1b — the pointer's write side, to the bar | STOPPED AT THE BAR — deliverables 1–7, 9–11 DONE; 1–1000 green but I5 on 14 seeds of one non-fold class; the proposal waits for the architect (record: `#### BATCH 1b RECORD`) |
 | 2 | Batch 2 — the read side | NOT-STARTED |
 | 3 | Batch 3 — the seed stamp, the heal, the Prince pin | NOT-STARTED |
 | L | The ladder | NOT-STARTED |
@@ -365,11 +365,11 @@ The implementer's record above is accepted whole. Checked, not trusted: thirteen
 
 #### BATCH 1b RECORD
 
-**NOT DONE (first, by contract): THE BAR is not met — seeds 1–1000 leave I5 red on 14 seeds, the first traced to the metadata merge on a half-landed push's echo, outside the fold and outside this design (deliverable 8). Both apps' `build-for-testing` (deliverable 10) is the last run. Deliverables 1–7 and 11 are DONE; deliverable 10's OWED list is written.**
+**NOT DONE (first, by contract): THE BAR IS NOT MET, and this batch STOPPED there by its brief — over seeds 1–1000 the randomized test is green on I1–I4, I6 and I7 on every seed but red on I5 at 14 seeds, ALL one class outside the fold: SyncSpec §6's metadata merge dropping a colour on a device's own half-landed insert's echo (deliverable 8, with the proposal for the architect). No rule for it was built. The hosted suites are OWED to a stage window. Everything else — deliverables 1–7, 9, 10 and 11 — is DONE.**
 
 *The implementer's working record (`opus-implementer`, xhigh). Opened before any code. No QUIET window was on at hand-off.*
 
-**LIVE STATUS** (no revert is in flight: deliverables 4–6's four reverts ran one at a time on the committed tree `1ebcc3068`, each restored by `git restore --staged --worktree`, `git diff` empty after each)
+**LIVE STATUS** (no revert is in flight; no run is in flight; the tree is clean at the last commit. WHAT REMAINS: the architect's call on deliverable 8's proposal, then — whichever option — the 1–1000 run green with no known issue; the hosted suites at a stage window)
 
 | # | Deliverable | Status |
 |---|---|---|
@@ -383,7 +383,7 @@ The implementer's record above is accepted whole. Checked, not trusted: thirteen
 | 7 | The remaining convergence pins: VX-1151's (a), (d), (e), (f), (g) and the rest of design §10 | DONE (`5aee3d18b`; run green at this commit) — the table below |
 | 8 | THE BAR: `TagPathFoldSoakTests` with no known issue, default seeds and 1–1000 | **STOPPED** — default run GREEN with no known issue; 1–1000: I1–I4, I6, I7 green on every seed, **I5 red on 14 seeds, all one class** (the §6 metadata merge dropping a colour on a device's own half-landed insert's echo — no fold involved); needs a rule the design does not have: the proposal is in the section below, for the architect |
 | 9 | The whole core package | DONE — 4,609 core tests / 641 suites green with 11 known issues (the Castle pair 5, batch 2's dead-term pin 6); MCP 925 / 159; the teardown suite 4 / 1 |
-| 10 | `build-for-testing` for both apps; the hosted suites OWED | NOT-STARTED |
+| 10 | `build-for-testing` for both apps; the hosted suites OWED | DONE — both TEST BUILD SUCCEEDED; the OWED list below (with 1a's) |
 | 11 | Canon drafts in the record | DONE (this commit) — below, never applied |
 
 ##### Deliverable 1 — the one dedupe rule, as built
@@ -506,12 +506,12 @@ The implementer's record above is accepted whole. Checked, not trusted: thirteen
 
 On `9689781a7` (`SWT_EXPERIMENTAL_MAXIMUM_PARALLELIZATION_WIDTH=24 swift test --skip PurgeSweepTeardownTests`, then that suite alone): `VariorumMCPTests` **"Test run with 925 tests in 159 suites passed after 42.768 seconds."**; `VariorumCoreTests` **"Test run with 4609 tests in 641 suites passed after 333.298 seconds with 11 known issues."**, exit 0; `PurgeSweepTeardownTests` alone **"Test run with 4 tests in 1 suite passed after 3.833 seconds."** The 11 known issues, by test: `theGuardBitesOnALockOffTheVaultsDescriptorAndAStaleCopy` (4) and `theResidualCastleAlwaysAskWithOnlyAPassphraseAtTheLobbyHealsAtTheWords` (1) — the baseline's Castle pair; `TagPathFoldTermsTests.termsNamingTheRetiredDuplicateReachNothingAfterTheFold` (6) — batch 2's. Gone since 1a's count of 18: the soak's 3 and the keeper pin's 4. (The soak's default run is in the package; the 1–1000 run is deliverable 8's.)
 
-##### Deliverable 10 — the hosted suites OWED (the build-for-testing runs PENDING)
+##### Deliverable 10 — both test builds, and the hosted suites OWED
 
 The orchestrator runs these at a stage window, with batch 1a's list (above, under its verification) — an implementer never claims the stage. Why: the fold, the settle and the colour rules run on every pull and push a hosted test drives, and the seeded-furniture, sample-library and first-round roads fold seed tags into an account's.
 - **Mac** (`-only-testing:VariorumTests/<Type>`), beyond 1a's fifteen: `FirstRoundRoadTests`, `FirstRunDrillTests`, `SyncBeforeRoundTests`, `SyncSessionFenceTests` (real rounds over seeded stores; the session's wiring of the engine).
 - **Phone** (`-only-testing:VariorumMobileTests/<Type>`), beyond 1a's five: `MobileStarterJournalTests` (a phone store's seeded journal through a round).
-- `xcodebuild build-for-testing` for `Variorum` and for `VariorumMobile`: PENDING (no run under the QUIET windows).
+- `xcodebuild build-for-testing -scheme Variorum -destination 'platform=macOS' -configuration Debug`: **TEST BUILD SUCCEEDED**; `-scheme VariorumMobile -destination 'generic/platform=iOS Simulator' -configuration Debug`: **TEST BUILD SUCCEEDED** (both on `c8b49c185`, no stage).
 
 ##### PROVISIONALs (this batch's)
 
