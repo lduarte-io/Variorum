@@ -541,6 +541,21 @@ Captures only under the ignored `App/Variorum/DerivedData/vx1232-b2-screens/`. T
 
 Builds are free unless the orchestrator sends QUIET; hosted tests wait for the orchestrator's GO as always.
 
+### THE LOOKS FOR BATCHES 3 AND 4 — the drivers' brief (A-1232-9; one fresh session per assignment, because a look of half an hour fills a driver's context)
+
+**You drive and record; you judge nothing.** Required reading for every driver: CLAUDE.md and its loaded canon · this plan: ENVIRONMENT TRAPS, THE LOOK (every rule binds), "BATCH 2 — THE LOOK, READ" (what a capture must be able to show; and the traced fact that an automated press with no pointer movement over the source begins no drag — EVERY drag gesture starts with a hover move: off the source and back onto its centre in a few steps over about 0.4 s) and this brief · the walk rows of your assignment, in the record it names · `notes/plans/vx-1232/batch-2-look.md` (the previous driver's report: the recorder line, the helpers, the guarded drag script, the ⌘K voice switch, the quit by pid that worked on this Mac) · `Tools/WalkKit/README.md` (the sections THE LOOK names). You change no tracked file except your own report; you build nothing; you run no test.
+
+**Before the GO (no stage):** read; build the helpers into your session scratch; check the grants; confirm the app named in your assignment exists; write your report's LIVE STATUS; end your turn READY. Launch nothing and touch nothing on screen until the orchestrator's message carries the GO, the claim line, the app's path and the Debug-defaults export to diff against.
+
+**For every row:** a still WHILE HELD over each target the row names (the line, the lit target and the pointer's badge are the evidence — capture the region WITH the cursor), a still after the drop, and for a row that names a recording, one raw recording; `uptime`'s load beside each; the gesture with its screen points; what the dev store held before and after (put content back where a row says so). No verdicts; where a capture cannot show what its row asks (a target off the page, a list too short), say so and re-dress rather than capture something else. Final message DONE; the orchestrator releases the stage.
+
+| Assignment | Rows (and where they are written) | App | Report |
+|---|---|---|---|
+| **L3 — batch 3's look** (about 30 min) | `notes/plans/vx-1232/batch-3-sheets-and-field.md`, the walk checklist: S1a–c, S2, S1t (Gathering Settings ▸ Lanes: the line in a gap, nothing on the dragged row's own two gaps, the end zone, the drop, the row menu's Move Up and Move Down), N1–N4, N1t (New Gathering with two, four and eight tags: the listed lanes, their reorder, Create's order), F1, F1m, F2, F1t/F2t, F3, F3t (the tag field's match list over the page in Write, in Takes and on a book card; the field's slide-in), H1 (the Bookcase foot's hint fading in), and W4t′ (batch 2's re-take: the List's lit target in the Terminal voice) | batch 3's fixed tree (named in the GO) | `notes/plans/vx-1232/batch-3-look.md` |
+| **L4a — the sweep, this run's surfaces, first half** (about 40 min) | `notes/plans/vx-1232/batch-4-drag-sweep.md`, the walk plan: legs A (the book page), D (the Book Panel), B (the navigator and its seams) | the same | `notes/plans/vx-1232/batch-4-look-a.md` |
+| **L4b — the sweep, this run's surfaces, second half** (about 32 min) | the same record: legs C (a laned gathering), E (payloads across surfaces — content put back after each row), J (the Terminal-voice re-takes) | the same | `notes/plans/vx-1232/batch-4-look-b.md` |
+| **L4c — the sweep, every other surface** (about 50 min; walked and written down only) | the same record: legs F (Takes, Compare, Lenses, the editor), G (the sidebar and Library), H (the Bookcase), I (the Pool, Snippets, the Canvas and the other seams) | the same | `notes/plans/vx-1232/batch-4-look-c.md` |
+
 ### BATCH 4 BRIEF — the drag sweep (VX-1276)
 
 **You are the batch's implementer.** One acceptance unit: every drag in the Mac app is listed, tried live, and either shows where it will drop and lands there, or is named — fixed here where this run owns the surface, written down for its owner where it does not.
