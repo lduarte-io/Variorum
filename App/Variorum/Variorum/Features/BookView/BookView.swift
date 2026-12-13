@@ -3265,9 +3265,11 @@ struct BookView: View {
 
     /// **A chapter heading's drop** (the page's heading and the navigator's
     /// row): the book's one dispatcher — a chapter dropped here lands before
-    /// this chapter, a note joins it (`acceptDrop`) — through the one drop
-    /// target the lane headings use (`LaneDropTarget`, its lit line, its
-    /// probe). The heading's own key is the section's id.
+    /// this chapter, a note joins it at its top (`acceptDrop`) — through the
+    /// one drop target the lane headings use (`LaneDropTarget`, its lit line,
+    /// its probe), its line where the thing in flight lands
+    /// (`LineSeat.chapterHeading`: under the name for a note, before the
+    /// heading for a chapter). The heading's own key is the section's id.
     private func chapterHeadingDrop(
         _ section: ReadingSection, state: Binding<String?>, face: LaneDropSite.Face
     ) -> LaneDropTarget {
@@ -3283,7 +3285,7 @@ struct BookView: View {
                     state.wrappedValue = nil
                 }
             },
-            line: .beforeHeading,
+            line: .chapterHeading(carrying: structure.inFlight),
             probe: LaneDropSite(readingID: readingID, face: face, name: section.id, site: .chapter(section.id)))
     }
 

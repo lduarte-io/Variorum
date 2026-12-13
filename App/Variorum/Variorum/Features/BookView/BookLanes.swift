@@ -418,10 +418,11 @@ final class LaneMoveDoor {
 /// drop across its row (VX-1146). `enabled` false leaves the view untouched
 /// (a List heading that takes no drop).
 ///
-/// **The lit line stands under the name of the lane the drop moves the note
-/// into** (`LineSeat`; R-1151-12): a heading target that reaches up into the
-/// air above it would otherwise draw its line under the previous lane's last
-/// note, where it reads as that lane's end.
+/// **The lit line stands under the name of the lane or chapter the drop moves
+/// the note into** (`LineSeat`; R-1151-12, R-1233-13): a heading target that
+/// reaches up into the air above it would otherwise draw its line under the
+/// previous group's last note, where it reads as that group's end. A chapter
+/// in flight lands before its heading, and its line stands there.
 struct LaneDropTarget: ViewModifier {
     /// Where the lit line draws.
     enum LineSeat: Equatable {
@@ -439,6 +440,16 @@ struct LaneDropTarget: ViewModifier {
 
         /// The edge the line hangs from.
         var alignment: Alignment { self == .underName ? .bottom : .top }
+
+        /// **A chapter heading's seat for what is in flight** (R-1233-13, the
+        /// lanes' rule carried to chapters): a NOTE dropped there joins the
+        /// chapter at its top, so its line hangs just under the chapter's
+        /// name; a CHAPTER lands before the heading (`beforeHeading`), and so
+        /// does anything the book did not record.
+        static func chapterHeading(carrying drag: BookStructureModel.BookDrag?) -> LineSeat {
+            if case .post? = drag { return .underName }
+            return .beforeHeading
+        }
     }
 
     let tokens: VoiceTokens
