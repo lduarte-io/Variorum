@@ -340,16 +340,31 @@ extension Queries {
     /// kind for the rows' wings (sought by id) and one for the choices —
     /// never a read per row (`StarredAcrossWingsTests`).
     public static func sidebarStarred(_ db: Database, standing wingID: String) throws -> [StarredItem] {
+        try sidebarStars(db, standing: wingID).shown
+    }
+
+    /// Starred in the sidebar beside EVERY live star in the store.
+    public struct SidebarStars: Equatable, Sendable {
+        /// The rows Starred shows (`sidebarStarred`).
+        public let shown: [StarredItem]
+        /// Every live star, every wing's — what a star door answers "is this
+        /// starred?" from, whatever the list shows.
+        public let starred: Set<StarTarget>
+    }
+
+    /// `sidebarStarred` and the store-wide star set, from the one union read.
+    public static func sidebarStars(_ db: Database, standing wingID: String) throws -> SidebarStars {
         let standing = try wingIsLive(db, id: wingID) ? wingID : ""
         let choices = try wingChoices(db)
         let items = try starred(db)
         let wings = try effectiveWings(db, of: items.map(\.target))
-        return items.compactMap { item in
+        let shown = items.compactMap { item -> StarredItem? in
             guard let wing = wings[item.target],
                   choices.showsStar(inWing: wing, standing: standing)
             else { return nil }
             return StarredItem(target: item.target, name: item.name, wingID: wing)
         }
+        return SidebarStars(shown: shown, starred: Set(items.map(\.target)))
     }
 
     /// Each target's wing as surfaces read it (`effectiveWingSQL`) — one

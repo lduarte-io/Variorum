@@ -172,6 +172,33 @@ struct StarredAcrossWingsTests {
         }
     }
 
+    /// Beside the rows Starred shows, the read answers every live star in the
+    /// store — the set a star door answers "is this starred?" from — whatever
+    /// the choices keep out of the list: on "This wing" and with a wing
+    /// switched out alike, and never a dead target's.
+    @Test func theStoreWideStarSetHoldsEveryLiveStarWhateverTheListShows() throws {
+        try withOperations { ops, db in
+            let w = try world(ops, db)
+            let every: Set<StarTarget> = [
+                .post(w.h1.id), .post(w.f1.id), .post(w.k1.id), .post(w.gone.id),
+                .reading(w.fb.id), .post(w.h2.id), .reading(w.column.id),
+            ]
+            func stars(standing: String) throws -> Queries.SidebarStars {
+                try db.read { try Queries.sidebarStars($0, standing: standing) }
+            }
+            let onThisWing = try stars(standing: "")
+            #expect(onThisWing.shown == (try read(db, standing: "")), "the rows are sidebarStarred's")
+            #expect(!onThisWing.shown.map(\.target).contains(.post(w.f1.id)), "premise: Field's star is not shown")
+            #expect(onThisWing.starred == every)
+            try ops.setStarredScope(.all)
+            try ops.setWingShownInAllStarred(w.kitchen.id, false)
+            #expect(try stars(standing: w.field.id).starred == every)
+            try ops.deleteContainer(w.k1.id)
+            #expect(try stars(standing: "").starred == every.subtracting([.post(w.k1.id)]),
+                    "a dead target's star is not in the set")
+        }
+    }
+
     // MARK: - P1
 
     /// Every SELECT `body` ran, as SQLite expanded it.

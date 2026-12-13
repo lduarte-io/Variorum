@@ -14,8 +14,9 @@
 //  core's starred union — the synced `setting` list plus every book starred
 //  by its own `reading.starred` column — as Starred in the sidebar shows it
 //  standing in her wing (`Queries.sidebarStarred`: this wing's, or every
-//  wing's taking part, by her Starred choice — VX-1087), and writes through
-//  the runner. Every DECISION is the core's (`Operations.setStarred`'s order
+//  wing's taking part, by her Starred choice — VX-1087) beside the
+//  store-wide star set every star door answers from, and writes through the
+//  runner. Every DECISION is the core's (`Operations.setStarred`'s order
 //  and self-heal; which rows show); this holds the observed list, hands the
 //  surfaces one door value, and speaks the operations layer's real refusal
 //  (P-2).
@@ -40,6 +41,10 @@ final class StarsModel {
     /// wing's rows (the normal ★) from another wing's (its colour). Set with
     /// the rows, so a face never pairs a new wing with the old list.
     private(set) var standing = ""
+    /// Every live star in the store, every wing's — what a star door answers
+    /// from, so a row of a note starred in a wing the list does not show says
+    /// Unstar and un-stars it. Set with the rows.
+    private(set) var starredTargets: Set<StarTarget> = []
     private(set) var lastError: String?
 
     init(session: AppSession) {
@@ -57,10 +62,11 @@ final class StarsModel {
         let wing = session.wing.currentID
         do {
             for try await value in session.database.observe({ db in
-                try Queries.sidebarStarred(db, standing: wing)
+                try Queries.sidebarStars(db, standing: wing)
             }) {
                 standing = wing
-                items = value
+                items = value.shown
+                starredTargets = value.starred
             }
         } catch is CancellationError {
         } catch {
@@ -81,8 +87,10 @@ final class StarsModel {
         items.filter { $0.target.kind == .post }.map(\.target.id)
     }
 
+    /// Whether a thing is starred in the store — never whether Starred shows
+    /// it (`shownNoteIDs` is that).
     func isStarred(_ target: StarTarget) -> Bool {
-        items.contains { $0.target == target }
+        starredTargets.contains(target)
     }
 
     /// Star or un-star, and SPEAK whatever the operations layer answers

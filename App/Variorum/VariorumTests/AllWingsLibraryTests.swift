@@ -256,10 +256,18 @@ struct AllWingsLibraryTests {
             let studioEssays = try ops.createTag(name: "essays", wingID: w.studio)
             _ = try ops.applyTag(studioEssays.id, toPost: w.studio1)
             model.showAllWings()
+            // The listing's own read loads the near pages' worn tags — every
+            // listed row's, another wing's included (what its pills draw
+            // from). A second replacing load here would find those pages
+            // already loaded, read nothing, and land that empty answer over
+            // them; the product never asks one outside its read.
             await model.search()
-            await model.loadNearExtras(generation: model.searchGeneration, replacing: true)
+            #expect(Set(model.postTags[w.home1]?.map(\.path) ?? []) == ["essays"], "Home's row wears its tags")
+            #expect(Set(model.postTags[w.studio1]?.map(\.path) ?? []) == ["drafts", "essays"],
+                    "another wing's row wears its own tags")
             let pick: Set<String> = [w.home1, w.studio1]
             #expect(model.bulkWornOffers(pick).filter { $0.path == "essays" }.count == 1, "one row per path")
+            #expect(model.tagsOn(pick).filter { $0.path == "essays" }.count == 2, "premise: two wings' tags of one path")
 
             await model.removeTagPath("essays", from: Array(pick))
             let worn = try await session.database.read { try TagChips.load($0, postIDs: Array(pick)) }
