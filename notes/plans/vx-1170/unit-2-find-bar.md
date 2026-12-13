@@ -1,10 +1,10 @@
 # VX-1170 UNIT 2 — the find bar keeps the keyboard (VX-1293)
 
-**NOT DONE (first line, kept current):** pieces 0–3 are this session's; both products are BUILT and the window plan is written, but NOTHING hosted has run yet (no window claimed, READY returned); no product file changed; no fix built. Pieces 4–5 wait for the architect's ruling.
+**NOT DONE (first line, kept current):** pieces 0–3 are DONE (the window run and read; the PROPOSAL below). NOT done: no fix built, no product file changed, no pin written (pieces 4–5 wait for the architect's ruling); road (d)'s copy check is a probe artifact (not shown); why SwiftUI's focus item resolves into a read pane is shown only to the level of the calls it makes. Pieces 4–5 wait for the architect's ruling.
 
 The brief is `notes/plans/vx-1170-takes-compare-follow-ups.md`, UNIT 2 BRIEF (pieces 0–5). S-1…S-5, A-1170-3, A-1170-10, ENVIRONMENT TRAPS bind. Evidence classes on every claim: **MEASURED** (a named run or log) · **TRACED** (code or history, read by me) · **READING** (not yet shown) · **PENDING** (a window owes it).
 
-**Runs I started that are still alive:** none. **Reverts or throwaway edits in flight:** none (the unwrap restored at 07:25). **Probes on disk:** `ZZVX1293ProbeTests.swift` in this worktree's ignored scratchpad and in the bisect worktree's — both kept until the window is read (the hold's source-order pins list the source folder at run time), then deleted with the bisect worktree.
+**Runs I started that are still alive:** none. **Reverts or throwaway edits in flight:** none (the unwrap restored at 07:25). **Probes on disk:** none — deleted after the window with the bisect worktree (removed) and both products (deleted).
 
 **What the two tests assert once unwrapped (TRACED, piece 1):** the forced test — every premise of the order (two corrections; the landing pending; the re-estimate after HOP 2; block 40's pane live and holding the keyboard), `open()` ended the landing, the bar's field attached, the state is the field holding the keyboard or the traced misroute (`held || misrouted`, any third state failing by name), and then PLAINLY `held` — the field's editor holds the keyboard and the model was told. The Esc boundary pin — its staging and boundary unchanged; after ⌘F (the landing ended first) the field took the keyboard within 10 s, else the state must be the traced misroute (a third state fails by name) and, in that state, `fieldTook` now fails PLAINLY instead of recording VX-1293's intermittent known issue. Neither test's waits, premises, oracle or repetition knob changed (S-1).
 
@@ -13,10 +13,10 @@ The brief is `notes/plans/vx-1170-takes-compare-follow-ups.md`, UNIT 2 BRIEF (pi
 | # | Piece | State |
 |---|---|---|
 | R | Required reading: CLAUDE.md and its canon; the plan whole; unit 1's record (second session whole); `SessionResiliencyProtocol`; TEXTKIT2_NOTES in full; `inv-vx-701.md` whole; the forcing's probe text; VX-1260's FOR A LATER READER, A-1260-4/-7/-9, F-1260-2/-5; `vx-1260/unit-1-esc-pin.md`; unit 3's record (window 1 leg B, piece 4, window 2's starved reps, A-1260-9 as built); SurfaceContracts "The note"; `TakesFindBoardTests.swift` whole; `PaneFindFaceTests.swift` whole; `TakesFindBar`, `TakesFindController`, `TakesFindPlan`'s header, `TakesBoardView`'s find routing and modifier chain, `PaneSurface`'s keyboard claims (`noteLiveness`, the attach claim, the re-attach, `applyFindRequestIfAsked`, `makeNSView`/`updateNSView`); `Tools/active-host --help`; `Tools/assert-tests-ran --help` | DONE |
-| 0 | The forcing today: products for (i) `68d8c1a51` (main's code) and (ii) the tip; `(TakesFindBoardTests)` ×3 on each and the slice once on (i) (and once on (ii)) | BOTH PRODUCTS BUILT; WINDOW PLAN written; READY returned — the legs PENDING the window |
-| 1 | The red, plainly: the two VX-1293 wraps removed in a throwaway edit, built (rides the tip's product) | BUILT (`vx1170-u2-tip`; the edit restored, `git diff` empty; its diff `probes/u2-unwrap.diff.txt`) — what each test asserts unwrapped: below; its red PENDING the window |
-| 2 | The roads measured (probe, active host) | PROBE BUILT in `tip` (no warning); in `main` with it; the readings PENDING the window |
-| 3 | PROPOSAL | NOT STARTED |
+| 0 | The forcing today | DONE — WINDOW READ below: the forcing misroutes the same way on main's code and the tip (15/15 alone each, 1/1 in each slice) |
+| 1 | The red, plainly: the two VX-1293 wraps removed in a throwaway edit, built (rides the tip's product) | DONE — RED on the tip: T1–T3 each failing the forced test plainly ×5, ST once (below); the edit restored, its diff `probes/u2-unwrap.diff.txt` |
+| 2 | The roads measured (probe, active host) | DONE — PIECE 2, READ below |
+| 3 | PROPOSAL | DONE — road (a), below; waiting for the ruling |
 | 4 | After the ruling: the fix, its pins, the window, the walk | NOT STARTED |
 | 5 | The gate's sentence (known-issue counts before and after) | NOT STARTED |
 
@@ -64,3 +64,81 @@ One test, `ZZVX1293ProbeTests.theFindBarsFocusByOrderAndRoad()`, inert unless `T
 5. **Forced or reverted legs:** nothing reverted. FORCED: the probe's orders and arms above (O1's construction is the committed forced test's; O2 adds in-process main-thread load only inside the test process — no machine-wide load). Predicted RED: none of the gate's kind; T1–T3 and ST are red exactly when the forcing still misroutes on the tip (the unwrapped tests).
 6. **Minutes, honestly:** M/T ×6 ≈ 4 · SM + ST ≈ 7.5 · PT ≤ 10 · PM ≤ 9 · checks ≈ 3 → **≈ 33 minutes; ask 40, QUIET throughout.** PT and PM bring the test app forward (the screen and the keyboard) for their length.
 7. **At the end:** zero instances by path; `git status --porcelain` empty here and in the bisect worktree; the new `.ips` count; Problem Reporter; `Tools/stage release --who vx-1170`; one result line per leg in the traps' form, every failing test named. After the window (no stage): the probe and the bisect worktree removed, the products kept until piece 3 is written.
+
+## THE WINDOW, READ (claim `vx-1170`, 07:41:48 → released 08:16:45 on 2026-12-13, the coordinator's GO for 45 minutes; QUIET — both other jobs gone, part A's first leg at load 7.03, part B's at 2.78; SEAM sent 07:55)
+
+Zero instances at every leg's start and end; zero Variorum `.ips`; no Problem Reporter; no restart in any leg; `git status --porcelain` empty here and in the bisect worktree at the release. Red and probe logs kept in `~/dev/variorum/App/Variorum/DerivedData/vx1170-evidence/u2-{T1,T2,T3,SM,ST,PT,PM,PTR}.log`.
+
+| Leg | Product · host | Start (load) | The run's own line | Executed / expected | Failing · known |
+|---|---|---|---|---|---|
+| M1 | main · normal | 07:44:13 (7.03) | "━ Test run with 8 tests in 1 suite passed after 16.186 seconds with 6 known issues." | 8 / 8 | none · the boundary's + 5 forced reps (misrouted) |
+| T1 | tip · normal | 07:44:55 (5.29) | "✘ Test run with 8 tests in 1 suite failed after 16.206 seconds with 6 issues (including 1 known issue)." | 8 / 8 | `commandFRightAfterTheLandingsSecondCorrectionMisroutesTheFieldsFocus(_:)` reps 1–5 (the unwrapped `held`) · the boundary's |
+| M2 | main | 07:45:30 (3.90) | "━ Test run with 8 tests in 1 suite passed after 16.381 seconds with 6 known issues." | 8 / 8 | as M1 |
+| T2 | tip | 07:46:00 (3.90) | "✘ Test run with 8 tests in 1 suite failed after 16.471 seconds with 6 issues (including 1 known issue)." | 8 / 8 | as T1 |
+| M3 | main | 07:46:34 (3.35) | "━ Test run with 8 tests in 1 suite passed after 16.567 seconds with 6 known issues." | 8 / 8 | as M1 |
+| T3 | tip | 07:47:04 (3.04) | "✘ Test run with 8 tests in 1 suite failed after 16.375 seconds with 6 issues (including 1 known issue)." | 8 / 8 | as T1 |
+| SM | main · the 35 Takes types | 07:47:39 (3.57) | "✘ Test run with 243 tests in 35 suites failed after 204.897 seconds with 4 issues (including 2 known issues)." | 243 / ≥240 | `theWalksNoteLandsOnceAndStays(_:)` cases `w2MarginGridP25toP35` and `w2MarginGridP23toP33` (VX-953 on main) · the boundary's + the forced test's (misrouted) |
+| ST | tip · the same | 07:51:23 (3.08) | "✘ Test run with 243 tests in 35 suites failed after 204.417 seconds with 2 issues (including 1 known issue)." | 243 / ≥240 | the forced test rep 1 (the unwrapped `held`; misrouted) · the boundary's; VX-953's arm green |
+| PT | tip · `Tools/active-host` · the probe | 07:55:18 (2.78) | "✔ Test run with 5 tests in 3 suites passed after 629.027 seconds." | 5 / 5 | none; the close "held the front" (628 s, 0 resigns) |
+| PM | main · active · the probe | 08:06:20 (2.54) | "✔ Test run with 5 tests in 3 suites passed after 398.026 seconds." | 5 / 5 | none; "held the front" (397 s). A first start at 08:06:20 ran nothing (my runner split the plan's commas into `env` arguments: exit 127, no host launched); restarted at once with the plan through the environment |
+| PTR | tip · active · the probe — the INCIDENT re-run | 08:13:45 (1.89) | "✔ Test run with 5 tests in 3 suites passed after 158.841 seconds." | 5 / 5 | none; "held the front" (158 s) |
+
+**THE INCIDENT (the coordinator's, 08:04:28–08:04:41):** another effort's unclaimed helper posted real pointer events inside PT's test window (a move, a mouse-down at (800,400), a drag, a mouse-up at (800,600); no key). By the probe's own tallies (polled: O2's arm B printed by 08:03:55, arms C1 and C2 by 08:05:40), the interval fell inside PT's O2 arms **C1 and C2 — all 16 of their reps are EXCLUDED** from every count below. Each rep builds its own store, model and window and closes them, and the arm after (D) read as its other orders did, so no state was inherited. Re-run as **PTR** (O2 at load 12: BASE ×10, C1 ×8, C2 ×8).
+
+**Every forced rep's own line, part A (MEASURED):** all 30 alone reps (M ×15, T ×15) and both slice reps read the same: "HOP 2 at 675–706 ms (top was 1.5); ⌘F 28–58 ms after it was decided; the re-estimate ran before the poll saw the correction" (one M1 rep after 1 forced pass), "the keyboard: block 30's READ pane; its moves since ⌘F: [block 30's READ pane]; fieldHoldsKeyboard=false; NSApp.isActive=false" — the single focus-bridge move `inv-vx-701.md` §9.1 traced, the same block, on both trees.
+
+## PIECE 0 — THE ANSWER (MEASURED)
+
+**The forced test misroutes the same way on main's code and on the tip: 15 of 15 alone on each (three fresh launches each, interleaved), and once of once in each tree's 35-suite slice in the same window — so unit 1's change did not move the forcing, and the forced test is the fix's red-on-old on the tip (T1–T3, ST).** Unit 1's two slice runs where the field took the keyboard (`ff4a27b95` at 06:14, `1a2366035` at 06:52, one rep each) are not reproduced: in a slice the forcing is not deterministic on either tree (alone it is — 75 of 75 across this window and VX-1260's), so the wrap's "not intermittent" holds alone and was mislabelled for slice context. What made those two reps hold is NOT SHOWN — a rep that holds prints no facts; the forced construction's one remaining sensitivity is ⌘F's distance after the decision (here 28–58 ms; the held side of the starved window lies somewhere past 66 ms, `inv-vx-701.md` §9.3), and a slice's preceding suites change the pace of the pass that runs before ⌘F. Nothing in unit 1's diff is implicated.
+
+## PIECE 2 — THE ROADS, READ (MEASURED; the probe's SUMMARY and TALLY lines in `u2-PT.log`, `u2-PM.log`, `u2-PTR.log`; all reps in the ACTIVE app, the window key)
+
+**BASE — where the misroute is, by order** (STARVED = a READ pane holds the keyboard; LIVE = block 40's live pane still holds it and the field never did; HELD = the field's editor holds it and the model was told):
+
+| Order | tip | main |
+|---|---|---|
+| O1 (the forced test's) | STARVED 5/5 (block 30) | STARVED 5/5 (block 30) |
+| O1P · O1T | not run (O1 starved first — the family's rule) | not run |
+| O2 (F-1260-5's: after the landing's end, in-process load) | load 8: HELD 10/10 · load 12: **STARVED 4/10**, and in PTR **2/10** (block 30 each) | load 8: STARVED 1/8 · load 12: HELD 8/8 |
+| O3S (an outside write adopted, then ⌘F) | HELD 5/5 | HELD 5/5 |
+| **O3W** (the landing ended; the window narrowed and ⌘F in the same turn) | **STARVED 5/5** (block 30) | **LIVE 5/5 — no makeFirstResponder at all after ⌘F, no `acceptsFirstResponder` asked: the request was never carried out** |
+| O3WP (O3W with one forced pass before ⌘F) | not run (O3W starved first) | HELD 5/5 |
+
+So **a new by-construction forcing after the landing has ended exists: O3W reds 5 of 5 on the tip** (F-1260-5's class — a column re-lay pending in the very update that inserts the bar — without load or a landing), and on main's code the same order loses the request outright (the field never gets the keyboard; it stays in her take). The misroute family therefore has two faces: the request carried out against a READ pane, or not carried out at all.
+
+**Question (iv) — what the focus bridge resolves (MEASURED at the AppKit seam; SwiftUI's mapping itself NOT SHOWN).** Every STARVED BASE rep: after ⌘F, SwiftUI asked `acceptsFirstResponder` of READ panes 18 times — 10 from `PlatformSubtreeIterator`'s `first(where:)`, 6 from `NSView.canBecomeKeyView`, 2 from `FocusNavigationSequence.next` — then `FocusBridge.moveFocus(to:designatedPlatformResponder:)` (inside `UpdateGroup.dispatchActions` in `ViewGraphRootValueUpdater.render`) called `makeFirstResponder(block 30's READ pane)`. Every HELD rep's resolution asked 144 times and ended on the field. So the bridge walks a platform subtree for the first view that accepts first responder, and a read pane — a selectable `NSTextView` — accepts. (BASE's own stack recording slows those calls, so BASE's move lands later after ⌘F, F+677–725 ms, than in the arms, F+65–121; the outcome matches the committed test's.)
+
+**The arms** (counts per order; O2 is at load 12 — PT's A, B, D and PTR's C1, C2; PT's own C1/C2 excluded):
+
+| Road (arm) | O1 tip | O1 main | O3W tip | O2 tip | What it did |
+|---|---|---|---|---|---|
+| (a) ask again, the bar's own way (A) | **HELD 5/5** | **HELD 5/5** | **HELD 4/4** | **HELD 8/8** | every misrouted rep needed exactly ONE re-ask, made after the first settle turn: the read pane at F+65–114 ms, the field at F+163–265 |
+| (b) landing cleared, one turn, then open (B) | HELD 5/5 | **HELD 4/5, STARVED 1/5** | HELD 4/4 | HELD 8/8 | sequencing alone does not hold the forced order on main's code |
+| (c) the field claims at attach, SwiftUI's request kept (C1) | HELD 5/5 | HELD 5/5 | HELD 4/4 | HELD 8/8 (PTR) | the misroute still happens first: the keyboard visits block 30's read pane for 45–62 ms, then the claim takes it |
+| (c) the claim, FocusBridge's moves refused (C2) | HELD 5/5 | HELD 5/5 | HELD 4/4 | HELD 8/8 (PTR) | one bridge move vetoed per misrouting rep; the claim's field holds |
+| (d) read panes refuse first responder (D) | **LIVE 5/5** | **LIVE 5/5** | **LIVE 4/4** | HELD 7/8, LIVE 1/8 | 181–205 refusals a rep; the bridge then moves NOTHING — the field never gets the keyboard, it stays in her take |
+
+Road (d) fails the test outright: removing read panes from the candidates does not hand the request to the field. Its copy check reads `copied=false` — a probe artifact (the private pasteboard's types were never declared before `writeSelection(to:type:)`), NOT a road-(d) fact; `makeFirstResponder(read pane)` still succeeded under it (AppKit's `makeFirstResponder` does not consult `acceptsFirstResponder`; a click's road would). Neither is needed: (d) is out on the outcome alone.
+
+## PIECE 3 — THE PROPOSAL (nothing built; for the architect's ruling, PROVISIONAL for her by A-1170-10)
+
+**Recommended: road (a) — the bar asks again, once, bounded, and only when the request did not land.** In `TakesFindBar` (chrome; no seam file, no `PaneSurface`, no landing file): after the bar appears and asks (`fieldFocused = true`, as today), it checks on the following turns — a short bound, about three display turns — whether its field holds the keyboard; if the field does not, and **nothing of hers has reached the window since ⌘F** (no key-down and no mouse-down newer than the ⌘F that opened the bar — the event stream's timestamps, read at the check), it writes `fieldFocused = true` once more. One re-ask, never a loop; the ⌘F-while-open road (`fieldFocusRequests`) unchanged.
+- **Against A-1170-10's test:** holds in the forced order on both trees (10 of 10) and in F-1260-5's order (8 of 8 where the bare order starves 6 of 20) and in the new after-the-end forcing (4 of 4) — MEASURED as the bar's own re-ask road driven from the test, a STAND-IN: the product's check-and-re-ask from inside the bar is piece 4's to measure. It never takes the keyboard back from her: the one re-ask is gated on no click or key of hers since ⌘F, so a click into a pane, a take, the margin or another window after ⌘F leaves the keyboard where she put it. No read pane is touched: selection and copy are unchanged by construction.
+- **What it changes:** the bar's appearance only (one bounded check and at most one more request). **What it leaves:** SwiftUI's TextField and its focus binding, the controller's rules, `fieldHoldsKeyboard`'s road, the panes' claims (`noteLiveness`, the attach claim, the re-attach, `applyFindRequestIfAsked`), the landing. **Its honest limit:** the keyboard can still visit a read pane for one turn (≈50–100 ms) before the re-ask lands (MEASURED in the stand-in); a key typed inside that turn would reach the read pane (nothing is written — a read pane takes no text) — READING, the walk can look for it.
+- **The trigger for main's other face** (O3W on main: the request never carried out, the keyboard left in her live take): the check is "the field does not hold the keyboard", not "a read pane holds it", so it covers both faces; that it then lands there is NOT measured (O3W's roads did not run on main — its BASE did not starve by the probe's rule) — piece 4 measures it on the fix's tree, where O3W starves.
+
+**The alternative weighed: road (c) as built — an AppKit field that claims the keyboard at attach, with SwiftUI's focus binding removed** (C2's mechanism, 22 of 22 held clean, no read-pane visit). Cleaner in outcome, but the largest change: the bar's field, ⏎/⇧⏎ stepping, Esc (`onExitCommand`), the ⌘F-again re-ask and the focus report (`fieldHoldsKeyboard`) all re-made in AppKit, and the face pins that read the SwiftUI focus road re-read. C1 (the claim with SwiftUI's request kept) still visits the read pane first, as (a) does, so it buys nothing over (a). **Rejected:** (b) — 1 of 5 still starved on main's code; (d) — the field never gets the keyboard (0 of 14 in the forced and after-the-end orders) and it reaches every read pane.
+
+**The pins piece 4 adds beside the two unwrapped tests (all hosted, in `TakesFindBoardTests`, `.leftWindowsLetGo` by the suite):**
+1. **The forced test and the Esc boundary pin, unwrapped** (piece 1's diff, `probes/u2-unwrap.diff.txt`) — the red-on-old: T1–T3 and ST above (15 of 15 alone, 1 of 1 in the slice).
+2. **After the landing has ended: ⌘F in the turn the window narrows** (O3W, by construction) — the field takes the keyboard; red on the tip 5 of 5 (BASE above). This pins F-1260-5's class without load or timing.
+3. **Her click after ⌘F keeps the keyboard where she clicked** — ⌘F in the forced order, then, before the re-ask's turn, her click into a pane (the pane's own click road, `plainClick(at:)` and the window's first responder set as a mouse-down would) — after the bound the keyboard is in that pane and the bar never took it back. Red on a fix that re-asks without the gate (a behavioural revert of the gate alone).
+4. **A second ⌘F with the bar up still asks again** — the field holding nothing (her click elsewhere), ⌘F routed (`.find(.show)`), the field takes the keyboard (today's road, kept).
+Unmodified and green: `TakesFindBoardTests`' other tests, `PaneFindFaceTests`, `TakesEntryBandTests`, `TakesFindReplaceTests`, the VX-756 landing suites. The window (piece 4): those on the fix in the normal host; `TakesFindBoardTests` under `Tools/active-host` three fresh launches with the race knob; the revert (the re-ask's lines out) red by the unwrapped tests and pin 2 by name. The walk: ⌘F inside an entry landing several times, typed into, Esc closes.
+
+## FOR THE ORCHESTRATOR
+
+- **The ruling asked:** road (a) as proposed (with its gate: no key-down or mouse-down of hers since ⌘F), or road (c) as built (an AppKit field), or another. Either is PROVISIONAL for her (A-1170-10).
+- **A new forcing, offered as pin 2:** O3W reds the tip 5 of 5 after the landing has ended — VX-1293's after-the-end class reachable by construction. On main's code the same order loses the request instead (no move at all): the board's view tree decides which face shows (the tip differs from main only by unit 1's two files) — a READING about SwiftUI's mapping, recorded, not chased.
+- **The slice reading for the gate (A-1170-8):** until the fix lands, the 35-suite slice and a whole run on this branch record the forced test's known issue on most runs and miss it on some (unit 1's two holds); the branch is not the cause.
+- **Cleanup done:** both products deleted after their readings were recorded, the window folder deleted, the bisect worktree removed, the probe files deleted (its source kept as `probes/ZZVX1293ProbeTests.swift.txt`).
