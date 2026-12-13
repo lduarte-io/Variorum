@@ -2873,6 +2873,7 @@ struct BookView: View {
                     // rooms and the column alike.
                     let rows = outlineRows
                     let rooms = laneRooms(rows)
+                    let first = rows.first?.id
                     ForEach(rows) { row in
                         if case .note(let entry) = row, model.isExpanded(entry.postID) {
                             // An expanded note stands on its own — the row
@@ -2884,7 +2885,7 @@ struct BookView: View {
                                 .outlineAnchor(row.id, in: self, proxy)
                                 .zIndex(tagFieldLift([entry.postID]))
                         } else {
-                            smallRow(row, rooms: rooms, proxy)
+                            smallRow(row, rooms: rooms, first: row.id == first, proxy)
                         }
                     }
                     if let end = rooms.end {
@@ -3237,7 +3238,7 @@ struct BookView: View {
     /// insert-before semantics, same indicator grammar, and the same model
     /// door (`moveChapter(before:)`) as the navigator; the end zone below the
     /// last group lands a chapter last.
-    private func chapterHeader(_ section: ReadingSection) -> some View {
+    private func chapterHeader(_ section: ReadingSection, air: CGFloat) -> some View {
         HStack(spacing: 6) {
             Text("⠿")
                 .font(tokens.small)
@@ -3265,12 +3266,13 @@ struct BookView: View {
                 chapterMintDoor(section)
             }
         }
-        .padding(.top, 28)
+        .padding(.top, air)
         // THE REACH: without a `contentShape` the body header's target would be
         // the GLYPHS (the navigator's is a `Button` and takes its row). It is the
-        // full-width row INCLUDING the 28 pt of air above it, which is the gap
-        // between one chapter's last post and the next chapter's heading — a
-        // target in the gap, without a second view to keep in sync.
+        // full-width row INCLUDING the air above it, which is the gap between
+        // one chapter's last post and the next chapter's heading — a target in
+        // the gap, without a second view to keep in sync. (The page's first
+        // heading has no air: its reach is its line.)
         .frame(maxWidth: .infinity, alignment: .leading)
         .contentShape(Rectangle())
         .contextMenu { chapterMenu(section) }
@@ -3322,7 +3324,9 @@ struct BookView: View {
     /// line only: the air above it, and an empty lane's room, carry none
     /// (R-1233-12).
     @ViewBuilder
-    private func laneHeader(_ lane: Queries.LaneHeading, emptyAbove: Queries.LaneHeading?) -> some View {
+    private func laneHeader(
+        _ lane: Queries.LaneHeading, emptyAbove: Queries.LaneHeading?, air: CGFloat
+    ) -> some View {
         let key = BookLanes.key(lane.index)
         if let emptyAbove {
             VStack(alignment: .leading, spacing: 0) {
@@ -3332,7 +3336,7 @@ struct BookView: View {
             }
         } else {
             laneMenuLine(lane)
-                .padding(.top, BookLanes.headingAir)
+                .padding(.top, air)
                 .modifier(laneDropTarget(.chapter(key), targetKey: key, state: $bodyLaneDropTarget, face: .page))
         }
     }
@@ -3432,7 +3436,7 @@ struct BookView: View {
     /// the trailing group), lit only where that move can work. Under an EMPTY
     /// last lane its air is that lane's room (`laneHeader`'s rule).
     @ViewBuilder
-    private func laneUnfiledHeader(emptyAbove: Queries.LaneHeading?) -> some View {
+    private func laneUnfiledHeader(emptyAbove: Queries.LaneHeading?, air: CGFloat) -> some View {
         let title = Text(tokens.chromeLabel(BookPanelCopy.unfiled))
             .font(tokens.heading)
             .foregroundStyle(tokens.muted)
@@ -3446,7 +3450,7 @@ struct BookView: View {
             }
         } else {
             title
-                .padding(.top, BookLanes.headingAir)
+                .padding(.top, air)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .contentShape(Rectangle())
                 .modifier(laneDropTarget(.unfiled, targetKey: "unfiled", state: $bodyLaneDropTarget, face: .page))
@@ -3576,53 +3580,54 @@ struct BookView: View {
     /// knows for its shape.
     @ViewBuilder
     private func smallRow(
-        _ row: BookOutlineRows.Row, rooms: BookLanes.EmptyLaneRooms, _ proxy: ScrollViewProxy
+        _ row: BookOutlineRows.Row, rooms: BookLanes.EmptyLaneRooms, first: Bool, _ proxy: ScrollViewProxy
     ) -> some View {
+        let air = headingAir(first: first)
         switch row {
         case .chapter(let section):
             OutlineRunRow(
-                anchorID: row.id, shape: .chapterHeading, bornNear: runRowBornNear(row.id),
-                book: self, model: model, proxy: proxy
+                anchorID: row.id, shape: BookViewModel.headingShape(.chapterHeading, first: first),
+                bornNear: runRowBornNear(row.id), book: self, model: model, proxy: proxy
             ) {
-                chapterHeader(section)
+                chapterHeader(section, air: air)
             }
         case .unfiledHeading:
             // UNFILED trails the chapters (ratified, QUESTIONS #26(b)) — the
             // grouping brain's order, rendered, never re-decided here.
             OutlineRunRow(
-                anchorID: row.id, shape: .unfiledHeading, bornNear: runRowBornNear(row.id),
-                book: self, model: model, proxy: proxy
+                anchorID: row.id, shape: BookViewModel.headingShape(.unfiledHeading, first: first),
+                bornNear: runRowBornNear(row.id), book: self, model: model, proxy: proxy
             ) {
                 if structure.lanesActive {
                     // VX-1037: a lane move's target too.
-                    laneUnfiledHeader(emptyAbove: rooms.airAbove[row.id])
+                    laneUnfiledHeader(emptyAbove: rooms.airAbove[row.id], air: air)
                 } else {
                     Text(tokens.chromeLabel("unfiled"))
                         .font(tokens.heading)
                         .foregroundStyle(tokens.muted)
-                        .padding(.top, 28)
+                        .padding(.top, air)
                 }
             }
         case .lane(let lane):
             // VX-1037 (L-4): a lane heading where a chapter heading stands —
             // the empty ones too (a drop target and a "+").
             OutlineRunRow(
-                anchorID: row.id, shape: .chapterHeading, bornNear: runRowBornNear(row.id),
-                book: self, model: model, proxy: proxy
+                anchorID: row.id, shape: BookViewModel.headingShape(.chapterHeading, first: first),
+                bornNear: runRowBornNear(row.id), book: self, model: model, proxy: proxy
             ) {
-                laneHeader(lane, emptyAbove: rooms.airAbove[row.id])
+                laneHeader(lane, emptyAbove: rooms.airAbove[row.id], air: air)
             }
         case .tagHeading(let path, _, _):
             // Smart books keep tag-path sectioning (`grouping_tag_id`) — same
             // heading voice, in the tag's chosen colour where it has one
             // (VX-1134).
             OutlineRunRow(
-                anchorID: row.id, shape: .tagHeading, bornNear: runRowBornNear(row.id),
-                book: self, model: model, proxy: proxy
+                anchorID: row.id, shape: BookViewModel.headingShape(.tagHeading, first: first),
+                bornNear: runRowBornNear(row.id), book: self, model: model, proxy: proxy
             ) {
                 TagNameText(text: path, tag: row.namedTag, fallback: tokens.accent)
                     .font(tokens.title)
-                    .padding(.top, 28)
+                    .padding(.top, air)
             }
         case .note(let entry):
             // A small row's note is collapsed (the column draws an expanded
@@ -3655,6 +3660,16 @@ struct BookView: View {
         else { return false }
         let distance = NearBand.distance(top: top, height: height, margin: Self.runRowNearMargin)
         return NearBand.decide(distance: distance, near: false, margin: Self.runRowNearMargin) == true
+    }
+
+    /// **The air above a heading on the page**: a mid-page heading's
+    /// (`BookLanes.headingAir` — the room between the notes above it and its
+    /// title), none on the page's FIRST row, which stands at the title
+    /// block's own spacing under the controls row (VX-1273, PROVISIONAL
+    /// P-1232-B5-2). A first heading never has an empty lane above it, so no
+    /// room is lost.
+    private func headingAir(first: Bool) -> CGFloat {
+        first ? 0 : BookLanes.headingAir
     }
 
     /// VX-1146 — the room under each EMPTY lane's heading on the page, over

@@ -848,6 +848,15 @@ final class BookViewModel {
         outlineHeights.learn(anchorID, shape: shape, height: height)
     }
 
+    /// **A heading row's shape** — its kind's, except the page's FIRST row,
+    /// which stands without a mid-page heading's air (VX-1273, PROVISIONAL
+    /// P-1232-B5-2) and so is its own shape: learned under its kind's it
+    /// would teach every later heading a height 28 pt short. The column and
+    /// the manifest both ask here.
+    static func headingShape(_ kind: BookOutlineHeights.Shape, first: Bool) -> BookOutlineHeights.Shape {
+        first ? .leadHeading : kind
+    }
+
     /// The card's shape at this width — its preview's wrapped line count, so
     /// one measured card teaches every card that looks like it.
     func outlineCardShape(_ postID: String) -> BookOutlineHeights.Shape {
@@ -871,18 +880,19 @@ final class BookViewModel {
     /// landing addresses rows by anchor, which is exact now that no row's
     /// height is estimated).
     func outlineHeightManifest(rows: [BookOutlineRows.Row]) -> BookHeightManifest {
+        let first = rows.first?.id
         let inputs: [BookHeightManifest.Input] = rows.map { row in
             switch row {
             case .chapter:
-                outlineRowInput(row.id, shape: .chapterHeading)
+                outlineRowInput(row.id, shape: Self.headingShape(.chapterHeading, first: row.id == first))
             case .unfiledHeading:
-                outlineRowInput(row.id, shape: .unfiledHeading)
+                outlineRowInput(row.id, shape: Self.headingShape(.unfiledHeading, first: row.id == first))
             case .tagHeading:
-                outlineRowInput(row.id, shape: .tagHeading)
+                outlineRowInput(row.id, shape: Self.headingShape(.tagHeading, first: row.id == first))
             case .lane:
                 // VX-1037: a lane heading stands where a chapter heading does,
                 // in the chapter heading's own face (its title line and air).
-                outlineRowInput(row.id, shape: .chapterHeading)
+                outlineRowInput(row.id, shape: Self.headingShape(.chapterHeading, first: row.id == first))
             case .note(let entry):
                 outlineRowInput(
                     row.id,

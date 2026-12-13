@@ -411,7 +411,7 @@ struct EmptyLaneDropTests {
         #expect(header.components(separatedBy: "laneMenuLine(lane)").count - 1 == 2,
                 "both arms of the heading draw the title line that carries the menu")
         // With no empty lane above, the air is padding OUTSIDE the menu's line.
-        if let line = header.range(of: "laneMenuLine(lane)\n                .padding(.top, BookLanes.headingAir)") {
+        if let line = header.range(of: "laneMenuLine(lane)\n                .padding(.top, ") {
             let drop = header.range(of: ".modifier(laneDropTarget(", range: line.upperBound..<header.endIndex)
             #expect(drop != nil, "…and the drop target, after the padding, still reaches the air")
         } else {
