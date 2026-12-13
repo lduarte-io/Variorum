@@ -519,10 +519,10 @@ struct TagFoldColourTests {
     }
 
     /// E25, the first shape: B colours its copy AFTER A's retirement of it
-    /// reached the server, not yet knowing of the fold. B's pull meets the
-    /// retirement over its dirty, coloured copy: the server's row wins and
-    /// lands retired, the colour rides it (colour is the only divergence),
-    /// and the carry takes it to the survivor.
+    /// reached the server, not yet knowing of the fold. B's pull lands the
+    /// keeper first (A's push sent it ahead of the retirement), so B folds its
+    /// own coloured copy and carries the colour to the keeper AT the fold —
+    /// before the copy's own retired row, colour NULL, lands whole over it.
     @Test func aColourSetOnTheCopyAfterItsRetirementElsewhereIsCarried() async throws {
         let server = FakeSyncServer()
         let (a, b, _, keeper, duplicate) = try await foldedTagPair(server: server)
@@ -532,7 +532,9 @@ struct TagFoldColourTests {
         _ = try await b.pull()
         #expect(try foldPointer(b, duplicate) == keeper, "the retirement landed")
         #expect(try tagColour(b, keeper) == "moss", "the ride and the carry")
-        #expect(try b.outboxContains("tag", keeper) && b.outboxContains("tag", duplicate))
+        #expect(try b.outboxContains("tag", keeper), "the carry pushes")
+        #expect(try tagColour(b, duplicate) == nil,
+                "the copy's own retired row (colour NULL) landed whole over it: nothing of it left to push")
         try await productionQuiescence([a, b], server: server)
         try convergedByteIdentical([a, b])
         for client in [a, b] {

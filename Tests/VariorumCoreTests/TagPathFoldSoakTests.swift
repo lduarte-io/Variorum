@@ -54,10 +54,11 @@ import Testing
 ///   device is filed under a dead tag. Red is a wearing that reads as worn
 ///   nowhere though no one removed it.
 ///
-/// THE FOLD ON THIS TREE: I1–I4, I6 and I7 are green on every seed asked
-/// (`TagFoldSoakRun.knownRed` is empty — a red on any seed fails). I5 is armed
-/// whole: the keeper keeps its own NULL beside a coloured duplicate until the
-/// colour rules land.
+/// THE FOLD ON THIS TREE IS GREEN on every invariant and every seed asked —
+/// the default run and seeds 1–1000 (notes/plans/vx-1186-execution-plan.md,
+/// batch 1b). `TagFoldSoakRun.knownRed` is empty, so a red on any seed fails;
+/// should a future change need one held, the map takes it by invariant and
+/// seed, and a held red that goes green fails until the map is re-baselined.
 /// ONE SEED ALONE: every failure names its seed; `TAG_FOLD_SOAK_SEEDS=17`
 /// (or `1-400`, or `3,9,27`) runs exactly those, `TAG_FOLD_SOAK_TRACE=1`
 /// prints each run seed's script (`=2` adds every device's live tags and
@@ -83,7 +84,7 @@ struct TagPathFoldSoakTests {
         }
         // I3, I4, I6 and I7: a red on any seed but the known reds fails; a
         // known red that goes green fails too (the road closed — re-baseline
-        // the map).
+        // the map). The map is empty on this tree.
         for (invariant, road) in [
             (TagFoldInvariant.i3, "a tag her acts made after her last delete of its path is gone"),
             (.i4, "the duplicate's retirement reaches a device wearing it before the keeper does"),
@@ -98,12 +99,7 @@ struct TagPathFoldSoakTests {
                 #expect(red.isDisjoint(with: known), "\(invariant.rawValue) red on \(red.intersection(known).sorted())")
             }
         }
-        withKnownIssue(
-            "the keeper keeps its own NULL beside a coloured duplicate: the colour is lost with the retired copy",
-            isIntermittent: run.overridden
-        ) {
-            #expect(reds.isGreen(.i5), "\(reds.report(.i5))")
-        }
+        #expect(reds.isGreen(.i5), "\(reds.report(.i5))")
         // The script's reach: the default run must arrive at the shapes the
         // known loss roads need, or a green verdict says nothing.
         if !run.overridden {
