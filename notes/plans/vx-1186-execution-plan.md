@@ -557,16 +557,16 @@ The implementer's record is accepted. Checked, not trusted: the tree clean at `8
 
 #### BATCH 1c RECORD
 
-**NOT DONE (first, by contract): deliverable 1's red-on-old reverts and deliverables 2–6 are PENDING.**
+**NOT DONE (first, by contract): deliverables 2–6 are PENDING.**
 
 *The implementer's working record (`opus-implementer`, xhigh). Opened before any code. No QUIET window was on at hand-off.*
 
-**LIVE STATUS** (**REVERTS IN FLIGHT from `53889b660`:** (a) `Sources/VariorumCore/Sync/Repairs.swift`, `TagFold.swift` and `Merge.swift` restored to their text at `ab08de453` — deliverable 1's three hunks out, its tests in; then (b) `Merge.swift` alone at `ab08de453` — the ride out, the skip in. Each restored by `git restore --staged --worktree` and checked by `git diff`; if this line still stands, run `git diff -- Sources/` and restore.)
+**LIVE STATUS** (no revert is in flight — deliverable 1's two reverts ran and were restored, `git diff` empty; no run is in flight)
 
 | # | Deliverable | Status |
 |---|---|---|
 | R | Required reading (the brief's list, in full) | DONE |
-| 1 | AR-5: B1's provisional retirement runs no colour rule; pins for both arms; red-on-old by revert | IN-PROGRESS — the fix and the pins committed (this commit), red on the pre-fix tree, green with the fix; the red-on-old reverts by revert are next (PENDING) |
+| 1 | AR-5: B1's provisional retirement runs no colour rule; pins for both arms; red-on-old by revert | DONE (`53889b660`; reverts recorded at this commit) — red on the pre-fix tree, green with the fix (88 tests in 14 suites; the soak's default run green); RED with the three hunks reverted and RED with the ride alone reverted |
 | 2 | AR-3: the VX-1334 pins in their own file (the tag-colour road; the confirm pin for a note's title), held as known issues naming VX-1334 | PENDING |
 | 3 | AR-2: I5's exclusion in the oracle, its ORACLE doc, its coverage count; teeth shown with rule 1 reverted | PENDING |
 | 4 | THE BAR: default seeds, then 1–1000, every invariant green, no `withKnownIssue` in the file | PENDING |
@@ -584,7 +584,10 @@ The implementer's record is accepted. Checked, not trusted: the tree clean at `8
 - **Red on the pre-fix tree** (the pins first, the fix after): "Test run with 10 tests in 2 suites failed after 0.197 seconds with 15 issues." — the delete arm (both arguments: the newer tag `clay` on C, enqueued, then on all three devices) and the clearing arm (the survivor `clay`, enqueued, then everywhere); the dirty retired arm green.
 - **One existing pin's mid-test expectation changed on purpose:** `aColourSetOnTheCopyAfterItsRetirementElsewhereIsCarried` asserted that after B's pull the copy's own retired row had landed whole (colour NULL, nothing to push). With the ride, the copy keeps her colour on its retired row, enqueued, until the keeper's colour is the server's, and rule 2 then spends it; its doc says so. Its converged assertions are unchanged and green.
 - **Runs with the fix:** the fold's pins and their neighbours (`TagFoldB1Tests`, `TagFoldColourTests`, `TagFoldOverlayTests`, `TagFoldSettleTests`, `TagFoldDedupeRuleTests`, `TagFoldPrePassTests`, `TagFoldMemoEdgeTests`, `SyncRepairTests`, `TagPathDrainConvergenceTests`, `TheDrainOrderTests`, `LanesTagColorSyncTests`, `SyncMergeTests`, `TagFoldPointerSchemaTests`, `TagFoldResolutionTests`): **"Test run with 88 tests in 14 suites passed after 2.977 seconds."** The soak's default run: every invariant green, no known issue — "Test run with 1 test in 1 suite passed after 7.892 seconds."; coverage: folds 32 · stranding splits 34 · delete-then-remints 22 · rejects 17 · asked I3 49 · I4 41 · I5 10 · I6 28 · I7 27.
-- **Red-on-old by revert:** PENDING (next commit).
+- **Red-on-old by revert** (announced in the record first; each restored by `git restore --source=HEAD --staged --worktree`, `git diff` empty after):
+  - **(a) the three hunks out** (`Repairs.swift`, `TagFold.swift`, `Merge.swift` at `ab08de453`; the tests in): **RED** — `herDeleteOfTheRivalLeavesTheNewerTagWithNoColourOfIt` (both arguments, 10 issues: the newer tag takes `clay` on C, is enqueued, and wears it on all three devices), `herClearingOfTheCopyBeforeAFoldElsewhereStandsWhenTheRetirementArrives` (5: the stale `clay` carried and pushed everywhere), and `aColourSetOnTheCopyAfterItsRetirementElsewhereIsCarried` (1: its changed mid-test expectation, which describes the ride). "Test run with 10 tests in 2 suites failed after 0.288 seconds with 16 issues."
+  - **(b) the ride alone out** (`Merge.swift` at `ab08de453`; the skip in — the ruling read alone): **RED** — `aRivalArrivingRetiredHasHerUnpushedColourCarriedOnceItsRowLands` (4), `aColourSetOnTheCopyAfterItsRetirementElsewhereIsCarried` (5), `aClearingOfTheSurvivorAfterTheCarryStands` (1): her unpushed colour dies dead-on-dead with the provisional row. "Test run with 10 tests in 2 suites failed after 0.169 seconds with 10 issues."
+- **A corner left as it stands, recorded (not built around):** `provisionalTagIDs` lives for one transaction. When the rival's own row lies past a stall, it lands at the NEXT round, and there (i) her unpushed colour on it is no longer ridden — it dies dead-on-dead with the provisional row, where before this deliverable B1's at-once carry kept it; (ii) a fold of the same class arriving in that round ahead of the rival's row would run the colour rules with the provisional row as an ordinary member. Both need B1's stall shape (E26's third arm) plus a colour on the rival; closing them needs the provisional mark to outlive the transaction (a local-only `sync_state` marker, the furniture fold's pattern) — the architect's call, not built here.
 
 ## 9. Held for her (the morning bundle — nothing here stops the run)
 
