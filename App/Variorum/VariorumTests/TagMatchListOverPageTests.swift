@@ -194,8 +194,10 @@ struct TagMatchListOverPageTests {
             await settle(window, hosting, until: { fieldHoldsTheKeyboard(window) })
             try #require(type("h", in: window), "the field holds the keyboard")
             await settle(window, hosting, until: { (TagMatchListProbe.frame(scope)?.height ?? 0) > 100 })
-            let list = try #require(TagMatchListProbe.frame(scope), "the match list is drawn")
+            // The field slides in (its transition); the list's frame is read
+            // once the window has settled, from the same state as the drawing.
             await settle(window, hosting, maxTurns: 10)
+            let list = try #require(TagMatchListProbe.frame(scope), "the match list is drawn")
             let open = try #require(Self.snapshot(hosting))
             expectListDrawn("masthead, \(mode.rawValue)", closed: closed, open: open, list: list, view: hosting)
         }
@@ -271,8 +273,8 @@ struct TagMatchListOverPageTests {
             await settle(window, hosting, until: { fieldHoldsTheKeyboard(window) })
             try #require(type("h", in: window), "the card's field holds the keyboard")
             await settle(window, hosting, until: { (TagMatchListProbe.frame(scope)?.height ?? 0) > 100 })
-            let list = try #require(TagMatchListProbe.frame(scope), "the match list is drawn")
             await settle(window, hosting, maxTurns: 10)
+            let list = try #require(TagMatchListProbe.frame(scope), "the match list is drawn")
             let open = try #require(Self.snapshot(hosting))
             expectListDrawn("book card", closed: closed, open: open, list: list, view: hosting)
         }
