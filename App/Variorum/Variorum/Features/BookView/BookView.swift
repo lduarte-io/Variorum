@@ -3757,11 +3757,21 @@ struct BookView: View {
     /// expanded rows' near band (`NearBand`'s one rule, the band its own
     /// observer decides by) makes it born near, its surfaces mounted from the
     /// first frame and its row holding that card's height until a surface
-    /// has drawn; no known place (a first mount, a mint's new note, a row far
-    /// away) is born far, its placeholder as before (VX-91's guard on
-    /// mounting a far row early unchanged). Read only at the open row's first
-    /// install (its `@State` keeps the value); O(1) per row.
+    /// has drawn; no known place (a first mount, a row far away) is born far,
+    /// its placeholder as before (VX-91's guard on mounting a far row early
+    /// unchanged). A row the landing pre-mounts — a mint's arrival, from the
+    /// moment it is pending, or a focused note with a memory at this width —
+    /// is born as that road has it, never by this rule: it already stands at
+    /// its real height from its first frame, and in the live order a mint's
+    /// note is delivered as a card BEFORE its arrival opens it, so its card's
+    /// report would otherwise make the opened row born near with the card's
+    /// floor, and the arrival's one least move was read against a row that
+    /// stood elsewhere in its first frame (two more moves and the air under
+    /// the note — `MintArrivalScrollTests`). Read only at the open row's
+    /// first install (its `@State` keeps the value); O(1) per row.
     private func expandedRowBirth(_ postID: String) -> (near: Bool, floor: CGFloat?) {
+        guard model.pendingArrival != postID, !model.outlineRowPreMounts(postID)
+        else { return (false, nil) }
         let anchor = BookOutlineRows.Row.noteAnchor(postID)
         guard let top = landingBox.page.tops[anchor], let height = landingBox.page.heights[anchor]
         else { return (false, nil) }

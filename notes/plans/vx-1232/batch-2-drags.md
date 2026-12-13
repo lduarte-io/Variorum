@@ -20,6 +20,7 @@
 | 4 | VX-1230 — List takes the drop among a lane's notes through the one move road | CODE + PINS COMMITTED — part A `a66eb6a4a` (the pins, the pure names), part B `fb41dfb40` (the rows' drop and the lit target). COMPILED (the pins after COMPILE FIX 4); red/green PENDING the window. See "VX-1230" below |
 | 5 | Headless builds — fixed `DerivedData/vx1232-b2`, old `DerivedData/vx1232-b2-old` | **DONE** — both at the code of `5d3f787b2`. FIXED `bft-fixed-8` (05:35–05:38): `** TEST BUILD SUCCEEDED **` (`bft-fixed-7` had been stopped by its own PID at 05:28 for the stage coordinator's QUIET and was restarted after QUIET OFF, 05:36; it resumed incrementally). OLD `bft-old-1` (05:36–05:44, from `~/dev/variorum-vx-1232-b2-old`): `** TEST BUILD SUCCEEDED **`. The binary checks passed on both (WINDOW PLAN §1). Only the pre-existing warnings in touched files on either tree |
 | 6 | The WINDOW PLAN and the walk checklist, then READY | **DONE — READY** — every leg's type array, knob, `--expect-at-least`, predicted reading and minutes; the walk checklist W-T and W1–W8 with each row's dressing and exact gesture; the build and binary-check lines filled. VX-1270's FIX is NOT in it: it waits for W-T's log |
+| 7 | F-1232-1 — the mint's least move regressed by piece 1c, mended | **CODE COMMITTED (this commit), NOT BUILT** — the orchestrator's window found it (F4, alone red on the fixed tree, green on the old); traced to 1c's `expandedRowBirth` ("F-1232-1" below); the mend: a row the landing pre-mounts is never born by the A-1232-13 rule. The mended tree builds into `DerivedData/vx1232-b2f` at the coordinator's QUIET LIFTED (`vx1232-b2` stays the finding's red tree, `vx1232-b2-old` the five fixes' red tree); then THE MENDED LEGS. PENDING: the build, G1–G4 |
 
 No revert is in flight in this worktree.
 
@@ -154,6 +155,22 @@ No revert is in flight in this worktree.
 
 **The in-process half — the throwaway probe `ZZVX1270DropTimingTests`** (`App/Variorum/VariorumTests/scratchpad/`, ignored; its text kept under `notes/plans/vx-1232/probes/` once it produces evidence): a laned week (lanes monday · thursday · tuesday as in the dev store's "this week", one tag each under `week`); monday's 2nd note moved THERE (to thursday) and BACK through the heading targets' OWN drop acts, three round trips, each from a fresh payload; per drop it prints `ZZ1270|<tree>|trip k there|back|answered …|moved …|entries after N turns, M ms|drawn in its lane at frame F (T ms)|blank-row frames B`. It reads whether the dispatcher moves a back drop on its first delivery (predicted: yes, every time, on both trees) and where the ~70 ms go.
 
+## F-1232-1 — THE MINT'S LEAST MOVE, REGRESSED AND MENDED
+
+**The finding (the orchestrator's window, the plan's "BATCH 2 — THE WINDOW"):** on the tree built at `5d3f787b2`, `MintArrivalScrollTests.aMintDeliveredBeforeItsArrivalLandsTheNotesFootAtThePagesFoot` is red — alone too — and green on the old tree (the five fixes reversed): "the page moved once: [128, 153, 25]" and 155.5 pt of air under the note (the bound is 10). It is R-1151-13's least move broken for the LIVE order of a mint: the new note delivered (as a card) before its arrival opens it.
+
+**The mechanism (traced from the two logs, `M-fixed.log` and `M-old.log`, and by elimination over the five fixes):**
+- The order: `newPostInGathering(inLane:)` delivers the note as a CARD (top 786.5, h 46 — both trees), whose row REPORTS (`landingBox.page.tops["page-<id>"]` = 786.5, `.heights` = 46). Then `arrive(at:)` focuses it (expanded, live) and requests the arrival's reveal — H-2's pre-mount (`outlineRowPreMounts`: focused AND the travel is an arrival) mounts its surfaces from the open row's first frame on BOTH trees.
+- **Piece 1c's line, `BookView.expandedRowBirth`:** it reads the page's last report for the anchor, and here there is one — the card's — inside the near band, so the arrival's open row was born NEAR with the card's 46 pt as its floor (`OutlinePostRow`'s `bornNear`/`bornFloor`). Its doc assumed "a mint's new note" has no known place; in the delivered-first order it has one. On the old tree the same row was born far with no floor (and the pre-mount drew it).
+- What the row did: OLD — reports `786/101`, `633/101`, `633/94`, ONE move of 153.5, gap 7. MENDED-BEFORE (5d3f787b2) — its first report stood 25.5 pt ABOVE its place (`761/101`), a frame earlier (first frame 5 against 6); the keep home made its least move (128) against that report, the next report (laid out before that move, `786/101` at mark 128) moved it again by the whole least move (153.5 — the double count R-1151-13's pin exists for), and a third move (25.5) followed: three moves, 155.5 pt of air. Exactly how the born-near row with its floor reached a frame 25.5 pt high is not readable from the logs; what is settled is that it is the arrival's row and only piece 1c's birth differs there.
+- **Eliminated:** 1a (no tag-path rows in a laned gathering), VX-1228 B (chapter headings only), VX-1230 B (List only) — none is on this road; 1b changes only a SMALL row's first `near`, and the one small row here (the new card) has no known place when it is made (born far on both trees), and no other row is re-made by a mint (batch 1's flat column). That leaves 1c.
+
+**The mend (`BookView.swift`, `expandedRowBirth` only):** a row the landing pre-mounts — a mint's arrival from the moment it is pending (`model.pendingArrival`, set synchronously by `arrive` right after its focus, before any read it awaits), or a row `outlineRowPreMounts` names (the arrival's travel, or a focused note with a memory at this width) — is born as that road has it (far, no floor), never by the A-1232-13 rule. That is A-1232-13's own text ("H-2's pre-mount covers an ARRIVAL … a plain expand still does it"): the rule was for the plain open. The plain ▸ (`expand`, not focused, not arriving) keeps it, so `OutlineExpandPageTests` stands; a focus-open of a never-measured card (no pre-mount: no memory, no arrival) keeps it too.
+
+**The pin:** the standing `MintArrivalScrollTests.aMintDeliveredBeforeItsArrivalLandsTheNotesFootAtThePagesFoot` — red on `DerivedData/vx1232-b2` (`M-fixed.log`, 2 issues), predicted green on the mended tree. **No claim added:** the mend's condition is door-independent (any arrival, whatever door minted it — the lane "+", the general doors, the navigator's foot — and whichever order the delivery and the arrival take), so a second face would exercise the same line; the suite's six already hold both orders for the lane door.
+
+**Predicted on the mended tree (THE MENDED LEGS):** `MintArrivalScrollTests` 6 of 6 green (the arrival's row born exactly as on the old tree, where the suite is green); `OutlineExpandPageTests` green (a plain open is untouched); `LanePlusFlashTests` 15 of 15 clean (the lane "+" mints through the arrival — its row is born as batch 1's fixed tree had it, where the guard was clean); the 50 pins green; the regression set 983 green with the standing 4 known issues. **The residual risk, said plainly:** every open row still carries the floor's `.frame(minHeight:alignment:)`, with `nil` for a row born far — layout-neutral by its contract (no constraint, the child's own size). If G1 stays red, that frame is the one remaining difference from the old tree on this road, and the mend would take it off the arrival's row.
+
 ## COMPILE FIXES (the continuation; each its own commit, none changes a piece's design)
 
 | # | Piece | The error | The fix | Commit |
@@ -201,13 +218,15 @@ Every product line of the five pieces was read against its ruling (A-1232-10, -1
 **3. The commands** (zsh, from `~/dev/variorum-vx-1232/App/Variorum`; `W` a fresh session-scratch folder; each leg in its own session — perl `POSIX::setsid` — polled in calls well under three minutes; a leg at 0 % CPU for three minutes is `sample`d into the scratchpad and only its own PID stopped):
 
 ```zsh
-X=DerivedData/vx1232-b2/Build/Products/Variorum_Variorum_macosx27.0-arm64.xctestrun
+X=DerivedData/vx1232-b2f/Build/Products/Variorum_Variorum_macosx27.0-arm64.xctestrun    # the MENDED tree (F-1232-1)
+XR=DerivedData/vx1232-b2/Build/Products/Variorum_Variorum_macosx27.0-arm64.xctestrun    # F-1232-1's red tree, the window's FIXED
 XO=DerivedData/vx1232-b2-old/Build/Products/Variorum_Variorum_macosx27.0-arm64.xctestrun
 pins=(OutlineCollapseFaceTests TagPathHeadingIdentityTests OutlineExpandPageTests ChapterDropLineTests
   ListLaneRowDropTests BookOutlineRowsTests BookOutlineViewedTests BookOutlineCostTests)
 pins=(${pins/#/-only-testing:VariorumTests/})
 probe=(-only-testing:VariorumTests/ZZVX1270DropTimingTests)
 flash=(-only-testing:VariorumTests/LanePlusFlashTests)
+mint=(-only-testing:VariorumTests/MintArrivalScrollTests)
 reg=(ArrivalArmsTests AscentDoorTests AscentRoutingTests BindDoorTests BookAnchorTests BookArchivedLineTests BookArrivalsReviewTests
   BookArrivalsTests BookAscentDeclarationTests BookCardHeightStabilityTests BookCardTagsTests BookCarryLiveBlockTests BookCarryTests
   BookChooserOrderTests BookDropTests BookEditHereRiderTests BookFilterBarTests BookFocusFoldTests BookFoldDisclosureTests
@@ -266,6 +285,18 @@ reg=(${reg/#/-only-testing:VariorumTests/})
 **6. After the window (no stage):** the probe's text kept under `notes/plans/vx-1232/probes/ZZVX1270DropTimingTests.swift.txt`; the probe deleted from both checkouts; the throwaway worktree removed (`git worktree remove --force ~/dev/variorum-vx-1232-b2-old`; the OLD products in `DerivedData/vx1232-b2-old` KEPT for any old-app walk row); a final `build-for-testing` of the fixed tree without the probe (no `ZZ1270|` string, no `ZZVX1270` symbol in the test binary); every leg's own line written into this record against its prediction. **Then VX-1270's fix** from the walk's W-T log (its own pin, red-on-old, and its own short window).
 
 No new user-facing words in this batch (the trace is DEBUG-only and writes to the unified log), so the wording sweeps are not owed by it.
+
+**THE MENDED LEGS (F-1232-1; after the mended tree is built into `DerivedData/vx1232-b2f`).** The window above ran O1–F4 with `X` at `DerivedData/vx1232-b2` — now `XR`, the finding's red tree, kept untouched; `XO` (`vx1232-b2-old`) unchanged. `X` now names the mended tree.
+
+| Leg | Products · selection · knobs · `--expect-at-least` | Predicted, before it runs | Min |
+|---|---|---|---|
+| **R1** — optional, already measured (`M-fixed.log`) | `XR` · `mint` · — · 6 | "✘ Test run with 6 tests in 1 suite failed … with 2 issues": `aMintDeliveredBeforeItsArrivalLandsTheNotesFootAtThePagesFoot` at `LanePlusLandingTests.swift:1189` ("press.gap <= 10" — ≈ 155 pt) and `:1191` ("the page moved once: [128, 153, 25]") | ≈ 0.5 |
+| **G1** — the mint suite, MENDED | `X` · `mint` · — · 6 | "✔ Test run with 6 tests in 1 suite passed"; the delivered-first lines as the old tree's (`M-old.log`): `keep: reports top/h=["786/101", "633/101", "633/94"] moves=[153.5]`, `gap≈7` | ≈ 0.5 |
+| **G2** — the pins, MENDED | `X` · `pins` · — · 50 | "✔ Test run with 50 tests in 8 suites passed"; `A-1232-13 EXPAND:` "open gone 0 … close gone 0" for all three notes (a plain ▸ is neither focused nor arriving, so the birth rule still applies to it) | ≈ 1 |
+| **G3** — the flash guard, MENDED | `X` · `flash` · `TEST_RUNNER_VARIORUM_LANE_FLASH_REPS=15` · 2 | "✔ Test run with 2 tests in 1 suite passed"; 15 of 15 `blank=[]` | ≈ 0.5 |
+| **G4** — the regression set, MENDED | `X` · `reg` · — · 950 | "Test run with 983 tests in 184 suites passed after ≈ 660 s with 4 known issues" (`IndexTierMetricsTests`' standing four); no failure | ≈ 12 |
+
+≈ 15 minutes of legs; QUIET preferred for G1–G4 (the mint's moves and the flash are read frame by frame; F4's suites post pointer events).
 
 ## THE WALK CHECKLIST (for the look on the Debug app; written for a driver who has never seen this code)
 
