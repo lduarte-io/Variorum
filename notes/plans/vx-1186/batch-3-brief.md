@@ -46,3 +46,13 @@ Any other change under `Sync/` (a defect found there is recorded, and you end yo
 **The record:** LIVE STATUS first; per unit the pins with their evidence; unit B's verdict and trace; unit C built or dropped, with why; every PROVISIONAL; the counts; the hosted suites OWED by exact TYPE name; the canon drafts and the residual ticket's text; anything found outside the batch. Your final message is a short summary pointing at the record.
 
 **The environment traps: the plan's section 5, binding verbatim.**
+
+## Unit D — three granted face hunks (added 2026-12-13 16:05, after units A–C were briefed; the grant is recorded in the plan's section 2 fence notes and batch 2's adjudication)
+
+Batch 2's sweep found five face lines reading a retired tag as dead (its record, "Face lines owed", with the exact fix for each). vx-1232, through dec11, granted THREE to this run; the fourth (F3, `BookSettingsSheet.lanesSection`) is VX-1335 and belongs to whichever effort merges second; F5 lapsed with P-1186-B2-2 sustained. Make each as its own small hunk, its own commit, with its pin in the file's own hosted suite (build with `xcodebuild build-for-testing`; the runs are OWED to the stage window):
+
+1. **F4 — `App/Variorum/Variorum/Features/Readings/RuleEditor.swift`, `liveTagIDs`** (first: a save of the sheet silently DROPS a tagging-list entry whose tag a fold retired — a stored list rewritten). The liveness read goes through the resolver exactly as batch 2's record writes it; a retired entry with a live survivor is KEPT (stored as given), labelled by the survivor's path; a deleted class behaves as today. Its pin proves a save keeps the entry (red-on-old by revert).
+2. **F1 — `App/Variorum/Variorum/Core/Views/RemoveFromBook.swift`, `wornRuleTags`**: the match reads through the resolver; pin on the face's model.
+3. **F2 — `App/Variorum/Variorum/Features/BookView/BookCardTags.swift`, the rule-row match**: the same, pin beside it.
+
+Touch NOTHING else in those three files (vx-1232's `RuleEditor` edits sit near lines 268 and 469–473 on its branch — stay clear of both ranges). These hunks ride whichever units of A–C are done; they do not wait for unit C and unit C does not wait for them.
