@@ -274,6 +274,56 @@ extension SyncEngine {
         }
     }
 
+    /// **B2 — a loop is broken by rank** (design §8). Pointers K wrote run
+    /// from a later-ranked copy to an earlier one and cannot loop; a pointer
+    /// the heal wrote against K's order can, when it meets a K-ordered fold of
+    /// the same pair. For each retirement the batch landed or a fold in it
+    /// wrote, the chain from its target is walked; when it returns to that
+    /// row, the member K ranks first is made live again (`deleted_at` and
+    /// `folded_into` NULL) — unless a live tag already stands at its
+    /// `(wing_id, path)`, in which case its pointer is set to that live tag,
+    /// so the live-unique index never refuses the repair. Every member joins
+    /// the settle that follows. No write touches `updated_at`, so every device
+    /// that meets the loop writes the same bytes; each write enqueued
+    /// explicitly. Runs before the settle. Cost ∝ those retirements' chains.
+    func breakFoldLoops(_ db: Database, touched: inout TouchedRows) throws {
+        for retired in touched.landedTagIDs.union(touched.foldedTagIDs).sorted() {
+            var members: [TagRank] = []
+            var seen: Set<String> = []
+            var next: String? = retired
+            var closes = false
+            while let id = next, seen.count <= Queries.tagFoldHopBound, seen.insert(id).inserted {
+                guard let row = try Row.fetchOne(
+                    db, sql: "SELECT created_at, folded_into FROM tag WHERE id = ? AND deleted_at IS NOT NULL",
+                    arguments: [id]),
+                    let pointer: String = row["folded_into"]
+                else { break }
+                members.append(TagRank(id: id, createdAt: row["created_at"]))
+                if pointer == retired {
+                    closes = true
+                    break
+                }
+                next = pointer
+            }
+            guard closes, let first = members.min(by: { Self.tagKeeperOutranks($0, $1) }),
+                  let place = try Row.fetchOne(
+                      db, sql: "SELECT wing_id, path FROM tag WHERE id = ?", arguments: [first.id])
+            else { continue }
+            if let live = try String.fetchOne(
+                db,
+                sql: "SELECT id FROM tag WHERE wing_id = ? AND path = ? AND deleted_at IS NULL",
+                arguments: [place["wing_id"] as String, place["path"] as String]) {
+                try db.execute(sql: "UPDATE tag SET folded_into = ? WHERE id = ?", arguments: [live, first.id])
+            } else {
+                try db.execute(
+                    sql: "UPDATE tag SET deleted_at = NULL, folded_into = NULL WHERE id = ?", arguments: [first.id])
+            }
+            try enqueueExplicitly(db, table: "tag", rowID: first.id)
+            touched.inlineRepairs += 1
+            touched.foldedTagIDs.formUnion(members.map(\.id))
+        }
+    }
+
     /// The settle's post-batch occasions (design §5), all ∝ the batch: every
     /// `tag` row the batch landed or merged and every copy a fold in it
     /// retired — each with every row whose fold chain reaches it (a live

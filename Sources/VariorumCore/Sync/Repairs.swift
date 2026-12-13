@@ -753,6 +753,9 @@ extension SyncEngine {
         // sample-library dedupe's engagement read, the furniture fold's
         // rule judgement — must see nothing still filed under a retired copy.
         var settling = touched
+        // B2 first: a loop a landed retirement closed is broken by rank, so
+        // the settle reads a class with a root (design §8).
+        try breakFoldLoops(db, touched: &settling)
         try settleBatchTags(db, touched: &settling)
         repairs += settling.inlineRepairs - touched.inlineRepairs
         let candidateBlocks = touched.blocksWithVariantChanges.union(touched.blockIDs).sorted()
