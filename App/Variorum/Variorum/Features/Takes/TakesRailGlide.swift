@@ -86,6 +86,15 @@ nonisolated enum TakesRailGlide {
     }
 }
 
+/// **Whether a board had laid its note out before the current update** — the
+/// `firstShowing` fact `TakesRailGlide.animation(reduceMotion:firstShowing:)`
+/// reads, held by the board as an unobserved reference so that recording it
+/// causes no update of its own.
+@MainActor
+final class FirstShowingLatch {
+    var before = false
+}
+
 nonisolated private struct TakesRailGlideMark: TransactionKey {
     static let defaultValue = false
 }

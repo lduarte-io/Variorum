@@ -58,8 +58,11 @@ struct TakesBoardView: View {
     /// through the update that brings the note's first projection, true from
     /// the one after it. The rail's engagement in that first update is the
     /// board learning the note, so the column is drawn at its place there
-    /// (`TakesRailGlide.animation(reduceMotion:firstShowing:)`).
-    @State private var noteShownBefore = false
+    /// (`TakesRailGlide.animation(reduceMotion:firstShowing:)`). A plain
+    /// reference, deliberately unobserved: setting it renders nothing — the
+    /// board's updates stay exactly the ones the note's own changes cause —
+    /// and the engagement can only change in an update, which reads it fresh.
+    @State private var noteShown = FirstShowingLatch()
 
     private var tokens: VoiceTokens {
         themeStore?.tokens(for: scheme) ?? .fallback(for: scheme)
@@ -298,7 +301,7 @@ struct TakesBoardView: View {
         // action runs after the update that changed its value); a model handed
         // in already loaded counts from its first appearance.
         .onChange(of: model.loaded, initial: true) { _, loaded in
-            if loaded, !noteShownBefore { noteShownBefore = true }
+            if loaded { noteShown.before = true }
         }
         .onChange(of: model.projection) { _, _ in
             Task { await model.refreshArchived() }
@@ -1047,7 +1050,7 @@ struct TakesBoardView: View {
         TakesRailGlideColumn(
             measure: articleMeasure, engaged: railEngaged,
             animation: TakesRailGlide.animation(
-                reduceMotion: reduceMotion, firstShowing: !noteShownBefore),
+                reduceMotion: reduceMotion, firstShowing: !noteShown.before),
             part: part)
     }
 
