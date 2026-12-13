@@ -244,7 +244,7 @@ Then: the ladder over the COMBINED diff (`opus-reviewer`, `notes/REVIEW_PROMPT.m
 | 2 | Batch 2 — Settings ▸ Wings (VX-1088) | **CLOSED HEADLESS** (tip `46362143a`; the record `notes/plans/vx-1086/batch-2-record.md`): the five keys' rules, read and operations (`WingChoices`, `WingOrder`, `WingColor`, `Operations+WingChoices.swift`), the shared model following her order, the dots, the Tag-free colour door (`TagColorSelector.swift` untouched, no tag-colour test edited), the pane with its drag line and Move Up / Move Down; the core package whole "Test run with 4633 tests in 645 suites passed after 340.191 seconds with 15 known issues."; both schemes' `build-for-testing` compile. **Hosted window DONE (§9):** 53 of 54 suites passed; **H-2 open** — the menu dot's colour pin is red every time (this batch's own). **Walked (§9):** the pane works — the drag's line and landing, the popover, the dots, her order, the doors landing in the main window; **WK-1** (a card's Rename… and Delete… collapse beside a longer name) and **WK-2** (a card's refusal speaks twice) go to batch 4 with H-2 (the pin's read is the wrong side) |
 | 3 | Batch 3 — the All Wings Library (VX-1041) | **3a, the reads: BUILT** (`fa095fedd`). **3b, the faces: BUILT, compiled** (tip `c6590ce72`; Mac `build-for-testing` succeeded; core neighbours green) — the core package whole and the phone build run by the orchestrator at the QUIET lift; H-1 was real, its pin rewritten. **Hosted window DONE (§9):** 50 of 51 suites passed; R7, R12 and H-1 each red under its own revert (H-1 closed); **H-3 open** — the bulk Untag pin is red every time, to the fix session. **The walk OWED** (with batch 4's, on the post-fix tip) |
 | 4 | Batch 4 — Starred across wings (VX-1087), with the riders VX-1331, WK-1 · WK-2, H-2 and `versionPeerSplit`'s order | **CLOSED HEADLESS** (tip `b92db7be2`; the record `notes/plans/vx-1086/batch-4-record.md`): all built; the core package whole "Test run with 4652 tests in 649 suites passed after 280.650 seconds with 15 known issues."; both targets compile. **F-1** (a star door reads the list as shown) ruled into the first fix session. **Hosted pins (three single-revert products) and the walk OWED** |
-| 5 | The ladder · the acceptance walk · the final comment pass | main merged in (`9b2625987`); **round 1: 0 BLOCKER · 2 MAJOR · 7 MINOR · 3 NIT**, every finding dispositioned (§10); **the round-1 fix session in flight** (with F-1); round 2 earned |
+| 5 | The ladder · the acceptance walk · the final comment pass | **round 1:** 0 BLOCKER · 2 MAJOR · 7 MINOR · 3 NIT, all dispositioned; **the round-1 fixes BUILT** (tip `fdb6b4d47`; M-1, M-2, F-1, H-3, m-1…m-7, n-1…n-3; the core package whole passing; hosted pins owed); **round 2 in flight** |
 | 6 | The merge gate (core · whole Mac · whole phone) | — |
 | 7 | The closeout and the merge through dec11 | — |
 
@@ -508,4 +508,27 @@ The work is the table above, nothing else: every row marked FIX, with P-1086-R1-
 Close: the touched core suites; the core package whole under the width cap, its line quoted; Mac `build-for-testing` and the phone build compiling clean. End with: what you did NOT do first; each row's disposition as built with its pin's name; the OWED hosted list (type names checked by grep; one revert per bug-class pin); every PROVISIONAL (`P-1086-R1-<k>`, k from 2) with its alternatives; the tip SHA.
 
 *(The fix session's record: `notes/plans/vx-1086/round-1-fixes-record.md`. Round 2 follows its close.)*
+
+#### THE ROUND-1 FIX SESSION AT ITS CLOSE (2026-12-13; tip `fdb6b4d47`; the record `notes/plans/vx-1086/round-1-fixes-record.md`)
+
+Verified by spot-check: the eleven fix commits and the diff's file list (32 files outside `notes/`; the fence clean — nothing under `Sync/`, `Sources/VariorumMCP/`, `Domain/RuleGrammar*`, `Queries/TagQueries.swift`, `Features/BookView/`, `BookRowMenu.swift` untouched). Its own lines: the core package whole "━ Test run with 4655 tests in 649 suites passed after 257.009 seconds with 15 known issues."; the touched core suites "✔ Test run with 114 tests in 23 suites passed after 3.440 seconds."; Mac and phone `build-for-testing` "** TEST BUILD SUCCEEDED **".
+
+| Row | As built |
+|---|---|
+| M-1 | `createWing` mints past the last wing's position AND Home's stored place; core pins `aWingMadeAfterHomeWasPlacedLastLandsAfterHome` · `eachWingMadeAfterHomeWasPutLastLandsLast`, red on the old tree ("✘ Test run with 13 tests in 1 suite failed after 0.080 seconds with 3 issues."). |
+| M-2 | the pane's "what it holds" read keyed on the sorted SET of wing ids; hosted pin `WingsPaneHoldsReadTests` (a read counter), its own revert owed. |
+| F-1 | `Queries.sidebarStars` answers the shown rows beside every live star in the store; `StarsModel.isStarred` reads the store-wide set; core pin green; hosted pin `StarDoorStoreWideTests`, its own revert owed. |
+| H-3 | **the PIN was wrong, the product right:** the pin's own second extras call found the pages loaded, read nothing and wrote an empty result over the rows' tags; the listing's own read does load another wing's rows' tags. The pin is rewritten to prove that, and still proves Untag by path. |
+| m-1 | one act generation for the session (`WingState.actGeneration`), every window's brain forwarding to it; hosted pin `WingActAcrossWindowsTests`, own revert owed. |
+| m-2 · n-2 | the switched-out set joins the re-ask key of the Library and the Timeline; the All Wings key lives in one shared place (`Core/Views/AllWingsLibraryKey.swift`); hosted pins `AllWingsSwitchedOutTests` (one test each), an own revert each owed. |
+| m-3 | the pick clears when the last other wing goes, wired at the root composition; the pin without its hiding `search()` call, own revert owed. |
+| m-4 | **P-1086-R1-1 as (a):** New Wing… from the pane does not switch; deleting the wing she stands in from the pane says "Now in Home." in the main window; hosted pins `WingsPaneArrangesTests`, both arms. **P-1086-R1-2** — the words: the pane's "Made the wing “‹name›” — a separate library."; the alternatives are in the record. |
+| m-5 · m-6 | the `WingChoices` doc states SyncSpec §6's outcome; fourteen "Home first" comment lines in eleven of this run's files corrected. The two in VX-1232's files stand (told to dec11). |
+| m-7 · n-1 | the span's vocabularies read once per span and again after a row act; the read-count pin; the comments state the rule. |
+| n-3 | the bulk Tag line's "of N" counts the notes still live; pin, own revert owed. |
+
+**Noted by the session, ruled here:** m-7's vocabularies refresh only on the listing's own acts, so a tag made or deleted elsewhere reaches a row's "+" at the next row act — accepted as the read's stated cost, into the closeout's tickets with the listing's other-wing staleness; two lanes comments outside the fence carry m-5's wording (`Operations+Lanes.swift`, `Operations+MCPLanes.swift`) — they go with AppSpec §7's lanes line in the same closeout ticket; batch 4's WK-2 revert recipe is superseded by the fix record's (the pin file's header is current).
+
+### ROUND 2 — in flight (2026-12-13; a fresh `opus-reviewer`; the tree at `fdb6b4d47` plus this plan commit)
+
 
