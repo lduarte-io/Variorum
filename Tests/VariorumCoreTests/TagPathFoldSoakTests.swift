@@ -4,7 +4,7 @@ import Testing
 @testable import VariorumCore
 
 /// THE TAG.PATH FOLD SOAK — the run record's design memo specifies it, and
-/// the record traces every red it holds (`notes/plans/vx-1151-execution-plan.md`).
+/// the record traces every red it found (`notes/plans/vx-1151-execution-plan.md`).
 ///
 /// Two or three devices on the fake server play a seeded random script of the
 /// acts that move the `tag.path` fold (SyncSpec §7). Each script is a few
@@ -62,10 +62,8 @@ import Testing
 ///   nowhere though no one removed it.
 ///
 /// THE FOLD ON THIS TREE IS GREEN on every invariant and every seed asked —
-/// the default run and seeds 1–1000 (notes/plans/vx-1186-execution-plan.md,
-/// batch 1b). `TagFoldSoakRun.knownRed` is empty, so a red on any seed fails;
-/// should a future change need one held, the map takes it by invariant and
-/// seed, and a held red that goes green fails until the map is re-baselined.
+/// the default run and seeds 1–1000 (notes/plans/vx-1186-execution-plan.md).
+/// No red is held: a red on any invariant and any seed fails.
 /// ONE SEED ALONE: every failure names its seed; `TAG_FOLD_SOAK_SEEDS=17`
 /// (or `1-400`, or `3,9,27`) runs exactly those, `TAG_FOLD_SOAK_TRACE=1`
 /// prints each run seed's script (`=2` adds every device's live tags and
@@ -86,27 +84,9 @@ struct TagPathFoldSoakTests {
         }
         print(reds.summary(seeds: outcomes.count) + "\n" + coverage.summary)
 
-        for invariant in [TagFoldInvariant.thrown, .i1, .i2] {
+        for invariant in TagFoldInvariant.allCases {
             #expect(reds.isGreen(invariant), "\(reds.report(invariant))")
         }
-        // I3, I4, I6 and I7: a red on any seed but the known reds fails; a
-        // known red that goes green fails too (the road closed — re-baseline
-        // the map). The map is empty on this tree.
-        for (invariant, road) in [
-            (TagFoldInvariant.i3, "a tag her acts made after her last delete of its path is gone"),
-            (.i4, "the duplicate's retirement reaches a device wearing it before the keeper does"),
-            (.i6, "nothing writes a fold pointer yet: a copy the fold retired reads as a delete"),
-            (.i7, "an application stays live under a dead tag"),
-        ] {
-            let known = TagFoldSoakRun.knownRed[invariant, default: []].intersection(run.seeds)
-            let red = reds.seeds(invariant)
-            #expect(red.subtracting(known).isEmpty, "\(reds.report(invariant, excluding: known))")
-            guard !known.isEmpty else { continue }
-            withKnownIssue("\(road)", isIntermittent: run.overridden) {
-                #expect(red.isDisjoint(with: known), "\(invariant.rawValue) red on \(red.intersection(known).sorted())")
-            }
-        }
-        #expect(reds.isGreen(.i5), "\(reds.report(.i5))")
         // The script's reach: the default run must arrive at the shapes the
         // known loss roads need, or a green verdict says nothing.
         if !run.overridden {
@@ -132,8 +112,6 @@ struct TagFoldSoakRun {
     static let exploring: ClosedRange<UInt64> = 1...20
     static let reachedARoad: [UInt64] = [438, 482, 570, 581, 829, 862, 921]
     static var defaultSeeds: [UInt64] { Array(exploring) + reachedARoad }
-    /// The seeds the fold on this tree leaves red, by invariant — none.
-    static let knownRed: [TagFoldInvariant: Set<UInt64>] = [:]
 
     var seeds: [UInt64]
     var overridden: Bool
@@ -189,11 +167,9 @@ struct TagFoldSoakReds {
 
     func isGreen(_ invariant: TagFoldInvariant) -> Bool { reds[invariant]?.isEmpty ?? true }
 
-    func seeds(_ invariant: TagFoldInvariant) -> Set<UInt64> { Set((reds[invariant] ?? []).map(\.seed)) }
-
-    func report(_ invariant: TagFoldInvariant, excluding known: Set<UInt64> = []) -> String {
-        guard let all = reds[invariant]?.filter({ !known.contains($0.seed) }), let first = all.first
-        else { return "\(invariant.rawValue): green beyond the known seeds" }
+    func report(_ invariant: TagFoldInvariant) -> String {
+        guard let all = reds[invariant], let first = all.first
+        else { return "\(invariant.rawValue): green" }
         return """
             \(invariant.rawValue): RED on \(all.count) seed(s) — \(all.prefix(40).map { String($0.seed) }.joined(separator: ", "))\
             \(all.count > 40 ? ", …" : "")
