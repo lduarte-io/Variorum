@@ -705,13 +705,17 @@ struct TagPathHeadingIdentityTests {
             #expect(remadeByTheMint.isEmpty, "the mint above re-made no tag-path heading: \(remadeByTheMint)")
             #expect(blanks.isEmpty, "no frame shows a row of the page blank: \(blanks.prefix(12))")
 
-            // A note arriving through the observation, joining monday's group
-            // at the top.
+            // A note arriving through the observation at the top, wearing the
+            // rule's #week alone (headingless, as the mint's note is). A note
+            // of monday's path arriving here would stand above the minted
+            // note, a SECOND run of monday's path — the one insert above that
+            // re-keys a heading by the ruled id (the n-th heading of its path),
+            // so it is not this pin's case.
             rig.model.collapseAll()
             await rig.settle(until: { false }, turns: 20)
             made = BookOutlineRowMakes.makes(gathering)
-            let arriving = try session.operations.createPost(title: "monday arriving")
-            try session.operations.applyTag(try #require(tags["monday"]), toPost: arriving.id)
+            let arriving = try session.operations.createPost(title: "week arriving")
+            try session.operations.applyTag(try #require(tags["week"]), toPost: arriving.id)
             await rig.settle(until: { rig.model.entries.contains { $0.postID == arriving.id } })
             await rig.settle(until: { false }, turns: 20)
             #expect(headings(rig) == before, "the headings keep their ids under an arrival: \(headings(rig))")
