@@ -7,8 +7,8 @@
 //  13i-d U5 — THE WING SWITCHER (the sitting record §21: Direction C, "the
 //  right shape for the WING switcher" — her sketch, 2026-08-25: "what library
 //  you're in … right above the shelf, with a drop down selector"). The
-//  masthead reads "Bookcase · Home ▾"; the menu lists the wings — Home first,
-//  then the switcher order — the current one CHECKED (an inline picker: the
+//  masthead reads "Bookcase · Home ▾"; the menu lists the wings in her order
+//  (`WingOrder` — Home first until she places it) — the current one CHECKED (an inline picker: the
 //  native checkmark, U3's W-1 lesson), then New Wing…, and for an additional
 //  wing Rename Wing… / Delete Wing… (Home is virtual — never renamed, never
 //  deleted, R-13ia-2). Drawn ALWAYS so New Wing… has a home (PROVISIONAL
@@ -259,7 +259,8 @@ struct WingSwitcherMenu: View {
             if currentActs.contains(.moveWingContents) {
                 // 13i-d U5b — MOVE EVERYTHING TO ANOTHER WING ▸ (her R-13id-4
                 // backdoor: empty the wing in one act, then Delete succeeds).
-                // Any other live wing, Home first; the confirm counts.
+                // Any other live wing, in her order (`WingOrder` — Home first
+                // until she places it); the confirm counts.
                 Menu(CapabilityRegistry.capability(.moveWingContents).verb) {
                     ForEach(wings.destinations(from: current)) { row in
                         Button(row.name) {

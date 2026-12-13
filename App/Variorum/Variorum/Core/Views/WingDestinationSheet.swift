@@ -14,7 +14,8 @@
 //  this is its DESTINATION-PICKING TWIN, never a second picker:
 //
 //  · the rows are exactly the submenu's (`WingsModel.destinations(from:)` —
-//    every wing but the one the note or book lives in, Home first);
+//    every wing but the one the note or book lives in, in her order —
+//    `WingOrder`, Home first until she places it);
 //  · the filtering, the highlight, ↑/↓ and ⏎ are the switcher's pure brain
 //    (`WingSwitcherBrain` — the one picker brain's sameness), its current row
 //    the note's OWN wing, which is never listed, so every choice is a commit;

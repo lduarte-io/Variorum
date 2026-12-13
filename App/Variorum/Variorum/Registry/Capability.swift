@@ -1064,8 +1064,8 @@ nonisolated enum CapabilityID: String, CaseIterable, Sendable {
     /// in the switcher's menu is a view choice and stays undeclared; a CHORD
     /// and a cycling door are doors, and P-1 declares doors.
     case mcpOpenAsk, mcpSettings, switchWing
-    /// **⌘1–⌘9 go to wing N in the switcher's order, Home first, wherever no
-    /// note holds the keys** (VX-824) — inside a note those keys stay its
+    /// **⌘1–⌘9 go to wing N in her order (`WingOrder` — Home first until she
+    /// places it), wherever no note holds the keys** (VX-824) — inside a note those keys stay its
     /// mode row. `.surface`:
     /// its door is the full window's own key monitor (`WingNumberKeyMonitor`,
     /// the VX-560 / VX-563 shape — a menu key equivalent would take ⌘1–⌘7 from

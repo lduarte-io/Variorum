@@ -2998,7 +2998,8 @@ nonisolated enum CapabilityRegistry {
             availability: { ctx in ctx.wingCount > 1 ? .act : .unavailable }),
         // **⌘1–⌘9: WINGS FROM THE KEYBOARD** (VX-824) — contextual: inside a
         // note the keys stay the mode row; everywhere else ⌘N goes to wing N
-        // in the switcher's order (Home first), landing on its Bookcase
+        // in her order (`WingOrder` — Home first until she places it), landing
+        // on its Bookcase
         // (VX-833 — the deliberate road).
         //
         // `.surface`, the alternate label, no menu item — VX-563's shape: the

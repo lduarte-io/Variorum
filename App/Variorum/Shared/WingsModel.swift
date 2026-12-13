@@ -202,7 +202,8 @@ final class WingsModel {
 
     // MARK: - 13n-c U4 — ⌘L and the cycling masthead (VX-157)
 
-    /// The switcher's rows in the pure brain's shape (Home first).
+    /// The switcher's rows in the pure brain's shape, in her order (`WingOrder`
+    /// — Home first until she places it).
     var switcherRows: [WingSwitcherBrain.Row] {
         rows.map { WingSwitcherBrain.Row(id: $0.id, name: $0.name) }
     }

@@ -18,7 +18,10 @@ public enum StarredScope: String, CaseIterable, Equatable, Sendable {
 /// CANONICAL — the id arrays sorted and deduped, the colour object's keys
 /// sorted, a colour exactly as `TagColorChoice.stored` writes it — so two
 /// devices that chose the same thing store the same bytes. Under sync each key
-/// is one whole value, compare-and-set: the later write wins whole.
+/// is one whole value, compare-and-set like any metadata row: of two devices
+/// changing the same key offline, the change the server takes first wins whole
+/// and the other device's is dropped (`notes/SyncSpec.md` §6) — so two devices
+/// each flipping a different wing's switch offline keep only one of the flips.
 public struct WingChoices: Equatable, Sendable {
     /// The five keys.
     public enum Key {
