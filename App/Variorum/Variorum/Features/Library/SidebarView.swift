@@ -267,9 +267,11 @@ struct SidebarView: View {
     /// The column content's named space (VX-285): where `openListTop` is read.
     private nonisolated static let columnContentSpace = "sidebar.column.content"
     /// 17y B3 item (f): the Open rows living in ANOTHER wing → that wing's
-    /// name (the indicator). Read once per (rows, current wing) — bounded by
-    /// the Open list.
+    /// name as the read found it, and its id (the indicator). Read once per
+    /// (rows, current wing) — bounded by the Open list. The indicator DRAWS
+    /// the name the window's wings model holds now (`openRowWingName`).
     @State private var openRowWings: [String: String] = [:]
+    @State private var openRowWingIDs: [String: String] = [:]
     /// VX-288: the Open list's drag — which row is dragged, where it points,
     /// the list's window as the insertion line reads it (`OpenListDrag.swift`).
     @State private var openListDrag = OpenListDragState()
@@ -1106,13 +1108,22 @@ struct SidebarView: View {
             .task(id: openWingsKey) {
                 let ids = workspace.openNotes.shown
                 let current = session.wing.currentID
-                openRowWings = (try? await session.database.read { db in
-                    try WingFollow.crossWingNames(db, noteIDs: ids, current: current)
-                }) ?? [:]
+                let read = (try? await session.database.read { db in
+                    (try WingFollow.crossWingNames(db, noteIDs: ids, current: current),
+                     try WingFollow.crossWingIDs(db, noteIDs: ids, current: current))
+                }) ?? ([:], [:])
+                openRowWings = read.0
+                openRowWingIDs = read.1
                 #if DEBUG
-                SidebarGeometry.openRowWingNames[SidebarGeometry.bodyKey(for: workspace)] = openRowWings
+                SidebarGeometry.openRowWingNames[SidebarGeometry.bodyKey(for: workspace)] = drawnOpenRowWings
                 #endif
             }
+            #if DEBUG
+            // The oracle reads what is drawn, so a rename redraws it too.
+            .onChange(of: drawnOpenRowWings) { _, drawn in
+                SidebarGeometry.openRowWingNames[SidebarGeometry.bodyKey(for: workspace)] = drawn
+            }
+            #endif
         }
     }
 
@@ -1205,6 +1216,27 @@ struct SidebarView: View {
             + "|\(wingActGeneration)|\(wings?.actGeneration ?? 0)"
     }
 
+    /// **The indicator's words** (VX-1222): the row's wing named as the
+    /// window's wings model holds it NOW — that model tracks the `wing` table,
+    /// so a rename from any road (her Rename Wing, a sync apply, the wire's
+    /// `rename_wing`) redraws the row, while the read above is keyed on the
+    /// rows and wings, which no rename changes. The read's own name stands for
+    /// Home (never renamed) and for a mount with no wings model.
+    private func openRowWingName(_ noteID: String) -> String? {
+        guard let read = openRowWings[noteID] else { return nil }
+        guard let id = openRowWingIDs[noteID],
+              let live = wings?.wings.first(where: { $0.id == id })
+        else { return read }
+        return live.name
+    }
+
+    /// Every cross-wing Open row's indicator, as drawn.
+    private var drawnOpenRowWings: [String: String] {
+        var drawn: [String: String] = [:]
+        for noteID in openRowWings.keys { drawn[noteID] = openRowWingName(noteID) }
+        return drawn
+    }
+
     /// U1b (F-1): the Open row of the note the pane shows — the highlighted
     /// row, which the list keeps wholly in view. nil on a place, a book, a
     /// scraps container, or a note shown without a row.
@@ -1274,7 +1306,7 @@ struct SidebarView: View {
                 // row whose note lives in ANOTHER wing names that wing,
                 // faint (her name for it — never chrome); opening it takes
                 // the app there (`WingFollow`). PROVISIONAL P-17y-B3-f4.
-                if let wing = openRowWings[noteID] {
+                if let wing = openRowWingName(noteID) {
                     Text(wing)
                         .font(tokens.small)
                         .foregroundStyle(tokens.faint)

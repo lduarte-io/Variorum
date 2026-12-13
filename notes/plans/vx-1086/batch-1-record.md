@@ -22,7 +22,7 @@ Read before code (in this session's own context): CLAUDE.md and its loaded canon
 | 3f | C9 — the book name guard reads its wing as the effective wing | WRITTEN, PENDING (QUEUED under QUIET) |
 | 3g | O1 · O2 — the rule read's wing predicate, the living books by the note's effective wing | WRITTEN, PENDING (QUEUED under QUIET) — `ruleMatchSQL`'s signature UNCHANGED (two lines: the predicate and its bound argument) |
 | 4 | VX-1188 — the Timeline's three non-library views list every wing | WRITTEN under QUIET (core change, caller, core pin, hosted pin), PENDING compile + core run + revert + benchmark (QUEUED); hosted pin OWED |
-| 5 | VX-1222 — the Open list keeps a renamed wing's old name | NOT-STARTED (after the adjudication) |
+| 5 | VX-1222 — the Open list keeps a renamed wing's old name | WRITTEN under QUIET (the draw reads the tracked model; hosted pin), PENDING compile (QUEUED); hosted pin OWED; the neighbouring note-row read RETURNED (same shape after a move not made in this window) |
 | 6 | Close: `swift build`, touched suites, the core package whole, `build-for-testing` (Mac), the phone scheme if a shared file changed | NOT-STARTED |
 
 ## 1. VX-1021 — a book whose wing was deleted shows on no Bookcase — FIXED
@@ -216,3 +216,31 @@ Each is a minimal hunk: the comparison and its bound argument, nothing restructu
 - Hosted, OWED: `App/Variorum/VariorumTests/TimelineWingScopeHostedTests.swift`, type `TimelineWingScopeHostedTests`.
   - `everyStampLensListsTheStandingWing` — the model leg. Revert: drop `wingID: wing` from `loadMore`'s stamp branch.
   - `aSwitchInPlaceReloadsTheMountedTimeline` — the view leg, a window ordered front. Revert: `.task(id: session.wing.currentID)` → `.task`.
+
+## 7. VX-1222 — after a wing is renamed, the sidebar's Open list keeps the old name — FIX WRITTEN (compile QUEUED, hosted pin OWED)
+
+**Mechanism (traced; the lead held).**
+- `SidebarView`'s Open-list wing indicator reads `openRowWings` (note → wing NAME) from a ONE-SHOT read (`WingFollow.crossWingNames`) under `.task(id: openWingsKey)`. The key is the shown rows, the wing she stands in, the column's after-act generation and `WingsModel.actGeneration`.
+- A rename changes none of them: `WingsModel.rename` reloads the wings but bumps no generation; a sync apply and the wire's `rename_wing` (the sighting) write the `wing` row and nothing the key reads.
+- So the row keeps drawing the name the read found.
+
+**Fix — read the name at draw, from the observable model, so it holds on EVERY rename road.**
+- The one-shot read now also returns each row's wing ID (`WingFollow.crossWingIDs`, the doors' own read, in the same read transaction).
+- The row draws `openRowWingName(noteID)`: the name `WingsModel.wings` holds for that id NOW. That model tracks the `wing` table (`track()`), so any rename redraws the row.
+- The read's own name stands for Home (never renamed) and for a mount with no wings model.
+- The DEBUG oracle (`SidebarGeometry.openRowWingNames`) now records the DRAWN names: once after each read, as before (so the existing pins' readiness polls keep their meaning), and on every change of the drawn map.
+- The keys, the re-ask wiring and `theColumnsWingDoorsHandTheReaskAndBothReadsAreKeyedOnIt`'s source pin are unchanged.
+
+**Pin — hosted, OWED:** `App/Variorum/VariorumTests/OpenListWingRenameTests.swift`, type `OpenListWingRenameTests`, `aRenameFromAnyRoadRedrawsTheRowsWingName`.
+- The world: a note in Work, open while she stands in Home; the window's `WingsModel` tracking, as the app root's does.
+- Premise: the row names Work. Then the wing is renamed by a write that never passes through the window's model, `ops.renameWing` (the sync and wire road). The row names "Atelier".
+- Revert: make `openRowWingName` return the read's name (`return read`, dropping the model lookup). The row keeps "Work".
+
+**The neighbouring read — RETURNED to the orchestrator, not pinned (same shape, different trigger).**
+- `noteRowWingIDs` (the note rows' Move/Copy to Wing ▸ `fromWing`) and the indicator's own read are one-shot under keys that carry the window's wing ACTS (`wingActGeneration`, `WingsModel.actGeneration`).
+- A note moved to another wing by a road that is not this window's model never bumps them: the wire's `move_note_to_wing`, a sync apply, or another window's door (each window has its own model).
+- After such a move, the row's Move/Copy ▸ lists the wrong wings (the note's new wing offered, its old one withheld), and its indicator shows the old wing or none.
+- Two roads, each a choice for the orchestrator:
+  - (a) hold the read (`observe` instead of a one-shot): ∝ the Open rows, but it re-runs whenever `container` is written, i.e. at autosave rate;
+  - (b) key the reads on a store-level wing-move signal.
+- Neither is this ticket's rename, and the brief's fence keeps this batch to the sighting. Recommend a ticket.
