@@ -629,7 +629,7 @@ Against batch 1b's count (4,609 / 641, 11 known issues): +5 tests (the three AR-
 ##### Found in or beside the batch (reported, never fixed)
 
 1. **VX-1334 is general** (deliverable 2's confirm pin): a note's title set right after an upload whose reply was lost is dropped at the next sync exactly as a tag's colour is. AR-1's "by reading, it holds for any detail of any row" is now pinned for a second table.
-2. **B1's provisional mark lives one transaction** (deliverable 1's recorded corner): when the rival's own row lies past a stall, at the next round her unpushed colour on it is not ridden (it dies dead-on-dead), and a same-class fold arriving ahead of that row would treat the provisional row as an ordinary colour member. Needs B1's stall shape plus a colour on the rival; the randomized test (no stall in its weaves that reaches B1 with a colour, by its green 1–1000 run) does not reach it. Closing it needs a local-only marker that outlives the transaction — the architect's call.
+2. **B1's provisional mark lives one transaction** (deliverable 1's recorded corner): when the rival's own row lies past a stall, at the next round her unpushed colour on it is not ridden (it dies dead-on-dead), and a same-class fold arriving ahead of that row would treat the provisional row as an ordinary colour member. Needs B1's stall shape plus a colour on the rival; the randomized test's 1–1000 run is green, so its weaves either never reach that shape or reach it without a loss I5 asks about (not traced which). Closing it needs a local-only marker that outlives the transaction — the architect's call.
 
 ## 9. Held for her (the morning bundle — nothing here stops the run)
 
