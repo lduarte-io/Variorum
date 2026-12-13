@@ -1354,16 +1354,6 @@ extension AppDatabase {
             try db.execute(sql: "DROP TRIGGER cascade_tag_tombstone")
             try createTagTombstoneCascade(db)
         }
-        // **THE HEAL OF PAST FOLDS** — no schema: once per store, a tag a fold
-        // made before the pointer existed (a plain tombstone) is given its
-        // survivor where four tests all say it was a fold, never a delete
-        // (`healPastTagFolds`; notes/plans/vx-1186/design.md §8). Ordinary
-        // local writes: the outbox triggers enqueue them, so the next round
-        // carries the pointer to every device. A store that never synced
-        // holds no accepted row and heals nothing.
-        migrator.registerMigration("v1_41_heal_past_tag_folds") { db in
-            try healPastTagFolds(db)
-        }
         return migrator
     }
 }
