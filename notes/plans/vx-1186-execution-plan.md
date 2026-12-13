@@ -141,7 +141,7 @@ Her kickoff message is kept verbatim in `notes/handoffs/vx-1321-handoff.md`, "Ki
 | 0d | The findings dispositioned; the design amended | DONE (section 8, batch 0) |
 | 1a | Batch 1a — the schema event, the resolver, the oracle, the keeper and the drain | DONE (tip `629f2cc14`) — verified by the orchestrator (below); its hosted suites are OWED to one stage window after batch 1b |
 | 1b | Batch 1b — the pointer's write side, to the bar | STOPPED AT THE BAR, as briefed (tip `88a127cbf`): deliverables 1–7, 9–11 DONE; over seeds 1–1000 I1–I4, I6, I7 green, I5 red on 14 seeds of one class with no fold in it. RULED (the architect's ruling under the record); main merged in after it (`c576940bb`, notes only) |
-| 1c | Batch 1b's closer — the ruling built, the bar re-run | IN-PROGRESS — a fresh `opus-implementer`, narrow; its record is `#### BATCH 1c RECORD` (opened) |
+| 1c | Batch 1b's closer — the ruling built, the bar re-run | DONE by the implementer (record `#### BATCH 1c RECORD`, CLOSED) — THE BAR MET: the randomized test green on every invariant, default and 1–1000, no known issue in it; AR-5 built with its pins (P-1186-B1c-1 for the architect); VX-1334 pinned (the confirm pin red: general); the whole core package green with the 19 expected known issues. Awaiting the orchestrator's verification |
 | 2 | Batch 2 — the read side | NOT-STARTED |
 | 3 | Batch 3 — the seed stamp, the heal, the Prince pin | NOT-STARTED |
 | L | The ladder | NOT-STARTED |
@@ -557,11 +557,11 @@ The implementer's record is accepted. Checked, not trusted: the tree clean at `8
 
 #### BATCH 1c RECORD
 
-**NOT DONE (first, by contract): deliverable 5's last piece — `PurgeSweepTeardownTests` alone — waits for the coordinator's QUIET to lift (PENDING); deliverable 6 is not owed.**
+**NOT DONE (first, by contract): nothing of the brief is left undone. Not done by design: VX-1334's fix (pinned and held, never built — AR-1); B1's provisional mark across a stall (recorded below for the architect); the hosted suites stay OWED as batch 1b listed them (no `Sources/` line beyond deliverable 1 changed, so deliverable 6 was not owed). One reading is PROVISIONAL for the architect: P-1186-B1c-1.**
 
 *The implementer's working record (`opus-implementer`, xhigh). Opened before any code. No QUIET window was on at hand-off.*
 
-**LIVE STATUS** (no revert is in flight; no run is in flight. A QUIET window ran 07:42–08:17; deliverable 4 was typed under it and run after it lifted. **QUIET is ON again from 08:26 (about 28 minutes):** the whole-core run already in flight ran to its end; the teardown suite alone waits for the lift.)
+**LIVE STATUS** (CLOSED — no revert is in flight; no run is in flight; the tree is clean at the last commit. Two QUIET windows ran, 07:42–08:17 and 08:26–08:47; deliverable 4 was typed under the first and run after it; the teardown suite ran after the second.)
 
 | # | Deliverable | Status |
 |---|---|---|
@@ -570,7 +570,7 @@ The implementer's record is accepted. Checked, not trusted: the tree clean at `8
 | 2 | AR-3: the VX-1334 pins in their own file (the tag-colour road; the confirm pin for a note's title), held as known issues naming VX-1334 | DONE (this commit) — both RED on the tree as it stands (the confirm pin RED: the road is general); held, "2 tests … passed … with 8 known issues" |
 | 3 | AR-2: I5's exclusion in the oracle, its ORACLE doc, its coverage count; teeth shown with rule 1 reverted | DONE (`3cb559e9b`; the teeth recorded at this commit) — the default run green, 0 set aside; batch 1b's 14 red seeds green, 15 set aside; with rule 1 reverted I5 RED on seed 4 (default) and on 64 of 1,000 seeds, restored |
 | 4 | THE BAR: default seeds, then 1–1000, every invariant green, no `withKnownIssue` in the file | **MET** (`272ea7182`, run at this commit) — the default run and seeds 1–1000 green on every invariant, no known issue, no `withKnownIssue` in the file; 0 and 54 colour acts set aside |
-| 5 | The whole core package | IN-PROGRESS — the package minus the teardown suite DONE (on `aa1b3a840`): 4,614 core tests / 642 suites green with 19 known issues, every one expected; MCP 925 / 159 green. PENDING: `PurgeSweepTeardownTests` alone, after QUIET lifts |
+| 5 | The whole core package | DONE (on `aa1b3a840`; the teardown suite on `e354b0232`, no code between) — 4,614 core tests / 642 suites green with 19 known issues, every one expected; MCP 925 / 159 green; the teardown suite 4 / 1 green |
 | 6 | `build-for-testing` for both apps, only if a `Sources/` line beyond deliverable 1 changed since `88a127cbf` | NOT OWED (checked by `git diff 88a127cbf --stat -- Sources/`: only `Sync/Merge.swift`, `Sync/Repairs.swift`, `Sync/TagFold.swift`, all deliverable 1's hunks) — re-checked at the close |
 
 ##### Deliverable 1 — AR-5, as built
@@ -615,7 +615,7 @@ On `aa1b3a840` (`SWT_EXPERIMENTAL_MAXIMUM_PARALLELIZATION_WIDTH=24 swift test --
 - `theGuardBitesOnALockOffTheVaultsDescriptorAndAStaleCopy` (4) and `theResidualCastleAlwaysAskWithOnlyAPassphraseAtTheLobbyHealsAtTheWords` (1) — the baseline's Castle pair;
 - `TagPathFoldTermsTests.termsNamingTheRetiredDuplicateReachNothingAfterTheFold` (6) — batch 2's;
 - `LostReplyChangeTests.aColourLaidOnATagWhoseUploadReplyWasLostSurvivesTheNextSync` (4) and `aTitleSetOnANoteWhoseUploadReplyWasLostSurvivesTheNextSync` (4) — VX-1334's, this batch's (deliverable 2).
-Against batch 1b's count (4,609 / 641, 11 known issues): +5 tests (the three AR-5 pins — Swift Testing counts the parameterized `herDeleteOfTheRivalLeavesTheNewerTagWithNoColourOfIt` once — and the two VX-1334 pins), +1 suite (`LostReplyChangeTests`), +8 known issues (VX-1334's). The randomized test runs in the package on its default seeds, green with no known issue. `PurgeSweepTeardownTests` alone: **PENDING** — QUIET came on as the run above was in flight.
+Against batch 1b's count (4,609 / 641, 11 known issues): +5 tests (the three AR-5 pins — Swift Testing counts the parameterized `herDeleteOfTheRivalLeavesTheNewerTagWithNoColourOfIt` once — and the two VX-1334 pins), +1 suite (`LostReplyChangeTests`), +8 known issues (VX-1334's). The randomized test runs in the package on its default seeds, green with no known issue. `PurgeSweepTeardownTests` alone (after the second QUIET lifted; no code changed since `aa1b3a840`): **"Test run with 4 tests in 1 suite passed after 3.837 seconds."**
 
 ##### Deliverable 6 — the app test builds
 
