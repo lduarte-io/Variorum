@@ -223,10 +223,10 @@ struct ListLaneRowDropTests {
             #expect(tuesdayRow != nil, "a lane's row in the List stands as a drop target")
             guard let tuesdayRow else { return }
             let payload = try await fly(rig, week)
-            func outline(_ postID: String) -> CGRect? {
+            @MainActor func outline(_ postID: String) -> CGRect? {
                 LaneDropProbe.line(g, .list, named: BookListRows.rowDropName(postID))
             }
-            func headingLine(_ lane: Int) -> CGRect? { LaneDropProbe.line(g, .list, named: BookLanes.key(lane)) }
+            @MainActor func headingLine(_ lane: Int) -> CGRect? { LaneDropProbe.line(g, .list, named: BookLanes.key(lane)) }
 
             // Another lane, where the move works: its heading and its rows light.
             tuesdayRow.targeted(true)

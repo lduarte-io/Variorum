@@ -161,7 +161,8 @@ No revert is in flight in this worktree.
 | 1 | VX-1270's instrument (`4bf3eb755`) | `LaneDropTrace.swift`: "cannot find type 'GatheringLanes' in scope" — the file imported AppKit, Foundation and OSLog only | `import VariorumCore` | `6219d3a7e` |
 | 2 | VX-1270's instrument | `LaneDropTrace.note`: "escaping autoclosure captures non-escaping parameter 'line'" — `Logger`'s interpolation keeps each argument as an escaping autoclosure | the line evaluated into a local first, then logged | `74cd24b28` |
 | — | the ignored probe `ZZVX1270DropTimingTests` (never committed) | its nested `turn()`, `heading(_:)` and `lane(of:)` are not main-actor isolated inside the `@MainActor` closure ("main actor-isolated … cannot be called from outside of the actor"), and `turn()` called `RunLoop.main.run(until:)` from an async function ("unavailable from asynchronous contexts") | the three marked `@MainActor`; the run loop turned in a synchronous `@MainActor func pump()`, as every hosted suite does | (ignored file) |
-| 3 | VX-1228's pin (`4d7132a4b`) | `ChapterDropLineTests.aNoteDroppedOnAChaptersHeadingJoinsItAtItsTop`: the nested `gardenFirst()` reads the main-actor model from a nonisolated local function | `@MainActor func gardenFirst()` | this commit |
+| 3 | VX-1228's pin (`4d7132a4b`) | `ChapterDropLineTests.aNoteDroppedOnAChaptersHeadingJoinsItAtItsTop`: the nested `gardenFirst()` reads the main-actor model from a nonisolated local function | `@MainActor func gardenFirst()` | `536301993` |
+| 4 | VX-1230's pins (`a66eb6a4a`) | `ListLaneRowDropTests.aLanesRowsLightOnlyWhereTheMoveCanWork`: the nested `outline(_:)` and `headingLine(_:)` call the main-actor `LaneDropProbe.line` from nonisolated local functions | both marked `@MainActor` | this commit |
 
 ## WINDOW PLAN (DRAFT — every leg `test-without-building` on prebuilt trees; PENDING the builds)
 
