@@ -149,7 +149,8 @@ final class PaletteModel {
         // 13o U2 (D7): the body search rides the same read — the one AST
         // (R-13o-8), a bounded few passages under the title hits.
         let asked = Self.passageQuestion(query)
-        let (hits, passages, takingPart) = (try? await session.database.read { db in
+        typealias Answer = (hits: [Queries.CatalogHit], passages: [SearchPassage], takingPart: Int)
+        let (hits, passages, takingPart) = (try? await session.database.read { db -> Answer in
             // ∝ the wings: whether more than one takes part (the last row's
             // gate), and the span a widened palette asks.
             let span = try Queries.allWingsSpan(db)
