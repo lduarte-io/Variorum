@@ -1,6 +1,6 @@
 # VX-1086 — BATCH 1 record: the four fixes (VX-1021 · VX-1133 · VX-1188 · VX-1222)
 
-**NOT DONE (first line, kept current):** VX-1188, VX-1222, any sweep row beyond the two ticketed doors (C1–C8 wait on the orchestrator), and the close (the core package whole, `build-for-testing`) — the batch stands at the sweep seam.
+**NOT DONE (first line, kept current):** the adjudicated sweep rows (C1–C7, C9, O1, O2), the C8 visibility pin, VX-1188, VX-1222 and the close — in progress after the architect's rulings at the sweep seam (the plan's §9, tip `abcc1ec42`).
 
 Implementer: `opus-implementer` (Opus, xhigh), a fresh session briefed by `notes/plans/vx-1086-execution-plan.md` §2, §3, §6, §7 and §9 BATCH 1. Worktree `~/dev/variorum-vx-1086`, branch `vx-1086-wings`.
 
@@ -13,7 +13,14 @@ Read before code (in this session's own context): CLAUDE.md and its loaded canon
 | 0 | This record | DONE (this commit) |
 | 1 | VX-1021 — a dangling-wing book on no Bookcase: trace, pin red-on-old, fix, pin green | DONE (this commit) — FIXED, pin `DanglingWingBookcaseTests` |
 | 2 | VX-1133 — a dangling-wing book's bulk tagging and outflow: trace, pins red-on-old, fix, pins green | DONE (this commit) — FIXED, pin `DanglingWingBulkTaggingTests` |
-| 3 | The dangling-wing class sweep table (committed seam; the orchestrator adjudicates further FIXED rows) | TABLE DONE (this commit) — **AT THE SEAM: waiting on the orchestrator's adjudication of candidates C1–C8**; no row beyond the two ticketed doors is fixed |
+| 3 | The dangling-wing class sweep table | TABLE DONE (`6c53a3ceb`); ADJUDICATED (the plan's §9, `abcc1ec42`): TAKE C1–C7, C9 (the name guard), O1 (`ruleMatchSQL`'s wing predicate and its bound argument only), O2 (`livingBooks`); C8 NOT built (P-1086-B1-1) but owes one visibility pin; the write-side stamps not taken |
+| 3a | C8 — the visibility pin (P-1086-B1-1) | NOT-STARTED |
+| 3b | C1 · C2 — the shelf doors (`writeReadingShelf`, `shelfMates`) | NOT-STARTED |
+| 3c | C3 — `filterAssociation` | NOT-STARTED |
+| 3d | C4 · C5 — the copies' tags (`liveTagIDs(of:inWing:)`, `copyLiveTags`) | NOT-STARTED |
+| 3e | C6 · C7 — the starred gathering's seed, the tour's landmarks | NOT-STARTED |
+| 3f | C9 — the book name guard reads its wing as the effective wing | NOT-STARTED |
+| 3g | O1 · O2 — the rule read's wing predicate, the living books by the note's effective wing | NOT-STARTED |
 | 4 | VX-1188 — the Timeline's three non-library views list every wing | NOT-STARTED (after the adjudication, per the brief's order) |
 | 5 | VX-1222 — the Open list keeps a renamed wing's old name | NOT-STARTED (after the adjudication) |
 | 6 | Close: `swift build`, touched suites, the core package whole, `build-for-testing` (Mac), the phone scheme if a shared file changed | NOT-STARTED |
