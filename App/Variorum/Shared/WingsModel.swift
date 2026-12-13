@@ -50,8 +50,13 @@ final class WingsModel {
     /// road (the shared table's `sentence(for:roads:)`).
     @ObservationIgnored let refusalWords: (Error) -> String
 
-    /// The live ADDITIONAL wings, in switcher order (Home is virtual).
+    /// The live ADDITIONAL wings, in their rows' `(position, id)` order (Home
+    /// is virtual); her whole order, Home placed, is `rows`.
     private(set) var wings: [Wing] = []
+    /// **Her wing choices** (VX-1088 — the order's Home place, each wing's
+    /// colour and two switches, the Starred choice): read beside the wings in
+    /// the one tracked read, so a change arriving by sync redraws every face.
+    private(set) var choices = WingChoices()
     /// **VX-268 — who reaches each WING now** (the ONE icon on the switcher's
     /// rows — ⌘L's sheet and the ▾ menu; "a shared wing never shows as shared
     /// there"): `Queries.mcpWingReaches` — a wing grant on it or the open book,
@@ -80,10 +85,22 @@ final class WingsModel {
         actGeneration &+= 1
     }
 
-    /// Held — the `wing` table alone (a handful of rows; nothing else wakes it).
+    /// What the one tracked read answers: the live wings and her choices.
+    struct Snapshot: Equatable, Sendable {
+        let wings: [Wing]
+        let choices: WingChoices
+
+        static func read(_ db: Database) throws -> Snapshot {
+            Snapshot(wings: try Queries.wings(db), choices: try Queries.wingChoices(db))
+        }
+    }
+
+    /// Held — the `wing` table and the wing choices' five `setting` rows (a
+    /// handful of rows each; a write to another setting re-reads them, and
+    /// the observation's duplicate filter keeps it from reaching a face).
     func track() async {
         do {
-            for try await value in session.database.observe({ db in try Queries.wings(db) }) {
+            for try await value in session.database.observe({ db in try Snapshot.read(db) }) {
                 adopt(value)
             }
         } catch {}
@@ -99,8 +116,14 @@ final class WingsModel {
         session.wing.revalidate { $0.isEmpty || live.contains($0) }
     }
 
+    /// The wings and her choices together (the tracked read's answer).
+    func adopt(_ snapshot: Snapshot) {
+        if choices != snapshot.choices { choices = snapshot.choices }
+        adopt(snapshot.wings)
+    }
+
     func load() async {
-        if let value = try? await session.database.read({ try Queries.wings($0) }) {
+        if let value = try? await session.database.read({ try Snapshot.read($0) }) {
             adopt(value)
         }
     }
@@ -126,9 +149,21 @@ final class WingsModel {
         id.isEmpty ? WingWords.home : (wings.first { $0.id == id }?.name ?? WingWords.home)
     }
 
-    /// The switcher's rows: Home FIRST, then the live wings in order.
+    /// **The switcher's rows in HER order** (VX-1088, `WingOrder` — Home
+    /// first until she places it): the ▾ list, ⌘L's sheet, ⌘1–⌘9, both
+    /// cycles, Settings ▸ Wings and the phone's wing list all read this list.
     var rows: [Row] {
-        [Row(id: "", name: WingWords.home)] + wings.map { Row(id: $0.id, name: $0.name) }
+        let names = Dictionary(wings.map { ($0.id, $0.name) }, uniquingKeysWith: { first, _ in first })
+        let order = WingOrder.orderedIDs(
+            wings: wings.map { WingOrder.Place(id: $0.id, position: $0.position) },
+            homePosition: choices.homePosition)
+        return order.map { Row(id: $0, name: $0.isEmpty ? WingWords.home : names[$0] ?? WingWords.home) }
+    }
+
+    /// **The colour a wing wears** — her choice, else its default
+    /// (`WingColor`, the one resolution every face calls).
+    func color(of id: String) -> TagColorChoice {
+        WingColor.color(of: id, wings: wings, choices: choices)
     }
 
     /// The wings a note or book in `wingID` can move or copy to (every other

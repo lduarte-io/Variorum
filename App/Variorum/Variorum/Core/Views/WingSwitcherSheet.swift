@@ -315,6 +315,9 @@ struct WingSwitcherSheet: View {
                 .font(tokens.body.weight(.bold))
                 .foregroundStyle(tokens.accent)
                 .frame(width: 10)
+            // VX-1088: the wing's colour dot leads its name — the legend for
+            // the colours the wings wear elsewhere (P-1086-A-4).
+            WingDotView(color: model.wings.color(of: row.id))
             Text(row.name)
                 .font(tokens.body)
                 .foregroundStyle(tokens.ink)

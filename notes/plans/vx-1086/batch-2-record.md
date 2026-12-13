@@ -15,10 +15,10 @@ Read before code (in this session's own context): CLAUDE.md and its loaded canon
 | 0 | This record | DONE (this commit) |
 | 1 | Core: the pure rules (`Domain/WingChoices.swift`, `Domain/WingOrder.swift`, `Domain/WingColor.swift`; `FractionalIndex.isValidKey`) + their Swift Testing pins (`WingChoicesRulesTests`) | WRITTEN (this commit) — compile and run PENDING (QUIET) |
 | 2 | Core: the read (`Queries.wingChoices`, `Queries/WingChoiceQueries.swift`) and the operations (`Operations+WingChoices.swift`; `deleteWing` prunes) + state-transition pins (`WingChoiceOperationsTests`) | WRITTEN (this commit) — compile and run PENDING (QUIET) |
-| 3 | The shared model (`WingsModel` reads the choices in its one tracked read; `rows` follow the order rule; the acts take the wing they act on) + shared-brain pins | NOT-STARTED |
+| 3 | The shared model (`WingsModel` reads the choices in its one tracked read; `rows` follow the order rule; `color(of:)`; the choice acts in `Shared/WingChoiceActs.swift`; `contentsMoveAsk(from:to:)` beside the current-wing forward; the menu's alerts moved into ONE `WingActAlerts` modifier that carries each ask's wing) + shared-brain pins | CODE WRITTEN (this commit) — pins NOT yet written; compile PENDING (QUIET) |
 | 4 | The colour door extracted (a Tag-free door in `TagColorDoor.swift`; `TagColorDoor` a thin wrapper; zero tag-colour test edits) | NOT-STARTED |
 | 5 | The pane (`SettingsPane.wings`, catalog rows, the body, the drag with its line, Move Up / Move Down, the registry) | NOT-STARTED |
-| 6 | The legend (the dot in the ▾ list on both hosts and in ⌘L's sheet) | NOT-STARTED |
+| 6 | The legend (the dot in the ▾ list on both hosts and in ⌘L's sheet — `Core/Views/WingDot.swift`) | CODE WRITTEN (this commit) — pins NOT yet written; compile PENDING (QUIET) |
 | 7 | Close: core suites, core whole, Mac `build-for-testing`, the phone build; the OWED hosted list | NOT-STARTED |
 
 **THE QUEUE (held under QUIET; run in this order at QUIET OFF):**

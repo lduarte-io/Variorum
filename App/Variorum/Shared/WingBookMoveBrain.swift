@@ -93,11 +93,17 @@ extension WingsModel {
         var id: String { sourceID + "→" + wingID }
     }
 
-    /// The bulk move's ask — always from the CURRENT (additional) wing. An
-    /// empty wing has nothing to move: the door says so and names the road
-    /// that remains (Delete Wing…), never a confirm whose act does nothing.
+    /// The bulk move's ask from the CURRENT (additional) wing — the masthead
+    /// menu's door.
     func contentsMoveAsk(to wingID: String) async -> ContentsMoveAsk? {
-        let source = currentID
+        await contentsMoveAsk(from: currentID, to: wingID)
+    }
+
+    /// The bulk move's ask from the additional wing it acts on (Settings ▸
+    /// Wings names each card's). An empty wing has nothing to move: the door
+    /// says so and names the road that remains (Delete Wing…), never a
+    /// confirm whose act does nothing. Home is never the source.
+    func contentsMoveAsk(from source: String, to wingID: String) async -> ContentsMoveAsk? {
         guard !source.isEmpty else { return nil }
         guard let preview = try? await session.database.read({ db in
             try Queries.wingContentsMovePreview(db, from: source, to: wingID)
