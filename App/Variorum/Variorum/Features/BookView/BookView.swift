@@ -5210,8 +5210,12 @@ private struct OutlinePostRow: View {
             .padding(.horizontal, 16)
             .padding(.vertical, 13)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(tokens.card)
-            .clipShape(RoundedRectangle(cornerRadius: 10))
+            // The card's ground is a rounded SHAPE, never a clip: the "+"
+            // field's matches hang past the card's foot over the rows below
+            // (the row lifts itself above them — `tagFieldLift`), and a clip
+            // here cut them at the card's edge. Nothing else in the card
+            // reaches its edge (its padding; the title's ticker clips itself).
+            .background(tokens.card, in: RoundedRectangle(cornerRadius: 10))
             .overlay(RoundedRectangle(cornerRadius: 10).stroke(tokens.line, lineWidth: 1))
             .contentShape(Rectangle())
         }

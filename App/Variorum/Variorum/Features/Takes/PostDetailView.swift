@@ -426,14 +426,17 @@ struct PostDetailView: View {
             // THIS session's scope, so a concurrent suite's masthead cannot
             // answer a pin's question.
             .debugProbeScope(session)
-            // The inline tag field's suggestion list hangs below the
-            // masthead's bottom edge; the masthead draws above the page.
-            .zIndex(1)
             #if DEBUG
             .onGeometryChange(for: CGFloat.self) { $0.size.width / 2 } action: {
                 MastheadGeometry.recordContentMidX($0, in: session.debugProbeScope)
             }
             #endif
+            // The inline tag field's suggestion list hangs below the
+            // masthead's bottom edge; the masthead draws above the page. The
+            // z-index stays the OUTERMOST modifier: a geometry read applied
+            // outside it drops it (measured on macOS 27 — the divider and the
+            // page then draw over the list; `notes/plans/vx-1233/inv-vx-1225.md`).
+            .zIndex(1)
             Divider().overlay(tokens.line)
             if let face = historyFace {
                 BlockHistorySurface(session: session, request: face, onBack: closeHistoryFace)
