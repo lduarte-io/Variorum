@@ -117,3 +117,50 @@ The navigation stills used to find the points were taken into the session's scra
 - In L1 take 1 the page's landing scroll moved the "+" from under the third click. L1 was re-driven with a scroll to the top before each press.
 - In L6 take 1 a drop that did not take made the next blind drag pick up the wrong card. L6 was re-driven with a capture after every act (take 2).
 - Nothing else stopped the look: no guard refusal, no consent prompt, no foreign window, her app never running.
+
+## RE-DRIVE (the plan's "BATCH 1 — THE LOOK, THE RE-DRIVE"; claim `vx-1232` held by dec11 from 04:43:56; driven 04:44–04:51)
+
+**Not done, said first:** nothing in the re-drive's rows was left undriven. L6′'s single back drag did not move the note. The brief allows one try, so it was not repeated, and that note stays in thursday (see the dev store list below). `words-guard` withheld on the Settings window three times (AX error mid-scan), so nothing was captured while Settings was open: the two window captures taken in the same call as the first check, before its answer was read, were deleted unread. The voice was switched through the ⌘K palette instead ("Use Terminal Voice" / "Use Study Voice").
+
+**Before driving (the coordinator's duty 1):** OLD opened at 04:44:34 on the Bookcase, "Sync off (dev store)", the app signed out. "this week" was there with its lanes and **26 notes**, monday 2, as the first drive left it. Nothing was different, so driving went ahead.
+
+**Launches and quits:**
+
+| App | Zero instances before | Launch | pid | Quit (the quit Apple Event to the pid) | Zero instances after |
+|---|---|---|---|---|---|
+| OLD | 04:44:28 | `open -n` 04:44:28 | 31118 | 04:46:13 | 04:46:14 |
+| FIXED | 04:46:14 | `open -n` 04:46:14 | 33024 | 04:51:39 | 04:51:40 |
+
+**The place, the same on both apps:** in "this week"'s Outline, monday was put at the page's top, with thursday's heading and its three cards and tuesday's heading and first card under monday's notes. Before every press:
+1. Scroll the page to its top (`walk-scroll 1100 600 -80`).
+2. Wait 2.6 s, then click "collapse all" (842,282).
+3. Wait 2.6 s, then click "monday" in the navigator (494,715). This puts monday's heading at the page's top.
+4. Wait 2.6 s, then press monday's "+ new note" on its heading at 1399,266.
+
+Stills of the place: `L1r-setup.png` (OLD), `L2r-setup.png` (FIXED).
+
+**Making FIXED's monday short again:** L1′ left monday with 5 notes. Before L2′, in FIXED, the "monday" pill's × was clicked on L1′'s three new notes (1325,432, three times, 04:46:48–04:47:10). They left the monday lane and are still in the gathering with the week tag. Monday was back to 2 notes, so L2′ starts from the same place as L1′.
+
+| Row | File | App | Gesture (screen points) | Times (rel = seconds after the recorder's launch) | Monday's notes at each press | Load start → end | Recording |
+|---|---|---|---|---|---|---|---|
+| L1′ | `L1r-old-lane-plus.mov` | OLD | The place, then monday's "+" at 1399,266, three times | press 1: scroll 2.39 · collapse 7.68 · navigator 11.47 · **PRESS 15.24**. press 2: 18.50 · 23.88 · 27.69 · **PRESS 31.44**. press 3: 34.70 · 40.03 · 43.78 · **PRESS 47.56**. Launch 04:45:10.329 | 2 · 3 · 4 (5 after); the gathering 26 → 29 | 25.39 8.99 10.98 → 38.36 14.97 13.08 | 50.00 s, 1643 frames, avg 32.8 fps |
+| L2′ | `L2r-fixed-lane-plus.mov` | FIXED | Exactly as L1′ | press 1: 2.40 · 7.70 · 11.49 · **PRESS 15.33**. press 2: 18.56 · 23.79 · 27.62 · **PRESS 31.41**. press 3: 34.62 · 39.88 · 43.68 · **PRESS 47.50**. Launch 04:47:22.178 | 2 · 3 · 4 (5 after); the gathering 29 → 32 | 33.50 20.18 15.33 → 30.38 21.39 16.05 | 50.00 s, 1612 frames, avg 32.2 fps |
+| L2b | `L2b-fixed-lane-plus-terminal.mov`; still `L2b-setup-terminal.png` | FIXED, **Terminal** | Voice switched by ⌘K, "voice", then "Use Terminal Voice" (702,483). The page scrolled to its top, "collapse all" (883,276), "monday" in the navigator (486,712); then one press of monday's "+ new note" at 1406,262. Terminal's layout differs from Study's, so its points differ | **PRESS 3.89**; launch 04:49:58.913 | 5 (6 after); the gathering 32 → 33 | 21.03 21.76 16.90 → 18.40 21.17 16.75 | 9.00 s, 290 frames, avg 32.1 fps |
+| L6′ | `L6r-fixed-lane-drag.mov`; stills `L6r-setup.png`, `L6r-after-there.png`, `L6r-after-back.png` | FIXED, Study | Each card's frame was read from a still before its drag; every press at the card's centre. **THERE:** monday's 2nd card "2026-12-01" (frame x 505–1200, y 193–240 window pt), pressed at its centre 1081,371, held over the thursday heading at 900,690, dropped. It landed as thursday's 2nd card. **BACK, at once:** that card (frame y 588–635 window pt), pressed at its centre 1081,766, held over the monday heading at 900,263, dropped. **One try each.** The still after BACK shows the note still in thursday | THERE press 3.71 / released 10.35 · BACK press 18.75 / released 25.36 (the drop about 0.3 s before release; the hold the 1.5 s before the drop). Launch 04:50:58.099 | monday 6 → 5 | 15.09 19.80 16.49 → 15.95 19.51 16.54 | 40.01 s, 1475 frames, avg 36.9 fps |
+
+**The voice:** **Study** before L2b. The capture before the switch shows Study's face, and after "Use Terminal Voice" the face changed to Terminal's. Terminal for L2b. **Restored to Study** at 04:50:30 by ⌘K, "study voice", then "Use Study Voice" (699,478); the capture after shows Study's face. Settings was opened once (⌘,) and closed by its close button without any change.
+
+**Made or changed in the dev store by the re-drive:**
+- Seven new empty notes, each titled "2026-12-13" and tagged week + monday: three from L1′, three from L2′, one from L2b.
+- L1′'s three new notes had their monday tag removed (pill ×), so they stand in "this week" outside the monday lane. "this week" ends at **33 notes**.
+- Monday's 2nd note "2026-12-01" ends in **thursday** (L6′'s THERE moved it; its one back drag did not).
+- The voice is back to Study. No other setting changed. The app stayed signed out, Resume Sync was never pressed, and there was no Castle or posture change.
+
+**Debug defaults (key names only, ids elided)** against the coordinator's pre-look export, read after the re-drive's last quit: 1387 keys before, 1388 after.
+- Added: `currentBlock.<id>`.
+- Removed: none.
+- Changed: `IdleCommitSweepMark.Variorum-dev` · `openNotes.remembered.recency` · `variorum.backup.log` · `variorum.calmAsks.passphrase.<id>.launches`.
+
+These are the same names as after the first drive; the voice switch left no defaults key.
+
+**Captures added (the same ignored folder):** `L1r-setup.png` · `L1r-old-lane-plus.mov` · `L2r-setup.png` · `L2r-fixed-lane-plus.mov` · `L2b-setup-terminal.png` · `L2b-fixed-lane-plus-terminal.mov` · `L6r-setup.png` · `L6r-fixed-lane-drag.mov` · `L6r-after-there.png` · `L6r-after-back.png`.
