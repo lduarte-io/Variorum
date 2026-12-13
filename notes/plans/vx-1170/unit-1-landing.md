@@ -2,7 +2,7 @@
 
 ## SECOND SESSION (pieces A–F of the plan's "UNIT 1, SECOND SESSION BRIEF"; a fresh implementer, 2026-12-13)
 
-**NOT DONE (first line, kept current):** the fix is WRITTEN and committed (`ff4a27b95`, A-1170-15) but NOT RUN: the FIX product is building, the REVERT product waits for the coordinator's lift, window 3 (the arm ×3 on the fix and ×1 on the revert, the new pins, the glide pins, the 35-suite slice, and the look on the pre-fix and the fix apps) has not run; every green and red below is PENDING. Hop 2's cause (why the glide moves rows vertically) is not shown.
+**NOT DONE (first line, kept current):** the fix is WRITTEN and committed (`ff4a27b95`, A-1170-15) and its FIX product BUILT, but NOT RUN: window 3 part 1 (the arm ×3, the new pins and the glide pins, the 35-suite slice — all on the fix) is READY and waits for the GO; the REVERT product waits for the coordinator's lift; part 2 (the revert's red legs and the look on the pre-fix and the fix apps) is not started; every green and red below is PENDING. Hop 2's cause (why the glide moves rows vertically) is not shown.
 
 Evidence classes as below: **MEASURED** · **TRACED** · **READING** · **PENDING**. **Runs I started that are still alive:** none. **The throwaway worktree:** `~/dev/variorum-vx-1170-bisect` removed (`git worktree remove`) after the third build; the probe was placed in its ignored scratchpad only for the length of each build and removed after each (the porcelain empty before and after every build). **Reverts in flight:** none.
 
@@ -16,7 +16,7 @@ Evidence classes as below: **MEASURED** · **TRACED** · **READING** · **PENDIN
 | C | The mechanism on the named commit (the probe on the last good and the first bad tree) | DONE (this commit) — MEASURED at every hop but one (hop 2's cause, NOT SHOWN); below |
 | D | What her hands would see | DONE (this commit) — a READING until the look |
 | E | PROPOSAL | DONE (this commit) — option (1): the board's first projection never glides; waiting for the ruling |
-| F | After the ruling: the fix, its pin, the window, the look | IN PROGRESS — pins `0e2174016`, fix `ff4a27b95`; the revert NAMED (F below); FIX product building; REVERT product after the coordinator's lift; WINDOW PLAN (window 3) below; nothing hosted yet |
+| F | After the ruling: the fix, its pin, the window, the look | IN PROGRESS — pins `0e2174016`, fix `ff4a27b95`; the revert NAMED (F below); FIX product BUILT; REVERT product after the coordinator's lift; window 3 split in two (part 1 READY); nothing hosted yet |
 
 ### B — the range and the bracket (TRACED, `git log`)
 
@@ -154,10 +154,10 @@ On today's main, she leaves a margin-grid note's Takes with its takes open, clic
 
 | Product | Tree | Folder | State |
 |---|---|---|---|
-| FIX | `ff4a27b95` | `App/Variorum/DerivedData/vx1170-u1-fix` (its `Debug/Variorum.app` is the FIX app) | BUILDING (05:46:30; the coordinator's QUIET order 05:47 lets it finish its product) |
+| FIX | `ff4a27b95` | `App/Variorum/DerivedData/vx1170-u1-fix` (its `Debug/Variorum.app` is the FIX app) | **TEST BUILD SUCCEEDED** (exit 0; 05:46:30 → 05:50:24); 3.2 GB; `git diff` and porcelain empty at both ends; `Build/Products/Variorum_Variorum_macosx27.0-arm64.xctestrun` |
 | REVERT | `ff4a27b95` + the one-line revert above | `App/Variorum/DerivedData/vx1170-u1-revert` (its `Debug/Variorum.app` is the PRE-FIX app) | NOT STARTED — after the coordinator's lift |
 
-**THE WINDOW PLAN (window 3).** Preconditions at the GO as window 2's (zero instances by both strict forms; porcelain empty; `.ips` count; Problem Reporter; the Debug defaults key count; `uptime`). Legs run with the window-2 runner (`probes/u1-leg.zsh.txt`, its folder `DerivedData/vx1170-u1-w3-window/`), each started in its own session and polled; red logs copied to `~/dev/variorum/App/Variorum/DerivedData/vx1170-evidence/`. **PART 1 — QUIET, hosted, the timing-sensitive legs first, in this order; the moment the last ends: "SEAM — part 1 ended at <time>" to the coordinator, then straight into part 2.**
+**THE COORDINATOR'S SPLIT (05:49): window 3 is two claims.** PART 1 — fix-only, on the other effort's quiet: F1 · F2 · F3, FG and SLICE below (no revert leg, no look). PART 2 — a second short claim after the lift and the REVERT build: R1, RG, then the look. **The plan as first written (kept; its legs are the two parts):** Preconditions at the GO as window 2's (zero instances by both strict forms; porcelain empty; `.ips` count; Problem Reporter; the Debug defaults key count; `uptime`). Legs run with the window-2 runner (`probes/u1-leg.zsh.txt`, its folder `DerivedData/vx1170-u1-w3-window/`), each started in its own session and polled; red logs copied to `~/dev/variorum/App/Variorum/DerivedData/vx1170-evidence/`. **PART 1 — QUIET, hosted, the timing-sensitive legs first, in this order; the moment the last ends: "SEAM — part 1 ended at <time>" to the coordinator, then straight into part 2.**
 
 | Leg | Product | TYPE array (count) · knobs · host | `--expect-at-least` | Predicted | Minutes |
 |---|---|---|---|---|---|
@@ -176,7 +176,9 @@ The SLICE's array, in its source's order: `(TakeCardDoorTests TakeChoiceBadgeTes
 4. **L-GLIDE — a glide she asks for, on the FIX app, no landing pending:** the same note in margin grid, `close all` (follow-the-scroll off for the act, restored after), scrolled deep (P28–P32 on the page, by `walk-scroll`), wait 2 s (no landing pending — the story silent), then `expand all` with a burst. READ: does the page's text move VERTICALLY while the column glides (the frames' vertical shift over the 0.2 s), how far, and does it come back. Then `close all` once more with a burst (the letting-go glide). Any vertical drift is a new finding of the glide itself and comes back to the architect before anything is built for it.
 5. **Restore:** the fan style and follow-the-scroll as found; quit; zero instances; the Debug defaults key count; porcelain clean. The imported note stays (dev-store content is the agents').
 
-**Minutes, honestly:** PART 1 (QUIET) ≈ 3 + 1 + 1 + 1 + 4.5 = 10.5, with checks ≈ 13 minutes. PART 2 (the look) ≈ 25 minutes (the import and posture reads ≈ 6, L-PRE ≈ 5, the app swap ≈ 2, L-FIX ≈ 5, L-GLIDE ≈ 5, restore ≈ 2). **Ask 40 minutes; QUIET only for the first ≈ 13.**
+**PART 1 as the coordinator split it (READY):** the FIX product `vx1170-u1-fix` at `ff4a27b95`, the normal host, QUIET — F1, F2, F3 `(TakesSeededEntryLandingTests)` (1), each 2 executed; FG `(TakesRailGlideFirstShowingTests TakesRailGlideTests)` (2), 7 executed; SLICE the 35 types above (35), about 243 executed (expect at least 240) with `TakesFindBoardTests`' 2 known issues. The VX-756 landing suites the ruling names are all inside the slice (named in its row), so they get no separate leg. ≈ 3 + 0.7 + 4.5 = 8.2 minutes of runs, ≈ 11 with checks. PART 2 (after the REVERT build): R1 (1 minute), RG (0.7), then the look (≈ 25).
+
+**Minutes, honestly (the single-window form, superseded by the split):** PART 1 (QUIET) ≈ 3 + 1 + 1 + 1 + 4.5 = 10.5, with checks ≈ 13 minutes. PART 2 (the look) ≈ 25 minutes (the import and posture reads ≈ 6, L-PRE ≈ 5, the app swap ≈ 2, L-FIX ≈ 5, L-GLIDE ≈ 5, restore ≈ 2). **Ask 40 minutes; QUIET only for the first ≈ 13.**
 
 ### FOR THE ORCHESTRATOR
 
