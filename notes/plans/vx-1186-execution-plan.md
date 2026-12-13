@@ -291,6 +291,25 @@ Logs: `.build/vx1186-b1a/rev-{k,d,h}.log` and `rev-{k,d,h}-soak.log` (local, git
 
 **The 18 known issues, by test:** `theGuardBitesOnALockOffTheVaultsDescriptorAndAStaleCopy` (4) and `theResidualCastleAlwaysAskWithOnlyAPassphraseAtTheLobbyHealsAtTheWords` (1) — the baseline's Castle pair (VX-529); `TagPathFoldTermsTests.termsNamingTheRetiredDuplicateReachNothingAfterTheFold` (6) — the dead-term pin, batch 2's (VX-1172); `TagPathFoldSoakTests.randomWeavesLoseNoTagNoWearingAndNoColour` (3) — I4, I5 and I6 held (deliverable 5); `SyncRepairTests.duplicateTagPathsKeepTheEarlierCreated(earlierCopyHasTheSmallerID: false)` (4) — R4 held, batch 1b's. Gone since VX-1151 session 2's count: `TagPathDrainConvergenceTests.aRejectedDeleteHoldsTheRecreationBehindIt`'s (un-armed, green).
 
+##### Hosted suites OWED (exact TYPE names, by grep on this tree; a file can hold several)
+
+The orchestrator runs these at a stage window — an implementer never claims the stage. Why each: `Tag` gained a field, `v1_40` runs on every store the app opens, and the fold's keeper and drain changed.
+
+- **Mac** (`-only-testing:VariorumTests/<Type>`): `TutorialFurnitureFoldTests` (the furniture fold's REAL-SEED guard — named by the brief), `LaunchFurnitureTests`, `SampleLibraryTests`, `EncryptionExplainedSeedTests`, `SampleLibraryDedupeFactsTests`, `LibraryTagListingTests`, `CaptureTagDoorsTests`, `TagSweepTests`, `TagAndFolderTests`, `FreeTypedTagTests`, `VX1157UnusedTagLanesTests`, `MastheadTagsObservationTests`, `BookCardTagsTests`, `LibraryTagFaceTests`, `NoteTagDeclarationTests`.
+- **Phone** (`-only-testing:VariorumMobileTests/<Type>`): `MobileTagManagerTests`, `MobileNoteTagsTests`, `MobileWingTagManagerTests`, `MobileTutorialBookShapeTests`, `MobilePhoneStoreEncryptionTests` (the phone as a migrator of an existing store).
+
+No hosted suite was found that pins the migration list, the trigger set or the index set by name (those pins are the core's `MigrationTests`, `TriggerCoverageTests` and this batch's `TagFoldPointerSchemaTests`).
+
+##### PROVISIONALs
+
+None made: nothing in this batch needed a product decision the design and the rulings do not make. Two implementation readings are recorded where they sit (not product behaviour): `Triggers.swift`'s one home for the cascade text with `v1_core`'s historical text left alone (deliverable 1), and the resolver's hop bound of 32 (deliverable 2).
+
+##### Found outside the batch (reported, never fixed)
+
+1. **Canon that K makes stale, for the closeout's canon pass** (beyond design §4/m13's list, which names SyncSpec §7's `tag.path` line and the Journal keeper's code doc, now corrected): SyncSpec §7's Journal-keeper paragraph says two Journals "converge at apply time on the `tag.path` pattern" — the Journal keeper still keeps the smaller id while the tag keeper now keeps the earlier-created, so the phrase no longer names one pattern.
+2. **Two `LanesTagColorSyncTests` pins reason by id and pass under K by clock coincidence** (`furniturePair` runs B's clock 1,000 s ahead, so A's copy is both the smaller id and the earlier): `theTagPathRepairKeepsTheKeepersColourAndTheDuplicatesDiesWithItsRow` ("keeps the lexically smaller id — A's (AA… < BB…)") and `aColourOnTheLargerIdDuplicateIsLostWithItsRowOnBothDevices` ("the smaller-id keeper"). Their assertions still hold on this tree; their docs are stale. Batch 1b's colour rule flips the second one on purpose (it is VX-1151's pin (h)) and is the natural place to correct both.
+3. **R4 surfaces in a plain two-device scenario under K** (recorded under deliverable 4): the earlier-created copy holding the larger id, both copies worn on the same note → the note wears nothing on both devices. Held as a known issue in `duplicateTagPathsKeepTheEarlierCreated(earlierCopyHasTheSmallerID: false)` for batch 1b's one dedupe rule. With production's random ids this needs no Rule K (session 3a's finding); K only makes it reachable in the harness's prefixed ids.
+
 - **Pins changed on purpose:** `LanesTagColorMigrationTests.aMigratedStoreGainsBothColumnsNullAndNothingElseMoves` now migrates to `v1_39` only (v1_40 moves the tag table's machinery on purpose and has its own pins); `…aFreshStoreAndAMigratedStoreAgree` expects `folded_into` after `color`; `LanesTagColorArtifactTests` — the guard's `folded_here` test, the third `alter`, and the client's added set `{reading.lanes, tag.color, tag.folded_into}` (computed from the migrator, never listed by hand); `theTransactionIsTheTwoColumnsThenTheMarkerAndNothingElse` renamed `theTransactionIsTheColumnsThenTheMarkerAndNothingElse`; `SyncSchemaTests.theLanesAndTagColourColumnsTakeTheirRuledSides` — `folded_into` in `tag`'s plain set.
 
 ## 9. Held for her (the morning bundle — nothing here stops the run)
