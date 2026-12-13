@@ -2,7 +2,7 @@
 
 ## SECOND SESSION (pieces A–F of the plan's "UNIT 1, SECOND SESSION BRIEF"; a fresh implementer, 2026-12-13)
 
-**NOT DONE (first line, kept current):** window 3 part 1 RAN — VX-953's arm green 3 of 3 on the fix and in the slice, the new and the glide pins green — but the 35-suite slice is RED by VX-1293's forced pin, whose known issue was NOT recorded on the fix (cause not shown; part 2 measures it); the REVERT product, the revert's red legs and the look (part 2) not run. Hop 2's cause is not shown.
+**NOT DONE (first line, kept current):** the fix is now the unobserved latch (`1a2366035`, A-1170-16); FIX2 is building and REVERT2 follows; part 2 (part 1 re-run on FIX2, the revert's red legs, the look) has not run — part 1's greens were on the superseded wiring; every green and red for FIX2 is PENDING. Hop 2's cause is not shown.
 
 Evidence classes as below: **MEASURED** · **TRACED** · **READING** · **PENDING**. **Runs I started that are still alive:** none. **The throwaway worktree:** `~/dev/variorum-vx-1170-bisect` removed (`git worktree remove`) after the third build; the probe was placed in its ignored scratchpad only for the length of each build and removed after each (the porcelain empty before and after every build). **Reverts in flight:** none.
 
@@ -16,7 +16,7 @@ Evidence classes as below: **MEASURED** · **TRACED** · **READING** · **PENDIN
 | C | The mechanism on the named commit (the probe on the last good and the first bad tree) | DONE (this commit) — MEASURED at every hop but one (hop 2's cause, NOT SHOWN); below |
 | D | What her hands would see | DONE (this commit) — a READING until the look |
 | E | PROPOSAL | DONE (this commit) — option (1): the board's first projection never glides; waiting for the ruling |
-| F | After the ruling: the fix, its pin, the window, the look | IN PROGRESS — pins `0e2174016`, fix `ff4a27b95`; the revert NAMED (F below); FIX product BUILT; REVERT product after the coordinator's lift; window 3 split in two (part 1 READY); nothing hosted yet |
+| F | After the ruling: the fix, its pin, the window, the look | IN PROGRESS — pins `0e2174016`, fix `ff4a27b95`, the latch `1a2366035` (A-1170-16); part 1 run (on the superseded wiring); FIX2 building, REVERT2 named and next; part 2's plan below |
 
 ### B — the range and the bracket (TRACED, `git log`)
 
@@ -193,6 +193,31 @@ Zero instances at every leg's start and end; zero `Variorum-*.ips`; no Problem R
 | SLICE | "✘ Test run with 243 tests in 35 suites failed after 203.525 seconds with 2 issues (including 1 known issue)." | 243 / ≥ 240 — RED | **failing: `TakesFindBoardTests.commandFRightAfterTheLandingsSecondCorrectionMisroutesTheFieldsFocus(_:)` rep 1 — "Known issue was not recorded" (`TakesFindBoardTests.swift:865`): every premise of its forced order held and the find FIELD took the keyboard, so VX-1293's wrapped expectation passed and its non-intermittent known-issue wrap failed.** Known issue recorded: `escWithNoBuiltPaneForTheRingIsANamedBoundary()` (VX-1293's other mark, `:685`, "Expectation failed: ringHoldsIt") | VX-953's arm green inside the slice (no other failure) |
 
 **VX-953: GREEN on the fix — the arm alone 3 of 3 (10–12 and 9 aims, no hop), inside the slice too.** **NEW, NOT EXPLAINED (a READING until measured):** the forced VX-1293 pin's misroute did NOT reproduce on the fix (1 rep; 25 of 25 forced cases on four trees before, `inv-vx-701.md` §9). Its fixture (`TakesFindBoardTests.withSession`: 60 blocks, no takes, no fan style set) never engages the rail, so the glide's rule cannot reach it; what the fix DOES change there is one more board update — the `@State` `noteShownBefore` flipping in the `onChange` after the first projection, which re-evaluates the board's body once, early in every mount. Whether that update changes the forced order's outcome, or this was the race going the other way once, is not shown. PART 2 can tell them apart: the REVERT product carries the same `@State` flip without the rule, so `TakesFindBoardTests` on the revert (and the fix again, repeated with `TEST_RUNNER_VARIORUM_TAKES_FIND_RACE_REPS`) answers it; if the flip is the cause, the latch becomes a non-observed holder so the board renders exactly as before (the same two files).
+
+### F, CONTINUED — THE LATCH (A-1170-16) AND PART 2'S PLAN
+
+**As built now:** `1a2366035` — the first-showing fact is a `@MainActor final class FirstShowingLatch { var before = false }` (`TakesRailGlide.swift`), held by the board as `@State private var noteShown = FirstShowingLatch()` (a reference box, never observable), set in the same `.onChange(of: model.loaded, initial: true)` action and read in `articleColumn` (`firstShowing: !noteShown.before`). Setting it schedules no update; every engagement change arrives with an update of its own, which reads it fresh. Same two files; the rule, its one line and the pins as `0e2174016`/`ff4a27b95`. The superseded wiring's products: the first `vx1170-u1-fix` (part 1 ran on it) deleted; its first REVERT build (started 06:15:32, the old wiring) STOPPED by its own PIDs at about 06:16 before the ruling arrived, the working tree restored (`git restore --staged --worktree`, `git diff` empty) and its partial folder deleted.
+
+**THE BEHAVIOURAL REVERT, named before it starts:** REVERT2 is built from the branch tip (code = `1a2366035`) with the rule's one line returned to always-glide — `firstShowing ? nil : animation(reduceMotion: reduceMotion)` written back to `animation(reduceMotion: reduceMotion)` in `App/Variorum/Variorum/Features/Takes/TakesRailGlide.swift`, the latch kept, tests untouched — into a fresh `DerivedData/vx1170-u1-revert2`, then restored with `git restore --staged --worktree App/Variorum/Variorum/Features/Takes/TakesRailGlide.swift` and `git diff` checked empty. Its Debug app is the PRE-FIX app for the look: with the latch unobserved, its board's updates are the tip's own and the glide fires at the first showing exactly as on the tip.
+
+| Product | Tree | Folder | State |
+|---|---|---|---|
+| FIX2 | `1a2366035` | `App/Variorum/DerivedData/vx1170-u1-fix2` (its `Debug/Variorum.app` = the FIX app) | BUILDING (06:16:47) |
+| REVERT2 | `1a2366035` + the one-line revert above | `App/Variorum/DerivedData/vx1170-u1-revert2` (its `Debug/Variorum.app` = the PRE-FIX app) | after FIX2 |
+
+**PART 2's WINDOW PLAN (the coordinator's order and A-1170-16).** Preconditions and the runner as part 1 (`probes/u1-leg.zsh.txt`, folder `DerivedData/vx1170-u1-w4-window/`); red logs to `~/dev/variorum/App/Variorum/DerivedData/vx1170-evidence/`. **QUIET legs first:**
+
+| Leg | Product | TYPE array (count) · knobs · host | `--expect-at-least` | Predicted | Minutes |
+|---|---|---|---|---|---|
+| F1 · F2 · F3 | FIX2 | `(TakesSeededEntryLandingTests)` (1) · none · normal | 2 | each "✔ Test run with 2 tests in 1 suite passed …"; the two margin-grid cases at about 9–12 aims, no hop | 3 |
+| FG | FIX2 | `(TakesRailGlideFirstShowingTests TakesRailGlideTests)` (2) | 7 | "✔ Test run with 7 tests in 2 suites passed …" | 0.5 |
+| SLICE | FIX2 | the 35 Takes types (35; the source and the array as part 1's) | 240 | back at main's reading: "Test run with 243 tests in 35 suites passed … with 2 known issues" — `TakesFindBoardTests`' TWO VX-1293 marks recorded (`escWithNoBuiltPaneForTheRingIsANamedBoundary()` and the forced `commandFRightAfterTheLandingsSecondCorrectionMisroutesTheFieldsFocus(_:)`), nothing failing, VX-953's arm green. If the forced test still does not misroute, it is recorded and handed to unit 2, not chased (A-1170-16) | 4.5 |
+| R1 | REVERT2 | `(TakesSeededEntryLandingTests)` (1) | 2 | "✘ … failed …" — RED by `theWalksNoteLandsOnceAndStays(_:)` case `w2MarginGridP25toP35` (27 aims, 1 hop); `w2MarginGridP23toP33` red most times | 1 |
+| RG | REVERT2 | `(TakesRailGlideFirstShowingTests TakesRailGlideTests)` (2) | 7 | "✘ … 7 tests in 2 suites failed …" — RED by `theGlideRunsOnlyOnANoteTheBoardAlreadyShows()` (its first expectation) and `aNotesFirstShowingDrawsTheColumnAtItsPlaceAndHerOwnFanStillGlides()` (the two first-showing `peak == 0`); its later halves and `TakesRailGlideTests`' five green | 0.5 |
+
+**Then "SEAM — part 1 ended at <time>" to the coordinator, and straight on: THE LOOK (not quiet).** The steps as written above under "PART 2 — THE LOOK" (the PRE-FIX app = REVERT2's, the FIX app = FIX2's; the note `.walkshots-vx1170/import/vx1170-landing-walk.md` — the arm's own note, imported once; captures and the apps' stderr logs to the gitignored `.walkshots-vx1170/`): L-PRE (the return P25 → Write → P35 → Takes on the pre-fix app, the burst and the app's landing story), L-FIX (the same return, both directions, on the fix app), L-GLIDE (on the fix app, no landing pending: `close all`, scrolled deep, `expand all` and then `close all`, each with a burst read for vertical drift), restore.
+
+**Minutes:** QUIET ≈ 3 + 0.5 + 4.5 + 1 + 0.5 = 9.5 runs, ≈ 12 with checks. The look ≈ 25 (not quiet). Ask 40.
 
 ### FOR THE ORCHESTRATOR
 
