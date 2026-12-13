@@ -658,7 +658,7 @@ The closer's record is accepted. Checked, not trusted: the tree clean at `7baea1
 |---|---|---|
 | R | Required reading (the brief's list, in full) | DONE |
 | 1 | The SWEEP TABLE (every site, every verdict PENDING first, then flipped) | IN-PROGRESS — committed with every verdict PENDING (S1–S66, F1–F5); flipped as each class lands |
-| 2 | The core entry points beside the resolver (a rule through the resolver in one call; a batch of stored ids → live roots); `RuleGrammar`'s doc sentence | NOT-STARTED |
+| 2 | The core entry points beside the resolver (a rule through the resolver in one call; a batch of stored ids → live roots); `RuleGrammar`'s doc sentence | DONE (this commit) — `Queries.liveRootIDs`, `ruleReadThroughFolds`, `storedRule`, `storedLanes`, `tagIDsReadThroughFolds`, `foldedTagSurvivors` in `Queries/TagFoldResolution.swift`; `TagFoldReadThroughTests` 7 green with the resolver's 9 ("Test run with 16 tests in 2 suites passed after 0.103 seconds."), the cost pin among them |
 | 3 | The sites, class by class, each with its pins | NOT-STARTED |
 | 4 | The Index's one bounded hunk (`BookIndexGrouping.swift`), its pin in that file's hosted suite (OWED) | NOT-STARTED |
 | 5 | The pins: `TagPathFoldTermsTests` un-armed and widened | NOT-STARTED |
