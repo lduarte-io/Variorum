@@ -96,6 +96,16 @@ struct TakesFindBar: View {
             currentOffScope: find.currentMatch.map { !$0.onShownTake } ?? false)
     }
 
+    // MARK: - The field's one more ask
+
+    /// How often the bar looks whether its field took the keyboard, and how
+    /// many looks it makes; the one re-ask comes no earlier than the second
+    /// look, after the first request has been carried out.
+    static let lookInterval: Duration = .milliseconds(40)
+    static let looks = 8
+    /// The whole check's length — a pin staging her click waits past it.
+    static var askAgainBound: Duration { lookInterval * looks }
+
     // MARK: - The bar's words (registry-sourced where the registry speaks)
 
     static var nextHelp: String {

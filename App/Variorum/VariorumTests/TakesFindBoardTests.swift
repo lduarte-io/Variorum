@@ -550,16 +550,15 @@ struct TakesFindBoardTests {
         }
     }
 
-    /// **⌘F after the entry landing has ENDED: the field took the keyboard, or
-    /// the traced misroute and nothing else.** In an active app the bar's one
-    /// focus request can still be carried out against a READ pane when the
+    /// **⌘F after the entry landing has ENDED: the field took the keyboard.**
+    /// The bar's focus request can be carried out against a READ pane when the
     /// update that inserts the bar also re-lays out the column (measured after
-    /// the landing's end: `notes/plans/vx-1260/unit-3-active-host.md`).
-    /// That state — a READ pane holding the keyboard, no live pane and never
-    /// the field's editor since ⌘F — records VX-1293's known issue and ends
-    /// the pin there (`false`); any other state without the field fails by
-    /// name. Shared with any staging that must read the very lines the pin
-    /// runs.
+    /// the landing's end: `notes/plans/vx-1260/unit-3-active-host.md`); the
+    /// bar then asks once more. Without the field, the traced misroute — a
+    /// READ pane holding the keyboard, no live pane and never the field's
+    /// editor since ⌘F — fails plainly and ends the pin there (`false`); any
+    /// other state fails by name as a third state. Shared with any staging
+    /// that must read the very lines the pin runs.
     func expectTheFieldTookTheKeyboardOrTheTracedMisroute(
         fieldTook: Bool, holder: KeyboardHolder, movesSinceCommandF moves: [KeyboardHolder],
         sourceLocation: SourceLocation = #_sourceLocation
@@ -572,15 +571,7 @@ struct TakesFindBoardTests {
             (a READ pane holding it, no live pane and never the field's editor since ⌘F) — a third state: \(facts)
             """, sourceLocation: sourceLocation)
         if misrouted {
-            // Not intermittent: this branch runs only when the field did not
-            // take the keyboard, so the expectation inside always fails here —
-            // the misroute's intermittency is whether the branch runs at all.
-            withKnownIssue(
-                "VX-1293: SwiftUI's focus bridge carried the bar's one focus request out against a READ pane after the landing had ended",
-                sourceLocation: sourceLocation
-            ) {
-                #expect(fieldTook, "the find field took the keyboard after ⌘F — \(facts)", sourceLocation: sourceLocation)
-            }
+            #expect(fieldTook, "the find field took the keyboard after ⌘F — \(facts)", sourceLocation: sourceLocation)
         }
         return false
     }
@@ -601,10 +592,9 @@ struct TakesFindBoardTests {
     /// scroll view).
     ///
     /// ⌘F waits for the entry landing to END. Pressed inside it, ⌘F meets the
-    /// landing's corrections on the wall clock, and the bar's focus can be
-    /// misrouted — that race and ⌘F ending a pending landing are the next
-    /// pin's, which forces them. After the end the misroute can still happen in
-    /// an active app; the pin then records it and ends
+    /// landing's corrections on the wall clock — that race and ⌘F ending a
+    /// pending landing are the next pin's, which forces them. The field must
+    /// take the keyboard here; a READ pane holding it instead fails plainly
     /// (`expectTheFieldTookTheKeyboardOrTheTracedMisroute`).
     @Test func escWithNoBuiltPaneForTheRingIsANamedBoundary() async throws {
         try await withSession(blocks: 60) { session, fixture, db, mount in
@@ -697,12 +687,12 @@ struct TakesFindBoardTests {
     }()
 
     /// **⌘F right after the entry landing's second correction has re-laid out
-    /// the column: the bar's field never gets the keyboard** — the race ⌘F
+    /// the column: the bar's field still gets the keyboard** — the race ⌘F
     /// pressed inside the pending landing can meet, hit on purpose (the trace:
-    /// `notes/plans/vx-1233/inv-vx-701.md` §9). The bar asks for its field's
-    /// focus ONCE, as it appears; in the update that inserts it, SwiftUI's
-    /// focus bridge carries that request out against a READ pane instead,
-    /// and nothing asks again.
+    /// `notes/plans/vx-1233/inv-vx-701.md` §9; the name keeps the race it
+    /// forces). In the update that inserts the bar, SwiftUI's focus bridge
+    /// carries the bar's focus request out against a READ pane; the bar,
+    /// finding its field without the keyboard, asks once more.
     ///
     /// The order is reached by construction, never by a delay: the showing-2
     /// board is mounted bare so this poll owns every turn; a correction is
@@ -715,13 +705,11 @@ struct TakesFindBoardTests {
     /// not hold is red, never a pass.
     ///
     /// Plain: ⌘F inside the pending landing ends it (the bar's viewport arm),
-    /// the bar is on screen with its field attached, and the state is the
-    /// traced misroute and nothing else — a READ pane holds the keyboard, no
-    /// pane claim moved it (a claim only ever takes it into a LIVE pane), and
-    /// the field never held it. The known issue wraps only "the field took
-    /// the keyboard"; it is not intermittent, so the day the bar's focus is
-    /// fixed it stops being recorded and this pin fails — that fix's
-    /// red-on-old, unwrapped by its fixer.
+    /// the bar is on screen with its field attached, the state is the field
+    /// holding the keyboard or the traced misroute and nothing else — a READ
+    /// pane holding it, no pane claim on the way (a claim only ever takes it
+    /// into a LIVE pane), the field never holding it — and then the field
+    /// holds the keyboard, the model told.
     @Test(arguments: TakesFindBoardTests.raceReps)
     func commandFRightAfterTheLandingsSecondCorrectionMisroutesTheFieldsFocus(_ rep: Int) async throws {
         try await withSession(blocks: 60) { session, fixture, db, mount in
@@ -842,6 +830,11 @@ struct TakesFindBoardTests {
                 guard self.findField(in: hosting)?.window === window else { return false }
                 return describe(window.firstResponder).isReadPane || fieldTookTheKeyboard()
             }
+            // A read pane holding it is the misroute, which the bar answers by
+            // asking once more: wait for that ask's outcome under the same bound.
+            if resolved, !fieldTookTheKeyboard() {
+                _ = await settle(window, hosting, within: Self.eventBound) { fieldTookTheKeyboard() }
+            }
             let holder = describe(window.firstResponder)
             let appKey = NSApp.keyWindow.map { $0 === window ? "this window" : "another window" } ?? "none"
             let facts = """
@@ -862,11 +855,228 @@ struct TakesFindBoardTests {
                 a third state: neither the field holding the keyboard nor the traced misroute (a READ \
                 pane holding it, no pane claim on the way, the field never holding it) — \(facts)
                 """)
-            withKnownIssue(
-                "VX-1293: SwiftUI's focus bridge carries the bar's one focus request out against a READ pane when ⌘F follows the landing's late correction"
-            ) {
-                #expect(held, "the find field took the keyboard — \(facts)")
+            #expect(held, "the find field took the keyboard — \(facts)")
+        }
+    }
+
+    // MARK: - The bar asks once more, and only while she has not clicked (A-1170-17)
+
+    /// Showing 2 of the forced test's round trip, mounted bare and driven to
+    /// its order — the second correction decided, the column's re-estimate
+    /// after it — with the forced test's premises plain. The caller presses ⌘F
+    /// with no await after this returns.
+    private func reachTheForcedOrder(
+        session: AppSession, fixture: Fixture, db: AppDatabase,
+        mount: @MainActor (TakesViewModel) async -> (NSWindow, NSHostingView<TakesBoardView>)
+    ) async throws -> (TakesViewModel, NSWindow, NSHostingView<TakesBoardView>) {
+        let target = fixture.blocks[39]
+        let first = try await landingModel(session: session, fixture: fixture, db: db)
+        try await showTheEntryThenLeaveAtTheTop(first, target: target, mount: mount)
+        let model = try await landingModel(session: session, fixture: fixture, db: db)
+        try #require(model.articleLanding != nil, "premise: the entry landing is pending at the mount")
+        let (window, hosting) = bareMount(model, session: session, postID: fixture.postID)
+        let pollBound = Date().addingTimeInterval(Self.eventBound)
+        var reached = false
+        poll: while Date() < pollBound {
+            hosting.layoutSubtreeIfNeeded()
+            window.layoutIfNeeded()
+            window.displayIfNeeded()
+            pump(0.02)
+            let turnEnds = Date().addingTimeInterval(0.02)
+            while Date() < turnEnds {
+                try? await Task.sleep(for: .milliseconds(1))
+                if model.articleLandingCorrections >= 2 { reached = true; break poll }
+                if model.articleLanding == nil { break poll }
             }
+        }
+        try #require(reached, "premise: the entry landing made a second correction")
+        var forcedPasses = 0
+        while !reEstimatedAfterSecondCorrection(model), forcedPasses < 3 {
+            forcedPasses += 1
+            hosting.layoutSubtreeIfNeeded()
+            window.layoutIfNeeded()
+            window.displayIfNeeded()
+        }
+        #expect(reEstimatedAfterSecondCorrection(model), "premise: the column re-estimated after the second correction")
+        #expect(model.articleLanding != nil, "premise: the landing is pending at ⌘F")
+        let p40 = pane(target.variant, in: hosting)
+        #expect(p40.map { $0.isEditable && window.firstResponder === $0 } ?? false,
+                "premise: block 40's pane is live and holds the keyboard at ⌘F")
+        return (model, window, hosting)
+    }
+
+    /// The bar's whole check, in seconds — a pin staging her click waits past it.
+    nonisolated private static var barCheckSeconds: Double {
+        let parts = TakesFindBar.askAgainBound.components
+        return Double(parts.seconds) + Double(parts.attoseconds) / 1e18
+    }
+
+    /// The window's first responder is the find field's editor and the model
+    /// was told.
+    private func fieldHolds(_ model: TakesViewModel, _ window: NSWindow, _ hosting: NSView, _ blocks: [(block: String, variant: String)]) -> Bool {
+        model.find.fieldHoldsKeyboard
+            && keyboardHolder(window.firstResponder, in: window, hosting: hosting, blocks: blocks) == .findField
+    }
+
+    /// **After the landing has ENDED, ⌘F in the turn the window narrows: the
+    /// field takes the keyboard.** Narrowing re-lays every row of the column
+    /// in the very update that inserts the bar, and SwiftUI's focus bridge
+    /// carries the bar's request out against a READ pane (or against
+    /// nothing) — the after-the-end order of the misroute, reached by
+    /// construction with no load and no landing.
+    @Test func commandFInTheTurnTheWindowNarrowsGivesTheFieldTheKeyboard() async throws {
+        try await withSession(blocks: 60) { session, fixture, db, mount in
+            let router = session.commandRouter
+            let target = fixture.blocks[39]
+            let token = enterOn(target, router, fixture.postID)
+            defer {
+                router.unregisterDetail(token)
+                router.forgetCurrentBlock(for: fixture.postID)
+            }
+            let first = try await landingModel(session: session, fixture: fixture, db: db)
+            try await showTheEntryThenLeaveAtTheTop(first, target: target, mount: mount)
+            let model = try await landingModel(session: session, fixture: fixture, db: db)
+            let (window, hosting) = await mount(model)
+            let ended = await settle(window, hosting, within: Self.eventBound) { model.articleLanding == nil }
+            try #require(ended, "premise: the entry landing ended before ⌘F")
+            for _ in 0..<4 { await settle(window, hosting, until: { false }, maxTurns: 1) }
+            #expect(window.frame.width > 700, "premise: the window starts wider than the article's measure")
+            let trail = ResponderTrail(window) { self.keyboardHolder($0, in: window, hosting: hosting, blocks: fixture.blocks) }
+            defer { trail.stop() }
+            window.setContentSize(NSSize(width: 640, height: 700))
+            model.find.open()
+            let took = await settle(window, hosting, within: Self.eventBound) {
+                self.fieldHolds(model, window, hosting, fixture.blocks)
+            }
+            #expect(took, """
+                ⌘F in the turn the window narrowed: the find field took the keyboard — it is \
+                \(keyboardHolder(window.firstResponder, in: window, hosting: hosting, blocks: fixture.blocks)); \
+                its moves since ⌘F: \(trail.moves)
+                """)
+        }
+    }
+
+    /// **Her click after ⌘F keeps the keyboard where she clicked.** In the
+    /// forced order the bar's request lands on a READ pane; before the bar's
+    /// one more ask she clicks block 38's take — a real mouse-down and
+    /// mouse-up through the app — and when the bar's check is over the
+    /// keyboard is in that take, never taken back to the field.
+    @Test func herClickAfterCommandFKeepsTheKeyboardWhereSheClicked() async throws {
+        try await withSession(blocks: 60) { session, fixture, db, mount in
+            let router = session.commandRouter
+            let token = enterOn(fixture.blocks[39], router, fixture.postID)
+            defer {
+                router.unregisterDetail(token)
+                router.forgetCurrentBlock(for: fixture.postID)
+            }
+            let (model, window, hosting) = try await reachTheForcedOrder(
+                session: session, fixture: fixture, db: db, mount: mount)
+            defer {
+                window.orderOut(nil)
+                window.close()
+            }
+            let clicked = fixture.blocks[37].variant
+            let pane38 = try #require(pane(clicked, in: hosting), "premise: block 38's row is built")
+            model.find.open()
+            // The update that inserts the bar carries its request out; the
+            // bar's check starts on the next turn.
+            hosting.layoutSubtreeIfNeeded()
+            window.layoutIfNeeded()
+            window.displayIfNeeded()
+            await Task.yield()
+            // Her click, before the bar's first look: a mouse-down and its
+            // mouse-up queued to the app, which dispatches them at the next turn.
+            let point = pane38.convert(NSPoint(x: 30, y: 10), to: nil)
+            let stamp = ProcessInfo.processInfo.systemUptime
+            let down = try #require(NSEvent.mouseEvent(
+                with: .leftMouseDown, location: point, modifierFlags: [], timestamp: stamp,
+                windowNumber: window.windowNumber, context: nil, eventNumber: 1, clickCount: 1, pressure: 1))
+            let up = try #require(NSEvent.mouseEvent(
+                with: .leftMouseUp, location: point, modifierFlags: [], timestamp: stamp + 0.05,
+                windowNumber: window.windowNumber, context: nil, eventNumber: 2, clickCount: 1, pressure: 0))
+            NSApp.postEvent(down, atStart: false)
+            NSApp.postEvent(up, atStart: false)
+            // Past the bar's whole check, by the wall clock.
+            let checkOver = Date().addingTimeInterval(Self.barCheckSeconds + 0.4)
+            _ = await settle(window, hosting, within: Self.eventBound) { Date() > checkOver }
+            let holder = keyboardHolder(window.firstResponder, in: window, hosting: hosting, blocks: fixture.blocks)
+            #expect(holder == .livePane(block: 38) || holder == .readPane(block: 38), """
+                her click put the keyboard in block 38's take and it stayed there — it is \(holder)
+                """)
+            #expect(!fieldHolds(model, window, hosting, fixture.blocks),
+                    "the bar never took the keyboard back from her click — it is \(holder)")
+        }
+    }
+
+    /// **A key she types before the bar's one more ask does not cancel it.**
+    /// In the forced order the request lands on a READ pane; a character key
+    /// then goes to that pane and nowhere (a read pane takes no text) — and
+    /// the bar still asks once more, so the field takes the keyboard.
+    @Test func aKeyTypedBeforeTheAskAgainDoesNotCancelIt() async throws {
+        try await withSession(blocks: 60) { session, fixture, db, mount in
+            let router = session.commandRouter
+            let token = enterOn(fixture.blocks[39], router, fixture.postID)
+            defer {
+                router.unregisterDetail(token)
+                router.forgetCurrentBlock(for: fixture.postID)
+            }
+            let (model, window, hosting) = try await reachTheForcedOrder(
+                session: session, fixture: fixture, db: db, mount: mount)
+            defer {
+                window.orderOut(nil)
+                window.close()
+            }
+            model.find.open()
+            // The update that inserts the bar carries its request out.
+            hosting.layoutSubtreeIfNeeded()
+            window.layoutIfNeeded()
+            window.displayIfNeeded()
+            let before = keyboardHolder(window.firstResponder, in: window, hosting: hosting, blocks: fixture.blocks)
+            let key = try #require(NSEvent.keyEvent(
+                with: .keyDown, location: .zero, modifierFlags: [],
+                timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: window.windowNumber,
+                context: nil, characters: "k", charactersIgnoringModifiers: "k", isARepeat: false, keyCode: 40))
+            NSApp.postEvent(key, atStart: false)
+            let took = await settle(window, hosting, within: Self.eventBound) {
+                self.fieldHolds(model, window, hosting, fixture.blocks)
+            }
+            #expect(took, """
+                a key typed before the bar's one more ask did not cancel it: the field took the \
+                keyboard — it is \(keyboardHolder(window.firstResponder, in: window, hosting: hosting, blocks: fixture.blocks)) \
+                (at the key: \(before))
+                """)
+        }
+    }
+
+    /// **A second ⌘F with the bar up asks again** — her click took the
+    /// keyboard to a take once the bar's own check was over; ⌘F through the
+    /// router brings it back to the field.
+    @Test func aSecondCommandFWithTheBarUpAsksAgain() async throws {
+        try await withSession(blocks: 12) { session, fixture, db, mount in
+            let router = session.commandRouter
+            let token = enterOn(fixture.blocks[0], router, fixture.postID)
+            defer {
+                router.unregisterDetail(token)
+                router.forgetCurrentBlock(for: fixture.postID)
+            }
+            let model = try await landingModel(session: session, fixture: fixture, db: db)
+            let (window, hosting) = await mount(model)
+            #expect(router.dispatch(.find(.show)), "the board handles ⌘F")
+            let took = await settle(window, hosting, within: Self.eventBound) {
+                self.fieldHolds(model, window, hosting, fixture.blocks)
+            }
+            #expect(took, "precondition: the first ⌘F gave the field the keyboard")
+            let checkOver = Date().addingTimeInterval(Self.barCheckSeconds + 0.4)
+            _ = await settle(window, hosting, within: Self.eventBound) { Date() > checkOver }
+            let start = try #require(pane(fixture.blocks[0].variant, in: hosting))
+            window.makeFirstResponder(start)
+            let left = await settle(window, hosting, within: Self.eventBound) { !model.find.fieldHoldsKeyboard }
+            #expect(left, "precondition: the keyboard is the board's")
+            #expect(router.dispatch(.find(.show)), "the board handles the second ⌘F")
+            let again = await settle(window, hosting, within: Self.eventBound) {
+                self.fieldHolds(model, window, hosting, fixture.blocks)
+            }
+            #expect(again, "a second ⌘F with the bar up gave the field the keyboard again")
         }
     }
 
