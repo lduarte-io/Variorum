@@ -615,7 +615,7 @@ On `aa1b3a840` (`SWT_EXPERIMENTAL_MAXIMUM_PARALLELIZATION_WIDTH=24 swift test --
 - `theGuardBitesOnALockOffTheVaultsDescriptorAndAStaleCopy` (4) and `theResidualCastleAlwaysAskWithOnlyAPassphraseAtTheLobbyHealsAtTheWords` (1) — the baseline's Castle pair;
 - `TagPathFoldTermsTests.termsNamingTheRetiredDuplicateReachNothingAfterTheFold` (6) — batch 2's;
 - `LostReplyChangeTests.aColourLaidOnATagWhoseUploadReplyWasLostSurvivesTheNextSync` (4) and `aTitleSetOnANoteWhoseUploadReplyWasLostSurvivesTheNextSync` (4) — VX-1334's, this batch's (deliverable 2).
-Against batch 1b's count (4,609 / 641, 11 known issues): +5 tests (the four AR-5 pin cases and nothing else new in the core target but the VX-1334 suite's two — `herDeleteOfTheRivalLeavesTheNewerTagWithNoColourOfIt` counts once, as Swift Testing counts a parameterized test), +1 suite (`LostReplyChangeTests`), +8 known issues (VX-1334's). The randomized test runs in the package on its default seeds, green with no known issue. `PurgeSweepTeardownTests` alone: **PENDING** — QUIET came on as the run above was in flight.
+Against batch 1b's count (4,609 / 641, 11 known issues): +5 tests (the three AR-5 pins — Swift Testing counts the parameterized `herDeleteOfTheRivalLeavesTheNewerTagWithNoColourOfIt` once — and the two VX-1334 pins), +1 suite (`LostReplyChangeTests`), +8 known issues (VX-1334's). The randomized test runs in the package on its default seeds, green with no known issue. `PurgeSweepTeardownTests` alone: **PENDING** — QUIET came on as the run above was in flight.
 
 ##### Deliverable 6 — the app test builds
 
