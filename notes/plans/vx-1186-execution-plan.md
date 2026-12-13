@@ -839,6 +839,31 @@ The record is accepted. Checked, not trusted: thirteen commits `f07007043`…`e0
 - **The five face lines (F1–F5) are outside this run's fence and are ASKED of dec11** as bounded hunks or vx-1232 riders (F4 first: `RuleEditor.swift`'s `liveTagIDs` drops a retired entry from the tagging list on ANY save of the sheet — a stored list being rewritten, R-1186-2's bar, not display). Until the answer they stand as reported, not made.
 - **Found outside, dispositioned:** (1) batch 1b's E31 pin doc calls its road by a stale name — the closeout's final comment pass corrects it in place; (2) the unused sweep not reading through folds is VX-1323's, already in design §12 and the FOR A LATER READER notes; (3) `ruleTagPaths` listing one survivor twice for a rule naming both copies — cosmetic, tickets at closeout (Low); (4) `GatheringMint.needsStar` treating the copies as distinct — grammar-only by design, recorded.
 
+#### BATCH 3 RECORD
+
+**NOT DONE (first, by contract): PENDING — written at the close.** The brief is `notes/plans/vx-1186/batch-3-brief.md`.
+
+*The implementer's working record (`opus-implementer`, xhigh). Opened before any code. **A QUIET window was ON at hand-off** (another effort's test window): reading and typing only, no `swift build`, `swift test` or `xcodebuild` until the orchestrator lifts it.*
+
+**LIVE STATUS** (no revert is in flight; no run is in flight)
+
+| # | Piece | Status |
+|---|---|---|
+| R | Required reading (the brief's list, in full) | DONE |
+| A1 | Unit A — the premise re-checked: nothing reads a tag's `created_at` but K, the drain's order and (unit C) the heal's test | NOT-STARTED |
+| A2 | Unit A — the reserved tag minted on the live clock (outside `underClock`); the seeder's comment corrected | NOT-STARTED |
+| A3 | Unit A — the pins: the seed's stamps; the account's older copy keeps against a fresh install's smaller-id copy (two-client fake server); red-on-old by revert | NOT-STARTED |
+| A4 | Unit A — `build-for-testing` for `Variorum` and `VariorumMobile`; the hosted suites OWED by type name | NOT-STARTED |
+| B | Unit B — the Prince confirm pin: two real seeds converged through the fake server; the verdict and its trace (nothing fixed) | NOT-STARTED |
+| C1 | Unit C — migration `v1_41_heal_past_tag_folds` (its own commit) | NOT-STARTED |
+| C2 | Unit C — E33: five must-not-heal pins and the one must-heal pin | NOT-STARTED |
+| C3 | Unit C — B2, the loop broken by rank; E27's second half | NOT-STARTED |
+| C4 | Unit C — red-on-old by revert for the four tests and B2 | NOT-STARTED |
+| C5 | The randomized test, default seeds and 1–1000, no known issue | NOT-STARTED |
+| C6 | The whole core package | NOT-STARTED |
+| C7 | `build-for-testing` for both apps (the migration reaches both); the hosted suites OWED | NOT-STARTED |
+| C8 | Canon DRAFTS and the residual ticket's text | NOT-STARTED |
+
 ## 9. Held for her (the morning bundle — nothing here stops the run)
 
 1. **The cascade trigger gains one condition** (design D-3): a tag row that carries a fold pointer does not cascade to its applications. It is the one trigger change in the run, made so that "a retirement never takes anything with it" holds on every road by construction. PROVISIONAL until she has seen it; the alternative is in the design.
