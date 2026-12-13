@@ -557,7 +557,7 @@ The implementer's record is accepted. Checked, not trusted: the tree clean at `8
 
 #### BATCH 1c RECORD
 
-**NOT DONE (first, by contract): the batch has just opened — every deliverable below is PENDING.**
+**NOT DONE (first, by contract): deliverable 1's red-on-old reverts and deliverables 2–6 are PENDING.**
 
 *The implementer's working record (`opus-implementer`, xhigh). Opened before any code. No QUIET window was on at hand-off.*
 
@@ -565,13 +565,26 @@ The implementer's record is accepted. Checked, not trusted: the tree clean at `8
 
 | # | Deliverable | Status |
 |---|---|---|
-| R | Required reading (the brief's list, in full) | IN-PROGRESS |
-| 1 | AR-5: B1's provisional retirement runs no colour rule; pins for both arms; red-on-old by revert | PENDING |
+| R | Required reading (the brief's list, in full) | DONE |
+| 1 | AR-5: B1's provisional retirement runs no colour rule; pins for both arms; red-on-old by revert | IN-PROGRESS — the fix and the pins committed (this commit), red on the pre-fix tree, green with the fix; the red-on-old reverts by revert are next (PENDING) |
 | 2 | AR-3: the VX-1334 pins in their own file (the tag-colour road; the confirm pin for a note's title), held as known issues naming VX-1334 | PENDING |
 | 3 | AR-2: I5's exclusion in the oracle, its ORACLE doc, its coverage count; teeth shown with rule 1 reverted | PENDING |
 | 4 | THE BAR: default seeds, then 1–1000, every invariant green, no `withKnownIssue` in the file | PENDING |
 | 5 | The whole core package | PENDING |
 | 6 | `build-for-testing` for both apps, only if a `Sources/` line beyond deliverable 1 changed since `88a127cbf` | PENDING |
+
+##### Deliverable 1 — AR-5, as built
+
+- **What "no colour rule" had to mean, traced first.** B1 fires on every pull whose batch carries a live tag ahead of its live local rival's dead row at a version above the local one — and that is not only the old-fold road: it is also the ordinary E25 road (`TagFoldColourTests.aColourSetOnTheCopyAfterItsRetirementElsewhereIsCarried` goes through B1 — A's retirement of B's copy reaches B in the same batch as A's keeper, above B's local version). There, her UNPUSHED colour on the copy was saved only by B1's at-once carry: the copy's own retired row (colour NULL) then merges over the provisional row dead-on-dead, server-wins whole. So "B1 runs no colour rule" read alone loses that colour — measured: with the skip built and no ride, `aColourSetOnTheCopyAfterItsRetirementElsewhereIsCarried` (2 issues), `aClearingOfTheSurvivorAfterTheCarryStands` (1) and the new dirty-arm pin (4) went RED, "Test run with 10 tests in 2 suites failed … with 9 issues." The ruling's own words carry the answer: "the rival's own arriving row decides. If it arrives retired, the settle carries its colour" — so the row's merge must keep her colour as W5 already does for a live, dirty copy meeting its retired server row.
+- **Built** (three hunks): `TouchedRows.provisionalTagIDs` (`Sync/Repairs.swift`) — the rivals B1 retired in this transaction, inserted by B1. **The colour rules** (`settleClassColour`, `Sync/TagFold.swift`) skip such a member — neither carried from nor spent — until its own row has landed (`landedTagIDs`); this covers B1's at-once settle and the post-batch pass (a rival whose row is past a stall stays skipped for the whole transaction). **W5's ride** (`Sync/Merge.swift`) counts a provisional rival as the live row it was, so when its own RETIRED row merges, her non-NULL dirty colour rides it (colour the only divergence) and the post-batch settle carries it; its own DELETE row has no pointer, so nothing rides and the incoming tag takes nothing.
+- **Pins** (`TagFoldB1Tests`, `Tests/VariorumCoreTests/TagFoldWriteSideTests.swift`; each asserts B1's conditions off the server first — the incoming tag's seq below the rival's dead row, that row above C's local version):
+  - `aRivalArrivingRetiredHasHerUnpushedColourCarriedOnceItsRowLands` — the retired arm, her colour unpushed: C colours its copy not knowing E folded it into E's earlier copy; after C's pull the survivor wears moss and is enqueued; converged: the survivor moss, the copy spent, both devices. (Green on the pre-fix tree — the at-once carry; RED with the skip and no ride, above. A guard that the fix keeps her colour.)
+  - `herClearingOfTheCopyBeforeAFoldElsewhereStandsWhenTheRetirementArrives` — the retired arm, a clean copy holding a stale colour: C holds `clay`; D clears it; E (its own earlier copy) folds the cleared copy. B1 on C ran rule 1 with the stale `clay` and pushed it — her clearing undone everywhere. Now the retirement's own row (uncoloured) decides: the survivor stays uncoloured on all three devices.
+  - `herDeleteOfTheRivalLeavesTheNewerTagWithNoColourOfIt(colourPushed:)` — the delete arm, found-outside (2) of batch 1b: C holds `ideas` coloured (pushed, or not yet); E, which never saw it, makes a newer `ideas`; she deletes C's on D. B1 lands E's tag and retires C's provisionally; her delete lands over it. The newer tag wears no colour on any device, both arms (R-1186-6).
+- **Red on the pre-fix tree** (the pins first, the fix after): "Test run with 10 tests in 2 suites failed after 0.197 seconds with 15 issues." — the delete arm (both arguments: the newer tag `clay` on C, enqueued, then on all three devices) and the clearing arm (the survivor `clay`, enqueued, then everywhere); the dirty retired arm green.
+- **One existing pin's mid-test expectation changed on purpose:** `aColourSetOnTheCopyAfterItsRetirementElsewhereIsCarried` asserted that after B's pull the copy's own retired row had landed whole (colour NULL, nothing to push). With the ride, the copy keeps her colour on its retired row, enqueued, until the keeper's colour is the server's, and rule 2 then spends it; its doc says so. Its converged assertions are unchanged and green.
+- **Runs with the fix:** the fold's pins and their neighbours (`TagFoldB1Tests`, `TagFoldColourTests`, `TagFoldOverlayTests`, `TagFoldSettleTests`, `TagFoldDedupeRuleTests`, `TagFoldPrePassTests`, `TagFoldMemoEdgeTests`, `SyncRepairTests`, `TagPathDrainConvergenceTests`, `TheDrainOrderTests`, `LanesTagColorSyncTests`, `SyncMergeTests`, `TagFoldPointerSchemaTests`, `TagFoldResolutionTests`): **"Test run with 88 tests in 14 suites passed after 2.977 seconds."** The soak's default run: every invariant green, no known issue — "Test run with 1 test in 1 suite passed after 7.892 seconds."; coverage: folds 32 · stranding splits 34 · delete-then-remints 22 · rejects 17 · asked I3 49 · I4 41 · I5 10 · I6 28 · I7 27.
+- **Red-on-old by revert:** PENDING (next commit).
 
 ## 9. Held for her (the morning bundle — nothing here stops the run)
 

@@ -233,6 +233,10 @@ extension SyncEngine {
     /// learned of the fold — is carried in any order; spending the member is
     /// what makes a carry happen once, and waiting for a clean root keeps a
     /// carry that a concurrent edit of the root rejects free to run again.
+    /// A member B1 retired provisionally is neither carried nor spent until
+    /// its own arriving row has landed: that row says whether it was folded
+    /// (its colour then carried like any member's) or deleted (a new tag
+    /// takes nothing of a deleted one's colour).
     /// No write touches `updated_at`.
     func settleClassColour(_ db: Database, rootID: String, touched: inout TouchedRows) throws {
         guard let root = try Row.fetchOne(
@@ -251,6 +255,7 @@ extension SyncEngine {
                 let id: String = row["id"]
                 guard seen.insert(id).inserted else { continue }
                 frontier.append(id)
+                if touched.provisionalTagIDs.contains(id), !touched.landedTagIDs.contains(id) { continue }
                 members.append((TagRank(id: id, createdAt: row["created_at"]), row["color"]))
             }
         }

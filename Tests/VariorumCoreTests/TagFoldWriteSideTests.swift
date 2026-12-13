@@ -520,9 +520,12 @@ struct TagFoldColourTests {
 
     /// E25, the first shape: B colours its copy AFTER A's retirement of it
     /// reached the server, not yet knowing of the fold. B's pull lands the
-    /// keeper first (A's push sent it ahead of the retirement), so B folds its
-    /// own coloured copy and carries the colour to the keeper AT the fold —
-    /// before the copy's own retired row, colour NULL, lands whole over it.
+    /// keeper first (A's push sent it ahead of the retirement) while the
+    /// batch carries the copy's retirement, so B1 retires the copy
+    /// provisionally and runs no colour rule; the copy's own retired row
+    /// (colour NULL) then lands with her colour riding it (W5), and the
+    /// settle carries the colour to the keeper. The copy keeps it, enqueued,
+    /// until the keeper's colour is the server's; then it is spent.
     @Test func aColourSetOnTheCopyAfterItsRetirementElsewhereIsCarried() async throws {
         let server = FakeSyncServer()
         let (a, b, _, keeper, duplicate) = try await foldedTagPair(server: server)
@@ -533,8 +536,8 @@ struct TagFoldColourTests {
         #expect(try foldPointer(b, duplicate) == keeper, "the retirement landed")
         #expect(try tagColour(b, keeper) == "moss", "the ride and the carry")
         #expect(try b.outboxContains("tag", keeper), "the carry pushes")
-        #expect(try tagColour(b, duplicate) == nil,
-                "the copy's own retired row (colour NULL) landed whole over it: nothing of it left to push")
+        #expect(try tagColour(b, duplicate) == "moss" && b.outboxContains("tag", duplicate),
+                "her colour rode the copy's retired row: kept until the keeper's colour is the server's")
         try await productionQuiescence([a, b], server: server)
         try convergedByteIdentical([a, b])
         for client in [a, b] {
@@ -734,6 +737,134 @@ struct TagFoldB1Tests {
             #expect(try client.db.fetchString(
                 "SELECT id FROM tag WHERE path = 'ideas' AND deleted_at IS NULL") == hers, "\(client.name)")
             #expect(try foldPointer(client, newer) == hers, "\(client.name)")
+        }
+    }
+
+    /// B1's conditions, read off the server before C's pull: the incoming
+    /// tag reaches C ahead of its rival's dead row, and that row stands above
+    /// C's local version of the rival.
+    private func b1WillDecide(
+        server: FakeSyncServer, c: SyncClient, incoming: String, rival: String
+    ) async throws {
+        let incomingSeq = try #require(await server.currentSeq(table: "tag", rowID: incoming))
+        let rivalSeq = try #require(await server.currentSeq(table: "tag", rowID: rival))
+        #expect(incomingSeq < rivalSeq, "the incoming tag arrives ahead of the rival's dead row")
+        #expect(await server.currentRow(table: "tag", rowID: rival)?.isTombstoned == true)
+        let arriving = try #require(await server.currentRow(table: "tag", rowID: rival)?.syncVersion)
+        let local = try #require(try c.db.fetchInt("SELECT sync_version FROM tag WHERE id = ?", [rival]))
+        #expect(arriving > local, "the rival's dead row stands above C's local version: B1 decides")
+    }
+
+    /// AR-5, the rival arriving RETIRED with her colour on it: C colours its
+    /// copy not yet knowing that E folded it into E's earlier copy. C's pull
+    /// meets E's copy beside its own live one while the batch carries the
+    /// retirement, so B1 retires C's copy provisionally and runs no colour
+    /// rule; the retirement's own row (uncoloured — E folded it before the
+    /// colour) then lands, her unpushed colour riding it (W5), and the
+    /// settle carries the colour to the survivor once that row has landed.
+    @Test func aRivalArrivingRetiredHasHerUnpushedColourCarriedOnceItsRowLands() async throws {
+        let server = FakeSyncServer()
+        let c = try SyncClient(name: "C", prefix: "CC", transport: server, clockOffset: 1000)
+        let e = try SyncClient(name: "E", prefix: "EE", transport: server, seed: 3)
+        try await productionQuiescence([c, e], server: server)
+        let copy = try c.with { ops, _ in try ops.createTag(name: "ideas").id }
+        _ = try await c.push()
+        let survivor = try e.with { ops, _ in try ops.createTag(name: "ideas").id }
+        _ = try await e.pull()
+        #expect(try foldPointer(e, copy) == survivor, "E's fold: its own copy is the earlier-created")
+        _ = try await e.push()
+        try c.with { ops, _ in try ops.setTagColor(copy, .token(.moss)) }
+        try await b1WillDecide(server: server, c: c, incoming: survivor, rival: copy)
+
+        _ = try await c.pull()
+        #expect(try foldPointer(c, copy) == survivor, "the retirement landed")
+        #expect(try tagColour(c, survivor) == "moss", "her colour rode the retirement and was carried")
+        #expect(try c.outboxContains("tag", survivor), "the carry pushes")
+        try await productionQuiescence([c, e], server: server)
+        try convergedByteIdentical([c, e])
+        for client in [c, e] {
+            #expect(try tagColour(client, survivor) == "moss", "\(client.name)")
+            #expect(try tagColour(client, copy) == nil, "\(client.name): spent once the survivor's colour is the server's")
+        }
+    }
+
+    /// AR-5, the rival arriving RETIRED with no colour: C holds its copy
+    /// coloured, clean; D clears the colour; E, with its own earlier copy,
+    /// then folds C's copy (uncoloured by now). C's pull meets E's copy
+    /// beside its own while the batch carries the retirement: B1 runs no
+    /// colour rule, the retirement's row lands as the server holds it, and
+    /// nothing re-colours the survivor with the colour she cleared.
+    @Test func herClearingOfTheCopyBeforeAFoldElsewhereStandsWhenTheRetirementArrives() async throws {
+        let server = FakeSyncServer()
+        let c = try SyncClient(name: "C", prefix: "CC", transport: server, clockOffset: 1000)
+        let d = try SyncClient(name: "D", prefix: "DD", transport: server, clockOffset: 500, seed: 2)
+        let e = try SyncClient(name: "E", prefix: "EE", transport: server, seed: 3)
+        try await productionQuiescence([c, d, e], server: server)
+        let copy = try c.with { ops, _ in
+            let tag = try ops.createTag(name: "ideas")
+            try ops.setTagColor(tag.id, .token(.clay))
+            return tag.id
+        }
+        _ = try await c.push()
+        _ = try await d.pull()
+        let survivor = try e.with { ops, _ in try ops.createTag(name: "ideas").id }
+        try d.with { ops, _ in try ops.setTagColor(copy, nil) }
+        _ = try await d.push()
+        _ = try await e.pull()
+        #expect(try foldPointer(e, copy) == survivor, "E's fold: its own copy is the earlier-created")
+        #expect(try tagColour(e, survivor) == nil, "nothing to carry: the copy was cleared before the fold")
+        _ = try await e.push()
+        try await b1WillDecide(server: server, c: c, incoming: survivor, rival: copy)
+
+        _ = try await c.pull()
+        #expect(try foldPointer(c, copy) == survivor, "the retirement landed")
+        #expect(try tagColour(c, survivor) == nil, "the colour she cleared is not carried back")
+        #expect(try !c.outboxContains("tag", survivor))
+        try await productionQuiescence([c, d, e], server: server)
+        try convergedByteIdentical([c, d, e])
+        for client in [c, d, e] {
+            #expect(try tagColour(client, survivor) == nil, "\(client.name): her clearing stands")
+        }
+    }
+
+    /// AR-5, the rival arriving as HER DELETE: C holds `ideas` coloured
+    /// (pushed, or not yet); E, which never saw it, makes its own `ideas`
+    /// later and pushes; then she deletes C's on D. C's pull meets E's tag
+    /// beside its own live copy while the batch carries the delete: B1 lands
+    /// E's tag live and retires C's copy provisionally, running no colour
+    /// rule; her delete then lands over it. A new tag is new (R-1186-6): it
+    /// takes nothing of the deleted tag's colour.
+    @Test(arguments: [true, false])
+    func herDeleteOfTheRivalLeavesTheNewerTagWithNoColourOfIt(colourPushed: Bool) async throws {
+        let server = FakeSyncServer()
+        let c = try SyncClient(name: "C", prefix: "CC", transport: server)
+        let d = try SyncClient(name: "D", prefix: "DD", transport: server, clockOffset: 500, seed: 2)
+        let e = try SyncClient(name: "E", prefix: "EE", transport: server, clockOffset: 1000, seed: 3)
+        try await productionQuiescence([c, d, e], server: server)
+        let deleted = try c.with { ops, _ in try ops.createTag(name: "ideas").id }
+        if colourPushed { try c.with { ops, _ in try ops.setTagColor(deleted, .token(.clay)) } }
+        _ = try await c.push()
+        _ = try await d.pull()
+        if !colourPushed { try c.with { ops, _ in try ops.setTagColor(deleted, .token(.clay)) } }
+        let newer = try e.with { ops, _ in try ops.createTag(name: "ideas").id }
+        _ = try await e.push()
+        try d.with { ops, _ in try ops.deleteTag(deleted) }
+        _ = try await d.push()
+        try await b1WillDecide(server: server, c: c, incoming: newer, rival: deleted)
+
+        _ = try await c.pull()
+        #expect(try c.db.deletedAt("tag", newer) == nil, "the newer tag stands")
+        #expect(try c.db.deletedAt("tag", deleted) != nil)
+        #expect(try foldPointer(c, deleted) == nil, "her delete landed over the provisional row")
+        #expect(try tagColour(c, newer) == nil, "the newer tag took nothing of the deleted tag's colour")
+        #expect(try !c.outboxContains("tag", newer))
+        try await productionQuiescence([c, d, e], server: server)
+        try convergedByteIdentical([c, d, e])
+        for client in [c, d, e] {
+            #expect(try client.db.fetchString(
+                "SELECT id FROM tag WHERE path = 'ideas' AND deleted_at IS NULL") == newer, "\(client.name)")
+            #expect(try tagColour(client, newer) == nil, "\(client.name): a new tag is new")
+            #expect(try foldPointer(client, deleted) == nil, "\(client.name): her delete, no pointer")
         }
     }
 }

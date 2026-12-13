@@ -81,6 +81,11 @@ struct TouchedRows {
     /// — the part past a stall included — each with its arriving
     /// `sync_version`. Empty on a push chunk's pass.
     var arrivingDeadTagVersions: [String: Int] = [:]
+    /// Rivals B1 retired PROVISIONALLY in this transaction. Until a rival's
+    /// own arriving row lands (`landedTagIDs`), it is no colour source and
+    /// no colour target, and its own row's merge treats it as the live row
+    /// it was (W5's ride): that row decides its colour.
+    var provisionalTagIDs: Set<String> = []
 }
 
 /// Apply-time repairs (SyncSpec §7): concurrent offline writes can produce
@@ -619,7 +624,10 @@ extension SyncEngine {
         // this transaction or after a stall. (K could otherwise keep the
         // rival, retiring the path's only live tag into one about to arrive
         // dead: a fold made by an earlier build kept the smaller id.) The
-        // one repair write deliberately not enqueued.
+        // one repair write deliberately not enqueued. No colour rule runs for
+        // the rival until its own row lands: arriving retired, the settle
+        // carries its colour (her unpushed colour riding it, W5); arriving as
+        // her delete, the incoming tag is new and takes none of it.
         if let arriving = touched.arrivingDeadTagVersions[rivalID],
            let localVersion = try Int.fetchOne(
                db, sql: "SELECT sync_version FROM tag WHERE id = ?", arguments: [rivalID]),
@@ -628,6 +636,7 @@ extension SyncEngine {
                 sql: "UPDATE tag SET deleted_at = ?, updated_at = ?, folded_into = ? WHERE id = ?",
                 arguments: [stamp, stamp, row.rowID, rivalID])
             retired = rivalID
+            touched.provisionalTagIDs.insert(rivalID)
             touched.inlineRepairs += 1
             return resolved
         }

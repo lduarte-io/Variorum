@@ -60,8 +60,11 @@ extension SyncEngine {
         // server row lands retired (server-wins), but a non-NULL local colour
         // rides the merged row when colour is the row's only divergence — the
         // merged row then differs from the server's, stays enqueued, and the
-        // settle's carry takes the colour to the survivor.
-        if table.name == "tag", !local.isTombstoned, Self.carriesFoldPointer(server),
+        // settle's carry takes the colour to the survivor. A rival B1 retired
+        // provisionally in this transaction counts as the live row it was:
+        // this is the row B1 was waiting for.
+        let localIsLive = !local.isTombstoned || touched.provisionalTagIDs.contains(local.rowID)
+        if table.name == "tag", localIsLive, Self.carriesFoldPointer(server),
            case .text = local.columns["color"], local.columns["color"] != server.columns["color"],
            Self.colourIsTheOnlyDivergence(local: local, server: server) {
             merged.columns["color"] = local.columns["color"]
