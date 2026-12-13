@@ -918,6 +918,28 @@ struct TakesFindBoardTests {
             && keyboardHolder(window.firstResponder, in: window, hosting: hosting, blocks: blocks) == .findField
     }
 
+    /// Whether a mouse-down has reached the app since this was made — the same
+    /// local-monitor road the bar's gate listens on.
+    @MainActor
+    private final class MouseDownsSince {
+        private(set) var arrived = false
+        private var monitor: Any?
+
+        init() {
+            monitor = NSEvent.addLocalMonitorForEvents(
+                matching: [.leftMouseDown, .rightMouseDown, .otherMouseDown]
+            ) { [weak self] event in
+                MainActor.assumeIsolated { self?.arrived = true }
+                return event
+            }
+        }
+
+        func stop() {
+            if let monitor { NSEvent.removeMonitor(monitor) }
+            monitor = nil
+        }
+    }
+
     /// **After the landing has ENDED, ⌘F in the turn the window narrows: the
     /// field takes the keyboard.** Narrowing re-lays every row of the column
     /// in the very update that inserts the bar, and SwiftUI's focus bridge
@@ -960,7 +982,9 @@ struct TakesFindBoardTests {
     /// forced order the bar's request lands on a READ pane; before the bar's
     /// one more ask she clicks block 38's take — a real mouse-down and
     /// mouse-up through the app — and when the bar's check is over the
-    /// keyboard is in that take, never taken back to the field.
+    /// keyboard is in that take, never taken back to the field. Where the
+    /// click cannot land, the gate's half alone holds (the branch below says
+    /// when).
     @Test func herClickAfterCommandFKeepsTheKeyboardWhereSheClicked() async throws {
         try await withSession(blocks: 60) { session, fixture, db, mount in
             let router = session.commandRouter
@@ -994,17 +1018,39 @@ struct TakesFindBoardTests {
             let up = try #require(NSEvent.mouseEvent(
                 with: .leftMouseUp, location: point, modifierFlags: [], timestamp: stamp + 0.05,
                 windowNumber: window.windowNumber, context: nil, eventNumber: 2, clickCount: 1, pressure: 0))
+            let trail = ResponderTrail(window) { self.keyboardHolder($0, in: window, hosting: hosting, blocks: fixture.blocks) }
+            defer { trail.stop() }
+            let mouseDowns = MouseDownsSince()
+            defer { mouseDowns.stop() }
+            let hostActiveAtTheClick = NSApp.isActive
             NSApp.postEvent(down, atStart: false)
             NSApp.postEvent(up, atStart: false)
             // Past the bar's whole check, by the wall clock.
             let checkOver = Date().addingTimeInterval(Self.barCheckSeconds + 0.4)
             _ = await settle(window, hosting, within: Self.eventBound) { Date() > checkOver }
             let holder = keyboardHolder(window.firstResponder, in: window, hosting: hosting, blocks: fixture.blocks)
-            #expect(holder == .livePane(block: 38) || holder == .readPane(block: 38), """
-                her click put the keyboard in block 38's take and it stayed there — it is \(holder)
-                """)
-            #expect(!fieldHolds(model, window, hosting, fixture.blocks),
-                    "the bar never took the keyboard back from her click — it is \(holder)")
+            let atBlock38: (KeyboardHolder) -> Bool = { $0 == .livePane(block: 38) || $0 == .readPane(block: 38) }
+            let clickLanded = trail.moves.contains(where: atBlock38) || atBlock38(holder)
+            if clickLanded || hostActiveAtTheClick {
+                #expect(holder == .livePane(block: 38) || holder == .readPane(block: 38), """
+                    her click put the keyboard in block 38's take and it stayed there — it is \(holder)
+                    """)
+                #expect(!fieldHolds(model, window, hosting, fixture.blocks),
+                        "the bar never took the keyboard back from her click — it is \(holder)")
+            } else {
+                // An inactive host does not route a posted click to its pane:
+                // measured alone in the background host, the keyboard never
+                // moves to block 38, while in the active host it always does.
+                // So where the click cannot land, the gate's half is what holds:
+                // her mouse-down reached the app, and the bar did not take the
+                // keyboard after it (A-1170-18).
+                #expect(mouseDowns.arrived, """
+                    the bar's gate armed: her mouse-down reached the app — none was seen \
+                    (an inactive host; the click did not land; the keyboard is \(holder))
+                    """)
+                #expect(!fieldHolds(model, window, hosting, fixture.blocks),
+                        "the bar never took the keyboard back from her click — it is \(holder)")
+            }
         }
     }
 
