@@ -23,6 +23,10 @@
 //    (`BookOutlineGeometry.runRowFaces`, recorded in its body).
 //  The press is the lane "+"'s own act (`BookOutlineGeometry.laneMintDoors`).
 //
+//  The same face, read the same way, for the one small row that must be new
+//  where the page already stands: a note collapsing to its card draws the card
+//  from its first frame (`OutlineCollapseFaceTests`, A-1232-11).
+//
 
 import AppKit
 import Dependencies
@@ -388,6 +392,114 @@ struct LanePlusFlashTests {
                   "gone=\(gone.prefix(12))")
             #expect(sampler.samples.count > 3, "non-vacuity: frames were sampled from the press to the arrival")
             #expect(gone.isEmpty, "no frame pushes a row of the page off it: \(gone.prefix(12))")
+        }
+    }
+}
+
+// MARK: - A-1232-11 — a note collapsing to its card draws the card from its first frame
+
+/// A book of `notes` notes in hand order, no chapters, each with a three-line
+/// card preview (the flat book the class probe measured the collapse on).
+@MainActor
+private func withFlatBook<T>(
+    notes count: Int = 12,
+    _ body: @MainActor (AppSession, AppDatabase, _ book: String, _ notes: [String]) async throws -> T
+) async throws -> T {
+    let db = try AppDatabase.inMemory()
+    let start = Date(timeIntervalSince1970: 1_782_864_000)
+    let tick = LockIsolated(0)
+    return try await withDependencies {
+        $0.database = db
+        // Live uuids: the oracles key on anchor ids, and suites run in parallel.
+        $0.uuid = UUIDGenerator { UUID() }
+        $0.date = DateGenerator {
+            let seconds = tick.withValue { value -> Int in
+                defer { value += 1 }
+                return value
+            }
+            return start.addingTimeInterval(Double(seconds))
+        }
+        $0.withRandomNumberGenerator = WithRandomNumberGenerator(SeededGenerator(seed: 1232))
+    } operation: { @MainActor in
+        let session = AppSession(database: db)
+        let ops = session.operations
+        let book = try ops.createReading(name: "collapse", kind: .book)
+        var ids: [String] = []
+        for n in 0..<count {
+            let post = try ops.createPost(title: "note \(n)")
+            _ = try ops.newBlock(
+                in: post.id,
+                text: "Prose of note \(n). Two afternoons and it still comes back; fork it out whole, "
+                    + "because every broken root is another plant by June, and the bed by the gate "
+                    + "fills first after rain.")
+            try ops.addPostToReading(post.id, to: book.id)
+            ids.append(post.id)
+        }
+        return try await body(session, db, book.id, ids)
+    }
+}
+
+@MainActor
+@Suite("A-1232-11 — a note collapsing to its card draws its card from the first frame", .serialized, .leftWindowsLetGo)
+struct OutlineCollapseFaceTests {
+    /// **RED ON OLD** (every small row born far, whatever the page knew of its
+    /// place): a note on the page, open, then collapsed. Its card is a NEW row
+    /// (the row changes form, card ⇄ open note), at a place the page reported a
+    /// moment ago; born far, it drew its placeholder in the first frame after
+    /// the collapse until its first report's hop had made it near — measured 8
+    /// reps of 8 on the tree before. The claim: in no sampled frame from the
+    /// collapse on does the card, standing on the page, show its placeholder.
+    ///
+    /// The face store keeps a removed row's LAST face (the card's `true` from
+    /// before the expansion), so the claim stands on two non-vacuity facts per
+    /// rep: the card's row was made anew (`BookOutlineRowMakes`), and the last
+    /// frame shows it drawn, at a card's height (shorter than the open note).
+    @Test func aNoteCollapsingToItsCardNeverDrawsItsPlaceholder() async throws {
+        try await withFlatBook { session, db, book, notes in
+            let rig = try await LaneRig.mount(session, db, book)
+            defer { rig.close() }
+            await rig.settle(until: { rig.model.entries.count == notes.count && rig.viewport != nil })
+            let viewport = try #require(rig.viewport, "the page reported its height")
+            func onPage(_ anchor: String, _ tops: [String: CGFloat], _ heights: [String: CGFloat]) -> Bool {
+                guard let top = tops[anchor], let height = heights[anchor] else { return false }
+                return top + height > 0 && top < viewport
+            }
+            let target = notes[1]
+            let anchor = BookOutlineRows.Row.noteAnchor(target)
+            var report: [String] = []
+            var blankReps: [Int] = []
+            for rep in 1...8 {
+                rig.model.expand(target)
+                await rig.settle(until: { false }, turns: 40)
+                try #require(rig.model.isExpanded(target), "rep \(rep): the premise — the note opened")
+                let openHeight = BookOutlineGeometry.rowHeights[anchor] ?? 0
+                try #require(onPage(anchor, BookOutlineGeometry.anchorTops, BookOutlineGeometry.rowHeights),
+                             "rep \(rep): the premise — the open note stands on the page")
+                let madeBefore = BookOutlineRowMakes.makes(book)[anchor] ?? 0
+
+                let sampler = FrameSampler(scroll: rig.pageScroll)
+                rig.model.collapse(target)
+                await rig.settle(until: { false }, turns: 40)
+                sampler.stop()
+
+                #expect(!rig.model.isExpanded(target), "rep \(rep): the note collapsed")
+                #expect((BookOutlineRowMakes.makes(book)[anchor] ?? 0) > madeBefore,
+                        "rep \(rep): non-vacuity — the card is a new row, and its body ran")
+                #expect(sampler.samples.count > 3, "rep \(rep): non-vacuity — frames were sampled")
+                let last = sampler.samples.last
+                #expect(last?.faces[anchor] == true && (last?.heights[anchor] ?? .infinity) < openHeight,
+                        "rep \(rep): non-vacuity — the last frame shows the card drawn, shorter than the open note")
+                var blank: [Int] = []
+                for (n, sample) in sampler.samples.enumerated()
+                where sample.faces[anchor] == false && onPage(anchor, sample.tops, sample.heights) {
+                    blank.append(n)
+                }
+                if !blank.isEmpty { blankReps.append(rep) }
+                report.append("rep \(rep): the card blank in frames \(blank) of \(sampler.samples.count)")
+            }
+            print("A-1232-11 COLLAPSE:", report)
+            #expect(blankReps.isEmpty,
+                    "a collapsing note's card never stands on the page as its placeholder (reps \(blankReps))")
         }
     }
 }

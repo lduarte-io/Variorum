@@ -3562,7 +3562,7 @@ struct BookView: View {
         switch row {
         case .chapter(let section):
             OutlineRunRow(
-                anchorID: row.id, shape: .chapterHeading,
+                anchorID: row.id, shape: .chapterHeading, bornNear: runRowBornNear(row.id),
                 book: self, model: model, proxy: proxy
             ) {
                 chapterHeader(section)
@@ -3571,7 +3571,7 @@ struct BookView: View {
             // UNFILED trails the chapters (ratified, QUESTIONS #26(b)) — the
             // grouping brain's order, rendered, never re-decided here.
             OutlineRunRow(
-                anchorID: row.id, shape: .unfiledHeading,
+                anchorID: row.id, shape: .unfiledHeading, bornNear: runRowBornNear(row.id),
                 book: self, model: model, proxy: proxy
             ) {
                 if structure.lanesActive {
@@ -3588,7 +3588,7 @@ struct BookView: View {
             // VX-1037 (L-4): a lane heading where a chapter heading stands —
             // the empty ones too (a drop target and a "+").
             OutlineRunRow(
-                anchorID: row.id, shape: .chapterHeading,
+                anchorID: row.id, shape: .chapterHeading, bornNear: runRowBornNear(row.id),
                 book: self, model: model, proxy: proxy
             ) {
                 laneHeader(lane, emptyAbove: rooms.airAbove[row.id])
@@ -3598,7 +3598,7 @@ struct BookView: View {
             // heading voice, in the tag's chosen colour where it has one
             // (VX-1134).
             OutlineRunRow(
-                anchorID: row.id, shape: .tagHeading,
+                anchorID: row.id, shape: .tagHeading, bornNear: runRowBornNear(row.id),
                 book: self, model: model, proxy: proxy
             ) {
                 TagNameText(text: path, tag: row.namedTag, fallback: tokens.accent)
@@ -3610,13 +3610,32 @@ struct BookView: View {
             // one on its own), so its shape is its card's.
             OutlineRunRow(
                 anchorID: row.id,
-                shape: model.outlineCardShape(entry.postID),
+                shape: model.outlineCardShape(entry.postID), bornNear: runRowBornNear(row.id),
                 book: self, model: model, proxy: proxy
             ) {
                 postRow(entry)
             }
             .zIndex(tagFieldLift([entry.postID]))
         }
+    }
+
+    /// **Whether a small row is born near** (A-1232-11): the page's last
+    /// report for its anchor (`landingBox.page`, fed by every row's report and
+    /// emptied when the Outline leaves) stands inside the near band —
+    /// `NearBand`'s one rule, as the row's own reports decide it. A note
+    /// collapsing to its card is the row this is for: its open row stood
+    /// there a moment ago, so the card draws its words in its first frame.
+    /// No known place — a first mount, a row the page never reported — is
+    /// born far, as every row was. Read at the row's first install only (its
+    /// `@State` keeps that value); O(1) per row. The place may be stale for a
+    /// row that left the column and came back; its first report corrects it
+    /// through the hop, as for every row.
+    private func runRowBornNear(_ anchorID: String) -> Bool {
+        guard let top = landingBox.page.tops[anchorID],
+              let height = landingBox.page.heights[anchorID]
+        else { return false }
+        let distance = NearBand.distance(top: top, height: height, margin: Self.runRowNearMargin)
+        return NearBand.decide(distance: distance, near: false, margin: Self.runRowNearMargin) == true
     }
 
     /// VX-1146 — the room under each EMPTY lane's heading on the page, over
@@ -4595,6 +4614,13 @@ private extension View {
 /// column, keyed by its anchor): a row re-made by its neighbours would draw
 /// its placeholder until its first report's hop has run, a blank page under
 /// an insert (VX-1258).
+///
+/// A row that must be new where the page already stands — a note collapsing
+/// to its card — is BORN near when the page knows its anchor's place inside
+/// the near band (`BookView.runRowBornNear`), so it draws its content in its
+/// first frame rather than its placeholder (A-1232-11). A row with no known
+/// place (every row of a first mount) is born far, so a mount realizes only
+/// what its reports find near (P3).
 private struct OutlineRunRow<Content: View>: View {
     let anchorID: String
     let shape: BookOutlineHeights.Shape
@@ -4602,15 +4628,31 @@ private struct OutlineRunRow<Content: View>: View {
     let model: BookViewModel
     let proxy: ScrollViewProxy
     @ViewBuilder let content: () -> Content
-    /// Starts false so a far row never draws real content for one frame; the
-    /// row's own first geometry report decides (`OutlinePostRow`'s rule).
-    @State private var near = false
+    /// The row's first value only (a `@State` keeps the value it is born with
+    /// and drops every later initializer's): far unless `bornNear`, so a far
+    /// row never draws real content for one frame; every later change is the
+    /// row's own geometry reports' (`OutlinePostRow`'s rule).
+    @State private var near: Bool
     #if DEBUG
     @Environment(\.debugOracleOwner) private var oracleOwner
     /// The mark this view was born with (`BookOutlineRowMakes`): a `@State`
     /// keeps its FIRST value and drops every later initializer's.
     @State private var birth = BookOutlineRowMakes.Birth()
     #endif
+
+    init(
+        anchorID: String, shape: BookOutlineHeights.Shape, bornNear: Bool,
+        book: BookView, model: BookViewModel, proxy: ScrollViewProxy,
+        @ViewBuilder content: @escaping () -> Content
+    ) {
+        self.anchorID = anchorID
+        self.shape = shape
+        self.book = book
+        self.model = model
+        self.proxy = proxy
+        self.content = content
+        _near = State(initialValue: bornNear)
+    }
 
     var body: some View {
         #if DEBUG

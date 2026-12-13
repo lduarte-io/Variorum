@@ -14,7 +14,7 @@
 //  chapter headings) that is ~400 tiny views where a lazy container built a
 //  screenful.
 //
-//  Three claims are PINNED here, and each is a P1 sentence rather than a
+//  Four claims are PINNED here, and each is a P1 sentence rather than a
 //  stopwatch (the `ReadLayerP1Tests` discipline this file follows):
 //
 //  1. **A book read in CARDS never runs the lengths query.** Her own gesture
@@ -26,6 +26,8 @@
 //     lengths read and no preview read.
 //  3. **An expansion or a collapse re-makes no other row** — its cost is the
 //     one row that changes form, never ∝ the rows below it (VX-1229).
+//  4. **A first mount draws only the rows near the page** — every row past
+//     the near band stands as its placeholder.
 //
 //  The TIMES this file prints are recorded in the plan's UNIT 1 RECORD with
 //  the machine state beside them; they are deliberately not assertions (a
@@ -263,6 +265,67 @@ struct BookOutlineCostTests {
                 }
             }
             print("VX-1229 MAKES:", report)
+        }
+    }
+
+    /// **A first mount draws only the rows near the page** (P3): every small
+    /// row it draws as real content stands inside the near band
+    /// (`NearBand`, `BookView.runRowNearMargin`), and every row past the band
+    /// stands as its placeholder. A small row is born near only where the page
+    /// already reported its place (A-1232-11), and a first mount has reported
+    /// none, so the mount decides near and far by its own reports alone — the
+    /// guard that the born-near rule never realizes a book on open.
+    @Test func aFirstMountDrawsOnlyTheRowsNearThePage() async throws {
+        try await withCappedBook { session, db, readingID, postIDs in
+            let model = BookViewModel(session: session, readingID: readingID)
+            let structure = BookStructureModel(session: session, readingID: readingID)
+            structure.adopt(.init(
+                reading: try await db.read { [readingID] in try Queries.reading($0, id: readingID) },
+                sections: try await db.read { [readingID] in
+                    try Queries.readingSections($0, readingID: readingID)
+                },
+                deletedSections: [],
+                assignments: try await db.read { [readingID] in
+                    try Queries.sectionAssignments($0, readingID: readingID)
+                }))
+            await model.adopt(try await db.read { [readingID] in
+                try Queries.assembleReading($0, readingID: readingID)
+            })
+            let window = NSWindow(
+                contentRect: NSRect(x: 60, y: 60, width: 1200, height: 760),
+                styleMask: [.titled], backing: .buffered, defer: false)
+            window.isReleasedWhenClosed = false
+            let hosting = NSHostingView(
+                rootView: BookView(
+                    session: session, readingID: readingID, model: model, structure: structure))
+            hosting.frame = NSRect(x: 0, y: 0, width: 1200, height: 760)
+            window.contentView = hosting
+            window.makeKeyAndOrderFront(nil)
+            defer {
+                window.orderOut(nil)
+                window.close()
+            }
+            for _ in 0..<8 { await turn(window, hosting) }
+
+            let rows = BookView.outlineRows(structure: structure, entries: model.entries).map(\.id)
+            let faces = BookOutlineGeometry.runRowFaces
+            let tops = BookOutlineGeometry.anchorTops, heights = BookOutlineGeometry.rowHeights
+            let margin = BookView.runRowNearMargin
+            var drawn: [String] = [], far: [String] = [], drawnPastTheBand: [String] = []
+            for row in rows {
+                guard let face = faces[row], let top = tops[row], let height = heights[row] else { continue }
+                let distance = NearBand.distance(top: top, height: height, margin: margin)
+                if face { drawn.append(row) }
+                if distance >= margin {
+                    far.append(row)
+                    if face { drawnPastTheBand.append(row) }
+                }
+            }
+            print("FIRST MOUNT FACES: rows=\(rows.count) drawn=\(drawn.count) pastTheBand=\(far.count)")
+            #expect(!drawn.isEmpty, "non-vacuity: the rows near the page are drawn")
+            #expect(far.count > rows.count / 2, "non-vacuity: most of the book stands past the band (\(far.count))")
+            #expect(drawnPastTheBand.isEmpty,
+                    "a first mount draws no row past the near band: \(drawnPastTheBand.prefix(6))")
         }
     }
 
