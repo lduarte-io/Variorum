@@ -1,0 +1,26 @@
+#!/bin/zsh
+# usage: bld-archive.zsh <n> <pre-flip sha> — A-1170-11: export one pre-flip tree from the archive clone (read-only:
+# `git archive` writes nothing there) into ONE throwaway folder outside every repository, and build it headless.
+n=$1; sha=$2
+A=$HOME/dev/variorum-private-archive
+X=$HOME/dev/variorum-vx-1170-archive-tree
+D=$HOME/dev/variorum-vx-1170/App/Variorum/DerivedData/vx1170-u1-$n-${sha:0:9}
+mkdir -p $D
+{
+  print "START $(date '+%F %T') n=$n archive-sha=$sha"; uptime
+  rm -rf $X && mkdir -p $X
+  git -C $A archive $sha | tar -x -C $X && print "exported $(git -C $A log -1 --format='%h %ad' --date=iso-local $sha)"
+  print "archive clone status after export: [$(git -C $A status --porcelain | wc -l | tr -d ' ') changed paths]"
+  print "lockfile before: $(shasum -a 256 $X/App/Variorum/Variorum.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved | cut -c1-16)"
+  print "other builds: $(pgrep -fl 'xcodebuild' | cut -c1-140 | tr '\n' ';')"
+} > $D/build.meta 2>&1
+cd $X/App/Variorum
+/usr/bin/xcodebuild build-for-testing -scheme Variorum -destination 'platform=macOS' -configuration Debug \
+  -derivedDataPath $D -disableAutomaticPackageResolution > $D/build.log 2>&1
+rc=$?
+{
+  print "xcodebuild exit: $rc"
+  print "lockfile after: $(shasum -a 256 $X/App/Variorum/Variorum.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved | cut -c1-16)"
+  print "END $(date '+%F %T')"; uptime; du -sh $D | cut -f1
+} >> $D/build.meta 2>&1
+print $rc > $D/build.done
