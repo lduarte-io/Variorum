@@ -365,7 +365,7 @@ The implementer's record above is accepted whole. Checked, not trusted: thirteen
 
 #### BATCH 1b RECORD
 
-**NOT DONE (first, by contract): the batch is open; nothing below is built yet.** This line is rewritten at the batch's close.
+**NOT DONE (first, by contract): THE BAR is not met — seeds 1–1000 leave I5 red on 14 seeds, the first traced to the metadata merge on a half-landed push's echo, outside the fold and outside this design (deliverable 8). The whole core package (deliverable 9) and both apps' `build-for-testing` (deliverable 10) have not been run. Deliverables 1–7 and 11 are DONE; deliverable 10's OWED list is written.**
 
 *The implementer's working record (`opus-implementer`, xhigh). Opened before any code. No QUIET window was on at hand-off.*
 
@@ -495,6 +495,13 @@ The implementer's record above is accepted whole. Checked, not trusted: thirteen
 - **Seeds 1–1000** (`TAG_FOLD_SOAK_SEEDS=1-1000`, 172.7 s): **I1 · I2 · I3 · I4 · I6 · I7 GREEN on all 1,000 seeds; I5 RED ×14** (131, 215, 276, 283, 389, 481, 574, 629, 693, 750, 757, 902, 956, 967). Coverage: folds 1,272 · stranding splits 1,275 · delete-then-remints 708 · rejects 375 · asked I3 1,742 · I4 1,704 · I5 418 · I6 1,135 · I7 1,000. (1a's tree: I5 RED ×78 — the colour rules closed 64 seeds.)
 - **Seed 131, traced from its printed script and converged state — NO FOLD IN IT** (only B ever mints): B mints `monday` (BB0) and wears it; B's push dies at the `post_tag` boundary, so BB0 lands on the server at version 1 while B never records the accept (local `sync_version` 0, still enqueued); B colours BB0 `clay`; B's next pull meets BB0's own landed row (v1, uncoloured) — the stale guard admits it (1 > 0) and it MERGES; SyncSpec §6's metadata rule is server-wins whole, so the colour is dropped, the merged row equals the server's, the outbox entry clears, and the colour never pushes. Converged: BB0 live, uncoloured, on both devices. This is the standing metadata merge (§6's metadata row, "the fix is VX-1279") met on the half-landed/lost-ack echo — no fold row, no settle, no colour rule is involved.
 - **NEXT (blocked by a QUIET window at 06:28):** `TAG_FOLD_SOAK_SEEDS=<the 14> TAG_FOLD_SOAK_TRACE=1` to classify every red seed. If all 14 are this class, the bar needs a rule the design does not have — STOP with the seeds, the script and the proposal (this batch does not hold a red as a known issue).
+
+##### Deliverable 10 — the hosted suites OWED (the build-for-testing runs PENDING)
+
+The orchestrator runs these at a stage window, with batch 1a's list (above, under its verification) — an implementer never claims the stage. Why: the fold, the settle and the colour rules run on every pull and push a hosted test drives, and the seeded-furniture, sample-library and first-round roads fold seed tags into an account's.
+- **Mac** (`-only-testing:VariorumTests/<Type>`), beyond 1a's fifteen: `FirstRoundRoadTests`, `FirstRunDrillTests`, `SyncBeforeRoundTests`, `SyncSessionFenceTests` (real rounds over seeded stores; the session's wiring of the engine).
+- **Phone** (`-only-testing:VariorumMobileTests/<Type>`), beyond 1a's five: `MobileStarterJournalTests` (a phone store's seeded journal through a round).
+- `xcodebuild build-for-testing` for `Variorum` and for `VariorumMobile`: PENDING (no run under the QUIET windows).
 
 ##### PROVISIONALs (this batch's)
 
