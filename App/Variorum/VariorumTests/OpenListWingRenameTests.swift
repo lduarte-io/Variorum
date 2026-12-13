@@ -49,10 +49,14 @@ struct OpenListWingRenameTests {
         }
     }
 
+    private func pump() {
+        RunLoop.main.run(until: Date().addingTimeInterval(0.01))
+    }
+
     private func poll(_ condition: () -> Bool) async -> Bool {
         for _ in 0..<300 {
             if condition() { return true }
-            RunLoop.main.run(until: Date().addingTimeInterval(0.01))
+            pump()
             await Task.yield()
             try? await Task.sleep(for: .milliseconds(10))
         }
