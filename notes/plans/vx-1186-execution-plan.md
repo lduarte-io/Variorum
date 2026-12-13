@@ -650,7 +650,7 @@ The closer's record is accepted. Checked, not trusted: the tree clean at `7baea1
 
 **NOT DONE (first, by contract): the batch is IN PROGRESS — see LIVE STATUS.** The hosted suites are never run by an implementer: they will be listed as OWED by exact type name.
 
-*The implementer's working record (`opus-implementer`, xhigh). Opened before any code. No QUIET window was on at hand-off.*
+*The implementer's working record (`opus-implementer`, xhigh). Opened before any code. No QUIET window was on at hand-off. Paused mid-deliverable-3 at the Opus weekly limit (the orchestrator's section above); RESUMED by the same agent with its context; the WIP commit `9919f0d99` (the orchestrator's) is exactly this agent's last built tree, adopted as it stands.*
 
 **LIVE STATUS** (no revert is in flight; no run is in flight)
 
@@ -659,7 +659,7 @@ The closer's record is accepted. Checked, not trusted: the tree clean at `7baea1
 | R | Required reading (the brief's list, in full) | DONE |
 | 1 | The SWEEP TABLE (every site, every verdict PENDING first, then flipped) | IN-PROGRESS — committed with every verdict PENDING (S1–S66, F1–F5); flipped as each class lands |
 | 2 | The core entry points beside the resolver (a rule through the resolver in one call; a batch of stored ids → live roots); `RuleGrammar`'s doc sentence | DONE (this commit) — `Queries.liveRootIDs`, `ruleReadThroughFolds`, `storedRule`, `storedLanes`, `tagIDsReadThroughFolds`, `foldedTagSurvivors` in `Queries/TagFoldResolution.swift`; `TagFoldReadThroughTests` 7 green with the resolver's 9 ("Test run with 16 tests in 2 suites passed after 0.103 seconds."), the cost pin among them |
-| 3 | The sites, class by class, each with its pins | NOT-STARTED |
+| 3 | The sites, class by class, each with its pins | IN-PROGRESS — the rule, tagging-list, label, search and folder sites wired (`9919f0d99`, committed for me as WIP at the budget pause and adopted unchanged on resume — no pin run yet); NEXT: the wing move (S40, S41), the revivals (S24, S60–S63), then the pins |
 | 4 | The Index's one bounded hunk (`BookIndexGrouping.swift`), its pin in that file's hosted suite (OWED) | NOT-STARTED |
 | 5 | The pins: `TagPathFoldTermsTests` un-armed and widened | NOT-STARTED |
 | 6 | Red-on-old by behavioural revert, one representative site per class | NOT-STARTED |
