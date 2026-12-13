@@ -57,7 +57,7 @@ nonisolated enum TakesRailGlide {
     /// under Reduce Motion; otherwise the glide.
     @MainActor
     static func animation(reduceMotion: Bool, firstShowing: Bool) -> Animation? {
-        animation(reduceMotion: reduceMotion)
+        firstShowing ? nil : animation(reduceMotion: reduceMotion)
     }
 
     /// **How far the column is drawn from where it is laid out** — the leading
