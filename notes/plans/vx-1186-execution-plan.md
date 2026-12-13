@@ -621,6 +621,16 @@ Against batch 1b's count (4,609 / 641, 11 known issues): +5 tests (the three AR-
 
 **Not owed.** `git diff 88a127cbf --stat -- Sources/` names three files, all deliverable 1's hunks: `Sync/Merge.swift` (the ride's provisional clause), `Sync/Repairs.swift` (`TouchedRows.provisionalTagIDs`, B1's insert and its comment), `Sync/TagFold.swift` (the colour rules' skip and its doc). No other `Sources/` line changed. (Batch 1b's hosted suites OWED list stands as written under its record; this batch adds no hosted type to it — the three hunks run on the same pull and push roads those suites already drive.)
 
+##### PROVISIONALs (this batch's)
+
+- **P-1186-B1c-1 — "the rival's own arriving row decides" includes W5's ride for a provisional rival.** AR-5 says B1 runs no colour rule and that a rival arriving retired has its colour carried by the settle. Read alone, the first half loses her UNPUSHED colour on the ordinary E25 road (B1 fires there; the retired row then merges dead-on-dead, server-wins whole) — measured red on three pins (deliverable 1, revert (b)). Built: within the transaction, the provisional rival counts as the live row it was when its own row merges, so W5's existing ride keeps her colour on the retired row and the settle carries it; a delete carries no pointer, so nothing rides. *Alternative:* the literal reading (no ride) — her colour laid on a copy just before its retirement arrives is lost on that road, and `aColourSetOnTheCopyAfterItsRetirementElsewhereIsCarried` with its sibling stay red. For the architect.
+- No other product decision was made.
+
+##### Found in or beside the batch (reported, never fixed)
+
+1. **VX-1334 is general** (deliverable 2's confirm pin): a note's title set right after an upload whose reply was lost is dropped at the next sync exactly as a tag's colour is. AR-1's "by reading, it holds for any detail of any row" is now pinned for a second table.
+2. **B1's provisional mark lives one transaction** (deliverable 1's recorded corner): when the rival's own row lies past a stall, at the next round her unpushed colour on it is not ridden (it dies dead-on-dead), and a same-class fold arriving ahead of that row would treat the provisional row as an ordinary colour member. Needs B1's stall shape plus a colour on the rival; the randomized test (no stall in its weaves that reaches B1 with a colour, by its green 1–1000 run) does not reach it. Closing it needs a local-only marker that outlives the transaction — the architect's call.
+
 ## 9. Held for her (the morning bundle — nothing here stops the run)
 
 1. **The cascade trigger gains one condition** (design D-3): a tag row that carries a fold pointer does not cascade to its applications. It is the one trigger change in the run, made so that "a retirement never takes anything with it" holds on every road by construction. PROVISIONAL until she has seen it; the alternative is in the design.
