@@ -298,6 +298,10 @@ extension Operations {
                   AND tag_id IN (SELECT id FROM tag WHERE deleted_at IS NULL)
                 """,
             arguments: [blockID, stamp])
+        // A wearing of a tag a sync fold retired since comes back under its
+        // survivor (design §7).
+        try reviveWearingsOfRetiredTags(
+            db, table: "block_tag", targetColumn: "block_id", targetID: blockID, stamp: stamp)
         // Phase 11 (review round 1, MAJOR): the v1_5/v1_7 cascade children
         // revive by the same exact-stamp contract (AppSpec §9's letter —
         // the SYNC side kept this discipline from day one, per

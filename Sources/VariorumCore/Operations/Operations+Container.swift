@@ -837,6 +837,10 @@ extension Operations {
                       AND tag_id IN (SELECT id FROM tag WHERE deleted_at IS NULL)
                     """,
                 arguments: [id, stamp])
+            // A wearing of a tag a sync fold retired since comes back under
+            // its survivor (design §7).
+            try reviveWearingsOfRetiredTags(
+                db, table: "post_tag", targetColumn: "post_id", targetID: id, stamp: stamp)
             try db.execute(
                 sql: """
                     UPDATE reference SET deleted_at = NULL, updated_at = ?

@@ -940,18 +940,19 @@ extension Operations {
                 db,
                 sql: """
                     SELECT pt.tag_id, pt.post_id FROM post_tag pt
-                    JOIN tag t ON t.id = pt.tag_id AND t.deleted_at IS NULL
                     JOIN container c ON c.id = pt.post_id AND c.deleted_at IS NULL
                     WHERE pt.id = ? AND pt.deleted_at = ?
                     """,
                 arguments: [applicationID, stamp])
             else { return false }
-            // A live twin (re-applied by hand since) keeps the pair; this
-            // row stays dead (`uq_post_tag_live`).
-            guard try liveApplication(db, table: "post_tag", tagID: row["tag_id"],
-                                      targetColumn: "post_id", targetID: row["post_id"]) == nil
+            // Under its live tag — a tag a sync fold retired since reads as
+            // its survivor (design §7); a deleted tag keeps the row dead. A
+            // live twin (re-applied by hand since) keeps the pair; this row
+            // stays dead (`uq_post_tag_live`).
+            guard try reviveApplication(
+                db, table: "post_tag", targetColumn: "post_id",
+                id: applicationID, tagID: row["tag_id"], targetID: row["post_id"])
             else { return false }
-            try db.execute(sql: "UPDATE post_tag SET deleted_at = NULL WHERE id = ?", arguments: [applicationID])
             try voidPurgeIntents(db, table: "post_tag", rowID: applicationID)
             return true
         }
