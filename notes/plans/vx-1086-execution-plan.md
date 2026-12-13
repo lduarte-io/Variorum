@@ -290,6 +290,18 @@ Her ruling's word is "everywhere", and every candidate below is the same one-com
 
 Then, in order: VX-1188, VX-1222, the close as briefed.
 
+#### AT THE QUIET SEAM (2026-12-13; tip `26522ff66`; dec11's QUIET for another effort's timing-sensitive legs — the implementer wrote code and pins only, and ended its turn with builds and tests queued in its record's LIVE STATUS)
+
+What the implementer returned, ruled:
+
+- **`Queries.resolvedShelf` changed with C1 — ACCEPTED as C1's read-back.** A book whose wing is gone, once put on a Home shelf, must read as on that shelf (the Bookcase, `list_books`, a take-off); the comparison is the same effective-wing swap. C8's own state is unchanged and its visibility pin stays the proof.
+- **O1 as written satisfies the tag fold's terms:** `ruleMatchSQL`'s signature is unchanged and two lines moved — the first condition and its bound arguments (three leading copies of the wing id where there was one, every later argument in its old order). The shape was sent to dec11 for the fold.
+- **VX-1188's reach is the Library's Timeline mode, live in every build**, and the same view's load was keyed on nothing, so a wing switched in place left every lens on the old wing — fixed with it and pinned (hosted, owed). The wing is a residual filter on the keyset walk (no schema change is in this run), the standing shape of the Library's own listing.
+- **Tickets owed at the closeout (not built here):** (1) the Open list reads each open note's wing once, so a move made outside this window's model — the wire's `move_note_to_wing`, a sync apply, another window — leaves a row's cross-wing mark stale; (2) the wire's `set_book_shelf` redo goes quiet for a book whose wing is gone (its replay probes the shelf against the stored wing; the undo works) — an MCP-door file; (3) the dangling-wing readers that are the tag fold's or a book face's: a legacy draft rule's path resolution (O4) and the app-side calls that hand a stored wing id to `tagIsLive` — for after the fold merges.
+- **For her, in the QUESTIONS bundle:** the fresh rows born with a gone wing's id (they read as Home's; re-homing on write is a product choice), and P-1086-B1-1.
+
+The implementer is at about 520k tokens with only mechanical verification left; it is resumed at QUIET OFF to finish (the resiliency protocol's near-the-end clause), and a narrow closer briefed from its record takes over if it falters.
+
 ### BATCH 2 — Settings ▸ Wings (VX-1088)
 
 **For a fresh `opus-implementer`. Your record is `notes/plans/vx-1086/batch-2-record.md` — create it first, with its LIVE STATUS section. Read before any code: CLAUDE.md and its loaded canon; this plan's §2, §3 (every P-1086-A line — they are your design), §6, §7, batch 1's record (`notes/plans/vx-1086/batch-1-record.md`, its first section and anything it left for a later batch) and this brief; `notes/OperationContracts.md` in full; in `notes/SurfaceContracts.md` The app (the sidebar bullet, "A tag's colour", the keyboard family) and the wing switcher's line of The Bookcase and books; the design record `notes/plans/vx-1036-organizing-inside-a-book.md` §4f's wings bullet, §4d's "Wings, as she amended them" and §4b's W-1…W-9; mockup frame 7 (`notes/plans/vx-1036/mockup-3-round-2.html?only=f7` — read the frame's HTML; render it off-screen with a headless browser if you want the look, never in a window on her screen); `notes/plans/vx-1151-execution-plan.md`'s FOR A LATER READER (the colour popover's mechanisms — ⎋ in a popover, the Colors panel) and its batch 3 record. §6 binds.**
