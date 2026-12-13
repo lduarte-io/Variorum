@@ -865,7 +865,7 @@ The record is accepted. Checked, not trusted: thirteen commits `f07007043`…`e0
 | C8 | Canon DRAFTS and the residual ticket's text | NOT-STARTED |
 | D1 | Unit D (adopted at the orchestrator's message, 16:05) — F4: `RuleEditor.swift` `liveTagIDs` reads through the resolver; its hosted pin; red-on-old by revert (OWED with the hosted run) | DONE as typed (this commit; typed under QUIET) — the hunk and the pin `OutflowChooserTests.aRetiredEntryReadsAsItsSurvivorAndEverySaveKeepsIt`; its compile PENDING `build-for-testing`; its run and red-on-old OWED |
 | D2 | Unit D — F1: `RemoveFromBook.swift` `wornRuleTags` reads through the resolver; its pin | DONE as typed (this commit; under QUIET) — the rule read through `Queries.ruleReadThroughFolds`; pin `RemoveReleaseDoorTests.aGatheringNamingARetiredCopyOffersItsSurvivor`; compile PENDING `build-for-testing`; run and red-on-old OWED |
-| D3 | Unit D — F2: `BookCardTags.swift`, the rule-row match through the resolver; its pin | NOT-STARTED |
+| D3 | Unit D — F2: `BookCardTags.swift`, the rule-row match through the resolver; its pin | DONE as typed (this commit; under QUIET) — `fetch` keys each stored rule id to its live root's row (`Queries.liveRootIDs`); pin `BookCardTagsTests.aRuleIDNamingARetiredCopyIsKeyedToItsSurvivor`; compile PENDING `build-for-testing`; run and red-on-old OWED |
 
 ##### Unit A — the seed stamp (VX-1171, R-1186-10)
 
