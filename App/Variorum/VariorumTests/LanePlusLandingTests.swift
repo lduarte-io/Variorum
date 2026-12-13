@@ -25,7 +25,10 @@
 //
 //  The same face, read the same way, for the one small row that must be new
 //  where the page already stands: a note collapsing to its card draws the card
-//  from its first frame (`OutlineCollapseFaceTests`, A-1232-11).
+//  from its first frame (`OutlineCollapseFaceTests`, A-1232-11); and for a
+//  gathering grouped by a tag, whose tag-path headings keep their identity
+//  under a mint or an arrival above them (`TagPathHeadingIdentityTests`,
+//  A-1232-10).
 //
 
 import AppKit
@@ -500,6 +503,135 @@ struct OutlineCollapseFaceTests {
             print("A-1232-11 COLLAPSE:", report)
             #expect(blankReps.isEmpty,
                     "a collapsing note's card never stands on the page as its placeholder (reps \(blankReps))")
+        }
+    }
+}
+
+// MARK: - A-1232-10 — a tag-path heading keeps its identity under an insert above it
+
+/// A gathering grouped by a tag root (`week`, with children `week/monday` and
+/// `week/tuesday`), newest first, so a new note — minted or arriving —
+/// stands at the page's top, above both tag-path headings. Tuesday's three
+/// notes are made first, monday's three after, so monday's heading leads.
+@MainActor
+private func withTagGroupedWeek<T>(
+    _ body: @MainActor (AppSession, AppDatabase, _ gathering: String, _ tags: [String: String]) async throws -> T
+) async throws -> T {
+    let db = try AppDatabase.inMemory()
+    let start = Date(timeIntervalSince1970: 1_782_864_000)
+    let tick = LockIsolated(0)
+    return try await withDependencies {
+        $0.database = db
+        // Live uuids: the oracles key on anchor ids, and suites run in parallel.
+        $0.uuid = UUIDGenerator { UUID() }
+        $0.date = DateGenerator {
+            let seconds = tick.withValue { value -> Int in
+                defer { value += 1 }
+                return value
+            }
+            return start.addingTimeInterval(Double(seconds))
+        }
+        $0.withRandomNumberGenerator = WithRandomNumberGenerator(SeededGenerator(seed: 1210))
+    } operation: { @MainActor in
+        let session = AppSession(database: db)
+        let ops = session.operations
+        let week = try ops.createTag(name: "week").id
+        let monday = try ops.createTag(parent: week, name: "monday").id
+        let tuesday = try ops.createTag(parent: week, name: "tuesday").id
+        let gathering = try ops.createReading(
+            name: "grouped week", kind: .gathering, sortField: .createdAt, sortDir: .desc,
+            groupingTagId: week, querySpec: try RuleGrammar.encode(.tag(week)))
+        for (day, tag) in [("tuesday", tuesday), ("monday", monday)] {
+            for n in 0..<3 {
+                let post = try ops.createPost(title: "\(day) \(n)")
+                _ = try ops.newBlock(
+                    in: post.id,
+                    text: "Prose of \(day) \(n). Two afternoons and it still comes back; fork it out whole, "
+                        + "because every broken root is another plant by June.")
+                try ops.applyTag(tag, toPost: post.id)
+            }
+        }
+        return try await body(session, db, gathering.id, ["week": week, "monday": monday, "tuesday": tuesday])
+    }
+}
+
+@MainActor
+@Suite("A-1232-10 — a tag-path heading keeps its identity under an insert above it", .serialized, .leftWindowsLetGo)
+struct TagPathHeadingIdentityTests {
+    /// The page's tag-path headings, by id, in this book's rows.
+    private func headings(_ rig: LaneRig) -> [String] {
+        BookView.outlineRows(structure: rig.structure, entries: rig.model.entries).compactMap {
+            if case .tagHeading = $0 { return $0.id } else { return nil }
+        }
+    }
+
+    /// **RED ON OLD** (a heading's id was its first note's index, so an insert
+    /// above re-keyed every heading below it — a new view drawing its far
+    /// placeholder until its first report): the gathering's mint (the general
+    /// door's road — `newPostInGathering`, then the arrival) and a note
+    /// arriving through the book's observation, each at the top of the page,
+    /// re-make neither tag-path heading (`BookOutlineRowMakes`); and no frame
+    /// from the mint's press to its arrival's end shows a row that stood on
+    /// the page, drawn, as its placeholder (the flash guard's rule).
+    @Test func aMintOrAnArrivalAboveReMakesNoTagPathHeading() async throws {
+        try await withTagGroupedWeek { session, db, gathering, tags in
+            let rig = try await LaneRig.mount(session, db, gathering)
+            defer { rig.close() }
+            await rig.settle(until: { rig.model.entries.count == 6 && rig.viewport != nil })
+            let viewport = try #require(rig.viewport, "the page reported its height")
+            let before = headings(rig)
+            try #require(before.count == 2, "the premise: monday's and tuesday's headings (\(before))")
+            await rig.settle(until: { before.allSatisfy { BookOutlineGeometry.runRowFaces[$0] == true } })
+            try #require(before.allSatisfy { BookOutlineGeometry.runRowFaces[$0] == true },
+                         "the premise: both headings stand drawn on the page")
+
+            // The mint, at the top (it wears the rule's #week alone: no heading).
+            let mine = Set(BookView.outlineRows(structure: rig.structure, entries: rig.model.entries).map(\.id))
+            let tops = BookOutlineGeometry.anchorTops, heights = BookOutlineGeometry.rowHeights
+            let shown = Set(BookOutlineGeometry.runRowFaces.filter { anchor, real in
+                guard real, mine.contains(anchor), let top = tops[anchor], let height = heights[anchor]
+                else { return false }
+                return top + height > 0 && top < viewport
+            }.keys)
+            var made = BookOutlineRowMakes.makes(gathering)
+            let sampler = FrameSampler(scroll: rig.pageScroll)
+            let mintedID = await rig.structure.newPostInGathering()
+            let minted = try #require(mintedID, "the gathering's mint made a note")
+            await rig.model.arrive(at: minted)
+            await rig.settle(until: { rig.landed(BookOutlineRows.Row.noteAnchor(minted)) }, turns: 400)
+            await rig.hold(seconds: 0.3)
+            sampler.stop()
+            #expect(headings(rig) == before, "the headings keep their ids under the mint: \(headings(rig))")
+            var after = BookOutlineRowMakes.makes(gathering)
+            let remadeByTheMint = before.filter { (after[$0] ?? 0) > (made[$0] ?? 0) }
+            var blanks: [String] = []
+            for (n, sample) in sampler.samples.enumerated() {
+                for anchor in shown.sorted() where sample.faces[anchor] == false {
+                    guard let top = sample.tops[anchor], let height = sample.heights[anchor],
+                          top + height > 0, top < viewport else { continue }
+                    blanks.append("frame \(n): \(anchor.prefix(18)) at \(Int(top))")
+                }
+            }
+            #expect(sampler.samples.count > 3, "non-vacuity: frames were sampled from the press to the arrival")
+            #expect(remadeByTheMint.isEmpty, "the mint above re-made no tag-path heading: \(remadeByTheMint)")
+            #expect(blanks.isEmpty, "no frame shows a row of the page blank: \(blanks.prefix(12))")
+
+            // A note arriving through the observation, joining monday's group
+            // at the top.
+            rig.model.collapseAll()
+            await rig.settle(until: { false }, turns: 20)
+            made = BookOutlineRowMakes.makes(gathering)
+            let arriving = try session.operations.createPost(title: "monday arriving")
+            try session.operations.applyTag(try #require(tags["monday"]), toPost: arriving.id)
+            await rig.settle(until: { rig.model.entries.contains { $0.postID == arriving.id } })
+            await rig.settle(until: { false }, turns: 20)
+            #expect(headings(rig) == before, "the headings keep their ids under an arrival: \(headings(rig))")
+            after = BookOutlineRowMakes.makes(gathering)
+            let remadeByTheArrival = before.filter { (after[$0] ?? 0) > (made[$0] ?? 0) }
+            #expect(remadeByTheArrival.isEmpty, "the arrival above re-made no tag-path heading: \(remadeByTheArrival)")
+            print("A-1232-10 HEADINGS:", "before=\(before)", "after=\(headings(rig))",
+                  "remade by the mint=\(remadeByTheMint.count)", "by the arrival=\(remadeByTheArrival.count)",
+                  "blank=\(blanks.prefix(6))")
         }
     }
 }

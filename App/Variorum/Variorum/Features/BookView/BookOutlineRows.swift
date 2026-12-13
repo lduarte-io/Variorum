@@ -36,7 +36,11 @@ nonisolated enum BookOutlineRows {
         /// The trailing "unfiled" heading (ratified: strays trail).
         case unfiledHeading
         /// A smart book's tag-path heading (`grouping_tag_id` sectioning).
-        case tagHeading(path: String, ordinal: Int)
+        /// `ordinal` is the index of its first note (the Library's info panel
+        /// spells its own ids from it); `occurrence` is how many headings of
+        /// the same path stand above it in the page's order — a path recurs
+        /// only when the order is not by path.
+        case tagHeading(path: String, ordinal: Int, occurrence: Int)
         /// **VX-1037 — a laned gathering's LANE heading** (L-4: "a lane heading
         /// where a chapter heading stands"), the empty ones too (R-1036-41).
         /// Its anchor lives in the chapter namespace (`BookLanes.key`).
@@ -45,12 +49,17 @@ nonisolated enum BookOutlineRows {
         case note(Queries.ReadingEntry)
 
         /// The landing anchor — what `scrollTo` targets and what the
-        /// geometry oracle reports under.
+        /// geometry oracle reports under — and the row's identity in the
+        /// column, so it must not move when a row is inserted, removed or
+        /// moved above it: a tag-path heading is the n-th heading of its path
+        /// (A-1232-10), never its first note's index, which every insert above
+        /// it shifts. Its occurrence's digits end at the first `-`, so no two
+        /// headings share an id, and no other anchor starts `path-`.
         var id: String {
             switch self {
             case .chapter(let section): Self.chapterAnchor(section.id)
             case .unfiledHeading: "unfiled"
-            case .tagHeading(_, let ordinal): "path-\(ordinal)"
+            case .tagHeading(let path, _, let occurrence): "path-\(occurrence)-\(path)"
             case .lane(let lane): Self.chapterAnchor(BookLanes.key(lane.index))
             case .note(let entry): Self.noteAnchor(entry.postID)
             }
@@ -63,7 +72,7 @@ nonisolated enum BookOutlineRows {
         /// tag's chosen colour); every other row names none here (a lane's
         /// heading reads its one tag through `BookLanes.oneTagID`).
         var namedTag: TagRef? {
-            if case .tagHeading(let path, _) = self { return .path(path) }
+            if case .tagHeading(let path, _, _) = self { return .path(path) }
             return nil
         }
     }
@@ -91,10 +100,13 @@ nonisolated enum BookOutlineRows {
     /// list is one pure value).
     static func rows(flat entries: [Queries.ReadingEntry]) -> [Row] {
         var result: [Row] = []
+        var headings: [String: Int] = [:]
         for (i, entry) in entries.enumerated() {
             if let path = entry.sectionPath,
                i == 0 || entries[i - 1].sectionPath != path {
-                result.append(.tagHeading(path: path, ordinal: i))
+                let occurrence = headings[path, default: 0]
+                headings[path] = occurrence + 1
+                result.append(.tagHeading(path: path, ordinal: i, occurrence: occurrence))
             }
             result.append(.note(entry))
         }

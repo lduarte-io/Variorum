@@ -60,7 +60,7 @@ nonisolated enum BookListRows {
             switch row {
             case .chapter(let section): open(row.id, .chapter(section))
             case .unfiledHeading: open(row.id, .unfiled)
-            case .tagHeading(let path, _): open(row.id, .tagPath(path))
+            case .tagHeading(let path, _, _): open(row.id, .tagPath(path))
             case .lane(let lane): open(row.id, .lane(lane))
             case .note(let entry):
                 if groups.isEmpty {

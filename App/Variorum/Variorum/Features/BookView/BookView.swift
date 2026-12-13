@@ -3598,7 +3598,7 @@ struct BookView: View {
             ) {
                 laneHeader(lane, emptyAbove: rooms.airAbove[row.id])
             }
-        case .tagHeading(let path, _):
+        case .tagHeading(let path, _, _):
             // Smart books keep tag-path sectioning (`grouping_tag_id`) — same
             // heading voice, in the tag's chosen colour where it has one
             // (VX-1134).
