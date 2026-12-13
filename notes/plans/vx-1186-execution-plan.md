@@ -142,7 +142,7 @@ Her kickoff message is kept verbatim in `notes/handoffs/vx-1321-handoff.md`, "Ki
 | 1a | Batch 1a — the schema event, the resolver, the oracle, the keeper and the drain | DONE (tip `629f2cc14`) — verified by the orchestrator (below); its hosted suites are OWED to one stage window after batch 1b |
 | 1b | Batch 1b — the pointer's write side, to the bar | STOPPED AT THE BAR, as briefed (tip `88a127cbf`): deliverables 1–7, 9–11 DONE; over seeds 1–1000 I1–I4, I6, I7 green, I5 red on 14 seeds of one class with no fold in it. RULED (the architect's ruling under the record); main merged in after it (`c576940bb`, notes only) |
 | 1c | Batch 1b's closer — the ruling built, the bar re-run | DONE (tip `7baea1e07`) — **THE BAR IS MET**: the randomized test green on every invariant on the default seeds and on seeds 1–1000, no known issue in the file; verified by the orchestrator (below) |
-| 2 | Batch 2 — the read side | IN-PROGRESS — a fresh `opus-implementer`; the brief is `notes/plans/vx-1186/batch-2-brief.md`, its record `#### BATCH 2 RECORD` in section 8 |
+| 2 | Batch 2 — the read side | PAUSED AT THE MODEL BUDGET (the Opus weekly limit; resets 16:00) — deliverables 1 and 2 DONE (`dee79ca95`, `632ce3333`); deliverable 3's part-wired sites committed compiling by the orchestrator (`9919f0d99`); the SAME implementer resumes with its context at the reset |
 | H1 | The hosted window for batches 1a–1c's owed suites | PENDING — run by the orchestrator from a pinned checkout at `7baea1e07`, at dec11's GO, while batch 2 builds |
 | 3 | Batch 3 — the seed stamp, the heal, the Prince pin | NOT-STARTED |
 | L | The ladder | NOT-STARTED |
@@ -744,6 +744,11 @@ Found by: `grep` over `Sources/` and `App/` (tests excluded) for SQL over `tag` 
 | F3 | `App/…/BookView/BookSettingsSheet.swift` · `lanesSection` — a lane's name by `wingTags.first { $0.id == id }` | a lane's rule | LABEL | FACE — PENDING its report line |
 | F4 | `App/…/Readings/RuleEditor.swift` · `liveTagIDs` / `storedOutflowHasDead` / `OutflowDraft.written(live:)` (a save drops a "dead" tagging-list entry) and the lane title, receipt and name prompt (`tags.first { $0.id == id }`) | a tagging list; a lane's rule | VALIDATE / LABEL | FACE — PENDING its report line |
 | F5 | `App/…/BookView/BookIndexView.swift` · `groups` (`resolve`'s second caller; the `sectionsRoot` guard) | the Index's group choice | READ | FACE — PENDING (depends on S66's build) |
+
+
+#### BATCH 2 — THE PAUSE (the orchestrator, 2026-12-13 09:12; machinery honesty per the resiliency protocol)
+
+The implementer hit the account's OPUS WEEKLY LIMIT (HTTP 429 naming the model; resets 16:00 America/Denver) mid-deliverable-3. A budget death, not a session death: its transcript survives and the SAME agent is resumed by message at the reset — nothing is re-briefed. What survived, verified: deliverables 1 (the sweep table, every verdict PENDING) and 2 (the core entry points and their pins) committed by the implementer; deliverable 3's part-wired sites (16 files, 107 lines) left uncommitted at the death, diff-skimmed, built clean (`swift build`: "Build complete!"), and committed pathspec-limited by the orchestrator as honest WIP (`9919f0d99`) so no work sits uncommitted across the gap. Its last streamed line named sweep rows S25, S26, S53, S54, S56, S57 as the then-current work; the record's LIVE STATUS and the sweep table's PENDING column are the resume's whole brief. Pins were NOT run for the WIP; the resumed implementer re-runs from its own plan. Nothing Opus-shaped runs before the reset (no implementer, no cold reviewer); the hosted window H1, the records and this plan are the orchestrator's and continue.
 
 ## 9. Held for her (the morning bundle — nothing here stops the run)
 
