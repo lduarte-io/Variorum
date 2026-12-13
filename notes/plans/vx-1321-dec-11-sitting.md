@@ -1,6 +1,6 @@
 # VX-1321 — the Dec 11 sitting: wave 1's handoffs, the tag design sitting, wave 2's kickoff
 
-**STATUS: CLOSED 2026-12-13 at the wave's kickoff, but for her read of three sets of words (the handoff's item 4).** A sitting, not a build: tickets, rulings and kickoff messages only. Worktree `~/dev/variorum-vx-1321`, branch `vx-1321-dec-11-sitting`.
+**STATUS: CLOSED 2026-12-13 at her word ("we're good to close out here"). Her read of three sets of words is the run VX-1329's.** A sitting, not a build: tickets, rulings and kickoff messages only. Worktree `~/dev/variorum-vx-1321`, branch `vx-1321-dec-11-sitting`.
 
 ## FOR A LATER READER
 
@@ -12,12 +12,12 @@
 - **The tag design sitting: twelve rulings, R-1186-1 … R-1186-12**, in `notes/plans/vx-1186/design-sitting.md`. 1.7 waits for the fold and for the tag-delete build.
 - **The bugs she meets in the app are in this wave** (R-1321-3): VX-1258 first in the polish round; VX-1293 and VX-953 in Takes & Compare.
 - **The 90-day rule's behaviour stays; its two sentences are corrected** (R-1321-2; VX-1253).
-- **The gate's written list exists:** `notes/KnownFlakes.md` (VX-1311), named in the three skills. Its sentence on who adds a line, and its place for a kept red log, are this session's wording, PROVISIONAL until she has read them.
-- **Her answers to QUESTIONS #295 and #296** are their addenda; #296 (b) and (f) were never put to her and stay open.
+- **The gate's written list exists:** `notes/KnownFlakes.md` (VX-1311), named in the three skills. A stage coordinator may add a line provisionally and mints a ticket when it does (R-1321-10); a kept red log lives in the main checkout's ignored evidence folder until its ticket closes.
+- **Her answers to QUESTIONS #295 and #296** are their addenda, both entries answered in full.
 
 **The handoff, with every kickoff message as pasted:** `notes/handoffs/vx-1321-handoff.md`.
 
-**Open, all hers.** Her read of the words for VX-949, VX-1254 and VX-1253's four tool descriptions; #296 (b) and (f); `vx1233-evidence`.
+**Open, all hers.** Her read of the words for VX-949, VX-1254 and VX-1253's four tool descriptions, which the run VX-1329 brings to her. `vx1233-evidence` stays until VX-1287 closes: it holds that failure's only log.
 
 ## SITTING RECORD (her words verbatim)
 
@@ -71,6 +71,17 @@ Its record is its own file, `notes/plans/vx-1186/design-sitting.md`: four rounds
 - Canon: no line changed. `Tools/canon-size`: 129,366 / 150,000. The three skills gained one pointer line each, naming `notes/KnownFlakes.md`.
 - MOBILE PARITY: nothing mobile-visible; the tag-delete build owes the phone a line when it builds (R-1186-7).
 - Rulings reconciled: every ruling here is a ticket, a line in a kickoff message, or the design sitting's record; none was built.
+
+### After the closeout (2026-12-13, in chat; her words verbatim)
+
+- **R-1321-6 — a run ticket for the docs pass's held words.** "yeah you can mint a ticket for an orchestrator to do the docs pass - I'm going to have a more extensive docs effort soon in any case." → VX-1329 (under VX-1202; holds VX-949, VX-1253, VX-1254; not started).
+- **R-1321-7 — a ticket for a wiki.** "I'm going to paste you a bit of a chat I had with a different session because I want a ticket minted for switching many things over to a stargazing.tech wiki." → VX-1330, carrying her words from that chat and that session's shape as a proposal, nothing ruled. On the wording fix that session had offered for the wing-delete confirm: "that session didn't file it - you can go ahead and file it." → VX-1331, under the Wings umbrella (VX-1086), with what `deleteWing` does to the wing's Trash traced first; its sentence is a draft for her.
+- **QUESTIONS #296 (b) and (f), answered.** She had not followed either as first worded: "i don't know what "place a file" its own subagent was refused means. i also don't know what its "before" line is about." Told in plain words, then: "that's fine for an orchestrator to save the file that its helper coudln't save. agree with the line you'd hold. the "before" is fine - it was more of an overall test speedup effort, not a huge issue." The line, as offered: it never becomes a way around a rule about what may be written or where.
+
+- **R-1321-8 — VX-1331 goes to the Wings session, its wording provisional.** Asked whether to pass the ticket to the already-running Wings session with the draft sentence marked as needing her approval: "yes, pass that along. it can provisionally choose the wording and i'll review the wording before 1.7 is released, in the session that ereleases it." Pasted into the `vx-1086` window the same hour, with her words; the run lists the sentence in its handoff and on VX-1286.
+- **R-1321-9 — VX-687 and VX-1287 do not gate 1.7.** Told they carried the `1.7` label with no run behind them: "also, these two ticket's shouldn't gate 1.7". Both labels removed; VX-687 stays on her final-look list, VX-1287 on the gate's written list.
+
+- **R-1321-10 — the close, and one change to the flake list's rule.** Shown the three things written without her read (the known-flakes file's sentence that a line lands only at her word; the VX-1324 umbrella; the kickoffs' fence lines), the OverallModel §3 sentence the docs pass landed, and why `vx1233-evidence` stays (it holds the only log of VX-1287's one failure): "this is fine" (the OverallModel sentence), then "ok that's fine on everything that you've said - though I do think that coordinators can provisionally add to the test-flake list and that they just need to mint a ticket when they do, so it doesn't fall through the cracks but doesn't stall waiting on me. on the whole it's fine though, and we're good to close out here." `notes/KnownFlakes.md` says so now. That any other session proposes its line to the coordinator is this session's reading of "coordinators".
 
 ## Corrections to what the handoffs said
 
