@@ -3740,10 +3740,13 @@ enum BookOutlineMaterialization {
 /// `OutlineRunRow` view with fresh state (its `near` false again) — by book
 /// and by the row's anchor. Each view is born holding a `Birth` in a
 /// `@State`, which keeps the first value it is given and drops every later
-/// initializer's, so the distinct births a row's bodies read are the number
-/// of views SwiftUI made for it. A row that keeps its identity across an act
-/// counts one; a row re-made by its neighbours counts again. Keyed by the
-/// book (`DebugProbeScope`'s reason: suites run in parallel).
+/// initializer's, so a row's body reading a birth it has not read before is
+/// a new view of that row. A row that keeps its identity across an act
+/// counts one; a row re-made by its neighbours counts again. One book
+/// mounted once (the pins' shape): two live views of one row would count
+/// each other's bodies. Keyed by the book (`DebugProbeScope`'s reason:
+/// suites run in parallel); two numbers per row, so it never grows with the
+/// session.
 @MainActor
 enum BookOutlineRowMakes {
     @MainActor
@@ -3756,15 +3759,17 @@ enum BookOutlineRowMakes {
     }
 
     private static var serial = 0
-    private static var births: [String: [String: Set<Int>]] = [:]
+    private static var rows: [String: [String: (last: Int, makes: Int)]] = [:]
 
     static func see(_ readingID: String, _ anchorID: String, _ birth: Birth) {
-        births[readingID, default: [:]][anchorID, default: []].insert(birth.serial)
+        let seen = rows[readingID]?[anchorID]
+        guard seen?.last != birth.serial else { return }
+        rows[readingID, default: [:]][anchorID] = (birth.serial, (seen?.makes ?? 0) + 1)
     }
 
     /// Each row's count of makes so far, for one book.
     static func makes(_ readingID: String) -> [String: Int] {
-        (births[readingID] ?? [:]).mapValues(\.count)
+        (rows[readingID] ?? [:]).mapValues(\.makes)
     }
 }
 
