@@ -18,7 +18,7 @@
    - The umbrella for the harness's next run (VX-1324), minted from your agreement that the run trails the wave.
    - The fence lines between efforts in the kickoff messages below.
    - One OverallModel sentence the docs pass landed under your "Fix all three, OverallModel too": §3's structural-undo paragraph now names the three operations that rewrite takes' text. Before and after: `notes/plans/vx-1202-docs-and-comment-pass.md`, "THE FABLE 5.2 LADDER CLOSES".
-6. **Minted after the closeout, at your word:** VX-1329 (the docs words' run) · VX-1330 (a Variorum wiki at stargazing.tech, with the field guide made smaller; your design sitting first) · VX-1331 (the wing-delete confirm says nothing about the wing's Trash; under the Wings umbrella, and the Wings session, already running, has not been told) · VX-1332 (the skills take what wave 1 settled about gates; under the harness's next run).
+6. **Minted after the closeout, at your word:** VX-1329 (the docs words' run) · VX-1330 (a Variorum wiki at stargazing.tech, with the field guide made smaller; your design sitting first) · VX-1331 (the wing-delete confirm says nothing about the wing's Trash; passed to the running Wings session at your word, which chooses the sentence provisionally — you review it before 1.7 is released, in the session that releases it) · VX-1332 (the skills take what wave 1 settled about gates; under the harness's next run).
 7. **QUESTIONS #295 and #296 are answered in full.**
 8. **Disk:** 128 GiB free. `vx1233-evidence` (368 MB) is still kept; say the word and it goes.
 
@@ -27,8 +27,8 @@
 - **Being built now:** the tag fold (VX-1186), Takes & Compare (VX-1170), Wings (VX-1086), lanes and tags polish (VX-1232).
 - **Built next, started by the coordinator:** the tag-delete build (VX-1323), after the fold.
 - **Not started, and no session owns them yet:** the docs words (VX-1329; needs your read first) and the 1.7 notes (VX-1259: one line claims a fix that was never needed, and the draft is refreshed).
-- **Carrying the `1.7` label with no run behind them:** VX-687 (Write's take panel swallows ⌘K; seen once, never traced; it waits for your final look) and VX-1287 (a test that failed once in a whole run; on the flake list).
-- **Yours:** the final look on the Debug build (VX-1286, which gathers each run's look items, with VX-687 and the glide speed VX-1219); the server deploy for the lanes, tag colour and fold columns; the word to release.
+- **No longer holding 1.7, at your word:** VX-687 (Write's take panel swallows ⌘K; seen once, never traced; still on your final-look list) and VX-1287 (a test that failed once in a whole run; on the flake list). Their `1.7` labels are removed.
+- **Yours:** the final look on the Debug build (VX-1286, which gathers each run's look items and every PROVISIONAL sentence, with the glide speed VX-1219); the server deploy for the lanes, tag colour and fold columns; the word to release.
 - **At the wave's end:** the coordinator's whole-Mac run on main with the test app in front, and its handoff.
 - **The deploy and the release go together.** Once the server carries the new columns, the published 1.6 visibly refuses to sync until it is updated, on every Mac that runs it and on the phone. So the deploy, the 1.7 release and the phone's refreshed build belong in one window.
 - **Not needed for 1.7:** the harness, part three (VX-1324); the wiki (VX-1330); the view of everything that references a tag (VX-1322); Put back for a deleted tag (VX-238).
