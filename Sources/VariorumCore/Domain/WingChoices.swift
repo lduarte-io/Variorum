@@ -76,6 +76,16 @@ public struct WingChoices: Equatable, Sendable {
     /// Whether a wing's stars show in all-wings Starred.
     public func showsInAllStarred(_ wingID: String) -> Bool { !outOfStarred.contains(wingID) }
 
+    /// **Whether Starred in the sidebar shows a star** whose thing lives in
+    /// `wing` (its effective wing) while she stands in `standing`
+    /// (P-1086-A-9): the standing wing's always — a wing switched out of
+    /// all-wings Starred still shows its own stars while she stands in it —
+    /// and another wing's only while Starred shows all wings and that wing is
+    /// not switched out.
+    public func showsStar(inWing wing: String, standing: String) -> Bool {
+        wing == standing || (starredScope == .all && showsInAllStarred(wing))
+    }
+
     /// The colour she chose for a wing, read through the one rule
     /// (`TagColorChoice`); nil for none, or for a value this build cannot read.
     public func chosenColor(of wingID: String) -> TagColorChoice? {

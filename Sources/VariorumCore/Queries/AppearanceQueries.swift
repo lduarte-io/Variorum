@@ -257,10 +257,15 @@ extension Queries {
     public struct StarredItem: Equatable, Sendable {
         public let target: StarTarget
         public let name: String?
+        /// The wing the thing lives in, as surfaces read it (a gone wing's is
+        /// Home's) — said by `sidebarStarred` only, where a row's star wears
+        /// its wing's colour; nil on every other read.
+        public let wingID: String?
 
-        public init(target: StarTarget, name: String?) {
+        public init(target: StarTarget, name: String?, wingID: String? = nil) {
             self.target = target
             self.name = name
+            self.wingID = wingID
         }
     }
 
@@ -320,6 +325,51 @@ extension Queries {
             else { return false }
             return (try wingIsLive(db, id: stored) ? stored : "") == wingID
         }
+    }
+
+    /// **Starred in the sidebar** (VX-1087; P-1086-A-9): the store-wide list in
+    /// her one star order (the union above — never regrouped by wing), each
+    /// row saying its thing's EFFECTIVE wing, less the rows her choices keep
+    /// out (`WingChoices.showsStar`): on "This wing" exactly the rows
+    /// `starred(_:wingID:)` lists, on "All wings" the standing wing's and
+    /// every wing's not switched out of all-wings Starred. A standing id that
+    /// names no live wing stands for Home. The phone's Starred stays
+    /// `starred(_:wingID:)`.
+    ///
+    /// Cost ∝ the stars: the union's own statements, then ONE statement per
+    /// kind for the rows' wings (sought by id) and one for the choices —
+    /// never a read per row (`StarredAcrossWingsTests`).
+    public static func sidebarStarred(_ db: Database, standing wingID: String) throws -> [StarredItem] {
+        let standing = try wingIsLive(db, id: wingID) ? wingID : ""
+        let choices = try wingChoices(db)
+        let items = try starred(db)
+        let wings = try effectiveWings(db, of: items.map(\.target))
+        return items.compactMap { item in
+            guard let wing = wings[item.target],
+                  choices.showsStar(inWing: wing, standing: standing)
+            else { return nil }
+            return StarredItem(target: item.target, name: item.name, wingID: wing)
+        }
+    }
+
+    /// Each target's wing as surfaces read it (`effectiveWingSQL`) — one
+    /// statement per kind, every row sought by its id. A target with no row
+    /// is absent.
+    static func effectiveWings(_ db: Database, of targets: [StarTarget]) throws -> [StarTarget: String] {
+        var out: [StarTarget: String] = [:]
+        for (kind, table) in [(StarTarget.Kind.post, "container"), (StarTarget.Kind.reading, "reading")] {
+            let ids = targets.filter { $0.kind == kind }.map(\.id)
+            guard !ids.isEmpty else { continue }
+            let marks = Array(repeating: "?", count: ids.count).joined(separator: ",")
+            let rows = try Row.fetchAll(
+                db,
+                sql: "SELECT id, \(effectiveWingSQL("wing_id")) AS wing FROM \(table) WHERE id IN (\(marks))",
+                arguments: StatementArguments(ids))
+            for row in rows {
+                out[StarTarget(kind: kind, id: row["id"])] = row["wing"]
+            }
+        }
+        return out
     }
 
     /// The LIST half of the union: its live entries, in star order (the 13f

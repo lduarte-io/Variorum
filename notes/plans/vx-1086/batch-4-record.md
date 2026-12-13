@@ -11,7 +11,7 @@ Read before code (in this session's own context): CLAUDE.md and its loaded canon
 | # | Piece | Status |
 |---|---|---|
 | 0 | This record | DONE (this commit) |
-| 1 | Core: the rule (`WingChoices.showsStar`), each starred item's effective wing (`StarredItem.wingID`), the one read (`Queries.sidebarStarred`) + its pins | NOT-STARTED |
+| 1 | Core: the rule (`WingChoices.showsStar`), each starred item's effective wing (`StarredItem.wingID`), the one read (`Queries.sidebarStarred`) + its pins (`StarredAcrossWingsTests`) | WRITTEN (this commit) — NOT YET COMPILED (QUIET); its run PENDING |
 | 2 | The model (`StarsModel` reads the across-wings list standing in her wing) and the face (another wing's ★ in its colour, "in ‹wing›" on hover and VoiceOver); the hide-starred neighbour; hosted pins | NOT-STARTED |
 | 3 | Rider VX-1331 — the Delete Wing confirm's Trash sentence (P-1086-A-11's words) + its pin | NOT-STARTED |
 | 4 | Rider — `Queries.versionPeerSplit` in her order + its red-on-old core pin | NOT-STARTED |
