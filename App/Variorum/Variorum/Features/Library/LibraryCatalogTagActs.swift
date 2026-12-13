@@ -130,16 +130,19 @@ extension LibraryCatalogModel {
 
     /// **The bulk Tag menu's rows** — each PATH once: in the All Wings Library
     /// the union of the picked notes' wings' vocabularies (a pick that spans
-    /// wings is offered every path any of them has), in path order; on a
-    /// one-wing listing the standing wing's vocabulary as it is (`standing`).
-    /// A row stands for its path: its id is one of that path's tags, and the
-    /// act reads the path (`applyTagPath`).
+    /// wings is offered every path any of them has; the standing wing's read
+    /// live, `vocabulary(ofWing:standing:)`), in path order; on a one-wing
+    /// listing the standing wing's vocabulary as it is (`standing`). A row
+    /// stands for its path: its id is one of that path's tags, and the act
+    /// reads the path (`applyTagPath`).
     func bulkTagOffers(_ postIDs: Set<String>, standing: [Tag]) -> [Tag] {
         guard listedSpan.isAllWings else { return standing }
         let wings = Set(postIDs.compactMap { noteIndex[$0].flatMap { noteHits[$0].wingID } })
         var byPath: [String: Tag] = [:]
         for wing in wings.sorted() {
-            for tag in wingVocabularies[wing] ?? [] where byPath[tag.path] == nil { byPath[tag.path] = tag }
+            for tag in vocabulary(ofWing: wing, standing: standing) ?? [] where byPath[tag.path] == nil {
+                byPath[tag.path] = tag
+            }
         }
         return byPath.values.sorted { $0.path < $1.path }
     }

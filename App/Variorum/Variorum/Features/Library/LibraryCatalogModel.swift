@@ -112,7 +112,15 @@ final class LibraryCatalogModel {
     /// The tags a row's "+" suggests: its own wing's in All wings, else the
     /// standing wing's (`standing` — the window's held vocabulary).
     func suggestedTags(for hit: Queries.CatalogHit, standing: [Tag]) -> [Tag] {
-        hit.wingID.flatMap { wingVocabularies[$0] } ?? standing
+        hit.wingID.flatMap { vocabulary(ofWing: $0, standing: standing) } ?? standing
+    }
+
+    /// One listed wing's vocabulary in the All Wings Library: the wing she
+    /// stands in reads `standing`, the window's live one, so a tag renamed or
+    /// deleted there outside a row act is never offered by its old path (a
+    /// pick would mint it again); another wing's is the span's held read.
+    func vocabulary(ofWing wing: String, standing: [Tag]) -> [Tag]? {
+        wing == session.wing.currentID ? standing : wingVocabularies[wing]
     }
 
     // MARK: - The view and the scope switch each other
