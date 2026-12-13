@@ -96,4 +96,34 @@ Each tree checked out in the one throwaway worktree `~/dev/variorum-vx-1170-bise
 | 10 | `966c366b9` | NOT STARTED — paused by the quiet order; NEXT | | |
 | 11 | `05fae59aa` (+ the probe) | NOT STARTED — paused by the quiet order | | |
 
-## PIECE 3 — the WINDOW PLAN (NOT STARTED)
+## PIECE 3 — the WINDOW PLAN (window 1; every leg RUNS prebuilt products, `test-without-building`; no build, no source or scheme edit inside the window) — DRAFT, final when builds 10 and 11 are done
+
+1. **The products** (every path under `~/dev/variorum-vx-1170/App/Variorum/DerivedData/`; each built from its tree alone in the throwaway worktree, `-disableAutomaticPackageResolution`, the lockfile untouched):
+
+| n | Tree | Products |
+|---|---|---|
+| 7 | `e644314d8` | `vx1170-u1-7-e644314d8` |
+| 8 | `d613d3f39` | `vx1170-u1-8-d613d3f39` |
+| 9 | `6a04dc044` | `vx1170-u1-9-6a04dc044` |
+| 10 | `966c366b9` | `vx1170-u1-10-966c366b9` — PENDING (after the lift) |
+| 11 | `05fae59aa` + the probe (inert unless `TEST_RUNNER_VX1170_PROBE=1`; text `notes/plans/vx-1170/probes/ZZVX1170U1PassProbeTests.swift.txt`) | `vx1170-u1-11-05fae59aa` — PENDING (after the lift) |
+
+2. **Preconditions at the GO:** zero Variorum instances by both strict forms (`pgrep -lx Variorum`, `pgrep -lf "MacOS/Variorum$"`, the installed app's folder bracketed); `git status --porcelain` empty here; `uptime` and every other `xcodebuild`; the `Variorum-*.ips` count; Problem Reporter not up; the Debug defaults domain's key count.
+3. **The command, each leg** (the runner's text: `notes/plans/vx-1170/probes/u1-leg.zsh.txt`), started in its own session by perl's fork and polled for `<LEG>.done` in calls under three minutes: `env <knobs> xcodebuild test-without-building -xctestrun <products>/Build/Products/Variorum_Variorum_macosx*.xctestrun -destination 'platform=macOS' -resultBundlePath <W>/<LEG>.xcresult "${only[@]}" > <W>/<LEG>.log`, the active leg wrapped in `../../Tools/active-host` (which adds its hold and close suites); then `Tools/assert-tests-ran <bundle> <log> --expect-at-least <n>`; `<LEG>.meta` holds start and end `uptime`, instances by path at both ends, the `.ips` count at both ends, Problem Reporter, other builds, the Debug defaults key count, the run's own line, the restarts, every failing test. `<W>` = `DerivedData/vx1170-u1-window/`. `only` is a zsh array of `-only-testing:VariorumTests/<TYPE>`. Each red log is copied to `~/dev/variorum/App/Variorum/DerivedData/vx1170-evidence/`.
+4. **The legs, in this order, each predicted before it runs.** A tree's verdict is `w2MarginGridP25toP35`'s (red alone on every launch measured, `TakesExpansionMemoryTests.swift:1009`); `w2MarginGridP23toP33`'s is recorded beside it.
+
+| Leg | Products | TYPE array (count) · knobs · host | `--expect-at-least` | Predicted | Minutes |
+|---|---|---|---|---|---|
+| B7 | n7 | `(TakesSeededEntryLandingTests)` (1) · none · normal | 2 | "2 tests in 1 suite failed", RED by `w2MarginGridP25toP35` — READING: the red's first sighting (2026-11-09) is older than this tree, and every later measured tree is red | 1 |
+| B8 | n8 | the same | 2 | RED (as B7) | 1 |
+| B9 | n9 | the same | 2 | RED | 1 |
+| B10 | n10 | the same | 2 | RED | 1 |
+| B11 | n11 | the same | 2 | RED — 3 of 3 alone in VX-1261's window on the same code | 1 |
+| BOUNDARY | the last tree GREEN on its launch and the first RED after it, in history order — two more launches each (`B<n>b`, `B<n>c`), same shape. If all five are red: n7 and n11 two more each (the earliest built red tree and today's, each on three) | 2 | each launch's own line | 4 |
+| P1 | n11 | `(ZZVX1170U1PassProbe)` (1) · `TEST_RUNNER_VX1170_PROBE=1` · normal | 1 | "1 test in 1 suite passed" (its one expectation is non-vacuity: the landing aimed). Its `U1PROBE` lines for `p25toP35`: the aims climb to 26 inside the storm with her row off home, then one hop — the arm's own shape — at pass resolution, saying on which passes the aims are spent and whether the column's content moved on them or only her row (the observer reads counters every pass and walks the view tree only when one changed, so as not to slow the passes it measures — whether it still does is read from its own timings against the arm's) | 1 |
+| P2 | n11 | the same · `active` (`Tools/active-host`) | 1 | the same suite under the active host — READING from gate-active (10 aims, green): fewer aims in the storm and no hop; the pass counts set against P1's are the "finer-grain pace" piece 0 names | 1.5 |
+
+5. **Forced or reverted legs:** none (nothing is reverted before the ruling).
+6. **Minutes, honestly:** 5 + 4 + 1 + 1.5 ≈ 11.5 minutes of legs, checks between ≈ 5 → **asking 20**. **QUIET: yes** — every verdict here turns on pace.
+7. **At the end:** zero instances by path; `git status --porcelain` empty; the new `.ips` count; Problem Reporter; the Debug defaults key count as at the start; `Tools/stage release --who vx-1170`; the result lines in the traps' form, every failing test named.
+8. **A second window** is asked only if (i) a boundary falls between two built trees that are not adjacent in history (`git log` between them, bisected), or (ii) F-2 is ruled (a) and B7 is red: the six pre-flip trees built from the archive clone (F-1 then applies to the two pre-B1 ones: read-only pre/post checks of the dev store, the window stopped at the first change).
