@@ -648,16 +648,16 @@ The closer's record is accepted. Checked, not trusted: the tree clean at `7baea1
 
 #### BATCH 2 RECORD
 
-**NOT DONE (first, by contract): the batch is IN PROGRESS — see LIVE STATUS.** The hosted suites are never run by an implementer: they will be listed as OWED by exact type name.
+**NOT DONE (first, by contract): the hosted suites were not run** (an implementer never claims the stage — the OWED list under deliverable 8, the Index hunk's pin and its red-on-old among them); **five face lines F1–F5 are reported, not made** (outside the fence — F4 first: the rule editor's save still drops a tagging-list entry a fold retired); **P-1186-B2-1 was not built** (no wire tool takes a tag id — nothing to build). Everything else the brief lists is DONE.
 
 *The implementer's working record (`opus-implementer`, xhigh). Opened before any code. No QUIET window was on at hand-off. Paused mid-deliverable-3 at the Opus weekly limit (the orchestrator's section above); RESUMED by the same agent with its context; the WIP commit `9919f0d99` (the orchestrator's) is exactly this agent's last built tree, adopted as it stands.*
 
-**LIVE STATUS** (no revert is in flight; no run is in flight)
+**LIVE STATUS** (CLOSED — no revert is in flight; no run is in flight; the tree is clean at the last commit. Two QUIET windows met the batch: 15:10–15:18, the pins typed under it and run after; from 15:40, the phone test build already in flight finished inside it and nothing was started.)
 
 | # | Deliverable | Status |
 |---|---|---|
 | R | Required reading (the brief's list, in full) | DONE |
-| 1 | The SWEEP TABLE (every site, every verdict PENDING first, then flipped) | IN-PROGRESS — committed with every verdict PENDING (S1–S66, F1–F5); flipped as each class lands |
+| 1 | The SWEEP TABLE (every site, every verdict PENDING first, then flipped) | DONE (`dee79ca95` all PENDING; flipped as the classes landed) — 66 sites + 5 face rows: 47 FIXED (each with its named pin, green; S5's and S66's hosted pin OWED), 16 SAFE with the mechanism, 3 NOT MINE (VX-1323 ×2, `Sync/`), F1–F5 reported; nothing PENDING |
 | 2 | The core entry points beside the resolver (a rule through the resolver in one call; a batch of stored ids → live roots); `RuleGrammar`'s doc sentence | DONE (this commit) — `Queries.liveRootIDs`, `ruleReadThroughFolds`, `storedRule`, `storedLanes`, `tagIDsReadThroughFolds`, `foldedTagSurvivors` in `Queries/TagFoldResolution.swift`; `TagFoldReadThroughTests` 7 green with the resolver's 9 ("Test run with 16 tests in 2 suites passed after 0.103 seconds."), the cost pin among them |
 | 3 | The sites, class by class, each with its pins | DONE (`9919f0d99` adopted, `53a611b6f`, pins `0398d4a24` + this commit's compile fixes) — every site wired; every pin GREEN on its first run: "Test run with 29 tests in 4 suites passed after 0.750 seconds." (core: `TagPathFoldTermsTests` 9 cases + 5 parameterized arms, `TagFoldPutBackTests` 6, `TagFoldReadSitesTests` 6, `TagFoldReadThroughTests` 7) and "Test run with 1 test in 1 suite passed after 0.052 seconds." (`MCPRuleReadThroughFoldTests`); every case ran (log `.build/vx1186-b2/pins-1.log`, local) |
 | 4 | The Index's one bounded hunk (`BookIndexGrouping.swift`), its pin in that file's hosted suite (OWED) | IN-PROGRESS — typed under QUIET (the `Snapshot` map filled by one core call, `Queries.foldedTagSurvivors`; the remembered family and the stored grouping matched through it — the reading recorded as P-1186-B2-2); its pin `BookIndexGroupingTests.aRememberedOrStoredFamilyARetiredCopyReadsAsItsSurvivor` typed; NEXT: `build-for-testing` (the hosted run is OWED) |
@@ -665,7 +665,7 @@ The closer's record is accepted. Checked, not trusted: the tree clean at `7baea1
 | 6 | Red-on-old by behavioural revert, one representative site per class | DONE (announced `75a9a6dc4`, run on that tree, recorded in this commit) — each of R1–R6 RED with its site reverted, GREEN restored; no revert in flight |
 | 7 | The whole core package | DONE (on `753c66140`; below) — core 4,642 / 645 green with 13 known issues (the Castle pair 5, VX-1334's 8); MCP 926 / 160 green; the teardown suite 4 / 1 green |
 | 8 | `build-for-testing` for `Variorum` and `VariorumMobile`; the hosted suites OWED | DONE (on `487cb22a4`, no `Sources/`/`App/` change since `753c66140`) — both "** TEST BUILD SUCCEEDED **"; the OWED list below |
-| 9 | Canon DRAFTS in the record | NOT-STARTED |
+| 9 | Canon DRAFTS in the record | DONE (`919dacfd5`, "Canon DRAFTS" below) — AppSpec §7's grammar note; OperationContracts' `setReadingOutflow`, Lanes, Deletion and Bookcase-move sentences; no SurfaceContracts or MCPSpec line falsified |
 
 ##### Deliverable 1 — THE SWEEP TABLE
 
