@@ -288,6 +288,68 @@ struct BookIndexGroupingTests {
         }
     }
 
+    /// **VX-1186 — a fold retires the family the Index remembers** (R-1186-2:
+    /// "the Index's group choice included"; notes/plans/vx-1186/design.md §7):
+    /// the held read carries the fold's map, the remembered family is read as
+    /// its survivor — it files under the survivor's children and is never
+    /// written back — and a book's STORED grouping names the survivor in the
+    /// mounted control. The copy's row is retired raw, as a fold leaves it.
+    @Test func aRememberedOrStoredFamilyARetiredCopyReadsAsItsSurvivor() async throws {
+        try await withGroupingWorld { session, db in
+            let ops = session.operations
+            let walk = try ops.createTag(name: "walk")
+            let fast = try ops.createTag(parent: walk.id, name: "fast")
+            let copy = try ops.createTag(name: "walk-copy")
+            let note = try ops.createPost(title: "n")
+            _ = try ops.applyTag(fast.id, toPost: note.id)
+            let book = try ops.createReading(name: "B", kind: .book, groupingTagId: copy.id)
+            try ops.addPostToReading(note.id, to: book.id)
+            try await db.write { db in
+                try db.execute(
+                    sql: "UPDATE tag SET deleted_at = ?, folded_into = ? WHERE id = ?",
+                    arguments: ["2026-12-02T00:00:00.000Z", walk.id, copy.id])
+            }
+            // The remembered choice (one Mac, never synced).
+            let defaults = scratchDefaults()
+            let model = BookIndexGroupingModel(readingID: book.id, defaults: defaults)
+            model.choose(.tagFamily(copy.id))
+            let snapshot = try await db.read {
+                try BookIndexGroupingModel.fetch($0, postIDs: [note.id], rootID: copy.id)
+            }
+            #expect(snapshot.survivors[copy.id] == walk.id, "the held read carries the fold's map")
+            #expect(snapshot.sections == [note.id: "walk/fast"], "the family files under the survivor's children")
+            model.adopt(snapshot, rootID: copy.id)
+            #expect(model.choice == .tagFamily(walk.id), "the remembered family reads as its survivor")
+            #expect(model.familyRootID == walk.id, "the held read follows the survivor")
+            guard case .tagFamily(let family) = BookIndexGroupingBrain.resolve(
+                choice: model.choice, chaptersActive: false, live: model.live, wingID: "")
+            else { Issue.record("the choice fell back to the shipped look"); return }
+            #expect(family.id == walk.id)
+            #expect(BookIndexGroupingPrefs(defaults: defaults).choice(for: book.id) == .tagFamily(copy.id),
+                    "nothing stored is rewritten — the remembered value stays as she left it")
+
+            // The stored grouping, never chosen: the mounted control names the survivor.
+            BookIndexGroupingProbe.drawn = [:]
+            let target = try #require(await BookSettingsTarget.load(session: session, readingID: book.id))
+            let fresh = BookIndexGroupingModel(readingID: book.id, defaults: scratchDefaults("stored"))
+            fresh.adopt(try await db.read {
+                try BookIndexGroupingModel.fetch($0, postIDs: [note.id], rootID: nil)
+            }, rootID: nil)
+            let window = NSWindow(
+                contentRect: NSRect(x: 60, y: 60, width: 320, height: 80),
+                styleMask: [.titled], backing: .buffered, defer: false)
+            window.isReleasedWhenClosed = false
+            window.contentView = NSHostingView(rootView: BookIndexGroupingControl(
+                tokens: .terminalLight, grouping: fresh, structure: target.structure))
+            window.orderFrontRegardless()
+            try await settle { BookIndexGroupingProbe.drawn[book.id] != nil }
+            window.orderOut(nil)
+            window.close()
+            #expect(BookIndexGroupingProbe.drawn[book.id]?.current == .tagFamily(walk.id),
+                    "the stored grouping naming the retired copy names its survivor")
+        }
+    }
+
     /// **Ladder A round 1, MINOR 1 — U3's sharpened consequence (GENUINELY
     /// RED ON OLD — run on the pre-guard model first):** a SUPERSEDED
     /// track's late delivery (its task cancelled when the Index's key moved)

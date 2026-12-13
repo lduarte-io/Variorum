@@ -263,6 +263,10 @@ final class BookIndexGroupingModel {
     /// family's root (a partition is drawn only from its own family's map).
     private(set) var sections: [String: String] = [:]
     private(set) var sectionsRoot: String?
+    /// Each tag a sync fold retired → its live survivor (the held read's
+    /// `survivors`): a remembered or stored id is read through it before it is
+    /// matched against `live` (notes/plans/vx-1186/design.md §7).
+    private(set) var survivors: [String: String] = [:]
 
     init(readingID: String, defaults: UserDefaults = NoteMemoryDefaults.store) {
         self.readingID = readingID
@@ -287,6 +291,7 @@ final class BookIndexGroupingModel {
         var worn: [VariorumCore.Tag]
         var live: [VariorumCore.Tag]
         var sections: [String: String]
+        var survivors: [String: String] = [:]
     }
 
     /// The ONE fetch — `post_tag` + `tag` only (core-pinned by region).
@@ -298,7 +303,8 @@ final class BookIndexGroupingModel {
             live: try Queries.allTags(db),
             sections: try rootID.map {
                 try Queries.tagFamilySections(db, rootID: $0, postIDs: postIDs)
-            } ?? [:])
+            } ?? [:],
+            survivors: try Queries.foldedTagSurvivors(db))
     }
 
     /// HELD for the Index's life, keyed by the notes it shows and the chosen
@@ -330,6 +336,11 @@ final class BookIndexGroupingModel {
         live = snapshot.live
         sections = snapshot.sections
         sectionsRoot = rootID
+        survivors = snapshot.survivors
+        // The remembered family, read through the fold's map for this Mac's
+        // session (never written back): every reader of the choice matches
+        // the survivor.
+        if case .tagFamily(let id)? = choice, let survivor = survivors[id] { choice = .tagFamily(survivor) }
     }
 }
 
@@ -355,7 +366,7 @@ struct BookIndexGroupingControl: View {
         // The stored grouping tag (a pre-13i-d book's) names the shipped look
         // when it is live.
         let stored = structure.reading?.groupingTagId.flatMap { id in
-            grouping.live.first { $0.id == id && $0.wingId == wing }
+            grouping.live.first { $0.id == (grouping.survivors[id] ?? id) && $0.wingId == wing }
         }
         let current = BookIndexGroupingBrain.current(
             resolved, chaptersActive: chaptersActive, storedGroupingID: stored?.id)
