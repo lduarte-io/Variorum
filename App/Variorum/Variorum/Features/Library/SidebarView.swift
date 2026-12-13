@@ -786,18 +786,26 @@ struct SidebarView: View {
                     font: tokens.navigation,
                     color: current ? tokens.ink : tokens.muted,
                     weight: current ? .semibold : .regular)
+                // THE one star, on the right — and it is the un-star door (her
+                // ruling: "un-star anywhere"). VX-1087: another wing's star
+                // wears that wing's colour and names it on hover and to
+                // VoiceOver (`StarredRowFace`).
+                let ink = StarredRowFace.ink(
+                    item, standing: stars.standing, wings: wings, tokens: tokens, dark: scheme == .dark)
+                let help = StarredRowFace.help(item, standing: stars.standing, wings: wings)
+                let label = StarredRowFace.accessibilityLabel(item, standing: stars.standing, wings: wings)
                 if let starDoor {
-                    // THE one star: blue, on the right — and it is the
-                    // un-star door (her ruling: "un-star anywhere").
                     Button(StarCopy.glyph) { starDoor.toggle(item.target) }
                         .buttonStyle(.plain)
                         .font(tokens.small)
-                        .foregroundStyle(tokens.star)
-                        .help(StarCopy.rowHelp)
+                        .foregroundStyle(ink)
+                        .help(help)
+                        .modifier(StarredRowWingLabel(label: label))
                 } else {
                     Text(StarCopy.glyph)
                         .font(tokens.small)
-                        .foregroundStyle(tokens.star)
+                        .foregroundStyle(ink)
+                        .modifier(StarredRowWingLabel(label: label))
                 }
             }
         }
@@ -1247,13 +1255,14 @@ struct SidebarView: View {
     }
 
     /// **VX-589 — the rows the Open list DRAWS**: the strip, less every
-    /// starred note while "Hide starred notes from Open" is on (LOCAL, default
-    /// off — `SidebarLayout.OpenListStarredFilter`). Display only: the strip
-    /// itself (order, ⌘⇧n, closing, following) is untouched.
+    /// note Starred shows while "Hide starred notes from Open" is on (LOCAL,
+    /// default off — `SidebarLayout.OpenListStarredFilter`): another wing's
+    /// starred note stays in Open until Starred lists it. Display only: the
+    /// strip itself (order, ⌘⇧n, closing, following) is untouched.
     private var openListRows: [String] {
         SidebarLayout.OpenListStarredFilter.displayed(
             workspace.openNotes.shown,
-            starredNotes: Set(stars.items.filter { $0.target.kind == .post }.map(\.target.id)),
+            starredNotes: Set(stars.shownNoteIDs),
             hidingStarred: hideStarredFromOpen)
     }
 
@@ -1433,7 +1442,7 @@ struct SidebarView: View {
     /// The notes the sidebar lists as NOTE rows — the Open list's and
     /// Starred's notes (bounded by the list and her stars).
     private var noteRowIDs: [String] {
-        let starredNotes = stars.items.filter { $0.target.kind == .post }.map(\.target.id)
+        let starredNotes = stars.shownNoteIDs
         return workspace.openNotes.shown + starredNotes.filter { !workspace.openNotes.shown.contains($0) }
     }
 
@@ -1495,6 +1504,20 @@ struct SidebarView: View {
     private func deleteNoteDoor(_ noteID: String) -> some View {
         Button(RecoveryCopy.deleteNoteTitle, role: .destructive) {
             Task { pendingDelete = await NoteDeletion.ask(session: session, postIDs: [noteID]) }
+        }
+    }
+}
+
+/// VX-1087: another wing's ★ says its wing to VoiceOver; the standing wing's
+/// keeps the star's own label, exactly as before.
+private struct StarredRowWingLabel: ViewModifier {
+    let label: String?
+
+    func body(content: Content) -> some View {
+        if let label {
+            content.accessibilityLabel(label)
+        } else {
+            content
         }
     }
 }

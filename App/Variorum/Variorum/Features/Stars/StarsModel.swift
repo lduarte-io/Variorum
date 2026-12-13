@@ -12,16 +12,19 @@
 //  session, and both windows show the same list. So unlike the Open strip
 //  (which hangs off the window's `WorkspaceModel`) this model observes the
 //  core's starred union — the synced `setting` list plus every book starred
-//  by its own `reading.starred` column, one wing's
-//  (`Queries.starred(_:wingID:)`) — and writes through the runner. Every
-//  DECISION is the core's (`Operations.setStarred`'s order and self-heal); this
-//  holds the observed list, hands the surfaces one door value, and speaks
-//  the operations layer's real refusal (P-2).
+//  by its own `reading.starred` column — as Starred in the sidebar shows it
+//  standing in her wing (`Queries.sidebarStarred`: this wing's, or every
+//  wing's taking part, by her Starred choice — VX-1087), and writes through
+//  the runner. Every DECISION is the core's (`Operations.setStarred`'s order
+//  and self-heal; which rows show); this holds the observed list, hands the
+//  surfaces one door value, and speaks the operations layer's real refusal
+//  (P-2).
 //
 
 import Foundation
 import GRDB  // AsyncValueObservation iteration
 import Observation
+import SwiftUI
 import VariorumCore
 
 @MainActor
@@ -29,33 +32,53 @@ import VariorumCore
 final class StarsModel {
     @ObservationIgnored let session: AppSession
 
-    /// The starred rows, in star order, already filtered to LIVE targets by
-    /// the core's read rule — so a deleted note's star simply is not here.
+    /// The rows Starred shows, in her one star order, already filtered to
+    /// LIVE targets by the core's read rule — so a deleted note's star simply
+    /// is not here. Each row says the wing its thing lives in.
     private(set) var items: [Queries.StarredItem] = []
+    /// The wing the rows were read standing in — what tells the standing
+    /// wing's rows (the normal ★) from another wing's (its colour). Set with
+    /// the rows, so a face never pairs a new wing with the old list.
+    private(set) var standing = ""
     private(set) var lastError: String?
 
     init(session: AppSession) {
         self.session = session
     }
 
-    /// Held: the rows she starred in this wing — ∝ the stars she keeps, never
-    /// the corpus (VX-643's P1 check, `StarsP1Tests`; the Open list's class —
-    /// a list of her own deliberate acts, scrolling in its window of 7).
+    /// Held: Starred as the sidebar shows it, standing in her wing — ∝ the
+    /// stars she keeps, never the corpus (VX-643's P1 check, `StarsP1Tests`,
+    /// `StarredAcrossWingsTests`; the Open list's class — a list of her own
+    /// deliberate acts, scrolling in its window of 7). The one read holds
+    /// her Starred choice and each wing's switch beside the stars, so a choice
+    /// flipped here or on another device, or a star arriving by sync, redraws
+    /// the list; the shell restarts this task when the wing switches.
     func start() async {
-        // 13i-d U5 (P-13id-U5-10): the CURRENT WING's stars — a star belongs
-        // to its thing, and the thing lives in one library (§9). The shell
-        // restarts this task when the wing switches.
         let wing = session.wing.currentID
         do {
             for try await value in session.database.observe({ db in
-                try Queries.starred(db, wingID: wing)
+                try Queries.sidebarStarred(db, standing: wing)
             }) {
+                standing = wing
                 items = value
             }
         } catch is CancellationError {
         } catch {
             lastError = String(describing: error)
         }
+    }
+
+    /// The wing a row's thing lives in when that is ANOTHER wing than the one
+    /// the list was read standing in; nil for the standing wing's rows.
+    func otherWing(of item: Queries.StarredItem) -> String? {
+        StarredRowFace.otherWing(item, standing: standing)
+    }
+
+    /// The notes Starred shows — what "Hide starred notes from Open" keeps out
+    /// of Open: a note is hidden there only while its row is in Starred as
+    /// shown (VX-589's display filter, `SidebarLayout.OpenListStarredFilter`).
+    var shownNoteIDs: [String] {
+        items.filter { $0.target.kind == .post }.map(\.target.id)
     }
 
     func isStarred(_ target: StarTarget) -> Bool {
@@ -133,6 +156,56 @@ nonisolated enum StarCopy {
         + "and the Starred list sits at the top of the sidebar."
 
     static let rowHelp = "Un-star this — it leaves the Starred list; nothing else changes."
+
+    /// Another wing's row's ★, hovered: its wing first — the row dot's own
+    /// words (P-1086-A-4) — then the door.
+    static func rowHelp(inWing wing: String) -> String {
+        WingCopy.rowDotLabel(wing) + "\n" + rowHelp
+    }
+
+    /// …and read by VoiceOver: the star, and its wing.
+    static func rowLabel(inWing wing: String) -> String {
+        glyph + " " + WingCopy.rowDotLabel(wing)
+    }
+}
+
+/// **Starred's row face across wings** (VX-1087; R-1036-25, P-1086-A-4): the
+/// standing wing's rows wear the normal ★; another wing's ★ wears that wing's
+/// colour, and its hover and VoiceOver name the wing. Nothing else on the row
+/// says the wing — no name, no dot.
+@MainActor
+enum StarredRowFace {
+    /// The row's wing when it is not the standing one.
+    nonisolated static func otherWing(_ item: Queries.StarredItem, standing: String) -> String? {
+        guard let wing = item.wingID, wing != standing else { return nil }
+        return wing
+    }
+
+    /// The ★'s ink: `tokens.star`, or another wing's colour through the token
+    /// layer (`TagColorInk`). With no wings model (a harness mount) every
+    /// row wears the normal star.
+    static func ink(
+        _ item: Queries.StarredItem, standing: String, wings: WingsModel?,
+        tokens: VoiceTokens, dark: Bool
+    ) -> Color {
+        guard let wing = otherWing(item, standing: standing), let wings else { return tokens.star }
+        return TagColorInk.color(wings.color(of: wing), dark: dark)
+    }
+
+    /// The ★'s hover.
+    static func help(_ item: Queries.StarredItem, standing: String, wings: WingsModel?) -> String {
+        guard let wing = otherWing(item, standing: standing), let wings else { return StarCopy.rowHelp }
+        return StarCopy.rowHelp(inWing: wings.name(of: wing))
+    }
+
+    /// What VoiceOver reads for another wing's ★ (nil: the standing wing's
+    /// row keeps the star's own label).
+    static func accessibilityLabel(
+        _ item: Queries.StarredItem, standing: String, wings: WingsModel?
+    ) -> String? {
+        guard let wing = otherWing(item, standing: standing), let wings else { return nil }
+        return StarCopy.rowLabel(inWing: wings.name(of: wing))
+    }
 }
 
 /// WHAT ⌘K STARS: the thing the focused pane is showing, or nothing.
