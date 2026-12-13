@@ -216,7 +216,9 @@ One Opus reader (xhigh, no framing beyond the design's own section 13) read the 
 
 #### BATCH 1a RECORD
 
-*The implementer's working record (`opus-implementer`, xhigh). Opened before any code. QUIET was ON at hand-off: no build or test is started until the orchestrator lifts it.*
+**NOT DONE (first, by contract): the hosted suites were not run** — they need a held stage claim, which is the orchestrator's (the OWED list below, by type name). Everything else the brief lists is done. Nothing of batch 1b, 2 or 3 was built: `folded_into` is written by no production road, only by the migration's schema and by tests.
+
+*The implementer's working record (`opus-implementer`, xhigh). Opened before any code. Two QUIET windows were called during the batch (at hand-off, lifted 03:59; again mid-deliverable 7, lifted 04:44); no build or test was started inside either, and the run in flight when the second was called finished first.*
 
 **LIVE STATUS** (no revert is in flight: deliverable 6's three reverts ran one at a time on the committed tree and each was restored by `git restore --staged --worktree`, `git diff` empty after each)
 
@@ -229,8 +231,8 @@ One Opus reader (xhigh, no framing beyond the design's own section 13) read the 
 | 4 | K, D and H in one commit; the Journal keeper's doc corrected; the pins | DONE (`97153342d`) — the nine suites it touches: 58 tests passed, 10 known issues (`TagPathFoldTermsTests` 6, batch 2's; the R4 arm of the new keeper pin 4, batch 1b's). **The soak is NOT re-baselined in this commit: it fails on this tree until deliverable 5 records its map** |
 | 5 | The randomized test's map, default seeds and seeds 1–1000, beside session 3a's (I3 green; I4 red on exactly 581, 862, 921) | DONE (`17aaa7278`) — **the map EQUALS session 3a's prototype-tree map**: seeds 1–1000 I1 · I2 · I3 green, I4 red on exactly 581, 862, 921, I5 red ×78 (3a: ×78); I6 red ×496, I7 green; `knownRed` re-baselined; the default run passes with 3 known issues |
 | 6 | Red-on-old by behavioural revert: K, D, H separately | DONE (`99ece47df`) — each RED reverted, GREEN restored (below) |
-| 7 | The whole core package (`--skip PurgeSweepTeardownTests`, then that suite alone) | DONE (this commit, "deliverable 7 — the whole core green") — run 2 on `77534d70a`: `VariorumCoreTests` **4,587 tests / 634 suites passed, 18 known issues**; `VariorumMCPTests` **925 / 159 passed**; `PurgeSweepTeardownTests` alone **4 tests passed** |
-| 8 | `build-for-testing` for `Variorum` and `VariorumMobile`; the hosted suites OWED by type name | NOT-STARTED |
+| 7 | The whole core package (`--skip PurgeSweepTeardownTests`, then that suite alone) | DONE (`9eda9527a`) — run 2 on `77534d70a`: `VariorumCoreTests` **4,587 tests / 634 suites passed, 18 known issues**; `VariorumMCPTests` **925 / 159 passed**; `PurgeSweepTeardownTests` alone **4 tests passed** |
+| 8 | `build-for-testing` for `Variorum` and `VariorumMobile`; the hosted suites OWED by type name | DONE (this commit, "deliverable 8") — `xcodebuild build-for-testing -scheme Variorum -destination 'platform=macOS' -configuration Debug` **TEST BUILD SUCCEEDED**; `-scheme VariorumMobile -destination 'generic/platform=iOS Simulator' -configuration Debug` **TEST BUILD SUCCEEDED** (both on `9eda9527a`, no stage); the hosted runs are OWED (below) |
 
 ##### Deliverable 1 — the schema event, as built
 
