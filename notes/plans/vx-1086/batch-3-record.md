@@ -1,6 +1,6 @@
 # VX-1086 — BATCH 3 record: the All Wings Library (VX-1041), with H-1 (VX-1188)
 
-**NOT DONE (first line, kept current):** BATCH 3b — every piece is WRITTEN and committed (§3b.1–§3b.6) but NOTHING of 3b has been COMPILED or RUN: QUIET held every build; the queue below (3b.7) runs at QUIET OFF. No hosted pin has run, no walk, no capture.
+**NOT DONE (first line, kept current):** BATCH 3b — everything is written, the core and the Mac target COMPILE and the core neighbours are GREEN (§3b.12); a second QUIET holds the rest of the queue: the core package whole under the width cap and the phone build are NOT RUN (§3b.12 "still queued"). No hosted pin has run, no walk, no capture.
 
 Implementer: `opus-implementer` (Opus, xhigh), a fresh session briefed by `notes/plans/vx-1086-execution-plan.md` §2, §3, §6, §7 and §9 BATCH 3 (with §9's "BATCH 1's HOSTED WINDOW" for H-1). Worktree `~/dev/variorum-vx-1086`, branch `vx-1086-wings`, from `1e8032413`.
 
@@ -106,14 +106,14 @@ Read before code (in this session's own context): CLAUDE.md and its loaded canon
 | # | Piece | Status |
 |---|---|---|
 | b0 | This section | DONE (this commit) |
-| b1 | Core: `Queries.allWingsSpan` — the span as the store says it, read inside the listing's transaction; its pin in `AllWingsLibraryReadsTests` | WRITTEN (this commit) — compile and run QUEUED (QUIET) |
-| b2 | The scope's state (the catalog, per window, in memory; the place key; the deliberate switch ends it; the word returns; the one-wing fallback) | WRITTEN (the next commit) — compile QUEUED (QUIET); §3b.1 |
-| b3 | The faces: the ▾ list's entry on both hosts (one declared act), the masthead word, the removed line, the rows' dots, the chip, the sidebar field | WRITTEN (the next commit) — compile QUEUED; §3b.2 |
-| b4 | R7 (a row's tag "+" suggestions read the row's wing) · R12 (Move / Copy to Wing from the row's wing) | WRITTEN (the next commit) — compile QUEUED; pins to write; §3b.3 |
-| b5 | ⌘K's row (P-1086-A-8) | WRITTEN (the next commit) — compile QUEUED; §3b.5 |
-| b6 | The bulk acts by path (P-1086-A-12) | WRITTEN (the next commit) — compile QUEUED; §3b.6 |
-| b7 | H-1 and the Timeline's lenses over the span | WRITTEN (`d2ca0146e`, `a970b5802`) — H-1 traced REAL, the pin rewritten to be able to fail; §3b.4 |
-| b8 | Close: core suites, core whole, Mac `build-for-testing`, phone build, OWED list, walk rows | — |
+| b1 | Core: `Queries.allWingsSpan` — the span as the store says it, read inside the listing's transaction; its pin in `AllWingsLibraryReadsTests` | DONE (`2c4651deb`) — GREEN: "Test run with 11 tests in 2 suites passed after 6.536 seconds." |
+| b2 | The scope's state (the catalog, per window, in memory; the place key; the deliberate switch ends it; the word returns; the one-wing fallback) | DONE (`d2ca0146e`) — compiles (Mac `build-for-testing`, §3b.12); hosted OWED; §3b.1 |
+| b3 | The faces: the ▾ list's entry on both hosts (one declared act), the masthead word, the removed line, the rows' dots, the chip, the sidebar field | DONE (`d2ca0146e`) — compiles; hosted OWED; walk OWED; §3b.2 |
+| b4 | R7 (a row's tag "+" suggestions read the row's wing) · R12 (Move / Copy to Wing from the row's wing) | DONE (`d2ca0146e`, pins `a970b5802`/`9624a238a`) — compiles; hosted OWED with one revert each; §3b.3 |
+| b5 | ⌘K's row (P-1086-A-8) | DONE (`9624a238a`, compile fix `63ccb7aa6`) — compiles; hosted OWED; §3b.5 |
+| b6 | The bulk acts by path (P-1086-A-12) | DONE (`9624a238a`) — compiles; hosted OWED; §3b.6 |
+| b7 | H-1 and the Timeline's lenses over the span | DONE (`d2ca0146e`, `a970b5802`) — compiles; H-1 traced REAL, the pin rewritten to be able to fail, its revert OWED hosted; §3b.4 |
+| b8 | Close: core suites, core whole, Mac `build-for-testing`, phone build, OWED list, walk rows | PARTLY: core suites and neighbours GREEN, Mac `build-for-testing` SUCCEEDED, the owed type names re-checked (§3b.8 corrected); the core whole and the phone build QUEUED under the second QUIET (§3b.12) |
 
 ### 3b.1 The scope's state (P-1086-A-6)
 
@@ -168,7 +168,7 @@ Read before code (in this session's own context): CLAUDE.md and its loaded canon
 7. The phone: `xcodebuild build-for-testing -scheme VariorumMobile -destination 'generic/platform=iOS Simulator'` (`Shared/WingsModel.swift` changed).
 8. Flip the LIVE STATUS rows, then the OWED list (3b.8) checked against the type names by grep, and the pointer report.
 
-### 3b.8 OWED to the orchestrator's stage window (draft — the type names re-checked at the close)
+### 3b.8 OWED to the orchestrator's stage window (every TYPE name re-checked by grep after QUIET OFF; five file names that are not type names were replaced by their types)
 
 - **This batch's own (Mac):** `VariorumTests/AllWingsLibraryTests` · `VariorumTests/PaletteAllWingsTests` · `VariorumTests/TimelineWingScopeHostedTests`.
 - **Bug-class pins and their ONE revert each (never combined):**
@@ -176,7 +176,7 @@ Read before code (in this session's own context): CLAUDE.md and its loaded canon
   - R12 `AllWingsLibraryTests.aRowsWingDoorsStartFromItsOwnWing` — delete the line `fromWing: hit.wingID,` in `LibraryCatalogView.postRowMenu`'s `WingNoteDoors` (its red is the call-site assertion — a context menu is not readable from a hosted test).
   - H-1 `TimelineWingScopeHostedTests.aSwitchInPlaceReloadsTheMountedTimeline` — in `TimelineView`, `.task(id: allWings ? LibraryCatalogModel.allWingsKey : session.wing.currentID) {` → `.task {`.
 - **Changed with the contract:** `VariorumTests/WingSwitcherTests` (`theWingActsAreDeclaredAndRendered` — the new act, JUSTIFIED EDIT annotated).
-- **Neighbours** (the catalog's read, place, paging, search state, the band, the switcher, the palette, the sidebar field, the Timeline, the registry walk): `LibraryReturnPlaceTests` · `VX408ListingRaceTests` · `LibraryPagingModelTests` · `CommentsAndTagsTests` · `SearchFoldedWordsRoutingTests` · `SearchChapterRowsTests` · `VX895SearchFacetHeaderTests` · `SearchBandQuoteBesideATagTests` · `SearchEmptyAnswerSentenceTests` · `PaletteSearchTests` · `ShelfAndPaletteTests` · `WriteTakesPanelRoutedTests` · `SidebarSearchFieldTests` · `WingDeliberateLandingTests` · `WingSwitcherChordTests` · `WingOrderBrainTests` · `WingDestinationsDeadWingTests` · `CapabilityRegistryTests` · `MCPSharedRowsRulesTests` · `BadgeFamilySplitTests` · `MCPIconTwinsTests` · `BookcaseCensusMenuTests` · `TimelineAndReadingsTests` · `TimelineReachWindowTests` · `LibraryControlsFlowTests` · `LibraryBulkRowGeometryTests` · `TutorialCurrencyTests`.
+- **Neighbours** (the catalog's read, place, paging, search state, the band, the switcher, the palette, the sidebar field, the Timeline, the registry walk): `LibraryReturnPlaceTests` · `VX408ListingRaceTests` · `LibraryPagingModelTests` · `LibraryTagFaceTests` · `SearchFoldedWordsRoutingTests` · `SearchChapterRowsTests` · `VX895SearchFacetHeaderTests` · `SearchBandQuoteBesideATagTests` · `SearchEmptyAnswerSentenceTests` · `PaletteSearchTests` · `PromoteAndPaletteTests` · `WriteTakesPanelRoutedCommandTests` · `SidebarSearchFieldRuleTests` · `SidebarSearchFieldShellTests` · `SidebarSearchFieldPlaceTests` · `WingDeliberateLandingTests` · `WingSwitcherChordTests` · `WingOrderBrainTests` · `WingDestinationsDeadWingTests` · `CapabilityRegistryTests` · `MCPSharedRowsRulesTests` · `BadgeFamilySplitTests` · `MCPIconTwinsTests` · `BookcaseCensusMenuTests` · `TimelineAndReadingsTests` · `TimelineReachWindowTests` · `LibraryControlsFlowRuleTests` · `LibraryControlsStableWidthsTests` · `LibraryControlsGeometryTests` · `VX350NarrowLibraryTests` · `LibraryBulkRowGeometryTests` · `TutorialCurrencyTests` · the source pins that read the changed files: `SidebarNoteRowMenuTests` · `DuplicateDoorsTests` · `LibraryViewScopeSwitchTests` · `BookRowMenuTests` · `WingPaletteDoorsTests` · `TimelineVoiceTests` · `PrivateMarkFaceTests` · `WingChordsAndLabelDoorTests` · `LibraryCardsWordTests` · `QuickEntryWingLabelTests` · `VM61MacStatusSeamPinTests`.
 - **The chrome lints and the wording sweeps (copy changed):** `NoLiteralColourTests` · `ChromeLineLimitTests` · `DeadVocabularyTests` · `VocabularySweepTests` · `StatusSeamVocabularyTests`.
 
 ### 3b.9 The walk rows for the orchestrator's hands (dev-store Debug build; three wings, one switched out)
@@ -204,3 +204,17 @@ Read before code (in this session's own context): CLAUDE.md and its loaded canon
 ### 3b.11 Residuals (for the orchestrator — tickets, not built)
 
 - **The follow of moves in other wings.** In All wings the listing still follows the membership moves of the STANDING wing only (`LibraryViewModel.start`'s held window, the shell's `.task(id: session.wing.currentID)`): a note minted, deleted or moved in ANOTHER wing taking part by a road outside this window's row acts (the wire, a sync apply, another window) shows at the next question or act. Widening the held window to the span is a container-rate observation over more rows; recorded, not built.
+
+### 3b.12 After the first QUIET OFF — the runs (and the second QUIET)
+
+- `swift build --build-tests`: "Build complete! (42.32 sec)".
+- `swift test --skip-build --filter 'AllWingsLibrary'`: "✔ Test run with 11 tests in 2 suites passed after 6.536 seconds."
+- Mac `xcodebuild build-for-testing -scheme Variorum -destination 'platform=macOS'`: the first pass failed in ONE place — `PaletteModel.refresh`'s read returned an untyped tuple beside a `?? ([], [], 0)` fallback, which inferred `Any`; the closure now names its `Answer` type (`63ccb7aa6`). The second pass: "** TEST BUILD SUCCEEDED **". The only warnings in touched files are two pre-existing lines (`LibraryCatalogPaging.swift:220`'s `makeAsyncIterator` import note, `LibraryCatalogView.swift:1741`'s `probeSpace`) — neither is 3b's.
+- The chrome lints, read over 3b's diff: no literal colour (every dot's ink through `TagColorInk`), no new `fixedSize`.
+- Core neighbours (`swift test --skip-build --filter 'Search|LibraryPaging|Timeline|Catalog|DanglingWing|WingScoped|WingChoice|MCPSearch|MCPRead|AllWings'`): "✔ Test run with 337 tests in 74 suites passed after 19.221 seconds." (and "✔ Test run with 15 tests in 10 suites passed after 17.657 seconds." beside it), exit 0.
+- The source pins that read the files 3b changed were read against the new text (`WingDeliberateLandingTests`, `WingSwitcherChordTests`, `BadgeFamilySplitTests`, `MCPIconTwinsTests`, `WingPaletteDoorsTests`, `TimelineVoiceTests`, `PrivateMarkFaceTests`, `TutorialCurrencyTests`, `QuickEntryWingLabelTests`, `CapabilityRegistryTests`' row-menu walk and the rest in §3b.8): every string they look for is still there; they join the OWED list.
+
+**Still queued (a second QUIET arrived during the neighbours' run — nothing new started):**
+1. The core package whole: `SWT_EXPERIMENTAL_MAXIMUM_PARALLELIZATION_WIDTH=24 swift test` (from the worktree root), its result line quoted here.
+2. The phone: `xcodebuild build-for-testing -scheme VariorumMobile -destination 'generic/platform=iOS Simulator'` from `App/Variorum/` (`Shared/WingsModel.swift` changed).
+3. Flip b8 and the first line; the pointer report.
