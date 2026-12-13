@@ -2,7 +2,7 @@
 
 ## SECOND SESSION (pieces A–F of the plan's "UNIT 1, SECOND SESSION BRIEF"; a fresh implementer, 2026-12-13)
 
-**NOT DONE (first line, kept current):** the fix is WRITTEN and committed (`ff4a27b95`, A-1170-15) and its FIX product BUILT, but NOT RUN: window 3 part 1 (the arm ×3, the new pins and the glide pins, the 35-suite slice — all on the fix) is READY and waits for the GO; the REVERT product waits for the coordinator's lift; part 2 (the revert's red legs and the look on the pre-fix and the fix apps) is not started; every green and red below is PENDING. Hop 2's cause (why the glide moves rows vertically) is not shown.
+**NOT DONE (first line, kept current):** window 3 part 1 RAN — VX-953's arm green 3 of 3 on the fix and in the slice, the new and the glide pins green — but the 35-suite slice is RED by VX-1293's forced pin, whose known issue was NOT recorded on the fix (cause not shown; part 2 measures it); the REVERT product, the revert's red legs and the look (part 2) not run. Hop 2's cause is not shown.
 
 Evidence classes as below: **MEASURED** · **TRACED** · **READING** · **PENDING**. **Runs I started that are still alive:** none. **The throwaway worktree:** `~/dev/variorum-vx-1170-bisect` removed (`git worktree remove`) after the third build; the probe was placed in its ignored scratchpad only for the length of each build and removed after each (the porcelain empty before and after every build). **Reverts in flight:** none.
 
@@ -179,6 +179,20 @@ The SLICE's array, in its source's order: `(TakeCardDoorTests TakeChoiceBadgeTes
 **PART 1 as the coordinator split it (READY):** the FIX product `vx1170-u1-fix` at `ff4a27b95`, the normal host, QUIET — F1, F2, F3 `(TakesSeededEntryLandingTests)` (1), each 2 executed; FG `(TakesRailGlideFirstShowingTests TakesRailGlideTests)` (2), 7 executed; SLICE the 35 types above (35), about 243 executed (expect at least 240) with `TakesFindBoardTests`' 2 known issues. The VX-756 landing suites the ruling names are all inside the slice (named in its row), so they get no separate leg. ≈ 3 + 0.7 + 4.5 = 8.2 minutes of runs, ≈ 11 with checks. PART 2 (after the REVERT build): R1 (1 minute), RG (0.7), then the look (≈ 25).
 
 **Minutes, honestly (the single-window form, superseded by the split):** PART 1 (QUIET) ≈ 3 + 1 + 1 + 1 + 4.5 = 10.5, with checks ≈ 13 minutes. PART 2 (the look) ≈ 25 minutes (the import and posture reads ≈ 6, L-PRE ≈ 5, the app swap ≈ 2, L-FIX ≈ 5, L-GLIDE ≈ 5, restore ≈ 2). **Ask 40 minutes; QUIET only for the first ≈ 13.**
+
+### WINDOW 3, PART 1, READ (claim `vx-1170`, 06:07:09 → released 06:14:58 on 2026-12-13, the coordinator's GO; the FIX product `vx1170-u1-fix` at `ff4a27b95`; the normal host; QUIET — the other efforts paused, the 1-minute load 2.94 at F1, 3.45 at SLICE)
+
+Zero instances at every leg's start and end; zero `Variorum-*.ips`; no Problem Reporter; no restart in any leg; `git status --porcelain` empty at the release. The red log kept as `~/dev/variorum/App/Variorum/DerivedData/vx1170-evidence/u1-w3-SLICE-fix.log`.
+
+| Leg | The run's own line | Executed / expected | Failing · known issues | The arm (P25toP35 · P23toP33, aims · hops) |
+|---|---|---|---|---|
+| F1 | "✔ Test run with 2 tests in 1 suite passed after 35.244 seconds." | 2 / 2 — GREEN | none | 12 · 0 · 9 · 0 |
+| F2 | "✔ Test run with 2 tests in 1 suite passed after 35.437 seconds." | 2 / 2 — GREEN | none | 10 · 0 · 9 · 0 |
+| F3 | "✔ Test run with 2 tests in 1 suite passed after 35.395 seconds." | 2 / 2 — GREEN | none | 10 · 0 · 9 · 0 |
+| FG | "✔ Test run with 7 tests in 2 suites passed after 5.373 seconds." | 7 / 7 — GREEN | none (the two new pins and the glide's five) | — |
+| SLICE | "✘ Test run with 243 tests in 35 suites failed after 203.525 seconds with 2 issues (including 1 known issue)." | 243 / ≥ 240 — RED | **failing: `TakesFindBoardTests.commandFRightAfterTheLandingsSecondCorrectionMisroutesTheFieldsFocus(_:)` rep 1 — "Known issue was not recorded" (`TakesFindBoardTests.swift:865`): every premise of its forced order held and the find FIELD took the keyboard, so VX-1293's wrapped expectation passed and its non-intermittent known-issue wrap failed.** Known issue recorded: `escWithNoBuiltPaneForTheRingIsANamedBoundary()` (VX-1293's other mark, `:685`, "Expectation failed: ringHoldsIt") | VX-953's arm green inside the slice (no other failure) |
+
+**VX-953: GREEN on the fix — the arm alone 3 of 3 (10–12 and 9 aims, no hop), inside the slice too.** **NEW, NOT EXPLAINED (a READING until measured):** the forced VX-1293 pin's misroute did NOT reproduce on the fix (1 rep; 25 of 25 forced cases on four trees before, `inv-vx-701.md` §9). Its fixture (`TakesFindBoardTests.withSession`: 60 blocks, no takes, no fan style set) never engages the rail, so the glide's rule cannot reach it; what the fix DOES change there is one more board update — the `@State` `noteShownBefore` flipping in the `onChange` after the first projection, which re-evaluates the board's body once, early in every mount. Whether that update changes the forced order's outcome, or this was the race going the other way once, is not shown. PART 2 can tell them apart: the REVERT product carries the same `@State` flip without the rule, so `TakesFindBoardTests` on the revert (and the fix again, repeated with `TEST_RUNNER_VARIORUM_TAKES_FIND_RACE_REPS`) answers it; if the flip is the cause, the latch becomes a non-observed holder so the board renders exactly as before (the same two files).
 
 ### FOR THE ORCHESTRATOR
 
