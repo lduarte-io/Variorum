@@ -17,3 +17,17 @@ The brief is `notes/plans/vx-1170-takes-compare-follow-ups.md`, UNIT 2 BRIEF (pi
 | 3 | PROPOSAL | NOT STARTED |
 | 4 | After the ruling: the fix, its pins, the window, the walk | NOT STARTED |
 | 5 | The gate's sentence (known-issue counts before and after) | NOT STARTED |
+
+## THE PRODUCTS (headless, one at a time; runner `probes/u2-build.zsh.txt`; the probe `probes/ZZVX1293ProbeTests.swift.txt` in each)
+
+| Tag | Tree | Built from | Folder | Why |
+|---|---|---|---|---|
+| tip | the branch tip (code = `1a2366035`, unit 1's fix) + THE UNWRAP below (throwaway, uncommitted) + the probe | this worktree | `App/Variorum/DerivedData/vx1170-u2-tip` | piece 0 (ii), piece 1's red-on-old, piece 2 on the fix's own tree |
+| main | `68d8c1a51` (main's code: `git diff --stat 68d8c1a51 origin/main -- App Sources Tests Package.swift Package.resolved` is empty) + the probe | the throwaway worktree `~/dev/variorum-vx-1170-bisect`, detached; kept until the window is read (the hold's source-order pins list the source folder at run time), then removed | `App/Variorum/DerivedData/vx1170-u2-main` | piece 0 (i) and its slice; piece 2's forced order where it is known to misroute |
+
+**One deviation, said plainly:** piece 0 (ii) reads the tip through the product that carries piece 1's unwrap. The unwrap changes only how the two tests REPORT (a wrapped expectation becomes a plain one); nothing the app or the staging does moves, so the forced test's reading on the tip is the same reading — "passed" where the wrapped form said "Known issue was not recorded", a failure by name where it recorded the known issue. It saves one 3-GB build.
+
+**THE UNWRAP — named before it starts (piece 1; a throwaway edit, committed nowhere until piece 4):** in `App/Variorum/VariorumTests/TakesFindBoardTests.swift`, the two `withKnownIssue` wrappers that name VX-1293 are removed and their one inner expectation kept as a plain line, nothing else changed (S-1):
+1. `expectTheFieldTookTheKeyboardOrTheTracedMisroute` (the Esc boundary pin's misroute branch, A-1260-9): `withKnownIssue("VX-1293: …", sourceLocation:) { #expect(fieldTook, …) }` → `#expect(fieldTook, …)` — so the traced misroute fails the boundary pin plainly ("the find field took the keyboard after ⌘F — …") instead of recording an intermittent known issue; any other state still fails by name as "a third state".
+2. `commandFRightAfterTheLandingsSecondCorrectionMisroutesTheFieldsFocus(_:)`: `withKnownIssue("VX-1293: …") { #expect(held, …) }` → `#expect(held, …)` — so the misroute fails the forced test plainly; the `held || misrouted` line and every premise unchanged.
+Built into `vx1170-u2-tip`, then restored with `git restore --staged --worktree App/Variorum/VariorumTests/TakesFindBoardTests.swift` and `git diff` checked empty; its diff kept as `probes/u2-unwrap.diff.txt`.
