@@ -247,12 +247,9 @@ nonisolated enum BookLanesCopy {
     static let renameField = "Name"
     static let renameConfirm = "Rename"
     static let cancel = "Cancel"
-    /// The Lanes section's drag (a row into another place).
+    /// A lanes list's grip (Gathering Settings, New Gathering): a row drags
+    /// into another place.
     static let dragHelp = "Drag to put this lane in another place"
-    static func dragPayload(_ index: Int) -> String { "book-lane:\(index)" }
-    static func draggedLane(_ payload: String) -> Int? {
-        payload.hasPrefix("book-lane:") ? Int(payload.dropFirst("book-lane:".count)) : nil
-    }
     /// A lane row: "‹name› — ‹the rule as a sentence›".
     static func row(name: String, rule: String) -> String { "\(name) \u{2014} \(rule)" }
     /// The same row as runs: the rule's tag terms carry their tags, and the

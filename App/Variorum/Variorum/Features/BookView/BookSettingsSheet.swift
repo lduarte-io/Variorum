@@ -566,8 +566,7 @@ struct BookSettingsSheet: View {
     /// the six state doors (which of each pair — `BookStateDoorSet`) and the
     /// rule editor's door ("Edit…" in the Collecting section).
     static let surfaceCapabilities: [CapabilityID] = BookStateDoorSet.all + [.editRule]
-        // VX-1037 (L-8): the Lanes section's doors (the drag is Move Up /
-        // Move Down's twin — the heading menu's acts).
+        // VX-1037 (L-8): the Lanes section's doors.
         + [.editLaneRule, .removeLane, .addLane, .addLanesForTagFamily]
         // 13i-e U2: the State section's Archived row (Archive / Unarchive —
         // `BookArchiveDoorSet`; the sheet draws no Delete).
@@ -818,12 +817,17 @@ struct BookSettingsSheet: View {
 
     /// **VX-1037 (L-8; mockup-1 frame 5a) — the Lanes section**: the ordered
     /// list, each row "‹name› — ‹the rule as a sentence›" (the Collecting
-    /// sentences' voice), a grip to drag it into another place, Edit… (the
-    /// rule editor on the lane's rule — handed to the host as Collecting's
-    /// Edit… is, W-1) and Remove (which never untags); "+ add lane" (a tag —
-    /// the quick path — or "a rule…") and the one quick start, "a lane for
-    /// each tag under ‹family›". Every write is the whole set through
-    /// `setGatheringLanes`, computed from THIS row's stored value.
+    /// sentences' voice), a grip, Edit… (the rule editor on the lane's rule —
+    /// handed to the host as Collecting's Edit… is, W-1) and Remove (which
+    /// never untags); "+ add lane" (a tag — the quick path — or "a rule…") and
+    /// the one quick start, "a lane for each tag under ‹family›". Every write
+    /// is the whole set through `setGatheringLanes`, computed from THIS row's
+    /// stored value.
+    ///
+    /// **The rows reorder by the app's drag mechanic** (VX-1274, R-1233-18 —
+    /// `ReorderLineList`): a lit line in the gap where the lane will land,
+    /// only where the order would change, the lane's name as the drag's chip;
+    /// each row's right-click carries Move Up / Move Down, the drag's twins.
     @ViewBuilder
     private func lanesSection(_ reading: Reading) -> some View {
         let lanes = GatheringLanes.decode(reading.lanes)
@@ -835,52 +839,24 @@ struct BookSettingsSheet: View {
                 .foregroundStyle(tokens.muted)
                 .lineLimit(2)
         }
-        ForEach(Array(lanes.enumerated()), id: \.offset) { index, lane in
-            let name = GatheringLanes.displayName(lane, at: index, tagName: leaf)
-            HStack(alignment: .firstTextBaseline, spacing: 6) {
-                Text("\u{283F}")
-                    .font(tokens.small)
-                    .foregroundStyle(tokens.faint)
-                    .help(BookLanesCopy.dragHelp)
-                // Her words (a lane's name, tag paths) — never `chromeLabel`'d;
-                // each tag named in its chosen colour (VX-1134).
-                TagWordsText(
-                    runs: BookLanesCopy.rowRuns(
-                        name: name, nameTag: BookLanes.oneTagID(lane).map(TagRef.id),
-                        rule: CollectingCopy.ruleRuns(lane.rule, paths: model.paths)),
-                    fallback: tokens.ink)
-                    .font(tokens.small)
-                    .lineLimit(2)
-                    .fixedSize(horizontal: false, vertical: true)
-                Spacer(minLength: 8)
-                Button(tokens.chromeLabel(BookLanesCopy.editDoor)) {
-                    onEditRule(RuleEditorModel(
-                        session: structure.session, readingID: reading.id, lane: .edit(index)))
-                    dismiss()
-                }
-                .buttonStyle(VoicedButtonStyle(tokens: tokens, role: .quiet))
-                .lineLimit(1)
-                .fixedSize()
-                .help(CapabilityRegistry.capability(.editLaneRule).verb)
-                Button(tokens.chromeLabel(BookLanesCopy.removeDoor)) {
-                    Task {
-                        await structure.writeLanes(
-                            GatheringLaneEdits.removed(lanes, at: index),
-                            receipt: BookLanesCopy.removedLane(name))
-                    }
-                }
-                .buttonStyle(VoicedButtonStyle(tokens: tokens, role: .quiet))
-                .lineLimit(1)
-                .fixedSize()
-                .help(CapabilityRegistry.capability(.removeLane).verb)
+        ReorderLineList(
+            tokens: tokens, count: lanes.count,
+            chipTitle: { index in
+                lanes.indices.contains(index)
+                    ? GatheringLanes.displayName(lanes[index], at: index, tagName: leaf) : ""
+            },
+            move: { from, before in
+                // The set as stored when the drop lands — the rows drawn.
+                let stored = GatheringLanes.decode(structure.reading?.lanes)
+                Task { await structure.writeLanes(GatheringLaneEdits.moved(stored, from: from, before: before)) }
+            },
+            probe: Self.lanesProbe
+        ) { index in
+            if lanes.indices.contains(index) {
+                laneRow(lanes, index, reading: reading, leaf: leaf)
             }
-            .contentShape(Rectangle())
-            .draggable(BookLanesCopy.dragPayload(index))
-            .dropDestination(for: String.self) { items, _ in
-                guard let from = items.first.flatMap(BookLanesCopy.draggedLane), from != index else { return false }
-                Task { await structure.writeLanes(GatheringLaneEdits.moved(lanes, from: from, before: index)) }
-                return true
-            }
+        } menu: { index in
+            laneRowMenu(lanes, index)
         }
         HStack(spacing: 8) {
             // Gate fix (P-8): the chrome vocabulary's menu, as the wing row's
@@ -914,6 +890,70 @@ struct BookSettingsSheet: View {
                     }
                 }
                 .help(CapabilityRegistry.capability(.addLanesForTagFamily).verb)
+            }
+        }
+    }
+
+    /// One lane's row: the grip, "‹name› — ‹the rule as a sentence›", Edit…
+    /// and Remove.
+    private func laneRow(
+        _ lanes: [GatheringLanes.Lane], _ index: Int, reading: Reading,
+        leaf: @escaping (String) -> String?
+    ) -> some View {
+        let lane = lanes[index]
+        let name = GatheringLanes.displayName(lane, at: index, tagName: leaf)
+        return HStack(alignment: .firstTextBaseline, spacing: 6) {
+            Text("\u{283F}")
+                .font(tokens.small)
+                .foregroundStyle(tokens.faint)
+                .help(BookLanesCopy.dragHelp)
+            // Her words (a lane's name, tag paths) — never `chromeLabel`'d;
+            // each tag named in its chosen colour (VX-1134).
+            TagWordsText(
+                runs: BookLanesCopy.rowRuns(
+                    name: name, nameTag: BookLanes.oneTagID(lane).map(TagRef.id),
+                    rule: CollectingCopy.ruleRuns(lane.rule, paths: model.paths)),
+                fallback: tokens.ink)
+                .font(tokens.small)
+                .lineLimit(2)
+                .fixedSize(horizontal: false, vertical: true)
+            Spacer(minLength: 8)
+            Button(tokens.chromeLabel(BookLanesCopy.editDoor)) {
+                onEditRule(RuleEditorModel(
+                    session: structure.session, readingID: reading.id, lane: .edit(index)))
+                dismiss()
+            }
+            .buttonStyle(VoicedButtonStyle(tokens: tokens, role: .quiet))
+            .lineLimit(1)
+            .fixedSize()
+            .help(CapabilityRegistry.capability(.editLaneRule).verb)
+            Button(tokens.chromeLabel(BookLanesCopy.removeDoor)) {
+                Task {
+                    await structure.writeLanes(
+                        GatheringLaneEdits.removed(lanes, at: index),
+                        receipt: BookLanesCopy.removedLane(name))
+                }
+            }
+            .buttonStyle(VoicedButtonStyle(tokens: tokens, role: .quiet))
+            .lineLimit(1)
+            .fixedSize()
+            .help(CapabilityRegistry.capability(.removeLane).verb)
+        }
+    }
+
+    /// A lane row's right-click — the drag's twins, Move Up / Move Down (the
+    /// lane heading menu's acts, `contextMenuCapabilities`), each drawn only
+    /// where the lane can move (P-2).
+    @ViewBuilder
+    private func laneRowMenu(_ lanes: [GatheringLanes.Lane], _ index: Int) -> some View {
+        if let up = GatheringLaneEdits.moved(lanes, at: index, up: true) {
+            Button(CapabilityRegistry.capability(.moveLaneUp).verb) {
+                Task { await structure.writeLanes(up) }
+            }
+        }
+        if let down = GatheringLaneEdits.moved(lanes, at: index, up: false) {
+            Button(CapabilityRegistry.capability(.moveLaneDown).verb) {
+                Task { await structure.writeLanes(down) }
             }
         }
     }
