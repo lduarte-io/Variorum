@@ -241,6 +241,10 @@ public struct SyncEngine: Sendable {
         let signer = try await roundSigner(crypto, context: context)
         var report = PushReport()
         for _ in 0..<maxPushIterations {
+            // The tag fold's pre-pass (`settleOutboxFiledUnderRetiredTags`):
+            // a row a LOCAL act revived under a copy a fold retired meanwhile
+            // is filed under its survivor before the batch is built.
+            try await settleOutboxFiledUnderRetiredTags()
             let batch: [SyncRow] = try await database.read { db in
                 let entries = try Row.fetchAll(
                     db, sql: "SELECT table_name, row_id FROM sync_outbox")

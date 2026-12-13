@@ -735,3 +735,63 @@ struct TagFoldB1Tests {
         }
     }
 }
+
+/// The push's pre-pass (design §5, the settle's third occasion).
+@Suite("tag.path — the fold's write side: the push's pre-pass")
+struct TagFoldPrePassTests {
+    /// E31: B wears its copy on two notes and takes it off both; A folds B's
+    /// copy meanwhile and B learns of it. B then undoes both untags by the
+    /// road the MCP door's and the lane move's undo take — the exact row
+    /// revived by id — so both wearings revive under the retired copy with no
+    /// batch landing anything. B's next round's push files them under the
+    /// survivor before it sends them, so the server and both devices hold
+    /// them there. (A note's put-back does not revive a wearing whose tag is
+    /// dead at all — the record's batch-2 finding.)
+    @Test func aWearingRevivedLocallyUnderARetiredCopyIsFiledUnderItsSurvivorAtTheNextPush() async throws {
+        let server = FakeSyncServer()
+        let a = try SyncClient(name: "A", prefix: "AA", transport: server)
+        let b = try SyncClient(name: "B", prefix: "BB", transport: server, clockOffset: 1000, seed: 2)
+        let (n1, n2) = try a.with { ops, _ in
+            (try ops.createPost(title: "n1", profile: .generic).id, try ops.createPost(title: "n2", profile: .generic).id)
+        }
+        try await productionQuiescence([a, b], server: server)
+        let (copy, undoneOnN1, undoneOnN2) = try b.with { ops, _ in
+            let tag = try ops.createTag(name: "ideas")
+            return (tag.id, try ops.applyTag(tag.id, toPost: n1).id, try ops.applyTag(tag.id, toPost: n2).id)
+        }
+        try b.with { ops, _ in
+            try ops.removeTag(copy, fromPost: n1)
+            try ops.removeTag(copy, fromPost: n2)
+        }
+        _ = try await b.push()
+        let keeper = try a.with { ops, _ in try ops.createTag(name: "ideas").id }
+        _ = try await a.pull()
+        _ = try await a.push()
+        _ = try await b.pull()
+        #expect(try foldPointer(b, copy) == keeper, "B learned of the fold")
+
+        try b.with { _, db in
+            try db.write { db in
+                for wearing in [undoneOnN1, undoneOnN2] {
+                    try db.execute(sql: "UPDATE post_tag SET deleted_at = NULL WHERE id = ?", arguments: [wearing])
+                }
+            }
+        }
+        #expect(try b.db.fetchString("SELECT tag_id FROM post_tag WHERE id = ? AND deleted_at IS NULL", [undoneOnN1]) == copy,
+                "the undo revived the wearing under the retired copy")
+
+        _ = try await productionRound(b)
+        for wearing in [undoneOnN1, undoneOnN2] {
+            #expect(try b.db.fetchString("SELECT tag_id FROM post_tag WHERE id = ? AND deleted_at IS NULL", [wearing]) == keeper,
+                    "B's own round filed it under the survivor")
+            #expect(await server.currentRow(table: "post_tag", rowID: wearing)?.columns["tag_id"] == .text(keeper),
+                    "and sent it there")
+        }
+        try await productionQuiescence([a, b], server: server)
+        try convergedByteIdentical([a, b])
+        for client in [a, b] {
+            #expect(try liveWearings(client, note: n1) == [keeper], "\(client.name)")
+            #expect(try liveWearings(client, note: n2) == [keeper], "\(client.name)")
+        }
+    }
+}

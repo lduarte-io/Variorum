@@ -301,6 +301,46 @@ extension SyncEngine {
         try settleFoldedTags(db, asked, colour: true, touched: &touched)
     }
 
+    /// **THE PUSH'S PRE-PASS** (design §5, the settle's third occasion):
+    /// before a drain iteration builds its batch, every live application and
+    /// live sub-tag in the OUTBOX that is filed under a RETIRED tag has that
+    /// tag settled. It is the one occasion for rows a LOCAL act revived under
+    /// a copy a fold retired meanwhile — a note or block put back, a restore,
+    /// an undone untag — which no batch lands. Until the device's next round
+    /// the note reads as not wearing that tag (the recorded window). One read
+    /// ∝ the outbox; a write only when it finds such a row.
+    func settleOutboxFiledUnderRetiredTags() async throws {
+        let retired = try await database.read { db in try Self.retiredTagsTheOutboxFilesUnder(db) }
+        guard !retired.isEmpty else { return }
+        try await applyingRemoteWithDeferredFKs { db in
+            var touched = TouchedRows()
+            try self.settleFoldedTags(db, retired, colour: false, touched: &touched)
+        }
+    }
+
+    /// The retired tags the outbox's live applications and live sub-tags are
+    /// filed under.
+    static func retiredTagsTheOutboxFilesUnder(_ db: Database) throws -> [String] {
+        try String.fetchAll(
+            db,
+            sql: """
+                SELECT a.tag_id FROM sync_outbox o
+                JOIN post_tag a ON o.table_name = 'post_tag' AND a.id = o.row_id
+                JOIN tag t ON t.id = a.tag_id
+                WHERE a.deleted_at IS NULL AND t.deleted_at IS NOT NULL AND t.folded_into IS NOT NULL
+                UNION
+                SELECT a.tag_id FROM sync_outbox o
+                JOIN block_tag a ON o.table_name = 'block_tag' AND a.id = o.row_id
+                JOIN tag t ON t.id = a.tag_id
+                WHERE a.deleted_at IS NULL AND t.deleted_at IS NOT NULL AND t.folded_into IS NOT NULL
+                UNION
+                SELECT c.parent_id FROM sync_outbox o
+                JOIN tag c ON o.table_name = 'tag' AND c.id = o.row_id
+                JOIN tag t ON t.id = c.parent_id
+                WHERE c.deleted_at IS NULL AND t.deleted_at IS NOT NULL AND t.folded_into IS NOT NULL
+                """)
+    }
+
     /// An arriving LIVE application whose tag is live here: the pure-duplicate
     /// repair, through the one dedupe rule — any other live application of
     /// the tag's class on the same target is a duplicate of it.
