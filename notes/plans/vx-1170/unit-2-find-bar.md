@@ -1,6 +1,6 @@
 # VX-1170 UNIT 2 — the find bar keeps the keyboard (VX-1293)
 
-**NOT DONE (first line, kept current):** pieces 0–3 DONE; piece 4's pins and fix are BUILT (both products whole); piece 4's window PART A RUN AND READ (F1–F3, FS, FX, R1 in the normal host, 14:39–14:50; `herClick…` red alone 3 of 3 by its named RISK, green in the slice) — PART B (A1–A3, R2 under `Tools/active-host`) PENDING its own GO; piece 5's counts written for the normal host, the active host's PENDING; the walk will NOT be run in this session (context) — its rows are written below; road (d)'s copy check is a probe artifact (not shown); why SwiftUI's focus item resolves into a read pane is shown only to the level of the calls it makes. Pieces 4–5 wait for the architect's ruling.
+**NOT DONE (first line, kept current):** pieces 0–3 DONE; piece 4's pins and fix are BUILT (both products whole); piece 4's window PART A RUN AND READ (F1–F3, FS, FX, R1 in the normal host, 14:39–14:50; `herClick…` red alone 3 of 3 by its named RISK, green in the slice) and PART B RUN AND READ (A1–A3 green under `Tools/active-host`, `herClick…` passing there; R2 red by `herClick…` alone, both lines; 15:10–15:18, NOT quiet — another effort's build ran through it); the click pin's normal-host staging is OPEN for a later window; piece 5's counts written (the active host's before NOT MEASURED); the walk will NOT be run in this session (context) — its rows are written below; road (d)'s copy check is a probe artifact (not shown); why SwiftUI's focus item resolves into a read pane is shown only to the level of the calls it makes. Pieces 4–5 wait for the architect's ruling.
 
 The brief is `notes/plans/vx-1170-takes-compare-follow-ups.md`, UNIT 2 BRIEF (pieces 0–5). S-1…S-5, A-1170-3, A-1170-10, ENVIRONMENT TRAPS bind. Evidence classes on every claim: **MEASURED** (a named run or log) · **TRACED** (code or history, read by me) · **READING** (not yet shown) · **PENDING** (a window owes it).
 
@@ -17,8 +17,8 @@ The brief is `notes/plans/vx-1170-takes-compare-follow-ups.md`, UNIT 2 BRIEF (pi
 | 1 | The red, plainly: the two VX-1293 wraps removed in a throwaway edit, built (rides the tip's product) | DONE — RED on the tip: T1–T3 each failing the forced test plainly ×5, ST once (below); the edit restored, its diff `probes/u2-unwrap.diff.txt` |
 | 2 | The roads measured (probe, active host) | DONE — PIECE 2, READ below |
 | 3 | PROPOSAL | DONE — road (a), below; waiting for the ruling |
-| 4 | After the ruling (A-1170-17): the fix, its pins, the window, the walk | IN PROGRESS — pins `e9d3fecac`, fix `d93733151`, the pins' isolation tidy `09895340a`; BOTH PRODUCTS BUILT; the window's PART A RUN AND READ (below: F1–F3 red alone by `herClick…`'s named RISK, FS and FX green, R1 red by name); PART B PENDING; the walk NOT to be run by me (context) — its rows below |
-| 5 | The gate's sentence (known-issue counts before and after) | IN PROGRESS — the normal host's counts written (part A, below); the active host's PENDING part B |
+| 4 | After the ruling (A-1170-17): the fix, its pins, the window, the walk | IN PROGRESS — pins `e9d3fecac`, fix `d93733151`, the pins' isolation tidy `09895340a`; BOTH PRODUCTS BUILT; the window's PART A RUN AND READ (below: F1–F3 red alone by `herClick…`'s named RISK, FS and FX green, R1 red by name); PART B RUN AND READ (A1–A3 green 3 of 3 under `Tools/active-host` with the close holding the front, `herClick…` passing; R2 red by `herClick…` alone, both lines); the click pin's normal-host staging OPEN; the walk NOT to be run by me (context) — its rows below |
+| 5 | The gate's sentence (known-issue counts before and after) | WRITTEN — the normal host's before and after (part A); the active host's after (part B: 1 known issue, `ringHoldsIt`), its before not measured |
 
 ## THE PRODUCTS (headless, one at a time; runner `probes/u2-build.zsh.txt`; the probe `probes/ZZVX1293ProbeTests.swift.txt` in each)
 
@@ -196,6 +196,36 @@ Run exactly as the plan above wrote it: runner `probes/u2-leg.zsh.txt`, window f
 - **In the 35-suite slice at the default repetition:** before, main recorded 2 known issues (SM: `ringHoldsIt` plus the forced test's). After, the fix records 1 (FX: `ringHoldsIt`).
 - **What that means for a whole run (TRACED from piece 1's unwrap):** its count drops by 1, the forced test's mark. On a run where the Esc boundary pin's misroute branch would have recorded its intermittent VX-1293 mark, the drop is 2; that branch recorded nothing in any run of either window.
 
+## THE WINDOW, READ — piece 4, PART B (the same window runner; claim `vx-1170`, 15:10:37 → released 15:18:01 on 2026-12-13, the coordinator's GO at 15:10; `Tools/active-host`, the author away from the Pro)
+
+**The start:** A1 began at 15:14:03, once the coordinator's condition held: PID 37558 had exited (`kill -0` only) and the 1-minute load read 7.86. The tree was `07ab56868` (the orchestrator's plan-file line over `6698ab209`; the products unchanged), porcelain empty.
+
+**NOT QUIET — said plainly:** another effort's headless `xcodebuild … -derivedDataPath DerivedData/pin-b4-m2 build-for-testing` (PID 41306, started about 15:13:26, no stage needed) ran through all four legs. The 1-minute load went 7.61 → 31.22 across A1–A3, and was 29.68 at R2's start. Every timing below carries that load. Every verdict held anyway.
+
+The same runner and knob road as part A. Zero instances by both strict forms at every leg's start and end; zero `Variorum-*.ips`; no Problem Reporter; no restart; skipped 0. The active host's GUARD read OK each time ("author: idle 345–534 s"). R2's red log is kept as `~/dev/variorum/App/Variorum/DerivedData/vx1170-evidence/u2-R2.log`.
+
+| Leg | Product · knobs | Start → end (1-min load at start → end) | The run's own line | Executed / expected | Failing · known | The close |
+|---|---|---|---|---|---|---|
+| A1 | fix · REPS=5 | 15:14:03 → 15:14:55 (7.61 → 18.73) | "━ Test run with 16 tests in 3 suites passed after 27.042 seconds with 1 known issue." | 16 / ≥16 | none · `ringHoldsIt` (`:675`). The forced test "with 5 test cases passed"; the narrowed-window pin, `herClick…`, `aKeyTyped…`, `aSecondCommandF…` passed | "active since 15:14:08.966 (25 s); 0 event(s): 0 resign(s), 0 other app(s) took the front … active now: true"; its suite passed |
+| A2 | the same | 15:15:14 → 15:16:06 (20.22 → 22.21) | "━ Test run with 16 tests in 3 suites passed after 28.123 seconds with 1 known issue." | 16 / ≥16 | as A1 | "active since 15:15:21.034 (27 s); 0 event(s): 0 resign(s), 0 other app(s) took the front … active now: true"; passed |
+| A3 | the same | 15:16:12 → 15:17:04 (21.55 → 31.22) | "━ Test run with 16 tests in 3 suites passed after 28.419 seconds with 1 known issue." | 16 / ≥16 | as A1 | "active since 15:16:19.371 (27 s); 0 event(s): 0 resign(s), 0 other app(s) took the front … active now: true"; passed |
+| R2 | revert · REPS=1, `VX1293_REVERT=gate` | 15:17:11 → 15:17:51 (29.68 → 18.88) | "✘ Test run with 16 tests in 3 suites failed after 21.048 seconds with 3 issues (including 1 known issue)." | 16 / ≥16 | `herClickAfterCommandFKeepsTheKeyboardWhereSheClicked()` BOTH lines: `:1003` "…it is the find field's editor" and `:1006` "the bar never took the keyboard back from her click — it is the find field's editor" · `ringHoldsIt`. Everything else passed | "active since 15:17:17.442 (20 s); 0 event(s): 0 resign(s), 0 other app(s) took the front … active now: true"; passed |
+
+**Against the predictions (MEASURED):**
+- **A1–A3 green 3 of 3 as predicted.** Each read 16 in 3 suites with only `ringHoldsIt` known. The forced test held 15 of 15 reps, and the close held the front every time.
+- **R2 red by name as predicted.** Only `herClick…` failed, on both lines: with the gate reverted, the bar's one more ask took the keyboard over her click.
+
+**The click pin's staging (MEASURED):** in the active host the posted click MOVES the keyboard. `herClick…`'s first line passed 3 of 3 on the fix (block 38 held the keyboard and the bar never took it back). On the gate's revert it failed on both lines, so it reds for the right reason there.
+- In the normal host, alone, the same first line failed 3 of 3 (part A). The inactive app does not hand a posted click to the pane.
+- So the pin's red alone in the normal host is its staging, not the fix.
+- Its gate reading wants the active host, or a staging that makes the window key first. That change is not this window's; it rides a later one.
+
+**Piece 5's counts in the active host (MEASURED for the fix):**
+- After: `TakesFindBoardTests` with REPS=5 records 1 known issue per launch (A1–A3: `ringHoldsIt`).
+- Before: unit 2's windows never ran the suite itself in the active host, only the probe. NOT MEASURED here; the normal host's before-and-after (part A) is the count the gate sentence rests on.
+
 ## FOR THE ORCHESTRATOR (part A's window runner)
 
 - **`herClickAfterCommandFKeepsTheKeyboardWhereSheClicked()` is red alone in the normal host, 3 of 3 on the fix and once on the revert, by the RISK the plan named.** Its first line fails because the posted click does not move the keyboard to block 38. Its second line, the gate's own claim, passes. Inside the 35-suite slice it passes. Whether this pin gets a green reading alone is not the window runner's call. Part B's legs run it under `Tools/active-host` (A1–A3, and R2 with the gate reverted).
+- **Part B's answer:** in the active host the click moves the keyboard. The pin passed 3 of 3 on the fix and red on both lines on the gate's revert, so the normal-host red alone is the pin's staging (the inactive app). Its staging change, or a ruling that it runs only in the active host, is for a later window.
+- **Part B ran under another effort's build.** A headless `build-for-testing`, PID 41306, began after the coordinator's 15:10 pre-check and ran through all four legs (load 7.61 → 31.22). The verdicts held, but none of part B's timings is a quiet one.
