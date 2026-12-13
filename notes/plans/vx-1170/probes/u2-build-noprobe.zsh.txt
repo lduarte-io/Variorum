@@ -1,0 +1,26 @@
+#!/bin/zsh
+# usage: u2-build-noprobe.zsh <tag> <tree-dir> — build-for-testing the tree at <tree-dir> (its working tree as it
+# stands) into ~/dev/variorum-vx-1170/App/Variorum/DerivedData/vx1170-u2-<tag>, with NO probe file.
+tag=$1; B=$2
+T=$HOME/dev/variorum-vx-1170
+D=$T/App/Variorum/DerivedData/vx1170-u2-$tag
+mkdir -p $D
+{
+  print "START $(date '+%F %T') tag=$tag tree=$B head=$(git -C $B rev-parse --short HEAD)"
+  uptime
+  print "porcelain: [$(git -C $B status --porcelain | tr '\n' ';')]"
+  print "diff: [$(git -C $B diff --stat | tr '\n' ';')]"
+  print "other builds: $(pgrep -fl 'xcodebuild' | cut -c1-140 | tr '\n' ';')"
+} > $D/build.meta 2>&1
+cd $B/App/Variorum
+/usr/bin/xcodebuild build-for-testing -scheme Variorum -destination 'platform=macOS' -configuration Debug \
+  -derivedDataPath $D -disableAutomaticPackageResolution > $D/build.log 2>&1
+rc=$?
+{
+  print "xcodebuild exit: $rc"
+  print "askAgain in Variorum: $(LC_ALL=C grep -a -c askAgainIfTheRequestDidNotLand $D/Build/Products/Debug/Variorum.app/Contents/MacOS/Variorum.debug.dylib 2>/dev/null)"
+  print "porcelain after: [$(git -C $B status --porcelain | tr '\n' ';')]"
+  print "END $(date '+%F %T')"; uptime
+  du -sh $D | cut -f1
+} >> $D/build.meta 2>&1
+print $rc > $D/build.done
