@@ -306,6 +306,21 @@ dec11 holds the stage between grants. REQUEST early (what, minutes, claim `vx-12
 
 **Read by the orchestrator:** the flash is gone on the fixed tree (60 presses, zero blank frames, against 12 red presses of 30 on the old tree in the same window, both hosts) and no other row is re-made by any act the probe drives. VX-1258's pin is red-on-old and green-on-new in one window; so is VX-1229's.
 
+### BATCH 1 — THE LOOK, the driver's brief (A-1232-9; a fresh session, because batch 1's implementer is past its context line)
+
+**You drive and record; you judge nothing.** Required reading: CLAUDE.md and its loaded canon · this plan: ENVIRONMENT TRAPS, THE LOOK (every rule binds), "BATCH 1 — THE WINDOW" and this brief · `notes/plans/vx-1232/batch-1-flash.md`: "THE LOOK (A-1232-9) — the walk checklist" (rows L0–L5 are your rows) · `Tools/WalkKit/README.md` (the sections THE LOOK names). You change no tracked file except your own report, `notes/plans/vx-1232/batch-1-look.md`; you build nothing; you run no test.
+
+**Before the GO (no stage):** read; build the walk helpers into your session scratch; check the terminal host's Accessibility and Screen Recording grants; confirm both apps exist (`App/Variorum/DerivedData/vx1232-b1/Build/Products/Debug/Variorum.app` — FIXED; `…/vx1232-b1-old/…` — OLD); write your report's LIVE STATUS; then end your turn with the word READY and what you found. Launch nothing and touch nothing on screen until the orchestrator's message carries the GO and the claim line.
+
+**The rows:** L0–L5 as the record lists them, and two more:
+- **L3 is a BEFORE, not a check:** the fixed tree still draws a collapsing note's own card blank for a frame (A-1232-11, built in batch 2). Record it as it is.
+- **L6 (FIXED) — the live "before" for VX-1270.** In a laned gathering with nothing open, drag a note's card from one lane to just under another lane's heading, hold until the line lights, drop; a beat; drag it back; three round trips in ONE recording, raw. Then the same once with a note open (expanded) somewhere above the lanes. Files `L6-fixed-lane-drag.mov`, `L6b-fixed-lane-drag-note-open.mov`. Her words for what it captures: "there's also a stutter when i drag the note back and forth, it takes a second for it to slot into its new home."
+- Every recording is of the book window's rect, at the display's full frame rate if the recorder allows a choice; say in the report what recorder and rate each file has (`ffprobe` is installed).
+
+**The dev store:** "this week" (lanes by weekday), "outdoors" (garden, walk) and the book "Shared name" were dressed for her look on 2026-12-05 and may still stand; use them where they fit and make what is missing through the app's doors. Leave what you made; say what it is.
+
+**Your report** (`batch-1-look.md`): the grants; each launch and quit (pid, app path, zero instances before and after); per row the file(s), the exact gesture with its screen points, and the wall-clock second of each press or drop inside the recording so the orchestrator can find its frames; what was made in the dev store; anything that stopped you. No verdicts. Then release nothing yourself: your final message says DONE and the orchestrator releases the stage.
+
 ### BATCH 2 BRIEF — the book page's and the List's note drags (VX-1270 · VX-1228 · VX-1230)
 
 **You are the batch's implementer.** One acceptance unit: dragging a note inside a book or a gathering — onto a lane, onto a chapter's heading, among a lane's rows in List — shows where it will land, lands there, and is there at once.
