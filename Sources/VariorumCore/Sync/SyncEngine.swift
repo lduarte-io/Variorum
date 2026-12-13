@@ -906,6 +906,11 @@ public struct SyncEngine: Sendable {
             for item in batch[..<stopIndex] where item.row.isTombstoned {
                 touched.arrivingDeadIDs[item.row.table, default: []].insert(item.row.rowID)
             }
+            // B1: the tag tombstones of the WHOLE download, the part past a
+            // stall included — what the batch already knows is dead.
+            for item in batch where item.row.table == "tag" && item.row.isTombstoned {
+                touched.arrivingDeadTagVersions[item.row.rowID] = item.row.syncVersion
+            }
             // The save's total is the BATCH's count throughout (D-496: "the
             // batch's count" — the rows the download ended on, the number the
             // row has been showing), never the stall point: a denominator that

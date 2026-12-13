@@ -77,6 +77,10 @@ struct TouchedRows {
     /// Copies a fold in this batch retired — settled at once and again
     /// post-batch.
     var foldedTagIDs: Set<String> = []
+    /// B1: the `tag` ids the pull downloaded TOMBSTONED anywhere in its batch
+    /// — the part past a stall included — each with its arriving
+    /// `sync_version`. Empty on a push chunk's pass.
+    var arrivingDeadTagVersions: [String: Int] = [:]
 }
 
 /// Apply-time repairs (SyncSpec §7): concurrent offline writes can produce
@@ -606,6 +610,27 @@ extension SyncEngine {
 
         var resolved = row
         let stamp = nowStamp()
+        // B1 (design §5): the batch already says the rival is dead — its
+        // tombstone arrives in this download at a version above the local
+        // row's, so it will land or merge here, never be skipped as this
+        // device's own echo. The fold does not rank: the incoming row lands
+        // live and the rival is written retired into it with NO outbox row —
+        // a provisional state the rival's own arriving row overwrites, in
+        // this transaction or after a stall. (K could otherwise keep the
+        // rival, retiring the path's only live tag into one about to arrive
+        // dead: a fold made by an earlier build kept the smaller id.) The
+        // one repair write deliberately not enqueued.
+        if let arriving = touched.arrivingDeadTagVersions[rivalID],
+           let localVersion = try Int.fetchOne(
+               db, sql: "SELECT sync_version FROM tag WHERE id = ?", arguments: [rivalID]),
+           arriving > localVersion {
+            try db.execute(
+                sql: "UPDATE tag SET deleted_at = ?, updated_at = ?, folded_into = ? WHERE id = ?",
+                arguments: [stamp, stamp, row.rowID, rivalID])
+            retired = rivalID
+            touched.inlineRepairs += 1
+            return resolved
+        }
         let incomingKeeps = Self.tagKeeperOutranks(
             TagRank(row), TagRank(id: rivalID, createdAt: rival["created_at"]))
         let (keeperID, duplicateID) = incomingKeeps ? (row.rowID, rivalID) : (rivalID, row.rowID)

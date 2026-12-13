@@ -561,3 +561,177 @@ struct TagFoldColourTests {
         }
     }
 }
+
+/// B1 (design §5): the fold never ranks against a rival the batch already
+/// says is dead.
+@Suite("tag.path — the fold's write side: B1")
+struct TagFoldB1Tests {
+    /// How a server holds a fold made by a build before K: C made `ideas`
+    /// first (the earlier-created) and wore it on the note; D made its own
+    /// later — the SMALLER id — and its old build kept that one: D's copy
+    /// live, C's a plain tombstone with no pointer, the wearing re-pointed to
+    /// D's. Written here as raw rows on D (its outbox captures them) after
+    /// this build's own fold, then pushed. C still holds its copy live, with
+    /// a wearing D never saw.
+    private struct OldFold {
+        let server: FakeSyncServer
+        let c: SyncClient
+        let d: SyncClient
+        let earlier: String
+        let survivor: String
+        let unseen: String
+    }
+
+    private func oldFold() async throws -> OldFold {
+        let server = FakeSyncServer()
+        let c = try SyncClient(name: "C", prefix: "CC", transport: server)
+        let d = try SyncClient(name: "D", prefix: "AA", transport: server, clockOffset: 1000, seed: 2)
+        let (n1, n2) = try c.with { ops, _ in
+            (try ops.createPost(title: "n1", profile: .generic).id, try ops.createPost(title: "n2", profile: .generic).id)
+        }
+        try await productionQuiescence([c, d], server: server)
+        let survivor = try d.with { ops, _ in try ops.createTag(name: "ideas").id }
+        let earlier = try c.with { ops, _ in
+            let tag = try ops.createTag(name: "ideas")
+            _ = try ops.applyTag(tag.id, toPost: n1)
+            return tag.id
+        }
+        #expect(survivor < earlier, "the old rule's keeper is the smaller id, the later-created")
+        _ = try await c.push()
+        _ = try await d.pull()
+        try d.with { _, db in
+            try db.write { db in
+                let stamp = "2026-07-01T05:00:00.000Z"
+                try db.execute(
+                    sql: "UPDATE post_tag SET tag_id = ? WHERE tag_id = ? AND deleted_at IS NULL",
+                    arguments: [survivor, earlier])
+                try db.execute(
+                    sql: "UPDATE tag SET deleted_at = ?, updated_at = ?, folded_into = NULL WHERE id = ?",
+                    arguments: [stamp, stamp, earlier])
+                try db.execute(
+                    sql: "UPDATE tag SET deleted_at = NULL, updated_at = ?, folded_into = NULL WHERE id = ?",
+                    arguments: [stamp, survivor])
+            }
+        }
+        _ = try await d.push()
+        let unseen = try c.with { ops, _ in try ops.applyTag(earlier, toPost: n2).id }
+        return OldFold(server: server, c: c, d: d, earlier: earlier, survivor: survivor, unseen: unseen)
+    }
+
+    /// The old fold's tombstone reaches the server again AFTER its survivor.
+    private func restampTheTombstone(_ world: OldFold) async throws {
+        try world.d.with { _, db in
+            try db.write { db in
+                try db.execute(
+                    sql: "UPDATE tag SET updated_at = '2026-07-01T05:00:01.000Z' WHERE id = ?",
+                    arguments: [world.earlier])
+            }
+        }
+        _ = try await world.d.push()
+    }
+
+    private func theSurvivorStands(_ world: OldFold) throws {
+        try convergedByteIdentical([world.c, world.d])
+        for client in [world.c, world.d] {
+            #expect(try client.db.fetchString(
+                "SELECT id FROM tag WHERE path = 'ideas' AND deleted_at IS NULL") == world.survivor,
+                "\(client.name): the survivor stands")
+            #expect(try foldPointer(client, world.survivor) == nil, "\(client.name): nothing retired the survivor")
+            #expect(try client.db.read { try Queries.resolveTag($0, id: world.earlier) } == .deleted(rootID: world.earlier),
+                    "\(client.name): the old copy is the old fold's plain tombstone — no loop")
+        }
+    }
+
+    /// E26, tombstone before survivor: C meets the old tombstone first — an
+    /// ordinary delete here — and then the survivor, with no rival.
+    @Test func anOldFoldsTombstoneBeforeItsSurvivor() async throws {
+        let world = try await oldFold()
+        try await productionQuiescence([world.c, world.d], server: world.server)
+        try theSurvivorStands(world)
+    }
+
+    /// E26, survivor before tombstone: C meets the survivor beside its own
+    /// live copy while the batch carries that copy's tombstone. B1: the
+    /// survivor lands live and C's copy is retired into it provisionally,
+    /// with no outbox row; the wearing C never pushed moves to the survivor;
+    /// the tombstone then lands over the provisional row. (K alone would keep
+    /// C's earlier copy and retire the survivor into a tag about to arrive
+    /// dead — the path gone everywhere.)
+    @Test func anOldFoldsSurvivorBeforeItsTombstone() async throws {
+        let world = try await oldFold()
+        try await restampTheTombstone(world)
+        let survivorSeq = try #require(await world.server.currentSeq(table: "tag", rowID: world.survivor))
+        let tombstoneSeq = try #require(await world.server.currentSeq(table: "tag", rowID: world.earlier))
+        #expect(survivorSeq < tombstoneSeq)
+        _ = try await world.c.pull()
+        #expect(try world.c.db.deletedAt("tag", world.survivor) == nil)
+        #expect(try foldPointer(world.c, world.earlier) == nil, "the tombstone landed over the provisional row")
+        #expect(try world.c.db.fetchString("SELECT tag_id FROM post_tag WHERE id = ?", [world.unseen]) == world.survivor)
+        #expect(try !world.c.outboxContains("tag", world.earlier), "nothing provisional is ever queued")
+        try await productionQuiescence([world.c, world.d], server: world.server)
+        try theSurvivorStands(world)
+    }
+
+    /// E26, with a stall between: a row between the survivor and the old
+    /// tombstone names a parent still in flight (a held server transaction),
+    /// so C's pull applies the survivor and stops before the tombstone — B1
+    /// still sees it in the download, the copy is retired provisionally (no
+    /// outbox row), and the tombstone lands at the next round.
+    @Test func anOldFoldsSurvivorAndTombstoneWithAStallBetween() async throws {
+        let world = try await oldFold()
+        await world.server.holdNextPush()
+        try world.d.with { ops, _ in _ = try ops.createTag(name: "days") }
+        _ = try await world.d.push()
+        try world.d.with { ops, db in
+            let parent = try #require(try db.fetchString("SELECT id FROM tag WHERE path = 'days'"))
+            _ = try ops.createTag(parent: parent, name: "z")
+        }
+        _ = try await world.d.push()
+        try await restampTheTombstone(world)
+
+        let first = try await world.c.pull()
+        #expect(first.stalled, "the child of the held parent stalls the pull")
+        #expect(try world.c.db.deletedAt("tag", world.survivor) == nil, "the survivor landed before the stall")
+        #expect(try foldPointer(world.c, world.earlier) == world.survivor, "provisionally retired into it")
+        #expect(try !world.c.outboxContains("tag", world.earlier), "with no outbox row")
+        #expect(try world.c.db.fetchString("SELECT tag_id FROM post_tag WHERE id = ?", [world.unseen]) == world.survivor)
+        await world.server.commitHeldPushes()
+        try await productionQuiescence([world.c, world.d], server: world.server)
+        try theSurvivorStands(world)
+    }
+
+    /// E32, B1's test: her Undo of a delete leaves her copy live and dirty at
+    /// the deleted row's version; the next pull replays that delete (her own
+    /// echo) beside a newer same-path tag made elsewhere. The echo is not
+    /// above her row, so B1 does not fire: the ordinary fold by K runs (her
+    /// copy is the earlier), and nothing provisional is pushed.
+    @Test func anUndoneDeletesEchoBesideANewerTagTakesTheOrdinaryFold() async throws {
+        let server = FakeSyncServer()
+        let a = try SyncClient(name: "A", prefix: "AA", transport: server)
+        let b = try SyncClient(name: "B", prefix: "BB", transport: server, clockOffset: 1000, seed: 2)
+        try await productionQuiescence([a, b], server: server)
+        let hers = try a.with { ops, _ in try ops.createTag(name: "ideas").id }
+        try await productionQuiescence([a, b], server: server)
+        try a.with { ops, _ in try ops.deleteTag(hers) }
+        _ = try await a.push()
+        let stamp = try #require(try a.db.deletedAt("tag", hers))
+        _ = try a.with { ops, _ in try ops.revertTagDeletion(Operations.TagDeletionPass(tagIDs: [hers], stamp: stamp)) }
+        _ = try await b.pull()
+        let newer = try b.with { ops, _ in try ops.createTag(name: "ideas").id }
+        _ = try await b.push()
+
+        _ = try await a.pull()
+        #expect(try a.db.deletedAt("tag", hers) == nil, "her undone copy stands")
+        #expect(try foldPointer(a, newer) == hers, "the ordinary fold: K keeps the earlier")
+        _ = try await a.push()
+        #expect(await server.currentRow(table: "tag", rowID: hers)?.isTombstoned == false,
+                "what A pushed is her live copy, never a provisional retirement")
+        try await productionQuiescence([a, b], server: server)
+        try convergedByteIdentical([a, b])
+        for client in [a, b] {
+            #expect(try client.db.fetchString(
+                "SELECT id FROM tag WHERE path = 'ideas' AND deleted_at IS NULL") == hers, "\(client.name)")
+            #expect(try foldPointer(client, newer) == hers, "\(client.name)")
+        }
+    }
+}
