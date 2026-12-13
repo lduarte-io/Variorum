@@ -1,6 +1,6 @@
 # VX-1086 — BATCH 3 record: the All Wings Library (VX-1041), with H-1 (VX-1188)
 
-**NOT DONE (first line, kept current):** AT THE INVENTORY SEAM — the core reads are built and green and the row-acts inventory is §2, waiting on the architect's ruling for the mixed-wing bulk acts (§2b); NOTHING of the app side is built yet (the scope, the faces, the dots, the chip, the sidebar field, ⌘K's row, H-1, the two single-row fixes), no hosted pin written, no walk. Nothing is queued for a build: the core is green at `085e6b0c5`.
+**NOT DONE (first line, kept current):** BATCH 3b IN FLIGHT (its LIVE STATUS is the section "BATCH 3b" at the foot) — the faces are being built; no hosted pin has run, no walk, no capture. 3a's core reads are built and green at `085e6b0c5`; the architect ruled the inventory (the plan's §9).
 
 Implementer: `opus-implementer` (Opus, xhigh), a fresh session briefed by `notes/plans/vx-1086-execution-plan.md` §2, §3, §6, §7 and §9 BATCH 3 (with §9's "BATCH 1's HOSTED WINDOW" for H-1). Worktree `~/dev/variorum-vx-1086`, branch `vx-1086-wings`, from `1e8032413`.
 
@@ -94,3 +94,23 @@ The bulk row shows while more than one note is picked (List only). Its acts, tod
 - **(c) One wing's pick only** — the Tag / Untag doors draw only while every picked note is one wing's (P-2: a door that cannot act is not drawn); Share and Delete stay. Narrowest; a mixed pick loses tagging.
 
 Either (a) or (b) also fixes today's Set-order partiality for a one-wing pick (deterministic order, every note its turn).
+
+## BATCH 3b — the All Wings Library's faces (a fresh implementer)
+
+Implementer: `opus-implementer` (Opus, xhigh), a fresh session briefed by the plan's §9 BATCH 3 §2–§7, "THE ARCHITECT'S RULINGS AT THE INVENTORY SEAM" (R7, R12, P-1086-A-12) and "BATCH 1's HOSTED WINDOW" (H-1); this record's §1–§2. From `76c073653`.
+
+Read before code (in this session's own context): CLAUDE.md and its loaded canon; the plan's §2, §3, §6, §7, §9 (BATCH 3 whole, the rulings at the inventory seam, batch 1's hosted window, batch 2's close and window); this record whole; batch 1's and batch 2's records; SurfaceContracts — The app (the sidebar bullet and its search field, the keyboard family), The Library (all of it), the wing switcher's line; the design record §4b W-1…W-9, §4d's wings, §4f's wings bullet; mockup frame 5 (5a · 5b · 5c, its HTML read as text); `notes/plans/fixes/vx-819-search.md`'s FOR A LATER READER.
+
+### LIVE STATUS (3b)
+
+| # | Piece | Status |
+|---|---|---|
+| b0 | This section | DONE (this commit) |
+| b1 | Core: `Queries.allWingsSpan` — the span as the store says it, read inside the listing's transaction; its pin in `AllWingsLibraryReadsTests` | WRITTEN (this commit) — compile and run QUEUED (QUIET) |
+| b2 | The scope's state (the catalog, per window, in memory; the place key; the deliberate switch ends it; the word returns; the one-wing fallback) | — |
+| b3 | The faces: the ▾ list's entry on both hosts (one declared act), the masthead word, the removed line, the rows' dots, the chip, the sidebar field | — |
+| b4 | R7 (a row's tag "+" suggestions read the row's wing) · R12 (Move / Copy to Wing from the row's wing) | — |
+| b5 | ⌘K's row (P-1086-A-8) | — |
+| b6 | The bulk acts by path (P-1086-A-12) | — |
+| b7 | H-1 and the Timeline's lenses over the span | — |
+| b8 | Close: core suites, core whole, Mac `build-for-testing`, phone build, OWED list, walk rows | — |

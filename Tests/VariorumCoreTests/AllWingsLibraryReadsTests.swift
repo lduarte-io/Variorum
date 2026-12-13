@@ -100,6 +100,23 @@ struct AllWingsLibraryReadsTests {
         #expect(WingSpan.takingPart(orderedWingIDs: ["", "b"], choices: choices) == ["b"])
     }
 
+    /// The store's own span (the Library's faces read it inside the listing's
+    /// transaction): Home and the live wings, less the ones switched out; a
+    /// gone wing is no member (its rows are Home's); switching back in widens
+    /// it at the next read.
+    @Test func theStoresSpanIsTheLiveWingsLessTheOnesSwitchedOut() throws {
+        try withOperations { ops, db in
+            let w = try world(ops, db)
+            #expect(try db.read { try Queries.allWingsSpan($0) } == .allWings(["", w.studio, w.attic]))
+            try ops.setWingTakesPartInAll(w.attic, false)
+            #expect(try db.read { try Queries.allWingsSpan($0) } == w.span)
+            try ops.setWingTakesPartInAll("", false)
+            #expect(try db.read { try Queries.allWingsSpan($0) } == .allWings([w.studio]))
+            try ops.setWingTakesPartInAll(w.attic, true)
+            #expect(try db.read { try Queries.allWingsSpan($0) }.wingIDs == [w.attic, w.studio].sorted())
+        }
+    }
+
     // MARK: - The listing
 
     /// Walking the notes' pages over the span lists every note of the wings

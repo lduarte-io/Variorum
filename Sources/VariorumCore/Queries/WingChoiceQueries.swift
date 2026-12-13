@@ -19,4 +19,14 @@ extension Queries {
         }
         return WingChoices(stored: stored)
     }
+
+    /// **The All Wings Library's span, as the store says it now** — Home and
+    /// every live additional wing, less the wings switched out of all wings
+    /// (`WingSpan.takingPart`; R-1036-36). Read inside the listing's own
+    /// transaction, so a switch flipped on another device is the next read's
+    /// answer. ∝ the wings.
+    public static func allWingsSpan(_ db: Database) throws -> WingSpan {
+        let ids = [""] + (try wings(db)).map(\.id)
+        return .allWings(WingSpan.takingPart(orderedWingIDs: ids, choices: try wingChoices(db)))
+    }
 }
