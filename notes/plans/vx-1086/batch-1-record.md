@@ -1,6 +1,6 @@
 # VX-1086 — BATCH 1 record: the four fixes (VX-1021 · VX-1133 · VX-1188 · VX-1222)
 
-**NOT DONE (first line, kept current):** the adjudicated sweep rows' fixes are being written under QUIET (no build or test may start until QUIET OFF) — their green runs, per-row reverts, VX-1188, VX-1222 and the close are QUEUED. The pins for C1–C9, O1, O2 are written and RED ON OLD (verified before QUIET began).
+**NOT DONE (first line, kept current):** NOTHING HAS BEEN COMPILED OR RUN since QUIET began — the adjudicated rows' fixes (C1–C7, C9, O1, O2), VX-1188 and VX-1222 are WRITTEN and committed as WIP; their compile, green runs, per-row behavioural reverts, the timeline benchmark, the whole core package and the two app builds are QUEUED (the list under LIVE STATUS). The neighbouring note-row read after a move not made in this window is RETURNED to the orchestrator (§7).
 
 Implementer: `opus-implementer` (Opus, xhigh), a fresh session briefed by `notes/plans/vx-1086-execution-plan.md` §2, §3, §6, §7 and §9 BATCH 1. Worktree `~/dev/variorum-vx-1086`, branch `vx-1086-wings`.
 
@@ -23,7 +23,16 @@ Read before code (in this session's own context): CLAUDE.md and its loaded canon
 | 3g | O1 · O2 — the rule read's wing predicate, the living books by the note's effective wing | WRITTEN, PENDING (QUEUED under QUIET) — `ruleMatchSQL`'s signature UNCHANGED (two lines: the predicate and its bound argument) |
 | 4 | VX-1188 — the Timeline's three non-library views list every wing | WRITTEN under QUIET (core change, caller, core pin, hosted pin), PENDING compile + core run + revert + benchmark (QUEUED); hosted pin OWED |
 | 5 | VX-1222 — the Open list keeps a renamed wing's old name | WRITTEN under QUIET (the draw reads the tracked model; hosted pin), PENDING compile (QUEUED); hosted pin OWED; the neighbouring note-row read RETURNED (same shape after a move not made in this window) |
-| 6 | Close: `swift build`, touched suites, the core package whole, `build-for-testing` (Mac), the phone scheme if a shared file changed | NOT-STARTED |
+| 6 | Close: `swift build`, touched suites, the core package whole, `build-for-testing` (Mac), the phone scheme if a shared file changed | QUEUED under QUIET — see the queue below |
+
+**THE QUEUE (held under QUIET; run in this order at QUIET OFF):**
+1. `swift build --build-tests` — fix any compile error the WIP commits carry.
+2. The new core suites: `DanglingWingShelfVisibilityTests`, `DanglingWingShelfDoorsTests`, `DanglingWingFilterAssociationTests`, `DanglingWingCopyTagsTests`, `DanglingWingSeedLookupTests`, `DanglingWingNameGuardTests`, `DanglingWingRuleReadTests`, `TimelineWingScopeTests` — all green.
+3. One behavioural revert per row, each announced here first, each pin seen red, each restored with `git restore` and checked by `git diff`: C1 (`writeReadingShelf`) · C1's read-back (`Queries.resolvedShelf`) · C2 · C3 · C4 · C5 · C6 · C7 · C9 · O1 · O2 · VX-1188's core scope.
+4. The neighbour suites (§5's list) and `PerfBenchmarkTests.timelinePageIsFlatOrUnderBudgetInCorpusSize` (numbers recorded, VX-942).
+5. The core package whole: `SWT_EXPERIMENTAL_MAXIMUM_PARALLELIZATION_WIDTH=24 swift test`, its result line quoted.
+6. `xcodebuild build-for-testing -scheme Variorum -destination 'platform=macOS'` from `App/Variorum/`, plus the phone scheme's build (the core package changed, and the phone compiles it).
+7. Flip every PENDING here, then the pointer report.
 
 ## 1. VX-1021 — a book whose wing was deleted shows on no Bookcase — FIXED
 
