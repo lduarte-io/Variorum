@@ -51,10 +51,10 @@ enum LaneDropTrace {
     }
 
     /// A note's or chapter's short id.
-    static func short(_ id: String) -> String { String(id.prefix(8)) }
+    nonisolated static func short(_ id: String) -> String { String(id.prefix(8)) }
 
     /// What a drop's items carry: `post:<id>`, `chapter:<id>`, or `foreign`.
-    static func payload(_ items: [String]) -> String {
+    nonisolated static func payload(_ items: [String]) -> String {
         guard let raw = items.first else { return "none" }
         switch BookStructureModel.BookDrag.decode(raw) {
         case .post(let id)?: return "post:" + short(id)
@@ -64,7 +64,7 @@ enum LaneDropTrace {
     }
 
     /// A drop site, as the dispatcher reads it.
-    static func site(_ site: BookStructureModel.PostDropSite) -> String {
+    nonisolated static func site(_ site: BookStructureModel.PostDropSite) -> String {
         switch site {
         case .chapter(let key): return "heading:" + (BookLanes.index(ofKey: key).map { BookLanes.key($0) } ?? short(key))
         case .post(let id): return "note:" + short(id)
@@ -73,7 +73,7 @@ enum LaneDropTrace {
     }
 
     /// A lane move's destination.
-    static func destination(_ destination: GatheringLanes.Destination) -> String {
+    nonisolated static func destination(_ destination: GatheringLanes.Destination) -> String {
         switch destination {
         case .lane(let index): return BookLanes.key(index)
         case .unfiled: return "unfiled"
