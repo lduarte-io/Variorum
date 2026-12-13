@@ -24,6 +24,14 @@ import Testing
 /// The seeder is app code the core package cannot call: this pin mirrors its
 /// operations in their order (`SampleLibraryDedupeRepairTests.seedCopy`'s
 /// precedent).
+///
+/// What it shows: TWO Prince books stand on both devices. Nothing folds them —
+/// the Prince is outside the sample-library dedupe's facts
+/// (`joinsPristineDedupe: false`), and inside them a born-fanned copy would
+/// read as engaged, so both would be kept; the seeded-furniture fold has no
+/// Prince grain. Its reserved tag and the Welcome shelf DO fold to one. The one
+/// live book is held as a known issue naming VX-1187, so the day something
+/// folds the pair this fails loud.
 @Suite("VX-1187 — two devices' Prince seeds meeting at a fresh install's sign-in")
 struct PrinceSeedConvergenceTests {
     static let bookName = "the prince"
@@ -122,7 +130,9 @@ struct PrinceSeedConvergenceTests {
                 "\(client.name): one Welcome shelf")
             let books = try livePrinceBooks(client)
             #expect(Set(books).isSubset(of: [accountsBook, freshsBook]), "\(client.name): \(books)")
-            #expect(books.count == 1, "\(client.name): one live Prince book — standing: \(books)")
+            withKnownIssue("VX-1187: a fresh install's Prince and the account's both stand after sign-in") {
+                #expect(books.count == 1, "\(client.name): one live Prince book — standing: \(books)")
+            }
         }
     }
 }
