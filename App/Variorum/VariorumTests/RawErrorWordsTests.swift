@@ -7,10 +7,11 @@
 //  then the shared table), but a failure that is NOT an operations refusal —
 //  a store read that failed, an error no table names — fell through to
 //  "Operation failed: ‹the error's text›", which the tag faces and the book
-//  faces put on screen as it was. Now that branch speaks the Mac's own words
-//  where they exist, else the shared plain fallback
-//  (`OpsRefusalCopy.unexpectedFailure`, both platforms' words), and the raw
-//  detail goes to the log. RED ON OLD: each message carried the error's text.
+//  faces put on screen as it was. Now that branch speaks the Mac's words for
+//  it where they exist, else the Mac's plain sentence "That couldn't be
+//  done." (`OpsRefusalCopy.macPlainFailure` — the Mac's own; the phone's road
+//  stays off the Mac, `VM62MacRefusalWordsPinTests`), and the detail goes to
+//  the log. RED ON OLD: each message carried the error's text.
 //
 
 import Foundation
@@ -30,7 +31,8 @@ struct RawErrorWordsTests {
         #expect(!words.contains("SQLite") && !words.contains("disk I/O") && !words.contains("SELECT"),
                 "no interpolated error text: \(words)")
         #expect(!words.contains("Operation failed"), "the retired raw prefix is gone: \(words)")
-        #expect(words == OpsRefusalCopy.unexpectedFailure, "the shared plain fallback: \(words)")
+        #expect(words == "That couldn't be done.", "the Mac's plain sentence: \(words)")
+        #expect(words == OpsRefusalCopy.macPlainFailure, "…from the Mac's own copy home")
     }
 
     @Test func theBookFacesSayThePlainFallback() {
@@ -38,6 +40,7 @@ struct RawErrorWordsTests {
         #expect(!words.contains("SQLite") && !words.contains("disk I/O") && !words.contains("SELECT"),
                 "no interpolated error text: \(words)")
         #expect(!words.contains("Operation failed"), "the retired raw prefix is gone: \(words)")
-        #expect(words == OpsRefusalCopy.unexpectedFailure, "the shared plain fallback: \(words)")
+        #expect(words == "That couldn't be done.", "the Mac's plain sentence: \(words)")
+        #expect(words == OpsRefusalCopy.macPlainFailure, "…from the Mac's own copy home")
     }
 }
