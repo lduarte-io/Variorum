@@ -85,7 +85,8 @@ struct BookMastheadModeRowRuleTests {
     /// the 11.5-pt `small` faces — the record's survey): the tab row, and the
     /// dial's every face ("Manual order", "Manual order ↓", the two entry
     /// dates, the two created, the two last touched, the two major revisions,
-    /// "as collected", "book's order" — each with " ▾").
+    /// "book's order" — each with " ▾"; a gathering's own order is "Created ↑",
+    /// VX-1269).
     struct Voice {
         var tabs: CGFloat
         var faces: [CGFloat]
@@ -98,8 +99,8 @@ struct BookMastheadModeRowRuleTests {
     /// the dial's faces are unchanged.
     static func measured(_ voice: ThemeVoice) -> Voice {
         switch voice {
-        case .terminal: Voice(tabs: 205, faces: [100, 114, 100, 100, 79, 79, 114, 114, 128, 128, 100, 100])
-        case .study: Voice(tabs: 179, faces: [81, 93, 78, 78, 65, 65, 93, 93, 98, 98, 75, 78])
+        case .terminal: Voice(tabs: 205, faces: [100, 114, 100, 100, 79, 79, 114, 114, 128, 128, 100])
+        case .study: Voice(tabs: 179, faces: [81, 93, 78, 78, 65, 65, 93, 93, 98, 98, 78])
         }
     }
 
@@ -291,7 +292,8 @@ struct BookMastheadModeRowRuleTests {
     /// tabs measure 179 Study / 205 Terminal and every threshold moves by the
     /// tab line's growth (+28 / +37). "Manual order ▾" goes one line at Study
     /// 179 + 8 + 81 = **268** pt of masthead and Terminal 205 + 8 + 100 =
-    /// **313**; "as collected ▾" (75 / 100) at **262** / **313**; the widest
+    /// **313**; a gathering's own order, "Created ↑ ▾" (65 / 79 — VX-1269), at
+    /// **252** / **292**; the widest
     /// face, "Major revision ↓ ▾" (98 / 128), at **285** / **341**. THE
     /// ACCEPTED COST, named at the sitting ("the order dial drops to a second
     /// line in a narrow one"): her two Study seats (≈252 and ≈258 pt — one
@@ -318,8 +320,8 @@ struct BookMastheadModeRowRuleTests {
         #expect(Self.arrange(study, face: 98, width: 284).widthClass == .twoLines)
         #expect(Self.arrange(terminal, face: 128, width: 341).widthClass == .oneLine, "… and Terminal")
         #expect(Self.arrange(terminal, face: 128, width: 340).widthClass == .twoLines)
-        #expect(Self.arrange(study, face: 75, width: 262).widthClass == .oneLine, "as collected, Study")
-        #expect(Self.arrange(study, face: 75, width: 261).widthClass == .twoLines)
+        #expect(Self.arrange(study, face: 65, width: 252).widthClass == .oneLine, "a gathering's own order, Study")
+        #expect(Self.arrange(study, face: 65, width: 251).widthClass == .twoLines)
         #expect(Self.arrange(study, face: 81, width: 179).widthClass == .twoLines,
                 "Study's navigator floor (203 pt — a 179-pt masthead)")
         #expect(Self.arrange(terminal, face: 100, width: 205).widthClass == .twoLines,
@@ -360,17 +362,17 @@ struct BookOrderDialNamesTests {
     }
 
     /// The set the dial's widest form is counted over: every field ×
-    /// direction's name, the gathering's "as collected" and the not-yet-landed
-    /// "book's order" — exactly the names `storedLabel` and the view order can
-    /// produce.
+    /// direction's name (a gathering's `manual` among them, by its listed
+    /// name — VX-1269) and the not-yet-landed "book's order" — exactly the
+    /// names `storedLabel` and the view order can produce.
     @Test func theDialsNamesAreEveryNameItCanShow() {
         let names = BookOrderChoices.everyName
-        #expect(names.count == 12, "\(names)")
+        #expect(names.count == 11, "\(names)")
         #expect(Set(names).count == names.count, "no name twice")
         for choice in BookOrderChoices.all {
             #expect(names.contains(choice.label), "the listed \(choice.label)")
         }
-        for name in ["as collected", "book's order", "Last touched ↑", "Major revision ↑", "Manual order ↓"] {
+        for name in ["book's order", "Last touched ↑", "Major revision ↑", "Manual order ↓"] {
             #expect(names.contains(name), "\(name)")
         }
         #expect(BookOrderChoices.storedLabel(for: nil) == BookOrderChoices.unloadedName)
