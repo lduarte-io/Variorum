@@ -906,7 +906,7 @@ struct TakesFindBoardTests {
     }
 
     /// The bar's whole check, in seconds — a pin staging her click waits past it.
-    nonisolated private static var barCheckSeconds: Double {
+    private static var barCheckSeconds: Double {
         let parts = TakesFindBar.askAgainBound.components
         return Double(parts.seconds) + Double(parts.attoseconds) / 1e18
     }
