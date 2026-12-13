@@ -268,7 +268,7 @@ struct StarredAcrossWingsModelTests {
             defer { task.cancel() }
             await settle { stars.items.count == 1 }
             let open = [w.f1, w.h1]
-            func drawn() -> [String] {
+            @MainActor func drawn() -> [String] {
                 SidebarLayout.OpenListStarredFilter.displayed(
                     open, starredNotes: Set(stars.shownNoteIDs), hidingStarred: true)
             }

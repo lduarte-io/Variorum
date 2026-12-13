@@ -119,7 +119,7 @@ struct WingsPaneCardTests {
                 WingsPaneGeometry.partWidths[key] = nil
                 let (window, host) = mount(WingsPane(session: session, wings: wings, tokens: tokens))
                 defer { unmount(window) }
-                func widths(_ id: String) -> [WingsPaneGeometry.Part: CGFloat] {
+                @MainActor func widths(_ id: String) -> [WingsPaneGeometry.Part: CGFloat] {
                     WingsPaneGeometry.partWidths[key]?[id] ?? [:]
                 }
                 await settle(host) { widths(short.id).count == 4 && widths(long.id).count == 4 }
@@ -128,8 +128,7 @@ struct WingsPaneCardTests {
                     let crowded = widths(long.id)[door] ?? 0
                     #expect(roomy > 30, "\(voice) \(door): the door at its own width (\(roomy) pt)")
                     #expect(abs(crowded - roomy) < 0.5,
-                            "\(voice) \(door): beside a forty-character name it keeps its width — "
-                                + "\(crowded) pt against \(roomy) pt")
+                            "\(voice) \(door): beside a forty-character name it keeps its width — \(crowded) pt against \(roomy) pt")
                 }
                 let name = widths(long.id)[.name] ?? 0
                 #expect(name > 40, "\(voice): the long name yields, and still shows words (\(name) pt)")

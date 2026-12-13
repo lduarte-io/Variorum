@@ -465,7 +465,7 @@ private struct WingsPanePartProbe: ViewModifier {
 /// the foot line's words.
 @MainActor
 enum WingsPaneGeometry {
-    enum Part: Hashable { case name, rename, moveEverything, delete }
+    nonisolated enum Part: Hashable { case name, rename, moveEverything, delete }
 
     #if DEBUG
     static var partWidths: [ObjectIdentifier: [String: [Part: CGFloat]]] = [:]
