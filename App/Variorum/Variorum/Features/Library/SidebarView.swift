@@ -778,6 +778,12 @@ struct SidebarView: View {
     private func starredRow(_ item: Queries.StarredItem, first: Bool) -> some View {
         let destination = StarTargeting.selection(for: item.target)
         let current = selection == destination
+        // VX-1087: another wing's star wears that wing's colour and names it
+        // on hover and to VoiceOver (`StarredRowFace`).
+        let ink = StarredRowFace.ink(
+            item, standing: stars.standing, wings: wings, tokens: tokens, dark: scheme == .dark)
+        let help = StarredRowFace.help(item, standing: stars.standing, wings: wings)
+        let label = StarredRowFace.accessibilityLabel(item, standing: stars.standing, wings: wings)
         return rowChrome(selected: current) {
             HStack(spacing: 4) {
                 if current { marker }
@@ -787,13 +793,7 @@ struct SidebarView: View {
                     color: current ? tokens.ink : tokens.muted,
                     weight: current ? .semibold : .regular)
                 // THE one star, on the right — and it is the un-star door (her
-                // ruling: "un-star anywhere"). VX-1087: another wing's star
-                // wears that wing's colour and names it on hover and to
-                // VoiceOver (`StarredRowFace`).
-                let ink = StarredRowFace.ink(
-                    item, standing: stars.standing, wings: wings, tokens: tokens, dark: scheme == .dark)
-                let help = StarredRowFace.help(item, standing: stars.standing, wings: wings)
-                let label = StarredRowFace.accessibilityLabel(item, standing: stars.standing, wings: wings)
+                // ruling: "un-star anywhere").
                 if let starDoor {
                     Button(StarCopy.glyph) { starDoor.toggle(item.target) }
                         .buttonStyle(.plain)

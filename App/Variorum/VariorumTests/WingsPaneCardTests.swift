@@ -114,9 +114,11 @@ struct WingsPaneCardTests {
                 let wings = AppSettingsView.paneWings(session: session)
                 await wings.load()
                 let tokens = VoiceTokens.resolve(voice: voice, dark: false)
+                // A brain's identifier can be a freed one's: start its oracle clean.
+                let key = ObjectIdentifier(wings)
+                WingsPaneGeometry.partWidths[key] = nil
                 let (window, host) = mount(WingsPane(session: session, wings: wings, tokens: tokens))
                 defer { unmount(window) }
-                let key = ObjectIdentifier(wings)
                 func widths(_ id: String) -> [WingsPaneGeometry.Part: CGFloat] {
                     WingsPaneGeometry.partWidths[key]?[id] ?? [:]
                 }
@@ -146,10 +148,12 @@ struct WingsPaneCardTests {
             _ = try ops.createPost(title: "kept", wingId: attic.id)
             let wings = AppSettingsView.paneWings(session: session)
             await wings.load()
+            let key = ObjectIdentifier(wings)
+            WingsPaneGeometry.partWidths[key] = nil
+            WingsPaneGeometry.messageLines[key] = nil
             let (window, host) = mount(WingsPane(
                 session: session, wings: wings, tokens: VoiceTokens.resolve(voice: .study, dark: false)))
             defer { unmount(window) }
-            let key = ObjectIdentifier(wings)
             await settle(host) { (WingsPaneGeometry.partWidths[key]?[attic.id]?.count ?? 0) == 4 }
 
             #expect(await wings.deleteAsk(attic.id) == false, "a wing that holds something refuses")
