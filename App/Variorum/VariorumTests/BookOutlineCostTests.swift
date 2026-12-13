@@ -5,7 +5,7 @@
 //  **Phase 13u2b UNIT 1, rider 2 (architect ruling AR-1): what the exact
 //  column COSTS, measured at the observation window's own cap.**
 //
-//  The runs of small rows stopped being `LazyVStack`s so that no row's height
+//  The small rows stopped standing in `LazyVStack`s so that no row's height
 //  is ever a lazy container's average of its siblings — that is what stops a
 //  landed page sliding off its target. The price is that every row in the
 //  window now EXISTS: a far one as a `Color.clear` placeholder at a height
@@ -14,8 +14,8 @@
 //  chapter headings) that is ~400 tiny views where a lazy container built a
 //  screenful.
 //
-//  Two claims are PINNED here, and both are P1 sentences rather than
-//  stopwatches (the `ReadLayerP1Tests` discipline this file follows):
+//  Three claims are PINNED here, and each is a P1 sentence rather than a
+//  stopwatch (the `ReadLayerP1Tests` discipline this file follows):
 //
 //  1. **A book read in CARDS never runs the lengths query.** Her own gesture
 //     — open a book, click a chapter — reads nothing beyond the previews the
@@ -24,6 +24,8 @@
 //  2. **Nothing rebuilds at autosave rate.** An entries re-delivery (which is
 //     what every keystroke produces, through `last_touched_at`) costs no
 //     lengths read and no preview read.
+//  3. **An expansion or a collapse re-makes no other row** — its cost is the
+//     one row that changes form, never ∝ the rows below it (VX-1229).
 //
 //  The TIMES this file prints are recorded in the plan's UNIT 1 RECORD with
 //  the machine state beside them; they are deliberately not assertions (a
@@ -184,6 +186,83 @@ struct BookOutlineCostTests {
             // cost of something, not of an empty view).
             #expect(rows == BookViewModel.entryWindow + BookViewModel.entryWindow / 3,
                     "every note and every chapter heading is a row: \(rows)")
+        }
+    }
+
+    /// **VX-1229 — RED ON OLD** (a column drawn in segments: an expansion
+    /// split the run of small rows at the expanded note and a collapse joined
+    /// it again, each giving the rows after the note a new parent, so every
+    /// one of them was re-made — ∝ the rows below the note): in a book at the
+    /// window's cap, expanding a note and collapsing it again re-makes no
+    /// other row of the column, wherever the note stands. Counted by each
+    /// row's makes (`BookOutlineRowMakes`); the acted-on note's own row
+    /// changes form (card ⇄ open note), so it is the one row not counted — and
+    /// its card made anew at the collapse is the instrument's own non-vacuity.
+    @Test func anExpansionOrACollapseReMakesNoOtherRow() async throws {
+        try await withCappedBook { session, db, readingID, postIDs in
+            let model = BookViewModel(session: session, readingID: readingID)
+            let structure = BookStructureModel(session: session, readingID: readingID)
+            structure.adopt(.init(
+                reading: try await db.read { [readingID] in try Queries.reading($0, id: readingID) },
+                sections: try await db.read { [readingID] in
+                    try Queries.readingSections($0, readingID: readingID)
+                },
+                deletedSections: [],
+                assignments: try await db.read { [readingID] in
+                    try Queries.sectionAssignments($0, readingID: readingID)
+                }))
+            await model.adopt(try await db.read { [readingID] in
+                try Queries.assembleReading($0, readingID: readingID)
+            })
+            let window = NSWindow(
+                contentRect: NSRect(x: 60, y: 60, width: 1200, height: 760),
+                styleMask: [.titled], backing: .buffered, defer: false)
+            window.isReleasedWhenClosed = false
+            let hosting = NSHostingView(
+                rootView: BookView(
+                    session: session, readingID: readingID, model: model, structure: structure))
+            hosting.frame = NSRect(x: 0, y: 0, width: 1200, height: 760)
+            window.contentView = hosting
+            window.makeKeyAndOrderFront(nil)
+            defer {
+                window.orderOut(nil)
+                window.close()
+            }
+            for _ in 0..<8 { await turn(window, hosting) }
+
+            let rows = BookView.outlineRows(structure: structure, entries: model.entries).map(\.id)
+            let atMount = BookOutlineRowMakes.makes(readingID)
+            try #require(rows.count == BookViewModel.entryWindow + BookViewModel.entryWindow / 3,
+                         "the premise: the column holds every note and chapter heading (\(rows.count))")
+            let unseen = rows.filter { atMount[$0] == nil }.count
+            try #require(unseen == 0, "the premise: the instrument saw every row made at the mount (\(unseen) unseen)")
+
+            var report: [String] = []
+            // A note near the top of the page (most of the book below it) and
+            // one two-thirds down (fewer below): the old column's count grew
+            // with the rows below the note.
+            for index in [4, 200] {
+                let postID = postIDs[index]
+                let anchor = BookOutlineRows.Row.noteAnchor(postID)
+                let below = rows.count - 1 - (rows.firstIndex(of: anchor) ?? rows.count)
+                for expanding in [true, false] {
+                    let before = BookOutlineRowMakes.makes(readingID)
+                    if expanding { model.expand(postID) } else { model.collapse(postID) }
+                    for _ in 0..<8 { await turn(window, hosting) }
+                    #expect(model.isExpanded(postID) == expanding, "the act took")
+                    let after = BookOutlineRowMakes.makes(readingID)
+                    let remade = rows.filter { $0 != anchor && (after[$0] ?? 0) > (before[$0] ?? 0) }
+                    let act = expanding ? "expand" : "collapse"
+                    report.append("\(act) note \(index): \(remade.count) other rows re-made (\(below) below it)")
+                    #expect(remade.isEmpty,
+                            "\(act) of note \(index) re-made \(remade.count) other rows (\(below) stand below it): \(remade.prefix(6))")
+                    if !expanding {
+                        #expect((after[anchor] ?? 0) > (before[anchor] ?? 0),
+                                "non-vacuity: the collapsed note's card was made anew, and the instrument counted it")
+                    }
+                }
+            }
+            print("VX-1229 MAKES:", report)
         }
     }
 

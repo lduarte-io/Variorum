@@ -3735,6 +3735,38 @@ enum BookOutlineMaterialization {
     static var count = 0
 }
 
+/// **How many times each small Outline row was MADE** — a new
+/// `OutlineRunRow` view with fresh state (its `near` false again) — by book
+/// and by the row's anchor. Each view is born holding a `Birth` in a
+/// `@State`, which keeps the first value it is given and drops every later
+/// initializer's, so the distinct births a row's bodies read are the number
+/// of views SwiftUI made for it. A row that keeps its identity across an act
+/// counts one; a row re-made by its neighbours counts again. Keyed by the
+/// book (`DebugProbeScope`'s reason: suites run in parallel).
+@MainActor
+enum BookOutlineRowMakes {
+    @MainActor
+    final class Birth {
+        let serial: Int
+        init() {
+            BookOutlineRowMakes.serial += 1
+            serial = BookOutlineRowMakes.serial
+        }
+    }
+
+    private static var serial = 0
+    private static var births: [String: [String: Set<Int>]] = [:]
+
+    static func see(_ readingID: String, _ anchorID: String, _ birth: Birth) {
+        births[readingID, default: [:]][anchorID, default: []].insert(birth.serial)
+    }
+
+    /// Each row's count of makes so far, for one book.
+    static func makes(_ readingID: String) -> [String: Int] {
+        (births[readingID] ?? [:]).mapValues(\.count)
+    }
+}
+
 
 /// The landing oracle: where every REALIZED Outline
 /// anchor (`page-<postID>` · `chapter-<sectionID>`) sits, in the scroll's
@@ -4563,6 +4595,9 @@ private struct OutlineRunRow<Content: View>: View {
     @State private var near = false
     #if DEBUG
     @Environment(\.debugOracleOwner) private var oracleOwner
+    /// The mark this view was born with (`BookOutlineRowMakes`): a `@State`
+    /// keeps its FIRST value and drops every later initializer's.
+    @State private var birth = BookOutlineRowMakes.Birth()
     #endif
 
     var body: some View {
@@ -4570,6 +4605,7 @@ private struct OutlineRunRow<Content: View>: View {
         // VX-1148's oracle: what this row draws in the frame this body feeds.
         let _ = BookOutlineGeometry.recordRunRowFace(
             anchorID, real: near, owner: oracleOwner ?? DebugOracleOwner.unowned)
+        let _ = BookOutlineRowMakes.see(model.readingID, anchorID, birth)
         #endif
         Group {
             if near {
