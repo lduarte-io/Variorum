@@ -2432,6 +2432,15 @@ nonisolated enum CapabilityRegistry {
             shortcutLabel: nil, takesAccess: nil,
             unavailableNote: WingsPaneCopy.home,
             availability: always),
+        // VX-1041 — the All Wings Library's door: drawn only while a second
+        // wing exists (the switcher's own rule — `WingSwitcherMenu`), so the
+        // note is said only by a door that could not act.
+        Capability(
+            id: .showAllWings, verb: WingCopy.showAllWingsVerb, scope: .app,
+            doors: [.surface],
+            shortcutLabel: nil, takesAccess: nil,
+            unavailableNote: WingCopy.showAllWingsUnavailable,
+            availability: { ctx in ctx.wingCount > 1 ? .act : .unavailable }),
 
         Capability(
             id: .newPost, verb: "New Note", scope: .app,

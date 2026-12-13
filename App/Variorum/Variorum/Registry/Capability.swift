@@ -872,6 +872,12 @@ nonisolated enum CapabilityID: String, CaseIterable, Sendable {
     // choice. `.surface`, the pane their only renderer (the switcher's three
     // acts and Move Everything join it as `.surface` doors already declared).
     case reorderWing, setWingColor, setWingInAllWings, setWingInAllStarred, setStarredScope
+    // THE ALL WINGS LIBRARY (VX-1041): the masthead ▾ list's last entry on
+    // both hosts — the Library shows every wing taking part as one library
+    // (in place on the Library; the Bookcase opens the Library in it).
+    // `.surface`, the switcher its one renderer; never a wing the pickers
+    // choose (⌘L, ⌘1–⌘9, the cycles).
+    case showAllWings
     // BOOK ARCHIVE (R-13ie-1): a book — or a gathering — put away under
     // Archived, kept forever, out of the Bookcase. Each its own door with its
     // own words (Archive may ask on an OWNED book — the delete confirm's

@@ -265,7 +265,10 @@ extension LibraryCatalogModel {
         // VX-84a: a tag typed alone narrows EVERY page the way it narrowed
         // the first — the field's text is the tag, never a title to LIKE.
         let narrowing = listedNarrowing
-        let wing = session.wing.currentID
+        // The wings the listed rows were read over (the All Wings Library's
+        // span, or the one wing) — never the standing wing NOW, which the
+        // cross-wing follow may have moved since.
+        let wings = listedSpan
         let limit = nextPageSize
         do {
             // The page AND its extras in ONE read, landed in ONE update — so
@@ -275,7 +278,7 @@ extension LibraryCatalogModel {
             let (page, chips, cards, cardIDs) = try await session.database.read { db in
                 let page = try Queries.catalogNotesPage(
                     db, query: narrowing == nil ? query : "", sort: sort, direction: direction,
-                    after: cursor, limit: limit, wingID: wing, narrowing: narrowing)
+                    after: cursor, limit: limit, narrowing: narrowing, wings: wings)
                 let ids = page.hits.map(\.id)
                 let plan = LibraryCardRead.plan(mode: mode, hits: page.hits)
                 return (

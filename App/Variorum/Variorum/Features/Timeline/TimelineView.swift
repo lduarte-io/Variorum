@@ -51,6 +51,11 @@ final class TimelineViewModel {
     let pageSize = 50
 
     private(set) var lens: Lens = .lastTouched
+    /// **The All Wings Library's Timeline** (VX-1041): every lens lists the
+    /// wings taking part (the store's span at each page), each row wearing
+    /// its wing's dot; false lists the wing she stands in. The view sets it
+    /// from the Library's scope before each reload.
+    var allWings = false
     private(set) var items: [Queries.TimelineItem] = []
     private(set) var exhausted = false
     private(set) var lastError: String?
@@ -177,9 +182,11 @@ final class TimelineViewModel {
             case .library:
                 let limit = items.count + pageSize
                 let wing = session.wing.currentID  // 13i-d U5: this library's
+                let allWings = allWings
                 let page = try await session.database.read { [limit] db in
                     try Queries.library(
-                        db, sort: .lastTouched, direction: .desc, limit: limit, wingID: wing)
+                        db, sort: .lastTouched, direction: .desc, limit: limit, wingID: wing,
+                        wings: allWings ? try Queries.allWingsSpan(db) : nil)
                 }
                 exhausted = page.count < limit
                 items = page
@@ -192,9 +199,11 @@ final class TimelineViewModel {
                 }
                 let cursor = items.last
                 let wing = session.wing.currentID  // VX-1188: this library's, as the total lens
+                let allWings = allWings
                 let page = try await session.database.read { [pageSize] db in
                     try Queries.timelinePage(
-                        db, order: order, direction: .desc, after: cursor, limit: pageSize, wingID: wing)
+                        db, order: order, direction: .desc, after: cursor, limit: pageSize, wingID: wing,
+                        wings: allWings ? try Queries.allWingsSpan(db) : nil)
                 }
                 exhausted = page.count < pageSize
                 items += page
@@ -215,6 +224,9 @@ struct TimelineView: View {
         + PrivateMarkView.noteSurfaceCapabilities
 
     let session: AppSession
+    /// **The Library shows All wings** (VX-1041): the lenses list the wings
+    /// taking part, each row wearing its wing's dot.
+    var allWings = false
     var openPost: (String) -> Void
     /// "now", for the relative rule (the `CatalogRowStamp` convention: a
     /// default here, injected by a pin so the pin holds the rule and not
@@ -228,13 +240,20 @@ struct TimelineView: View {
     /// renders.
     @Environment(ThemeStore.self) private var themeStore: ThemeStore?
     @Environment(\.colorScheme) private var scheme
+    /// VX-1041: the window's wings — the rows' dots in the All Wings Library
+    /// (nil in harness mounts: no dot).
+    @Environment(WingsModel.self) private var wings: WingsModel?
 
     private var tokens: VoiceTokens {
         themeStore?.tokens(for: scheme) ?? .fallback(for: scheme)
     }
 
-    init(session: AppSession, now: Date = Date(), openPost: @escaping (String) -> Void) {
+    init(
+        session: AppSession, allWings: Bool = false, now: Date = Date(),
+        openPost: @escaping (String) -> Void
+    ) {
         self.init(session: session, model: TimelineViewModel(session: session), now: now, openPost: openPost)
+        self.allWings = allWings
     }
 
     /// The pins' seam: a model the harness drives by hand — the
@@ -294,8 +313,13 @@ struct TimelineView: View {
         }
         .background(tokens.surface)
         // Every lens lists the wing she stands in, so a switch made in place
-        // (the Library masthead's word) lists the new wing's (VX-1188).
-        .task(id: session.wing.currentID) { await model.reload() }
+        // (the Library masthead's word) lists the new wing's (VX-1188) — or,
+        // in the All Wings Library, the wings taking part, which the
+        // cross-wing follow after an open does not start over (VX-1041).
+        .task(id: allWings ? LibraryCatalogModel.allWingsKey : session.wing.currentID) {
+            model.allWings = allWings
+            await model.reload()
+        }
         // VX-268: who reaches the rows — held over the near window,
         // re-aimed only when the window crosses a page.
         .task(id: model.reachIDs) { await model.holdReach(model.reachIDs) }
@@ -311,6 +335,12 @@ struct TimelineView: View {
     @ViewBuilder private func row(_ item: Queries.TimelineItem) -> some View {
         let subject = model.lens.stampSubject
         HStack(alignment: .firstTextBaseline, spacing: 8) {
+            // VX-1041: in the All Wings Library the row LEADS with its wing's
+            // dot, inline — the native list's row inset is not this view's to
+            // hang it in (nothing on a one-wing row).
+            if let wingID = item.wingID, let wings {
+                WingRowDot(color: wings.color(of: wingID), wingName: wings.name(of: wingID))
+            }
             Text(item.displayTitle)
                 .font(tokens.body)
                 .foregroundStyle(tokens.ink)

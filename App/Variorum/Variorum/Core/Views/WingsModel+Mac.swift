@@ -125,6 +125,29 @@ nonisolated extension WingCopy {
     }
     /// The ▾ beside the cycling word: the list and the wing acts.
     static let menuDoorHelp = "Every wing \u{2014} switch to one, or make, rename, move or delete a wing"
+
+    // MARK: - VX-1041 — the All Wings Library (P-1086-A-5/-A-6; the words
+    // PROVISIONAL P-1086-B3-1)
+
+    /// The ▾ list's last entry and the Library masthead's word while the
+    /// Library shows it (frame 5a's "All wings").
+    static let allWings = "All wings"
+    /// The search band's place chip in the All Wings Library — "in: all
+    /// wings" (R-1036-41's words).
+    static let allWingsChipPlace = "all wings"
+    /// The ▾ list entry's verb (the registry's `.showAllWings`).
+    static let showAllWingsVerb = "Show All Wings"
+    /// The masthead word's hover while it reads "All wings": the press returns
+    /// the Library to the wing she stands in.
+    static func allWingsWordHelp(standing: String) -> String {
+        "Back to \u{201C}\(standing)\u{201D} \u{2014} the wing you're in"
+    }
+    /// A row's dot, hovered or read by VoiceOver: the row's wing.
+    static func rowDotLabel(_ wing: String) -> String { "in \(wing)" }
+    /// Why the ▾ list draws no "All wings" with one wing (the registry's note).
+    static let showAllWingsUnavailable = "All wings shows every wing as one Library once there is "
+        + "a second wing \u{2014} \(newWingVerb) under the wing name at the top of the Bookcase "
+        + "makes one."
     /// The wing whose row the switcher marks.
     static let currentMark = "current"
     static let noteUnavailableNote = "Moving or copying a note to another wing acts on a "

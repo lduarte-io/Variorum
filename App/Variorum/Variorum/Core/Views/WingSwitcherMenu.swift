@@ -50,6 +50,10 @@ struct WingSwitcherMenu: View {
 
     enum Host: Equatable, Sendable { case bookcase, library }
 
+    /// What the ▾ list's picker picks: a wing, or the All Wings Library (no
+    /// wing — P-1086-A-5).
+    enum Pick: Hashable { case wing(String), allWings }
+
     /// **The cycling word's press, by host** (VX-870, the VX-914 run's batch 4
     /// — her word: *"it would be nice if clicking it in library didn't move you
     /// either"*). The Library's cycle switches the wing IN PLACE
@@ -75,6 +79,8 @@ struct WingSwitcherMenu: View {
         .moveWingContents,
         // 13n-c U4: the word's cycling click (VX-157).
         .switchWing,
+        // VX-1041: the ▾ list's last entry, the All Wings Library.
+        .showAllWings,
     ] + MCPAskGlyph.surfaceCapabilities
 
     /// **A menu row's ONE mark** (VX-268 — pure, pinned): the pending glyph
@@ -95,6 +101,9 @@ struct WingSwitcherMenu: View {
     }
 
     @Environment(\.mcpAskBoard) private var asks
+    /// VX-1041: the window's All Wings Library door (nil in harness mounts —
+    /// no entry is drawn).
+    @Environment(\.allWingsDoor) private var allWingsDoor
     /// VX-934: the window's road — only for her AI-pair switch (a menu row's
     /// shared image is the shared icon's, so it follows the one rule).
     @Environment(\.mcpShareRoad) private var road
@@ -104,9 +113,17 @@ struct WingSwitcherMenu: View {
     /// 13i-d U5b — the bulk move's confirm (its item IS the act's preview).
     @State private var contentsAsk: WingsModel.ContentsMoveAsk?
 
+    /// **The Library host reads "All wings"** while its window's Library shows
+    /// the All Wings Library (P-1086-A-6); the Bookcase's word is always the
+    /// wing she stands in.
+    private var readsAllWings: Bool {
+        host == .library && allWingsDoor?.isShowing == true
+    }
+
     var body: some View {
         let current = wings.currentID
         let name = wings.currentName
+        let word = readsAllWings ? WingCopy.allWings : name
         HStack(alignment: .firstTextBaseline, spacing: 4) {
             if let next = wings.nextWing {
                 // TWO OR MORE wings: the word CYCLES, the ▾ is the menu.
@@ -116,15 +133,20 @@ struct WingSwitcherMenu: View {
                 Button {
                     Self.cycle(wings, from: host)
                 } label: {
-                    Text(tokens.chromeLabel(name))
+                    Text(tokens.chromeLabel(word))
                         .font(tokens.heading)
                         .foregroundStyle(tokens.ink)
                         .lineLimit(1)
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .help(WingCopy.cycleHelp(next: next.name))
-                .accessibilityHint(WingCopy.cycleHelp(next: next.name))
+                // While it reads "All wings" the press returns the Library to
+                // the wing she stands in (`WingsModel.cycleInPlace`'s first
+                // answer — the window's composition).
+                .help(readsAllWings
+                      ? WingCopy.allWingsWordHelp(standing: name) : WingCopy.cycleHelp(next: next.name))
+                .accessibilityHint(readsAllWings
+                      ? WingCopy.allWingsWordHelp(standing: name) : WingCopy.cycleHelp(next: next.name))
                 MCPAskGlyph(.anyWing, tokens: tokens)
                 menu(current: current, name: name) {
                     Text("\u{25BE}")
@@ -170,10 +192,18 @@ struct WingSwitcherMenu: View {
         Menu {
             // VX-833: the list's pick is a DELIBERATE switch — it lands in the
             // wing's Bookcase (the one road, `WingsModel.goTo`), still silent
-            // (13i-d: she reads the name she picked).
+            // (13i-d: she reads the name she picked). VX-1041: "All wings",
+            // last, is no wing — it shows the All Wings Library and moves her
+            // nowhere (the window's door), checked on the Library host while
+            // its Library shows it.
             Picker(selection: Binding(
-                get: { wings.currentID },
-                set: { wings.goTo($0, saying: false) })
+                get: { readsAllWings ? Pick.allWings : Pick.wing(wings.currentID) },
+                set: { pick in
+                    switch pick {
+                    case .wing(let id): wings.goTo(id, saying: false)
+                    case .allWings: allWingsDoor?.show()
+                    }
+                })
             ) {
                 ForEach(wings.rows) { row in
                     // 13n-c U4: a wing an ask waits on wears its pending glyph
@@ -200,7 +230,14 @@ struct WingSwitcherMenu: View {
                         Image(nsImage: WingDot.menuImage(wings.color(of: row.id), mark: mark))
                             .renderingMode(.original)
                     }
-                    .tag(row.id)
+                    .tag(Pick.wing(row.id))
+                }
+                // P-2: drawn only while a second wing exists (the act's own
+                // availability) and a window's Library can show it.
+                if allWingsDoor != nil, wings.rows.count > 1 {
+                    Text(WingCopy.allWings)
+                        .tag(Pick.allWings)
+                        .accessibilityLabel(CapabilityRegistry.capability(.showAllWings).verb)
                 }
             } label: {
                 // 13i-d U6 (b): the list's own header says what a wing is.
@@ -333,5 +370,29 @@ struct WingActAlerts: ViewModifier {
             } message: { _ in
                 Text(WingCopy.deleteMessage)
             }
+    }
+}
+
+// MARK: - VX-1041 — the All Wings Library's door
+
+/// **The All Wings Library's door on the wing switcher** (P-1086-A-5),
+/// handed down by the window that owns the Library's model (composition, never
+/// a broadcast): whether that Library shows All wings now, and the act that
+/// shows it — in place where the Library stands, else by opening it.
+struct AllWingsDoor {
+    let isShowing: Bool
+    let show: @MainActor () -> Void
+}
+
+private struct AllWingsDoorKey: EnvironmentKey {
+    static let defaultValue: AllWingsDoor? = nil
+}
+
+extension EnvironmentValues {
+    /// nil in harness mounts and wherever no window built one — the ▾ list
+    /// then draws no "All wings".
+    var allWingsDoor: AllWingsDoor? {
+        get { self[AllWingsDoorKey.self] }
+        set { self[AllWingsDoorKey.self] = newValue }
     }
 }

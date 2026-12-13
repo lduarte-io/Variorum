@@ -489,6 +489,8 @@ struct RootView: View {
         // VX-1109: the wing's live tag colours — every tag pill in this window
         // wears a colour chosen in Settings at once, one-shot rows included.
         .environment(\.tagColorBook, tags.colorBook)
+        // VX-1041: the wing switchers' "All wings" — this window's Library.
+        .environment(\.allWingsDoor, allWingsDoor)
         .onChange(of: router.whatsNewRequested) { _, requested in
             guard requested else { return }
             whatsNewShown = true
@@ -794,7 +796,35 @@ struct RootView: View {
         WingFollow.wire(workspace: router.workspace, session: session)
         // VX-833: THIS window's deliberate wing switches land on the Bookcase.
         Self.wireWingLanding(wings: wings, router: router)
+        // VX-1041: …and end THIS window's All Wings Library.
+        Self.wireAllWings(wings: wings, catalog: catalog)
         router.workspace.visit(selection ?? .shelf)
+    }
+
+    /// **What this window's wing switches do to its All Wings Library**
+    /// (VX-1041, P-1086-A-6): any deliberate switch (the ▾ list, ⌘L, ⌘1–⌘9,
+    /// a cycle — `WingsModel.goTo`) ends it, and the Library masthead's word,
+    /// pressed while it reads "All wings", returns the Library to the wing she
+    /// stands in and moves her nowhere. The cross-wing follow after opening a
+    /// row never passes here. Static so a pin drives exactly what the window
+    /// wires.
+    static func wireAllWings(wings: WingsModel, catalog: LibraryCatalogModel) {
+        wings.deliberateSwitchMade = { [weak catalog] in catalog?.leaveAllWings() }
+        wings.libraryWordLeavesAllWings = { [weak catalog] in catalog?.leaveAllWings() ?? false }
+    }
+
+    /// **This window's All Wings Library door** (VX-1041, P-1086-A-5) — the
+    /// masthead ▾ list's last entry on both hosts: the Library shows every
+    /// wing taking part, in place where the focused pane shows the Library,
+    /// else the focused pane opens the Library in it. The standing wing does
+    /// not move.
+    private var allWingsDoor: AllWingsDoor {
+        AllWingsDoor(isShowing: catalog.showsAllWings) { [self] in
+            catalog.showAllWings()
+            if router.workspace.focusedSelection != .library {
+                adopt(.library, in: router.workspace.focusedPane)
+            }
+        }
     }
 
     /// **Where this window's deliberate wing switch lands — the Bookcase,
@@ -1666,9 +1696,10 @@ struct RootView: View {
     /// question, landed through the catalog's own sidebar door
     /// (`takeSidebarQuestion`) and asked as ⌘K's road above asks — the
     /// Library landed only where the focused pane is not already showing it,
-    /// so a keystroke never re-navigates (and the catalog asks in the current
-    /// wing, as it always does). Clearing ends the search and stays; ⏎ hands
-    /// the keyboard to the Library's own field, the words carried.
+    /// so a keystroke never re-navigates (and the catalog asks in its own
+    /// scope — the wing she stands in, or the All Wings Library, VX-1041).
+    /// Clearing ends the search and stays; ⏎ hands the keyboard to the
+    /// Library's own field, the words carried.
     private var sidebarSearchDoor: SidebarSearchDoor {
         SidebarSearchDoor(
             ask: { [self] words, startsNewSearch in
@@ -1691,7 +1722,8 @@ struct RootView: View {
             // The field drives nothing while this window's ⌘K palette is up
             // — its sheet, or over a take panel (its road asks its own words).
             inert: PaletteAdoption.paletteIsUp(
-                router: session.commandRouter, window: windowID, rootPaletteOpen: paletteOpen))
+                router: session.commandRouter, window: windowID, rootPaletteOpen: paletteOpen),
+            allWings: catalog.showsAllWings)
     }
 
     /// Navigation with an optional caret-precise block landing (Stage C) —

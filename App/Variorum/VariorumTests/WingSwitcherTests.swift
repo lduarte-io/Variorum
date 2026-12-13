@@ -228,8 +228,12 @@ struct WingSwitcherTests {
         // renderer): the masthead word's CYCLING click (`.switchWing`'s
         // surface door, VX-157) and the wing asks' pending glyph
         // (`.mcpOpenAsk`).
+        // VX-1041 (A JUSTIFIED EDIT, the same class — a new act on the same
+        // renderer): the ▾ list's last entry, the All Wings Library
+        // (`.showAllWings`, R-1036-22 / P-1086-A-5).
         #expect(Set(WingSwitcherMenu.surfaceCapabilities)
-                == [.newWing, .renameWing, .deleteWing, .moveWingContents, .switchWing, .mcpOpenAsk])
+                == [.newWing, .renameWing, .deleteWing, .moveWingContents, .switchWing, .mcpOpenAsk,
+                    .showAllWings])
         let noteRow = Set(SidebarView.contextMenuCapabilities)
         #expect(noteRow.isSuperset(of: [.moveNoteToWing, .copyNoteToWing]))
         for id in [CapabilityID.newWing, .renameWing, .deleteWing] {

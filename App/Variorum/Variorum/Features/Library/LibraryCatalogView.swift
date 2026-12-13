@@ -279,7 +279,7 @@ struct LibraryCatalogView: View {
                 case .list: listBody
                 case .notes: notesBody
                 case .timeline:
-                    TimelineView(session: session) { postID in
+                    TimelineView(session: session, allWings: model.showsAllWings) { postID in
                         onOpen(.post(postID))
                     }
                 }
@@ -352,7 +352,9 @@ struct LibraryCatalogView: View {
         // where it was left re-asks the SAME question in place to that place's
         // depth (its scroll lands on the rows the model still holds, reading
         // nothing); a new wing is a new question (`listingAppeared`).
-        .task(id: session.wing.currentID) { await model.listingAppeared(placeKey: placeKey) }
+        // VX-1041: keyed on the wing OR the All Wings Library (`wingKey`), so
+        // the cross-wing follow after opening a row never starts it over.
+        .task(id: model.wingKey) { await model.listingAppeared(placeKey: placeKey) }
         // 17y B3 item (l): the book rows' menu facts — the listed books only.
         .task(id: model.listedBookIDs) { await model.bookRowDoors.load(model.listedBookIDs) }
         // VX-268: who reaches the listed books and gatherings — HELD while
@@ -455,7 +457,9 @@ struct LibraryCatalogView: View {
             tokens: tokens, question: state.question,
             counts: state.counts?.kinds(state.visibility),
             visibility: state.visibility,
-            wingName: wings?.currentName ?? WingWords.home,
+            // R-1036-41: "in: all wings" in the All Wings Library.
+            wingName: model.showsAllWings
+                ? WingCopy.allWingsChipPlace : (wings?.currentName ?? WingWords.home),
             dayChip: model.editedRange.map { range in
                 (label: LibraryDayFace.chipLabel(range, now: Date()),
                  help: LibraryDayFace.caveat,
@@ -711,17 +715,12 @@ struct LibraryCatalogView: View {
                 // and switches exactly as the Bookcase's does (one view).
                 // VX-870 (the VX-914 run, batch 4): save that its cycling word
                 // switches IN PLACE — she stays in the Library, re-scoped.
+                // VX-1041: the word reads "All wings" while the Library shows
+                // the All Wings Library (its ▾ list's last entry). The quiet
+                // line that stood after it is gone (R-1036-23).
                 if let wings {
                     WingSwitcherMenu(tokens: tokens, wings: wings, host: .library)
                 }
-                Text(tokens.chromeLabel("everything — sortable, searchable"))
-                    .font(tokens.small)
-                    .foregroundStyle(tokens.muted)
-                    // VX-350 (PROVISIONAL P-VX350-7): at a narrow width the
-                    // masthead's quiet line gives way first, on ONE line
-                    // (ending in …) — never wrapping the masthead taller.
-                    .lineLimit(1)
-                    .truncationMode(.tail)
                 Spacer()
                 ForEach(Self.mastheadDoors, id: \.self) { door in
                     Button {
@@ -1144,6 +1143,8 @@ struct LibraryCatalogView: View {
             Spacer(minLength: 0)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+        // VX-1041: its home's wing, in the All Wings Library (a scrap none).
+        .wingRowDot(hit.wingID, wings: wings)
         .contentShape(Rectangle())
         .onTapGesture {
             guard let home = hit.homeContainerID else { return }
@@ -1210,6 +1211,8 @@ struct LibraryCatalogView: View {
             reach: model.bookReach[hit.id] ?? [],
             // VX-831: a book's own Private mark (held; never a gathering's).
             privateMark: privateBookDoor(hit))
+        // VX-1041: the book's wing, in the All Wings Library.
+        .wingRowDot(hit.wingID, wings: wings)
         // Row 33 (a): the WHOLE row is the target — the line used to be only
         // as wide as its words, so a click right of "book" was a dead click
         // and the panel kept whatever it was showing.
@@ -1244,6 +1247,8 @@ struct LibraryCatalogView: View {
         let kind = LibrarySearchCopy.kindWord(.chapter) ?? ""
         let detail = chapter.isArchived ? LibrarySearchCopy.archivedBookDetail(kind) : kind
         return CatalogChapterLine(tokens: tokens, name: chapter.name, detail: detail, book: chapter.readingName)
+            // VX-1041: its book's wing, in the All Wings Library.
+            .wingRowDot(chapter.wingID, wings: wings)
             .frame(maxWidth: .infinity, alignment: .leading)
             .contentShape(Rectangle())
             .onTapGesture { openChapter(chapter) }
@@ -1391,6 +1396,9 @@ struct LibraryCatalogView: View {
             // Apple-Notes-shaped list stays what it is at rest.
             tagsRow(hit, tags: extras.tags, revealsOnHover: true)
         }
+        // VX-1041: the note's wing, in the All Wings Library — beside the
+        // lead line, in the column's own inset.
+        .wingRowDot(hit.wingID, wings: wings)
         .padding(.vertical, face.verticalPadding)
         .frame(maxWidth: .infinity, alignment: .leading)
         .contentShape(Rectangle())
@@ -1415,7 +1423,8 @@ struct LibraryCatalogView: View {
         NoteTagsRow(
             tokens: tokens,
             tags: rowTags,
-            allTags: tags.tags,
+            // R7 (VX-1041): the row's OWN wing's vocabulary in All wings.
+            allTags: model.suggestedTags(for: hit, standing: tags.tags),
             onApply: { path in
                 Task { await model.applyTypedPath(path, to: [hit.id]) }
             },
@@ -1466,7 +1475,8 @@ struct LibraryCatalogView: View {
             CatalogNoteLine(
                 tokens: tokens, title: name.lead.text,
                 date: stamps.listDay,
-                tags: extras.tags, allTags: tags.tags,
+                // R7 (VX-1041): the "+" suggests the row's OWN wing's tags.
+                tags: extras.tags, allTags: model.suggestedTags(for: hit, standing: tags.tags),
                 onTitleTap: { openHit(hit) },
                 onApply: { path in Task { await model.applyTypedPath(path, to: [hit.id]) } },
                 onRemove: { tag in Task { await model.removeTag(tag.id, from: [hit.id]) } },
@@ -1481,6 +1491,9 @@ struct LibraryCatalogView: View {
                 // VX-831: the Private mark, from the same slice.
                 privateMark: privateMarkDoor(extras, noteID: hit.id))
         }
+        // VX-1041: the note's wing, in the All Wings Library (the List row and
+        // a search group's head alike).
+        .wingRowDot(hit.wingID, wings: wings)
         .draggable(hit.id)
         .contextMenu { postRowMenu(hit) }
     }
@@ -1557,6 +1570,9 @@ struct LibraryCatalogView: View {
         if let wings {
             WingNoteDoors(
                 wings: wings, postID: hit.id, title: hit.title,
+                // R12 (VX-1041): from the row's OWN wing in All wings (nil —
+                // the standing wing — on a one-wing row).
+                fromWing: hit.wingID,
                 onAsk: { wingMove = $0 },
                 onDone: { Task { await model.refresh() } })
         }

@@ -46,7 +46,8 @@ nonisolated enum LibrarySearchCopy {
     static let nothingFound = "nothing found"
 
     /// The wing chip — "search scopes by wing, period" (the 13i sitting
-    /// record §12), said where she can see it.
+    /// record §12), said where she can see it; in the All Wings Library,
+    /// "in: all wings" (R-1036-41).
     static func wingChip(_ name: String) -> String { "in: \(name)" }
 
     /// A typed tag's chip (the capture-microsyntax feel — typed things

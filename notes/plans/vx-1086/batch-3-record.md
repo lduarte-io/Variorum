@@ -107,10 +107,31 @@ Read before code (in this session's own context): CLAUDE.md and its loaded canon
 |---|---|---|
 | b0 | This section | DONE (this commit) |
 | b1 | Core: `Queries.allWingsSpan` — the span as the store says it, read inside the listing's transaction; its pin in `AllWingsLibraryReadsTests` | WRITTEN (this commit) — compile and run QUEUED (QUIET) |
-| b2 | The scope's state (the catalog, per window, in memory; the place key; the deliberate switch ends it; the word returns; the one-wing fallback) | — |
-| b3 | The faces: the ▾ list's entry on both hosts (one declared act), the masthead word, the removed line, the rows' dots, the chip, the sidebar field | — |
-| b4 | R7 (a row's tag "+" suggestions read the row's wing) · R12 (Move / Copy to Wing from the row's wing) | — |
+| b2 | The scope's state (the catalog, per window, in memory; the place key; the deliberate switch ends it; the word returns; the one-wing fallback) | WRITTEN (the next commit) — compile QUEUED (QUIET); §3b.1 |
+| b3 | The faces: the ▾ list's entry on both hosts (one declared act), the masthead word, the removed line, the rows' dots, the chip, the sidebar field | WRITTEN (the next commit) — compile QUEUED; §3b.2 |
+| b4 | R7 (a row's tag "+" suggestions read the row's wing) · R12 (Move / Copy to Wing from the row's wing) | WRITTEN (the next commit) — compile QUEUED; pins to write; §3b.3 |
 | b5 | ⌘K's row (P-1086-A-8) | — |
 | b6 | The bulk acts by path (P-1086-A-12) | — |
-| b7 | H-1 and the Timeline's lenses over the span | — |
+| b7 | H-1 and the Timeline's lenses over the span | the lenses over the span WRITTEN (the next commit); H-1's trace and pin — §3b.4 |
 | b8 | Close: core suites, core whole, Mac `build-for-testing`, phone build, OWED list, walk rows | — |
+
+### 3b.1 The scope's state (P-1086-A-6)
+
+- **Where it lives:** `LibraryCatalogModel` — the window's one Library model (RootView's `@State`), so the pick is per window and in memory: `allWingsPicked`, `showsAllWings` (the pick while `session.wing.wingCount > 1`), `wingKey` (the standing wing's id, or `LibraryCatalogModel.allWingsKey` — a string no wing id can be), `showAllWings()`, `leaveAllWings()`. Never `WingState` (the phone's), never the store.
+- **The read:** `read` asks over `Queries.allWingsSpan(db)` inside the listing's own transaction when the Library shows All wings, else `.one(standing)`; a pick left standing when the last other wing went is cleared there (the one-wing fallback). The listing remembers the span it was read over (`listedSpan` — `loadMoreNotes` pages it, never the standing wing NOW, which the follow may have moved) and its key (`listedWingKey`).
+- **The statics:** `LibraryCatalogModel.listing(…wings:)` and `LibrarySearchModel.listing/groupPage/books(…wings:)` are the span forms; the `wing:` forms forward (the two pins that call them compile unmodified). The search model's `wing` became `wings: WingSpan` (paging and expansions ask the span; `searchChapterHits`/`catalogBookHits` say the wing on the All Wings span).
+- **Re-ask and place:** the catalog's `.task(id: model.wingKey)` (was the standing wing); `LibraryCatalogPlace` keys every place on `wingKey`, so All wings is its own place and the cross-wing follow after an open never starts it over.
+- **Ends:** `WingsModel.goTo` (the ONE deliberate road — the ▾ list, ⌘L's sheet, ⌘1–⌘9, both cycles) calls `deliberateSwitchMade`, wired per window by `RootView.wireAllWings` to `catalog.leaveAllWings()`. The Library masthead's word, pressed while it reads "All wings", goes through `WingsModel.cycleInPlace`, which first asks `libraryWordLeavesAllWings` (wired the same way): true returns the Library to the standing wing and moves her nowhere. The follow (`WingFollow` → `session.wing.switchTo`), Compare's lineage "go to", the MCP landing and New Wing…'s switch-in never pass `goTo`, so they never end it.
+
+### 3b.2 The faces
+
+- **The ▾ list** (`WingSwitcherMenu`, both hosts): its picker picks a `Pick` (`.wing(id)` · `.allWings`); "All wings" is the last entry, drawn while a second wing exists and a window's door is present (`@Environment(\.allWingsDoor)` — RootView's `allWingsDoor`: `isShowing` and `show`, which shows it in place where the focused pane is the Library, else adopts the Library there). Checked on the Library host while its Library shows it. One declared act, `.showAllWings` (`.surface`, app scope, available while `wingCount > 1`), in `WingSwitcherMenu.surfaceCapabilities` — `WingSwitcherTests.theWingActsAreDeclaredAndRendered` changed with it (JUSTIFIED EDIT, annotated). ⌘L's sheet, ⌘1–⌘9 and the cycles read `wings.rows` only — never the entry.
+- **The masthead:** the Library host's word reads "All wings" (`WingCopy.allWings`, through `chromeLabel`) while it shows it, its hover "Back to “‹wing›” — the wing you're in"; the line "everything — sortable, searchable" is removed in every scope (R-1036-23).
+- **The dots:** `WingRowDot` + `.wingRowDot(_:wings:)` (`Core/Views/WingDot.swift`) — a 7-pt dot in the wing's colour through `TagColorInk`, hanging 11 pt into the row's leading inset as an OVERLAY (aligned on the first baseline), so a row's measure and left edge are the one-wing Library's in every scope; hover and VoiceOver "in ‹wing›". Drawn on the List row and a search group's head (`postRow`), the card (`noteCard`), the book row (`bookLine` — the List, the capped region and the sheet's Books), the chapter row, the tagged-block line; nothing where the row says no wing (every one-wing read; a scrap). The Timeline's rows lead with the dot INLINE (the native list's inset is not that view's to hang it in).
+- **The chip:** the band's place chip reads "in: all wings" (R-1036-41; `WingCopy.allWingsChipPlace`); recorded in the drawn oracle (`LibrarySearchDrawnSlot.wingChip`).
+- **The sidebar field:** asks the catalog, which asks its own scope — nothing to route; its hover says "all wings" while the Library shows them (`SidebarSearchDoor.allWings`).
+
+### 3b.3 R7 · R12
+
+- **R7:** in All wings the listing reads each listed wing's vocabulary once (`Queries.allTags(db, wingID:)` per wing of the span — ∝ their tags; no new tag SQL), held as `wingVocabularies`; `suggestedTags(for:standing:)` hands a row its own wing's (a one-wing row the standing wing's held vocabulary, as before). Both renderers (`CatalogNoteLine`'s `allTags`, the card's `NoteTagsRow`) read it.
+- **R12:** the row menu's `WingNoteDoors` gets `fromWing: hit.wingID` (nil on a one-wing row — today's road).
