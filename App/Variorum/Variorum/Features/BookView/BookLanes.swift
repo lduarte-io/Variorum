@@ -407,15 +407,16 @@ final class LaneMoveDoor {
 
 // MARK: - The drop targets and drag sources (L-6)
 
-/// **A lane heading's drop** (the navigator's row, the page's heading, the
-/// List's heading, and the trailing group's — and the room under an EMPTY
-/// lane's heading, `EmptyLaneRooms`): the drop goes to the book's one
+/// **A heading's drop** — a lane heading's (the navigator's row, the page's
+/// heading, the List's heading, and the trailing group's — and the room under
+/// an EMPTY lane's heading, `EmptyLaneRooms`) and a chapter heading's (the
+/// page's heading and the navigator's row): the drop goes to the book's one
 /// dispatcher (`BookStructureModel.acceptDrop`), and the target wears the
 /// drop line only while `lit` — targeted AND the move can work for the note in
 /// flight (the false-offer rule). Its hit area is its whole frame, never its
 /// glyphs: a host that draws no background (List's heading at rest) takes the
 /// drop across its row (VX-1146). `enabled` false leaves the view untouched
-/// (a book's, or a gathering's without lanes).
+/// (a List heading that takes no drop).
 ///
 /// **The lit line stands under the name of the lane the drop moves the note
 /// into** (`LineSeat`; R-1151-12): a heading target that reaches up into the
@@ -431,6 +432,10 @@ struct LaneDropTarget: ViewModifier {
         /// under that lane's name, so the line hangs from the room's top,
         /// inside it.
         case roomTop
+        /// A chapter heading under a CHAPTER in flight: the chapter lands
+        /// before this heading, so the line stands at the top of the heading's
+        /// reach — the gap after the previous chapter (R19's insertion bar).
+        case beforeHeading
 
         /// The edge the line hangs from.
         var alignment: Alignment { self == .underName ? .bottom : .top }

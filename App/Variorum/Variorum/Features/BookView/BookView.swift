@@ -1062,13 +1062,6 @@ struct BookView: View {
                         ForEach(structure.grouped(entries: model.entries), id: \.section?.id) { group in
                           VStack(alignment: .leading, spacing: BookNavigatorLayout.rowSpacing) {
                             if let section = group.section {
-                                // R19's insertion bar: the drop target
-                                // shows exactly where the chapter lands.
-                                if chapterDropTarget == section.id {
-                                    Rectangle()
-                                        .fill(tokens.ring)
-                                        .frame(height: 2)
-                                }
                                 // Row 8 (her "the chapters + the blocks named
                                 // the same" — the Sherlock book): a chapter
                                 // whose ONE note says its name shows ONE row,
@@ -1129,18 +1122,12 @@ struct BookView: View {
                                             doors: noteDoors, roads: noteRoads)
                                     }
                                 }
-                                .draggable(BookStructureModel.BookDrag.chapter(section.id).payload)
-                                .dropDestination(for: String.self) { items, _ in
-                                    acceptDrop(
-                                        items, chapter: .chapter(section.id),
-                                        post: .chapter(section.id))
-                                } isTargeted: { targeted in
-                                    if targeted {
-                                        chapterDropTarget = section.id
-                                    } else if chapterDropTarget == section.id {
-                                        chapterDropTarget = nil
-                                    }
-                                }
+                                .draggable(structure.chapterDragPayload(section.id))
+                                // The drop shows exactly where the thing in
+                                // flight lands (`chapterHeadingDrop`), as an
+                                // overlay — the rows never move under a drag.
+                                .modifier(chapterHeadingDrop(
+                                    section, state: $chapterDropTarget, face: .navigator))
                             } else if structure.chaptersActive {
                                 Text(tokens.chromeLabel("unfiled"))
                                     .font(tokens.small.weight(.semibold))
@@ -3261,16 +3248,6 @@ struct BookView: View {
             }
         }
         .padding(.top, 28)
-        // The drop indicator rides as an overlay rather than a sibling row,
-        // so the heading is ONE lazy item carrying one anchor (the row-level
-        // identity the scroll reader lands on — see `outlineAnchor`).
-        .overlay(alignment: .top) {
-            if bodyChapterDropTarget == section.id {
-                Rectangle()
-                    .fill(tokens.ring)
-                    .frame(height: 2)
-            }
-        }
         // THE REACH: without a `contentShape` the body header's target would be
         // the GLYPHS (the navigator's is a `Button` and takes its row). It is the
         // full-width row INCLUDING the 28 pt of air above it, which is the gap
@@ -3279,16 +3256,35 @@ struct BookView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .contentShape(Rectangle())
         .contextMenu { chapterMenu(section) }
-        .draggable(BookStructureModel.BookDrag.chapter(section.id).payload)
-        .dropDestination(for: String.self) { items, _ in
-            acceptDrop(items, chapter: .chapter(section.id), post: .chapter(section.id))
-        } isTargeted: { targeted in
-            if targeted {
-                bodyChapterDropTarget = section.id
-            } else if bodyChapterDropTarget == section.id {
-                bodyChapterDropTarget = nil
-            }
-        }
+        .draggable(structure.chapterDragPayload(section.id))
+        // The drop indicator rides as an overlay rather than a sibling row,
+        // so the heading stays ONE row carrying one anchor (the row-level
+        // identity the scroll reader lands on — see `outlineAnchor`).
+        .modifier(chapterHeadingDrop(section, state: $bodyChapterDropTarget, face: .page))
+    }
+
+    /// **A chapter heading's drop** (the page's heading and the navigator's
+    /// row): the book's one dispatcher — a chapter dropped here lands before
+    /// this chapter, a note joins it (`acceptDrop`) — through the one drop
+    /// target the lane headings use (`LaneDropTarget`, its lit line, its
+    /// probe). The heading's own key is the section's id.
+    private func chapterHeadingDrop(
+        _ section: ReadingSection, state: Binding<String?>, face: LaneDropSite.Face
+    ) -> LaneDropTarget {
+        LaneDropTarget(
+            tokens: tokens, lit: state.wrappedValue == section.id,
+            accept: { items in
+                acceptDrop(items, chapter: .chapter(section.id), post: .chapter(section.id))
+            },
+            targeted: { targeted in
+                if targeted {
+                    state.wrappedValue = section.id
+                } else if state.wrappedValue == section.id {
+                    state.wrappedValue = nil
+                }
+            },
+            line: .beforeHeading,
+            probe: LaneDropSite(readingID: readingID, face: face, name: section.id, site: .chapter(section.id)))
     }
 
     /// **VX-1037 (L-4) — a lane's heading on the Outline's page**, where a

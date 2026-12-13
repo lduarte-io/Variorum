@@ -13,7 +13,7 @@
 | 1a | A tag-path heading keeps its identity under an insert above it (A-1232-10) — `Part of VX-1258` | NOT STARTED |
 | 1b | A note collapsing to its card never draws that card blank (A-1232-11) — `Part of VX-1258` | CODE + PINS COMMITTED (this commit; written before any build — compile PENDING the builds, red/green PENDING the window). See "1b — A ROW BORN NEAR" below |
 | 2 | VX-1270 — the drag's stutter: measured first, then fixed with a red-on-old pin | NOT STARTED |
-| 3 | VX-1228 — the chapter heading's line under the chapter's name for a NOTE in flight | NOT STARTED |
+| 3 | VX-1228 — the chapter heading's line under the chapter's name for a NOTE in flight | PART A COMMITTED (the one mechanic and the oracle — this commit); PART B (the seat by what is in flight) NEXT. Not built (A-1232-12). See "VX-1228" below |
 | 4 | VX-1230 — List takes the drop among a lane's notes through the one move road | NOT STARTED |
 | 5 | Headless builds — fixed `DerivedData/vx1232-b2`, old `DerivedData/vx1232-b2-old` | NOT STARTED — waits for the orchestrator's word (A-1232-12) |
 | 6 | The WINDOW PLAN and the walk checklist, then READY | NOT STARTED |
@@ -43,3 +43,24 @@ No revert is in flight in this worktree.
 - `BookOutlineCostTests.aFirstMountDrawsOnlyTheRowsNearThePage` — the guard: at the 400-row cap, every row drawn real stands inside the band and every row past it is a placeholder; prints `FIRST MOUNT FACES:`. Green on both trees.
 
 **The one-line reverse:** the old tree reverses this commit's `BookView.swift` hunks (`git show <1b> -- App/Variorum/Variorum/Features/BookView/BookView.swift | git apply -R`).
+
+## VX-1228 — A CHAPTER HEADING'S LINE (R-1233-13)
+
+**Where a note dropped on a chapter's heading lands today (traced by reading — kept, not changed):** every chapter heading's drop is `acceptDrop(items, chapter: .chapter(id), post: .chapter(id))` → `filePost` → `postDropOutcome` → `postDropPlan(.chapter(id))`: the note joins that chapter (`assignPostToSection`) and, in a hand-ordered book (`repositionsOnDrop` — the stored sort is manual and no look is on), lands at the TOP of its own pin-run there (`before:` the run's first note — the first slot for an unpinned note in a chapter without pinned notes, the first slot under the pinned group for an unpinned note where pinned notes lead, the pinned group's first slot for a pinned note). Under a stamp order the position is the order's, and a re-place inside the note's own chapter refuses with the road (`needsManualOrder`). **So the note does NOT land at the chapter's end** — the brief's conditional `P-1232-B2-1` (keep an end landing) does not arise; the line under the name is the exact slot in the common case. The two cases where it is approximate are recorded as PROVISIONAL `P-1232-B2-1` (re-cast, below).
+
+**What each face does (the brief's check):**
+- **The page** (`chapterHeader`): a NOTE target and a CHAPTER target in one view; its line was an overlay at the top of the heading's 28-pt reach — under the previous chapter's last card, for both kinds. Changed (below).
+- **The navigator's chapter rows**: the same drop (`acceptDrop(…, .chapter(id), .chapter(id))`), a NOTE target and a CHAPTER target; its bar was a SIBLING row inserted above the chapter row while targeted (it pushed the row and everything under it down by 2 pt plus the group's spacing). Changed (below).
+- **List's chapter headings**: no drop at all — in a book List's rows do not drag (`LaneDragSource` only on a laned gathering) and the headings carry no drop target (`laneTarget(nil)`). Nothing to change; a line for batch 4's inventory.
+- The navigator's chapter END zone (`chapterDropAtEnd`, a CHAPTER-only target in practice) and the page's `bodyChapterEndZone`: unchanged.
+
+**Part A (the one mechanic, the oracle — the seat unchanged):**
+- `LaneDropTarget.LineSeat.beforeHeading` (new case; alignment `.top`, the target's top edge — R19's place).
+- `BookStructureModel.inFlight` (`@ObservationIgnored`) — what a drag in this book carries, recorded where its payload is made: `postDragPayload` records `.post` (its payload unchanged byte for byte), the new `chapterDragPayload(_:)` records `.chapter`; `acceptDrop` clears it.
+- `BookView.chapterHeadingDrop(_:state:face:)` — a chapter heading's drop through `LaneDropTarget` (the lane headings' one target: its lit line, its whole-frame hit area, its probe `LaneDropSite(name: <section id>, site: .chapter(id))`). The page's heading and the navigator's chapter row use it; both drags use `structure.chapterDragPayload`. Part A's seat is `.beforeHeading` for every kind: the page's line stands exactly where it stood; the navigator's bar becomes an overlay at the row's top edge (no longer a sibling that pushed the rows down while targeted — the same place, without the jump).
+
+**The pin** (`ChapterDropLineTests.swift`, suite TYPE `ChapterDropLineTests`, hosted, `.serialized`): a hand-ordered book, chapters walk · garden · harbour, two notes each. Light a chapter heading the way a drag does (`LaneDropProbe.Region.targeted`, with the thing in flight recorded by its payload) and read its line (`LaneDropProbe.line`).
+- `onThePageANotesLineStandsUnderTheChaptersName` — a walk note in flight over garden's and harbour's headings: the line's top within [foot − 0.5, foot + 1] of the heading target; then walk (a chapter) in flight: the line at the target's top (± 0.5) — the guard.
+- `inTheNavigatorANotesLineStandsUnderTheChaptersName` — the same on the navigator's rows.
+- `aNoteDroppedOnAChaptersHeadingJoinsItAtItsTop` — the guard on the landing the line points at: the heading's own drop act with a walk note → the note stands first in garden; `inFlight` cleared.
+**Predicted:** on the old tree (part A without part B) the two face tests RED on every note claim (the line at the target's top, above the name), their chapter guards green, the landing test green; on the fixed tree all green.

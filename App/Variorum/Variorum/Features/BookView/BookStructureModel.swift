@@ -229,14 +229,33 @@ final class BookStructureModel {
         return lanes.first { $0.index == index }?.name
     }
 
-    /// **A post drag's payload** — on a laned gathering it also records the
-    /// note in flight and reads, for it alone, which lanes its move can work
-    /// for (the false-offer rule — `LaneMoveDoor.beginDrag`); elsewhere the
-    /// shipped payload, byte for byte.
+    /// **What a drag in this book carries** — recorded where its payload is
+    /// made (SwiftUI evaluates a drag's payload when the drag BEGINS — the
+    /// `LaneMoveDoor.beginDrag` reading), so a heading under the cursor can
+    /// draw its lit line where the thing in flight would land. Cleared when a
+    /// drop lands; a cancelled drag leaves it until the next drag overwrites
+    /// it (SwiftUI gives no drag-ended signal), and it is read only while a
+    /// target is under the cursor. Not observed: only a lit target reads it,
+    /// in the update its own hover causes.
+    @ObservationIgnored private(set) var inFlight: BookDrag?
+
+    /// **A post drag's payload** — recording the note in flight
+    /// (`inFlight`); on a laned gathering it also reads, for that note alone,
+    /// which lanes its move can work for (the false-offer rule —
+    /// `LaneMoveDoor.beginDrag`). The payload itself is the shipped one, byte
+    /// for byte.
     func postDragPayload(_ postID: String) -> String {
+        inFlight = .post(postID)
         guard lanesActive else { return BookDrag.post(postID).payload }
         return laneMoves.beginDrag(
             postID, destinations: lanes.map { .lane($0.index) } + [.unfiled])
+    }
+
+    /// **A chapter drag's payload** (the page's heading and the navigator's
+    /// row), recording the chapter in flight (`inFlight`).
+    func chapterDragPayload(_ sectionID: String) -> String {
+        inFlight = .chapter(sectionID)
+        return BookDrag.chapter(sectionID).payload
     }
 
     /// Where a drop at `site` would move a dragged note in a laned gathering:
@@ -681,6 +700,8 @@ final class BookStructureModel {
         chapter chapterSite: ChapterDropSite, post postSite: PostDropSite,
         entries: [Queries.ReadingEntry], viewOrder: Queries.ReadingOrder?
     ) -> Bool {
+        // A drop ends the flight, whatever it carried (`inFlight`).
+        inFlight = nil
         guard let raw = items.first, let drag = BookDrag.decode(raw) else { return false }
         // THE TEACHING MOMENT: a gathering holds no rows, so a hand-drag in
         // its view is answered with an OFFER to bind it into a book, on the
