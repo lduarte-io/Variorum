@@ -339,9 +339,9 @@ struct BookListView<ChapterDoor: View>: View {
     /// The room between a group and the next heading. Under an EMPTY lane's
     /// heading it is all the room that heading has, so its drop moves the note
     /// into that lane (VX-1146 — the lane move is "a drag under another lane's
-    /// heading") and its right-click is that lane's, as on the page (one rule
-    /// on both faces: a region acts for the lane its drop moves a note into);
-    /// every other group's gap draws as it always did.
+    /// heading"); it carries no menu, as on the page — a lane's menu opens
+    /// from its heading (R-1233-12); every other group's gap draws as it
+    /// always did.
     @ViewBuilder
     private func sectionGap(_ group: BookListRows.Group) -> some View {
         if group.entries.isEmpty, case .lane(let lane)? = group.heading?.kind {
@@ -350,7 +350,6 @@ struct BookListView<ChapterDoor: View>: View {
                 .frame(height: LibraryListFace.sectionGap)
                 .frame(maxWidth: .infinity)
                 .contentShape(Rectangle())
-                .contextMenu { if let laneMenu { laneMenu(lane) } }
                 .modifier(laneTarget((.chapter(key), "room-" + key), line: .roomTop))
         } else {
             Color.clear.frame(height: LibraryListFace.sectionGap)

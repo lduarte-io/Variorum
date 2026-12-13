@@ -3307,29 +3307,34 @@ struct BookView: View {
     /// chapter heading's reach) — except under an EMPTY lane: then that air is
     /// the room under the empty lane's heading, and takes ITS drop
     /// (`emptyAbove` — `BookLanes.EmptyLaneRooms`), the same height,
-    /// so the page lays out as before. Each region's right-click is the lane
-    /// its drop moves a note into: the title line's is this lane's, the
-    /// room's the empty lane's (`laneRoom`).
+    /// so the page lays out as before. The lane's menu opens from its title
+    /// line only: the air above it, and an empty lane's room, carry none
+    /// (R-1233-12).
     @ViewBuilder
     private func laneHeader(_ lane: Queries.LaneHeading, emptyAbove: Queries.LaneHeading?) -> some View {
         let key = BookLanes.key(lane.index)
         if let emptyAbove {
             VStack(alignment: .leading, spacing: 0) {
                 laneRoom(emptyAbove, name: "air-" + key)
-                laneTitleLine(lane)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .contentShape(Rectangle())
-                    .contextMenu { laneMenu(lane) }
+                laneMenuLine(lane)
                     .modifier(laneDropTarget(.chapter(key), targetKey: key, state: $bodyLaneDropTarget, face: .page))
             }
         } else {
-            laneTitleLine(lane)
+            laneMenuLine(lane)
                 .padding(.top, BookLanes.headingAir)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .contentShape(Rectangle())
-                .contextMenu { laneMenu(lane) }
                 .modifier(laneDropTarget(.chapter(key), targetKey: key, state: $bodyLaneDropTarget, face: .page))
         }
+    }
+
+    /// A lane heading's title line across the page's width, carrying the
+    /// lane's menu — the one region on the page that opens it. The air a
+    /// caller pads above it stays outside the menu (the drop target, applied
+    /// after the padding, still reaches it).
+    private func laneMenuLine(_ lane: Queries.LaneHeading) -> some View {
+        laneTitleLine(lane)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .contentShape(Rectangle())
+            .contextMenu { laneMenu(lane) }
     }
 
     /// A lane heading's line: the name (a door that puts the lane at the top
@@ -3359,15 +3364,13 @@ struct BookView: View {
 
     /// **The room under an EMPTY lane's heading** on the page: a heading's
     /// air (`headingAir`) whose drop moves the note into `lane`, lit only
-    /// where that move can work; it draws nothing else. Its right-click is
-    /// that empty lane's menu too, so the region acts for one lane
-    /// (P-1151-R1-1).
+    /// where that move can work; it draws nothing else and carries no menu —
+    /// a lane's menu opens from its title line (R-1233-12).
     private func laneRoom(_ lane: Queries.LaneHeading, name: String) -> some View {
         Color.clear
             .frame(height: BookLanes.headingAir)
             .frame(maxWidth: .infinity)
             .contentShape(Rectangle())
-            .contextMenu { laneMenu(lane) }
             .modifier(laneDropTarget(
                 .chapter(BookLanes.key(lane.index)), targetKey: name, state: $bodyLaneDropTarget, face: .page,
                 line: .roomTop))

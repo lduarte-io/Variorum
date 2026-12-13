@@ -30,8 +30,10 @@
 //    drew no background and set no content shape). RED ON OLD.
 //  - `theRoomUnderAnEmptyLaneIsTheNextHeadingsAirOrThePagesEnd` — the pure
 //    rule the page's rooms read (`BookLanes.emptyLaneRooms`).
-//  - `theRoomUnderAnEmptyLaneOffersThatLanesMenu` — the wiring, read: a
-//    room's right-click is the empty lane's, the title line's its own lane's.
+//  - `aLanesMenuOpensFromItsTitleLineOnly` / `theListsRoomUnderAnEmptyLaneOffersNoMenu`
+//    — the wiring, read: a lane's menu opens from its title line (the
+//    page) or its heading row (List, the navigator); the room under an
+//    empty lane and the air above a title carry none (R-1233-12).
 //
 
 import AppKit
@@ -378,45 +380,57 @@ struct EmptyLaneDropTests {
         if let shape { #expect(shape.lowerBound < drop.lowerBound, "…given before the drop destination") }
     }
 
-    /// **The wiring, read: a region's right-click is the lane its drop moves
-    /// a note into.** Under an EMPTY lane the heading below splits into the
-    /// empty lane's room and its own title line; the menu belonged to the
-    /// pair, so a right-click in the room opened the NEXT lane's menu while a
-    /// drop there moved the note into the empty lane. Now the title line
-    /// carries its lane's menu (inside its own drop target) and the room
-    /// carries the empty lane's (P-1151-R1-1).
-    @Test func theRoomUnderAnEmptyLaneOffersThatLanesMenu() throws {
+    /// **The wiring, read: a lane's menu opens from its title line only**
+    /// (R-1233-12). The room under an EMPTY lane's heading takes that lane's
+    /// drop and carries no menu; the air above a title line (a heading's
+    /// reach for a drop) carries none either — the menu is on the title line,
+    /// inside the padding the air is made of. The navigator's lane row keeps
+    /// its menu. RED ON OLD: the room carried the empty lane's menu, and with
+    /// no empty lane above, the menu was applied after the air's padding, so
+    /// the air above a title opened it.
+    @Test func aLanesMenuOpensFromItsTitleLineOnly() throws {
         let root = URL(fileURLWithPath: #filePath)
             .deletingLastPathComponent().deletingLastPathComponent()
             .appendingPathComponent("Variorum")
         let source = try String(
             contentsOf: root.appendingPathComponent("Features/BookView/BookView.swift"), encoding: .utf8)
-        let header = try #require(source.range(of: "private func laneHeader("))
-        let branch = try #require(source.range(of: "if let emptyAbove {", range: header.upperBound..<source.endIndex))
-        let other = try #require(source.range(of: "} else {", range: branch.upperBound..<source.endIndex))
-        let split = String(source[branch.upperBound..<other.lowerBound])
-        let menu = split.range(of: ".contextMenu { laneMenu(lane) }")
-        let titleDrop = try #require(split.range(of: ".modifier(laneDropTarget(.chapter(key)"))
-        #expect(menu != nil, "the title line under an empty lane carries its own lane's menu")
-        if let menu {
-            #expect(menu.lowerBound < titleDrop.lowerBound,
-                    "…on the title line itself, never on the pair the empty lane's room shares")
+        let menuCall = ".contextMenu { laneMenu(lane) }"
+        func body(of signature: String) throws -> String {
+            let start = try #require(source.range(of: signature), "\(signature) stands in BookView.swift")
+            let end = try #require(source.range(of: "\n    }\n", range: start.upperBound..<source.endIndex))
+            return String(source[start.upperBound..<end.lowerBound])
         }
-        // Exactly one menu in the branch: a second on the pair (the old
-        // wiring) would open the next lane's menu over the room again.
-        #expect(split.components(separatedBy: ".contextMenu { laneMenu(lane) }").count - 1 == 1,
-                "one menu under an empty lane — the title line's, never also the pair's")
-        let room = try #require(source.range(of: "private func laneRoom("))
-        let roomEnd = try #require(source.range(of: "\n    }\n", options: [], range: room.upperBound..<source.endIndex))
-        #expect(source[room.upperBound..<roomEnd.lowerBound].contains(".contextMenu { laneMenu(lane) }"),
-                "the room carries the EMPTY lane's own menu")
+        // The room: its drop, and no menu.
+        let room = try body(of: "private func laneRoom(")
+        #expect(room.contains(".modifier(laneDropTarget("), "the room keeps the empty lane's drop")
+        #expect(!room.contains(".contextMenu"), "the room under an empty lane carries no menu")
+        // The heading: no menu of its own — the title line carries it.
+        let header = try body(of: "private func laneHeader(")
+        #expect(!header.contains(".contextMenu"),
+                "the heading (its air, an empty lane's room) carries no menu; only its title line does")
+        #expect(header.components(separatedBy: "laneMenuLine(lane)").count - 1 == 2,
+                "both arms of the heading draw the title line that carries the menu")
+        // With no empty lane above, the air is padding OUTSIDE the menu's line.
+        if let line = header.range(of: "laneMenuLine(lane)\n                .padding(.top, BookLanes.headingAir)") {
+            let drop = header.range(of: ".modifier(laneDropTarget(", range: line.upperBound..<header.endIndex)
+            #expect(drop != nil, "…and the drop target, after the padding, still reaches the air")
+        } else {
+            Issue.record("the air above a title is padded outside the line that carries the menu")
+        }
+        let titleLine = try body(of: "private func laneMenuLine(")
+        #expect(titleLine.contains(menuCall), "the title line carries its lane's menu")
+        #expect(!titleLine.contains(".padding"), "…with no air inside it")
+        // Exactly two menus for a lane in the file: the title line's and the
+        // navigator row's.
+        #expect(source.components(separatedBy: menuCall).count - 1 == 2,
+                "a lane's menu on the page's title line and the navigator's row — nowhere else")
     }
 
     /// **The wiring, read: List keeps the same rule.** The gap under an EMPTY
-    /// lane's List heading is that lane's drop target, so its right-click is
-    /// that lane's menu too — one rule on both faces (P-1151-R1-1). RED ON
-    /// OLD: the List's room carried no menu.
-    @Test func theListsRoomUnderAnEmptyLaneOffersThatLanesMenu() throws {
+    /// lane's List heading is that lane's drop target and carries no menu; a
+    /// lane's menu opens from its heading row (R-1233-12). RED ON OLD: the
+    /// List's room carried the empty lane's menu.
+    @Test func theListsRoomUnderAnEmptyLaneOffersNoMenu() throws {
         let root = URL(fileURLWithPath: #filePath)
             .deletingLastPathComponent().deletingLastPathComponent()
             .appendingPathComponent("Variorum")
@@ -426,9 +440,11 @@ struct EmptyLaneDropTests {
         let branch = try #require(source.range(of: "if group.entries.isEmpty, case .lane(let lane)?", range: gap.upperBound..<source.endIndex))
         let other = try #require(source.range(of: "} else {", range: branch.upperBound..<source.endIndex))
         let room = String(source[branch.upperBound..<other.lowerBound])
-        let menu = room.range(of: ".contextMenu { if let laneMenu { laneMenu(lane) } }")
-        let drop = try #require(room.range(of: ".modifier(laneTarget("))
-        #expect(menu != nil, "List's room under an empty lane carries that lane's menu")
-        if let menu { #expect(menu.lowerBound < drop.lowerBound, "…on the room itself, inside its drop target") }
+        #expect(room.contains(".modifier(laneTarget("), "List's room keeps the empty lane's drop")
+        #expect(!room.contains(".contextMenu"), "List's room under an empty lane carries no menu")
+        let header = try #require(source.range(of: "private func header("))
+        let headerEnd = try #require(source.range(of: "\n    }\n", range: header.upperBound..<source.endIndex))
+        #expect(source[header.upperBound..<headerEnd.lowerBound].contains("laneMenu(lane)"),
+                "a lane's List heading keeps its menu")
     }
 }
