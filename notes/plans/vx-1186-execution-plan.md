@@ -381,7 +381,7 @@ The implementer's record above is accepted whole. Checked, not trusted: thirteen
 | 5 | B1; pins E26, E32; red-on-old | DONE (`17286a098`, run at `1ebcc3068`) — green; RED with B1 reverted and with its version test reverted (below) |
 | 6 | The push's pre-pass; pin E31 | DONE (`8be862959`, run at `1ebcc3068`) — green; RED with the pre-pass reverted (below) |
 | 7 | The remaining convergence pins: VX-1151's (a), (d), (e), (f), (g) and the rest of design §10 | DONE (`5aee3d18b`; run green at this commit) — the table below |
-| 8 | THE BAR: `TagPathFoldSoakTests` with no known issue, default seeds and 1–1000 | NOT-STARTED |
+| 8 | THE BAR: `TagPathFoldSoakTests` with no known issue, default seeds and 1–1000 | IN-PROGRESS — default run GREEN with no known issue; 1–1000: I1–I4, I6, I7 green on every seed, **I5 red on 14 seeds**, the first (131) traced to the §6 metadata merge on a lost-ack echo (no fold); the other 13's classification PENDING one traced run (QUIET) |
 | 9 | The whole core package | NOT-STARTED |
 | 10 | `build-for-testing` for both apps; the hosted suites OWED | NOT-STARTED |
 | 11 | Canon drafts in the record | DONE (this commit) — below, never applied |
@@ -488,6 +488,13 @@ The implementer's record above is accepted whole. Checked, not trusted: thirteen
 **AppSpec §6, the cascades bullet:** "Cascades are triggers, not `ON DELETE CASCADE` … Triggers own exactly three things…" → add after the cascades sentence: "A tag tombstone that carries a fold pointer cascades nothing — the guard is a test of the written row's own column (design D-3)."
 
 **OperationContracts, the Lanes entry's dedupe sentence:** "…converged by the `tag.path` keeper and the pure-duplicate rule" → "…converged by the `tag.path` fold (the earlier-created keeps; the retired copy points at it) and the one dedupe rule (of one class's live applications on one target the smallest id survives)".
+
+##### Deliverable 8 — THE BAR (IN-PROGRESS: one red class found; its classification PENDING a traced run)
+
+- **The default run** (27 seeds, the restored tree after the four reverts): every invariant green, no known issue — "Test run with 1 test in 1 suite passed after 10.921 seconds." Coverage: folds 32 · stranding splits 34 · delete-then-remints 22 · rejects 16 · asked I3 49 · I4 41 · I5 10 · I6 28 · I7 27.
+- **Seeds 1–1000** (`TAG_FOLD_SOAK_SEEDS=1-1000`, 172.7 s): **I1 · I2 · I3 · I4 · I6 · I7 GREEN on all 1,000 seeds; I5 RED ×14** (131, 215, 276, 283, 389, 481, 574, 629, 693, 750, 757, 902, 956, 967). Coverage: folds 1,272 · stranding splits 1,275 · delete-then-remints 708 · rejects 375 · asked I3 1,742 · I4 1,704 · I5 418 · I6 1,135 · I7 1,000. (1a's tree: I5 RED ×78 — the colour rules closed 64 seeds.)
+- **Seed 131, traced from its printed script and converged state — NO FOLD IN IT** (only B ever mints): B mints `monday` (BB0) and wears it; B's push dies at the `post_tag` boundary, so BB0 lands on the server at version 1 while B never records the accept (local `sync_version` 0, still enqueued); B colours BB0 `clay`; B's next pull meets BB0's own landed row (v1, uncoloured) — the stale guard admits it (1 > 0) and it MERGES; SyncSpec §6's metadata rule is server-wins whole, so the colour is dropped, the merged row equals the server's, the outbox entry clears, and the colour never pushes. Converged: BB0 live, uncoloured, on both devices. This is the standing metadata merge (§6's metadata row, "the fix is VX-1279") met on the half-landed/lost-ack echo — no fold row, no settle, no colour rule is involved.
+- **NEXT (blocked by a QUIET window at 06:28):** `TAG_FOLD_SOAK_SEEDS=<the 14> TAG_FOLD_SOAK_TRACE=1` to classify every red seed. If all 14 are this class, the bar needs a rule the design does not have — STOP with the seeds, the script and the proposal (this batch does not hold a red as a known issue).
 
 ##### PROVISIONALs (this batch's)
 
