@@ -860,10 +860,10 @@ final class BookViewModel {
     /// layout, ∝ entries — and building it fresh is cheaper than keeping it
     /// correct. The landing's own story reads it.
     ///
-    /// The row SPACING is the column's own `VStack(spacing: 10)`, at both
-    /// levels; the `leading` is 0, so offsets are from the FIRST ROW rather
-    /// than from the top of the scroll's content (the column's lead — the
-    /// book's title block and the vertical padding — is voice- and
+    /// The row SPACING is the column's own `VStack(spacing: 10)`, every row
+    /// its direct child; the `leading` is 0, so offsets are from the FIRST
+    /// ROW rather than from the top of the scroll's content (the column's
+    /// lead — the book's title block and the vertical padding — is voice- and
     /// width-dependent, and nothing consumes an absolute offset yet: the
     /// landing addresses rows by anchor, which is exact now that no row's
     /// height is estimated).

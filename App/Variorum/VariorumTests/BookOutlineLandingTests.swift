@@ -172,8 +172,9 @@ private final class MainThreadWatchdog: @unchecked Sendable {
     func stop() { stopped.setValue(true) }
 }
 
-/// The flat row list (pure): one lazy item per heading and note, in the
-/// grouping brain's order, each carrying its landing anchor.
+/// The row list (pure): one row per heading and note, in the grouping
+/// brain's order, each carrying its landing anchor — the column's identity
+/// for that row.
 @Suite("Outline's flat rows (Act 10 correction round, batch B)", .leftWindowsLetGo)
 struct BookOutlineRowsTests {
     private func entry(_ id: String, path: String? = nil) -> Queries.ReadingEntry {
@@ -192,27 +193,6 @@ struct BookOutlineRowsTests {
             (nil, [entry("c")]),
         ])
         #expect(rows.map(\.id) == ["chapter-s1", "page-a", "page-b", "chapter-s2", "unfiled", "page-c"])
-    }
-
-    /// The column splits at every EXPANDED note — each run of small rows in
-    /// one plain container, each expanded note on its own.
-    @Test func segmentsSplitAtEveryExpandedNoteAndKeepRunsWhole() {
-        let rows = BookOutlineRows.rows(grouped: [
-            (section("s1"), [entry("a"), entry("b"), entry("c")]),
-            (section("s2"), [entry("d")]),
-        ])
-        let segments = BookOutlineRows.segments(rows: rows, isExpanded: { ["b", "d"].contains($0) })
-        #expect(segments.map(\.id) == ["run-chapter-s1", "page-b", "run-page-c", "page-d"],
-                "a run up to the first expanded note, the note alone, a run through the next, the last alone")
-        if case .run(let first) = segments[0] {
-            #expect(first.map(\.id) == ["chapter-s1", "page-a"])
-        } else { Issue.record("the first segment is a run") }
-        if case .run(let third) = segments[2] {
-            #expect(third.map(\.id) == ["page-c", "chapter-s2"], "the run reaches across the chapter heading")
-        } else { Issue.record("the third segment is a run") }
-        let none = BookOutlineRows.segments(rows: rows, isExpanded: { _ in false })
-        #expect(none.count == 1, "nothing expanded ⇒ one run")
-        if case .run(let all) = none[0] { #expect(all.count == rows.count) }
     }
 
     /// Ladder R1-13: a short SENTENCE is a preview, not a stub — the
