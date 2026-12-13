@@ -1,0 +1,400 @@
+//
+//  ZZVX1232ClassProbeTests.swift — a THROWAWAY probe (VX-1232 batch 1; never committed —
+//  its text is kept under notes/plans/vx-1232/probes/ when it produced evidence).
+//
+//  The class table, MEASURED: for every act that changes the Outline column's rows, how many
+//  rows ALREADY in the column were re-made as new views (`BookOutlineRowMakes`), how many of
+//  them stood on the page, and how many sampled frames showed a row of the page as its blank
+//  placeholder (the flash guard's own BLANK rule). Run on the fixed tree and on the old one.
+//  Plus the one row that is still new: a note collapsing from open to a card, frame by frame.
+//
+//  Every line it prints starts `ZZ1232|`. It asserts only its premises.
+//
+
+import AppKit
+import Dependencies
+import Foundation
+import GRDB
+import SwiftUI
+import Testing
+import VariorumCore
+@testable import Variorum
+
+@MainActor
+private final class ZZSampler {
+    struct Sample {
+        let faces: [String: Bool]
+        let tops: [String: CGFloat]
+        let heights: [String: CGFloat]
+    }
+    private(set) var samples: [Sample] = []
+    private var observer: CFRunLoopObserver?
+
+    init() {
+        let observer = CFRunLoopObserverCreateWithHandler(
+            kCFAllocatorDefault, CFRunLoopActivity.beforeWaiting.rawValue, true, 2_000_001
+        ) { [weak self] _, _ in
+            MainActor.assumeIsolated {
+                self?.samples.append(Sample(
+                    faces: BookOutlineGeometry.runRowFaces,
+                    tops: BookOutlineGeometry.anchorTops,
+                    heights: BookOutlineGeometry.rowHeights))
+            }
+        }
+        self.observer = observer
+        CFRunLoopAddObserver(CFRunLoopGetMain(), observer, .commonModes)
+    }
+
+    func stop() {
+        guard let observer else { return }
+        CFRunLoopRemoveObserver(CFRunLoopGetMain(), observer, .commonModes)
+        CFRunLoopObserverInvalidate(observer)
+        self.observer = nil
+    }
+}
+
+@MainActor
+private struct ZZRig {
+    let readingID: String
+    let model: BookViewModel
+    let structure: BookStructureModel
+    let window: NSWindow
+    let hosting: NSView
+    let tasks: [Task<Void, Never>]
+
+    static func mount(_ session: AppSession, _ db: AppDatabase, _ readingID: String) async throws -> ZZRig {
+        let model = BookViewModel(session: session, readingID: readingID)
+        await model.adopt(try await db.read { try Queries.assembleReading($0, readingID: readingID) })
+        let structure = BookStructureModel(session: session, readingID: readingID)
+        let tasks = [Task { await model.start() }, Task { await structure.start() }]
+        let window = NSWindow(
+            contentRect: NSRect(x: 60, y: 60, width: 1100, height: 760),
+            styleMask: [.titled], backing: .buffered, defer: false)
+        window.isReleasedWhenClosed = false
+        let hosting = NSHostingView(
+            rootView: BookView(session: session, readingID: readingID, model: model, structure: structure)
+                .environment(ThemeStore(session: session)))
+        hosting.frame = NSRect(x: 0, y: 0, width: 1100, height: 760)
+        window.contentView = hosting
+        window.makeKeyAndOrderFront(nil)
+        return ZZRig(readingID: readingID, model: model, structure: structure, window: window,
+                     hosting: hosting, tasks: tasks)
+    }
+
+    func close() {
+        for task in tasks { task.cancel() }
+        window.orderOut(nil)
+        window.contentView = nil
+        window.close()
+    }
+
+    func settle(turns: Int = 30, until predicate: () -> Bool = { false }) async {
+        for _ in 0..<turns {
+            hosting.layoutSubtreeIfNeeded()
+            window.layoutIfNeeded()
+            window.displayIfNeeded()
+            Self.pump()
+            await Task.yield()
+            try? await Task.sleep(for: .milliseconds(10))
+            if predicate() { return }
+        }
+    }
+
+    static func pump() {
+        RunLoop.main.run(until: Date().addingTimeInterval(0.02))
+    }
+
+    var rows: [String] { BookView.outlineRows(structure: structure, entries: model.entries).map(\.id) }
+    var viewport: CGFloat { BookOutlineGeometry.outlineScrolls[readingID]?.viewport ?? 760 }
+
+    func onPage(_ anchor: String, _ tops: [String: CGFloat], _ heights: [String: CGFloat]) -> Bool {
+        guard let top = tops[anchor], let height = heights[anchor] else { return false }
+        return top + height > 0 && top < viewport
+    }
+
+    /// One act, measured: the rows re-made (already in the column before the act, made again
+    /// after it), those of them that stood on the page, and the sampled frames that showed a row
+    /// of the page — drawn before the act — as its blank placeholder.
+    func measure(_ tree: String, _ act: String, exclude: Set<String> = [],
+                 _ body: () async throws -> Void) async {
+        await settle(turns: 10)
+        let rowsBefore = Set(rows)
+        let before = BookOutlineRowMakes.makes(readingID)
+        let tops = BookOutlineGeometry.anchorTops, heights = BookOutlineGeometry.rowHeights
+        let faces = BookOutlineGeometry.runRowFaces
+        let shown = rowsBefore.filter { faces[$0] == true && onPage($0, tops, heights) }
+        let sampler = ZZSampler()
+        do { try await body() } catch { print("ZZ1232|\(tree)|\(act)|THE ACT THREW: \(error)") }
+        await settle(turns: 40)
+        sampler.stop()
+        let after = BookOutlineRowMakes.makes(readingID)
+        let remade = rows.filter {
+            rowsBefore.contains($0) && !exclude.contains($0) && (after[$0] ?? 0) > (before[$0] ?? 0)
+        }
+        let remadeOnPage = remade.filter { onPage($0, tops, heights) }
+        var blankFrames = 0
+        var blankRows = Set<String>()
+        for sample in sampler.samples {
+            var blank = false
+            for anchor in shown where !exclude.contains(anchor) && sample.faces[anchor] == false
+                && onPage(anchor, sample.tops, sample.heights) {
+                blank = true
+                blankRows.insert(anchor)
+            }
+            if blank { blankFrames += 1 }
+        }
+        print("ZZ1232|\(tree)|\(act)|re-made \(remade.count) of \(rowsBefore.count) rows"
+              + "|on the page \(remadeOnPage.count) of \(shown.count)"
+              + "|blank frames \(blankFrames) of \(sampler.samples.count), rows \(blankRows.count)"
+              + "|\(remade.prefix(3).map { String($0.prefix(14)) })")
+    }
+}
+
+@MainActor
+private func withZZStore<T>(
+    _ body: @MainActor (AppSession, AppDatabase) async throws -> T
+) async throws -> T {
+    let db = try AppDatabase.inMemory()
+    let start = Date(timeIntervalSince1970: 1_782_864_000)
+    let tick = LockIsolated(0)
+    return try await withDependencies {
+        $0.database = db
+        $0.uuid = UUIDGenerator { UUID() }
+        $0.date = DateGenerator {
+            let seconds = tick.withValue { value -> Int in
+                defer { value += 1 }
+                return value
+            }
+            return start.addingTimeInterval(Double(seconds))
+        }
+        $0.withRandomNumberGenerator = WithRandomNumberGenerator(SeededGenerator(seed: 1232))
+    } operation: { @MainActor in
+        try await body(AppSession(database: db), db)
+    }
+}
+
+private let zzProse = "Two afternoons and it still comes back; fork it out whole, because every broken "
+    + "root is another plant by June, and the bed by the gate fills first after rain."
+
+@MainActor
+private func zzNote(_ ops: Operations, _ title: String) throws -> String {
+    let post = try ops.createPost(title: title)
+    _ = try ops.newBlock(in: post.id, text: "Prose of \(title). " + zzProse)
+    return post.id
+}
+
+private let zzTree = ProcessInfo.processInfo.environment["ZZ1232_TREE"] ?? "?"
+private let zzReps = Int(ProcessInfo.processInfo.environment["ZZ1232_REPS"] ?? "") ?? 8
+
+@MainActor
+@Suite("ZZ VX-1232 batch 1 — the class table, measured", .serialized, .leftWindowsLetGo)
+struct ZZVX1232ClassProbeTests {
+    /// A chaptered book: six chapters of five notes.
+    @Test func aChapteredBook() async throws {
+        try await withZZStore { session, db in
+            let ops = session.operations
+            let book = try ops.createReading(name: "chaptered", kind: .book)
+            var chapters: [String] = []
+            var notes: [[String]] = []
+            for c in 0..<6 {
+                let chapter = try ops.createSection(in: book.id, name: "chapter \(c)").id
+                chapters.append(chapter)
+                var ids: [String] = []
+                for n in 0..<5 {
+                    let id = try zzNote(ops, "c\(c) n\(n)")
+                    try ops.addPostToReading(id, to: book.id)
+                    try ops.assignPostToSection(id, in: book.id, section: chapter)
+                    ids.append(id)
+                }
+                notes.append(ids)
+            }
+            let rig = try await ZZRig.mount(session, db, book.id)
+            defer { rig.close() }
+            await rig.settle(turns: 60, until: { rig.structure.chaptersActive && rig.model.entries.count == 30 })
+            #expect(rig.structure.chaptersActive && rig.model.entries.count == 30, "premise: the book is laid out")
+            let t = zzTree
+            func page(_ id: String) -> String { BookOutlineRows.Row.noteAnchor(id) }
+
+            await rig.measure(t, "mint · a chapter's + (chapter 0's end)") {
+                let post = try ops.newPostInReading(book.id, section: chapters[0], at: .end)
+                await rig.model.arrive(at: post.id)
+            }
+            rig.model.collapseAll()
+            await rig.measure(t, "mint · general door after a card (nothing live)") {
+                let post = try ops.newPostInReading(book.id, section: chapters[0], at: .after(notes[0][1]))
+                await rig.model.arrive(at: post.id)
+            }
+            rig.model.collapseAll()
+            rig.model.focus(notes[1][1])
+            await rig.settle(turns: 30)
+            await rig.measure(t, "mint · general door after the live note") {
+                let post = try ops.newPostInReading(book.id, section: chapters[1], at: .after(notes[1][1]))
+                await rig.model.arrive(at: post.id)
+            }
+            rig.model.collapseAll()
+            await rig.measure(t, "expand a card on the page", exclude: [page(notes[0][3])]) {
+                rig.model.expand(notes[0][3])
+            }
+            await rig.measure(t, "collapse that note", exclude: [page(notes[0][3])]) {
+                rig.model.collapse(notes[0][3])
+            }
+            await rig.measure(t, "expand all", exclude: Set(rig.model.entries.map { page($0.postID) })) {
+                rig.model.expandAll()
+            }
+            await rig.measure(t, "collapse all", exclude: Set(rig.model.entries.map { page($0.postID) })) {
+                rig.model.collapseAll()
+            }
+            await rig.measure(t, "chapter move · chapter 0 to the end") {
+                try ops.reorderSection(chapters[0], to: .end)
+            }
+            await rig.measure(t, "chapter move · chapter 3 to the start") {
+                try ops.reorderSection(chapters[3], to: .start)
+            }
+            await rig.measure(t, "order dial · newest first") {
+                try ops.setReadingSort(book.id, field: .createdAt, direction: .desc)
+            }
+            await rig.measure(t, "pin a note") {
+                try ops.setMembershipPinned(notes[3][3], in: book.id, pinned: true)
+            }
+            await rig.measure(t, "unpin it") {
+                try ops.setMembershipPinned(notes[3][3], in: book.id, pinned: false)
+            }
+            await rig.measure(t, "a note arriving by the observation (chapter 3)") {
+                let id = try zzNote(ops, "arriving")
+                try ops.addPostToReading(id, to: book.id)
+                try ops.assignPostToSection(id, in: book.id, section: chapters[3])
+            }
+            await rig.measure(t, "a card leaving by the observation") {
+                _ = try ops.removePostFromReading(notes[3][1], from: book.id)
+            }
+            rig.model.focus(notes[4][0])
+            await rig.settle(turns: 30)
+            await rig.measure(t, "the live note leaving by the observation") {
+                _ = try ops.removePostFromReading(notes[4][0], from: book.id)
+            }
+        }
+    }
+
+    /// A book with no chapters, in hand order.
+    @Test func aFlatBook() async throws {
+        try await withZZStore { session, db in
+            let ops = session.operations
+            let book = try ops.createReading(name: "flat", kind: .book)
+            var ids: [String] = []
+            for n in 0..<15 {
+                let id = try zzNote(ops, "n\(n)")
+                try ops.addPostToReading(id, to: book.id)
+                ids.append(id)
+            }
+            let rig = try await ZZRig.mount(session, db, book.id)
+            defer { rig.close() }
+            await rig.settle(turns: 60, until: { rig.model.entries.count == 15 })
+            let t = zzTree
+            await rig.measure(t, "flat · mint after the second card") {
+                let post = try ops.newPostInReading(book.id, at: .after(ids[1]))
+                await rig.model.arrive(at: post.id)
+            }
+            rig.model.collapseAll()
+            await rig.measure(t, "flat · a note arriving at the top") {
+                let id = try zzNote(ops, "top")
+                try ops.addPostToReading(id, to: book.id, at: .start)
+            }
+            await rig.measure(t, "flat · order dial · newest first") {
+                try ops.setReadingSort(book.id, field: .createdAt, direction: .desc)
+            }
+        }
+    }
+
+    /// The laned week (the flash guard's own fixture, rebuilt here).
+    @Test func aLanedGathering() async throws {
+        try await withZZStore { session, db in
+            let ops = session.operations
+            let week = try ops.createTag(name: "week").id
+            let days = ["monday", "tuesday", "wednesday", "thursday", "friday"]
+            var dayTags: [String] = []
+            for day in days { dayTags.append(try ops.createTag(name: day).id) }
+            let gathering = try ops.createReading(
+                name: "this week", kind: .gathering, querySpec: try RuleGrammar.encode(.tag(week)))
+            try ops.setGatheringLanes(gathering.id, lanes: dayTags.map { .init(rule: .tag($0)) })
+            try ops.setReadingSort(gathering.id, field: .createdAt, direction: .asc)
+            var byLane: [[String]] = []
+            for (lane, count) in [2, 3, 3, 3, 3].enumerated() {
+                var ids: [String] = []
+                for n in 0..<count {
+                    let id = try zzNote(ops, "\(days[lane]) \(n)")
+                    try ops.applyTag(week, toPost: id)
+                    try ops.applyTag(dayTags[lane], toPost: id)
+                    ids.append(id)
+                }
+                byLane.append(ids)
+            }
+            let rig = try await ZZRig.mount(session, db, gathering.id)
+            defer { rig.close() }
+            await rig.settle(turns: 60, until: { rig.structure.lanes.count == 5 && rig.model.entries.count == 14 })
+            let t = zzTree
+            func page(_ id: String) -> String { BookOutlineRows.Row.noteAnchor(id) }
+            let press = BookOutlineGeometry.laneMintDoors[gathering.id]
+            #expect(press != nil, "premise: the lane + act")
+            await rig.measure(t, "mint · monday's lane +") {
+                press?(0)
+                await rig.settle(turns: 30)
+            }
+            rig.model.collapseAll()
+            await rig.measure(t, "lane move · a card, monday → wednesday") {
+                try ops.moveNoteToLane(byLane[0][1], in: gathering.id, to: .lane(2))
+            }
+            rig.model.focus(byLane[1][0])
+            await rig.settle(turns: 30)
+            await rig.measure(t, "lane move · the live note, tuesday → thursday", exclude: [page(byLane[1][0])]) {
+                try ops.moveNoteToLane(byLane[1][0], in: gathering.id, to: .lane(3))
+            }
+        }
+    }
+
+    /// The one row that is still new: a note on the page collapsing from open to a card. Its card
+    /// is a new small row at a place already on the page; does a committed frame show it blank?
+    @Test func aNoteCollapsingToItsCard() async throws {
+        try await withZZStore { session, db in
+            let ops = session.operations
+            let book = try ops.createReading(name: "collapse", kind: .book)
+            var ids: [String] = []
+            for n in 0..<12 {
+                let id = try zzNote(ops, "n\(n)")
+                try ops.addPostToReading(id, to: book.id)
+                ids.append(id)
+            }
+            let rig = try await ZZRig.mount(session, db, book.id)
+            defer { rig.close() }
+            await rig.settle(turns: 60, until: { rig.model.entries.count == 12 })
+            var red = 0
+            for rep in 1...zzReps {
+                let target = ids[1]
+                let anchor = BookOutlineRows.Row.noteAnchor(target)
+                rig.model.expand(target)
+                await rig.settle(turns: 40)
+                let tops = BookOutlineGeometry.anchorTops, heights = BookOutlineGeometry.rowHeights
+                let onPageBefore = rig.onPage(anchor, tops, heights)
+                let sampler = ZZSampler()
+                rig.model.collapse(target)
+                await rig.settle(turns: 40)
+                sampler.stop()
+                var cardBlank: [Int] = []
+                var otherBlank = 0
+                for (n, sample) in sampler.samples.enumerated() {
+                    if sample.faces[anchor] == false, rig.onPage(anchor, sample.tops, sample.heights) {
+                        cardBlank.append(n)
+                    }
+                    for row in rig.rows where row != anchor && sample.faces[row] == false
+                        && rig.onPage(row, sample.tops, sample.heights) && tops[row] != nil {
+                        otherBlank += 1
+                    }
+                }
+                if !cardBlank.isEmpty { red += 1 }
+                print("ZZ1232|\(zzTree)|collapse to a card · rep \(rep)|on the page before: \(onPageBefore)"
+                      + "|the card blank in frames \(cardBlank) of \(sampler.samples.count)"
+                      + "|other rows blank (row-frames) \(otherBlank)")
+            }
+            print("ZZ1232|\(zzTree)|collapse to a card · TALLY|\(red) of \(zzReps) reps showed the card blank")
+        }
+    }
+}

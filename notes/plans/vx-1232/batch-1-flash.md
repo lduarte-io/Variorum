@@ -2,21 +2,21 @@
 
 *The implementer's record (A-1232-8). The brief is `notes/plans/vx-1232-execution-plan.md`, "BATCH 1 BRIEF". Nothing in this record is canon; what canon or another file should say is under FOR THE ORCHESTRATOR.*
 
-**Not done by this session (said first):** no hosted test has run yet — every red and green below is PENDING the window (the WINDOW PLAN); the live look (A-1232-9) is the window's second part; the collapse-to-card question (brief step 6) is a probe leg in the window, so its answer — and with it whether a proposal is owed — is PENDING; one residual of the class table (a tag-path heading's id, the last row of the table) is reported, not fixed.
+**Not done by this session (said first):** the live look (A-1232-9) — a fresh driver session's (the plan's "BATCH 1 — THE LOOK, the driver's brief"); brief step 6's remainder — the window showed the collapsing note's own card blank for a frame on the fixed tree, and the fix is RULED (A-1232-11) and goes to batch 2 as piece 1b, not built here; the tag-path heading's moving id — RULED (A-1232-10), batch 2's piece 1a, not built here. The window (03:41–03:58, the orchestrator's hands) ran every leg of the WINDOW PLAN; its table, with each run's own line, is the plan's "BATCH 1 — THE WINDOW".
 
 ## LIVE STATUS
 
 | # | Piece | State |
 |---|---|---|
 | 1 | This record, LIVE STATUS first | DONE (`191776079`) |
-| 2 | The class table (every act that re-makes rows; old tree and fixed tree) | DONE by reading (below); its MEASURED column PENDING the window's probe legs (O4, F6) |
+| 2 | The class table (every act that re-makes rows; old tree and fixed tree) | DONE — traced (below) and MEASURED in the window (O4 old, F6 fixed; the measured table below the traced one) |
 | 3 | The fix — every Outline row a direct child of the column, keyed by its own id (A-1232-2) | DONE (`19247dfe4`) — the flatter column re-based by hand; compiles (`bft-fixed-3`) |
-| 4 | The guard plain again (`LanePlusFlashTests.aLanesPlusDrawsNoBlankFrame`) | DONE (`1912ddaae`, the pins commit, before the fix); red-on-old and green PENDING (O1, O2, F1–F4) |
-| 5 | VX-1229 — the creation count (`BookOutlineRowMakes`), pinned in `BookOutlineCostTests` | DONE (`1912ddaae`); the counts on both trees PENDING (O3, F5) |
-| 6 | The one row that is still new (a note collapsing to its card) — measured with the guard's sampler | BUILT as a probe (`ZZVX1232ClassProbeTests.aNoteCollapsingToItsCard`, ignored); PENDING (O4, F6) |
-| 7 | Headless builds — fixed `DerivedData/vx1232-b1`, old `DerivedData/vx1232-b1-old` | DONE — FIXED at the code of `4f85c1fa3` + the probe (`bft-fixed-5`), OLD the same with the fix's four product files reversed (`bft-old-2`), both `** TEST BUILD SUCCEEDED **`; the binaries checked (WINDOW PLAN §1) |
+| 4 | The guard plain again (`LanePlusFlashTests.aLanesPlusDrawsNoBlankFrame`) | DONE (`1912ddaae`) — RED on old (O1 9 of 15 presses, O2 3 of 15), GREEN on fixed (F1–F3 45 of 45, F4 15 of 15 with no blank frame) |
+| 5 | VX-1229 — the creation count (`BookOutlineRowMakes`), pinned in `BookOutlineCostTests` | DONE (`1912ddaae`, bounded `4f85c1fa3`) — RED on old (O3: 393 · 393 · 132 · 132 other rows re-made), GREEN on fixed (F5: 0 · 0 · 0 · 0). VX-1229 FIXED with this pin |
+| 6 | The one row that is still new (a note collapsing to its card) — measured with the guard's sampler | MEASURED (O4, F6): the collapsing note's own card drew blank for a frame in 8 of 8 reps on BOTH trees, no other row blank on the fixed tree — brief step 6's stop; RULED A-1232-11, batch 2's piece 1b (not built here). The probe's text kept: `notes/plans/vx-1232/probes/ZZVX1232ClassProbeTests.swift.txt`; the probe deleted |
+| 7 | Headless builds — fixed `DerivedData/vx1232-b1`, old `DerivedData/vx1232-b1-old` | DONE — both built for the window (`bft-fixed-5`, `bft-old-2`); the throwaway source worktree removed after the window, the OLD products KEPT for the look; the final fixed build with no probe: see THE BUILT TREES |
 | 8 | The WINDOW PLAN, then READY | DONE (below); THE LOOK's checklist below it |
-| 9 | The window's legs, each against its prediction | NOT-STARTED — at the orchestrator's GO |
+| 9 | The window's legs, each against its prediction | DONE — the orchestrator ran every leg (the plan's "BATCH 1 — THE WINDOW"); each against its prediction in "THE WINDOW, READ" below |
 
 No revert is in flight in this worktree. The old tree is the throwaway worktree `../variorum-vx-1232-b1-old` (detached at `4f85c1fa3`, the fix's four product files reverse-applied, the probe copied in), removed after the window.
 
@@ -48,14 +48,14 @@ The one claim is plain again: `#expect(blankFrames.isEmpty, "no frame shows a ro
 
 | Tree | expand 4 | collapse 4 | expand 200 | collapse 200 | Source |
 |---|---|---|---|---|---|
-| OLD (segments) | 393 predicted | 393 predicted | 132 predicted | 132 predicted | TRACED: every row after the note up to the next expanded note changes parent. MEASURED: PENDING O3 |
-| FIXED | 0 predicted | 0 predicted | 0 predicted | 0 predicted | TRACED; MEASURED: PENDING F5 |
+| OLD (segments) | **393** | **393** | **132** | **132** | TRACED: every row after the note up to the next expanded note changes parent. MEASURED (O3): "expand note 4: 393 other rows re-made (393 below it)", "collapse note 4: 393 …", "expand note 200: 132 other rows re-made (132 below it)", "collapse note 200: 132 …" |
+| FIXED | **0** | **0** | **0** | **0** | MEASURED (F5): "0 other rows re-made" in all four, the collapsed card counted as made anew (the non-vacuity line green) |
 
-If O3 reads 393/393/132/132 (∝ the rows below) and F5 reads zeros, VX-1229 is FIXED with this pin. If O3 reads zero, the ticket is hollow: recorded, and the pin stays only as a guard.
+Exactly as traced: the old count is the number of rows below the note (∝ the rows below), the fixed count zero. **VX-1229 is FIXED with this pin** (red on old, green on fixed, one window).
 
 ## THE CLASS TABLE (every act that changes the Outline column's rows or their keys)
 
-A small row on the OLD tree is re-made exactly when its RUN HEAD changes — the first row after the nearest expanded note above it (or the column's first row) — or when it moves into another run. On the FIXED tree a row is re-made only when its own id leaves the list or its own form changes (card ⇄ open). "Re-made" = a new `OutlineRunRow`, which draws its placeholder until its first report's hop (the flash's mechanism). TRACED by reading the two trees; MEASURED by the probe `ZZVX1232ClassProbeTests` (re-made rows, of them on the page, and sampled frames with a row of the page blank) — PENDING O4 (old) and F6 (fixed).
+A small row on the OLD tree is re-made exactly when its RUN HEAD changes — the first row after the nearest expanded note above it (or the column's first row) — or when it moves into another run. On the FIXED tree a row is re-made only when its own id leaves the list or its own form changes (card ⇄ open). "Re-made" = a new `OutlineRunRow`, which draws its placeholder until its first report's hop (the flash's mechanism). TRACED by reading the two trees; MEASURED by the probe `ZZVX1232ClassProbeTests` (re-made rows, of them on the page, and sampled frames with a row of the page blank) — MEASURED in O4 (old) and F6 (fixed) — the table after this one.
 
 | Act (its doors) | OLD: rows already in the column re-made | FIXED | Cell |
 |---|---|---|---|
@@ -63,7 +63,7 @@ A small row on the OLD tree is re-made exactly when its RUN HEAD changes — the
 | Mint after the note she is on, that note a CARD (the general doors — navigator foot, page foot, ⌥⌘N, "+ new entry" — with the note selected or viewed, nothing live) | the rest of the run after the new note | none | FIXED — the same mechanism as the lane "+" (the general doors share `mint` → `arrive`); probe row "general door after a card" |
 | Mint after the LIVE (expanded) note (the same doors, a note live) | none: the run after the live note keeps its head (the row after the new note is the row that followed the live note) | none | SAFE on both trees by the run-head rule; probe row "general door after the live note" |
 | Expand a card (its ▸; a navigator note click and every focus road, which expand) | every row after it up to the next expanded note — ∝ the rows below (VX-1229) | the note's own row only (it changes form) | FIXED — `BookOutlineCostTests.anExpansionOrACollapseReMakesNoOtherRow`; probe row "expand a card" |
-| Collapse a note (its ▾; collapse releases focus) | every row after it up to the next expanded note | the note's own row only: it is a NEW card at a place on the page (brief step 6, next section) | FIXED for the other rows — the same pin; the note's own card PENDING the probe |
+| Collapse a note (its ▾; collapse releases focus) | every row after it up to the next expanded note | the note's own row only: it is a NEW card at a place on the page (brief step 6, next section) | FIXED for the other rows — the same pin; the note's own card MEASURED: blank for a frame on both trees, 8 of 8 — A-1232-11, batch 2 |
 | Expand all | every heading after the first note (each becomes its own run's head); every note changes form | headings kept; every note changes form (inevitable) | FIXED for the headings — probe row "expand all"; the notes' change of form is the act |
 | Collapse all | every heading after the first expanded note (all rows join one run); every note changes form | headings kept; every note changes form | FIXED for the headings — probe row "collapse all" |
 | Lane move (a drag under another lane's heading; Move to Lane ▸) | nothing expanded: none (one run, a `ForEach` move). With a note open: a card crossing an open note is re-made, and where it leaves or lands as a run's head the rest of that run is re-made; moving the LIVE note re-heads the runs on both sides of where it was and where it lands | the moved row keeps its identity (a move); none | FIXED — probe rows "lane move · a card", "lane move · the live note"; **for batch 2 (VX-1270's stutter):** on the old tree a lane move with a note open re-makes rows — evidence, not measured as a stutter here |
@@ -74,16 +74,45 @@ A small row on the OLD tree is re-made exactly when its RUN HEAD changes — the
 | A note leaving through the observation (removed, archived, deleted, moved out) | a removed run head re-heads its run; the LIVE note leaving joins the runs around it — the rows after it re-made | one removal | FIXED — probe rows "a card leaving", "the live note leaving" |
 | The tags switch (hidden · non-rule · all) | none: the row list and its ids do not read the switch (`BookView.outlineRows(structure:entries:)`); the heights re-learn (`BookOutlineHeights.stand(tags:)`) and `near` is untouched | none | SAFE on both trees by that mechanism (the switch's model is the view's `@State`; the probe cannot reach it — not measured) |
 | Width or voice change; "show more ›" | width/voice: heights only, no ids; "show more" appends at the end (old: re-made only when the last segment is an open note — the appended rows are new either way) | none | SAFE by mechanism |
-| A tag-path heading (a smart book grouped by a tag, `grouping_tag_id`, not laned) under an insert, removal or move ABOVE it | its id is `path-<index of its first note>`, so it changes | **the same** — the id itself moves, independent of the column | **RESIDUAL, not fixed** — see FOR THE ORCHESTRATOR 1 |
+| A tag-path heading (a smart book grouped by a tag, `grouping_tag_id`, not laned) under an insert, removal or move ABOVE it | its id is `path-<index of its first note>`, so it changes | **the same** — the id itself moves, independent of the column | **RESIDUAL, not fixed here** — RULED A-1232-10, batch 2's piece 1a |
+
+**MEASURED — the probe's own lines** (`ZZ1232|<tree>|<act>|re-made N of M rows|on the page K of S|blank frames B of F, rows R`; O4 old, F6 fixed; each act from a settled page, the acted-on note excluded where it changes form, a minted note new by definition):
+
+| Act (the probe's) | OLD: re-made · of them on the page · sampled frames with a page row blank | FIXED |
+|---|---|---|
+| mint · a chapter's + (chapter 0's end) | 30 of 36 · 1 of 7 · 0 of 153 | 0 · 0 · 0 |
+| mint · general door after a card (nothing live) | 34 of 37 · 5 of 8 · **2** of 104 (3 rows) | 0 · 0 · 0 |
+| mint · general door after the live note | 0 of 38 · 0 · 0 (the run-head rule) | 0 · 0 · 0 |
+| expand a card on the page | 33 of 39 · 7 of 9 · 0 of 95 | 0 · 0 · 0 |
+| collapse that note | 33 of 39 · 7 of 9 · **3** of 97 (7 rows) | 0 · 0 · 0 |
+| expand all | 5 of 39 (the headings after the first) · 1 of 9 · 0 | 0 · 0 · 0 |
+| collapse all | 5 of 39 · 1 of 7 · **2** of 94 (1 row) | 0 · 0 · 0 |
+| chapter move · chapter 0 to the end | **39 of 39** · 9 of 9 · **1** of 153 | 0 · 0 · 0 |
+| chapter move · chapter 3 to the start | **39 of 39** · 8 of 8 · **4** of 100 (2 rows) | 0 · 0 · 0 |
+| order dial · newest first (chaptered) | 0 of 39 · 0 · 0 | 0 · 0 · 0 |
+| pin a note · unpin it | 0 of 39 · 0 · 0 (each) | 0 · 0 · 0 (each) |
+| a note arriving by the observation (mid-chapter) | 0 of 39 · 0 · 0 | 0 · 0 · 0 |
+| a card leaving by the observation | 0 of 40 · 0 · 0 | 0 · 0 · 0 |
+| the live note leaving by the observation | 14 of 39 · 0 of 8 · 0 | 0 · 0 · 0 |
+| flat · mint after the second card | 13 of 15 · 4 of 6 · **2** of 104 (3 rows) | 0 · 0 · 0 |
+| flat · a note arriving at the top | **16 of 16** · 7 of 7 · **2** of 97 (6 rows) | 0 · 0 · 0 |
+| flat · order dial · newest first | 0 of 17 · 0 · 0 — the fixture's newest note was already first (it had arrived at the top), so the run's head did not change: consistent with the rule; the "first row changes" case went unexercised | 0 · 0 · 0 |
+| mint · monday's lane + | 16 of 19 · 4 of 7 · **5** of 188 (3 rows) | 0 · 0 · 0 |
+| lane move · a card, monday → wednesday (nothing open) | 0 of 20 · 0 · 0 | 0 · 0 · 0 |
+| lane move · the live note, tuesday → thursday | 15 of 20 · 2 of 7 · **1** of 113 (2 rows) | 0 · 0 · 0 |
+
+Every traced cell held where the fixture exercised it; on the fixed tree all twenty-one acts read "re-made 0 … blank frames 0, rows 0". **For batch 2 (VX-1270's stutter):** on the old tree the live note's lane move re-made 15 of 20 rows; on the fixed tree none.
 
 ## THE ONE ROW THAT IS STILL NEW — a note collapsing to its card (brief step 6)
 
-On both trees a collapse makes the note a new `OutlineRunRow` at a place on the page; it starts `near = false` and draws its manifest-height placeholder until its first report's hop. Whether that reaches a committed frame is measured by `ZZVX1232ClassProbeTests.aNoteCollapsingToItsCard` (a flat book of twelve notes; note 1, on the page, expanded and settled, then collapsed; the guard's sampler at the same run-loop order; eight reps; per rep the frames that showed the card blank while on the page, and the other rows' blank row-frames). PENDING F6 (and O4 for the old tree). If it never shows: the mechanism is written here. If it shows: the batch STOPS after the window with a proposal under FOR THE ORCHESTRATOR, nothing built.
+On both trees a collapse makes the note a new `OutlineRunRow` at a place on the page; it starts `near = false` and draws its manifest-height placeholder until its first report's hop. Whether that reaches a committed frame is measured by `ZZVX1232ClassProbeTests.aNoteCollapsingToItsCard` (a flat book of twelve notes; note 1, on the page, expanded and settled, then collapsed; the guard's sampler at the same run-loop order; eight reps; per rep the frames that showed the card blank while on the page, and the other rows' blank row-frames). **MEASURED: it shows.** FIXED (F6): the card blank in the first sampled frame after the collapse in 8 of 8 reps (frames [0] in seven, [0, 1] in one, of 91–98 sampled), and no other row blank (0 row-frames each rep). OLD (O4): the same card blank in 8 of 8 (frames [0] or [0, 1]), and with it other rows (4 row-frames per rep, 8 in the first — the re-keyed run after it). So the flatter column removed the collapse's damage to the rows below; the one row that must change form still starts far and its placeholder reaches the first frame. Brief step 6's stop: nothing built here. **RULED A-1232-11** (a small row born at a known near place starts near) — batch 2's piece 1b, its pin grown from this probe's collapse case (red on this tree: 8 of 8).
 
 ## THE BUILT TREES
 
 - **Fixed:** the branch's code at `4f85c1fa3` (the fix `19247dfe4` plus the bounded oracle) plus the ignored probe; `App/Variorum/DerivedData/vx1232-b1`, `build-for-testing`, scheme `Variorum`, `platform=macOS`, `Debug` — `bft-fixed-5` (the final): `** TEST BUILD SUCCEEDED **`; `bft-fixed-4` at `19247dfe4`'s code: `** TEST BUILD SUCCEEDED **`, no new warning in a touched file (the pre-existing `outlineSpace` pair in `BookView.swift`'s `outlineAnchor` and `OutlineRunRow` geometry closures, and two actor warnings at `BookOutlineLandingTests.swift:1304–1305` — all untouched lines, all on the old tree too).
 - **Old:** `../variorum-vx-1232-b1-old`, re-made detached at `4f85c1fa3`, with `git show 19247dfe4 -- App/Variorum/Variorum/Features/BookView/{BookView,BookOutlineRows,BookOutlineHeights,BookViewModel}.swift | git apply -R` (applies clean; the segments back, the bounded oracle kept), the tests as this branch leaves them, the probe copied in (`cmp` equal); built into `App/Variorum/DerivedData/vx1232-b1-old` (this worktree's) — `bft-old-2`: `** TEST BUILD SUCCEEDED **` (its only warnings in a touched file the pre-existing `outlineSpace` pair). (The first old build, `bft-old-1` at `19247dfe4`, succeeded with its `BookView.swift` byte-identical to the pins commit `1912ddaae`'s — checked by `diff`; its only warnings in a touched file the pre-existing `outlineSpace` pair.)
+
+- **After the window:** the probe deleted from this worktree's ignored scratchpad (its text kept at `notes/plans/vx-1232/probes/ZZVX1232ClassProbeTests.swift.txt`), the throwaway source worktree removed (`git worktree remove --force ../variorum-vx-1232-b1-old`), the OLD products `App/Variorum/DerivedData/vx1232-b1-old` KEPT for the look. The final fixed build at the code of `4f85c1fa3`, no probe, into `App/Variorum/DerivedData/vx1232-b1` (`bft-fixed-final`, 04:05): `** TEST BUILD SUCCEEDED **`; the test binary holds no `ZZ1232|` string and no `ZZVX1232` symbol.
 
 ## WINDOW PLAN (every leg runs prebuilt products: `test-without-building`, no build, no source edit inside the window)
 
@@ -172,8 +201,32 @@ Products: OLD `App/Variorum/DerivedData/vx1232-b1-old/Build/Products/Debug/Vario
 
 ## FOR THE ORCHESTRATOR
 
-1. **A residual of the same class, not fixed: a tag-path heading's identity moves under an insert above it.** `BookOutlineRows.Row.tagHeading`'s id is `"path-\(ordinal)"`, the ordinal being the index of its first note in the entries (`rows(flat:)`), so in a smart book grouped by a tag (`grouping_tag_id`, not laned) any insert, removal or move above a tag-path heading gives it a new id: that heading is re-made and draws its placeholder until its hop — one heading row each, on both trees (the flattening does not touch it). A mint there (the gathering's "+ new note") would still blank the tag-path headings below the new note for a beat. The fix would be a stable id — e.g. `"path-<path>#<n>"`, the n-th heading of that path in the page's order (paths recur only when the order is not by path) — which changes a landing anchor's spelling and three pinned expectations (`BookOutlineRowsTests.flatRowsHeadAtEveryTagPathChange`, `BookOutlineViewedTests` at its `path-0`/`path-2` lines); `LibraryInfoPanel+Library.swift` builds its own `path-<ordinal>` ids for another surface. Not built: the ruling is the flattening, and how a recurring path is named is a design choice. Yours to ticket or to hand to a batch.
+1. **For batch 2's piece 1a (A-1232-10, the tag-path heading's id).** The trace: `BookOutlineRows.Row.tagHeading`'s id is `"path-\(ordinal)"`, the ordinal the index of its first note in `rows(flat:)`'s entries. Readers I know of: `BookOutlineRowsTests.flatRowsHeadAtEveryTagPathChange` ("path-0", "path-3" — its message says ids stay distinct when a path recurs), `BookOutlineViewedTests` (its `path-0`/`path-2` lines, and `adoptedPair(anchor: "path-0", …)`), `BookOutlineViewed.swift`'s `.tagHeading` cases (by case, not by spelling), `BookListRows.swift` (opens by `row.id`), and `LibraryInfoPanel+Library.swift`'s own `path-<ordinal>` (another surface, Wings'). `BookOutlineRowMakes` already counts tag-path headings (they are `OutlineRunRow`s), so the pin can be the VX-1229 pin's shape; the probe's `measure` helper is the shape for "an arriving note above" (`notes/plans/vx-1232/probes/ZZVX1232ClassProbeTests.swift.txt`). No fixture of mine built a tag-grouped gathering: the probe's helpers need one added.
+1b. **For batch 2's piece 1b (A-1232-11, a row born near) — what a born-near `OutlineRunRow` must not break:**
+   - **The face oracle** records `near` in the body (`BookOutlineGeometry.recordRunRowFace(anchorID, real: near, …)`), the same body that draws content or `Color.clear`; a born-near row's first body must record `true` and draw content together, or the flash guard and the collapse pin read a lie. A face store keeps a removed row's LAST value (the card's `true` from before an expansion stays in `runRowFaces` while the note is open), so a collapse pin cannot rest on the face alone: pair it with `BookOutlineRowMakes` (the card's makes count rose — the row really is new) so it cannot pass on a stale `true`.
+   - **Height learning** is gated on `near` in the geometry action (`if near { model.learnOutlineRowHeight(…) }`), and `BookOutlineHeights.learn` keys by shape; a born-near row learns from its first report, which is right only because it draws real content in that body. A born-near row whose first body still drew the placeholder would teach the manifest the placeholder's height (the class `learn`'s own doc forbids).
+   - **The `near` decision** stays `NearBand.decide` on every report, through the `DispatchQueue.main.async` hop; a born-near row whose first report says far must still flip to far (the hop is unchanged) — only the initial value moves.
+   - **The known place** for a collapsing note is its OPEN row's last report (`outlineAnchor` → `outlineAnchorMoved`, the same anchor `page-<id>`), so the height known is the open note's, taller than the card; the top is the card's top. The band's distance from that top/height is what decides near.
+   - **The first mount stays far** (P3; `BookOutlineCostTests`' 400-row cap; the materialization count `BookOutlineMaterialization`, bumped in a card's `.onAppear`, which a born-near card fires at once). A second mount of the same book (mode switch, a second pane) has known places from the first: decide whether those count as "known" — a row realized from a stale place would mount real content at birth for every near row of a re-entered Outline.
+   - **`@State` initial values** apply only at the first install of a view — the property a born-near row needs; passing the initial `near` through `init` is enough, no `onAppear`.
+   - **The collapse's own preview refresh** (`collapse` → `refreshCardPreviews([id])`) can change the card's shape after it is drawn; a born-near card draws the primed preview at once and may re-shape when the read returns — the "a card grows after its first frame" class the prime-before-publish rule exists for. The window measured no other row blank on collapse, so it did not move the page there; worth the pin's eye.
+   - **The collapse pin**: the probe's `aNoteCollapsingToItsCard` — a flat book of twelve, note 1 open and settled (40 turns), collapsed, sampled at the guard's run-loop order; red on this tree 8 of 8, always in frame 0.
 2. **`notes/KnownFlakes.md` edited** (VX-1258's half of the known-issue sentence), per A-1232-7's recorded answer; the second merger keeps both halves' edits.
 3. **The whole-Mac gate's known-issue count** drops by VX-1258's one intermittent known issue (it recorded in about two runs in seven).
 4. **SurfaceContracts** ("Inside a book" — "the note stands at its real height from its first frame, so the page never flashes empty under it") is now true of the rows under the new note too; no line there names the segments, so nothing is falsified. The AppSpecRecord narrative for P-1151-R1-4 (the flattening reverted) is superseded by A-1232-2: yours at the closeout.
 5. A stale comment outside this diff, not touched: `BookViewModel`'s remembered-sizes doc ("Outline's lazy column re-realizes an expanded story every time it scrolls back into range") describes the lazy column retired long before this batch — the final comment pass's.
+
+## THE WINDOW, READ (the orchestrator's run, 03:41–03:58; the full table with each run's own line is the plan's "BATCH 1 — THE WINDOW")
+
+Against the WINDOW PLAN's predictions, from the logs:
+- **O1** — "✘ Test run with 2 tests in 1 suite failed after 28.475 seconds with 9 issues." RED, 9 of 15 presses — above the predicted 3–7 (the window's load), the predicted shape: the plain claim, the rows +1, +2, +3 under the new note; the sibling test green.
+- **O2** — "✘ Test run with 6 tests in 3 suites failed after 29.366 seconds with 3 issues." RED, 3 of 15 (predicted 1–4); the front held.
+- **O3** — "✘ Test run with 4 tests in 1 suite failed after 7.411 seconds with 4 issues." RED, exactly 393 · 393 · 132 · 132.
+- **O4** — "✔ Test run with 4 tests in 1 suite passed after 68.523 seconds." As traced (the measured class table above), with the flat order dial's fixture note.
+- **F1 · F2 · F3** — "✔ Test run with 2 tests in 1 suite passed after 28.355 / 28.310 / 28.330 seconds." 45 of 45 presses `blank=[]`.
+- **F4** — "✔ Test run with 6 tests in 3 suites passed after 28.864 seconds." 15 of 15 `blank=[]`; the front held.
+- **F5** — "✔ Test run with 4 tests in 1 suite passed after 7.123 seconds." 0 · 0 · 0 · 0.
+- **F6** — "✔ Test run with 4 tests in 1 suite passed after 67.523 seconds." Every act re-made 0, blank 0; the collapse-to-a-card stop (above).
+- **F7** — "━ Test run with 743 tests in 146 suites passed after 551.247 seconds with 4 known issues." As predicted (`IndexTierMetricsTests`' standing four).
+
+VX-1258's pin is red on old (12 of 30 presses across both hosts in this window) and green on fixed (60 of 60 clean); VX-1229's pin is red on old and green on fixed.
