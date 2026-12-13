@@ -1,6 +1,6 @@
 # VX-1170 UNIT 1 — the margin-grid landing: bisect, mechanism, fix (VX-953)
 
-**NOT DONE (first line, kept current):** no hosted test run, no app launched, no stage claimed; no product or test file changed; window 1 not run, so no step of the bisect has a verdict; `966c366b9` never compiled and is skipped; the five other pre-flip trees are built only if the fix tree's leg is green (A-1170-11); the mechanism (piece 4), the proposal (piece 5), the fix, its pin and the Debug-app look (piece 6) not started — a fresh implementer takes them (A-1170-14).
+**NOT DONE (first line, kept current):** the bisect is NOT finished — window 1 places the first bad tree in `6a04dc044..05fae59aa` (not adjacent; a second window bisects it); the fix tree's group stopped after one launch (the dev store changed, restored); the mechanism (piece 4), the proposal (piece 5), the fix, its pin and the Debug-app look (piece 6) not started — a fresh implementer takes them (A-1170-14). No product or test file changed.
 
 The brief is `notes/plans/vx-1170-takes-compare-follow-ups.md`, UNIT 1 BRIEF (pieces 0–6); S-1…S-5, A-1170-2, A-1170-3 and the ENVIRONMENT TRAPS bind. Evidence classes on every claim: **MEASURED** (a named run or log) · **TRACED** (code or history, read by me) · **READING** (not yet shown) · **PENDING** (a window owes it).
 
@@ -153,3 +153,17 @@ Leg 5 first (the coordinator's order): `devstore-guard.zsh pre` at zero instance
 No restart in any leg; zero instances at every leg's start and end; zero `.ips`; no Problem Reporter; the Debug defaults at 1,389 keys. Red logs kept in `~/dev/variorum/App/Variorum/DerivedData/vx1170-evidence/u1-B11*.log`.
 
 **The boundary (MEASURED, three launches each):** `6a04dc044` (2026-12-03 14:24) GREEN 3 of 3, P25toP35 at 9 aims every time; the tip RED 3 of 3, P25toP35 at 27 aims and 1 hop every time. Not adjacent: between them sit `966c366b9` (never compiled) and every commit that reached main after it — so the first bad tree is in `6a04dc044..05fae59aa`, and `81406a289` (main, 2026-12-04, measured red by VX-1233) bounds it from above (READING until a tree there is run). The active host does not rescue the tip (P2). The bisect of that range is a second window (A-1170-2).
+
+**Leg 6 — the fix tree, LAST (a pre-B1 host booting the production road beside the dev store; `a5fbc6151` from the archive export, A-1170-11/-13):**
+
+| Leg | Tree | The run's own line | Executed / expected | Assert | P25toP35 · P23toP33 (aims · hops) |
+|---|---|---|---|---|---|
+| B1 | `a5fbc6151` (this history's `68a0a8071`) | "✔ Test run with 2 tests in 1 suite passed after 36.765 seconds with 4 warnings." | 2 / 2, both passed | RED — not a test: VX-604's class, "an issue recorded outside every test" from the host's own launch (`@Dependency(\.date)` read at `AppSession.swift:833`); no crash, no restart, zero `.ips` | 9 · 0 · 9 · 0 |
+
+The arm's tests passed on the fix tree's code in today's light host on its one launch (P25toP35 at 9 aims, as on `e644314d8`–`6a04dc044`); the assert's RED is the pre-VX-912 host's own launch issue, which no test of this arm records. **The group STOPPED after this one launch** (the stop-at-the-first-change rule): the compare at zero instances found the store and the defaults changed, so the two further launches for three were not run.
+
+**Leg 7 — the compare and the restore (MEASURED):** the store: `Variorum-dev/variorum.sqlite` (modification time; size the same), `variorum.sqlite-shm` (modification time), `variorum.sqlite-wal` (692,192 → 16,512 bytes — a checkpoint); nothing added or removed. The Debug defaults (key for key): none added; one removed — `currentBlock.00000000-0000-0000-0000-000000000000` (that tree keeps per-note memory in the standard domain, so its own test's `forgetCurrentBlock` is the likely writer — READING); three changed — `IdleCommitSweepMark.Variorum-dev`, `variorum.backup.log`, `variorum.whatsNew.lastVersion` (the old host's production launch). So the old host did open the dev store, not only route to a refusal — F-1's reading was wrong in that respect. **RESTORED at 04:43:** the three store files copied back from the whole copy, the pre-leg defaults export re-imported (no added key to delete); re-compared — "store: UNCHANGED", "defaults: UNCHANGED", key for key no difference. The copy stays in `~/.variorum/dec11-devstore-pre-vx1170/` for the coordinator.
+
+**The step table (MEASURED):** fix tree `a5fbc6151` passed (one launch, by its tests; assert RED by VX-604's launch issue) · `e644314d8` GREEN · `d613d3f39` GREEN · `6a04dc044` GREEN ×3 · `966c366b9` did not build · tip `05fae59aa` RED ×3. **The first bad tree lies in `6a04dc044..05fae59aa`** — not adjacent; a second window bisects that range (A-1170-2), with `81406a289` (main, 2026-12-04; red by VX-1233's record) the nearest known-red tree to try first. On every green tree the arm's P25toP35 spends 9–11 aims; on the tip, 27 with one hop — the pocket (F-1170-1). The five other pre-flip trees stay unbuilt (A-1170-11: they predate a green tree).
+
+**My part of unit 1 ends here (A-1170-14).** Pieces 4–6 go to a fresh implementer from this record.
