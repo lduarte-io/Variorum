@@ -54,19 +54,10 @@ import Testing
 ///   device is filed under a dead tag. Red is a wearing that reads as worn
 ///   nowhere though no one removed it.
 ///
-/// THE FOLD ON THIS TREE IS RED ON SOME SEEDS (`TagFoldSoakRun.knownRed`), each
-/// a road the record traces, and the test holds that map exactly: a red on any
-/// other seed fails, and a known red that goes green fails until the map is
-/// re-baselined.
-/// - I4 — a later edit of the keeper (her colour) re-stamps it behind its
-///   duplicate's retirement in the state-based feed, so a device wearing the
-///   duplicate on an unpushed application meets the retirement first: the
-///   cascade takes the application before the keeper stands;
-/// - I5 is armed whole: the keeper keeps its own NULL beside a coloured
-///   duplicate;
-/// - I6 — nothing writes a fold pointer yet, so a copy the fold retired reads
-///   as a delete.
-///
+/// THE FOLD ON THIS TREE: I1–I4, I6 and I7 are green on every seed asked
+/// (`TagFoldSoakRun.knownRed` is empty — a red on any seed fails). I5 is armed
+/// whole: the keeper keeps its own NULL beside a coloured duplicate until the
+/// colour rules land.
 /// ONE SEED ALONE: every failure names its seed; `TAG_FOLD_SOAK_SEEDS=17`
 /// (or `1-400`, or `3,9,27`) runs exactly those, `TAG_FOLD_SOAK_TRACE=1`
 /// prints each run seed's script (`=2` adds every device's live tags and
@@ -138,13 +129,8 @@ struct TagFoldSoakRun {
     static let exploring: ClosedRange<UInt64> = 1...20
     static let reachedARoad: [UInt64] = [438, 482, 570, 581, 829, 862, 921]
     static var defaultSeeds: [UInt64] { Array(exploring) + reachedARoad }
-    /// The seeds the fold on this tree leaves red in I4 or I6 — each a road
-    /// the run record traces. I3 and I7 are green; I6 is red wherever a fold
-    /// retired a copy at a path with no delete.
-    static let knownRed: [TagFoldInvariant: Set<UInt64>] = [
-        .i4: [862],
-        .i6: [1, 2, 4, 6, 7, 8, 11, 12, 13, 438, 581, 829, 862, 921],
-    ]
+    /// The seeds the fold on this tree leaves red, by invariant — none.
+    static let knownRed: [TagFoldInvariant: Set<UInt64>] = [:]
 
     var seeds: [UInt64]
     var overridden: Bool

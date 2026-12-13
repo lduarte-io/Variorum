@@ -71,6 +71,12 @@ struct TouchedRows {
     /// (c) Posts whose Journal memberships direction 1 (inline) handed to the
     /// keeper this batch.
     var journalKeeperMovedPostIDs: Set<String> = []
+    // ——— the tag fold's settle (notes/plans/vx-1186/design.md §5) ———
+    /// `tag` rows this batch landed or merged — the settle's first occasion.
+    var landedTagIDs: Set<String> = []
+    /// Copies a fold in this batch retired — settled at once and again
+    /// post-batch.
+    var foldedTagIDs: Set<String> = []
 }
 
 /// Apply-time repairs (SyncSpec §7): concurrent offline writes can produce
@@ -104,12 +110,13 @@ extension SyncEngine {
         _ db: Database, _ row: SyncRow, serverSeq: Int64, touched: inout TouchedRows
     ) throws -> SyncRow {
         var resolved = row
+        var foldedCopy: String?
         if !row.isTombstoned {
             switch row.table {
             case "container_block":
                 resolved = try repairPlacementCollision(db, row, serverSeq: serverSeq, touched: &touched)
             case "tag":
-                resolved = try repairTagPathCollision(db, row, touched: &touched)
+                resolved = try repairTagPathCollision(db, row, touched: &touched, retired: &foldedCopy)
             case "edge":
                 resolved = try repairDuplicateCollision(
                     db, row, naturalKey: ["source_block_id", "target_block_id", "type"],
@@ -154,23 +161,18 @@ extension SyncEngine {
         if !resolved.isTombstoned, ["reading_post", "reading_section"].contains(resolved.table) {
             resolved = try repointJournalChildUnderDeadLoser(db, resolved, touched: &touched)
         }
-        // The tag.path repair's arrival-order independence (RUN B B2 row 7
-        // — 17i fix item 1, KnownIssues row 34; pre-existing since Phase
-        // 5): SyncSpec §7's "re-point the duplicate's post_tag/block_tag
-        // rows to the keeper" has NO time bound, but the collision repair
-        // above re-points only applications PRESENT when the duplicate
-        // dies. One arriving AFTER that (registry order puts `tag` before
-        // both application tables, so the same batch suffices) met the
-        // dead parent in the orphan check below, joined its cascade, and
-        // that tombstone won the merge in both push orders — two devices
-        // creating one path offline and applying it to DIFFERENT notes
-        // lost one side's applications everywhere. The Journal keeper's
-        // direction-2 shape, applied to tags: same-path is the §7
-        // identity, exactly as mint-shape is the Journal's. Runs BEFORE
-        // the orphan check so the re-pointed row is no orphan; the
-        // post/block-side dead-parent check still applies after it.
+        // W2 — an application arriving under a DEAD tag (design §5): the
+        // tag is resolved through its fold class and the row is filed as an
+        // application of what it resolved to — under a live root by the one
+        // dedupe rule; under a deleted root, re-filed to that root so the
+        // orphan check below gives it the root's stamp (or, where a live tag
+        // stands at the root's path, re-pointed to it by name); unresolved,
+        // left exactly as it is. A fold's applications arrive after the
+        // retirement (registry order puts `tag` first), so this is what
+        // carries them whichever row a device meets first. Runs BEFORE the
+        // orphan check; the post/block-side dead-parent check still applies.
         if !resolved.isTombstoned, ["post_tag", "block_tag"].contains(resolved.table) {
-            resolved = try repointApplicationUnderDeadDuplicateTag(db, resolved, touched: &touched)
+            resolved = try fileArrivingApplicationUnderDeadTag(db, resolved, touched: &touched)
         }
         // Orphan repair, direction 2: a live child arriving under a
         // locally-dead parent joins the parent's cascade — same stamp, so
@@ -184,9 +186,13 @@ extension SyncEngine {
         }
         // Orphan repair, direction 1 (detection): a cascade parent
         // transitioning live→dead right now fires the local cascade with
-        // the triggers muted — its victims are collected post-batch.
+        // the triggers muted — its victims are collected post-batch. A tag
+        // landing RETIRED (it carries a fold pointer) cascades nothing, so it
+        // has no victims; skipped by its pointer, never by the absence of
+        // rows on its stamp (W3).
         if resolved.isTombstoned,
            ["container", "block", "reading", "tag", "lens"].contains(resolved.table),
+           !Self.carriesFoldPointer(resolved),
            case .text(let stamp) = resolved.columns["deleted_at"] {
             let wasLive = try Bool.fetchOne(
                 db,
@@ -289,6 +295,13 @@ extension SyncEngine {
         }
         try resolved.apply(db)
         noteApplied(resolved, touched: &touched)
+        // W1's third step: the copy a fold just retired is settled at once
+        // (its applications and sub-tags), now that both rows stand here;
+        // the post-batch pass settles it again with its colour.
+        if let foldedCopy {
+            touched.foldedTagIDs.insert(foldedCopy)
+            try settleFoldedTags(db, [foldedCopy], colour: false, touched: &touched)
+        }
         return resolved
     }
 
@@ -360,59 +373,6 @@ extension SyncEngine {
             resolved.columns["deleted_at"] = .text(nowStamp())
         } else {
             resolved.columns["reading_id"] = .text(keeperID)
-        }
-        try enqueueExplicitly(db, table: row.table, rowID: row.rowID)
-        touched.inlineRepairs += 1
-        return resolved
-    }
-
-    /// A live `post_tag`/`block_tag` arriving under a DEAD tag while a
-    /// LIVE tag carries the same path: the §7 tag.path rule's
-    /// arrival-order leg (RUN B B2 row 7). It is filed under the keeper by
-    /// the one dedupe rule (`fileUnderRoot`) — re-pointed when it is the
-    /// smallest live application of the keeper's class on its target, else
-    /// tombstoned keeping its own `tag_id` — and enqueued explicitly. The
-    /// fold and the pure-duplicate repair call the same rule, so the roads'
-    /// rows meet as equals under CAS.
-    ///
-    /// A missing tag row stays a STRAGGLER (SyncSpec §5 tolerance — the
-    /// leg reads only a locally-present dead tag), and a dead tag with NO
-    /// live same-path keeper is an ordinary deletion: the cascade below
-    /// takes the application exactly as ever. PROVISIONAL consequence,
-    /// recorded (QUESTIONS — the run record's draft): a deliberate
-    /// tombstone-then-recreate now also catches a stale offline
-    /// application onto the recreation, because at arrival time the two
-    /// histories are the same picture (dead tag + live same-path keeper) —
-    /// the rescue direction, per the §6 "deleting an edit nobody chose to
-    /// lose" doctrine.
-    private func repointApplicationUnderDeadDuplicateTag(
-        _ db: Database, _ row: SyncRow, touched: inout TouchedRows
-    ) throws -> SyncRow {
-        guard case .text(let tagID) = row.columns["tag_id"],
-              let dead = try Row.fetchOne(
-                  db,
-                  sql: "SELECT path, wing_id FROM tag WHERE id = ? AND deleted_at IS NOT NULL",
-                  arguments: [tagID]),
-              // 13i-a (R-13ia-1): same-(wing, path) is the §7 identity now.
-              let keeperID = try String.fetchOne(
-                  db,
-                  sql: """
-                      SELECT id FROM tag
-                      WHERE path = ? AND wing_id = ? AND deleted_at IS NULL AND id <> ?
-                      ORDER BY id LIMIT 1
-                      """,
-                  arguments: [dead["path"] as String, dead["wing_id"] as String, tagID])
-        else { return row }
-        let targetColumn = Self.applicationTargetColumn(row.table)
-        guard case .text(let targetID) = row.columns[targetColumn] else { return row }
-        var resolved = row
-        let stamp = nowStamp()
-        if try fileUnderRoot(
-            db, table: row.table, targetID: targetID, rootID: keeperID,
-            subjectID: row.rowID, stamp: stamp, touched: &touched) {
-            resolved.columns["tag_id"] = .text(keeperID)
-        } else {
-            resolved.columns["deleted_at"] = .text(stamp)
         }
         try enqueueExplicitly(db, table: row.table, rowID: row.rowID)
         touched.inlineRepairs += 1
@@ -507,9 +467,16 @@ extension SyncEngine {
         }
         for parent in parents {
             guard case .text(let parentID) = row.columns[parent.column] else { continue }
+            // A tag a fold RETIRED (it carries a pointer) cascades nothing:
+            // W2 has already filed an application under its root, and one it
+            // could not resolve (a loop) stays as it is (design F3).
+            let retiredTagsCascadeNothing = parent.table == "tag" ? " AND folded_into IS NULL" : ""
             if let stamp = try String.fetchOne(
                 db,
-                sql: "SELECT deleted_at FROM \(parent.table) WHERE id = ? AND deleted_at IS NOT NULL",
+                sql: """
+                    SELECT deleted_at FROM \(parent.table)
+                    WHERE id = ? AND deleted_at IS NOT NULL\(retiredTagsCascadeNothing)
+                    """,
                 arguments: [parentID]) {
                 return stamp
             }
@@ -533,6 +500,8 @@ extension SyncEngine {
             touched.readingIDs.insert(row.rowID)
         case "setting" where row.rowID == "daily_journal_book":
             touched.dailyDesignationTouched = true
+        case "tag":
+            touched.landedTagIDs.insert(row.rowID)
         case "post_tag":
             if case .text(let tagID) = row.columns["tag_id"] {
                 touched.appliedPostTagTagIDs.insert(tagID)
@@ -598,12 +567,18 @@ extension SyncEngine {
         return resolved
     }
 
-    /// `tag.path` duplicate creation: the copy K ranks first keeps
-    /// (`tagKeeperOutranks` — the earlier-created, ties to the smaller id);
-    /// the duplicate's live applications move onto the keeper by the one
-    /// dedupe rule (`fileUnderRoot`); tombstone the duplicate.
+    /// **W1 — the fold** (`tag.path` duplicate creation; design §5). An
+    /// incoming live tag meets a live local rival at its `(wing_id, path)`:
+    /// the copy K ranks first keeps (`tagKeeperOutranks` — the
+    /// earlier-created, ties to the smaller id), and the other is written
+    /// RETIRED in one write — `deleted_at`, `updated_at` and `folded_into` =
+    /// the keeper — so the cascade trigger takes nothing with it. A local
+    /// duplicate is retired in place and enqueued; an incoming one lands
+    /// retired, enqueued. `retired` names the copy, which `writeResolvedRow`
+    /// settles once both rows stand (its applications move by the one dedupe
+    /// rule, its sub-tags re-parent).
     private func repairTagPathCollision(
-        _ db: Database, _ row: SyncRow, touched: inout TouchedRows
+        _ db: Database, _ row: SyncRow, touched: inout TouchedRows, retired: inout String?
     ) throws -> SyncRow {
         guard case .text(let path) = row.columns["path"] else { return row }
         // 13i-a (R-13ia-1): the vocabulary is PER-WING — the collision is
@@ -625,30 +600,18 @@ extension SyncEngine {
         let incomingKeeps = Self.tagKeeperOutranks(
             TagRank(row), TagRank(id: rivalID, createdAt: rival["created_at"]))
         let (keeperID, duplicateID) = incomingKeeps ? (row.rowID, rivalID) : (rivalID, row.rowID)
-        // Move the duplicate's live applications onto the keeper by the one
-        // dedupe rule.
-        for table in ["post_tag", "block_tag"] {
-            let targetColumn = Self.applicationTargetColumn(table)
-            let applications = try Row.fetchAll(
-                db,
-                sql: "SELECT id, \(targetColumn) AS target FROM \(table) WHERE tag_id = ? AND deleted_at IS NULL",
-                arguments: [duplicateID])
-            for application in applications {
-                _ = try fileUnderRoot(
-                    db, table: table, targetID: application["target"], rootID: keeperID,
-                    subjectID: application["id"], stamp: stamp, touched: &touched)
-            }
-        }
         if keeperID == row.rowID {
             try db.execute(
-                sql: "UPDATE tag SET deleted_at = ?, updated_at = ? WHERE id = ?",
-                arguments: [stamp, stamp, duplicateID])
+                sql: "UPDATE tag SET deleted_at = ?, updated_at = ?, folded_into = ? WHERE id = ?",
+                arguments: [stamp, stamp, keeperID, duplicateID])
             try enqueueExplicitly(db, table: "tag", rowID: duplicateID)
         } else {
             resolved.columns["deleted_at"] = .text(stamp)
             resolved.columns["updated_at"] = .text(stamp)
+            resolved.columns["folded_into"] = .text(keeperID)
             try enqueueExplicitly(db, table: "tag", rowID: resolved.rowID)
         }
+        retired = duplicateID
         touched.inlineRepairs += 1
         return resolved
     }
@@ -742,6 +705,13 @@ extension SyncEngine {
     @discardableResult
     func runPostApplyRepairs(_ db: Database, touched: TouchedRows) throws -> Int {
         var repairs = 0
+        // The tag fold's settle runs FIRST (design §5): every repair below
+        // that reads applications or tags — the wing mend's adoption, the
+        // sample-library dedupe's engagement read, the furniture fold's
+        // rule judgement — must see nothing still filed under a retired copy.
+        var settling = touched
+        try settleBatchTags(db, touched: &settling)
+        repairs += settling.inlineRepairs - touched.inlineRepairs
         let candidateBlocks = touched.blocksWithVariantChanges.union(touched.blockIDs).sorted()
 
         // Orphan repair, direction 1: a parent tombstone applied in this

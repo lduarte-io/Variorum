@@ -35,14 +35,22 @@ extension SyncEngine {
         subjectID: String, stamp: String, touched: inout TouchedRows
     ) throws -> Bool {
         let targetColumn = Self.applicationTargetColumn(table)
+        // A live tag other than the root resolves to itself, so only rows
+        // filed under the root or under a dead tag can be members (and the
+        // subject's own row, whatever it is filed under).
         let local = try Row.fetchAll(
             db,
-            sql: "SELECT id, tag_id FROM \(table) WHERE \(targetColumn) = ? AND deleted_at IS NULL",
-            arguments: [targetID]
+            sql: """
+                SELECT a.id, a.tag_id FROM \(table) a JOIN tag t ON t.id = a.tag_id
+                WHERE a.\(targetColumn) = ? AND a.deleted_at IS NULL
+                  AND (a.tag_id = ? OR a.id = ? OR t.deleted_at IS NOT NULL)
+                """,
+            arguments: [targetID, rootID, subjectID]
         ).map { (id: $0["id"] as String, tagID: $0["tag_id"] as String) }
-        let resolutions = try Queries.resolveTags(db, ids: local.map(\.tagID))
+        let resolutions = try Queries.resolveTags(
+            db, ids: local.map(\.tagID).filter { $0 != rootID })
         let members = local.filter {
-            $0.id == subjectID || resolutions[$0.tagID]?.liveRootID == rootID
+            $0.id == subjectID || $0.tagID == rootID || resolutions[$0.tagID]?.liveRootID == rootID
         }
         let survivor = (members.map(\.id) + [subjectID]).min()!
         for member in members where member.id != survivor {
@@ -59,6 +67,191 @@ extension SyncEngine {
             touched.inlineRepairs += 1
         }
         return survivor == subjectID
+    }
+
+    /// True for a `tag` row a fold RETIRED: dead, with a fold pointer.
+    static func carriesFoldPointer(_ row: SyncRow) -> Bool {
+        guard row.table == "tag", row.isTombstoned else { return false }
+        if case .text = row.columns["folded_into"] { return true }
+        return false
+    }
+
+    /// **W2** (design §5) — an arriving LIVE application whose tag is DEAD
+    /// here, filed as an application of what the tag resolves to:
+    /// - a live root: by the one dedupe rule — re-pointed to the root when it
+    ///   survives, else tombstoned keeping its own `tag_id`; enqueued.
+    /// - a deleted root with a live tag standing at the root's
+    ///   `(wing_id, path)`: re-pointed to that live tag by name, through the
+    ///   one dedupe rule (design D-6 — her delete-then-remake, and a fold made
+    ///   before the pointer existed; PROVISIONAL P-1186-B1b-1).
+    /// - a deleted root otherwise: re-filed to the root, so the orphan check
+    ///   that follows gives it the root's own stamp (it joins the delete's
+    ///   cascade, which the delete's undo finds by `tag_id` and stamp).
+    /// - unresolved (a loop, or past the hop bound): left exactly as it is —
+    ///   nothing moved, nothing stamped (design F3).
+    /// A tag this store does not hold is a straggler, untouched.
+    func fileArrivingApplicationUnderDeadTag(
+        _ db: Database, _ row: SyncRow, touched: inout TouchedRows
+    ) throws -> SyncRow {
+        let targetColumn = Self.applicationTargetColumn(row.table)
+        guard case .text(let tagID) = row.columns["tag_id"],
+              case .text(let targetID) = row.columns[targetColumn],
+              try Bool.fetchOne(
+                  db, sql: "SELECT EXISTS (SELECT 1 FROM tag WHERE id = ? AND deleted_at IS NOT NULL)",
+                  arguments: [tagID]) ?? false
+        else { return row }
+        let rootID: String
+        switch try Queries.resolveTag(db, id: tagID) {
+        case .unresolved:
+            return row
+        case .live(let live):
+            rootID = live
+        case .deleted(let deleted):
+            guard let root = try Row.fetchOne(
+                db, sql: "SELECT path, wing_id FROM tag WHERE id = ?", arguments: [deleted])
+            else { return row }
+            // 13i-a (R-13ia-1): same-(wing, path) is the §7 identity.
+            if let byName = try String.fetchOne(
+                db,
+                sql: """
+                    SELECT id FROM tag
+                    WHERE path = ? AND wing_id = ? AND deleted_at IS NULL AND id <> ?
+                    ORDER BY id LIMIT 1
+                    """,
+                arguments: [root["path"] as String, root["wing_id"] as String, deleted]) {
+                rootID = byName
+            } else {
+                var refiled = row
+                if deleted != tagID {
+                    refiled.columns["tag_id"] = .text(deleted)
+                    try enqueueExplicitly(db, table: row.table, rowID: row.rowID)
+                    touched.inlineRepairs += 1
+                }
+                return refiled
+            }
+        }
+        var resolved = row
+        let stamp = nowStamp()
+        if try fileUnderRoot(
+            db, table: row.table, targetID: targetID, rootID: rootID,
+            subjectID: row.rowID, stamp: stamp, touched: &touched) {
+            resolved.columns["tag_id"] = .text(rootID)
+        } else {
+            resolved.columns["deleted_at"] = .text(stamp)
+        }
+        try enqueueExplicitly(db, table: row.table, rowID: row.rowID)
+        touched.inlineRepairs += 1
+        return resolved
+    }
+
+    /// **THE SETTLE** (design §5) — the one function that moves anything off
+    /// a dead tag. For each dead tag T among `tagIDs`, resolved to its root R:
+    /// - R live: each live application under T moves to R by the one dedupe
+    ///   rule; each live tag whose `parent_id` is T is re-parented to R
+    ///   (`parent_id` only — a stale path is the rename class); and, with
+    ///   `colour`, the class's colour rules run.
+    /// - R deleted: each live application under T is RE-FILED to R and
+    ///   stamped dead with R's own `deleted_at` — it joins the delete's
+    ///   cascade, which the delete's undo finds by `tag_id` and stamp. Sub-tags
+    ///   are left as they are.
+    /// - unresolved: nothing moved, nothing stamped (design F3).
+    /// Idempotent; every write enqueued explicitly; no write touches a tag's
+    /// `updated_at`, so two devices settling the same rows write the same
+    /// bytes. Cost ∝ the tags asked and what is filed under them.
+    func settleFoldedTags(
+        _ db: Database, _ tagIDs: some Sequence<String>, colour: Bool, touched: inout TouchedRows
+    ) throws {
+        var colourRoots: Set<String> = []
+        for tagID in Set(tagIDs).sorted() {
+            guard try Bool.fetchOne(
+                db, sql: "SELECT EXISTS (SELECT 1 FROM tag WHERE id = ? AND deleted_at IS NOT NULL)",
+                arguments: [tagID]) ?? false
+            else { continue }
+            switch try Queries.resolveTag(db, id: tagID) {
+            case .unresolved:
+                continue
+            case .live(let rootID):
+                let stamp = nowStamp()
+                for table in ["post_tag", "block_tag"] {
+                    let targetColumn = Self.applicationTargetColumn(table)
+                    let applications = try Row.fetchAll(
+                        db,
+                        sql: "SELECT id, \(targetColumn) AS target FROM \(table) WHERE tag_id = ? AND deleted_at IS NULL",
+                        arguments: [tagID])
+                    for application in applications {
+                        _ = try fileUnderRoot(
+                            db, table: table, targetID: application["target"], rootID: rootID,
+                            subjectID: application["id"], stamp: stamp, touched: &touched)
+                    }
+                }
+                let children = try String.fetchAll(
+                    db, sql: "SELECT id FROM tag WHERE parent_id = ? AND deleted_at IS NULL",
+                    arguments: [tagID])
+                for child in children {
+                    try db.execute(sql: "UPDATE tag SET parent_id = ? WHERE id = ?", arguments: [rootID, child])
+                    try enqueueExplicitly(db, table: "tag", rowID: child)
+                    touched.inlineRepairs += 1
+                }
+                colourRoots.insert(rootID)
+            case .deleted(let rootID):
+                guard let rootStamp = try String.fetchOne(
+                    db, sql: "SELECT deleted_at FROM tag WHERE id = ?", arguments: [rootID])
+                else { continue }
+                for table in ["post_tag", "block_tag"] {
+                    let applications = try String.fetchAll(
+                        db, sql: "SELECT id FROM \(table) WHERE tag_id = ? AND deleted_at IS NULL",
+                        arguments: [tagID])
+                    for application in applications {
+                        try db.execute(
+                            sql: "UPDATE \(table) SET tag_id = ?, deleted_at = ? WHERE id = ?",
+                            arguments: [rootID, rootStamp, application])
+                        try enqueueExplicitly(db, table: table, rowID: application)
+                        touched.inlineRepairs += 1
+                    }
+                }
+            }
+        }
+        if colour {
+            for rootID in colourRoots.sorted() {
+                try settleClassColour(db, rootID: rootID, touched: &touched)
+            }
+        }
+    }
+
+    /// The colour rules of one live root's class (design §5, "The colour").
+    /// Built in its own deliverable; nothing here yet.
+    func settleClassColour(_ db: Database, rootID: String, touched: inout TouchedRows) throws {}
+
+    /// The settle's post-batch occasions (design §5), all ∝ the batch: every
+    /// `tag` row the batch landed or merged and every copy a fold in it
+    /// retired — each with every row whose fold chain reaches it (a live
+    /// root's members, a deleted root's members) — and the parent of every
+    /// live tag the batch landed under a dead tag. Runs FIRST among the
+    /// post-batch repairs, so the Journal keeper, the wing mend, the
+    /// sample-library dedupe and the furniture fold read settled rows.
+    func settleBatchTags(_ db: Database, touched: inout TouchedRows) throws {
+        var asked = touched.landedTagIDs.union(touched.foldedTagIDs)
+        guard !asked.isEmpty else { return }
+        for landed in touched.landedTagIDs.sorted() {
+            if let parent = try String.fetchOne(
+                db,
+                sql: """
+                    SELECT p.id FROM tag c JOIN tag p ON p.id = c.parent_id
+                    WHERE c.id = ? AND c.deleted_at IS NULL AND p.deleted_at IS NOT NULL
+                    """,
+                arguments: [landed]) {
+                asked.insert(parent)
+            }
+        }
+        var frontier = Array(asked)
+        while let next = frontier.popLast() {
+            let members = try String.fetchAll(
+                db, sql: "SELECT id FROM tag WHERE folded_into = ?", arguments: [next])
+            for member in members where asked.insert(member).inserted {
+                frontier.append(member)
+            }
+        }
+        try settleFoldedTags(db, asked, colour: true, touched: &touched)
     }
 
     /// An arriving LIVE application whose tag is live here: the pure-duplicate
