@@ -1,22 +1,23 @@
 # VX-1321 — the Dec 11 sitting: wave 1's handoffs, the tag design sitting, wave 2's kickoff
 
-**STATUS: OPEN (2026-12-11).** A sitting, not a build: tickets, rulings and kickoff messages only. Worktree `~/dev/variorum-vx-1321`, branch `vx-1321-dec-11-sitting`.
+**STATUS: CLOSED 2026-12-13 at the wave's kickoff, but for her read of three sets of words (the handoff's item 4).** A sitting, not a build: tickets, rulings and kickoff messages only. Worktree `~/dev/variorum-vx-1321`, branch `vx-1321-dec-11-sitting`.
 
 ## FOR A LATER READER
 
-*(Kept current; rewritten at the closeout.)*
+**What it was.** The author's sitting on the five wave 1 handoffs (the dec5 coordinator's, VX-1260, VX-1261, VX-1202, VX-1278), the design sitting for the tag fold and for what a tag's deletion does to what names it, and the composition and kickoff of wave 2. Nothing was built.
 
-**What it is.** The author's sitting on the five wave 1 handoffs (the dec5 coordinator's, VX-1260, VX-1261, VX-1202, VX-1278), the design sitting for the tag fold (VX-1186) and for what a tag's deletion does to what names it (the memo `notes/plans/vx-1278/memo-tag-delete.md`), and the composition and kickoff of wave 2.
+**What it settled.**
 
-**What is settled so far.**
-
-- **One wave.** Wave 2 is the tag fold (VX-1186), Takes & Compare (VX-1170), Wings (VX-1086) and the lanes and tags polish round (VX-1232), run together (R-1321-1). Only the fold touches `Sync/`; Wings' choices are synced settings with no schema event. The `wave 2` label is on all four umbrellas.
-- **The bugs she meets in the app are fixed in this wave** (R-1321-3): the lane "+" flash (VX-1258, raised to High, first in the polish round), the find bar's lost keyboard (VX-1293, in Takes & Compare), the Takes margin-grid landing regression (VX-953, re-seated under Takes & Compare as a confirmed bug, bisect first).
+- **Wave 2 is one wave** (R-1321-1): the tag fold (VX-1186), Takes & Compare (VX-1170), Wings (VX-1086) and the lanes and tags polish round (VX-1232) together; the tag-delete build (VX-1323) when the fold has merged; the harness, part three (VX-1324) after the wave's first merge. Only the fold touches `Sync/`.
+- **The tag design sitting: twelve rulings, R-1186-1 … R-1186-12**, in `notes/plans/vx-1186/design-sitting.md`. 1.7 waits for the fold and for the tag-delete build.
+- **The bugs she meets in the app are in this wave** (R-1321-3): VX-1258 first in the polish round; VX-1293 and VX-953 in Takes & Compare.
 - **The 90-day rule's behaviour stays; its two sentences are corrected** (R-1321-2; VX-1253).
-- **The gate's written list exists:** `notes/KnownFlakes.md` (VX-1311), with VX-499 and VX-1287 on it. Its sentence on who adds a line, and its place for a kept red log, are this session's wording and PROVISIONAL until she has read them.
-- **The design sitting's record is its own file:** `notes/plans/vx-1186/design-sitting.md`.
+- **The gate's written list exists:** `notes/KnownFlakes.md` (VX-1311), named in the three skills. Its sentence on who adds a line, and its place for a kept red log, are this session's wording, PROVISIONAL until she has read them.
+- **Her answers to QUESTIONS #295 and #296** are their addenda; #296 (b) and (f) were never put to her and stay open.
 
-**Still open here.** The design sitting's rounds; where the tag-delete build runs; her read of the words for VX-949, VX-1254 and VX-1253's four tool descriptions; the kickoff messages and the tmux windows.
+**The handoff, with every kickoff message as pasted:** `notes/handoffs/vx-1321-handoff.md`.
+
+**Open, all hers.** Her read of the words for VX-949, VX-1254 and VX-1253's four tool descriptions; #296 (b) and (f); `vx1233-evidence`.
 
 ## SITTING RECORD (her words verbatim)
 
@@ -50,6 +51,22 @@ On the docs pass's handoff: "I'm not sure how to handle some of these issues (th
   - VX-1309 and VX-1303 ride the docs residuals (VX-1300).
 - **R-1321-4 — the Fable limit is not expected to bite.** "wave 1 only stopped because I told it to use fable implementers as well, since I was on the last day of my week. I don't think it'll be an issue this time."
 - **The disk.** "i deleted the symbol cache, was at 33GB." Before that this session removed, at her word on build caches, VX-1151's leftover global build folder and the 26 per-run folders of 2026-12-05 (5.2 GiB), after checking that no kept build folder pointed into them. Kept: `vx1260-evidence` until VX-1258 and VX-1293 close; main's own build folders.
+
+### The design sitting (2026-12-11 to 2026-12-13, by the question tool, three questions a round)
+
+Its record is its own file, `notes/plans/vx-1186/design-sitting.md`: four rounds, R-1186-1 … R-1186-12, each her pick as offered or her own words, with what she said between the rounds. Between rounds 1 and 2: "it's now a new day - it's december 13th at 1am. I still want to move forward with what our plans were".
+
+### What followed from the rulings (this session's acts, each from a ruling)
+
+- VX-1322 filed at her word in round 2 ("maybe file a ticket for that"), then widened in her words and moved to Todo.
+- The tag-delete umbrella VX-1323 minted at R-1186-12, with VX-1277, VX-1294 and VX-1295 moved under it and three members born from the rulings (VX-1326, VX-1327, VX-1328). VX-1325 (the past-folds heal) born under the fold's umbrella.
+- The harness's next run minted as VX-1324 under VX-1216, from R-1321-3's agreed line that it trails the wave; thirteen small test tickets moved under it. Minted without a separate word from her: listed in the handoff for her to overrule.
+
+### The closeout's lines
+
+- Canon: no line changed. `Tools/canon-size`: 129,366 / 150,000. The three skills gained one pointer line each, naming `notes/KnownFlakes.md`.
+- MOBILE PARITY: nothing mobile-visible; the tag-delete build owes the phone a line when it builds (R-1186-7).
+- Rulings reconciled: every ruling here is a ticket, a line in a kickoff message, or the design sitting's record; none was built.
 
 ## Corrections to what the handoffs said
 
