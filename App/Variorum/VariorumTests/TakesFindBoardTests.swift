@@ -1041,15 +1041,16 @@ struct TakesFindBoardTests {
                 // An inactive host does not route a posted click to its pane:
                 // measured alone in the background host, the keyboard never
                 // moves to block 38, while in the active host it always does.
-                // So where the click cannot land, the gate's half is what holds:
-                // her mouse-down reached the app, and the bar did not take the
-                // keyboard after it (A-1170-18).
+                // With the click unlanded the holder proves nothing: the field
+                // (the bar's first ask landed) and a read pane (the ask
+                // misrouted and the gate held) are both legal outcomes, and the
+                // first ask's own late delivery would read as a re-ask. The one
+                // fact here is the gate's input: her mouse-down reached the
+                // app (A-1170-19).
                 #expect(mouseDowns.arrived, """
                     the bar's gate armed: her mouse-down reached the app — none was seen \
                     (an inactive host; the click did not land; the keyboard is \(holder))
                     """)
-                #expect(!fieldHolds(model, window, hosting, fixture.blocks),
-                        "the bar never took the keyboard back from her click — it is \(holder)")
             }
         }
     }
