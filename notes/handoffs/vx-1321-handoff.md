@@ -2,21 +2,36 @@
 
 ## Your checklist
 
-1. **Wave 2 is one wave** (your word: "one wave - yes"). Four efforts start together, two follow:
-   - **Now:** the tag fold (VX-1186) · Takes & Compare (VX-1170) · Wings (VX-1086) · lanes and tags polish, round 2 (VX-1232).
-   - **When the fold has merged:** the tag-delete build (VX-1323), started by the coordinator.
-   - **When the wave's first PR has merged:** the harness, part three (VX-1324), started by the coordinator. Not needed for 1.7.
-   - **Then:** your final look (VX-1286), the server deploy, the notes (VX-1259), 1.7.
+*Current as of 2026-12-13, after the closeout's last check.*
+
+1. **Wave 2 is running, as one wave** (your words: "one wave - yes"; "Start now, I'm away"). Started 2026-12-13 in the Pro's `variorum` tmux session, overnight:
+   - **Running:** `dec11` the stage coordinator (Opus) · `vx-1186` the tag fold · `vx-1170` Takes & Compare · `vx-1086` Wings · `vx-1232` lanes and tags polish, round 2 (Fable orchestrators, Opus implementers and reviewers).
+   - **Queued, started by the coordinator:** the tag-delete build (VX-1323) when the fold has merged; the harness, part three (VX-1324) after the wave's first merge. The harness run is not needed for 1.7.
 2. **The tag design sitting is closed: twelve rulings**, in your words, in `notes/plans/vx-1186/design-sitting.md`. In short: deleting a tag removes the lanes and gatherings that can never match again and lists them in its confirm; a longer rule that still works is never edited and shows the deleted tag's name; a book keeps its rule and says it stopped; a re-made tag is a new tag; the phone does what the Mac does; deleting a tag is yours alone; after a fold everything that named the retired copy follows the survivor; past folds are healed once and not chased; a way back after the session comes later. 1.7 waits for the fold and for the tag-delete build.
 3. **The bugs you meet in the app are in this wave:** the lane "+" flash (VX-1258, first in the polish round), the find bar's lost keyboard (VX-1293) and the Takes landing jump (VX-953, bisect first), both in Takes & Compare.
-4. **Words waiting on you** (nothing lands until you have read them; I bring each before and after in chat):
+4. **Words waiting on your read** (nothing lands before it). The run that brings them to you and lands them is minted and not started: VX-1329.
    - VX-949, the restore runbook's lost-Mac advice: the draft is in `notes/plans/vx-1202-docs-and-comment-pass.md`, "VX-949 — held for her".
    - VX-1254, four places in the AI residuals note, and VX-1253's four tool descriptions: `notes/plans/vx-1202/drafts-for-her.md`.
    - Already agreed for VX-1253: the 90-day behaviour stays, and the two sentences take the draft's wording.
-5. **Three things I wrote or minted that you have not read:** the sentence in `notes/KnownFlakes.md` on who adds a line to the list, and its place for a kept red log; the umbrella for the harness's next run (VX-1324); the fence lines in the kickoff messages below.
-6. **The marker-16 server deploy stays yours alone**, after the fold has merged; the fold adds its column to the undeployed artifact.
-7. **Two of VX-1261's calls I never put to you** (QUESTIONS #296 (b) and (f)): whether its "before" line may stand without a fresh run, and whether an orchestrator may place a file its own subagent's harness refused to write.
-8. **Disk:** 127 GiB free after your symbol-cache delete and the build caches. `vx1233-evidence` (368 MB) is still kept; say the word and it goes.
+5. **Written or landed without your read:**
+   - `notes/KnownFlakes.md`: the sentence on who adds a line to the list, and the place for a kept red log.
+   - The umbrella for the harness's next run (VX-1324), minted from your agreement that the run trails the wave.
+   - The fence lines between efforts in the kickoff messages below.
+   - One OverallModel sentence the docs pass landed under your "Fix all three, OverallModel too": §3's structural-undo paragraph now names the three operations that rewrite takes' text. Before and after: `notes/plans/vx-1202-docs-and-comment-pass.md`, "THE FABLE 5.2 LADDER CLOSES".
+6. **Minted after the closeout, at your word:** VX-1329 (the docs words' run) · VX-1330 (a Variorum wiki at stargazing.tech, with the field guide made smaller; your design sitting first) · VX-1331 (the wing-delete confirm says nothing about the wing's Trash; under the Wings umbrella, and the Wings session, already running, has not been told) · VX-1332 (the skills take what wave 1 settled about gates; under the harness's next run).
+7. **QUESTIONS #295 and #296 are answered in full.**
+8. **Disk:** 128 GiB free. `vx1233-evidence` (368 MB) is still kept; say the word and it goes.
+
+## Before 1.7 (read from the board, 2026-12-13)
+
+- **Being built now:** the tag fold (VX-1186), Takes & Compare (VX-1170), Wings (VX-1086), lanes and tags polish (VX-1232).
+- **Built next, started by the coordinator:** the tag-delete build (VX-1323), after the fold.
+- **Not started, and no session owns them yet:** the docs words (VX-1329; needs your read first) and the 1.7 notes (VX-1259: one line claims a fix that was never needed, and the draft is refreshed).
+- **Carrying the `1.7` label with no run behind them:** VX-687 (Write's take panel swallows ⌘K; seen once, never traced; it waits for your final look) and VX-1287 (a test that failed once in a whole run; on the flake list).
+- **Yours:** the final look on the Debug build (VX-1286, which gathers each run's look items, with VX-687 and the glide speed VX-1219); the server deploy for the lanes, tag colour and fold columns; the word to release.
+- **At the wave's end:** the coordinator's whole-Mac run on main with the test app in front, and its handoff.
+- **The deploy and the release go together.** Once the server carries the new columns, the published 1.6 visibly refuses to sync until it is updated, on every Mac that runs it and on the phone. So the deploy, the 1.7 release and the phone's refreshed build belong in one window.
+- **Not needed for 1.7:** the harness, part three (VX-1324); the wiki (VX-1330); the view of everything that references a tag (VX-1322); Put back for a deleted tag (VX-238).
 
 ## What changed on the board
 
@@ -132,4 +147,8 @@ Tickets filed:
 - [ ] VX-1324 (Medium, Umbrella, Todo): the test harness, part three.
 - [ ] VX-1322 (Low, Improvement, Todo): click one tag and see everything that references it, with an easy way to remove it from all of them.
 - [ ] VX-1328 (Low, Improvement, Todo, 1.7, Docs): MCPSpec — no AI road deletes a tag.
+- [ ] VX-1329 (Medium, Umbrella, Todo, 1.7, Docs): Run — the docs pass's held words.
+- [ ] VX-1330 (Medium, Feature, Todo, Docs): a Variorum wiki at stargazing.tech, with the field guide made smaller.
+- [ ] VX-1331 (Low, Improvement, Todo, Wording): Delete Wing's confirm says nothing about the wing's Trash.
+- [ ] VX-1332 (Low, Improvement, Todo, Docs): the skills take what wave 1 settled about gates.
 - [x] VX-1321 (High, Task): this sitting.
