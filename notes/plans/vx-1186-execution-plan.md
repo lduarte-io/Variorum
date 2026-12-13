@@ -218,7 +218,7 @@ One Opus reader (xhigh, no framing beyond the design's own section 13) read the 
 
 *The implementer's working record (`opus-implementer`, xhigh). Opened before any code. QUIET was ON at hand-off: no build or test is started until the orchestrator lifts it.*
 
-**LIVE STATUS** (REVERTS STARTING — deliverable 6, one at a time, each on the committed tree `17aaa7278`: K in `Sync/Repairs.swift`, then D in `Sync/SyncEngine.swift`, then H in `Sync/SyncEngine.swift`; each restored by `git restore --staged --worktree <file>` and checked by an empty `git diff` before the next. A successor finding `git diff` non-empty on either file restores it the same way.)
+**LIVE STATUS** (no revert is in flight: deliverable 6's three reverts ran one at a time on the committed tree and each was restored by `git restore --staged --worktree`, `git diff` empty after each)
 
 | # | Deliverable | Status |
 |---|---|---|
@@ -228,7 +228,7 @@ One Opus reader (xhigh, no framing beyond the design's own section 13) read the 
 | 3 | The oracle's I6 and I7 in `TagPathFoldSoakTests`, held as they show on the default seeds | DONE (`c625ff0fa`) — default run 27 seeds: I6 RED ×14, I7 green, I1–I5 exactly session 3a's; held, 1 test passed with 4 known issues |
 | 4 | K, D and H in one commit; the Journal keeper's doc corrected; the pins | DONE (`97153342d`) — the nine suites it touches: 58 tests passed, 10 known issues (`TagPathFoldTermsTests` 6, batch 2's; the R4 arm of the new keeper pin 4, batch 1b's). **The soak is NOT re-baselined in this commit: it fails on this tree until deliverable 5 records its map** |
 | 5 | The randomized test's map, default seeds and seeds 1–1000, beside session 3a's (I3 green; I4 red on exactly 581, 862, 921) | DONE (`17aaa7278`) — **the map EQUALS session 3a's prototype-tree map**: seeds 1–1000 I1 · I2 · I3 green, I4 red on exactly 581, 862, 921, I5 red ×78 (3a: ×78); I6 red ×496, I7 green; `knownRed` re-baselined; the default run passes with 3 known issues |
-| 6 | Red-on-old by behavioural revert: K, D, H separately | IN-PROGRESS — the reverts are announced above and run in order |
+| 6 | Red-on-old by behavioural revert: K, D, H separately | DONE (this commit, "deliverable 6 — red-on-old") — each RED reverted, GREEN restored (below) |
 | 7 | The whole core package (`--skip PurgeSweepTeardownTests`, then that suite alone) | NOT-STARTED |
 | 8 | `build-for-testing` for `Variorum` and `VariorumMobile`; the hosted suites OWED by type name | NOT-STARTED |
 
@@ -272,6 +272,18 @@ The tree: deliverables 1–4 (the schema, the resolver, the oracle, K + D + H; n
 | This tree, the default run (27 seeds, 4.0 s) | green | green | green | RED ×3: 581, 862, 921 | RED ×1: 4 | RED ×14: 1, 2, 4, 6, 7, 8, 11, 12, 13, 438, 581, 829, 862, 921 | green |
 
 **The map equals the known answer** on I1–I4 seed for seed, and on I5's count; no STOP. Coverage over 1–1000: folds 1,271 · stranding splits 1,257 · delete-then-remints 708 · rejects 366 · asked I3 1,741 · I4 1,704 · I5 420 · I6 1,135 · I7 1,000 (3a's: 1,260 folds · 1,207 splits · 711 remints · 385 rejects on today's tree — the scripts are the same; the sync steps land differently once the keeper and drain change). The I4 reds are the roads 3a traced on this tree (862 R2, 581 and 921 R4); not re-traced here. **Re-baselined** (`TagFoldSoakRun.knownRed`): I3's entry leaves (482 and 570 green — H closes R1); I4 = {581, 862, 921}; I6 unchanged on the default seeds; I7 has no entry (green); I5 stays armed whole (it still reds on seed 4). The file's header and the I3/I4 road strings now say what this tree shows. Held form: 1 test passed with 3 known issues.
+
+##### Deliverable 6 — red-on-old by behavioural revert, one mechanism at a time
+
+Each on the committed tree (`17aaa7278`, record `2d436c212` announcing them), applied as an edit, built, run (`SyncRepairTests`, `TagPathDrainConvergenceTests`, `TheDrainOrderTests`, `LanesTagColorSyncTests`, and for H also `JournalDrainOrderTests`; then the soak's default run), restored by `git restore --staged --worktree <file>`, `git diff` empty after each. Green on the restored tree is deliverable 4's run and deliverable 5's held default run.
+
+| Reverted | The revert | RED with it reverted |
+|---|---|---|
+| **K** | `repairTagPathCollision` keeps `row.rowID < rivalID` again (D and H left in) | `SyncRepairTests.duplicateTagPathsKeepTheEarlierCreated(earlierCopyHasTheSmallerID: false)` — on B the incoming earlier copy no longer keeps (B's own copy stands, A's dies), and on both devices the one live `ideas` is not the earlier-created copy: 5 issues. The soak's held map breaks: I3 red on 862, I4 red on 2, 438, 829 beyond the map |
+| **D** | `precedesInDrain` drops its `tag` branch (ascending id inside `tag`; K and H left in) | `TheDrainOrderTests.insideTagTheDrainIsTheKeepersRank` (11 issues); `TagPathDrainConvergenceTests.aStrandedApplicationReachesTheKeeperWhenTheRetirementArrivesThroughTheFeed(olderCopyHasTheSmallerID: false)` (the stranded application dies — session 2's arm); `…aDeleteThenRecreateInOnePushLeavesTheRecreationLiveAndWornEverywhere(recreationHasTheSmallerID: true)` (the recreation retired — E9); `…aRejectedDeleteHoldsTheRecreationBehindIt`, `TheDrainOrderTests.aRejectedTagDeleteEndsTheIterationBeforeItsRecreation` and `…aDeferredTagDeleteHoldsItsRecreationUntilTheNextRound` (with the recreation the smaller id, it no longer FOLLOWS the delete, so H's predicate finds nothing to hold). The soak: I3 red on 16, 17 and I4 on 7 — exactly session 3a's tree-2 first reds |
+| **H** | `tagDeletesHeldInDrain` answers empty (no cut, no hold; K and D left in) | `TheDrainOrderTests.aTagDeleteThatASamePathTagFollowsIsHeldAndEndsAChunk`, `…aRejectedTagDeleteEndsTheIterationBeforeItsRecreation`, `…aDeferredTagDeleteHoldsItsRecreationUntilTheNextRound`, `TagPathDrainConvergenceTests.aRejectedDeleteHoldsTheRecreationBehindIt`. The soak: I3 red on exactly 482 and 570 — R1 reopens |
+
+Logs: `.build/vx1186-b1a/rev-{k,d,h}.log` and `rev-{k,d,h}-soak.log` (local, gitignored).
 
 - **Pins changed on purpose:** `LanesTagColorMigrationTests.aMigratedStoreGainsBothColumnsNullAndNothingElseMoves` now migrates to `v1_39` only (v1_40 moves the tag table's machinery on purpose and has its own pins); `…aFreshStoreAndAMigratedStoreAgree` expects `folded_into` after `color`; `LanesTagColorArtifactTests` — the guard's `folded_here` test, the third `alter`, and the client's added set `{reading.lanes, tag.color, tag.folded_into}` (computed from the migrator, never listed by hand); `theTransactionIsTheTwoColumnsThenTheMarkerAndNothingElse` renamed `theTransactionIsTheColumnsThenTheMarkerAndNothingElse`; `SyncSchemaTests.theLanesAndTagColourColumnsTakeTheirRuledSides` — `folded_into` in `tag`'s plain set.
 
