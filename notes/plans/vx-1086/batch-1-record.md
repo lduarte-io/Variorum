@@ -15,12 +15,12 @@ Read before code (in this session's own context): CLAUDE.md and its loaded canon
 | 2 | VX-1133 — a dangling-wing book's bulk tagging and outflow: trace, pins red-on-old, fix, pins green | DONE (this commit) — FIXED, pin `DanglingWingBulkTaggingTests` |
 | 3 | The dangling-wing class sweep table | TABLE DONE (`6c53a3ceb`); ADJUDICATED (the plan's §9, `abcc1ec42`): TAKE C1–C7, C9 (the name guard), O1 (`ruleMatchSQL`'s wing predicate and its bound argument only), O2 (`livingBooks`); C8 NOT built (P-1086-B1-1) but owes one visibility pin; the write-side stamps not taken |
 | 3a | C8 — the visibility pin (P-1086-B1-1) | PIN WRITTEN, GREEN on the current tree (`DanglingWingShelfVisibilityTests`) — as the ruling requires |
-| 3b | C1 · C2 — the shelf doors (`writeReadingShelf`, `shelfMates`; with C1, its wire read-back `Queries.resolvedShelf`) | WRITTEN, PENDING compile + green run + per-row revert (QUEUED under QUIET) |
-| 3c | C3 — `filterAssociation` | WRITTEN, PENDING (QUEUED under QUIET) |
-| 3d | C4 · C5 — the copies' tags (`liveTagIDs(of:inWing:)`, `copyLiveTags`) | WRITTEN, PENDING (QUEUED under QUIET) |
-| 3e | C6 · C7 — the starred gathering's seed, the tour's landmarks | WRITTEN, PENDING (QUEUED under QUIET) |
-| 3f | C9 — the book name guard reads its wing as the effective wing | WRITTEN, PENDING (QUEUED under QUIET) |
-| 3g | O1 · O2 — the rule read's wing predicate, the living books by the note's effective wing | WRITTEN, PENDING (QUEUED under QUIET) — `ruleMatchSQL`'s signature UNCHANGED (two lines: the predicate and its bound argument) |
+| 3b | C1 · C2 — the shelf doors (`writeReadingShelf`, `shelfMates`; with C1, its wire read-back `Queries.resolvedShelf`, ACCEPTED at the quiet seam) | FIXED — `DanglingWingShelfDoorsTests`, reverts red (§8) |
+| 3c | C3 — `filterAssociation` | FIXED — `DanglingWingFilterAssociationTests` |
+| 3d | C4 · C5 — the copies' tags (`liveTagIDs(of:inWing:)`, `copyLiveTags`) | FIXED — `DanglingWingCopyTagsTests` |
+| 3e | C6 · C7 — the starred gathering's seed, the tour's landmarks | FIXED — `DanglingWingSeedLookupTests` |
+| 3f | C9 — the book name guard reads its wing as the effective wing | FIXED — `DanglingWingNameGuardTests` |
+| 3g | O1 · O2 — the rule read's wing predicate, the living books by the note's effective wing | FIXED — `DanglingWingRuleReadTests`; `ruleMatchSQL`'s signature UNCHANGED (two lines) |
 | 4 | VX-1188 — the Timeline's three non-library views list every wing | WRITTEN under QUIET (core change, caller, core pin, hosted pin), PENDING compile + core run + revert + benchmark (QUEUED); hosted pin OWED |
 | 5 | VX-1222 — the Open list keeps a renamed wing's old name | WRITTEN under QUIET (the draw reads the tracked model; hosted pin), PENDING compile (QUEUED); hosted pin OWED; the neighbouring note-row read RETURNED (same shape after a move not made in this window) |
 | 6 | Close: `swift build`, touched suites, the core package whole, `build-for-testing` (Mac), the phone scheme if a shared file changed | QUEUED under QUIET — see the queue below |
@@ -275,3 +275,20 @@ Each is a minimal hunk: the comparison and its bound argument, nothing restructu
 | O1 | `ruleMatchSQL`: `c.wing_id = ?` with `[wingID]` | the four `DanglingWingRuleReadTests` collect/assemble pins |
 | O2 | `livingBooks`: `wing_id = ?` with `[wingID]` | `aHomeLivingBookCollectsAGoneWingsNote`, `aGoneWingsLivingBookCollectsAHomeNote` |
 | VX-1188 | `timelinePage`: `if let wingID, false {` | `eachStampLensPagesOneWing`, `theKeysetSeekPagesAcrossOtherWingsRows` |
+
+**The reverts' results (every one run; every file restored, `git diff` clean after each):**
+- C1 → `herDoorPutsItOnAHomeShelf` and `theWiresActLandsReadsBackAndUndoes` RED.
+- C1 read-back → `theWiresActLandsReadsBackAndUndoes` RED (2 issues: the read-back and the take-off), `herDoorPutsItOnAHomeShelf` green.
+- C2 → `aDropBeforeAHomeBookLandsThere` and `sendToTopPutsItFirstAmongHomesBooks` RED.
+- C3 → `theOutflowIsTheAssociation` RED.
+- C4 → `duplicateWithTagsKeepsThem`, `theWiresDuplicateListsThem` and `aPromotedVersionWearsThem` RED; the C5 pins green.
+- C5 → `theOwnForkKeepsThem` and `aCopyIntoABookKeepsThem` RED; the C4 pins green.
+- C6 → `theStarredGatheringIsFoundNotMintedTwice` RED.
+- C7 → `theToursLandmarksAreFoundInHome` RED.
+- C9 → `herGuardCountsHomesNames` and `theWiresDuplicateBookCountsHomesNames` RED.
+- O1 → all four collect/assemble pins RED.
+- O2 → the two living-book pins RED, the two gathering pins green (each row pinned on its own).
+- VX-1188 → both `TimelineWingScopeTests` pins RED.
+- The holds stayed green throughout: `anotherLiveWingsShelfStillRefuses`, `aLiveWingsNoteIsUnchanged`, `aLiveWingsNamesStayItsOwn`, `liveWingsAreUnchanged`.
+
+Every adjudicated row is **FIXED**, its pin verified red-on-old by behavioural revert.
