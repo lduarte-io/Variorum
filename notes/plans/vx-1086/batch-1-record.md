@@ -21,7 +21,7 @@ Read before code (in this session's own context): CLAUDE.md and its loaded canon
 | 3e | C6 · C7 — the starred gathering's seed, the tour's landmarks | FIXED — `DanglingWingSeedLookupTests` |
 | 3f | C9 — the book name guard reads its wing as the effective wing | FIXED — `DanglingWingNameGuardTests` |
 | 3g | O1 · O2 — the rule read's wing predicate, the living books by the note's effective wing | FIXED — `DanglingWingRuleReadTests`; `ruleMatchSQL`'s signature UNCHANGED (two lines) |
-| 4 | VX-1188 — the Timeline's three non-library views list every wing | WRITTEN under QUIET (core change, caller, core pin, hosted pin), PENDING compile + core run + revert + benchmark (QUEUED); hosted pin OWED |
+| 4 | VX-1188 — the Timeline's three non-library views list every wing | FIXED — core pin `TimelineWingScopeTests` (revert red, §8); benchmark green with numbers (§8); hosted pin `TimelineWingScopeHostedTests` OWED |
 | 5 | VX-1222 — the Open list keeps a renamed wing's old name | WRITTEN under QUIET (the draw reads the tracked model; hosted pin), PENDING compile (QUEUED); hosted pin OWED; the neighbouring note-row read RETURNED (same shape after a move not made in this window) |
 | 6 | Close: `swift build`, touched suites, the core package whole, `build-for-testing` (Mac), the phone scheme if a shared file changed | QUEUED under QUIET — see the queue below |
 
@@ -299,3 +299,6 @@ Every adjudicated row is **FIXED**, its pin verified red-on-old by behavioural r
   - `PoolTuckTests.eachGatheringsLetterHolds` — a gathering "in another wing" was expected to tuck nothing in Home.
   - A pointer naming no wing row is the dangling state. It now reads as Home's (her ruling, "It reads as Home's, everywhere"), so the note stays and the gathering tucks.
 - **JUSTIFIED EDITS (two pins, intent kept):** each now points at a LIVE wing it creates (`ops.createWing(name: "Other")`), with a comment saying why. The boundaries they guard — another live wing's note leaves a Home gathering; another live wing's gathering tucks nothing in Home — are unchanged and green. Run with `RuleWingScopingTests`: "Test run with 21 tests in 3 suites passed after 0.266 seconds".
+
+- **`PerfBenchmarkTests.timelinePageIsFlatOrUnderBudgetInCorpusSize`** (VX-942's numbers; the store-wide form, which is unchanged): "P1 timelinePage(50, keyset), 1k vs 10k corpus — small: 0.543ms, big: 0.916ms (1.69×) — larger allowance RATIO ×3.0 at 1.630ms · paired ×1.70 over 20 pairs" — PASSED.
+- **The core package whole** (`SWT_EXPERIMENTAL_MAXIMUM_PARALLELIZATION_WIDTH=24 swift test`, after the justified edits): "Test run with 4605 tests in 643 suites passed after 131.608 seconds with 15 known issues." Beside it: "Test run with 925 tests in 159 suites passed after 25.192 seconds." Exit 0.
