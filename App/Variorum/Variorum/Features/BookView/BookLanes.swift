@@ -264,11 +264,8 @@ nonisolated enum BookLanesCopy {
     static func addedFamily(count: Int, family: String) -> String {
         "Added \(count) \(count == 1 ? "lane" : "lanes"), one for each tag under #\(family)."
     }
-    /// New Gathering's quick path chip and its line.
+    /// New Gathering's quick path chip.
     static func quickPathChip(on: Bool) -> String { on ? "a lane for each tag: on" : "a lane for each tag: off" }
-    static func quickPathLine(_ names: [String]) -> String {
-        names.joined(separator: " \u{B7} ") + " \u{2014} in the order picked"
-    }
     /// The "also:" mark's hover — why the note files where it does.
     static let alsoHelp = "This note also matches these lanes \u{2014} it files under the first one in lane order"
 }

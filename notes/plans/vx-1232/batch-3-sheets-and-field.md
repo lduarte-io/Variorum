@@ -11,8 +11,8 @@
 | 0 | Required reading (CLAUDE.md and its canon; the plan's KICKOFF, ROSTER rows, BINDING PRINCIPLES, ARCHITECT'S RULINGS incl. A-1232-7's answers, FENCE, TRAPS, this brief; SessionResiliencyProtocol; SurfaceContracts "The Bookcase and books" and "The app"; OperationContracts in full; the dec-5 sitting's THE LOOK 11 and 13 and R-1233-18; INV-1225 whole; VX-1151's BATCH 5b; batch 2's record) | DONE |
 | 1 | This record, LIVE STATUS first | DONE (`3c3c964b5`) |
 | 2a | VX-1274 + VX-1275 part A — the one reorder component (`Core/Views/ReorderLineList.swift`: its token, its pure rule `ReorderGaps`, its state, its DEBUG oracle `ReorderLineProbe`), the token's declared type, `DragTitleChip`'s `voiced`, the lanes' pure moves forwarded to the one rule, `GatheringLaneEdits.arranged`, the mint model's lane order, the two sheets' names for the oracle and their menu declarations, the registry walk's two lines; the pins `LaneReorderTests`, `NewGatheringLanesListTests` | WRITTEN, NOT COMPILED (`abb0280b1`) |
-| 2b | VX-1274 part B — Gathering Settings' Lanes rows on the component, their right-click twins (Move Up / Move Down); the retired `book-lane:` string payload | WRITTEN, NOT COMPILED (this commit) |
-| 3 | VX-1275 part B — New Gathering lists its lanes on the component (PROVISIONAL `P-1232-B3-1`) | WRITTEN, NOT COMPILED — the commit after |
+| 2b | VX-1274 part B — Gathering Settings' Lanes rows on the component, their right-click twins (Move Up / Move Down); the retired `book-lane:` string payload | WRITTEN, NOT COMPILED (`027d1b662`) |
+| 3 | VX-1275 part B — New Gathering lists its lanes on the component (PROVISIONAL `P-1232-B3-1`); the retired one-line sentence; the registry's comments for the new renderers | WRITTEN, NOT COMPILED (this commit) |
 | 4 | VX-1225 — the match list over the page: the masthead, the field's transition, the book card's host; the sweep | NOT-STARTED |
 | 5 | Headless builds — fixed `DerivedData/vx1232-b3`, old `DerivedData/vx1232-b3-old` | HELD (builds not free) |
 | 6 | The WINDOW PLAN and the walk checklist, then READY | NOT-STARTED |
