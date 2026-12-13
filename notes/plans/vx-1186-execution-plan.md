@@ -218,7 +218,7 @@ One Opus reader (xhigh, no framing beyond the design's own section 13) read the 
 
 *The implementer's working record (`opus-implementer`, xhigh). Opened before any code. QUIET was ON at hand-off: no build or test is started until the orchestrator lifts it.*
 
-**LIVE STATUS** (no revert is in flight)
+**LIVE STATUS** (REVERTS STARTING — deliverable 6, one at a time, each on the committed tree `17aaa7278`: K in `Sync/Repairs.swift`, then D in `Sync/SyncEngine.swift`, then H in `Sync/SyncEngine.swift`; each restored by `git restore --staged --worktree <file>` and checked by an empty `git diff` before the next. A successor finding `git diff` non-empty on either file restores it the same way.)
 
 | # | Deliverable | Status |
 |---|---|---|
@@ -227,8 +227,8 @@ One Opus reader (xhigh, no framing beyond the design's own section 13) read the 
 | 2 | The resolver (`Queries/`), three answers, batch form, pins | DONE (`a8ff3cc15`) — `TagFoldResolutionTests` 9 tests green |
 | 3 | The oracle's I6 and I7 in `TagPathFoldSoakTests`, held as they show on the default seeds | DONE (`c625ff0fa`) — default run 27 seeds: I6 RED ×14, I7 green, I1–I5 exactly session 3a's; held, 1 test passed with 4 known issues |
 | 4 | K, D and H in one commit; the Journal keeper's doc corrected; the pins | DONE (`97153342d`) — the nine suites it touches: 58 tests passed, 10 known issues (`TagPathFoldTermsTests` 6, batch 2's; the R4 arm of the new keeper pin 4, batch 1b's). **The soak is NOT re-baselined in this commit: it fails on this tree until deliverable 5 records its map** |
-| 5 | The randomized test's map, default seeds and seeds 1–1000, beside session 3a's (I3 green; I4 red on exactly 581, 862, 921) | DONE (this commit, "deliverable 5 — the map") — **the map EQUALS session 3a's prototype-tree map**: seeds 1–1000 I1 · I2 · I3 green, I4 red on exactly 581, 862, 921, I5 red ×78 (3a: ×78); I6 red ×496, I7 green; `knownRed` re-baselined; the default run passes with 3 known issues |
-| 6 | Red-on-old by behavioural revert: K, D, H separately | NOT-STARTED |
+| 5 | The randomized test's map, default seeds and seeds 1–1000, beside session 3a's (I3 green; I4 red on exactly 581, 862, 921) | DONE (`17aaa7278`) — **the map EQUALS session 3a's prototype-tree map**: seeds 1–1000 I1 · I2 · I3 green, I4 red on exactly 581, 862, 921, I5 red ×78 (3a: ×78); I6 red ×496, I7 green; `knownRed` re-baselined; the default run passes with 3 known issues |
+| 6 | Red-on-old by behavioural revert: K, D, H separately | IN-PROGRESS — the reverts are announced above and run in order |
 | 7 | The whole core package (`--skip PurgeSweepTeardownTests`, then that suite alone) | NOT-STARTED |
 | 8 | `build-for-testing` for `Variorum` and `VariorumMobile`; the hosted suites OWED by type name | NOT-STARTED |
 
