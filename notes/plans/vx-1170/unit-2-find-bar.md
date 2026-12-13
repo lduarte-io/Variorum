@@ -1,6 +1,6 @@
 # VX-1170 UNIT 2 — the find bar keeps the keyboard (VX-1293)
 
-**NOT DONE (first line, kept current):** pieces 0–3 DONE; piece 4's pins and fix are WRITTEN and pushed (`e9d3fecac`, `d93733151`) but NOT compiled, built or run (the coordinator's quiet order); the products, the window and piece 5 are PENDING; the walk will NOT be run in this session (context) — its rows are written below; road (d)'s copy check is a probe artifact (not shown); why SwiftUI's focus item resolves into a read pane is shown only to the level of the calls it makes. Pieces 4–5 wait for the architect's ruling.
+**NOT DONE (first line, kept current):** pieces 0–3 DONE; piece 4's pins and fix are BUILT (both products whole) but NOT run — the window and piece 5 are PENDING; the walk will NOT be run in this session (context) — its rows are written below; road (d)'s copy check is a probe artifact (not shown); why SwiftUI's focus item resolves into a read pane is shown only to the level of the calls it makes. Pieces 4–5 wait for the architect's ruling.
 
 The brief is `notes/plans/vx-1170-takes-compare-follow-ups.md`, UNIT 2 BRIEF (pieces 0–5). S-1…S-5, A-1170-3, A-1170-10, ENVIRONMENT TRAPS bind. Evidence classes on every claim: **MEASURED** (a named run or log) · **TRACED** (code or history, read by me) · **READING** (not yet shown) · **PENDING** (a window owes it).
 
@@ -17,7 +17,7 @@ The brief is `notes/plans/vx-1170-takes-compare-follow-ups.md`, UNIT 2 BRIEF (pi
 | 1 | The red, plainly: the two VX-1293 wraps removed in a throwaway edit, built (rides the tip's product) | DONE — RED on the tip: T1–T3 each failing the forced test plainly ×5, ST once (below); the edit restored, its diff `probes/u2-unwrap.diff.txt` |
 | 2 | The roads measured (probe, active host) | DONE — PIECE 2, READ below |
 | 3 | PROPOSAL | DONE — road (a), below; waiting for the ruling |
-| 4 | After the ruling (A-1170-17): the fix, its pins, the window, the walk | IN PROGRESS — pins `e9d3fecac`, fix `d93733151` (both pushed, NOT YET COMPILED — the coordinator's quiet order holds every build); the FIX and REVERT products and the window PENDING; the walk NOT to be run by me (context) — its rows below |
+| 4 | After the ruling (A-1170-17): the fix, its pins, the window, the walk | IN PROGRESS — pins `e9d3fecac`, fix `d93733151`, the pins' isolation tidy `09895340a`; BOTH PRODUCTS BUILT; READY for the window; the walk NOT to be run by me (context) — its rows below |
 | 5 | The gate's sentence (known-issue counts before and after) | NOT STARTED |
 
 ## THE PRODUCTS (headless, one at a time; runner `probes/u2-build.zsh.txt`; the probe `probes/ZZVX1293ProbeTests.swift.txt` in each)
@@ -154,7 +154,7 @@ Unmodified and green: `TakesFindBoardTests`' other tests, `PaneFindFaceTests`, `
 
 **THE REVERT — named before it starts:** ONE throwaway product `vx1170-u2-revert`, built from `d93733151` with a DEBUG-only knob added at the top of `askAgainIfTheRequestDidNotLand()` — `VX1293_REVERT=reask` returns at once (the one more ask removed: the pre-fix bar), `VX1293_REVERT=gate` ignores `clicks.arrived` (the ask made over her click); unset, the fix — so one product shows both reds. The edit in `App/Variorum/Variorum/Features/Takes/TakesFindBar.swift` only, uncommitted, kept as `probes/u2-revert.diff.txt`; restored with `git restore --staged --worktree` and `git diff` checked empty.
 
-**The products (after the quiet order lifts; headless, one at a time, fresh folders, NO probe file in either):** `vx1170-u2-fix` (`d93733151`) · `vx1170-u2-revert` (`d93733151` + the knob above). Both PENDING.
+**The products (headless, one at a time, fresh folders, NO probe file in either; runner `probes/u2-build-noprobe.zsh.txt`):** `vx1170-u2-fix` — code `09895340a` (the fix `d93733151` + the pins' one-line isolation tidy); TEST BUILD SUCCEEDED 08:47:03 → ~08:53 (one Swift 6 isolation WARNING in `TakesFindBoardTests.swift:910` — `barCheckSeconds` marked `nonisolated` read the bar's main-actor constant — fixed in `09895340a` and rebuilt incrementally, 08:53 → 08:55, no warning or error in the touched files). `vx1170-u2-revert` — `09895340a` + the knob (`probes/u2-revert.diff.txt`); TEST BUILD SUCCEEDED 08:55:32 → 09:02:48 (the load 26–54 beside another effort's builds); its build saw exactly the knob's diff (`TakesFindBar.swift`, 7 insertions, 1 deletion); RESTORED at 09:03 (`git restore --staged --worktree`, `git diff` empty). Both about 3.3 GB.
 
 ## WINDOW PLAN — piece 4 (every leg RUNS a prebuilt product; runner `probes/u2-leg.zsh.txt` with its window folder; knobs passed through the environment, never the runner's comma list)
 
