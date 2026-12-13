@@ -98,6 +98,10 @@ struct TagInlineField: View {
                     }
                     .background(tokens.card, in: RoundedRectangle(cornerRadius: 7))
                     .overlay(RoundedRectangle(cornerRadius: 7).stroke(tokens.line, lineWidth: 1))
+                    #if DEBUG
+                    // Inside the offset, so the frame is where the list draws.
+                    .modifier(TagMatchListRecorder())
+                    #endif
                     .offset(y: suggestionsAbove ? -26 : 26)
                     // P-8 (R-13u4-5's sweep, 13u4 UNIT S3): a `fixedSize` chrome label
                     // states its own line policy, so its IDEAL width can never be a
@@ -120,3 +124,32 @@ struct TagInlineField: View {
         onApply(trimmed)
     }
 }
+
+#if DEBUG
+/// **WHERE THE MATCH LIST DRAWS, AS A TEST ORACLE** (VX-1225): the open
+/// field's list of matching tags, its frame in the window's SwiftUI space
+/// (`.global`), keyed by the probe scope its host set (`debugProbeScope`). A
+/// pin reads the window's pixels inside the list's lower rows against the
+/// same place with no list, to say whether the list is drawn over the page.
+@MainActor
+enum TagMatchListProbe {
+    private(set) static var frames: [String: CGRect] = [:]
+
+    static func frame(_ scope: String) -> CGRect? { frames[scope] }
+    static func record(_ scope: String, _ frame: CGRect) { frames[scope] = frame }
+    static func withdraw(_ scope: String) { frames[scope] = nil }
+    static func forgetAll() { frames = [:] }
+}
+
+private struct TagMatchListRecorder: ViewModifier {
+    @Environment(\.debugProbeScope) private var scope
+
+    func body(content: Content) -> some View {
+        content
+            .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: {
+                TagMatchListProbe.record(scope, $0)
+            }
+            .onDisappear { TagMatchListProbe.withdraw(scope) }
+    }
+}
+#endif

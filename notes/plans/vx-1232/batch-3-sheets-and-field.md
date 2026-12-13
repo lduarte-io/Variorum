@@ -12,8 +12,11 @@
 | 1 | This record, LIVE STATUS first | DONE (`3c3c964b5`) |
 | 2a | VX-1274 + VX-1275 part A — the one reorder component (`Core/Views/ReorderLineList.swift`: its token, its pure rule `ReorderGaps`, its state, its DEBUG oracle `ReorderLineProbe`), the token's declared type, `DragTitleChip`'s `voiced`, the lanes' pure moves forwarded to the one rule, `GatheringLaneEdits.arranged`, the mint model's lane order, the two sheets' names for the oracle and their menu declarations, the registry walk's two lines; the pins `LaneReorderTests`, `NewGatheringLanesListTests` | WRITTEN, NOT COMPILED (`abb0280b1`) |
 | 2b | VX-1274 part B — Gathering Settings' Lanes rows on the component, their right-click twins (Move Up / Move Down); the retired `book-lane:` string payload | WRITTEN, NOT COMPILED (`027d1b662`) |
-| 3 | VX-1275 part B — New Gathering lists its lanes on the component (PROVISIONAL `P-1232-B3-1`); the retired one-line sentence; the registry's comments for the new renderers | WRITTEN, NOT COMPILED (this commit) |
-| 4 | VX-1225 — the match list over the page: the masthead, the field's transition, the book card's host; the sweep | NOT-STARTED |
+| 3 | VX-1275 part B — New Gathering lists its lanes on the component (PROVISIONAL `P-1232-B3-1`); the retired one-line sentence; the registry's comments for the new renderers | WRITTEN, NOT COMPILED (`84599181f`) |
+| 4a | VX-1225 part A — the match list's DEBUG oracle (`TagMatchListProbe` in `TagInlineField.swift`) and the pins `TagMatchListOverPageTests` (the masthead in Write and in Takes, a book card) | WRITTEN, NOT COMPILED (this commit) |
+| 4b | VX-1225 part B — the masthead's `.zIndex(1)` made outermost (`PostDetailView.swift`, dec11's answer in); the book card's clip replaced by its rounded ground (`BookView.swift`) | WRITTEN, NOT COMPILED — next commit |
+| 4c | VX-1225 — the field's `.transition` then its DEBUG probe (`MastheadTagCluster.swift`): measured FIRST by the headless probe written in the session scratch (`b3/probe/main.swift` — the z-index cases INV's way, the transition cases by an offscreen window's custom transition); changed only if the trait is lost | THE PROBE IS WRITTEN, NOT RUN (QUIET) |
+| 4d | VX-1225 — the sweep of every `.zIndex` / `.transition` site in the app target | DONE by reading — see "THE SWEEP" (to be written) |
 | 5 | Headless builds — fixed `DerivedData/vx1232-b3`, old `DerivedData/vx1232-b3-old` | HELD (builds not free) |
 | 6 | The WINDOW PLAN and the walk checklist, then READY | NOT-STARTED |
 
