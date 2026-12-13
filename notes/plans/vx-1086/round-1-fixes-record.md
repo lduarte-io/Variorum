@@ -12,7 +12,7 @@ Read before code (in this session's own context): CLAUDE.md and its loaded canon
 |---|---|---|
 | 0 | This record | DONE (this commit) |
 | 1 | M-1 `createWing` reads Home's place | DONE (this commit) — pins `WingChoiceOperationsTests.aWingMadeAfterHomeWasPlacedLastLandsAfterHome` and `.eachWingMadeAfterHomeWasPutLastLandsLast` RED on the pre-fix tree ("✘ Test run with 13 tests in 1 suite failed after 0.080 seconds with 3 issues." — `:293`, `:310`, `:312`); after the fix GREEN with the wing neighbours ("✔ Test run with 60 tests in 12 suites passed after 0.449 seconds.") |
-| 2 | M-2 the pane's "what it holds" keyed on the SET of wings | NOT-STARTED |
+| 2 | M-2 the pane's "what it holds" keyed on the SET of wings | DONE (this commit) — `WingsPane.holdsKey` sorts the ids; the DEBUG oracle counts the reads (`WingsPaneGeometry.holdsReads`); hosted pin `WingsPaneHoldsReadTests.aReorderRedrawsTheCardsAndReadsNothingTheWingsHold` compiles (Mac `build-for-testing` "** TEST BUILD SUCCEEDED **"), OWED with its one revert |
 | 3 | F-1 a star door reads the store-wide star set | NOT-STARTED |
 | 4 | m-1 one act generation for the session | NOT-STARTED |
 | 5 | m-2 the switched-out set joins the All Wings re-ask key | NOT-STARTED |

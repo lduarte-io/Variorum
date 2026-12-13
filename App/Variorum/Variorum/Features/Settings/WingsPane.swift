@@ -396,8 +396,11 @@ struct WingsPane: View {
 
     // MARK: - What each wing holds
 
+    /// The read's key: the SET of wings (never her order — a reorder changes
+    /// what no wing holds, and each count scales with its wing's notes) and
+    /// the wing acts landed.
     private var holdsKey: String {
-        rows.map(\.id).joined(separator: ",") + "|\(wings.actGeneration)"
+        rows.map(\.id).sorted().joined(separator: ",") + "|\(wings.actGeneration)"
     }
 
     private func readHolds() async {
@@ -408,6 +411,9 @@ struct WingsPane: View {
             }
         }) else { return }
         holds = read
+        #if DEBUG
+        WingsPaneGeometry.holdsReads[ObjectIdentifier(wings), default: 0] += 1
+        #endif
     }
 
     // MARK: - The pane's message line
@@ -461,8 +467,8 @@ private struct WingsPanePartProbe: ViewModifier {
 
 /// **The pane's DEBUG oracle** — what it drew, keyed by the wings brain the
 /// pane renders (a pin holds its own, so a concurrent suite's pane never
-/// answers it): each card's name and three doors at their drawn widths, and
-/// the foot line's words.
+/// answers it): each card's name and three doors at their drawn widths, the
+/// foot line's words, and how many times the pane read what the wings hold.
 @MainActor
 enum WingsPaneGeometry {
     nonisolated enum Part: Hashable { case name, rename, moveEverything, delete }
@@ -470,5 +476,6 @@ enum WingsPaneGeometry {
     #if DEBUG
     static var partWidths: [ObjectIdentifier: [String: [Part: CGFloat]]] = [:]
     static var messageLines: [ObjectIdentifier: String] = [:]
+    static var holdsReads: [ObjectIdentifier: Int] = [:]
     #endif
 }
