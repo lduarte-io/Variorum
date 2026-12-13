@@ -123,9 +123,13 @@ struct PaletteSettingsRow: View {
             // whole rectangle the button, which is what every other swatch
             // gets for free from its opaque fill.
             .contentShape(RoundedRectangle(cornerRadius: 5))
+            // The chosen swatch's ring wears the voice's accent as the pane
+            // does (`theme.tokens` — Settings' own `.tint`), never
+            // `Color.accentColor`, which is the system's accent (macOS blue)
+            // whatever the voice (VX-1185).
             .overlay(
                 RoundedRectangle(cornerRadius: 7)
-                    .strokeBorder(chosen ? Color.accentColor : .clear, lineWidth: 2)
+                    .strokeBorder(chosen ? theme.tokens(for: scheme).accent : .clear, lineWidth: 2)
                     .padding(-2)
             )
         }
