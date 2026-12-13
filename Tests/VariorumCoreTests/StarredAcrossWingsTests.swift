@@ -2,11 +2,10 @@
 //  StarredAcrossWingsTests.swift
 //  VariorumCoreTests
 //
-//  VX-1087 — Starred across wings (`notes/plans/vx-1086-execution-plan.md`
-//  §3, P-1086-A-9; R-1036-11, R-1036-25, R-1036-41). The one read the
+//  VX-1087 — Starred across wings (P-1086-A-9). The one read the
 //  sidebar's Starred holds, `Queries.sidebarStarred`: with Starred on "This
 //  wing" it lists exactly the one-wing read's rows (the parity cell — a store
-//  with no choices shows today's Starred); on "All wings" it lists every star
+//  with no choices shows the one-wing Starred); on "All wings" it lists every star
 //  in her ONE star order — never regrouped by wing — each row saying its
 //  thing's effective wing (a gone wing's is Home's), less the wings switched
 //  out of all-wings Starred, whose own stars still show while she stands in

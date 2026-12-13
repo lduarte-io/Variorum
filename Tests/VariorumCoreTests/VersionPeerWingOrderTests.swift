@@ -2,8 +2,7 @@
 //  VersionPeerWingOrderTests.swift
 //  VariorumCoreTests
 //
-//  VX-1088's rider in batch 4 (`notes/plans/vx-1086-execution-plan.md` §9,
-//  "BATCH 4"; the order is P-1086-A-2's): the lineage line names a note's
+//  P-1086-A-2 — the lineage line names a note's
 //  versions in other wings in HER wing order — the order Settings ▸ Wings sets,
 //  Home's place included — not Home first then the rows.
 //

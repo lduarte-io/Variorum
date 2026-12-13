@@ -3,7 +3,7 @@
 //  VariorumTests (Mac)
 //
 //  **Settings ▸ Wings arranges the wings and never goes into one**
-//  (P-1086-R1-1, `notes/plans/vx-1086/round-1-fixes-record.md`):
+//  (PROVISIONAL P-1086-R1-1):
 //  the Settings window's wings brain (`AppSettingsView.paneWings`) makes a
 //  wing WITHOUT moving the main window into it — the masthead's New Wing…
 //  still switches — and the one switch it cannot avoid, deleting the wing she

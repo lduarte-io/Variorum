@@ -6,8 +6,7 @@ import Testing
 
 @testable import VariorumCore
 
-// VX-1041 — THE ALL WINGS LIBRARY's reads (R-1036-22, R-1036-36, R-1036-13;
-// `notes/plans/vx-1086-execution-plan.md` §3 P-1086-A-6, §9 BATCH 3). The
+// VX-1041 — THE ALL WINGS LIBRARY's reads (P-1086-A-6). The
 // Library's listing, its pages, the catalog, the Timeline and the search
 // family read a SPAN of wings (`WingSpan.allWings` — the wings taking part);
 // a span holding Home carries the dangling rule; each row says its wing on

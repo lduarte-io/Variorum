@@ -3,8 +3,8 @@ import GRDB
 import Testing
 @testable import VariorumCore
 
-// VX-1133 — a book whose wing is gone reads as Home's (her ruling on the
-// ticket: "It reads as Home's, everywhere"), so its outflow chooser offers
+// VX-1133 — a book whose wing is gone reads as Home's everywhere, so its
+// outflow chooser offers
 // Home's tags and `setReadingOutflow` takes them (VX-364). Two doors still
 // compared the STORED wing ids: the bulk tagging ("Also tag the N current
 // members now" — `tagAllMembers`, and the offer's N beside it) and the
@@ -103,8 +103,7 @@ struct DanglingWingBulkTaggingTests {
     }
 
     /// Held, green on both sides: a tag of ANOTHER live wing still refuses —
-    /// the book reads as Home's, and a live wing's vocabulary is another
-    /// library's (§9's total isolation).
+    /// the book reads as Home's, and a live wing's tags are its own.
     @Test func aTagOfAnotherLiveWingStillRefuses() throws {
         try withOperations { ops, db in
             let w = try world(ops, db)

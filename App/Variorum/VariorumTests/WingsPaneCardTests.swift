@@ -2,10 +2,9 @@
 //  WingsPaneCardTests.swift
 //  VariorumTests (Mac)
 //
-//  Two findings of Settings ▸ Wings' walk (`notes/plans/vx-1086-execution-plan.md`
-//  §9, "BATCH 2's WALK"), fixed in batch 4:
+//  Two fixes to a Settings ▸ Wings card, each found walking the pane:
 //
-//  **WK-1 — a card's doors keep their words.** Beside a wing name longer than
+//  **A card's doors keep their words.** Beside a wing name longer than
 //  about nine characters, Rename… and Delete… shrank to slivers ("F", "[",
 //  "Renam…") while Move Everything… kept its width: the card's header handed
 //  the shortage to the doors, which nothing held at their own width. The NAME
@@ -16,7 +15,7 @@
 //  RED ON OLD — its one revert: delete `.fixedSize(horizontal: true, vertical:
 //  false)` from `WingsPane.doors(_:)`.
 //
-//  **WK-2 — a refusal born in the pane is said once, on the pane's line.** A
+//  **A refusal born in the pane is said once, on the pane's line.** A
 //  card's Delete… on a wing that still held something spoke twice: on the
 //  pane's foot line and as a toast in the main window, because the Settings
 //  window's wings brain spoke into the session's one seam, which the main
@@ -98,7 +97,7 @@ struct WingsPaneCardTests {
         }
     }
 
-    // MARK: - WK-1 (RED ON OLD)
+    // MARK: - The doors keep their words (RED ON OLD)
 
     /// A forty-character wing name yields; the card's three doors draw at the
     /// widths they have beside a two-letter name — Terminal (the widest
@@ -136,7 +135,7 @@ struct WingsPaneCardTests {
         }
     }
 
-    // MARK: - WK-2 (RED ON OLD)
+    // MARK: - A refusal is said once (RED ON OLD)
 
     /// A card's Delete… on a wing that still holds something: the refusal is
     /// said on the pane's line, and the main window's seam says nothing.

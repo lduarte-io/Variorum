@@ -3,13 +3,12 @@ import GRDB
 import Testing
 @testable import VariorumCore
 
-// VX-1086 batch 1 — the dangling-wing class sweep's taken rows (the record
-// `notes/plans/vx-1086/batch-1-record.md` §3; the architect's rulings in the
-// plan's §9). Her ruling on VX-1021/VX-1133: a book whose wing is gone "reads
-// as Home's, everywhere". Every world is written raw, as a sync apply would
-// leave it — the wing row tombstoned (another device deleted the wing while
-// this one filled it) — because no local operation leaves a live row pointing
-// at a dead wing. Each suite is one row; each row's pins are red on the
+// The dangling-wing class sweep's taken rows
+// (`notes/plans/vx-1086/batch-1-record.md` §3): a book whose wing is gone
+// reads as Home's everywhere. Every world is written raw, as a sync apply
+// would leave it — the wing row tombstoned (another device deleted the wing
+// while this one filled it) — because no local operation leaves a live row
+// pointing at a dead wing. Each suite is one row; each row's pins are red on the
 // pre-fix tree (the record names the revert per row).
 
 private let deadStamp = "2026-06-30T00:00:00.000Z"

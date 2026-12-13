@@ -49,12 +49,9 @@ struct DiagnosticsPaneTests {
 
     @Test func theTenthPaneSitsBetweenDataSafetyAndAcknowledgments() throws {
         let panes = SettingsPane.allCases
-        // 13n-b U1 (a CONSEQUENTIAL pin edit, annotated in place): the MCP
-        // pane is the eleventh — placed beside Tags, so THIS ruling's
+        // A CONSEQUENTIAL pin edit, annotated in place: the MCP pane and
+        // Settings ▸ Wings sit beside Tags (twelve panes), so THIS ruling's
         // neighbours (Data Safety before, Acknowledgments after) still hold.
-        // VX-1088 (a CONSEQUENTIAL pin edit, annotated in place — R-1036-24):
-        // Settings ▸ Wings is the twelfth pane, after Tags; this ruling's
-        // neighbours still hold.
         #expect(panes.count == 12)
         let index = try #require(panes.firstIndex(of: .diagnostics))
         #expect(panes[index - 1] == .dataSafety)

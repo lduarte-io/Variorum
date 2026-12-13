@@ -2,8 +2,7 @@
 //  StarredAcrossWingsModelTests.swift
 //  VariorumTests (Mac)
 //
-//  VX-1087 — Starred across wings in the sidebar (`notes/plans/vx-1086-execution-plan.md`
-//  §3, P-1086-A-9 and A-4; R-1036-11, R-1036-25, R-1036-41; mockup frame 6).
+//  VX-1087 — Starred across wings in the sidebar.
 //  The model (`StarsModel` — the one read standing in her wing, following
 //  her Starred choice, a wing's switch and a star arriving by sync), the
 //  row's face (`StarredRowFace` — the standing wing's ★ normal, another
@@ -91,8 +90,9 @@ struct StarredAcrossWingsModelTests {
 
     // MARK: - The parity cell
 
-    /// A store with no choices shows exactly today's Starred: this wing's
-    /// stars, every row wearing the normal ★ with today's hover and label.
+    /// A store with no choices shows the one-wing Starred: this wing's
+    /// stars, every row wearing the normal ★ with the star's own hover and
+    /// label.
     @Test func aStoreWithNoChoicesShowsTodaysStarred() async throws {
         try await withStarsWorld { session, w in
             let stars = StarsModel(session: session)

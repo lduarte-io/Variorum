@@ -3,14 +3,14 @@ import GRDB
 import Testing
 @testable import VariorumCore
 
-// VX-1086 batch 1, the sweep's O1 and O2 (the architect's rulings in the
-// plan's §9, taken on the tag fold's yes): every rule match scopes its notes
-// by ONE wing predicate (`Queries.ruleMatchSQL`), and an applying act finds
-// the books that hear it by the note's wing (`livingBooks`). Both compared
-// the STORED ids, so a gathering or living book whose wing is gone saw only
-// the notes stored in that gone wing, and a Home one never saw a note stored
-// there — though every listing reads both as Home's ("It reads as Home's,
-// everywhere"). The worlds are written raw, as a sync apply would leave them.
+// The dangling-wing sweep's rows O1 and O2 (each row's revert is in
+// `notes/plans/vx-1086/batch-1-record.md`): every rule match scopes its notes
+// by ONE wing predicate (`Queries.ruleMatchSQL`, O1), and an applying act
+// finds the books that hear it by the note's wing (`livingBooks`, O2). Both
+// compared the STORED ids, so a gathering or living book whose wing is gone
+// saw only the notes stored in that gone wing, and a Home one never saw a
+// note stored there — though every listing reads both as Home's. The worlds
+// are written raw, as a sync apply would leave them.
 
 private let deadStamp = "2026-06-30T00:00:00.000Z"
 

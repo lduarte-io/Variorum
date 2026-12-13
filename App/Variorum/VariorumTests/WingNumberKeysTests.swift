@@ -2,10 +2,8 @@
 //  WingNumberKeysTests.swift
 //  VariorumTests (Mac)
 //
-//  VX-824 (the VX-828 run, batch B) — her ask: *"map the Command1, command2,
-//  command3, etc. to moving between different wings when you aren't in a
-//  note"*; her ruling, shape (a): ⌘digit is CONTEXTUAL — inside a note the
-//  mode row, everywhere else wing N in the switcher's order, Home first.
+//  VX-824 — ⌘digit is CONTEXTUAL: inside a note the mode row, everywhere else
+//  wing N in her order (`WingOrder`).
 //
 //  THE MECHANISM BEFORE (traced, B0): outside a note the View menu's mode
 //  items are grey (`.switchMode` — `ctx.mode != nil`), and a grey menu item

@@ -4,8 +4,7 @@ import Testing
 @testable import VariorumCore
 
 // VX-1021 — a book whose wing is gone reads as Home's on the Bookcase (the
-// dangling-wing rule, `Queries.wingScope`; her ruling on the ticket: "It reads
-// as Home's, everywhere"). The state is sync-made: no local operation leaves a
+// dangling-wing rule, `Queries.wingScope`). The state is sync-made: no local operation leaves a
 // live book pointing at a dead wing (a wing deletes only empty), so each world
 // is written raw — a tombstoned wing row (another device deleted the wing
 // while this one filled it), and a wing id no row carries (the book's row

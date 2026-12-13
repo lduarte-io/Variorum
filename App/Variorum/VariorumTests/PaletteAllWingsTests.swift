@@ -2,7 +2,7 @@
 //  PaletteAllWingsTests.swift
 //  VariorumTests (Mac)
 //
-//  VX-1041 — ⌘K's last row (P-1086-A-8; R-1036-27, W-8 as drawn): while more
+//  VX-1041 — ⌘K's last row (P-1086-A-8): while more
 //  than one wing takes part the palette's results end with "Search all wings
 //  for “‹words›” ›" after "All matches in the Library ›"; its press re-asks
 //  the same words across the wings taking part in place, for this open only;

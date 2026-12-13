@@ -111,8 +111,8 @@ struct WingSwitcherTests {
         }
     }
 
-    /// **VX-1331 — the delete confirm says what becomes of the wing's Trash**
-    /// (P-1086-A-11's words, PROVISIONAL): one sentence in one home, which
+    /// **The delete confirm says what becomes of the wing's Trash**
+    /// (PROVISIONAL P-1086-A-11): one sentence in one home, which
     /// every door that asks it presents — the masthead menu and a Settings ▸
     /// Wings card both through the one `WingActAlerts`.
     @Test func theDeleteConfirmSaysWhatBecomesOfTheWingsTrash() throws {
@@ -251,7 +251,7 @@ struct WingSwitcherTests {
         // (`.mcpOpenAsk`).
         // VX-1041 (A JUSTIFIED EDIT, the same class — a new act on the same
         // renderer): the ▾ list's last entry, the All Wings Library
-        // (`.showAllWings`, R-1036-22 / P-1086-A-5).
+        // (`.showAllWings`).
         #expect(Set(WingSwitcherMenu.surfaceCapabilities)
                 == [.newWing, .renameWing, .deleteWing, .moveWingContents, .switchWing, .mcpOpenAsk,
                     .showAllWings])

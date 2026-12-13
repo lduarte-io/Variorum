@@ -2,22 +2,18 @@
 //  AllWingsLibraryTests.swift
 //  VariorumTests (Mac)
 //
-//  VX-1041 — THE ALL WINGS LIBRARY's faces (R-1036-22/-23/-36/-41;
-//  `notes/plans/vx-1086-execution-plan.md` §3 P-1086-A-4…A-7). The window's
-//  Library model holds the pick (in memory, per window), reads the store's
-//  span of wings taking part, keys its place on it, ends it on a deliberate
-//  switch and never on the cross-wing follow, and falls back with one wing;
-//  the band's chip reads "in: all wings"; the masthead's old line is gone.
-//  FEATURE pins — a new scope, no red-on-old — except the two single-row
-//  fixes of the inventory (`notes/plans/vx-1086/batch-3-record.md` §2a), the
-//  one-wing fallback, the bulk Tag line's count and the standing wing's live
-//  suggestions:
+//  VX-1041 — THE ALL WINGS LIBRARY's faces. The window's Library model holds
+//  the pick (in memory, per window), reads the store's span of wings taking
+//  part, keys its place on it, ends it on a deliberate switch and never on
+//  the cross-wing follow, and falls back with one wing; the band's chip reads
+//  "in: all wings"; the masthead carries no line. FEATURE pins — a new scope,
+//  no red-on-old — except five fixes, each with its revert:
 //
 //  RED ON OLD, by behavioural revert (one each, never combined):
-//  - R7, `aRowsTagSuggestionsAreItsOwnWings` — make
+//  - `aRowsTagSuggestionsAreItsOwnWings` — make
 //    `LibraryCatalogModel.suggestedTags(for:standing:)` return `standing`:
 //    Studio's row suggests Home's tags;
-//  - R12, `aRowsWingDoorsStartFromItsOwnWing` — drop `fromWing: hit.wingID,`
+//  - `aRowsWingDoorsStartFromItsOwnWing` — drop `fromWing: hit.wingID,`
 //    from `LibraryCatalogView.postRowMenu`'s `WingNoteDoors`: the catalog's
 //    row menu no longer hands the row's wing (a context menu is not readable
 //    from a hosted test, so the call site is read; the destinations' rule is
@@ -196,9 +192,9 @@ struct AllWingsLibraryTests {
         }
     }
 
-    // MARK: - The two single-row fixes (the inventory's R7 and R12)
+    // MARK: - A row's own wing
 
-    /// R7: a row's tag "+" suggests its OWN wing's tags — never the standing
+    /// A row's tag "+" suggests its OWN wing's tags — never the standing
     /// wing's, whose path the row's wing would then mint.
     @Test func aRowsTagSuggestionsAreItsOwnWings() async throws {
         try await withLibrary { session, _, model, w in
@@ -255,7 +251,7 @@ struct AllWingsLibraryTests {
         }
     }
 
-    /// R12: a row's Move / Copy to Wing starts from the ROW's wing — every wing
+    /// A row's Move / Copy to Wing starts from the ROW's wing — every wing
     /// but its own (Studio's row is offered Home, never Studio).
     @Test func aRowsWingDoorsStartFromItsOwnWing() async throws {
         try await withLibrary { _, wings, model, w in

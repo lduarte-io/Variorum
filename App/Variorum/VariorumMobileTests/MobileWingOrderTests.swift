@@ -2,7 +2,7 @@
 //  MobileWingOrderTests.swift
 //  VariorumMobileTests
 //
-//  VX-1088 (P-1086-A-2) — the phone's wing list follows HER order: the shared
+//  P-1086-A-2 — the phone's wing list follows HER order: the shared
 //  wings brain (`Shared/WingsModel.swift`) reads the wing choices beside the
 //  wings, and its rows — which the phone's interim wing door lists — sort Home
 //  and the additional wings by her order (Home first until she places it).

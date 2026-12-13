@@ -94,8 +94,8 @@ struct WingChoiceOperationsTests {
 
     // MARK: - The parity cell
 
-    /// A store with no choices stored reads exactly as before this batch:
-    /// Home first then the wings in their row order, every wing taking part,
+    /// A store with no choices stored reads as it always has: Home first
+    /// then the wings in their row order, every wing taking part,
     /// Starred this wing's, no colour chosen.
     @Test func aStoreWithNoChoicesReadsAsBefore() throws {
         try withOperations { ops, db in
