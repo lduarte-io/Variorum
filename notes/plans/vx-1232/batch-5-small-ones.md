@@ -2,7 +2,7 @@
 
 *The implementer's record (A-1232-8). The brief is `notes/plans/vx-1232-execution-plan.md`, "BATCH 5 BRIEF". Nothing in this record is canon; what canon or another file should say is under FOR THE ORCHESTRATOR.*
 
-**READY (15:36):** both trees built at the code of `38fd971d8` (FIXED `bft-fixed-8`, OLD `bft-old-1`), the binary checks passed, the WINDOW PLAN and the walk checklist written. What remains is the window (the orchestrator's) and the walk.
+**READY AGAIN (16:18) after the window's F2 and the VX-1196 revision:** the FIXED tree rebuilt at the code of `48376a71a` (`bft-fixed-9`), the OLD tree unchanged (`bft-old-1`); the RERUN legs (R-F1, R-F2) at the record's end. **READY (15:36):** both trees built at the code of `38fd971d8` (FIXED `bft-fixed-8`, OLD `bft-old-1`), the binary checks passed, the WINDOW PLAN and the walk checklist written. What remains is the window (the orchestrator's) and the walk.
 
 **Not done (said first):** no hosted run, no stage claim and no walk by this session; every red/green below is PENDING the window. **Machinery:** the session died once at the Opus budget limit after VX-1269 (`6afc9df47`, nothing lost) and was resumed in place; the coordinator's QUIET (15:10–15:18) held the last builds, which ran after it. VX-1272 stopped with its options, was RULED by the orchestrator (A-1232-17 — option (b)) and was then built.
 
@@ -17,7 +17,7 @@
 | 4 | VX-1272 — the first note in an empty book keeps the rows where they stood | STOPPED with options (`538a80f28`), RULED A-1232-17 (option b, PROVISIONAL `P-1232-B5-3`), DONE (`38fd971d8`, `bft-fixed-8` `** TEST BUILD SUCCEEDED **`); the pin PENDING the window — "VX-1272" below |
 | 5 | VX-1273 — the first heading at the title block's own spacing (PROVISIONAL `P-1232-B5-2`) | DONE — part A the oracle and the pin (`c3c4646ba`, `bft-fixed-4`), part B the rule (`6121af25d`, `bft-fixed-5`, `** TEST BUILD SUCCEEDED **`); the pin and the measured gap PENDING the window — "VX-1273" below |
 | 6 | VX-1185 — Settings rings in the voice's accent | DONE (`53a5d71db`) — built after QUIET (`bft-fixed-6`, `** TEST BUILD SUCCEEDED **`); the pin PENDING the window — "VX-1185" below |
-| 7 | VX-1196 — no raw error on a face (`TagsViewModel`, `ReadingsViewModel`) | DONE (`97e1a5b56`) — built (`bft-fixed-6`); the pins PENDING the window — "VX-1196" below |
+| 7 | VX-1196 — no raw error on a face (`TagsViewModel`, `ReadingsViewModel`) | DONE (`97e1a5b56`), REVISED after the window's F2 (`48376a71a` — the Mac's own plain sentence, PROVISIONAL `P-1232-B5-4`), built (`bft-fixed-9`); the RERUN legs PENDING — "THE WINDOW'S F2, READ" below |
 | 8 | VX-1231 — `GatheringMint.swift`'s comments (comment-only) | DONE (`1003d1d6e`) — every changed line a comment; `swift build`: "Build complete!"; `swift test --filter GatheringMint`: "✔ Test run with 33 tests in 2 suites passed" (the planner's suite and `newPostInGathering`'s) — "VX-1231" below |
 | 9 | Headless builds — fixed `DerivedData/vx1232-b5`, old `DerivedData/vx1232-b5-old` | **DONE** — both at the code of `38fd971d8`: FIXED `bft-fixed-8` (15:26), OLD `bft-old-1` (15:26–15:35, from `~/dev/variorum-vx-1232-b5-old`, six reversals), each `** TEST BUILD SUCCEEDED **`; the binary checks passed (WINDOW PLAN §1); the core: `swift build` and the planner's 33 tests green |
 | 10 | The WINDOW PLAN and the walk checklist, then READY | **DONE — READY** — legs O1 (53 tests, 12 reds by name), F1 (49), W (37), F2 (254 types, 1,396 tests); walk rows K1–K6 with their Terminal twins and the OLD befores |
@@ -254,3 +254,43 @@ reg=(${reg/#/-only-testing:VariorumTests/})
 **The pin (`EmptyBookFirstMintTests.theFirstNoteMovesNoHeadingUnderTheEmptyLine(kind:)`, hosted, `.serialized`; two cases — an empty book with three chapters, "walk chapter" first, and an empty gathering with three lanes):** mounted at 1200 × 900, both observations started by hand; the first and second headings' tops (`BookOutlineGeometry.anchorTops`) read once reported and unchanged for ten turns; the first note minted through the book's own mint (`newPostInReading(_:section:)` into the first chapter) or the gathering's (`newPostInGathering(_:inLane: 0)`), delivered by the book's observation; the tops read again once the note's anchor is on the page. Claims: the first heading's top is unchanged (± 0.5); non-vacuity — the second heading moved down (the note stands between them), the note's top between the two headings. Prints `VX-1272 FIRST NOTE (<kind>): first heading A → B, second C → D, the note at E`. **RED ON OLD (predicted):** both cases, at the first claim — the first heading rises by the line's height and the 10-pt row gap (≈ 26 pt).
 
 **Builds and disk (the coordinator's word):** after the fixed build was green (`bft-fixed-6`), `App/Variorum/DerivedData/vx1232-b2f` and `vx1232-b3-old` were DELETED (`vx1232-b3` and every `-screens` folder kept); free on the data volume after: **62 GiB** (59 before).
+
+## THE WINDOW'S F2, READ, AND THE VX-1196 REVISION (P-1232-B5-4)
+
+**What the window found (the orchestrator's run; the logs in the session scratch `b5-window/`):** O1 + O1b red in exactly the twelve predicted; F1 49 of 49 green with the measured gap lines; W 37 of 37; **F2 RED in one test of this batch's making** — "✘ Test run with 1396 tests in 254 suites failed after 1014.177 seconds with 5 issues (including 4 known issues)": `VM62MacRefusalWordsPinTests.noMacDoorTakesThePhonesRoad` — "a Mac door took the phone's road: [TagsViewModel.swift: OpsRefusalCopy.sentence(, ReadingsViewModel.swift: OpsRefusalCopy.sentence(]". The standing pin keeps the phone's refusal road off the Mac until a deliberate change (P-1151-B4-4's precedent, `18ea24ca3`): the pin is right and is not moved. The 4 known issues are `IndexTierMetricsTests`' standing four.
+
+**The revision (`48376a71a`, `Part of VX-1196`):** the two non-refusal branches call `OpsRefusalCopy.macPlainWords(for:)`, a new door in the MAC'S OWN copy home (`Variorum/Registry/OpsRefusalCopy.swift`, the Mac's half of the refusal table): the Mac's own arms for the error (`macWords`), else the shared table's words on the Mac's roads (`words(for:roads: .mac)` — not a phone road), else the Mac-side constant `OpsRefusalCopy.macPlainFailure = "That couldn't be done."`, the detail logged as private text (its own `Logger`, category `refusals`). The shared file's doc is restored word for word ("today only the phone's road … speaks it"). `RawErrorWordsTests` asserts the WORDS ("That couldn't be done.") and the Mac constant — still red on the old tree by the words (the old tree reverses VX-1196 wholly: "Operation failed: …"). No Mac source names a phone road now: `git grep` for the pin's five spellings over `App/Variorum/Variorum` finds nothing.
+
+**PROVISIONAL `P-1232-B5-4` (for VX-1286):** built — the Mac's own plain sentence, the same words as the phone's fallback, the phone's road untouched. Alternatives: (b) deliberately unify on the phone's road (moves the standing pin — hers); (c) leave the raw tail.
+
+**The rebuild:** the FIXED tree only, incremental into `DerivedData/vx1232-b5` — `bft-fixed-9` (16:10–16:17, started before the coordinator's second QUIET, which lets a running build finish): `** TEST BUILD SUCCEEDED **`, no warning in the touched files; its test binary (16:17:29) holds `VX-1272 FIRST NOTE` and `VX-1273 GAP` once each and no probe string; the run description (16:17:32) names only this worktree's sources. The fixed tree is now the code of `48376a71a` (every later commit `notes/` only). The OLD tree is untouched (it reverses VX-1196 wholly; the revision changes only the fixed side and a test the old tree also carries, which on the old tree fails by the words exactly as predicted). **Binary check:** the fixed app (`Variorum.debug.dylib`, written 16:10:32 by `bft-fixed-9`) holds `OpsRefusalCopy.macPlainWords` (9 demangled symbol lines) and `OpsRefusalCopy.macPlainFailure` (3); in the source, no file under `App/Variorum/Variorum` spells `OpsRefusalCopy.sentence(` or `OpsRefusalCopy.unexpectedFailure` (the two view models' branches reach only `macPlainWords`).
+
+### The six suites F2 named but did not start (the coordinator's ask)
+
+F2's own line counts 254 suites; the log shows 248 "◇ Suite … started" and six "➜ Suite … skipped" — each type's display name matched against the log. **All six are (a) DISABLED BY THEIR OWN TRAIT** (a suite-level `.enabled(if:)` on an environment switch); **none was dropped** (every `reg` name is a top-level type, none a file name or a nested suite):
+| Type | Its trait | Tests (skipped) |
+|---|---|---|
+| `DebugOracleSingletonWindowTests` | `.enabled(if: OracleSingletonWindows.requested)` — opt-in, `TEST_RUNNER_VARIORUM_ORACLE_SINGLETON_WINDOWS=1` (the unkeyed-oracle suite) | 7 |
+| `LibraryControlsU3cProbe` (in `LibraryControlsFlowTests.swift`, a top-level type) | `.enabled(if: … ["VARIORUM_U3C_PROBE"] != nil)` | 3 |
+| `LibraryListFaceRigTests` | `.enabled(if: LibraryListFaceRig.requested)` — `TEST_RUNNER_VARIORUM_LIBRARY_LIST_FACE=1` | 5 |
+| `MCPAsksWaitCaptureTests` | `.enabled(if: … ["VARIORUM_CAPTURE"] == "13nc-u4")` — a capture harness | 1 |
+| `MCPPaneTabsCaptureTests` | `.enabled(if: … ["VARIORUM_CAPTURE"] == "vx281-u1")` — a capture harness | 1 |
+| `MCPShareFacesCaptureTests` | `.enabled(if: … ["VARIORUM_CAPTURE"] == "13nc-u3")` — a capture harness | 1 |
+
+So the array is unchanged: **254 types, 1,396 tests, of which these 18 are skipped by their own traits** (Swift Testing counts them in the run's line). (The commits-page capture harness, `BlockHistoryCommitsCaptureTests`, is not in this batch's `reg`.)
+
+### RERUN (the legs for the revision; `test-without-building` on the rebuilt FIXED tree, the same `X`; nothing built inside the window)
+
+```zsh
+X=DerivedData/vx1232-b5/Build/Products/Variorum_Variorum_macosx27.0-arm64.xctestrun
+rf1=(EmptyLaneDropTests BookOrderDialSavesTests BookOrderConversionTests BookMastheadModeRowRuleTests
+  BookOrderDialNamesTests OutlineFirstHeadingGapTests EmptyBookFirstMintTests SettingsAccentInkTests RawErrorWordsTests
+  VM62MacRefusalWordsPinTests TagsRefusalWordsTests)
+rf1=(${rf1/#/-only-testing:VariorumTests/})
+# reg: the array of the WINDOW PLAN above, unchanged
+```
+
+| Leg | Products · selection · `--expect-at-least` | Predicted | Min |
+|---|---|---|---|
+| **R-F1** — the pins, `RawErrorWordsTests` with them, and the Mac's refusal-words pins | `X` · `rf1` · 55 | "✔ Test run with 55 tests in 11 suites passed" — `RawErrorWordsTests` 2 of 2 (the Mac's plain sentence), `VM62MacRefusalWordsPinTests.noMacDoorTakesThePhonesRoad` green (no Mac file names a phone road), `TagsRefusalWordsTests` green (the tag faces' refusal words unchanged) | ≈ 2 |
+| **R-F2** — the `reg` leg again | `X` · `reg` · 1350 | "Test run with 1396 tests in 254 suites passed after ≈ 1,000 s with 4 known issues"; the six suites above skipped by their traits | ≈ 17 |
