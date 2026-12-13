@@ -557,7 +557,7 @@ The implementer's record is accepted. Checked, not trusted: the tree clean at `8
 
 #### BATCH 1c RECORD
 
-**NOT DONE (first, by contract): deliverables 2–6 are PENDING.**
+**NOT DONE (first, by contract): deliverables 3–6 are PENDING.**
 
 *The implementer's working record (`opus-implementer`, xhigh). Opened before any code. No QUIET window was on at hand-off.*
 
@@ -567,7 +567,7 @@ The implementer's record is accepted. Checked, not trusted: the tree clean at `8
 |---|---|---|
 | R | Required reading (the brief's list, in full) | DONE |
 | 1 | AR-5: B1's provisional retirement runs no colour rule; pins for both arms; red-on-old by revert | DONE (`53889b660`; reverts recorded at this commit) — red on the pre-fix tree, green with the fix (88 tests in 14 suites; the soak's default run green); RED with the three hunks reverted and RED with the ride alone reverted |
-| 2 | AR-3: the VX-1334 pins in their own file (the tag-colour road; the confirm pin for a note's title), held as known issues naming VX-1334 | PENDING |
+| 2 | AR-3: the VX-1334 pins in their own file (the tag-colour road; the confirm pin for a note's title), held as known issues naming VX-1334 | DONE (this commit) — both RED on the tree as it stands (the confirm pin RED: the road is general); held, "2 tests … passed … with 8 known issues" |
 | 3 | AR-2: I5's exclusion in the oracle, its ORACLE doc, its coverage count; teeth shown with rule 1 reverted | PENDING |
 | 4 | THE BAR: default seeds, then 1–1000, every invariant green, no `withKnownIssue` in the file | PENDING |
 | 5 | The whole core package | PENDING |
@@ -588,6 +588,14 @@ The implementer's record is accepted. Checked, not trusted: the tree clean at `8
   - **(a) the three hunks out** (`Repairs.swift`, `TagFold.swift`, `Merge.swift` at `ab08de453`; the tests in): **RED** — `herDeleteOfTheRivalLeavesTheNewerTagWithNoColourOfIt` (both arguments, 10 issues: the newer tag takes `clay` on C, is enqueued, and wears it on all three devices), `herClearingOfTheCopyBeforeAFoldElsewhereStandsWhenTheRetirementArrives` (5: the stale `clay` carried and pushed everywhere), and `aColourSetOnTheCopyAfterItsRetirementElsewhereIsCarried` (1: its changed mid-test expectation, which describes the ride). "Test run with 10 tests in 2 suites failed after 0.288 seconds with 16 issues."
   - **(b) the ride alone out** (`Merge.swift` at `ab08de453`; the skip in — the ruling read alone): **RED** — `aRivalArrivingRetiredHasHerUnpushedColourCarriedOnceItsRowLands` (4), `aColourSetOnTheCopyAfterItsRetirementElsewhereIsCarried` (5), `aClearingOfTheSurvivorAfterTheCarryStands` (1): her unpushed colour dies dead-on-dead with the provisional row. "Test run with 10 tests in 2 suites failed after 0.169 seconds with 10 issues."
 - **A corner left as it stands, recorded (not built around):** `provisionalTagIDs` lives for one transaction. When the rival's own row lies past a stall, it lands at the NEXT round, and there (i) her unpushed colour on it is no longer ridden — it dies dead-on-dead with the provisional row, where before this deliverable B1's at-once carry kept it; (ii) a fold of the same class arriving in that round ahead of the rival's row would run the colour rules with the provisional row as an ordinary member. Both need B1's stall shape (E26's third arm) plus a colour on the rival; closing them needs the provisional mark to outlive the transaction (a local-only `sync_state` marker, the furniture fold's pattern) — the architect's call, not built here.
+
+##### Deliverable 2 — AR-3, the VX-1334 pins
+
+- **File:** `Tests/VariorumCoreTests/LostReplyChangeTests.swift`, suite `LostReplyChangeTests` ("VX-1334 — a change made right after an upload whose reply was lost"), on the fake server with the fault-injecting transport. No production line changed.
+  - `aColourLaidOnATagWhoseUploadReplyWasLostSurvivesTheNextSync` — seed 131's shape by hand: B mints `monday` and wears it on a note; B's push dies at the `post_tag` boundary (`armFailNextPush(afterRows:)`) after the tag's row landed (asserted: the server's row at version 1, B's at 0); B colours it `clay`; B pulls; both devices to quiescence.
+  - `aTitleSetOnANoteWhoseUploadReplyWasLostSurvivesTheNextSync` — the CONFIRM pin: B makes a note titled "draft"; the whole upload lands but its reply is lost (`armDropAckOnNextPush`; asserted: the server's container row at version 1, B's at 0); B retitles it "final"; B pulls; both devices to quiescence.
+- **What the tree shows, run as plain expectations first:** BOTH RED, 4 issues each — "Test run with 2 tests in 1 suite failed after 0.137 seconds with 8 issues." After B's pull the colour (the title) is gone from B and the row is no longer queued; at quiescence both devices hold the tag uncoloured (the note titled "draft"). The preconditions, the convergence (byte-identical) and the wearing are green. **The confirm pin's verdict: RED — a note's title set after a lost reply is dropped exactly as the tag's colour is, so VX-1334's class is general (any detail of any row the metadata rule merges), not the tag colour's alone.**
+- **Held:** each red assertion inside `withKnownIssue` naming VX-1334 (the values read outside the closure); everything else a plain expectation. "Test run with 2 tests in 1 suite passed after 0.100 seconds with 8 known issues." These are the only known issues this batch adds, and none is in the randomized test.
 
 ## 9. Held for her (the morning bundle — nothing here stops the run)
 
