@@ -240,7 +240,8 @@ struct LaneReorderTests {
             let token = end.begin(0)
             #expect(end.accept([token]), "monday into the end zone acts")
             let moved = [lanes[1], lanes[2], lanes[3], lanes[0]]
-            for _ in 0..<100 where try await stored(db, readingID) != moved {
+            for _ in 0..<100 {
+                if try await stored(db, readingID) == moved { break }
                 await settle(turns: 2)
             }
             #expect(try await stored(db, readingID) == moved, "monday is the last lane; the rest keep their order")

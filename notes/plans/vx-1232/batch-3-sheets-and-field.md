@@ -2,6 +2,8 @@
 
 *The implementer's record (A-1232-8). The brief is `notes/plans/vx-1232-execution-plan.md`, "BATCH 3 BRIEF". Nothing in this record is canon; what canon or another file should say is under FOR THE ORCHESTRATOR.*
 
+**WAITING-FOR-BUILDS (07:2x):** every piece is written and committed; what remains needs builds or the trait probe's run, both held by the coordinator's QUIET — the first build of the fixed tree (and a commit per compile fix), the headless trait probe (4c, then its change if the trait is lost), the old tree by the traps' recipe, the WINDOW PLAN's build lines, READY.
+
 **Not done (said first):** no hosted run, no stage claim and no walk by this session; every red/green below is PENDING the window. **Nothing has compiled yet:** builds were free 06:53–07:20 and the first headless build of the fixed tree (`DerivedData/vx1232-b3`, packages cloned from `vx1232-b2f`, no build database) reached the test target's module emit with no error before the coordinator's QUIET (07:20); it was stopped by its own PID (25200) and its nine orphaned `swift-frontend` children by theirs. Every commit below is written-not-compiled until a build after QUIET OFF says otherwise. The field's transition (piece 4c) is measured before it is changed, and that measurement has not run.
 
 ## LIVE STATUS
@@ -18,7 +20,8 @@
 | 4c | VX-1225 — the field's `.transition` then its DEBUG probe (`MastheadTagCluster.swift`): measured FIRST by the headless probe (`notes/plans/vx-1232/probes/vx1225-trait-probe.swift.txt` — the z-index cases INV's way, the transition cases by a custom transition in a window never ordered in); changed only if the trait is lost | THE PROBE IS WRITTEN, NOT RUN (QUIET) — runs headless at QUIET OFF |
 | 4d | VX-1225 — the sweep of every `.zIndex` / `.transition` site in the app target | DONE by reading — "THE SWEEP" below |
 | 5 | Headless builds — fixed `DerivedData/vx1232-b3`, old `DerivedData/vx1232-b3-old` | HELD (QUIET since 07:20) |
-| 6 | The WINDOW PLAN and the walk checklist, then READY | DRAFTED below; the build lines and SHAs PENDING |
+| 6 | The WINDOW PLAN and the walk checklist, then READY | DRAFTED below; the build lines and SHAs PENDING. The regression set is derived and checked (every name a top-level suite type): 270 types beside the pins, 1,547 `@Test` declarations — the list is kept in this session's scratch until READY writes it here |
+| 7 | Read-through of the uncompiled code (while QUIET) — two corrections: `ReorderLineList`'s menu type parameter renamed `RowMenu` (it shadowed SwiftUI's `Menu`); `LaneReorderTests`' wait loop no longer awaits inside a `for … where` | DONE (this commit) |
 
 No revert is in flight in this worktree. (`App/Variorum/DerivedData/vx1232-b3-full/` holds the three split files' full versions as they were before the part-A/part-B commits; ignored, deleted at the batch's end.)
 

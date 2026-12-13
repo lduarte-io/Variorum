@@ -155,7 +155,7 @@ nonisolated enum ReorderLineMetrics {
 /// (`chipTitle`), each carrying `menu` as its right-click (the drag's twins);
 /// a drop calls `move(from, before)` (`before` nil — last). `maxHeight`, when
 /// given, holds the list to that height and scrolls past it.
-struct ReorderLineList<Row: View, Menu: View>: View {
+struct ReorderLineList<Row: View, RowMenu: View>: View {
     let tokens: VoiceTokens
     let count: Int
     let chipTitle: (Int) -> String
@@ -168,7 +168,7 @@ struct ReorderLineList<Row: View, Menu: View>: View {
     /// nothing.
     var probe: String? = nil
     @ViewBuilder let row: (Int) -> Row
-    @ViewBuilder let menu: (Int) -> Menu
+    @ViewBuilder let menu: (Int) -> RowMenu
 
     @State private var state = ReorderLineState()
     @State private var contentHeight: CGFloat = 0
