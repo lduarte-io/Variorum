@@ -9,7 +9,7 @@ import Foundation
 /// position is its `wing.position`; Home is virtual and has no row, so its
 /// position is the synced `wing_home_position` key, and with none stored
 /// (absent or malformed) Home is FIRST — so a store that never reordered
-/// reads exactly as before: Home, then the wings in their row order.
+/// reads Home, then the wings in their row order.
 public enum WingOrder {
     /// One wing in the order: Home (`""`, its position the stored key or nil)
     /// or an additional wing (its row's position).

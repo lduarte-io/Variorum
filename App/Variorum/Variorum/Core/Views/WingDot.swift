@@ -3,7 +3,7 @@
 //  Variorum (Mac) — Core/Views (the masthead ▾ list on both hosts, ⌘L's sheet
 //  and Settings ▸ Wings draw it)
 //
-//  **A wing's colour dot** (VX-1088, P-1086-A-4): the legend for the colour a
+//  **A wing's colour dot** (P-1086-A-4): the legend for the colour a
 //  wing wears elsewhere. Its ink is the wing's colour through the token layer
 //  (`TagColorInk`) for the appearance it is drawn in — never a literal. The
 //  dot names nothing: the row beside it already names the wing, so it is
