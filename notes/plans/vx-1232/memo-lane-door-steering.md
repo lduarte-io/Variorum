@@ -8,13 +8,13 @@
 
 Every lane in a gathering has its own "+ new note": on the lane's heading on the page, on its row in the navigator, and on its heading in List. The door promises a new note that lands in that lane.
 
-A gathering holds nothing, so a note is "in" a lane only by the tags it wears. The door gives the new note the tags the gathering's rule asks for and the tags the lane's rule asks for, and no more: the fewest that do it, and the star where a rule asks for one. A "not" never makes it add a tag. "Not #edited" is kept by leaving #edited off.
+A gathering holds nothing, so a note is "in" a lane only by the tags it wears. The door gives the new note the tags the gathering's rule asks for and the tags the lane's rule asks for, and no more: only what a rule asks for, and the star where a rule asks for one. A "not" never makes it add a tag. "Not #edited" is kept by leaving #edited off.
 
-A note goes to the first lane it matches. So before the door goes live, it checks where that new note would really go. If an earlier lane would catch it, the door asks again, this time also telling the planner to stay out of every earlier lane. If that fails, it asks once more in a simpler way (the fix for VX-1138). If no ask gets the note into the lane, the "+" greys. Its hover, and the refusal if the note is asked for some other way, says:
+A note goes to the first lane it matches. So before the door goes live, it checks where that new note would really go. If an earlier lane would catch it, the door asks again, this time also telling the planner to stay out of every earlier lane. If that fails, it asks once more in a simpler way (the fix for VX-1138). If no ask gets the note into the lane, the "+" greys, and its hover says:
 
 > A new note here would file under ‹the earlier lane›, which comes first.
 
-When the door is live, its hover lists what the note will wear: "A new note tagged #essay #long, in Long reads".
+When the door is live, its hover lists what the note will wear. In a gathering of #week with a lane "Tuesday" (#tuesday), it says "A new note tagged #week #tuesday, in Tuesday".
 
 The same grey reaches the "+ new note" at the foot of the page and ⌥⌘N while you are on a note in that lane, because those doors make their note in the lane of the note you are on.
 
