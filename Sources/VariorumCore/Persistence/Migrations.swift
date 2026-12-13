@@ -1327,6 +1327,33 @@ extension AppDatabase {
             try db.execute(sql: "ALTER TABLE reading ADD COLUMN lanes TEXT")
             try db.execute(sql: "ALTER TABLE tag ADD COLUMN color TEXT")
         }
+        // **THE FOLD POINTER.** `tag.folded_into` names the tag a sync fold
+        // retired this row into, so a tag row is LIVE (`deleted_at` NULL),
+        // RETIRED (dead, pointer set: sync merged it into the named tag and
+        // nothing was deleted) or DELETED (dead, no pointer). A declared
+        // foreign key: a retirement whose survivor has not arrived stalls the
+        // pull at that row, and a dangling pointer fails the apply's deferred
+        // commit check, so "retired, survivor absent" never exists on a
+        // device. Synced, PLAIN (an id), riding the undeployed marker-16
+        // mirror event. The partial index serves the reverse walk — every
+        // retired copy pointing at one survivor — ∝ those copies.
+        //
+        // The tag cascade is re-created with one added condition: a tombstone
+        // that carries a pointer cascades nothing, so a retirement never takes
+        // an application with it on any road a row lands by. The text is
+        // `createTagTombstoneCascade`'s, one home for every store.
+        //
+        // No backfill: a bare ADD COLUMN writes no row, so the outbox is
+        // untouched. Its own commit, ahead of any code that reads the column
+        // (notes/plans/vx-1186/design.md §3).
+        migrator.registerMigration("v1_40_tag_fold_pointer") { db in
+            try db.execute(sql: "ALTER TABLE tag ADD COLUMN folded_into TEXT REFERENCES tag(id)")
+            try db.execute(sql: """
+                CREATE INDEX idx_tag_folded_into ON tag(folded_into) WHERE folded_into IS NOT NULL
+                """)
+            try db.execute(sql: "DROP TRIGGER cascade_tag_tombstone")
+            try createTagTombstoneCascade(db)
+        }
         return migrator
     }
 }

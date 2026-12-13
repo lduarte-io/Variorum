@@ -120,7 +120,9 @@ struct LanesTagColorMigrationTests {
              try Self.machinery(db, "reading") + Self.machinery(db, "tag"))
         }
 
-        try AppDatabase.migrator.migrate(queue)
+        // v1_39 alone: v1_40 (the fold pointer) moves the tag table's
+        // machinery on purpose and has its own pins (`TagFoldPointerSchemaTests`).
+        try AppDatabase.migrator.migrate(queue, upTo: "v1_39_lanes_and_tag_color")
 
         try queue.read { (db: Database) throws in
             #expect(try Self.rows(db, "reading", columns: oldReading) == readingsBefore,
@@ -155,7 +157,8 @@ struct LanesTagColorMigrationTests {
         let readingShape = try fresh.read { try Self.shape($0, "reading") }
         let tagShape = try fresh.read { try Self.shape($0, "tag") }
         #expect(readingShape.last == "lanes:TEXT:0:nil", "the column lands last, as ADD COLUMN puts it")
-        #expect(tagShape.last == "color:TEXT:0:nil")
+        // v1_40's fold pointer follows the colour on `tag`.
+        #expect(Array(tagShape.suffix(2)) == ["color:TEXT:0:nil", "folded_into:TEXT:0:nil"])
     }
 }
 
@@ -202,26 +205,28 @@ struct LanesTagColorArtifactTests {
         // file the operator reads, and the prerequisite (18 = marker 15).
         #expect(sql.contains("current_setting('variorum.allow_19_rerun', true)"))
         #expect(sql.contains("override = 'yes-rerun-the-lanes-event'"))
-        #expect(sql.contains("if deployed_marker >= 16 or lanes_here or color_here then"))
+        #expect(sql.contains("if deployed_marker >= 16 or lanes_here or color_here or folded_here then"))
         #expect(sql.contains("VARIORUM_19_ALREADY_DEPLOYED"))
         #expect(sql.contains("if deployed_marker < 15 then"))
         #expect(sql.contains("VARIORUM_19_PREREQUISITE_MISSING"))
         #expect(sql.contains("hint    ="), "the refusal carries the operator's next step")
         #expect(sql.contains("table_name = 'reading'") && sql.contains("column_name = 'lanes'"))
         #expect(sql.contains("table_name = 'tag'") && sql.contains("column_name = 'color'"))
+        #expect(sql.contains("column_name = 'folded_into'"), "the fold pointer rides the same guard")
         // The guard runs BEFORE the transaction opens (18's order).
         let guardStart = try #require(sql.range(of: "do $rerun_guard$"))
         let begin = try #require(sql.range(of: "\nbegin;"))
         #expect(guardStart.lowerBound < begin.lowerBound, "the guard precedes the transaction")
     }
 
-    @Test func theTransactionIsTheTwoColumnsThenTheMarkerAndNothingElse() throws {
+    @Test func theTransactionIsTheColumnsThenTheMarkerAndNothingElse() throws {
         let sql = Self.stripped(try Self.artifact())
         #expect(try Self.transactionStatements(sql) == [
             "alter table reading add column lanes text",
             "alter table tag add column color text",
+            "alter table tag add column folded_into text",
             "insert into sync_meta (key, value) values ('lockstep_version', '16') on conflict (key) do update set value = excluded.value",
-        ], "two additive nullable constraint-free columns, then the marker LAST inside the transaction")
+        ], "three additive nullable constraint-free columns, then the marker LAST inside the transaction")
         // Nothing server-side beyond them: the file's executable text is the
         // guard, then the transaction — nothing before, between or after —
         // and the guard itself only reads and raises. So no table, function
@@ -263,7 +268,8 @@ struct LanesTagColorArtifactTests {
             }
             added.formUnion(after.subtracting(before).map { "\(table).\($0)" })
         }
-        #expect(added == ["reading.lanes", "tag.color"])
+        // v1_39's two columns and v1_40's fold pointer ride the one event.
+        #expect(added == ["reading.lanes", "tag.color", "tag.folded_into"])
 
         let statements = try Self.transactionStatements(Self.stripped(try Self.artifact()))
         let alters = Set(statements.compactMap { statement -> String? in
