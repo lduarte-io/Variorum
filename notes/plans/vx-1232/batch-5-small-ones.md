@@ -17,8 +17,8 @@
 | 6 | VX-1185 — Settings rings in the voice's accent | WRITTEN (this member's commit) — NOT YET BUILT (the coordinator's QUIET from 15:10); the pin PENDING the window — "VX-1185" below |
 | 7 | VX-1196 — no raw error on a face (`TagsViewModel`, `ReadingsViewModel`) | WRITTEN (this member's commit) — NOT YET BUILT (QUIET); the pin PENDING the window — "VX-1196" below |
 | 8 | VX-1231 — `GatheringMint.swift`'s comments (comment-only) | WRITTEN (this member's commit) — every changed line a comment (`git diff` checked); `swift build` and the planner's suites NOT YET RUN (QUIET) — "VX-1231" below |
-| 9 | Headless builds — fixed `DerivedData/vx1232-b5`, old `DerivedData/vx1232-b5-old` | NOT-STARTED |
-| 10 | The WINDOW PLAN and the walk checklist, then READY | NOT-STARTED |
+| 9 | Headless builds — fixed `DerivedData/vx1232-b5`, old `DerivedData/vx1232-b5-old` | IN-PROGRESS — fixed built through VX-1273 (`bft-fixed-5`); VX-1185, VX-1196, VX-1231 unbuilt (QUIET from 15:10); the old tree's source made and checked (`~/dev/variorum-vx-1232-b5-old`, every reversal clean), its DerivedData made (packages copied, repointed), NOT built |
+| 10 | The WINDOW PLAN and the walk checklist, then READY | WRITTEN (below) — the build lines PENDING |
 
 No revert is in flight in this worktree; the old tree will be made in a throwaway detached worktree (`~/dev/variorum-vx-1232-b5-old`), never here.
 
@@ -90,3 +90,141 @@ No revert is in flight in this worktree; the old tree will be made in a throwawa
 ## VX-1231 — `GatheringMint.swift`'S COMMENTS (comment-only; A-1232-7, the tag fold's answer in)
 
 Removed from `walk`'s and `outcome`'s docs and comments: every review-round id ("ladder round 2, R2-F1", "ladder round 3, R3-F1", "(R2-F1)", "R2-F1 piece 2b; round 3, R3-F1", "ladder rounds 2–3's decisions") and the batch-record pointer ("both recorded in the batch record"); each sentence keeps its substance and says what is true now — `readsAhead` false is now said as "the walk without its read-ahead decisions (the musts read first, the pick that meets later groups)". Ruling ids stay as pointers (R98, R-VX214-4, P-1085-R2-2, P-1085-R3-1). **Every changed line is a comment** (`git diff` filtered to non-comment lines: none). `Queries/GatheringMintQueries.swift` is untouched. Proof owed: `swift build` and the planner's suites (`swift test --filter GatheringMint`) — PENDING QUIET OFF.
+
+## WINDOW PLAN (every leg `test-without-building` on prebuilt trees; nothing built and no source edited inside the window)
+
+**1. The products (both headless, no stage):**
+- **FIXED** — the code of `1003d1d6e` (every later commit is `notes/` only: from the repo root, `git diff --stat 1003d1d6e HEAD -- ':(exclude)notes'` must print nothing), built into `App/Variorum/DerivedData/vx1232-b5` (made fresh: `SourcePackages/` APFS-copied from `vx1232-b3`, `workspace-state.json` repointed at its own packages, no build database):
+  `cd ~/dev/variorum-vx-1232/App/Variorum && xcodebuild build-for-testing -scheme Variorum -destination 'platform=macOS' -configuration Debug -derivedDataPath DerivedData/vx1232-b5`
+  Built per member: `bft-fixed-1` (VX-1271) · `bft-fixed-2` (VX-1269) · `bft-fixed-3` (VX-1273 A's oracle) · `bft-fixed-4` (A with its pin) · `bft-fixed-5` (VX-1273 B) — each `** TEST BUILD SUCCEEDED **`. **The final build at `1003d1d6e`: PENDING (QUIET).** Run description `DerivedData/vx1232-b5/Build/Products/Variorum_Variorum_macosx27.0-arm64.xctestrun`.
+- **OLD** — `~/dev/variorum-vx-1232-b5-old`, a throwaway worktree detached at `1003d1d6e`, the batch's product fixes reversed newest first — every one applied clean:
+  ```zsh
+  B=App/Variorum/Variorum
+  git show 97e1a5b56 -- $B/Features/Tags/TagsViewModel.swift $B/Features/Readings/ReadingsViewModel.swift App/Variorum/Shared/OpsRefusalTable.swift | git apply -R   # VX-1196
+  git show 53a5d71db -- $B/Features/Settings/PaletteSettingsRow.swift | git apply -R                                                                       # VX-1185
+  git show 6121af25d -- $B/Features/BookView/BookView.swift $B/Features/BookView/BookViewModel.swift $B/Surface/BookHeightManifest.swift | git apply -R     # VX-1273 part B
+  git show 6afc9df47 -- $B/Features/Readings/BookOrderAndConversion.swift $B/Features/BookView/BookMastheadModeRow.swift | git apply -R                     # VX-1269
+  git show 612fac359 -- $B/Features/BookView/BookView.swift $B/Features/BookView/BookListView.swift | git apply -R                                          # VX-1271
+  ```
+  KEPT on it: every test file as the branch leaves them; VX-1273 part A (`c3c4646ba` — the `controlsFeet` oracle the gap pin reads); VX-1231 (`1003d1d6e`, comments only — no behaviour). **Checked after the reversal:** against the pre-batch tree `ce57b8e6a`, nine of the ten product files differ in 0 lines, and `BookView.swift` only in part A's oracle (the DEBUG read of the controls row's foot, its store, reader, recorder, release and reset). Its DerivedData `App/Variorum/DerivedData/vx1232-b5-old` (in THIS worktree) made with only `SourcePackages/` APFS-copied from `vx1232-b5`, `workspace-state.json` repointed (its own packages; the local package at the throwaway worktree); no build database. **Built: PENDING (QUIET).**
+  `cd ~/dev/variorum-vx-1232-b5-old/App/Variorum && xcodebuild build-for-testing -scheme Variorum -destination 'platform=macOS' -configuration Debug -derivedDataPath ~/dev/variorum-vx-1232/App/Variorum/DerivedData/vx1232-b5-old`
+- **Binary checks after both builds: PENDING.**
+- **The core package (headless, no stage — VX-1231's proof): PENDING (QUIET)** — `swift build` and `swift test --filter GatheringMint` from the repo root.
+
+**2. Preconditions at the GO and after EVERY leg** (the earlier batches' list): zero Variorum instances by path (`pgrep -lx Variorum`; `pgrep -lf "MacOS/Variorum$"`; the installed app's folder only ever bracketed, `/Applications/[V]ariorum.app/Contents/MacOS`); `git status --porcelain` in this worktree shows nothing of this batch's; `uptime` and other `xcodebuild`/`swift-build`/`swift-frontend`; the count of new `~/Library/Logs/DiagnosticReports/Variorum-*.ips`; `pgrep -fl "Problem Reporter"`; the frontmost app.
+
+**3. The commands** (zsh, from `~/dev/variorum-vx-1232/App/Variorum`; `W` a fresh session-scratch folder; each leg in its own session — perl `POSIX::setsid` — polled in calls well under three minutes; a leg at 0 % CPU for three minutes is `sample`d into the scratchpad and only its own PID stopped):
+
+```zsh
+X=DerivedData/vx1232-b5/Build/Products/Variorum_Variorum_macosx27.0-arm64.xctestrun
+XO=DerivedData/vx1232-b5-old/Build/Products/Variorum_Variorum_macosx27.0-arm64.xctestrun
+pins=(EmptyLaneDropTests BookOrderDialSavesTests BookOrderConversionTests BookMastheadModeRowRuleTests
+  BookOrderDialNamesTests OutlineFirstHeadingGapTests SettingsAccentInkTests RawErrorWordsTests)
+pins=(${pins/#/-only-testing:VariorumTests/})
+dead=(-only-testing:VariorumTests/DeadVocabularyTests)
+words=(DeadVocabularyTests VocabularySweepTests CommitVocabularyTests StatusSeamVocabularyTests SnippetsVocabularyTests
+  CopyRegisterPinTests Phase13pCopySweepTests)
+words=(${words/#/-only-testing:VariorumTests/})
+reg=(
+  ArrivalArmsTests AscentDoorTests AscentRoutingTests BindDoorTests BookAnchorTests BookArchivedLineTests
+  BookArrivalsReviewTests BookArrivalsTests BookAscentDeclarationTests BookCardHeightStabilityTests BookCardTagsTests
+  BookCarryLiveBlockTests BookCarryTests BookChooserOrderTests BookDropTests BookEditHereRiderTests BookFilterBarTests
+  BookFocusFoldTests BookFoldDisclosureTests BookHeightManifestTests BookIndexCarryAnchorTests BookIndexCarryBlockTests
+  BookIndexColumnHeightsTests BookIndexEditingTests BookIndexLandingTests BookIndexTakesTests
+  BookIndexToOutlineBlockLandingTests BookIndexToOutlineCarryTests BookLeavingRegistryTests BookLeavingSavepointTests
+  BookListAIMarksFaceTests BookListAIMarksHoldTests BookListAIMarksHostTests BookListAIMarksMountedTests
+  BookListModeRulesTests BookListMountedTests BookListPanelMountedTests BookListPanelRuleTests BookListPanelStateTests
+  BookListPanelWidthTests BookListRowsTests BookListSelectionTests BookListTagsSwitchPlaceTests BookListTitleClickTests
+  BookMastheadFitsItsColumnTests BookMastheadModeRowMountedTests BookMastheadMountedTests BookMastheadRowHeightTests
+  BookMastheadSourceTests BookMastheadStableWidthsTests BookMintArrivalTests BookMintLandingTests
+  BookNamePerWingDoorTests BookNavigatorFloorTests BookNavigatorFollowTests BookNavigatorViewedPairTests
+  BookNoteBoxOpenDoorTests BookNoteStepTests BookOpenDoorMountTests BookOpenDoorRuleTests BookOpenDoorShellTests
+  BookOutlineCostTests BookOutlineHeightsTests BookOutlineLandingTests BookOutlineRowsTests BookOutlineTravelTests
+  BookOutlineViewedTests BookPanelActingTests BookPanelBrainTests BookPanelDeclarationTests BookPanelMCPMarksTests
+  BookPinBoundaryTests BookPinRegistryTests BookPinStoreTests BookPlaceMemoryTests BookReadMintTests
+  BookReadTitlesTests BookRedesignMountTests BookRenameRepaintTests BookSettingsSheetTests BookStateDoorsTests
+  BookStructureModelTests BookTagChordTests BookTagsSwitchHostsTests BookTagsSwitchPlaceTests BookTagsSwitchTests
+  BookViewDropGateTests BookViewTests BookWindowRoadTests BookcaseBoardBrainTests BookcaseCensusMenuTests
+  BookcaseCensusOverlayTests BookcaseDragFaceTests BookcaseHintYieldsTests BookcaseMastheadPopoverTests
+  BookcaseQuickEntryPlacementTests BookcaseRowFreezeTests BookcaseViewModelTests CalloutEmojiPickerTests
+  CalloutSwatchTests CalmAsksTests ChapterDropLineTests ChromeLineLimitTests CompareLeavingSavepointTests
+  ContextBarTests DataSafetySearchIndexSettingsSearchTests DataSafetySearchIndexTests DebugOracleOwnershipTests
+  DebugOracleSingletonWindowTests DebugOracleTwoWindowTests DiagnosticsPaneTests DivergeDoorTests
+  DocumentImportDoorTests DuplicateBookNameDoorTests FlowStoryHeightOneBrainTests FreeTypedTagTests
+  GatheringRuleGateTests IndexClickCaretTests IndexLandingCaretTests IndexTierMetricsTests InlineEditorWidthReflowTests
+  JournalBooksTests LandingAuthorityTests LandingFloorTests LandingSignpostTests LaneDropLineTests LaneEditFacesTests
+  LaneMintFacesTests LaneMoveFacesTests LanePlusFlashTests LaneReorderTests LaneTagsSwitchTests
+  LibraryControlsFlowRuleTests LibraryControlsGeometryTests LibraryControlsStableWidthsTests LibraryControlsU3cProbe
+  LibraryInfiniteScrollTests LibraryListFaceRigTests LibraryListFaceTests LibraryPanelHostTests
+  LibraryPreviewBrainTests LibraryReturnPlaceMountTests LibrarySortMenuTests ListLaneRowDropTests
+  MCPAsksWaitCaptureTests MCPAsksWaitTests MCPPaneTabsCaptureTests MCPPaneTabsTests MCPPaneTests
+  MCPShareFacesCaptureTests MCPSharedIconClickTests MCPSharedRowsTests MCPSharingFaceTests MCPShowOfferFacesTests
+  MCPTrailDoorTests MCPTrailFoldTests MCPTrailHandDoorTests MCPTrailHandModelTests MCPTrailModelTests
+  MembershipChoiceTests MintArrivalScrollTests ModesSherlockMeasureTests MoveToShelfGateTests
+  MultiBookEditNoteRuleTests MultiBookEditNoteTriggerTests NavigatorReadRowsTests NewNoteInBookTests
+  NoLiteralColourTests NoteBoxCompositionTests NoteBoxGeometryTests NoteBoxSlotTests OpenListStarredFilterTests
+  OutlineCollapseFaceTests OutlineExpandPageTests OutlineLandingTeardownTests OutlineRoomTests
+  OutlineWritingSurfaceTests OwnershipBadgeTests PageDomainTests PagePaginatorTests PagedAnchorReportTests
+  PagedReadViewTests PaneBookBlurTests PaneFocusCatcherTests PaneHeldModeTests PaneLayoutTests
+  PaneLineMetricsScopeTests PaneMountTests PaneSplitDoorTests PaneSplitModelTests PaneUnmountTests PoolTuckFaceTests
+  ProseGutterTests ReadNoteLandingTests ScrubAndOutlineTests SearchBandQuoteBesideATagTests SearchChapterRowsTests
+  SearchEmptyAnswerSentenceTests SettingsAccountSurfaceTests SettingsShapeTests SettingsTagsWingFollowTests
+  SettingsTitleClearanceTests SharedMarkDoorTests SidebarNoteBoxDoorFacesTests SidebarNoteBoxTakesCellClickTests
+  SpreadBookViewTests StatusToastCardsBandTests StatusToastEmptyBandRuleTests SyncLockedRowTests TagAndFolderTests
+  TagColorDoorTests TagColorFacesTests TagMatchListOverPageTests TagPathHeadingIdentityTests TagSweepTests
+  TagsRefusalWordsTests TestHostInertTests TimelineAndReadingsTests TourClosingCardTests TourEndCardAsideGateTests
+  TourEndCardTests TourEngineTests TourEntryTests TourOfferCardTests TourPoolTuckTests TourScriptTests
+  TourSpotlightTests TutorialBookShapeTests TutorialCurrencyTests TutorialDeletionActsTests TutorialDoorTests
+  TutorialFannedMatrixTests TutorialLibraryActsTests TutorialLookingActsTests TutorialPrivacyChapterTests
+  TutorialStructureActsTests TutorialTakesActsTests TutorialWherePlacesActsTests TutorialWritingActsTests
+  VM62MacRefusalWordsPinTests VX1134TagNameInkTests VX1157UnusedTagLanesTests VX176LibraryTintTests
+  VX349ListHeaderRestTests VX350NarrowLibraryTests VX350SearchToggleMountTests VX379PaneRowsTests
+  VX384LibraryFollowsMintsTests VX385PoolQuietReceiptTests VX889GatheringMintWingTests VX895SearchFacetHeaderTests
+  VX960CreateTagWingTests WingSwitcherTests
+)
+reg=(${reg/#/-only-testing:VariorumTests/})
+# normal:  xcodebuild test-without-building -xctestrun "$X|$XO" -destination 'platform=macOS' \
+#            -resultBundlePath "$W/<leg>.xcresult" "${sel[@]}" 2>&1 | tee "$W/<leg>.log"; print -r -- "xcodebuild exit: ${pipestatus[1]}"
+# then:    ../../Tools/assert-tests-ran "$W/<leg>.xcresult" "$W/<leg>.log" --expect-at-least <N>
+```
+
+`pins` is the batch's eight pin suites: **48 `@Test` declarations** (`EmptyLaneDropTests` 7 · `BookOrderDialSavesTests` 10 · `BookOrderConversionTests` 13 · `BookMastheadModeRowRuleTests` 9 · `BookOrderDialNamesTests` 4 · `OutlineFirstHeadingGapTests` 1, of four cases — Terminal and Study × chapters and lanes · `SettingsAccentInkTests` 2 · `RawErrorWordsTests` 2). `dead` is VX-1269's phrase ban, run on the old tree beside the pins. `words` is the seven wording sweeps the traps list (owed: the batch changed user-facing words — "as collected" retired for "Created ↑", and "Operation failed: …" for the shared "That couldn't be done."): **37**. `reg` is every top-level suite type of the test files that read a type this batch changed (`BookView(`, `BookViewModel(`, `BookStructureModel`, `BookOutlineHeights`, `BookHeightManifest`, `BookOutlineHeightModel`, `BookOrderChoices`, `BookOrderDial`, `BookMastheadModeRow`, `BookMastheadStableWidths`, `BookListView`, `PaletteSettingsRow`, `AppSettingsView`, `TagsViewModel`, `ReadingsViewModel`, `BookOutlineGeometry`, `outlineHeightManifest`) ∪ `TutorialWalkTests.swift`'s types and `TutorialCurrencyTests` ∪ the brief's five (`MintArrivalScrollTests`, `LanePlusFlashTests`, `OutlineExpandPageTests`, `OutlineCollapseFaceTests`, `BookOutlineCostTests` — each is also a reader) ∪ `VM62MacRefusalWordsPinTests`, `NoLiteralColourTests`, `ChromeLineLimitTests` — **minus** the pins' eight types and the seven `words` (each runs in its own leg): **253 types, 1,386 `@Test` declarations** (derived mechanically over every file under `VariorumTests/` but the ignored scratchpad, extensions counted to their types; no indented `@Suite` in any file; every name a TOP-LEVEL type). Known issues: `IndexTierMetricsTests`' standing four.
+
+**4. The legs, in order** (OLD first). No leg takes the screen's front: every one is the normal host.
+
+| Leg | Products · selection · knobs · `--expect-at-least` | Predicted, before it runs | Min |
+|---|---|---|---|
+| **O1** — the pins and the phrase ban, RED ON OLD | `XO` · `pins` + `dead` · — · 52 | "✘ Test run with 52 tests in 9 suites failed after … with ≈ 30 issues"; `assert-tests-ran` exits 1 (RED). **Exactly these 11 tests fail:** `EmptyLaneDropTests.aLanesMenuOpensFromItsTitleLineOnly` (≈ 5 — the room's menu, the heading's own menu, the title-line count, the air's padding inside the menu, the missing `laneMenuLine`) · `EmptyLaneDropTests.theListsRoomUnderAnEmptyLaneOffersNoMenu` (1) · `BookOrderDialSavesTests.aGatheringsPickSavesAndItsOwnOrderIsTheCreatedDateOldestFirst` (≈ 6 — the list leads "As collected", the manual row in the browse menu) · `BookOrderDialSavesTests.aSavedOrderSaysSoInHerWords` (1 — "as collected.") · `BookOrderConversionTests.aSmartBooksStoredOrderIsNotCalledManual` (1 — "as collected") · `BookOrderDialNamesTests.theDialsNamesAreEveryNameItCanShow` (1 — 12 names) · `OutlineFirstHeadingGapTests.theFirstHeadingStandsAtTheTitleBlocksOwnSpacing(voice:kind:)` (2 per case, all four cases — the first heading's height is a mid-page heading's; four `VX-1273 GAP` lines reading ≈ 60 pt, the row start ≈ 32 green) · `SettingsAccentInkTests.noSettingsFaceDrawsASelectionMarkInTheSystemAccent` (1 — `PaletteSettingsRow.swift:128`) · `RawErrorWordsTests.theTagFacesSayThePlainFallback` and `.theBookFacesSayThePlainFallback` (3 each — the error's text, "Operation failed", not the fallback) · `DeadVocabularyTests.noShippedWordSpeaksTheRetiredVocabulary` (1 — `BookOrderAndConversion.swift`'s two constants). GREEN: every other test of the nine suites (`BookMastheadModeRowRuleTests` whole — its threshold check is arithmetic over the survey; `SettingsAccentInkTests.theMatcherFiresOnTheSystemAccentOnly`; `DeadVocabularyTests`' other three). **A pin GREEN here is HOLLOW: recorded, never "fixed"** | ≈ 2 |
+| **F1** — the pins, GREEN ON FIXED | `X` · `pins` · — · 48 | "✔ Test run with 48 tests in 8 suites passed"; four `VX-1273 GAP` lines reading ≈ 32 pt (first row top +32, first h = the title line, mid-page h = title line + 28) — **the measured gap after, both voices** (O1's lines are the before) | ≈ 2 |
+| **W** — the wording sweeps, FIXED | `X` · `words` · — · 37 | "✔ Test run with 37 tests in 7 suites passed" — "as collected" banned and gone, sentence case | ≈ 1 |
+| **F2** — every suite that reads a file this batch changed, FIXED | `X` · `reg` · — · 1350 | "Test run with 1386 tests in 253 suites passed after ≈ 950 s with 4 known issues" (`IndexTierMetricsTests`' standing four); no failure; `skipped:` lines read (any env-gated capture rig among them is skipped by its own trait). **Watched in it (the first heading's air, F-1232-1's lesson):** `MintArrivalScrollTests`, `LanePlusFlashTests`, `LanePlusLandingTests`' types, `OutlineExpandPageTests`, `OutlineCollapseFaceTests`, `BookOutlineLandingTests`, `BookPageKeepHomeTests`, `OutlinePlaceKeepingTests`, `BookOutlineCostTests`, `BookHeightManifestTests`, `BookOutlineHeightsTests` — every row under the first heading now stands 28 pt higher on the page, so a fixture whose premise puts a row just past the page's foot is where a surprise would show; `BookMastheadStableWidthsTests` and the mounted mode-row suites (the gathering's face is now "Created ↑ ▾", one name fewer) | ≈ 17 |
+
+**5. Order and length:** O1, F1, W, F2 — ≈ 22 minutes of legs, ≈ 27 with the checks. **QUIET preferred** for O1 and F1 (mounted pages read at rest, both voices) and for F2 (book suites post real pointer events); W needs none.
+
+**6. After the window (no stage):** the throwaway worktree removed (`git worktree remove --force ~/dev/variorum-vx-1232-b5-old`; the OLD products in `DerivedData/vx1232-b5-old` KEPT for the walk's before rows); every leg's own line written into this record against its prediction.
+
+## THE WALK CHECKLIST (for the look on the Debug app; written for a driver who has never seen this code)
+
+**The rules are THE LOOK's** (the plan file, binding): the window's claim held under `vx-1232`; `Tools/WalkKit/README.md` read first; the grants checked (Accessibility and Screen Recording — either false ⇒ the look is HELD); zero instances by path before every launch and after every quit; the quit is the quit Apple Event to YOUR pid; `Tools/WalkKit/guard.sh --author` before every act; the app signed out, Resume Sync never pressed, no Castle or posture change; never an `mcp__variorum__*` call; every key through `Tools/WalkKit/keys.sh`; the pointer by `cliclick`; **`words-guard` before any capture that could include Settings** (row K4).
+
+**The apps:** FIXED `App/Variorum/DerivedData/vx1232-b5/Build/Products/Debug/Variorum.app` (every row); OLD `App/Variorum/DerivedData/vx1232-b5-old/Build/Products/Debug/Variorum.app` (the `…o` rows only, one app at a time). **Captures** only under `App/Variorum/DerivedData/vx1232-b5-screens/`, each named for its row; stills by `walk-cap`. Every row in Study, then its `…t` twin in Terminal (⌘K, "Use Terminal Voice"; back with "Use Study Voice"). **Leave the voice as you found it** (the store was left in Terminal once this run).
+
+**The dressing in the dev store** (the agents' to make, through the app's own doors; say in the report what was made): **"this week"** — the gathering with lanes by weekday (`week/<day>`); for K1 one lane must be EMPTY between two filled lanes (move its notes out with Move to Lane ▸, or add a lane for a day no note wears through its settings sheet's "+ add lane"). **"Shared name"** — a hand-ordered book whose first chapter is "walk chapter" with a note or two in it, and a second chapter after it (her scene; make it if missing: a new book, "+ new chapter" in its navigator, each chapter's "+").
+
+| Row | Dressing / place | The gesture | What the captures must let the orchestrator read |
+|---|---|---|---|
+| **K1** — VX-1271, the lane's menu (page) | "this week" ▸ Outline, "collapse all"; an EMPTY lane between two filled lanes on screen | (a) right-click in the blank band directly UNDER the empty lane's heading (between it and the next heading's name); capture; Esc. (b) right-click in the blank 28-pt band ABOVE a filled lane's name (under the previous lane's last card, not on a card); capture; Esc. (c) right-click ON a lane's name line; capture; Esc | `K1a.png`, `K1b.png`: NO menu. `K1c.png`: the lane's menu — Rename Lane…, Edit Rule…, Move Up and/or Move Down, Remove Lane |
+| **K1L** — VX-1271 in List | "this week" ▸ List | right-click the gap under the EMPTY lane's heading row; capture; Esc. Right-click the empty lane's heading row itself; capture; Esc | `K1L-gap.png`: no menu. `K1L-heading.png`: the lane's menu |
+| **K1t** — Terminal | as K1 | K1 (a) and (c) in Terminal | the same |
+| **K2** — VX-1269, a gathering's order | "this week" (any gathering whose stored order is its own) ▸ the order dial at the mode row's trailing end | capture the dial's face; click it; capture the open menu; choose "Created ↓"; capture the bottom bar's receipt within 2 s; open the dial again, choose "Created ↑"; capture the receipt | `K2-face.png`: "Created ↑ ▾" — no "as collected" anywhere. `K2-menu.png`: six rows — Entry date ↑ · Entry date ↓ · Created ↑ · Created ↓ · Last touched ↓ · Major revision ↓ — "Created ↑" ticked, no "Manual order", no "As collected". `K2-down.png`: 'Saved the order for "this week" — created ↓.'; `K2-up.png`: '… — created ↑.' |
+| **K2t** — Terminal | as K2 | the face and the open menu in Terminal | `K2t-face.png`, `K2t-menu.png`: the same names in Terminal's chrome case |
+| **K3** — VX-1273, the gap (book) | "Shared name" ▸ Outline, scrolled to the top | capture the page's top: the book's title, the controls row ("expand all · collapse all · tags"), "walk chapter" and its first card, and the SECOND chapter's heading further down | `K3.png`: "walk chapter" stands close under the controls row (about 32 pt from the row's foot to the chapter's name) — no tall band; the second chapter's heading keeps its air above it (the gap from the last card of walk chapter to its name unchanged) |
+| **K3g** — the gap (gathering) | "this week" ▸ Outline, at the top | the same capture | `K3g.png`: the first lane's name close under the controls row; later lanes keep their air |
+| **K3t / K3gt** — Terminal | as K3 / K3g | the same in Terminal | the same, Terminal's sizes |
+| **K3o** — the before, OLD app | as K3 on the OLD app (Study) | the same capture | `K3o.png`: the tall band (≈ 60 pt) her words name |
+| **K4** — VX-1185, the palette ring | Settings (⌘,) ▸ General ▸ the colour palette row (the swatches) — **`words-guard` first** | capture the swatch row (the chosen swatch wears a ring) | `K4.png`: the ring around the chosen swatch is the VOICE's accent (Study's accent hue), not macOS blue |
+| **K4t** — Terminal | as K4, the voice in Terminal | the same | `K4t.png`: the ring in Terminal's accent (green), not blue |
+| **K4o** — optional, OLD | as K4 on the OLD app | the same | `K4o.png`: the blue ring (the before) |
+| **K5** — VX-1196 | — | NOT DRIVABLE: the face shows only on a store failure no door can cause; the hosted pins (`RawErrorWordsTests`) are its evidence — say so in the report | — |
+
+**Every new user-facing string, word for word:** "Created ↑" now names a gathering's own order on the dial's face ("Created ↑ ▾"), in its menu, and in the saved-order receipt ('Saved the order for "‹name›" — created ↑.') — the dial's existing name, no new word; "That couldn't be done." (the shared plain fallback) now also on the Mac's tag and book faces where "Operation failed: ‹the error›" stood. **Retired:** "as collected", "As collected", "Operation failed: …".
