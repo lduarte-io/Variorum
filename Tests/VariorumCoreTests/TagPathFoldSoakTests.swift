@@ -54,21 +54,17 @@ import Testing
 ///   device is filed under a dead tag. Red is a wearing that reads as worn
 ///   nowhere though no one removed it.
 ///
-/// THE SHIPPED FOLD IS RED ON SOME SEEDS (`TagFoldSoakRun.knownRed`), each a
-/// loss road the record traces, and the test holds that map exactly: a red on
-/// any other seed fails, and a known red that goes green fails until the map
-/// is re-baselined.
-/// - I3 — a REJECTED tag delete lets a recreation riding the same push reach
-///   the server first; a device still holding the deleted tag live keeps it by
-///   the keeper's rank and retires the recreation, then the delete lands and
-///   the path is gone everywhere;
+/// THE FOLD ON THIS TREE IS RED ON SOME SEEDS (`TagFoldSoakRun.knownRed`), each
+/// a road the record traces, and the test holds that map exactly: a red on any
+/// other seed fails, and a known red that goes green fails until the map is
+/// re-baselined.
 /// - I4 — a later edit of the keeper (her colour) re-stamps it behind its
 ///   duplicate's retirement in the state-based feed, so a device wearing the
 ///   duplicate on an unpushed application meets the retirement first: the
 ///   cascade takes the application before the keeper stands;
-/// - I4 — the retirement reaches the duplicate's device through a PUSH
-///   REJECT over its acked, dirty copy, landing the tombstone (and its cascade
-///   over an application riding the same push) outside the feed's order;
+/// - I4 — the fold keeps the keeper's application of a note where a device
+///   that re-pointed earlier keeps the smaller application id: each kills the
+///   other's row and the note wears nothing (the crossed dedupe);
 /// - I5 is armed whole: the keeper keeps its own NULL beside a coloured
 ///   duplicate;
 /// - I6 — nothing writes a fold pointer yet, so a copy the fold retired reads
@@ -101,8 +97,8 @@ struct TagPathFoldSoakTests {
         // known red that goes green fails too (the road closed — re-baseline
         // the map).
         for (invariant, road) in [
-            (TagFoldInvariant.i3, "a rejected tag delete lets its recreation reach the server first, and the fold retires it"),
-            (.i4, "the duplicate's retirement reaches a device wearing it before the keeper does — re-stamped behind it in the feed, or through a push reject"),
+            (TagFoldInvariant.i3, "a tag her acts made after her last delete of its path is gone"),
+            (.i4, "the duplicate's retirement reaches a device wearing it before the keeper does, or the fold and the pure-duplicate rule keep different applications of one note"),
             (.i6, "nothing writes a fold pointer yet: a copy the fold retired reads as a delete"),
             (.i7, "an application stays live under a dead tag"),
         ] {
@@ -145,12 +141,11 @@ struct TagFoldSoakRun {
     static let exploring: ClosedRange<UInt64> = 1...20
     static let reachedARoad: [UInt64] = [438, 482, 570, 581, 829, 862, 921]
     static var defaultSeeds: [UInt64] { Array(exploring) + reachedARoad }
-    /// The seeds the fold on this tree leaves red in I3, I4 or I6 — each a
-    /// road the run record traces. I6 is red wherever a fold retired a copy
-    /// at a path with no delete; I7 is green.
+    /// The seeds the fold on this tree leaves red in I4 or I6 — each a road
+    /// the run record traces. I3 and I7 are green; I6 is red wherever a fold
+    /// retired a copy at a path with no delete.
     static let knownRed: [TagFoldInvariant: Set<UInt64>] = [
-        .i3: [482, 570],
-        .i4: [438, 829, 862],
+        .i4: [581, 862, 921],
         .i6: [1, 2, 4, 6, 7, 8, 11, 12, 13, 438, 581, 829, 862, 921],
     ]
 
