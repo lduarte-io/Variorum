@@ -1,6 +1,6 @@
 # VX-1086 — BATCH 3 record: the All Wings Library (VX-1041), with H-1 (VX-1188)
 
-**NOT DONE (first line, kept current):** the core reads are built and green; the app side (the scope, the faces, ⌘K, H-1) and the inventory seam are in progress; no hosted run, no walk.
+**NOT DONE (first line, kept current):** AT THE INVENTORY SEAM — the core reads are built and green and the row-acts inventory is §2, waiting on the architect's ruling for the mixed-wing bulk acts (§2b); NOTHING of the app side is built yet (the scope, the faces, the dots, the chip, the sidebar field, ⌘K's row, H-1, the two single-row fixes), no hosted pin written, no walk. Nothing is queued for a build: the core is green at `085e6b0c5`.
 
 Implementer: `opus-implementer` (Opus, xhigh), a fresh session briefed by `notes/plans/vx-1086-execution-plan.md` §2, §3, §6, §7 and §9 BATCH 3 (with §9's "BATCH 1's HOSTED WINDOW" for H-1). Worktree `~/dev/variorum-vx-1086`, branch `vx-1086-wings`, from `1e8032413`.
 
@@ -15,7 +15,7 @@ Read before code (in this session's own context): CLAUDE.md and its loaded canon
 | 2 | Core: every Library read takes the span (listing, pages, catalog, search family, `timelinePage`, `library`); rows say their wing on the span; `#tag` across wings; P1 pins | DONE (`a401ec687` + the pins' commit) — §1; `AllWingsLibraryReadsTests` + `AllWingsLibraryP1Tests` GREEN (10 tests); the neighbours green (309 tests in 72 suites) |
 | 3 | The scope's state (per window, in memory) | — |
 | 4 | The faces: the dropdown's entry, the masthead word, the removed line, the rows' dots, the chip, the sidebar field | — |
-| 5 | THE INVENTORY SEAM: every Library row act and bulk act, the wing it reads today | — |
+| 5 | THE INVENTORY SEAM: every Library row act and bulk act, the wing it reads today | AT THE SEAM (this commit) — §2; the mixed-wing bulk acts' options §2b wait on the architect |
 | 6 | ⌘K's row (P-1086-A-8) | — |
 | 7 | H-1 — the Timeline's load task keyed on the wing | — |
 | 8 | Close: core suites, core whole, Mac `build-for-testing`, phone build, OWED list, walk rows | — |
@@ -43,3 +43,54 @@ Read before code (in this session's own context): CLAUDE.md and its loaded canon
 - An all-wings search, fixed probe (four notes in the wings taking part), page requests: "2k notes groups 131 · counts 74 pages · 10k notes groups 143 · counts 82 pages" — tracks its matches × log, never the corpus (`SearchP1Tests`' shape).
 
 **The neighbours:** `swift test --filter 'Search|LibraryPaging|LibraryPoolPaging|Timeline|Catalog|LibraryDay|DanglingWing|WingScoped|TagTimeline|MCPSearch|MCPRead'` → "Test run with 309 tests in 72 suites passed after 12.111 seconds." The MCP door's search builds one `SearchScope(wingID:)` per wing as before (no file under `Sources/VariorumMCP/` changed).
+
+## 2. THE INVENTORY SEAM — every act a Library row or selection offers, and the wing it reads TODAY
+
+Traced in the code at `085e6b0c5` (`Features/Library/LibraryCatalogView.swift` `postRowMenu` · `tagsRow` · `postRow` · `noteCard` · `bookLine` · `bulkRow`; `LibraryBulkRow.swift`; `LibraryCatalogTagActs.swift`; `Core/Views/WingNoteDoors.swift`; `Core/Views/NotePicker.swift`; `Core/Views/BookRowMenu.swift`; `Core/Views/LibraryInfoPanel.swift`; `Shared/TypedTagPath.swift`; `Features/Tags/TagsViewModel.swift`; `Features/Readings/ReadingViews.swift`; `Operations+Tag.swift`). "Another wing's row" = a row of wing W shown in the All Wings Library while she stands in S ≠ W. The single-row verdicts need no ruling (the brief): each reads the note's or book's own wing, and the two that do not get a one-line fix with a hosted pin.
+
+### 2a. Single-row acts
+
+| # | Act (its doors) | What it reads today | On another wing's row, with today's code | Plan (single-row — no ruling) |
+|---|---|---|---|---|
+| R1 | **Open** (the title, a double-click, the menu's Open; a card's click) | the note by id | opens it; the app's wing FOLLOWS the note ("Now in W" — `WingFollow`) | right. The follow must not end All wings (P-1086-A-6): the scope is the window's own state; the Library's re-ask on `session.wing.currentID` (its `.task(id:)`) is keyed on the scope instead while in All wings, so the follow does not reset her place |
+| R2 | **Open Beside** · **Open in New Window** | by id | as R1 | right |
+| R3 | **Star / Unstar** (menu; `StarDoor`) | by id; the star list is store-wide | stars it | right (Starred's faces are batch 4's) |
+| R4 | **Rename…** (`noteRenameAlert` → `library.rename`) | by id | renames it | right |
+| R5 | **Tags…** (`TagAssignmentSheet`) | the NOTE's wing's vocabulary (`TagAssignmentViewModel` — `effectiveWing(ofPost:)`) | offers W's tags; applies them | right |
+| R6 | **The row's tag "+" field — typing a path** (List row and card; `NoteTagsRow` / `CatalogNoteLine` `onApply` → `applyTypedPath`) | the NOTE's wing (`TypedTagPath` resolves and mints in `effectiveWing(ofPost:)`) | applies or mints the path in W | right |
+| R7 | **The row's tag "+" field — its SUGGESTIONS** (`allTags: tags.tags`) | **the STANDING wing's vocabulary** (`TagsViewModel` — the current wing's) | **WRONG:** a W row is offered S's tags; picking one applies by PATH in W, MINTING that path in W when W lacks it — a silent new tag in another wing | **FIX:** the suggestions read the ROW's wing — the vocabularies of the wings taking part, read once per listing (∝ their tags), keyed by wing; the row hands `allTags` its own wing's. Hosted pin: a W row's suggestions are W's |
+| R8 | **A chip's ✕** (`removeTag(tagID, from: [id])`) | the tag by id | removes it | right |
+| R9 | **Share with AI…** (menu; the grant sheet on `.note(id)`) | by id — a note grant has no wing | grants it | right |
+| R10 | **Mark as Versions with… · Unmark Versions with…** (`NotePickerSheet`) | the SUBJECT's own wing (`NotePickerSource.corpusNotes` → `effectiveWing(ofPost:)`; `versionPeers` never offers another wing's) | offers W's notes | right |
+| R11 | **Duplicate with Tags · Duplicate without Tags** | the op by id; the copy is born in the source's wing | copies in W | right |
+| R12 | **Move to Wing ▸ · Copy to Wing ▸** (`WingNoteDoors`, `fromWing: nil`) | **the STANDING wing** (`destinations(from: fromWing ?? wings.currentID)`) | **WRONG:** a W row is offered W itself as a destination and never S; the pick of W lands on the op's own same-wing refusal | **FIX:** the Library passes `fromWing: hit.wingID` (the hit says its wing in All wings; nil in one wing keeps today's road). Hosted pin: a W row's destinations are every wing but W |
+| R13 | **Export ▸ Markdown… · Markdown with Takes… · PDF…** | by id | exports it | right |
+| R14 | **Archive** | by id | archives it (the listing re-asks) | right |
+| R15 | **Delete Note…** (`NoteDeletion`) | by id | deletes it — to W's Trash; the toast's Undo puts it back | right (the Library masthead's Trash door stays the standing wing's — W-6) |
+| R16 | **The owned-by badge** (the ascent) · **the shared-with-AI icon** · **the Private eye** · **the ask glyph** | by id | as their own doors (opening the owner book follows its wing) | right |
+| R17 | **Dragging a row** (`.draggable(hit.id)`) onto another pane's book page or board | the drop's own op | a cross-wing add to a book refuses in words (`addPostToReading` → `requireSameWing`) — today's road for the Open list's cross-wing rows | right |
+| R18 | **The info panel** (Open · open the book at a note · Close) | by id | as R1 | right |
+| R19 | **A book row's menu** (`BookRowMenu`, elsewhere face: Open, star, Move to Wing ▸, Rename…, Settings…, Share with AI…, Duplicate…, Edit Rule…, Manage Notes…, Bind, Make a Book, Length & Extent…, Use as Daily Journal, the state doors, Export, Archive / Delete) | the reading by id; where a door reads a wing it is the BOOK's own (Move to Wing ▸ `destinations(from: reading.wingId)`; the name guard the book's effective wing, batch 1's C9; Manage Notes' candidates `library(wingID: reading.wingId)`) | acts on the book in its own wing | right — the sheets past each door are book faces (VX-1232's fence), traced only to their door |
+| R20 | **A chapter row** (Books section) | opens the book's Outline at the chapter, by id | as R1 | right |
+| R21 | **A passage line** (the search sheet) | opens the note at the block, by id | as R1 | right |
+| R22 | **The band's tag offer** (`tag: #path ›`) · **the facets** (`+ archived`, `+ commits`, the book-state chips) | the question only | widen or narrow the All Wings question | right — the offer is once per path (§1) |
+
+There is no "add to book" door on a Library row (R17 is the road); the Library's quick entry, ⌘N and the capture doors mint in the standing wing (W-2′ — unchanged).
+
+### 2b. The bulk acts over a selection that spans wings — FOR THE ARCHITECT'S RULING (nothing built)
+
+The bulk row shows while more than one note is picked (List only). Its acts, today:
+
+| # | Act | What it reads today | Over a pick spanning wings S and W, with today's code |
+|---|---|---|---|
+| B1 | **Tag N notes ▸** (a menu of tags; `applyTag(tagID, to: ids)`) | the menu lists the STANDING wing's vocabulary (`tags.tags`); the act applies ONE tag id to each note, one transaction per note (the runner wraps no transaction) | each W note refuses `tagNotFound` (a tag of another wing does not exist in W — `applyTag`'s F-U5-2 guard), and the loop STOPS at the first refusal: the notes before it in `Set` order keep the tag, the rest do not, and the line says "tag not found". Partial, and which notes is iteration order |
+| B2 | **Untag N notes ▸** (the tags the picked notes wear; `removeTag(tagID, from: ids)`) | the picked notes' own worn tags by id (`tagsOn` — `postTags`) | works per id (a note not wearing it is a no-op), but a PATH worn in both wings is listed TWICE (two tag ids, one path) and each row removes only its own wing's |
+| B3 | **Share N notes with AI…** (the grant sheet on `.notes(ids)`) | by id — a note grant has no wing | grants every note; right |
+| B4 | **Delete N notes…** (`NoteDeletion`, one ask naming the count) | by id | deletes every note, each to its own wing's Trash; the toast's Undo puts back exactly those notes; right |
+
+**The fork the architect rules (B1 and B2; B3 and B4 need nothing):**
+- **(a) BY PATH, each note in its own wing** — the menus list each PATH once (the union of the picked notes' wings' vocabularies for Tag; the worn paths for Untag); Tag applies each note ITS OWN wing's tag of that path, a note whose wing has no such path SKIPPED and said in the one partiality line ("Tagged 3 of 5 notes — Studio has no tag 'essays'"); Untag removes each note's own tag of that path. No tag is minted by a bulk act. Deterministic order; every note gets its turn (the typed-path batch's own semantics). *The recommended reading:* it is P-1086-A-7's single-row rule applied per note, and R-1036-13's "a path in every wing taking part".
+- **(b) BY PATH, minting where missing** — as (a), but a wing without the path gets it minted (the row's "+" field's own semantics, `applyTypedPath`). Wider; a bulk act then creates vocabulary in wings she may not be looking at.
+- **(c) One wing's pick only** — the Tag / Untag doors draw only while every picked note is one wing's (P-2: a door that cannot act is not drawn); Share and Delete stay. Narrowest; a mixed pick loses tagging.
+
+Either (a) or (b) also fixes today's Set-order partiality for a one-wing pick (deterministic order, every note its turn).
