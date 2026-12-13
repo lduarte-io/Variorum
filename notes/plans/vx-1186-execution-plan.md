@@ -850,9 +850,9 @@ The record is accepted. Checked, not trusted: thirteen commits `f07007043`…`e0
 | # | Piece | Status |
 |---|---|---|
 | R | Required reading (the brief's list, in full) | DONE |
-| A1 | Unit A — the premise re-checked: nothing reads a tag's `created_at` but K, the drain's order and (unit C) the heal's test | NOT-STARTED |
-| A2 | Unit A — the reserved tag minted on the live clock (outside `underClock`); the seeder's comment corrected | NOT-STARTED |
-| A3 | Unit A — the pins: the seed's stamps; the account's older copy keeps against a fresh install's smaller-id copy (two-client fake server); red-on-old by revert | NOT-STARTED |
+| A1 | Unit A — the premise re-checked: nothing reads a tag's `created_at` but K, the drain's order and (unit C) the heal's test | DONE (this commit) — HOLDS (below) |
+| A2 | Unit A — the reserved tag minted on the live clock (outside `underClock`); the seeder's comment corrected | DONE (this commit) — the seeder's skeleton turn and its doc; pin 1 `SampleLibraryTests.theReservedTagIsStampedAtInstallTime(book:)` typed (hosted: its run and its red-on-old OWED) |
+| A3 | Unit A — the pins: the seed's stamps; the account's older copy keeps against a fresh install's smaller-id copy (two-client fake server); red-on-old by revert | IN-PROGRESS — pin 1 typed (A2); NEXT: pin 2 in core (`SampleTagStampConvergenceTests`), run after the QUIET lifts |
 | A4 | Unit A — `build-for-testing` for `Variorum` and `VariorumMobile`; the hosted suites OWED by type name | NOT-STARTED |
 | B | Unit B — the Prince confirm pin: two real seeds converged through the fake server; the verdict and its trace (nothing fixed) | NOT-STARTED |
 | C1 | Unit C — migration `v1_41_heal_past_tag_folds` (its own commit) | NOT-STARTED |
@@ -863,6 +863,17 @@ The record is accepted. Checked, not trusted: thirteen commits `f07007043`…`e0
 | C6 | The whole core package | NOT-STARTED |
 | C7 | `build-for-testing` for both apps (the migration reaches both); the hosted suites OWED | NOT-STARTED |
 | C8 | Canon DRAFTS and the residual ticket's text | NOT-STARTED |
+| D1 | Unit D (adopted at the orchestrator's message, 16:05) — F4: `RuleEditor.swift` `liveTagIDs` reads through the resolver; its hosted pin; red-on-old by revert (OWED with the hosted run) | NOT-STARTED |
+| D2 | Unit D — F1: `RemoveFromBook.swift` `wornRuleTags` reads through the resolver; its pin | NOT-STARTED |
+| D3 | Unit D — F2: `BookCardTags.swift`, the rule-row match through the resolver; its pin | NOT-STARTED |
+
+##### Unit A — the seed stamp (VX-1171, R-1186-10)
+
+**A1 — the premise, re-checked on this tree: HOLDS.** Read: every `Tag.createdAt` property use and every SQL statement over `tag` within twelve lines of a `created_at` (`Sources/`, `App/`, the MCP target; tests excluded). The readers of a TAG's `created_at`: K's fold (`Sync/Repairs.swift`, `repairTagPathCollision`'s rival read and `tagKeeperOutranks`), the drain's comparator (`Sync/SyncEngine.swift`, `precedesInDrain` → `TagRank(row)` from the row payload), and the colour rules' member order (`Sync/TagFold.swift`, `settleClassColour` — K's order, the same rule). Unit C's heal will be the fourth. Every other `created_at` hit near a tag statement is another table's (`post_tag`, `block_tag`, `container`, `commit_point`); the furniture classifier excludes `created_at` from its identity; the sample-library dedupe resolves its reserved tag by path; the export and the document format read only `container` stamps. Nothing displays or sorts by a tag's creation time.
+
+**A2 — as built** (`App/Variorum/Shared/SampleLibrary/SampleLibrarySeeder.swift`, the skeleton turn of `seed`): the book is minted under `underClock(book.clock)` as before; the reserved tag (when `existing.tagID` is nil) is minted OUTSIDE it, on the runner turn's ambient clock; the front matter's chapter and note go back under the book's clock in the same turn. Chapters, notes, takes and the tag's applications keep the book's clock. One mint site (grep: `createTag` in `Shared/SampleLibrary/` — the seeder's, plus `SampleLibraryWelcome`'s `classics`, which is already on the live clock). Existing copies keep their stamps. The seed's doc no longer says the tag is under the clock and says why it is not (R-1186-10). The Help ▸ Restore doors and the launch road both reach this one turn.
+
+**Pin 1 (hosted, `App/Variorum/VariorumTests/SampleLibraryTests.swift`):** `SampleLibraryTests.theReservedTagIsStampedAtInstallTime(book:)` over `.sherlock`, `.jekyllAndHyde`, `.prince` — after a seed, the book's `created_at` is the book's publication date and the reserved tag's lies inside the seed's own window of the injected clock (and is not the publication date). **Its run and its red-on-old (the seeder's skeleton turn reverted: every arm RED on the window) are OWED to the stage window** — an implementer never claims the stage.
 
 ## 9. Held for her (the morning bundle — nothing here stops the run)
 

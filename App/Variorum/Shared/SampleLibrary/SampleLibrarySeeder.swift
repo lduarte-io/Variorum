@@ -1285,11 +1285,16 @@ enum SampleLibrarySeeder {
     /// (`created_at`, `updated_at`, `last_touched_at`, and the
     /// `last_major_revision_at` the first churn crossing lands) carries the
     /// publication date. No raw row edit, no new operation, no second write
-    /// pass — the seed simply mints in 1892. The scope covers the book, the
-    /// tag and the chapters as well as the notes, deliberately: a library
-    /// whose notes say 1892 and whose book says today would be incoherent,
-    /// and books sort by NAME (`Queries.readings`), so nothing on the shelf
-    /// moves either way.
+    /// pass — the seed simply mints in 1892. The scope covers the book and
+    /// the chapters as well as the notes: a library whose notes say 1892 and
+    /// whose book says today would be incoherent, and books sort by NAME
+    /// (`Queries.readings`), so nothing on the shelf moves either way.
+    ///
+    /// **The reserved tag is the one row minted on the LIVE clock.** Sync's
+    /// fold keeps the earlier-created of two same-path tags, so a fixed
+    /// stamp would tie every copy and leave the keeper to the id; stamped at
+    /// install time, a fresh install's copy is always newer than the copy an
+    /// account already holds, and the account's keeps (R-1186-10).
     /// What `seed` minted — the book (existing or fresh) and the count of
     /// notes minted. pre-13x ladder round 2, F3 (NIT-N6): `seed` used to
     /// answer the launch seeder's whole `Outcome` though it could only ever
@@ -1363,17 +1368,15 @@ enum SampleLibrarySeeder {
         let chapters = chapterIDs
         let skeleton = try await session.runner.run {
             _ -> (book: String, tag: String, frontChapter: String?) in
-            try Self.underClock(clock) {
+            let bookID = try Self.underClock(clock) {
+                try existing.bookID ?? Operations(undoStack: nil).createReading(
+                    name: bookName, kind: .book, profile: profile).id
+            }
+            // The reserved tag on the live clock (the seed's doc above).
+            let tagID = try existing.tagID
+                ?? Operations(undoStack: nil).createTag(name: tagName, wingID: wing).id
+            return try Self.underClock(clock) {
                 let quiet = Operations(undoStack: nil)
-                let bookID: String
-                if let known = existing.bookID {
-                    bookID = known
-                } else {
-                    bookID = try quiet.createReading(
-                        name: bookName, kind: .book, profile: profile).id
-                }
-                let tagID = try existing.tagID
-                    ?? quiet.createTag(name: tagName, wingID: wing).id
                 var frontSectionID: String?
                 if !present.contains(frontTitle) {
                     // m5: reuse a chapter a cancelled run already left behind,
