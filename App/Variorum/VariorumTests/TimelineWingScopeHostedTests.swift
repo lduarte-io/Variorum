@@ -12,7 +12,8 @@
 //  - the model leg — drop `wingID: wing` from `TimelineViewModel.loadMore`'s
 //    stamp branch: every stamp lens lists Studio's notes beside Home's;
 //  - the view leg — key the view's load `.task` on nothing again: after the
-//    switch the rows stay Home's.
+//    switch the rows stay Home's (the premise waits for the mounted view's
+//    own first load, so the switch lands after it).
 //
 
 import AppKit
@@ -108,11 +109,18 @@ struct TimelineWingScopeHostedTests {
 
     /// The view leg: mounted on a stamp lens, a switch made in place lists the
     /// new wing's notes with no lens change.
+    ///
+    /// The premise is the VIEW's own first load: the model is handed over
+    /// unread (its default lens, Last touched, is a stamp lens), so Home's rows
+    /// can only come from the mounted view's task. (Read first by hand, the
+    /// rows were Home's before the view ever ran, the switch landed before the
+    /// view's first task, and that task read Studio with or without the key,
+    /// so the pin could not fail.)
     @Test func aSwitchInPlaceReloadsTheMountedTimeline() async throws {
         try await withWorld { session, db in
             let studio = try world(session, db)
             let model = TimelineViewModel(session: session)
-            await model.setLens(.entryDate)
+            #expect(model.items.isEmpty, "the premise: nothing read before the view mounts")
 
             let window = NSWindow(
                 contentRect: NSRect(x: 80, y: 80, width: 640, height: 420),
