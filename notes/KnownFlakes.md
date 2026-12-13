@@ -1,6 +1,6 @@
 # Known flakes — the gate's written list
 
-The gate rule ("Reading a gate", carried whole in the run-phase, architect-phase and stage-coordinator skills) counts a failure as a known flake only if its test is on this list, its ticket is open, and it passes alone right after. Anything else is a red gate. A session proposes a line for this list; it lands at the author's word.
+The gate rule ("Reading a gate", carried whole in the run-phase, architect-phase and stage-coordinator skills) counts a failure as a known flake only if its test is on this list, its ticket is open, and it passes alone right after. Anything else is a red gate. A stage coordinator may add a line provisionally, and mints a ticket for it when it does, so the line reaches the author without a gate waiting on her. Any other session proposes its line to the coordinator.
 
 | Test | Ticket | What is known |
 |---|---|---|
