@@ -384,7 +384,7 @@ The implementer's record above is accepted whole. Checked, not trusted: thirteen
 | 8 | THE BAR: `TagPathFoldSoakTests` with no known issue, default seeds and 1–1000 | NOT-STARTED |
 | 9 | The whole core package | NOT-STARTED |
 | 10 | `build-for-testing` for both apps; the hosted suites OWED | NOT-STARTED |
-| 11 | Canon drafts in the record | NOT-STARTED |
+| 11 | Canon drafts in the record | DONE (this commit) — below, never applied |
 
 ##### Deliverable 1 — the one dedupe rule, as built
 
@@ -459,6 +459,29 @@ The implementer's record above is accepted whole. Checked, not trusted: thirteen
 | E14, E15, E16 | E14 the §12 sentence (deliverable 11's drafts); E15 recorded in VX-1151's premise check; E16 batch 2 |
 | E17–E28, E31, E32 | deliverables 1–6 above |
 | E29 | 1a; E30 batch 2; E33 and E27's second half batch 3 |
+
+##### Deliverable 11 — canon DRAFTS (never applied here; the closeout applies them in the two-file shape, one pointer each)
+
+**SyncSpec §7, the `tag.path` line, in place:**
+> **`tag.path` (duplicate creation — the FOLD; `notes/plans/vx-1186/design.md`):** of two live rows colliding on `(wing_id, path)` the EARLIER-CREATED keeps (`created_at` ascending as bytes, ties to the smaller `id` — `SyncEngine.tagKeeperOutranks`, the drain's comparator too); the other is written RETIRED in one write — `deleted_at`, `updated_at` and `folded_into` = the keeper — and a retirement cascades nothing (the tag cascade trigger skips a row carrying a pointer). **The settle** (`settleFoldedTags`, the one function that moves anything off a dead tag — run at the fold itself, FIRST among the post-batch repairs over every tag row a batch lands or merges with every row whose chain reaches it and the dead parent of every live tag it lands, and by the push's pre-pass over the outbox's live applications and sub-tags filed under a retired tag): a dead tag is read through its fold class (`Queries.resolveTag`) — a LIVE root takes its applications by **the one dedupe rule** and its live sub-tags (`parent_id` only), and the class's colour rules run (a NULL root takes a retired member's colour, members in K's order; a member's colour is spent once the root's colour is the server's); a DELETED root takes its live applications re-filed to it on its own stamp; an UNRESOLVED class (a loop, past the hop bound) moves and stamps nothing. **The one dedupe rule** (`fileUnderRoot`): of the live applications of one fold class on one target the smallest id survives, filed under the root; every other is tombstoned keeping its `tag_id` — the fold, an application's arrival and the application pure-duplicate repair all call it. An application ARRIVING under a dead tag is filed as an application of what the tag resolves to (W2); under a deleted root with a live tag at the root's path it is re-pointed to that tag by name (D-6). **B1:** when the pull's downloaded batch (the part past a stall included) carries the local rival's tombstone at a version above the rival's local one, the fold does not rank: the incoming row lands live and the rival is written retired into it — **the one repair write that is deliberately NOT enqueued** (a provisional state its own arriving row overwrites). **The orphan directions for a retirement:** direction 1 skips a landing row that carries a pointer (it cascaded nothing); direction 2 never takes a retired tag's stamp (W2 has filed the application under the root). *(13i-a, R-13ia-1: the identity is `(wing_id, path)` — unchanged.)*
+
+**SyncSpec §7, the Journal-keeper paragraph:** "converge at apply time on the `tag.path` pattern" → "converge at apply time on the smaller-id keeper pattern" (the tag keeper is now the earlier-created).
+
+**SyncSpec §7, "Repairs and echo suppression":** append — "One named exception: B1's provisional retirement (`tag.path` above) is written without an outbox row; its own arriving row overwrites it, in the same transaction or after a stall."
+
+**SyncSpec §6, the Metadata row and the Tombstones row:** "…except a local delete mark (the Tombstones row) and the daily Journal's delete mark, which ride over it (§7)" → add "and, for `tag`, a local retirement's fold pointer, which rides with its tombstone over a live server row; a live, dirty local tag meeting a RETIRED server row lands retired, its non-NULL colour riding when colour is the row's only divergence (W5, `notes/plans/vx-1186/design.md` §5). Every other tag pairing lands the server's row whole."
+
+**SyncSpec §3, the apply-mode sentence:** "Cascade triggers stay *active* during apply (… a parent tombstone arriving before its children just pre-produces the same child rows the batch then applies over)" → add "— except a tag tombstone carrying a fold pointer, which cascades nothing (`v1_40`)."
+
+**SyncSpec §9, after "No clock trust":** "The push orders one table's rows of one push by a wall-clock rank in two places — `reading`'s OWNED/Journal belts and `tag`'s keeper rank (K) — which is drain order, never merge authority: `server_seq` stays the only ordering authority."
+
+**SyncSpec §12's held marker-16 entry (VX-1085), amended in place:** the event gains `tag.folded_into` (PLAIN: an id; client migration `v1_40`, which also re-creates the tag cascade with its one added condition); `tag.deleted_at` changes meaning with it — a tombstone carrying a pointer is a fold, not a delete, and cascades nothing — the redesign-level change this section names, designed in `notes/plans/vx-1186/design.md`; the marker also fences that meaning (a marker-15 build keeps the smaller id, cascades a retirement and reads no pointer); the checklist requires every syncing device on a build from VX-1186's merge or later before the deploy (a main build cut between PR #46 and that merge speaks marker 16 without the column). **The E2EE disclosure gains one line:** the pointer tells the server that two of an account's tags once stood at one wing and path — never their names.
+
+**AppSpec §7, the `tag` DDL:** add `folded_into TEXT REFERENCES tag(id), -- the FOLD POINTER (v1_40): the tag a sync fold retired this row into; NULL on a live or deleted row; PLAIN; a retired row cascades nothing (notes/plans/vx-1186/design.md)` and `CREATE INDEX idx_tag_folded_into ON tag(folded_into) WHERE folded_into IS NOT NULL;`.
+
+**AppSpec §6, the cascades bullet:** "Cascades are triggers, not `ON DELETE CASCADE` … Triggers own exactly three things…" → add after the cascades sentence: "A tag tombstone that carries a fold pointer cascades nothing — the guard is a test of the written row's own column (design D-3)."
+
+**OperationContracts, the Lanes entry's dedupe sentence:** "…converged by the `tag.path` keeper and the pure-duplicate rule" → "…converged by the `tag.path` fold (the earlier-created keeps; the retired copy points at it) and the one dedupe rule (of one class's live applications on one target the smallest id survives)".
 
 ## 9. Held for her (the morning bundle — nothing here stops the run)
 
