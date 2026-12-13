@@ -218,3 +218,21 @@ A curtain (draw nothing until converged) or a delayed reveal — S-3 refuses it 
 5. **Forced or reverted legs:** none.
 6. **Minutes, honestly:** R0 ≈ 1, P1 ≈ 2 (14 mounts of 0.5–1.5 s each plus the host), L2 ≈ 1.5, checks and polling ≈ 3 → **about 8 minutes; ask 15, QUIET throughout** (P1's readings are per-pass timings; R0's reduced line is staging-sensitive).
 7. **At the end:** zero instances by path; `git status --porcelain` empty; the new `.ips` count; Problem Reporter; `Tools/stage release --who vx-1170`; one result line per leg in the traps' form, every failing test named. After the window (no stage): the probe file deleted from the scratchpad, its text already kept; the product folder deleted once the note's numbers are recorded.
+
+## THE WINDOW, READ (claim `vx-1170`, 16:23:00, the coordinator's GO at 16:22 for 25 minutes; the normal host; QUIET gathered — the first leg started once no compiler ran and the 1-minute load read 7.41)
+
+Product `vx1170-u3` (tree `bf1cc762f`, app code = `aa94d18ba`, the probe inert unless named). Runner `probes/u3-leg.zsh.txt`, window folder `DerivedData/vx1170-u3-window/`; red and probe logs copied to `~/dev/variorum/App/Variorum/DerivedData/vx1170-evidence/u3-<LEG>.log`.
+
+| Leg | Start → end (1-min load at start → end) | The run's own line | Executed / expected | Failing · known |
+|---|---|---|---|---|
+| R0 — unit 2's proof leg, `(TakesFindBoardTests)` (1), `TEST_RUNNER_VARIORUM_TAKES_FIND_RACE_REPS=5` | 16:24:00 → 16:24:47 (7.41 → 4.74) | "✘ Test run with 12 tests in 1 suite failed after 25.428 seconds with 2 issues (including 1 known issue)." | 12 / ≥ 12 (passed 10, failed 1, expected failures 1; skipped 0) | **`herClickAfterCommandFKeepsTheKeyboardWhereSheClicked()` at `TakesFindBoardTests.swift:1051` — the REDUCED branch's second line: "the bar never took the keyboard back from her click — it is the find field's editor"** (so the host was inactive, the click did not land on block 38, and the reduced branch's first line, the mouse-down seen, passed) · the known issue `ringHoldsIt` only; the forced test and every other pin passed. Zero instances at both ends, zero `.ips`, no Problem Reporter, no restart |
+
+**R0's reading (TRACED from the pin; the cause NOT SHOWN — the disposition is the orchestrator's):** the pin stages the forced order and opens the bar, but it does not require the bar's first request to MISROUTE before her click. Two roads end with the find field holding the keyboard in an inactive host where the posted click never lands: (i) the bar's one more ask ran over her mouse-down (the gate failing), or (ii) the first request landed on the field directly this time (no misroute to answer — the field held the keyboard from ⌘F, and the click, not delivered, moved nothing), which the reduced line reads as "taken back". This log cannot tell them apart (the pin prints no responder trail); the active host's R2 red and A1–A3 green (unit 2, F-1170-8) stand as they were.
+
+| Leg | Start → end (load) | The run's own line | Executed / expected | Failing · known |
+|---|---|---|---|---|
+| P1 — the probe, `(ZZVX788Probe)` (1), `TEST_RUNNER_VX788_PROBE=1` | 16:25:06 → 16:25:44 (4.20 → 4.22) | "✔ Test run with 3 tests in 1 suite passed after 25.970 seconds." | 3 / ≥ 3 (28 cases; skipped 0) | none · none. 126 `VX788|` lines; 152 "Modifying state during view update", every one inside a case's markers. Host inactive (`NSApp.isActive=false`) |
+| L2 — `(TakesCardHeightTests)` (1) | 16:25:54 → 16:26:17 (4.11 → 3.86) | "✔ Test run with 17 tests in 1 suite passed after 11.448 seconds." | 17 / ≥ 17 (skipped 0) | none · none. **48** "Modifying state during view update"; 0 "cycling between duplicate values"; 0 "tried to update multiple times per frame" |
+
+Executed in all: 12 + 3 + 17 = **32 of 32**. Zero instances at every leg's start and end; zero `Variorum-*.ips`; no Problem Reporter (the runner's end-of-leg `pgrep -fl 'Problem Reporter'` matched my own shell's command text once, in P1's meta — a false match, checked with `pgrep -x`); no restart; `git status --porcelain` clean but for this note at the release (16:26:32). Logs kept: `~/dev/variorum/App/Variorum/DerivedData/vx1170-evidence/u3-R0.log` (red) and `u3-P1.log` (the probe's).
+
