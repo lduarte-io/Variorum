@@ -273,6 +273,46 @@ struct WingChoiceOperationsTests {
         }
     }
 
+    // MARK: - A new wing lands at the end of her order, past Home's place
+
+    /// `createWing` mints past Home's stored place as well as past the last
+    /// wing: with Home's key at `"zz"` (a valid key nothing but a hand-written
+    /// value reaches), a key minted from the last wing alone sorts under it
+    /// unless its second digit is `z` too, so the new wing would land before
+    /// Home.
+    @Test func aWingMadeAfterHomeWasPlacedLastLandsAfterHome() throws {
+        try withOperations { ops, db in
+            let a = try ops.createWing(name: "Studio")
+            try db.write { db in
+                try db.execute(
+                    sql: "INSERT INTO setting (key, value) VALUES (?, 'zz')",
+                    arguments: [WingChoices.Key.homePosition])
+            }
+            #expect(try order(db) == [a.id, ""], "premise: Home stands last")
+            let made = try ops.createWing(name: "Attic")
+            #expect(try order(db) == [a.id, "", made.id], "the new wing lands after Home")
+        }
+    }
+
+    /// Home put last through her own door, then several wings made in turn:
+    /// each new one lands last. A key minted from the last wing alone shares
+    /// Home's bounds, so its deciding digit falls either side of Home's.
+    @Test func eachWingMadeAfterHomeWasPutLastLandsLast() throws {
+        try withOperations { ops, db in
+            let a = try ops.createWing(name: "Studio")
+            let b = try ops.createWing(name: "Attic")
+            try ops.placeWing("", .after(b.id))
+            #expect(try order(db) == [a.id, b.id, ""], "premise: Home stands last")
+            var made: [String] = []
+            for name in ["Cellar", "Loft", "Porch", "Shed", "Barn", "Garret"] {
+                let wing = try ops.createWing(name: name)
+                made.append(wing.id)
+                #expect(try order(db).last == wing.id, "\(name) lands last")
+            }
+            #expect(try order(db) == [a.id, b.id, ""] + made)
+        }
+    }
+
     // MARK: - deleteWing prunes
 
     @Test func deletingAWingDropsItsIdFromTheThreeKeys() throws {
