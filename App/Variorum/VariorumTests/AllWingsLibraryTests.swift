@@ -10,7 +10,8 @@
 //  the band's chip reads "in: all wings"; the masthead's old line is gone.
 //  FEATURE pins — a new scope, no red-on-old — except the two single-row
 //  fixes of the inventory (`notes/plans/vx-1086/batch-3-record.md` §2a), the
-//  one-wing fallback and the bulk Tag line's count:
+//  one-wing fallback, the bulk Tag line's count and the standing wing's live
+//  suggestions:
 //
 //  RED ON OLD, by behavioural revert (one each, never combined):
 //  - R7, `aRowsTagSuggestionsAreItsOwnWings` — make
@@ -26,7 +27,11 @@
 //    with no Library read between, brings the All Wings pick back;
 //  - `theBulkTagLineCountsOnlyTheNotesStillLive` — in `applyTagPath`,
 //    `of: plan.notes` → `of: postIDs.count`: a note deleted since the pick is
-//    counted "of".
+//    counted "of";
+//  - `theStandingWingsRowsSuggestItsLiveTags` — in
+//    `LibraryCatalogModel.vocabulary(ofWing:standing:)`,
+//    `wing == session.wing.currentID ? standing : wingVocabularies[wing]` →
+//    `wingVocabularies[wing]`: Home's row still suggests the renamed `essays`.
 //
 
 import AppKit
@@ -210,6 +215,43 @@ struct AllWingsLibraryTests {
             let view = try Self.source("Features/Library/LibraryCatalogView.swift")
             #expect(view.components(separatedBy: "model.suggestedTags(for: hit, standing: tags.tags)").count == 3,
                     "both renderers (the List row and the card) hand the row its own wing's tags")
+        }
+    }
+
+    /// The rows of the wing she stands in suggest that wing's LIVE vocabulary
+    /// (the window's, handed in as `standing`), so a tag renamed outside a row
+    /// act is never offered by its old path, which a pick would mint again;
+    /// another wing's rows suggest that wing's own. The bulk Tag menu reads
+    /// the same, and after the cross-wing follow the wing she now stands in
+    /// is the one read live.
+    @Test func theStandingWingsRowsSuggestItsLiveTags() async throws {
+        try await withLibrary { session, _, model, w in
+            let ops = session.operations
+            model.showAllWings()
+            await model.search()
+            let essays = try #require(try await session.database.read {
+                try Queries.allTags($0, wingID: "").first { $0.path == "essays" }
+            })
+            try ops.renameTag(essays.id, newName: "essay")   // Settings ▸ Tags' road, not a row act
+            let home = try await session.database.read { try Queries.allTags($0, wingID: "") }
+            #expect(home.map(\.path) == ["essay"], "the premise: Home's vocabulary now")
+            let homeRow = try #require(model.noteHits.first { $0.id == w.home1 })
+            let studioRow = try #require(model.noteHits.first { $0.id == w.studio1 })
+            #expect(model.suggestedTags(for: homeRow, standing: home).map(\.path) == ["essay"],
+                    "her wing's row suggests its tags as they are now")
+            #expect(model.suggestedTags(for: studioRow, standing: home).map(\.path) == ["drafts"],
+                    "another wing's row suggests its own wing's, never hers")
+            #expect(model.bulkTagOffers([w.home1, w.studio1], standing: home).map(\.path) == ["drafts", "essay"],
+                    "the bulk Tag menu reads the same")
+
+            _ = try ops.createTag(name: "sketches", wingID: w.studio)
+            session.wing.switchTo(w.studio)   // the follow's own road
+            #expect(model.showsAllWings, "the premise: the follow keeps All wings")
+            let studio = try await session.database.read { try Queries.allTags($0, wingID: w.studio) }
+            #expect(Set(model.suggestedTags(for: studioRow, standing: studio).map(\.path)) == ["drafts", "sketches"],
+                    "the wing she now stands in is read live")
+            #expect(!model.suggestedTags(for: homeRow, standing: studio).contains { $0.wingId == w.studio },
+                    "Home's row is never handed Studio's vocabulary")
         }
     }
 
