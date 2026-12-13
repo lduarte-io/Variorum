@@ -283,6 +283,7 @@ dec11 holds the stage between grants. REQUEST early (what, minutes, claim `vx-12
 - **`notes/KnownFlakes.md`:** this branch removed VX-1258's half of the known-issue sentence; if Takes & Compare has merged first, keep both edits.
 - **VX-1286 (her final look):** every row of HER BUNDLE; the walk scenes for VX-1258, VX-1270, the opened and closing note, the chapter line, the List's drop, the lanes' reorder in both sheets, the tag field's list.
 - **Tickets:** VX-1270 to Needs Lillian with its comment; a residual umbrella for whatever this run files (search for an existing one first).
+- **At the merge gate (dec11's heads-up, 08:20):** on main's own code `TakesFindBoardTests.commandFRightAfterTheLandingsSecondCorrectionMisroutesTheFieldsFocus(_:)` carries VX-1293's known-issue mark, and inside a multi-suite run the forced misroute does not always happen — the test then fails with "Known issue was not recorded", through no change of this run, until Takes & Compare's fix merges and the mark comes off. If the whole-Mac gate meets exactly that: it is not called green and not ticketed here; the run's result line, that message and a run of `TakesFindBoardTests` alone right after go to dec11, who decides under her gate rule.
 - **Evidence kept or deleted:** the main checkout's `vx1260-evidence` goes when VX-1258 and VX-1293 have closed (the coordinator's); this run's DerivedData trees, screens folders and scratch go after the merge.
 
 ## BATCH BRIEFS AND RECORDS
