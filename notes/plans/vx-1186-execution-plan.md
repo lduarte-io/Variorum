@@ -141,7 +141,7 @@ Her kickoff message is kept verbatim in `notes/handoffs/vx-1321-handoff.md`, "Ki
 | 0d | The findings dispositioned; the design amended | DONE (section 8, batch 0) |
 | 1a | Batch 1a — the schema event, the resolver, the oracle, the keeper and the drain | DONE (tip `629f2cc14`) — verified by the orchestrator (below); its hosted suites are OWED to one stage window after batch 1b |
 | 1b | Batch 1b — the pointer's write side, to the bar | STOPPED AT THE BAR, as briefed (tip `88a127cbf`): deliverables 1–7, 9–11 DONE; over seeds 1–1000 I1–I4, I6, I7 green, I5 red on 14 seeds of one class with no fold in it. RULED (the architect's ruling under the record); main merged in after it (`c576940bb`, notes only) |
-| 1c | Batch 1b's closer — the ruling built, the bar re-run | IN-PROGRESS — a fresh `opus-implementer`, narrow; its record is `#### BATCH 1c RECORD` |
+| 1c | Batch 1b's closer — the ruling built, the bar re-run | IN-PROGRESS — a fresh `opus-implementer`, narrow; its record is `#### BATCH 1c RECORD` (opened) |
 | 2 | Batch 2 — the read side | NOT-STARTED |
 | 3 | Batch 3 — the seed stamp, the heal, the Prince pin | NOT-STARTED |
 | L | The ladder | NOT-STARTED |
@@ -554,6 +554,24 @@ The implementer's record is accepted. Checked, not trusted: the tree clean at `8
 **The coordinator may call a QUIET window:** when the orchestrator messages you QUIET, finish the run in flight and start no build or test until it is lifted.
 
 **The record:** LIVE STATUS first; the pins and their evidence; the confirm pin's verdict; the two bar runs' result lines; the counts; anything found outside. Your final message is a short summary pointing at the record. **The environment traps: this plan's section 5, binding verbatim.**
+
+#### BATCH 1c RECORD
+
+**NOT DONE (first, by contract): the batch has just opened — every deliverable below is PENDING.**
+
+*The implementer's working record (`opus-implementer`, xhigh). Opened before any code. No QUIET window was on at hand-off.*
+
+**LIVE STATUS** (no revert is in flight; no run is in flight)
+
+| # | Deliverable | Status |
+|---|---|---|
+| R | Required reading (the brief's list, in full) | IN-PROGRESS |
+| 1 | AR-5: B1's provisional retirement runs no colour rule; pins for both arms; red-on-old by revert | PENDING |
+| 2 | AR-3: the VX-1334 pins in their own file (the tag-colour road; the confirm pin for a note's title), held as known issues naming VX-1334 | PENDING |
+| 3 | AR-2: I5's exclusion in the oracle, its ORACLE doc, its coverage count; teeth shown with rule 1 reverted | PENDING |
+| 4 | THE BAR: default seeds, then 1–1000, every invariant green, no `withKnownIssue` in the file | PENDING |
+| 5 | The whole core package | PENDING |
+| 6 | `build-for-testing` for both apps, only if a `Sources/` line beyond deliverable 1 changed since `88a127cbf` | PENDING |
 
 ## 9. Held for her (the morning bundle — nothing here stops the run)
 
