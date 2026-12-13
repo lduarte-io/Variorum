@@ -74,7 +74,7 @@ extension WingsModel {
             let result = try await session.runner.run { ops in
                 try ops.moveReadingToWing(ask.readingID, to: ask.wingID)
             }
-            wingActLanded()  // VX-377: the window's one-shot wing reads re-ask
+            wingActLanded()  // VX-377: every window's one-shot wing reads re-ask
             status.receipt(WingCopy.bookMoved(
                 ask.name, to: ask.wingName, notes: result.notes, isGathering: ask.isGathering))
         } catch {
@@ -122,7 +122,7 @@ extension WingsModel {
             _ = try await session.runner.run { ops in
                 try ops.moveWingContents(from: ask.sourceID, to: ask.wingID)
             }
-            wingActLanded()  // VX-377: the window's one-shot wing reads re-ask
+            wingActLanded()  // VX-377: every window's one-shot wing reads re-ask
             status.receipt(WingCopy.everythingMoved(from: ask.sourceName, to: ask.wingName))
         } catch {
             status.refuse(refusalWords(error))

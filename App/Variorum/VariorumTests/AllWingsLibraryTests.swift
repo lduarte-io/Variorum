@@ -9,7 +9,8 @@
 //  switch and never on the cross-wing follow, and falls back with one wing;
 //  the band's chip reads "in: all wings"; the masthead's old line is gone.
 //  FEATURE pins — a new scope, no red-on-old — except the two single-row
-//  fixes of the inventory (`notes/plans/vx-1086/batch-3-record.md` §2a):
+//  fixes of the inventory (`notes/plans/vx-1086/batch-3-record.md` §2a) and
+//  the one-wing fallback:
 //
 //  RED ON OLD, by behavioural revert (one each, never combined):
 //  - R7, `aRowsTagSuggestionsAreItsOwnWings` — make
@@ -19,7 +20,10 @@
 //    from `LibraryCatalogView.postRowMenu`'s `WingNoteDoors`: the catalog's
 //    row menu no longer hands the row's wing (a context menu is not readable
 //    from a hosted test, so the call site is read; the destinations' rule is
-//    `WingsModel.destinations`, pinned by `WingDestinationsDeadWingTests`).
+//    `WingsModel.destinations`, pinned by `WingDestinationsDeadWingTests`);
+//  - `oneWingFallsBackToTheStandingWing` — drop `wings.onlyHomeLeft = …` from
+//    `RootView.wireAllWings`: a wing made after the last other one went,
+//    with no Library read between, brings the All Wings pick back.
 //
 
 import AppKit
@@ -159,7 +163,12 @@ struct AllWingsLibraryTests {
 
     /// With one wing there is no All Wings Library; once the last other wing
     /// is gone the Library is the standing wing's, and a wing made later does
-    /// not bring the old pick back.
+    /// not bring the old pick back — with no read of the Library between (a
+    /// Library not mounted while the wing went: the window's wings brain
+    /// lets the pick go at the read that finds Home alone).
+    /// RED ON OLD — its one revert: drop the `wings.onlyHomeLeft = …` line
+    /// from `RootView.wireAllWings` (the pick then clears only inside a
+    /// Library read, and the wing made later brings it back).
     @Test func oneWingFallsBackToTheStandingWing() async throws {
         try await withLibrary { session, wings, model, w in
             let ops = session.operations
@@ -173,7 +182,6 @@ struct AllWingsLibraryTests {
             await wings.load()
             #expect(!model.showsAllWings, "one wing: no All Wings Library")
             #expect(model.wingKey == session.wing.currentID)
-            await model.search()
             _ = try ops.createWing(name: "Later")
             await wings.load()
             #expect(!model.showsAllWings, "the pick was let go with the last other wing")

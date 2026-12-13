@@ -98,11 +98,15 @@ struct AppSettingsView: View {
     /// pane (a card's refusal, a rename, a move) is said on the pane's line
     /// alone and the main window says nothing of it (P-1086-B4-2). Her receipt
     /// style is adopted from the session's seam (and again as the pane
-    /// appears).
+    /// appears). It arranges and never goes: a wing made here is not stood in,
+    /// and deleting the wing she stands in says "Now in Home." in the main
+    /// window (`WingsModel.arrangesOnly`, P-1086-R1-1).
     static func paneWings(session: AppSession) -> WingsModel {
         let status = StatusCenter()
         status.receiptStyle = session.status.receiptStyle
-        return WingsModel(session: session, status: status)
+        let wings = WingsModel(session: session, status: status)
+        wings.arrangesOnly = true
+        return wings
     }
 
     private var tokens: VoiceTokens { theme.tokens(for: scheme) }

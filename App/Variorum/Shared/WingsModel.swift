@@ -68,16 +68,16 @@ final class WingsModel {
     /// `decideWing`'s read. Keyed by wing id, Home `''`. ∝ the wings × the
     /// approved clients; never reads `container`.
     private(set) var reach: [String: [MCPPlaceReach]] = [:]
-    /// **VX-377 (the VX-620 run, batch 4) — every wing act this model LANDED,
-    /// counted** (`move`, `copy`, `moveBook`, `moveContents`): a SIGNAL the
-    /// window's one-shot wing reads key on, so they re-ask after any wing act
-    /// from ANY door in the window — the sidebar's note rows (their doors' wing,
-    /// the Open indicator) and the note ▾ menu's context. VX-425's rule ("the
-    /// wing listings re-ask after any move") held only per door before: each
-    /// renderer's `onDone` re-asked its OWN surface, and ⌘K's selector has no
-    /// surface's `onDone` to call. Never a decision (P-4) — each read asks the
-    /// store again.
-    private(set) var actGeneration = 0
+    /// **Every wing act LANDED, counted** (`move`, `copy`, `moveBook`,
+    /// `moveContents`) — the SESSION's count (`WingState.actGeneration`), so
+    /// an act from any window's brain, Settings ▸ Wings' included, re-asks
+    /// every window's one-shot wing reads: the sidebar's note rows (their
+    /// doors' wing, the Open indicator), the note ▾ menu's context, the pane's
+    /// "what it holds". VX-425's rule ("the wing listings re-ask after any
+    /// move") reaches every door this way, ⌘K's selector included, which has
+    /// no surface's `onDone` to call (VX-377). Never a decision (P-4) — each
+    /// read asks the store again.
+    var actGeneration: Int { session.wing.actGeneration }
 
     init(
         session: AppSession, status: StatusCenter? = nil,
@@ -91,7 +91,7 @@ final class WingsModel {
     /// The four acts' one bump, after their write landed (a refusal changed
     /// nothing, so it signals nothing).
     func wingActLanded() {
-        actGeneration &+= 1
+        session.wing.wingActLanded()
     }
 
     /// What the one tracked read answers: the live wings and her choices.
@@ -120,6 +120,7 @@ final class WingsModel {
         wings = new
         // 13n-c Stage B R1 B6: ⌘L's gate — Home + the live wings.
         session.wing.noteWingCount(new.count + 1)
+        if new.isEmpty { onlyHomeLeft() }
         // A wing that died (here or on another device) returns the app home.
         let live = Set(new.map(\.id))
         session.wing.revalidate { $0.isEmpty || live.contains($0) }
@@ -241,6 +242,14 @@ final class WingsModel {
     /// answers false.
     @ObservationIgnored var libraryWordLeavesAllWings: () -> Bool = { false }
 
+    /// **The store holds Home alone** — said at every read that finds no
+    /// other wing (here or by sync, whatever window is showing), wired by the
+    /// window to what one wing ends there (the Mac: its Library's All Wings
+    /// pick — P-1086-A-6, "once the last other wing is gone, the scope falls
+    /// back to her wing"), so a wing made later never brings the pick back.
+    /// A model no window wired ends nothing.
+    @ObservationIgnored var onlyHomeLeft: () -> Void = {}
+
     /// **THE ONE DELIBERATE ROAD** (VX-833, her ruling: *"let's just keep
     /// landing in the bookcase. i want it to be consistent"*; the run's fork
     /// ruling, Q-B2 (a) + P-828-1 (ii)(a)). Every door whose act is choosing a
@@ -298,8 +307,16 @@ final class WingsModel {
         if let nextWing { goTo(nextWing.id, saying: true, landing: false) }
     }
 
+    /// **A brain that arranges the wings and never goes into one** — the
+    /// Settings window's (`AppSettingsView.paneWings`): a wing it makes is not
+    /// stood in, and the one switch it cannot avoid (deleting the wing she
+    /// stands in returns her Home) is said where she stands, in the session's
+    /// seam (P-1086-R1-1). A window's own brain goes where it acts.
+    @ObservationIgnored var arrangesOnly = false
+
     /// New Wing… — named at birth (the door guard refuses Home's name and a
-    /// live wing's, E13's shape), then switched to.
+    /// live wing's, E13's shape), then switched to (never from a brain that
+    /// `arrangesOnly`).
     @discardableResult
     func mint(named raw: String) async -> Bool {
         let name = raw.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -309,8 +326,12 @@ final class WingsModel {
                 return try ops.createWing(name: name)
             }
             await load()
-            switchTo(wing.id)
-            status.receipt(WingCopy.minted(wing.name))
+            if arrangesOnly {
+                status.receipt(WingCopy.mintedStayingPut(wing.name))
+            } else {
+                switchTo(wing.id)
+                status.receipt(WingCopy.minted(wing.name))
+            }
             return true
         } catch {
             status.refuse(refusalWords(error))
@@ -352,7 +373,10 @@ final class WingsModel {
         let name = name(of: id)
         do {
             try await session.runner.run { ops in try ops.deleteWing(id) }
-            if currentID == id { switchTo("") }
+            if currentID == id {
+                switchTo("")
+                if arrangesOnly { session.status.receipt(WingFollow.nowIn(WingWords.home, isHome: true)) }
+            }
             await load()
             status.receipt(WingCopy.deleted(name))
         } catch OperationError.wingNotEmpty(_, let contents) {
@@ -403,7 +427,7 @@ final class WingsModel {
             let result = try await session.runner.run { ops in
                 try ops.moveNoteToWing(postID, to: wingID)
             }
-            wingActLanded()  // VX-377: the window's one-shot wing reads re-ask
+            wingActLanded()  // VX-377: every window's one-shot wing reads re-ask
             status.receipt(WingCopy.moved(title, to: wingName, left: result.leftBooks.count))
         } catch {
             status.refuse(refusalWords(error))
@@ -416,7 +440,7 @@ final class WingsModel {
             _ = try await session.runner.run { ops in
                 try ops.copyNoteToWing(postID, to: wingID)
             }
-            wingActLanded()  // VX-377: the window's one-shot wing reads re-ask
+            wingActLanded()  // VX-377: every window's one-shot wing reads re-ask
             status.receipt(WingCopy.copied(title, to: wingName))
         } catch {
             status.refuse(refusalWords(error))
@@ -474,11 +498,12 @@ struct NoteMenuWingContext: Equatable, Sendable {
         current?.postID == postID
     }
 
-    /// **VX-377 — the context's LOAD key**: the note, and the window's wing-act
+    /// **VX-377 — the context's LOAD key**: the note, and the session's wing-act
     /// signal (`WingsModel.actGeneration`). A move of THIS note from any other
-    /// door — ⌘K's selector, a sidebar or Library row — re-loads it, so the
-    /// note ▾ menu never lists the wing the note now lives in (VX-425's rule;
-    /// before, only the bar's own doors' `onDone` re-asked it).
+    /// door — ⌘K's selector, a sidebar or Library row, another window —
+    /// re-loads it, so the note ▾ menu never lists the wing the note now lives
+    /// in (VX-425's rule; before, only the bar's own doors' `onDone` re-asked
+    /// it).
     struct LoadKey: Equatable, Sendable {
         let postID: String
         let wingActs: Int
@@ -501,6 +526,11 @@ nonisolated enum WingCopy {
     // finder), and the doors that MAKE or CROSS one say what it is.
     static func minted(_ name: String) -> String {
         "Made the wing \u{201C}\(name)\u{201D} \u{2014} a separate library; you're in it now."
+    }
+    /// A wing made where she arranges the wings (Settings ▸ Wings), which does
+    /// not take her into it (P-1086-R1-1).
+    static func mintedStayingPut(_ name: String) -> String {
+        "Made the wing \u{201C}\(name)\u{201D} \u{2014} a separate library."
     }
     static func deleted(_ name: String) -> String { "Deleted the wing \u{201C}\(name)\u{201D}." }
     static func moved(_ title: String, to wing: String, left: Int) -> String {

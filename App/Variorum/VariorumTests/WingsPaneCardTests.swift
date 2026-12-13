@@ -22,8 +22,8 @@
 //  window's wings brain spoke into the session's one seam, which the main
 //  window's toast host draws. The Settings window's brain speaks into its own
 //  centre (`AppSettingsView.paneWings`), so the pane's line is the one home.
-//  RED ON OLD — its one revert: in `AppSettingsView.paneWings`, `return
-//  WingsModel(session: session, status: status)` → `return
+//  RED ON OLD — its one revert: in `AppSettingsView.paneWings`, `let wings =
+//  WingsModel(session: session, status: status)` → `let wings =
 //  WingsModel(session: session)` (the main window's seam then carries it).
 //
 

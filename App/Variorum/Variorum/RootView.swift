@@ -805,12 +805,14 @@ struct RootView: View {
     /// (VX-1041, P-1086-A-6): any deliberate switch (the ▾ list, ⌘L, ⌘1–⌘9,
     /// a cycle — `WingsModel.goTo`) ends it, and the Library masthead's word,
     /// pressed while it reads "All wings", returns the Library to the wing she
-    /// stands in and moves her nowhere. The cross-wing follow after opening a
-    /// row never passes here. Static so a pin drives exactly what the window
-    /// wires.
+    /// stands in and moves her nowhere; once the store holds Home alone the
+    /// pick is let go, so a wing made later never brings it back. The
+    /// cross-wing follow after opening a row never passes here. Static so a
+    /// pin drives exactly what the window wires.
     static func wireAllWings(wings: WingsModel, catalog: LibraryCatalogModel) {
         wings.deliberateSwitchMade = { [weak catalog] in _ = catalog?.leaveAllWings() }
         wings.libraryWordLeavesAllWings = { [weak catalog] in catalog?.leaveAllWings() ?? false }
+        wings.onlyHomeLeft = { [weak catalog] in _ = catalog?.leaveAllWings() }
     }
 
     /// **This window's All Wings Library door** (VX-1041, P-1086-A-5) — the
