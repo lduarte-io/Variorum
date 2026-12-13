@@ -174,11 +174,12 @@ struct TagFoldPutBackTests {
         }
         #expect(try f.b.with { ops, _ in try ops.revertLaneMove(f.world.rows) } != nil, "the undo changed the rows")
         try await productionQuiescence(f.a, f.b, server: f.server)
+        let (board, note) = (f.world.board, f.world.note)
         for client in [f.a, f.b] {
-            #expect(try liveWearings(client, "post_tag", "post_id", f.world.note) == [f.survivor],
+            #expect(try liveWearings(client, "post_tag", "post_id", note) == [f.survivor],
                     "\(client.name): the note wears the survivor again, and garden is off")
             let lane = try await client.db.read { db in
-                try Queries.assembleReading(db, readingID: f.world.board).first { $0.postID == f.world.note }?.laneIndex
+                try Queries.assembleReading(db, readingID: board).first { $0.postID == note }?.laneIndex
             }
             #expect(lane == 0, "\(client.name): it files in its lane again")
         }

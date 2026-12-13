@@ -29,7 +29,7 @@ struct TagPathFoldTermsTests {
     /// B mints "walk" in the wing (an additional wing A made and both met
     /// on, when `inWing`) and builds on it; `build` answers its world.
     func stage<World>(
-        inWing: Bool = false, _ build: (Operations, _ wing: String, _ walk: Tag) throws -> World
+        inWing: Bool = false, _ build: (Operations, _ wing: String, _ walk: VariorumCore.Tag) throws -> World
     ) async throws -> (Stage, World) {
         let (a, b, server) = try furniturePair()
         var wing = ""
@@ -295,8 +295,9 @@ struct TagPathFoldTermsTests {
                 return map
             }
         }
+        let retired = s.retired
         func family(_ client: SyncClient) async throws -> [String: String] {
-            try await client.db.read { try Queries.tagFamilySections($0, rootID: s.retired, postIDs: [w.sprint, w.amble]) }
+            try await client.db.read { try Queries.tagFamilySections($0, rootID: retired, postIDs: [w.sprint, w.amble]) }
         }
         let expected = [w.sprint: "walk/fast", w.amble: "walk/slow"]
         #expect(try await headings(s.b) == expected, "B, before the fold")
@@ -498,8 +499,8 @@ struct TagPathFoldTermsTests {
                 let movedGathering = try await client.db.read { try Reading.fetchOne($0, key: w.gathering) }
                 #expect(GatheringLanes.decode(movedGathering?.lanes) == [GatheringLanes.Lane(rule: .tag(homeWalk))],
                         "\(client.name): the lane adopted by the survivor's path")
-                #expect(RuleGrammar.tagIDs(of: RuleGrammar.decode(movedGathering?.querySpec)).contains(homeWalk),
-                        "\(client.name): the gathering's rule too")
+                let ruleIDs = RuleGrammar.tagIDs(of: RuleGrammar.decode(movedGathering?.querySpec))
+                #expect(ruleIDs.contains(homeWalk), "\(client.name): the gathering's rule too")
             }
             if road == .moveEverything {
                 #expect(try await assembly(client, w.gathering) == gathering,
