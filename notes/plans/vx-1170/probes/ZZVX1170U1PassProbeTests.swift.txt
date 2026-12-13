@@ -91,11 +91,15 @@ struct ZZVX1170U1PassProbe {
         var to: Int { self == .p25toP35 ? 34 : 32 }
     }
 
+    private func pump(_ seconds: TimeInterval = 0.02) {
+        RunLoop.main.run(until: Date().addingTimeInterval(seconds))
+    }
+
     private func turn(_ window: NSWindow, _ hosting: NSView) async {
         hosting.layoutSubtreeIfNeeded()
         window.layoutIfNeeded()
         window.displayIfNeeded()
-        RunLoop.main.run(until: Date().addingTimeInterval(0.02))
+        pump()
         await Task.yield()
         try? await Task.sleep(for: .milliseconds(20))
     }
