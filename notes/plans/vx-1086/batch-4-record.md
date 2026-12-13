@@ -1,6 +1,6 @@
 # VX-1086 — BATCH 4 record: Starred across wings (VX-1087), with the riders VX-1331, WK-1 · WK-2, H-2 and `versionPeerSplit`'s order
 
-**NOT DONE (first line, kept current):** no hosted suite has RUN — every Mac pin is compiled and OWED to the orchestrator's window (§4); no walk, no capture, no screen act (§5 lists the rows); F-1 (the star door, §2) is found and NOT built; no canon, QUESTIONS or plan-file line is touched (the close's). The core package whole is RUNNING (§3).
+**NOT DONE (first line, kept current):** no hosted suite has RUN — every Mac and phone pin is compiled and OWED to the orchestrator's window (§4, one revert per bug-class pin); no walk, no capture, no screen act (§5 lists the rows); F-1 (the star door answers from the list shown, not the store — §2) is found and NOT built; no canon, QUESTIONS or plan-file line is touched (the close's).
 
 Implementer: `opus-implementer` (Opus, xhigh), a fresh session briefed by `notes/plans/vx-1086-execution-plan.md` §2, §3, §6, §7 and §9 BATCH 4 (with §9's "BATCH 2's HOSTED WINDOW" and "BATCH 2's WALK" for H-2, WK-1 and WK-2). Worktree `~/dev/variorum-vx-1086`, branch `vx-1086-wings`, from `71fc7e7d8`.
 
@@ -10,7 +10,7 @@ Read before code (in this session's own context): CLAUDE.md and its loaded canon
 
 | # | Piece | Status |
 |---|---|---|
-| 0 | This record | DONE (this commit) |
+| 0 | This record | DONE (`fb56500dd`) |
 | 1 | Core: the rule (`WingChoices.showsStar`), each starred item's effective wing (`StarredItem.wingID`), the one read (`Queries.sidebarStarred`) + its pins (`StarredAcrossWingsTests`) | DONE (`4b800140d`) — GREEN with the touched suites: "✔ Test run with 40 tests in 6 suites passed after 1.398 seconds."; P1: "VX-1087 sidebar star-read VM steps (30 stars): 1263 → 1263 at notes ×10" |
 | 2 | The model (`StarsModel` reads the across-wings list standing in her wing) and the face (another wing's ★ in its colour, "in ‹wing›" on hover and VoiceOver); the hide-starred neighbour; hosted pins (`StarredAcrossWingsModelTests`) | DONE (`d8bdd96a9`, `c843ad4fa`, `9e6ec991a`) — compiles (Mac `build-for-testing`); hosted pins OWED |
 | 3 | Rider VX-1331 — the Delete Wing confirm's Trash sentence (P-1086-A-11's words) + its pin (`WingSwitcherTests.theDeleteConfirmSaysWhatBecomesOfTheWingsTrash`) | DONE (`abca0f25b`) — compiles; hosted pin OWED |
@@ -18,7 +18,7 @@ Read before code (in this session's own context): CLAUDE.md and its loaded canon
 | 5 | Rider H-2 — the dot pin's bitmap read (`WingsPaneTests.theMenuDotKeepsTheWingsColourInBothAppearances`) | DONE (`ca578fdad` + this commit's comment) — the MECHANISM MEASURED by a throwaway probe (`scratchpad/h2/probe.swift`, never in the PR), replicating the pin's canvas and the dot with plum's literal inks: the retagged bitmap still names its space `NSCalibratedRGBColorSpace`, so `colorAt` builds its colour in Generic RGB and the conversion to sRGB lifts it — (a) the old read 86608F light / C6A6CF dark, exactly the window's red; (b) the same canvas's raw samples and (c) an explicit sRGB `CGContext` 724B7C / B993C4, the inks. The fix reads (b). Hosted pin OWED with its one revert |
 | 6 | Rider WK-1 — a card's doors keep their words; the name yields + its geometry pin (`WingsPaneCardTests.aLongNameYieldsAndTheCardsDoorsKeepTheirWidthsInBothVoices`) | DONE (`65bd40aba`, `9e6ec991a`) — compiles; hosted pin and its single revert OWED |
 | 7 | Rider WK-2 — a refusal born in the pane speaks on the pane's line only + its pins (`WingsPaneCardTests.aCardsRefusalIsSaidOnThePanesLineAndNotInTheMainWindow`) | DONE (`65bd40aba`) — compiles; hosted pin and its single revert OWED |
-| 8 | Close: core suites, core whole, Mac `build-for-testing`, phone build, OWED list, walk rows | IN-PROGRESS — the touched core suites GREEN; Mac `build-for-testing` "** TEST BUILD SUCCEEDED **" (third pass — §3); the phone "** TEST BUILD SUCCEEDED **"; the lint replicas clean; the core whole RUNNING; the OWED list and walk rows written (§4, §5) |
+| 8 | Close: core suites, core whole, Mac `build-for-testing`, phone build, OWED list, walk rows | DONE — the touched core suites GREEN; the core whole GREEN (§3); Mac and phone `build-for-testing` "** TEST BUILD SUCCEEDED **"; the lint replicas clean; the OWED list (§4) and walk rows (§5) written |
 
 ## 1. Starred across wings (VX-1087) — as built
 
@@ -44,7 +44,7 @@ Read before code (in this session's own context): CLAUDE.md and its loaded canon
 - **Mac `xcodebuild build-for-testing -scheme Variorum -destination 'platform=macOS'`:** pass 1 — one error (a test comment built with `+`, which Swift Testing will not take as a `Comment`); pass 2 — isolation errors (the oracle's part enum's `Hashable` conformance main-actor-isolated by the target's default; two pins' local reader functions not main-actor); pass 3 — "** TEST BUILD SUCCEEDED **". The only warnings in touched files are two pre-existing lines (`SidebarView.swift:525`'s `makeAsyncIterator` import note, `WingsPane.swift:131`'s `Self.space` in a Sendable closure — batch 2's).
 - **Phone `xcodebuild build-for-testing -scheme VariorumMobile -destination 'generic/platform=iOS Simulator'`:** "** TEST BUILD SUCCEEDED **" (the shared `WingsModel` changed).
 - **The chrome lints, replicated headless over the touched app files:** no bare `.fixedSize()` without a `lineLimit` within four lines (the doors take `.fixedSize(horizontal: true, vertical: false)` after `.lineLimit(1)`); no literal colour added (the star's ink is `tokens.star` or `TagColorInk.color`).
-- **The core package whole** (`SWT_EXPERIMENTAL_MAXIMUM_PARALLELIZATION_WIDTH=24 swift test`): PENDING — its line goes here.
+- **The core package whole** (`SWT_EXPERIMENTAL_MAXIMUM_PARALLELIZATION_WIDTH=24 swift test`, at `00029266a`): "Test run with 4652 tests in 649 suites passed after 280.650 seconds with 15 known issues." and "✔ Test run with 925 tests in 159 suites passed after 46.971 seconds." — zero `✘` lines; the fifteen known issues are main's own, as batches 1 and 2 recorded.
 
 ## 4. Hosted runs OWED (the orchestrator's window; every name below is a TYPE, checked by grep; `-only-testing:VariorumTests/<Type>` unless marked phone)
 
