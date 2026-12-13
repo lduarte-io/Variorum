@@ -172,6 +172,7 @@ Partial: `notes/QUESTIONS.md` is read by entry, not whole (#294 and its addenda;
 - **A-1232-5 — where her words leave an amount or a wording open, the batch builds the most defensible reading, marks it PROVISIONAL (`P-1232-B<n>-<k>`) with the alternatives beside it, and the item goes onto VX-1286** for her hands: VX-1273's gap (an amount), VX-1269's name (her words: "'created date' or whatever it actually is"), VX-1275's shape, VX-1230's lit target.
 - **A-1232-6 — riders: none taken.** CLAUDE.md's kickoff offer of riders is made to her at a sitting; this run has none and her message fixes the roster. The open Low and Medium Books-area tickets outside it are listed in the handoff as not taken.
 - **A-1232-7 — three files sit on a neighbour's ground and are asked of dec11 before a line changes:** `Features/Takes/PostDetailView.swift` (VX-1225's one modifier order on the note's masthead; Takes & Compare's folder, and VX-1293's find bar may be in the same file); `Sources/VariorumCore/Domain/GatheringMint.swift` (VX-1231's comment-only edits; the fold reads a rule's tags there); `notes/KnownFlakes.md`'s sentence naming VX-1258 and VX-1293 together (each fix owes half of it). The tag colour selector is not changed by this run.
+  - **Answered through dec11 (2026-12-13):** Takes & Compare — land VX-1225 here, in both places (`PostDetailView.swift`'s masthead `.zIndex(1)` hunk and `Features/Tags/MastheadTagCluster.swift`'s field probe line); no member of its plan touches either spot and its implementers leave that hunk alone. `notes/KnownFlakes.md`: its fix removes only VX-1293's half of the sentence, this run's removes VX-1258's; the second merger keeps both edits. `GatheringMint.swift` (asked of the tag fold): OPEN.
 - **A-1232-8 — the plan file is the orchestrator's; a batch's record is its implementer's** (`notes/plans/vx-1232/batch-<N>-<slug>.md`). An implementer never edits this file, the master plan, `notes/QUESTIONS.md`, `notes/TICKETS.md`, `notes/AppSpecRecord.md`, canon or Linear; what it would say there goes under FOR THE ORCHESTRATOR in its record.
 
 ## Review foci (written at plan time, before any implementation; each is a mandatory check for the cold reviewer)
@@ -224,9 +225,9 @@ dec11 holds the stage between grants. REQUEST early (what, minutes, claim `vx-12
 | # | Item | State |
 |---|---|---|
 | 0 | Kickoff: worktree, branch, the in-flight row on main (`9d466004e`), VX-1232 In Progress, announced to dec11, this plan | DONE 2026-12-13 |
-| 1 | Batch 1 — the Outline column's row identity (VX-1258 · VX-1229) | NOT STARTED |
+| 1 | Batch 1 — the Outline column's row identity (VX-1258 · VX-1229) | IN PROGRESS — the implementer started 2026-12-13 03:08; REQUEST 1 with dec11 (tests about 25 min, a SEAM, the orchestrator's look 15–20 min; QUIET asked for the guard legs) |
 | 2 | Batch 2 — the page's and the List's note drags (VX-1270 · VX-1228 · VX-1230) | NOT STARTED — brief written at the seam |
-| 3 | Batch 3 — the gathering's sheets and the inline tag field (VX-1274 · VX-1275 · VX-1225) | NOT STARTED — brief written at the seam; A-1232-7's PostDetailView ask owed to dec11 first |
+| 3 | Batch 3 — the gathering's sheets and the inline tag field (VX-1274 · VX-1275 · VX-1225) | NOT STARTED — brief written at the seam; A-1232-7's PostDetailView ask ANSWERED (land it here) |
 | 4 | Batch 4 — the drag sweep (VX-1276) | NOT STARTED |
 | 5 | Batch 5 — the small ones (VX-1271 · VX-1269 · VX-1272 · VX-1273 · VX-1185 · VX-1196 · VX-1231) | NOT STARTED — A-1232-7's GatheringMint ask owed to dec11 first |
 | 6 | Batch 6 — the lane door's steering memo (VX-1183) | NOT STARTED |
