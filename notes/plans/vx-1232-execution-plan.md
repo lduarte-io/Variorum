@@ -596,6 +596,20 @@ Builds are free unless the orchestrator sends QUIET; hosted tests wait for the o
 
 **Batch 3 is CLOSED ON ITS EVIDENCE:** the seven pins red on old and green on fixed; the sweeps and the 273-suite leg green; the reorder drags, the listed lanes and the match list's three hosts seen live in Study; S1t and N1t in Terminal; the two accepted gaps named above.
 
+### BATCH 4 — LEG A, READ (2026-12-13; the walk 16:08–16:19 under claim `vx-1232`, load 136–199 for A1–A5 — stills lagged, no row measures time; the driver's report `notes/plans/vx-1232/batch-4-look-a.md`; the stills read by the orchestrator from `…/vx1232-b3-screens/batch4-a/`; the book "Shared name", hand order)
+
+| Row · suspect | What the stills show | Verdict |
+|---|---|---|
+| A1 (a note between cards) | note B dragged: the ghost chip, ONE line above note D, and the drop put it there (the store's order agrees). | GOOD on a hand-ordered book's page. |
+| A2 · suspect 2 (the no-op slots) | Held over its OWN card: the line lights at its own top. Held over the card right after: that line lights too. The drop changed nothing (the after and the store agree). | **CONFIRMED** — the page's note rows light where the drop does nothing (the false-offer rule broken); phase B fixes it. |
+| A3 · suspect 3 (a chapter over cards) | harbour's heading held over note A: the line at the CARD's top; over note E: the same; the drop landed harbour at the chapter BOUNDARY (after garden), not at the lit card. | **CONFIRMED** — a chapter's line draws where the chapter cannot land; phase B carries the boundary line (`LineSeat`'s chapter form). |
+| A4 · suspect 4 (a heading over itself) | garden's heading held over its OWN name: its boundary lights; the drop changed nothing. | **CONFIRMED** for the no-op half (the foreign-payload half is leg E's). |
+| A5a · suspect 5 (the chapter end zone, a chapter) | The bar draws as its OWN ROW between the last card and the foot door (a sibling, not an overlay), and walk chapter landed last — the landing is honest; the face is the sibling bar. | **CONFIRMED (face only)** — phase B moves the bar to the overlay form the headings use. |
+| A5b · suspect 5 (the end zone, a NOTE) | note A held over the zone: NO lit target in the held still — and the drop still ACTED: note A became unfiled with its own heading at the page's end (put back by the driver). | **CONFIRMED, the inverse false offer** — a drop that acts without lighting; phase B gives the note case a lit, honest target or no act. |
+| A6 (the order dial, a look) | Created ↑ chosen as a look; "Back to manual order" restored it; no save pressed. | GOOD (the dial's look road; batch 5's rename rides the same dial). |
+
+Phase B's fix list on this run's ground firms up to suspects 2, 3, 4, 5 (both halves) and 6 (the Book Panel, leg D), with 1 pending leg C; A-1232-16's fences unchanged.
+
 ### THE LOOKS FOR BATCHES 3 AND 4 — the drivers' brief (A-1232-9; one fresh session per assignment, because a look of half an hour fills a driver's context)
 
 **You drive and record; you judge nothing.** Required reading for every driver: CLAUDE.md and its loaded canon · this plan: ENVIRONMENT TRAPS, THE LOOK (every rule binds), "BATCH 2 — THE LOOK, READ" (what a capture must be able to show; and the traced fact that an automated press with no pointer movement over the source begins no drag — EVERY drag gesture starts with a hover move: off the source and back onto its centre in a few steps over about 0.4 s) and this brief · the walk rows of your assignment, in the record it names · `notes/plans/vx-1232/batch-2-look.md` (the previous driver's report: the recorder line, the helpers, the guarded drag script, the ⌘K voice switch, the quit by pid that worked on this Mac) · `Tools/WalkKit/README.md` (the sections THE LOOK names). You change no tracked file except your own report; you build nothing; you run no test.
