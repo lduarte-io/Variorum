@@ -369,12 +369,12 @@ The implementer's record above is accepted whole. Checked, not trusted: thirteen
 
 *The implementer's working record (`opus-implementer`, xhigh). Opened before any code. No QUIET window was on at hand-off.*
 
-**LIVE STATUS** (no revert is in flight)
+**LIVE STATUS** (no revert is in flight at this commit. ANNOUNCED, starting right after it: deliverable 1's revert — `Sources/VariorumCore/Sync/Repairs.swift` replaced by its text at `a42ce4314` (the three sites' old rules), built, run, then restored by `git restore --staged --worktree` and checked by `git diff`)
 
 | # | Deliverable | Status |
 |---|---|---|
-| R | Required reading (brief's list, in full) | IN-PROGRESS |
-| 1 | The one dedupe rule (closes R4); the keeper pin's larger-id arm un-armed; E19 by hand; red-on-old | NOT-STARTED |
+| R | Required reading (brief's list, in full) | DONE |
+| 1 | The one dedupe rule (closes R4); the keeper pin's larger-id arm un-armed; E19 by hand; red-on-old | IN-PROGRESS — built and green (this commit); the soak re-baselined (I4 = {862}); red-on-old by revert NEXT (announced below before it starts) |
 | 2 | W1 writes the pointer; the settle (W2, W3, W4); its occasions, first among the post-batch repairs; the pins; red-on-old for the trigger guard and for the settle | NOT-STARTED |
 | 3 | The merge overlay (W5); B5's comment; the rename; red-on-old for the overlay's pointer | NOT-STARTED |
 | 4 | The colour: rule 1 (carry), rule 2 (spent), W5's ride; pins (b), (c), (h), E18's colour half, E25; the two `LanesTagColorSyncTests` docs; red-on-old for rule 1 | NOT-STARTED |
@@ -385,6 +385,15 @@ The implementer's record above is accepted whole. Checked, not trusted: thirteen
 | 9 | The whole core package | NOT-STARTED |
 | 10 | `build-for-testing` for both apps; the hosted suites OWED | NOT-STARTED |
 | 11 | Canon drafts in the record | NOT-STARTED |
+
+##### Deliverable 1 — the one dedupe rule, as built
+
+- **`fileUnderRoot`** (`Sync/TagFold.swift`, new): of the live applications of one fold class on one target — every live row of the table on the target whose tag resolves (`Queries.resolveTags`) to the live root, plus the subject — the smallest id survives and is filed under the root; every other is tombstoned on the repair's stamp keeping its own `tag_id`; non-survivors are tombstoned before the survivor is re-pointed, so the live-unique index never sees two live rows of a pair; every local write enqueued explicitly; returns whether the subject survives. Cost ∝ the target's live applications.
+- **Its three callers** (`Sync/Repairs.swift`): the fold's application loop in `repairTagPathCollision` (each live application of the duplicate is the subject, the keeper the root); the arrival leg `repointApplicationUnderDeadDuplicateTag` (the arriving row the subject; re-pointed when it survives, else tombstoned keeping its `tag_id`); the pure-duplicate repair for `post_tag`/`block_tag` (`fileArrivingApplicationUnderLiveTag` — the arriving row's own live tag is the root; `repairDuplicateCollision` now serves `edge`, `reading_post` and the furniture pairs only).
+- **PROVISIONAL P-1186-B1b-1 (the by-name leg's collision).** Design W2/D-6 keeps today's by-name re-point "byte for byte" for a DELETED root with a live tag at its path; design §4 says every site where two live applications of one class meet on one target — "an application's arrival" named — calls the one helper. They differ in one arm only: the by-name leg meeting a target that already wears the live tag. Built: the one rule there too (the leg's re-filing onto the live same-path tag is kept; the collision keeps the smaller id), because the pure-duplicate repair the same rows meet on other devices now keeps the smaller id, so today's "the existing wearing stands" would leave the crossed dedupe (R4's mechanism) open on the delete-then-remake road and on a fold made before this build. *Alternative:* today's bytes exactly (the arriving row tombstoned whenever the live tag is already worn there) — then the crossed dedupe stays on that road, outside the soak (its I4 does not judge a path with a delete). For the architect.
+- **Pins:** `SyncRepairTests.duplicateTagPathsKeepTheEarlierCreated(earlierCopyHasTheSmallerID: false)` un-armed (no known issue: the note wears the keeper once on both devices); **E19** `TagFoldDedupeRuleTests.threeDevicesKeepOneWearingWhicheverApplicationIsTheSmaller(keepersApplicationIsTheLarger:)` — A mints the keeper, C wears it, B (never having pulled) mints and wears its own copy on the same note; three devices to quiescence; byte-identical, the note wears the keeper exactly once, the smaller application the survivor — both id orders (C's prefix `CC` or `0C`).
+- **Run on this tree** (headless): `SyncRepairTests`, `TagFoldDedupeRuleTests`, `TagPathDrainConvergenceTests`, `TheDrainOrderTests`, `LanesTagColorSyncTests`, `TagFoldPointerSchemaTests`, `TagFoldResolutionTests`, `JournalDrainOrderTests`: **"Test run with 51 tests in 8 suites passed after 1.262 seconds."** (no known issue).
+- **The soak's map after it** (default run, 27 seeds, 4.2 s): I1 · I2 · I3 green; **I4 RED ×1 (862 — R2, deliverable 2's)**, 581 and 921 (R4) now green; I5 RED ×1 (4); I6 RED ×14 (unchanged); I7 green. Coverage: folds 32 · stranding splits 33 · delete-then-remints 22 · rejects 14 · asked I3 49 · I4 41 · I5 10 · I6 28 · I7 27. `knownRed` I4 re-baselined to {862}; the header's crossed-dedupe road removed.
 
 ## 9. Held for her (the morning bundle — nothing here stops the run)
 

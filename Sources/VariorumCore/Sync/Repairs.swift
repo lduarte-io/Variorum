@@ -117,12 +117,11 @@ extension SyncEngine {
             case "reading_post":
                 resolved = try repairDuplicateCollision(
                     db, row, naturalKey: ["reading_id", "post_id"], touched: &touched)
-            case "post_tag":
-                resolved = try repairDuplicateCollision(
-                    db, row, naturalKey: ["tag_id", "post_id"], touched: &touched)
-            case "block_tag":
-                resolved = try repairDuplicateCollision(
-                    db, row, naturalKey: ["tag_id", "block_id"], touched: &touched)
+            case "post_tag", "block_tag":
+                // The pure-duplicate repair for applications is the one
+                // dedupe rule (`fileUnderRoot`), whose class reaches rows
+                // filed under a copy a fold retired.
+                resolved = try fileArrivingApplicationUnderLiveTag(db, row, touched: &touched)
             case "canvas_layout":
                 // Phase 11 (A1): two devices positioning the same card
                 // offline mint two live rows for one (container, block) —
@@ -369,12 +368,12 @@ extension SyncEngine {
 
     /// A live `post_tag`/`block_tag` arriving under a DEAD tag while a
     /// LIVE tag carries the same path: the §7 tag.path rule's
-    /// arrival-order leg (RUN B B2 row 7). Re-point it to the keeper — or
-    /// tombstone it as a pure duplicate when the keeper is already applied
-    /// to the same target (`uq_post_tag_live`/`uq_block_tag_live`) — and
-    /// enqueue explicitly. Byte-identical to what `repairTagPathCollision`
-    /// writes on the device that held the rows at collision time, so the
-    /// two roads' rows meet as equals under CAS.
+    /// arrival-order leg (RUN B B2 row 7). It is filed under the keeper by
+    /// the one dedupe rule (`fileUnderRoot`) — re-pointed when it is the
+    /// smallest live application of the keeper's class on its target, else
+    /// tombstoned keeping its own `tag_id` — and enqueued explicitly. The
+    /// fold and the pure-duplicate repair call the same rule, so the roads'
+    /// rows meet as equals under CAS.
     ///
     /// A missing tag row stays a STRAGGLER (SyncSpec §5 tolerance — the
     /// leg reads only a locally-present dead tag), and a dead tag with NO
@@ -404,20 +403,16 @@ extension SyncEngine {
                       """,
                   arguments: [dead["path"] as String, dead["wing_id"] as String, tagID])
         else { return row }
-        let targetColumn = row.table == "post_tag" ? "post_id" : "block_id"
+        let targetColumn = Self.applicationTargetColumn(row.table)
         guard case .text(let targetID) = row.columns[targetColumn] else { return row }
         var resolved = row
-        let keeperAlreadyApplied = try Bool.fetchOne(
-            db,
-            sql: """
-                SELECT EXISTS (SELECT 1 FROM \(row.table)
-                WHERE tag_id = ? AND \(targetColumn) = ? AND deleted_at IS NULL AND id <> ?)
-                """,
-            arguments: [keeperID, targetID, row.rowID]) ?? false
-        if keeperAlreadyApplied {
-            resolved.columns["deleted_at"] = .text(nowStamp())
-        } else {
+        let stamp = nowStamp()
+        if try fileUnderRoot(
+            db, table: row.table, targetID: targetID, rootID: keeperID,
+            subjectID: row.rowID, stamp: stamp, touched: &touched) {
             resolved.columns["tag_id"] = .text(keeperID)
+        } else {
+            resolved.columns["deleted_at"] = .text(stamp)
         }
         try enqueueExplicitly(db, table: row.table, rowID: row.rowID)
         touched.inlineRepairs += 1
@@ -605,9 +600,8 @@ extension SyncEngine {
 
     /// `tag.path` duplicate creation: the copy K ranks first keeps
     /// (`tagKeeperOutranks` — the earlier-created, ties to the smaller id);
-    /// re-point the duplicate's live applications to the keeper (unless the
-    /// keeper is already applied there — then the application is itself a
-    /// pure duplicate and tombstones); tombstone the duplicate.
+    /// the duplicate's live applications move onto the keeper by the one
+    /// dedupe rule (`fileUnderRoot`); tombstone the duplicate.
     private func repairTagPathCollision(
         _ db: Database, _ row: SyncRow, touched: inout TouchedRows
     ) throws -> SyncRow {
@@ -631,32 +625,18 @@ extension SyncEngine {
         let incomingKeeps = Self.tagKeeperOutranks(
             TagRank(row), TagRank(id: rivalID, createdAt: rival["created_at"]))
         let (keeperID, duplicateID) = incomingKeeps ? (row.rowID, rivalID) : (rivalID, row.rowID)
-        // Re-point the duplicate's live applications to the keeper.
-        for (table, targetColumn) in [("post_tag", "post_id"), ("block_tag", "block_id")] {
+        // Move the duplicate's live applications onto the keeper by the one
+        // dedupe rule.
+        for table in ["post_tag", "block_tag"] {
+            let targetColumn = Self.applicationTargetColumn(table)
             let applications = try Row.fetchAll(
                 db,
                 sql: "SELECT id, \(targetColumn) AS target FROM \(table) WHERE tag_id = ? AND deleted_at IS NULL",
                 arguments: [duplicateID])
             for application in applications {
-                let applicationID: String = application["id"]
-                let keeperAlreadyApplied = try Bool.fetchOne(
-                    db,
-                    sql: """
-                        SELECT EXISTS (SELECT 1 FROM \(table)
-                        WHERE tag_id = ? AND \(targetColumn) = ? AND deleted_at IS NULL)
-                        """,
-                    arguments: [keeperID, application["target"] as String]) ?? false
-                if keeperAlreadyApplied {
-                    try db.execute(
-                        sql: "UPDATE \(table) SET deleted_at = ? WHERE id = ?",
-                        arguments: [stamp, applicationID])
-                } else {
-                    try db.execute(
-                        sql: "UPDATE \(table) SET tag_id = ? WHERE id = ?",
-                        arguments: [keeperID, applicationID])
-                }
-                try enqueueExplicitly(db, table: table, rowID: applicationID)
-                touched.inlineRepairs += 1
+                _ = try fileUnderRoot(
+                    db, table: table, targetID: application["target"], rootID: keeperID,
+                    subjectID: application["id"], stamp: stamp, touched: &touched)
             }
         }
         if keeperID == row.rowID {
@@ -673,8 +653,9 @@ extension SyncEngine {
         return resolved
     }
 
-    /// Pure duplicates (`edge` triple, `reading_post` pair, `post_tag` /
-    /// `block_tag` pairs): keep the smaller `id`, tombstone the other. For
+    /// Pure duplicates (`edge` triple, `reading_post` pair, and the furniture
+    /// pairs): keep the smaller `id`, tombstone the other — the application
+    /// pairs take the one dedupe rule instead (`fileUnderRoot`). For
     /// undirected `version_of` edges the operations layer stores the pair
     /// canonically as (min, max), so a REVERSED pair is the same
     /// relationship and counts as a duplicate (SyncSpec §7, review #8).

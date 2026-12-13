@@ -140,26 +140,15 @@ struct SyncRepairTests {
             #expect(try client.db.fetchString(
                 "SELECT id FROM tag WHERE path = 'ideas' AND deleted_at IS NULL") == tagA,
                 "\(client.name): the earlier-created copy is the one live ideas")
-            func theNoteWearsTheKeeperOnce() throws {
-                #expect(try client.db.fetchInt(
-                    "SELECT COUNT(*) FROM post_tag WHERE post_id = ? AND deleted_at IS NULL", [postID]) == 1,
-                    "\(client.name): one live application survives, pointing at the keeper")
-                #expect(try client.db.fetchString(
-                    "SELECT tag_id FROM post_tag WHERE post_id = ? AND deleted_at IS NULL", [postID]) == tagA)
-            }
-            if earlierCopyHasTheSmallerID {
-                try theNoteWearsTheKeeperOnce()
-            } else {
-                // R4, the crossed dedupe: the
-                // keeper's application holds the larger id, so A's arrival
-                // leg tombstones B's application (the keeper is already worn
-                // here) while B's pure-duplicate rule tombstones A's (the
-                // larger id) — both die. Closed by the one dedupe rule
-                // (notes/plans/vx-1186/design.md §4).
-                withKnownIssue("R4: the fold and the pure-duplicate rule keep different applications") {
-                    try theNoteWearsTheKeeperOnce()
-                }
-            }
+            // In the larger-id arm the keeper's application holds the larger
+            // id: every site keeps the smaller application by the one dedupe
+            // rule, so the note wears the keeper once on both devices (R4,
+            // the crossed dedupe, would leave it wearing nothing).
+            #expect(try client.db.fetchInt(
+                "SELECT COUNT(*) FROM post_tag WHERE post_id = ? AND deleted_at IS NULL", [postID]) == 1,
+                "\(client.name): one live application survives, pointing at the keeper")
+            #expect(try client.db.fetchString(
+                "SELECT tag_id FROM post_tag WHERE post_id = ? AND deleted_at IS NULL", [postID]) == tagA)
         }
     }
 

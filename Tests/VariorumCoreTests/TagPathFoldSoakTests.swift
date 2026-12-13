@@ -62,9 +62,6 @@ import Testing
 ///   duplicate's retirement in the state-based feed, so a device wearing the
 ///   duplicate on an unpushed application meets the retirement first: the
 ///   cascade takes the application before the keeper stands;
-/// - I4 — the fold keeps the keeper's application of a note where a device
-///   that re-pointed earlier keeps the smaller application id: each kills the
-///   other's row and the note wears nothing (the crossed dedupe);
 /// - I5 is armed whole: the keeper keeps its own NULL beside a coloured
 ///   duplicate;
 /// - I6 — nothing writes a fold pointer yet, so a copy the fold retired reads
@@ -98,7 +95,7 @@ struct TagPathFoldSoakTests {
         // the map).
         for (invariant, road) in [
             (TagFoldInvariant.i3, "a tag her acts made after her last delete of its path is gone"),
-            (.i4, "the duplicate's retirement reaches a device wearing it before the keeper does, or the fold and the pure-duplicate rule keep different applications of one note"),
+            (.i4, "the duplicate's retirement reaches a device wearing it before the keeper does"),
             (.i6, "nothing writes a fold pointer yet: a copy the fold retired reads as a delete"),
             (.i7, "an application stays live under a dead tag"),
         ] {
@@ -145,7 +142,7 @@ struct TagFoldSoakRun {
     /// the run record traces. I3 and I7 are green; I6 is red wherever a fold
     /// retired a copy at a path with no delete.
     static let knownRed: [TagFoldInvariant: Set<UInt64>] = [
-        .i4: [581, 862, 921],
+        .i4: [862],
         .i6: [1, 2, 4, 6, 7, 8, 11, 12, 13, 438, 581, 829, 862, 921],
     ]
 
