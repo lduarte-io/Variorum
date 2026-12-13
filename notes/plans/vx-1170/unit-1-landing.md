@@ -2,9 +2,9 @@
 
 ## SECOND SESSION (pieces A–F of the plan's "UNIT 1, SECOND SESSION BRIEF"; a fresh implementer, 2026-12-13)
 
-**NOT DONE (first line, kept current):** window 2 has not run — the first bad commit inside `6a04dc044..05fae59aa` is not yet named; the bracket trees are building (B below); the mechanism (C), what her hands would see (D), the PROPOSAL (E) and the fix, its pin and the look (F) not started. No product or test file changed.
+**NOT DONE (first line, kept current):** window 2 has not run — the first bad commit inside `6a04dc044..05fae59aa` is not yet named; the three bracket trees are BUILT and the WINDOW PLAN is final (READY returned); the mechanism (C) is traced in code but not measured; what her hands would see (D), the PROPOSAL (E) and the fix, its pin and the look (F) not started. No product or test file changed.
 
-Evidence classes as below: **MEASURED** · **TRACED** · **READING** · **PENDING**. **Runs I started that are still alive:** the build of `12ab7cea2` (its own session, started 05:20:37). **The throwaway worktree:** `~/dev/variorum-vx-1170-bisect` exists (detached), the probe placed in its ignored scratchpad only for the length of each build. **Reverts in flight:** none.
+Evidence classes as below: **MEASURED** · **TRACED** · **READING** · **PENDING**. **Runs I started that are still alive:** none. **The throwaway worktree:** `~/dev/variorum-vx-1170-bisect` removed (`git worktree remove`) after the third build; the probe was placed in its ignored scratchpad only for the length of each build and removed after each (the porcelain empty before and after every build). **Reverts in flight:** none.
 
 ### LIVE STATUS (second session)
 
@@ -12,7 +12,7 @@ Evidence classes as below: **MEASURED** · **TRACED** · **READING** · **PENDIN
 |---|---|---|
 | R | Required reading: CLAUDE.md and its canon; the plan whole; the first session's record whole; `SessionResiliencyProtocol`; TEXTKIT2_NOTES in full; the glide's diff (`8225e8fc8..bbf867206`) and `TakesRailGlide.swift`; `TakesArticleScroll`'s step, report road and in-storm re-aim; `TakesBoardView`'s row report and spend | IN PROGRESS — still to read: VX-982's record sections, VX-770's, `inv-vx-701.md` §9.3–9.4, SurfaceContracts' Takes line, `TakesExpansionMemoryTests.swift`, the glide's pins |
 | A | Housekeeping | DONE — `vx1170-u1-1-a5fbc6151` (the archive-built tree) deleted first, then `vx1170-u1-7-e644314d8` and `vx1170-u1-8-d613d3f39`; `vx1170-u1-9-6a04dc044` (green reference) and `vx1170-u1-11-05fae59aa` kept until window 2 is read; `~/dev/variorum-vx-1170-archive-tree` confirmed gone; the bisect worktree was absent (removed by the first session) and is re-created for this session's builds |
-| B | The bracket: range listed, trees chosen, built one at a time; WINDOW PLAN; READY | IN PROGRESS — the range and the choice below; builds 1 (`8225e8fc8`) and 2 (`bbf867206`) SUCCEEDED; build 3 (`12ab7cea2`) running; the WINDOW PLAN written below (PENDING build 3) |
+| B | The bracket: range listed, trees chosen, built one at a time; WINDOW PLAN; READY | DONE (this commit) — all three trees built (no build failed, the lockfile untouched); the WINDOW PLAN below is final; READY returned. Window 2 itself is PENDING the GO |
 | C | The mechanism on the named commit (the probe on the last good and the first bad tree) | NOT STARTED — the probe's session-2 text is written (`probes/ZZVX1170U1S2PassProbeTests.swift.txt`) and compiles into every bracket product |
 | D | What her hands would see | NOT STARTED |
 | E | PROPOSAL | NOT STARTED |
@@ -28,7 +28,7 @@ Evidence classes as below: **MEASURED** · **TRACED** · **READING** · **PENDIN
 |---|---|---|---|
 | w2-1 | `8225e8fc8` (12-03 17:33) | the LAST tree before the glide — tighter than the brief's lead `dfcbd9b8a`: it also holds the ⌘K-over-panel and the flush-first doors, so a green here leaves only the glide's four commits in range (of which only `bbf867206` compiles — `966c366b9` MEASURED not to, by the first session; `f62f16aef` adds the same file with the same isolation error, `e8f6707a6` changes it only in a key — READING, the subjects and the diffs) | **TEST BUILD SUCCEEDED** (exit 0; 04:53:50 → 05:08:36, the load 63–162 with three other efforts' builds running); `DerivedData/vx1170-u1-w2-1-8225e8fc8` (3.2 GB); the probe placed with both markers stripped (294 lines), its strings in the built `VariorumTests`; the worktree's porcelain empty before and after (the lockfile untouched) |
 | w2-2 | `bbf867206` (12-03 18:28) | the FIRST compiling tree with the glide | **TEST BUILD SUCCEEDED** (exit 0; 05:08:46 → 05:20:29, the load 105–160); `DerivedData/vx1170-u1-w2-2-bbf867206` (3.2 GB); the probe placed with `STRIP<1261` stripped and the glide oracle's lines kept (298 lines), its strings in the built `VariorumTests`; porcelain empty before and after |
-| w2-3 | `12ab7cea2` (12-04 00:14, VX-982's merge on main) | run in window 2 ONLY IF w2-1 and w2-2 do not decide (both green: the cause is later; both red: earlier) — built ahead so the window needs no third trip | RUNNING (05:20:37) |
+| w2-3 | `12ab7cea2` (12-04 00:14, VX-982's merge on main) | run in window 2 ONLY IF w2-1 and w2-2 do not decide (both green: the cause is later; both red: earlier) — built ahead so the window needs no third trip | **TEST BUILD SUCCEEDED** (exit 0; 05:20:37 → 05:26:52, the load falling 131 → 25); `DerivedData/vx1170-u1-w2-3-12ab7cea2` (3.2 GB); the probe as w2-2's (the same 298 lines, sha256 `09b6dd27…`); porcelain empty before and after |
 
 If `8225e8fc8` does not compile it is recorded and `dfcbd9b8a` takes its place (then the commits between are pruned by trace or bisected in a later window).
 
@@ -39,13 +39,13 @@ If `8225e8fc8` does not compile it is recorded and `dfcbd9b8a` takes its place (
 
 ### WINDOW PLAN — window 2 (every leg RUNS a prebuilt product, `test-without-building`; no build, no source or scheme edit, no revert inside the window; every tree after VX-912 B1 — an inert host, no dev-store guard needed and no pre-VX-912 host)
 
-1. **The products** (under `~/dev/variorum-vx-1170/App/Variorum/DerivedData/`; each built alone from its tree in the throwaway worktree, `-disableAutomaticPackageResolution`, the lockfile untouched; each carries the session-2 probe, inert unless `TEST_RUNNER_VX1170_PROBE=1`, text `notes/plans/vx-1170/probes/ZZVX1170U1S2PassProbeTests.swift.txt`, runner `probes/u1-s2-build.zsh.txt`):
+1. **The products** (all three BUILT; each's `Build/Products/Variorum_Variorum_macosx27.0-arm64.xctestrun`; under `~/dev/variorum-vx-1170/App/Variorum/DerivedData/`; each built alone from its tree in the throwaway worktree, `-disableAutomaticPackageResolution`, the lockfile untouched; each carries the session-2 probe, inert unless `TEST_RUNNER_VX1170_PROBE=1`, text `notes/plans/vx-1170/probes/ZZVX1170U1S2PassProbeTests.swift.txt`, runner `probes/u1-s2-build.zsh.txt`):
 
 | Tag | Tree | Products |
 |---|---|---|
 | w2-1 | `8225e8fc8` — the last tree before the rail glide | `vx1170-u1-w2-1-8225e8fc8` |
 | w2-2 | `bbf867206` — the first compiling tree with the glide | `vx1170-u1-w2-2-bbf867206` |
-| w2-3 | `12ab7cea2` — VX-982's merge on main (CONDITIONAL legs only) | `vx1170-u1-w2-3-12ab7cea2` — PENDING its build |
+| w2-3 | `12ab7cea2` — VX-982's merge on main (CONDITIONAL legs only) | `vx1170-u1-w2-3-12ab7cea2` |
 
 2. **Preconditions at the GO:** zero Variorum instances by both strict forms (`pgrep -lx Variorum`, `pgrep -lf "MacOS/Variorum$"`, discriminated by path; the installed app's folder bracketed); `git status --porcelain` empty here; `uptime` and every other `xcodebuild`; the `Variorum-*.ips` count; Problem Reporter not up; the Debug defaults key count.
 3. **The command, each leg** — the first session's runner with only its window folder changed (`probes/u1-leg.zsh.txt`; `<W>` = `DerivedData/vx1170-u1-w2-window/`): started in its own session by perl's fork and polled for `<LEG>.done` in calls under three minutes; `env <knobs> xcodebuild test-without-building -xctestrun <products>/Build/Products/Variorum_Variorum_macosx*.xctestrun -destination 'platform=macOS' -resultBundlePath <W>/<LEG>.xcresult "${only[@]}" > <W>/<LEG>.log`; then `Tools/assert-tests-ran <bundle> <log> --expect-at-least <n>`; `<LEG>.meta` holds start and end `uptime`, instances by path at both ends, the `.ips` count at both ends, Problem Reporter, other builds, the Debug defaults key count, the run's own line, the restarts, every failing test. Red logs copied to `~/dev/variorum/App/Variorum/DerivedData/vx1170-evidence/`.
