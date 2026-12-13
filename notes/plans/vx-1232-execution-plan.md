@@ -269,6 +269,15 @@ dec11 holds the stage between grants. REQUEST early (what, minutes, claim `vx-12
 - **P-1232-B2-3 — the drop trace stays in the code**, DEBUG builds only, active only when launched with `VARIORUM_TRACE_DROPS=1`, content-free. Alternative: delete it.
 - **P-1232-B3-1 — New Gathering lists its lanes (VX-1275).** Built: with "a lane for each tag" on, the lanes are listed as rows she can reorder (the drag with its line; Move Up and Move Down), each name whole, wrapping to two lines; the list grows to 240 pt, then scrolls. Alternatives: the old sentence wrapped onto several lines with no reorder; chips that wrap and drag sideways.
 
+## OWED AT THE CLOSE (gathered as the run goes; beyond CLAUDE.md's standing ritual)
+
+- **Canon, changed in place with one pointer each (SurfaceContracts, "The Bookcase and books"):** "Inside a book" — a chapter heading's lit line (under the chapter's name for a note, before the heading for a chapter; the note lands at the chapter's top); List takes a note's drop among a lane's notes; the "never flashes empty" sentence now holds for an opened note and a closing one. "Lanes in a gathering" — "on every face" includes List's rows; the Lanes rows' drag is a lit line in the gap with an end zone and the menu twins; New Gathering's "in the order picked" becomes the listed, reorderable lanes; the room under an empty lane carries no menu (VX-1271); "as collected" (VX-1269, also the book's mode-row line). `notes/AppSpecRecord.md`: the dated entry, and P-1151-R1-4's narrative superseded by A-1232-2.
+- **The final comment pass also takes:** `BookViewModel`'s remembered-sizes doc ("Outline's lazy column…", stale since long before this run); two comments saying "Home first" at `Core/Views/BookRowMenu.swift:591` and `Features/BookView/BookSettingsSheet.swift:1079` (Wings' wing lists follow her chosen order since its batch 2 — whichever of the two efforts merges second corrects the words; dec11's note of 07:45).
+- **`notes/KnownFlakes.md`:** this branch removed VX-1258's half of the known-issue sentence; if Takes & Compare has merged first, keep both edits.
+- **VX-1286 (her final look):** every row of HER BUNDLE; the walk scenes for VX-1258, VX-1270, the opened and closing note, the chapter line, the List's drop, the lanes' reorder in both sheets, the tag field's list.
+- **Tickets:** VX-1270 to Needs Lillian with its comment; a residual umbrella for whatever this run files (search for an existing one first).
+- **Evidence kept or deleted:** the main checkout's `vx1260-evidence` goes when VX-1258 and VX-1293 have closed (the coordinator's); this run's DerivedData trees, screens folders and scratch go after the merge.
+
 ## BATCH BRIEFS AND RECORDS
 
 ### BATCH 1 BRIEF — the Outline column's row identity (VX-1258 · VX-1229)
