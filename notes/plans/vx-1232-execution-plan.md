@@ -259,9 +259,14 @@ dec11 holds the stage between grants. REQUEST early (what, minutes, claim `vx-12
 
 *(none yet)*
 
-## HER BUNDLE (held for her; each built to the stated default and flipped at her word)
+## HER BUNDLE (held for her; each built to the stated default and flipped at her word; every look item and every PROVISIONAL sentence also goes onto VX-1286 at the closeout)
 
-*(nothing yet)*
+- **LEADS — VX-1270, the lane drag's "stutter": not reproduced; no fix; hers to try (A-1232-15).** The note stands in its new lane within two frames of the drop on today's main and on this branch; what remains is the drag image over the lane's name for about 0.3 s. For her hand: drag a note between two lanes a few times, with and without a note open; if a second is still there, what does it look like.
+- **A call of the orchestrator's to overrule (A-1232-12, A-1232-9):** a batch's look ran beside the next batch's implementer (never beside a build), and the looks were driven by a session and READ by the orchestrator from the raw recordings rather than driven by its own hands.
+- **Found beside her report and fixed in the run, for her to know:** opening a card mid-page emptied the page under it for a beat (A-1232-13); a note closing to its card drew that card blank for a beat (A-1232-11); a heading's id in a tag-grouped gathering moved under an insert (A-1232-10, with two accepted limits).
+- **P-1232-B2-2 — the List's lit target (VX-1230).** Built: while a note is held over a lane's rows, the line under that lane's name lights (as on the page) and the lane's rows on screen wear a quiet outline, so a lit target is always under her eyes even when the heading is scrolled off. Alternatives: the heading's line only; a line at the slot the gathering's order would give the note.
+- **P-1232-B2-3 — the drop trace stays in the code**, DEBUG builds only, active only when launched with `VARIORUM_TRACE_DROPS=1`, content-free. Alternative: delete it.
+- **P-1232-B3-1 — New Gathering lists its lanes (VX-1275).** Built: with "a lane for each tag" on, the lanes are listed as rows she can reorder (the drag with its line; Move Up and Move Down), each name whole, wrapping to two lines; the list grows to 240 pt, then scrolls. Alternatives: the old sentence wrapped onto several lines with no reorder; chips that wrap and drag sideways.
 
 ## BATCH BRIEFS AND RECORDS
 
