@@ -1,6 +1,6 @@
 # VX-1086 — BATCH 3 record: the All Wings Library (VX-1041), with H-1 (VX-1188)
 
-**NOT DONE (first line, kept current):** BATCH 3b IN FLIGHT (its LIVE STATUS is the section "BATCH 3b" at the foot) — the faces are being built; no hosted pin has run, no walk, no capture. 3a's core reads are built and green at `085e6b0c5`; the architect ruled the inventory (the plan's §9).
+**NOT DONE (first line, kept current):** BATCH 3b — every piece is WRITTEN and committed (§3b.1–§3b.6) but NOTHING of 3b has been COMPILED or RUN: QUIET held every build; the queue below (3b.7) runs at QUIET OFF. No hosted pin has run, no walk, no capture.
 
 Implementer: `opus-implementer` (Opus, xhigh), a fresh session briefed by `notes/plans/vx-1086-execution-plan.md` §2, §3, §6, §7 and §9 BATCH 3 (with §9's "BATCH 1's HOSTED WINDOW" for H-1). Worktree `~/dev/variorum-vx-1086`, branch `vx-1086-wings`, from `1e8032413`.
 
@@ -156,3 +156,51 @@ Read before code (in this session's own context): CLAUDE.md and its loaded canon
 - **Tag** (`applyTagPath`): one read at the act (`BulkTagPlan.read` — each picked note's effective wing, that wing's tag of the path by `Queries.allTags`, the names of the wings without one), then one runner body applying each note's own wing's tag through `ops.applyTag` in id order, a refusal counted and the turn moving on; nothing minted. The one line (`LibraryCopy.bulkTagged`, PROVISIONAL P-1086-B3-3): "Tagged 2 of 3 notes. Attic has no tag “essays”." (+ " The rest refused: ‹reason›"), said only when some note did not get it, through the model's `report`, after the refresh.
 - **Untag** (`removeTagPath`): each note's own worn tag of the path, read at the act (`TagChips.load`), taken off in id order, every note its turn.
 - Share and Delete unchanged. The old id-keyed `applyTag(_:to:)` / `removeTag(_:from:)` stay (their pins and the row's chip ✕ use them).
+
+### 3b.7 THE QUEUE (held under QUIET; run in this order at QUIET OFF)
+
+1. `swift build --build-tests` (the core changed: `Queries.allWingsSpan` and its pin).
+2. `swift test --filter 'AllWingsLibrary'` — the 3a suites plus `theStoresSpanIsTheLiveWingsLessTheOnesSwitchedOut`.
+3. `xcodebuild build-for-testing -scheme Variorum -destination 'platform=macOS'` from `App/Variorum/` — fix compile errors (nothing of 3b's app side has compiled yet).
+4. Headless replicas of the chrome lints over the touched app files: `ChromeLineLimitTests`' rule and `NoLiteralColourTests`' forms (batch 2's method).
+5. The core neighbours: `swift test --filter 'Search|LibraryPaging|Timeline|Catalog|DanglingWing|WingScoped|WingChoice|MCPSearch|MCPRead'`.
+6. The core package whole: `SWT_EXPERIMENTAL_MAXIMUM_PARALLELIZATION_WIDTH=24 swift test`, its result line quoted here.
+7. The phone: `xcodebuild build-for-testing -scheme VariorumMobile -destination 'generic/platform=iOS Simulator'` (`Shared/WingsModel.swift` changed).
+8. Flip the LIVE STATUS rows, then the OWED list (3b.8) checked against the type names by grep, and the pointer report.
+
+### 3b.8 OWED to the orchestrator's stage window (draft — the type names re-checked at the close)
+
+- **This batch's own (Mac):** `VariorumTests/AllWingsLibraryTests` · `VariorumTests/PaletteAllWingsTests` · `VariorumTests/TimelineWingScopeHostedTests`.
+- **Bug-class pins and their ONE revert each (never combined):**
+  - R7 `AllWingsLibraryTests.aRowsTagSuggestionsAreItsOwnWings` — `LibraryCatalogModel.suggestedTags(for:standing:)`'s body → `standing`.
+  - R12 `AllWingsLibraryTests.aRowsWingDoorsStartFromItsOwnWing` — delete the line `fromWing: hit.wingID,` in `LibraryCatalogView.postRowMenu`'s `WingNoteDoors` (its red is the call-site assertion — a context menu is not readable from a hosted test).
+  - H-1 `TimelineWingScopeHostedTests.aSwitchInPlaceReloadsTheMountedTimeline` — in `TimelineView`, `.task(id: allWings ? LibraryCatalogModel.allWingsKey : session.wing.currentID) {` → `.task {`.
+- **Changed with the contract:** `VariorumTests/WingSwitcherTests` (`theWingActsAreDeclaredAndRendered` — the new act, JUSTIFIED EDIT annotated).
+- **Neighbours** (the catalog's read, place, paging, search state, the band, the switcher, the palette, the sidebar field, the Timeline, the registry walk): `LibraryReturnPlaceTests` · `VX408ListingRaceTests` · `LibraryPagingModelTests` · `CommentsAndTagsTests` · `SearchFoldedWordsRoutingTests` · `SearchChapterRowsTests` · `VX895SearchFacetHeaderTests` · `SearchBandQuoteBesideATagTests` · `SearchEmptyAnswerSentenceTests` · `PaletteSearchTests` · `ShelfAndPaletteTests` · `WriteTakesPanelRoutedTests` · `SidebarSearchFieldTests` · `WingDeliberateLandingTests` · `WingSwitcherChordTests` · `WingOrderBrainTests` · `WingDestinationsDeadWingTests` · `CapabilityRegistryTests` · `MCPSharedRowsRulesTests` · `BadgeFamilySplitTests` · `MCPIconTwinsTests` · `BookcaseCensusMenuTests` · `TimelineAndReadingsTests` · `TimelineReachWindowTests` · `LibraryControlsFlowTests` · `LibraryBulkRowGeometryTests` · `TutorialCurrencyTests`.
+- **The chrome lints and the wording sweeps (copy changed):** `NoLiteralColourTests` · `ChromeLineLimitTests` · `DeadVocabularyTests` · `VocabularySweepTests` · `StatusSeamVocabularyTests`.
+
+### 3b.9 The walk rows for the orchestrator's hands (dev-store Debug build; three wings, one switched out)
+
+1. The ▾ list open on the Library masthead AND the Bookcase masthead: "All wings" last, no dot, after the wings' dotted rows; on the Library it switches in place (checked), on the Bookcase it opens the Library in All wings.
+2. All wings in List, Cards and Timeline — both voices, light and dark: every row's dot (hanging in the inset; the Timeline's inline), its hover "in ‹wing›"; the masthead reads "All wings ▾"; the old line gone in every scope; the sidebar still says "in ‹wing›".
+3. A search there: the band's "in: all wings" chip; passages from several wings; `#tag` across two wings (the path in each).
+4. A wing switched out (Settings ▸ Wings) and absent from the listing and the search — nothing says so.
+5. ⌘K: "Search all wings for “…” ›" after "All matches in the Library ›"; pressed — the palette stays and answers across wings; "All matches" then opens the All Wings Library with the words.
+6. Opening another wing's row — "Now in …" — and coming back: the Library still in All wings, at its place.
+7. The masthead word pressed while it reads "All wings": back to the standing wing's Library, no switch; pressed again, it cycles.
+8. The tag "+" on another wing's row suggesting THAT wing's tags; its Move to Wing ▸ offering every wing but its own.
+9. A mixed pick (⌘-click rows of two wings): Tag N notes ▸ lists each path once; tagging a path one wing lacks — its one line; Untag by path.
+10. Deleting the last other wing while the Library shows All wings: the Library falls back to the standing wing.
+
+### 3b.10 PROVISIONALs (for her, in the QUESTIONS bundle; none gates the core)
+
+- **P-1086-B3-1 — the words, as a set:** the ▾ entry and the masthead word "All wings" (frame 5a); the word's hover "Back to “‹wing›” — the wing you're in"; the chip "in: all wings" (R-1036-41's own); the dot's hover and VoiceOver "in ‹wing›" (P-1086-A-4's); the registry verb "Show All Wings" and its note; the sidebar field's hover "Search the Library in all wings — ⏎ moves into the Library, esc clears"; ⌘K's "Search all wings for “‹words›” ›" (W-8's).
+- **P-1086-B3-2 — "All matches in the Library ›" before widening** carries the words into the Library as it stands: a Library already showing All wings answers there. Alternative: the road narrows the Library to the standing wing (the palette's own question).
+- **P-1086-B3-3 — the bulk Tag's one line:** "Tagged 2 of 3 notes. Attic has no tag “essays”." (+ " The rest refused: ‹reason›"), through the Library's message row, only when some note did not get the tag. Alternatives: name the notes left untagged; say nothing for a wing lacking the path.
+- **P-1086-B3-4 — where the dot sits:** hanging 11 pt into the row's leading inset as an overlay (a row's measure and left edge never move — frame 5's dot hangs the same way); the Timeline's rows lead with it inline (a native list's inset). Alternatives: inline everywhere (titles move 15 pt in All wings); hang the Timeline's too.
+- **P-1086-B3-5 — ⌘K after widening:** the widening row leaves once pressed (pressed again it would change nothing), and the palette's rows wear no dot (P-1086-A-4 lists none). Alternatives: keep the row as a no-op; dots on the palette's rows.
+- **P-1086-B3-6 — the ▾ list's pick of a wing from an All Wings Library** lands on that wing's Bookcase (VX-833's one road, unchanged), ending All wings. Alternative: the Library of that wing, in place (the masthead word's road).
+
+### 3b.11 Residuals (for the orchestrator — tickets, not built)
+
+- **The follow of moves in other wings.** In All wings the listing still follows the membership moves of the STANDING wing only (`LibraryViewModel.start`'s held window, the shell's `.task(id: session.wing.currentID)`): a note minted, deleted or moved in ANOTHER wing taking part by a road outside this window's row acts (the wire, a sync apply, another window) shows at the next question or act. Widening the held window to the span is a container-rate observation over more rows; recorded, not built.

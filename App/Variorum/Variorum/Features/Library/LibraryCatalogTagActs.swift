@@ -228,7 +228,7 @@ extension LibraryCatalogModel {
 /// **What a bulk tag by path will do, read at the act** (P-1086-A-12): each
 /// picked note's own wing's tag of the path, and the wings that have none.
 nonisolated struct BulkTagPlan: Sendable {
-    struct Turn: Sendable, Equatable {
+    nonisolated struct Turn: Sendable, Equatable {
         let postID: String
         let tagID: String
     }

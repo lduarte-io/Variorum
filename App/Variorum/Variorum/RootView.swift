@@ -809,7 +809,7 @@ struct RootView: View {
     /// row never passes here. Static so a pin drives exactly what the window
     /// wires.
     static func wireAllWings(wings: WingsModel, catalog: LibraryCatalogModel) {
-        wings.deliberateSwitchMade = { [weak catalog] in catalog?.leaveAllWings() }
+        wings.deliberateSwitchMade = { [weak catalog] in _ = catalog?.leaveAllWings() }
         wings.libraryWordLeavesAllWings = { [weak catalog] in catalog?.leaveAllWings() ?? false }
     }
 
