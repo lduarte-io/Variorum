@@ -237,7 +237,7 @@ struct ChapterDropLineTests {
             let note = shelf.notes[0][0]
             let payload = rig.structure.postDragPayload(note)
             #expect(region.accept([payload]), "the heading takes a note's drop")
-            func gardenFirst() -> String? {
+            @MainActor func gardenFirst() -> String? {
                 rig.structure.grouped(entries: rig.model.entries)
                     .first { $0.section?.id == shelf.chapters[1] }?.entries.first?.postID
             }
