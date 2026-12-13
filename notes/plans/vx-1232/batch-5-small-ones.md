@@ -2,7 +2,7 @@
 
 *The implementer's record (A-1232-8). The brief is `notes/plans/vx-1232-execution-plan.md`, "BATCH 5 BRIEF". Nothing in this record is canon; what canon or another file should say is under FOR THE ORCHESTRATOR.*
 
-**Not done (said first):** no hosted run, no stage claim and no walk by this session; every red/green below is PENDING the window.
+**Not done (said first):** VX-1272 is STOPPED with its options, no code (the brief's stop — every fix is a new layout rule for the empty state). No hosted run, no stage claim and no walk by this session; every red/green below is PENDING the window. **Machinery:** the session died once at the Opus budget limit after VX-1269 (`6afc9df47`, nothing lost) and was resumed in place; the coordinator's QUIET from 15:10 held the last builds — VX-1185, VX-1196 and VX-1231 are committed UNBUILT, the old tree's source is made but not built (LIVE STATUS 9).
 
 ## LIVE STATUS
 
@@ -228,3 +228,13 @@ reg=(${reg/#/-only-testing:VariorumTests/})
 | **K5** — VX-1196 | — | NOT DRIVABLE: the face shows only on a store failure no door can cause; the hosted pins (`RawErrorWordsTests`) are its evidence — say so in the report | — |
 
 **Every new user-facing string, word for word:** "Created ↑" now names a gathering's own order on the dial's face ("Created ↑ ▾"), in its menu, and in the saved-order receipt ('Saved the order for "‹name›" — created ↑.') — the dial's existing name, no new word; "That couldn't be done." (the shared plain fallback) now also on the Mac's tag and book faces where "Operation failed: ‹the error›" stood. **Retired:** "as collected", "As collected", "Operation failed: …".
+
+## FOR THE ORCHESTRATOR
+
+1. **VX-1272 stopped with three options and a recommendation** (its section) — no code, no pin; it goes to her with them. If she picks (a) or (b), the pin is the first heading's top before and after the first mint (`BookOutlineGeometry.anchorTops`), red on today's tree.
+2. **Canon (the closeout's), SurfaceContracts "The Bookcase and books":** "Lanes in a gathering" — "the room under it … takes a drop into that empty lane and carries that lane's own menu (… P-1151-R1-1)" becomes: takes the drop and carries no menu; a lane's menu opens from its title line (the page) or its heading row (List, the navigator) (VX-1271, R-1233-12). "The book's mode row" — "a gathering reads "as collected ▾"" becomes "a gathering reads its own order by the dial's name for it, "Created ↑ ▾" (its manual is the created date, oldest first; PROVISIONAL P-1232-B5-1)" (VX-1269). "Inside a book" — the page's first heading stands at the title block's own spacing (PROVISIONAL P-1232-B5-2, VX-1273). Also `notes/copy-pass/all-user-facing-strings.md:1765` still lists "as collected".
+3. **HER BUNDLE / VX-1286:** P-1232-B5-1 (the name; alternatives "Created date", "Oldest first"; the manual row gone from a gathering's menu as part of it) and P-1232-B5-2 (the amount; alternatives half the air, or the title block's foot trimmed instead); VX-1272's options.
+4. **The VX-1185 pin walks every file of `Features/Settings/`** — a Settings face another effort adds with `Color.accentColor` (Wings' extracted colour popover, Settings ▸ Wings) would red it at the second merger: the rule working, said in advance. No blue ring was found in either colour-selector file on this tree.
+5. **VX-1196's home** is the shared plain fallback (`OpsRefusalCopy.sentence(for:roads:)`, "That couldn't be done."), which the phone already speaks; the Mac's own `OpsRefusalCopy.message(for:)` still ends in `String(describing:)` for an unworded non-refusal error on every other Mac face — outside this ticket's two view models; a ticket if you want it closed app-wide.
+6. **VX-1273's risk, said before the window:** every row under the first heading now stands 28 pt higher on the page; landing and keep-home fixtures whose premise puts a row just past the page's foot are where a red would show (F2's watched list).
+7. **The phrase ban:** `DeadVocabularyTests` now bans "as collected" on code lines of the app, the shared code and the core.
