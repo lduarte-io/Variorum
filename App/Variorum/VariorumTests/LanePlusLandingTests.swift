@@ -507,6 +507,95 @@ struct OutlineCollapseFaceTests {
     }
 }
 
+// MARK: - A-1232-13 — opening a note never empties the page under it
+
+@MainActor
+@Suite("A-1232-13 — opening a note never empties the page under it", .serialized, .leftWindowsLetGo)
+struct OutlineExpandPageTests {
+    /// The flat book of twelve, its third note emptied (no block at all).
+    private func withBook<T>(
+        _ body: @MainActor (AppSession, AppDatabase, _ book: String, _ notes: [String]) async throws -> T
+    ) async throws -> T {
+        try await withFlatBook { session, db, book, notes in
+            let blocks = try await db.read { db in
+                try String.fetchAll(db, sql: """
+                    SELECT block_id FROM container_block WHERE container_id = ? AND deleted_at IS NULL
+                    """, arguments: [notes[2]])
+            }
+            for block in blocks { try session.operations.deleteBlock(block) }
+            return try await body(session, db, book, notes)
+        }
+    }
+
+    /// One act, sampled: every row that stood on the page before it (60 pt
+    /// clear of its foot) and stands there after it settles must stand on the
+    /// page in EVERY committed frame between. Returns the rows that left.
+    private func gone(
+        _ rig: LaneRig, viewport: CGFloat, excluding acted: String, _ act: () -> Void
+    ) async -> (gone: [String], kept: Int, samples: Int) {
+        func onPage(_ anchor: String, _ tops: [String: CGFloat], _ heights: [String: CGFloat]) -> Bool {
+            guard let top = tops[anchor], let height = heights[anchor] else { return false }
+            return top + height > 0 && top < viewport
+        }
+        let mine = Set(BookView.outlineRows(structure: rig.structure, entries: rig.model.entries).map(\.id))
+            .subtracting([acted])
+        let before = mine.filter { onPage($0, BookOutlineGeometry.anchorTops, BookOutlineGeometry.rowHeights) }
+        let sampler = FrameSampler(scroll: rig.pageScroll)
+        act()
+        await rig.hold(seconds: 1.5)
+        sampler.stop()
+        let kept = before.filter {
+            onPage($0, BookOutlineGeometry.anchorTops, BookOutlineGeometry.rowHeights)
+                && (BookOutlineGeometry.anchorTops[$0] ?? viewport) < viewport - 60
+        }
+        var gone: [String] = []
+        for (n, sample) in sampler.samples.enumerated() {
+            for anchor in kept.sorted() where !onPage(anchor, sample.tops, sample.heights) {
+                gone.append("frame \(n): \(anchor.prefix(18)) at \(sample.tops[anchor].map { Int($0) } ?? -1)")
+            }
+        }
+        return (gone, kept.count, sampler.samples.count)
+    }
+
+    /// **RED ON OLD** (an opened note's row stood its first frames on its
+    /// surface's placeholder — for a note never measured at this width the
+    /// unmeasured guess, `expandedUnknown`, taller than the page — until its
+    /// near-band report's hop mounted the surface: every row under it off
+    /// the page, about 83 ms in the live app): a card on the page opened by
+    /// its ▸ pushes the rows under it down by its own growth, never off the
+    /// page. Three notes: an empty one, one with text and no remembered size
+    /// (its first open), the same one again with the size it remembered;
+    /// and each one's collapse, the guard on the way back.
+    @Test func openingANoteNeverPushesThePageUnderItOffThePage() async throws {
+        try await withBook { session, db, book, notes in
+            let rig = try await LaneRig.mount(session, db, book)
+            defer { rig.close() }
+            await rig.settle(until: { rig.model.entries.count == notes.count && rig.viewport != nil })
+            let viewport = try #require(rig.viewport, "the page reported its height")
+            var report: [String] = []
+            var failures: [String] = []
+            for (what, note) in [("an empty note", notes[2]), ("a first open", notes[1]), ("a remembered size", notes[1])] {
+                let anchor = BookOutlineRows.Row.noteAnchor(note)
+                await rig.settle(until: { false }, turns: 20)
+                try #require(
+                    BookOutlineGeometry.anchorTops[anchor].map { $0 >= 0 && $0 < viewport / 2 } == true,
+                    "the premise: \(what)'s card stands in the page's upper half")
+                let opened = await gone(rig, viewport: viewport, excluding: anchor) { rig.model.expand(note) }
+                #expect(rig.model.isExpanded(note), "\(what): the note opened")
+                #expect(opened.kept >= 3 && opened.samples > 3,
+                        "non-vacuity (\(what)): rows under it stayed on the page and frames were sampled (\(opened.kept), \(opened.samples))")
+                if !opened.gone.isEmpty { failures.append("open, \(what): \(opened.gone.prefix(6))") }
+                let closed = await gone(rig, viewport: viewport, excluding: anchor) { rig.model.collapse(note) }
+                if !closed.gone.isEmpty { failures.append("close, \(what): \(closed.gone.prefix(6))") }
+                report.append("\(what): open gone \(opened.gone.count) of \(opened.samples) frames, kept \(opened.kept); "
+                              + "close gone \(closed.gone.count) of \(closed.samples), kept \(closed.kept)")
+            }
+            print("A-1232-13 EXPAND:", report)
+            #expect(failures.isEmpty, "no frame pushes a row of the page off it: \(failures)")
+        }
+    }
+}
+
 // MARK: - A-1232-10 — a tag-path heading keeps its identity under an insert above it
 
 /// A gathering grouped by a tag root (`week`, with children `week/monday` and

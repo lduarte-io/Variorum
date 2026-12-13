@@ -3733,7 +3733,8 @@ struct BookView: View {
     /// One post in the outline — its own builder, so the row has an INIT
     /// the virtualization counter can ride (the `ReadingFlowView` precedent).
     private func postRow(_ entry: Queries.ReadingEntry) -> some View {
-        OutlinePostRow(
+        let birth = expandedRowBirth(entry.postID)
+        return OutlinePostRow(
             session: session, model: model, structure: structure,
             entry: entry, tokens: tokens, gutter: outlineGutter,
             badge: ownershipBadge(entry.postID),
@@ -3745,7 +3746,30 @@ struct BookView: View {
             // VX-1038: the header's pills and "+".
             tags: cardTags,
             // VX-1080: which one long title may move.
-            ticker: titleTicker)
+            ticker: titleTicker,
+            // A-1232-13: a note opened where the page stood it.
+            bornNear: birth.near, bornFloor: birth.floor)
+    }
+
+    /// **Where a note's open row is born** (A-1232-13): the page's last
+    /// report for its anchor — its card's, a moment before it opened
+    /// (`landingBox.page`, emptied when the Outline leaves) — inside the
+    /// expanded rows' near band (`NearBand`'s one rule, the band its own
+    /// observer decides by) makes it born near, its surfaces mounted from the
+    /// first frame and its row holding that card's height until a surface
+    /// has drawn; no known place (a first mount, a mint's new note, a row far
+    /// away) is born far, its placeholder as before (VX-91's guard on
+    /// mounting a far row early unchanged). Read only at the open row's first
+    /// install (its `@State` keeps the value); O(1) per row.
+    private func expandedRowBirth(_ postID: String) -> (near: Bool, floor: CGFloat?) {
+        let anchor = BookOutlineRows.Row.noteAnchor(postID)
+        guard let top = landingBox.page.tops[anchor], let height = landingBox.page.heights[anchor]
+        else { return (false, nil) }
+        let margin = OutlinePostRow.nearMargin
+        let distance = NearBand.distance(top: top, height: height, margin: margin)
+        guard NearBand.decide(distance: distance, near: false, margin: margin) == true
+        else { return (false, nil) }
+        return (true, height)
     }
 }
 
@@ -4746,7 +4770,9 @@ private struct OutlinePostRow: View {
         noteDoors: BookNoteTitleDoors = BookNoteTitleDoors(),
         noteRoads: BookNoteRoads = BookNoteRoads(),
         tags: BookCardTagsModel? = nil,
-        ticker: BookTitleTickerModel? = nil
+        ticker: BookTitleTickerModel? = nil,
+        bornNear: Bool = false,
+        bornFloor: CGFloat? = nil
     ) {
         self.session = session
         self.model = model
@@ -4760,6 +4786,8 @@ private struct OutlinePostRow: View {
         self.noteRoads = noteRoads
         self.tags = tags
         self.ticker = ticker
+        self.bornFloor = bornFloor
+        _nearViewport = State(initialValue: bornNear)
     }
 
     /// VX-1038 (T-1): where the pills' own row starts — the title's leading
@@ -4779,14 +4807,27 @@ private struct OutlinePostRow: View {
     /// Row 53: is this row near the viewport? An EXPANDED row far from it
     /// renders a placeholder of its remembered height instead of its text
     /// surface — the book's own virtualization of the heavy unit, now that
-    /// expanded rows stand outside the lazy containers. Starts false so a
-    /// far row never mounts a surface for one frame; the row's first
-    /// geometry report decides.
-    @State private var nearViewport = false
+    /// expanded rows stand outside the lazy containers. Its first value only
+    /// is the caller's (`bornNear`): a note opened where the page already
+    /// stood it inside the near band mounts its surfaces from its first
+    /// frame (A-1232-13); every other row starts far, so a far row never
+    /// mounts a surface for one frame, and its first geometry report decides.
+    @State private var nearViewport: Bool
     /// How far beyond the viewport (in points, above and below) a row still
     /// counts as near — generous, so a surface is realized before it
     /// scrolls into view and released well after it leaves.
-    private static let nearMargin: CGFloat = 2500
+    fileprivate static let nearMargin: CGFloat = 2500
+    /// **The height an opening note's row holds until its surface has drawn**
+    /// (A-1232-13): the height its card stood at a moment ago, so the rows
+    /// under it stay where they were rather than standing under an empty
+    /// surface (shorter) or the unmeasured guess (`expandedUnknown`, taller
+    /// than the page — every row under it off the page for the frames
+    /// before the surface drew). nil for a row not born near. Released for
+    /// good the first time a surface says it shows the note (`floorReleased`);
+    /// a remembered size, when there is one, already reserves the real height
+    /// (`StableSurface`), which stands above this floor.
+    let bornFloor: CGFloat?
+    @State private var floorReleased = false
     /// The placeholder height for an expanded note the column has never
     /// measured (expanded far away, by "expand all"); it corrects when the
     /// row nears the viewport.
@@ -4869,7 +4910,10 @@ private struct OutlinePostRow: View {
                                             // one live surface.
                                             model.focus(entry.postID, fanBlock: blockID)
                                         },
-                                        onShowing: { readShowing = true })
+                                        onShowing: {
+                                            readShowing = true
+                                            floorReleased = true
+                                        })
                                 }
                                 .id("read-\(entry.postID)")
                                 .onAppear { materialized() }
@@ -4902,7 +4946,10 @@ private struct OutlinePostRow: View {
                                         fanSeed: model.fanSeed,
                                         barPlacement: .inSidebarBox,
                                         gutter: gutter,
-                                        onLiveShowing: { liveShowing = true })
+                                        onLiveShowing: {
+                                            liveShowing = true
+                                            floorReleased = true
+                                        })
                                 }
                                 .id(entry.postID)
                                 .opacity(liveShowing ? 1 : 0)
@@ -4920,6 +4967,7 @@ private struct OutlinePostRow: View {
                 }
                 .frame(maxWidth: BookView.proseColumn, alignment: .leading)
                 .padding(.bottom, 26)
+                .frame(minHeight: floorReleased ? nil : bornFloor, alignment: .top)
                 .modifier(NearViewportObserver(near: $nearViewport, margin: Self.nearMargin, space: BookView.outlineSpace))
             } else {
                 collapsedPostCard
