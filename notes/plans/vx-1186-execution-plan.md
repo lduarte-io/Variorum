@@ -557,18 +557,18 @@ The implementer's record is accepted. Checked, not trusted: the tree clean at `8
 
 #### BATCH 1c RECORD
 
-**NOT DONE (first, by contract): deliverables 3–6 are PENDING.**
+**NOT DONE (first, by contract): deliverables 4–6 are PENDING.**
 
 *The implementer's working record (`opus-implementer`, xhigh). Opened before any code. No QUIET window was on at hand-off.*
 
-**LIVE STATUS** (**REVERT IN FLIGHT from `3cb559e9b`:** colour rule 1 — in `settleClassColour` (`Sources/VariorumCore/Sync/TagFold.swift`) the carry branch never taken (`if false, rootColour == nil`). Restore by `git restore --source=HEAD --staged --worktree Sources/VariorumCore/Sync/TagFold.swift` and check `git diff -- Sources/` is empty.)
+**LIVE STATUS** (no revert is in flight — deliverable 3's teeth revert ran and was restored, `git diff -- Sources/` empty; no run is in flight)
 
 | # | Deliverable | Status |
 |---|---|---|
 | R | Required reading (the brief's list, in full) | DONE |
 | 1 | AR-5: B1's provisional retirement runs no colour rule; pins for both arms; red-on-old by revert | DONE (`53889b660`; reverts recorded at this commit) — red on the pre-fix tree, green with the fix (88 tests in 14 suites; the soak's default run green); RED with the three hunks reverted and RED with the ride alone reverted |
 | 2 | AR-3: the VX-1334 pins in their own file (the tag-colour road; the confirm pin for a note's title), held as known issues naming VX-1334 | DONE (this commit) — both RED on the tree as it stands (the confirm pin RED: the road is general); held, "2 tests … passed … with 8 known issues" |
-| 3 | AR-2: I5's exclusion in the oracle, its ORACLE doc, its coverage count; teeth shown with rule 1 reverted | IN-PROGRESS — the exclusion committed (this commit): the default run green, 0 acts set aside; batch 1b's 14 red seeds green, 15 set aside. NEXT: the teeth (rule 1 reverted, announced below before it starts), then restore |
+| 3 | AR-2: I5's exclusion in the oracle, its ORACLE doc, its coverage count; teeth shown with rule 1 reverted | DONE (`3cb559e9b`; the teeth recorded at this commit) — the default run green, 0 set aside; batch 1b's 14 red seeds green, 15 set aside; with rule 1 reverted I5 RED on seed 4 (default) and on 64 of 1,000 seeds, restored |
 | 4 | THE BAR: default seeds, then 1–1000, every invariant green, no `withKnownIssue` in the file | PENDING |
 | 5 | The whole core package | PENDING |
 | 6 | `build-for-testing` for both apps, only if a `Sources/` line beyond deliverable 1 changed since `88a127cbf` | PENDING |
@@ -601,7 +601,7 @@ The implementer's record is accepted. Checked, not trusted: the tree clean at `8
 
 - **Built** (`Tests/VariorumCoreTests/TagPathFoldSoakTests.swift`; nothing else in the generator or the oracle changed, and no RNG draw was added, so every seed plays the script it played before): a per-device ledger set `unacknowledged` — **set** in `halfPush` for each `tag` row in the device's outbox whose server seq moved across the dying push (the server accepted that row; the device never heard: a rejected row's seq does not move, and rows past a drain cut are never sent); **cleared** at that device's next pull that is not stalled (the same "reached the head" test `knows` uses). A colour act on a tag in that set is **set aside**: not entered in `coloured`, counted in `coverage.colourActsSetAside`, and the script line says so. I5 is otherwise unchanged (a path whose only colour acts were set aside has no colour act). The ORACLE doc's I5 paragraph says this in the file's voice, with VX-1334 as its pointer; the coverage line ends "· colour acts set aside N".
 - **Runs:** the default seeds — "Test run with 1 test in 1 suite passed after 3.471 seconds."; every invariant green; coverage: folds 32 · stranding splits 34 · delete-then-remints 22 · rejects 17 · asked I3 49 · I4 41 · I5 10 · I6 28 · I7 27 · **colour acts set aside 0**. Batch 1b's 14 red seeds (`TAG_FOLD_SOAK_SEEDS=131,215,276,283,389,481,574,629,693,750,757,902,956,967`) — every invariant green, "Test run with 1 test in 1 suite passed after 1.581 seconds."; coverage: folds 11 · stranding splits 22 · delete-then-remints 5 · rejects 2 · asked I3 24 · I4 37 · I5 2 · I6 21 · I7 14 · **colour acts set aside 15**.
-- **The teeth:** PENDING (next commit) — the revert of colour rule 1 is announced in LIVE STATUS before it starts.
+- **The teeth** (colour rule 1 reverted — the carry branch never taken in `settleClassColour`; announced in LIVE STATUS first; restored by `git restore --source=HEAD --staged --worktree`, `git diff -- Sources/` empty after): the default seeds — **I5 RED on seed 4**, every other invariant green, colour acts set aside 0: "Test run with 1 test in 1 suite failed after 3.555 seconds with 1 issue."; seeds 1–1000 — **I5 RED ×64** (4, 26, 46, 62, 67, 75, 85, 92, 104, 146, 147, 150, 188, 191, 196, 201, 235, 239, 241, 243, 245, 250, 268, 292, 299, 304, 317, 327, 351, 382, 402, 443, 492, 494, 499, 505, 506, 521, 564, 573, 586, 626, 636, 644, 672, 675, 677, 691, 701, 704, 770, 804, 809, 815, 842, 879, 914, 916, 954, 956, 963, 969, 970, 974), every other invariant green, coverage: folds 1272 · stranding splits 1268 · delete-then-remints 708 · rejects 361 · asked I3 1741 · I4 1704 · I5 404 · I6 1135 · I7 1000 · colour acts set aside 53 — "Test run with 1 test in 1 suite failed after 142.852 seconds with 1 issue." Sixty-four is the count batch 1b recorded the colour rules as closing (1a's tree: 78 red; 14 were the echo class): the exclusion sets aside 53 acts and leaves every one of the fold's own colour losses red. (Seed 956, one of batch 1b's 14, is red here too: its counted acts lose their colour without the carry — the exclusion only set aside its lost-reply act.)
 
 ## 9. Held for her (the morning bundle — nothing here stops the run)
 
