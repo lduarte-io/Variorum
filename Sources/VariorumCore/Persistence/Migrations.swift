@@ -1310,10 +1310,10 @@ extension AppDatabase {
         // WRITTEN, never run by a session: the deploy is HER window (R-1085-2).
         //
         // **NO new §7 repair:** no new live-unique index, and both columns are
-        // CAS metadata. RECORDED, ACCEPTED: a `tag.path` duplicate's colour is
-        // lost with its row (the smaller-id keeper keeps its own — SyncSpec
-        // §7's tag.path rule, untouched); the daily-Journal keeper's columns
-        // ride as ever. The seeded-furniture fold must read a gathering's lanes
+        // CAS metadata. What the `tag.path` fold does with a duplicate's
+        // colour is that repair's rule (notes/plans/vx-1186/design.md §5);
+        // the daily-Journal keeper's columns ride as ever. The
+        // seeded-furniture fold must read a gathering's lanes
         // as HER ENGAGEMENT (that fold's own law, "any doubt keeps both" —
         // taught in the same batch: the VX-1085 batch 2 record, B2-F1).
         //

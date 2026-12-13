@@ -176,14 +176,10 @@ struct TagPathDrainConvergenceTests {
         let oldSeq = try #require(await server.currentSeq(table: "tag", rowID: old))
         let newSeq = try #require(await server.currentSeq(table: "tag", rowID: recreation))
         #expect(await server.currentRow(table: "tag", rowID: old)?.isTombstoned == true)
-        // Today's drain sends the push's `tag` rows in id order and holds
-        // nothing behind a rejected tag delete, so the recreation (the
-        // smaller id here) reaches the server first. Under the smaller-id
-        // keeper that still converges (below); a keeper that ranks the
-        // deleted tag first needs the drain to hold.
-        withKnownIssue("the drain does not hold a recreation behind a rejected tag delete") {
-            #expect(oldSeq < newSeq, "the recreation reached the server only after the merged delete")
-        }
+        // The drain sends the deleted tag first (K: it is the older) in a
+        // chunk of its own, and its reject ends that iteration; the merged
+        // delete re-leads the next one, ahead of the recreation.
+        #expect(oldSeq < newSeq, "the recreation reached the server only after the merged delete")
 
         try await productionQuiescence(a, b, server: server)
         #expect(try a.syncedDump() == b.syncedDump(), "converged devices are byte-identical")

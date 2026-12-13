@@ -216,7 +216,7 @@ extension SyncEngine {
         //    is gone.
         //    THIS LEG RELIES ON THE DRAIN ORDER (the ladder's R2-7): the
         //    keeper's `reading` insert reaches `server_seq` BEFORE the
-        //    loser's tombstone only because the push sorts a table's rows
+        //    loser's tombstone only because the push sorts `reading`'s rows
         //    by ascending id (`SyncEngine.precedesInDrain`) and the keeper
         //    is the smaller id by the repair's definition — so the fresh
         //    store applies the keeper first and `journalKeeperBesideRetiring`
@@ -603,11 +603,11 @@ extension SyncEngine {
         return resolved
     }
 
-    /// `tag.path` duplicate creation: keep the row with the lexically
-    /// smaller `id`; re-point the duplicate's live applications to the
-    /// keeper (unless the keeper is already applied there — then the
-    /// application is itself a pure duplicate and tombstones); tombstone
-    /// the duplicate.
+    /// `tag.path` duplicate creation: the copy K ranks first keeps
+    /// (`tagKeeperOutranks` — the earlier-created, ties to the smaller id);
+    /// re-point the duplicate's live applications to the keeper (unless the
+    /// keeper is already applied there — then the application is itself a
+    /// pure duplicate and tombstones); tombstone the duplicate.
     private func repairTagPathCollision(
         _ db: Database, _ row: SyncRow, touched: inout TouchedRows
     ) throws -> SyncRow {
@@ -616,18 +616,21 @@ extension SyncEngine {
         // (wing_id, path); identical paths in two wings are legal twins.
         // An absent wing column (a pre-window mirror row) reads as '' (Home).
         let wingID: String = if case .text(let wing) = row.columns["wing_id"] { wing } else { "" }
-        guard let rivalID = try String.fetchOne(
+        guard let rival = try Row.fetchOne(
             db,
             sql: """
-                SELECT id FROM tag
+                SELECT id, created_at FROM tag
                 WHERE path = ? AND wing_id = ? AND deleted_at IS NULL AND id <> ?
                 """,
             arguments: [path, wingID, row.rowID])
         else { return row }
+        let rivalID: String = rival["id"]
 
         var resolved = row
         let stamp = nowStamp()
-        let (keeperID, duplicateID) = row.rowID < rivalID ? (row.rowID, rivalID) : (rivalID, row.rowID)
+        let incomingKeeps = Self.tagKeeperOutranks(
+            TagRank(row), TagRank(id: rivalID, createdAt: rival["created_at"]))
+        let (keeperID, duplicateID) = incomingKeeps ? (row.rowID, rivalID) : (rivalID, row.rowID)
         // Re-point the duplicate's live applications to the keeper.
         for (table, targetColumn) in [("post_tag", "post_id"), ("block_tag", "block_id")] {
             let applications = try Row.fetchAll(
@@ -1086,6 +1089,44 @@ extension SyncEngine {
         return lhs.id < rhs.id
     }
 
+    // MARK: - K: the tag.path keeper
+
+    /// One `tag` row's rank facts: its id and its `created_at` bytes.
+    struct TagRank: Equatable, Sendable {
+        let id: String
+        let createdAt: String
+
+        init(id: String, createdAt: String) {
+            self.id = id
+            self.createdAt = createdAt
+        }
+
+        /// A payload's rank facts. Every real row carries `created_at`
+        /// (NOT NULL); an absent one ranks as the empty string, so the order
+        /// stays total and falls to the id.
+        init(_ row: SyncRow) {
+            id = row.rowID
+            createdAt = if case .text(let stamp) = row.columns["created_at"] { stamp } else { "" }
+        }
+    }
+
+    /// **K — the tag.path keeper.** Of two tags colliding on
+    /// `(wing_id, path)` the EARLIER-CREATED keeps: `created_at` ascending as
+    /// bytes (one fixed-width UTC format, so byte order is time order), ties
+    /// to the smaller id — `ownedClaimOutranks`'s measure. True when `lhs`
+    /// keeps over `rhs`. Both terms are converged, immutable bytes, so every
+    /// device holding the same two rows names the same keeper; the stamp
+    /// ranks rows here and is never ordering authority (`server_seq` stays
+    /// that). The fold and the push's drain order (`precedesInDrain`) both
+    /// call it, so the keeper of any fold reaches the server before the copy
+    /// folded into it (notes/plans/vx-1186/design.md §4, §6).
+    static func tagKeeperOutranks(_ lhs: TagRank, _ rhs: TagRank) -> Bool {
+        if lhs.createdAt != rhs.createdAt {
+            return lhs.createdAt.utf8.lexicographicallyPrecedes(rhs.createdAt.utf8)
+        }
+        return lhs.id.utf8.lexicographicallyPrecedes(rhs.id.utf8)
+    }
+
     // MARK: - 13i-a: the Welcome-shelf keeper (R5)
 
     /// Two devices' seeders racing the Welcome shelf offline converge on
@@ -1139,7 +1180,7 @@ extension SyncEngine {
 
     /// Two designated daily-Journal books, each minted by a device that
     /// correctly saw "no Journal exists yet", converge deterministically:
-    /// the `tag.path` pattern — **the smaller id keeps**, the loser's live
+    /// **the smaller id keeps**, the loser's live
     /// chapters and memberships move to the keeper (a membership whose post
     /// the keeper already holds is a pure duplicate and tombstones —
     /// `uq_reading_post_live`), the loser is tombstoned, and the daily-book

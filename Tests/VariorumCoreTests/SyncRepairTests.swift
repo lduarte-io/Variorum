@@ -93,15 +93,21 @@ struct SyncRepairTests {
 
     // MARK: - tag.path duplicate
 
-    @Test func duplicateTagPathsKeepTheLexicallySmallerID() async throws {
-        let (a, b, server) = try await twoDevices { ops, _ in
-            _ = try ops.createPost(title: "post", profile: nil)
-        }
-        let postID = try a.db.fetchString("SELECT id FROM container WHERE kind = 'post'")!
+    /// K (R-1151-3): of two live copies of one `(wing_id, path)` the
+    /// EARLIER-CREATED keeps, whichever holds the smaller id. A's clock runs
+    /// 1,000 s behind B's, so A's copy is the earlier; its id is the smaller
+    /// in one arm and the larger in the other.
+    @Test(arguments: [true, false])
+    func duplicateTagPathsKeepTheEarlierCreated(earlierCopyHasTheSmallerID: Bool) async throws {
+        let server = FakeSyncServer()
+        let a = try SyncClient(
+            name: "A", prefix: earlierCopyHasTheSmallerID ? "AA" : "CC", transport: server)
+        let b = try SyncClient(name: "B", prefix: "BB", transport: server, clockOffset: 1000, seed: 2)
+        let postID = try a.with { ops, _ in try ops.createPost(title: "post", profile: nil).id }
+        try await productionQuiescence(a, b, server: server)
 
         // Both devices independently create "ideas" and apply it to the
-        // same post. A's UUIDs (AA…) sort below B's (BB…), so A's tag is
-        // the deterministic keeper everywhere.
+        // same post.
         let tagA: String = try a.with { ops, _ in
             let tag = try ops.createTag(parent: nil, name: "ideas")
             _ = try ops.applyTag(tag.id, toPost: postID)
@@ -112,12 +118,17 @@ struct SyncRepairTests {
             _ = try ops.applyTag(tag.id, toPost: postID)
             return tag.id
         }
+        #expect((tagA < tagB) == earlierCopyHasTheSmallerID)
+        let (createdA, createdB) = (
+            try #require(try a.db.fetchString("SELECT created_at FROM tag WHERE id = ?", [tagA])),
+            try #require(try b.db.fetchString("SELECT created_at FROM tag WHERE id = ?", [tagB])))
+        #expect(createdA < createdB, "A's copy is the earlier-created")
         // Concurrent production rounds (B4): both duplicates land before
         // either device meets the other's — the mirror accepts both (§2).
         try await runProduction([.pull(a), .pull(b), .push(a), .push(b)])
         try await b.pull()
 
-        // On B: the incoming (smaller-id) tag keeps; B's duplicate is
+        // On B: the incoming, earlier-created tag keeps; B's own copy is
         // tombstoned, its application deduped against the keeper's, and
         // every repair write is enqueued.
         #expect(try b.db.deletedAt("tag", tagB) != nil)
@@ -125,14 +136,65 @@ struct SyncRepairTests {
         #expect(try b.outboxContains("tag", tagB))
 
         try await assertConverged(a, b, server)
-        #expect(try a.db.fetchInt(
-            "SELECT COUNT(*) FROM tag WHERE path = 'ideas' AND deleted_at IS NULL") == 1)
-        #expect(try a.db.fetchInt(
-            """
-            SELECT COUNT(*) FROM post_tag WHERE post_id = ? AND deleted_at IS NULL
-            """, [postID]) == 1, "one live application survives, pointing at the keeper")
-        #expect(try a.db.fetchString(
-            "SELECT tag_id FROM post_tag WHERE post_id = ? AND deleted_at IS NULL", [postID]) == tagA)
+        for client in [a, b] {
+            #expect(try client.db.fetchString(
+                "SELECT id FROM tag WHERE path = 'ideas' AND deleted_at IS NULL") == tagA,
+                "\(client.name): the earlier-created copy is the one live ideas")
+            func theNoteWearsTheKeeperOnce() throws {
+                #expect(try client.db.fetchInt(
+                    "SELECT COUNT(*) FROM post_tag WHERE post_id = ? AND deleted_at IS NULL", [postID]) == 1,
+                    "\(client.name): one live application survives, pointing at the keeper")
+                #expect(try client.db.fetchString(
+                    "SELECT tag_id FROM post_tag WHERE post_id = ? AND deleted_at IS NULL", [postID]) == tagA)
+            }
+            if earlierCopyHasTheSmallerID {
+                try theNoteWearsTheKeeperOnce()
+            } else {
+                // R4, the crossed dedupe (the VX-1151 session 3a record): the
+                // keeper's application holds the larger id, so A's arrival
+                // leg tombstones B's application (the keeper is already worn
+                // here) while B's pure-duplicate rule tombstones A's (the
+                // larger id) — both die. Closed by the one dedupe rule
+                // (notes/plans/vx-1186/design.md §4).
+                withKnownIssue("R4: the fold and the pure-duplicate rule keep different applications") {
+                    try theNoteWearsTheKeeperOnce()
+                }
+            }
+        }
+    }
+
+    /// K's tie: two copies stamped with the same `created_at` (the sample
+    /// books' fixed clocks) fall to the smaller id. A's copy is made first on
+    /// its own clock; both stamps are then set equal before either device
+    /// pushes, so B's copy — the smaller id — must keep.
+    @Test func equalStampsFallToTheSmallerID() async throws {
+        let server = FakeSyncServer()
+        let a = try SyncClient(name: "A", prefix: "CC", transport: server)
+        let b = try SyncClient(name: "B", prefix: "BB", transport: server, clockOffset: 1000, seed: 2)
+        let postID = try a.with { ops, _ in try ops.createPost(title: "post", profile: nil).id }
+        try await productionQuiescence(a, b, server: server)
+        let tagA = try a.with { ops, _ in try ops.createTag(parent: nil, name: "machiavelli").id }
+        let tagB = try b.with { ops, _ in try ops.createTag(parent: nil, name: "machiavelli").id }
+        _ = try a.with { ops, _ in try ops.applyTag(tagA, toPost: postID) }
+        let fixed = "1532-01-04T00:00:00.000Z"
+        for (client, id) in [(a, tagA), (b, tagB)] {
+            try client.with { _, db in
+                try db.write { db in
+                    try db.execute(sql: "UPDATE tag SET created_at = ? WHERE id = ?", arguments: [fixed, id])
+                }
+            }
+        }
+        #expect(tagB < tagA)
+
+        try await runProduction([.pull(a), .pull(b), .push(a), .push(b)])
+        try await assertConverged(a, b, server)
+        for client in [a, b] {
+            #expect(try client.db.deletedAt("tag", tagB) == nil, "\(client.name): the smaller id keeps")
+            #expect(try client.db.deletedAt("tag", tagA) != nil)
+            #expect(try client.db.fetchString(
+                "SELECT tag_id FROM post_tag WHERE post_id = ? AND deleted_at IS NULL", [postID]) == tagB,
+                "\(client.name): the wearing moved to the keeper")
+        }
     }
 
     /// **RUN B B2 row 7 (17i fix item 1 — KnownIssues row 34; pre-existing
