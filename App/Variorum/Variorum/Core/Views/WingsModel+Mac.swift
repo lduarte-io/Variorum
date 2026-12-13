@@ -161,7 +161,12 @@ nonisolated extension WingCopy {
     static let renameWingTitle = "Rename Wing"
 
     static func deleteTitle(_ name: String) -> String { "Delete the wing \u{201C}\(name)\u{201D}?" }
-    static let deleteMessage = "It's empty. Its shelves go with it; nothing else is touched."
+    /// The delete confirm's one sentence, on every door that asks it (the
+    /// masthead menu's and a Settings ▸ Wings card's — one `WingActAlerts`):
+    /// what goes with the wing, and what becomes of its Trash. PROVISIONAL
+    /// P-1086-A-11 (`notes/plans/vx-1086-execution-plan.md` §3).
+    static let deleteMessage = "It's empty. Its shelves go with it. Anything deleted from it that "
+        + "is still in the Trash stays there, and comes back to Home if you put it back."
 
     static func moveTitle(_ title: String, to wing: String) -> String {
         "Move \u{201C}\(title)\u{201D} to \u{201C}\(wing)\u{201D}?"
