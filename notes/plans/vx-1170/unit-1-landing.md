@@ -4,7 +4,7 @@
 
 The brief is `notes/plans/vx-1170-takes-compare-follow-ups.md`, UNIT 1 BRIEF (pieces 0–6); S-1…S-5, A-1170-2, A-1170-3 and the ENVIRONMENT TRAPS bind. Evidence classes on every claim: **MEASURED** (a named run or log) · **TRACED** (code or history, read by me) · **READING** (not yet shown) · **PENDING** (a window owes it).
 
-**Runs I started that are still alive:** the current tree's `build-for-testing` (its own session; `build.done` lands in its products folder at the end). **Reverts in flight:** none (no revert is planned before the ruling). **Probes in the tree:** none yet (piece 0's probe text is written; it goes into the bisect worktree's ignored scratchpad for the tip's build only). **The bisect worktree:** `~/dev/variorum-vx-1170-bisect`, detached, checked out at the tree being built. **Machinery note:** the first build was started with a shell `&` to detach it (the traps forbid that even with a foreground poll); every later start forks inside perl (`exit 0 if fork; POSIX::setsid(); exec`), no shell `&`.
+**Runs I started that are still alive:** none (paused by the stage coordinator's quiet order at 03:41:37, after build 9 finished; the next is build 10, `966c366b9`, at the lift). **Reverts in flight:** none (no revert is planned before the ruling). **Probes in the tree:** none yet (piece 0's probe text is written; it goes into the bisect worktree's ignored scratchpad for the tip's build only). **The bisect worktree:** `~/dev/variorum-vx-1170-bisect`, detached, checked out at the tree being built. **Machinery note:** the first build was started with a shell `&` to detach it (the traps forbid that even with a foreground poll); every later start forks inside perl (`exit 0 if fork; POSIX::setsid(); exec`), no shell `&`.
 
 ## LIVE STATUS
 
@@ -13,7 +13,7 @@ The brief is `notes/plans/vx-1170-takes-compare-follow-ups.md`, UNIT 1 BRIEF (pi
 | R | Required reading (CLAUDE.md and its canon; the plan whole; `SessionResiliencyProtocol`; TEXTKIT2_NOTES in full; VX-1261's F-1261-4/-8/-10, A-1261-11/-13 and the VX-953 bisect brief; `vx-1261/unit-2-leftovers.md` both PIECE 3 sections and its window; `inv-vx-701.md` §9 whole; VX-770's FOR A LATER READER, BATCH 1 RECORD, THE W2 CYCLE and the W2 re-walk; SurfaceContracts' Takes line; `TakesExpansionMemoryTests.swift` whole; `TakesArticleScroll`'s landing, the in-storm re-aim and the row reports; `LandingAuthority`'s policy, decision and look; `TakesBoardView`'s landing spend and report roads; `TakesBoardLayout`'s margin-card arithmetic and measured-height sink; `PaneSurface`'s publish and deferred delivery; `Tools/assert-tests-ran --help`). `Tools/WalkKit/README.md` is piece 6's | DONE |
 | 0 | Piece 0 — what a whole run has that a solo launch lacks, from the kept logs | DONE (this commit) — below |
 | 1 | Piece 1 — the candidate set, re-derived and ordered | DONE (this commit) — below |
-| 2 | Piece 2 — every candidate built headless, one at a time | IN PROGRESS — the fix tree FAILED to build (F-2, the public history's redaction lines); the five other pre-flip trees not built for the same reason; the five post-flip trees building in order |
+| 2 | Piece 2 — every candidate built headless, one at a time | **PAUSED 03:41:37 by the stage coordinator's QUIET ORDER** (no new build, compile or test until its lift, expected about 04:20). Built: 7 `e644314d8`, 8 `d613d3f39`, 9 `6a04dc044` (3 of the 5 buildable trees). Not built: 10 `966c366b9` (NEXT), 11 `05fae59aa` with piece 0's probe. The fix tree FAILED to build and the five other pre-flip trees were not built (F-2). No build of mine is running |
 | 3 | Piece 3 — the WINDOW PLAN, then READY | NOT STARTED |
 | 4 | Piece 4 — the mechanism | NOT STARTED |
 | 5 | Piece 5 — PROPOSAL | NOT STARTED |
@@ -90,10 +90,10 @@ Each tree checked out in the one throwaway worktree `~/dev/variorum-vx-1170-bise
 |---|---|---|---|---|
 | 1 | `68a0a8071` | **TEST BUILD FAILED** (exit 65; 03:26:31 → 03:27:30): "EditorTextView.swift:756:19: error: Expected ',' separator", "CapabilityRegistry.swift:410:19: error: Expected ',' separator", "CaretPress.swift:8:11: error: Expected ',' separator" — F-2's redaction lines | removed; the log kept at `App/Variorum/DerivedData/vx1170-u1-evidence/build-1-68a0a8071.log` | unchanged |
 | 2–6 | `3c1b5ede2` · `0440e4a19` · `6e24ac6af` · `51480a73b` · `4478a3647` | NOT BUILT — the same 23 lines (F-2) | — | — |
-| 7 | `e644314d8` | PENDING (building) | | |
-| 8 | `d613d3f39` | NOT STARTED | | |
-| 9 | `6a04dc044` | NOT STARTED | | |
-| 10 | `966c366b9` | NOT STARTED | | |
-| 11 | `05fae59aa` (+ the probe) | NOT STARTED | | |
+| 7 | `e644314d8` | **TEST BUILD SUCCEEDED** (exit 0; 03:29:25 → 03:33:44) | `DerivedData/vx1170-u1-7-e644314d8` (3.1 GB) | unchanged |
+| 8 | `d613d3f39` | **TEST BUILD SUCCEEDED** (exit 0; 03:33:59 → 03:37:43) | `DerivedData/vx1170-u1-8-d613d3f39` (3.1 GB) | unchanged |
+| 9 | `6a04dc044` | **TEST BUILD SUCCEEDED** (exit 0; 03:37:52 → 03:41:37) | `DerivedData/vx1170-u1-9-6a04dc044` (3.1 GB) | unchanged |
+| 10 | `966c366b9` | NOT STARTED — paused by the quiet order; NEXT | | |
+| 11 | `05fae59aa` (+ the probe) | NOT STARTED — paused by the quiet order | | |
 
 ## PIECE 3 — the WINDOW PLAN (NOT STARTED)
