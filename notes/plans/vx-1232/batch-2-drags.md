@@ -158,7 +158,8 @@ No revert is in flight in this worktree.
 
 | # | Piece | The error | The fix | Commit |
 |---|---|---|---|---|
-| 1 | VX-1270's instrument (`4bf3eb755`) | `LaneDropTrace.swift`: "cannot find type 'GatheringLanes' in scope" — the file imported AppKit, Foundation and OSLog only | `import VariorumCore` | this commit |
+| 1 | VX-1270's instrument (`4bf3eb755`) | `LaneDropTrace.swift`: "cannot find type 'GatheringLanes' in scope" — the file imported AppKit, Foundation and OSLog only | `import VariorumCore` | `6219d3a7e` |
+| 2 | VX-1270's instrument | `LaneDropTrace.note`: "escaping autoclosure captures non-escaping parameter 'line'" — `Logger`'s interpolation keeps each argument as an escaping autoclosure | the line evaluated into a local first, then logged | this commit |
 
 ## WINDOW PLAN (DRAFT — every leg `test-without-building` on prebuilt trees; PENDING the builds)
 

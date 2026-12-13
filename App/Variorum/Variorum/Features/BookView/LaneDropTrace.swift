@@ -48,7 +48,10 @@ enum LaneDropTrace {
     /// One line, when tracing.
     static func note(_ line: @autoclosure () -> String) {
         guard enabled else { return }
-        log.notice("\(line(), privacy: .public)")
+        // Evaluated here: the log's interpolation keeps its arguments as
+        // escaping closures, and `line` is not one.
+        let text = line()
+        log.notice("\(text, privacy: .public)")
     }
 
     /// A note's or chapter's short id.
