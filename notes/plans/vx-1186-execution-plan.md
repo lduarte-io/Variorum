@@ -646,6 +646,27 @@ The closer's record is accepted. Checked, not trusted: the tree clean at `7baea1
 
 **The brief is its own file: `notes/plans/vx-1186/batch-2-brief.md`** (written ahead while batch 1b built; amended at 1b's seam with the put-back site). At the seam: `main` was merged into the branch at `c576940bb` — notes only; **the Wings effort's code is NOT in this branch yet**, so `Queries.ruleMatchSQL` and `livingBooks` are as on main, and the brief's note on their later shape is for the rebase, not for this batch.
 
+#### BATCH 2 RECORD
+
+**NOT DONE (first, by contract): the batch is IN PROGRESS — see LIVE STATUS.** The hosted suites are never run by an implementer: they will be listed as OWED by exact type name.
+
+*The implementer's working record (`opus-implementer`, xhigh). Opened before any code. No QUIET window was on at hand-off.*
+
+**LIVE STATUS** (no revert is in flight; no run is in flight)
+
+| # | Deliverable | Status |
+|---|---|---|
+| R | Required reading (the brief's list, in full) | DONE |
+| 1 | The SWEEP TABLE (every site, every verdict PENDING first, then flipped) | NOT-STARTED |
+| 2 | The core entry points beside the resolver (a rule through the resolver in one call; a batch of stored ids → live roots); `RuleGrammar`'s doc sentence | NOT-STARTED |
+| 3 | The sites, class by class, each with its pins | NOT-STARTED |
+| 4 | The Index's one bounded hunk (`BookIndexGrouping.swift`), its pin in that file's hosted suite (OWED) | NOT-STARTED |
+| 5 | The pins: `TagPathFoldTermsTests` un-armed and widened | NOT-STARTED |
+| 6 | Red-on-old by behavioural revert, one representative site per class | NOT-STARTED |
+| 7 | The whole core package | NOT-STARTED |
+| 8 | `build-for-testing` for `Variorum` and `VariorumMobile`; the hosted suites OWED | NOT-STARTED |
+| 9 | Canon DRAFTS in the record | NOT-STARTED |
+
 ## 9. Held for her (the morning bundle — nothing here stops the run)
 
 1. **The cascade trigger gains one condition** (design D-3): a tag row that carries a fold pointer does not cascade to its applications. It is the one trigger change in the run, made so that "a retirement never takes anything with it" holds on every road by construction. PROVISIONAL until she has seen it; the alternative is in the design.
