@@ -863,7 +863,7 @@ The record is accepted. Checked, not trusted: thirteen commits `f07007043`…`e0
 | C6 | The whole core package | NOT-STARTED |
 | C7 | `build-for-testing` for both apps (the migration reaches both); the hosted suites OWED | NOT-STARTED |
 | C8 | Canon DRAFTS and the residual ticket's text | NOT-STARTED |
-| D1 | Unit D (adopted at the orchestrator's message, 16:05) — F4: `RuleEditor.swift` `liveTagIDs` reads through the resolver; its hosted pin; red-on-old by revert (OWED with the hosted run) | NOT-STARTED |
+| D1 | Unit D (adopted at the orchestrator's message, 16:05) — F4: `RuleEditor.swift` `liveTagIDs` reads through the resolver; its hosted pin; red-on-old by revert (OWED with the hosted run) | DONE as typed (this commit; typed under QUIET) — the hunk and the pin `OutflowChooserTests.aRetiredEntryReadsAsItsSurvivorAndEverySaveKeepsIt`; its compile PENDING `build-for-testing`; its run and red-on-old OWED |
 | D2 | Unit D — F1: `RemoveFromBook.swift` `wornRuleTags` reads through the resolver; its pin | NOT-STARTED |
 | D3 | Unit D — F2: `BookCardTags.swift`, the rule-row match through the resolver; its pin | NOT-STARTED |
 
