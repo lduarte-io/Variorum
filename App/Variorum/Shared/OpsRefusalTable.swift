@@ -507,9 +507,10 @@ nonisolated enum OpsRefusalCopy {
     /// fallback's own sentence with the dump dropped ("That couldn't be done —
     /// ‹the case›." — `DeletionRefusal.fallback`, which both platforms speak),
     /// and like it, it claims nothing about what did or did not change. Names
-    /// no door, so it is both platforms' words; today only the phone's road
-    /// (`sentence(for:roads:)`) speaks it — the Mac's `message(for:)` keeps its
-    /// shipped fallbacks.
+    /// no door, so it is both platforms' words: the phone's road
+    /// (`sentence(for:roads:)`) speaks it, and so does a Mac face whose own
+    /// words end at a failure that is no operations refusal (VX-1196); the
+    /// Mac's `message(for:)` keeps its shipped fallbacks.
     static let unexpectedFailure = "That couldn't be done."
 
     /// **The words for ANY error, never raw error text** (VM-62): the table's
