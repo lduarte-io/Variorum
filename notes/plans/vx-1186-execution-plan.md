@@ -214,6 +214,24 @@ One Opus reader (xhigh, no framing beyond the design's own section 13) read the 
 
 **The environment traps: this plan's section 5, binding verbatim.**
 
+#### BATCH 1a RECORD
+
+*The implementer's working record (`opus-implementer`, xhigh). Opened before any code. QUIET was ON at hand-off: no build or test is started until the orchestrator lifts it.*
+
+**LIVE STATUS** (no revert is in flight)
+
+| # | Deliverable | Status |
+|---|---|---|
+| R | Required reading (brief's list, in full) | IN-PROGRESS |
+| 1 | The schema commit: `v1_40_tag_fold_pointer`, `Triggers.swift`, `Tag.foldedInto`, `SyncSchema` (+ the `tag.color` comment), the pins, the mirror artifact and its checklist | NOT-STARTED |
+| 2 | The resolver (`Queries/`), three answers, batch form, pins | NOT-STARTED |
+| 3 | The oracle's I6 and I7 in `TagPathFoldSoakTests`, held as they show on the default seeds | NOT-STARTED |
+| 4 | K, D and H in one commit; the Journal keeper's doc corrected; the pins | NOT-STARTED |
+| 5 | The randomized test's map, default seeds and seeds 1–1000, beside session 3a's (I3 green; I4 red on exactly 581, 862, 921) | NOT-STARTED |
+| 6 | Red-on-old by behavioural revert: K, D, H separately | NOT-STARTED |
+| 7 | The whole core package (`--skip PurgeSweepTeardownTests`, then that suite alone) | NOT-STARTED |
+| 8 | `build-for-testing` for `Variorum` and `VariorumMobile`; the hosted suites OWED by type name | NOT-STARTED |
+
 ## 9. Held for her (the morning bundle — nothing here stops the run)
 
 1. **The cascade trigger gains one condition** (design D-3): a tag row that carries a fold pointer does not cascade to its applications. It is the one trigger change in the run, made so that "a retirement never takes anything with it" holds on every road by construction. PROVISIONAL until she has seen it; the alternative is in the design.
