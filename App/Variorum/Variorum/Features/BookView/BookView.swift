@@ -2851,11 +2851,19 @@ struct BookView: View {
                     }
                     #endif
                     .padding(.bottom, 22)
-                    if model.entries.isEmpty {
-                        // VX-45: the one empty-state home (an archived or live gathering
-                        // speaks its own kind).
-                        Text(BookEmptyStateCopy.line(for: structure.reading))
-                            .foregroundStyle(tokens.muted)
+                    // VX-45: the one empty-state home (an archived or live
+                    // gathering speaks its own kind). It draws in the band
+                    // under the controls row and takes no room of its own, so
+                    // the first note's arrival moves no heading under it — at
+                    // the page's top no scroll could make up a line leaving
+                    // the flow above them (A-1232-17, PROVISIONAL P-1232-B5-3).
+                    .overlay(alignment: .bottomLeading) {
+                        if model.entries.isEmpty {
+                            Text(BookEmptyStateCopy.line(for: structure.reading))
+                                .foregroundStyle(tokens.muted)
+                                .lineLimit(1)
+                                .allowsHitTesting(false)
+                        }
                     }
                     // ONE ForEach over the rows, whose identities ARE the landing
                     // anchors (`BookOutlineRows`): a chapter heading, the unfiled
