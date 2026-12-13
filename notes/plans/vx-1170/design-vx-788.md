@@ -170,7 +170,31 @@ A curtain (draw nothing until converged) or a delayed reveal — S-3 refuses it 
 
 **Recommended (PROVISIONAL): road (d) — the pane sizes itself through `sizeThatFits`, answered by the one brain, memoized per width and text generation; with (a)'s guard implicit (no publish at a non-positive width) and the empty-document fallback fixed inside the brain if S1 shows the 24-pt empty pane reaching the screen.** (b) and (c) are not needed for the class once D holds; (b) stays the fallback road if the build's first measurement finds SwiftUI's call counts on real boards unbounded.
 
-*(The files and their order, the pins red on old, the pins that must pass unmodified, the revert, the walk rows and what is deliberately left — written after the window.)*
+**The build plan (TRACED; the pins' red-on-old readings PENDING the window, which measures today's road on the same stagings).**
+
+*Files — one component (P-3), in this order:*
+1. `Surface/PaneSurface.swift` alone for the cure:
+   - `PaneSurfaceRepresentable` answers `sizeThatFits(_:nsView:context:)`: a finite positive proposed width → the coordinator's answer at that width (the frame width set if it differs, `PaneMeasurement.height`, floored); `nil` for a `nil`, zero or infinite width (MEASURED on the rig: the layout settles right). The answer is memoized per (width, text generation) — the generation bumps on every road that writes the pane's characters or base attributes (`textDidChange`, `adoptProjectionText`, `rebindIfTakeChanged`, the font/gap re-attribution) — so repeated proposals at one width cost a lookup and a probe at another width re-lays once.
+   - `@State height`, `.frame(height:)` and the representable's `height` binding go; the publisher keeps its canary half and the composer's measured-height sink (still deferred, coalesced and gated — `theMeasuredHeightSeamNeverDeliversInsideALayoutPass` keeps its meaning).
+   - The install `remeasure()` at a zero frame goes (no height is ever computed at a non-positive container width — (a)'s guard).
+   - Every remaining height trigger (the width hook, a text adoption, a re-bind, the re-attribution, a live edit, the A47 divergence check and its occasions) becomes: drop the memo, `invalidateIntrinsicContentSize()` on the pane (ask SwiftUI to size again), and hand the composer its copy on the deferred turn. The A47b frame lever retires with the state it existed for (an equal-value `@State` write cannot move a frame — there is no `@State` left). **The one fact to MEASURE before that line is written (S-2):** that `invalidateIntrinsicContentSize()` makes SwiftUI re-ask a mounted representable in the app (the rig saw a live pane re-asked without it, cause not shown).
+   - The floor: `24` becomes one line of the pane's own font plus the insets IF the window shows the empty pane committed at 24 and settling at 29 / 34 — the settled empty height, so no converged pane moves; a pane-local floor, never a change to `PaneMeasurement`'s fallback (the brain's two whole-post callers stay byte-unchanged).
+   - The A47c render restore, the occasions' wiring, the canary, liveness, the find face, the undo history: byte-unchanged.
+2. No host file changes (the nine hosts compose `PaneSurfaceView` exactly as today). `TakesBoardLayout`, the landing files and `PaneTextAuthority` untouched.
+
+*Pins — red on old (each by a behavioural revert to today's seed road, its own product):*
+- `aFreshPaneIsNeverCommittedAtAHeightComputedBeforeItHadWidth` — a bare pane (two wrapping paragraphs; both voices; read and live): every committed frame, from the first pass after the mount, within 3 pt of the settled height (today: 24 first — PENDING S1).
+- `aBoardsFreshPanesAreCommittedAtTheirSettledHeights` — the Takes article (stack, fans open), margin grid's cards, Compare's cells: zero panes first committed off (today PENDING S2–S4).
+- `aReorderedPairsRemadeCellsArriveAtTheirHeights` (VX-787) — the order toggle on a re-ordered pair: the re-made cells first committed at their settled heights (today PENDING S5).
+- `aLazyColumnRealizesOnlyWhatItsViewportNeedsAtMount` — realized panes at the first pass ≤ the settled realized count plus one row (only if S2 shows the over-realization on the real article).
+- `anEmptyPaneIsCommittedAtOneLineFromTheFirstPass` — only if S1 shows the 24 → 29 / 34 step on screen.
+- The TK fact's pin: `sizeThatFits` calls per realized pane on a mounted Takes article and a margin-grid fan stay under a stated bound (the bound read from the build's own first measurement), tagged `TK(macOS 27.0.1; pin: …)` with its TEXTKIT2 §5 row.
+
+*Pins that must pass unmodified:* the VX-756 landing family (`TakesArticleScrollTests`, `TakesLateRemeasureReaimTests`, `TakesExpansionMemoryTests`, `TakesSeededEntryLandingTests`), `TakesCardHeightTests`, `CompareToggleIdentityTests`, `PaneRenderRestoreClipTests`, `PaneLifecycleTests`, `PaneFindFaceTests`, `TakesBoardSoakTests`, the publisher's unit pins, and `TakePaneMeasureTests`' outcome pins. **Re-stated by the architect, never loosened (S-1):** `PaneSurfaceTests.everyPaneStateWriteLeavesThroughThePublishDoor` (its `bindings.count >= 2` premise loses `height`) and `TakePaneMeasureTests.aFrameTheStateCannotMoveIsHealedByTheFrameLever` (its premise — a `@State` that cannot move a frame — is removed by the cure); their claims (no state escapes the door; a stale frame heals) are re-pinned in the new form before the old form is retired.
+
+*Walk rows (the acceptance walk, both voices):* enter Takes on a long note in stack and in margin grid with fans open — no row grows after its first paint (a frame burst at the mount); open a fan — the cards appear at their height; Compare's order toggle on a re-ordered pair — the moved cells appear at their height; Read ▸ edit, click a three-line block — it does not collapse to one line and regrow; ＋ new block — the empty line does not step; type a paragraph into a live pane — it grows line by line.
+
+*Deliberately left:* roads (b) and (c); the read tier's own road and the full-document editors; the composer sink's one deferred turn (VX-794's part (ii) — a contract, not a defect); any other writer during view update the window finds (named, not chased).
 
 ## 7. What I did not verify
 
