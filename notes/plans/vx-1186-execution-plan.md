@@ -380,7 +380,7 @@ The implementer's record above is accepted whole. Checked, not trusted: thirteen
 | 4 | The colour: rule 1 (carry), rule 2 (spent), W5's ride; pins (b), (c), (h), E18's colour half, E25; the two `LanesTagColorSyncTests` docs; red-on-old for rule 1 | IN-PROGRESS — typed and committed as WIP under QUIET (the at-once colour added after its first run's 7 issues, traced below); NEXT when QUIET lifts: build, the colour pins + neighbours, the soak, then the rule-1 revert |
 | 5 | B1; pins E26, E32; red-on-old | IN-PROGRESS — typed and committed as WIP under QUIET; NEXT when QUIET lifts: build, the pins, the soak, the reverts |
 | 6 | The push's pre-pass; pin E31 | IN-PROGRESS — typed and committed as WIP under QUIET; NEXT when QUIET lifts: build, the pin, its revert |
-| 7 | The remaining convergence pins: VX-1151's (a), (d), (e), (f), (g) and the rest of design §10 | NOT-STARTED |
+| 7 | The remaining convergence pins: VX-1151's (a), (d), (e), (f), (g) and the rest of design §10 | IN-PROGRESS — typed and committed as WIP under QUIET (the table below); NEXT when QUIET lifts: the run |
 | 8 | THE BAR: `TagPathFoldSoakTests` with no known issue, default seeds and 1–1000 | NOT-STARTED |
 | 9 | The whole core package | NOT-STARTED |
 | 10 | `build-for-testing` for both apps; the hosted suites OWED | NOT-STARTED |
@@ -439,6 +439,26 @@ The implementer's record above is accepted whole. Checked, not trusted: thirteen
 - **`settleOutboxFiledUnderRetiredTags`** (`Sync/TagFold.swift`), called at the top of every drain iteration in `SyncEngine.push`: one read joins the outbox to the live `post_tag`/`block_tag` rows and live `tag` rows it names whose tag (or parent) is RETIRED (dead with a pointer); only when it finds any does it open an apply-mode transaction and settle those tags (`colour: false` — a local revival moves rows, it changes no colour). Cost ∝ the outbox.
 - **Pin E31** (`TagFoldPrePassTests.aWearingRevivedLocallyUnderARetiredCopyIsFiledUnderItsSurvivorAtTheNextPush`): B wears its copy on two notes and takes it off both; A folds the copy and B learns of it; B undoes both untags by the revive-by-id road (the MCP door's `remove_tag` undo and the lane move's undo restore the exact row); B's own next round files both under the survivor on B and on the server; then both devices converge with both notes wearing the survivor. PENDING: the run, red-on-old.
 - **E31's put-back arm is not reachable as the design states it** — see "Found outside the batch" (1): a note's or a block's put-back never revives a wearing whose tag is dead.
+
+##### Deliverable 7 — the remaining convergence pins (WIP: typed under a QUIET window; the runs PENDING)
+
+| VX-1151 / design row | Pin |
+|---|---|
+| (a) / E1 — the fresh-device road, both orders | NEW `TagFoldMemoEdgeTests.aFreshDevicesNewerCopyRetiresIntoTheAccountsOlderTag(freshDevicePullsFirst:)` — the account's older coloured tag keeps beside a newer copy holding the smaller id; its colour stands; its wearing has no outbox row on either device and its server row is never re-sent |
+| (b) / E2 | deliverable 4: `TagFoldColourTests.equalStampsCarryTheRetiredCopysColourOntoTheSmallerIDKeeper`; and 1a's `SyncRepairTests.equalStampsFallToTheSmallerID` |
+| (c) / E3 | deliverable 4: `LanesTagColorSyncTests.bothColouredTheKeeperKeepsItsOwnAndTheRetiredCopysIsSpent` |
+| (d) / E4 — a duplicate arriving already dead; its applications arriving later | existing, green on this tree: `SyncRepairTests.applicationsArrivingAfterTheDuplicateTagDiedRepointToTheKeeper(batchSize:)` (both batch sizes) and `blockTagApplicationsArrivingAfterTheDuplicateDiedRepointToo` — on this tree through W2 |
+| (e) / E5 — three copies converge to the earliest | deliverable 2: `TagFoldSettleTests.threeCopiesEndWithEveryChainAtTheEarliest` (E23) |
+| (f) / E6 — a second pass writes nothing | deliverable 2: `TagFoldSettleTests.aSecondSettleWritesNothing` |
+| (g) / E7 — the seeded-furniture fold still folds a gathering whose rule names the retired tag | existing, green UNMODIFIED on this tree: `SeededFurnitureDedupeTests.theSeededGatheringTrioConvergesToTheSmallerIDKeepers` (two devices' seeds fold their classics tags; the keeper's rule names a live classics tag on both) |
+| (h) | deliverable 4: `LanesTagColorSyncTests.aColourOnlyTheRetiredCopyCarriesIsCarriedOntoTheKeeperOnBothDevices` |
+| E8–E10 | 1a's drain pins, green on this tree |
+| E11 — the live same-path row older than the deleted one | NEW `TagFoldMemoEdgeTests.aRecreationOlderThanTheTagItReplacesKeepsAndTheWearingSheNeverSawFollowsIt` (session 3a's skew arm, pinned: her delete takes n1's wearing; n2 and the unseen n3 wear the recreation; the old tag a delete, no pointer) |
+| E12 — a third device wearing the duplicate | NEW `TagFoldMemoEdgeTests.aThirdDeviceWearingTheDuplicateFoldsItAndMovesTheWearing` |
+| E13 | 1a's `TheDrainOrderTests.aDeferredTagDeleteHoldsItsRecreationUntilTheNextRound` |
+| E14, E15, E16 | E14 the §12 sentence (deliverable 11's drafts); E15 recorded in VX-1151's premise check; E16 batch 2 |
+| E17–E28, E31, E32 | deliverables 1–6 above |
+| E29 | 1a; E30 batch 2; E33 and E27's second half batch 3 |
 
 ## 9. Held for her (the morning bundle — nothing here stops the run)
 

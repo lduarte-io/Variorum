@@ -795,3 +795,128 @@ struct TagFoldPrePassTests {
         }
     }
 }
+
+/// The remaining edges of the VX-1151 memo's table (E1, E11, E12), on the
+/// pointer.
+@Suite("tag.path — the fold's write side: the memo's remaining edges")
+struct TagFoldMemoEdgeTests {
+    /// VX-1151 pin (a), E1 — a fresh device joins: the account's older,
+    /// coloured tag meets the fresh device's newer copy, which holds the
+    /// SMALLER id. The account's tag keeps, its colour stands, and its own
+    /// wearing is never rewritten (no outbox row for it on either device; its
+    /// server row never re-sent) — in both orders: the fresh device pulling
+    /// first, or pushing first.
+    @Test(arguments: [true, false])
+    func aFreshDevicesNewerCopyRetiresIntoTheAccountsOlderTag(freshDevicePullsFirst: Bool) async throws {
+        let server = FakeSyncServer()
+        let account = try SyncClient(name: "A", prefix: "AA", transport: server)
+        let fresh = try SyncClient(name: "F", prefix: "0F", transport: server, clockOffset: 5000, seed: 2)
+        let (note, tag, wearing) = try account.with { ops, _ in
+            let note = try ops.createPost(title: "n", profile: .generic)
+            let tag = try ops.createTag(name: "ideas")
+            try ops.setTagColor(tag.id, .token(.sea))
+            return (note.id, tag.id, try ops.applyTag(tag.id, toPost: note.id).id)
+        }
+        _ = try await account.push()
+        let copy = try fresh.with { ops, _ in try ops.createTag(name: "ideas").id }
+        #expect(copy < tag, "the fresh copy holds the smaller id")
+
+        if freshDevicePullsFirst {
+            _ = try await fresh.pull()
+            #expect(try foldPointer(fresh, copy) == tag)
+            #expect(try !fresh.outboxContains("post_tag", wearing), "the account's wearing is not rewritten")
+        } else {
+            _ = try await fresh.push()
+            _ = try await account.pull()
+            #expect(try foldPointer(account, copy) == tag)
+            #expect(try account.outboxContains("tag", copy), "the retirement pushes")
+            #expect(try !account.outboxContains("post_tag", wearing), "the account's wearing is not rewritten")
+        }
+        try await productionQuiescence([account, fresh], server: server)
+        try convergedByteIdentical([account, fresh])
+        #expect(await server.currentRow(table: "post_tag", rowID: wearing)?.syncVersion == 1,
+                "the wearing's server row was never re-sent")
+        for client in [account, fresh] {
+            #expect(try client.db.deletedAt("tag", tag) == nil, "\(client.name): the account's tag keeps")
+            #expect(try tagColour(client, tag) == "sea", "\(client.name): its colour stands")
+            #expect(try foldPointer(client, copy) == tag, "\(client.name)")
+            #expect(try liveWearings(client, note: note) == [tag], "\(client.name)")
+        }
+    }
+
+    /// E11 — the clock-skew arm of the memo's trace, pinned: A's clock runs
+    /// 5,000 s behind B's. A deletes B's `monday` and makes `monday` again —
+    /// the recreation OLDER by its stamp than the tag it replaces — wearing it
+    /// on n2; B meanwhile wears its tag on n3, unpushed. The drain sends the
+    /// recreation first and the hold does not apply (the live twin precedes
+    /// the delete); B folds its tag into the recreation, then her delete
+    /// lands over the retired row as a delete. Her delete took the wearing
+    /// she saw (n1); the recreation carries n2 and the wearing she never saw
+    /// (n3).
+    @Test func aRecreationOlderThanTheTagItReplacesKeepsAndTheWearingSheNeverSawFollowsIt() async throws {
+        let server = FakeSyncServer()
+        let a = try SyncClient(name: "A", prefix: "AA", transport: server)
+        let b = try SyncClient(name: "B", prefix: "BB", transport: server, clockOffset: 5000, seed: 2)
+        let notes = try a.with { ops, _ in try (1...3).map { try ops.createPost(title: "n\($0)", profile: .generic).id } }
+        try await productionQuiescence([a, b], server: server)
+        let old = try b.with { ops, _ in
+            let tag = try ops.createTag(name: "monday")
+            _ = try ops.applyTag(tag.id, toPost: notes[0])
+            return tag.id
+        }
+        try await productionQuiescence([a, b], server: server)
+        let recreation = try a.with { ops, _ in
+            try ops.deleteTag(old)
+            let tag = try ops.createTag(name: "monday")
+            _ = try ops.applyTag(tag.id, toPost: notes[1])
+            return tag.id
+        }
+        let (oldStamp, newStamp) = (
+            try #require(try a.db.fetchString("SELECT created_at FROM tag WHERE id = ?", [old])),
+            try #require(try a.db.fetchString("SELECT created_at FROM tag WHERE id = ?", [recreation])))
+        #expect(newStamp < oldStamp, "the recreation is the older by its stamp")
+        _ = try b.with { ops, _ in try ops.applyTag(old, toPost: notes[2]) }
+
+        _ = try await a.push()
+        try await productionQuiescence([a, b], server: server)
+        try convergedByteIdentical([a, b])
+        for client in [a, b] {
+            #expect(try client.db.fetchString(
+                "SELECT id FROM tag WHERE path = 'monday' AND deleted_at IS NULL") == recreation, "\(client.name)")
+            #expect(try client.db.deletedAt("tag", old) != nil && foldPointer(client, old) == nil,
+                    "\(client.name): her delete lands as a delete")
+            #expect(try liveWearings(client, note: notes[0]) == [], "\(client.name): her delete took n1's")
+            #expect(try liveWearings(client, note: notes[1]) == [recreation], "\(client.name)")
+            #expect(try liveWearings(client, note: notes[2]) == [recreation],
+                    "\(client.name): the wearing she never saw follows the recreation")
+        }
+    }
+
+    /// E12 — a third device holds the duplicate live with a wearing the
+    /// folding device never saw: it meets the keeper first (the drain sent the
+    /// keeper ahead of the retirement), folds the duplicate itself and moves
+    /// the wearing.
+    @Test func aThirdDeviceWearingTheDuplicateFoldsItAndMovesTheWearing() async throws {
+        let server = FakeSyncServer()
+        let a = try SyncClient(name: "A", prefix: "AA", transport: server)
+        let b = try SyncClient(name: "B", prefix: "BB", transport: server, clockOffset: 1000, seed: 2)
+        let c = try SyncClient(name: "C", prefix: "CC", transport: server, clockOffset: 500, seed: 3)
+        let note = try a.with { ops, _ in try ops.createPost(title: "n", profile: .generic).id }
+        try await productionQuiescence([a, b, c], server: server)
+        let duplicate = try b.with { ops, _ in try ops.createTag(name: "ideas").id }
+        _ = try await b.push()
+        _ = try await c.pull()
+        let unseen = try c.with { ops, _ in try ops.applyTag(duplicate, toPost: note).id }
+        let keeper = try a.with { ops, _ in try ops.createTag(name: "ideas").id }
+        _ = try await a.pull()
+        _ = try await a.push()
+
+        _ = try await c.pull()
+        #expect(try foldPointer(c, duplicate) == keeper)
+        #expect(try liveWearings(c, note: note) == [keeper], "C moved the wearing A never saw")
+        #expect(try c.outboxContains("post_tag", unseen))
+        try await productionQuiescence([a, b, c], server: server)
+        try convergedByteIdentical([a, b, c])
+        for client in [a, b, c] { #expect(try liveWearings(client, note: note) == [keeper], "\(client.name)") }
+    }
+}
