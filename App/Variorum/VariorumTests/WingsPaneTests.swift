@@ -167,8 +167,16 @@ struct WingsPaneTests {
 
     // MARK: - The dot
 
-    /// Draws `image` into a bitmap under `appearance` and reads the centre of
-    /// the dot.
+    /// Draws `image` into an sRGB bitmap under `appearance` and reads the
+    /// centre of the dot back as the numbers the canvas holds.
+    ///
+    /// The canvas's samples ARE sRGB, so they are read as they stand. Asking
+    /// the bitmap for an `NSColor` (`colorAt`) and converting that to sRGB
+    /// reads them through the device space the bitmap was made in — numbers
+    /// already sRGB re-read as another space's, about twenty a channel
+    /// lighter than the ink drawn (plum's light ink #724B7C came back
+    /// #86608F) — while the real menu's dot matches the pane's swatch on
+    /// screen.
     private static func dotPixel(_ image: NSImage, appearance: NSAppearance.Name) throws -> UInt32 {
         let scale: CGFloat = 2
         let rep = try #require(NSBitmapImageRep(
@@ -187,7 +195,9 @@ struct WingsPaneTests {
         }
         let x = Int(WingDot.diameter / 2 * scale)
         let y = Int(image.size.height / 2 * scale)
-        let color = try #require(srgb.colorAt(x: x, y: y)?.usingColorSpace(.sRGB))
+        var sample = [Int](repeating: 0, count: 4)
+        srgb.getPixel(&sample, atX: x, y: y)
+        let color = NSColor(srgbRed: CGFloat(sample[0]) / 255, green: CGFloat(sample[1]) / 255, blue: CGFloat(sample[2]) / 255, alpha: 1)
         func byte(_ c: CGFloat) -> UInt32 { UInt32((c * 255).rounded()) }
         return byte(color.redComponent) << 16 | byte(color.greenComponent) << 8 | byte(color.blueComponent)
     }
