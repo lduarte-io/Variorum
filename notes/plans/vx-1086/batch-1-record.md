@@ -1,6 +1,6 @@
 # VX-1086 — BATCH 1 record: the four fixes (VX-1021 · VX-1133 · VX-1188 · VX-1222)
 
-**NOT DONE (first line, kept current):** the adjudicated sweep rows (C1–C7, C9, O1, O2), the C8 visibility pin, VX-1188, VX-1222 and the close — in progress after the architect's rulings at the sweep seam (the plan's §9, tip `abcc1ec42`).
+**NOT DONE (first line, kept current):** the adjudicated sweep rows' fixes are being written under QUIET (no build or test may start until QUIET OFF) — their green runs, per-row reverts, VX-1188, VX-1222 and the close are QUEUED. The pins for C1–C9, O1, O2 are written and RED ON OLD (verified before QUIET began).
 
 Implementer: `opus-implementer` (Opus, xhigh), a fresh session briefed by `notes/plans/vx-1086-execution-plan.md` §2, §3, §6, §7 and §9 BATCH 1. Worktree `~/dev/variorum-vx-1086`, branch `vx-1086-wings`.
 
@@ -14,7 +14,7 @@ Read before code (in this session's own context): CLAUDE.md and its loaded canon
 | 1 | VX-1021 — a dangling-wing book on no Bookcase: trace, pin red-on-old, fix, pin green | DONE (this commit) — FIXED, pin `DanglingWingBookcaseTests` |
 | 2 | VX-1133 — a dangling-wing book's bulk tagging and outflow: trace, pins red-on-old, fix, pins green | DONE (this commit) — FIXED, pin `DanglingWingBulkTaggingTests` |
 | 3 | The dangling-wing class sweep table | TABLE DONE (`6c53a3ceb`); ADJUDICATED (the plan's §9, `abcc1ec42`): TAKE C1–C7, C9 (the name guard), O1 (`ruleMatchSQL`'s wing predicate and its bound argument only), O2 (`livingBooks`); C8 NOT built (P-1086-B1-1) but owes one visibility pin; the write-side stamps not taken |
-| 3a | C8 — the visibility pin (P-1086-B1-1) | NOT-STARTED |
+| 3a | C8 — the visibility pin (P-1086-B1-1) | PIN WRITTEN, GREEN on the current tree (`DanglingWingShelfVisibilityTests`) — as the ruling requires |
 | 3b | C1 · C2 — the shelf doors (`writeReadingShelf`, `shelfMates`) | NOT-STARTED |
 | 3c | C3 — `filterAssociation` | NOT-STARTED |
 | 3d | C4 · C5 — the copies' tags (`liveTagIDs(of:inWing:)`, `copyLiveTags`) | NOT-STARTED |
@@ -140,3 +140,20 @@ Each new row reads as Home's wherever the rule is composed, so each is SAFE as r
 - `App/Variorum/Variorum/Features/Readings/DuplicateBook.swift` — `assertBookNameIsFree(named, inWing: source.wingId)`: O5's twin at her door.
 - `Features/Readings/BookRowActs.swift` — `assertBookNameIsFree(name, inWing: gathering.wingId)` and `Queries.tagIsLive(…, wingID: gathering.wingId)`; `Features/Shelf/ShelfViewModel.swift` — `tagIsLive(…, wingID: gathering.wingId)`: the stored id handed to a wing-scoped check. `tagIsLive` is `TagQueries.swift`, VX-1186's.
 - `Features/BookView/BookIndexView.swift` — `wingID: reading.wingId`: VX-1232's fence.
+
+## 4. The adjudicated sweep rows — red-on-old evidence (pre-fix tree, `abcc1ec42` + the pins, run before QUIET began)
+
+`swift test --filter 'DanglingWingSweep|…|DanglingWingRuleRead'`: "Test run with 23 tests in 7 suites failed … with 22 issues". Per pin:
+- RED, each for its row's reason:
+  - C1: `herDoorPutsItOnAHomeShelf` and `theWiresActLandsReadsBackAndUndoes` both threw `.shelfNotFound`.
+  - C2: `aDropBeforeAHomeBookLandsThere` threw `.placementAnchorNotOnShelf`; `sendToTopPutsItFirstAmongHomesBooks` left the order unchanged.
+  - C3: `theOutflowIsTheAssociation` — the association was not the outflow, and the saved rule lacked `essays`.
+  - C4: `duplicateWithTagsKeepsThem` and `aPromotedVersionWearsThem` did not wear `essays`; `theWiresDuplicateListsThem` answered `tagIDs` without it and its copy did not wear it.
+  - C5: `theOwnForkKeepsThem` and `aCopyIntoABookKeepsThem` — the copy did not wear it.
+  - C6: `theStarredGatheringIsFoundNotMintedTwice` — a second gathering was minted.
+  - C7: `theToursLandmarksAreFoundInHome` — nil and false.
+  - C9: `herGuardCountsHomesNames` — no throw; `theWiresDuplicateBookCountsHomesNames` — no throw, the duplicate landed.
+  - O1: `aGoneWingsGatheringAssemblesHomesMatchingNotes` and `aHomeGatheringAssemblesAGoneWingsNote` — partial assemblies.
+  - O1 + O2: `aHomeLivingBookCollectsAGoneWingsNote` and `aGoneWingsLivingBookCollectsAHomeNote` — no member row.
+- GREEN, as they must be: C8's visibility pin `theBookIsListedUnshelvedAndTheShelfIsOnNoStrip`, and the holds `anotherLiveWingsShelfStillRefuses`, `aLiveWingsNamesStayItsOwn` and `liveWingsAreUnchanged`.
+- The hold `aLiveWingsNoteIsUnchanged` errored `.postHasNoBlocks`. That is a fixture bug in the pin (a duplicate needs a block), now fixed by seeding one. Its run is QUEUED under QUIET.
