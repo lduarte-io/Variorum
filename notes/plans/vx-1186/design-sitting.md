@@ -1,12 +1,11 @@
 # VX-1186 — the design sitting: the tag fold, and what a tag's deletion does to what names it
 
-**STATUS: OPEN — rounds 1 to 3 answered; round 4 to come.** Held inside the VX-1321 sitting at her word ("I know that we have to go through the tag fold design sitting - we'll handle that in this session"). A sitting, not a build: nothing here is a plan, and no reviewer reads it until she has ruled.
+**STATUS: CLOSED 2026-12-13 — four rounds, twelve rulings (R-1186-1 … R-1186-12).** Held inside the VX-1321 sitting at her word ("I know that we have to go through the tag fold design sitting - we'll handle that in this session"). A sitting, not a build: nothing here is a plan. The fold's run (VX-1186) and the tag-delete run each write their own plan from it.
 
 The two memos it rules on: `notes/plans/vx-1151/memo-tag-fold.md` (the fold) and `notes/plans/vx-1278/memo-tag-delete.md` (the delete; its ten questions). Read by this session in full before the first question, with SyncSpec in full.
 
 ## FOR A LATER READER
 
-*(Kept current; rewritten when the sitting closes.)*
 
 **Ruled before this sitting, and not asked again.**
 
@@ -28,6 +27,11 @@ The two memos it rules on: `notes/plans/vx-1151/memo-tag-fold.md` (the fold) and
 - **R-1186-7 — the phone's delete does what the Mac's does**, through the shared code, its confirm in shorter words.
 - **R-1186-8 — deleting a tag is hers alone.** No AI road deletes a tag; MCPSpec gains the line beside Private, Seal and Own.
 - **R-1186-9 — the fold's build heals past folds, once.** Each device gives a tag an earlier fold retired its pointer to the survivor, and a colour the retired copy had goes to a survivor that has none. A tag she deleted and later re-made is not touched. The telling-apart is a design reading the build must prove. **Amended the same day:** the heal is not to be chased — where it turns complex (a re-made tag, clock differences between devices), it is left as a residual ticket and the fold does not wait for it.
+- **R-1186-10 — the sample books' tags are stamped at install time** (VX-1171), so a fresh install's copies are always newer than the account's.
+- **R-1186-11 — 1.7 waits for all of the tag-delete work ruled here:** the removal with its confirm and undo, the honest wording, and the sweep's rule. Later, by her rulings: Put back after the session (VX-238) and the view of everything that references a tag (VX-1322).
+- **R-1186-12 — the tag-delete build is its own effort, after the fold.** A new umbrella holding VX-1277, VX-1294, VX-1295 and this sitting's rulings; the wave's coordinator starts it once the fold has merged. The polish round (VX-1232) starts at once and waits for nothing.
+
+**Which run builds what.** The fold's run (VX-1186): the pointer and the keeper as ruled on Dec 3, R-1186-2 (the bar, by reading a retired tag as its survivor everywhere), R-1186-9 (the heal, not chased) and R-1186-10. The tag-delete run: R-1186-1, -4, -5, -6, -7 and -8, with the leftover's honest reading.
 
 **What follows from them — the architect's reading, for the build's plan (mine, not hers).**
 
@@ -70,3 +74,26 @@ Between the rounds (2026-12-13): "it's now a new day - it's december 13th at 1am
 **After round 3, in chat (2026-12-13; her words):** "ready - and I'll also say that I'm not *that* concerned about healing the re-made tags. if it seems complex, I think we should just leave it as a residual - I don't want to spend too much time chasing that when it's an edge case."
 
 - Said after she was told what was not traced: clock differences between devices, and the rare road where a re-made tag is itself retired by a fold. **This session's reading, for the build's plan:** the heal covers the plain case (two copies that coexisted, one retired by the repair); the edge cases are not chased and become a residual ticket; and if even the plain case proves complex, the heal itself becomes a residual and the fold merges without it. It replaces the option's last sentence ("it stops and comes back to you").
+
+### Round 4 (asked and answered 2026-12-13 by the question tool; each her pick, as offered)
+
+- **R-1186-10 — "Yes, at install time (Recommended)".** The question as she read it: the earlier-created tag is kept, so a fresh install's copy yields to the account's; machiavelli, sherlock holmes and jekyll and hyde are stamped with their book's publication date, so two copies always tie and a tie falls back to the coin toss; the fix stamps those three with the time of install, and the sample notes keep their dates. The option as she read it: "The three sample tags get the install's time as their created date. A fresh install's copies are then always newer than the account's, and the account's are kept." Not picked: keep the dates.
+- **R-1186-11 — "All three (Recommended)".** The question as she read it: the fold already holds 1.7; the tag-delete work has three parts — (1) the delete removes lanes and gatherings that can never match again, with the confirm that lists them and the one undo, on the Mac and the phone; (2) the honest wording: a deleted tag shows the name it had, an empty lane or gathering says why and offers its own Remove, a stopped book says so, and the false sentences are corrected; (3) Delete Unused Tags never offers a tag that something names; lanes are new in 1.7, so without (1) and (2) the empty-lane leftover she met ships with them. The option as she read it: "1.7 ships with the delete as you ruled it. It waits for the tag-delete build as well as the fold." Not picked: wording and sweep only; none of it.
+- **R-1186-12 — "Its own effort, after the fold (Recommended)".** The question as she read it: the tag-delete build needs the fold's pointer to tell a tag that sync retired from one she deleted, and edits the same tag code, so it cannot start until the fold's code exists; it touches no sync code itself; VX-1277, VX-1294 and VX-1295 belong to it and were the only reason the polish round waited for the fold. The option as she read it: "A new umbrella minted now, holding those three tickets and this sitting's rulings. The wave's coordinator starts it by itself once the fold has merged, as it started the second harness run last wave. The polish round starts now and waits for nothing." Not picked: inside the fold's run; inside the polish round.
+
+## What the memo's ten questions became
+
+| The memo's question | Where it is ruled |
+|---|---|
+| 1. What a deliberate delete does | R-1186-1 |
+| 2. The fold's bar | R-1186-2 |
+| 3. A way back after the session | R-1186-3 (later; VX-238) |
+| 4. A gathering whose whole rule is the tag | R-1186-1 (the Trash); a book, R-1186-4 |
+| 5. A rule that needed the tag with another | R-1186-1 and her confirmation after round 2 (it goes; never widened) |
+| 6. The same name again | R-1186-6; Quicknotes by her confirmation after round 2 |
+| 7. The sweep's "still names" | R-1186-5 |
+| 8. The phone | R-1186-7 |
+| 9. An AI client | R-1186-8 |
+| 10. The name a deleted term shows | R-1186-1 (inside the option) |
+
+**Left to the builds' plans, each PROVISIONAL until she has seen it:** the confirm's exact sentences on the Mac and the phone; what an AI client is told about a deleted tag's term, and whether it may send back a rule that holds one (MCPSpec read in full first); how a retired tag's row is kept from the purge while anything still names it (SyncSpec §9); whether the pointer rides the undeployed marker-16 artifact as one more line, as the fold memo proposed.
