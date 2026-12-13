@@ -31,8 +31,8 @@ extension WingsModel {
     /// The Mac's wings brain: the shared brain speaking the Mac's refusal
     /// words. Every Mac construction site (the main window, a note window,
     /// the quick-note pad) and every Mac pin reads this initializer.
-    convenience init(session: AppSession) {
-        self.init(session: session, refusalWords: { OpsRefusalCopy.message(for: $0) })
+    convenience init(session: AppSession, status: StatusCenter? = nil) {
+        self.init(session: session, status: status, refusalWords: { OpsRefusalCopy.message(for: $0) })
     }
 
     /// VX-268 — hold every wing's reach (the main window's task, beside
@@ -57,7 +57,7 @@ extension WingsModel {
             goTo(id, saying: true)
             return true
         case .refuse(let note):
-            session.status.refuse(note)
+            status.refuse(note)
             return true
         }
     }

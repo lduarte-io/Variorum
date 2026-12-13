@@ -57,11 +57,11 @@ extension WingsModel {
             try Queries.bookWingMovePreview(db, readingID: readingID, to: wingID)
         }
         guard let preview else {
-            session.status.refuse(refusalWords(OperationError.readingNotFound(id: readingID)))
+            status.refuse(refusalWords(OperationError.readingNotFound(id: readingID)))
             return nil
         }
         if let frozen = preview.frozen {
-            session.status.refuse(WingCopy.bookFrozen(reading.name, because: frozen))
+            status.refuse(WingCopy.bookFrozen(reading.name, because: frozen))
             return nil
         }
         return BookMoveAsk(
@@ -75,10 +75,10 @@ extension WingsModel {
                 try ops.moveReadingToWing(ask.readingID, to: ask.wingID)
             }
             wingActLanded()  // VX-377: the window's one-shot wing reads re-ask
-            session.status.receipt(WingCopy.bookMoved(
+            status.receipt(WingCopy.bookMoved(
                 ask.name, to: ask.wingName, notes: result.notes, isGathering: ask.isGathering))
         } catch {
-            session.status.refuse(refusalWords(error))
+            status.refuse(refusalWords(error))
         }
     }
 
@@ -109,7 +109,7 @@ extension WingsModel {
             try Queries.wingContentsMovePreview(db, from: source, to: wingID)
         }) else { return nil }
         if preview.contents.isEmpty {
-            session.status.refuse(WingCopy.nothingToMove(name(of: source)))
+            status.refuse(WingCopy.nothingToMove(name(of: source)))
             return nil
         }
         return ContentsMoveAsk(
@@ -123,9 +123,9 @@ extension WingsModel {
                 try ops.moveWingContents(from: ask.sourceID, to: ask.wingID)
             }
             wingActLanded()  // VX-377: the window's one-shot wing reads re-ask
-            session.status.receipt(WingCopy.everythingMoved(from: ask.sourceName, to: ask.wingName))
+            status.receipt(WingCopy.everythingMoved(from: ask.sourceName, to: ask.wingName))
         } catch {
-            session.status.refuse(refusalWords(error))
+            status.refuse(refusalWords(error))
         }
     }
 }

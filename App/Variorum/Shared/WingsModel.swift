@@ -49,6 +49,11 @@ final class WingsModel {
     /// `init(session:)` (`WingsModel+Mac.swift`); a phone face hands its own
     /// road (the shared table's `sentence(for:roads:)`).
     @ObservationIgnored let refusalWords: (Error) -> String
+    /// **Where this brain's receipts and refusals are said** — the session's
+    /// one seam for every window's brain but one: the Settings window's,
+    /// which speaks into its own centre so a message born in Settings ▸ Wings
+    /// is said on the pane's line alone (`AppSettingsView.paneWings`).
+    @ObservationIgnored let status: StatusCenter
 
     /// The live ADDITIONAL wings, in their rows' `(position, id)` order (Home
     /// is virtual); her whole order, Home placed, is `rows`.
@@ -74,8 +79,12 @@ final class WingsModel {
     /// store again.
     private(set) var actGeneration = 0
 
-    init(session: AppSession, refusalWords: @escaping (Error) -> String) {
+    init(
+        session: AppSession, status: StatusCenter? = nil,
+        refusalWords: @escaping (Error) -> String
+    ) {
         self.session = session
+        self.status = status ?? session.status
         self.refusalWords = refusalWords
     }
 
@@ -255,7 +264,7 @@ final class WingsModel {
         if id != currentID {
             switchTo(id)
             if saying {
-                session.status.receipt(WingFollow.nowIn(name(of: id), isHome: id.isEmpty))
+                status.receipt(WingFollow.nowIn(name(of: id), isHome: id.isEmpty))
             }
         }
         if landing { landInBookcase() }
@@ -301,10 +310,10 @@ final class WingsModel {
             }
             await load()
             switchTo(wing.id)
-            session.status.receipt(WingCopy.minted(wing.name))
+            status.receipt(WingCopy.minted(wing.name))
             return true
         } catch {
-            session.status.refuse(refusalWords(error))
+            status.refuse(refusalWords(error))
             return false
         }
     }
@@ -318,7 +327,7 @@ final class WingsModel {
             }
             await load()
         } catch {
-            session.status.refuse(refusalWords(error))
+            status.refuse(refusalWords(error))
         }
     }
 
@@ -333,7 +342,7 @@ final class WingsModel {
         }
         guard let contents else { return false }
         if !contents.isEmpty {
-            session.status.refuse(WingWords.notEmpty(name(of: id), contents))
+            status.refuse(WingWords.notEmpty(name(of: id), contents))
             return false
         }
         return true
@@ -345,12 +354,12 @@ final class WingsModel {
             try await session.runner.run { ops in try ops.deleteWing(id) }
             if currentID == id { switchTo("") }
             await load()
-            session.status.receipt(WingCopy.deleted(name))
+            status.receipt(WingCopy.deleted(name))
         } catch OperationError.wingNotEmpty(_, let contents) {
             // Raced: something landed in it between the ask and the act.
-            session.status.refuse(WingWords.notEmpty(name, contents))
+            status.refuse(WingWords.notEmpty(name, contents))
         } catch {
-            session.status.refuse(refusalWords(error))
+            status.refuse(refusalWords(error))
         }
     }
 
@@ -376,7 +385,7 @@ final class WingsModel {
             try Queries.wingMovePreview(db, postID: postID)
         }) else { return nil }
         if let frozen = preview.frozenBook {
-            session.status.refuse(WingCopy.frozen(title, book: frozen))
+            status.refuse(WingCopy.frozen(title, book: frozen))
             return nil
         }
         guard !preview.leaves.isEmpty else {
@@ -395,9 +404,9 @@ final class WingsModel {
                 try ops.moveNoteToWing(postID, to: wingID)
             }
             wingActLanded()  // VX-377: the window's one-shot wing reads re-ask
-            session.status.receipt(WingCopy.moved(title, to: wingName, left: result.leftBooks.count))
+            status.receipt(WingCopy.moved(title, to: wingName, left: result.leftBooks.count))
         } catch {
-            session.status.refuse(refusalWords(error))
+            status.refuse(refusalWords(error))
         }
     }
 
@@ -408,9 +417,9 @@ final class WingsModel {
                 try ops.copyNoteToWing(postID, to: wingID)
             }
             wingActLanded()  // VX-377: the window's one-shot wing reads re-ask
-            session.status.receipt(WingCopy.copied(title, to: wingName))
+            status.receipt(WingCopy.copied(title, to: wingName))
         } catch {
-            session.status.refuse(refusalWords(error))
+            status.refuse(refusalWords(error))
         }
     }
 }

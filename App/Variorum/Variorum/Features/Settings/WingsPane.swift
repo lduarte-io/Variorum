@@ -49,8 +49,8 @@ struct WingsPane: View {
     @State private var drag = WingsPaneDragState()
     /// The cards' frames in the cards' own space, by wing — the line's input.
     @State private var frames: [String: CGRect] = [:]
-    /// The status seam's message as the pane found it — only what is said
-    /// after the pane appeared shows on its foot line.
+    /// The brain's message as the pane found it — only what is said after the
+    /// pane appeared shows on its foot line.
     @State private var spokenAtAppear: StatusCenter.Item?
     @State private var appeared = false
     @State private var explainerShown: String?
@@ -80,10 +80,17 @@ struct WingsPane: View {
         }
         .modifier(WingActAlerts(asks: $acts, contentsAsk: $contentsAsk, wings: wings))
         .task(id: holdsKey) { await readHolds() }
+        #if DEBUG
+        // The oracle's foot line: what the pane's line says now.
+        .onChange(of: lineItem?.text, initial: true) { _, text in
+            WingsPaneGeometry.messageLines[ObjectIdentifier(wings)] = text
+        }
+        #endif
         .onAppear {
+            wings.status.receiptStyle = session.status.receiptStyle
             guard !appeared else { return }
             appeared = true
-            spokenAtAppear = session.status.spoken
+            spokenAtAppear = wings.status.spoken
         }
     }
 
@@ -195,11 +202,15 @@ struct WingsPane: View {
             .draggable(token(row.id))
             .onDragSessionUpdated { drag.dragSessionUpdated($0.phase) }
             colourDoor(row)
+            // The name is what yields to a narrow card — one line, cut with
+            // "…", its whole text on hover — never the doors beside it.
             Text(row.name)
                 .font(tokens.body.weight(.semibold))
                 .foregroundStyle(tokens.ink)
                 .lineLimit(1)
                 .truncationMode(.tail)
+                .help(row.name)
+                .modifier(WingsPanePartProbe(wings: wings, wingID: row.id, part: .name))
                 .contentShape(Rectangle())
                 .draggable(token(row.id))
                 .onDragSessionUpdated { drag.dragSessionUpdated($0.phase) }
@@ -237,6 +248,7 @@ struct WingsPane: View {
         HStack(spacing: 6) {
             Button(WingsPaneCopy.renameLabel) { acts.askRename(row.id, name: row.name) }
                 .accessibilityLabel(CapabilityRegistry.capability(.renameWing).verb)
+                .modifier(WingsPanePartProbe(wings: wings, wingID: row.id, part: .rename))
             Menu(WingsPaneCopy.moveEverythingLabel) {
                 ForEach(wings.destinations(from: row.id)) { destination in
                     Button(destination.name) {
@@ -248,13 +260,18 @@ struct WingsPane: View {
             .lineLimit(1)
             .fixedSize()
             .accessibilityLabel(CapabilityRegistry.capability(.moveWingContents).verb)
+            .modifier(WingsPanePartProbe(wings: wings, wingID: row.id, part: .moveEverything))
             Button(WingsPaneCopy.deleteLabel) {
                 Task { if await wings.deleteAsk(row.id) { acts.askDelete(row.id) } }
             }
             .accessibilityLabel(CapabilityRegistry.capability(.deleteWing).verb)
+            .modifier(WingsPanePartProbe(wings: wings, wingID: row.id, part: .delete))
         }
         .buttonStyle(CalmButtonStyle(tokens: tokens, compact: true))
         .lineLimit(1)
+        // The three doors keep their words at their own widths, whatever the
+        // name beside them (the header's name yields instead).
+        .fixedSize(horizontal: true, vertical: false)
     }
 
     private func switchRow(
@@ -396,10 +413,17 @@ struct WingsPane: View {
     // MARK: - The pane's message line
 
     /// What a door said since the pane appeared — the Settings window has no
-    /// status bar, so a refusal (a wing that still holds something) is said
-    /// here too.
+    /// status bar, so this line is the one home of what the pane's brain says
+    /// (it speaks into its own centre — `AppSettingsView.paneWings`): a
+    /// refusal (a wing that still holds something) is said here and nowhere
+    /// else.
+    private var lineItem: StatusCenter.Item? {
+        guard appeared, let item = wings.status.spoken, item != spokenAtAppear else { return nil }
+        return item
+    }
+
     @ViewBuilder private var messageLine: some View {
-        if appeared, let item = session.status.spoken, item != spokenAtAppear {
+        if let item = lineItem {
             if item.kind == .refusal {
                 Text(item.text)
                     .font(tokens.small)
@@ -415,4 +439,36 @@ struct WingsPane: View {
             }
         }
     }
+}
+
+/// A card's header part, measured for the DEBUG oracle (nothing in a
+/// shipping build).
+private struct WingsPanePartProbe: ViewModifier {
+    let wings: WingsModel
+    let wingID: String
+    let part: WingsPaneGeometry.Part
+
+    func body(content: Content) -> some View {
+        #if DEBUG
+        content.onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width in
+            WingsPaneGeometry.partWidths[ObjectIdentifier(wings), default: [:]][wingID, default: [:]][part] = width
+        }
+        #else
+        content
+        #endif
+    }
+}
+
+/// **The pane's DEBUG oracle** — what it drew, keyed by the wings brain the
+/// pane renders (a pin holds its own, so a concurrent suite's pane never
+/// answers it): each card's name and three doors at their drawn widths, and
+/// the foot line's words.
+@MainActor
+enum WingsPaneGeometry {
+    enum Part: Hashable { case name, rename, moveEverything, delete }
+
+    #if DEBUG
+    static var partWidths: [ObjectIdentifier: [String: [Part: CGFloat]]] = [:]
+    static var messageLines: [ObjectIdentifier: String] = [:]
+    #endif
 }

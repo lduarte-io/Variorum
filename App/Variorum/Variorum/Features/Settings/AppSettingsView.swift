@@ -90,7 +90,19 @@ struct AppSettingsView: View {
         self.roadDoors = roadDoors
         _theme = State(initialValue: ThemeStore(session: session))
         _tags = State(initialValue: tags ?? TagsViewModel(session: session))
-        _wings = State(initialValue: WingsModel(session: session))
+        _wings = State(initialValue: Self.paneWings(session: session))
+    }
+
+    /// **Settings ▸ Wings' brain** — the window's own, speaking into its OWN
+    /// status centre: Settings has no status bar, so a message born in the
+    /// pane (a card's refusal, a rename, a move) is said on the pane's line
+    /// alone and the main window says nothing of it (P-1086-B4-2). Her receipt
+    /// style is adopted from the session's seam (and again as the pane
+    /// appears).
+    static func paneWings(session: AppSession) -> WingsModel {
+        let status = StatusCenter()
+        status.receiptStyle = session.status.receiptStyle
+        return WingsModel(session: session, status: status)
     }
 
     private var tokens: VoiceTokens { theme.tokens(for: scheme) }

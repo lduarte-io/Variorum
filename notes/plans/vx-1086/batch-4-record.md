@@ -16,6 +16,6 @@ Read before code (in this session's own context): CLAUDE.md and its loaded canon
 | 3 | Rider VX-1331 — the Delete Wing confirm's Trash sentence (P-1086-A-11's words) + its pin (`WingSwitcherTests.theDeleteConfirmSaysWhatBecomesOfTheWingsTrash`) | WRITTEN (this commit) — NOT YET COMPILED (QUIET); hosted pin OWED |
 | 4 | Rider — `Queries.versionPeerSplit` in her order + its red-on-old core pin (`VersionPeerWingOrderTests`) | IN-PROGRESS — the PIN is committed ahead of the fix (this commit); at QUIET OFF: run it red on this tree, then the fix (sort `otherWings` by `WingOrder.orderedIDs` over the wings' positions and `wingChoices.homePosition`), then green |
 | 5 | Rider H-2 — the dot pin's bitmap read | NOT-STARTED |
-| 6 | Rider WK-1 — a card's doors keep their words; the name yields + its geometry pin | NOT-STARTED |
-| 7 | Rider WK-2 — a refusal born in the pane speaks on the pane's line only + its pins | NOT-STARTED |
+| 6 | Rider WK-1 — a card's doors keep their words; the name yields + its geometry pin (`WingsPaneCardTests.aLongNameYieldsAndTheCardsDoorsKeepTheirWidthsInBothVoices`) | WRITTEN (this commit) — NOT YET COMPILED (QUIET); hosted pin and its single revert OWED |
+| 7 | Rider WK-2 — a refusal born in the pane speaks on the pane's line only + its pins (`WingsPaneCardTests.aCardsRefusalIsSaidOnThePanesLineAndNotInTheMainWindow`) | WRITTEN (this commit) — NOT YET COMPILED (QUIET); hosted pin and its single revert OWED |
 | 8 | Close: core suites, core whole, Mac `build-for-testing`, phone build, OWED list, walk rows | NOT-STARTED |

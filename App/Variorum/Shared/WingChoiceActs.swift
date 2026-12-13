@@ -72,7 +72,7 @@ extension WingsModel {
             try await session.runner.run { ops in try act(ops) }
             await load()
         } catch {
-            session.status.refuse(refusalWords(error))
+            status.refuse(refusalWords(error))
         }
     }
 }
