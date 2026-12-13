@@ -852,9 +852,9 @@ The record is accepted. Checked, not trusted: thirteen commits `f07007043`…`e0
 | R | Required reading (the brief's list, in full) | DONE |
 | A1 | Unit A — the premise re-checked: nothing reads a tag's `created_at` but K, the drain's order and (unit C) the heal's test | DONE (this commit) — HOLDS (below) |
 | A2 | Unit A — the reserved tag minted on the live clock (outside `underClock`); the seeder's comment corrected | DONE (this commit) — the seeder's skeleton turn and its doc; pin 1 `SampleLibraryTests.theReservedTagIsStampedAtInstallTime(book:)` typed (hosted: its run and its red-on-old OWED) |
-| A3 | Unit A — the pins: the seed's stamps; the account's older copy keeps against a fresh install's smaller-id copy (two-client fake server); red-on-old by revert | IN-PROGRESS — pin 1 typed (A2); NEXT: pin 2 in core (`SampleTagStampConvergenceTests`), run after the QUIET lifts |
+| A3 | Unit A — the pins: the seed's stamps; the account's older copy keeps against a fresh install's smaller-id copy (two-client fake server); red-on-old by revert | IN-PROGRESS — pin 1 typed (A2); pin 2 typed under QUIET (`Tests/VariorumCoreTests/SampleTagStampConvergenceTests.swift`, this commit); NEXT: run it after the QUIET lifts (PENDING) |
 | A4 | Unit A — `build-for-testing` for `Variorum` and `VariorumMobile`; the hosted suites OWED by type name | NOT-STARTED |
-| B | Unit B — the Prince confirm pin: two real seeds converged through the fake server; the verdict and its trace (nothing fixed) | NOT-STARTED |
+| B | Unit B — the Prince confirm pin: two real seeds converged through the fake server; the verdict and its trace (nothing fixed) | IN-PROGRESS — typed under QUIET (`Tests/VariorumCoreTests/PrinceSeedConvergenceTests.swift`, this commit, plain expectations); NEXT: run it, record the verdict, then its honest form (PENDING) |
 | C1 | Unit C — migration `v1_41_heal_past_tag_folds` (its own commit) | NOT-STARTED |
 | C2 | Unit C — E33: five must-not-heal pins and the one must-heal pin | NOT-STARTED |
 | C3 | Unit C — B2, the loop broken by rank; E27's second half | NOT-STARTED |
