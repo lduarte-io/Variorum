@@ -365,7 +365,7 @@ The implementer's record above is accepted whole. Checked, not trusted: thirteen
 
 #### BATCH 1b RECORD
 
-**NOT DONE (first, by contract): THE BAR is not met — seeds 1–1000 leave I5 red on 14 seeds, the first traced to the metadata merge on a half-landed push's echo, outside the fold and outside this design (deliverable 8). The whole core package (deliverable 9) and both apps' `build-for-testing` (deliverable 10) have not been run. Deliverables 1–7 and 11 are DONE; deliverable 10's OWED list is written.**
+**NOT DONE (first, by contract): THE BAR is not met — seeds 1–1000 leave I5 red on 14 seeds, the first traced to the metadata merge on a half-landed push's echo, outside the fold and outside this design (deliverable 8). Both apps' `build-for-testing` (deliverable 10) is the last run. Deliverables 1–7 and 11 are DONE; deliverable 10's OWED list is written.**
 
 *The implementer's working record (`opus-implementer`, xhigh). Opened before any code. No QUIET window was on at hand-off.*
 
@@ -382,7 +382,7 @@ The implementer's record above is accepted whole. Checked, not trusted: thirteen
 | 6 | The push's pre-pass; pin E31 | DONE (`8be862959`, run at `1ebcc3068`) — green; RED with the pre-pass reverted (below) |
 | 7 | The remaining convergence pins: VX-1151's (a), (d), (e), (f), (g) and the rest of design §10 | DONE (`5aee3d18b`; run green at this commit) — the table below |
 | 8 | THE BAR: `TagPathFoldSoakTests` with no known issue, default seeds and 1–1000 | **STOPPED** — default run GREEN with no known issue; 1–1000: I1–I4, I6, I7 green on every seed, **I5 red on 14 seeds, all one class** (the §6 metadata merge dropping a colour on a device's own half-landed insert's echo — no fold involved); needs a rule the design does not have: the proposal is in the section below, for the architect |
-| 9 | The whole core package | NOT-STARTED |
+| 9 | The whole core package | DONE — 4,609 core tests / 641 suites green with 11 known issues (the Castle pair 5, batch 2's dead-term pin 6); MCP 925 / 159; the teardown suite 4 / 1 |
 | 10 | `build-for-testing` for both apps; the hosted suites OWED | NOT-STARTED |
 | 11 | Canon drafts in the record | DONE (this commit) — below, never applied |
 
@@ -501,6 +501,10 @@ The implementer's record above is accepted whole. Checked, not trusted: thirteen
   - **(B) For this batch's bar:** name the class out of I5 — the oracle asks for a colour only where the colouring device had seen its tag's insert accepted (the oracle already under-approximates deletes the same way) — and pin the echo road separately under VX-1279. The bar is then judged on the fold's own roads.
   - **(C)** Hold the 14 seeds as known issues under VX-1279 — what this batch's brief forbids, so the architect's alone.
   - Recommended: (B) for this run with (A) filed to VX-1279, unless the architect rules (A) into this run.
+
+##### Deliverable 9 — the whole core package
+
+On `9689781a7` (`SWT_EXPERIMENTAL_MAXIMUM_PARALLELIZATION_WIDTH=24 swift test --skip PurgeSweepTeardownTests`, then that suite alone): `VariorumMCPTests` **"Test run with 925 tests in 159 suites passed after 42.768 seconds."**; `VariorumCoreTests` **"Test run with 4609 tests in 641 suites passed after 333.298 seconds with 11 known issues."**, exit 0; `PurgeSweepTeardownTests` alone **"Test run with 4 tests in 1 suite passed after 3.833 seconds."** The 11 known issues, by test: `theGuardBitesOnALockOffTheVaultsDescriptorAndAStaleCopy` (4) and `theResidualCastleAlwaysAskWithOnlyAPassphraseAtTheLobbyHealsAtTheWords` (1) — the baseline's Castle pair; `TagPathFoldTermsTests.termsNamingTheRetiredDuplicateReachNothingAfterTheFold` (6) — batch 2's. Gone since 1a's count of 18: the soak's 3 and the keeper pin's 4. (The soak's default run is in the package; the 1–1000 run is deliverable 8's.)
 
 ##### Deliverable 10 — the hosted suites OWED (the build-for-testing runs PENDING)
 
