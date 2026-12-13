@@ -140,7 +140,7 @@ Her kickoff message is kept verbatim in `notes/handoffs/vx-1321-handoff.md`, "Ki
 | 0c | The cold design read | DONE (`73b2831e8`) — 0 BLOCKER · 2 MAJOR · 13 MINOR · 1 SUSPICION |
 | 0d | The findings dispositioned; the design amended | DONE (section 8, batch 0) |
 | 1a | Batch 1a — the schema event, the resolver, the oracle, the keeper and the drain | DONE (tip `629f2cc14`) — verified by the orchestrator (below); its hosted suites are OWED to one stage window after batch 1b |
-| 1b | Batch 1b — the pointer's write side, to the bar | IN-PROGRESS — a fresh `opus-implementer`; its record is `#### BATCH 1b RECORD` in section 8 |
+| 1b | Batch 1b — the pointer's write side, to the bar | IN-PROGRESS — a fresh `opus-implementer`; its record is `#### BATCH 1b RECORD` in section 8 (opened) |
 | 2 | Batch 2 — the read side | NOT-STARTED |
 | 3 | Batch 3 — the seed stamp, the heal, the Prince pin | NOT-STARTED |
 | L | The ladder | NOT-STARTED |
@@ -362,6 +362,29 @@ The implementer's record above is accepted whole. Checked, not trusted: thirteen
 **The record:** LIVE STATUS first; then per piece the pins with their red-on-old evidence and the randomized test's map after it; every PROVISIONAL; the final default and 1–1000 results with the coverage line; the whole-core counts; the hosted suites OWED; the canon drafts; anything found outside the batch (reported, never fixed). Your final message is a short summary pointing at the record.
 
 **The environment traps: this plan's section 5, binding verbatim.**
+
+#### BATCH 1b RECORD
+
+**NOT DONE (first, by contract): the batch is open; nothing below is built yet.** This line is rewritten at the batch's close.
+
+*The implementer's working record (`opus-implementer`, xhigh). Opened before any code. No QUIET window was on at hand-off.*
+
+**LIVE STATUS** (no revert is in flight)
+
+| # | Deliverable | Status |
+|---|---|---|
+| R | Required reading (brief's list, in full) | IN-PROGRESS |
+| 1 | The one dedupe rule (closes R4); the keeper pin's larger-id arm un-armed; E19 by hand; red-on-old | NOT-STARTED |
+| 2 | W1 writes the pointer; the settle (W2, W3, W4); its occasions, first among the post-batch repairs; the pins; red-on-old for the trigger guard and for the settle | NOT-STARTED |
+| 3 | The merge overlay (W5); B5's comment; the rename; red-on-old for the overlay's pointer | NOT-STARTED |
+| 4 | The colour: rule 1 (carry), rule 2 (spent), W5's ride; pins (b), (c), (h), E18's colour half, E25; the two `LanesTagColorSyncTests` docs; red-on-old for rule 1 | NOT-STARTED |
+| 5 | B1; pins E26, E32; red-on-old | NOT-STARTED |
+| 6 | The push's pre-pass; pin E31 | NOT-STARTED |
+| 7 | The remaining convergence pins: VX-1151's (a), (d), (e), (f), (g) and the rest of design §10 | NOT-STARTED |
+| 8 | THE BAR: `TagPathFoldSoakTests` with no known issue, default seeds and 1–1000 | NOT-STARTED |
+| 9 | The whole core package | NOT-STARTED |
+| 10 | `build-for-testing` for both apps; the hosted suites OWED | NOT-STARTED |
+| 11 | Canon drafts in the record | NOT-STARTED |
 
 ## 9. Held for her (the morning bundle — nothing here stops the run)
 
