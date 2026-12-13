@@ -2,7 +2,9 @@
 
 *The implementer's record (A-1232-8). The brief is `notes/plans/vx-1232-execution-plan.md`, "BATCH 2 BRIEF". Nothing in this record is canon; what canon or another file should say is under FOR THE ORCHESTRATOR.*
 
-**Not done by this session (said first):** NOTHING HAS BEEN BUILT — every piece is written and committed, but the stage coordinator's QUIET (and the second look after it) held every `xcodebuild`/`swift` run, so no line of this batch has compiled yet; both trees, the WINDOW PLAN's SHAs and every red/green are PENDING. **VX-1270's FIX is not written**: its mechanism (the first drag of a just-dropped card never begins) lives in SwiftUI's/AppKit's handling of that press, so it waits for the live trace leg (W-T) the committed instrument serves. No hosted run, no stage claim, no walk by this session.
+**Not done (said first):** **VX-1270's FIX is not written** — its mechanism (the first drag of a just-dropped card never begins) lives in SwiftUI's/AppKit's handling of that press, so it waits for the live trace leg (W-T) the committed instrument serves. No hosted run, no stage claim and no walk by either session of this batch; every red/green below is PENDING the window.
+
+**Machinery (the resiliency protocol's honesty line):** batch 2's first implementer wrote every piece without one compile (QUIET, then the second look) and ended past its context line at the hand-back (`0d6c01ea9`). **A continuation session took over on 2026-12-13 ("BATCH 2 — THE CONTINUATION BRIEF")** and adopted everything as committed — no uncommitted edits were left; the ignored probe `ZZVX1270DropTimingTests` in `App/Variorum/VariorumTests/scratchpad/` adopted as found. It builds both trees, fixes what does not compile (each fix its own commit, listed under "COMPILE FIXES"), finishes the WINDOW PLAN and the walk checklist, and hands back READY.
 
 ## LIVE STATUS
 
@@ -16,7 +18,7 @@
 | 2 | VX-1270 — the drag's stutter: measured first, then fixed with a red-on-old pin | INSTRUMENT COMMITTED (`4bf3eb755`, `bbece95b3` — the live drop trace); the trace by reading written; the hosted timing probe written (ignored scratchpad, `ZZVX1270DropTimingTests`). **The fix WAITS for the live trace leg W-T** (the mechanism is not readable from the repo). Not built |
 | 3 | VX-1228 — the chapter heading's line under the chapter's name for a NOTE in flight | CODE + PIN COMMITTED — part A `4d7132a4b` (the one mechanic and the oracle), part B this commit (the seat by what is in flight). Not built (A-1232-12); red/green PENDING the window. See "VX-1228" below |
 | 4 | VX-1230 — List takes the drop among a lane's notes through the one move road | CODE + PINS COMMITTED — part A `a66eb6a4a` (the pins, the pure names), part B this commit (the rows' drop and the lit target). Not built (A-1232-12); red/green PENDING the window. See "VX-1230" below |
-| 5 | Headless builds — fixed `DerivedData/vx1232-b2`, old `DerivedData/vx1232-b2-old` | NOT STARTED — held by QUIET (dec11, from ~04:35) and the second look after it; nothing built yet, so nothing of this batch has compiled |
+| 5 | Headless builds — fixed `DerivedData/vx1232-b2`, old `DerivedData/vx1232-b2-old` | IN PROGRESS (the continuation) — the fixed tree building (`DerivedData/vx1232-b2`, an APFS clone of `vx1232-b1` with its `SourcePackages/workspace-state.json` repointed at its own packages); the first build stopped on one compile error (COMPILE FIXES 1). The old tree NOT STARTED |
 | 6 | The WINDOW PLAN and the walk checklist, then READY | DRAFTED (below; SHAs, build lines and the old tree's paths PENDING the builds). VX-1270's FIX is NOT in it: it waits for the live trace leg (the mechanism is not yet traced to a line) |
 
 No revert is in flight in this worktree.
@@ -151,6 +153,12 @@ No revert is in flight in this worktree.
 - **Whether a mouse-down on it can fail to start a drag** — not decidable by reading: SwiftUI's drag gesture and AppKit's session are not in this repo. The look's frames say no drag image and no line appeared, so the gesture did not become a drag at all. The live trace (`LaneDropTrace`) answers which: `mouse down` logged with no `payload` ⇒ the app saw the press and SwiftUI never began a drag from the card; no `mouse down` ⇒ the press never reached the app's event stream; `payload` and `hover` lines with no `drop` ⇒ a drag began unseen. **No fix is written until that line is read.**
 
 **The in-process half — the throwaway probe `ZZVX1270DropTimingTests`** (`App/Variorum/VariorumTests/scratchpad/`, ignored; its text kept under `notes/plans/vx-1232/probes/` once it produces evidence): a laned week (lanes monday · thursday · tuesday as in the dev store's "this week", one tag each under `week`); monday's 2nd note moved THERE (to thursday) and BACK through the heading targets' OWN drop acts, three round trips, each from a fresh payload; per drop it prints `ZZ1270|<tree>|trip k there|back|answered …|moved …|entries after N turns, M ms|drawn in its lane at frame F (T ms)|blank-row frames B`. It reads whether the dispatcher moves a back drop on its first delivery (predicted: yes, every time, on both trees) and where the ~70 ms go.
+
+## COMPILE FIXES (the continuation; each its own commit, none changes a piece's design)
+
+| # | Piece | The error | The fix | Commit |
+|---|---|---|---|---|
+| 1 | VX-1270's instrument (`4bf3eb755`) | `LaneDropTrace.swift`: "cannot find type 'GatheringLanes' in scope" — the file imported AppKit, Foundation and OSLog only | `import VariorumCore` | this commit |
 
 ## WINDOW PLAN (DRAFT — every leg `test-without-building` on prebuilt trees; PENDING the builds)
 

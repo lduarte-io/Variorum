@@ -22,6 +22,7 @@
 import AppKit
 import Foundation
 import OSLog
+import VariorumCore
 
 @MainActor
 enum LaneDropTrace {
