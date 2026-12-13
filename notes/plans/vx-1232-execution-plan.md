@@ -399,6 +399,15 @@ No build restriction binds you now (no look is recording); hosted tests wait for
 
 **F-1232-1, traced and mended in code (the continuation session, `89cf874dc`; batch 2's record, "F-1232-1 — THE MINT'S LEAST MOVE, REGRESSED AND MENDED"; not built when written):** in the live order the mint's note is delivered as a card before its arrival opens it, and that card reports its place; so piece 1c's birth rule found a known place and made the ARRIVAL's open row born near at the card's height, where before the arrival's pre-mount drew it — the one least move then ran three times. Of the five fixes only 1c is on that road. The mend: a row the landing already pre-mounts (a pending arrival, and any row `outlineRowPreMounts` names) is born as it was before 1c; a plain open keeps A-1232-13's rule — which is what that ruling's own words say. The pin is the standing test, red on `DerivedData/vx1232-b2`. The mended tree builds into `DerivedData/vx1232-b2f`; its legs (the mint suite, the 50 pins, the flash guard, the 184-type leg) are REQUEST 4, taken before the look at dec11's word so the look walks the mended app.
 
+### BATCH 2 — THE MENDED LEGS (2026-12-13 06:28–PENDING, claim `vx-1232`, dec11's GO, a partial QUIET; the orchestrator's hands; `test-without-building` on the mended tree — the code of `89cf874dc` in `DerivedData/vx1232-b2f`)
+
+| Leg | The run's own line | Against the prediction |
+|---|---|---|
+| G1 — `MintArrivalScrollTests`, MENDED (06:28, load 23) | "✔ Test run with 6 tests in 1 suite passed after 7.683 seconds." | GREEN, 6 of 6 — F-1232-1's pin, red on `vx1232-b2` (the window's M leg: 2 issues) and green here: the below-the-fold mint moves the page once (`moves=[153.5]`). |
+| G2 — the eight pin suites, MENDED (06:28, load 25) | "✔ Test run with 50 tests in 8 suites passed after 51.381 seconds." | GREEN, 50 of 50; the plain open still never empties the page ("open gone 0 … close gone 0" for all three notes). |
+| G3 — the flash guard, MENDED, 15 presses (06:29, load 22) | "✔ Test run with 2 tests in 1 suite passed after 29.170 seconds." | GREEN: 15 of 15 `blank=[]`. |
+| G4 — the 184 suite types, MENDED (from 06:32, load 9.4) | PENDING | PENDING |
+
 ### BATCH 2 — THE LOOK, the driver's brief (A-1232-9; a fresh session)
 
 **You drive and record; you judge nothing.** Required reading: CLAUDE.md and its loaded canon · this plan: ENVIRONMENT TRAPS, THE LOOK (every rule binds), "BATCH 1 — THE LOOK, READ" and "BATCH 1 — THE RE-DRIVE, READ" (what a recording must be able to show, and what the first drive got wrong) and this brief · `notes/plans/vx-1232/batch-2-drags.md`: its walk checklist (rows W-T, W1–W8 are your rows, with their dressing and gestures) · `notes/plans/vx-1232/batch-1-look.md` (the previous driver's report: the points, the recorder line and the helpers that worked on this Mac) · `Tools/WalkKit/README.md` (the sections THE LOOK names). You change no tracked file except your own report, `notes/plans/vx-1232/batch-2-look.md`; you build nothing; you run no test.
