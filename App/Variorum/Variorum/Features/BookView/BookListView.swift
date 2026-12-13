@@ -302,15 +302,20 @@ struct BookListView<ChapterDoor: View>: View {
 
     /// **VX-1037 (L-6) — a lane drop target in List**: the book's one
     /// dispatcher, lit only where the move can work for the note in flight
-    /// (the false-offer rule); nil `drop` leaves the view untouched.
+    /// (the false-offer rule); nil `drop` leaves the view untouched. A lane's
+    /// heading lights too while the note hovers one of that lane's rows
+    /// (`rowDropHover` — VX-1230): its line under the name says where the
+    /// drop moves the note, as on the page.
     private func laneTarget(
         _ drop: (site: BookStructureModel.PostDropSite, key: String)?,
         line: LaneDropTarget.LineSeat = .underName
     ) -> LaneDropTarget {
         LaneDropTarget(
             tokens: tokens, enabled: drop != nil,
-            lit: drop.map { laneDropTarget == $0.key && structure.dropLights($0.site, entries: model.entries) }
-                ?? false,
+            lit: drop.map {
+                (laneDropTarget == $0.key || rowDropHover?.key == $0.key)
+                    && structure.dropLights($0.site, entries: model.entries)
+            } ?? false,
             accept: { items in
                 guard let drop else { return false }
                 return structure.acceptDrop(
@@ -355,6 +360,70 @@ struct BookListView<ChapterDoor: View>: View {
     /// VX-1037: the List heading (or an empty lane's room) under a lane drag.
     @State private var laneDropTarget: String?
 
+    /// **VX-1230 — the row a note in flight hovers**, and the key of the lane
+    /// its drop moves the note into (the row's own lane). Kept by the row's
+    /// id, so a hover passing from one row of a lane to the next never clears
+    /// the lane's light whichever of the two hover acts arrives first.
+    private struct RowDropHover: Equatable {
+        let postID: String
+        let key: String
+    }
+
+    @State private var rowDropHover: RowDropHover?
+
+    /// **VX-1230 — a lane's row takes the drop** (R-1233-8: the List accepts
+    /// the drop among a lane's notes, the note then standing where the
+    /// gathering's order puts it): a note dropped on any row of a lane moves
+    /// into THAT lane through the page's own road — the lane's own site to the
+    /// book's one dispatcher, so the ask when a tag beyond the lanes' own
+    /// would come off, the receipt and the one ⌥⌘Z are the heading's; onto a
+    /// row of its own lane it is the heading's quiet nothing. The row itself
+    /// draws no line: while the move can work, the lane's heading lights its
+    /// line under the name and the lane's rows on screen wear the quiet lit
+    /// outline (`rowDropOutline` — PROVISIONAL P-1232-B2-2). Only on a laned
+    /// gathering; a book's List is untouched.
+    private func rowDropTarget(_ entry: Queries.ReadingEntry) -> LaneDropTarget {
+        let lane = BookListRows.rowLane(entry)
+        return LaneDropTarget(
+            tokens: tokens, enabled: structure.lanesActive, lit: false,
+            accept: { items in
+                structure.acceptDrop(
+                    items, chapter: .end, post: lane.site,
+                    entries: model.entries, viewOrder: model.viewOrder)
+            },
+            targeted: { targeted in
+                if targeted {
+                    rowDropHover = RowDropHover(postID: entry.postID, key: lane.key)
+                } else if rowDropHover?.postID == entry.postID {
+                    rowDropHover = nil
+                }
+            },
+            probe: LaneDropSite(
+                readingID: model.readingID, face: .list, name: BookListRows.rowDropName(entry.postID),
+                site: lane.site))
+    }
+
+    /// **The quiet lit outline** a row wears while a note in flight hovers a
+    /// row of its lane and the move there can work (VX-1230; PROVISIONAL
+    /// P-1232-B2-2): the row pick's own shape and inset (`LibraryListRowPick`)
+    /// in the lit line's ink, softened — so a lit target is under her eyes
+    /// even where the lane's heading has scrolled away. It takes no hits.
+    @ViewBuilder
+    private func rowDropOutline(_ entry: Queries.ReadingEntry) -> some View {
+        let lane = BookListRows.rowLane(entry)
+        if structure.lanesActive, rowDropHover?.key == lane.key,
+           structure.dropLights(lane.site, entries: model.entries) {
+            RoundedRectangle(cornerRadius: 6)
+                .stroke(tokens.ring.opacity(0.5), lineWidth: 1)
+                .padding(.horizontal, 6)
+                .padding(.vertical, 1)
+                .laneDropLineProbe(LaneDropSite(
+                    readingID: model.readingID, face: .list, name: BookListRows.rowDropName(entry.postID),
+                    site: lane.site))
+                .allowsHitTesting(false)
+        }
+    }
+
     private func row(_ entry: Queries.ReadingEntry) -> some View {
         BookListNoteRow(
             session: session, entry: entry, tokens: tokens, tags: tags, list: list,
@@ -379,6 +448,9 @@ struct BookListView<ChapterDoor: View>: View {
             .modifier(LaneDragSource(
                 enabled: structure.lanesActive,
                 payload: { [structure] in structure.postDragPayload(entry.postID) }))
+            // VX-1230: and takes a note's drop — the move into its own lane.
+            .modifier(rowDropTarget(entry))
+            .overlay { rowDropOutline(entry) }
             // VX-1111's DEBUG oracle: the row's top in the List's own scroll —
             // only on a List a pin measures (`BookListProbe.measures`).
             .bookListRowTopProbe(entry.postID, book: model.readingID)
