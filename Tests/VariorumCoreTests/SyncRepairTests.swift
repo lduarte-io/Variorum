@@ -342,7 +342,7 @@ struct SyncRepairTests {
     /// keeper-first where the collision repair does the rest. Both notes
     /// tagged on the keeper, on both devices; with row 7's two pins (the
     /// both-pushed arrival order) this asserts the contract in BOTH orders.
-    @Test func aRejectDeliveredRetirementCascadesTheStrandedApplicationBeforeTheKeeperArrives() async throws {
+    @Test func aRejectDeliveredRetirementDefersAndTheStrandedApplicationReachesTheKeeper() async throws {
         let server = FakeSyncServer(visibilityHorizon: 2)
         let bFault = FaultInjectingTransport(server: server)
         let a = try SyncClient(name: "A", prefix: "AA", transport: server)
@@ -365,7 +365,8 @@ struct SyncRepairTests {
         let noteB = try a.db.fetchString("SELECT id FROM container WHERE title = ?", ["B's note"])!
 
         // Offline: each device creates "ideas" and applies it to its own
-        // note; A's tag (AA…) is the deterministic keeper.
+        // note; A's tag is the keeper (its clock runs 1,000 s behind B's, so
+        // it is the earlier-created).
         let tagA: String = try a.with { ops, _ in
             let tag = try ops.createTag(parent: nil, name: "ideas")
             _ = try ops.applyTag(tag.id, toPost: noteA)

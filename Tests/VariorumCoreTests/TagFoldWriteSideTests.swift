@@ -256,6 +256,12 @@ struct TagFoldSettleTests {
             #expect(try liveWearings(client, note: n2) == [survivor],
                     "\(client.name): the wearing she never saw is on the survivor")
             #expect(try liveWearings(client, note: n1) == [], "\(client.name): her delete took the one she saw")
+            // W5's two dead-on-dead pairings land the server's row whole: her
+            // delete meeting the retirement lands retired; the retirement
+            // meeting her delete lands deleted.
+            #expect(try client.db.deletedAt("tag", copy) != nil, "\(client.name)")
+            #expect(try foldPointer(client, copy) == (foldReachesTheServerFirst ? survivor : nil),
+                    "\(client.name): the server's row won whole")
         }
     }
 
@@ -307,6 +313,9 @@ struct TagFoldSettleTests {
                 "the latest copy folded into different survivors")
         _ = try await b.push()
         _ = try await a.push()
+        _ = try await a.pull()
+        #expect(try foldPointer(a, copies[2]) == copies[1],
+                "W5, two different survivors: A's retirement met B's and the server's row won whole")
         try await productionQuiescence([a, b, c], server: server)
         try converged([a, b, c])
         for client in [a, b, c] {
@@ -405,6 +414,61 @@ struct TagFoldSettleTests {
             }
             #expect(touched.inlineRepairs == 0, "\(client.name)")
             #expect(try client.outboxCount() == 0, "\(client.name): nothing written")
+        }
+    }
+}
+
+/// W5 — the merge overlay for `tag` (design §5).
+@Suite("tag.path — the fold's write side: the merge overlay")
+struct TagFoldOverlayTests {
+    /// A's fold of B's copy races B's edit of that copy (her colour): B's
+    /// push lands first, so A's retirement is REJECTED and merges over B's
+    /// live, edited row. The tombstone-wins overlay carries the fold pointer
+    /// with the tombstone, so the retirement stays a retirement. A then
+    /// colours the keeper, so the feed carries the retirement ahead of the
+    /// keeper: B, wearing its copy on a second note it has not pushed, meets the
+    /// retirement first, and it cascades nothing — that wearing ends on the
+    /// keeper. (Without the pointer the merged row is a
+    /// plain delete: B's cascade takes the wearing and every device loses it.)
+    @Test func aRetirementRacingAnEditOfItsCopyStaysARetirement() async throws {
+        let server = FakeSyncServer()
+        let a = try SyncClient(name: "A", prefix: "AA", transport: server)
+        let b = try SyncClient(name: "B", prefix: "BB", transport: server, clockOffset: 1000, seed: 2)
+        let (note, other) = try a.with { ops, _ in
+            (try ops.createPost(title: "n1", profile: .generic).id, try ops.createPost(title: "n2", profile: .generic).id)
+        }
+        try await productionQuiescence([a, b], server: server)
+        let copy = try b.with { ops, _ in
+            let tag = try ops.createTag(name: "ideas")
+            _ = try ops.applyTag(tag.id, toPost: note)
+            return tag.id
+        }
+        _ = try await b.push()
+        let keeper = try a.with { ops, _ in try ops.createTag(name: "ideas").id }
+        _ = try await a.pull()
+        #expect(try foldPointer(a, copy) == keeper)
+        try b.with { ops, _ in try ops.setTagColor(copy, .token(.sea)) }
+        _ = try await b.push()
+
+        let pushed = try await a.push()
+        #expect(pushed.rejected >= 1, "the retirement met B's edit")
+        #expect(try a.db.deletedAt("tag", copy) != nil)
+        #expect(try foldPointer(a, copy) == keeper, "the overlay carried the pointer with the tombstone")
+        #expect(await server.currentRow(table: "tag", rowID: copy)?.columns["folded_into"] == .text(keeper),
+                "the merged retirement was re-sent in the same push, pointer and all")
+        try a.with { ops, _ in try ops.setTagColor(keeper, .token(.clay)) }
+        _ = try await a.push()
+
+        let unseen = try b.with { ops, _ in try ops.applyTag(copy, toPost: other).id }
+        _ = try await b.pull()
+        #expect(try foldPointer(b, copy) == keeper)
+        #expect(try b.db.deletedAt("post_tag", unseen) == nil, "the retirement cascaded nothing")
+        #expect(try b.db.fetchString("SELECT tag_id FROM post_tag WHERE id = ?", [unseen]) == keeper)
+        try await productionQuiescence([a, b], server: server)
+        #expect(try a.syncedDump() == b.syncedDump())
+        for client in [a, b] {
+            #expect(try liveWearings(client, note: note) == [keeper], "\(client.name)")
+            #expect(try liveWearings(client, note: other) == [keeper], "\(client.name): the wearing A never saw")
         }
     }
 }

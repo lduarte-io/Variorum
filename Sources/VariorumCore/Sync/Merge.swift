@@ -45,6 +45,16 @@ extension SyncEngine {
             if Self.isDeletedJournalTombstone(local) {
                 merged.columns["profile"] = local.columns["profile"]
             }
+            // W5 (notes/plans/vx-1186/design.md §5): a local RETIREMENT
+            // carries its fold pointer with its tombstone — without it a
+            // retirement racing any edit of the copy would land as a plain
+            // tombstone, which reads as her delete and cascades. Every other
+            // tag pairing (local deleted against a server retirement, local
+            // retired against a server delete, two different survivors) lands
+            // the server's row whole.
+            if Self.carriesFoldPointer(local) {
+                merged.columns["folded_into"] = local.columns["folded_into"]
+            }
         }
         // …and where BOTH sides are dead, her deliberate delete outranks a
         // repairer's retirement of the same book (`'daily'`, made on an

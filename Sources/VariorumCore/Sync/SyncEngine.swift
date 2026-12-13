@@ -369,9 +369,11 @@ public struct SyncEngine: Sendable {
                             // the standing straggler idiom below: the reject
                             // itself proves the current state sits on the
                             // feed beyond our cursor, so the next post-band
-                            // pull delivers the death IN seq order, keeper
-                            // first (the drain order guarantees it), where
-                            // the shipped legs adjudicate with full context.
+                            // pull delivers the death IN seq order, where the
+                            // shipped legs adjudicate with full context — a
+                            // tag retirement lands with its fold pointer,
+                            // cascades nothing, and the settle files its
+                            // stranded children under the survivor.
                             // Every other reject shape is byte-unchanged
                             // (restore-vs-redelete and F-1's ride carry
                             // base ≥ 1; a lost-ack echo's current is live;
