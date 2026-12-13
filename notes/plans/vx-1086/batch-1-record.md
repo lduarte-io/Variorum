@@ -21,7 +21,7 @@ Read before code (in this session's own context): CLAUDE.md and its loaded canon
 | 3e | C6 · C7 — the starred gathering's seed, the tour's landmarks | WRITTEN, PENDING (QUEUED under QUIET) |
 | 3f | C9 — the book name guard reads its wing as the effective wing | WRITTEN, PENDING (QUEUED under QUIET) |
 | 3g | O1 · O2 — the rule read's wing predicate, the living books by the note's effective wing | WRITTEN, PENDING (QUEUED under QUIET) — `ruleMatchSQL`'s signature UNCHANGED (two lines: the predicate and its bound argument) |
-| 4 | VX-1188 — the Timeline's three non-library views list every wing | NOT-STARTED (after the adjudication, per the brief's order) |
+| 4 | VX-1188 — the Timeline's three non-library views list every wing | WRITTEN under QUIET (core change, caller, core pin, hosted pin), PENDING compile + core run + revert + benchmark (QUEUED); hosted pin OWED |
 | 5 | VX-1222 — the Open list keeps a renamed wing's old name | NOT-STARTED (after the adjudication) |
 | 6 | Close: `swift build`, touched suites, the core package whole, `build-for-testing` (Mac), the phone scheme if a shared file changed | NOT-STARTED |
 
@@ -189,3 +189,30 @@ Each is a minimal hunk: the comparison and its bound argument, nothing restructu
    - the rule read: `Intake*`, `Gathering*`, `Lane*`, `SearchGatheringScopeMeasurementTests`, `LibraryPoolPagingTests`, `StarContextTests`, `WireIntakeNeverFencesTests`, `ReadingAssembly*`, `SmartCollect*`;
    - the wing rule: `DanglingWing*`.
 5. The close.
+
+## 6. VX-1188 — the Timeline's Entry date, Last touched and Major revision views list notes from every wing — FIX WRITTEN (runs QUEUED)
+
+**Reach (what the ticket could not establish).** `TimelineViewModel` is mounted by the Library's Timeline mode (`LibraryCatalogView`, `case .timeline:` → `TimelineView(session:)`), one of the Library's List · Cards · Timeline modes on every Mac build. So the finding is live wherever she opens the Library in Timeline mode and picks a stamp lens.
+
+**Mechanism (traced).**
+- `TimelineViewModel.loadMore` (`Features/Timeline/TimelineView.swift`) passes the standing wing only on its `.library` lens (`Queries.library(…, wingID: session.wing.currentID)`).
+- The three stamp lenses call `Queries.timelinePage` (`Queries/Timeline.swift`), which took no wing, so they list every wing's notes.
+- Seen while tracing, the same view: its load `.task { await model.reload() }` is keyed on nothing. The view keeps its identity across the Library's in-place wing switch (the masthead's word — "switches IN PLACE … the Library re-scoping under her"), so after a switch EVERY lens, the total one included, kept the old wing's rows until a lens change.
+
+**Fix.**
+- `timelinePage` gains `wingID: String? = nil`, composed through `wingScope` (Home also lists a dangling wing's); nil is the shipped store-wide answer, so every existing caller and pin compiles unmodified.
+- The stamp branch passes `session.wing.currentID`.
+- The view's load task is keyed on `session.wing.currentID`, so a switch in place reloads on every lens.
+
+**How batch 3 widens it.** The wing enters the statement at ONE point: `timelinePage`'s `if let wingID { wingScope(…) }`, which is `library`'s and `archivedPosts`' own shape. Batch 3 passes a set of wings by widening that point to a set-of-wings fragment (each wing's `wingScope` ORed; Home's arm keeping the dangling rule) and the parameter to the set's type, with a `String?` spelling kept as a forward so these callers stay byte-identical. That is a widening of the one composition point, not a rewrite of the query.
+
+**P1, said exactly.** The keyset seek is unchanged: `(stamp, id)` against the stamp's partial index. The wing is a RESIDUAL filter, since `container` has no wing index and adding one is a schema change outside this batch. A wing-scoped page therefore walks the other wings' rows interleaved between its own: about `limit / f` rows for a wing holding a fraction `f` of the stamped notes. That is flat in the corpus's size for a fixed mix, but grows as her wing's share shrinks. The store-wide form (no wing) is unchanged. `PerfBenchmarkTests.timelinePageIsFlatOrUnderBudgetInCorpusSize` measures that store-wide form; its re-run and numbers are QUEUED.
+
+**Pins.**
+- Core: `Tests/VariorumCoreTests/TimelineWingScopeTests.swift` (suite "VX-1188 — the Timeline's stamp lenses page one wing"), run on all three orders:
+  - `eachStampLensPagesOneWing`: Home's pages hold Home's notes and the gone wing's (read as Home's), never Studio's; Studio's pages hold Studio's alone; no wing means every wing.
+  - `theKeysetSeekPagesAcrossOtherWingsRows`: paging Home two at a time across Studio's interleaved rows returns every Home row once, in order.
+  - The pre-fix tree has no such parameter, so the suite's red is the behavioural revert: drop the `if let wingID` scope from `timelinePage`. QUEUED.
+- Hosted, OWED: `App/Variorum/VariorumTests/TimelineWingScopeHostedTests.swift`, type `TimelineWingScopeHostedTests`.
+  - `everyStampLensListsTheStandingWing` — the model leg. Revert: drop `wingID: wing` from `loadMore`'s stamp branch.
+  - `aSwitchInPlaceReloadsTheMountedTimeline` — the view leg, a window ordered front. Revert: `.task(id: session.wing.currentID)` → `.task`.

@@ -191,9 +191,10 @@ final class TimelineViewModel {
                 default: .lastTouched
                 }
                 let cursor = items.last
+                let wing = session.wing.currentID  // VX-1188: this library's, as the total lens
                 let page = try await session.database.read { [pageSize] db in
                     try Queries.timelinePage(
-                        db, order: order, direction: .desc, after: cursor, limit: pageSize)
+                        db, order: order, direction: .desc, after: cursor, limit: pageSize, wingID: wing)
                 }
                 exhausted = page.count < pageSize
                 items += page
@@ -292,7 +293,9 @@ struct TimelineView: View {
             }
         }
         .background(tokens.surface)
-        .task { await model.reload() }
+        // Every lens lists the wing she stands in, so a switch made in place
+        // (the Library masthead's word) lists the new wing's (VX-1188).
+        .task(id: session.wing.currentID) { await model.reload() }
         // VX-268: who reaches the rows — held over the near window,
         // re-aimed only when the window crosses a page.
         .task(id: model.reachIDs) { await model.holdReach(model.reachIDs) }

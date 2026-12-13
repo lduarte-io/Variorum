@@ -73,12 +73,19 @@ extension Queries {
     /// previous page's last item to get the next page. Live, non-archived
     /// posts only. Sort key is `(stamp, id)` — the row-value comparison
     /// makes every page an indexed seek, flat in corpus size (P1).
+    ///
+    /// `wingID`: one wing's notes (`wingScope` — Home also lists a dangling
+    /// wing's), the Timeline's lenses passing the wing she stands in
+    /// (VX-1188); nil = every wing, the shipped store-wide answer. The wing is
+    /// a residual filter on the stamp's index walk (no `container` wing index
+    /// exists), so a page walks the other wings' rows between its own.
     public static func timelinePage(
         _ db: Database,
         order: TimelineOrder,
         direction: SortDirection = .desc,
         after last: TimelineItem? = nil,
-        limit: Int = 50
+        limit: Int = 50,
+        wingID: String? = nil
     ) throws -> [TimelineItem] {
         let column = order.column
         let dir = direction == .desc ? "DESC" : "ASC"
@@ -91,6 +98,11 @@ extension Queries {
               AND \(column) IS NOT NULL
             """
         var arguments: [(any DatabaseValueConvertible)?] = []
+        if let wingID {
+            let scope = wingScope(column: "wing_id", wingID: wingID)
+            sql += " AND \(scope.sql)"
+            arguments += scope.arguments
+        }
         if let last {
             sql += " AND (\(column), id) \(comparator) (?, ?)"
             arguments.append(contentsOf: [last.stamp, last.postID])
