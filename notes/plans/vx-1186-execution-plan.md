@@ -41,9 +41,9 @@ Her kickoff message is kept verbatim in `notes/handoffs/vx-1321-handoff.md`, "Ki
 | # | Unit | Its evidence |
 |---|---|---|
 | 0 | The design, and ONE Opus cold read of it against SyncSpec and the randomized test | the findings file, each finding dispositioned here before batch 1's brief is written |
-| 1 | **The schema event and the fold's write side** (`Sync/`): `v1_40`, the mirror artifact and its checklist, the keeper, the drain, the pointer retirement, the one dedupe rule, the settle, the merge overlay, the two belts | the randomized test with no known issue on the default run and on seeds 1–1000; the convergence pins; red-on-old by revert for each mechanism; the whole core package |
+| 1 | **The schema event and the fold's write side** (`Sync/`), one unit in two sessions. **1a:** `v1_40`, the mirror artifact and its checklist, the resolver, the oracle's two new invariants, the keeper with the drain's order and hold. **1b:** the pointer retirement, the one dedupe rule, the settle, the merge overlay, the belt B1, the push's pre-pass | 1a: the schema's pins, and the randomized test's map equal to the one VX-1151's session 3a measured for this tree. 1b: the randomized test with no known issue on the default run and on seeds 1–1000; the convergence pins; red-on-old by revert for each mechanism; the whole core package |
 | 2 | **The read side**: one resolver, and every stored tag id read through it (VX-1172, R-1186-2) | the sweep table, every row FIXED with a named pin or SAFE with its mechanism; `TagPathFoldTermsTests` un-armed and widened; the whole core package |
-| 3 | **Three small units in one session**: the seed stamp (VX-1171), the heal (VX-1325), VX-1187's confirm pin | a pin each; the heal dropped whole to its residual ticket if the plain case proves complex |
+| 3 | **Three small units in one session**: the seed stamp (VX-1171), the heal with its loop repair B2 (VX-1325), VX-1187's confirm pin | a pin each; the heal and B2 dropped whole to the residual ticket if the plain case proves complex |
 | L | The ladder over the whole diff (`notes/REVIEW_PROMPT.md` verbatim, a fresh `opus-reviewer` per round, up to five rounds) | findings and dispositions repo-first |
 | C | Closeout: canon in the two-file shape, the final comment pass, the gate through dec11, the PR | the gate's own result lines |
 
@@ -137,9 +137,10 @@ Her kickoff message is kept verbatim in `notes/handoffs/vx-1321-handoff.md`, "Ki
 |---|---|---|
 | 0a | Preflight, the worktree, the in-flight row, the announce to dec11, the slot's grant | DONE (main `f71ee91c4`) |
 | 0b | The design file | DONE (`ee4c54e74`) |
-| 0c | The cold design read | IN-PROGRESS — one Opus reader, findings to `notes/plans/vx-1186/design-read-opus.md` |
-| 0d | The findings dispositioned; the design amended; batch 1's brief written | NOT-STARTED |
-| 1 | Batch 1 — the schema event and the write side | NOT-STARTED |
+| 0c | The cold design read | DONE (`73b2831e8`) — 0 BLOCKER · 2 MAJOR · 13 MINOR · 1 SUSPICION |
+| 0d | The findings dispositioned; the design amended | DONE (section 8, batch 0) |
+| 1a | Batch 1a — the schema event, the resolver, the oracle, the keeper and the drain | NOT-STARTED — brief below |
+| 1b | Batch 1b — the pointer's write side, to the bar | NOT-STARTED |
 | 2 | Batch 2 — the read side | NOT-STARTED |
 | 3 | Batch 3 — the seed stamp, the heal, the Prince pin | NOT-STARTED |
 | L | The ladder | NOT-STARTED |
@@ -149,8 +150,40 @@ Her kickoff message is kept verbatim in `notes/handoffs/vx-1321-handoff.md`, "Ki
 
 *(Each brief is written at its batch's seam and is the implementer's whole context — self-contained, naming required reading by section.)*
 
+### BATCH 0 — THE COLD DESIGN READ: findings and dispositions (the architect, 2026-12-13)
+
+One Opus reader (xhigh, no framing beyond the design's own section 13) read the design against SyncSpec in full and against the randomized test's generator and oracle. Its file is `notes/plans/vx-1186/design-read-opus.md` (commit `73b2831e8`), kept verbatim. **0 BLOCKER · 2 MAJOR · 13 MINOR · 1 SUSPICION; no weave of the randomized test's own acts found red on I1–I7.** No test was run by it (a coordinator QUIET window; the design was unbuilt). Every finding has a disposition; "design §n" means the design file was corrected in place.
+
+| # | Finding | Disposition |
+|---|---|---|
+| M1 | MAJOR — a wing move leaves a retired-copy id naming a tag left in the source wing: positive terms die, "not" terms widen | **ACCEPTED.** `adoptReadingTags` and its three callers join the read side's inventory; a retired id is resolved and adopted by its root's path, as a live id is today (design §7, edge E30). Batch 2 |
+| M2 | MAJOR — the heal's test heals three cases it must not (a sample tag restored with its fixed stamp; clock skew; a same-named tag made offline before her delete) | **ACCEPTED, the test narrowed.** Four tests, all required: a live twin; the twin's stamp before the retirement's; the twin's recorded `server_seq` below the retired copy's (clock-free — every one of the three wrong cases reaches the server after the delete did); no wearing dead on the retired copy's stamp without a live twin wearing (design §8, edge E33). If the build finds even this complex, the heal is dropped to its residual ticket, by her amendment |
+| m1 | B2's revival can hit the live-unique index and wedge a pull for good | **ACCEPTED.** B2 never revives into an occupied path: it points the member at the live tag instead. B2 moves to batch 3 with the heal, the only writer of a pointer that can loop; until then a loop is inert (F3: unresolved, nothing moved, nothing stamped) (design §2, §5, §8, E27) |
+| m2 | F4/I7 promise no live sub-tag under a dead tag; the settle leaves sub-tags under a deleted root | **ACCEPTED.** F4 and I7 are scoped to applications, plus sub-tags of a retired tag whose root is live (design §2, §11) |
+| m3 | The settle's place among the post-batch repairs is unspecified; the wing mend and the sample-library dedupe read unsettled rows wrongly | **ACCEPTED.** The settle runs first, before the Journal keeper, in the pull's apply and in a push chunk's pass (design §5, E28) |
+| m4 | Local revival roads (put back, restore, an undone untag) can leave a live application under a retired tag with no occasion | **ACCEPTED, by a `Sync/`-only occasion:** the push's pre-pass settles any such row in the outbox before a drain iteration; the window until the next round is recorded (design §5, E31) |
+| m5 | The settle and W2 disagree on where a dead application is filed | **ACCEPTED.** One filing everywhere: an application that dies because its class is deleted is re-filed to the deleted root with the root's stamp; a dedupe's loser keeps its `tag_id`; no settle write touches a tag's `updated_at` (design §4, §5) |
+| m6 | Three colour roads beyond the recorded window | **RECORDED for her, not built around** (design §5, the four costs; section 9 here). The ride is narrowed to a non-NULL colour. Each is outside what the randomized test asks (it skips a path with a clear or with two coloured copies), and each is the standing metadata rule or the absence of a pre-image, which this run does not redesign |
+| m7 | B1's provisional retirement can be pushed through an echo-skipped dirty rival | **ACCEPTED.** B1 fires only when the arriving dead row's `sync_version` is above the rival's local one; otherwise the ordinary fold runs (design §5, E32). B1's write is named as the one un-enqueued repair write, and SyncSpec §7 says so at closeout |
+| m8 | An old-history loss neither B1 nor the heal covers (a device offline since before an old fold, tombstone before survivor) | **RECORDED** on the heal's residual list (design §8). Same as today |
+| m9 | A rename racing a fold retires a tag whose name no longer collides | **RECORDED** (design §5, W5). The rename class is VX-391's and outside the randomized test; the overlay stays unconditional |
+| m10 | Marker 16 does not fence a main build cut before this run | **ACCEPTED as a checklist line; the marker stays 16 as her kickoff says.** Moving the undeployed event to 17 is put to her (section 9), not taken (design §3) |
+| m11 | The new plain column widens the E2EE disclosure | **ACCEPTED.** One line for the disclosure record, written into SyncSpec §12's entry at closeout and named to her (design §3; section 9) |
+| m12 | A fold replays no intake for living books | **HELD FOR HER** (a product call; section 9). Not built (design §7) |
+| m13 | SyncSpec lines contradicted without being named (§7's enqueue rule and orphan directions, §12's meaning-change rule, §3's cascade sentence, §9's ordering authority, the Journal keeper's doc) | **ACCEPTED.** Each is named in the design (§3, §5, §6) and is a closeout canon line; the drafts are batch 1b's last deliverable |
+| S1 | SUSPICION — the orphan repair's direction 1 still sweeps same-stamp rows for a landed retirement | **ACCEPTED.** The skip is explicit, keyed on the landed row's pointer (design §5, W3) |
+
+**The twelve under-specified places**, each now settled in the design: the settle's place and passes (§5) · the filing of a dead application and `updated_at` (§4, §5) · the resolver's three answers (§7) · B2's revival (§8) · the hold's cut, after EACH qualifying row (§6) · a re-parent writes `parent_id` only (§5) · local occasions (§5, the pre-pass); the undo of a delete whose parent was retired is VX-1323's (§12) · acting, validating and moving sites (§7) · an id handed in by an AI client is resolved, PROVISIONAL (§7) · intake replay, held (§7) · the heal's write (§8) · the Index's group choice, its file and its owner (§7).
+
+**What the read changed in the plan:** batch 1 is two implementer sessions of one unit — **1a** (the schema event, the resolver, the oracle's two new invariants, the keeper with the drain's order and hold) and **1b** (the pointer's write side to the bar). 1a's tree is the one session 3a of VX-1151 measured as "the prototype whole", so its randomized-test map has a known answer to be checked against: I3 green, I4 red on exactly 581, 862 and 921. B2 and the heal are one package in batch 3.
+
 ## 9. Held for her (the morning bundle — nothing here stops the run)
 
 1. **The cascade trigger gains one condition** (design D-3): a tag row that carries a fold pointer does not cascade to its applications. It is the one trigger change in the run, made so that "a retirement never takes anything with it" holds on every road by construction. PROVISIONAL until she has seen it; the alternative is in the design.
 2. **The pointer is a declared foreign key** (D-2), **a retired row stays tombstoned** (D-1), **applications and sub-tags move while rules are read through** (D-4), **the two colour rules** (D-5), **the by-name re-point kept for deletes** (D-6): each PROVISIONAL with its alternative in the design.
 3. The marker-16 artifact gains one column. Her deploy window keeps its shape; the checklist says what changed.
+4. **A question: move the undeployed server event to marker 17?** A main build cut after the lanes event and before this run speaks marker 16 without the new column; against the deployed mirror it fails its first pulled tag with an unknown-column error instead of the clean "update first" refusal. Kept at 16 as her kickoff says, with a checklist line (every syncing device carries a build from this run's merge or later before the deploy). Moving to 17 is one changed line in the artifact and one constant, and gives the clean refusal. Her call.
+5. **A question: should a fold make a living book catch up?** After a fold a book collecting by the surviving tag hears every new tagging, and a gathering shows every note at once; but the book never heard taggings made with the other copy before the two met. A catch-up would ring those notes at Arrivals. Not built; her option text for R-1186-2 can be read either way.
+6. **The colour's four recorded costs** (design §5): each is a rare race in which a colour she cleared comes back once, a clearing does not reach the survivor, or a carried colour wins over one she set the same moment on another device. None loses a colour she chose on the tag she kept.
+7. **One line for the encryption disclosure list:** the pointer tells the server that two of her tags once stood at the same place and name, without their names.
+8. **The heal is narrower than the sitting's one test** (design §8): four tests, all required, so that a tag she deleted and re-made is never healed; what they leave out is on the residual ticket.
