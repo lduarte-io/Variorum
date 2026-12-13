@@ -324,6 +324,21 @@ dec11 holds the stage between grants. REQUEST early (what, minutes, claim `vx-12
 
 **Your report** (`batch-1-look.md`): the grants; each launch and quit (pid, app path, zero instances before and after); per row the file(s), the exact gesture with its screen points, and the wall-clock second of each press or drop inside the recording so the orchestrator can find its frames; what was made in the dev store; anything that stopped you. No verdicts. Then release nothing yourself: your final message says DONE and the orchestrator releases the stage.
 
+### BATCH 1 — THE LOOK, THE RE-DRIVE (the same driver session; REQUEST 2 with dec11, about 12 minutes; THE LOOK's rules and the driver's brief above bind unchanged)
+
+Why: rows L1 and L2 pressed a long lane's "+", so the new note landed at the page's foot with no row under it on the page — the flash under a new note could not show. Her repro: "the "this week" gathering, a lane's "+" pressed while the lane was on screen", and what vanished was "only the content BELOW the note".
+
+**The setup, the same on both apps:** "this week" in the Outline, nothing open (press "collapse all" once if a note is open), the page scrolled so that a SHORT lane's heading stands near the page's top with at least four rows of the following lanes under its notes on the page — monday (two or three notes) with thursday's heading and cards under it is the lane to use; a click on a lane's name puts that lane at the page's top. Before each press the page is put back in exactly that place (the lane's name clicked again, or scrolled), a beat of 2.5 s, then the press. Capture one still of the place before the first press (`L1r-setup.png`).
+
+| Row | App | What is driven | File |
+|---|---|---|---|
+| L1′ | OLD | monday's own "+ new note" on its heading, three presses, the page put back before each, ONE recording | `L1r-old-lane-plus.mov` |
+| L2′ | FIXED | the same three presses at the same place | `L2r-fixed-lane-plus.mov` |
+| L2b | FIXED | one press in the other voice (Settings ▸ Appearance; `words-guard` before any capture that could include Settings; the voice restored afterwards, both voices named in the report) | `L2b-fixed-lane-plus-<voice>.mov` |
+| L6′ | FIXED, if minutes remain | one round trip of the lane drag with every press at the CENTRE of the card (read the card's frame from a still first): monday → under thursday's heading, then that same card back under monday's heading at once, ONE try each, recorded | `L6r-fixed-lane-drag.mov` |
+
+Each press grows monday by one note: after three presses on OLD, FIXED's monday is longer — keep at least four rows of the following lanes on the page under monday's notes, and say in the report how many notes monday held at each press. The report is appended to `notes/plans/vx-1232/batch-1-look.md` (a "RE-DRIVE" section, the same table: file, gesture with points, the second of each press inside the recording, the load at start and end), committed by path. No verdicts.
+
 ### BATCH 1 — THE LOOK, READ (2026-12-13; the look 04:11–04:30 under claim `vx-1232`, NOT quiet by dec11's call, load 6–30; driven by a fresh session, its report `notes/plans/vx-1232/batch-1-look.md`; the frames extracted and read by the orchestrator from the raw recordings in the ignored `App/Variorum/DerivedData/vx1232-b1-screens/`, every frame of each stretch, 1/60 s apart where the screen changed)
 
 | Row | What the frames show | Reading |
