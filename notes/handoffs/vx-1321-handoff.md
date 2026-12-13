@@ -13,14 +13,10 @@
    - VX-949, the restore runbook's lost-Mac advice: the draft is in `notes/plans/vx-1202-docs-and-comment-pass.md`, "VX-949 — held for her".
    - VX-1254, four places in the AI residuals note, and VX-1253's four tool descriptions: `notes/plans/vx-1202/drafts-for-her.md`.
    - Already agreed for VX-1253: the 90-day behaviour stays, and the two sentences take the draft's wording.
-5. **Written or landed without your read:**
-   - `notes/KnownFlakes.md`: the sentence on who adds a line to the list, and the place for a kept red log.
-   - The umbrella for the harness's next run (VX-1324), minted from your agreement that the run trails the wave.
-   - The fence lines between efforts in the kickoff messages below.
-   - One OverallModel sentence the docs pass landed under your "Fix all three, OverallModel too": §3's structural-undo paragraph now names the three operations that rewrite takes' text. Before and after: `notes/plans/vx-1202-docs-and-comment-pass.md`, "THE FABLE 5.2 LADDER CLOSES".
+5. **Read and agreed at the close** (your words: "ok that's fine on everything that you've said"): the harness's next-run umbrella (VX-1324), the fence lines between efforts in the kickoff messages below, the place for a kept red log, and the OverallModel §3 sentence the docs pass landed. One change, yours: a stage coordinator may add a line to `notes/KnownFlakes.md` provisionally and mints a ticket when it does.
 6. **Minted after the closeout, at your word:** VX-1329 (the docs words' run) · VX-1330 (a Variorum wiki at stargazing.tech, with the field guide made smaller; your design sitting first) · VX-1331 (the wing-delete confirm says nothing about the wing's Trash; passed to the running Wings session at your word, which chooses the sentence provisionally — you review it before 1.7 is released, in the session that releases it) · VX-1332 (the skills take what wave 1 settled about gates; under the harness's next run).
 7. **QUESTIONS #295 and #296 are answered in full.**
-8. **Disk:** 128 GiB free. `vx1233-evidence` (368 MB) is still kept; say the word and it goes.
+8. **Disk:** 128 GiB free. `vx1233-evidence` (368 MB) stays: it holds the only log of VX-1287's one failure, and goes when that ticket closes.
 
 ## Before 1.7 (read from the board, 2026-12-13)
 
