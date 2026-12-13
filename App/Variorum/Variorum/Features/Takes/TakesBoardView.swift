@@ -54,6 +54,12 @@ struct TakesBoardView: View {
     /// Reduce Motion: the arrival flash's discreet, unanimated variant, and
     /// the rail's engagement moving the column at once instead of gliding.
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    /// Whether this board had laid the note out in an EARLIER update: false
+    /// through the update that brings the note's first projection, true from
+    /// the one after it. The rail's engagement in that first update is the
+    /// board learning the note, so the column is drawn at its place there
+    /// (`TakesRailGlide.animation(reduceMotion:firstShowing:)`).
+    @State private var noteShownBefore = false
 
     private var tokens: VoiceTokens {
         themeStore?.tokens(for: scheme) ?? .fallback(for: scheme)
@@ -288,6 +294,12 @@ struct TakesBoardView: View {
         // (the fans query stays active-only), refreshed at projection
         // cadence — the WriteTakesPanel precedent.
         .task { await model.refreshArchived() }
+        // The note's first projection has been laid out once this runs (an
+        // action runs after the update that changed its value); a model handed
+        // in already loaded counts from its first appearance.
+        .onChange(of: model.loaded, initial: true) { _, loaded in
+            if loaded, !noteShownBefore { noteShownBefore = true }
+        }
         .onChange(of: model.projection) { _, _ in
             Task { await model.refreshArchived() }
             // 18l-c U7: a settle / arrival while the bar is open recounts
@@ -1005,8 +1017,9 @@ struct TakesBoardView: View {
     /// 3F, D2/AD-6): only while some fan is actually open — the at-rest
     /// page must never shift for an empty reserve. Follow-the-scroll keeps
     /// the measure stable whenever the post has any fan at all (blooms
-    /// come and go with scrolling; the prose must not wobble). Its change,
-    /// and nothing else, glides the column (`articleColumn`).
+    /// come and go with scrolling; the prose must not wobble). Its change on
+    /// a note the board already shows, and nothing else, glides the column
+    /// (`articleColumn`).
     private var railEngaged: Bool {
         guard model.projection.fanStyle == .marginGrid else { return false }
         // VX-170: under the `show ▾` filter the rail is engaged exactly while
@@ -1028,11 +1041,14 @@ struct TakesBoardView: View {
     /// **The measure's one layout road** for both readers that draw it — the
     /// header's control line and the article, whose rows carry the comment
     /// faces — so when the rail engages or lets go they glide together, and
-    /// under Reduce Motion they move at once (`TakesRailGlide`, R-982-8).
+    /// on the note's first showing or under Reduce Motion they move at once
+    /// (`TakesRailGlide`, R-982-8).
     private func articleColumn(part: String) -> TakesRailGlideColumn {
         TakesRailGlideColumn(
             measure: articleMeasure, engaged: railEngaged,
-            animation: TakesRailGlide.animation(reduceMotion: reduceMotion), part: part)
+            animation: TakesRailGlide.animation(
+                reduceMotion: reduceMotion, firstShowing: !noteShownBefore),
+            part: part)
     }
 
     /// The article cell's own breathing room around its pane (the washed

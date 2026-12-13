@@ -28,6 +28,12 @@
 //  - EVERY READER MOVES TOGETHER: the header's control line and the article
 //    both lay out the measure through ONE modifier (`TakesRailGlideColumn`),
 //    and the comment faces ride the article's rows.
+//  - A NOTE'S FIRST SHOWING never glides: before its first projection the
+//    board does not know the note's fan style, so the rail's "engagement" in
+//    the update that brings it is the board learning the note, not a move she
+//    sees — the column is drawn at its place. A glide there also moved the
+//    rows' reported frames while the entry landing aimed at them, and the
+//    landing spent its in-storm re-aims chasing it (A-1170-15).
 //  - Reduce Motion: no animation — the column moves at once.
 //
 
@@ -43,6 +49,15 @@ nonisolated enum TakesRailGlide {
     @MainActor
     static func animation(reduceMotion: Bool) -> Animation? {
         reduceMotion ? nil : PostDetailView.panelAnimation
+    }
+
+    /// **The glide's motion for an engagement change on the board**: none when
+    /// the change arrives with the note's FIRST showing (`firstShowing` — the
+    /// update that brings the board the note's first projection), and none
+    /// under Reduce Motion; otherwise the glide.
+    @MainActor
+    static func animation(reduceMotion: Bool, firstShowing: Bool) -> Animation? {
+        animation(reduceMotion: reduceMotion)
     }
 
     /// **How far the column is drawn from where it is laid out** — the leading
