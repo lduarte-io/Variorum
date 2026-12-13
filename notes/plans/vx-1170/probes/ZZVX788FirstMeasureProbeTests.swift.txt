@@ -1,0 +1,362 @@
+//
+//  ZZVX788FirstMeasureProbeTests.swift — VX-788's mounted measurement (VX-1170 unit 3).
+//  THROWAWAY: lives only in the ignored scratchpad, deleted after the window; its
+//  text is kept as notes/plans/vx-1170/probes/ZZVX788FirstMeasureProbeTests.swift.txt.
+//  Inert unless TEST_RUNNER_VX788_PROBE=1.
+//
+//  Every case mounts the REAL component in a titled window ordered in (the board
+//  suites' own rig) and samples it at every main run-loop pass after Core
+//  Animation's commit (unit 1's pass sampler): per pane, the frame height it was
+//  committed at; per board, the article's content height and the margin grid's
+//  measured-height writes. A pane is "off" at a pass when its committed height
+//  differs from the height it settles at by more than the publisher's 3-pt slack.
+//  SwiftUI's "Modifying state during view update" lines are counted between
+//  stderr markers (VX788MARK) by the leg's reader.
+//
+import AppKit
+import Dependencies
+import Foundation
+import GRDB
+import SwiftUI
+import Testing
+import VariorumCore
+@testable import Variorum
+
+@MainActor
+private final class ZZ788Sampler {
+    var passes = 0
+    var observer: CFRunLoopObserver?
+    var begin = Date()
+    var onPass: (@MainActor (Int, Int) -> Void)?
+
+    func start(_ onPass: @escaping @MainActor (Int, Int) -> Void) {
+        self.onPass = onPass
+        begin = Date()
+        observer = CFRunLoopObserverCreateWithHandler(
+            kCFAllocatorDefault, CFRunLoopActivity.beforeWaiting.rawValue | CFRunLoopActivity.exit.rawValue,
+            true, 2_100_000
+        ) { @Sendable [weak self] _, _ in
+            MainActor.assumeIsolated {
+                guard let self else { return }
+                self.passes += 1
+                self.onPass?(Int(Date().timeIntervalSince(self.begin) * 1000), self.passes)
+            }
+        }
+        CFRunLoopAddObserver(CFRunLoopGetMain(), observer, .commonModes)
+    }
+
+    func stop() {
+        if let observer { CFRunLoopRemoveObserver(CFRunLoopGetMain(), observer, .commonModes) }
+        observer = nil
+        onPass = nil
+    }
+}
+
+/// One pane's committed heights, pass by pass.
+@MainActor
+private final class ZZ788Track {
+    struct Pane { var role: String; var history: [(ms: Int, h: CGFloat)] = []; weak var view: PaneTextView? }
+    var panes: [ObjectIdentifier: Pane] = [:]
+    var realizedPerPass: [(ms: Int, n: Int)] = []
+    var content: [(ms: Int, h: CGFloat)] = []
+    var writes: [(ms: Int, n: Int)] = []
+    var firstPassMs: Int?
+
+    func note(ms: Int, root: NSView, content contentHeight: CGFloat?, writes w: Int?) {
+        let all = ZZ788Probe.panes(in: root)
+        if firstPassMs == nil, !all.isEmpty { firstPassMs = ms }
+        if realizedPerPass.last?.n != all.count { realizedPerPass.append((ms, all.count)) }
+        for pane in all {
+            let key = ObjectIdentifier(pane)
+            var entry = panes[key] ?? Pane(role: String(pane.identifier?.rawValue.split(separator: "|").first ?? "?"), view: pane)
+            let h = pane.frame.height
+            if entry.history.last.map({ abs($0.h - h) > 0.25 }) ?? true { entry.history.append((ms, h)) }
+            panes[key] = entry
+        }
+        if let contentHeight, content.last.map({ abs($0.h - contentHeight) > 0.25 }) ?? true {
+            content.append((ms, contentHeight))
+        }
+        if let w, writes.last?.n != w { writes.append((ms, w)) }
+    }
+
+    /// The report: per pane, its first committed height against the height it
+    /// settled at; per pass, how many panes were off.
+    func report(_ label: String) {
+        var seed = 0, firstOff = 0, offPanes = 0, lastChange = 0, distinct = 0, livingPanes = 0
+        var firstOffSamples: [String] = []
+        var settledOf: [ObjectIdentifier: CGFloat] = [:]
+        for (key, pane) in panes {
+            guard let first = pane.history.first, let last = pane.history.last else { continue }
+            let settled = pane.view.map { max(PaneMeasurement.height(of: $0), 24) } ?? last.h
+            settledOf[key] = last.h
+            if pane.view != nil { livingPanes += 1 }
+            if abs(first.h - 24) < 0.25 { seed += 1 }
+            if abs(first.h - last.h) > PanePublisher.convergenceSlack {
+                firstOff += 1
+                if firstOffSamples.count < 6 {
+                    firstOffSamples.append("\(pane.role) " + pane.history.prefix(5).map { "\($0.ms):\(Int($0.h))" }.joined(separator: "→")
+                        + " settled=\(Int(settled))")
+                }
+            }
+            if pane.history.contains(where: { abs($0.h - last.h) > PanePublisher.convergenceSlack }) { offPanes += 1 }
+            lastChange = max(lastChange, last.ms)
+            distinct += pane.history.count
+        }
+        // Passes at which at least one pane stood off its settled height.
+        var offAt: [Int: Int] = [:]
+        for (key, pane) in panes {
+            guard let settled = settledOf[key] else { continue }
+            for (i, step) in pane.history.enumerated() where abs(step.h - settled) > PanePublisher.convergenceSlack {
+                let until = i + 1 < pane.history.count ? pane.history[i + 1].ms : step.ms
+                offAt[step.ms, default: 0] += 1
+                _ = until
+            }
+        }
+        let layoutPasses = panes.values.compactMap(\.view).map { $0.widthPassesRun + $0.sameWidthPassesRun }
+        print("VX788|\(label)|SUMMARY panesEverRealized=\(panes.count) living=\(livingPanes) firstPassMs=\(firstPassMs ?? -1) "
+              + "bornAtSeed24=\(seed) firstCommittedOff=\(firstOff) everOff=\(offPanes) lastHeightChangeMs=\(lastChange) "
+              + "heightSteps=\(distinct) paneLayoutPasses=\(layoutPasses.reduce(0, +)) (per pane \(layoutPasses.isEmpty ? 0 : layoutPasses.reduce(0, +) / layoutPasses.count))")
+        print("VX788|\(label)|REALIZED " + realizedPerPass.prefix(12).map { "\($0.ms):\($0.n)" }.joined(separator: " "))
+        print("VX788|\(label)|CONTENT " + content.prefix(24).map { "\($0.ms):\(Int($0.h))" }.joined(separator: " "))
+        if !writes.isEmpty { print("VX788|\(label)|WRITES " + writes.prefix(24).map { "\($0.ms):\($0.n)" }.joined(separator: " ")) }
+        print("VX788|\(label)|OFFPASSES " + offAt.keys.sorted().prefix(20).map { "\($0):\(offAt[$0]!)" }.joined(separator: " "))
+        for s in firstOffSamples { print("VX788|\(label)|PANE \(s)") }
+    }
+}
+
+@MainActor
+@Suite("ZZ VX-788 probe — the fresh pane's first measure, mounted", .serialized, .leftWindowsLetGo,
+       .enabled(if: ProcessInfo.processInfo.environment["VX788_PROBE"] == "1"))
+struct ZZVX788Probe {
+
+    enum Voice: String, CaseIterable, Sendable { case terminal, study }
+
+    static func panes(in view: NSView) -> [PaneTextView] {
+        var found: [PaneTextView] = []
+        if let pane = view as? PaneTextView { found.append(pane) }
+        for sub in view.subviews { found.append(contentsOf: panes(in: sub)) }
+        return found
+    }
+
+    private func mark(_ s: String) {
+        FileHandle.standardError.write("VX788MARK \(s)\n".data(using: .utf8)!)
+    }
+
+    private func pump(_ seconds: TimeInterval = 0.02) {
+        RunLoop.main.run(until: Date().addingTimeInterval(seconds))
+    }
+
+    private func turn(_ window: NSWindow, _ hosting: NSView) async {
+        hosting.layoutSubtreeIfNeeded()
+        window.layoutIfNeeded()
+        window.displayIfNeeded()
+        pump()
+        await Task.yield()
+        try? await Task.sleep(for: .milliseconds(20))
+    }
+
+    private func outermostScroll(_ root: NSView) -> NSScrollView? {
+        guard let pane = Self.panes(in: root).first else { return nil }
+        var outermost: NSScrollView?
+        var current: NSView? = pane.superview
+        while let node = current, node != root {
+            if let scroll = node as? NSScrollView { outermost = scroll }
+            current = node.superview
+        }
+        return outermost
+    }
+
+    private func withVoice<T>(_ voice: Voice, _ body: () async throws -> T) async rethrows -> T {
+        let saved = EditorTypography.current
+        let adopted = EditorTypography.isAdopted
+        EditorTypography.current = EditorTypography.resolve(
+            voice: voice == .terminal ? .terminal : .study, inlineComments: false)
+        EditorTypography.isAdopted = false
+        defer { EditorTypography.current = saved; EditorTypography.isAdopted = adopted }
+        return try await body()
+    }
+
+    private func world<T>(seed: UInt64, _ body: @MainActor (AppSession, AppDatabase) async throws -> T) async throws -> T {
+        let db = try AppDatabase.inMemory()
+        let start = Date(timeIntervalSince1970: 1_782_864_000)
+        let tick = LockIsolated(0)
+        return try await withDependencies {
+            $0.database = db
+            $0.uuid = .incrementing
+            $0.date = DateGenerator {
+                let seconds = tick.withValue { value -> Int in defer { value += 1 }; return value }
+                return start.addingTimeInterval(Double(seconds))
+            }
+            $0.withRandomNumberGenerator = WithRandomNumberGenerator(SeededGenerator(seed: seed))
+        } operation: { @MainActor in
+            try await body(AppSession(database: db), db)
+        }
+    }
+
+    private static let words = "the river carried her letters past the mill and into the town where nobody read them twice and the evening came down slowly over every roof"
+        .split(separator: " ").map(String.init)
+    private static func prose(_ n: Int, seed: Int) -> String {
+        (0..<n).map { words[($0 * 7 + seed) % words.count] }.joined(separator: " ") + "."
+    }
+
+    /// A sampled mount: the mount itself at t=0, then about `seconds` of passes.
+    private func sampled(
+        _ label: String, window: NSWindow, hosting: NSView, seconds: Double,
+        contentOf: (@MainActor () -> CGFloat?)? = nil, writes: (@MainActor () -> Int)? = nil,
+        act: () -> Void
+    ) async -> ZZ788Track {
+        let track = ZZ788Track()
+        let sampler = ZZ788Sampler()
+        sampler.start { ms, _ in track.note(ms: ms, root: hosting, content: contentOf?(), writes: writes?()) }
+        mark("\(label) begin")
+        act()
+        let deadline = Date().addingTimeInterval(seconds)
+        while Date() < deadline { await turn(window, hosting) }
+        mark("\(label) end")
+        sampler.stop()
+        track.report(label)
+        return track
+    }
+
+    private func window(_ w: CGFloat, _ h: CGFloat) -> NSWindow {
+        let window = NSWindow(contentRect: NSRect(x: 60, y: 60, width: w, height: h),
+                              styleMask: [.titled], backing: .buffered, defer: false)
+        window.isReleasedWhenClosed = false
+        return window
+    }
+
+    private func close(_ window: NSWindow) {
+        window.contentView = nil
+        window.orderOut(nil)
+        window.close()
+    }
+
+    // MARK: - S1: a bare pane
+
+    @Test(arguments: Voice.allCases)
+    func s1BarePane(_ voice: Voice) async throws {
+        await HostLaunchSettle.wait()
+        print("VX788|HOST active=\(NSApp.isActive) windows=\(NSApp.windows.count)")
+        try await withVoice(voice) {
+            for (name, text) in [("wrap2", Self.prose(60, seed: 0) + "\n" + Self.prose(40, seed: 5)),
+                                 ("short", "Hello world."), ("empty", "")] {
+                for live in [false, true] {
+                    let label = "S1-\(voice.rawValue)-\(name)-\(live ? "live" : "read")"
+                    let win = window(460, 700)
+                    let hosting = NSHostingView(rootView: AnyView(EmptyView()))
+                    hosting.frame = NSRect(x: 0, y: 0, width: 460, height: 700)
+                    win.contentView = hosting
+                    win.makeKeyAndOrderFront(nil)
+                    await turn(win, hosting)
+                    _ = await sampled(label, window: win, hosting: hosting, seconds: 0.5) {
+                        hosting.rootView = AnyView(VStack {
+                            PaneSurfaceView(text: text, isLive: live).frame(width: 400)
+                            Spacer()
+                        })
+                    }
+                    close(win)
+                }
+            }
+        }
+    }
+
+    // MARK: - S2/S3: the Takes board, stack and margin grid, fans open
+
+    enum Board: String, CaseIterable, Sendable { case stack, marginGrid }
+
+    @Test(arguments: [Board.stack, .marginGrid], Voice.allCases)
+    func s2TakesBoardMount(_ board: Board, _ voice: Voice) async throws {
+        await HostLaunchSettle.wait()
+        let std = UserDefaults.standard
+        let savedRows = std.object(forKey: "takesGridRows"), savedCols = std.object(forKey: "takesGridCols")
+        std.set(2, forKey: "takesGridRows"); std.set(1, forKey: "takesGridCols")
+        defer {
+            if let savedRows { std.set(savedRows, forKey: "takesGridRows") } else { std.removeObject(forKey: "takesGridRows") }
+            if let savedCols { std.set(savedCols, forKey: "takesGridCols") } else { std.removeObject(forKey: "takesGridCols") }
+        }
+        try await withVoice(voice) {
+            try await world(seed: 788) { session, db in
+                let ops = session.operations
+                let post = try ops.createPost(title: "vx788 board")
+                for i in 0..<40 {
+                    let minted = try ops.newBlock(in: post.id, text: Self.prose(20 + (i * 37) % 110, seed: i))
+                    if i % 3 == 1 {
+                        let take = try ops.branchVariant(minted.block.id, from: minted.variant.id)
+                        try ops.autosave(take.id, text: Self.prose(30 + (i * 11) % 80, seed: i + 7), charDelta: 9)
+                    }
+                }
+                try ops.setFanStyle(board == .stack ? .stack : .marginGrid)
+                let suite = "ZZVX788.\(UUID().uuidString)"
+                let defaults = UserDefaults(suiteName: suite)!
+                defer { defaults.removePersistentDomain(forName: suite) }
+                let model = TakesViewModel(session: session, postID: post.id, defaults: defaults)
+                model.adopt(try await db.read { try Queries.takesProjection($0, post: post.id) })
+                model.expandAllFans()
+                defer { model.teardown() }
+                let win = window(1100, 700)
+                let hosting = NSHostingView(rootView: AnyView(EmptyView()))
+                hosting.frame = NSRect(x: 0, y: 0, width: 1100, height: 700)
+                win.contentView = hosting
+                win.makeKeyAndOrderFront(nil)
+                await turn(win, hosting)
+                let label = "S2-\(board.rawValue)-\(voice.rawValue)"
+                _ = await sampled(label, window: win, hosting: hosting, seconds: 1.5,
+                                  contentOf: { [weak hosting] in
+                                      hosting.flatMap { self.outermostScroll($0)?.documentView?.frame.height }
+                                  },
+                                  writes: { model.measuredHeightWrites }) {
+                    hosting.rootView = AnyView(TakesBoardView(session: session, postID: post.id, model: model))
+                }
+                close(win)
+            }
+        }
+    }
+
+    // MARK: - S4/S5: Compare — a same-order mount, and VX-787's re-ordered pair under the order toggle
+
+    @Test(arguments: Voice.allCases)
+    func s4CompareMountAndReorderedToggle(_ voice: Voice) async throws {
+        await HostLaunchSettle.wait()
+        try await withVoice(voice) {
+            for reordered in [false, true] {
+                try await world(seed: 787) { session, db in
+                    let ops = session.operations
+                    let anchor = try ops.createPost(title: "the draft")
+                    for i in 0..<8 { _ = try ops.newBlock(in: anchor.id, text: Self.prose(12 + (i * 29) % 70, seed: i), at: .end) }
+                    let twin = try ops.duplicateAsVersion(anchor.id)
+                    if reordered {
+                        let blocks = try await db.read { try Queries.renderPost($0, containerID: twin.post.id).map(\.blockID) }
+                        try ops.reorder(blocks[1], to: .end)
+                        try ops.reorder(blocks[4], to: .start)
+                    }
+                    let model = CompareViewModel(session: session, anchorPostID: anchor.id)
+                    model.setPeer(slotID: model.peerSlots[0].id, postID: twin.post.id)
+                    let peers = model.peerSlots.compactMap(\.postID)
+                    model.adopt(try await db.read { try CompareViewModel.read($0, anchor: anchor.id, peers: peers) })
+                    let win = window(1100, 760)
+                    let hosting = NSHostingView(rootView: AnyView(EmptyView()))
+                    hosting.frame = NSRect(x: 0, y: 0, width: 1100, height: 760)
+                    win.contentView = hosting
+                    win.makeKeyAndOrderFront(nil)
+                    await turn(win, hosting)
+                    let tag = "\(voice.rawValue)-\(reordered ? "reordered" : "sameOrder")"
+                    _ = await sampled("S4-mount-\(tag)", window: win, hosting: hosting, seconds: 1.0) {
+                        hosting.rootView = AnyView(
+                            CompareBoardView(session: session, postID: anchor.id, model: model)
+                                .environment(ThemeStore(session: session)))
+                    }
+                    for (step, on) in [("off", false), ("on", true)] {
+                        let before = Set(Self.panes(in: hosting).map(ObjectIdentifier.init))
+                        let track = await sampled("S5-toggle\(step)-\(tag)", window: win, hosting: hosting, seconds: 0.8) {
+                            model.followAnchorOrder = on
+                        }
+                        let after = Set(Self.panes(in: hosting).map(ObjectIdentifier.init))
+                        print("VX788|S5-toggle\(step)-\(tag)|REMADE panesBefore=\(before.count) panesAfter=\(after.count) "
+                              + "kept=\(before.intersection(after).count) new=\(after.subtracting(before).count) tracked=\(track.panes.count)")
+                    }
+                    close(win)
+                }
+            }
+        }
+    }
+}
