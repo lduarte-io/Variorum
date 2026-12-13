@@ -180,7 +180,7 @@ extension LibraryCatalogModel {
             }
             await refresh()
             if let line = LibraryCopy.bulkTagged(
-                tagged: turns.count - outcome.refused, of: postIDs.count, path: path,
+                tagged: turns.count - outcome.refused, of: plan.notes, path: path,
                 wingsWithout: plan.wingsWithout,
                 refusal: outcome.lastRefusal.map(TagsViewModel.message)) {
                 report(line)
@@ -235,15 +235,22 @@ nonisolated struct BulkTagPlan: Sendable {
     var turns: [Turn] = []
     /// The names of the picked notes' wings that have no tag of the path.
     var wingsWithout: [String] = []
+    /// The picked notes still live — what the act's line counts "of".
+    var notes = 0
 
     /// One read, ∝ the pick and its wings' vocabularies. A note gone since the
-    /// pick takes no turn.
+    /// pick (deleted, or no longer in the store) takes no turn and is not
+    /// counted.
     static func read(_ db: Database, path: String, postIDs: [String], home: String) throws -> BulkTagPlan {
         var plan = BulkTagPlan()
         var tagOf: [String: String?] = [:]
         var without: [String] = []
         for postID in postIDs {
-            guard let wing = try Queries.effectiveWing(db, ofPost: postID) else { continue }
+            guard try Bool.fetchOne(
+                    db, sql: "SELECT deleted_at IS NULL FROM container WHERE id = ?", arguments: [postID]) == true,
+                  let wing = try Queries.effectiveWing(db, ofPost: postID)
+            else { continue }
+            plan.notes += 1
             if tagOf[wing] == nil {
                 tagOf[wing] = .some(try Queries.allTags(db, wingID: wing).first { $0.path == path }?.id)
             }

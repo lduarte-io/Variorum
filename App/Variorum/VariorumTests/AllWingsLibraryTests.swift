@@ -9,8 +9,8 @@
 //  switch and never on the cross-wing follow, and falls back with one wing;
 //  the band's chip reads "in: all wings"; the masthead's old line is gone.
 //  FEATURE pins — a new scope, no red-on-old — except the two single-row
-//  fixes of the inventory (`notes/plans/vx-1086/batch-3-record.md` §2a) and
-//  the one-wing fallback:
+//  fixes of the inventory (`notes/plans/vx-1086/batch-3-record.md` §2a), the
+//  one-wing fallback and the bulk Tag line's count:
 //
 //  RED ON OLD, by behavioural revert (one each, never combined):
 //  - R7, `aRowsTagSuggestionsAreItsOwnWings` — make
@@ -23,7 +23,10 @@
 //    `WingsModel.destinations`, pinned by `WingDestinationsDeadWingTests`);
 //  - `oneWingFallsBackToTheStandingWing` — drop `wings.onlyHomeLeft = …` from
 //    `RootView.wireAllWings`: a wing made after the last other one went,
-//    with no Library read between, brings the All Wings pick back.
+//    with no Library read between, brings the All Wings pick back;
+//  - `theBulkTagLineCountsOnlyTheNotesStillLive` — in `applyTagPath`,
+//    `of: plan.notes` → `of: postIDs.count`: a note deleted since the pick is
+//    counted "of".
 //
 
 import AppKit
@@ -254,6 +257,22 @@ struct AllWingsLibraryTests {
             let atticTags = try await session.database.read { try Queries.allTags($0, wingID: w.attic) }
             #expect(!atticTags.contains { $0.path == "essays" }, "nothing is minted")
             #expect(model.lastError == "Tagged 2 of 3 notes. Attic has no tag \u{201C}essays\u{201D}.")
+        }
+    }
+
+    /// The act's line counts the picked notes still live: a note deleted
+    /// since the pick takes no turn and is not counted "of".
+    /// RED ON OLD — its one revert: in `applyTagPath`, `of: plan.notes` →
+    /// `of: postIDs.count` (the line reads "of 3").
+    @Test func theBulkTagLineCountsOnlyTheNotesStillLive() async throws {
+        try await withLibrary { session, _, model, w in
+            let ops = session.operations
+            let gone = try ops.createPost(title: "gone since the pick").id
+            model.showAllWings()
+            await model.search()
+            try ops.deleteContainer(gone)
+            await model.applyTagPath("essays", to: [w.home1, w.studio1, gone])
+            #expect(model.lastError == "Tagged 1 of 2 notes. Studio has no tag \u{201C}essays\u{201D}.")
         }
     }
 
