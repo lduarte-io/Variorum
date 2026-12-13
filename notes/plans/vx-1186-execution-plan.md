@@ -557,11 +557,11 @@ The implementer's record is accepted. Checked, not trusted: the tree clean at `8
 
 #### BATCH 1c RECORD
 
-**NOT DONE (first, by contract): deliverable 5 (the whole core package) is PENDING; deliverable 6 is not owed.**
+**NOT DONE (first, by contract): deliverable 5's last piece — `PurgeSweepTeardownTests` alone — waits for the coordinator's QUIET to lift (PENDING); deliverable 6 is not owed.**
 
 *The implementer's working record (`opus-implementer`, xhigh). Opened before any code. No QUIET window was on at hand-off.*
 
-**LIVE STATUS** (no revert is in flight; no run is in flight. A QUIET window ran 07:42–08:17; deliverable 4 was typed under it and run after it lifted.)
+**LIVE STATUS** (no revert is in flight; no run is in flight. A QUIET window ran 07:42–08:17; deliverable 4 was typed under it and run after it lifted. **QUIET is ON again from 08:26 (about 28 minutes):** the whole-core run already in flight ran to its end; the teardown suite alone waits for the lift.)
 
 | # | Deliverable | Status |
 |---|---|---|
@@ -570,7 +570,7 @@ The implementer's record is accepted. Checked, not trusted: the tree clean at `8
 | 2 | AR-3: the VX-1334 pins in their own file (the tag-colour road; the confirm pin for a note's title), held as known issues naming VX-1334 | DONE (this commit) — both RED on the tree as it stands (the confirm pin RED: the road is general); held, "2 tests … passed … with 8 known issues" |
 | 3 | AR-2: I5's exclusion in the oracle, its ORACLE doc, its coverage count; teeth shown with rule 1 reverted | DONE (`3cb559e9b`; the teeth recorded at this commit) — the default run green, 0 set aside; batch 1b's 14 red seeds green, 15 set aside; with rule 1 reverted I5 RED on seed 4 (default) and on 64 of 1,000 seeds, restored |
 | 4 | THE BAR: default seeds, then 1–1000, every invariant green, no `withKnownIssue` in the file | **MET** (`272ea7182`, run at this commit) — the default run and seeds 1–1000 green on every invariant, no known issue, no `withKnownIssue` in the file; 0 and 54 colour acts set aside |
-| 5 | The whole core package | PENDING |
+| 5 | The whole core package | IN-PROGRESS — the package minus the teardown suite DONE (on `aa1b3a840`): 4,614 core tests / 642 suites green with 19 known issues, every one expected; MCP 925 / 159 green. PENDING: `PurgeSweepTeardownTests` alone, after QUIET lifts |
 | 6 | `build-for-testing` for both apps, only if a `Sources/` line beyond deliverable 1 changed since `88a127cbf` | NOT OWED (checked by `git diff 88a127cbf --stat -- Sources/`: only `Sync/Merge.swift`, `Sync/Repairs.swift`, `Sync/TagFold.swift`, all deliverable 1's hunks) — re-checked at the close |
 
 ##### Deliverable 1 — AR-5, as built
@@ -608,6 +608,18 @@ The implementer's record is accepted. Checked, not trusted: the tree clean at `8
 - **The file** (typed under QUIET; built and run after it lifts): the last `withKnownIssue` in `TagPathFoldSoakTests.swift` (the held-red block for I3, I4, I6, I7) is gone with the empty `TagFoldSoakRun.knownRed` map it served and the report's `excluding:` parameter; every invariant — the thrown step, I1–I7 — is one plain `#expect(reds.isGreen(…))`. The doc says what is true: green on every invariant and every seed asked, no red held, a red on any invariant and any seed fails (and "the record traces every red it found", not "holds"). Nothing in the generator or the oracle changed for this.
 - **The default run** (27 seeds): **"Test run with 1 test in 1 suite passed after 3.810 seconds."** — every invariant green, no known issue. `tag.path fold soak over 27 seed(s): a step threw green · I1 … green · I2 … green · I3 … green · I4 … green · I5 the colour green · I6 … green · I7 … green`; **coverage: folds 32 · stranding splits 34 · delete-then-remints 22 · rejects 17 · asked I3 49 · I4 41 · I5 10 · I6 28 · I7 27 · colour acts set aside 0.** `grep -c withKnownIssue` on the file: 0.
 - **Seeds 1–1000** (`TAG_FOLD_SOAK_SEEDS=1-1000`): **"Test run with 1 test in 1 suite passed after 183.313 seconds."** — `tag.path fold soak over 1000 seed(s)`: every invariant green on every seed, the thrown step and I1–I7. **coverage: folds 1272 · stranding splits 1278 · delete-then-remints 708 · rejects 380 · asked I3 1742 · I4 1704 · I5 402 · I6 1135 · I7 1000 · colour acts set aside 54.** No red seed, so nothing to trace and no widening of the exclusion. (Batch 1b's run asked I5 418 times; 402 now — paths whose only colour acts were set aside are no longer asked, and deliverable 1's ride changed a few weaves: rejects 375 → 380, stranding splits 1,275 → 1,278.)
+
+##### Deliverable 5 — the whole core package
+
+On `aa1b3a840` (`SWT_EXPERIMENTAL_MAXIMUM_PARALLELIZATION_WIDTH=24 swift test --skip PurgeSweepTeardownTests`, then that suite alone — the earlier closes' shape): `VariorumMCPTests` **"Test run with 925 tests in 159 suites passed after 43.762 seconds."**; `VariorumCoreTests` **"Test run with 4614 tests in 642 suites passed after 244.857 seconds with 19 known issues."**, exit 0. The 19 known issues, by test — every one expected by the brief:
+- `theGuardBitesOnALockOffTheVaultsDescriptorAndAStaleCopy` (4) and `theResidualCastleAlwaysAskWithOnlyAPassphraseAtTheLobbyHealsAtTheWords` (1) — the baseline's Castle pair;
+- `TagPathFoldTermsTests.termsNamingTheRetiredDuplicateReachNothingAfterTheFold` (6) — batch 2's;
+- `LostReplyChangeTests.aColourLaidOnATagWhoseUploadReplyWasLostSurvivesTheNextSync` (4) and `aTitleSetOnANoteWhoseUploadReplyWasLostSurvivesTheNextSync` (4) — VX-1334's, this batch's (deliverable 2).
+Against batch 1b's count (4,609 / 641, 11 known issues): +5 tests (the four AR-5 pin cases and nothing else new in the core target but the VX-1334 suite's two — `herDeleteOfTheRivalLeavesTheNewerTagWithNoColourOfIt` counts once, as Swift Testing counts a parameterized test), +1 suite (`LostReplyChangeTests`), +8 known issues (VX-1334's). The randomized test runs in the package on its default seeds, green with no known issue. `PurgeSweepTeardownTests` alone: **PENDING** — QUIET came on as the run above was in flight.
+
+##### Deliverable 6 — the app test builds
+
+**Not owed.** `git diff 88a127cbf --stat -- Sources/` names three files, all deliverable 1's hunks: `Sync/Merge.swift` (the ride's provisional clause), `Sync/Repairs.swift` (`TouchedRows.provisionalTagIDs`, B1's insert and its comment), `Sync/TagFold.swift` (the colour rules' skip and its doc). No other `Sources/` line changed. (Batch 1b's hosted suites OWED list stands as written under its record; this batch adds no hosted type to it — the three hunks run on the same pull and push roads those suites already drive.)
 
 ## 9. Held for her (the morning bundle — nothing here stops the run)
 
