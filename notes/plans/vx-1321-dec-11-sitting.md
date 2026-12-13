@@ -13,11 +13,11 @@
 - **The bugs she meets in the app are in this wave** (R-1321-3): VX-1258 first in the polish round; VX-1293 and VX-953 in Takes & Compare.
 - **The 90-day rule's behaviour stays; its two sentences are corrected** (R-1321-2; VX-1253).
 - **The gate's written list exists:** `notes/KnownFlakes.md` (VX-1311), named in the three skills. Its sentence on who adds a line, and its place for a kept red log, are this session's wording, PROVISIONAL until she has read them.
-- **Her answers to QUESTIONS #295 and #296** are their addenda; #296 (b) and (f) were never put to her and stay open.
+- **Her answers to QUESTIONS #295 and #296** are their addenda, both entries answered in full.
 
 **The handoff, with every kickoff message as pasted:** `notes/handoffs/vx-1321-handoff.md`.
 
-**Open, all hers.** Her read of the words for VX-949, VX-1254 and VX-1253's four tool descriptions; #296 (b) and (f); `vx1233-evidence`.
+**Open, all hers.** Her read of the words for VX-949, VX-1254 and VX-1253's four tool descriptions, which the run VX-1329 brings to her; `vx1233-evidence`.
 
 ## SITTING RECORD (her words verbatim)
 
@@ -71,6 +71,12 @@ Its record is its own file, `notes/plans/vx-1186/design-sitting.md`: four rounds
 - Canon: no line changed. `Tools/canon-size`: 129,366 / 150,000. The three skills gained one pointer line each, naming `notes/KnownFlakes.md`.
 - MOBILE PARITY: nothing mobile-visible; the tag-delete build owes the phone a line when it builds (R-1186-7).
 - Rulings reconciled: every ruling here is a ticket, a line in a kickoff message, or the design sitting's record; none was built.
+
+### After the closeout (2026-12-13, in chat; her words verbatim)
+
+- **R-1321-6 — a run ticket for the docs pass's held words.** "yeah you can mint a ticket for an orchestrator to do the docs pass - I'm going to have a more extensive docs effort soon in any case." → VX-1329 (under VX-1202; holds VX-949, VX-1253, VX-1254; not started).
+- **R-1321-7 — a ticket for a wiki.** "I'm going to paste you a bit of a chat I had with a different session because I want a ticket minted for switching many things over to a stargazing.tech wiki." → VX-1330, carrying her words from that chat and that session's shape as a proposal, nothing ruled. On the wording fix that session had offered for the wing-delete confirm: "that session didn't file it - you can go ahead and file it." → VX-1331, under the Wings umbrella (VX-1086), with what `deleteWing` does to the wing's Trash traced first; its sentence is a draft for her.
+- **QUESTIONS #296 (b) and (f), answered.** She had not followed either as first worded: "i don't know what "place a file" its own subagent was refused means. i also don't know what its "before" line is about." Told in plain words, then: "that's fine for an orchestrator to save the file that its helper coudln't save. agree with the line you'd hold. the "before" is fine - it was more of an overall test speedup effort, not a huge issue." The line, as offered: it never becomes a way around a rule about what may be written or where.
 
 ## Corrections to what the handoffs said
 
