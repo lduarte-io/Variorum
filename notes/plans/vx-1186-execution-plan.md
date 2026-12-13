@@ -561,7 +561,7 @@ The implementer's record is accepted. Checked, not trusted: the tree clean at `8
 
 *The implementer's working record (`opus-implementer`, xhigh). Opened before any code. No QUIET window was on at hand-off.*
 
-**LIVE STATUS** (no revert is in flight; no run is in flight)
+**LIVE STATUS** (**REVERTS IN FLIGHT from `53889b660`:** (a) `Sources/VariorumCore/Sync/Repairs.swift`, `TagFold.swift` and `Merge.swift` restored to their text at `ab08de453` — deliverable 1's three hunks out, its tests in; then (b) `Merge.swift` alone at `ab08de453` — the ride out, the skip in. Each restored by `git restore --staged --worktree` and checked by `git diff`; if this line still stands, run `git diff -- Sources/` and restore.)
 
 | # | Deliverable | Status |
 |---|---|---|
