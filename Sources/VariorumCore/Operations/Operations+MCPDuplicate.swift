@@ -107,7 +107,7 @@ extension Operations {
             try guardian?(db)
             let copy = try duplicateAsVersionBody(db, postID, tags: tags, filing: filing)
             let applied = tags == .applied ? try liveTagIDs(db, of: postID, inWing: copy.post.wingId) : []
-            let outflow = try filing.map { try liveReading(db, $0.bookID).autoTagIDs } ?? []
+            let outflow = try filing.map { try Queries.tagIDsReadThroughFolds(db, liveReading(db, $0.bookID).autoTagIDs) } ?? []
             let worn = try mintedNoteTags(db, postID: copy.post.id, header: applied, outflow: outflow)
             let seated = try String.fetchAll(
                 db,

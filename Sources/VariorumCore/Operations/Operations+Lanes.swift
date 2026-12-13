@@ -190,7 +190,7 @@ extension Operations {
         }
 
         // Step 4's belt, by the store's own predicate: where the note files now.
-        let lanes = GatheringLanes.decode(reading.lanes)
+        let lanes = try Queries.storedLanes(db, reading.lanes)
         var stars = Queries.StarContext()
         let starred = try stars.ids(db, for: .or(lanes.map(\.rule)))
         let filed = GatheringLanes.assignment(matches: try lanes.map {

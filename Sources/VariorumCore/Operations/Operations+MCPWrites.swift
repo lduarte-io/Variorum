@@ -668,7 +668,7 @@ extension Operations {
                 }
                 wing = try Queries.wingIsLive(db, id: book.wingId) ? book.wingId : ""
                 bookID = id
-                outflow = book.autoTagIDs
+                outflow = try Queries.tagIDsReadThroughFolds(db, book.autoTagIDs)
             case .wing(let id):
                 // A wing holds no chapters: a section here names none.
                 if let sectionID { throw OperationError.sectionNotFound(id: sectionID) }
@@ -691,7 +691,7 @@ extension Operations {
                 case .blocked(let blocker):
                     throw OperationError.smartFilterUnsatisfiable(readingID: id, reason: blocker.reason)
                 case .plan(let plan):
-                    gathering = (reading, RuleGrammar.decode(reading.querySpec), plan)
+                    gathering = (reading, try Queries.ruleReadThroughFolds(db, RuleGrammar.decode(reading.querySpec)), plan)
                 }
                 wing = try Queries.wingIsLive(db, id: reading.wingId) ? reading.wingId : ""
                 outflow = gathering?.plan.tagIDs ?? []
@@ -1071,7 +1071,7 @@ extension Operations {
                 membership.sectionId = sectionID
                 try membership.update(db)
             }
-            let outflow = try liveReading(db, bookID).autoTagIDs
+            let outflow = try Queries.tagIDsReadThroughFolds(db, liveReading(db, bookID).autoTagIDs)
             let worn = try mintedNoteTags(db, postID: postID, header: own, outflow: outflow)
             return (membership, prior, worn)
         }

@@ -91,6 +91,14 @@ extension Queries {
         return roots
     }
 
+    /// **One stored id as every site reads it**: its live root where its class
+    /// resolves live, else the id as stored (a dead id stays dead). One
+    /// resolution — ∝ the chain.
+    public static func tagIDReadThroughFolds(_ db: Database, _ id: String) throws -> String {
+        guard !id.isEmpty else { return id }
+        return try resolveTag(db, id: id).liveRootID ?? id
+    }
+
     /// **A rule with every tag term read through its fold class** — the one
     /// call every site that evaluates a stored rule makes before it compiles
     /// or walks it. Each term whose id resolves LIVE names the root; every

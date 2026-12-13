@@ -720,12 +720,17 @@ extension Queries {
             for id in ids where seen.insert(id).inserted { referenced.append(id) }
         }
         guard !referenced.isEmpty else { return [] }
-        let json = String(decoding: try JSONEncoder().encode(referenced), as: UTF8.self)
+        // A referenced copy a sync fold retired reads as its survivor's path,
+        // keyed by the id the reading stores (design §7).
+        let roots = try liveRootIDs(db, ids: referenced)
+        let json = String(decoding: try JSONEncoder().encode(referenced.map { roots[$0] ?? $0 }), as: UTF8.self)
         let pathsStatement = SearchComposer.tagPaths(idsJSON: json, wingID: scope.wingID, environment: environment)
-        var paths: [String: String] = [:]
+        var byRead: [String: String] = [:]
         for row in try Row.fetchAll(db, sql: pathsStatement.sql, arguments: arguments(pathsStatement.arguments)) {
-            paths[row["id"]] = row["path"]
+            byRead[row["id"]] = row["path"]
         }
+        var paths: [String: String] = [:]
+        for id in referenced { if let path = byRead[roots[id] ?? id] { paths[id] = path } }
         return SearchTagAssociation.associate(candidates: read, typedPaths: stored, tagPaths: paths)
     }
 
