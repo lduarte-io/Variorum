@@ -1,6 +1,6 @@
 # VX-1086 — BATCH 1 record: the four fixes (VX-1021 · VX-1133 · VX-1188 · VX-1222)
 
-**NOT DONE (first line, kept current):** everything below is in progress; nothing is closed yet.
+**NOT DONE (first line, kept current):** VX-1188, VX-1222, any sweep row beyond the two ticketed doors (C1–C8 wait on the orchestrator), and the close (the core package whole, `build-for-testing`) — the batch stands at the sweep seam.
 
 Implementer: `opus-implementer` (Opus, xhigh), a fresh session briefed by `notes/plans/vx-1086-execution-plan.md` §2, §3, §6, §7 and §9 BATCH 1. Worktree `~/dev/variorum-vx-1086`, branch `vx-1086-wings`.
 
@@ -13,9 +13,9 @@ Read before code (in this session's own context): CLAUDE.md and its loaded canon
 | 0 | This record | DONE (this commit) |
 | 1 | VX-1021 — a dangling-wing book on no Bookcase: trace, pin red-on-old, fix, pin green | DONE (this commit) — FIXED, pin `DanglingWingBookcaseTests` |
 | 2 | VX-1133 — a dangling-wing book's bulk tagging and outflow: trace, pins red-on-old, fix, pins green | DONE (this commit) — FIXED, pin `DanglingWingBulkTaggingTests` |
-| 3 | The dangling-wing class sweep table (committed seam; the orchestrator adjudicates further FIXED rows) | NOT-STARTED |
-| 4 | VX-1188 — the Timeline's three non-library views list every wing | NOT-STARTED |
-| 5 | VX-1222 — the Open list keeps a renamed wing's old name | NOT-STARTED |
+| 3 | The dangling-wing class sweep table (committed seam; the orchestrator adjudicates further FIXED rows) | TABLE DONE (this commit) — **AT THE SEAM: waiting on the orchestrator's adjudication of candidates C1–C8**; no row beyond the two ticketed doors is fixed |
+| 4 | VX-1188 — the Timeline's three non-library views list every wing | NOT-STARTED (after the adjudication, per the brief's order) |
+| 5 | VX-1222 — the Open list keeps a renamed wing's old name | NOT-STARTED (after the adjudication) |
 | 6 | Close: `swift build`, touched suites, the core package whole, `build-for-testing` (Mac), the phone scheme if a shared file changed | NOT-STARTED |
 
 ## 1. VX-1021 — a book whose wing was deleted shows on no Bookcase — FIXED
@@ -54,3 +54,82 @@ Read before code (in this session's own context): CLAUDE.md and its loaded canon
 **The wire (MCPSpec).** `add_note_to_book`, `create_note` with a book and `duplicate_note` with a book reach `applyAutoTag`. Nothing a client is answered changes except on a dangling-wing book, where the outflow now lands as on any Home book. The answers' `tag_ids` + `tags` list it, since they are read from what the note wears. The wire never calls `tagAllMembers`, which is her door alone.
 
 **Seen while tracing, left for the sweep (§3).** A note tagged while it stores a gone wing's id is heard only by living books stored in that same literal wing: `intakeAfterTagging` and `intakeAfterStarring` read `livingBooks(db, wingID: post.wingId)`, a literal `wing_id = ?`. So the Home living book in `aLivingHomeBookHearsTheBulkTagging` hears the Home member and not the gone-wing member. The pin asserts only the Home member, so it does not pin that gap.
+
+## 3. The dangling-wing class sweep (her ruling's word: "everywhere")
+
+**Scope, as the brief draws it.** Every place under `Sources/VariorumCore/Queries/` and `Sources/VariorumCore/Operations/` that compares a READING's, a NOTE's or a SHELF's stored `wing_id` by literal equality, where a dangling id (a dead wing row, or an id no wing row carries) gives a different answer than Home's. Found by grepping every `wing_id` / `wingId` / `wingID` site in both directories (207 non-MCP lines), every `wingID:` argument fed a stored `.wingId`, and every Swift `==` on a wing. Tag-to-tag wing comparisons (the vocabulary: `Operations+Tag.swift`'s subtree and path checks, `UnusedTagQueries`, the tag lookups by path) are outside this class — a tag's own dangling rule is VX-892's (`Queries.liveTagIDs`) and the tag queries are VX-1186's. Sites under `App/` are outside the brief's directories; the ones met in passing are listed at the end.
+
+**Verdicts.** FIXED (with its pin) · CANDIDATE (in fence and reachable — the orchestrator adjudicates; NOT fixed) · SAFE (mechanism stated) · OUT OF FENCE (what a dangling-wing book or note does there today; a ticket, never an edit).
+
+### FIXED in this batch (the two ticketed doors)
+
+| # | Instance | Door / reader | Verdict |
+|---|---|---|---|
+| F1 | `Queries.bookcaseReadings` wing arm (`ShelfQueries.swift`) | the Bookcase's listing (Mac `ShelfViewModel` via `Queries.bookcase`; the phone's `MobileShelfViewModel` via `bookshelf`) | FIXED — `DanglingWingBookcaseTests` (VX-1021) |
+| F2 | `bookcaseMemberCountsSQL` / `bookcaseSectionCountsSQL` / `bookcaseArrivalCountsSQL` (wing arms) | the Bookcase row's "N notes", chapters, Arrivals count | FIXED — same pin |
+| F3 | `wingMemberStampsSQL` | the Bookcase's "last edited" sort (`bookcaseAggregates`) | FIXED — same pin |
+| F4 | `wingArchivedCountsSQL` (`ArchivedMemberQueries.swift`) | the Bookcase's archived-member count (`bookcaseAggregates`) | FIXED — same pin |
+| F5 | `tagAllMembers` — the tag/book guard and the members' `c.wing_id = ?` (`Operations+Intake.swift`) | the rule editor's "Also tag the N current members now" | FIXED — `DanglingWingBulkTaggingTests` (VX-1133) |
+| F6 | `membersMissingTag` / `membersMissingAnyOutflowTag` (`CollectingQueries.swift`) | that offer's N (the door shows only while N > 0) | FIXED — same pin |
+| F7 | `applyAutoTag` — `post.wingId == tag.wingId` | the outflow on a mint inside (`newPostInReading`) and a hand-add (`addPostToReading`; the wire's `add_note_to_book`, `create_note` and `duplicate_note` with a book) | FIXED — same pin |
+
+### CANDIDATES — in fence, reachable, NOT fixed (the orchestrator adjudicates)
+
+| # | Instance | Door / reader | What a dangling-wing book or note does today | The fix it would take |
+|---|---|---|---|---|
+| C1 | `writeReadingShelf` — `shelf.wingId == reading.wingId` (`Operations+Shelf.swift`) | her Bookcase drag onto a shelf, Move to Shelf; the wire's `set_book_shelf` | Now that F1 lists the book on Home's Bookcase, putting it on any Home shelf refuses `shelfNotFound`. **Wire-visible:** `set_book_shelf` would land instead of refusing. | `sameEffectiveWing(db, shelf.wingId, reading.wingId)` |
+| C2 | `shelfMates` — live shelves and mates both by `reading.wingId` literally (`Operations+Shelf.swift`) | "my order": Send to Top / Send to Bottom / the drag before another book (`placeReading`) | The book's mates are only the books stored in the gone wing. Its order is computed among the wrong set, and a drop before a Home book refuses `placementAnchorNotOnShelf`. | Mates through `wingScope` over the reading's effective wing; shelves of the effective wing |
+| C3 | `Queries.filterAssociation` — `tag.wingId == source.wingId` on the outflow (`Operations+ReadingFilter.swift`) | the book filter bar's "Save as gathering" (`saveFilterAsGathering`), and the face that says the association first | The book's Home outflow is dropped. The saved gathering gathers by the filter alone (wider than shown on the book), and the face says it has no association. | `sameEffectiveWing(db, tag.wingId, source.wingId)` |
+| C4 | `Operations.liveTagIDs(of:inWing:)` — `t.wing_id = ?` with the target's stored wing (`Operations+Versions.swift`) | Duplicate with Tags (`applyLiveTags`), Promote a saved version, and the wire's `duplicate_note` (its applied-tags list reads the same statement) | A note stored in a gone wing that wears Home tags (legal: `applyTag` compares effectively) duplicates WITHOUT them. **Wire-visible:** `duplicate_note`'s `tag_ids`/`tags` would list them. | `effectiveWingSQL("t.wing_id") = ?`, bound to the target's effective wing |
+| C5 | `copyLiveTags(wingID: source.wingId)` — `t.wing_id = ?` (`Operations+Ownership.swift`; the one caller is `ceremonyCopy`) | the forks: Own Its Notes… and Seal… (`forkInPlace`), Copy into an owned book (`copyPostIntoReading`), Duplicate Book with copies, the bind's copy-in | The same note's copy is born without its Home tags. | The same projection |
+| C6 | `starredGatheringRow` — `wing_id = ''` literal (`Operations+StarredGathering.swift`) | the silent seed `ensureStarredNotesGathering` | A "Starred notes" gathering whose wing is gone is not found, so the next seed occasion mints a second one in Home. Low reach (it must have been moved to a wing that another device then deleted). | `wingScope(column: "wing_id", wingID: "")` |
+| C7 | `tourLandmarks` — `wing_id = ?` for the seeded book and the readme (`TourQueries.swift`) | the tour's landmarks in the wing she stands in | A seeded book or readme whose wing is gone lists under Home but the tour does not find it. Low reach. | `wingScope` over the given wing |
+| C8 | `Queries.shelves(db, wingID:)` — `shelf WHERE wing_id = ?` (`ShelfQueries.swift`); with it `shelfPosition`, `ensureWelcomeShelf`'s role lookup, `Queries.resolvedShelf`'s `shelf.wingId == reading.wingId` | the Bookcase's shelf strip | **A design question more than a defect.** A LIVE shelf whose wing is gone exists only when another device made it while this one deleted the wing (`deleteWing` tombstones the wing's shelves). Today it is on no strip, and its books read as unshelved on Home's Bookcase. "Reads as Home's" would put a gone wing's shelf on Home's strip. `deleteWing`'s own design says a wing's shelves go with it. | `boundWingScopeSQL` in `shelves`, plus the effective wing in the three neighbours — or leave it SAFE as "a gone wing's furniture" |
+
+**Write-side, noted for the adjudication — not comparisons, so not in the class.** Several roads stamp a fresh row with the source's STORED wing id, so a dangling id is copied into new rows:
+- `newPostInReading` (the note minted inside a book);
+- `writeDuplicateReading` (the duplicate book);
+- `saveFilterAsGathering` (the saved gathering);
+- the gathering collect door's mint (`Operations+SmartCollect.swift`);
+- `copyPost`, `mintOutlinePost` and the bare ceremony copy (the copies).
+
+Each new row reads as Home's wherever the rule is composed, so each is SAFE as read. But every remaining literal reader (O1 above all) misses these rows exactly as it misses the original. The alternative is re-home on write (stamp `''` where the source's wing is gone, as a Put back already does): a product choice, not taken here.
+
+### SAFE (mechanism stated)
+
+| Instance | Why it is safe |
+|---|---|
+| `Queries.wingScope`, `effectiveWingSQL`, `effectiveWingID`, `effectiveWing(ofPost:/ofReading:)`, `wingIsLive` (`WingQueries.swift`) | the rule's own homes |
+| `Queries.wingContents` — `wingScope` with a live id | the wing delete's emptiness guard: a live wing's own stored rows, deliberately raw; Home's arm takes the dangling rows (Home is never deleted) |
+| `deleteWing` — `UPDATE shelf … WHERE wing_id = ?` (`Operations+Wing.swift`) | the wing being deleted, by its own id — deliberately raw |
+| `moveWingContents` and its helpers — `wing_id = ?` over the SOURCE (`Operations+WingBookMove.swift`: `wingMoveNoteIDs`, the tag and reading scans, `tag.wingId == sourceID`) | the source is a live ADDITIONAL wing (Move Everything is offered on additional wings only); its own stored rows are exactly what moves, and a dangling row is Home's, never that wing's |
+| `moveReadingToWing` / `moveNoteToWing` / `copyNoteToWing` — `sameEffectiveWing` (`Operations+WingBookMove.swift`, `Operations+WingMove.swift`); `adoptReadingTags` — `sameEffectiveWing` | already effective |
+| `restoreContainer` / `restoreReading` re-home, then `revivalWingScope` (`Operations+Container.swift`, `Operations+Reading.swift`); `membershipRevivalStaysInOneWing` | re-homed before the comparison; effective after |
+| `requireSameWing` (`addPostToReading`), `applyTag`, `writeReadingOutflow`, the lineage fence (`lineageCrossesWing` over `LineageHome.wingID`), `versionPeerSplit` | already effective (VX-364, VX-892, F-U5-2) |
+| `createReading` / `insertReading`, `createPost`, `importDocument` / `importBook`, `importText` — `tag.wingId == wingId`, `shelf.wingId == wingId` against the target wing | the target wing is checked live first (`requireLiveWing`), so a dead id cannot arrive |
+| `writeShelfMove` — `other.wingId == shelf.wingId` | shelf against shelf, both stored by the strip they sit in (C8's question decides whether that strip is ever Home's) |
+| `requireBookNameFree(inWing:)` | composes `wingScope`; the rename form passes `effectiveWing(ofReading:)` (the mint forms' callers are noted at the end) |
+| `Queries.readings(db, wingID:)`, `archivedReadings`, `notePoolListingSQL`, `searchCatalog` / `catalogBooks` / `catalogBlocks` / `catalogPostsSQL`, `libraryPage` (`LibraryPaging.swift`), `UnusedTagQueries`' listing, the Trash's fences (`Trash.swift`), `notePickerNotes` (`:wing` with Home's dangling arm) | compose `wingScope` or state the Home arm with a wing the caller stands in |
+| `Queries.starred(db, wingID:)` (`AppearanceQueries.swift`) | compares `wingIsLive ? stored : ""` — effective |
+| `LineageTree` (`effectiveWingSQL("home.wing_id")`), `GatheringMintQueries.RuleTagFacts` and `LaneQueries` (`effectiveWingID`) | effective |
+| `LineagePeers` — `peer.wing_id` projected raw into `LineagePeer.wingID` | no comparison; its one consumer (the wire's `list_note_lineage`) answers `mcpNoteFacts`' effective `wingID` |
+| the daily Journal's wing (`Operations+Container.swift`, `wingIsLive ? … : ""`), the quick note's wing (`Queries.effectiveWing(ofPost:)`), `Operations+PlaintextExportImport` (a wing the export no longer has reads as Home) | effective |
+
+### OUT OF FENCE (tickets, never edits here)
+
+| # | Instance | What a dangling-wing book or note does there today |
+|---|---|---|
+| O1 | **`Queries.ruleMatchSQL` — `c.wing_id = ?` bound to the reading's STORED wing** (`ReadingAssembly.swift`), the one wing predicate of every rule match. Its readers: `gatheringMembership` → `assembleReading` (a gathering's page, the Book Panel, the Bookcase's gathering counts in `bookcaseAggregates`); a book's filter (`assembleReading`'s filter arm, `filteredIDs`); the Pool's gathering exclusion (`poolShownByGathering`); `readingsContaining` and `smartBookMembership` / `smartMembershipSQL`; `bookWordCounts`' smart arm; `postMatchesRule` → `matchesRule` (intake events, the gathering collect door, lane filing, the wire's gathering mint check at `Operations+MCPWrites.swift`); `intakeSweep` (backfill and catch-up); `GatheringMintQueries`. | A gathering or living book whose wing is gone assembles and collects ONLY the notes stored in that gone wing, never Home's. A Home gathering or book never assembles or collects a note stored in a gone wing — yet both list under Home. **Raised by F1:** a dangling GATHERING is now on Home's Bookcase, and its count there is that partial set. The rule's reads are VX-1186's (the plan's fence). The fix is mechanical (`wingScope` over the reading's effective wing). |
+| O2 | `livingBooks(db, wingID: post.wingId)` — `wing_id = ?` (`Operations+Intake.swift`, behind `intakeAfterTagging` / `intakeAfterStarring`) | A note stored in a gone wing that is tagged or starred is heard only by living books stored in that same gone wing; Home's living books never hear it (seen in `aLivingHomeBookHearsTheBulkTagging`'s world). In-fence by file, but **inert alone**: a Home book that heard it would then fail the note through O1's literal predicate. Recommend one ticket with O1. |
+| O3 | `appliedTag(_:fallsUnderAnyOf:)` — `applied.wing_id = root.wing_id` (`Operations+Intake.swift`) | the rule's tag subtree check — tag against tag (the coordinator names it for VX-1186's survivor call). Not this class. |
+| O4 | `normalizedRuleSpec` — legacy v1 path resolution in `wing_id = reading.wingId` (`Operations+Reading.swift`) | A v1 DRAFT rule saved on a book whose wing is gone resolves its paths among the gone wing's tags only, so Home paths store as dead terms. Reached only by a v1 draft; a rule's tag read. |
+| O5 | `Operations+MCPDuplicateBook.swift` — `requireBookNameFree(inWing: source.wingId)` | the wire's `duplicate_book` of a dangling book checks the name only among the gone wing's literal books, so it can take a name a Home book already has (the op stays permissive). Her door's twin is App-side (listed below). |
+| O6 | `Operations+MCPShelves.swift` (`replayReadingShelf`'s `reading.wingId == from.wingID` and its shelf probe; `deleteShelfForClient`'s count) · `Operations+MCPBookWingMove.swift` (`requireMemberReads`' `note.wingId == wing`) | exact-value compare-and-set of the act's own rows (an undo writes only while a row reads what the act left) — deliberately raw. Nothing differs for a dangling book. |
+| O7 | `Queries/MCPGrantPlaces.swift` — `shelves(inWing:)` | the grant sheet's place labels read a dangling book's shelf as no shelf, consistent with the Bookcase (C8). |
+| O8 | `Sources/VariorumMCP/` — `MCPWriteTools+Shelves` (`decideWing(shelf.wingId)`), the tag path lookups (`+TagReplace`, `+TagRename`; `Operations+MCPLanes`, `Operations+MCPTagRename`, `Operations+MCPWrites` over a wing already computed effectively) | A shelf of a gone wing is decided against that wing, so a Home grant never reaches it (C8's question); the tag lookups are already effective. The door's reach facts read `effectiveWingSQL` (VX-922). |
+
+### Outside `Queries/` and `Operations/`, seen in passing (no verdict — the brief's scope)
+
+- `App/Variorum/Variorum/Features/Readings/DuplicateBook.swift` — `assertBookNameIsFree(named, inWing: source.wingId)`: O5's twin at her door.
+- `Features/Readings/BookRowActs.swift` — `assertBookNameIsFree(name, inWing: gathering.wingId)` and `Queries.tagIsLive(…, wingID: gathering.wingId)`; `Features/Shelf/ShelfViewModel.swift` — `tagIsLive(…, wingID: gathering.wingId)`: the stored id handed to a wing-scoped check. `tagIsLive` is `TagQueries.swift`, VX-1186's.
+- `Features/BookView/BookIndexView.swift` — `wingID: reading.wingId`: VX-1232's fence.
