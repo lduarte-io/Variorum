@@ -11,18 +11,18 @@
 | # | Piece | State |
 |---|---|---|
 | 0 | Required reading (CLAUDE.md and its canon; the plan's KICKOFF, ROSTER rows, BINDING PRINCIPLES, ARCHITECT'S RULINGS A-1232-3/-5/-7/-8, FENCE, TRAPS, F-1232-1, this brief; SessionResiliencyProtocol; SurfaceContracts "The app" and "The Bookcase and books"; the dec-5 sitting's THE LOOK 4 and 5, R-1233-10 and R-1233-12; batch 1's record; batches 2's and 3's openings, WINDOW PLANs and FOR THE ORCHESTRATOR) | DONE |
-| 1 | This record, LIVE STATUS first | DONE (this commit) |
-| 2 | VX-1271 — a lane's menu from its title line only; the room keeps its drop | DONE (this commit) — compiled (`bft-fixed-1`, `** TEST BUILD SUCCEEDED **`); the pins PENDING the window — "VX-1271" below |
-| 3 | VX-1269 — "as collected" named for what it is (PROVISIONAL `P-1232-B5-1`) | DONE (this commit) — compiled (`bft-fixed-2`, `** TEST BUILD SUCCEEDED **`); the pins PENDING the window — "VX-1269" below |
+| 1 | This record, LIVE STATUS first | DONE (`c6fedc368`) |
+| 2 | VX-1271 — a lane's menu from its title line only; the room keeps its drop | DONE (`612fac359`) — compiled (`bft-fixed-1`, `** TEST BUILD SUCCEEDED **`); the pins PENDING the window — "VX-1271" below |
+| 3 | VX-1269 — "as collected" named for what it is (PROVISIONAL `P-1232-B5-1`) | DONE (`6afc9df47`) — compiled (`bft-fixed-2`, `** TEST BUILD SUCCEEDED **`); the pins PENDING the window — "VX-1269" below |
 | 4 | VX-1272 — the first note in an empty book keeps the rows where they stood | STOPPED with options (`538a80f28`), RULED A-1232-17 (option b, PROVISIONAL `P-1232-B5-3`), DONE (`38fd971d8`, `bft-fixed-8` `** TEST BUILD SUCCEEDED **`); the pin PENDING the window — "VX-1272" below |
-| 5 | VX-1273 — the first heading at the title block's own spacing (PROVISIONAL `P-1232-B5-2`) | DONE — part A the oracle and the pin (`c3c4646ba`, `bft-fixed-4`), part B the rule (this commit, `bft-fixed-5`, `** TEST BUILD SUCCEEDED **`); the pin and the measured gap PENDING the window — "VX-1273" below |
+| 5 | VX-1273 — the first heading at the title block's own spacing (PROVISIONAL `P-1232-B5-2`) | DONE — part A the oracle and the pin (`c3c4646ba`, `bft-fixed-4`), part B the rule (`6121af25d`, `bft-fixed-5`, `** TEST BUILD SUCCEEDED **`); the pin and the measured gap PENDING the window — "VX-1273" below |
 | 6 | VX-1185 — Settings rings in the voice's accent | DONE (`53a5d71db`) — built after QUIET (`bft-fixed-6`, `** TEST BUILD SUCCEEDED **`); the pin PENDING the window — "VX-1185" below |
 | 7 | VX-1196 — no raw error on a face (`TagsViewModel`, `ReadingsViewModel`) | DONE (`97e1a5b56`) — built (`bft-fixed-6`); the pins PENDING the window — "VX-1196" below |
 | 8 | VX-1231 — `GatheringMint.swift`'s comments (comment-only) | DONE (`1003d1d6e`) — every changed line a comment; `swift build`: "Build complete!"; `swift test --filter GatheringMint`: "✔ Test run with 33 tests in 2 suites passed" (the planner's suite and `newPostInGathering`'s) — "VX-1231" below |
 | 9 | Headless builds — fixed `DerivedData/vx1232-b5`, old `DerivedData/vx1232-b5-old` | **DONE** — both at the code of `38fd971d8`: FIXED `bft-fixed-8` (15:26), OLD `bft-old-1` (15:26–15:35, from `~/dev/variorum-vx-1232-b5-old`, six reversals), each `** TEST BUILD SUCCEEDED **`; the binary checks passed (WINDOW PLAN §1); the core: `swift build` and the planner's 33 tests green |
 | 10 | The WINDOW PLAN and the walk checklist, then READY | **DONE — READY** — legs O1 (53 tests, 12 reds by name), F1 (49), W (37), F2 (254 types, 1,396 tests); walk rows K1–K6 with their Terminal twins and the OLD befores |
 
-No revert is in flight in this worktree; the old tree will be made in a throwaway detached worktree (`~/dev/variorum-vx-1232-b5-old`), never here.
+No revert is in flight in this worktree; the old tree is the throwaway detached worktree `~/dev/variorum-vx-1232-b5-old` (at `38fd971d8`, six reversals applied there, uncommitted), removed after the window.
 
 ## VX-1271 — A LANE'S MENU OPENS FROM ITS TITLE LINE ONLY (R-1233-12)
 
