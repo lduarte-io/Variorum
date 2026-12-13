@@ -2839,6 +2839,17 @@ struct BookView: View {
                                 choose: { cardTags.setPosition($0) })
                         }
                     }
+                    // Where the title block's foot (the controls row's) stands
+                    // on the page, for the DEBUG oracle
+                    // (`BookOutlineGeometry.controlsFeet`) — read before the
+                    // block's own bottom air.
+                    #if DEBUG
+                    .onGeometryChange(for: CGFloat.self) {
+                        $0.frame(in: .named(BookView.outlineSpace)).maxY
+                    } action: { foot in
+                        BookOutlineGeometry.recordControlsFoot(readingID, foot, owner: oracleOwner)
+                    }
+                    #endif
                     .padding(.bottom, 22)
                     if model.entries.isEmpty {
                         // VX-45: the one empty-state home (an archived or live gathering
@@ -3854,6 +3865,7 @@ enum BookOutlineGeometry {
     private static var rowHeightStore = OwnedRegistrations<String, CGFloat>()
     private static var navigatorFrameStore = OwnedRegistrations<String, CGRect>()
     private static var mastheadTitleLineStore = OwnedRegistrations<String, CGFloat>()
+    private static var controlsFootStore = OwnedRegistrations<String, CGFloat>()
     private static var navigatorChapterRowStore = OwnedRegistrations<String, CGRect>()
     private static var navigatorNoteRowStore = OwnedRegistrations<String, CGRect>()
     private static var navigatorChapterMarkStore = OwnedRegistrations<String, Bool>()
@@ -3907,6 +3919,11 @@ enum BookOutlineGeometry {
     /// column" is a claim about THIS line, so the pins read it rather than the
     /// whole column (whose width any other child can move).
     static var mastheadTitleLines: [String: CGFloat] { mastheadTitleLineStore.current }
+    /// **Where the Outline's title block ends** — the foot of its controls
+    /// row ("expand all · collapse all", the tags switch), in the page's
+    /// visible space like `anchorTops`, keyed by the book: the line the
+    /// first heading's distance is measured from.
+    static var controlsFeet: [String: CGFloat] { controlsFootStore.current }
     static var navigatorChapterRows: [String: CGRect] { navigatorChapterRowStore.current }
     static var navigatorNoteRows: [String: CGRect] { navigatorNoteRowStore.current }
     /// **VX-562 — what the navigator MARKED**: per chapter row (by section
@@ -3984,6 +4001,10 @@ enum BookOutlineGeometry {
 
     static func recordMastheadTitleLine(_ readingID: String, _ width: CGFloat, owner: UUID) {
         mastheadTitleLineStore.publish(width, for: readingID, owner: owner)
+    }
+
+    static func recordControlsFoot(_ readingID: String, _ foot: CGFloat, owner: UUID) {
+        controlsFootStore.publish(foot, for: readingID, owner: owner)
     }
 
     static func recordNavigatorRow(_ id: String, chapter: Bool, _ frame: CGRect, owner: UUID) {
@@ -4064,6 +4085,7 @@ enum BookOutlineGeometry {
         rowHeightStore.release(owner: owner)
         navigatorFrameStore.release(owner: owner)
         mastheadTitleLineStore.release(owner: owner)
+        controlsFootStore.release(owner: owner)
         navigatorChapterRowStore.release(owner: owner)
         navigatorNoteRowStore.release(owner: owner)
         navigatorChapterMarkStore.release(owner: owner)
@@ -4097,6 +4119,7 @@ enum BookOutlineGeometry {
     static func resetNavigator() {
         navigatorFrameStore.forgetAll()
         mastheadTitleLineStore.forgetAll()
+        controlsFootStore.forgetAll()
         navigatorChapterRowStore.forgetAll()
         navigatorNoteRowStore.forgetAll()
         navigatorChapterMarkStore.forgetAll()
