@@ -35,6 +35,28 @@ extension Queries {
         return ("\(column) = ?", [wingID])
     }
 
+    /// **`wingScope` over a span of wings** — each wing's own arm, ORed, so a
+    /// span holding Home carries the dangling rule (a gone wing's rows are
+    /// Home's: in the span exactly when Home is). A one-wing span is
+    /// `wingScope(column:wingID:)` byte for byte, so every one-wing statement
+    /// and its plan stay as they were; an empty span matches nothing.
+    /// `column` is a compile-time column reference, never user data.
+    public static func wingScope(
+        column: String, span: WingSpan
+    ) -> (sql: String, arguments: [(any DatabaseValueConvertible)?]) {
+        if span.wingIDs.count == 1 { return wingScope(column: column, wingID: span.wingIDs[0]) }
+        guard !span.wingIDs.isEmpty else { return ("0", []) }
+        let others = span.wingIDs.filter { !$0.isEmpty }
+        var arms: [String] = []
+        if !others.isEmpty {
+            arms.append("\(column) IN (\(others.map { _ in "?" }.joined(separator: ", ")))")
+        }
+        if span.includesHome {
+            arms.append("\(column) = '' OR \(column) NOT IN \(liveWingIDsSQL)")
+        }
+        return ("(\(arms.joined(separator: " OR ")))", others.map { $0 as (any DatabaseValueConvertible)? })
+    }
+
     /// `wingScope` with the wing as ONE bound parameter, `:wing` (bind the
     /// wing's id positionally or by that name), for a statement whose text is
     /// fixed while its wing varies per call — a pin reads the shipped SQL. It

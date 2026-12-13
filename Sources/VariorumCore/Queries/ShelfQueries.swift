@@ -890,13 +890,19 @@ extension Queries {
         /// road (the catalog's own listing leaves archived notes out);
         /// false-defaulted so every existing caller compiles unchanged.
         public let isArchived: Bool
+        /// **The wing the row lives in, as surfaces read it** (a dangling
+        /// pointer is Home's) — set only by a read over the All Wings
+        /// Library's span (`WingSpan.allWings`), whose rows each wear their
+        /// wing's colour; nil on every one-wing read, and on a scrap (the
+        /// scraps area is the one room every wing shares).
+        public let wingID: String?
 
         public init(
             kind: Kind, id: String, title: String, detail: String?,
             storedTitle: String? = nil,
             homeContainerID: String? = nil, homeIsPool: Bool = false,
             createdAt: String? = nil, lastTouchedAt: String? = nil,
-            profile: String? = nil, isArchived: Bool = false
+            profile: String? = nil, isArchived: Bool = false, wingID: String? = nil
         ) {
             self.kind = kind
             self.id = id
@@ -909,11 +915,21 @@ extension Queries {
             self.lastTouchedAt = lastTouchedAt
             self.profile = profile
             self.isArchived = isArchived
+            self.wingID = wingID
         }
 
         /// Is this note a DAILY ENTRY? (`profile='journal'` — the mint's
         /// marker.) Said here, once, so no face spells the string.
         public var isJournalEntry: Bool { profile == Profile.journal.rawValue }
+
+        /// The same hit, saying its wing (the All Wings Library's rows).
+        public func inWing(_ wingID: String?) -> CatalogHit {
+            CatalogHit(
+                kind: kind, id: id, title: title, detail: detail, storedTitle: storedTitle,
+                homeContainerID: homeContainerID, homeIsPool: homeIsPool,
+                createdAt: createdAt, lastTouchedAt: lastTouchedAt, profile: profile,
+                isArchived: isArchived, wingID: wingID)
+        }
     }
 
     /// Title/name/handle search across books, posts, and blocks — "all
@@ -964,10 +980,16 @@ extension Queries {
     /// named blocks of its notes — while SNIPPET hits (blocks in a scraps
     /// container) list in every wing, because the scraps area is one shared
     /// room (PROVISIONAL P-13id-U5-4). nil = every wing, byte-identical.
+    ///
+    /// **`wings`** — the same scope over a SPAN (`WingSpan`; the All Wings
+    /// Library and ⌘K's widening, R-1036-22): each arm reads the span, and
+    /// on the All Wings Library's span every book and note hit says its wing
+    /// (`CatalogHit.wingID`, in the same statement). Given, it stands in for
+    /// `wingID`.
     public static func searchCatalog(
         _ db: Database, query: String, limitPerKind: Int? = 20,
         sort: LibrarySort = .lastTouched, direction: SortDirection = .desc,
-        editedOn: DayBounds? = nil, wingID: String? = nil
+        editedOn: DayBounds? = nil, wingID: String? = nil, wings: WingSpan? = nil
     ) throws -> [CatalogHit] {
         let trimmed = query.trimmingCharacters(in: .whitespacesAndNewlines)
         // SQLite's own rule: a negative LIMIT is no limit.
@@ -976,16 +998,18 @@ extension Queries {
         // LIKE-escape the query — the catalog's ONE rule (`catalogLikeEscaped`).
         let like = "%\(catalogLikeEscaped(trimmed))%"
 
-        let noteScope = wingID.map { wingScope(column: "wing_id", wingID: $0) }
+        let span = wings ?? wingID.map(WingSpan.one)
+        let noteScope = span.map { wingScope(column: "wing_id", span: $0) }
+        let saysWing = span?.isAllWings == true
         if editedOn == nil {
-            hits += try catalogBooks(db, query: query, limit: limitPerKind, wingID: wingID)
+            hits += try catalogBooks(db, query: query, limit: limitPerKind, wings: span)
         }
 
         let posts = try Row.fetchAll(
             db,
             sql: catalogPostsSQL(
                 sort: sort, direction: direction, editedOn: editedOn,
-                wingScope: noteScope?.sql),
+                wingScope: noteScope?.sql, saysWing: saysWing),
             arguments: StatementArguments(
                 [trimmed, like, like]
                     + (editedOn.map { [$0.start, $0.end, $0.start, $0.end] } ?? [])
@@ -1008,12 +1032,13 @@ extension Queries {
                 storedTitle: DisplayTitle.isAbsent($0["title"]) ? nil : $0["title"],
                 createdAt: $0["created_at"],
                 lastTouchedAt: $0["touched_at"],
-                profile: $0["profile"])
+                profile: $0["profile"],
+                wingID: saysWing ? $0["wing"] : nil)
         }
 
         // Blocks: named blocks anywhere + pool scraps by first-line handle.
         if !trimmed.isEmpty, editedOn == nil {
-            hits += try catalogBlocks(db, query: query, limit: limitPerKind, wingID: wingID)
+            hits += try catalogBlocks(db, query: query, limit: limitPerKind, wings: span)
         }
         return hits
     }
@@ -1026,16 +1051,25 @@ extension Queries {
     public static func catalogBooks(
         _ db: Database, query: String, limit: Int?, wingID: String? = nil
     ) throws -> [CatalogHit] {
+        try catalogBooks(db, query: query, limit: limit, wings: wingID.map(WingSpan.one))
+    }
+
+    /// `catalogBooks` over one wing or a span; on the All Wings Library's
+    /// span each book says its wing (`CatalogHit.wingID`).
+    public static func catalogBooks(
+        _ db: Database, query: String, limit: Int?, wings: WingSpan?
+    ) throws -> [CatalogHit] {
         let trimmed = query.trimmingCharacters(in: .whitespacesAndNewlines)
         let like = "%\(catalogLikeEscaped(trimmed))%"
-        let readingScope = wingID.map { wingScope(column: "wing_id", wingID: $0) }
+        let readingScope = wings.map { wingScope(column: "wing_id", span: $0) }
+        let wingColumn = wings?.isAllWings == true ? ", \(effectiveWingSQL("wing_id")) AS wing" : ""
         // 13i-e (the plan's edge, PROVISIONAL P-13ie-U1-9): an ARCHIVED
         // book leaves the catalog exactly as an archived note always has
         // (the note arm's `archived_at IS NULL`) — it lives under Archived.
         let books = try Row.fetchAll(
             db,
             sql: """
-                SELECT id, name, kind, locked, sealed_at FROM reading
+                SELECT id, name, kind, locked, sealed_at\(wingColumn) FROM reading
                 WHERE deleted_at IS NULL AND archived_at IS NULL
                   AND (? = '' OR name LIKE ? ESCAPE '\\')\(
                     readingScope.map { " AND \($0.sql)" } ?? "")
@@ -1057,19 +1091,26 @@ extension Queries {
             // contents is done; Sealed = the book is done, §5).
             detail: (row["kind"] as String) == "gathering" ? "gathering"
                 : ((row["sealed_at"] as String?) != nil ? "sealed book"
-                   : ((row["locked"] as Int) == 1 ? "finished book" : "book")))
+                   : ((row["locked"] as Int) == 1 ? "finished book" : "book")),
+            // Only a statement over the All Wings Library's span selects it.
+            wingID: row.hasColumn("wing") ? row["wing"] : nil)
     }
 
     /// **The catalog's book rows for named books** (13o U2 — the search
     /// state's Books section: the books a book or chapter hit names), in the
     /// order given, the dead ones dropped. Bounded by the ids.
-    public static func catalogBookHits(_ db: Database, ids: [String]) throws -> [CatalogHit] {
+    /// `saysWing` (the All Wings Library's Books section): each book says its
+    /// wing (`CatalogHit.wingID`), in the same statement.
+    public static func catalogBookHits(
+        _ db: Database, ids: [String], saysWing: Bool = false
+    ) throws -> [CatalogHit] {
         guard !ids.isEmpty else { return [] }
         let json = String(decoding: try JSONEncoder().encode(ids), as: UTF8.self)
+        let wingColumn = saysWing ? ", \(effectiveWingSQL("r.wing_id")) AS wing" : ""
         let rows = try Row.fetchAll(
             db,
             sql: """
-                SELECT r.id, r.name, r.kind, r.locked, r.sealed_at
+                SELECT r.id, r.name, r.kind, r.locked, r.sealed_at\(wingColumn)
                 FROM json_each(?) j CROSS JOIN reading r ON r.id = j.value AND r.deleted_at IS NULL
                 ORDER BY j.key
                 """,
@@ -1083,16 +1124,29 @@ extension Queries {
     public static func catalogBlocks(
         _ db: Database, query: String, limit: Int?, wingID: String? = nil
     ) throws -> [CatalogHit] {
+        try catalogBlocks(db, query: query, limit: limit, wings: wingID.map(WingSpan.one))
+    }
+
+    /// `catalogBlocks` over one wing or a span; on the All Wings Library's
+    /// span a named block says its home note's wing (a scrap says none —
+    /// the scraps area is every wing's).
+    public static func catalogBlocks(
+        _ db: Database, query: String, limit: Int?, wings: WingSpan?
+    ) throws -> [CatalogHit] {
         let trimmed = query.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else { return [] }
         let like = "%\(catalogLikeEscaped(trimmed))%"
-        let blockScope = wingID.map { wingScope(column: "c.wing_id", wingID: $0) }
+        let blockScope = wings.map { wingScope(column: "c.wing_id", span: $0) }
+        let saysWing = wings?.isAllWings == true
+        let wingColumn = saysWing
+            ? ",\n       CASE WHEN c.kind = 'pool' THEN NULL ELSE \(effectiveWingSQL("c.wing_id")) END AS wing"
+            : ""
         let blocks = try Row.fetchAll(
             db,
             sql: """
                 SELECT b.id AS id,
                        COALESCE(b.name, SUBSTR(v.working_text, 1, 80)) AS handle,
-                       c.title AS home, c.id AS home_id, c.kind AS home_kind
+                       c.title AS home, c.id AS home_id, c.kind AS home_kind\(wingColumn)
                 FROM block b
                 JOIN container_block cb ON cb.block_id = b.id AND cb.deleted_at IS NULL
                 JOIN container c ON c.id = cb.container_id AND c.deleted_at IS NULL
@@ -1111,7 +1165,8 @@ extension Queries {
                 kind: .block, id: $0["id"], title: $0["handle"] ?? "block",
                 detail: $0["home"],
                 homeContainerID: $0["home_id"],
-                homeIsPool: ($0["home_kind"] as String) == "pool")
+                homeIsPool: ($0["home_kind"] as String) == "pool",
+                wingID: saysWing ? $0["wing"] : nil)
         }
     }
 
@@ -1135,16 +1190,19 @@ extension Queries {
     /// 13i-d U5: `wingScope` (a `Queries.wingScope` fragment over the bare
     /// `wing_id` column, its arguments bound after the day's) narrows the arm
     /// to one wing; nil is byte-identical to the shipped statement.
+    /// `saysWing` (the All Wings Library's span): each note says its wing as
+    /// `wing`; false is the shipped statement, byte for byte.
     static func catalogPostsSQL(
         sort: LibrarySort, direction: SortDirection, editedOn: DayBounds?,
-        wingScope: String? = nil
+        wingScope: String? = nil, saysWing: Bool = false
     ) -> String {
         let dir = direction == .desc ? "DESC" : "ASC"
         let day = editedOn == nil ? "" : "\n  AND \(editedOnClause)"
         let wing = wingScope.map { "\n  AND \($0)" } ?? ""
+        let wingColumn = saysWing ? ",\n                   \(effectiveWingSQL("wing_id")) AS wing" : ""
         return """
             SELECT id, title, entry_date, created_at, profile,
-                   COALESCE(last_touched_at, created_at) AS touched_at
+                   COALESCE(last_touched_at, created_at) AS touched_at\(wingColumn)
             FROM container
             WHERE kind = 'post' AND deleted_at IS NULL AND archived_at IS NULL
               AND (? = '' OR COALESCE(title, '') LIKE ? ESCAPE '\\' OR COALESCE(entry_date, '') LIKE ? ESCAPE '\\')\(day)\(wing)

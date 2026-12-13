@@ -228,8 +228,9 @@ public struct SearchDayRange: Equatable, Sendable {
 
 /// **WHERE A SEARCH LOOKS** — the scope is not part of the query (a saved
 /// search runs in whatever place she asks it from); the WING is never
-/// optional: search scopes by wing, period (the 13i sitting record §12 —
-/// "nothing should cross wings").
+/// optional: search scopes by wing (the 13i sitting record §12 — "nothing
+/// should cross wings"), and crosses them only in the All Wings Library, her
+/// deliberate pick (R-1036-22).
 public struct SearchScope: Equatable, Sendable {
     public enum Within: Equatable, Sendable {
         /// The whole library of the wing (the Library field, ⌘K).
@@ -240,13 +241,18 @@ public struct SearchScope: Equatable, Sendable {
         case note(id: String)
     }
 
-    /// '' = the virtual Home wing (R-13ia-2) — a dangling wing pointer reads
-    /// as Home, the `Queries.wingScope` rule.
-    public let wingID: String
+    /// The wing it looks in — one, or the All Wings Library's span
+    /// (`WingSpan`). '' = the virtual Home wing (R-13ia-2) — a dangling wing
+    /// pointer reads as Home, the `Queries.wingScope` rule.
+    public let wings: WingSpan
     public let within: Within
 
     public init(wingID: String, within: Within = .library) {
-        self.wingID = wingID
+        self.init(wings: .one(wingID), within: within)
+    }
+
+    public init(wings: WingSpan, within: Within = .library) {
+        self.wings = wings
         self.within = within
     }
 }

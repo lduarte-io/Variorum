@@ -26,10 +26,16 @@ extension Queries {
         /// CARD (the Pool's); nil-defaulted, so every other listing and every
         /// existing caller is unchanged and simply has no opinion.
         public let profile: String?
+        /// **The wing the note lives in, as surfaces read it** (a dangling
+        /// pointer is Home's) — set only by a read over the All Wings
+        /// Library's span (`WingSpan.allWings`), whose rows each wear their
+        /// wing's colour; nil on every one-wing read.
+        public let wingID: String?
 
         public init(
             postID: String, title: String?, entryDate: String?,
-            createdAt: String? = nil, stamp: String, profile: String? = nil
+            createdAt: String? = nil, stamp: String, profile: String? = nil,
+            wingID: String? = nil
         ) {
             self.postID = postID
             self.title = title
@@ -37,6 +43,7 @@ extension Queries {
             self.createdAt = createdAt
             self.stamp = stamp
             self.profile = profile
+            self.wingID = wingID
         }
 
         /// Is this note a DAILY ENTRY? (`profile='journal'` — the mint's own
@@ -79,27 +86,33 @@ extension Queries {
     /// (VX-1188); nil = every wing, the shipped store-wide answer. The wing is
     /// a residual filter on the stamp's index walk (no `container` wing index
     /// exists), so a page walks the other wings' rows between its own.
+    ///
+    /// `wings`: the same over a SPAN (`WingSpan` — the All Wings Library's
+    /// Timeline); on the All Wings Library's span each row says its wing
+    /// (`TimelineItem.wingID`). Given, it stands in for `wingID`.
     public static func timelinePage(
         _ db: Database,
         order: TimelineOrder,
         direction: SortDirection = .desc,
         after last: TimelineItem? = nil,
         limit: Int = 50,
-        wingID: String? = nil
+        wingID: String? = nil,
+        wings: WingSpan? = nil
     ) throws -> [TimelineItem] {
         let column = order.column
         let dir = direction == .desc ? "DESC" : "ASC"
         let comparator = direction == .desc ? "<" : ">"
+        let span = wings ?? wingID.map(WingSpan.one)
         var sql = """
             SELECT id AS post_id, title AS title, entry_date AS entry_date,
-                   created_at AS created_at, \(column) AS stamp
+                   created_at AS created_at, \(column) AS stamp\(timelineWingColumn(span))
             FROM container
             WHERE kind = 'post' AND deleted_at IS NULL AND archived_at IS NULL
               AND \(column) IS NOT NULL
             """
         var arguments: [(any DatabaseValueConvertible)?] = []
-        if let wingID {
-            let scope = wingScope(column: "wing_id", wingID: wingID)
+        if let span {
+            let scope = wingScope(column: "wing_id", span: span)
             sql += " AND \(scope.sql)"
             arguments += scope.arguments
         }
@@ -223,13 +236,16 @@ extension Queries {
     /// `wingID` (13i-d U5, additive — §9's total isolation): one wing's notes
     /// (`wingScope` — Home also lists a dangling wing's). nil = every wing,
     /// byte-identical for every existing caller (the phone's among them).
+    /// `wings`: the same over a span (the All Wings Library's Timeline); on
+    /// its span each row says its wing. Given, it stands in for `wingID`.
     public static func library(
         _ db: Database,
         sort: LibrarySort = .lastTouched,
         direction: SortDirection = .desc,
         limit: Int? = nil,
         profile: Profile? = nil,
-        wingID: String? = nil
+        wingID: String? = nil,
+        wings: WingSpan? = nil
     ) throws -> [TimelineItem] {
         precondition(
             sort != .title,
@@ -237,10 +253,11 @@ extension Queries {
                 + "TimelineItem.stamp, which faces parse as a date. For an A–Z "
                 + "listing use Queries.searchCatalog(sort: .title), which has no stamp.")
         let dir = direction == .desc ? "DESC" : "ASC"
+        let span = wings ?? wingID.map(WingSpan.one)
         var arguments: [(any DatabaseValueConvertible)?] = []
         var sql = """
             SELECT id AS post_id, title AS title, entry_date AS entry_date,
-                   created_at AS created_at, \(sort.expression) AS stamp
+                   created_at AS created_at, \(sort.expression) AS stamp\(timelineWingColumn(span))
             FROM container
             WHERE kind = 'post' AND deleted_at IS NULL AND archived_at IS NULL
             """
@@ -252,8 +269,8 @@ extension Queries {
             sql += " AND profile = ?"
             arguments.append(profile.rawValue)
         }
-        if let wingID {
-            let scope = wingScope(column: "wing_id", wingID: wingID)
+        if let span {
+            let scope = wingScope(column: "wing_id", span: span)
             sql += " AND \(scope.sql)"
             arguments += scope.arguments
         }
@@ -468,6 +485,15 @@ extension Queries {
             title: row["title"],
             entryDate: row["entry_date"],
             createdAt: row["created_at"],
-            stamp: row["stamp"])
+            stamp: row["stamp"],
+            // Only a statement over the All Wings Library's span selects it.
+            wingID: row.hasColumn("wing") ? row["wing"] : nil)
+    }
+
+    /// The listing's wing column on the All Wings Library's span (each row's
+    /// wing as surfaces read it); empty on every other read, whose text stays
+    /// as shipped.
+    private static func timelineWingColumn(_ span: WingSpan?) -> String {
+        span?.isAllWings == true ? ", \(effectiveWingSQL("wing_id")) AS wing" : ""
     }
 }
