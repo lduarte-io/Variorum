@@ -63,7 +63,7 @@ private final class ZZ788Track {
     var firstPassMs: Int?
 
     func note(ms: Int, root: NSView, content contentHeight: CGFloat?, writes w: Int?) {
-        let all = ZZ788Probe.panes(in: root)
+        let all = ZZVX788Probe.panes(in: root)
         if firstPassMs == nil, !all.isEmpty { firstPassMs = ms }
         if realizedPerPass.last?.n != all.count { realizedPerPass.append((ms, all.count)) }
         for pane in all {
@@ -248,12 +248,12 @@ struct ZZVX788Probe {
                     win.contentView = hosting
                     win.makeKeyAndOrderFront(nil)
                     await turn(win, hosting)
-                    _ = await sampled(label, window: win, hosting: hosting, seconds: 0.5) {
+                    _ = await sampled(label, window: win, hosting: hosting, seconds: 0.5, act: {
                         hosting.rootView = AnyView(VStack {
                             PaneSurfaceView(text: text, isLive: live).frame(width: 400)
                             Spacer()
                         })
-                    }
+                    })
                     close(win)
                 }
             }
@@ -340,17 +340,17 @@ struct ZZVX788Probe {
                     win.makeKeyAndOrderFront(nil)
                     await turn(win, hosting)
                     let tag = "\(voice.rawValue)-\(reordered ? "reordered" : "sameOrder")"
-                    _ = await sampled("S4-mount-\(tag)", window: win, hosting: hosting, seconds: 1.0) {
+                    _ = await sampled("S4-mount-\(tag)", window: win, hosting: hosting, seconds: 1.0, act: {
                         hosting.rootView = AnyView(
                             CompareBoardView(session: session, postID: anchor.id, model: model)
                                 .environment(ThemeStore(session: session)))
-                    }
+                    })
                     for (step, on) in [("off", false), ("on", true)] {
-                        let before = Set(Self.panes(in: hosting).map(ObjectIdentifier.init))
-                        let track = await sampled("S5-toggle\(step)-\(tag)", window: win, hosting: hosting, seconds: 0.8) {
+                        let before = Set(Self.panes(in: hosting).map { ObjectIdentifier($0) })
+                        let track = await sampled("S5-toggle\(step)-\(tag)", window: win, hosting: hosting, seconds: 0.8, act: {
                             model.followAnchorOrder = on
-                        }
-                        let after = Set(Self.panes(in: hosting).map(ObjectIdentifier.init))
+                        })
+                        let after = Set(Self.panes(in: hosting).map { ObjectIdentifier($0) })
                         print("VX788|S5-toggle\(step)-\(tag)|REMADE panesBefore=\(before.count) panesAfter=\(after.count) "
                               + "kept=\(before.intersection(after).count) new=\(after.subtracting(before).count) tracked=\(track.panes.count)")
                     }
