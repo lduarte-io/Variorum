@@ -662,7 +662,7 @@ The closer's record is accepted. Checked, not trusted: the tree clean at `7baea1
 | 3 | The sites, class by class, each with its pins | DONE (`9919f0d99` adopted, `53a611b6f`, pins `0398d4a24` + this commit's compile fixes) — every site wired; every pin GREEN on its first run: "Test run with 29 tests in 4 suites passed after 0.750 seconds." (core: `TagPathFoldTermsTests` 9 cases + 5 parameterized arms, `TagFoldPutBackTests` 6, `TagFoldReadSitesTests` 6, `TagFoldReadThroughTests` 7) and "Test run with 1 test in 1 suite passed after 0.052 seconds." (`MCPRuleReadThroughFoldTests`); every case ran (log `.build/vx1186-b2/pins-1.log`, local) |
 | 4 | The Index's one bounded hunk (`BookIndexGrouping.swift`), its pin in that file's hosted suite (OWED) | IN-PROGRESS — typed under QUIET (the `Snapshot` map filled by one core call, `Queries.foldedTagSurvivors`; the remembered family and the stored grouping matched through it — the reading recorded as P-1186-B2-2); its pin `BookIndexGroupingTests.aRememberedOrStoredFamilyARetiredCopyReadsAsItsSurvivor` typed; NEXT: `build-for-testing` (the hosted run is OWED) |
 | 5 | The pins: `TagPathFoldTermsTests` un-armed and widened | DONE (this commit) — its six known issues gone (the shipped pin renamed `termsNamingTheRetiredDuplicateReadAsTheSurvivorAfterTheFold`, every `withKnownIssue` a plain expectation, changed on purpose); widened to every outcome the brief lists, on both devices after a real fold — green above |
-| 6 | Red-on-old by behavioural revert, one representative site per class | IN-PROGRESS — announced below before the first revert starts; NO REVERT IS IN FLIGHT at this commit |
+| 6 | Red-on-old by behavioural revert, one representative site per class | DONE (announced `75a9a6dc4`, run on that tree, recorded in this commit) — each of R1–R6 RED with its site reverted, GREEN restored; no revert in flight |
 | 7 | The whole core package | NOT-STARTED |
 | 8 | `build-for-testing` for `Variorum` and `VariorumMobile`; the hosted suites OWED | NOT-STARTED |
 | 9 | Canon DRAFTS in the record | NOT-STARTED |
@@ -767,6 +767,17 @@ ANNOUNCED before the first starts; each runs on the committed tree `6f7aeaefd`, 
 | R6 | REVIVE · `reviveApplication` (S24, S60–S63) | revives only under the row's own LIVE tag (the old roads' rule) |
 
 The Index's hunk (S66) is hosted: its red-on-old is OWED with its hosted run.
+
+**Results** (logs `.build/vx1186-b2/rev-R<n>.log`, local; after each, `git restore --staged --worktree <file>` and `git diff --stat` empty — verified; the tree clean after R6):
+
+| # | RED with it reverted (the core suites' result line, then each failing test) |
+|---|---|
+| R1 | "22 tests in 3 suites failed … with 18 issues." — `aRuleWithNotNamingTheRetiredCopyNeverWidens` (4: "not walk" WIDENS to the walker on both devices, "walk" shows nothing), `aSharedGatheringNamingTheRetiredCopyReachesTheSameNotes` (2: the AI's reach widens through "not" and loses the "walk" gathering's notes), `termsNamingTheRetiredDuplicateReadAsTheSurvivorAfterTheFold` (2), `aLaneNamingTheRetiredCopyKeepsItsNotesAndAMoveIntoItAppliesTheSurvivor` (3: the gathering holds no note to file), `aLaneMoveUndoneAfterAFoldPutsTheSurvivorBack` (2), `aBookAndAGatheringNamingTheRetiredCopyMoveToAnotherWingByTheSurvivorsPath` (5). The wire's read green (it reads S54, not S1) |
+| R2 | "22 tests in 3 suites failed … with 6 issues." — `termsNamingTheRetiredDuplicateReadAsTheSurvivorAfterTheFold` (2: a note written in the book wears nothing on either device), `aWriteThatPassesARetiredIdBackIsStoredAsGivenAndADeletedOneRefuses` (2: a hand-add wears nothing), `theWiresAddToABookListsTheTaggingListInItsOrder` (2) |
+| R3 | the wire: "1 test in 1 suite failed … with 3 issues." (`theRuleTheOutflowAndTheLanesNameTheSurvivor`: the rule's, the outflow's and the lane's tag read null — the dead term); core: "22 tests in 3 suites failed … with 2 issues." (`termsNamingTheRetiredDuplicateReadAsTheSurvivorAfterTheFold`: the label absent on both devices) |
+| R4 | "22 tests in 3 suites failed … with 1 issue." — `aWriteThatPassesARetiredIdBackIsStoredAsGivenAndADeletedOneRefuses`: `setReadingOutflow` refuses the retired id `tagNotFound` |
+| R5 | "22 tests in 3 suites failed … with 30 issues." — `aBookAndAGatheringNamingTheRetiredCopyMoveToAnotherWingByTheSurvivorsPath`, all three roads: the moved book's rule, tagging list and group-by keep naming the retired copy, its headings go, and the moved gathering's rule and lane keep it |
+| R6 | "22 tests in 3 suites failed … with 18 issues." — every revival road: `aNotePutBackAfterAFoldWearsTheSurvivor` (4), `aBlockPutBackAfterAFoldWearsTheSurvivor` (2), `aPutBackRevivesOneWearingPerSurvivor` (2), `theWiresUntagUndoneAfterAFoldPutsTheSurvivorBack` (3), `theWiresTagSwapUndoneAfterAFoldPutsTheSurvivorBack` (3), `aLaneMoveUndoneAfterAFoldPutsTheSurvivorBack` (4) — each wearing stays dead |
 
 ##### PROVISIONALs (this batch's)
 
