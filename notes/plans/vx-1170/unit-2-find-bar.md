@@ -1,19 +1,21 @@
 # VX-1170 UNIT 2 — the find bar keeps the keyboard (VX-1293)
 
-**NOT DONE (first line, kept current):** pieces 0–3 are this session's; NOTHING hosted has run yet (no window claimed); no product file changed; no fix built. Pieces 4–5 wait for the architect's ruling.
+**NOT DONE (first line, kept current):** pieces 0–3 are this session's; both products are BUILT and the window plan is written, but NOTHING hosted has run yet (no window claimed, READY returned); no product file changed; no fix built. Pieces 4–5 wait for the architect's ruling.
 
 The brief is `notes/plans/vx-1170-takes-compare-follow-ups.md`, UNIT 2 BRIEF (pieces 0–5). S-1…S-5, A-1170-3, A-1170-10, ENVIRONMENT TRAPS bind. Evidence classes on every claim: **MEASURED** (a named run or log) · **TRACED** (code or history, read by me) · **READING** (not yet shown) · **PENDING** (a window owes it).
 
-**Runs I started that are still alive:** none. **Reverts or throwaway edits in flight:** none. **Probes in the tree:** none yet.
+**Runs I started that are still alive:** none. **Reverts or throwaway edits in flight:** none (the unwrap restored at 07:25). **Probes on disk:** `ZZVX1293ProbeTests.swift` in this worktree's ignored scratchpad and in the bisect worktree's — both kept until the window is read (the hold's source-order pins list the source folder at run time), then deleted with the bisect worktree.
+
+**What the two tests assert once unwrapped (TRACED, piece 1):** the forced test — every premise of the order (two corrections; the landing pending; the re-estimate after HOP 2; block 40's pane live and holding the keyboard), `open()` ended the landing, the bar's field attached, the state is the field holding the keyboard or the traced misroute (`held || misrouted`, any third state failing by name), and then PLAINLY `held` — the field's editor holds the keyboard and the model was told. The Esc boundary pin — its staging and boundary unchanged; after ⌘F (the landing ended first) the field took the keyboard within 10 s, else the state must be the traced misroute (a third state fails by name) and, in that state, `fieldTook` now fails PLAINLY instead of recording VX-1293's intermittent known issue. Neither test's waits, premises, oracle or repetition knob changed (S-1).
 
 ## LIVE STATUS
 
 | # | Piece | State |
 |---|---|---|
 | R | Required reading: CLAUDE.md and its canon; the plan whole; unit 1's record (second session whole); `SessionResiliencyProtocol`; TEXTKIT2_NOTES in full; `inv-vx-701.md` whole; the forcing's probe text; VX-1260's FOR A LATER READER, A-1260-4/-7/-9, F-1260-2/-5; `vx-1260/unit-1-esc-pin.md`; unit 3's record (window 1 leg B, piece 4, window 2's starved reps, A-1260-9 as built); SurfaceContracts "The note"; `TakesFindBoardTests.swift` whole; `PaneFindFaceTests.swift` whole; `TakesFindBar`, `TakesFindController`, `TakesFindPlan`'s header, `TakesBoardView`'s find routing and modifier chain, `PaneSurface`'s keyboard claims (`noteLiveness`, the attach claim, the re-attach, `applyFindRequestIfAsked`, `makeNSView`/`updateNSView`); `Tools/active-host --help`; `Tools/assert-tests-ran --help` | DONE |
-| 0 | The forcing today: products for (i) `68d8c1a51` (main's code) and (ii) the tip; `(TakesFindBoardTests)` ×3 on each and the slice once on (i) | IN PROGRESS — products below; the legs PENDING the window |
-| 1 | The red, plainly: the two VX-1293 wraps removed in a throwaway edit, built (rides the tip's product) | IN PROGRESS — the edit named below before it starts |
-| 2 | The roads measured (probe, active host) | IN PROGRESS — the probe being written |
+| 0 | The forcing today: products for (i) `68d8c1a51` (main's code) and (ii) the tip; `(TakesFindBoardTests)` ×3 on each and the slice once on (i) (and once on (ii)) | BOTH PRODUCTS BUILT; WINDOW PLAN written; READY returned — the legs PENDING the window |
+| 1 | The red, plainly: the two VX-1293 wraps removed in a throwaway edit, built (rides the tip's product) | BUILT (`vx1170-u2-tip`; the edit restored, `git diff` empty; its diff `probes/u2-unwrap.diff.txt`) — what each test asserts unwrapped: below; its red PENDING the window |
+| 2 | The roads measured (probe, active host) | PROBE BUILT in `tip` (no warning); in `main` with it; the readings PENDING the window |
 | 3 | PROPOSAL | NOT STARTED |
 | 4 | After the ruling: the fix, its pins, the window, the walk | NOT STARTED |
 | 5 | The gate's sentence (known-issue counts before and after) | NOT STARTED |
@@ -25,7 +27,7 @@ The brief is `notes/plans/vx-1170-takes-compare-follow-ups.md`, UNIT 2 BRIEF (pi
 | tip | the branch tip (code = `1a2366035`, unit 1's fix) + THE UNWRAP below (throwaway, uncommitted) + the probe | this worktree | `App/Variorum/DerivedData/vx1170-u2-tip` | piece 0 (ii), piece 1's red-on-old, piece 2 on the fix's own tree |
 | main | `68d8c1a51` (main's code: `git diff --stat 68d8c1a51 origin/main -- App Sources Tests Package.swift Package.resolved` is empty) + the probe | the throwaway worktree `~/dev/variorum-vx-1170-bisect`, detached; kept until the window is read (the hold's source-order pins list the source folder at run time), then removed | `App/Variorum/DerivedData/vx1170-u2-main` | piece 0 (i) and its slice; piece 2's forced order where it is known to misroute |
 
-**Build log (MEASURED):** `tip` — **TEST BUILD SUCCEEDED** (exit 0; 07:18:58 → 07:25:41, the load 10–60 beside another effort's build); 3.3 GB; the build saw exactly the unwrap's diff (`TakesFindBoardTests.swift`, 2 insertions, 14 deletions); no warning or error in the probe file; the probe's names in the built `VariorumTests` binary; the unwrap RESTORED at 07:25 (`git restore --staged --worktree`, `git diff` empty, porcelain clean). `main` — started 07:26:00 in `~/dev/variorum-vx-1170-bisect` (detached at `68d8c1a51`, porcelain empty, the probe placed, sha256 `35217bc6…` as the tip's) — PENDING.
+**Build log (MEASURED):** `tip` — **TEST BUILD SUCCEEDED** (exit 0; 07:18:58 → 07:25:41, the load 10–60 beside another effort's build); 3.3 GB; the build saw exactly the unwrap's diff (`TakesFindBoardTests.swift`, 2 insertions, 14 deletions); no warning or error in the probe file; the probe's names in the built `VariorumTests` binary; the unwrap RESTORED at 07:25 (`git restore --staged --worktree`, `git diff` empty, porcelain clean). `main` — **TEST BUILD SUCCEEDED** (exit 0; 07:26:00 → 07:32:52, the load 25–72 beside another effort's builds) in `~/dev/variorum-vx-1170-bisect` (detached at `68d8c1a51`, porcelain empty before and after — the lockfile untouched; the probe placed, sha256 `35217bc6…` as the tip's, no warning); 3.3 GB.
 
 **One deviation, said plainly:** piece 0 (ii) reads the tip through the product that carries piece 1's unwrap. The unwrap changes only how the two tests REPORT (a wrapped expectation becomes a plain one); nothing the app or the staging does moves, so the forced test's reading on the tip is the same reading — "passed" where the wrapped form said "Known issue was not recorded", a failure by name where it recorded the known issue. It saves one 3-GB build.
 
