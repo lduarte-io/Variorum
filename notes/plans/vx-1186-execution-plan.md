@@ -561,7 +561,7 @@ The implementer's record is accepted. Checked, not trusted: the tree clean at `8
 
 *The implementer's working record (`opus-implementer`, xhigh). Opened before any code. No QUIET window was on at hand-off.*
 
-**LIVE STATUS** (no revert is in flight — deliverable 1's two reverts ran and were restored, `git diff` empty; no run is in flight)
+**LIVE STATUS** (**REVERT IN FLIGHT from `3cb559e9b`:** colour rule 1 — in `settleClassColour` (`Sources/VariorumCore/Sync/TagFold.swift`) the carry branch never taken (`if false, rootColour == nil`). Restore by `git restore --source=HEAD --staged --worktree Sources/VariorumCore/Sync/TagFold.swift` and check `git diff -- Sources/` is empty.)
 
 | # | Deliverable | Status |
 |---|---|---|
