@@ -369,12 +369,12 @@ The implementer's record above is accepted whole. Checked, not trusted: thirteen
 
 *The implementer's working record (`opus-implementer`, xhigh). Opened before any code. No QUIET window was on at hand-off.*
 
-**LIVE STATUS** (no revert is in flight at this commit. ANNOUNCED, starting right after it: deliverable 1's revert — `Sources/VariorumCore/Sync/Repairs.swift` replaced by its text at `a42ce4314` (the three sites' old rules), built, run, then restored by `git restore --staged --worktree` and checked by `git diff`)
+**LIVE STATUS** (no revert is in flight: deliverable 1's revert ran on the committed tree `4711d8007` and was restored by `git restore --staged --worktree`, `git diff` empty after)
 
 | # | Deliverable | Status |
 |---|---|---|
 | R | Required reading (brief's list, in full) | DONE |
-| 1 | The one dedupe rule (closes R4); the keeper pin's larger-id arm un-armed; E19 by hand; red-on-old | IN-PROGRESS — built and green (this commit); the soak re-baselined (I4 = {862}); red-on-old by revert NEXT (announced below before it starts) |
+| 1 | The one dedupe rule (closes R4); the keeper pin's larger-id arm un-armed; E19 by hand; red-on-old | DONE (`4711d8007`) — 51 tests in 8 suites green; the soak's I4 re-baselined to {862}; RED with it reverted (below) |
 | 2 | W1 writes the pointer; the settle (W2, W3, W4); its occasions, first among the post-batch repairs; the pins; red-on-old for the trigger guard and for the settle | NOT-STARTED |
 | 3 | The merge overlay (W5); B5's comment; the rename; red-on-old for the overlay's pointer | NOT-STARTED |
 | 4 | The colour: rule 1 (carry), rule 2 (spent), W5's ride; pins (b), (c), (h), E18's colour half, E25; the two `LanesTagColorSyncTests` docs; red-on-old for rule 1 | NOT-STARTED |
@@ -394,6 +394,7 @@ The implementer's record above is accepted whole. Checked, not trusted: thirteen
 - **Pins:** `SyncRepairTests.duplicateTagPathsKeepTheEarlierCreated(earlierCopyHasTheSmallerID: false)` un-armed (no known issue: the note wears the keeper once on both devices); **E19** `TagFoldDedupeRuleTests.threeDevicesKeepOneWearingWhicheverApplicationIsTheSmaller(keepersApplicationIsTheLarger:)` — A mints the keeper, C wears it, B (never having pulled) mints and wears its own copy on the same note; three devices to quiescence; byte-identical, the note wears the keeper exactly once, the smaller application the survivor — both id orders (C's prefix `CC` or `0C`).
 - **Run on this tree** (headless): `SyncRepairTests`, `TagFoldDedupeRuleTests`, `TagPathDrainConvergenceTests`, `TheDrainOrderTests`, `LanesTagColorSyncTests`, `TagFoldPointerSchemaTests`, `TagFoldResolutionTests`, `JournalDrainOrderTests`: **"Test run with 51 tests in 8 suites passed after 1.262 seconds."** (no known issue).
 - **The soak's map after it** (default run, 27 seeds, 4.2 s): I1 · I2 · I3 green; **I4 RED ×1 (862 — R2, deliverable 2's)**, 581 and 921 (R4) now green; I5 RED ×1 (4); I6 RED ×14 (unchanged); I7 green. Coverage: folds 32 · stranding splits 33 · delete-then-remints 22 · rejects 14 · asked I3 49 · I4 41 · I5 10 · I6 28 · I7 27. `knownRed` I4 re-baselined to {862}; the header's crossed-dedupe road removed.
+- **Red-on-old by revert** (`Sync/Repairs.swift` restored to its text at `a42ce4314` — the fold keeping the keeper's application, the arrival leg tombstoning the arriving row whenever the keeper is worn, the pure duplicate keeping the smaller of one `tag_id` pair; `TagFold.swift` left in, unused): **RED** — `duplicateTagPathsKeepTheEarlierCreated(earlierCopyHasTheSmallerID: false)` (4 issues: the note wears nothing on either device) and `threeDevicesKeepOneWearingWhicheverApplicationIsTheSmaller(keepersApplicationIsTheLarger: true)` (6 issues: all three devices); the arms where the keeper's application is the smaller stay green on old, as R4's mechanism says. "Test run with 13 tests in 2 suites failed … with 10 issues." Restored by `git restore --staged --worktree`; `git diff` empty.
 
 ## 9. Held for her (the morning bundle — nothing here stops the run)
 
