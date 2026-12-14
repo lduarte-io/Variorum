@@ -121,6 +121,7 @@ nonisolated private func pagedSlot(
         commentCount: 0, variantLocked: false)
 }
 
+@MainActor
 @Suite("VX-786 — which kept pages belong to a fan that is gone (TakesOpenFanRule, pure)", .leftWindowsLetGo)
 struct TakesStalePagesRuleTests {
     @Test func onlyAPagedBlockHoldingOneTakeLosesItsPage() {
