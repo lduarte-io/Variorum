@@ -172,8 +172,7 @@ struct BookPanelDropLineTests {
         try await withPanel { model, chapters, notes, settle in
             let garden = try #require(BookPanelDropProbe.regions[BookPanelBrain.Line.chapterID(chapters[1])])
             let note = notes[0][1]
-            _ = model.dragToken(.note(note))
-            garden.accept(.note(note))
+            _ = garden.accept([model.dragToken(.note(note))])
             @MainActor func gardenFirst() -> String? {
                 guard let book = model.snapshot?.reading?.id else { return nil }
                 return model.groups(for: book).first { $0.section?.id == chapters[1] }?.entries.first?.postID

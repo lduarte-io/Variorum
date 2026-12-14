@@ -160,8 +160,8 @@ struct BookPanelBrainTests {
 
     /// The private token round-trips, and no foreign kind decodes.
     @Test func theDragTokenIsPrivateAndRoundTrips() {
-        #expect(BookPanelDragToken(.note("p1")).drag == .note("p1"))
-        #expect(BookPanelDragToken(.chapter("s1")).drag == .chapter("s1"))
+        #expect(BookPanelDragToken(.note("p1"), modelID: "m").drag == .note("p1"))
+        #expect(BookPanelDragToken(.chapter("s1"), modelID: "m").drag == .chapter("s1"))
         #expect(BookcaseDragToken(.book("b")).drag != nil, "the Bookcase's own token is a different type")
     }
 }

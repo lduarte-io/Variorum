@@ -390,3 +390,17 @@ regf=(${regf/#/-only-testing:VariorumTests/})
 **5. Order and length:** O1′, F1′, F2′, F3′ — ≈ 20 minutes of legs. QUIET preferred for all four (mounted pages; F2′ a frame sampler; F1′ and O1′ carry the R1-1 first-turn count).
 
 **6. After the window (no stage):** `git worktree remove --force ~/dev/variorum-vx-1232-b4f-old` (the OLD products kept until the window's lines are read); each leg's own line written here against its prediction. The re-walk (R1-3: RW1–RW11 plus leg G and R1-6's lane-drag timing row) runs on `vx1232-b4f`'s `Debug/Variorum.app`.
+
+## ROUND 3 FIXES — R3-1 (the token-identity road, PROVISIONAL P-1232-B4-4) and R3-3 (the docs and ids) (a fresh implementer; the plan's THE LADDER, ROUND 3 — the dispositions are binding)
+
+**Not done (said first):** no hosted run, no stage claim, no app launch by this session — every RED and GREEN below is PREDICTED, PENDING the orchestrator's window. Every piece was written before the GAP without a compile; the gate tree's build is its first compile. No file under `Sources/` is touched (every edit is under `App/Variorum/`).
+
+### LIVE STATUS (round 3 fixes)
+
+| # | Piece | State |
+|---|---|---|
+| Y0 | Reading: CLAUDE.md and its canon; the plan's THE LADDER (all three rounds), A-1232-16 with (g), THE FENCE, ENVIRONMENT TRAPS; this record whole; the code (`BookDragToken`, `BookView`'s drag sources and `bookDropLine`/`rowDrop`, `BookStructureModel`'s `inFlight`/`acceptDrop`/`postDragPayload`, `BookPanelModel`/`BookPanelView`, `BookLanes`' `LaneDropTarget`/`LaneMoveDoor`/`LaneDragSource`, `ReorderLineList`'s `ReorderRowToken`/`ReorderLineState`) | DONE |
+| Y1 | R3-1 seam — the tokens carry their source model's id; every book target and the Panel's rows hand the TOKENS (not their words) to the one dispatcher; inert (no refusal yet), kept on the red tree | WRITTEN, NOT YET COMPILED — this commit |
+| Y2 | R3-1 fix + pins — the refusal (`acceptDrop`, `BookPanelModel.accept`) | NEXT |
+| Y3 | R3-3 — the docs name the frozen exit; `postLine`'s dead `frozen` dropped; the ladder ids swapped for this record's path | NEXT |
+| Y4 | At the GAP: the gate tree `vx1232-b4g`, then the R3-1 red product `vx1232-r31-old`; READY | NEXT |

@@ -3604,7 +3604,7 @@ struct BookView: View {
     /// spot.
     @MainActor
     private func acceptDrop(
-        _ items: [String],
+        _ items: [BookDragToken],
         chapter chapterSite: BookStructureModel.ChapterDropSite,
         post postSite: BookStructureModel.PostDropSite
     ) -> Bool {
@@ -5290,7 +5290,7 @@ private struct OutlinePostRow: View {
 
     /// The row's own drag/drop contract, shared by both forms
     /// (collapsed card and expanded header) through `bookDropRow`.
-    fileprivate var dragPayload: String {
+    fileprivate var dragPayload: BookDragToken {
         // VX-1037: a laned gathering also records the note in flight, so the
         // lane headings light only where its move can work.
         structure.postDragPayload(entry.postID)
@@ -5304,7 +5304,7 @@ private struct OutlinePostRow: View {
             name: LaneDropSite.noteName(entry.postID), site: .post(entry.postID))
     }
 
-    fileprivate func accept(_ items: [String]) -> Bool {
+    fileprivate func accept(_ items: [BookDragToken]) -> Bool {
         structure.acceptDrop(
             items, chapter: .post(entry.postID), post: .post(entry.postID),
             entries: model.entries, viewOrder: model.viewOrder)

@@ -163,7 +163,7 @@ struct ListLaneRowDropTests {
 
     /// A monday note in flight — the planner lights the destinations its move
     /// can work for (tuesday and "unfiled"; never monday, never the star lane).
-    private func fly(_ rig: Rig, _ week: Week) async throws -> String {
+    private func fly(_ rig: Rig, _ week: Week) async throws -> BookDragToken {
         let payload = rig.structure.postDragPayload(week.monday[0])
         await settle(rig, until: { rig.structure.laneMoves.lights(.lane(2)) })
         try #require(rig.structure.laneMoves.lights(.lane(2)), "the premise: the planner lit tuesday")

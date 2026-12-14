@@ -474,7 +474,7 @@ struct LaneDropTarget: ViewModifier {
     let tokens: VoiceTokens
     var enabled = true
     let lit: Bool
-    let accept: ([String]) -> Bool
+    let accept: ([BookDragToken]) -> Bool
     let targeted: (Bool) -> Void
     var line: LineSeat = .underName
     /// How far below its seat's edge the line draws — a target that reaches
@@ -514,10 +514,9 @@ struct LaneDropTarget: ViewModifier {
                 // drag in the app — a lens block, a Library row, a file's
                 // text — ever lights a book's target.
                 .dropDestination(for: BookDragToken.self) { dragged, _ in
-                    let items = dragged.map(\.payload)
-                    let accepted = accept(items)
+                    let accepted = accept(dragged)
                     #if DEBUG
-                    LaneDropTrace.note("drop \(traceName) \(LaneDropTrace.payload(items)) → \(accepted)")
+                    LaneDropTrace.note("drop \(traceName) \(LaneDropTrace.payload(dragged.map(\.payload))) → \(accepted)")
                     #endif
                     return accepted
                 } isTargeted: { on in
@@ -573,7 +572,7 @@ extension View {
     /// a Release build.
     @ViewBuilder
     func laneDropProbe(
-        _ site: LaneDropSite?, accept: @escaping ([String]) -> Bool,
+        _ site: LaneDropSite?, accept: @escaping ([BookDragToken]) -> Bool,
         targeted: @escaping (Bool) -> Void
     ) -> some View {
         #if DEBUG
@@ -617,7 +616,7 @@ enum LaneDropProbe {
     struct Region {
         let site: LaneDropSite
         var frame: CGRect
-        let accept: ([String]) -> Bool
+        let accept: ([BookDragToken]) -> Bool
         let targeted: (Bool) -> Void
     }
 
@@ -658,7 +657,7 @@ enum LaneDropProbe {
 
     static func record(
         _ site: LaneDropSite, token: UUID, frame: CGRect,
-        accept: @escaping ([String]) -> Bool, targeted: @escaping (Bool) -> Void, owner: UUID
+        accept: @escaping ([BookDragToken]) -> Bool, targeted: @escaping (Bool) -> Void, owner: UUID
     ) {
         store.publish(
             Region(site: site, frame: frame, accept: accept, targeted: targeted),
@@ -692,7 +691,7 @@ enum LaneDropProbe {
 
 private struct LaneDropProbeRecorder: ViewModifier {
     let site: LaneDropSite
-    let accept: ([String]) -> Bool
+    let accept: ([BookDragToken]) -> Bool
     let targeted: (Bool) -> Void
     @Environment(\.debugOracleOwner) private var owner
     @State private var token = UUID()
@@ -730,7 +729,7 @@ private struct LaneDropLineRecorder: ViewModifier {
 /// Elsewhere the List's rows stay as they ship — no drag.
 struct LaneDragSource: ViewModifier {
     let enabled: Bool
-    let payload: () -> String
+    let payload: () -> BookDragToken
     /// The drag's session ended (`BookStructureModel.dragEnded`).
     let ended: @MainActor () -> Void
 

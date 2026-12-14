@@ -855,7 +855,7 @@ struct BookDropTests {
             typealias Drag = BookStructureModel.BookDrag
 
             #expect(book.structure.acceptDrop(
-                ["a bare id from somewhere else"],
+                [BookDragToken(modelID: book.structure.modelID, payload: "a bare id from somewhere else")],
                 chapter: .end, post: .unfiled,
                 entries: entries, viewOrder: nil) == false)
             #expect(book.structure.acceptDrop(
@@ -866,7 +866,7 @@ struct BookDropTests {
             #expect(book.structure.assignments[book.posts[0]] == book.sections[0])
 
             #expect(book.structure.acceptDrop(
-                [Drag.chapter(book.sections[0]).payload],
+                [book.structure.token(for: Drag.chapter(book.sections[0]))],
                 chapter: .end, post: .unfiled,
                 entries: entries, viewOrder: nil) == true)
             // The act runs in a Task the dispatcher spawns; settle it.

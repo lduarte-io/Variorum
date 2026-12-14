@@ -241,19 +241,30 @@ final class BookStructureModel {
     /// target reads it, in the update its own hover causes.
     @ObservationIgnored private(set) var inFlight: BookDrag?
 
+    /// This model's name on the tokens its drags carry
+    /// (`BookDragToken.modelID`).
+    @ObservationIgnored let modelID = UUID().uuidString
+
+    /// This model's token for `drag`, recording no flight (the drag sources
+    /// record it — `postDragPayload`, `chapterDragPayload`).
+    func token(for drag: BookDrag) -> BookDragToken {
+        BookDragToken(modelID: modelID, payload: drag.payload)
+    }
+
     /// **A post drag's payload** — recording the note in flight
     /// (`inFlight`); on a laned gathering it also reads, for that note alone,
     /// which lanes its move can work for (the false-offer rule —
-    /// `LaneMoveDoor.beginDrag`). The payload itself is the shipped one, byte
-    /// for byte.
-    func postDragPayload(_ postID: String) -> String {
+    /// `LaneMoveDoor.beginDrag`). The token's words are the shipped payload,
+    /// byte for byte.
+    func postDragPayload(_ postID: String) -> BookDragToken {
         inFlight = .post(postID)
         #if DEBUG
         LaneDropTrace.note("payload post:\(LaneDropTrace.short(postID))")
         #endif
-        guard lanesActive else { return BookDrag.post(postID).payload }
-        return laneMoves.beginDrag(
-            postID, destinations: lanes.map { .lane($0.index) } + [.unfiled])
+        guard lanesActive else { return token(for: .post(postID)) }
+        return BookDragToken(
+            modelID: modelID,
+            payload: laneMoves.beginDrag(postID, destinations: lanes.map { .lane($0.index) } + [.unfiled]))
     }
 
     /// **A book drag's session ended** — the source's `onDragSessionUpdated`
@@ -268,12 +279,12 @@ final class BookStructureModel {
 
     /// **A chapter drag's payload** (the page's heading and the navigator's
     /// row), recording the chapter in flight (`inFlight`).
-    func chapterDragPayload(_ sectionID: String) -> String {
+    func chapterDragPayload(_ sectionID: String) -> BookDragToken {
         inFlight = .chapter(sectionID)
         #if DEBUG
         LaneDropTrace.note("payload chapter:\(LaneDropTrace.short(sectionID))")
         #endif
-        return BookDrag.chapter(sectionID).payload
+        return token(for: .chapter(sectionID))
     }
 
     /// Where a drop at `site` would move a dragged note in a laned gathering:
@@ -701,13 +712,13 @@ final class BookStructureModel {
     /// copied into both is the class of drift P-1 exists to kill.
     @discardableResult
     func acceptDrop(
-        _ items: [String],
+        _ tokens: [BookDragToken],
         chapter chapterSite: ChapterDropSite, post postSite: PostDropSite,
         entries: [Queries.ReadingEntry], viewOrder: Queries.ReadingOrder?
     ) -> Bool {
         // A drop ends the flight, whatever it carried (`inFlight`).
         inFlight = nil
-        guard let raw = items.first, let drag = BookDrag.decode(raw) else { return false }
+        guard let raw = tokens.first?.payload, let drag = BookDrag.decode(raw) else { return false }
         // THE TEACHING MOMENT: a gathering holds no rows, so a hand-drag in
         // its view is answered with an OFFER to bind it into a book, on the
         // one status seam (offers always show) — never
@@ -716,7 +727,7 @@ final class BookStructureModel {
         // door opens the real sheet, with the order she is looking through).
         // Nothing is filed and nothing is written by the drag itself.
         #if DEBUG
-        LaneDropTrace.note("dispatch \(LaneDropTrace.payload(items)) onto \(LaneDropTrace.site(postSite))")
+        LaneDropTrace.note("dispatch \(LaneDropTrace.payload(tokens.map(\.payload))) onto \(LaneDropTrace.site(postSite))")
         #endif
         if reading?.kind == .gathering, case .post(let postID) = drag {
             // A LANED gathering's drop under another lane's heading (or onto

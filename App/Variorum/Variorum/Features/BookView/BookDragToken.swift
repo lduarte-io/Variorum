@@ -18,6 +18,9 @@ import SwiftUI
 import UniformTypeIdentifiers
 
 nonisolated struct BookDragToken: Codable, Transferable, Sendable, Equatable {
+    /// The model the drag left (`BookStructureModel.modelID`) — the
+    /// `ReorderRowToken.listID` shape.
+    let modelID: String
     /// The book's own payload (`BookStructureModel.BookDrag.payload`).
     let payload: String
 
@@ -30,17 +33,16 @@ nonisolated struct BookDragToken: Codable, Transferable, Sendable, Equatable {
 
 extension View {
     /// **A book's drag source** — the page's cards and chapter headings, the
-    /// navigator's rows, a laned gathering's List rows: `payload` is read
-    /// when the drag BEGINS (it records the thing in flight —
-    /// `BookStructureModel.postDragPayload`) and travels as a
-    /// `BookDragToken`, which only the book's own targets take
-    /// (`LaneDropTarget`). The drag's session END, wherever the release
-    /// fell, calls `ended` (`BookStructureModel.dragEnded`): the flight is
-    /// over.
+    /// navigator's rows, a laned gathering's List rows: `token` is made when
+    /// the drag BEGINS (it records the thing in flight —
+    /// `BookStructureModel.postDragPayload`), and only the book's own
+    /// targets take it (`LaneDropTarget`). The drag's session END, wherever
+    /// the release fell, calls `ended` (`BookStructureModel.dragEnded`): the
+    /// flight is over.
     func bookDrag(
-        _ payload: @autoclosure @escaping () -> String, ended: @escaping @MainActor () -> Void
+        _ token: @autoclosure @escaping () -> BookDragToken, ended: @escaping @MainActor () -> Void
     ) -> some View {
-        draggable(BookDragToken(payload: payload()))
+        draggable(token())
             .onDragSessionUpdated { session in
                 if case .ended = session.phase { ended() }
             }

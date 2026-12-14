@@ -186,8 +186,8 @@ struct EmptyLaneDropTests {
         return try await worn(week, postID)
     }
 
-    private func payload(_ postID: String) -> String {
-        BookStructureModel.BookDrag.post(postID).payload
+    private func payload(_ postID: String, _ rig: Rig) -> BookDragToken {
+        rig.structure.token(for: .post(postID))
     }
 
     private func key(_ lane: Int) -> String { BookLanes.key(lane) }
@@ -225,7 +225,7 @@ struct EmptyLaneDropTests {
             let page = try #require(LaneDropProbe.region(g, .page, named: key(1)), "tuesday's heading on the page")
             #expect(page.site.site == .chapter(key(1)))
             #expect(page.frame.height > 0)
-            #expect(page.accept([payload(week.monday[0])]), "the page heading takes the drop")
+            #expect(page.accept([payload(week.monday[0], rig)]), "the page heading takes the drop")
             #expect(try await settledWorn(week, week.monday[0], ["week", "tuesday"]) == ["week", "tuesday"])
 
             // The navigator: thursday's row.
@@ -233,7 +233,7 @@ struct EmptyLaneDropTests {
                 LaneDropProbe.region(g, .navigator, named: key(3)), "thursday's row in the navigator")
             #expect(navigator.site.site == .chapter(key(3)))
             #expect(navigator.frame.height > 0)
-            #expect(navigator.accept([payload(week.monday[1])]), "the navigator row takes the drop")
+            #expect(navigator.accept([payload(week.monday[1], rig)]), "the navigator row takes the drop")
             #expect(try await settledWorn(week, week.monday[1], ["week", "thursday"]) == ["week", "thursday"])
 
             // List: friday's heading.
@@ -241,7 +241,7 @@ struct EmptyLaneDropTests {
             await settle(rig, until: { LaneDropProbe.region(g, .list, named: key(4)) != nil })
             let list = try #require(LaneDropProbe.region(g, .list, named: key(4)), "friday's heading in List")
             #expect(list.site.site == .chapter(key(4)))
-            #expect(list.accept([payload(week.monday[2])]), "the List heading takes the drop")
+            #expect(list.accept([payload(week.monday[2], rig)]), "the List heading takes the drop")
             #expect(try await settledWorn(week, week.monday[2], ["week", "friday"]) == ["week", "friday"])
         }
     }
@@ -291,7 +291,7 @@ struct EmptyLaneDropTests {
             let room = CGPoint(
                 x: tuesday.frame.midX, y: tuesday.frame.maxY + BookOutlineHeights.rowSpacing + 12)
             let target = try #require(LaneDropProbe.region(at: room, g, .page), "a target under tuesday")
-            #expect(target.accept([payload(week.wednesday[0])]))
+            #expect(target.accept([payload(week.wednesday[0], rig)]))
             #expect(try await settledWorn(week, week.wednesday[0], ["week", "tuesday"]) == ["week", "tuesday"],
                     "the note moved into tuesday, never into the lane below it")
 
@@ -324,7 +324,7 @@ struct EmptyLaneDropTests {
             #expect(region?.site.site == .chapter(key(1)),
                     "the room under tuesday's heading is tuesday's target, not \(describe(region))")
             if let region {
-                #expect(region.accept([payload(week.monday[0])]))
+                #expect(region.accept([payload(week.monday[0], rig)]))
                 #expect(try await settledWorn(week, week.monday[0], ["week", "tuesday"]) == ["week", "tuesday"])
             }
         }

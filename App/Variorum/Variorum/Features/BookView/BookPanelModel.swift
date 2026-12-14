@@ -133,12 +133,16 @@ nonisolated enum BookPanelDrag: Equatable, Sendable {
 nonisolated struct BookPanelDragToken: Codable, Transferable, Sendable {
     let kind: String
     let id: String
+    /// The panel the drag left (`BookPanelModel.modelID`) — the
+    /// `ReorderRowToken.listID` shape.
+    let modelID: String
 
-    init(_ drag: BookPanelDrag) {
+    init(_ drag: BookPanelDrag, modelID: String) {
         switch drag {
         case .note(let id): (kind, self.id) = ("note", id)
         case .chapter(let id): (kind, self.id) = ("chapter", id)
         }
+        self.modelID = modelID
     }
 
     var drag: BookPanelDrag? {
@@ -753,10 +757,14 @@ final class BookPanelModel {
     /// update its own hover causes.
     @ObservationIgnored private(set) var inFlight: BookPanelDrag?
 
+    /// This panel's name on the tokens its drags carry
+    /// (`BookPanelDragToken.modelID`).
+    @ObservationIgnored let modelID = UUID().uuidString
+
     /// A row's drag payload, recording it in flight (`inFlight`).
     func dragToken(_ drag: BookPanelDrag) -> BookPanelDragToken {
         inFlight = drag
-        return BookPanelDragToken(drag)
+        return BookPanelDragToken(drag, modelID: modelID)
     }
 
     /// **A panel drag's session ended** — the row's `onDragSessionUpdated`,
@@ -764,6 +772,18 @@ final class BookPanelModel {
     /// ends it too, and either may arrive first: the drop acts on its token.
     func dragEnded() {
         inFlight = nil
+    }
+
+    /// **A panel row's drop handler** — the token's drag, resolved and run by
+    /// `drop` after the handler returns (its refusals speak there). True when
+    /// the drop is the panel's to run.
+    @discardableResult
+    func accept(
+        _ tokens: [BookPanelDragToken], onto site: BookPanelBrain.DropSite, in book: Reading
+    ) -> Bool {
+        guard let drag = tokens.first?.drag else { return false }
+        Task { await drop(drag, onto: site, in: book) }
+        return true
     }
 
     /// A panel drop, resolved by the brain onto the existing ops. Returns

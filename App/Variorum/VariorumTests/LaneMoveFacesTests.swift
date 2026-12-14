@@ -163,7 +163,7 @@ struct LaneMoveFacesTests {
             let b = try note(session, w, ["week", "monday"])
             let c = try note(session, w, ["week", "tuesday"])
             let entries = try await db.read { try Queries.assembleReading($0, readingID: w.gathering) }
-            let payload = BookStructureModel.BookDrag.post(a).payload
+            let payload = w.structure.token(for: .post(a))
 
             // Onto its own lane's heading — nothing written, nothing said.
             _ = w.structure.acceptDrop(
@@ -195,8 +195,8 @@ struct LaneMoveFacesTests {
             let a = try note(session, w, ["week", "monday", "done"])
             let entries = try await db.read { try Queries.assembleReading($0, readingID: w.gathering) }
 
-            let payload = w.structure.postDragPayload(a)
-            #expect(payload == BookStructureModel.BookDrag.post(a).payload, "the shipped payload, byte for byte")
+            let token = w.structure.postDragPayload(a)
+            #expect(token.payload == BookStructureModel.BookDrag.post(a).payload, "the shipped payload, byte for byte")
             await settle { !w.structure.laneMoves.lit.isEmpty }
             #expect(!w.structure.dropLights(.chapter(BookLanes.key(0)), entries: entries), "its own lane")
             #expect(w.structure.dropLights(.chapter(BookLanes.key(1)), entries: entries))

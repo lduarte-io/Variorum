@@ -263,8 +263,8 @@ struct BookPanelView: View {
                 .frame(maxWidth: .infinity, minHeight: BookNavigatorLayout.chapterRowHeight,
                        alignment: .leading)
                 .contentShape(Rectangle())
-                .panelDropSite(line.id, target: $dropTarget, lit: lit, tokens: tokens) { drag in
-                    Task { await model.drop(drag, onto: .unfiled, in: book) }
+                .panelDropSite(line.id, target: $dropTarget, lit: lit, tokens: tokens) { dragged in
+                    model.accept(dragged, onto: .unfiled, in: book)
                 }
         case .note(let entry, let indented):
             noteRow(entry, indented: indented, line: line, book: book,
@@ -349,8 +349,8 @@ struct BookPanelView: View {
         .onDragSessionUpdated { session in
             if case .ended = session.phase { model.dragEnded() }
         }
-        .panelDropSite(line.id, target: $dropTarget, lit: lit, tokens: tokens) { drag in
-            Task { await model.drop(drag, onto: .chapter(section.id), in: book) }
+        .panelDropSite(line.id, target: $dropTarget, lit: lit, tokens: tokens) { dragged in
+            model.accept(dragged, onto: .chapter(section.id), in: book)
         }
     }
 
@@ -389,8 +389,8 @@ struct BookPanelView: View {
         .onDragSessionUpdated { session in
             if case .ended = session.phase { model.dragEnded() }
         }
-        .panelDropSite(line.id, target: $dropTarget, lit: lit, tokens: tokens) { drag in
-            Task { await model.drop(drag, onto: .note(entry.postID), in: book) }
+        .panelDropSite(line.id, target: $dropTarget, lit: lit, tokens: tokens) { dragged in
+            model.accept(dragged, onto: .note(entry.postID), in: book)
         }
     }
 
@@ -598,14 +598,14 @@ private struct PanelDropSite: ViewModifier {
     /// row draws it when it names this row.
     let lit: BookPanelBrain.DropLine?
     let tokens: VoiceTokens
-    let onDrop: @MainActor (BookPanelDrag) -> Void
+    /// The panel's drop handler (`BookPanelModel.accept`): true when the drop
+    /// is the panel's to run.
+    let onDrop: @MainActor ([BookPanelDragToken]) -> Bool
 
     func body(content: Content) -> some View {
         content
             .dropDestination(for: BookPanelDragToken.self) { items, _ in
-                guard let drag = items.first?.drag else { return false }
-                onDrop(drag)
-                return true
+                onDrop(items)
             } isTargeted: { targeted in
                 hover(targeted)
             }
@@ -652,7 +652,7 @@ enum BookPanelDropProbe {
     struct Region {
         let lineID: String
         var frame: CGRect
-        let accept: @MainActor (BookPanelDrag) -> Void
+        let accept: @MainActor ([BookPanelDragToken]) -> Bool
         let targeted: (Bool) -> Void
     }
 
@@ -666,7 +666,7 @@ enum BookPanelDropProbe {
 
 private struct PanelDropProbeRecorder: ViewModifier {
     let lineID: String
-    let accept: @MainActor (BookPanelDrag) -> Void
+    let accept: @MainActor ([BookPanelDragToken]) -> Bool
     let targeted: (Bool) -> Void
 
     func body(content: Content) -> some View {
@@ -696,7 +696,7 @@ private extension View {
     /// The DEBUG panel drop-region oracle's recorder; nothing in Release.
     @ViewBuilder
     func panelDropProbe(
-        _ lineID: String, accept: @escaping @MainActor (BookPanelDrag) -> Void,
+        _ lineID: String, accept: @escaping @MainActor ([BookPanelDragToken]) -> Bool,
         targeted: @escaping (Bool) -> Void
     ) -> some View {
         #if DEBUG
@@ -720,7 +720,7 @@ private extension View {
 private extension View {
     func panelDropSite(
         _ lineID: String, target: Binding<String?>, lit: BookPanelBrain.DropLine?, tokens: VoiceTokens,
-        onDrop: @escaping @MainActor (BookPanelDrag) -> Void
+        onDrop: @escaping @MainActor ([BookPanelDragToken]) -> Bool
     ) -> some View {
         modifier(PanelDropSite(lineID: lineID, target: target, lit: lit, tokens: tokens, onDrop: onDrop))
     }
