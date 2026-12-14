@@ -10,8 +10,8 @@
 //  during the view update. A pane re-made for a take it measured before
 //  publishes that remembered real height instead. The pins: the seam itself
 //  (red on both of its revert arms), the remembered height outliving typing in
-//  another pane, the two measured facts the guard rests on, and a guard that
-//  the change moves no frame.
+//  another pane, the memory's order past its cap, the two measured facts the
+//  guard rests on, and a guard that the change moves no frame.
 //
 
 import AppKit
@@ -248,6 +248,49 @@ struct PaneFirstWidthTests {
                 "after \(keys) keys in another pane, the re-made pane still publishes ONE remembered height before width — \(remade.heightsPublishedWithoutWidth) (live \(live))")
         #expect(abs((remade.lastPublishedHeight ?? -1) - real) < 0.5,
                 "the height it published before width is the REAL one its first mount measured (\(real)), not \(remade.lastPublishedHeight.map { "\($0)" } ?? "none") (live \(live))")
+    }
+
+    // MARK: - The memory's order: a write makes its identity the newest
+
+    /// **Past the cap, the identity written longest ago leaves — and a
+    /// re-written identity counts from its latest write.** A is remembered,
+    /// then `capacity - 1` others fill the memory to its cap, then A is
+    /// remembered again, then one more other crosses the cap. A survives and
+    /// the oldest other leaves; the second-oldest other stays, so exactly one
+    /// entry left. Red on a memory that keeps an identity's FIRST write as its
+    /// place in the order (first-in eviction): A, written first, is the one
+    /// that leaves, and the oldest other stays. The two pins above pass either
+    /// way — neither crosses the cap with a re-written identity — so this one
+    /// guards the refresh.
+    @Test func aReWrittenIdentityOutlivesTheCapWhileTheOldestOtherLeaves() throws {
+        PaneHeightMemory.forgetAll()
+        defer { PaneHeightMemory.forgetAll() }
+        func identity(_ take: String) -> PaneHeightMemory.Identity {
+            PaneHeightMemory.Identity(take: take, role: "order", type: "pin")
+        }
+        func entry(_ text: String) -> PaneHeightMemory.Entry {
+            PaneHeightMemory.Entry(width: 400, height: 48, text: .init(text))
+        }
+        let a = identity("a")
+        let others = (1..<PaneHeightMemory.capacity).map { identity("other-\($0)") }
+        PaneHeightMemory.remember(entry("a's text"), for: a)
+        for other in others { PaneHeightMemory.remember(entry("\(other.take)'s text"), for: other) }
+        let oldest = try #require(others.first)
+        let secondOldest = others[1]
+        #expect(PaneHeightMemory.recall(a, text: "a's text") != nil && PaneHeightMemory.recall(oldest, text: "\(oldest.take)'s text") != nil,
+                "premise: at the cap (\(PaneHeightMemory.capacity) identities) nothing has left yet")
+
+        PaneHeightMemory.remember(entry("a's text"), for: a)
+        PaneHeightMemory.remember(entry("one more's text"), for: identity("one more"))
+
+        #expect(PaneHeightMemory.recall(a, text: "a's text") != nil,
+                "A, re-written before the cap was crossed, survives the crossing")
+        #expect(PaneHeightMemory.recall(oldest, text: "\(oldest.take)'s text") == nil,
+                "the oldest other — written longest ago once A was re-written — leaves")
+        #expect(PaneHeightMemory.recall(secondOldest, text: "\(secondOldest.take)'s text") != nil,
+                "non-vacuity: exactly one entry left — the second-oldest other stays")
+        #expect(PaneHeightMemory.recall(identity("one more"), text: "one more's text") != nil,
+                "the write that crossed the cap is kept")
     }
 
     // MARK: - The two measured facts the guard rests on (TEXTKIT2_NOTES §5)
