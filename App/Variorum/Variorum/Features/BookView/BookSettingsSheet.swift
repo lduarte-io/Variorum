@@ -1125,8 +1125,9 @@ struct BookSettingsSheet: View {
     }
 
     /// VX-829: the wings the row offers — every OTHER wing than the book's
-    /// own, Home first, and none at all while the door cannot act
-    /// (`WingBookMoveDoor.drawn`, the Bookcase row's one rule — P-2).
+    /// own, in her order (`WingOrder` — Home first until she places it), and
+    /// none at all while the door cannot act (`WingBookMoveDoor.drawn`, the
+    /// Bookcase row's one rule — P-2).
     static func wingDestinations(for reading: Reading, wings: WingsModel) -> [WingsModel.Row] {
         let others = wings.destinations(from: reading.wingId)
         return WingBookMoveDoor.drawn(reading: reading, destinations: others.count) ? others : []
