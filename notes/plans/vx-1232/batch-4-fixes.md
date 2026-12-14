@@ -278,6 +278,8 @@ Only the false clause changed. `BookRowMenu`'s line keeps its `13i-d U5b` batch 
 
 Round 2's pin `aFrozenBookLightsNothing` rides no earlier product, so its old side is a dedicated build: the throwaway worktree `~/dev/variorum-vx-1232-r21-old` at the branch tip with ONLY the R2-1 guard reversed (`git show 3348841cb -- …BookDropLine.swift | git apply -R`; verified 0 guard lines, the pin kept), packages cloned and repointed, built `build-for-testing` into `…/vx1232-r21-old` ("TEST BUILD SUCCEEDED"). Its legs, in any window before the gate: **R2-O** — `BookDropLineRuleTests` on the r21-old products, expect the ONE new test red and the suite's other eleven green; **R2-G** — the same suite green on the GATE's own tree. The worktree and products go at the closeout tidy.
 
+**R2-O, RUN (2026-12-13 23:28, claim `vx-1232`, 6 min):** "✘ Test run with 13 tests in 1 suite failed after 0.005 seconds with 4 issues." — the one red is `aFrozenBookLightsNothing` (four assertions, four issues), the other twelve green on the reversed-guard products. **Red-on-old proven**; R2-G (the same suite green) rides the gate tree's window.
+
 ## THE DELTA WINDOW, RUN (2026-12-13 22:49–22:56, the orchestrator, claim `vx-1232`, QUIET, load 2.4–2.8 at the legs' starts; each through `Tools/assert-tests-ran`)
 
 - **O1′ (the red tree `b4f-old`):** "✘ Test run with 43 tests in 6 suites failed after 26.923 seconds with 24 issues." — RED on EXACTLY the eight pins by name, the other 35 green; no hollow pin (`expandAllMountsOnlyTheSurfacesTheNearBandReaches` red on old included).
