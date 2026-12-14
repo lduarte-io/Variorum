@@ -4,7 +4,7 @@
 
 Evidence classes on every claim: **MEASURED** (a named run or log) · **TRACED** (code or history, read by me) · **READING** (not yet shown) · **PENDING** (a window owes it).
 
-**Runs I started that are still alive:** none. **Reverts in flight:** none — the named revert ran 05:45:29 → restored 05:49:18, `git diff` EMPTY after (MEASURED). **Probes in the tree:** none (the natural-cycle probe was in the scratchpad for the FIX build only, removed 05:45:29; its text is `probes/ZZVX788NaturalCycleProbeTests.v2.swift.txt`, unchanged). **Probes in the tree:** none.
+**Runs I started that are still alive:** none. **Reverts in flight:** none — the named revert ran 05:45:29 → restored 05:49:18, `git diff` EMPTY after (MEASURED). **Probes in the tree:** none (the natural-cycle probe was in the scratchpad for the FIX build only, removed 05:45:29; its text is `probes/ZZVX788NaturalCycleProbeTests.v2.swift.txt`, unchanged).
 
 ## LIVE STATUS
 
