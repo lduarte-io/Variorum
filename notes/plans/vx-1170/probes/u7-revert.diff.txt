@@ -1,5 +1,5 @@
 diff --git a/App/Variorum/Variorum/Features/Takes/CompareBoardView.swift b/App/Variorum/Variorum/Features/Takes/CompareBoardView.swift
-index 8d16c7fb1..61ced9e2d 100644
+index dc39fc2ca..8f84be064 100644
 --- a/App/Variorum/Variorum/Features/Takes/CompareBoardView.swift
 +++ b/App/Variorum/Variorum/Features/Takes/CompareBoardView.swift
 @@ -939,11 +939,7 @@ final class CompareViewModel {
@@ -16,8 +16,8 @@ index 8d16c7fb1..61ced9e2d 100644
  
      /// The drag-reorder's landing: ordinary `reorder` through ops (one op
 @@ -1097,7 +1093,6 @@ final class CompareViewModel {
-     /// the act already under way: it does nothing and says nothing (P-2 — not
-     /// a refusal). Once the mint lands, the next press is its own act.
+     /// the act already under way: it does nothing and says nothing — it is
+     /// not a refusal. Once the mint lands, the next press is its own act.
      func makeOutlinePost() async {
 -        guard !outlineMintInFlight else { return }
          outlineMintInFlight = true
