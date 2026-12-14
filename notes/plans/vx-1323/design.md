@@ -30,11 +30,13 @@ It is sound in the one direction that matters: it never calls dead a rule that s
 
 A rule that is NULL or malformed is never "can never match" for this build: it names no tag, and nothing here touches it.
 
-**The honest twin, same file:** `RuleGrammar.collects(_ term: RuleTerm?, isDead:) -> Bool` is true when an applying act can still bring a note in: the rule names a live tag or the star (`hearsApplyingActs` with dead ids left out), and it is not `canNeverMatch`. The bind and spawn doors' "keeps collecting" promise and the AI door's `collecting` fact read this one predicate (VX-1295). `hearsApplyingActs` keeps its meaning for intake's own callers; its doc comment is corrected in place.
+**The honest twin, same file:** `RuleGrammar.collects(_ term: RuleTerm?, isDead:) -> Bool` is true when an applying act can still bring a note in. A book hears a tagging only for a live tag its rule names, and a starring only where its rule has a star term, and it then seats the note only if the rule matches. So the rule collects exactly when, for at least one such heard term read as TRUE, the rule can still match (the same exact search, the same bound of twelve; past the bound it answers true, as the doors did before). `garden and not walk` collects; `walk or star` with walk dead collects; `not walk` alone does not: the only act it hears is a tagging of walk, which makes it false (**PROVISIONAL P-1323-D7**; the alternative: a rule made only of exclusions keeps today's promise). The bind and spawn doors' "keeps collecting" promise and the AI door's `collecting` fact read this one predicate (VX-1295). `hearsApplyingActs` keeps its meaning for intake's own callers; its doc comment is corrected in place.
 
 ## 3. D-2 — what names a tag (one read, three users)
 
 `Queries.tagReferences(db, tagIDs:)`: every reading of the tags' wing (read as surfaces read a wing: a dangling wing is Home's) that holds, in its collecting rule (`query_spec`), a lane's rule (`lanes`), its tagging list (`auto_tag_ids`) or its stored group-by (`grouping_tag_id`), an id whose fold class root is one of the given tags. A stored id is always read through its fold class, so a reference to a retired copy is a reference to its survivor.
+
+A lanes value is read on a gathering only: a bound book keeps its old lanes value on its row, inert, and no face reads it, so it names nothing (the architect's ruling on P-1323-B1-1, the plan's batch 1 dispositions).
 
 It covers every reading that is live (finished, sealed and archived included) and every reading in the Trash that could still come back (the Trash listing's own predicate, `Queries.isTrashRow(book:)`). Each answer says which reading, its name and kind, where it stands (live, archived, in the Trash) and which of the four places name the tag, a lane by its index and heading.
 

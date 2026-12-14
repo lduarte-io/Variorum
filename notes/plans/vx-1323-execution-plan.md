@@ -161,8 +161,8 @@ The roster is listed again from Linear before the ladder.
 | 2 | Preflight reading (section 2's list) | DONE |
 | 3 | The design (`notes/plans/vx-1323/design.md`, D-1 … D-8, six PROVISIONAL calls) | DONE |
 | 4 | Announce to dec11: branch, worktree, surfaces, files, the stage acts foreseen | DONE — seated by dec11; `Domain/RuleGrammar.swift` and the rule-reading queries are free (the fold is closed); batch 4 waits for VX-1232's merge, whose SHA dec11 sends; the stage protocol recorded under section 2 |
-| 5 | Batch 1 — the reads and the sweep's rule | SPAWNED 2026-12-13 22:1x under QUIET (the flag stands): it reads and writes until dec11 opens the build gap |
-| 6 | Batch 2 — the delete and its undo | NOT STARTED |
+| 5 | Batch 1 — the reads and the sweep's rule | BUILT and verified by the orchestrator (`da6bac546`; core whole: "Test run with 4755 tests in 666 suites passed after 136.971 seconds with 15 known issues."); two corrections ruled (A-1323-1, A-1323-2) and riding batch 2; the hosted window (16 types) REQUESTED of dec11, PENDING |
+| 6 | Batch 2 — the delete and its undo (brief: `notes/plans/vx-1323/batch-2-brief.md`) | SPAWNED 2026-12-13 after batch 1's report |
 | 7 | Batch 3 — the two doors | NOT STARTED |
 | 8 | Batch 4 — the leftover's honest reading (after VX-1232's merge) | NOT STARTED |
 | 9 | Batch 5 — the AI door | NOT STARTED |
@@ -226,6 +226,17 @@ Machinery: builds were CLOSED (QUIET) at spawn; reading and tracing ran under it
 - **The hosted window, OWED to the orchestrator (no `xcodebuild test` run here):** `typeset -a owed=(TagSweepTests SettingsTagsWingFollowTests VX889GatheringMintWingTests VX960CreateTagWingTests TagsRefusalWordsTests TagAndFolderTests FreeTypedTagTests VX1149RowSwatchTests TagColorSelectorTests TagColorDoorTests CapabilityRegistryTests VM56MacWingScopePinTests DeadVocabularyTests VocabularySweepTests CommitVocabularyTests Phase13pCopySweepTests)` — 16 types, `-only-testing:VariorumTests/<type>` each; the retired `VX1157UnusedTagLanesTests` is gone from the target. The new strings are in `Features/Settings`, which the vocabulary pins scan.
 
 
+#### BATCH 1 — the architect's dispositions (the orchestrator, 2026-12-13, after its own check of the report)
+
+**Verified, not trusted:** the thirteen commits are on the branch and pushed (`c6e9a99cc` … `da6bac546`), the tree clean; `RuleGrammar.canNeverMatch` and `Queries.tagReferences` read line by line against design D-1 and D-2 (the fold, the exact search, the bound, the soundness comment; the wing scope by effective wing, the Trash arm by the Trash listing's own SQL, every stored id read through its fold class); the record's red-on-old lines and result lines are quoted from the runs. The hosted window (16 types) is OWED and requested of dec11; its result is entered below when it runs.
+
+- **A-1323-1 — P-1323-B1-1 is OVERRULED: a lanes value is read on a gathering only.** A bound book's kept lanes value is inert: no face reads it and nothing she can see names the tag, so it must not hold a tag out of Delete Unused Tags where she cannot find why. The un-bind is safe without it: it is a session undo, and structural undo is last-in first-out, so a sweep made after a bind is undone before the bind can be. The correction rides batch 2 as its piece 0, with its pin.
+- **A-1323-2 — `collects` is tightened to its own name** (the implementer's note on `not walk`, traced by the orchestrator in `Operations+Intake.swift`: `intakeAfterTagging` reaches a book only for a tag falling under one its rule names, then seats only if the rule matches; `intakeAfterStarring` only a rule with a star term). The design's D-1 is amended in place; the change is PROVISIONAL P-1323-D7 for her, since it also stops the bind and spawn doors promising for a rule made only of exclusions. It rides batch 2 as its piece 0, with its pins.
+- **The observation's fixed `now`** (a reading leaving the Trash's window while the pane stays open keeps its tag off the list until the pane restarts): ACCEPTED as built: the conservative direction, the Trash listing's own posture, and the act re-asks at its own moment. Left for the ladder's eye.
+- **The sheet line's limit raised from 3 lines to 4:** ACCEPTED (P-8's line-limit rule kept).
+- **The two new sentences** (the door's hover and the sheet's line): in the design's section 11, rows 1 and 2, PROVISIONAL like every sentence.
+- **Lesson for every later brief:** inside `#expect`, write `RuleTerm.tag(…)`, never a bare `.tag(…)`, as an argument to a `RuleTerm?` parameter.
+
 ## 9. Held for her (the bundle; nothing here stops the run)
 
 **PROVISIONAL calls of the design, each built as written (`notes/plans/vx-1323/design.md`):**
@@ -236,6 +247,7 @@ Machinery: builds were CLOSED (QUIET) at spawn; reading and tracing ran under it
 4. P-1323-D4 — VX-1294: the bound chapter takes the name the tag had, plain. Or: no chapter for a lane that can never hold a note; or "Lane N".
 5. P-1323-D5 — an AI client reads a deleted tag's term as `{"deleted_tag": {"id", "name"}}` in place of `{"tag": null}`.
 6. P-1323-D6 — an AI client may send a deleted tag's term back only when the stored rule already holds it; it is stored as it was. Or: keep refusing.
+7. P-1323-D7 — a rule made only of exclusions ("not walk") is not said to keep collecting: the only tagging it hears is the one that makes it false. Binding or spawning a book from such a rule no longer promises that new matches keep joining, and an AI client is told it is not collecting. Or: keep today's promise for such a rule.
 
 **Riders offered:** VX-1355 and VX-1344 (section 2). Not built without her word.
 
