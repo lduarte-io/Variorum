@@ -14,7 +14,7 @@ import Testing
 struct InvariantSweepTests {
     // Seed 82 is a FRAGILE WITNESS (VX-381 ladder r2, N-1): of seeds 1–400 it is
     // the only one whose sequence trips the tag-path coherence predicate below
-    // when revertTagDeletion's path rebuild is reverted. Keep it, or the
+    // when the tag undo's path rebuild (`reviveTagRows`) is reverted. Keep it, or the
     // predicate guards nothing the shipped seeds reach.
     @Test(arguments: [1, 7, 42, 82, 99, 512, 8_191, 20_260_705] as [UInt64])
     func randomOpSequencesPreserveTheInvariants(seed: UInt64) throws {
