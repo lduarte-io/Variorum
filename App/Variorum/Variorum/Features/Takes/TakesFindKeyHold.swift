@@ -477,6 +477,9 @@ final class TakesFindKeyHold {
         final class ReaderView: NSView {
             var hold: TakesFindKeyHold?
 
+            /// Never a click target: it stands behind the whole board.
+            override func hitTest(_ point: NSPoint) -> NSView? { nil }
+
             override func viewDidMoveToWindow() {
                 super.viewDidMoveToWindow()
                 guard let hold else { return }
