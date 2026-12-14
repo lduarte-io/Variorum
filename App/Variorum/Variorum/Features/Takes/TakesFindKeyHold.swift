@@ -262,7 +262,10 @@ final class TakesFindKeyHold {
     /// How long the hold waits for the field: the bar's whole check
     /// (`askAgainBound`) ten times over, 800 ms — about twice the slowest
     /// measured road from ⌘F to the field (the first update behind a render,
-    /// the bar's check, the update that carries out its one more ask).
+    /// the bar's check, the update that carries out its one more ask). A
+    /// bound that runs out while the bar's request for its field has not yet
+    /// been carried out is followed by ONE more of the same length
+    /// (`boundRanOut`).
     static var bound: Duration { TakesFindBar.askAgainBound * 10 }
 
     #if DEBUG
