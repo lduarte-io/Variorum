@@ -109,6 +109,13 @@ Reverse ONLY the product files (`App/Variorum/Variorum/**`) of: no compile-fix c
 
 **Rehearsed (18:33, files only — no build):** a throwaway worktree detached at `266d81370`, the seven reversed newest first with `git show <c> -- App/Variorum/Variorum | git apply -R` — every one applied clean; against part A (`a222560ed`) the product then differs in exactly `BookDragToken.swift` (new), `VariorumInfo.plist` (the declaration) and part 2's part A (`BookDropLine.swift` +6, `BookPanelModel.swift` +8 −1) — the intended old tree. The throwaway removed; it is re-made at LIFT after the compile fixes.
 
+## PART 2 — THE WINDOW, RUN (2026-12-13 20:58–21:03, the orchestrator, claim `vx-1232`, QUIET, normal host; each leg through `Tools/assert-tests-ran`)
+
+- **O1 (old):** "✘ Test run with 44 tests in 7 suites failed after 134.067 seconds with 86 issues." — RED on EXACTLY the predicted 27, checked name-by-name (no off-list red, no on-list green, no hollow pin); 44 executed, 7/7 suites, load 2.9.
+- **F1 (fixed):** "✔ Test run with 44 tests in 7 suites passed after 29.049 seconds." — 44/44; the `NavigatorListFill` minHeight risk did not bite.
+- **F2 (fixed, `TEST_RUNNER_VARIORUM_LANE_FLASH_REPS=15`):** "✔ Test run with 2 tests in 1 suite passed after 28.640 seconds." — fifteen `blank=[]` lines.
+- After each leg: zero instances, zero `.ips`, no Problem Reporter. **The fixes are settled against the old tree.** F3 runs ONCE on the merged tree after the merge-in (dec11's agreed shape, the plan's THE MERGE-IN PLAN); the result bundles are the scratchpad's `b4-window/`.
+
 ## PART 2 — WINDOW PLAN (every leg `test-without-building` on prebuilt trees; nothing built and no source edited inside the window)
 
 **1. The products (headless, no stage) — BUILT:**
