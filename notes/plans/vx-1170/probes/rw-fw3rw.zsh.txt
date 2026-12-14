@@ -1,0 +1,46 @@
+#!/bin/zsh
+# fw3rw <name> <pace-ms> <word|compose> — one RE-WALK rep of F-W-3 on the cured product (WK_DD=vx1170-r3f-fix).
+#   SEQ A (one guarded sequence): ⌘2 · W:pace · ⌘F · the word typed at once (compose: ⌥e, 30 ms, e) ·
+#         W:1300 · CAP <name> (PART A/B's +1.3 s read) · W:1000 · CAP <name>-b (past the hold's longest life,
+#         two bounds = 1.6 s from ⌘F).
+#   The seam check: the walk app still frontmost and HID idle still climbing from the last typed key
+#         (a person at the machine ⇒ exit 6, nothing more is sent).
+#   The board's AX witness (read-only): the find field's value, its selection (caret vs selected) and focus.
+#   SEQ B: Esc · W:700 · CAP <name>-esc · ⌘1 · W:1500 · CAP <name>-w; then Write's AX witness (the typed text
+#         counted in the focused editor's value; the 16 characters before "P35 —") and the bar's "w in note".
+# Prints one REP line and the OUTCOME: INTO-TAKE (whole / SPLIT) · FIELD (caret) · QUERY (delivered, selected or
+# unfocused) · LOST (nowhere). FINDY (the find field's screen y, points) comes from the staging read.
+source ${0:h}/w-lib-b.zsh
+n=$1 p=$2 w=$3
+if [[ $w == compose ]]; then
+  typed='keystroke "e" using option down
+delay 0.03
+keystroke "e"'
+  T=$'é'
+else
+  typed="keystroke \"$w\""; T=$w
+fi
+pid=$(wk_pid); [[ -z $pid ]] && { print "NO WALK INSTANCE"; exit 9; }
+[[ -z $BASELEN || -z $FINDY ]] && { print "BASELEN and FINDY come from the staging read"; exit 9; }
+load=$(uptime | sed 's/.*load averages*: //' | cut -d' ' -f1)
+wk_seq K:'keystroke "2" using command down' W:$p K:'keystroke "f" using command down' W:0 K:"$typed" \
+  W:1300 CAP:$n W:1000 CAP:$n-b || { print "SEQ A REFUSED rc=$?"; exit 9; }
+front=$(osascript -e 'tell application "System Events" to get unix id of first application process whose frontmost is true' 2>/dev/null)
+idle=$(ioreg -c IOHIDSystem | awk '/HIDIdleTime/ {print int($NF/1000000); exit}')
+if [[ $front != $pid ]] || (( idle < 1800 )); then
+  wk_mark "STOP $n: front=$front idle=${idle}ms"; print "STOP: front=$front (walk $pid) idle=${idle}ms"; exit 6
+fi
+board=$($WB/ax-fw3 $pid "$T")
+fld=$(print -r -- "$board" | awk -v fy=${FINDY:-0} '$1=="FIELD" {split($2,a,","); d=a[2]-fy; if (d<0) d=-d; if (d<=15) print}' | head -1)
+wk_mark "AX $n: $(print -r -- "$board" | grep FOCUS) || $fld"
+sleep 0.4
+wk_seq K:'key code 53' W:700 CAP:$n-esc K:'keystroke "1" using command down' W:1500 CAP:$n-w \
+  || { print "SEQ B REFUSED rc=$?"; exit 9; }
+wout=$($WB/ax-fw3 $pid "$T" "P35 —")
+write=$(print -r -- "$wout" | grep FOCUS); prefix=$(print -r -- "$wout" | grep PREFIX)
+cnt=$($WB/w-ocr $WS/$n-w.png | cut -f4 | grep -o -E '[0-9,]+w in note' | head -1)
+wk_mark "WRITE $n: $write || $prefix || $cnt"
+source ${0:h}/fw3class.zsh
+print -r -- "REP $n pace=$p typed=[$T] load=$load | field=[$fv] focused=$ffoc sel=$fsel | Write len=$wlen count=$wc prefix=[$pre] | $cnt"
+print -r -- "   OUTCOME: $out"
+wk_mark "OUTCOME $n pace=$p typed=$T: $out"

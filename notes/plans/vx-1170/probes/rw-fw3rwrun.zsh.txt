@@ -1,0 +1,34 @@
+#!/bin/zsh
+# fw3rwrun <idx:pace:word>... — the re-walk's reps in order (fw3rw rw-<idx> <pace> <word>), each after HID idle has
+# CLIMBED past 2.2 s with no reset (a reset with no act of the walk's = a person at the machine ⇒ exit 6). After an
+# INTO-TAKE or SPLIT rep, P35 is put back by PART A's road (fw3fix at FIXPT) and verified by Write's AX witness
+# (the length back to BASELEN, nothing before "P35 —"); unverified ⇒ exit 8. Any refused sequence ⇒ exit 9.
+B=${0:h}; source $B/w-lib-b.zsh
+idlewait() {
+  local last=-1 cur
+  for i in {1..40}; do
+    cur=$(ioreg -c IOHIDSystem | awk '/HIDIdleTime/ {print int($NF/1000000); exit}')
+    if (( last >= 0 && cur < last )); then print "IDLE RESET ${last}->${cur} ms — a person"; wk_mark "IDLE RESET ${last}->${cur}"; return 6; fi
+    (( cur >= 2200 )) && return 0
+    last=$cur; sleep 0.25
+  done
+  return 6
+}
+for item in "$@"; do
+  parts=(${(s.:.)item}); i=$parts[1]; p=$parts[2]; word=$parts[3]
+  idlewait || exit 6
+  out=$($B/fw3rw rw-$i $p $word 2>&1); rc=$?
+  print -r -- "$out" | grep -E '^REP|OUTCOME|STOP|REFUSED|NO WALK|BASELEN'
+  (( rc == 6 )) && exit 6
+  (( rc != 0 )) && exit 9
+  if print -r -- "$out" | grep -q -E 'OUTCOME: (INTO-TAKE|SPLIT)'; then
+    pre=$(print -r -- "$out" | sed -n 's/.*prefix=\[\([^]]*\)\].*/\1/p' | head -1)
+    n=${#pre}; (( n == 0 )) && { print "STOP: into the take but no prefix to take out — by hand"; exit 8; }
+    idlewait || exit 6
+    $B/fw3fix rw-$i $n >/dev/null 2>&1 || { print "FIX REFUSED"; exit 9; }
+    v=$($B/ax-fw3 $(wk_pid) zzzz "P35 —")
+    len=$(print -r -- "$v" | sed -n 's/.* len=\([0-9]*\) .*/\1/p'); pf=$(print -r -- "$v" | grep PREFIX)
+    print -r -- "   FIX($n): Write len=$len (base $BASELEN) $pf"; wk_mark "FIX rw-$i: len=$len $pf"
+    [[ $len == $BASELEN && $pf == *'[]' ]] || { print "STOP: P35 not verified back"; exit 8; }
+  fi
+done
