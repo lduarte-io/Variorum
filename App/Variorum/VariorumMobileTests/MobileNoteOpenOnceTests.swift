@@ -326,7 +326,17 @@ struct MobileNoteOpenOnceTests {
             let tagsLeg: (String) -> Bool = { $0.contains("JOIN post_tag pt ON pt.tag_id = t.id") }
             #expect(await eventually { count(bookLeg) >= 1 && count(tagsLeg) >= 1 },
                     "both chips read (the books chip's feed and the note's tags)")
+            // The old window, kept as a floor: a listing on any road within it
+            // is still counted.
             try? await Task.sleep(for: .milliseconds(500))
+            // Then the moment itself. Each chip is one read, then its Task's
+            // continuation — the assignment, or on an error its sheet's own
+            // listing. The first store barrier returns after both feeds' jobs
+            // and after both continuations ran; the second, after any read they
+            // asked for, however late on the store's queue
+            // (`MobileStoreMoments.swift`).
+            try await StoreMoment.behindTheStore(db)
+            try await StoreMoment.behindTheStore(db)
 
             let readingListings = count { $0.hasPrefix("SELECT * FROM reading WHERE deleted_at IS NULL") }
             let tagListings = count { $0.hasPrefix("SELECT * FROM tag WHERE deleted_at IS NULL") }
