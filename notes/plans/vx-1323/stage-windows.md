@@ -217,3 +217,11 @@ At the window's true minimum (it accepts 500 by 500) the page column itself is p
 All three passed. Left as found otherwise: "vx1323-walks" put back from the Trash; "vx1323-outdoors" unarchived; "vx1323-idle2s" is the walk's own and stays in the Trash; the window back at 1270 by 840.
 
 **For her eye:** in Terminal voice the empty-state sentences are drawn in the proportional face while the door beside them is in the mono face.
+
+**The phone, in the same claim (released 08:06:19).** The same simulator, booted by id, its `intelligencetasksd` disabled, settled five minutes before each run, shut down before the release.
+
+- Run 1, the four names the record gave (`owed_phone_fix`), on the rebuilt `DerivedData/vx1323-b4-phone`, 07:59:44: "✔ Test run with 14 tests in 2 suites passed after 0.400 seconds." **2 suites started of 4 names asked:** `MobileLeftoverTests` and `MobileShellTests` ran; `MobileBookFixesTests` and `MobileBooksTests` are FILE names, not types, and `-only-testing` dropped them without a word.
+- Run 2, the eleven types those two files declare (MobileBookCreateTests · MobileBookDetailsTests · MobileBookNameGuardTests · MobileFinishConfirmTests · MobileBookStateRowTests · MobileArchivedStarredBookTests · MobileShelfOrderTests · MobileShelfRowActsTests · MobileGatheringWordTests · MobileCollectReceiptTests · MobileMembershipSheetFaceTests), after a fresh boot and settle, 08:05:36 (load 1.6): "✔ Test run with 40 tests in 11 suites passed after 11.282 seconds." and "** TEST EXECUTE SUCCEEDED **" (exit 0). 11 suites started of 11.
+- No failing test, no known issue, no new `.ips`. Both runs' `xcodebuild` exited by themselves.
+
+**Still owed after window 9:** the oracle's mend shown by an implementer (the four sentence cases green on the new layout, red on the old for the reasons above), then leg A again WHOLE with its red-on-old on a rebuilt revert product (the one used here is deleted); round 4; the wide Mac leg.
