@@ -190,6 +190,63 @@ struct MCPDeletedTagTermServerTests {
         }
     }
 
+    /// Two DIFFERENT deleted tags' terms in one rule. The door lists the
+    /// sent-back terms in its parse's order and the act takes them in its
+    /// mapping's order, so each place receives the id the client named THERE:
+    /// read and sent back in order, a no-op. The act checks each id against
+    /// the stored rule's dead ids as a SET, never by position: sent back with
+    /// the two swapped, the call lands and stores each id where the client put
+    /// it (the stored rule changes; both ids stay ids it already held), and
+    /// the undo puts the earlier bytes back. RED under R-C-1 (the act taking
+    /// them in the reverse order): both arms swap.
+    @Test func twoDeletedTermsRideInTheOrderTheClientNamesThem() async throws {
+        let h = try ServerHarness()
+        defer { h.tearDown() }
+        try await h.within {
+            let ops = h.operations
+            let walk = try ops.createTag(name: "walk").id
+            let hike = try ops.createTag(name: "hike").id
+            let garden = try ops.createTag(name: "garden").id
+            let both = try ops.createReading(
+                name: "Both", kind: .book,
+                querySpec: try RuleGrammar.encode(.or([.tag(walk), .tag(garden), .not(.tag(hike))]))).id
+            try ops.deleteTag(walk)
+            try ops.deleteTag(hike)
+            let connection = try await h.connect(as: "claude-code")
+            _ = try h.approve("claude-code", spec(.edit, .wing, ""))
+            let rule = try #require(try await listed(connection, both)["rule"])
+            let terms = try #require(rule.objectValue?["or"]?.arrayValue)
+            let walkTerm = try #require(terms.first?.objectValue?[MCPBookFacts.deletedTagKey], "\(rule)")
+            let hikeTerm = try #require(
+                terms.last?.objectValue?["not"]?.objectValue?[MCPBookFacts.deletedTagKey], "\(rule)")
+            #expect(walkTerm.objectValue?["id"]?.stringValue == walk && hikeTerm.objectValue?["id"]?.stringValue == hike)
+            let before = try column(h, "query_spec", both)
+
+            let same = try await call(connection, "set_book_rule", ["book_id": .string(both), "rule": rule])
+            #expect(same.isError != true, "\(text(same))")
+            #expect(try answer(same).objectValue?["changed"]?.boolValue == false, "sent back in order: nothing to change")
+            #expect(try column(h, "query_spec", both) == before)
+            #expect(h.undoStack.depth == 0)
+
+            let swapped = try await call(connection, "set_book_rule", [
+                "book_id": .string(both),
+                "rule": .object(["or": .array([
+                    .object([MCPBookFacts.deletedTagKey: hikeTerm]),
+                    .object(["tag": .string("garden")]),
+                    .object(["not": .object([MCPBookFacts.deletedTagKey: walkTerm])]),
+                ])]),
+            ])
+            #expect(swapped.isError != true, "\(text(swapped))")
+            #expect(try answer(swapped).objectValue?["changed"]?.boolValue == true, "\(text(swapped))")
+            let stored = try #require(try column(h, "query_spec", both))
+            #expect(RuleGrammar.decode(stored) == RuleTerm.or([.tag(hike), .tag(garden), .not(.tag(walk))]),
+                    "each place stores the id the client named there")
+            #expect(try h.undoStack.undo(with: h.writeOperations) == "claude-code's book rule")
+            #expect(try column(h, "query_spec", both) == before, "the undo restores the earlier rule byte for byte")
+            await h.hangUp(connection)
+        }
+    }
+
     // MARK: - set_gathering_lanes
 
     @Test func lanesReadAndSentBackAreANoOpAndAChangeAroundTheLeftoverKeepsIt() async throws {
