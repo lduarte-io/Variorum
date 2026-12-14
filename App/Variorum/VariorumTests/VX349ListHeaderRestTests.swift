@@ -42,24 +42,6 @@ import VariorumCore
 @MainActor
 @Suite("VX-349 — the List's first header draws one line at rest", .serialized, .leftWindowsLetGo)
 struct VX349ListHeaderRestTests {
-    private nonisolated static func pumpRunLoop(_ seconds: TimeInterval) {
-        MainActor.assumeIsolated {
-            RunLoop.main.run(until: Date().addingTimeInterval(seconds))
-        }
-    }
-
-    private static func settle(_ window: NSWindow, _ hosting: NSView, _ seconds: TimeInterval) async {
-        let deadline = Date().addingTimeInterval(seconds)
-        while Date() < deadline {
-            hosting.layoutSubtreeIfNeeded()
-            window.layoutIfNeeded()
-            window.displayIfNeeded()
-            pumpRunLoop(0.03)
-            await Task.yield()
-            try? await Task.sleep(for: .milliseconds(20))
-        }
-    }
-
     /// The notes list's own scroll view — the one whose document is taller
     /// than its frame (the panel and the field's scroll views are not).
     private static func listScrollView(in view: NSView) -> NSScrollView? {
@@ -106,6 +88,14 @@ struct VX349ListHeaderRestTests {
         }
     }
 
+    /// What the pixel reads stand on: the notes list's reported region and
+    /// every byte the catalog draws.
+    private nonisolated struct Drawn: Equatable, CustomStringConvertible {
+        let region: CGRect?
+        let bitmap: LibraryCatalogEventWait.DrawnBitmap?
+        var description: String { "region \(String(describing: region)) · \(bitmap.map(\.description) ?? "no bitmap")" }
+    }
+
     @Test(arguments: [(ThemeVoice.terminal, false), (.study, false), (.terminal, true), (.study, true)])
     func atRestTheFirstHeaderDrawsOneLine(voice: ThemeVoice, dark: Bool) async throws {
         #if DEBUG
@@ -126,6 +116,7 @@ struct VX349ListHeaderRestTests {
                 _ = try session.operations.newBlock(in: note.id, text: "words \(index)")
             }
             try session.operations.setThemeVoice(voice)
+            let settings = try await db.read { try Queries.themeSettings($0) }
             let theme = ThemeStore(session: session)
             let observing = Task { await theme.start() }
             defer { observing.cancel() }
@@ -151,7 +142,18 @@ struct VX349ListHeaderRestTests {
                 window.contentView = nil
                 window.close()
             }
-            await Self.settle(window, hosting, 1.5)
+            // Every wait: the act's event, the catalog's reads landed, the
+            // theme landed, then the notes region and the catalog's pixels
+            // held across one more forced draw.
+            let wait = LibraryCatalogEventWait(
+                window: window, hosting: hosting, model: model, theme: theme, settings: settings)
+            @MainActor func drawn() -> Drawn {
+                Drawn(region: LibraryPanelOracle.notesRegionFrame, bitmap: .capture(hosting))
+            }
+            // The mount's events: the notes list reported its region, the
+            // mount's own read landed, the theme emitted.
+            try await wait.settle("the mount", old: 1.5, until: { LibraryPanelOracle.notesRegionFrame != nil },
+                                  reads: { drawn() })
             let face = "\(voice) \(dark ? "dark" : "light")"
 
             // AT REST — the first header's foot.
@@ -174,7 +176,9 @@ struct VX349ListHeaderRestTests {
             let scroll = try #require(Self.listScrollView(in: hosting), "\(face): the notes list's scroll view")
             scroll.contentView.scroll(to: NSPoint(x: 0, y: 120))
             scroll.reflectScrolledClipView(scroll.contentView)
-            await Self.settle(window, hosting, 0.8)
+            // A synchronous scroll of the clip view: its event is the header's
+            // face re-drawn for the new offset, the pixels held across a draw.
+            try await wait.settle("the scroll", old: 0.8, reads: { drawn() })
             let scrolled = try Pixels(hosting)
             let floatingUnder = scrolled.at(8, foot + 0.5)
             let roomEdge = scrolled.at(8, foot + 12)
@@ -183,6 +187,7 @@ struct VX349ListHeaderRestTests {
                 #expect(Pixels.differs(floatingUnder, roomEdge),
                         "\(face): scrolled, the header floats — its full-width shadow line under it (\(Pixels.text(floatingUnder)))")
             }
+            print(wait.summary(face))
         }
         #endif
     }
