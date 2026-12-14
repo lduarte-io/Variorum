@@ -249,3 +249,21 @@ All three passed. Left as found otherwise: "vx1323-walks" put back from the Tras
 - No new `.ips`. The fixrevert product and both phone products were deleted once read.
 
 **Still owed after window 10:** the three sentence pins made to work through the page's own layout (why the hosted record is empty, shown first), then leg A again whole and their red-on-old; a short look on the last build with the LONGEST sentence on screen at the narrowest usable page, both voices, all four faces, on the batch's build and on the old-limit product; the wide Mac leg.
+
+## Window 11 — why the three sentence pins read nothing: a diagnostic that counts as nothing (2026-12-14, claim `vx-1323` 09:30:01 → released 09:32:00, at dec11's GO)
+
+A throwaway diagnostic, never committed: the pins' helper printed what the page's model and the oracle held at each change and saved one bitmap of the hosted page per mount; the oracle printed every record and release with the line that made it. One suite, `DeadGatheringFacesTests`, on `DerivedData/vx1323-b4-mac` rebuilt with it ("** TEST BUILD SUCCEEDED **"), 09:30:01 to 09:31:34: "✘ Test run with 9 tests in 1 suite failed after 68.143 seconds with 6 issues." — the same six sentence cases, as predicted. The diagnostic was taken out of the tree afterwards (the tree is clean); the product is rebuilt before any leg that counts.
+
+**The hosted page draws the sentence whole.** The bitmap of the page at a 760-point window shows the longest sentence on three lines in the page's column, Delete Gathering… beside it, nothing cut. So there is no fault in the page that only shows in some windows.
+
+**The oracle loses the record, and this is the order it happens in** (the printed lines, the same in every mount):
+
+1. The page mounts before its book has loaded, so the out-of-flow line draws "This book has no notes yet." and records it.
+2. The book and its rule's standing land. The in-flow line mounts and records the sentence, right: at an 1100-point window 543 × 32 with a whole height of 32; at 760 points 351 × 48 with a whole of 48; the archived sentence 412.5 × 16 with a whole of 16.
+3. **The out-of-flow line, on its way out, is laid out once more with the new sentence**, squeezed to 26.5 points wide (a whole height of 512 or 704), and records that under the same key. Being a different line from the record's owner, it starts the record afresh.
+4. The out-of-flow line leaves and clears the record, which is now its own.
+5. The in-flow line's geometry does not change again, so it never records again. The record stays empty. (In one mount of six it did record once more, without its whole height, so the helper still refused it.)
+
+**So:** round 3's mend closed one order (a leaving line clearing a record another line wrote) and this is the other: a leaving line WRITING over it first. The orchestrator's reading after window 10 (the helper's clear after the mount) was wrong; the helper's clear plays no part. The fault is in the oracle (DEBUG-only code), not in the page and not in the pins' expectations: on the old layout one line draws the sentence throughout, which is why the old layout's cut-off was always seen.
+
+**One number for round 4's line-limit finding:** in a 760-point window the longest sentence (147 characters) is laid out 351 to 380 points wide and takes three lines. Whether the real app's page can be made narrow enough for more than four lines is the next walk's question.
