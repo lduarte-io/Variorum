@@ -308,7 +308,7 @@ final class PanePublisher {
 /// no width yet (`Coordinator.publishRememberedHeight`). A pane measures
 /// nothing before width (the no-wrap value a zero frame gives is no height at
 /// all), but a lazy column lays out a row it has made and not yet placed only
-/// when that row's state changes, and the Takes article's restore re-aims
+/// when that row's pane changes state, and the Takes article's restore re-aims
 /// only at rows that have reported a frame: a remount's restore target whose
 /// pane published nothing before width was never laid out and never reported
 /// (`notes/plans/vx-1170/unit-4-pane-guard.md`, THE TRACE). A first-ever
