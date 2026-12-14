@@ -379,8 +379,8 @@ final class RuleEditorModel: Identifiable {
     /// **The tag a term names, for its colour** (VX-1134): the wing's live
     /// row — a copy a sync fold retired named by its survivor's, as its words
     /// already read (`termRoots`) — else a referenced tag by id (the window's
-    /// book); nil for a dead term, which reads "(deleted tag)" in the faint
-    /// ink.
+    /// book); nil for a dead term, whose words (the name it had, or
+    /// "(deleted tag)") wear the faint ink.
     func namedTag(_ id: String) -> TagRef? {
         guard !id.isEmpty else { return nil }
         let read = termRoots[id] ?? id

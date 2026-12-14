@@ -135,8 +135,8 @@ public enum RuleGrammar {
     /// manager's Promote to Book and the phone's create-book; the rule
     /// EDITOR writes v2 itself since 13i-b U3). `resolvePath` answers a v1
     /// tag PATH with the tag ID to reference — the caller resolves against
-    /// LIVE tags first, then tombstoned (the dead term still displays
-    /// "(deleted tag)"), and answers nil for a path no row ever carried
+    /// LIVE tags first, then tombstoned (a deleted tag still reads by the
+    /// name it had), and answers nil for a path no row ever carried
     /// (which becomes the deliberate dead term `""`).
     ///
     /// Shape preserved exactly: `tags` was OR-of-subtrees, `tagsAll` was
