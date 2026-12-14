@@ -1,6 +1,6 @@
 # VX-1170 — the F-W-3 fix: the find bar holds the keys typed after ⌘F and hands them to its field (VX-1293)
 
-**NOT DONE (first line, kept current):** A-1170-33 IN PROGRESS — the new pin and the two fixes committed, FIX rebuilt fresh; REV and the short window's plan next. Nothing hosted since the window of section 7; the RE-WALK not run (not mine); nothing written to QUESTIONS, the plan file or canon.
+**NOT DONE (first line, kept current):** READY for the SHORT WINDOW (A-1170-33's fixes in, FIX/REV/OLD built fresh; the plan below) — NO HOSTED RUN since section 7's window, so the fixes are not yet read; the RE-WALK not run (not mine); nothing written to QUESTIONS, the plan file or canon.
 
 The brief is the orchestrator's F-W-3 FIX IMPLEMENTER message; the design is `notes/plans/vx-1170-takes-compare-follow-ups.md` A-1170-31 WHOLE (round 3's four checks bind the build), with A-1170-17/-18/-19, P-1170-6, S-1…S-5 and ENVIRONMENT TRAPS; the trace is `notes/plans/vx-1170/fw3-trace.md`. Evidence classes on every claim: **MEASURED** (a named run or log) · **TRACED** (code read by me) · **READING** (not yet shown) · **PENDING** (a window owes it).
 
@@ -16,7 +16,7 @@ The brief is the orchestrator's F-W-3 FIX IMPLEMENTER message; the design is `no
 | 5 | The WINDOW PLAN; READY | DONE — READY (first form); re-opened by A-1170-32 |
 | 6 | A-1170-32 — ⌘V joins the hold: pins, fix, FIX and REV rebuilt fresh, the plan's counts | DONE — READY again (section 6); the window plan (section 5) carries the new counts |
 | 7 | The window | RUN AND READ (section 7) — FIX red by two findings in the hold's own code; RULED A-1170-33 (fix both, as proposed) |
-| 8 | A-1170-33 — the two fixes, FIX/REV rebuilt fresh, the short window's plan | IN PROGRESS — pin and fixes committed, FIX rebuilt fresh (section 8); REV next |
+| 8 | A-1170-33 — the two fixes, FIX/REV rebuilt fresh, the short window's plan | DONE — READY (section 8); the short window waits for the GO |
 
 ## 1 — THE READING LINK (A-1170-31's first act)
 
@@ -202,3 +202,23 @@ Zero instances by both strict forms at every leg's start and end; `.ips` 2 at th
 **REV built again (MEASURED):** the regenerated diff applied ("4 files changed, 13 insertions(+), 374 deletions(-)" against HEAD), FRESH `vx1170-fw3-rev` 09:50:18 → 09:54:11, "xcodebuild exit: 0", TEST BUILD SUCCEEDED, no diagnostic in any `TakesFind*` file, the lockfile unmoved; restored at once — `git diff` 0 lines.
 
 **OLD — named before it starts (for the new pin's MEASURED red-on-old; REV can show it red only by its premise, since the inert hold never holds):** FIX with ONLY the `isolated deinit { end() }` block taken out of `TakesFindKeyHold.swift` (`probes/fw3-revert-deinit.diff.txt`, one file, the block's six lines), built into the FRESH `vx1170-fw3-old`, restored at once, `git diff` checked empty. It is FIX's A(a) and B with A(b) undone — the hold as it stood before the deinit — so the mid-hold pin there reds by the count itself.
+
+### THE SHORT WINDOW'S PLAN (A-1170-33; driver `probes/fw3-window2.zsh.txt`, legs through `probes/fw3-leg.zsh.txt`, window folder `vx1170-fw3-window`, red logs to main's `vx1170-evidence/fw3-<LEG>.log`)
+
+1. **Products:** FIX = `31b94787f` (+ the record-only commits after it) in `vx1170-fw3-fix` (fresh at 09:44, incremental for the fixes); REV = FIX with `probes/fw3-revert.diff.txt` applied, `vx1170-fw3-rev` (fresh); OLD = FIX with `probes/fw3-revert-deinit.diff.txt` applied, `vx1170-fw3-old` (fresh).
+2. **The legs, in order** (H = `(TakesFindKeyHoldTests TakesFindBoardTests)`, 13 + 18 = 31 tests; no knobs):
+
+| Leg | Product · host | Types · `--expect-at-least` | Predicted (named before it runs) | Minutes |
+|---|---|---|---|---|
+| S1 | FIX · `Tools/active-host` | H · 31 | "━ Test run with 35 tests in 4 suites passed … with 1 known issue." (31 + the active host's 4; `ringHoldsIt`) — the at-rest count 0 (the never-mounted board tests now arm nothing), the mid-hold pin green, the dead-key rows green, every board pin green at full strength | 1.2 |
+| S3 | REV · `Tools/active-host` | H · 31 | "✘ Test run with 35 tests in 4 suites failed … (including 1 known issue)", failing BY NAME: the hold suite's THIRTEEN (the mid-hold pin by its PREMISE — the inert hold never held); **P-queued (the headline)**; the click guard; the chord guard; the ⌘V board pin; the at-rest guard; and P-prompt where it prints a misroute | 1.5 |
+| S2 | FIX · normal | H · 31 | "━ Test run with 31 tests in 2 suites passed … with 1 known issue." | 1 |
+| S4 | OLD · normal | `(TakesFindKeyHoldTests)` (1) · 13 | "✘ Test run with 13 tests in 1 suite failed …": RED by `aHoldFreedWhileItHoldsLeavesNoMonitor()` — "the hold's monitor went with it (1, was 0)" — the measured red-on-old of A(b); and, since that freed hold's monitor stays installed for the rest of the run, every test of the suite that runs AFTER it fails its count lines by one (which ones follows the run's order); the tests before it green | 0.5 |
+
+3. **Forced or reverted:** REV — the whole fix out (as in section 7, predicted red by the same names plus the new pin by its premise); OLD — only the `isolated deinit` out. **The mid-hold pin, per host:** FIX green in both hosts; REV red by its premise in both hosts (S3 shows the active host); OLD red by the count in both hosts (S4 shows the normal host — the pin is a bare window with its own hold, so the host cannot change it). A(a)'s red-on-old is already MEASURED (section 7: the at-rest count 3 in F1–F3, 0 in N1); B's too (the dead-key rows red in F1–F3 and N1).
+4. **Minutes, honestly:** ≈ 4.2 of runs + ≈ 2 of checks → **ask 8**. S1 and S3 bring the test app forward (the screen and the keyboard).
+5. **QUIET:** not needed — no leg reads pace (the hold's legs read order and completeness; the bound's pin waits past it on the wall clock with room). The ⌘V board pin runs in S1, S3 and S2 and restores the general pasteboard each time; the clipboard is fingerprinted before and after the window.
+
+**OLD built (MEASURED):** the one-file revert applied ("1 file changed, 6 deletions(-)"), FRESH `vx1170-fw3-old` 09:54:33 → 09:58:28, "xcodebuild exit: 0", TEST BUILD SUCCEEDED, no diagnostic in any `TakesFind*` file, the lockfile unmoved; restored at once — `git diff` 0 lines. All three test bundles carry the mid-hold pin; FIX and OLD import `_UCKeyTranslate`, REV does not. (A symbol check cannot tell OLD from FIX — other types in the app already use `isolated deinit` — so OLD's difference rests on its build's own diff, recorded above.)
+
+**After the short window:** KEEP `vx1170-fw3-fix` (the re-walk's product, A-1170-32's word); delete `vx1170-fw3-rev`, `vx1170-fw3-old` and `vx1170-fw3-window`.
