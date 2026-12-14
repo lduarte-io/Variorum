@@ -65,6 +65,10 @@ case $LEG in
   L1b)  types=($RIG);   n=10; knobs=(TEST_RUNNER_VX1324_U8_SAMPLE=1 TEST_RUNNER_VX1324_U8_SHEET=1 TEST_RUNNER_VX1324_U8_WIDEN=1) ;;
   L2)   types=(AAAVX1324U8StartProbe BindDoorTests BookOutlineCostTests BookViewTests MintArrivalScrollTests
                TourOfferCardTests ZZZVX1324U8EndProbe); n=37; knobs=(TEST_RUNNER_VX1324_U8_SAMPLE=1) ;;
+  # The standing reads (A-1324-37), numbered so each has its own evidence folder: the rig before a gate or
+  # after a stage event (R<n>), and the candidates in front at 8 turns for the moment a page is kept (C<n>).
+  R<->)  types=($RIG);   n=10; knobs=(TEST_RUNNER_VX1324_U8_SAMPLE=1) ;;
+  C<->)  types=(ZZVX1324U8CandidatesProbe); n=20; knobs=(TEST_RUNNER_VX1324_U8_SAMPLE=1 TEST_RUNNER_VX1324_U8_CANDTURNS=8); LEAKS=1; FRONT=1 ;;
   *)    say "REFUSED: unknown leg $LEG"; finish 2 ;;
 esac
 only=()
