@@ -1,0 +1,453 @@
+diff --git a/App/Variorum/Variorum/Features/Takes/TakesBoardView.swift b/App/Variorum/Variorum/Features/Takes/TakesBoardView.swift
+index d973d604d..57459cc22 100644
+--- a/App/Variorum/Variorum/Features/Takes/TakesBoardView.swift
++++ b/App/Variorum/Variorum/Features/Takes/TakesBoardView.swift
+@@ -259,6 +259,9 @@ struct TakesBoardView: View {
+             TakesBottomBar(model: model)
+         }
+         .background(tokens.surface)
++        // The find's key hold learns the board's window (and ends when the
++        // board leaves it); it listens to nothing until ⌘F arms it.
++        .background(TakesFindKeyHold.WindowReader(hold: model.find.keyHold))
+         // 13e batch 7 — THE ROUTED RIDER (batch 5's E12 sweep found this
+         // board carrying the SAME coordinate-space defect the canvas had).
+         // The board names a space so a drag measured in it is measured
+diff --git a/App/Variorum/Variorum/Features/Takes/TakesFindBar.swift b/App/Variorum/Variorum/Features/Takes/TakesFindBar.swift
+index 67e667499..be8dce27d 100644
+--- a/App/Variorum/Variorum/Features/Takes/TakesFindBar.swift
++++ b/App/Variorum/Variorum/Features/Takes/TakesFindBar.swift
+@@ -88,6 +88,9 @@ struct TakesFindBar: View {
+         }
+         .task { await askAgainIfTheRequestDidNotLand() }
+         .onChange(of: text) { _, new in find.setQuery(new) }
++        // The query can change off the field — keys kept after ⌘F landing
++        // there (`TakesFindKeyHold`) — and the field shows it.
++        .onChange(of: find.query) { _, new in if text != new { text = new } }
+         .onChange(of: fieldFocused, initial: true) { _, focused in find.fieldFocusChanged(focused) }
+         // ⌘F while the bar is open takes the field again.
+         .onChange(of: find.fieldFocusRequests) { _, _ in fieldFocused = true }
+diff --git a/App/Variorum/Variorum/Features/Takes/TakesFindController.swift b/App/Variorum/Variorum/Features/Takes/TakesFindController.swift
+index f7c1362c2..2c8454649 100644
+--- a/App/Variorum/Variorum/Features/Takes/TakesFindController.swift
++++ b/App/Variorum/Variorum/Features/Takes/TakesFindController.swift
+@@ -63,6 +63,8 @@ final class TakesFindController {
+         let memory = model.session.editorRouter.takesFind
+         query = memory.query
+         chosenOnly = memory.chosenOnly
++        keyHold.fieldHoldsKeyboard = { [weak self] in self?.fieldHoldsKeyboard ?? false }
++        keyHold.landInQuery = { [weak self] keys in self?.keptKeysLanded(keys) }
+     }
+ 
+     // MARK: - State (observed: the bar and the panes render from it)
+@@ -114,7 +116,9 @@ final class TakesFindController {
+     /// ⌘F — the bar opens (or, already open, takes the keyboard again).
+     /// Opening changes the article's VIEWPORT height (the bar sits above it),
+     /// which is her hand ending a pending landing — the ⌘-pick banner's
+-    /// class (17q R3-1), armed at the door.
++    /// class (17q R3-1), armed at the door. Unless the field already holds
++    /// the keyboard, the keys she types from here until it does are kept for
++    /// it (`TakesFindKeyHold`).
+     func open() {
+         if !isPresented {
+             model.board.clearArticleLanding()
+@@ -130,6 +134,11 @@ final class TakesFindController {
+             isPresented = true
+         }
+         fieldFocusRequests += 1
++        // TK(macOS 27.0.1; pin: none — the probe notes/plans/vx-1170/probes/fw3-commands-dispatch-probe.swift.txt)
++        // SwiftUI runs the Find item's action inside ⌘F's own key dispatch
++        // (the menu's key equivalent, under `NSApp.sendEvent`), so a hold
++        // armed here also keeps the letters already queued behind ⌘F.
++        if !fieldHoldsKeyboard { keyHold.arm() }
+         recount(keepingCurrent: true)
+     }
+ 
+@@ -137,6 +146,7 @@ final class TakesFindController {
+     /// her place kept (decision 1). Its matches' paint goes with it.
+     func close() {
+         guard isPresented else { return }
++        keyHold.end()  // keys kept for a field that never took them land in the query
+         model.board.clearArticleLanding()  // the viewport grows back — her hand
+         isPresented = false
+         fieldHoldsKeyboard = false
+@@ -166,6 +176,13 @@ final class TakesFindController {
+ 
+     func fieldFocusChanged(_ focused: Bool) {
+         if fieldHoldsKeyboard != focused { fieldHoldsKeyboard = focused }
++        if focused { keyHold.fieldTookTheKeyboard() }
++    }
++
++    /// The hold ended without the field: the keys she typed after ⌘F land in
++    /// the query, typed as the field would have typed them (P-1170-6).
++    private func keptKeysLanded(_ keys: [TakesFindKeyHoldRule.Typed]) {
++        setQuery(TakesFindKeyHoldRule.query(query, typing: keys))
+     }
+ 
+     /// ⏎ / ⌘G.
+diff --git a/App/Variorum/Variorum/Features/Takes/TakesFindKeyHold.swift b/App/Variorum/Variorum/Features/Takes/TakesFindKeyHold.swift
+index 98a22e849..25fb3d919 100644
+--- a/App/Variorum/Variorum/Features/Takes/TakesFindKeyHold.swift
++++ b/App/Variorum/Variorum/Features/Takes/TakesFindKeyHold.swift
+@@ -2,11 +2,29 @@
+ //  TakesFindKeyHold.swift
+ //  Variorum
+ //
+-//  The find bar's key hold: the keys typed after ⌘F, until the bar's field
+-//  holds the keyboard.
++//  **The keys typed after ⌘F reach the find field.** Between ⌘F and the
++//  moment the bar's field holds the keyboard there is a gap: when ⌘F waited
++//  in the queue behind a long render, the letters queued behind it are
++//  dispatched before the bar exists — into the take that holds the keyboard;
++//  when ⌘F is handled at once, the bar's focus request can land a turn or two
++//  later, or on a read pane, and the letters typed meanwhile are lost.
++//
++//  THE HOLD: armed inside ⌘F's own handling (`TakesFindController.open()`), a
++//  local monitor — the `PageTurnKeyMonitor` door shape, alive only while the
++//  hold is — keeps every key-down the field would type or act on, as the raw
++//  event, in order; ⌘ and ⌃ chords pass untouched. When the field holds the
++//  keyboard the kept events are sent again through the app's ordinary road
++//  (`NSApp.sendEvent`: the other monitors, key equivalents, then the field's
++//  `keyDown` and its own input context), so a dead key or an input method
++//  composes in the field, and ⏎, ⇧⏎ and Esc act as the field's keys. Where
++//  the hold ends without the field — her click, the bound, the bar closing,
++//  the board or its window leaving, the window or the app losing the
++//  keyboard — the kept keys land in the find's query: nothing typed after ⌘F
++//  is dropped or reaches a take (`notes/plans/vx-1170/fw3-fix.md`).
+ //
+ 
+ import AppKit
++import Carbon
+ import SwiftUI
+ 
+ /// The hold's pure rules.
+@@ -37,45 +55,320 @@ nonisolated enum TakesFindKeyHoldRule {
+     static let deleteBackwardKeyCode: UInt16 = 51
+     static let deleteForwardKeyCode: UInt16 = 117
+ 
++    /// A key-down in the hold's window is kept unless it carries ⌘ or ⌃ —
++    /// letters, ⇧ and ⌥ (dead keys), ⌫, ⏎, Esc, arrows are the field's keys;
++    /// a chord is the menu's or the system's and passes (⌘S, ⌘Z, another ⌘F).
++    /// A mouse-down in any window is her click: it ends the hold and passes.
++    /// Everything else passes untouched.
+     static func verdict(
+         type: NSEvent.EventType, modifiers: NSEvent.ModifierFlags, inHoldWindow: Bool
+     ) -> Verdict {
+-        .passThrough
++        switch type {
++        case .leftMouseDown, .rightMouseDown, .otherMouseDown:
++            return .endByPointer
++        case .keyDown:
++            guard inHoldWindow, modifiers.intersection([.command, .control]).isEmpty else {
++                return .passThrough
++            }
++            return .keep
++        default:
++            return .passThrough
++        }
+     }
+ 
+-    static func typed(characters: String, keyCode: UInt16) -> Typed { .other }
++    /// One key's effect on the query: its produced characters when they are
++    /// text (no control character, none of AppKit's function-key characters),
++    /// ⌫ and ⌦ by their key codes, anything else nothing.
++    static func typed(characters: String, keyCode: UInt16) -> Typed {
++        if keyCode == deleteBackwardKeyCode { return .deleteBackward }
++        if keyCode == deleteForwardKeyCode { return .deleteForward }
++        let isText = !characters.isEmpty && characters.unicodeScalars.allSatisfy { scalar in
++            scalar.properties.generalCategory != .control && !(0xF700...0xF8FF).contains(scalar.value)
++        }
++        return isText ? .text(characters) : .other
++    }
+ 
+-    static func typed(_ strokes: [KeyStroke], layout: Data?) -> [Typed] { [] }
++    /// The kept keys' effects in order. A dead key's event carries no
++    /// characters, so off the field a dead key is composed with the key after
++    /// it by the keyboard layout's own table (`layout`, a `uchr`) — ⌥e then e
++    /// is "é", an accent with nothing after it lands as itself, ⌫ takes back
++    /// an accent still waiting. An input method's own composition is not the
++    /// layout's: its keys land as the characters they carried. With no table,
++    /// every key lands as its own characters.
++    static func typed(_ strokes: [KeyStroke], layout: Data?) -> [Typed] {
++        var out: [Typed] = []
++        var deadState: UInt32 = 0
++        var waitingDeadKey: KeyStroke?
++        for stroke in strokes {
++            if let layout, deadState != 0 || stroke.characters.isEmpty {
++                if stroke.keyCode == deleteBackwardKeyCode, deadState != 0 {
++                    deadState = 0
++                    waitingDeadKey = nil
++                    continue
++                }
++                if let produced = translate(stroke, layout: layout, deadState: &deadState, deadKeys: true) {
++                    waitingDeadKey = deadState != 0 ? stroke : nil
++                    if !produced.isEmpty { out.append(typed(characters: produced, keyCode: stroke.keyCode)) }
++                    continue
++                }
++            }
++            out.append(typed(characters: stroke.characters, keyCode: stroke.keyCode))
++        }
++        if deadState != 0, let layout, let waitingDeadKey {
++            var none: UInt32 = 0
++            if let accent = translate(waitingDeadKey, layout: layout, deadState: &none, deadKeys: false),
++               !accent.isEmpty {
++                out.append(typed(characters: accent, keyCode: waitingDeadKey.keyCode))
++            }
++        }
++        return out
++    }
+ 
+-    static func query(_ query: String, typing keys: [Typed]) -> String { query }
++    private static func translate(
++        _ stroke: KeyStroke, layout: Data, deadState: inout UInt32, deadKeys: Bool
++    ) -> String? {
++        var carbon = 0
++        if stroke.modifiers.contains(.shift) { carbon |= shiftKey }
++        if stroke.modifiers.contains(.option) { carbon |= optionKey }
++        if stroke.modifiers.contains(.capsLock) { carbon |= alphaLock }
++        let modifierState = UInt32((carbon >> 8) & 0xFF)
++        return layout.withUnsafeBytes { raw -> String? in
++            guard let table = raw.baseAddress?.assumingMemoryBound(to: UCKeyboardLayout.self) else { return nil }
++            let capacity = 8
++            var length = 0
++            var characters = [UniChar](repeating: 0, count: capacity)
++            let status = UCKeyTranslate(
++                table, stroke.keyCode, UInt16(kUCKeyActionDown), modifierState, UInt32(LMGetKbdType()),
++                deadKeys ? 0 : OptionBits(kUCKeyTranslateNoDeadKeysMask), &deadState,
++                capacity, &length, &characters)
++            guard status == noErr else { return nil }
++            return String(utf16CodeUnits: characters, count: length)
++        }
++    }
+ 
+-    static func currentLayoutData() -> Data? { nil }
++    /// The query the kept keys make where they land without the field: typed
++    /// as the field types them the moment it takes the keyboard — its words
++    /// all selected, so the first character (or ⌫, or ⌦) replaces them. A key
++    /// that is not text (⏎, Esc, Tab, an arrow) does nothing there: it would
++    /// act on a field that does not hold the keyboard.
++    static func query(_ query: String, typing keys: [Typed]) -> String {
++        var text = query
++        var selected = !query.isEmpty
++        for key in keys {
++            switch key {
++            case .text(let typed):
++                text = selected ? typed : text + typed
++                selected = false
++            case .deleteBackward:
++                if selected { text = "" } else if !text.isEmpty { text.removeLast() }
++                selected = false
++            case .deleteForward:
++                if selected { text = "" }
++                selected = false
++            case .other:
++                continue
++            }
++        }
++        return text
++    }
++
++    /// The selected keyboard layout's key table, or nil (an input source with
++    /// none).
++    static func currentLayoutData() -> Data? {
++        guard let source = TISCopyCurrentKeyboardLayoutInputSource()?.takeRetainedValue(),
++              let raw = TISGetInputSourceProperty(source, kTISPropertyUnicodeKeyLayoutData)
++        else { return nil }
++        return Unmanaged<CFData>.fromOpaque(raw).takeUnretainedValue() as Data
++    }
+ }
+ 
+-/// The hold's door.
++/// The hold's door: one local monitor and the window's and the app's
++/// notifications, installed when ⌘F arms the hold and removed the moment it
++/// ends — nothing listens while find is not opening.
+ @MainActor
+ final class TakesFindKeyHold {
++    /// How long the hold waits for the field: the bar's whole check
++    /// (`askAgainBound`) ten times over, 800 ms — about twice the slowest
++    /// measured road from ⌘F to the field (the first update behind a render,
++    /// the bar's check, the update that carries out its one more ask).
+     static var bound: Duration { TakesFindBar.askAgainBound * 10 }
+ 
+     #if DEBUG
++    /// How many holds are listening right now (a pin reads it).
+     static var monitorsInstalled = 0
+     #endif
+ 
++    /// The board's window, written by the board (`WindowReader`): the hold
++    /// keeps only its keys and watches only it.
+     weak var window: NSWindow?
+     var center: NotificationCenter = .default
++    /// Whether the find field holds the keyboard — the bar's focus report.
+     var fieldHoldsKeyboard: () -> Bool = { false }
++    /// Where kept keys land when the hold ends without the field.
+     var landInQuery: ([TakesFindKeyHoldRule.Typed]) -> Void = { _ in }
++    /// The key table a dead key is composed with off the field.
+     var layout: () -> Data? = { TakesFindKeyHoldRule.currentLayoutData() }
+ 
++    /// Seams a pin reads: keys kept, handed to the field, landed in the query.
+     private(set) var keysKept = 0
+     private(set) var keysHandedToTheField = 0
+     private(set) var keysLandedInTheQuery = 0
+ 
+-    var isHolding: Bool { false }
++    private var monitor: Any?
++    private var watchers: [NSObjectProtocol] = []
++    private var kept: [NSEvent] = []
++    private var expiry: Task<Void, Never>?
++    private var handOverQueued = false
+ 
+-    func arm() {}
++    var isHolding: Bool { monitor != nil }
+ 
+-    func fieldTookTheKeyboard() {}
++    /// ⌘F: start holding (armed again while holding, the bound starts over).
++    func arm() {
++        guard let window = window ?? NSApp.keyWindow else { return }
++        if self.window == nil { self.window = window }
++        if !isHolding {
++            monitor = NSEvent.addLocalMonitorForEvents(
++                matching: [.keyDown, .leftMouseDown, .rightMouseDown, .otherMouseDown]
++            ) { [weak self] event in
++                guard let self else { return event }
++                return self.consumes(event) ? nil : event
++            }
++            #if DEBUG
++            Self.monitorsInstalled += 1
++            #endif
++            watch(window)
++        }
++        expiry?.cancel()
++        expiry = Task { @MainActor [weak self] in
++            try? await Task.sleep(for: Self.bound)
++            guard !Task.isCancelled else { return }
++            self?.boundRanOut()
++        }
++    }
++
++    /// The field took the keyboard: the kept keys go to it on the next turn,
++    /// outside the update that reported the focus. Until then the hold keeps
++    /// holding, so a key typed meanwhile joins the end of the line.
++    func fieldTookTheKeyboard() {
++        guard isHolding, !handOverQueued else { return }
++        handOverQueued = true
++        Task { @MainActor [weak self] in
++            self?.handOverQueued = false
++            self?.handToTheField()
++        }
++    }
++
++    /// Ends the hold where the field does not hold the keyboard: the kept keys
++    /// land in the find's query.
++    func end() {
++        let events = stop()
++        guard !events.isEmpty else { return }
++        keysLandedInTheQuery += events.count
++        let strokes = events.map {
++            TakesFindKeyHoldRule.KeyStroke(
++                characters: $0.characters ?? "", keyCode: $0.keyCode, modifiers: $0.modifierFlags)
++        }
++        landInQuery(TakesFindKeyHoldRule.typed(strokes, layout: layout()))
++    }
++
++    private func consumes(_ event: NSEvent) -> Bool {
++        switch TakesFindKeyHoldRule.verdict(
++            type: event.type, modifiers: event.modifierFlags, inHoldWindow: event.window === window
++        ) {
++        case .keep:
++            kept.append(event)
++            keysKept += 1
++            return true
++        case .passThrough:
++            return false
++        case .endByPointer:
++            end()
++            return false
++        }
++    }
+ 
+-    func end() {}
++    /// TK(macOS 27.0.1; pin: TakesFindKeyHoldTests.whenTheFieldTakesTheKeyboardTheKeptKeysAreTypedThereInOrder)
++    /// A local monitor runs inside `NSApp.sendEvent` — the most recently
++    /// added first, and an event one consumes never reaches the others — so
++    /// the hold, added at ⌘F, keeps a key before the app's longer-lived
++    /// monitors see it, and a kept event sent again takes the whole ordinary
++    /// road once. It is sent only while the find field's editor really holds
++    /// the window's keyboard (the focus report AND AppKit's first responder);
++    /// otherwise the hold keeps holding.
++    private func handToTheField() {
++        guard isHolding, fieldHoldsKeyboard(),
++              let editor = window?.firstResponder as? NSTextView, editor.isFieldEditor
++        else { return }
++        let events = stop()
++        keysHandedToTheField += events.count
++        for event in events { NSApp.sendEvent(event) }
++    }
++
++    private func boundRanOut() {
++        guard isHolding else { return }
++        handToTheField()
++        end()
++    }
++
++    private func watch(_ window: NSWindow) {
++        let ends: [(Notification.Name, AnyObject?)] = [
++            (NSWindow.willCloseNotification, window),
++            (NSWindow.didResignKeyNotification, window),
++            (NSApplication.didResignActiveNotification, nil),
++        ]
++        watchers = ends.map { name, object in
++            center.addObserver(forName: name, object: object, queue: .main) { [weak self] _ in
++                MainActor.assumeIsolated { self?.end() }
++            }
++        }
++    }
++
++    /// Removes the monitor and the watchers and gives back the kept events.
++    private func stop() -> [NSEvent] {
++        if let monitor {
++            NSEvent.removeMonitor(monitor)
++            self.monitor = nil
++            #if DEBUG
++            Self.monitorsInstalled -= 1
++            #endif
++        }
++        for watcher in watchers { center.removeObserver(watcher) }
++        watchers = []
++        expiry?.cancel()
++        expiry = nil
++        let events = kept
++        kept = []
++        return events
++    }
++
++    /// The board's half: a zero-size view that tells the hold its window, and
++    /// ends the hold when the board leaves it.
++    struct WindowReader: NSViewRepresentable {
++        let hold: TakesFindKeyHold
++
++        func makeNSView(context: Context) -> ReaderView {
++            let view = ReaderView()
++            view.hold = hold
++            return view
++        }
++
++        func updateNSView(_ nsView: ReaderView, context: Context) {
++            nsView.hold = hold
++        }
++
++        final class ReaderView: NSView {
++            var hold: TakesFindKeyHold?
++
++            override func viewDidMoveToWindow() {
++                super.viewDidMoveToWindow()
++                guard let hold else { return }
++                if let window {
++                    hold.window = window
++                } else {
++                    hold.end()
++                    hold.window = nil
++                }
++            }
++        }
++    }
+ }
