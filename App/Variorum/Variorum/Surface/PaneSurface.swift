@@ -2,40 +2,37 @@
 //  PaneSurface.swift
 //  Variorum
 //
-//  Phase 13b, Stage 1a (P-3): the ONE pane surface — a TK2 text view with
-//  read + live MODES, one measurement brain, and a RENDERED canary —
-//  composed by every take pane (all four fan styles), the read tier's
-//  view core, the takes article cell, the TOC's expanded rows, and the
-//  Write takes panel. Replaces `TakePaneView`/`TakeTextView` and
-//  `ReadPostTextView` (three private copies of the height brain and a
-//  canary that wrote into a variable nothing rendered — N2).
+//  The ONE pane surface (P-3) — a TK2 text view with read + live MODES, one
+//  measurement brain, and a RENDERED canary — composed by every take-shaped
+//  surface and the read tier, so no surface keeps a private copy of the
+//  height brain.
 //
-//  The app deliberately keeps TWO surface kinds (the Stage 1a architect
-//  precision): the FULL-DOCUMENT editor (`EditorTextView` + its identity
-//  machinery) is the other kind and is NOT this component — both consult
-//  the one authority (`PaneTextAuthority`) and the one per-post autosave.
+//  The app deliberately keeps TWO surface kinds: the FULL-DOCUMENT editor
+//  (`EditorTextView` + its identity machinery) is the other kind and is NOT
+//  this component — both consult the one authority (`PaneTextAuthority`) and
+//  the one per-post autosave.
 //
-//  Measurement discipline (the batch-12 clipped-take class, closed for
-//  every composer): a pane measures through `PaneMeasurement` and
-//  re-measures on the WIDTH-GATED layout hook — a zero-width install
-//  cannot pin a pane at one line, whichever surface composes it. Since
-//  13c 1F (A47) the discipline is BOTH-SIDED: same-width layout passes
-//  run a divergence check, so a frame left TALLER than its text (the
-//  stale class the width/string/font gates could never re-trigger on,
-//  and the heal — which only chases a SHORT frame — could never shrink)
-//  self-heals on the next pass instead of persisting for the pane's life.
-//  Since 13c 1G (A47b — the void SURVIVED the 1F build) the check also
-//  has PRODUCTION TRIGGERS and a REMEDY THAT CANNOT NO-OP: the census
-//  proved clicks/scrolls/idle deliver zero layout passes to an idle card
-//  (the 1F branch alone never ran), so scroll-end, clicks, and liveness
-//  transitions fire the check as user-event occasions; and because an
-//  equal-value @State write is a SwiftUI no-op (a dropped frame
-//  application left the state right and the frame wrong — the publisher's
-//  own mid-update class), the heal's chase now pulls the AppKit frame
-//  directly on a divergent turn (the frame lever).
+//  Measurement discipline, for every composer: a pane measures through
+//  `PaneMeasurement`, and only at a real width — installed at a zero width,
+//  it publishes nothing measured until the WIDTH-GATED layout hook's first
+//  measure (a re-made pane may first publish a REMEMBERED real height,
+//  `PaneHeightMemory`) and re-measures at every later width, so no pane is
+//  pinned at one line, whichever surface composes it. The discipline is
+//  BOTH-SIDED: same-width layout passes run a divergence check, so a frame
+//  left TALLER than its text (the stale class the width/string/font gates
+//  could never re-trigger on, and the heal — which only chases a SHORT frame
+//  — could never shrink) self-heals on the next pass instead of persisting
+//  for the pane's life. The check has PRODUCTION TRIGGERS and a REMEDY THAT
+//  CANNOT NO-OP: clicks, scrolls and idle time deliver zero layout passes to
+//  an idle card (measured), so scroll-end, clicks, and liveness transitions
+//  fire the check as user-event occasions; and because an equal-value @State
+//  write is a SwiftUI no-op (a dropped frame application leaves the state
+//  right and the frame wrong — the publisher's own mid-update class), the
+//  heal's chase pulls the AppKit frame directly on a divergent turn (the
+//  frame lever).
 //
-//  Why a full-document `ensureLayout` is legitimate HERE (ladder round 3,
-//  NIT-A — verified P1-safe, not a violation): every composer of this
+//  Why a full-document `ensureLayout` is legitimate HERE (P1-safe, not a
+//  violation): every composer of this
 //  component passes ONE take's / one post-read's text, so "the document"
 //  is pane-scale by construction and layout cost is bounded by the unit
 //  on screen (P1's letter). The full-document EDITOR is the other surface
@@ -860,10 +857,9 @@ final class PaneTextView: NSTextView, MarkdownFormattable, ProseGutterSurface {
     /// pane's coordinator PUBLISHED, how many of them left while the pane
     /// had no width (a re-made pane's remembered real height is the one such
     /// publish the component makes), the pane's width at the first one, and
-    /// the last value —
-    /// so a pin asks the real component when its first height left, and the
-    /// commit trace below compares a committed frame with the pane's last
-    /// measurement without measuring anything itself.
+    /// the last value — so a pin asks the real component when its first
+    /// height left, and the commit trace below compares a committed frame
+    /// with the pane's last measurement without measuring anything itself.
     private(set) var heightsPublished = 0
     private(set) var heightsPublishedWithoutWidth = 0
     private(set) var widthAtFirstHeightPublish: CGFloat?
@@ -2191,8 +2187,9 @@ private struct PaneSurfaceRepresentable: NSViewRepresentable {
             // measures nothing here (the `measure` closure above); the
             // width-gated layout hook measures when real layout arrives, and
             // again at every later width — a pane measured only at install
-            // stood one line tall under its text. That first measure always
-            // runs, so it replaces any remembered height published before it.
+            // would stand one line tall under its text. That first measure
+            // always runs, so it replaces any remembered height published
+            // before it.
             view.onWidthChange = { [weak self] in self?.remeasure() }
             // 13c 1F (A47): same-width layout passes re-check convergence,
             // so a stale frame — in EITHER direction — self-heals on the
@@ -2621,11 +2618,10 @@ enum PaneSurfaceAudit {
     static func reset() { foreignTextComparisons = 0 }
 }
 
-/// **Every pane's frame at each Core Animation commit** — the instrument for
-/// the held cure's trigger: a `PaneTextView` whose frame height at a commit
-/// differs from its settled measurement by more than
-/// `PanePublisher.convergenceSlack` (`notes/plans/vx-1170/design-vx-788.md`
-/// §6). DEBUG builds only, and off until started: a pin or a probe starts it
+/// **Every pane's frame at each Core Animation commit** — the instrument that
+/// reads whether a `PaneTextView`'s frame height at a commit differs from its
+/// settled measurement by more than `PanePublisher.convergenceSlack`
+/// (`notes/plans/vx-1170/design-vx-788.md` §6). DEBUG builds only, and off until started: a pin or a probe starts it
 /// with its own sink (`start(sink:)`); a Debug app launched with
 /// `VARIORUM_TRACE_PANE_COMMITS=1` starts it at its first pane and logs one
 /// line per commit at which a pane appeared, moved, or began or stopped
