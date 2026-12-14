@@ -1,9 +1,14 @@
 #!/bin/zsh
 # VX-1324 unit 5, session 5c — the window's driver (kept as text; run from a copy in the session's
-# scratch, from the PINNED checkout's App/Variorum, inside a HELD claim only, started in its own
-# session with perl POSIX::setsid and polled for W.alldone in calls under three minutes).
+# scratch, from the PINNED checkout's App/Variorum (~/dev/variorum-vx-1324-pin2/App/Variorum),
+# inside a HELD claim only, started in its own session with perl POSIX::setsid and polled for
+# W.<group>.done in calls under three minutes).
 #
-#   usage: u5c-window.zsh <products folder> <evidence folder>
+#   usage: u5c-window.zsh <products folder> <evidence folder> untimed|timed
+#
+# The two groups are placed apart by the stage coordinator: UNTIMED — piece 1's leg with the Debug
+# domain exported around it, the probe, the audit, the held-back listing, the on-purpose red;
+# TIMED — the old and new roads alternating, three launches a side, on a QUIET machine.
 #
 # Each leg is one `Tools/hosted-run --targeted` run of prebuilt products (`test-without-building`),
 # its files in <evidence>/<leg>/ (console.log, result.xcresult, meta.txt, result.txt). The Debug
@@ -14,6 +19,8 @@
 set -u
 P=$1
 W=$2
+G=$3
+[[ $G == untimed || $G == timed ]] || { print -r -- "group: untimed or timed" >&2; exit 64 }
 X=$(print -r -- $P/Build/Products/*.xctestrun(N))
 [[ -f $X ]] || { print -r -- "no xctestrun under $P" >&2; exit 64 }
 mkdir -p $W
@@ -32,7 +39,7 @@ before=(TEST_RUNNER_VARIORUM_LIBRARY_FIXED_SETTLE=1 TEST_RUNNER_VARIORUM_SCANS_O
 {
   print -r -- "piece1 ${#piece1} · rowA ${#rowA} · rowB ${#rowB} · probe ${#probe}"
   print -r -- "products $P · xctestrun $X · tree $(git rev-parse --short HEAD) · clean: $(git status --porcelain --untracked-files=no | wc -l | tr -d ' ') changed"
-} > $W/W.plan
+} >> $W/W.plan
 
 domain() {   # domain <label> — the export (read only) and its key count
   defaults export $D ~/.variorum/u5c-$1.plist
@@ -52,17 +59,20 @@ leg() {   # leg <name> <expect-at-least> [KNOB=… …] -- <TYPE names…>
   print -r -- "LEG $name · exit $? · end $(date '+%H:%M:%S') · $(uptime)" >> $W/W.progress
 }
 
-domain P0
-leg P1 98 -- $piece1
-domain P1
-leg PROBE 5 -- $probe
-domain P2
-for n in 1 2 3; do
-  leg B$n 17 $before -- $rowA $rowB
-  leg A$n 17 -- $rowA $rowB
-done
-leg AUDIT 12 TEST_RUNNER_VARIORUM_LIBRARY_WAIT_AUDIT=1 -- $rowA
-leg LATE 12 TEST_RUNNER_VARIORUM_LIBRARY_WAIT_LISTING_HOLD=1800 -- $rowA
-leg NEVER 12 TEST_RUNNER_VARIORUM_LIBRARY_WAIT_LISTING_HOLD=never -- $rowA
-domain P3
-print -r -- "alldone $(date '+%H:%M:%S')" > $W/W.alldone
+if [[ $G == untimed ]]; then
+  domain P0
+  leg P1 98 -- $piece1
+  domain P1
+  leg PROBE 5 -- $probe
+  domain P2
+  leg AUDIT 12 TEST_RUNNER_VARIORUM_LIBRARY_WAIT_AUDIT=1 -- $rowA
+  leg LATE 12 TEST_RUNNER_VARIORUM_LIBRARY_WAIT_LISTING_HOLD=1800 -- $rowA
+  leg NEVER 12 TEST_RUNNER_VARIORUM_LIBRARY_WAIT_LISTING_HOLD=never -- $rowA
+  domain P3
+else
+  for n in 1 2 3; do
+    leg B$n 17 $before -- $rowA $rowB
+    leg A$n 17 -- $rowA $rowB
+  done
+fi
+print -r -- "done $(date '+%H:%M:%S')" > $W/W.$G.done

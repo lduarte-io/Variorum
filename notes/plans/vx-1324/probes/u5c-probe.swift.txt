@@ -160,7 +160,7 @@ struct ZZU5cIdleSweepMarksProbe {
         #expect(Self.read(Self.realKey) == Self.planted && Self.read(Self.devKey) == Self.planted,
                 "inside the trait: both marks as planted")
         Self.plant()
-        await withKnownIssue("the guard names a composition outside `.keptIdleSweepMarks` (the bare arm, on purpose)") {
+        try await withKnownIssue("the guard names a composition outside `.keptIdleSweepMarks` (the bare arm, on purpose)") {
             try await Self.reachingBody()
         } matching: { issue in
             issue.comments.contains { $0.rawValue.contains("outside `.keptIdleSweepMarks`") }
