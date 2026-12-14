@@ -161,9 +161,9 @@ The roster is listed again from Linear before the ladder.
 | 2 | Preflight reading (section 2's list) | DONE |
 | 3 | The design (`notes/plans/vx-1323/design.md`, D-1 … D-8, six PROVISIONAL calls) | DONE |
 | 4 | Announce to dec11: branch, worktree, surfaces, files, the stage acts foreseen | DONE — seated by dec11; `Domain/RuleGrammar.swift` and the rule-reading queries are free (the fold is closed); batch 4 waits for VX-1232's merge, whose SHA dec11 sends; the stage protocol recorded under section 2 |
-| 5 | Batch 1 — the reads and the sweep's rule | BUILT and verified by the orchestrator (`da6bac546`; core whole: "Test run with 4755 tests in 666 suites passed after 136.971 seconds with 15 known issues."); two corrections ruled (A-1323-1, A-1323-2) and riding batch 2; the hosted window (16 types) REQUESTED of dec11, PENDING |
-| 6 | Batch 2 — the delete and its undo (brief: `notes/plans/vx-1323/batch-2-brief.md`) | SPAWNED 2026-12-13 after batch 1's report |
-| 7 | Batch 3 — the two doors | NOT STARTED |
+| 5 | Batch 1 — the reads and the sweep's rule | CLOSED on its evidence (`da6bac546`; core whole: "Test run with 4755 tests in 666 suites passed after 136.971 seconds with 15 known issues."; hosted window 1: "Test run with 111 tests in 16 suites passed after 12.894 seconds.", `notes/plans/vx-1323/stage-windows.md`); its two corrections (A-1323-1, A-1323-2) built in batch 2; its walk rides batch 3's |
+| 6 | Batch 2 — the delete and its undo (brief: `notes/plans/vx-1323/batch-2-brief.md`) | BUILT and verified by the orchestrator (`ab5710148`; core whole: "Test run with 4793 tests in 670 suites passed after 449.056 seconds with 15 known issues."; the soak on seeds 1–200); five PROVISIONAL calls dispositioned, one held for her (P-1323-B2-3); its `build-for-testing` and nine hosted types folded into batch 3 |
+| 7 | Batch 3 — the two doors (brief: `notes/plans/vx-1323/batch-3-brief.md`) | SPAWNED 2026-12-14 under QUIET (to about 02:00): reading and writing first |
 | 8 | Batch 4 — the leftover's honest reading (after VX-1232's merge) | NOT STARTED |
 | 9 | Batch 5 — the AI door | NOT STARTED |
 | 10 | The ladder | NOT STARTED |
@@ -303,6 +303,20 @@ Machinery: builds were CLOSED (QUIET) at spawn; reading and tracing ran under it
 - **R-3e (the fold's second caution):** the parent read as stored (`Tag.fetchOne(parentID)`, live), not through the resolver. Expected red: `aRevivedChildFindsItsParentThroughTheResolver`. Result: RED as expected — "✘ Test run with 10 tests in 1 suite failed after 0.322 seconds with 3 issues.": lines 265, 267, 268. Restored.
 - **R-3f (the redo's confirm):** `redoTagDeletion` passes `.empty` as the confirm. Expected red: `theRedoRemovesExactlyWhatTheUndoReturned`, `undoRedoUndoRoundTrips`. Result: RED as expected — "✘ Test run with 10 tests in 1 suite failed after 0.228 seconds with 5 issues.": lines 290, 293, 294, 314, 315. Restored; after the last, `git diff` empty.
 
+#### BATCH 2 — the architect's dispositions (the orchestrator, 2026-12-14, after its own check of the report)
+
+**Verified, not trusted:** the commits are on the branch and pushed (`a45e29c18` … `ab5710148`), the tree clean; `deleteTag(_:removing:)`, `writeTagDeletion` and `writeTagDeletionParts` read line by line against design D-4 (the plan read again inside the write, only what is in both written, the gatherings' tombstones on the tags' own stamp, the tagging list written as a column that keeps every other stored id, no `query_spec` write anywhere); `TagDeleteUndoTests` is byte-unchanged since the batch's base (the parity proof: the only tests edited are piece 0's own three). The whole core package as the implementer ran it: "━ Test run with 4793 tests in 670 suites passed after 449.056 seconds with 15 known issues." (the standing 15). The soak on seeds 1–200 green, and red with the undo's parts emptied.
+
+**Owed and folded forward (the QUIET to about 02:00 closed builds before them):** the Mac scheme's `build-for-testing` and one more whole-core run after the batch's last comment-only edits. Batch 3 rewrites the very callers that build would prove, and runs both as its own first and last builds, so they are batch 3's to run and to quote; batch 2's nine hosted types join batch 3's hosted window.
+
+- **P-1323-B2-1 — a gathering that goes keeps everything on its row:** ACCEPTED (design D-3: Put back returns it whole).
+- **P-1323-B2-2 — the undo writes no row that is in the Trash:** ACCEPTED. A reading she deleted after the tag keeps the value the act left; nothing writes a dead row.
+- **P-1323-B2-3 — a book that stops collecting still loses its tagging-list entry and its group-by:** ACCEPTED AS BUILT and HELD FOR HER, because two of her picks meet here. R-1186-1 says the tag leaves a book's "notes written here are tagged" list; the option she picked for R-1186-4 says of a stopping book "Nothing on the book is edited, so Undo, and a later Put back, bring its collecting back with no further step." Built: one rule for every book (the list entry goes, the rule is never touched), so Undo returns both and a later Put back returns the collecting but not the list entry. The alternative: a stopping book is left whole, its list entry staying as a leftover that reads "#walk (deleted)". Section 9, item 8.
+- **P-1323-B2-4 — a revived child whose stored parent is a retired copy takes the survivor as its parent:** ACCEPTED (the fold's own settle does the same for a live child).
+- **P-1323-B2-5 — a redo with none of its tags standing is quiet:** ACCEPTED.
+- **`restoreReadingRows` has no name check,** so the undo returns a gathering beside a same-named one, as the Trash's own Put back does: ACCEPTED, pinned by the batch.
+- **`writeGatheringLanes` re-encodes a kept lane canonically:** ACCEPTED; every writer already stores that form. Left for the ladder's eye.
+
 ## 9. Held for her (the bundle; nothing here stops the run)
 
 **PROVISIONAL calls of the design, each built as written (`notes/plans/vx-1323/design.md`):**
@@ -314,6 +328,7 @@ Machinery: builds were CLOSED (QUIET) at spawn; reading and tracing ran under it
 5. P-1323-D5 — an AI client reads a deleted tag's term as `{"deleted_tag": {"id", "name"}}` in place of `{"tag": null}`.
 6. P-1323-D6 — an AI client may send a deleted tag's term back only when the stored rule already holds it; it is stored as it was. Or: keep refusing.
 7. P-1323-D7 — a rule made only of exclusions ("not walk") is not said to keep collecting: the only tagging it hears is the one that makes it false. Binding or spawning a book from such a rule no longer promises that new matches keep joining, and an AI client is told it is not collecting. Or: keep today's promise for such a rule.
+8. P-1323-B2-3 — two of her picks meet on a book that stops collecting and also tags its new notes with the deleted tag. R-1186-1: the tag leaves the book's tagging list. R-1186-4's option: "Nothing on the book is edited, so Undo, and a later Put back, bring its collecting back with no further step." Built: the list entry goes on every book alike and the rule is never touched; Undo returns both. Or: a book that stops is left whole, its list entry staying as "#walk (deleted)" with its own remove.
 
 **Riders offered:** VX-1355 and VX-1344 (section 2). Not built without her word.
 
