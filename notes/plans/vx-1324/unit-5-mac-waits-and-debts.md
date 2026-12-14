@@ -2,6 +2,8 @@
 
 **NOT DONE (first line, kept current):** session 5a has only opened its record. Nothing is built, nothing has run on the stage, and every piece below is NOT STARTED. Session 5b's members (L5's turn counts, L9's scans, the search toggle's settle, VX-1296) are not this session's.
 
+**THE QUIET RULE (the orchestrator's standing rule for this run, binding every session of this unit):** IMMEDIATELY before starting any `xcodebuild`, `swift build` or `swift test`, check `[[ -e App/Variorum/DerivedData/vx1324-QUIET ]]` in this worktree. If the file exists a QUIET is on: start nothing, whatever the last message said. The orchestrator writes it when a QUIET is called and removes it at the lift; a session never creates, edits or deletes it. (QUIET called 2026-12-13 ~21:56; this session's hosted build into `DerivedData/vx1324-u5-after`, started 21:55:32 seconds before the call, was let finish at the orchestrator's word; nothing has been started since.)
+
 The brief is `notes/plans/vx-1324-test-harness-part-three.md`, UNIT 5 BRIEF, SESSION 5a; its BINDING PRINCIPLES (S-1…S-6, VX-1260's H-1…H-5), A-1324-1…19 (A-1324-5: no app code; A-1324-4: the fence), the review foci and the ENVIRONMENT TRAPS bind. Evidence classes on every claim: **MEASURED** (a named run or log) · **TRACED** (code read by me) · **READING** (not yet shown) · **PENDING** (a window owes it).
 
 **Runs I started that are still alive:** none. **Reverts in flight:** none. **Probes in the tree:** none.
