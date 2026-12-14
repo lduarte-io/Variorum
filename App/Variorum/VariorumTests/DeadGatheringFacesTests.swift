@@ -10,6 +10,8 @@
 //    (`BookEmptyStateProbe`): the words as drawn against the same words with
 //    no line limit at the same width. RED ON OLD: drawn in the controls row's
 //    width, one line, cut off.
+//  - List, Read ▸ Pages and Book draw the longest sentence whole too, each
+//    face read under its own key. RED ON OLD: cut after two lines.
 //  - An open book's page leaves for the Bookcase when its book is gone,
 //    whatever the road (her tag delete, the page's own door, an operation
 //    any client or sync lands), and stays while the book is still there. The
@@ -26,6 +28,37 @@ import SwiftUI
 import Testing
 import VariorumCore
 @testable import Variorum
+
+/// A face that draws the empty state's line in flow, by the name its site
+/// passes `BookEmptyStateLine` (the line's key in the oracle).
+enum EmptyLineFace: String, CaseIterable, Sendable {
+    case outline, list, pages, book
+
+    var mode: BookViewMode {
+        switch self {
+        case .outline: .outline
+        case .list: .list
+        case .pages: .read
+        case .book: .spread
+        }
+    }
+
+    var readForm: BookStructureModel.ReadForm { self == .pages ? .pages : .flow }
+
+    /// How wide the real app lays the longest sentence out on this face in
+    /// an 880-point window with the sidebar and the book's panel showing
+    /// (measured).
+    func widthAtAnOrdinaryWindow(_ voice: ThemeVoice) -> CGFloat {
+        switch (self, voice) {
+        case (.outline, .terminal): 234
+        case (.outline, _): 281
+        case (.list, .terminal): 242
+        case (.list, _): 292
+        case (.pages, .terminal), (.book, .terminal): 280
+        case (.pages, _), (.book, _): 324
+        }
+    }
+}
 
 @MainActor
 @Suite(
@@ -65,112 +98,17 @@ struct DeadGatheringFacesTests {
         }
     }
 
-    // MARK: - The Outline draws the sentence whole
+    /// The longest sentence the app can say: two whole long paths and a count
+    /// of the rest, 147 characters.
+    private static let longestSentence = "This gathering can never show a note: tags its rule needs, "
+        + "#projects/novel/chapter-drafts, #projects/novel/revision-notes and 2 more, were deleted."
 
-    /// What the oracle settled on for one mount: the line on screen, or nil,
-    /// and every line that stood under the key at the end.
-    private struct OutlineReading {
-        var line: BookEmptyStateProbe.Drawn?
-        var held: [BookEmptyStateProbe.Drawn]
-
-        /// What the oracle held, for a failing `#require`: how many lines
-        /// stood under the key, and each one's words' length, size and whole
-        /// height.
-        var heldWords: String {
-            "the oracle held \(held.count) line(s) under the key" + held.map {
-                "; \($0.words.count) characters drawn \($0.shown.width) × \($0.shown.height), whole \($0.whole)"
-            }.joined()
-        }
-    }
-
-    /// The Outline's empty-state line for `reading`, mounted in `theme` in a
-    /// window `width` points wide: the ONE line standing under the key that
-    /// reads `expected` with its whole height, once it holds still for ten
-    /// turns. While two lines stand the reading waits (a hand-over midway:
-    /// the leaving line is laid out once more with the new words before it
-    /// leaves); two still standing at the end is refused, never picked from.
-    private func drawnOutlineLine(
-        _ session: AppSession, _ reading: Reading, _ theme: ThemeStore, voice: ThemeVoice, expected: String,
-        width: CGFloat = 1100
-    ) async -> OutlineReading {
-        let model = BookViewModel(session: session, readingID: reading.id)
-        let structure = BookStructureModel(session: session, readingID: reading.id)
-        structure.mode = .outline
-        let observe = [Task { await model.start() }, Task { await structure.start() }]
-        let window = NSWindow(
-            contentRect: NSRect(x: 60, y: 60, width: width, height: 760),
-            styleMask: [.titled], backing: .buffered, defer: false)
-        window.isReleasedWhenClosed = false
-        window.appearance = NSAppearance(named: .aqua)
-        let hosting = NSHostingView(rootView: BookView(
-            session: session, readingID: reading.id, model: model, structure: structure)
-            .environment(theme))
-        hosting.frame = NSRect(x: 0, y: 0, width: width, height: 760)
-        window.contentView = hosting
-        window.orderFrontRegardless()
-        defer {
-            for task in observe { task.cancel() }
-            window.orderOut(nil)
-            window.contentView = nil
-            window.close()
-        }
-        let key = BookEmptyStateProbe.key(reading.id, face: "outline")
-        // A line of an earlier mount of this book is not this mount's.
-        BookEmptyStateProbe.forget(key)
-        var drawn: BookEmptyStateProbe.Drawn?
-        var held: [BookEmptyStateProbe.Drawn] = []
-        var still = 0
-        for _ in 0..<250 {
-            hosting.layoutSubtreeIfNeeded()
-            window.layoutIfNeeded()
-            window.displayIfNeeded()
-            pump()
-            await Task.yield()
-            try? await Task.sleep(for: .milliseconds(20))
-            if structure.mode != .outline { structure.mode = .outline }
-            held = BookEmptyStateProbe.lines(key)
-            guard theme.settings.voice == voice, held.count == 1, let now = held.first,
-                  now.words == expected, now.whole > 0
-            else {
-                still = 0
-                continue
-            }
-            still = now == drawn ? still + 1 : 0
-            drawn = now
-            if still >= 10 { break }
-        }
-        return OutlineReading(line: held.count == 1 && held.first == drawn ? drawn : nil, held: held)
-    }
-
-    @Test(arguments: [ThemeVoice.study, .terminal])
-    func theOutlineDrawsTheWholeSentence(voice: ThemeVoice) async throws {
-        #if DEBUG
-        try await withDeadGathering(voice: voice) { session, _, gathering, theme in
-            let expected = "This gathering can never show a note: tags its rule needs, #alpha-walk, #beta-walk "
-                + "and 2 more, were deleted."
-            let reading = await drawnOutlineLine(session, gathering, theme, voice: voice, expected: expected)
-            let line = try #require(
-                reading.line, "(\(voice)) the Outline drew the dead gathering's sentence — \(reading.heldWords)")
-            #expect(line.shown.height >= line.whole - 0.5,
-                    "(\(voice)) the sentence is drawn whole, not cut off: drawn \(line.shown), whole \(line.whole)")
-            #expect(line.shown.width > 300, "(\(voice)) it is given the page's width, not the controls row's: \(line.shown)")
-        }
-        #endif
-    }
-
-    /// **The longest sentence at the narrowest usable page, drawn whole.** A
-    /// gathering whose rule needs four sub-tags of one parent, the parent
-    /// deleted (one delete takes the subtree): the sentence names the first
-    /// two by their whole paths and counts the rest — 147 characters with two
-    /// long unbroken paths. The window narrows until the sentence is laid out
-    /// no wider than 240 points, the Outline's line at its narrowest usable
-    /// page (an 880-point window, Terminal; Study reaches it with the
-    /// navigator widened), in both voices. There it needs five lines (13 pt
-    /// system, 16 pt a line, measured). RED ON OLD: the in-flow line was
-    /// limited to four lines, and the fifth was cut.
-    @Test(arguments: [ThemeVoice.study, .terminal])
-    func theOutlineDrawsTheLongestSentenceWholeAtTheNarrowestPage(voice: ThemeVoice) async throws {
-        #if DEBUG
+    /// A gathering whose rule needs four sub-tags of one parent, the parent
+    /// deleted (one delete takes the subtree): its page says
+    /// `longestSentence`.
+    private func withLongestSentenceGathering(
+        voice: ThemeVoice, _ body: @MainActor (AppSession, Reading, ThemeStore) async throws -> Void
+    ) async throws {
         let db = try AppDatabase.inMemory()
         try await withDependencies {
             $0.database = db
@@ -192,17 +130,144 @@ struct DeadGatheringFacesTests {
             let theme = ThemeStore(session: session)
             let observing = Task { await theme.start() }
             defer { observing.cancel() }
-            let expected = "This gathering can never show a note: tags its rule needs, "
-                + "#projects/novel/chapter-drafts, #projects/novel/revision-notes and 2 more, were deleted."
-            let narrowest: CGFloat = 240
-            var width: CGFloat = 760
-            var reading = OutlineReading(line: nil, held: [])
-            for _ in 0..<5 {
-                reading = await drawnOutlineLine(
-                    session, gathering, theme, voice: voice, expected: expected, width: width)
-                guard let shown = reading.line?.shown, shown.width > narrowest else { break }
-                width -= shown.width - narrowest + 4
+            try await body(session, gathering, theme)
+        }
+    }
+
+    // MARK: - The empty line drawn whole, on every face
+
+    /// What the oracle settled on for one mount: the line on screen, or nil,
+    /// and every line that stood under the key at the end.
+    private struct EmptyLineReading {
+        var line: BookEmptyStateProbe.Drawn?
+        var held: [BookEmptyStateProbe.Drawn]
+
+        /// What the oracle held, for a failing `#require`: how many lines
+        /// stood under the key, and each one's words' length, size and whole
+        /// height.
+        var heldWords: String {
+            "the oracle held \(held.count) line(s) under the key" + held.map {
+                "; \($0.words.count) characters drawn \($0.shown.width) × \($0.shown.height), whole \($0.whole)"
+            }.joined()
+        }
+    }
+
+    /// The empty-state line `face` draws for `reading` — the page's own layout,
+    /// mounted in `theme` in a window `width` points wide, the book in `mode`
+    /// (and `readForm`): the ONE line standing under that face's key that
+    /// reads `expected` with its whole height, once it holds still for ten
+    /// turns. While two lines stand the reading waits (a hand-over midway:
+    /// the leaving line is laid out once more with the new words before it
+    /// leaves); two still standing at the end is refused, never picked from.
+    private func drawnEmptyLine(
+        _ session: AppSession, _ reading: Reading, _ theme: ThemeStore, voice: ThemeVoice, expected: String,
+        width: CGFloat = 1100, face: EmptyLineFace = .outline
+    ) async -> EmptyLineReading {
+        let model = BookViewModel(session: session, readingID: reading.id)
+        let structure = BookStructureModel(session: session, readingID: reading.id)
+        structure.mode = face.mode
+        structure.readForm = face.readForm
+        let observe = [Task { await model.start() }, Task { await structure.start() }]
+        let window = NSWindow(
+            contentRect: NSRect(x: 60, y: 60, width: width, height: 760),
+            styleMask: [.titled], backing: .buffered, defer: false)
+        window.isReleasedWhenClosed = false
+        window.appearance = NSAppearance(named: .aqua)
+        let hosting = NSHostingView(rootView: BookView(
+            session: session, readingID: reading.id, model: model, structure: structure)
+            .environment(theme))
+        hosting.frame = NSRect(x: 0, y: 0, width: width, height: 760)
+        window.contentView = hosting
+        window.orderFrontRegardless()
+        defer {
+            for task in observe { task.cancel() }
+            window.orderOut(nil)
+            window.contentView = nil
+            window.close()
+        }
+        let key = BookEmptyStateProbe.key(reading.id, face: face.rawValue)
+        // A line of an earlier mount of this book is not this mount's.
+        BookEmptyStateProbe.forget(key)
+        var drawn: BookEmptyStateProbe.Drawn?
+        var held: [BookEmptyStateProbe.Drawn] = []
+        var still = 0
+        for _ in 0..<250 {
+            hosting.layoutSubtreeIfNeeded()
+            window.layoutIfNeeded()
+            window.displayIfNeeded()
+            pump()
+            await Task.yield()
+            try? await Task.sleep(for: .milliseconds(20))
+            // The book's first reading seeds its default mode once; the face
+            // asked for is put back.
+            if structure.mode != face.mode { structure.mode = face.mode }
+            if structure.readForm != face.readForm { structure.readForm = face.readForm }
+            held = BookEmptyStateProbe.lines(key)
+            guard theme.settings.voice == voice, held.count == 1, let now = held.first,
+                  now.words == expected, now.whole > 0
+            else {
+                still = 0
+                continue
             }
+            still = now == drawn ? still + 1 : 0
+            drawn = now
+            if still >= 10 { break }
+        }
+        return EmptyLineReading(line: held.count == 1 && held.first == drawn ? drawn : nil, held: held)
+    }
+
+    /// `drawnEmptyLine`, the window narrowed (from 760 points, by the
+    /// overshoot, up to five mounts) until the line is laid out no wider than
+    /// `narrowest`. Answers the last mount's reading and its window's width.
+    private func narrowedEmptyLine(
+        _ session: AppSession, _ reading: Reading, _ theme: ThemeStore, voice: ThemeVoice, expected: String,
+        face: EmptyLineFace, narrowest: CGFloat
+    ) async -> (reading: EmptyLineReading, width: CGFloat) {
+        var width: CGFloat = 760
+        var drawn = EmptyLineReading(line: nil, held: [])
+        for _ in 0..<5 {
+            drawn = await drawnEmptyLine(
+                session, reading, theme, voice: voice, expected: expected, width: width, face: face)
+            guard let shown = drawn.line?.shown, shown.width > narrowest else { break }
+            width -= shown.width - narrowest + 4
+        }
+        return (drawn, width)
+    }
+
+    @Test(arguments: [ThemeVoice.study, .terminal])
+    func theOutlineDrawsTheWholeSentence(voice: ThemeVoice) async throws {
+        #if DEBUG
+        try await withDeadGathering(voice: voice) { session, _, gathering, theme in
+            let expected = "This gathering can never show a note: tags its rule needs, #alpha-walk, #beta-walk "
+                + "and 2 more, were deleted."
+            let reading = await drawnEmptyLine(session, gathering, theme, voice: voice, expected: expected)
+            let line = try #require(
+                reading.line, "(\(voice)) the Outline drew the dead gathering's sentence — \(reading.heldWords)")
+            #expect(line.shown.height >= line.whole - 0.5,
+                    "(\(voice)) the sentence is drawn whole, not cut off: drawn \(line.shown), whole \(line.whole)")
+            #expect(line.shown.width > 300, "(\(voice)) it is given the page's width, not the controls row's: \(line.shown)")
+        }
+        #endif
+    }
+
+    /// **The longest sentence at an ordinary narrow page, drawn whole.** A
+    /// gathering whose rule needs four sub-tags of one parent, the parent
+    /// deleted (one delete takes the subtree): the sentence names the first
+    /// two by their whole paths and counts the rest — 147 characters with two
+    /// long unbroken paths. The window narrows until the sentence is laid out
+    /// no wider than 240 points, in both voices: an ordinary page, since the
+    /// real app lays this sentence 205 to 281 points wide in an 800 to
+    /// 880-point window with the sidebar and the book's panel showing. There
+    /// it needs five lines (13 pt system, 16 pt a line, measured). RED ON
+    /// OLD: the in-flow line was limited to four lines, and the fifth was cut.
+    @Test(arguments: [ThemeVoice.study, .terminal])
+    func theOutlineDrawsTheLongestSentenceWholeAtTheNarrowestPage(voice: ThemeVoice) async throws {
+        #if DEBUG
+        try await withLongestSentenceGathering(voice: voice) { session, gathering, theme in
+            let narrowest: CGFloat = 240
+            let (reading, width) = await narrowedEmptyLine(
+                session, gathering, theme, voice: voice, expected: Self.longestSentence,
+                face: .outline, narrowest: narrowest)
             let line = try #require(reading.line, "(\(voice)) the Outline drew the sentence — \(reading.heldWords)")
             try #require(line.shown.width <= narrowest,
                          "(\(voice)) premise: laid out at the narrowest usable page, \(line.shown) at a \(width)-point window")
@@ -211,6 +276,32 @@ struct DeadGatheringFacesTests {
             // both trees.
             #expect(line.shown.height >= line.whole - 0.5,
                     "(\(voice)) the sentence is drawn whole, not cut off: drawn \(line.shown), whole \(line.whole)")
+        }
+        #endif
+    }
+
+    /// **The longest sentence on List, Read ▸ Pages and Book, drawn whole.**
+    /// The same gathering, each face mounted through the page's own layout and
+    /// read under its own key; the window narrows until the sentence is laid
+    /// out no wider than the real app lays it out on that face in an
+    /// 880-point window, with the sidebar and the book's panel showing (List
+    /// 292 points in Study and 242 in Terminal; Pages and Book 324 and 280).
+    /// There it needs more than two lines. RED ON OLD: the three faces limited
+    /// the line to two lines, and the rest was cut.
+    @Test(arguments: [ThemeVoice.study, .terminal], [EmptyLineFace.list, .pages, .book])
+    func theOtherFacesDrawTheLongestSentenceWhole(voice: ThemeVoice, face: EmptyLineFace) async throws {
+        #if DEBUG
+        try await withLongestSentenceGathering(voice: voice) { session, gathering, theme in
+            let narrowest = face.widthAtAnOrdinaryWindow(voice)
+            let (reading, width) = await narrowedEmptyLine(
+                session, gathering, theme, voice: voice, expected: Self.longestSentence,
+                face: face, narrowest: narrowest)
+            let line = try #require(
+                reading.line, "(\(voice), \(face)) the face drew the sentence — \(reading.heldWords)")
+            try #require(line.shown.width <= narrowest,
+                         "(\(voice), \(face)) premise: laid out at an ordinary window's width, \(line.shown) at a \(width)-point window")
+            #expect(line.shown.height >= line.whole - 0.5,
+                    "(\(voice), \(face)) the sentence is drawn whole, not cut off: drawn \(line.shown), whole \(line.whole)")
         }
         #endif
     }
@@ -242,7 +333,7 @@ struct DeadGatheringFacesTests {
             let theme = ThemeStore(session: session)
             let observing = Task { await theme.start() }
             defer { observing.cancel() }
-            let reading = await drawnOutlineLine(
+            let reading = await drawnEmptyLine(
                 session, gathering, theme, voice: voice, expected: BookEmptyStateCopy.archivedGathering)
             let line = try #require(
                 reading.line, "(\(voice)) the Outline drew the archived gathering's sentence — \(reading.heldWords)")

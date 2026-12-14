@@ -175,7 +175,7 @@ struct BookListView<ChapterDoor: View>: View {
                     if model.entries.isEmpty {
                         LibraryListRow {
                             // VX-45: the one empty-state home.
-                            BookEmptyStateLine(tokens: tokens, structure: structure, font: tokens.small, lines: 2)
+                            BookEmptyStateLine(tokens: tokens, structure: structure, font: tokens.small, lines: 2, face: "list")
                         }
                     }
                     ForEach(groups) { group in

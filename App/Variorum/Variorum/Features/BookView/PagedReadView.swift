@@ -97,7 +97,7 @@ struct PagedReadView: View {
                 Spacer()
                 // VX-45: the one empty-state home (an archived or live gathering
                 // speaks its own kind).
-                BookEmptyStateLine(tokens: tokens, structure: structure, lines: 2)
+                BookEmptyStateLine(tokens: tokens, structure: structure, lines: 2, face: "pages")
                 Spacer()
             } else {
                 spread
