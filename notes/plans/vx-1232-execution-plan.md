@@ -278,8 +278,6 @@ Wings (vx-1086) likely merges tonight, FIRST. dec11's trial-merge of its tip wit
   - **VX-1338** (Medium, Backlog, Bug · Confirmed · App shell) — the "Imported 1 note." foot receipt never fades.
   - **VX-1339** (Medium, Backlog, Bug · Confirmed · App shell) — a drag hover over another window redraws its note as an empty Untitled page and can flip its mode row (E4; stills kept while it is open).
 
-*(none yet)*
-
 ## HER BUNDLE (held for her; each built to the stated default and flipped at her word; every look item and every PROVISIONAL sentence also goes onto VX-1286 at the closeout)
 
 - **LEADS — VX-1270, the lane drag's "stutter": not reproduced; no fix; hers to try (A-1232-15).** The note stands in its new lane within two frames of the drop on today's main and on this branch; what remains is the drag image over the lane's name for about 0.3 s. For her hand: drag a note between two lanes a few times, with and without a note open; if a second is still there, what does it look like.
