@@ -88,6 +88,9 @@ struct TakesFindBar: View {
         }
         .task { await askAgainIfTheRequestDidNotLand() }
         .onChange(of: text) { _, new in find.setQuery(new) }
+        // The query can change off the field — keys kept after ⌘F landing
+        // there (`TakesFindKeyHold`) — and the field shows it.
+        .onChange(of: find.query) { _, new in if text != new { text = new } }
         .onChange(of: fieldFocused, initial: true) { _, focused in find.fieldFocusChanged(focused) }
         // ⌘F while the bar is open takes the field again.
         .onChange(of: find.fieldFocusRequests) { _, _ in fieldFocused = true }

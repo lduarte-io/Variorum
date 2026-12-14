@@ -259,6 +259,9 @@ struct TakesBoardView: View {
             TakesBottomBar(model: model)
         }
         .background(tokens.surface)
+        // The find's key hold learns the board's window (and ends when the
+        // board leaves it); it listens to nothing until ⌘F arms it.
+        .background(TakesFindKeyHold.WindowReader(hold: model.find.keyHold))
         // 13e batch 7 — THE ROUTED RIDER (batch 5's E12 sweep found this
         // board carrying the SAME coordinate-space defect the canvas had).
         // The board names a space so a drag measured in it is measured

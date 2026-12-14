@@ -63,6 +63,8 @@ final class TakesFindController {
         let memory = model.session.editorRouter.takesFind
         query = memory.query
         chosenOnly = memory.chosenOnly
+        keyHold.fieldHoldsKeyboard = { [weak self] in self?.fieldHoldsKeyboard ?? false }
+        keyHold.landInQuery = { [weak self] keys in self?.keptKeysLanded(keys) }
     }
 
     // MARK: - State (observed: the bar and the panes render from it)
@@ -114,7 +116,9 @@ final class TakesFindController {
     /// ⌘F — the bar opens (or, already open, takes the keyboard again).
     /// Opening changes the article's VIEWPORT height (the bar sits above it),
     /// which is her hand ending a pending landing — the ⌘-pick banner's
-    /// class (17q R3-1), armed at the door.
+    /// class (17q R3-1), armed at the door. Unless the field already holds
+    /// the keyboard, the keys she types from here until it does are kept for
+    /// it (`TakesFindKeyHold`).
     func open() {
         if !isPresented {
             model.board.clearArticleLanding()
@@ -130,6 +134,11 @@ final class TakesFindController {
             isPresented = true
         }
         fieldFocusRequests += 1
+        // TK(macOS 27.0.1; pin: none — the probe notes/plans/vx-1170/probes/fw3-commands-dispatch-probe.swift.txt)
+        // SwiftUI runs the Find item's action inside ⌘F's own key dispatch
+        // (the menu's key equivalent, under `NSApp.sendEvent`), so a hold
+        // armed here also keeps the letters already queued behind ⌘F.
+        if !fieldHoldsKeyboard { keyHold.arm() }
         recount(keepingCurrent: true)
     }
 
@@ -137,6 +146,7 @@ final class TakesFindController {
     /// her place kept (decision 1). Its matches' paint goes with it.
     func close() {
         guard isPresented else { return }
+        keyHold.end()  // keys kept for a field that never took them land in the query
         model.board.clearArticleLanding()  // the viewport grows back — her hand
         isPresented = false
         fieldHoldsKeyboard = false
@@ -166,6 +176,13 @@ final class TakesFindController {
 
     func fieldFocusChanged(_ focused: Bool) {
         if fieldHoldsKeyboard != focused { fieldHoldsKeyboard = focused }
+        if focused { keyHold.fieldTookTheKeyboard() }
+    }
+
+    /// The hold ended without the field: the keys she typed after ⌘F land in
+    /// the query, typed as the field would have typed them (P-1170-6).
+    private func keptKeysLanded(_ keys: [TakesFindKeyHoldRule.Typed]) {
+        setQuery(TakesFindKeyHoldRule.query(query, typing: keys))
     }
 
     /// ⏎ / ⌘G.
