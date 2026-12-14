@@ -86,7 +86,7 @@ struct TagDeleteUndoTests {
             stack.removeAll()  // the fixture's own acts (its New Block) aren't this pin's
             let before = try rows(db)
 
-            try ops.deleteTag(w.life.id)
+            try ops.deleteTag(w.life.id, removing: .empty)
             #expect(stack.depth == 1)
             #expect(stack.topLabel == "Delete Tag")
             #expect(try liveTags(db) == ["work"])
@@ -125,7 +125,7 @@ struct TagDeleteUndoTests {
             let w = try world(ops)
             stack.removeAll()  // the fixture's own acts (its New Block) aren't this pin's
             let before = try rows(db)
-            try ops.deleteTag(w.life.id)
+            try ops.deleteTag(w.life.id, removing: .empty)
             let deleted = try rows(db)
 
             _ = try stack.undo(with: ops)
@@ -152,7 +152,7 @@ struct TagDeleteUndoTests {
             let ops = Operations(undoStack: stack)
             let w = try world(ops)
             stack.removeAll()  // the fixture's own acts (its New Block) aren't this pin's
-            try ops.deleteTag(w.year.id)
+            try ops.deleteTag(w.year.id, removing: .empty)
             #expect(try liveTags(db) == ["life", "life/goals", "work"])
             _ = try stack.undo(with: ops)
             #expect(try liveTags(db) == ["life", "life/goals", "life/goals/2024", "work"])
@@ -170,7 +170,7 @@ struct TagDeleteUndoTests {
             let ops = Operations(undoStack: stack)
             let w = try world(ops)
             stack.removeAll()  // the fixture's own acts (its New Block) aren't this pin's
-            try ops.deleteTag(w.year.id)
+            try ops.deleteTag(w.year.id, removing: .empty)
             try db.write { db in
                 try db.execute(sql: "UPDATE tag SET deleted_at = NULL WHERE id = ?", arguments: [w.year.id])
             }
@@ -187,7 +187,7 @@ struct TagDeleteUndoTests {
             let ops = Operations(undoStack: stack)
             let w = try world(ops)
             stack.removeAll()  // the fixture's own acts (its New Block) aren't this pin's
-            try ops.deleteTag(w.year.id)
+            try ops.deleteTag(w.year.id, removing: .empty)
             _ = try stack.undo(with: ops)
             try db.write { db in
                 try db.execute(
@@ -208,7 +208,7 @@ struct TagDeleteUndoTests {
             let ops = Operations(undoStack: stack)
             let w = try world(ops)
             stack.removeAll()  // the fixture's own acts (its New Block) aren't this pin's
-            try ops.deleteTag(w.work.id)
+            try ops.deleteTag(w.work.id, removing: .empty)
             let mine = try ops.createTag(name: "work")
             #expect(throws: OperationError.duplicateTagPath(path: "work")) {
                 try stack.undo(with: ops)
@@ -232,7 +232,7 @@ struct TagDeleteUndoTests {
             let ops = Operations(undoStack: stack)
             let w = try world(ops)
             stack.removeAll()  // the fixture's own acts (its New Block) aren't this pin's
-            try ops.deleteTag(w.life.id)
+            try ops.deleteTag(w.life.id, removing: .empty)
             try ops.deleteContainer(w.b.id)
             _ = try stack.undo(with: ops)
             #expect(try db.fetchInt(
@@ -271,7 +271,7 @@ struct TagDeleteUndoTests {
             #expect(try assembled(db, gathering.id) == [note.id], "premise: the subtree rule shows the note")
             stack.removeAll()
 
-            try ops.deleteTag(goals.id)
+            try ops.deleteTag(goals.id, removing: .empty)
             try ops.renameTag(life.id, newName: "home")
             #expect(stack.topLabel == "Delete Tag", "a rename registers nothing — the delete is still the top")
             _ = try stack.undo(with: ops)
@@ -282,7 +282,7 @@ struct TagDeleteUndoTests {
             #expect(revived.path == "home/goals", "the path is rebuilt from the live parent, never the stale one")
             #expect(try assembled(db, gathering.id) == [note.id], "the #home gathering shows the note again")
 
-            try ops.deleteTag(life.id)
+            try ops.deleteTag(life.id, removing: .empty)
             #expect(try db.deletedAt("tag", goals.id) != nil, "the revived tag dies with its parent")
             #expect(try liveTags(db).isEmpty, "no live tag is left under a dead parent")
         }
@@ -298,7 +298,7 @@ struct TagDeleteUndoTests {
             let w = try world(ops)
             stack.removeAll()  // the fixture's own acts (its New Block) aren't this pin's
 
-            try ops.deleteTag(w.goals.id)  // takes life/goals and life/goals/2024
+            try ops.deleteTag(w.goals.id, removing: .empty)  // takes life/goals and life/goals/2024
             try ops.renameTag(w.life.id, newName: "home")
             _ = try stack.undo(with: ops)
 
@@ -326,7 +326,7 @@ struct TagDeleteUndoTests {
             let goals = try ops.createTag(parent: life.id, name: "goals")
             stack.removeAll()
 
-            try ops.deleteTag(goals.id)
+            try ops.deleteTag(goals.id, removing: .empty)
             try ops.renameTag(life.id, newName: "home")
             let mine = try ops.createTag(parent: life.id, name: "goals")
             #expect(throws: OperationError.duplicateTagPath(path: "home/goals")) {
@@ -392,7 +392,7 @@ struct TagDeleteUndoTests {
             let ops = Operations(undoStack: stack)
             let w = try world(ops)
             stack.removeAll()  // the fixture's own acts (its New Block) aren't this pin's
-            try ops.deleteTag(w.life.id)
+            try ops.deleteTag(w.life.id, removing: .empty)
             _ = try stack.undo(with: ops)
             let fresh = try ops.createTag(parent: w.goals.id, name: "2025")
 

@@ -125,7 +125,7 @@ struct TagPathDrainConvergenceTests {
         try await productionQuiescence(a, b, server: server)
 
         let recreation = try a.with { ops, _ in
-            try ops.deleteTag(old)
+            try ops.deleteTag(old, removing: .empty)
             let tag = try ops.createTag(name: "monday")
             _ = try ops.applyTag(tag.id, toPost: note)
             return tag.id
@@ -163,7 +163,7 @@ struct TagPathDrainConvergenceTests {
 
         try b.with { ops, _ in try ops.setTagColor(old, .token(.sea)) }
         let recreation = try a.with { ops, _ in
-            try ops.deleteTag(old)
+            try ops.deleteTag(old, removing: .empty)
             let tag = try ops.createTag(name: "monday")
             _ = try ops.applyTag(tag.id, toPost: note)
             return tag.id

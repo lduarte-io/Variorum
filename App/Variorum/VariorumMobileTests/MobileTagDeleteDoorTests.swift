@@ -80,7 +80,7 @@ struct MobileTagDeleteDoorTests {
             #expect(TagDeletion.shortConsequence(ask)
                     == "Deleting \u{201C}walk\u{201D} also deletes its 1 sub-tag \u{2014} every note wearing any of "
                     + "them loses those tags. Also removes a lane. The gathering \u{201C}walks\u{201D} goes to the "
-                    + "Trash. \u{201C}notebook\u{201D} stops tagging new notes with them. The book "
+                    + "Trash for 30 days. \u{201C}notebook\u{201D} stops tagging new notes with them. The book "
                     + "\u{201C}walk book\u{201D} stops collecting. One Undo Delete Tag puts all of it back while "
                     + "the app stays open.")
             #expect(!TagDeletion.shortConsequence(ask).contains("Mac"), "the consequence, never a platform")
@@ -134,7 +134,7 @@ struct MobileTagDeleteDoorTests {
             let idle = try ops.createTag(name: "idle")
             let model = MobileTagsModel(session: session)
             await model.refresh()
-            try ops.deleteTag(idle.id)
+            try ops.deleteTag(idle.id, removing: .empty)
 
             #expect(await model.deleteAsk(for: idle.id) == nil)
             #expect(model.lastError == "That tag no longer exists.")

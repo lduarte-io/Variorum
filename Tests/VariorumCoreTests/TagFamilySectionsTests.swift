@@ -85,7 +85,7 @@ struct TagFamilySectionsTests {
             #expect(try db.read { try Queries.tagsWorn($0, postIDs: ids) }.map(\.path)
                     == ["other", "status/done", "status/done/final", "status/draft"])
             try ops.removeTag(w.other.id, fromPost: w.d.id)
-            try ops.deleteTag(w.final.id)
+            try ops.deleteTag(w.final.id, removing: .empty)
             #expect(try db.read { try Queries.tagsWorn($0, postIDs: ids) }.map(\.path)
                     == ["status/done", "status/draft"])
             #expect(try db.read { try Queries.tagsWorn($0, postIDs: []) }.isEmpty)

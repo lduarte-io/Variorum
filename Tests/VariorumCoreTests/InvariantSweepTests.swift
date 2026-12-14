@@ -311,7 +311,7 @@ private struct Sweep {
                 }
             default:
                 if let tag = try random("SELECT id FROM tag WHERE deleted_at IS NULL") {
-                    try ops.deleteTag(tag)
+                    try ops.deleteTag(tag, removing: .empty)
                 }
             }
         case 23:

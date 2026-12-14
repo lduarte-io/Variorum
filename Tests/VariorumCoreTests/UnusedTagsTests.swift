@@ -319,7 +319,7 @@ struct UnusedTagsTests {
             #expect(stack.depth == 1 && stack.redoDepth == 0)
 
             // The single delete keeps its own words.
-            try ops.deleteTag(w.id)
+            try ops.deleteTag(w.id, removing: .empty)
             #expect(stack.topLabel == "Delete Tag")
         }
     }

@@ -1145,7 +1145,7 @@ struct TagManagerPane: View {
     /// (`TagManagerCopy.deleteReceipt`, from the act's own answer — never the
     /// confirm's list), or nothing when it removed nothing a face shows or
     /// when it threw (the model's `lastError` speaks then).
-    nonisolated static func deleteLine(_ ask: TagDeletion.Ask, done: Operations.TagDeletion?) -> PaneLine? {
+    nonisolated static func deleteLine(_ ask: TagDeletion.Ask, done: Operations.TagDeletionResult?) -> PaneLine? {
         guard let done else { return nil }
         return TagManagerCopy.deleteReceipt(
             name: ask.name, subtreeCount: max(done.tagIDs.count - 1, 0), removed: done.removed

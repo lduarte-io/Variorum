@@ -264,7 +264,7 @@ struct BindDoorTests {
             let deadRule = try ops.createReading(
                 name: "gone", kind: .gathering,
                 querySpec: try RuleGrammar.encode(.tag(dead.id)))
-            try ops.deleteTag(dead.id)
+            try ops.deleteTag(dead.id, removing: .empty)
             let deadBook = try #require(await shelf.spawnBook(from: deadRule.id, named: "gone (book)"))
             #expect(try await db.read { try Queries.reading($0, id: deadBook)?.autoTagIDs } == [],
                     "a dead tag never becomes a silent outflow")

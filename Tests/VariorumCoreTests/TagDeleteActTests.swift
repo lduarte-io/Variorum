@@ -88,7 +88,7 @@ struct TagDeleteActTests {
         let walkBook = try ops.createReading(name: "walk book", kind: .book, querySpec: spec(.tag(walk.id)))
         let keeps = try ops.createReading(
             name: "keeps", kind: .gathering, querySpec: spec(.or([.tag(garden.id), .tag(walk.id)])))
-        try ops.deleteTag(gone)
+        try ops.deleteTag(gone, removing: .empty)
         return World(
             walk: walk, fast: fast, garden: garden, gone: gone, note: note,
             walks: walks, outdoors: outdoors, notebook: notebook, walkBook: walkBook, keeps: keeps)
@@ -150,8 +150,8 @@ struct TagDeleteActTests {
             let w = try Self.world(ops, db)
             let before = try Self.readings(db)
             try db.clearOutbox()
-            let done = try ops.deleteTag(w.walk.id)
-            #expect(done == Operations.TagDeletion(tagIDs: [w.walk.id, w.fast.id], removed: .empty))
+            let done = try ops.deleteTag(w.walk.id, removing: .empty)
+            #expect(done == Operations.TagDeletionResult(tagIDs: [w.walk.id, w.fast.id], removed: .empty))
             #expect(try Self.readings(db) == before)
             #expect(try db.fetchInt("SELECT COUNT(*) FROM sync_outbox WHERE table_name = 'reading'") == 0)
         }

@@ -138,7 +138,7 @@ struct OutflowChooserTests {
             let a = try ops.createTag(name: "alpha")
             let gone = try ops.createTag(name: "gone")
             let book = try ops.createReading(name: "b", kind: .book, autoTagIDs: [a.id, gone.id])
-            try ops.deleteTag(gone.id)
+            try ops.deleteTag(gone.id, removing: .empty)
             RuleEditorProbe.reset()
             let model = await editor(session, book.id)
 

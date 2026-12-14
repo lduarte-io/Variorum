@@ -47,7 +47,7 @@ extension Operations {
         /// rule tag names — its live path, or the path a deleted tag had
         /// (`Queries.storedTagNames`) — read INSIDE the act's transaction: the
         /// wire's answer is built from what the act wrote, never a second read
-        /// (ladder round 1, Fa-F4 — the VX-252 posture).
+        /// (the VX-252 posture).
         public let headings: [String]
         public let tagNames: [String: StoredTagName]
     }

@@ -570,6 +570,31 @@ Results: R-B5-2, R-B5-4, R-B5-3a, R-B5-3b and R-B5-5 (a)(b) each RED exactly as 
 **No BLOCKER or MAJOR, so round 1 earns no further round by itself.** Round 2 runs all the same, as planned above: a fresh reviewer over the whole diff once batch 4 is built, with batch 4 read against VX-1232's tip as its base (the coordinator's condition, section 2).
 
 
+#### BATCH 4 RECORD (the implementer, `opus-implementer`, 2026-12-14)
+
+**NOT DONE HERE (by the brief's fences):** no hosted suite run, no walk, no stage act (the orchestrator's: the OWED lists and the walk script below); no canon line (drafts only, below). Everything else is listed piece by piece in LIVE STATUS; a row not marked DONE is not done.
+
+**LIVE STATUS** (a fresh session with only the repo finishes the batch from here):
+
+| # | Piece | Status |
+|---|---|---|
+| 0 | Round 1's confirmed fixes (R1-1, R1-2's comment, R1-3, R1-4, R1-5, R1-6, R1-7) | IN-PROGRESS — written and compiling (`swift build --build-tests` exit 0): R1-1 (the phone's Trash line carries "for 30 days" in all three shapes; `TagDeletionWordsTests` and `MobileTagDeleteDoorTests` moved; design §11 row 13), R1-2's comment (`TagDeletionCopy.namesMore`), R1-3 (no default on `Operations.deleteTag`, `TagsViewModel.deleteTag`, `MobileTagsModel.delete`; every test that means the tags alone says `removing: .empty`, 56 files), R1-6 (the three code comments; the fourth is R1-2's), R1-7 (`Operations.TagDeletion` → `Operations.TagDeletionResult`). NOT-STARTED: R1-4 (its proof announced below), R1-5 |
+| 1 | The trace and the sweep table | NOT-STARTED |
+| 2 | The words' one home and the name read's plumbing | NOT-STARTED |
+| 3 | A rule's terms wherever drawn (Collecting sentences, rule editor pills, filter bar, Bookcase row summary, the tagging list with its own remove, P-1323-D3) | NOT-STARTED |
+| 4 | The dead gathering and the dead lane; the lane heading through the core read; VX-1294 | NOT-STARTED |
+| 5 | The stopped book and the corrected promises (bind, spawn, collect; VX-1295's confirm pin first) | NOT-STARTED |
+| 6 | VX-1335's remainder (a), (b), (c), each with its pin first | NOT-STARTED |
+| 7 | The phone | NOT-STARTED |
+| 8 | The walk script | NOT-STARTED |
+| 9 | Builds and runs; the hosted suites OWED | NOT-STARTED |
+
+Machinery: QUIET absent at start (checked 2026-12-14).
+
+**Red-on-old and mutation proofs, each announced here before it runs (behavioural reverts or mutations, the API kept; restored with `git restore`, verified by `git diff`):**
+
+- **R-B4-0a (R1-4, the source net's reach; a mutation, the pin guards an absence):** add to `Sources/VariorumCore/Operations/Operations+MCPLanes.swift`, inside its `extension Operations`, `private func mutationR14(_ db: Database, _ tag: Tag) throws { _ = try writeTagDeletion(db, roots: [tag], confirmed: .empty, now: date.now) }`. Expected: GREEN on the old list (`["deleteTag", "deleteUnusedTags"]` — the finding), RED once `writeTagDeletion` and `moveWingContents` join it (`noDoorSourceCallsAnActThatDeletesATag`), GREEN again with the plant removed.
+
 ## 9. Held for her (the bundle; nothing here stops the run)
 
 **PROVISIONAL calls of the design, each built as written (`notes/plans/vx-1323/design.md`):**

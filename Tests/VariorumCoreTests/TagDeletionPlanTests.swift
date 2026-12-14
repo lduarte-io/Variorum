@@ -213,7 +213,7 @@ struct TagDeletionPlanTests {
                 ])
             let dead = try ops.createReading(
                 name: "dead already", kind: .gathering, querySpec: Self.spec(.and([.tag(walk.id), .tag(hike.id)])))
-            try ops.deleteTag(hike.id)
+            try ops.deleteTag(hike.id, removing: .empty)
             #expect(try Self.plan(db, walk.id) == Plan(
                 gatheringsToTrash: [Self.facts(dead)],
                 lanes: [.init(gathering: Self.facts(gathering), index: 0, heading: "walk and hike",
@@ -314,7 +314,7 @@ struct TagDeletionPlanTests {
         try withOperations { ops, db in
             let walk = try ops.createTag(name: "walk")
             _ = try ops.createReading(name: "walks", kind: .gathering, querySpec: Self.spec(.tag(walk.id)))
-            try ops.deleteTag(walk.id)
+            try ops.deleteTag(walk.id, removing: .empty)
             #expect(try Self.plan(db, walk.id) == .empty)
             #expect(try Self.plan(db, "nowhere") == .empty)
         }

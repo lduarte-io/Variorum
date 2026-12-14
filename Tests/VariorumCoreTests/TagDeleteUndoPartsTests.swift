@@ -223,7 +223,7 @@ struct TagDeleteUndoPartsTests {
             let note = try ops.createPost(title: "n")
             _ = try ops.applyTag(walk.id, toPost: note.id)
             stack.removeAll()
-            try ops.deleteTag(walk.id)
+            try ops.deleteTag(walk.id, removing: .empty)
             let stamp = try #require(try db.deletedAt("tag", walk.id))
             // Sync retired the dead row into a survivor (renamed since, so no
             // path stands in the undo's way).
@@ -249,7 +249,7 @@ struct TagDeleteUndoPartsTests {
             let outdoor = try ops.createTag(name: "outdoor")
             let walk = try ops.createTag(parent: outdoor.id, name: "walk")
             stack.removeAll()
-            try ops.deleteTag(walk.id)
+            try ops.deleteTag(walk.id, removing: .empty)
             // Sync retired the parent into a survivor at its path.
             try db.write {
                 try $0.execute(sql: "UPDATE tag SET deleted_at = '2026-07-01T09:00:00.000Z' WHERE id = ?",

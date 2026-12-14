@@ -221,7 +221,7 @@ struct TagDeleteDoorTests {
             let ops = session.operations
             let idle = try ops.createTag(name: "idle")
             let model = TagsViewModel(session: session)
-            try ops.deleteTag(idle.id)
+            try ops.deleteTag(idle.id, removing: .empty)
 
             #expect(await model.deleteAsk(for: idle.id) == nil)
             #expect(model.lastError == "That tag no longer exists.")

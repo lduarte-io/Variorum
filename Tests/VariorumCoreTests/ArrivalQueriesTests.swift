@@ -292,7 +292,7 @@ struct ArrivalQueriesTests {
 
             try ops.renameTag(work.id, newName: "desk")
             #expect(try door(db, book.id).rows.first?.tagPath == "desk", "the path as it stands NOW")
-            try ops.deleteTag(work.id)
+            try ops.deleteTag(work.id, removing: .empty)
             let afterDelete = try door(db, book.id).rows
             #expect(afterDelete.first?.provenance?.knownKind == .tagged, "the kind is kept")
             #expect(afterDelete.first?.tagPath == nil, "a dead tag says no path")

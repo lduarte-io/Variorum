@@ -140,7 +140,7 @@ nonisolated enum TagManagerCopy {
     // MARK: - What a tag's delete did beside the tag (the pane's line)
 
     /// **The receipt of one tag's delete**, in the pane's own message line,
-    /// from the operation's answer (`Operations.TagDeletion.removed`) — what
+    /// from the operation's answer (`Operations.TagDeletionResult.removed`) — what
     /// the act actually did, never what the confirm listed, so a lane that was
     /// edited or a gathering put back between the confirm and the press is
     /// not named. Nil when the act removed nothing beside the tags that a face

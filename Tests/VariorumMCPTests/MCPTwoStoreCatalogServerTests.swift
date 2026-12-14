@@ -327,7 +327,7 @@ struct MCPTwoStoreCatalogServerTests {
             wingId: studio.id)
         try ops.setGatheringLanes(walkLanes.id, lanes: [.init(rule: .tag(walk)), .init(name: "Beds", rule: .tag(garden))])
         w.walkLanes = walkLanes.id
-        try ops.deleteTag(walk)
+        try ops.deleteTag(walk, removing: .empty)
         return w
     }
 
@@ -543,7 +543,7 @@ struct MCPTwoStoreCatalogServerTests {
             let hikes = try ops.createReading(
                 name: "Hidden hikes", kind: .book, querySpec: try RuleGrammar.encode(.tag(hike.id)), wingId: w.studio)
             _ = try ops.setBookPrivate(hikes.id, true)
-            try ops.deleteTag(hike.id)
+            try ops.deleteTag(hike.id, removing: .empty)
             w.hiddenDeadTag = hike.id
             w.atticTopic = atticTopic.id
         }

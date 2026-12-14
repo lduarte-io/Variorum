@@ -67,7 +67,7 @@ struct SearchTagOfferTests {
             _ = try ops.createTag(name: "exampletag")
             _ = try ops.createTag(name: "awaytag", wingID: wing.id)
             let gone = try ops.createTag(name: "gonetag")
-            try ops.deleteTag(gone.id)
+            try ops.deleteTag(gone.id, removing: .empty)
             func read(_ text: String, wing: String = "") throws -> [String] {
                 try db.read { db in
                     try Queries.searchTagOffers(db, query: query(text), scope: SearchScope(wingID: wing))

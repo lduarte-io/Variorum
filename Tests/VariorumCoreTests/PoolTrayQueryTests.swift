@@ -49,7 +49,7 @@ struct PoolTrayQueryTests {
             try ops.applyTag(removed.id, toBlock: scrap.block.id)
             try ops.applyTag(deadTag.id, toBlock: scrap.block.id)
             try ops.removeTag(removed.id, fromBlock: scrap.block.id)
-            try ops.deleteTag(deadTag.id)
+            try ops.deleteTag(deadTag.id, removing: .empty)
             let listing = try db.read { try Queries.poolListing($0, poolID: pool.id) }
             #expect(listing[0].tagPaths == ["kept"])
         }

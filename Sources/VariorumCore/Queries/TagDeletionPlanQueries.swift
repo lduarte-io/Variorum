@@ -96,8 +96,8 @@ extension Queries {
             self.stoppingBooks = stoppingBooks
         }
 
-        /// The plan of a delete that writes nothing beside the tags — the
-        /// default confirm, today's delete.
+        /// The plan of a delete that writes nothing beside the tags: the
+        /// delete of the tags alone.
         public static let empty = TagDeletionPlan()
 
         /// True when the delete would write nothing beside the tags (stopping
@@ -109,8 +109,8 @@ extension Queries {
 
     /// **The plan of deleting `tagID` and every live tag under it**, read now.
     /// A tag that is not live plans nothing. `now` places the Trash's window
-    /// (`tagReferences`). P1: ∝ the wing's readings that name the subtree and
-    /// the tags their rules name.
+    /// (`tagReferences`). P1: ∝ the wing's readings that hold any of the four
+    /// values (rule, lanes, tagging list, group-by) and the tags they name.
     public static func tagDeletionPlan(_ db: Database, tagID: String, now: Date) throws -> TagDeletionPlan {
         try tagDeletionPlan(db, rootIDs: [tagID], now: now)
     }

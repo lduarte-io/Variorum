@@ -152,8 +152,8 @@ struct SmartCollectTests {
             let ghost = try ops.createTag(name: "ghost")
             let ghostTag = try ops.createTag(parent: ghost.id, name: "tag")
             let reading = try smartReading(ops, spec: .init(tags: ["ghost/tag"]))
-            try ops.deleteTag(ghostTag.id)
-            try ops.deleteTag(ghost.id)
+            try ops.deleteTag(ghostTag.id, removing: .empty)
+            try ops.deleteTag(ghost.id, removing: .empty)
             let post = try ops.createPost(title: "orphan")
             #expect {
                 try ops.collectPostIntoSmartReading(post.id, into: reading.id)

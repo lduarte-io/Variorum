@@ -71,8 +71,8 @@ struct MCPDeletedTagTermServerTests {
             name: "Board", kind: .gathering, querySpec: try RuleGrammar.encode(.or([.tag(garden), .tag(walk)]))).id
         try ops.setGatheringLanes(board, lanes: [.init(rule: .tag(walk)), .init(name: "Beds", rule: .tag(garden))])
         let hikes = try ops.createReading(name: "Hikes", kind: .book, querySpec: try RuleGrammar.encode(.tag(hike))).id
-        try ops.deleteTag(walk)
-        try ops.deleteTag(hike)
+        try ops.deleteTag(walk, removing: .empty)
+        try ops.deleteTag(hike, removing: .empty)
         return World(walk: walk, hike: hike, garden: garden, walks: walks, gone: gone, board: board, hikes: hikes)
     }
 
@@ -214,8 +214,8 @@ struct MCPDeletedTagTermServerTests {
             let both = try ops.createReading(
                 name: "Both", kind: .book,
                 querySpec: try RuleGrammar.encode(.or([.tag(walk), .tag(garden), .not(.tag(hike))]))).id
-            try ops.deleteTag(walk)
-            try ops.deleteTag(hike)
+            try ops.deleteTag(walk, removing: .empty)
+            try ops.deleteTag(hike, removing: .empty)
             let connection = try await h.connect(as: "claude-code")
             _ = try h.approve("claude-code", spec(.edit, .wing, ""))
             let rule = try #require(try await listed(connection, both)["rule"])

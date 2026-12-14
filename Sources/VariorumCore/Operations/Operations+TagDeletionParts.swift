@@ -13,7 +13,7 @@ import GRDB
 // Identity-level writes on reading rows: no touch, no churn.
 extension Operations {
     /// What a tag delete did, for the door to say.
-    public struct TagDeletion: Equatable, Sendable {
+    public struct TagDeletionResult: Equatable, Sendable {
         /// Every tag it tombstoned, parents before children.
         public let tagIDs: [String]
         /// The confirmed plan's entries it carried out — each found again,

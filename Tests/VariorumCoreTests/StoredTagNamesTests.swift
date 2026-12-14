@@ -76,7 +76,7 @@ struct StoredTagNamesTests {
             let outdoors = try ops.createTag(name: "outdoors")
             let walk = try ops.createTag(parent: outdoors.id, name: "walk")
             try ops.renameTag(walk.id, newName: "stroll")
-            try ops.deleteTag(walk.id)
+            try ops.deleteTag(walk.id, removing: .empty)
             #expect(try names(store, [walk.id])[walk.id] == .deleted(path: "outdoors/stroll"))
         }
     }

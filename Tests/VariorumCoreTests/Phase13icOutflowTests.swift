@@ -180,7 +180,7 @@ struct Phase13icOutflowTests {
             let gone = try ops.createTag(name: "gone")
             let book = try ops.createReading(
                 name: "verse", kind: .book, autoTagIDs: [writing.id, poetry.id, gone.id])
-            try ops.deleteTag(gone.id)
+            try ops.deleteTag(gone.id, removing: .empty)
             let minted = try ops.newPostInReading(book.id)
             let worn = { (postID: String) in
                 try db.read { db in

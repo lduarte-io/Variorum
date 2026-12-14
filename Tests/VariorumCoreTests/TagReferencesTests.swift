@@ -151,7 +151,7 @@ struct TagReferencesTests {
             }
             let deadRule = try ops.createReading(
                 name: "dead", kind: .gathering, querySpec: Self.encoded(.or([.tag(gone.id), .tag("nowhere"), .tag("")])))
-            try ops.deleteTag(gone.id)
+            try ops.deleteTag(gone.id, removing: .empty)
 
             #expect(try Self.references(db, [walk.id]) == [
                 Reference(readingID: both.id, readingName: "both", kind: .book, standing: .live,

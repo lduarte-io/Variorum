@@ -131,8 +131,8 @@ extension Operations {
     /// out of a gathering that stays, a tagging-list entry, a stored group-by.
     /// Something that died after the confirm was drawn stays, a leftover that
     /// reads honestly; something the confirm listed that is gone is skipped.
-    /// With nothing confirmed the plan is not read and the delete is the tags
-    /// alone. Answers what it did.
+    /// Every caller says what it confirms: with `.empty` the plan is not read
+    /// and the delete is the tags alone. Answers what it did.
     ///
     /// **ONE structural-undo entry, "Delete Tag"** (VX-247, QUESTIONS #217):
     /// the inverse revives the subtree's tag rows AND their applications dead
@@ -146,14 +146,14 @@ extension Operations {
     /// VX-238.
     @discardableResult
     public func deleteTag(
-        _ id: String, removing confirmed: Queries.TagDeletionPlan = .empty
-    ) throws -> TagDeletion {
+        _ id: String, removing confirmed: Queries.TagDeletionPlan
+    ) throws -> TagDeletionResult {
         let record = try database.write { db in
             let tag = try liveTag(db, id)
             return try writeTagDeletion(db, roots: [tag], confirmed: confirmed, now: date.now)
         }
         registerTagDeletionEntry(record, label: Self.deleteTagUndoLabel)
-        return TagDeletion(tagIDs: record.pass.tagIDs, removed: record.parts.acted)
+        return TagDeletionResult(tagIDs: record.pass.tagIDs, removed: record.parts.acted)
     }
 
     /// **The delete's one body** — her delete and its redo: the plan read

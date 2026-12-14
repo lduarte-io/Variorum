@@ -83,7 +83,9 @@ nonisolated enum TagDeletion {
 
     /// The plan names something the confirm says: a lane, a gathering, a
     /// tagging-list entry or a book that stops collecting. A stored group-by
-    /// has no face, so the delete clears it without a word.
+    /// the delete clears is not named: no door sets one, and where a page
+    /// draws it (a reading with no chapters and no lanes) its headings simply
+    /// go (`notes/plans/vx-1323-execution-plan.md` §9).
     static func namesMore(_ plan: Queries.TagDeletionPlan) -> Bool {
         !plan.lanes.isEmpty || !plan.gatheringsToTrash.isEmpty
             || !plan.taggingListEntries.isEmpty || !plan.stoppingBooks.isEmpty
@@ -192,11 +194,12 @@ nonisolated enum TagDeletion {
         }
     }
 
-    /// "The gathering “walks” goes to the Trash." — past two, "3 gatherings
-    /// go to the Trash."
+    /// "The gathering “walks” goes to the Trash for 30 days." — past two, "3
+    /// gatherings go to the Trash for 30 days." Shorter than the Mac's, never
+    /// without the clock: every deletion door names the Trash and its clock.
     static func shortTrashLine(_ gatherings: [Facts]) -> String? {
         let gatherings = distinct(gatherings)
-        let trash = " to the \(RecoveryCopy.trashSection)."
+        let trash = " to the \(RecoveryCopy.trashSection) for \(TrashWindow.days) days."
         switch gatherings.count {
         case 0: return nil
         case 1: return "The gathering \(named(gatherings[0])) goes" + trash

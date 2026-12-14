@@ -152,17 +152,17 @@ final class TagsViewModel {
     /// showed, never a fresh read; inside its transaction it reads the plan
     /// again and writes only what is in both. Answers what it did; nil when it
     /// refused (`lastError` speaks).
-    func delete(_ ask: TagDeletion.Ask) async -> Operations.TagDeletion? {
+    func delete(_ ask: TagDeletion.Ask) async -> Operations.TagDeletionResult? {
         await deleteTag(ask.tagID, removing: ask.plan)
     }
 
     /// Deletes the tag AND its subtree (the op's contract; the per-tag
     /// trigger tombstones applications) and, beside them, what `plan`
-    /// confirmed and the act still finds (nothing, by default).
+    /// confirmed and the act still finds (`.empty`: the tags alone).
     @discardableResult
     func deleteTag(
-        _ id: String, removing plan: Queries.TagDeletionPlan = .empty
-    ) async -> Operations.TagDeletion? {
+        _ id: String, removing plan: Queries.TagDeletionPlan
+    ) async -> Operations.TagDeletionResult? {
         do {
             let done = try await session.runner.run { ops in try ops.deleteTag(id, removing: plan) }
             lastError = nil

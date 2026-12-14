@@ -139,7 +139,7 @@ struct TagDeletionWordsTests {
         #expect(Self.full(plan) == Self.fullShape([
             "The gathering \u{201C}walks\u{201D} goes to the Trash for 30 days."]))
         #expect(Self.short(plan) == Self.shortShape([
-            "The gathering \u{201C}walks\u{201D} goes to the Trash."]))
+            "The gathering \u{201C}walks\u{201D} goes to the Trash for 30 days."]))
     }
 
     @Test func severalGatheringsGoToTheTrash() {
@@ -147,11 +147,11 @@ struct TagDeletionWordsTests {
         #expect(TagDeletion.trashLine(two)
                 == "The gatherings \u{201C}walks\u{201D} and \u{201C}hikes\u{201D} go to the Trash for 30 days.")
         #expect(TagDeletion.shortTrashLine(two)
-                == "The gatherings \u{201C}walks\u{201D} and \u{201C}hikes\u{201D} go to the Trash.")
+                == "The gatherings \u{201C}walks\u{201D} and \u{201C}hikes\u{201D} go to the Trash for 30 days.")
         let three = two + [Self.gathering("runs")]
         #expect(TagDeletion.trashLine(three)
                 == "The gatherings \u{201C}walks\u{201D}, \u{201C}hikes\u{201D} and 1 more go to the Trash for 30 days.")
-        #expect(TagDeletion.shortTrashLine(three) == "3 gatherings go to the Trash.")
+        #expect(TagDeletion.shortTrashLine(three) == "3 gatherings go to the Trash for 30 days.")
         #expect(TagDeletion.trashLine(two + two) == TagDeletion.trashLine(two), "each gathering once")
     }
 
@@ -166,7 +166,7 @@ struct TagDeletionWordsTests {
             "The gathering \u{201C}walks\u{201D} (archived) goes to the Trash for 30 days.",
         ]))
         #expect(Self.short(plan) == Self.shortShape([
-            "Also removes a lane.", "The gathering \u{201C}walks\u{201D} (archived) goes to the Trash.",
+            "Also removes a lane.", "The gathering \u{201C}walks\u{201D} (archived) goes to the Trash for 30 days.",
         ]))
     }
 
@@ -246,7 +246,7 @@ struct TagDeletionWordsTests {
         ]))
         #expect(Self.short(plan) == Self.shortShape([
             "Also removes a lane.",
-            "The gathering \u{201C}walks\u{201D} goes to the Trash.",
+            "The gathering \u{201C}walks\u{201D} goes to the Trash for 30 days.",
             "\u{201C}notebook\u{201D} and \u{201C}walk book\u{201D} stop tagging new notes with it.",
             "The book \u{201C}walk book\u{201D} stops collecting.",
         ]))

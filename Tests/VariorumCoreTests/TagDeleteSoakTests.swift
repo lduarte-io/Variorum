@@ -268,7 +268,7 @@ private struct TagDeleteSoak {
             // A tag deleted before this delete, still named by what holds it.
             if chance(60) {
                 let gone = try ops.createTag(name: "gone", wingID: wing)
-                try ops.deleteTag(gone.id)
+                try ops.deleteTag(gone.id, removing: .empty)
                 pool[wing]!.append(gone.id)
             }
             // Retired copies a sync fold left, the pointer written here.

@@ -75,7 +75,7 @@ private struct LaneDoorSweep {
         for name in ["a", "b", "c", "d"] { ids.append(try ops.createTag(name: name).id) }
         ids.append(try ops.createTag(parent: ids[1], name: "x").id)
         let gone = try ops.createTag(name: "gone")
-        try ops.deleteTag(gone.id)
+        try ops.deleteTag(gone.id, removing: .empty)
         live = ids.map { .tag($0) }
         dead = .tag(gone.id)
         base = try ops.createReading(

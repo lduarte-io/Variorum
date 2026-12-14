@@ -277,7 +277,7 @@ struct RuleEditingTests {
                 try Queries.membersMissingTag($0, readingID: book.id, tagID: outflow.id)
             } == 0)
             // A dead tag can tag nothing.
-            try ops.deleteTag(outflow.id)
+            try ops.deleteTag(outflow.id, removing: .empty)
             #expect(try db.read {
                 try Queries.membersMissingTag($0, readingID: book.id, tagID: outflow.id)
             } == 0)

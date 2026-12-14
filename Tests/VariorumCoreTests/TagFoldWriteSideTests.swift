@@ -248,7 +248,7 @@ struct TagFoldSettleTests {
         _ = try await a.pull()
         #expect(try foldPointer(a, copy) == survivor, "A folded B's copy into C's earlier one")
         #expect(try liveWearings(a, note: n1) == [survivor] && liveWearings(a, note: n2) == [survivor])
-        try b.with { ops, _ in try ops.deleteTag(copy) }
+        try b.with { ops, _ in try ops.deleteTag(copy, removing: .empty) }
 
         if foldReachesTheServerFirst {
             _ = try await a.push()
@@ -283,7 +283,7 @@ struct TagFoldSettleTests {
         let (a, b, note, keeper, duplicate) = try await foldedTagPair(server: server)
         _ = try await a.push()
         let wearing = try b.with { ops, _ in try ops.applyTag(duplicate, toPost: note).id }
-        try a.with { ops, _ in try ops.deleteTag(keeper) }
+        try a.with { ops, _ in try ops.deleteTag(keeper, removing: .empty) }
         _ = try await a.push()
 
         _ = try await b.pull()
@@ -357,7 +357,7 @@ struct TagFoldSettleTests {
         try convergedByteIdentical([a, b])
         #expect(try b.db.fetchString("SELECT parent_id FROM tag WHERE id = ?", [child]) == keeper)
 
-        try a.with { ops, _ in try ops.deleteTag(child) }
+        try a.with { ops, _ in try ops.deleteTag(child, removing: .empty) }
         let stamp = try #require(try a.db.deletedAt("tag", child))
         let revived = try a.with { ops, _ in
             try ops.revertTagDeletion(Operations.TagDeletionPass(tagIDs: [child], stamp: stamp))
@@ -366,7 +366,7 @@ struct TagFoldSettleTests {
         try a.with { ops, _ in try ops.renameTag(keeper, newName: "thoughts") }
         try await productionQuiescence([a, b], server: server)
         #expect(try b.db.fetchString("SELECT path FROM tag WHERE id = ?", [child]) == "thoughts/sub")
-        try a.with { ops, _ in try ops.deleteTag(keeper) }
+        try a.with { ops, _ in try ops.deleteTag(keeper, removing: .empty) }
         try await productionQuiescence([a, b], server: server)
         try convergedByteIdentical([a, b])
         #expect(try b.db.deletedAt("tag", child) != nil, "the survivor's delete carries it")
@@ -717,7 +717,7 @@ struct TagFoldB1Tests {
         try await productionQuiescence([a, b], server: server)
         let hers = try a.with { ops, _ in try ops.createTag(name: "ideas").id }
         try await productionQuiescence([a, b], server: server)
-        try a.with { ops, _ in try ops.deleteTag(hers) }
+        try a.with { ops, _ in try ops.deleteTag(hers, removing: .empty) }
         _ = try await a.push()
         let stamp = try #require(try a.db.deletedAt("tag", hers))
         _ = try a.with { ops, _ in try ops.revertTagDeletion(Operations.TagDeletionPass(tagIDs: [hers], stamp: stamp)) }
@@ -848,7 +848,7 @@ struct TagFoldB1Tests {
         if !colourPushed { try c.with { ops, _ in try ops.setTagColor(deleted, .token(.clay)) } }
         let newer = try e.with { ops, _ in try ops.createTag(name: "ideas").id }
         _ = try await e.push()
-        try d.with { ops, _ in try ops.deleteTag(deleted) }
+        try d.with { ops, _ in try ops.deleteTag(deleted, removing: .empty) }
         _ = try await d.push()
         try await b1WillDecide(server: server, c: c, incoming: newer, rival: deleted)
 
@@ -999,7 +999,7 @@ struct TagFoldMemoEdgeTests {
         }
         try await productionQuiescence([a, b], server: server)
         let recreation = try a.with { ops, _ in
-            try ops.deleteTag(old)
+            try ops.deleteTag(old, removing: .empty)
             let tag = try ops.createTag(name: "monday")
             _ = try ops.applyTag(tag.id, toPost: notes[1])
             return tag.id
