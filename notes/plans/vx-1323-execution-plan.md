@@ -260,7 +260,9 @@ Machinery: builds were CLOSED (QUIET) at spawn; reading and tracing ran under it
 - `deleteTag(_ id:, removing confirmed: Queries.TagDeletionPlan = .empty)` — with an empty confirm the plan is not even read: today's write, byte for byte, the same one clock read. Otherwise, in the one transaction on the one stamp: the plan read again, the intersection, the parts written, then `tombstoneTagSubtree` unchanged. Returns `Operations.TagDeletion` (the tag ids and the plan entries it acted on).
 - The undo entry keeps its label and its machinery: `revertTagDeletion(_ pass:)` keeps its signature and answer (the fold suites call it); a new full inverse runs it and the parts in one write; the redo runs the act's body over the revived tags with the revived parts as the confirm.
 
-**Red-on-old, each announced here before it runs:** none yet; no revert is in flight.
+**Red-on-old, each announced here before it runs (behavioural reverts, the API kept; restored with `git restore --staged --worktree`, verified by `git diff`):**
+
+- **R-0a (A-1323-1 — `TagReferencesTests.aBoundBooksKeptLanesNameNothing`, `UnusedTagsNamedTests.aBoundBooksKeptLanesHoldNothing`):** `tagReferences` decodes `lanes` on every kind again (`storedLanes` without the gathering test). Expected red: the bound book listed by its kept lane; `walk` not offered and not swept. PENDING.
 
 ## 9. Held for her (the bundle; nothing here stops the run)
 

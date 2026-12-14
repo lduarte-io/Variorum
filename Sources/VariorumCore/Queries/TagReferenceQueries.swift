@@ -3,8 +3,8 @@ import GRDB
 
 // **WHAT NAMES A TAG** (notes/plans/vx-1323/design.md D-2): the one read of
 // every place a reading holds a tag's id — its collecting rule
-// (`query_spec`), a lane's rule (`lanes`), its tagging list (`auto_tag_ids`)
-// and its stored group-by (`grouping_tag_id`). It answers facts and no
+// (`query_spec`), a gathering's lane's rule (`lanes`), its tagging list
+// (`auto_tag_ids`) and its stored group-by (`grouping_tag_id`). It answers facts and no
 // sentences, so the unused sweep, the delete's plan and a view of everything
 // that references a tag can each read it.
 //
@@ -59,8 +59,10 @@ extension Queries {
         public let standing: Standing
         /// The asked tags the collecting rule names (under a `not` too).
         public let ruleTagIDs: Set<String>
-        /// The lanes naming an asked tag, in lane order. A book's lanes value
-        /// is read too: it is kept on the row for an un-bind.
+        /// The lanes naming an asked tag, in lane order — a gathering's only:
+        /// a book bound from a gathering keeps the old lanes value on its row,
+        /// inert (no face reads it), so it names nothing
+        /// (notes/plans/vx-1323/design.md D-2).
         public let lanes: [Lane]
         /// The asked tags the tagging list names.
         public let taggingListTagIDs: Set<String>
@@ -150,7 +152,8 @@ extension Queries {
                 } else {
                     ruleIDs = []
                 }
-                let storedLanes = GatheringLanes.decode(row["lanes"])
+                let kind: ReadingKind = row["kind"]
+                let storedLanes = kind == .gathering ? GatheringLanes.decode(row["lanes"]) : []
                 var laneHits: [(index: Int, tagIDs: Set<String>)] = []
                 for (index, lane) in storedLanes.enumerated() {
                     let hits = try named(RuleGrammar.tagIDs(of: lane.rule))
@@ -164,7 +167,7 @@ extension Queries {
                 let deletedAt: String? = row["deleted_at"]
                 let archivedAt: String? = row["archived_at"]
                 references.append(TagReference(
-                    readingID: row["id"], readingName: row["name"], kind: row["kind"],
+                    readingID: row["id"], readingName: row["name"], kind: kind,
                     standing: deletedAt != nil ? .trash : archivedAt != nil ? .archived : .live,
                     ruleTagIDs: ruleIDs,
                     lanes: laneHits.map {

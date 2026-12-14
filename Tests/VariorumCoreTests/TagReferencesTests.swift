@@ -220,22 +220,33 @@ struct TagReferencesTests {
         }
     }
 
-    /// A book bound from a laned gathering keeps its lanes value for an
-    /// un-bind, and that value still names the tag.
-    @Test func aBoundBooksKeptLanesStillName() throws {
+    /// A lanes value is read on a gathering only: a book bound from a laned
+    /// gathering keeps the old value on its row, inert, and it names nothing
+    /// (A-1323-1). Its rule still names what it names.
+    ///
+    /// RED ON OLD by behavioural revert: `tagReferences` decoding `lanes` on
+    /// every kind — the bound book is listed by its kept lane.
+    @Test func aBoundBooksKeptLanesNameNothing() throws {
         try withOperations { ops, db in
             let walk = try ops.createTag(name: "walk")
+            let garden = try ops.createTag(name: "garden")
             let gathering = try ops.createReading(
                 name: "walks", kind: .gathering, querySpec: Self.encoded(.star),
                 lanes: [.init(name: "walking", rule: .tag(walk.id))])
+            let gardens = try ops.createReading(
+                name: "gardens", kind: .gathering, querySpec: Self.encoded(.tag(garden.id)),
+                lanes: [.init(name: "walking", rule: .tag(walk.id))])
+            // Premise: as a gathering, its lane names walk.
+            #expect(try Self.references(db, [walk.id]).map(\.readingID) == [gardens.id, gathering.id])
             _ = try ops.convertSmartReadingToCurated(gathering.id)
-            #expect(try Self.references(db, [walk.id]) == [
-                Reference(readingID: gathering.id, readingName: "walks", kind: .book, standing: .live,
-                          ruleTagIDs: [],
-                          lanes: [.init(index: 0, heading: "walking", lane: .init(name: "walking", rule: .tag(walk.id)),
-                                        tagIDs: [walk.id])],
-                          taggingListTagIDs: [], groupByTagID: nil),
-            ])
+            _ = try ops.convertSmartReadingToCurated(gardens.id)
+            #expect(try db.fetchString("SELECT lanes FROM reading WHERE id = ?", [gathering.id]) != nil,
+                    "premise: the bind keeps the lanes value on the row")
+            #expect(try Self.references(db, [walk.id]).isEmpty, "a bound book's kept lanes name nothing")
+            #expect(try Self.references(db, [garden.id]) == [
+                Reference(readingID: gardens.id, readingName: "gardens", kind: .book, standing: .live,
+                          ruleTagIDs: [garden.id], lanes: [], taggingListTagIDs: [], groupByTagID: nil),
+            ], "its rule still names its tag; its kept lanes do not")
         }
     }
 

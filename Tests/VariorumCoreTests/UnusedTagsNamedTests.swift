@@ -122,6 +122,31 @@ struct UnusedTagsNamedTests {
         }
     }
 
+    /// A bound book's kept lanes value is inert and names nothing, so a tag
+    /// only it names IS offered, and the sweep takes it (A-1323-1); a
+    /// gathering's lane still holds its tag.
+    ///
+    /// RED ON OLD by behavioural revert: `tagReferences` decoding `lanes` on
+    /// every kind — `walk` is held by the book's kept lane.
+    @Test func aBoundBooksKeptLanesHoldNothing() throws {
+        try withOperations { ops, db in
+            let walk = try ops.createTag(name: "walk")
+            let held = try ops.createTag(name: "held")
+            let bound = try ops.createReading(
+                name: "walks", kind: .gathering, querySpec: spec(.star),
+                lanes: [.init(name: "walking", rule: .tag(walk.id))])
+            _ = try ops.createReading(
+                name: "still a gathering", kind: .gathering, querySpec: spec(.star),
+                lanes: [.init(rule: .tag(held.id))])
+            #expect(try unusedPaths(db).isEmpty, "premise: both lanes hold their tags while both are gatherings")
+            _ = try ops.convertSmartReadingToCurated(bound.id)
+
+            #expect(try unusedPaths(db) == ["walk"], "only the bound book's kept lane named it")
+            #expect(try ops.deleteUnusedTags([walk.id, held.id]) == [walk.id])
+            #expect(try livePaths(db) == ["held"])
+        }
+    }
+
     /// Each wing's listing reads its own readings: another wing's reading
     /// holding this wing's id does not keep it.
     @Test func eachWingsReadingsHoldItsOwn() throws {
