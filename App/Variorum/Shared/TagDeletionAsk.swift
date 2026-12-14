@@ -17,7 +17,7 @@ import VariorumCore
 
 nonisolated extension TagDeletion {
     /// One ask to delete a tag, read in one read.
-    struct Ask: Identifiable, Equatable, Sendable {
+    nonisolated struct Ask: Identifiable, Equatable, Sendable {
         let tagID: String
         /// The tag's name when the ask was read.
         let name: String
