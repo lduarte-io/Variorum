@@ -1,16 +1,16 @@
 # VX-1170 unit 6 — Move Take into a block: blank takes, and what ⌥⌘Z leaves (VX-1194 · VX-650 · VX-651)
 
-**NOT DONE — the reading phase only.** Nothing is built, compiled or run: the coordinator holds every compile, and the worktree is shared with unit 5's runner until the orchestrator says "WORKTREE YOURS". Every pin and every product change below is a DRAFT in this file, not in the tree. Every red/green claim is PENDING (a prediction). VX-650's question is ready for the architect (piece 2, RETURN); the copy sentence of piece 1 rides with it.
+**NOT DONE — the reading phase only.** Nothing is built, compiled or run: the coordinator holds every compile, and the worktree is shared with unit 5's runner until the orchestrator says "WORKTREE YOURS". Every pin and every product change below is a DRAFT in this file, not in the tree. Every red/green claim is PENDING (a prediction). **RULED (A-1170-25):** VX-650 option (b); F-U6-1 the full version; C-U6-1 HELD for her bundle (not built); VX-651 closes on VX-739's fix with the Write pin as its guard, the receipt nit built. The drafts below are finished to that ruling; the apply order is "APPLY PLAN".
 
 ## LIVE STATUS
 
 | # | Piece | State |
 |---|---|---|
 | 0 | Preflight read (CLAUDE.md + loaded canon; the plan whole; OperationContracts IN FULL; MCPSpec IN FULL; SessionResiliencyProtocol; VX-1166 ledger row 13 + BATCH 2 RECORD; VX-601 C-walk findings and dispositions; VX-770's VX-739 trace; the code below) | DONE (this commit) |
-| 1 | VX-1194 — whitespace is blank: the trace, the rule's one home, the pins and the change drafted | DRAFTED (this file) — apply at "WORKTREE YOURS" + "COMPILES FREE"; fence question F-U6-1 and copy question C-U6-1 open |
-| 2 | VX-650 — the trace from code, the state-transition pin drafted, the RETURN question | TRACED from code; the pin DRAFTED, unrun (MEASURED pending); **RETURN Q-U6-650 waits on the architect** — nothing in `Queries/Trash.swift` is written before the answer (A-1170-5) |
-| 3 | VX-651 — the trace; the pins drafted; the panel receipt nit drafted | TRACED from code: the sighting's bar is WRITE's, and its mechanism is VX-739's, fixed on main since the sighting — PREDICTED HOLLOW on today's tree (the Write pin green on the tip, red on the VX-739 revert). The nit's fix and pin DRAFTED |
-| 4 | Apply, headless loops, products, ONE window plan, walk rows | NOT STARTED — the order is under "THE SWEEP WHEN THE HOLDS LIFT"; the walk rows are drafted below |
+| 1 | VX-1194 — whitespace is blank: the trace, the rule's one home, the pins and the change drafted | DRAFTED to A-1170-25 (F-U6-1 the full version: `StoredText.isBlank` + the two operations + the three pointers); C-U6-1 HELD for her bundle, not built. Apply at the holds' lift |
+| 2 | VX-650 — the trace from code, the state-transition pin, the Trash arm's clause | RULED (b) (A-1170-25); the pin and the clause + doc bullet DRAFTED to the ruling; unrun (MEASURED pending). The contract line is the orchestrator's at the closeout |
+| 3 | VX-651 — the trace; the guard pin; the panel receipt nit | RULED (A-1170-25): the premise correction stands; the Write pin lands as VX-739's GUARD (green on the tip, red on R3 — predicted; **red on the tip is a STOP**); VX-651 closes as fixed by VX-739, pinned now. The nit's fix and pin DRAFTED |
+| 4 | Apply, headless loops, products, ONE window plan, walk rows | NOT STARTED — "APPLY PLAN" below; the walk rows are drafted. During unit 5's REV2 build window (the orchestrator names it) nothing under `Features/Takes` is read |
 
 Holds in force at this commit: no compile of any kind; commit only this record and probe text under `notes/plans/vx-1170/probes/`, added by path; no git act on shared state.
 
@@ -27,7 +27,7 @@ Holds in force at this commit: no compile of any kind; commit only this record a
 
 **Mechanism (TRACED).** `takeToBlockBelow` refuses only `take.workingText.isEmpty`; `takesToBlocks` converts every other active take with `!$0.workingText.isEmpty`. A take of "   " or "\n" passes both tests: the first mints a block of whitespace, the second mints one and does not count it in `skippedBlankTakes`. The wire inherits both through `takeToBlockForClient` / `takesToBlocksForClient`.
 
-**The rule's one home (F-U6-1 — a fence question for the orchestrator).** `StoredText.isBlank(_:)` in `Sources/VariorumCore/Domain/StoredText.swift` (the type already owns "as it would be stored"), used by the two operations AND pointed at by the three existing inline spellings, so there is one definition. That touches four files beyond the fence's named ones: `Domain/StoredText.swift` (new function), `Operations+MCPEdits.swift` (one line inside `editTakeUnderInsurance`, not `take_to_block`'s body), `Sources/VariorumMCP/MCPWriteTools+Edit.swift` and `MCPWriteTools+Passages.swift` (one line each). Each is behaviour-identical (the replace-form and remainder texts are stored text, which holds no U+0000, so `stripped` is the identity there; the parse already strips). None is another effort's file. **Default as drafted: all four** (the brief's "one rule … never a second definition"); the narrower alternative is the predicate plus the two operations only, leaving the three inline spellings as they are (a second and third definition stay).
+**The rule's one home (F-U6-1 — RULED the full version, A-1170-25: all four files below).** `StoredText.isBlank(_:)` in `Sources/VariorumCore/Domain/StoredText.swift` (the type already owns "as it would be stored"), used by the two operations AND pointed at by the three existing inline spellings, so there is one definition. That touches four files beyond the fence's named ones: `Domain/StoredText.swift` (new function), `Operations+MCPEdits.swift` (one line inside `editTakeUnderInsurance`, not `take_to_block`'s body), `Sources/VariorumMCP/MCPWriteTools+Edit.swift` and `MCPWriteTools+Passages.swift` (one line each). Each is behaviour-identical (the replace-form and remainder texts are stored text, which holds no U+0000, so `stripped` is the identity there; the parse already strips). None is another effort's file. **Default as drafted: all four** (the brief's "one rule … never a second definition"); the narrower alternative is the predicate plus the two operations only, leaving the three inline spellings as they are (a second and third definition stay).
 
 **Draft — `Domain/StoredText.swift`, inside `enum StoredText` after `nullCount(_ text: String?)`:**
 
@@ -52,7 +52,23 @@ Holds in force at this commit: no compile of any kind; commit only this record a
                 let convertible = others.filter { !StoredText.isBlank($0.workingText) }
 ```
 
-Doc comments corrected in place: `takeToBlockBelow`'s "it must carry TEXT: a blank take has nothing to become" → "it must carry TEXT: a blank take — empty, or only spaces and line breaks (`StoredText.isBlank`) — has nothing to become"; `takesToBlocks`' "Blank takes are SKIPPED, counted, and reported" → "Blank takes — empty, or only spaces and line breaks — are SKIPPED, counted, and reported". `OperationError.emptyTakeCannotBecomeABlock`'s and `noConvertibleTakes`' docs already say "blank" / "a fan of blanks" and stay.
+Doc comments corrected in place, exactly:
+
+```swift
+// takeToBlockBelow's doc, lines "validation grammar), and it must carry TEXT: a blank take has nothing
+// … to become, so it refuses rather than minting an empty block (AR-1(d) —" become:
+    /// validation grammar), and it must carry TEXT: a blank take — empty, or
+    /// only spaces and line breaks (`StoredText.isBlank`) — has nothing to
+    /// become, so it refuses rather than minting a block of nothing (AR-1(d) —
+    /// `takesToBlocks` skips blanks instead). A one-take fan refuses through
+// takesToBlocks' doc, "Blank takes are SKIPPED, counted, and reported (AR-1(d)); archived
+// takes ride nowhere and stay on the source block (AR-1(f) — the" become:
+    /// Blank takes — empty, or only spaces and line breaks — are SKIPPED,
+    /// counted, and reported (AR-1(d)); archived takes ride nowhere and stay
+    /// on the source block (AR-1(f) — the
+```
+
+`OperationError.emptyTakeCannotBecomeABlock`'s and `noConvertibleTakes`' docs already say "blank" / "a fan of blanks" and stay. A repo-wide grep at apply time for comments saying a take↔block "blank" means "empty" (`TakesStructureController`, `MobileTakesBrowser`, `MCPWriteTools+TakeBlocks`) — corrected in place where false; the phone file only if a sentence there is false (then said, since it brings the phone suites).
 
 **Draft — the three pointers (F-U6-1's default):**
 
@@ -168,7 +184,7 @@ Her words through the one chain on the wire: `MCPWireRefusalSweepTests` already 
 
 **Red-on-old plan:** headless, no stage. Commit the pins first; then the fix; then the named revert R1 = the two `StoredText.isBlank` uses in `Operations+TakeStructure.swift` back to `isEmpty` (a working-tree edit, restored with `git restore --staged --worktree`, `git diff` empty after) — the four new pins red by name, everything else green; restored → green.
 
-**C-U6-1 — her doors' sentence (a RETURN item for the bundle, A-1170-6).** `emptyTakeCannotBecomeABlock` says, on the Mac (`App/Variorum/Shared/OpsRefusalTable.swift`) and the phone (`MobileTakesBrowser.refusalMessage`) alike: **"That take is empty — there's no text to become a block."** On a take of only spaces or line breaks "empty" is literally false. Proposal (one word): **"That take is blank — there's no text to become a block."** — true for both an empty and a whitespace take ("blank" is the app's own word: ＋ Blank take, `convertedNote`'s "blank takes were left alone"). Not built until ruled: the change touches `Shared/` (the phone suites join the gate) and the phone's twin, and any pin quoting the sentence. The other sentences stay true: `noConvertibleTakes` ("no other takes with text in them") and `convertedNote`'s "N blank takes were left alone (there was nothing to make blocks from)".
+**C-U6-1 — HELD FOR HER BUNDLE (A-1170-25), not built — her doors' sentence (A-1170-6).** `emptyTakeCannotBecomeABlock` says, on the Mac (`App/Variorum/Shared/OpsRefusalTable.swift`) and the phone (`MobileTakesBrowser.refusalMessage`) alike: **"That take is empty — there's no text to become a block."** On a take of only spaces or line breaks "empty" is literally false. Proposal (one word): **"That take is blank — there's no text to become a block."** — true for both an empty and a whitespace take ("blank" is the app's own word: ＋ Blank take, `convertedNote`'s "blank takes were left alone"). Not built until ruled: the change touches `Shared/` (the phone suites join the gate) and the phone's twin, and any pin quoting the sentence. The other sentences stay true: `noConvertibleTakes` ("no other takes with text in them") and `convertedNote`'s "N blank takes were left alone (there was nothing to make blocks from)".
 
 **The wire's description (no change drafted).** `MCPToolCatalog.takeToBlock` says "A take with no text never becomes a block: take_id refuses one, block_id skips them (skipped_blank_takes counts them)." Under her ruling a take of spaces holds no text, so the sentence stays true (A-1170-6: change only a false sentence). An optional precision for her bundle, not built: "A take that is empty or holds only spaces or line breaks never becomes a block: …".
 
@@ -300,7 +316,32 @@ struct UnmadeBlockTrashTests {
 
 (At apply time: confirm `Edge` and `ContainerBlock` carry `id`; confirm `divide`'s cut at 12 is legal for that text, else pick the snapped offset; the guard's `autosave` before the undo is not a structural act, so the move stays the stack's top.)
 
-### Q-U6-650 — THE RETURN QUESTION (for the architect; nothing written before the answer)
+**RULED — A-1170-25: option (b).** The build, exactly (in `Sources/VariorumCore/Queries/Trash.swift`; `Queries.trash`'s block arm and its type-level doc):
+
+```swift
+// The doc list "What it deliberately does NOT list": the stranded-original
+// bullet's closing "." becomes ";" and this bullet follows it:
+    /// · a stranded original whose note is itself in the Trash — it rides the
+    ///   note's ONE row (her round-8b letter, "never double-listed");
+    /// · a block a STRUCTURAL UNDO took back untouched — the inverse
+    ///   tombstones it while it is placed and records no note for it
+    ///   (`revertStructural`), so it remembers no home and its placement died
+    ///   on its own stamp: it vanishes with the undo (OperationContracts,
+    ///   "Structural undo and redo"), and a Put back could set it nowhere.
+    ///   Every delete road stamps a home, so this shape is the undo's alone.
+```
+
+```sql
+-- the block arm's WHERE, between the cascade-victim NOT EXISTS and the
+-- purge-intent NOT EXISTS:
+                      AND NOT (b.last_container_id IS NULL AND EXISTS (
+                        SELECT 1 FROM container_block ub
+                        WHERE ub.block_id = b.id AND ub.deleted_at = b.deleted_at))
+```
+
+Commits: the pin file first (`Part of VX-650`, the trace and the pin named), then the clause + bullet (`Part of VX-650`), then R2 (the clause removed: the three "no Trash row" lines red by name; the guard green), restored, `git diff` empty.
+
+### Q-U6-650 — THE RETURN QUESTION (as asked; ruled above)
 
 The contract already says an untouched mint "vanishes with the undo" (OperationContracts, Structural undo and redo); today it vanishes from the note and its tray but lists in the Trash, where its Put back sets a homeless block aside on its own. The roads:
 
@@ -549,9 +590,17 @@ struct MoveTakeUndoCountTests {
 
 **Red-on-old plan (hosted, the window):** the fix product; R3 = the VX-739 guard revert (`EditorViewModel.updateCaretContext`'s `if !suppressEditProcessing,` → `if`; a throwaway product, never committed) — `undoingMoveTakeLeavesWritesTotalTrue` predicted red by name at "27 at once" on both cases; R4 = the receipt clause in `adopt` removed — `thePanelsReceiptForTheMoveGoesWithItsUndo` red by name. If the Write pin is RED ON THE TIP (the prediction wrong), I stop and RETURN with the trace before building anything for it.
 
-## THE SWEEP WHEN THE HOLDS LIFT (order; nothing here has run)
+## APPLY PLAN — one motion at the holds' lift (A-1170-25; nothing here has run)
 
-At "WORKTREE YOURS": pull, read `git status` (clean), then per member: pins commit → fix commit → named revert → restore, each pushed.
+At "WORKTREE YOURS": `git pull`, `git status` clean (else STOP — another writer). Then, each commit pushed after `git pull --rebase`, each message `Part of VX-<member>` with the mechanism and the pin:
+- **A1 (VX-1194) pins:** the three `TakeStructureTests` tests + `aWhitespaceTakeIsBlankOnBothForms`.
+- **A2 (VX-1194) the rule:** `StoredText.isBlank`; the two operations and their doc lines; the three pointers.
+- **A3 (VX-650) pin:** `Tests/VariorumCoreTests/UnmadeBlockTrashTests.swift`.
+- **A4 (VX-650) the clause:** `Queries/Trash.swift`'s block arm + the doc bullet.
+- **A5 (VX-651) the guard and the nit's pin:** `App/Variorum/VariorumTests/MoveTakeUndoCountTests.swift`.
+- **A6 (VX-651) the nit:** `TakesViewModel` (`receiptBlockIDs`, `setReceipt(_:whileStanding:)`, the three status writers, the `adopt` clause) + `TakesStructureController`'s two receipts.
+- Reverts, each NAMED in LIVE STATUS before it starts, a working-tree edit only, restored with `git restore --staged --worktree <file>`, `git diff` empty after: R1 (the two `isBlank` uses in `Operations+TakeStructure.swift` → `isEmpty`), R2 (the Trash clause removed) — headless; R3 (the VX-739 guard: `EditorViewModel.updateCaretContext`'s `if !suppressEditProcessing,` → `if`) and R4 (the `adopt` clause removed) — product folders only, built then restored at once.
+
 At "COMPILES FREE":
 1. **Headless core loops** (`swift test --filter`): `TakeToBlockBelowTests`, `TakesToBlocksTests`, `BlockTakesProjectionTests`, `MCPTakeToBlockActsTests`, `UnmadeBlockTrashTests` (if (b) is ruled), the Trash family (`TrashAndArchiveTests`, `EmptyBlockSweepTests`, `TrashSearchTests`, `TrashObservationP2Tests`, `TrashLineageP1Tests`, `TrashBulkTransitionTests`, `PurgeOpsTests`, `ReadLayerP1Tests`), the MCP family (`MCPTakeToBlockServerTests`, `MCPEditServerTests`, `MCPPassageActsServerTests`, `MCPHerEditorServerTests`, `MCPTwoStoreCatalogServerTests`); R1 and R2 red by name, restored green. Then the whole core package once, width-capped (`SWT_EXPERIMENTAL_MAXIMUM_PARALLELIZATION_WIDTH=24 swift test`) — the unit's acceptance names it and A-1170-8 puts the core package on the gate.
 2. **Hosted products, headless:** FIX (`DerivedData/vx1170-u6`), R3 (`vx1170-u6-r3`), R4 (`vx1170-u6-r4`), each a fresh folder; the lockfile checked after each.
@@ -572,6 +621,8 @@ At "COMPILES FREE":
 - AppSpec §9's one line for the pair ("each source take is archived there…") stays true; no change.
 
 ## FOR THE ORCHESTRATOR
+
+**All four answered by A-1170-25** (F-U6-1 full; Q-U6-650 (b); C-U6-1 held for her; VX-651 closes on VX-739, guard pinned; the A21 edge to the closeout's triage). As asked:
 
 1. **F-U6-1 (fence):** may the one blank rule live in `Domain/StoredText.swift`, with the three existing inline spellings (`MCPWriteTools+Edit.swift`, `Operations+MCPEdits.swift`'s replace form, `MCPWriteTools+Passages.swift`) pointed at it? Default drafted: yes, all four (behaviour-identical). The alternative: the predicate and the two operations only.
 2. **Q-U6-650 (RETURN):** (b) as drafted, (a), or (c) — above. (b) writes `Queries/Trash.swift` (Wings' read surface, S-5).
