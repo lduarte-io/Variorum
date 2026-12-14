@@ -177,18 +177,69 @@ public enum RuleGrammar {
         }
     }
 
-    /// **Whether an APPLYING ACT can ever reach a living book with this rule**
-    /// (13i-d U6 — KnownIssues row 111's third word item). Intake is
-    /// EVENT-DRIVEN (§4): a tagging act reaches a rule that names the tag's
-    /// subtree (`tagIDs`), a starring act a rule with a star term
-    /// (`referencesStar`) — `Operations.intakeAfterTagging` /
-    /// `intakeAfterStarring` read exactly these two. A rule of LEGACY terms
-    /// only (profile / entry-date, grandfathered from v1) — or of dead tag
-    /// terms only — hears neither, so its book collects only when it CATCHES
-    /// UP (restore, un-finish, a rule edit). The doors' "keeps collecting"
-    /// promise is true exactly when this is.
+    /// **Whether the rule names a tag id or carries a star term** — the two
+    /// things an applying act is heard by (intake is EVENT-DRIVEN, §4: a
+    /// tagging act reaches a rule that names the tag's subtree, `tagIDs`; a
+    /// starring act a rule with a star term, `referencesStar`). It reads ids,
+    /// never liveness: a tag id counts whether or not its tag still stands,
+    /// and only the deliberate dead term `""` and a rule of LEGACY terms only
+    /// (profile / entry-date, grandfathered from v1) name nothing. Whether
+    /// an applying act can still bring a note in is `collects`, which leaves
+    /// dead tags out and reads `canNeverMatch` (notes/plans/vx-1323/design.md
+    /// D-1).
     public static func hearsApplyingActs(_ term: RuleTerm?) -> Bool {
         !tagIDs(of: term).isEmpty || referencesStar(term)
+    }
+
+    /// **Can the rule never match again?** True exactly when the rule is false
+    /// for every note once each DEAD tag term matches no note, every other
+    /// term FREE: a live tag, the star and a legacy term may each be true or
+    /// false, independently. The deliberate dead term `""` is always dead; a
+    /// tag id is dead when `isDead` says so, and the caller resolves first
+    /// (`Queries.resolveTag`), so a term naming a copy a sync fold retired is
+    /// as live as its survivor.
+    ///
+    /// The constants fold first (a dead tag is false; an `and` holding a false
+    /// is false and an empty one true; an `or` holding a true is true and an
+    /// empty one false; `not` flips — `Queries.ruleSQL`'s own letter), and a
+    /// constant answer is final. A residue is decided exactly by trying every
+    /// assignment of its distinct free terms while there are at most
+    /// `canNeverMatchFreeTermBound`; past that it answers false and the rule
+    /// is kept.
+    ///
+    /// Sound in the one direction that matters: it never calls dead a rule
+    /// some note could match. Treating free terms as independent offers every
+    /// assignment a note could produce and more (a subtree, a date range and a
+    /// note's three-valued legacy facts only ever remove assignments; a
+    /// three-valued truth refines to a two-valued one with the same answer),
+    /// so a residue false under every two-valued assignment is false for
+    /// every note. A NULL or malformed rule never reaches here: it names no
+    /// tag (notes/plans/vx-1323/design.md D-1).
+    public static func canNeverMatch(_ term: RuleTerm, isDead: (String) -> Bool) -> Bool {
+        let folded = MatchFold.fold(term, isDead: isDead)
+        if case .constant(let value) = folded { return !value }
+        let free = folded.freeTerms()
+        guard free.count <= canNeverMatchFreeTermBound else { return false }
+        let index = Dictionary(uniqueKeysWithValues: free.enumerated().map { ($1, $0) })
+        for mask in 0..<(1 << free.count) {
+            if folded.evaluate({ (mask >> index[$0]!) & 1 == 1 }) { return false }
+        }
+        return true
+    }
+
+    /// The most distinct free terms `canNeverMatch` decides exactly (2¹²
+    /// assignments at most); a residue with more is kept.
+    public static let canNeverMatchFreeTermBound = 12
+
+    /// **Can an applying act still bring a note in?** True when the rule
+    /// names a LIVE tag or the star (`hearsApplyingActs` with the dead tags
+    /// left out) and it is not `canNeverMatch`. The one predicate behind a
+    /// promise that new matches keep joining (VX-1295). `isDead` as for
+    /// `canNeverMatch`; no rule collects nothing.
+    public static func collects(_ term: RuleTerm?, isDead: (String) -> Bool) -> Bool {
+        guard let term else { return false }
+        guard tagIDs(of: term).contains(where: { !isDead($0) }) || referencesStar(term) else { return false }
+        return !canNeverMatch(term, isDead: isDead)
     }
 
     /// **The SPAWN door's outflow PREFILL** (13i-c — her 13i-b closing-sitting
@@ -279,5 +330,87 @@ public enum RuleGrammar {
             return [term]
         }
         return .and(spread(a) + spread(b))
+    }
+}
+
+/// `RuleGrammar.canNeverMatch`'s working form: a rule with its dead tags
+/// folded to constants. A free term is a live tag by id, the star, or one
+/// legacy term by its value; two equal terms are one free term.
+private indirect enum MatchFold {
+    enum Free: Hashable {
+        case tag(String)
+        case star
+        case profile(String)
+        case entryDateFrom(String)
+        case entryDateTo(String)
+    }
+
+    case constant(Bool)
+    case free(Free)
+    case and([MatchFold])
+    case or([MatchFold])
+    case not(MatchFold)
+
+    static func fold(_ term: RuleTerm, isDead: (String) -> Bool) -> MatchFold {
+        switch term {
+        case .tag(let id):
+            return id.isEmpty || isDead(id) ? .constant(false) : .free(.tag(id))
+        case .star: return .free(.star)
+        case .legacyProfile(let value): return .free(.profile(value))
+        case .legacyEntryDateFrom(let value): return .free(.entryDateFrom(value))
+        case .legacyEntryDateTo(let value): return .free(.entryDateTo(value))
+        case .not(let inner):
+            let folded = fold(inner, isDead: isDead)
+            if case .constant(let value) = folded { return .constant(!value) }
+            return .not(folded)
+        case .and(let terms):
+            var kept: [MatchFold] = []
+            for term in terms {
+                let folded = fold(term, isDead: isDead)
+                switch folded {
+                case .constant(false): return .constant(false)
+                case .constant(true): continue
+                default: kept.append(folded)
+                }
+            }
+            return kept.isEmpty ? .constant(true) : kept.count == 1 ? kept[0] : .and(kept)
+        case .or(let terms):
+            var kept: [MatchFold] = []
+            for term in terms {
+                let folded = fold(term, isDead: isDead)
+                switch folded {
+                case .constant(true): return .constant(true)
+                case .constant(false): continue
+                default: kept.append(folded)
+                }
+            }
+            return kept.isEmpty ? .constant(false) : kept.count == 1 ? kept[0] : .or(kept)
+        }
+    }
+
+    /// The distinct free terms, first appearance first.
+    func freeTerms() -> [Free] {
+        var ordered: [Free] = []
+        var seen: Set<Free> = []
+        func walk(_ node: MatchFold) {
+            switch node {
+            case .constant: break
+            case .free(let free): if seen.insert(free).inserted { ordered.append(free) }
+            case .and(let nodes), .or(let nodes): nodes.forEach(walk)
+            case .not(let inner): walk(inner)
+            }
+        }
+        walk(self)
+        return ordered
+    }
+
+    func evaluate(_ value: (Free) -> Bool) -> Bool {
+        switch self {
+        case .constant(let constant): return constant
+        case .free(let free): return value(free)
+        case .and(let nodes): return nodes.allSatisfy { $0.evaluate(value) }
+        case .or(let nodes): return nodes.contains { $0.evaluate(value) }
+        case .not(let inner): return !inner.evaluate(value)
+        }
     }
 }
