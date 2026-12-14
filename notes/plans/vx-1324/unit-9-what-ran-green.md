@@ -230,3 +230,20 @@ no `--claim` (more legs and reads follow each; the session releases after the la
 - **The dates in `Tools/hosted-run-pins.zsh`** ("Test Suite 'All tests' started at 2026-12-13 20:00:00.000.") are the stub's fixture lines — the shape of an `xcodebuild` log the reader parses — not comments.
 - **The three skills' seven lines** are not code: their wording, and their one pointer a line (R-1321-3, VX-1332), are A-1324-16's ruling, and her four gate lines are untouched (unit 6's identity check). Not edited.
 - **`LeftWindowsLetGo.swift`'s yielded header** (session 5a's): left as main has it — still fenced by Takes & Compare's open branch (the brief).
+
+## FOR THE ORCHESTRATOR (at PLANNED)
+
+1. **The brief's count is one short:** 89 files against main, not 88 — the ninth `Tools/` file is `Tools/WalkKit/README.md` (unit 6's workaround and press note). It is KEPT like the rest of unit 6.
+2. **No file needed splitting:** no file is touched by both a kept and a parked commit, so the removal is 22 whole restores and 6 removals; every kept file was byte-identical to the parked tip at the removal (check 3). The comment pass then changed one kept comment (`Tools/hosted-run`, line 4) — the only kept file that now differs from the parked tip.
+3. **The build needs no pinned checkout:** this worktree holds only this session's commits and no uncompiled edit of another session. The build line is PIECE 3; it starts at your word after the lift (the QUIET flag read immediately before).
+4. **The stage request, when the build has succeeded:** one window, about 10 minutes of legs, **asking 15**, not timing (no QUIET machine), three legs in this worktree through `Tools/hosted-run --targeted` with no `--claim`, the Debug domain exported around each leg into `~/.variorum/vx1324-u9-E0…E3.plist` (reads only). READY follows the build.
+5. **Main must not move into this branch before the window unless the predictions are re-read:** VX-1363's alarm (one new test file in the Mac target) would make L1's coverage line 890 files, not 889, and every whole-run count one more. The predictions are for this tree as committed.
+6. **What this window closes beside the brief:** session 5a's open item, the committed tree compiling without a probe (its NOT DONE (5)), is shown by the build; L2 is the first run of the 30 reminder-reaching suites with the idle-commit marks' trait on five of them, so its Debug-domain comparison is the first reading of F-1324-3 closed on those suites. **Not closed here:** VX-1320's whole-run reading (A-1324-21 (4): the reminder suite's count and the Debug domain at both ends of a whole Mac run) — a whole run's, the green PR's gate the natural place.
+7. **A-1324-38's remaining steps are yours:** the parked branch's later notes merged into this one before the PR, the roster re-listed, the ladder, the gate. Nothing of those was done here.
+
+## WHAT I DID NOT VERIFY
+
+- **That the reduced tree compiles** — PENDING the build (PIECE 3). Every "kept code needs nothing parked" claim rests on the history (no mixed file) and the grep (no parked name), not on a compiler.
+- **Any hosted leg on this tree** — PENDING the window. The three legs' counts are re-counted by reading the sources (43, 98, 114), not by a run.
+- **That no Swift `#if` or macro hides a parked name the grep could not see** — the grep reads text; the build is the check.
+- **`first-run-walk.sh --self-test`** — not run, in any form (the brief; its earlier refusal by the harness's check).
