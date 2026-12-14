@@ -2237,9 +2237,10 @@ private struct PaneSurfaceRepresentable: NSViewRepresentable {
 
         /// The kept live measure, written when the pane goes away with the text
         /// the pane holds then — and only when that text is the length the
-        /// measure was of: a text that changed after its last measure (an edit
-        /// made while the pane had no width measures nothing) is not paired
-        /// with a height it was never measured at.
+        /// measure was of: an edit that changed the length after the last
+        /// measure is not paired with it; a same-length change made at no width
+        /// is, and that height lives for one layout at width 0 before the width
+        /// hook replaces it.
         private func rememberLastLiveMeasure(of view: PaneTextView) {
             guard let kept = lastLiveMeasure else { return }
             lastLiveMeasure = nil

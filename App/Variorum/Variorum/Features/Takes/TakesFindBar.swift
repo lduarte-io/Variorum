@@ -2,12 +2,12 @@
 //  TakesFindBar.swift
 //  Variorum
 //
-//  18l-c UNIT U7 — the Takes board's FIND BAR (the design brief's decision 1:
-//  *"⌘F in Takes opens a find bar in the shipped bar's visual grammar (field ·
-//  "N of M" count · next/prev with ⏎/⇧⏎ and ⌘G/⇧⌘G · Esc closes, focus
-//  returns to the board, her place kept). No replace field."*). The Write
-//  bar is AppKit's `NSTextFinder`, which a board of panes has no text view to
-//  host — so this is the board's own bar, in the app's chrome vocabulary
+//  The Takes board's FIND BAR: ⌘F opens a find bar in the shipped bar's
+//  visual grammar — field · "N of M" count · next/prev with ⏎/⇧⏎ and
+//  ⌘G/⇧⌘G · Esc closes, focus returns to the board, her place kept; no
+//  replace field. The Write bar is AppKit's `NSTextFinder`, which a board of
+//  panes has no text view to host — so this is the board's own bar, in the
+//  app's chrome vocabulary
 //  (`Theme/VoiceControls.swift`), reading every word from the registry or
 //  `TakesFindCopy`. Rendering and gestures only: every rule is the
 //  controller's (`TakesFindController`).
@@ -38,7 +38,7 @@ struct TakesFindBar: View {
                 .frame(maxWidth: 300)
                 // TK(macOS 27.0.1; pin: TakesFindBoardTests.aKeptShiftReturnStepsBack — pins the consequence; the fact is the probe notes/plans/vx-1170/probes/currentevent-probe.swift.txt)
                 // ⏎ steps forward, ⇧⏎ back — the Write bar's keys. The field
-                // KEEPS the keyboard, so ⏎ keeps stepping (decision 1).
+                // KEEPS the keyboard, so ⏎ keeps stepping.
                 // The ⇧ is read off the EVENT that fired this submit — for a
                 // kept key the hold is sending again, that event
                 // (`replaying`); otherwise the Return keyDown,
@@ -49,10 +49,9 @@ struct TakesFindBar: View {
                 // carry what was pressed WITH the key, so a quick ⇧-tap, a key
                 // repeat or a macro cannot lose the release race. The class
                 // property reads the LIVE session state and loses it: under
-                // a transient synthetic ⇧⏎ it read no shift and the step
-                // went FORWARD (the U7 ladder round 1's sanity item; runs
-                // 090640 red · 093149 green; revert-verified 094111). Live
-                // state stays the fallback for a submit no event fired.
+                // a transient synthetic ⇧⏎ it reads no shift and the step
+                // goes FORWARD. Live state stays the fallback for a submit no
+                // event fired.
                 // The field's words become the query FIRST: keys reaching the
                 // field in one burst — kept after ⌘F and sent to it together
                 // (`TakesFindKeyHold`), or a queue of real keys — reach ⏎ or
@@ -82,8 +81,8 @@ struct TakesFindBar: View {
                 .buttonStyle(VoicedButtonStyle(tokens: tokens, role: .quiet))
                 .disabled(find.matches.isEmpty)
                 .help(Self.nextHelp)
-            // Decision 3 — her ruling's toggle, default ON (the chip grammar
-            // the wash chip speaks: its state in its own words).
+            // The scope toggle, default ON (the chip grammar the wash chip
+            // speaks: its state in its own words).
             VoicedChip(
                 tokens: tokens, text: Self.scopeChipText(on: find.chosenOnly),
                 on: find.chosenOnly
@@ -199,7 +198,7 @@ private final class PointerDownsSince {
 
 /// With "only chosen takes" OFF, a block whose OTHER takes hold matches says
 /// so — in the margin beside its fan badge (the badge vocabulary, VoiceTokens
-/// only), never over the prose (her R-Q2: nothing is drawn over a take's
+/// only), never over the prose (R-Q2: nothing is drawn over a take's
 /// pane). Nothing expands until she steps there.
 struct TakesFindOffScopeMarker: View {
     let blockID: String
@@ -221,8 +220,8 @@ struct TakesFindOffScopeMarker: View {
 // MARK: - DEBUG oracles (what the bar and the markers actually rendered)
 
 #if DEBUG
-/// A hosted board builds no accessibility tree in the test host (measured at
-/// 17p batch a), and SwiftUI `Text` is drawn rather than mounted — so the bar
+/// A hosted board builds no accessibility tree in the test host (measured),
+/// and SwiftUI `Text` is drawn rather than mounted — so the bar
 /// and the markers DECLARE what they render, and the face pins read the
 /// declaration (the `TakesCellChrome` pattern). Not DEBUG-scoped per session:
 /// the find is one board at a time in every pin that reads it, and each pin
@@ -251,7 +250,7 @@ enum TakesFindFaces {
     static var bar: Bar? { barSlot.value }
     static var markers: [String: String] { markerStore.current }
     /// Where each marker is drawn, in window space (SwiftUI's `.global`) — the
-    /// pin that holds it OUT of the prose (her R-Q2) reads the x.
+    /// pin that holds it OUT of the prose (R-Q2) reads the x.
     static var markerFrames: [String: CGRect] { markerFrameStore.current }
 
     static func recordBar(_ bar: Bar, owner: UUID) { barSlot.publish(bar, owner: owner) }
