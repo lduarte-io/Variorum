@@ -166,7 +166,7 @@ The roster is listed again from Linear before the ladder.
 | 7 | Batch 3 — the two doors (brief: `notes/plans/vx-1323/batch-3-brief.md`) | BUILT (`c3ceeabfc`) and read by the orchestrator. Window 2 ran 2026-12-14: "✔ Test run with 180 tests in 22 suites passed after 32.085 seconds." on the 22 hosted Mac types, and the door's two pins red on the revert product ("✘ Test run with 9 tests in 1 suite failed after 0.426 seconds with 4 issues.", the other seven green). The walk's first half is driven (both Mac delete doors, the line after, one undo: `notes/plans/vx-1323/stage-windows.md`, window 3). NOT CLOSED: the walk's second half (a tag nothing names, Terminal voice, batch 1's sweep) and the phone window with its own red-on-old leg (its revert product is built: `DerivedData/vx1323-b3-phone-revert`) |
 | 8 | Batch 4 — the leftover's honest reading (after VX-1232's merge; AFTER batch 5) | NOT STARTED; its brief is written when dec11 sends VX-1232's merge SHA and VX-1335's remainder. VX-1232's gate crashed twice in the shared test host (VX-1363), so its merge is held and dec11 has no hour for it |
 | 9 | Batch 5 — the AI door (briefs: `notes/plans/vx-1323/batch-5-brief.md`, `batch-5-closer-brief.md`; run BEFORE batch 4) | BUILT and verified by the orchestrator (tip `4fe16db41`; core whole: "━ Test run with 4799 tests in 671 suites passed after 279.132 seconds with 15 known issues.", the standing fifteen; every pin red on old; the two-store catalog's ten new arms identical across the stores; the Mac scheme builds for testing). Written under QUIET by a first implementer and compiled, run and closed by a narrow closer. Headless: nothing hosted is owed. Dispositions below the closer's record |
-| 10 | The ladder | NOT STARTED |
+| 10 | The ladder | ROUND 1 SPAWNED 2026-12-14 over batches 1, 2, 3 and 5 (the order changed: "THE LADDER" in section 8 says why); round 2 over the whole diff after batch 4 |
 | 11 | Closeout | NOT STARTED |
 
 ## 8. Batch briefs and records
@@ -543,6 +543,12 @@ Results: R-B5-2, R-B5-4, R-B5-3a, R-B5-3b and R-B5-5 (a)(b) each RED exactly as 
 - **The advice and the field guide still say "three":** `MCPSession.instructions` ("Three acts are the author's alone: …", pinned word for word, 3,098 of its 3,100 characters) and the field guide's chapter ("Three things stay yours alone …") are unchanged. Deleting a tag was never an AI act, so neither sentence is false; whether either should name it is hers (section 9, item 11). `remove_tag`'s description now says the deletion is hers.
 - **The canon lines** drafted in BATCH 5 RECORD (MCPSpec's two paragraphs and `collecting`, AppSpec §12's twin) are the closeout's, to be re-read against the code then.
 
+### THE LADDER
+
+**The order, changed by the orchestrator (2026-12-14, 03:30), and why.** The plan ran the ladder once, after batch 4. Batch 4 cannot start: it waits for VX-1232's merge, which now stands third in a queue (the shared test host's crash fix, VX-1363, merges first, then VX-1232, then this run), with no hour known. So the ladder's ROUND 1 runs now over what is built (batches 1, 2, 3 and 5: the diff `41356184a..HEAD`, 46 source and test files), and its confirmed fixes are applied before or with batch 4. Batch 4's diff and those fixes are then read by round 2, a fresh reviewer over the whole diff, which runs whatever round 1 finds; rounds 3 to 5 are earned as CLAUDE.md says. Nothing is reviewed less than the plan asked: every line still gets a cold round after it is written.
+
+**Round 1** — a fresh `opus-reviewer`, `notes/REVIEW_PROMPT.md` verbatim, no framing. Findings land repo-first in `notes/plans/vx-1323/ladder-r1-opus.md`; dispositions below.
+
 ## 9. Held for her (the bundle; nothing here stops the run)
 
 **PROVISIONAL calls of the design, each built as written (`notes/plans/vx-1323/design.md`):**
@@ -564,4 +570,4 @@ Results: R-B5-2, R-B5-4, R-B5-3a, R-B5-3b and R-B5-5 (a)(b) each RED exactly as 
 
 **The sentences:** the design's section 11 (rows 1–3 the sweep's, rows 4–16 the delete's confirm on the Mac and the phone and the pane's line after the act, rows 17–23 the AI door's refusals and the sentences its tool descriptions gained).
 
-**For her own hands (VX-1286):** nothing yet.
+**For her own hands (VX-1286):** a comment there (2026-12-14) lists batch 3's faces, which no one has seen drawn (the capture guard refused every picture): the delete confirm in both voices and from both doors, the pane's line after the delete, the unused-tags sheet, the phone's confirm. The walk's own world is left in the dev store for her to try them on. Batch 4's faces are added to the same comment when walked.
