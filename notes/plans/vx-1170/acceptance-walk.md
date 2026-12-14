@@ -1,6 +1,6 @@
 # VX-1170 — the acceptance walk (W): the NAT x5 legs, then every unit's walk rows on the dev-store Debug app
 
-**NOT DONE (first line, kept current):** nothing has been walked and no NAT run has started — this is the plan, READY for the orchestrator's GO. Built headless: the walk's Debug app. Not staged and not stageable inside this walk's fence: U7-W1's TWO-grapheme glyph (WALK PLAN ▸ CANNOT BE STAGED); its reduced one-grapheme read is planned instead, and the orchestrator may rule otherwise at the GO. Not taken by this walk: a pre-fix Debug app for unit 4's before-and-after warning counts (unit 4's rows say "where the walk can take both"; this walk takes the fix only).
+**NOT DONE (first line, kept current):** THE WALK WAS NOT WALKED — PART A STOPPED AFTER THE NAT LEGS BY THE RULE: **NAT4 read `seed>0` (seed 7 over two cases), so ≥1 of 5** — the pre-written verdict's "reproducible enough to trace — back to the architect BEFORE the gate" holds, and dec11's GO said stop before the walk. The NAT legs ran whole (five of five, every run green by its own line); the claim was released at 06:46:44 with zero instances and porcelain clean; NO Debug app was launched, NO fixture imported, NO row walked, nothing on the dev store touched. Every walk row below is PENDING a new GO. Not staged and not stageable inside this walk's fence: U7-W1's TWO-grapheme glyph (WALK PLAN ▸ CANNOT BE STAGED; dec11's amendment confirms no custody road). Not taken by this walk: a pre-fix Debug app for unit 4's before-and-after warning counts.
 
 The brief is `notes/plans/vx-1170-takes-compare-follow-ups.md`, THE ACCEPTANCE WALK BRIEF (W); its ENVIRONMENT TRAPS bind whole. Evidence classes on every claim: **MEASURED** (a named run, log line or capture) · **TRACED** (code or history, read by me) · **READING** (not yet shown) · **PENDING** (the window owes it).
 
@@ -13,9 +13,9 @@ The brief is `notes/plans/vx-1170-takes-compare-follow-ups.md`, THE ACCEPTANCE W
 | R | Required reading, myself: CLAUDE.md and its canon; the brief (W) and the plan's ENVIRONMENT TRAPS, STAGE & COORDINATION, LIVE STATUS, HER BUNDLE; the walk-row sections of unit 2 (3 rows), unit 4 (PIECE 5's ten rows + rows 11–12, the `VARIORUM_TRACE_PANE_COMMITS=1` instrument and MAJOR 2's trigger), unit 5 (rows 1, 3, 4 — row 2 STRUCK), unit 6 (U6-W1…W4), unit 7 (U7-W1…W5 and W1's staging note); `ladder.md` whole (F-1170-17's pre-written verdicts, round 2's advisory); `ladder-r1-fixes.md` (the NAT leg's shape and its two readings); unit 1's look (the walk's note, the app-log road); `Tools/WalkKit/README.md`; `notes/SessionResiliencyProtocol.md` | DONE |
 | B | Headless: the walk's Debug app built; the NAT product checked | DONE — PRODUCTS below (MEASURED) |
 | P | THE WALK PLAN (below); READY | DONE (this commit) |
-| N | THE NAT x5 LEGS at the GO | NOT STARTED — PENDING the GO |
-| W | THE WALK at the GO, under the same claim | NOT STARTED — PENDING the GO |
-| X | Posture restored, the claim released, DONE | NOT STARTED |
+| N | THE NAT x5 LEGS at the GO | **DONE — READ BELOW (THE NAT x5, READ): NAT4 seed>0 ⇒ STOP before the walk** (dec11's GO for PART A, claim `vx-1170` 06:42:37 → released 06:46:44) |
+| W | THE WALK at the GO, under the same claim | **NOT WALKED — stopped by the NAT rule; PENDING a new GO** (nothing launched, nothing imported) |
+| X | Posture restored, the claim released, DONE | The claim RELEASED 06:46:44; the dev store's posture untouched (no launch); the return to the orchestrator is the NAT result |
 
 ## PRODUCTS (MEASURED)
 
@@ -34,6 +34,26 @@ The brief is `notes/plans/vx-1170-takes-compare-follow-ups.md`, THE ACCEPTANCE W
 And round 2's advisory, binding on the reading: a recall miss and a lost race print the SAME `seed` verdict; if any run reads `seed>0`, the trace's first act (the architect's, not this walk's) splits the two per re-made pane. This walk records the counts and the verbatim lines; it does not trace.
 
 **Minutes:** ~3.5 (5 × ~40 s with the host launches) + checks ≈ **4.5**. **The machine:** recorded per run (`uptime` at both edges); I do not ask for QUIET — the one seed reading happened under load ~6.7, and a quiet machine would bias the five toward 0. The orchestrator may ask for QUIET instead; say so at the GO. **STOP rule (the brief's):** ≥1 run with seed>0 — the NAT legs finish, the walk runs as planned, and the NAT result leads the DONE.
+
+## THE NAT x5, READ (dec11's GO for PART A; the claim line run verbatim, `vx-1170` claimed 06:42:37 for 85 min; the NAT product `vx1170-lr1-fix`; the normal host; NOT quiet — other efforts' builds ran beside the first three runs; released 06:46:44)
+
+**Preconditions at the GO (MEASURED 06:42):** zero Variorum instances by both strict forms; her app not running; `git status --porcelain` empty; 2 `Variorum-*.ips` (the standing two); no Problem Reporter; load 11.69 with 13 compiler processes running (other efforts). **The page-keeping state (VX-1363's), dec11's reading — recorded on every run line below as dec11 asked:** ON, read at 06:36 and surviving hosted launches since. dec11's timeline, in substance: last night's 206 clean readings were almost all taken after 21:00; the state was OFF at 20:57, ON by 00:14, OFF by 03:29, ON again between 05:56 and 06:28 — round 1's 06:02 seed reading falls inside that last switch, and so does the clean NAT3 re-run at ~06:05. Both facts recorded; no conclusion drawn here.
+
+Every run: `Tools/assert-tests-ran` GREEN on a fresh bundle, 5 executed, 0 skipped, 0 failed, 0 restarts, 0 view-update warnings, zero instances at both edges, `.ips` 2 → 2, no Problem Reporter. Logs kept as main's `App/Variorum/DerivedData/vx1170-evidence/w-NAT<i>.log`; metas in `DerivedData/vx1170-walk-nat/`.
+
+| Run | Start → end (load at start → end) | Compilers beside it | Page-keeping state (dec11, 06:36) | The run's own line | VERDICTs · clean | seed · offAtWidth · unplaced | Not clean (verbatim) |
+|---|---|---|---|---|---|---|---|
+| NAT1 | 06:42:46 → 06:43:31 (12.03 → 11.33) | 13 | ON | "✔ Test run with 5 tests in 1 suite passed after 39.138 seconds." | 34 · 34 | 0 · 0 · 0 | — |
+| NAT2 | 06:43:31 → 06:44:17 (11.33 → 16.27) | 13 | ON | "✔ Test run with 5 tests in 1 suite passed after 39.211 seconds." | 34 · 34 | 0 · 0 · 0 | — |
+| NAT3 | 06:44:17 → 06:45:02 (16.27 → 14.35) | 13 | ON | "✔ Test run with 5 tests in 1 suite passed after 39.214 seconds." | 34 · 34 | 0 · 0 · 0 | — |
+| **NAT4** | 06:45:03 → 06:45:47 (14.35 → 8.78) | 1 | ON | "✔ Test run with 5 tests in 1 suite passed after 39.257 seconds." | **34 · 32** | **7** · 0 · 0 | `VX788N\|S5-toggleon-terminal-reordered\|VERDICT panes=16 seed=4 offAtWidth=0 unplaced=0 ok=12 standing=0 empty=0 heightSteps=20 passes=501` · `VX788N\|S5-toggleon-study-reordered\|VERDICT panes=16 seed=3 offAtWidth=0 unplaced=0 ok=13 standing=0 empty=0 heightSteps=19 passes=506` |
+| NAT5 | 06:45:47 → 06:46:31 (8.78 → 8.28) | 0 | ON | "✔ Test run with 5 tests in 1 suite passed after 38.913 seconds." | 34 · 34 | 0 · 0 · 0 | — |
+
+**THE VERDICT, by the pre-written table: 1 of 5 runs with `seed>0` ⇒ "reproducible enough to trace — back to the architect BEFORE the gate, VX-787's S5 sentence re-opens, nothing built without the trace."** By dec11's rule the walk did NOT start: the claim was released at once (06:46:44, zero instances, porcelain empty, `.ips` 2, no Problem Reporter) and this record returns to the orchestrator.
+
+**What the probe's own lines say of the seeded cases (MEASURED, quoted; no mechanism claimed).** NAT4, `S5-toggleon-terminal-reordered`: `COUNTS 0:11 22:14 27:12`; four `PANE pane:compare seed 22:472x24.0→27:472x<h>` lines (h = 97, 46, 46, 131; each `settled` = `measuredEnd` = h); `REMADE panesBefore=16 panesAfter=12 kept=8 new=4`. NAT4, `S5-toggleon-study-reordered`: `COUNTS 0:12 26:10`; three `PANE pane:compare seed 22:472x24.0→26:472x<h>` lines (h = 56, 100, 144); `REMADE panesBefore=16 panesAfter=10 kept=7 new=3`. Round 1's seeded reading (lr1-NAT, study) had the same shape: `COUNTS 0:12 29:10`, seeds at +25 ms → real at +29 ms (h = 100, 56, 144 — the same three heights as NAT4's study case), `REMADE panesBefore=16 panesAfter=10 kept=7 new=3`. **In every clean run (NAT1–3, NAT5) the same two cases read a single census — `COUNTS 0:12` (terminal) and `COUNTS 0:10` (study) — with the same REMADE counts** (NAT1's terminal case read `panesBefore=12`, the others 16). So in each seeded reading a committed pass falls between the toggle and the new cells' real heights (the new Compare panes at 472 × 24 for 4–5 ms); in each clean reading the first sampled pass already holds the after-set at final heights. The seed is always the re-made Compare panes of the two RE-ORDERED toggle-on cases — the other 32 cases were clean in all five runs.
+
+**What the probe does NOT record (said plainly, for round 2's advisory):** the probe v2 logs no per-pane recall outcome at make (hit or miss in `PaneHeightMemory`) and no record of whether the deferred remembered-publish turn found width and skipped — so this run CANNOT split "a recall miss" from "a lost race"; that split is the trace's first act (the architect's), and it needs a probe or DEBUG line that this product does not carry.
 
 ## THE WALK (the same claim, straight after the NAT legs)
 
