@@ -334,6 +334,21 @@ Bookkeeping from R1-4 the orchestrator owns, done at this landing: P-1232-B2-1, 
 
 **The round found new MAJORs, so round 2 runs** (a fresh reviewer) after the fixes land. The clean bill covered all eleven foci (the flash guard, row identity, P3, landings, the drag rule's consistency, List's one door, the fence, the words, P-8, canon's owed list, comments) — kept whole in this round's reviewer hand-back, in the session record.
 
+### ROUND 2 (2026-12-13 ~23:20; a fresh opus-reviewer, same verbatim prompt; every round-1 fix verified against its disposition in its clean bill; findings landed here repo-first)
+
+| # | Severity · place | The finding, short | Disposition |
+|---|---|---|---|
+| R2-1 | MAJOR · `BookDropLine.line` | A FINISHED or SEALED book lights a line on every target (cards, headings, end zones, the Panel) while every such drop is refused — `postDropOutcome` deliberately passes a frozen book's plan through so the OP's refusal (reopen/unseal) speaks, and the line drew from that plan; the finished gathering already lights nothing, so the one mechanic was inconsistent. | **CONFIRMED — FIXED at this landing by the orchestrator's adjudication-fix allowance** (fully specified by the round: one guard — `line` returns nil when `frozen` — a doc sentence, and the reviewer's four-assertion pin `aFrozenBookLightsNothing`): commit `e3b71f2c9`-class, see git. Light-only (A-1232-16 (g): no provisional). Red-on-old runs in the next window by the one-commit reversal; **round 3 reads this fix line-by-line.** |
+| R2-2 | MINOR · `ReadingsViewModel.message` | R1-2's new comment ("never the case's name") is falsified by the table's own pinned last resort ("Refused: ‹case›" for an unworded case — reachable via `sectionNotDeleted`); R1-2 itself is as ruled. | **CONFIRMED — the COMMENT corrected at this landing** (names the pinned last resort). The unworded-cases question (word `sectionNotDeleted`/`sectionNotFound`, or route the last resort to the plain sentence) is NOT relitigated tonight — it goes on VX-1196's remainder ticket, which also names the two view models' default arms. |
+| R2-3 | MINOR · the plan's OWED list | The canon owed at the close left out the sweep's own lines. | **CONFIRMED — added to OWED AT THE CLOSE** (the one-rule drop lights on page/navigator/Panel; the laned and unlaned gathering's lights; the declared drag type; P-1232-B4-1's result note), each with its pointer. |
+| R2-4 | MINOR · VX-1335's remainders | No disposition row in the run's records. | **RECORDED**: the remainder's home is VX-1323's batch 4 (dec11's routing, on the ticket as two comments with the resolver calls); (a)'s add-door defect description travels with it. VX-1335 is not a roster member — it is the fold's ticket executed here as second merger; its closing is dec11's/the morning's call, noted in OWED. |
+| R2-5 | NIT · LIVE STATUS | Rows 4 and 7 stale. | **FIXED at this landing** (row 7 → the ladder's state; row 4 → the walks' true state). |
+| R2-6 | NIT · comments | The plist's drag-types comment (counts and names) and `BookView.swift:2129`'s "lazy column" line. | **CONFIRMED — on the final comment pass's list** (both already flagged by the merge-in; now listed once, together). |
+| R2-7 | NIT SPECULATIVE · `NavigatorListFill` | The `if active { … } else { content }` identity swap re-makes the navigator rows' `@State` when `active` flips; no visible artifact traced. | **RECORD-ONLY** (the hallucination guard: no traced mechanism to a wrong face; the shape is noted for any later navigator work). |
+| R2-8 | NIT SPECULATIVE · the empty-book line | Now `.lineLimit(1)` out of flow, the ARCHIVED gathering's longer sentence can truncate before "unarchive" on a narrow page. | **TO HER** — a line on VX-1286 under P-1232-B5-3 at the close. |
+
+**Round 2 found a new MAJOR, so round 3 runs** (a fresh reviewer) over the diff with R2-1's fix in it.
+
 ## BATCH BRIEFS AND RECORDS
 
 ### BATCH 1 BRIEF — the Outline column's row identity (VX-1258 · VX-1229)
