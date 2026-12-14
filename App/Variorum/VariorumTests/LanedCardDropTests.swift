@@ -99,12 +99,18 @@ struct LanedCardDropTests {
         }
     }
 
+    /// The run loop's turn, outside the async settle (`RunLoop.run(until:)`
+    /// is unavailable from an async context).
+    private func pump() {
+        RunLoop.main.run(until: Date().addingTimeInterval(0.02))
+    }
+
     private func settle(_ rig: Rig, until predicate: () -> Bool, turns: Int = 150) async {
         for _ in 0..<turns {
             rig.hosting.layoutSubtreeIfNeeded()
             rig.window.layoutIfNeeded()
             rig.window.displayIfNeeded()
-            RunLoop.main.run(until: Date().addingTimeInterval(0.02))
+            pump()
             await Task.yield()
             try? await Task.sleep(for: .milliseconds(20))
             if predicate() { return }
