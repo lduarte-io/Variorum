@@ -399,7 +399,16 @@ struct MobileLibraryPagingRulesTests {
             let held = Task { await model.hold(model.hold(onScreen: true)) }
             defer { held.cancel() }
             await settle { model.all.count == 4 }
+            // The old window, kept as a floor: a chase on any road within it is
+            // still seen.
             try? await Task.sleep(for: .milliseconds(150))
+            // Then the moment itself. A chase is the landing's own road — its
+            // `askForMore` spawns a main-actor Task that reads one page from the
+            // store and appends it. One main-actor hop runs that Task to its
+            // read; the store barrier returns only after the read and the
+            // append it resumed (`MobileStoreMoments.swift`).
+            await StoreMoment.behindTheMainActor()
+            try await StoreMoment.behindTheStore(db)
             #expect(model.all.count == 4 && model.allHasMore,
                     "a short listing a page reaches past is not chased — it read \(model.all.count) rows")
 
