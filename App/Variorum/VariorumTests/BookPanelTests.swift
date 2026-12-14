@@ -348,7 +348,7 @@ struct BookPanelActingTests {
             // n3 (chapter "two") picked up in a's panel, held over n1 ("one").
             let token = a.dragToken(.note(world.n3))
             #expect(a.inFlight == .note(world.n3), "the premise: n3 is in flight in a's panel")
-            func line(_ panel: BookPanelModel) -> BookPanelBrain.DropLine? {
+            @MainActor func line(_ panel: BookPanelModel) -> BookPanelBrain.DropLine? {
                 BookPanelBrain.dropLine(
                     panel.inFlight, over: .note(world.n1), lines: lines, groups: groups,
                     entries: snapshot.entries, sections: snapshot.sections,

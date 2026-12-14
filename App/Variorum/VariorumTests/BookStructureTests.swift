@@ -903,7 +903,7 @@ struct BookDropTests {
             // p1 (chapter I) picked up in a's window, held over p4 (chapter II).
             let token = a.postDragPayload(book.posts[0])
             #expect(a.inFlight == .post(book.posts[0]), "the premise: p1 is in flight in a's window")
-            func line(_ model: BookStructureModel) -> BookDropLine? {
+            @MainActor func line(_ model: BookStructureModel) -> BookDropLine? {
                 BookDropLine.line(
                     carrying: model.inFlight, over: .note(book.posts[3]),
                     groups: model.grouped(entries: entries), entries: entries,
