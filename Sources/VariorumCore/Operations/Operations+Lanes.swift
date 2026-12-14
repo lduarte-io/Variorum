@@ -190,7 +190,7 @@ extension Operations {
         }
 
         // Step 4's belt, by the store's own predicate: where the note files now.
-        let lanes = GatheringLanes.decode(reading.lanes)
+        let lanes = try Queries.storedLanes(db, reading.lanes)
         var stars = Queries.StarContext()
         let starred = try stars.ids(db, for: .or(lanes.map(\.rule)))
         let filed = GatheringLanes.assignment(matches: try lanes.map {
@@ -277,15 +277,16 @@ extension Operations {
             tombstoned.append(id)
         }
         for id in reviving {
+            // A tag a sync fold retired since puts the row back under its
+            // survivor; a deleted one keeps it dead.
             guard let application = try PostTag.fetchOne(db, key: id),
                   let dead = application.deletedAt,
                   DateFormatter.variorumISO8601.string(from: dead) == revivingFrom,
                   try Container.fetchOne(db, key: application.postId)?.deletedAt == nil,
-                  try Tag.fetchOne(db, key: application.tagId)?.deletedAt == nil,
-                  try liveApplication(db, table: "post_tag", tagID: application.tagId,
-                                      targetColumn: "post_id", targetID: application.postId) == nil
+                  try reviveApplication(
+                    db, table: "post_tag", targetColumn: "post_id",
+                    id: id, tagID: application.tagId, targetID: application.postId)
             else { continue }
-            try db.execute(sql: "UPDATE post_tag SET deleted_at = NULL WHERE id = ?", arguments: [id])
             revived.append(id)
         }
         guard !tombstoned.isEmpty || !revived.isEmpty else { return nil }

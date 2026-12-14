@@ -222,8 +222,9 @@ extension Operations {
 
     /// Item 2(a): a reading's rule terms, outflow ids and grouping tag
     /// re-point BY PATH into the adoption's wing — only where they name a LIVE
-    /// tag of `sourceWing` (as surfaces read it); a dead or foreign id stays
-    /// exactly as it was (a dead term matches nothing in any wing). Each
+    /// tag of `sourceWing` (as surfaces read it), a copy a sync fold retired
+    /// by its survivor's; a dead or foreign id stays exactly as it was (a dead
+    /// term matches nothing in any wing). Each
     /// column is rewritten only when an id actually changed, so an untouched
     /// rule keeps its stored bytes.
     func adoptReadingTags(
@@ -233,7 +234,10 @@ extension Operations {
         var resolved: [String: String] = [:]
         func resolve(_ id: String) throws -> String {
             if let known = resolved[id] { return known }
-            guard !id.isEmpty, let tag = try Tag.fetchOne(db, key: id), tag.deletedAt == nil,
+            // A copy a sync fold retired is adopted by its survivor's path,
+            // exactly as a live id is.
+            guard !id.isEmpty, let tag = try Tag.fetchOne(db, key: try Queries.tagIDReadThroughFolds(db, id)),
+                  tag.deletedAt == nil,
                   try sameEffectiveWing(db, tag.wingId, sourceWing)
             else {
                 resolved[id] = id
@@ -475,7 +479,7 @@ extension Queries {
             if let grouping = reading.groupingTagId { named.insert(grouping) }
         }
         for id in named.sorted() {
-            if let tag = try Tag.fetchOne(db, key: id), tag.deletedAt == nil,
+            if let tag = try Tag.fetchOne(db, key: try tagIDReadThroughFolds(db, id)), tag.deletedAt == nil,
                tag.wingId == sourceID {
                 carried.insert(tag.path)
             }

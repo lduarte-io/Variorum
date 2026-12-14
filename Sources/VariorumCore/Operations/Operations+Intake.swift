@@ -128,7 +128,7 @@ extension Operations {
     func intakeSweep(
         _ db: Database, book: Reading, occasion: IntakeDecision.Occasion, cause: ArrivalProvenance, now: Date
     ) throws -> [String] {
-        guard case .rule(let term) = RuleGrammar.read(book.querySpec) else { return [] }
+        guard case .rule(let term) = try Queries.storedRule(db, book.querySpec) else { return [] }
         var facts = try intakeBookFacts(db, book)
         guard IntakeDecision.intakeRuns(facts) else { return [] }
         let match = Queries.ruleMatchSQL(
@@ -211,7 +211,7 @@ extension Operations {
                 """,
             arguments: [try Queries.wingIsLive(db, id: wingID) ? wingID : ""]
         ).compactMap { book in
-            guard case .rule(let term) = RuleGrammar.read(book.querySpec) else { return nil }
+            guard case .rule(let term) = try Queries.storedRule(db, book.querySpec) else { return nil }
             return (book, term)
         }
     }
@@ -269,7 +269,7 @@ extension Operations {
     func livingBooksHolding(_ db: Database, postID: String, collectingBy tagID: String) throws -> [String] {
         var held: [String] = []
         for row in try Row.fetchAll(db, sql: Self.livingRuledMembershipsSQL, arguments: [postID]) {
-            guard case .rule(let term) = RuleGrammar.read(row["query_spec"]) else { continue }
+            guard case .rule(let term) = try Queries.storedRule(db, row["query_spec"]) else { continue }
             guard try appliedTag(db, tagID, fallsUnderAnyOf: Set(RuleGrammar.positiveTagIDs(of: term))) else { continue }
             held.append(row["id"])
         }
@@ -366,7 +366,8 @@ extension Operations {
     /// DANGLING id (a deleted tag — the read-time fallback class), a tag of
     /// another wing (unreachable — the belt), or a note already wearing it.
     func applyAutoTag(_ db: Database, book: Reading, postID: String, now: Date) throws {
-        let outflow = book.autoTagIDs
+        // A tagging-list entry a fold retired applies its survivor.
+        let outflow = try Queries.tagIDsReadThroughFolds(db, book.autoTagIDs)
         guard !outflow.isEmpty,
               let post = try Container.fetchOne(db, key: postID), post.deletedAt == nil
         else { return }
@@ -396,7 +397,7 @@ extension Operations {
             guard reading.kind == .book else {
                 throw OperationError.wrongReadingKind(id: readingID, expected: .book)
             }
-            let tagIDs = tagID.map { [$0] } ?? reading.autoTagIDs
+            let tagIDs = try Queries.tagIDsReadThroughFolds(db, tagID.map { [$0] } ?? reading.autoTagIDs)
             guard !tagIDs.isEmpty else {
                 throw OperationError.readingHasNoAutoTag(id: readingID)
             }
@@ -480,7 +481,9 @@ extension Operations {
                 throw OperationError.wrongReadingKind(id: id, expected: .book)
             }
             for tagID in tagIDs {
-                let tag = try liveTag(db, tagID)
+                // A retired copy whose survivor is live is accepted and stored
+                // as given; a deleted class refuses.
+                let tag = try liveTag(db, try Queries.tagIDReadThroughFolds(db, tagID))
                 // VX-364: the two wings as surfaces READ them (a dangling
                 // pointer is Home's — `sameEffectiveWing`, `applyTag`'s own
                 // comparison), so a book whose wing row is gone takes the Home

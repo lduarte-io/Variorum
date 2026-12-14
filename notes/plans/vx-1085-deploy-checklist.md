@@ -7,11 +7,14 @@ production mirror; the artifact is `Server/supabase/19_vx1085_lanes.sql`, writte
 there by its shape pins (`LanesTagColorArtifactTests`) and the drift pin (`AuthRLSDDLTests`, which binds its marker
 to the client's `SyncSchema.lockstepVersion` = 16).
 
-**What the event is, in one breath.** Two additive, nullable columns on the mirror, nothing else: `reading.lanes`
-(a gathering's lanes — ENCRYPTED, so the mirror only ever sees ciphertext there) and `tag.color` (a tag's colour —
+**What the event is, in one breath.** Three additive, nullable columns on the mirror, nothing else: `reading.lanes`
+(a gathering's lanes — ENCRYPTED, so the mirror only ever sees ciphertext there), `tag.color` (a tag's colour —
 one of the twelve defaults by name, or a custom `#RRGGBB` (VX-1150, before this window ever ran) — PLAIN: that a tag
-has a colour and which default or hex, never words). No new table, no RPC change, no grant change. The lockstep marker
-moves 15 → 16.
+has a colour and which default or hex, never words) and `tag.folded_into` (the tag fold's pointer, VX-1186 — PLAIN:
+an id naming the tag a sync fold retired this one into; it tells the server that two of your tags once stood at the
+same wing and name, never what the name is). No new table, no RPC change, no grant change. The lockstep marker moves
+15 → 16; it also fences the fold's new meaning (a marker-15 build keeps the smaller id, takes a retired copy's
+wearings with it and reads no pointer).
 
 **Until your window runs, nothing breaks — on purpose.** Production stays at marker 15, your installed 1.6 on both
 Macs (marker 15) keeps syncing, and your phone too. Every build from `main` after VX-1085 merges speaks marker 16 and
@@ -30,16 +33,21 @@ same grammar, outbox intact, nothing lost. So run the mirror and the publish in 
 
 - [ ] VX-1085 merged to `main`, its ladder closed and the gate green (the run's handoff says so).
 - [ ] VX-1151 (the lanes and colour polish) and VX-1186 (the tag fold) merged to `main` too — the window and 1.7 wait
-      for both (R-1151-10, `notes/plans/vx-1151-execution-plan.md` §2); if VX-1186 adds a column to this event, this
-      checklist gains it in that run.
+      for both (R-1151-10, `notes/plans/vx-1151-execution-plan.md` §2). VX-1186 added `tag.folded_into` to this event
+      (its plan `notes/plans/vx-1186-execution-plan.md`); this checklist carries it.
+- [ ] **Every device that will sync carries a build from VX-1186's merge or later.** A `main` build cut after VX-1085
+      and before VX-1186 also speaks marker 16 but has no home for `tag.folded_into`: against the deployed mirror it
+      stops at the first tag row it pulls with an unknown-column error instead of the calm "different schema versions"
+      pause. Your installed 1.6 builds are marker 15 and refuse cleanly; what to check is any Debug or phone build
+      installed from `main` between those two merges (About Variorum, or rebuild it from `main`).
 - [ ] The release is ready to cut from `main`:
       `App/Variorum/Variorum/Features/WhatsNew/ReleaseNotes-1.7.md` exists and `MARKETING_VERSION = 1.7` is committed
       (the run drafts both on its branch; the label 1.7 is yours to keep or change).
 - [ ] Zero instances: you quit the real-store Variorum on the Pro (and the Air, if it is open);
       `pgrep -fl 'Variorum.app/Contents/MacOS'` shows no `/Applications` path.
 - [ ] The A1 rail: a WAL-safe safety copy of the real store into the container's `Backups/safety-copies/` with a UTC
-      name. **This copy is the only road back to 1.6:** once 1.7 opens your store it runs migration `v1_39`, and a
-      1.6 build then refuses that store as newer-schema (the VX-502 classifier) — by design.
+      name. **This copy is the only road back to 1.6:** once 1.7 opens your store it runs migrations `v1_39` and `v1_40`,
+      and a 1.6 build then refuses that store as newer-schema (the VX-502 classifier) — by design.
 - [ ] **The read-only marker probe** (expect `[{"marker":15}]` — anything else, stop and read):
       ```
       ! cd ~/dev/variorum && set -a && source .env.supabase.local && set +a && REF=$(echo "$VARIORUM_SUPABASE_URL" | sed -E 's|https://([a-z0-9]+)\.supabase\.co.*|\1|') && curl -s -X POST "https://api.supabase.com/v1/projects/$REF/database/query" -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" -H "Content-Type: application/json" -d '{"query":"select sync_schema_version() as marker;"}'
@@ -54,15 +62,17 @@ same grammar, outbox intact, nothing lost. So run the mirror and the publish in 
 
 1. **The mirror.** Run `Server/supabase/19_vx1085_lanes.sql` WHOLE, in one execution — step 1 of the `!` road
    below (the stored PAT), or paste the file whole into the Supabase dashboard's SQL editor and run it once.
-   **Expected: `[]`** (the 13i-c / 13i-e / 13n-b precedent — the first run of a two-column event returns nothing).
-   - A re-run refuses by itself: `VARIORUM_19_ALREADY_DEPLOYED` (the mirror already speaks 16 or has either column).
+   **Expected: `[]`** (the 13i-c / 13i-e / 13n-b precedent — the first run of a column-only event returns nothing).
+   - A re-run refuses by itself: `VARIORUM_19_ALREADY_DEPLOYED` (the mirror already speaks 16 or has any of the three
+     columns).
    - A mirror below 15 refuses: `VARIORUM_19_PREREQUISITE_MISSING`.
    - On any other error: the transaction rolls back whole and the marker stays 15. Read the refusal, fix THE FILE in
      the repo (never a live-only fix), commit, re-run — the 13j read-fix-re-run road.
 2. **Verify** — step 2 of the `!` road (read-only). Expect:
    - `marker` = **16**
-   - `column_rows` = **2** (`reading.lanes` and `tag.color`, both `text`)
-   - `laned_readings` = **0** and `coloured_tags` = **0** at the window — yours arrive by round, once 1.7 writes them.
+   - `column_rows` = **3** (`reading.lanes`, `tag.color` and `tag.folded_into`, all `text`)
+   - `laned_readings` = **0**, `coloured_tags` = **0** and `folded_tags` = **0** at the window — yours arrive by round,
+     once 1.7 writes them (a pointer only when sync folds two same-named tags).
 3. **The grant sweep, AFTER** — step 3 of the `!` road. Expect: **byte-identical to the baseline** you took before
    the window; every row OK or INFO; zero MISMATCH / UNEXPECTED / MISSING.
 4. **The release.** From `~/dev/variorum` on `main`, attended (it reads your Keychain for the appcast):
@@ -70,8 +80,8 @@ same grammar, outbox intact, nothing lost. So run the mirror and the publish in 
    your Keychain) — then publish by the site's runbook, as at 1.6. Its preflight refuses while any Variorum instance
    runs, on a dirty tree, or without the release notes.
 5. **Both Macs.** The Pro: install the published 1.7 into `/Applications` behind the A1 rail at zero instances (as
-   you did for 1.6); relaunch — the first open runs `v1_39` (two additive columns; nothing to carry, nothing
-   rewritten). The Air: the same 1.7 (Sparkle offers it, or the DMG). On each: one clean round — the sync row reads
+   you did for 1.6); relaunch — the first open runs `v1_39` and `v1_40` (three additive
+   columns and the tag cascade's added condition; nothing to carry, nothing rewritten). The Air: the same 1.7 (Sparkle offers it, or the DMG). On each: one clean round — the sync row reads
    "Synced", no refusal, no repair storm. (If a 1.6 Mac had a large catch-up interrupted mid-download, 1.7 restarts
    that download from its cursor — the staged windows are keyed to the marker; slower once, never wrong.)
 6. **Both directions, proven live:** one note edited on each Mac lands on the other.
@@ -90,16 +100,19 @@ same grammar, outbox intact, nothing lost. So run the mirror and the publish in 
 > `Server/supabase/19_vx1085_lanes.sql` — THE LANES & TAG COLOUR columns (the design record
 > `notes/plans/vx-1036-organizing-inside-a-book.md` §4b L-2 under her R-1036-5; her R-1085-4 for the colour): two
 > additive nullable columns, `reading.lanes` (ENCRYPTED — a gathering's lanes as canonical JSON, a lane's name being
-> her words) and `tag.color` (PLAIN — a default's name or a custom `#RRGGBB`, VX-1150), no table, no RPC change. The marker fences the client
-> semantics riding `v1_39` (a marker-15 client's whole-row CAS push would silently null either column out from under
-> a marker-16 writer — the 13i-e class). NO new §7 repair (CAS metadata, server-wins — the lanes on the whole value;
+> her words), `tag.color` (PLAIN — a default's name or a custom `#RRGGBB`, VX-1150) and `tag.folded_into` (PLAIN — the
+> tag fold's pointer, VX-1186: the id of the tag a sync fold retired this one into), no table, no RPC change. The marker
+> fences the client semantics riding `v1_39` and `v1_40` (a marker-15 client's whole-row CAS push would silently null any
+> of the three columns out from under a marker-16 writer — the 13i-e class) and the fold's new meaning (a marker-15
+> build keeps the smaller id, cascades a retirement and reads no pointer). NO new §7 repair (CAS metadata, server-wins — the lanes on the whole value;
 > the seeded-furniture fold reads a gathering's lanes as her engagement). The deploy landed [`[]` on the first run];
-> verify read marker 16 · both columns present · zero laned readings and coloured tags; the grant sweep [identical to
+> verify read marker 16 · the three columns present · zero laned readings, coloured tags and folded tags; the grant sweep [identical to
 > the pre-window run — N OK · N INFO · 0 fail]. Installs: [the Pro's 1.7 (build N) · the Air's 1.7 · the phone's
 > marker-16 build on (date)]. Her first rounds: [result]. The E2EE disclosure delta: that a gathering carries lanes
 > (a non-NULL ciphertext, whose length — like every encrypted column's — tracks the size of what it seals: roughly
-> how many lanes and how long their names; never a lane's words or rule), and that a tag carries a colour and which
-> default or custom hex.
+> how many lanes and how long their names; never a lane's words or rule), that a tag carries a colour and which
+> default or custom hex, and that two of an account's tags once stood at the same wing and name (the fold pointer —
+> the names stay sealed).
 
 ## THE `!` ROAD (the 13i-e checklist's commands with the file and the checks swapped; these run by YOUR hand, output read in-conversation; each sources the stored token; run from the repo root)
 
@@ -114,11 +127,11 @@ read, fix, re-run):**
 ! cd ~/dev/variorum && set -a && source .env.supabase.local && set +a && REF=$(echo "$VARIORUM_SUPABASE_URL" | sed -E 's|https://([a-z0-9]+)\.supabase\.co.*|\1|') && jq -Rs '{query: .}' < Server/supabase/19_vx1085_lanes.sql | curl -s -X POST "https://api.supabase.com/v1/projects/$REF/database/query" -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" -H "Content-Type: application/json" -d @-
 ```
 
-**2 — VERIFY (expect marker 16, column_rows 2, laned_readings 0, coloured_tags 0). The query's single quotes ride
-inside a double-quoted `jq --arg`, because a shell single-quoted string cannot carry them — a doubled `''` inside one
-silently becomes nothing:**
+**2 — VERIFY (expect marker 16, column_rows 3, laned_readings 0, coloured_tags 0, folded_tags 0). The query's single
+quotes ride inside a double-quoted `jq --arg`, because a shell single-quoted string cannot carry them — a doubled `''`
+inside one silently becomes nothing:**
 ```
-! cd ~/dev/variorum && set -a && source .env.supabase.local && set +a && REF=$(echo "$VARIORUM_SUPABASE_URL" | sed -E 's|https://([a-z0-9]+)\.supabase\.co.*|\1|') && jq -n --arg q "select sync_schema_version() as marker, (select count(*) from information_schema.columns where table_schema = 'public' and data_type = 'text' and ((table_name = 'reading' and column_name = 'lanes') or (table_name = 'tag' and column_name = 'color'))) as column_rows, (select count(*) from reading where lanes is not null) as laned_readings, (select count(*) from tag where color is not null) as coloured_tags;" '{query: $q}' | curl -s -X POST "https://api.supabase.com/v1/projects/$REF/database/query" -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" -H "Content-Type: application/json" -d @-
+! cd ~/dev/variorum && set -a && source .env.supabase.local && set +a && REF=$(echo "$VARIORUM_SUPABASE_URL" | sed -E 's|https://([a-z0-9]+)\.supabase\.co.*|\1|') && jq -n --arg q "select sync_schema_version() as marker, (select count(*) from information_schema.columns where table_schema = 'public' and data_type = 'text' and ((table_name = 'reading' and column_name = 'lanes') or (table_name = 'tag' and column_name in ('color', 'folded_into')))) as column_rows, (select count(*) from reading where lanes is not null) as laned_readings, (select count(*) from tag where color is not null) as coloured_tags, (select count(*) from tag where folded_into is not null) as folded_tags;" '{query: $q}' | curl -s -X POST "https://api.supabase.com/v1/projects/$REF/database/query" -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" -H "Content-Type: application/json" -d @-
 ```
 
 **3 — THE GRANT SWEEP (run before AND after; the two outputs identical, every row OK/INFO — the 13i-a checklist's
@@ -131,6 +144,9 @@ command, unchanged):**
 
 - **The deploy refused with a 42501 or another grant error:** read it; the 13i-a precedent is a one-line grant fix
   amended into the artifact. Not expected here — 19 adds columns to two tables that already carry every grant.
+- **A Mac or the phone stops at its first round with an unknown-column error naming `folded_into`:** it is a `main`
+  build from between VX-1085's and VX-1186's merges (the second "Before the window" box). Rebuild or reinstall it from
+  `main`; nothing is lost — the round stopped before applying anything.
 - **A Mac shows the "different schema versions" pause after installing 1.7:** the mirror did not land (re-run the
   probe) or the installed app is still 1.6 (About Variorum). Nothing is lost while paused.
 - **You want to roll a Mac back:** quit it, put the A1 copy back, install 1.6 — and the mirror at 16 will then make

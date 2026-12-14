@@ -321,6 +321,9 @@ extension Queries {
         guard let reading = try Reading.fetchOne(db, key: readingID),
               reading.deletedAt == nil
         else { return [] }
+        // The filter holds ids picked from live tags; a fold since reads them
+        // as their survivors.
+        let filter = try ruleReadThroughFolds(db, filter)
 
         // A CAPPED reading's filter applies to the capped assembly — the
         // set she sees — so it runs over the unfiltered read's ids (bounded
@@ -380,13 +383,14 @@ extension Queries {
         // value reads as none (fails closed). Lanes WIN over a grouping tag,
         // as chapters do on a book (one heading source at a time). A book's
         // lanes value is kept-as-dead (a bind leaves it) and never read here.
-        let lanes = reading.kind == .gathering ? GatheringLanes.decode(reading.lanes) : []
+        let lanes = reading.kind == .gathering ? try storedLanes(db, reading.lanes) : []
 
         // Grouping is active only while the tag is live: a dangling
         // `grouping_tag_id` reads as NULL/ungrouped (AppSpec §7; SET NULL
         // never fires under soft delete).
         var groupingRootID: String?
-        if let tagID = reading.groupingTagId, !hasChapters, lanes.isEmpty {
+        if let stored = reading.groupingTagId, !hasChapters, lanes.isEmpty {
+            let tagID = try tagIDReadThroughFolds(db, stored)
             groupingRootID = try String.fetchOne(
                 db,
                 sql: "SELECT id FROM tag WHERE id = ? AND deleted_at IS NULL",
@@ -570,19 +574,24 @@ extension Queries {
     }
 
     /// Each lane's name, lane order — the ONE naming read (`displayName` fed
-    /// the LIVE tags' leaf names; a dead tag reads "(deleted tag)").
+    /// the LIVE tags' leaf names, a retired copy's its survivor's;
+    /// a dead tag reads "(deleted tag)").
     static func gatheringLaneNames(_ db: Database, _ lanes: [GatheringLanes.Lane]) throws -> [String] {
-        let ids = Set(lanes.flatMap { RuleGrammar.positiveTagIDs(of: $0.rule) })
-        var leaf: [String: String] = [:]
+        let stored = Set(lanes.flatMap { RuleGrammar.positiveTagIDs(of: $0.rule) })
+        let roots = try liveRootIDs(db, ids: stored)
+        let ids = Set(stored.map { roots[$0] ?? $0 })
+        var named: [String: String] = [:]
         if !ids.isEmpty {
             let marks = Array(repeating: "?", count: ids.count).joined(separator: ",")
             for row in try Row.fetchAll(
                 db, sql: "SELECT id, name FROM tag WHERE deleted_at IS NULL AND id IN (\(marks))",
                 arguments: StatementArguments(ids.sorted())) {
-                leaf[row["id"]] = row["name"]
+                named[row["id"]] = row["name"]
             }
         }
-        return lanes.enumerated().map { GatheringLanes.displayName($0.element, at: $0.offset) { leaf[$0] } }
+        return lanes.enumerated().map {
+            GatheringLanes.displayName($0.element, at: $0.offset) { named[roots[$0] ?? $0] }
+        }
     }
 
     /// **THE TAG-FAMILY SECTION RULE — one SQL fragment, two readers** (13i-d
@@ -620,6 +629,7 @@ extension Queries {
         _ db: Database, rootID: String, postIDs: [String]
     ) throws -> [String: String] {
         guard !postIDs.isEmpty else { return [:] }
+        let rootID = try tagIDReadThroughFolds(db, rootID)
         let json = String(decoding: try JSONEncoder().encode(postIDs), as: UTF8.self)
         let rows = try Row.fetchAll(
             db,
@@ -725,7 +735,7 @@ extension Queries {
             func livePath(_ id: String) throws -> String? {
                 try String.fetchOne(
                     db, sql: "SELECT path FROM tag WHERE id = ? AND deleted_at IS NULL",
-                    arguments: [id])
+                    arguments: [try tagIDReadThroughFolds(db, id)])
             }
             for conjunct in conjuncts {
                 switch conjunct {
@@ -789,7 +799,7 @@ extension Queries {
         // gets a rule. MALFORMED fails closed as before.
         let match: (conditions: [String], arguments: [(any DatabaseValueConvertible)?])
         var stars = StarContext()
-        switch RuleGrammar.read(reading.querySpec) {
+        switch try storedRule(db, reading.querySpec) {
         case .malformed, .none: return nil
         case .rule(let term):
             // 13i-b U4 (F-U3-3): the ★ term's context — read only when

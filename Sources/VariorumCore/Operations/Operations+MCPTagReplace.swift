@@ -112,25 +112,25 @@ extension Operations {
     }
 
     /// Revives the application only while it is dead on `stamp` — the stamp
-    /// its partner half wrote — its tag and note live, and no live twin stands
-    /// (`uq_post_tag_live`: a re-application by hand since keeps the pair). In
-    /// the caller's transaction; returns whether it did (`reapplyAppliedTag`'s
-    /// rule).
+    /// its partner half wrote — its note live, its tag live (a tag a sync fold
+    /// retired since read as its survivor, the row filed under it — design
+    /// §7), and no live twin stands (`uq_post_tag_live`: a re-application by
+    /// hand since keeps the pair). In the caller's transaction; returns
+    /// whether it did (`reapplyAppliedTag`'s rule).
     func reviveTagApplication(_ db: Database, _ applicationID: String, deadOn stamp: String?) throws -> Bool {
         guard let stamp,
               let row = try Row.fetchOne(
                 db,
                 sql: """
                     SELECT pt.tag_id, pt.post_id FROM post_tag pt
-                    JOIN tag t ON t.id = pt.tag_id AND t.deleted_at IS NULL
                     JOIN container c ON c.id = pt.post_id AND c.deleted_at IS NULL
                     WHERE pt.id = ? AND pt.deleted_at = ?
                     """,
                 arguments: [applicationID, stamp]),
-              try liveApplication(db, table: "post_tag", tagID: row["tag_id"],
-                                  targetColumn: "post_id", targetID: row["post_id"]) == nil
+              try reviveApplication(
+                db, table: "post_tag", targetColumn: "post_id",
+                id: applicationID, tagID: row["tag_id"], targetID: row["post_id"])
         else { return false }
-        try db.execute(sql: "UPDATE post_tag SET deleted_at = NULL WHERE id = ?", arguments: [applicationID])
         try voidPurgeIntents(db, table: "post_tag", rowID: applicationID)
         return true
     }

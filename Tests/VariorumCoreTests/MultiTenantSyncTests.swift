@@ -507,8 +507,8 @@ struct MultiTenantSyncTests {
         let bServerRowBefore = await world.server.currentRow(
             table: "tag", rowID: bTagID, for: Self.userB)
 
-        // A's fleet converges THROUGH the repair (keep lexically smaller
-        // id, tombstone the duplicate).
+        // A's fleet converges THROUGH the repair (the earlier-created
+        // keeps, the duplicate retired into it).
         try await fleetQuiesce(world.a1, world.a2)
         for db in [world.a1.db, world.a2.db] {
             #expect(try db.fetchInt(

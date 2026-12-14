@@ -162,16 +162,19 @@ final class BookCardTagsModel {
     /// The ONE fetch — `post_tag` and `tag` only (and `wing` through the
     /// wing scope), never `container` or `variant`: a keystroke's autosave
     /// never wakes it. ∝ the window's notes' applications + the wing's
-    /// vocabulary (author-scale) + the rule's tags.
+    /// vocabulary (author-scale) + the rule's tags. A rule id naming a copy a
+    /// sync fold retired is keyed to its live survivor (`Queries.liveRootIDs`).
     nonisolated static func fetch(
         _ db: Database, postIDs: [String], wingID: String, ruleTagIDs: [String]
     ) throws -> Snapshot {
-        Snapshot(
+        let roots = try Queries.liveRootIDs(db, ids: ruleTagIDs)
+        let live = Dictionary(
+            try Queries.liveTags(db, ids: Array(Set(roots.values))).map { ($0.id, $0) },
+            uniquingKeysWith: { first, _ in first })
+        return Snapshot(
             worn: try Queries.wornTagRows(db, noteIDs: postIDs),
             vocabulary: try Queries.allTags(db, wingID: wingID),
-            ruleTags: Dictionary(
-                try Queries.liveTags(db, ids: ruleTagIDs).map { ($0.id, $0) },
-                uniquingKeysWith: { first, _ in first }))
+            ruleTags: roots.compactMapValues { live[$0] })
     }
 
     /// The book's read, HELD while the switch shows tags (the `.task(id:)`

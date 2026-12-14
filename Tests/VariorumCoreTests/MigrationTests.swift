@@ -111,7 +111,12 @@ struct MigrationTests {
         // insert, O(N²) (the deferred-FK child scan; the U1b record).
         // LOCAL only, no §12 event, marker 14.
         "idx_block_default_variant", "idx_cblock_chosen_variant",
-    ]).union(Self.ownerAdoptionIndexes)
+    ]).union(Self.ownerAdoptionIndexes).union(Self.foldPointerIndexes)
+
+    /// v1_40's partial index on `tag.folded_into` — the reverse walk from a
+    /// survivor to the copies a fold retired into it
+    /// (notes/plans/vx-1186/design.md §3).
+    static let foldPointerIndexes: Set<String> = ["idx_tag_folded_into"]
 
     /// VM-67 (A JUSTIFIED EDIT, the ritual — the VM-64 run, batch 4): v1_38's
     /// eleven partial indexes on the rows still lacking an owner, one per
@@ -212,8 +217,8 @@ struct MigrationTests {
             "uq_mcp_grant_standing_place",
             "idx_cblock_dead_block",
             "idx_block_default_variant", "idx_cblock_chosen_variant",
-        ]).union(Self.ownerAdoptionIndexes),
-        "v1_17 + v1_18 + v1_22 + v1_24 + v1_26 + v1_28 + v1_30 + v1_34 + v1_36 + v1_38 add exactly these indexes")
+        ]).union(Self.ownerAdoptionIndexes).union(Self.foldPointerIndexes),
+        "v1_17 + v1_18 + v1_22 + v1_24 + v1_26 + v1_28 + v1_30 + v1_34 + v1_36 + v1_38 + v1_40 add exactly these indexes")
         #expect(after == Self.expectedIndexes)
     }
 
@@ -245,7 +250,8 @@ struct MigrationTests {
         #expect(try indexes().subtracting(before) == Set([
             "idx_cblock_dead_block",
             "idx_block_default_variant", "idx_cblock_chosen_variant",
-        ]).union(Self.ownerAdoptionIndexes), "v1_34 + v1_36 + v1_38 add exactly these indexes")
+        ]).union(Self.ownerAdoptionIndexes).union(Self.foldPointerIndexes),
+        "v1_34 + v1_36 + v1_38 + v1_40 add exactly these indexes")
         let sql = try queue.read { db in
             try String.fetchOne(
                 db, sql: "SELECT sql FROM sqlite_master WHERE type = 'index' AND name = 'idx_cblock_dead_block'")
@@ -280,6 +286,7 @@ struct MigrationTests {
         // full chain past v1_35 now also adds v1_38's eleven; v1_36's claim
         // is unchanged — it adds exactly the two.
         #expect(try indexes().subtracting(before).subtracting(Self.ownerAdoptionIndexes)
+                    .subtracting(Self.foldPointerIndexes)
                 == ["idx_block_default_variant", "idx_cblock_chosen_variant"],
                 "v1_36 adds exactly the two indexes")
         let shapes = try queue.read { db in

@@ -12,11 +12,14 @@ extension Queries {
     /// read them — a dangling pointer is Home's, VX-1133 — archived notes
     /// included, not already wearing it), so the number the offer says is the
     /// number the act will tag, by construction. A dead or missing tag
-    /// answers 0 (it can tag nothing). Cost ∝ the book's own rows (P1).
+    /// answers 0 (it can tag nothing); a retired copy counts for its
+    /// survivor. Cost ∝ the book's own rows (P1).
     public static func membersMissingTag(
         _ db: Database, readingID: String, tagID: String
     ) throws -> Int {
-        try Int.fetchOne(
+        // A retired copy counts for its survivor.
+        let tagID = try tagIDReadThroughFolds(db, tagID)
+        return try Int.fetchOne(
             db,
             sql: """
                 SELECT COUNT(*) FROM reading_post rp
@@ -44,7 +47,7 @@ extension Queries {
         guard let reading = try Reading.fetchOne(db, key: readingID),
               reading.deletedAt == nil
         else { return 0 }
-        let ids = reading.autoTagIDs
+        let ids = try tagIDsReadThroughFolds(db, reading.autoTagIDs)
         guard !ids.isEmpty else { return 0 }
         let marks = Array(repeating: "?", count: ids.count).joined(separator: ",")
         let bookWing = try wingIsLive(db, id: reading.wingId) ? reading.wingId : ""
