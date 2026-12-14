@@ -1163,13 +1163,25 @@ struct BookView: View {
                         // the end (R19). Tall, because with TWO chapters this strip is the ONLY
                         // way to move one down.
                         if structure.chaptersActive, structure.reading?.kind == .book {
+                            // It takes the WHOLE room under the last row — up
+                            // over the gap after the last group, down to the
+                            // list's foot (`navigatorListFill`) — so no band
+                            // under the last row neither lights nor acts
+                            // (PROVISIONAL P-1232-B4-1).
                             Color.clear
-                                .frame(height: 28)
+                                .frame(
+                                    minHeight: 28 + BookNavigatorLayout.groupSpacing,
+                                    maxHeight: .infinity)
                                 .frame(maxWidth: .infinity)
                                 .modifier(endZoneDrop(
-                                    line: navigatorDropLine, hover: $navigatorDropHover, face: .navigator))
+                                    line: navigatorDropLine, hover: $navigatorDropHover, face: .navigator,
+                                    reach: BookNavigatorLayout.groupSpacing))
+                                .padding(.top, -BookNavigatorLayout.groupSpacing)
                         }
                     }
+                    .modifier(NavigatorListFill(
+                        fill: navigatorListFill,
+                        active: structure.chaptersActive && structure.reading?.kind == .book))
                     // VX-562: room for the viewed chapter's wash to reach past
                     // its row (`BookNavigatorLayout.washBleed`) — the list's
                     // content steps in by the bleed and its scroll steps out
@@ -1189,6 +1201,7 @@ struct BookView: View {
                 .coordinateSpace(name: BookNavigatorFollow.space)
                 .onScrollGeometryChange(for: CGFloat.self) { $0.containerSize.height } action: { _, height in
                     navigatorFollow.listResized(height)
+                    navigatorListFill.height = height
                 }
                 .onScrollPhaseChange { _, phase in navigatorFollow.phase(phase) }
                 .onAppear { wireNavigatorFollow(proxy) }
@@ -1334,14 +1347,20 @@ struct BookView: View {
     /// and only where the one rule says the thing lands there (`endZoneLit`):
     /// a note that will stand above another unfiled note lights that note's
     /// row instead.
+    ///
+    /// `reach`: how far the zone reaches up over the gap above it (the column's
+    /// spacing after the last row); its line draws where that gap ends, as a
+    /// heading's does.
     private func endZoneDrop(
-        line: BookDropLine?, hover: Binding<BookDropLine.Hover?>, face: LaneDropSite.Face
+        line: BookDropLine?, hover: Binding<BookDropLine.Hover?>, face: LaneDropSite.Face,
+        reach: CGFloat
     ) -> LaneDropTarget {
         LaneDropTarget(
             tokens: tokens, lit: endZoneLit(line),
             accept: { acceptDrop($0, chapter: .end, post: .unfiled) },
             targeted: dropHover(hover, .end),
             line: .aboveRow,
+            lineInset: reach,
             probe: endZoneSite(face))
     }
 
@@ -2760,6 +2779,11 @@ struct BookView: View {
     /// readings never re-render the book.
     @State private var navigatorFollow = BookNavigatorFollowMemory()
 
+    /// The navigator list's visible height, for its end zone's fill
+    /// (`NavigatorListFill`) — written by the list's scroll geometry and read
+    /// only by the fill's own frame, so a resize never re-renders the book.
+    @State private var navigatorListFill = BookNavigatorListFill()
+
     /// VX-646: the follow's road (the list's proxy) and, in DEBUG, its oracle
     /// and its phase seam — a pin plays a hand scroll through the same door
     /// `onScrollPhaseChange` takes (the Open list's `SidebarSectionPhaseSeam`
@@ -3579,10 +3603,15 @@ struct BookView: View {
                 // Tall (44): in the BODY this strip sits after a whole book's prose and
                 // is the only "put this chapter last" target there is — a two-chapter
                 // book has nowhere else to go. Empty space at the end of a scroll costs
-                // nothing.
-                .frame(height: 44)
+                // nothing. It reaches up over the column's gap after the last row, so
+                // the room right under that row takes the drop too (PROVISIONAL
+                // P-1232-B4-1); the page's layout is unchanged (the reach's padding
+                // gives back what its height takes).
+                .frame(height: 44 + BookOutlineHeights.rowSpacing)
                 .frame(maxWidth: .infinity)
-                .modifier(endZoneDrop(line: dropLine, hover: $bodyDropHover, face: .page))
+                .modifier(endZoneDrop(
+                    line: dropLine, hover: $bodyDropHover, face: .page, reach: BookOutlineHeights.rowSpacing))
+                .padding(.top, -BookOutlineHeights.rowSpacing)
         }
     }
 
@@ -5370,6 +5399,40 @@ private struct OutlinePostRow: View {
         // Step 3 points at the first story's card (the card's body
         // IS the door into the note's own page).
         .tourAnchor(.outlineCard(entry.postID), cornerRadius: 10)
+    }
+}
+
+/// The navigator list's visible height (`NavigatorListFill`'s one input).
+@Observable
+final class BookNavigatorListFill {
+    var height: CGFloat = 0
+}
+
+/// **The navigator's rows stand in at least the list's visible height**, so
+/// a chaptered book's end zone — the column's one row that grows — takes the
+/// whole room under the last row (no band there that neither lights nor
+/// acts). The height is read by a child view, so a resize re-renders this
+/// frame alone, never the book.
+struct NavigatorListFill: ViewModifier {
+    let fill: BookNavigatorListFill
+    let active: Bool
+
+    @ViewBuilder
+    func body(content: Content) -> some View {
+        if active {
+            NavigatorListFillFrame(fill: fill, content: content)
+        } else {
+            content
+        }
+    }
+}
+
+private struct NavigatorListFillFrame<Content: View>: View {
+    let fill: BookNavigatorListFill
+    let content: Content
+
+    var body: some View {
+        content.frame(minHeight: fill.height, alignment: .top)
     }
 }
 

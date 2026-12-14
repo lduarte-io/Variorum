@@ -12,7 +12,7 @@
 | 1 | This record, LIVE STATUS first | DONE (this commit) |
 | 2 | PART A — the oracle and the one rule, kept on the old tree (no behaviour change) | DONE (`a222560ed`; compiled — `bft-A4` TEST BUILD SUCCEEDED in `DerivedData/vx1232-b4`) |
 | 3–7 | B1 — fixes 1 to 5's LIGHT (one mechanism: the page's and navigator's targets read the one rule through one hover state per face): note rows' no-ops dark (1), a chapter over rows lights its boundary (2), headings' no-ops dark (3), the end zones' overlay line (4), a note over an end zone lights where it lands (5's light) | WRITTEN, NOT YET COMPILED — the coordinator's QUIET (no new build until LIFT); committed as written (this commit) |
-| 7b | B2 — fix 5's REACH: the end zones reach up over the gap above them; the navigator's zone fills the room under the last row (the dead band) — PROVISIONAL `P-1232-B4-1` (a drop in the old dead band now acts) | NOT STARTED |
+| 7b | B2 — fix 5's REACH: the end zones reach up over the gap above them; the navigator's zone fills the room under the last row (the dead band) — PROVISIONAL `P-1232-B4-1` (a drop in the old dead band now acts) | WRITTEN, NOT YET COMPILED (QUIET) — this commit |
 | 8 | Fix 6 — the Book Panel's seats and false-offer rule | NOT STARTED |
 | 9 | Fix 7 — the declared payload type (only if leg E confirmed the hazard) | WAITING for leg E's verdict |
 | 10 | Suspect 1 — the laned gathering's card line | WAITING for leg C's verdict |
