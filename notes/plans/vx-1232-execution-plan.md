@@ -758,7 +758,7 @@ Machinery kept: "dragloop frames 1" at the 0.02-s read after five gutter release
 
 ### THE FINAL WALK, WINDOW 2 — READ (2026-12-14 ~00:00; the walk 23:31–23:49 on `vx1232-b4f`; the driver's report `batch-4-look-d.md`)
 
-**VX-1270's answer, her shape (T1b–T6b, six lane moves, per-drop recordings, frame-counted):** a note settles into its new lane in **0.49–0.55 seconds** at load 2–3 — the light clears in ~0.05–0.11 s, the drag image lingers to ~0.36–0.42 s, the card stands in ONE frame at ~0.5 s, chips and receipt by ~0.8 s. Under 1-minute load 54 a List-row move's settle showed at ~2.1 s: the "second" she felt tracks the MACHINE'S LOAD, not the mechanic. On the ticket with the recordings' location; to her bundle.
+**VX-1270's answer, her shape (T1b–T6b, six lane moves, per-drop recordings, frame-counted):** a note settles into its new lane in **0.49–0.55 seconds** at load 2–3 — the light clears in ~0.05–0.11 s, the drag image lingers to ~0.36–0.42 s, the card stands in ONE frame at ~0.5 s, chips and receipt by ~0.8 s. Under 1-minute load 54 a List-row move's settle showed at ~2.1 s: the "second" she felt is LIKELY the machine's load — measured is the half-second at low load over six drops; the load link rests on that one slow List drop (dec11's wording care, taken). On the ticket with the recordings' location; to her bundle.
 
 | Rows | What the report and stills show | Verdict |
 |---|---|---|
