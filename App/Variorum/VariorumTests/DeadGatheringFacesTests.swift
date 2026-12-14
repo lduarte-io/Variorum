@@ -261,6 +261,43 @@ struct DeadGatheringFacesTests {
         #endif
     }
 
+    /// **A leaving line never writes over the record of a line that stays.**
+    /// The hosted page's own order, measured at an 1100-point window: the
+    /// out-of-flow line records the book's line; the in-flow line records the
+    /// sentence, 543 × 32, whole 32; the out-of-flow line, on its way out, is
+    /// laid out once more with the sentence, squeezed to 26.5 points wide
+    /// (whole 512), and records that; then it leaves. What a reader gets is
+    /// the in-flow line's record, its whole height included. Pure over the
+    /// probe, no view. RED ON OLD: the key held one record, so the leaving
+    /// line's last layout started it afresh as its own and its release
+    /// cleared it, and the sentence pins above read nothing.
+    @Test func aLeavingLineNeverWritesOverTheRecordOfALineThatStays() {
+        #if DEBUG
+        let key = BookEmptyStateProbe.key("oracle-\(UUID().uuidString)", face: "outline")
+        defer { BookEmptyStateProbe.forget(key) }
+        let outOfFlow = UUID()
+        let inFlow = UUID()
+        let sentence = "This gathering can never show a note: tags its rule needs, #alpha-walk, #beta-walk "
+            + "and 2 more, were deleted."
+        let staying = BookEmptyStateProbe.Drawn(words: sentence, shown: CGSize(width: 543, height: 32), whole: 32)
+
+        BookEmptyStateProbe.record(
+            key, owner: outOfFlow, words: "This book has no notes yet.", shown: CGSize(width: 165, height: 16))
+        BookEmptyStateProbe.record(key, owner: outOfFlow, whole: 16)
+        BookEmptyStateProbe.record(key, owner: inFlow, words: sentence, shown: staying.shown)
+        BookEmptyStateProbe.record(key, owner: inFlow, whole: staying.whole)
+
+        BookEmptyStateProbe.record(key, owner: outOfFlow, words: sentence, shown: CGSize(width: 26.5, height: 512))
+        BookEmptyStateProbe.record(key, owner: outOfFlow, whole: 512)
+        #expect(BookEmptyStateProbe.lines(key).contains(staying),
+                "the leaving line's last layout writes its own record, never the staying line's")
+
+        BookEmptyStateProbe.release(key, owner: outOfFlow)
+        #expect(BookEmptyStateProbe.lines(key) == [staying],
+                "a reader gets the line that stays, whole height included: \(BookEmptyStateProbe.lines(key))")
+        #endif
+    }
+
     // MARK: - The page leaves when its book is gone, whatever the road
 
     /// A LIVE gathering on `walk` with a note it shows, its page standing in a
