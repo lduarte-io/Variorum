@@ -473,7 +473,9 @@ nonisolated enum BookPanelBrain {
     /// **The panel's lit line** — the book's one rule (`BookDropLine`, the
     /// page's and the navigator's) on the panel's own lines: above the note
     /// the dragged note will land right above; under a chapter row's name for
-    /// a note joining that chapter at its top; above the chapter row a
+    /// a note joining that chapter at its top, or where the book's order
+    /// places it (a stamp order — under "unfiled" for the notes outside every
+    /// chapter); above the chapter row a
     /// dragged chapter lands before; at the end of the chapters (above
     /// "unfiled", else under the last line) for a chapter landing last; and
     /// nil — nothing lit — wherever the drop would change nothing or nothing
@@ -514,6 +516,11 @@ nonisolated enum BookPanelBrain {
             return lines.contains(.unfiled) ? .above(Line.unfiled.id) : .below(last)
         case .bookEnd:
             return .below(last)
+        case .intoChapter(let sectionID?):
+            // Into that chapter where the order places the note: under its name.
+            return .below(Line.chapterID(sectionID))
+        case .intoChapter(nil):
+            return lines.contains(.unfiled) ? .below(Line.unfiled.id) : nil
         }
     }
 

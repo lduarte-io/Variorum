@@ -28,6 +28,12 @@ nonisolated enum BookDropLine: Equatable, Sendable {
     case afterChapters
     /// After every note: the dragged note leaves every chapter and lands last.
     case bookEnd
+    /// Into this chapter (nil: among the notes outside every chapter) where
+    /// the book's order places the note — a drop that names no slot, as in a
+    /// stamp order: the chapter's heading wears its line under the name and
+    /// its rows a quiet outline, never a line between rows (a laned
+    /// gathering's form, where the gathering's order places a moved note).
+    case intoChapter(String?)
 
     /// The target under the cursor.
     enum Hover: Equatable, Sendable {
