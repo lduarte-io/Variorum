@@ -70,6 +70,14 @@ public enum StoredText {
         text.map(nullCount) ?? 0
     }
 
+    /// **Blank as stored**: nothing but spaces and line breaks once every
+    /// U+0000 is removed. The one rule for "this text holds no words" — the
+    /// take `edit_take` would leave blank, a span move's remainder, a take
+    /// that cannot become a block. Pure; ∝ the text.
+    public static func isBlank(_ text: String) -> Bool {
+        stripped(text).trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+    }
+
     /// **The same words in another SPELLING** (VX-358 — RUN VX-548 batch 2a,
     /// PROVISIONAL MB-5): `text` equals `stored` under Swift's `String`
     /// equality — CANONICAL equivalence, the rule every text no-op guard here

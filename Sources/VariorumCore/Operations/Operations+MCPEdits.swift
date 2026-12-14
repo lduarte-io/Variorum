@@ -147,7 +147,7 @@ extension Operations {
                 case .notUnique(let occurrences):
                     throw MCPTakeReplacementRefusal.occurrences(occurrences)
                 case .replaced(let text):
-                    guard !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
+                    guard !StoredText.isBlank(text) else {
                         throw MCPTakeReplacementRefusal.wouldEmptyTake
                     }
                     newText = text

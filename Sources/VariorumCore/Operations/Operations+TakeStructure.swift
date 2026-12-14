@@ -59,8 +59,9 @@ extension Operations {
     ///
     /// The take must be a live ACTIVE take of this block (an archived take of
     /// the same block diagnoses precisely — the `divideDuplicating`
-    /// validation grammar), and it must carry TEXT: a blank take has nothing
-    /// to become, so it refuses rather than minting an empty block (AR-1(d) —
+    /// validation grammar), and it must carry TEXT: a blank take — empty, or
+    /// only spaces and line breaks (`StoredText.isBlank`) — has nothing to
+    /// become, so it refuses rather than minting a block of nothing (AR-1(d) —
     /// `takesToBlocks` skips blanks instead). A one-take fan refuses through
     /// the standing I10 guard (`ensureNotLastActive`): a take moves out when
     /// there is another left behind; emptying a block is `divide`'s job, not
@@ -88,7 +89,7 @@ extension Operations {
                 try guardian?(db)
                 let context = try placedContext(db, blockID: blockID)
                 let take = try convertibleTake(db, blockID: blockID, variantID: variantID)
-                guard !take.workingText.isEmpty else {
+                guard !StoredText.isBlank(take.workingText) else {
                     throw OperationError.emptyTakeCannotBecomeABlock(variantID: variantID)
                 }
                 try ensureNotLastActive(db, take)
@@ -150,8 +151,9 @@ extension Operations {
     /// take, then alternates), so the two halves of A21 agree, and a
     /// conversion never silently changes what the note reads as.
     ///
-    /// Blank takes are SKIPPED, counted, and reported (AR-1(d)); archived
-    /// takes ride nowhere and stay on the source block (AR-1(f) — the
+    /// Blank takes — empty, or only spaces and line breaks — are SKIPPED,
+    /// counted, and reported (AR-1(d)); archived takes ride nowhere and stay
+    /// on the source block (AR-1(f) — the
     /// divide-W unmarked-variant precedent). ONE transaction, ONE undo entry
     /// whose inverse tombstones every mint and un-archives every source.
     /// Refuses when the block has no other take with prose in it.
@@ -175,7 +177,7 @@ extension Operations {
                         """,
                     arguments: [blockID])
                 let others = fan.filter { $0.id != context.rendered.id }
-                let convertible = others.filter { !$0.workingText.isEmpty }
+                let convertible = others.filter { !StoredText.isBlank($0.workingText) }
                 guard !convertible.isEmpty else {
                     throw OperationError.noConvertibleTakes(blockID: blockID)
                 }

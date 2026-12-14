@@ -159,12 +159,10 @@ extension MCPWriteTools {
             // this door's act — blanking a block in a lens is a BLANK TAKE
             // (`add_take` with an empty text, R-VX171-2), never an edit that
             // empties her text; this refusal is what makes it so.
-            // Whitespace alone is blank too (P-VX168-U3-2).
-            // VX-774: blank AS IT WOULD BE STORED —
-            // the op removes every U+0000 (VX-357, `StoredText.stripped`), so a
-            // text of only null characters is the empty take, refused here
-            // exactly as the replace form's stripped result is (`wouldEmptyTake`).
-            guard !StoredText.stripped(text).trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
+            // Blank AS IT WOULD BE STORED (`StoredText.isBlank`): whitespace
+            // alone, or only null characters, is the empty take — refused here
+            // exactly as the replace form's result is (`wouldEmptyTake`).
+            guard !StoredText.isBlank(text) else {
                 throw ArgumentFailure(message: Self.editTakeBlankRefusal)
             }
             guard let expected = try optionalString(args, "expected_text") else {
