@@ -137,7 +137,8 @@ Reverse ONLY the product files (`App/Variorum/Variorum/**`) of: no compile-fix c
 **3. The commands** (zsh, from `~/dev/variorum-vx-1232/App/Variorum`; `W` a fresh session-scratch folder; each leg in its own session — perl `POSIX::setsid` — polled in calls well under three minutes):
 
 ```zsh
-X=DerivedData/vx1232-b4/Build/Products/Variorum_Variorum_macosx27.0-arm64.xctestrun
+X=DerivedData/vx1232-b4m/Build/Products/Variorum_Variorum_macosx27.0-arm64.xctestrun
+# X repointed 2026-12-13 21:55: F3 runs ONCE on the MERGED tree (dec11's agreed shape; vx1232-b4 ran O1/F1/F2 and was deleted for disk; its result bundles are the window's record).
 XO=DerivedData/vx1232-b4-old/Build/Products/Variorum_Variorum_macosx27.0-arm64.xctestrun
 pins=(BookDropFaceTests BookPanelDropLineTests LanedCardDropTests BookDragPayloadTests BookDropLineRuleTests
   ChapterDropLineTests DragTypeDeclarationTests)
@@ -188,6 +189,9 @@ reg=(
   VX1157UnusedTagLanesTests VX889GatheringMintWingTests
 )
 reg=(${reg/#/-only-testing:VariorumTests/})
+# regm (2026-12-13 21:55) = reg + the merge-in's four re-run suites, for the one merged-tree leg.
+regm=($reg -only-testing:VariorumTests/CapabilityRegistryTests -only-testing:VariorumTests/ShellChromeTests -only-testing:VariorumTests/DragTypeDeclarationTests -only-testing:VariorumTests/WingsPaneTests)
+regm=(${(u)regm})
 # normal:  xcodebuild test-without-building -xctestrun "$X|$XO" -destination 'platform=macOS' \
 #            -resultBundlePath "$W/<leg>.xcresult" "${sel[@]}" 2>&1 | tee "$W/<leg>.log"; print -r -- "xcodebuild exit: ${pipestatus[1]}"
 # then:    ../../Tools/assert-tests-ran "$W/<leg>.xcresult" "$W/<leg>.log" --expect-at-least <N>
