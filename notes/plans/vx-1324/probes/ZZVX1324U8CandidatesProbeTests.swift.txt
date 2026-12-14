@@ -1,0 +1,214 @@
+//
+//  ZZVX1324U8CandidatesProbeTests.swift — VX-1324 unit 8's throwaway probe (never committed as code;
+//  its text is kept as notes/plans/vx-1324/probes/ZZVX1324U8CandidatesProbeTests.swift.txt). Gated by
+//  VX1324_U8=1; it uses the instruments in AAAVX1324U8StartProbeTests.swift and the capped book of
+//  ZZVX1324U8OutlineRigProbeTests.swift.
+//
+//  The release candidates, one page each. Every candidate is a pair of tests: the first mounts the
+//  rig's capped 300-note BookView (three notes for `smallBook`) in its own plain window, awaits four
+//  turns, applies the candidate and ends as the rig's tests end (the sweep runs after it); the second
+//  prints `CAND[<name>]` — the page's hosting view, model, structure and session, freed or alive, by
+//  weak reference — with the table's figures beside it. Each candidate's hosting view is its own class
+//  (`U8CandHosting<BookView, U8CTag…>`), so the hold's `heap` can count them apart. Nothing crosses
+//  tests but weak references and counters.
+//
+
+import AppKit
+import Foundation
+import GRDB
+import SwiftUI
+import Testing
+import VariorumCore
+@testable import Variorum
+
+enum U8Cand: String {
+    case control, neverKey, focusClearedWhileKey, emptiedWhileKey, closed, keyHandedOn
+    case rekeyedEmptyMakeKey, rekeyedEmptyFront, smallBook
+}
+
+enum U8CTagControl {}
+enum U8CTagNeverKey {}
+enum U8CTagFocusCleared {}
+enum U8CTagEmptiedWhileKey {}
+enum U8CTagClosed {}
+enum U8CTagKeyHandedOn {}
+enum U8CTagRekeyedMakeKey {}
+enum U8CTagRekeyedFront {}
+enum U8CTagSmallBook {}
+
+/// One class per candidate, by its tag, counted at birth and at deinit.
+final class U8CandHosting<Content: View, Tag>: NSHostingView<Content> {
+    init(counting rootView: Content) {
+        super.init(rootView: rootView)
+        u8Bump("candHosting+\(Tag.self)")
+    }
+    required init(rootView: Content) {
+        super.init(rootView: rootView)
+        u8Bump("candHosting+\(Tag.self)")
+    }
+    required init?(coder: NSCoder) { fatalError("not used") }
+    deinit { u8Bump("candHosting-\(Tag.self)") }
+}
+
+/// Mounts the candidate's page and applies the steps that happen while the test holds its window;
+/// returns the window after the test's own close (the rig's `defer`, or the candidate's form of it).
+@MainActor
+private func u8CandMount<Tag>(_ cand: U8Cand, _ tag: Tag.Type) async throws -> NSWindow {
+    let notes = cand == .smallBook ? 3 : BookViewModel.entryWindow
+    return try await u8WithCappedBook(notes: notes) { session, db, readingID in
+        let model = BookViewModel(session: session, readingID: readingID)
+        let structure = BookStructureModel(session: session, readingID: readingID)
+        structure.adopt(.init(
+            reading: try await db.read { [readingID] in try Queries.reading($0, id: readingID) },
+            sections: try await db.read { [readingID] in
+                try Queries.readingSections($0, readingID: readingID)
+            },
+            deletedSections: [],
+            assignments: try await db.read { [readingID] in
+                try Queries.sectionAssignments($0, readingID: readingID)
+            }))
+        await model.adopt(try await db.read { [readingID] in
+            try Queries.assembleReading($0, readingID: readingID)
+        })
+        let window = NSWindow(
+            contentRect: NSRect(x: 60, y: 60, width: 1200, height: 760),
+            styleMask: [.titled], backing: .buffered, defer: false)
+        window.isReleasedWhenClosed = false
+        let hosting = U8CandHosting<BookView, Tag>(counting:
+            BookView(session: session, readingID: readingID, model: model, structure: structure))
+        hosting.frame = NSRect(x: 0, y: 0, width: 1200, height: 760)
+        window.contentView = hosting
+        if cand == .neverKey { window.orderFrontRegardless() } else { window.makeKeyAndOrderFront(nil) }
+        var other: NSWindow?
+        defer {
+            if cand == .closed {
+                window.close()
+            } else {
+                window.orderOut(nil)
+                window.close()
+            }
+            other?.orderOut(nil)
+            other?.close()
+        }
+        U8Weak.keep("cand.\(cand.rawValue).hosting", hosting)
+        U8Weak.keep("cand.\(cand.rawValue).model", model)
+        U8Weak.keep("cand.\(cand.rawValue).structure", structure)
+        U8Weak.keep("cand.\(cand.rawValue).session", session)
+        for _ in 0..<4 { await u8Turn(window, hosting) }
+        u8Say("CANDMOUNT[\(cand.rawValue)] key=\(window.isKeyWindow) "
+            + "firstResponder=\(window.firstResponder.map { String(describing: type(of: $0)) } ?? "nil")")
+        switch cand {
+        case .focusClearedWhileKey:
+            window.makeFirstResponder(nil)
+            await u8Turn(window, hosting)
+            u8Say("CANDSTEP[\(cand.rawValue)] key=\(window.isKeyWindow) "
+                + "firstResponder=\(window.firstResponder.map { String(describing: type(of: $0)) } ?? "nil")")
+        case .emptiedWhileKey:
+            window.contentView = nil
+            await u8Turns(2)
+            u8Say("CANDSTEP[\(cand.rawValue)] key=\(window.isKeyWindow) content=\(window.contentView == nil ? "nil" : "kept")")
+        case .keyHandedOn:
+            let next = NSWindow(
+                contentRect: NSRect(x: 100, y: 100, width: 300, height: 200),
+                styleMask: [.titled], backing: .buffered, defer: false)
+            next.isReleasedWhenClosed = false
+            next.contentView = NSView(frame: NSRect(x: 0, y: 0, width: 300, height: 200))
+            next.makeKeyAndOrderFront(nil)
+            other = next
+            await u8Turns(2)
+            u8Say("CANDSTEP[\(cand.rawValue)] pageKey=\(window.isKeyWindow) otherKey=\(next.isKeyWindow)")
+        default:
+            break
+        }
+        return window
+    }
+}
+
+/// One candidate's first test: the page mounted, the candidate applied, the window left for the sweep.
+@MainActor
+func u8CandRun<Tag>(_ cand: U8Cand, _ tag: Tag.Type) async throws {
+    let window = try await u8CandMount(cand, tag)
+    switch cand {
+    case .rekeyedEmptyMakeKey:
+        window.contentView = nil
+        window.makeKey()
+        await u8Turns(2)
+        u8Say("CANDSTEP[\(cand.rawValue)] key=\(window.isKeyWindow) visible=\(window.isVisible)")
+        window.orderOut(nil)
+    case .rekeyedEmptyFront:
+        window.contentView = nil
+        window.makeKeyAndOrderFront(nil)
+        await u8Turns(2)
+        u8Say("CANDSTEP[\(cand.rawValue)] key=\(window.isKeyWindow) visible=\(window.isVisible)")
+        window.orderOut(nil)
+    default:
+        break
+    }
+    u8Census("cand.\(cand.rawValue).after")
+}
+
+/// One candidate's second test: after the sweep has run on the first.
+@MainActor
+func u8CandRead<Tag>(_ cand: U8Cand, _ tag: Tag.Type) {
+    func state(_ part: String) -> String {
+        U8Weak.refs["cand.\(cand.rawValue).\(part)"]?.object == nil ? "freed" : "ALIVE"
+    }
+    let alive = u8Get("candHosting+\(Tag.self)") - u8Get("candHosting-\(Tag.self)")
+    let t = u8ReadTable()
+    u8Say("CAND[\(cand.rawValue)] hosting=\(state("hosting")) model=\(state("model")) "
+        + "structure=\(state("structure")) session=\(state("session")) aliveCount=\(alive) "
+        + "| footprintMB=\(u8FootprintMB()) \(t.line)")
+}
+
+@MainActor
+@Suite("ZZ VX-1324 U8 — the release candidates, one page each", .serialized,
+       .leftWindowsLetGo, .enabled(if: u8On))
+struct ZZVX1324U8CandidatesProbe {
+    @Test func a0_baseline() async {
+        u8StartSampler()
+        await u8Turns(3)
+        u8Census("cand.baseline")
+    }
+
+    @Test func b1_control() async throws { try await u8CandRun(.control, U8CTagControl.self) }
+    @Test func b2_controlRead() { u8CandRead(.control, U8CTagControl.self) }
+
+    @Test func c1_neverKey() async throws { try await u8CandRun(.neverKey, U8CTagNeverKey.self) }
+    @Test func c2_neverKeyRead() { u8CandRead(.neverKey, U8CTagNeverKey.self) }
+
+    @Test func d1_focusClearedWhileKey() async throws {
+        try await u8CandRun(.focusClearedWhileKey, U8CTagFocusCleared.self)
+    }
+    @Test func d2_focusClearedWhileKeyRead() { u8CandRead(.focusClearedWhileKey, U8CTagFocusCleared.self) }
+
+    @Test func e1_emptiedWhileKey() async throws {
+        try await u8CandRun(.emptiedWhileKey, U8CTagEmptiedWhileKey.self)
+    }
+    @Test func e2_emptiedWhileKeyRead() { u8CandRead(.emptiedWhileKey, U8CTagEmptiedWhileKey.self) }
+
+    @Test func f1_closed() async throws { try await u8CandRun(.closed, U8CTagClosed.self) }
+    @Test func f2_closedRead() { u8CandRead(.closed, U8CTagClosed.self) }
+
+    @Test func g1_keyHandedOn() async throws { try await u8CandRun(.keyHandedOn, U8CTagKeyHandedOn.self) }
+    @Test func g2_keyHandedOnRead() { u8CandRead(.keyHandedOn, U8CTagKeyHandedOn.self) }
+
+    @Test func h1_rekeyedEmptyMakeKey() async throws {
+        try await u8CandRun(.rekeyedEmptyMakeKey, U8CTagRekeyedMakeKey.self)
+    }
+    @Test func h2_rekeyedEmptyMakeKeyRead() { u8CandRead(.rekeyedEmptyMakeKey, U8CTagRekeyedMakeKey.self) }
+
+    @Test func i1_rekeyedEmptyFront() async throws {
+        try await u8CandRun(.rekeyedEmptyFront, U8CTagRekeyedFront.self)
+    }
+    @Test func i2_rekeyedEmptyFrontRead() { u8CandRead(.rekeyedEmptyFront, U8CTagRekeyedFront.self) }
+
+    @Test func j1_smallBook() async throws { try await u8CandRun(.smallBook, U8CTagSmallBook.self) }
+    @Test func j2_smallBookRead() { u8CandRead(.smallBook, U8CTagSmallBook.self) }
+
+    @Test func z_hold() async {
+        u8Census("cand.end")
+        await u8Hold("cand")
+        u8Census("cand.afterHold")
+        u8StopSampler()
+    }
+}

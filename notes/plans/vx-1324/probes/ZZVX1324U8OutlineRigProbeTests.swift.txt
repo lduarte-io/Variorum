@@ -68,7 +68,7 @@ enum U8Weak {
 // MARK: - The capped book and its mount (BookOutlineCostTests.swift, copied line for line)
 
 @MainActor
-private func u8WithCappedBook<T>(
+func u8WithCappedBook<T>(
     notes: Int = BookViewModel.entryWindow,
     _ body: @MainActor (AppSession, AppDatabase, _ readingID: String) async throws -> T
 ) async throws -> T {

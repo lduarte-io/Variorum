@@ -19,6 +19,7 @@ Every claim carries one mark: **MEASURED** (a number or line on record, with whe
 | 6 | The build at the lift; the window (L0r, L0 first) | DONE (02:48–02:52): built (one compile fix, `4d50f6d7d`); L0r and L0 GREEN; WINDOW 1, READ below — the sweep does not free a BookView mount (MEASURED) |
 | 7 | L0m — the holder named (a corpse memgraph at the rig's hold) | DONE (02:57–02:59, GREEN; the memgraph traced and deleted): AppKit's `previousKeyViews` and its companion dictionary hold every swept BookView mount, through strong values, on key windows the runner's pool keeps alive — test side (a). L0m, READ below |
 | 8 | The release — cut a swept window's key-view links before emptying it | **REFUTED by L0k (03:18)**: the cut ran before the sweep on every mount and all four mounts stayed, the table's bytes unchanged (L0k and L0km, READ below). Do not build "THE RELEASE AS IT WOULD LAND". The next measurement: a NOKEY knob and leg (L0k/L0km, READ, "The next measurement") |
+| 9 | L0c — the release candidates, one page each | BUILT (03:28, pin4; suite `5cd26c091934…`, rig `8890ac158ea5…`, runner `b5e5ebbbf2cd…`); **READY**, its per-candidate predictions written below before it runs |
 
 ## WHAT IS MEASURED ABOUT THE CRASH
 
@@ -346,6 +347,28 @@ and, in the same commit, the file header's sentence corrected in place to "it en
 1. **A discriminating leg, one probe knob and one rebuild:** the same rig with its mount ordered front WITHOUT being made key (`orderFrontRegardless` in place of `makeKeyAndOrderFront`, knob `VX1324_U8_NOKEY=1`). If the four mounts are then freed by the plain sweep, being key is the trigger (consistent with VX-1261's pins and with a window-keyed "previously focused view" map); if they are still kept, the key-window reading falls with the cut's. About 2 minutes on the stage.
 2. **If being key is the trigger:** a second knob that, inside the rig's own body and before its `defer` orders the window out, resigns the focus while the window is still key (`window.makeFirstResponder(nil)`), then the same leg: whether AppKit then saves nothing for that window. A release built on that would act in the TEST (or in a shared mount helper), not in the sweep — the sweep runs after the test has ordered its window out.
 3. **To name the dictionary's key:** one memgraph WITHOUT `--noContent` at the hold (deleted after; it holds only the rig's test notes), reading the key storage beside the value slot that holds a hosting view.
+
+## L0c — the release candidates, one page each (BUILT 03:28; READY for a GO; nothing run)
+
+**Built:** a new probe suite `ZZVX1324U8CandidatesProbe` (kept text `ZZVX1324U8CandidatesProbeTests.swift.txt`, sha256 `5cd26c091934…`; gated by `VX1324_U8=1`, `.serialized`, `.leftWindowsLetGo`), 20 tests: a baseline, nine candidate pairs, a hold. Each pair's first test mounts the rig's capped 300-note `BookView` (three notes for `smallBook`) in its own plain `NSWindow`, four awaited turns, applies the candidate, and ends as the rig's tests end (the sweep runs after it); the second prints `CAND[<name>] hosting=… model=… structure=… session=… aliveCount=…` from weak references and per-class counters, with the table's figures beside it. Each candidate's hosting view is its own class, `U8CandHosting<BookView, U8CTag…>`, so the hold's `heap` counts them apart. The rig's capped-book builder became internal so this file can call it (the rig's behaviour unchanged; kept text sha256 `8890ac158ea5…`). The runner's leg `L0c` (sha256 `b5e5ebbbf2cd…`, `zsh -n` clean): 20 tests, `U8=1 SAMPLE=1`, at the hold the three corpse reads plus the content-free memgraph (the `LEAKS` reads, as in L0m). One incremental rebuild in pin4: "** TEST BUILD SUCCEEDED **", 148 s (03:26:17 → 03:28:45); the suite's strings in the built `VariorumTests`.
+
+**The leg:** `zsh <scratch>/u8-leg.zsh ~/dev/variorum-vx-1324-pin4 L0c`, `--expect-at-least 20`, about 2 minutes (nine mounts of about 4 s, then the hold's reads: vmmap about 3 s, at base about 2 s, heap about 15–25 s, pools about 25 s, graph about 20 s); **asking 4**. Not timed. Then, off the stage: the memgraph's kept windows traced (`heap --addresses='NSKVONotifying_NSWindow'`, `leaks --traceTree=<a kept window>`) to see whether a window is the KEY of the `previousKeyViews` entry (a `CFDictionary (Key Storage)` edge from that dictionary) — no contents needed for the edge; the memgraph deleted after.
+
+**Predictions per candidate, written before the leg runs (READINGS; the reasoning is the reading that a window-keyed map saves the focused view when the window stops being key):**
+
+| Candidate | What it does | Predicted | Why |
+|---|---|---|---|
+| `control` | today's shape: made key, the test's own `orderOut` + `close`, the sweep | **ALIVE** | as L0, L0m, L0k; **if freed, the leg is void and says so** |
+| `neverKey` | ordered front, never made key | **freed** | VX-1261's pins (`orderFrontRegardless`) were released by the sweep; a window that never was key saves no focused view |
+| `focusClearedWhileKey` | `makeFirstResponder(nil)` while still key, then as control | freed (medium) | the window resigns key with no focused view inside the page |
+| `emptiedWhileKey` | content set to nil while still key and on screen, then ordered out | freed (medium) | removing the page while key moves the focus off it before the window resigns |
+| `closed` | `close()` in place of `orderOut` (not released when closed) | ALIVE (low) | a key window that closes resigns key the same way |
+| `keyHandedOn` | another plain window made key before this one is ordered out | ALIVE | this window resigns key with the page focused |
+| `rekeyedEmptyMakeKey` | after its close, emptied (the sweep's state), `makeKey()` alone, ordered out | ALIVE | `makeKey()` on a window off screen is expected to do nothing (`CANDSTEP` prints `key=`) |
+| `rekeyedEmptyFront` | after its close, emptied, `makeKeyAndOrderFront`, two turns, ordered out | **freed (medium)** | re-keying the empty window and resigning again would overwrite the saved focused view — **the candidate that could live in the sweep alone** |
+| `smallBook` | the control with a three-note book | **ALIVE** | the mechanism does not depend on the page's size — which is what the landed pin needs (a small mount, red on today's sweep) |
+
+**If a candidate frees its page**, the rig proves it next (four mounts, the table's in-use back to its floor) through one new rig knob named for it — `VX1324_U8_REKEY=1` for `rekeyedEmptyFront` (the sweep's own road), or `VX1324_U8_RESIGN=1` for `focusClearedWhileKey`/`emptiedWhileKey` (a road for the test or its mount helper, not the sweep). **If none frees** (the control's companions all ALIVE but `neverKey`), being key is the trigger and the fix must stop test windows from being key or reach AppKit's entry another way; the memgraph's key trace says what that entry is keyed by.
 
 ## PIECE 5 — the lookup's facts (EXTERNAL; one read-only Sonnet lookup, 2026-12-14)
 
