@@ -190,7 +190,9 @@ final class ReadingsViewModel {
         case .gatheringRequiresRule:
             return OpsRefusalCopy.message(for: op)
         default:
-            return "The operation was refused: \(op)"
+            // Every other refusal in the Mac's words where it has them, else
+            // the shared table's on the Mac's roads — never the case's name.
+            return OpsRefusalCopy.macWords(for: op) ?? OpsRefusalCopy.message(for: op, roads: .mac)
         }
     }
 }

@@ -16,6 +16,7 @@
 
 import Foundation
 import Testing
+import VariorumCore
 @testable import Variorum
 
 @MainActor
@@ -33,6 +34,19 @@ struct RawErrorWordsTests {
         #expect(!words.contains("Operation failed"), "the retired raw prefix is gone: \(words)")
         #expect(words == "That couldn't be done.", "the Mac's plain sentence: \(words)")
         #expect(words == OpsRefusalCopy.macPlainFailure, "…from the Mac's own copy home")
+    }
+
+    /// RED ON OLD (the book faces' last arm spoke "The operation was refused:
+    /// ‹the case›" — walked live as a Bookcase drop's raw toast). An
+    /// operations refusal the book faces word no sentence for speaks the
+    /// shared table's words on the Mac's roads, never the case's name.
+    @Test func theBookFacesWordEveryOtherRefusalByTheTable() {
+        let words = ReadingsViewModel.message(OperationError.containerNotFound(id: "n-1"))
+        #expect(!words.contains("containerNotFound") && !words.contains("n-1"),
+                "no case name and no id on a face: \(words)")
+        #expect(!words.lowercased().contains("refused:"), "no raw refusal prefix: \(words)")
+        #expect(words == OpsRefusalCopy.message(for: OperationError.containerNotFound(id: "n-1")),
+                "the Mac's words for it, from the shared table: \(words)")
     }
 
     @Test func theBookFacesSayThePlainFallback() {
