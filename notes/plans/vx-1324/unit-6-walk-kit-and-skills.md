@@ -1,6 +1,6 @@
 # VX-1324 UNIT 6 — the walk kit and the skills (VX-1332, VX-1310, VX-1333)
 
-**NOT DONE (first line, kept current):** the close (row 5) is in progress. Not done by design: no exception to the words guard (A-1324-16 (2)) and so no look (piece 4 replaced); VisualWalk's `vw_ax_press` unchanged (A-1324-16 (3)). Not verified: no walk ran, so the press change is not tested live, and the walk script's own `--self-test` was not run after it (WHAT I DID NOT VERIFY).
+**NOT DONE (first line, kept current):** every piece is closed. Not done by design: no exception to the words guard (A-1324-16 (2)), so no look (piece 4 replaced); VisualWalk's `vw_ax_press` unchanged (A-1324-16 (3)). Not verified: no walk ran, so the press change is not tested live, and the walk script's own `--self-test` was not run after it (WHAT I DID NOT VERIFY).
 
 The brief is `notes/plans/vx-1324-test-harness-part-three.md`, UNIT 6 BRIEF; its BINDING PRINCIPLES, A-1324-10, A-1324-15, the review foci and the ENVIRONMENT TRAPS bind. Evidence classes on every claim: **MEASURED** (a named run, here only shell and Python cases over shims) · **TRACED** (code read by me) · **READING** (not yet shown) · **PENDING** (a window or a compile owes it).
 
@@ -13,9 +13,9 @@ The brief is `notes/plans/vx-1324-test-harness-part-three.md`, UNIT 6 BRIEF; its
 | 0 | Required reading, myself: CLAUDE.md and its canon; the plan whole; `notes/SessionResiliencyProtocol.md`; the three skills whole; `notes/plans/vx-1321-dec-11-sitting.md`; `notes/plans/vx-1260/unit-3-active-host.md` PIECE 5 and THE FINAL TREE; `notes/handoffs/coordinator-2026-12-06-handoff.md`; `notes/KnownFlakes.md`; `Tools/hosted-run --help` and unit 3's record; the two kept comment strippers; `Tools/WalkKit/` whole (`README.md`, `words-guard.swift`, `first-run-walk.sh`, `castle-walk-lib.zsh`, `guard.sh`, both pins); `Tools/VisualWalk/helpers/vis-ax.swift` and `Tools/VisualWalk/lib.zsh`'s press helper; `notes/plans/vx-1202-docs-and-comment-pass.md` (FOUND BY THE RUN, the `vis-ax` lines); `notes/plans/fixes/vx-623-ladder-round1.md` (the MAJOR, the answers, the final call, the fixes); `notes/plans/vx-1086-execution-plan.md`, "BATCH 2's WALK"; the tickets VX-1332, VX-1333, VX-1310, VX-658, VX-706, VX-741 (read only) | DONE |
 | 1 | Piece 1 — VX-1332: the skills' new lines beside her four gate lines, and the comment-only waiver script with its pins | DONE (`9e534552f`; A-1324-16 (1)'s three wording changes `348c170f9`) — `Tools/comment-only` and `Tools/comment-only-pins.zsh`: "comment-only pins: 0 failing of 21", "comment-only mutants: 14 of 14 went red"; the same seven lines in the three skills, byte-identical (`9704661b00e8fe27`), her four lines byte-identical to `origin/main`'s |
 | 2 | Piece 2 — VX-1310: the trace of `vis-ax … press`'s exits and what the helpers do with each; the fix; its headless pin | DONE (`eddc0fe09`) — `press-exit-two: 0 failing of 9`; red on the pre-fix helpers, 4 failing of 9 (the exit-2 and other-exit cases). NOT TESTED LIVE; the walk script's own `--self-test` not run (WHAT I DID NOT VERIFY); VisualWalk's `vw_ax_press` stays as it is (A-1324-16 (3)) |
-| 3 | Piece 3 — VX-1333: the trace of the words guard's reads; the exception or the options (A-1324-15) | DONE (the README workaround and the locator probe's source `6be259c65`; the section, this commit) — NO EXCEPTION BUILT (A-1324-16 (2)): the trace cannot show that nothing words-shaped sits behind a text area's failed description; options A/B/C for her, built to C; F-1324-1 is VX-1350 |
-| 4 | Piece 4 — the WINDOW PLAN for the guard's one look | REPLACED (this commit) — with no exception built, no look is owed (PIECE 4 below) |
-| 5 | Close: `zsh -n` clean, the scripts executable, the fence re-checked, nothing outside `Tools/`, the three skills and this record | IN-PROGRESS — THE CLOSE below |
+| 3 | Piece 3 — VX-1333: the trace of the words guard's reads; the exception or the options (A-1324-15) | DONE (the README workaround and the locator probe's source `6be259c65`; the section `355c46a1a`) — NO EXCEPTION BUILT (A-1324-16 (2)): the trace cannot show that nothing words-shaped sits behind a text area's failed description; options A/B/C for her, built to C; F-1324-1 is VX-1350 |
+| 4 | Piece 4 — the WINDOW PLAN for the guard's one look | REPLACED (`355c46a1a`) — with no exception built, no look is owed (PIECE 4 below) |
+| 5 | Close: `zsh -n` clean, the scripts executable, the fence re-checked, nothing outside `Tools/`, the three skills and this record | DONE (this commit) — THE CLOSE below |
 
 ## THE FENCE (A-1324-4)
 
@@ -184,3 +184,17 @@ The brief's window was for the guard's one look with an exception built: the dev
 - **The words guard is unchanged and was not run:** nothing in piece 3 needed it, and it needs `swiftc`.
 - **The locator probe was never compiled or run.**
 - **Why a landed press answers exit 2** is TRACED from the API's shape and two sightings; vis-ax prints no AX error code, so the code behind any one exit 2 is unknown.
+
+## THE CLOSE (MEASURED, 2026-12-13, under the QUIET — shell and Python only)
+
+- **`zsh -n` clean:** `Tools/WalkKit/first-run-walk.sh`, `Tools/WalkKit/castle-walk-lib.zsh`, `Tools/WalkKit/pins/press-exit-two.zsh`, `Tools/comment-only-pins.zsh`; `Tools/comment-only` parses (`ast.parse`, no bytecode written).
+- **Modes (git):** `Tools/comment-only`, `Tools/comment-only-pins.zsh`, `Tools/WalkKit/pins/press-exit-two.zsh` and `Tools/WalkKit/first-run-walk.sh` are 100755.
+- **The pins, re-run at the close:** "comment-only pins: 0 failing of 21" · "comment-only mutants: 14 of 14 went red" · "press-exit-two: 0 failing of 9".
+- **The fence, re-checked after `git fetch origin`:** `vx-1170-takes-compare-follow-ups`, `vx-1186-tag-fold`, `vx-1232-lanes-tags-polish-2` — none changes a file under `Tools/` or `.claude/skills/`; no tag-delete branch on origin. **YIELDED: none.**
+- **The paths this unit's six commits changed** (`c3a3b28ca`, `9e534552f`, `eddc0fe09`, `6be259c65`, `348c170f9`, `355c46a1a`, and this close): `.claude/skills/{run-phase,architect-phase,stage-coordinator}/SKILL.md` · `Tools/comment-only` · `Tools/comment-only-pins.zsh` · `Tools/WalkKit/first-run-walk.sh` · `Tools/WalkKit/castle-walk-lib.zsh` · `Tools/WalkKit/pins/press-exit-two.zsh` · `Tools/WalkKit/README.md` · this record · `notes/plans/vx-1324/probes/u6-{gate-check.py,comment-only-sweep.py,ax-locator.swift}.txt`. Nothing outside `Tools/`, the three skills and this record's folder; no test target, app code, scheme, canon or `Tools/hosted-run`.
+
+## FOR THE ORCHESTRATOR (at the close)
+
+1. **Everything the pause raised is ruled (A-1324-16)** and applied: the skills' wording (1), no exception (2), `vw_ax_press` as it is (3), the comment-only decisions (4); the Castle walk's inline guard is VX-1350 (5).
+2. **The four words-guard tickets are one refusal** (VX-1333, VX-658, VX-741, VX-706): whichever option she picks closes them together (VX-706's checkbox half aside); under C they could be folded into one.
+3. **If she picks A or B,** its look is the brief's piece 4 on that build, with `notes/plans/vx-1324/probes/u6-ax-locator.swift.txt` compiled beside the guard; A also wants that look to show the text views' description now answers.
