@@ -695,8 +695,10 @@ struct MobileShellView: View {
                 // writing (the `+ New Note` grammar on both other roots).
                 onOpenForWriting: { push(.note($0, focus: true), in: owner) },
                 // PR4: the book went — never leave a contents list standing
-                // on a tombstone.
-                onDeleted: { pop(in: owner) })
+                // on a tombstone. Two roads report it (Book Details' delete
+                // and the page's own observation), so the leaving is
+                // scoped to this route.
+                onDeleted: { leave(.book(readingID), in: owner) })
                 // VM-52: a LIST — the bar stands at its foot (VM-253: the list
                 // keeps the place; the shell draws the one bar over it).
                 .safeAreaInset(edge: .bottom, spacing: 0) { barSpace }
@@ -835,6 +837,17 @@ struct MobileShellView: View {
         case .starred: if !starredPath.isEmpty { starredPath.removeLast() }
         case .shelf: if !shelfPath.isEmpty { shelfPath.removeLast() }
         case .library: if !libraryPath.isEmpty { libraryPath.removeLast() }
+        }
+    }
+
+    /// `pop(in:)` for one route: it leaves only while it is the owning
+    /// stack's top, so a second report of the same going pops nothing, and a
+    /// report from a screen under another never pops the one above it.
+    private func leave(_ route: MobileRoute, in owner: MobileTab) {
+        switch owner {
+        case .starred: if starredPath.last == route { starredPath.removeLast() }
+        case .shelf: if shelfPath.last == route { shelfPath.removeLast() }
+        case .library: if libraryPath.last == route { libraryPath.removeLast() }
         }
     }
 

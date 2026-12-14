@@ -57,6 +57,21 @@ final class MobileBookViewModel {
         return TagNameWords.gatheringNeverMatches(standing.deadTags)
     }
     private(set) var truncated = false
+    /// **The page's road away from a book that is gone** (PROVISIONAL
+    /// P-1323-L3-1, the Mac's rule): called once when a reading this page HAD
+    /// shown reads gone, whatever road deleted it — her own Delete Book, her
+    /// tag delete in Manage Tags, an AI client, sync. A page opened on an id
+    /// that was already dead never saw its book and never reports. The page
+    /// hands it the shell's leave (`MobileBookView.onDeleted`).
+    @ObservationIgnored var onBookDeleted: (() -> Void)?
+    /// The page has shown its book live; a later nil reading is a book gone.
+    @ObservationIgnored private var sawReading = false
+    @ObservationIgnored private var reportedGone = false
+    #if DEBUG
+    /// How many values the observation has delivered — a test's proof that a
+    /// silence came after a delivery, never before the first.
+    @ObservationIgnored private(set) var deliveries = 0
+    #endif
     /// A STORE-READ failure — the screen's own, not a tap's. It belongs to
     /// the header, where the book's identity is.
     /// VM-61: every value this slot holds is a refusal, so it speaks on the
@@ -120,6 +135,10 @@ final class MobileBookViewModel {
     }
 
     func start() async {
+        // Each run of the observation reports at most once, so a page that
+        // starts observing again (its task re-run when it shows again) on a
+        // book that went meanwhile reports at its first delivery.
+        reportedGone = false
         do {
             let id = readingID
             let probe = window + 1
@@ -160,6 +179,16 @@ final class MobileBookViewModel {
                     standing: reading?.kind == .gathering
                         ? try Queries.ruleStanding(db, querySpec: reading?.querySpec) : .none)
             }) {
+                #if DEBUG
+                deliveries += 1
+                #endif
+                if value.reading != nil {
+                    sawReading = true
+                    reportedGone = false
+                } else if sawReading, !reportedGone {
+                    reportedGone = true
+                    onBookDeleted?()
+                }
                 truncated = value.entries.count > window
                 entries = Array(value.entries.prefix(window))
                 reading = value.reading
