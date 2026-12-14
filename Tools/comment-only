@@ -1,0 +1,342 @@
+#!/usr/bin/env -S python3 -I
+# comment-only — over merge-base..tip, is every change under the given paths a change to Swift COMMENTS alone? The
+# comment-only waiver as one command: a test leg whose compiled code a diff did not change is not re-run for that diff
+# (the skills' "Reading a gate").
+#
+#   Tools/comment-only [--base <rev>] [--tip <rev>] [--] <path>...
+#     --tip   the tree judged (default HEAD)
+#     --base  the tree it is judged against (default: the merge-base of origin/main and the tip)
+#     <path>  one or more paths, read by git relative to the current folder; each must name something at the base
+#             or at the tip, so a mistyped path is refused rather than judged empty
+#   e.g. from the repo's root, the phone leg's question:  Tools/comment-only App/Variorum/Shared
+#
+# COMMENT-ONLY means: every file git lists as changed between the base and the tip under the paths is a Swift file,
+# there at both ends, whose CODE is identical. The code is the file with every comment removed — `//` to the end of
+# its line, `/* */` with nesting followed (a block comment becomes one newline when it spans lines, else one space) —
+# and every literal kept byte for byte: string literals (raw delimiters, multi-line, escapes, interpolations and the
+# literals inside them), extended regex literals (`#/…/#`) and bare regex literals (`/…/`, recognised where Swift
+# expects an operand: after an operator, an opening bracket, a comma or colon, a keyword, or at the start). Each run of
+# whitespace in the code collapses to one newline when it holds one and to one space when it does not — a newline
+# stays a newline, since Swift reads one as a statement's end — and the code's leading and trailing whitespace goes.
+#
+# NEVER COMMENT-ONLY: an added, deleted or renamed file (renames are read as a deletion and an addition); a change to a
+# file that is not Swift; a changed file type; a Swift file this script cannot read whole — an unterminated literal or
+# comment, a comment inside an interpolation, a file that is not UTF-8, or a `\` just before a comment's opening outside
+# every literal (that is a regex literal it did not recognise, and reading on could hide code inside a "comment").
+#
+# WHAT IT DOES NOT SAY: a suite that reads source TEXT — a source scan, a vocabulary or wording pin — reads comments too,
+# so a comment-only change can still change its verdict. The waiver covers what is compiled; such suites still run.
+#
+# OUTPUT: a header line (the base and the tip as resolved, the paths), one line per changed file — SAME, DIFFERS (with
+# the first place the code parts), ADDED, DELETED, TYPE CHANGED, NOT SWIFT or UNREADABLE (with why) — and the answer:
+# "comment-only: YES — …" or "comment-only: NO — …" naming every file that is not comment-only.
+# EXIT: 0 comment-only (every changed file SAME, or nothing changed under the paths) · 1 not comment-only · 2 usage (an
+# unknown option, no path, a revision that does not resolve, a path naming nothing at either end, no origin/main to
+# take the default base from, git failing).
+#
+# Read-only: it runs git rev-parse, merge-base, ls-tree, diff and show, and writes nothing.
+# Pins (headless, throwaway repositories): zsh Tools/comment-only-pins.zsh (--mutants: each rule taken out goes red)
+import re
+import subprocess
+import sys
+
+
+class Unparsed(Exception):
+    pass
+
+
+# A keyword after which "/" opens a regex literal, never a division.
+KEYWORDS = {"return", "case", "in", "try", "await", "throw", "where", "else", "if", "guard", "while", "repeat", "is",
+            "as", "yield", "switch", "for", "do", "catch"}
+
+
+def ends_operand(c):
+    """After an operand's last character a "/" is a division (or an operator); elsewhere it can open a regex."""
+    return c.isalnum() or c in "_)]}\"`!?" or ord(c) > 127
+
+
+def strip(src):
+    """The file's CODE as a tuple of (kind, text) parts: kind "code" (comments removed, whitespace squeezed) or "lit"
+    (a literal, byte for byte). Raises Unparsed when the file cannot be read whole."""
+    n = len(src)
+    parts = []  # (kind, text), adjacent code merged
+
+    def emit(kind, text):
+        if kind == "code" and parts and parts[-1][0] == "code":
+            parts[-1] = ("code", parts[-1][1] + text)
+        else:
+            parts.append((kind, text))
+
+    def prefix_position(i):
+        """True when a "/" at i stands where Swift expects an operand: a bare regex literal may open here."""
+        j = i - 1
+        while j >= 0 and src[j] in " \t":
+            j -= 1
+        if j < 0 or src[j] == "\n":
+            return True
+        if src[j].isalnum() or src[j] == "_":
+            k = j
+            while k >= 0 and (src[k].isalnum() or src[k] == "_"):
+                k -= 1
+            return src[k + 1:j + 1] in KEYWORDS
+        return not ends_operand(src[j])
+
+    def string_end(i):
+        """The end of a string literal opening at i (hashes, then one or three quotes), else None."""
+        j, hashes = i, 0
+        while j < n and src[j] == "#":
+            hashes += 1
+            j += 1
+        if j >= n or src[j] != '"':
+            return None
+        multi = src.startswith('"""', j)
+        j += 3 if multi else 1
+        close = ('"""' if multi else '"') + "#" * hashes
+        interp = "\\" + "#" * hashes + "("
+        escape = "\\" + "#" * hashes
+        while j < n:
+            if src.startswith(interp, j):
+                j = interpolation_end(j + len(interp))
+                continue
+            if src.startswith(escape, j):
+                j += len(escape) + 1
+                continue
+            if src.startswith(close, j):
+                return j + len(close)
+            if not multi and src[j] == "\n":
+                raise Unparsed(f"an unterminated string literal at offset {i}")
+            j += 1
+        raise Unparsed(f"an unterminated string literal at offset {i}")
+
+    def extended_regex_end(i):
+        """The end of an extended regex literal opening at i (hashes, then "/"), else None."""
+        j = i
+        while j < n and src[j] == "#":
+            j += 1
+        if j == i or j >= n or src[j] != "/":
+            return None
+        close = "/" + "#" * (j - i)
+        k = src.find(close, j + 1)
+        if k < 0:
+            raise Unparsed(f"an unterminated extended regex literal at offset {i}")
+        return k + len(close)
+
+    def bare_regex_end(i):
+        """The end of a bare regex literal opening at i, else None (then the "/" is an operator)."""
+        if not prefix_position(i) or i + 1 >= n or src[i + 1] in " \t\n":
+            return None
+        j = i + 1
+        while j < n and src[j] != "\n":
+            if src[j] == "\\":
+                j += 2
+            elif src[j] == "/":
+                return j + 1
+            else:
+                j += 1
+        return None
+
+    def literal_end(i):
+        """The end of whatever literal opens at i, else None."""
+        if src[i] == "#":
+            end = extended_regex_end(i)
+            if end is not None:
+                return end
+        if src[i] in '#"':
+            end = string_end(i)
+            if end is not None:
+                return end
+        if src[i] == "/":
+            return bare_regex_end(i)
+        return None
+
+    def interpolation_end(j):
+        """Past the ")" that closes an interpolation whose expression starts at j; literals inside it followed."""
+        depth = 1
+        while j < n:
+            if src.startswith("//", j) or src.startswith("/*", j):
+                raise Unparsed(f"a comment inside an interpolation at offset {j}")
+            end = literal_end(j)
+            if end is not None:
+                j = end
+                continue
+            if src[j] == "(":
+                depth += 1
+            elif src[j] == ")":
+                depth -= 1
+                if depth == 0:
+                    return j + 1
+            j += 1
+        raise Unparsed("an unterminated interpolation")
+
+    def block_comment_end(i):
+        """Past the "*/" that closes the block comment opening at i, nested comments followed."""
+        depth, j = 1, i + 2
+        while j < n:
+            if src.startswith("/*", j):
+                depth += 1
+                j += 2
+            elif src.startswith("*/", j):
+                depth -= 1
+                j += 2
+                if depth == 0:
+                    return j
+            else:
+                j += 1
+        raise Unparsed(f"an unterminated block comment at offset {i}")
+
+    i = 0
+    while i < n:
+        if src.startswith("//", i) or src.startswith("/*", i):
+            if i > 0 and src[i - 1] == "\\":
+                raise Unparsed(f"a '\\' before a comment's opening outside every literal at offset {i}")
+            if src[i + 1] == "/":
+                end = src.find("\n", i)
+                i = n if end < 0 else end
+                emit("code", " ")
+            else:
+                end = block_comment_end(i)
+                emit("code", "\n" if "\n" in src[i:end] else " ")
+                i = end
+            continue
+        end = literal_end(i)
+        if end is not None:
+            emit("lit", src[i:end])
+            i = end
+            continue
+        emit("code", src[i])
+        i += 1
+
+    squeezed = [(k, re.sub(r"\s+", lambda m: "\n" if "\n" in m.group() else " ", t) if k == "code" else t)
+                for k, t in parts]
+    if squeezed and squeezed[0][0] == "code":
+        squeezed[0] = ("code", squeezed[0][1].lstrip())
+    if squeezed and squeezed[-1][0] == "code":
+        squeezed[-1] = ("code", squeezed[-1][1].rstrip())
+    return tuple((k, t) for k, t in squeezed if t)
+
+
+def first_difference(a, b):
+    """Where two stripped files part, as a short excerpt of each side's code."""
+    ra = "".join(t for _, t in a)
+    rb = "".join(t for _, t in b)
+    k = next((k for k in range(min(len(ra), len(rb))) if ra[k] != rb[k]), min(len(ra), len(rb)))
+    if ra == rb:
+        return "the same text, with a literal's bounds moved"
+    return f"at code offset {k}: base …{ra[max(0, k - 50):k + 50]!r} · tip …{rb[max(0, k - 50):k + 50]!r}"
+
+
+def git(*args):
+    r = subprocess.run(["git", *args], capture_output=True)
+    return r.returncode, r.stdout
+
+
+def refuse(why):
+    print(f"comment-only: USAGE — {why}", file=sys.stderr)
+    print("usage: Tools/comment-only [--base <rev>] [--tip <rev>] [--] <path>...  (--help for the whole rule)",
+          file=sys.stderr)
+    sys.exit(2)
+
+
+def resolve(rev):
+    rc, out = git("rev-parse", "--verify", "--quiet", f"{rev}^{{commit}}")
+    if rc != 0:
+        refuse(f"'{rev}' does not resolve to a commit here")
+    return out.decode().strip()
+
+
+def main(argv):
+    base = tip = None
+    paths = []
+    args = list(argv)
+    while args:
+        a = args.pop(0)
+        if a in ("-h", "--help"):
+            with open(__file__, encoding="utf-8") as f:
+                for line in f.readlines()[1:]:
+                    if not line.startswith("#"):
+                        break
+                    print(line[2:].rstrip("\n"))
+            return 0
+        if a in ("--base", "--tip"):
+            if not args:
+                refuse(f"{a} needs a revision")
+            if a == "--base":
+                base = args.pop(0)
+            else:
+                tip = args.pop(0)
+        elif a == "--":
+            paths += args
+            args = []
+        elif a.startswith("-"):
+            refuse(f"unknown option {a}")
+        else:
+            paths.append(a)
+    if not paths:
+        refuse("name at least one path")
+    if git("rev-parse", "--git-dir")[0] != 0:
+        refuse("not inside a git repository")
+    tip_sha = resolve(tip or "HEAD")
+    if base is None:
+        if git("rev-parse", "--verify", "--quiet", "origin/main^{commit}")[0] != 0:
+            refuse("no origin/main here to take the default base from — give --base")
+        rc, out = git("merge-base", "origin/main", tip_sha)
+        if rc != 0:
+            refuse("origin/main and the tip share no merge-base — give --base")
+        base_sha, base_said = out.decode().strip(), "the merge-base of origin/main and the tip"
+    else:
+        base_sha, base_said = resolve(base), base
+    for p in paths:
+        named = any(git("ls-tree", "-r", "--name-only", rev, "--", p)[1].strip() for rev in (base_sha, tip_sha))
+        if not named:
+            refuse(f"'{p}' names nothing at the base or at the tip")
+
+    print(f"comment-only: base {base_sha[:12]} ({base_said}) · tip {tip_sha[:12]} ({tip or 'HEAD'}) · paths: "
+          + " ".join(paths))
+    rc, out = git("diff", "--name-status", "--no-renames", "-z", base_sha, tip_sha, "--", *paths)
+    if rc != 0:
+        refuse("git diff failed")
+    fields = out.decode("utf-8", "surrogateescape").split("\0")
+    changes = [(fields[k], fields[k + 1]) for k in range(0, len(fields) - 1, 2)]
+    if not changes:
+        print("comment-only: YES — no file changed under the paths")
+        return 0
+    not_comment_only = []
+    for status, path in changes:
+        if status == "A":
+            line = f"ADDED       {path} — an added file is never comment-only"
+        elif status == "D":
+            line = f"DELETED     {path} — a deleted file is never comment-only"
+        elif status != "M":
+            line = f"TYPE CHANGED {path} — a change of kind ({status}) is never comment-only"
+        elif not path.endswith(".swift"):
+            line = f"NOT SWIFT   {path} — only Swift files are judged; a change to any other file is never comment-only"
+        else:
+            try:
+                (rc_old, old), (rc_new, new) = git("show", f"{base_sha}:{path}"), git("show", f"{tip_sha}:{path}")
+                if rc_old or rc_new:
+                    raise Unparsed("git show could not read it at both ends")
+                old, new = old.decode("utf-8"), new.decode("utf-8")
+                a, b = strip(old), strip(new)
+            except UnicodeDecodeError:
+                a = b = None
+                line = f"UNREADABLE  {path} — not UTF-8"
+            except Unparsed as why:
+                a = b = None
+                line = f"UNREADABLE  {path} — {why}"
+            if a is not None and a == b:
+                print(f"SAME        {path} (lines {len(old.splitlines())} → {len(new.splitlines())})")
+                continue
+            if a is not None:
+                line = f"DIFFERS     {path} — {first_difference(a, b)}"
+        print(line)
+        not_comment_only.append(path)
+    if not_comment_only:
+        print(f"comment-only: NO — {len(not_comment_only)} of {len(changes)} changed file(s) not comment-only: "
+              + ", ".join(not_comment_only))
+        return 1
+    print(f"comment-only: YES — {len(changes)} changed Swift file(s), each identical with comments stripped")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

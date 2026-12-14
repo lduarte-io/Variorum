@@ -1,0 +1,21 @@
+# Unit 6's identity check for the three phase skills (read-only). From the repo root:
+#   python3 -I <this file> origin/main
+# The gate section of each phase skill: byte-identical across the three, and her four lines byte-identical to a ref's.
+import subprocess, sys, hashlib
+ref = sys.argv[1] if len(sys.argv) > 1 else "origin/main"
+SKILLS = [".claude/skills/run-phase/SKILL.md", ".claude/skills/architect-phase/SKILL.md", ".claude/skills/stage-coordinator/SKILL.md"]
+def section(text):
+    lines = text.split("\n")
+    s = next(i for i, l in enumerate(lines) if l.startswith("## Reading a gate"))
+    e = next((i for i in range(s + 1, len(lines)) if lines[i].startswith("## ")), len(lines))
+    return "\n".join(lines[s:e])
+def four(text):
+    return [l for l in section(text).split("\n") if l[:3] in ("1. ", "2. ", "3. ", "4. ")]
+now = {p: section(open(p, encoding="utf-8").read()) for p in SKILLS}
+for p, sec in now.items():
+    print(f"{hashlib.sha256(sec.encode()).hexdigest()[:16]}  {len(sec.splitlines()):3d} lines  {p}")
+print("the three sections byte-identical:", len(set(now.values())) == 1)
+for p in SKILLS:
+    old = subprocess.run(["git", "show", f"{ref}:{p}"], capture_output=True, text=True, check=True).stdout
+    f_old, f_new = four(old), four(open(p, encoding="utf-8").read())
+    print(f"her four lines in {p} byte-identical to {ref}'s:", len(f_new) == 4 and f_new == f_old)
