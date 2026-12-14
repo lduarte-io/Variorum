@@ -121,27 +121,61 @@ extension Operations {
     }
 
     /// Tombstones the tag and its entire live subtree (ops-layer loop; the
-    /// per-tag trigger tombstones each tag's applications).
+    /// per-tag trigger tombstones each tag's applications) — and, beside the
+    /// tags, what the door CONFIRMED (notes/plans/vx-1323/design.md D-4).
     ///
-    /// **VX-247 — ONE structural-undo entry, "Delete Tag"** (her ruling
-    /// 2026-10-13, QUESTIONS #217: "adding an undo to the tag delete could be
-    /// a quick ticket before launch… that fits with being able to undo AI
-    /// actions with one command"). AppSpec §9's contract: the inverse revives
-    /// the subtree's tag rows AND their applications dead on the delete's
-    /// EXACT stamp; the redo re-applies exactly what the undo revived and
+    /// `confirmed` is the plan the door showed (`Queries.tagDeletionPlan`).
+    /// Inside the one transaction the plan is read again and only what is in
+    /// BOTH is written, on the delete's one stamp (`writeTagDeletionParts`):
+    /// a gathering whose rule can never match again to the Trash, a dead lane
+    /// out of a gathering that stays, a tagging-list entry, a stored group-by.
+    /// Something that died after the confirm was drawn stays, a leftover that
+    /// reads honestly; something the confirm listed that is gone is skipped.
+    /// Every caller says what it confirms: with `.empty` the plan is not read
+    /// and the delete is the tags alone. Answers what it did.
+    ///
+    /// **ONE structural-undo entry, "Delete Tag"** (VX-247):
+    /// the inverse revives the subtree's tag rows AND their applications dead
+    /// on the delete's EXACT stamp, then the parts that still read as the act
+    /// left them; the redo re-applies exactly what the undo revived and
     /// records its own stamp for the next undo; a half that finds nothing of
     /// its partner's result is QUIET and retires the entry (VX-246 U2). The
     /// registration lives HERE, so every door into the act — Settings ▸ Tags'
     /// trash and its context row on the Mac, the phone's tag manager — rides
-    /// the one road (the MCP door has no tag-delete tool; one would too).
-    /// The bigger recovery road (the Trash) stays VX-238.
-    public func deleteTag(_ id: String) throws {
-        let pass = try database.write { db in
-            try tombstoneTagSubtree(
-                db, try liveTag(db, id),
-                stamp: DateFormatter.variorumISO8601.string(from: date.now))
+    /// the one road (no AI road deletes a tag). Put back after the session is
+    /// VX-238.
+    @discardableResult
+    public func deleteTag(
+        _ id: String, removing confirmed: Queries.TagDeletionPlan
+    ) throws -> TagDeletionResult {
+        let record = try database.write { db in
+            let tag = try liveTag(db, id)
+            return try writeTagDeletion(db, roots: [tag], confirmed: confirmed, now: date.now)
         }
-        registerTagDeletionEntry(pass, label: Self.deleteTagUndoLabel)
+        registerTagDeletionEntry(record, label: Self.deleteTagUndoLabel)
+        return TagDeletionResult(tagIDs: record.pass.tagIDs, removed: record.parts.acted)
+    }
+
+    /// **The delete's one body** — her delete and its redo: the plan read
+    /// again over the roots' live subtrees and the parts in both it and
+    /// `confirmed` written (only when something is confirmed), then each
+    /// root's subtree tombstoned, all on `now`'s one stamp. A root already
+    /// taken by an earlier root's subtree is skipped.
+    func writeTagDeletion(
+        _ db: Database, roots: [Tag], confirmed: Queries.TagDeletionPlan, now: Date
+    ) throws -> TagDeletionRecord {
+        let stamp = DateFormatter.variorumISO8601.string(from: now)
+        var parts = TagDeletionParts.none
+        if !confirmed.writesNothing || !confirmed.stoppingBooks.isEmpty {
+            let fresh = try Queries.tagDeletionPlan(db, rootIDs: roots.map(\.id), now: now)
+            parts = try writeTagDeletionParts(db, fresh: fresh, confirmed: confirmed, now: now)
+        }
+        var tagIDs: [String] = []
+        for root in roots {
+            guard try Tag.fetchOne(db, key: root.id)?.deletedAt == nil else { continue }
+            tagIDs += try tombstoneTagSubtree(db, root, stamp: stamp).tagIDs
+        }
+        return TagDeletionRecord(pass: TagDeletionPass(tagIDs: tagIDs, stamp: stamp), parts: parts)
     }
 
     /// The undo entry's words — "Undo Delete Tag" / "Redo Delete Tag", the
@@ -165,13 +199,15 @@ extension Operations {
     /// - **Confirmed ∩ still-qualifying, subtree-aware (batch D's rule carried
     ///   to subtrees), decided INSIDE the write** — a check made before it is
     ///   a snapshot. Walking the confirmed ids in path order, a tag's subtree
-    ///   is taken only when the tag is still live, still unused by the ONE
-    ///   brain (`Queries.tagSubtreeIsWorn`, `.library(countingTrashRevivable:
-    ///   true)` — vx-809's mint; a Trash-revivable wearer keeps it, P-828-3),
-    ///   and every live tag under it NOW was confirmed (a child minted since
-    ///   the sheet opened keeps its ancestors: the act never deletes more than
-    ///   the sheet showed). A tag that fails goes no further; its confirmed
-    ///   children are asked on their own.
+    ///   is taken only when the tag is still live, still unused by both halves
+    ///   of `Queries.unusedTags`' rule — nothing names a tag of its subtree
+    ///   (`Queries.NamedTagSubtrees`, read once over the confirmed tags'
+    ///   wings) and nothing wears one (`Queries.tagSubtreeIsWorn`,
+    ///   `.library(countingTrashRevivable: true)`) — and every live tag under
+    ///   it NOW was confirmed (a child minted since the sheet opened keeps its
+    ///   ancestors: the act never deletes more than the sheet showed). A tag
+    ///   that fails goes no further; its confirmed children are asked on their
+    ///   own.
     /// - **Nothing left ⇒ nothing written** — no row, no outbox entry, no undo
     ///   entry; the answer is empty and the door speaks the refusal.
     ///
@@ -186,10 +222,24 @@ extension Operations {
                 db,
                 sql: "SELECT * FROM tag WHERE deleted_at IS NULL AND id IN (\(marks)) ORDER BY path, id",
                 arguments: StatementArguments(confirmed.sorted()))
-            let stamp = DateFormatter.variorumISO8601.string(from: date.now)
+            guard !candidates.isEmpty else { return nil }
+            let now = date.now
+            let stamp = DateFormatter.variorumISO8601.string(from: now)
+            // Every live tag of the candidates' stored wings: each candidate's
+            // whole subtree is among them (`tagSubtree`'s rule).
+            let wings = Array(Set(candidates.map(\.wingId))).sorted()
+            let vocabulary = try Tag.fetchAll(
+                db,
+                sql: """
+                    SELECT * FROM tag WHERE deleted_at IS NULL
+                       AND wing_id IN (\(databaseQuestionMarks(count: wings.count)))
+                    """,
+                arguments: StatementArguments(wings))
+            let named = try Queries.NamedTagSubtrees(db, tags: vocabulary, now: now)
             var taken: [String] = []
             var takenSet: Set<String> = []
             for tag in candidates where !takenSet.contains(tag.id) {
+                guard !named.holds(tag) else { continue }
                 guard try !Queries.tagSubtreeIsWorn(
                     db, tagID: tag.id, scope: .library(countingTrashRevivable: true))
                 else { continue }
@@ -202,7 +252,8 @@ extension Operations {
             return taken.isEmpty ? nil : TagDeletionPass(tagIDs: taken, stamp: stamp)
         }
         guard let pass else { return [] }
-        registerTagDeletionEntry(pass, label: Self.deleteUnusedTagsUndoLabel)
+        // Nothing names an unused tag, so the sweep writes no parts beside it.
+        registerTagDeletionEntry(TagDeletionRecord(pass: pass, parts: .none), label: Self.deleteUnusedTagsUndoLabel)
         return pass.tagIDs
     }
 
@@ -248,30 +299,71 @@ extension Operations {
     /// part its partner did not move (VX-246 U2's parts record). VX-840: the
     /// label is the act's (a single delete's "Delete Tag", the sweep's
     /// "Delete Unused Tags"); the machinery is one.
-    private func registerTagDeletionEntry(_ first: TagDeletionPass, label: String) {
+    private func registerTagDeletionEntry(_ first: TagDeletionRecord, label: String) {
         let lastDeletion = LockIsolated(first)
-        let lastRevival = LockIsolated<[String]>([])
+        let lastRevival = LockIsolated(TagRevival.none)
         undoStack?.register(
             label: label,
             inverse: { ops in
-                let revived = try ops.revertTagDeletion(lastDeletion.value)
+                let revived = try ops.undoTagDeletion(lastDeletion.value)
                 guard !revived.isEmpty else { return false }
                 lastRevival.setValue(revived)
                 return true
             },
             redo: { ops in
-                guard let pass = try ops.reapplyTagDeletion(lastRevival.value) else { return false }
-                lastDeletion.setValue(pass)
+                guard let again = try ops.redoTagDeletion(lastRevival.value) else { return false }
+                lastDeletion.setValue(again)
                 return true
             })
     }
 
-    /// **The INVERSE of a tag delete** (VX-247): revives, parents first, each
-    /// tag the pass tombstoned that is STILL dead on the pass's stamp, with
-    /// its applications dead on that same stamp — exact-row flips, never a
-    /// fresh row, and no applying act (an exact-row revival seats nothing;
-    /// the memberships intake seated when she tagged never left). Returns the
-    /// tags it revived, path order; empty is the QUIET answer.
+    /// **The INVERSE of a tag delete, whole** (notes/plans/vx-1323/design.md
+    /// D-5) — ONE transaction, all or nothing: the tags and their
+    /// applications (`reviveTagRows`), then the parts beside them that still
+    /// read as the act left them (`restoreTagDeletionParts`). A refusal of the
+    /// tags (`duplicateTagPath`) rolls back everything, so nothing comes back
+    /// and the entry stays for retry. Returns what it put back; empty is the
+    /// QUIET answer.
+    func undoTagDeletion(_ record: TagDeletionRecord) throws -> TagRevival {
+        try database.write { db in
+            let now = date.now
+            let tagIDs = try reviveTagRows(
+                db, record.pass, nowStamp: DateFormatter.variorumISO8601.string(from: now))
+            let parts = try restoreTagDeletionParts(db, record, now: now)
+            return TagRevival(tagIDs: tagIDs, parts: parts)
+        }
+    }
+
+    /// **The RE-APPLY** — the delete again, through its one body
+    /// (`writeTagDeletion`), over exactly the tags the undo revived that
+    /// still stand (so a child she made under one since goes with it, as a
+    /// take branched since an undo goes with a re-deleted block — the
+    /// cascade's precedent; the next undo brings it back on this stamp), with
+    /// the parts the undo put back as its confirm, on ONE fresh stamp — so a
+    /// redo never removes anything its undo did not return. Nil when every
+    /// revived tag is already gone (QUIET).
+    func redoTagDeletion(_ revival: TagRevival) throws -> TagDeletionRecord? {
+        try database.write { db in
+            let now = date.now
+            var roots: [Tag] = []
+            for id in revival.tagIDs {
+                guard let tag = try Tag.fetchOne(db, key: id), tag.deletedAt == nil else { continue }
+                roots.append(tag)
+            }
+            guard !roots.isEmpty else { return nil }
+            let record = try writeTagDeletion(db, roots: roots, confirmed: revival.parts, now: now)
+            return record.pass.tagIDs.isEmpty ? nil : record
+        }
+    }
+
+    /// **The tags' half of a tag delete's inverse** (VX-247), in a transaction
+    /// of its own — the entry's whole inverse is `undoTagDeletion`, which runs
+    /// the same body (`reviveTagRows`) and then the parts. Revives, parents
+    /// first, each tag the pass tombstoned that is STILL dead on the pass's
+    /// stamp, with its applications dead on that same stamp — exact-row flips,
+    /// never a fresh row, and no applying act (an exact-row revival seats
+    /// nothing; the memberships intake seated when she tagged never left).
+    /// Returns the tags it revived, path order; empty is the QUIET answer.
     ///
     /// Divergence is left alone quietly (the standing bucket): a tag alive
     /// again, or dead on another stamp, is not this act's result; one whose
@@ -293,37 +385,56 @@ extension Operations {
     /// the live-unique check reads that rebuilt path. The pass is walked in its
     /// delete-time path order — coherent when the pass was written, so parents
     /// come first and each child reads its revived parent's rebuilt path.
+    ///
+    /// **A tag sync retired since is not this act's result** (the fold's
+    /// pointer, `folded_into` — notes/plans/vx-1323/design.md D-5): it lives
+    /// on as its survivor and is never revived. A revived tag whose stored
+    /// parent is a copy sync retired takes its parent through the resolver
+    /// (`Queries.resolveTag`) — the survivor's path, and the survivor as its
+    /// parent, as the fold's own settle re-parents a live child.
     func revertTagDeletion(_ pass: TagDeletionPass) throws -> [String] {
         try database.write { db in
-            let nowStamp = DateFormatter.variorumISO8601.string(from: date.now)
-            var revived: [String] = []
-            guard !pass.tagIDs.isEmpty else { return revived }
-            let marks = Array(repeating: "?", count: pass.tagIDs.count).joined(separator: ",")
-            let dead = try Tag.fetchAll(
-                db,
-                sql: "SELECT * FROM tag WHERE id IN (\(marks)) AND deleted_at = ? ORDER BY path, id",
-                arguments: StatementArguments(pass.tagIDs + [pass.stamp]))
-            for tag in dead {
-                var path = tag.name
-                if let parentID = tag.parentId {
-                    guard let parent = try Tag.fetchOne(db, key: parentID), parent.deletedAt == nil
-                    else { continue }
-                    path = parent.path + "/" + tag.name
-                }
-                let wingStands = try tag.wingId.isEmpty || Queries.wingIsLive(db, id: tag.wingId)
-                guard wingStands else { continue }
-                try ensureNoLiveTagPath(db, path, wingID: tag.wingId, excluding: tag.id)
-                try db.execute(
-                    sql: "UPDATE tag SET deleted_at = NULL, path = ?, updated_at = ? WHERE id = ?",
-                    arguments: [path, nowStamp, tag.id])
-                try db.execute(
-                    sql: Self.revivePostTagApplicationsSQL, arguments: [tag.id, pass.stamp])
-                try db.execute(
-                    sql: Self.reviveBlockTagApplicationsSQL, arguments: [tag.id, pass.stamp])
-                revived.append(tag.id)
-            }
-            return revived
+            try reviveTagRows(db, pass, nowStamp: DateFormatter.variorumISO8601.string(from: date.now))
         }
+    }
+
+    /// `revertTagDeletion`'s body inside the caller's transaction (the whole
+    /// inverse runs it first, then the parts).
+    func reviveTagRows(_ db: Database, _ pass: TagDeletionPass, nowStamp: String) throws -> [String] {
+        var revived: [String] = []
+        guard !pass.tagIDs.isEmpty else { return revived }
+        let marks = Array(repeating: "?", count: pass.tagIDs.count).joined(separator: ",")
+        let dead = try Tag.fetchAll(
+            db,
+            sql: """
+                SELECT * FROM tag
+                 WHERE id IN (\(marks)) AND deleted_at = ? AND folded_into IS NULL
+                 ORDER BY path, id
+                """,
+            arguments: StatementArguments(pass.tagIDs + [pass.stamp]))
+        for tag in dead {
+            var path = tag.name
+            var parentID = tag.parentId
+            if let storedParent = tag.parentId {
+                guard case .live(let rootID) = try Queries.resolveTag(db, id: storedParent),
+                      let parent = try Tag.fetchOne(db, key: rootID)
+                else { continue }
+                path = parent.path + "/" + tag.name
+                parentID = rootID
+            }
+            let wingStands = try tag.wingId.isEmpty || Queries.wingIsLive(db, id: tag.wingId)
+            guard wingStands else { continue }
+            try ensureNoLiveTagPath(db, path, wingID: tag.wingId, excluding: tag.id)
+            try db.execute(
+                sql: "UPDATE tag SET deleted_at = NULL, path = ?, parent_id = ?, updated_at = ? WHERE id = ?",
+                arguments: [path, parentID, nowStamp, tag.id])
+            try db.execute(
+                sql: Self.revivePostTagApplicationsSQL, arguments: [tag.id, pass.stamp])
+            try db.execute(
+                sql: Self.reviveBlockTagApplicationsSQL, arguments: [tag.id, pass.stamp])
+            revived.append(tag.id)
+        }
+        return revived
     }
 
     /// The inverse's application revivals — one tag's `post_tag` rows dead on
@@ -358,25 +469,6 @@ extension Operations {
                              AND twin.block_id = block_tag.block_id
                              AND twin.deleted_at IS NULL)
         """
-
-    /// **The RE-APPLY** (VX-247): the delete again, over exactly the tags the
-    /// undo revived that still stand — each through the delete's own subtree
-    /// rule (so a child she made under a revived tag since goes with it, as a
-    /// take branched since an undo goes with a re-deleted block — the
-    /// cascade's precedent; the next undo brings it back on this stamp), on
-    /// ONE fresh stamp. Returns that pass, or nil when every revived tag is
-    /// already gone (QUIET).
-    func reapplyTagDeletion(_ revivedIDs: [String]) throws -> TagDeletionPass? {
-        try database.write { db in
-            let stamp = DateFormatter.variorumISO8601.string(from: date.now)
-            var tombstoned: [String] = []
-            for id in revivedIDs {
-                guard let tag = try Tag.fetchOne(db, key: id), tag.deletedAt == nil else { continue }
-                tombstoned += try tombstoneTagSubtree(db, tag, stamp: stamp).tagIDs
-            }
-            return tombstoned.isEmpty ? nil : TagDeletionPass(tagIDs: tombstoned, stamp: stamp)
-        }
-    }
 
     // MARK: - Application
 

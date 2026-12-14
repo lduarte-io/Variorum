@@ -673,7 +673,7 @@ struct ShelfView: View {
                         MCPAskGlyph(.book(reading.id), tokens: tokens)
                     }
                     .frame(minWidth: 160, alignment: .leading)
-                    Text(model.tagsColumn(for: book).map { "#\($0)" }.joined(separator: " "))
+                    Text(model.tagsColumn(for: book).joined(separator: " "))
                         .font(tokens.small)
                         .foregroundStyle(tokens.accent.opacity(0.85))
                         .lineLimit(1)

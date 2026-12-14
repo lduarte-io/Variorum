@@ -198,7 +198,7 @@ struct RuleEditorTests {
         try await withEditorWorld { session, db in
             let (work, _, _, _) = try vocabulary(session, db)
             let gone = try session.operations.createTag(name: "gone")
-            try session.operations.deleteTag(gone.id)
+            try session.operations.deleteTag(gone.id, removing: .empty)
             let gathering = try session.operations.createReading(
                 name: "g", kind: .gathering,
                 querySpec: try RuleGrammar.encode(.and([.tag(work.id), .legacyEntryDateFrom("2026-01-01")])))

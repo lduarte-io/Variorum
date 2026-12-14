@@ -1092,8 +1092,11 @@ struct TagManagerPane: View {
     @State private var newTagSheet = false
     @State private var renameTarget: Tag?
     /// VX-221: the ONE confirm both delete doors open — the act runs only
-    /// from its button (`TagDeletion` names the consequence).
-    @State private var deleteTarget: Tag?
+    /// from its button. It holds what the door read at the press
+    /// (`TagDeletion.Ask`): the confirm draws its words from that value and
+    /// its Delete hands the act that value's plan (notes/plans/vx-1323/design.md
+    /// D-4).
+    @State private var deleteAsk: TagDeletion.Ask?
     @State private var nameField = ""
     /// VX-889: the Make a Gathering sheet's request — the checked paths and
     /// the wing they were checked in, snapshotted at the door's press (the
@@ -1104,15 +1107,13 @@ struct TagManagerPane: View {
     /// write, so the list need not move under her while she decides); nil
     /// while the sheet is down.
     @State private var sweep: UnusedTagSelection?
-    /// VX-1157: the lanes that name a tag in the wing the boxes list, read
-    /// when the sheet opens — the sheet says which of them name a checked tag.
-    @State private var sweepLanes: [Queries.LaneTagUse] = []
-    /// VX-840: what the sweep said — its receipt or its refusal — in the
-    /// pane's own message line (the Settings window has no status bar).
-    @State private var sweepLine: SweepLine?
+    /// What the pane's last act said — the sweep's receipt or refusal
+    /// (VX-840), a tag delete's receipt — in the pane's own message line (the
+    /// Settings window has no status bar).
+    @State private var paneLine: PaneLine?
 
-    /// The sweep's spoken outcome (VX-840).
-    nonisolated enum SweepLine: Equatable {
+    /// The pane's spoken outcome.
+    nonisolated enum PaneLine: Equatable {
         case receipt(String)
         case refusal(String)
     }
@@ -1133,11 +1134,30 @@ struct TagManagerPane: View {
     /// What the act's answer says: how many went (a receipt), none (the race's
     /// refusal — nothing was written), or nil when the act threw (the model's
     /// `lastError` speaks the operations layer's words).
-    nonisolated static func sweepLine(taken: Int?) -> SweepLine? {
+    nonisolated static func sweepLine(taken: Int?) -> PaneLine? {
         guard let taken else { return nil }
         return taken > 0
             ? .receipt(TagManagerCopy.receipt(count: taken))
             : .refusal(TagManagerCopy.nothingLeftToDelete)
+    }
+
+    /// What a tag delete's answer says: what the act removed beside the tags
+    /// (`TagManagerCopy.deleteReceipt`, from the act's own answer — never the
+    /// confirm's list), or nothing when it removed nothing a face shows or
+    /// when it threw (the model's `lastError` speaks then).
+    nonisolated static func deleteLine(_ ask: TagDeletion.Ask, done: Operations.TagDeletionResult?) -> PaneLine? {
+        guard let done else { return nil }
+        return TagManagerCopy.deleteReceipt(
+            name: ask.name, subtreeCount: max(done.tagIDs.count - 1, 0), removed: done.removed
+        ).map(PaneLine.receipt)
+    }
+
+    /// Both delete doors: the last act's line retires, the ask is read off
+    /// the main thread and the one confirm comes up with it; a tag that cannot
+    /// be read presents nothing (the model's line says why).
+    private func askToDelete(_ tag: Tag) {
+        paneLine = nil
+        Task { deleteAsk = await tags.deleteAsk(for: tag.id) }
     }
 
     var body: some View {
@@ -1165,7 +1185,7 @@ struct TagManagerPane: View {
                         // on every row — quiet, always there; it opens the
                         // same confirm as the context row.
                         Button {
-                            deleteTarget = tag
+                            askToDelete(tag)
                         } label: {
                             Image(systemName: "trash")
                         }
@@ -1188,7 +1208,7 @@ struct TagManagerPane: View {
                         // VX-221: the same act's second door — the same
                         // confirm.
                         Button(CapabilityRegistry.capability(.deleteTag).verb, role: .destructive) {
-                            deleteTarget = tag
+                            askToDelete(tag)
                         }
                     }
                 }
@@ -1207,12 +1227,8 @@ struct TagManagerPane: View {
                 // sheet; the sheet's button is the confirm.
                 if Self.showsSweepDoor(unusedCount: tags.unused.count) {
                     Button(TagManagerCopy.doorLabel(count: tags.unused.count)) {
-                        sweepLine = nil
-                        sweepLanes = []
+                        paneLine = nil
                         sweep = Self.selection(for: tags.unused)
-                        if let wing = tags.unusedWingID {
-                            Task { sweepLanes = await tags.laneTagUses(wingID: wing) }
-                        }
                     }
                     .help(TagManagerCopy.doorHelp)
                     .accessibilityLabel(CapabilityRegistry.capability(.deleteUnusedTags).verb)
@@ -1227,10 +1243,12 @@ struct TagManagerPane: View {
             if let error = tags.lastError {
                 Text(error).font(.caption).alarmVoice()
             }
-            // VX-840: the sweep's receipt (muted) or its refusal (alarm voice).
-            switch sweepLine {
+            // The last act's receipt (muted) or the sweep's refusal (alarm
+            // voice). A delete's receipt can name a lane, a gathering and a
+            // book, so the line runs to three lines.
+            switch paneLine {
             case .receipt(let text):
-                Text(text).font(.caption).foregroundStyle(.secondary).lineLimit(2)
+                Text(text).font(.caption).foregroundStyle(.secondary).lineLimit(3)
             case .refusal(let text):
                 Text(text).font(.caption).alarmVoice().lineLimit(2)
             case nil:
@@ -1249,16 +1267,15 @@ struct TagManagerPane: View {
         // `TagsViewModel.adopt`.)
         .onChange(of: session.wing.currentID) { _, _ in
             sweep = nil
-            sweepLanes = []
-            sweepLine = nil
+            paneLine = nil
             promote = nil
             newTagSheet = false
         }
         // …and the vocabulary GROWING retires the words too: an ⌥⌘Z that
-        // brought the swept tags back (or a new tag) makes "Deleted 3 unused
-        // tags" stale, while the sweep's own shrink leaves its receipt standing.
+        // brought the deleted tags back (or a new tag) makes the receipt
+        // stale, while the act's own shrink leaves its receipt standing.
         .onChange(of: tags.tags.count) { before, after in
-            if after > before { sweepLine = nil }
+            if after > before { paneLine = nil }
         }
         .sheet(isPresented: Binding(
             get: { sweep != nil },
@@ -1268,11 +1285,10 @@ struct TagManagerPane: View {
                 UnusedTagsSheet(
                     selection: Binding(get: { sweep ?? current }, set: { sweep = $0 }),
                     wingName: tags.shownWing.name,
-                    laneUses: sweepLanes,
                     onCancel: { sweep = nil },
                     onDelete: { ids in
                         sweep = nil
-                        Task { sweepLine = Self.sweepLine(taken: await tags.deleteUnusedTags(ids)) }
+                        Task { paneLine = Self.sweepLine(taken: await tags.deleteUnusedTags(ids)) }
                     })
             }
         }
@@ -1299,25 +1315,25 @@ struct TagManagerPane: View {
             }
             Button("Cancel", role: .cancel) {}
         }
-        // The delete act's ONE confirm, for both its doors. The consequence is
-        // the phone's sentence, hoisted (`TagDeletion`): the subtree goes too,
-        // and every note loses those tags. The act is undoable — "Undo Delete
-        // Tag", ⌥⌘Z (VX-247) — so the confirm never says nothing undoes it.
+        // The delete act's ONE confirm, for both its doors, drawn from the ask
+        // the door read (`TagDeletion.consequence(_:)`): the subtree goes too
+        // and every note loses those tags, then what goes with the tag and
+        // whom it stops. The act is undoable — "Undo Delete Tag", ⌥⌘Z — so the
+        // confirm never says nothing undoes it. Delete hands the act the same
+        // ask's plan; Cancel reads and writes nothing.
         .alert(
             TagDeletion.confirmTitle,
             isPresented: Binding(
-                get: { deleteTarget != nil },
-                set: { if !$0 { deleteTarget = nil } }),
-            presenting: deleteTarget
-        ) { tag in
+                get: { deleteAsk != nil },
+                set: { if !$0 { deleteAsk = nil } }),
+            presenting: deleteAsk
+        ) { ask in
             Button(TagDeletion.confirmVerb, role: .destructive) {
-                Task { await tags.deleteTag(tag.id) }
+                Task { paneLine = Self.deleteLine(ask, done: await tags.delete(ask)) }
             }
             Button("Cancel", role: .cancel) {}
-        } message: { tag in
-            Text(TagDeletion.consequence(
-                name: tag.name,
-                subtreeCount: TagDeletion.subtreeCount(of: tag, in: tags.tags)))
+        } message: { ask in
+            Text(TagDeletion.consequence(ask))
         }
         .sheet(item: $promote) { request in
             PromoteTagsSheet(session: session, request: request)
@@ -1329,14 +1345,11 @@ struct TagManagerPane: View {
 /// tag of the wing, indented as the manager indents, all checked, the boxes
 /// LINKED to `deleteTag`'s subtree reality (`UnusedTagSelection`). Its
 /// destructive button IS the one confirm — it names the checked count — and
-/// the act is ONE ⌥⌘Z entry, "Delete Unused Tags". Above the button it names
-/// the lanes a checked tag is named by, which stay (VX-1157).
+/// the act is ONE ⌥⌘Z entry, "Delete Unused Tags". A tag a book or gathering
+/// names is never listed (`Queries.unusedTags`).
 struct UnusedTagsSheet: View {
     @Binding var selection: UnusedTagSelection
     let wingName: String
-    /// VX-1157: the wing's lanes that name a tag (`TagManagerCopy.laneLines`
-    /// says which name a checked one).
-    var laneUses: [Queries.LaneTagUse] = []
     let onCancel: () -> Void
     let onDelete: ([String]) -> Void
 
@@ -1348,7 +1361,7 @@ struct UnusedTagsSheet: View {
             Text(TagManagerCopy.sheetLine)
                 .font(.caption)
                 .foregroundStyle(.secondary)
-                .lineLimit(3)
+                .lineLimit(4)
                 .fixedSize(horizontal: false, vertical: true)
             List(selection.rows) { row in
                 Toggle(isOn: Binding(
@@ -1367,15 +1380,6 @@ struct UnusedTagsSheet: View {
                 .toggleStyle(.checkbox)
             }
             .frame(minHeight: 200)
-            // Two gatherings may share a name, so two lines may read alike.
-            let laneLines = TagManagerCopy.laneLines(laneUses, checked: Set(selection.checkedIDs))
-            ForEach(Array(laneLines.enumerated()), id: \.offset) { _, line in
-                Text(line)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-                    .lineLimit(2)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
             HStack {
                 Spacer()
                 Button("Cancel", role: .cancel) { onCancel() }

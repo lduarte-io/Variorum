@@ -10,10 +10,11 @@
 //
 //  The face edits the v2 rule ITSELF (`Domain/RuleEditing` — its state is a
 //  `RuleTerm?`), for the shapes the grammar offers: tag terms (picked from the
-//  wing's live tags, stored by ID, shown by their live path, "(deleted tag)"
-//  for a dead one) and the star term, combined with all-of / any-of / not and
-//  grouping. GRANDFATHERED legacy terms draw read-only and are never offered
-//  (#166(d)); a MALFORMED stored rule refuses editing entirely.
+//  wing's live tags, stored by ID, shown by their live path, a deleted one
+//  by the name it had — `TagNameWords`) and the star term, combined with
+//  all-of / any-of / not and grouping. GRANDFATHERED legacy terms draw
+//  read-only and are never offered (#166(d)); a MALFORMED stored rule
+//  refuses editing entirely.
 //
 //  It serves GATHERINGS and BOOKS — a book's rule IS its intake. For a book
 //  it also carries the two Collecting settings: the join dial
@@ -69,7 +70,8 @@ nonisolated enum RuleEditorCopy {
     static let groupAll = "all of…"
     static let groupAny = "any of…"
     static let starred = "\u{2605} starred"
-    static let deadTag = "(deleted tag)"
+    /// A dead term no row names — the one home's word (`TagNameWords`).
+    static let deadTag = TagNameWords.unknown
     static let noTagsYet = "no tags yet"
 
     static func tag(path: String?) -> String { path.map { "#\($0)" } ?? deadTag }
@@ -206,6 +208,9 @@ final class RuleEditorModel: Identifiable {
     /// The same reading for every id the stored rule and lanes name — what a
     /// term's colour is read through (`namedTag`).
     private(set) var termRoots: [String: String] = [:]
+    /// What every id the stored rule, lanes and outflow name names here
+    /// (`Queries.storedTagNames`): a deleted tag's words are the name it had.
+    private(set) var storedNames: [String: StoredTagName] = [:]
     private(set) var saving = false
     /// Adopted once: the sheet's `.task` loads on appear, and a load that
     /// landed after her first edit must never reset the draft under her.
@@ -344,16 +349,18 @@ final class RuleEditorModel: Identifiable {
     var seatingChanged: Bool { isBook && seating != storedSeating }
     var outflowChanged: Bool { isBook && outflow.ids != storedOutflow }
     var isDirty: Bool { ruleChanged || seatingChanged || outflowChanged }
-    /// What an outflow write may name: the wing's live tag ids, and a stored
-    /// entry a sync fold retired while its survivor is one of them — kept as
-    /// stored (`setReadingOutflow` reads it through the fold).
-    private var liveTagIDs: Set<String> {
+    /// What an outflow write may name: the wing's live tag ids; a stored
+    /// entry a sync fold retired while its survivor is one of them; and a
+    /// stored entry whose tag was deleted, kept until her own remove drops it
+    /// (P-1323-D3). Each stored one is written as stored.
+    private var keptTagIDs: Set<String> {
         let live = Set(tags.map(\.id))
         return live.union(outflowRoots.filter { live.contains($0.value) }.keys)
+            .union(storedOutflow.filter { outflowIsDead($0) })
     }
-    /// A stored outflow tag that died since: it reads "(deleted tag)" and
-    /// DROPS on the next save (`setReadingOutflow` refuses a dead id).
-    var storedOutflowHasDead: Bool { storedOutflow.contains { !liveTagIDs.contains($0) } }
+
+    /// An outflow entry whose tag was deleted (its class does not resolve live).
+    func outflowIsDead(_ id: String) -> Bool { outflowRoots[id] == nil && !tags.contains { $0.id == id } }
 
     /// What the add menus offer — the wing's live tags, then the star. Never
     /// a legacy term (#166(d)): nothing here can mint one.
@@ -362,17 +369,19 @@ final class RuleEditorModel: Identifiable {
             + [(RuleEditorCopy.starred, RuleTerm.star)]
     }
 
-    /// A tag term's words: its live path, or "(deleted tag)".
+    /// A tag term's words: its live path, else the name it had
+    /// ("#walk (deleted)"), else "(deleted tag)" (`TagNameWords`).
     func label(forTag id: String) -> String {
-        let path = tags.first { $0.id == id }?.path ?? referencedPaths[id]
-        return RuleEditorCopy.tag(path: id.isEmpty ? nil : path)
+        guard !id.isEmpty else { return TagNameWords.unknown }
+        if let path = tags.first(where: { $0.id == id })?.path ?? referencedPaths[id] { return "#\(path)" }
+        return TagNameWords.term(storedNames[id])
     }
 
     /// **The tag a term names, for its colour** (VX-1134): the wing's live
     /// row — a copy a sync fold retired named by its survivor's, as its words
     /// already read (`termRoots`) — else a referenced tag by id (the window's
-    /// book); nil for a dead term, which reads "(deleted tag)" in the faint
-    /// ink.
+    /// book); nil for a dead term, whose words (the name it had, or
+    /// "(deleted tag)") wear the faint ink.
     func namedTag(_ id: String) -> TagRef? {
         guard !id.isEmpty else { return nil }
         let read = termRoots[id] ?? id
@@ -381,11 +390,12 @@ final class RuleEditorModel: Identifiable {
     }
 
     /// An outflow tag's words: "#path" for a live tag of the wing (a copy a
-    /// sync fold retired reads as its survivor), else "(deleted tag)" (the
-    /// chooser drops it at the next save).
+    /// sync fold retired reads as its survivor), else the name it had
+    /// ("#walk (deleted)", kept until her own remove — P-1323-D3).
     func outflowLabel(_ id: String) -> String {
-        let id = outflowRoots[id] ?? id
-        return RuleEditorCopy.tag(path: tags.first { $0.id == id }?.path)
+        let read = outflowRoots[id] ?? id
+        if let path = tags.first(where: { $0.id == read })?.path { return "#\(path)" }
+        return TagNameWords.term(storedNames[id])
     }
 
     // MARK: The searchable picker's choices (17y B3 (g))
@@ -453,18 +463,20 @@ final class RuleEditorModel: Identifiable {
         }
         let id = readingID
         let fetched = try? await session.database.read {
-            db -> (Reading?, [Tag], [String: String], [String: String], [String: String]) in
-            guard let reading = try Queries.reading(db, id: id) else { return (nil, [], [:], [:], [:]) }
+            db -> (Reading?, [Tag], [String: String], [String: String], [String: String], [String: StoredTagName]) in
+            guard let reading = try Queries.reading(db, id: id) else { return (nil, [], [:], [:], [:], [:]) }
             let tags = try Queries.allTags(db).filter { $0.wingId == reading.wingId }
             var terms = Array(RuleGrammar.tagIDs(of: RuleGrammar.decode(reading.querySpec)))
             // VX-1037: a lane's rule names its own tags.
             terms += GatheringLanes.decode(reading.lanes).flatMap { RuleGrammar.tagIDs(of: $0.rule) }
             return (reading, tags, try Queries.tagPaths(db, ids: terms + reading.autoTagIDs),
                     try Queries.liveRootIDs(db, ids: reading.autoTagIDs),
-                    try Queries.liveRootIDs(db, ids: terms))
+                    try Queries.liveRootIDs(db, ids: terms),
+                    try Queries.storedTagNames(db, ids: terms + reading.autoTagIDs))
         }
-        guard let (reading, tags, paths, roots, termRoots) = fetched, let reading else { return }
-        adopt(reading: reading, tags: tags, referencedPaths: paths, outflowRoots: roots, termRoots: termRoots)
+        guard let (reading, tags, paths, roots, termRoots, names) = fetched, let reading else { return }
+        adopt(reading: reading, tags: tags, referencedPaths: paths, outflowRoots: roots, termRoots: termRoots,
+              storedNames: names)
     }
 
     /// Internal so pins drive the model deterministically (hosted `.task`
@@ -472,7 +484,8 @@ final class RuleEditorModel: Identifiable {
     /// precedent).
     func adopt(
         reading: Reading, tags: [Tag], referencedPaths: [String: String],
-        outflowRoots: [String: String] = [:], termRoots: [String: String] = [:]
+        outflowRoots: [String: String] = [:], termRoots: [String: String] = [:],
+        storedNames: [String: StoredTagName] = [:]
     ) {
         adopted = true
         self.reading = reading
@@ -480,6 +493,7 @@ final class RuleEditorModel: Identifiable {
         self.referencedPaths = referencedPaths
         self.outflowRoots = outflowRoots
         self.termRoots = termRoots
+        self.storedNames = storedNames
         storedSpec = reading.querySpec
         stored = RuleGrammar.read(reading.querySpec)
         if case .rule(let term) = stored { draft = term } else { draft = nil }
@@ -574,10 +588,10 @@ final class RuleEditorModel: Identifiable {
         if let laneTarget { return await saveLane(laneTarget, reading: reading) }
         let id = readingID
         let writeSeating = seatingChanged ? seating : nil
-        // A dead stored id drops on ANY save of the sheet (its row read
-        // "(deleted tag)"), not only one that touched the chooser.
-        let writeOutflow = outflowChanged || (isBook && storedOutflowHasDead)
-        let written = outflow.written(live: liveTagIDs)
+        // The list is written only when she changed it; a deleted entry she
+        // did not remove is kept as stored (P-1323-D3).
+        let writeOutflow = outflowChanged
+        let written = outflow.written(keeping: keptTagIDs)
         let writeRule = ruleChanged
         let spec: String?
         do {
@@ -633,15 +647,11 @@ final class RuleEditorModel: Identifiable {
                     return false
                 }
                 lanes[index].rule = draft
-                words = RuleEditorCopy.savedLane(GatheringLanes.displayName(lanes[index], at: index) { id in
-                    self.tags.first { $0.id == id }?.name
-                })
+                words = RuleEditorCopy.savedLane(laneName(lanes[index], at: index))
             case .add:
                 let name = laneName.trimmingCharacters(in: .whitespacesAndNewlines)
                 lanes.append(GatheringLanes.Lane(name: name.isEmpty ? nil : name, rule: draft))
-                words = RuleEditorCopy.addedLane(GatheringLanes.displayName(
-                    lanes[lanes.count - 1], at: lanes.count - 1
-                ) { id in self.tags.first { $0.id == id }?.name })
+                words = RuleEditorCopy.addedLane(laneName(lanes[lanes.count - 1], at: lanes.count - 1))
             }
             let written = lanes
             try await session.runner.run { ops in try ops.setGatheringLanes(id, lanes: written) }
@@ -657,9 +667,24 @@ final class RuleEditorModel: Identifiable {
     var laneNamePrompt: String {
         guard let draft else { return "" }
         for id in RuleGrammar.positiveTagIDs(of: draft) {
-            if let name = tags.first(where: { $0.id == id })?.name { return name }
+            if let name = liveTagName(id) { return name }
         }
         return ""
+    }
+
+    /// A stored or picked tag id's live leaf name — a copy a sync fold
+    /// retired by its survivor's (`termRoots`; VX-1335); nil when dead.
+    func liveTagName(_ id: String) -> String? {
+        let read = termRoots[id] ?? id
+        return tags.first { $0.id == read }?.name
+    }
+
+    /// **What a lane is called here** — the one heading rule
+    /// (`GatheringLanes.displayName`): a retired copy by its survivor's name,
+    /// a deleted tag by the name it had with the mark (VX-1327). Every place
+    /// the lane editor names a lane reads it.
+    func laneName(_ lane: GatheringLanes.Lane, at index: Int) -> String {
+        GatheringLanes.displayName(lane, at: index, tagName: { liveTagName($0) }, names: storedNames)
     }
 
     /// "Also tag the N current members now" — asked only when there are
@@ -796,9 +821,7 @@ struct RuleEditorSheet: View {
         case .edit(let index)?:
             let lanes = GatheringLanes.decode(model.reading?.lanes)
             guard lanes.indices.contains(index) else { return RuleEditorCopy.newLaneTitle }
-            return RuleEditorCopy.laneTitle(GatheringLanes.displayName(lanes[index], at: index) { id in
-                model.tags.first { $0.id == id }?.name
-            })
+            return RuleEditorCopy.laneTitle(model.laneName(lanes[index], at: index))
         }
     }
 
@@ -825,7 +848,8 @@ struct RuleEditorSheet: View {
                 tokens: tokens, draft: Bindable(model).outflow, tags: model.tags,
                 label: model.outflowLabel,
                 // 17y B3 (g): the "+ tag" picker makes a tag in place too.
-                onCreate: { typed in await model.createTag(typed) })
+                onCreate: { typed in await model.createTag(typed) },
+                isDead: { model.outflowIsDead($0) })
         }
     }
 
@@ -931,7 +955,7 @@ struct RuleTreeEditor: View {
             let label = model.label(forTag: id)
             TagNameText(
                 text: label, tag: model.namedTag(id),
-                fallback: id.isEmpty || label == RuleEditorCopy.deadTag ? tokens.faint : tokens.ink)
+                fallback: model.namedTag(id) == nil ? tokens.faint : tokens.ink)
                 .font(tokens.small)
                 .lineLimit(1)
                 .truncationMode(.middle)

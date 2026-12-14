@@ -445,7 +445,7 @@ final class TagFoldSoak {
     }
 
     private func delete(_ device: Int, _ path: String, _ tag: String) throws {
-        try clients[device].with { ops, _ in try ops.deleteTag(tag) }
+        try clients[device].with { ops, _ in try ops.deleteTag(tag, removing: .empty) }
         let act = nextDelete
         nextDelete += 1
         deletes[path, default: []].insert(act)

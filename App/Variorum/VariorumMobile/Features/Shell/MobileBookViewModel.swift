@@ -43,7 +43,35 @@ final class MobileBookViewModel {
     /// MEAN "this chapter is empty". Ids only, book-scoped, one `DISTINCT`
     /// beside the assembly in the same transaction.
     private(set) var populatedChapters: Set<String> = []
+    /// A gathering's rule standing (`Queries.ruleStanding`, VX-1327).
+    private(set) var standing: Queries.RuleStanding = .none
+
+    /// **The empty page's words for a gathering a deleted tag has left unable
+    /// to show a note** (VX-1327 — the Mac's sentence, through the shared
+    /// home); nil for a book, an archived gathering, or any other gathering
+    /// (one that can still match, or never could). Its way out is Delete
+    /// Gathering on Book Details and the shelf row.
+    static func neverMatchesLine(_ reading: Reading?, standing: Queries.RuleStanding) -> String? {
+        guard let reading, reading.kind == .gathering, reading.archivedAt == nil, standing.isLeftover
+        else { return nil }
+        return TagNameWords.gatheringNeverMatches(standing.deadTags)
+    }
     private(set) var truncated = false
+    /// **The page's road away from a book that is gone** (PROVISIONAL
+    /// P-1323-L3-1, the Mac's rule): called once when a reading this page HAD
+    /// shown reads gone, whatever road deleted it — her own Delete Book, her
+    /// tag delete in Manage Tags, an AI client, sync. A page opened on an id
+    /// that was already dead never saw its book and never reports. The page
+    /// hands it the shell's leave (`MobileBookView.onDeleted`).
+    @ObservationIgnored var onBookDeleted: (() -> Void)?
+    /// The page has shown its book live; a later nil reading is a book gone.
+    @ObservationIgnored private var sawReading = false
+    @ObservationIgnored private var reportedGone = false
+    #if DEBUG
+    /// How many values the observation has delivered — a test's proof that a
+    /// silence came after a delivery, never before the first.
+    @ObservationIgnored private(set) var deliveries = 0
+    #endif
     /// A STORE-READ failure — the screen's own, not a tap's. It belongs to
     /// the header, where the book's identity is.
     /// VM-61: every value this slot holds is a refusal, so it speaks on the
@@ -102,9 +130,15 @@ final class MobileBookViewModel {
         /// EMPTY unless the listing is truncated — an untruncated window
         /// holds every entry, so a chapter with no windowed entry has none.
         var populatedChapters: Set<String>
+        /// VX-1327: a gathering's rule standing (`.none` for a book).
+        var standing: Queries.RuleStanding = .none
     }
 
     func start() async {
+        // Each run of the observation reports at most once, so a page that
+        // starts observing again (its task re-run when it shows again) on a
+        // book that went meanwhile reports at its first delivery.
+        reportedGone = false
         do {
             let id = readingID
             let probe = window + 1
@@ -141,11 +175,24 @@ final class MobileBookViewModel {
                     : []
                 return Snapshot(
                     reading: reading, entries: entries, chapters: chapters,
-                    populatedChapters: populated)
+                    populatedChapters: populated,
+                    standing: reading?.kind == .gathering
+                        ? try Queries.ruleStanding(db, querySpec: reading?.querySpec) : .none)
             }) {
+                #if DEBUG
+                deliveries += 1
+                #endif
+                if value.reading != nil {
+                    sawReading = true
+                    reportedGone = false
+                } else if sawReading, !reportedGone {
+                    reportedGone = true
+                    onBookDeleted?()
+                }
                 truncated = value.entries.count > window
                 entries = Array(value.entries.prefix(window))
                 reading = value.reading
+                standing = value.standing
                 chapters = value.chapters
                 populatedChapters = value.populatedChapters
             }

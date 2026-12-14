@@ -4,9 +4,10 @@
 //
 //  13i-c U3 — THE OUTFLOW CHOOSER (R-13ic-1; F-U1-1): the rule editor's
 //  single auto-tag row rebuilt as a chosen, ordered, optional SET. What is
-//  pinned: the draft's order/dedupe/removal and its dead-id drop (pure); the
-//  mounted editor DRAWS the set in her order, with "(deleted tag)" for a dead
-//  one; a save round-trips order and removal through `setReadingOutflow`;
+//  pinned: the draft's order/dedupe/removal and the write's filter (pure);
+//  the mounted editor DRAWS the set in her order, a deleted tag's entry by
+//  the name it had and kept until her own remove (P-1323-D3); a save
+//  round-trips order and removal through `setReadingOutflow`;
 //  "none" is legal (NULL stored, no offer); the offer's N is
 //  `membersMissingAnyOutflowTag` and its act tags EVERY outflow tag
 //  (`tagAllMembers(nil)`), the receipt counting notes.
@@ -96,8 +97,8 @@ struct OutflowChooserTests {
         #expect(draft.ids == ["b", "a", "c"], "append order; a chosen tag stays put")
         draft.remove("b")
         #expect(draft.ids == ["a", "c"])
-        #expect(draft.written(live: ["c", "a"]) == ["a", "c"], "the write keeps HER order")
-        #expect(draft.written(live: ["c"]) == ["c"], "a dead id drops at the write")
+        #expect(draft.written(keeping: ["c", "a"]) == ["a", "c"], "the write keeps HER order")
+        #expect(draft.written(keeping: ["c"]) == ["c"], "only what the host may write is written")
         draft.remove("a")
         draft.remove("c")
         #expect(draft.isEmpty, "none is legal")
@@ -130,26 +131,45 @@ struct OutflowChooserTests {
         }
     }
 
-    /// A dead stored id reads "(deleted tag)" and drops on the next save —
-    /// even a save that changed something else (her row said it was dead).
-    @Test func aDeadTagReadsAsDeletedAndDropsOnTheNextSave() async throws {
+    /// **P-1323-D3 (VX-1327):** a deleted tag's entry reads by the name it
+    /// had, "#gone (deleted)", with its own remove; a Save she made for
+    /// another reason — the join dial, or a tag added beside it — KEEPS it as
+    /// stored; her own remove and a Save drop it. Red on old: the row read
+    /// "(deleted tag)" and any Save dropped the entry.
+    @Test func aDeletedEntryReadsByItsNameAndOnlyHerRemoveDropsIt() async throws {
         try await withChooserWorld { session, db in
             let ops = session.operations
             let a = try ops.createTag(name: "alpha")
+            let c = try ops.createTag(name: "gamma")
             let gone = try ops.createTag(name: "gone")
             let book = try ops.createReading(name: "b", kind: .book, autoTagIDs: [a.id, gone.id])
-            try ops.deleteTag(gone.id)
+            try ops.deleteTag(gone.id, removing: .empty)
             RuleEditorProbe.reset()
             let model = await editor(session, book.id)
 
             try await mounted(model) {
-                #expect(RuleEditorProbe.drawn[book.id]?.outflow == ["#alpha", RuleEditorCopy.deadTag])
+                #expect(RuleEditorProbe.drawn[book.id]?.outflow == ["#alpha", "#gone (deleted)"])
+                #expect(model.outflowIsDead(gone.id), "its row in the faint ink")
                 model.seating = .arrivals
                 #expect(model.isDirty)
                 #expect(await model.save())
             }
-            #expect(try await storedOutflow(db, book.id) == [a.id], "the dead id dropped")
+            #expect(try await storedOutflow(db, book.id) == [a.id, gone.id], "a Save for the dial keeps it")
             #expect(try await db.read { try Queries.reading($0, id: book.id) }?.intakeSeating == .arrivals)
+
+            let added = await editor(session, book.id)
+            try await mounted(added) {
+                added.outflow.add(c.id)
+                #expect(await added.save())
+            }
+            #expect(try await storedOutflow(db, book.id) == [a.id, gone.id, c.id], "a tag added beside it keeps it")
+
+            let removed = await editor(session, book.id)
+            try await mounted(removed) {
+                removed.outflow.remove(gone.id)
+                #expect(await removed.save())
+            }
+            #expect(try await storedOutflow(db, book.id) == [a.id, c.id], "her own remove drops it")
         }
     }
 

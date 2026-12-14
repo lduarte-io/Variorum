@@ -22,7 +22,9 @@
 //    transaction (`renameTag`, AppSpec §9).
 //  · DELETE — with subtree, behind a confirm that NAMES THE CONSEQUENCE
 //    (the C3 brief's letter: the consequence, never a platform): how
-//    many sub-tags go with it, and that notes lose those tags.
+//    many sub-tags go with it, that notes lose those tags, and what goes
+//    with the tag and whom it stops, read when she presses Delete… and
+//    handed to the act (`TagDeletion.Ask`).
 //
 //  Every act routes through the existing core operations (`createTag`,
 //  `renameTag`, `deleteTag`); refusals speak in phone words. Block tags
@@ -134,9 +136,10 @@ final class MobileTagsModel {
         TagDeletion.subtreeCount(of: tag, in: all)
     }
 
-    /// The delete confirm's message — the CONSEQUENCE named, never a
-    /// platform (the C3 brief's letter). Hoisted at VX-221 with
-    /// `subtreeCount`; this name forwards.
+    /// The delete confirm's message when nothing beside the tag goes — the
+    /// CONSEQUENCE named, never a platform (the C3 brief's letter); the sheet
+    /// draws `TagDeletion.shortConsequence(_:)`, which reads exactly this
+    /// then. Hoisted at VX-221 with `subtreeCount`; this name forwards.
     nonisolated static func deleteConsequence(name: String, subtreeCount: Int) -> String {
         TagDeletion.consequence(name: name, subtreeCount: subtreeCount)
     }
@@ -260,11 +263,35 @@ final class MobileTagsModel {
         await run { ops in try ops.renameTag(id, newName: newName) }
     }
 
+    /// **What the delete door reads when she presses it** — the tag, its live
+    /// sub-tags and the plan of what the delete would write beside them, in
+    /// one read off the main thread (`TagDeletion.ask`, the Mac's own read).
+    /// The sheet presents its confirm from this value and hands the same value
+    /// to `delete(_:)` (notes/plans/vx-1323/design.md D-4). A tag that can no
+    /// longer be read speaks on the one line, and nil presents nothing.
+    func deleteAsk(for id: String) async -> TagDeletion.Ask? {
+        let now = session.now
+        do {
+            return try await session.database.read { db in try TagDeletion.ask(db, tagID: id, now: now) }
+        } catch {
+            lastError = Self.refusal(error)
+            await refresh()
+            return nil
+        }
+    }
+
+    /// The confirm's Delete: the act is handed the plan the confirm showed,
+    /// never a fresh read.
+    func delete(_ ask: TagDeletion.Ask) async {
+        await delete(ask.tagID, removing: ask.plan)
+    }
+
     /// Deletes the tag AND its subtree (the op's contract; the per-tag
-    /// trigger tombstones applications). The confirm upstream named the
-    /// consequence — this just does it.
-    func delete(_ id: String) async {
-        await run { ops in try ops.deleteTag(id) }
+    /// trigger tombstones applications) and, beside them, what `plan`
+    /// confirmed and the act still finds (`.empty`: the tags alone). The
+    /// confirm upstream named all of it — this just does it.
+    func delete(_ id: String, removing plan: Queries.TagDeletionPlan) async {
+        await run { ops in _ = try ops.deleteTag(id, removing: plan) }
     }
 
     private func run(_ body: @escaping @Sendable (Operations) throws -> Void) async {
@@ -301,7 +328,9 @@ struct MobileTagManagerSheet: View {
     @State private var createParent: Tag?
     @State private var createPresented = false
     @State private var renameTarget: Tag?
-    @State private var deleteTarget: Tag?
+    /// The delete confirm's ask — what the door read at the press; the
+    /// confirm's words and the act's plan are both this value.
+    @State private var deleteAsk: TagDeletion.Ask?
 
     init(session: AppSession, tokens: VoiceTokens) {
         _model = State(initialValue: MobileTagsModel(session: session))
@@ -382,21 +411,20 @@ struct MobileTagManagerSheet: View {
         .alert(
             "Delete Tag?",
             isPresented: Binding(
-                get: { deleteTarget != nil },
-                set: { if !$0 { deleteTarget = nil } }),
-            presenting: deleteTarget
-        ) { tag in
+                get: { deleteAsk != nil },
+                set: { if !$0 { deleteAsk = nil } }),
+            presenting: deleteAsk
+        ) { ask in
             Button("Delete", role: .destructive) {
                 let model = model
-                Task { await model.delete(tag.id) }
+                Task { await model.delete(ask) }
             }
             Button("Cancel", role: .cancel) {}
-        } message: { tag in
+        } message: { ask in
             // The consequence, named (the C3 brief's letter) — never a
-            // platform.
-            Text(MobileTagsModel.deleteConsequence(
-                name: tag.name,
-                subtreeCount: MobileTagsModel.subtreeCount(of: tag, in: model.tags)))
+            // platform — and what goes with the tag, in the phone's shorter
+            // words (R-1186-7).
+            Text(TagDeletion.shortConsequence(ask))
         }
     }
 
@@ -434,7 +462,8 @@ struct MobileTagManagerSheet: View {
             }
             Divider()
             Button(tokens.chromeLabel("Delete…"), role: .destructive) {
-                deleteTarget = tag
+                let model = model
+                Task { deleteAsk = await model.deleteAsk(for: tag.id) }
             }
         }
     }

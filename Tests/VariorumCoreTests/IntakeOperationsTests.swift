@@ -777,7 +777,7 @@ struct IntakeOperationsTests {
 
             let gone = try ops.createTag(name: "gone")
             try ops.setReadingOutflow(book.id, tagIDs: [gone.id])
-            try ops.deleteTag(gone.id)
+            try ops.deleteTag(gone.id, removing: .empty)
             let third = try ops.newPostInReading(book.id, title: "third")   // a dangling outflow: silent
             #expect(try liveTagIDs(db, third.id).isEmpty)
         }

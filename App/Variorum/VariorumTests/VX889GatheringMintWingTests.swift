@@ -262,7 +262,7 @@ struct VX889GatheringMintWingTests {
             let request = try #require(model.gatheringRequest())
             run.cancel()
 
-            try ops.deleteTag(gardenStars.id)
+            try ops.deleteTag(gardenStars.id, removing: .empty)
             try ops.deleteWing(garden.id)
 
             switch await attempt({

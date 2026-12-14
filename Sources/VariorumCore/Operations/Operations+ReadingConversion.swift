@@ -153,7 +153,8 @@ extension Operations {
                 // lane, in lane order — an empty lane's too, since its heading
                 // stood on the page — named as the lane is drawn
                 // (`Queries.gatheringLanes` — her name, else a one-tag lane's
-                // tag leaf: the display rule, PROVISIONAL); each materialized
+                // tag leaf, a deleted tag's the name it had, plain: the display
+                // rule, PROVISIONAL P-1323-D4); each materialized
                 // membership below takes its lane's chapter, an unfiled one
                 // none. The assembly already groups lane by lane, so the
                 // memberships' positions follow it and NOTHING MOVES on
@@ -167,7 +168,7 @@ extension Operations {
                 var sectionIDs: [String] = []
                 for heading in try Queries.gatheringLanes(db, readingID: readingID) {
                     let chapter = ReadingSection(
-                        id: newID(), readingId: readingID, name: heading.name,
+                        id: newID(), readingId: readingID, name: heading.chapterName,
                         position: try listPosition(
                             db,
                             in: OrderedList(

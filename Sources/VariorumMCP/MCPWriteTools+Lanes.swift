@@ -39,8 +39,23 @@ extension MCPWriteTools {
     /// object `{"rule": …, "name": …}` (`rule` in `set_book_rule`'s grammar
     /// and its ONE parser, `MCPBookFacts.decodeRule` — a legacy term refused;
     /// `name` optional, her words for a longer rule's lane). `[]` is no lanes.
-    /// Tag payloads stay PATHS here; the act resolves them in the wing.
+    /// Tag payloads stay PATHS here; the act resolves them in the wing. For an
+    /// act that takes no deleted tag's term (`create_gathering`): any refuses.
     func parseLanes(_ value: Value?, required: Bool) throws -> [GatheringLanes.Lane]? {
+        var deletedTags: [Operations.MCPDeletedTagTerm] = []
+        let lanes = try parseLanes(value, required: required, deletedTags: &deletedTags)
+        if let first = deletedTags.first {
+            throw ArgumentFailure(message: MCPBookFacts.deletedTagNotHeldWords(first.place))
+        }
+        return lanes
+    }
+
+    /// `parseLanes`, listing each deleted tag's term sent back (P-1323-D6) in
+    /// lane order, each lane's in the order its rule names its tags — the
+    /// order the act's mapping meets their dead terms (`set_gathering_lanes`).
+    func parseLanes(
+        _ value: Value?, required: Bool, deletedTags: inout [Operations.MCPDeletedTagTerm]
+    ) throws -> [GatheringLanes.Lane]? {
         guard let value, value != .null else {
             if required { throw ArgumentFailure(message: Self.lanesRequiredWords) }
             return nil
@@ -49,10 +64,12 @@ extension MCPWriteTools {
         guard items.count <= Self.laneCap else {
             throw ArgumentFailure(message: "lanes names \(items.count) lanes — at most \(Self.laneCap) a call.")
         }
-        return try items.enumerated().map { index, item in
+        var lanes: [GatheringLanes.Lane] = []
+        for (index, item) in items.enumerated() {
             let at = "lanes[\(index)]"
             if let raw = item.stringValue {
-                return GatheringLanes.Lane(rule: .tag(try Self.lanePath(raw, at: at)))
+                lanes.append(GatheringLanes.Lane(rule: .tag(try Self.lanePath(raw, at: at))))
+                continue
             }
             guard let object = item.objectValue else { throw ArgumentFailure(message: Self.laneItemWords(at)) }
             guard let rule = object["rule"], rule != .null else {
@@ -63,8 +80,10 @@ extension MCPWriteTools {
                 guard let string = named.stringValue else { throw ArgumentFailure(message: "\(at).name must be a string.") }
                 name = string
             }
-            return GatheringLanes.Lane(name: name, rule: try MCPBookFacts.decodeRule(rule, at: "\(at).rule"))
+            lanes.append(GatheringLanes.Lane(
+                name: name, rule: try MCPBookFacts.decodeRule(rule, at: "\(at).rule", deletedTags: &deletedTags)))
         }
+        return lanes
     }
 
     /// A tag's path as a lane or an allowance names it (a leading `#`
@@ -89,23 +108,26 @@ extension MCPWriteTools {
     // MARK: - set_gathering_lanes
 
     func parseSetGatheringLanes(_ args: [String: Value]) throws -> Job {
-        .setGatheringLanes(
-            bookID: try requiredString(args, "book_id"), lanes: try parseLanes(args["lanes"], required: true) ?? [])
+        let bookID = try requiredString(args, "book_id")
+        var deletedTags: [Operations.MCPDeletedTagTerm] = []
+        let lanes = try parseLanes(args["lanes"], required: true, deletedTags: &deletedTags) ?? []
+        return .setGatheringLanes(bookID: bookID, lanes: lanes, deletedTags: deletedTags)
     }
 
     func performSetGatheringLanes(
-        bookID: String, lanes: [GatheringLanes.Lane], job: Job, ops: Operations, clientName: String
+        bookID: String, lanes: [GatheringLanes.Lane], deletedTags: [Operations.MCPDeletedTagTerm], job: Job,
+        ops: Operations, clientName: String
     ) throws -> Result<Landed, Refused> {
         try onGathering(bookID, rung: .edit, job: job, clientName: clientName) { name in
             let result = try ops.setGatheringLanesForClient(
-                bookID, lanes: lanes,
+                bookID, lanes: lanes, deletedTags: deletedTags,
                 undoLabel: Operations.MCPWriteAct.gatheringLanes.undoLabel(client: clientName),
                 guardedBy: guardGathering(clientName, .edit, bookID))
             // The lanes the act WROTE, named and pathed
             // inside its transaction — never a second read after it.
             var answer: [String: Any] = [
                 "book_id": bookID, "changed": result.changed,
-                "lanes": MCPBookFacts.lanes(result.lanes, headings: result.headings, paths: result.tagPaths),
+                "lanes": MCPBookFacts.lanes(result.lanes, headings: result.headings, names: result.tagNames),
             ]
             if result.mintedTags > 0 { answer["minted_tags"] = result.mintedTags }
             return (answer,

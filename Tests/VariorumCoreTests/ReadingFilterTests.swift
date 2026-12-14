@@ -174,7 +174,7 @@ struct ReadingFilterTests {
             #expect(try rule(db, tagged.reading.id) == .and([.tag(outflow.id), .star]))
 
             // A DEAD auto-tag is no association (the read-time fallback class).
-            try ops.deleteTag(outflow.id)
+            try ops.deleteTag(outflow.id, removing: .empty)
             let dead = try ops.saveFilterAsGathering(w.book.id, filter: .star, name: "dead")
             #expect(dead.association == .none)
             #expect(try rule(db, dead.reading.id) == .star)

@@ -129,10 +129,48 @@ final class TagsViewModel {
         await run { ops in try ops.setTagColor(id, color) }
     }
 
-    /// Deletes the tag AND its subtree (the op's contract); the per-tag
-    /// trigger tombstones applications.
-    func deleteTag(_ id: String) async {
-        await run { ops in try ops.deleteTag(id) }
+    /// **What a delete door reads when she presses it** — the tag, its live
+    /// sub-tags and the plan of what the delete would write beside them, in
+    /// one read through the session's reader, off the main thread (P2). The
+    /// pane presents its one confirm from this value and hands the same value
+    /// to `delete(_:)` (notes/plans/vx-1323/design.md D-4). A tag that can no
+    /// longer be read — gone since its row drew — speaks the pane's refusal
+    /// line, and nil presents nothing.
+    func deleteAsk(for id: String) async -> TagDeletion.Ask? {
+        let now = session.now
+        do {
+            let ask = try await session.database.read { db in try TagDeletion.ask(db, tagID: id, now: now) }
+            lastError = nil
+            return ask
+        } catch {
+            lastError = Self.message(error)
+            return nil
+        }
+    }
+
+    /// **The confirm's Delete**: the act is handed the plan the confirm
+    /// showed, never a fresh read; inside its transaction it reads the plan
+    /// again and writes only what is in both. Answers what it did; nil when it
+    /// refused (`lastError` speaks).
+    func delete(_ ask: TagDeletion.Ask) async -> Operations.TagDeletionResult? {
+        await deleteTag(ask.tagID, removing: ask.plan)
+    }
+
+    /// Deletes the tag AND its subtree (the op's contract; the per-tag
+    /// trigger tombstones applications) and, beside them, what `plan`
+    /// confirmed and the act still finds (`.empty`: the tags alone).
+    @discardableResult
+    func deleteTag(
+        _ id: String, removing plan: Queries.TagDeletionPlan
+    ) async -> Operations.TagDeletionResult? {
+        do {
+            let done = try await session.runner.run { ops in try ops.deleteTag(id, removing: plan) }
+            lastError = nil
+            return done
+        } catch {
+            lastError = Self.message(error)
+            return nil
+        }
     }
 
     // MARK: - VX-889 — Make a Gathering… (the VX-913 run, B2)
@@ -167,47 +205,25 @@ final class TagsViewModel {
 
     // MARK: - VX-840 — the unused-tags sweep (the VX-828 run, batch E)
 
-    /// **The shown wing's UNUSED tags, live** — every tag of the wing vx-809's
-    /// brain calls unworn (`Queries.unusedTags`; a Trash-held wearer keeps a
-    /// tag in use, P-828-3), path order. Settings ▸ Tags' door counts it and
-    /// its sheet lists it. Held only while the pane is up (its own keyed task);
-    /// the observation's region never wakes on a keystroke (P1).
+    /// **The shown wing's UNUSED tags, live** — every tag of the wing that
+    /// nothing wears or names (`Queries.unusedTags`; a Trash-held wearer or
+    /// naming reading keeps a tag in use), path order. Settings ▸ Tags' door
+    /// counts it and its sheet lists it. Held only while the pane is up (its
+    /// own keyed task); the observation's region never wakes on a keystroke
+    /// (P1).
     private(set) var unused: [Tag] = []
-
-    /// **The wing `unused` lists** — set with each delivery, so until a
-    /// switch's new listing lands it still names the wing of the tags listed
-    /// (the app's current wing has already moved). nil before any listing has
-    /// landed. A row's own `wingId` is no stand-in: Home's listing also holds
-    /// a dangling wing's tags, whose stored wing is the dead one.
-    @ObservationIgnored private(set) var unusedWingID: String?
 
     /// Runs while the pane shows, keyed on the wing like `start()` — the wing
     /// is read once, so the host restarts it on a switch.
     func startUnused() async {
         let wingID = session.wing.currentID
         do {
-            for try await value in session.database.observeUnusedTags(wingID: wingID) {
-                unusedWingID = wingID
+            for try await value in session.database.observeUnusedTags(wingID: wingID, now: session.now) {
                 if value != unused { unused = value }
             }
         } catch is CancellationError {
         } catch {
             lastError = String(describing: error)
-        }
-    }
-
-    /// **The lanes the sweep's tags are named by** (VX-1157) — one read of
-    /// `wingID`'s lanes, taken when the sheet opens (a snapshot, like its
-    /// boxes). The pane hands the wing its boxes were listed in
-    /// (`unusedWingID`, taken at the same press), so the lines and the boxes
-    /// name one wing even in a switch's gap. A failed read names no lane and
-    /// says so on the pane's line.
-    func laneTagUses(wingID: String) async -> [Queries.LaneTagUse] {
-        do {
-            return try await session.database.read { try Queries.laneTagUses($0, wingID: wingID) }
-        } catch {
-            lastError = Self.message(error)
-            return []
         }
     }
 

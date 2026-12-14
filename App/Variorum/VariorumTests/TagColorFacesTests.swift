@@ -512,7 +512,7 @@ struct TagColorDoorTests {
             #expect(session.undoStack.depth == 0, "a colour is no undo entry — the door puts it back")
             #expect(model.lastError == nil)
 
-            try ops.deleteTag(monday.id)
+            try ops.deleteTag(monday.id, removing: .empty)
             await model.setTagColor(monday.id, .token(.rose))
             #expect(model.lastError == "That tag no longer exists.")
         }

@@ -209,6 +209,7 @@ struct BookView: View {
         onBookMode: ((String, BookStructureModel.ViewMode?) -> Void)? = nil,
         bookSearch: BookSearchModel? = nil,
         onOpenSearchHit: ((BookOpenDoor.Landing) -> Void)? = nil,
+        onBookDeleted: ((String) -> Void)? = nil,
         noteRoads: BookNoteRoads = BookNoteRoads(),
         cardTags: BookCardTagsModel? = nil,
         readTitles: BookReadTitlesModel? = nil,
@@ -237,9 +238,10 @@ struct BookView: View {
         // `structure` is injectable for the same reason `model` is:
         // a hosted test drives the view MODE from outside, and hosted
         // `.task` appearance callbacks don't fire under the test host.
-        _structure = State(
-            initialValue: structure
-                ?? BookStructureModel(session: session, readingID: readingID))
+        let resolvedStructure = structure ?? BookStructureModel(session: session, readingID: readingID)
+        // VX-1327: the page leaves when its book is gone, whatever the road.
+        if let onBookDeleted { resolvedStructure.onBookDeleted = onBookDeleted }
+        _structure = State(initialValue: resolvedStructure)
         // Injectable for `model`'s reason: a pin drives the door's `adopt`.
         _arrivals = State(
             initialValue: arrivals
@@ -2903,9 +2905,20 @@ struct BookView: View {
                                 querySpec: structure.reading?.querySpec,
                                 choose: { cardTags.setPosition($0) })
                         }
+                        // A deleted tag's leftover gathering, or an archived
+                        // one, says so IN the title block, at the page's width,
+                        // on up to `BookEmptyStateCopy.inFlowLineLimit` lines
+                        // (`BookEmptyStateCopy.takesRoom`); the ordinary empty
+                        // line stays out of flow, below.
+                        if model.entries.isEmpty,
+                           BookEmptyStateCopy.takesRoom(structure.reading, structure.standing) {
+                            BookEmptyStateLine(tokens: tokens, structure: structure, lines: BookEmptyStateCopy.inFlowLineLimit, face: "outline")
+                                .padding(.top, 6)
+                        }
                     }
-                    // Where the title block's foot (the controls row's) stands
-                    // on the page, for the DEBUG oracle
+                    // Where the title block's foot stands on the page (the
+                    // controls row's, or a gathering's in-flow empty sentence
+                    // under it), for the DEBUG oracle
                     // (`BookOutlineGeometry.controlsFeet`) — read before the
                     // block's own bottom air.
                     #if DEBUG
@@ -2916,18 +2929,18 @@ struct BookView: View {
                     }
                     #endif
                     .padding(.bottom, 22)
-                    // VX-45: the one empty-state home (an archived or live
-                    // gathering speaks its own kind). It draws in the band
-                    // under the controls row and takes no room of its own, so
+                    // VX-45: the one empty-state home (a live gathering speaks
+                    // its own kind; an archived or leftover gathering's line
+                    // takes room in the title block above, `takesRoom`). It
+                    // draws in the band under the controls row and takes no
+                    // room of its own, so
                     // the first note's arrival moves no heading under it — at
                     // the page's top no scroll could make up a line leaving
                     // the flow above them (A-1232-17, PROVISIONAL P-1232-B5-3).
                     .overlay(alignment: .bottomLeading) {
-                        if model.entries.isEmpty {
-                            Text(BookEmptyStateCopy.line(for: structure.reading))
-                                .foregroundStyle(tokens.muted)
-                                .lineLimit(1)
-                                .allowsHitTesting(false)
+                        if model.entries.isEmpty,
+                           !BookEmptyStateCopy.takesRoom(structure.reading, structure.standing) {
+                            BookEmptyStateLine(tokens: tokens, structure: structure, face: "outline")
                         }
                     }
                     // ONE ForEach over the rows, whose identities ARE the landing
@@ -3458,8 +3471,10 @@ struct BookView: View {
 
     /// **The room under an EMPTY lane's heading** on the page: a heading's
     /// air (`headingAir`) whose drop moves the note into `lane`, lit only
-    /// where that move can work; it draws nothing else and carries no menu —
-    /// a lane's menu opens from its title line (R-1233-12).
+    /// where that move can work; it carries no menu — a lane's menu opens
+    /// from its title line (R-1233-12). A deleted tag's leftover lane says why
+    /// in it, with Remove Lane beside (VX-1327) — over the air, so the page's
+    /// geometry is the same either way.
     private func laneRoom(_ lane: Queries.LaneHeading, name: String) -> some View {
         Color.clear
             .frame(height: BookLanes.headingAir)
@@ -3468,6 +3483,28 @@ struct BookView: View {
             .modifier(laneDropTarget(
                 .chapter(BookLanes.key(lane.index)), targetKey: name, state: $bodyLaneDropTarget, face: .page,
                 line: .roomTop))
+            .overlay(alignment: .leading) {
+                if lane.isLeftover { deadLaneLine(lane) }
+            }
+    }
+
+    /// A deleted tag's leftover lane: why it can never hold a note, and its
+    /// own way out.
+    private func deadLaneLine(_ lane: Queries.LaneHeading) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 8) {
+            Text(TagNameWords.laneNeverMatches(lane.deletedTags))
+                .font(tokens.small)
+                .foregroundStyle(tokens.muted)
+                .lineLimit(1)
+                .truncationMode(.tail)
+            Button(tokens.chromeLabel(CapabilityRegistry.capability(.removeLane).verb)) {
+                Task { await structure.removeLane(lane.index) }
+            }
+            .buttonStyle(VoicedButtonStyle(tokens: tokens, role: .quiet))
+            .lineLimit(1)
+            .fixedSize()
+            .help(CapabilityRegistry.capability(.removeLane).verb)
+        }
     }
 
     /// **VX-1109 — a one-tag lane's heading wears its tag's chosen colour**
@@ -4135,10 +4172,11 @@ enum BookOutlineGeometry {
     /// column" is a claim about THIS line, so the pins read it rather than the
     /// whole column (whose width any other child can move).
     static var mastheadTitleLines: [String: CGFloat] { mastheadTitleLineStore.current }
-    /// **Where the Outline's title block ends** — the foot of its controls
-    /// row ("expand all · collapse all", the tags switch), in the page's
-    /// visible space like `anchorTops`, keyed by the book: the line the
-    /// first heading's distance is measured from.
+    /// **Where the Outline's title block ends** — the foot of its last line
+    /// (the controls row, "expand all · collapse all" and the tags switch, or
+    /// under it a gathering's in-flow empty sentence), in the page's visible
+    /// space like `anchorTops`, keyed by the book: the line the first
+    /// heading's distance is measured from.
     static var controlsFeet: [String: CGFloat] { controlsFootStore.current }
     static var navigatorChapterRows: [String: CGRect] { navigatorChapterRowStore.current }
     static var navigatorNoteRows: [String: CGRect] { navigatorNoteRowStore.current }

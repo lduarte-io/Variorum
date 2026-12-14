@@ -60,6 +60,23 @@ final class BookStructureModel {
     /// VX-1037 (L-7) — each lane's own "+": what a mint in that lane would take,
     /// or why it can't (the gathering mint door's idiom, per lane), by lane index.
     private(set) var laneMints: [Int: GatheringMintFace] = [:]
+    /// A GATHERING's rule standing (`Queries.ruleStanding`): one a deleted tag
+    /// has left unable to match says so in its empty state, with Delete
+    /// Gathering… there (VX-1327). `.none` for a book.
+    private(set) var standing: Queries.RuleStanding = .none
+    /// The state doors the empty state's Delete Gathering… opens (the
+    /// existing act and its confirm — `bookStateConfirms`).
+    @ObservationIgnored private(set) lazy var stateDoors = BookStateDoors(session: session)
+    /// **The shell's road away from a book that is gone** (the pane leaves for
+    /// the Bookcase — `WorkspaceModel.booksDeleted`): called once when a
+    /// reading this page HAD shown is no longer there, whatever road deleted
+    /// it (her doors, her tag delete, an AI client, sync) — each window's
+    /// page observes its own (PROVISIONAL P-1323-L3-1).
+    @ObservationIgnored var onBookDeleted: ((String) -> Void)?
+    /// The page has shown its book live; a later nil reading is a book gone,
+    /// never a page opened on a dead id.
+    @ObservationIgnored private var sawReading = false
+    @ObservationIgnored private var reportedGone = false
     private(set) var lastError: String?
     var mode: ViewMode = .outline
     /// Set exactly once from the first observed reading row (a finished
@@ -95,6 +112,9 @@ final class BookStructureModel {
         /// lane's "+" live.
         var lanes: [Queries.LaneHeading] = []
         var laneMints: [Int: GatheringMintFace] = [:]
+        /// VX-1327 — a gathering's rule standing, in the same observation, so
+        /// a tag's deletion or its undo redraws the empty state live.
+        var standing: Queries.RuleStanding = .none
     }
 
     func start() async {
@@ -115,7 +135,9 @@ final class BookStructureModel {
                     lanes: lanes,
                     laneMints: try reading.map { reading in
                         try GatheringMintFace.lanes(db, gathering: reading, lanes: lanes)
-                    } ?? [:])
+                    } ?? [:],
+                    standing: reading?.kind == .gathering
+                        ? try Queries.ruleStanding(db, querySpec: reading?.querySpec) : .none)
             }) {
                 adopt(value)
             }
@@ -126,6 +148,13 @@ final class BookStructureModel {
     }
 
     func adopt(_ snapshot: Snapshot) {
+        if snapshot.reading != nil {
+            sawReading = true
+            reportedGone = false
+        } else if sawReading, !reportedGone {
+            reportedGone = true
+            onBookDeleted?(readingID)
+        }
         reading = snapshot.reading
         sections = snapshot.sections
         deletedSections = snapshot.deletedSections
@@ -133,6 +162,7 @@ final class BookStructureModel {
         gatheringMint = snapshot.gatheringMint
         lanes = snapshot.lanes
         laneMints = snapshot.laneMints
+        standing = snapshot.standing
         if !modeSeeded, let reading = snapshot.reading {
             mode = Self.defaultMode(for: reading)
             modeSeeded = true
@@ -905,7 +935,7 @@ final class BookStructureModel {
             session.status.receipt(BindCopy.bound(
                 result.reading.name, count: result.membershipIDs.count,
                 copied: result.copied.count, leftOut: result.leftOut.count,
-                hearsActs: BindCopy.hearsActs(result.reading)))
+                promise: await BindCopy.promise(session, of: result.reading)))
             return true
         } catch let error as OperationError {
             lastError = ReadingsViewModel.message(error)

@@ -856,26 +856,44 @@ nonisolated enum GatheringLaneEdits {
 
     /// "+ add lane"'s quick path — a one-tag lane, name unset (it reads as its
     /// tag — L-1); nil when that one-tag lane is already there.
-    static func appendingTagLane(_ lanes: [GatheringLanes.Lane], tagID: String) -> [GatheringLanes.Lane]? {
-        guard !lanes.contains(where: { $0.rule == .tag(tagID) }) else { return nil }
+    static func appendingTagLane(
+        _ lanes: [GatheringLanes.Lane], tagID: String, survivors: [String: String] = [:]
+    ) -> [GatheringLanes.Lane]? {
+        guard !lanes.contains(where: { hasOneTagLane($0, for: tagID, survivors: survivors) }) else { return nil }
         return lanes + [GatheringLanes.Lane(rule: .tag(tagID))]
     }
 
     /// "a lane for each tag under ‹family›" — a one-tag lane per child, in the
     /// order given, skipping children that already have one; nil when none
-    /// would be added.
-    static func appendingFamily(_ lanes: [GatheringLanes.Lane], childTagIDs: [String]) -> [GatheringLanes.Lane]? {
-        let fresh = childTagIDs.filter { id in !lanes.contains { $0.rule == .tag(id) } }
+    /// would be added. Appended to the set as STORED.
+    static func appendingFamily(
+        _ lanes: [GatheringLanes.Lane], childTagIDs: [String], survivors: [String: String] = [:]
+    ) -> [GatheringLanes.Lane]? {
+        let fresh = childTagIDs.filter { id in
+            !lanes.contains { hasOneTagLane($0, for: id, survivors: survivors) }
+        }
         guard !fresh.isEmpty else { return nil }
         return lanes + fresh.map { GatheringLanes.Lane(rule: .tag($0)) }
+    }
+
+    /// A one-tag lane already files by `tagID` — its stored id, or a copy a
+    /// sync fold retired whose survivor it is (`survivors`: stored id → live
+    /// root, `BookSettingsModel.tagRoots`; VX-1335).
+    static func hasOneTagLane(
+        _ lane: GatheringLanes.Lane, for tagID: String, survivors: [String: String]
+    ) -> Bool {
+        guard case .tag(let id) = lane.rule else { return false }
+        return (survivors[id] ?? id) == tagID
     }
 
     /// **What "+ add lane" offers** (ladder round 1, O-F4 — P-2, AppSpec §12: a
     /// door that cannot act is not drawn): the wing's tags, in the order given,
     /// less every tag whose one-tag lane is already there (its press would
     /// change nothing — `appendingTagLane` answers nil).
-    static func addableTags(_ tags: [VariorumCore.Tag], lanes: [GatheringLanes.Lane]) -> [VariorumCore.Tag] {
-        tags.filter { appendingTagLane(lanes, tagID: $0.id) != nil }
+    static func addableTags(
+        _ tags: [VariorumCore.Tag], lanes: [GatheringLanes.Lane], survivors: [String: String] = [:]
+    ) -> [VariorumCore.Tag] {
+        tags.filter { appendingTagLane(lanes, tagID: $0.id, survivors: survivors) != nil }
     }
 
     /// **What "a lane for each tag under…" offers** (O-F4): each tag with
@@ -883,11 +901,12 @@ nonisolated enum GatheringLaneEdits {
     /// only while some child has no lane yet (`appendingFamily` answers nil
     /// once every child has one, so its row is not drawn).
     static func addableFamilies(
-        _ tags: [VariorumCore.Tag], lanes: [GatheringLanes.Lane]
+        _ tags: [VariorumCore.Tag], lanes: [GatheringLanes.Lane], survivors: [String: String] = [:]
     ) -> [(family: VariorumCore.Tag, children: [String])] {
         tags.compactMap { family in
             let children = tags.filter { $0.parentId == family.id }.map(\.id)
-            guard !children.isEmpty, appendingFamily(lanes, childTagIDs: children) != nil else { return nil }
+            guard !children.isEmpty, appendingFamily(lanes, childTagIDs: children, survivors: survivors) != nil
+            else { return nil }
             return (family, children)
         }
     }

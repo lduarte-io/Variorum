@@ -129,7 +129,7 @@ struct TagWearersListingTests {
             #expect(try wearers(db, "lif", in: "").isEmpty, "a prefix of a segment is no subtree")
             #expect(try wearers(db, "goals", in: "").isEmpty, "a child's name alone is no path")
             #expect(try wearers(db, "nothing/here", in: "").isEmpty)
-            try ops.deleteTag(goals.id)
+            try ops.deleteTag(goals.id, removing: .empty)
             #expect(try wearers(db, "life/goals", in: "").isEmpty, "a dead tag's path holds nothing")
             #expect(try wearers(db, "life", in: "") == [onLife], "the dead subtree's wearers left with it")
         }
@@ -178,7 +178,7 @@ struct TagWearersListingTests {
             let note = try ops.createPost(title: "n")
             for tag in [zebra.id, pear.id, apple.id, gone.id, removed.id] { _ = try ops.applyTag(tag, toPost: note.id) }
             try ops.removeTag(removed.id, fromPost: note.id)
-            try ops.deleteTag(gone.id)
+            try ops.deleteTag(gone.id, removing: .empty)
             let block = try ops.newBlock(in: note.id, text: "x", registeringUndo: false)
             _ = try ops.applyTag(zebra.id, toBlock: block.block.id)
             let blockOnly = try ops.createPost(title: "block only")
