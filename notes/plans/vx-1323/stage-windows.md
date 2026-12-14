@@ -55,4 +55,22 @@ The Debug app from `DerivedData/vx1323-b3-mac/Build/Products/Debug/Variorum.app`
 
 **One slip:** a right-click meant for the tag's row landed on a Bookcase row, because the main window stood in front of Settings; its menu was closed with Esc and nothing in it was pressed.
 
-Owed after the seam: step 12 (a tag nothing names), Terminal voice (steps 6, 8, 10) and batch 1's sweep (step 13).
+## Window 3, second half — the rest of the walk (2026-12-14, claim `vx-1323` 03:20:46 → released 03:23:40, at dec11's GO after the seam)
+
+The same Debug app, relaunched; the same rules. Again no picture: `words-guard` withheld every capture, so every face was read from accessibility.
+
+| Step | What was done | What the app said or showed (read from accessibility) | Verdict |
+|---|---|---|---|
+| 12 | a tag nothing names: `vx1323-idle`'s trash button | "Delete Tag?" and "Deleting “vx1323-idle” takes it off every note that wears it. You can undo this with Undo Delete Tag." Delete: the tag left the list and no line came under the buttons | today's words, byte for byte (design section 11, row 4's last sentence) |
+| 6 in Terminal | Settings ▸ General ▸ Terminal (read back: Terminal 1), then the walk row's trash button | the same confirm as in Study, compared byte for byte | the same words in both voices |
+| 8 in Terminal | Delete | the same line as in Study, compared byte for byte; the tag and its sub-tag left the list; the Bookcase lost "vx1323-walks" | as designed |
+| 10 in Terminal | Edit ▸ Undo Delete Tag | the line gone; the tag and its sub-tag back; all four readings on the Bookcase with their tags | one undo put all of it back |
+| 13 | batch 1's sweep: the Delete Unused Tags door | the sheet "Unused tags in Home" with the line "No note or block wears these and no book or gathering names them — not even in the Trash. Uncheck any you want to keep; ⌥⌘Z puts the rest back." and the button "Delete 4 Tags". Listed: two tags of other walks, `vx1323-idle2`, and the sub-tag `vx1323-walk/fast` (no note wears it and nothing names it). NOT listed: `vx1323-monday` (no note wears it; only a lane names it) and `vx1323-garden` (no note wears it; a rule, a lane and a tagging list name it). Cancel: nothing deleted | a tag that something names is never offered (VX-1277, R-1186-5) |
+
+The door's own label with its count could not be read (its accessibility label is the act's verb); the count is the sheet's button's. The voice was put back to Study, dark, and read back from the radios (Study 1, Dark 1). The app was quit by its own instance; no Variorum instance left; no new `.ips`. The Debug defaults against dec11's export taken before this half: the same 1,395 keys, none added or removed, three changed, all the app's own launch bookkeeping (`IdleCommitSweepMark.Variorum-dev`, `variorum.backup.log`, one `variorum.calmAsks.passphrase.….launches` counter).
+
+**Left in the dev store's Home wing, all the walk's own and all live:** the tags `vx1323-walk` (with `fast`), `vx1323-garden`, `vx1323-idle2`, `vx1323-monday`; one untitled note wearing `vx1323-walk`; the gatherings "vx1323-walks" and "vx1323-outdoors" (three lanes); the books "vx1323-walk book" (bound) and "vx1323-notebook". `vx1323-idle` was deleted in step 12 and left so.
+
+**Not driven, said plainly:** a lane whose rule still works while naming the deleted tag (walk OR garden) and a lane with a name of its own (the walk's lanes were three one-tag lanes; the gathering's own rule shows the still-working case); the phone's confirm on a simulator (the phone suite pins its words); every face as a picture.
+
+**The walk's verdict:** the delete does what its confirm says, from both Mac doors and in both voices; the line after names what went; one undo returns all of it; the sweep never offers a tag that something names. Batch 1's walk is this window's step 13.
