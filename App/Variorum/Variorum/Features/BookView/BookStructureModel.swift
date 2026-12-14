@@ -65,19 +65,18 @@ final class BookStructureModel {
     /// (VX-1327). `.none` for a book.
     private(set) var standing: Queries.RuleStanding = .none
     /// The state doors the empty state's Delete Gathering… opens (the
-    /// existing act and its confirm — `bookStateConfirms`). A delete that
-    /// lands through them tells the page its book is gone (`onBookDeleted`).
-    @ObservationIgnored private(set) lazy var stateDoors: BookStateDoors = {
-        let doors = BookStateDoors(session: session)
-        doors.onLanded = { [weak self] act, readingID in
-            guard act == .deleteBook else { return }
-            self?.onBookDeleted?(readingID)
-        }
-        return doors
-    }()
-    /// The shell's road away from a book deleted from its own page (the pane
-    /// leaves for the Bookcase — `WorkspaceModel.booksDeleted`).
+    /// existing act and its confirm — `bookStateConfirms`).
+    @ObservationIgnored private(set) lazy var stateDoors = BookStateDoors(session: session)
+    /// **The shell's road away from a book that is gone** (the pane leaves for
+    /// the Bookcase — `WorkspaceModel.booksDeleted`): called once when a
+    /// reading this page HAD shown is no longer there, whatever road deleted
+    /// it (her doors, her tag delete, an AI client, sync) — each window's
+    /// page observes its own (PROVISIONAL P-1323-L3-1).
     @ObservationIgnored var onBookDeleted: ((String) -> Void)?
+    /// The page has shown its book live; a later nil reading is a book gone,
+    /// never a page opened on a dead id.
+    @ObservationIgnored private var sawReading = false
+    @ObservationIgnored private var reportedGone = false
     private(set) var lastError: String?
     var mode: ViewMode = .outline
     /// Set exactly once from the first observed reading row (a finished
@@ -149,6 +148,13 @@ final class BookStructureModel {
     }
 
     func adopt(_ snapshot: Snapshot) {
+        if snapshot.reading != nil {
+            sawReading = true
+            reportedGone = false
+        } else if sawReading, !reportedGone {
+            reportedGone = true
+            onBookDeleted?(readingID)
+        }
         reading = snapshot.reading
         sections = snapshot.sections
         deletedSections = snapshot.deletedSections

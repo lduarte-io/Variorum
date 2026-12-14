@@ -1574,8 +1574,8 @@ struct RootView: View {
                         offset: landing.offsetInBlock, find: landing.find, mode: landing.mode,
                         in: pane)
                 },
-                // VX-1327: Delete Gathering… on the page itself — every pane
-                // of this window showing the book leaves for the Bookcase.
+                // VX-1327: the book is gone, whatever the road — every pane of
+                // this window showing it leaves for the Bookcase, focus kept.
                 onBookDeleted: { readingID in router.workspace.booksDeleted([readingID]) },
                 // VX-802: the note-title menu's roads beyond the book
                 // — the Library rows' own (the union star, Open Beside, Open in

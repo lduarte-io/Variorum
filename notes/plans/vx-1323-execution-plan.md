@@ -830,10 +830,21 @@ No phone pin moved, so the phone product is not rebuilt. The sweep cannot see an
 
 | # | Piece | Status |
 |---|---|---|
-| 1 | R3-1 (MAJOR) — the page leaves when its book is gone, whatever the road | IN-PROGRESS — pins first |
+| 1 | R3-1 (MAJOR) — the page leaves when its book is gone, whatever the road | DONE (pins `449ec975f`, fix this commit; the app compiles in piece 4's build, PENDING) — trace (the reviewer's, checked): the page's observation re-reads `Queries.reading`, which answers nil for a tombstoned row; `adopt` set `reading = nil` and nothing else, so the page drew the shell ("book", "This book has no notes yet."); only the page's own door reached `booksDeleted` (through the W-2 hook). Fix: `BookStructureModel.adopt` calls `onBookDeleted(readingID)` ONCE when a reading it had shown live is no longer there (`sawReading`, `reportedGone`); `BookView(onBookDeleted:)` hands it the shell's callback, and `RootView` gives `router.workspace.booksDeleted([id])` — every pane of that window showing the book goes to the Bookcase, focus kept. Each window's page observes its own book, so every window leaves. `BookStateDoors.onLanded` (the W-2 hook) is retired; `bookStateConfirms(_:onLanded:)` stands as it was. PROVISIONAL P-1323-L3-1 (hers): an open book's page leaves for the Bookcase when the book is deleted by any road, an AI client's and sync's included. The alternative: the page stays and says its book is in the Trash, with Put back. Pins (`DeadGatheringFacesTests`, wired through `BookView`'s own `onBookDeleted`, never a callback on the model): `herTagDeleteLeavesTheOpenGatheringsPage` (the plan lists the gathering; the pane on `.shelf`, the other pane and her focus kept), `thePagesOwnDoorLeavesThePage`, `aDeleteFromAnyRoadLeavesThePage` (`deleteReading` straight, as `delete_book` or a sync apply lands it), control `aBookThatIsStillThereKeepsItsPage` (renamed, finished, archived: stays; a dead id opened cold: nothing reports). PENDING the hosted run; red on the revert product (R-FIX-4) |
 | 2 | R3-3 — `LaneHeading.isLeftover`, the docs | NOT-STARTED |
 | 3 | R3-4 … R3-8 — ids out of comments, no default for `isLeftover`, the `controlsFeet` doc, one home for the never clause, the probe released | NOT-STARTED |
 | 4 | Runs, the Mac product, the revert product rebuilt | NOT-STARTED |
+
+*The roads checked for R3-1, one by one* (each tombstones the reading the page observes; the page's report is the same for all):
+- **The page's own Delete Gathering…** — `BookStateDoors.perform(.deleteBook)` tombstones; the observation reads nil; the page leaves. Pinned (`thePagesOwnDoorLeavesThePage`).
+- **The rule editor's gate door, over the page** — its own `BookStateDoors`, the same act; the editor closes itself (`onLanded` of `bookStateConfirms`); the page under it reads nil and leaves. By the state road; the any-road pin covers the act.
+- **The Bookcase row and the Starred row, with the page open in a pane** — `BookRowDoors`' state doors, the same act; the open page reads nil and leaves.
+- **A second window showing the book** — each window's `BookView` has its own `BookStructureModel` observing the book and its own router; each leaves its own panes.
+- **Her tag delete in Settings ▸ Tags** (R-1186-1 sends the gathering to the Trash) — pinned (`herTagDeleteLeavesTheOpenGatheringsPage`); the phone's Manage Tags is the same act (the phone's page is not changed here: MOBILE PARITY).
+- **An AI client's `delete_book` and a delete arriving by sync** — a tombstone on the row by another road; the observation is the same. Pinned through `deleteReading` (`aDeleteFromAnyRoadLeavesThePage`); the wire and sync themselves are not run here.
+- **An undo that brings the book back** (Undo Delete Tag reviving the gathering, ⌥⌘Z) — the page has already left; the book is back on the Bookcase, where her pane now stands, and the page does not reopen by itself.
+- **A restore from the Trash** (Put back) — the same: the book returns to the Bookcase and the Library; the page does not reopen.
+- **Not a delete** — rename, Finished, archive: the reading is still there, the page stays (the control pin). A page opened on an id that was already dead never reports (it never saw its book live): today's behaviour.
 
 #### BATCH 4 — the architect's dispositions (the orchestrator, 2026-12-14, after its own check of the report)
 

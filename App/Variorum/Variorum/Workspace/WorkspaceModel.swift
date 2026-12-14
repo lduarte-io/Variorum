@@ -505,10 +505,10 @@ final class WorkspaceModel {
         return !showing.isEmpty
     }
 
-    /// **A book deleted from its own page** (VX-1327): every pane of this
-    /// window showing it leaves for the Bookcase, never taking her focus — the
-    /// page holds nothing once its book is in the Trash. Answers whether a
-    /// pane left.
+    /// **A book that is gone** (VX-1327; PROVISIONAL P-1323-L3-1): every pane
+    /// of this window showing it leaves for the Bookcase, never taking her
+    /// focus — the page holds nothing once its book is in the Trash. Answers
+    /// whether a pane left.
     @discardableResult
     func booksDeleted(_ ids: [String]) -> Bool {
         let gone = Set(ids)

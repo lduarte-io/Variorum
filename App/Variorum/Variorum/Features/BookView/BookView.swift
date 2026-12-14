@@ -239,7 +239,7 @@ struct BookView: View {
         // a hosted test drives the view MODE from outside, and hosted
         // `.task` appearance callbacks don't fire under the test host.
         let resolvedStructure = structure ?? BookStructureModel(session: session, readingID: readingID)
-        // VX-1327: a delete landed from the page's own door leaves the page.
+        // VX-1327: the page leaves when its book is gone, whatever the road.
         if let onBookDeleted { resolvedStructure.onBookDeleted = onBookDeleted }
         _structure = State(initialValue: resolvedStructure)
         // Injectable for `model`'s reason: a pin drives the door's `adopt`.
