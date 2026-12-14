@@ -1,4 +1,4 @@
-NOT DONE — unit 8b, the alarm (VX-1363; A-1324-37): the one test file is WRITTEN, NOT COMPILED (`b1ebb8051` on `vx-1363-graph-table`), and NOTHING has been built or run: no `build-for-testing`, no leg G, no check of the walk's bound against a forked-corpse read. The line is not yet trusted. The final comment pass, the result lines and the PR are not done.
+NOT DONE — unit 8b, the alarm (VX-1363; A-1324-37): the one test file COMPILES unchanged (`b1ebb8051` on `vx-1363-graph-table`: from scratch in the worktree, and incrementally into the fourth pin), and NOTHING has run: no leg G, no check of the walk's bound against a forked-corpse read. The line is not yet trusted. The final comment pass, the result lines and the PR are not done.
 
 # VX-1324 unit 8b — the alarm: VX-1363's end-of-run reading of the graph table, as its own small PR off main
 
@@ -11,13 +11,13 @@ Every claim carries one mark: **MEASURED** (a number or line on record, with whe
 | # | Piece | State |
 |---|---|---|
 | 0 | Required reading, myself: CLAUDE.md and its loaded canon; the resiliency protocol; the plan's binding words (her four points and her 03:31 confirmation), BINDING PRINCIPLES, F-1324-5, F-1324-6, A-1324-25, -36, -37, the review foci, ENVIRONMENT TRAPS, the UNIT 8 brief and THE ALARM brief; unit 8's record whole; the kept probe texts `AAAVX1324U8StartProbeTests.swift.txt`, `ZZZVX1324U8EndProbeTests.swift.txt`, `u8-leg.zsh.txt`; on main `zzzActiveHostCloseTests.swift`, `AAAActiveHostHoldTests.swift`, `LeftWindowsCoverage.swift`, `LeftWindowsCoverageTests.swift` (each whole); the target's other source scans for what they match; the run driver's header; `Tools/assert-tests-ran --help`; the SDK headers for every call and field the file uses; unit 8's kept evidence (`u8-w1`, the fourth pin's `u8w/`) for instrument A's census lines and the corpse listings at the base | DONE |
-| 1 | The file: `App/Variorum/VariorumTests/zzzAAGraphTableAlarmTests.swift` | **WRITTEN, NOT COMPILED — `b1ebb8051`, pushed.** The coverage scan's own blanking, replicated in a throwaway script: braces balance, no `NSWindow(`/`NSPanel(` in code, no string residue (TRACED) |
+| 1 | The file: `App/Variorum/VariorumTests/zzzAAGraphTableAlarmTests.swift` | **COMPILED unchanged — `b1ebb8051`, pushed** (row 5); no diagnostic names it. The coverage scan's own blanking, replicated in a throwaway script: braces balance, no `NSWindow(`/`NSPanel(` in code, no string residue (TRACED) |
 | 2 | Its name and its place in both orders | DONE — shown below (MEASURED by sorting the target's 885 files plus this one) |
 | 3 | The walk's bounding rule | DECIDED (below); a READING until the corpse check (piece 7) |
 | 4 | The two WINDOW PLANs | WRITTEN (below); the check runner and the row reader kept as `probes/u8b-leg.zsh.txt` and `probes/u8b-table-rows.py.txt` |
-| 5 | The build from scratch in the worktree (`DerivedData/vx1363`) and its log read for warnings in the file | IN-PROGRESS — started 04:54:23 after the lift (04:53, the QUIET flag checked absent immediately before), its own session, log `DerivedData/vx1363-build.log` |
+| 5 | The build from scratch in the worktree (`DerivedData/vx1363`) and its log read for warnings in the file | **DONE: "** TEST BUILD SUCCEEDED **"**, 04:54:23 → 05:01:40 (437 s wall; another effort's build ran beside it), at `b1ebb8051`, no change needed to compile. The log: 0 diagnostics naming `zzzAAGraphTableAlarmTests.swift` (112 warnings, all in other files); the file's per-file compile line present; the line's text and `AGGraphVMRegionBaseAddress` found in the built `VariorumTests`; one `.xctestrun`; the worktree clean |
 | 6 | Leg G (window 1) | NOT STARTED — a GO |
-| 7 | The line against the outside read in the fourth pin (window 2: legs A1, A2; A3 does not run tonight — the machine lets pages go) | NOT STARTED — the pin build follows the worktree's build; the orchestrator runs no rig read while the pin is mine and is told when it is given back |
+| 7 | The line against the outside read in the fourth pin (window 2: legs A1, A2; A3 does not run tonight — the machine lets pages go) | **THE FOURTH PIN IS MINE FROM 05:02:01** (checked idle first: no runner or build on it, porcelain empty) until window 2's legs are read; then given back. **Its build DONE: "** TEST BUILD SUCCEEDED **"**, 05:02:01 → 05:03:55 (114 s, incremental), the file copied into the ignored scratchpad from `b1ebb8051` (`cmp` identical), 0 diagnostics naming it, the line's text in the pin's bundle beside the probes' strings, porcelain still empty. The runner and reader written into the session's scratch folder (`cmp` identical to the kept texts, `zsh -n` clean). **READY for a GO**; legs not run |
 | 8 | The final comment pass over the one file; a commit carrying the result lines; READY/DONE | NOT STARTED |
 
 ## THE ORCHESTRATOR'S RULINGS ON THIS RECORD (relayed at the lift, 04:53)
@@ -119,6 +119,16 @@ Most of the file is the probe's own shapes, which compiled and ran in ten legs: 
 3. `static let steps: [UInt64] = [1, 4, 16, 64, 256, 1024].map { UInt64($0) << 20 }` — inference of a literal through `map`.
 4. `for index in 0..<min(Int(filled), pages) where dispositions[index] & held != 0 && dispositions[index] & givenBack == 0` — precedence (`&` binds tighter than `!=` in Swift).
 5. `if let unread = unread { … }` inside a computed property of a `private struct`, and the struct's implicit `init()` called from its own static.
+
+## READY — THE PAIR AS IT NOW STANDS (both builds done; one claim, back to back; the machine lets pages go)
+
+| Leg | Where (products) | Suite types (count) | Expect | Predicted, before it runs | Minutes |
+|---|---|---|---|---|---|
+| **G** | `~/dev/variorum-vx-1363`, `DerivedData/vx1363` at `b1ebb8051` | `BookOutlineCostTests LeftWindowsCoverageTests GraphTableAlarmTests ActiveHostCloseTests` (4) | 13 | "✔ Test run with 13 tests in 4 suites passed …", executed 13, skipped 0; the coverage line "left-windows coverage: 886 files, …, opt-outs none"; the close's sort pin green; **the line after the coverage suite and before the close: step 64, 4 map entries, about 1.0–1.5 MiB in use (the page let go), the highest page in use up to about 22 MiB** | ~2 |
+| **A1** | the fourth pin, `DerivedData/vx1324-u8` (rebuilt 05:03:55) | `ZZZVX1324U8EndProbe GraphTableAlarmTests` (2) | 2 | "✔ Test run with 2 tests in 2 suites passed …"; one HOLD (`end`) answered with four corpse reads; **step 4, 2 map entries, at most 4.0 MiB in use and the highest page at most 4.0 MiB**; checks (i)–(iv) hold; the end probe's old walk reads 4.2 MiB or more (its neighbours) | ~1.5 |
+| **A2** | the same | `BookOutlineCostTests ZZZVX1324U8EndProbe GraphTableAlarmTests` (3) | 5 | "✔ Test run with 5 tests in 3 suites passed …"; **step 64, 4 map entries, about 1.0–1.5 MiB in use against about 1 MB allocated in the zone row (`64.0M` virtual, 4 regions)**, `heap` showing no `NSHostingView<BookView>`; checks (i)–(iv) hold | ~2 |
+
+**Asked for the pair: 12 minutes** (about 6 of legs; the rest the holds' reads, the evidence and the release). Not timed; no quiet machine needed. No knob in G; `TEST_RUNNER_VX1324_U8=1` only in A1/A2. Nothing forced or reverted. A3 does not run tonight. **After:** the release, the result lines in the traps' form, the comparison (i)–(iv) per leg, the file out of the pin's scratchpad and the pin given back.
 
 ## WINDOW PLAN 1 — the branch compiles on main, and leg G
 
