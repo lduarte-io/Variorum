@@ -140,8 +140,9 @@ enum MCPBookFacts {
 
     /// A deleted tag's term the act cannot keep — one sentence whatever the id
     /// is, naming only where the argument holds it, so nothing about the id
-    /// crosses. Spoken by the one refusal chain (`MCPWireRefusalCopy.words`)
-    /// and by `create_gathering`'s parse (notes/plans/vx-1323/design.md §11).
+    /// crosses. Spoken wherever such a term is refused, by the act's refusal
+    /// (`MCPWireRefusalCopy.words`) or by a parse that takes none
+    /// (notes/plans/vx-1323/design.md §11).
     static func deletedTagNotHeldWords(_ place: String) -> String {
         "\(place) can't be written: a deleted tag's term is kept only where the stored rule or lanes "
             + "already hold it, sent back exactly as list_books read it. Leave it out, or name a tag by its path."
