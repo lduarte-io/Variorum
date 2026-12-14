@@ -393,6 +393,47 @@ struct TakesFindKeyHoldTests {
         #endif
     }
 
+    /// **A kept Tab that takes the keyboard to another text field ends the
+    /// hand-over there.** The window has one field editor; a Tab in the find
+    /// field moves it to the next field (on the board, her note's title), so
+    /// "a field editor holds the keyboard" stays true while THE FIND FIELD no
+    /// longer does. The key after the Tab is never typed into that other
+    /// field: it lands in the find query.
+    @Test func aKeyKeptBehindATabToAnotherFieldLandsInTheQueryNeverInThatField() async throws {
+        let rig = Rig()
+        defer { rig.close() }
+        let other = NSTextField(frame: NSRect(x: 340, y: 20, width: 200, height: 24))
+        other.isEditable = true
+        let content = try #require(rig.window.contentView)
+        content.addSubview(other)
+        rig.field.nextKeyView = other
+        rig.hold.arm()
+        let tab = try [NSEvent.EventType.keyDown, .keyUp].map { kind in
+            try #require(NSEvent.keyEvent(
+                with: kind, location: .zero, modifierFlags: [],
+                timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: rig.window.windowNumber,
+                context: nil, characters: "\t", charactersIgnoringModifiers: "\t", isARepeat: false, keyCode: 48))
+        }
+        type(try keys("a", rig.window) + tab + keys("b", rig.window))
+        #expect(rig.hold.keysKept == 3, "premise: a, Tab and b were kept (\(rig.hold.keysKept))")
+        rig.window.makeFirstResponder(rig.field)
+        rig.fieldHolds = true
+        rig.hold.fieldTookTheKeyboard()
+        await turns(0.1)
+        let editingOwner: AnyObject? = (rig.window.firstResponder as? NSTextView)?.delegate
+        #expect(editingOwner === other, "premise: the kept Tab took the keyboard into the other field")
+        let otherText = (other.currentEditor() as? NSTextView)?.string ?? other.stringValue
+        #expect(rig.field.stringValue == "a", "the find field got the key before the Tab — it reads \(rig.field.stringValue)")
+        #expect(otherText.isEmpty, "the other field got nothing — it reads \(otherText)")
+        #expect(rig.landed == [[.text("b")]], "the key after the Tab landed in the find query — \(rig.landed)")
+        #expect(rig.hold.keysHandedToTheField == 2 && rig.hold.keysLandedInTheQuery == 1,
+                "a and Tab to the field, b to the query (\(rig.hold.keysHandedToTheField), \(rig.hold.keysLandedInTheQuery))")
+        #expect(rig.take.string == Rig.takeText, "the take never saw a key")
+        #if DEBUG
+        #expect(TakesFindKeyHold.monitorsInstalled == 0)
+        #endif
+    }
+
     /// **(e2) The bound.** The field never takes the keyboard: when the bound
     /// runs out the kept keys land in the query, and the hold is gone.
     @Test func theBoundEndsAHoldTheFieldNeverTookAndTheKeysLandInTheQuery() async throws {
