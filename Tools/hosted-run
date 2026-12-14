@@ -1,0 +1,397 @@
+#!/bin/zsh
+# hosted-run — run ONE hosted test command, write what it did into an evidence folder, read its verdict, stop an
+# xcodebuild that hangs after its verdict, and release the stage claim it was given. It is the road for a run a gate or
+# a window reads (A-1324-10, notes/plans/vx-1324-test-harness-part-three.md).
+#
+#   Tools/hosted-run (--targeted | --whole) --evidence <folder> --expect-at-least <N> [--claim <name>]
+#                    [--note <text>] [--grace <seconds>] [--poll <seconds>] -- <command…>
+#
+# The command follows --, whole, as it would be typed: xcodebuild test|test-without-building …, or, for the Mac's
+# activated road, …/active-host [--app <path>] [--] xcodebuild … — so a run line changes by one word. Knobs ride this
+# script's environment (TEST_RUNNER_<NAME>=… Tools/hosted-run …) and are written into the meta. From App/Variorum:
+#
+#   only=(-only-testing:VariorumMobileTests/SuiteA -only-testing:VariorumMobileTests/SuiteB)    # TYPE names
+#   ../../Tools/hosted-run --targeted --evidence DerivedData/<effort>-w1/A1 --expect-at-least <N> \
+#     -- xcodebuild test-without-building -xctestrun "$X" -destination "platform=iOS Simulator,id=$UDID" "${only[@]}"
+#   ../../Tools/hosted-run --whole --claim <name> --evidence DerivedData/<effort>-evidence/phone --expect-at-least <N> \
+#     -- xcodebuild test-without-building -xctestrun "$X" -destination "platform=iOS Simulator,id=$UDID"
+#
+# TARGETED OR WHOLE — one is required (VX-1315). --targeted: the command names its suites (-only-testing) and the run
+# gets -collect-test-diagnostics never, added unless the command already says never. --whole: the command names no
+# suites and keeps xcodebuild's own diagnostics; a whole run whose command carries -collect-test-diagnostics at all is
+# refused — the option belongs to targeted runs and never to a merge gate.
+#
+# THE EVIDENCE FOLDER (made if absent; refused if it already holds a run — one run to a folder):
+#   console.log        the command's output and errors, as they came
+#   result.xcresult    the result bundle (this script adds -resultBundlePath; a command that sets its own is refused)
+#   meta.txt           at the start: the mode, the command as run, the note, the time and uptime, the tree's SHA and
+#                      whether it is clean, the products, the destination, the TEST_RUNNER_ knobs, the suites named, the
+#                      claim, other builds running, Variorum instances by path. At the end: the time and uptime, the
+#                      command's exit and how it ended, the run's own line, xcodebuild's own seconds, restarts, the
+#                      suites the log shows started against those named, new crash reports since the start (by time,
+#                      Retired/ included), Problem Reporter, Variorum instances by path
+#   hang-<pid>.sample  only when a hang was stopped
+#   result.txt         written LAST and whole: the run's own line quoted, the command's exit, a hang or a stop said by
+#                      name, Tools/assert-tests-ran's output and exit, what the release of the claim answered. Its
+#                      presence means this script has finished: a poller waits for it
+#
+# THE HANG AFTER THE VERDICT (VX-1313). Once the run's verdict line ("… Test run with N tests in M suites passed|failed
+# after …") is in the console log, the command is watched: a poll in which the log grew or the command's process tree
+# used CPU restarts the clock. When a whole grace (--grace, default 120 s) passes with neither, the xcodebuild is
+# sampled, checked once more (still there, the log still unchanged) and stopped — TERM, then KILL if it is still there
+# a grace later — and the result says so by name; the verdict is then read from the console log, since an xcodebuild
+# stopped there never finishes its bundle. A command still working is never stopped; one that exits by itself is never
+# signalled; one that never prints its verdict is never stopped by this rule (the claim's expiry bounds it).
+#
+# WHICH PROCESS IT MAY STOP: only processes of its own run, found by walking the process tree down from its own child
+# — never by name across the machine. The xcodebuild it stops is the innermost process named xcodebuild in that tree:
+# its own child when xcodebuild comes first in the command; with active-host in front, the xcodebuild under its child
+# (stopping active-host alone would leave xcodebuild running with no parent, still on the stage). Told to stop, it
+# stops that xcodebuild and then, if it has not ended within a grace, its own child.
+#
+# THE CLAIM. Without --claim this script touches the stage not at all. With --claim <name> it refuses to start unless
+# Tools/stage status says the stage is held as <name>, and it never claims; once the run has started it releases that
+# name — Tools/stage release --who <name>, never --force — on every way out it can reach: the run ended (passed or
+# failed), a hang stopped, or this script told to stop (INT, TERM or HUP: it stops its own run first, then releases).
+# Only a KILL of this script leaves the claim to its expiry. Give --claim only when the run is the claim's last stage
+# act: a leg followed by more stage acts (a simulator to delete, another leg) runs without it and its caller releases.
+# A refusal before the run starts releases nothing, so the caller keeps its GO and corrects the command.
+#
+# NEVER: a pointer or key event, a display capture, /Applications, a store, a claim, or a signal to a process outside
+# its own run.
+#
+# EXIT: Tools/assert-tests-ran's verdict when the run ran (0 GREEN · 1 RED · 2 ZERO EXECUTED · 3 HOST CRASH · 4 its own
+# usage) — never the command's own status, which is written down; 128+n when told to stop (129 HUP, 130 INT, 143 TERM).
+# Refused before anything starts: 70 usage (no mode or both, --expect-at-least missing or not a whole number of at
+# least 1, no command after --, not an xcodebuild test command, a command setting -resultBundlePath) · 71 the evidence
+# folder already holds a run or cannot be used · 72 the mode's rule (a whole run naming suites or carrying
+# -collect-test-diagnostics; a targeted run naming none, or carrying the option with a value other than never) · 73 the
+# stage is not held under the claim's name.
+#
+# Pins (headless: a stub xcodebuild, PATH shims, a throwaway HOME for Tools/stage): zsh Tools/hosted-run-pins.zsh
+emulate -L zsh
+setopt extended_glob
+zmodload zsh/datetime
+
+ME=${0:A}
+STAGE=${ME:h}/stage
+ASSERT=${ME:h}/assert-tests-ran
+# Swift Testing's own verdict line: a glyph, then the run's counts and its verdict.
+VERDICT_RE='^[^ ]{1,8} Test run with [0-9]+ tests? in [0-9]+ suites? (passed|failed) after '
+# CPU seconds the run's tree must use within one poll to count as working; ps reads CPU time to the hundredth.
+CPU_TICK=0.05
+RUN_FILES=(console.log meta.txt result.txt result.xcresult started.marker)
+
+say() { print -r -- "hosted-run: $*" }
+usage() { awk 'NR > 1 && /^#/ { sub(/^# ?/, ""); print; next } NR > 1 { exit }' $ME }
+refuse() {  # <code> <why…> — before the run starts: nothing ran and no claim was released
+  local code=$1; shift
+  say "REFUSED ($code) — $*"
+  say "nothing was started and no claim was released"
+  exit $code
+}
+stamp() { local t=$EPOCHREALTIME; print -r -- "$(strftime '%Y-%m-%d %H:%M:%S' ${t%.*}).${${t#*.}[1,3]}" }
+file_size() { stat -f %z $1 2>/dev/null || print 0 }
+is_seconds() { [[ $1 == ([0-9]##|[0-9]#.[0-9]##) ]] && (( $1 > 0 )) }
+
+# Processes whose executable's base name is one of the words given, as "pid path; …" (ps shows a process by the name
+# it was started under).
+procs_named() {
+  ps -axww -o pid=,comm= 2>/dev/null | awk -v names=" $* " '
+    { pid = $1; path = $0; sub(/^ *[0-9]+ +/, "", path); n = split(path, part, "/")
+      if (index(names, " " part[n] " ")) { out = out (out == "" ? "" : "; ") pid " " path } }
+    END { print (out == "" ? "none" : out) }'
+}
+
+# The processes of this run: the tree under this script's own child, the child included, from ps's pid and parent
+# columns. With "xcodebuild" it prints the innermost processes named xcodebuild in that tree (those with no xcodebuild
+# under them), one pid per line; with "cpu" it prints the CPU seconds the tree's live processes have used.
+run_tree() {
+  ps -axo pid=,ppid=,time=,comm= 2>/dev/null | awk -v root=$TREE_ROOT -v want=$1 '
+    { pid = $1; par[pid] = $2; cpu[pid] = 0; k = split($3, f, ":"); for (i = 1; i <= k; i++) cpu[pid] = cpu[pid] * 60 + f[i]
+      name = $0; sub(/^ *[0-9]+ +[0-9]+ +[^ ]+ +/, "", name); n = split(name, part, "/"); isx[pid] = (part[n] == "xcodebuild") }
+    END {
+      if (!(root in par)) { if (want == "cpu") print 0; exit }
+      tree[root] = 1
+      do { grown = 0; for (p in par) if (!(p in tree) && (par[p] in tree)) { tree[p] = 1; grown = 1 } } while (grown)
+      if (want == "cpu") { s = 0; for (p in tree) s += cpu[p]; printf "%.2f\n", s; exit }
+      for (p in tree) if (isx[p]) { q = p; while (q != root) { q = par[q]; below[q] = 1 } }
+      for (p in tree) if (isx[p] && !(p in below)) print p
+    }'
+}
+# A pid this run may signal: its own child while it lives, or an innermost xcodebuild its tree holds now.
+may_signal() { [[ $1 == $TREE_ROOT ]] && kill -0 $1 2>/dev/null && return 0; (( ${${(f)"$(run_tree xcodebuild)"}[(Ie)$1]} )) }
+
+# TERM to one process of this run; KILL if it is still there a grace later. Each signal goes only to a pid this run's
+# tree still holds, checked just before it is sent.
+stop_pid() {
+  local pid=$1 t0
+  may_signal $pid || { stopped+=("pid $pid is no longer in this run: not signalled"); return 1 }
+  kill -TERM $pid 2>/dev/null && stopped+=("TERM to pid $pid at $(stamp)")
+  t0=$EPOCHREALTIME
+  while kill -0 $pid 2>/dev/null && (( EPOCHREALTIME - t0 < grace )); do sleep 0.1; done
+  if kill -0 $pid 2>/dev/null && may_signal $pid; then
+    kill -KILL $pid 2>/dev/null && stopped+=("pid $pid was still there $grace s after TERM: KILL at $(stamp)")
+  fi
+  return 0
+}
+child_ended() {  # waits up to a grace for its own child to end
+  local t0=$EPOCHREALTIME
+  while kill -0 $CHILD 2>/dev/null && (( EPOCHREALTIME - t0 < grace )); do sleep 0.1; done
+  ! kill -0 $CHILD 2>/dev/null
+}
+
+# After the verdict: one poll's look. Returns 0 once it has stopped a hang.
+watch_after_verdict() {
+  local size=$(file_size $LOG) cpu=$(run_tree cpu) now=$EPOCHREALTIME
+  if (( size != last_size || cpu - last_cpu >= CPU_TICK )); then idle_since=$now; fi
+  last_size=$size; last_cpu=$cpu
+  (( now - idle_since >= grace )) || return 1
+  stop_hang $now
+}
+
+stop_hang() {  # <now> — a whole grace of nothing since the verdict: sample, look again, stop
+  local -a xp=(${(f)"$(run_tree xcodebuild)"})
+  local pid size0=$(file_size $LOG) quiet=$(printf '%.1f' $(( $1 - idle_since ))) since=$(printf '%.1f' $(( $1 - verdict_at )))
+  if (( $#xp == 0 )); then
+    [[ -n $hang_note ]] || { hang_note="the command sat silent after its verdict, but no process named xcodebuild is in its tree: nothing was stopped"; say $hang_note }
+    return 1
+  fi
+  say "the run's verdict line has stood ${since} s, and for the last ${quiet} s the run wrote nothing and used no CPU: sampling xcodebuild (pid ${(j:, :)xp})"
+  for pid in $xp; do sample $pid 5 -file $EV/hang-$pid.sample > /dev/null 2>&1; done
+  if ! kill -0 $CHILD 2>/dev/null || [[ "$(run_tree xcodebuild | LC_ALL=C sort)" != ${(F)${(o)xp}} ]]; then
+    say "it ended by itself while it was sampled: nothing was stopped"
+    return 1
+  fi
+  if (( $(file_size $LOG) != size0 )); then
+    idle_since=$EPOCHREALTIME
+    say "it wrote while it was sampled: still working, not stopped"
+    return 1
+  fi
+  how="STOPPED BY hosted-run AFTER ITS VERDICT"
+  hang_note="HANG AFTER THE VERDICT (VX-1313): the run's verdict line had stood ${since} s and for the last ${quiet} s the run wrote nothing and used no CPU; xcodebuild (pid ${(j:, :)xp}) was sampled into ${(j:, :)${${xp/#/hang-}/%/.sample}}, then stopped; the verdict below is read from the console log"
+  say $hang_note
+  for pid in $xp; do stop_pid $pid; done
+  child_ended || stop_pid $CHILD
+  return 0
+}
+
+told_to_stop() {
+  local -a xp=(${(f)"$(run_tree xcodebuild)"})
+  local pid
+  how="STOPPED BY hosted-run: TOLD TO STOP ($stop_sig)"
+  say "told to stop ($stop_sig): stopping the run it started, then releasing"
+  if (( $#xp )); then
+    for pid in $xp; do stop_pid $pid; done
+    child_ended || stop_pid $CHILD
+  else
+    stop_pid $CHILD
+  fi
+  child_ended
+}
+
+release_claim() {
+  [[ -n $claim ]] || { claim_said="no claim was given: the stage was not touched"; return }
+  local out rc
+  out=$($STAGE release --who $claim 2>&1); rc=$?
+  claim_said="Tools/stage release --who $claim (exit $rc): ${out//$'\n'/ | }"
+  say "the claim: $claim_said"
+}
+
+# ── The arguments ──────────────────────────────────────────────────────────────────────────────────────────────────
+mode= evidence= expect= claim= note= grace=120 poll=2
+while (( $# )); do
+  case $1 in
+    -h|--help) usage; exit 0 ;;
+    --targeted|--whole)
+      [[ -z $mode || $mode == ${1#--} ]] || refuse 70 "--targeted and --whole together: a run is one or the other"
+      mode=${1#--}; shift ;;
+    --evidence|--expect-at-least|--claim|--note|--grace|--poll)
+      (( $# >= 2 )) || refuse 70 "$1 needs a value (see --help)"
+      case $1 in
+        --evidence) evidence=$2 ;; --expect-at-least) expect=$2 ;; --claim) claim=$2 ;; --note) note=$2 ;;
+        --grace) grace=$2 ;; --poll) poll=$2 ;;
+      esac
+      shift 2 ;;
+    --) shift; break ;;
+    *) refuse 70 "unknown option $1 (see --help); the command follows --" ;;
+  esac
+done
+[[ -n $mode ]] || refuse 70 "say --targeted (named suites) or --whole (the whole target)"
+[[ -n $expect ]] || refuse 70 "--expect-at-least <N> is required: the tests the run must execute, so a run that executes none never reads as green"
+[[ $expect == <1-> ]] || refuse 70 "--expect-at-least must be a whole number of at least 1, not '$expect'"
+[[ -n $evidence ]] || refuse 70 "--evidence <folder> is required: the run's files go there"
+is_seconds $grace || refuse 70 "--grace must be a number of seconds above 0, not '$grace'"
+is_seconds $poll || refuse 70 "--poll must be a number of seconds above 0, not '$poll'"
+[[ -z $claim || $claim == [[:alnum:]._-]## ]] || refuse 70 "--claim takes a claim's name (letters, digits, . _ -), not '$claim'"
+[[ -x $ASSERT ]] || refuse 70 "no Tools/assert-tests-ran beside this script ($ASSERT): the verdict is its"
+
+# ── The command ────────────────────────────────────────────────────────────────────────────────────────────────────
+(( $# )) || refuse 70 "no command after -- (see --help)"
+cmd=("$@")
+xi=0
+case ${cmd[1]:t} in
+  xcodebuild) xi=1 ;;
+  active-host)
+    for (( i = 2; i <= $#cmd; i++ )); do
+      case $cmd[i] in
+        --app) (( i++ )) ;;
+        --) ;;
+        *) [[ ${cmd[i]:t} == xcodebuild ]] && xi=$i; break ;;
+      esac
+    done ;;
+esac
+(( xi )) || refuse 70 "the command must be xcodebuild …, or …/active-host [--app <path>] [--] xcodebuild …; it begins with '$cmd[1]'"
+xbargs=("${(@)cmd[xi+1,-1]}")
+(( ${xbargs[(Ie)test]} || ${xbargs[(Ie)test-without-building]} )) \
+  || refuse 70 "the xcodebuild command runs no tests (no test or test-without-building action)"
+named=() diag= has_diag=0
+for (( i = 1; i <= $#xbargs; i++ )); do
+  case $xbargs[i] in
+    -only-testing:*) named+=(${xbargs[i]#*:}) ;;
+    -only-testing) named+=(${xbargs[i+1]-}); (( i++ )) ;;
+    -collect-test-diagnostics) has_diag=1; diag=${xbargs[i+1]-}; (( i++ )) ;;
+    -resultBundlePath|-resultBundlePath=*) refuse 70 "the command sets $xbargs[i]: this script puts the result bundle in its evidence folder itself — drop it" ;;
+  esac
+done
+extra=()
+if [[ $mode == whole ]]; then
+  (( $#named )) && refuse 72 "a whole-target run names no suites, and this command names $#named (-only-testing) — a run of named suites is --targeted"
+  (( has_diag )) && refuse 72 "a whole-target run never carries -collect-test-diagnostics (VX-1315: targeted runs only, never a merge gate) — drop it"
+else
+  (( $#named )) || refuse 72 "a targeted run names its suites (-only-testing with TYPE names), and this command names none — a run of the whole target is --whole"
+  (( has_diag )) && [[ $diag != never ]] && refuse 72 "a targeted run takes -collect-test-diagnostics never, not '$diag'"
+fi
+[[ $mode == targeted && $diag != never ]] && extra+=(-collect-test-diagnostics never)
+
+# ── The evidence folder and the claim ──────────────────────────────────────────────────────────────────────────────
+EV=${evidence:a}
+for form in $EV ${EV:A}; do
+  case $form in
+    /Applications|/Applications/*|$HOME/Applications|$HOME/Applications/*) refuse 71 "the evidence folder lies under an installed apps' folder: $form" ;;
+  esac
+done
+for f in $RUN_FILES; do [[ -e $EV/$f ]] && refuse 71 "the evidence folder already holds a run ($EV/$f): give a fresh folder"; done
+held=
+if [[ -n $claim ]]; then
+  [[ -x $STAGE ]] || refuse 73 "no stage script beside this one ($STAGE)"
+  held=$($STAGE status 2>&1)   # exits 1 while the stage is held: its words are read, never its status
+  [[ $held == "STAGE HELD by '$claim' — "* ]] \
+    || refuse 73 "the stage is not held as '$claim' (Tools/stage status: ${held//$'\n'/ | }) — this script never claims"
+fi
+mkdir -p -- $EV 2>/dev/null && [[ -d $EV && -w $EV ]] || refuse 71 "cannot make or write the evidence folder $EV"
+LOG=$EV/console.log META=$EV/meta.txt RESULT=$EV/result.txt BUNDLE=$EV/result.xcresult MARK=$EV/started.marker
+run=("${cmd[@]}" -resultBundlePath $BUNDLE "${extra[@]}")
+
+# ── The run ────────────────────────────────────────────────────────────────────────────────────────────────────────
+: > $MARK
+{
+  print -r -- "hosted-run — one hosted test run"
+  print -r -- "mode: $mode"
+  print -r -- "command: ${(j: :)${(@q-)run}}"
+  print -r -- "note: ${note:-none}"
+  print -r -- "folder: $PWD"
+  print -r -- "start: $(stamp)"
+  print -r -- "uptime at the start: $(uptime)"
+  if sha=$(git rev-parse --short=9 HEAD 2>/dev/null); then
+    dirty=$(git status --porcelain 2>/dev/null | wc -l | tr -d ' ')
+    if (( dirty )); then print -r -- "tree: $sha — $dirty changed paths"; else print -r -- "tree: $sha — clean"; fi
+  else
+    print -r -- "tree: not in a git checkout"
+  fi
+  products=()
+  for (( i = 1; i < $#xbargs; i++ )); do
+    case $xbargs[i] in -xctestrun|-derivedDataPath|-scheme|-project|-workspace) products+=("$xbargs[i] $xbargs[i+1]") ;; esac
+  done
+  print -r -- "products: ${(j:; :)products:-none named}"
+  dests=()
+  for (( i = 1; i < $#xbargs; i++ )); do [[ $xbargs[i] == -destination ]] && dests+=($xbargs[i+1]); done
+  print -r -- "destination: ${(j:; :)dests:-none named}"
+  print -r -- "knobs: ${(j:; :)${(f)"$(env | LC_ALL=C grep '^TEST_RUNNER_' | LC_ALL=C sort)"}:-none}"
+  print -r -- "suites named ($#named): ${named[*]:-none (a whole-target run)}"
+  [[ ${cmd[1]:t} == active-host ]] && print -r -- "through: ${cmd[1]} (it adds its own two road suites to a named selection)"
+  if [[ -n $claim ]]; then print -r -- "claim: $claim — at the start, Tools/stage status: ${held//$'\n'/ | }"
+  else print -r -- "claim: none given — the stage is not touched"; fi
+  print -r -- "other builds at the start: $(procs_named xcodebuild swift-build swift-frontend swift-test swift-package)"
+  print -r -- "Variorum instances at the start: $(procs_named Variorum VariorumMobile)"
+} > $META
+
+stop_sig= told=0
+trap 'stop_sig=${stop_sig:-INT}' INT
+trap 'stop_sig=${stop_sig:-TERM}' TERM
+trap 'stop_sig=${stop_sig:-HUP}' HUP
+"${run[@]}" > $LOG 2>&1 &
+CHILD=$!
+TREE_ROOT=$CHILD
+say "started pid $CHILD ($mode): ${(j: :)${(@q-)run}}"
+say "the files: $EV"
+
+verdict_at= idle_since= last_size=-1 last_cpu=-1 hang_note= how="by itself"
+stopped=()
+while kill -0 $CHILD 2>/dev/null; do
+  if [[ -n $stop_sig ]]; then told=1; told_to_stop; break; fi
+  if [[ -z $verdict_at ]] && LC_ALL=C grep -aqE -- $VERDICT_RE $LOG 2>/dev/null; then
+    verdict_at=$EPOCHREALTIME; idle_since=$verdict_at
+    say "the run's verdict line is in: $(LC_ALL=C grep -aE -- $VERDICT_RE $LOG | tail -1)"
+  fi
+  [[ -n $verdict_at ]] && watch_after_verdict && break
+  sleep $poll
+done
+wait $CHILD 2>/dev/null; rc=$?
+
+# ── The end: the facts, the release, the verdict, the result ───────────────────────────────────────────────────────
+run_line=$(LC_ALL=C grep -aE -- $VERDICT_RE $LOG 2>/dev/null | tail -1)
+swift_starts=$(LC_ALL=C grep -acE '^◇ Suite .* started\.$' $LOG 2>/dev/null)
+xct_starts=$(LC_ALL=C grep -aE "^Test Suite '[^']+' started at" $LOG 2>/dev/null \
+  | LC_ALL=C grep -cvE "^Test Suite '(All tests|Selected tests|[^']*\.xctest)' ")
+suites_line="named $#named · the log's Swift Testing suite starts ${swift_starts:-0} · its XCTest suite starts ${xct_starts:-0}"
+short=
+if [[ $mode == targeted ]] && (( ${swift_starts:-0} + ${xct_starts:-0} < $#named )); then
+  short="FEWER SUITES STARTED THAN NAMED — a name that matches no type runs nothing, silently; read the skipped lines"
+fi
+reports=(${(f)"$(find $HOME/Library/Logs/DiagnosticReports -type f -newer $MARK 2>/dev/null)"})
+{
+  print -r -- "end: $(stamp)"
+  print -r -- "uptime at the end: $(uptime)"
+  print -r -- "the command's exit: $rc ($how)"
+  (( $#stopped )) && print -r -- "signals sent: ${(j:; :)stopped}"
+  print -r -- "the run's own line: ${run_line:-none — the console log holds no Swift Testing run line}"
+  print -r -- "xcodebuild's own seconds: ${$(LC_ALL=C grep -a 'Testing started completed' $LOG 2>/dev/null | tail -1 | sed -E 's/.*: ([0-9.]+) elapsed.*/\1/'):-none}"
+  print -r -- "restarts (\"Restarting after unexpected exit\"): $(LC_ALL=C grep -ac 'Restarting after unexpected exit' $LOG 2>/dev/null)"
+  print -r -- "suites: $suites_line${short:+ — $short}"
+  print -r -- "new crash reports since the start (by time, Retired/ included): $#reports${reports:+ (${(j:, :)${reports:t}})}"
+  print -r -- "Problem Reporter: $(ps -axww -o pid=,comm= 2>/dev/null | awk '/Problem Reporter/ { sub(/^ +/, ""); out = out (out == "" ? "" : "; ") $0 } END { print (out == "" ? "none" : out) }')"
+  print -r -- "Variorum instances at the end: $(procs_named Variorum VariorumMobile)"
+} >> $META
+
+claim_said=
+release_claim
+
+aargs=()
+[[ -d $BUNDLE ]] && aargs+=($BUNDLE)
+aargs+=($LOG --expect-at-least $expect)
+aout=$($ASSERT "${aargs[@]}" 2>&1); arc=$?
+code=$arc
+if (( told )); then
+  case $stop_sig in INT) code=130 ;; TERM) code=143 ;; HUP) code=129 ;; esac
+fi
+
+{
+  print -r -- "hosted-run result — $EV"
+  print -r -- "the run's own line: ${run_line:-none — the console log holds no Swift Testing run line}"
+  print -r -- "the command's exit: $rc ($how)"
+  [[ -n $hang_note ]] && print -r -- $hang_note
+  (( told )) && print -r -- "TOLD TO STOP ($stop_sig): the run was stopped before it ended by itself; signals: ${(j:; :)stopped:-none sent}"
+  print -r -- "suites: $suites_line${short:+ — $short}"
+  print -r -- "Tools/assert-tests-ran ${(j: :)${(@q-)aargs}} — exit $arc:"
+  print -r -- "${(F)${(f)aout}/#/  }"
+  print -r -- "the claim: $claim_said"
+  print -r -- "hosted-run exit: $code"
+} > $RESULT.partial && mv -f $RESULT.partial $RESULT
+
+say "the run's own line: ${run_line:-none}"
+say "the command's exit: $rc ($how)"
+[[ -n $hang_note ]] && say $hang_note
+say "${${(f)aout}[-1]:-Tools/assert-tests-ran printed nothing} (exit $arc)"
+say "written: $RESULT"
+exit $code

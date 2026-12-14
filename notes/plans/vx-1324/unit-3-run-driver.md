@@ -1,6 +1,6 @@
 # VX-1324 UNIT 3 — the run driver: one hosted run, its files written, a hang after the verdict stopped and said, its claim released (VX-1313, VX-1315, VX-1332's third point)
 
-**NOT DONE (first line, kept current):** pieces 0 and 1 are done (the reading; the table of what the throwaways share). The script, its pins, the help text and the window plan are not written yet. Nothing has run on the stage and nothing will in this session.
+**NOT DONE (first line, kept current):** pieces 0–2 are done and piece 3's cases are written and green on the script (34 of 34); NOT yet done: the mutants' red run (each rule taken out of a copy), the help text (piece 4), the window plan (piece 5) and the close. Nothing has run on the stage and nothing will in this session.
 
 The brief is `notes/plans/vx-1324-test-harness-part-three.md`, UNIT 3 BRIEF; its BINDING PRINCIPLES, A-1324-7 (the diagnostics option), A-1324-10 (this unit's charter and its limits), A-1324-13 (why it runs now), the review foci and the ENVIRONMENT TRAPS bind. Evidence classes on every claim: **MEASURED** (a named run or log) · **TRACED** (code read by me) · **READING** (not yet shown) · **PENDING** (a window owes it).
 
@@ -12,8 +12,8 @@ The brief is `notes/plans/vx-1324-test-harness-part-three.md`, UNIT 3 BRIEF; its
 |---|---|---|
 | 0 | Required reading, myself: CLAUDE.md and its canon; the plan whole; `notes/SessionResiliencyProtocol.md`; the eleven kept throwaways whole (`vx-1261/probes/u1-leg`, `u2-leg`, `u2b-leg`, `u2b-w1`, `u2b-w2`, `u3-leg`, `u3-w1`, `u5-leg`, `u5-window`, `r1fix-w`; `vx-1324/probes/u1-w1`); `Tools/active-host` and `Tools/active-host-pins.zsh` whole; `Tools/assert-tests-ran` whole; `Tools/stage` whole; VX-1313's sighting (`vx-1261/unit-4-phone.md`, "Outside the run line", and its kept files, READ ONLY: `meta.txt`, `assert.txt`, the log's head and tail, the sample's header and stack); `notes/KnownFlakes.md`'s last section | DONE |
 | 1 | Piece 1 — what the throwaways share, and what the driver does about each | DONE (this commit) |
-| 2 | Piece 2 — the script | NOT-STARTED — the design is settled below (PIECE 2) |
-| 3 | Piece 3 — its pins, each case red on a copy missing its rule | NOT-STARTED |
+| 2 | Piece 2 — the script, `Tools/hosted-run` | DONE (this commit) — `zsh -n` clean, executable |
+| 3 | Piece 3 — its pins, `Tools/hosted-run-pins.zsh`, each case red on a copy missing its rule | IN-PROGRESS — the 34 cases written and green on the script (`hosted-run pins: 0 failing of 34`); **REMAINS: the `--mutants` run (each rule taken out of a copy: its cases must go red) and its record** |
 | 4 | Piece 4 — the convention text `Tools/assert-tests-ran --help` prints | NOT-STARTED |
 | 5 | Piece 5 — the WINDOW PLAN for the driver's stage evidence | NOT-STARTED |
 | 6 | Close: `zsh -n` clean, both scripts executable, the fence re-checked, nothing outside `Tools/` and this record | NOT-STARTED |
@@ -47,7 +47,7 @@ The leg runners are `u1-leg`, `u2-leg`, `u2b-leg`, `u3-leg` (unit 2's second run
 
 ## PIECE 2 — THE SCRIPT
 
-*(Not written yet; flipped to DONE with the script's commit.)* The design it is written to:
+**Written: `Tools/hosted-run`** (its header is its help: `Tools/hosted-run --help`). The design it was written to, kept:
 
 - **Name: `Tools/hosted-run`.** It runs one HOSTED test command (an `xcodebuild` test that needs the stage); it reads beside `Tools/active-host` and `Tools/assert-tests-ran`, the two it composes with. "Driver" is the plan's word for it; as a file name it would read like the window drivers, which run many legs, where this runs one.
 - **Usage:** `Tools/hosted-run (--targeted | --whole) --evidence <folder> --expect-at-least <N> [--claim <name>] [--note <text>] [--grace <seconds>] [--poll <seconds>] -- <command…>`, the command `xcodebuild test|test-without-building …` or `…/active-host [--app <path>] [--] xcodebuild …`. Knobs ride its environment (`TEST_RUNNER_X=1 Tools/hosted-run …`), recorded in the meta.
