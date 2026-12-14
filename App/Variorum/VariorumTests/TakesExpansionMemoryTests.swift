@@ -1027,6 +1027,136 @@ struct TakesSeededEntryLandingTests {
                     "R-770-1: her takes STAYED open")
         }
     }
+
+    // MARK: VX-784 — the ride-through road: the reveal lands once
+
+    /// **VX-784 (VX-770's W4 look row, measured in the app: "HOP 1 at 420 ms
+    /// (unreported) … HOP 2 at 1024 ms (top was 280.0)").** A PLAIN round trip
+    /// — nothing clicked in Write — whose block she had scrolled ABOVE the page
+    /// she left. R-18l-13: the page she left comes back (the restore), and her
+    /// block is revealed after the quiet — ONE reveal, which on this road IS
+    /// the watch's first correction (the landing rode through the restore and
+    /// asked for nothing at its first step). The reveal crosses the seeded
+    /// column, which re-estimates under it; on the pre-fix tree nothing
+    /// re-aims inside that storm (the in-storm re-aim excluded the ride-through
+    /// landing) and the watch corrects a second time from quiet. So the pin
+    /// holds EXACTLY ONE correction — the ruled reveal (A-1170-24) — and no
+    /// move of her block after it has come to rest.
+    ///
+    /// **RED on the revert** (the ride-through kept past its reveal): a second
+    /// correction.
+    @Test(arguments: [FanStyle.marginGrid, .stack])
+    func aPlainRoundTripRevealsHerBlockOnceAndItStays(style: FanStyle) async throws {
+        await HostLaunchSettle.wait()
+        let pin = TerminalMetricsPin()
+        defer { pin.restore() }
+        try await withExpansionWorld(
+            blocks: 40, style: style, fanned: { $0 >= 12 && $0 % 2 == 0 },
+            prose: WalkNote.chosen, alternate: WalkNote.alternate
+        ) { world in
+            let router = world.session.commandRouter
+            router.forgetCurrentBlock(for: world.postID)
+            let token = router.registerDetail(postID: world.postID, mode: .write) { _ in }
+            defer {
+                router.unregisterDetail(token)
+                router.forgetCurrentBlock(for: world.postID)
+            }
+            let x = world.blocks[22]
+            #expect(x.spare != nil, "non-vacuity: her block has takes")
+
+            // SHOWING 1 — into Takes on her block; the takes opened; then her
+            // scroll DOWN puts her block above the page she leaves.
+            router.noteFocusedBlock(x.block, variantID: x.chosen, postID: world.postID, utf16Offset: 0)
+            let first = TakesViewModel(
+                session: world.session, postID: world.postID, defaults: world.defaults)
+            let (windowA, hostingA) = mount(first, world)
+            await wait(windowA, hostingA, seconds: 5) { first.loaded }
+            await wait(windowA, hostingA, seconds: 6) { first.articleLanding == nil }
+            first.expandAllFans()
+            await wait(windowA, hostingA, seconds: 1) { false }
+            let articleA = try #require(articleScrollView(in: hostingA))
+            first.clearArticleLanding()
+            articleA.contentView.scroll(to: NSPoint(x: 0, y: articleA.contentView.bounds.minY + 1200))
+            articleA.reflectScrolledClipView(articleA.contentView)
+            await wait(windowA, hostingA, seconds: 1) { false }
+            #expect(herTop(x.chosen, hostingA, articleA) == nil,
+                    "non-vacuity: her block is OFF the page she leaves")
+            #expect(world.remembered == world.fannedBlockIDs,
+                    "non-vacuity: the takes are open, remembered for the session")
+            let place = world.session.editorRouter.takesArticlePlaces[world.postID]
+            let herRow = first.projection.slots.first { $0.blockID == x.block }?.placementID
+            #expect(place?.rowID != nil && herRow != nil && place?.rowID != herRow,
+                    "non-vacuity: she leaves the page on ANOTHER row — there is a page to come back to")
+            leave(windowA, first)
+            await wait(windowA, hostingA, seconds: 0.2) { false }
+
+            // WRITE — nothing clicked: the note's current block is still hers.
+            // SHOWING 2 — back to Takes, recorded from its first turn.
+            let second = TakesViewModel(
+                session: world.session, postID: world.postID, defaults: world.defaults)
+            let (windowB, hostingB) = mount(second, world)
+            defer { leave(windowB, second) }
+            var samples: [LandingSample] = []
+            let start = Date()
+            var sawLanding = false
+            var endedAt: Date?
+            while Date().timeIntervalSince(start) < 6 {
+                await turn(windowB, hostingB)
+                if second.articleLanding != nil { sawLanding = true }
+                if sawLanding, endedAt == nil, second.articleLanding == nil { endedAt = Date() }
+                if let article = articleScrollView(in: hostingB) {
+                    samples.append(LandingSample(
+                        ms: Int(Date().timeIntervalSince(start) * 1000),
+                        offset: article.contentView.bounds.minY,
+                        content: article.documentView?.frame.height ?? 0,
+                        herTop: herTop(x.chosen, hostingB, article),
+                        aims: second.articleLandingAims, hops: second.articleLandingCorrections))
+                }
+                if let endedAt, Date().timeIntervalSince(endedAt) > 0.6 { break }
+            }
+            var previous: LandingSample?
+            for sample in samples {
+                if let previous, previous.offset == sample.offset, previous.content == sample.content,
+                   previous.herTop == sample.herTop, previous.aims == sample.aims,
+                   previous.hops == sample.hops { continue }
+                print(String(
+                    format: "VX784-TRACE style=%@ t=%dms offset=%.1f content=%.1f her=%@ aims=%d hops=%d",
+                    "\(style)", sample.ms, sample.offset, sample.content,
+                    sample.herTop.map { String(format: "%.1f", $0) } ?? "-", sample.aims, sample.hops))
+                previous = sample
+            }
+            let later = movesAfterARest(samples)
+            print("VX784-SUMMARY style=\(style) aims=\(second.articleLandingAims) "
+                  + "hops=\(second.articleLandingCorrections) restoreAims=\(second.board.articleRestoreAims) "
+                  + "laterMoves=\(later.map { "\($0.ms)ms:\($0.herTop.map { String(format: "%.1f", $0) } ?? "off")" })")
+            #if DEBUG
+            print("VX784-STORY style=\(style) \(second.board.article.landingStory.lines.suffix(16))")
+            #endif
+
+            #expect(second.board.articleRestoreAims > 0,
+                    "non-vacuity: the page she left came back first (R-18l-13's ride-through)")
+            #expect(endedAt != nil, "the landing ended inside the window")
+            #expect(samples.last?.herTop.map { $0 >= -2 } == true,
+                    "\(style): her block is revealed — it ends ON the page")
+            #expect(second.articleLandingCorrections == 1,
+                    """
+                    \(style): ONE reveal — the watch's one correction is the ruled reveal, and it \
+                    lands (\(second.articleLandingCorrections) corrections; red on the revert: a second \
+                    hop a quiet interval after the reveal)
+                    """)
+            #expect(later.isEmpty,
+                    """
+                    \(style): once revealed, her block never moves again after it has come to rest \
+                    (later moves at \(later.map { "\($0.ms) ms" }))
+                    """)
+            #if DEBUG
+            #expect(second.board.article.landingStory.lines.last?.contains("DONE: settled at top=0.0") == true,
+                    "\(style): the landing settled inside the band (\(second.board.article.landingStory.lines.suffix(3)))")
+            #endif
+            #expect(second.expandedBlocks == world.fannedBlockIDs,
+                    "R-770-1: her takes STAYED open")
+        }
+    }
 }
 
 // MARK: - VX-770 W2 — the entry landing hears its row's own late re-measure (pure)
