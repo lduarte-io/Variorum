@@ -650,6 +650,20 @@ Phase B's fix list on this run's ground firms up to suspects 2, 3, 4, 5 (both ha
 
 **Leg B/J machinery, kept:** two first clicks on a card's "open ↗" lit only the hover face (opened nothing) — the walk kit's known synthetic-click quirk class, recorded, not product. E7 optional, not driven.
 
+### BATCH 4 — LEG F, READ (2026-12-14 ~03:00; the walk 20:39–20:48; stills `batch4-c/F*`; Takes & Compare's surfaces — WRITTEN DOWN for vx-1170, nothing edited here)
+
+| Row | What the stills show | Verdict (for vx-1170) |
+|---|---|---|
+| F1 (Write's block grip) | A clean line at the block boundary under the pointer; the drop lands there. The own-slot hold (`F1-held-own`) shows a line near the note's top — whether that is the dragged block's own slot is not conclusive from the still. | GOOD on real boundaries; the own-slot case worth one look of theirs. |
+| F2/F2b (a text drag) | The system insertion caret; the drop lands at it. (Machinery: a synthetic text drag starts only with a ~0.7 s hold after the press.) | GOOD. |
+| F3 (a snippet into Write) | The scrap rides as a chip; insertion shown; lands as a block after block 3. | GOOD. |
+| F4 (Lenses' grip) | A line between slots when over another slot — and a line AT ITS OWN SLOT when held there (`F4-held-own`): the no-op lights, the same false-offer class the book surfaces just fixed. | **LIGHTS WRONG on the own slot.** |
+| F5 (Compare, cross-column) | The OTHER column draws a landing line while the drop there REFUSES (the toast "Order drags stay within one note here — each column reorders its own note." — good words). | **LIGHTS WRONG: a line where the drop refuses.** |
+| F6 (Takes' slot-height bar) | Acts and speaks ("shortened — double-click for full length"); the FIRST double-click did not restore, the second did. | A small quirk of theirs. |
+| F7/F8 (panel seam; the divide scissors) | Both act plainly and restore. | GOOD. |
+
+The payload halves already routed (E2, E3): Write's editor accepts any plain-text drag; the grips' payloads are plain text.
+
 ### THE LOOKS FOR BATCHES 3 AND 4 — the drivers' brief (A-1232-9; one fresh session per assignment, because a look of half an hour fills a driver's context)
 
 **You drive and record; you judge nothing.** Required reading for every driver: CLAUDE.md and its loaded canon · this plan: ENVIRONMENT TRAPS, THE LOOK (every rule binds), "BATCH 2 — THE LOOK, READ" (what a capture must be able to show; and the traced fact that an automated press with no pointer movement over the source begins no drag — EVERY drag gesture starts with a hover move: off the source and back onto its centre in a few steps over about 0.4 s) and this brief · the walk rows of your assignment, in the record it names · `notes/plans/vx-1232/batch-2-look.md` (the previous driver's report: the recorder line, the helpers, the guarded drag script, the ⌘K voice switch, the quit by pid that worked on this Mac) · `Tools/WalkKit/README.md` (the sections THE LOOK names). You change no tracked file except your own report; you build nothing; you run no test.
