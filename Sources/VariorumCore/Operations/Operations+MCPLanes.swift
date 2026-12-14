@@ -61,12 +61,16 @@ extension Operations {
     /// tag PATHS resolve in the gathering's wing (`resolveTagPath` — adopted, or
     /// minted), and her body writes the canonical value (`writeGatheringLanes`:
     /// names kept, U+0000 removed, a blank name none; no-op guarded on the
-    /// bytes). Lanes seat, bell, tag and untag NOTHING (L-8). ONE entry,
+    /// bytes). A deleted tag's term sent back (`deletedTags`, each standing in
+    /// its lane's rule as the dead term `""`, in lane order) is kept as its
+    /// stored id only where the STORED lanes hold it as a dead term; anything
+    /// else refuses `MCPDeletedTagNotHeld`, the whole act rolled back
+    /// (P-1323-D6). Lanes seat, bell, tag and untag NOTHING (L-8). ONE entry,
     /// `undoLabel`, compare-and-set both ways (the file's header).
     @discardableResult
     public func setGatheringLanesForClient(
-        _ readingID: String, lanes: [GatheringLanes.Lane], undoLabel: String,
-        guardedBy guardian: WriteGuard? = nil
+        _ readingID: String, lanes: [GatheringLanes.Lane], deletedTags: [MCPDeletedTagTerm] = [],
+        undoLabel: String, guardedBy guardian: WriteGuard? = nil
     ) throws -> MCPGatheringLanes {
         let landed: (before: String?, after: String?, result: MCPGatheringLanes) = try database.write { db in
             try guardian?(db)
@@ -75,7 +79,9 @@ extension Operations {
                 throw OperationError.wrongReadingKind(id: readingID, expected: .gathering)
             }
             var adoption = TagAdoption(wing: try Queries.wingIsLive(db, id: reading.wingId) ? reading.wingId : "")
-            let resolved = try resolveLaneTagPaths(db, lanes, &adoption)
+            let takeBack = try DeletedTagTakeBack(
+                db, deletedTags, stored: GatheringLanes.decode(reading.lanes).map(\.rule))
+            let resolved = try resolveLaneTagPaths(db, lanes, takeBack: takeBack, &adoption)
             let write = try writeGatheringLanes(db, readingID, lanes: resolved)
             let after = try liveReading(db, readingID).lanes
             let stored = GatheringLanes.decode(after)
@@ -95,12 +101,14 @@ extension Operations {
 
     /// Each lane with its TAG payloads (PATHS, as the wire names tags) resolved
     /// to ids in the adoption's wing — `set_book_rule`'s and `create_gathering`'s
-    /// one resolution (`resolveTagPath`), never a second. Names ride as given.
+    /// one resolution (`resolveWireRule`), never a second; a dead term `""`
+    /// takes the next sent-back deleted term (`takeBack`). Names ride as given.
     func resolveLaneTagPaths(
-        _ db: Database, _ lanes: [GatheringLanes.Lane], _ adoption: inout TagAdoption
+        _ db: Database, _ lanes: [GatheringLanes.Lane], takeBack: DeletedTagTakeBack? = nil,
+        _ adoption: inout TagAdoption
     ) throws -> [GatheringLanes.Lane] {
         try lanes.map { lane in
-            GatheringLanes.Lane(name: lane.name, rule: try lane.rule.mappingTags { try resolveTagPath(db, $0, &adoption) })
+            GatheringLanes.Lane(name: lane.name, rule: try resolveWireRule(db, lane.rule, takeBack: takeBack, &adoption))
         }
     }
 

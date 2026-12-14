@@ -71,7 +71,11 @@ extension MCPWriteTools {
         case MCPToolCatalog.setBookRule.name:
             var write = Operations.MCPBookRuleWrite()
             if let value = args["rule"] {
-                write.rule = value == .null ? .some(nil) : .some(try MCPBookFacts.decodeRule(value))
+                // P-1323-D6: a deleted tag's term rides as the dead term, its id
+                // listed for the act to take back only where the stored rule holds it.
+                var deletedTags: [Operations.MCPDeletedTagTerm] = []
+                write.rule = value == .null ? .some(nil) : .some(try MCPBookFacts.decodeRule(value, deletedTags: &deletedTags))
+                write.deletedTags = deletedTags
             }
             if let value = args["outflow"], value != .null {
                 guard let items = value.arrayValue else { throw ArgumentFailure(message: "outflow must be an array of tag paths.") }

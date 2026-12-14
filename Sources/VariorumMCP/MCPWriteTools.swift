@@ -166,7 +166,9 @@ struct MCPWriteTools: Sendable {
         case proposeNote(noteID: String, bookID: String, reason: String?)
         /// VX-1079 (R-1036-16): a gathering's lanes
         /// replaced whole, and one note moved between them (`MCPWriteTools+Lanes`).
-        case setGatheringLanes(bookID: String, lanes: [GatheringLanes.Lane])
+        /// P-1323-D6: `deletedTags` — the deleted tags' terms the lanes send
+        /// back, in lane order, each standing in its lane's rule as `""`.
+        case setGatheringLanes(bookID: String, lanes: [GatheringLanes.Lane], deletedTags: [Operations.MCPDeletedTagTerm])
         case moveNoteToLane(bookID: String, noteID: String, to: GatheringLanes.Destination, allowRemoving: [String])
         /// VX-1050: a tag and its subtree renamed,
         /// at edit on its wing (`MCPWriteTools+TagRename`).
@@ -864,8 +866,9 @@ struct MCPWriteTools: Sendable {
             return try performProposeNote(noteID: noteID, bookID: bookID, reason: reason, job: job, ops: ops, clientName: clientName)
         case .replaceTag(let wingID, let from, let to):
             return try performReplaceTag(wingID: wingID, from: from, to: to, job: job, ops: ops, clientName: clientName)
-        case .setGatheringLanes(let bookID, let lanes):
-            return try performSetGatheringLanes(bookID: bookID, lanes: lanes, job: job, ops: ops, clientName: clientName)
+        case .setGatheringLanes(let bookID, let lanes, let deletedTags):
+            return try performSetGatheringLanes(
+                bookID: bookID, lanes: lanes, deletedTags: deletedTags, job: job, ops: ops, clientName: clientName)
         case .moveNoteToLane(let bookID, let noteID, let destination, let allowRemoving):
             return try performMoveNoteToLane(
                 bookID: bookID, noteID: noteID, to: destination, allowRemoving: allowRemoving, job: job, ops: ops,

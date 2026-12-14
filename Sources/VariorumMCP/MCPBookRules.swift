@@ -138,10 +138,45 @@ enum MCPBookFacts {
     /// The key of a deleted tag's term (P-1323-D5).
     static let deletedTagKey = "deleted_tag"
 
+    /// A deleted tag's term the act cannot keep — one sentence whatever the id
+    /// is, naming only where the argument holds it (R-825; PROVISIONAL, design
+    /// §11). Spoken by the one refusal chain (`MCPWireRefusalCopy.words`) and
+    /// by `create_gathering`'s parse.
+    static func deletedTagNotHeldWords(_ place: String) -> String {
+        "\(place) can't be written: a deleted tag's term is kept only where the stored rule or lanes "
+            + "already hold it, sent back exactly as list_books read it. Leave it out, or name a tag by its path."
+    }
+
+    /// A `deleted_tag` term not shaped as the read gives it (the object is
+    /// closed: `id` required, `name` a string or null; PROVISIONAL, design §11).
+    static func deletedTagShapeWords(_ place: String) -> String {
+        "\(place) must be a deleted tag's term exactly as list_books read it: "
+            + "{\"id\": \"\u{2026}\", \"name\": \u{2026}} (name optional)."
+    }
+
     /// **The wire's rule → a `RuleTerm` whose TAG payloads are PATHS** (the
-    /// op resolves them in the book's wing). One key per term, exactly the
-    /// stored grammar's; legacy keys refuse; anything else is malformed.
+    /// op resolves them in the book's wing), for an act that takes no deleted
+    /// tag's term: a new gathering holds none, so any refuses here, before
+    /// any decision (`create_gathering`).
     static func decodeRule(_ value: Value, at path: String = "rule") throws -> RuleTerm {
+        var deletedTags: [Operations.MCPDeletedTagTerm] = []
+        let term = try decodeRule(value, at: path, deletedTags: &deletedTags)
+        if let first = deletedTags.first { throw MCPReadTools.ArgumentFailure(message: deletedTagNotHeldWords(first.place)) }
+        return term
+    }
+
+    /// **The wire's rule → a `RuleTerm` whose TAG payloads are PATHS**. One key
+    /// per term, exactly the stored grammar's, plus `deleted_tag` — a deleted
+    /// tag's term sent back as read (P-1323-D6): it stands in the rule as the
+    /// grammar's dead term `""`, its id appended to `deletedTags` in the order
+    /// the rule names its tags (`RuleTerm.mappingTags`' order), and the act
+    /// keeps it only where the stored value holds it
+    /// (`Operations.DeletedTagTakeBack`). A path blank once its `#` is
+    /// dropped refuses here, so `""` on this road is always a sent-back term
+    /// (P-1323-B5-3). Legacy keys refuse; anything else is malformed.
+    static func decodeRule(
+        _ value: Value, at path: String = "rule", deletedTags: inout [Operations.MCPDeletedTagTerm]
+    ) throws -> RuleTerm {
         guard let object = value.objectValue, object.count == 1, let (key, inner) = object.first else {
             throw MCPReadTools.ArgumentFailure(message:
                 "\(path) must be one term: {\"tag\": \"path\"}, {\"star\": true}, {\"and\": […]}, {\"or\": […]} or {\"not\": …}.")
@@ -151,15 +186,30 @@ enum MCPBookFacts {
             guard let items = inner.arrayValue, !items.isEmpty else {
                 throw MCPReadTools.ArgumentFailure(message: "\(path).\(key) must list at least one term.")
             }
-            let terms = try items.enumerated().map { try decodeRule($1, at: "\(path).\(key)[\($0)]") }
+            var terms: [RuleTerm] = []
+            for (index, item) in items.enumerated() {
+                terms.append(try decodeRule(item, at: "\(path).\(key)[\(index)]", deletedTags: &deletedTags))
+            }
             return key == "and" ? .and(terms) : .or(terms)
         case "not":
-            return .not(try decodeRule(inner, at: "\(path).not"))
+            return .not(try decodeRule(inner, at: "\(path).not", deletedTags: &deletedTags))
         case "tag":
-            guard let tagPath = inner.stringValue,
-                  !tagPath.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
-            else { throw MCPReadTools.ArgumentFailure(message: "\(path).tag must be a tag's path, e.g. \"percy/pt-en\".") }
-            return .tag(tagPath.hasPrefix("#") ? String(tagPath.dropFirst()) : tagPath)
+            guard let raw = inner.stringValue else {
+                throw MCPReadTools.ArgumentFailure(message: "\(path).tag must be a tag's path, e.g. \"percy/pt-en\".")
+            }
+            let tagPath = raw.hasPrefix("#") ? String(raw.dropFirst()) : raw
+            guard !tagPath.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
+                throw MCPReadTools.ArgumentFailure(message: "\(path).tag must be a tag's path, e.g. \"percy/pt-en\".")
+            }
+            return .tag(tagPath)
+        case deletedTagKey:
+            let place = "\(path).\(deletedTagKey)"
+            guard let term = inner.objectValue, let id = term["id"]?.stringValue,
+                  term.keys.allSatisfy({ $0 == "id" || $0 == "name" }),
+                  term["name"].map({ $0 == .null || $0.stringValue != nil }) ?? true
+            else { throw MCPReadTools.ArgumentFailure(message: deletedTagShapeWords(place)) }
+            deletedTags.append(Operations.MCPDeletedTagTerm(id: id, place: place))
+            return .tag("")
         case "star":
             guard inner.boolValue == true else {
                 throw MCPReadTools.ArgumentFailure(message:
