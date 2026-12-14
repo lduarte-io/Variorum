@@ -7,8 +7,8 @@
 //  13i-d U5 — THE WING SWITCHER (the sitting record §21: Direction C, "the
 //  right shape for the WING switcher" — her sketch, 2026-08-25: "what library
 //  you're in … right above the shelf, with a drop down selector"). The
-//  masthead reads "Bookcase · Home ▾"; the menu lists the wings — Home first,
-//  then the switcher order — the current one CHECKED (an inline picker: the
+//  masthead reads "Bookcase · Home ▾"; the menu lists the wings in her order
+//  (`WingOrder` — Home first until she places it) — the current one CHECKED (an inline picker: the
 //  native checkmark, U3's W-1 lesson), then New Wing…, and for an additional
 //  wing Rename Wing… / Delete Wing… (Home is virtual — never renamed, never
 //  deleted, R-13ia-2). Drawn ALWAYS so New Wing… has a home (PROVISIONAL
@@ -50,6 +50,10 @@ struct WingSwitcherMenu: View {
 
     enum Host: Equatable, Sendable { case bookcase, library }
 
+    /// What the ▾ list's picker picks: a wing, or the All Wings Library (no
+    /// wing — P-1086-A-5).
+    enum Pick: Hashable { case wing(String), allWings }
+
     /// **The cycling word's press, by host** (VX-870, the VX-914 run's batch 4
     /// — her word: *"it would be nice if clicking it in library didn't move you
     /// either"*). The Library's cycle switches the wing IN PLACE
@@ -75,6 +79,8 @@ struct WingSwitcherMenu: View {
         .moveWingContents,
         // 13n-c U4: the word's cycling click (VX-157).
         .switchWing,
+        // VX-1041: the ▾ list's last entry, the All Wings Library.
+        .showAllWings,
     ] + MCPAskGlyph.surfaceCapabilities
 
     /// **A menu row's ONE mark** (VX-268 — pure, pinned): the pending glyph
@@ -95,19 +101,29 @@ struct WingSwitcherMenu: View {
     }
 
     @Environment(\.mcpAskBoard) private var asks
+    /// VX-1041: the window's All Wings Library door (nil in harness mounts —
+    /// no entry is drawn).
+    @Environment(\.allWingsDoor) private var allWingsDoor
     /// VX-934: the window's road — only for her AI-pair switch (a menu row's
     /// shared image is the shared icon's, so it follows the one rule).
     @Environment(\.mcpShareRoad) private var road
-    @State private var newPresented = false
-    @State private var renamePresented = false
-    @State private var deletePresented = false
-    @State private var field = ""
+    /// The wing acts' asks (`WingActAlerts` — the one set of alerts the menu
+    /// and Settings ▸ Wings both present).
+    @State private var acts = WingActAsks()
     /// 13i-d U5b — the bulk move's confirm (its item IS the act's preview).
     @State private var contentsAsk: WingsModel.ContentsMoveAsk?
+
+    /// **The Library host reads "All wings"** while its window's Library shows
+    /// the All Wings Library (P-1086-A-6); the Bookcase's word is always the
+    /// wing she stands in.
+    private var readsAllWings: Bool {
+        host == .library && allWingsDoor?.isShowing == true
+    }
 
     var body: some View {
         let current = wings.currentID
         let name = wings.currentName
+        let word = readsAllWings ? WingCopy.allWings : name
         HStack(alignment: .firstTextBaseline, spacing: 4) {
             if let next = wings.nextWing {
                 // TWO OR MORE wings: the word CYCLES, the ▾ is the menu.
@@ -117,15 +133,20 @@ struct WingSwitcherMenu: View {
                 Button {
                     Self.cycle(wings, from: host)
                 } label: {
-                    Text(tokens.chromeLabel(name))
+                    Text(tokens.chromeLabel(word))
                         .font(tokens.heading)
                         .foregroundStyle(tokens.ink)
                         .lineLimit(1)
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .help(WingCopy.cycleHelp(next: next.name))
-                .accessibilityHint(WingCopy.cycleHelp(next: next.name))
+                // While it reads "All wings" the press returns the Library to
+                // the wing she stands in (`WingsModel.cycleInPlace`'s first
+                // answer — the window's composition).
+                .help(readsAllWings
+                      ? WingCopy.allWingsWordHelp(standing: name) : WingCopy.cycleHelp(next: next.name))
+                .accessibilityHint(readsAllWings
+                      ? WingCopy.allWingsWordHelp(standing: name) : WingCopy.cycleHelp(next: next.name))
                 MCPAskGlyph(.anyWing, tokens: tokens)
                 menu(current: current, name: name) {
                     Text("\u{25BE}")
@@ -160,33 +181,7 @@ struct WingSwitcherMenu: View {
         // P-8: a `fixedSize` chrome label states its line policy.
         .lineLimit(1)
         .fixedSize()
-        .alert(WingCopy.newWingTitle, isPresented: $newPresented) {
-            TextField("Name", text: $field)
-            Button("Make Wing") {
-                let typed = field
-                Task { await wings.mint(named: typed) }
-            }
-            Button("Cancel", role: .cancel) {}
-        } message: {
-            Text(WingWords.lesson)
-        }
-        .alert(WingCopy.renameWingTitle, isPresented: $renamePresented) {
-            TextField("Name", text: $field)
-            Button("Rename") {
-                let typed = field
-                Task { await wings.rename(current, to: typed) }
-            }
-            Button("Cancel", role: .cancel) {}
-        }
-        .wingContentsMoveConfirm($contentsAsk, wings: wings)
-        .alert(WingCopy.deleteTitle(name), isPresented: $deletePresented) {
-            Button("Delete Wing", role: .destructive) {
-                Task { await wings.delete(current) }
-            }
-            Button("Cancel", role: .cancel) {}
-        } message: {
-            Text(WingCopy.deleteMessage)
-        }
+        .modifier(WingActAlerts(asks: $acts, contentsAsk: $contentsAsk, wings: wings))
     }
 
     /// The menu — the list and every wing act — behind whichever label the
@@ -197,10 +192,18 @@ struct WingSwitcherMenu: View {
         Menu {
             // VX-833: the list's pick is a DELIBERATE switch — it lands in the
             // wing's Bookcase (the one road, `WingsModel.goTo`), still silent
-            // (13i-d: she reads the name she picked).
+            // (13i-d: she reads the name she picked). VX-1041: "All wings",
+            // last, is no wing — it shows the All Wings Library and moves her
+            // nowhere (the window's door), checked on the Library host while
+            // its Library shows it.
             Picker(selection: Binding(
-                get: { wings.currentID },
-                set: { wings.goTo($0, saying: false) })
+                get: { readsAllWings ? Pick.allWings : Pick.wing(wings.currentID) },
+                set: { pick in
+                    switch pick {
+                    case .wing(let id): wings.goTo(id, saying: false)
+                    case .allWings: allWingsDoor?.show()
+                    }
+                })
             ) {
                 ForEach(wings.rows) { row in
                     // 13n-c U4: a wing an ask waits on wears its pending glyph
@@ -214,14 +217,27 @@ struct WingSwitcherMenu: View {
                     // the image is the shared icon's, so it draws only while
                     // her AI-pair switch is on (`MCPAIMarksSwitch` — the
                     // faces' one rule); the pending glyph is no part of the pair.
-                    if let mark = Self.rowMark(
+                    // VX-1088: the row's one image LEADS with the wing's colour
+                    // dot — the legend for the colours the wings wear
+                    // elsewhere (P-1086-A-4) — and carries the mark after it.
+                    let mark = Self.rowMark(
                         asking: !asks.asks(.wing(row.id)).isEmpty,
                         shared: MCPAIMarksSwitch.drawn(aiMarksOn: road?.aiMarksOn)
-                            && !(wings.reach[row.id] ?? []).isEmpty) {
-                        Label(row.name, systemImage: mark).tag(row.id)
-                    } else {
-                        Text(row.name).tag(row.id)
+                            && !(wings.reach[row.id] ?? []).isEmpty)
+                    Label {
+                        Text(row.name)
+                    } icon: {
+                        Image(nsImage: WingDot.menuImage(wings.color(of: row.id), mark: mark))
+                            .renderingMode(.original)
                     }
+                    .tag(Pick.wing(row.id))
+                }
+                // P-2: drawn only while a second wing exists (the act's own
+                // availability) and a window's Library can show it.
+                if allWingsDoor != nil, wings.rows.count > 1 {
+                    Text(WingCopy.allWings)
+                        .tag(Pick.allWings)
+                        .accessibilityLabel(CapabilityRegistry.capability(.showAllWings).verb)
                 }
             } label: {
                 // 13i-d U6 (b): the list's own header says what a wing is.
@@ -232,20 +248,19 @@ struct WingSwitcherMenu: View {
             Text(WingCopy.snippetsShared)
             Divider()
             Button(CapabilityRegistry.capability(.newWing).verb) {
-                field = ""
-                newPresented = true
+                acts.askNew()
             }
-            let acts = Self.currentWingActs(current)
-            if acts.contains(.renameWing) {
+            let currentActs = Self.currentWingActs(current)
+            if currentActs.contains(.renameWing) {
                 Button(CapabilityRegistry.capability(.renameWing).verb) {
-                    field = name
-                    renamePresented = true
+                    acts.askRename(current, name: name)
                 }
             }
-            if acts.contains(.moveWingContents) {
+            if currentActs.contains(.moveWingContents) {
                 // 13i-d U5b — MOVE EVERYTHING TO ANOTHER WING ▸ (her R-13id-4
                 // backdoor: empty the wing in one act, then Delete succeeds).
-                // Any other live wing, Home first; the confirm counts.
+                // Any other live wing, in her order (`WingOrder` — Home first
+                // until she places it); the confirm counts.
                 Menu(CapabilityRegistry.capability(.moveWingContents).verb) {
                     ForEach(wings.destinations(from: current)) { row in
                         Button(row.name) {
@@ -254,9 +269,9 @@ struct WingSwitcherMenu: View {
                     }
                 }
             }
-            if acts.contains(.deleteWing) {
+            if currentActs.contains(.deleteWing) {
                 Button(CapabilityRegistry.capability(.deleteWing).verb) {
-                    Task { if await wings.deleteAsk(current) { deletePresented = true } }
+                    Task { if await wings.deleteAsk(current) { acts.askDelete(current) } }
                 }
             }
         } label: {
@@ -265,5 +280,120 @@ struct WingSwitcherMenu: View {
         .menuStyle(.button)
         .buttonStyle(.plain)
         .menuIndicator(.hidden)
+    }
+}
+
+// MARK: - The wing acts' asks (one set of alerts, two doors)
+
+/// **The wing acts' pending asks** — New Wing's name, Rename's name, Delete's
+/// confirm — each carrying the wing it acts on, so the masthead menu (the
+/// current wing) and Settings ▸ Wings (each card's wing) open the same alerts
+/// (`WingActAlerts`) and never a second copy of one.
+struct WingActAsks: Equatable {
+    /// What the name field is for.
+    enum Naming: Equatable {
+        case new
+        case rename(String)
+    }
+
+    var naming: Naming?
+    /// The wing whose delete is being confirmed (the contents read already
+    /// found it empty — `WingsModel.deleteAsk`).
+    var deleting: String?
+    var field = ""
+
+    mutating func askNew() {
+        field = ""
+        naming = .new
+    }
+
+    mutating func askRename(_ id: String, name: String) {
+        field = name
+        naming = .rename(id)
+    }
+
+    mutating func askDelete(_ id: String) {
+        deleting = id
+    }
+
+    /// The wing a Rename ask names, if one stands.
+    var renaming: String? {
+        if case .rename(let id) = naming { return id }
+        return nil
+    }
+}
+
+/// **The wing acts' alerts**, presented by whichever door asked: the new
+/// wing's name, a rename, the bulk move's confirm and the delete's.
+struct WingActAlerts: ViewModifier {
+    @Binding var asks: WingActAsks
+    @Binding var contentsAsk: WingsModel.ContentsMoveAsk?
+    let wings: WingsModel
+
+    func body(content: Content) -> some View {
+        content
+            .alert(WingCopy.newWingTitle, isPresented: Binding(
+                get: { asks.naming == .new }, set: { if !$0 { asks.naming = nil } })
+            ) {
+                TextField("Name", text: $asks.field)
+                Button("Make Wing") {
+                    let typed = asks.field
+                    Task { await wings.mint(named: typed) }
+                }
+                Button("Cancel", role: .cancel) {}
+            } message: {
+                Text(WingWords.lesson)
+            }
+            .alert(
+                WingCopy.renameWingTitle,
+                isPresented: Binding(
+                    get: { asks.renaming != nil }, set: { if !$0 { asks.naming = nil } }),
+                presenting: asks.renaming
+            ) { id in
+                TextField("Name", text: $asks.field)
+                Button("Rename") {
+                    let typed = asks.field
+                    Task { await wings.rename(id, to: typed) }
+                }
+                Button("Cancel", role: .cancel) {}
+            }
+            .wingContentsMoveConfirm($contentsAsk, wings: wings)
+            .alert(
+                WingCopy.deleteTitle(wings.name(of: asks.deleting ?? "")),
+                isPresented: Binding(
+                    get: { asks.deleting != nil }, set: { if !$0 { asks.deleting = nil } }),
+                presenting: asks.deleting
+            ) { id in
+                Button("Delete Wing", role: .destructive) {
+                    Task { await wings.delete(id) }
+                }
+                Button("Cancel", role: .cancel) {}
+            } message: { _ in
+                Text(WingCopy.deleteMessage)
+            }
+    }
+}
+
+// MARK: - VX-1041 — the All Wings Library's door
+
+/// **The All Wings Library's door on the wing switcher** (P-1086-A-5),
+/// handed down by the window that owns the Library's model (composition, never
+/// a broadcast): whether that Library shows All wings now, and the act that
+/// shows it — in place where the Library stands, else by opening it.
+struct AllWingsDoor {
+    let isShowing: Bool
+    let show: @MainActor () -> Void
+}
+
+private struct AllWingsDoorKey: EnvironmentKey {
+    static let defaultValue: AllWingsDoor? = nil
+}
+
+extension EnvironmentValues {
+    /// nil in harness mounts and wherever no window built one — the ▾ list
+    /// then draws no "All wings".
+    var allWingsDoor: AllWingsDoor? {
+        get { self[AllWingsDoorKey.self] }
+        set { self[AllWingsDoorKey.self] = newValue }
     }
 }

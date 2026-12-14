@@ -867,6 +867,19 @@ nonisolated enum CapabilityID: String, CaseIterable, Sendable {
     // VX-435; `WingBookMoveDoor.drawn`) and the switcher's "Move Everything to
     // Another Wing ▸" (`.surface`, additional wings only).
     case moveBookToWing, moveWingContents
+    // SETTINGS ▸ WINGS (VX-1088): the pane's own acts on her wing choices —
+    // a wing's place in her order (the card's drag, with Move Up / Move Down
+    // on its context menu and VoiceOver actions as the keyboard road), its
+    // colour (the swatch's popover), its two switches, and the Starred
+    // choice. `.surface`, the pane their only renderer (the switcher's three
+    // acts and Move Everything join it as `.surface` doors already declared).
+    case reorderWing, setWingColor, setWingInAllWings, setWingInAllStarred, setStarredScope
+    // THE ALL WINGS LIBRARY (VX-1041): the masthead ▾ list's last entry on
+    // both hosts — the Library shows every wing taking part as one library
+    // (in place on the Library; the Bookcase opens the Library in it).
+    // `.surface`, the switcher its one renderer; never a wing the pickers
+    // choose (⌘L, ⌘1–⌘9, the cycles).
+    case showAllWings
     // BOOK ARCHIVE (R-13ie-1): a book — or a gathering — put away under
     // Archived, kept forever, out of the Bookcase. Each its own door with its
     // own words (Archive may ask on an OWNED book — the delete confirm's
@@ -1053,8 +1066,8 @@ nonisolated enum CapabilityID: String, CaseIterable, Sendable {
     /// in the switcher's menu is a view choice and stays undeclared; a CHORD
     /// and a cycling door are doors, and P-1 declares doors.
     case mcpOpenAsk, mcpSettings, switchWing
-    /// **⌘1–⌘9 go to wing N in the switcher's order, Home first, wherever no
-    /// note holds the keys** (VX-824) — inside a note those keys stay its
+    /// **⌘1–⌘9 go to wing N in her order (`WingOrder` — Home first until she
+    /// places it), wherever no note holds the keys** (VX-824) — inside a note those keys stay its
     /// mode row. `.surface`:
     /// its door is the full window's own key monitor (`WingNumberKeyMonitor`,
     /// the VX-560 / VX-563 shape — a menu key equivalent would take ⌘1–⌘7 from

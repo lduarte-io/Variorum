@@ -111,6 +111,27 @@ struct WingSwitcherTests {
         }
     }
 
+    /// **The delete confirm says what becomes of the wing's Trash**
+    /// (PROVISIONAL P-1086-A-11): one sentence in one home, which
+    /// every door that asks it presents — the masthead menu and a Settings ▸
+    /// Wings card both through the one `WingActAlerts`.
+    @Test func theDeleteConfirmSaysWhatBecomesOfTheWingsTrash() throws {
+        #expect(WingCopy.deleteMessage
+                    == "It's empty. Its shelves go with it. Anything deleted from it that is still in the "
+                    + "Trash stays there, and comes back to Home if you put it back.")
+        let app = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+            .appending(path: "Variorum")
+        func source(_ path: String) throws -> String {
+            try String(contentsOf: app.appending(path: path), encoding: .utf8)
+        }
+        let alerts = try source("Core/Views/WingSwitcherMenu.swift")
+        #expect(alerts.components(separatedBy: "Text(WingCopy.deleteMessage)").count == 2,
+                "the confirm's message is said in one place")
+        for door in ["Core/Views/WingSwitcherMenu.swift", "Features/Settings/WingsPane.swift"] {
+            #expect(try source(door).contains(".modifier(WingActAlerts("), "\(door) asks through the one alerts")
+        }
+    }
+
     /// The note doors: a bookless note moves at once (receipt); a membered one
     /// returns the confirm LISTING its books; a FINISHED book refuses with the
     /// road; Copy lands bookless in the destination.
@@ -228,8 +249,12 @@ struct WingSwitcherTests {
         // renderer): the masthead word's CYCLING click (`.switchWing`'s
         // surface door, VX-157) and the wing asks' pending glyph
         // (`.mcpOpenAsk`).
+        // VX-1041 (A JUSTIFIED EDIT, the same class — a new act on the same
+        // renderer): the ▾ list's last entry, the All Wings Library
+        // (`.showAllWings`).
         #expect(Set(WingSwitcherMenu.surfaceCapabilities)
-                == [.newWing, .renameWing, .deleteWing, .moveWingContents, .switchWing, .mcpOpenAsk])
+                == [.newWing, .renameWing, .deleteWing, .moveWingContents, .switchWing, .mcpOpenAsk,
+                    .showAllWings])
         let noteRow = Set(SidebarView.contextMenuCapabilities)
         #expect(noteRow.isSuperset(of: [.moveNoteToWing, .copyNoteToWing]))
         for id in [CapabilityID.newWing, .renameWing, .deleteWing] {

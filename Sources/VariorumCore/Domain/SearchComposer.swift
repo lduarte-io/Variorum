@@ -66,8 +66,9 @@ public enum SearchComposer {
         /// The saved-version classifier over a container alias (no
         /// placeholders) — `Queries.versionHistoryPredicate`.
         public var versionPredicate: @Sendable (_ alias: String) -> String
-        /// The wing rule over a column expression — `Queries.wingScope`.
-        public var wingScope: @Sendable (_ column: String, _ wingID: String) -> (sql: String, arguments: [Value])
+        /// The wing rule over a column expression — `Queries.wingScope`, over
+        /// one wing or the All Wings Library's span.
+        public var wingScope: @Sendable (_ column: String, _ wings: WingSpan) -> (sql: String, arguments: [Value])
         /// "Edited in [start, end)" over a container alias, four placeholders
         /// (start, end, start, end) — `Queries.editedOnSQL`.
         public var editedOn: @Sendable (_ alias: String) -> String
@@ -86,7 +87,7 @@ public enum SearchComposer {
 
         public init(
             versionPredicate: @escaping @Sendable (String) -> String,
-            wingScope: @escaping @Sendable (String, String) -> (sql: String, arguments: [Value]),
+            wingScope: @escaping @Sendable (String, WingSpan) -> (sql: String, arguments: [Value]),
             editedOn: @escaping @Sendable (String) -> String,
             starredNoteIDs: [String],
             // No default (ladder round 1, NIT-2): a caller that forgot to
@@ -404,7 +405,7 @@ public enum SearchComposer {
         // for book/chapter docs, the home container's otherwise. Scraps (a
         // pool home) list in every wing: the scraps area is one shared room
         // (the shipped catalog's P-13id-U5-4, kept — P-13o-U1-5).
-        let wing = environment.wingScope("COALESCE(r.wing_id, c.wing_id)", scope.wingID)
+        let wing = environment.wingScope("COALESCE(r.wing_id, c.wing_id)", scope.wings)
         conditions.append("(c.kind = 'pool' OR \(wing.sql))")
         arguments += wing.arguments
 
@@ -458,7 +459,7 @@ public enum SearchComposer {
         }
 
         if let filter = query.filter {
-            let composed = composeFilter(filter, level: .passage, wingID: scope.wingID, environment: environment)
+            let composed = composeFilter(filter, level: .passage, wings: scope.wings, environment: environment)
             conditions.append(composed.sql)
             arguments += composed.arguments
         }
@@ -831,7 +832,7 @@ public enum SearchComposer {
     ) -> [Statement] {
         var common: [String] = []
         var commonArguments: [Value] = []
-        let wing = environment.wingScope("c.wing_id", scope.wingID)
+        let wing = environment.wingScope("c.wing_id", scope.wings)
         common.append(wing.sql)
         commonArguments += wing.arguments
         switch scope.within {
@@ -856,7 +857,7 @@ public enum SearchComposer {
         }
         common += noteVisibility(query.visibility, environment: environment)
         if let filter = query.filter {
-            let composed = composeFilter(filter, level: .note, wingID: scope.wingID, environment: environment)
+            let composed = composeFilter(filter, level: .note, wings: scope.wings, environment: environment)
             common.append(composed.sql)
             commonArguments += composed.arguments
         }
@@ -954,10 +955,20 @@ public enum SearchComposer {
     public static func listingNarrowing(
         _ query: SearchQuery, kind: ListingKind, wingID: String, environment: Environment
     ) -> ListingNarrowing? {
+        listingNarrowing(query, kind: kind, wings: .one(wingID), environment: environment)
+    }
+
+    /// `listingNarrowing` over one wing or the All Wings Library's span: each
+    /// typed `#path` drives from that path's tag in every wing of the span
+    /// (R-1036-13 — each wing's own tag of that path; the subtree walk keeps
+    /// each wing's subtree its own).
+    public static func listingNarrowing(
+        _ query: SearchQuery, kind: ListingKind, wings: WingSpan, environment: Environment
+    ) -> ListingNarrowing? {
         guard !asksWords(query), let filter = query.filter else { return nil }
         let paths = drivingTagPaths(filter)
         guard !paths.isEmpty else { return nil }
-        let rootWing = environment.wingScope("root.wing_id", wingID)
+        let rootWing = environment.wingScope("root.wing_id", wings)
         let applications = kind == .notes
             ? ("pt.post_id", "CROSS JOIN post_tag pt ON pt.tag_id = applied.id AND pt.deleted_at IS NULL")
             : ("bt.block_id", "CROSS JOIN block_tag bt ON bt.tag_id = applied.id AND bt.deleted_at IS NULL")
@@ -979,7 +990,7 @@ public enum SearchComposer {
         var arguments: [Value] = []
         switch kind {
         case .notes:
-            let wing = environment.wingScope("c.wing_id", wingID)
+            let wing = environment.wingScope("c.wing_id", wings)
             // `+c.kind` (the worn-day arm's precedent): the kind index must
             // never be the road to `c` — measured at the seam, a flattened
             // driver let the planner search `c` BY KIND per application in
@@ -988,11 +999,11 @@ public enum SearchComposer {
             conditions = ["+c.kind = 'post'", "c.deleted_at IS NULL", wing.sql]
             arguments += wing.arguments
             conditions += noteVisibility(query.visibility, environment: environment)
-            let composed = composeFilter(filter, level: .note, wingID: wingID, environment: environment)
+            let composed = composeFilter(filter, level: .note, wings: wings, environment: environment)
             conditions.append(composed.sql)
             arguments += composed.arguments
         case .blocks:
-            let wing = environment.wingScope("c.wing_id", wingID)
+            let wing = environment.wingScope("c.wing_id", wings)
             conditions = ["b.deleted_at IS NULL", "c.deleted_at IS NULL", "(c.kind = 'pool' OR \(wing.sql))"]
             arguments += wing.arguments
             switch query.visibility {
@@ -1004,7 +1015,7 @@ public enum SearchComposer {
                 conditions += ["(c.archived_at IS NOT NULL OR b.archived_at IS NOT NULL)",
                                "NOT (\(environment.versionPredicate("c")))"]
             }
-            let composed = composeFilter(filter, level: .block, wingID: wingID, environment: environment)
+            let composed = composeFilter(filter, level: .block, wings: wings, environment: environment)
             conditions.append(composed.sql)
             arguments += composed.arguments
         }
@@ -1032,14 +1043,21 @@ public enum SearchComposer {
     public static func listingCounts(
         _ query: SearchQuery, wingID: String, environment: Environment
     ) -> Statement? {
+        listingCounts(query, wings: .one(wingID), environment: environment)
+    }
+
+    /// `listingCounts` over one wing or the All Wings Library's span.
+    public static func listingCounts(
+        _ query: SearchQuery, wings: WingSpan, environment: Environment
+    ) -> Statement? {
         var living = query
         living.visibility = .living
         var everything = query
         everything.visibility = .includingArchived
-        guard let notes = listingNarrowing(living, kind: .notes, wingID: wingID, environment: environment),
-              let allNotes = listingNarrowing(everything, kind: .notes, wingID: wingID, environment: environment),
-              let blocks = listingNarrowing(living, kind: .blocks, wingID: wingID, environment: environment),
-              let allBlocks = listingNarrowing(everything, kind: .blocks, wingID: wingID, environment: environment)
+        guard let notes = listingNarrowing(living, kind: .notes, wings: wings, environment: environment),
+              let allNotes = listingNarrowing(everything, kind: .notes, wings: wings, environment: environment),
+              let blocks = listingNarrowing(living, kind: .blocks, wings: wings, environment: environment),
+              let allBlocks = listingNarrowing(everything, kind: .blocks, wings: wings, environment: environment)
         else { return nil }
         func noteCount(_ n: ListingNarrowing) -> String {
             """
@@ -1074,7 +1092,14 @@ public enum SearchComposer {
     /// lookup already pays per keystroke (`typedTagPaths` reads the same
     /// index). Result column: path.
     public static func wingTagVocabulary(wingID: String, environment: Environment) -> Statement {
-        let wing = environment.wingScope("t.wing_id", wingID)
+        wingTagVocabulary(wings: .one(wingID), environment: environment)
+    }
+
+    /// The vocabulary over one wing or the All Wings Library's span — a path
+    /// two wings share lists once per wing (the offer's own sameness keeps
+    /// one offer per path).
+    public static func wingTagVocabulary(wings: WingSpan, environment: Environment) -> Statement {
+        let wing = environment.wingScope("t.wing_id", wings)
         return Statement(
             sql: """
                 SELECT t.path FROM tag t
@@ -1092,7 +1117,14 @@ public enum SearchComposer {
     public static func typedTagPaths(
         _ path: String, wingID: String, environment: Environment
     ) -> Statement {
-        let wing = environment.wingScope("t.wing_id", wingID)
+        typedTagPaths(path, wings: .one(wingID), environment: environment)
+    }
+
+    /// `typedTagPaths` over one wing or the All Wings Library's span.
+    public static func typedTagPaths(
+        _ path: String, wings: WingSpan, environment: Environment
+    ) -> Statement {
+        let wing = environment.wingScope("t.wing_id", wings)
         return Statement(
             sql: """
                 SELECT t.path FROM tag t
@@ -1108,7 +1140,14 @@ public enum SearchComposer {
     public static func tagPaths(
         idsJSON: String, wingID: String, environment: Environment
     ) -> Statement {
-        let wing = environment.wingScope("t.wing_id", wingID)
+        tagPaths(idsJSON: idsJSON, wings: .one(wingID), environment: environment)
+    }
+
+    /// `tagPaths` over one wing or the All Wings Library's span.
+    public static func tagPaths(
+        idsJSON: String, wings: WingSpan, environment: Environment
+    ) -> Statement {
+        let wing = environment.wingScope("t.wing_id", wings)
         return Statement(
             sql: """
                 SELECT t.id, t.path
@@ -1131,7 +1170,7 @@ public enum SearchComposer {
         _ query: SearchQuery, scope: SearchScope, environment: Environment
     ) -> Statement? {
         guard case .library = scope.within else { return nil }
-        let wing = environment.wingScope("r.wing_id", scope.wingID)
+        let wing = environment.wingScope("r.wing_id", scope.wings)
         var conditions = [
             "r.deleted_at IS NULL", wing.sql,
             "(r.query_spec IS NOT NULL OR r.auto_tag_ids IS NOT NULL)",
@@ -1143,7 +1182,7 @@ public enum SearchComposer {
         case .archivedOnly: conditions.append("r.archived_at IS NOT NULL")
         }
         if let filter = query.filter {
-            let composed = composeFilter(filter, level: .reading, wingID: scope.wingID, environment: environment)
+            let composed = composeFilter(filter, level: .reading, wings: scope.wings, environment: environment)
             conditions.append(composed.sql)
             arguments += composed.arguments
         }
@@ -1178,23 +1217,31 @@ public enum SearchComposer {
     static func composeFilter(
         _ filter: SearchFilter, level: Level, wingID: String, environment: Environment
     ) -> (sql: String, arguments: [Value]) {
+        composeFilter(filter, level: level, wings: .one(wingID), environment: environment)
+    }
+
+    /// `composeFilter` over one wing or the All Wings Library's span: a typed
+    /// `#path` names that path's tag in every wing of the span (R-1036-13).
+    static func composeFilter(
+        _ filter: SearchFilter, level: Level, wings: WingSpan, environment: Environment
+    ) -> (sql: String, arguments: [Value]) {
         switch filter {
         case .all(let children):
             guard !children.isEmpty else { return ("1", []) }
-            let parts = children.map { composeFilter($0, level: level, wingID: wingID, environment: environment) }
+            let parts = children.map { composeFilter($0, level: level, wings: wings, environment: environment) }
             return ("(" + parts.map(\.sql).joined(separator: " AND ") + ")", parts.flatMap(\.arguments))
         case .any(let children):
             guard !children.isEmpty else { return ("0", []) }
-            let parts = children.map { composeFilter($0, level: level, wingID: wingID, environment: environment) }
+            let parts = children.map { composeFilter($0, level: level, wings: wings, environment: environment) }
             return ("(" + parts.map(\.sql).joined(separator: " OR ") + ")", parts.flatMap(\.arguments))
         case .not(let inner):
-            let part = composeFilter(inner, level: level, wingID: wingID, environment: environment)
+            let part = composeFilter(inner, level: level, wings: wings, environment: environment)
             return ("NOT COALESCE(" + part.sql + ", 0)", part.arguments)
         case .tagPath(let path):
             // A reading row is not tagged: the typed tag is the association's
             // KEY there (`SearchTagAssociation` decides), never a constraint.
             if level == .reading { return ("1", []) }
-            let rootWing = environment.wingScope("root.wing_id", wingID)
+            let rootWing = environment.wingScope("root.wing_id", wings)
             return tagSubtree(
                 root: "root.path = ? COLLATE NOCASE AND \(rootWing.sql)",
                 rootArguments: [.text(path)] + rootWing.arguments, level: level)

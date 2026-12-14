@@ -57,11 +57,11 @@ extension WingsModel {
             try Queries.bookWingMovePreview(db, readingID: readingID, to: wingID)
         }
         guard let preview else {
-            session.status.refuse(refusalWords(OperationError.readingNotFound(id: readingID)))
+            status.refuse(refusalWords(OperationError.readingNotFound(id: readingID)))
             return nil
         }
         if let frozen = preview.frozen {
-            session.status.refuse(WingCopy.bookFrozen(reading.name, because: frozen))
+            status.refuse(WingCopy.bookFrozen(reading.name, because: frozen))
             return nil
         }
         return BookMoveAsk(
@@ -74,11 +74,11 @@ extension WingsModel {
             let result = try await session.runner.run { ops in
                 try ops.moveReadingToWing(ask.readingID, to: ask.wingID)
             }
-            wingActLanded()  // VX-377: the window's one-shot wing reads re-ask
-            session.status.receipt(WingCopy.bookMoved(
+            wingActLanded()  // VX-377: every window's one-shot wing reads re-ask
+            status.receipt(WingCopy.bookMoved(
                 ask.name, to: ask.wingName, notes: result.notes, isGathering: ask.isGathering))
         } catch {
-            session.status.refuse(refusalWords(error))
+            status.refuse(refusalWords(error))
         }
     }
 
@@ -93,17 +93,23 @@ extension WingsModel {
         var id: String { sourceID + "→" + wingID }
     }
 
-    /// The bulk move's ask — always from the CURRENT (additional) wing. An
-    /// empty wing has nothing to move: the door says so and names the road
-    /// that remains (Delete Wing…), never a confirm whose act does nothing.
+    /// The bulk move's ask from the CURRENT (additional) wing — the masthead
+    /// menu's door.
     func contentsMoveAsk(to wingID: String) async -> ContentsMoveAsk? {
-        let source = currentID
+        await contentsMoveAsk(from: currentID, to: wingID)
+    }
+
+    /// The bulk move's ask from the additional wing it acts on (Settings ▸
+    /// Wings names each card's). An empty wing has nothing to move: the door
+    /// says so and names the road that remains (Delete Wing…), never a
+    /// confirm whose act does nothing. Home is never the source.
+    func contentsMoveAsk(from source: String, to wingID: String) async -> ContentsMoveAsk? {
         guard !source.isEmpty else { return nil }
         guard let preview = try? await session.database.read({ db in
             try Queries.wingContentsMovePreview(db, from: source, to: wingID)
         }) else { return nil }
         if preview.contents.isEmpty {
-            session.status.refuse(WingCopy.nothingToMove(name(of: source)))
+            status.refuse(WingCopy.nothingToMove(name(of: source)))
             return nil
         }
         return ContentsMoveAsk(
@@ -116,10 +122,10 @@ extension WingsModel {
             _ = try await session.runner.run { ops in
                 try ops.moveWingContents(from: ask.sourceID, to: ask.wingID)
             }
-            wingActLanded()  // VX-377: the window's one-shot wing reads re-ask
-            session.status.receipt(WingCopy.everythingMoved(from: ask.sourceName, to: ask.wingName))
+            wingActLanded()  // VX-377: every window's one-shot wing reads re-ask
+            status.receipt(WingCopy.everythingMoved(from: ask.sourceName, to: ask.wingName))
         } catch {
-            session.status.refuse(refusalWords(error))
+            status.refuse(refusalWords(error))
         }
     }
 }

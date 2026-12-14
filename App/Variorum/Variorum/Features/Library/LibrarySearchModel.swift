@@ -297,9 +297,10 @@ final class LibrarySearchModel {
     /// that had changed the groups. The land that moves it now tells the
     /// header (`VX895SearchFacetHeaderTests`).
     private(set) var scope: LibraryCatalogModel.Scope = .all
-    /// The wing the listed answer was read under (the paging and the
-    /// expansions ask in it; no view reads it).
-    @ObservationIgnored private(set) var wing = ""
+    /// The wings the listed answer was read under — one, or the All Wings
+    /// Library's span (the paging and the expansions ask in them; no view
+    /// reads it).
+    @ObservationIgnored private(set) var wings: WingSpan = .one("")
     /// The order the listed groups were read in (VX-820 — the next page
     /// continues the SAME order's keyset).
     @ObservationIgnored private(set) var listedOrder: SearchOrder = .relevance
@@ -380,14 +381,14 @@ final class LibrarySearchModel {
     /// groups she opened.
     func land(
         _ listing: LibrarySearchListing?, question: LibrarySearchQuestion?,
-        scope: LibraryCatalogModel.Scope, wing: String, generation: Int, startingOver: Bool,
+        scope: LibraryCatalogModel.Scope, wings: WingSpan, generation: Int, startingOver: Bool,
         order: SearchOrder = .relevance
     ) {
-        let sameQuestion = question == self.question && scope == self.scope && wing == self.wing
+        let sameQuestion = question == self.question && scope == self.scope && wings == self.wings
             && order == listedOrder
         self.question = question
         self.scope = scope
-        self.wing = wing
+        self.wings = wings
         self.listedOrder = order
         self.generation = generation
         counts = listing?.counts
@@ -472,7 +473,7 @@ final class LibrarySearchModel {
         guard let question else { return }
         let askedGeneration = generation
         let query = question.scoped(scope)
-        let within = SearchScope(wingID: wing, within: .note(id: homeID))
+        let within = SearchScope(wings: wings, within: .note(id: homeID))
         do {
             let page = try await session.database.read { db in
                 try Queries.searchPassages(
@@ -516,12 +517,25 @@ final class LibrarySearchModel {
         wing: String, groupDepth: Int, order: SearchOrder = .relevance,
         calendar: Calendar = JournalDay.storeCalendar
     ) throws -> LibrarySearchListing {
+        try listing(
+            db, question: question, scope: scope, wings: .one(wing), groupDepth: groupDepth,
+            order: order, calendar: calendar)
+    }
+
+    /// The same answer over a span of wings (`WingSpan` — the All Wings
+    /// Library's: the wings taking part; R-1036-22). On that span every head
+    /// and book row says its wing (the faces' dots).
+    nonisolated static func listing(
+        _ db: Database, question: LibrarySearchQuestion, scope: LibraryCatalogModel.Scope,
+        wings: WingSpan, groupDepth: Int, order: SearchOrder = .relevance,
+        calendar: Calendar = JournalDay.storeCalendar
+    ) throws -> LibrarySearchListing {
         var listing = LibrarySearchListing()
-        let where_ = SearchScope(wingID: wing)
+        let where_ = SearchScope(wings: wings)
         listing.counts = try Queries.searchCounts(
             db, query: question.query, facet: scope.facet, scope: where_, calendar: calendar)
         if scope == .all || scope == .books {
-            let section = try books(db, question: question, wing: wing, calendar: calendar)
+            let section = try books(db, question: question, wings: wings, calendar: calendar)
             listing.bookRows = section.rows
             listing.books = section.rows.compactMap { row in
                 if case .book(let hit) = row { hit } else { nil }
@@ -548,11 +562,11 @@ final class LibrarySearchModel {
     /// The next page of groups after `cursor`, in the listed `order`.
     nonisolated static func groupPage(
         _ db: Database, question: LibrarySearchQuestion, scope: LibraryCatalogModel.Scope,
-        wing: String, after cursor: SearchComposer.GroupCursor, order: SearchOrder = .relevance,
+        wings: WingSpan, after cursor: SearchComposer.GroupCursor, order: SearchOrder = .relevance,
         calendar: Calendar = JournalDay.storeCalendar
     ) throws -> SearchGroupPage {
         try Queries.searchGroups(
-            db, query: question.scoped(scope), scope: SearchScope(wingID: wing), after: cursor,
+            db, query: question.scoped(scope), scope: SearchScope(wings: wings), after: cursor,
             limit: groupPageSize, perGroup: linesPerGroup, order: order, calendar: calendar)
     }
 
@@ -572,12 +586,12 @@ final class LibrarySearchModel {
     /// untouched: it counts the distinct books the section names, chapter
     /// rows' books included (PROVISIONAL A-1082-2 — no new facet).
     nonisolated static func books(
-        _ db: Database, question: LibrarySearchQuestion, wing: String, calendar: Calendar
+        _ db: Database, question: LibrarySearchQuestion, wings: WingSpan, calendar: Calendar
     ) throws -> (
         rows: [LibrarySearchBookRow], reasons: [String: SearchTagAssociation.Reason], archived: Set<String>
     ) {
         let query = question.scoped(.books)
-        let scope = SearchScope(wingID: wing)
+        let scope = SearchScope(wings: wings)
         // The section's order, as keys: a book by its id, a chapter by its
         // section id (with its book, for the fallback).
         enum Key: Hashable { case book(String), chapter(String, book: String, archived: Bool) }
@@ -616,7 +630,9 @@ final class LibrarySearchModel {
             if case .chapter(let id, _, _) = key { id } else { nil }
         }
         var chapters: [String: SearchChapterHit] = [:]
-        for hit in try Queries.searchChapterHits(db, ids: chapterIDs) { chapters[hit.sectionID] = hit }
+        for hit in try Queries.searchChapterHits(db, ids: chapterIDs, saysWing: wings.isAllWings) {
+            chapters[hit.sectionID] = hit
+        }
         // Resolve the order: a chapter the read answered keeps its own row; one
         // it did not stands as its book — once, where it first ranked, wearing
         // the chapter hit's archived fact (today's road). A book is a row once.
@@ -639,7 +655,7 @@ final class LibrarySearchModel {
             if case .book(let id) = key { id } else { nil }
         }
         var hits: [String: Queries.CatalogHit] = [:]
-        for hit in try Queries.catalogBookHits(db, ids: bookIDs) { hits[hit.id] = hit }
+        for hit in try Queries.catalogBookHits(db, ids: bookIDs, saysWing: wings.isAllWings) { hits[hit.id] = hit }
         let rows = resolved.compactMap { key -> LibrarySearchBookRow? in
             switch key {
             case .book(let id): hits[id].map(LibrarySearchBookRow.book)

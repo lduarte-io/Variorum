@@ -72,6 +72,10 @@ struct DragTypeDeclarationTests {
         // book's own drags (the page, the navigator, a laned gathering's List).
         ("BookDragToken (a book's notes and chapters — VX-1276)",
          BookDragToken.exportedContentTypes()),
+        // VX-1088 (A JUSTIFIED EDIT — a new drag token is a new line):
+        // Settings ▸ Wings' card reorder.
+        ("WingCardDragToken (Settings ▸ Wings' reorder — VX-1088)",
+         WingCardDragToken.exportedContentTypes()),
     ]
 
     @Test func theAppsDragTokensExportDeclaredDataTypes() {

@@ -37,6 +37,12 @@ final class WingState {
     /// wings model's adopt — a session-level fact, so the app-wide menu reads
     /// it whichever window is key.
     private(set) var wingCount = 1
+    /// **Every wing act any window's wings brain landed, counted** (a note's
+    /// or a book's move or copy, Move Everything…): a SIGNAL every window's
+    /// one-shot wing reads key on, so an act taken in one window — Settings ▸
+    /// Wings included — re-asks them in all. Never a decision (P-4): each
+    /// read asks the store again.
+    private(set) var actGeneration = 0
 
     /// The device's memory, when the bootstrap attached one.
     @ObservationIgnored private var memory: UserDefaults?
@@ -71,6 +77,11 @@ final class WingState {
     func attachMemory(_ defaults: UserDefaults) {
         memory = defaults
         currentID = defaults.string(forKey: Self.memoryKey) ?? ""
+    }
+
+    /// A wing act landed (`WingsModel.wingActLanded`, after its write).
+    func wingActLanded() {
+        actGeneration &+= 1
     }
 
     /// The live wing count, from a fresh read of the store (Home + the live

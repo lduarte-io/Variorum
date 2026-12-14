@@ -99,6 +99,8 @@ struct LibrarySearchBand: View {
             }
             LibrarySearchChip(tokens: tokens, label: tokens.chromeLabel(
                 LibrarySearchCopy.wingChip(wingName)))
+                // VX-1041: the place the chip DREW (the DEBUG oracle).
+                .librarySearchDrawn(.wingChip, tokens.chromeLabel(LibrarySearchCopy.wingChip(wingName)))
             ForEach(question?.tagPaths ?? [], id: \.self) { path in
                 LibrarySearchChip(
                     tokens: tokens, label: LibrarySearchCopy.tagChip(path),

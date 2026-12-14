@@ -51,8 +51,9 @@ extension Operations {
     /// nothing) is recorded in the 13i-b U4 record, not repaired (zero
     /// `Sync/`).
     ///
-    /// Scoped to the HOME wing (`wing_id = ''`): Home holds her working
-    /// objects; another wing is a separate library she makes.
+    /// Scoped to the HOME wing as surfaces read it (a dangling wing pointer
+    /// is Home's): Home holds her working objects; another wing is a separate
+    /// library she makes.
     @discardableResult
     public func ensureStarredNotesGathering() -> StarredGatheringEnsure {
         do {
@@ -82,6 +83,7 @@ extension Operations {
     }
 
     /// The seeded gathering's SIGNATURE, live or tombstoned: a Home reading
+    /// (a dangling wing pointer is Home's)
     /// whose rule is exactly `★`, or whose name is the reserved one under
     /// E13's rule (`BookNaming` — ends-trimmed, case-folded). Smallest id
     /// first (deterministic). Cost ∝ the Home wing's readings — a shelf,
@@ -91,7 +93,7 @@ extension Operations {
             db,
             sql: """
                 SELECT id, name, query_spec FROM reading
-                WHERE wing_id = '' AND deleted_at IS \(live ? "NULL" : "NOT NULL")
+                WHERE \(Queries.wingScope(column: "wing_id", wingID: "").sql) AND deleted_at IS \(live ? "NULL" : "NOT NULL")
                 ORDER BY id
                 """)
         return rows.first { row in

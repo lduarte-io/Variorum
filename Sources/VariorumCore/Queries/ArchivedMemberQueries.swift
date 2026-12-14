@@ -147,14 +147,15 @@ extension Queries {
         LIMIT ?
         """
 
-    /// One wing's live BOOKS, each book's archived members counted. One
-    /// placeholder: the wing's id.
+    /// One wing's live BOOKS, each book's archived members counted; a
+    /// dangling wing pointer reads as Home's (`boundWingScopeSQL`, VX-1021).
+    /// One placeholder: the wing's id.
     static let wingArchivedCountsSQL = """
         SELECT rp.reading_id AS reading_id, COUNT(*) AS n
         FROM reading r
         CROSS JOIN reading_post rp ON rp.reading_id = r.id
         \(archivedMemberJoin)
-        WHERE r.wing_id = ? AND r.kind = 'book' AND r.deleted_at IS NULL
+        WHERE \(boundWingScopeSQL(column: "r.wing_id")) AND r.kind = 'book' AND r.deleted_at IS NULL
           AND \(archivedMemberRowFilter)
         GROUP BY rp.reading_id
         """

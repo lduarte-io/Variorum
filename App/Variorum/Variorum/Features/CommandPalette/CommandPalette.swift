@@ -28,6 +28,10 @@ struct PaletteItem: Identifiable, Equatable {
         /// 13o U2 (D7): the road to the rest — the Library's answer sheet on
         /// the same words (R-13o-9: no capped listing without a road).
         case allMatches
+        /// The last row while more than one wing takes part: the same words
+        /// re-asked across the wings taking part, in place, the palette
+        /// staying open (P-1086-A-8).
+        case searchAllWings
     }
     let id: String
     let kind: Kind
@@ -46,6 +50,9 @@ struct PaletteItem: Identifiable, Equatable {
     var find: EditorFindSeed?
     /// The all-matches row (13o U2): the words it carries to the Library.
     var words: String?
+    /// The all-matches row read after widening (VX-1041): it opens the
+    /// Library in All wings.
+    var allWings = false
 
     static func == (lhs: PaletteItem, rhs: PaletteItem) -> Bool {
         lhs.id == rhs.id
@@ -78,6 +85,19 @@ final class PaletteModel {
     /// Generation-stamped adoption (round 2, MINOR — the Phase 8 ruling).
     private var generation = 0
 
+    /// **The palette widened to every wing taking part** (P-1086-A-8): its
+    /// last row's press re-asks the same words across the
+    /// wings taking part, in place; the wider scope lasts until the palette
+    /// closes and is never remembered — each open starts in the wing she
+    /// stands in (`prepare`).
+    private(set) var widened = false
+
+    /// The last row's press: wider, and the same words re-asked.
+    func widenToAllWings() async {
+        widened = true
+        await refresh()
+    }
+
     /// 13b Stage 3, 3E (N11): keyboard row-stepping. The › marker sits on
     /// the SELECTED row (not always the first), ↓/↑ move it, ⏎ runs it.
     /// Every refresh resets to the top (a new query is a new list — the
@@ -101,6 +121,7 @@ final class PaletteModel {
     /// **VX-377 — this open's commands, from the shell's source** (once per
     /// open, before the first `refresh()`). Without a source, `commands` stands.
     func prepare() async {
+        widened = false   // VX-1041: every open starts in the standing wing
         guard let commandSource else { return }
         commands = await commandSource()
     }
@@ -121,21 +142,30 @@ final class PaletteModel {
             }
         }
         let query = query
-        // 13i-d U5: ⌘K searches the CURRENT WING (§9).
+        // ⌘K searches the wing she stands in — or, widened by its last row,
+        // the wings taking part (VX-1041).
         let wing = session.wing.currentID
+        let widened = widened
         // 13o U2 (D7): the body search rides the same read — the one AST
         // (R-13o-8), a bounded few passages under the title hits.
         let asked = Self.passageQuestion(query)
-        let (hits, passages) = (try? await session.database.read { db in
-            (try Queries.searchCatalog(db, query: query, limitPerKind: 12, wingID: wing),
-             // The body hits never cost the title hits: a failed passage read
-             // answers none, and the catalog's rows still land.
-             asked.flatMap {
-                 try? Queries.searchPassages(
-                     db, query: $0, scope: SearchScope(wingID: wing),
-                     limit: Self.passageCount).passages
-             } ?? [])
-        }) ?? ([], [])
+        typealias Answer = (hits: [Queries.CatalogHit], passages: [SearchPassage], takingPart: Int)
+        let (hits, passages, takingPart) = (try? await session.database.read { db -> Answer in
+            // ∝ the wings: whether more than one takes part (the last row's
+            // gate), and the span a widened palette asks.
+            let span = try Queries.allWingsSpan(db)
+            let wings: WingSpan = widened ? span : .one(wing)
+            return (
+                try Queries.searchCatalog(db, query: query, limitPerKind: 12, wings: wings),
+                // The body hits never cost the title hits: a failed passage
+                // read answers none, and the catalog's rows still land.
+                asked.flatMap {
+                    try? Queries.searchPassages(
+                        db, query: $0, scope: SearchScope(wings: wings),
+                        limit: Self.passageCount).passages
+                } ?? [],
+                span.wingIDs.count)
+        }) ?? ([], [], 0)
         guard mine == generation else { return }  // a newer keystroke won
         result += hits.map { hit in
             PaletteItem(
@@ -153,7 +183,16 @@ final class PaletteModel {
                 title: CommandPaletteCopy.allMatches, detail: nil,
                 // As typed (untrimmed): the Library reads the SAME question —
                 // a word still being typed stays the same prefix there.
-                words: query))
+                words: query, allWings: widened))
+            // While more than one wing takes part, the road wider — drawn
+            // until it has widened (P-2: pressed again it would change
+            // nothing).
+            if !widened, takingPart > 1 {
+                result.append(PaletteItem(
+                    id: "search-all-wings", kind: .searchAllWings,
+                    title: CommandPaletteCopy.searchAllWings(query.trimmingCharacters(in: .whitespaces)),
+                    detail: nil, words: query))
+            }
         }
         items = result
         listedCommands = commands  // VX-377: the list these rows' indices name
@@ -202,11 +241,17 @@ final class PaletteModel {
     /// shell's block landing with its find seed — D6), falling back to the
     /// block landing; the ALL-MATCHES row hands its words to
     /// `onSearchLibrary` (the Library's answer sheet on the same question).
+    ///
+    /// VX-1041: the all-matches row read after widening hands its words to
+    /// `onSearchAllWings` (the Library opened in All wings), falling back to
+    /// `onSearchLibrary`; the widening row is the view's in-place re-ask
+    /// (`widenToAllWings`) and acts on nothing here.
     func execute(
         _ item: PaletteItem,
         onOpen: (SidebarSelection, _ blockID: String?) -> Void,
         onLand: ((SidebarSelection, _ blockID: String, EditorFindSeed?) -> Void)? = nil,
-        onSearchLibrary: ((String) -> Void)? = nil
+        onSearchLibrary: ((String) -> Void)? = nil,
+        onSearchAllWings: ((String) -> Void)? = nil
     ) {
         switch item.kind {
         case .passage:
@@ -218,7 +263,14 @@ final class PaletteModel {
                 onOpen(selection, item.blockID)
             }
         case .allMatches:
-            if let words = item.words { onSearchLibrary?(words) }
+            guard let words = item.words else { return }
+            if item.allWings, let onSearchAllWings {
+                onSearchAllWings(words)
+            } else {
+                onSearchLibrary?(words)
+            }
+        case .searchAllWings:
+            break
         case .command:
             // VX-377: the list the row was BUILT from — its index names it.
             if let index = Int(item.id.dropFirst("command-".count)),
@@ -249,6 +301,9 @@ struct CommandPaletteView: View {
     /// block landing, the road does nothing).
     var onLand: ((SidebarSelection, String, EditorFindSeed?) -> Void)? = nil
     var onSearchLibrary: ((String) -> Void)? = nil
+    /// VX-1041: the all-matches road after widening — the Library in All
+    /// wings on the same words (nil: `onSearchLibrary`'s road).
+    var onSearchAllWings: ((String) -> Void)? = nil
     /// Over Write's take panel the window holds a picked row's act until the
     /// palette's sheet has gone (A-982-8); nil runs it at once, then dismisses.
     var deferPick: PalettePickDeferral? = nil
@@ -263,11 +318,17 @@ struct CommandPaletteView: View {
         themeStore?.tokens(for: scheme) ?? .fallback(for: scheme)
     }
 
-    /// A picked row (⏎ or a click): its act, then the palette goes.
+    /// A picked row (⏎ or a click): its act, then the palette goes — save the
+    /// widening row (VX-1041), which re-asks the same words across the wings
+    /// in place and keeps the palette.
     private func pick(_ item: PaletteItem) {
+        if item.kind == .searchAllWings {
+            Task { await model.widenToAllWings() }
+            return
+        }
         Self.pick(
             item, model: model, onOpen: onOpen, onLand: onLand,
-            onSearchLibrary: onSearchLibrary, deferPick: deferPick)
+            onSearchLibrary: onSearchLibrary, onSearchAllWings: onSearchAllWings, deferPick: deferPick)
         dismiss()
     }
 
@@ -278,12 +339,13 @@ struct CommandPaletteView: View {
         onOpen: @escaping (SidebarSelection, _ blockID: String?) -> Void,
         onLand: ((SidebarSelection, String, EditorFindSeed?) -> Void)?,
         onSearchLibrary: ((String) -> Void)?,
+        onSearchAllWings: ((String) -> Void)? = nil,
         deferPick: PalettePickDeferral?
     ) {
         let act: @MainActor () -> Void = {
             model.execute(
                 item, onOpen: { selection, blockID in onOpen(selection, blockID) },
-                onLand: onLand, onSearchLibrary: onSearchLibrary)
+                onLand: onLand, onSearchLibrary: onSearchLibrary, onSearchAllWings: onSearchAllWings)
         }
         if let deferPick {
             deferPick(act)
@@ -339,7 +401,8 @@ struct CommandPaletteView: View {
                             .frame(width: 16)
                         Text(item.title)
                             .font(item.kind == .passage ? tokens.small : tokens.body)
-                            .foregroundStyle(item.kind == .allMatches ? tokens.accent : tokens.ink)
+                            .foregroundStyle(
+                                item.kind == .allMatches || item.kind == .searchAllWings ? tokens.accent : tokens.ink)
                             .lineLimit(1)
                         if let detail = item.detail {
                             Text(tokens.chromeLabel(detail))
@@ -376,6 +439,7 @@ struct CommandPaletteView: View {
         case .block: "square.on.square"
         case .passage: "text.quote"
         case .allMatches: "magnifyingglass"
+        case .searchAllWings: "square.stack.3d.up"
         }
     }
 }
@@ -384,6 +448,10 @@ struct CommandPaletteView: View {
 nonisolated enum CommandPaletteCopy {
     /// The road row (PROVISIONAL P-13o-U2-5).
     static let allMatches = "All matches in the Library \u{203A}"
+    /// The last row while more than one wing takes part (R-1036-27).
+    static func searchAllWings(_ words: String) -> String {
+        "Search all wings for \u{201C}\(words)\u{201D} \u{203A}"
+    }
     /// A passage row's home.
     static func passageHome(_ title: String) -> String { "in \(title)" }
 }

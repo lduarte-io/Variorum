@@ -61,7 +61,7 @@ nonisolated struct WingSwitcherBrain: Equatable, Sendable {
         case close
     }
 
-    /// Every wing, Home first, in the switcher's order.
+    /// Every wing, in her order (`WingOrder` — Home first until she places it).
     let rows: [Row]
     let currentID: String
     private(set) var query = ""

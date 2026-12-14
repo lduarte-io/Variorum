@@ -2397,6 +2397,52 @@ nonisolated enum CapabilityRegistry {
             shortcutLabel: nil, takesAccess: .native,
             unavailableNote: WingCopy.unavailableNote,
             availability: always),
+        // VX-1088 — Settings ▸ Wings' own acts, `.setTagColor`'s shape: app
+        // scope, always available as an act, each acting on the card it sits
+        // on (or the pane's one Starred choice), the pane their only
+        // renderer. The note is where the acts live, spoken by a door that
+        // could not act; the refusal road is the operation's own
+        // (`wingNotFound`, `invalidTint`). The reorder's context menu is
+        // its keyboard road (Move Up / Move Down).
+        Capability(
+            id: .reorderWing, verb: WingsPaneCopy.reorderVerb, scope: .app,
+            doors: [.surface, .contextMenu],
+            shortcutLabel: nil, takesAccess: nil,
+            unavailableNote: WingsPaneCopy.home,
+            availability: always),
+        Capability(
+            id: .setWingColor, verb: WingsPaneCopy.colourVerb, scope: .app,
+            doors: [.surface],
+            shortcutLabel: nil, takesAccess: nil,
+            unavailableNote: WingsPaneCopy.home,
+            availability: always),
+        Capability(
+            id: .setWingInAllWings, verb: WingsPaneCopy.allWingsVerb, scope: .app,
+            doors: [.surface],
+            shortcutLabel: nil, takesAccess: nil,
+            unavailableNote: WingsPaneCopy.home,
+            availability: always),
+        Capability(
+            id: .setWingInAllStarred, verb: WingsPaneCopy.allStarredVerb, scope: .app,
+            doors: [.surface],
+            shortcutLabel: nil, takesAccess: nil,
+            unavailableNote: WingsPaneCopy.home,
+            availability: always),
+        Capability(
+            id: .setStarredScope, verb: WingsPaneCopy.starredScopeVerb, scope: .app,
+            doors: [.surface],
+            shortcutLabel: nil, takesAccess: nil,
+            unavailableNote: WingsPaneCopy.home,
+            availability: always),
+        // VX-1041 — the All Wings Library's door: drawn only while a second
+        // wing exists (the switcher's own rule — `WingSwitcherMenu`), so the
+        // note is said only by a door that could not act.
+        Capability(
+            id: .showAllWings, verb: WingCopy.showAllWingsVerb, scope: .app,
+            doors: [.surface],
+            shortcutLabel: nil, takesAccess: nil,
+            unavailableNote: WingCopy.showAllWingsUnavailable,
+            availability: { ctx in ctx.wingCount > 1 ? .act : .unavailable }),
 
         Capability(
             id: .newPost, verb: "New Note", scope: .app,
@@ -2954,7 +3000,8 @@ nonisolated enum CapabilityRegistry {
             availability: { ctx in ctx.wingCount > 1 ? .act : .unavailable }),
         // **⌘1–⌘9: WINGS FROM THE KEYBOARD** (VX-824) — contextual: inside a
         // note the keys stay the mode row; everywhere else ⌘N goes to wing N
-        // in the switcher's order (Home first), landing on its Bookcase
+        // in her order (`WingOrder` — Home first until she places it), landing
+        // on its Bookcase
         // (VX-833 — the deliberate road).
         //
         // `.surface`, the alternate label, no menu item — VX-563's shape: the

@@ -9,8 +9,8 @@
 //  note, and that would make them more useful and make having many wings
 //  easier to manage."* Her ruling, shape (a): ⌘digit is CONTEXTUAL — inside a
 //  note it stays the mode row (⌘1–⌘7 Debug, ⌘1–⌘6 Release, untouched);
-//  anywhere else ⌘N goes to wing N in the switcher's order, Home first, and
-//  lands on its Bookcase (VX-833 — `WingsModel.goTo`, the deliberate road).
+//  anywhere else ⌘N goes to wing N in her order (`WingOrder` — Home first
+//  until she places it), and lands on its Bookcase (VX-833 — `WingsModel.goTo`, the deliberate road).
 //
 //  WHO HOLDS THE KEYS (the fork's ruling, Q-B1 (a) — flagged for her morning,
 //  it interprets her "text input" family): the chord passes on when the
@@ -73,7 +73,8 @@ nonisolated enum WingNumberKeys {
 
     /// **THE RULE** (pure, pinned): `available` is the registry's answer for
     /// `.goToWing` — false while the focused pane shows a note (the mode row's
-    /// place); `wings` is the switcher's order, Home first.
+    /// place); `wings` is her order (`WingOrder` — Home first until she
+    /// places it).
     static func decide(
         number: Int?, available: Bool, holder: Holder, wings: [WingSwitcherBrain.Row]
     ) -> Decision {
