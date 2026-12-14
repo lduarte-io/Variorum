@@ -2,7 +2,7 @@
 
 *The driver's report for the FINAL tree's walk: the drag sweep's leg G (the sidebar and the Library — Wings' surfaces, written down only) of `notes/plans/vx-1232/batch-4-drag-sweep.md`, THE WALK PLAN; phase B's re-walk rows RW1–RW11 of `notes/plans/vx-1232/batch-4-fixes.md`, THE RE-WALK CHECKLIST (with the ROUND 1 FIXES' changed answers); R1-6's lane-drag timing measure (the plan's THE LADDER, round 1); and batch 5's K4/K4t retry (`notes/plans/vx-1232/batch-5-small-ones.md`). The app is `App/Variorum/DerivedData/vx1232-b4f/Build/Products/Debug/Variorum.app` (code `f5c019557`; every later commit is `notes/` only — checked). This report records what was driven and where each capture is. It carries no verdicts: the orchestrator reads the raw captures and judges.*
 
-**Not done yet (said first):** SEAM-STOP after WINDOW 1. **Window 2 is NOT driven yet** (T1–T6 first under its own quiet, then RW8, RW7, RW11 and the K4 retry; it waits for a fresh GO). **G3 is not drivable** (no MCP client in the Debug app's session). **G1 moved nothing in two takes** (G1, then G1b): both drops left the Open list as found, so there was nothing to drag back. Window 1 is otherwise driven whole: the first post-fold open (the Bookcase at the first capture), G1, G2, G4, RW1–RW6, RW9 and RW10, every change put back. **The first open showed the Bookcase** — `D-launch-first-w0.png`, 2.68 s after `open -n`. The machine was not quiet: load 4–42 (every load is written below).
+**Not done, or done otherwise than written (said first):** every row of both windows is driven except **G3 (not drivable — no MCP client in the Debug app's session)** and **K4/K4t (NOT captured — `words-guard` withheld again with Settings open: "withheld (the pid stopped answering mid-scan — AXError -25200)"; no Settings still taken)**. **G1 moved nothing in three takes** (G1, G1b, and G1c with the 0.7-s post-press hold). **The timing measure ran TWICE:** take 1 (T1–T6) started each recorder before the drag script's guards, so the releases fell 11.0–12.2 s into 12-s recordings — T2's release is outside its recording, and T1/T3/T5 hold only about a second after theirs; take 2 (T1b–T6b, still under the quiet) started each recorder after the guards, and **take 2 is the timing data** (THE TIMING MEASURE below). **RW8c was retaken once** (RW8c2): its first still could not show whether the Lenses grip's drag had begun. **The first open showed the Bookcase** — `D-launch-first-w0.png`, 2.68 s after `open -n`. Neither window was quiet but the timing rows (load 1.9–3.2 for take 2); every load is written below.
 
 ## LIVE STATUS
 
@@ -18,8 +18,8 @@
 | 8 | RW1–RW5, RW10 ("Shared name": the page, then the navigator, then the stamp order) | DONE 23:04:44–23:17:52 — every move put back; RW2b added as READY said |
 | 9 | RW6, RW9 (the Book Panel; the Terminal holds) | DONE 23:18:01–23:23:30 — every move put back; Study restored |
 | 10 | Window 1's quit by pid, the defaults duty, this report committed and pushed, SEAM-STOP | DONE — quit 23:23:38.5, gone 23:23:39.1; zero instances; no Problem Reporter; 0 `.ips`; the duty (WINDOW 1 — THE DEBUG DEFAULTS) |
-| 11 | Window 2: T1–T6 first (its quiet), then RW8, RW7, RW11, the K4 retry | WAITS for a fresh GO |
-| 12 | Window 2's quit, duty, commit, DONE | WAITS |
+| 11 | Window 2: T1–T6 first (its quiet), then RW8, RW7, RW11, the K4 retry, G1c | DONE 23:31:19–23:48:58 under the GO's claim (`vx-1232`, claimed 23:31:01 for 60 minutes; the export `…-walk4b.plist`): T1–T6 and T1b–T6b under the quiet (TIMINGS-DONE at 23:38:33), the lift at 23:40, then RW8 (a–e), RW7, RW11, K4 (withheld), G1c |
+| 12 | Window 2's quit, duty, the timing decode, commit, DONE | DONE — quit 23:48:58.1, gone 23:48:58.7; zero instances; no Problem Reporter; 0 `.ips`; two added keys deleted (WINDOW 2 — THE DEBUG DEFAULTS); the decode below; this commit |
 
 ## THE HELPERS (the session scratch `l4bc/`; nothing here is tracked)
 
@@ -195,6 +195,111 @@ After the quit, `defaults export io.lduarte.Variorum.debug` diffed by key name a
 ### WINDOW 1 — THE CAPTURES
 
 All under the ignored `App/Variorum/DerivedData/vx1232-b4f-screens/` (149 files, 129 MB): the first open `D-launch-first-w0.png`; `leg-G.mov` and `G1*`, `G1b*`, `G2*`, `G4*`; `RW1*` … `RW6*`, `RW9*`, `RW10*` (with `RW10.mov`, `RW10n.mov`) as named in the rows. Navigation stills stayed in the session scratch.
+
+## THE ROWS — WINDOW 2 (captures in the same ignored folder; none added to git)
+
+| App | Zero instances before | Launch | pid | Quit | Zero instances after |
+|---|---|---|---|---|---|
+| `vx1232-b4f` 1.7 (16181) | 23:31:19.7 (no Variorum process of any path; her app absent; Ambient down; 0 `.ips`; load 24.5 and falling) | `open -n` 23:31:19.958 | 43443 | quit sent 23:48:58.1, gone 23:48:58.7 (no recorder running) | 23:48:59.8 (0 of any path, `pgrep -lx` 0, no Problem Reporter, 0 `.ips`, her app absent) |
+
+The launch showed the Bookcase (`W2-launch-w0.png`). Study, dark; signed out; Resume Sync never pressed.
+
+### THE TIMING MEASURE (R1-6 / VX-1270's caveat) — "this week" ▸ Outline, under the QUIET
+
+*Dressing:* ⌘K "this week" ⏎ (23:31:33.3; the Outline, "tags: all", monday at the top); "collapse all" (844,282; 23:31:53.3); `walk-scroll 1100 600 1` (23:31:58.8) so monday's five cards and thursday's lane with room for a fifth card stand on the page together (`T-before-w0.png`): monday's cards at x 1060, y 287 · 347 · 407 · 467 · 525; thursday's heading 603, its cards 667 · 740 · 802 · 862. Load waited down: 5.91 at 23:33:04 (the GO's "under about 6").
+
+*The gesture, every drop:* ONE note — monday's 2nd card (2026-12-13) — pressed at 1060,347 (hover off to 680,347) and dropped on thursday's 2nd card's middle (1060,740); back: the same note, now LAST in thursday at 1060,862 (hover off to 680,862), dropped on monday's 2nd card (1060,347). Each drop through `tdrag.zsh` (no held still; the after still 3 s after the release; `sample` after that), each with its OWN `-V12` region recording of the window (`-R229,155,1270,840`, `-k`). The receipt each way: "Moved to thursday — added #week/thursday, removed #week/monday." / "Moved to monday — …". After every drop the settled still matched the expected state by pixel comparison (mean difference 0.000 over the page, the receipt line aside); the note ends in monday — **monday 5 · thursday 4, as found**.
+
+*How the seconds were counted (read only, on the finished files):* every frame of each recording decoded with its `pts_time` (variable rate kept — `screencapture -v` writes one frame per screen change); the hover-off move's first frame (the pointer arriving 380 pt left of the press point) maps the logged wall clock onto the movie's clock; the **release frame** is the first frame at the mapped release with a change at the drop point — the pointer's "+" badge leaving at the mouse-up, the same signature in all six (within −0.027…+0.004 s of the mapped release). From it, by the frames' own timestamps: **(a) the light gone** — the first frame without the lane's lit line and outline; **(b) the card in its new lane** — the first frame in which the source lane has one card fewer and the destination lane the moved card; **(c) the drag image gone** — the first frame without the dragged card's translucent image at the pointer. Each event frame was read by eye (tiles of the key frames: `T1b` 355/356/372/373/374, `T2b` 397/398/415/416/417, `T5b` 434/439/440/456/457/464; the others by the same band signature). "Frames" = the frames recorded from the release frame to the landing frame; "fps" = the recording's frames over its length (a variable rate — 60-Hz steps of 16.7 ms between changes; no frame is written while nothing on screen changes).
+
+**Take 2 — the data** (wall clock 23:36:38–23:38:31; the recorder started after the guards; load is the 1-minute figure just before the drop → at its after still):
+
+| Drop | Way | **Release → card in its new lane** | Frames (release → landing) | Recording fps (frames ÷ length) | Light gone | Drag image gone | Load |
+|---|---|---|---|---|---|---|---|
+| T1b | monday → thursday | **0.534 s** | 19 (frame 355 → 374) | 39.9 (479 ÷ 12.01 s) | 0.059 s | 0.359 s | 3.23 → 2.81 |
+| T2b | thursday → monday | **0.492 s** | 20 (397 → 417) | 42.2 (506 ÷ 12.01 s) | 0.050 s | 0.359 s | 2.91 → 2.77 |
+| T3b | monday → thursday | **0.550 s** | 31 (428 → 459) | 49.9 (498 ÷ 9.98 s) | 0.108 s | 0.408 s | 2.62 → 2.34 |
+| T4b | thursday → monday | **0.500 s** | 26 (388 → 414) | 42.9 (515 ÷ 12.01 s) | 0.059 s | 0.375 s | 2.34 → 2.19 |
+| T5b | monday → thursday | **0.533 s** | 30 (434 → 464) | 50.3 (479 ÷ 9.52 s) | 0.108 s | 0.417 s | 2.19 → 1.93 |
+| T6b | thursday → monday | **0.533 s** | 30 (398 → 428) | 44.0 (528 ÷ 12.01 s) | 0.092 s | 0.408 s | 1.93 → 2.03 |
+
+*Seen in every take-2 drop (not judged):* the light goes within 0.05–0.11 s; the drag image stays over the hovered card until 0.36–0.42 s; then NO frame is written for 0.13–0.18 s (nothing on screen changes); then the card stands in its new lane in one frame (0.49–0.55 s). After that the moved card's tag chips recolour and the receipt fades in (the last change 0.72–0.80 s after the release). T3b's and T5b's files are shorter than their 12-s limit (9.98 s, 9.52 s) and still hold 1.2 s and 0.8 s after their releases.
+
+*The raw lines, take 2* (`tdrag.zsh`; the release epoch printed rounded, so the release is the `now` line printed just before the mouse-up):
+
+| Drop | Recorder launch | Hover-off epoch | Press | Arrived | Release |
+|---|---|---|---|---|---|
+| T1b | 23:36:38.058 | 1797230198.9517 | 23:36:41.405 | 23:36:45.658 | 23:36:46.883 |
+| T2b | 23:36:59.758 | 1797230220.6489 | 23:37:03.102 | 23:37:08.338 | 23:37:09.560 |
+| T3b | 23:37:19.672 | 1797230240.5700 | 23:37:23.009 | 23:37:27.262 | 23:37:28.480 |
+| T4b | 23:37:38.717 | 1797230259.6009 | 23:37:42.051 | 23:37:47.300 | 23:37:48.516 |
+| T5b | 23:37:58.699 | 1797230279.5734 | 23:38:02.010 | 23:38:06.241 | 23:38:07.452 |
+| T6b | 23:38:17.718 | 1797230298.6024 | 23:38:21.054 | 23:38:26.284 | 23:38:27.500 |
+
+**Take 1 (T1–T6, 23:33:09–23:35:22; load 5.5 → 2.8)** — kept, not the data: the recorder was started before `tdrag.zsh`'s guards (about 3 s), so the releases fell 11.04 (T1), 12.21 (T2), 11.10 (T3), 11.95 (T4), 10.95 (T5) and 11.99 s (T6) after their recorders' launches. T2's release lies AFTER its recording's end (hover-off at movie 3.275 s, the release mapped to 12.15 s, the file 10.93 s long); T4's and T6's releases sit at the very end of theirs; T1, T3 and T5 hold about a second after. T1 was scanned once: the card stands in its new lane about 0.55 s after the release (frame-counted by the same bands; the 12-s file ends 1.1 s after the release). Raw lines: recorder launch · hover · press · release — T1 23:33:09.818 · :12.984 · :15.412 · :20.861; T2 23:33:39.034 · :42.367 · :44.811 · :51.244; T3 23:34:07.692 · :10.878 · :13.325 · :18.793; T4 23:34:27.971 · :31.000 · :33.422 · :39.924; T5 23:34:48.973 · :52.026 · :54.447 · :59.921; T6 23:35:10.033 · :13.148 · :15.539 · :22.019.
+
+**Files:** `T-before-w0.png`; take 1 `T1.mov` … `T6.mov`, `T<n>-after.png`, `T<n>-settled-w0.png`; take 2 `T1b.mov` … `T6b.mov`, `T<n>b-after.png`, `T<n>b-settled-w0.png`. TIMINGS-DONE was sent at 23:38:33 (T6b's recording had ended); the coordinator's lift came at 23:40.
+
+### RW8 — the payload, two windows (from 23:39:25)
+
+*Dressing:* ⌘K "Shared name" ⏎ in the main window (23:39:25.5); File ▸ New Window through System Events (23:39:33.4) — window 2 (id 206717) on the Bookcase; the two windows set side by side through System Events (23:39:43.9): window 1 (the main, id 206630) at 0,33 and window 2 at 864,33, each 864 × 1084; window 2: ⌘K "E sink one." ⏎ (23:39:54.6) — the existing note in Write (it landed with the find bar open on "E sink one"). Proof: `RW8-windows.png`. Every drag in `MULTIWIN=1` mode (each point proven inside one of the pid's windows). Region stills cover both windows (0,33,1728,1084).
+
+| Row | Files | Gesture (screen points) | Times | Load |
+|---|---|---|---|---|
+| RW8a (a card on the sidebar) | `RW8a-held` · `RW8a-after` · `RW8a-library` | window 1's walk chapter 1st card 620,262 (hover off to 240,262) → held over window 1's sidebar between "Archived" and "Open", 113,384 → dropped there; then window 1's sidebar "Library" (64,269). `RW8a-library`: Notes' top row "F one." edited 8:43 PM — no new note | press 23:40:12.0 · held 23:40:18.4 · release 23:40:18.5 · Library 23:40:26.2 · dragloop 0 | 15.9 |
+| *seen between RW8a and RW8b* | `RW8-w2-reads-takes.png` (= `RW8b-before.png`) | window 2's mode row reads **Takes** (it read Write at 23:39:54); the acts between: RW8a's drag in window 1 and the Library click. Window 2 put back in Write by its sidebar "Write" (900,438; 23:40:47.2) — `RW8b-before2.png` | — | — |
+| RW8b (a card into Write's text) | `RW8b-held` · `RW8b-after` · `RW8b-settled` | window 1's walk chapter 1st card 620,262 → held over window 2's Write text mid-word in "E sink one." 1161,208 → dropped. `RW8b-settled`: the text "E sink one." / "E sink two.", "edited today 5:37 PM" — unchanged; nothing to undo | press 23:40:59.1 · held 23:41:05.9 · release 23:41:05.9 · dragloop 0 | 31.5 |
+| RW8c (a Lenses ⠿ over a card) | `RW8c-before-lenses` · `RW8c-held` · `RW8c-after` · `RW8c-settled` | window 2's sidebar "Lenses" (905,530; 23:41:21.5): "Chosen (the note)" column, block 1's ⠿ at 1110,305. The ⠿ (hover off to 1300,305) → held over window 1's walk chapter 1st card 620,262 → released there. The held still: the plain arrow pointer over the card, no drag image, no badge, nothing lit; window 2 reads **Takes** again in the held and settled stills | press 23:41:33.0 · held 23:41:38.8 · release 23:41:39.2 · dragloop 0 | 30.9 |
+| RW8c2 (a retake: did a drag begin?) | `RW8c2-before-lenses` · `RW8c2-held-sidebar` · `RW8c2-held-card` · `RW8c2-after` · `RW8c2-settled` | window 2 back in Lenses (905,530; 23:42:10.2; identical to `RW8c-before-lenses` by pixels); the ⠿ 1110,305 → held over window 1's SIDEBAR 113,384 (a plain-text drag there shows the import's "+") → held over the card 620,262 → released on the card. The sidebar still: the plain arrow, no badge, no image; the card still: as RW8c | press 23:42:17.3 · sidebar 23:42:27.5 · card 23:42:33.3 · release 23:42:33.5 · dragloop 0 | 30.7 |
+| Window 2 closed | — | window 2's close button through System Events (23:42:48.1); window 1 set back to 229,155, 1270 × 840 (23:42:56.1); `pidwin`: one window | — | — |
+| RW8d (an in-book move, A1) | `RW8d-before-w0` · `RW8d-held` · `RW8d-after` · `RW8d-settled-w0` · `RW8d-putback-held` · `RW8d-putback-after` · `RW8d-putback-settled-w0` | "Shared name" at its top: garden's 2nd card **note A** 1081,633 (hover off to 701,633) → dropped on garden's 4th card (note E) 1081,781: garden B · D · A · E · C. Put back: note A 1081,721 → dropped on note D 1081,645: as before by pixels | press 23:43:13.6 · release 23:43:18.8 · put-back press 23:43:34.9 · release 23:43:40.1 · dragloops 0 | 39.5 · 45.5 |
+| RW8e (a List row drop in "this week", W4) | `RW8e-before-w0` · `RW8e-held` · `RW8e-after` · `RW8e-settled-w0` · `RW8e-undone` | ⌘K "this week" ⏎ (23:43:54.9), the mode row's "List" (530,267). monday's 2nd row (2026-12-13) 760,325 (hover off to 1100,280) → held over tuesday's 2nd row 760,767 → dropped. `RW8e-held`: tuesday's heading line lit and tuesday's rows outlined, the dragged row's image with "+". **`RW8e-after` (0.98 s after the release) shows the List unchanged; `RW8e-settled-w0` (about 2.1 s after) shows the move** — monday 4, tuesday 7, the receipt "Moved to tuesday — added #week/tuesday, removed #week/monday." Put back: ⌥⌘Z through `keys.sh` (23:44:50.8) → "Undid: Move to Lane", the List as before by pixels | press 23:44:20.6 · held 23:44:26.6 · release 23:44:26.7 · dragloop 0 | 54.5 |
+
+### RW7 — "this week" ▸ Outline
+
+The mode row's "Outline" (491,267; 23:45:00.9): at its top, every card closed (`RW7-before-w0`). Monday's cards at x 1060, y 387 · 447 · 507 · 567 · 627; thursday's heading 703, its cards 767 · 841; navigator rows at x 520: monday's 343 · 367 · 393 · 417 · 443, thursday's 517 · 543 · 567 · 593.
+
+| Row | Files | Gesture (screen points) | Times | Load |
+|---|---|---|---|---|
+| C1 + C2 (the page) | `RW7-C1-held` · `RW7-C2-held` · `RW7-C2-after` · `RW7-C2-settled-w0` | monday's 2nd card 1060,447 (hover off to 680,447) → held over thursday's 2nd card 1060,841 → held over monday's 4th card 1060,567 → DROPPED there. The settled still: nothing moved (pixels), and the offer toast "Turn into a book to arrange by hand? · Bind into a Book… · ✕" — never clicked; it faded | press 23:45:21.9 · C1 23:45:27.2 · C2 23:45:31.3 · release 23:45:31.6 · dragloop 0 | 64.3 · 61.9 |
+| C4 (the navigator) | `RW7-C4-held` · `RW7-C4-own-held` · `RW7-C4-after` · `RW7-C4-settled-w0` | monday's 2nd row 520,343 (hover off to 640,343) → held over thursday's 2nd row 520,543 → held over monday's 4th row 520,393 → released over the page gutter 695,600. As before | press 23:45:50.4 · C4 23:45:56.7 · own 23:46:01.0 · release 23:46:05.3 · dragloop 0 | 62.7 · 64.2 |
+
+### RW11 — a gathering with no lanes
+
+*Dressing (one new gathering, left as made):* the sidebar's Bookcase (300,342); "+ New Book" (1438,244) → the New Book sheet (its own window) → "Create Gathering…" (835,627) → the Create Gathering sheet, its Name field focused → `keys.sh` "RW11 no lanes" → "+ tag" (658,581) → the picker → "week/monday" typed: ONE row, the existing `#week/monday` (no "New tag" row) → ⏎ → the rule "#week/monday"; no lane control shows with one tag (lanes off) — `RW11-dressing-sheet.png` → Create (1064,695; 23:47:09.5). ⌘K "RW11 no lanes" ⏎: five notes, no lanes, "Created ↑" (`RW11-before-w0`). Cards at x 1060, y 347 · 407 · 467 · 527 · 587; navigator rows at x 520, y 309 · 335 · 361 · 385 · 411.
+
+| Row | Files | Gesture (screen points) | Times | Load |
+|---|---|---|---|---|
+| RW11 | `RW11-held-card` · `RW11-held-nav` · `RW11-drop-held` · `RW11-after` · `RW11-settled-w0` | the 1st card 1060,347 (hover off to 680,347) → held over the 3rd card 1060,467 → held over the navigator's 4th row 520,385 → held over the 4th card 1060,527 → dropped there. `RW11-after`: the toast "Turn into a book to arrange by hand? · Bind into a Book… · ✕"; the settled still: nothing moved (pixels) | press 23:47:36.1 · card 23:47:40.9 · nav 23:47:46.9 · drop 23:47:53.3 · release 23:47:53.4 · dragloop 0 | 46.4 · 45.1 · 42.7 |
+
+### The K4 retry
+
+From the RW11 page (no editor in front): ⌘, through `keys.sh` (23:48:06.9) → the Settings window (id 206834, 760,250, 748 × 552); 3 s for it to settle; **`words-guard` ONCE at 23:48:09.965: `withheld (the pid stopped answering mid-scan — AXError -25200)`, exit 1.** No Settings still was taken; Settings closed with ⌘W through `keys.sh` (23:48:14.7); `pidwin`: the main window alone. **K4 and K4t NOT captured** (the VX-1333 fault again, on this build).
+
+### G1c — the Open list's drag with a 0.7-s post-press hold
+
+`G1c-before-w0` (the RW11 page; the sidebar's "this note" panel pushes the Open list down): Open rows at x 289 — walk note one 726 · ideasevening 750 · VX-982 walk 774 · 2026-12-01 798 (24 pt apart here).
+
+| Row | Files | Gesture (screen points) | Times | Load |
+|---|---|---|---|---|
+| G1c | `G1c-before-w0` · `G1c-held` · `G1c-after` · `G1c-settled-w0` | the 1st Open row "walk note one" 289,726 (hover off to 500,726 and back over 0.4 s, 1 s at rest) → pressed, **held 0.7 s with no movement** (`PREHOLD=700`) → 4 and 8 pt, then steps to the 3rd row's lower half 289,780 → held → released there. `G1c-held`: the row's chip "walk note one" at the pointer over the 3rd row. `G1c-settled-w0`: **the list as found — nothing moved a third time** (walk note one · ideasevening · VX-982 walk · 2026-12-01 · note C · 2026-12-05) | press 23:48:40.2 · held 23:48:45.6 · release 23:48:46.0 · dragloop 0 | 51.2 |
+
+### WINDOW 2 — WHAT WAS MADE OR CHANGED IN THE DEV STORE
+
+- **"this week":** one note (monday's 2026-12-13, 2nd) moved monday ⇄ thursday twelve times through the lane-move road (take 1 and take 2, six each); it ends in monday wearing `week/monday`, monday 5 · thursday 4 as found. RW8e's move undone by ⌥⌘Z. Its stored order (created ↑) untouched.
+- **"Shared name":** RW8d's move put back by a drag — garden B · A · D · E · C, as found.
+- **One new gathering, "RW11 no lanes"** (rule `#week/monday`, no lanes, five notes) — **left as made**.
+- **"E sink one.":** opened in window 2; its text unchanged (RW8b inserted nothing).
+- **Windows:** a second window made and closed; the main window set back to 229,155, 1270 × 840.
+- Nothing minted (RW8a and RW8c/RW8c2 left the Library's notes as found). The voice Study and the appearance dark throughout.
+
+### WINDOW 2 — THE DEBUG DEFAULTS
+
+After the quit, diffed by key name against `~/.variorum/dec11-debug-defaults-pre-vx1232-walk4b.plist`: **1395 keys before, 1397 after. Added, and DELETED at 23:49 (the app not running):** `currentBlock.<id>` and `postMode.<id>` (one note id). Re-diffed: 1395 = 1395, none added, none removed. **Changed, left as they are:** `IdleCommitSweepMark.Variorum-dev` · `variorum.backup.log` · `variorum.calmAsks.passphrase.<id>.launches`.
+
+### THE CAPTURES (both windows)
+
+All under the ignored `App/Variorum/DerivedData/vx1232-b4f-screens/` (238 files, 213 MB; none added to git): window 1's as listed above; window 2's `W2-launch-w0.png`, `T*`, `RW8*`, `RW7*`, `RW11*`, `G1c*`. Navigation stills, the frame decodes and the key-frame tiles stayed in the session scratch.
 
 ## GIT
 
