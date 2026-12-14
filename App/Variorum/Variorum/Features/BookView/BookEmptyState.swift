@@ -83,6 +83,11 @@ struct BookEmptyStateLine: View {
     var lines: Int = 1
     /// Which face draws it, for the DEBUG oracle's key.
     var face: String = ""
+    #if DEBUG
+    /// This line's own mark in the oracle: a record belongs to the line that
+    /// wrote it, so a line leaving never clears another line's.
+    @State private var probeOwner = UUID()
+    #endif
 
     var body: some View {
         let dead = BookEmptyStateCopy.isDeadGathering(structure.reading, structure.standing)
@@ -93,14 +98,14 @@ struct BookEmptyStateLine: View {
                 .fixedSize(horizontal: false, vertical: true)
                 #if DEBUG
                 .onGeometryChange(for: CGSize.self) { $0.size } action: { shown in
-                    BookEmptyStateProbe.record(key, words: line, shown: shown)
+                    BookEmptyStateProbe.record(key, owner: probeOwner, words: line, shown: shown)
                 }
                 // The same words with no line limit at the same width: a taller
                 // twin means the drawn line is cut off.
                 .background {
                     words.lineLimit(nil).fixedSize(horizontal: false, vertical: true).hidden()
                         .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { whole in
-                            BookEmptyStateProbe.record(key, whole: whole)
+                            BookEmptyStateProbe.record(key, owner: probeOwner, whole: whole)
                         }
                 }
                 #endif
@@ -117,8 +122,12 @@ struct BookEmptyStateLine: View {
         .allowsHitTesting(dead)
         .bookStateConfirms(structure.stateDoors)
         #if DEBUG
-        // The oracle holds a line only while it is on screen.
-        .onDisappear { BookEmptyStateProbe.release(key) }
+        // The oracle holds a line only while it is on screen, and a line
+        // leaving clears only its own record: when one draw site's line
+        // replaces another's under the same key (the Outline's two sites as
+        // the page's reading lands), the new line records BEFORE the old
+        // line's onDisappear runs.
+        .onDisappear { BookEmptyStateProbe.release(key, owner: probeOwner) }
         #endif
     }
 
@@ -140,7 +149,8 @@ struct BookEmptyStateLine: View {
 /// **What the empty state drew, as a test oracle**: its words, the size the
 /// words were drawn at, and the height the same words need with no line limit
 /// at that width — a cut-off line draws shorter than its whole. Keyed by book
-/// and face. DEBUG only.
+/// and face; each record is one line's (`owner`, the line's own mark). DEBUG
+/// only.
 enum BookEmptyStateProbe {
     struct Drawn: Equatable {
         var words = ""
@@ -149,20 +159,36 @@ enum BookEmptyStateProbe {
     }
 
     static var drawn: [String: Drawn] = [:]
+    /// Which line wrote each record.
+    private static var owners: [String: UUID] = [:]
 
     static func key(_ readingID: String, face: String) -> String { readingID + "|" + face }
 
-    static func record(_ key: String, words: String, shown: CGSize) {
+    static func record(_ key: String, owner: UUID, words: String, shown: CGSize) {
+        claim(key, by: owner)
         drawn[key, default: Drawn()].words = words
         drawn[key, default: Drawn()].shown = shown
     }
 
-    static func record(_ key: String, whole: CGFloat) {
+    static func record(_ key: String, owner: UUID, whole: CGFloat) {
+        claim(key, by: owner)
         drawn[key, default: Drawn()].whole = whole
     }
 
-    static func release(_ key: String) {
+    /// Clears the record only if `owner`'s line wrote it; a line drawn since
+    /// under the same key keeps its own.
+    static func release(_ key: String, owner: UUID) {
+        guard owners[key] == owner else { return }
         drawn[key] = nil
+        owners[key] = nil
+    }
+
+    /// A line writing under a key another line wrote starts the record fresh,
+    /// so no field of the other line's is left in it.
+    private static func claim(_ key: String, by owner: UUID) {
+        guard owners[key] != owner else { return }
+        owners[key] = owner
+        drawn[key] = Drawn()
     }
 }
 #endif

@@ -165,6 +165,39 @@ struct DeadGatheringFacesTests {
         #endif
     }
 
+    /// **The oracle's record is the line's that wrote it.** The Outline draws
+    /// its empty line from two sites under one key, and when the page's
+    /// reading lands the in-flow line records BEFORE the overlay's line leaves
+    /// (a SwiftUI order, measured): the leaving line must not clear the drawn
+    /// line's record, and the drawn line's record holds nothing of the other's.
+    /// Pure over the probe, no view. RED ON OLD: the release cleared whatever
+    /// the key held, so the sentence pins above read nil.
+    @Test func aLineLeavingKeepsTheRecordAnotherLineWrote() {
+        #if DEBUG
+        let key = BookEmptyStateProbe.key("oracle-\(UUID().uuidString)", face: "outline")
+        defer { BookEmptyStateProbe.drawn[key] = nil }
+        let overlay = UUID()
+        let inFlow = UUID()
+        BookEmptyStateProbe.record(
+            key, owner: overlay, words: "This book has no notes yet.", shown: CGSize(width: 108, height: 32))
+        BookEmptyStateProbe.record(key, owner: overlay, whole: 32)
+
+        BookEmptyStateProbe.record(
+            key, owner: inFlow, words: "the in-flow sentence", shown: CGSize(width: 525, height: 16))
+        #expect(BookEmptyStateProbe.drawn[key]?.whole == 0,
+                "the new line's record starts fresh: the other line's whole is not in it")
+        BookEmptyStateProbe.record(key, owner: inFlow, whole: 16)
+
+        BookEmptyStateProbe.release(key, owner: overlay)
+        #expect(BookEmptyStateProbe.drawn[key]
+                    == .init(words: "the in-flow sentence", shown: CGSize(width: 525, height: 16), whole: 16),
+                "the overlay's line leaving keeps the in-flow line's record")
+
+        BookEmptyStateProbe.release(key, owner: inFlow)
+        #expect(BookEmptyStateProbe.drawn[key] == nil, "the drawn line leaving clears its own record")
+        #endif
+    }
+
     // MARK: - The page leaves when its book is gone, whatever the road
 
     /// A LIVE gathering on `walk` with a note it shows, its page standing in a
