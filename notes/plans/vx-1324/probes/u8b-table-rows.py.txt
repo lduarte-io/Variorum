@@ -1,0 +1,50 @@
+# u8b-table-rows.py — from one `vmmap -forkCorpse -interleaved -noCoalesce` listing, the rows from the graph
+# table's base while they touch, each with its offset from the base, its size, type, protection, share mode and
+# detail; then where the run of touching rows that vmmap names after the first row's zone ends, and the end of a
+# touching reserved row right after it, if one follows. Reads one file; writes only to standard output.
+import re
+import sys
+
+listing, base_text = sys.argv[1], sys.argv[2]
+base = int(base_text, 16)
+row = re.compile(r'^(?:--->)?\s*(?P<kind>\S.*?)\s+(?P<s>[0-9a-f]+)-(?P<e>[0-9a-f]+)\s+\[(?P<sizes>[^\]]*)\]'
+                 r'\s+(?P<prot>\S+)\s+SM=(?P<sm>\S+)\s*(?P<rest>.*)$')
+rows = []
+with open(listing, encoding='utf-8', errors='replace') as f:
+    for text in f:
+        m = row.match(text.rstrip('\n'))
+        if m:
+            rows.append((int(m['s'], 16), int(m['e'], 16), m['kind'].strip(), ' '.join(m['sizes'].split()),
+                         m['prot'], m['sm'], m['rest'].strip()))
+rows.sort()
+mib = lambda n: n / 1048576
+first = next((k for k, r in enumerate(rows) if r[0] <= base < r[1]), None)
+if first is None:
+    print(f'no row holds the base {base_text} ({len(rows)} rows read)')
+    sys.exit(0)
+if rows[first][0] != base:
+    print(f'the row holding the base begins at {rows[first][0]:#x}, not at the base')
+end, zone, run_rows, run_end, reserved_end, in_run = rows[first][0], None, 0, None, None, True
+for k, (s, e, kind, sizes, prot, sm, rest) in enumerate(rows[first:]):
+    touching = s == end
+    named = re.search(r'AttributeGraph_0x[0-9a-f]+', rest)
+    name = named.group(0) if named else None
+    if k == 0:
+        zone = name
+    flag = 'touches' if touching else ('GAP' if s > end else 'OVERLAP')
+    print(f'{flag:8} +{mib(s - base):9.2f} .. +{mib(e - base):9.2f} MiB  {mib(e - s):9.2f} MiB  '
+          f'{kind[:30]:30} {prot:8} SM={sm:4} [{sizes}]  {rest[:60]}')
+    if not touching:
+        break
+    if in_run and name is not None and name == zone:
+        run_rows, run_end = run_rows + 1, e
+    elif in_run:
+        in_run = False
+        if 'reserved' in kind:
+            reserved_end = e
+    end = e
+    if e - base > (1 << 30) or k >= 40:
+        break
+print(f'zone {zone}: {run_rows} touching row(s) from the base named after it, ending at '
+      + (f'+{mib(run_end - base):.2f} MiB' if run_end else 'nothing')
+      + (f'; a touching reserved row right after them ends at +{mib(reserved_end - base):.2f} MiB' if reserved_end else ''))

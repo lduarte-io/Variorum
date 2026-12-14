@@ -1,0 +1,111 @@
+#!/bin/zsh
+# u8b-leg.zsh — VX-1363's alarm checked against a corpse read: ONE leg per invocation on the fourth pin's
+# products, through Tools/hosted-run --targeted with no claim. It answers each "U8PROBE HOLD-NOW pid=… tag=…
+# base=… go=…" line of the leg's console log as unit 8's runner does — it refuses a pid whose executable is not
+# these products' Variorum (then only the go-file); otherwise vmmap -forkCorpse -summary, vmmap -forkCorpse at
+# the base, and heap --forkCorpse — and adds one read, the whole map in address order with no coalescing, from
+# which u8b-table-rows.py (beside this script) prints the rows from the table's base. Then the go-file. It never
+# claims or releases the stage, never posts an event, never captures the display and never signals a process
+# (kill -0 sends nothing).
+#
+#   usage: zsh u8b-leg.zsh <pin-root> <LEG>        LEG: A1 A2 A3
+#   start: perl -MPOSIX -e 'exit 0 if fork; POSIX::setsid(); exec @ARGV' zsh <copy>/u8b-leg.zsh <pin-root> <LEG>
+#   poll:  [[ -f <pin-root>/App/Variorum/DerivedData/vx1324-u8/u8w/<LEG>.done ]]
+
+set -u
+REPO=${1:?pin root}
+LEG=${2:?leg}
+HERE=${0:A:h}
+AV=$REPO/App/Variorum
+P=$AV/DerivedData/vx1324-u8
+E=$P/u8w
+W=$E/$LEG
+APPEXE=$P/Build/Products/Debug/Variorum.app/Contents/MacOS/Variorum
+mkdir -p $E
+DONE=$E/$LEG.done
+LOG=$E/$LEG.runner.log
+rm -f $DONE
+now() { perl -MTime::HiRes=time -e 'printf "%.3f", time' }
+say() { print -r -- "$(date '+%H:%M:%S') $*" >> $LOG }
+finish() { say "DONE ($1)"; touch $DONE; exit $1 }
+
+X=( $P/Build/Products/*.xctestrun(N) )
+(( ${#X} == 1 )) || { say "REFUSED: expected one .xctestrun under $P/Build/Products, found ${#X}"; finish 2 }
+[[ -e $W ]] && { say "REFUSED: $W already holds a run"; finish 2 }
+[[ -x $APPEXE ]] || { say "REFUSED: no host at $APPEXE"; finish 2 }
+[[ -f $HERE/u8b-table-rows.py ]] || { say "REFUSED: no u8b-table-rows.py beside this script"; finish 2 }
+
+case $LEG in
+  A1) types=(ZZZVX1324U8EndProbe GraphTableAlarmTests); n=2 ;;
+  A2) types=(BookOutlineCostTests ZZZVX1324U8EndProbe GraphTableAlarmTests); n=5 ;;
+  A3) types=(ZZVX1324U8OutlineRigProbe ZZZVX1324U8EndProbe GraphTableAlarmTests); n=12 ;;
+  *)  say "REFUSED: unknown leg $LEG"; finish 2 ;;
+esac
+only=()
+for t in $types; do only+=(-only-testing:VariorumTests/$t); done
+
+cd $AV || finish 2
+cmd=(xcodebuild test-without-building -xctestrun $X[1] -destination 'platform=macOS' $only)
+say "LEG $LEG start; types(${#types}): ${types[*]}; expect >= $n; knobs: TEST_RUNNER_VX1324_U8=1"
+say "uptime: $(uptime)"
+env TEST_RUNNER_VX1324_U8=1 $REPO/Tools/hosted-run --targeted --evidence $W --expect-at-least $n \
+  --note "VX-1363 the alarm against a corpse read, leg $LEG" \
+  -- $cmd \
+  > $E/$LEG.hosted-run.out 2>&1 &
+HR=$!
+
+typeset -A handled
+answer() {
+  local line=$1 tag pid base go exe t0 t1 t2 t3 t4
+  tag=${${line#*tag=}%% *}
+  (( ${+handled[$tag]} )) && return
+  handled[$tag]=1
+  pid=${${line#*pid=}%% *}; base=${${line#*base=}%% *}; go=${line#*go=}
+  exe=$(ps -o comm= -p $pid 2>/dev/null)
+  [[ $exe == $APPEXE ]] || exe=${$(ps -o command= -p $pid 2>/dev/null)%% *}
+  if [[ $exe != $APPEXE ]]; then
+    say "HOLD $tag: pid $pid runs '$exe', not this leg's host — no read, go-file only"
+    touch $go; return
+  fi
+  t0=$(now)
+  vmmap -forkCorpse -summary $pid > $W/hold-$tag-vmmap-summary.txt 2>&1
+  t1=$(now)
+  vmmap -forkCorpse $pid $base > $W/hold-$tag-vmmap-at-base.txt 2>&1
+  t2=$(now)
+  vmmap -forkCorpse -interleaved -noCoalesce $pid > $W/hold-$tag-vmmap-map.txt 2>&1
+  t3=$(now)
+  heap --forkCorpse $pid > $W/hold-$tag-heap.txt 2>&1
+  t4=$(now)
+  touch $go
+  say "HOLD $tag pid=$pid base=$base: vmmap summary $t0–$t1, at base $t1–$t2, whole map $t2–$t3, heap $t3–$t4"
+  python3 -I $HERE/u8b-table-rows.py $W/hold-$tag-vmmap-map.txt $base > $W/hold-$tag-table-rows.txt 2>&1
+  LC_ALL=C grep -a -E 'Hosting|BookView|BookViewModel|AppSession' $W/hold-$tag-heap.txt | head -40 > $W/hold-$tag-heap-extract.txt
+  { print -r -- "-- $tag: AttributeGraph rows of vmmap -forkCorpse -summary"
+    LC_ALL=C grep -a 'AttributeGraph' $W/hold-$tag-vmmap-summary.txt
+    print -r -- "-- $tag: the map's rows from the table's base"
+    cat $W/hold-$tag-table-rows.txt } >> $LOG
+}
+
+while :; do
+  if [[ -f $W/console.log ]]; then
+    for line in ${(f)"$(LC_ALL=C grep -a -o 'U8PROBE HOLD-NOW pid=[0-9]* tag=[A-Za-z0-9._-]* base=0x[0-9a-f]* go=[^ ]*' $W/console.log 2>/dev/null)"}; do
+      [[ -n $line ]] && answer $line
+    done
+  fi
+  [[ -f $W/result.txt ]] && break
+  if ! kill -0 $HR 2>/dev/null; then
+    sleep 1
+    [[ -f $W/result.txt ]] || say "hosted-run ended without its result file"
+    break
+  fi
+  sleep 0.5
+done
+wait $HR
+rc=$?
+say "LEG $LEG hosted-run exit $rc"
+say "the run's line: $(LC_ALL=C grep -a 'Test run with' $W/console.log 2>/dev/null | tail -1)"
+say "the end probe at the hold: $(LC_ALL=C grep -a -o 'CENSUS\[end\] t=.*' $W/console.log 2>/dev/null | head -1)"
+say "the end probe after it: $(LC_ALL=C grep -a -o 'CENSUS\[end\.afterHold\] t=.*' $W/console.log 2>/dev/null | head -1)"
+say "the alarm's line: $(LC_ALL=C grep -a -o 'graph table: .*' $W/console.log 2>/dev/null | tail -1)"
+say "uptime: $(uptime)"
+finish $rc

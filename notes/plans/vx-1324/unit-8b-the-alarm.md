@@ -14,11 +14,22 @@ Every claim carries one mark: **MEASURED** (a number or line on record, with whe
 | 1 | The file: `App/Variorum/VariorumTests/zzzAAGraphTableAlarmTests.swift` | **WRITTEN, NOT COMPILED — `b1ebb8051`, pushed.** The coverage scan's own blanking, replicated in a throwaway script: braces balance, no `NSWindow(`/`NSPanel(` in code, no string residue (TRACED) |
 | 2 | Its name and its place in both orders | DONE — shown below (MEASURED by sorting the target's 885 files plus this one) |
 | 3 | The walk's bounding rule | DECIDED (below); a READING until the corpse check (piece 7) |
-| 4 | The two WINDOW PLANs | WRITTEN (below), with the check runner's and the row reader's texts |
-| 5 | The build from scratch in the worktree (`DerivedData/vx1363`) and its log read for warnings in the file | NOT STARTED — waits for the lift and the orchestrator's word (no build of any kind in the first turn) |
+| 4 | The two WINDOW PLANs | WRITTEN (below); the check runner and the row reader kept as `probes/u8b-leg.zsh.txt` and `probes/u8b-table-rows.py.txt` |
+| 5 | The build from scratch in the worktree (`DerivedData/vx1363`) and its log read for warnings in the file | IN-PROGRESS — started 04:54:23 after the lift (04:53, the QUIET flag checked absent immediately before), its own session, log `DerivedData/vx1363-build.log` |
 | 6 | Leg G (window 1) | NOT STARTED — a GO |
-| 7 | The line against the outside read in the fourth pin (window 2: legs A1, A2; A3 only if pages are being kept) | NOT STARTED — a GO, and no overlap with a rig read on the pin's products |
+| 7 | The line against the outside read in the fourth pin (window 2: legs A1, A2; A3 does not run tonight — the machine lets pages go) | NOT STARTED — the pin build follows the worktree's build; the orchestrator runs no rig read while the pin is mine and is told when it is given back |
 | 8 | The final comment pass over the one file; a commit carrying the result lines; READY/DONE | NOT STARTED |
+
+## THE ORCHESTRATOR'S RULINGS ON THIS RECORD (relayed at the lift, 04:53)
+
+1. No rig read runs while my pin build or my pin legs are in flight; I say when the fourth pin is mine and when I give it back.
+2. The entry count, the base and the OS version stay in the line; MiB throughout is right.
+3. In use counts compressed pages too: accepted, with its reason in the file's doc.
+4. The pin's products keeping this suite afterwards is fine: no restoring build.
+5. The check runner and the row reader move to `probes/u8b-leg.zsh.txt` and `probes/u8b-table-rows.py.txt`, committed by path with this record — DONE.
+6. "About 15–25%" in the comment: accepted.
+
+**The machine's state, RELAYED:** the other effort's whole-Mac gate ran whole in front, no crash ("7,105 tests in 2,890.846 seconds"; a table read ten minutes in, 10.3 MB allocated in a 64 MiB region), and the rig read just before and just after it freed every mount. So the legs' in-use predictions are the let-go figures, and A3 (the kept state) does not run tonight.
 
 ## PIECE 1 — THE FILE (WRITTEN, NOT COMPILED; `b1ebb8051`)
 
@@ -88,7 +99,7 @@ So: **the table is a run of entries, not one mapping** (1, 3, then larger ones),
 
 ### How window 2 checks it against a forked-corpse read (the comparison, written before it runs)
 
-At the end probe's HOLD (unit 8's `ZZZVX1324U8EndProbe`, which prints instrument A's census at `end` and `end.afterHold` and holds the host while the runner reads it), the check runner `u8b-leg.zsh` (text below) takes unit 8's three reads — `vmmap -forkCorpse -summary`, `vmmap -forkCorpse <pid> <base>`, `heap --forkCorpse` — and ONE more: **`vmmap -forkCorpse -interleaved -noCoalesce <pid>`**, the whole map in address order with every map entry its own row (both options read in `man vmmap`; `-forkCorpse` as unit 8 used it). `u8b-table-rows.py` (text below) then prints the rows from the base: each row's offset from the base, its size, its type, protection, share mode and detail, while the rows touch; and where the run of touching rows that vmmap names after the table's zone (`AttributeGraph_0x…`) ends. Then this file's line prints in the same host, seconds later, with nothing mounting between. **The line is trusted for that host only if all four hold:**
+At the end probe's HOLD (unit 8's `ZZZVX1324U8EndProbe`, which prints instrument A's census at `end` and `end.afterHold` and holds the host while the runner reads it), the check runner `u8b-leg.zsh` (`probes/u8b-leg.zsh.txt`) takes unit 8's three reads — `vmmap -forkCorpse -summary`, `vmmap -forkCorpse <pid> <base>`, `heap --forkCorpse` — and ONE more: **`vmmap -forkCorpse -interleaved -noCoalesce <pid>`**, the whole map in address order with every map entry its own row (both options read in `man vmmap`; `-forkCorpse` as unit 8 used it). `u8b-table-rows.py` (`probes/u8b-table-rows.py.txt`) then prints the rows from the base: each row's offset from the base, its size, its type, protection, share mode and detail, while the rows touch; and where the run of touching rows that vmmap names after the table's zone (`AttributeGraph_0x…`) ends. Then this file's line prints in the same host, seconds later, with nothing mounting between. **The line is trusted for that host only if all four hold:**
 
 | | Check | Predicted |
 |---|---|---|
@@ -135,7 +146,7 @@ perl -MPOSIX -e 'exit 0 if fork; POSIX::setsid(); exec @ARGV' ~/dev/variorum-vx-
 
 ## WINDOW PLAN 2 — the line against the outside read, in the fourth pin
 
-**(1) The tree and the products.** `~/dev/variorum-vx-1324-pin4`, detached at `1f212f43e`, `git status --porcelain` empty (MEASURED now: 0 lines), its ignored scratchpad holding unit 8's four probes (`AAAVX1324U8StartProbeTests.swift`, `ZZVX1324U8CandidatesProbeTests.swift`, `ZZVX1324U8OutlineRigProbeTests.swift`, `ZZZVX1324U8EndProbeTests.swift`) — left exactly as they are. Steps, off the stage: (a) the QUIET flag absent; (b) **no rig read on the pin's products in flight** (the orchestrator's pre-gate read uses them; my build rewrites the test bundle); (c) `git -C ~/dev/variorum-vx-1363 show b1ebb8051:App/Variorum/VariorumTests/zzzAAGraphTableAlarmTests.swift > <pin4>/App/Variorum/VariorumTests/scratchpad/zzzAAGraphTableAlarmTests.swift` (or the final commit's, if leg G led to a fix), `cmp` against the commit's blob; the porcelain still empty (the scratchpad is ignored); (d) one incremental build from the pin's `App/Variorum`: `xcodebuild build-for-testing -scheme Variorum -destination 'platform=macOS' -configuration Debug -derivedDataPath DerivedData/vx1324-u8 > DerivedData/vx1324-u8/alarm-build.log 2>&1`, in its own session, polled; "** TEST BUILD SUCCEEDED **" read, and the line's text found in the built `VariorumTests` (`strings … | grep -c 'graph table: step'`); (e) the two kept texts below written byte for byte into the session's scratch folder as `u8b-leg.zsh` and `u8b-table-rows.py`, `zsh -n` on the first and `python3 -I -m py_compile` on a copy of the second.
+**(1) The tree and the products.** `~/dev/variorum-vx-1324-pin4`, detached at `1f212f43e`, `git status --porcelain` empty (MEASURED now: 0 lines), its ignored scratchpad holding unit 8's four probes (`AAAVX1324U8StartProbeTests.swift`, `ZZVX1324U8CandidatesProbeTests.swift`, `ZZVX1324U8OutlineRigProbeTests.swift`, `ZZZVX1324U8EndProbeTests.swift`) — left exactly as they are. Steps, off the stage: (a) the QUIET flag absent; (b) **no rig read on the pin's products in flight** (the orchestrator's pre-gate read uses them; my build rewrites the test bundle); (c) `git -C ~/dev/variorum-vx-1363 show b1ebb8051:App/Variorum/VariorumTests/zzzAAGraphTableAlarmTests.swift > <pin4>/App/Variorum/VariorumTests/scratchpad/zzzAAGraphTableAlarmTests.swift` (or the final commit's, if leg G led to a fix), `cmp` against the commit's blob; the porcelain still empty (the scratchpad is ignored); (d) one incremental build from the pin's `App/Variorum`: `xcodebuild build-for-testing -scheme Variorum -destination 'platform=macOS' -configuration Debug -derivedDataPath DerivedData/vx1324-u8 > DerivedData/vx1324-u8/alarm-build.log 2>&1`, in its own session, polled; "** TEST BUILD SUCCEEDED **" read, and the line's text found in the built `VariorumTests` (`strings … | grep -c 'graph table: step'`); (e) the two kept texts `probes/u8b-leg.zsh.txt` and `probes/u8b-table-rows.py.txt` written byte for byte into the session's scratch folder as `u8b-leg.zsh` and `u8b-table-rows.py`, `zsh -n` on the first and `python3 -I -m py_compile` on a copy of the second.
 
 **(2) The legs** — each `perl -MPOSIX -e 'exit 0 if fork; POSIX::setsid(); exec @ARGV' zsh <scratch>/u8b-leg.zsh ~/dev/variorum-vx-1324-pin4 <LEG>`, polled on `<pin4>/App/Variorum/DerivedData/vx1324-u8/u8w/<LEG>.done` in calls under three minutes; knob `TEST_RUNNER_VX1324_U8=1` only (no sampler); through the pin's own `Tools/hosted-run --targeted`, no claim; evidence under `u8w/<LEG>/`.
 
@@ -153,176 +164,13 @@ perl -MPOSIX -e 'exit 0 if fork; POSIX::setsid(); exec @ARGV' ~/dev/variorum-vx-
 
 **After the legs:** the session releases (`Tools/stage release --who vx-1324`); the file is removed from the pin's scratchpad and the scratchpad listed (unit 8's four probes, as before) and the porcelain read (empty, as before); the evidence stays in `u8w/A1`, `u8w/A2` (ignored); the comparison table (i)–(iv) per leg goes into this record with the rows quoted short. **The pin's products then still carry this file's suite** (it runs only when a leg names it, and no rig or candidates leg does); one more incremental build without it is the orchestrator's call (FOR THE ORCHESTRATOR 4).
 
-### The check runner, kept text (`u8b-leg.zsh`; derived from unit 8's `u8-leg.zsh.txt` — its refusals, its HOLD answer and its rules unchanged, its legs replaced, one read added; written into the session's scratch folder at the window)
+### The check runner — kept text `probes/u8b-leg.zsh.txt` (sha256 `1265d0dc56cc…`, `zsh -n` clean)
 
-```zsh
-#!/bin/zsh
-# u8b-leg.zsh — VX-1363's alarm checked against a corpse read: ONE leg per invocation on the fourth pin's
-# products, through Tools/hosted-run --targeted with no claim. It answers each "U8PROBE HOLD-NOW pid=… tag=…
-# base=… go=…" line of the leg's console log as unit 8's runner does — it refuses a pid whose executable is not
-# these products' Variorum (then only the go-file); otherwise vmmap -forkCorpse -summary, vmmap -forkCorpse at
-# the base, and heap --forkCorpse — and adds one read, the whole map in address order with no coalescing, from
-# which u8b-table-rows.py (beside this script) prints the rows from the table's base. Then the go-file. It never
-# claims or releases the stage, never posts an event, never captures the display and never signals a process
-# (kill -0 sends nothing).
-#
-#   usage: zsh u8b-leg.zsh <pin-root> <LEG>        LEG: A1 A2 A3
-#   start: perl -MPOSIX -e 'exit 0 if fork; POSIX::setsid(); exec @ARGV' zsh <copy>/u8b-leg.zsh <pin-root> <LEG>
-#   poll:  [[ -f <pin-root>/App/Variorum/DerivedData/vx1324-u8/u8w/<LEG>.done ]]
+Derived from unit 8's `u8-leg.zsh.txt`: its refusals, its HOLD answer and its rules unchanged (it never claims or releases the stage, never posts an event, never captures the display, never signals a process); its legs replaced by A1, A2 and A3; ONE read added at each HOLD, `vmmap -forkCorpse -interleaved -noCoalesce <pid>`, then the row reader over it. Written into the session's scratch folder byte for byte at the window, beside the row reader.
 
-set -u
-REPO=${1:?pin root}
-LEG=${2:?leg}
-HERE=${0:A:h}
-AV=$REPO/App/Variorum
-P=$AV/DerivedData/vx1324-u8
-E=$P/u8w
-W=$E/$LEG
-APPEXE=$P/Build/Products/Debug/Variorum.app/Contents/MacOS/Variorum
-mkdir -p $E
-DONE=$E/$LEG.done
-LOG=$E/$LEG.runner.log
-rm -f $DONE
-now() { perl -MTime::HiRes=time -e 'printf "%.3f", time' }
-say() { print -r -- "$(date '+%H:%M:%S') $*" >> $LOG }
-finish() { say "DONE ($1)"; touch $DONE; exit $1 }
+### The row reader — kept text `probes/u8b-table-rows.py.txt` (sha256 `c77eda0724a2…`, `py_compile` clean)
 
-X=( $P/Build/Products/*.xctestrun(N) )
-(( ${#X} == 1 )) || { say "REFUSED: expected one .xctestrun under $P/Build/Products, found ${#X}"; finish 2 }
-[[ -e $W ]] && { say "REFUSED: $W already holds a run"; finish 2 }
-[[ -x $APPEXE ]] || { say "REFUSED: no host at $APPEXE"; finish 2 }
-[[ -f $HERE/u8b-table-rows.py ]] || { say "REFUSED: no u8b-table-rows.py beside this script"; finish 2 }
-
-case $LEG in
-  A1) types=(ZZZVX1324U8EndProbe GraphTableAlarmTests); n=2 ;;
-  A2) types=(BookOutlineCostTests ZZZVX1324U8EndProbe GraphTableAlarmTests); n=5 ;;
-  A3) types=(ZZVX1324U8OutlineRigProbe ZZZVX1324U8EndProbe GraphTableAlarmTests); n=12 ;;
-  *)  say "REFUSED: unknown leg $LEG"; finish 2 ;;
-esac
-only=()
-for t in $types; do only+=(-only-testing:VariorumTests/$t); done
-
-cd $AV || finish 2
-cmd=(xcodebuild test-without-building -xctestrun $X[1] -destination 'platform=macOS' $only)
-say "LEG $LEG start; types(${#types}): ${types[*]}; expect >= $n; knobs: TEST_RUNNER_VX1324_U8=1"
-say "uptime: $(uptime)"
-env TEST_RUNNER_VX1324_U8=1 $REPO/Tools/hosted-run --targeted --evidence $W --expect-at-least $n \
-  --note "VX-1363 the alarm against a corpse read, leg $LEG" \
-  -- $cmd \
-  > $E/$LEG.hosted-run.out 2>&1 &
-HR=$!
-
-typeset -A handled
-answer() {
-  local line=$1 tag pid base go exe t0 t1 t2 t3 t4
-  tag=${${line#*tag=}%% *}
-  (( ${+handled[$tag]} )) && return
-  handled[$tag]=1
-  pid=${${line#*pid=}%% *}; base=${${line#*base=}%% *}; go=${line#*go=}
-  exe=$(ps -o comm= -p $pid 2>/dev/null)
-  [[ $exe == $APPEXE ]] || exe=${$(ps -o command= -p $pid 2>/dev/null)%% *}
-  if [[ $exe != $APPEXE ]]; then
-    say "HOLD $tag: pid $pid runs '$exe', not this leg's host — no read, go-file only"
-    touch $go; return
-  fi
-  t0=$(now)
-  vmmap -forkCorpse -summary $pid > $W/hold-$tag-vmmap-summary.txt 2>&1
-  t1=$(now)
-  vmmap -forkCorpse $pid $base > $W/hold-$tag-vmmap-at-base.txt 2>&1
-  t2=$(now)
-  vmmap -forkCorpse -interleaved -noCoalesce $pid > $W/hold-$tag-vmmap-map.txt 2>&1
-  t3=$(now)
-  heap --forkCorpse $pid > $W/hold-$tag-heap.txt 2>&1
-  t4=$(now)
-  touch $go
-  say "HOLD $tag pid=$pid base=$base: vmmap summary $t0–$t1, at base $t1–$t2, whole map $t2–$t3, heap $t3–$t4"
-  python3 -I $HERE/u8b-table-rows.py $W/hold-$tag-vmmap-map.txt $base > $W/hold-$tag-table-rows.txt 2>&1
-  LC_ALL=C grep -a -E 'Hosting|BookView|BookViewModel|AppSession' $W/hold-$tag-heap.txt | head -40 > $W/hold-$tag-heap-extract.txt
-  { print -r -- "-- $tag: AttributeGraph rows of vmmap -forkCorpse -summary"
-    LC_ALL=C grep -a 'AttributeGraph' $W/hold-$tag-vmmap-summary.txt
-    print -r -- "-- $tag: the map's rows from the table's base"
-    cat $W/hold-$tag-table-rows.txt } >> $LOG
-}
-
-while :; do
-  if [[ -f $W/console.log ]]; then
-    for line in ${(f)"$(LC_ALL=C grep -a -o 'U8PROBE HOLD-NOW pid=[0-9]* tag=[A-Za-z0-9._-]* base=0x[0-9a-f]* go=[^ ]*' $W/console.log 2>/dev/null)"}; do
-      [[ -n $line ]] && answer $line
-    done
-  fi
-  [[ -f $W/result.txt ]] && break
-  if ! kill -0 $HR 2>/dev/null; then
-    sleep 1
-    [[ -f $W/result.txt ]] || say "hosted-run ended without its result file"
-    break
-  fi
-  sleep 0.5
-done
-wait $HR
-rc=$?
-say "LEG $LEG hosted-run exit $rc"
-say "the run's line: $(LC_ALL=C grep -a 'Test run with' $W/console.log 2>/dev/null | tail -1)"
-say "the end probe at the hold: $(LC_ALL=C grep -a -o 'CENSUS\[end\] t=.*' $W/console.log 2>/dev/null | head -1)"
-say "the end probe after it: $(LC_ALL=C grep -a -o 'CENSUS\[end\.afterHold\] t=.*' $W/console.log 2>/dev/null | head -1)"
-say "the alarm's line: $(LC_ALL=C grep -a -o 'graph table: .*' $W/console.log 2>/dev/null | tail -1)"
-say "uptime: $(uptime)"
-finish $rc
-```
-
-### The row reader, kept text (`u8b-table-rows.py`; run as `python3 -I u8b-table-rows.py <hold-…-vmmap-map.txt> <0xbase>`)
-
-```python
-# u8b-table-rows.py — from one `vmmap -forkCorpse -interleaved -noCoalesce` listing, the rows from the graph
-# table's base while they touch, each with its offset from the base, its size, type, protection, share mode and
-# detail; then where the run of touching rows that vmmap names after the first row's zone ends, and the end of a
-# touching reserved row right after it, if one follows. Reads one file; writes only to standard output.
-import re
-import sys
-
-listing, base_text = sys.argv[1], sys.argv[2]
-base = int(base_text, 16)
-row = re.compile(r'^(?:--->)?\s*(?P<kind>\S.*?)\s+(?P<s>[0-9a-f]+)-(?P<e>[0-9a-f]+)\s+\[(?P<sizes>[^\]]*)\]'
-                 r'\s+(?P<prot>\S+)\s+SM=(?P<sm>\S+)\s*(?P<rest>.*)$')
-rows = []
-with open(listing, encoding='utf-8', errors='replace') as f:
-    for text in f:
-        m = row.match(text.rstrip('\n'))
-        if m:
-            rows.append((int(m['s'], 16), int(m['e'], 16), m['kind'].strip(), ' '.join(m['sizes'].split()),
-                         m['prot'], m['sm'], m['rest'].strip()))
-rows.sort()
-mib = lambda n: n / 1048576
-first = next((k for k, r in enumerate(rows) if r[0] <= base < r[1]), None)
-if first is None:
-    print(f'no row holds the base {base_text} ({len(rows)} rows read)')
-    sys.exit(0)
-if rows[first][0] != base:
-    print(f'the row holding the base begins at {rows[first][0]:#x}, not at the base')
-end, zone, run_rows, run_end, reserved_end, in_run = rows[first][0], None, 0, None, None, True
-for k, (s, e, kind, sizes, prot, sm, rest) in enumerate(rows[first:]):
-    touching = s == end
-    named = re.search(r'AttributeGraph_0x[0-9a-f]+', rest)
-    name = named.group(0) if named else None
-    if k == 0:
-        zone = name
-    flag = 'touches' if touching else ('GAP' if s > end else 'OVERLAP')
-    print(f'{flag:8} +{mib(s - base):9.2f} .. +{mib(e - base):9.2f} MiB  {mib(e - s):9.2f} MiB  '
-          f'{kind[:30]:30} {prot:8} SM={sm:4} [{sizes}]  {rest[:60]}')
-    if not touching:
-        break
-    if in_run and name is not None and name == zone:
-        run_rows, run_end = run_rows + 1, e
-    elif in_run:
-        in_run = False
-        if 'reserved' in kind:
-            reserved_end = e
-    end = e
-    if e - base > (1 << 30) or k >= 40:
-        break
-print(f'zone {zone}: {run_rows} touching row(s) from the base named after it, ending at '
-      + (f'+{mib(run_end - base):.2f} MiB' if run_end else 'nothing')
-      + (f'; a touching reserved row right after them ends at +{mib(reserved_end - base):.2f} MiB' if reserved_end else ''))
-```
+Run as `python3 -I u8b-table-rows.py <hold-…-vmmap-map.txt> <0xbase>`: the rows from the base while they touch, each with its offset, size, type, protection, share mode and detail, then where the run of touching rows vmmap names after the table's zone ends (and a touching reserved row after it). Tried on unit 8's two kept at-base listings (TRACED, read-only): it parses both, the `--->` row included, and reports 2 touching rows named after the zone ending at +4.00 MiB — all an at-base listing holds; the whole map is what window 2 reads.
 
 ## PIECE 5 — THE LOOKUP (EXTERNAL; one read-only Sonnet subagent)
 
@@ -339,7 +187,7 @@ Asked what `mach_vm_page_range_query` reports for a compressed page, whether PRE
 2. **Two small choices in the line, yours to keep or drop:** the entry count and the base (for any gate's line to be checkable against a corpse read; a mis-bound shows as a wrong count) and the OS version. Dropping either is a one-line edit. The unit is MiB throughout (the brief said MB; unit 8's "MB" figures were MiB by their divisor, so the numbers compare directly).
 3. **In use counts compressed pages too** (present or paged out, not reusable) — a change from the probe's present-only, so a kept page the compressor took late in a long run still counts. No leg has had compression; the lookup (PIECE 5) confirms from XNU's source that a compressed page reports `PAGED_OUT`, never with `PRESENT` or `REUSABLE`, so the two counts agree on every leg so far and part only when the compressor has taken table pages. If you would rather the line match the probe's definition exactly, it is one mask.
 4. **The pin's products after window 2** carry this file's suite until the next build there (it runs only when a leg names it; no rig or candidates leg does). One more incremental build without it restores them exactly; your call.
-5. **Where the window-2 texts live:** the brief lets me write only this record in this worktree, so the check runner and the row reader are kept INSIDE this record (verbatim, above) rather than as files under `probes/`. Say so and they move to `probes/u8b-leg.zsh.txt` and `probes/u8b-table-rows.py.txt`.
+5. **Where the window-2 texts live — RULED (moved):** `probes/u8b-leg.zsh.txt` and `probes/u8b-table-rows.py.txt`, committed by path with this record.
 6. **The brief's "10–20%"** (the line's pages above the corpse's bytes allocated) recomputed from unit 8's three pairs is +16% (L0: 81.6 against 70.1), +21% (L0r: 22.2 against 18.3) and +24% (L0c: 1.2 against 997K); the file's comment says "about 15–25%".
 7. **Leg G runs the driver from the run's branch** (`~/dev/variorum-vx-1324/Tools/hosted-run`; main has no `Tools/hosted-run` yet). It records the current directory's tree, so its meta names `vx-1363-graph-table`'s SHA.
 
