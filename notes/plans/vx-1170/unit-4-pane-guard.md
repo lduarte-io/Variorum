@@ -1,5 +1,27 @@
 # VX-1170 UNIT 4 — the pane guard: road (e) as adjudicated (VX-788 · VX-787 · VX-791's count · VX-794's numbers)
 
+## THIRD SESSION (a fresh implementer, 2026-12-13 night; A-1170-22 is the contract — the probe, then its decision table)
+
+**NOT DONE (first line, kept current):** the straddling-row probe is WRITTEN, not yet built into either product or run; no trace, no build to the table, no verification window, no final dispositions yet. The guard as built (`5af9b1af3`) still stands in the tree, and `TakesArticleScrollTests.aShortRowStraddlingTheFoldComesBackAboveIt()` is still red on it (F-1170-13).
+
+**Runs I started that are still alive:** none. **Reverts in flight:** none. **Probes in the tree:** none yet (the probe will live only in the ignored scratchpad while its two products build; its text is kept as `probes/ZZVX1170StraddleProbeTests.swift.txt`).
+
+### LIVE STATUS (third session)
+
+| # | Piece | State |
+|---|---|---|
+| T0 | Required reading, myself: CLAUDE.md and its canon; the plan whole (A-1170-22 word by word, A-1170-20, F-1170-13, S-1…S-5, ENVIRONMENT TRAPS); this record whole; the note as amended and its cold read; `notes/TEXTKIT2_NOTES.md` in full; `notes/SessionResiliencyProtocol.md`; `Surface/PaneSurface.swift` whole (the guard at `5af9b1af3`, the publisher, the width hook, the heal); `TakesArticleScroll.swift`'s restore road (`ArticlePlace.anchorY`, `ArticleRestore` and `.holding`, `consumeArticleGeometry`, `restoreStep`, the row-frame bookkeeping) and its §5 rows; `TakesBoardView.swift`'s article column (the `LazyVStack`, the row frame reports, the geometry hook and the restore's `scrollTo`); `TakesViewModel`'s restore wrappers; the failing pin (:1818–:1892) and its staging helpers | DONE |
+| T1 | The probe (road 1): the pin's exact staging with an event stream on the second mount; FIX then PRE rebuilt incrementally (PRE on the named guard revert) | IN PROGRESS — the probe written; builds NOT STARTED |
+| T2 | Window 1 (through the orchestrator): the probe on PRE then FIX | NOT STARTED |
+| T3 | The trace: the diverging pass, and what the consumer needs | NOT STARTED |
+| T4 | Build to A-1170-22's table ((i) the reframed guard, or (ii) the withdrawal) | NOT STARTED |
+| T5 | The verification window | NOT STARTED |
+| T6 | Close: dispositions final, walk rows, the TEXTKIT2 drafts, the SELF-ASSESSMENT, the u4 products deleted | NOT STARTED |
+
+---
+
+## SECOND SESSION'S RECORD (kept verbatim below; its NOT DONE line was current at its cut)
+
 **NOT DONE (first line, kept current):** unit 4 does NOT close — **the guard reds a landing pin**: `TakesArticleScrollTests.aShortRowStraddlingTheFoldComesBackAboveIt()` ("her block is not realized after the remount") is red 3 of 3 on the fix (in the 43-suite slice and alone ×2) and green on the guard's revert (PRE), the coordinator's pinned reading for THE GUARD. Its mechanism is traced only to a READING (below); the PROPOSAL waits on a probe of that pin's staging. Every other wider leg is green. The products are KEPT for the trace; piece 6's dispositions are NOT final.
 
 The brief is `notes/plans/vx-1170-takes-compare-follow-ups.md`, UNIT 4 BRIEF (pieces 0–6), governed by A-1170-20 (with A-1170-15/-16, A-1170-19, S-1…S-5 and the ENVIRONMENT TRAPS). The design note is `notes/plans/vx-1170/design-vx-788.md`; its cold read is `notes/plans/vx-1170/design-vx-788-cold-read.md`. Evidence classes on every claim: **MEASURED** (a named run or log) · **TRACED** (code or history, read by me) · **READING** (not yet shown) · **PENDING** (a window owes it).

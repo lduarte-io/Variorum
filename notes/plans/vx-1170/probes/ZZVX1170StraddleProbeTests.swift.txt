@@ -1,0 +1,463 @@
+//
+//  ZZVX1170StraddleProbeTests.swift — the straddling-row restore probe (VX-1170 unit 4, third session;
+//  A-1170-22's road 1). THROWAWAY: lives only in the ignored scratchpad while its two products are built,
+//  deleted after; its text is kept as notes/plans/vx-1170/probes/ZZVX1170StraddleProbeTests.swift.txt.
+//  Inert unless TEST_RUNNER_VX1170S_PROBE=1.
+//
+//  TakesArticleScrollTests.aShortRowStraddlingTheFoldComesBackAboveIt()'s staging, copied line for line (the
+//  session and fixture, the control mount scrolled to 800, the memory set to block 20 at into −30, the second
+//  mount and the pin's 20 driven turns), with an EVENT STREAM on the second mount, buffered in memory and
+//  printed at the end (no I/O inside the staging):
+//    TURN  — each driven turn's start (phase m = the mount's until-panes settle, m8 its eight, s = the pin's
+//            twenty, a = twenty more after the pin's read point), with the restore's state at that moment
+//    PANE  — every article pane frame change, synchronously (NSView.frameDidChangeNotification): its slot, the
+//            old and new size, its publish counters (heights published · of them without width), the clip
+//            offset and the restore's aims at that instant
+//    CLIP  — every article clip offset change, synchronously (the clip's boundsDidChangeNotification), with
+//            the restore's state, aims and her row's REPORTED frame at that instant
+//    PASS  — each main run-loop pass after Core Animation's commit (the product's DEBUG PaneCommitTrace) when
+//            anything it reads changed: the clip offset and content height, the restore's state, aims and aims
+//            left, the rows the restore holds reported frames for, the landing, and every article pane in the
+//            window (its slot, its place below the fold, its height, its last published height, hidden or not),
+//            with the panes new this pass
+//  It asserts nothing; its readings are its VX1170S| lines. At the end: the pin's own readings (restArrived,
+//  the control inset, her pane's place or absence, the row's top), then the per-pane publish summary (a
+//  product whose panes published without width is the PRE code).
+//
+import AppKit
+import Dependencies
+import Foundation
+import GRDB
+import SwiftUI
+import Testing
+import VariorumCore
+@testable import Variorum
+
+@MainActor
+private final class SRec {
+    var lines: [String] = []
+    let t0 = ProcessInfo.processInfo.systemUptime
+    var on = false
+    var windowB: NSWindow?
+    var excluded: NSWindow?
+    var clip: NSClipView?
+    var model: TakesViewModel?
+    var slotOfVariant: [String: Int] = [:]
+    var slotOfPlacement: [String: Int] = [:]
+    var turn = "-"
+    var passes = 0
+    var lastSig = ""
+    var lastRows = ""
+    var seen: Set<ObjectIdentifier> = []
+    var everSeen: [ObjectIdentifier: (slot: Int, view: PaneTextView, firstPlacedH: CGFloat?)] = [:]
+    var tokens: [NSObjectProtocol] = []
+    var lastClipY: CGFloat?
+
+    func ms() -> Int { Int((ProcessInfo.processInfo.systemUptime - t0) * 1000) }
+    func out(_ s: String) { lines.append(s) }
+    static func f(_ v: CGFloat) -> String { String(format: "%.1f", v) }
+
+    func slot(ofPane pane: PaneTextView) -> Int? {
+        guard let id = pane.identifier?.rawValue, id.hasPrefix("pane:article|") else { return nil }
+        return slotOfVariant[String(id.dropFirst("pane:article|".count))]
+    }
+
+    func slot(ofPlacement p: String?) -> String {
+        guard let p else { return "TOP" }
+        return slotOfPlacement[p].map { "r\($0 + 1)" } ?? "?"
+    }
+
+    // MARK: the restore, read
+
+    func field(_ name: String) -> Any? {
+        guard let article = model?.board.article else { return nil }
+        return Mirror(reflecting: article).children.first { $0.label == name }?.value
+    }
+
+    var reportedFrames: [String: CGRect] { (field("articleRowFrames") as? [String: CGRect]) ?? [:] }
+
+    func restoreText() -> String {
+        guard let model else { return "nomodel" }
+        switch model.board.articleRestore {
+        case .undecided: return "undecided"
+        case .settled: return "settled"
+        case .wanted(let p): return "wanted(\(slot(ofPlacement: p.rowID)),\(Self.f(p.into)),\(Self.f(p.rowHeight)))"
+        case .holding(let p): return "holding(\(slot(ofPlacement: p.rowID)),\(Self.f(p.into)))"
+        }
+    }
+
+    func herReported(_ herPlacement: String) -> String {
+        guard let r = reportedFrames[herPlacement] else { return "-" }
+        return "\(Self.f(r.minY))/\(Self.f(r.height))"
+    }
+
+    func restoreState(_ herPlacement: String) -> String {
+        guard let model else { return "" }
+        let left = (field("articleRestoreAimsLeft") as? Int).map(String.init) ?? "?"
+        let geo = field("lastArticleGeometry") as? TakesArticleScroll.ArticleGeometry
+        let geoText = geo.map { "geo=(\(Self.f($0.offset)),\(Self.f($0.content)),\(Self.f($0.viewport)))" } ?? "geo=-"
+        let rep = reportedFrames.keys.compactMap { slotOfPlacement[$0] }.sorted()
+        let repText = rep.isEmpty ? "rep=0" : "rep=\(rep.count)[r\(rep.first! + 1)..r\(rep.last! + 1)]"
+        return "R=\(restoreText()) aims=\(model.board.articleRestoreAims) left=\(left) \(geoText) "
+            + "her~=\(herReported(herPlacement)) \(repText) landing=\(model.articleLanding.map { slot(ofPlacement: $0) } ?? "-")"
+    }
+
+    // MARK: the observers
+
+    var herPlacement = ""
+
+    func start() {
+        let center = NotificationCenter.default
+        tokens.append(center.addObserver(
+            forName: NSView.frameDidChangeNotification, object: nil, queue: nil
+        ) { [weak self] note in
+            let view = note.object as? PaneTextView
+            MainActor.assumeIsolated { if let view { self?.paneFrameChanged(view) } }
+        })
+        tokens.append(center.addObserver(
+            forName: NSView.boundsDidChangeNotification, object: nil, queue: nil
+        ) { [weak self] note in
+            let clip = note.object as? NSClipView
+            MainActor.assumeIsolated { if let clip { self?.clipBoundsChanged(clip) } }
+        })
+        PaneCommitTrace.start { [weak self] pass in self?.pass(pass) }
+    }
+
+    func stop() {
+        PaneCommitTrace.stop()
+        for t in tokens { NotificationCenter.default.removeObserver(t) }
+        tokens = []
+    }
+
+    /// The article's clip: the outermost scroll view above an article pane in the second window.
+    func adoptClip(from pane: PaneTextView) {
+        guard clip == nil, let w = windowB, pane.window === w else { return }
+        var outermost: NSScrollView?
+        var current: NSView? = pane.superview
+        while let node = current {
+            if let scroll = node as? NSScrollView { outermost = scroll }
+            current = node.superview
+        }
+        guard let scroll = outermost else { return }
+        clip = scroll.contentView
+        scroll.contentView.postsBoundsChangedNotifications = true
+        lastClipY = scroll.contentView.bounds.minY
+        out("CLIPFOUND t=\(ms()) turn=\(turn) y=\(Self.f(scroll.contentView.bounds.minY)) "
+            + "doc=\(Self.f(scroll.documentView?.frame.height ?? -1)) \(restoreState(herPlacement))")
+    }
+
+    func paneFrameChanged(_ pane: PaneTextView) {
+        guard on, let slot = slot(ofPane: pane) else { return }
+        if let ex = excluded, pane.window === ex { return }
+        if pane.window != nil, pane.window !== windowB { return }
+        adoptClip(from: pane)
+        let y = clip.map { Self.f($0.bounds.minY) } ?? "-"
+        out("PANE t=\(ms()) turn=\(turn) r\(slot + 1) \(Self.f(pane.frame.width))x\(Self.f(pane.frame.height)) "
+            + "pub=\(pane.heightsPublished)/wo\(pane.heightsPublishedWithoutWidth) last=\(pane.lastPublishedHeight.map(Self.f) ?? "-") "
+            + "inWin=\(pane.window != nil) clip=\(y) aims=\(model?.board.articleRestoreAims ?? -1)")
+        let key = ObjectIdentifier(pane)
+        if everSeen[key] == nil { everSeen[key] = (slot, pane, nil) }
+        if everSeen[key]!.firstPlacedH == nil, pane.frame.width > 0 { everSeen[key]!.firstPlacedH = pane.frame.height }
+    }
+
+    func clipBoundsChanged(_ c: NSClipView) {
+        guard on, let clip, c === clip else { return }
+        let y = c.bounds.minY
+        if let last = lastClipY, abs(last - y) < 0.25 { return }
+        out("CLIP t=\(ms()) turn=\(turn) \(lastClipY.map(Self.f) ?? "-")→\(Self.f(y)) "
+            + "doc=\(Self.f(c.documentView?.frame.height ?? -1)) \(restoreState(herPlacement))")
+        lastClipY = y
+    }
+
+    func articlePanes(in view: NSView) -> [PaneTextView] {
+        var found: [PaneTextView] = []
+        if let pane = view as? PaneTextView, pane.identifier?.rawValue.hasPrefix("pane:article|") == true {
+            found.append(pane)
+        }
+        for sub in view.subviews { found.append(contentsOf: articlePanes(in: sub)) }
+        return found
+    }
+
+    func pass(_ p: PaneCommitTrace.Pass) {
+        guard on, let w = windowB, let root = w.contentView else { return }
+        passes += 1
+        let panes = articlePanes(in: root)
+        if clip == nil, let first = panes.first { adoptClip(from: first) }
+        let clipY = clip?.bounds.minY ?? .nan
+        let doc = clip?.documentView?.frame.height ?? -1
+        var rows: [(slot: Int, vis: CGFloat, h: CGFloat, pub: CGFloat?, hidden: Bool, wo: Int)] = []
+        var fresh: [String] = []
+        for pane in panes {
+            guard let slot = slot(ofPane: pane) else { continue }
+            let key = ObjectIdentifier(pane)
+            if everSeen[key] == nil { everSeen[key] = (slot, pane, pane.frame.width > 0 ? pane.frame.height : nil) }
+            let vis: CGFloat = clip.map { pane.convert(pane.bounds, to: $0).minY - $0.bounds.minY } ?? .nan
+            rows.append((slot, vis, pane.frame.height, pane.lastPublishedHeight, pane.isHiddenOrHasHiddenAncestor,
+                         pane.heightsPublishedWithoutWidth))
+            if !seen.contains(key) {
+                seen.insert(key)
+                fresh.append("r\(slot + 1):\(Self.f(pane.frame.height))")
+            }
+        }
+        rows.sort { $0.slot < $1.slot }
+        let her = rows.first { $0.slot == 19 }
+        let herText = her.map { "her=(vis \(Self.f($0.vis)),h \(Self.f($0.h)),pub \($0.pub.map(Self.f) ?? "-")\($0.hidden ? ",HIDDEN" : ""))" }
+            ?? "her=ABSENT"
+        let range = rows.isEmpty ? "[]" : "[r\(rows.first!.slot + 1)..r\(rows.last!.slot + 1)]"
+        let rowsText = rows.map { "r\($0.slot + 1):\(Self.f($0.vis))/\(Self.f($0.h))\($0.hidden ? "H" : "")" }
+            .joined(separator: " ")
+        let state = restoreState(herPlacement)
+        let sig = "\(Self.f(clipY))|\(Self.f(doc))|\(state)|\(rowsText)"
+        guard sig != lastSig || !fresh.isEmpty else { return }
+        lastSig = sig
+        out("PASS #\(passes) t=\(ms()) turn=\(turn) clip=\(Self.f(clipY)) doc=\(Self.f(doc)) \(state) | "
+            + "panes=\(rows.count)\(range) \(herText) new=[\(fresh.joined(separator: " "))]")
+        if rowsText != lastRows {
+            lastRows = rowsText
+            out("ROWS t=\(ms()) \(rowsText)")
+        }
+    }
+}
+
+@MainActor
+@Suite("ZZ VX-1170 straddling-row restore probe", .serialized, .leftWindowsLetGo,
+       .enabled(if: ProcessInfo.processInfo.environment["VX1170S_PROBE"] == "1"))
+struct ZZVX1170StraddleProbe {
+
+    // MARK: - The pin's harness, copied (TakesArticleScrollTests')
+
+    private func pump(_ seconds: TimeInterval = 0.05) {
+        RunLoop.main.run(until: Date().addingTimeInterval(seconds))
+    }
+
+    private func settle(
+        _ window: NSWindow, _ hosting: NSView,
+        until predicate: () -> Bool, maxTurns: Int = 40,
+        rec: SRec? = nil, phase: String = ""
+    ) async {
+        for index in 0..<maxTurns {
+            if let rec, rec.on {
+                rec.turn = "\(phase)\(index)"
+                rec.out("TURN t=\(rec.ms()) \(rec.turn) clip=\(rec.clip.map { SRec.f($0.bounds.minY) } ?? "-") "
+                    + rec.restoreState(rec.herPlacement))
+            }
+            hosting.layoutSubtreeIfNeeded()
+            window.layoutIfNeeded()
+            window.displayIfNeeded()
+            pump(0.02)
+            await Task.yield()
+            try? await Task.sleep(for: .milliseconds(20))
+            if predicate() { return }
+        }
+    }
+
+    private func panes(in view: NSView) -> [PaneTextView] {
+        var found: [PaneTextView] = []
+        if let pane = view as? PaneTextView { found.append(pane) }
+        for sub in view.subviews { found.append(contentsOf: panes(in: sub)) }
+        return found
+    }
+
+    private func articlePanes(in view: NSView) -> [PaneTextView] {
+        panes(in: view).filter { $0.identifier?.rawValue.hasPrefix("pane:article|") == true }
+    }
+
+    private func articleScrollView(in root: NSView) -> NSScrollView? {
+        guard let pane = articlePanes(in: root).first else { return nil }
+        var outermost: NSScrollView?
+        var current: NSView? = pane.superview
+        while let node = current, node != root {
+            if let scroll = node as? NSScrollView { outermost = scroll }
+            current = node.superview
+        }
+        return outermost
+    }
+
+    nonisolated private static func proseText(_ i: Int) -> String {
+        "Paragraph \(i). Honest prose on the measured line, long enough to wrap "
+            + "once at the article's measure so the rows have real height."
+    }
+
+    private func landingModel(
+        session: AppSession, postID: String, defaults: UserDefaults, db: AppDatabase
+    ) async throws -> TakesViewModel {
+        let model = TakesViewModel(session: session, postID: postID, defaults: defaults)
+        model.landingEnabled = true
+        model.adopt(try await db.read { try Queries.takesProjection($0, post: postID) })
+        return model
+    }
+
+    private func scroll(_ scroll: NSScrollView, to y: CGFloat) {
+        scroll.contentView.scroll(to: NSPoint(x: 0, y: y))
+        scroll.reflectScrolledClipView(scroll.contentView)
+    }
+
+    private func distanceBelowTheFold(
+        _ variantID: String, _ hosting: NSView, _ article: NSScrollView
+    ) -> CGFloat? {
+        guard let pane = articlePanes(in: hosting).first(where: {
+            $0.identifier?.rawValue == "pane:article|\(variantID)"
+        }) else { return nil }
+        let frame = pane.convert(pane.bounds, to: article.contentView)
+        return frame.minY - article.contentView.bounds.minY
+    }
+
+    private func restArrived(_ restore: TakesBoardLayout.ArticleRestore, on rowID: String) -> Bool {
+        switch restore {
+        case .settled, .holding: return true
+        case .wanted(let place): return place.rowID == rowID
+        case .undecided: return false
+        }
+    }
+
+    // MARK: - The probe
+
+    @Test func theStraddlingRowsRemountSampledEveryPass() async throws {
+        let windowHeight: CGFloat = 700
+        let pin = TerminalMetricsPin()
+        defer { pin.restore() }
+        let db = try AppDatabase.inMemory()
+        let start = Date(timeIntervalSince1970: 1_782_864_000)
+        let tick = LockIsolated(0)
+        let suiteName = "TakesArticleScroll-\(UUID().uuidString)"
+        let defaults = try #require(UserDefaults(suiteName: suiteName))
+        defaults.removePersistentDomain(forName: suiteName)
+        defer { defaults.removePersistentDomain(forName: suiteName) }
+        let rec = SRec()
+        try await withDependencies {
+            $0.database = db
+            $0.uuid = .incrementing
+            $0.date = DateGenerator {
+                let seconds = tick.withValue { value -> Int in
+                    defer { value += 1 }
+                    return value
+                }
+                return start.addingTimeInterval(Double(seconds))
+            }
+            $0.withRandomNumberGenerator = WithRandomNumberGenerator(SeededGenerator(seed: 42))
+        } operation: { @MainActor in
+            let session = AppSession(database: db)
+            try session.operations.setThemeVoice(.terminal)
+            let post = try session.operations.createPost(title: "article scroll fixture")
+            var made: [(block: String, variant: String)] = []
+            for i in 1...60 {
+                let minted = try session.operations.newBlock(in: post.id, text: Self.proseText(i))
+                made.append((minted.block.id, minted.variant.id))
+            }
+            var windows: [NSWindow] = []
+            defer {
+                rec.stop()
+                for window in windows {
+                    window.orderOut(nil)
+                    window.close()
+                }
+                for line in rec.lines { print("VX1170S|" + line) }
+            }
+            // The pin's mount, with ONE addition: the recorder learns the window before its content arrives.
+            func mount(_ model: TakesViewModel, record: Bool) async -> (NSWindow, NSHostingView<TakesBoardView>) {
+                let window = NSWindow(
+                    contentRect: NSRect(x: 60, y: 60, width: 1100, height: windowHeight),
+                    styleMask: [.titled], backing: .buffered, defer: false)
+                window.isReleasedWhenClosed = false
+                if record { rec.windowB = window }
+                let hosting = NSHostingView(
+                    rootView: TakesBoardView(session: session, postID: post.id, model: model))
+                hosting.frame = NSRect(x: 0, y: 0, width: 1100, height: windowHeight)
+                window.contentView = hosting
+                window.makeKeyAndOrderFront(nil)
+                windows.append(window)
+                await settle(window, hosting, until: { !self.articlePanes(in: hosting).isEmpty },
+                             rec: record ? rec : nil, phase: "m")
+                await settle(window, hosting, until: { false }, maxTurns: 8, rec: record ? rec : nil, phase: "m8")
+                return (window, hosting)
+            }
+
+            let router = session.commandRouter
+            router.forgetCurrentBlock(for: post.id)
+            defer { router.forgetCurrentBlock(for: post.id) }
+
+            // The control mount (unrecorded).
+            let control = try await landingModel(session: session, postID: post.id, defaults: defaults, db: db)
+            let (windowA, hostingA) = await mount(control, record: false)
+            guard let articleA = articleScrollView(in: hostingA) else {
+                rec.out("STAGING no article scroll view on the control mount"); return
+            }
+            scroll(articleA, to: 800)
+            await settle(windowA, hostingA, until: { false }, maxTurns: 10)
+            guard let known = session.editorRouter.takesArticlePlaces[post.id],
+                  known.rowID != nil, known.rowHeight > 0 else {
+                rec.out("STAGING the control mount remembered no row"); return
+            }
+            let hers = made[19]
+            let hersRow = control.projection.slots[19].placementID
+            for (i, s) in control.projection.slots.enumerated() {
+                rec.slotOfPlacement[s.placementID] = i
+                rec.slotOfVariant[s.variantID] = i
+            }
+            rec.herPlacement = hersRow
+            let controlPanes = articlePanes(in: hostingA).filter { $0.window === windowA }
+            rec.out("CONTROL known=(\(rec.slot(ofPlacement: known.rowID)),into \(SRec.f(known.into)),h \(SRec.f(known.rowHeight))) "
+                + "clipA=\(SRec.f(articleA.contentView.bounds.minY)) docA=\(SRec.f(articleA.documentView?.frame.height ?? -1)) "
+                + "panesA=\(controlPanes.count) paneHeights=\(Set(controlPanes.map { SRec.f($0.frame.height) }).sorted())")
+            windowA.orderOut(nil)
+            control.teardown()
+            await settle(windowA, hostingA, until: { false }, maxTurns: 4)
+
+            session.editorRouter.takesArticlePlaces[post.id] =
+                TakesBoardLayout.ArticlePlace(rowID: hersRow, into: -30, rowHeight: known.rowHeight)
+
+            let second = try await landingModel(session: session, postID: post.id, defaults: defaults, db: db)
+            rec.model = second
+            rec.excluded = windowA
+            rec.on = true
+            rec.start()
+            rec.out("SECOND begins \(rec.restoreState(hersRow))")
+            let (windowB, hostingB) = await mount(second, record: true)
+            guard let articleB = articleScrollView(in: hostingB) else {
+                rec.out("STAGING no article scroll view on the second mount"); return
+            }
+            await settle(windowB, hostingB, until: { false }, maxTurns: 20, rec: rec, phase: "s")
+
+            // The pin's readings, printed.
+            let arrived = restArrived(second.board.articleRestore, on: hersRow)
+            let controlTop: CGFloat? = {
+                guard let variant = control.projection.slots.first(where: { $0.placementID == known.rowID! })?.variantID
+                else { return nil }
+                return distanceBelowTheFold(variant, hostingA, articleA)
+            }()
+            let inset = controlTop.map { $0 - known.into }
+            let paneTop = distanceBelowTheFold(hers.variant, hostingB, articleB)
+            let rowTop = paneTop.flatMap { top in inset.map { top - $0 } }
+            let verdict: String = {
+                guard arrived else { return "RED (restArrived false)" }
+                guard inset != nil else { return "STAGING (control pane not realized)" }
+                guard let rowTop else { return "RED (her block is not realized after the remount)" }
+                return abs(rowTop - (-30)) <= 2 ? "GREEN" : "RED (rowTop \(SRec.f(rowTop)))"
+            }()
+            rec.out("PIN arrived=\(arrived) \(rec.restoreState(hersRow)) controlTop=\(controlTop.map(SRec.f) ?? "nil") "
+                + "inset=\(inset.map(SRec.f) ?? "nil") paneTop=\(paneTop.map(SRec.f) ?? "nil") rowTop=\(rowTop.map(SRec.f) ?? "nil") "
+                + "clipB=\(SRec.f(articleB.contentView.bounds.minY)) docB=\(SRec.f(articleB.documentView?.frame.height ?? -1)) "
+                + "memory=\(session.editorRouter.takesArticlePlaces[post.id].map { "(\(rec.slot(ofPlacement: $0.rowID)),\(SRec.f($0.into)),\(SRec.f($0.rowHeight)))" } ?? "nil") "
+                + "VERDICT=\(verdict)")
+            rec.out("STORY " + second.board.article.landingStory.lines.suffix(12).joined(separator: " | "))
+
+            // Twenty more driven turns past the pin's read point: does her row come back?
+            await settle(windowB, hostingB, until: { false }, maxTurns: 20, rec: rec, phase: "a")
+            rec.out("AFTER paneTop=\(distanceBelowTheFold(hers.variant, hostingB, articleB).map(SRec.f) ?? "nil") "
+                + "clipB=\(SRec.f(articleB.contentView.bounds.minY)) \(rec.restoreState(hersRow))")
+            rec.on = false
+
+            // Per pane: the first placed height, the publish counters (a pane that published without width is PRE code).
+            var woTotal = 0
+            for (_, entry) in rec.everSeen.sorted(by: { $0.value.slot < $1.value.slot }) {
+                let p = entry.view
+                woTotal += p.heightsPublishedWithoutWidth
+                rec.out("PANESUM r\(entry.slot + 1) firstPlaced=\(entry.firstPlacedH.map(SRec.f) ?? "-") "
+                    + "pubs=\(p.heightsPublished) wo=\(p.heightsPublishedWithoutWidth) "
+                    + "w1=\(p.widthAtFirstHeightPublish.map(SRec.f) ?? "-") last=\(p.lastPublishedHeight.map(SRec.f) ?? "-") "
+                    + "now=\(SRec.f(p.frame.height)) inWin=\(p.window != nil)")
+            }
+            rec.out("SIDE panes=\(rec.everSeen.count) publishedWithoutWidth=\(woTotal) ⇒ \(woTotal > 0 ? "PRE code" : "FIX code") passes=\(rec.passes)")
+        }
+    }
+}
