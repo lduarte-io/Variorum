@@ -331,6 +331,33 @@ final class TakesStructureController {
         await model.run { ops in try ops.reorder(blockID, to: insert) }
     }
 
+    // MARK: - The reorder drag's lit line (VX-1351)
+
+    /// **The block a reorder drag of this board carries** — recorded where the
+    /// grip's payload is made (SwiftUI evaluates a drag's payload when the drag
+    /// BEGINS — the fact `ShelfViewModel.dragInFlight` rests on too), cleared
+    /// at the drag session's end and at a drop. A drop target's hover cannot
+    /// read a payload, so this is how a targeted row knows what would land
+    /// there. Not observed: only a targeted row reads it, in the update its
+    /// own hover causes.
+    private(set) var reorderInFlight: String?
+
+    /// A reorder drag began on `blockID`'s grip.
+    func beginReorderDrag(_ blockID: String) {
+        reorderInFlight = blockID
+    }
+
+    /// The reorder drag is over — dropped, or its session ended.
+    func reorderDragEnded() {
+        reorderInFlight = nil
+    }
+
+    /// Whether a drop targeted before `targetBlockID` (nil: the end zone)
+    /// draws its landing line. Every targeted drop lights today.
+    func reorderDropLights(before targetBlockID: String?) -> Bool {
+        true
+    }
+
     // MARK: - The structural doors (13d Batch 3, A9)
 
     /// THE structural door for both boards: divide acts NATIVELY here;

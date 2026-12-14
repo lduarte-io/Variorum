@@ -539,7 +539,8 @@ struct LensesBoardView: View {
                     let tints = Sameness.tints(model.rowTexts(slot: slot))
                     let isFirstRow = slot.placementID == model.projection.slots.first?.placementID
                     VStack(alignment: .leading, spacing: 3) {
-                        if dropTargetBlockID == slot.blockID {
+                        if dropTargetBlockID == slot.blockID,
+                           model.structure.reorderDropLights(before: slot.blockID) {
                             Rectangle().fill(tokens.ring).frame(height: 2)
                         }
                         HStack(alignment: .top, spacing: 8) {
@@ -591,7 +592,8 @@ struct LensesBoardView: View {
                         LazyVStack(alignment: .leading, spacing: 6) {
                             ForEach(model.projection.slots, id: \.placementID) { slot in
                                 VStack(alignment: .leading, spacing: 3) {
-                                    if dropTargetBlockID == slot.blockID {
+                                    if dropTargetBlockID == slot.blockID,
+                                       model.structure.reorderDropLights(before: slot.blockID) {
                                         Rectangle().fill(tokens.ring).frame(height: 2)
                                     }
                                     HStack(alignment: .top, spacing: 4) {
@@ -634,10 +636,22 @@ struct LensesBoardView: View {
             .font(tokens.small)
             .foregroundStyle(tokens.faint)
             .help("Drag to reorder this block — one note, one order: every column moves together")
-            .draggable(Self.dragPayload(blockID: blockID))
+            // The payload is made when the drag BEGINS, and records what is
+            // in flight; the session's end clears it wherever the release fell.
+            .draggable(beginDrag(blockID))
+            .onDragSessionUpdated { session in
+                if case .ended = session.phase { model.structure.reorderDragEnded() }
+            }
+    }
+
+    /// The grip's payload, and the record of the drag in flight (VX-1351).
+    private func beginDrag(_ blockID: String) -> String {
+        model.structure.beginReorderDrag(blockID)
+        return Self.dragPayload(blockID: blockID)
     }
 
     private func dropBlock(_ items: [String], before targetBlockID: String?) -> Bool {
+        model.structure.reorderDragEnded()
         guard let raw = items.first, let blockID = Self.parseDragPayload(raw) else {
             return false
         }
@@ -656,7 +670,7 @@ struct LensesBoardView: View {
     /// Drag past the last block to land it at the end.
     private var endDropZone: some View {
         VStack(spacing: 2) {
-            if dropAtEnd {
+            if dropAtEnd, model.structure.reorderDropLights(before: nil) {
                 Rectangle().fill(tokens.ring).frame(height: 2)
             }
             Color.clear.frame(height: 12)

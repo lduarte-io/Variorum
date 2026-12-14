@@ -909,6 +909,38 @@ final class CompareViewModel {
 
     // MARK: Gestures (every one an Operations call)
 
+    /// **A reorder drag of this board in flight** (VX-1352): the grip's note
+    /// and block, recorded where the grip's payload is made (SwiftUI evaluates
+    /// a drag's payload when the drag BEGINS — the fact
+    /// `ShelfViewModel.dragInFlight` rests on too), cleared at the drag
+    /// session's end and at a drop. A drop target's hover cannot read a
+    /// payload, so this is how a targeted cell knows what would land there.
+    struct ReorderDrag: Equatable {
+        let postID: String
+        let blockID: String
+    }
+
+    /// Not observed: only a targeted cell reads it, in the update its own
+    /// hover causes.
+    @ObservationIgnored private(set) var reorderInFlight: ReorderDrag?
+
+    /// A reorder drag began on `blockID`'s grip in `postID`'s column.
+    func beginReorderDrag(postID: String, blockID: String) {
+        reorderInFlight = ReorderDrag(postID: postID, blockID: blockID)
+    }
+
+    /// The reorder drag is over — dropped, or its session ended.
+    func reorderDragEnded() {
+        reorderInFlight = nil
+    }
+
+    /// Whether a drop targeted in `postID`'s column before `targetBlockID`
+    /// (nil: the column's end zone) draws its landing line. Every targeted
+    /// drop lights today.
+    func reorderDropLights(inPost postID: String, before targetBlockID: String?) -> Bool {
+        true
+    }
+
     /// The drag-reorder's landing: ordinary `reorder` through ops (one op
     /// per drop; ⌥⌘Z undoes). Each column reorders ITS OWN post only —
     /// a cross-post drop refuses honestly (moving blocks between posts is
@@ -1927,7 +1959,8 @@ struct CompareBoardView: View {
 
     private func endDropZone(postID zonePostID: String) -> some View {
         VStack(spacing: 2) {
-            if dropAtEndPostID == zonePostID {
+            if dropAtEndPostID == zonePostID,
+               model.reorderDropLights(inPost: zonePostID, before: nil) {
                 Rectangle().fill(tokens.ring).frame(height: 2)
             }
             Color.clear.frame(height: 12)
@@ -1935,6 +1968,7 @@ struct CompareBoardView: View {
         .frame(maxWidth: .infinity)
         .contentShape(Rectangle())
         .dropDestination(for: String.self) { items, _ in
+            model.reorderDragEnded()
             guard let raw = items.first,
                   let payload = Self.parseDragPayload(raw) else { return false }
             guard payload.postID == zonePostID else {
@@ -2143,7 +2177,8 @@ private struct CompareCellView: View {
                 columnID: "compare-\(postID)", blockID: slot.blockID,
                 variantID: resolved.variantID, context: postID)
             VStack(alignment: .leading, spacing: 2) {
-                if dropTargetBlockID == slot.blockID {
+                if dropTargetBlockID == slot.blockID,
+                   model.reorderDropLights(inPost: postID, before: slot.blockID) {
                     Rectangle().fill(tokens.ring).frame(height: 2)
                 }
                 HStack(alignment: .top, spacing: 4) {
@@ -2157,8 +2192,13 @@ private struct CompareCellView: View {
                         .font(tokens.small)
                         .foregroundStyle(tokens.faint)
                         .help("Drag to reorder this block within its own note")
-                        .draggable(CompareBoardView.dragPayload(
-                            postID: postID, blockID: slot.blockID))
+                        // The payload is made when the drag BEGINS, and records
+                        // what is in flight; the session's end clears it
+                        // wherever the release fell.
+                        .draggable(beginDrag())
+                        .onDragSessionUpdated { session in
+                            if case .ended = session.phase { model.reorderDragEnded() }
+                        }
                     VStack(alignment: .leading, spacing: 2) {
                         if slot.hasFan {
                             Button("⑂\(slot.activeVariantCount)") {
@@ -2225,6 +2265,7 @@ private struct CompareCellView: View {
             }
             .contentShape(Rectangle())
             .dropDestination(for: String.self) { items, _ in
+                model.reorderDragEnded()
                 guard let raw = items.first,
                       let payload = CompareBoardView.parseDragPayload(raw) else { return false }
                 guard payload.postID == postID else {
@@ -2245,6 +2286,12 @@ private struct CompareCellView: View {
                 }
             }
         }
+    }
+
+    /// The grip's payload, and the record of the drag in flight (VX-1352).
+    private func beginDrag() -> String {
+        model.beginReorderDrag(postID: postID, blockID: slot.blockID)
+        return CompareBoardView.dragPayload(postID: postID, blockID: slot.blockID)
     }
 
     /// **A Compare cell's gutter, as Write's ladder reads it** (P-770-3). The
