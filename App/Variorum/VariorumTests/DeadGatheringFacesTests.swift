@@ -28,7 +28,9 @@ import VariorumCore
 @testable import Variorum
 
 @MainActor
-@Suite("VX-1327 — the dead gathering's page: its sentence whole, its door leaves", .serialized, .leftWindowsLetGo)
+@Suite(
+    "VX-1327 — the Outline's empty sentence drawn whole; an open book's page leaves when its book is gone, whatever the road",
+    .serialized, .leftWindowsLetGo)
 struct DeadGatheringFacesTests {
     private func pump() {
         RunLoop.main.run(until: Date().addingTimeInterval(0.02))
@@ -311,21 +313,41 @@ struct DeadGatheringFacesTests {
 
     /// Her tag delete in Settings ▸ Tags, its plan listing the open gathering
     /// (R-1186-1 sends it to the Trash): the page leaves for the Bookcase, the
-    /// other pane stays, her focus stays. Red on old: nothing heard a
-    /// tombstone that did not come through the page's own door.
+    /// other pane stays, and her focus stays in that other pane, where she
+    /// put it. Red on old: nothing heard a tombstone that did not come through
+    /// the page's own door.
     @Test func herTagDeleteLeavesTheOpenGatheringsPage() async throws {
         try await withOpenPage { session, db, gathering, walk, workspace, _ in
             let plan = try await db.read {
                 try Queries.tagDeletionPlan($0, tagID: walk.id, now: Date(timeIntervalSince1970: 1_782_864_000))
             }
             #expect(plan.gatheringsToTrash.map(\.id) == [gathering.id], "premise: the confirm lists it")
-            let focused = workspace.focusedPane
+            let library = try #require(workspace.panes.first { workspace.selections[$0] == .library })
+            workspace.focus(library)
+            try #require(workspace.focusedPane == library, "premise: her focus is in the other pane")
             try session.operations.deleteTag(walk.id, removing: plan)
             await settle { workspace.selections[.primary] == .shelf }
             #expect(workspace.selections[.primary] == .shelf, "the page left for the Bookcase")
-            #expect(workspace.panes.contains { workspace.selections[$0] == .library }, "the other pane stays")
-            #expect(workspace.focusedPane == focused, "her focus stays where it was")
+            #expect(workspace.selections[library] == .library, "the other pane stays")
+            #expect(workspace.focusedPane == library, "her focus stays where it was, in the other pane")
         }
+    }
+
+    /// **The leaving never takes her focus** (P-1323-L3-1), on the workspace
+    /// alone, so no other mechanism stands between the act and the
+    /// expectation: a book's page in one pane, her focus in the other; the
+    /// book goes; its pane shows the Bookcase and her focus has not moved.
+    /// RED when the leaving selects the Bookcase taking focus (the focus
+    /// jumps to the pane that left).
+    @Test func thePagesLeavingNeverTakesHerFocus() throws {
+        let workspace = WorkspaceModel()
+        workspace.select(.reading("a book"))
+        workspace.openBeside(.library)
+        let library = try #require(workspace.panes.first { workspace.selections[$0] == .library })
+        workspace.focus(library)
+        #expect(workspace.booksDeleted(["a book"]), "a pane was showing it")
+        #expect(workspace.selections[.primary] == .shelf, "its pane shows the Bookcase")
+        #expect(workspace.focusedPane == library, "her focus stays in the other pane")
     }
 
     /// The page's own Delete Gathering… (its confirm's act): the page leaves
@@ -353,7 +375,9 @@ struct DeadGatheringFacesTests {
 
     /// The controls: a book renamed, finished or archived is still there, so
     /// its page stays; and a page whose book was already gone when it opened
-    /// (never seen live) reports nothing.
+    /// (never seen live) reports nothing — asserted only once its observation
+    /// has delivered (the dead book's chapter, tombstoned with it, arrives in
+    /// the snapshot's `deletedSections`, adopted after the report's check).
     @Test func aBookThatIsStillThereKeepsItsPage() async throws {
         try await withOpenPage(kind: .book) { session, db, book, _, workspace, structure in
             let ops = session.operations
@@ -368,13 +392,15 @@ struct DeadGatheringFacesTests {
 
             // A dead id opened cold.
             let gone = try ops.createReading(name: "gone", kind: .book)
+            try ops.createSection(in: gone.id, name: "one")
             _ = try ops.deleteReading(gone.id)
             var heard: [String] = []
             let cold = BookStructureModel(session: session, readingID: gone.id)
             _ = BookView(session: session, readingID: gone.id, structure: cold, onBookDeleted: { heard.append($0) })
             let observing = Task { await cold.start() }
             defer { observing.cancel() }
-            for _ in 0..<30 { pump(); await Task.yield(); try? await Task.sleep(for: .milliseconds(10)) }
+            await settle { !cold.deletedSections.isEmpty }
+            try #require(!cold.deletedSections.isEmpty, "premise: the observation delivered")
             #expect(cold.reading == nil && heard.isEmpty, "never seen live: nothing reports")
             _ = db
         }

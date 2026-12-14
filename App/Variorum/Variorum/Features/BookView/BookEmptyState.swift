@@ -61,8 +61,10 @@ nonisolated enum BookEmptyStateCopy {
     /// **The gathering's lines that take room on the Outline** (drawn in the
     /// title block at the page's width, never the out-of-flow line under the
     /// controls row): a deleted tag's leftover gathering, and an archived one
-    /// (P-1232-B5-3's line). No note can arrive under either
-    /// until her own act changes the page, so the room moves nothing she reads.
+    /// (P-1232-B5-3's line). No note can arrive under either while its line
+    /// stands: a note comes only once the gathering is unarchived (by her, an
+    /// AI client or sync) or its deleted tags return (an undo), and either
+    /// redraws the page without the line — so the room moves nothing she reads.
     static func takesRoom(_ reading: Reading?, _ standing: Queries.RuleStanding) -> Bool {
         guard let reading, reading.kind == .gathering else { return false }
         return reading.archivedAt != nil || isDeadGathering(reading, standing)
