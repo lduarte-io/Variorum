@@ -44,7 +44,9 @@ struct MCPRuleReadThroughFoldTests {
         let terms = try #require(rule["or"] as? [Any])
         #expect((terms[0] as? [String: Any])?["tag"] as? String == "walk", "the retired copy reads as its survivor's path")
         #expect(((terms[1] as? [String: Any])?["not"] as? [String: Any])?["tag"] as? String == "garden")
-        #expect((terms[2] as? [String: Any])?["tag"] is NSNull, "a deleted tag's term stays the dead term")
+        let deleted = (terms[2] as? [String: Any])?[MCPBookFacts.deletedTagKey] as? [String: Any]
+        #expect(deleted?["id"] as? String == "d" && deleted?["name"] as? String == "gone",
+                "a deleted tag's term is not a survivor's: it reads as the deleted term with the name it had")
         #expect(book["outflow"] as? [String] == ["walk", "garden"], "the tagging list names the survivor")
         #expect(lanes.count == 1)
         #expect(lanes.first?["heading"] as? String == "walk")

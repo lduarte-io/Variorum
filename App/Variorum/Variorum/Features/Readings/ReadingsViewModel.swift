@@ -156,8 +156,11 @@ final class ReadingsViewModel {
     }
 
     static func message(_ error: Error) -> String {
+        // A failure that is no operations refusal speaks the Mac's words for
+        // it, else the Mac's plain sentence, its detail to the log — never the
+        // error's text on a face (VX-1196).
         guard let op = error as? OperationError else {
-            return "Operation failed: \(error)"
+            return OpsRefusalCopy.macPlainWords(for: error)
         }
         switch op {
         case .lockedReading:
@@ -187,7 +190,11 @@ final class ReadingsViewModel {
         case .gatheringRequiresRule:
             return OpsRefusalCopy.message(for: op)
         default:
-            return "The operation was refused: \(op)"
+            // Every other refusal in the Mac's words where it has them, else
+            // the shared table's on the Mac's roads. A case the table does
+            // not word falls to its pinned last resort, "Refused: ‹case›"
+            // (`VM62MacRefusalWordsPinTests`).
+            return OpsRefusalCopy.macWords(for: op) ?? OpsRefusalCopy.message(for: op, roads: .mac)
         }
     }
 }

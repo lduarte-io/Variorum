@@ -345,6 +345,11 @@ enum MCPWireRefusalCopy {
         if let refusal = error as? Operations.MCPTakeReplacementRefusal {
             return MCPWriteTools.replacementWords(refusal)
         }
+        // P-1323-D6: a deleted tag's term the stored rule or lanes do not hold
+        // (never an `OperationError`: no door of hers sends one back).
+        if let refusal = error as? Operations.MCPDeletedTagNotHeld {
+            return MCPBookFacts.deletedTagNotHeldWords(refusal.place)
+        }
         guard let error = error as? OperationError else { return nil }
         switch error {
         case .postNotInReading:

@@ -30,6 +30,7 @@ extension MCPTwoStoreCatalogServerTests {
         + divergeArms
         + duplicateBookArms
         + restoreArms
+        + deletedTagArms
 
     // MARK: - READ
 

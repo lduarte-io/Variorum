@@ -194,7 +194,7 @@ struct VX1134TagNameInkTests {
         #expect(Kind.lane(.init(index: 0, name: "m", lane: .init(rule: .or([.tag("a"), .tag("b")])))).namedTag
                 == nil)
         #expect(Kind.unfiled.namedTag == nil)
-        #expect(BookOutlineRows.Row.tagHeading(path: "week", ordinal: 0).namedTag == .path("week"))
+        #expect(BookOutlineRows.rows(flat: [Self.entry("n", path: "week")]).first?.namedTag == .path("week"))
         #expect(BookOutlineRows.Row.unfiledHeading.namedTag == nil)
         #expect(BookOutlineRows.Row.note(Self.entry("n")).namedTag == nil)
     }

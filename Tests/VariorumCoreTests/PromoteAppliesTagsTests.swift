@@ -47,7 +47,7 @@ struct PromoteAppliesTagsTests {
             try ops.removeTag(dropped.id, fromPost: note.id)
             let added = try ops.createTag(name: "added")
             try ops.applyTag(added.id, toPost: note.id)
-            try ops.deleteTag(doomed.id)
+            try ops.deleteTag(doomed.id, removing: .empty)
 
             try ops.promoteNoteVersion(version.post.id, of: note.id)
 

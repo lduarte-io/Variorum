@@ -154,7 +154,7 @@ struct MobileTagManagerTests {
                 #expect(!arm.contains("Mac"), "the consequence, never a platform")
             }
 
-            await model.delete(lifeID)
+            await model.delete(lifeID, removing: .empty)
             #expect(model.tags.map(\.path) == ["sea"],
                     "the subtree is gone from the live taxonomy; the sibling survives")
             let liveApplications = try await db.read { db in

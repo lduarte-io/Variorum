@@ -109,7 +109,8 @@ struct BookOrderConversionTests {
             id: "s", name: "collected", kind: .gathering, createdAt: now, updatedAt: now)
         let curated = Reading(
             id: "c", name: "book", kind: .book, createdAt: now, updatedAt: now)
-        #expect(BookOrderChoices.storedLabel(for: smart) == "as collected")
+        #expect(BookOrderChoices.storedLabel(for: smart) == "Created ↑",
+                "VX-1269: named for the order it reads in — the created date, oldest first")
         #expect(BookOrderChoices.storedLabel(for: curated) == "Manual order")
         #expect(BookOrderChoices.storedLabel(for: nil) == "book's order")
     }

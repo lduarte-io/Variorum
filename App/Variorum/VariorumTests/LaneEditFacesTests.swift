@@ -289,10 +289,20 @@ struct LaneEditFacesTests {
         // O-F5 — Rename Lane… pre-fills her name only.
         #expect(book.contains("(renameLaneName, renameLanePlaceholder) = GatheringLaneEdits.renameField(lane)"))
         #expect(!book.contains("renameLaneName = lane.lane.name ?? lane.name"), "the display-name pre-fill, retired")
-        // O-F4 — "+ add lane" and the family menu offer only what they can add.
+        // O-F4 — "+ add lane" and the family menu offer only what they can add,
+        // a lane naming a copy a sync fold retired counting as its survivor's
+        // (VX-1335 — the fold map `model.tagRoots`, offer and press alike).
         let sheet = try LaneFacesSource.code("Variorum/Features/BookView/BookSettingsSheet.swift")
-        #expect(sheet.contains("ForEach(GatheringLaneEdits.addableTags(model.wingTags, lanes: lanes), id: \\.id)"))
-        #expect(sheet.contains("let families = GatheringLaneEdits.addableFamilies(model.wingTags, lanes: lanes)"))
+        #expect(sheet.contains(
+            "ForEach(GatheringLaneEdits.addableTags(model.wingTags, lanes: lanes, survivors: model.tagRoots),"))
+        #expect(sheet.contains(
+            "let families = GatheringLaneEdits.addableFamilies(model.wingTags, lanes: lanes, survivors: model.tagRoots)"))
+        #expect(sheet.contains("lanes, tagID: tag.id, survivors: model.tagRoots)"), "the tag lane's press, through the map")
+        #expect(sheet.contains("lanes, childTagIDs: children, survivors: model.tagRoots)"),
+                "the family's press, through the map")
+        #expect(!sheet.contains("GatheringLaneEdits.addableTags(model.wingTags, lanes: lanes)"), "the offer without the map")
+        #expect(!sheet.contains("GatheringLaneEdits.addableFamilies(model.wingTags, lanes: lanes)"),
+                "the family offer without the map")
         #expect(!sheet.contains("ForEach(model.wingTags"), "every wing tag offered whole, retired")
     }
 }

@@ -229,6 +229,10 @@ nonisolated enum BookOutlineHeightModel {
         var unfiledHeading: CGFloat = 51
         /// A smart book's tag-path heading.
         var tagHeading: CGFloat = 51
+        /// The page's FIRST heading, of any kind: a heading row without its
+        /// 28-pt lead-in (51 − 28) — it stands at the title block's own
+        /// spacing (PROVISIONAL P-1232-B5-2).
+        var leadHeading: CGFloat = 23
         /// An expanded note's chrome: its header row and the padding under
         /// the surface — everything but the prose. The ROW is the surface
         /// plus this; the PLACEHOLDER inside the row is the surface alone.
@@ -260,6 +264,10 @@ nonisolated enum BookOutlineHeightModel {
         case chapterHeading
         case unfiledHeading
         case tagHeading
+        /// The page's first heading — a chapter's, a lane's, "unfiled" or a
+        /// tag path's — which carries no air above it, so it is not as tall
+        /// as the headings it would otherwise teach.
+        case leadHeading
         /// A collapsed card, by how many lines its preview wraps to (0…the
         /// card's line limit). Cards of one line count ARE the same height,
         /// which is what makes learning one of them teach the rest.
@@ -282,6 +290,7 @@ nonisolated enum BookOutlineHeightModel {
         case .chapterHeading: metrics.chapterHeading
         case .unfiledHeading: metrics.unfiledHeading
         case .tagHeading: metrics.tagHeading
+        case .leadHeading: metrics.leadHeading
         case .card(let lines):
             lines > 0
                 ? metrics.cardChrome + metrics.cardExcerptGap + CGFloat(lines) * metrics.cardLineHeight

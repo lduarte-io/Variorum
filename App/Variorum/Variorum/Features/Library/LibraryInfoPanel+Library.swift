@@ -110,7 +110,7 @@ nonisolated extension LibraryPreview {
             case .unfiledHeading:
                 result.append(.heading(id: "unfiled", name: "unfiled"))
                 i += 1
-            case .tagHeading(let path, let ordinal):
+            case .tagHeading(let path, let ordinal, _):
                 result.append(.heading(id: "path-\(ordinal)", name: path))
                 i += 1
             case .lane(let lane):

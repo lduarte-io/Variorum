@@ -65,7 +65,7 @@ struct DuplicateCarriesTagsTests {
             try ops.removeTag(gone.id, fromPost: post.id)
             let dead = try ops.createTag(name: "dead")
             try ops.applyTag(dead.id, toPost: post.id)
-            try ops.deleteTag(dead.id)
+            try ops.deleteTag(dead.id, removing: .empty)
 
             let result = try ops.duplicateAsVersion(post.id)
 

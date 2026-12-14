@@ -436,7 +436,7 @@ struct LockPlacementDeletionTests {
             let tag = try ops.createTag(name: "t")
             let application = try ops.applyTag(tag.id, toBlock: made.block.id)
             try ops.deleteBlock(made.block.id)
-            try ops.deleteTag(tag.id)
+            try ops.deleteTag(tag.id, removing: .empty)
 
             try ops.restoreBlock(made.block.id)
 
