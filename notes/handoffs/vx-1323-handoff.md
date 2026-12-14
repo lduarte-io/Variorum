@@ -60,7 +60,7 @@ The phone's delete now does what the Mac's does through the shared code: its con
 
 ## Canon
 
-The contract lines are changed in place (`e42197b38`): OperationContracts (`deleteTag`, `deleteUnusedTags`, the structural-undo sentence, `setReadingOutflow`, the laned bind's chapter name), AppSpec §9 and §12, SurfaceContracts (Settings ▸ Tags, the book settings sheet, the empty states, Lanes in a gathering, the Bookcase row, Arrivals), MCPSpec (deleting a tag is hers alone; a deleted tag's term; `collecting`). `Tools/canon-size`: "132310  total (harness limit 150000, headroom 17690)".
+The contract lines are changed in place (`e42197b38`): OperationContracts (`deleteTag`, `deleteUnusedTags`, the structural-undo sentence, `setReadingOutflow`, the laned bind's chapter name), AppSpec §9 and §12, SurfaceContracts (Settings ▸ Tags, the book settings sheet, the empty states and the page's leaving when its book is deleted, Lanes in a gathering, the Bookcase row, Arrivals), MCPSpec (deleting a tag is hers alone; a deleted tag's term; `collecting`). `Tools/canon-size`: "132310  total (harness limit 150000, headroom 17690)".
 
 ## Owed at the merge moment (the merging session, on latest main)
 
