@@ -34,6 +34,8 @@ Ticket: VX-1170 (umbrella; the members are its sub-issues) · Branch: `vx-1170-t
 
 Fourteen members, all Todo at the listing; none Done or Canceled. The listing governs (VX-953 and VX-1194 are seated and absent from the umbrella's description).
 
+**Re-listed 2026-12-14 ~04:20, before the ladder (the VX-548 rule):** the same fourteen, none added, none Done or Canceled on the board — VX-953, VX-1293 and VX-788 In Progress, the rest Todo. Beside them, the run's two SEATED non-members stand by ruling, not by the listing: VX-1351 and VX-1352 (A-1170-21/P-1170-4, built in unit 7).
+
 | Member | Kind · evidence · priority | One line |
 |---|---|---|
 | VX-953 | Bug · Confirmed · Medium | Margin grid: returning to the walk's note lands 2.5–3 pt off and corrects a quarter-second later; `TakesSeededEntryLandingTests` fails every time alone; passed 2026-11-04 |
