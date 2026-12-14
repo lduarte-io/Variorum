@@ -2,7 +2,7 @@
 # u8-leg.zsh — VX-1324 unit 8's throwaway leg runner (never a committed script; its text is kept as
 # notes/plans/vx-1324/probes/u8-leg.zsh.txt). ONE leg per invocation, so a window can stop between legs.
 #
-#   usage: zsh u8-leg.zsh <pin-root> <LEG>        LEG: L0r L0rS L0 L0h L0d L0f L1a L1b L2
+#   usage: zsh u8-leg.zsh <pin-root> <LEG>        LEG: L0r L0rS L0 L0m L0h L0d L0f L1a L1b L2
 #
 # Start it in its own session and poll for its done file in calls under three minutes:
 #   perl -MPOSIX -e 'exit 0 if fork; POSIX::setsid(); exec @ARGV' zsh <copy>/u8-leg.zsh <pin-root> <LEG>
@@ -40,11 +40,13 @@ X=( $P/Build/Products/*.xctestrun(N) )
 [[ -x $APPEXE ]] || { say "REFUSED: no host at $APPEXE"; finish 2 }
 
 RIG=(ZZVX1324U8OutlineRigProbe)
+LEAKS=0
 SHORT=(AAAVX1324U8StartProbe BookOutlineCostTests ZZZVX1324U8EndProbe)
 case $LEG in
   L0r)  types=($SHORT); n=5;  knobs=(TEST_RUNNER_VX1324_U8_SAMPLE=1) ;;
   L0rS) types=($SHORT); n=5;  knobs=(TEST_RUNNER_VX1324_U8_SAMPLE=1 TEST_RUNNER_VX1324_U8_STATICS=1) ;;
   L0)   types=($RIG);   n=10; knobs=(TEST_RUNNER_VX1324_U8_SAMPLE=1) ;;
+  L0m)  types=($RIG);   n=10; knobs=(TEST_RUNNER_VX1324_U8_SAMPLE=1); LEAKS=1 ;;
   L0h)  types=($RIG);   n=10; knobs=(TEST_RUNNER_VX1324_U8_SAMPLE=1 TEST_RUNNER_VX1324_U8_HOSTWINDOW=empty) ;;
   L0d)  types=($RIG);   n=10; knobs=(TEST_RUNNER_VX1324_U8_AGDESC=1) ;;
   L0f)  types=(ZZVX1324U8ForkStallProbe); n=1; knobs=(TEST_RUNNER_VX1324_U8_FORKSTALL=1) ;;
@@ -90,8 +92,17 @@ answer() {
     t2=$(now)
     heap --forkCorpse $pid > $W/hold-$tag-heap.txt 2>&1
     t3=$(now)
+    t4=$t3; t5=$t3
+    if (( LEAKS )); then
+      # The holder of what the sweep left: the corpse's autorelease pools, and a memory graph whose
+      # reverse traces (leaks <memgraph> --traceTree=<address>) are read after the leg, off the stage.
+      leaks --forkCorpse --autoreleasePools $pid > $W/hold-$tag-leaks-pools.txt 2>&1
+      t4=$(now)
+      leaks --forkCorpse --noContent --outputGraph=$W/hold-$tag.memgraph $pid > $W/hold-$tag-leaks-graph.txt 2>&1
+      t5=$(now)
+    fi
     touch $go
-    say "HOLD $tag pid=$pid base=$base: vmmap summary $t0–$t1, vmmap at base $t1–$t2, heap $t2–$t3"
+    say "HOLD $tag pid=$pid base=$base: vmmap summary $t0–$t1, vmmap at base $t1–$t2, heap $t2–$t3, leaks pools $t3–$t4, leaks graph $t4–$t5"
     LC_ALL=C grep -a -E 'Hosting|ViewGraph|GraphHost|U8|Sheet|Popover|AppKitWindow|BookView|BookStructureModel|AppSession' \
       $W/hold-$tag-heap.txt | head -80 > $W/hold-$tag-heap-extract.txt
   fi

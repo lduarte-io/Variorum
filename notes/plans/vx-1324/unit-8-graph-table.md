@@ -1,4 +1,4 @@
-NOT DONE — unit 8 (F-1324-5; ticket VX-1363): the probe is WRITTEN as kept text and has NOT been compiled or run; nothing was built or on the stage in this session. Its build waits for the QUIET's lift, in the orchestrator's pin (`~/dev/variorum-vx-1324-pin4` at `1f212f43e`). Every claim about AttributeGraph's table that rests on the outside lookup is marked EXTERNAL or READING — it comes from reimplementations of an older AttributeGraph (6.5.1) and third-party reports, not shown against this machine's 8.0.76.
+NOT DONE — unit 8 (F-1324-5; VX-1363): window 1 ran L0r and L0 only (both GREEN, read below); the other legs of PIECE 4's plan have not run; the holder of a swept BookView mount is NOT yet named (the next leg, L0m, would name it); no fix is built. Every claim about AttributeGraph's table that rests on the outside lookup is marked EXTERNAL or READING.
 
 # VX-1324 unit 8 — the whole-Mac test host reaches SwiftUI's graph-table ceiling (F-1324-5, VX-1363)
 
@@ -16,7 +16,8 @@ Every claim carries one mark: **MEASURED** (a number or line on record, with whe
 | 3 | What could let SwiftUI's own windows go | DONE, short |
 | 4 | The measuring probe and its WINDOW PLAN | WRITTEN (`9bf668f42`: three Swift files and the runner as kept text; byte-identical copies of the Swift files in this worktree's ignored scratchpad); the WINDOW PLAN final (PIECE 4); the end-of-run read's home answered. **WAITING** for the lift: the build in the pin, then legs L0r and L0 |
 | 5 | The lookup's facts folded in | DONE (PIECE 5), the outside sources named |
-| 6 | The build at the lift; the window (L0r, L0 first) | NOT-STARTED — the orchestrator resumes this session in the pin |
+| 6 | The build at the lift; the window (L0r, L0 first) | DONE (02:48–02:52): built (one compile fix, `4d50f6d7d`); L0r and L0 GREEN; WINDOW 1, READ below — the sweep does not free a BookView mount (MEASURED) |
+| 7 | L0m — the holder named (a corpse memgraph at the rig's hold) | READY in the runner (`u8-leg.zsh.txt` `cb5310376d3e`); waits for a GO |
 
 ## WHAT IS MEASURED ABOUT THE CRASH
 
@@ -134,6 +135,77 @@ Run as: `perl -MPOSIX -e 'exit 0 if fork; POSIX::setsid(); exec @ARGV' zsh <copy
 - **Costs, said:** one more test in every whole run's count (a gate's predicted totals move by one); it relies on A and C, so it is built only after the probe has shown them sound against the corpse read; a run that crashes before the end prints nothing (the crash's own lines then speak).
 
 **What a gate would read, and when to say it aloud:** `graph table: step 256 of 1,024 MiB; in use 180 MiB now, high-water 230 MiB` (the shape). The step is the coarse alarm: **1,024 MiB is the last step — the next growth is the crash — so a step of 1,024 MiB is said aloud at every gate**, with the high-water against 1,024; a step of 256 MiB or less means the run peaked at most a quarter of the way. The 1 GiB ceiling and the fourfold steps are a READING until the probe sees the step move.
+
+## WINDOW 1, READ — L0r and L0 (claim `vx-1324`, 02:51:18 → 02:52:48 on 2026-12-14, the coordinator's GO, untimed, beside other builds)
+
+**The build (02:48–02:50, pin4 at `1f212f43e`):** the first build failed on two lines of the start probe — "instance method 'run' is unavailable from asynchronous contexts" (`RunLoop.main.run(until:)` inside the async turn helpers); fixed in the kept text by a synchronous `u8Pump()` (`4d50f6d7d`, sha256 `a56df6ef5b64…`), copied again (`cmp`), rebuilt: "** TEST BUILD SUCCEEDED **", 149 s wall; the probe's strings in the built `VariorumTests` (`AAA VX-1324 U8`, `ZZ VX-1324 U8`, `ZZZ VX-1324 U8`, `AGGraphVMRegionBaseAddress`, `HOLD-NOW pid=`). The other two probe files compiled unchanged.
+
+**Machine:** at the claim zero Variorum instances by both strict forms, no Problem Reporter, the newest crash report 02:34's (the polish round's second gate), the Debug defaults domain at 1,396 keys, load 8.68 7.12 5.27 (other efforts' builds and a hosted window ran beside). At the release: zero instances, no Problem Reporter, no new crash report, 1,396 keys, the probe's key `vx1324.u8.touch` absent, load 10.15 7.53 5.57. No restart in either leg. Evidence kept: `~/dev/variorum/App/Variorum/DerivedData/vx1324-evidence/u8-w1/` (both console logs, meta, result, every hold file, the runner logs).
+
+| Leg | Start → end (1-min load) | The run's own line | Executed / expected | Failing | Restarts · new crash reports · instances after |
+|---|---|---|---|---|---|
+| L0r | 02:51:27 (8.06) → 02:51:48 (6.06) | "✔ Test run with 5 tests in 3 suites passed after 13.614 seconds." | 5 of 5 (`assert-tests-ran` GREEN) | none | 0 · 0 · 0 |
+| L0 | 02:51:54 (5.36) → 02:52:41 (9.55) | "✔ Test run with 10 tests in 1 suite passed after 42.089 seconds." | 10 of 10 (GREEN) | none | 0 · 0 · 0 |
+
+### The numbers, as the legs printed them (A = the in-process table read; fields copied verbatim, one line per census; sizes in MB)
+
+**L0r** (start probe · `BookOutlineCostTests` · end probe; one host):
+
+| Census | footprint | agBase | entries | agRegionMB | agPresentMB = agInUseMB | agHighestInUseMB | reusable | tags | the small zone (in-process, KB in use) |
+|---|---|---|---|---|---|---|---|---|---|
+| start | 70 | 0x120874000 | 3 | 11.5 | 3.3 | 11.4 | 0.0 | [0] | 337 |
+| end (after the suite's sweep) | 227 | 0x1275f4000 | 64 | 64.9 | 22.2 | 64.9 | 0.0 | [0, 51] | 9,985 |
+| end, ten turns later | 227 | 0x1275f4000 | 64 | 64.9 | 22.2 | 64.9 | 0.0 | [0, 51] | 9,985 |
+| end, after the HOLD | 226 | 0x1275f4000 | 64 | 64.9 | 22.2 | 64.9 | 0.0 | [0, 51] | 9,985 |
+
+The sampler: `startCensus` 3.3 MB present (region 11.5); inside the cap-mount test 3.3 → 16.8 MB, the region 11.5 → 64.0 MB with the base moved (`0x120874000` → `0x1275f4000`), footprint to 171 MB; from the next test to the end 22.2 MB flat, footprint 227 MB. Windows at the end: `NSStatusBarWindow=7/7/7 NSWindow=1/0/0 SwiftUI.AppKitWindow=1/1/1` (the suite's window emptied by the sweep). The table's own zone read in-process: `zone[AttributeGraph] read=true inUseKB=0 blocks=0 allocatedKB=0` at every census.
+
+**L0** (the rig, one host; `LEFT[x]` = the earlier mounts by weak reference at the next test's start):
+
+| Census | footprint | agBase | entries | agRegionMB | agPresentMB = agInUseMB | agHighestInUseMB | the small zone KB | hostingAlive | windows NSWindow (all/content/visible) |
+|---|---|---|---|---|---|---|---|---|---|
+| a.baseline | 72 | 0x10df10000 | 3 | 4.3 | 1.4 | 4.3 | 337 | 0 | — |
+| b.writes.before | 72 | 0x10df10000 | 3 | 4.3 | 1.4 | 4.3 | 337 | 0 | — |
+| b.writes.after (40 writes) | 72 | 0x10df10000 | 3 | 4.3 | 1.4 | 4.3 | 337 | 0 | — |
+| c.start | 72 | 0x10df10000 | 3 | 4.3 | 1.4 | 4.3 | 337 | 0 | — |
+| c.peak | 225 | 0x129dd0000 | 64 | 64.9 | 22.2 | 64.9 | 9,985 | 1 | 1/1/1 |
+| d.start | 226 | 0x129dd0000 | 64 | 64.9 | 22.2 | 64.9 | 9,985 | 1 | 1/0/0 |
+| d.peak | 344 | 0x129dd0000 | 64 | 64.9 | 42.3 | 64.9 | 19,633 | 2 | 2/1/1 |
+| e.start | 344 | 0x129dd0000 | 64 | 64.9 | 42.3 | 64.9 | 19,633 | 2 | 2/0/0 |
+| e.peak | 462 | 0x129dd0000 | 64 | 64.9 | 62.4 | 64.9 | 29,280 | 3 | 3/1/1 |
+| f.start | 463 | 0x129dd0000 | 64 | 64.9 | 62.4 | 64.9 | 29,280 | 3 | 3/0/0 |
+| f.peak | 584 | 0x14350c000 | 6 | 256.0 | 81.6 | 81.6 | 38,928 | 4 | 4/1/1 |
+| g.start … j.end (g, h, i before and after 40 writes, j) | 585 | 0x14350c000 | 6 | 256.0 | 81.6 | 81.6 | 38,928 | 4 | 4/0/0 |
+| j.afterHold | 601 | 0x14350c000 | 6 | 256.0 | 81.6 | 81.6 | 38,928 | 4 | 4/0/0 |
+
+`LEFT[d] c.hosting=ALIVE c.model=ALIVE c.session=ALIVE c.structure=ALIVE` · `LEFT[e]` c and d all ALIVE · `LEFT[f]` c, d, e all ALIVE · `LEFT[g]`/`LEFT[h]` c, d, e, f all ALIVE. The sampler per test: `c_mount1` present 1.4 → 22.2 (region 4.3 → 64.9); `d_mount2` 22.2 → 32.7; `e_mount3` 42.3 → 62.4; `f_mount4` 62.4 → 78.2 (the region 64.9 → 256.0, the base moved); `i_writesOnly` 81.6 flat; `j_hold` 81.6 flat (29 samples). The host's own window: `SwiftUI.AppKitWindow`, its content `AppKitWindowHostingView<ModifiedContent<LazyView<…RootView…>>>`, its controller `AppKitWindowHostingController<…>`.
+
+**The corpse read at each HOLD (`vmmap -forkCorpse -summary`, the AttributeGraph rows whole; columns: virtual · resident · dirty · swapped · allocation count · bytes allocated · dirty+swap fragmentation · % fragmentation · regions) beside the inside read of the same moment:**
+
+| Hold | `AttributeGraph_0x…` (the table's zone) | `AttributeGraph Data (old mapping)` | `AttributeGraph graph data_0x…` | Inside, same moment |
+|---|---|---|---|---|
+| L0r `end` (02:51:45) | 64.0M · 20.2M · 20.2M · 0K · 486,401 · **18.3M** · 1,938K · 10% · 4 | 3,072K · 2,048K · 2,048K · 0K · — · — · — · — · 3 | 10.6M · 10.2M · 10.2M · 0K · 23,775 · 9,986K · 494K · 5% · 529 | A: region 64.9 (64 entries, a 0.9 MB neighbour tagged 51 counted past the table), present 22.2; C: the table's zone 0 KB, the small zone **9,985 KB** in use |
+| L0 `rig` (02:52:10) | 128.0M · 20.3M · 20.3M · 0K · 1,876,457 · **70.1M** · 0K · 0% · 5 | 4,096K · 2,048K · 2,048K · 0K · — · — · — · — · 4 | 39.2M · 39.0M · 39.0M · 0K · 91,512 · 38.0M · 959K · 3% · 1,970 | A: region 256.0 (6 entries), present 81.6; C: the table's zone 0 KB, the small zone **38,928 KB** in use |
+
+`vmmap -forkCorpse <pid> <base>` at A's base names the region `AttributeGraph_0x…` in both legs (L0r: `1275f4000-1276f4000` then `1276f4000-1279f4000`, "shared memory … AttributeGraph_0x7bea9202a0"). **`heap --forkCorpse` at the holds:** L0r — `1 NSHostingView<BookView>` alive, with `BookViewModel` and `BookStructureModel` key paths; L0 — **4 `U8Hosting<BookView>`, 4 `BookViewModel`, 4 `BookStructureModel`, 4 `AppSession`**, 4 `AppKitNavigationBridge<BookView>`, 4 `SharingServicePickerBridge<BookView>`, 18 `ViewGraph`. The holds' read times (the runner's log): L0r vmmap summary 1.5 s, at base 0.5 s, heap 7.5 s; L0 2.8 s, 2.0 s, 23.1 s.
+
+### What I make of them (READINGS, kept apart from the numbers)
+
+- **The sweep does not free a BookView mount — MEASURED.** In the rig, each mount's hosting view, model, structure and session are alive in every later test although the census shows its window emptied (`NSWindow=n/0/0`), and the corpse `heap` counts four of each. In L0r, `BookOutlineCostTests`' own mount survives its sweep the same way (one `NSHostingView<BookView>` alive at the end). So VX-1261's measured cure (empty the window, the hosting view goes) does not hold for this mount: something else holds the hosting view. VX-1261's pins mount a small view with `orderFrontRegardless`; this mount is a 300-note `BookView` made key with `makeKeyAndOrderFront`. What holds it is NOT shown.
+- **Each kept 300-note BookView holds about 17.5 MB of the table and about 120 MB of footprint** (L0: allocated 70.1M for four; L0r: 18.3M for one; A's present climbs about 20 MB a mount and never comes down). Nothing is given back to the OS (`reusable` 0.0 throughout).
+- **The step the table reached:** one 300-note mount took it to the 64 MiB step; the fourth took it to 256 MiB (A's region 4.3 → 64.9 → 256.0, the base moving at each growth). Four times larger and the next step is the last one.
+- **A against the corpse read:** A's base IS the corpse's `AttributeGraph_0x…` region (the at-base listing names it). A's present pages run about 10–20 % above the corpse's bytes allocated (22.2 against 18.3; 81.6 against 70.1) — present counts whole touched pages, allocated counts live bytes; A's walk over-counted 0.9 MB once by running into a neighbouring mapping (tag 51) — the gap rule wants the tag held constant. The corpse's resident and virtual columns for that zone do not track the live host (20.3M resident against A's 81.6 present; 128.0M virtual against A's 256 MiB region) and should not be read as the table's size; its **bytes allocated** is the number to watch.
+- **C does not read the table:** `malloc_zone_statistics` answers 0 for AttributeGraph's own zone (its statistics are not implemented in-process), while it matches the corpse's small zone to the kilobyte (9,985 against 9,986K; 38,928 against 38.0M). The table's bytes allocated come only from the corpse read's enumeration, or from A's present pages as an upper bound.
+- **Writes-only stretches:** 40 writes of a key nobody reads, before any mount and after four, moved nothing (1.4 → 1.4; 81.6 → 81.6). In this inert host the host's own window does not grow the table on writes; R3 is not shown, for this window and these writes.
+- **In-use did not come back after the suite, and neither did the highest page:** the coordinator's three-way question is answered by the first branch it did not expect — the suite's mount is still alive, so nothing came back at all.
+
+### What I would run next (one leg; runner-only, no rebuild)
+
+**L0m — the rig again, with its HOLD also writing a corpse memgraph and the corpse's autorelease-pool listing** (`leaks --forkCorpse --noContent --outputGraph=…` and `leaks --forkCorpse --autoreleasePools`), then, off the stage, `heap <memgraph> --addresses=U8Hosting` and `leaks <memgraph> --traceTree=<an address>`: the reverse tree names what holds a swept BookView's hosting view — the runner's pool (VX-1261's holder, reached by another road), a responder or key-view chain left by `makeKeyAndOrderFront`, or something of the app's. Knobs `TEST_RUNNER_VX1324_U8=1 TEST_RUNNER_VX1324_U8_SAMPLE=1`; `--expect-at-least 10`; about 3 minutes on the stage (the leg 45 s, the corpse reads about 1–2 minutes on a 600 MB host); not timed. Built into the runner's kept text (`u8-leg.zsh.txt`, sha256 `cb5310376d3e…`, `zsh -n` clean; the leg name `L0m`). The holder named decides the smallest test-side change (question 2).
+
+### The whole-run leg with only the sampler — is it sound for "the largest contributors"?
+
+Yes, with two additions, and on main's own tests. **What it gives:** the start probe starts A's sampler (one line a second, off the main thread) and runs first; every suite of the target runs as in a gate; the console log's suite lines and the sampler's timestamps give, per suite, how much the table's present pages rise and whether they come back — and from this window, a suite whose mounts are kept shows as a step that never comes down, which is exactly a contributor. The end probe's HOLD (`heap --forkCorpse` at the end) counts the hosting views still alive by class — the contributors by kind. **What it needs:** (1) a `W1`-style leg in the runner that runs `--whole` (no `-only-testing`; the probes switch on by their knob; `Tools/hosted-run --whole` keeps xcodebuild's diagnostics, as the rule wants); (2) A's walk held to tag 0 (a one-line change in the kept start probe, so a neighbour is never counted) — a rebuild, minutes; and, cheaply, (3) the end probe's HOLD extended with the L0m memgraph so the end state can be traced. **The tree:** this pin (main `41356184a`'s code plus this run's test changes; the probe in the ignored scratchpad) — main's own tests, the population every remaining gate carries. **Its cost:** a whole-run's stage time, and on a tree near the ceiling it may itself crash — the sampler's lines up to the crash still carry the curve. **First L0m:** if the holder is one shared road (the likeliest reading: every key-window page mount), a slice tells as much as the whole run, in minutes.
 
 ## PIECE 5 — the lookup's facts (EXTERNAL; one read-only Sonnet lookup, 2026-12-14)
 
