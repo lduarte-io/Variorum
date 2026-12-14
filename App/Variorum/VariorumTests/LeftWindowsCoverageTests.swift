@@ -105,6 +105,59 @@ struct LeftWindowsCoverageTests {
         #expect(report.uncovered.map(\.test) == ["u"])
     }
 
+    /// A generic window class is a window class, and so is every class below one; constructing
+    /// either, with or without `.init`, makes a window. A generic class that is no window makes
+    /// none.
+    @Test func aGenericWindowClassAndEveryClassBelowOneMakeAWindow() {
+        let report = Self.scan([
+            "Classes.swift": "final class GenericWindow<T: Hashable>: NSWindow {}\nfinal class BelowGeneric: GenericWindow<Int> {}\nfinal class Box<T> {}",
+            "Generic.swift": "struct GenericTests { @Test func g() { _ = GenericWindow<Int>(contentRect: .zero, styleMask: [], backing: .buffered, defer: false) } }",
+            "GenericInit.swift": "struct GenericInitTests { @Test func i() { _ = GenericWindow<[String: Int]>.init(contentRect: .zero, styleMask: [], backing: .buffered, defer: false) } }",
+            "Below.swift": "struct BelowTests { @Test func b() { _ = BelowGeneric(contentRect: .zero, styleMask: [], backing: .buffered, defer: false) } }",
+            "Boxed.swift": "struct BoxedTests { @Test func x() { _ = Box<Int>() } }",
+        ])
+        #expect(report.windowFiles == ["Below.swift", "Generic.swift", "GenericInit.swift"],
+                "a generic window class and a class below one are window classes; a generic class that is none is not")
+        #expect(report.uncovered.map(\.test).sorted() == ["b", "g", "i"])
+    }
+
+    /// A top-level `let` or `var` that makes a window — a stored closure, a global initialized
+    /// with one — is a rig: every file that names it makes a window. A private one reaches only
+    /// its own file, and a binding that makes no window reaches none.
+    @Test func aTopLevelBindingThatMakesAWindowReachesTheFilesThatNameIt() {
+        let report = Self.scan([
+            "Closure.swift": "let makeOne = { \(Self.makes) }",
+            "CallsClosure.swift": "struct CallsClosureTests { @Test func c() { makeOne() } }",
+            "Global.swift": "var sharedWindow = NSWindow(contentRect: .zero, styleMask: [], backing: .buffered, defer: false)",
+            "NamesGlobal.swift": "struct NamesGlobalTests { @Test func n() { _ = sharedWindow } }",
+            "Own.swift": "private let makeHere = { \(Self.makes) }\nstruct OwnTests { @Test func o() { makeHere() } }",
+            "Namesake.swift": "private let makeHere = { _ = 1 }\nstruct NamesakeTests { @Test func s() { makeHere() } }",
+            "Quiet.swift": "let utc = { TimeZone(identifier: \"UTC\")! }\nstruct QuietTests { @Test func q() { _ = utc() } }",
+        ])
+        #expect(report.windowFiles == ["CallsClosure.swift", "Closure.swift", "Global.swift", "NamesGlobal.swift", "Own.swift"],
+                "a binding that makes a window reaches the files that name it; a private one stays in its file")
+        #expect(report.uncovered.map(\.test).sorted() == ["c", "n", "o"])
+    }
+
+    /// An implicit `.init(…)` makes a window when the code beside it names a window type: a
+    /// type annotation `: T =` just before it, or a window initializer's own first label
+    /// wherever its type comes from. The same `.init` on another type, or on an expression
+    /// (`self.init`), makes none.
+    @Test func anInitializerOnAWindowTypeTheCodeBesideItNamesMakesAWindow() {
+        let report = Self.scan([
+            "Window.swift": "final class TestWindow: NSWindow { convenience init() { self.init(contentRect: .zero, styleMask: [], backing: .buffered, defer: false) } }",
+            "Annotated.swift": "struct AnnotatedTests { @Test func a() { let w: NSWindow = .init(contentViewController: NSViewController()); _ = w } }",
+            "Optional.swift": "struct OptionalTests { @Test func p() { let w: AppKit.TestWindow? = .init(); _ = w } }",
+            "Returned.swift": "func makeWindow() -> NSPanel {\n    return .init(contentRect: .zero, styleMask: [], backing: .buffered, defer: false)\n}",
+            "CallsReturned.swift": "struct CallsReturnedTests { @Test func r() { _ = makeWindow() } }",
+            "Argument.swift": "struct ArgumentTests { @Test func g() { host(.init(contentRect: .zero, styleMask: [], backing: .buffered, defer: false)) } }",
+            "Other.swift": "struct OtherTests { @Test func o() { let r: CGRect = .init(x: 0, y: 0, width: 1, height: 1); let s = NSSize.init(width: 1, height: 1); _ = (r, s) } }",
+        ])
+        #expect(report.windowFiles == ["Annotated.swift", "Argument.swift", "CallsReturned.swift", "Optional.swift", "Returned.swift"],
+                "an implicit initializer on a window type the code beside it names makes a window; on another type it makes none")
+        #expect(report.uncovered.map(\.test).sorted() == ["a", "g", "p", "r"])
+    }
+
     @Test func aSuiteAroundTheTestCoversItWhereverItIsDeclared() {
         let report = Self.scan([
             "Outer.swift": "@Suite(.leftWindowsLetGo) struct OuterTests { @Suite struct Inner { @Test func nested() { \(Self.makes) } } }",

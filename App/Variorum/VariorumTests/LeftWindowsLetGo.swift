@@ -34,9 +34,8 @@
 //  (`LeftWindowsLetGo.AnotherTestInside`).
 //
 //  Its coverage is pinned: `LeftWindowsCoverageTests` fails by name for any test in a file the
-//  scan reads as making a window when no suite around it carries the trait. The scan does not see
-//  a generic window class, a top-level closure that makes a window or an initializer called on an
-//  inferred type (`LeftWindowsCoverage`'s header says why).
+//  scan reads as making a window when no suite around it carries the trait. What the scan reads
+//  as making a window, and what it does not see, is `LeftWindowsCoverage`'s header.
 //
 
 import AppKit
