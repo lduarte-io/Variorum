@@ -1,4 +1,4 @@
-NOT DONE — STOPPED: unit 8b, the alarm (VX-1363; A-1324-37). The file compiles unchanged at `b1ebb8051`; the window ran (G, A1, A2, all GREEN, 05:05–05:08) and **check (iii) FAILED on A2**: the line read 12.6 MiB in use where the probe's present-only count read 1.1 MiB in the same host seconds earlier and the corpse's zone held 997K. **Check (i) also failed as written**, through a misprediction of mine about what vmmap names after the zone. The step, the entry count and the base are corroborated on both legs. The in-use figure is NOT trusted. No change has been made to the file. A proposal is below (WINDOW READ), and the cold review has not run.
+NOT DONE — unit 8b, the alarm (VX-1363; A-1324-37): the first window STOPPED on check (iii) (WINDOW READ). The in-use figure was RULED and CHANGED: present and not reusable again, the compressor's pages printed apart only when there are any (`ae0819871`). That change is compiled in both places and READY for the rerun (G2, B2, B1); NOT yet run. The cold review has not run.
 
 # VX-1324 unit 8b — the alarm: VX-1363's end-of-run reading of the graph table, as its own small PR off main
 
@@ -18,7 +18,7 @@ Every claim carries one mark: **MEASURED** (a number or line on record, with whe
 | 5 | The build from scratch in the worktree (`DerivedData/vx1363`) and its log read for warnings in the file | **DONE: "** TEST BUILD SUCCEEDED **"**, 04:54:23 → 05:01:40 (437 s wall; another effort's build ran beside it), at `b1ebb8051`, no change needed to compile. The log: 0 diagnostics naming `zzzAAGraphTableAlarmTests.swift` (112 warnings, all in other files); the file's per-file compile line present; the line's text and `AGGraphVMRegionBaseAddress` found in the built `VariorumTests`; one `.xctestrun`; the worktree clean |
 | 6 | Leg G (window 1) | **DONE, GREEN, as predicted** (WINDOW READ) |
 | 7 | The line against the outside read in the fourth pin (window 2: legs A1, A2; A3 does not run tonight — the machine lets pages go) | **RUN: A1 all four checks hold; A2 GREEN as a run, checks (ii) and (iv) hold, (i) failed as written (the step corroborated otherwise), (iii) FAILED** (WINDOW READ). The file was taken out of the pin's scratchpad and the pin GIVEN BACK at 05:09:05 (scratchpad listing and porcelain as before; no memory graph written; the products and unit 8's four probes untouched). Before that: **THE FOURTH PIN WAS MINE FROM 05:02:01** (checked idle first: no runner or build on it, porcelain empty) until window 2's legs are read; then given back. **Its build DONE: "** TEST BUILD SUCCEEDED **"**, 05:02:01 → 05:03:55 (114 s, incremental), the file copied into the ignored scratchpad from `b1ebb8051` (`cmp` identical), 0 diagnostics naming it, the line's text in the pin's bundle beside the probes' strings, porcelain still empty. The runner and reader written into the session's scratch folder (`cmp` identical to the kept texts, `zsh -n` clean). **READY for a GO**; legs not run |
-| 8 | The final comment pass over the one file; a commit carrying the result lines; READY/DONE | HELD — the in-use definition must be ruled first (WINDOW READ, THE PROPOSAL) |
+| 8 | The in-use ruling built; the rerun; the final comment pass; DONE | **RULED and BUILT (`ae0819871`, pushed): both incremental builds succeeded; READY for G2, B2, B1** (THE RULING AND THE RERUN, below); the rerun NOT run |
 
 ## THE ORCHESTRATOR'S RULINGS ON THIS RECORD (relayed at the lift, 04:53)
 
@@ -227,7 +227,45 @@ The checks:
    - About 5 minutes on the stage.
    - The cold review then reads the corrected file. The review comes after the change, so no second review round is needed for it.
 
-## READY — THE PAIR AS IT NOW STANDS (both builds done; one claim, back to back; the machine lets pages go)
+## THE RULING AND THE RERUN (ruled after the window read; built 05:10–05:15)
+
+**Ruled by the orchestrator** (its ruling 3 withdrawn on A2's evidence; my reading of check (i) accepted):
+1. "In use now" is present and not reusable again, with the doc sentence: a page the compressor holds is not counted, so under memory pressure the figure can read low; the step is the reading that cannot.
+2. Pages the compressor holds are printed as their own figure, ONLY when there are any — counted as paged out and not present within the same step. With none, the line keeps its old shape. The doc says in one sentence why the two are not added (A2's host: 11.5 MiB the table had given back read as paged out).
+3. The step, the entry count, the base, the bound and the name stand. The highest page in use follows the in-use definition.
+4. The rerun's checks: (i) as rewritten; (iii) adds that in use EQUALS the end probe's old-walk figure, and that the compressor figure, when printed, is at most `agPresentMB − agInUseMB` at the hold.
+
+**Built — `ae0819871` on `vx-1363-graph-table`, pushed.** The commit message states what changed and why, with A2's figures.
+- `queryPages()`: a present page counts as in use unless it is reusable, and only such pages move the highest page. A page not present but paged out counts in `pagesCompressed`. The kernel never reports both bits on one page (PIECE 5).
+- The line appends `; <C> MiB more held by the compressor, live or let go` only when `pagesCompressed > 0`.
+- The doc paragraph says the above in five sentences.
+- **Placement, said:** the compressor clause follows the whole in-use clause ("… MiB in use now, the highest page in use ends at … MiB"), so that clause stays one piece, and comes before the parenthesised entries and base.
+
+The builds:
+- **The worktree, incremental:** "** TEST BUILD SUCCEEDED **", 05:12:07 → 05:13:08 (61 s). The QUIET flag was checked absent first. 0 diagnostics name the file, and the new clause's text is in the built bundle.
+- **The fourth pin is MINE AGAIN FROM 05:13:23.** I checked first that no runner or build was on it and that its porcelain was empty. The file at `ae0819871` was copied into its ignored scratchpad (`cmp` identical). Its incremental build: "** TEST BUILD SUCCEEDED **", 05:13:23 → 05:14:35 (72 s), 0 diagnostics naming the file, the clause's text beside the probes' strings in the bundle. Its porcelain is still empty.
+
+**The runner:** the first window's evidence folders `u8w/A1` and `u8w/A2` are kept, so the rerun uses new leg names. `probes/u8b-leg.zsh.txt` now accepts `B1`/`B2` as A1/A2 again (sha256 `8a1a1aec7192…`, `zsh -n` clean; the scratch copy `cmp` identical). Leg G's rerun uses a fresh evidence folder, `G2`.
+
+### The line's shapes, exactly as the code prints them (COMPILED; PENDING the rerun)
+
+- No page held by the compressor: `graph table: step <S> of 1,024 MiB (that ceiling is an outside reading); <U> MiB in use now, the highest page in use ends at <H> MiB (<N> map entries from 0x<base>; macOS <a.b.c>)`
+- Some held by the compressor: `graph table: step <S> of 1,024 MiB (that ceiling is an outside reading); <U> MiB in use now, the highest page in use ends at <H> MiB; <C> MiB more held by the compressor, live or let go (<N> map entries from 0x<base>; macOS <a.b.c>)`
+- With no page in use, `the highest page in use ends at <H> MiB` reads `no page in use`. The "not read" shapes are unchanged.
+
+### READY — the rerun (one claim; G2 in the worktree, then B2 and B1 in the pin)
+
+| Leg | Suite types (count) | Expect | Predicted, before it runs | Minutes |
+|---|---|---|---|---|
+| **G2** | `BookOutlineCostTests LeftWindowsCoverageTests GraphTableAlarmTests ActiveHostCloseTests` (4), products `DerivedData/vx1363` at `ae0819871`, evidence `DerivedData/vx1363-evidence/G2` | 13 | "✔ Test run with 13 tests in 4 suites passed …". The coverage line "886 files, 323 make a window". The close's sort pin green. The line: step 64, 4 entries, about 1.0–1.5 MiB in use. The compressor clause most likely absent (present only if this host compresses table pages) | ~0.5 |
+| **B2** (A2 again) | `BookOutlineCostTests ZZZVX1324U8EndProbe GraphTableAlarmTests` (3), the pin | 5 | "✔ Test run with 5 tests in 3 suites passed …". Step 64, 4 entries. **In use and the highest page EQUAL the end probe's `end.afterHold` `agInUseMB` and `agHighestInUseMB`** (same definition, same range when its `agRegionMB` is 64.0). A compressor clause, if printed, is at most the hold's `agPresentMB − agInUseMB`. (i): the touching corpse rows from the base sum to exactly 64 MiB (1, 3, 12, 48), then a gap or another type, and the old-mapping row counts 3 regions (4³ MiB). (ii) 4 = 4 rows. (iii) in use between the zone's bytes allocated and 1.3 × it + 0.5 MiB, and equal to the old walk. (iv) the base the same everywhere | ~0.7 |
+| **B1** (A1 again; under a minute — A1's runner took 30 s) | `ZZZVX1324U8EndProbe GraphTableAlarmTests` (2), the pin | 2 | "✔ Test run with 2 tests in 2 suites passed …". Step 4, 2 entries. In use at most the old walk's `agInUseMB` (equal only if that walk stopped at 4.0 MiB; A1's ran over touching mapped files). The old-mapping row counts 1 region. Checks (i), (ii) and (iv) as A1 | ~0.5 |
+
+**Asked: 6 minutes** (about 2 of legs, the rest the holds' reads and the release). Not timed; no quiet machine needed. Nothing forced or reverted.
+
+**After:** the release; the result lines in the traps' form; the checks per leg with the corpse rows. Then the file comes out of the pin's scratchpad, and the pin is given back with its products and unit 8's four probes untouched.
+
+## (SUPERSEDED BY THE RERUN ABOVE) READY — THE PAIR AS IT NOW STANDS (both builds done; one claim, back to back; the machine lets pages go)
 
 | Leg | Where (products) | Suite types (count) | Expect | Predicted, before it runs | Minutes |
 |---|---|---|---|---|---|

@@ -8,7 +8,7 @@
 # claims or releases the stage, never posts an event, never captures the display and never signals a process
 # (kill -0 sends nothing).
 #
-#   usage: zsh u8b-leg.zsh <pin-root> <LEG>        LEG: A1 A2 A3
+#   usage: zsh u8b-leg.zsh <pin-root> <LEG>        LEG: A1 A2 A3, and B1 B2 (A1 and A2 again on a later build)
 #   start: perl -MPOSIX -e 'exit 0 if fork; POSIX::setsid(); exec @ARGV' zsh <copy>/u8b-leg.zsh <pin-root> <LEG>
 #   poll:  [[ -f <pin-root>/App/Variorum/DerivedData/vx1324-u8/u8w/<LEG>.done ]]
 
@@ -36,8 +36,8 @@ X=( $P/Build/Products/*.xctestrun(N) )
 [[ -f $HERE/u8b-table-rows.py ]] || { say "REFUSED: no u8b-table-rows.py beside this script"; finish 2 }
 
 case $LEG in
-  A1) types=(ZZZVX1324U8EndProbe GraphTableAlarmTests); n=2 ;;
-  A2) types=(BookOutlineCostTests ZZZVX1324U8EndProbe GraphTableAlarmTests); n=5 ;;
+  A1|B1) types=(ZZZVX1324U8EndProbe GraphTableAlarmTests); n=2 ;;
+  A2|B2) types=(BookOutlineCostTests ZZZVX1324U8EndProbe GraphTableAlarmTests); n=5 ;;
   A3) types=(ZZVX1324U8OutlineRigProbe ZZZVX1324U8EndProbe GraphTableAlarmTests); n=12 ;;
   *)  say "REFUSED: unknown leg $LEG"; finish 2 ;;
 esac
