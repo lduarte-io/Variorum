@@ -430,6 +430,23 @@ final class TakesBoardLayout {
     /// fanned, so the scroll's bloom never holds it and its strip unmounts on
     /// screen or off — the visibility exception is the hand-close doors' only
     /// (the VX-770 ladder, round 1 F2).
+    /// The blocks a page is kept for, by either key — what
+    /// `TakesOpenFanRule.stalePages` judges. Empty while nothing is paged.
+    var pagedBlockIDs: Set<String> {
+        guard !pageOffsets.isEmpty else { return [] }
+        let railPrefix = Self.railPageKey("")
+        return Set(pageOffsets.keys.map { $0.hasPrefix(railPrefix) ? String($0.dropFirst(railPrefix.count)) : $0 })
+    }
+
+    /// The pages of fans that are gone — the conductor hands over the set
+    /// `TakesOpenFanRule.stalePages` decided. A block holding one take is not
+    /// fanned, so no bloom keeps its strip mounted: its pages go on screen or
+    /// off, as the collapse door's do.
+    func forgetStalePages(_ blockIDs: Set<String>) {
+        guard !blockIDs.isEmpty else { return }
+        forgetPages(ofClosed: blockIDs, evenWhileOnScreen: true)
+    }
+
     private func forgetPages(ofClosed blockIDs: Set<String>, evenWhileOnScreen: Bool = false) {
         for blockID in blockIDs
         where evenWhileOnScreen || !(followTheScroll && isRowVisible(blockID)) {

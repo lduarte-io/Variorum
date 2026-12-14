@@ -100,18 +100,22 @@ final class TakesViewModel {
     /// instead of adopted.
     @ObservationIgnored private var storeWriteGeneration = 0
     /// Whether a projection has ever been adopted — the policy's `loaded`
-    /// input (a first value has no display to protect).
-    @ObservationIgnored private(set) var loaded = false
+    /// input (a first value has no display to protect). Observed: before it
+    /// the board has read nothing of the note, so it says nothing of it — the
+    /// empty-state face waits for it (P-1170-1). It turns
+    /// once, in the same adoption as the first projection, so it costs no
+    /// update of its own.
+    private(set) var loaded = false
 
     /// **The fan style the board speaks** — the projection's, once it has
     /// arrived; before it, the library's stored style as the board's host has
     /// it (`stored`, the theme store's copy of the same setting). The
     /// projection's placeholder `.stack` is never a style she chose, so it is
-    /// never said (VX-792).
+    /// never said (P-1170-1).
     nonisolated static func shownFanStyle(
         loaded: Bool, projected: FanStyle, stored: FanStyle
     ) -> FanStyle {
-        projected
+        loaded ? projected : stored
     }
 
     // MARK: - Observable state
@@ -3020,6 +3024,10 @@ final class TakesViewModel {
             board.closeCollapsedFans(TakesOpenFanRule.collapsed(
                 open: board.expandedBlocks, heldBefore: heldBefore, in: projection.slots))
         }
+        // …and a page kept for a fan that is gone goes too, the fans the open
+        // set never held included (a follow-the-scroll bloom).
+        board.forgetStalePages(TakesOpenFanRule.stalePages(
+            paged: board.pagedBlockIDs, in: projection.slots))
         rememberOpenBlocksHoldingTakes()
     }
 

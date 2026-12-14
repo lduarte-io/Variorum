@@ -110,3 +110,41 @@ struct TakesScrollBloomCollapseTests {
         }
     }
 }
+
+nonisolated private func pagedSlot(
+    _ id: String, live: Int, gap: Bool = false
+) -> Queries.RenderedBlock {
+    Queries.RenderedBlock(
+        blockID: id, placementID: "p-\(id)", position: "a\(id)",
+        variantID: gap ? nil : "v-\(id)", text: gap ? nil : "words",
+        activeVariantCount: gap ? 0 : live, liveVariantCount: gap ? 0 : live,
+        commentCount: 0, variantLocked: false)
+}
+
+@Suite("VX-786 — which kept pages belong to a fan that is gone (TakesOpenFanRule, pure)", .leftWindowsLetGo)
+struct TakesStalePagesRuleTests {
+    @Test func onlyAPagedBlockHoldingOneTakeLosesItsPage() {
+        let slots = [
+            pagedSlot("collapsed", live: 1), pagedSlot("fanned", live: 3),
+            pagedSlot("unpaged", live: 1), pagedSlot("gap", live: 0, gap: true),
+        ]
+        let paged: Set<String> = ["collapsed", "fanned", "gap", "left-the-note"]
+        #expect(TakesOpenFanRule.stalePages(paged: paged, in: slots) == ["collapsed"],
+                "a fan still fanned keeps its page; a gap and a block that left are no evidence")
+        #expect(TakesOpenFanRule.stalePages(paged: [], in: slots).isEmpty, "nothing paged, nothing to forget")
+    }
+
+    @Test func theLayoutForgetsBothKeysOfAStalePageOnScreenOrOff() {
+        let layout = TakesBoardLayout()
+        layout.followTheScroll = true
+        layout.rowAppeared("a")
+        layout.setPage("a", to: 1, limit: 1)
+        layout.setPage(TakesBoardLayout.railPageKey("b"), to: 1, limit: 1)
+        layout.setPage("c", to: 1, limit: 1)
+        #expect(layout.pagedBlockIDs == ["a", "b", "c"], "either key names its block")
+        layout.forgetStalePages(["a", "b"])
+        #expect(layout.pageOffsets["a"] == nil && layout.pageOffsets[TakesBoardLayout.railPageKey("b")] == nil,
+                "both keys go, the on-screen row's included")
+        #expect(layout.pageOffsets["c"] == 1, "a page not named stays")
+    }
+}

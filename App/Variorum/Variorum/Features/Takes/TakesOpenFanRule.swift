@@ -70,4 +70,23 @@ enum TakesOpenFanRule {
         }
         return gone
     }
+
+    /// The blocks whose strip PAGE belongs to a fan that is gone: a page is
+    /// kept for them, and `slots` shows them holding at most their one take
+    /// (counted as `collapsed` counts, archived included). A strip of one card
+    /// has no page to turn, so a page kept for it is the old fan's — and a fan
+    /// that regrows is a new strip, born at its first page. This reaches the
+    /// fans the open set never held (a follow-the-scroll bloom, R25), which
+    /// `collapsed` cannot. A gap, and a block the note no longer holds, are
+    /// left as they are. Empty, and no pass at all, when nothing is paged.
+    nonisolated static func stalePages(
+        paged: Set<String>, in slots: [Queries.RenderedBlock]
+    ) -> Set<String> {
+        guard !paged.isEmpty else { return [] }
+        var stale: Set<String> = []
+        for slot in slots where !slot.isGap && slot.liveVariantCount <= 1 && paged.contains(slot.blockID) {
+            stale.insert(slot.blockID)
+        }
+        return stale
+    }
 }

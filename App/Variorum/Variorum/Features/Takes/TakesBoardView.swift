@@ -782,7 +782,10 @@ struct TakesBoardView: View {
                 boardWidth: proxy.size.width, measure: articleMeasure)
             ScrollViewReader { column in
             ScrollView {
-                if model.projection.slots.isEmpty {
+                // Only once the projection has SAID the note holds no block:
+                // before it the board has read nothing, and draws the bare
+                // page (P-1170-1).
+                if model.loaded, model.projection.slots.isEmpty {
                     // Batch 6: an empty post must never be a dead end.
                     // 17o batch c (row 15, her punchlist 10): and the first
                     // block can be MADE here — one shared face with Lenses,
