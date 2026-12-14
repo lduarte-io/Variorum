@@ -11,9 +11,10 @@
 //  The face edits the v2 rule ITSELF (`Domain/RuleEditing` — its state is a
 //  `RuleTerm?`), for the shapes the grammar offers: tag terms (picked from the
 //  wing's live tags, stored by ID, shown by their live path, a deleted one
-//  by the name it had — `TagNameWords`) and the star term, combined with all-of / any-of / not and
-//  grouping. GRANDFATHERED legacy terms draw read-only and are never offered
-//  (#166(d)); a MALFORMED stored rule refuses editing entirely.
+//  by the name it had — `TagNameWords`) and the star term, combined with
+//  all-of / any-of / not and grouping. GRANDFATHERED legacy terms draw
+//  read-only and are never offered (#166(d)); a MALFORMED stored rule
+//  refuses editing entirely.
 //
 //  It serves GATHERINGS and BOOKS — a book's rule IS its intake. For a book
 //  it also carries the two Collecting settings: the join dial

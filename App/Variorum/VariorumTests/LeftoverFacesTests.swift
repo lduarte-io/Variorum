@@ -100,6 +100,20 @@ struct LeftoverFacesTests {
                 == [.tag("#walk", .id("walk-id"))])
     }
 
+    // MARK: - An Arrivals row's why-it-waits
+
+    @Test func aRowTaggedByADeletedTagNamesIt() {
+        func row(tagPath: String?, deletedTagPath: String?) -> Queries.BookArrival {
+            Queries.BookArrival(
+                id: "a", postID: "p", title: "t", arrivedAt: "2026-12-01T00:00:00.000Z",
+                provenance: ArrivalProvenance(kind: .tagged, client: nil, reason: nil, tag: "w", after: nil),
+                tagPath: tagPath, deletedTagPath: deletedTagPath)
+        }
+        #expect(ArrivalsReviewCopy.why(row(tagPath: "walk", deletedTagPath: nil)) == "Tagged #walk")
+        #expect(ArrivalsReviewCopy.why(row(tagPath: nil, deletedTagPath: "walk")) == "Tagged #walk (deleted)")
+        #expect(ArrivalsReviewCopy.why(row(tagPath: nil, deletedTagPath: nil)) == "Tagged")
+    }
+
     // MARK: - The empty state
 
     @Test func theEmptyStateSaysWhyAGatheringCanNeverShowANote() {
