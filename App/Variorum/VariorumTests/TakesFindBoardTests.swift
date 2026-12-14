@@ -686,6 +686,11 @@ struct TakesFindBoardTests {
         return Array(1...max(1, asked))
     }()
 
+    /// The forced test's reps run in this host, and those whose first request
+    /// really misrouted — the count its log line prints.
+    private static var forcedReps = 0
+    private static var forcedRepsMisrouted = 0
+
     /// **⌘F right after the entry landing's second correction has re-laid out
     /// the column: the bar's field still gets the keyboard** — the race ⌘F
     /// pressed inside the pending landing can meet, hit on purpose (the trace:
@@ -830,6 +835,19 @@ struct TakesFindBoardTests {
                 guard self.findField(in: hosting)?.window === window else { return false }
                 return describe(window.firstResponder).isReadPane || fieldTookTheKeyboard()
             }
+            // Whether this rep's order really misrouted the request is the
+            // host's, not the pin's (the misroute depends on the machine's
+            // state), so the pin does not require it; it counts the reps that
+            // did, in its own log line, so a run's log says whether the re-ask
+            // was exercised at all.
+            let misroutedThisRep = resolved && describe(window.firstResponder).isReadPane
+            Self.forcedReps += 1
+            if misroutedThisRep { Self.forcedRepsMisrouted += 1 }
+            print("""
+                VX1293-FORCED rep \(rep): the first request \
+                \(misroutedThisRep ? "misrouted to \(describe(window.firstResponder))" : "did not misroute"); \
+                misrouted in \(Self.forcedRepsMisrouted) of \(Self.forcedReps) reps run
+                """)
             // A read pane holding it is the misroute, which the bar answers by
             // asking once more: wait for that ask's outcome under the same bound.
             if resolved, !fieldTookTheKeyboard() {
@@ -1079,6 +1097,9 @@ struct TakesFindBoardTests {
             window.layoutIfNeeded()
             window.displayIfNeeded()
             let before = keyboardHolder(window.firstResponder, in: window, hosting: hosting, blocks: fixture.blocks)
+            // Whether the request misrouted before the key is the host's state,
+            // not the pin's premise; the log line records which it was.
+            print("VX1293-KEY at the key the keyboard was \(before) (misrouted: \(before.isReadPane))")
             let key = try #require(NSEvent.keyEvent(
                 with: .keyDown, location: .zero, modifierFlags: [],
                 timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: window.windowNumber,
