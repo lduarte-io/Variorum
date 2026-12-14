@@ -155,7 +155,8 @@ cd ~/dev/variorum-vx-1324-green/App/Variorum
 [[ -e ~/dev/variorum-vx-1324/App/Variorum/DerivedData/vx1324-QUIET ]] && print QUIET   # read IMMEDIATELY before; if it prints, nothing starts
 git status --porcelain; git rev-parse --short HEAD                                     # empty; the commit the products are built at
 [[ -e DerivedData/vx1324-green ]] && print "the folder exists: not from scratch"       # it must not
-perl -MPOSIX -e 'my $p = fork // die; if ($p == 0) { POSIX::setsid(); open STDIN, "<", "/dev/null"; open STDOUT, ">", "DerivedData/vx1324-green-build.log"; open STDERR, ">&STDOUT"; exec "xcodebuild", "build-for-testing", "-scheme", "Variorum", "-destination", "platform=macOS", "-configuration", "Debug", "-derivedDataPath", "DerivedData/vx1324-green" } print "started $p\n"'
+mkdir -p DerivedData                                                                   # ignored; absent in a fresh worktree
+perl -MPOSIX -e 'my $p = fork // die; if ($p == 0) { POSIX::setsid(); open STDIN, "<", "/dev/null" or die; open STDOUT, ">", "DerivedData/vx1324-green-build.log" or die; open STDERR, ">&STDOUT" or die; exec "xcodebuild", "build-for-testing", "-scheme", "Variorum", "-destination", "platform=macOS", "-configuration", "Debug", "-derivedDataPath", "DerivedData/vx1324-green" } print "started $p\n"'
 # then poll, each call well under three minutes:
 #   for i in {1..30}; do grep -q -E '\*\* TEST BUILD (SUCCEEDED|FAILED) \*\*' DerivedData/vx1324-green-build.log && break; sleep 5; done; tail -3 DerivedData/vx1324-green-build.log
 ```
