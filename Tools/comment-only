@@ -22,8 +22,9 @@
 #
 # NEVER COMMENT-ONLY: an added, deleted or renamed file (renames are read as a deletion and an addition); a change to a
 # file that is not Swift; a changed file type; a Swift file this script cannot read whole — an unterminated literal,
-# raw identifier or comment, a comment inside an interpolation, a file that is not UTF-8, or a `\` just before a comment's opening outside
-# every literal (that is a regex literal it did not recognise, and reading on could hide code inside a "comment").
+# raw identifier or comment, a comment inside an interpolation, a file that is not UTF-8, or a `\` just before a
+# comment's opening outside every literal (that is a regex literal it did not recognise, and reading on could hide code
+# inside a "comment").
 #
 # WHAT IT DOES NOT SAY: a suite that reads source TEXT — a source scan, a vocabulary or wording pin — reads comments too,
 # so a comment-only change can still change its verdict. The waiver covers what is compiled; such suites still run.
