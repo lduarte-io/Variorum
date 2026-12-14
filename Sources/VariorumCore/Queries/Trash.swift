@@ -122,11 +122,8 @@ extension Queries {
         }
     }
 
-    /// **The Trash, one listing over every deleted thing** (her round-3
-    /// ruling). Newest first by default; `oldestFirst` is the other sort, and
-    /// `kinds` is the filter — both hers by ruling ("maybe you can sort the
-    /// trash by blocks or note or whatever would be important for that to be
-    /// a real option").
+    /// **The Trash, one listing over every deleted thing.** Newest first by
+    /// default; `oldestFirst` is the other sort, and `kinds` is the filter.
     ///
     /// **What it deliberately does NOT list**, each for one reason:
     /// · anything past the 30-day window (`TrashWindow` — the read-side
@@ -136,7 +133,7 @@ extension Queries {
     ///   back with it; the exact-stamp machinery is the discriminator, and
     ///   listing them separately would offer a Put back that means nothing;
     /// · a stranded original whose note is itself in the Trash — it rides the
-    ///   note's ONE row (her round-8b letter, "never double-listed");
+    ///   note's ONE row, never listed twice;
     /// · a block that died while placed and remembers no home — its placement
     ///   died on the block's own stamp and `last_container_id` is NULL, so a
     ///   Put back could set it nowhere. That is the shape a STRUCTURAL UNDO
@@ -145,28 +142,25 @@ extension Queries {
     ///   `revertStructural`): such a block vanishes with the undo
     ///   (OperationContracts, "Structural undo and redo").
     ///
-    /// Cost: the four listings are reads bounded IN SQL by `limit` (13j
-    /// ladder B, B4 — the A6 limit-into-SQL discipline: each arm carries
-    /// its own ORDER BY + LIMIT, in the CALLER'S direction, because the
-    /// top-N of the merged union equals the top-N over per-arm top-Ns only
+    /// Cost: the four listings are reads bounded IN SQL by `limit` (the
+    /// limit-into-SQL discipline: each arm carries its own ORDER BY + LIMIT,
+    /// in the CALLER'S direction, because the top-N of the merged union equals the top-N over per-arm top-Ns only
     /// when every arm sorts the same way the merge does; a DESC arm under
     /// an oldest-first merge would hand over its newest rows and present
     /// the oldest of THOSE — silently wrong, not merely slow). The
     /// stranded-originals half walks the derived_from lineage of the blocks
     /// deleted inside the window (`strandedOriginals` — linear in that
-    /// lineage since VX-670; it was the pair set, quadratic in a note's seam
-    /// history), which is why it is a DELIBERATELY-opened surface's query and
+    /// lineage), which is why it is a DELIBERATELY-opened surface's query and
     /// not a held per-keystroke one.
     ///
-    /// **`wingID` — the per-wing Trash** (13i-d U5, additive; her 2026-08-25
-    /// ruling: "will trash be per library? I also think that makes sense" —
-    /// the STATE machinery stays global, the SURFACE scopes): notes and books
-    /// by their own wing; blocks and stranded originals by their note's
-    /// (`last_container_id` — stamped at delete/release); TAKES by their
-    /// block's LIVE placement, else that stamp (13i-d ladder B fix A — a take
-    /// deleted on its own usually leaves its block placed, where the stamp is
-    /// NULL). A row with no note left reads as Home's; snippet groups list in
-    /// every wing (the scraps area is one shared room, P-13id-U5-4).
+    /// **`wingID` — the per-wing Trash** (the STATE machinery stays global,
+    /// the SURFACE scopes): notes and books by their own wing; blocks and
+    /// stranded originals by their note's (`last_container_id` — stamped at
+    /// delete/release); TAKES by their block's LIVE placement, else that
+    /// stamp (a take deleted on its own usually leaves its block placed, where
+    /// the stamp is NULL). A row with no note left reads as Home's; snippet
+    /// groups list in every wing (the scraps area is one shared room,
+    /// P-13id-U5-4).
     /// `wingScope`'s dangling rule is what makes a deleted wing's Trash rows
     /// list in HOME's Trash. nil = every wing, byte-identical.
     public static func trash(

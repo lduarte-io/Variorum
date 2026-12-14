@@ -155,10 +155,10 @@ extension MCPWriteTools {
             guard let text = try optionalString(args, "text") else {
                 throw ArgumentFailure(message: "text is required (the take's whole new text).")
             }
-            // P-VX171-2 (QUESTIONS #211): clearing a take is not
-            // this door's act — blanking a block in a lens is a BLANK TAKE
-            // (`add_take` with an empty text, R-VX171-2), never an edit that
-            // empties her text; this refusal is what makes it so.
+            // Clearing a take is not this door's act (QUESTIONS #211) —
+            // blanking a block in a lens is a BLANK TAKE (`add_take` with an
+            // empty text), never an edit that empties her text; this refusal
+            // is what makes it so.
             // Blank AS IT WOULD BE STORED (`StoredText.isBlank`): whitespace
             // alone, or only null characters, is the empty take — refused here
             // exactly as the replace form's result is (`wouldEmptyTake`).

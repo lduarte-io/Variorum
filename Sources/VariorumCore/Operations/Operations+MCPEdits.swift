@@ -110,9 +110,9 @@ extension Operations {
     public enum MCPTakeReplacementRefusal: Error, Equatable, Sendable {
         /// `old` occurs this many times in the stored text (0, or 2 or more).
         case occurrences(Int)
-        /// The replacement would leave the take blank (whitespace alone is
-        /// blank) — `edit_take` never empties a take (R-VX171-2, the door's
-        /// rule, P-VX168-U3-2), and only the transaction knows the result.
+        /// The replacement would leave the take blank as stored
+        /// (`StoredText.isBlank`) — `edit_take` never empties a take
+        /// (R-VX171-2), and only the transaction knows the result.
         case wouldEmptyTake
     }
 
