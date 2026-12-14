@@ -45,7 +45,8 @@ final class RoadWorld {
 
     /// A new-road bootstrap over this world (today's opener is never taken on the new road).
     func bootstrap(writes: Bool = true) -> AppBootstrap {
-        AppBootstrap(
+        KeptDefaults.expectKept(suite: PassphraseReminderLedger.testSuiteName)
+        return AppBootstrap(
             testStoreURL: slotURL,
             protectionRoad: harness(writes: writes))
     }

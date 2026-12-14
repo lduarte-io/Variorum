@@ -22,7 +22,7 @@ import Testing
 import VariorumCore
 
 @MainActor
-@Suite("13x U1 — the hand-off folder pair (VX-329: the road's own act)", .serialized)
+@Suite("13x U1 — the hand-off folder pair (VX-329: the road's own act)", .serialized, .keptDefaults(suite: PassphraseReminderLedger.testSuiteName))
 struct LibraryHandOffTests {
     private func temporaryDirectory() throws -> URL {
         let url = FileManager.default.temporaryDirectory

@@ -39,7 +39,7 @@ import Testing
 import VariorumCore
 
 @MainActor
-@Suite("Settings — the window closes when the library locks (VX-224)", .serialized, .leftWindowsLetGo)
+@Suite("Settings — the window closes when the library locks (VX-224)", .serialized, .leftWindowsLetGo, .keptDefaults(suite: PassphraseReminderLedger.testSuiteName))
 struct SettingsLockCloseTests {
     /// The reopen's opener, holdable: armed, the next open waits on the gate (the crossing's reopen caught in its
     /// `.opening` middle); never armed, it opens at once.
@@ -64,6 +64,7 @@ struct SettingsLockCloseTests {
     ) async throws -> (bootstrap: AppBootstrap, words: [String]) {
         let (_, words) = try await road.created()
         let url = road.slot.places.slot
+        KeptDefaults.expectKept(suite: PassphraseReminderLedger.testSuiteName)
         let bootstrap = AppBootstrap(
             testStoreURL: url,
             protectionRoad: ProtectionRoadTestHarness(system: road.system(), session: .signedOut, open: { key in

@@ -94,7 +94,7 @@ actor ScriptedFirstRoundScheduler: FirstRoundScheduling {
 }
 
 @MainActor
-@Suite("VX-510 unit A — the first-round road (roundNow, runFirstRound)", .serialized)
+@Suite("VX-510 unit A — the first-round road (roundNow, runFirstRound)", .serialized, .keptIdleSweepMarks)
 struct FirstRoundRoadTests {
     private static func withWorld(
         _ body: @MainActor (AppDatabase) async throws -> Void
@@ -214,6 +214,7 @@ struct FirstRoundRoadTests {
             await auth.adopt(AuthTokens(
                 accessToken: "a", refreshToken: "r", expiresAt: Date().addingTimeInterval(3600), userID: "owner-510",
                 email: nil))
+            KeptIdleSweepMarks.expectKept()
             let services = AppServices(
                 session: AppSession(database: db), storeVariant: .real, backupEnabled: false, auth: auth,
                 makeSyncTransport: { _ in server }, makeSyncKeyProvider: { AppTestKeyProvider() }, legacyCleanup: {})
@@ -229,6 +230,7 @@ struct FirstRoundRoadTests {
             #expect(status.lastError == nil && status.lastSuccessAt != nil)
             services.stop()
 
+            KeptIdleSweepMarks.expectKept()
             let dev = AppServices(
                 session: AppSession(database: db), storeVariant: .dev, backupEnabled: false, auth: auth,
                 makeSyncTransport: { _ in server }, makeSyncKeyProvider: { AppTestKeyProvider() }, legacyCleanup: {})

@@ -41,7 +41,7 @@ final class PlantedNetworkPath: NetworkPathWatching {
     func send(_ satisfied: Bool) { reading?(satisfied) }
 }
 
-@Suite("VX-544 — the reachability trigger: the path coming back runs one debounced round (planted path)", .serialized)
+@Suite("VX-544 — the reachability trigger: the path coming back runs one debounced round (planted path)", .serialized, .keptIdleSweepMarks)
 @MainActor
 struct SyncReachabilityTriggerTests {
     static let debounce: Duration = .milliseconds(120)
@@ -215,6 +215,7 @@ struct SyncReachabilityTriggerTests {
             await auth.adopt(AuthTokens(
                 accessToken: "a", refreshToken: "r", expiresAt: Date().addingTimeInterval(3600), userID: "owner-545",
                 email: nil))
+            KeptIdleSweepMarks.expectKept()
             let services = AppServices(
                 session: AppSession(database: db), storeVariant: .real, backupEnabled: false, auth: auth,
                 makeSyncTransport: { _ in FirstRoundServer() }, makeSyncKeyProvider: { AppTestKeyProvider() },

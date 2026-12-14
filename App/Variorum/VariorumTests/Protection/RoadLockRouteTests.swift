@@ -25,6 +25,7 @@ enum LockWorld {
     static let passphrase = "a castle passphrase"
 
     static func bootstrap(_ road: PlantedRoad) -> AppBootstrap {
+        KeptDefaults.expectKept(suite: PassphraseReminderLedger.testSuiteName)
         let url = road.slot.places.slot
         return AppBootstrap(
             testStoreURL: url,
@@ -88,7 +89,7 @@ enum LockWorld {
     }
 }
 
-@Suite("VX-308 U4 — VX-445: the lock on the new road, through AppBootstrap (planted, no keychain)", .serialized)
+@Suite("VX-308 U4 — VX-445: the lock on the new road, through AppBootstrap (planted, no keychain)", .serialized, .keptDefaults(suite: PassphraseReminderLedger.testSuiteName))
 @MainActor
 struct RoadLockRouteTests {
     /// LOCK NOW: no door and no lock in Standard; in Castle the door, and the lock — the composition root's teardown once,

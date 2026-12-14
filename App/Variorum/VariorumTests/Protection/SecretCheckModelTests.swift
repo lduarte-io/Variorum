@@ -185,7 +185,7 @@ struct SecretCheckModelTests {
     }
 }
 
-@Suite("VX-510 D-B7 — the read-only check through AppBootstrap (planted road)", .serialized)
+@Suite("VX-510 D-B7 — the read-only check through AppBootstrap (planted road)", .serialized, .keptDefaults(suite: PassphraseReminderLedger.testSuiteName))
 @MainActor
 struct SecretCheckBootstrapTests {
     typealias Account = PlantedAccount

@@ -23,7 +23,7 @@ import VariorumCore
 @testable import Variorum
 
 @MainActor
-@Suite("VX-483 — the A4 fence's walk lift (DEBUG walk machinery)")
+@Suite("VX-483 — the A4 fence's walk lift (DEBUG walk machinery)", .keptIdleSweepMarks)
 struct SyncWalkFenceTests {
     /// `App/Variorum/` (this file lives in `App/Variorum/VariorumTests/`; resolved through symlinks so the headless
     /// harness reads the worktree's files).
@@ -43,7 +43,8 @@ struct SyncWalkFenceTests {
             $0.uuid = .incrementing
             $0.date = .constant(Date(timeIntervalSince1970: 1_782_864_000))
         } operation: {
-            AppServices(
+            KeptIdleSweepMarks.expectKept()
+            return AppServices(
                 session: AppSession(database: db), storeVariant: variant,
                 backupEnabled: false,
                 auth: AuthSession(

@@ -24,7 +24,7 @@ import Testing
 import VariorumCore
 
 @Suite("VX-544 — her offline typed unlock syncs once the vault answers (bootstrap, real services, planted road, fake server)",
-       .serialized)
+       .serialized, .keptDefaults(suite: PassphraseReminderLedger.testSuiteName), .keptIdleSweepMarks)
 @MainActor
 struct OfflineTypedUnlockRetryRoadTests {
     typealias Account = PlantedAccount

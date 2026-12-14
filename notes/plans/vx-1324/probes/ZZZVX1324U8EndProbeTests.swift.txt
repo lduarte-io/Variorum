@@ -1,0 +1,44 @@
+//
+//  ZZZVX1324U8EndProbeTests.swift — VX-1324 unit 8's throwaway probe (never committed as code; its
+//  text is kept as notes/plans/vx-1324/probes/ZZZVX1324U8EndProbeTests.swift.txt). Gated by
+//  VX1324_U8=1; it uses the instruments in AAAVX1324U8StartProbeTests.swift. Its basename sorts after
+//  every suite but the active-host road's close (`zzzActiveHostCloseTests.swift`, lowercase), so in a
+//  leg that names it, it reads what the suites before it left: right after them, ten turns later,
+//  with VX1324_U8_STATICS=1 again after the app's DEBUG closure hooks are set to nil, then a HOLD for
+//  the leg runner's outside reads.
+//
+
+import AppKit
+import Foundation
+import Testing
+@testable import Variorum
+
+/// The app's DEBUG closure hooks that keep the last mounted model (each overwritten by the next
+/// mount): set to nil from the test side.
+@MainActor func u8ClearDebugHooks() {
+    BindDoorProbe.openShelfDoor = nil
+    MintGatheringProbe.pressQuickPath = nil
+    MembershipChipProbe.addDoor = nil
+    SidebarSectionTrace.sink = nil
+    LibraryPlaceTrace.sink = nil
+    LibraryControlsFlowTrace.sink = nil
+    u8Say("STATICS cleared (6 hooks)")
+}
+
+@MainActor
+@Suite("ZZZ VX-1324 U8 — the end census", .serialized, .enabled(if: u8On))
+struct ZZZVX1324U8EndProbe {
+    @Test func endCensus() async {
+        u8Census("end")
+        await u8Turns(10)
+        u8Census("end.after10turns")
+        if u8Is("STATICS") {
+            u8ClearDebugHooks()
+            await u8Turns(10)
+            u8Census("end.staticsCleared")
+        }
+        await u8Hold("end")
+        u8Census("end.afterHold")
+        u8StopSampler()
+    }
+}

@@ -15,7 +15,7 @@ import Testing
 @testable import Variorum
 import VariorumCore
 
-@Suite("VX-306 U2 — the honest faces through AppBootstrap (throwaway scope, temp slot)", .serialized)
+@Suite("VX-306 U2 — the honest faces through AppBootstrap (throwaway scope, temp slot)", .serialized, .keptDefaults(suite: PassphraseReminderLedger.testSuiteName))
 @MainActor
 struct ProtectionFacesRouteTests {
     /// A stray key file beside the library — the open stops at the OFFER card; *Use it* → the library opens, the

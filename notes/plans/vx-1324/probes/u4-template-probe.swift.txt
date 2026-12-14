@@ -1,0 +1,81 @@
+//
+//  ZZSeedTemplateProbeTests.swift — PROBE, never committed (VariorumTests/scratchpad/).
+//
+//  The equivalence pin's comparison run over each constructed difference while EXPECTING
+//  EQUALITY, so the window shows it red by name five times: one changed row, one outbox row
+//  removed, and the id, clock and random generators each left one draw short. Recipe S (the
+//  cheaper seed). Predicted: every case of all three tests RED, each issue naming its difference;
+//  nothing else fails.
+//
+
+import Dependencies
+import Foundation
+import GRDB
+import Testing
+import VariorumCore
+@testable import Variorum
+
+private struct ZZAfter {
+    let store: AppDatabase
+    let id: UUID
+    let clock: Date
+    let random: UInt64
+}
+
+@MainActor
+private func zzSherlock(
+    _ serving: SeededStoreTemplate.Serving, change: Bool = false, removeOutboxRow: Bool = false
+) async throws -> ZZAfter {
+    try await SeededStoreTemplate.$serving.withValue(serving) {
+        try await SeededStoreTemplate.withSherlockWorld { _, db in
+            if change {
+                try db.write { db in
+                    try db.execute(sql: """
+                        UPDATE reading SET name = name || ' changed'
+                        WHERE rowid = (SELECT min(rowid) FROM reading)
+                        """)
+                }
+            }
+            if removeOutboxRow {
+                try db.write { db in
+                    try db.execute(sql: "DELETE FROM sync_outbox WHERE rowid = (SELECT min(rowid) FROM sync_outbox)")
+                }
+            }
+            @Dependency(\.uuid) var uuid
+            @Dependency(\.date) var date
+            @Dependency(\.withRandomNumberGenerator) var random
+            return ZZAfter(store: db, id: uuid(), clock: date.now, random: random { $0.next() })
+        }
+    }
+}
+
+@MainActor
+@Suite("ZZ probe — the seed template's pin over constructed differences (predicted RED)", .serialized)
+struct ZZSeedTemplateProbeTests {
+
+    @Test func aChangedRowInTheCopyComparesEqual() async throws {
+        _ = try await zzSherlock(.served)
+        let fresh = try await zzSherlock(.fresh)
+        let changed = try await zzSherlock(.copy(shortBy: nil), change: true)
+        let difference = StoreImage.firstDifference(try StoreImage.of(fresh.store), try StoreImage.of(changed.store))
+        #expect(difference == nil, "PROBE row: \(difference ?? "")")
+    }
+
+    @Test func aRemovedOutboxRowInTheCopyComparesEqual() async throws {
+        _ = try await zzSherlock(.served)
+        let fresh = try await zzSherlock(.fresh)
+        let removed = try await zzSherlock(.copy(shortBy: nil), removeOutboxRow: true)
+        let difference = StoreImage.firstDifference(try StoreImage.of(fresh.store), try StoreImage.of(removed.store))
+        #expect(difference == nil, "PROBE outbox: \(difference ?? "")")
+    }
+
+    @Test(arguments: SeededStoreTemplate.Draw.allCases)
+    func aGeneratorLeftShortComparesEqual(_ draw: SeededStoreTemplate.Draw) async throws {
+        _ = try await zzSherlock(.served)
+        let fresh = try await zzSherlock(.fresh)
+        let short = try await zzSherlock(.copy(shortBy: draw))
+        #expect(short.id == fresh.id, "PROBE \(draw) short — next id \(short.id) against \(fresh.id)")
+        #expect(short.clock == fresh.clock, "PROBE \(draw) short — next clock \(short.clock) against \(fresh.clock)")
+        #expect(short.random == fresh.random, "PROBE \(draw) short — next random \(short.random) against \(fresh.random)")
+    }
+}

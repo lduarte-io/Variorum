@@ -1,0 +1,22 @@
+# Unit 6's sweep of Tools/comment-only's stripper over every tracked Swift file (read-only): any file it cannot read,
+# any comment left in the code, and every bare-regex span it forms. From the repo root:
+#   python3 -I -B <this file> Tools/comment-only      (-B: importing the script must not write bytecode beside it)
+import importlib.machinery, importlib.util, subprocess, sys, re
+loader = importlib.machinery.SourceFileLoader("co", sys.argv[1])
+spec = importlib.util.spec_from_loader("co", loader); co = importlib.util.module_from_spec(spec); loader.exec_module(co)
+files = subprocess.run(["git", "ls-files", "*.swift"], capture_output=True, text=True).stdout.split()
+bad = 0; lits_with_slash = 0; regex_spans = []
+for f in files:
+    src = open(f, encoding="utf-8").read()
+    try:
+        parts = co.strip(src)
+    except co.Unparsed as e:
+        bad += 1; print("UNPARSED", f, e); continue
+    for k, t in parts:
+        if k == "lit" and t.startswith("/"):
+            regex_spans.append((f, t[:60]))
+    code = "".join(t for k, t in parts if k == "code")
+    if "//" in code or "/*" in code:
+        print("COMMENT-LEFT", f)
+print("files", len(files), "unparsed", bad, "bare-regex spans", len(regex_spans))
+for f, t in regex_spans: print("  SPAN", f, repr(t))

@@ -105,10 +105,11 @@ struct RoadAccountSurfaceTests {
 /// The bootstrap's composition of the one presenter and the account roads (a new-road bootstrap over the PLANTED road —
 /// no keychain, the planted vault; Mac only: `AppBootstrap` is the app's).
 @MainActor
-@Suite("VX-308 U1 — the one presenter and the account roads through AppBootstrap (planted)", .serialized, .leftWindowsLetGo)
+@Suite("VX-308 U1 — the one presenter and the account roads through AppBootstrap (planted)", .serialized, .leftWindowsLetGo, .keptDefaults(suite: PassphraseReminderLedger.testSuiteName))
 struct ProtectionAccountRouteTests {
     /// A new-road bootstrap over the planted road (the keyed opener over its temp slot), signed in as `session`.
     private func bootstrap(_ road: PlantedRoad, session: SessionFact) -> AppBootstrap {
+        KeptDefaults.expectKept(suite: PassphraseReminderLedger.testSuiteName)
         let url = road.slot.places.slot
         return AppBootstrap(
             testStoreURL: url,

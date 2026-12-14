@@ -21,6 +21,12 @@ swiftc -O -o /tmp/walk-scroll Tools/WalkKit/scroll.swift
   whole (a dead, hung or non-GUI pid, an AX failure mid-scan, the 30,000-element cap; fail-closed since the VX-623
   ladder). `words-guard --classify <text>` is the same matcher over one string; `words-guard --self-check` runs the scan
   over synthetic trees (headless); `Tools/WalkKit/pins/words-guard-fail-closed.zsh` is its pin.
+  **On macOS 27.0.1 the Bookcase's quick-entry box makes it withhold every capture** (VX-1333): that text area answers
+  its accessibility description with AXError -25200, an answer the guard cannot read, and the guard scans every window
+  of the pid. The workaround, before a capture: put the main window on a page with no text view — Archived — and keep
+  the quick-note pad closed; the guard then reads every element and answers `ok (<n> elements read)`. Whether other
+  text views (a note's editor, a comment box) answer the same is not traced, so a page holding one may withhold too.
+  The guard stays fail-closed: never hand-roll a relaxed copy.
 - `walk-scroll <x> <y> <lines>` — posts real scroll-wheel events at a screen point (points). SwiftUI Settings
   forms do not expose an addressable scroll area to AppleScript and page-down keys do not reach them; this does.
 
@@ -339,7 +345,10 @@ state (`NSEvent.modifierFlags` the class property) and for driving other apps.
   Last Change") is the twin of its "Open ›"**: it opens where the last write receipt's "Open ›" goes (a standing
   `show_in_app` ask is taken first — `MCPDoor.showLastChange`).
 - **`vis-ax … press` exits 2 even when the press lands** — 2 is `AXUIElementPerformAction`'s own non-success answer
-  (`Tools/VisualWalk/helpers/vis-ax.swift`; "no match" is 1). Verify a press by what it did, never by the exit status alone.
+  (`Tools/VisualWalk/helpers/vis-ax.swift`; "no match" is 1), and a press that did not land answers it too (a SwiftUI
+  button refusing the press — `Tools/VisualWalk/scenarios.zsh`'s scope chip). Verify a press by what it did, never by the
+  exit status alone: the walk kit's press helpers (`first-run-walk.sh`'s `press`, `castle-walk-lib.zsh`'s `wk_press`)
+  log a 2 and go on, and stop by name on a 1 or on vis-ax failing (`pins/press-exit-two.zsh`).
 - **`keys.sh` returns when its keys are POSTED, not when the app has consumed them.** An act sent the moment it returns
   can land before the typing does: pass 1's door flushed only the keystrokes that had reached her editor (the first
   character), the rest landed after the act, and her next save took the autosave rescue (a "conflict" take). Wait for
@@ -394,8 +403,9 @@ signed in to the account first (a signed-in app mints challenge rows on its own,
 - **The fresh birth seeds NOTHING** while the dev scope's seed marks stand (the bullet above): step 0 exercises an EMPTY
   fresh store. A first-launch measurement (VX-704) must delete the marks first.
 - **The words guard's `-25200` withholds every capture on some builds** (VX-658's class): a stopped run's evidence is its
-  log, `prod-state-at-stop.log` and a full-screen diagnostic shot taken by the investigator. On macOS 27.0.1 it can NEVER
-  pass while a text view is on screen (F-CW-1, VX-677). Never hand-roll a relaxed copy; the kit fix is ticketed.
+  log, `prod-state-at-stop.log` and a full-screen diagnostic shot taken by the investigator. On macOS 27.0.1 it cannot
+  pass while the Bookcase's quick-entry box is on screen (F-CW-1, VX-677; the workaround is under `words-guard` above,
+  VX-1333). Never hand-roll a relaxed copy.
 - **Two folders are named `Variorum-dev`.** The dev slot is the DEBUG container's
   (`~/Library/Containers/io.lduarte.Variorum.debug/…/Application Support/Variorum-dev/`). Her REAL container
   (`io.lduarte.Variorum`) also holds a July-era relic `Variorum-dev/` beside her live `Variorum/`. The 0.10.6 walk renamed

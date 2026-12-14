@@ -1,0 +1,327 @@
+//
+//  ZZVX1324U5ProbeTests.swift — THROWAWAY (the ignored scratchpad; its text is kept at
+//  `notes/plans/vx-1324/probes/u5-probe.swift.txt`). Unit 5's forced legs:
+//
+//  - VX-1299: each Trash-search absence, OLD (no yield) and NEW (the yield), naturally and over
+//    a LATE debounce built by construction — the main actor held from a job queued before the
+//    edit, and a debounce-shaped forbidden ask queued right after it.
+//  - VX-1312: the Takes entry landing's arrival read OLD (the live state after the mount) and NEW
+//    (the record kept from before the mount), naturally and over a mount HELD past the state's
+//    life (the read made only once the arrival was set and then cleared — its own signal).
+//  - VX-1320: a reaching test called with no trait around it (the old leaving) and inside the
+//    trait's scope; and the guard firing by name for a reaching test outside every scope.
+//
+//  Every reading is printed as `U5PROBE[…]`; each arm's prediction is an expectation, so the
+//  leg reads green exactly when every prediction held.
+//
+
+import AppKit
+import Dependencies
+import Foundation
+import SwiftUI
+import Testing
+import VariorumCore
+@testable import Variorum
+
+@MainActor
+private func probeLog(_ line: String) { print("U5PROBE[\(line)]") }
+
+/// A nested run of the main run loop (a sync helper: `run(until:)` is not for async contexts).
+@MainActor
+private func probePump(_ seconds: TimeInterval) {
+    RunLoop.main.run(until: Date().addingTimeInterval(seconds))
+}
+
+/// The main thread blocked (a sync helper: `Thread.sleep` is not for async contexts).
+private func probeBlock(_ seconds: TimeInterval) {
+    Thread.sleep(forTimeInterval: seconds)
+}
+
+@MainActor
+private var probeOutlineKeys: [String] {
+    [BookNavigatorLayout.widthKey, BookIndexColumn.widthKey, ReadModeView.indexColumnWidthKey, "readModeOutlineShown"]
+}
+
+@MainActor
+private func probeWait(seconds: TimeInterval, until done: () -> Bool) async -> Bool {
+    let deadline = Date().addingTimeInterval(seconds)
+    while !done(), Date() < deadline {
+        probePump(0.02)
+        for _ in 0..<10 { await Task.yield() }
+    }
+    return done()
+}
+
+// MARK: - VX-1299
+
+@MainActor
+@Suite("ZZ VX-1324 U5 probe — the Trash search's absences over a late debounce", .serialized, .leftWindowsLetGo)
+struct ZZU5TrashDebounceProbe {
+    /// The main actor held `ms` from inside a main-actor job queued now — ahead of every job
+    /// queued after it, as a busy main actor is when an edit's debounce task would start.
+    private func holdMainActor(_ ms: Int) {
+        Task { @MainActor in probeBlock(Double(ms) / 1000) }
+    }
+
+    /// A forbidden ask standing in for a product whose edit scheduled one: a main-actor task
+    /// queued right after the edit, sleeping the model's debounce, then asking.
+    private func lateAsk(_ model: RecoveryViewModel, _ act: @escaping @MainActor (RecoveryViewModel) -> Void) {
+        let delay = model.searchDebounce
+        Task { @MainActor in
+            try? await Task.sleep(for: delay)
+            act(model)
+        }
+    }
+
+    @Test(arguments: ["natural-old", "natural-new", "late-old", "late-new"])
+    func aSpaceTypedAsksNothingNew(arm: String) async throws {
+        try await withEditor { editor in
+            let model = RecoveryViewModel(session: editor.session)
+            model.searchDebounce = .milliseconds(40)
+            let start = model.restartToken
+            model.editSearch("rhub")
+            let asked = await probeWait(seconds: 2) { model.askedWords == ["rhub"] }
+            try #require(asked && model.restartToken == start &+ 1, "premise: one ask for the burst")
+            let late = arm.hasPrefix("late")
+            if late { holdMainActor(200) }
+            model.editSearch("rhub  ")
+            if late { lateAsk(model) { $0.editSearch("") } }
+            if arm.hasSuffix("new") { await Task.yield() }
+            try await Task.sleep(for: .milliseconds(120))
+            let checkPasses = model.restartToken == start &+ 1
+            var cameAfter = false
+            if late { cameAfter = await probeWait(seconds: 2) { model.restartToken != start &+ 1 } }
+            probeLog("1299 space \(arm) checkPasses=\(checkPasses) lateRestartCameAfterTheRead=\(cameAfter && checkPasses)")
+            switch arm {
+            case "late-old":
+                #expect(checkPasses && cameAfter, "OLD: the check passes over a late debounce whose restart comes after it")
+            case "late-new":
+                #expect(!checkPasses, "NEW: the check reads the late debounce's restart ('a space typed asks nothing new' would fail)")
+            default:
+                #expect(checkPasses, "natural: the check passes")
+            }
+        }
+    }
+
+    @Test(arguments: ["natural-old", "natural-new", "late-old", "late-new"])
+    func escCancelledThePendingAsk(arm: String) async throws {
+        try await withEditor { editor in
+            let model = RecoveryViewModel(session: editor.session)
+            model.searchDebounce = .milliseconds(40)
+            model.editSearch("pear")
+            model.askSearchNow()
+            try #require(model.askedWords == ["pear"], "premise: ⏎ asks now")
+            let late = arm.hasPrefix("late")
+            if late { holdMainActor(200) }
+            model.editSearch("pear plum")
+            model.clearSearch()
+            if late { lateAsk(model) { $0.editSearch("pear plum"); $0.askSearchNow() } }
+            if arm.hasSuffix("new") { await Task.yield() }
+            try await Task.sleep(for: .milliseconds(120))
+            let checkPasses = model.searchText.isEmpty && model.askedWords.isEmpty
+            var cameAfter = false
+            if late { cameAfter = await probeWait(seconds: 2) { !model.askedWords.isEmpty } }
+            probeLog("1299 esc \(arm) checkPasses=\(checkPasses) lateAskCameAfterTheRead=\(cameAfter && checkPasses)")
+            switch arm {
+            case "late-old":
+                #expect(checkPasses && cameAfter, "OLD: the check passes over a late debounce whose ask comes after it")
+            case "late-new":
+                #expect(!checkPasses, "NEW: the check reads the late debounce's ask ('esc cancelled the pending ask' would fail)")
+            default:
+                #expect(checkPasses, "natural: the check passes")
+            }
+        }
+    }
+}
+
+// MARK: - VX-1312
+
+@MainActor
+@Suite("ZZ VX-1324 U5 probe — the Takes entry arrival over a held mount", .serialized, .leftWindowsLetGo)
+struct ZZU5EntryArrivalProbe {
+    private func panes(in view: NSView) -> [PaneTextView] {
+        var found: [PaneTextView] = []
+        if let pane = view as? PaneTextView { found.append(pane) }
+        for sub in view.subviews { found.append(contentsOf: panes(in: sub)) }
+        return found
+    }
+
+    private func turn(_ window: NSWindow, _ hosting: NSView) async {
+        hosting.layoutSubtreeIfNeeded()
+        window.layoutIfNeeded()
+        window.displayIfNeeded()
+        probePump(0.02)
+        await Task.yield()
+        try? await Task.sleep(for: .milliseconds(20))
+    }
+
+    /// `TakesEntryBandTests`' harness, trimmed to the entry pin's road (Terminal, the flash on).
+    @Test(arguments: ["natural-old", "natural-new", "held-old", "held-new"])
+    func theEntryArrivalIsRead(arm: String) async throws {
+        let db = try AppDatabase.inMemory()
+        let typography = EditorTypography.current
+        let adopted = EditorTypography.isAdopted
+        defer {
+            EditorTypography.current = typography
+            EditorTypography.isAdopted = adopted
+        }
+        EditorTypography.current = EditorTypography.resolve(voice: .terminal, inlineComments: false)
+        EditorTypography.isAdopted = false
+        let start = Date(timeIntervalSince1970: 1_782_864_000)
+        let tick = LockIsolated(0)
+        let suiteName = "io.lduarte.Variorum.vx1324-u5-probe.entry"
+        let defaults = try #require(UserDefaults(suiteName: suiteName))
+        defaults.removePersistentDomain(forName: suiteName)
+        defer { defaults.removePersistentDomain(forName: suiteName) }
+        try await withDependencies {
+            $0.database = db
+            $0.uuid = .incrementing
+            $0.date = DateGenerator {
+                let seconds = tick.withValue { value -> Int in
+                    defer { value += 1 }
+                    return value
+                }
+                return start.addingTimeInterval(Double(seconds))
+            }
+            $0.withRandomNumberGenerator = WithRandomNumberGenerator(SeededGenerator(seed: 42))
+        } operation: { @MainActor in
+            let session = AppSession(database: db)
+            let post = try session.operations.createPost(title: "entry band fixture")
+            var made: [(block: String, variant: String)] = []
+            for i in 1...60 {
+                let minted = try session.operations.newBlock(
+                    in: post.id, text: "Paragraph \(i). Honest prose on the measured line, long enough to wrap "
+                        + "once at the article's measure so the rows have real height.")
+                made.append((minted.block.id, minted.variant.id))
+            }
+            try session.operations.setThemeVoice(.terminal)
+            let theme = ThemeStore(session: session)
+            let observing = Task { await theme.start() }
+            defer { observing.cancel() }
+            let router = session.commandRouter
+            let target = made[40]
+            router.forgetCurrentBlock(for: post.id)
+            let token = router.registerDetail(postID: post.id, mode: .write) { _ in }
+            router.noteFocusedBlock(target.block, variantID: target.variant, postID: post.id, utf16Offset: 0)
+            defer { router.unregisterDetail(token); router.forgetCurrentBlock(for: post.id) }
+            let model = TakesViewModel(session: session, postID: post.id, defaults: defaults)
+            model.landingEnabled = true
+            model.adopt(try await db.read { try Queries.takesProjection($0, post: post.id) })
+            let row = try #require(model.projection.slots.first { $0.blockID == target.block }?.placementID)
+            let entry = TakesEntryBandTests.EntryArrival(model.board.article)
+
+            let window = NSWindow(
+                contentRect: NSRect(x: 60, y: 60, width: 1100, height: 700),
+                styleMask: [.titled], backing: .buffered, defer: false)
+            window.isReleasedWhenClosed = false
+            defer { window.orderOut(nil); window.close() }
+            let hosting = NSHostingView(
+                rootView: TakesBoardView(session: session, postID: post.id, model: model).environment(theme))
+            hosting.frame = NSRect(x: 0, y: 0, width: 1100, height: 700)
+            window.contentView = hosting
+            window.makeKeyAndOrderFront(nil)
+            for _ in 0..<40 {
+                await turn(window, hosting)
+                if !panes(in: hosting).isEmpty && theme.settings.voice == .terminal && EditorTypography.isAdopted { break }
+            }
+            for _ in 0..<8 { await turn(window, hosting) }
+
+            if arm.hasPrefix("held") {
+                // The mount held past the state's life, by its own signal: set, then cleared.
+                let cleared = await HostedEventWait.until(window, hosting) {
+                    entry.first != nil && model.board.article.articleArrival == nil
+                }
+                try #require(cleared, "premise: the arrival was set and then cleared within the bound")
+            }
+            let readsRow: Bool
+            let arrived: Bool
+            if arm.hasSuffix("old") {
+                arrived = await TakesEntryBandTests.arrival(model, window, hosting)
+                readsRow = model.board.article.articleArrival?.placementID == row
+            } else {
+                arrived = await entry.came(window, hosting)
+                readsRow = entry.first?.placementID == row
+            }
+            probeLog("1312 entry \(arm) arrived=\(arrived) namesHerRow=\(readsRow)")
+            if arm == "held-old" {
+                #expect(!arrived && !readsRow, "OLD over a held mount: the read after the mount finds nothing (the false red)")
+            } else {
+                #expect(arrived && readsRow, "the arrival is read and names her row")
+            }
+        }
+    }
+}
+
+// MARK: - VX-1320
+
+@MainActor
+@Suite("ZZ VX-1324 U5 probe — tests leaving the Debug app's settings", .serialized, .leftWindowsLetGo,
+       .keptDefaults(suite: PassphraseReminderLedger.testSuiteName),
+       .keptDefaults(appKeys: { probeOutlineKeys }))
+struct ZZU5KeptDefaultsProbe {
+    static var outlineKeys: [String] { probeOutlineKeys }
+
+    private func outlineKeysNow() -> NSDictionary {
+        KeptDefaults.persisted(KeptDefaults.name(nil), keys: Self.outlineKeys) as NSDictionary
+    }
+
+    private func plant() {
+        let d = UserDefaults.standard
+        d.set(333.0, forKey: BookNavigatorLayout.widthKey)
+        d.set(334.0, forKey: BookIndexColumn.widthKey)
+        d.set(335.0, forKey: ReadModeView.indexColumnWidthKey)
+        d.set(false, forKey: "readModeOutlineShown")
+    }
+
+    private func runOutlineRoom() async throws {
+        let suite = OutlineRoomTests()
+        try await suite.theNavigatorIsTheWidthSheLeftItAtAcrossARemount()
+        try await suite.theIndexsChapterPanelIsTheWidthSheLeftItAtAndKeepsItsOwnMemory()
+        try await suite.theReadContentsColumnIsTheWidthSheLeftItAtAcrossARemount()
+    }
+
+    @Test func outlineRoomLeavesTheDebugAppsKeysAsFoundOnlyInsideTheTrait() async throws {
+        plant()
+        let planted = outlineKeysNow()
+        try #require(planted.count == 4, "premise: the four keys planted (\(planted))")
+        try await runOutlineRoom()
+        let afterBare = outlineKeysNow()
+        plant()
+        let test = try #require(Test.current, "premise: a test is running")
+        try await KeptDefaults(domain: nil, keys: { Self.outlineKeys }).provideScope(for: test, testCase: nil) {
+            try await runOutlineRoom()
+        }
+        let afterKept = outlineKeysNow()
+        probeLog("1320 outline planted=\(planted) bare=\(afterBare) kept=\(afterKept)")
+        #expect(afterBare != planted, "with no trait around them the tests leave the keys changed (the old leaving)")
+        #expect(afterKept == planted, "inside the trait the keys are as they were found")
+    }
+
+    private func reminderCount() -> Int {
+        KeptDefaults.persisted(PassphraseReminderLedger.testSuiteName, keys: nil).count
+    }
+
+    @Test func aReachingTestLeavesTheReminderSuiteOnlyInsideTheTraitAndTheGuardNamesIt() async throws {
+        let before = reminderCount()
+        try await ProtectionRoadRouteTests().aFreshSlotCreatesAndOpensWithNothingInFrontThenReopensQuietly()
+        try await ProtectionRestoreReceiptTests().theRestoreFromThisMacsCopyOwesOneReceipt()
+        let afterBare = reminderCount()
+        let test = try #require(Test.current, "premise: a test is running")
+        try await KeptDefaults(domain: PassphraseReminderLedger.testSuiteName, keys: nil)
+            .provideScope(for: test, testCase: nil) {
+                try await ProtectionRoadRouteTests().aFreshSlotCreatesAndOpensWithNothingInFrontThenReopensQuietly()
+                try await ProtectionRestoreReceiptTests().theRestoreFromThisMacsCopyOwesOneReceipt()
+            }
+        let afterKept = reminderCount()
+        probeLog("1320 reminder before=\(before) bare=\(afterBare) kept=\(afterKept)")
+        #expect(afterBare > before, "a reaching test with no scope of its own adds keys that stay (the old leaving)")
+        #expect(afterKept == afterBare, "inside the trait the suite is as it was found")
+        try await withKnownIssue("the guard names a reaching test outside every scope") {
+            try await KeptDefaults.$keeping.withValue([]) {
+                try await ProtectionRestoreReceiptTests().theRestoreFromThisMacsCopyOwesOneReceipt()
+            }
+        } matching: { issue in
+            issue.comments.contains { $0.rawValue.contains("outside `.keptDefaults(suite:)`") }
+        }
+    }
+}

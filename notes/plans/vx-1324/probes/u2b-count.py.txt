@@ -1,0 +1,102 @@
+# u2b-count — VX-1324 unit 2 rider, session 2b: the counts behind PIECE 1 (read-only; python3 -I <this> <App/Variorum>).
+# Part 1: the literal-colour gate's passes, the roots' files/lines/bytes, the literals the reader keeps.
+# How many phone files the literal-colour gate would pass (the same spellings the line checks read),
+# and the line/literal counts the scans walk. Read-only.
+import os, re, sys
+app = sys.argv[1]
+hues = ["white","black","red","orange","yellow","green","blue","gray","grey","purple","pink","brown","mint","teal"]
+comp = ["srgbRed:","calibratedRed:","calibratedWhite:","UIColor(white:","UIColor(red:","Color(hue:","Color(white:","Color(red:","Color(.sRGB","Color(.displayP3"]
+mods = ["foregroundStyle","foregroundColor","fill","background","stroke","tint"]
+system = ["UIColor.system","Color(.system","Color(uiColor: .system","UIColor.label","UIColor.secondaryLabel","UIColor.tertiaryLabel","UIColor.quaternaryLabel","UIColor.placeholderText","UIColor.separator","UIColor.opaqueSeparator","UIColor.link","Color.accentColor",".tint(.accentColor)"]
+needles = ["Color(hex:"] + comp + system
+for h in hues:
+    needles += ["Color."+h, "return ."+h, "."+h+".opacity(", ": ."+h, "? ."+h, "= ."+h] + ["."+m+"(."+h+")" for m in mods]
+root = os.path.join(app, "VariorumMobile")
+scanned = passed = 0; pbytes = 0; lines = 0
+for dp, dn, fn in os.walk(root):
+    for f in fn:
+        if not f.endswith(".swift"): continue
+        p = os.path.join(dp, f); rel = os.path.relpath(p, root)
+        if rel.startswith("Spike/") or rel == "Features/Perf/MobilePerfFixtureSeeder.swift": continue
+        scanned += 1
+        s = open(p, encoding="utf-8").read(); lines += s.count("\n") + 1
+        if any(n in s for n in needles): passed += 1; pbytes += len(s.encode())
+print("literal-colour: scanned", scanned, "lines", lines, "gate passes", passed, "files,", pbytes, "bytes")
+for folder in [["VariorumMobile"], ["Shared","VariorumMobile"]]:
+    n = 0; b = 0; f_ = 0
+    for r in folder:
+        for dp, dn, fn in os.walk(os.path.join(app, r)):
+            for f in fn:
+                if f.endswith(".swift"):
+                    s = open(os.path.join(dp, f), encoding="utf-8").read(); n += s.count("\n") + 1; b += len(s.encode()); f_ += 1
+    print(folder, "files", f_, "lines", n, "bytes", b)
+# rough literal count (the extractor's state machine, scalars)
+def lits(s):
+    out = 0; i = 0; st = 'c'; d = 0; L = len(s)
+    while i < L:
+        if st == 'c':
+            if s.startswith('"""', i): st = 'm'; i += 3
+            elif s.startswith('//', i): st = 'l'; i += 2
+            elif s.startswith('/*', i): st = 'b'; d = 1; i += 2
+            elif s[i] == '"': st = 's'; i += 1
+            else: i += 1
+        elif st == 'l':
+            if s[i] == '\n': st = 'c'
+            i += 1
+        elif st == 'b':
+            if s.startswith('/*', i): d += 1; i += 2
+            elif s.startswith('*/', i):
+                d -= 1; i += 2
+                if d == 0: st = 'c'
+            else: i += 1
+        elif st == 's':
+            if s[i] == '\\' and i + 1 < L: i += 2
+            elif s[i] == '"': out += 1; st = 'c'; i += 1
+            elif s[i] == '\n': st = 'c'; i += 1
+            else: i += 1
+        else:
+            if s.startswith('"""', i): out += 1; st = 'c'; i += 3
+            elif s[i] == '\\' and i + 1 < L: i += 2
+            else: i += 1
+    return out
+tl = 0
+for r in ["VariorumMobile", "Shared"]:
+    for dp, dn, fn in os.walk(os.path.join(app, r)):
+        for f in fn:
+            if f.endswith(".swift") and "/Spike/" not in os.path.join(dp, f):
+                tl += lits(open(os.path.join(dp, f), encoding="utf-8").read())
+print("literals (VariorumMobile + Shared, Spike/ left out)", tl)
+
+
+# Part 2 (run as its own script: python3 -I <part 2> VariorumMobile Shared from App/Variorum):
+# # Which scanned files could hold a grapheme of more than one scalar (an estimate: flags any scalar
+# # that joins a neighbour under UAX #29 — marks, format chars, emoji modifiers, regional indicators,
+# # Hangul jamo, CR). Read-only over the given roots.
+# import os, sys, unicodedata
+# roots = sys.argv[1:]
+# tot_files = tot_bytes = 0
+# flagged = []
+# for root in roots:
+#     for dp, dn, fn in os.walk(root):
+#         for f in fn:
+#             if not f.endswith('.swift'): continue
+#             p = os.path.join(dp, f)
+#             b = open(p, 'rb').read()
+#             tot_files += 1; tot_bytes += len(b)
+#             s = b.decode('utf-8')
+#             why = set()
+#             for ch in s:
+#                 o = ord(ch)
+#                 if ch == '\r': why.add('CR')
+#                 elif o < 0x80: continue
+#                 else:
+#                     cat = unicodedata.category(ch)
+#                     if cat in ('Mn','Mc','Me'): why.add('%s U+%04X' % (cat, o))
+#                     elif cat == 'Cf': why.add('Cf U+%04X' % o)
+#                     elif 0x1F3FB <= o <= 0x1F3FF: why.add('mod U+%04X' % o)
+#                     elif 0x1F1E6 <= o <= 0x1F1FF: why.add('RI')
+#                     elif 0x1100 <= o <= 0x11FF or 0xA960 <= o <= 0xA97F or 0xD7B0 <= o <= 0xD7FF or 0xAC00 <= o <= 0xD7A3: why.add('hangul')
+#             if why: flagged.append((p, len(b), sorted(why)))
+# print('files', tot_files, 'bytes', tot_bytes)
+# print('flagged', len(flagged), 'bytes', sum(x[1] for x in flagged))
+# for p, n, w in flagged: print(n, os.path.relpath(p), w[:6])

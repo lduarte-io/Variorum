@@ -15,7 +15,7 @@ import Testing
 @testable import Variorum
 import VariorumCore
 
-@Suite("VX-307 U2a — the crossings through AppBootstrap (throwaway scope, temp slot)", .serialized)
+@Suite("VX-307 U2a — the crossings through AppBootstrap (throwaway scope, temp slot)", .serialized, .keptDefaults(suite: PassphraseReminderLedger.testSuiteName))
 @MainActor
 struct ProtectionCrossingRouteTests {
     static let passphrase = "a castle passphrase"

@@ -1,0 +1,27 @@
+#!/bin/zsh
+# VX-1324 unit 5, piece 1 (VX-1314): the coverage scan and its own pins, run headless in a
+# scratch SwiftPM package OUTSIDE the repo (no test host, no stage). $R is the test target's
+# folder; $S a scratch folder. Nothing here is compiled into a committed tree.
+#
+# scanpkg     : Tests/ScanTests/{LeftWindowsCoverage,LeftWindowsCoverageTests}.swift -> symlinks to
+#               the tree's files; Sources/RealScan/{LeftWindowsCoverage.swift -> symlink,
+#               main.swift = u5-scan-real-main.swift.txt}. Package.swift: tools 6.2, macOS 26,
+#               an executableTarget RealScan and a testTarget ScanTests.
+# scanpkg-old : the same tests (symlink) beside the scan as it was at the session's base
+#               (`git show <base>:App/Variorum/VariorumTests/LeftWindowsCoverage.swift`).
+# realold     : RealScan built from the base scan.
+#
+# The pins (the real-tree test is skipped here: its premise reads the folder its own
+# #filePath names, which in the scratch package is the symlink's folder):
+#   (cd scanpkg     && swift test --skip everyTestThatCanMakeAWindowSitsInASuiteThatLetsItGo)
+#   (cd scanpkg-old && swift test --verbose --skip everyTestThatCanMakeAWindowSitsInASuiteThatLetsItGo)
+# The real tree, old against new:
+#   scanpkg/.build/release/RealScan "$R" ; realold/.build/release/RealScan "$R"   (diff the two)
+# Each open branch: git archive origin/<branch> App/Variorum/VariorumTests | tar -x, both scans.
+#
+# The widened mutants (copies of the new scan beside the same tests):
+#   A — the implicit-member rule dropped: in impliedWindowInit, the identifier-before-the-dot
+#       guard made `_ = before` and the `)]>?!` arm removed (any `.init(` after a dot is read).
+#   B — the annotation's window-type check dropped: `return k >= 0 && b[k] == 58`.
+#   C — every call is a window maker (`calls || helpers.contains(w)`) and generic arguments are
+#       skipped after any name: broad, reds every fixture.

@@ -69,7 +69,7 @@ enum PreDesignPlant {
     }
 }
 
-@Suite("VX-329 U4 — (D): Open Library…'s landings from her face set the old library aside whole (throwaway scope)", .serialized)
+@Suite("VX-329 U4 — (D): Open Library…'s landings from her face set the old library aside whole (throwaway scope)", .serialized, .keptDefaults(suite: PassphraseReminderLedger.testSuiteName))
 @MainActor
 struct PreDesignLandingsRouteTests {
     /// The remembering Mac: a library of this design created here (its memory item and silent item in this scope), its

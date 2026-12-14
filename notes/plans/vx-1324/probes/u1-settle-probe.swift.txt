@@ -1,0 +1,164 @@
+// VX-1324 unit 1, session 1a — THE SETTLE PROBE (never committed as code; applied to the committed
+// tree for the probe products only, then restored with `git restore --staged --worktree`).
+//
+// What it records, changing no verdict: for every fixed settle of more than two turns, and for each
+// harness mount, the signature of what the surface shows before the first turn and after every turn's
+// layout pass, and the wall-clock milliseconds at each. One line per settle:
+//   [settle-probe] <test> | <file>:<line> | <kind> n=<N> | last=<t>@<ms> el=<t> pres=<t> anim=<t> off=<t> | changes=<turns> | els=<count> | keys=<animation keys>
+// where a field's <t> is the last turn (1…N) at which it differed from the turn before (0 = never),
+// `anim` the last turn with a FINITE animation in flight anywhere in the window's layer tree, and
+// `last` the largest of them. The signature walk costs time of its own, so `ms` is the reading that
+// carries over to an unprobed run, not the turn count.
+//
+// Switched on only by VARIORUM_SETTLE_PROBE=1 in the host (TEST_RUNNER_VARIORUM_SETTLE_PROBE=1 on the
+// xcodebuild command line). Off, every settle runs exactly as committed: one extra Bool read.
+//
+// ── EDIT 1 — MobileSurfaceDriver.swift: append at the end of the file ─────────────────────────────
+
+import QuartzCore
+
+@MainActor
+enum SettleProbe {
+    nonisolated static let on = ProcessInfo.processInfo.environment["VARIORUM_SETTLE_PROBE"] == "1"
+
+    struct Sig: Equatable {
+        var elements: [String]
+        var presented: String
+        var animating: Int
+        var keys: [String]
+        var offsets: [Int]
+    }
+
+    static func signature(host: UIViewController, window: UIWindow) -> Sig {
+        let base: UIView
+        if let presented = host.presentedViewController, !(presented is UIAlertController) {
+            base = presented.view
+        } else {
+            base = host.view
+        }
+        let elements = HostedSurface<EmptyView>.elements(of: base).map { element -> String in
+            let f = element.accessibilityFrame
+            func h(_ v: CGFloat) -> Int { Int((v * 2).rounded()) }
+            return "\(element.accessibilityLabel ?? "")|\(element.accessibilityValue ?? "")|"
+                + "\(element.accessibilityTraits.rawValue)|\(h(f.minX)),\(h(f.minY)),\(h(f.width)),\(h(f.height))"
+        }
+        var chain: [String] = []
+        var controller: UIViewController? = host
+        while let next = controller?.presentedViewController {
+            chain.append("\(type(of: next))\(next.isBeingPresented ? "+" : "")\(next.isBeingDismissed ? "-" : "")")
+            controller = next
+        }
+        var animating = 0
+        var keys = Set<String>()
+        var layers: [CALayer] = [window.layer]
+        while let layer = layers.popLast() {
+            for key in layer.animationKeys() ?? [] {
+                guard let animation = layer.animation(forKey: key) else { continue }
+                // A caret's blink repeats forever; only a FINITE animation is a transition.
+                if animation.repeatCount.isInfinite || animation.repeatDuration.isInfinite { continue }
+                if animation.repeatCount > 1_000 || animation.repeatDuration > 1_000 { continue }
+                animating += 1
+                keys.insert(key)
+            }
+            layers.append(contentsOf: layer.sublayers ?? [])
+        }
+        var offsets: [Int] = []
+        var views: [UIView] = [window]
+        while let view = views.popLast() {
+            if let scroll = view as? UIScrollView { offsets.append(Int((scroll.contentOffset.y * 2).rounded())) }
+            views.append(contentsOf: view.subviews)
+        }
+        return Sig(elements: elements, presented: chain.joined(separator: ">"),
+                   animating: animating, keys: keys.sorted(), offsets: offsets)
+    }
+
+    static func record(kind: String, file: String, line: Int, sigs: [(Sig, Int)]) {
+        guard sigs.count > 1 else { return }
+        func last(_ differs: (Sig, Sig) -> Bool) -> Int {
+            var found = 0
+            for i in 1..<sigs.count where differs(sigs[i - 1].0, sigs[i].0) { found = i }
+            return found
+        }
+        let el = last { $0.elements != $1.elements }
+        let pres = last { $0.presented != $1.presented }
+        let off = last { $0.offsets != $1.offsets }
+        var anim = 0
+        for i in 1..<sigs.count where sigs[i].0.animating > 0 { anim = i }
+        let changes = (1..<sigs.count).filter { sigs[$0 - 1].0 != sigs[$0].0 || sigs[$0].0.animating > 0 }
+        let all = max(el, pres, off, anim)
+        let keys = Set(sigs.flatMap(\.0.keys)).sorted().joined(separator: ",")
+        let test = Test.current.map { "\($0.id)" } ?? "?"
+        print("[settle-probe] \(test) | \(file):\(line) | \(kind) n=\(sigs.count - 1) | "
+              + "last=\(all)@\(sigs[all].1) el=\(el) pres=\(pres) anim=\(anim) off=\(off) | "
+              + "changes=\(changes.map(String.init).joined(separator: ",")) | "
+              + "els=\(sigs.last?.0.elements.count ?? 0) | keys=\(keys) | end=\(sigs.last?.1 ?? 0)")
+    }
+}
+
+// ── EDIT 2 — MobileSurfaceDriver.swift: `HostedSurface.settle(_:)` becomes ──────────────────────────
+
+    func settle(_ turns: Int = 20, file: String = #fileID, line: Int = #line, kind: String = "settle") async {
+        let probing = SettleProbe.on && turns > 2
+        let start = Date()
+        var sigs: [(SettleProbe.Sig, Int)] = []
+        if probing { sigs.append((SettleProbe.signature(host: host, window: window), 0)) }
+        for _ in 0..<turns {
+            try? await Task.sleep(for: .milliseconds(20))
+            await Task.yield()
+            host.view.setNeedsLayout()
+            host.view.layoutIfNeeded()
+            if let presented = host.presentedViewController {
+                presented.view.setNeedsLayout()
+                presented.view.layoutIfNeeded()
+            }
+            if probing {
+                sigs.append((SettleProbe.signature(host: host, window: window),
+                             Int(Date().timeIntervalSince(start) * 1000)))
+            }
+        }
+        if probing { SettleProbe.record(kind: kind, file: file, line: line, sigs: sigs) }
+    }
+
+// ── EDIT 3 — MobileSurfaceDriver.swift: in `withHostedSurface`, the mount's settle becomes ──────────
+
+    await surface.settle(20, file: sourceLocation.fileID, line: sourceLocation.line, kind: "mount")
+
+// ── EDIT 4 — MobileRenderedPixels.swift: `SceneHostedSurface.settle(_:)` becomes ───────────────────
+
+    func settle(_ turns: Int = 20, file: String = #fileID, line: Int = #line, kind: String = "settle") async {
+        let probing = SettleProbe.on && turns > 2
+        let start = Date()
+        var sigs: [(SettleProbe.Sig, Int)] = []
+        if probing { sigs.append((SettleProbe.signature(host: host, window: window), 0)) }
+        for _ in 0..<turns {
+            try? await Task.sleep(for: .milliseconds(20))
+            await Task.yield()
+            window.setNeedsLayout()
+            window.layoutIfNeeded()
+            host.view.setNeedsLayout()
+            host.view.layoutIfNeeded()
+            if probing {
+                sigs.append((SettleProbe.signature(host: host, window: window),
+                             Int(Date().timeIntervalSince(start) * 1000)))
+            }
+        }
+        if probing { SettleProbe.record(kind: kind, file: file, line: line, sigs: sigs) }
+    }
+
+// ── EDIT 5 — MobileRenderedPixels.swift: `withSceneSurface` gains the call site and passes it ───────
+
+func withSceneSurface<Content: View, T>(
+    _ view: Content, dark: Bool, additionalInsets: UIEdgeInsets = .zero,
+    file: String = #fileID, line: Int = #line,
+    _ body: (SceneHostedSurface<Content>) async throws -> T
+) async throws -> T {
+    let surface = try SceneHostedSurface(view, dark: dark, additionalInsets: additionalInsets)
+    defer { surface.tearDown() }
+    await surface.settle(20, file: file, line: line, kind: "mount")
+    return try await body(surface)
+}
+
+// ── EDIT 6 — MobileFilterRowGeometryTests.swift: `withHostedRow` gains `file:`/`line:` (defaulted)
+//    and its twenty-turn loop records the same way (kind "rowmount"): a `sigs` array seeded before
+//    the loop, one signature after each turn's two layout passes, then
+//    `SettleProbe.record(kind: "rowmount", file: file, line: line, sigs: sigs)` when `SettleProbe.on`.

@@ -15,7 +15,7 @@ import Testing
 @testable import Variorum
 import VariorumCore
 
-@Suite("VX-309 U1b — T-5: Make this my library into the empty slot through AppBootstrap (throwaway scope, temp slot)", .serialized)
+@Suite("VX-309 U1b — T-5: Make this my library into the empty slot through AppBootstrap (throwaway scope, temp slot)", .serialized, .keptDefaults(suite: PassphraseReminderLedger.testSuiteName))
 @MainActor
 struct EmptySlotMakeMineRouteTests {
     /// The missing face's world: a library created on the new road, its pair taken by the backup hook's road, then its
