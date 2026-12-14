@@ -1,0 +1,77 @@
+# The account's two tables (markdown) from u5b-account.json, with each suite's class: carried
+# from VX-1261's profile (V, its BEFORE seconds beside) or a reading from the file's wait
+# vocabulary (R). Fence marks from the fence file (branch short ids).
+import json, sys, collections
+d = json.load(open(sys.argv[1]))
+fence = collections.defaultdict(list)
+for l in open(sys.argv[2]):
+    b, f = l.split(None, 1); fence[f.strip()].append(b.split("-")[1])
+V = {  # type: (class, also, VX-1261 BEFORE seconds)
+ "LibraryControlsGeometryTests": ("FIX","SWEEP",184.2), "VX350NarrowLibraryTests": ("FIX","SWEEP",106.0),
+ "SampleLibraryWelcomeTests": ("SEED","",84.6), "BookOutlineLandingTests": ("CLOCK-PIN","TURN",67.5),
+ "TakesArticleScrollTests": ("TURN","CLOCK-PIN",59.0), "SampleLibraryTests": ("SEED","",58.2),
+ "TourEntryTests": ("TURN","SEED",51.2), "NoteOpenLandingTests": ("FIX","CLOCK-PIN",49.9),
+ "ModeSwitchFeelTests": ("FIX","CLOCK-PIN",49.8), "WriteTakesPanelRoutedCommandTests": ("MOUNT","TURN",47.1),
+ "ReadNoteLandingTests": ("CLOCK-PIN","SEED",46.7), "ReadingFlowLandingTests": ("CLOCK-PIN","MOUNT",45.0),
+ "FirstRunDrillTests": ("SERV","CLOCK-SIT",40.9), "OfflineTypedUnlockRetryRoadTests": ("SERV","CLOCK-SIT",38.6),
+ "InlineEditorWidthReflowTests": ("TURN","SWEEP",38.4), "TakesSeededEntryLandingTests": ("CLOCK-PIN","FIX",38.2),
+ "LaunchFurnitureTests": ("SEED","",37.2), "TakesBoardSoakTests": ("WORK","TURN",35.3),
+ "CommentPanelReleaseTests": ("NEVER","",33.4), "ReadingFlowEstimateMeasureTests": ("SEED","WORK",29.4),
+ "VX347CommitLeavesMountTests": ("TURN","MOUNT",28.7), "LibraryReturnPlaceMountTests": ("FIX","",28.1),
+ "OutlineRoomTests": ("TURN","",24.8), "MembershipChoiceTests": ("TURN","",24.6), "TakesCardHeightTests": ("TURN","",24.2),
+ "VX895SearchFacetHeaderTests": ("FIX","SWEEP",24.0), "PrinceFreshStoreTests": ("SEED","",23.4),
+ "BookTagsSwitchPlaceTests": ("MOUNT","",23.3), "MastheadLayoutTests": ("TURN","SWEEP",22.6),
+ "BookMastheadRowHeightTests": ("TURN","SWEEP",22.2), "TakesEntryBandTests": ("CLOCK-PIN","TURN",21.1),
+ "LandingOffsetTests": ("FIX","",20.9), "TutorialBooksLessonTests": ("SEED","MOUNT",20.7),
+ "WriteTopAirTests": ("SWEEP","TURN",20.6), "TakesArticleWatchTests": ("CLOCK-PIN","TURN",20.3),
+ "RefontGapTopTests": ("SWEEP","TURN",20.0), "BookMastheadModeRowMountedTests": ("TURN","SWEEP",19.7),
+ "LaunchSeedTombstoneTests": ("SEED","",19.6), "LibraryInfiniteScrollTests": ("MOUNT","CLOCK-SIT",19.5),
+ "CalmButtonDisabledFaceTests": ("WORK","SWEEP",19.0), "BookIndexColumnHeightsTests": ("CLOCK-PIN","TURN",18.5),
+ "ReadNoteHeightsCalibrationTests": ("SEED","",17.5), "FirstRoundAfterTheActTests": ("SERV","CLOCK-SIT",17.1),
+ "SidebarSectionWindowMountTests": ("FIX","CLOCK-SIT",16.7), "IndexTierMetricsTests": ("SWEEP","MOUNT",16.3),
+ "MCPSharedIconClickTests": ("MOUNT","",16.2), "FindAndReplaceTests": ("TURN","",15.9),
+ "SearchBandQuoteBesideATagTests": ("FIX","SWEEP",15.3), "TakesFindBoardTests": ("MOUNT","CLOCK-PIN",15.2),
+ "TourOfferCardTests": ("TURN","SWEEP",14.8),
+ # tests-table-only rows of VX-1261 (no suite seconds there)
+ "BookListPanelWidthTests": ("SWEEP","MOUNT",None), "VX349ListHeaderRestTests": ("FIX","SWEEP",None),
+ "SearchEmptyAnswerSentenceTests": ("FIX","SWEEP",None), "BookListTagsSwitchPlaceTests": ("SWEEP","MOUNT",None),
+ "VX350SearchToggleMountTests": ("FIX","SWEEP",None), "MastheadTagDoorTests": ("TURN","",None),
+ "TakesSlotDragTests": ("TURN","",None), "LibraryReturnRoadTests": ("FIX","",None), "DeadVocabularyTests": ("SCAN","",None),
+ "NoLiteralColourTests": ("SCAN","",None), "BookcaseMastheadPopoverTests": ("TURN","",None),
+ "EncryptionExplainedDrillTests": ("SEED","",None), "BookMastheadMountedTests": ("TURN","SWEEP",None),
+ "PagedReadViewTests": ("MOUNT","CLOCK-PIN",None), "TutorialBooksRitualTests": ("SEED","",None),
+ "ReadingFlowTitleLinesTests": ("CLOCK-PIN","MOUNT",None), "TakesExpansionRemountTests": ("CLOCK-PIN","MOUNT",None),
+ "CaptureTourFocusTests": ("TURN","",None), "LibraryListFaceTests": ("SWEEP","MOUNT",None),
+ "ReadingFlowTitlesPlaceTests": ("CLOCK-PIN","MOUNT",None), "CommentPanelHostLeavingTests": ("NEVER","",None),
+}
+R = {  # readings from the file's wait vocabulary (not in VX-1261's tables)
+ "WingMarqueeIdleCostTests": ("WORK","","9 sleeps: an idle cost measured over wall-clock windows"),
+ "OutlineLandingTeardownTests": ("CLOCK-PIN","","an Outline landing torn down mid-flight"),
+ "OpenListDragMountTests": ("FIX","","one fixed settle, a pump"),
+}
+def cls(t):
+    if t in V: c, a, _ = V[t]; return c, a, "V"
+    if t in R: c, a, _ = R[t]; return c, a, "R"
+    return "?", "", "?"
+print("| # | Seconds | Tests | Suite (TYPE) | File | Class | Also | Ev. | VX-1261 BEFORE s | Fence |")
+print("|---|---|---|---|---|---|---|---|---|---|")
+for i, r in enumerate(d["suites"][:50], 1):
+    c, a, ev = cls(r["type"]); before = V.get(r["type"], (0,0,None))[2]
+    fb = ",".join("vx-" + x for x in fence.get(r["file"], [])) or "—"
+    print(f'| {i} | {r["seconds"]:.1f} | {r["tests"]} | `{r["type"]}` | `{r["file"]}` | {c} | {a} | {ev} | {before if before else "—"} | {fb} |')
+tot = collections.Counter(); n = collections.Counter()
+for r in d["suites"][:50]:
+    c = cls(r["type"])[0]; tot[c] += r["seconds"]; n[c] += 1
+print()
+print("Fifty slowest suites by primary class: " + " · ".join(f"{c} {n[c]} suites {tot[c]:.1f} s" for c, _ in tot.most_common()))
+print()
+print("| # | Seconds | Test | Suite (TYPE) | Class | Also |")
+print("|---|---|---|---|---|---|")
+tt = collections.Counter(); tn = collections.Counter()
+for i, t in enumerate(d["tests"][:100], 1):
+    c, a, ev = cls(t["type"]); tt[c] += t["seconds"]; tn[c] += 1
+    name = t["name"].replace("|", "¦")
+    name = name if len(name) <= 72 else name[:71] + "…"
+    print(f'| {i} | {t["seconds"]:.1f} | `{name}` | `{t["type"]}` | {c} | {a} |')
+print()
+print("Hundred slowest tests by primary class (each test carries its suite's class): " + " · ".join(f"{c} {tn[c]} tests {tt[c]:.1f} s" for c, _ in tt.most_common()))
