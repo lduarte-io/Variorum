@@ -1,7 +1,7 @@
 #!/bin/zsh
 # hosted-run — run ONE hosted test command, write what it did into an evidence folder, read its verdict, stop an
 # xcodebuild that hangs after its verdict, and release the stage claim it was given. It is the road for a run a gate or
-# a window reads (A-1324-10, notes/plans/vx-1324-test-harness-part-three.md).
+# a window reads, within the limits A-1324-10 sets a script of this kind.
 #
 #   Tools/hosted-run (--targeted | --whole) --evidence <folder> --expect-at-least <N> [--claim <name>]
 #                    [--note <text>] [--grace <seconds>] [--poll <seconds>] -- <command…>
@@ -159,7 +159,7 @@ stop_hang() {  # <now> — a whole grace of nothing since the verdict: sample, l
   fi
   say "the run's verdict line has stood ${since} s, and for the last ${quiet} s the run wrote nothing and used no CPU: sampling xcodebuild (pid ${(j:, :)xp})"
   for pid in $xp; do sample $pid 5 -file $EV/hang-$pid.sample > /dev/null 2>&1; done
-  if ! kill -0 $CHILD 2>/dev/null || [[ "$(run_tree xcodebuild | LC_ALL=C sort)" != ${(F)${(o)xp}} ]]; then
+  if ! kill -0 $CHILD 2>/dev/null || [[ "$(run_tree xcodebuild | LC_ALL=C sort)" != "${(F)${(o)xp}}" ]]; then
     say "it ended by itself while it was sampled: nothing was stopped"
     return 1
   fi

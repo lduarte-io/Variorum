@@ -1,10 +1,10 @@
 # VX-1324 UNIT 3 — the run driver: one hosted run, its files written, a hang after the verdict stopped and said, its claim released (VX-1313, VX-1315, VX-1332's third point)
 
-**NOT DONE (first line, kept current):** pieces 0–4 are done (the table, the script, its 35 pins green with every rule shown red on a copy missing it, the help text); NOT yet done: the window plan (piece 5) and the close. Nothing has run on the stage and nothing will in this session: the driver's stage evidence is PENDING a later window.
+**NOT DONE (first line, kept current):** the driver's STAGE EVIDENCE is not done — no real run has gone through `Tools/hosted-run`; the targeted phone leg (piece 5's window plan) and the whole phone AFTER run are PENDING the orchestrator's windows, and the window's order is a question (FOR THE ORCHESTRATOR 1). Everything headless is done: the table, the script, its 35 pins green with every rule red on a copy missing it (17 of 17 mutants), the help text, the window plan; nothing outside `Tools/` and this record changed.
 
 The brief is `notes/plans/vx-1324-test-harness-part-three.md`, UNIT 3 BRIEF; its BINDING PRINCIPLES, A-1324-7 (the diagnostics option), A-1324-10 (this unit's charter and its limits), A-1324-13 (why it runs now), the review foci and the ENVIRONMENT TRAPS bind. Evidence classes on every claim: **MEASURED** (a named run or log) · **TRACED** (code read by me) · **READING** (not yet shown) · **PENDING** (a window owes it).
 
-**Runs I started that are still alive:** none. **Reverts in flight:** none. **The real stage (`~/.variorum`):** never claimed, renewed or released by this session; every pin that runs `Tools/stage` runs it under a throwaway `HOME` of its own. **A QUIET is on:** no `xcodebuild`, `swift build` or `swift test` runs in this session; the pins are shell cases over PATH shims.
+**Runs I started that are still alive:** none. **Reverts in flight:** none (the mutants are copies in a temporary folder, never the tree). **Machinery:** the first `--mutants` run had its table misaligned by an unscoped loop variable; it handed two mutant NAMES to `sed` as expressions, and `sed` read `whole-…` as its write command and wrote two copies of the script into the worktree's root (`hole-carries-option`, `hole-gets-option`, untracked) — deleted, never committed; the loop variable is now local and the harness refuses any expression that is not a substitution or an addressed command. **The real stage (`~/.variorum`):** never claimed, renewed or released by this session; every pin that runs `Tools/stage` runs it under a throwaway `HOME` of its own. **A QUIET is on:** no `xcodebuild`, `swift build` or `swift test` runs in this session; the pins are shell cases over PATH shims.
 
 ## LIVE STATUS
 
@@ -15,8 +15,8 @@ The brief is `notes/plans/vx-1324-test-harness-part-three.md`, UNIT 3 BRIEF; its
 | 2 | Piece 2 — the script, `Tools/hosted-run` | DONE (this commit) — `zsh -n` clean, executable |
 | 3 | Piece 3 — its pins, `Tools/hosted-run-pins.zsh`, each case red on a copy missing its rule | DONE (this commit) — `hosted-run pins: 0 failing of 35`; `hosted-run mutants: 17 of 17 went red` (PIECE 3 below) |
 | 4 | Piece 4 — the convention text `Tools/assert-tests-ran --help` prints | DONE (this commit) — its pin `convention` green, red on the committed old help |
-| 5 | Piece 5 — the WINDOW PLAN for the driver's stage evidence | NOT-STARTED |
-| 6 | Close: `zsh -n` clean, both scripts executable, the fence re-checked, nothing outside `Tools/` and this record | NOT-STARTED |
+| 5 | Piece 5 — the WINDOW PLAN for the driver's stage evidence | DONE (this commit) — written below; the leg itself is PENDING a later window (the orchestrator's, with unit 1's) |
+| 6 | Close: `zsh -n` clean, both scripts executable, the fence re-checked, nothing outside `Tools/` and this record | DONE (this commit) — `zsh -n` clean on both; `Tools/hosted-run`, `Tools/hosted-run-pins.zsh` and `Tools/assert-tests-ran` mode 100755; the fence re-checked after `git fetch` (no open branch changes a `Tools/` file; YIELDED none); `git diff --name-only 20de45e23` names only `Tools/assert-tests-ran`, `Tools/hosted-run`, `Tools/hosted-run-pins.zsh` and this record; the final runs: `hosted-run pins: 0 failing of 35`, `hosted-run mutants: 17 of 17 went red` |
 
 ## THE FENCE (A-1324-4)
 
@@ -92,3 +92,51 @@ The leg runners are `u1-leg`, `u2-leg`, `u2b-leg`, `u3-leg` (unit 2's second run
 ## PIECE 4 — THE CONVENTION TEXT
 
 `Tools/assert-tests-ran --help`'s INVOCATION CONVENTION now says, in its own words, what A-1324-7 rules: a run a gate or a window reads goes through `Tools/hosted-run` (what it writes, that its exit is the reader's verdict, the hang, the claim), the targeted and whole forms, and "-collect-test-diagnostics never goes on TARGETED runs only, never on a whole-target run or a merge gate (VX-1315): --targeted adds it, and --whole refuses a command that carries it"; the by-hand form keeps the old reading with the option marked "on a targeted run only". No logic changed (the docstring only). No existing pin held the help text (`Tests/VariorumCoreTests/TestRunGateTests.swift` reads exits and verdict lines, never the help); the new pin `convention` holds it, red on the old text.
+
+## PIECE 5 — THE WINDOW PLAN (for the driver's stage evidence; this session runs nothing on the stage)
+
+**(1) The tree and the products.** The driver needs no build. The leg reads unit 1's BEFORE phone products, `App/Variorum/DerivedData/vx1324-u1-before` (built at `37bce4a67`, the branch's base test code; `…/Build/Products/VariorumMobile_VariorumMobile_iphonesimulator27.1-arm64-x86_64.xctestrun`), and the driver as committed at the window's HEAD (this unit's last commit or later). Neither suite it names has changed since long before this run (`git log` on their files), so any phone products of this branch serve if unit 1's have been deleted by then.
+
+**(2) The leg — one targeted phone run through the driver, on a fresh iPhone 17 Pro, iOS 26.2.** From `App/Variorum`, inside the held claim, the simulator created, booted by UDID, `intelligencetasksd` disabled and settled as the ENVIRONMENT TRAPS say:
+
+```zsh
+X=DerivedData/vx1324-u1-before/Build/Products/VariorumMobile_VariorumMobile_iphonesimulator27.1-arm64-x86_64.xctestrun
+only=(-only-testing:VariorumMobileTests/MobileLineDirectionTests -only-testing:VariorumMobileTests/MobileCRLFCaptureTests)   # 2 TYPE names
+../../Tools/hosted-run --targeted --claim vx-1324 --evidence DerivedData/vx1324-u3-w1/driver-leg --expect-at-least 12 \
+  --note "unit 3: the driver on a targeted phone leg; products vx1324-u1-before (37bce4a67)" \
+  -- xcodebuild test-without-building -xctestrun $X -destination "platform=iOS Simulator,id=$UDID" "${only[@]}"
+```
+
+No knobs. The expected totals (MEASURED in VX-1260's kept phone log, `vx1260-evidence/gate/phone/phone.log`, lines 318–321 and 1680–1703): `MobileLineDirectionTests` ("P-55-11 — a direction keeps its line") 11 tests, `MobileCRLFCaptureTests` ("18o U2 — P23: a CRLF capture on the phone") 1 test; 12 in all, none skipped, about 0.4 s of tests.
+
+**The predicted reading, named before it runs:** the driver's own lines say it started the run, saw the verdict line, released the claim ("Tools/stage release --who vx-1324 (exit 0): STAGE RELEASED (was 'vx-1324')"), and "VERDICT: GREEN (0) - 12 test(s) executed over 1 run(s)"; its exit is 0. `result.txt` quotes "✔ Test run with 12 tests in 2 suites passed after … seconds." whole, "the command's exit: 0 (by itself)", the reader's lines read FROM THE RESULT BUNDLE (executed 12, skipped 0). `meta.txt`: the command as run carries `-resultBundlePath …/driver-leg/result.xcresult` and `-collect-test-diagnostics never` (the driver added it); "suites: named 2 · the log's Swift Testing suite starts 2 · its XCTest suite starts 0"; restarts 0; new crash reports 0; Problem Reporter none; both halves present. Afterwards `~/.variorum/stage.log` holds "RELEASED  who=vx-1324" at the leg's end — the driver's own release. **If VX-1313's hang shows itself on this leg** (the command silent after its verdict), the reading is instead: after 120 s of silence the driver samples xcodebuild into `hang-<pid>.sample`, stops that pid, says "HANG AFTER THE VERDICT (VX-1313)" in its output and `result.txt`, and the verdict comes from the console log (GREEN, "distinct names; may undercount"); then it releases.
+
+**(3) Forced or reverted legs on the stage: none.** The hang forced by construction is the pins' (`hang`, `hang-ah`, `hang-kill`: a stub that prints its verdict and stays alive — sampled, stopped and said; a bystander alive; through `active-host` the xcodebuild under it the one stopped), headless and green, and every rule's revert is the mutants' (17 of 17 red). A REAL xcodebuild cannot be made to hang after its verdict from the test side without app or harness code, and freezing one with a signal is forbidden, so the stage leg reads a real run only.
+
+**(4) Minutes.** Riding unit 1's window LAST, on that window's fresh simulator (already made and settled): about 1–2 minutes (the install and launch, under a second of tests, xcodebuild's tail of about 3.5 s with the option), up to 2 more if the hang shows and its 120-s grace runs. Alone: add the simulator's creation, boot, `intelligencetasksd` and five-minute settle (about 6–7 minutes) and its deletion (about 1): about 9–10 minutes.
+
+**(5) QUIET:** not a timing leg; it needs no quiet machine. Riding unit 1's window, it runs after unit 1's timing legs.
+
+**The order (a question for the orchestrator, FOR THE ORCHESTRATOR 1):** with `--claim`, the driver releases the moment the run ends, while the window's fresh simulator is still booted — so the ENVIRONMENT TRAPS' order (delete the simulator, then release) cannot hold on a leg that shows the driver's own release.
+
+## FOR THE ORCHESTRATOR
+
+1. **The window's order (piece 5).** Two roads: **(a)** the leg LAST in the window with `--claim vx-1324`, and the window's fresh simulator shut down and deleted right after the driver's release (seconds, outside the claim) — dec11's word to ask in the READY; the only road on which a phone window shows the driver's own release. **(b)** the leg without `--claim`, anywhere in the window, the session deleting the simulator and releasing as now; the driver's own release is then first seen on your whole phone AFTER run on the standing device — and only if nothing else follows that run on the stage (if the standing device is shut down after the run under the claim, that is the same question for that run). The script's help says it: `--claim` only when the run is the claim's last stage act.
+2. **The whole phone AFTER run through the driver** (your hands, through dec11), from this worktree's `App/Variorum`, started in its own session (perl `POSIX::setsid`) with its output to a file, polled for `result.txt` (written last, whole):
+   `../../Tools/hosted-run --whole --claim vx-1324 --evidence ~/dev/variorum/App/Variorum/DerivedData/vx1324-evidence/phone-after --expect-at-least <the executed count you predict; the BEFORE executed 1323> --note "<the products and their SHA>" -- xcodebuild test-without-building -xctestrun "$X" -destination "platform=iOS Simulator,id=<the standing device>"`.
+   `--whole` refuses `-collect-test-diagnostics` (A-1324-7) and adds nothing. Its exit is the reader's verdict; `result.txt` quotes the run's own line whole, for the handoff.
+3. **Decisions the brief did not make (each the most spec-defensible I saw; yours to overrule):**
+   - **A refusal before the run starts releases nothing.** "Every way out it can reach" is read as every way out after the run has started (ended, failed, a stopped hang, told to stop). A refused command ran nothing, so the caller keeps its GO and corrects the command; releasing there would spend a GO on a typo.
+   - **`--whole` refuses `-collect-test-diagnostics` with ANY value**, not only `never`: a merge gate keeps xcodebuild's own default, and an explicit `on-failure` adds nothing but a word for the next reader to check.
+   - **Which process it may stop (A-1324-10's "a PID it started"):** the innermost process named xcodebuild in the tree under its own child — its own child when xcodebuild comes first; with `active-host` in front, its grandchild, because stopping `active-host` alone stops nothing under it (TRACED: `active-host`'s TERM trap ends the script and signals nothing). Never by name across the machine (the bystander pin and the `tree-widened` mutant). Told to stop, it stops that xcodebuild and then its own child if the child has not ended within a grace.
+   - **The idle test** restarts the grace on any growth of the console log or any CPU (≥ 0.05 s in a poll) used by the run's LIVE process tree; the after-sample look checks the log again. The default grace, 120 s, set against xcodebuild's measured post-verdict tail of about 10 s on a targeted run (3.5 s with the option) (`notes/handoffs/coordinator-2026-12-06-handoff.md`) and the ticket's 15–30 s on a whole run (READING), and the sighting's 378 s of silence.
+   - **Exit codes 70–73** for its refusals, clear of `assert-tests-ran`'s 0–4 and `active-host`'s 80–91; 128+n when told to stop.
+   - **The name `Tools/hosted-run`** (PIECE 2).
+4. **For unit 6 (VX-1332's lines in the skills):** the skills' gate lines can point at `Tools/hosted-run --whole --claim <name> …` for a whole leg that ends its claim, and at `Tools/assert-tests-ran --help` for the convention.
+
+## WHAT I DID NOT VERIFY
+
+- **Any real run through the driver** — PENDING the window (piece 5). Every claim about real xcodebuild runs above is a READING.
+- **That a real xcodebuild's process name, as `ps` shows it, ends in `xcodebuild`** — TRACED only from VX-1313's sample (its process listed as `xcodebuild [95792]`, path `/Applications/Xcode.app/Contents/Developer/usr/bin/xcodebuild`, parent the runner's zsh) and the live `ps` listing taken during the pins (another session's xcodebuild shown as `…/Contents/Developer/usr/bin/xcodebuild`). Whether `/usr/bin/xcodebuild` replaces itself or starts the real one as a child is not measured; the innermost-xcodebuild rule serves both.
+- **CPU used by a short-lived helper that starts and ends between two polls** is not seen by the idle test (the tree's live processes only); the log's growth and the grace cover it — a READING.
+- **The whole-run post-verdict tail** of 15–30 s is the ticket's figure, not a measurement of mine.

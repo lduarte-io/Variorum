@@ -396,6 +396,7 @@ run_mutants() {
     copy=$T/mutant-$id; cp $UNDER $copy
     applied=1
     for e in "${(@s:@@:)exprs}"; do
+      [[ $e == (s/*|/*) ]] || { applied=0; break }   # a substitution or an addressed command, never a sed write
       prev=$(<$copy)
       sed -i '' -e "$e" $copy 2>/dev/null || { applied=0; break }
       [[ $(<$copy) != $prev ]] || { applied=0; break }
