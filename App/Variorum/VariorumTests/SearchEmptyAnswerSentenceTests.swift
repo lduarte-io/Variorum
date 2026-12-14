@@ -46,24 +46,6 @@ struct SearchEmptyAnswerSentenceTests {
         }
     }
 
-    private nonisolated static func pumpRunLoop(_ seconds: TimeInterval) {
-        MainActor.assumeIsolated {
-            RunLoop.main.run(until: Date().addingTimeInterval(seconds))
-        }
-    }
-
-    private static func settle(_ window: NSWindow, _ hosting: NSView, _ seconds: TimeInterval = 0.6) async {
-        let deadline = Date().addingTimeInterval(seconds)
-        while Date() < deadline {
-            hosting.layoutSubtreeIfNeeded()
-            window.layoutIfNeeded()
-            window.displayIfNeeded()
-            pumpRunLoop(0.03)
-            await Task.yield()
-            try? await Task.sleep(for: .milliseconds(20))
-        }
-    }
-
     // MARK: - The decision (pure)
 
     /// Her line, as ruled (provisional wording, listed in the run record).
@@ -102,15 +84,24 @@ struct SearchEmptyAnswerSentenceTests {
     private func drawn(_ slot: LibrarySearchDrawnSlot, _ session: AppSession) -> String? {
         LibrarySearchDrawnOracle.drawn(slot, in: session)
     }
-    #endif
 
-    private func ask(
-        _ text: String, _ model: LibraryCatalogModel, _ window: NSWindow, _ hosting: NSView
-    ) async {
-        model.query = text
-        await model.search()
-        await Self.settle(window, hosting)
+    /// The words the test reads: the sheet's empty sentence and the band's
+    /// counts line.
+    private func drawnWords(_ session: AppSession) -> [String?] {
+        [drawn(.emptyAnswer, session), drawn(.countsLine, session)]
     }
+
+    /// Her question, asked and awaited; its event: the read landed (awaited),
+    /// then the drawn words and the model's facts held across one more forced
+    /// draw.
+    private func ask(
+        _ text: String, _ model: LibraryCatalogModel, _ wait: LibraryCatalogEventWait, _ session: AppSession
+    ) async throws {
+        model.query = text
+        await wait.search()
+        try await wait.settle("the question \"\(text)\"", old: 0.6, reads: { drawnWords(session) })
+    }
+    #endif
 
     @Test(arguments: [ThemeVoice.terminal, .study])
     func theSheetSaysWhyForAFieldOfOnlyPunctuationAndNothingMatchesOtherwise(voice: ThemeVoice) async throws {
@@ -130,6 +121,7 @@ struct SearchEmptyAnswerSentenceTests {
             let flora = try ops.createTag(name: "flora")
             _ = try ops.applyTag(flora.id, toPost: harbor.id)
             try ops.setThemeVoice(voice)
+            let settings = try await db.read { try Queries.themeSettings($0) }
             let suite = "r-980-5-empty-answer-\(UUID().uuidString)"
             let defaults = try #require(UserDefaults(suiteName: suite))
             defer { defaults.removePersistentDomain(forName: suite) }
@@ -138,6 +130,7 @@ struct SearchEmptyAnswerSentenceTests {
             let observing = Task { await theme.start() }
             defer { observing.cancel() }
             LibrarySearchDrawnOracle.reset()
+            LibraryPanelOracle.reset()
             let window = NSWindow(
                 contentRect: NSRect(x: 40, y: 40, width: 1_100, height: 700),
                 styleMask: [.titled], backing: .buffered, defer: false)
@@ -155,7 +148,12 @@ struct SearchEmptyAnswerSentenceTests {
                 window.contentView = nil
                 window.close()
             }
-            await Self.settle(window, hosting, 1.0)   // the mount's own read lands
+            let wait = LibraryCatalogEventWait(
+                window: window, hosting: hosting, model: model, theme: theme, settings: settings)
+            // The mount's events: the catalog's first layout reported its
+            // frame, the mount's own read landed, the theme emitted.
+            try await wait.settle("the mount", old: 1.0, until: { LibraryPanelOracle.rootFrame != nil },
+                                  reads: { drawnWords(session) })
             let tokens = theme.tokens(for: .light)
             let reason = tokens.chromeLabel(SearchAnswerCopy.nothingSearchable)
 
@@ -163,7 +161,7 @@ struct SearchEmptyAnswerSentenceTests {
             // sheet shows, the band says its honest "nothing found"), and
             // the sheet's empty row says WHY.
             for text in ["—", "+", "#", "— +"] {
-                await ask(text, model, window, hosting)
+                try await ask(text, model, wait, session)
                 #expect(model.isSearching, "\(voice) \(text): still a typed search — the answer sheet shows")
                 #expect(drawn(.emptyAnswer, session) == reason, "\(voice) \(text): the sheet draws her line")
                 let echo = !(LibrarySearchQuestion.read(text)?.words.isEmpty ?? true)
@@ -173,17 +171,18 @@ struct SearchEmptyAnswerSentenceTests {
             }
 
             // A wordful search that finds nothing keeps "Nothing matches."
-            await ask("zzyzx ", model, window, hosting)
+            try await ask("zzyzx ", model, wait, session)
             #expect(model.isSearching)
             #expect(drawn(.emptyAnswer, session) == tokens.chromeLabel(LibraryCopy.nothingMatches),
                     "\(voice): a real search that finds nothing keeps \"Nothing matches.\"")
 
             // `— #flora` is NOT this state: it IS `#flora` — the Library's
             // own listing, narrowed to the tagged note; no sheet is drawn.
-            await ask("— #flora", model, window, hosting)
+            try await ask("— #flora", model, wait, session)
             #expect(!model.isSearching, "\(voice): — #flora takes the tag road")
             #expect(model.noteHits.map(\.id) == [harbor.id], "\(voice): the tagged note is listed")
             #expect(drawn(.emptyAnswer, session) == nil, "\(voice): no answer sheet, so no empty sentence")
+            print(wait.summary("\(voice)"))
         }
         #endif
     }
