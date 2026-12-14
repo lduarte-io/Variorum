@@ -1124,7 +1124,7 @@ struct BookView: View {
                                             doors: noteDoors, roads: noteRoads)
                                     }
                                 }
-                                .draggable(structure.chapterDragPayload(section.id))
+                                .bookDrag(structure.chapterDragPayload(section.id))
                                 // The drop shows exactly where the thing in
                                 // flight lands (`chapterHeadingDrop`), as an
                                 // overlay — the rows never move under a drag.
@@ -1303,7 +1303,7 @@ struct BookView: View {
         // lights where the drop acts: in a book where the one rule puts the
         // line (`bookDropLine` — a chapter in flight lights its boundary,
         // never this row); in a gathering by its own rule (`dropLights`).
-        .draggable(structure.postDragPayload(entry.postID))
+        .bookDrag(structure.postDragPayload(entry.postID))
         .modifier(LaneDropTarget(
             tokens: tokens,
             lit: structure.reading?.kind == .book
@@ -3340,7 +3340,7 @@ struct BookView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .contentShape(Rectangle())
         .contextMenu { chapterMenu(section) }
-        .draggable(structure.chapterDragPayload(section.id))
+        .bookDrag(structure.chapterDragPayload(section.id))
         // The drop indicator rides as an overlay rather than a sibling row,
         // so the heading stays ONE row carrying one anchor (the row-level
         // identity the scroll reader lands on — see `outlineAnchor`).
@@ -5458,7 +5458,7 @@ private extension View {
         self
             .frame(maxWidth: .infinity, alignment: .leading)
             .contentShape(Rectangle())
-            .draggable(row.dragPayload)
+            .bookDrag(row.dragPayload)
             .modifier(LaneDropTarget(
                 tokens: tokens,
                 lit: row.bookDrop?.lit ?? (targeted.wrappedValue && row.dropLights),

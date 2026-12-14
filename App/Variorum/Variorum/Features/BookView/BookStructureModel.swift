@@ -390,9 +390,9 @@ final class BookStructureModel {
     ///
     /// The payload discriminates by prefix — the `LensesBoardView.dragPayload`
     /// precedent — because a chaptered book drags TWO kinds of thing over
-    /// the same drop targets, and a bare id could not tell them apart. It is
-    /// still one `String` transferable, so no new payload type meets the
-    /// standing post/block drags.
+    /// the same drop targets, and a bare id could not tell them apart. Its
+    /// words travel inside the book's own declared type (`BookDragToken`),
+    /// never as plain text, so no text receiver in the app takes them.
     nonisolated enum BookDrag: Equatable, Sendable {
         case chapter(String)
         case post(String)

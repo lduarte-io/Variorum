@@ -511,7 +511,11 @@ struct LaneDropTarget: ViewModifier {
         if enabled {
             content
                 .contentShape(Rectangle())
-                .dropDestination(for: String.self) { items, _ in
+                // The book's own drags only (`BookDragToken`): no other
+                // drag in the app — a lens block, a Library row, a file's
+                // text — ever lights a book's target.
+                .dropDestination(for: BookDragToken.self) { tokens, _ in
+                    let items = tokens.map(\.payload)
                     let accepted = accept(items)
                     #if DEBUG
                     LaneDropTrace.note("drop \(traceName) \(LaneDropTrace.payload(items)) → \(accepted)")
@@ -732,7 +736,7 @@ struct LaneDragSource: ViewModifier {
     @ViewBuilder
     func body(content: Content) -> some View {
         if enabled {
-            content.draggable(payload())
+            content.bookDrag(payload())
         } else {
             content
         }
