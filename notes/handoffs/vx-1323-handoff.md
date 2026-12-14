@@ -1,6 +1,6 @@
 # VX-1323 — the tag-delete build: handoff
 
-**Status, 2026-12-14: BUILT, WALKED, REVIEWED AND GATED; THE MERGE FOLLOWS (the PR and merge SHA are in the closeout commit and in the plan's banner).** Every batch is built, walked and reviewed (five rounds, the ladder's cap, then one sanity pass). The gate ran whole with one failure, the find-bar test, which main's own code fails alone; your word covers it (item 1). The record is `notes/plans/vx-1323-execution-plan.md` (its section 7 is the ledger); every stage window as run is `notes/plans/vx-1323/stage-windows.md` (fourteen windows).
+**Status, 2026-12-14: MERGED to `main` by PR #84, merge commit `d22abbc6e`.** Every batch is built, walked and reviewed (five rounds, the ladder's cap, then one sanity pass). The gate ran whole with one failure, the find-bar test, which main's own code fails alone; your word covers it (item 1). The record is `notes/plans/vx-1323-execution-plan.md` (its section 7 is the ledger); every stage window as run is `notes/plans/vx-1323/stage-windows.md` (fourteen windows).
 
 ## Your checklist
 
