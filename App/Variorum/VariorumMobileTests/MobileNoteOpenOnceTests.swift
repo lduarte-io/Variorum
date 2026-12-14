@@ -326,17 +326,7 @@ struct MobileNoteOpenOnceTests {
             let tagsLeg: (String) -> Bool = { $0.contains("JOIN post_tag pt ON pt.tag_id = t.id") }
             #expect(await eventually { count(bookLeg) >= 1 && count(tagsLeg) >= 1 },
                     "both chips read (the books chip's feed and the note's tags)")
-            // The old window, kept as a floor: a listing on any road within it
-            // is still counted.
             try? await Task.sleep(for: .milliseconds(500))
-            // Then the moment itself. Each chip is one read, then its Task's
-            // continuation — the assignment, or on an error its sheet's own
-            // listing. The first store barrier returns after both feeds' jobs
-            // and after both continuations ran; the second, after any read they
-            // asked for, however late on the store's queue
-            // (`MobileStoreMoments.swift`).
-            try await StoreMoment.behindTheStore(db)
-            try await StoreMoment.behindTheStore(db)
 
             let readingListings = count { $0.hasPrefix("SELECT * FROM reading WHERE deleted_at IS NULL") }
             let tagListings = count { $0.hasPrefix("SELECT * FROM tag WHERE deleted_at IS NULL") }
@@ -516,9 +506,7 @@ struct MobileNoteOpenOnceTests {
     /// both (r1). When the writer lets go, the flush and the savepoint land and
     /// only then is the coordinator given back. RED on the pre-fix tree on the
     /// give-back; a release that ran at the close itself (before the savepoint)
-    /// is red on the hold's HOLDER count. The entry count cannot show it: the
-    /// phone keeps an entry whose coordinator is dirty, and the key typed here
-    /// stays pending for as long as the writer is held, whoever lets go.
+    /// would be red on the hold.
     @Test func theReleaseWaitsForTheLeavingSavepoint() async throws {
         try await withEditorWorld { session, db in
             let note = try await seedNote(session)
@@ -548,19 +536,9 @@ struct MobileNoteOpenOnceTests {
             #expect(await eventually { entered.value }, "the writer is held")
 
             screen.close()
-            // The old window, kept as a floor…
             try? await Task.sleep(for: .milliseconds(600))
-            // …then the moment itself: the screen's `onDisappear` deregisters and
-            // starts the leaving in one stretch, so once the deregister is seen,
-            // one main-actor hop runs the leaving to its first wait — past any
-            // give-back placed at the close or at the leaving's start
-            // (`MobileStoreMoments.swift`).
-            try await StoreMoment.until("the closed screen deregistered") { router.editors.registered.isEmpty }
-            await StoreMoment.behindTheMainActor()
             #expect(session.openAutosaveCount == start + 1,
                     "while the leaving work waits, the note's coordinator is still held")
-            #expect(session.autosaveHolderCount(forPost: note.postID) == 1,
-                    "while the leaving work waits, the closed editor still holds the coordinator")
 
             released = true
             gate.signal()

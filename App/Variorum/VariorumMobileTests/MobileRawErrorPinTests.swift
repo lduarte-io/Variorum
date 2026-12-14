@@ -61,30 +61,6 @@ import Testing
 import VariorumCore
 @testable import VariorumMobile
 
-// MARK: - The source scans' two roads
-
-/// **The phone's source scans read their files by one of two roads, one
-/// switch for all of them.** `VARIORUM_SCANS_ONE_BY_ONE=1` sends each scan
-/// down its old road — the comment stripper and the literal reader a
-/// Character at a time, every `Regex` made again at each read, the
-/// literal-colour walk checking every line — the like-for-like measure on
-/// one product set. Off in every ordinary run; passed by no gate.
-nonisolated enum MobileSourceScans {
-    static let oneByOne = ProcessInfo.processInfo.environment["VARIORUM_SCANS_ONE_BY_ONE"] == "1"
-
-    /// Whether every Character of `source` is one Unicode scalar — the one
-    /// condition under which a machine stepping over the UTF-8 bytes makes
-    /// exactly the decisions the same machine makes stepping over the
-    /// Characters: every byte below 0x80 is then a Character of its own,
-    /// and no byte of a longer scalar is below 0x80, so each test of a byte
-    /// against an ASCII mark is the same test of a Character. A file that
-    /// fails it (an emoji with its selector, a carriage return before a
-    /// newline) is read a Character at a time.
-    static func bytesReadAsCharacters(_ source: String) -> Bool {
-        source.count == source.unicodeScalars.count
-    }
-}
-
 // MARK: - The source scan
 
 @Suite("VM-62 — no raw error text reaches a phone string")
@@ -128,37 +104,16 @@ struct MobileNoRawErrorPinTests {
         #expect(FileManager.default.fileExists(atPath: root.path), "the sweep root is missing")
         let walk = try #require(FileManager.default.enumerator(
             at: root, includingPropertiesForKeys: nil))
-        let (walked, offenders, exemptHits) = try Self.scan(walk, oneByOne: MobileSourceScans.oneByOne)
-        #expect(walked > 60, "the walk must actually reach the phone's sources (walked \(walked))")
-        let report = offenders.joined(separator: "\n")
-        #expect(offenders.isEmpty,
-                "no phone string may carry raw error text — \(offenders.count) found:\n\(report)")
-        let misfits = Self.exempt.indices.filter { exemptHits[$0] != 1 }
-            .map { "\(Self.exempt[$0].file): \"\(Self.exempt[$0].line)\" matched \(exemptHits[$0])" }
-        #expect(misfits.isEmpty, "every exemption covers exactly one line — \(misfits)")
-        #expect(Self.exempt.allSatisfy { !$0.why.isEmpty })
-    }
-
-    /// The scan of one walk: the Swift files it read, the offending lines in
-    /// walk order, and how many lines each exemption covered. `oneByOne`
-    /// takes the old road (`MobileSourceScans`).
-    static func scan(
-        _ walk: FileManager.DirectoryEnumerator, oneByOne: Bool
-    ) throws -> (walked: Int, offenders: [String], exemptHits: [Int]) {
-        // Made once a scan: every read of a computed `Regex` property makes
-        // a new `Regex`, which compiles its program again at its first match.
-        let forbiddenOnce = Self.forbidden
-        let logCallOnce = Self.logCall
         var walked = 0
         var offenders: [String] = []
         var exemptHits = [Int](repeating: 0, count: Self.exempt.count)
         for case let url as URL in walk where url.pathExtension == "swift" {
             walked += 1
             let source = try String(contentsOf: url, encoding: .utf8)
-            for (number, line) in Self.strippingComments(source, oneByOne: oneByOne).enumerated() {
-                let hits = (oneByOne ? Self.forbidden : forbiddenOnce).filter { line.contains($0.pattern) }
+            for (number, line) in Self.strippingComments(source).enumerated() {
+                let hits = Self.forbidden.filter { line.contains($0.pattern) }
                 guard !hits.isEmpty else { continue }
-                if line.contains(oneByOne ? Self.logCall : logCallOnce) { continue }
+                if line.contains(Self.logCall) { continue }
                 let trimmed = line.trimmingCharacters(in: .whitespaces)
                 if let index = Self.exempt.firstIndex(where: {
                     $0.file == url.lastPathComponent && trimmed == $0.line
@@ -170,7 +125,14 @@ struct MobileNoRawErrorPinTests {
                     "\(url.lastPathComponent):\(number + 1) [\(hits.map(\.name).joined(separator: ", "))] \(trimmed)")
             }
         }
-        return (walked, offenders, exemptHits)
+        #expect(walked > 60, "the walk must actually reach the phone's sources (walked \(walked))")
+        let report = offenders.joined(separator: "\n")
+        #expect(offenders.isEmpty,
+                "no phone string may carry raw error text — \(offenders.count) found:\n\(report)")
+        let misfits = Self.exempt.indices.filter { exemptHits[$0] != 1 }
+            .map { "\(Self.exempt[$0].file): \"\(Self.exempt[$0].line)\" matched \(exemptHits[$0])" }
+        #expect(misfits.isEmpty, "every exemption covers exactly one line — \(misfits)")
+        #expect(Self.exempt.allSatisfy { !$0.why.isEmpty })
     }
 
     /// The scan's own oracle: comments go, code and string contents stay, the
@@ -196,88 +158,6 @@ struct MobileNoRawErrorPinTests {
     /// RAW — escapes and interpolations included — because an interpolation
     /// is exactly where a dump hides.
     static func strippingComments(_ source: String) -> [String] {
-        strippingComments(source, oneByOne: MobileSourceScans.oneByOne)
-    }
-
-    /// The same lines by either road: over the UTF-8 bytes wherever every
-    /// Character is one scalar (`MobileSourceScans.bytesReadAsCharacters`),
-    /// else — and always under `oneByOne` — a Character at a time.
-    static func strippingComments(_ source: String, oneByOne: Bool) -> [String] {
-        guard !oneByOne, MobileSourceScans.bytesReadAsCharacters(source) else {
-            return strippingCommentsCharacterByCharacter(source)
-        }
-        return strippingCommentsOverBytes(source)
-    }
-
-    /// The stripper stepping over the UTF-8 bytes: the Character machine
-    /// below, branch for branch, each test made on the byte that is that
-    /// Character. It keeps each run of bytes outside a comment whole and
-    /// splits the result exactly as the Character machine does. Its answer
-    /// is the Character machine's only where every Character is one scalar
-    /// (`strippingComments(_:oneByOne:)` checks).
-    static func strippingCommentsOverBytes(_ source: String) -> [String] {
-        var source = source
-        return source.withUTF8(Self.keptOutsideComments).components(separatedBy: "\n")
-    }
-
-    /// `strippingCommentsOverBytes`' machine: the text outside comments, each
-    /// comment's newlines kept.
-    private static func keptOutsideComments(_ bytes: UnsafeBufferPointer<UInt8>) -> String {
-        guard let base = bytes.baseAddress else { return "" }
-        let n = bytes.count
-        let quote: UInt8 = 0x22, slash: UInt8 = 0x2F, star: UInt8 = 0x2A
-        let backslash: UInt8 = 0x5C, newline: UInt8 = 0x0A
-        enum State { case code, lineComment, blockComment, string, multiline }
-        var state = State.code
-        var depth = 0
-        var out = ""
-        var keptFrom = 0  // the first byte of the run being kept (outside a comment)
-        var i = 0
-        while i < n {
-            let c = base[i]
-            switch state {
-            case .code:
-                if c == quote, i + 2 < n, base[i + 1] == quote, base[i + 2] == quote {
-                    state = .multiline; i += 3
-                } else if c == slash, i + 1 < n, base[i + 1] == slash {
-                    out += String(decoding: UnsafeBufferPointer(start: base + keptFrom, count: i - keptFrom),
-                                  as: UTF8.self)
-                    state = .lineComment; i += 2
-                } else if c == slash, i + 1 < n, base[i + 1] == star {
-                    out += String(decoding: UnsafeBufferPointer(start: base + keptFrom, count: i - keptFrom),
-                                  as: UTF8.self)
-                    state = .blockComment; depth = 1; i += 2
-                } else if c == quote { state = .string; i += 1 }
-                else { i += 1 }
-            case .lineComment:
-                if c == newline { state = .code; keptFrom = i }
-                i += 1
-            case .blockComment:
-                if c == slash, i + 1 < n, base[i + 1] == star { depth += 1; i += 2 }
-                else if c == star, i + 1 < n, base[i + 1] == slash {
-                    depth -= 1; i += 2
-                    if depth == 0 { state = .code; keptFrom = i }
-                } else { if c == newline { out += "\n" }; i += 1 }
-            case .string:
-                if c == backslash, i + 1 < n { i += 2 }
-                else if c == quote { state = .code; i += 1 }
-                else if c == newline { state = .code; i += 1 }
-                else { i += 1 }
-            case .multiline:
-                if c == quote, i + 2 < n, base[i + 1] == quote, base[i + 2] == quote { state = .code; i += 3 }
-                else if c == backslash, i + 1 < n { i += 2 }
-                else { i += 1 }
-            }
-        }
-        if state != .lineComment, state != .blockComment {
-            out += String(decoding: UnsafeBufferPointer(start: base + keptFrom, count: n - keptFrom), as: UTF8.self)
-        }
-        return out
-    }
-
-    /// The stripper a Character at a time — the old road, and the road for a
-    /// file holding a Character of more than one scalar.
-    static func strippingCommentsCharacterByCharacter(_ source: String) -> [String] {
         var out = ""
         let chars = Array(source)
         var i = 0
@@ -487,8 +367,21 @@ struct MobileErrorLogPrivacyPinTests {
             #expect(FileManager.default.fileExists(atPath: root.path), "the sweep root \(folder) is missing")
             let walk = try #require(FileManager.default.enumerator(
                 at: root, includingPropertiesForKeys: nil))
-            try Self.scan(walk, folder: folder, oneByOne: MobileSourceScans.oneByOne,
-                          walked: &walked, offenders: &offenders, exemptHits: &exemptHits)
+            for case let url as URL in walk where url.pathExtension == "swift" {
+                walked += 1
+                let source = try String(contentsOf: url, encoding: .utf8)
+                for (number, line) in MobileNoRawErrorPinTests.strippingComments(source).enumerated() {
+                    guard line.contains(Self.errorDump), line.contains(Self.publicPrivacy) else { continue }
+                    let trimmed = line.trimmingCharacters(in: .whitespaces)
+                    if let index = Self.exempt.firstIndex(where: {
+                        $0.file == url.lastPathComponent && trimmed == $0.line
+                    }) {
+                        exemptHits[index] += 1
+                        continue
+                    }
+                    offenders.append("\(folder)/…/\(url.lastPathComponent):\(number + 1) \(trimmed)")
+                }
+            }
         }
         #expect(walked > 150, "the walk must actually reach the phone's sources (walked \(walked))")
         let report = offenders.joined(separator: "\n")
@@ -497,35 +390,5 @@ struct MobileErrorLogPrivacyPinTests {
         let misfits = Self.exempt.indices.filter { exemptHits[$0] != 1 }
             .map { "\(Self.exempt[$0].file): \"\(Self.exempt[$0].line)\" matched \(exemptHits[$0])" }
         #expect(misfits.isEmpty, "every exemption covers exactly one line — \(misfits)")
-    }
-
-    /// The scan of one root's walk, added to the running tallies: the Swift
-    /// files read, the offending lines in walk order, the lines each
-    /// exemption covered. `oneByOne` takes the old road (`MobileSourceScans`).
-    static func scan(
-        _ walk: FileManager.DirectoryEnumerator, folder: String, oneByOne: Bool,
-        walked: inout Int, offenders: inout [String], exemptHits: inout [Int]
-    ) throws {
-        // Made once a scan: every read of a computed `Regex` property makes
-        // a new `Regex`, which compiles its program again at its first match.
-        let errorDumpOnce = Self.errorDump
-        let publicPrivacyOnce = Self.publicPrivacy
-        for case let url as URL in walk where url.pathExtension == "swift" {
-            walked += 1
-            let source = try String(contentsOf: url, encoding: .utf8)
-            for (number, line) in MobileNoRawErrorPinTests.strippingComments(source, oneByOne: oneByOne)
-                .enumerated() {
-                guard line.contains(oneByOne ? Self.errorDump : errorDumpOnce),
-                      line.contains(oneByOne ? Self.publicPrivacy : publicPrivacyOnce) else { continue }
-                let trimmed = line.trimmingCharacters(in: .whitespaces)
-                if let index = Self.exempt.firstIndex(where: {
-                    $0.file == url.lastPathComponent && trimmed == $0.line
-                }) {
-                    exemptHits[index] += 1
-                    continue
-                }
-                offenders.append("\(folder)/…/\(url.lastPathComponent):\(number + 1) \(trimmed)")
-            }
-        }
     }
 }

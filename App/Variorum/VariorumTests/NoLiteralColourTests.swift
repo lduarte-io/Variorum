@@ -23,7 +23,7 @@ import Testing
 
 @Suite("No literal colour outside the token layer (18j)")
 struct NoLiteralColourTests {
-    static var appRoot: URL {
+    private static var appRoot: URL {
         URL(fileURLWithPath: #filePath)
             .deletingLastPathComponent()  // VariorumTests
             .deletingLastPathComponent()  // App/Variorum
@@ -50,7 +50,7 @@ struct NoLiteralColourTests {
     /// 4. **`VoiceControls`** — THE chrome vocabulary: where `alarmVoice()`
     ///    and its siblings are defined, and where the canary exemption is
     ///    written down.
-    static let allowed: Set<String> = [
+    private static let allowed: Set<String> = [
         "Features/Editor/EditorView.swift",
         "Features/ReadTier/ReadPostView.swift",
         "Surface/PaneSurface.swift",
@@ -70,7 +70,7 @@ struct NoLiteralColourTests {
     /// arm for every name, which keeps the fully-black room readable (R51),
     /// and the `NSColor(srgbRed:` in `CalloutPalette.color(_:dark:)` is the
     /// table's ONE component builder — the file's only banned form.
-    static let allowedForms: [String: Set<String>] = [
+    private static let allowedForms: [String: Set<String>] = [
         "Features/Takes/TakesShared.swift": ["Color(hue:"],
         "Features/Tags/NoteTagChips.swift": ["Color(hue:"],
         "Features/Editor/BlockDecor.swift": ["srgbRed:"],
@@ -78,14 +78,14 @@ struct NoLiteralColourTests {
 
     /// `Shared/Theme/` is the token layer itself (and `SharedPageStyle`'s
     /// home) — the one place a colour VALUE belongs.
-    static let scannedRoots = ["Variorum"]
+    private static let scannedRoots = ["Variorum"]
 
     private static let hues = [
         "white", "black", "red", "orange", "yellow", "green",
         "blue", "gray", "grey", "purple", "pink", "brown", "mint", "teal",
     ]
 
-    private static func swiftFiles(under root: URL) -> [URL] {
+    private func swiftFiles(under root: URL) -> [URL] {
         guard let walker = FileManager.default.enumerator(
             at: root, includingPropertiesForKeys: nil) else { return [] }
         return walker.compactMap { $0 as? URL }.filter { $0.pathExtension == "swift" }
@@ -104,111 +104,9 @@ struct NoLiteralColourTests {
     }
 
     /// A line is code (not a comment or a doc line) for this pin's purpose.
-    private static func isCode(_ line: String) -> Bool {
+    private func isCode(_ line: String) -> Bool {
         let trimmed = line.trimmingCharacters(in: .whitespaces)
         return !trimmed.hasPrefix("//") && !trimmed.hasPrefix("///") && !trimmed.hasPrefix("*")
-    }
-
-    /// A colour built from COMPONENTS is the same literal wearing another
-    /// spelling — and the one the `Color(hex:)` check misses
-    /// (`CalloutPalette` is exactly this shape): AppKit's and UIKit's
-    /// spellings, and SwiftUI's own.
-    private static let componentForms = [
-        "srgbRed:", "calibratedRed:", "calibratedWhite:",
-        "NSColor(white:", "NSColor(red:", "UIColor(red:",
-        "Color(hue:", "Color(white:", "Color(red:",
-        "Color(.sRGB", "Color(.displayP3",
-    ]
-
-    /// The modifier forms: `.foregroundStyle(.red)` and friends.
-    private static let modifiers = [
-        "foregroundStyle", "foregroundColor", "fill",
-        "background", "stroke", "tint",
-    ]
-
-    /// **The walk's gate: one compiled pattern holding every spelling a line
-    /// check looks for** — `Color(hex:`, each component form (the forms one
-    /// file may hold included, so it is a superset of every file's), `Color.`
-    /// and each modifier before a hue, `return .` before a hue, a hue before
-    /// `.opacity(` — each built from the same lists the line checks read.
-    /// A line check appends an offender only for a line containing one of
-    /// those spellings, so a file the pattern does not match adds none; a
-    /// file it matches is read line by line, exactly as the checks read it.
-    static func anySpelling() throws -> NSRegularExpression {
-        func either(_ words: [String]) -> String {
-            "(?:" + words.map(NSRegularExpression.escapedPattern(for:)).joined(separator: "|") + ")"
-        }
-        let escaped = NSRegularExpression.escapedPattern(for:)
-        let hue = either(hues)
-        let spellings = [escaped("Color(hex:")] + componentForms.map(escaped) + [
-            escaped("Color.") + hue,
-            either(modifiers) + escaped("(.") + hue + escaped(")"),
-            escaped("return .") + hue,
-            escaped(".") + hue + escaped(".opacity("),
-        ]
-        return try NSRegularExpression(pattern: spellings.joined(separator: "|"))
-    }
-
-    /// `VARIORUM_SCANS_ONE_BY_ONE=1`: the walk reads every file line by line —
-    /// the like-for-like measure on one product set; off in every ordinary
-    /// run, passed by no gate.
-    static let oneByOne = ProcessInfo.processInfo.environment["VARIORUM_SCANS_ONE_BY_ONE"] == "1"
-
-    /// The walk of one root: the files it read and the offending lines, in
-    /// the files' walk order and each file's line order. `gated: false`
-    /// reads every file line by line (the road the gate stands in front of).
-    static func walk(
-        _ root: URL, allowed: Set<String>, allowedForms: [String: Set<String>], gated: Bool = true
-    ) throws -> (scanned: Int, offenders: [String]) {
-        let gate = try anySpelling()
-        var offenders: [String] = []
-        var scanned = 0
-        for file in swiftFiles(under: root) {
-            let relative = file.path.replacingOccurrences(
-                of: root.path + "/", with: "")
-            if allowed.contains(relative) { continue }
-            scanned += 1
-            let source = try String(contentsOf: file, encoding: .utf8)
-            if gated, gate.firstMatch(in: source, range: NSRange(source.startIndex..., in: source)) == nil {
-                continue
-            }
-            for (index, line) in source.split(
-                separator: "\n", omittingEmptySubsequences: false).enumerated()
-            where isCode(String(line)) {
-                let text = String(line)
-                let allowedHere = allowedForms[relative] ?? []
-                if text.contains("Color(hex:") {
-                    offenders.append("\(relative):\(index + 1) — Color(hex:)")
-                }
-                for form in componentForms
-                where text.contains(form) && !allowedHere.contains(form) {
-                    offenders.append("\(relative):\(index + 1) — \(form)")
-                }
-                for hue in hues where text.contains("Color.\(hue)") {
-                    offenders.append("\(relative):\(index + 1) — Color.\(hue)")
-                }
-                for hue in hues {
-                    for modifier in modifiers where text.contains("\(modifier)(.\(hue))") {
-                        offenders.append("\(relative):\(index + 1) — .\(modifier)(.\(hue))")
-                    }
-                }
-                // 18j ladder round 1, R1-2 — the two spellings the walk
-                // above let through on the very surface the brief named
-                // (`DiffView`): a hue RETURNED bare from a helper
-                // (`return .red`) and a hue CHAINED into a modifier
-                // (`.red.opacity(0.08)`). A `.shadow(color: .black…)` is
-                // exempt with its reason: a shadow is black on any paper,
-                // and the views that draw one zero it on the black room.
-                for hue in hues {
-                    if returnsBare(hue, in: text) {
-                        offenders.append("\(relative):\(index + 1) — return .\(hue)")
-                    } else if text.contains(".\(hue).opacity("), !text.contains("shadow(color:") {
-                        offenders.append("\(relative):\(index + 1) — .\(hue).opacity(")
-                    }
-                }
-            }
-        }
-        return (scanned, offenders)
     }
 
     @Test func noViewPaintsALiteralColour() throws {
@@ -217,10 +115,60 @@ struct NoLiteralColourTests {
         for rootName in Self.scannedRoots {
             let root = Self.appRoot.appendingPathComponent(rootName)
             #expect(FileManager.default.fileExists(atPath: root.path), "root missing: \(rootName)")
-            let walked = try Self.walk(
-                root, allowed: Self.allowed, allowedForms: Self.allowedForms, gated: !Self.oneByOne)
-            scanned += walked.scanned
-            offenders += walked.offenders
+            for file in swiftFiles(under: root) {
+                let relative = file.path.replacingOccurrences(
+                    of: root.path + "/", with: "")
+                if Self.allowed.contains(relative) { continue }
+                scanned += 1
+                let source = try String(contentsOf: file, encoding: .utf8)
+                for (index, line) in source.split(
+                    separator: "\n", omittingEmptySubsequences: false).enumerated()
+                where isCode(String(line)) {
+                    let text = String(line)
+                    let allowedHere = Self.allowedForms[relative] ?? []
+                    if text.contains("Color(hex:") {
+                        offenders.append("\(relative):\(index + 1) — Color(hex:)")
+                    }
+                    // A colour built from COMPONENTS is the same literal
+                    // wearing another spelling — and the one the first check
+                    // misses (18j: `CalloutPalette` is exactly this shape).
+                    // The ladder's R1-2 added SwiftUI's own spellings, which
+                    // the AppKit/UIKit ones above had left uncovered.
+                    for form in ["srgbRed:", "calibratedRed:", "calibratedWhite:",
+                                 "NSColor(white:", "NSColor(red:", "UIColor(red:",
+                                 "Color(hue:", "Color(white:", "Color(red:",
+                                 "Color(.sRGB", "Color(.displayP3"]
+                    where text.contains(form) && !allowedHere.contains(form) {
+                        offenders.append("\(relative):\(index + 1) — \(form)")
+                    }
+                    for hue in Self.hues where text.contains("Color.\(hue)") {
+                        offenders.append("\(relative):\(index + 1) — Color.\(hue)")
+                    }
+                    // The modifier forms: `.foregroundStyle(.red)` and friends.
+                    for hue in Self.hues {
+                        for modifier in [
+                            "foregroundStyle", "foregroundColor", "fill",
+                            "background", "stroke", "tint",
+                        ] where text.contains("\(modifier)(.\(hue))") {
+                            offenders.append("\(relative):\(index + 1) — .\(modifier)(.\(hue))")
+                        }
+                    }
+                    // 18j ladder round 1, R1-2 — the two spellings the walk
+                    // above let through on the very surface the brief named
+                    // (`DiffView`): a hue RETURNED bare from a helper
+                    // (`return .red`) and a hue CHAINED into a modifier
+                    // (`.red.opacity(0.08)`). A `.shadow(color: .black…)` is
+                    // exempt with its reason: a shadow is black on any paper,
+                    // and the views that draw one zero it on the black room.
+                    for hue in Self.hues {
+                        if Self.returnsBare(hue, in: text) {
+                            offenders.append("\(relative):\(index + 1) — return .\(hue)")
+                        } else if text.contains(".\(hue).opacity("), !text.contains("shadow(color:") {
+                            offenders.append("\(relative):\(index + 1) — .\(hue).opacity(")
+                        }
+                    }
+                }
+            }
         }
         #expect(scanned > 100, "the walk must actually reach the app's views (\(scanned) files)")
         #expect(offenders.isEmpty, """
@@ -249,13 +197,13 @@ struct NoLiteralColourTests {
         #expect(FileManager.default.fileExists(atPath: tokenLayer))
         var offenders: [String] = []
         var scanned = 0
-        for file in Self.swiftFiles(under: shared) where !file.path.hasPrefix(tokenLayer) {
+        for file in swiftFiles(under: shared) where !file.path.hasPrefix(tokenLayer) {
             scanned += 1
             let relative = file.path.replacingOccurrences(of: shared.path + "/", with: "")
             let source = try String(contentsOf: file, encoding: .utf8)
             for (index, line) in source.split(
                 separator: "\n", omittingEmptySubsequences: false).enumerated()
-            where Self.isCode(String(line)) {
+            where isCode(String(line)) {
                 let text = String(line)
                 for form in ["Color(hex:", "srgbRed:", "calibratedRed:", "calibratedWhite:",
                              "NSColor(white:", "NSColor(red:", "UIColor(red:", "UIColor(white:",

@@ -209,8 +209,6 @@ enum AccessibilityServer {
 final class HostedSurface<Content: View> {
     let window: UIWindow
     let host: UIHostingController<Content>
-    /// This surface's event waits (`MobileSurfaceWaits.swift`).
-    let waits = SurfaceWaitState()
 
     /// The key window is deliberate: `accessibilityActivate()` and real
     /// alert presentation both need one (see the note on key windows above).
@@ -218,7 +216,6 @@ final class HostedSurface<Content: View> {
         AccessibilityServer.armOnce()
         host = UIHostingController(rootView: view)
         window = UIWindow(frame: CGRect(origin: .zero, size: size))
-        if let speed = SurfaceWaitKnobs.animationSpeed { window.layer.speed = speed }
         window.rootViewController = host
         window.makeKeyAndVisible()
         host.view.layoutIfNeeded()
@@ -301,7 +298,6 @@ final class HostedSurface<Content: View> {
     /// The elements of whatever is actually on screen — the presented
     /// controller's tree when one is up (a sheet), else the root's.
     var visibleElements: [NSObject] {
-        waits.noteRead()
         let found: [NSObject]
         if let presented = host.presentedViewController,
            !(presented is UIAlertController) {
@@ -442,7 +438,6 @@ final class HostedSurface<Content: View> {
     /// The REAL alert currently presented, if any (SwiftUI's `.alert` and
     /// `.confirmationDialog` both present a `UIAlertController` on iOS).
     var presentedAlert: UIAlertController? {
-        waits.noteRead()
         var controller: UIViewController? = host
         while let next = controller?.presentedViewController {
             if let alert = next as? UIAlertController { return alert }
@@ -457,7 +452,6 @@ final class HostedSurface<Content: View> {
     }
 
     func tearDown() {
-        waits.finish()
         host.dismiss(animated: false)
         // Hiding relinquishes key status before the next host asks for it.
         window.isHidden = true
@@ -531,32 +525,21 @@ enum AlertActionHandler {
 /// stand-in proves things about the stand-in, so the fit law needs the real
 /// view at a real narrow width. The default is the harness's own 393 × 852,
 /// so every existing caller is byte-unchanged.
-///
-/// **`mount:`** — `.turns`, the default, settles 20 turns before the body,
-/// since no generic signal says a view's own `.task` reads have landed.
-/// `.bodyWaits` settles none: the caller promises that the body's first act
-/// is a wait for its view's own load, and a read before it is said by name.
 @MainActor
 func withHostedSurface<Content: View, T>(
     _ view: Content,
     size: CGSize = CGSize(width: 393, height: 852),
-    mount: SurfaceMount = .turns,
     sourceLocation: SourceLocation = #_sourceLocation,
     _ body: (HostedSurface<Content>) async throws -> T
 ) async rethrows -> T {
     let surface = HostedSurface(view, size: size)
-    surface.waits.mount = mount
-    surface.waits.mountSite = sourceLocation
     defer {
         // Before anything is torn down: did this surface ever see a single
         // accessibility element? A surface that never did was walking a dead
         // tree, and an unarmed server must never read as an absent door.
-        surface.waits.closing = true
         surface.checkAccessibilityTreeWasAlive(sourceLocation: sourceLocation)
         surface.tearDown()
     }
-    if mount == .turns || SurfaceWaitKnobs.fixedSettle {
-        await surface.settle()
-    }
+    await surface.settle()
     return try await body(surface)
 }

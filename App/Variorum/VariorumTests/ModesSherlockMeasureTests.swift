@@ -25,13 +25,33 @@ import Testing
 import VariorumCore
 @testable import Variorum
 
-/// Recipe S: Sherlock seeded into its in-memory world, from the seeded-store template
-/// (`SeededStoreTemplate.swift`).
 @MainActor
 private func withSeededSherlock<T>(
     _ body: @MainActor (AppSession, AppDatabase) async throws -> T
 ) async throws -> T {
-    try await SeededStoreTemplate.withSherlockWorld(body)
+    let db = try AppDatabase.inMemory()
+    let start = Date(timeIntervalSince1970: 1_782_950_400)
+    let tick = LockIsolated(0)
+    return try await withDependencies {
+        $0.database = db
+        $0.uuid = .incrementing
+        $0.date = DateGenerator {
+            let seconds = tick.withValue { value -> Int in
+                defer { value += 1 }
+                return value
+            }
+            return start.addingTimeInterval(Double(seconds))
+        }
+        $0.withRandomNumberGenerator = WithRandomNumberGenerator(SeededGenerator(seed: 1661))
+    } operation: { @MainActor in
+        let session = AppSession(database: db)
+        let mark = LockIsolated(false)
+        _ = await SampleLibrarySeeder.seedIfNeeded(
+            session: session,
+            loadMark: { mark.value },
+            saveMark: { flag in mark.setValue(flag) })
+        return try await body(session, db)
+    }
 }
 
 @MainActor

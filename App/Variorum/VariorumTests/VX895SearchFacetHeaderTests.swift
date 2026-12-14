@@ -60,6 +60,24 @@ struct VX895SearchFacetHeaderTests {
         }
     }
 
+    private nonisolated static func pumpRunLoop(_ seconds: TimeInterval) {
+        MainActor.assumeIsolated {
+            RunLoop.main.run(until: Date().addingTimeInterval(seconds))
+        }
+    }
+
+    private static func settle(_ window: NSWindow, _ hosting: NSView, _ seconds: TimeInterval = 0.4) async {
+        let deadline = Date().addingTimeInterval(seconds)
+        while Date() < deadline {
+            hosting.layoutSubtreeIfNeeded()
+            window.layoutIfNeeded()
+            window.displayIfNeeded()
+            pumpRunLoop(0.03)
+            await Task.yield()
+            try? await Task.sleep(for: .milliseconds(20))
+        }
+    }
+
     // MARK: - The worlds
 
     /// **The everyday search:** the word lives only in note BODIES — no
@@ -108,22 +126,17 @@ struct VX895SearchFacetHeaderTests {
     }
 
     /// The Library mounted in a window of its own, searching `word` under All.
-    /// Every wait: the act's event, the catalog's reads landed, the theme
-    /// landed, then the drawn words the tests read and the model's facts held
-    /// across one more forced draw.
     private func withMountedSearch(
         voice: ThemeVoice, seed: (Operations) throws -> Void,
-        _ body: @MainActor (AppSession, LibraryCatalogModel, VoiceTokens, LibraryCatalogEventWait) async throws -> Void
+        _ body: @MainActor (AppSession, LibraryCatalogModel, VoiceTokens, NSWindow, NSView) async throws -> Void
     ) async throws {
         #if DEBUG
         try await withLibrary(seed: seed) { session, model in
             try session.operations.setThemeVoice(voice)
-            let settings = try await session.database.read { try Queries.themeSettings($0) }
             let theme = ThemeStore(session: session)
             let observing = Task { await theme.start() }
             defer { observing.cancel() }
             LibrarySearchDrawnOracle.reset()
-            LibraryPanelOracle.reset()
 
             let window = NSWindow(
                 contentRect: NSRect(x: 40, y: 40, width: 1_100, height: 700),
@@ -142,39 +155,29 @@ struct VX895SearchFacetHeaderTests {
                 window.contentView = nil
                 window.close()
             }
-            let wait = LibraryCatalogEventWait(
-                window: window, hosting: hosting, model: model, theme: theme, settings: settings)
-            // The mount's events: the catalog's first layout reported its
-            // frame, the mount's own read landed, the theme emitted.
-            try await wait.settle("the mount", old: 1.0, until: { LibraryPanelOracle.rootFrame != nil },
-                                  reads: { drawnWords(session) })
+            await Self.settle(window, hosting, 1.0)   // the mount's own read lands
 
             model.query = Self.word
-            await wait.search()
-            try await wait.settle("the question", old: 0.8, reads: { drawnWords(session) })
+            await model.search()
+            await Self.settle(window, hosting, 0.8)
             #expect(model.isSearching && model.scope == .all, "premise: the answer sheet shows, under All")
-            try await body(session, model, theme.tokens(for: .light), wait)
-            print(wait.summary("\(voice)"))
+            try await body(session, model, theme.tokens(for: .light), window, hosting)
         }
         #endif
     }
 
-    #if DEBUG
     /// **A facet click, as the screen meets it:** the pick (the picker's
     /// setter — `pickScope` then `search()`, the two steps its binding runs),
-    /// the click's own render BEFORE the read lands (the pick is a
-    /// synchronous write: its event is the drawn words held across a draw),
-    /// then the land's render.
+    /// the click's own render BEFORE the read lands, then the land's render.
     private func pick(
         _ scope: LibraryCatalogModel.Scope, _ model: LibraryCatalogModel,
-        _ wait: LibraryCatalogEventWait, _ session: AppSession
-    ) async throws {
+        _ window: NSWindow, _ hosting: NSView
+    ) async {
         model.pickScope(scope)
-        try await wait.settle("the \(scope) click", old: 0.4, reads: { drawnWords(session) })
-        await wait.search()
-        try await wait.settle("the \(scope) pick's read", old: 0.4, reads: { drawnWords(session) })
+        await Self.settle(window, hosting)
+        await model.search()
+        await Self.settle(window, hosting)
     }
-    #endif
 
     private func header(_ scope: LibraryCatalogModel.Scope, _ tokens: VoiceTokens) -> String {
         tokens.chromeLabel(LibrarySearchCopy.groupsHeader(scope))
@@ -198,12 +201,6 @@ struct VX895SearchFacetHeaderTests {
     private func drawn(_ slot: LibrarySearchDrawnSlot, _ session: AppSession) -> String? {
         LibrarySearchDrawnOracle.drawn(slot, in: session)
     }
-
-    /// The words the tests read: the groups header, the band's counts line
-    /// and its quote.
-    private func drawnWords(_ session: AppSession) -> [String?] {
-        [drawn(.groupsHeader, session), drawn(.countsLine, session), drawn(.echo, session)]
-    }
     #endif
 
     // MARK: - A — the drawn header follows every pick (RED ON OLD)
@@ -211,14 +208,14 @@ struct VX895SearchFacetHeaderTests {
     @Test(arguments: [ThemeVoice.terminal, .study])
     func theDrawnGroupsHeaderFollowsEveryFacetPick(voice: ThemeVoice) async throws {
         #if DEBUG
-        try await withMountedSearch(voice: voice, seed: Self.seedBodiesOnly) { session, model, tokens, wait in
+        try await withMountedSearch(voice: voice, seed: Self.seedBodiesOnly) { session, model, tokens, window, hosting in
             #expect(drawn(.groupsHeader, session) == header(.all, tokens), "\(voice): All's header is drawn")
             let allGroups = model.searchState.groups
             let allCounts = model.searchState.counts
             #expect(allGroups.count == 2, "premise: two notes answer (\(allGroups.count))")
 
             // All → Blocks: the same groups, the same counts — the bug's condition.
-            try await pick(.blocks, model, wait, session)
+            await pick(.blocks, model, window, hosting)
             #expect(model.searchState.groups == allGroups && model.searchState.counts == allCounts,
                     "premise: under body-only matches Blocks lists exactly All's groups and counts")
             #expect(model.searchState.scope == .blocks, "premise: the MODEL holds the picked facet")
@@ -228,16 +225,16 @@ struct VX895SearchFacetHeaderTests {
             #expect(drawn(.countsLine, session) == blocksLine, "\(voice): the band says Blocks' own numbers")
 
             // Books lists no groups — the click that "reset" it.
-            try await pick(.books, model, wait, session)
+            await pick(.books, model, window, hosting)
             #expect(model.searchState.groups.isEmpty, "premise: Books lists no groups")
 
             // Books → Blocks: the groups come back, so even the old sheet re-ran (her tell).
-            try await pick(.blocks, model, wait, session)
+            await pick(.blocks, model, window, hosting)
             #expect(drawn(.groupsHeader, session) == header(.blocks, tokens),
                     "\(voice): after Books, Blocks' header — her 'books resets it' tell")
 
             // Blocks → Notes: the same groups again — the other direction.
-            try await pick(.posts, model, wait, session)
+            await pick(.posts, model, window, hosting)
             #expect(model.searchState.groups == allGroups, "premise: Notes lists exactly Blocks' groups")
             #expect(drawn(.groupsHeader, session) == header(.posts, tokens),
                     "\(voice): Notes picked — the header names the notes (drew \(drawn(.groupsHeader, session) ?? "nothing")) — RED ON OLD")
@@ -276,7 +273,7 @@ struct VX895SearchFacetHeaderTests {
     @Test(arguments: [ThemeVoice.terminal, .study])
     func theDrawnCountsLineIsThePickedFacetsOwnNumbers(voice: ThemeVoice) async throws {
         #if DEBUG
-        try await withMountedSearch(voice: voice, seed: Self.seedCountsDiffer) { session, model, tokens, wait in
+        try await withMountedSearch(voice: voice, seed: Self.seedCountsDiffer) { session, model, tokens, window, hosting in
             var lines: [LibraryCatalogModel.Scope: String] = [:]
             for scope in [LibraryCatalogModel.Scope.all, .posts, .blocks, .books] {
                 lines[scope] = try await countsLine(scope, session, tokens)
@@ -285,7 +282,7 @@ struct VX895SearchFacetHeaderTests {
                     "premise: the four facets count differently here, so a stale line cannot pass (\(lines))")
             #expect(drawn(.countsLine, session) == lines[.all], "\(voice): All's numbers")
             for scope in [LibraryCatalogModel.Scope.posts, .blocks, .books, .all] {
-                try await pick(scope, model, wait, session)
+                await pick(scope, model, window, hosting)
                 #expect(drawn(.countsLine, session) == lines[scope],
                         "\(voice): \(scope) picked — the band says its own numbers (drew \(drawn(.countsLine, session) ?? "nothing"))")
             }

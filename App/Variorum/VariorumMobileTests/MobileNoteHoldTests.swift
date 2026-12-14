@@ -164,11 +164,7 @@ struct MobileNoteHoldTests {
             #expect(entered.value, "the store is held")
 
             let leaving = Task { await leave(model, session) }
-            // The leaving has begun before the screen arrives again: it took its
-            // arrival count first, and teardown's last act — stopping the
-            // listening — is the event; its savepoint then reads the held store,
-            // so its give-back cannot come before the store lets go.
-            try await StoreMoment.until("the leaving's teardown ended") { !model.observesAutosave }
+            try await Task.sleep(for: .milliseconds(300))
             await arrive(model)
             #expect(model.arrivalCount == 2)
 
@@ -220,9 +216,7 @@ struct MobileNoteHoldTests {
             #expect(entered.value, "the store is held")
 
             let leaving = Task { await leave(model, session) }
-            // Teardown's last act — stopping the listening — is the event; its
-            // savepoint then reads the held store, where the leaving parks.
-            try await StoreMoment.until("the leaving's teardown ended") { !model.observesAutosave }
+            try await Task.sleep(for: .milliseconds(300))
             // The posture: teardown ran to its end (nothing was pending, so it
             // never waited) and the leaving is parked in its savepoint.
             #expect(!model.observesAutosave, "teardown stopped listening; the leaving waits on the store")

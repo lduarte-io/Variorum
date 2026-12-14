@@ -132,7 +132,27 @@ struct ReadNoteLandingTests {
         face: ReadModeView.Face,
         _ body: @escaping (ReadModeTests.World) async throws -> Void
     ) async throws {
-        try await SeededStoreTemplate.withSherlockWorld { session, db in
+        let db = try AppDatabase.inMemory()
+        let start = Date(timeIntervalSince1970: 1_782_950_400)
+        let tick = LockIsolated(0)
+        try await withDependencies {
+            $0.database = db
+            $0.uuid = .incrementing
+            $0.date = DateGenerator {
+                let seconds = tick.withValue { value -> Int in
+                    defer { value += 1 }
+                    return value
+                }
+                return start.addingTimeInterval(Double(seconds))
+            }
+            $0.withRandomNumberGenerator = WithRandomNumberGenerator(SeededGenerator(seed: 1661))
+        } operation: { @MainActor in
+            let session = AppSession(database: db)
+            let mark = LockIsolated(false)
+            _ = await SampleLibrarySeeder.seedIfNeeded(
+                session: session,
+                loadMark: { mark.value },
+                saveMark: { flag in mark.setValue(flag) })
             let bookID = try await db.read { db in
                 try #require(Queries.readings(db)
                     .first { $0.name == SampleLibrarySeeder.bookName }).id

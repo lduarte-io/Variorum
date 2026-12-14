@@ -239,13 +239,31 @@ struct ReadNoteHeightsCalibrationTests {
         voice: ThemeVoice, face: ReadModeView.Face,
         _ body: @MainActor (ReadModeTests.World) async throws -> Void
     ) async throws {
+        let db = try AppDatabase.inMemory()
         let current = EditorTypography.current
         let adopted = EditorTypography.isAdopted
         defer {
             EditorTypography.current = current
             EditorTypography.isAdopted = adopted
         }
-        try await SeededStoreTemplate.withSherlockWorld { session, db in
+        let start = Date(timeIntervalSince1970: 1_782_950_400)
+        let tick = LockIsolated(0)
+        try await withDependencies {
+            $0.database = db
+            $0.uuid = .incrementing
+            $0.date = DateGenerator {
+                let seconds = tick.withValue { value -> Int in
+                    defer { value += 1 }
+                    return value
+                }
+                return start.addingTimeInterval(Double(seconds))
+            }
+            $0.withRandomNumberGenerator = WithRandomNumberGenerator(SeededGenerator(seed: 1661))
+        } operation: { @MainActor in
+            let session = AppSession(database: db)
+            let mark = LockIsolated(false)
+            _ = await SampleLibrarySeeder.seedIfNeeded(
+                session: session, loadMark: { mark.value }, saveMark: { mark.setValue($0) })
             try session.operations.setThemeVoice(voice)
             let theme = ThemeStore(session: session)
             let started = Task { await theme.start() }
