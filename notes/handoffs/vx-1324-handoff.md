@@ -70,7 +70,7 @@ There are none, and the reason is your re-scoping: nothing that lands shortens a
 
 ## What is parked, and how it comes back
 
-VX-1365 holds it, with the record each piece is picked up from. Its test files were taken out of the tree in one commit (`d0f6333ab`). It comes back on a fresh branch from main by reverting that commit, **not** by merging the old branch `vx-1324-test-harness-part-three`, which would land notes only.
+VX-1365 holds it, with the record each piece is picked up from. Its first line says what you asked it to say: none of the parked phone changes has run on a simulator, and no reviewer has read any of the parked code. Its test files were taken out of the tree in one commit (`d0f6333ab`). It comes back on a fresh branch from main by reverting that commit, **not** by merging the old branch `vx-1324-test-harness-part-three`, which would land notes only.
 
 ## Tickets filed
 
