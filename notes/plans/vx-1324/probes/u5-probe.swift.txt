@@ -26,11 +26,27 @@ import VariorumCore
 @MainActor
 private func probeLog(_ line: String) { print("U5PROBE[\(line)]") }
 
+/// A nested run of the main run loop (a sync helper: `run(until:)` is not for async contexts).
+@MainActor
+private func probePump(_ seconds: TimeInterval) {
+    RunLoop.main.run(until: Date().addingTimeInterval(seconds))
+}
+
+/// The main thread blocked (a sync helper: `Thread.sleep` is not for async contexts).
+private func probeBlock(_ seconds: TimeInterval) {
+    Thread.sleep(forTimeInterval: seconds)
+}
+
+@MainActor
+private var probeOutlineKeys: [String] {
+    [BookNavigatorLayout.widthKey, BookIndexColumn.widthKey, ReadModeView.indexColumnWidthKey, "readModeOutlineShown"]
+}
+
 @MainActor
 private func probeWait(seconds: TimeInterval, until done: () -> Bool) async -> Bool {
     let deadline = Date().addingTimeInterval(seconds)
     while !done(), Date() < deadline {
-        RunLoop.main.run(until: Date().addingTimeInterval(0.02))
+        probePump(0.02)
         for _ in 0..<10 { await Task.yield() }
     }
     return done()
@@ -44,7 +60,7 @@ struct ZZU5TrashDebounceProbe {
     /// The main actor held `ms` from inside a main-actor job queued now — ahead of every job
     /// queued after it, as a busy main actor is when an edit's debounce task would start.
     private func holdMainActor(_ ms: Int) {
-        Task { @MainActor in Thread.sleep(forTimeInterval: Double(ms) / 1000) }
+        Task { @MainActor in probeBlock(Double(ms) / 1000) }
     }
 
     /// A forbidden ask standing in for a product whose edit scheduled one: a main-actor task
@@ -134,7 +150,7 @@ struct ZZU5EntryArrivalProbe {
         hosting.layoutSubtreeIfNeeded()
         window.layoutIfNeeded()
         window.displayIfNeeded()
-        RunLoop.main.run(until: Date().addingTimeInterval(0.02))
+        probePump(0.02)
         await Task.yield()
         try? await Task.sleep(for: .milliseconds(20))
     }
@@ -241,11 +257,9 @@ struct ZZU5EntryArrivalProbe {
 @MainActor
 @Suite("ZZ VX-1324 U5 probe — tests leaving the Debug app's settings", .serialized, .leftWindowsLetGo,
        .keptDefaults(suite: PassphraseReminderLedger.testSuiteName),
-       .keptDefaults(appKeys: { ZZU5KeptDefaultsProbe.outlineKeys }))
+       .keptDefaults(appKeys: { probeOutlineKeys }))
 struct ZZU5KeptDefaultsProbe {
-    static var outlineKeys: [String] {
-        [BookNavigatorLayout.widthKey, BookIndexColumn.widthKey, ReadModeView.indexColumnWidthKey, "readModeOutlineShown"]
-    }
+    static var outlineKeys: [String] { probeOutlineKeys }
 
     private func outlineKeysNow() -> NSDictionary {
         KeptDefaults.persisted(KeptDefaults.name(nil), keys: Self.outlineKeys) as NSDictionary
@@ -302,7 +316,7 @@ struct ZZU5KeptDefaultsProbe {
         probeLog("1320 reminder before=\(before) bare=\(afterBare) kept=\(afterKept)")
         #expect(afterBare > before, "a reaching test with no scope of its own adds keys that stay (the old leaving)")
         #expect(afterKept == afterBare, "inside the trait the suite is as it was found")
-        await withKnownIssue("the guard names a reaching test outside every scope") {
+        try await withKnownIssue("the guard names a reaching test outside every scope") {
             try await KeptDefaults.$keeping.withValue([]) {
                 try await ProtectionRestoreReceiptTests().theRestoreFromThisMacsCopyOwesOneReceipt()
             }
