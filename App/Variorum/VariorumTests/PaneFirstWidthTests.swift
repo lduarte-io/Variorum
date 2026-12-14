@@ -75,13 +75,6 @@ struct PaneFirstWidthTests {
     /// from its real height.
     private static let twoParagraphs = prose(60) + "\n" + prose(40, seed: 5)
 
-    private func withVoice<T>(_ voice: ThemeVoice, _ body: () throws -> T) rethrows -> T {
-        let saved = EditorTypography.current
-        defer { EditorTypography.current = saved }
-        EditorTypography.current = EditorTypography.resolve(voice: voice, inlineComments: false)
-        return try body()
-    }
-
     private func panes(in view: NSView) -> [PaneTextView] {
         var found: [PaneTextView] = []
         if let pane = view as? PaneTextView { found.append(pane) }
@@ -151,13 +144,16 @@ struct PaneFirstWidthTests {
     /// same paragraph wraps. A point release that changes either half fails
     /// here.
     @Test func aPaneMadeAtAZeroFrameMeasuresEveryParagraphAsOneUnwrappedLine() {
+        func made(_ text: String) -> PaneTextView {
+            let view = PaneTextView.makeTakeSurface()
+            view.string = text
+            return view
+        }
         for voice in ThemeVoice.allCases {
-            withVoice(voice) {
-                func made(_ text: String) -> PaneTextView {
-                    let view = PaneTextView.makeTakeSurface()
-                    view.string = text
-                    return view
-                }
+            let saved = EditorTypography.current
+            EditorTypography.current = EditorTypography.resolve(voice: voice, inlineComments: false)
+            defer { EditorTypography.current = saved }
+            do {
                 let long = made(Self.prose(60))
                 let word = made("word")
                 let threeLong = made([Self.prose(60), Self.prose(60, seed: 1), Self.prose(60, seed: 2)]
