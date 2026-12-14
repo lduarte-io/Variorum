@@ -85,7 +85,7 @@ index 2c8454649..f7c1362c2 100644
  
      /// ⏎ / ⌘G.
 diff --git a/App/Variorum/Variorum/Features/Takes/TakesFindKeyHold.swift b/App/Variorum/Variorum/Features/Takes/TakesFindKeyHold.swift
-index 4882e0639..ec17bb2fa 100644
+index 0a62f91a3..ec17bb2fa 100644
 --- a/App/Variorum/Variorum/Features/Takes/TakesFindKeyHold.swift
 +++ b/App/Variorum/Variorum/Features/Takes/TakesFindKeyHold.swift
 @@ -2,30 +2,11 @@
@@ -121,7 +121,7 @@ index 4882e0639..ec17bb2fa 100644
  import SwiftUI
  
  /// The hold's pure rules.
-@@ -57,349 +38,47 @@ nonisolated enum TakesFindKeyHoldRule {
+@@ -57,366 +38,47 @@ nonisolated enum TakesFindKeyHoldRule {
      static let deleteBackwardKeyCode: UInt16 = 51
      static let deleteForwardKeyCode: UInt16 = 117
  
@@ -186,7 +186,7 @@ index 4882e0639..ec17bb2fa 100644
 -                deadState = 0
 -                waitingDeadKey = nil
 -            }
--            guard deadState != 0, let layout, let waiting = waitingDeadKey else { return }
+-            guard let layout, let waiting = waitingDeadKey else { return }
 -            var none: UInt32 = 0
 -            if let accent = translate(waiting, layout: layout, deadState: &none, deadKeys: false),
 -               !accent.isEmpty {
@@ -199,15 +199,25 @@ index 4882e0639..ec17bb2fa 100644
 -                if let pasted = stroke.pasted, !pasted.isEmpty { out.append(.text(pasted)) }
 -                continue
 -            }
--            if let layout, deadState != 0 || stroke.characters.isEmpty {
--                if stroke.keyCode == deleteBackwardKeyCode, deadState != 0 {
+-            if let layout, waitingDeadKey != nil || stroke.characters.isEmpty {
+-                if stroke.keyCode == deleteBackwardKeyCode, waitingDeadKey != nil {
 -                    deadState = 0
 -                    waitingDeadKey = nil
 -                    continue
 -                }
 -                if let produced = translate(stroke, layout: layout, deadState: &deadState, deadKeys: true) {
--                    waitingDeadKey = deadState != 0 ? stroke : nil
--                    if !produced.isEmpty { out.append(typed(characters: produced, keyCode: stroke.keyCode)) }
+-                    // TK(macOS 27.0.1; pin: TakesFindKeyHoldTests.aDeadKeyComposesWithTheKeyAfterItOffTheField)
+-                    // `UCKeyTranslate` leaves the dead-key state non-zero after it
+-                    // completes a composition (65536 on the U.S. layout), so an
+-                    // accent is waiting only while the last translation produced
+-                    // nothing; one that produced characters clears it.
+-                    if produced.isEmpty {
+-                        waitingDeadKey = stroke
+-                    } else {
+-                        deadState = 0
+-                        waitingDeadKey = nil
+-                        out.append(typed(characters: produced, keyCode: stroke.keyCode))
+-                    }
 -                    continue
 -                }
 -            }
@@ -323,10 +333,17 @@ index 4882e0639..ec17bb2fa 100644
 -
 -    var isHolding: Bool { monitor != nil }
 -
--    /// ⌘F: start holding (armed again while holding, the bound starts over).
+-    /// A hold freed while it holds ends on its way out, so no monitor
+-    /// outlives it.
+-    isolated deinit {
+-        end()
+-    }
+-
+-    /// ⌘F: start holding (armed again while holding, the bound starts over) —
+-    /// on the board's own window only: a board in no window has no keys to
+-    /// hold, and a hold on another window would never hear its board go.
 -    func arm() {
--        guard let window = window ?? NSApp.keyWindow else { return }
--        if self.window == nil { self.window = window }
+-        guard let window else { return }
 -        if !isHolding {
 -            monitor = NSEvent.addLocalMonitorForEvents(
 -                matching: [.keyDown, .leftMouseDown, .rightMouseDown, .otherMouseDown]
@@ -408,15 +425,13 @@ index 4882e0639..ec17bb2fa 100644
 -        keysHandedToTheField += events.count
 -        for kept in events { NSApp.sendEvent(kept.event) }
 -    }
-+    var isHolding: Bool { false }
- 
+-
 -    private func boundRanOut() {
 -        guard isHolding else { return }
 -        handToTheField()
 -        end()
 -    }
-+    func arm() {}
- 
+-
 -    private func watch(_ window: NSWindow) {
 -        let ends: [(Notification.Name, AnyObject?)] = [
 -            (NSWindow.willCloseNotification, window),
@@ -429,8 +444,7 @@ index 4882e0639..ec17bb2fa 100644
 -            }
 -        }
 -    }
-+    func fieldTookTheKeyboard() {}
- 
+-
 -    /// Removes the monitor and the watchers and gives back the kept events.
 -    private func stop() -> [(event: NSEvent, pasted: String?)] {
 -        if let monitor {
@@ -453,17 +467,20 @@ index 4882e0639..ec17bb2fa 100644
 -    /// ends the hold when the board leaves it.
 -    struct WindowReader: NSViewRepresentable {
 -        let hold: TakesFindKeyHold
--
++    var isHolding: Bool { false }
+ 
 -        func makeNSView(context: Context) -> ReaderView {
 -            let view = ReaderView()
 -            view.hold = hold
 -            return view
 -        }
--
++    func arm() {}
+ 
 -        func updateNSView(_ nsView: ReaderView, context: Context) {
 -            nsView.hold = hold
 -        }
--
++    func fieldTookTheKeyboard() {}
+ 
 -        final class ReaderView: NSView {
 -            var hold: TakesFindKeyHold?
 -
