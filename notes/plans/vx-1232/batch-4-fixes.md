@@ -393,7 +393,7 @@ regf=(${regf/#/-only-testing:VariorumTests/})
 
 ## ROUND 3 FIXES — R3-1 (the token-identity road, PROVISIONAL P-1232-B4-4) and R3-3 (the docs and ids) (a fresh implementer; the plan's THE LADDER, ROUND 3 — the dispositions are binding)
 
-**Not done (said first):** no hosted run, no stage claim, no app launch by this session — every RED and GREEN below is PREDICTED, PENDING the orchestrator's window. Every piece was written before the GAP without a compile; the gate tree's build is its first compile. No file under `Sources/` is touched (every edit is under `App/Variorum/`).
+**Not done (said first):** no hosted run, no stage claim, no app launch by this session — every RED and GREEN below is PREDICTED, PENDING the orchestrator's window (R3-O, R3-G). Every piece was written before the GAP without a compile; the gate tree's build was its first compile (one test-file compile fix, `95549c295`). No file under `Sources/` is touched (every edit is under `App/Variorum/`). The throwaway worktree `~/dev/variorum-vx-1232-r31-old` stays until the window has run.
 
 ### LIVE STATUS (round 3 fixes)
 
@@ -403,7 +403,7 @@ regf=(${regf/#/-only-testing:VariorumTests/})
 | Y1 | R3-1 seam — the tokens carry their source model's id; every book target and the Panel's rows hand the TOKENS (not their words) to the one dispatcher; inert (no refusal yet), kept on the red tree | DONE — `bd4ee8a6d` (compiled as written in the gate tree) |
 | Y2 | R3-1 fix + pins — the refusal (`acceptDrop`, `BookPanelModel.accept`); pins `BookDropTests.anotherWindowsDragNeitherLightsNorActsHere`, `BookPanelActingTests.anotherPanelsDragNeitherLightsNorActsHere` | DONE — `b7f92b52f`, the pins' compile fix `95549c295` (compiled in the gate tree; hosted runs PENDING the window) |
 | Y3 | R3-3 — the docs name the frozen exit; `postLine`'s dead `frozen` dropped; the ladder ids swapped for this record's path | DONE — `ba16fbb94` (compiled in the gate tree) |
-| Y4 | At the GAP: the gate tree `vx1232-b4g`, then the R3-1 red product `vx1232-r31-old`; READY | GATE TREE BUILT AND VERIFIED — `bft-b4g-1` (23:46–23:50) failed on the pins' test file only (a nested reader not main-actor), fixed `95549c295`; **`bft-b4g-2` (23:50:31–23:57) `** TEST BUILD SUCCEEDED **`** at `95549c295`. RED TREE building (`bft-r31-old-1` from 23:53) |
+| Y4 | At the GAP: the gate tree `vx1232-b4g`, then the R3-1 red product `vx1232-r31-old`; READY | **READY** — GATE `vx1232-b4g` (`bft-b4g-2` 23:50–23:57, TEST BUILD SUCCEEDED at `95549c295`, after `bft-b4g-1` failed on the pins' test file only — fixed `95549c295`) and RED `vx1232-r31-old` (`bft-r31-old-1` 23:53–00:00, TEST BUILD SUCCEEDED) both built and verified; the WINDOW PLAN below |
 
 ### ROUND 3's fixes, one by one
 
@@ -413,3 +413,49 @@ regf=(${regf/#/-only-testing:VariorumTests/})
 | **R3-3** | `ba16fbb94` | — (a NIT: docs, one dead parameter, ids) | `BookDropLine.line`'s doc names a finished or sealed book (`frozen`, answered before any plan) and another window's drag in its nil list, and no longer says `frozen` is `postDropOutcome`'s alone; `BookPanelBrain.dropLine`'s doc the same; `postLine`'s `frozen` parameter (always false — `line` returns first for a frozen book) dropped, the call passing `false` with a comment; the ladder ids in the branch's new comments (`BookDropLine.swift`'s "(R2-1)"; `BookDragPayloadTests`' two "R1-5 —"; `BookDropLineRuleTests`' "(R2-1)" and two "R1-4 —") swapped for this record's path, every oracle's text kept whole. `BookOutlineCostTests`' printed tag `R1-1 EXPAND ALL:` is an output line the record's evidence quotes, not a comment — kept | none (comments and a dead parameter; `BookDropLineRuleTests` reads the rule unchanged) |
 
 **Not touched, said plainly:** no file under `Sources/` (every edit is under `App/Variorum/`); no landing semantics beyond the refuse; `ShelfViewModel`; the fence's other files.
+
+### WINDOW PLAN (round 3 fixes; every leg `test-without-building` on prebuilt trees; TYPE names; each through `Tools/assert-tests-ran`)
+
+**1. The products (headless, built at the GAP):**
+- **GATE** `vx1232-b4g` — the code of `95549c295` (every later commit is `notes/` only: `git diff --stat 95549c295 HEAD -- ':(exclude)notes'` prints nothing). `App/Variorum/DerivedData/vx1232-b4g`, made with only `SourcePackages/` APFS-cloned (`cp -cR`) from `vx1232-b4f` and `workspace-state.json`'s four DerivedData paths repointed (no package change since `f5c019557` — `git diff --stat f5c019557 HEAD` over `Package.swift`, `Package.resolved` and the project is empty); no build database. `cd ~/dev/variorum-vx-1232/App/Variorum && xcodebuild build-for-testing -scheme Variorum -destination 'platform=macOS' -configuration Debug -derivedDataPath DerivedData/vx1232-b4g`. `bft-b4g-1` 23:46:25–23:50:09 FAILED on one TEST file only (`BookStructureTests.swift:908–910`, the pin's nested reader not main-actor — fixed `95549c295`, the Panel pin's twin reader with it); **`bft-b4g-2` 23:50:31–23:57 `** TEST BUILD SUCCEEDED **`, zero `error:` lines.** Products: `DerivedData/vx1232-b4g/Build/Products/Variorum_Variorum_macosx27.0-arm64.xctestrun` (23:57; names only `~/dev/variorum-vx-1232`, four times); `Debug/Variorum.app` (bundle id `io.lduarte.Variorum.debug`, `codesign -v` OK) with `PlugIns/VariorumTests.xctest` (23:57). The test binary holds each new pin's strings once ("b's drop refuses a's token", "b's window lights nothing for a's flight", "b's panel lights nothing for a's flight", "a's own drop of the same token still acts") and no probe string (`ZZ<digits>`/`ZZVX`: 0; the scratchpad folder empty); the debug dylib holds `BookStructureModel.modelID`, `BookStructureModel.token(for:)`, `BookPanelModel.modelID` and `BookPanelModel.accept(_:onto:in:)`.
+- **R3-1 RED** `vx1232-r31-old` — the throwaway worktree `~/dev/variorum-vx-1232-r31-old`, detached at `ba16fbb94`, then exactly (the R2-1 recipe's twin — one commit's product files reversed, every test kept):
+  ```zsh
+  git show b7f92b52f -- App/Variorum/Variorum | git apply -R          # the refusal and its docs only
+  git show 95549c295 -- App/Variorum/VariorumTests | git apply        # the pins' later compile fix, kept
+  ```
+  Checked after: `modelID == modelID` 0 lines in `BookStructureModel.swift` and `BookPanelModel.swift` (the seam's `let modelID = UUID().uuidString` 1 each — kept); `diff -rq` of its `VariorumTests/` against the tip's: no difference. (The reversal also applies clean on the tip itself: `git show b7f92b52f -- App/Variorum/Variorum | git apply -R --check` passes there.) Its DerivedData `App/Variorum/DerivedData/vx1232-r31-old` (in THIS worktree): `SourcePackages/` cloned from `vx1232-b4f`, the four DerivedData paths repointed to `vx1232-r31-old` and the local package's identity, location, path and subpath to `variorum-vx-1232-r31-old`; no build database. `cd ~/dev/variorum-vx-1232-r31-old/App/Variorum && xcodebuild build-for-testing -scheme Variorum -destination 'platform=macOS' -configuration Debug -derivedDataPath ~/dev/variorum-vx-1232/App/Variorum/DerivedData/vx1232-r31-old` — **`bft-r31-old-1` 23:53:27–00:00 `** TEST BUILD SUCCEEDED **`, zero `error:` lines.** Products: the xctestrun (00:00) names only `~/dev/variorum-vx-1232-r31-old` (four times); `Debug/Variorum.app` `io.lduarte.Variorum.debug`, `codesign -v` OK; its test binary holds the same pin strings. **The two trees differ as intended:** in the debug dylibs (`nm -n`, the next symbol's address), `BookPanelModel.accept(_:onto:in:)` is 1,660 bytes on GATE and 1,544 on RED, `BookStructureModel.acceptDrop(_:…)` 3,948 and 3,520 — the guard.
+  - *Said plainly:* the RED build started at 23:53 while the GATE build's test module was still compiling (the product had compiled in `bft-b4g-1`); the two overlapped about four minutes, before the coordinator's one-build-at-a-time word arrived. Nothing of mine built after 00:00.
+- **After the window:** `git worktree remove --force ~/dev/variorum-vx-1232-r31-old` (its products in `DerivedData/vx1232-r31-old` kept until the closeout tidy, as R2-1's).
+
+**2. Preconditions at the GO and after every leg:** the earlier windows' list (zero instances by path; `git status --porcelain` clean of this batch; load and other builds; new `Variorum-*.ips`; Problem Reporter; the frontmost app).
+
+**3. The selections** (zsh, from `~/dev/variorum-vx-1232/App/Variorum`):
+
+```zsh
+X=DerivedData/vx1232-b4g/Build/Products/Variorum_Variorum_macosx27.0-arm64.xctestrun
+XR=DerivedData/vx1232-r31-old/Build/Products/Variorum_Variorum_macosx27.0-arm64.xctestrun
+pins3=(BookDropTests BookPanelActingTests)
+pins3=(${pins3/#/-only-testing:VariorumTests/})
+delta3=(
+  BookDropTests BookPanelActingTests BookDropLineRuleTests BookDragPayloadTests
+  BookStructureModelTests JournalBooksTests BookPanelBrainTests BookPanelDeclarationTests BookPanelDropLineTests
+  BookPanelDragGateTests BindDoorTests BookViewDropGateTests EmptyLaneDropTests LaneMoveFacesTests LaneMintFacesTests
+  ListLaneRowDropTests MembershipChoiceTests BookDropFaceTests ChapterDropLineTests LanedCardDropTests
+  LaneDropLineTests DragTypeDeclarationTests
+)
+delta3=(${delta3/#/-only-testing:VariorumTests/})
+# normal:  xcodebuild test-without-building -xctestrun "$X|$XR" -destination 'platform=macOS' \
+#            -resultBundlePath "$W/<leg>.xcresult" "${sel[@]}" 2>&1 | tee "$W/<leg>.log"; print -r -- "xcodebuild exit: ${pipestatus[1]}"
+# then:    ../../Tools/assert-tests-ran "$W/<leg>.xcresult" "$W/<leg>.log" --expect-at-least <N>
+```
+
+`pins3` is the two suites holding R3-1's two pins: **14 `@Test` declarations** (`BookDropTests` 7 · `BookPanelActingTests` 7). `delta3` (**22 types, 158 `@Test` declarations**, counted over the files, every name a top-level type, none parameterized, none env-gated) is: `pins3`; R2-G (`BookDropLineRuleTests`, 13 — R2-1's `aFrozenBookLightsNothing` green on the gate's own tree, and R3-3's rule unchanged); `BookDragPayloadTests` (5 — the source walks over the changed drag spellings); every suite of every test file round 3 changed (`BindDoorTests`, `BookPanelDropLineTests`, `BookPanelTests.swift`'s three, `BookStructureTests.swift`'s three, `BookViewDropGateTests`, `EmptyLaneDropTests`, `LaneMoveFacesTests.swift`'s two, `ListLaneRowDropTests`, `MembershipChoiceTests`); and every suite driving the changed drop roads through the probes or the panel (`BookDropFaceTests`, `ChapterDropLineTests`, `LanedCardDropTests`, `LaneDropLineTests`, `BookPanelDragGateTests`) or reading the declared tokens (`DragTypeDeclarationTests`). Known issues expected: none in these types. Everything else is the whole-Mac gate's.
+
+**4. The legs, in order** (normal host; no leg takes the screen's front):
+
+| Leg | Products · selection · `--expect-at-least` | Predicted, before it runs | Min |
+|---|---|---|---|
+| **R3-O** — the pins RED ON OLD | `XR` · `pins3` · 14 | "✘ Test run with 14 tests in 2 suites failed after … with 4 issues" (≥ 2); `assert-tests-ran` exits 1. **Exactly these 2 tests fail:** `BookDropTests.anotherWindowsDragNeitherLightsNorActsHere` ("b's drop refuses a's token"; "p1 stays in chapter I") and `BookPanelActingTests.anotherPanelsDragNeitherLightsNorActsHere` ("b's drop refuses a's token"; "n3 stays in \"two\""). Their light lines ("… lights nothing for a's flight") stay GREEN on old — the light was already per-model; the act was the bug. The other 12 GREEN. **A pin green here is HOLLOW: recorded, never "fixed".** | ≈ 2 |
+| **R3-G** — the delta GREEN on the gate tree (the pins, R2-G and the neighbours) | `X` · `delta3` · 150 | "✔ Test run with 158 tests in 22 suites passed after ≈ 150–300 s"; no failure; `skipped:` lines read | ≈ 6 |
+
+**5. Order and length:** R3-O, R3-G — ≈ 8 minutes of legs. QUIET preferred (mounted pages and real pointer events in the probe suites; the pins read a filing Task's landing within 300 ms). The whole-Mac gate runs on the same `vx1232-b4g` products.
