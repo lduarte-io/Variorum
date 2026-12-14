@@ -1,6 +1,6 @@
 # VX-1324 UNIT 4 — the seeded-store template (VX-1266; VX-1261's lever L3)
 
-**NOT DONE (first line, kept current):** BUILT to A-1324-23 and READY for its window: the template, its two recipes, the five suites' forwards, the pin and the seeder-pin scan compile, and the product set with the probe is built (`DerivedData/vx1324-u4-after`); NOTHING has run hosted. Owed: the window (WINDOW PLAN below), then the probe out of the tree and the set deleted. The predicted saving is not measured.
+**NOT DONE (first line, kept current):** BUILT to A-1324-23, and the window's PART A ran: **L1 (the pin) RED** — every copy refused at the template's pre-seed check by `sync_outbox.queued_at`, which SQLite's own clock stamps (FINDING F-U4-1); L2 and the timing legs NOT RUN. The shape cannot hold as ruled on that one column; the options wait for the architect, and nothing is re-run or changed without the word. The predicted saving is not measured.
 
 The brief is `notes/plans/vx-1324-test-harness-part-three.md`, "UNIT 4 BRIEF — the seeded-store template … as adapted for this run", which binds `notes/plans/vx-1261-faster-test-runs.md`, "UNIT 3 BRIEF, SECOND SESSION — a seeded-store template", with this run's changes on top. This run's BINDING PRINCIPLES (S-1…S-6, VX-1260's H-1…H-5), its rulings (A-1324-1…22), its review focus 9 and its ENVIRONMENT TRAPS bind. Evidence classes on every claim: **MEASURED** (a named run or log) · **TRACED** (code read by me) · **READING** (not yet shown) · **PENDING** (a window owes it).
 
@@ -19,7 +19,7 @@ The brief is `notes/plans/vx-1324-test-harness-part-three.md`, "UNIT 4 BRIEF —
 | 2 | The template and its two recipes; the five suites' forwards | BUILT AND COMPILING (this commit) — PENDING its window (nothing has run) |
 | 3 | The equivalence pin, its power checks, the template's refusals, the seeder-pin scan | BUILT AND COMPILING (this commit) — PENDING its window |
 | 4 | Measured: each changed suite alone, three launches a side, before and after | NOT-STARTED |
-| W | The products, the WINDOW PLAN, READY; the window | READY (this commit) — the set built with the probe ("** TEST BUILD SUCCEEDED **", 23:20); the window PENDING its GO |
+| W | The products, the WINDOW PLAN, READY; the window | PART A RUN (23:29–23:30, released): L1 RED by F-U4-1 (four refusals at the pre-seed check, one green); L2 NOT RUN (the stop rule); part B not started — **WAITING FOR THE ARCHITECT'S WORD on F-U4-1** |
 
 ## PIECE 1 — which tests seed, under which values, and which may take a copy (re-derived on this tree)
 
@@ -268,6 +268,29 @@ Every leg's line carries what the driver writes: the run's own line, executed an
 **(5) A QUIET machine for the timing legs** (TW and TS; S-2 and S-5). L1 and L2 are not timing legs but run in the same claim.
 
 **After the window:** the probe deleted from the tree (`git status --porcelain` empty), the products rebuilt without it only at the orchestrator's word (the measuring is done on the set with it; the probe adds one suite and touches nothing else), the set deleted when read; the evidence folders kept as the run keeps them.
+
+## THE WINDOW, PART A — READ (claim `vx-1324` 23:29:3x → released 23:30:40, the coordinator's GO for L1 and L2 only; not quiet, load 62 → 46; prebuilt `DerivedData/vx1324-u4-after`)
+
+- **P0 (23:29:40):** zero Variorum instances (strict path form and by name); no Problem Reporter; the Debug defaults domain 1,396 keys.
+- **L1 — the pin (`SeededStoreTemplateTests`, 1 suite named, 1 started):** "✘ Test run with 5 tests in 1 suite failed after 28.510 seconds with 4 issues." — executed 5 of 5 expected (passed 1, failed 4), skipped 0; `Tools/assert-tests-ran` RED; restarts 0; new crash reports 0; Problem Reporter none; instances none at both ends (evidence `DerivedData/vx1324-u4-window/L1/`). **AGAINST THE PREDICTION (green): RED.** Every failure is the template's own refusal at its pre-seed check, the same mechanism four times:
+  - `aWelcomeLibraryCopyIsAFreshSeed()` — "Caught error: seed template (welcome-library): this store is not the one the capture began from — table sync_outbox, row 1: ["setting", "default_segmentation", "2026-12-14T06:29:53.577Z"] against ["setting", "default_segmentation", "2026-12-14T06:30:10.794Z"]"
+  - `aSherlockCopyIsAFreshSeed()` — the same, recipe `sherlock`: "… 2026-12-14T06:30:10.826Z" against "… 2026-12-14T06:30:21.975Z"
+  - `aWorldThatIsNotTheRecipesIsRefusedAtItsFirstDifferentDraw()` — refused, but at the pre-seed check ("… 06:30:10.826Z" against "… 06:30:22.005Z"), not at the random draw it pins
+  - `aStoreThatIsNotTheCapturesStartIsRefused()` — refused at the same check by the same outbox row ("… 06:30:22.035Z"), not by her note; its "nothing copied" half did not run
+  - Green: `noSeederPinNamesTheTemplate()`.
+  - What DID work, read from the console: both captures — "seed template (welcome-library): seeded for real and captured — 9657 ids, 77 clock reads, 18264 random draws" and "seed template (sherlock): seeded for real and captured — 7653 ids, 2 clock reads, 15276 random draws" (every generator drawn from, so the short checks will mean something), and both forced fresh seeds. No copy got past the check, so the backup into a test's store, the replay and the copied index answering a match are still unshown.
+- **L2 — NOT RUN.** The plan's stop rule (L1 red stops the window), and it could not have shown what it predicts: each of its copies meets the same refusal before its constructed difference is read. The claim was released at once, about six of its eight minutes unspent, for the effort waiting.
+- **P9 (23:30:40):** "STAGE RELEASED (was 'vx-1324')"; zero instances; no Problem Reporter; the Debug defaults domain 1,396 keys (unchanged).
+
+### FINDING F-U4-1 — `sync_outbox.queued_at` is stamped by SQLite's wall clock, so no two stores are equal row for row in that column (TRACED; MEASURED by L1)
+
+`createOutboxCaptureTriggers` (`Sources/VariorumCore/Persistence/Triggers.swift`) writes `queued_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now')` — SQLite's clock, not `@Dependency(\.date)`, by design: the file's header calls it "the one exception … local-only bookkeeping, never domain or sync-ordering data — ordering authority is `server_seq`". The migrations' `setting` seeds fire it, so even an EMPTY migrated store carries outbox rows stamped with the moment it was opened, and every outbox row a seed queues is stamped with the wall clock too. Two stores made seconds apart — two fresh seeds, or a copy and a fresh seed — therefore differ in `queued_at` on every outbox row. The template's pre-seed check compared it and refused every copy; the pin's "every table row for row" would compare it and could not hold between two FRESH seeds either. Readers of `queued_at`: none in `Sources/`, `App/Variorum/Variorum`, `App/Variorum/Shared` (grep: only the inserts) — one test file writes it (`DataSafetyFacesTests.swift`, an insert), none reads it, and no served test touches it (`aSecondArrangementWritesNothing()` counts the outbox's rows, not their stamps).
+
+**The shape cannot hold as ruled on this one column. Not changed — the options, for the architect (nothing is re-run without the word):**
+- **(a) RECOMMENDED — the image reads `sync_outbox` without `queued_at`** (its `table_name` and `row_id` row for row, in rowid order), in the pre-seed check and in the pin alike, with the reason and the trigger's own note as the pointer. A copy then carries the capture's stamps — a few seconds older than a fresh seed's own, in a column nothing reads, exactly as two fresh seeds already differ. One function changes (`StoreImage.of`), plus a permanent pin line that the outbox's row set is still compared (a copy with one outbox row removed is caught).
+- **(b)** Keep the comparison strict: then no copy can ever pass, and the lever comes back out (S-2).
+- **(c)** Re-stamp `queued_at` to "now" after each copy — a write a fresh seed never makes; not recommended.
+Under (a), L1 must run again before L2 and the timing legs: the check stopped at the FIRST difference, so whether anything else differs between a copy and a fresh seed is not yet shown.
 
 ## FOR THE ORCHESTRATOR
 
