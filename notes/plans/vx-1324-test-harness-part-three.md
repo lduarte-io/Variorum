@@ -56,6 +56,26 @@ Fifteen members. The phone, first: **VX-1266** (High; its remainder — the phon
 
 **Riders (CLAUDE.md's rule): offered in HER BUNDLE, none taken while she is away.** Beside this run on the board: VX-658, VX-706 and VX-741 (earlier reports of the same `words-guard` refusal as VX-1333 — unit 6 reads them and says which it closes), VX-333 (the `pump()` sweep), VX-965 and VX-1023 (tests writing the shared Debug defaults — beside VX-1320), VX-780 and VX-1015 (test hosts opening the shared dev store), VX-1215 (comments that assume parallel hosted suites), VM-241 (the phone's speed suite runs only when asked), VM-248, VX-627.
 
+**Re-listed 2026-12-14 05:25, before the ladder (the sub-issue listing, read again): sixteen members — the fifteen above and VX-1363, taken over on 2026-12-14; none seated since.** What became of each, and what the closeout does with its ticket (the roster is the listing; this table is the plan for it):
+
+| Member | What this run did | Where it lands | At the close |
+|---|---|---|---|
+| VX-1363 | the crash's cause measured; what switches it not named; the end-of-run alarm; the read before a whole run | its own PR | stays OPEN (F-1324-6, A-1324-37) |
+| VX-1315 | `--targeted` adds the option, `--whole` refuses it; every targeted leg of the run used it | the green PR | Done at the merge |
+| VX-1313 | the driver samples, stops and names a run idle after its verdict; pinned headless; no hang met on a live run, and no phone run went through it | the green PR | stays open until a phone run has gone through the driver; re-owned under VX-1216 |
+| VX-1332 | the seven skill lines, `Tools/comment-only`, the driver's own release of a claim it was given (pinned; not yet used on a live claim) | the green PR | Done at the merge; the lines PROVISIONAL until she has read them (HER BUNDLE) |
+| VX-1310 | the helpers' press handling and its pin; no walk ran | the green PR | stays open until a walk has used it; re-owned under VX-1216 |
+| VX-1333 | not changed (A-1324-16); the workaround in the README | — | Needs Lillian: her three options (HER BUNDLE) |
+| VX-1314 | the scan sees three more shapes (run: 889 files, 0 uncovered) | the green PR | Done at the merge; the one header sentence in the fenced `LeftWindowsLetGo.swift` goes in before the gate if Takes & Compare has merged by then, else it is a line in the handoff for that file's next touch |
+| VX-1320 | two put-back traits with guards; the Debug defaults unchanged key for key across 187 hosted tests | the green PR | read once more across the PR's whole-run gate (A-1324-21 (4)), then Done; the reminder suite's own growth is VX-964's |
+| VX-1299 | the checks stand behind the debounce's start | the green PR | Done at the merge (a stricter app line offered, HER BUNDLE) |
+| VX-1312 | the Takes entry pins keep the arrival; Read's half closed on its reason | the green PR | Done at the merge |
+| VX-1266 | its phone levers, the template and the Mac's fixed waits written, none measured | parked (VX-1365) | Parked, pointing at VX-1365 |
+| VX-1297, VX-1298 | four checks built test-side, never run on a simulator; six wait on app lines | parked (VX-1365) | Parked, pointing at VX-1365 and at HER BUNDLE's app lines |
+| VX-964 | traced, not built (A-1324-21) | — | stays Parked, the trace and her choice on it |
+| VX-1316 | not started: blocked on Takes & Compare | — | Todo, re-owned under VX-1216 with her yes on it |
+| VX-1296 | not started: its file was fenced by the polish round | — | Todo, re-owned under VX-1216 |
+
 ## WHAT IS MEASURED GOING IN
 
 - **The phone, BEFORE (A-1324-3):** "━ Test run with 1336 tests in 240 suites passed after 927.203 seconds with 6 known issues." — the Wings run's merge gate, leg 4, 2026-12-13: the whole phone target on the standing phone-suite device (an iPhone 17 Pro, iOS 26.2), booted by id, `intelligencetasksd` disabled, five minutes settled; executed 1323, 13 skipped (`notes/plans/vx-1086-execution-plan.md`, THE MERGE GATE). Its code is this run's starting code: `git diff 5a9cae972 6340d7887 -- . ':!notes'` is empty.
