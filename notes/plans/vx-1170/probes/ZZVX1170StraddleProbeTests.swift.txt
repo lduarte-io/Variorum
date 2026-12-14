@@ -354,7 +354,7 @@ struct ZZVX1170StraddleProbe {
                 for line in rec.lines { print("VX1170S|" + line) }
             }
             // The pin's mount, with ONE addition: the recorder learns the window before its content arrives.
-            func mount(_ model: TakesViewModel, record: Bool) async -> (NSWindow, NSHostingView<TakesBoardView>) {
+            @MainActor func mount(_ model: TakesViewModel, record: Bool) async -> (NSWindow, NSHostingView<TakesBoardView>) {
                 let window = NSWindow(
                     contentRect: NSRect(x: 60, y: 60, width: 1100, height: windowHeight),
                     styleMask: [.titled], backing: .buffered, defer: false)
@@ -392,7 +392,7 @@ struct ZZVX1170StraddleProbe {
             let hersRow = control.projection.slots[19].placementID
             for (i, s) in control.projection.slots.enumerated() {
                 rec.slotOfPlacement[s.placementID] = i
-                rec.slotOfVariant[s.variantID] = i
+                if let variant = s.variantID { rec.slotOfVariant[variant] = i }
             }
             rec.herPlacement = hersRow
             let controlPanes = articlePanes(in: hostingA).filter { $0.window === windowA }
