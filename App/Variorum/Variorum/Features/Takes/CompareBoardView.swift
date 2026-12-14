@@ -1080,16 +1080,15 @@ final class CompareViewModel {
         }
     }
 
-    /// R99's door, re-homed from the retired Outline tab (S4-3): mint
-    /// "outline of <title>" — first sentence per block, linked
-    /// block-by-block — and open it as a compare column.
+    /// R99's door (S4-3): mint "outline of <title>" — first sentence per
+    /// block, linked block-by-block — and open it as a compare column.
     ///
-    /// **VX-740 (P-770-1, PROVISIONAL): the outline opens ONCE.** The mint is
-    /// a version peer the moment it commits, so the board's store observation
-    /// can deliver it while this act is still suspended on the mint — and
-    /// `adopt`'s auto-fill then seats it in the empty first slot. That seat
-    /// STANDS; the resume finds the note already open and yields (it used to
-    /// append a second column holding the same note).
+    /// **The outline opens ONCE (VX-740; QUESTIONS #259, P-770-1).** The mint
+    /// is a version peer the moment it commits, so the board's store
+    /// observation can deliver it while this act is still suspended on the
+    /// mint — and `adopt`'s auto-fill then seats it in the empty first slot.
+    /// That seat STANDS; the resume finds the note already open and yields —
+    /// never a second column holding the same note.
     ///
     /// **One press in flight, one outline (VX-789).** The mint runs off the
     /// main actor, so a second press — the header's door or the offer card —

@@ -307,12 +307,11 @@ final class TakesStructureController {
         }
     }
 
-    /// 13b 4C (S4-2d, the lenses half): block drag-reorder on the board —
-    /// ONE post, ONE order, so every column moves together BY CONSTRUCTION
-    /// (columns render `projection.slots` order; no column holds an order
-    /// of its own). An ordinary `reorder` through ops — one op per drop,
-    /// ⌥⌘Z undoes; the drag FACE was the missing piece, never the
-    /// machinery. `before: nil` ⇒ the post's end.
+    /// Block drag-reorder on the board (S4-2d) — ONE post, ONE order, so
+    /// every column moves together BY CONSTRUCTION (columns render
+    /// `projection.slots` order; no column holds an order of its own). An
+    /// ordinary `reorder` through ops — one op per drop, ⌥⌘Z undoes.
+    /// `before: nil` ⇒ the post's end.
     func reorderBlock(_ blockID: String, before targetBlockID: String?) async {
         // A drop that would move nothing makes no op (and no undo entry) —
         // the same answer its landing line is drawn from.
@@ -692,22 +691,22 @@ final class TakesStructureController {
         }
     }
 
-    // MARK: - Take ↔ block structure (13e batch 3 — her A20/A21, AR-1)
+    // MARK: - Take ↔ block structure (AR-1)
 
-    /// **Her A20 on the boards**: the take you're in leaves the fan and
-    /// becomes the block below. Native here (R118 — the take card is exactly
-    /// where you are looking at a take), the ring hands over to the minted
-    /// block's pane the moment its slot arrives (the insert-below handover
-    /// precedent).
+    /// **One take becomes a block, on the boards**: the take you're in leaves
+    /// the fan and becomes the block below. Native here (R118 — the take card
+    /// is exactly where you are looking at a take), the ring hands over to the
+    /// minted block's pane the moment its slot arrives (the insert-below
+    /// handover precedent).
     ///
     /// The target is named explicitly by the card's own door (a right-click
-    /// never moves the keyboard — 13k K6); the routed door falls back to the
-    /// pane you're in, then the shown take of the one block on a one-block
-    /// note (`commandTargetSlot`'s rule).
+    /// never moves the keyboard); the routed door falls back to the pane you're
+    /// in, then the shown take of the one block on a one-block note
+    /// (`commandTargetSlot`'s rule).
     ///
     /// Flushes first and lets the OP validate — the fan arity, the blank
     /// take, the seal and I10 are all decided inside the write, never from
-    /// the frozen projection (13d batch 3's rule for this surface).
+    /// the frozen projection.
     func moveTakeIntoBlockBelow(blockID: String? = nil, variantID: String? = nil) async {
         guard !model.structuralInFlight else {
             model.refuse("Another structural change is still landing.")
@@ -726,7 +725,8 @@ final class TakesStructureController {
                 try ops.takeToBlockBelow(target.blockID, variantID: target.variantID)
             }
             model.choreography.parkFocus(onVariant: result.variant.id)
-            // 18i: a receipt — VX-321: naming the road back in THIS host's words.
+            // A receipt naming the road back in THIS host's words (VX-321),
+            // standing while the moved block does.
             model.setReceipt(TakeStructureCopy.movedNote(model.archivedRoad),
                              whileStanding: [result.block.id])
         } catch {
@@ -734,9 +734,9 @@ final class TakesStructureController {
         }
     }
 
-    /// **Her A21's second half on the boards (the A45 repair)**: every other
-    /// take of the target block becomes its own block below it, in fan order,
-    /// under ONE undo entry. The block keeps showing what it showed.
+    /// **The whole fan becomes blocks, on the boards**: every other take of the
+    /// target block becomes its own block below it, in fan order, under ONE
+    /// undo entry. The block keeps showing what it showed.
     func turnTakesIntoBlocks(blockID: String? = nil) async {
         guard !model.structuralInFlight else {
             model.refuse("Another structural change is still landing.")
@@ -750,16 +750,17 @@ final class TakesStructureController {
         model.structuralInFlight = true
         defer { model.structuralInFlight = false }
         model.clearStatus()
-        // Her hand (R2-1): rows are minted BELOW the target, which a card's
-        // own menu names on any row — above a landed one, the landed row is
-        // pushed down and the kept-alive landing would re-aim; no `parkFocus`
-        // here, so nothing else ends it.
+        // Her hand: rows are minted BELOW the target, which a card's own menu
+        // names on any row — above a landed one, the landed row is pushed down
+        // and the kept-alive landing would re-aim; no `parkFocus` here, so
+        // nothing else ends it.
         model.clearArticleLanding()
         do {
             let result: Operations.TakesToBlocksResult = try await model.session.runner.run { ops in
                 try ops.takesToBlocks(targetID)
             }
-            // 18i: a receipt (it counts what the operation did)
+            // A receipt (it counts what the operation did), standing while a
+            // block it minted does.
             model.setReceipt(TakeStructureCopy.convertedNote(
                 blocks: result.converted.count, skippedBlanks: result.skippedBlankTakes),
                 whileStanding: Set(result.converted.map(\.block.id)))

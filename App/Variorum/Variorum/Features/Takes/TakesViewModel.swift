@@ -99,12 +99,11 @@ final class TakesViewModel {
     /// settle, so a fresh read that STRADDLED a settle is re-signaled
     /// instead of adopted.
     @ObservationIgnored private var storeWriteGeneration = 0
-    /// Whether a projection has ever been adopted — the policy's `loaded`
-    /// input (a first value has no display to protect). Observed: before it
-    /// the board has read nothing of the note, so it says nothing of it — the
-    /// empty-state face waits for it (P-1170-1). It turns
-    /// once, in the same adoption as the first projection, so it costs no
-    /// update of its own.
+    /// Whether a projection has ever been adopted — the policy's `loaded` input
+    /// (a first value has no display to protect). Observed: before it the board
+    /// has read nothing of the note, so it says nothing of it — the empty-state
+    /// face waits for it (P-1170-1). It turns once, in the same adoption as the
+    /// first projection, so it costs no update of its own.
     private(set) var loaded = false
 
     /// **The fan style the board speaks** — the projection's, once it has
@@ -2598,15 +2597,8 @@ final class TakesViewModel {
     }
 
     /// **A RECEIPT — an act LANDED and this says what.** The seam primitive
-    /// the structure controller speaks through (13e round A, A-2).
-    ///
-    /// *(13u2 UNIT E — row 56: it was `setReceipt(_ message: String?)`, a name
-    /// that said nothing about its class while being one of the two doors
-    /// step 2 makes load-bearing. Shipping "these are the only writers" with
-    /// one of them not naming its class would have recorded the defect rather
-    /// than fixed it. Its `nil` case — clear the line before an act — is
-    /// `clearStatus()` below, because "set a receipt to nothing" was never
-    /// what that call meant.)*
+    /// the structure controller speaks through; clearing the line before an
+    /// act is `clearStatus()`, never a receipt of nothing.
     func setReceipt(_ message: String) {
         receiptBlockIDs = []
         receiptBlocksStood = false
@@ -2621,7 +2613,7 @@ final class TakesViewModel {
         statusSlot = .receipt(message)
     }
 
-    /// …and its REFUSAL twin (routed flag 2). A door that ran an operation and
+    /// …and its REFUSAL twin. A door that ran an operation and
     /// was told no says so in a refusal's voice — which is the whole point of
     /// deciding the class where the message is produced.
     func setRefusal(_ message: String) {
@@ -2630,8 +2622,7 @@ final class TakesViewModel {
         statusSlot = .refusal(message)
     }
 
-    /// **Clear the line before an act** — exactly as the pre-move bodies did,
-    /// and said out loud rather than spelled `clearStatus()`.
+    /// **Clear the line before an act.**
     func clearStatus() {
         receiptBlockIDs = []
         receiptBlocksStood = false
