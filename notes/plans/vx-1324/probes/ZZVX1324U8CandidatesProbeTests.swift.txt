@@ -94,8 +94,11 @@ private func u8CandMount<Tag>(_ cand: U8Cand, _ tag: Tag.Type) async throws -> N
         U8Weak.keep("cand.\(cand.rawValue).model", model)
         U8Weak.keep("cand.\(cand.rawValue).structure", structure)
         U8Weak.keep("cand.\(cand.rawValue).session", session)
-        for _ in 0..<4 { await u8Turn(window, hosting) }
-        u8Say("CANDMOUNT[\(cand.rawValue)] key=\(window.isKeyWindow) "
+        // The turns the page is given before the candidate acts: 4 unless VX1324_U8_CANDTURNS says
+        // otherwise (the rig and BookOutlineCostTests give 8) — one variable between a kept page and a freed one.
+        let turns = Int(u8Knob("CANDTURNS") ?? "") ?? 4
+        for _ in 0..<turns { await u8Turn(window, hosting) }
+        u8Say("CANDMOUNT[\(cand.rawValue)] turns=\(turns) key=\(window.isKeyWindow) appActive=\(NSApp.isActive) "
             + "firstResponder=\(window.firstResponder.map { String(describing: type(of: $0)) } ?? "nil")")
         switch cand {
         case .focusClearedWhileKey:
