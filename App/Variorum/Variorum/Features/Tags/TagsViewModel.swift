@@ -129,10 +129,48 @@ final class TagsViewModel {
         await run { ops in try ops.setTagColor(id, color) }
     }
 
-    /// Deletes the tag AND its subtree (the op's contract); the per-tag
-    /// trigger tombstones applications.
-    func deleteTag(_ id: String) async {
-        await run { ops in try ops.deleteTag(id) }
+    /// **What a delete door reads when she presses it** — the tag, its live
+    /// sub-tags and the plan of what the delete would write beside them, in
+    /// one read through the session's reader, off the main thread (P2). The
+    /// pane presents its one confirm from this value and hands the same value
+    /// to `delete(_:)` (notes/plans/vx-1323/design.md D-4). A tag that can no
+    /// longer be read — gone since its row drew — speaks the pane's refusal
+    /// line, and nil presents nothing.
+    func deleteAsk(for id: String) async -> TagDeletion.Ask? {
+        let now = session.now
+        do {
+            let ask = try await session.database.read { db in try TagDeletion.ask(db, tagID: id, now: now) }
+            lastError = nil
+            return ask
+        } catch {
+            lastError = Self.message(error)
+            return nil
+        }
+    }
+
+    /// **The confirm's Delete**: the act is handed the plan the confirm
+    /// showed, never a fresh read; inside its transaction it reads the plan
+    /// again and writes only what is in both. Answers what it did; nil when it
+    /// refused (`lastError` speaks).
+    func delete(_ ask: TagDeletion.Ask) async -> Operations.TagDeletion? {
+        await deleteTag(ask.tagID, removing: ask.plan)
+    }
+
+    /// Deletes the tag AND its subtree (the op's contract; the per-tag
+    /// trigger tombstones applications) and, beside them, what `plan`
+    /// confirmed and the act still finds (nothing, by default).
+    @discardableResult
+    func deleteTag(
+        _ id: String, removing plan: Queries.TagDeletionPlan = .empty
+    ) async -> Operations.TagDeletion? {
+        do {
+            let done = try await session.runner.run { ops in try ops.deleteTag(id, removing: plan) }
+            lastError = nil
+            return done
+        } catch {
+            lastError = Self.message(error)
+            return nil
+        }
     }
 
     // MARK: - VX-889 — Make a Gathering… (the VX-913 run, B2)

@@ -1092,8 +1092,11 @@ struct TagManagerPane: View {
     @State private var newTagSheet = false
     @State private var renameTarget: Tag?
     /// VX-221: the ONE confirm both delete doors open — the act runs only
-    /// from its button (`TagDeletion` names the consequence).
-    @State private var deleteTarget: Tag?
+    /// from its button. It holds what the door read at the press
+    /// (`TagDeletion.Ask`): the confirm draws its words from that value and
+    /// its Delete hands the act that value's plan (notes/plans/vx-1323/design.md
+    /// D-4).
+    @State private var deleteAsk: TagDeletion.Ask?
     @State private var nameField = ""
     /// VX-889: the Make a Gathering sheet's request — the checked paths and
     /// the wing they were checked in, snapshotted at the door's press (the
@@ -1137,6 +1140,13 @@ struct TagManagerPane: View {
             : .refusal(TagManagerCopy.nothingLeftToDelete)
     }
 
+    /// Both delete doors: the ask is read off the main thread and the one
+    /// confirm comes up with it; a tag that cannot be read presents nothing
+    /// (the model's line says why).
+    private func askToDelete(_ tag: Tag) {
+        Task { deleteAsk = await tags.deleteAsk(for: tag.id) }
+    }
+
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             List {
@@ -1162,7 +1172,7 @@ struct TagManagerPane: View {
                         // on every row — quiet, always there; it opens the
                         // same confirm as the context row.
                         Button {
-                            deleteTarget = tag
+                            askToDelete(tag)
                         } label: {
                             Image(systemName: "trash")
                         }
@@ -1185,7 +1195,7 @@ struct TagManagerPane: View {
                         // VX-221: the same act's second door — the same
                         // confirm.
                         Button(CapabilityRegistry.capability(.deleteTag).verb, role: .destructive) {
-                            deleteTarget = tag
+                            askToDelete(tag)
                         }
                     }
                 }
@@ -1290,25 +1300,25 @@ struct TagManagerPane: View {
             }
             Button("Cancel", role: .cancel) {}
         }
-        // The delete act's ONE confirm, for both its doors. The consequence is
-        // the phone's sentence, hoisted (`TagDeletion`): the subtree goes too,
-        // and every note loses those tags. The act is undoable — "Undo Delete
-        // Tag", ⌥⌘Z (VX-247) — so the confirm never says nothing undoes it.
+        // The delete act's ONE confirm, for both its doors, drawn from the ask
+        // the door read (`TagDeletion.consequence(_:)`): the subtree goes too
+        // and every note loses those tags, then what goes with the tag and
+        // whom it stops. The act is undoable — "Undo Delete Tag", ⌥⌘Z — so the
+        // confirm never says nothing undoes it. Delete hands the act the same
+        // ask's plan; Cancel reads and writes nothing.
         .alert(
             TagDeletion.confirmTitle,
             isPresented: Binding(
-                get: { deleteTarget != nil },
-                set: { if !$0 { deleteTarget = nil } }),
-            presenting: deleteTarget
-        ) { tag in
+                get: { deleteAsk != nil },
+                set: { if !$0 { deleteAsk = nil } }),
+            presenting: deleteAsk
+        ) { ask in
             Button(TagDeletion.confirmVerb, role: .destructive) {
-                Task { await tags.deleteTag(tag.id) }
+                Task { _ = await tags.delete(ask) }
             }
             Button("Cancel", role: .cancel) {}
-        } message: { tag in
-            Text(TagDeletion.consequence(
-                name: tag.name,
-                subtreeCount: TagDeletion.subtreeCount(of: tag, in: tags.tags)))
+        } message: { ask in
+            Text(TagDeletion.consequence(ask))
         }
         .sheet(item: $promote) { request in
             PromoteTagsSheet(session: session, request: request)
