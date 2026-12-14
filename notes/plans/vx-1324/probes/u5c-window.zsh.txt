@@ -4,11 +4,14 @@
 # inside a HELD claim only, started in its own session with perl POSIX::setsid and polled for
 # W.<group>.done in calls under three minutes).
 #
-#   usage: u5c-window.zsh <products folder> <evidence folder> untimed|timed
+#   usage: u5c-window.zsh <products folder> <evidence folder> untimed|owed|timed
 #
-# The two groups are placed apart by the stage coordinator: UNTIMED — piece 1's leg with the Debug
-# domain exported around it, the probe, the audit, the held-back listing, the on-purpose red;
-# TIMED — the old and new roads alternating, three launches a side, on a QUIET machine.
+# The groups are placed apart by the stage coordinator: UNTIMED — piece 1's leg with the Debug
+# domain exported around it, the probe, the audit, the held-back listing, the on-purpose red (run
+# once, 01:30–01:37); OWED — the audit again after VX-349's read left the quick-entry bar's frame
+# out, and the on-purpose red; TIMED — the old and new roads alternating, three launches a side,
+# on a QUIET machine. A leg is skipped, and says so, once the clock passes $U5C_CUTOFF (epoch
+# seconds) when that is set.
 #
 # Each leg is one `Tools/hosted-run --targeted` run of prebuilt products (`test-without-building`),
 # its files in <evidence>/<leg>/ (console.log, result.xcresult, meta.txt, result.txt). The Debug
@@ -20,7 +23,7 @@ set -u
 P=$1
 W=$2
 G=$3
-[[ $G == untimed || $G == timed ]] || { print -r -- "group: untimed or timed" >&2; exit 64 }
+[[ $G == untimed || $G == owed || $G == timed ]] || { print -r -- "group: untimed, owed or timed" >&2; exit 64 }
 X=$(print -r -- $P/Build/Products/*.xctestrun(N))
 [[ -f $X ]] || { print -r -- "no xctestrun under $P" >&2; exit 64 }
 mkdir -p $W
@@ -53,6 +56,10 @@ leg() {   # leg <name> <expect-at-least> [KNOB=… …] -- <TYPE names…>
   shift
   local only=()
   for t in "$@"; do only+=(-only-testing:VariorumTests/$t); done
+  if (( $(date +%s) >= ${U5C_CUTOFF:-9999999999} )); then
+    print -r -- "LEG $name · SKIPPED (the cutoff: no new leg) · $(date '+%H:%M:%S')" >> $W/W.progress
+    return
+  fi
   print -r -- "LEG $name · $# names · expect $expect · knobs ${knobs[*]:-none} · start $(date '+%H:%M:%S') · $(uptime)" >> $W/W.progress
   env $knobs $R --targeted --evidence $W/$name --expect-at-least $expect --note "vx-1324 u5c $name" \
     -- xcodebuild test-without-building -xctestrun $X -destination 'platform=macOS' "${only[@]}"
@@ -69,6 +76,9 @@ if [[ $G == untimed ]]; then
   leg LATE 12 TEST_RUNNER_VARIORUM_LIBRARY_WAIT_LISTING_HOLD=1800 -- $rowA
   leg NEVER 12 TEST_RUNNER_VARIORUM_LIBRARY_WAIT_LISTING_HOLD=never -- $rowA
   domain P3
+elif [[ $G == owed ]]; then
+  leg AUDIT 12 TEST_RUNNER_VARIORUM_LIBRARY_WAIT_AUDIT=1 -- $rowA
+  leg NEVER 12 TEST_RUNNER_VARIORUM_LIBRARY_WAIT_LISTING_HOLD=never -- $rowA
 else
   for n in 1 2 3; do
     leg B$n 17 $before -- $rowA $rowB
