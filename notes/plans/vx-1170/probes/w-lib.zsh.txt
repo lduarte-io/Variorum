@@ -72,3 +72,19 @@ wk_seq() {
 wk_frames() { mkdir -p $WS/$1; ffmpeg -loglevel error -i $WS/$1.mov -vf fps=${2:-20} $WS/$1/f%03d.png && ls $WS/$1 | wc -l }
 # The app log between two marks (by wall time): landing stories, view-update warnings, the pane trace.
 wk_slice() { python3 -I $WB/w-slice.py $WS/marks.log $WS/app-$1.log "$2" "$3" }
+# A drag in stages (one cliclick CALL per stage — moves inside one call reach the drag session reliably; the first
+# stage carries the mouse-down): wk_dragstart → wk_dragto (repeat) → wk_dragend. Guard once at the start.
+wk_dragstart() {
+  local pid=$(wk_pid)
+  $KIT/guard.sh --author || return $?
+  osascript -e "tell application \"System Events\" to set frontmost of (first application process whose unix id is $pid) to true" >/dev/null
+  sleep 0.4; $KIT/guard.sh $pid || return $?
+  wk_mark "drag start $1 → $2"
+  local fx=${1%,*} fy=${1#*,} tx=${2%,*} ty=${2#*,}
+  cliclick dd:$1 w:300 dm:$((fx+3)),$((fy+2)) w:40 dm:$((fx+9)),$((fy+5)) w:40 dm:$((fx+24)),$((fy+12)) w:40 \
+    dm:$(( (fx+tx)/2 )),$(( (fy+ty)/2 )) w:40 dm:$((tx-6)),$((ty-2)) w:40 dm:$2
+  sleep 0.7; [[ -n $3 ]] && wk_cap $3 >/dev/null; return 0
+}
+wk_dragto() { cliclick dm:$1 w:40 dm:$2; sleep 0.7; wk_mark "drag over $2"; [[ -n $3 ]] && wk_cap $3 >/dev/null; return 0 }
+wk_dragend() { cliclick du:$1; wk_mark "drag end $1"; sleep ${2:-0.8}; [[ -n $3 ]] && wk_cap $3 >/dev/null; return 0 }
+wk_layers() { $WB/w-wins $(wk_pid) | awk '$2!=0 {print "layer", $2, $5"x"$6}' }
