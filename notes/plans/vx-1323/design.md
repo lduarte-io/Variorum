@@ -1,0 +1,138 @@
+# VX-1323 — the tag-delete build: the design
+
+**What this is.** The architect's design for the run, written before any code and read by every implementer and reviewer of it. Her rulings are `notes/plans/vx-1186/design-sitting.md` (R-1186-1, -4, -5, -6, -7, -8, and her two confirmations after round 2); nothing here re-asks them. What happens today, thing by thing, is `notes/plans/vx-1278/memo-tag-delete.md` with its trace table in `notes/plans/vx-1278/record.md`. How a tag that sync retired is told from one she deleted is the tag fold's record (`notes/plans/vx-1186-execution-plan.md`, FOR A LATER READER, "FOR VX-1323").
+
+Everything below marked PROVISIONAL is built as written and listed for her in the plan's section 9. A sentence the app says is always PROVISIONAL here (her kickoff): the table in section 11 of this file is the one list, kept current by every batch that adds or changes a sentence.
+
+## 1. The rule under all of it (hers)
+
+The app never edits the inside of a rule and never widens one. Her own delete removes a whole lane or a whole gathering whose rule can never match again, and an entry of a book's "notes written here are tagged" list, and only on the device that deletes. A leftover can still arrive by sync or from an older build, and it must read honestly.
+
+Three consequences the build holds to:
+
+- **No write of this run changes a term inside a stored rule.** A rule is removed whole (a lane leaves its gathering's list; a gathering goes to the Trash) or left byte for byte.
+- **Nothing is set off by a row arriving.** No `Sync/` line changes, no apply-time hook, no launch pass. A tag's deletion that arrives by sync removes nothing here. The rows her delete writes (a gathering's tombstone, a `lanes` value, a tagging list, a group-by) travel as ordinary row changes.
+- **A deleted tag is told from a retired one by the pointer.** `folded_into IS NOT NULL` is sync's retirement and reads as its survivor everywhere (`Queries.resolveTag`); `deleted_at IS NOT NULL AND folded_into IS NULL` is a delete.
+
+## 2. D-1 — "can never match again" (pure, `Domain/RuleGrammar`)
+
+One pure function, the only home of the question:
+
+`RuleGrammar.canNeverMatch(_ term: RuleTerm, isDead: (String) -> Bool) -> Bool`
+
+It answers true exactly when the rule is false for every note once each dead tag term is read as matching no note, with every other term free: a live tag, the star and a legacy term may each be true or false, independently.
+
+- Fold the constants first (a dead tag is false; `and` with a false is false; `or` of all false is false; `not` flips). A constant answer is final.
+- Where a residue is left, decide it exactly by trying every assignment of its distinct free terms, while there are at most twelve of them. Past twelve it answers false: the rule is kept.
+- The dead term `""` is dead. A tag id is dead when its fold class does not resolve live; the caller resolves first (`Queries.resolveTag`), so a term naming a retired copy is as live as its survivor.
+
+It is sound in the one direction that matters: it never calls dead a rule that some note could match, because free terms are treated as independent and subtree matching can only make fewer assignments possible, never more. Its table, from the sitting: `walk` dead; `garden and walk` dead; `garden or walk` kept; `garden and not walk` kept; `not walk` kept (it matches every note).
+
+A rule that is NULL or malformed is never "can never match" for this build: it names no tag, and nothing here touches it.
+
+**The honest twin, same file:** `RuleGrammar.collects(_ term: RuleTerm?, isDead:) -> Bool` is true when an applying act can still bring a note in: the rule names a live tag or the star (`hearsApplyingActs` with dead ids left out), and it is not `canNeverMatch`. The bind and spawn doors' "keeps collecting" promise and the AI door's `collecting` fact read this one predicate (VX-1295). `hearsApplyingActs` keeps its meaning for intake's own callers; its doc comment is corrected in place.
+
+## 3. D-2 — what names a tag (one read, three users)
+
+`Queries.tagReferences(db, tagIDs:)`: every reading of the tags' wing (read as surfaces read a wing: a dangling wing is Home's) that holds, in its collecting rule (`query_spec`), a lane's rule (`lanes`), its tagging list (`auto_tag_ids`) or its stored group-by (`grouping_tag_id`), an id whose fold class root is one of the given tags. A stored id is always read through its fold class, so a reference to a retired copy is a reference to its survivor.
+
+It covers every reading that is live (finished, sealed and archived included) and every reading in the Trash that could still come back (the Trash listing's own predicate, `Queries.isTrashRow(book:)`). Each answer says which reading, its name and kind, where it stands (live, archived, in the Trash) and which of the four places name the tag, a lane by its index and heading.
+
+Cost is the wing's readings and the tags their rules name: author-scale metadata, never the corpus.
+
+Its three users: the sweep's rule (D-6), the delete's plan (D-3), and later the view of everything that references a tag (VX-1322), which this run does not build and must not make harder: the read is one home, returns facts and no sentences.
+
+## 4. D-3 — what her delete removes
+
+Read while the tag is still live, as `Queries.tagDeletionPlan(db, tagID:)`, from D-2's references and D-1's rule, with "dead" meaning already dead or in the subtree being deleted:
+
+| What names a tag of the subtree | What the delete does |
+|---|---|
+| A live gathering (archived included) whose rule can never match again | It goes to the Trash on the delete's own stamp. Quicknotes is such a gathering and gets nothing special. |
+| A lane, in a gathering that stays, whose own rule can never match again | The lane is removed from the gathering's lanes value, the other lanes in their order. |
+| A reading's "notes written here are tagged" list | The entry is removed; the rest of the list stays in its order. |
+| A reading's stored group-by | It is cleared. |
+| A live book whose collecting rule can never match again | Nothing is written. The book is named in the confirm (R-1186-4). |
+| A rule or a lane that still works | Nothing is written. It shows the deleted tag's name (section 8). |
+| Anything in the Trash | Nothing is written. |
+
+Readings are judged one by one: a lane is judged by its own rule, never the gathering's and its own together; a gathering that goes keeps its lanes value untouched on its row, so Put back returns it whole.
+
+**PROVISIONAL P-1323-D1 — an archived gathering goes like a live one.** Its rule can never match again and it would unarchive into the same empty page. The confirm marks it "(archived)"; Put back returns it archived. The alternative: leave an archived gathering alone, as a leftover that says why.
+
+**PROVISIONAL P-1323-D2 — a lane or gathering that was already dead goes too, when it names the tag she is deleting.** A lane "walk and hike" whose hike was deleted earlier names walk and can never match once walk is gone. The alternative: remove only what could still match before this delete.
+
+## 5. D-4 — the act never removes more than the confirm listed
+
+The door reads the plan, shows it, and hands it back with the delete. Inside the one transaction the operation reads the plan again and acts on what is in BOTH: a gathering by its id; a lane by its gathering and its exact stored value (name and rule); a tagging-list entry and a group-by by their reading. Something that became dead after the confirm was drawn (a lane that arrived by sync a moment ago) is not removed: it stays as a leftover and reads honestly. Something the confirm listed that is no longer there is skipped. This is the unused sweep's rule (`deleteUnusedTags`: confirmed and still qualifying, decided inside the write) carried to the single delete.
+
+The subtree itself keeps today's rule: every live tag under the tag's path when the write runs.
+
+The carrier's exact shape is the implementer's to propose before it is built (the reserved fork); the rule above is fixed.
+
+**One stamp.** The tags, their applications (the cascade trigger) and every gathering the act sends to the Trash share the delete's one stamp. This is what keeps a later Put back (VX-238) possible at no cost: the store itself records which gatherings went with which tag.
+
+**Stamps and receipts.** The removals are identity-level writes on reading rows: no touch, no churn. The delete answers what it actually did, so a door can say it.
+
+## 6. D-5 — one undo, everything back (R-1186-1)
+
+The entry stays "Delete Tag" (and "Delete Unused Tags" for the sweep, whose parts beside the tags are empty by D-6). Its inverse runs in ONE transaction, all or nothing:
+
+1. **The tags and their applications**, as today (`revertTagDeletion`): rows still dead on the act's stamp, parents first, paths rebuilt, onto live notes and blocks only. Two additions the fold asks for: a row that now carries `folded_into` is not revived (sync retired it since; it lives on as its survivor), and a revived child whose stored parent is a retired copy takes its parent through the resolver. A live tag holding the same path still refuses the whole undo (`duplicateTagPath`) and keeps the entry.
+2. **Each gathering the act sent to the Trash** that is still dead on the act's stamp comes back through `restoreReading`'s own body, with no catch-up and nothing rung. One put back by hand, or gone for good, is left alone.
+3. **Each lanes value, tagging list and group-by** the act changed is put back only while the stored value still reads exactly as the act left it. Changed since, by her or by sync, it is left alone: her newer edit stands.
+
+It answers what it revived; nothing revived is the quiet answer that retires the entry. The redo is the delete again over exactly what the undo brought back, on a fresh stamp, through the same body with the undo's own parts as its confirmed set, so a redo never removes something the undo did not return.
+
+No part of this is kept after the session. A later Put back (VX-238) returns the tag and its place on notes, and finds the gatherings by the shared stamp; removed lanes do not come back with it, which her option for R-1186-3 already says.
+
+## 7. D-6 — "unused" (R-1186-5, VX-1277)
+
+A tag is unused when nothing wears it (today's one brain, `Queries.tagSubtreeIsWorn`, a wearer in the Trash that could come back counting) AND nothing names it: D-2's read finds no reference to the tag or to any tag under it. Both halves are subtree-honest, so "unused" stays closed downward and the listing's one-question-per-subtree shape holds.
+
+`Queries.unusedTags` lists by that rule; `deleteUnusedTags` re-checks both halves inside its write; the listing's observed region grows by the reading columns the new half reads. The sweep sheet's "Also named by the lane …" lines (VX-1157) and their read (`Queries.laneTagUses`, `TagManagerCopy.laneLines`) retire whole, since such a tag is never offered; their vocabulary is grepped out of the comments in the same batch.
+
+The AI door's `tag_unused_in_reach` (on `remove_tag`) keeps its meaning: no note in the client's reach wears the tag. It is a fact about wearers the client can read, and adding "nothing names it" would make the answer depend on readings the client may not reach (MCPSpec, R-825).
+
+## 8. D-7 — the leftover reads honestly (VX-1327, VX-1294, VX-1295)
+
+**The name it had.** One read answers, for a stored tag id: live (its path, through folds), deleted (the path the dead row still holds) or unknown (no row here, or the dead term `""`). Every face that draws a rule's term, a lane's heading, a tagging list or an Arrivals reason takes its words from it: a deleted tag reads "#walk (deleted)"; an unknown one keeps "(deleted tag)". The batch that builds the faces writes the sweep table: every site of "(deleted tag)" and every site that leaves a dead tag out, each FIXED with a named pin or SAFE with its reason.
+
+**The places that say why, each with its own way out:**
+
+| Leftover | Where it says so | Its own way out |
+|---|---|---|
+| A gathering whose rule can never match | its own page, in the empty state's place | Delete Gathering…, the existing door, drawn there |
+| A lane whose rule can never match | under its heading on the page, and on its row in the gathering's settings | Remove Lane, the existing act |
+| A book whose collecting rule can never match | its settings' Collecting section | none needed: Edit… is already there, and the book keeps every note |
+| A tagging-list entry for a deleted tag | the rule editor's outflow row | its own remove |
+
+**PROVISIONAL P-1323-D3 — the rule editor's Save keeps a deleted tagging-list entry she did not remove.** Today any Save of that sheet drops it silently. The alternative: keep today's drop.
+
+**Corrected sentences (R-1186-4, R-1186-6):** binding or spawning a book from a rule that cannot collect no longer promises that new matches keep joining (the doors read `collects`); the collect door's refusal no longer says "recreate it (Settings → Tags) first".
+
+**VX-1294 — PROVISIONAL P-1323-D4.** Binding a gathering whose unnamed one-tag lane has lost its tag names the chapter by the name the tag had, plain ("walk"). The alternatives: no chapter for a lane that can never hold a note; "Lane N".
+
+**The phone** has no rule editor and no lanes settings. It gets the name read wherever it already lists a rule's tags, and the gathering page's sentence; its existing Delete Gathering door is the way out. What it still lacks is the MOBILE PARITY line's.
+
+## 9. D-8 — the AI door (MCPSpec read in full before this section was written)
+
+- **No AI road deletes a tag (R-1186-8).** MCPSpec gains the line beside "Private, Seal and Own stay hers alone", and AppSpec §12's always-loaded MCP rules its twin. A pin walks the door's tool sources and fails if any names `deleteTag` or `deleteUnusedTags`.
+- **A deleted tag's term, read.** Today a dead term reads `{"tag": null}`. **PROVISIONAL P-1323-D5:** it reads as one key, `{"deleted_tag": {"id": "…", "name": "walk"}}` (`name` null when unknown), on every read that returns a rule or a lane's rule. A lane's `heading` follows section 8. The name is a fact of the readable rule itself, so the answer stays a pure function of what the client can reach.
+- **A deleted tag's term, sent back. PROVISIONAL P-1323-D6:** `set_book_rule` and `set_gathering_lanes` take a `deleted_tag` term back only when its id is one the reading's stored rule, or stored lanes, holds at that moment, and store it as it was; any other id refuses in words. So a client can change the rule around a leftover without losing it, and can never introduce a dead term or bring one back to life. The alternative: keep refusing, so a client edits such a rule only by leaving the dead term out.
+- **`collecting`** reads `RuleGrammar.collects` beside its standing conditions (VX-1295).
+- **A new tag is new (R-1186-6).** Every find-or-make-by-name road keeps today's behaviour; nothing in the door changes.
+- **What a client is told about deleting.** `remove_tag`'s description, where the unused fact lives, says the deletion is the author's alone and can remove lanes and gatherings that depend on the tag. `MCPSession.instructions` changes only if the sentence fits its pinned cap. Both wordings are PROVISIONAL.
+
+## 10. What is recorded, not built
+
+- **Her delete losing to a fold (the fold's W5).** Where a device deletes a tag while sync retires that same row into a survivor, the tag lives on as its survivor and what the delete removed beside it was removed for a tag that still stands: a gathering in the Trash for thirty days, a lane gone. No `Sync/` line is this run's, so this is ticketed at the close and listed for her.
+- **A lanes value is one synced value, the later edit winning whole.** A lane edit made on another device at about the same time can lose to the removal, or the removal to it. Either way the result reads honestly.
+- **An older build, or the phone before its next install, deletes the old way** and leaves leftovers, which every new build shows honestly.
+
+## 11. The sentences (every one PROVISIONAL; the one list for her)
+
+Kept current by each batch: the sentence as built, and its place. Empty until batch 3 lands the first.
+
+| # | Place | The sentence as built | Batch |
+|---|---|---|---|
