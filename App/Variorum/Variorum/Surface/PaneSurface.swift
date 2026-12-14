@@ -303,71 +303,96 @@ final class PanePublisher {
 
 // MARK: - The remembered height
 
-/// **The last REAL height a pane measured for a take** — what a RE-MADE pane
-/// of the same take, composition role, text and type publishes while it has
-/// no width yet (`Coordinator.publishRememberedHeight`). A pane measures
-/// nothing before width (the no-wrap value a zero frame gives is no height at
-/// all), but a lazy column lays out a row it has made and not yet placed only
-/// when that row's pane changes state, and the Takes article's restore re-aims
-/// only at rows that have reported a frame: a remount's restore target whose
-/// pane published nothing before width was never laid out and never reported
+/// **The last REAL height measured for a pane identity** — what a RE-MADE
+/// pane of the same take, composition role and type publishes while it has no
+/// width yet, when it holds the text that height was measured for
+/// (`Coordinator.publishRememberedHeight`). A pane measures nothing before
+/// width (the no-wrap value a zero frame gives is no height at all), but a
+/// lazy column lays out a row it has made and not yet placed only when that
+/// row's pane changes state, and the Takes article's restore re-aims only at
+/// rows that have reported a frame: a remount's restore target whose pane
+/// published nothing before width was never laid out and never reported
 /// (`notes/plans/vx-1170/unit-4-pane-guard.md`, THE TRACE). A first-ever
 /// mount has nothing remembered and publishes nothing before width.
 ///
-/// Written only where a measure at a real width already happens (the
-/// publisher's `measure`), so every entry is a real measurement. Keyed by the
-/// take, the role, the text's length and digest (never the text itself) and
-/// the type it was set in; the width it was measured at rides with it, and
-/// the install presumes that width — the width hook's first measure always
-/// runs and replaces the published value, so a presumption that was wrong
-/// lives until the pane's first layout at width. Bounded: the oldest entry
-/// leaves when the store is full, so its cost is the panes seen, capped.
+/// ONE entry per pane identity — the take, the role and the type it is set
+/// in — holding the height, the width it was measured at and the text it was
+/// measured for (its UTF-16 length and a digest, never the text itself).
+/// Recall is gated on that text, and presumes that width: the width hook's
+/// first measure always runs and replaces the published value, so a
+/// presumption that was wrong lives until the pane's first layout at width.
+/// Every entry is a real measurement at a real width: a READ pane writes at
+/// its measures; a LIVE pane, whose text moves with every key, writes once,
+/// when it goes away, from its last such measure — so typing writes nothing
+/// here. A write to an identity replaces its entry and makes it the newest.
+/// Bounded: past `capacity` identities the one written longest ago leaves, so
+/// the cost is one entry per pane identity seen, capped.
 @MainActor
 enum PaneHeightMemory {
-    struct Key: Hashable {
+    /// What a pane is, to the memory.
+    struct Identity: Hashable {
         let take: String
         let role: String
+        let type: String
+    }
+
+    /// The text a height was measured for.
+    struct MeasuredText: Equatable {
         let length: Int
         let digest: Int
-        let type: String
+
+        init(_ text: String) {
+            var hasher = Hasher()
+            hasher.combine(text)
+            length = text.utf16.count
+            digest = hasher.finalize()
+        }
     }
 
     struct Entry: Equatable {
         let width: CGFloat
         let height: CGFloat
+        let text: MeasuredText
     }
 
     static let capacity = 512
-    private static var entries: [Key: Entry] = [:]
-    private static var order: [Key] = []
+    /// Each identity's entry, with the write that made it the newest.
+    private static var entries: [Identity: (entry: Entry, write: UInt64)] = [:]
+    private static var writes: UInt64 = 0
 
     /// nil for a pane bound to no take — nothing to remember it by.
-    static func key(take: String?, role: String, text: String, in view: NSTextView) -> Key? {
+    static func identity(take: String?, role: String, in view: NSTextView) -> Identity? {
         guard let take else { return nil }
-        var hasher = Hasher()
-        hasher.combine(text)
         let style = view.defaultParagraphStyle
         let type = "\(view.font?.fontName ?? "-") \(view.font?.pointSize ?? 0) "
             + "\(style?.paragraphSpacing ?? 0) \(style?.lineSpacing ?? 0)"
-        return Key(take: take, role: role, length: (text as NSString).length,
-                   digest: hasher.finalize(), type: type)
+        return Identity(take: take, role: role, type: type)
     }
 
-    static func remember(_ entry: Entry, for key: Key) {
-        if entries.updateValue(entry, forKey: key) == nil {
-            order.append(key)
-            if order.count > capacity { entries[order.removeFirst()] = nil }
-        }
+    static func remember(_ entry: Entry, for identity: Identity) {
+        writes += 1
+        entries[identity] = (entry, writes)
+        guard entries.count > capacity,
+              let oldest = entries.min(by: { $0.value.write < $1.value.write })?.key
+        else { return }
+        entries[oldest] = nil
     }
 
-    static func recall(_ key: Key) -> Entry? { entries[key] }
+    /// The identity's entry, only when it was measured for `text` — the
+    /// digest is taken only when an entry of the same length is there.
+    static func recall(_ identity: Identity, text: String) -> Entry? {
+        guard let entry = entries[identity]?.entry,
+              entry.text.length == text.utf16.count,
+              entry.text == MeasuredText(text) else { return nil }
+        return entry
+    }
 
     #if DEBUG
     /// The test host's per-test reset (`LeftWindowsLetGo`): test worlds mint
     /// the same take ids, where the app's are random.
     static func forgetAll() {
         entries = [:]
-        order = []
+        writes = 0
     }
     #endif
 }
@@ -1544,8 +1569,7 @@ private struct PaneSurfaceRepresentable: NSViewRepresentable {
         context.coordinator.adoptCaretToEndBaseline(caretToEndToken)
         context.coordinator.role = role
         context.coordinator.remeasure()
-        context.coordinator.publishRememberedHeight(
-            PaneHeightMemory.key(take: variantID, role: role, text: text, in: view))
+        context.coordinator.publishRememberedHeight(for: text)
         return view
     }
 
@@ -1766,9 +1790,14 @@ private struct PaneSurfaceRepresentable: NSViewRepresentable {
         var caretOnGoingLive: PaneCaretLanding = .leave
         /// QoL batch 2 (L3/L4): the composer's measured-height sink.
         var onMeasuredHeight: ((CGFloat) -> Void)?
-        /// The host's role for this pane — part of what its measured heights
-        /// are remembered by (`PaneHeightMemory`). Refreshed on every render.
+        /// The host's role for this pane — part of its identity to the height
+        /// memory (`PaneHeightMemory`). Refreshed on every render.
         var role = "pane"
+        /// A LIVE pane's last measure at a real width, for the height memory,
+        /// which it is written to once, at `uninstall`: a live pane's text
+        /// moves with every key, so nothing is written as she types. The
+        /// length is the text that measure was of.
+        private var lastLiveMeasure: (width: CGFloat, height: CGFloat, length: Int)?
         private weak var view: PaneTextView?
         /// The ONE publish door (round-3 MINOR-D/E/F). Nothing in this
         /// coordinator writes SwiftUI state except through it.
@@ -2135,7 +2164,7 @@ private struct PaneSurfaceRepresentable: NSViewRepresentable {
                     // publisher's stop). `notes/plans/vx-1170/design-vx-788.md`
                     guard view.bounds.width > 0 else { return nil }
                     let height = max(PaneMeasurement.height(of: view), 24)
-                    self?.rememberMeasuredHeight(height, of: view)
+                    self?.noteRealMeasure(height, of: view)
                     return height
                 },
                 renderedHeight: { [weak view] in view?.bounds.height },
@@ -2192,12 +2221,37 @@ private struct PaneSurfaceRepresentable: NSViewRepresentable {
             #endif
         }
 
-        /// A measure at a real width is remembered for the next pane made for
-        /// the same take, role, text and type (`PaneHeightMemory`).
-        private func rememberMeasuredHeight(_ height: CGFloat, of view: PaneTextView) {
-            guard let key = PaneHeightMemory.key(
-                take: boundVariantID, role: role, text: view.string, in: view) else { return }
-            PaneHeightMemory.remember(.init(width: view.bounds.width, height: height), for: key)
+        /// A measure at a real width feeds the height memory for the next pane
+        /// made with this one's identity (`PaneHeightMemory`): a READ pane's is
+        /// written now, with the text it measured; a LIVE pane's is kept, and
+        /// written once, when the pane goes away.
+        private func noteRealMeasure(_ height: CGFloat, of view: PaneTextView) {
+            let width = view.bounds.width
+            if view.isEditable {
+                lastLiveMeasure = (width, height, view.textStorage?.length ?? 0)
+                return
+            }
+            lastLiveMeasure = nil
+            remember(height, width: width, text: view.string, of: view)
+        }
+
+        /// The kept live measure, written when the pane goes away with the text
+        /// the pane holds then — and only when that text is the length the
+        /// measure was of: a text that changed after its last measure (an edit
+        /// made while the pane had no width measures nothing) is not paired
+        /// with a height it was never measured at.
+        private func rememberLastLiveMeasure(of view: PaneTextView) {
+            guard let kept = lastLiveMeasure else { return }
+            lastLiveMeasure = nil
+            guard (view.textStorage?.length ?? 0) == kept.length else { return }
+            remember(kept.height, width: kept.width, text: view.string, of: view)
+        }
+
+        private func remember(_ height: CGFloat, width: CGFloat, text: String, of view: PaneTextView) {
+            guard let identity = PaneHeightMemory.identity(
+                take: boundVariantID, role: role, in: view) else { return }
+            PaneHeightMemory.remember(
+                .init(width: width, height: height, text: .init(text)), for: identity)
         }
 
         /// TK(macOS 27.0.1; pin: TakesArticleScrollTests.aShortRowStraddlingTheFoldComesBackAboveIt)
@@ -2209,10 +2263,14 @@ private struct PaneSurfaceRepresentable: NSViewRepresentable {
         /// first aim at a row not yet realized can leave the row wholly above
         /// the fold, re-aims only at rows that have reported. With nothing
         /// published before width the row was never laid out, never reported,
-        /// and the page stayed where her row could not be seen. A pane whose
-        /// width arrived first publishes nothing here: its own measure stands.
-        func publishRememberedHeight(_ key: PaneHeightMemory.Key?) {
-            guard let key, let height = PaneHeightMemory.recall(key)?.height else { return }
+        /// and the page stayed where her row could not be seen. Only a height
+        /// measured for the text the pane is made with is published. A pane
+        /// whose width arrived first publishes nothing here: its own measure
+        /// stands.
+        func publishRememberedHeight(for text: String) {
+            guard let view,
+                  let identity = PaneHeightMemory.identity(take: boundVariantID, role: role, in: view),
+                  let height = PaneHeightMemory.recall(identity, text: text)?.height else { return }
             DispatchQueue.main.async { [weak self] in
                 guard let self, let view = self.view, view.bounds.width <= 0 else { return }
                 self.publisher?.publishRemembered(height)
@@ -2228,6 +2286,7 @@ private struct PaneSurfaceRepresentable: NSViewRepresentable {
         }
 
         func uninstall() {
+            if let view { rememberLastLiveMeasure(of: view) }
             #if DEBUG
             if let view { PaneCommitTrace.unregister(view) }
             #endif
