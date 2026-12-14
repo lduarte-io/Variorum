@@ -10,7 +10,8 @@ import Testing
 //
 // - the SOURCE: no code line of the door (`Sources/VariorumMCP`) or of its
 //   operations (`Sources/VariorumCore/Operations/Operations+MCP*.swift`) names
-//   the two acts that delete a tag, `deleteTag` and `deleteUnusedTags`;
+//   what deletes a tag: `deleteTag`, `deleteUnusedTags`, their one body
+//   `writeTagDeletion`, and `moveWingContents`;
 // - the CATALOG: no declared tool's name pairs a delete with a tag, and every
 //   sentence a tool's description or input schema says about deleting a tag
 //   says it is the author's.
@@ -35,8 +36,10 @@ private func strings(in json: Any) -> [String] {
 
 @Suite("VX-1328 — no AI road deletes a tag")
 struct MCPTagDeletionHersAloneTests {
-    /// The acts that delete a tag (`Operations+Tag.swift`).
-    static let deletingActs = ["deleteTag", "deleteUnusedTags"]
+    /// What deletes a tag: the two acts and the delete's one body
+    /// (`Operations+Tag.swift`), and Move Everything, which retires a wing's
+    /// whole vocabulary (`Operations+WingBookMove.swift`; hers by MCPSpec).
+    static let deletingActs = ["deleteTag", "deleteUnusedTags", "writeTagDeletion", "moveWingContents"]
 
     /// The door's sources and its operations' files.
     static func doorSources() throws -> [URL] {

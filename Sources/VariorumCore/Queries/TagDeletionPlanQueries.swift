@@ -81,8 +81,8 @@ extension Queries {
         public var taggingListEntries: [Entry]
         /// Stored group-bys to clear.
         public var groupBys: [Entry]
-        /// Books whose collecting rule can never match again: named, never
-        /// written.
+        /// Books whose collecting rule this delete leaves unable to match
+        /// again (it could match before): named, never written.
         public var stoppingBooks: [ReadingFacts]
 
         public init(
@@ -151,6 +151,9 @@ extension Queries {
             guard let root = resolution[id]?.liveRootID else { return true }
             return dying.contains(root)
         }
+        // Dead before this delete: a book whose rule already could never
+        // match is not stopped by it, so the confirm does not name it.
+        let wasDead: (String) -> Bool = { resolution[$0]?.liveRootID == nil }
 
         var plan = TagDeletionPlan()
         for reference in references {
@@ -162,7 +165,7 @@ extension Queries {
                     plan.gatheringsToTrash.append(facts)
                     continue
                 }
-                plan.stoppingBooks.append(facts)
+                if !RuleGrammar.canNeverMatch(rule, isDead: wasDead) { plan.stoppingBooks.append(facts) }
             }
             for lane in reference.lanes where RuleGrammar.canNeverMatch(lane.lane.rule, isDead: isDead) {
                 plan.lanes.append(.init(gathering: facts, index: lane.index, heading: lane.heading, lane: lane.lane))

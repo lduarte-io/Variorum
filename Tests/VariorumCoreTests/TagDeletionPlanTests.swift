@@ -221,6 +221,29 @@ struct TagDeletionPlanTests {
         }
     }
 
+    /// A book whose rule had ALREADY stopped (an earlier delete took its
+    /// other tag) is not named as stopping now: this delete changes nothing
+    /// for it. A book this delete stops is named; its tagging-list entry is
+    /// planned either way (P-1323-L1-2).
+    @Test func aBookThatHadAlreadyStoppedIsNotNamedAgain() throws {
+        try withOperations { ops, db in
+            let walk = try ops.createTag(name: "walk")
+            let hike = try ops.createTag(name: "hike")
+            let stopped = try ops.createReading(
+                name: "stopped already", kind: .book, querySpec: Self.spec(.and([.tag(walk.id), .tag(hike.id)])))
+            try db.write {
+                try $0.execute(sql: "UPDATE reading SET auto_tag_ids = ? WHERE id = ?",
+                               arguments: [Reading.encodeOutflow([walk.id]), stopped.id])
+            }
+            let stopsNow = try ops.createReading(
+                name: "walk book", kind: .book, querySpec: Self.spec(.tag(walk.id)))
+            try ops.deleteTag(hike.id, removing: .empty)
+            #expect(try Self.plan(db, walk.id) == Plan(
+                taggingListEntries: [.init(reading: Self.facts(stopped), tagID: walk.id)],
+                stoppingBooks: [Self.facts(stopsNow)]))
+        }
+    }
+
     /// A rule naming a copy a sync fold retired, whose survivor is in the
     /// subtree, counts as naming the survivor; the tagging list names the
     /// survivor once.
