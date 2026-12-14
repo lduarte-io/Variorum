@@ -269,18 +269,23 @@ nonisolated func u8MakeSampler() -> DispatchSourceTimer {
 
 // MARK: - Turns, the HOLD
 
+/// One run-loop pass, from synchronous code: `RunLoop.run(until:)` is unavailable from async contexts.
+@MainActor func u8Pump(_ seconds: TimeInterval = 0.02) {
+    RunLoop.main.run(until: Date().addingTimeInterval(seconds))
+}
+
 @MainActor func u8Turn(_ window: NSWindow, _ view: NSView) async {
     view.layoutSubtreeIfNeeded()
     window.layoutIfNeeded()
     window.displayIfNeeded()
-    RunLoop.main.run(until: Date().addingTimeInterval(0.02))
+    u8Pump()
     await Task.yield()
     try? await Task.sleep(for: .milliseconds(10))
 }
 
 @MainActor func u8Turns(_ n: Int) async {
     for _ in 0..<n {
-        RunLoop.main.run(until: Date().addingTimeInterval(0.02))
+        u8Pump()
         await Task.yield()
         try? await Task.sleep(for: .milliseconds(10))
     }
