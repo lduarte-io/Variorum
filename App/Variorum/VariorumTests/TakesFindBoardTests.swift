@@ -1183,7 +1183,8 @@ struct TakesFindBoardTests {
     }
 
     /// Block 1's take live and holding the keyboard on a mounted board, its
-    /// caret at its start — the staging the hold's chord and paste pins use.
+    /// caret at its start — the staging of the kept-key pins below (the chord
+    /// and paste pins stage the same by hand).
     private func mountWithBlockOneLive(
         _ session: AppSession, _ fixture: Fixture, _ db: AppDatabase,
         _ mount: @MainActor (TakesViewModel) async -> (NSWindow, NSHostingView<TakesBoardView>)
