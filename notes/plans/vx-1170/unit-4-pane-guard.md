@@ -88,9 +88,9 @@ The pin alone, outside its suite, is red on FIX and green on PRE (new — F-1170
 
 | # | Product | Folder | App code | Named revert in the working tree (applied after everything is committed; restored at once with `git restore --staged --worktree App/Variorum/Variorum/Surface/PaneSurface.swift App/Variorum/VariorumTests/LeftWindowsLetGo.swift`, then `git diff` EMPTY) | Min |
 |---|---|---|---|---|---|
-| 1 | **NEW** — the reframed guard | `vx1170-u4-fix` | `44d313e57` | none (`git diff HEAD -- App Sources` empty) | ~6 |
-| 2 | **GUARD1** — the guard as first built (revert arm 2) | `vx1170-u4-fixclean` | `5af9b1af3`'s, with the amended seam pin | `git apply -R probes/u4t-revert-guard1.diff.txt` (= `git diff 5af9b1af3 44d313e57 --` the two files; dry-run checked); `git diff 5af9b1af3 -- App/Variorum/Variorum` EMPTY during the build | ~6 |
-| 3 | **PRE** — before the guard (revert arm 1) | `vx1170-u4-pre` | `f9bb1b04b`'s, with the amended seam pin | `git apply -R probes/u4t-revert-pre.diff.txt` (= `git diff f9bb1b04b 44d313e57 --` the two files; dry-run checked); `git diff f9bb1b04b -- App/Variorum/Variorum` EMPTY during the build | ~6 |
+| 1 | **NEW** — the reframed guard | `vx1170-u4-fix` | `53dce1fab` (`44d313e57` + a comment-only correction) | none (`git diff HEAD -- App Sources` empty) | ~6 |
+| 2 | **GUARD1** — the guard as first built (revert arm 2) | `vx1170-u4-fixclean` | `5af9b1af3`'s, with the amended seam pin | `git apply -R probes/u4t-revert-guard1.diff.txt` (= `git diff 5af9b1af3 53dce1fab --` the two files; dry-run checked); `git diff 5af9b1af3 -- App/Variorum/Variorum` EMPTY during the build | ~6 |
+| 3 | **PRE** — before the guard (revert arm 1) | `vx1170-u4-pre` | `f9bb1b04b`'s, with the amended seam pin | `git apply -R probes/u4t-revert-pre.diff.txt` (= `git diff f9bb1b04b 53dce1fab --` the two files; dry-run checked); `git diff f9bb1b04b -- App/Variorum/Variorum` EMPTY during the build | ~6 |
 
 About 20 minutes with the checks (three builds, not the two first estimated: each revert arm needs the amended pin compiled against its own app code).
 
