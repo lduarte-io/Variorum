@@ -183,3 +183,101 @@ struct CompareOutlineMintColumnTests {
         }
     }
 }
+
+// MARK: - VX-789 — one press in flight, one outline
+
+/// **VX-789 — two quick presses of "make outline note" make ONE note.** The
+/// door mints off the main actor (`OperationsRunner` is an actor), so a second
+/// press made while the first mint is in flight used to run to its own mint:
+/// two notes, and a second column while the board had room. The guard lives
+/// where the mint is decided (`CompareViewModel.makeOutlinePost`), holds only
+/// while a mint is in flight, and a press it swallows does nothing and says
+/// nothing — it is the act already under way (P-2), not a refusal.
+///
+/// RED ON OLD by the behavioural revert (the guard's line removed): both
+/// orders mint two outlines and open two columns. The third test is the
+/// guard's scope, green on both sides: once the first mint has landed, a
+/// press is a fresh act and mints again.
+@MainActor
+@Suite("VX-789 — one press in flight, one outline note", .serialized)
+struct CompareOutlineMintOncePerFlightTests {
+    /// Two presses made in one turn — the second runs while the first is
+    /// suspended on the runner, before it can resume (main's executor runs
+    /// them in order, and the first's continuation is enqueued only after its
+    /// body has run on the runner).
+    @Test func twoPressesBeforeTheFirstMintLandsMakeOneOutlineAndOneColumn() async throws {
+        try await withOutlineWorld { session, db in
+            let draft = try await makeDraft(session)
+            let model = CompareViewModel(session: session, anchorPostID: draft)
+            model.adopt(try freshProjection(db, anchor: draft, peers: []))
+            #expect(model.noPeerIsOpen, "fixture: no version peer, so the board opens on the offer band")
+
+            let secondPressSawNothingLanded = LockIsolated(false)
+            let first = Task { await model.makeOutlinePost() }
+            let second = Task {
+                secondPressSawNothingLanded.setValue(model.peerSlots.allSatisfy { $0.postID == nil })
+                await model.makeOutlinePost()
+            }
+            await first.value
+            await second.value
+
+            #expect(secondPressSawNothingLanded.value,
+                    "premise: the second press ran before the first mint landed")
+            let outlines = try freshProjection(db, anchor: draft, peers: []).versionPeers
+            #expect(outlines.count == 1, "two presses in flight, one outline note (minted: \(outlines.count))")
+            #expect(model.peerSlots.compactMap(\.postID) == outlines,
+                    "…and one column holding it (columns: \(model.peerSlots.compactMap(\.postID)))")
+            #expect(model.statusMessage == nil, "the swallowed press said nothing")
+        }
+    }
+
+    /// The tightest order: the second press made AFTER the first mint has
+    /// committed and BEFORE it resumes — staged inside the mint's own undo
+    /// registration (VX-740's `MidMintDelivery` road), so the press is
+    /// enqueued on main ahead of the first act's resume.
+    @Test func aPressMadeAfterTheFirstMintCommitsAndBeforeItResumesMakesNoSecondOutline() async throws {
+        try await withOutlineWorld { session, db in
+            let draft = try await makeDraft(session)
+            let model = CompareViewModel(session: session, anchorPostID: draft)
+            model.adopt(try freshProjection(db, anchor: draft, peers: []))
+
+            let pressed = LockIsolated(false)
+            let secondPress = LockIsolated<Task<Void, Never>?>(nil)
+            session.undoStack.setChangeObserver {
+                guard !pressed.value else { return }
+                pressed.setValue(true)
+                DispatchQueue.main.sync {
+                    MainActor.assumeIsolated {
+                        secondPress.setValue(Task { await model.makeOutlinePost() })
+                    }
+                }
+            }
+            defer { session.undoStack.setChangeObserver(nil) }
+            await model.makeOutlinePost()
+            let staged = try #require(secondPress.value, "premise: the second press was made mid-mint")
+            await staged.value
+
+            let outlines = try freshProjection(db, anchor: draft, peers: []).versionPeers
+            #expect(outlines.count == 1,
+                    "a press made between the mint's commit and its resume mints nothing (minted: \(outlines.count))")
+            #expect(model.peerSlots.compactMap(\.postID) == outlines,
+                    "…and opens no second column (columns: \(model.peerSlots.compactMap(\.postID)))")
+            #expect(model.statusMessage == nil, "the swallowed press said nothing")
+        }
+    }
+
+    /// GUARD (green on both sides): the guard holds only while a mint is in
+    /// flight — once the first has landed, the next press is its own act.
+    @Test func aPressAfterTheFirstMintLandedMintsAgain() async throws {
+        try await withOutlineWorld { session, db in
+            let draft = try await makeDraft(session)
+            let model = CompareViewModel(session: session, anchorPostID: draft)
+            model.adopt(try freshProjection(db, anchor: draft, peers: []))
+            await model.makeOutlinePost()
+            await model.makeOutlinePost()
+            let outlines = try freshProjection(db, anchor: draft, peers: []).versionPeers
+            #expect(outlines.count == 2, "a press after the first landed is a fresh act (minted: \(outlines.count))")
+            #expect(model.peerSlots.compactMap(\.postID).count == 2, "…and opens its own column")
+        }
+    }
+}
