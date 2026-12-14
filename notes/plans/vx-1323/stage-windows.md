@@ -93,3 +93,22 @@ The iPhone 17 Pro simulator dec11 named, booted by id at 03:31, its `intelligenc
 - The throwaway worktree was removed and the three product folders of batch 3 deleted once read.
 
 **Batch 3 is closed on its evidence:** the pure words' pins and the two doors' pins green on the Mac and the phone (windows 2 and 4), each door's pin red on old, the whole core package, and the orchestrator's walk in the Debug app (window 3), which also walked batch 1's sweep. What no one has seen drawn is listed for her on VX-1286.
+
+## Window 5 — batch 4's hosted Mac suites and their red-on-old leg (2026-12-14, claim `vx-1323` 05:25:04 → released 05:27:29, at dec11's GO)
+
+**Leg M1 — RED.** `xcodebuild test-without-building -scheme Variorum -destination 'platform=macOS' -configuration Debug -derivedDataPath DerivedData/vx1323-b4-mac`, from `App/Variorum/`, the product batch 4 built (code at `655dd684f`), the record's 29 must-run types (`owed_mac_core`).
+
+- The run's own line: "✘ Test run with 296 tests in 29 suites failed after 64.572 seconds with 5 issues." and "** TEST EXECUTE FAILED **" (exit 65, 05:25:04 to 05:26:34).
+- Suites started against the 29 asked: 29 of 29.
+- Failing, by name, two tests and no other:
+  - `theThreeFacesSpeakTheOneHome` (`BookFacesWordsTests.swift:379`, suite "VX-45 — the copy family: the book-only receipt and the empty state", 3 issues, one per face file): "Expectation failed: source.contains("Text(BookEmptyStateCopy.line(for: structure.reading))")".
+  - `theRoundOneLaneFixesAreWiredAtTheirDoors` (`LaneEditFacesTests.swift:294` and `:295`, suite "Lanes — making and changing them (VX-1037, L-8)", 2 issues): the two add doors' exact call lines.
+- **Traced, the run's own red:** both are source-text pins (they look for an exact line of code), and batch 4 changed those lines on purpose. The three faces now draw one shared view (`BookEmptyStateLine`), which makes the one call with the rule's standing; the two add doors now pass the fold map (VX-1335's fix). The behaviour each pin guards still holds, the expected strings are stale. Both are VX-1232's pins, changed by this run. The fix: each pin moves to the new call shape, is shown red once when what it guards is taken away, the product is rebuilt and M1 runs again whole. Sent back to the batch's implementer, with a sweep for every other source-text pin over a line the batch changed.
+- No new `.ips`, no Variorum instance left running.
+
+**Leg M2, the red-on-old — as announced.** The same command on `DerivedData/vx1323-b4-mac-revert` (the implementer's five behavioural reverts, one per pin), 2 types: `LeftoverFacesTests`, `OutflowChooserTests` (05:26:50 to 05:27:21, exit 65, as wanted).
+
+- The run's own line: "✘ Test run with 15 tests in 2 suites failed after 5.923 seconds with 17 issues."
+- RED, exactly the five announced, each by its own revert: `theBindAndSpawnDoorsPromiseOnlyWhatIsTrue` (8 issues; VX-1295's confirm pin), `aDeletedEntryReadsByItsNameAndOnlyHerRemoveDropsIt` (2; P-1323-D3), `theLanesAddDoorsMatchARetiredCopyAsItsSurvivor` (3; VX-1335 a), `theLaneEditorNamesALaneThroughFolds` (2; VX-1335 b), `theCollectingSentencesNameADeletedTagAndColourARetiredOneAsItsSurvivor` (2; VX-1335 c).
+- GREEN: the other ten tests of the two types.
+- The revert product was deleted once read.
