@@ -1302,7 +1302,9 @@ struct BookView: View {
         // dropped between posts snaps to the nearest chapter boundary). It
         // lights where the drop acts: in a book where the one rule puts the
         // line (`bookDropLine` — a chapter in flight lights its boundary,
-        // never this row); in a gathering by its own rule (`dropLights`).
+        // never this row); in a laned gathering its LANE lights (`litLane`),
+        // never a line between rows; in a gathering with no lanes by its own
+        // rule (`dropLights`).
         .bookDrag(structure.postDragPayload(entry.postID))
         .modifier(LaneDropTarget(
             tokens: tokens,

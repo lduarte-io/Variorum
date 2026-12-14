@@ -514,8 +514,8 @@ struct LaneDropTarget: ViewModifier {
                 // The book's own drags only (`BookDragToken`): no other
                 // drag in the app — a lens block, a Library row, a file's
                 // text — ever lights a book's target.
-                .dropDestination(for: BookDragToken.self) { tokens, _ in
-                    let items = tokens.map(\.payload)
+                .dropDestination(for: BookDragToken.self) { dragged, _ in
+                    let items = dragged.map(\.payload)
                     let accepted = accept(items)
                     #if DEBUG
                     LaneDropTrace.note("drop \(traceName) \(LaneDropTrace.payload(items)) → \(accepted)")
