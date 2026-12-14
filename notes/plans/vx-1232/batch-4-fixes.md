@@ -106,3 +106,85 @@
 ### Old-tree reversal list (exact at P2-4; newest first)
 
 Reverse ONLY the product files (`App/Variorum/Variorum/**`) of: the compile-fix commits that touch reversed code (named at P2-3) · `3c1fdc20c` (part 2's fix) · `d9909fc5a` · `4afd2dc48` · `b2052653f` · `28fab62e9` · `688dbd2c1` · `e94b93de0`. KEPT: part A `a222560ed`, fix 7's part A `3024355e8` (the token, its plist declaration), part 2's part A `130640de2`, every test file, every record.
+
+## PART 2 — WINDOW PLAN (DRAFT until both trees are built; every leg `test-without-building` on prebuilt trees; nothing built and no source edited inside the window)
+
+**1. The products (headless, no stage) — PENDING LIFT:**
+- **FIXED** — the code of the branch tip after the compile fixes (every later commit `notes/` only — `git diff --stat <tip> HEAD -- ':(exclude)notes'` prints nothing), into `App/Variorum/DerivedData/vx1232-b4` (part A's tree, incremental): `cd ~/dev/variorum-vx-1232/App/Variorum && xcodebuild build-for-testing -scheme Variorum -destination 'platform=macOS' -configuration Debug -derivedDataPath DerivedData/vx1232-b4`.
+- **OLD** — `~/dev/variorum-vx-1232-b4-old`, a throwaway worktree detached at that tip, the reversal list above applied newest first (product files only), into `App/Variorum/DerivedData/vx1232-b4-old` (`SourcePackages/` APFS-copied from `vx1232-b4`, `workspace-state.json` repointed at its own packages and the throwaway worktree; no build database): `cd ~/dev/variorum-vx-1232-b4-old/App/Variorum && xcodebuild build-for-testing -scheme Variorum -destination 'platform=macOS' -configuration Debug -derivedDataPath ~/dev/variorum-vx-1232/App/Variorum/DerivedData/vx1232-b4-old`.
+
+**2. Preconditions at the GO and after EVERY leg** (the earlier batches' list): zero Variorum instances by path (`pgrep -lx Variorum`; `pgrep -lf "MacOS/Variorum$"`; the installed app's folder only ever bracketed, `/Applications/[V]ariorum.app/Contents/MacOS`); `git status --porcelain` shows nothing of this batch's; `uptime` and other `xcodebuild`/`swift-build`/`swift-frontend`; the count of new `~/Library/Logs/DiagnosticReports/Variorum-*.ips`; `pgrep -fl "Problem Reporter"`; the frontmost app.
+
+**3. The commands** (zsh, from `~/dev/variorum-vx-1232/App/Variorum`; `W` a fresh session-scratch folder; each leg in its own session — perl `POSIX::setsid` — polled in calls well under three minutes):
+
+```zsh
+X=DerivedData/vx1232-b4/Build/Products/Variorum_Variorum_macosx27.0-arm64.xctestrun
+XO=DerivedData/vx1232-b4-old/Build/Products/Variorum_Variorum_macosx27.0-arm64.xctestrun
+pins=(BookDropFaceTests BookPanelDropLineTests LanedCardDropTests BookDragPayloadTests BookDropLineRuleTests
+  ChapterDropLineTests DragTypeDeclarationTests)
+pins=(${pins/#/-only-testing:VariorumTests/})
+flash=(-only-testing:VariorumTests/LanePlusFlashTests)
+reg=(
+  AddToBookMintTests ArrivalArmsTests ArrivalsDoorPlacementTests AscentKindWordsTests BindDoorTests BookAnchorTests
+  BookArchivedLineTests BookArrivalsReviewTests BookArrivalsTests BookAscentDeclarationTests
+  BookCardHeightStabilityTests BookCardTagsTests BookCarryLiveBlockTests BookCarryTests BookcaseDragFaceTests
+  BookChooserOrderTests BookCollectingDoorsTests BookCopyFamilyTests BookDropTests BookEditHereRiderTests
+  BookFilterBarTests BookFocusFoldTests BookFoldDisclosureTests BookFootDoorsTests BookHeightManifestTests
+  BookIndexCarryAnchorTests BookIndexCarryBlockTests BookIndexColumnHeightsTests BookIndexEditingTests
+  BookIndexLandingTests BookIndexTakesTests BookIndexToOutlineBlockLandingTests BookIndexToOutlineCarryTests
+  BookLanesFacesTests BookLeavingRegistryTests BookLeavingSavepointTests BookListAIMarksFaceTests
+  BookListAIMarksHoldTests BookListAIMarksHostTests BookListAIMarksMountedTests BookListModeRulesTests
+  BookListMountedTests BookListPanelMountedTests BookListPanelRuleTests BookListPanelStateTests
+  BookListPanelWidthTests BookListRowsTests BookListSelectionTests BookListTagsSwitchPlaceTests
+  BookListTitleClickTests BookMastheadFitsItsColumnTests BookMastheadModeRowMountedTests BookMastheadModeRowRuleTests
+  BookMastheadMountedTests BookMastheadRowHeightTests BookMastheadSourceTests BookMastheadStableWidthsTests
+  BookMintArrivalTests BookMintDoorsLandSourceTests BookMintLandingTests BookNamePerWingDoorTests
+  BookNavigatorFloorTests BookNavigatorFollowTests BookNavigatorViewedPairTests BookNoteBoxOpenDoorTests
+  BookNoteBoxSubjectTests BookNoteStepTests BookNoteTitleMenuTests BookOpenDoorMountTests BookOpenDoorRuleTests
+  BookOpenDoorShellTests BookOraclesOwnershipTests BookOrderConversionTests BookOrderDialNamesTests
+  BookOrderDialSavesTests BookOutlineCostTests BookOutlineFacesTests BookOutlineHeightsTests BookOutlineLandingTests
+  BookOutlineRowsTests BookOutlineTravelTests BookOutlineViewedTests BookPageKeepHomeTests BookPanelActingTests
+  BookPanelBrainTests BookPanelDeclarationTests BookPanelDragGateTests BookPanelMCPMarksTests
+  BookPanelOpenNoteMarkTests BookPinBoundaryTests BookPinRegistryTests BookPinStoreTests BookPlaceMemoryTests
+  BookReadMintSourceTests BookReadMintTests BookReadTitlesTests BookRedesignMountTests BookRenameRepaintTests
+  BookSearchTests BookSettingsSheetTests BookStateDoorsTests BookStructureModelTests BookTagChordTests
+  BookTagsSwitchHostsTests BookTagsSwitchPlaceTests BookTagsSwitchTests BookViewDropGateTests BookViewTests
+  BookWindowRoadTests CalloutEmojiPickerTests CalloutSwatchTests CapabilityRegistryTests CompareLeavingSavepointTests
+  ConfirmCommaWordsTests DebugOracleTwoWindowTests DivergeDoorTests DocumentImportDoorTests DuplicateBookNameDoorTests
+  EditorRouterActiveTests EmptyBookFirstMintTests EmptyLaneDropTests GatheringRuleGateTests IndexClickCaretTests
+  IndexLandingCaretTests IndexTierMetricsTests InlineEditorWidthReflowTests JournalBooksTests LandingAuthorityTests
+  LandingFloorTests LandingSignpostTests LaneDropLineTests LaneEditFacesTests LaneMintFacesTests LaneMoveFacesTests
+  LaneReorderTests LaneTagsSwitchTests ListLaneRowDropTests MCPSharedIconClickTests MCPSharedRowsRulesTests
+  MCPSharedRowsTests MembershipChoiceTests MintArrivalScrollTests ModesSherlockMeasureTests NavigatorReadRowsTests
+  NewNoteInBookTests NoteBoxCompositionTests NoteBoxCopyTests NoteBoxGeometryTests NoteBoxHeightTests NoteBoxSlotTests
+  NoteBoxStateTests OutlineCollapseFaceTests OutlineExpandPageTests OutlineFirstHeadingGapTests
+  OutlineLandingTeardownTests OutlinePlaceKeepingTests OutlineRoomTests OutlineWritingSurfaceTests OwnershipBadgeTests
+  PageDomainTests PagedReadViewTests PagePaginatorTests PaneBookBlurTests PaneLineMetricsScopeTests
+  PrivateMarkFaceTests ProseGutterTests ReadingFlowLandingTests ReadingFlowTitlesPlaceTests ReadNoteLandingTests
+  ReadPageRoomTests RemoveReleaseDoorTests ScrubAndOutlineTests SharedMarkDoorTests ShellChromeTests
+  SidebarNoteBoxDoorFacesTests SidebarNoteBoxTakesCellClickTests SpreadBookViewTests SurfaceSizeMemoryTests
+  TagColorDoorTests TagColorFacesTests TagMatchListOverPageTests TagPathHeadingIdentityTests TourClosingCardTests
+  TourEndCardAsideGateTests TourEndCardTests TourEngineTests TourEntryTests TourPoolTuckTests TourScriptTests
+  TourSpotlightTests TutorialCurrencyTests TutorialMCPChapterTests VocabularySweepTests VX1134TagNameInkTests
+  VX1157UnusedTagLanesTests VX889GatheringMintWingTests
+)
+reg=(${reg/#/-only-testing:VariorumTests/})
+# normal:  xcodebuild test-without-building -xctestrun "$X|$XO" -destination 'platform=macOS' \
+#            -resultBundlePath "$W/<leg>.xcresult" "${sel[@]}" 2>&1 | tee "$W/<leg>.log"; print -r -- "xcodebuild exit: ${pipestatus[1]}"
+# then:    ../../Tools/assert-tests-ran "$W/<leg>.xcresult" "$W/<leg>.log" --expect-at-least <N>
+```
+
+`pins` is the phase's five pin suites and its two guard suites: **44 `@Test` declarations** (`BookDropFaceTests` 14 · `BookPanelDropLineTests` 4 · `LanedCardDropTests` 6 · `BookDragPayloadTests` 3 · `BookDropLineRuleTests` 11 · `ChapterDropLineTests` 3 · `DragTypeDeclarationTests` 3). `flash` is the lane "+" flash guard (2). `reg` is every top-level suite type of the 112 test files that name a type or a source file phase B changed (`BookView`, `BookView.swift`, `BookStructureModel`, `BookLanes`, `BookPanelView`, `BookPanelModel`, `BookPanelBrain`, `LaneDropTarget`, `LaneDropProbe`, `LaneDropSite`, `BookDropLine`, `BookDragToken`, `LaneDragSource`, `BookListView`, `NavigatorListFill`, `VariorumInfo`/`UTExportedType`, `BookPanelDropProbe`, `chapterLanding`, `postDropChanges`, `Features/BookView`) ∪ the brief's named (`CapabilityRegistryTests`, `ShellChromeTests`, `ListLaneRowDropTests`, `LaneDropLineTests`, `MintArrivalScrollTests`, `BookOutlineCostTests`, `OutlineExpandPageTests`, `OutlineCollapseFaceTests`) ∪ the lane and gathering suites (`BookLanesFacesTests`, `EmptyLaneDropTests`, `LaneEditFacesTests`, `LaneMintFacesTests`, `LaneMoveFacesTests`, `LaneReorderTests`, `LaneTagsSwitchTests`, `GatheringRuleGateTests`, `VX1157UnusedTagLanesTests`, `VX889GatheringMintWingTests`, `BindDoorTests` — the teaching offer) ∪ the book page's keep and landing suites a symbol grep misses (`BookAnchorTests`, `BookCarryTests`, `BookChooserOrderTests`, `BookFilterBarTests`, `BookHeightManifestTests`, `BookNavigatorFloorTests`, `BookOutlineHeightsTests`, `BookReadTitlesTests`, `BookWindowRoadTests`, `DivergeDoorTests`, `PaneBookBlurTests`, `ReadNoteLandingTests`, `ScrubAndOutlineTests`, `BookPageKeepHomeTests`, `OutlinePlaceKeepingTests`, `BookOutlineFacesTests`, `BookOraclesOwnershipTests`, `BookcaseDragFaceTests`) — **minus** `pins`' seven and `LanePlusFlashTests` (each in its own leg): **196 types, 1,141 `@Test` declarations** (derived mechanically over every file under `VariorumTests/` but the ignored scratchpad, extensions counted to their types; every name a TOP-LEVEL type; none of the six env-gated suites batch 5 met is in it). Known issues: `IndexTierMetricsTests`' standing four.
+
+**4. The legs, in order** (OLD first). No leg takes the screen's front: every one is the normal host.
+
+| Leg | Products · selection · knobs · `--expect-at-least` | Predicted, before it runs | Min |
+|---|---|---|---|
+| **O1** — the pins RED ON OLD | `XO` · `pins` · — · 44 | "✘ Test run with 44 tests in 7 suites failed after … with ≥ 27 issues"; `assert-tests-ran` exits 1 (RED). **Exactly these 27 tests fail:** `BookDropFaceTests` — all 14 (part 1's twelve: `onThePage…`/`inTheNavigator…` × `ANoteRowLightsOnlyWhereTheDropChangesTheOrder` · `AChapterOverANotesRowLightsTheBoundaryItLandsAt` · `AChapterHeadingLightsOnlyWhereItsDropActs` · `TheEndZoneDrawsItsLineOverTheZone` · `ANoteOverTheEndZoneLightsWhereItLands`, and `theNavigatorsEndZoneTakesTheWholeRoomUnderTheLastRow`, `thePagesEndZoneReachesUpToTheLastRow`; part 2's two: `onThePageAStampOrderedBookLightsTheChapterANoteJoins`, `inTheNavigatorAStampOrderedBookLightsTheChapterANoteJoins`) · `BookPanelDropLineTests` — 3 (`aNoteOverAChapterRowLightsUnderTheChaptersName`, `aNoteLightsNothingWhereTheDropChangesNothing`, `aChapterOverANotesRowLightsTheBoundaryItLandsAt`) · `LanedCardDropTests` — all 6 (`onThePageACardOfAnotherLaneLightsThatLane`, `inTheNavigatorARowOfAnotherLaneLightsThatLane`, `onThePageACardOfTheNotesOwnLaneLightsNothing`, `inTheNavigatorARowOfTheNotesOwnLaneLightsNothing`, `onThePageACardOfAGatheringWithNoLanesLightsNothing`, `inTheNavigatorARowOfAGatheringWithNoLanesLightsNothing`) · `BookDragPayloadTests` — 2 (`everyBookDragHandsADeclaredToken`, `noBookTargetTakesAString`) · `BookDropLineRuleTests` — 2 (`aStampOrderLightsTheChapterANoteJoinsAndNothingInsideItsOwn`, `thePanelLightsTheChapterANoteJoinsInAStampOrder`). GREEN: `BookPanelDropLineTests.aNoteDroppedOnAChapterRowJoinsItAtItsTop`, `BookDragPayloadTests.theTokenIsNeverText`, `BookDropLineRuleTests`' other nine, `ChapterDropLineTests` 3 of 3, `DragTypeDeclarationTests` 3 of 3. **A pin GREEN here is HOLLOW: recorded, never "fixed".** (Slow by design: an awaited line that never draws on the old tree waits its full settle, ≈ 6 s each) | ≈ 5 |
+| **F1** — the pins GREEN ON FIXED | `X` · `pins` · — · 44 | "✔ Test run with 44 tests in 7 suites passed"; the `R-1233-18 END (page|navigator)` lines show the zone unmoved while lit | ≈ 3 |
+| **F2** — the flash guard at 15 presses, FIXED | `X` · `flash` · `TEST_RUNNER_VARIORUM_LANE_FLASH_REPS=15` · 2 | "✔ Test run with 2 tests in 1 suite passed"; 15 `VX-1148 FRAMES` lines, every one `blank=[]` (the drop targets' rows must not bring the flash back) | ≈ 1 |
+| **F3** — every suite that reads a file phase B changed, FIXED | `X` · `reg` · — · 1100 | "Test run with 1141 tests in 196 suites passed after ≈ 800 s with 4 known issues" (`IndexTierMetricsTests`' standing four); no failure; `skipped:` lines read. **Watched in it:** `CapabilityRegistryTests`, `ShellChromeTests`, `DragTypeDeclarationTests`' siblings (the declared type — the merge-in's three), `ListLaneRowDropTests` and `LaneDropLineTests` (the target's new type: a List row and a lane heading take only the book's token), `BookOutlineCostTests` (one hover state per face re-renders the body while a drag hovers — never at rest), `BookNavigatorFollowTests` and `BookNavigatorFloorTests` (the navigator's rows now stand in at least the list's visible height — `NavigatorListFill`), the source-walk suites that read `BookView.swift`'s drag spellings (`EmptyLaneDropTests`, `BookFootDoorsTests`, `BookMintDoorsLandSourceTests`, `BookReadMintSourceTests`, `VocabularySweepTests`) | ≈ 15 |
+
+**5. Order and length:** O1, F1, F2, F3 — ≈ 24 minutes of legs, ≈ 30 with the checks. **QUIET preferred** for O1, F1 and F3 (mounted pages, real pointer events in the book suites) and for F2 (a frame sampler).
+
+**6. After the window (no stage):** the throwaway worktree removed (`git worktree remove --force ~/dev/variorum-vx-1232-b4-old`; the OLD products kept until the re-walk is read); every leg's own line written into this record against its prediction.
