@@ -1,0 +1,39 @@
+// u6-ax-locator <pid> — TEXT-FREE: every accessibility answer the words guard would class UNREADABLE in the pid's tree,
+// by role path, attribute and AXError code. It reads what the guard reads (the windows; each element's value, title,
+// description and children) plus each element's role, and it never prints a value, a title or a description — only
+// roles, attribute names and codes. Unit 6's window plan compiles it into a scratch folder after the QUIET:
+//   swiftc -O -o <scratch>/u6-ax-locator notes/plans/vx-1324/probes/u6-ax-locator.swift.txt   (rename to .swift first)
+// Its answer classes are the guard's (Tools/WalkKit/words-guard.swift): .success present; .noValue,
+// .attributeUnsupported, .notImplemented absent; every other code unreadable.
+import ApplicationServices
+import Foundation
+
+guard CommandLine.arguments.count == 2, let raw = Int32(CommandLine.arguments[1]) else {
+    print("usage: u6-ax-locator <pid>"); exit(2)
+}
+let app = AXUIElementCreateApplication(pid_t(raw))
+let absent: Set<AXError> = [.noValue, .attributeUnsupported, .notImplemented]
+func read(_ e: AXUIElement, _ name: String) -> (AXError, AnyObject?) {
+    var v: AnyObject?
+    let r = AXUIElementCopyAttributeValue(e, name as CFString, &v)
+    return (r, v)
+}
+let (wr, wv) = read(app, kAXWindowsAttribute)
+guard wr == .success, let windows = wv as? [AXUIElement] else { print("the windows read: AXError \(wr.rawValue)"); exit(1) }
+var queue: [(AXUIElement, String)] = windows.map { ($0, "") }
+var head = 0, unreadable = 0
+let cap = 30000
+while head < queue.count && head < cap {
+    let (e, parents) = queue[head]; head += 1
+    let (rr, rv) = read(e, kAXRoleAttribute)
+    let role = rr == .success ? ((rv as? String) ?? "(role not a string)") : "(role AXError \(rr.rawValue))"
+    let path = parents.isEmpty ? role : "\(parents) > \(role)"
+    for name in [kAXValueAttribute, kAXTitleAttribute, kAXDescriptionAttribute] {
+        let (r, _) = read(e, name)
+        if r != .success && !absent.contains(r) { unreadable += 1; print("UNREADABLE  \(path)  \(name)  AXError \(r.rawValue)") }
+    }
+    let (cr, cv) = read(e, kAXChildrenAttribute)
+    if cr == .success, let kids = cv as? [AXUIElement] { queue += kids.map { ($0, path) } }
+    else if cr != .success && !absent.contains(cr) { unreadable += 1; print("UNREADABLE  \(path)  AXChildren  AXError \(cr.rawValue)") }
+}
+print("elements read: \(head) · unreadable answers: \(unreadable)\(head >= cap && head < queue.count ? " · the cap reached with elements queued" : "")")
