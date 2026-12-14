@@ -1,6 +1,6 @@
 # VX-1170 — the combined gate (the plan's LIVE STATUS row G; one shared whole run for this branch, #83 and main's final state)
 
-**NOT DONE (first line, kept current):** PREPARED, TWO PLANS STANDING; E0 ran (the enumeration equals the split, suite for suite) — L0b read the machine KEPT at 12:45, so the ONE whole run did not start; dec11 is asking Lillian whether the gate may run as TWO HALVES. The split is prepared headless below (THE SPLIT); NOTHING hosted runs until her answer comes through dec11. If L0b reads FREED before her answer, the plan snaps back to the ONE whole run exactly as READY'd (THE WINDOW PLAN, unchanged). Before that: READY — the union tree made and its Mac product built from scratch; the core whole ran green at this branch's tip (both per-product runs); the window plan and every prediction are written BEFORE anything hosted runs. Nothing hosted has run; no claim is held. The `reask`-revert and LRU-revert products are NOT built yet — by dec11's sequence change they build after the whole Mac ends.
+**NOT DONE (first line, kept current):** READY FOR THE SHORT CLAIM (W1 · W3 · W4 · W5, dec11's new sequence at ~13:45) — both revert products built from the union tree into their own folders, the union product untouched; the whole run (or the halves) still waits on L0b / her answer. Before that: PREPARED, TWO PLANS STANDING; E0 ran (the enumeration equals the split, suite for suite) — L0b read the machine KEPT at 12:45, so the ONE whole run did not start; dec11 is asking Lillian whether the gate may run as TWO HALVES. The split is prepared headless below (THE SPLIT); NOTHING hosted runs until her answer comes through dec11. If L0b reads FREED before her answer, the plan snaps back to the ONE whole run exactly as READY'd (THE WINDOW PLAN, unchanged). Before that: READY — the union tree made and its Mac product built from scratch; the core whole ran green at this branch's tip (both per-product runs); the window plan and every prediction are written BEFORE anything hosted runs. Nothing hosted has run; no claim is held. The `reask`-revert and LRU-revert products are NOT built yet — by dec11's sequence change they build after the whole Mac ends.
 
 Evidence classes on every claim: **MEASURED** (a named run or log) · **TRACED** (code read by me) · **READING** (not yet shown) · **PENDING** (the window owes it).
 
@@ -15,8 +15,9 @@ Evidence classes on every claim: **MEASURED** (a named run or log) · **TRACED**
 | 4 | READY: the three SHAs, the predictions, the window plan | THIS COMMIT |
 | 4b | L0b read KEPT (12:45, dec11): the whole run does not start; THE SPLIT prepared headless (enumeration, cut, lists, proof, sensitivities) | DONE (`39034cb82`); the halves run only at her word via dec11 |
 | 4c | E0 — `xcodebuild -enumerate-tests` under its own claim (dec11's GO; counting is not splitting) | DONE — claim 12:54:49 → released 12:55:03; the enumeration and the static list agree SUITE FOR SUITE and test for test (below); dec11's two split decisions folded in |
+| 4d | dec11's new sequence (~13:45; the Mac read KEPT five times in an idle hour): B2 and B3 built NOW, headless, then ONE short claim for W1 · W3 · W4 · W5 before the whole run | B2 and B3 DONE (below); the short claim READY |
 | 5 | The window (at the relayed GO) — ONE whole run if FREED, or the TWO HALVES at her word | NOT STARTED |
-| 6 | After the whole Mac: the `reask`-revert and LRU-revert products (fresh folders, named edits restored, diff 0) and their two legs | NOT STARTED |
+| 6 | The `reask`-revert and LRU-revert products (fresh folders, named edits restored, diff 0) and their two legs — moved AHEAD of the whole run by dec11's new sequence | products DONE; legs W4 · W5 READY in the short claim |
 | 7 | Release; the result lines in full form | NOT STARTED |
 
 ## THE THREE SHAs (MEASURED)
@@ -94,6 +95,29 @@ The union product's executable path ends `vx1170-gate/Build/Products/Debug/Vario
 **The gate-reading rule (her rule, R-1233-24) applies to every red:** a failure is a known flake only if its test is on `notes/KnownFlakes.md` (VX-499's `MastheadLayoutTests` cases, VX-1287's `BookMintLandingTests` case) with an open ticket AND passes alone right after — anything else is a red gate; never called green; a flake's sighting goes on its ticket that day. VX-953 is never a flake. **The second term:** a red only in a file of #83's means this gate may run alone (that PR's merge waits, this one may go) — the orchestrator's and dec11's call, reported, not taken.
 
 **After:** `Tools/stage release --who vx-1170`; the result lines in full form (each quoting its run's own line, both SHAs, the executed and skipped counts, every failing test by name, restarts, instances, `.ips`, Problem Reporter); the union worktree and its products KEPT until the orchestrator's word; red logs copied into the main checkout's ignored `App/Variorum/DerivedData/vx1170-evidence/`.
+
+## THE SHORT CLAIM — W1 · W3 · W4 · W5 ahead of the whole run (dec11's new sequence, ~13:45)
+
+**The two revert products, built (MEASURED), each from the UNION TREE `d3dc6d248` into its OWN fresh folder; the union product `vx1170-gate` untouched by both** (its executable and test bundle still dated 12:40:23–24):
+- **B2 — `DerivedData/vx1170-gate-reask-rev`:** the kept knob diff applied with `git apply -C0` ("Context reduced to (0/0) to apply fragment at 143"), exactly +7 −1 in `TakesFindBar.swift`'s `askAgainIfTheRequestDidNotLand()` as the dry run showed. Built 13:47:13 → 13:50:44, "** TEST BUILD SUCCEEDED **", 0 errors, no warning in `TakesFindBar.swift`. The edit was restored at once (`git restore --staged --worktree`): `git diff` 0 lines, porcelain empty, the lockfile unmoved.
+- **B3 — `DerivedData/vx1170-gate-lru-rev`:** `PaneHeightMemory.remember`'s refresh line, `entries[identity] = (entry, writes)` → `entries[identity] = (entry, entries[identity]?.write ?? writes)`, +1 −1 in `PaneSurface.swift`. Built 13:51 → 13:54:35, "** TEST BUILD SUCCEEDED **", 0 errors. Restored at once: `git diff` 0 lines, porcelain empty.
+- Each is 3.3 GB. The load rose to about 11 during the builds; nothing hosted ran.
+
+**The legs (the driver `probes/gate-leg.zsh.txt`; each through `Tools/hosted-run` with a fresh evidence folder under `DerivedData/vx1170-gate-w/`; zero instances, `.ips` and Problem Reporter at every edge; `guard.sh --author` before each; both SHAs and the combined one in every line):**
+
+| Leg | Product | Selection · knobs · mode | Host | Expect ≥ | Predicted | About |
+|---|---|---|---|---|---|---|
+| W1 | `vx1170-gate` | `(CapabilityRegistryTests ShellChromeTests)` (2) · `--targeted` | normal | 38 | "✔ Test run with 38 tests in 2 suites passed …" | 1 min |
+| W3 | `vx1170-gate` | `(TagColorEscapeTests)` (1) · `--targeted --gate` | normal | 4 | "✔ Test run with 4 tests in 1 suite passed …", `escapeAddressedToThePopoversOwnWindowAbandonsTheDraft()` executed | 0.5 min |
+| W4 | `vx1170-gate-reask-rev` | `(TakesFindBoardTests)` (1) · `REPS=5`, `VX1293_REVERT=reask` · `--targeted` | normal | 21 | THE STATE IS READ FROM THE FORCED TEST'S OWN PRINT — `VX1293-FORCED rep N: the first request misrouted to … / did not misroute; misrouted in K of N reps run` (polarity: misroute = KEPT, none = FREED). KEPT: RED by name, the forced test's misrouted reps at "the find field took the keyboard" (`held`) and the narrowed-window and key pins at "took"; any other red named as read. FREED: the forced reps green (nothing to heal), the 14:45 red standing as the measured red-on-old. `ringHoldsIt` the one known issue either way | 2.5–3 min (a misrouted rep on the revert waits out the 10-s bound) |
+| W5 | `vx1170-gate-lru-rev` | `(PaneFirstWidthTests)` (1) · `--targeted` | normal | 6 | "✘ Test run with 6 tests in 1 suite failed after … with 2 issues." — only `aReWrittenIdentityOutlivesTheCapWhileTheOldestOtherLeaves()`, its two lines | 0.5 min |
+
+About 6–8 minutes with the checks; the claim is 10. QUIET for W4 (the forced orders turn on pace). None takes the front: all four run in the normal host.
+
+**dec11's question — does ANY of the four need the whole run before it? My read: NONE.**
+- W1 and W3 run standalone on the union product, and their verdicts do not depend on what ran before them in another host. W1's two suites also run inside the whole run; W3's one test is the one the in-front road skips, which is why it is its own named leg. vx-1323 ran its escape leg after its whole run by convenience, not by need.
+- W4 is a self-contained revert product. Its two sides were written before anything ran, and it reads the machine state from its own print.
+- W5 is self-contained too. Its red stands alone; the GREEN twin of the pair (the same pin on the union product) is read inside the whole run or the halves whenever those run. OPTION, not added without word: W5g, `(PaneFirstWidthTests)` on `vx1170-gate`, about 20 s, predicted "✔ Test run with 6 tests in 1 suite passed …", would complete the red-on-old pair inside this claim.
 
 ## THE SPLIT — two halves, prepared headless (dec11's spec, 2026-12-14 after L0b read KEPT at 12:45; runs ONLY at her word, relayed by dec11)
 
