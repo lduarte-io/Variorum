@@ -94,15 +94,17 @@ struct TakesCalloutFrame: ViewModifier {
                 // The emoji rides the frame's leading edge, the way Write's
                 // sits in the block's left margin — a mark on the block, not
                 // on any one take. `emojiOffset` is from the FRAME's corner,
-                // which now stands `pad` left of this view's own edge.
+                // which now stands `pad` left of this view's own edge. What is
+                // drawn is Write's one rule: the FIRST grapheme of whatever is
+                // stored (`BlockDecor.leadingGlyph`; VX-783).
                 .overlay(alignment: .topLeading) {
-                    if let emoji = presentation.emoji, !emoji.isEmpty {
-                        Text(emoji)
+                    if let glyph = BlockDecor.leadingGlyph(presentation) {
+                        Text(glyph)
                             .font(tokens.small)
                             .offset(x: -Self.pad + Self.emojiOffset.width, y: Self.emojiOffset.height)
                             .accessibilityHidden(true)
                             // VX-783's oracle (DEBUG): the glyph this frame draws.
-                            .takesCalloutGlyphProbe(blockID: blockID, glyph: emoji)
+                            .takesCalloutGlyphProbe(blockID: blockID, glyph: glyph)
                     }
                 }
         } else {

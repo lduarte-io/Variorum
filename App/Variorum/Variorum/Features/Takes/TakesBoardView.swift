@@ -1124,7 +1124,7 @@ struct TakesBoardView: View {
         let rowLeading = commentRoom
         let inset = Self.articleTextTopInset
         var top = inset
-        if let emoji = frame?.emoji, !emoji.isEmpty {
+        if BlockDecor.hasLeadingGlyph(frame) {
             // The frame's emoji, in the row content's coordinates: the frame's
             // top-leading corner sits `pad` up (its vertical pad) and `pad`
             // left (its bleed) of the content.
