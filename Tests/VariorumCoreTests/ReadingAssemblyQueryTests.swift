@@ -417,7 +417,7 @@ struct ReadingAssemblyQueryTests {
             let reading = try ops.createReading(
                 name: "r", kind: .book, groupingTagId: book.id)
             try ops.addPostToReading(post.id, to: reading.id)
-            try ops.deleteTag(book.id)
+            try ops.deleteTag(book.id, removing: .empty)
             let entries = try db.read { try Queries.assembleReading($0, readingID: reading.id) }
             #expect(entries.count == 1)
             #expect(entries[0].sectionPath == nil)
@@ -446,7 +446,7 @@ struct ReadingAssemblyQueryTests {
             #expect(one[0].sectionPath == "book/ch2")
 
             // Tombstoning the ch2 *tag* (cascades its applications): ungrouped.
-            try ops.deleteTag(ch2.id)
+            try ops.deleteTag(ch2.id, removing: .empty)
             let none = try db.read { try Queries.assembleReading($0, readingID: reading.id) }
             #expect(none[0].sectionPath == nil)
         }

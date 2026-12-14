@@ -305,7 +305,7 @@ struct TourQueriesTests {
             _ = try ops.applyTag(ideas.id, toPost: note.id)
             _ = try ops.applyTag(gone.id, toPost: note.id)
             #expect(try facts().tagCount == 2)
-            try ops.deleteTag(gone.id)
+            try ops.deleteTag(gone.id, removing: .empty)
             #expect(try facts().tagCount == 1, "a deleted tag is not a tag")
             try ops.removeTag(ideas.id, fromPost: note.id)
             #expect(try facts().tagCount == 0)

@@ -98,8 +98,7 @@ struct SpreadBookView: View {
                 Spacer()
                 // VX-45: the one empty-state home (an archived or live gathering
                 // speaks its own kind).
-                Text(BookEmptyStateCopy.line(for: structure.reading))
-                    .foregroundStyle(tokens.muted)
+                BookEmptyStateLine(tokens: tokens, structure: structure, lines: BookEmptyStateCopy.inFlowLineLimit, face: "book")
                 Spacer()
             } else {
                 HStack(spacing: 0) {

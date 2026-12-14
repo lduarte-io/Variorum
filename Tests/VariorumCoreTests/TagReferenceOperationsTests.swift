@@ -29,7 +29,7 @@ struct TagReferenceOperationsTests {
             #expect(throws: OperationError.duplicateTagPath(path: "ideas")) {
                 try ops.createTag(name: "ideas")
             }
-            try ops.deleteTag(tag.id)
+            try ops.deleteTag(tag.id, removing: .empty)
             let recreated = try ops.createTag(name: "ideas")
             #expect(recreated.id != tag.id)
         }
@@ -103,7 +103,7 @@ struct TagReferenceOperationsTests {
             let postApp = try ops.applyTag(goals.id, toPost: post.id)
             let blockApp = try ops.applyTag(year.id, toBlock: made.block.id)
 
-            try ops.deleteTag(goals.id)
+            try ops.deleteTag(goals.id, removing: .empty)
 
             // The subtree is gone (ops-layer loop)…
             #expect(try db.deletedAt("tag", goals.id) != nil)

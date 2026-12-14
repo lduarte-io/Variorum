@@ -60,7 +60,7 @@ struct TagWingScopeTests {
     @Test func deletingHomesTagTombstonesOnlyHomesSubtree() throws {
         try withOperations { ops, db in
             let t = try twins(ops, db)
-            try ops.deleteTag(t.home.id)
+            try ops.deleteTag(t.home.id, removing: .empty)
             #expect(try db.deletedAt("tag", t.homeDraft.id) != nil)
             #expect(try db.deletedAt("tag", t.otherDraft.id) == nil,
                     "the other wing's writing/draft survives")

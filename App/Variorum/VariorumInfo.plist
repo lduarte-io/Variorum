@@ -62,21 +62,22 @@
 	<string>https://stargazing.tech/variorum/appcast.xml</string>
 	<key>SUEnableInstallerLauncherService</key>
 	<true/>
-	<!-- 17y B2, items (a)(b)(e) — THE APP'S OWN DRAG TYPES, DECLARED.
-	     Every in-app drag on the Bookcase (a book onto a shelf, a book placed
-	     in "my order", a shelf name reordered), in the Book Panel (a note or a
-	     chapter moved) and in the sidebar's Open strip (a row reordered), its AI section (VX-874: a row reordered) and Settings ▸ Wings (VX-1088: a wing reordered) rides
-	     a Transferable token whose CodableRepresentation names one of these
-	     identifiers via UTType(exportedAs:). An exported type the bundle does
-	     NOT declare resolves with no supertypes - it is not public.data - and
-	     the system faults at launch ("...was expected to be declared and
-	     exported in the Info.plist of Variorum.app, but it was not found");
-	     the drag session starts, but no drop site ever accepts the payload:
-	     nothing lights, nothing lands (the 17y B2 RECORD's driven
-	     reproduction - the cause of 13i-d F-U1-4 / F-U2-4 and of her walk's
-	     dead drags). Declared here as plain data, private to this app (no
-	     filename extension, no MIME type - they never leave the process).
-	     `DragTypeDeclarationTests` pins all three AND scans the sources, so a
+	<!-- THE APP'S OWN DRAG TYPES, DECLARED. Every in-app drag rides a
+	     Transferable token whose CodableRepresentation names one of the
+	     seven identifiers below via UTType(exportedAs:), each declared here
+	     ONCE. In order: the Bookcase's books and shelves, the Book Panel's
+	     notes and chapters, the sidebar Open strip's rows, the sidebar AI
+	     section's rows, a sheet's reorder list, a book's own notes and
+	     chapters (its page, navigator and List) and Settings ▸ Wings' cards.
+	     An exported type the bundle does NOT declare resolves with no
+	     supertypes - it is not public.data - and the system faults at launch
+	     ("...was expected to be declared and exported in the Info.plist of
+	     Variorum.app, but it was not found"); the drag session starts, but
+	     no drop site ever accepts the payload: nothing lights, nothing lands
+	     (the driven reproduction: notes/plans/phase-17-standing-fixes.md).
+	     Declared here as plain data, private to this app (no filename
+	     extension, no MIME type - they never leave the process).
+	     `DragTypeDeclarationTests` pins all seven AND scans the sources, so a
 	     new `UTType(exportedAs:)` must be declared here or the suite fails. -->
 	<key>UTExportedTypeDeclarations</key>
 	<array>
@@ -115,6 +116,26 @@
 			<string>io.lduarte.variorum.ai-trail-row</string>
 			<key>UTTypeDescription</key>
 			<string>Variorum AI activity row</string>
+			<key>UTTypeConformsTo</key>
+			<array>
+				<string>public.data</string>
+			</array>
+		</dict>
+		<dict>
+			<key>UTTypeIdentifier</key>
+			<string>io.lduarte.variorum.reorder-row</string>
+			<key>UTTypeDescription</key>
+			<string>Variorum list row</string>
+			<key>UTTypeConformsTo</key>
+			<array>
+				<string>public.data</string>
+			</array>
+		</dict>
+		<dict>
+			<key>UTTypeIdentifier</key>
+			<string>io.lduarte.variorum.book-item</string>
+			<key>UTTypeDescription</key>
+			<string>Variorum book item</string>
 			<key>UTTypeConformsTo</key>
 			<array>
 				<string>public.data</string>

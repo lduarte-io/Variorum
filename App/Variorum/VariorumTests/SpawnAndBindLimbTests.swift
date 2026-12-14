@@ -90,7 +90,7 @@ struct SpawnAndBindLimbTests {
                 querySpec: try RuleGrammar.encode(.and([
                     .or([.tag(a.id), .tag(b.id), .tag(dead.id)]), .not(.tag(avoid.id)),
                 ])))
-            try ops.deleteTag(dead.id)
+            try ops.deleteTag(dead.id, removing: .empty)
             let offer = await SpawnOffer.load(session, gathering: gathering)
             #expect(offer.prefill == [a.id, b.id],
                     "every positive tag in order; never the excluded one; the dead one dropped")
@@ -139,7 +139,7 @@ struct SpawnAndBindLimbTests {
             #expect(try await db.read { try Queries.reading($0, id: none)?.autoTagIDs } == [],
                     "none is legal")
 
-            try ops.deleteTag(c.id)
+            try ops.deleteTag(c.id, removing: .empty)
             let dropped = try #require(
                 await shelf.spawnBook(from: gathering.id, named: "dropped", outflow: [c.id, a.id]))
             #expect(try await db.read { try Queries.reading($0, id: dropped)?.autoTagIDs } == [a.id],

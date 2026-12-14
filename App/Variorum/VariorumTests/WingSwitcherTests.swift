@@ -99,7 +99,7 @@ struct WingSwitcherTests {
                         + "then the empty wing can go — or move everything to another wing.")
             // Empty it by hand: move the note home, delete the tag and the book.
             _ = try session.operations.moveNoteToWing(note.id, to: "")
-            try session.operations.deleteTag(tag.id)
+            try session.operations.deleteTag(tag.id, removing: .empty)
             for reading in try await db.read({ try Queries.readings($0, wingID: wing.id) }) {
                 try session.operations.deleteReading(reading.id)
             }

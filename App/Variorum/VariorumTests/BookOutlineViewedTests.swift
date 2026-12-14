@@ -167,12 +167,12 @@ struct BookOutlineViewedTests {
         let rows = BookOutlineRows.rows(flat: [
             entry("a", path: "life"), entry("b", path: "life"), entry("c", path: "work"),
         ])
-        #expect(rows.map(\.id) == ["path-0", "page-a", "page-b", "path-2", "page-c"])
+        #expect(rows.map(\.id) == ["path-0-life", "page-a", "page-b", "path-0-work", "page-c"])
         var tops: [String: CGFloat] = [
-            "path-0": -500, "page-a": -450, "page-b": -200, "path-2": 300, "page-c": 350,
+            "path-0-life": -500, "page-a": -450, "page-b": -200, "path-0-work": 300, "page-c": 350,
         ]
         #expect(BookOutlineViewed.pair(rows: rows, tops: tops) == Pair(postID: "b"))
-        tops["path-2"] = 0
+        tops["path-0-work"] = 0
         tops["page-c"] = 50
         #expect(BookOutlineViewed.pair(rows: rows, tops: tops) == Pair(postID: "c"),
                 "the work heading at the top introduces its note")
@@ -522,7 +522,7 @@ struct BookOutlineViewedTests {
         ]
         #expect(adopt("page-c") == BookOutlineViewed.pair(rows: chaptered, tops: landed))
         let flat = BookOutlineRows.rows(flat: [entry("a", path: "life"), entry("b", path: "life")])
-        #expect(BookOutlineViewed.adoptedPair(anchor: "path-0", rows: flat) == Pair(postID: "a"),
+        #expect(BookOutlineViewed.adoptedPair(anchor: "path-0-life", rows: flat) == Pair(postID: "a"),
                 "a tag-path heading introduces its first note")
         #expect(BookOutlineViewed.adoptedPair(anchor: "page-b", rows: flat) == Pair(postID: "b"))
     }

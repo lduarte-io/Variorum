@@ -100,7 +100,7 @@ extension MCPWriteTools.Job {
             MCPNullCharacters.count(name) + MCPNullCharacters.count(rule) + MCPNullCharacters.count(lanes ?? [])
         // VX-1079: every lane's name and the paths its rule names (each adopts
         // or mints a tag); a move writes no text (`allow_removing` is a lookup).
-        case .setGatheringLanes(_, let lanes): MCPNullCharacters.count(lanes)
+        case .setGatheringLanes(_, let lanes, _): MCPNullCharacters.count(lanes)
         case .moveNoteToLane: 0
         // VX-1050: the tag's new name is prose her body strips.
         case .renameTag(_, _, let name): MCPNullCharacters.count(name)

@@ -104,14 +104,18 @@ nonisolated enum TagManagerCopy {
         "Delete \(count) unused \(count == 1 ? "tag" : "tags")\u{2026}"
     }
 
+    /// What "unused" means, whole: nothing wears the tag and nothing names
+    /// it (`Queries.unusedTags`' rule — notes/plans/vx-1323/design.md D-6).
     static let doorHelp =
-        "Tags no note, snippet or thing in the Trash wears \u{2014} you choose which go"
+        "Tags no note, snippet or thing in the Trash wears, and no book or gathering names "
+        + "\u{2014} you choose which go"
 
     static func sheetTitle(wingName: String) -> String {
         "Unused tags in \(wingName)"
     }
 
-    static let sheetLine = "No note or block wears these \u{2014} nothing in the Trash does either. "
+    static let sheetLine = "No note or block wears these and no book or gathering names them "
+        + "\u{2014} not even in the Trash. "
         + "Uncheck any you want to keep; \u{2325}\u{2318}Z puts the rest back."
 
     /// The sheet's destructive button — the checked count.
@@ -128,52 +132,60 @@ nonisolated enum TagManagerCopy {
             : "Deleted \(count) unused tags \u{2014} \u{2325}\u{2318}Z puts them back."
     }
 
-    /// The race's refusal: everything she checked was worn (or gone) by the
-    /// press — nothing was written.
+    /// The race's refusal: everything she checked was worn, named or gone by
+    /// the press — nothing was written.
     static let nothingLeftToDelete =
         "None of those tags are unused any more \u{2014} nothing was deleted."
 
-    // MARK: - The lanes a checked tag is named by (the words: P-1151-B4-2)
+    // MARK: - What a tag's delete did beside the tag (the pane's line)
 
-    /// How many gatherings the sheet names by line before it counts the rest.
-    static let laneLineCap = 3
+    /// **The receipt of one tag's delete**, in the pane's own message line,
+    /// from the operation's answer (`Operations.TagDeletionResult.removed`) — what
+    /// the act actually did, never what the confirm listed, so a lane that was
+    /// edited or a gathering put back between the confirm and the press is
+    /// not named. Nil when the act removed nothing beside the tags that a face
+    /// shows (a stored group-by is cleared without a word; a book that stops
+    /// collecting is named by the confirm and never written): the pane then
+    /// says nothing, as for any delete of a tag alone. `subtreeCount` is how
+    /// many tags under it the act took.
+    static func deleteReceipt(name: String, subtreeCount: Int, removed: Queries.TagDeletionPlan) -> String? {
+        let gatherings = TagDeletion.distinct(removed.gatheringsToTrash)
+        let books = TagDeletion.distinct(removed.taggingListEntries.map(\.reading))
+        let lanes = removed.lanes.count
+        guard lanes > 0 || !gatherings.isEmpty || !books.isEmpty else { return nil }
 
-    /// **The sheet's lane sentences** for the CHECKED tags: one line per live
-    /// gathering whose lanes name a checked tag, in the read's order, naming
-    /// those lanes — "Also named by the lane “monday” in “week” — the lane
-    /// will stay, empty." A lane stays when its tag goes (removing a tag never
-    /// removes a lane); it is said EMPTY only where every such lane is a
-    /// one-tag lane of a checked tag — the tag is unworn, so that lane holds
-    /// nothing now and nothing after. Past `laneLineCap` gatherings, one line
-    /// counts the rest. Pure over the snapshot and the boxes, so it follows
-    /// every box she flips.
-    static func laneLines(_ uses: [Queries.LaneTagUse], checked: Set<String>) -> [String] {
-        let named: [(gathering: String, lanes: [Queries.LaneTagUse.Lane])] = uses.compactMap { use in
-            let lanes = use.lanes.filter { !$0.tagIDs.isDisjoint(with: checked) }
-            return lanes.isEmpty ? nil : (use.gatheringName, lanes)
+        var deleted = ["\u{201C}\(name)\u{201D}"]
+        if subtreeCount > 0 {
+            deleted.append("its \(subtreeCount) \(subtreeCount == 1 ? "sub-tag" : "sub-tags")")
         }
-        var lines: [String] = named.prefix(laneLineCap).map { entry in
-            let empty = entry.lanes.allSatisfy { $0.oneTagID.map(checked.contains) ?? false }
-            let stay = (entry.lanes.count == 1 ? "the lane will stay" : "the lanes will stay")
-                + (empty ? ", empty." : ".")
-            return "Also named by \(laneWords(entry.lanes.map(\.name))) in "
-                + "\u{201C}\(entry.gathering)\u{201D} \u{2014} \(stay)"
+        if lanes > 0 { deleted.append(lanes == 1 ? "a lane" : "\(lanes) lanes") }
+        var sentences = ["Deleted " + Self.joined(deleted) + "."]
+        let trash = " in the \(RecoveryCopy.trashSection)."
+        switch gatherings.count {
+        case 0: break
+        case 1: sentences.append("The gathering \(TagDeletion.named(gatherings[0])) is" + trash)
+        case 2:
+            sentences.append("The gatherings \(TagDeletion.named(gatherings[0])) and "
+                + "\(TagDeletion.named(gatherings[1])) are" + trash)
+        default: sentences.append("\(gatherings.count) gatherings are" + trash)
         }
-        let rest = named.count - laneLineCap
-        if rest > 0 {
-            lines.append("Also named by lanes in \(rest) more \(rest == 1 ? "gathering" : "gatherings").")
+        let pronoun = TagDeletion.pronoun(subtreeCount)
+        switch books.count {
+        case 0: break
+        case 1, 2:
+            sentences.append("New notes in "
+                + TagDeletion.twoByName(books.map(TagDeletion.named), joiner: "or") { "\($0) more" }
+                + " are no longer tagged with \(pronoun).")
+        default: sentences.append("New notes in \(books.count) books are no longer tagged with \(pronoun).")
         }
-        return lines
+        sentences.append("\u{2325}\u{2318}Z puts it all back.")
+        return sentences.joined(separator: " ")
     }
 
-    /// The lanes, named: one or two by name, more by count.
-    private static func laneWords(_ names: [String]) -> String {
-        func quoted(_ name: String) -> String { "\u{201C}\(name)\u{201D}" }
-        switch names.count {
-        case 1: return "the lane " + quoted(names[0])
-        case 2: return "the lanes " + quoted(names[0]) + " and " + quoted(names[1])
-        default: return "\(names.count) lanes"
-        }
+    /// Every item, the last after "and": "a", "a and b", "a, b and c".
+    private static func joined(_ items: [String]) -> String {
+        guard items.count > 1 else { return items.first ?? "" }
+        return items.dropLast().joined(separator: ", ") + " and " + items[items.count - 1]
     }
 }
 

@@ -191,7 +191,7 @@ struct BookWingMoveTests {
             let poems = try ops.createTag(name: "poems")
             let classics = try ops.createTag(name: "classics")
             let gone = try ops.createTag(name: "gone")
-            try ops.deleteTag(gone.id)
+            try ops.deleteTag(gone.id, removing: .empty)
             let destWriting = try ops.createTag(name: "writing", wingID: wing.id)
             let destDraft = try ops.createTag(parent: destWriting.id, name: "draft")
 

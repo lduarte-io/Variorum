@@ -165,7 +165,7 @@ struct ContainerOperationsTests {
             // The tag and reading die AFTER the post; their pointer rows
             // already carry the post's stamp and must not revive under dead
             // parents.
-            try ops.deleteTag(tag.id)
+            try ops.deleteTag(tag.id, removing: .empty)
             try ops.deleteReading(reading.id)
 
             try ops.restoreContainer(post.id)

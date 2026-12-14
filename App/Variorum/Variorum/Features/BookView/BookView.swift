@@ -209,6 +209,7 @@ struct BookView: View {
         onBookMode: ((String, BookStructureModel.ViewMode?) -> Void)? = nil,
         bookSearch: BookSearchModel? = nil,
         onOpenSearchHit: ((BookOpenDoor.Landing) -> Void)? = nil,
+        onBookDeleted: ((String) -> Void)? = nil,
         noteRoads: BookNoteRoads = BookNoteRoads(),
         cardTags: BookCardTagsModel? = nil,
         readTitles: BookReadTitlesModel? = nil,
@@ -237,9 +238,10 @@ struct BookView: View {
         // `structure` is injectable for the same reason `model` is:
         // a hosted test drives the view MODE from outside, and hosted
         // `.task` appearance callbacks don't fire under the test host.
-        _structure = State(
-            initialValue: structure
-                ?? BookStructureModel(session: session, readingID: readingID))
+        let resolvedStructure = structure ?? BookStructureModel(session: session, readingID: readingID)
+        // VX-1327: the page leaves when its book is gone, whatever the road.
+        if let onBookDeleted { resolvedStructure.onBookDeleted = onBookDeleted }
+        _structure = State(initialValue: resolvedStructure)
         // Injectable for `model`'s reason: a pin drives the door's `adopt`.
         _arrivals = State(
             initialValue: arrivals
@@ -1046,6 +1048,8 @@ struct BookView: View {
             VStack(alignment: .leading, spacing: BookNavigatorLayout.mastheadSpacing) {
                 bookMasthead
                 ScrollView {
+                    // Where a drag's line stands on the navigator, once per body.
+                    let navigatorDropLine = bookDropLine(navigatorDropHover)
                     // **The chapters have room.** Each GROUP is its own stack (its chapter
                     // row and the notes under it, touching, because they belong together),
                     // and the groups stand apart by the mockup's own group gap; the rows
@@ -1062,13 +1066,6 @@ struct BookView: View {
                         ForEach(structure.grouped(entries: model.entries), id: \.section?.id) { group in
                           VStack(alignment: .leading, spacing: BookNavigatorLayout.rowSpacing) {
                             if let section = group.section {
-                                // R19's insertion bar: the drop target
-                                // shows exactly where the chapter lands.
-                                if chapterDropTarget == section.id {
-                                    Rectangle()
-                                        .fill(tokens.ring)
-                                        .frame(height: 2)
-                                }
                                 // Row 8 (her "the chapters + the blocks named
                                 // the same" — the Sherlock book): a chapter
                                 // whose ONE note says its name shows ONE row,
@@ -1129,25 +1126,24 @@ struct BookView: View {
                                             doors: noteDoors, roads: noteRoads)
                                     }
                                 }
-                                .draggable(BookStructureModel.BookDrag.chapter(section.id).payload)
-                                .dropDestination(for: String.self) { items, _ in
-                                    acceptDrop(
-                                        items, chapter: .chapter(section.id),
-                                        post: .chapter(section.id))
-                                } isTargeted: { targeted in
-                                    if targeted {
-                                        chapterDropTarget = section.id
-                                    } else if chapterDropTarget == section.id {
-                                        chapterDropTarget = nil
-                                    }
-                                }
+                                .bookDrag(structure.chapterDragPayload(section.id), ended: structure.dragEnded)
+                                // The drop shows exactly where the thing in
+                                // flight lands (`chapterHeadingDrop`), as an
+                                // overlay — the rows never move under a drag.
+                                .modifier(chapterHeadingDrop(
+                                    section, line: navigatorDropLine, hover: $navigatorDropHover,
+                                    face: .navigator))
                             } else if structure.chaptersActive {
                                 Text(tokens.chromeLabel("unfiled"))
                                     .font(tokens.small.weight(.semibold))
                                     .foregroundStyle(tokens.muted)
                                     .frame(
+                                        maxWidth: .infinity,
                                         minHeight: BookNavigatorLayout.chapterRowHeight,
                                         alignment: .leading)
+                                    .unfiledHeadingDropLine(
+                                        navigatorDropLine, tokens: tokens,
+                                        probe: unfiledHeadingSite(.navigator))
                             }
                             // The top-level outline: posts; clicking one
                             // opens it in the CURRENT editor (R43 — no
@@ -1158,8 +1154,11 @@ struct BookView: View {
                                     section: section, entries: group.entries)
                                     ? [] : group.entries
                             } ?? group.entries
+                            let chapterLit = navigatorDropLine == BookDropLine.intoChapter(group.section?.id)
                             ForEach(noteLines, id: \.postID) { entry in
-                                navigatorNoteRow(entry, indented: group.section != nil)
+                                navigatorNoteRow(
+                                    entry, indented: group.section != nil, bookLine: navigatorDropLine,
+                                    chapterLit: chapterLit)
                             }
                           }
                         }
@@ -1168,20 +1167,25 @@ struct BookView: View {
                         // the end (R19). Tall, because with TWO chapters this strip is the ONLY
                         // way to move one down.
                         if structure.chaptersActive, structure.reading?.kind == .book {
-                            if chapterDropAtEnd {
-                                Rectangle()
-                                    .fill(tokens.ring)
-                                    .frame(height: 2)
-                            }
+                            // It takes the WHOLE room under the last row — up
+                            // over the gap after the last group, down to the
+                            // list's foot (`navigatorListFill`) — so no band
+                            // under the last row neither lights nor acts
+                            // (PROVISIONAL P-1232-B4-1).
                             Color.clear
-                                .frame(height: 28)
+                                .frame(
+                                    minHeight: 28 + BookNavigatorLayout.groupSpacing,
+                                    maxHeight: .infinity)
                                 .frame(maxWidth: .infinity)
-                                .contentShape(Rectangle())
-                                .dropDestination(for: String.self) { items, _ in
-                                    acceptDrop(items, chapter: .end, post: .unfiled)
-                                } isTargeted: { chapterDropAtEnd = $0 }
+                                .modifier(endZoneDrop(
+                                    line: navigatorDropLine, hover: $navigatorDropHover, face: .navigator,
+                                    reach: BookNavigatorLayout.groupSpacing))
+                                .padding(.top, -BookNavigatorLayout.groupSpacing)
                         }
                     }
+                    .modifier(NavigatorListFill(
+                        fill: navigatorListFill,
+                        active: structure.chaptersActive && structure.reading?.kind == .book))
                     // VX-562: room for the viewed chapter's wash to reach past
                     // its row (`BookNavigatorLayout.washBleed`) — the list's
                     // content steps in by the bleed and its scroll steps out
@@ -1201,6 +1205,7 @@ struct BookView: View {
                 .coordinateSpace(name: BookNavigatorFollow.space)
                 .onScrollGeometryChange(for: CGFloat.self) { $0.containerSize.height } action: { _, height in
                     navigatorFollow.listResized(height)
+                    navigatorListFill.height = height
                 }
                 .onScrollPhaseChange { _, phase in navigatorFollow.phase(phase) }
                 .onAppear { wireNavigatorFollow(proxy) }
@@ -1257,8 +1262,14 @@ struct BookView: View {
     /// **One navigator NOTE row** (factored at VX-1037 so the chapter groups
     /// and the lane groups draw the same row): the row's one door by tab, the
     /// note-title menu, the drag, and the drop that lands here.
+    ///
+    /// `chapterLit`: a book's drop lights this row's chapter whole (the one
+    /// rule's `intoChapter`), so the row wears the quiet outline.
     @ViewBuilder
-    private func navigatorNoteRow(_ entry: Queries.ReadingEntry, indented: Bool) -> some View {
+    private func navigatorNoteRow(
+        _ entry: Queries.ReadingEntry, indented: Bool, bookLine: BookDropLine? = nil,
+        chapterLit: Bool = false
+    ) -> some View {
         Button {
             // ONE door, by tab (R-cor-17): in Read the row lands the read page
             // (Scroll: the flow; Pages: the reader) and never leaves Read; the
@@ -1296,24 +1307,73 @@ struct BookView: View {
                 currentLane: BookStructureModel.destination(of: entry))
         }
         // A post row DRAGS (to another chapter) and RECEIVES (a chapter
-        // dropped between posts snaps to the nearest chapter boundary).
-        .draggable(structure.postDragPayload(entry.postID))
-        .dropDestination(for: String.self) { items, _ in
-            acceptDrop(items, chapter: .post(entry.postID), post: .post(entry.postID))
-        } isTargeted: { targeted in
-            if targeted {
-                postDropTarget = entry.postID
-            } else if postDropTarget == entry.postID {
-                postDropTarget = nil
-            }
-        }
-        .overlay(alignment: .top) {
-            // VX-1037: in a laned gathering, only where the drop would act.
-            if postDropTarget == entry.postID,
-               structure.dropLights(.post(entry.postID), entries: model.entries) {
-                Rectangle().fill(tokens.ring).frame(height: 2)
-            }
-        }
+        // dropped between posts snaps to the nearest chapter boundary). It
+        // lights where the drop acts: in a book where the one rule puts the
+        // line (`bookDropLine` — a chapter in flight lights its boundary,
+        // never this row; a drop that names no slot lights the chapter
+        // whole); in a laned gathering its LANE lights (`litLane`), never a
+        // line between rows; in a gathering with no lanes nothing lights
+        // (every drop there is the teaching offer, which moves nothing).
+        .bookDrag(structure.postDragPayload(entry.postID), ended: structure.dragEnded)
+        .modifier(LaneDropTarget(
+            tokens: tokens,
+            lit: structure.reading?.kind == .book && bookLine == BookDropLine.aboveNote(entry.postID),
+            accept: { acceptDrop($0, chapter: .post(entry.postID), post: .post(entry.postID)) },
+            targeted: { targeted in
+                dropHover($navigatorDropHover, .note(entry.postID))(targeted)
+                if structure.lanesActive { laneRowHover($navigatorLaneRowHover, entry)(targeted) }
+            },
+            line: .aboveRow,
+            probe: navigatorNoteSite(entry.postID)))
+        // A lit group's rows wear the quiet outline, never a line between
+        // rows: a laned gathering's hovered lane, or a book's chapter lit
+        // whole.
+        .laneRowOutline(
+            chapterLit
+                || (structure.lanesActive
+                    && litLane(by: navigatorLaneRowHover) == BookListRows.rowLane(entry).key),
+            tokens: tokens, probe: navigatorNoteSite(entry.postID))
+    }
+
+    /// A navigator note row as a drop target, for the DEBUG drop-region
+    /// oracle (`LaneDropProbe`).
+    private func navigatorNoteSite(_ postID: String) -> LaneDropSite {
+        LaneDropSite(
+            readingID: readingID, face: .navigator, name: LaneDropSite.noteName(postID), site: .post(postID))
+    }
+
+    /// A chaptered book's end zone on `face`, for the DEBUG drop-region oracle.
+    private func endZoneSite(_ face: LaneDropSite.Face) -> LaneDropSite {
+        LaneDropSite(readingID: readingID, face: face, name: LaneDropSite.endName, site: .unfiled)
+    }
+
+    /// A chaptered book's "unfiled" heading on `face` (its line only).
+    private func unfiledHeadingSite(_ face: LaneDropSite.Face) -> LaneDropSite {
+        LaneDropSite(readingID: readingID, face: face, name: LaneDropSite.unfiledHeadingName, site: .unfiled)
+    }
+
+    /// **A chaptered book's end zone's drop** (the page's and the
+    /// navigator's): a chapter dropped here lands last, a note leaves every
+    /// chapter (`acceptDrop`'s `.end` / `.unfiled`); its line draws over the
+    /// zone's top — never a bar that pushes the zone down under the pointer —
+    /// and only where the one rule says the thing lands there (`endZoneLit`):
+    /// a note that will stand above another unfiled note lights that note's
+    /// row instead.
+    ///
+    /// `reach`: how far the zone reaches up over the gap above it (the column's
+    /// spacing after the last row); its line draws where that gap ends, as a
+    /// heading's does.
+    private func endZoneDrop(
+        line: BookDropLine?, hover: Binding<BookDropLine.Hover?>, face: LaneDropSite.Face,
+        reach: CGFloat
+    ) -> LaneDropTarget {
+        LaneDropTarget(
+            tokens: tokens, lit: endZoneLit(line),
+            accept: { acceptDrop($0, chapter: .end, post: .unfiled) },
+            targeted: dropHover(hover, .end),
+            line: .aboveRow,
+            lineInset: reach,
+            probe: endZoneSite(face))
     }
 
     /// **VX-1037 (L-6) — a lane heading's (or the trailing group's) drop**: a
@@ -1327,7 +1387,9 @@ struct BookView: View {
         line: LaneDropTarget.LineSeat = .underName
     ) -> LaneDropTarget {
         LaneDropTarget(
-            tokens: tokens, lit: state.wrappedValue == targetKey
+            tokens: tokens,
+            lit: (state.wrappedValue == targetKey
+                    || (face == .page ? bodyLaneRowHover : navigatorLaneRowHover)?.key == targetKey)
                 && structure.dropLights(site, entries: model.entries),
             accept: { items in acceptDrop(items, chapter: .end, post: site) },
             targeted: { targeted in
@@ -2066,10 +2128,9 @@ struct BookView: View {
     /// The Outline's own page bookkeeping — NOT render state. Nothing in the
     /// body reads it, so it lives in a reference box that `@State` merely
     /// holds: its mutations never invalidate the view. (A `@State` slot
-    /// written on every content report re-lays the lazy column out on each
-    /// write; every relayout re-estimates the unrealized rows and moves the
-    /// content height, which is one more report — a loop of the landing's
-    /// own making, measured at ~7 Hz.)
+    /// written on every content report re-lays the column out on each
+    /// write, and a relayout that moves the content height is one more
+    /// report — a loop of the landing's own making.)
     ///
     /// The LANDING's own bookkeeping lives in the one authority
     /// (`LandingAuthority`, `Surface/`) — the pending anchor, the hops, the
@@ -2726,14 +2787,15 @@ struct BookView: View {
         }
     }
 
-    /// R19 drag state: the chapter the dragged one would land BEFORE, and
-    /// the end zone's highlight.
-    @State private var chapterDropTarget: String?
-
     /// **VX-646 — the navigator list's follow** (`BookNavigatorFollow`): a
     /// reference box, so the highlighted row's frame reports and the list's
     /// readings never re-render the book.
     @State private var navigatorFollow = BookNavigatorFollowMemory()
+
+    /// The navigator list's visible height, for its end zone's fill
+    /// (`NavigatorListFill`) — written by the list's scroll geometry and read
+    /// only by the fill's own frame, so a resize never re-renders the book.
+    @State private var navigatorListFill = BookNavigatorListFill()
 
     /// VX-646: the follow's road (the list's proxy) and, in DEBUG, its oracle
     /// and its phase seam — a pin plays a hand scroll through the same door
@@ -2751,7 +2813,6 @@ struct BookView: View {
         }
         #endif
     }
-    @State private var chapterDropAtEnd = false
 
     @ViewBuilder
     private func chapterMenu(_ section: ReadingSection) -> some View {
@@ -2800,12 +2861,12 @@ struct BookView: View {
     // (`OutlineBottomBar`, R-724-1): a sibling below the page's scroll, never
     // an inset on it.
 
-    /// The column is a plain `VStack` of SEGMENTS — each run of small rows
-    /// (headings, cards) a plain `VStack` whose rows virtualize themselves at
-    /// heights the manifest knows (`OutlineRunRow`), each expanded note a
-    /// direct child virtualized by the row itself (`BookOutlineRows.Segment`
-    /// has the trace). No lazy container estimates a row's height, so the
-    /// column's geometry is exact wherever it matters.
+    /// The column is a plain `VStack` whose rows are its direct children, one
+    /// per row of the row source — small rows (headings, cards) virtualizing
+    /// themselves at heights the manifest knows (`OutlineRunRow`), each
+    /// expanded note virtualized by its own row. No lazy container estimates
+    /// a row's height, so the column's geometry is exact wherever it matters
+    /// (the `BookOutlineRows` header has the trace).
     private var outlineBody: some View {
         ScrollViewReader { proxy in
             ScrollView {
@@ -2844,109 +2905,78 @@ struct BookView: View {
                                 querySpec: structure.reading?.querySpec,
                                 choose: { cardTags.setPosition($0) })
                         }
+                        // A deleted tag's leftover gathering, or an archived
+                        // one, says so IN the title block, at the page's width,
+                        // on up to `BookEmptyStateCopy.inFlowLineLimit` lines
+                        // (`BookEmptyStateCopy.takesRoom`); the ordinary empty
+                        // line stays out of flow, below.
+                        if model.entries.isEmpty,
+                           BookEmptyStateCopy.takesRoom(structure.reading, structure.standing) {
+                            BookEmptyStateLine(tokens: tokens, structure: structure, lines: BookEmptyStateCopy.inFlowLineLimit, face: "outline")
+                                .padding(.top, 6)
+                        }
                     }
+                    // Where the title block's foot stands on the page (the
+                    // controls row's, or a gathering's in-flow empty sentence
+                    // under it), for the DEBUG oracle
+                    // (`BookOutlineGeometry.controlsFeet`) — read before the
+                    // block's own bottom air.
+                    #if DEBUG
+                    .onGeometryChange(for: CGFloat.self) {
+                        $0.frame(in: .named(BookView.outlineSpace)).maxY
+                    } action: { foot in
+                        BookOutlineGeometry.recordControlsFoot(readingID, foot, owner: oracleOwner)
+                    }
+                    #endif
                     .padding(.bottom, 22)
-                    if model.entries.isEmpty {
-                        // VX-45: the one empty-state home (an archived or live gathering
-                        // speaks its own kind).
-                        Text(BookEmptyStateCopy.line(for: structure.reading))
-                            .foregroundStyle(tokens.muted)
+                    // VX-45: the one empty-state home (a live gathering speaks
+                    // its own kind; an archived or leftover gathering's line
+                    // takes room in the title block above, `takesRoom`). It
+                    // draws in the band under the controls row and takes no
+                    // room of its own, so
+                    // the first note's arrival moves no heading under it — at
+                    // the page's top no scroll could make up a line leaving
+                    // the flow above them (A-1232-17, PROVISIONAL P-1232-B5-3).
+                    .overlay(alignment: .bottomLeading) {
+                        if model.entries.isEmpty,
+                           !BookEmptyStateCopy.takesRoom(structure.reading, structure.standing) {
+                            BookEmptyStateLine(tokens: tokens, structure: structure, face: "outline")
+                        }
                     }
+                    // ONE ForEach over the rows, whose identities ARE the landing
+                    // anchors (`BookOutlineRows`): a chapter heading, the unfiled
+                    // heading, a tag-path heading, a lane heading and a note are each
+                    // one direct child of this column, so a landing reaches any row by
+                    // its identity, and a row keeps that identity — and its state —
+                    // whatever is inserted, removed, expanded or collapsed around it.
+                    // A small row re-made by its neighbours would start far and draw
+                    // its blank placeholder until its first geometry report has run
+                    // (`OutlineRunRow`), a blank page under an insert (VX-1258). Every
+                    // row virtualizes ITSELF at a height the manifest knows, so no lazy
+                    // container estimates a row's height (an estimate moves the page
+                    // out from under a landing that has already arrived).
                     // The rows are built once per body (∝ entries) and read by the
-                    // rooms and the column alike. The column draws them in SEGMENTS
-                    // (`BookOutlineRows.segments`): each run of small rows (headings,
-                    // collapsed cards) one plain `VStack`, each expanded note a direct
-                    // child. Every row carries its own landing anchor and no lazy
-                    // container stands anywhere, so every anchor exists whether its row
-                    // is on screen or not and a landing reaches any row by its id.
+                    // rooms and the column alike.
                     let rows = outlineRows
                     let rooms = laneRooms(rows)
-                    ForEach(BookOutlineRows.segments(rows: rows, isExpanded: model.isExpanded)) { segment in
-                        switch segment {
-                        case .run(let run):
-                            // A plain `VStack`, and each row virtualizes ITSELF at a height the
-                            // manifest knows (`OutlineRunRow` carries the trace): a lazy
-                            // container's average estimate for its unrealized rows moves the page
-                            // out from under a landing that has already arrived.
-                            VStack(alignment: .leading, spacing: BookOutlineHeights.rowSpacing) {
-                                ForEach(run) { row in
-                                    switch row {
-                                    case .chapter(let section):
-                                        OutlineRunRow(
-                                            anchorID: row.id, shape: .chapterHeading,
-                                            book: self, model: model, proxy: proxy
-                                        ) {
-                                            chapterHeader(section)
-                                        }
-                                    case .unfiledHeading:
-                                        // UNFILED trails the chapters (ratified,
-                                        // QUESTIONS #26(b)) — the grouping brain's
-                                        // order, rendered, never re-decided here.
-                                        OutlineRunRow(
-                                            anchorID: row.id, shape: .unfiledHeading,
-                                            book: self, model: model, proxy: proxy
-                                        ) {
-                                            if structure.lanesActive {
-                                                // VX-1037: a lane move's target too.
-                                                laneUnfiledHeader(emptyAbove: rooms.airAbove[row.id])
-                                            } else {
-                                                Text(tokens.chromeLabel("unfiled"))
-                                                    .font(tokens.heading)
-                                                    .foregroundStyle(tokens.muted)
-                                                    .padding(.top, 28)
-                                            }
-                                        }
-                                    case .lane(let lane):
-                                        // VX-1037 (L-4): a lane heading where a
-                                        // chapter heading stands — the empty
-                                        // ones too (a drop target and a "+").
-                                        OutlineRunRow(
-                                            anchorID: row.id, shape: .chapterHeading,
-                                            book: self, model: model, proxy: proxy
-                                        ) {
-                                            laneHeader(lane, emptyAbove: rooms.airAbove[row.id])
-                                        }
-                                    case .tagHeading(let path, _):
-                                        // Smart books keep tag-path sectioning
-                                        // (`grouping_tag_id`) — same heading
-                                        // voice, in the tag's chosen colour
-                                        // where it has one (VX-1134).
-                                        OutlineRunRow(
-                                            anchorID: row.id, shape: .tagHeading,
-                                            book: self, model: model, proxy: proxy
-                                        ) {
-                                            TagNameText(text: path, tag: row.namedTag, fallback: tokens.accent)
-                                                .font(tokens.title)
-                                                .padding(.top, 28)
-                                        }
-                                    case .note(let entry):
-                                        // A note inside a RUN is collapsed by
-                                        // construction (`segments` splits at
-                                        // every expanded one), so its shape is
-                                        // its card's.
-                                        OutlineRunRow(
-                                            anchorID: row.id,
-                                            shape: model.outlineCardShape(entry.postID),
-                                            book: self, model: model, proxy: proxy
-                                        ) {
-                                            postRow(entry)
-                                        }
-                                        .zIndex(tagFieldLift([entry.postID]))
-                                    }
-                                }
-                            }
-                            .zIndex(tagFieldLift(run.compactMap {
-                                if case .note(let entry) = $0 { entry.postID } else { nil }
-                            }))
-                        case .expanded(let entry):
+                    let first = rows.first?.id
+                    // Where a drag's line stands on the page, once per body.
+                    let dropLine = bookDropLine(bodyDropHover)
+                    let rowLitLane = litLane(by: bodyLaneRowHover)
+                    ForEach(rows) { row in
+                        if case .note(let entry) = row, model.isExpanded(entry.postID) {
                             // An expanded note stands on its own — the row
                             // virtualizes its surface (near the viewport ⇒
                             // real; far ⇒ a placeholder of its remembered
                             // height), so the column's geometry is exact
                             // and only near-viewport text surfaces exist.
-                            postRow(entry)
-                                .outlineAnchor(segment.id, in: self, proxy)
+                            postRow(entry, dropLine: dropLine, litLane: rowLitLane)
+                                .outlineAnchor(row.id, in: self, proxy)
                                 .zIndex(tagFieldLift([entry.postID]))
+                        } else {
+                            smallRow(
+                                row, rooms: rooms, first: row.id == first, dropLine: dropLine,
+                                litLane: rowLitLane, proxy)
                         }
                     }
                     if let end = rooms.end {
@@ -2955,7 +2985,7 @@ struct BookView: View {
                         laneRoom(end, name: "end-" + BookLanes.key(end.index))
                     }
                     if structure.chaptersActive {
-                        bodyChapterEndZone  // N21: drag a chapter past the last
+                        bodyChapterEndZone(dropLine)  // N21: drag a chapter past the last
                     }
                     // The window's line with its road (P-13o-U3-8) — the road IS the
                     // windowing.
@@ -3086,7 +3116,7 @@ struct BookView: View {
             // Reveal is SCROLL-TO and never an auto-expand: posts open collapsed
             // (QUESTIONS #43(a)), and the ROW carries the `page-<id>` anchor
             // whichever form it wears — never an inner view, whose id on an
-            // unrealized lazy row is unknown to the scroll reader. The navigator's
+            // unrealized row is unknown to the scroll reader. The navigator's
             // note-row click focuses AND reveals, so the arrival is unfolded by her
             // own act, never by the reveal.
             .onAppear {
@@ -3299,7 +3329,7 @@ struct BookView: View {
     /// insert-before semantics, same indicator grammar, and the same model
     /// door (`moveChapter(before:)`) as the navigator; the end zone below the
     /// last group lands a chapter last.
-    private func chapterHeader(_ section: ReadingSection) -> some View {
+    private func chapterHeader(_ section: ReadingSection, air: CGFloat, dropLine: BookDropLine?) -> some View {
         HStack(spacing: 6) {
             Text("⠿")
                 .font(tokens.small)
@@ -3327,35 +3357,48 @@ struct BookView: View {
                 chapterMintDoor(section)
             }
         }
-        .padding(.top, 28)
-        // The drop indicator rides as an overlay rather than a sibling row,
-        // so the heading is ONE lazy item carrying one anchor (the row-level
-        // identity the scroll reader lands on — see `outlineAnchor`).
-        .overlay(alignment: .top) {
-            if bodyChapterDropTarget == section.id {
-                Rectangle()
-                    .fill(tokens.ring)
-                    .frame(height: 2)
-            }
-        }
+        .padding(.top, air)
         // THE REACH: without a `contentShape` the body header's target would be
         // the GLYPHS (the navigator's is a `Button` and takes its row). It is the
-        // full-width row INCLUDING the 28 pt of air above it, which is the gap
-        // between one chapter's last post and the next chapter's heading — a
-        // target in the gap, without a second view to keep in sync.
+        // full-width row INCLUDING the air above it, which is the gap between
+        // one chapter's last post and the next chapter's heading — a target in
+        // the gap, without a second view to keep in sync. (The page's first
+        // heading has no air: its reach is its line.)
         .frame(maxWidth: .infinity, alignment: .leading)
         .contentShape(Rectangle())
         .contextMenu { chapterMenu(section) }
-        .draggable(BookStructureModel.BookDrag.chapter(section.id).payload)
-        .dropDestination(for: String.self) { items, _ in
-            acceptDrop(items, chapter: .chapter(section.id), post: .chapter(section.id))
-        } isTargeted: { targeted in
-            if targeted {
-                bodyChapterDropTarget = section.id
-            } else if bodyChapterDropTarget == section.id {
-                bodyChapterDropTarget = nil
-            }
-        }
+        .bookDrag(structure.chapterDragPayload(section.id), ended: structure.dragEnded)
+        // The drop indicator rides as an overlay rather than a sibling row,
+        // so the heading stays ONE row carrying one anchor (the row-level
+        // identity the scroll reader lands on — see `outlineAnchor`).
+        .modifier(chapterHeadingDrop(section, line: dropLine, hover: $bodyDropHover, face: .page))
+    }
+
+    /// **A chapter heading's drop** (the page's heading and the navigator's
+    /// row): the book's one dispatcher — a chapter dropped here lands before
+    /// this chapter, a note joins it at its top (`acceptDrop`) — through the
+    /// one drop target the lane headings use (`LaneDropTarget`, its lit line,
+    /// its probe). It lights where the one rule (`bookDropLine`) puts the
+    /// line on it: under the name for a note joining the chapter (at its top,
+    /// or — a note held over one of its rows where the book's order places
+    /// the note — wherever that order puts it, its rows outlined beside),
+    /// before the heading for a chapter landing here — or for a chapter held
+    /// over a note's row that snaps to this boundary — and nowhere the drop
+    /// would change nothing. The heading's own key is the section's id.
+    private func chapterHeadingDrop(
+        _ section: ReadingSection, line: BookDropLine?, hover: Binding<BookDropLine.Hover?>,
+        face: LaneDropSite.Face
+    ) -> LaneDropTarget {
+        let underName = line == BookDropLine.underChapterName(section.id)
+            || line == BookDropLine.intoChapter(section.id)
+        return LaneDropTarget(
+            tokens: tokens, lit: underName || line == BookDropLine.beforeChapter(section.id),
+            accept: { items in
+                acceptDrop(items, chapter: .chapter(section.id), post: .chapter(section.id))
+            },
+            targeted: dropHover(hover, .chapter(section.id)),
+            line: underName ? .underName : .beforeHeading,
+            probe: LaneDropSite(readingID: readingID, face: face, name: section.id, site: .chapter(section.id)))
     }
 
     /// **VX-1037 (L-4) — a lane's heading on the Outline's page**, where a
@@ -3369,29 +3412,36 @@ struct BookView: View {
     /// chapter heading's reach) — except under an EMPTY lane: then that air is
     /// the room under the empty lane's heading, and takes ITS drop
     /// (`emptyAbove` — `BookLanes.EmptyLaneRooms`), the same height,
-    /// so the page lays out as before. Each region's right-click is the lane
-    /// its drop moves a note into: the title line's is this lane's, the
-    /// room's the empty lane's (`laneRoom`).
+    /// so the page lays out as before. The lane's menu opens from its title
+    /// line only: the air above it, and an empty lane's room, carry none
+    /// (R-1233-12).
     @ViewBuilder
-    private func laneHeader(_ lane: Queries.LaneHeading, emptyAbove: Queries.LaneHeading?) -> some View {
+    private func laneHeader(
+        _ lane: Queries.LaneHeading, emptyAbove: Queries.LaneHeading?, air: CGFloat
+    ) -> some View {
         let key = BookLanes.key(lane.index)
         if let emptyAbove {
             VStack(alignment: .leading, spacing: 0) {
                 laneRoom(emptyAbove, name: "air-" + key)
-                laneTitleLine(lane)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .contentShape(Rectangle())
-                    .contextMenu { laneMenu(lane) }
+                laneMenuLine(lane)
                     .modifier(laneDropTarget(.chapter(key), targetKey: key, state: $bodyLaneDropTarget, face: .page))
             }
         } else {
-            laneTitleLine(lane)
-                .padding(.top, BookLanes.headingAir)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .contentShape(Rectangle())
-                .contextMenu { laneMenu(lane) }
+            laneMenuLine(lane)
+                .padding(.top, air)
                 .modifier(laneDropTarget(.chapter(key), targetKey: key, state: $bodyLaneDropTarget, face: .page))
         }
+    }
+
+    /// A lane heading's title line across the page's width, carrying the
+    /// lane's menu — the one region on the page that opens it. The air a
+    /// caller pads above it stays outside the menu (the drop target, applied
+    /// after the padding, still reaches it).
+    private func laneMenuLine(_ lane: Queries.LaneHeading) -> some View {
+        laneTitleLine(lane)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .contentShape(Rectangle())
+            .contextMenu { laneMenu(lane) }
     }
 
     /// A lane heading's line: the name (a door that puts the lane at the top
@@ -3421,18 +3471,40 @@ struct BookView: View {
 
     /// **The room under an EMPTY lane's heading** on the page: a heading's
     /// air (`headingAir`) whose drop moves the note into `lane`, lit only
-    /// where that move can work; it draws nothing else. Its right-click is
-    /// that empty lane's menu too, so the region acts for one lane
-    /// (P-1151-R1-1).
+    /// where that move can work; it carries no menu — a lane's menu opens
+    /// from its title line (R-1233-12). A deleted tag's leftover lane says why
+    /// in it, with Remove Lane beside (VX-1327) — over the air, so the page's
+    /// geometry is the same either way.
     private func laneRoom(_ lane: Queries.LaneHeading, name: String) -> some View {
         Color.clear
             .frame(height: BookLanes.headingAir)
             .frame(maxWidth: .infinity)
             .contentShape(Rectangle())
-            .contextMenu { laneMenu(lane) }
             .modifier(laneDropTarget(
                 .chapter(BookLanes.key(lane.index)), targetKey: name, state: $bodyLaneDropTarget, face: .page,
                 line: .roomTop))
+            .overlay(alignment: .leading) {
+                if lane.isLeftover { deadLaneLine(lane) }
+            }
+    }
+
+    /// A deleted tag's leftover lane: why it can never hold a note, and its
+    /// own way out.
+    private func deadLaneLine(_ lane: Queries.LaneHeading) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 8) {
+            Text(TagNameWords.laneNeverMatches(lane.deletedTags))
+                .font(tokens.small)
+                .foregroundStyle(tokens.muted)
+                .lineLimit(1)
+                .truncationMode(.tail)
+            Button(tokens.chromeLabel(CapabilityRegistry.capability(.removeLane).verb)) {
+                Task { await structure.removeLane(lane.index) }
+            }
+            .buttonStyle(VoicedButtonStyle(tokens: tokens, role: .quiet))
+            .lineLimit(1)
+            .fixedSize()
+            .help(CapabilityRegistry.capability(.removeLane).verb)
+        }
     }
 
     /// **VX-1109 — a one-tag lane's heading wears its tag's chosen colour**
@@ -3480,7 +3552,7 @@ struct BookView: View {
     /// the trailing group), lit only where that move can work. Under an EMPTY
     /// last lane its air is that lane's room (`laneHeader`'s rule).
     @ViewBuilder
-    private func laneUnfiledHeader(emptyAbove: Queries.LaneHeading?) -> some View {
+    private func laneUnfiledHeader(emptyAbove: Queries.LaneHeading?, air: CGFloat) -> some View {
         let title = Text(tokens.chromeLabel(BookPanelCopy.unfiled))
             .font(tokens.heading)
             .foregroundStyle(tokens.muted)
@@ -3494,7 +3566,7 @@ struct BookView: View {
             }
         } else {
             title
-                .padding(.top, BookLanes.headingAir)
+                .padding(.top, air)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .contentShape(Rectangle())
                 .modifier(laneDropTarget(.unfiled, targetKey: "unfiled", state: $bodyLaneDropTarget, face: .page))
@@ -3568,7 +3640,7 @@ struct BookView: View {
     /// spot.
     @MainActor
     private func acceptDrop(
-        _ items: [String],
+        _ items: [BookDragToken],
         chapter chapterSite: BookStructureModel.ChapterDropSite,
         post postSite: BookStructureModel.PostDropSite
     ) -> Bool {
@@ -3579,29 +3651,106 @@ struct BookView: View {
 
     /// The body's end drop zone (N21's twin of the navigator's R19 zone).
     @ViewBuilder
-    private var bodyChapterEndZone: some View {
+    private func bodyChapterEndZone(_ dropLine: BookDropLine?) -> some View {
         if structure.chaptersActive, structure.reading?.kind == .book {
-            if bodyChapterDropAtEnd {
-                Rectangle()
-                    .fill(tokens.ring)
-                    .frame(height: 2)
-            }
             Color.clear
                 // Tall (44): in the BODY this strip sits after a whole book's prose and
                 // is the only "put this chapter last" target there is — a two-chapter
                 // book has nowhere else to go. Empty space at the end of a scroll costs
-                // nothing.
-                .frame(height: 44)
+                // nothing. It reaches up over the column's gap after the last row, so
+                // the room right under that row takes the drop too (PROVISIONAL
+                // P-1232-B4-1); the page's layout is unchanged (the reach's padding
+                // gives back what its height takes).
+                .frame(height: 44 + BookOutlineHeights.rowSpacing)
                 .frame(maxWidth: .infinity)
-                .contentShape(Rectangle())
-                .dropDestination(for: String.self) { items, _ in
-                    acceptDrop(items, chapter: .end, post: .unfiled)
-                } isTargeted: { bodyChapterDropAtEnd = $0 }
+                .modifier(endZoneDrop(
+                    line: dropLine, hover: $bodyDropHover, face: .page, reach: BookOutlineHeights.rowSpacing))
+                .padding(.top, -BookOutlineHeights.rowSpacing)
         }
     }
 
-    @State private var bodyChapterDropTarget: String?
-    @State private var bodyChapterDropAtEnd = false
+    /// **The book target under a drag**, per face (the page's, the
+    /// navigator's): set by that target's arrival and cleared only by ITS
+    /// leaving, so passing from one target to the next never drops the light.
+    /// Where the line stands is the one rule's (`bookDropLine`).
+    @State private var bodyDropHover: BookDropLine.Hover?
+    @State private var navigatorDropHover: BookDropLine.Hover?
+
+    /// **The note row a drag hovers in a LANED gathering**, and the key of
+    /// its lane, per face: the LANE lights (`litLane`), never a line between
+    /// rows. Kept by the row's id, so passing from one row of a lane to the
+    /// next never clears the lane's light, whichever hover act lands first.
+    private struct LaneRowHover: Equatable {
+        let postID: String
+        let key: String
+    }
+
+    @State private var bodyLaneRowHover: LaneRowHover?
+    @State private var navigatorLaneRowHover: LaneRowHover?
+
+    /// A laned gathering's note row's hover act on `state`.
+    private func laneRowHover(
+        _ state: Binding<LaneRowHover?>, _ entry: Queries.ReadingEntry
+    ) -> (Bool) -> Void {
+        let key = BookListRows.rowLane(entry).key
+        return { on in
+            if on {
+                state.wrappedValue = LaneRowHover(postID: entry.postID, key: key)
+            } else if state.wrappedValue?.postID == entry.postID {
+                state.wrappedValue = nil
+            }
+        }
+    }
+
+    /// The lane a row hover lights — only where the move into it can work for
+    /// the note in flight (`dropLights`, the planner's own answer); nil
+    /// otherwise, and off a laned gathering.
+    private func litLane(by hover: LaneRowHover?) -> String? {
+        guard structure.lanesActive, let hover else { return nil }
+        let site: BookStructureModel.PostDropSite = hover.key == "unfiled" ? .unfiled : .chapter(hover.key)
+        return structure.dropLights(site, entries: model.entries) ? hover.key : nil
+    }
+
+    /// **Where a BOOK's lit drop line stands on a face** (nil: nothing lit)
+    /// — the one rule (`BookDropLine`) over what is in flight, the target
+    /// under the cursor and the book's own order. A gathering's targets light
+    /// by their own rules (`BookStructureModel.dropLights`). O(entries), read
+    /// once per body while a drag hovers.
+    private func bookDropLine(_ hover: BookDropLine.Hover?) -> BookDropLine? {
+        guard let hover, let reading = structure.reading, reading.kind == .book else { return nil }
+        let entries = model.entries
+        return BookDropLine.line(
+            carrying: structure.inFlight, over: hover, groups: structure.grouped(entries: entries),
+            entries: entries, sections: structure.sections,
+            reposition: structure.repositionsOnDrop(viewOrder: model.viewOrder),
+            frozen: reading.locked)
+    }
+
+    /// A book target's hover act on `state`: its arrival names it, its
+    /// leaving clears it only while it is still the one named.
+    private func dropHover(
+        _ state: Binding<BookDropLine.Hover?>, _ hover: BookDropLine.Hover
+    ) -> (Bool) -> Void {
+        { on in
+            if on {
+                state.wrappedValue = hover
+            } else if state.wrappedValue == hover {
+                state.wrappedValue = nil
+            }
+        }
+    }
+
+    /// Whether a chaptered book's end zone wears `line`: a note landing last,
+    /// or a chapter landing last while no "unfiled" heading stands after the
+    /// chapters (where it does, that heading wears the line).
+    private func endZoneLit(_ line: BookDropLine?) -> Bool {
+        switch line {
+        case .bookEnd?: true
+        case .afterChapters?: !structure.grouped(entries: model.entries).contains { $0.section == nil }
+        default: false
+        }
+    }
+
     /// VX-1037 (L-8): Rename Lane…'s ask — the lane and the field.
     @State private var renameLaneTarget: Int?
     @State private var renameLaneName = ""
@@ -3610,14 +3759,115 @@ struct BookView: View {
     /// and the page's, each its own.
     @State private var navigatorLaneDropTarget: String?
     @State private var bodyLaneDropTarget: String?
-    /// The navigator's post-row drop indicator.
-    @State private var postDropTarget: String?
 
     // (The navigator's "you are here" is ONE pure table, `BookNavigatorMark`
     //  (`BookOutlineViewed.swift`), read by the rows' own label views below:
     //  Outline marks the note the page is showing, every other mode the
     //  shipped rule — the focused post, and in the SPREAD both pages on
     //  screen.)
+
+    /// **One SMALL row of the Outline's column** — a heading or a collapsed
+    /// note's card — virtualized by `OutlineRunRow` at the height the manifest
+    /// knows for its shape.
+    @ViewBuilder
+    private func smallRow(
+        _ row: BookOutlineRows.Row, rooms: BookLanes.EmptyLaneRooms, first: Bool,
+        dropLine: BookDropLine?, litLane: String?, _ proxy: ScrollViewProxy
+    ) -> some View {
+        let air = headingAir(first: first)
+        switch row {
+        case .chapter(let section):
+            OutlineRunRow(
+                anchorID: row.id, shape: BookViewModel.headingShape(.chapterHeading, first: first),
+                bornNear: runRowBornNear(row.id), book: self, model: model, proxy: proxy
+            ) {
+                chapterHeader(section, air: air, dropLine: dropLine)
+            }
+        case .unfiledHeading:
+            // UNFILED trails the chapters (ratified, QUESTIONS #26(b)) — the
+            // grouping brain's order, rendered, never re-decided here.
+            OutlineRunRow(
+                anchorID: row.id, shape: BookViewModel.headingShape(.unfiledHeading, first: first),
+                bornNear: runRowBornNear(row.id), book: self, model: model, proxy: proxy
+            ) {
+                if structure.lanesActive {
+                    // VX-1037: a lane move's target too.
+                    laneUnfiledHeader(emptyAbove: rooms.airAbove[row.id], air: air)
+                } else {
+                    Text(tokens.chromeLabel("unfiled"))
+                        .font(tokens.heading)
+                        .foregroundStyle(tokens.muted)
+                        .padding(.top, air)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        // A chapter landing last lands before this heading;
+                        // a note joining the unfiled notes where the order
+                        // places it lights under its name.
+                        .unfiledHeadingDropLine(dropLine, tokens: tokens, probe: unfiledHeadingSite(.page))
+                }
+            }
+        case .lane(let lane):
+            // VX-1037 (L-4): a lane heading where a chapter heading stands —
+            // the empty ones too (a drop target and a "+").
+            OutlineRunRow(
+                anchorID: row.id, shape: BookViewModel.headingShape(.chapterHeading, first: first),
+                bornNear: runRowBornNear(row.id), book: self, model: model, proxy: proxy
+            ) {
+                laneHeader(lane, emptyAbove: rooms.airAbove[row.id], air: air)
+            }
+        case .tagHeading(let path, _, _):
+            // Smart books keep tag-path sectioning (`grouping_tag_id`) — same
+            // heading voice, in the tag's chosen colour where it has one
+            // (VX-1134).
+            OutlineRunRow(
+                anchorID: row.id, shape: BookViewModel.headingShape(.tagHeading, first: first),
+                bornNear: runRowBornNear(row.id), book: self, model: model, proxy: proxy
+            ) {
+                TagNameText(text: path, tag: row.namedTag, fallback: tokens.accent)
+                    .font(tokens.title)
+                    .padding(.top, air)
+            }
+        case .note(let entry):
+            // A small row's note is collapsed (the column draws an expanded
+            // one on its own), so its shape is its card's.
+            OutlineRunRow(
+                anchorID: row.id,
+                shape: model.outlineCardShape(entry.postID), bornNear: runRowBornNear(row.id),
+                book: self, model: model, proxy: proxy
+            ) {
+                postRow(entry, dropLine: dropLine, litLane: litLane)
+            }
+            .zIndex(tagFieldLift([entry.postID]))
+        }
+    }
+
+    /// **Whether a small row is born near** (A-1232-11): the page's last
+    /// report for its anchor (`landingBox.page`, fed by every row's report and
+    /// emptied when the Outline leaves) stands inside the near band —
+    /// `NearBand`'s one rule, as the row's own reports decide it. A note
+    /// collapsing to its card is the row this is for: its open row stood
+    /// there a moment ago, so the card draws its words in its first frame.
+    /// No known place — a first mount, a row the page never reported — is
+    /// born far, as every row was. Read at the row's first install only (its
+    /// `@State` keeps that value); O(1) per row. The place may be stale for a
+    /// row that left the column and came back; its first report corrects it
+    /// through the hop, as for every row.
+    private func runRowBornNear(_ anchorID: String) -> Bool {
+        guard let top = landingBox.page.tops[anchorID],
+              let height = landingBox.page.heights[anchorID]
+        else { return false }
+        let distance = NearBand.distance(top: top, height: height, margin: Self.runRowNearMargin)
+        return NearBand.decide(distance: distance, near: false, margin: Self.runRowNearMargin) == true
+    }
+
+    /// **The air above a heading on the page**: a mid-page heading's
+    /// (`BookLanes.headingAir` — the room between the notes above it and its
+    /// title), none on the page's FIRST row, which stands at the title
+    /// block's own spacing under the controls row (VX-1273, PROVISIONAL
+    /// P-1232-B5-2). A first heading never has an empty lane above it, so no
+    /// room is lost.
+    private func headingAir(first: Bool) -> CGFloat {
+        first ? 0 : BookLanes.headingAir
+    }
 
     /// VX-1146 — the room under each EMPTY lane's heading on the page, over
     /// the body's own rows (`BookLanes.emptyLaneRooms`); none off a laned
@@ -3626,8 +3876,9 @@ struct BookView: View {
         structure.lanesActive ? BookLanes.emptyLaneRooms(rows: rows) : .init()
     }
 
-    /// Outline's flat row list (`BookOutlineRows`): chapters from the
-    /// structure model where they govern, else the tag-path grammar.
+    /// Outline's row list (`BookOutlineRows`): chapters from the structure
+    /// model where they govern, lanes on a laned gathering, else the tag-path
+    /// grammar.
     private var outlineRows: [BookOutlineRows.Row] {
         Self.outlineRows(structure: structure, entries: model.entries)
     }
@@ -3707,8 +3958,11 @@ struct BookView: View {
 
     /// One post in the outline — its own builder, so the row has an INIT
     /// the virtualization counter can ride (the `ReadingFlowView` precedent).
-    private func postRow(_ entry: Queries.ReadingEntry) -> some View {
-        OutlinePostRow(
+    private func postRow(
+        _ entry: Queries.ReadingEntry, dropLine: BookDropLine?, litLane: String?
+    ) -> some View {
+        let birth = expandedRowBirth(entry.postID)
+        return OutlinePostRow(
             session: session, model: model, structure: structure,
             entry: entry, tokens: tokens, gutter: outlineGutter,
             badge: ownershipBadge(entry.postID),
@@ -3720,7 +3974,79 @@ struct BookView: View {
             // VX-1038: the header's pills and "+".
             tags: cardTags,
             // VX-1080: which one long title may move.
-            ticker: titleTicker)
+            ticker: titleTicker,
+            // A-1232-13: a note opened where the page stood it.
+            bornNear: birth.near, bornFloor: birth.floor,
+            // R-1233-18: in a book, the row's drop light by the one rule; in a
+            // laned gathering, the lane's; in a gathering with no lanes, none.
+            bookDrop: rowDrop(entry, dropLine: dropLine, litLane: litLane))
+    }
+
+    /// **A page card's drop light.** In a BOOK, the one rule's line
+    /// (`bookDropLine`) — and where that rule lights a chapter whole (a drop
+    /// that names no slot, as in a stamp order: `intoChapter`), the cards of
+    /// that chapter wear the quiet outline beside its heading's line. In a
+    /// LANED gathering the order inside a lane is the gathering's, so no line
+    /// ever stands between cards: a hover on a card lights that card's LANE —
+    /// its heading's line under the name and its cards' quiet outline
+    /// (PROVISIONAL P-1232-B2-2) — where the move can work, and nothing over
+    /// the note's own lane (the drop there is the teaching offer, spoken after
+    /// it). nil in a gathering with no lanes: every drop there is the teaching
+    /// offer, which moves nothing, so nothing lights.
+    private func rowDrop(
+        _ entry: Queries.ReadingEntry, dropLine: BookDropLine?, litLane: String?
+    ) -> BookRowDrop? {
+        if structure.reading?.kind == .book {
+            var outlined = false
+            if case .intoChapter(let sectionID)? = dropLine {
+                outlined = structure.chapterID(of: entry.postID) == sectionID
+            }
+            return BookRowDrop(
+                lit: dropLine == .aboveNote(entry.postID),
+                hover: dropHover($bodyDropHover, .note(entry.postID)),
+                outlined: outlined)
+        }
+        guard structure.lanesActive else { return nil }
+        return BookRowDrop(
+            lit: false, hover: laneRowHover($bodyLaneRowHover, entry),
+            outlined: litLane == BookListRows.rowLane(entry).key)
+    }
+
+    /// **Where a note's open row is born** (A-1232-13): the page's last
+    /// report for its anchor — its card's, a moment before it opened
+    /// (`landingBox.page`, emptied when the Outline leaves) — inside the
+    /// expanded rows' near band (`NearBand`'s one rule, the band its own
+    /// observer decides by) makes it born near, its surfaces mounted from the
+    /// first frame and its row holding that card's height until a surface
+    /// has drawn; no known place (a first mount, a row far away) is born far,
+    /// its placeholder as before (VX-91's guard on mounting a far row early
+    /// unchanged). A row the landing pre-mounts — a mint's arrival, from the
+    /// moment it is pending, or a focused note with a memory at this width —
+    /// is born as that road has it, never by this rule: it already stands at
+    /// its real height from its first frame, and in the live order a mint's
+    /// note is delivered as a card BEFORE its arrival opens it, so its card's
+    /// report would otherwise make the opened row born near with the card's
+    /// floor, and the arrival's one least move was read against a row that
+    /// stood elsewhere in its first frame (two more moves and the air under
+    /// the note — `MintArrivalScrollTests`). Only the note a SINGLE opening
+    /// act opened is born by this rule (`singlyOpenedPostID`): "expand all"
+    /// opens every card at once, and born near they would all mount their
+    /// surfaces in one frame — the rows it opens are born far, and the near
+    /// band realizes them by their own reports (P3, `BookOutlineCostTests`).
+    /// Read only at the open row's first install (its `@State` keeps the
+    /// value); O(1) per row.
+    private func expandedRowBirth(_ postID: String) -> (near: Bool, floor: CGFloat?) {
+        guard model.singlyOpenedPostID == postID,
+              model.pendingArrival != postID, !model.outlineRowPreMounts(postID)
+        else { return (false, nil) }
+        let anchor = BookOutlineRows.Row.noteAnchor(postID)
+        guard let top = landingBox.page.tops[anchor], let height = landingBox.page.heights[anchor]
+        else { return (false, nil) }
+        let margin = OutlinePostRow.nearMargin
+        let distance = NearBand.distance(top: top, height: height, margin: margin)
+        guard NearBand.decide(distance: distance, near: false, margin: margin) == true
+        else { return (false, nil) }
+        return (true, height)
     }
 }
 
@@ -3733,6 +4059,43 @@ struct BookView: View {
 @MainActor
 enum BookOutlineMaterialization {
     static var count = 0
+}
+
+/// **How many times each small Outline row was MADE** — a new
+/// `OutlineRunRow` view with fresh state (its `near` false again) — by book
+/// and by the row's anchor. Each view is born holding a `Birth` in a
+/// `@State`, which keeps the first value it is given and drops every later
+/// initializer's, so a row's body reading a birth it has not read before is
+/// a new view of that row. A row that keeps its identity across an act
+/// counts one; a row re-made by its neighbours counts again. One book
+/// mounted once (the pins' shape): two live views of one row would count
+/// each other's bodies. Keyed by the book (`DebugProbeScope`'s reason:
+/// suites run in parallel); two numbers per row, so it never grows with the
+/// session.
+@MainActor
+enum BookOutlineRowMakes {
+    @MainActor
+    final class Birth {
+        let serial: Int
+        init() {
+            BookOutlineRowMakes.serial += 1
+            serial = BookOutlineRowMakes.serial
+        }
+    }
+
+    private static var serial = 0
+    private static var rows: [String: [String: (last: Int, makes: Int)]] = [:]
+
+    static func see(_ readingID: String, _ anchorID: String, _ birth: Birth) {
+        let seen = rows[readingID]?[anchorID]
+        guard seen?.last != birth.serial else { return }
+        rows[readingID, default: [:]][anchorID] = (birth.serial, (seen?.makes ?? 0) + 1)
+    }
+
+    /// Each row's count of makes so far, for one book.
+    static func makes(_ readingID: String) -> [String: Int] {
+        (rows[readingID] ?? [:]).mapValues(\.makes)
+    }
 }
 
 
@@ -3755,6 +4118,7 @@ enum BookOutlineGeometry {
     private static var rowHeightStore = OwnedRegistrations<String, CGFloat>()
     private static var navigatorFrameStore = OwnedRegistrations<String, CGRect>()
     private static var mastheadTitleLineStore = OwnedRegistrations<String, CGFloat>()
+    private static var controlsFootStore = OwnedRegistrations<String, CGFloat>()
     private static var navigatorChapterRowStore = OwnedRegistrations<String, CGRect>()
     private static var navigatorNoteRowStore = OwnedRegistrations<String, CGRect>()
     private static var navigatorChapterMarkStore = OwnedRegistrations<String, Bool>()
@@ -3808,6 +4172,12 @@ enum BookOutlineGeometry {
     /// column" is a claim about THIS line, so the pins read it rather than the
     /// whole column (whose width any other child can move).
     static var mastheadTitleLines: [String: CGFloat] { mastheadTitleLineStore.current }
+    /// **Where the Outline's title block ends** — the foot of its last line
+    /// (the controls row, "expand all · collapse all" and the tags switch, or
+    /// under it a gathering's in-flow empty sentence), in the page's visible
+    /// space like `anchorTops`, keyed by the book: the line the first
+    /// heading's distance is measured from.
+    static var controlsFeet: [String: CGFloat] { controlsFootStore.current }
     static var navigatorChapterRows: [String: CGRect] { navigatorChapterRowStore.current }
     static var navigatorNoteRows: [String: CGRect] { navigatorNoteRowStore.current }
     /// **VX-562 — what the navigator MARKED**: per chapter row (by section
@@ -3885,6 +4255,10 @@ enum BookOutlineGeometry {
 
     static func recordMastheadTitleLine(_ readingID: String, _ width: CGFloat, owner: UUID) {
         mastheadTitleLineStore.publish(width, for: readingID, owner: owner)
+    }
+
+    static func recordControlsFoot(_ readingID: String, _ foot: CGFloat, owner: UUID) {
+        controlsFootStore.publish(foot, for: readingID, owner: owner)
     }
 
     static func recordNavigatorRow(_ id: String, chapter: Bool, _ frame: CGRect, owner: UUID) {
@@ -3965,6 +4339,7 @@ enum BookOutlineGeometry {
         rowHeightStore.release(owner: owner)
         navigatorFrameStore.release(owner: owner)
         mastheadTitleLineStore.release(owner: owner)
+        controlsFootStore.release(owner: owner)
         navigatorChapterRowStore.release(owner: owner)
         navigatorNoteRowStore.release(owner: owner)
         navigatorChapterMarkStore.release(owner: owner)
@@ -3998,6 +4373,7 @@ enum BookOutlineGeometry {
     static func resetNavigator() {
         navigatorFrameStore.forgetAll()
         mastheadTitleLineStore.forgetAll()
+        controlsFootStore.forgetAll()
         navigatorChapterRowStore.forgetAll()
         navigatorNoteRowStore.forgetAll()
         navigatorChapterMarkStore.forgetAll()
@@ -4548,9 +4924,22 @@ private extension View {
 /// **What it is NOT:** it is not the closed "one row scale per lazy run"
 /// road. The expanded notes — and therefore the ONE live editor — keep their
 /// exact identity and position as direct children of the column (P-3's
-/// fence); only runs of headings and collapsed cards change form, and no
-/// liveness mechanism is touched. Anchors are kept on every row, realized or
-/// not, so `scrollTo(id:)` is unchanged and no landing pin's mechanism moves.
+/// fence); only headings and collapsed cards take this form, and no liveness
+/// mechanism is touched. Anchors are kept on every row, realized or not, so
+/// `scrollTo(id:)` reaches any row.
+///
+/// A row keeps its identity — and with it `near` — whatever is inserted,
+/// expanded or collapsed around it (each row is one direct child of the
+/// column, keyed by its anchor): a row re-made by its neighbours would draw
+/// its placeholder until its first report's hop has run, a blank page under
+/// an insert (VX-1258).
+///
+/// A row that must be new where the page already stands — a note collapsing
+/// to its card — is BORN near when the page knows its anchor's place inside
+/// the near band (`BookView.runRowBornNear`), so it draws its content in its
+/// first frame rather than its placeholder (A-1232-11). A row with no known
+/// place (every row of a first mount) is born far, so a mount realizes only
+/// what its reports find near (P3).
 private struct OutlineRunRow<Content: View>: View {
     let anchorID: String
     let shape: BookOutlineHeights.Shape
@@ -4558,18 +4947,38 @@ private struct OutlineRunRow<Content: View>: View {
     let model: BookViewModel
     let proxy: ScrollViewProxy
     @ViewBuilder let content: () -> Content
-    /// Starts false so a far row never draws real content for one frame; the
-    /// row's own first geometry report decides (`OutlinePostRow`'s rule).
-    @State private var near = false
+    /// The row's first value only (a `@State` keeps the value it is born with
+    /// and drops every later initializer's): far unless `bornNear`, so a far
+    /// row never draws real content for one frame; every later change is the
+    /// row's own geometry reports' (`OutlinePostRow`'s rule).
+    @State private var near: Bool
     #if DEBUG
     @Environment(\.debugOracleOwner) private var oracleOwner
+    /// The mark this view was born with (`BookOutlineRowMakes`): a `@State`
+    /// keeps its FIRST value and drops every later initializer's.
+    @State private var birth = BookOutlineRowMakes.Birth()
     #endif
+
+    init(
+        anchorID: String, shape: BookOutlineHeights.Shape, bornNear: Bool,
+        book: BookView, model: BookViewModel, proxy: ScrollViewProxy,
+        @ViewBuilder content: @escaping () -> Content
+    ) {
+        self.anchorID = anchorID
+        self.shape = shape
+        self.book = book
+        self.model = model
+        self.proxy = proxy
+        self.content = content
+        _near = State(initialValue: bornNear)
+    }
 
     var body: some View {
         #if DEBUG
         // VX-1148's oracle: what this row draws in the frame this body feeds.
         let _ = BookOutlineGeometry.recordRunRowFace(
             anchorID, real: near, owner: oracleOwner ?? DebugOracleOwner.unowned)
+        let _ = BookOutlineRowMakes.see(model.readingID, anchorID, birth)
         #endif
         Group {
             if near {
@@ -4642,6 +5051,8 @@ private struct OutlinePostRow: View {
     /// VX-1080 (T-2): the book's one title arbiter — which ONE long title may
     /// move (nil: a harness mount; titles rest).
     let ticker: BookTitleTickerModel?
+    /// The row's drop light (`BookView.rowDrop`); nil lights nothing.
+    let bookDrop: BookRowDrop?
 
     init(
         session: AppSession, model: BookViewModel, structure: BookStructureModel,
@@ -4651,8 +5062,12 @@ private struct OutlinePostRow: View {
         noteDoors: BookNoteTitleDoors = BookNoteTitleDoors(),
         noteRoads: BookNoteRoads = BookNoteRoads(),
         tags: BookCardTagsModel? = nil,
-        ticker: BookTitleTickerModel? = nil
+        ticker: BookTitleTickerModel? = nil,
+        bornNear: Bool = false,
+        bornFloor: CGFloat? = nil,
+        bookDrop: BookRowDrop? = nil
     ) {
+        self.bookDrop = bookDrop
         self.session = session
         self.model = model
         self.structure = structure
@@ -4665,6 +5080,8 @@ private struct OutlinePostRow: View {
         self.noteRoads = noteRoads
         self.tags = tags
         self.ticker = ticker
+        self.bornFloor = bornFloor
+        _nearViewport = State(initialValue: bornNear)
     }
 
     /// VX-1038 (T-1): where the pills' own row starts — the title's leading
@@ -4683,22 +5100,32 @@ private struct OutlinePostRow: View {
 
     /// Row 53: is this row near the viewport? An EXPANDED row far from it
     /// renders a placeholder of its remembered height instead of its text
-    /// surface — the book's own virtualization of the heavy unit, now that
-    /// expanded rows stand outside the lazy containers. Starts false so a
-    /// far row never mounts a surface for one frame; the row's first
-    /// geometry report decides.
-    @State private var nearViewport = false
+    /// surface — the book's own virtualization of the heavy unit, since no
+    /// lazy container holds the column. Its first value only
+    /// is the caller's (`bornNear`): a note opened where the page already
+    /// stood it inside the near band mounts its surfaces from its first
+    /// frame (A-1232-13); every other row starts far, so a far row never
+    /// mounts a surface for one frame, and its first geometry report decides.
+    @State private var nearViewport: Bool
     /// How far beyond the viewport (in points, above and below) a row still
     /// counts as near — generous, so a surface is realized before it
     /// scrolls into view and released well after it leaves.
-    private static let nearMargin: CGFloat = 2500
+    fileprivate static let nearMargin: CGFloat = 2500
+    /// **The height an opening note's row holds until its surface has drawn**
+    /// (A-1232-13): the height its card stood at a moment ago, so the rows
+    /// under it stay where they were rather than standing under an empty
+    /// surface (shorter) or the unmeasured guess (`expandedUnknown`, taller
+    /// than the page — every row under it off the page for the frames
+    /// before the surface drew). nil for a row not born near. Released for
+    /// good the first time a surface says it shows the note (`floorReleased`);
+    /// a remembered size, when there is one, already reserves the real height
+    /// (`StableSurface`), which stands above this floor.
+    let bornFloor: CGFloat?
+    @State private var floorReleased = false
     /// The placeholder height for an expanded note the column has never
     /// measured (expanded far away, by "expand all"); it corrects when the
     /// row nears the viewport.
     private static let unmeasuredSurfaceHeight: CGFloat = 800
-
-    /// This row's drop indicator (a chapter or a post is hovering).
-    @State private var dropTargeted = false
 
     /// VX-75: whether the live editor mounted in this row has drawn its note
     /// at its real height. Until it has, the read surface stays mounted under
@@ -4743,7 +5170,7 @@ private struct OutlinePostRow: View {
                     // note box — so the row is the prose at Write's measure and nothing
                     // else.
                     postHeader
-                        .bookDropRow(self, targeted: $dropTargeted, tokens: tokens)
+                        .bookDropRow(self, tokens: tokens)
                         .frame(maxWidth: BookView.proseColumn, alignment: .leading)
                         // VX-1038: the "+" field's suggestions hang over the
                         // note's text below the header.
@@ -4774,7 +5201,10 @@ private struct OutlinePostRow: View {
                                             // one live surface.
                                             model.focus(entry.postID, fanBlock: blockID)
                                         },
-                                        onShowing: { readShowing = true })
+                                        onShowing: {
+                                            readShowing = true
+                                            floorReleased = true
+                                        })
                                 }
                                 .id("read-\(entry.postID)")
                                 .onAppear { materialized() }
@@ -4807,7 +5237,10 @@ private struct OutlinePostRow: View {
                                         fanSeed: model.fanSeed,
                                         barPlacement: .inSidebarBox,
                                         gutter: gutter,
-                                        onLiveShowing: { liveShowing = true })
+                                        onLiveShowing: {
+                                            liveShowing = true
+                                            floorReleased = true
+                                        })
                                 }
                                 .id(entry.postID)
                                 .opacity(liveShowing ? 1 : 0)
@@ -4825,10 +5258,11 @@ private struct OutlinePostRow: View {
                 }
                 .frame(maxWidth: BookView.proseColumn, alignment: .leading)
                 .padding(.bottom, 26)
+                .frame(minHeight: floorReleased ? nil : bornFloor, alignment: .top)
                 .modifier(NearViewportObserver(near: $nearViewport, margin: Self.nearMargin, space: BookView.outlineSpace))
             } else {
                 collapsedPostCard
-                    .bookDropRow(self, targeted: $dropTargeted, tokens: tokens)
+                    .bookDropRow(self, tokens: tokens)
                     .frame(maxWidth: BookView.proseColumn, alignment: .leading)
                     .padding(.bottom, 2)
                     .onAppear { materialized() }
@@ -4893,18 +5327,21 @@ private struct OutlinePostRow: View {
 
     /// The row's own drag/drop contract, shared by both forms
     /// (collapsed card and expanded header) through `bookDropRow`.
-    fileprivate var dragPayload: String {
+    fileprivate var dragPayload: BookDragToken {
         // VX-1037: a laned gathering also records the note in flight, so the
         // lane headings light only where its move can work.
         structure.postDragPayload(entry.postID)
     }
 
-    /// VX-1037: whether a drop on this row would act (the false-offer rule).
-    fileprivate var dropLights: Bool {
-        structure.dropLights(.post(entry.postID), entries: model.entries)
+    /// Where this row stands as a drop target, for the DEBUG drop-region
+    /// oracle (`LaneDropProbe`).
+    fileprivate var dropSite: LaneDropSite {
+        LaneDropSite(
+            readingID: structure.readingID, face: .page,
+            name: LaneDropSite.noteName(entry.postID), site: .post(entry.postID))
     }
 
-    fileprivate func accept(_ items: [String]) -> Bool {
+    fileprivate func accept(_ items: [BookDragToken]) -> Bool {
         structure.acceptDrop(
             items, chapter: .post(entry.postID), post: .post(entry.postID),
             entries: model.entries, viewOrder: model.viewOrder)
@@ -5052,8 +5489,12 @@ private struct OutlinePostRow: View {
             .padding(.horizontal, 16)
             .padding(.vertical, 13)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(tokens.card)
-            .clipShape(RoundedRectangle(cornerRadius: 10))
+            // The card's ground is a rounded SHAPE, never a clip: the "+"
+            // field's matches hang past the card's foot over the rows below
+            // (the row lifts itself above them — `tagFieldLift`), and a clip
+            // here cut them at the card's edge. Nothing else in the card
+            // reaches its edge (its padding; the title's ticker clips itself).
+            .background(tokens.card, in: RoundedRectangle(cornerRadius: 10))
             .overlay(RoundedRectangle(cornerRadius: 10).stroke(tokens.line, lineWidth: 1))
             .contentShape(Rectangle())
         }
@@ -5076,28 +5517,107 @@ private struct OutlinePostRow: View {
     }
 }
 
+/// The navigator list's visible height (`NavigatorListFill`'s one input).
+@Observable
+final class BookNavigatorListFill {
+    var height: CGFloat = 0
+}
+
+/// **The navigator's rows stand in at least the list's visible height**, so
+/// a chaptered book's end zone — the column's one row that grows — takes the
+/// whole room under the last row (no band there that neither lights nor
+/// acts). The height is read by a child view, so a resize re-renders this
+/// frame alone, never the book.
+struct NavigatorListFill: ViewModifier {
+    let fill: BookNavigatorListFill
+    let active: Bool
+
+    @ViewBuilder
+    func body(content: Content) -> some View {
+        if active {
+            NavigatorListFillFrame(fill: fill, content: content)
+        } else {
+            content
+        }
+    }
+}
+
+private struct NavigatorListFillFrame<Content: View>: View {
+    let fill: BookNavigatorListFill
+    let content: Content
+
+    var body: some View {
+        content.frame(minHeight: fill.height, alignment: .top)
+    }
+}
+
+/// **A page card's drop light** — whether the line stands above this row
+/// now (a book's one rule, `BookDropLine`), whether the row wears the quiet
+/// lit outline, and the row's hover act (it names the row as the page's
+/// target under the drag).
+fileprivate struct BookRowDrop {
+    let lit: Bool
+    let hover: (Bool) -> Void
+    /// The row's group is lit whole by a hover on one of its rows — a laned
+    /// gathering's lane, or a book's chapter where its order places the note
+    /// — so the row wears the quiet lit outline (PROVISIONAL P-1232-B2-2).
+    var outlined = false
+}
+
 private extension View {
     /// One modifier, both of an outline row's forms: the row drags
     /// (its post) and receives (a chapter snapping to the nearest boundary,
-    /// or another post filing into this one's chapter). The insertion bar is
-    /// the same grammar the chapter drag has used since R19.
-    func bookDropRow(
-        _ row: OutlinePostRow, targeted: Binding<Bool>, tokens: VoiceTokens
-    ) -> some View {
+    /// or another post filing into this one's chapter) through the page's
+    /// one drop target (`LaneDropTarget`). It lights only as `bookDrop`
+    /// says (`BookView.rowDrop` — the false-offer rule): nil lights nothing.
+    func bookDropRow(_ row: OutlinePostRow, tokens: VoiceTokens) -> some View {
         self
             .frame(maxWidth: .infinity, alignment: .leading)
             .contentShape(Rectangle())
-            .draggable(row.dragPayload)
-            .dropDestination(for: String.self) { items, _ in
-                row.accept(items)
-            } isTargeted: { targeted.wrappedValue = $0 }
-            .overlay(alignment: .top) {
-                // VX-1037: in a laned gathering the bar draws only where the
-                // drop would act (`dropLights` — the false-offer rule).
-                if targeted.wrappedValue, row.dropLights {
-                    Rectangle().fill(tokens.ring).frame(height: 2)
-                }
+            .bookDrag(row.dragPayload, ended: row.structure.dragEnded)
+            .modifier(LaneDropTarget(
+                tokens: tokens,
+                lit: row.bookDrop?.lit ?? false,
+                accept: row.accept,
+                targeted: { on in row.bookDrop?.hover(on) },
+                line: .aboveRow,
+                probe: row.dropSite))
+            .laneRowOutline(row.bookDrop?.outlined ?? false, tokens: tokens, probe: row.dropSite)
+    }
+
+    /// **The quiet lit outline** a laned gathering's row wears while a note
+    /// in flight hovers a row of its lane and the move there can work
+    /// (PROVISIONAL P-1232-B2-2, the List's face): the line's ink, softened,
+    /// round the row — so a lit target is under her eyes where the lane's
+    /// heading has scrolled away. It takes no hits.
+    func laneRowOutline(_ lit: Bool, tokens: VoiceTokens, probe: LaneDropSite) -> some View {
+        overlay {
+            if lit {
+                RoundedRectangle(cornerRadius: 6)
+                    .stroke(tokens.ring.opacity(0.5), lineWidth: 1)
+                    .laneDropLineProbe(probe)
+                    .allowsHitTesting(false)
             }
+        }
+    }
+
+    /// A chaptered book's "unfiled" heading wears a book drag's line (the
+    /// heading itself takes no drop): at its top while a chapter in flight
+    /// would land last, before it (`BookDropLine.afterChapters`); under its
+    /// name while a note joins the notes outside every chapter where the
+    /// book's order places it (`.intoChapter(nil)` — its rows outlined beside).
+    func unfiledHeadingDropLine(_ line: BookDropLine?, tokens: VoiceTokens, probe: LaneDropSite) -> some View {
+        let atTop = line == BookDropLine.afterChapters
+        return overlay(alignment: atTop ? .top : .bottom) {
+            if atTop || line == BookDropLine.intoChapter(nil) {
+                Rectangle().fill(tokens.ring).frame(height: 2)
+                    .laneDropLineProbe(probe)
+                    // A zero-height frame on the seat's edge, its content
+                    // top-aligned: the line hangs DOWN from that edge.
+                    .frame(height: 0, alignment: .top)
+                    .allowsHitTesting(false)
+            }
+        }
     }
 }
 

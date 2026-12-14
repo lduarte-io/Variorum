@@ -146,7 +146,7 @@ struct OwnerAdoptionTests {
         let tag = try ops.createTag(name: "life-\(label)")
         note("tag", tag.id)
         let doomedTag = try ops.createTag(name: "gone-\(label)")
-        try ops.deleteTag(doomedTag.id)
+        try ops.deleteTag(doomedTag.id, removing: .empty)
         note("tag", doomedTag.id)
 
         let reading = try ops.createReading(name: "A book \(label)", kind: .book)

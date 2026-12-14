@@ -41,6 +41,15 @@ nonisolated enum MobileShelfFaces {
     /// The tags a book's row shows: smart → the spec's own query tags
     /// (tagsAll + tags, the Mac's order); curated → the most-applied
     /// member-post paths the caller aggregated (`Queries.shelfBookTags`).
+    static func tagNames(
+        for book: Queries.ShelfBook, curatedTags: [String: [String]],
+        ruleNames: [String: [StoredTagName]] = [:]
+    ) -> [StoredTagName] {
+        ShelfOrder.smartQueryTagNames(of: book.reading, ruleNames: ruleNames)
+            ?? (curatedTags[book.reading.id] ?? []).map { StoredTagName.live(path: $0) }
+    }
+
+    /// The same as live paths only (a gathering's deleted terms left out).
     static func tagPaths(
         for book: Queries.ShelfBook, curatedTags: [String: [String]],
         ruleTags: [String: [String]] = [:]
@@ -71,6 +80,14 @@ nonisolated enum MobileShelfFaces {
     static func meta(
         for book: Queries.ShelfBook, tagPaths: [String], isDaily: Bool
     ) -> String {
+        meta(for: book, tagNames: tagPaths.map { StoredTagName.live(path: $0) }, isDaily: isDaily)
+    }
+
+    /// The meta line over the tags as named: a gathering's deleted term reads
+    /// "#walk (deleted)" (`TagNameWords.leafTerm`, VX-1327).
+    static func meta(
+        for book: Queries.ShelfBook, tagNames: [StoredTagName], isDaily: Bool
+    ) -> String {
         var parts: [String] = []
         if book.reading.kind == .gathering {
             parts.append(gatheringWord)
@@ -81,8 +98,8 @@ nonisolated enum MobileShelfFaces {
                                       : (count == 1 ? "note" : "notes")
             parts.append("\(count) \(word)")
         }
-        if !tagPaths.isEmpty {
-            parts.append(tagPaths.map { "#\(leaf($0))" }.joined(separator: " "))
+        if !tagNames.isEmpty {
+            parts.append(tagNames.map { TagNameWords.leafTerm($0) }.joined(separator: " "))
         }
         if isDaily { parts.append("daily") }
         return parts.joined(separator: " · ")

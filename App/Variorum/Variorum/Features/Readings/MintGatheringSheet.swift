@@ -47,27 +47,36 @@ struct MintGatheringSheet: View {
                 .lineLimit(1)
             RuleTreeEditor(model: model, tokens: tokens, emptyNotice: RuleEditorCopy.mintEmpty)
             // The quick path: two or more tags picked offer one lane per
-            // tag, in the order picked; on switches the rule to "any of
-            // these" (R-1151-14).
-            if let tagIDs = model.quickPathTagIDs {
+            // tag; on switches the rule to "any of these" (R-1151-14). While
+            // it is on, the lanes themselves are listed — one row each, in
+            // the order the mint will make them, reordered by the app's drag
+            // or the rows' Move Up / Move Down (VX-1275, PROVISIONAL
+            // P-1232-B3-1); while it is off nothing is listed.
+            if model.quickPathTagIDs != nil {
                 VStack(alignment: .leading, spacing: 4) {
                     Text(tokens.chromeLabel(BookLanesCopy.section))
                         .font(tokens.small)
                         .foregroundStyle(tokens.faint)
                         .lineLimit(1)
-                    HStack(alignment: .firstTextBaseline, spacing: 8) {
-                        VoicedChip(
-                            tokens: tokens, text: BookLanesCopy.quickPathChip(on: model.lanePerTagOn),
-                            on: model.lanePerTagOn,
-                            action: pressQuickPath, lines: 1)
-                            .lineLimit(1)
-                            .fixedSize()
-                        Text(BookLanesCopy.quickPathLine(tagIDs.map { id in
-                            model.tags.first { $0.id == id }?.name ?? ""
-                        }))
-                            .font(tokens.small)
-                            .foregroundStyle(tokens.muted)
-                            .lineLimit(1)
+                    VoicedChip(
+                        tokens: tokens, text: BookLanesCopy.quickPathChip(on: model.lanePerTagOn),
+                        on: model.lanePerTagOn,
+                        action: pressQuickPath, lines: 1)
+                        .lineLimit(1)
+                        .fixedSize()
+                    if model.lanePerTagOn, let lanes = model.quickPathLanes {
+                        ReorderLineList(
+                            tokens: tokens, count: lanes.count,
+                            chipTitle: { index in
+                                lanes.indices.contains(index) ? laneName(lanes[index]) : ""
+                            },
+                            move: { from, before in model.moveQuickPathLane(from: from, before: before) },
+                            rowGap: 6, maxHeight: Self.lanesMaxHeight, probe: Self.lanesProbe
+                        ) { index in
+                            if lanes.indices.contains(index) { laneRow(lanes[index]) }
+                        } menu: { index in
+                            laneMenu(lanes, index)
+                        }
                     }
                 }
             }
@@ -110,6 +119,57 @@ struct MintGatheringSheet: View {
         .onChange(of: model.mintLanePerTag) { _, _ in record() }
         .onChange(of: refusal) { _, _ in record() }
         #endif
+    }
+
+    /// The lanes list's name in the DEBUG reorder oracle (`ReorderLineProbe`).
+    static let lanesProbe = "new-gathering-lanes"
+    /// The height the lanes list grows to before it scrolls — about nine
+    /// lanes (PROVISIONAL P-1232-B3-1).
+    static let lanesMaxHeight: CGFloat = 240
+    /// The lanes list's row menu renders the lane menu's Move Up / Move Down
+    /// on a lane not made yet — the drag's twins (VX-1275).
+    static let contextMenuCapabilities: [CapabilityID] = [.moveLaneUp, .moveLaneDown]
+
+    /// A lane as the gathering will name it: a one-tag lane reads as its tag
+    /// (`GatheringLanes.displayName`'s first rung).
+    private func laneName(_ tagID: String) -> String {
+        model.tags.first { $0.id == tagID }?.name ?? ""
+    }
+
+    /// One lane's row: the grip and the lane's name in its tag's colour —
+    /// whole, wrapping onto a second line and cut with "…" past it, inside
+    /// its own row; the whole path on hover.
+    private func laneRow(_ tagID: String) -> some View {
+        let tag = model.tags.first { $0.id == tagID }
+        return HStack(alignment: .firstTextBaseline, spacing: 6) {
+            Text("\u{283F}")
+                .font(tokens.small)
+                .foregroundStyle(tokens.faint)
+                .help(BookLanesCopy.dragHelp)
+            // Her words (a tag's name) — never `chromeLabel`'d.
+            TagNameText(text: laneName(tagID), tag: tag.map(TagRef.row), fallback: tokens.ink)
+                .font(tokens.small)
+                .lineLimit(2)
+                .truncationMode(.tail)
+                .fixedSize(horizontal: false, vertical: true)
+                .help(tag.map { "#" + $0.path } ?? "")
+        }
+    }
+
+    /// A lane row's right-click: Move Up / Move Down, each drawn only where
+    /// the lane can move (P-2).
+    @ViewBuilder
+    private func laneMenu(_ lanes: [String], _ index: Int) -> some View {
+        if ReorderGaps.moved(lanes, at: index, up: true) != nil {
+            Button(CapabilityRegistry.capability(.moveLaneUp).verb) {
+                model.moveQuickPathLane(at: index, up: true)
+            }
+        }
+        if ReorderGaps.moved(lanes, at: index, up: false) != nil {
+            Button(CapabilityRegistry.capability(.moveLaneDown).verb) {
+                model.moveQuickPathLane(at: index, up: false)
+            }
+        }
     }
 
     /// The quick path chip's press.

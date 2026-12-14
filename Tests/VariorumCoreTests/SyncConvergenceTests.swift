@@ -456,7 +456,7 @@ private struct SoakMixer {
                 }
             default:
                 if let tag = try pick(db, "SELECT id FROM tag WHERE deleted_at IS NULL") {
-                    try ops.deleteTag(tag)
+                    try ops.deleteTag(tag, removing: .empty)
                 }
             }
         case 13:

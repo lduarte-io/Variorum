@@ -162,6 +162,35 @@ struct RuleEditorTests {
         }
     }
 
+    /// **VX-1335 — RED ON OLD** (a term's colour was looked up by its stored
+    /// id, which no live tag carries once a fold retired it). A rule term
+    /// naming a copy a sync fold RETIRED (VX-1186) reads its survivor's path
+    /// — the fold's own read — and wears the survivor's chosen colour on its
+    /// pill. The copy's row is retired raw, as a fold leaves it.
+    @Test func aTermNamingARetiredCopyWearsItsSurvivorsColour() async throws {
+        try await withEditorWorld { session, db in
+            let ops = session.operations
+            let walk = try ops.createTag(name: "walk")
+            let copy = try ops.createTag(name: "walk-copy")
+            try ops.setTagColor(walk.id, .token(.rose))
+            let gathering = try ops.createReading(
+                name: "g", kind: .gathering, querySpec: try RuleGrammar.encode(.tag(copy.id)))
+            try await db.write { db in
+                try db.execute(
+                    sql: "UPDATE tag SET deleted_at = ?, folded_into = ? WHERE id = ?",
+                    arguments: ["2026-12-02T00:00:00.000Z", walk.id, copy.id])
+            }
+            // The window's book: the wing's live vocabulary, as `TagsViewModel` hands it.
+            let book = TagColorBook(try await db.read { try Queries.allTags($0, wingID: "") })
+            let rose = TagNameInk.chosen(.id(walk.id), book: book, dark: false)
+            try #require(rose != nil, "the premise: the survivor wears a chosen colour")
+            let model = await editor(session, gathering.id)
+            #expect(model.label(forTag: copy.id) == "#walk", "the term reads its survivor's path")
+            #expect(TagNameInk.chosen(model.namedTag(copy.id), book: book, dark: false) == rose,
+                    "the term's pill wears the survivor's colour: \(String(describing: model.namedTag(copy.id)))")
+        }
+    }
+
     /// The add doors offer EXACTLY the wing's live tags and the star — never
     /// a legacy term (#166(d)), never another wing's tag (§9), never a dead
     /// one.
@@ -169,7 +198,7 @@ struct RuleEditorTests {
         try await withEditorWorld { session, db in
             let (work, _, _, _) = try vocabulary(session, db)
             let gone = try session.operations.createTag(name: "gone")
-            try session.operations.deleteTag(gone.id)
+            try session.operations.deleteTag(gone.id, removing: .empty)
             let gathering = try session.operations.createReading(
                 name: "g", kind: .gathering,
                 querySpec: try RuleGrammar.encode(.and([.tag(work.id), .legacyEntryDateFrom("2026-01-01")])))

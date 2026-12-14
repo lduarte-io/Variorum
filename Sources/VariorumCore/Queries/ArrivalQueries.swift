@@ -60,13 +60,16 @@ extension Queries {
         public let provenance: ArrivalProvenance?
         /// The `tagged` cause's tag, by its PATH as the store names it now
         /// (resolved in one statement over the listed rows' tag ids); nil for
-        /// every other cause and for a tag since deleted (the face then says
-        /// the bare kind word).
+        /// every other cause and for a tag since deleted.
         public let tagPath: String?
+        /// A `tagged` cause's tag since deleted: the path it had
+        /// (`storedTagNames`, VX-1327) — the face says "Tagged #walk
+        /// (deleted)"; nil where no row names it (the bare kind word).
+        public let deletedTagPath: String?
 
         public init(
             id: String, postID: String, title: String, arrivedAt: String, archived: Bool = false,
-            provenance: ArrivalProvenance? = nil, tagPath: String? = nil
+            provenance: ArrivalProvenance? = nil, tagPath: String? = nil, deletedTagPath: String? = nil
         ) {
             self.id = id
             self.postID = postID
@@ -75,6 +78,7 @@ extension Queries {
             self.archived = archived
             self.provenance = provenance
             self.tagPath = tagPath
+            self.deletedTagPath = deletedTagPath
         }
 
         /// **Since when it waits** (A-808-7 (ii)): a DEMOTION's own moment
@@ -149,10 +153,14 @@ extension Queries {
             return entry.provenance?.tag
         }).sorted()
         let paths = try arrivalTagPaths(db, tagIDs: tagIDs)
+        // VX-1327: a tagged cause's tag since deleted, by the name it had.
+        let gone = try storedTagNames(db, ids: tagIDs.filter { paths[$0] == nil })
         let rows = fetched.map { entry in
             let row = entry.row
-            let tagPath: String? = entry.provenance?.knownKind == .tagged
-                ? entry.provenance?.tag.flatMap { paths[$0] } : nil
+            let tagID = entry.provenance?.knownKind == .tagged ? entry.provenance?.tag : nil
+            let tagPath: String? = tagID.flatMap { paths[$0] }
+            var deletedTagPath: String?
+            if let tagID, case .deleted(let path)? = gone[tagID] { deletedTagPath = path }
             return BookArrival(
                 id: row["id"],
                 postID: row["post_id"],
@@ -162,7 +170,7 @@ extension Queries {
                 arrivedAt: row["arrived_at"],
                 archived: row["archived"],
                 provenance: entry.provenance,
-                tagPath: tagPath)
+                tagPath: tagPath, deletedTagPath: deletedTagPath)
         }
         return BookArrivals(count: count, rows: rows)
     }

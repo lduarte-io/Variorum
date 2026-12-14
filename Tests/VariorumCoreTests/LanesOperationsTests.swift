@@ -144,7 +144,7 @@ struct LanesMetadataOperationsTests {
             try ops.setTagColor(tag.id, nil)
             #expect(try db.fetchString("SELECT color FROM tag WHERE id = ?", [tag.id]) == nil)
 
-            try ops.deleteTag(child.id)
+            try ops.deleteTag(child.id, removing: .empty)
             #expect(throws: OperationError.tagNotFound(id: child.id)) { try ops.setTagColor(child.id, .token(.sea)) }
         }
     }

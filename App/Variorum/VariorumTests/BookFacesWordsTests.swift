@@ -368,16 +368,31 @@ struct BookCopyFamilyTests {
         }
     }
 
-    /// The three faces speak the one home and the literal lives nowhere else
-    /// (grep form — Outline, Read ▸ Pages, Book).
+    /// The faces speak the one home and the literal lives nowhere else
+    /// (grep form — Outline, List, Read ▸ Pages, Book). Each face draws the
+    /// ONE shared line (`BookEmptyStateLine`, which also carries a dead
+    /// gathering's sentence and its Delete Gathering…, VX-1327) and calls no
+    /// copy function itself; the shared line calls the one copy function, with
+    /// the gathering's standing; the literal is spelled in one file only.
     @Test func theThreeFacesSpeakTheOneHome() throws {
         let root = URL(fileURLWithPath: #filePath)
             .deletingLastPathComponent().deletingLastPathComponent()
             .appending(path: "Variorum/Features/BookView")
-        for file in ["BookView.swift", "PagedReadView.swift", "SpreadBookView.swift"] {
+        for file in ["BookView.swift", "BookListView.swift", "PagedReadView.swift", "SpreadBookView.swift"] {
             let source = try String(contentsOf: root.appending(path: file), encoding: .utf8)
-            #expect(source.contains("Text(BookEmptyStateCopy.line(for: structure.reading))"), "\(file)")
+            #expect(source.contains("BookEmptyStateLine(tokens: tokens, structure: structure"),
+                    "\(file): draws the shared line")
+            #expect(!source.contains("BookEmptyStateCopy.line("), "\(file): no face words the empty state itself")
             #expect(!source.contains("\"This book has no notes yet.\""), "\(file): no copy of the literal")
         }
+        let shared = try String(contentsOf: root.appending(path: "BookEmptyState.swift"), encoding: .utf8)
+        #expect(shared.contains(
+            "Text(BookEmptyStateCopy.line(for: structure.reading, standing: structure.standing))"),
+            "the shared line speaks the one copy function")
+        let spelling = try FileManager.default.contentsOfDirectory(at: root, includingPropertiesForKeys: nil)
+            .filter { $0.pathExtension == "swift" }
+            .filter { (try? String(contentsOf: $0, encoding: .utf8))?.contains("\"This book has no notes yet.\"") == true }
+            .map(\.lastPathComponent)
+        #expect(spelling == ["BookEmptyState.swift"], "the literal lives in the one home only: \(spelling)")
     }
 }

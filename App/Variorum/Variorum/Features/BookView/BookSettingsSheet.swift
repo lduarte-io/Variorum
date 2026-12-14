@@ -126,35 +126,52 @@ nonisolated enum CollectingCopy {
         + "the book sorts by date. Turning it off never changes an entry you already have."
 
     /// The rule in words — the boolean tree read aloud: tags by their live
-    /// path ("(deleted tag)" for a dead one), the star, `not`, and `and` /
-    /// `or` with a nested group in parentheses.
-    static func ruleWords(_ term: RuleTerm, paths: [String: String]) -> String {
-        TagNameInk.string(ruleRuns(term, paths: paths))
+    /// path, a deleted one by the name it had (`TagNameWords` — "#walk
+    /// (deleted)", "(deleted tag)" where no row names it), the star, `not`,
+    /// and `and` / `or` with a nested group in parentheses.
+    static func ruleWords(
+        _ term: RuleTerm, paths: [String: String], names: [String: StoredTagName] = [:]
+    ) -> String {
+        TagNameInk.string(ruleRuns(term, paths: paths, names: names))
     }
 
     /// **The same words as runs** (VX-1134): each live tag term carries its
-    /// tag (by id), so its name wears the tag's chosen colour; a dead term
-    /// and every joining word carry none. `ruleWords` is these runs joined.
-    static func ruleRuns(_ term: RuleTerm, paths: [String: String]) -> [TagWordsRun] {
-        runs(term, paths: paths, nested: false)
+    /// tag, so its name wears the tag's chosen colour — a copy a sync fold
+    /// retired its survivor's (`roots`); a dead term and every joining word
+    /// carry none. `ruleWords` is these runs joined.
+    static func ruleRuns(
+        _ term: RuleTerm, paths: [String: String], names: [String: StoredTagName] = [:],
+        roots: [String: String] = [:]
+    ) -> [TagWordsRun] {
+        runs(term, paths: paths, names: names, roots: roots, nested: false)
     }
 
-    private static func runs(_ term: RuleTerm, paths: [String: String], nested: Bool) -> [TagWordsRun] {
+    /// One stored tag id as a run: its live path in its tag's colour, else
+    /// the name it had in plain words.
+    static func tagRun(
+        _ id: String, paths: [String: String], names: [String: StoredTagName], roots: [String: String]
+    ) -> TagWordsRun {
+        if !id.isEmpty, let path = paths[id] { return .tag("#\(path)", .id(roots[id] ?? id)) }
+        return .words(TagNameWords.term(id.isEmpty ? nil : names[id]))
+    }
+
+    private static func runs(
+        _ term: RuleTerm, paths: [String: String], names: [String: StoredTagName], roots: [String: String],
+        nested: Bool
+    ) -> [TagWordsRun] {
         switch term {
         case .tag(let id):
-            let path = id.isEmpty ? nil : paths[id]
-            let words = RuleEditorCopy.tag(path: path)
-            return [path == nil ? .words(words) : .tag(words, .id(id))]
+            return [tagRun(id, paths: paths, names: names, roots: roots)]
         case .star:
             return [.words(RuleEditorCopy.starred)]
         case .not(let inner):
-            return [.words("not ")] + runs(inner, paths: paths, nested: true)
+            return [.words("not ")] + runs(inner, paths: paths, names: names, roots: roots, nested: true)
         case .and(let terms), .or(let terms):
             let joiner = if case .and = term { " and " } else { " or " }
             var joined: [TagWordsRun] = []
             for (index, inner) in terms.enumerated() {
                 if index > 0 { joined.append(.words(joiner)) }
-                joined += runs(inner, paths: paths, nested: true)
+                joined += runs(inner, paths: paths, names: names, roots: roots, nested: true)
             }
             return nested && terms.count > 1 ? [.words("(")] + joined + [.words(")")] : joined
         case .legacyProfile, .legacyEntryDateFrom, .legacyEntryDateTo:
@@ -166,18 +183,20 @@ nonisolated enum CollectingCopy {
     /// (a book with no rule collects nothing by itself — the kill switch; a
     /// gathering with no rule shows nothing — R-13ic-4, said whole).
     static func gathersFrom(
-        _ rule: RuleGrammar.ReadResult, isBook: Bool, paths: [String: String]
+        _ rule: RuleGrammar.ReadResult, isBook: Bool, paths: [String: String],
+        names: [String: StoredTagName] = [:]
     ) -> CollectingLine {
-        gathersFromSentence(rule, isBook: isBook, paths: paths).line
+        gathersFromSentence(rule, isBook: isBook, paths: paths, names: names).line
     }
 
     /// `gathersFrom` with its value as runs (VX-1134).
     static func gathersFromSentence(
-        _ rule: RuleGrammar.ReadResult, isBook: Bool, paths: [String: String]
+        _ rule: RuleGrammar.ReadResult, isBook: Bool, paths: [String: String],
+        names: [String: StoredTagName] = [:], roots: [String: String] = [:]
     ) -> CollectingSentence {
         switch rule {
         case .rule(let term):
-            let runs = ruleRuns(term, paths: paths)
+            let runs = ruleRuns(term, paths: paths, names: names, roots: roots)
             return CollectingSentence(
                 line: CollectingLine(label: gathersFromLabel, value: TagNameInk.string(runs)), runs: runs)
         case .none:
@@ -199,20 +218,25 @@ nonisolated enum CollectingCopy {
     }
 
     /// "Notes written here are tagged: #a #b / nothing".
-    static func taggedHere(_ ids: [String], paths: [String: String]) -> CollectingLine {
-        taggedHereSentence(ids, paths: paths).line
+    static func taggedHere(
+        _ ids: [String], paths: [String: String], names: [String: StoredTagName] = [:]
+    ) -> CollectingLine {
+        taggedHereSentence(ids, paths: paths, names: names).line
     }
 
-    /// `taggedHere` with its value as runs (VX-1134): each live tag by id.
-    static func taggedHereSentence(_ ids: [String], paths: [String: String]) -> CollectingSentence {
+    /// `taggedHere` with its value as runs (VX-1134): each live tag in its
+    /// colour, a deleted entry by the name it had (P-1323-D3 keeps it).
+    static func taggedHereSentence(
+        _ ids: [String], paths: [String: String], names: [String: StoredTagName] = [:],
+        roots: [String: String] = [:]
+    ) -> CollectingSentence {
         guard !ids.isEmpty else {
             return .plain(CollectingLine(label: RuleEditorCopy.autoTagLabel, value: taggedNothing, appWords: true))
         }
         var runs: [TagWordsRun] = []
         for (index, id) in ids.enumerated() {
             if index > 0 { runs.append(.words(" ")) }
-            let words = RuleEditorCopy.tag(path: paths[id])
-            runs.append(paths[id] == nil ? .words(words) : .tag(words, .id(id)))
+            runs.append(tagRun(id, paths: paths, names: names, roots: roots))
         }
         return CollectingSentence(
             line: CollectingLine(label: RuleEditorCopy.autoTagLabel, value: TagNameInk.string(runs)),
@@ -220,17 +244,23 @@ nonisolated enum CollectingCopy {
     }
 
     /// The Collecting sentences for one reading, in the order they draw.
-    static func sentences(for reading: Reading, paths: [String: String]) -> [CollectingLine] {
-        collecting(for: reading, paths: paths).map(\.line)
+    static func sentences(
+        for reading: Reading, paths: [String: String], names: [String: StoredTagName] = [:]
+    ) -> [CollectingLine] {
+        collecting(for: reading, paths: paths, names: names).map(\.line)
     }
 
     /// The same sentences with their values as runs — what the sheet draws.
-    static func collecting(for reading: Reading, paths: [String: String]) -> [CollectingSentence] {
+    static func collecting(
+        for reading: Reading, paths: [String: String], names: [String: StoredTagName] = [:],
+        roots: [String: String] = [:]
+    ) -> [CollectingSentence] {
         let isBook = reading.kind == .book
-        var lines = [gathersFromSentence(RuleGrammar.read(reading.querySpec), isBook: isBook, paths: paths)]
+        var lines = [gathersFromSentence(
+            RuleGrammar.read(reading.querySpec), isBook: isBook, paths: paths, names: names, roots: roots)]
         if isBook {
             lines.append(.plain(newMatches(reading.intakeSeating)))
-            lines.append(taggedHereSentence(reading.autoTagIDs, paths: paths))
+            lines.append(taggedHereSentence(reading.autoTagIDs, paths: paths, names: names, roots: roots))
         }
         return lines
     }
@@ -374,8 +404,22 @@ final class BookSettingsModel {
     @ObservationIgnored let session: AppSession
     let readingID: String
     /// Live paths of every tag the rule and the outflow name — and (VX-1037)
-    /// every tag a lane's rule names.
+    /// every tag a lane's rule names, and each such tag's live survivor
+    /// where a sync fold retired it (`tagRoots`).
     private(set) var paths: [String: String] = [:]
+    /// The stored ids the rule, the outflow and the lanes name, read through
+    /// their fold class (`Queries.liveRootIDs`): a copy a sync fold retired
+    /// maps to its live survivor, a live id to itself; a dead one is absent.
+    private(set) var tagRoots: [String: String] = [:]
+    /// What each of those stored ids names here (`Queries.storedTagNames`):
+    /// a deleted tag's words are the name it had (VX-1327).
+    private(set) var names: [String: StoredTagName] = [:]
+    /// The collecting rule's standing (`Queries.ruleStanding`): a book a
+    /// deleted tag has left unable to match says it stopped (R-1186-4).
+    private(set) var standing: Queries.RuleStanding = .none
+    /// Each lane as the faces read it (`Queries.gatheringLanes`): its name, and
+    /// whether it is a deleted tag's leftover (VX-1327).
+    private(set) var laneHeadings: [Queries.LaneHeading] = []
     /// VX-1037 (L-8): the wing's live tags — "+ add lane"'s quick path and the
     /// "a lane for each tag under…" families (a gathering's sheet only).
     private(set) var wingTags: [VariorumCore.Tag] = []
@@ -430,18 +474,49 @@ final class BookSettingsModel {
             let wing = reading.wingId
             wingTags = (try? await session.database.read { db in try Queries.allTags(db, wingID: wing) }) ?? []
         }
-        guard let (paths, hides, marked, hadClient, daily) = try? await session.database.read({ db in
-            (try Queries.tagPaths(db, ids: ids), try Queries.hideOwnedDefault(db),
-             try Queries.isBookPrivate(db, readingID: readingID), try Queries.mcpLibraryHasHadClient(db),
-             // VX-1007: the fence's book leg, through the faces' one fact.
-             try Queries.privateBookMarks(db, readingIDs: [readingID])[readingID]?.dailyJournal ?? false)
+        let spec = reading.querySpec
+        guard let (paths, roots, hides, marked, hadClient, daily, leftovers) = try? await session.database.read({ db in
+            let roots = try Queries.liveRootIDs(db, ids: ids)
+            return (try Queries.tagPaths(db, ids: ids + Set(roots.values)), roots,
+                    try Queries.hideOwnedDefault(db),
+                    try Queries.isBookPrivate(db, readingID: readingID), try Queries.mcpLibraryHasHadClient(db),
+                    // VX-1007: the fence's book leg, through the faces' one fact.
+                    try Queries.privateBookMarks(db, readingIDs: [readingID])[readingID]?.dailyJournal ?? false,
+                    // VX-1327: the names a deleted tag had, the rule's standing, the lanes.
+                    (try Queries.storedTagNames(db, ids: ids), try Queries.ruleStanding(db, querySpec: spec),
+                     try Queries.gatheringLanes(db, readingID: readingID)))
         }) else { return }
         self.paths = paths
+        tagRoots = roots
+        (names, standing, laneHeadings) = leftovers
         hideOwnedDefault = hides
         isPrivate = marked
         isDailyJournal = daily
         libraryHasHadClient = hadClient
         notePrivateRowShown()
+    }
+
+    /// **A lane as every other face reads it** (the page, List, the Index —
+    /// `Queries.storedLanes`): each id its rule names read through
+    /// `tagRoots`, so a copy a sync fold retired names its survivor, by name
+    /// and by colour. For the words only: every write starts from the stored
+    /// set, so nothing stored is rewritten (notes/plans/vx-1186/design.md §7).
+    func shown(_ lane: GatheringLanes.Lane) -> GatheringLanes.Lane {
+        GatheringLanes.Lane(name: lane.name, rule: RuleGrammar.mapTagIDs(lane.rule) { tagRoots[$0] ?? $0 })
+    }
+
+    /// The held heading of the lane at `index`, while it still reads as the
+    /// row drawn (the read is re-run whenever the lanes change).
+    func heading(_ lane: GatheringLanes.Lane, at index: Int) -> Queries.LaneHeading? {
+        laneHeadings.first { $0.index == index && $0.lane == lane }
+    }
+
+    /// A book a deleted tag has left unable to match: it has stopped
+    /// (R-1186-4). Nil for a rule that can still match or never could, and
+    /// for a gathering.
+    func stoppedSentence(_ reading: Reading) -> String? {
+        guard reading.kind == .book, standing.isLeftover else { return nil }
+        return TagNameWords.bookStopped(standing.deadTags)
     }
 
     /// **13n-c U3 — the grant row's held read** (reading + the grants store
@@ -566,8 +641,7 @@ struct BookSettingsSheet: View {
     /// the six state doors (which of each pair — `BookStateDoorSet`) and the
     /// rule editor's door ("Edit…" in the Collecting section).
     static let surfaceCapabilities: [CapabilityID] = BookStateDoorSet.all + [.editRule]
-        // VX-1037 (L-8): the Lanes section's doors (the drag is Move Up /
-        // Move Down's twin — the heading menu's acts).
+        // VX-1037 (L-8): the Lanes section's doors.
         + [.editLaneRule, .removeLane, .addLane, .addLanesForTagFamily]
         // 13i-e U2: the State section's Archived row (Archive / Unarchive —
         // `BookArchiveDoorSet`; the sheet draws no Delete).
@@ -586,6 +660,13 @@ struct BookSettingsSheet: View {
         // Wing door — add it (beside the State doors)"): the State section's
         // wing row — the Bookcase row's act, a second door on one declaration.
         + [.moveBookToWing]
+
+    /// The REGISTRY acts this sheet renders as `.contextMenu` doors: a Lanes
+    /// row's right-click, Move Up / Move Down — the row drag's twins and a
+    /// second renderer of the lane heading menu's acts (VX-1274).
+    static let contextMenuCapabilities: [CapabilityID] = [.moveLaneUp, .moveLaneDown]
+    /// The Lanes list's name in the DEBUG reorder oracle (`ReorderLineProbe`).
+    static let lanesProbe = "gathering-settings-lanes"
 
     let structure: BookStructureModel
     /// The Edit… handoff (W-1): the host presents the editor AFTER this
@@ -763,7 +844,13 @@ struct BookSettingsSheet: View {
         if let paused = BookArchiveCopy.pausedSentence(for: reading) {
             ChromeNotice(tokens: tokens, text: paused, ink: tokens.ink, lines: 3)
         }
-        ForEach(Array(CollectingCopy.collecting(for: reading, paths: model.paths).enumerated()),
+        // R-1186-4: a book a deleted tag has left unable to match keeps its
+        // notes and says it stopped; Edit… below is its way on.
+        if let stopped = model.stoppedSentence(reading) {
+            ChromeNotice(tokens: tokens, text: stopped, ink: tokens.ink, lines: 3)
+        }
+        ForEach(Array(CollectingCopy.collecting(
+            for: reading, paths: model.paths, names: model.names, roots: model.tagRoots).enumerated()),
                 id: \.offset) { _, line in
             sentence(line)
         }
@@ -811,68 +898,45 @@ struct BookSettingsSheet: View {
 
     /// **VX-1037 (L-8; mockup-1 frame 5a) — the Lanes section**: the ordered
     /// list, each row "‹name› — ‹the rule as a sentence›" (the Collecting
-    /// sentences' voice), a grip to drag it into another place, Edit… (the
-    /// rule editor on the lane's rule — handed to the host as Collecting's
-    /// Edit… is, W-1) and Remove (which never untags); "+ add lane" (a tag —
-    /// the quick path — or "a rule…") and the one quick start, "a lane for
-    /// each tag under ‹family›". Every write is the whole set through
-    /// `setGatheringLanes`, computed from THIS row's stored value.
+    /// sentences' voice), a grip, Edit… (the rule editor on the lane's rule —
+    /// handed to the host as Collecting's Edit… is, W-1) and Remove (which
+    /// never untags); "+ add lane" (a tag — the quick path — or "a rule…") and
+    /// the one quick start, "a lane for each tag under ‹family›". Every write
+    /// is the whole set through `setGatheringLanes`, computed from THIS row's
+    /// stored value.
+    ///
+    /// **The rows reorder by the app's drag mechanic** (VX-1274, R-1233-18 —
+    /// `ReorderLineList`): a lit line in the gap where the lane will land,
+    /// only where the order would change, the lane's name as the drag's chip;
+    /// each row's right-click carries Move Up / Move Down, the drag's twins.
     @ViewBuilder
     private func lanesSection(_ reading: Reading) -> some View {
         let lanes = GatheringLanes.decode(reading.lanes)
-        let leaf: (String) -> String? = { id in model.wingTags.first { $0.id == id }?.name }
         sectionLabel(BookLanesCopy.section)
         if lanes.isEmpty {
             Text(tokens.chromeLabel(BookLanesCopy.none))
                 .font(tokens.small)
                 .foregroundStyle(tokens.muted)
                 .lineLimit(2)
-        }
-        ForEach(Array(lanes.enumerated()), id: \.offset) { index, lane in
-            let name = GatheringLanes.displayName(lane, at: index, tagName: leaf)
-            HStack(alignment: .firstTextBaseline, spacing: 6) {
-                Text("\u{283F}")
-                    .font(tokens.small)
-                    .foregroundStyle(tokens.faint)
-                    .help(BookLanesCopy.dragHelp)
-                // Her words (a lane's name, tag paths) — never `chromeLabel`'d;
-                // each tag named in its chosen colour (VX-1134).
-                TagWordsText(
-                    runs: BookLanesCopy.rowRuns(
-                        name: name, nameTag: BookLanes.oneTagID(lane).map(TagRef.id),
-                        rule: CollectingCopy.ruleRuns(lane.rule, paths: model.paths)),
-                    fallback: tokens.ink)
-                    .font(tokens.small)
-                    .lineLimit(2)
-                    .fixedSize(horizontal: false, vertical: true)
-                Spacer(minLength: 8)
-                Button(tokens.chromeLabel(BookLanesCopy.editDoor)) {
-                    onEditRule(RuleEditorModel(
-                        session: structure.session, readingID: reading.id, lane: .edit(index)))
-                    dismiss()
+        } else {
+            // No list (and so no end zone's room) while there is no lane.
+            ReorderLineList(
+                tokens: tokens, count: lanes.count,
+                chipTitle: { index in
+                    lanes.indices.contains(index) ? laneName(lanes[index], at: index) : ""
+                },
+                move: { from, before in
+                    // The set as stored when the drop lands — the rows drawn.
+                    let stored = GatheringLanes.decode(structure.reading?.lanes)
+                    Task { await structure.writeLanes(GatheringLaneEdits.moved(stored, from: from, before: before)) }
+                },
+                probe: Self.lanesProbe
+            ) { index in
+                if lanes.indices.contains(index) {
+                    laneRow(lanes, index, reading: reading)
                 }
-                .buttonStyle(VoicedButtonStyle(tokens: tokens, role: .quiet))
-                .lineLimit(1)
-                .fixedSize()
-                .help(CapabilityRegistry.capability(.editLaneRule).verb)
-                Button(tokens.chromeLabel(BookLanesCopy.removeDoor)) {
-                    Task {
-                        await structure.writeLanes(
-                            GatheringLaneEdits.removed(lanes, at: index),
-                            receipt: BookLanesCopy.removedLane(name))
-                    }
-                }
-                .buttonStyle(VoicedButtonStyle(tokens: tokens, role: .quiet))
-                .lineLimit(1)
-                .fixedSize()
-                .help(CapabilityRegistry.capability(.removeLane).verb)
-            }
-            .contentShape(Rectangle())
-            .draggable(BookLanesCopy.dragPayload(index))
-            .dropDestination(for: String.self) { items, _ in
-                guard let from = items.first.flatMap(BookLanesCopy.draggedLane), from != index else { return false }
-                Task { await structure.writeLanes(GatheringLaneEdits.moved(lanes, from: from, before: index)) }
-                return true
+            } menu: { index in
+                laneRowMenu(lanes, index)
             }
         }
         HStack(spacing: 8) {
@@ -880,9 +944,15 @@ struct BookSettingsSheet: View {
             // Move to Wing ▾ below — its own "▾", line policy and size.
             VoicedMenu(tokens: tokens, label: BookLanesCopy.addDoor) {
                 // O-F4: a tag that already has its lane is not offered.
-                ForEach(GatheringLaneEdits.addableTags(model.wingTags, lanes: lanes), id: \.id) { tag in
+                // VX-1335: a lane naming a copy a sync fold retired files by
+                // its survivor, so the survivor is not offered again.
+                ForEach(GatheringLaneEdits.addableTags(model.wingTags, lanes: lanes, survivors: model.tagRoots),
+                        id: \.id) { tag in
                     Button("#\(tag.path)") {
-                        Task { await structure.writeLanes(GatheringLaneEdits.appendingTagLane(lanes, tagID: tag.id)) }
+                        Task {
+                            await structure.writeLanes(GatheringLaneEdits.appendingTagLane(
+                                lanes, tagID: tag.id, survivors: model.tagRoots))
+                        }
                     }
                 }
                 Divider()
@@ -893,12 +963,13 @@ struct BookSettingsSheet: View {
             }
             .help(CapabilityRegistry.capability(.addLane).verb)
             // O-F4: a family whose every child has its lane is not offered.
-            let families = GatheringLaneEdits.addableFamilies(model.wingTags, lanes: lanes)
+            let families = GatheringLaneEdits.addableFamilies(model.wingTags, lanes: lanes, survivors: model.tagRoots)
             if !families.isEmpty {
                 VoicedMenu(tokens: tokens, label: BookLanesCopy.familyDoor) {
                     ForEach(families, id: \.family.id) { family, children in
                         Button("#\(family.path)") {
-                            guard let new = GatheringLaneEdits.appendingFamily(lanes, childTagIDs: children) else { return }
+                            guard let new = GatheringLaneEdits.appendingFamily(
+                                lanes, childTagIDs: children, survivors: model.tagRoots) else { return }
                             Task {
                                 await structure.writeLanes(new, receipt: BookLanesCopy.addedFamily(
                                     count: new.count - lanes.count, family: family.path))
@@ -907,6 +978,111 @@ struct BookSettingsSheet: View {
                     }
                 }
                 .help(CapabilityRegistry.capability(.addLanesForTagFamily).verb)
+            }
+        }
+    }
+
+    /// A lane's name as its row says it: the held heading
+    /// (`BookSettingsModel.heading` — her name, else the one tag it files by,
+    /// a copy a sync fold retired by its survivor, a deleted tag by the name
+    /// it had with the mark); until that read holds the lane,
+    /// `GatheringLanes.displayName` over the wing's tags, a retired copy named
+    /// by its survivor (`BookSettingsModel.shown`).
+    private func laneName(_ lane: GatheringLanes.Lane, at index: Int) -> String {
+        if let heading = model.heading(lane, at: index) { return heading.name }
+        return GatheringLanes.displayName(model.shown(lane), at: index) { id in
+            model.wingTags.first { $0.id == id }?.name
+        }
+    }
+
+    /// **One lane's row in words** — "‹name› — ‹the rule as a sentence›",
+    /// each tag named in its chosen colour (VX-1134), a retired copy as its
+    /// survivor: what the row draws and the DEBUG oracle records.
+    private func laneRowRuns(_ lane: GatheringLanes.Lane, at index: Int) -> [TagWordsRun] {
+        let shown = model.shown(lane)
+        return BookLanesCopy.rowRuns(
+            name: laneName(lane, at: index), nameTag: BookLanes.oneTagID(shown).map(TagRef.id),
+            rule: CollectingCopy.ruleRuns(lane.rule, paths: model.paths, names: model.names, roots: model.tagRoots))
+    }
+
+    /// A deleted tag's leftover lane: why, in words (VX-1327); nil for any
+    /// other lane. Its row's Remove is the way out.
+    private func laneLeftover(_ lane: GatheringLanes.Lane, at index: Int) -> String? {
+        guard let heading = model.heading(lane, at: index), heading.isLeftover else { return nil }
+        return TagNameWords.laneNeverMatches(heading.deletedTags)
+    }
+
+    /// One lane's row: the grip, "‹name› — ‹the rule as a sentence›", Edit…
+    /// and Remove — and, under it, why a deleted tag's leftover lane is empty
+    /// (VX-1327).
+    @ViewBuilder
+    private func laneRow(
+        _ lanes: [GatheringLanes.Lane], _ index: Int, reading: Reading
+    ) -> some View {
+        if let why = laneLeftover(lanes[index], at: index) {
+            VStack(alignment: .leading, spacing: 2) {
+                laneRowLine(lanes, index, reading: reading)
+                ChromeNotice(tokens: tokens, text: why, ink: tokens.muted, lines: 3)
+                    .padding(.leading, 18)
+            }
+        } else {
+            laneRowLine(lanes, index, reading: reading)
+        }
+    }
+
+    /// The row's one line: the grip, its words, Edit… and Remove.
+    private func laneRowLine(
+        _ lanes: [GatheringLanes.Lane], _ index: Int, reading: Reading
+    ) -> some View {
+        let name = laneName(lanes[index], at: index)
+        return HStack(alignment: .firstTextBaseline, spacing: 6) {
+            Text("\u{283F}")
+                .font(tokens.small)
+                .foregroundStyle(tokens.faint)
+                .help(BookLanesCopy.dragHelp)
+            // Her words (a lane's name, tag paths) — never `chromeLabel`'d;
+            // each tag named in its chosen colour (VX-1134).
+            TagWordsText(runs: laneRowRuns(lanes[index], at: index), fallback: tokens.ink)
+                .font(tokens.small)
+                .lineLimit(2)
+                .fixedSize(horizontal: false, vertical: true)
+            Spacer(minLength: 8)
+            Button(tokens.chromeLabel(BookLanesCopy.editDoor)) {
+                onEditRule(RuleEditorModel(
+                    session: structure.session, readingID: reading.id, lane: .edit(index)))
+                dismiss()
+            }
+            .buttonStyle(VoicedButtonStyle(tokens: tokens, role: .quiet))
+            .lineLimit(1)
+            .fixedSize()
+            .help(CapabilityRegistry.capability(.editLaneRule).verb)
+            Button(tokens.chromeLabel(BookLanesCopy.removeDoor)) {
+                Task {
+                    await structure.writeLanes(
+                        GatheringLaneEdits.removed(lanes, at: index),
+                        receipt: BookLanesCopy.removedLane(name))
+                }
+            }
+            .buttonStyle(VoicedButtonStyle(tokens: tokens, role: .quiet))
+            .lineLimit(1)
+            .fixedSize()
+            .help(CapabilityRegistry.capability(.removeLane).verb)
+        }
+    }
+
+    /// A lane row's right-click — the drag's twins, Move Up / Move Down (the
+    /// lane heading menu's acts, `contextMenuCapabilities`), each drawn only
+    /// where the lane can move (P-2).
+    @ViewBuilder
+    private func laneRowMenu(_ lanes: [GatheringLanes.Lane], _ index: Int) -> some View {
+        if let up = GatheringLaneEdits.moved(lanes, at: index, up: true) {
+            Button(CapabilityRegistry.capability(.moveLaneUp).verb) {
+                Task { await structure.writeLanes(up) }
+            }
+        }
+        if let down = GatheringLaneEdits.moved(lanes, at: index, up: false) {
+            Button(CapabilityRegistry.capability(.moveLaneDown).verb) {
+                Task { await structure.writeLanes(down) }
             }
         }
     }
@@ -1076,8 +1252,9 @@ struct BookSettingsSheet: View {
     }
 
     /// VX-829: the wings the row offers — every OTHER wing than the book's
-    /// own, Home first, and none at all while the door cannot act
-    /// (`WingBookMoveDoor.drawn`, the Bookcase row's one rule — P-2).
+    /// own, in her order (`WingOrder` — Home first until she places it), and
+    /// none at all while the door cannot act (`WingBookMoveDoor.drawn`, the
+    /// Bookcase row's one rule — P-2).
     static func wingDestinations(for reading: Reading, wings: WingsModel) -> [WingsModel.Row] {
         let others = wings.destinations(from: reading.wingId)
         return WingBookMoveDoor.drawn(reading: reading, destinations: others.count) ? others : []
@@ -1142,18 +1319,22 @@ struct BookSettingsSheet: View {
         guard let reading = structure.reading else { return "" }
         return factsKey + "|\(reading.locked)|\(String(describing: reading.sealedAt))"
             + "|\(reading.owned)|\(model.paths.count)|\(model.hideOwnedDefault)"
+            // VX-1327: the names, the rule's standing and the lanes' headings.
+            + "|\(model.names.count)|\(model.standing.canNeverMatch)|\(model.laneHeadings.map(\.name))"
             + "|\(reading.profile ?? "")|\(String(describing: reading.wordTarget))"
             + "|\(String(describing: reading.maxPosts))"
             + "|\(String(describing: reading.archivedAt))"
             // VX-829: the wing row reads the wings and the book's own wing.
             + "|\(reading.wingId)|\(wings?.rows.map(\.id).joined(separator: ",") ?? "-")"
+            // The Lanes rows name their tags from the wing's.
+            + "|\(model.wingTags.count)"
     }
 
     private func record() {
         guard let reading = structure.reading else { return }
         BookSettingsProbe.drawn[reading.id] = .init(
             title: CollectingCopy.title(isBook: reading.kind == .book),
-            collecting: CollectingCopy.sentences(for: reading, paths: model.paths),
+            collecting: CollectingCopy.sentences(for: reading, paths: model.paths, names: model.names),
             hideOwned: reading.kind == .gathering
                 ? HideOwnedChoice.allCases.map {
                     CollectingCopy.hideOwnedWord($0, defaultHides: model.hideOwnedDefault)
@@ -1166,7 +1347,12 @@ struct BookSettingsSheet: View {
             archiveDoor: BookSettingsFace.archiveDoor(for: reading),
             archiveCaption: CollectingCopy.archiveCaption(for: reading),
             paused: BookArchiveCopy.pausedSentence(for: reading),
-            wingDestinations: wings.map { Self.wingDestinations(for: reading, wings: $0).map(\.name) })
+            wingDestinations: wings.map { Self.wingDestinations(for: reading, wings: $0).map(\.name) },
+            lanes: reading.kind == .gathering
+                ? GatheringLanes.decode(reading.lanes).enumerated().map { laneRowRuns($1, at: $0) } : [],
+            stopped: model.stoppedSentence(reading),
+            laneLeftovers: reading.kind == .gathering
+                ? GatheringLanes.decode(reading.lanes).enumerated().map { laneLeftover($1, at: $0) } : [])
     }
     #endif
 }
@@ -1241,6 +1427,13 @@ enum BookSettingsProbe {
         /// VX-829: the wing row's offered wings (empty: no row drawn — one
         /// library, P-2); nil when the mount carried no wings brain.
         var wingDestinations: [String]? = nil
+        /// A gathering's Lanes rows, in order, each as its words and the tag
+        /// each word names (`laneRowRuns`); empty for a book.
+        var lanes: [[TagWordsRun]] = []
+        /// VX-1327: the stopped book's sentence, and each lane row's "can never
+        /// hold a note" sentence (nil where none is drawn), lane order.
+        var stopped: String? = nil
+        var laneLeftovers: [String?] = []
     }
 
     static var drawn: [String: Drawn] = [:]

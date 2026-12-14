@@ -383,9 +383,10 @@ extension Operations {
 
     /// **"Also tag the N current members now"** (the sitting record §4,
     /// ruled; also its bulk door, "apply a tag to every member"): applies
-    /// `tagID` — nil means EVERY tag of the book's OUTFLOW (13i-c,
-    /// PROVISIONAL P-13ic-11) — to every live MEMBER not already wearing it,
-    /// in ONE transaction (one receipt at the door), each application
+    /// `tagID` — nil means every LIVE tag of the book's OUTFLOW (13i-c,
+    /// PROVISIONAL P-13ic-11), a kept deleted entry skipped (P-1323-D3) — to
+    /// every live MEMBER not already wearing it, in ONE transaction (one
+    /// receipt at the door), each application
     /// through the one road (so each fires intake on other books). Arrivals
     /// are not members and are not tagged. Returns how many NOTES newly wear
     /// at least one of the tags (the receipt's number). A finished book is
@@ -397,7 +398,15 @@ extension Operations {
             guard reading.kind == .book else {
                 throw OperationError.wrongReadingKind(id: readingID, expected: .book)
             }
-            let tagIDs = try Queries.tagIDsReadThroughFolds(db, tagID.map { [$0] } ?? reading.autoTagIDs)
+            // The outflow's ids that still resolve live: a deleted entry the
+            // list keeps tags nothing, as `applyAutoTag` skips it (P-1323-D3).
+            var outflow: [String] = []
+            if tagID == nil {
+                for id in reading.autoTagIDs where try Queries.resolveTag(db, id: id).liveRootID != nil {
+                    outflow.append(id)
+                }
+            }
+            let tagIDs = try Queries.tagIDsReadThroughFolds(db, tagID.map { [$0] } ?? outflow)
             guard !tagIDs.isEmpty else {
                 throw OperationError.readingHasNoAutoTag(id: readingID)
             }
@@ -461,8 +470,11 @@ extension Operations {
     /// THE OUTFLOW (§4; 13i-c R-13ic-1 — a CHOSEN, OPTIONAL SET, independent
     /// of the intake rule): the tags notes written here wear. Every id a
     /// live tag of the book's own wing (another wing's tag does not exist
-    /// from here — §9's total isolation; `tagNotFound`); de-duplicated,
-    /// ORDER PRESERVED (the chooser's order is hers); `[]` clears to NULL.
+    /// from here — §9's total isolation; `tagNotFound`), or a deleted tag's
+    /// id the stored list already holds, kept as stored so a Save she made
+    /// for another reason never drops it (P-1323-D3; it tags nothing);
+    /// de-duplicated, ORDER PRESERVED (the chooser's order is hers); `[]`
+    /// clears to NULL.
     /// Books only. No-op-guarded on the decoded set. Setting it tags
     /// NOTHING by itself — the "also tag the N current members" offer is
     /// `tagAllMembers`; clearing it never untags (ruled).
@@ -480,9 +492,13 @@ extension Operations {
             guard reading.kind == .book else {
                 throw OperationError.wrongReadingKind(id: id, expected: .book)
             }
+            let held = Set(reading.autoTagIDs)
             for tagID in tagIDs {
+                // A deleted class the stored list already holds is kept as
+                // stored; a deleted class it does not hold refuses.
+                if held.contains(tagID), try Queries.resolveTag(db, id: tagID).liveRootID == nil { continue }
                 // A retired copy whose survivor is live is accepted and stored
-                // as given; a deleted class refuses.
+                // as given.
                 let tag = try liveTag(db, try Queries.tagIDReadThroughFolds(db, tagID))
                 // VX-364: the two wings as surfaces READ them (a dangling
                 // pointer is Home's — `sameEffectiveWing`, `applyTag`'s own

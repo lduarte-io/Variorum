@@ -1053,7 +1053,7 @@ struct TheDrainOrderTests {
 
     private func deleteAndRemake(_ client: SyncClient, _ old: String, wornOn note: String) throws -> String {
         try client.with { ops, _ in
-            try ops.deleteTag(old)
+            try ops.deleteTag(old, removing: .empty)
             let tag = try ops.createTag(name: "monday")
             _ = try ops.applyTag(tag.id, toPost: note)
             return tag.id

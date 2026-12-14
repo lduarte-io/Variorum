@@ -789,9 +789,11 @@ nonisolated enum CapabilityID: String, CaseIterable, Sendable {
     // Move Down · Remove Lane — `.contextMenu`, on the page, the navigator's
     // row and the List's heading) and the gathering settings sheet's Lanes
     // section (Edit… · Remove · "+ add lane" · "a lane for each tag under…" —
-    // `.surface`; its drag is Move Up / Move Down's twin). Every one writes the
-    // whole lane set through `setGatheringLanes` (undo-less — the rule editor
-    // Save's class); removing a lane never untags.
+    // `.surface`; its rows' drag has Move Up / Move Down as its twins, on each
+    // row's right-click). Every one writes the whole lane set through
+    // `setGatheringLanes` (undo-less — the rule editor Save's class); removing
+    // a lane never untags. New Gathering's lanes list renders Move Up / Move
+    // Down too, on lanes not made yet: they order the lanes the mint makes.
     case renameLane, editLaneRule, moveLaneUp, moveLaneDown, removeLane
     case addLane, addLanesForTagFamily
     // THE COLLECTING PANE'S DOORS and THE FILTER BAR's one write: opening the
@@ -980,18 +982,18 @@ nonisolated enum CapabilityID: String, CaseIterable, Sendable {
     case sendCrashReport, deleteCrashReport
     /// SETTINGS ▸ TAGS' delete (VX-221): ONE act, TWO doors — the row's
     /// visible trash (`.surface`) and the row's context menu (`.contextMenu`)
-    /// — both opening ONE confirm naming the consequence (the phone's
-    /// sentence, hoisted — `TagDeletion`), because the delete's only way back
-    /// is its one ⌥⌘Z entry, inside the session — no Trash road (the
+    /// — both opening ONE confirm naming the consequence and what goes with
+    /// the tag (`TagDeletion`), because the tag's only way back is the
+    /// delete's one ⌥⌘Z entry, inside the session — no Trash road (the
     /// confirmation-consistency principle; VX-238 holds the missing restore
     /// road). Deliberately NOT `.palette`: a taxonomy delete is decided where
     /// the taxonomy is shown.
     case deleteTag
-    /// Settings ▸ Tags' sweep (VX-840) — every tag of the wing nothing wears,
-    /// listed checked, the checked ones deleted in ONE confirmed act with ONE
-    /// ⌥⌘Z entry. `.surface`, `.deleteTag`'s home; drawn only while the wing
-    /// has
-    /// an unused tag (P-2), its label carrying the count.
+    /// Settings ▸ Tags' sweep (VX-840) — every tag of the wing nothing wears
+    /// or names (`Queries.unusedTags`), listed checked, the checked ones
+    /// deleted in ONE confirmed act with ONE ⌥⌘Z entry. `.surface`,
+    /// `.deleteTag`'s home; drawn only while the wing has an unused tag (P-2),
+    /// its label carrying the count.
     case deleteUnusedTags
     /// Settings ▸ Tags' colour door (VX-1150) — each row's swatch opens the
     /// selector (the twelve defaults, "none", a custom hex and the colour

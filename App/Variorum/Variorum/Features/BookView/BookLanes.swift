@@ -247,12 +247,9 @@ nonisolated enum BookLanesCopy {
     static let renameField = "Name"
     static let renameConfirm = "Rename"
     static let cancel = "Cancel"
-    /// The Lanes section's drag (a row into another place).
+    /// A lanes list's grip (Gathering Settings, New Gathering): a row drags
+    /// into another place.
     static let dragHelp = "Drag to put this lane in another place"
-    static func dragPayload(_ index: Int) -> String { "book-lane:\(index)" }
-    static func draggedLane(_ payload: String) -> Int? {
-        payload.hasPrefix("book-lane:") ? Int(payload.dropFirst("book-lane:".count)) : nil
-    }
     /// A lane row: "‹name› — ‹the rule as a sentence›".
     static func row(name: String, rule: String) -> String { "\(name) \u{2014} \(rule)" }
     /// The same row as runs: the rule's tag terms carry their tags, and the
@@ -267,11 +264,8 @@ nonisolated enum BookLanesCopy {
     static func addedFamily(count: Int, family: String) -> String {
         "Added \(count) \(count == 1 ? "lane" : "lanes"), one for each tag under #\(family)."
     }
-    /// New Gathering's quick path chip and its line.
+    /// New Gathering's quick path chip.
     static func quickPathChip(on: Bool) -> String { on ? "a lane for each tag: on" : "a lane for each tag: off" }
-    static func quickPathLine(_ names: [String]) -> String {
-        names.joined(separator: " \u{B7} ") + " \u{2014} in the order picked"
-    }
     /// The "also:" mark's hover — why the note files where it does.
     static let alsoHelp = "This note also matches these lanes \u{2014} it files under the first one in lane order"
 }
@@ -328,7 +322,15 @@ final class LaneMoveDoor {
     /// gathering's lanes and the trailing group, read for this note alone.
     func beginDrag(_ postID: String, destinations: [GatheringLanes.Destination]) -> String {
         let payload = BookStructureModel.BookDrag.post(postID).payload
-        guard dragged != postID else { return payload }
+        guard dragged != postID else {
+            #if DEBUG
+            LaneDropTrace.note("begin \(LaneDropTrace.short(postID)) kept lit=\(lit.count)")
+            #endif
+            return payload
+        }
+        #if DEBUG
+        LaneDropTrace.note("begin \(LaneDropTrace.short(postID)) fresh (was \(dragged.map(LaneDropTrace.short) ?? "-"))")
+        #endif
         dragged = postID
         lit = []
         lightRead?.cancel()
@@ -342,8 +344,16 @@ final class LaneMoveDoor {
                     return false
                 })
             }) ?? []
-            guard let self, !Task.isCancelled, self.dragged == postID else { return }
+            guard let self, !Task.isCancelled, self.dragged == postID else {
+                #if DEBUG
+                LaneDropTrace.note("lit \(LaneDropTrace.short(postID)) dropped (stale)")
+                #endif
+                return
+            }
             self.lit = lit
+            #if DEBUG
+            LaneDropTrace.note("lit \(LaneDropTrace.short(postID)) \(lit.map(LaneDropTrace.destination).sorted())")
+            #endif
         }
         return payload
     }
@@ -355,10 +365,12 @@ final class LaneMoveDoor {
         dragged != nil && lit.contains(destination)
     }
 
-    /// A drop landed: the flight is over. (A cancelled drag leaves its record
-    /// until the next drag overwrites it — SwiftUI gives no drag-ended signal;
-    /// the record is read only while a target is under the cursor.)
+    /// The flight is over: a drop landed, or the drag's session ended
+    /// (`BookStructureModel.dragEnded`, the source's `onDragSessionUpdated`).
     func endDrag() {
+        #if DEBUG
+        LaneDropTrace.note("end drag \(dragged.map(LaneDropTrace.short) ?? "-")")
+        #endif
         dragged = nil
         lit = []
         lightRead?.cancel()
@@ -379,12 +391,21 @@ final class LaneMoveDoor {
                 try ops.moveNoteToLane(postID, in: readingID, to: destination, allowRemoving: allowing)
             }
             if move.alreadyThere {
+                #if DEBUG
+                LaneDropTrace.note("move \(LaneDropTrace.short(postID)) → \(LaneDropTrace.destination(destination)): already there")
+                #endif
                 if !quietIfThere { session.status.refuse(LaneMoveCopy.alreadyThere(lane: laneName)) }
                 return
             }
+            #if DEBUG
+            LaneDropTrace.note("move \(LaneDropTrace.short(postID)) → \(LaneDropTrace.destination(destination)): moved")
+            #endif
             session.status.receipt(LaneMoveCopy.moved(
                 lane: move.laneName ?? laneName, added: move.addedPaths, removed: move.removedPaths))
         } catch OperationError.laneMoveRemovesTags(_, _, let tagIDs) {
+            #if DEBUG
+            LaneDropTrace.note("move \(LaneDropTrace.short(postID)) → \(LaneDropTrace.destination(destination)): asks")
+            #endif
             // R-1036-32 — ask first, naming the tags (their paths, read now).
             let paths = (try? await session.database.read { db in
                 try Queries.tagPaths(db, ids: tagIDs)
@@ -394,6 +415,9 @@ final class LaneMoveDoor {
                 sentence: LaneMoveCopy.asksFirst(lane: laneName, removing: tagIDs.compactMap { paths[$0] }),
                 tagIDs: tagIDs)
         } catch {
+            #if DEBUG
+            LaneDropTrace.note("move \(LaneDropTrace.short(postID)) → \(LaneDropTrace.destination(destination)): refused")
+            #endif
             session.status.refuse(OpsRefusalCopy.message(for: error))
         }
     }
@@ -407,20 +431,24 @@ final class LaneMoveDoor {
 
 // MARK: - The drop targets and drag sources (L-6)
 
-/// **A lane heading's drop** (the navigator's row, the page's heading, the
-/// List's heading, and the trailing group's — and the room under an EMPTY
-/// lane's heading, `EmptyLaneRooms`): the drop goes to the book's one
-/// dispatcher (`BookStructureModel.acceptDrop`), and the target wears the
-/// drop line only while `lit` — targeted AND the move can work for the note in
-/// flight (the false-offer rule). Its hit area is its whole frame, never its
+/// **A book page's drop target** — a lane heading's (the navigator's row, the
+/// page's heading, the List's heading, and the trailing group's — and the room
+/// under an EMPTY lane's heading, `EmptyLaneRooms`), a chapter heading's (the
+/// page's heading and the navigator's row), a note's row (a page card or open
+/// note's header, a navigator row) and a chaptered book's end zone: the drop
+/// goes to the book's one dispatcher (`BookStructureModel.acceptDrop`), and the
+/// target wears the drop line only while `lit` — where the drop would act for
+/// the thing in flight (the false-offer rule; in a book, `BookDropLine` says
+/// where the line stands). Its hit area is its whole frame, never its
 /// glyphs: a host that draws no background (List's heading at rest) takes the
 /// drop across its row (VX-1146). `enabled` false leaves the view untouched
-/// (a book's, or a gathering's without lanes).
+/// (a List heading that takes no drop).
 ///
-/// **The lit line stands under the name of the lane the drop moves the note
-/// into** (`LineSeat`; R-1151-12): a heading target that reaches up into the
-/// air above it would otherwise draw its line under the previous lane's last
-/// note, where it reads as that lane's end.
+/// **The lit line stands under the name of the lane or chapter the drop moves
+/// the note into** (`LineSeat`; R-1151-12, R-1233-13): a heading target that
+/// reaches up into the air above it would otherwise draw its line under the
+/// previous group's last note, where it reads as that group's end. A chapter
+/// in flight lands before its heading, and its line stands there.
 struct LaneDropTarget: ViewModifier {
     /// Where the lit line draws.
     enum LineSeat: Equatable {
@@ -431,6 +459,13 @@ struct LaneDropTarget: ViewModifier {
         /// under that lane's name, so the line hangs from the room's top,
         /// inside it.
         case roomTop
+        /// A chapter heading under a CHAPTER in flight: the chapter lands
+        /// before this heading, so the line stands at the top of the heading's
+        /// reach — the gap after the previous chapter (R19's insertion bar).
+        case beforeHeading
+        /// A note's row, or a book's end zone: the thing lands right above
+        /// it, so the line stands at the target's top edge.
+        case aboveRow
 
         /// The edge the line hangs from.
         var alignment: Alignment { self == .underName ? .bottom : .top }
@@ -439,23 +474,62 @@ struct LaneDropTarget: ViewModifier {
     let tokens: VoiceTokens
     var enabled = true
     let lit: Bool
-    let accept: ([String]) -> Bool
+    let accept: ([BookDragToken]) -> Bool
     let targeted: (Bool) -> Void
     var line: LineSeat = .underName
+    /// How far below its seat's edge the line draws — a target that reaches
+    /// up over the gap above it (a book's end zone) draws its line where the
+    /// gap ends, as a heading's does.
+    var lineInset: CGFloat = 0
     /// Where this target stands, for the DEBUG drop-region oracle
     /// (`LaneDropProbe`); nil records nothing.
     var probe: LaneDropSite? = nil
+
+    #if DEBUG
+    /// The target's name in the live drop trace (`LaneDropTrace`).
+    /// A lane key or a room's name as it stands (`lane-2`, `air-lane-3`); a
+    /// row's or a chapter's id shortened.
+    private var traceName: String {
+        guard let probe else { return "target" }
+        let name: String
+        if probe.name.hasPrefix("row-") {
+            name = "row-" + LaneDropTrace.short(String(probe.name.dropFirst(4)))
+        } else if probe.name.hasPrefix("note-") {
+            name = "note-" + LaneDropTrace.short(String(probe.name.dropFirst(5)))
+        } else if probe.name.count > 20 {
+            name = "chapter-" + LaneDropTrace.short(probe.name)
+        } else {
+            name = probe.name
+        }
+        return probe.face.rawValue + "/" + name
+    }
+    #endif
 
     @ViewBuilder
     func body(content: Content) -> some View {
         if enabled {
             content
                 .contentShape(Rectangle())
-                .dropDestination(for: String.self) { items, _ in accept(items) } isTargeted: { targeted($0) }
+                // The book's own drags only (`BookDragToken`): no other
+                // drag in the app — a lens block, a Library row, a file's
+                // text — ever lights a book's target.
+                .dropDestination(for: BookDragToken.self) { dragged, _ in
+                    let accepted = accept(dragged)
+                    #if DEBUG
+                    LaneDropTrace.note("drop \(traceName) \(LaneDropTrace.payload(dragged.map(\.payload))) → \(accepted)")
+                    #endif
+                    return accepted
+                } isTargeted: { on in
+                    #if DEBUG
+                    LaneDropTrace.note("hover \(traceName) \(on ? "on" : "off")")
+                    #endif
+                    targeted(on)
+                }
                 .overlay(alignment: line.alignment) {
                     if lit {
                         Rectangle().fill(tokens.ring).frame(height: 2)
                             .laneDropLineProbe(probe)
+                            .padding(.top, lineInset)
                             // A ZERO-HEIGHT frame on the seat's edge, its content
                             // top-aligned: the line hangs DOWN from that edge —
                             // under a heading, just under the name, clear of its
@@ -483,6 +557,14 @@ struct LaneDropSite: Equatable {
     let face: Face
     let name: String
     let site: BookStructureModel.PostDropSite
+
+    /// A note row's name in a book (a page card or open note's header, a
+    /// navigator row).
+    static func noteName(_ postID: String) -> String { "note-" + postID }
+    /// A chaptered book's end zone (the page's and the navigator's).
+    static let endName = "end"
+    /// A chaptered book's "unfiled" heading (its line only: it takes no drop).
+    static let unfiledHeadingName = "unfiled-heading"
 }
 
 extension View {
@@ -490,7 +572,7 @@ extension View {
     /// a Release build.
     @ViewBuilder
     func laneDropProbe(
-        _ site: LaneDropSite?, accept: @escaping ([String]) -> Bool,
+        _ site: LaneDropSite?, accept: @escaping ([BookDragToken]) -> Bool,
         targeted: @escaping (Bool) -> Void
     ) -> some View {
         #if DEBUG
@@ -534,7 +616,7 @@ enum LaneDropProbe {
     struct Region {
         let site: LaneDropSite
         var frame: CGRect
-        let accept: ([String]) -> Bool
+        let accept: ([BookDragToken]) -> Bool
         let targeted: (Bool) -> Void
     }
 
@@ -575,7 +657,7 @@ enum LaneDropProbe {
 
     static func record(
         _ site: LaneDropSite, token: UUID, frame: CGRect,
-        accept: @escaping ([String]) -> Bool, targeted: @escaping (Bool) -> Void, owner: UUID
+        accept: @escaping ([BookDragToken]) -> Bool, targeted: @escaping (Bool) -> Void, owner: UUID
     ) {
         store.publish(
             Region(site: site, frame: frame, accept: accept, targeted: targeted),
@@ -609,7 +691,7 @@ enum LaneDropProbe {
 
 private struct LaneDropProbeRecorder: ViewModifier {
     let site: LaneDropSite
-    let accept: ([String]) -> Bool
+    let accept: ([BookDragToken]) -> Bool
     let targeted: (Bool) -> Void
     @Environment(\.debugOracleOwner) private var owner
     @State private var token = UUID()
@@ -647,12 +729,14 @@ private struct LaneDropLineRecorder: ViewModifier {
 /// Elsewhere the List's rows stay as they ship — no drag.
 struct LaneDragSource: ViewModifier {
     let enabled: Bool
-    let payload: () -> String
+    let payload: () -> BookDragToken
+    /// The drag's session ended (`BookStructureModel.dragEnded`).
+    let ended: @MainActor () -> Void
 
     @ViewBuilder
     func body(content: Content) -> some View {
         if enabled {
-            content.draggable(payload())
+            content.bookDrag(payload(), ended: ended)
         } else {
             content
         }
@@ -747,26 +831,20 @@ nonisolated enum GatheringLaneEdits {
         (lane.lane.name ?? "", lane.name)
     }
 
-    /// Move Up / Move Down — nil at the edge.
+    /// Move Up / Move Down — nil at the edge (the reorder lists' one rule,
+    /// `ReorderGaps`).
     static func moved(_ lanes: [GatheringLanes.Lane], at index: Int, up: Bool) -> [GatheringLanes.Lane]? {
-        let target = up ? index - 1 : index + 1
-        guard lanes.indices.contains(index), lanes.indices.contains(target) else { return nil }
-        var new = lanes
-        new.swapAt(index, target)
-        return new
+        ReorderGaps.moved(lanes, at: index, up: up)
     }
 
-    /// The settings sheet's drag: `index` lands before `before` (nil — last).
+    /// The settings sheet's drag: `index` lands before `before` (nil — last);
+    /// nil where the set would read the same (`ReorderGaps.moved`, the
+    /// reorder lists' one rule).
     static func moved(
         _ lanes: [GatheringLanes.Lane], from index: Int, before: Int?
     ) -> [GatheringLanes.Lane]? {
-        guard lanes.indices.contains(index) else { return nil }
-        var new = lanes
-        let lane = new.remove(at: index)
-        var slot = before.map { $0 > index ? $0 - 1 : $0 } ?? new.count
-        slot = min(max(0, slot), new.count)
-        new.insert(lane, at: slot)
-        return new == lanes ? nil : new
+        guard let new = ReorderGaps.moved(lanes, from: index, before: before), new != lanes else { return nil }
+        return new
     }
 
     static func removed(_ lanes: [GatheringLanes.Lane], at index: Int) -> [GatheringLanes.Lane]? {
@@ -778,26 +856,44 @@ nonisolated enum GatheringLaneEdits {
 
     /// "+ add lane"'s quick path — a one-tag lane, name unset (it reads as its
     /// tag — L-1); nil when that one-tag lane is already there.
-    static func appendingTagLane(_ lanes: [GatheringLanes.Lane], tagID: String) -> [GatheringLanes.Lane]? {
-        guard !lanes.contains(where: { $0.rule == .tag(tagID) }) else { return nil }
+    static func appendingTagLane(
+        _ lanes: [GatheringLanes.Lane], tagID: String, survivors: [String: String] = [:]
+    ) -> [GatheringLanes.Lane]? {
+        guard !lanes.contains(where: { hasOneTagLane($0, for: tagID, survivors: survivors) }) else { return nil }
         return lanes + [GatheringLanes.Lane(rule: .tag(tagID))]
     }
 
     /// "a lane for each tag under ‹family›" — a one-tag lane per child, in the
     /// order given, skipping children that already have one; nil when none
-    /// would be added.
-    static func appendingFamily(_ lanes: [GatheringLanes.Lane], childTagIDs: [String]) -> [GatheringLanes.Lane]? {
-        let fresh = childTagIDs.filter { id in !lanes.contains { $0.rule == .tag(id) } }
+    /// would be added. Appended to the set as STORED.
+    static func appendingFamily(
+        _ lanes: [GatheringLanes.Lane], childTagIDs: [String], survivors: [String: String] = [:]
+    ) -> [GatheringLanes.Lane]? {
+        let fresh = childTagIDs.filter { id in
+            !lanes.contains { hasOneTagLane($0, for: id, survivors: survivors) }
+        }
         guard !fresh.isEmpty else { return nil }
         return lanes + fresh.map { GatheringLanes.Lane(rule: .tag($0)) }
+    }
+
+    /// A one-tag lane already files by `tagID` — its stored id, or a copy a
+    /// sync fold retired whose survivor it is (`survivors`: stored id → live
+    /// root, `BookSettingsModel.tagRoots`; VX-1335).
+    static func hasOneTagLane(
+        _ lane: GatheringLanes.Lane, for tagID: String, survivors: [String: String]
+    ) -> Bool {
+        guard case .tag(let id) = lane.rule else { return false }
+        return (survivors[id] ?? id) == tagID
     }
 
     /// **What "+ add lane" offers** (ladder round 1, O-F4 — P-2, AppSpec §12: a
     /// door that cannot act is not drawn): the wing's tags, in the order given,
     /// less every tag whose one-tag lane is already there (its press would
     /// change nothing — `appendingTagLane` answers nil).
-    static func addableTags(_ tags: [VariorumCore.Tag], lanes: [GatheringLanes.Lane]) -> [VariorumCore.Tag] {
-        tags.filter { appendingTagLane(lanes, tagID: $0.id) != nil }
+    static func addableTags(
+        _ tags: [VariorumCore.Tag], lanes: [GatheringLanes.Lane], survivors: [String: String] = [:]
+    ) -> [VariorumCore.Tag] {
+        tags.filter { appendingTagLane(lanes, tagID: $0.id, survivors: survivors) != nil }
     }
 
     /// **What "a lane for each tag under…" offers** (O-F4): each tag with
@@ -805,11 +901,12 @@ nonisolated enum GatheringLaneEdits {
     /// only while some child has no lane yet (`appendingFamily` answers nil
     /// once every child has one, so its row is not drawn).
     static func addableFamilies(
-        _ tags: [VariorumCore.Tag], lanes: [GatheringLanes.Lane]
+        _ tags: [VariorumCore.Tag], lanes: [GatheringLanes.Lane], survivors: [String: String] = [:]
     ) -> [(family: VariorumCore.Tag, children: [String])] {
         tags.compactMap { family in
             let children = tags.filter { $0.parentId == family.id }.map(\.id)
-            guard !children.isEmpty, appendingFamily(lanes, childTagIDs: children) != nil else { return nil }
+            guard !children.isEmpty, appendingFamily(lanes, childTagIDs: children, survivors: survivors) != nil
+            else { return nil }
             return (family, children)
         }
     }
@@ -831,6 +928,16 @@ nonisolated enum GatheringLaneEdits {
             return nil
         }
         return ids.count == terms.count ? ids : nil
+    }
+
+    /// **New Gathering's lanes in her order** (VX-1275): the ids of `order`
+    /// still picked, in her order, then every picked id she has not placed,
+    /// in the order picked — so a tag picked or dropped after she arranged
+    /// the list keeps the rest where she put them. A permutation of `picked`
+    /// (picked ids are distinct — one term per tag).
+    static func arranged(_ picked: [String], order: [String]) -> [String] {
+        let kept = order.filter(picked.contains)
+        return kept + picked.filter { !kept.contains($0) }
     }
 
     /// A lane rule asks for a NAME when made (L-8 item 4, PROVISIONAL): any

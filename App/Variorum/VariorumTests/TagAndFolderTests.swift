@@ -59,7 +59,7 @@ struct TagAndFolderTests {
             #expect(tags.map(\.path) == ["living", "living/goals"])
 
             // Delete tombstones the tag AND its subtree.
-            await model.deleteTag(life.id)
+            await model.deleteTag(life.id, removing: .empty)
             tags = try await db.read { try Queries.allTags($0) }
             #expect(tags.isEmpty)
             let tombstones = try await db.read {
@@ -83,7 +83,7 @@ struct TagAndFolderTests {
             let life = try #require(try await db.read { try Queries.allTags($0).first })
             await model.createTag(parentID: life.id, name: "goals")
 
-            await model.deleteTag(life.id)
+            await model.deleteTag(life.id, removing: .empty)
             #expect(try await db.read { try Queries.allTags($0) }.isEmpty)
             #expect(session.undoStack.topLabel == Operations.deleteTagUndoLabel)
             #expect(EditorCommands.undoMenuTitle(for: session.undoStack.topLabel) == "Undo Delete Tag")
@@ -129,7 +129,7 @@ struct TagAndFolderTests {
             let actions = ShellActions(session: session, shell: ShellRouter())
             await model.createTag(parentID: nil, name: "work")
             let work = try #require(try await db.read { try Queries.allTags($0).first })
-            await model.deleteTag(work.id)
+            await model.deleteTag(work.id, removing: .empty)
             await model.createTag(parentID: nil, name: "work")
             let mine = try #require(try await db.read { try Queries.allTags($0).first })
 
