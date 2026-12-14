@@ -78,11 +78,12 @@ struct BookDragPayloadTests {
         #expect(tokenTargets.count == 1, "the book's one drop target takes its token (\(tokenTargets.count) found)")
     }
 
-    /// **R1-5 — RED ON OLD** (a book drag's flight was cleared only by a
-    /// drop landing on the book: a cancelled drag, or one dropped in another
-    /// window, left the note or chapter recorded in flight until the next
-    /// drag overwrote it). The drag's session END ends the flight — the
-    /// book's (`inFlight`) and the Book Panel's — wherever the release fell.
+    /// **RED ON OLD** (`notes/plans/vx-1232/batch-4-fixes.md` — a book
+    /// drag's flight was cleared only by a drop landing on the book: a
+    /// cancelled drag, or one dropped in another window, left the note or
+    /// chapter recorded in flight until the next drag overwrote it). The
+    /// drag's session END ends the flight — the book's (`inFlight`) and the
+    /// Book Panel's — wherever the release fell.
     @MainActor
     @Test func aDragsSessionEndEndsItsFlight() async throws {
         let db = try AppDatabase.inMemory()
@@ -110,11 +111,11 @@ struct BookDragPayloadTests {
         #expect(panel.inFlight == nil, "the panel's flight ends with its session")
     }
 
-    /// **R1-5 — RED ON OLD** (no source reached the session's end). Every
-    /// book drag source hands its session's end to the flight's owner: the
-    /// one modifier (`bookDrag`) watches the session, every call names
-    /// `ended:`, and each of the Book Panel's drags is followed by its
-    /// session watch.
+    /// **RED ON OLD** (`notes/plans/vx-1232/batch-4-fixes.md` — no source
+    /// reached the session's end). Every book drag source hands its session's
+    /// end to the flight's owner: the one modifier (`bookDrag`) watches the
+    /// session, every call names `ended:`, and each of the Book Panel's drags
+    /// is followed by its session watch.
     @Test func everyBookDragEndsItsFlightAtItsSessionsEnd() throws {
         let lines = try Self.codeLines()
         let calls = lines.filter { $0.text.contains(".bookDrag(") }

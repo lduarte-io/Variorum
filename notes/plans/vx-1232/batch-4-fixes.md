@@ -401,6 +401,6 @@ regf=(${regf/#/-only-testing:VariorumTests/})
 |---|---|---|
 | Y0 | Reading: CLAUDE.md and its canon; the plan's THE LADDER (all three rounds), A-1232-16 with (g), THE FENCE, ENVIRONMENT TRAPS; this record whole; the code (`BookDragToken`, `BookView`'s drag sources and `bookDropLine`/`rowDrop`, `BookStructureModel`'s `inFlight`/`acceptDrop`/`postDragPayload`, `BookPanelModel`/`BookPanelView`, `BookLanes`' `LaneDropTarget`/`LaneMoveDoor`/`LaneDragSource`, `ReorderLineList`'s `ReorderRowToken`/`ReorderLineState`) | DONE |
 | Y1 | R3-1 seam — the tokens carry their source model's id; every book target and the Panel's rows hand the TOKENS (not their words) to the one dispatcher; inert (no refusal yet), kept on the red tree | WRITTEN, NOT YET COMPILED — `bd4ee8a6d` |
-| Y2 | R3-1 fix + pins — the refusal (`acceptDrop`, `BookPanelModel.accept`); pins `BookDropTests.anotherWindowsDragNeitherLightsNorActsHere`, `BookPanelActingTests.anotherPanelsDragNeitherLightsNorActsHere` | WRITTEN, NOT YET COMPILED — this commit |
-| Y3 | R3-3 — the docs name the frozen exit; `postLine`'s dead `frozen` dropped; the ladder ids swapped for this record's path | NEXT |
+| Y2 | R3-1 fix + pins — the refusal (`acceptDrop`, `BookPanelModel.accept`); pins `BookDropTests.anotherWindowsDragNeitherLightsNorActsHere`, `BookPanelActingTests.anotherPanelsDragNeitherLightsNorActsHere` | WRITTEN, NOT YET COMPILED — `b7f92b52f` |
+| Y3 | R3-3 — the docs name the frozen exit; `postLine`'s dead `frozen` dropped; the ladder ids swapped for this record's path | WRITTEN, NOT YET COMPILED — this commit |
 | Y4 | At the GAP: the gate tree `vx1232-b4g`, then the R3-1 red product `vx1232-r31-old`; READY | NEXT |

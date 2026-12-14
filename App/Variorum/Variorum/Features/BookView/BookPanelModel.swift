@@ -483,8 +483,10 @@ nonisolated enum BookPanelBrain {
     /// chapter); above the chapter row a
     /// dragged chapter lands before; at the end of the chapters (above
     /// "unfiled", else under the last line) for a chapter landing last; and
-    /// nil — nothing lit — wherever the drop would change nothing or nothing
-    /// of this book is in flight.
+    /// nil — nothing lit — wherever the drop would change nothing, in a
+    /// FINISHED or SEALED book (`frozen` — its drops refuse at the operation,
+    /// in words), or where nothing of this panel's is in flight (another
+    /// window's drag is refused — `BookPanelModel.accept`).
     static func dropLine(
         _ drag: BookPanelDrag?, over site: DropSite, lines: [Line], groups: [Group],
         entries: [Queries.ReadingEntry], sections: [ReadingSection], manualOrder: Bool, frozen: Bool

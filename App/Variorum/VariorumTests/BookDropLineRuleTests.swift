@@ -63,7 +63,7 @@ struct BookDropLineRuleTests {
         // order-changing drop (`reorderMembershipRow`, `reorderSectionRow`,
         // `assignSectionRow` all refuse on `reading.locked`), so no target
         // may light — the false-offer rule; the drop's own refusal still
-        // speaks at the op (R2-1).
+        // speaks at the op (`notes/plans/vx-1232/batch-4-fixes.md`).
         let book = Book()
         #expect(book.line(.post("g0"), .note("w0"), frozen: true) == nil, "a note over a card")
         #expect(book.line(.post("g0"), .chapter("harbour"), frozen: true) == nil, "a note over a heading")
@@ -148,8 +148,9 @@ struct BookDropLineRuleTests {
         #expect(book.line(.post("g0"), .note("h1"), reposition: false) == .intoChapter("harbour"))
         #expect(book.line(.post("g1"), .chapter("garden"), reposition: false) == nil,
                 "its own chapter's heading: a re-place that moves nothing")
-        // R1-4 — a JUSTIFIED FLIP (this line read `.underChapterName`): the
-        // heading answers what harbour's cards answer for the same drop.
+        // A JUSTIFIED FLIP (`notes/plans/vx-1232/batch-4-fixes.md`; this line
+        // read `.underChapterName`): the heading answers what harbour's cards
+        // answer for the same drop.
         #expect(book.line(.post("g0"), .chapter("harbour"), reposition: false) == .intoChapter("harbour"),
                 "another chapter's heading: the chapter whole, where the order places the note")
 
@@ -190,12 +191,13 @@ struct BookDropLineRuleTests {
         #expect(book.line(.post("g1"), .note("g2")) == nil)
     }
 
-    /// **R1-4 — RED ON OLD** (a note over a chapter's heading always lit
-    /// under the chapter's name). A note held over a chapter's heading lights
-    /// where the drop lands it: under the name where that is the chapter's
-    /// top; above the first unpinned note where pinned notes lead the chapter
-    /// (an unpinned note lands below the pinned run); the chapter whole in a
-    /// stamp order — what the chapter's cards light for the same drop.
+    /// **RED ON OLD** (`notes/plans/vx-1232/batch-4-fixes.md` — a note over
+    /// a chapter's heading always lit under the chapter's name). A note held
+    /// over a chapter's heading lights where the drop lands it: under the
+    /// name where that is the chapter's top; above the first unpinned note
+    /// where pinned notes lead the chapter (an unpinned note lands below the
+    /// pinned run); the chapter whole in a stamp order — what the chapter's
+    /// cards light for the same drop.
     @Test func aNoteOverAChaptersHeadingLightsWhereItLands() {
         // g1 pinned: garden reads g1 · g0 · g2.
         let pinned = Book(pinned: ["g1"])

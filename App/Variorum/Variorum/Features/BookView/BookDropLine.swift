@@ -55,19 +55,24 @@ nonisolated enum BookDropLine: Equatable, Sendable {
     typealias Groups = [(section: ReadingSection?, entries: [Queries.ReadingEntry])]
 
     /// **The line for `drag` held over `hover`**, nil where nothing lights:
-    /// nothing in flight (a foreign drag — its drop is refused), or a drop
-    /// that would move nothing (the dragged note's own slot and the one after
-    /// it, a note already first in the chapter under it, a chapter onto
-    /// itself or the boundary it already stands at, and a re-place inside
-    /// the note's own chapter under a stamp order — `needsManualOrder`, whose
-    /// drop refuses with its road and moves nothing, as a laned gathering's
-    /// in-lane drop speaks its offer and moves nothing). A note held over a
-    /// chapter's heading or another chapter's row lights where its plan lands
-    /// it, and that chapter whole where no slot is named (`intoChapter`).
+    /// nothing of this book's in flight (a foreign drag, or another window's
+    /// drag of this book — its drop is refused, `acceptDrop`); a FINISHED or
+    /// SEALED book (`frozen` — every order-changing drop there refuses at the
+    /// operation, in words); or a drop that would move nothing (the dragged
+    /// note's own slot and the one after it, a note already first in the
+    /// chapter under it, a chapter onto itself or the boundary it already
+    /// stands at, and a re-place inside the note's own chapter under a stamp
+    /// order — `needsManualOrder`, whose drop refuses with its road and moves
+    /// nothing, as a laned gathering's in-lane drop speaks its offer and
+    /// moves nothing). A note held over a chapter's heading or another
+    /// chapter's row lights where its plan lands it, and that chapter whole
+    /// where no slot is named (`intoChapter`).
     ///
     /// `entries` is the reading's own order (the unfiled landing reads it:
     /// a note leaving its chapter keeps its place in that order).
-    /// `reposition` and `frozen` are `postDropOutcome`'s.
+    /// `reposition` is `postDropOutcome`'s; `frozen` is the book's finished
+    /// or sealed state (`reading.locked`), answered here before any plan is
+    /// read.
     static func line(
         carrying drag: BookStructureModel.BookDrag?, over hover: Hover,
         groups: Groups, entries: [Queries.ReadingEntry], sections: [ReadingSection],
@@ -76,7 +81,8 @@ nonisolated enum BookDropLine: Equatable, Sendable {
         // A finished or sealed book refuses every order-changing drop under
         // it, so nothing lights — the drop itself still runs and the
         // operation's own refusal (reopen / unseal) speaks, exactly as a
-        // finished gathering's lanes light nothing (R2-1).
+        // finished gathering's lanes light nothing
+        // (`notes/plans/vx-1232/batch-4-fixes.md`).
         if frozen { return nil }
         switch drag {
         case nil:
@@ -85,8 +91,7 @@ nonisolated enum BookDropLine: Equatable, Sendable {
             return chapterLine(sectionID, over: hover, groups: groups, sections: sections)
         case .post(let postID)?:
             return postLine(
-                postID, over: hover, groups: groups, entries: entries,
-                reposition: reposition, frozen: frozen)
+                postID, over: hover, groups: groups, entries: entries, reposition: reposition)
         }
     }
 
@@ -115,7 +120,7 @@ nonisolated enum BookDropLine: Equatable, Sendable {
 
     private static func postLine(
         _ postID: String, over hover: Hover, groups: Groups, entries: [Queries.ReadingEntry],
-        reposition: Bool, frozen: Bool
+        reposition: Bool
     ) -> BookDropLine? {
         let site: BookStructureModel.PostDropSite = switch hover {
         case .note(let target): .post(target)
@@ -123,8 +128,9 @@ nonisolated enum BookDropLine: Equatable, Sendable {
         case .end: .unfiled
         }
         let plan: BookStructureModel.PostDropPlan
+        // An open book: a frozen one answered first (`line`).
         switch BookStructureModel.postDropOutcome(
-            site, dragged: postID, groups: groups, reposition: reposition, frozen: frozen) {
+            site, dragged: postID, groups: groups, reposition: reposition, frozen: false) {
         case .nothing, .needsManualOrder:
             return nil
         case .plan(let resolved):
