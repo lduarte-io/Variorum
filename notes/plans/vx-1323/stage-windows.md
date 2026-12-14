@@ -298,3 +298,29 @@ Taken BEFORE the last build, so that the last build is built once. Two Debug app
 **As found, as left.** The voice was Study, dark; Terminal for the second pass; Study, dark restored and read back from the radios (Study 1, Dark 1) after each change. The Debug app's settings against the coordinator's export taken before the walk: 1408 keys both, three changed (the idle sweep mark, the backup log, one launches counter), appearance dark. No new `.ips`. Another effort's fixtures in the store were not touched. 23 pictures, local (`walk-shots-b4/long-…`).
 
 **The dev store now also holds:** the leftover gathering "vx1323-longest" (Home wing) with its four deleted tags.
+
+## Window 13 — THE GATE, part 1: the run's own legs on the gate's product (2026-12-14, claim `vx-1323` 10:27:05 → released 10:31:27, at dec11's GO)
+
+**The gate's tip is `12f5c9e4076edee2758fd4043f56cd8ed5db7a27`**: `origin/main` (`0112928e0`) merged in, one file, `notes/TICKETS.md`, nothing outside `notes/`; its code is the code at `a4a4e8a60`. The branch's later commits are notes only. It runs before VX-1232's merge, at the coordinator's word: this branch carries VX-1232's frozen tip and code is being kept off main, so this tree is the tree that will merge.
+
+**Built from the tip, from scratch:** the Mac product `DerivedData/vx1323-gate-mac` ("** TEST BUILD SUCCEEDED **", 10:14:49 to 10:18:47) and the phone product `DerivedData/vx1323-gate-phone` ("** TEST BUILD SUCCEEDED **", to 10:19:59). **The core, whole, at the tip** (10:19:59 to 10:22:42, exit 0): "✔ Test run with 944 tests in 164 suites passed after 28.568 seconds." and "━ Test run with 4807 tests in 674 suites passed after 126.511 seconds with 15 known issues." The fifteen are the standing set (VX-1334's eight, the Castle pair's five, VX-1187's two). **The main-code reference** for the find-bar test: `DerivedData/vx1323-mainref` in a worktree at main `0112928e0`, "** TEST BUILD SUCCEEDED **" at 10:12:52.
+
+**Leg A — PASSED.** 40 types on the gate's Mac product, normal host (the 34 of the earlier legs and six suites that mount List, Read ▸ Pages and Book), 10:27:05 to 10:29:32, load 1.6.
+
+- The run's own line: "✔ Test run with 362 tests in 40 suites passed after 115.442 seconds." and "** TEST EXECUTE SUCCEEDED **". 40 suites started of 40.
+- `Tools/assert-tests-ran`: "executed 362 (passed 362, failed 0, expected failures 0) - skipped 0 - from the result bundle" · "VERDICT: GREEN (0) - 362 test(s) executed over 1 run(s)".
+- The three Outline sentence tests (both voices), the six cases of `theOtherFacesDrawTheLongestSentenceWhole(voice:face:)` and both oracle pins passed. This is the first time the sentence pins are green on the in-flow layout.
+
+**Leg B, the red-on-old.** `DeadGatheringFacesTests` and `LeftoverFacesTests` on the combined revert product (built at `a4a4e8a60`, the tip's code, with the reverts the implementer's record names), 10:29:38 to 10:30:36, exit 65, as wanted.
+
+- The run's own line: "✘ Test run with 20 tests in 2 suites failed after 31.477 seconds with 29 issues."
+- RED, every name announced and no other: `theOutlineDrawsTheWholeSentence(voice:)`, `theOutlineDrawsTheArchivedGatheringsSentenceWhole(voice:)`, `theOutlineDrawsTheLongestSentenceWholeAtTheNarrowestPage(voice:)` and `theOtherFacesDrawTheLongestSentenceWhole(voice:face:)` (six cases), every sentence case at "line.shown.height >= line.whole - 0.5" (and the first also at "line.shown.width > 300"), none at "the oracle held 0 line(s)"; `aLeavingLineNeverWritesOverTheRecordOfALineThatStays`; `aLineLeavingKeepsTheRecordAnotherLineWrote`; `herTagDeleteLeavesTheOpenGatheringsPage`, `thePagesOwnDoorLeavesThePage`, `aDeleteFromAnyRoadLeavesThePage`; `thePagesLeavingNeverTakesHerFocus`; `aRuleThatCanNeverMatchWithNoDeletedCauseNamesNoTag`.
+- GREEN: nine tests, the control `aBookThatIsStillThereKeepsItsPage` among them.
+
+**Leg C, the old limit alone.** `DeadGatheringFacesTests` on the old-limit product (the Outline's in-flow limit four, nothing else), 10:30:43 to 10:31:26, exit 65, as wanted.
+
+- The run's own line: "✘ Test run with 11 tests in 1 suite failed after 16.521 seconds with 2 issues."
+- RED: `theOutlineDrawsTheLongestSentenceWholeAtTheNarrowestPage(voice:)` in Study and in Terminal, each at "line.shown.height >= line.whole - 0.5". GREEN: the other ten tests.
+- So the premise the sanity pass asked these pins to check (VX-1378) holds today in both voices and on all three other faces.
+
+No instance after, no new `.ips`. Both revert products and the throwaway revert worktree were deleted once read. The short look at the three faces on the gate's own app is moved to the gate's end, after the phone, at the coordinator's order.
