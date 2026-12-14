@@ -216,30 +216,30 @@ public enum RuleGrammar {
     /// every note. A NULL or malformed rule never reaches here: it names no
     /// tag (notes/plans/vx-1323/design.md D-1).
     public static func canNeverMatch(_ term: RuleTerm, isDead: (String) -> Bool) -> Bool {
-        let folded = MatchFold.fold(term, isDead: isDead)
-        if case .constant(let value) = folded { return !value }
-        let free = folded.freeTerms()
-        guard free.count <= canNeverMatchFreeTermBound else { return false }
-        let index = Dictionary(uniqueKeysWithValues: free.enumerated().map { ($1, $0) })
-        for mask in 0..<(1 << free.count) {
-            if folded.evaluate({ (mask >> index[$0]!) & 1 == 1 }) { return false }
-        }
-        return true
+        MatchFold.fold(term, isDead: isDead).satisfiable() == false
     }
 
     /// The most distinct free terms `canNeverMatch` decides exactly (2¹²
     /// assignments at most); a residue with more is kept.
     public static let canNeverMatchFreeTermBound = 12
 
-    /// **Can an applying act still bring a note in?** True when the rule
-    /// names a LIVE tag or the star (`hearsApplyingActs` with the dead tags
-    /// left out) and it is not `canNeverMatch`. The one predicate behind a
-    /// promise that new matches keep joining (VX-1295). `isDead` as for
-    /// `canNeverMatch`; no rule collects nothing.
+    /// **Can an applying act still bring a note in?** A book hears a tagging
+    /// only for a LIVE tag its rule names and a starring only where its rule
+    /// has a star term, and then seats the note only if the rule matches. So
+    /// the rule collects exactly when, for at least one such HEARD term read
+    /// as TRUE (every other term free, dead tags false), the rule can still
+    /// match — `canNeverMatch`'s own fold and exact search per heard term,
+    /// under the same bound; a residue past the bound answers true. `not
+    /// walk` hears only a tagging of walk, which makes it false, so it does
+    /// not collect; `garden and not walk` does. The one predicate behind a
+    /// promise that new matches keep joining (VX-1295; notes/plans/vx-1323/
+    /// design.md D-1). `isDead` as for `canNeverMatch`; no rule collects
+    /// nothing.
     public static func collects(_ term: RuleTerm?, isDead: (String) -> Bool) -> Bool {
         guard let term else { return false }
-        guard tagIDs(of: term).contains(where: { !isDead($0) }) || referencesStar(term) else { return false }
-        return !canNeverMatch(term, isDead: isDead)
+        var heard = tagIDs(of: term).filter { !isDead($0) }.sorted().map(MatchFold.Free.tag)
+        if referencesStar(term) { heard.append(.star) }
+        return heard.contains { MatchFold.fold(term, isDead: isDead, holding: $0).satisfiable() != false }
     }
 
     /// **The SPAWN door's outflow PREFILL** (13i-c — her 13i-b closing-sitting
@@ -351,22 +351,25 @@ private indirect enum MatchFold {
     case or([MatchFold])
     case not(MatchFold)
 
-    static func fold(_ term: RuleTerm, isDead: (String) -> Bool) -> MatchFold {
+    /// The rule with every dead tag folded to false and, when `held` is
+    /// given, that one free term folded to TRUE (`collects`' heard term).
+    static func fold(_ term: RuleTerm, isDead: (String) -> Bool, holding held: Free? = nil) -> MatchFold {
+        func leaf(_ free: Free) -> MatchFold { free == held ? .constant(true) : .free(free) }
         switch term {
         case .tag(let id):
-            return id.isEmpty || isDead(id) ? .constant(false) : .free(.tag(id))
-        case .star: return .free(.star)
-        case .legacyProfile(let value): return .free(.profile(value))
-        case .legacyEntryDateFrom(let value): return .free(.entryDateFrom(value))
-        case .legacyEntryDateTo(let value): return .free(.entryDateTo(value))
+            return id.isEmpty || isDead(id) ? .constant(false) : leaf(.tag(id))
+        case .star: return leaf(.star)
+        case .legacyProfile(let value): return leaf(.profile(value))
+        case .legacyEntryDateFrom(let value): return leaf(.entryDateFrom(value))
+        case .legacyEntryDateTo(let value): return leaf(.entryDateTo(value))
         case .not(let inner):
-            let folded = fold(inner, isDead: isDead)
+            let folded = fold(inner, isDead: isDead, holding: held)
             if case .constant(let value) = folded { return .constant(!value) }
             return .not(folded)
         case .and(let terms):
             var kept: [MatchFold] = []
             for term in terms {
-                let folded = fold(term, isDead: isDead)
+                let folded = fold(term, isDead: isDead, holding: held)
                 switch folded {
                 case .constant(false): return .constant(false)
                 case .constant(true): continue
@@ -377,7 +380,7 @@ private indirect enum MatchFold {
         case .or(let terms):
             var kept: [MatchFold] = []
             for term in terms {
-                let folded = fold(term, isDead: isDead)
+                let folded = fold(term, isDead: isDead, holding: held)
                 switch folded {
                 case .constant(true): return .constant(true)
                 case .constant(false): continue
@@ -402,6 +405,21 @@ private indirect enum MatchFold {
         }
         walk(self)
         return ordered
+    }
+
+    /// Can some assignment of the free terms make it true? A constant answers
+    /// itself; a residue is searched exactly while it has at most
+    /// `RuleGrammar.canNeverMatchFreeTermBound` distinct free terms; past
+    /// that the answer is nil (undecided).
+    func satisfiable() -> Bool? {
+        if case .constant(let value) = self { return value }
+        let free = freeTerms()
+        guard free.count <= RuleGrammar.canNeverMatchFreeTermBound else { return nil }
+        let index = Dictionary(uniqueKeysWithValues: free.enumerated().map { ($1, $0) })
+        for mask in 0..<(1 << free.count) {
+            if evaluate({ (mask >> index[$0]!) & 1 == 1 }) { return true }
+        }
+        return false
     }
 
     func evaluate(_ value: (Free) -> Bool) -> Bool {

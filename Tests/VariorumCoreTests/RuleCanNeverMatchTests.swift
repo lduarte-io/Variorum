@@ -86,10 +86,15 @@ private func value(_ term: RuleTerm, _ assignment: [OracleAtom: OracleTruth]) ->
 /// Can SOME note match? A dead tag (`""` or one of `dead`) matches no note;
 /// a live tag and the star are yes or no on a note; a legacy term is yes, no
 /// or unknown (a note with no profile or no entry date). Every combination.
-private func someNoteMatches(_ term: RuleTerm, dead: Set<String>) -> Bool {
+/// `forcing` pins one atom to yes on the note (the act just heard).
+private func someNoteMatches(_ term: RuleTerm, dead: Set<String>, forcing: OracleAtom? = nil) -> Bool {
     let all = atoms(term)
     var choices: [(OracleAtom, [OracleTruth])] = []
     for atom in all {
+        if atom == forcing {
+            choices.append((atom, [.yes]))
+            continue
+        }
         switch atom {
         case .tag(let id): choices.append((atom, id.isEmpty || dead.contains(id) ? [.no] : [.yes, .no]))
         case .star: choices.append((atom, [.yes, .no]))
@@ -108,17 +113,20 @@ private func someNoteMatches(_ term: RuleTerm, dead: Set<String>) -> Bool {
     return search(0, [:])
 }
 
-/// The oracle's `collects`: some live tag or the star is named, and some
-/// note matches.
+/// The oracle's `collects` (A-1323-2): the act a book hears is a tagging of
+/// a live tag its rule names, or a starring where it has a star term; the
+/// note then wears that tag (or the star), and the book seats it only if the
+/// rule matches. So: some heard atom, pinned to yes on the note, leaves a
+/// note that matches.
 private func oracleCollects(_ term: RuleTerm, dead: Set<String>) -> Bool {
-    let heard = atoms(term).contains { atom in
+    let heard = atoms(term).filter { atom in
         switch atom {
         case .tag(let id): !id.isEmpty && !dead.contains(id)
         case .star: true
         default: false
         }
     }
-    return heard && someNoteMatches(term, dead: dead)
+    return heard.contains { someNoteMatches(term, dead: dead, forcing: $0) }
 }
 
 // MARK: - Random rules
@@ -271,6 +279,40 @@ struct RuleCanNeverMatchTests {
         #expect(!RuleGrammar.collects(.legacyProfile("journal"), isDead: walkDead), "a legacy rule hears no act")
         #expect(!RuleGrammar.collects(RuleTerm.tag(""), isDead: walkDead))
         #expect(!RuleGrammar.collects(.and([.star, .not(.star)]), isDead: walkDead), "heard, but never matches")
+    }
+
+    /// **A-1323-2 — `collects` meets its own name.** A rule collects only
+    /// when an act it HEARS (a tagging of a live tag it names, a starring
+    /// where it has a star term), read as true, leaves it able to match. A
+    /// rule made only of exclusions hears only the act that makes it false.
+    ///
+    /// RED ON OLD by behavioural revert: `collects` answering "names a live
+    /// tag or the star, and is not `canNeverMatch`" — `not walk` and `not
+    /// star` collect.
+    @Test func aRuleMadeOnlyOfExclusionsDoesNotCollect() {
+        let none = Self.dead()
+        let walkDead = Self.dead("walk")
+        #expect(!RuleGrammar.collects(.not(.tag("walk")), isDead: none), "not walk: its one act makes it false")
+        #expect(!RuleGrammar.collects(.not(.star), isDead: none), "not star: likewise")
+        #expect(RuleGrammar.collects(.and([.tag("garden"), .not(.tag("walk"))]), isDead: none),
+                "garden and not walk: a tagging of garden can seat")
+        #expect(RuleGrammar.collects(.or([.tag("walk"), .star]), isDead: walkDead), "walk or star, walk dead")
+        #expect(RuleGrammar.collects(.or([.not(.tag("walk")), .tag("garden")]), isDead: none), "not walk or garden")
+        #expect(!RuleGrammar.collects(.and([.not(.tag("walk")), .not(.tag("garden"))]), isDead: none))
+        #expect(!RuleGrammar.collects(.and([.tag("garden"), .not(.tag("garden"))]), isDead: none))
+        #expect(RuleGrammar.collects(.or([.not(.tag("walk")), .star]), isDead: none), "the starring is heard")
+    }
+
+    /// The bound: each heard term's residue is searched exactly up to twelve
+    /// distinct free terms; past that `collects` answers true.
+    @Test func collectsPastTheBoundAnswersTrue() {
+        let none = Self.dead()
+        func contradiction(_ count: Int) -> RuleTerm {
+            .and((1...count).map { RuleTerm.tag("t\($0)") } + [.not(.tag("t1"))])
+        }
+        // Holding any t_k true leaves `count - 1` free terms.
+        #expect(!RuleGrammar.collects(contradiction(13), isDead: none), "twelve left: decided exactly, never true")
+        #expect(RuleGrammar.collects(contradiction(14), isDead: none), "thirteen left: past the bound, kept")
     }
 
     /// `hearsApplyingActs` keeps its meaning: it reads ids, never liveness.
