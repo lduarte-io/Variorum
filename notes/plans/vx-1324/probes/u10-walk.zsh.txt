@@ -1,0 +1,162 @@
+#!/bin/zsh
+# u10-walk.zsh — VX-1324 unit 10's throwaway walk (never a committed script; its text is kept as
+# notes/plans/vx-1324/probes/u10-walk.zsh.txt). ONE act per invocation, run from a copy, under a stage claim
+# `vx-1324` the orchestrator relayed. It drives ONLY the fourth pin's Debug app, launched by path, through the
+# walk kit's guarded helpers (Tools/WalkKit/guard.sh, keys.sh) and the visual walk's AX presser (vis-ax,
+# compiled once into the ignored DerivedData/vx1324-u10/bin). It never posts a pointer event, never captures
+# the display, never types into a field but the ⌘K palette's (and only after the palette's own field is
+# found), never touches /Applications, never reads the store.
+#
+#   usage: zsh u10-walk.zsh <act> <log-file>
+#     rt        launch · Settings · Terminal · Study · close Settings · quit           (phase 1: the round trip)
+#     launch    launch · quit                                                          (phase 2: launch and quit only)
+#     kill      launch · quit by `kill -TERM <pid>` alone — no System Events, no AX    (phase 2: the AX-free control)
+#     settings  launch · Settings opened and closed, no change · quit                  (phase 2)
+#     st        launch · Settings · Terminal · close · quit                            (phase 2: leaves Terminal)
+#     ts        launch · Settings · Study · close · quit                               (phase 2)
+#     kst       launch · ⌘K · "Use Terminal Voice" ⏎ · quit                            (phase 2: the other door)
+#     kts       launch · ⌘K · "Use Study Voice" ⏎ · quit                               (phase 2: the other door)
+#     look      launch · Settings · read every choice on General by AX · close · quit  (phase 3: Settings' faces)
+#
+# The quit (every act but `kill`) is the visual walk's own (`Tools/VisualWalk/lib.zsh` vw_quit_app): the app
+# menu's "Quit …" item clicked through System Events, addressed to THIS pid; if the pid is still alive after
+# 20 s, `kill -TERM <pid>` and the log says so. Every step is logged with its time to the second.
+# Exits: 0 done · 3 refused before any act (nothing launched) · 4 the walk kit's author guard said someone is at
+# the machine (STOP — never retried) · 5 a step failed (the app is quit before exiting; the log says which).
+
+set -u
+ACT=${1:?act}
+LOG=${2:?log file}
+REPO=~/dev/variorum-vx-1324
+PIN=~/dev/variorum-vx-1324-pin4
+APP=$PIN/App/Variorum/DerivedData/vx1324-u8/Build/Products/Debug/Variorum.app
+PAT='vx1324-u8/Build/Products/Debug/Variorum.app/Contents/MacOS/Variorum'
+BIN=$REPO/App/Variorum/DerivedData/vx1324-u10/bin
+WK=$REPO/Tools/WalkKit
+SETTINGS='Variorum Dev Settings'
+PID=
+
+say() { print -r -- "$(date '+%H:%M:%S') $ACT $*" | tee -a $LOG }
+refuse() { say "REFUSED: $*"; exit 3 }
+
+quit_app() {
+  [[ -z $PID ]] && return 0
+  kill -0 $PID 2>/dev/null || { say "pid $PID already gone"; PID=; return 0 }
+  say "quit: the app menu's Quit item through System Events, addressed to pid $PID"
+  osascript -e 'with timeout of 20 seconds' \
+    -e "tell application \"System Events\" to tell menu 1 of menu bar item 2 of menu bar 1 of (first application process whose unix id is $PID) to click (first menu item whose name starts with \"Quit \")" \
+    -e 'end timeout' >/dev/null 2>&1
+  local i; for i in {1..40}; do kill -0 $PID 2>/dev/null || break; sleep 0.5; done
+  if kill -0 $PID 2>/dev/null; then
+    say "the menu quit did not finish in 20 s — kill -TERM $PID (its quit path skipped)"
+    kill -TERM $PID; sleep 2
+  fi
+  say "quit done; instances by path now: $(pgrep -f $PAT | wc -l | tr -d ' ')"
+  PID=
+}
+
+fail() { say "FAILED: $*"; quit_app; exit 5 }
+
+guarded() {   # the full per-step guard (author checks first, then frontmost and on this Space)
+  $WK/guard.sh $PID >> $LOG 2>&1
+  local rc=$?
+  (( rc == 4 )) && { say "GUARD exit 4: someone is at the machine — STOP (never retried)"; quit_app; exit 4 }
+  (( rc != 0 )) && fail "guard exit $rc"
+  return 0
+}
+
+keys() {      # keys.sh's own order: the author checks, activate, the full guard, the System Events statements
+  $WK/keys.sh $PID "$@" >> $LOG 2>&1
+  local rc=$?
+  (( rc == 4 )) && { say "GUARD exit 4 inside keys.sh — STOP (never retried)"; quit_app; exit 4 }
+  (( rc != 0 )) && fail "keys.sh exit $rc for: $*"
+  sleep 2.5   # synthetic acts reset HID idle; the guard wants 2 s (README: the self-trip)
+}
+
+launch() {
+  say "launch by path: open -n <the fourth pin's Debug app>"
+  open -n "$APP" || fail "open -n failed"
+  local i; for i in {1..40}; do PID=$(pgrep -f $PAT | head -1); [[ -n $PID ]] && break; sleep 0.5; done
+  [[ -n $PID ]] || fail "the app did not start"
+  say "pid $PID; waiting 8 s for its window"
+  sleep 8
+  # No guard here: a launch acts on nothing. The first act that follows (keys.sh, or press_voice's guard)
+  # runs the walk kit's full order — the author checks, then activation, then frontmost and on this Space.
+}
+
+settings_open() {
+  say "Settings…: the app menu's item, by System Events"
+  keys "tell (first application process whose unix id is $PID) to click menu item \"Settings…\" of menu 1 of menu bar item 2 of menu bar 1"
+}
+
+settings_close() {
+  say "close Settings: its close button, by System Events"
+  keys "tell (first application process whose unix id is $PID) to click (first button whose subrole is \"AXCloseButton\") of window \"$SETTINGS\""
+}
+
+read_choices() {   # every radio button, pop-up and checkbox on the Settings window, by AX — read only
+  local out
+  out=$(osascript -e 'tell application "System Events"' \
+    -e "tell (first application process whose unix id is $PID)" \
+    -e 'set out to ""' \
+    -e "repeat with e in (entire contents of window \"$SETTINGS\")" \
+    -e 'try' \
+    -e 'set r to role of e' \
+    -e 'if r is "AXRadioButton" or r is "AXPopUpButton" or r is "AXCheckBox" then set out to out & r & ":" & (name of e as string) & "=" & (value of e as string) & " | "' \
+    -e 'end try' \
+    -e 'end repeat' \
+    -e 'return out' \
+    -e 'end tell' -e 'end tell' 2>&1)
+  say "CHOICES $out"
+}
+
+press_voice() {   # terminal|study — the Theme control's segment, by AX press (Settings ignores synthetic clicks)
+  guarded
+  say "press the Theme segment \"$1\" (vis-ax … AXRadioButton press)"
+  $BIN/vis-ax $PID $1 AXRadioButton press >> $LOG 2>&1
+  local rc=$?
+  case $rc in
+    0) say "vis-ax: pressed" ;;
+    2) say "vis-ax: exit 2 (AX non-success — a press may still have landed; the read below decides)" ;;
+    *) fail "vis-ax exit $rc: no \"$1\" radio button on screen" ;;
+  esac
+  sleep 2
+  read_choices
+}
+
+palette_voice() {   # "Use Terminal Voice" | "Use Study Voice" — RootView's two palette commands
+  say "⌘K, by System Events"
+  keys 'keystroke "k" using command down'
+  $BIN/vis-ax $PID "find anything — notes, books, commands…" AXTextField >> $LOG 2>&1 \
+    || fail "the palette's field is not on screen after ⌘K — typing stopped before it began"
+  say "type \"$1\" into the palette's field, then ⏎"
+  keys "keystroke \"$1\""
+  keys 'key code 36'
+}
+
+# --- Refusals before anything is launched ------------------------------------------------------------------
+st=$($REPO/Tools/stage status 2>&1)
+[[ $st == *"STAGE HELD by 'vx-1324'"* ]] || refuse "the stage is not held by vx-1324 ($st)"
+pgrep -f '/Applications/[V]ariorum.app/Contents/MacOS' >/dev/null && refuse "her app is running"
+[[ -z $(pgrep -fl 'Variorum.app/Contents/MacOS') ]] || refuse "a Variorum instance is running: $(pgrep -fl 'Variorum.app/Contents/MacOS' | tr '\n' ' ')"
+[[ -d $APP ]] || refuse "no app at the fourth pin's products"
+[[ -x $BIN/vis-ax ]] || refuse "vis-ax is not compiled at $BIN"
+$WK/guard.sh --author >> $LOG 2>&1 || { say "GUARD --author refused — STOP"; exit 4 }
+say "start; pointer before: $(cliclick p 2>/dev/null)"
+
+# --- The act ------------------------------------------------------------------------------------------------
+case $ACT in
+  rt)       launch; settings_open; read_choices; press_voice terminal; press_voice study; settings_close; quit_app ;;
+  launch)   launch; quit_app ;;
+  kill)     launch; say "quit: kill -TERM $PID alone"; kill -TERM $PID
+            for i in {1..40}; do kill -0 $PID 2>/dev/null || break; sleep 0.5; done
+            say "instances by path now: $(pgrep -f $PAT | wc -l | tr -d ' ')"; PID= ;;
+  settings) launch; settings_open; read_choices; settings_close; quit_app ;;
+  st)       launch; settings_open; read_choices; press_voice terminal; settings_close; quit_app ;;
+  ts)       launch; settings_open; read_choices; press_voice study; settings_close; quit_app ;;
+  kst)      launch; palette_voice "Use Terminal Voice"; quit_app ;;
+  kts)      launch; palette_voice "Use Study Voice"; quit_app ;;
+  look)     launch; settings_open; read_choices; settings_close; quit_app ;;
+  *)        refuse "unknown act $ACT" ;;
+esac
+say "end; pointer after: $(cliclick p 2>/dev/null); instances: $(pgrep -fl 'Variorum.app/Contents/MacOS' | wc -l | tr -d ' ')"
