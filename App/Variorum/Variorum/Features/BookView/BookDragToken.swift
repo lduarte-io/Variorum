@@ -34,8 +34,15 @@ extension View {
     /// when the drag BEGINS (it records the thing in flight —
     /// `BookStructureModel.postDragPayload`) and travels as a
     /// `BookDragToken`, which only the book's own targets take
-    /// (`LaneDropTarget`).
-    func bookDrag(_ payload: @autoclosure @escaping () -> String) -> some View {
+    /// (`LaneDropTarget`). The drag's session END, wherever the release
+    /// fell, calls `ended` (`BookStructureModel.dragEnded`): the flight is
+    /// over.
+    func bookDrag(
+        _ payload: @autoclosure @escaping () -> String, ended: @escaping @MainActor () -> Void
+    ) -> some View {
         draggable(BookDragToken(payload: payload()))
+            .onDragSessionUpdated { session in
+                if case .ended = session.phase { ended() }
+            }
     }
 }

@@ -1124,7 +1124,7 @@ struct BookView: View {
                                             doors: noteDoors, roads: noteRoads)
                                     }
                                 }
-                                .bookDrag(structure.chapterDragPayload(section.id))
+                                .bookDrag(structure.chapterDragPayload(section.id), ended: structure.dragEnded)
                                 // The drop shows exactly where the thing in
                                 // flight lands (`chapterHeadingDrop`), as an
                                 // overlay — the rows never move under a drag.
@@ -1312,7 +1312,7 @@ struct BookView: View {
         // whole); in a laned gathering its LANE lights (`litLane`), never a
         // line between rows; in a gathering with no lanes nothing lights
         // (every drop there is the teaching offer, which moves nothing).
-        .bookDrag(structure.postDragPayload(entry.postID))
+        .bookDrag(structure.postDragPayload(entry.postID), ended: structure.dragEnded)
         .modifier(LaneDropTarget(
             tokens: tokens,
             lit: structure.reading?.kind == .book && bookLine == BookDropLine.aboveNote(entry.postID),
@@ -3355,7 +3355,7 @@ struct BookView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .contentShape(Rectangle())
         .contextMenu { chapterMenu(section) }
-        .bookDrag(structure.chapterDragPayload(section.id))
+        .bookDrag(structure.chapterDragPayload(section.id), ended: structure.dragEnded)
         // The drop indicator rides as an overlay rather than a sibling row,
         // so the heading stays ONE row carrying one anchor (the row-level
         // identity the scroll reader lands on — see `outlineAnchor`).
@@ -5537,7 +5537,7 @@ private extension View {
         self
             .frame(maxWidth: .infinity, alignment: .leading)
             .contentShape(Rectangle())
-            .bookDrag(row.dragPayload)
+            .bookDrag(row.dragPayload, ended: row.structure.dragEnded)
             .modifier(LaneDropTarget(
                 tokens: tokens,
                 lit: row.bookDrop?.lit ?? false,

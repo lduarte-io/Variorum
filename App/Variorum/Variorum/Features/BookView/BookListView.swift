@@ -446,7 +446,8 @@ struct BookListView<ChapterDoor: View>: View {
             // its note to another lane's heading (the Outline's same retag).
             .modifier(LaneDragSource(
                 enabled: structure.lanesActive,
-                payload: { [structure] in structure.postDragPayload(entry.postID) }))
+                payload: { [structure] in structure.postDragPayload(entry.postID) },
+                ended: { [structure] in structure.dragEnded() }))
             // VX-1230: and takes a note's drop — the move into its own lane.
             .modifier(rowDropTarget(entry))
             .overlay { rowDropOutline(entry) }

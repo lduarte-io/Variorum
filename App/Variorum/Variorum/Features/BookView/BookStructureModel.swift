@@ -236,10 +236,9 @@ final class BookStructureModel {
     /// made (SwiftUI evaluates a drag's payload when the drag BEGINS — the
     /// `LaneMoveDoor.beginDrag` reading), so a heading under the cursor can
     /// draw its lit line where the thing in flight would land. Cleared when a
-    /// drop lands; a cancelled drag leaves it until the next drag overwrites
-    /// it (SwiftUI gives no drag-ended signal), and it is read only while a
-    /// target is under the cursor. Not observed: only a lit target reads it,
-    /// in the update its own hover causes.
+    /// drop lands and when the drag's session ends (`dragEnded`), and read
+    /// only while a target is under the cursor. Not observed: only a lit
+    /// target reads it, in the update its own hover causes.
     @ObservationIgnored private(set) var inFlight: BookDrag?
 
     /// **A post drag's payload** — recording the note in flight
@@ -258,8 +257,14 @@ final class BookStructureModel {
     }
 
     /// **A book drag's session ended** — the source's `onDragSessionUpdated`
-    /// (`View.bookDrag`), wherever the release fell.
-    func dragEnded() {}
+    /// (`View.bookDrag`), wherever the release fell: a drop here, a drop
+    /// elsewhere, a cancel. The flight is over (`inFlight`, and a laned
+    /// gathering's lane-move record). A drop's own handler ends it too, and
+    /// either may arrive first: the drop acts on its payload alone.
+    func dragEnded() {
+        inFlight = nil
+        if laneMoves.dragged != nil { laneMoves.endDrag() }
+    }
 
     /// **A chapter drag's payload** (the page's heading and the navigator's
     /// row), recording the chapter in flight (`inFlight`).

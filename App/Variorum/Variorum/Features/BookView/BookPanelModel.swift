@@ -747,10 +747,10 @@ final class BookPanelModel {
     /// **What a panel drag carries** — recorded where its payload is made
     /// (SwiftUI evaluates a drag's payload when the drag BEGINS), so a row
     /// under the cursor can draw its line where the thing in flight would
-    /// land (`BookPanelBrain.dropLine`). Cleared when a drop lands; a
-    /// cancelled drag leaves it until the next drag overwrites it, and it is
-    /// read only while a row is under the cursor. Not observed: only a
-    /// hovered row reads it, in the update its own hover causes.
+    /// land (`BookPanelBrain.dropLine`). Cleared when a drop lands and when
+    /// the drag's session ends (`dragEnded`), and read only while a row is
+    /// under the cursor. Not observed: only a hovered row reads it, in the
+    /// update its own hover causes.
     @ObservationIgnored private(set) var inFlight: BookPanelDrag?
 
     /// A row's drag payload, recording it in flight (`inFlight`).
@@ -760,8 +760,11 @@ final class BookPanelModel {
     }
 
     /// **A panel drag's session ended** — the row's `onDragSessionUpdated`,
-    /// wherever the release fell.
-    func dragEnded() {}
+    /// wherever the release fell: the flight is over. A drop's own handler
+    /// ends it too, and either may arrive first: the drop acts on its token.
+    func dragEnded() {
+        inFlight = nil
+    }
 
     /// A panel drop, resolved by the brain onto the existing ops. Returns
     /// whether the drop was the panel's (a foreign token never reaches here

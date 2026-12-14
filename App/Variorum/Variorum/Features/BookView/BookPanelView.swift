@@ -346,6 +346,9 @@ struct BookPanelView: View {
             }
         }
         .draggable(model.dragToken(.chapter(section.id)))
+        .onDragSessionUpdated { session in
+            if case .ended = session.phase { model.dragEnded() }
+        }
         .panelDropSite(line.id, target: $dropTarget, lit: lit, tokens: tokens) { drag in
             Task { await model.drop(drag, onto: .chapter(section.id), in: book) }
         }
@@ -383,6 +386,9 @@ struct BookPanelView: View {
               : BookPanelCopy.openHelp(book: book.name))
         .contextMenu { noteMenu(entry.postID, book: book, snapshot: snapshot, groups: groups) }
         .draggable(model.dragToken(.note(entry.postID)))
+        .onDragSessionUpdated { session in
+            if case .ended = session.phase { model.dragEnded() }
+        }
         .panelDropSite(line.id, target: $dropTarget, lit: lit, tokens: tokens) { drag in
             Task { await model.drop(drag, onto: .note(entry.postID), in: book) }
         }

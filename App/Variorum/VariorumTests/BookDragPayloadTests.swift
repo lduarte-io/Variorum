@@ -20,9 +20,11 @@
 //
 
 import CoreTransferable
+import Dependencies
 import Foundation
 import Testing
 import UniformTypeIdentifiers
+import VariorumCore
 @testable import Variorum
 
 @Suite("R-1233-18 — a book's own drags carry a declared type, never plain text")
@@ -74,6 +76,66 @@ struct BookDragPayloadTests {
         #expect(stringTargets.isEmpty, "string targets: \(stringTargets.map { "\($0.file):\($0.line)" })")
         let tokenTargets = try Self.codeLines().filter { $0.text.contains("dropDestination(for: BookDragToken.self)") }
         #expect(tokenTargets.count == 1, "the book's one drop target takes its token (\(tokenTargets.count) found)")
+    }
+
+    /// **R1-5 — RED ON OLD** (a book drag's flight was cleared only by a
+    /// drop landing on the book: a cancelled drag, or one dropped in another
+    /// window, left the note or chapter recorded in flight until the next
+    /// drag overwrote it). The drag's session END ends the flight — the
+    /// book's (`inFlight`) and the Book Panel's — wherever the release fell.
+    @MainActor
+    @Test func aDragsSessionEndEndsItsFlight() async throws {
+        let db = try AppDatabase.inMemory()
+        let (structure, panel): (BookStructureModel, BookPanelModel) = await withDependencies {
+            $0.database = db
+            $0.uuid = .incrementing
+            $0.date = .constant(Date(timeIntervalSince1970: 1_782_864_000))
+        } operation: { @MainActor in
+            await Task.yield()
+            let session = AppSession(database: db)
+            return (BookStructureModel(session: session, readingID: "b"),
+                    BookPanelModel(session: session, postID: "p"))
+        }
+        _ = structure.postDragPayload("p")
+        #expect(structure.inFlight == .post("p"), "the premise: the note is in flight")
+        structure.dragEnded()
+        #expect(structure.inFlight == nil, "the session ended: the note is no longer in flight")
+        _ = structure.chapterDragPayload("c")
+        structure.dragEnded()
+        #expect(structure.inFlight == nil, "a chapter's flight ends the same way")
+
+        _ = panel.dragToken(.note("p"))
+        #expect(panel.inFlight == .note("p"), "the premise: the panel's note is in flight")
+        panel.dragEnded()
+        #expect(panel.inFlight == nil, "the panel's flight ends with its session")
+    }
+
+    /// **R1-5 — RED ON OLD** (no source reached the session's end). Every
+    /// book drag source hands its session's end to the flight's owner: the
+    /// one modifier (`bookDrag`) watches the session, every call names
+    /// `ended:`, and each of the Book Panel's drags is followed by its
+    /// session watch.
+    @Test func everyBookDragEndsItsFlightAtItsSessionsEnd() throws {
+        let lines = try Self.codeLines()
+        let calls = lines.filter { $0.text.contains(".bookDrag(") }
+        #expect(calls.count >= 5, "the scan finds the book's drags (\(calls.count))")
+        for call in calls {
+            #expect(call.text.contains("ended:"),
+                    "\(call.file):\(call.line) starts a book drag whose session's end reaches nothing")
+        }
+        let token = try String(
+            contentsOf: Self.bookView.appendingPathComponent("BookDragToken.swift"), encoding: .utf8)
+        #expect(token.contains(".onDragSessionUpdated {") && token.contains("if case .ended = session.phase { ended() }"),
+                "the one modifier watches the drag's session")
+        let panel = lines.filter { $0.file == "BookPanelView.swift" }
+        let panelDrags = panel.indices.filter { panel[$0].text.contains(".draggable(model.dragToken(") }
+        #expect(panelDrags.count == 2, "the panel's two drags (\(panelDrags.count))")
+        for index in panelDrags {
+            let next = index + 1 < panel.count ? panel[index + 1].text : ""
+            #expect(next.contains(".onDragSessionUpdated {"),
+                    "BookPanelView.swift:\(panel[index].line) — the panel's drag watches its session")
+        }
+        #expect(panel.contains { $0.text.contains("if case .ended = session.phase { model.dragEnded() }") })
     }
 
     /// The guard: the token exports one declared data type that is not text.

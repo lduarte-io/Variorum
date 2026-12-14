@@ -365,9 +365,8 @@ final class LaneMoveDoor {
         dragged != nil && lit.contains(destination)
     }
 
-    /// A drop landed: the flight is over. (A cancelled drag leaves its record
-    /// until the next drag overwrites it — SwiftUI gives no drag-ended signal;
-    /// the record is read only while a target is under the cursor.)
+    /// The flight is over: a drop landed, or the drag's session ended
+    /// (`BookStructureModel.dragEnded`, the source's `onDragSessionUpdated`).
     func endDrag() {
         #if DEBUG
         LaneDropTrace.note("end drag \(dragged.map(LaneDropTrace.short) ?? "-")")
@@ -732,11 +731,13 @@ private struct LaneDropLineRecorder: ViewModifier {
 struct LaneDragSource: ViewModifier {
     let enabled: Bool
     let payload: () -> String
+    /// The drag's session ended (`BookStructureModel.dragEnded`).
+    let ended: @MainActor () -> Void
 
     @ViewBuilder
     func body(content: Content) -> some View {
         if enabled {
-            content.bookDrag(payload())
+            content.bookDrag(payload(), ended: ended)
         } else {
             content
         }
