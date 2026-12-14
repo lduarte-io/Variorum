@@ -103,8 +103,8 @@ extension Queries {
         var answer: [String: StoredTagName] = [:]
         for id in asked {
             switch resolutions[id] {
-            case .live(let rootID)?: answer[id] = paths[rootID].map { .live(path: $0) } ?? .unknown
-            case .deleted(let rootID)?: answer[id] = paths[rootID].map { .deleted(path: $0) } ?? .unknown
+            case .live(let rootID)?: answer[id] = paths[rootID].map { StoredTagName.live(path: $0) } ?? .unknown
+            case .deleted(let rootID)?: answer[id] = paths[rootID].map { StoredTagName.deleted(path: $0) } ?? .unknown
             case .unresolved?, nil: answer[id] = .unknown
             }
         }
@@ -130,7 +130,6 @@ public enum StoredTagName: Equatable, Hashable, Sendable {
 }
 
 extension Queries {
-
     /// "Everything tagged X" — the two application tables, resolved
     /// together (AppSpec §7: the UNION query; acceptable, and rare outside
     /// the pool). Distinct live targets only; `includeSubtree` widens the
