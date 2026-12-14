@@ -946,7 +946,7 @@ extension Operations {
                 arguments: [applicationID, stamp])
             else { return false }
             // Under its live tag — a tag a sync fold retired since reads as
-            // its survivor (design §7); a deleted tag keeps the row dead. A
+            // its survivor; a deleted tag keeps the row dead. A
             // live twin (re-applied by hand since) keeps the pair; this row
             // stays dead (`uq_post_tag_live`).
             guard try reviveApplication(

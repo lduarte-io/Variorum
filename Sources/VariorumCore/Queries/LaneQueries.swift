@@ -29,7 +29,7 @@ extension Queries {
     ) throws -> GatheringLanes.MoveOutcome {
         if reading.archivedAt != nil { return .blocked(.archived) }
         if reading.locked { return .blocked(.finished) }
-        // The rule and the lanes read through folds (design §7): a lane naming
+        // The rule and the lanes read through folds: a lane naming
         // a retired copy files and moves by its survivor.
         let lanes = try storedLanes(db, reading.lanes)
         guard !lanes.isEmpty else { return .blocked(.noSuchLane) }

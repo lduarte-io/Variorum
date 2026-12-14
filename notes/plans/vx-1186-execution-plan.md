@@ -1011,7 +1011,7 @@ The reviewer read SyncSpec and the post-mortem in full before the diff; its own 
 | 1 | R1-M2: `Sync/TagFold.swift`'s pre-pass doc corrected in place; batch 1b's E31 pin doc corrected the same way | DONE (this commit) — comments only, plus one assertion message string; compiled and run with piece 2's runs |
 | 2 | R1-M4: I5's exclusion narrowed in `TagPathFoldSoakTests.swift` (the mark clears the moment the device's row leaves local `sync_version` 0); the ORACLE doc; the default seeds and 1–1000 re-run, the set-aside count recorded (must fall from 54) | DONE (`83eda97b4`; runs recorded in this commit) — both GREEN on every invariant; **set aside over 1–1000: 54 → 43**; the default run 0 → 0 |
 | 3 | R1-N1: the drain's held-delete set computed once per iteration and passed to `drainChunks`; `TheDrainOrderTests` and `TagPathDrainConvergenceTests` run unmodified | DONE (this commit) — green, no test file touched |
-| 4 | The final comment pass over every file the effort touched (one commit) | NOT-STARTED |
+| 4 | The final comment pass over every file the effort touched (one commit) | DONE (this commit) — 31 files, comment lines only (`git diff -U0` shows no changed line outside a comment); the list below |
 | 5 | The fold suites once; the whole core package (width 24, `--skip PurgeSweepTeardownTests`, then that suite alone) | NOT-STARTED |
 
 ##### Piece 1 — R1-M2, as corrected
@@ -1032,6 +1032,34 @@ The reviewer read SyncSpec and the post-mortem in full before the diff; its own 
 
 - **Built** (`Sync/SyncEngine.swift`, mechanical): `drainChunks(_:size:heldTagDeletes:)` cuts at the set it is handed. `push` passes the one `heldTagDeletes` it computed for the iteration's guard, so the cuts and the guard read one set. The two-argument `drainChunks(_:size:)` stays as a one-line form that computes the set and calls the three-argument form, so its test callers (`TheDrainOrderTests`, `JournalDrainOrderTests`) are untouched. No behaviour changed: both forms compute the same set from the same sorted batch, as before.
 - **Run, unmodified** (`git diff --stat -- Tests` empty): `TheDrainOrderTests`, `TagPathDrainConvergenceTests` and `JournalDrainOrderTests` — **"✔ Test run with 11 tests in 3 suites passed after 0.419 seconds."** (log `.build/vx1186-lf/drain.log`, local).
+
+##### Piece 4 — the final comment pass
+
+**The sweep:** every file in `git diff --name-only origin/main...HEAD -- Sources App` (35 files), every test file the effort added (10), and the test files it edited. Four greps ran over the comment lines the effort added:
+- the forbidden classes: dates; batch, round and ladder ids; status words; line-number pointers; tombstones and history words; future tense; provisional ids;
+- pointers that cannot be followed (a bare "design §7" in a file that never names the design's path);
+- the repo-wide vocabulary of the mechanisms the effort retired (the smaller-id tag keeper, `repointApplicationUnderDeadDuplicateTag`, a duplicate's colour "lost with its row", a retirement's cascade);
+- the claims a later batch made false inside the effort's own comments.
+
+**Scope, stated:** the effort's own comment lines are reduced to the comment rule, and a claim the effort falsified is corrected in place wherever it stands. Comments other efforts wrote in these files are left as they are (for example `ShelfQueries.swift`'s and `TagQueries.swift`'s older batch ids). Rewriting those is a docs pass, not this effort's close. "Its own commit, ahead of…" in `Migrations.swift` is the file's house form for every migration and stays. The design's labels (K, D, H, W1–W5, B1, D-6, F3) and the ORACLE explanations' table references (E-, S- and R-numbers into the design and the record) stay, each beside its one pointer. **No `App/` file's comments needed a change.**
+
+**Files whose comments changed (31, comment lines only; one line each on the kind of change):**
+- `Sources/VariorumCore/Sync/TagFold.swift` — W2's doc loses "PROVISIONAL P-1186-B1b-1" (a status word and a second pointer); the colour rules' doc keeps one pointer (design §5), dropping "R-1151-3's carry, made order-independent".
+- `Sources/VariorumCore/Sync/SyncEngine.swift` — the drain order's doc loses its ladder id ("the ladder's R2-7"), so the VX-436 paragraph's "The R2-7 half above" is named "The Journal keeper's half above", reflowed.
+- `Sources/VariorumCore/Sync/Repairs.swift` — direction 1's "THIS LEG RELIES ON THE DRAIN ORDER" loses the same ladder id (its "stated here and at the comparator" still ties the two).
+- `Sources/VariorumCore/Persistence/Migrations.swift` — `v1_40`'s comment drops the status word "undeployed" (the marker-16 event), reflowed.
+- `Sources/VariorumCore/Queries/TagFoldResolution.swift` — two "exactly as before" (history) say what is true: the stored id reads as a dead term.
+- `Sources/VariorumCore/Operations/Operations+FoldedWearings.swift` — "stays dead, as it always did" → "stays dead".
+- `Sources/VariorumCore/Operations/Operations+Placement.swift` — a FALSIFIED claim corrected: "A tag application only revives if its tag is still live" is now true only of that statement (the second pass revives under a survivor), so it says "This pass revives a tag application only under a live tag"; plus the unresolvable "(design §7)" dropped (the called `reviveWearingsOfRetiredTags`' file carries the pointer).
+- Unresolvable "(design §7)" pointers dropped, each at a site whose next line calls a function whose doc carries the design's path (`Queries.tagIDReadThroughFolds` / `tagIDsReadThroughFolds` / `ruleReadThroughFolds` / `storedRule` / `storedLanes` / `liveRootIDs` — `TagFoldResolution.swift`; `reviveApplication` / `reviveWearingsOfRetiredTags` — `Operations+FoldedWearings.swift`), and "a deleted class refuses as before" → "refuses": `Operations+Container.swift`, `Operations+Intake.swift` (×2), `Operations+Lanes.swift`, `Operations+MCPWrites.swift`, `Operations+Reading.swift`, `Operations+ReadingFilter.swift`, `Operations+WingBookMove.swift` (with its "edge E30"), `Queries/ArrivalQueries.swift`, `Queries/CollectingQueries.swift`, `Queries/GatheringMintQueries.swift`, `Queries/LaneQueries.swift`, `Queries/ReadingAssembly.swift` (×2), `Queries/SearchQueries.swift`, `Queries/TagQueries.swift` (×4).
+- `Tests/VariorumCoreTests/TagPathFoldSoakTests.swift` — the "THE FOLD ON THIS TREE IS GREEN … (the execution plan)" status paragraph (a results claim no pin derives, and a second pointer) becomes "NO RED IS HELD: a red on any invariant and any seed fails."; the header keeps its one pointer for what it is true of (the memo that specifies the test), dropping "the record traces every red it found" (since this effort, the reds are traced in two records).
+- `Tests/VariorumCoreTests/TagFoldReadSitesTests.swift`, `TagFoldReadThroughTests.swift` — the suite headers lose their batch ids ("batch 2's sweep rows", "batch 2's deliverable 2"), reflowed.
+- `Tests/VariorumCoreTests/TagFoldWriteSideTests.swift` — three "AR-5, …" labels (a batch ruling's id) → "B1's colour, …" (the E31 doc was piece 1's).
+- `Tests/VariorumCoreTests/TagPathFoldTermsTests.swift` — the wing-move pin's "(design §7, edge E30)" made followable: `notes/plans/vx-1186/design.md §7, edge E30` (an ORACLE reference, kept).
+- `Tests/VariorumCoreTests/TagPathDrainConvergenceTests.swift` — a FALSIFIED claim: the stranded-application pin said that if B meets the retirement first, "the local cascade takes the stranded application". A retirement carries its pointer and cascades nothing, and the drain sends the keeper first, so B meets A's copy first and its own fold files the application. Corrected to that.
+- `Tests/VariorumCoreTests/SyncRepairTests.swift` — two FALSIFIED keeper reasons ("A's UUIDs (AA…) sort below B's" and "keeper = the smaller id, A's") → A's copy keeps as the earlier-created (`twoDevices` runs B's clock ahead).
+- `Tests/VariorumCoreTests/FurnitureConvergenceRepairTests.swift` — the Journal keeper's suite doc still said it converges on "the `tag.path` pattern" (the tag keeper is no longer the smaller id) → "the smaller id keeps".
+- **Outside the effort's files, by the retired-vocabulary grep (the comment rule's "repo-wide comment grep" at a mechanism's retirement):** `Tests/VariorumCoreTests/Phase13iRepairTests.swift` — the same-wing dedupe pin's "smaller id keeps" and its "(AA sorts below BB)" → the earlier-created keeps (`furniturePair` runs B's clock ahead); `Tests/VariorumCoreTests/MultiTenantSyncTests.swift` — "keep lexically smaller id, tombstone the duplicate" → "the earlier-created keeps, the duplicate retired into it". Comment lines only; no assertion in either file changed.
 
 ## 9. Held for her (the morning bundle — nothing here stops the run)
 

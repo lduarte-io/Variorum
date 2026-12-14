@@ -78,7 +78,7 @@ extension Queries {
     /// **The live root of each stored id whose class resolves LIVE**, keyed by
     /// the stored id (a live id maps to itself). An id whose class is deleted
     /// or unresolved is ABSENT: the caller keeps the stored id, which reads as
-    /// a dead term exactly as before (design §7). The deliberate dead term
+    /// a dead term (design §7). The deliberate dead term
     /// `""` is never asked. Cost ∝ the ids and their chains — primary-key
     /// reads, never a scan of `tag`.
     public static func liveRootIDs(
@@ -102,7 +102,7 @@ extension Queries {
     /// **A rule with every tag term read through its fold class** — the one
     /// call every site that evaluates a stored rule makes before it compiles
     /// or walks it. Each term whose id resolves LIVE names the root; every
-    /// other term keeps its stored id (a dead term, exactly as before). The
+    /// other term keeps its stored id, which reads as a dead term. The
     /// shape is untouched (`RuleGrammar.mapTagIDs`). The rule's ids are
     /// resolved as one batch: ∝ the ids in the rule, never the vocabulary.
     public static func ruleReadThroughFolds(_ db: Database, _ term: RuleTerm) throws -> RuleTerm {

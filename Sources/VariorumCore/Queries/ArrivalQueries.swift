@@ -168,7 +168,7 @@ extension Queries {
     }
 
     /// The live tags' paths among `tagIDs`, keyed by the id asked — a copy a
-    /// sync fold retired reads as its survivor's (design §7); a deleted or
+    /// sync fold retired reads as its survivor's; a deleted or
     /// unknown id is absent — a primary-key seek per id.
     static func arrivalTagPaths(_ db: Database, tagIDs: [String]) throws -> [String: String] {
         guard !tagIDs.isEmpty else { return [:] }

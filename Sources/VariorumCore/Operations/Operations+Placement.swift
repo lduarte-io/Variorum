@@ -288,7 +288,7 @@ extension Operations {
                 WHERE (source_block_id = ? OR target_block_id = ?) AND deleted_at = ?
                 """,
             arguments: [blockID, blockID, stamp])
-        // A tag application only revives if its tag is still live — a tag
+        // This pass revives a tag application only under a live tag — a tag
         // deleted AFTER the block left this row carrying the block's stamp,
         // and resurrecting it would put a live application under a dead tag.
         try db.execute(
@@ -299,7 +299,7 @@ extension Operations {
                 """,
             arguments: [blockID, stamp])
         // A wearing of a tag a sync fold retired since comes back under its
-        // survivor (design §7).
+        // survivor.
         try reviveWearingsOfRetiredTags(
             db, table: "block_tag", targetColumn: "block_id", targetID: blockID, stamp: stamp)
         // Phase 11 (review round 1, MAJOR): the v1_5/v1_7 cascade children

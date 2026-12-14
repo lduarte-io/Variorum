@@ -4,7 +4,7 @@ import Testing
 @testable import VariorumCore
 
 /// The read side's sites that ACT with, VALIDATE or preview a stored tag id
-/// (notes/plans/vx-1186/design.md §7; batch 2's sweep rows named per test),
+/// (notes/plans/vx-1186/design.md §7; each test names the sweep rows it pins),
 /// on one store with a fold's rows written raw: `k` is the live "walk", `r` a
 /// copy retired into it (as a fold leaves them — every wearing already on
 /// `k`). A site that acts with a stored id acts with the survivor; a preview

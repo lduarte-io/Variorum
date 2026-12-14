@@ -83,7 +83,7 @@ extension SyncEngine {
     /// - a deleted root with a live tag standing at the root's
     ///   `(wing_id, path)`: re-pointed to that live tag by name, through the
     ///   one dedupe rule (design D-6 — her delete-then-remake, and a fold made
-    ///   before the pointer existed; PROVISIONAL P-1186-B1b-1).
+    ///   before the pointer existed).
     /// - a deleted root otherwise: re-filed to the root, so the orphan check
     ///   that follows gives it the root's own stamp (it joins the delete's
     ///   cascade, which the delete's undo finds by `tag_id` and stamp).
@@ -218,10 +218,9 @@ extension SyncEngine {
         }
     }
 
-    /// The colour rules of one live root's class (design §5, "The colour";
-    /// R-1151-3's carry, made order-independent). The class's RETIRED members
-    /// — every dead row whose fold chain reaches `rootID` — are taken in K's
-    /// order (`tagKeeperOutranks`):
+    /// The colour rules of one live root's class (design §5, "The colour").
+    /// The class's RETIRED members — every dead row whose fold chain reaches
+    /// `rootID` — are taken in K's order (`tagKeeperOutranks`):
     /// - rule 1 (carry): the root's colour NULL and a member's not ⇒ the root
     ///   takes the member's stored value byte for byte (never parsed); the
     ///   root enqueued.

@@ -5,9 +5,9 @@ import Testing
 @testable import VariorumCore
 
 /// The read side's entry points beside the fold resolver
-/// (notes/plans/vx-1186/design.md §7; batch 2's deliverable 2): a stored tag
-/// id, a stored rule, a stored lanes value and a stored list are each read
-/// through the id's fold class — a retired copy as its live survivor, a
+/// (notes/plans/vx-1186/design.md §7): a stored tag id, a stored rule, a
+/// stored lanes value and a stored list are each read through the id's fold
+/// class — a retired copy as its live survivor, a
 /// deleted or unresolved class exactly as stored (a dead term). Rows are
 /// written raw so each answer of the resolver is reached deliberately.
 @Suite("VX-1186 — reading a stored tag id through its fold class")

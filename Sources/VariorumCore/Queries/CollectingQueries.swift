@@ -16,7 +16,7 @@ extension Queries {
     public static func membersMissingTag(
         _ db: Database, readingID: String, tagID: String
     ) throws -> Int {
-        // A retired copy counts for its survivor (design §7).
+        // A retired copy counts for its survivor.
         let tagID = try tagIDReadThroughFolds(db, tagID)
         return try Int.fetchOne(
             db,

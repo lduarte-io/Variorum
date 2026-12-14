@@ -755,7 +755,7 @@ struct TagFoldB1Tests {
         #expect(arriving > local, "the rival's dead row stands above C's local version: B1 decides")
     }
 
-    /// AR-5, the rival arriving RETIRED with her colour on it: C colours its
+    /// B1's colour, the rival arriving RETIRED with her colour on it: C colours its
     /// copy not yet knowing that E folded it into E's earlier copy. C's pull
     /// meets E's copy beside its own live one while the batch carries the
     /// retirement, so B1 retires C's copy provisionally and runs no colour
@@ -788,7 +788,7 @@ struct TagFoldB1Tests {
         }
     }
 
-    /// AR-5, the rival arriving RETIRED with no colour: C holds its copy
+    /// B1's colour, the rival arriving RETIRED with no colour: C holds its copy
     /// coloured, clean; D clears the colour; E, with its own earlier copy,
     /// then folds C's copy (uncoloured by now). C's pull meets E's copy
     /// beside its own while the batch carries the retirement: B1 runs no
@@ -827,7 +827,7 @@ struct TagFoldB1Tests {
         }
     }
 
-    /// AR-5, the rival arriving as HER DELETE: C holds `ideas` coloured
+    /// B1's colour, the rival arriving as HER DELETE: C holds `ideas` coloured
     /// (pushed, or not yet); E, which never saw it, makes its own `ideas`
     /// later and pushes; then she deletes C's on D. C's pull meets E's tag
     /// beside its own live copy while the batch carries the delete: B1 lands

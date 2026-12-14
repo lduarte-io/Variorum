@@ -45,11 +45,11 @@ struct TagPathDrainConvergenceTests {
     /// application stays stranded in the outbox. A's round then meets B's copy
     /// ALONE and retires it — nothing of B's to re-point yet — and its push
     /// carries that retirement beside A's own still-unpushed copy. B's next
-    /// round pulls A's push: if B meets A's copy first, its own collision
-    /// repair re-points the stranded application onto it; if B meets the
-    /// retirement first, no keeper stands yet, the local cascade takes the
-    /// stranded application and B pushes it dead. Both notes must end tagged
-    /// on the one keeper, on both devices, whichever copy holds the smaller id.
+    /// round pulls A's push: the drain sends the keeper ahead of the copy
+    /// folded into it, so B meets A's copy first and its own fold files the
+    /// stranded application under it; the retirement, carrying its pointer,
+    /// cascades nothing. Both notes must end tagged on the one keeper, on
+    /// both devices, whichever copy holds the smaller id.
     @Test(arguments: [true, false])
     func aStrandedApplicationReachesTheKeeperWhenTheRetirementArrivesThroughTheFeed(
         olderCopyHasTheSmallerID: Bool

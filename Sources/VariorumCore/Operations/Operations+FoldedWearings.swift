@@ -7,7 +7,7 @@ import GRDB
 // block's Put back, and the undo and redo halves that revive a tag
 // application by its id — files it under the retired copy's live survivor in
 // the same write, so the note comes back wearing the tag it wore. A row whose
-// tag is deleted, or whose class is unresolved, stays dead, as it always did.
+// tag is deleted, or whose class is unresolved, stays dead.
 // Whichever road it is, one live wearing per tag and target stands
 // (`uq_post_tag_live`, `uq_block_tag_live`): a target already wearing the
 // survivor keeps the row it has.

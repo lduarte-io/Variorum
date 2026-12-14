@@ -197,7 +197,7 @@ struct SyncRepairTests {
     /// The broken direction, traced: B rounds first (production pull→push
     /// — its pull is empty, so its push lands tag_B + its application
     /// un-repaired); A's pull then retires tag_B at the write-time
-    /// collision (keeper = the smaller id, A's) and re-points "the
+    /// collision (keeper = A's, the earlier-created) and re-points "the
     /// duplicate's live applications" — but B's application arrives LATER
     /// IN THE SAME BATCH (registry order: `tag` before `post_tag`), meets
     /// the freshly-dead parent, and was orphan-stamped into its cascade;
@@ -216,8 +216,8 @@ struct SyncRepairTests {
             "SELECT id FROM container WHERE title = ?", ["B's note"])!
 
         // Offline: each device creates "ideas" and applies it to its OWN
-        // note. A's UUIDs (AA…) sort below B's (BB…) — A's tag is the
-        // deterministic keeper everywhere.
+        // note. B's clock runs ahead, so A's tag is the earlier-created —
+        // the deterministic keeper everywhere.
         let tagA: String = try a.with { ops, _ in
             let tag = try ops.createTag(parent: nil, name: "ideas")
             _ = try ops.applyTag(tag.id, toPost: noteA)

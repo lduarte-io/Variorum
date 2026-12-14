@@ -49,7 +49,7 @@ extension Queries {
     public static func gatheringMintOutcome(
         _ db: Database, reading: Reading, lane: Int? = nil, starrable: Bool = true
     ) throws -> GatheringMint.Outcome {
-        // The rule and the lanes read through folds (design §7): the plan
+        // The rule and the lanes read through folds: the plan
         // names a retired copy's survivor, the tag the note is born wearing.
         let rule = try storedRule(db, reading.querySpec)
         guard let lane else { return try mintOutcome(db, reading: reading, rule: rule, starrable: starrable) }

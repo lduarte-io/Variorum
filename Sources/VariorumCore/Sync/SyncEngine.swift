@@ -473,8 +473,8 @@ public struct SyncEngine: Sendable {
     /// **THE DRAIN ORDER** — the one comparator the push sorts the outbox
     /// by: registry (apply) order across tables, then ASCENDING `rowID`
     /// within a table — except `tag`, which drains in its keeper's rank.
-    /// Named rather than inlined (the ladder's R2-7) because repairs
-    /// silently depend on the within-table order:
+    /// Named rather than inlined because repairs silently depend on the
+    /// within-table order:
     ///
     /// - The Journal keeper's fresh-store leg (`Repairs.swift`, direction 1)
     ///   holds only because the keeper's `reading` INSERT precedes the
@@ -502,9 +502,10 @@ public struct SyncEngine: Sendable {
     /// before. So a re-mint can never reach `server_seq` before the delete it
     /// follows — same device, same push, the re-mint the smaller id included
     /// (a third device would otherwise meet two live 'daily' books and the
-    /// keeper would MERGE them — a backfill by another door). The R2-7 half
-    /// above is untouched: a keeper RETIREMENT's tombstone keeps wearing
-    /// 'daily', so it still sorts by id behind the keeper's insert.
+    /// keeper would MERGE them — a backfill by another door). The Journal
+    /// keeper's half above is untouched: a keeper RETIREMENT's tombstone
+    /// keeps wearing 'daily', so it still sorts by id behind the keeper's
+    /// insert.
     static func precedesInDrain(_ lhs: SyncRow, _ rhs: SyncRow) -> Bool {
         let (a, b) = (SyncSchema.applyOrderIndex(of: lhs.table),
                       SyncSchema.applyOrderIndex(of: rhs.table))

@@ -322,7 +322,7 @@ extension Queries {
               reading.deletedAt == nil
         else { return [] }
         // The filter holds ids picked from live tags; a fold since reads them
-        // as their survivors (design §7).
+        // as their survivors.
         let filter = try ruleReadThroughFolds(db, filter)
 
         // A CAPPED reading's filter applies to the capped assembly — the
@@ -574,7 +574,7 @@ extension Queries {
     }
 
     /// Each lane's name, lane order — the ONE naming read (`displayName` fed
-    /// the LIVE tags' leaf names, a retired copy's its survivor's — design §7;
+    /// the LIVE tags' leaf names, a retired copy's its survivor's;
     /// a dead tag reads "(deleted tag)").
     static func gatheringLaneNames(_ db: Database, _ lanes: [GatheringLanes.Lane]) throws -> [String] {
         let stored = Set(lanes.flatMap { RuleGrammar.positiveTagIDs(of: $0.rule) })

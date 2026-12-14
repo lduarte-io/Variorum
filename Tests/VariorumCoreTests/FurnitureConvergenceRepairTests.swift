@@ -48,7 +48,7 @@ func outboxRowsAhead(of table: String, in client: SyncClient) throws -> Int {
 
 /// Two designated daily-Journal books, minted independently offline (each
 /// device correctly saw "no Journal exists"), converge at apply time: the
-/// `tag.path` pattern — the smaller id keeps, the loser's memberships
+/// smaller id keeps, the loser's memberships
 /// re-point (deduping against the keeper's), the loser is tombstoned, and
 /// the daily-book DESIGNATION converges to the keeper.
 @Suite("Journal keeper repair (pre-13u Act 0, R-pre13u-1)")

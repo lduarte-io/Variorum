@@ -73,7 +73,7 @@ extension Operations {
             try requireLiveWing(db, wingId)
             for tagID in outflow {
                 // A retired copy whose survivor is live is accepted and stored
-                // as given (design §7); a deleted class refuses as before.
+                // as given; a deleted class refuses.
                 let tag = try liveTag(db, try Queries.tagIDReadThroughFolds(db, tagID))
                 guard tag.wingId == wingId else {
                     throw OperationError.tagNotFound(id: tagID)

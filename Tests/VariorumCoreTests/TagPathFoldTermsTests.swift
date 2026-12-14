@@ -436,7 +436,7 @@ struct TagPathFoldTermsTests {
     /// wing to Home by each road that reaches `adoptReadingTags`: every id is
     /// adopted by the SURVIVOR's path, so the book keeps its headings, and a
     /// gathering whose notes move with it shows the same notes in the same
-    /// lanes (design §7, edge E30). The wire moves books only.
+    /// lanes (notes/plans/vx-1186/design.md §7, edge E30). The wire moves books only.
     @Test(arguments: MoveRoad.allCases)
     func aBookAndAGatheringNamingTheRetiredCopyMoveToAnotherWingByTheSurvivorsPath(_ road: MoveRoad) async throws {
         let (s, w) = try await stage(inWing: true) { ops, wing, walk in

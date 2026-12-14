@@ -235,7 +235,7 @@ extension Operations {
         func resolve(_ id: String) throws -> String {
             if let known = resolved[id] { return known }
             // A copy a sync fold retired is adopted by its survivor's path,
-            // exactly as a live id is (design §7, edge E30).
+            // exactly as a live id is.
             guard !id.isEmpty, let tag = try Tag.fetchOne(db, key: try Queries.tagIDReadThroughFolds(db, id)),
                   tag.deletedAt == nil,
                   try sameEffectiveWing(db, tag.wingId, sourceWing)

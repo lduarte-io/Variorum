@@ -721,7 +721,7 @@ extension Queries {
         }
         guard !referenced.isEmpty else { return [] }
         // A referenced copy a sync fold retired reads as its survivor's path,
-        // keyed by the id the reading stores (design §7).
+        // keyed by the id the reading stores.
         let roots = try liveRootIDs(db, ids: referenced)
         let json = String(decoding: try JSONEncoder().encode(referenced.map { roots[$0] ?? $0 }), as: UTF8.self)
         let pathsStatement = SearchComposer.tagPaths(idsJSON: json, wingID: scope.wingID, environment: environment)

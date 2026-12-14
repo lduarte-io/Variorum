@@ -3,8 +3,8 @@ import GRDB
 import Testing
 @testable import VariorumCore
 
-/// THE TAG.PATH FOLD SOAK — the run record's design memo specifies it, and
-/// the record traces every red it found (`notes/plans/vx-1151-execution-plan.md`).
+/// THE TAG.PATH FOLD SOAK — the run record's design memo specifies it
+/// (`notes/plans/vx-1151-execution-plan.md`).
 ///
 /// Two or three devices on the fake server play a seeded random script of the
 /// acts that move the `tag.path` fold (SyncSpec §7). Each script is a few
@@ -62,9 +62,8 @@ import Testing
 ///   device is filed under a dead tag. Red is a wearing that reads as worn
 ///   nowhere though no one removed it.
 ///
-/// THE FOLD ON THIS TREE IS GREEN on every invariant and every seed asked —
-/// the default run and seeds 1–1000 (notes/plans/vx-1186-execution-plan.md).
-/// No red is held: a red on any invariant and any seed fails.
+/// NO RED IS HELD: a red on any invariant and any seed fails.
+///
 /// ONE SEED ALONE: every failure names its seed; `TAG_FOLD_SOAK_SEEDS=17`
 /// (or `1-400`, or `3,9,27`) runs exactly those, `TAG_FOLD_SOAK_TRACE=1`
 /// prints each run seed's script (`=2` adds every device's live tags and

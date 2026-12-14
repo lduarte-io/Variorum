@@ -51,7 +51,7 @@ extension Queries {
     /// navigation rate, and wrong inside a HELD observation — which re-runs
     /// on every `container` write, so its fetch must be viewport-shaped
     /// (`AppDatabase.observe`'s own rule). A copy a sync fold retired reads
-    /// as its survivor's path, keyed by the id asked (design §7); missing and
+    /// as its survivor's path, keyed by the id asked; missing and
     /// deleted ids are simply absent from the result, which is how the
     /// chrome's per-kind fallback already reads a name it cannot resolve.
     public static func tagPaths(_ db: Database, ids: [String]) throws -> [String: String] {
@@ -94,7 +94,7 @@ extension Queries {
     public static func taggedPostItems(
         _ db: Database, tagID: String, includeSubtree: Bool = true, limit: Int? = nil
     ) throws -> [TimelineItem] {
-        // A copy a sync fold retired lists its survivor's notes (design §7).
+        // A copy a sync fold retired lists its survivor's notes.
         let tagID = try tagIDReadThroughFolds(db, tagID)
         let tagCondition: String
         var arguments: [(any DatabaseValueConvertible)?]
@@ -364,7 +364,7 @@ extension Queries {
     public static func everythingTagged(
         _ db: Database, tagID: String, includeSubtree: Bool = false
     ) throws -> TaggedItems {
-        // A copy a sync fold retired finds its survivor's wearers (design §7).
+        // A copy a sync fold retired finds its survivor's wearers.
         let tagID = try tagIDReadThroughFolds(db, tagID)
         let tagCondition: String
         var arguments: [(any DatabaseValueConvertible)?]
@@ -409,7 +409,7 @@ extension Queries {
     /// ruling): the spawn door derives an auto-tag only from a rule's sole
     /// tag, and a dead or foreign-wing reference must never become an
     /// outflow (U1's `applyAutoTag` would no-op it silently forever). A copy
-    /// a sync fold retired is live here when its survivor is (design §7):
+    /// a sync fold retired is live here when its survivor is:
     /// `applyAutoTag` applies the survivor.
     public static func tagIsLive(_ db: Database, id: String, wingID: String) throws -> Bool {
         let id = try tagIDReadThroughFolds(db, id)

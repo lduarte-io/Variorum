@@ -1334,9 +1334,9 @@ extension AppDatabase {
         // foreign key: a retirement whose survivor has not arrived stalls the
         // pull at that row, and a dangling pointer fails the apply's deferred
         // commit check, so "retired, survivor absent" never exists on a
-        // device. Synced, PLAIN (an id), riding the undeployed marker-16
-        // mirror event. The partial index serves the reverse walk — every
-        // retired copy pointing at one survivor — ∝ those copies.
+        // device. Synced, PLAIN (an id), riding the marker-16 mirror event.
+        // The partial index serves the reverse walk — every retired copy
+        // pointing at one survivor — ∝ those copies.
         //
         // The tag cascade is re-created with one added condition: a tombstone
         // that carries a pointer cascades nothing, so a retirement never takes

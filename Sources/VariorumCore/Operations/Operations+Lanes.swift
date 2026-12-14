@@ -278,7 +278,7 @@ extension Operations {
         }
         for id in reviving {
             // A tag a sync fold retired since puts the row back under its
-            // survivor (design §7); a deleted one keeps it dead.
+            // survivor; a deleted one keeps it dead.
             guard let application = try PostTag.fetchOne(db, key: id),
                   let dead = application.deletedAt,
                   DateFormatter.variorumISO8601.string(from: dead) == revivingFrom,

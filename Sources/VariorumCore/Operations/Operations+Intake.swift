@@ -365,7 +365,7 @@ extension Operations {
     /// DANGLING id (a deleted tag — the read-time fallback class), a tag of
     /// another wing (unreachable — the belt), or a note already wearing it.
     func applyAutoTag(_ db: Database, book: Reading, postID: String, now: Date) throws {
-        // A tagging-list entry a fold retired applies its survivor (design §7).
+        // A tagging-list entry a fold retired applies its survivor.
         let outflow = try Queries.tagIDsReadThroughFolds(db, book.autoTagIDs)
         guard !outflow.isEmpty,
               let post = try Container.fetchOne(db, key: postID), post.deletedAt == nil
@@ -481,7 +481,7 @@ extension Operations {
             }
             for tagID in tagIDs {
                 // A retired copy whose survivor is live is accepted and stored
-                // as given (design §7); a deleted class refuses as before.
+                // as given; a deleted class refuses.
                 let tag = try liveTag(db, try Queries.tagIDReadThroughFolds(db, tagID))
                 // VX-364: the two wings as surfaces READ them (a dangling
                 // pointer is Home's — `sameEffectiveWing`, `applyTag`'s own
