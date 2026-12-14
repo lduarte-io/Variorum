@@ -278,6 +278,10 @@ Wings (vx-1086) likely merges tonight, FIRST. dec11's trial-merge of its tip wit
   - **VX-1337** (Medium, Backlog, Bug · Confirmed · Library & sidebar) — sidebar drops act with no light and no sheet (E1/E5's imports; E6's silent owned membership).
   - **VX-1338** (Medium, Backlog, Bug · Confirmed · App shell) — the "Imported 1 note." foot receipt never fades.
   - **VX-1339** (Medium, Backlog, Bug · Confirmed · App shell) — a drag hover over another window redraws its note as an empty Untitled page and can flip its mode row (E4; stills kept while it is open).
+- 2026-12-14, after legs H and I's read (the same rule — none fixed here):
+  - **VX-1357** (Medium, Backlog, Bug · Confirmed · Books) — Bookcase drops act without lighting; a Finder file on a book row shows the RAW refusal string (also evidences VX-1196's remainder).
+  - **VX-1358** (Medium, Backlog, Bug · Confirmed · Library & sidebar) — Snippets' dashed zone takes a file, does nothing, says nothing.
+  - **VX-1359** (Low, Backlog, Bug · Confirmed · App shell) — the Canvas unplace drag draws nothing (Debug-only surface).
 
 ## HER BUNDLE (held for her; each built to the stated default and flipped at her word; every look item and every PROVISIONAL sentence also goes onto VX-1286 at the closeout)
 
