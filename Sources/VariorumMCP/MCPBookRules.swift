@@ -108,10 +108,10 @@ enum MCPBookFacts {
     /// **The stored rule as the wire reads it** — a live tag's id → `{"tag":
     /// path}` (a copy a sync fold retired by its survivor's path); a term
     /// whose tag is deleted, unknown or the dead term `""` → `{"deleted_tag":
-    /// {"id": the stored id, "name": the path it had, or null when unknown}}`
-    /// (PROVISIONAL P-1323-D5), which `set_book_rule` and
-    /// `set_gathering_lanes` take back only as read. The name is a fact of the
-    /// rule the client can read: the stored id's own row (R-825).
+    /// {"id": the stored id, "name": the path it had, or null when unknown}}`,
+    /// which `set_book_rule` and `set_gathering_lanes` take back only as read.
+    /// The name is a fact of the rule the client can read — the stored id's
+    /// own row — so the answer stays a pure function of its reach (P-1323-D5).
     static func encode(_ term: RuleTerm, names: [String: StoredTagName]) -> Any {
         switch term {
         case .and(let terms): return ["and": terms.map { encode($0, names: names) }]
@@ -139,16 +139,17 @@ enum MCPBookFacts {
     static let deletedTagKey = "deleted_tag"
 
     /// A deleted tag's term the act cannot keep — one sentence whatever the id
-    /// is, naming only where the argument holds it (R-825; PROVISIONAL, design
-    /// §11). Spoken by the one refusal chain (`MCPWireRefusalCopy.words`) and
-    /// by `create_gathering`'s parse.
+    /// is, naming only where the argument holds it, so nothing about the id
+    /// crosses. Spoken by the one refusal chain (`MCPWireRefusalCopy.words`)
+    /// and by `create_gathering`'s parse (notes/plans/vx-1323/design.md §11).
     static func deletedTagNotHeldWords(_ place: String) -> String {
         "\(place) can't be written: a deleted tag's term is kept only where the stored rule or lanes "
             + "already hold it, sent back exactly as list_books read it. Leave it out, or name a tag by its path."
     }
 
-    /// A `deleted_tag` term not shaped as the read gives it (the object is
-    /// closed: `id` required, `name` a string or null; PROVISIONAL, design §11).
+    /// A `deleted_tag` term not shaped as the read gives it: the object is
+    /// closed, `id` required, `name` a string or null (the wire enforces the
+    /// shape it publishes — VX-606).
     static func deletedTagShapeWords(_ place: String) -> String {
         "\(place) must be a deleted tag's term exactly as list_books read it: "
             + "{\"id\": \"\u{2026}\", \"name\": \u{2026}} (name optional)."
@@ -172,8 +173,8 @@ enum MCPBookFacts {
     /// the rule names its tags (`RuleTerm.mappingTags`' order), and the act
     /// keeps it only where the stored value holds it
     /// (`Operations.DeletedTagTakeBack`). A path blank once its `#` is
-    /// dropped refuses here, so `""` on this road is always a sent-back term
-    /// (P-1323-B5-3). Legacy keys refuse; anything else is malformed.
+    /// dropped refuses here, so `""` on this road is always a sent-back term.
+    /// Legacy keys refuse; anything else is malformed.
     static func decodeRule(
         _ value: Value, at path: String = "rule", deletedTags: inout [Operations.MCPDeletedTagTerm]
     ) throws -> RuleTerm {

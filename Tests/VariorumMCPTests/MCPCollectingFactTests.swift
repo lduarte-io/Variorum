@@ -5,15 +5,14 @@ import Testing
 @testable import VariorumCore
 @testable import VariorumMCP
 
-/// **`collecting` told honestly** (VX-1295's wire half; notes/plans/vx-1323/
-/// design.md D-8). `list_books` — and `set_book_rule`'s answer — say a book is
+/// **`collecting` told honestly** (VX-1295's wire half). `list_books` — and
+/// `set_book_rule`'s answer — say a book is
 /// collecting only where an applying act can still bring a note in
 /// (`RuleGrammar.collects`, a term dead where its fold class does not resolve
 /// live) beside the standing conditions (a readable rule, not finished, not
-/// archived). A rule made only of exclusions does not collect (PROVISIONAL
-/// P-1323-D7).
+/// archived). A rule made only of exclusions does not collect (P-1323-D7).
 ///
-/// RED ON OLD by behavioural revert (the record's R-B5-4): the old fact read
+/// RED ON OLD by the behavioural revert the batch record names: the old fact read
 /// only the standing conditions, so every rule below with a readable rule on an
 /// open book answered `collecting: true` — the dead-only rule, `garden and
 /// walk` with walk deleted, the rule of exclusions and the contradiction

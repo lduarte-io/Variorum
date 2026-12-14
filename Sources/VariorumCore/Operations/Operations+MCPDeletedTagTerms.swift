@@ -1,16 +1,15 @@
 import Foundation
 import GRDB
 
-// A DELETED TAG'S TERM, SENT BACK OVER THE MCP DOOR (notes/plans/vx-1323/
-// design.md D-8; PROVISIONAL P-1323-D6). The wire reads a rule term whose tag
-// is deleted as `{"deleted_tag": {"id", "name"}}`; a client that changes a rule
-// or a gathering's lanes around such a term sends it back exactly as read. The
-// door decodes it to the grammar's dead term `""` at its place and lists the
-// id; the act keeps it, as that same stored id, only where the reading's
-// STORED rule (or stored lanes) holds the id as a term that does not resolve
-// live. Nothing dead comes back to life and no dead term is ever introduced:
-// any other id refuses the whole act (R-1186-6, design §1: a rule's inside is
-// never edited by the door).
+// A DELETED TAG'S TERM, SENT BACK OVER THE MCP DOOR (P-1323-D6). The wire
+// reads a rule term whose tag is deleted as `{"deleted_tag": {"id", "name"}}`;
+// a client that changes a rule or a gathering's lanes around such a term sends
+// it back exactly as read. The door decodes it to the grammar's dead term `""`
+// at its place and lists the id; the act keeps it, as that same stored id,
+// only where the reading's STORED rule (or stored lanes) holds the id as a
+// term that does not resolve live. Nothing dead comes back to life and no dead
+// term is ever introduced: any other id refuses the whole act, so the door
+// never puts a term into a rule that the rule did not already hold.
 extension Operations {
     /// One deleted tag's term a client sent back: the stored id it names, and
     /// where the client's argument names it (the refusal's words name only

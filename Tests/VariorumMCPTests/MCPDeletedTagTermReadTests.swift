@@ -5,9 +5,9 @@ import Testing
 @testable import VariorumCore
 @testable import VariorumMCP
 
-/// **What an AI client reads for a deleted tag's term** (VX-1327; PROVISIONAL
-/// P-1323-D5; notes/plans/vx-1323/design.md D-8). Every answer that carries a
-/// rule or a lane's rule reads it through `MCPBookFacts.encode`: a live tag is
+/// **What an AI client reads for a deleted tag's term** (P-1323-D5). Every
+/// answer that carries a rule or a lane's rule reads it through
+/// `MCPBookFacts.encode`: a live tag is
 /// `{"tag": path}` (a copy a sync fold retired by its survivor's path), and a
 /// term whose tag is deleted, unknown or the dead term `""` is ONE key,
 /// `{"deleted_tag": {"id": the stored id, "name": the path it had or null}}`.

@@ -15,9 +15,9 @@ import Testing
 //   sentence a tool's description or input schema says about deleting a tag
 //   says it is the author's.
 //
-// A guard of an absence, green on both sides by design: the record's R-B5-5
-// mutations (a `deleteTag` call written into a door source; a description
-// offering "deletes the tag") turn each net red.
+// A guard of an absence, green on both sides by design: the mutations the
+// batch record names (a `deleteTag` call written into a door source; a
+// description offering "deletes the tag") turn each net red.
 
 /// The repo root, from this file's own path (Tests/VariorumMCPTests/…).
 private let repoRoot = URL(fileURLWithPath: #filePath)
