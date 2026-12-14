@@ -1,0 +1,21 @@
+#!/bin/zsh
+# usage: u4t-window.zsh probe — the third session's window 1, its legs in order through u4t-leg.zsh.txt, one at a
+# time; progress lines to <window>/PROGRESS. (Never edited while a shell runs it: a change is a new file.)
+S=${0:A:h}
+T=$HOME/dev/variorum-vx-1170
+DD=$T/App/Variorum/DerivedData
+PRE=$DD/vx1170-u4-pre; FIX=$DD/vx1170-u4-fix
+W=$DD/vx1170-u4t-window; mkdir -p $W
+leg() { print "$(date '+%T') START $1" >> $W/PROGRESS; zsh $S/u4t-leg.zsh.txt "$@"; print "$(date '+%T') END $1 $(cat $W/$1.done 2>/dev/null) | $(grep -a '^run line:' $W/$1.meta | cut -c11-200) | $(grep -a '^probe verdict:' $W/$1.meta | cut -c16-200)" >> $W/PROGRESS }
+PROBE=ZZVX1170StraddleProbe
+PIN='TakesArticleScrollTests/aShortRowStraddlingTheFoldComesBackAboveIt()'
+if [[ $1 == probe ]]; then
+  print "$(date '+%T') WINDOW probe begins" >> $W/PROGRESS
+  leg SP1 $PRE 1 normal TEST_RUNNER_VX1170S_PROBE=1 $PROBE
+  leg SF1 $FIX 1 normal TEST_RUNNER_VX1170S_PROBE=1 $PROBE
+  leg SP2 $PRE 1 normal TEST_RUNNER_VX1170S_PROBE=1 $PROBE
+  leg SF2 $FIX 1 normal TEST_RUNNER_VX1170S_PROBE=1 $PROBE
+  leg PINP $PRE 1 normal - $PIN
+  leg PINF $FIX 1 normal - $PIN
+  print "$(date '+%T') WINDOW probe ends" >> $W/PROGRESS
+fi
