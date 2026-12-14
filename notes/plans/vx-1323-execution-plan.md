@@ -189,6 +189,20 @@ The roster is listed again from Linear before the ladder.
 
 **Your record:** a section "BATCH 1 RECORD" appended under this brief, with LIVE STATUS from your first commit, each piece's commit, each pin's red-on-old line, every PROVISIONAL call (`P-1323-B1-<k>`) with its alternatives, and your self-assessment against the design.
 
+#### BATCH 1 RECORD (the implementer, `opus-implementer`, 2026-12-13)
+
+**LIVE STATUS** (a fresh session with only the repo finishes the batch from here):
+
+| # | Piece | Status |
+|---|---|---|
+| 1 | `RuleGrammar.canNeverMatch` + `RuleGrammar.collects` (D-1), the pure suite with its randomized oracle, VX-1295's confirm pin, `hearsApplyingActs`' doc corrected | IN-PROGRESS — the design read and traced; the evaluators' empty-group letter (`and([])` true, `or([])` false; SQL's three-valued legacy terms) read in `Queries.ruleSQL` |
+| 2 | `Queries.tagReferences` (D-2), new file beside `UnusedTagQueries.swift`, its state-transition suite | NOT-STARTED — settled: exact over the asked ids' fold classes; the Trash arm reads `Queries.trashBookRowSQL()` (the text `isTrashRow(book:)` reads); the wing by `boundWingScopeSQL` |
+| 3 | The sweep's rule (D-6): `unusedTags`, `deleteUnusedTags`' in-write re-check, `unusedTagRegions` | NOT-STARTED |
+| 4 | The sheet's lane lines retire (VX-1157) + the vocabulary grep + the sweep's words | NOT-STARTED |
+| 5 | The whole core package; the hosted suites listed OWED | NOT-STARTED |
+
+Machinery: builds were CLOSED (QUIET) at spawn; reading and tracing ran under it; the orchestrator opened builds at 22:14.
+
 ## 9. Held for her (the bundle; nothing here stops the run)
 
 **PROVISIONAL calls of the design, each built as written (`notes/plans/vx-1323/design.md`):**
