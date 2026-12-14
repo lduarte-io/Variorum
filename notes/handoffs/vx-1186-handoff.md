@@ -23,11 +23,11 @@
 
 - [ ] VX-1334 (High, Bug, Needs Lillian): a change right after a lost-reply upload is dropped at the next sync — any detail, any row; fix is a merge-rule change, your call.
 - [ ] VX-1335 (Medium, Bug, Todo): book settings' lanes rows (name and colour) and the rule editor's pill colour still read a retired tag as dead — the second merger of VX-1186/VX-1232 makes the bounded hunk.
-- [ ] VX-NNNN-PENDING (Low, Bug, Todo): a shelf chip lists the survivor's path twice for a rule naming both folded copies; and the small faces that still colour a kept retired entry with the deleted ink (the outflow chooser, the spawn sheet's label, the rule editor's lane title) — minted at the close, numbers filled there.
+- [ ] VX-1355 (Low, Bug, Todo): small faces that still treat a retired tag as second-class — the deleted ink on a kept outflow entry, the spawn sheet's own label lookup, three rule-editor lane labels, a twice-listed shelf-chip path. Riders for the polish round.
 
 ## Standing state
 
 - MOBILE PARITY: nothing mobile-visible of its own — the fold and the read-through live in core and `Shared/`, which compile into the phone; the phone's faces list live tags only. (No `notes/MobileSoul.md` row owed.)
-- `Tools/canon-size`: PENDING(line, run at the merge moment on the final tree).
+- `Tools/canon-size`: 131,875 / 150,000 (headroom 18,125) — measured after the canon deltas landed; the fold's lines added ~2.5k over the Dec 11 baseline.
 - The `Sync/`-custody slot: released to dec11 at this run's hard stop ("nothing further owed"); dec11 then starts VX-1323 per your standing instruction.
 - The run record (FOR A LATER READER first): `notes/plans/vx-1186-execution-plan.md`. The design: `notes/plans/vx-1186/design.md`. Her rulings: `notes/plans/vx-1186/design-sitting.md`. The cold design read: `notes/plans/vx-1186/design-read-opus.md`. The ladder: `notes/plans/vx-1186-ladder-r1-opus.md` (closed at round 1: 0 BLOCKER, 0 MAJOR, 5 MINOR, 2 NIT, all dispositioned).
