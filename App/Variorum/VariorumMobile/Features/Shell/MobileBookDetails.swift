@@ -51,6 +51,8 @@ final class MobileBookDetailsModel {
     private(set) var book: Queries.ShelfBook?
     /// The row's tags as named (a gathering's deleted term by the name it had).
     private(set) var tagNames: [StoredTagName] = []
+    /// The same, live paths only.
+    var tagPaths: [String] { tagNames.compactMap(\.livePath) }
     private(set) var isDaily = false
     /// VM-61: every value this slot holds is a refusal, so it speaks on the
     /// phone's one line as it is set (nil says nothing); no screen draws it.
