@@ -1,0 +1,17 @@
+diff --git a/App/Variorum/Variorum/Features/Takes/TakesFindKeyHold.swift b/App/Variorum/Variorum/Features/Takes/TakesFindKeyHold.swift
+index 0a62f91a3..249e792f0 100644
+--- a/App/Variorum/Variorum/Features/Takes/TakesFindKeyHold.swift
++++ b/App/Variorum/Variorum/Features/Takes/TakesFindKeyHold.swift
+@@ -259,12 +259,6 @@ final class TakesFindKeyHold {
+ 
+     var isHolding: Bool { monitor != nil }
+ 
+-    /// A hold freed while it holds ends on its way out, so no monitor
+-    /// outlives it.
+-    isolated deinit {
+-        end()
+-    }
+-
+     /// ⌘F: start holding (armed again while holding, the bound starts over) —
+     /// on the board's own window only: a board in no window has no keys to
+     /// hold, and a hold on another window would never hear its board go.
