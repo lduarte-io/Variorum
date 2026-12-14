@@ -237,6 +237,31 @@ Machinery: builds were CLOSED (QUIET) at spawn; reading and tracing ran under it
 - **The two new sentences** (the door's hover and the sheet's line): in the design's section 11, rows 1 and 2, PROVISIONAL like every sentence.
 - **Lesson for every later brief:** inside `#expect`, write `RuleTerm.tag(…)`, never a bare `.tag(…)`, as an argument to a `RuleTerm?` parameter.
 
+#### BATCH 2 RECORD (the implementer, `opus-implementer`, 2026-12-13)
+
+**NOT DONE HERE (by the brief's fences):** PENDING — written at the close.
+
+**LIVE STATUS** (a fresh session with only the repo finishes the batch from here):
+
+| # | Piece | Status |
+|---|---|---|
+| 0a | A-1323-1: `tagReferences` reads `lanes` on a gathering only; `TagReferencesTests` + `UnusedTagsNamedTests` gain the bound book's case; the `TagReference.lanes` comment corrected | NOT-STARTED |
+| 0b | A-1323-2: `RuleGrammar.collects` = some HEARD term (a live named tag, or the star) read as TRUE leaves the rule satisfiable, `canNeverMatch`'s fold and search per heard term, past the bound true; the five pins; the oracle's `collects` half restated by an independent truth table | NOT-STARTED |
+| 1 | The plan read (D-3): `Queries.tagDeletionPlan` + `Queries.TagDeletionPlan`, beside `TagReferenceQueries.swift` | NOT-STARTED — settled shape below |
+| 2 | The act (D-4): `deleteTag(_:removing:)`, `@discardableResult` | NOT-STARTED |
+| 3 | The undo and the redo (D-5) with the fold's two cautions | NOT-STARTED |
+| 4 | The soak (P-7) | NOT-STARTED |
+| 5 | The whole core package; `xcodebuild build-for-testing` (`-derivedDataPath DerivedData/vx1323-b2`) | NOT-STARTED |
+
+**The settled shape (written before the code, so a successor builds the same thing):**
+
+- `Queries.TagDeletionPlan` (`Equatable`, `Sendable`, facts and no sentence): `gatheringsToTrash` · `lanes` (per staying gathering: its index, heading and the lane exactly as stored) · `taggingListEntries` (a reading and the subtree tag its list names) · `groupBys` (a reading and the subtree tag) · `stoppingBooks` (named, never written). Each reading carried as id, name, kind and whether archived. `.empty`.
+- `Queries.tagDeletionPlan(db, tagID:, now:)` reads `tagReferences` over the live subtree, with "dead" = already dead (the fold class not live) or a live root inside the subtree; Trash rows plan nothing; a gathering that goes plans nothing else on itself.
+- `deleteTag(_ id:, removing confirmed: Queries.TagDeletionPlan = .empty)` — with an empty confirm the plan is not even read: today's write, byte for byte, the same one clock read. Otherwise, in the one transaction on the one stamp: the plan read again, the intersection, the parts written, then `tombstoneTagSubtree` unchanged. Returns `Operations.TagDeletion` (the tag ids and the plan entries it acted on).
+- The undo entry keeps its label and its machinery: `revertTagDeletion(_ pass:)` keeps its signature and answer (the fold suites call it); a new full inverse runs it and the parts in one write; the redo runs the act's body over the revived tags with the revived parts as the confirm.
+
+**Red-on-old, each announced here before it runs:** none yet; no revert is in flight.
+
 ## 9. Held for her (the bundle; nothing here stops the run)
 
 **PROVISIONAL calls of the design, each built as written (`notes/plans/vx-1323/design.md`):**
