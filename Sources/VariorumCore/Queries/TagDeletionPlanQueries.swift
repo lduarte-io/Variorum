@@ -15,7 +15,8 @@ import GRDB
 //     removed;
 //   · a reading's tagging-list entry naming a tag of the subtree is removed,
 //     and a stored group-by naming one is cleared;
-//   · a book whose collecting rule can never match is NAMED and never written;
+//   · a book whose collecting rule this delete leaves unable to match is
+//     NAMED and never written (one that already could not match is not named);
 //   · a rule or a lane that still works, and anything in the Trash, is not
 //     planned at all.
 //

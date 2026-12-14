@@ -99,7 +99,7 @@ public enum GatheringLanes {
 
     /// The same name with its deleted arm fed by the stored-name read: a
     /// deleted tag reads as the leaf it had (`StoredTagName.leaf(ofPath:)`).
-    /// The one road both the core's headings and the lane editor take.
+    /// The one road for a caller that holds that read.
     public static func displayName(
         _ lane: Lane, at index: Int, tagName: (String) -> String?, names: [String: StoredTagName],
         marksDeleted: Bool = true

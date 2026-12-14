@@ -383,10 +383,10 @@ extension Operations {
 
     /// **"Also tag the N current members now"** (the sitting record §4,
     /// ruled; also its bulk door, "apply a tag to every member"): applies
-    /// `tagID` — nil means every LIVE tag of the book's OUTFLOW, a kept
-    /// deleted entry skipped (13i-c, PROVISIONAL P-13ic-11; P-1323-D3) — to
-    /// every live MEMBER not already wearing it,
-    /// in ONE transaction (one receipt at the door), each application
+    /// `tagID` — nil means every LIVE tag of the book's OUTFLOW (13i-c,
+    /// PROVISIONAL P-13ic-11), a kept deleted entry skipped (P-1323-D3) — to
+    /// every live MEMBER not already wearing it, in ONE transaction (one
+    /// receipt at the door), each application
     /// through the one road (so each fires intake on other books). Arrivals
     /// are not members and are not tagged. Returns how many NOTES newly wear
     /// at least one of the tags (the receipt's number). A finished book is

@@ -101,8 +101,9 @@ extension Operations {
 
     /// Each lane with its TAG payloads (PATHS, as the wire names tags) resolved
     /// to ids in the adoption's wing — `set_book_rule`'s and `create_gathering`'s
-    /// one resolution (`resolveWireRule`), never a second; a dead term `""`
-    /// takes the next sent-back deleted term (`takeBack`). Names ride as given.
+    /// one resolution (`resolveTagPath`, here through `resolveWireRule`),
+    /// never a second; a dead term `""` takes the next sent-back deleted term
+    /// (`takeBack`). Names ride as given.
     func resolveLaneTagPaths(
         _ db: Database, _ lanes: [GatheringLanes.Lane], takeBack: DeletedTagTakeBack? = nil,
         _ adoption: inout TagAdoption

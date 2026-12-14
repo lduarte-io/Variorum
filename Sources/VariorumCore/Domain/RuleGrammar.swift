@@ -278,9 +278,8 @@ public enum RuleGrammar {
     /// under the same bound; a residue past the bound answers true. `not
     /// walk` hears only a tagging of walk, which makes it false, so it does
     /// not collect; `garden and not walk` does. The one predicate behind a
-    /// promise that new matches keep joining (VX-1295; notes/plans/vx-1323/
-    /// design.md D-1). `isDead` as for `canNeverMatch`; no rule collects
-    /// nothing.
+    /// promise that new matches keep joining (notes/plans/vx-1323/design.md
+    /// D-1). `isDead` as for `canNeverMatch`; no rule collects nothing.
     public static func collects(_ term: RuleTerm?, isDead: (String) -> Bool) -> Bool {
         guard let term else { return false }
         var heard = tagIDs(of: term).filter { !isDead($0) }.sorted().map(MatchFold.Free.tag)

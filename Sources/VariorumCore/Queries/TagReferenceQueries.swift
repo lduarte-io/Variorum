@@ -4,9 +4,10 @@ import GRDB
 // **WHAT NAMES A TAG** (notes/plans/vx-1323/design.md D-2): the one read of
 // every place a reading holds a tag's id — its collecting rule
 // (`query_spec`), a gathering's lane's rule (`lanes`), its tagging list
-// (`auto_tag_ids`) and its stored group-by (`grouping_tag_id`). It answers facts and no
-// sentences, so the unused sweep, the delete's plan and a view of everything
-// that references a tag can each read it.
+// (`auto_tag_ids`) and its stored group-by (`grouping_tag_id`). It answers
+// facts and no sentences: each reader words what it finds itself, so a new
+// reader, such as a view of everything that references a tag (VX-1322), needs
+// nothing new from it.
 //
 // A stored id is always read through its FOLD CLASS (`Queries.resolveTag`):
 // a reference to a copy a sync fold retired is a reference to its survivor,

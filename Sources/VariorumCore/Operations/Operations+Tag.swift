@@ -134,7 +134,7 @@ extension Operations {
     /// Every caller says what it confirms: with `.empty` the plan is not read
     /// and the delete is the tags alone. Answers what it did.
     ///
-    /// **ONE structural-undo entry, "Delete Tag"** (VX-247, QUESTIONS #217):
+    /// **ONE structural-undo entry, "Delete Tag"** (VX-247):
     /// the inverse revives the subtree's tag rows AND their applications dead
     /// on the delete's EXACT stamp, then the parts that still read as the act
     /// left them; the redo re-applies exactly what the undo revived and
@@ -356,12 +356,14 @@ extension Operations {
         }
     }
 
-    /// **The INVERSE of a tag delete** (VX-247): revives, parents first, each
-    /// tag the pass tombstoned that is STILL dead on the pass's stamp, with
-    /// its applications dead on that same stamp — exact-row flips, never a
-    /// fresh row, and no applying act (an exact-row revival seats nothing;
-    /// the memberships intake seated when she tagged never left). Returns the
-    /// tags it revived, path order; empty is the QUIET answer.
+    /// **The tags' half of a tag delete's inverse** (VX-247), in a transaction
+    /// of its own — the entry's whole inverse is `undoTagDeletion`, which runs
+    /// the same body (`reviveTagRows`) and then the parts. Revives, parents
+    /// first, each tag the pass tombstoned that is STILL dead on the pass's
+    /// stamp, with its applications dead on that same stamp — exact-row flips,
+    /// never a fresh row, and no applying act (an exact-row revival seats
+    /// nothing; the memberships intake seated when she tagged never left).
+    /// Returns the tags it revived, path order; empty is the QUIET answer.
     ///
     /// Divergence is left alone quietly (the standing bucket): a tag alive
     /// again, or dead on another stamp, is not this act's result; one whose
@@ -385,11 +387,11 @@ extension Operations {
     /// come first and each child reads its revived parent's rebuilt path.
     ///
     /// **A tag sync retired since is not this act's result** (the fold's
-    /// pointer, `folded_into` — notes/plans/vx-1323/design.md §1): it lives on
-    /// as its survivor and is never revived. A revived tag whose stored parent is a copy sync retired
-    /// takes its parent through the resolver (`Queries.resolveTag`) — the
-    /// survivor's path, and the survivor as its parent, as the fold's own
-    /// settle re-parents a live child.
+    /// pointer, `folded_into` — notes/plans/vx-1323/design.md D-5): it lives
+    /// on as its survivor and is never revived. A revived tag whose stored
+    /// parent is a copy sync retired takes its parent through the resolver
+    /// (`Queries.resolveTag`) — the survivor's path, and the survivor as its
+    /// parent, as the fold's own settle re-parents a live child.
     func revertTagDeletion(_ pass: TagDeletionPass) throws -> [String] {
         try database.write { db in
             try reviveTagRows(db, pass, nowStamp: DateFormatter.variorumISO8601.string(from: date.now))
