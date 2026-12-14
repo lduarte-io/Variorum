@@ -519,8 +519,7 @@ final class RuleEditorModel: Identifiable {
         let trimmed = mintName.trimmingCharacters(in: .whitespacesAndNewlines)
         // VX-1037 (L-8) — the quick path: one lane per picked tag, in the
         // order the sheet lists them (VX-1275), born WITH the gathering in
-        // the mint's one transaction (ladder round 1, O-F12 — it was a second
-        // write after the mint).
+        // the mint's one transaction.
         let lanes: [GatheringLanes.Lane] = lanePerTagOn
             ? (quickPathLanes ?? []).map { GatheringLanes.Lane(rule: .tag($0)) } : []
         return await readings.create(
