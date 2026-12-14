@@ -16,8 +16,8 @@ case $leg in
   H1|H2) prod=vx1170-gate;       mode=(--targeted --gate)
       L=~/dev/variorum-vx-1170/notes/plans/vx-1170/probes/gate-split-half${leg[2]}.txt
       types=(${(f)"$(<$L)"}); front=1
-      [[ $leg == H1 ]] && n=3632 || n=3563
-      [[ $leg == H1 && ${#types} != 621 ]] && { echo "H1 list holds ${#types}, not 621"; exit 96; }
+      [[ $leg == H1 ]] && n=3633 || n=3563
+      [[ $leg == H1 && ${#types} != 622 ]] && { echo "H1 list holds ${#types}, not 622"; exit 96; }
       [[ $leg == H2 && ${#types} != 639 ]] && { echo "H2 list holds ${#types}, not 639"; exit 96; } ;;
   W5) prod=vx1170-gate-lru-rev;   mode=(--targeted);        types=(PaneFirstWidthTests);                     n=6 ;;
   *) echo "unknown leg $leg"; exit 98 ;;

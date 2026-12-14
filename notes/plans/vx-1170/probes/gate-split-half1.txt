@@ -619,3 +619,4 @@ NoteIndexOutlineTests
 NoteMembershipObservationTests
 NoteMemoryDefaultsTests
 NoteOpenLandingTests
+GraphTableAlarmTests
