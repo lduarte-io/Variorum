@@ -82,14 +82,16 @@ struct TakesFindKeyHoldTests {
     /// nothing; an accent still waiting lands before the paste.
     @Test func aKeptCommandVTypesThePasteboardsWords() throws {
         typealias Stroke = Rule.KeyStroke
-        let paste = Stroke(characters: "v", keyCode: 9, modifiers: .command, pasted: "meadow")
+        let paste = Stroke(characters: "v", keyCode: 9, modifiers: .command, pasted: "meadow", isPaste: true)
         let v = Stroke(characters: "v", keyCode: 9, modifiers: [])
         let a = Stroke(characters: "a", keyCode: 0, modifiers: [])
         #expect(Rule.typed([paste], layout: nil) == [.text("meadow")])
         #expect(Rule.typed([v, paste, a], layout: nil) == [.text("v"), .text("meadow"), .text("a")], "in its place in the line")
-        #expect(Rule.typed([Stroke(characters: "v", keyCode: 9, modifiers: .command, pasted: nil)], layout: nil) == [],
+        #expect(Rule.typed([Stroke(characters: "v", keyCode: 9, modifiers: .command, pasted: nil, isPaste: true)],
+                           layout: nil) == [],
                 "a pasteboard with no words pastes nothing")
-        #expect(Rule.typed([Stroke(characters: "v", keyCode: 9, modifiers: .command, pasted: "two\nlines")], layout: nil)
+        #expect(Rule.typed([Stroke(characters: "v", keyCode: 9, modifiers: .command, pasted: "two\nlines", isPaste: true)],
+                           layout: nil)
                 == [.text("two\nlines")], "the words as they are, line breaks included")
         #expect(Rule.query("lantern", typing: Rule.typed([paste], layout: nil)) == "meadow",
                 "a paste replaces the field's selected words")

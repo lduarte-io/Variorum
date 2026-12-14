@@ -130,7 +130,7 @@ nonisolated enum TakesFindKeyHoldRule {
             }
         }
         for stroke in strokes {
-            if isPaste(modifiers: stroke.modifiers, key: stroke.characters) {
+            if stroke.isPaste {
                 landTheWaitingAccent()
                 if let pasted = stroke.pasted, !pasted.isEmpty { out.append(.text(pasted)) }
                 continue
@@ -299,7 +299,10 @@ final class TakesFindKeyHold {
 
     private var monitor: Any?
     private var watchers: [NSObjectProtocol] = []
-    private var kept: [(event: NSEvent, pasted: String?)] = []
+    /// A kept key: the raw event, whether the hold kept it as ⌘V (decided once,
+    /// by the verdict), and the pasteboard's words read when it did.
+    private typealias Kept = (event: NSEvent, isPaste: Bool, pasted: String?)
+    private var kept: [Kept] = []
     private var expiry: Task<Void, Never>?
     private var handOverQueued = false
     /// Who held the window's keyboard when the hold armed: while it still
@@ -366,13 +369,13 @@ final class TakesFindKeyHold {
 
     /// Kept keys the field never received land in the query, typed as the
     /// field would have typed them.
-    private func land(_ events: [(event: NSEvent, pasted: String?)]) {
+    private func land(_ events: [Kept]) {
         guard !events.isEmpty else { return }
         keysLandedInTheQuery += events.count
         let strokes = events.map {
             TakesFindKeyHoldRule.KeyStroke(
                 characters: $0.event.characters ?? "", keyCode: $0.event.keyCode,
-                modifiers: $0.event.modifierFlags, pasted: $0.pasted)
+                modifiers: $0.event.modifierFlags, pasted: $0.pasted, isPaste: $0.isPaste)
         }
         landInQuery(TakesFindKeyHoldRule.typed(strokes, layout: layout()))
     }
@@ -385,7 +388,7 @@ final class TakesFindKeyHold {
         ) {
         case .keep:
             let isPaste = TakesFindKeyHoldRule.isPaste(modifiers: event.modifierFlags, key: key)
-            kept.append((event, isPaste ? pasteboardText() : nil))
+            kept.append((event, isPaste, isPaste ? pasteboardText() : nil))
             keysKept += 1
             return true
         case .passThrough:
@@ -475,7 +478,7 @@ final class TakesFindKeyHold {
     }
 
     /// Removes the monitor and the watchers and gives back the kept events.
-    private func stop() -> [(event: NSEvent, pasted: String?)] {
+    private func stop() -> [Kept] {
         if let monitor {
             NSEvent.removeMonitor(monitor)
             self.monitor = nil
