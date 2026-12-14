@@ -153,6 +153,8 @@ struct RenderedPixels {
 final class SceneHostedSurface<Content: View> {
     let window: UIWindow
     let host: UIHostingController<Content>
+    /// This surface's event waits (`MobileSurfaceWaits.swift`).
+    let waits = SurfaceWaitState()
 
     /// What a pixel the app does not draw reads as (see the header).
     static var sentinel: UIColor { UIColor(red: 1, green: 0, blue: 1, alpha: 1) }
@@ -167,6 +169,7 @@ final class SceneHostedSurface<Content: View> {
         self.window = window
         self.host = host
         window.overrideUserInterfaceStyle = dark ? .dark : .light
+        if let speed = SurfaceWaitKnobs.animationSpeed { window.layer.speed = speed }
         window.backgroundColor = Self.sentinel
         host.view.backgroundColor = Self.sentinel
         host.additionalSafeAreaInsets = additionalInsets
@@ -191,7 +194,10 @@ final class SceneHostedSurface<Content: View> {
         }
     }
 
-    var elements: [NSObject] { HostedSurface<Content>.elements(of: host.view) }
+    var elements: [NSObject] {
+        waits.noteRead()
+        return HostedSurface<Content>.elements(of: host.view)
+    }
 
     var labels: [String] { elements.compactMap(\.accessibilityLabel) }
 
@@ -208,6 +214,7 @@ final class SceneHostedSurface<Content: View> {
     /// scale. Fails loudly when nothing was drawn — a render that captured
     /// nothing must never read as a ground that is missing.
     func render(sourceLocation: SourceLocation = #_sourceLocation) throws -> RenderedPixels {
+        waits.noteRead()
         window.layoutIfNeeded()
         let format = UIGraphicsImageRendererFormat()
         format.scale = max(window.traitCollection.displayScale, 1)
@@ -237,20 +244,29 @@ final class SceneHostedSurface<Content: View> {
     }
 
     func tearDown() {
+        waits.finish()
         host.dismiss(animated: false)
         window.isHidden = true
         window.rootViewController = nil
     }
 }
 
-/// Mount in the scene, settle, run, tear down.
+/// Mount in the scene, settle, run, tear down. `mount:` is
+/// `withHostedSurface`'s: `.turns` (the default) settles 20 turns first;
+/// `.bodyWaits` none, the body's first act a wait for its view's own load.
 @MainActor
 func withSceneSurface<Content: View, T>(
     _ view: Content, dark: Bool, additionalInsets: UIEdgeInsets = .zero,
+    mount: SurfaceMount = .turns,
+    sourceLocation: SourceLocation = #_sourceLocation,
     _ body: (SceneHostedSurface<Content>) async throws -> T
 ) async throws -> T {
     let surface = try SceneHostedSurface(view, dark: dark, additionalInsets: additionalInsets)
+    surface.waits.mount = mount
+    surface.waits.mountSite = sourceLocation
     defer { surface.tearDown() }
-    await surface.settle()
+    if mount == .turns || SurfaceWaitKnobs.fixedSettle {
+        await surface.settle()
+    }
     return try await body(surface)
 }
