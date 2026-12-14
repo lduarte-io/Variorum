@@ -121,27 +121,61 @@ extension Operations {
     }
 
     /// Tombstones the tag and its entire live subtree (ops-layer loop; the
-    /// per-tag trigger tombstones each tag's applications).
+    /// per-tag trigger tombstones each tag's applications) — and, beside the
+    /// tags, what the door CONFIRMED (notes/plans/vx-1323/design.md D-4).
     ///
-    /// **VX-247 — ONE structural-undo entry, "Delete Tag"** (her ruling
-    /// 2026-10-13, QUESTIONS #217: "adding an undo to the tag delete could be
-    /// a quick ticket before launch… that fits with being able to undo AI
-    /// actions with one command"). AppSpec §9's contract: the inverse revives
-    /// the subtree's tag rows AND their applications dead on the delete's
-    /// EXACT stamp; the redo re-applies exactly what the undo revived and
+    /// `confirmed` is the plan the door showed (`Queries.tagDeletionPlan`).
+    /// Inside the one transaction the plan is read again and only what is in
+    /// BOTH is written, on the delete's one stamp (`writeTagDeletionParts`):
+    /// a gathering whose rule can never match again to the Trash, a dead lane
+    /// out of a gathering that stays, a tagging-list entry, a stored group-by.
+    /// Something that died after the confirm was drawn stays, a leftover that
+    /// reads honestly; something the confirm listed that is gone is skipped.
+    /// With nothing confirmed the plan is not read and the delete is the tags
+    /// alone, exactly as it always was. Answers what it did.
+    ///
+    /// **ONE structural-undo entry, "Delete Tag"** (VX-247, QUESTIONS #217):
+    /// the inverse revives the subtree's tag rows AND their applications dead
+    /// on the delete's EXACT stamp, then the parts that still read as the act
+    /// left them; the redo re-applies exactly what the undo revived and
     /// records its own stamp for the next undo; a half that finds nothing of
     /// its partner's result is QUIET and retires the entry (VX-246 U2). The
     /// registration lives HERE, so every door into the act — Settings ▸ Tags'
     /// trash and its context row on the Mac, the phone's tag manager — rides
-    /// the one road (the MCP door has no tag-delete tool; one would too).
-    /// The bigger recovery road (the Trash) stays VX-238.
-    public func deleteTag(_ id: String) throws {
-        let pass = try database.write { db in
-            try tombstoneTagSubtree(
-                db, try liveTag(db, id),
-                stamp: DateFormatter.variorumISO8601.string(from: date.now))
+    /// the one road (no AI road deletes a tag). Put back after the session is
+    /// VX-238.
+    @discardableResult
+    public func deleteTag(
+        _ id: String, removing confirmed: Queries.TagDeletionPlan = .empty
+    ) throws -> TagDeletion {
+        let record = try database.write { db in
+            let tag = try liveTag(db, id)
+            return try writeTagDeletion(db, roots: [tag], confirmed: confirmed, now: date.now)
         }
-        registerTagDeletionEntry(pass, label: Self.deleteTagUndoLabel)
+        registerTagDeletionEntry(record, label: Self.deleteTagUndoLabel)
+        return TagDeletion(tagIDs: record.pass.tagIDs, removed: record.parts.acted)
+    }
+
+    /// **The delete's one body** — her delete and its redo: the plan read
+    /// again over the roots' live subtrees and the parts in both it and
+    /// `confirmed` written (only when something is confirmed), then each
+    /// root's subtree tombstoned, all on `now`'s one stamp. A root already
+    /// taken by an earlier root's subtree is skipped.
+    func writeTagDeletion(
+        _ db: Database, roots: [Tag], confirmed: Queries.TagDeletionPlan, now: Date
+    ) throws -> TagDeletionRecord {
+        let stamp = DateFormatter.variorumISO8601.string(from: now)
+        var parts = TagDeletionParts.none
+        if !confirmed.writesNothing || !confirmed.stoppingBooks.isEmpty {
+            let fresh = try Queries.tagDeletionPlan(db, rootIDs: roots.map(\.id), now: now)
+            parts = try writeTagDeletionParts(db, fresh: fresh, confirmed: confirmed, now: now)
+        }
+        var tagIDs: [String] = []
+        for root in roots {
+            guard try Tag.fetchOne(db, key: root.id)?.deletedAt == nil else { continue }
+            tagIDs += try tombstoneTagSubtree(db, root, stamp: stamp).tagIDs
+        }
+        return TagDeletionRecord(pass: TagDeletionPass(tagIDs: tagIDs, stamp: stamp), parts: parts)
     }
 
     /// The undo entry's words — "Undo Delete Tag" / "Redo Delete Tag", the
@@ -218,7 +252,8 @@ extension Operations {
             return taken.isEmpty ? nil : TagDeletionPass(tagIDs: taken, stamp: stamp)
         }
         guard let pass else { return [] }
-        registerTagDeletionEntry(pass, label: Self.deleteUnusedTagsUndoLabel)
+        // Nothing names an unused tag, so the sweep writes no parts beside it.
+        registerTagDeletionEntry(TagDeletionRecord(pass: pass, parts: .none), label: Self.deleteUnusedTagsUndoLabel)
         return pass.tagIDs
     }
 
@@ -264,20 +299,20 @@ extension Operations {
     /// part its partner did not move (VX-246 U2's parts record). VX-840: the
     /// label is the act's (a single delete's "Delete Tag", the sweep's
     /// "Delete Unused Tags"); the machinery is one.
-    private func registerTagDeletionEntry(_ first: TagDeletionPass, label: String) {
+    private func registerTagDeletionEntry(_ first: TagDeletionRecord, label: String) {
         let lastDeletion = LockIsolated(first)
         let lastRevival = LockIsolated<[String]>([])
         undoStack?.register(
             label: label,
             inverse: { ops in
-                let revived = try ops.revertTagDeletion(lastDeletion.value)
+                let revived = try ops.revertTagDeletion(lastDeletion.value.pass)
                 guard !revived.isEmpty else { return false }
                 lastRevival.setValue(revived)
                 return true
             },
             redo: { ops in
                 guard let pass = try ops.reapplyTagDeletion(lastRevival.value) else { return false }
-                lastDeletion.setValue(pass)
+                lastDeletion.setValue(TagDeletionRecord(pass: pass, parts: .none))
                 return true
             })
     }
