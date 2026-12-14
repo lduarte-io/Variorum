@@ -137,7 +137,9 @@ struct DeadGatheringFacesTests {
     // MARK: - The empty line drawn whole, on every face
 
     /// What the oracle settled on for one mount: the line on screen, or nil,
-    /// and every line that stood under the key at the end.
+    /// and every line that stood under the key at the end. On the main actor,
+    /// as the oracle's records are.
+    @MainActor
     private struct EmptyLineReading {
         var line: BookEmptyStateProbe.Drawn?
         var held: [BookEmptyStateProbe.Drawn]
