@@ -496,6 +496,8 @@ struct LaneDropTarget: ViewModifier {
         let name: String
         if probe.name.hasPrefix("row-") {
             name = "row-" + LaneDropTrace.short(String(probe.name.dropFirst(4)))
+        } else if probe.name.hasPrefix("note-") {
+            name = "note-" + LaneDropTrace.short(String(probe.name.dropFirst(5)))
         } else if probe.name.count > 20 {
             name = "chapter-" + LaneDropTrace.short(probe.name)
         } else {
@@ -553,6 +555,14 @@ struct LaneDropSite: Equatable {
     let face: Face
     let name: String
     let site: BookStructureModel.PostDropSite
+
+    /// A note row's name in a book (a page card or open note's header, a
+    /// navigator row).
+    static func noteName(_ postID: String) -> String { "note-" + postID }
+    /// A chaptered book's end zone (the page's and the navigator's).
+    static let endName = "end"
+    /// A chaptered book's "unfiled" heading (its line only: it takes no drop).
+    static let unfiledHeadingName = "unfiled-heading"
 }
 
 extension View {

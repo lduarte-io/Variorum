@@ -1,0 +1,165 @@
+//
+//  BookDropLineRuleTests.swift
+//  VariorumTests
+//
+//  **The one rule for where a drag's lit line stands in a book**
+//  (`BookDropLine`, R-1233-18 — a line shows exactly where the thing will
+//  land, and nothing lights where the drop would change nothing). Pure: the
+//  rule over a book's groups, read through the book's own planners. These are
+//  the rule's specification; the faces' pins (`BookDropFaceTests`,
+//  `BookPanelDropLineTests`) carry the red-on-old claims.
+//
+
+import Foundation
+import Testing
+import VariorumCore
+@testable import Variorum
+
+private let ruleStamp = Date(timeIntervalSince1970: 1_782_864_000)
+
+private func section(_ id: String) -> ReadingSection {
+    ReadingSection(id: id, readingId: "b", name: id, position: "a", createdAt: ruleStamp, updatedAt: ruleStamp)
+}
+
+private func entry(_ id: String, pinned: Bool = false) -> Queries.ReadingEntry {
+    Queries.ReadingEntry(postID: id, title: id, entryDate: nil, sectionPath: nil, pinned: pinned)
+}
+
+/// A hand-ordered book: walk (w0, w1) · garden (g0, g1, g2) · harbour (h0,
+/// h1), and — when `loose` — one note in no chapter (u), last in the
+/// reading's order.
+private struct Book {
+    let sections = ["walk", "garden", "harbour"].map(section)
+    let entries: [Queries.ReadingEntry]
+    let assignments: [String: String]
+
+    init(loose: Bool = false, pinned: Set<String> = []) {
+        var entries = ["w0", "w1", "g0", "g1", "g2", "h0", "h1"].map { entry($0, pinned: pinned.contains($0)) }
+        if loose { entries.append(entry("u")) }
+        // The assembled order floats pinned notes first (`Queries.assembleReading`).
+        self.entries = entries.filter(\.pinned) + entries.filter { !$0.pinned }
+        assignments = ["w0": "walk", "w1": "walk", "g0": "garden", "g1": "garden", "g2": "garden",
+                       "h0": "harbour", "h1": "harbour"]
+    }
+
+    var groups: BookDropLine.Groups {
+        BookStructureModel.grouped(entries: entries, sections: sections, assignments: assignments)
+    }
+
+    func line(
+        _ drag: BookStructureModel.BookDrag?, _ hover: BookDropLine.Hover,
+        reposition: Bool = true, frozen: Bool = false
+    ) -> BookDropLine? {
+        BookDropLine.line(
+            carrying: drag, over: hover, groups: groups, entries: entries,
+            sections: sections, reposition: reposition, frozen: frozen)
+    }
+}
+
+@Suite("R-1233-18 — the one rule for where a book drag's line stands")
+struct BookDropLineRuleTests {
+    @Test func aNoteOverItsOwnRowOrTheNextLightsNothing() {
+        let book = Book()
+        #expect(book.line(.post("g0"), .note("g0")) == nil, "its own row: the drop changes nothing")
+        #expect(book.line(.post("g0"), .note("g1")) == nil, "the row right after it: it would land where it stands")
+        #expect(book.line(.post("g0"), .note("g2")) == .aboveNote("g2"))
+        #expect(book.line(.post("g1"), .note("g0")) == .aboveNote("g0"))
+        #expect(book.line(.post("g0"), .note("w0")) == .aboveNote("w0"), "another chapter's row")
+        #expect(book.line(.post("g2"), .note("h0")) == .aboveNote("h0"))
+    }
+
+    @Test func aNoteOverAChaptersHeadingLightsUnderItsNameOnlyWhereItMoves() {
+        let book = Book()
+        #expect(book.line(.post("g0"), .chapter("garden")) == nil, "already first there")
+        #expect(book.line(.post("g1"), .chapter("garden")) == .underChapterName("garden"))
+        #expect(book.line(.post("g0"), .chapter("harbour")) == .underChapterName("harbour"))
+    }
+
+    @Test func aChapterOverANotesRowLightsTheBoundaryItLandsAt() {
+        let book = Book()
+        // The top half of walk: before walk.
+        #expect(book.line(.chapter("harbour"), .note("w0")) == .beforeChapter("walk"))
+        #expect(book.line(.chapter("walk"), .note("w0")) == nil, "onto itself")
+        // The bottom half of walk: before garden — where walk already stands.
+        #expect(book.line(.chapter("walk"), .note("w1")) == nil)
+        #expect(book.line(.chapter("harbour"), .note("w1")) == .beforeChapter("garden"))
+        // The bottom half of garden: before harbour.
+        #expect(book.line(.chapter("harbour"), .note("g2")) == nil, "before itself")
+        #expect(book.line(.chapter("walk"), .note("g2")) == .beforeChapter("harbour"))
+        // The bottom half of the last chapter: the end.
+        #expect(book.line(.chapter("walk"), .note("h1")) == .afterChapters)
+        #expect(book.line(.chapter("harbour"), .note("h1")) == nil, "already last")
+    }
+
+    @Test func aChapterHeadingLightsOnlyWhereTheChapterMoves() {
+        let book = Book()
+        #expect(book.line(.chapter("walk"), .chapter("walk")) == nil, "itself")
+        #expect(book.line(.chapter("walk"), .chapter("garden")) == nil, "the heading right after it")
+        #expect(book.line(.chapter("walk"), .chapter("harbour")) == .beforeChapter("harbour"))
+        #expect(book.line(.chapter("harbour"), .chapter("walk")) == .beforeChapter("walk"))
+    }
+
+    @Test func nothingInFlightLightsNothing() {
+        let book = Book()
+        for hover: BookDropLine.Hover in [.note("g1"), .chapter("garden"), .end] {
+            #expect(book.line(nil, hover) == nil, "a foreign drag over \(hover)")
+        }
+    }
+
+    @Test func theEndZoneLightsWhereTheThingLands() {
+        let plain = Book()
+        #expect(plain.line(.chapter("walk"), .end) == .afterChapters)
+        #expect(plain.line(.chapter("harbour"), .end) == nil, "already last")
+        #expect(plain.line(.post("g0"), .end) == .bookEnd, "no unfiled note: it lands last")
+
+        let loose = Book(loose: true)
+        #expect(loose.line(.post("g0"), .end) == .aboveNote("u"),
+                "it keeps its place in the reading's order, before the unfiled note")
+        #expect(loose.line(.post("u"), .end) == nil, "already unfiled")
+        #expect(loose.line(.chapter("walk"), .end) == .afterChapters)
+    }
+
+    @Test func aStampOrderLightsTheRefusalWithItsRoadAndNothingAtItsOwnSlot() {
+        let book = Book()
+        #expect(book.line(.post("g0"), .note("g2"), reposition: false) == .aboveNote("g2"),
+                "a re-place inside its own chapter refuses with the road, where it was offered")
+        #expect(book.line(.post("g0"), .note("g1"), reposition: false) == nil, "its own slot")
+        #expect(book.line(.post("g0"), .note("w0"), reposition: false) == .aboveNote("w0"),
+                "another chapter: it joins, the order places it")
+        #expect(book.line(.post("g1"), .chapter("garden"), reposition: false) == .underChapterName("garden"))
+    }
+
+    @Test func aPinnedRunsEdgeIsWhereTheNoteLands() {
+        // g1 pinned: garden reads g1 · g0 · g2. An unpinned note over the
+        // pinned row lands at the near edge of its own run — above g0.
+        let book = Book(pinned: ["g1"])
+        #expect(book.line(.post("g2"), .note("g1")) == .aboveNote("g0"))
+        #expect(book.line(.post("g0"), .note("g1")) == nil, "g0 already stands at its run's edge")
+        // The pinned note over an unpinned row lands at its run's END —
+        // where it stands.
+        #expect(book.line(.post("g1"), .note("g2")) == nil)
+    }
+
+    @Test func aPlanChangesOnlyWhenTheShownOrderMoves() {
+        let groups = Book().groups
+        func changes(_ plan: BookStructureModel.PostDropPlan, _ id: String) -> Bool {
+            BookStructureModel.postDropChanges(plan, dragged: id, groups: groups)
+        }
+        #expect(!changes(.init(sectionID: "garden", before: "g1"), "g0"))
+        #expect(changes(.init(sectionID: "garden", before: "g0"), "g1"))
+        #expect(!changes(.init(sectionID: "garden", before: nil), "g0"))
+        #expect(changes(.init(sectionID: "walk", before: nil), "g0"))
+        #expect(changes(.init(sectionID: nil, before: nil), "g0"), "out of every chapter")
+        #expect(changes(.init(sectionID: "garden", before: nil), "elsewhere"), "a note this book does not hold")
+    }
+
+    @Test func aChaptersLandingKeepsTheDragsNoOpRules() {
+        let sections = Book().sections
+        #expect(BookStructureModel.chapterLanding("walk", before: "walk", sections: sections) == nil)
+        #expect(BookStructureModel.chapterLanding("walk", before: "garden", sections: sections) == nil)
+        #expect(BookStructureModel.chapterLanding("walk", before: "harbour", sections: sections) == .before("harbour"))
+        #expect(BookStructureModel.chapterLanding("walk", before: nil, sections: sections) == .end)
+        #expect(BookStructureModel.chapterLanding("harbour", before: nil, sections: sections) == nil)
+        #expect(BookStructureModel.chapterLanding("gone", before: nil, sections: sections) == nil)
+    }
+}

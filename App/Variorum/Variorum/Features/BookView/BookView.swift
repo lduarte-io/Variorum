@@ -1159,6 +1159,7 @@ struct BookView: View {
                                 Rectangle()
                                     .fill(tokens.ring)
                                     .frame(height: 2)
+                                    .laneDropLineProbe(endZoneSite(.navigator))
                             }
                             Color.clear
                                 .frame(height: 28)
@@ -1167,6 +1168,10 @@ struct BookView: View {
                                 .dropDestination(for: String.self) { items, _ in
                                     acceptDrop(items, chapter: .end, post: .unfiled)
                                 } isTargeted: { chapterDropAtEnd = $0 }
+                                .laneDropProbe(
+                                    endZoneSite(.navigator),
+                                    accept: { acceptDrop($0, chapter: .end, post: .unfiled) },
+                                    targeted: { chapterDropAtEnd = $0 })
                         }
                     }
                     // VX-562: room for the viewed chapter's wash to reach past
@@ -1306,8 +1311,31 @@ struct BookView: View {
             if postDropTarget == entry.postID,
                structure.dropLights(.post(entry.postID), entries: model.entries) {
                 Rectangle().fill(tokens.ring).frame(height: 2)
+                    .laneDropLineProbe(navigatorNoteSite(entry.postID))
             }
         }
+        .laneDropProbe(
+            navigatorNoteSite(entry.postID),
+            accept: { acceptDrop($0, chapter: .post(entry.postID), post: .post(entry.postID)) },
+            targeted: { targeted in
+                if targeted {
+                    postDropTarget = entry.postID
+                } else if postDropTarget == entry.postID {
+                    postDropTarget = nil
+                }
+            })
+    }
+
+    /// A navigator note row as a drop target, for the DEBUG drop-region
+    /// oracle (`LaneDropProbe`).
+    private func navigatorNoteSite(_ postID: String) -> LaneDropSite {
+        LaneDropSite(
+            readingID: readingID, face: .navigator, name: LaneDropSite.noteName(postID), site: .post(postID))
+    }
+
+    /// A chaptered book's end zone on `face`, for the DEBUG drop-region oracle.
+    private func endZoneSite(_ face: LaneDropSite.Face) -> LaneDropSite {
+        LaneDropSite(readingID: readingID, face: face, name: LaneDropSite.endName, site: .unfiled)
     }
 
     /// **VX-1037 (L-6) — a lane heading's (or the trailing group's) drop**: a
@@ -3549,6 +3577,7 @@ struct BookView: View {
                 Rectangle()
                     .fill(tokens.ring)
                     .frame(height: 2)
+                    .laneDropLineProbe(endZoneSite(.page))
             }
             Color.clear
                 // Tall (44): in the BODY this strip sits after a whole book's prose and
@@ -3561,6 +3590,10 @@ struct BookView: View {
                 .dropDestination(for: String.self) { items, _ in
                     acceptDrop(items, chapter: .end, post: .unfiled)
                 } isTargeted: { bodyChapterDropAtEnd = $0 }
+                .laneDropProbe(
+                    endZoneSite(.page),
+                    accept: { acceptDrop($0, chapter: .end, post: .unfiled) },
+                    targeted: { bodyChapterDropAtEnd = $0 })
         }
     }
 
@@ -5106,6 +5139,14 @@ private struct OutlinePostRow: View {
         structure.dropLights(.post(entry.postID), entries: model.entries)
     }
 
+    /// Where this row stands as a drop target, for the DEBUG drop-region
+    /// oracle (`LaneDropProbe`).
+    fileprivate var dropSite: LaneDropSite {
+        LaneDropSite(
+            readingID: structure.readingID, face: .page,
+            name: LaneDropSite.noteName(entry.postID), site: .post(entry.postID))
+    }
+
     #if DEBUG
     /// The row's note in the live drop trace (`LaneDropTrace`).
     fileprivate var traceID: String { LaneDropTrace.short(entry.postID) }
@@ -5316,8 +5357,10 @@ private extension View {
                 // drop would act (`dropLights` — the false-offer rule).
                 if targeted.wrappedValue, row.dropLights {
                     Rectangle().fill(tokens.ring).frame(height: 2)
+                        .laneDropLineProbe(row.dropSite)
                 }
             }
+            .laneDropProbe(row.dropSite, accept: row.accept, targeted: { targeted.wrappedValue = $0 })
     }
 }
 

@@ -191,11 +191,14 @@ nonisolated enum BookPanelBrain {
 
         var id: String {
             switch self {
-            case .chapter(let section, _): "chapter:\(section.id)"
+            case .chapter(let section, _): Self.chapterID(section.id)
             case .unfiled: "unfiled"
-            case .note(let entry, _): "note:\(entry.postID)"
+            case .note(let entry, _): Self.noteID(entry.postID)
             }
         }
+
+        static func chapterID(_ sectionID: String) -> String { "chapter:\(sectionID)" }
+        static func noteID(_ postID: String) -> String { "note:\(postID)" }
     }
 
     /// The table of contents, in the book's own order — the navigator's
@@ -382,17 +385,10 @@ nonisolated enum BookPanelBrain {
             case .chapter(let target): BookStructureModel.chapterDropTarget(.chapter(target), groups: groups)
             case .unfiled: nil
             }
-            // `moveChapter(_:before:)`'s no-op rules: onto itself, or onto
-            // the boundary it already sits at.
-            if let before {
-                guard before != sectionID,
-                      let targetIndex = sections.firstIndex(where: { $0.id == before })
-                else { return nil }
-                if targetIndex > 0, sections[targetIndex - 1].id == sectionID { return nil }
-                return .moveChapter(sectionID: sectionID, to: .before(before))
-            }
-            guard sections.last?.id != sectionID else { return nil }
-            return .moveChapter(sectionID: sectionID, to: .end)
+            // The chapter drag's one no-op rule: onto itself, or onto the
+            // boundary it already sits at.
+            return BookStructureModel.chapterLanding(sectionID, before: before, sections: sections)
+                .map { .moveChapter(sectionID: sectionID, to: $0) }
         }
     }
 
@@ -455,6 +451,60 @@ nonisolated enum BookPanelBrain {
             }
         }
         return .plan(plan)
+    }
+
+    /// Where a panel row draws a drag's lit line: above or below one line of
+    /// the contents (a `Line.id`).
+    nonisolated enum DropLine: Equatable, Sendable {
+        case above(String)
+        case below(String)
+    }
+
+    /// **The panel's lit line** — the book's one rule (`BookDropLine`, the
+    /// page's and the navigator's) on the panel's own lines: above the note
+    /// the dragged note will land right above; under a chapter row's name for
+    /// a note joining that chapter at its top; above the chapter row a
+    /// dragged chapter lands before; at the end of the chapters (above
+    /// "unfiled", else under the last line) for a chapter landing last; and
+    /// nil — nothing lit — wherever the drop would change nothing or nothing
+    /// of this book is in flight.
+    static func dropLine(
+        _ drag: BookPanelDrag?, over site: DropSite, lines: [Line], groups: [Group],
+        entries: [Queries.ReadingEntry], sections: [ReadingSection], manualOrder: Bool, frozen: Bool
+    ) -> DropLine? {
+        let carrying: BookStructureModel.BookDrag? = switch drag {
+        case .note(let id)?: .post(id)
+        case .chapter(let id)?: .chapter(id)
+        case nil: nil
+        }
+        let hover: BookDropLine.Hover = switch site {
+        case .note(let id): .note(id)
+        case .chapter(let id): .chapter(id)
+        case .unfiled: .end
+        }
+        guard let line = BookDropLine.line(
+            carrying: carrying, over: hover, groups: groups, entries: entries,
+            sections: sections, reposition: manualOrder, frozen: frozen),
+            let last = lines.last?.id
+        else { return nil }
+        switch line {
+        case .aboveNote(let postID):
+            if lines.contains(where: { $0.id == Line.noteID(postID) }) { return .above(Line.noteID(postID)) }
+            // A one-note chapter's row IS its note's row.
+            let collapsed = lines.first { line in
+                if case .chapter(_, let note) = line { return note?.postID == postID }
+                return false
+            }
+            return collapsed.map { .above($0.id) }
+        case .underChapterName(let sectionID):
+            return .below(Line.chapterID(sectionID))
+        case .beforeChapter(let sectionID):
+            return .above(Line.chapterID(sectionID))
+        case .afterChapters:
+            return lines.contains(.unfiled) ? .above(Line.unfiled.id) : .below(last)
+        case .bookEnd:
+            return .below(last)
+        }
     }
 
     /// The chapter a note sits in on the panel (nil = unfiled).
@@ -677,11 +727,27 @@ final class BookPanelModel {
         await run(book) { ops in try ops.reorderSection(sectionID, to: target) }
     }
 
+    /// **What a panel drag carries** — recorded where its payload is made
+    /// (SwiftUI evaluates a drag's payload when the drag BEGINS), so a row
+    /// under the cursor can draw its line where the thing in flight would
+    /// land (`BookPanelBrain.dropLine`). Cleared when a drop lands; a
+    /// cancelled drag leaves it until the next drag overwrites it, and it is
+    /// read only while a row is under the cursor. Not observed: only a
+    /// hovered row reads it, in the update its own hover causes.
+    @ObservationIgnored private(set) var inFlight: BookPanelDrag?
+
+    /// A row's drag payload, recording it in flight (`inFlight`).
+    func dragToken(_ drag: BookPanelDrag) -> BookPanelDragToken {
+        inFlight = drag
+        return BookPanelDragToken(drag)
+    }
+
     /// A panel drop, resolved by the brain onto the existing ops. Returns
     /// whether the drop was the panel's (a foreign token never reaches here
     /// — the content type keeps it out).
     @discardableResult
     func drop(_ drag: BookPanelDrag, onto site: BookPanelBrain.DropSite, in book: Reading) async -> Bool {
+        inFlight = nil
         // The held row — the one the order gate already reads — so the lock
         // consult and the refusal's sealed/finished wording agree with it.
         let shown = snapshot(for: book.id)?.reading ?? book

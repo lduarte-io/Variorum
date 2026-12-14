@@ -333,7 +333,7 @@ struct BookPanelView: View {
                 noteMenu(collapsed.postID, book: book, snapshot: snapshot, groups: groups)
             }
         }
-        .draggable(BookPanelDragToken(.chapter(section.id)))
+        .draggable(model.dragToken(.chapter(section.id)))
         .panelDropSite(line.id, target: $dropTarget, tokens: tokens) { drag in
             Task { await model.drop(drag, onto: .chapter(section.id), in: book) }
         }
@@ -369,7 +369,7 @@ struct BookPanelView: View {
               ? BookPanelCopy.thisNoteHelp + " \u{2014} " + BookPanelCopy.openHelp(book: book.name)
               : BookPanelCopy.openHelp(book: book.name))
         .contextMenu { noteMenu(entry.postID, book: book, snapshot: snapshot, groups: groups) }
-        .draggable(BookPanelDragToken(.note(entry.postID)))
+        .draggable(model.dragToken(.note(entry.postID)))
         .panelDropSite(line.id, target: $dropTarget, tokens: tokens) { drag in
             Task { await model.drop(drag, onto: .note(entry.postID), in: book) }
         }
@@ -585,18 +585,101 @@ private struct PanelDropSite: ViewModifier {
                 onDrop(drag)
                 return true
             } isTargeted: { targeted in
-                if targeted {
-                    target = lineID
-                } else if target == lineID {
-                    target = nil
-                }
+                hover(targeted)
             }
             // The insertion hairline: a dropped row lands right above this one.
             .overlay(alignment: .top) {
                 if target == lineID {
                     Rectangle().fill(tokens.ring).frame(height: 2)
+                        .panelDropLineProbe(BookPanelDropProbe.lineName(above: lineID))
                 }
             }
+            .panelDropProbe(lineID, accept: onDrop, targeted: hover)
+    }
+
+    private func hover(_ targeted: Bool) {
+        if targeted {
+            target = lineID
+        } else if target == lineID {
+            target = nil
+        }
+    }
+}
+
+#if DEBUG
+/// **WHERE EACH PANEL ROW STANDS AS A DROP TARGET, AS A TEST ORACLE** — the
+/// book page's `LaneDropProbe` for the Book Panel's rows: a SwiftUI
+/// `dropDestination` cannot be driven by a synthetic drag in the test host,
+/// so a pin reads each row's frame, drives its own hover and drop acts (the
+/// closures the real drag calls), and reads where its lit line draws. Keyed
+/// by the row's line id (note and chapter ids are unique per store).
+@MainActor
+enum BookPanelDropProbe {
+    struct Region {
+        let lineID: String
+        var frame: CGRect
+        let accept: @MainActor (BookPanelDrag) -> Void
+        let targeted: (Bool) -> Void
+    }
+
+    static var regions: [String: Region] = [:]
+    /// The lit lines standing now: `above:<line id>` / `below:<line id>`.
+    static var lines: [String: CGRect] = [:]
+
+    static func lineName(above lineID: String) -> String { "above:" + lineID }
+    static func lineName(below lineID: String) -> String { "below:" + lineID }
+}
+
+private struct PanelDropProbeRecorder: ViewModifier {
+    let lineID: String
+    let accept: @MainActor (BookPanelDrag) -> Void
+    let targeted: (Bool) -> Void
+
+    func body(content: Content) -> some View {
+        content
+            .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { frame in
+                BookPanelDropProbe.regions[lineID] = .init(
+                    lineID: lineID, frame: frame, accept: accept, targeted: targeted)
+            }
+            .onDisappear { BookPanelDropProbe.regions[lineID] = nil }
+    }
+}
+
+private struct PanelDropLineRecorder: ViewModifier {
+    let name: String
+
+    func body(content: Content) -> some View {
+        content
+            .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { frame in
+                BookPanelDropProbe.lines[name] = frame
+            }
+            .onDisappear { BookPanelDropProbe.lines[name] = nil }
+    }
+}
+#endif
+
+private extension View {
+    /// The DEBUG panel drop-region oracle's recorder; nothing in Release.
+    @ViewBuilder
+    func panelDropProbe(
+        _ lineID: String, accept: @escaping @MainActor (BookPanelDrag) -> Void,
+        targeted: @escaping (Bool) -> Void
+    ) -> some View {
+        #if DEBUG
+        modifier(PanelDropProbeRecorder(lineID: lineID, accept: accept, targeted: targeted))
+        #else
+        self
+        #endif
+    }
+
+    /// The DEBUG recorder of where a panel row's LIT line draws.
+    @ViewBuilder
+    func panelDropLineProbe(_ name: String) -> some View {
+        #if DEBUG
+        modifier(PanelDropLineRecorder(name: name))
+        #else
+        self
+        #endif
     }
 }
 

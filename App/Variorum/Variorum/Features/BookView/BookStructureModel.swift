@@ -363,20 +363,11 @@ final class BookStructureModel {
 
     /// R19's drag: drop a dragged chapter BEFORE
     /// `targetID` (nil = the end). Foreign strings and no-op drops (the
-    /// chapter's own edges) touch nothing.
+    /// chapter's own edges — `chapterLanding`) touch nothing.
     func moveChapter(_ sectionID: String, before targetID: String?) async {
-        guard sectionID != targetID,
-              sections.contains(where: { $0.id == sectionID })
+        guard let landing = Self.chapterLanding(sectionID, before: targetID, sections: sections)
         else { return }
-        if let targetID {
-            guard let targetIndex = sections.firstIndex(where: { $0.id == targetID })
-            else { return }
-            if targetIndex > 0, sections[targetIndex - 1].id == sectionID { return }
-            await run { try $0.reorderSection(sectionID, to: .before(targetID)) }
-        } else {
-            guard sections.last?.id != sectionID else { return }
-            await run { try $0.reorderSection(sectionID, to: .end) }
-        }
+        await run { try $0.reorderSection(sectionID, to: landing) }
     }
 
     /// File a post into a chapter (nil = unfiled).
