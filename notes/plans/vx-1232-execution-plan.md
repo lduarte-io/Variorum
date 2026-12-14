@@ -624,6 +624,22 @@ Builds are free unless the orchestrator sends QUIET; hosted tests wait for the o
 
 Phase B's fix list on this run's ground firms up to suspects 2, 3, 4, 5 (both halves, plus the navigator's dead band) and 6 (the Panel's seats and false-offer rule), with 1 pending leg C; A-1232-16's fences unchanged.
 
+### BATCH 4 — LEGS C, E AND J, READ (2026-12-13; the walk 17:29–17:51 under claim `vx-1232`; the driver's report `notes/plans/vx-1232/batch-4-look-b.md`; stills read by the orchestrator from `…/vx1232-b3-screens/batch4-b/`)
+
+| Row · suspect | What the stills and the store show | Verdict |
+|---|---|---|
+| C1/C2 · suspect 1 (a laned gathering's cards) | Cross-lane hold (C1): the between-cards line lights at the hovered card's top — but the landing is the LANE at its rule-ordered place, with the move's tag ask, not that slot. In-lane hold (C2): the same line lights, the drop moves NOTHING, and the offer toast ("Turn into a book to arrange by hand?") speaks after. | **CONFIRMED, both halves** — in a laned gathering the between-cards line is always false; the honest light is the LANE (batch 2's heading-and-room form) for a cross-lane drag, and no line in-lane. Phase B fix 1's laned branch. |
+| C4 (the navigator in a gathering) | Same class as C1 through the navigator's rows. | Rides fix 1's laned branch. |
+| C3 | Own-heading hold: abandoned over the gutter, nothing moved. | No extra class. |
+| E1/E2/E5 · the payload hazard | A book card dropped on the SIDEBAR mints a note titled `book-post:<uuid>` ("Imported 1 note."); into WRITE's text it inserts the raw string as words; a Library row mints a note of its id. | **CONFIRMED** — fix (b) in scope: OUR drags take declared types. The ACCEPT sides are others' (the sidebar's = Wings', Write's = the editor seam's): written down, not edited here. |
+| E3 (a Lenses ⠿ drag) | During window 2's lens-grip drag, window 1's book CARD lit its line (no badge, no drag image). | The grip's payload is a String too — it rides fix (b)'s declaration list if the grip is ours; else written down. |
+| E6 (a Library row on a sidebar book row) | The drop ACTED: V97 became an owned member of garden log, no membership sheet, no badge before. | The accept side is the sidebar's (Wings') — written down with the stills. |
+| E4 + the mode row (seen, now judged) | While a card HOVERS over window 2, that window redraws its page as an EMPTY "Untitled · in no book · Nothing here yet" (the real note has two blocks) and its mode row has read Takes where it had read Write or Lenses; it settles back intact after the drop. | A real transient mis-draw on cross-window drag hover, nobody's in-flight surface — **a ticket at the close** (Bug · Confirmed · App shell), stills cited. Phase B's declared types likely remove OUR payloads as triggers; the shell fragility stays the ticket's. |
+| The stuck receipt | "Imported 1 note." stood in the sidebar foot from E1 to the quit — a receipt that never fades. | The sidebar foot is Wings' — **written down for vx-1086** with the still. |
+| J1/J2/J3 (Terminal) | The same lines draw in Terminal (blue, the voice's accent) at the same places — J2 repeats D2's false "before" on the Panel's chapter row. | No Terminal-only divergence; phase B's fixes carry both voices through the one token layer. |
+
+**Leg B/J machinery, kept:** two first clicks on a card's "open ↗" lit only the hover face (opened nothing) — the walk kit's known synthetic-click quirk class, recorded, not product. E7 optional, not driven.
+
 ### THE LOOKS FOR BATCHES 3 AND 4 — the drivers' brief (A-1232-9; one fresh session per assignment, because a look of half an hour fills a driver's context)
 
 **You drive and record; you judge nothing.** Required reading for every driver: CLAUDE.md and its loaded canon · this plan: ENVIRONMENT TRAPS, THE LOOK (every rule binds), "BATCH 2 — THE LOOK, READ" (what a capture must be able to show; and the traced fact that an automated press with no pointer movement over the source begins no drag — EVERY drag gesture starts with a hover move: off the source and back onto its centre in a few steps over about 0.4 s) and this brief · the walk rows of your assignment, in the record it names · `notes/plans/vx-1232/batch-2-look.md` (the previous driver's report: the recorder line, the helpers, the guarded drag script, the ⌘K voice switch, the quit by pid that worked on this Mac) · `Tools/WalkKit/README.md` (the sections THE LOOK names). You change no tracked file except your own report; you build nothing; you run no test.
