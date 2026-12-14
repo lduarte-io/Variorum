@@ -180,3 +180,40 @@ Two Debug products on the dev store, signed out, run strictly one at a time, eac
 **Not driven or not seen:** the bind and spawn sheets for a rule that can never match (the walk's bind gathering still collects through garden; the sentence is pinned in `LeftoverFacesTests`); a dead lane's line in Terminal (both dead lanes had been removed before the voice change); Read ▸ Pages as a picture; the phone.
 
 **Left in the dev store's Home wing, all the walk's own:** tags `vx1323-garden`, `vx1323-idle2`, `vx1323-monday` (`vx1323-walk` and its sub-tag deleted the old way, on purpose, so that real leftovers remain for her look); the gathering "vx1323-outdoors" (lanes garden, monday, either); the dead gathering "vx1323-walks" (put back from the Trash); the books "vx1323-walk book" (stopped), "vx1323-bindme" (bound, two chapters) and "vx1323-notebook" (its join dial now "wait at Arrivals").
+
+## Window 9 — after round 3: the hosted Mac legs, the re-walk of the fixed faces, and the phone (2026-12-14, claim `vx-1323` 07:46:12, at dec11's GO; one claim for all three)
+
+**Hosted leg A — RED on four oracle pins.** The 34 types of `owed_mac_fix` on the rebuilt `DerivedData/vx1323-b4-mac` (code at `d1e4d5823`), 07:46:12 to 07:48:41, exit 65.
+
+- The run's own line: "✘ Test run with 319 tests in 34 suites failed after 118.951 seconds with 4 issues." 34 suites started of 34.
+- Failing, by name, four cases and no other: `theOutlineDrawsTheWholeSentence(voice:)` for study and terminal, `theOutlineDrawsTheArchivedGatheringsSentenceWhole(voice:)` for study and terminal, each "Expectation failed: drawn … drawn → nil": the test's DEBUG oracle held no record of the drawn line.
+- GREEN among the new pins: `herTagDeleteLeavesTheOpenGatheringsPage`, `thePagesOwnDoorLeavesThePage`, `aDeleteFromAnyRoadLeavesThePage`, the control `aBookThatIsStillThereKeepsItsPage`, and `aRuleThatCanNeverMatchWithNoDeletedCauseNamesNoTag`.
+- The orchestrator stopped before the walk and told the coordinator, who said to go on: the walk settles the face, and the oracle's fault stays a reading until an implementer shows it.
+
+**Hosted leg B, the red-on-old.** `DeadGatheringFacesTests` and `LeftoverFacesTests` on the rebuilt `DerivedData/vx1323-b4-mac-fixrevert`, 07:49:05 to 07:49:52, exit 65, as wanted.
+
+- The run's own line: "✘ Test run with 15 tests in 2 suites failed after 24.078 seconds with 17 issues."
+- RED as announced: `herTagDeleteLeavesTheOpenGatheringsPage`, `thePagesOwnDoorLeavesThePage`, `aDeleteFromAnyRoadLeavesThePage` (the model no longer reports a reading that went), `aRuleThatCanNeverMatchWithNoDeletedCauseNamesNoTag` (the old leftover-only arm). Nine tests green, the control among them.
+- The four sentence cases are red here too, but at their REAL expectations (the drawn line shorter than the whole; the width under 300 points): on the old layout the oracle does record, and it sees the cut-off. So the oracle works on the old layout and holds nothing on the new one. **The orchestrator's reading, not yet shown:** round 3's small fix R3-8 made the oracle release its record when a line leaves the screen, and the Outline now has two places that draw under one key (the in-flow line and the overlay); the overlay's line leaving releases what the in-flow line had written. A fault of the test's oracle, DEBUG only.
+
+**The re-walk — the faces themselves (the batch's build, PID 67890; 07:52 to 07:59).** Voice found Terminal, dark (another effort's walk had left it so); Study for the second pass; restored to Terminal, dark, and read back from the radios. `words-guard` answered ok every time: ten pictures, `notes/plans/vx-1323/walk-shots-b4/rewalk-*.png` (local). Only the walk's own `vx1323-` content was touched. The Debug defaults against dec11's export: the same 1,405 keys, three changed, the app's own launch bookkeeping.
+
+| What | Terminal | Study | Verdict |
+|---|---|---|---|
+| The dead gathering's sentence on the Outline, ordinary window (1270 wide) | drawn 525 by 16 points, whole, "delete gathering…" beside it (seen) | 525 by 16, whole, "Delete Gathering…" beside it | **W-1 is fixed on the face** (it was 148 and 108 points, cut off) |
+| The same at 880 wide | 240 by 48: three lines, the door beside | 285 by 32: two lines, the door beside (seen) | it wraps; nothing is cut |
+| The archived gathering's sentence on the Outline, ordinary window (the walk archived and then unarchived its own "vx1323-outdoors") | 412 by 16, whole | 412 by 16, whole (seen) | **VX-1375 is fixed on the face** |
+| The same at 880 wide | 339 by 32: two lines | 339 by 32: two lines | it wraps |
+| The ordinary line "This gathering shows no notes yet." (a live gathering matching nothing), ordinary window | not read | 211 by 16 | whole in Study at this width; Terminal not read this time (it read whole in window 3's Terminal pass) |
+
+At the window's true minimum (it accepts 500 by 500) the page column itself is pushed almost wholly off the window by the sidebar and the navigator: the title wraps to two letters and nothing of the page can be read (seen). That is the window's layout at that size, older than this run, and no measure of the sentence; 880 wide is the narrowest width at which the page is usable.
+
+**Three roads that delete an open gathering, each must send the window to the Bookcase (R3-1):**
+
+1. *The page's own door.* "Delete Gathering…" on the dead gathering's page, its confirm, Delete Gathering: the window shows the Bookcase; the receipt "Deleted “vx1323-walks” — it's in the Trash."
+2. *Her tag delete, the road round 3 found.* A new gathering "vx1323-idle2s" on the walk's unused tag, its page open in the main window; Settings ▸ Tags, the tag's trash: the confirm lists "The gathering “vx1323-idle2s” goes to the Trash for 30 days."; Delete: the main window shows the Bookcase; the pane's line "Deleted “vx1323-idle2”. The gathering “vx1323-idle2s” is in the Trash. ⌥⌘Z puts it all back." Undo Delete Tag: the tag and the gathering are back, and the window stays on the Bookcase (the page does not reopen by itself).
+3. *The rule editor's door over the page.* On that gathering's page, Edit…, the one term removed ("A gathering needs a rule." with "Delete this gathering…"), its confirm, Delete Gathering: the window shows the Bookcase; the sheets are gone.
+
+All three passed. Left as found otherwise: "vx1323-walks" put back from the Trash; "vx1323-outdoors" unarchived; "vx1323-idle2s" is the walk's own and stays in the Trash; the window back at 1270 by 840.
+
+**For her eye:** in Terminal voice the empty-state sentences are drawn in the proportional face while the door beside them is in the mono face.
