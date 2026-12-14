@@ -492,49 +492,75 @@ struct ZZU2AbsenceProbeTests {
         }
     }
 
-    // R7 — HOLLOW: the give-back the leaving owns, forced at the close; the hold check stays green.
+    // R7 — the give-back the leaving owns, forced at the close: the old hold check (the entry
+    // count) stays green over it (HOLLOW); the new one reads the holder count and reds by name.
 
-    @Test func r7AGiveBackAtTheCloseLeavesTheHoldCheckGreen() async {
-        await reading("r7-give-back-at-the-close", predicted: "0 issues (the check is green over the give-back); holders=0") {
-            try await withEditorWorld { session, db in
-                let note = try await seedOneBlockNote(session, title: "once")
-                let start = session.openAutosaveCount
-                let router = MobileShellRouter()
-                let screen = ProbeBuiltScreen {
-                    MobileWriteScreen(session: session, postID: note.postID, router: router, tab: .library)
-                }
-                defer { screen.tearDown() }
-                try await StoreMoment.until("the screen's editor arrived") {
-                    (router.editors.registered.first?.fullRenderCount ?? 0) >= 1
-                }
-                do {
-                    let model = try #require(router.editors.registered.first)
-                    let storage = try #require(model.textView?.textStorage)
-                    #expect(typeEdit(model, storage, range: NSRange(location: 4, length: 0), replacement: "Y"))
-                }
-                let held = try await holdTheWriter(db) { _ in }
-                defer { held.letGo() }
-                screen.close()
-                try await StoreMoment.until("the closed screen deregistered") { router.editors.registered.isEmpty }
-                await StoreMoment.behindTheMainActor()
-                // FORCING: the give-back the leaving owns, at the close — before its flush and savepoint.
-                session.releaseAutosave(forPost: note.postID)
-                let holders = session.autosaveHolderCount(forPost: note.postID)
-                let atTheMoment = session.openAutosaveCount
-                // THE OLD CHECK (0bcc3f0b6), verbatim, after its 600 ms:
+    /// The screen closed over a held writer with a key pending, and the give-back FORCED at the
+    /// close (the deregister seen, one hop, then `releaseAutosave`); then `body` runs the
+    /// check from its old window on; then the books are put straight before the store lets go
+    /// (the hold taken back, so the leaving's own give-back is not a second one).
+    private func forcedGiveBackAtTheClose(
+        _ arm: String,
+        _ body: @MainActor (AppSession, MobileShellRouter, String, Int) async throws -> Void
+    ) async throws {
+        try await withEditorWorld { session, db in
+            let note = try await seedOneBlockNote(session, title: "once")
+            let start = session.openAutosaveCount
+            let router = MobileShellRouter()
+            let screen = ProbeBuiltScreen {
+                MobileWriteScreen(session: session, postID: note.postID, router: router, tab: .library)
+            }
+            defer { screen.tearDown() }
+            try await StoreMoment.until("the screen's editor arrived") {
+                (router.editors.registered.first?.fullRenderCount ?? 0) >= 1
+            }
+            do {
+                let model = try #require(router.editors.registered.first)
+                let storage = try #require(model.textView?.textStorage)
+                #expect(typeEdit(model, storage, range: NSRange(location: 4, length: 0), replacement: "Y"))
+            }
+            let held = try await holdTheWriter(db) { _ in }
+            defer { held.letGo() }
+            screen.close()
+            try await StoreMoment.until("the closed screen deregistered") { router.editors.registered.isEmpty }
+            await StoreMoment.behindTheMainActor()
+            // FORCING: the give-back the leaving owns, at the close — before its flush and savepoint.
+            session.releaseAutosave(forPost: note.postID)
+            let holders = session.autosaveHolderCount(forPost: note.postID)
+            try await body(session, router, note.postID, start)
+            print("U2PROBE[\(arm)] start=\(start) entries=\(session.openAutosaveCount)"
+                + " holdersAfterTheGiveBack=\(holders) pending=\(session.hasPendingAutosave)")
+            _ = session.autosave(forPost: note.postID)
+            held.letGo()
+            try await held.job.value
+            try await StoreMoment.until("the leaving gave the coordinator back") {
+                session.openAutosaveCount == start
+            }
+        }
+    }
+
+    @Test func r7OldForced() async {
+        await reading("r7-old-forced", predicted: "0 issues — the entry-count check green over the give-back (HOLLOW)") {
+            try await forcedGiveBackAtTheClose("r7-old-forced") { session, _, _, start in
+                // THE OLD BODY (0bcc3f0b6), verbatim from its window on:
                 try? await Task.sleep(for: .milliseconds(600))
                 #expect(session.openAutosaveCount == start + 1,
                         "while the leaving work waits, the note's coordinator is still held")
-                print("U2PROBE[r7] start=\(start) atTheMoment=\(atTheMoment) after600=\(session.openAutosaveCount)"
-                    + " holders=\(holders) pending=\(session.hasPendingAutosave)")
-                // The books put straight before the store lets go: the hold taken back, so the
-                // leaving's own give-back is not a second one.
-                _ = session.autosave(forPost: note.postID)
-                held.letGo()
-                try await held.job.value
-                try await StoreMoment.until("the leaving gave the coordinator back") {
-                    session.openAutosaveCount == start
-                }
+            }
+        }
+    }
+
+    @Test func r7NewForced() async {
+        await reading("r7-new-forced", predicted: "1 issue, the holder count by name ('the closed editor still holds')") {
+            try await forcedGiveBackAtTheClose("r7-new-forced") { session, router, postID, start in
+                // THE NEW BODY, verbatim from its window on:
+                try? await Task.sleep(for: .milliseconds(600))
+                try await StoreMoment.until("the closed screen deregistered") { router.editors.registered.isEmpty }
+                await StoreMoment.behindTheMainActor()
+                #expect(session.openAutosaveCount == start + 1,
+                        "while the leaving work waits, the note's coordinator is still held")
+                #expect(session.autosaveHolderCount(forPost: postID) == 1,
+                        "while the leaving work waits, the closed editor still holds the coordinator")
             }
         }
     }
