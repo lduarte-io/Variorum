@@ -260,7 +260,7 @@ public struct SyncEngine: Sendable {
             let heldTagDeletes = Self.tagDeletesHeldInDrain(batch)
 
             var madeProgress = false
-            for chunk in Self.drainChunks(batch, size: batchSize) {
+            for chunk in Self.drainChunks(batch, size: batchSize, heldTagDeletes: heldTagDeletes) {
                 // THE SEAM, push half (Phase 14b): the wire carries sealed
                 // payloads; `chunk` itself stays PLAINTEXT — it is what the
                 // accept bookkeeping compares against the live row
@@ -445,15 +445,20 @@ public struct SyncEngine: Sendable {
     /// iteration first. With no held row in the batch the chunks are
     /// byte-identical to the plain stride.
     static func drainChunks(_ batch: [SyncRow], size: Int) -> [[SyncRow]] {
+        drainChunks(batch, size: size, heldTagDeletes: tagDeletesHeldInDrain(batch))
+    }
+
+    /// `drainChunks` cut at `heldTagDeletes` — the set the push's guard holds
+    /// on, passed in so the cuts and the guard always read one set.
+    static func drainChunks(_ batch: [SyncRow], size: Int, heldTagDeletes: Set<String>) -> [[SyncRow]] {
         let size = max(1, size)
         func chunked(_ rows: ArraySlice<SyncRow>) -> [[SyncRow]] {
             stride(from: rows.startIndex, to: rows.endIndex, by: size).map {
                 Array(rows[$0..<min($0 + size, rows.endIndex)])
             }
         }
-        let heldTags = tagDeletesHeldInDrain(batch)
         var cuts = batch.indices
-            .filter { batch[$0].table == "tag" && heldTags.contains(batch[$0].rowID) }
+            .filter { batch[$0].table == "tag" && heldTagDeletes.contains(batch[$0].rowID) }
             .map { $0 + 1 }
         if let last = batch.lastIndex(where: isDeletedJournalTombstone) { cuts.append(last + 1) }
         var chunks: [[SyncRow]] = []

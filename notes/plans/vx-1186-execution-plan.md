@@ -1010,7 +1010,7 @@ The reviewer read SyncSpec and the post-mortem in full before the diff; its own 
 | R | Required reading (CLAUDE.md and its canon, SyncSpec whole, this plan's section 5, the ladder section, the batch records, the findings file) | DONE |
 | 1 | R1-M2: `Sync/TagFold.swift`'s pre-pass doc corrected in place; batch 1b's E31 pin doc corrected the same way | DONE (this commit) — comments only, plus one assertion message string; compiled and run with piece 2's runs |
 | 2 | R1-M4: I5's exclusion narrowed in `TagPathFoldSoakTests.swift` (the mark clears the moment the device's row leaves local `sync_version` 0); the ORACLE doc; the default seeds and 1–1000 re-run, the set-aside count recorded (must fall from 54) | DONE (`83eda97b4`; runs recorded in this commit) — both GREEN on every invariant; **set aside over 1–1000: 54 → 43**; the default run 0 → 0 |
-| 3 | R1-N1: the drain's held-delete set computed once per iteration and passed to `drainChunks`; `TheDrainOrderTests` and `TagPathDrainConvergenceTests` run unmodified | NOT-STARTED |
+| 3 | R1-N1: the drain's held-delete set computed once per iteration and passed to `drainChunks`; `TheDrainOrderTests` and `TagPathDrainConvergenceTests` run unmodified | DONE (this commit) — green, no test file touched |
 | 4 | The final comment pass over every file the effort touched (one commit) | NOT-STARTED |
 | 5 | The fold suites once; the whole core package (width 24, `--skip PurgeSweepTeardownTests`, then that suite alone) | NOT-STARTED |
 
@@ -1027,6 +1027,11 @@ The reviewer read SyncSpec and the post-mortem in full before the diff; its own 
 - **Default seeds** (27): **"✔ Test run with 1 test in 1 suite passed after 3.222 seconds."** — every invariant green, the thrown step and I1–I7. Coverage: "folds 32 · stranding splits 34 · delete-then-remints 22 · rejects 17 · asked I3 49 · I4 41 · I5 10 · I6 28 · I7 27 · colour acts set aside 0". Identical to the bar's line.
 - **Seeds 1–1000** (`TAG_FOLD_SOAK_SEEDS=1-1000`): **"✔ Test run with 1 test in 1 suite passed after 153.741 seconds."** — every invariant green on every seed, the thrown step and I1–I7. Coverage: "folds 1272 · stranding splits 1278 · delete-then-remints 708 · rejects 380 · asked I3 1742 · I4 1704 · I5 403 · I6 1135 · I7 1000 · **colour acts set aside 43**". Against batch 1c's bar line: **set aside 54 → 43** and I5 asked 402 → 403. Every other figure is identical: the scripts are unchanged, and only the oracle's question moved. The eleven acts now counted were laid after the device's row had taken the server's version. They add one path to I5's asks (the rest fall on paths I5 already asks, or on paths with a delete or a clear), and I5 stays green on it. No seed went red, so nothing was traced and nothing was widened.
 - Logs: `.build/vx1186-lf/soak-default.log`, `soak-1000.log` (local, gitignored).
+
+##### Piece 3 — R1-N1, as hoisted
+
+- **Built** (`Sync/SyncEngine.swift`, mechanical): `drainChunks(_:size:heldTagDeletes:)` cuts at the set it is handed. `push` passes the one `heldTagDeletes` it computed for the iteration's guard, so the cuts and the guard read one set. The two-argument `drainChunks(_:size:)` stays as a one-line form that computes the set and calls the three-argument form, so its test callers (`TheDrainOrderTests`, `JournalDrainOrderTests`) are untouched. No behaviour changed: both forms compute the same set from the same sorted batch, as before.
+- **Run, unmodified** (`git diff --stat -- Tests` empty): `TheDrainOrderTests`, `TagPathDrainConvergenceTests` and `JournalDrainOrderTests` — **"✔ Test run with 11 tests in 3 suites passed after 0.419 seconds."** (log `.build/vx1186-lf/drain.log`, local).
 
 ## 9. Held for her (the morning bundle — nothing here stops the run)
 
