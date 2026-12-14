@@ -1,0 +1,72 @@
+diff --git a/App/Variorum/Variorum/Surface/PaneSurface.swift b/App/Variorum/Variorum/Surface/PaneSurface.swift
+index 308b14ce2..a6d867abd 100644
+--- a/App/Variorum/Variorum/Surface/PaneSurface.swift
++++ b/App/Variorum/Variorum/Surface/PaneSurface.swift
+@@ -187,7 +187,8 @@ final class PanePublisher {
+     /// the heal calls it un-converged (the compare soak's own tolerance).
+     static let convergenceSlack: CGFloat = 3
+ 
+-    /// nil ⇒ the pane is gone; publishing stops.
++    /// nil ⇒ nothing to publish (the pane is gone, or has no width yet);
++    /// publishing stops.
+     private var measure: (() -> CGFloat?)?
+     private var renderedHeight: (() -> CGFloat?)?
+     /// 13c 1G (A47b): the FRAME LEVER. The heal's only remedy used to be a
+@@ -2027,6 +2028,22 @@ private struct PaneSurfaceRepresentable: NSViewRepresentable {
+             publisher = PanePublisher(
+                 measure: { [weak view] in
+                     guard let view else { return nil }
++                    // TK(macOS 27.0.1; pin: PaneFirstWidthTests.aPaneMadeAtAZeroFrameMeasuresEveryParagraphAsOneUnwrappedLine)
++                    // A pane is made at a zero frame, and measured there TextKit
++                    // lays each paragraph out as one unwrapped line (the
++                    // container is negative-wide), so a height measured before
++                    // the pane has width is no height at all.
++                    //
++                    // TK(macOS 27.0.1; pin: PaneFirstWidthTests.aStateWriteMadeInMakeNSViewIsNotAppliedToTheFirstLayout)
++                    // Publishing it would not place the pane either: a state
++                    // write made in `makeNSView` is not applied to the first
++                    // layout (the pane is first placed at the seed regardless),
++                    // and it lands inside SwiftUI's view update, a write
++                    // SwiftUI calls undefined. So nothing is published until
++                    // the width hook's first measure, and a heal turn that runs
++                    // after the width went to 0 stops here (nil is the
++                    // publisher's stop). `notes/plans/vx-1170/design-vx-788.md`
++                    guard view.bounds.width > 0 else { return nil }
+                     return max(PaneMeasurement.height(of: view), 24)
+                 },
+                 renderedHeight: { [weak view] in view?.bounds.height },
+@@ -2049,9 +2066,11 @@ private struct PaneSurfaceRepresentable: NSViewRepresentable {
+                     view?.notePublishedCanary(message)
+                     publishCanary(message)
+                 })
+-            // Batch 12 (her clipped-take report): the pane measures once at
+-            // install, BEFORE SwiftUI hands it real width — the width-gated
+-            // layout hook re-measures when real layout arrives.
++            // The pane is installed BEFORE SwiftUI hands it real width, so it
++            // publishes nothing here (the `measure` closure above); the
++            // width-gated layout hook measures when real layout arrives, and
++            // again at every later width — a pane measured only at install
++            // stood one line tall under its text.
+             view.onWidthChange = { [weak self] in self?.remeasure() }
+             // 13c 1F (A47): same-width layout passes re-check convergence,
+             // so a stale frame — in EITHER direction — self-heals on the
+@@ -2353,9 +2372,16 @@ private struct PaneSurfaceRepresentable: NSViewRepresentable {
+         func reconvergeIfDiverged(restoreRender: Bool) {
+             guard let view, publisher != nil else { return }
+             view.noteConvergenceCheck()
+-            let measured = max(PaneMeasurement.height(of: view), 24)
+-            if abs(view.bounds.height - measured) > PanePublisher.convergenceSlack {
+-                remeasure()
++            // A pane with no width has nothing to converge yet — a born-live
++            // pane fires this inside `makeNSView` — so only the measure and
++            // its publish wait for width (the `measure` closure in `install`
++            // says why); the check is still noted and the render restore
++            // still scheduled, which waits for a window itself.
++            if view.bounds.width > 0 {
++                let measured = max(PaneMeasurement.height(of: view), 24)
++                if abs(view.bounds.height - measured) > PanePublisher.convergenceSlack {
++                    remeasure()
++                }
+             }
+             if restoreRender { scheduleRenderRestore() }
+         }
