@@ -308,7 +308,7 @@ A pre-fix Debug app (unit 4's "where the walk can take both" — the before-numb
 
 ## THE RE-WALK (the F-W-3 cure) — A-1170-31's leg with its late paces, and MINOR-4's composition rep (`ladder.md` ROUND 3); one short claim, TERMINAL only
 
-**NOT DONE (first line, kept current):** READY — NOTHING WALKED YET (the GO is owed). Built nothing, by the brief: the product is the kept `vx1170-r3f-fix`. The brief's claim that the app code is unchanged since the product's build does NOT hold as worded (THE PRODUCT, below: the merge-in brought main's code to the tip; the product carries the branch's own pre-merge code, which is the plan's sequence). The hold writes no log line (item 4 reads the landing stories and warnings instead). Not in this walk: the Study voice; main's merged code; an input method's composition beyond the U.S. dead key; the ⌘V gap; her click in the gap.
+**NOT DONE (first line, kept current):** WALKED AND CLOSED (claim 12:24:24 → released 12:31:34; housekeeping done). **19 of 20 clean; the accented rep FAILED** — at +200 ms ⌥e e reached the field as "e", not "é" (3 of 3, both key forms), while the same keys composed "é" with the field already holding the keyboard (2 of 2) and at +400 ms (1 of 1). Not traced, not fixed (not mine). Not in this walk: the Study voice; main's merged code (the product is the branch's pre-merge code, THE PRODUCT below); an input method beyond the U.S. dead key; the ⌘V gap; her click in the gap. Reps 01–08's captures were overwritten under one name (a driver slip, said in THE RE-WALK — READ); their reads stand on the Accessibility lines.
 
 The brief is the orchestrator's RE-WALK RUNNER message (session vx-1170): the plan's A-1170-31 (THE RE-WALK's spec), A-1170-32/-33, ENVIRONMENT TRAPS whole; this record's PART A F-W-3 staging and the corrected staging rules (B1); `fw3-fix.md` §§7–9; `ladder-r3-fixes.md` §§3–7 and FOR THE ORCHESTRATOR item 6; `ladder.md` ROUNDS 3–4 (MINOR-4); `Tools/WalkKit/README.md`. Evidence classes as above: **MEASURED** · **TRACED** · **READING** · **PENDING**.
 
@@ -322,9 +322,9 @@ The brief is the orchestrator's RE-WALK RUNNER message (session vx-1170): the pl
 | V | The product verified (no build); the brief's code claim checked; the store's migration level checked | DONE — THE PRODUCT below (MEASURED) |
 | T | The re-walk's tools (read-only AX witness, the rep, its classification, the run driver), compiled and dry-run headless | DONE — THE TOOLS below |
 | P | THE PLAN (below); READY | DONE (this commit) |
-| W | The walk, at the GO | PENDING |
-| Z | Posture restored and read back from the radios; quit by identity; zero instances; release | PENDING |
-| H | Housekeeping: `DerivedData/vx1170-walk`, `vx1170-walk-main` and the worktree `~/dev/variorum-vx-1170-mainwalk` removed, no process using them | PENDING (after the walk, inside the GO's turn) |
+| W | The walk, at the GO | DONE — THE RE-WALK — READ below |
+| Z | Posture restored and read back from the radios; quit by identity; zero instances; release | DONE — released 12:31:34 |
+| H | Housekeeping: `DerivedData/vx1170-walk`, `vx1170-walk-main` and the worktree `~/dev/variorum-vx-1170-mainwalk` removed, no process using them | DONE — both folders deleted, the worktree removed (no process or open file named them) |
 
 ### THE PRODUCT (MEASURED)
 
@@ -374,3 +374,51 @@ PART A/B1's road on the landing note **"vx1170 landing walk"** (40 blocks, an al
 - `ax-fw3` (`probes/rw-ax-fw3.swift.txt`) — read-only: the app's focused element (role, the value's length, its selected range, the count of a word in it, and the text between the line break and a block's opening) and every `AXTextField` of its windows (frame, value, selected range, focused, the value's scalars); it never walks a text view's insides. `ax-fw3 --trust` read **"AX: true SCREEN: true"** on this host (MEASURED).
 - `fw3rw` (`probes/rw-fw3rw.zsh.txt`) — one rep as above, through PART B's `w-lib-b.zsh` (`WK_DD=vx1170-r3f-fix`); its classification `fw3class.zsh` (`probes/rw-fw3class.zsh.txt`) — dry-run headless on seven simulated witness readings: FIELD, QUERY, SPLIT, INTO-TAKE, LOST, the composed "é" as FIELD, and UNREAD, each as intended (MEASURED).
 - `fw3rwrun` (`probes/rw-fw3rwrun.zsh.txt`) — the reps in order, the idle-climb wait before each, the put-back after an into-take rep (`fw3fix`, `probes/rw-fw3fix.zsh.txt`, PART B's road unchanged) verified by Write's length; exit 6 = a person (STOP), 8 = the put-back unverified, 9 = a refused sequence.
+
+### THE RE-WALK — READ (dec11's GO; the claim line run verbatim, `vx-1170` claimed 12:24:24 for 18 min, released 12:31:34; the r3f product's Debug app, pid 97639, stderr `app-rw.log`; TERMINAL; every claim MEASURED unless marked)
+
+**19 of 20 clean. For her, in plain words:** every word typed right after ⌘F reached the find field, none went into the note and none was lost, but an accented letter typed in the first moment (⌥e then e) came out as a plain "e" instead of "é" (three times out of three), so the cure keeps what she types out of her note but still loses a dead-key accent typed at once after ⌘F.
+
+**B0 (12:24:28):** zero Variorum instances by both strict forms; her app absent; `.ips` 2; no Problem Reporter; load 1.51; `appearanceChoice` dark; the Debug defaults exported (`~/.variorum/vx1170-rewalk-defaults-pre.plist`, 1,408 keys). **L:** launched 12:24:35, no What's New sheet, "Sync off (dev store)", the Bookcase in Study. **P:** posture as found through Accessibility: Terminal=0 **Study=1**, **Dark=1**, "Takes open as" **Stack**, follow-the-scroll **0**; Terminal pressed, read back Terminal=1. **S:** the landing note opened in Takes (it remembered STACK, fans closed); margin grid set through the header's style menu, `expand all`; ⌘F "P35 —" — the find field at screen (520, 324), 301 × 18 (FINDY 324); ⏎, Esc, ⌘1 — Write's editor focused, its text **11,430 characters** (BASELEN), the caret at 9,460 inside P35 ("96w block · 2,207w in note"), nothing before "P35 —" (the separator U+000A); each of the 23 planned words, "é" and "´" counted **0** in Write's text.
+
+| Rep | Pace | Typed | Load | The find field at +2.3 s (AX) | Write after ⌘1 (AX) | Outcome |
+|---|---|---|---|---|---|---|
+| 01 | +200 | amber | 1.61 | "amber", focused, caret 5,0 | 11,430 · 0 · nothing before P35 | FIELD |
+| 02 | +400 | birch | 7.29 | "birch", focused, caret 5,0 | same | FIELD |
+| 03 | +200 | cobalt | 8.98 | "cobalt", focused, caret 6,0 | same | FIELD |
+| 04 | +400 | dune | 11.74 | "dune", focused, caret 4,0 | same | FIELD |
+| 05 | +200 | garnet | 15.36 | "garnet", focused, caret 6,0 | same | FIELD |
+| 06 | +400 | hazel | 15.61 | "hazel", focused, caret 5,0 | same | FIELD |
+| 07 | +200 | iris | 14.72 | "iris", focused, caret 4,0 | same | FIELD |
+| 08 | +400 | jasper | 13.24 | "jasper", focused, caret 6,0 | same | FIELD |
+| 09 | +200 | kelp | 9.89 | "kelp", focused, caret 4,0 | same | FIELD |
+| 10 | +400 | lilac | 9.33 | "lilac", focused, caret 5,0 | same | FIELD |
+| 11 | +200 | maple | 8.43 | "maple", focused, caret 5,0 | same | FIELD |
+| 12 | +400 | nectar | 7.59 | "nectar", focused, caret 6,0 | same | FIELD |
+| 13 | +200 | opal | 7.11 | "opal", focused, caret 4,0 | same | FIELD |
+| 14 | +400 | quartz | 7.19 | "quartz", focused, caret 6,0 | same | FIELD |
+| 15 | +200 | rust | 6.55 | "rust", focused, caret 4,0 | same | FIELD |
+| 16 | +400 | sage | 6.00 | "sage", focused, caret 4,0 | same | FIELD |
+| 17 | +600 | tundra | 5.70 | "tundra", focused, caret 6,0 | same | FIELD |
+| 18 | +800 | umber | 5.35 | "umber", focused, caret 5,0 | same | FIELD |
+| 19 | +1000 | velvet | 5.14 | "velvet", focused, caret 6,0 | same | FIELD |
+| **20** | **+200** | **⌥e e** (System Events `keystroke` form) | 5.20 | **"e" (U+0065)**, focused, caret 1,0 | same | **FAIL — the accent dropped** (the "e" reached the field; nothing in the note) |
+| 21 | control: +2500, ⌘F, 900 ms, then ⌥e e (`keystroke` form) | | 4.17 | "é" (U+00E9), caret 1,0 | same | the field composes when it already holds the keyboard |
+| 22 | control, the same, `key code 14` form (a real key's shape, no character override) | | 3.92 | "é" (U+00E9), caret 1,0 | same | composes |
+| **23** | **+200** | **⌥e e** (`key code` form) | 3.69 | **"e" (U+0065)**, caret 1,0 | same | **FAIL — the accent dropped** |
+| 24 | +400 | ⌥e e (`key code` form) | 3.40 | "é" (U+00E9), caret 1,0 | same | composes |
+| **25** | **+200** | **⌥e e** (`key code` form) — confirm | 3.31 | **"e" (U+0065)**, caret 1,0 | same | **FAIL — the accent dropped** |
+
+Every rep: Write's text 11,430 characters, the typed word counted 0, nothing before "P35 —", the bar's "2,207w in note" (OCR); the walk app frontmost and HID idle climbing at every seam (no STOP); no put-back needed. The field crops: `fields/rw-20-b.png` … `rw-25-b.png`, the four key-code reps stacked in `fields/rw-compose-stack.png` ("é · no matches" / "e · 1138 matches" / "é · no matches" / "e · 1138 matches").
+
+**The verdict, by the pre-written table:** the 16 staging reps and the 3 late reps PASS — 0 INTO-TAKE, 0 SPLIT, 0 LOST, every word in the field with its caret at the end (none landed by the query road; every field read was focused). Against the comparison lines: main put the word into her take 3 of 4 at +200 and 1 of 4 at +400 (B1 M1x); the branch before the cure split 1 of 8 (B1 C1); Study before the cure lost +600, +800 and +1000 (B2 R2) — here 0 of 19 anywhere but the field. **The composition rep FAILS (MINOR-4's claim falsified at +200 ms):** the field read "e", not "é", 3 of 3 at +200 (rep 20 in the `keystroke` form, 23 and 25 in the `key code` form), while the same keys composed "é" with the field already holding the keyboard (controls 21, 22: 2 of 2, so the synthetic keys can compose) and at +400 (rep 24: 1 of 1). Nothing was written into the note on any of them; the dead key's accent is what goes missing. Reps 21–25 were added inside the claim after rep 20's reading (the controls first, to rule out the synthetic keys; then the key-code form at both paces), not pre-planned.
+
+**What the walk does NOT show (READING, not traced):** which road delivered the "e". The field was focused with its caret after the "e" in every failing rep, which reads as the hand-over replaying the kept ⌥e and e into the field (the query road's composer is the pinned `UCKeyTranslate` table and would have composed "é"); at +400 the keys may have reached a field already holding the keyboard, with no hold at all. The hold writes no log line, so the walk cannot say whether the hold was engaged on any rep. That trace is the architect's.
+
+**The app's own lines (item 4; the hold writes none):** 943 timestamped log lines, **0 "Modifying state during view update"** over the whole claim. Every rep whose ⌘F came at +200 … +1000 ended its entry landing "DONE: her gesture" (⌘F arrived inside the landing on all 23 such reps); the two +2500 controls ended "DONE: settled at top=0.0 after 0 hops" (1,002 / 1,007 ms). Loads 1.5 → 15.6 (another effort's build beside reps 02–09) → 3.3 — recorded, no timing judged.
+
+**One driver slip, said plainly:** the run driver's idle-wait loop reused the rep's index variable, so reps 01–08 ran under ONE capture name (`rw-1`) and each overwrote the last; their reads above are the per-rep Accessibility and OUTCOME lines in `marks.log` (written before the next rep began), and rep 08's captures survive as `rw-08-*`. Fixed before rep 09 (`probes/rw-fw3rwrun.zsh.txt`); reps 09–25 each have their own captures.
+
+**Z (12:31):** Esc; Settings through Accessibility — "Takes open as" read **Margin grid** (the header's style menu had written the global choice at staging — B2's finding again) and was set back to **Stack**; the voice pressed back to Study; READ BACK FROM THE RADIOS: **Study=1, Terminal=0, Dark=1**, follow-the-scroll **0**, **Stack**; Settings closed; quit by identity (pid 97639 gone); zero instances by both strict forms; her app absent; `.ips` 2 → 2; no Problem Reporter; no restart or crash line in the app log (copied to main's `App/Variorum/DerivedData/vx1170-evidence/w-rewalk-app.log`). **The defaults diff** (pre against post): 1,408 → 1,408 keys, ADDED 0, REMOVED 0, CHANGED 5 (`IdleCommitSweepMark.Variorum-dev`, the landing note's `currentBlock.<id>` and `postMode.<id>`, `variorum.backup.log`, the calm-asks passphrase launch counter). The dev store: nothing written (Write's text byte-length unchanged through every rep); the `vx1323-` world never opened, searched or listed. **Released `vx-1170` 12:31:34.**
+
+**H (after the release):** no process and no open file named `DerivedData/vx1170-walk`, `vx1170-walk-main` or `~/dev/variorum-vx-1170-mainwalk` (`pgrep`, `lsof`); both product folders DELETED (2.1 GB each); `git worktree remove` on the mainwalk worktree (clean, detached at `0112928e0`) — removed. Left: `vx1170-r3f-fix` (the cure's product) and `vx1170-walk-nat` (not named by the brief).

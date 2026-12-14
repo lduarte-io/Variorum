@@ -5,8 +5,8 @@
 # (the length back to BASELEN, nothing before "P35 —"); unverified ⇒ exit 8. Any refused sequence ⇒ exit 9.
 B=${0:h}; source $B/w-lib-b.zsh
 idlewait() {
-  local last=-1 cur
-  for i in {1..40}; do
+  local last=-1 cur k
+  for k in {1..40}; do
     cur=$(ioreg -c IOHIDSystem | awk '/HIDIdleTime/ {print int($NF/1000000); exit}')
     if (( last >= 0 && cur < last )); then print "IDLE RESET ${last}->${cur} ms — a person"; wk_mark "IDLE RESET ${last}->${cur}"; return 6; fi
     (( cur >= 2200 )) && return 0

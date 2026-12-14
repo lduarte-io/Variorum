@@ -12,7 +12,12 @@
 # unfocused) · LOST (nowhere). FINDY (the find field's screen y, points) comes from the staging read.
 source ${0:h}/w-lib-b.zsh
 n=$1 p=$2 w=$3
-if [[ $w == compose ]]; then
+if [[ $w == composek ]]; then
+  typed='key code 14 using option down
+delay 0.03
+key code 14'
+  T=$'\u00e9'
+elif [[ $w == compose ]]; then
   typed='keystroke "e" using option down
 delay 0.03
 keystroke "e"'
@@ -23,7 +28,7 @@ fi
 pid=$(wk_pid); [[ -z $pid ]] && { print "NO WALK INSTANCE"; exit 9; }
 [[ -z $BASELEN || -z $FINDY ]] && { print "BASELEN and FINDY come from the staging read"; exit 9; }
 load=$(uptime | sed 's/.*load averages*: //' | cut -d' ' -f1)
-wk_seq K:'keystroke "2" using command down' W:$p K:'keystroke "f" using command down' W:0 K:"$typed" \
+wk_seq K:'keystroke "2" using command down' W:$p K:'keystroke "f" using command down' W:${POSTF:-0} K:"$typed" \
   W:1300 CAP:$n W:1000 CAP:$n-b || { print "SEQ A REFUSED rc=$?"; exit 9; }
 front=$(osascript -e 'tell application "System Events" to get unix id of first application process whose frontmost is true' 2>/dev/null)
 idle=$(ioreg -c IOHIDSystem | awk '/HIDIdleTime/ {print int($NF/1000000); exit}')
