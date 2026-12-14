@@ -28,24 +28,6 @@ import VariorumCore
 @MainActor
 @Suite("VX-350 — the 🔍 door opens the field below the controls", .serialized, .leftWindowsLetGo)
 struct VX350SearchToggleMountTests {
-    private nonisolated static func pumpRunLoop(_ seconds: TimeInterval) {
-        MainActor.assumeIsolated {
-            RunLoop.main.run(until: Date().addingTimeInterval(seconds))
-        }
-    }
-
-    private static func settle(_ window: NSWindow, _ hosting: NSView, _ seconds: TimeInterval = 0.5) async {
-        let deadline = Date().addingTimeInterval(seconds)
-        while Date() < deadline {
-            hosting.layoutSubtreeIfNeeded()
-            window.layoutIfNeeded()
-            window.displayIfNeeded()
-            pumpRunLoop(0.03)
-            await Task.yield()
-            try? await Task.sleep(for: .milliseconds(20))
-        }
-    }
-
     private static func prompt(_ tokens: VoiceTokens) -> CGFloat {
         let field = TextField(tokens.chromeLabel(LibraryCatalogView.searchPrompt), text: .constant(""))
             .textFieldStyle(.roundedBorder)
@@ -74,6 +56,7 @@ struct VX350SearchToggleMountTests {
                 _ = try session.operations.newBlock(in: note.id, text: "words of \(index)")
             }
             try session.operations.setThemeVoice(voice)
+            let settings = try await db.read { try Queries.themeSettings($0) }
             let theme = ThemeStore(session: session)
             let observing = Task { await theme.start() }
             defer { observing.cancel() }
@@ -100,7 +83,18 @@ struct VX350SearchToggleMountTests {
                 window.contentView = nil
                 window.close()
             }
-            await Self.settle(window, hosting, 1.2)
+            // Every wait below: the act's event, the catalog's reads landed,
+            // the theme landed, then the four frames the test reads and the
+            // model's facts held across one more forced draw.
+            let wait = LibraryCatalogEventWait(
+                window: window, hosting: hosting, model: model, theme: theme, settings: settings)
+            @MainActor func frames() -> [CGRect?] {
+                [LibraryPanelOracle.rootFrame, LibraryPanelOracle.controlsFrame,
+                 LibraryPanelOracle.searchFieldFrame, LibraryPanelOracle.searchToggleFrame]
+            }
+            // The mount's events: the catalog's first layout reported the
+            // four frames, the mount's own read landed, the theme emitted.
+            try await wait.settle("the mount", old: 1.2, until: { !frames().contains(nil) }, reads: { frames() })
             let prompt = Self.prompt(theme.tokens(for: .light))
 
             @MainActor func read() throws -> (root: CGRect, controls: CGRect, field: CGRect, toggle: CGRect) {
@@ -113,7 +107,7 @@ struct VX350SearchToggleMountTests {
             // it the way she would, so the walk starts from the closed door.
             if model.searchFieldOpened, model.query.isEmpty {
                 #expect(model.pressSearchToggle() == .close)
-                await Self.settle(window, hosting)
+                try await wait.settle("the press that closes the first open", old: 0.5, reads: { frames() })
             }
             let closed = try read()
             print("[VX-350 toggle] \(voice) · closed · controls \(closed.controls) · field \(closed.field) · toggle \(closed.toggle)")
@@ -123,7 +117,7 @@ struct VX350SearchToggleMountTests {
 
             // The press: the field opens on its own line below the controls.
             #expect(model.pressSearchToggle() == .openAndFocus)
-            await Self.settle(window, hosting)
+            try await wait.settle("the press that opens the field", old: 0.5, reads: { frames() })
             let open = try read()
             print("[VX-350 toggle] \(voice) · open · controls \(open.controls) · field \(open.field)")
             #expect(open.field.minX >= open.root.minX, "\(voice): the open field is shown (\(open.field))")
@@ -136,8 +130,8 @@ struct VX350SearchToggleMountTests {
             // Typing, a question cleared: the line count holds (her state, not the text).
             for question in ["pick", "pick from the listing", ""] {
                 model.query = question
-                await model.search()
-                await Self.settle(window, hosting)
+                await wait.search()
+                try await wait.settle("the question \"\(question)\"", old: 0.5, reads: { frames() })
                 let typed = try read()
                 #expect(abs(typed.controls.height - open.controls.height) < 0.5,
                         "\(voice): \"\(question)\" moved the line count (\(open.controls.height) → \(typed.controls.height))")
@@ -146,20 +140,21 @@ struct VX350SearchToggleMountTests {
 
             // A press while it holds a question: the caret back, nothing hidden.
             model.query = "pick"
-            await model.search()
+            await wait.search()
             #expect(model.pressSearchToggle() == .focus, "\(voice): a question is never hidden by a press")
-            await Self.settle(window, hosting)
+            try await wait.settle("the press that puts the caret back", old: 0.5, reads: { frames() })
             #expect(try read().field.minX >= closed.root.minX)
 
             // Empty and open: the press closes it — the row back to its lines.
             model.query = ""
-            await model.search()
+            await wait.search()
             #expect(model.pressSearchToggle() == .close)
-            await Self.settle(window, hosting)
+            try await wait.settle("the press that closes the empty field", old: 0.5, reads: { frames() })
             let reclosed = try read()
             #expect(reclosed.field.maxX < reclosed.root.minX, "\(voice): closed again, not shown")
             #expect(abs(reclosed.controls.height - closed.controls.height) < 0.5,
                     "\(voice): back to its lines (\(closed.controls.height) vs \(reclosed.controls.height))")
+            print(wait.summary("\(voice)"))
         }
         #endif
     }
