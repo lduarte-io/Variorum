@@ -207,3 +207,53 @@ reg=(${reg/#/-only-testing:VariorumTests/})
 **5. Order and length:** O1, F1, F2, F3 — ≈ 24 minutes of legs, ≈ 30 with the checks. **QUIET preferred** for O1, F1 and F3 (mounted pages, real pointer events in the book suites) and for F2 (a frame sampler).
 
 **6. After the window (no stage):** the throwaway worktree removed (`git worktree remove --force ~/dev/variorum-vx-1232-b4-old`; the OLD products kept until the re-walk is read); every leg's own line written into this record against its prediction.
+
+## MERGE-IN — `origin/main` (Wings) into this branch (the merge-in implementer; the plan's THE MERGE-IN PLAN)
+
+**Not done (said first):** the merged tree is NOT YET BUILT — the coordinator's STAGE QUIET held every build until LIFT; no hosted run (F3 and the merge-in legs — `CapabilityRegistryTests`, `ShellChromeTests`, `DragTypeDeclarationTests` — are the orchestrator's next window); no stage claim, no app launch. VX-1335 untouched (it needs the tag fold's resolver, not on main); the fold's F3 hunk in `BookSettingsSheet.lanesSection` untouched (the fold has not merged). `notes/KnownFlakes.md` needed nothing (Takes & Compare has not merged; Wings did not touch the file).
+
+### LIVE STATUS (merge-in)
+
+| # | Piece | State |
+|---|---|---|
+| M0 | Reading: CLAUDE.md and its canon; the plan's THE MERGE-IN PLAN, THE FENCE (A-1232-7's answered asks), ENVIRONMENT TRAPS, A-1232-16, A-1232-18, LIVE STATUS; this record whole (PART 2: the declared types and the pins) | DONE |
+| M1 | `git merge origin/main` — main at `cd9fb0cb1` (verified: `git log origin/main -1`); three conflicts resolved, both sides whole; ONE merge commit | DONE — `a18428467` (parents `3a2ed9b65`, `cd9fb0cb1`), pushed |
+| M2 | The hand-read: the plist's drag types, `Registry/Capability.swift`, `CapabilityRegistry.swift`, and each side's API use against the other's changes | DONE — no collision (below) |
+| M3 | The two "Home first" comments, corrected in place for the merged tree | DONE — `c7b267d89`, pushed |
+| M4 | This section | DONE (this commit) |
+| M5 | At LIFT: `build-for-testing` of the merged tree into `App/Variorum/DerivedData/vx1232-b4m`; compile fixes, each its own commit | WAITING FOR LIFT |
+
+### What conflicted and how each resolved
+
+Main brought 126 files (Wings, VX-1086). Five files changed on both sides since the merge base `6a5aeebcb`; three conflicted, all one shape — both efforts declared new drag types — and each resolution keeps both sides whole, ours first, then main's:
+
+- **`App/Variorum/VariorumInfo.plist`** — `UTExportedTypeDeclarations` keeps `io.lduarte.variorum.reorder-row` (batch 3, VX-1274/VX-1275), `io.lduarte.variorum.book-item` (phase B, fix 7) and `io.lduarte.variorum.wing-card` (Wings, VX-1088). `plutil -lint`: OK.
+- **`App/Variorum/VariorumTests/DragTypeDeclarationTests.swift`** — `tokens` keeps `ReorderRowToken`, `BookDragToken` and `WingCardDragToken`, each with its own side's comment.
+- **`App/Variorum/VariorumTests/CapabilityRegistryTests.swift`** — `theContextMenusRenderExactlyTheDeclaredContextDoors`' union keeps `BookSettingsSheet.contextMenuCapabilities` and `MintGatheringSheet.contextMenuCapabilities` (`[.moveLaneUp, .moveLaneDown]`) and `WingsPane.contextMenuCapabilities` (`[.reorderWing]`). Main's second hunk in the file (`WingsPane.surfaceCapabilities` in the surface union) merged clean.
+- **`Registry/Capability.swift`, `Registry/CapabilityRegistry.swift`** — merged clean (ours: comment lines on the lane acts; main's: five Settings ▸ Wings ids, `showAllWings`, the ⌘1–⌘9 comment).
+
+### The hand-read (on the merged tree)
+
+- **The plist's drag types:** seven identifiers, each declared ONCE, each `UTTypeConformsTo` exactly `public.data`; the sources' `UTType(exportedAs:)` name exactly the same seven, once each (`App/Variorum/Variorum` and `App/Variorum/Shared`); no `UTImportedTypeDeclarations` on either side. **Left for the run's final comment pass, not edited here:** the comment leading the declarations lists where the app's drags are used and now names Settings ▸ Wings (main's edit) but not this branch's two (the sheets' reorder lists, a book's own drags), and it still says `DragTypeDeclarationTests` "pins all three". Both are this branch's omissions, older than the merge, and the list never claimed to be exhaustive.
+- **The registry:** `CapabilityID` has 261 cases, all distinct; `CapabilityRegistry.all` declares 261 ids, each exactly once, and the two sets are equal — no case was dropped and none is declared twice. The lane acts (`renameLane` … `addLanesForTagFamily`) and main's six new ids (`reorderWing`, `setWingColor`, `setWingInAllWings`, `setWingInAllStarred`, `setStarredScope`, `showAllWings`) each appear once. **No two acts claim one door:** the gathering sheets render `moveLaneUp` / `moveLaneDown` (verbs `BookLanesCopy.moveUpVerb` / `moveDownVerb`, `.contextMenu`, book scope); Settings ▸ Wings renders `reorderWing` (verb "Move Wing", `.surface` + `.contextMenu`, app scope). Different ids, renderers and verbs; neither side added a shortcut label.
+- **Cross-side API use:** none of this branch's added lines call an API main changed (`WingsModel`'s init, `SearchScope`, `TagSwatchFace` / `TagColorDoor`, `StarTarget`, the search queries' `wingID` plumbing). Main's added lines call this branch's changed `TagsViewModel.message(_:)` (new `Features/Library/LibraryCatalogTagActs.swift`), `OpsRefusalCopy.message(for:)` and `OpsRefusalCopy.sentence(for:roads:)`; all three have the same signatures on the merged tree. One consequence, for the orchestrator: a non-operations failure in the Library's tag acts now reads the Mac's plain sentence through `OpsRefusalCopy.macPlainWords(for:)` (P-1232-B5-4, VX-1196), not "Operation failed: …". That matches VX-1196's intent, and no main test pins the old words (searched).
+- **Compile:** NOT CHECKED — no build before LIFT (M5).
+
+### The two comments (C) — before and after
+
+On the merged tree both doors list from `WingsModel.destinations(from:)`, which filters `WingsModel.rows`: her order through `WingOrder` (`Sources/VariorumCore/Domain/WingOrder.swift`), with Home first only until she places it. "Home first" was no longer true, so both comments now use the words Wings' own comments use (`WingsModel.rows`, `WingNumberKeys`, `QuickNoteView`, the ⌘1–⌘9 capability):
+
+- `App/Variorum/Variorum/Core/Views/BookRowMenu.swift` (`.moveToWing`):
+  - before: `// 13i-d U5b: the other wings from the book's OWN wing, Home first.`
+  - after: `// 13i-d U5b: the other wings from the book's OWN wing, in her order` / `// (\`WingOrder\` — Home first until she places it).`
+- `App/Variorum/Variorum/Features/BookView/BookSettingsSheet.swift` (`wingDestinations(for:wings:)`'s doc):
+  - before: `/// VX-829: the wings the row offers — every OTHER wing than the book's` / `/// own, Home first, and none at all while the door cannot act` / `/// (\`WingBookMoveDoor.drawn\`, the Bookcase row's one rule — P-2).`
+  - after: `/// VX-829: the wings the row offers — every OTHER wing than the book's` / `/// own, in her order (\`WingOrder\` — Home first until she places it), and` / `/// none at all while the door cannot act (\`WingBookMoveDoor.drawn\`, the` / `/// Bookcase row's one rule — P-2).`
+
+Only the false clause changed. `BookRowMenu`'s line keeps its `13i-d U5b` batch id, which CLAUDE.md's comment rule bars; it is named here for the final comment pass, not removed in a merge-in.
+
+### FOR THE ORCHESTRATOR (merge-in)
+
+1. **The re-run owed on the merged tree** (THE MERGE-IN PLAN): `CapabilityRegistryTests`, `ShellChromeTests` and `DragTypeDeclarationTests`, plus F3. `WingsPaneTests` names `WingCardDragToken` and `CapabilityRegistry.all`, and the context-menu union now includes `WingsPane`, so Wings' own pane suite is a natural extra.
+2. **Seen on main's ground, not touched (for dec11 / Wings):** other "Home first" sentences remain in MCP files — `Features/MCP/MCPGrantPicker.swift`, `MCPGrantSheet.swift`, `MCPDoor.swift`, `Sources/VariorumCore/Queries/MCPGrantPlaces.swift`, `Sources/VariorumMCP/MCPReadTools.swift`, `MCPToolCatalog.swift`. Where read (`MCPGrantPlaces.wingChoices`), the code does put Home first unconditionally, so "Home first" is still true there; but "then every live wing in switcher order" now names an order the switcher no longer uses, because the switcher places Home by her choice. Whether the grant lists should follow `WingOrder` is Wings' or her call.
+3. **For the final comment pass:** the plist's leading comment (above) and the `13i-d U5b` id on the corrected `BookRowMenu` line.
