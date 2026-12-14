@@ -156,6 +156,38 @@ struct MCPTakeToBlockServerTests {
         }
     }
 
+    // MARK: - Blank as stored
+
+    /// A take of only spaces or line breaks is blank on both forms: `take_id`
+    /// refuses it as her door refuses an empty take, through the one chain;
+    /// `block_id` skips it and counts it with the empty one. Nothing else moves.
+    @Test func aWhitespaceTakeIsBlankOnBothForms() async throws {
+        let h = try ServerHarness()
+        defer { h.tearDown() }
+        try await h.within {
+            let world = try fan(h)
+            try h.operations.autosave(world.takes[2], text: " \n\n ", charDelta: 0)
+            _ = try h.operations.newBlankVariant(world.block)
+            let connection = try await h.connect(as: "claude-code")
+            _ = try h.approve("claude-code", spec(.edit, .note, world.note.id))
+            let refused = try await call(connection, "take_to_block", ["take_id": .string(world.takes[2])])
+            #expect(refused.isError == true
+                    && text(refused) == "Refused: \(OperationError.emptyTakeCannotBecomeABlock(variantID: world.takes[2]))",
+                    "\(text(refused))")
+            #expect(try await blocks(h, world.note.id) == [world.block])
+            #expect(h.receipts.value.isEmpty && h.undoStack.depth == 0)
+            let landed = try await call(connection, "take_to_block", ["block_id": .string(world.block)])
+            #expect(landed.isError != true, "\(text(landed))")
+            let answer = try json(landed)
+            #expect(answer["skipped_blank_takes"] as? Int == 2, "the whitespace take counts with the empty one")
+            let made = try #require(answer["blocks"] as? [[String: Any]])
+            #expect(made.compactMap { $0["source_take_id"] as? String } == [world.takes[1]])
+            #expect(try await page(h, world.note.id) == ["One.", "Two."])
+            #expect(try await status(h, take: world.takes[2]) == "active")
+            await h.hangUp(connection)
+        }
+    }
+
     // MARK: - Refusals
 
     /// The form at the call door, before any decision; the operations' own

@@ -202,6 +202,23 @@ struct TakeToBlockBelowTests {
         }
     }
 
+    /// A take holding only spaces or line breaks is blank, and refuses exactly
+    /// as an empty take does — nothing written.
+    @Test(arguments: ["   ", "\n", " \n\n\t "])
+    func aTakeOfOnlySpacesOrLineBreaksRefusesAsAnEmptyOneDoes(blank: String) throws {
+        try withOperations { ops, db in
+            let world = try FanWorld(ops)
+            try ops.autosave(world.v3.id, text: blank, charDelta: 0)
+            let blocksBefore = try db.fetchInt("SELECT COUNT(*) FROM block")
+            #expect(throws: OperationError.emptyTakeCannotBecomeABlock(variantID: world.v3.id)) {
+                try ops.takeToBlockBelow(world.a.block.id, variantID: world.v3.id)
+            }
+            #expect(try blockOrder(db, world.post.id) == [world.a.block.id])
+            #expect(try db.fetchInt("SELECT COUNT(*) FROM block") == blocksBefore)
+            #expect(try status(db, world.v3.id) == "active")
+        }
+    }
+
     @Test func undoRestoresTheFanAndRedoLandsTheExactRowsAgain() throws {
         try withOperations { _, db in
             let stack = UndoStack()
@@ -321,6 +338,37 @@ struct TakesToBlocksTests {
                 try ops.takesToBlocks(lone.block.id)
             }
             #expect(try blockOrder(db, post.id) == [lone.block.id])
+        }
+    }
+
+    /// A take of only spaces or line breaks is skipped and counted with the
+    /// empty ones; it stays active in the fan.
+    @Test func takesOfOnlySpacesOrLineBreaksAreSkippedAndCountedWithTheEmptyOnes() throws {
+        try withOperations { ops, db in
+            let world = try FanWorld(ops)
+            try ops.autosave(world.v3.id, text: " \n\n ", charDelta: 0)
+            _ = try ops.newBlankVariant(world.a.block.id)
+            let result = try ops.takesToBlocks(world.a.block.id)
+            #expect(result.converted.map(\.sourceVariantID) == [world.v2.id])
+            #expect(result.skippedBlankTakes == 2)
+            #expect(try status(db, world.v3.id) == "active")
+            #expect(try renderedTexts(db, world.post.id) == ["One.", "Two."])
+        }
+    }
+
+    /// …and a fan whose other takes hold only whitespace has nothing to turn
+    /// into blocks: `noConvertibleTakes`, nothing minted.
+    @Test func aFanWhoseOtherTakesHoldOnlyWhitespaceRefuses() throws {
+        try withOperations { ops, db in
+            let post = try ops.createPost()
+            let lone = try ops.seedBlock(in: post.id, text: "Just me.")
+            let spaces = try ops.newBlankVariant(lone.block.id)
+            try ops.autosave(spaces.id, text: "  \n ", charDelta: 0)
+            #expect(throws: OperationError.noConvertibleTakes(blockID: lone.block.id)) {
+                try ops.takesToBlocks(lone.block.id)
+            }
+            #expect(try blockOrder(db, post.id) == [lone.block.id])
+            #expect(try status(db, spaces.id) == "active")
         }
     }
 
