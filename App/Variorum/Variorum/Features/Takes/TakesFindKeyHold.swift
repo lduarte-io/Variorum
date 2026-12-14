@@ -117,7 +117,7 @@ nonisolated enum TakesFindKeyHoldRule {
                 deadState = 0
                 waitingDeadKey = nil
             }
-            guard deadState != 0, let layout, let waiting = waitingDeadKey else { return }
+            guard let layout, let waiting = waitingDeadKey else { return }
             var none: UInt32 = 0
             if let accent = translate(waiting, layout: layout, deadState: &none, deadKeys: false),
                !accent.isEmpty {
@@ -130,15 +130,25 @@ nonisolated enum TakesFindKeyHoldRule {
                 if let pasted = stroke.pasted, !pasted.isEmpty { out.append(.text(pasted)) }
                 continue
             }
-            if let layout, deadState != 0 || stroke.characters.isEmpty {
-                if stroke.keyCode == deleteBackwardKeyCode, deadState != 0 {
+            if let layout, waitingDeadKey != nil || stroke.characters.isEmpty {
+                if stroke.keyCode == deleteBackwardKeyCode, waitingDeadKey != nil {
                     deadState = 0
                     waitingDeadKey = nil
                     continue
                 }
                 if let produced = translate(stroke, layout: layout, deadState: &deadState, deadKeys: true) {
-                    waitingDeadKey = deadState != 0 ? stroke : nil
-                    if !produced.isEmpty { out.append(typed(characters: produced, keyCode: stroke.keyCode)) }
+                    // TK(macOS 27.0.1; pin: TakesFindKeyHoldTests.aDeadKeyComposesWithTheKeyAfterItOffTheField)
+                    // `UCKeyTranslate` leaves the dead-key state non-zero after it
+                    // completes a composition (65536 on the U.S. layout), so an
+                    // accent is waiting only while the last translation produced
+                    // nothing; one that produced characters clears it.
+                    if produced.isEmpty {
+                        waitingDeadKey = stroke
+                    } else {
+                        deadState = 0
+                        waitingDeadKey = nil
+                        out.append(typed(characters: produced, keyCode: stroke.keyCode))
+                    }
                     continue
                 }
             }
@@ -249,10 +259,17 @@ final class TakesFindKeyHold {
 
     var isHolding: Bool { monitor != nil }
 
-    /// ⌘F: start holding (armed again while holding, the bound starts over).
+    /// A hold freed while it holds ends on its way out, so no monitor
+    /// outlives it.
+    isolated deinit {
+        end()
+    }
+
+    /// ⌘F: start holding (armed again while holding, the bound starts over) —
+    /// on the board's own window only: a board in no window has no keys to
+    /// hold, and a hold on another window would never hear its board go.
     func arm() {
-        guard let window = window ?? NSApp.keyWindow else { return }
-        if self.window == nil { self.window = window }
+        guard let window else { return }
         if !isHolding {
             monitor = NSEvent.addLocalMonitorForEvents(
                 matching: [.keyDown, .leftMouseDown, .rightMouseDown, .otherMouseDown]

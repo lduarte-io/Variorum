@@ -1,6 +1,6 @@
 # VX-1170 — the F-W-3 fix: the find bar holds the keys typed after ⌘F and hands them to its field (VX-1293)
 
-**NOT DONE (first line, kept current):** A-1170-33 IN PROGRESS — the new mid-hold-release pin committed; the two fixes (A both ways, B's clear), the fresh FIX/REV rebuild and the short window's plan next. Nothing hosted since the window of section 7; the RE-WALK not run (not mine); nothing written to QUESTIONS, the plan file or canon.
+**NOT DONE (first line, kept current):** A-1170-33 IN PROGRESS — the new pin and the two fixes committed, FIX rebuilt fresh; REV and the short window's plan next. Nothing hosted since the window of section 7; the RE-WALK not run (not mine); nothing written to QUESTIONS, the plan file or canon.
 
 The brief is the orchestrator's F-W-3 FIX IMPLEMENTER message; the design is `notes/plans/vx-1170-takes-compare-follow-ups.md` A-1170-31 WHOLE (round 3's four checks bind the build), with A-1170-17/-18/-19, P-1170-6, S-1…S-5 and ENVIRONMENT TRAPS; the trace is `notes/plans/vx-1170/fw3-trace.md`. Evidence classes on every claim: **MEASURED** (a named run or log) · **TRACED** (code read by me) · **READING** (not yet shown) · **PENDING** (a window owes it).
 
@@ -16,7 +16,7 @@ The brief is the orchestrator's F-W-3 FIX IMPLEMENTER message; the design is `no
 | 5 | The WINDOW PLAN; READY | DONE — READY (first form); re-opened by A-1170-32 |
 | 6 | A-1170-32 — ⌘V joins the hold: pins, fix, FIX and REV rebuilt fresh, the plan's counts | DONE — READY again (section 6); the window plan (section 5) carries the new counts |
 | 7 | The window | RUN AND READ (section 7) — FIX red by two findings in the hold's own code; RULED A-1170-33 (fix both, as proposed) |
-| 8 | A-1170-33 — the two fixes, FIX/REV rebuilt fresh, the short window's plan | IN PROGRESS — the new pin committed (section 8) |
+| 8 | A-1170-33 — the two fixes, FIX/REV rebuilt fresh, the short window's plan | IN PROGRESS — pin and fixes committed, FIX rebuilt fresh (section 8); REV next |
 
 ## 1 — THE READING LINK (A-1170-31's first act)
 
@@ -192,3 +192,7 @@ Zero instances by both strict forms at every leg's start and end; `.ips` 2 at th
 ## 8 — A-1170-33: THE TWO FIXES (ruled as proposed; inside A-1170-31's design, no product choice)
 
 **The new pin, first (committed before the fixes; compiled into a FRESH `vx1170-fw3-fix` — the old FIX, REV and window folders deleted first — TEST BUILD SUCCEEDED, the lockfile unmoved, one warning the compiler's own suggestion answers: `weak var` → `weak let`, taken):** `aHoldFreedWhileItHoldsLeavesNoMonitor()` (`TakesFindKeyHoldTests`, a bare window): arm a hold on the window, drop the last reference while it holds, one turn; premises — it held before it went, nothing else kept it alive; the claim — `monitorsInstalled` is back where it was. Predicted RED on today's FIX in BOTH hosts (nothing ends a hold on its way out: the count stays one up); on REV red by its premise (the inert hold never holds).
+
+**The fixes (TRACED; `TakesFindKeyHold.swift` only; incremental into the fresh `vx1170-fw3-fix`, "xcodebuild exit: 0", TEST BUILD SUCCEEDED, no diagnostic in any `TakesFind*` file, the lockfile unmoved — MEASURED):**
+- **A, both ways.** (a) `arm()` holds only on the board's OWN window (`guard let window`) — the `NSApp.keyWindow` fallback is gone, so a model with no mounted board arms nothing (the three never-mounted board tests now arm nothing in either host). (b) `isolated deinit { end() }` — a hold freed while it holds ends on its way out: monitor removed, watchers removed, bound cancelled, the count down (precedent: `BlockTOCView`, `CompareBoardView` use `isolated deinit`). The kept keys go to `landInQuery`, which is a no-op when the owner is already gone — on the app's own roads the board leaving and the window closing end the hold first, landing them in the session's query.
+- **B, the three-line clear.** In `typed(_:layout:)` an accent is waiting only while the last translation produced nothing (`waitingDeadKey`); a translation that produced characters clears the state and the waiting key. The entry test, the ⌫ take-back and the end-of-line flush all read `waitingDeadKey`, never "state ≠ 0". `TK(macOS 27.0.1; pin: TakesFindKeyHoldTests.aDeadKeyComposesWithTheKeyAfterItOffTheField)` on the measured fact (65536 after a composition; `probes/fw3-deadstate-probe.swift.txt`). A limit, named: two dead keys in a row off the field (⌥e ⌥u) — the first accent lands as the second key's output and the second is not kept waiting; never at human pace in the gap, and the field path composes them in the field.
