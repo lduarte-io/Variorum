@@ -1196,30 +1196,9 @@ struct MobileNoRedirectSweepTests {
                     "sweep root missing: \(root.lastPathComponent)")
             let walk = try #require(FileManager.default.enumerator(
                 at: root, includingPropertiesForKeys: nil))
-            for case let url as URL in walk where url.pathExtension == "swift" {
-                guard !url.path.contains("/Spike/") else { continue }
-                walked += 1
-                let source = try String(contentsOf: url, encoding: .utf8)
-                for literal in Self.stringLiteralContents(of: source)
-                where literal.contains(Self.forbidden) {
-                    if let hit = exempt.firstIndex(where: {
-                        $0.file == url.lastPathComponent && $0.literal == literal
-                    }) {
-                        exemptHits[hit] += 1
-                        continue
-                    }
-                    // …and the prefix exemption is CAPPED AT ONE occurrence
-                    // (round-1 MINOR 2): a future sentence naming the Mac
-                    // added INSIDE the exempted literal still trips the sweep.
-                    if let hit = exemptPrefixes.firstIndex(where: {
-                        $0.file == url.lastPathComponent && literal.hasPrefix($0.prefix)
-                    }), literal.ranges(of: Self.forbidden).count == 1 {
-                        prefixHits[hit] += 1
-                        continue
-                    }
-                    offenders.append("\(url.lastPathComponent): \"\(literal)\"")
-                }
-            }
+            try Self.scan(
+                walk, exempt: exempt, exemptPrefixes: exemptPrefixes, oneByOne: MobileSourceScans.oneByOne,
+                walked: &walked, offenders: &offenders, exemptHits: &exemptHits, prefixHits: &prefixHits)
         }
         #expect(walked > 40, "the walk must actually reach the shipped mobile sources")
         #expect(offenders.isEmpty,
@@ -1237,6 +1216,46 @@ struct MobileNoRedirectSweepTests {
         #expect(exempt.allSatisfy { !$0.why.isEmpty }, "every exemption says why the phone never renders it")
     }
 
+    /// The sweep of one root's walk, added to the running tallies: the Swift
+    /// files read (`Spike/` left out), the literals that name the Mac and
+    /// are not exempt, and the literals each exemption covered. `oneByOne`
+    /// takes the old road (`MobileSourceScans`).
+    static func scan(
+        _ walk: FileManager.DirectoryEnumerator,
+        exempt: [(file: String, literal: String, why: String)],
+        exemptPrefixes: [(file: String, prefix: String)],
+        oneByOne: Bool,
+        walked: inout Int, offenders: inout [String], exemptHits: inout [Int], prefixHits: inout [Int]
+    ) throws {
+        // Made once a sweep: every read of the computed `forbidden` makes a
+        // new `Regex`, which compiles its program again at its first match.
+        let forbiddenOnce = Self.forbidden
+        for case let url as URL in walk where url.pathExtension == "swift" {
+            guard !url.path.contains("/Spike/") else { continue }
+            walked += 1
+            let source = try String(contentsOf: url, encoding: .utf8)
+            for literal in Self.stringLiteralContents(of: source, oneByOne: oneByOne)
+            where literal.contains(oneByOne ? Self.forbidden : forbiddenOnce) {
+                if let hit = exempt.firstIndex(where: {
+                    $0.file == url.lastPathComponent && $0.literal == literal
+                }) {
+                    exemptHits[hit] += 1
+                    continue
+                }
+                // …and the prefix exemption is CAPPED AT ONE occurrence
+                // (round-1 MINOR 2): a future sentence naming the Mac
+                // added INSIDE the exempted literal still trips the sweep.
+                if let hit = exemptPrefixes.firstIndex(where: {
+                    $0.file == url.lastPathComponent && literal.hasPrefix($0.prefix)
+                }), literal.ranges(of: oneByOne ? Self.forbidden : forbiddenOnce).count == 1 {
+                    prefixHits[hit] += 1
+                    continue
+                }
+                offenders.append("\(url.lastPathComponent): \"\(literal)\"")
+            }
+        }
+    }
+
     /// Extracts string-literal CONTENTS from Swift source — single-line
     /// `"…"` and multi-line `"""…"""` — ignoring `//` and `/* */`
     /// comments (which narrate the Mac legitimately). KNOWN LIMIT
@@ -1247,6 +1266,90 @@ struct MobileNoRedirectSweepTests {
     /// for a copy sweep; a reviewer hitting this note should re-grep
     /// interpolation bodies by hand if the pattern spreads.
     static func stringLiteralContents(of source: String) -> [String] {
+        stringLiteralContents(of: source, oneByOne: MobileSourceScans.oneByOne)
+    }
+
+    /// The same literals by either road: over the UTF-8 bytes wherever every
+    /// Character is one scalar (`MobileSourceScans.bytesReadAsCharacters`),
+    /// else — and always under `oneByOne` — a Character at a time.
+    static func stringLiteralContents(of source: String, oneByOne: Bool) -> [String] {
+        guard !oneByOne, MobileSourceScans.bytesReadAsCharacters(source) else {
+            return stringLiteralContentsCharacterByCharacter(of: source)
+        }
+        return stringLiteralContentsOverBytes(of: source)
+    }
+
+    /// The reader stepping over the UTF-8 bytes: the Character machine below,
+    /// branch for branch, each test made on the byte that is that Character;
+    /// a literal's contents are its runs of bytes between escapes, each
+    /// escape keeping the byte after its backslash. Its answer is the
+    /// Character machine's only where every Character is one scalar
+    /// (`stringLiteralContents(of:oneByOne:)` checks).
+    static func stringLiteralContentsOverBytes(of source: String) -> [String] {
+        var source = source
+        return source.withUTF8(Self.literalsOverBytes)
+    }
+
+    /// `stringLiteralContentsOverBytes`' machine.
+    private static func literalsOverBytes(_ bytes: UnsafeBufferPointer<UInt8>) -> [String] {
+        guard let base = bytes.baseAddress else { return [] }
+        let n = bytes.count
+        let quote: UInt8 = 0x22, slash: UInt8 = 0x2F, star: UInt8 = 0x2A
+        let backslash: UInt8 = 0x5C, newline: UInt8 = 0x0A
+        enum State { case code, lineComment, blockComment, string, multiline }
+        var state = State.code
+        var blockDepth = 0
+        var literals: [String] = []
+        var current = ""
+        var runFrom = 0  // the first byte of the literal's run being kept
+        var i = 0
+        while i < n {
+            let c = base[i]
+            switch state {
+            case .code:
+                if c == quote, i + 2 < n, base[i + 1] == quote, base[i + 2] == quote {
+                    state = .multiline; current = ""; i += 3; runFrom = i
+                } else if c == slash, i + 1 < n, base[i + 1] == slash { state = .lineComment; i += 2 }
+                else if c == slash, i + 1 < n, base[i + 1] == star { state = .blockComment; blockDepth = 1; i += 2 }
+                else if c == quote { state = .string; current = ""; i += 1; runFrom = i }
+                else { i += 1 }
+            case .lineComment:
+                if c == newline { state = .code }
+                i += 1
+            case .blockComment:
+                if c == slash, i + 1 < n, base[i + 1] == star { blockDepth += 1; i += 2 }
+                else if c == star, i + 1 < n, base[i + 1] == slash {
+                    blockDepth -= 1; i += 2; if blockDepth == 0 { state = .code }
+                } else { i += 1 }
+            case .string:
+                if c == backslash, i + 1 < n {
+                    current += String(decoding: UnsafeBufferPointer(start: base + runFrom, count: i - runFrom),
+                                      as: UTF8.self)
+                    runFrom = i + 1; i += 2
+                } else if c == quote {
+                    current += String(decoding: UnsafeBufferPointer(start: base + runFrom, count: i - runFrom),
+                                      as: UTF8.self)
+                    literals.append(current); state = .code; i += 1
+                } else if c == newline { state = .code; i += 1 }  // unterminated — bail
+                else { i += 1 }
+            case .multiline:
+                if c == quote, i + 2 < n, base[i + 1] == quote, base[i + 2] == quote {
+                    current += String(decoding: UnsafeBufferPointer(start: base + runFrom, count: i - runFrom),
+                                      as: UTF8.self)
+                    literals.append(current); state = .code; i += 3
+                } else if c == backslash, i + 1 < n {
+                    current += String(decoding: UnsafeBufferPointer(start: base + runFrom, count: i - runFrom),
+                                      as: UTF8.self)
+                    runFrom = i + 1; i += 2
+                } else { i += 1 }
+            }
+        }
+        return literals
+    }
+
+    /// The reader a Character at a time — the old road, and the road for a
+    /// file holding a Character of more than one scalar.
+    static func stringLiteralContentsCharacterByCharacter(of source: String) -> [String] {
         var literals: [String] = []
         var current = ""
         let chars = Array(source)
