@@ -152,7 +152,7 @@ struct SeededStoreTemplateTests {
         let db = try AppDatabase.inMemory()
         let start = Date(timeIntervalSince1970: 1_782_950_400)
         let tick = LockIsolated(0)
-        try await withDependencies {
+        await withDependencies {
             $0.database = db
             $0.uuid = .incrementing
             $0.date = DateGenerator {

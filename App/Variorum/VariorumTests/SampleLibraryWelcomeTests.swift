@@ -42,6 +42,15 @@ private func withWelcomeLibraryWorld<T>(
     try await SeededStoreTemplate.withWelcomeLibraryWorld(body)
 }
 
+@MainActor
+private func poll(_ condition: @MainActor () -> Bool, turns: Int = 600) async {
+    for _ in 0..<turns {
+        if condition() { return }
+        await Task.yield()
+        try? await Task.sleep(for: .milliseconds(5))
+    }
+}
+
 /// A launch's seeds over `books`, run for real (`SeededStoreTemplate.launchSeeds`).
 @MainActor
 @discardableResult

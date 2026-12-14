@@ -90,7 +90,7 @@ enum SeededStoreTemplate {
     /// Runs `seed` against `db` as the serving says. `db` must be the store the calling world
     /// created and has handed to nothing else yet, and `seed` the recipe's own seed road.
     @MainActor
-    static func seed<T: Sendable & Equatable>(
+    static func seed<T: Sendable>(
         _ recipe: String, store db: AppDatabase, _ seed: @MainActor () async throws -> T
     ) async throws -> T {
         var serving = Self.serving
@@ -123,7 +123,7 @@ enum SeededStoreTemplate {
     // MARK: - The capture
 
     @MainActor
-    private static func capture<T: Sendable & Equatable>(
+    private static func capture<T: Sendable>(
         _ recipe: String, store db: AppDatabase, _ seed: @MainActor () async throws -> T
     ) async throws -> T {
         let before = try StoreImage.of(db)
@@ -176,7 +176,7 @@ enum SeededStoreTemplate {
     // MARK: - The copy
 
     @MainActor
-    private static func copy<T: Sendable & Equatable>(
+    private static func copy<T: Sendable>(
         _ recipe: String, _ template: Template, into db: AppDatabase, shortBy: Draw?
     ) throws -> T {
         let now = try StoreImage.of(db)
