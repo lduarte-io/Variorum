@@ -1,0 +1,28 @@
+#!/bin/zsh
+# usage: u4-build.zsh <tag> — build-for-testing this worktree as it stands (whatever sits in the ignored
+# scratchpad included) into ~/dev/variorum-vx-1170/App/Variorum/DerivedData/vx1170-u4-<tag>
+tag=$1
+T=$HOME/dev/variorum-vx-1170
+D=$T/App/Variorum/DerivedData/vx1170-u4-$tag
+mkdir -p $D
+{
+  print "START $(date '+%F %T') tag=$tag head=$(git -C $T rev-parse --short HEAD)"
+  uptime
+  print "porcelain: [$(git -C $T status --porcelain | tr '\n' ';')]"
+  print "diff vs HEAD: [$(git -C $T diff --stat HEAD | tr '\n' ';')]"
+  print "scratchpad: [$(ls $T/App/Variorum/VariorumTests/scratchpad/ 2>/dev/null | tr '\n' ' ')] $(for f in $T/App/Variorum/VariorumTests/scratchpad/*.swift(N); do shasum -a 256 $f | cut -c1-12; done | tr '\n' ' ')"
+  print "other builds: $(pgrep -fl 'xcodebuild' | cut -c1-140 | tr '\n' ';')"
+} > $D/build.meta 2>&1
+cd $T/App/Variorum
+/usr/bin/xcodebuild build-for-testing -scheme Variorum -destination 'platform=macOS' -configuration Debug \
+  -derivedDataPath $D -disableAutomaticPackageResolution > $D/build.log 2>&1
+rc=$?
+{
+  print "xcodebuild exit: $rc"
+  print "guard in Variorum (heightsPublishedWithoutWidth symbol): $(LC_ALL=C grep -a -c heightsPublishedWithoutWidth $D/Build/Products/Debug/Variorum.app/Contents/MacOS/Variorum.debug.dylib 2>/dev/null)"
+  print "natural probe in VariorumTests: $(LC_ALL=C grep -a -c 'VX788N|' $D/Build/Products/Debug/Variorum.app/Contents/PlugIns/VariorumTests.xctest/Contents/MacOS/VariorumTests 2>/dev/null)"
+  print "porcelain after: [$(git -C $T status --porcelain | tr '\n' ';')]"
+  print "END $(date '+%F %T')"; uptime
+  du -sh $D | cut -f1
+} >> $D/build.meta 2>&1
+print $rc > $D/build.done
