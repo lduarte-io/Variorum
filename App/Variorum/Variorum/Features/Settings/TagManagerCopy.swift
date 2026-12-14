@@ -136,6 +136,57 @@ nonisolated enum TagManagerCopy {
     /// the press — nothing was written.
     static let nothingLeftToDelete =
         "None of those tags are unused any more \u{2014} nothing was deleted."
+
+    // MARK: - What a tag's delete did beside the tag (the pane's line)
+
+    /// **The receipt of one tag's delete**, in the pane's own message line,
+    /// from the operation's answer (`Operations.TagDeletion.removed`) — what
+    /// the act actually did, never what the confirm listed, so a lane that was
+    /// edited or a gathering put back between the confirm and the press is
+    /// not named. Nil when the act removed nothing beside the tags that a face
+    /// shows (a stored group-by is cleared without a word; a book that stops
+    /// collecting is named by the confirm and never written): the pane then
+    /// says nothing, as for any delete of a tag alone. `subtreeCount` is how
+    /// many tags under it the act took.
+    static func deleteReceipt(name: String, subtreeCount: Int, removed: Queries.TagDeletionPlan) -> String? {
+        let gatherings = TagDeletion.distinct(removed.gatheringsToTrash)
+        let books = TagDeletion.distinct(removed.taggingListEntries.map(\.reading))
+        let lanes = removed.lanes.count
+        guard lanes > 0 || !gatherings.isEmpty || !books.isEmpty else { return nil }
+
+        var deleted = ["\u{201C}\(name)\u{201D}"]
+        if subtreeCount > 0 {
+            deleted.append("its \(subtreeCount) \(subtreeCount == 1 ? "sub-tag" : "sub-tags")")
+        }
+        if lanes > 0 { deleted.append(lanes == 1 ? "a lane" : "\(lanes) lanes") }
+        var sentences = ["Deleted " + Self.joined(deleted) + "."]
+        let trash = " in the \(RecoveryCopy.trashSection)."
+        switch gatherings.count {
+        case 0: break
+        case 1: sentences.append("The gathering \(TagDeletion.named(gatherings[0])) is" + trash)
+        case 2:
+            sentences.append("The gatherings \(TagDeletion.named(gatherings[0])) and "
+                + "\(TagDeletion.named(gatherings[1])) are" + trash)
+        default: sentences.append("\(gatherings.count) gatherings are" + trash)
+        }
+        let pronoun = TagDeletion.pronoun(subtreeCount)
+        switch books.count {
+        case 0: break
+        case 1, 2:
+            sentences.append("New notes in "
+                + TagDeletion.twoByName(books.map(TagDeletion.named), joiner: "or") { "\($0) more" }
+                + " are no longer tagged with \(pronoun).")
+        default: sentences.append("New notes in \(books.count) books are no longer tagged with \(pronoun).")
+        }
+        sentences.append("\u{2325}\u{2318}Z puts it all back.")
+        return sentences.joined(separator: " ")
+    }
+
+    /// Every item, the last after "and": "a", "a and b", "a, b and c".
+    private static func joined(_ items: [String]) -> String {
+        guard items.count > 1 else { return items.first ?? "" }
+        return items.dropLast().joined(separator: ", ") + " and " + items[items.count - 1]
+    }
 }
 
 /// **VX-840 — the sheet's LINKED BOXES** (the fork's ruling Q-E3 (i)): every

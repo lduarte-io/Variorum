@@ -272,6 +272,77 @@ struct TagDeletionWordsTests {
         #expect(Self.short(plans[2], subtreeCount: 2).contains("stops tagging new notes with them."))
     }
 
+    // MARK: - The Mac pane's receipt: what the act did (TagManagerCopy.deleteReceipt)
+
+    private static func receipt(_ removed: Plan, subtreeCount: Int = 0) -> String? {
+        TagManagerCopy.deleteReceipt(name: "walk", subtreeCount: subtreeCount, removed: removed)
+    }
+
+    private static let undoHint = " \u{2325}\u{2318}Z puts it all back."
+
+    /// Nothing a face shows went beside the tags: no line (the pane says
+    /// nothing, as for any delete of a tag alone). A cleared group-by and a
+    /// book that stops collecting are not things the act removed.
+    @Test func theReceiptSaysNothingWhenOnlyTheTagWent() {
+        #expect(Self.receipt(.empty) == nil)
+        #expect(Self.receipt(Plan(groupBys: [Self.entry(Self.book("notebook"))])) == nil)
+        #expect(Self.receipt(Plan(stoppingBooks: [Self.book("walk book")])) == nil)
+    }
+
+    @Test func theReceiptCountsTheLanes() {
+        let week = Self.gathering("week")
+        #expect(Self.receipt(Plan(lanes: [Self.lane("walk", in: week)]))
+                == "Deleted \u{201C}walk\u{201D} and a lane." + Self.undoHint)
+        #expect(Self.receipt(Plan(lanes: [Self.lane("a", in: week), Self.lane("b", in: week, index: 1)]))
+                == "Deleted \u{201C}walk\u{201D} and 2 lanes." + Self.undoHint)
+        #expect(Self.receipt(Plan(lanes: [Self.lane("walk", in: week)]), subtreeCount: 2)
+                == "Deleted \u{201C}walk\u{201D}, its 2 sub-tags and a lane." + Self.undoHint)
+    }
+
+    @Test func theReceiptSaysWhereTheGatheringsAre() {
+        let walks = Self.gathering("walks"), hikes = Self.gathering("hikes")
+        #expect(Self.receipt(Plan(gatheringsToTrash: [walks]))
+                == "Deleted \u{201C}walk\u{201D}. The gathering \u{201C}walks\u{201D} is in the Trash." + Self.undoHint)
+        #expect(Self.receipt(Plan(gatheringsToTrash: [walks, hikes]))
+                == "Deleted \u{201C}walk\u{201D}. The gatherings \u{201C}walks\u{201D} and \u{201C}hikes\u{201D} are in "
+                + "the Trash." + Self.undoHint)
+        #expect(Self.receipt(Plan(gatheringsToTrash: [walks, hikes, Self.gathering("runs")]))
+                == "Deleted \u{201C}walk\u{201D}. 3 gatherings are in the Trash." + Self.undoHint)
+        #expect(Self.receipt(Plan(gatheringsToTrash: [Self.gathering("walks", archived: true)]))
+                == "Deleted \u{201C}walk\u{201D}. The gathering \u{201C}walks\u{201D} (archived) is in the Trash."
+                + Self.undoHint)
+    }
+
+    @Test func theReceiptSaysWhichBooksStopTaggingNewNotes() {
+        let notebook = Self.book("notebook"), journal = Self.book("journal")
+        #expect(Self.receipt(Plan(taggingListEntries: [Self.entry(notebook)]))
+                == "Deleted \u{201C}walk\u{201D}. New notes in \u{201C}notebook\u{201D} are no longer tagged with it."
+                + Self.undoHint)
+        #expect(Self.receipt(Plan(taggingListEntries: [Self.entry(notebook), Self.entry(journal)]))
+                == "Deleted \u{201C}walk\u{201D}. New notes in \u{201C}notebook\u{201D} or \u{201C}journal\u{201D} are "
+                + "no longer tagged with it." + Self.undoHint)
+        #expect(Self.receipt(Plan(taggingListEntries: [Self.entry(notebook), Self.entry(journal),
+                                                       Self.entry(Self.book("trips"))]))
+                == "Deleted \u{201C}walk\u{201D}. New notes in 3 books are no longer tagged with it." + Self.undoHint)
+        #expect(Self.receipt(Plan(taggingListEntries: [Self.entry(notebook), Self.entry(notebook, tag: "fast")]),
+                             subtreeCount: 1)
+                == "Deleted \u{201C}walk\u{201D} and its 1 sub-tag. New notes in \u{201C}notebook\u{201D} are no "
+                + "longer tagged with them." + Self.undoHint)
+    }
+
+    @Test func theReceiptSaysEveryKindItDidInOrder() {
+        let walkBook = Self.book("walk book")
+        let removed = Plan(
+            gatheringsToTrash: [Self.gathering("walks")],
+            lanes: [Self.lane("walk", in: Self.gathering("outdoors"), index: 1)],
+            taggingListEntries: [Self.entry(Self.book("notebook"))],
+            groupBys: [Self.entry(Self.book("notebook"))],
+            stoppingBooks: [walkBook])
+        #expect(Self.receipt(removed, subtreeCount: 1)
+                == "Deleted \u{201C}walk\u{201D}, its 1 sub-tag and a lane. The gathering \u{201C}walks\u{201D} is in "
+                + "the Trash. New notes in \u{201C}notebook\u{201D} are no longer tagged with them." + Self.undoHint)
+    }
+
     // MARK: - The road back, and no platform
 
     /// The road back is built from the delete's own undo entry, so the door

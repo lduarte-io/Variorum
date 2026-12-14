@@ -11,7 +11,8 @@
 //  plan as read; the plan shown is the plan passed (what died after the ask
 //  stays); an ask that is never confirmed writes nothing; a tag gone since
 //  its row drew presents nothing and says why; a tag nothing names reads and
-//  deletes as today; one ⌥⌘Z puts all of it back.
+//  deletes as today; one ⌥⌘Z puts all of it back; and what the pane says
+//  afterwards is what the act did, from its own answer.
 //
 //  RED ON OLD: the model had no ask (`deleteAsk(for:)`, `delete(_:)` are new)
 //  and its delete passed no plan, so nothing beside the tags was written. The
@@ -247,6 +248,57 @@ struct TagDeleteDoorTests {
             #expect(done.tagIDs == [idle.id] && done.removed == .empty)
             #expect(try await db.read { try Queries.allTags($0) }.isEmpty)
             #expect(session.undoStack.topLabel == Operations.deleteTagUndoLabel)
+        }
+    }
+
+    /// **What the pane says afterwards** comes from the act's own answer:
+    /// what it removed beside the tags, with the road back.
+    @Test func thePaneSaysWhatTheActDid() async throws {
+        try await withDoorWorld { session, _ in
+            let w = try TagDoorWorld.make(session.operations)
+            let model = TagsViewModel(session: session)
+            let ask = try #require(await model.deleteAsk(for: w.walk.id))
+            let done = await model.delete(ask)
+            #expect(TagManagerPane.deleteLine(ask, done: done) == .receipt(
+                "Deleted \u{201C}walk\u{201D}, its 1 sub-tag and a lane. The gathering \u{201C}walks\u{201D} is in "
+                + "the Trash. New notes in \u{201C}notebook\u{201D} are no longer tagged with them. "
+                + "\u{2325}\u{2318}Z puts it all back."))
+            #expect(TagManagerPane.deleteLine(ask, done: nil) == nil, "a refused act: the model's line speaks")
+        }
+    }
+
+    /// **Where the act did less than the confirm listed, the line says what
+    /// was done.** Between the confirm and the press she sends the gathering
+    /// to the Trash herself and takes the tag off the book's list by hand:
+    /// the act removes only the lane, and the line names only the lane.
+    @Test func thePaneNeverSaysWhatTheConfirmListedButTheActDidNotDo() async throws {
+        try await withDoorWorld { session, _ in
+            let ops = session.operations
+            let w = try TagDoorWorld.make(ops)
+            let model = TagsViewModel(session: session)
+            let ask = try #require(await model.deleteAsk(for: w.walk.id))
+            #expect(ask.plan.gatheringsToTrash.count == 1 && ask.plan.taggingListEntries.count == 1, "premise")
+
+            _ = try ops.deleteReading(w.walks.id)
+            try ops.setReadingOutflow(w.notebook.id, tagIDs: [w.garden.id])
+
+            let done = try #require(await model.delete(ask))
+            #expect(done.removed.gatheringsToTrash.isEmpty && done.removed.taggingListEntries.isEmpty)
+            #expect(done.removed.lanes.count == 1)
+            #expect(TagManagerPane.deleteLine(ask, done: done) == .receipt(
+                "Deleted \u{201C}walk\u{201D}, its 1 sub-tag and a lane. \u{2325}\u{2318}Z puts it all back."))
+        }
+    }
+
+    /// A tag nothing names: the pane says nothing after its delete, as today.
+    @Test func aDeleteOfTheTagAloneSaysNothing() async throws {
+        try await withDoorWorld { session, _ in
+            let idle = try session.operations.createTag(name: "idle")
+            let model = TagsViewModel(session: session)
+            let ask = try #require(await model.deleteAsk(for: idle.id))
+            let done = await model.delete(ask)
+            #expect(done != nil)
+            #expect(TagManagerPane.deleteLine(ask, done: done) == nil)
         }
     }
 
