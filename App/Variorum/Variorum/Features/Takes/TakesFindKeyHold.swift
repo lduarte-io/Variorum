@@ -440,17 +440,17 @@ final class TakesFindKeyHold {
         return field
     }
 
-    /// The bound ran out. If the main thread stalled past it before the
-    /// update that carries the bar's request for its field out — the bar up,
-    /// no click (a click ends the hold), the request not yet carried out —
-    /// landing the keys in the query now would put them in the field before
-    /// it takes the keyboard, and the field selects its words as it takes
-    /// it: her next key would replace them. So the hold holds on once more: the update
-    /// that carries the request out lets the field's report hand the keys
-    /// over as on every road, and the re-check comes one bound later — the
-    /// same road's length again — landing them in the query if the field has
-    /// still not taken the keyboard. A stall past that too lands them, and
-    /// the field's late focus selects them (P-1170-6).
+    /// The bound ran out. If the main thread stalled past it before the update
+    /// that carries the bar's request for its field out — the bar up, no click (a
+    /// click ends the hold), the request not yet carried out — landing the keys
+    /// in the query now would put them in the field before it takes the keyboard,
+    /// and the field selects its words as it takes it: her next key would replace
+    /// them. So the hold holds on once more: the update that carries the request
+    /// out lets the field's report hand the keys over as on every road, and the
+    /// re-check comes one bound later — the same road's length again — landing
+    /// them in the query if the field has still not taken the keyboard. A stall
+    /// past that too lands them, and the field's late focus selects them
+    /// (P-1170-6).
     private func boundRanOut() {
         guard isHolding else { return }
         boundsRanOut += 1
