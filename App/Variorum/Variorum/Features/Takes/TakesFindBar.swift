@@ -36,11 +36,17 @@ struct TakesFindBar: View {
                 .padding(.vertical, 2)
                 .overlay(RoundedRectangle(cornerRadius: 4).stroke(tokens.line, lineWidth: 1))
                 .frame(maxWidth: 300)
+                // TK(macOS 27.0.1; pin: TakesFindBoardTests.aKeptShiftReturnStepsBack — pins the consequence; the fact is the probe notes/plans/vx-1170/probes/currentevent-probe.swift.txt)
                 // ⏎ steps forward, ⇧⏎ back — the Write bar's keys. The field
                 // KEEPS the keyboard, so ⏎ keeps stepping (decision 1).
-                // The ⇧ is read off the EVENT that fired this submit (the
-                // Return keyDown, `NSApp.currentEvent`) — its flags carry
-                // what was pressed WITH the key, so a quick ⇧-tap, a key
+                // The ⇧ is read off the EVENT that fired this submit — for a
+                // kept key the hold is sending again, that event
+                // (`replaying`); otherwise the Return keyDown,
+                // `NSApp.currentEvent`. A key sent again through
+                // `NSApp.sendEvent` (or a window's `sendEvent`) is never made
+                // the current event, which stays the last one taken from the
+                // queue, so the hold's event is read first. The event's flags
+                // carry what was pressed WITH the key, so a quick ⇧-tap, a key
                 // repeat or a macro cannot lose the release race. The class
                 // property reads the LIVE session state and loses it: under
                 // a transient synthetic ⇧⏎ it read no shift and the step
@@ -51,12 +57,6 @@ struct TakesFindBar: View {
                 // field in one burst — kept after ⌘F and sent to it together
                 // (`TakesFindKeyHold`), or a queue of real keys — reach ⏎ or
                 // Esc before any update of this bar has run its `onChange`.
-                // TK(macOS 27.0.1; pin: none — the probe notes/plans/vx-1170/probes/currentevent-probe.swift.txt)
-                // A key sent again through `NSApp.sendEvent` (or a window's
-                // `sendEvent`) is never made `NSApp.currentEvent`, which stays
-                // the last event taken from the queue; so a kept ⇧⏎ sent to
-                // the field carries its ⇧ in the event the hold says it is
-                // sending (`replaying`), read before the current event.
                 .onSubmit {
                     find.setQuery(text)
                     let flags = find.keyHold.replaying?.modifierFlags
