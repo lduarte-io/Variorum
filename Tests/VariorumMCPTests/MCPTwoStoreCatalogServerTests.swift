@@ -105,6 +105,12 @@ struct CatalogWorld: Sendable {
     var interleavedChapter = ""
     var trashedHomeBook = "", trashedPrivateBook = "", trashedAtticBook = "", trashedJournal = ""
     var deadHiddenChapter = ""
+    // VX-1327: Studio's deleted walk (and live garden) under a book collecting
+    // walk or garden, a book collecting walk alone and a gathering laned on
+    // both — every store — and (A only) a Studio tag only a hidden Private
+    // book's rule names, deleted, and the hidden wing's live tag.
+    var deadWalk = "", studioGarden = "", walkBook = "", goneBook = "", walkLanes = ""
+    var hiddenDeadTag = "", atticTopic = ""
 }
 
 /// One call of the walk.
@@ -306,6 +312,22 @@ struct MCPTwoStoreCatalogServerTests {
         let readPart = try ops.createSection(in: w.interleaved, name: "Read part")
         try ops.deleteSection(readPart.id)
         w.interleavedChapter = readPart.id
+        // VX-1327: the deleted tag's world — minted last.
+        let walk = try ops.createTag(name: "walk", wingID: studio.id).id
+        let garden = try ops.createTag(name: "garden", wingID: studio.id).id
+        w.deadWalk = walk
+        w.studioGarden = garden
+        w.walkBook = try ops.createReading(
+            name: "Walk book", kind: .book, querySpec: try RuleGrammar.encode(.or([.tag(walk), .tag(garden)])),
+            wingId: studio.id).id
+        w.goneBook = try ops.createReading(
+            name: "Gone book", kind: .book, querySpec: try RuleGrammar.encode(.tag(walk)), wingId: studio.id).id
+        let walkLanes = try ops.createReading(
+            name: "Walk lanes", kind: .gathering, querySpec: try RuleGrammar.encode(.or([.tag(garden), .tag(walk)])),
+            wingId: studio.id)
+        try ops.setGatheringLanes(walkLanes.id, lanes: [.init(rule: .tag(walk)), .init(name: "Beds", rule: .tag(garden))])
+        w.walkLanes = walkLanes.id
+        try ops.deleteTag(walk)
         return w
     }
 
@@ -514,6 +536,16 @@ struct MCPTwoStoreCatalogServerTests {
             let deadChapter = try ops.createSection(in: w.secretBoard, name: "Deleted hidden chapter")
             try ops.deleteSection(deadChapter.id)
             w.deadHiddenChapter = deadChapter.id
+            // VX-1327: a Studio tag only a hidden Private book's rule names,
+            // then deleted — a deleted tag's id no readable rule holds — and the
+            // hidden wing's live tag.
+            let hike = try ops.createTag(name: "hike", wingID: w.studio)
+            let hikes = try ops.createReading(
+                name: "Hidden hikes", kind: .book, querySpec: try RuleGrammar.encode(.tag(hike.id)), wingId: w.studio)
+            _ = try ops.setBookPrivate(hikes.id, true)
+            try ops.deleteTag(hike.id)
+            w.hiddenDeadTag = hike.id
+            w.atticTopic = atticTopic.id
         }
     }
 
@@ -712,5 +744,6 @@ extension CatalogWorld {
         trashedHomeBook = a.trashedHomeBook; trashedPrivateBook = a.trashedPrivateBook
         trashedAtticBook = a.trashedAtticBook; trashedJournal = a.trashedJournal
         deadHiddenChapter = a.deadHiddenChapter
+        hiddenDeadTag = a.hiddenDeadTag; atticTopic = a.atticTopic
     }
 }
