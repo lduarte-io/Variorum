@@ -705,7 +705,8 @@ final class TakesStructureController {
             }
             model.choreography.parkFocus(onVariant: result.variant.id)
             // 18i: a receipt — VX-321: naming the road back in THIS host's words.
-            model.setReceipt(TakeStructureCopy.movedNote(model.archivedRoad))
+            model.setReceipt(TakeStructureCopy.movedNote(model.archivedRoad),
+                             whileStanding: [result.block.id])
         } catch {
             model.setRefusal(TakesViewModel.message(for: error))
         }
@@ -738,7 +739,8 @@ final class TakesStructureController {
             }
             // 18i: a receipt (it counts what the operation did)
             model.setReceipt(TakeStructureCopy.convertedNote(
-                blocks: result.converted.count, skippedBlanks: result.skippedBlankTakes))
+                blocks: result.converted.count, skippedBlanks: result.skippedBlankTakes),
+                whileStanding: Set(result.converted.map(\.block.id)))
         } catch {
             model.setRefusal(TakesViewModel.message(for: error))
         }

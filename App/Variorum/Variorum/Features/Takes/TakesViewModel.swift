@@ -206,6 +206,15 @@ final class TakesViewModel {
     /// every view and every pin observes exactly what it observed before.
     var status: TrayViewModel.Status? { statusSlot }
 
+    /// The blocks a take↔block receipt says now stand (the move's one, the
+    /// conversion's run): the receipt is true only while one of them is on
+    /// the page, so once a projection has shown one, a projection without any
+    /// of them clears it (`adopt`) — her ⌥⌘Z, or the blocks leaving by any
+    /// other road. Armed only after they have stood, so a projection read
+    /// before the act (an echo of the page as it was) never clears it early.
+    @ObservationIgnored private var receiptBlockIDs: Set<String> = []
+    @ObservationIgnored private var receiptBlocksStood = false
+
     /// The forwarder, so every shipped pin and every reader rides unmodified
     /// (the 3C parity pattern — a hoist moves an address, not behaviour).
     var statusMessage: String? { status?.text }
@@ -563,6 +572,15 @@ final class TakesViewModel {
         // showing's first projection reads the session's, from the last one).
         let heldBefore = openBlocksHoldingTakes(atFirstProjection: firstProjection)
         projection = new
+        // A take↔block receipt is true only while a block it names stands.
+        if !receiptBlockIDs.isEmpty {
+            let stands = new.slots.contains { receiptBlockIDs.contains($0.blockID) }
+            if stands {
+                receiptBlocksStood = true
+            } else if receiptBlocksStood {
+                clearStatus()
+            }
+        }
         // THE CONVERGENCE HALF of the buffer-authoritative discipline
         // (review round 2, MAJOR): adoption only runs clean or at settle
         // (the observation loop defers while dirty), so any buffer with NO
@@ -2590,6 +2608,16 @@ final class TakesViewModel {
     /// `clearStatus()` below, because "set a receipt to nothing" was never
     /// what that call meant.)*
     func setReceipt(_ message: String) {
+        receiptBlockIDs = []
+        receiptBlocksStood = false
+        statusSlot = .receipt(message)
+    }
+
+    /// A receipt that stays true only while one of `blockIDs` stands (the
+    /// take↔block doors' — `receiptBlockIDs`).
+    func setReceipt(_ message: String, whileStanding blockIDs: Set<String>) {
+        receiptBlockIDs = blockIDs
+        receiptBlocksStood = false
         statusSlot = .receipt(message)
     }
 
@@ -2597,12 +2625,16 @@ final class TakesViewModel {
     /// was told no says so in a refusal's voice — which is the whole point of
     /// deciding the class where the message is produced.
     func setRefusal(_ message: String) {
+        receiptBlockIDs = []
+        receiptBlocksStood = false
         statusSlot = .refusal(message)
     }
 
     /// **Clear the line before an act** — exactly as the pre-move bodies did,
     /// and said out loud rather than spelled `clearStatus()`.
     func clearStatus() {
+        receiptBlockIDs = []
+        receiptBlocksStood = false
         statusSlot = nil
     }
 
