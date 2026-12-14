@@ -1,0 +1,18 @@
+#!/bin/zsh
+# w-frames.zsh <name> — every frame of <name>.mov (passthrough: one per screen change) with its time; OCR of the
+# content area (right of the sidebar) per frame: the header's "style:" words, whether the empty-state face
+# ("Nothing here yet") or the "new block" door shows, and how many text lines the frame holds.
+WS=$HOME/dev/variorum-vx-1170/.walkshots-vx1170-screens; n=$1
+rm -rf $WS/$n; mkdir -p $WS/$n
+ffmpeg -loglevel error -i $WS/$n.mov -fps_mode passthrough $WS/$n/f%04d.png
+ffprobe -v error -select_streams v:0 -show_entries frame=pts_time -of csv=p=0 $WS/$n.mov | tr -d ',' > $WS/$n/pts.txt
+i=0
+for f in $WS/$n/f*.png(n); do
+  i=$((i+1)); t=$(sed -n "${i}p" $WS/$n/pts.txt)
+  o=$($WS/bin/w-ocr $f --rect 520,0,2020,1680)
+  st=$(print -r -- $o | awk -F'\t' '{print $4}' | grep -i -o "style: [a-z ]*" | head -1)
+  ne=$(print -r -- $o | grep -c -i "nothing here")
+  nb=$(print -r -- $o | grep -c -i "new block")
+  nl=$(print -r -- $o | grep -c .)
+  print "$(printf '%02d' $i) t=$t lines=$nl style=[$st] nothingHere=$ne newBlock=$nb"
+done
