@@ -1,0 +1,584 @@
+# VX-1170 unit 6 — Move Take into a block: blank takes, and what ⌥⌘Z leaves (VX-1194 · VX-650 · VX-651)
+
+**NOT DONE — the reading phase only.** Nothing is built, compiled or run: the coordinator holds every compile, and the worktree is shared with unit 5's runner until the orchestrator says "WORKTREE YOURS". Every pin and every product change below is a DRAFT in this file, not in the tree. Every red/green claim is PENDING (a prediction). VX-650's question is ready for the architect (piece 2, RETURN); the copy sentence of piece 1 rides with it.
+
+## LIVE STATUS
+
+| # | Piece | State |
+|---|---|---|
+| 0 | Preflight read (CLAUDE.md + loaded canon; the plan whole; OperationContracts IN FULL; MCPSpec IN FULL; SessionResiliencyProtocol; VX-1166 ledger row 13 + BATCH 2 RECORD; VX-601 C-walk findings and dispositions; VX-770's VX-739 trace; the code below) | DONE (this commit) |
+| 1 | VX-1194 — whitespace is blank: the trace, the rule's one home, the pins and the change drafted | DRAFTED (this file) — apply at "WORKTREE YOURS" + "COMPILES FREE"; fence question F-U6-1 and copy question C-U6-1 open |
+| 2 | VX-650 — the trace from code, the state-transition pin drafted, the RETURN question | TRACED from code; the pin DRAFTED, unrun (MEASURED pending); **RETURN Q-U6-650 waits on the architect** — nothing in `Queries/Trash.swift` is written before the answer (A-1170-5) |
+| 3 | VX-651 — the trace; the pins drafted; the panel receipt nit drafted | TRACED from code: the sighting's bar is WRITE's, and its mechanism is VX-739's, fixed on main since the sighting — PREDICTED HOLLOW on today's tree (the Write pin green on the tip, red on the VX-739 revert). The nit's fix and pin DRAFTED |
+| 4 | Apply, headless loops, products, ONE window plan, walk rows | NOT STARTED — the order is under "THE SWEEP WHEN THE HOLDS LIFT"; the walk rows are drafted below |
+
+Holds in force at this commit: no compile of any kind; commit only this record and probe text under `notes/plans/vx-1170/probes/`, added by path; no git act on shared state.
+
+## Premise check — the brief against the code (TRACED unless marked)
+
+1. **VX-651's bar is Write's, not the Takes board's.** The words "in note" exist only in Write's commit bar (`Features/Editor/CommitBar.swift`, `"\(…)w in note"`, from `EditorViewModel.postWordCount`); the Takes bar says "w note" (`TakesBottomBar.wordCounts(for:)`, from `TakesViewModel.postWordCount`). The sighting (`notes/plans/fixes/vx-601-run-takes-editor-quick-fixes.md`, THE WALK RECORD — batch C, F-CW-3) reads "the **Write bar** read '6w block · 12w in note'". So the cache that lagged is `EditorSurfaceLedger` (`Shared/EditorBrain/EditorProjectionEngine.swift`), not `TakesViewModel`'s.
+2. **The deficit was a NEIGHBOUR's whole count, not the moved block's.** The walk's note was 6 + 15 + 6 = 27 words; after the panel's ⌥⌘Z the bar read 12 (27 − 15), and after the next Write move 25 against 40 (40 − 15) — both short by the MIDDLE block's 15 words ("We walked the long bank…"), which no act touched; the moved take held 13. The ticket's title ("short by the moved block's words") and the batch C disposition ("exactly the moved block's count") misread the walk's own numbers. READING from the record's numbers; the pin measures it.
+3. **That shape is VX-739's mechanism, and VX-739 was fixed after the sighting.** VX-739 (`notes/plans/fixes/vx-770-takes-compare-window.md`, "B · VX-739 — THE TRACE"): AppKit moves the caret and posts the selection change INSIDE a programmatic storage write; `updateCaretContext` then resolves the caret against the tiling of the text BEFORE the write and stores a neighbour's live count over a misaligned range; `EditorSurfaceLedger.adopt` keeps a cached count while the neighbour's text is unchanged, so the wrong count rides every later adopt. The fix (`2b2606aa7`, 2026-11-04 — after the 2026-10-28 sighting): the live arm never writes while `suppressEditProcessing` is up. The undo's road here is `renderFull` → `setSurfaceContent` (raises `suppressEditProcessing`; "replacing the storage wholesale parks the insertion point at the document's END", `EditorSurfaceController.renderFull`'s own comment), so on pre-VX-739 code the caret parked at the new text's end (141 UTF-16 units for the 27-word note) resolved against the OLD four-block tiling onto the middle block's entry and counted a range that runs past the new text — 0 words, if `viewText` answers "" past the end (READING; not read) — leaving 6 + 0 + 6 = 12, the sighting's number exactly. **Prediction: the Write pin is GREEN on today's tip and RED on the VX-739 revert** — VX-651 then closes as fixed by VX-739, with this unit's pin as its regression guard (HOLLOW for this unit's own fix).
+4. **`Queries.isTrashRow` has no block form** (`Queries/Trash.swift`: note and book only — the wire's restore tools). A block's "is it a Trash row" is the block arm of `Queries.trash(_:now:kinds:…)`, which the Trash listing, its search (`trashSearch`), the empty-block sweep (`emptyTrashBlocks` — "the candidate set is EXACTLY the Trash's own block rows"), and Empty Trash (`RecoveryActs`) all read. The pins read that arm.
+5. **No shared "blank" rule exists today.** "Blank as stored" is spelled inline three times: `edit_take`'s whole-form parse (`Sources/VariorumMCP/MCPWriteTools+Edit.swift`, `StoredText.stripped(text).trimmingCharacters(in: .whitespacesAndNewlines).isEmpty`), its replace form inside the act (`Operations+MCPEdits.swift`, `wouldEmptyTake`), and the span move's remainder (`MCPWriteTools+Passages.swift`, `passageSpan`). The two take↔block operations test `workingText.isEmpty` (`Operations+TakeStructure.swift`). Sharing the rule needs ONE named predicate both modules import — VariorumCore's `Domain/StoredText` (F-U6-1).
+6. **Her doors never pre-judge blankness.** The Mac's two doors (`TakesStructureController.moveTakeIntoBlockBelow` / `turnTakesIntoBlocks`, Write's `EditorSurfaceController`) and the phone's (`MobileTakesBrowser`) flush and let the operation decide; the phone's enablement hint is `cards().count > 1` with "the op still owns the verdict". So the operation change reaches every door and the wire (`takeToBlockForClient` / `takesToBlocksForClient` call the two operations) with no door edit.
+
+## PIECE 1 — VX-1194: whitespace counts as blank (her ruling)
+
+**Mechanism (TRACED).** `takeToBlockBelow` refuses only `take.workingText.isEmpty`; `takesToBlocks` converts every other active take with `!$0.workingText.isEmpty`. A take of "   " or "\n" passes both tests: the first mints a block of whitespace, the second mints one and does not count it in `skippedBlankTakes`. The wire inherits both through `takeToBlockForClient` / `takesToBlocksForClient`.
+
+**The rule's one home (F-U6-1 — a fence question for the orchestrator).** `StoredText.isBlank(_:)` in `Sources/VariorumCore/Domain/StoredText.swift` (the type already owns "as it would be stored"), used by the two operations AND pointed at by the three existing inline spellings, so there is one definition. That touches four files beyond the fence's named ones: `Domain/StoredText.swift` (new function), `Operations+MCPEdits.swift` (one line inside `editTakeUnderInsurance`, not `take_to_block`'s body), `Sources/VariorumMCP/MCPWriteTools+Edit.swift` and `MCPWriteTools+Passages.swift` (one line each). Each is behaviour-identical (the replace-form and remainder texts are stored text, which holds no U+0000, so `stripped` is the identity there; the parse already strips). None is another effort's file. **Default as drafted: all four** (the brief's "one rule … never a second definition"); the narrower alternative is the predicate plus the two operations only, leaving the three inline spellings as they are (a second and third definition stay).
+
+**Draft — `Domain/StoredText.swift`, inside `enum StoredText` after `nullCount(_ text: String?)`:**
+
+```swift
+    /// **Blank as stored**: nothing but spaces and line breaks once every
+    /// U+0000 is removed. The one rule for "this text holds no words" — the
+    /// take `edit_take` would leave blank, a span move's remainder, a take
+    /// that cannot become a block. Pure; ∝ the text.
+    public static func isBlank(_ text: String) -> Bool {
+        stripped(text).trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+    }
+```
+
+**Draft — `Operations+TakeStructure.swift`:**
+
+```swift
+// takeToBlockBelow, the guard (today `guard !take.workingText.isEmpty else {`):
+                guard !StoredText.isBlank(take.workingText) else {
+                    throw OperationError.emptyTakeCannotBecomeABlock(variantID: variantID)
+                }
+// takesToBlocks (today `others.filter { !$0.workingText.isEmpty }`):
+                let convertible = others.filter { !StoredText.isBlank($0.workingText) }
+```
+
+Doc comments corrected in place: `takeToBlockBelow`'s "it must carry TEXT: a blank take has nothing to become" → "it must carry TEXT: a blank take — empty, or only spaces and line breaks (`StoredText.isBlank`) — has nothing to become"; `takesToBlocks`' "Blank takes are SKIPPED, counted, and reported" → "Blank takes — empty, or only spaces and line breaks — are SKIPPED, counted, and reported". `OperationError.emptyTakeCannotBecomeABlock`'s and `noConvertibleTakes`' docs already say "blank" / "a fan of blanks" and stay.
+
+**Draft — the three pointers (F-U6-1's default):**
+
+```swift
+// MCPWriteTools+Edit.swift, edit_take's whole form (the comment's last paragraph
+// "VX-774: blank AS IT WOULD BE STORED — … (`wouldEmptyTake`)." becomes the line below):
+            // Blank as it would be stored (`StoredText.isBlank`; VX-774) — refused
+            // here exactly as the replace form's result is (`wouldEmptyTake`).
+            guard !StoredText.isBlank(text) else {
+                throw ArgumentFailure(message: Self.editTakeBlankRefusal)
+            }
+// Operations+MCPEdits.swift, editTakeUnderInsurance's replace form:
+                    guard !StoredText.isBlank(text) else {
+                        throw MCPTakeReplacementRefusal.wouldEmptyTake
+                    }
+// MCPWriteTools+Passages.swift, passageSpan:
+            guard !StoredText.isBlank(remainder) else {
+                throw ArgumentFailure(message: spanMoveBlankWords)
+            }
+```
+
+**Draft pins — core, `Tests/VariorumCoreTests/TakeStructureTests.swift`** (RED on the pre-fix operations: the first mints a block where it must throw; the second counts 1 where it must count 2; the third converts where it must throw):
+
+```swift
+// in TakeToBlockBelowTests:
+    /// Her ruling: a take holding only spaces or line breaks is blank, and
+    /// refuses exactly as an empty take does — nothing written.
+    @Test(arguments: ["   ", "\n", " \n\n\t "])
+    func aTakeOfOnlySpacesOrLineBreaksRefusesAsAnEmptyOneDoes(blank: String) throws {
+        try withOperations { ops, db in
+            let world = try FanWorld(ops)
+            try ops.autosave(world.v3.id, text: blank, charDelta: 0)
+            let blocksBefore = try db.fetchInt("SELECT COUNT(*) FROM block")
+            #expect(throws: OperationError.emptyTakeCannotBecomeABlock(variantID: world.v3.id)) {
+                try ops.takeToBlockBelow(world.a.block.id, variantID: world.v3.id)
+            }
+            #expect(try blockOrder(db, world.post.id) == [world.a.block.id])
+            #expect(try db.fetchInt("SELECT COUNT(*) FROM block") == blocksBefore)
+            #expect(try status(db, world.v3.id) == "active")
+        }
+    }
+
+// in TakesToBlocksTests:
+    /// Her ruling: a take of only spaces or line breaks is skipped and counted
+    /// with the empty ones; it stays active in the fan.
+    @Test func takesOfOnlySpacesOrLineBreaksAreSkippedAndCountedWithTheEmptyOnes() throws {
+        try withOperations { ops, db in
+            let world = try FanWorld(ops)
+            try ops.autosave(world.v3.id, text: " \n\n ", charDelta: 0)
+            _ = try ops.newBlankVariant(world.a.block.id)
+            let result = try ops.takesToBlocks(world.a.block.id)
+            #expect(result.converted.map(\.sourceVariantID) == [world.v2.id])
+            #expect(result.skippedBlankTakes == 2)
+            #expect(try status(db, world.v3.id) == "active")
+            #expect(try renderedTexts(db, world.post.id) == ["One.", "Two."])
+        }
+    }
+
+    /// …and a fan whose other takes hold only whitespace has nothing to turn
+    /// into blocks: `noConvertibleTakes`, nothing minted.
+    @Test func aFanWhoseOtherTakesHoldOnlyWhitespaceRefuses() throws {
+        try withOperations { ops, db in
+            let post = try ops.createPost()
+            let lone = try ops.seedBlock(in: post.id, text: "Just me.")
+            let spaces = try ops.newBlankVariant(lone.block.id)
+            try ops.autosave(spaces.id, text: "  \n ", charDelta: 0)
+            #expect(throws: OperationError.noConvertibleTakes(blockID: lone.block.id)) {
+                try ops.takesToBlocks(lone.block.id)
+            }
+            #expect(try blockOrder(db, post.id) == [lone.block.id])
+            #expect(try status(db, spaces.id) == "active")
+        }
+    }
+```
+
+**Draft pin — the wire, `Tests/VariorumMCPTests/MCPTakeToBlockServerTests.swift`** (RED on the pre-fix operations: `take_id` lands instead of refusing; `skipped_blank_takes` reads 1):
+
+```swift
+    // MARK: - Blank as stored
+
+    /// A take of only spaces or line breaks is blank on both forms: `take_id`
+    /// refuses it as her door refuses an empty take, through the one chain;
+    /// `block_id` skips it and counts it with the empty one. Nothing else moves.
+    @Test func aWhitespaceTakeIsBlankOnBothForms() async throws {
+        let h = try ServerHarness()
+        defer { h.tearDown() }
+        try await h.within {
+            let world = try fan(h)
+            try h.operations.autosave(world.takes[2], text: " \n\n ", charDelta: 0)
+            _ = try h.operations.newBlankVariant(world.block)
+            let connection = try await h.connect(as: "claude-code")
+            _ = try h.approve("claude-code", spec(.edit, .note, world.note.id))
+            let refused = try await call(connection, "take_to_block", ["take_id": .string(world.takes[2])])
+            #expect(refused.isError == true
+                    && text(refused) == "Refused: \(OperationError.emptyTakeCannotBecomeABlock(variantID: world.takes[2]))",
+                    "\(text(refused))")
+            #expect(try await blocks(h, world.note.id) == [world.block])
+            #expect(h.receipts.value.isEmpty && h.undoStack.depth == 0)
+            let landed = try await call(connection, "take_to_block", ["block_id": .string(world.block)])
+            #expect(landed.isError != true, "\(text(landed))")
+            let answer = try json(landed)
+            #expect(answer["skipped_blank_takes"] as? Int == 2, "the whitespace take counts with the empty one")
+            let made = try #require(answer["blocks"] as? [[String: Any]])
+            #expect(made.compactMap { $0["source_take_id"] as? String } == [world.takes[1]])
+            #expect(try await page(h, world.note.id) == ["One.", "Two."])
+            #expect(try await status(h, take: world.takes[2]) == "active")
+            await h.hangUp(connection)
+        }
+    }
+```
+
+Her words through the one chain on the wire: `MCPWireRefusalSweepTests` already walks `emptyTakeCannotBecomeABlock` and `noConvertibleTakes` (both worded by her table, absent from `unspokenOnTheWire`); no sweep row moves (it runs in the window as a must-pass).
+
+**Red-on-old plan:** headless, no stage. Commit the pins first; then the fix; then the named revert R1 = the two `StoredText.isBlank` uses in `Operations+TakeStructure.swift` back to `isEmpty` (a working-tree edit, restored with `git restore --staged --worktree`, `git diff` empty after) — the four new pins red by name, everything else green; restored → green.
+
+**C-U6-1 — her doors' sentence (a RETURN item for the bundle, A-1170-6).** `emptyTakeCannotBecomeABlock` says, on the Mac (`App/Variorum/Shared/OpsRefusalTable.swift`) and the phone (`MobileTakesBrowser.refusalMessage`) alike: **"That take is empty — there's no text to become a block."** On a take of only spaces or line breaks "empty" is literally false. Proposal (one word): **"That take is blank — there's no text to become a block."** — true for both an empty and a whitespace take ("blank" is the app's own word: ＋ Blank take, `convertedNote`'s "blank takes were left alone"). Not built until ruled: the change touches `Shared/` (the phone suites join the gate) and the phone's twin, and any pin quoting the sentence. The other sentences stay true: `noConvertibleTakes` ("no other takes with text in them") and `convertedNote`'s "N blank takes were left alone (there was nothing to make blocks from)".
+
+**The wire's description (no change drafted).** `MCPToolCatalog.takeToBlock` says "A take with no text never becomes a block: take_id refuses one, block_id skips them (skipped_blank_takes counts them)." Under her ruling a take of spaces holds no text, so the sentence stays true (A-1170-6: change only a false sentence). An optional precision for her bundle, not built: "A take that is empty or holds only spaces or line breaks never becomes a block: …".
+
+## PIECE 2 — VX-650: what ⌥⌘Z leaves (trace; RETURN before any fix — A-1170-5)
+
+**Mechanism (TRACED from code).**
+1. Both take↔block operations register through `registerTakeConversions` → `registerStructuralEntry(minting:archivingTakes:)` (`Operations+UndoInverses.swift`), the ONE entry every block-minting structural act uses (`newBlock`, extract, divide in every form, both merges, `poolDragCopy`, `insert_blocks`, the take↔block pair — every caller of `registerStructuralEntry` with `minting:`).
+2. The inverse is `revertStructural(tombstoningBlocks:)`: for each minted block still live it stamps `deletedAt = now` and, ONLY when the mint DIVERGED since (a take edited or added), `lastContainerId = its placement's container` "so the tray can reach it"; an untouched mint gets no home — "an *untouched* mint vanishes as if never made — no `lastContainerId`, so it never haunts the deleted-blocks tray". `mintBlock` never sets a home either.
+3. The block's tombstone trigger (`cascade_block_tombstone`) stamps its variants, its placement row, its edges and its block tags with the block's own `deleted_at`. The note stays live.
+4. The Trash's block arm (`Queries.trash`, `kinds.contains(.block)`) lists EVERY tombstoned block inside the 30-day window except (a) a cascade victim — its placement AND its container dead on the block's stamp — and (b) a block with a purge intent. It never asks for a home (`LEFT JOIN container c ON c.id = b.last_container_id`). An untouched un-made mint fits neither exception, so it lists — with no note name.
+5. So **every** structural undo of an untouched mint leaves a "block" row — not only Move Take's (`newBlock`'s undo and a divide's leave one too). The note's tray (`trayBlocks`, `trayCounts`: `b.last_container_id = :post`) never lists it, as designed; only the Trash does.
+6. **What her Put back does with such a row today:** `restoreBlock` revives the block and its stamp-matched children (variants, edges, tags — not the placement: `flipBlockCascadeTombstones` never touches `container_block`), finds no home and answers `.unplaced(home: nil)`; her face says "Put back — but it remembers no note to go back into, so it's set aside on its own for now." The block is then live, unplaced and homeless: no note, no tray, no Trash row. The row offers a door that cannot put anything back.
+
+**The state-transition pin (drafted; RED predicted on today's tree on its "not a Trash row" lines; the guard green on both sides) — new file `Tests/VariorumCoreTests/UnmadeBlockTrashTests.swift`:**
+
+```swift
+import Foundation
+import GRDB
+import Testing
+@testable import VariorumCore
+
+// A block a structural act made, taken back by ⌥⌘Z while untouched, vanishes:
+// no tray row and no Trash row (OperationContracts, "Structural undo and
+// redo"). ORACLE: the Trash's own block arm (`Queries.trash`, kinds [.block]) —
+// what the Trash listing, its search, the empty-block sweep and Empty Trash all
+// read — and the note's tray (`Queries.trayBlocks`). A mint she changed since
+// still goes to the tray, and so is a Trash row like any deleted block.
+
+private func trashBlockIDs(_ db: AppDatabase) throws -> [String] {
+    try db.read { try Queries.trash($0, now: harnessNow, kinds: [.block]).map(\.id) }
+}
+
+private func trayBlockIDs(_ db: AppDatabase, _ postID: String) throws -> [String] {
+    try db.read { try Queries.trayBlocks($0, postID: postID, now: harnessNow).map(\.blockID) }
+}
+
+@Suite("An undone mint is not a Trash row")
+struct UnmadeBlockTrashTests {
+    /// The rows Move Take's undo leaves, and what the Trash says of them.
+    @Test func undoingMoveTakeLeavesNoTrashRowForTheUntouchedBlockItMade() throws {
+        try withOperations { _, db in
+            let stack = UndoStack()
+            let ops = Operations(undoStack: stack)
+            let post = try ops.createPost()
+            let a = try ops.seedBlock(in: post.id, text: "One.")
+            let two = try ops.branchVariant(a.block.id, from: a.variant.id)
+            try ops.autosave(two.id, text: "Two.", charDelta: 0)
+            let moved = try ops.takeToBlockBelow(a.block.id, variantID: two.id)
+            #expect(try stack.undo(with: ops) == "Move Take into a Block")
+
+            // The rows: a tombstone that remembers no note, its placement,
+            // take and lineage edge dead on its own stamp, the note live.
+            let stamp = try #require(try db.deletedAt("block", moved.block.id))
+            #expect(try db.fetchString(
+                "SELECT last_container_id FROM block WHERE id = ?", [moved.block.id]) == nil)
+            #expect(try db.deletedAt("container_block", moved.placement.id) == stamp)
+            #expect(try db.deletedAt("variant", moved.variant.id) == stamp)
+            #expect(try db.deletedAt("edge", moved.edge.id) == stamp)
+            #expect(try db.deletedAt("container", post.id) == nil)
+            // What the surfaces say of it.
+            #expect(try trayBlockIDs(db, post.id).isEmpty)
+            #expect(try !trashBlockIDs(db).contains(moved.block.id), "an untouched un-made block is no Trash row")
+        }
+    }
+
+    /// The same for the whole-fan form, every block it made.
+    @Test func undoingTurnTakesIntoBlocksLeavesNoTrashRows() throws {
+        try withOperations { _, db in
+            let stack = UndoStack()
+            let ops = Operations(undoStack: stack)
+            let post = try ops.createPost()
+            let a = try ops.seedBlock(in: post.id, text: "One.")
+            for text in ["Two.", "Three."] {
+                let take = try ops.newBlankVariant(a.block.id)
+                try ops.autosave(take.id, text: text, charDelta: 0)
+            }
+            let run = try ops.takesToBlocks(a.block.id)
+            _ = try stack.undo(with: ops)
+            let made = run.converted.map(\.block.id)
+            #expect(try made.allSatisfy { try db.deletedAt("block", $0) != nil })
+            #expect(try trashBlockIDs(db).filter(made.contains).isEmpty)
+        }
+    }
+
+    /// Not Move Take's alone: New Block's and a divide's undo leave the same
+    /// row today — the one inverse, `revertStructural`.
+    @Test func everyStructuralUndoOfAnUntouchedMintLeavesNoTrashRow() throws {
+        try withOperations { _, db in
+            let stack = UndoStack()
+            let ops = Operations(undoStack: stack)
+            let post = try ops.createPost()
+            let fresh = try ops.newBlock(in: post.id, text: "Fresh.")
+            _ = try stack.undo(with: ops)
+            let source = try ops.seedBlock(in: post.id, text: "First half. Second half.")
+            let divided = try ops.divide(source.block.id, cut: ("First half. " as NSString).length)
+            _ = try stack.undo(with: ops)
+            #expect(try db.deletedAt("block", fresh.block.id) != nil)
+            #expect(try db.deletedAt("block", divided.block.id) != nil)
+            #expect(try !trashBlockIDs(db).contains(fresh.block.id), "New Block's undo")
+            #expect(try !trashBlockIDs(db).contains(divided.block.id), "a divide's undo")
+        }
+    }
+
+    /// The GUARD (green on both sides by design): a mint she changed since goes
+    /// to the note's tray on the undo, and a block she deleted is a Trash row.
+    @Test func aMintChangedSinceStillGoesToTheTrayAndADeletedBlockStillLists() throws {
+        try withOperations { _, db in
+            let stack = UndoStack()
+            let ops = Operations(undoStack: stack)
+            let post = try ops.createPost()
+            let a = try ops.seedBlock(in: post.id, text: "One.")
+            let two = try ops.branchVariant(a.block.id, from: a.variant.id)
+            try ops.autosave(two.id, text: "Two.", charDelta: 0)
+            let moved = try ops.takeToBlockBelow(a.block.id, variantID: two.id)
+            try ops.autosave(moved.variant.id, text: "Two, rewritten.", charDelta: 0)
+            _ = try stack.undo(with: ops)
+            #expect(try db.fetchString(
+                "SELECT last_container_id FROM block WHERE id = ?", [moved.block.id]) == post.id)
+            #expect(try trayBlockIDs(db, post.id) == [moved.block.id])
+            #expect(try trashBlockIDs(db).contains(moved.block.id))
+
+            let doomed = try ops.seedBlock(in: post.id, text: "Doomed.")
+            try ops.deleteBlock(doomed.block.id)
+            #expect(try trashBlockIDs(db).contains(doomed.block.id))
+        }
+    }
+}
+```
+
+(At apply time: confirm `Edge` and `ContainerBlock` carry `id`; confirm `divide`'s cut at 12 is legal for that text, else pick the snapped offset; the guard's `autosave` before the undo is not a structural act, so the move stays the stack's top.)
+
+### Q-U6-650 — THE RETURN QUESTION (for the architect; nothing written before the answer)
+
+The contract already says an untouched mint "vanishes with the undo" (OperationContracts, Structural undo and redo); today it vanishes from the note and its tray but lists in the Trash, where its Put back sets a homeless block aside on its own. The roads:
+
+- **(b) — RECOMMENDED: the Trash's block arm does not list a block an undo un-made.** One clause in the arm's `WHERE`, in `Sources/VariorumCore/Queries/Trash.swift` (`Queries.trash`, the block arm only), plus its doc comment's "What it deliberately does NOT list" list:
+
+  ```sql
+                        AND NOT (b.last_container_id IS NULL AND EXISTS (
+                          SELECT 1 FROM container_block ub
+                          WHERE ub.block_id = b.id AND ub.deleted_at = b.deleted_at))
+  ```
+
+  ```swift
+      /// · a block a STRUCTURAL UNDO took back untouched — the inverse
+      ///   tombstones it while it is placed and records no note for it
+      ///   (`revertStructural`), so it remembers no home and its placement
+      ///   died on its own stamp: it vanishes with the undo (OperationContracts,
+      ///   Structural undo and redo), and a Put back could set it nowhere;
+  ```
+
+  Why this discriminates exactly (TRACED): a block that died while placed and remembers no home is made only by `revertStructural`'s untouched branch among today's roads — `deleteBlockRows`, `revertImportedBlocks`, the block archive and the version restore all stamp a home when a live placement exists; a structural release stamps its source at release; a note's cascade victims are already excluded (placement AND container on the stamp) and fit the clause harmlessly; a block whose note was purged (`PurgeFamily` nulls `last_container_id`) has lost its placement rows with that note, so it keeps listing as today. Without the container-liveness test on purpose: the four VX-601 walk rows were still listed "after the walk note went to the Trash on its own stamp", and a liveness test would bring un-made rows BACK when their note is later deleted. **One home:** the listing, `trashSearch`, the empty-block sweep (`emptyTrashBlocks` reuses the arm — never a twin), Empty Trash and the Trash counts all read the arm, so one clause reaches every surface; the sweep's observed tables are unchanged (`container_block` is already named). **Cost:** the same per-candidate probe as the arm's cascade test, served by `idx_cblock_dead_block` (`deleted_at IS NOT NULL` partial) — P1 unchanged. **No row written, no sync line, no schema.** The expiry janitor (`Sync/PurgeJanitor.swift`) still purges the tombstone after the window — untouched (not this effort's file). **The fence:** `Queries/Trash.swift` is the Library's surface's read (Wings', VX-1086 — S-5; A-1170-5 asks me to name it): the file, the clause and the doc bullet above, and the new test file; no face file.
+- **(a) — the inverse's own road: an untouched mint gets a purge intent at the undo (Delete Now's shape), so the arm's intent fence hides it. NOT recommended — a redo hazard (TRACED):** a purge intent lets the purge road remove the rows physically (a never-synced store at its next local sweep), while the redo stack lives for the session; `reapplyStructural` re-archives the source takes FIRST and then, finding the block's row gone, skips it quietly — a redo after the sweep would leave Move Take's words only in an archived take, and a divide's second half off the page. It also adds synced `purge_intent` rows to every structural undo.
+- **(c) — leave it, and correct the contract** to say an untouched mint goes to the Trash. Against the contract's own word and the inverse's stated intent ("vanishes as if never made"), and it keeps a Put back that cannot put anything back.
+
+**If (b) is ruled, the build:** the pin file above (red on today's tree by its three "no Trash row" lines; the guard green), then the clause and doc bullet, then the revert R2 = the clause removed (the three lines red by name, restored, `git diff` empty). The contract line (proposed below) gains "— no tray row and no Trash row". A walk row: ⌥⌘⏎, ⌥⌘Z, the Trash read.
+
+## PIECE 3 — VX-651: Write's "in note" after the undo, and the panel's receipt
+
+**Mechanism:** Premise check items 1–3 (TRACED from code; the exact count of the misaligned range is a READING). Today's road: the panel's move and her ⌥⌘Z are store writes; Write hears each as a delivery → the fresh read → `.fullRender` (the block sequence changed) → `renderFull` → `setSurfaceContent` under `suppressEditProcessing` → `adoptRewrite` (`ledger.adopt` re-counts every changed text) → the caret restored by identity. Since VX-739 the live arm is silent inside the write, so the predicted reading on today's tip is the true 27.
+
+**Draft pins — hosted, new file `App/Variorum/VariorumTests/MoveTakeUndoCountTests.swift`** (staged exactly as the sighting: 6 + 15 + 6, two more takes on block 1, the panel moves the third; RED predicted on the VX-739 revert at "27 at once", GREEN predicted on the tip; the bar twin and the receipt pin as marked):
+
+```swift
+//
+//  MoveTakeUndoCountTests.swift
+//  VariorumTests
+//
+//  After ⌥⌘Z of Move Take into a Block Below, Write's "in note" total is the
+//  note's true words at once, and the take panel's receipt for the move goes.
+//  The sighting's shape: three blocks of 6 + 15 + 6 words, block 1 carrying two
+//  more takes; the panel moves its third take into a block below (40), and the
+//  structural undo takes it back (27). The sighting read 12 — short by the
+//  middle block's whole count: a caret count taken inside the undo's full
+//  rewrite against the tiling before it, which the ledger's text-keyed cache
+//  kept (the class `WriteWordCountFlipTests` pins for a take flip).
+//
+//  ORACLE: the store's shown texts, counted by `TextMetrics.wordCount`.
+//
+
+import AppKit
+import Dependencies
+import Foundation
+import Testing
+import VariorumCore
+@testable import Variorum
+
+@MainActor
+@Suite("Move Take's undo leaves Write's total and the panel true", .serialized, .leftWindowsLetGo)
+struct MoveTakeUndoCountTests {
+    static let note = [
+        "The river was low that autumn.",
+        "We walked the long bank at dusk and counted the herons standing in the shallows.",
+        "Nobody spoke on the way home.",
+    ]
+
+    private func trueTotal(_ h: EditorHarness) throws -> Int {
+        try h.storeSlots().reduce(0) { $0 + TextMetrics.wordCount($1.text ?? "") }
+    }
+
+    /// Async polling (TEXTKIT2_NOTES §3's harness fact — a nested run loop runs
+    /// no main-queue hop; an `await` does). Bounded.
+    private func pumpUntil(_ window: NSWindow?, _ condition: @MainActor () -> Bool) async {
+        for _ in 0..<400 {
+            if condition() { return }
+            window?.displayIfNeeded()
+            await Task.yield()
+            try? await Task.sleep(for: .milliseconds(5))
+        }
+    }
+
+    /// Write in a real window with the app's coordinator (the VX-739 pin's mount).
+    private func mountWrite(
+        _ h: EditorHarness
+    ) throws -> (window: NSWindow, coordinator: EditorSurface.Coordinator) {
+        let scrollView = try #require(h.textView.enclosingScrollView)
+        let window = NSWindow(
+            contentRect: NSRect(x: 80, y: 80, width: 700, height: 600),
+            styleMask: [.titled], backing: .buffered, defer: false)
+        window.isReleasedWhenClosed = false
+        window.contentView = scrollView
+        let coordinator = EditorSurface.Coordinator(model: h.model)
+        coordinator.install(scrollView: scrollView, textView: h.textView)
+        window.orderFrontRegardless()
+        window.layoutIfNeeded()
+        window.display()
+        return (window, coordinator)
+    }
+
+    /// Block 1 gets a second and a third take (13 words); the chosen take stays
+    /// the first. Returns block 1's id and the third take.
+    private func fanBlockOne(_ h: EditorHarness) throws -> (blockID: String, third: String) {
+        let ops = h.session.operations
+        let blockID = try h.storeSlots()[0].blockID
+        let original = try #require(try h.storeSlots()[0].variantID)
+        let second = try ops.branchVariant(blockID, from: original)
+        try ops.autosave(second.id, text: "The river was low that autumn and the water ran cold.", charDelta: 0)
+        let third = try ops.branchVariant(blockID, from: second.id)
+        try ops.autosave(
+            third.id, text: "The river was low that autumn and the water ran cold by morning.", charDelta: 0)
+        try h.reload()
+        return (blockID, third.id)
+    }
+
+    private func panel(_ h: EditorHarness, _ blockID: String, _ suite: String) throws -> TakesViewModel {
+        let defaults = try #require(UserDefaults(suiteName: suite))
+        let model = TakesViewModel(session: h.session, postID: h.postID, defaults: defaults)
+        model.writePanelBlockID = blockID
+        return model
+    }
+
+    /// Write's total after the move and after its undo, each against the
+    /// oracle. RED (predicted) on the tree without VX-739's guard: 12 for 27.
+    @Test(arguments: [false, true])
+    func undoingMoveTakeLeavesWritesTotalTrue(mounted: Bool) async throws {
+        try await withEditor(seedBlocks: Self.note) { h in
+            var mount: (window: NSWindow, coordinator: EditorSurface.Coordinator)?
+            if mounted { mount = try mountWrite(h) }
+            defer {
+                if let mount {
+                    mount.coordinator.uninstall()
+                    mount.window.orderOut(nil)
+                    mount.window.close()
+                }
+            }
+            let window = mount?.window
+            let (blockID, third) = try fanBlockOne(h)
+            try #require(h.model.postWordCount == 27, "premise: 6 + 15 + 6")
+            h.textView.setSelectedRange(NSRange(location: Self.note[0].utf16.count, length: 0))
+            try #require(h.model.caretBlockWordCount == 6, "premise: the caret is in block 1")
+
+            let suite = "u6-panel-\(UUID().uuidString)"
+            defer { UserDefaults.standard.removePersistentDomain(forName: suite) }
+            let takes = try panel(h, blockID, suite)
+            defer { takes.teardown() }
+            @MainActor func deliver() throws {
+                h.model.applyProjection(try h.storeSlots(), fromDelivery: true)
+            }
+
+            await takes.moveTakeIntoBlockBelow(blockID: blockID, variantID: third)
+            try #require(try h.storeSlots().count == 4, "premise: the move made the block below")
+            try deliver()
+            await pumpUntil(window) { h.model.index.entries.count == 4 }
+            try #require(h.model.index.entries.count == 4, "premise: Write shows the moved block")
+            #expect(h.model.postWordCount == (try trueTotal(h)), "6 + 13 + 15 + 6 after the move")
+
+            #expect(try h.session.undoStack.undo(with: h.session.operations) == "Move Take into a Block")
+            try #require(try h.storeSlots().count == 3, "premise: the undo took the block back")
+            try deliver()
+            await pumpUntil(window) { h.model.index.entries.count == 3 }
+            try #require(h.model.index.entries.count == 3, "premise: Write shows the undo")
+            #expect(h.model.postWordCount == 27,
+                    "6 + 15 + 6 at once — the sighting's \"12w in note\" is this line red")
+            #expect(h.model.postWordCount == (try trueTotal(h)))
+        }
+    }
+
+    /// The Takes bar's total, the brief's named bar: recounted per projection
+    /// with no live arm, so GREEN on both sides by design (a guard, not a red).
+    @Test func theTakesBarsNoteTotalIsTrueAfterTheUndo() async throws {
+        try await withEditor(seedBlocks: Self.note) { h in
+            let (blockID, third) = try fanBlockOne(h)
+            let suite = "u6-bar-\(UUID().uuidString)"
+            defer { UserDefaults.standard.removePersistentDomain(forName: suite) }
+            let takes = try panel(h, blockID, suite)
+            defer { takes.teardown() }
+            let fresh = { try h.database.read { try Queries.takesProjection($0, post: h.postID) } }
+            takes.adopt(try fresh())
+            await takes.moveTakeIntoBlockBelow(blockID: blockID, variantID: third)
+            takes.adopt(try fresh())
+            #expect(TakesBottomBar.wordCounts(for: takes).note == "40w note")
+            _ = try h.session.undoStack.undo(with: h.session.operations)
+            takes.adopt(try fresh())
+            #expect(TakesBottomBar.wordCounts(for: takes).note == "27w note")
+        }
+    }
+
+    /// The panel's receipt for the move stands while the moved block does and
+    /// goes with the undo that takes it back. RED on the pre-fix tree: the
+    /// receipt stays after the undo.
+    @Test func thePanelsReceiptForTheMoveGoesWithItsUndo() async throws {
+        try await withEditor(seedBlocks: Self.note) { h in
+            let (blockID, third) = try fanBlockOne(h)
+            let suite = "u6-receipt-\(UUID().uuidString)"
+            defer { UserDefaults.standard.removePersistentDomain(forName: suite) }
+            let takes = try panel(h, blockID, suite)
+            defer { takes.teardown() }
+            let fresh = { try h.database.read { try Queries.takesProjection($0, post: h.postID) } }
+            takes.adopt(try fresh())
+            await takes.moveTakeIntoBlockBelow(blockID: blockID, variantID: third)
+            takes.adopt(try fresh())
+            try #require(takes.status?.isRefusal == false
+                         && takes.status?.text == TakeStructureCopy.movedNote(takes.archivedRoad),
+                         "premise: the move's receipt")
+            takes.adopt(try fresh())
+            #expect(takes.status != nil, "the receipt stands while the moved block does")
+            _ = try h.session.undoStack.undo(with: h.session.operations)
+            takes.adopt(try fresh())
+            #expect(takes.status == nil, "the undo took the block back, so its receipt goes too")
+        }
+    }
+}
+```
+
+**The nit's fix (drafted; `Features/Takes` only — the fence's).** The receipt is true only while a block it names stands; a projection without any of them clears it. State-derived (P-4: no broadcast), ∝ the slots `adopt` already walks (P1), and it also covers the moved block leaving by any other road (a client's `delete_block`, a sync apply).
+
+```swift
+// TakesViewModel.swift, beside statusSlot:
+    /// The blocks a take↔block receipt says now stand (the move's one, the
+    /// conversion's run): the receipt is true only while one of them is on the
+    /// page, so a projection without any of them clears it (`adopt`).
+    @ObservationIgnored private var receiptBlockIDs: Set<String> = []
+
+    /// A receipt that stays true only while one of `blockIDs` stands.
+    func setReceipt(_ message: String, whileStanding blockIDs: Set<String>) {
+        statusSlot = .receipt(message)
+        receiptBlockIDs = blockIDs
+    }
+// …and `setReceipt(_:)`, `setRefusal(_:)`, `clearStatus()` each also set
+// `receiptBlockIDs = []` (every other status write ends the keyed receipt).
+// In `adopt(_ new:)`, after the projection is stored:
+        if !receiptBlockIDs.isEmpty,
+           !new.slots.contains(where: { receiptBlockIDs.contains($0.blockID) }) {
+            clearStatus()
+        }
+
+// TakesStructureController.swift:
+//   moveTakeIntoBlockBelow:
+            model.setReceipt(TakeStructureCopy.movedNote(model.archivedRoad),
+                             whileStanding: [result.block.id])
+//   turnTakesIntoBlocks:
+            model.setReceipt(TakeStructureCopy.convertedNote(
+                blocks: result.converted.count, skippedBlanks: result.skippedBlankTakes),
+                whileStanding: Set(result.converted.map(\.block.id)))
+```
+
+(At apply time: confirm `statusSlot` has no other writer than the three doors; read `adopt(_:)` whole for where the clause sits; Write's own move receipt — `EditorSurfaceController`'s `showReceipt(TakeStructureCopy.movedNote(.write))` — rides the one status seam, which the undo's "Undid: …" receipt replaces (READING; the walk row checks it).)
+
+**Red-on-old plan (hosted, the window):** the fix product; R3 = the VX-739 guard revert (`EditorViewModel.updateCaretContext`'s `if !suppressEditProcessing,` → `if`; a throwaway product, never committed) — `undoingMoveTakeLeavesWritesTotalTrue` predicted red by name at "27 at once" on both cases; R4 = the receipt clause in `adopt` removed — `thePanelsReceiptForTheMoveGoesWithItsUndo` red by name. If the Write pin is RED ON THE TIP (the prediction wrong), I stop and RETURN with the trace before building anything for it.
+
+## THE SWEEP WHEN THE HOLDS LIFT (order; nothing here has run)
+
+At "WORKTREE YOURS": pull, read `git status` (clean), then per member: pins commit → fix commit → named revert → restore, each pushed.
+At "COMPILES FREE":
+1. **Headless core loops** (`swift test --filter`): `TakeToBlockBelowTests`, `TakesToBlocksTests`, `BlockTakesProjectionTests`, `MCPTakeToBlockActsTests`, `UnmadeBlockTrashTests` (if (b) is ruled), the Trash family (`TrashAndArchiveTests`, `EmptyBlockSweepTests`, `TrashSearchTests`, `TrashObservationP2Tests`, `TrashLineageP1Tests`, `TrashBulkTransitionTests`, `PurgeOpsTests`, `ReadLayerP1Tests`), the MCP family (`MCPTakeToBlockServerTests`, `MCPEditServerTests`, `MCPPassageActsServerTests`, `MCPHerEditorServerTests`, `MCPTwoStoreCatalogServerTests`); R1 and R2 red by name, restored green. Then the whole core package once, width-capped (`SWT_EXPERIMENTAL_MAXIMUM_PARALLELIZATION_WIDTH=24 swift test`) — the unit's acceptance names it and A-1170-8 puts the core package on the gate.
+2. **Hosted products, headless:** FIX (`DerivedData/vx1170-u6`), R3 (`vx1170-u6-r3`), R4 (`vx1170-u6-r4`), each a fresh folder; the lockfile checked after each.
+3. **ONE window plan** (written into this record before READY): the new hosted suite on FIX (all green) and on R3 / R4 (red by name as above); `WriteWordCountFlipTests`, `TakesBarAndFacesTests`, `TakeStructureDoorTests`, `WriteTakesPanelRoutedTests`, `MCPWireRefusalSweepTests`, `MCPEditFacesTests`, `TutorialMCPChapterTests`, the Trash face suites (named at apply time), on FIX; no phone suite unless C-U6-1 changes `Shared/`. Not timing-sensitive (no QUIET asked).
+
+## Walk rows (for the acceptance walk; both voices where the surface has a face)
+
+- **U6-W1 (VX-1194):** a block whose second take holds only spaces and a line break; ⌥⌘⏎ on that take from the Takes board's card and from Write's panel → the refusal in words, nothing minted.
+- **U6-W2 (VX-1194):** a block with one worded take, one whitespace take and one empty take beside the shown take; ⇧⌥⌘⏎ → one block made; the receipt says 2 blank takes were left alone.
+- **U6-W3 (VX-650):** ⌥⌘⏎ on a worded take, then ⌥⌘Z; open the Trash → no "block" row for the un-made block (and none newer from the walk); the note's tray empty.
+- **U6-W4 (VX-651):** Write, the sighting's note (6 + 15 + 6, two more takes on block 1); the panel's Move Take on the third take → the bar reads 40w in note; ⌥⌘Z → 27w in note at once, and the panel's receipt line gone.
+
+## Proposed contract lines (for the orchestrator to land; I edit no canon)
+
+- **OperationContracts, "The split taxonomy", `takeToBlockBelow / takesToBlocks`:** "`takesToBlocks` does the same, in fan order, for every other active take that holds text, each new block below the one before: the take the slot shows stays, empty takes are skipped and counted, archived takes stay." → "`takesToBlocks` does the same, in fan order, for every other active take that holds text — a take of only spaces or line breaks holds none (VX-1194) —, each new block below the one before: the take the slot shows stays, blank takes are skipped and counted, archived takes stay." And in its refusals: "an empty one (`emptyTakeCannotBecomeABlock`)" → "a blank one — empty, or only spaces or line breaks (`emptyTakeCannotBecomeABlock`)".
+- **OperationContracts, "Structural undo and redo"** (only if Q-U6-650 rules (b)): "A block the operation minted vanishes with the undo when untouched, and goes to the note's tray when a take of it was edited or added since." → "A block the operation minted vanishes with the undo when untouched — no tray row and no Trash row (VX-650) — and goes to the note's tray when a take of it was edited or added since."
+- **MCPSpec, THE STRUCTURAL ACTS, `take_to_block`:** "`take_id` (that take becomes a block right below its block, the answer naming the take the block now shows, `shown_take_id`) · `block_id` (every other take holding text becomes a block below it in fan order, the shown take staying, `skipped_blank_takes` counting the empty ones)" → "`take_id` (that take becomes a block right below its block — a blank take, empty or only spaces or line breaks, refusing in her door's words —, the answer naming the take the block now shows, `shown_take_id`) · `block_id` (every other take holding text becomes a block below it in fan order, the shown take staying, `skipped_blank_takes` counting the blank ones — empty, or only spaces or line breaks (VX-1194))".
+- AppSpec §9's one line for the pair ("each source take is archived there…") stays true; no change.
+
+## FOR THE ORCHESTRATOR
+
+1. **F-U6-1 (fence):** may the one blank rule live in `Domain/StoredText.swift`, with the three existing inline spellings (`MCPWriteTools+Edit.swift`, `Operations+MCPEdits.swift`'s replace form, `MCPWriteTools+Passages.swift`) pointed at it? Default drafted: yes, all four (behaviour-identical). The alternative: the predicate and the two operations only.
+2. **Q-U6-650 (RETURN):** (b) as drafted, (a), or (c) — above. (b) writes `Queries/Trash.swift` (Wings' read surface, S-5).
+3. **C-U6-1 (her bundle):** "That take is empty — …" → "That take is blank — …"? Built only on her word (it touches `Shared/` and the phone's twin).
+4. **VX-651's premise:** the bar of the sighting is Write's and the deficit was the middle block's 15 words; the mechanism is VX-739's, fixed on main since the sighting. If the window reads the Write pin green on the tip and red on R3, VX-651 closes as fixed by VX-739 with this unit's pin as its guard — nothing of mine fixes it (the record says HOLLOW for this unit). The ticket's title words "the moved block's words" are the walk's misreading.
+5. **Seen, not this unit's:** the clipboard door's count (`Queries.blockTakes` → `exportAlternates`, `!workingText.isEmpty`) still counts a whitespace take while the conversion now skips it — AR-1 kept the clipboard and the export as one rule, and the export format is not this ticket's; the two halves of her A21 then disagree on a whitespace take. And the empty-block sweep's R-828-1 reading counts a whitespace-only take as "worded" (by ruling). Neither is built here.
+
+## What I did not verify (all of it is code reading)
+
+Nothing compiled, nothing ran. Every red/green above is a prediction; `viewText` past the text's end is not read; the four VX-601 Trash rows aged out of the window on about 2026-11-27 and cannot be re-read; the phone's doors were read only where they call the operations.
