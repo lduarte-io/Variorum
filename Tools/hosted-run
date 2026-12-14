@@ -3,7 +3,7 @@
 # xcodebuild that hangs after its verdict, and release the stage claim it was given. It is the road for a run a gate or
 # a window reads; what it may touch is THE CLAIM and NEVER below.
 #
-#   Tools/hosted-run (--targeted | --whole) --evidence <folder> --expect-at-least <N> [--claim <name>]
+#   Tools/hosted-run (--targeted [--gate] | --whole) --evidence <folder> --expect-at-least <N> [--claim <name>]
 #                    [--note <text>] [--grace <seconds>] [--poll <seconds>] -- <command…>
 #
 # The command follows --, whole, as it would be typed: xcodebuild test|test-without-building …, or, for the Mac's
@@ -19,7 +19,10 @@
 # TARGETED OR WHOLE — one is required (VX-1315). --targeted: the command names its suites (-only-testing) and the run
 # gets -collect-test-diagnostics never, added unless the command already says never. --whole: the command names no
 # suites and keeps xcodebuild's own diagnostics; a whole run whose command carries -collect-test-diagnostics at all is
-# refused — the option belongs to targeted runs and never to a merge gate.
+# refused — the option belongs to targeted runs and never to a merge gate. --targeted --gate: a merge gate's NAMED leg
+# (the tests the in-front road skips, run in a normal-host pass beside it) — its suites named, and no
+# -collect-test-diagnostics at all: none is added, and a command that carries the option is refused. --gate goes with
+# --targeted only. The meta and the result file say which mode ran.
 #
 # THE EVIDENCE FOLDER (made if absent; refused if it already holds a run — one run to a folder):
 #   console.log        the command's output and errors, as they came
@@ -62,11 +65,11 @@
 #
 # EXIT: Tools/assert-tests-ran's verdict when the run ran (0 GREEN · 1 RED · 2 ZERO EXECUTED · 3 HOST CRASH · 4 its own
 # usage) — never the command's own status, which is written down; 128+n when told to stop (129 HUP, 130 INT, 143 TERM).
-# Refused before anything starts: 70 usage (no mode or both, --expect-at-least missing or not a whole number of at
-# least 1, no command after --, not an xcodebuild test command, a command setting -resultBundlePath) · 71 the evidence
-# folder already holds a run or cannot be used · 72 the mode's rule (a whole run naming suites or carrying
-# -collect-test-diagnostics; a targeted run naming none, or carrying the option with a value other than never) · 73 the
-# stage is not held under the claim's name.
+# Refused before anything starts: 70 usage (no mode or both, --gate without --targeted, --expect-at-least missing or
+# not a whole number of at least 1, no command after --, not an xcodebuild test command, a command setting
+# -resultBundlePath) · 71 the evidence folder already holds a run or cannot be used · 72 the mode's rule (a whole run
+# naming suites or carrying -collect-test-diagnostics; a targeted run naming none, or carrying the option with a value
+# other than never; a gate's named leg carrying the option at all) · 73 the stage is not held under the claim's name.
 #
 # Pins (headless: a stub xcodebuild, PATH shims, a throwaway HOME for Tools/stage): zsh Tools/hosted-run-pins.zsh
 emulate -L zsh
@@ -199,13 +202,14 @@ release_claim() {
 }
 
 # ── The arguments ──────────────────────────────────────────────────────────────────────────────────────────────────
-mode= evidence= expect= claim= note= grace=120 poll=2
+mode= gate=0 evidence= expect= claim= note= grace=120 poll=2
 while (( $# )); do
   case $1 in
     -h|--help) usage; exit 0 ;;
     --targeted|--whole)
       [[ -z $mode || $mode == ${1#--} ]] || refuse 70 "--targeted and --whole together: a run is one or the other"
       mode=${1#--}; shift ;;
+    --gate) gate=1; shift ;;
     --evidence|--expect-at-least|--claim|--note|--grace|--poll)
       (( $# >= 2 )) || refuse 70 "$1 needs a value (see --help)"
       case $1 in
@@ -218,6 +222,7 @@ while (( $# )); do
   esac
 done
 [[ -n $mode ]] || refuse 70 "say --targeted (named suites) or --whole (the whole target)"
+(( gate )) && [[ $mode != targeted ]] && refuse 70 "--gate goes with --targeted only: it marks a merge gate's named leg, and a whole-target run never carries the option anyway"
 [[ -n $expect ]] || refuse 70 "--expect-at-least <N> is required: the tests the run must execute, so a run that executes none never reads as green"
 [[ $expect == <1-> ]] || refuse 70 "--expect-at-least must be a whole number of at least 1, not '$expect'"
 [[ -n $evidence ]] || refuse 70 "--evidence <folder> is required: the run's files go there"
@@ -260,9 +265,13 @@ if [[ $mode == whole ]]; then
   (( has_diag )) && refuse 72 "a whole-target run never carries -collect-test-diagnostics (VX-1315: targeted runs only, never a merge gate) — drop it"
 else
   (( $#named )) || refuse 72 "a targeted run names its suites (-only-testing with TYPE names), and this command names none — a run of the whole target is --whole"
+  (( gate && has_diag )) && refuse 72 "a merge gate's named leg never carries -collect-test-diagnostics (VX-1315: targeted runs only, never a merge gate) — drop it"
   (( has_diag )) && [[ $diag != never ]] && refuse 72 "a targeted run takes -collect-test-diagnostics never, not '$diag'"
 fi
 [[ $mode == targeted && $diag != never ]] && extra+=(-collect-test-diagnostics never)
+(( gate )) && extra=()   # a merge gate's named leg keeps xcodebuild's own diagnostics (VX-1315)
+modesaid=$mode
+(( gate )) && modesaid="targeted --gate (a merge gate's named leg: no -collect-test-diagnostics)"
 
 # ── The evidence folder and the claim ──────────────────────────────────────────────────────────────────────────────
 EV=${evidence:a}
@@ -287,7 +296,7 @@ run=("${cmd[@]}" -resultBundlePath $BUNDLE "${extra[@]}")
 : > $MARK
 {
   print -r -- "hosted-run — one hosted test run"
-  print -r -- "mode: $mode"
+  print -r -- "mode: $modesaid"
   print -r -- "command: ${(j: :)${(@q-)run}}"
   print -r -- "note: ${note:-none}"
   print -r -- "folder: $PWD"
@@ -378,6 +387,7 @@ fi
 
 {
   print -r -- "hosted-run result — $EV"
+  print -r -- "mode: $modesaid"
   print -r -- "the run's own line: ${run_line:-none — the console log holds no Swift Testing run line}"
   print -r -- "the command's exit: $rc ($how)"
   [[ -n $hang_note ]] && print -r -- $hang_note

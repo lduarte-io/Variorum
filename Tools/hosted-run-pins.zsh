@@ -171,7 +171,7 @@ fails=0 n=0 failed_ids=()
 #   PIN_EVIDENCE_HOLDS (the evidence folder holds a run's console.log before the case)
 #   The checks (words): ran · not-ran · diag-once · no-diag · bundle · files · quoted:<PASS|FAIL> · not-signalled ·
 #   stopped · killed · bystander-alive · ah-untouched · released · free · held-by-other · stage-untouched · told ·
-#   zero · report-1 · restarts-1 · exit-65 · evidence-kept · suites-1 · no-result
+#   zero · report-1 · restarts-1 · exit-65 · evidence-kept · suites-1 · no-result · gate-said
 run_case() {
   local id=$1 want=$2 checks=$3 i; shift 3
   [[ -n ${ONLY-} && " $ONLY " != *" $id "* ]] && return 0
@@ -228,6 +228,8 @@ run_case() {
       diag-once) [[ ${#${(@M)${(z)argsline}:#-collect-test-diagnostics}} -eq 1 && $argsline == *" -collect-test-diagnostics never "* ]] \
                    || { ok=0; why+=("the command does not carry -collect-test-diagnostics never exactly once:$argsline") } ;;
       no-diag) [[ $argsline != *-collect-test-diagnostics* ]] || { ok=0; why+=("a whole run's command carries the option:$argsline") } ;;
+      gate-said) [[ $result == *$'\n'"mode: targeted --gate"* && $meta == *$'\n'"mode: targeted --gate"* ]] \
+                   || { ok=0; why+=("the result and the meta do not both say the gate's mode") } ;;
       bundle) [[ $argsline == *" -resultBundlePath $C/ev/result.xcresult "* ]] \
                 || { ok=0; why+=("the bundle is not the evidence folder's:$argsline") } ;;
       files) [[ -f $C/ev/console.log && -f $C/ev/meta.txt && -f $C/ev/result.txt && ! -e $C/ev/result.txt.partial ]] \
@@ -295,6 +297,8 @@ all_cases() {
   run_case whole-names 72 "not-ran" --whole --evidence @EV@ --expect-at-least 3 -- $TGT
   run_case targeted-no-names 72 "not-ran" --targeted --evidence @EV@ --expect-at-least 3 -- $WHOLE
   run_case targeted-diag-other 72 "not-ran" --targeted --evidence @EV@ --expect-at-least 3 -- $TGT -collect-test-diagnostics on-failure
+  run_case gate-whole 70 "not-ran" --whole --gate --evidence @EV@ --expect-at-least 3 -- $WHOLE
+  run_case gate-diag-never 72 "not-ran" --targeted --gate --evidence @EV@ --expect-at-least 3 -- $TGT -collect-test-diagnostics never
   PIN_EVIDENCE_HOLDS=1 run_case evidence-holds-run 71 "not-ran evidence-kept" --targeted --evidence @EV@ --expect-at-least 3 -- $TGT
   run_case claim-free 73 "not-ran free" --targeted --claim $CLAIM --evidence @EV@ --expect-at-least 3 -- $TGT
   PIN_CLAIM_AS=$OTHER run_case claim-other 73 "not-ran held-by-other stage-untouched" \
@@ -305,6 +309,8 @@ all_cases() {
     --targeted --evidence @EV@ --expect-at-least 3 $QUICK -- $TGT
   run_case targeted-never-given 0 "ran diag-once" --targeted --evidence @EV@ --expect-at-least 3 $QUICK -- $TGT -collect-test-diagnostics never
   run_case whole-pass 0 "ran no-diag bundle files quoted:PASS not-signalled" --whole --evidence @EV@ --expect-at-least 3 $QUICK -- $WHOLE
+  run_case targeted-gate 0 "ran no-diag bundle files quoted:PASS gate-said suites-1" \
+    --targeted --gate --evidence @EV@ --expect-at-least 3 $QUICK -- $TGT
 
   # 3. The verdict is the reader's, never the command's.
   PIN_LINES=$ZERO run_case zero 2 "ran zero files" --targeted --evidence @EV@ --expect-at-least 1 $QUICK -- $TGT
@@ -339,7 +345,8 @@ all_cases() {
     local help=$($SRC/assert-tests-ran --help 2>&1)
     (( ++n ))
     if [[ $help == *"The run goes through Tools/hosted-run."* \
-          && $help == *"-collect-test-diagnostics never goes on TARGETED runs only, never on a whole-target run or a"* ]]; then
+          && $help == *"-collect-test-diagnostics never goes on TARGETED runs only, never on a whole-target run or a"* \
+          && $help == *"A merge gate's named leg (the tests the in-front road skips) takes --targeted --gate."* ]]; then
       print -r -- "PASS  convention — Tools/assert-tests-ran --help names Tools/hosted-run and the option's rule"
     else
       print -r -- "FAIL  convention — Tools/assert-tests-ran --help does not name Tools/hosted-run and the option's rule"
@@ -378,6 +385,14 @@ MUTANTS_TABLE=(
     '/^\[\[ $mode == targeted && $diag != never ]] && extra+=/d'
   whole-gets-option 'whole-pass'
     's/^\[\[ $mode == targeted && $diag != never ]]/[[ $diag != never ]]/'
+  gate-gets-option 'targeted-gate'
+    '/^(( gate )) && extra=()/d'
+  gate-with-whole 'gate-whole'
+    '/^(( gate )) && \[\[ $mode != targeted ]] && refuse 70/d'
+  gate-carries-option 'gate-diag-never'
+    '/^  (( gate && has_diag )) && refuse 72/d'
+  gate-unsaid 'targeted-gate'
+    's/^(( gate )) && modesaid=/(( 0 )) \&\& modesaid=/'
   expect-optional 'no-expect'
     's/^\[\[ -n $expect ]] || refuse 70 .*/[[ -n $expect ]] || expect=1/'
   verdict-from-command 'zero release-fail'
