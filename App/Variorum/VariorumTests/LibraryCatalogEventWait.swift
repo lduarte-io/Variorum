@@ -90,7 +90,7 @@ final class LibraryCatalogEventWait {
     }
 
     /// What one turn's read holds: the test's own reads and the model's facts.
-    struct Still<Reads: Equatable>: Equatable, CustomStringConvertible {
+    nonisolated struct Still<Reads: Equatable>: Equatable, CustomStringConvertible {
         let reads: Reads
         let facts: String
         var description: String { "\(reads) · \(facts)" }
@@ -260,7 +260,7 @@ final class LibraryCatalogEventWait {
 
     /// **What the view draws, as `cacheDisplay` renders it** — a read for a
     /// suite whose claim is pixels: equal when every byte is.
-    struct DrawnBitmap: Equatable, CustomStringConvertible {
+    nonisolated struct DrawnBitmap: Equatable, CustomStringConvertible {
         let rep: NSBitmapImageRep
 
         @MainActor
