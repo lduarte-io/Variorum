@@ -498,6 +498,30 @@ The rejected alternatives: the id as the payload with a set of "these payloads a
 
 *(e) For batch 4:* the name read is `Queries.storedTagNames(_ db: Database, ids:) -> [String: StoredTagName]` in `Sources/VariorumCore/Queries/TagQueries.swift` (right after `tagPaths`); `StoredTagName` (same file) is `.live(path:)` · `.deleted(path:)` · `.unknown`, with `livePath`. Its suite is `Tests/VariorumCoreTests/StoredTagNamesTests.swift`.
 
+#### BATCH 5 — THE CLOSER'S RECORD (a fresh narrow `opus-implementer`, 2026-12-14)
+
+**NOT DONE HERE (so far):** nothing compiled or run yet — builds closed (QUIET, the flag file present until about 03:10); every piece below is PENDING. No design, no canon file, no face of the app, no stage act, no `xcodebuild test`; no wire shape and no client-read sentence changed.
+
+**LIVE STATUS** (a fresh session with only the repo finishes the close from here):
+
+| # | Piece | Status |
+|---|---|---|
+| 0 | Reading: the closer brief, the plan's §5, `batch-5-brief.md`, BATCH 5 RECORD with its HANDOFF, `design.md` (§2, §8, §9 — read whole), the batch's diff `41aadc636..HEAD -- Sources Tests App`, `SessionResiliencyProtocol.md`; a static pass over the handoff's compile risks (signatures and helpers checked by grep; nothing compiled) | DONE |
+| 1 | Compile: `swift build`, then the test targets; every fix listed below (file · what · why) | NOT-STARTED — waiting on QUIET |
+| 2 | The batch's suites (the handoff's (d) first two commands) and the two-store catalog | NOT-STARTED |
+| 2b | THE ADDED PIN (the orchestrator's ask): two DIFFERENT deleted tags' terms in one rule — sent back as read, a no-op; sent back with the two swapped, what the code does stated and pinned (`MCPDeletedTagTermServerTests.twoDeletedTermsRideInTheOrderTheClientNamesThem`) | NOT-STARTED |
+| 3 | Red on old: R-B5-2, R-B5-4, R-B5-3a, R-B5-3b, R-B5-5 (a)(b), and R-C-1 (the added pin's teeth) — each announced below before it runs | NOT-STARTED |
+| 4 | The whole package (`SWT_EXPERIMENTAL_MAXIMUM_PARALLELIZATION_WIDTH=24 swift test`), the result lines quoted, the known issues named against the standing fifteen | NOT-STARTED |
+| 5 | `xcodebuild build-for-testing` (Mac scheme) into `DerivedData/vx1323-b5`, the verdict quoted, the folder deleted | NOT-STARTED |
+| 6 | Close: BATCH 5 RECORD's rows flipped, the fixes listed, design §11 rows 17–23 checked against the strings as compiled, the final report | NOT-STARTED |
+
+**Compile fixes (file · what · why):** none yet — PENDING.
+
+**Reverts, announced before any runs** (each: the tree committed first; the behavioural revert applied by hand; the named suites run; restored with `git restore --staged --worktree <file>`; `git diff` verified empty). The handoff's five exactly as written there — R-B5-2, R-B5-4, R-B5-3a, R-B5-3b, R-B5-5 (a) and (b) — plus:
+- **R-C-1 (the added pin's teeth: the two walks must agree)** · `Sources/VariorumCore/Operations/Operations+MCPDeletedTagTerms.swift` · `DeletedTagTakeBack.next()`: `pending.popFirst()` → `pending.popLast()` (the act takes the sent-back terms in the REVERSE of the door's order). Expected red: the added pin's as-read arm (the two ids land swapped, `changed: true`) and its swapped arm (the swapped send lands as the stored rule, `changed: false`); every single-term test green (one term: first and last are the same).
+
+Results: PENDING (each lands under its handoff entry's "Result:" line in BATCH 5 RECORD and here).
+
 ## 9. Held for her (the bundle; nothing here stops the run)
 
 **PROVISIONAL calls of the design, each built as written (`notes/plans/vx-1323/design.md`):**
