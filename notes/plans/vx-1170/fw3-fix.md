@@ -1,6 +1,6 @@
 # VX-1170 — the F-W-3 fix: the find bar holds the keys typed after ⌘F and hands them to its field (VX-1293)
 
-**NOT DONE (first line, kept current):** THE WINDOW RAN (09:32–09:40, released 09:40:54) AND FIX IS RED BY TWO FINDINGS OF ITS OWN (section 7) — both traced, one measured by a probe, NEITHER FIX APPLIED (a red on FIX comes back before anything is changed); the board pins, P-queued and P-prompt green ×3 on FIX at full strength and red on REV by name; the RE-WALK not run (not mine); nothing written to QUESTIONS, the plan file or canon.
+**NOT DONE (first line, kept current):** A-1170-33 IN PROGRESS — the new mid-hold-release pin committed; the two fixes (A both ways, B's clear), the fresh FIX/REV rebuild and the short window's plan next. Nothing hosted since the window of section 7; the RE-WALK not run (not mine); nothing written to QUESTIONS, the plan file or canon.
 
 The brief is the orchestrator's F-W-3 FIX IMPLEMENTER message; the design is `notes/plans/vx-1170-takes-compare-follow-ups.md` A-1170-31 WHOLE (round 3's four checks bind the build), with A-1170-17/-18/-19, P-1170-6, S-1…S-5 and ENVIRONMENT TRAPS; the trace is `notes/plans/vx-1170/fw3-trace.md`. Evidence classes on every claim: **MEASURED** (a named run or log) · **TRACED** (code read by me) · **READING** (not yet shown) · **PENDING** (a window owes it).
 
@@ -15,7 +15,8 @@ The brief is the orchestrator's F-W-3 FIX IMPLEMENTER message; the design is `no
 | 4 | Headless builds; FIX and REV products | DONE — section 4 |
 | 5 | The WINDOW PLAN; READY | DONE — READY (first form); re-opened by A-1170-32 |
 | 6 | A-1170-32 — ⌘V joins the hold: pins, fix, FIX and REV rebuilt fresh, the plan's counts | DONE — READY again (section 6); the window plan (section 5) carries the new counts |
-| 7 | The window | RUN AND READ (section 7) — FIX red by two findings in the hold's own code; their fixes PROPOSED, not applied |
+| 7 | The window | RUN AND READ (section 7) — FIX red by two findings in the hold's own code; RULED A-1170-33 (fix both, as proposed) |
+| 8 | A-1170-33 — the two fixes, FIX/REV rebuilt fresh, the short window's plan | IN PROGRESS — the new pin committed (section 8) |
 
 ## 1 — THE READING LINK (A-1170-31's first act)
 
@@ -187,3 +188,7 @@ Zero instances by both strict forms at every leg's start and end; `.ips` 2 at th
 ### For the orchestrator
 
 - Both findings are in this fix's own code, both traced to the line, B measured by a probe, A's count measured and its cause traced; neither is a product choice. The proposed fixes are small (A: two changes in `arm()` and the hold's teardown; B: three lines in `typed(_:layout:)`) and each has its red-on-old pin (B's exists; A's (b) is one new pin). Applying them needs a rebuild of FIX and REV and a SHORT window: the hold suite and the find-bar suite once per host on FIX (×3 active if wanted), the new pin red on REV — about 6 minutes. Nothing was changed after the window; the products and the window folder are kept until you rule (FIX's Debug app is not yet the product the re-walk should use — it carries both findings).
+
+## 8 — A-1170-33: THE TWO FIXES (ruled as proposed; inside A-1170-31's design, no product choice)
+
+**The new pin, first (committed before the fixes; compiled into a FRESH `vx1170-fw3-fix` — the old FIX, REV and window folders deleted first — TEST BUILD SUCCEEDED, the lockfile unmoved, one warning the compiler's own suggestion answers: `weak var` → `weak let`, taken):** `aHoldFreedWhileItHoldsLeavesNoMonitor()` (`TakesFindKeyHoldTests`, a bare window): arm a hold on the window, drop the last reference while it holds, one turn; premises — it held before it went, nothing else kept it alive; the claim — `monitorsInstalled` is back where it was. Predicted RED on today's FIX in BOTH hosts (nothing ends a hold on its way out: the count stays one up); on REV red by its premise (the inert hold never holds).

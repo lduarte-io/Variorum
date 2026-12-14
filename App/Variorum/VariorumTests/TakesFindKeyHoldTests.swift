@@ -290,6 +290,30 @@ struct TakesFindKeyHoldTests {
         #endif
     }
 
+    /// **A hold freed while it holds leaves no monitor behind.** Its board
+    /// gone (the last reference dropped mid-hold), the hold ends on its way
+    /// out: the monitor count is back where it was, in either host.
+    @Test func aHoldFreedWhileItHoldsLeavesNoMonitor() async {
+        let rig = Rig()
+        defer { rig.close() }
+        #if DEBUG
+        let before = TakesFindKeyHold.monitorsInstalled
+        #endif
+        var hold: TakesFindKeyHold? = TakesFindKeyHold()
+        weak let watched = hold
+        hold?.window = rig.window
+        hold?.arm()
+        let heldBeforeItWent = hold?.isHolding == true
+        hold = nil
+        await Task.yield()
+        #expect(heldBeforeItWent, "premise: the hold held before it went")
+        #expect(watched == nil, "premise: nothing else kept the hold alive")
+        #if DEBUG
+        #expect(TakesFindKeyHold.monitorsInstalled == before,
+                "the hold's monitor went with it (\(TakesFindKeyHold.monitorsInstalled), was \(before))")
+        #endif
+    }
+
     /// **The field path.** Keys typed while the take holds the keyboard are
     /// kept — the take never sees them — and once the field holds the
     /// keyboard they are typed into it in order; a key typed between the
