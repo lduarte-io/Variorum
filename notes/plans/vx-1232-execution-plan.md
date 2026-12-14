@@ -272,6 +272,12 @@ Wings (vx-1086) likely merges tonight, FIRST. dec11's trial-merge of its tip wit
 
 ## TICKETS FILED BY THIS RUN (triaged at the closeout; listed in the handoff)
 
+- 2026-12-13, minted mid-run at dec11's word (the sweep's write-downs; none fixed in this run, her kickoff's rule; Snippets' and the Bookcase's accepts wait on piece 3's walk):
+  - **VX-1336** (High, Todo, Bug · Confirmed · App shell) — a dragged row's plain-text payload can land as a raw id in a note's text; the body names the declared-token pattern to copy (`batch-4-fixes.md`, fix 7).
+  - **VX-1337** (Medium, Backlog, Bug · Confirmed · Library & sidebar) — sidebar drops act with no light and no sheet (E1/E5's imports; E6's silent owned membership).
+  - **VX-1338** (Medium, Backlog, Bug · Confirmed · App shell) — the "Imported 1 note." foot receipt never fades.
+  - **VX-1339** (Medium, Backlog, Bug · Confirmed · App shell) — a drag hover over another window redraws its note as an empty Untitled page and can flip its mode row (E4; stills kept while it is open).
+
 *(none yet)*
 
 ## HER BUNDLE (held for her; each built to the stated default and flipped at her word; every look item and every PROVISIONAL sentence also goes onto VX-1286 at the closeout)
