@@ -288,8 +288,11 @@ final class BookStructureModel {
     /// **Does a drop at `site` light?** (the false-offer rule) — on a laned
     /// gathering, only where the move can work for the note in flight; a drop
     /// onto a note in the dragged note's OWN lane is the teaching moment (L-3 —
-    /// an order inside a lane is the gathering's), which acts, so it lights.
-    /// Elsewhere every site lights as it always did.
+    /// an order inside a lane is the gathering's), which acts, so it answers
+    /// true. Off a laned gathering it answers true. Its readers are the lane
+    /// faces, which ask of lanes only (a card lights its lane, never a line —
+    /// `BookView.litLane`); a book's targets light by `BookDropLine`, and a
+    /// gathering with no lanes lights nothing.
     func dropLights(_ site: PostDropSite, entries: [Queries.ReadingEntry]) -> Bool {
         guard let destination = laneDestination(of: site, entries: entries) else { return true }
         if case .post = site, let dragged = laneMoves.dragged,

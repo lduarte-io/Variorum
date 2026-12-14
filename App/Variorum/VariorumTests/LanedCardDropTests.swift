@@ -10,7 +10,9 @@
 //  (the teaching offer speaks after the drop). So a hover on a card lights
 //  the card's LANE — its heading's line under the name, and its cards' quiet
 //  outline (P-1232-B2-2, the List's face) — where the move can work, and
-//  nothing over the note's own lane. The same on the navigator's rows.
+//  nothing over the note's own lane. The same on the navigator's rows. In a
+//  gathering with NO lanes every drop on a card is the teaching offer, so no
+//  card lights at all (A-1232-18).
 //
 //  THE ORACLE: each target's own hover act and where lit lines and outlines
 //  draw (`LaneDropProbe` — a line is 2 pt tall, an outline a card's height).
@@ -56,7 +58,8 @@ struct LanedCardDropTests {
         }
     }
 
-    private func withWeek<T>(_ body: @MainActor (Week) async throws -> T) async throws -> T {
+    /// `laned` false: the same gathering with no lanes.
+    private func withWeek<T>(laned: Bool = true, _ body: @MainActor (Week) async throws -> T) async throws -> T {
         let db = try AppDatabase.inMemory()
         let start = Date(timeIntervalSince1970: 1_782_950_400)
         let tick = LockIsolated(0)
@@ -79,7 +82,9 @@ struct LanedCardDropTests {
             let tuesday = try ops.createTag(name: "tuesday").id
             let gathering = try ops.createReading(
                 name: "this week", kind: .gathering, querySpec: try RuleGrammar.encode(.tag(week)))
-            try ops.setGatheringLanes(gathering.id, lanes: [.init(rule: .tag(monday)), .init(rule: .tag(tuesday))])
+            if laned {
+                try ops.setGatheringLanes(gathering.id, lanes: [.init(rule: .tag(monday)), .init(rule: .tag(tuesday))])
+            }
             try ops.setReadingSort(gathering.id, field: .createdAt, direction: .asc)
             func note(_ title: String, _ tags: [String]) throws -> String {
                 let post = try ops.createPost(title: title)
@@ -106,7 +111,7 @@ struct LanedCardDropTests {
         }
     }
 
-    private func mount(_ week: Week) async throws -> Rig {
+    private func mount(_ week: Week, laned: Bool = true) async throws -> Rig {
         let model = BookViewModel(session: week.session, readingID: week.gathering)
         await model.adopt(try await week.db.read { [id = week.gathering] in
             try Queries.assembleReading($0, readingID: id)
@@ -124,8 +129,14 @@ struct LanedCardDropTests {
         window.contentView = hosting
         window.makeKeyAndOrderFront(nil)
         let rig = Rig(model: model, structure: structure, window: window, hosting: hosting, observe: observe)
-        await settle(rig, until: { structure.lanes.count == 2 })
-        try #require(structure.lanes.count == 2, "the premise: the two lanes are read")
+        if laned {
+            await settle(rig, until: { structure.lanes.count == 2 })
+            try #require(structure.lanes.count == 2, "the premise: the two lanes are read")
+        } else {
+            await settle(rig, until: { structure.reading?.kind == .gathering })
+            try #require(structure.reading?.kind == .gathering && !structure.lanesActive,
+                         "the premise: a gathering with no lanes is read")
+        }
         structure.mode = .outline
         let notes = (week.monday + week.tuesday).map(LaneDropSite.noteName)
         await settle(rig, until: {
@@ -213,5 +224,39 @@ struct LanedCardDropTests {
     /// **RED ON OLD.** The same through the navigator's rows.
     @Test func inTheNavigatorARowOfTheNotesOwnLaneLightsNothing() async throws {
         try await inLane(.navigator)
+    }
+
+    // MARK: - A gathering with no lanes (A-1232-18)
+
+    /// A gathering with NO lanes has no order of hers to place a note in:
+    /// every drop on a card is the teaching offer, which moves nothing, so no
+    /// card lights — over a card of its own tags or of others' alike. The drop
+    /// still acts: the offer speaks (the guard, green on both sides).
+    private func unlaned(_ face: LaneDropSite.Face) async throws {
+        try await withWeek(laned: false) { week in
+            let rig = try await mount(week, laned: false)
+            defer { rig.close() }
+            let payload = rig.structure.postDragPayload(week.monday[0])
+            for target in [week.monday[1], week.tuesday[0]] {
+                let lines = try await lit(rig, week, face, over: LaneDropSite.noteName(target), expect: nil)
+                #expect(lines.isEmpty,
+                        "\(face): a card of a gathering with no lanes lights nothing (lit: \(lines.keys.sorted()))")
+            }
+            let card = try #require(
+                LaneDropProbe.region(week.gathering, face, named: LaneDropSite.noteName(week.tuesday[0])))
+            #expect(card.accept([payload]), "\(face): the drop still acts")
+            #expect(week.session.status.spoken?.text == BindCopy.teachingOffer,
+                    "\(face): the teaching offer speaks after the drop")
+        }
+    }
+
+    /// **RED ON OLD** (the card lit a 2-pt line at its own top).
+    @Test func onThePageACardOfAGatheringWithNoLanesLightsNothing() async throws {
+        try await unlaned(.page)
+    }
+
+    /// **RED ON OLD.** The same through the navigator's rows.
+    @Test func inTheNavigatorARowOfAGatheringWithNoLanesLightsNothing() async throws {
+        try await unlaned(.navigator)
     }
 }

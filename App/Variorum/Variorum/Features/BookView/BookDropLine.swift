@@ -53,12 +53,14 @@ nonisolated enum BookDropLine: Equatable, Sendable {
 
     /// **The line for `drag` held over `hover`**, nil where nothing lights:
     /// nothing in flight (a foreign drag — its drop is refused), or a drop
-    /// that would change nothing (the dragged note's own slot and the one
-    /// after it, a note already first in the chapter under it, a chapter onto
-    /// itself or the boundary it already stands at). A drop that refuses
-    /// WITH its road (a re-place inside its own chapter under a stamp order —
-    /// `needsManualOrder`) lights where it was offered, since that refusal is
-    /// the drop's act.
+    /// that would move nothing (the dragged note's own slot and the one after
+    /// it, a note already first in the chapter under it, a chapter onto
+    /// itself or the boundary it already stands at, and a re-place inside
+    /// the note's own chapter under a stamp order — `needsManualOrder`, whose
+    /// drop refuses with its road and moves nothing, as a laned gathering's
+    /// in-lane drop speaks its offer and moves nothing). A note held over
+    /// another chapter's row where no slot is named lights that chapter
+    /// (`intoChapter`).
     ///
     /// `entries` is the reading's own order (the unfiled landing reads it:
     /// a note leaving its chapter keeps its place in that order).
@@ -115,10 +117,8 @@ nonisolated enum BookDropLine: Equatable, Sendable {
         let plan: BookStructureModel.PostDropPlan
         switch BookStructureModel.postDropOutcome(
             site, dragged: postID, groups: groups, reposition: reposition, frozen: frozen) {
-        case .nothing:
+        case .nothing, .needsManualOrder:
             return nil
-        case .needsManualOrder:
-            return offered(hover)
         case .plan(let resolved):
             plan = resolved
         }
@@ -126,26 +126,17 @@ nonisolated enum BookDropLine: Equatable, Sendable {
         switch hover {
         case .chapter(let target):
             return .underChapterName(target)
-        case .note(let target):
-            return landedLine(postID, plan: plan, groups: groups) ?? .aboveNote(target)
+        case .note:
+            return landedLine(postID, plan: plan, groups: groups) ?? .intoChapter(plan.sectionID)
         case .end:
             return unfiledLine(postID, groups: groups, entries: entries)
-        }
-    }
-
-    /// Where a drop that refuses with its road was offered.
-    private static func offered(_ hover: Hover) -> BookDropLine {
-        switch hover {
-        case .note(let target): .aboveNote(target)
-        case .chapter(let target): .underChapterName(target)
-        case .end: .bookEnd
         }
     }
 
     /// The slot an ANCHORED plan gives the note: above the note that will
     /// follow it in its chapter, else the boundary after that chapter. nil —
     /// the plan names no slot (it only changes the chapter; the order places
-    /// the note), and the line stays on the row it was offered on.
+    /// the note), and the chapter lights whole (`intoChapter`).
     private static func landedLine(
         _ postID: String, plan: BookStructureModel.PostDropPlan, groups: Groups
     ) -> BookDropLine? {

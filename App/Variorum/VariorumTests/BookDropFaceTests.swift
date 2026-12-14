@@ -12,7 +12,9 @@
 //  there, or a drag that carries nothing of this book); the end zones draw
 //  their line over the zone (never a bar that pushes the zone down), light
 //  for a note where it lands, and — in the navigator — take the whole room
-//  under the last row.
+//  under the last row. In a stamp order (A-1232-18) a note held over another
+//  chapter's card lights that chapter whole (its heading's line under the
+//  name, its cards' quiet outline), and nothing inside its own chapter.
 //
 //  THE ORACLE: each target's own hover and drop acts and where lit lines
 //  draw (`LaneDropProbe` — the closures a real drag calls; a SwiftUI
@@ -60,7 +62,11 @@ struct BookDropFaceTests {
         }
     }
 
-    private func withShelf<T>(loose: Bool = false, _ body: @MainActor (Shelf) async throws -> T) async throws -> T {
+    /// `stamped`: the book reads in a stamp order (created, oldest first —
+    /// the hand order's own sequence, so the groups read the same).
+    private func withShelf<T>(
+        loose: Bool = false, stamped: Bool = false, _ body: @MainActor (Shelf) async throws -> T
+    ) async throws -> T {
         let db = try AppDatabase.inMemory()
         let start = Date(timeIntervalSince1970: 1_782_950_400)
         let tick = LockIsolated(0)
@@ -102,6 +108,9 @@ struct BookDropFaceTests {
                 _ = try ops.newBlock(in: post.id, text: "A note in no chapter.")
                 try ops.addPostToReading(post.id, to: book.id)
                 looseID = post.id
+            }
+            if stamped {
+                try ops.setReadingSort(book.id, field: .createdAt, direction: .asc)
             }
             return try await body(Shelf(
                 session: session, db: db, book: book.id, chapters: chapters, notes: notes, loose: looseID))
@@ -389,6 +398,67 @@ struct BookDropFaceTests {
 
     @Test func inTheNavigatorANoteOverTheEndZoneLightsWhereItLands() async throws {
         try await endZoneForANote(.navigator)
+    }
+
+    // MARK: - A stamp-ordered book (A-1232-18)
+
+    /// **RED ON OLD** (every card lit a line at its own top for every note).
+    /// In a stamp order a note joins another chapter where the order places
+    /// it, never at a slot: a garden note held over a harbour card lights
+    /// HARBOUR — its heading's line under the name and its cards' quiet
+    /// outline — and no line between cards; held over the loose note's card
+    /// it lights the notes outside every chapter the same way (the "unfiled"
+    /// heading's line under its name, the loose card's outline). Inside the
+    /// note's own chapter a drop moves nothing (the row right after it) or
+    /// refuses with its road (a re-place the stamp order cannot take):
+    /// nothing lights.
+    private func stampOrderedCards(_ face: LaneDropSite.Face) async throws {
+        try await withShelf(loose: true, stamped: true) { shelf in
+            let rig = try await mount(shelf)
+            defer { rig.close() }
+            try #require(!rig.structure.repositionsOnDrop(viewOrder: rig.model.viewOrder),
+                         "the premise: the book reads in a stamp order")
+            let loose = try #require(shelf.loose)
+            await settle(rig, until: { (LaneDropProbe.region(shelf.book, face, named: LaneDropSite.noteName(loose))?.frame.height ?? 0) > 0 })
+            let harbour = shelf.chapters[2]
+            let harbourCards = shelf.notes[2].map(LaneDropSite.noteName)
+            let (g0, g1) = (shelf.notes[1][0], shelf.notes[1][1])
+
+            _ = rig.structure.postDragPayload(g0)
+            var lines = try await lit(rig, shelf, face, over: harbourCards[1], expect: harbour)
+            #expect(Set(lines.keys) == Set([harbour] + harbourCards),
+                    "\(face): harbour lights whole — its heading and its cards, nothing else (lit: \(name(shelf, lines)))")
+            for card in harbourCards {
+                #expect((lines[card]?.height ?? 0) > 4,
+                        "\(face): a harbour card wears the chapter's outline, never a 2-pt line between cards (\(card): \(String(describing: lines[card])))")
+            }
+            if let line = lines[harbour], let heading = LaneDropProbe.region(shelf.book, face, named: harbour) {
+                #expect(line.minY >= heading.frame.maxY - 0.5 && line.minY <= heading.frame.maxY + 1,
+                        "\(face): the heading's line hangs under its name (line top \(line.minY), heading foot \(heading.frame.maxY))")
+            }
+
+            lines = try await lit(
+                rig, shelf, face, over: LaneDropSite.noteName(loose), expect: LaneDropSite.unfiledHeadingName)
+            #expect(Set(lines.keys) == [LaneDropSite.unfiledHeadingName, LaneDropSite.noteName(loose)],
+                    "\(face): out of every chapter — the unfiled notes light whole (lit: \(name(shelf, lines)))")
+            #expect((lines[LaneDropSite.noteName(loose)]?.height ?? 0) > 4,
+                    "\(face): the loose card wears the outline, never a 2-pt line")
+
+            lines = try await lit(rig, shelf, face, over: LaneDropSite.noteName(g1), expect: nil)
+            #expect(lines.isEmpty, "\(face): the row right after it lights nothing (lit: \(name(shelf, lines)))")
+            _ = rig.structure.postDragPayload(g1)
+            lines = try await lit(rig, shelf, face, over: LaneDropSite.noteName(g0), expect: nil)
+            #expect(lines.isEmpty,
+                    "\(face): a re-place inside its own chapter, which the stamp order refuses with its road, lights nothing (lit: \(name(shelf, lines)))")
+        }
+    }
+
+    @Test func onThePageAStampOrderedBookLightsTheChapterANoteJoins() async throws {
+        try await stampOrderedCards(.page)
+    }
+
+    @Test func inTheNavigatorAStampOrderedBookLightsTheChapterANoteJoins() async throws {
+        try await stampOrderedCards(.navigator)
     }
 
     /// **RED ON OLD** (the zone starts a group's gap below the last row and is

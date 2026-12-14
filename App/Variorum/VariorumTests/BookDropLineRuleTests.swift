@@ -119,14 +119,49 @@ struct BookDropLineRuleTests {
         #expect(loose.line(.chapter("walk"), .end) == .afterChapters)
     }
 
-    @Test func aStampOrderLightsTheRefusalWithItsRoadAndNothingAtItsOwnSlot() {
+    /// **RED ON OLD** (the rule before the stamp order's chapter light: a
+    /// card of another chapter lit above itself, and a re-place inside the
+    /// note's own chapter — which refuses with its road — lit where it was
+    /// offered). In a stamp order a note joins another chapter where the
+    /// order places it: the chapter lights whole, never a line above the
+    /// card; inside its own chapter the drop moves nothing, so nothing lights.
+    @Test func aStampOrderLightsTheChapterANoteJoinsAndNothingInsideItsOwn() {
         let book = Book()
-        #expect(book.line(.post("g0"), .note("g2"), reposition: false) == .aboveNote("g2"),
-                "a re-place inside its own chapter refuses with the road, where it was offered")
+        #expect(book.line(.post("g0"), .note("g2"), reposition: false) == nil,
+                "a re-place inside its own chapter refuses with the road and moves nothing")
         #expect(book.line(.post("g0"), .note("g1"), reposition: false) == nil, "its own slot")
-        #expect(book.line(.post("g0"), .note("w0"), reposition: false) == .aboveNote("w0"),
-                "another chapter: it joins, the order places it")
-        #expect(book.line(.post("g1"), .chapter("garden"), reposition: false) == .underChapterName("garden"))
+        #expect(book.line(.post("g0"), .note("w0"), reposition: false) == .intoChapter("walk"),
+                "another chapter: it joins where the order places it — the chapter lights")
+        #expect(book.line(.post("g0"), .note("h1"), reposition: false) == .intoChapter("harbour"))
+        #expect(book.line(.post("g1"), .chapter("garden"), reposition: false) == nil,
+                "its own chapter's heading: a re-place that moves nothing")
+        #expect(book.line(.post("g0"), .chapter("harbour"), reposition: false) == .underChapterName("harbour"),
+                "another chapter's heading: under its name, as ever")
+
+        let loose = Book(loose: true)
+        #expect(loose.line(.post("g0"), .note("u"), reposition: false) == .intoChapter(nil),
+                "out of every chapter, among the unfiled notes where the order places it")
+        #expect(loose.line(.post("u"), .note("g0"), reposition: false) == .intoChapter("garden"))
+        // The hand order is untouched: another chapter's row names its slot.
+        #expect(book.line(.post("g0"), .note("w0")) == .aboveNote("w0"))
+    }
+
+    /// The Book Panel reads the same rule: in a stamp order a note held over
+    /// another chapter's row lights under that chapter's name (under
+    /// "unfiled" for the notes outside every chapter), and nothing inside its
+    /// own chapter.
+    @Test func thePanelLightsTheChapterANoteJoinsInAStampOrder() {
+        let book = Book(loose: true)
+        let groups = book.groups
+        let lines = BookPanelBrain.lines(groups)
+        func panel(_ drag: BookPanelDrag, _ site: BookPanelBrain.DropSite) -> BookPanelBrain.DropLine? {
+            BookPanelBrain.dropLine(
+                drag, over: site, lines: lines, groups: groups, entries: book.entries,
+                sections: book.sections, manualOrder: false, frozen: false)
+        }
+        #expect(panel(.note("g0"), .note("w0")) == .below(BookPanelBrain.Line.chapterID("walk")))
+        #expect(panel(.note("g0"), .note("u")) == .below(BookPanelBrain.Line.unfiled.id))
+        #expect(panel(.note("g0"), .note("g2")) == nil)
     }
 
     @Test func aPinnedRunsEdgeIsWhereTheNoteLands() {
