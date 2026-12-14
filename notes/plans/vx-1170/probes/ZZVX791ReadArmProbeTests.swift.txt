@@ -1,0 +1,90 @@
+//
+//  ZZVX791ReadArmProbeTests.swift — THROWAWAY probe (VX-1170 unit 7, VX-791's remainder).
+//  Inert unless TEST_RUNNER_VX791_PROBE=1. Asserts nothing: its readings are the
+//  VX791MARK lines and the "Modifying state during view update" lines between them.
+//
+//  One READ pane in an offscreen host, its text owned by an observed box. Each arm
+//  changes the box's text from the test (outside any SwiftUI update), lets SwiftUI
+//  update (the pane's updateNSView adopts the new text: adoptProjectionText ->
+//  remeasure -> the publisher's synchronous height write), and brackets the turns
+//  with markers. Arms: a taller text, a same-height text, a control (no change).
+//
+
+#if DEBUG
+import AppKit
+import Foundation
+import SwiftUI
+import Testing
+@testable import Variorum
+
+@MainActor
+@Observable
+private final class ZZ791Box {
+    var text: String
+    init(_ text: String) { self.text = text }
+}
+
+private struct ZZ791Host: View {
+    let box: ZZ791Box
+    var body: some View {
+        PaneSurfaceView(text: box.text, isLive: false, role: "zz791", variantID: "zz791-take")
+            .frame(width: 400)
+    }
+}
+
+@MainActor
+@Suite("ZZ VX-791 probe — the read arm's height write inside the view update", .serialized, .leftWindowsLetGo,
+       .enabled(if: ProcessInfo.processInfo.environment["VX791_PROBE"] == "1"))
+struct ZZVX791ReadArmProbe {
+    private func panes(in view: NSView) -> [PaneTextView] {
+        var found: [PaneTextView] = []
+        if let pane = view as? PaneTextView { found.append(pane) }
+        for sub in view.subviews { found.append(contentsOf: panes(in: sub)) }
+        return found
+    }
+
+    private func settle(_ host: NSHostingController<AnyView>, turns: Int = 8) async {
+        for _ in 0..<turns {
+            host.view.layoutSubtreeIfNeeded()
+            RunLoop.main.run(until: Date().addingTimeInterval(0.02))
+            await Task.yield()
+        }
+    }
+
+    @Test func readArm() async throws {
+        let box = ZZ791Box("One short line of a read pane.")
+        let host = NSHostingController(rootView: AnyView(ZZ791Host(box: box)))
+        let window = NSWindow(
+            contentRect: NSRect(x: -20_000, y: -20_000, width: 460, height: 700),
+            styleMask: [.borderless], backing: .buffered, defer: false)
+        window.contentViewController = host
+        host.view.frame = NSRect(x: 0, y: 0, width: 460, height: 700)
+        defer {
+            window.contentViewController = nil
+            window.close()
+        }
+        print("VX791MARK|BEGIN mount")
+        await settle(host, turns: 12)
+        guard let pane = panes(in: host.view).first else {
+            print("VX791MARK|NOPANE")
+            return
+        }
+        print("VX791MARK|END mount published=\(pane.heightsPublished) h=\(pane.bounds.height)")
+
+        let arms: [(String, String?)] = [
+            ("taller", (1...4).map { "Line \($0): the river carried her letters past the mill and into the town where nobody read them twice." }.joined(separator: "\n")),
+            ("sameHeight", (1...4).map { "Line \($0): the river carried her letters past the mill and into the town where nobody read them once." }.joined(separator: "\n")),
+            ("shorter", "One short line again."),
+            ("control", nil),
+        ]
+        for (name, text) in arms {
+            let before = pane.heightsPublished
+            let heightBefore = pane.bounds.height
+            print("VX791MARK|BEGIN \(name)")
+            if let text { box.text = text }
+            await settle(host)
+            print("VX791MARK|END \(name) published=\(pane.heightsPublished - before) h=\(heightBefore)->\(pane.bounds.height)")
+        }
+    }
+}
+#endif
