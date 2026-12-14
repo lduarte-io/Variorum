@@ -78,6 +78,8 @@ final class TakesFindController {
     private(set) var fieldHoldsKeyboard = false
     /// Increments each time a door asks the bar to focus its field (⌘F).
     private(set) var fieldFocusRequests = 0
+    /// The keys typed after ⌘F, until the field holds the keyboard.
+    let keyHold = TakesFindKeyHold()
     private(set) var matchesByVariant: [String: [NSRange]] = [:]
     /// R-18l-10's marker counts — per block, matches on takes it is not
     /// showing (only with the toggle OFF).

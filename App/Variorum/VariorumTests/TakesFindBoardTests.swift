@@ -1148,6 +1148,457 @@ struct TakesFindBoardTests {
         }
     }
 
+    // MARK: - The keys typed after ⌘F (the key hold — A-1170-31, P-1170-6)
+
+    /// U.S.-layout key codes for the letters these pins type.
+    nonisolated private static let letterCodes: [Character: UInt16] = [
+        "a": 0, "b": 11, "e": 14, "h": 4, "l": 37, "m": 46, "n": 45, "o": 31, "r": 15,
+        "t": 17, "x": 7]
+
+    /// Each letter's key-down and key-up, as the window receives them.
+    private func keyStrokes(_ text: String, _ window: NSWindow) throws -> [NSEvent] {
+        var events: [NSEvent] = []
+        for character in text {
+            let code = try #require(Self.letterCodes[character], "a key code for \(character)")
+            for type in [NSEvent.EventType.keyDown, .keyUp] {
+                events.append(try #require(NSEvent.keyEvent(
+                    with: type, location: .zero, modifierFlags: [],
+                    timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: window.windowNumber,
+                    context: nil, characters: String(character),
+                    charactersIgnoringModifiers: String(character), isARepeat: false, keyCode: code)))
+            }
+        }
+        return events
+    }
+
+    private func post(_ events: [NSEvent]) {
+        for event in events { NSApp.postEvent(event, atStart: false) }
+    }
+
+    /// Dispatches every queued key event the way the app's own loop does —
+    /// dequeued, then sent (a local monitor sees it inside the send) — with no
+    /// layout between. Returns how many it dispatched.
+    @discardableResult
+    private func dispatchQueuedKeys() -> Int {
+        var dispatched = 0
+        while let event = NSApp.nextEvent(
+            matching: [.keyDown, .keyUp], until: .distantPast, inMode: .default, dequeue: true
+        ) {
+            NSApp.sendEvent(event)
+            dispatched += 1
+        }
+        return dispatched
+    }
+
+    /// Types `text` at her pace: one key, then about one keystroke's interval
+    /// of the harness's turns, in which the app's own loop dispatches it.
+    private func typeAtHerPace(_ text: String, _ window: NSWindow, _ hosting: NSView) async throws {
+        for character in text {
+            post(try keyStrokes(String(character), window))
+            await settle(window, hosting, until: { false }, maxTurns: 2)
+        }
+    }
+
+    /// What every pin of the hold says when it fails.
+    private func holdFacts(_ model: TakesViewModel, _ window: NSWindow, _ hosting: NSView,
+                           _ blocks: [(block: String, variant: String)], moves: [KeyboardHolder]) -> String {
+        let hold = model.find.keyHold
+        return """
+            the query "\(model.find.query)"; the keyboard: \
+            \(keyboardHolder(window.firstResponder, in: window, hosting: hosting, blocks: blocks)); its moves \
+            since ⌘F: \(moves); kept \(hold.keysKept), handed to the field \(hold.keysHandedToTheField), \
+            landed in the query \(hold.keysLandedInTheQuery), holding \(hold.isHolding); \
+            NSApp.isActive=\(NSApp.isActive)
+            """
+    }
+
+    /// The walk's note (F-W-3's shape): forty paragraphs of 12 to 95 words.
+    nonisolated private static func walkText(_ number: Int) -> String {
+        let bank = ["the", "village", "of", "remember", "and", "light", "bridges", "a", "morning",
+                    "river", "kept", "salt", "hills", "she", "windows", "bell", "once", "over",
+                    "through", "shape"]
+        let count = [70, 25, 70, 25, 12, 45, 12, 95][number % 8]
+        let run = (0..<count).map { bank[(number * 7 + $0 * 3) % bank.count] }.joined(separator: " ")
+        return String(format: "P%02d — ", number) + run + "."
+    }
+
+    /// A walk block's second take: 23 to 63 words.
+    nonisolated private static func walkAlternate(_ number: Int) -> String {
+        let bank = ["town", "bell", "over", "the", "dogs", "patrol", "weather", "up", "came", "long"]
+        let count = [23, 43, 63][number % 3]
+        let run = (0..<count).map { bank[(number * 5 + $0) % bank.count] }.joined(separator: " ")
+        return String(format: "P%02d alt — ", number) + run + "."
+    }
+
+    /// **P-QUEUED — the queued face, F-W-3's walk by construction.** Write's
+    /// caret on block 35 of the walk's note (margin grid, the even blocks from
+    /// 13 on fanned and open); into Takes: the entry ring makes block 35's take
+    /// LIVE and it holds the keyboard while the entry landing is pending. Then,
+    /// in ONE synchronous block with no layout between, ⌘F is handled and her
+    /// first letters, already queued behind it, are dispatched right after —
+    /// the walk's +200 ms order, where ⌘F waited in the queue behind the
+    /// board's first render. The rest of the word follows at her pace while
+    /// the bar opens. Every letter reaches the find field in order, and not
+    /// one reaches her take. Without the hold, the queued letters are written
+    /// into her take (the walk's three reps) and the field gets only the rest.
+    @Test func aWordTypedRightBehindCommandFDuringTheEntryLandingReachesTheFieldNeverTheTake() async throws {
+        let fanned: (Int) -> Bool = { $0 >= 12 && $0 % 2 == 0 }
+        try await withSession(
+            blocks: 40, text: { TakesFindBoardTests.walkText($0) },
+            prepare: { session, made in
+                try session.operations.setFanStyle(.marginGrid)
+                for (index, block) in made.enumerated() where fanned(index) {
+                    let take = try session.operations.branchVariant(block.block, from: block.variant)
+                    try session.operations.autosave(
+                        take.id, text: TakesFindBoardTests.walkAlternate(index + 1), charDelta: 40)
+                }
+            }
+        ) { session, fixture, db, _ in
+            let router = session.commandRouter
+            let target = fixture.blocks[34]
+            let token = enterOn(target, router, fixture.postID)
+            defer {
+                router.unregisterDetail(token)
+                router.forgetCurrentBlock(for: fixture.postID)
+            }
+            session.editorRouter.takesExpandedBlocks[fixture.postID] = Set(
+                fixture.blocks.indices.filter(fanned).map { fixture.blocks[$0].block })
+            let model = try await landingModel(session: session, fixture: fixture, db: db)
+            #expect(model.expandedBlocks.contains(target.block),
+                    "premise: the walk's fans are open, block 35's among them")
+            let (window, hosting) = bareMount(model, session: session, postID: fixture.postID)
+            defer {
+                window.orderOut(nil)
+                window.close()
+            }
+
+            // Block 35's take live and holding the keyboard while the landing
+            // is pending — checked after every one-millisecond await, so ⌘F
+            // comes as soon as it is so.
+            @MainActor func herTakeHoldsTheKeyboardMidLanding() -> Bool {
+                guard model.articleLanding != nil, let take = pane(target.variant, in: hosting) else { return false }
+                return take.isEditable && window.firstResponder === take
+            }
+            let pollBound = Date().addingTimeInterval(Self.eventBound)
+            var reached = false
+            poll: while Date() < pollBound {
+                hosting.layoutSubtreeIfNeeded()
+                window.layoutIfNeeded()
+                window.displayIfNeeded()
+                pump(0.02)
+                let turnEnds = Date().addingTimeInterval(0.02)
+                while Date() < turnEnds {
+                    try? await Task.sleep(for: .milliseconds(1))
+                    if herTakeHoldsTheKeyboardMidLanding() { reached = true; break poll }
+                }
+            }
+            try #require(reached, """
+                premise: block 35's take went live and held the keyboard while the entry landing was \
+                pending — within \(Int(Self.eventBound)) s the landing \
+                \(model.articleLanding == nil ? "ended first" : "was pending but her take never held the keyboard")
+                """)
+            let herTake = try #require(pane(target.variant, in: hosting))
+            let takeBefore = herTake.string
+            let bufferBefore = model.liveBuffers[target.variant]
+            let blocks = fixture.blocks
+            let trail = ResponderTrail(window) { self.keyboardHolder($0, in: window, hosting: hosting, blocks: blocks) }
+            defer { trail.stop() }
+
+            // ONE synchronous block: ⌘F handled, her first letters dispatched
+            // right behind it, no layout between.
+            let word = "harbor"
+            let head = try keyStrokes(String(word.prefix(3)), window)
+            let handled = router.dispatch(.find(.show))
+            post(head)
+            let barAbsentAtTheDispatch = findField(in: hosting) == nil
+            let dispatched = dispatchQueuedKeys()
+            let commandFEndedTheLanding = model.articleLanding == nil
+
+            // The rest of the word at her pace while the bar opens.
+            try await typeAtHerPace(String(word.dropFirst(3)), window, hosting)
+            _ = await settle(window, hosting, within: Self.eventBound) {
+                self.fieldHolds(model, window, hosting, blocks) && model.find.query == word
+                    && !model.find.keyHold.isHolding
+            }
+            let facts = holdFacts(model, window, hosting, blocks, moves: trail.moves)
+            #expect(handled, "premise: the board handled ⌘F")
+            #expect(commandFEndedTheLanding, "⌘F ended the pending landing — \(facts)")
+            #expect(barAbsentAtTheDispatch,
+                    "non-vacuity: the bar was not on the board yet when her first letters were dispatched")
+            #expect(dispatched == head.count,
+                    "non-vacuity: every queued key event was dispatched right behind ⌘F (\(dispatched) of \(head.count))")
+            #expect(herTake.string == takeBefore, """
+                not a letter reached her take — it begins "\(herTake.string.prefix(24))" — \(facts)
+                """)
+            #expect(model.liveBuffers[target.variant] == bufferBefore, "her take's buffer is unchanged — \(facts)")
+            let aKeyReachedTheField = !model.find.query.isEmpty
+            if aKeyReachedTheField || NSApp.isActive {
+                #expect(model.find.query == word, "every letter reached the find field, in order — \(facts)")
+                #expect(fieldHolds(model, window, hosting, blocks), "the find field holds the keyboard — \(facts)")
+            } else {
+                // An inactive host where no key reached the field at all —
+                // neither a handed-over one nor one typed after the hand-over —
+                // so the field's text proves nothing here; the hold's own facts
+                // do: it kept her first letters and handed every kept key over.
+                let hold = model.find.keyHold
+                #expect(hold.keysKept >= 3 && hold.keysHandedToTheField == hold.keysKept, """
+                    the hold kept her first letters and handed them to the field (an inactive host; no key \
+                    reached the field's text) — \(facts)
+                    """)
+            }
+            #expect(!model.find.keyHold.isHolding, "the hold ended — \(facts)")
+            #if DEBUG
+            #expect(TakesFindKeyHold.monitorsInstalled == 0, "no key monitor outlives the hold")
+            #endif
+        }
+    }
+
+    /// **P-PROMPT — the focus gap after the misroute.** The forced order (the
+    /// bar's request carried out against block 30's READ pane); her word
+    /// starts right after the update that inserts the bar, before the bar asks
+    /// again, and goes on at her pace. Every letter reaches the find field in
+    /// order; blocks 30 and 40 are untouched. Without the hold, the letters
+    /// typed in the gap go to the read pane and are lost. Whether this rep's
+    /// first request misrouted is the host's state (the forced test's own
+    /// log line says the same), printed.
+    @Test func aWordTypedInTheFocusGapAfterTheMisrouteReachesTheField() async throws {
+        try await withSession(blocks: 60) { session, fixture, db, mount in
+            let router = session.commandRouter
+            let token = enterOn(fixture.blocks[39], router, fixture.postID)
+            defer {
+                router.unregisterDetail(token)
+                router.forgetCurrentBlock(for: fixture.postID)
+            }
+            let (model, window, hosting) = try await reachTheForcedOrder(
+                session: session, fixture: fixture, db: db, mount: mount)
+            defer {
+                window.orderOut(nil)
+                window.close()
+            }
+            let b30 = fixture.blocks[29], b40 = fixture.blocks[39]
+            @MainActor func takes() -> [String?] {
+                [pane(b30.variant, in: hosting)?.string, pane(b40.variant, in: hosting)?.string,
+                 model.liveBuffers[b30.variant], model.liveBuffers[b40.variant]]
+            }
+            let before = takes()
+            let blocks = fixture.blocks
+            let trail = ResponderTrail(window) { self.keyboardHolder($0, in: window, hosting: hosting, blocks: blocks) }
+            defer { trail.stop() }
+            let word = "lantern"
+            model.find.open()
+            // The update that inserts the bar carries its request out.
+            hosting.layoutSubtreeIfNeeded()
+            window.layoutIfNeeded()
+            window.displayIfNeeded()
+            let atTheFirstKey = keyboardHolder(window.firstResponder, in: window, hosting: hosting, blocks: blocks)
+            print("VX1293-PROMPT at the first key the keyboard was \(atTheFirstKey) (misrouted: \(atTheFirstKey.isReadPane))")
+            post(try keyStrokes(String(word.prefix(1)), window))
+            dispatchQueuedKeys()
+            try await typeAtHerPace(String(word.dropFirst()), window, hosting)
+            _ = await settle(window, hosting, within: Self.eventBound) {
+                self.fieldHolds(model, window, hosting, blocks) && model.find.query == word
+                    && !model.find.keyHold.isHolding
+            }
+            let facts = holdFacts(model, window, hosting, blocks, moves: trail.moves)
+                + "; at the first key: \(atTheFirstKey)"
+            #expect(takes() == before, "blocks 30 and 40 are untouched — \(facts)")
+            let aKeyReachedTheField = !model.find.query.isEmpty
+            if aKeyReachedTheField || NSApp.isActive {
+                #expect(model.find.query == word, "every letter reached the find field, in order — \(facts)")
+                #expect(fieldHolds(model, window, hosting, blocks), "the find field holds the keyboard — \(facts)")
+            } else {
+                let hold = model.find.keyHold
+                #expect(hold.keysKept >= 1 && hold.keysHandedToTheField == hold.keysKept, """
+                    the hold kept the letters typed in the gap and handed them to the field (an inactive host; \
+                    no key reached the field's text) — \(facts)
+                    """)
+            }
+            #expect(!model.find.keyHold.isHolding, "the hold ended — \(facts)")
+            #if DEBUG
+            #expect(TakesFindKeyHold.monitorsInstalled == 0, "no key monitor outlives the hold")
+            #endif
+        }
+    }
+
+    /// **Her click inside the hold ends it; the letters she typed before it
+    /// land in the find query (P-1170-6, e1).** A remembered query; the
+    /// forced order; ⌘F and her letters right behind it; the bar inserted and
+    /// its check started; then her click into block 38's take — a real
+    /// mouse-down and mouse-up through the app. Her letters replace the
+    /// remembered query whichever way the hold ended (the field took them, or
+    /// her click landed them there — the facts say which); no take changed;
+    /// the keyboard stays where she clicked. Without the hold, her letters
+    /// are typed into block 40's live take.
+    @Test func herClickInsideTheHoldEndsItAndHerLettersLandInTheQuery() async throws {
+        try await withSession(blocks: 60) { session, fixture, db, mount in
+            let router = session.commandRouter
+            let token = enterOn(fixture.blocks[39], router, fixture.postID)
+            defer {
+                router.unregisterDetail(token)
+                router.forgetCurrentBlock(for: fixture.postID)
+            }
+            session.editorRouter.takesFind = TakesFindMemory(query: "lantern")
+            let (model, window, hosting) = try await reachTheForcedOrder(
+                session: session, fixture: fixture, db: db, mount: mount)
+            defer {
+                window.orderOut(nil)
+                window.close()
+            }
+            #expect(model.find.query == "lantern", "premise: the session remembers a query")
+            let b38 = fixture.blocks[37], b40 = fixture.blocks[39]
+            let pane38 = try #require(pane(b38.variant, in: hosting), "premise: block 38's row is built")
+            @MainActor func takes() -> [String?] {
+                [pane38.string, pane(b40.variant, in: hosting)?.string,
+                 model.liveBuffers[b38.variant], model.liveBuffers[b40.variant]]
+            }
+            let before = takes()
+            let blocks = fixture.blocks
+            let trail = ResponderTrail(window) { self.keyboardHolder($0, in: window, hosting: hosting, blocks: blocks) }
+            defer { trail.stop() }
+            // ⌘F and her letters right behind it.
+            model.find.open()
+            post(try keyStrokes("me", window))
+            dispatchQueuedKeys()
+            // The bar inserted; its check starts on the next turn.
+            hosting.layoutSubtreeIfNeeded()
+            window.layoutIfNeeded()
+            window.displayIfNeeded()
+            await Task.yield()
+            // Her click, queued to the app, dispatched at the next turn.
+            let point = pane38.convert(NSPoint(x: 30, y: 10), to: nil)
+            let stamp = ProcessInfo.processInfo.systemUptime
+            let down = try #require(NSEvent.mouseEvent(
+                with: .leftMouseDown, location: point, modifierFlags: [], timestamp: stamp,
+                windowNumber: window.windowNumber, context: nil, eventNumber: 1, clickCount: 1, pressure: 1))
+            let up = try #require(NSEvent.mouseEvent(
+                with: .leftMouseUp, location: point, modifierFlags: [], timestamp: stamp + 0.05,
+                windowNumber: window.windowNumber, context: nil, eventNumber: 2, clickCount: 1, pressure: 0))
+            let hostActiveAtTheClick = NSApp.isActive
+            NSApp.postEvent(down, atStart: false)
+            NSApp.postEvent(up, atStart: false)
+            let checkOver = Date().addingTimeInterval(Self.barCheckSeconds + 0.4)
+            _ = await settle(window, hosting, within: Self.eventBound) { Date() > checkOver }
+            let holder = keyboardHolder(window.firstResponder, in: window, hosting: hosting, blocks: blocks)
+            let facts = holdFacts(model, window, hosting, blocks, moves: trail.moves)
+            #expect(model.find.query == "me",
+                    "her letters replaced the remembered query, whichever way the hold ended — \(facts)")
+            #expect(takes() == before, "no take changed — \(facts)")
+            #expect(!model.find.keyHold.isHolding, "the hold ended — \(facts)")
+            let atBlock38: (KeyboardHolder) -> Bool = { $0 == .livePane(block: 38) || $0 == .readPane(block: 38) }
+            let clickLanded = trail.moves.contains(where: atBlock38) || atBlock38(holder)
+            if clickLanded || hostActiveAtTheClick {
+                #expect(atBlock38(holder), "her click put the keyboard in block 38's take and it stayed there — \(facts)")
+                #expect(!fieldHolds(model, window, hosting, blocks),
+                        "the bar never took the keyboard back from her click — \(facts)")
+            }
+            #if DEBUG
+            #expect(TakesFindKeyHold.monitorsInstalled == 0, "no key monitor outlives the hold")
+            #endif
+        }
+    }
+
+    /// **A ⌘ chord inside the hold passes through and acts.** Block 1's take
+    /// live and holding the keyboard; ⌘F; then ⌘→ right behind it: the hold
+    /// does not keep it, so ⌘→ moves the take's caret to its line's end as it
+    /// always does, and the hold still holds (a chord neither ends it nor is
+    /// kept); a letter after the chord is kept and reaches the field.
+    @Test func aCommandChordInsideTheHoldPassesThroughAndActs() async throws {
+        try await withSession(blocks: 12) { session, fixture, db, mount in
+            let router = session.commandRouter
+            let first = fixture.blocks[0]
+            let token = enterOn(first, router, fixture.postID)
+            defer {
+                router.unregisterDetail(token)
+                router.forgetCurrentBlock(for: fixture.postID)
+            }
+            let model = try await landingModel(session: session, fixture: fixture, db: db)
+            let (window, hosting) = await mount(model)
+            let live = await settle(window, hosting, within: Self.eventBound) {
+                self.pane(first.variant, in: hosting).map { $0.isEditable && window.firstResponder === $0 } ?? false
+            }
+            try #require(live, "premise: block 1's take is live and holds the keyboard")
+            let take = try #require(pane(first.variant, in: hosting))
+            take.setSelectedRange(NSRange(location: 0, length: 0))
+            let textBefore = take.string
+            let blocks = fixture.blocks
+            let trail = ResponderTrail(window) { self.keyboardHolder($0, in: window, hosting: hosting, blocks: blocks) }
+            defer { trail.stop() }
+            #expect(router.dispatch(.find(.show)), "the board handles ⌘F")
+            let holdingAtTheChord = model.find.keyHold.isHolding
+            let chord = try #require(NSEvent.keyEvent(
+                with: .keyDown, location: .zero, modifierFlags: [.command, .numericPad, .function],
+                timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: window.windowNumber,
+                context: nil, characters: "\u{F703}", charactersIgnoringModifiers: "\u{F703}",
+                isARepeat: false, keyCode: 124))
+            post([chord])
+            dispatchQueuedKeys()
+            let keptByTheChord = model.find.keyHold.keysKept
+            let holdingAfterTheChord = model.find.keyHold.isHolding
+            let caretAfterTheChord = take.selectedRange()
+            post(try keyStrokes("x", window))
+            dispatchQueuedKeys()
+            _ = await settle(window, hosting, within: Self.eventBound) {
+                self.fieldHolds(model, window, hosting, blocks) && model.find.query == "x"
+                    && !model.find.keyHold.isHolding
+            }
+            let facts = holdFacts(model, window, hosting, blocks, moves: trail.moves)
+                + "; the caret after ⌘→: \(caretAfterTheChord)"
+            #expect(holdingAtTheChord, "premise: ⌘F armed the hold — \(facts)")
+            #expect(keptByTheChord == 0, "the chord was not kept — \(facts)")
+            #expect(holdingAfterTheChord, "a chord does not end the hold — \(facts)")
+            if caretAfterTheChord.location > 0 || NSApp.isActive {
+                #expect(caretAfterTheChord.location > 0 && caretAfterTheChord.length == 0,
+                        "⌘→ acted: the take's caret moved to its line's end — \(facts)")
+            }
+            #expect(take.string == textBefore, "the take's words are unchanged — \(facts)")
+            if !model.find.query.isEmpty || NSApp.isActive {
+                #expect(model.find.query == "x", "the letter after the chord was kept and reached the field — \(facts)")
+            }
+            #if DEBUG
+            #expect(TakesFindKeyHold.monitorsInstalled == 0, "no key monitor outlives the hold")
+            #endif
+        }
+    }
+
+    /// **Nothing listens for keys while find is not opening.** A mounted board
+    /// with its bar closed has no key monitor; ⌘F arms one; it is gone once
+    /// the field holds the keyboard; ⌘F with the field already holding arms
+    /// nothing; closing the bar leaves nothing.
+    @Test func theHoldListensOnlyWhileFindIsOpening() async throws {
+        try await withSession(blocks: 12) { session, fixture, db, mount in
+            let router = session.commandRouter
+            let token = enterOn(fixture.blocks[0], router, fixture.postID)
+            defer {
+                router.unregisterDetail(token)
+                router.forgetCurrentBlock(for: fixture.postID)
+            }
+            let model = try await landingModel(session: session, fixture: fixture, db: db)
+            let (window, hosting) = await mount(model)
+            #if DEBUG
+            #expect(TakesFindKeyHold.monitorsInstalled == 0, "at rest, no key monitor")
+            #endif
+            #expect(!model.find.keyHold.isHolding)
+            #expect(router.dispatch(.find(.show)), "the board handles ⌘F")
+            let armed = model.find.keyHold.isHolding
+            let took = await settle(window, hosting, within: Self.eventBound) {
+                self.fieldHolds(model, window, hosting, fixture.blocks) && !model.find.keyHold.isHolding
+            }
+            #expect(armed, "⌘F armed the hold")
+            #expect(took, "the field took the keyboard and the hold ended")
+            #if DEBUG
+            #expect(TakesFindKeyHold.monitorsInstalled == 0, "no key monitor once the field holds the keyboard")
+            #endif
+            #expect(router.dispatch(.find(.show)), "the board handles the second ⌘F")
+            #expect(!model.find.keyHold.isHolding, "⌘F with the field already holding the keyboard arms nothing")
+            model.find.close()
+            let closed = await settle(window, hosting, within: Self.eventBound) { self.findField(in: hosting) == nil }
+            #expect(closed, "the bar closed")
+            #if DEBUG
+            #expect(TakesFindKeyHold.monitorsInstalled == 0, "no key monitor after the bar closes")
+            #endif
+        }
+    }
+
     // MARK: - ⌘G from the board: the take takes the keyboard
 
     /// ⌘G through the ROUTER (the menu's own road — `dispatch(.find(.next))`)

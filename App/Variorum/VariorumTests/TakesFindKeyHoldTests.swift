@@ -1,0 +1,361 @@
+//
+//  TakesFindKeyHoldTests.swift
+//  VariorumTests
+//
+//  The find bar's key hold: from ⌘F until the bar's field holds the
+//  keyboard, the keys she types are kept and then typed into the field in
+//  order; a chord passes; her click, the bound, the window closing and the
+//  app or the window losing the keyboard end it with the kept keys landing in
+//  the find's query (P-1170-6). The pure rule's tables run with no window;
+//  the door's paths run on a bare window — a text view stands for the take
+//  that holds the keyboard at ⌘F, a text field for the bar's field — so each
+//  path is driven alone, deterministically. The board's own pins are in
+//  `TakesFindBoardTests` (the keys typed after ⌘F).
+//
+
+import AppKit
+import Carbon
+import Foundation
+import Testing
+@testable import Variorum
+
+@MainActor
+@Suite("The find bar's key hold — the keys typed after ⌘F", .serialized, .leftWindowsLetGo)
+struct TakesFindKeyHoldTests {
+    typealias Rule = TakesFindKeyHoldRule
+    typealias Typed = TakesFindKeyHoldRule.Typed
+
+    // MARK: - The rule (no window)
+
+    /// What the hold keeps: every key-down in its window that the field would
+    /// type or act on — letters, ⇧ and ⌥ (dead keys), ⌫, ⏎, Esc, arrows —
+    /// and nothing with ⌘ or ⌃, which are the menu's and the system's roads.
+    /// A mouse-down anywhere ends it; nothing else is touched.
+    @Test func theHoldKeepsWhatTheFieldTypesAndPassesEveryChord() {
+        func keyDown(_ modifiers: NSEvent.ModifierFlags, inHoldWindow: Bool = true) -> Rule.Verdict {
+            Rule.verdict(type: .keyDown, modifiers: modifiers, inHoldWindow: inHoldWindow)
+        }
+        #expect(keyDown([]) == .keep, "a letter")
+        #expect(keyDown(.shift) == .keep, "a capital")
+        #expect(keyDown(.option) == .keep, "⌥ — a dead key or a special character")
+        #expect(keyDown([.option, .shift]) == .keep)
+        #expect(keyDown(.capsLock) == .keep)
+        #expect(keyDown([.numericPad, .function]) == .keep, "an arrow")
+        #expect(keyDown(.command) == .passThrough, "⌘S, ⌘Z, another ⌘F")
+        #expect(keyDown([.command, .shift]) == .passThrough)
+        #expect(keyDown([.command, .option]) == .passThrough)
+        #expect(keyDown(.control) == .passThrough, "a ⌃ chord")
+        #expect(keyDown([.control, .option]) == .passThrough)
+        #expect(keyDown([], inHoldWindow: false) == .passThrough, "another window's key is never the hold's")
+        #expect(Rule.verdict(type: .keyUp, modifiers: [], inHoldWindow: true) == .passThrough)
+        #expect(Rule.verdict(type: .flagsChanged, modifiers: .shift, inHoldWindow: true) == .passThrough)
+        for down in [NSEvent.EventType.leftMouseDown, .rightMouseDown, .otherMouseDown] {
+            #expect(Rule.verdict(type: down, modifiers: [], inHoldWindow: true) == .endByPointer,
+                    "her click ends the hold: \(down.rawValue)")
+            #expect(Rule.verdict(type: down, modifiers: [], inHoldWindow: false) == .endByPointer,
+                    "in any window: \(down.rawValue)")
+        }
+        #expect(Rule.verdict(type: .leftMouseUp, modifiers: [], inHoldWindow: true) == .passThrough)
+        #expect(Rule.verdict(type: .scrollWheel, modifiers: [], inHoldWindow: true) == .passThrough)
+    }
+
+    /// A kept key is text, a delete, or neither — read off the characters the
+    /// key produced (and ⌫ / ⌦ off their key codes).
+    @Test func aKeptKeyIsTextADeleteOrNeither() {
+        #expect(Rule.typed(characters: "v", keyCode: 9) == .text("v"))
+        #expect(Rule.typed(characters: "V", keyCode: 9) == .text("V"))
+        #expect(Rule.typed(characters: " ", keyCode: 49) == .text(" "))
+        #expect(Rule.typed(characters: "™", keyCode: 17) == .text("™"), "⌥2's character is text")
+        #expect(Rule.typed(characters: "\u{7F}", keyCode: 51) == .deleteBackward)
+        #expect(Rule.typed(characters: "\u{F728}", keyCode: 117) == .deleteForward)
+        #expect(Rule.typed(characters: "\r", keyCode: 36) == .other, "⏎ is not text")
+        #expect(Rule.typed(characters: "\u{3}", keyCode: 76) == .other, "⌤")
+        #expect(Rule.typed(characters: "\u{1B}", keyCode: 53) == .other, "Esc")
+        #expect(Rule.typed(characters: "\t", keyCode: 48) == .other, "Tab")
+        #expect(Rule.typed(characters: "\u{F702}", keyCode: 123) == .other, "←")
+        #expect(Rule.typed(characters: "", keyCode: 14) == .other, "a dead key alone types nothing")
+    }
+
+    /// The query the kept keys make where they land without the field: typed
+    /// as the field types them the moment it takes the keyboard — its words
+    /// all selected, so the first character replaces them.
+    @Test func theQueryIsTypedAsTheFieldTypesIt() {
+        #expect(Rule.query("", typing: [.text("h"), .text("a")]) == "ha")
+        #expect(Rule.query("lantern", typing: [.text("m"), .text("e")]) == "me",
+                "the field's words are selected when it takes the keyboard: the first character replaces them")
+        #expect(Rule.query("lantern", typing: []) == "lantern", "nothing kept, nothing changed")
+        #expect(Rule.query("lantern", typing: [.deleteBackward]) == "", "⌫ takes the selected words")
+        #expect(Rule.query("lantern", typing: [.deleteBackward, .text("x")]) == "x")
+        #expect(Rule.query("", typing: [.text("a"), .text("b"), .deleteBackward, .text("c")]) == "ac")
+        #expect(Rule.query("", typing: [.deleteBackward]) == "")
+        #expect(Rule.query("ab", typing: [.text("x"), .deleteForward]) == "x",
+                "⌦ at the caret's end deletes nothing")
+        #expect(Rule.query("lantern", typing: [.deleteForward, .text("y")]) == "y", "⌦ takes the selected words")
+        #expect(Rule.query("", typing: [.text("a"), .text("👍🏽"), .deleteBackward]) == "a",
+                "⌫ takes one whole character")
+        #expect(Rule.query("lantern", typing: [.other, .text("x")]) == "x",
+                "a key that is not text leaves the query and its selection as they are")
+    }
+
+    /// The U.S. layout's own key table (the pin types with it whatever layout
+    /// this Mac has selected).
+    private func usLayout() throws -> Data {
+        let filter = [kTISPropertyInputSourceID as String: "com.apple.keylayout.US"] as CFDictionary
+        let sources = try #require(
+            TISCreateInputSourceList(filter, true)?.takeRetainedValue() as? [TISInputSource])
+        let source = try #require(sources.first, "the U.S. layout is installed")
+        let raw = try #require(TISGetInputSourceProperty(source, kTISPropertyUnicodeKeyLayoutData))
+        return Unmanaged<CFData>.fromOpaque(raw).takeUnretainedValue() as Data
+    }
+
+    /// Off the field a dead key composes with the key after it as the
+    /// keyboard layout composes it (⌥e then e is "é") — the accent is never
+    /// dropped. A key's own characters are used everywhere else.
+    @Test func aDeadKeyComposesWithTheKeyAfterItOffTheField() throws {
+        let us = try usLayout()
+        typealias Stroke = Rule.KeyStroke
+        let acute = Stroke(characters: "", keyCode: 14, modifiers: .option)
+        let umlaut = Stroke(characters: "", keyCode: 32, modifiers: .option)
+        let e = Stroke(characters: "e", keyCode: 14, modifiers: [])
+        let a = Stroke(characters: "a", keyCode: 0, modifiers: [])
+        let v = Stroke(characters: "v", keyCode: 9, modifiers: [])
+        let n = Stroke(characters: "n", keyCode: 45, modifiers: [])
+        let space = Stroke(characters: " ", keyCode: 49, modifiers: [])
+        let back = Stroke(characters: "\u{7F}", keyCode: 51, modifiers: [])
+        #expect(Rule.typed([acute, e], layout: us) == [.text("é")])
+        #expect(Rule.typed([v, acute, e, n], layout: us) == [.text("v"), .text("é"), .text("n")])
+        #expect(Rule.typed([umlaut, a], layout: us) == [.text("ä")])
+        #expect(Rule.typed([acute, space], layout: us) == [.text("´")], "an accent then a space types the accent")
+        #expect(Rule.typed([acute], layout: us) == [.text("´")], "an accent kept last lands as itself")
+        #expect(Rule.typed([acute, back], layout: us) == [], "⌫ takes back an accent still waiting")
+        #expect(Rule.typed([v, back], layout: us) == [.text("v"), .deleteBackward])
+        #expect(Rule.typed([v, acute, e], layout: nil) == [.text("v"), .other, .text("e")],
+                "with no layout table the keys land as their own characters")
+    }
+
+    // MARK: - The door, on a bare window
+
+    /// A bare window: a text view that holds the keyboard (the take at ⌘F),
+    /// a text field (the bar's field), and a hold wired to them.
+    @MainActor
+    private final class Rig {
+        let window: NSWindow
+        let take: NSTextView
+        let field: NSTextField
+        let hold = TakesFindKeyHold()
+        var fieldHolds = false
+        var landed: [[Typed]] = []
+        static let takeText = "Her take, untouched."
+
+        init(center: NotificationCenter = .default) {
+            window = NSWindow(
+                contentRect: NSRect(x: 80, y: 80, width: 600, height: 400),
+                styleMask: [.titled], backing: .buffered, defer: false)
+            window.isReleasedWhenClosed = false
+            let content = NSView(frame: NSRect(x: 0, y: 0, width: 600, height: 400))
+            take = NSTextView(frame: NSRect(x: 20, y: 200, width: 400, height: 120))
+            take.isEditable = true
+            take.string = Self.takeText
+            field = NSTextField(frame: NSRect(x: 20, y: 20, width: 300, height: 24))
+            field.isEditable = true
+            content.addSubview(take)
+            content.addSubview(field)
+            window.contentView = content
+            window.makeKeyAndOrderFront(nil)
+            window.makeFirstResponder(take)
+            take.setSelectedRange(NSRange(location: 0, length: 0))
+            hold.window = window
+            hold.center = center
+            hold.fieldHoldsKeyboard = { [unowned self] in self.fieldHolds }
+            hold.landInQuery = { [unowned self] in self.landed.append($0) }
+            hold.layout = { nil }
+        }
+
+        func close() {
+            window.orderOut(nil)
+            window.close()
+        }
+
+        /// What the field's editor holds.
+        var fieldText: String { (field.currentEditor() as? NSTextView)?.string ?? field.stringValue }
+    }
+
+    private static let codes: [Character: UInt16] = [
+        "a": 0, "b": 11, "d": 2, "e": 14, "o": 31, "r": 15, "s": 1, "w": 13]
+
+    private func keys(_ text: String, _ window: NSWindow) throws -> [NSEvent] {
+        var events: [NSEvent] = []
+        for character in text {
+            let code = try #require(Self.codes[character], "a key code for \(character)")
+            for type in [NSEvent.EventType.keyDown, .keyUp] {
+                events.append(try #require(NSEvent.keyEvent(
+                    with: type, location: .zero, modifierFlags: [],
+                    timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: window.windowNumber,
+                    context: nil, characters: String(character),
+                    charactersIgnoringModifiers: String(character), isARepeat: false, keyCode: code)))
+            }
+        }
+        return events
+    }
+
+    /// Posts the events and dispatches every queued one as the app's own loop
+    /// does — dequeued, then sent — with nothing between.
+    private func type(_ events: [NSEvent]) {
+        for event in events { NSApp.postEvent(event, atStart: false) }
+        while let event = NSApp.nextEvent(
+            matching: [.keyDown, .keyUp, .leftMouseDown, .leftMouseUp],
+            until: .distantPast, inMode: .default, dequeue: true
+        ) {
+            NSApp.sendEvent(event)
+        }
+    }
+
+    private func pump(_ seconds: TimeInterval) {
+        RunLoop.main.run(until: Date().addingTimeInterval(seconds))
+    }
+
+    private func turns(_ seconds: TimeInterval) async {
+        let until = Date().addingTimeInterval(seconds)
+        repeat {
+            pump(0.01)
+            await Task.yield()
+            try? await Task.sleep(for: .milliseconds(10))
+        } while Date() < until
+    }
+
+    private static var boundSeconds: Double {
+        let parts = TakesFindKeyHold.bound.components
+        return Double(parts.seconds) + Double(parts.attoseconds) / 1e18
+    }
+
+    /// Nothing listens until the hold arms, one monitor while it holds
+    /// however often it is armed, and none the moment it ends.
+    @Test func nothingListensUntilTheHoldArmsAndNothingAfterItEnds() {
+        let rig = Rig()
+        defer { rig.close() }
+        #if DEBUG
+        let atRest = TakesFindKeyHold.monitorsInstalled
+        #expect(atRest == 0, "at rest no monitor is installed (\(atRest))")
+        #endif
+        #expect(!rig.hold.isHolding)
+        rig.hold.arm()
+        #expect(rig.hold.isHolding, "⌘F armed the hold")
+        rig.hold.arm()
+        #if DEBUG
+        #expect(TakesFindKeyHold.monitorsInstalled == 1, "one monitor while it holds, armed twice")
+        #endif
+        rig.hold.end()
+        #expect(!rig.hold.isHolding)
+        #if DEBUG
+        #expect(TakesFindKeyHold.monitorsInstalled == 0, "the monitor is gone the moment the hold ends")
+        #endif
+    }
+
+    /// **The field path.** Keys typed while the take holds the keyboard are
+    /// kept — the take never sees them — and once the field holds the
+    /// keyboard they are typed into it in order; a key typed between the
+    /// field's report and the hand-over joins the end of the line, and keys
+    /// after the hand-over go straight to the field.
+    @Test func whenTheFieldTakesTheKeyboardTheKeptKeysAreTypedThereInOrder() async throws {
+        let rig = Rig()
+        defer { rig.close() }
+        rig.hold.arm()
+        type(try keys("wor", rig.window))
+        #expect(rig.take.string == Rig.takeText, "the take never saw a kept key — it reads \(rig.take.string)")
+        #expect(rig.hold.keysKept == 3, "the three letters were kept (\(rig.hold.keysKept))")
+        rig.window.makeFirstResponder(rig.field)
+        rig.fieldHolds = true
+        rig.hold.fieldTookTheKeyboard()
+        type(try keys("d", rig.window))
+        await turns(0.1)
+        #expect(rig.fieldText == "word", "the kept keys, in order, then the one typed meanwhile — it reads \(rig.fieldText)")
+        #expect(!rig.hold.isHolding, "the hand-over ended the hold")
+        #expect(rig.hold.keysHandedToTheField == 4)
+        type(try keys("s", rig.window))
+        #expect(rig.fieldText == "words", "a key after the hand-over goes straight to the field — it reads \(rig.fieldText)")
+        #expect(rig.take.string == Rig.takeText, "the take never saw a key")
+        #expect(rig.landed.isEmpty, "nothing landed in the query off the field")
+        #if DEBUG
+        #expect(TakesFindKeyHold.monitorsInstalled == 0)
+        #endif
+    }
+
+    /// **(e2) The bound.** The field never takes the keyboard: when the bound
+    /// runs out the kept keys land in the query, and the hold is gone.
+    @Test func theBoundEndsAHoldTheFieldNeverTookAndTheKeysLandInTheQuery() async throws {
+        let rig = Rig()
+        defer { rig.close() }
+        rig.hold.arm()
+        type(try keys("rose", rig.window))
+        #expect(rig.landed.isEmpty, "nothing lands before the bound")
+        await turns(Self.boundSeconds + 0.3)
+        #expect(rig.landed == [[.text("r"), .text("o"), .text("s"), .text("e")]],
+                "the kept keys landed in the query, in order — \(rig.landed)")
+        #expect(!rig.hold.isHolding)
+        #expect(rig.take.string == Rig.takeText, "the take never saw a kept key")
+        #if DEBUG
+        #expect(TakesFindKeyHold.monitorsInstalled == 0)
+        #endif
+    }
+
+    /// **(e1) Her click.** A mouse-down ends the hold at once; the kept keys
+    /// land in the query before the click acts.
+    @Test func herClickEndsTheHoldAndTheKeptKeysLandInTheQuery() throws {
+        let rig = Rig()
+        defer { rig.close() }
+        rig.hold.arm()
+        type(try keys("ab", rig.window))
+        let point = NSPoint(x: 500, y: 100)  // the bare content view, beside both views
+        let stamp = ProcessInfo.processInfo.systemUptime
+        let down = try #require(NSEvent.mouseEvent(
+            with: .leftMouseDown, location: point, modifierFlags: [], timestamp: stamp,
+            windowNumber: rig.window.windowNumber, context: nil, eventNumber: 1, clickCount: 1, pressure: 1))
+        let up = try #require(NSEvent.mouseEvent(
+            with: .leftMouseUp, location: point, modifierFlags: [], timestamp: stamp + 0.05,
+            windowNumber: rig.window.windowNumber, context: nil, eventNumber: 2, clickCount: 1, pressure: 0))
+        type([down, up])
+        #expect(rig.landed == [[.text("a"), .text("b")]], "her click landed the kept keys in the query — \(rig.landed)")
+        #expect(!rig.hold.isHolding, "her click ended the hold")
+        #expect(rig.take.string == Rig.takeText)
+        #if DEBUG
+        #expect(TakesFindKeyHold.monitorsInstalled == 0)
+        #endif
+    }
+
+    /// **The window closing** mid-hold: the kept keys land in the query (the
+    /// session's find memory outlives the board).
+    @Test func theWindowClosingEndsTheHoldIntoTheQuery() throws {
+        let rig = Rig()
+        rig.hold.arm()
+        type(try keys("ab", rig.window))
+        rig.close()
+        #expect(rig.landed == [[.text("a"), .text("b")]], "the window's closing landed the kept keys — \(rig.landed)")
+        #expect(!rig.hold.isHolding)
+        #if DEBUG
+        #expect(TakesFindKeyHold.monitorsInstalled == 0)
+        #endif
+    }
+
+    /// **The app or the window losing the keyboard** mid-hold: the kept keys
+    /// land in the query. The notifications go to a private center, so no
+    /// other listener in the host hears a resign that did not happen.
+    @Test func theAppOrTheWindowLosingTheKeyboardEndsTheHoldIntoTheQuery() throws {
+        let center = NotificationCenter()
+        let rig = Rig(center: center)
+        defer { rig.close() }
+        rig.hold.arm()
+        type(try keys("ab", rig.window))
+        center.post(name: NSApplication.didResignActiveNotification, object: NSApp)
+        #expect(rig.landed == [[.text("a"), .text("b")]], "the app losing the front landed the kept keys — \(rig.landed)")
+        #expect(!rig.hold.isHolding)
+
+        rig.hold.arm()
+        type(try keys("e", rig.window))
+        center.post(name: NSWindow.didResignKeyNotification, object: rig.window)
+        #expect(rig.landed.last == [.text("e")], "the window losing the keyboard landed the kept key — \(rig.landed)")
+        #expect(!rig.hold.isHolding)
+        #if DEBUG
+        #expect(TakesFindKeyHold.monitorsInstalled == 0)
+        #endif
+    }
+}
