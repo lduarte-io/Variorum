@@ -759,6 +759,10 @@ final class BookPanelModel {
         return BookPanelDragToken(drag)
     }
 
+    /// **A panel drag's session ended** — the row's `onDragSessionUpdated`,
+    /// wherever the release fell.
+    func dragEnded() {}
+
     /// A panel drop, resolved by the brain onto the existing ops. Returns
     /// whether the drop was the panel's (a foreign token never reaches here
     /// — the content type keeps it out).

@@ -257,6 +257,10 @@ final class BookStructureModel {
             postID, destinations: lanes.map { .lane($0.index) } + [.unfiled])
     }
 
+    /// **A book drag's session ended** — the source's `onDragSessionUpdated`
+    /// (`View.bookDrag`), wherever the release fell.
+    func dragEnded() {}
+
     /// **A chapter drag's payload** (the page's heading and the navigator's
     /// row), recording the chapter in flight (`inFlight`).
     func chapterDragPayload(_ sectionID: String) -> String {
