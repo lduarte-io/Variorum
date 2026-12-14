@@ -254,6 +254,10 @@ final class TakesFindKeyHold {
     private(set) var keysLandedInTheQuery = 0
     /// How often the bound ran out while the hold held.
     private(set) var boundsRanOut = 0
+    /// The kept event being sent to the field right now, nil otherwise — a
+    /// key sent again is never `NSApp.currentEvent`, so the field's ⏎ reads
+    /// its ⇧ here (`TakesFindBar`'s submit).
+    private(set) var replaying: NSEvent?
 
     private var monitor: Any?
     private var watchers: [NSObjectProtocol] = []
@@ -353,7 +357,11 @@ final class TakesFindKeyHold {
         else { return }
         let events = stop()
         keysHandedToTheField += events.count
-        for kept in events { NSApp.sendEvent(kept.event) }
+        for kept in events {
+            replaying = kept.event
+            NSApp.sendEvent(kept.event)
+            replaying = nil
+        }
     }
 
     private func boundRanOut() {

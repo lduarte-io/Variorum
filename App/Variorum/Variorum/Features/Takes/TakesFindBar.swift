@@ -51,9 +51,16 @@ struct TakesFindBar: View {
                 // field in one burst — kept after ⌘F and sent to it together
                 // (`TakesFindKeyHold`), or a queue of real keys — reach ⏎ or
                 // Esc before any update of this bar has run its `onChange`.
+                // TK(macOS 27.0.1; pin: none — the probe notes/plans/vx-1170/probes/currentevent-probe.swift.txt)
+                // A key sent again through `NSApp.sendEvent` (or a window's
+                // `sendEvent`) is never made `NSApp.currentEvent`, which stays
+                // the last event taken from the queue; so a kept ⇧⏎ sent to
+                // the field carries its ⇧ in the event the hold says it is
+                // sending (`replaying`), read before the current event.
                 .onSubmit {
                     find.setQuery(text)
-                    let flags = NSApp.currentEvent?.modifierFlags ?? NSEvent.modifierFlags
+                    let flags = find.keyHold.replaying?.modifierFlags
+                        ?? NSApp.currentEvent?.modifierFlags ?? NSEvent.modifierFlags
                     if flags.contains(.shift) { find.previous() } else { find.next() }
                 }
                 // Esc closes; the keyboard goes back to the live take.
