@@ -34,6 +34,11 @@ import VariorumCore
 #if DEBUG
 
 @MainActor
+private func glyphPump(_ seconds: TimeInterval = 0.03) {
+    RunLoop.main.run(until: Date().addingTimeInterval(seconds))
+}
+
+@MainActor
 private func glyphSettle(
     _ window: NSWindow, _ hosting: NSView,
     until predicate: () -> Bool, maxTurns: Int = 60
@@ -42,7 +47,7 @@ private func glyphSettle(
         hosting.layoutSubtreeIfNeeded()
         window.layoutIfNeeded()
         window.displayIfNeeded()
-        RunLoop.main.run(until: Date().addingTimeInterval(0.03))
+        glyphPump()
         await Task.yield()
         try? await Task.sleep(for: .milliseconds(20))
         if predicate() { return }

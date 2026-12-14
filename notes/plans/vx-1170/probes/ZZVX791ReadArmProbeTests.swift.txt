@@ -43,10 +43,14 @@ struct ZZVX791ReadArmProbe {
         return found
     }
 
+    private func pump() {
+        RunLoop.main.run(until: Date().addingTimeInterval(0.02))
+    }
+
     private func settle(_ host: NSHostingController<AnyView>, turns: Int = 8) async {
         for _ in 0..<turns {
             host.view.layoutSubtreeIfNeeded()
-            RunLoop.main.run(until: Date().addingTimeInterval(0.02))
+            pump()
             await Task.yield()
         }
     }
