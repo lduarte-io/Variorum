@@ -207,6 +207,7 @@ dec11 holds the Pro's stage for wave 2 (announced 2026-12-13; this run's claim n
 ## TICKETS FILED BY THIS RUN (triaged at the closeout; listed in the handoff)
 
 - VX-1350 (Medium, Bug, Confirmed, Tests & tooling, Todo, under VX-1216): the Castle walk's own words guard reads a screen it could not read as clear (F-1324-1).
+- VX-1365 (Low, Debt, Test-only, Tests & tooling, Parked, under VX-1216): the one ticket that holds what was parked at her relayed word — the phone's event waits, its scans and absence checks, the seeded-store template, the Mac's fixed waits — each with the record it is picked up from; the work stays unmerged on this branch, which is kept for it (A-1324-36).
 - VX-1364 (Medium, Bug, Suspected, Performance, Todo, related to VX-1363): does the app keep a closed book page alive in its main window? — a question the graph-table trace leaves, filed at the coordinator's ask (F-1324-6).
 - VX-1363 (High, Bug, Test-only, Tests & tooling, In Progress, under VX-1324) — not filed by this run: minted by the polish round at its crashed gate, taken over 2026-12-14 at dec11's word, retitled "The test host runs out of AttributeGraph table space late in a whole Mac run" (F-1324-5, unit 8).
 
