@@ -101,6 +101,8 @@ struct TakesCalloutFrame: ViewModifier {
                             .font(tokens.small)
                             .offset(x: -Self.pad + Self.emojiOffset.width, y: Self.emojiOffset.height)
                             .accessibilityHidden(true)
+                            // VX-783's oracle (DEBUG): the glyph this frame draws.
+                            .takesCalloutGlyphProbe(blockID: blockID, glyph: emoji)
                     }
                 }
         } else {
@@ -132,6 +134,38 @@ enum TakesCalloutFrameGeometry {
     static func reset(_ scope: String) { worlds[scope] = nil }
 }
 
+/// **VX-783's oracle — the glyph a callout frame draws on the Takes board.**
+/// The drawn `Text` is hidden from accessibility, so the pin reads what the
+/// frame's overlay was handed. Scoped like `TakesCalloutFrameGeometry`, keyed
+/// by the block, last report wins; nil = the frame draws no glyph.
+@MainActor
+enum TakesCalloutGlyph {
+    private static var worlds: [String: [String: String]] = [:]
+
+    static func record(blockID: String, _ glyph: String, in scope: String) {
+        worlds[scope, default: [:]][blockID] = glyph
+    }
+
+    static func glyph(blockID: String, in scope: String) -> String? {
+        worlds[scope]?[blockID]
+    }
+
+    /// A pin resets ITS OWN scope before its mount, and no other.
+    static func reset(_ scope: String) { worlds[scope] = nil }
+}
+
+private struct TakesCalloutGlyphProbe: ViewModifier {
+    let blockID: String
+    let glyph: String
+    @Environment(\.debugProbeScope) private var scope
+
+    func body(content: Content) -> some View {
+        content.onChange(of: glyph, initial: true) { _, glyph in
+            TakesCalloutGlyph.record(blockID: blockID, glyph, in: scope)
+        }
+    }
+}
+
 private struct TakesCalloutFrameProbe: ViewModifier {
     let blockID: String
     @Environment(\.debugProbeScope) private var scope
@@ -151,6 +185,17 @@ extension View {
     func takesCalloutFrameProbe(blockID: String) -> some View {
         #if DEBUG
         self.modifier(TakesCalloutFrameProbe(blockID: blockID))
+        #else
+        self
+        #endif
+    }
+
+    /// VX-783's oracle write: this view draws `glyph` as the block's callout
+    /// glyph (a no-op outside DEBUG).
+    @ViewBuilder
+    func takesCalloutGlyphProbe(blockID: String, glyph: String) -> some View {
+        #if DEBUG
+        self.modifier(TakesCalloutGlyphProbe(blockID: blockID, glyph: glyph))
         #else
         self
         #endif
