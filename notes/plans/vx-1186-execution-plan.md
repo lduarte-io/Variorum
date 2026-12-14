@@ -144,7 +144,8 @@ Her kickoff message is kept verbatim in `notes/handoffs/vx-1321-handoff.md`, "Ki
 | 1c | Batch 1b's closer — the ruling built, the bar re-run | DONE (tip `7baea1e07`) — **THE BAR IS MET**: the randomized test green on every invariant on the default seeds and on seeds 1–1000, no known issue in the file; verified by the orchestrator (below) |
 | 2 | Batch 2 — the read side | DONE (tip `e0561e1bf`) — the sweep table 47 FIXED · 16 SAFE · 3 not-mine · 5 face lines reported; core 4,642 green with 13 expected known issues; verified by the orchestrator (its spot-check runs PENDING the QUIET lift) |
 | 3 | Batch 3 — the seed stamp, the Prince pin, the heal with B2, the granted face hunks | DONE (tip `a31548dfd`) — A, B, D done; **C BUILT THEN DROPPED WHOLE by her amendment** (`d8dbe8af5`; the build in history at `e4594bf76`, `dc11bd56f`); B CONFIRMED two Prince books (VX-1187 → Confirmed, Needs Lillian); verified by the orchestrator (below) |
-| L | The ladder | IN-PROGRESS — round 1's fresh `opus-reviewer` over the whole diff |
+| L | The ladder | ROUND 1 DONE (`960ce0296`): 0 BLOCKER · 0 MAJOR · 5 MINOR · 2 NIT — no round 2 is earned; the ladder closes at round 1. Dispositions below; the fixes session is Lf |
+| Lf | The round-1 fixes and the final comment pass | IN-PROGRESS — a fresh `opus-implementer`, narrow; checked line-by-line by the orchestrator (a final round's fixes) |
 | H1 | The hosted window for batches 1a–1c's owed suites | DONE (14:50–14:56, claim `vx-1186`, background at dec11's GO; pin `5b1625c6e`) — Mac: "✔ Test run with 139 tests in 19 suites passed after 145.736 seconds."; phone (iPhone 17 Pro by id, fresh boot, settle honored): "✔ Test run with 30 tests in 6 suites passed after 2.446 seconds."; no failing test, no retry, no .ips; simulator shut down; logs in the pin's `DerivedData/vx1186-h1-*-test.log` |
 | 3 | Batch 3 — the seed stamp, the heal, the Prince pin | NOT-STARTED |
 | L | The ladder | NOT-STARTED |
@@ -491,7 +492,11 @@ The implementer's record above is accepted whole. Checked, not trusted: thirteen
 
 **AppSpec §6, the cascades bullet:** "Cascades are triggers, not `ON DELETE CASCADE` … Triggers own exactly three things…" → add after the cascades sentence: "A tag tombstone that carries a fold pointer cascades nothing — the guard is a test of the written row's own column (design D-3)."
 
-**OperationContracts, the Lanes entry's dedupe sentence:** "…converged by the `tag.path` keeper and the pure-duplicate rule" → "…converged by the `tag.path` fold (the earlier-created keeps; the retired copy points at it) and the one dedupe rule (of one class's live applications on one target the smallest id survives)".
+**SyncSpec §7(4), the wing mend's adoption parenthesis** *(amended at the ladder, R1-M1 — the sentence lives in SyncSpec, not OperationContracts)*: "…converged by the `tag.path` keeper and the pure-duplicate rule" → "…converged by the `tag.path` fold (the earlier-created keeps; the retired copy points at it) and the one dedupe rule (of one class's live applications on one target the smallest id survives)".
+
+
+
+**OperationContracts, the cross-wing adopt's colour sentence** *(added at the ladder, R1-M1)*: "…the `tag.path` dedupe keeps the keeper's own colour." → "…the `tag.path` fold keeps the keeper's own colour, carries a retired copy's colour onto a keeper that has none, and clears the carried colour off the retired copy once the keeper's is the server's (the colour rules, `Sync/TagFold.swift`)."
 
 ##### Deliverable 8 — THE BAR: NOT MET — I5 red on 14 of 1,000 seeds, one class, outside the fold (STOP: it needs a rule the design does not have)
 
@@ -974,6 +979,23 @@ The record is accepted. Checked, not trusted: the tree clean at `a31548dfd`; `v1
 - **Unit B:** VX-1187 flipped to Confirmed with the pin's name, Needs Lillian (the fix shape changes the ratified furniture-fold/dedupe design).
 - **PROVISIONALs B3-1 and B3-2 SUSTAINED** (the core-mirrored seed is the only way a two-device seed race is testable headless; the map beside the paths is the batch-2 pattern). B3-3 is moot with the drop, kept for a rebuild.
 - **The face nits found beside the grant** (OutflowChooser's faint ink on a kept retired entry; the spawn sheet's own label lookup; RuleEditor's lane title, lane-save receipt and name prompt) are NOT made — vx-1232's files; they go to dec11 at the closeout as rider notes with VX-1335.
+
+
+### THE LADDER — ROUND 1 (fresh `opus-reviewer`, REVIEW_PROMPT verbatim; findings `notes/plans/vx-1186-ladder-r1-opus.md`, committed verbatim at `960ce0296`). 0 BLOCKER · 0 MAJOR · 5 MINOR · 2 NIT ⇒ NO ROUND 2 EARNED.
+
+The reviewer read SyncSpec and the post-mortem in full before the diff; its own runs: the fold suites "Test run with 185 tests in 36 suites passed after 5.823 seconds with 10 known issues" (the expected ten), the neighbouring repair/trigger/purge suites "119 tests in 19 suites passed", the MCP read-through pin green. Its clean-bill traces (the spurious push unreachable; the FK stall bounded to the band's one round; the trigger guard's one-UPDATE write; B1 against her plain delete) are in the file.
+
+**Dispositions (same-model ladder: the orchestrator arbitrates against the spec; every fix lands through the implementer, and — a final round — each is checked line-by-line by the orchestrator):**
+
+| # | Finding | Disposition |
+|---|---|---|
+| R1-M1 | Two canon drafts wrong (the OperationContracts colour sentence incomplete; a "converged by…" line mis-attributed to OperationContracts — it is SyncSpec §7(4)'s) | ACCEPTED — the drafts live in this plan's records, the orchestrator's own: corrected in place below the 1b record (marked "amended at the ladder"), no code |
+| R1-M2 | `Sync/TagFold.swift` pre-pass doc names roads P-1186-B2-3 closed, and a "recorded window" that no longer exists | ACCEPTED — the fixes session corrects the comment in place (CLAUDE.md's comment rule; `Sync/` is never the orchestrator's hands) |
+| R1-M3 | The face remainder: F3's colour half, and `RuleEditor.namedTag` losing the survivor's colour | ACCEPTED — VX-1335 extended to carry both (the same surface, the same fix shape, the same second-merger agreement); no code in this run |
+| R1-M4 | The randomized test's I5 exclusion clears only at a pull, so it sets aside more acts than VX-1334's class | ACCEPTED — the fixes session narrows the mark to the exact shape (cleared the moment the row's local `sync_version` rises above 0, a push-accept included), re-runs the default seeds and 1–1000, and records both result and coverage lines; the set-aside count must FALL |
+| R1-M5 | No EXECUTED red-on-old for the four hosted pins (the Index hunk, the seed stamp, F4/F1/F2) | ACCEPTED — the gate's stage window gains explicit revert legs: each hosted pin run green, then run RED against its reverted hunk, then restored (the window script says each) |
+| R1-N1 | The drain computes the held-delete set twice per iteration | ACCEPTED — the fixes session computes it once (mechanical) |
+| R1-N2 | Colour rule 2's revert never executed | RECORDED, no act — the reviewer itself judged the pin non-hollow by inspection; the rule's behaviour is pinned in both directions |
 
 ## 9. Held for her (the morning bundle — nothing here stops the run)
 
