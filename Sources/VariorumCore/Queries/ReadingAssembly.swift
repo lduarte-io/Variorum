@@ -840,8 +840,8 @@ extension Queries {
     static func ruleMatchSQL(
         _ term: RuleTerm?, wingID: String, starredNoteIDs: [String]
     ) -> (conditions: [String], arguments: [(any DatabaseValueConvertible)?]) {
-        var conditions: [String] = ["c.wing_id = ?"]
-        var arguments: [(any DatabaseValueConvertible)?] = [wingID]
+        var conditions: [String] = ["\(effectiveWingSQL("c.wing_id")) = \(effectiveWingSQL("?"))"]
+        var arguments: [(any DatabaseValueConvertible)?] = [wingID, wingID, wingID]
         if let term {
             let built = ruleSQL(term, starredNoteIDs: starredNoteIDs)
             conditions.append(built.condition)

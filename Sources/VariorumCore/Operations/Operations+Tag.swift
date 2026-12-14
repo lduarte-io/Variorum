@@ -467,12 +467,9 @@ extension Operations {
     }
 
     /// Do two stored wing pointers name the same library as surfaces READ
-    /// them (a dangling pointer reads as Home — `Queries.wingScope`)?
+    /// them (a dangling pointer reads as Home — `Queries.sameEffectiveWing`)?
     func sameEffectiveWing(_ db: Database, _ a: String, _ b: String) throws -> Bool {
-        guard a != b else { return true }
-        let ea = try Queries.wingIsLive(db, id: a) ? a : ""
-        let eb = try Queries.wingIsLive(db, id: b) ? b : ""
-        return ea == eb
+        try Queries.sameEffectiveWing(db, a, b)
     }
 
     func liveApplication(

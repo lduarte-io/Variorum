@@ -31,8 +31,8 @@ extension WingsModel {
     /// The Mac's wings brain: the shared brain speaking the Mac's refusal
     /// words. Every Mac construction site (the main window, a note window,
     /// the quick-note pad) and every Mac pin reads this initializer.
-    convenience init(session: AppSession) {
-        self.init(session: session, refusalWords: { OpsRefusalCopy.message(for: $0) })
+    convenience init(session: AppSession, status: StatusCenter? = nil) {
+        self.init(session: session, status: status, refusalWords: { OpsRefusalCopy.message(for: $0) })
     }
 
     /// VX-268 — hold every wing's reach (the main window's task, beside
@@ -57,7 +57,7 @@ extension WingsModel {
             goTo(id, saying: true)
             return true
         case .refuse(let note):
-            session.status.refuse(note)
+            status.refuse(note)
             return true
         }
     }
@@ -97,14 +97,16 @@ nonisolated extension WingCopy {
         + "wing name at the top of the Bookcase makes another, and then \u{2318}L switches between them."
     /// **VX-824 — a ⌘digit no wing answers** (P-828-1 (i), the words as drafted
     /// at the fork — PROVISIONAL, hers to tune): with one wing, ⌘L's ruled
-    /// note's shape naming the next chord; with several, the span that works.
+    /// note's shape naming the next chord; with several, the span that works,
+    /// in her order (Home need not be first, so the sentence names where the
+    /// order is set — PROVISIONAL P-1086-B2-1).
     static func noWingAtNumber(_ number: Int, wingCount: Int) -> String {
         guard wingCount > 1 else {
             return "There is only one wing so far \u{2014} \(newWingVerb) under the wing name at the top "
                 + "of the Bookcase makes another, and then \u{2318}2 goes to it."
         }
         return "There's no wing \(number) \u{2014} \u{2318}1\u{2013}\u{2318}\(wingCount) go to your "
-            + "\(wingCount) wings, Home first."
+            + "\(wingCount) wings, in the order Settings \u{25B8} Wings sets."
     }
     /// THE SWITCHER's one quiet line (round 5, her ruling: the wing-isolation
     /// UI makes clear Snippets is the one room shared across wings).
@@ -123,6 +125,28 @@ nonisolated extension WingCopy {
     }
     /// The ▾ beside the cycling word: the list and the wing acts.
     static let menuDoorHelp = "Every wing \u{2014} switch to one, or make, rename, move or delete a wing"
+
+    // MARK: - The All Wings Library (the words PROVISIONAL P-1086-B3-1)
+
+    /// The ▾ list's last entry and the Library masthead's word while the
+    /// Library shows it.
+    static let allWings = "All wings"
+    /// The search band's place chip in the All Wings Library — "in: all
+    /// wings" (R-1036-41).
+    static let allWingsChipPlace = "all wings"
+    /// The ▾ list entry's verb (the registry's `.showAllWings`).
+    static let showAllWingsVerb = "Show All Wings"
+    /// The masthead word's hover while it reads "All wings": the press returns
+    /// the Library to the wing she stands in.
+    static func allWingsWordHelp(standing: String) -> String {
+        "Back to \u{201C}\(standing)\u{201D} \u{2014} the wing you're in"
+    }
+    /// A row's dot, hovered or read by VoiceOver: the row's wing.
+    static func rowDotLabel(_ wing: String) -> String { "in \(wing)" }
+    /// Why the ▾ list draws no "All wings" with one wing (the registry's note).
+    static let showAllWingsUnavailable = "All wings shows every wing as one Library once there is "
+        + "a second wing \u{2014} \(newWingVerb) under the wing name at the top of the Bookcase "
+        + "makes one."
     /// The wing whose row the switcher marks.
     static let currentMark = "current"
     static let noteUnavailableNote = "Moving or copying a note to another wing acts on a "
@@ -136,7 +160,12 @@ nonisolated extension WingCopy {
     static let renameWingTitle = "Rename Wing"
 
     static func deleteTitle(_ name: String) -> String { "Delete the wing \u{201C}\(name)\u{201D}?" }
-    static let deleteMessage = "It's empty. Its shelves go with it; nothing else is touched."
+    /// The delete confirm's one sentence, on every door that asks it (the
+    /// masthead menu's and a Settings ▸ Wings card's — one `WingActAlerts`):
+    /// what goes with the wing, and what becomes of its Trash (PROVISIONAL
+    /// P-1086-A-11).
+    static let deleteMessage = "It's empty. Its shelves go with it. Anything deleted from it that "
+        + "is still in the Trash stays there, and comes back to Home if you put it back."
 
     static func moveTitle(_ title: String, to wing: String) -> String {
         "Move \u{201C}\(title)\u{201D} to \u{201C}\(wing)\u{201D}?"

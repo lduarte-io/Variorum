@@ -190,7 +190,8 @@ extension Operations {
     // MARK: - The facts the table reads
 
     /// The live, unfinished, UNARCHIVED BOOKS with a READABLE rule in one
-    /// wing — the candidates any act can reach (a gathering never
+    /// wing, as surfaces read wings (a dangling pointer is Home's, on either
+    /// side) — the candidates any act can reach (a gathering never
     /// materializes; a malformed rule runs nothing; an archived book's
     /// auto-ingestion is paused — 13i-e, R-13ie-4, the same truth
     /// `IntakeDecision.intakeRuns` states, filtered here as the cheap
@@ -205,10 +206,10 @@ extension Operations {
                 SELECT * FROM reading
                 WHERE deleted_at IS NULL AND kind = 'book' AND locked = 0
                   AND archived_at IS NULL
-                  AND query_spec IS NOT NULL AND wing_id = ?
+                  AND query_spec IS NOT NULL AND \(Queries.effectiveWingSQL("wing_id")) = ?
                 ORDER BY id
                 """,
-            arguments: [wingID]
+            arguments: [try Queries.wingIsLive(db, id: wingID) ? wingID : ""]
         ).compactMap { book in
             guard case .rule(let term) = try Queries.storedRule(db, book.querySpec) else { return nil }
             return (book, term)
@@ -372,7 +373,7 @@ extension Operations {
         else { return }
         for tagID in outflow {
             guard let tag = try Tag.fetchOne(db, key: tagID), tag.deletedAt == nil,
-                  post.wingId == tag.wingId,
+                  try sameEffectiveWing(db, post.wingId, tag.wingId),
                   try liveApplication(db, table: "post_tag", tagID: tagID,
                                       targetColumn: "post_id", targetID: postID) == nil
             else { continue }
@@ -404,7 +405,7 @@ extension Operations {
             var touched: Set<String> = []
             for tagID in tagIDs {
                 let tag = try liveTag(db, tagID)
-                guard tag.wingId == reading.wingId else {
+                guard try sameEffectiveWing(db, tag.wingId, reading.wingId) else {
                     throw OperationError.tagNotFound(id: tagID)
                 }
                 let postIDs = try String.fetchAll(
@@ -412,14 +413,14 @@ extension Operations {
                     sql: """
                         SELECT rp.post_id FROM reading_post rp
                         JOIN container c ON c.id = rp.post_id AND c.deleted_at IS NULL
-                         AND c.kind = 'post' AND c.wing_id = ?
+                         AND c.kind = 'post' AND \(Queries.effectiveWingSQL("c.wing_id")) = ?
                         WHERE rp.reading_id = ? AND rp.deleted_at IS NULL AND rp.status = 'member'
                           AND NOT EXISTS (SELECT 1 FROM post_tag pt
                                           WHERE pt.post_id = rp.post_id AND pt.tag_id = ?
                                             AND pt.deleted_at IS NULL)
                         ORDER BY rp.position, rp.id
                         """,
-                    arguments: [tag.wingId, readingID, tagID])
+                    arguments: [try Queries.wingIsLive(db, id: tag.wingId) ? tag.wingId : "", readingID, tagID])
                 for postID in postIDs {
                     try insertPostTag(db, tagID: tagID, postID: postID, now: now)
                     touched.insert(postID)

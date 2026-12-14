@@ -23,7 +23,10 @@ import GRDB
 extension Operations {
     // MARK: - Mint · rename · delete
 
-    /// A new wing at the END of the switcher's order. Blank refuses.
+    /// A new wing at the END of her order (`Domain/WingOrder`): its position
+    /// is minted past the last live wing's AND past Home's stored place
+    /// (`wing_home_position`, read as `WingChoices` reads it), both read in
+    /// this transaction, so a Home she put last stays before it. Blank refuses.
     @discardableResult
     public func createWing(name: String) throws -> Wing {
         try database.write { db in
@@ -32,10 +35,13 @@ extension Operations {
             guard !trimmed.isEmpty else { throw OperationError.invalidWingName(name: name) }
             let last = try String.fetchOne(
                 db, sql: "SELECT MAX(position) FROM wing WHERE deleted_at IS NULL")
+            let home = WingChoices.homePosition(try String.fetchOne(
+                db, sql: "SELECT value FROM setting WHERE key = ?",
+                arguments: [WingChoices.Key.homePosition]))
             let now = date.now
             let wing = Wing(
                 id: newID(), ownerId: currentOwnerID(), name: trimmed,
-                position: FractionalIndex.between(last, nil),
+                position: FractionalIndex.between([last, home].compactMap { $0 }.max(), nil),
                 createdAt: now, updatedAt: now)
             try wing.insert(db)
             return wing
@@ -95,6 +101,8 @@ extension Operations {
             wing.deletedAt = now
             wing.updatedAt = now
             try wing.update(db)
+            // Its switches and its colour leave the wing choices with it.
+            try pruneWingChoices(db)
         }
     }
 
