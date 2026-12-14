@@ -609,7 +609,7 @@ Results: R-B5-2, R-B5-4, R-B5-3a, R-B5-3b and R-B5-5 (a)(b) each RED exactly as 
 | # | Finding | Disposition |
 |---|---|---|
 | R3-1 | MAJOR · the W-2 fix covers one door, and the fault comes from the book's state: ANY road that sends an open book to the Trash leaves the page as the shell titled "book". This run's own tag delete is such a road and is new with it: with a gathering open, deleting its tag in Settings ▸ Tags sends the gathering to the Trash and the page stays. So are the rule editor's Delete Gathering… over the same page, an AI client's `delete_book`, a delete that arrives by sync, the Starred row and a second window. The fix also added a second "landed" hook beside the existing one, and its pin set the callback by hand, so it never exercised the wiring | **CONFIRMED, MAJOR.** The orchestrator's own check passed the fix as far as it reached and did not ask what else sends an open book away; the reviewer did. Fix: the page's model tells the workspace when a reading it had been showing is no longer there, whatever the road and in every window, and the pane leaves for the Bookcase without taking her focus; the hook added for W-2 is retired. Pins, red on old: her tag delete with a plan that lists the open gathering leaves the pane on the Bookcase; the page's own door still does; a pin that runs through the real wiring. **PROVISIONAL P-1323-L3-1, for her:** this decides what an open book's page does when the book is deleted by ANY road, an AI client's and sync's included (it leaves for the Bookcase). The alternative: the page stays and says its book is in the Trash, with Put back. VX-1372 is answered by this fix and closes with the run if the re-walk shows it |
-| R3-2 | MINOR · the ARCHIVED gathering's sentence sits in the same one-line overlay W-1 left for the ordinary line, so it can be cut off on the Outline as the dead gathering's was | **NOT this run's line; told to the coordinator.** That overlay and its sentence are VX-1232's (its P-1232-B5-3, already on VX-1286 for her as "can truncate before 'unarchive' on a narrow page"). The fence lets this run change VX-1232's lines only where it needs them. If the coordinator routes it here, it is two lines beside W-1's fix |
+| R3-2 | MINOR · the ARCHIVED gathering's sentence sits in the same one-line overlay W-1 left for the ordinary line, so it can be cut off on the Outline as the dead gathering's was | **ROUTED HERE by the coordinator (VX-1375).** That overlay and its sentence are VX-1232's (its P-1232-B5-3, on VX-1286 for her as a narrow-page note), and VX-1232's code is frozen at its gate, while this branch already carries its lines. dec11's terms: the same cure as the dead gathering's, a pin red on the old layout at an ordinary width in both voices, its own commit naming P-1232-B5-3, round 4 reads it, the re-walk pictures it in each voice, and if the cure needs more than a small change it stops and stays a ticket. The implementer also names, without fixing, any other sentence that overlay can cut |
 | R3-3 | MINOR · after R2-1, `LaneHeading.canNeverMatch` holds "is a leftover" and `deletedTags` lists only the causes; the names and two docs say otherwise | **CONFIRMED**: renamed `isLeftover`, the docs corrected |
 | R3-4 | NIT · ladder and walk ids in code comments | **CONFIRMED** (the comment rule); also swept by the final comment pass |
 | R3-5 | NIT · `RuleStanding.init` defaults `isLeftover` to the meaning R2-1 retired | **CONFIRMED**: no default; a caller says it |
@@ -822,6 +822,18 @@ No phone pin moved, so the phone product is not rebuilt. The sweep cannot see an
 - The revert product: `fixrevert` above, expected RED `theOutlineDrawsTheWholeSentence(voice:)` ×2 (study, terminal), `aDeleteLandedFromThePagesDoorLeavesThePage`, `aRuleThatCanNeverMatchWithNoDeletedCauseNamesNoTag`; every other test of the two types green. Then `git worktree remove ~/dev/variorum-vx1323-b4-fixrevert` and the product deleted.
 
 *The sentences changed* (design §11, kept current in `9e0eff7a2`): rows 32, 34, 35 and 36 gain the no-cause arm — the bind sheet "…but it won't collect: its rule can never match.", the bind receipt "It won't collect: its rule can never match.", the spawn sheet "A new book with the same rule. It starts empty and won't collect: its rule can never match. The gathering stays as it is.", the spawn receipt "Made “never (book)” — it won't collect: its rule can never match." The cause arms' words are byte-unchanged. The empty state's door is still "Delete Gathering…" (now the shared label). No other sentence changed: W-1 changes where the Outline draws row 24's sentence, not its words.
+
+
+**AFTER ROUND 3 (the implementer, resumed, 2026-12-14; brief `notes/plans/vx-1323/round-3-fixes-brief.md`).**
+
+*LIVE STATUS:*
+
+| # | Piece | Status |
+|---|---|---|
+| 1 | R3-1 (MAJOR) — the page leaves when its book is gone, whatever the road | IN-PROGRESS — pins first |
+| 2 | R3-3 — `LaneHeading.isLeftover`, the docs | NOT-STARTED |
+| 3 | R3-4 … R3-8 — ids out of comments, no default for `isLeftover`, the `controlsFeet` doc, one home for the never clause, the probe released | NOT-STARTED |
+| 4 | Runs, the Mac product, the revert product rebuilt | NOT-STARTED |
 
 #### BATCH 4 — the architect's dispositions (the orchestrator, 2026-12-14, after its own check of the report)
 
