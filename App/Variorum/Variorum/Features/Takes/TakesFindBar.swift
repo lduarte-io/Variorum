@@ -99,11 +99,11 @@ struct TakesFindBar: View {
 
     // MARK: - The field's one more ask
 
-    /// How often the bar looks whether its field took the keyboard, and how
-    /// many looks it makes; the one re-ask comes no earlier than the second
-    /// look, after the first request has been carried out.
+    /// How often the bar looks whether its field took the keyboard: it looks
+    /// twice and asks again at the second look, after the first request has
+    /// been carried out.
     static let lookInterval: Duration = .milliseconds(40)
-    static let looks = 8
+    static let looks = 2
     /// The whole check's length — a pin staging her click waits past it.
     static var askAgainBound: Duration { lookInterval * looks }
 
@@ -113,8 +113,8 @@ struct TakesFindBar: View {
     /// takes the first view in its platform subtree that accepts first
     /// responder), or carry it out against nothing at all — and the field
     /// never holds the keyboard.
-    /// So, for a bounded few looks after appearing, the bar checks its field
-    /// and, if the field does not hold the keyboard, asks ONCE more. A click
+    /// So the bar looks at its field twice after appearing and, if at the
+    /// second look the field does not hold the keyboard, asks ONCE more. A click
     /// of hers since the bar appeared is her moving the keyboard on purpose
     /// and cancels the ask; a key does not — a character typed while a read
     /// pane held the keyboard went nowhere, and she pressed ⌘F to type here
@@ -125,7 +125,7 @@ struct TakesFindBar: View {
         for look in 1...Self.looks {
             try? await Task.sleep(for: Self.lookInterval)
             if Task.isCancelled || fieldFocused || clicks.arrived { return }
-            if look >= 2 {
+            if look == Self.looks {
                 fieldFocused = true
                 return
             }
