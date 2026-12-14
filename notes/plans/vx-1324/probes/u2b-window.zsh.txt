@@ -1,0 +1,45 @@
+#!/bin/zsh
+# u2b-window — VX-1324 unit 2 rider, session 2b: the window's driver (kept as text; copied to the session's scratch to run).
+# Run from the PINNED checkout's App/Variorum (A-1324-25), in its own session (perl POSIX::setsid), under a HELD claim:
+#   zsh <scratch>/u2b-window.zsh <simulator-udid>
+# It claims nothing and releases nothing: every leg runs through Tools/hosted-run --targeted WITHOUT --claim (the
+# simulator is still to be deleted after the last leg; the session releases). Poll for DerivedData/vx1324-u2b-w/W.alldone.
+# ONE product set, DerivedData/vx1324-u2b-after, built with the probe in it; the B legs put the scans' old road back
+# with the knob, the A legs run the new one (A-1324-23 (2)'s like-for-like on one set).
+set -u
+UDID=$1
+W=DerivedData/vx1324-u2b-w
+mkdir -p $W
+stop() { print -r -- "STOP: $1" >> $W/W.progress; touch $W/W.alldone; exit 2 }
+found=( DerivedData/vx1324-u2b-after/Build/Products/*.xctestrun(N) )
+(( ${#found} == 1 )) || stop "vx1324-u2b-after holds ${#found} run descriptions"
+X=$found[1]
+
+seven=(MobileNoRawErrorPinTests MobileErrorLogPrivacyPinTests MobileLookSourceTests MobileNoRedirectSweepTests
+       MobileGatheringWordTests MobileNoteEntryDateTests MobileCopyRegisterSweepTests)
+only7=(); for s in $seven; do only7+=(-only-testing:VariorumMobileTests/$s); done
+(( ${#only7} == 7 )) || stop "seven names expected, ${#only7} built"
+print -r -- "seven: ${#seven} TYPE names, 26 tests; probe: 1 TYPE name, 5 tests" > $W/W.plan
+
+leg() {  # leg <name> <expect-at-least> <knob or -> <-only-testing…>
+  local name=$1 n=$2 knob=$3; shift 3
+  local envs=(); [[ $knob != - ]] && envs=($knob)
+  print -r -- "$name start $(date +%H:%M:%S) | knob $knob | $(uptime)" >> $W/W.progress
+  env $envs ../../Tools/hosted-run --targeted --evidence $W/$name --expect-at-least $n \
+    --note "VX-1324 unit 2 rider, session 2b, leg $name (knob $knob)" \
+    -- xcodebuild test-without-building -xctestrun $X -destination "platform=iOS Simulator,id=$UDID" "$@"
+  local rc=$?
+  print -r -- "$name end $(date +%H:%M:%S) | hosted-run exit $rc | $(uptime)" >> $W/W.progress
+}
+
+OLD=TEST_RUNNER_VARIORUM_SCANS_ONE_BY_ONE=1
+# The like-for-like, alternating, three a side (timing legs: a QUIET machine).
+leg B1 26 $OLD $only7
+leg A1 26 - $only7
+leg B2 26 $OLD $only7
+leg A2 26 - $only7
+leg B3 26 $OLD $only7
+leg A3 26 - $only7
+# The probe: both roads compared over the real tree and a constructed root; the parts timed apart.
+leg P 5 - -only-testing:VariorumMobileTests/ZZU2bScanRoadsProbe
+touch $W/W.alldone
