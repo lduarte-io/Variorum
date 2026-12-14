@@ -1,12 +1,12 @@
 # VX-1324 UNIT 4 — the seeded-store template (VX-1266; VX-1261's lever L3)
 
-**NOT DONE (first line, kept current):** the template, its two recipes, the five suites' forwards, the pin and the seeder-pin scan are BUILT to A-1324-23 and COMPILE (`build-for-testing` succeeded); none of it has RUN — no hosted test has run. Owed: the probe, the product set with it, the WINDOW PLAN, READY, the window. The predicted saving is not measured.
+**NOT DONE (first line, kept current):** BUILT to A-1324-23 and READY for its window: the template, its two recipes, the five suites' forwards, the pin and the seeder-pin scan compile, and the product set with the probe is built (`DerivedData/vx1324-u4-after`); NOTHING has run hosted. Owed: the window (WINDOW PLAN below), then the probe out of the tree and the set deleted. The predicted saving is not measured.
 
 The brief is `notes/plans/vx-1324-test-harness-part-three.md`, "UNIT 4 BRIEF — the seeded-store template … as adapted for this run", which binds `notes/plans/vx-1261-faster-test-runs.md`, "UNIT 3 BRIEF, SECOND SESSION — a seeded-store template", with this run's changes on top. This run's BINDING PRINCIPLES (S-1…S-6, VX-1260's H-1…H-5), its rulings (A-1324-1…22), its review focus 9 and its ENVIRONMENT TRAPS bind. Evidence classes on every claim: **MEASURED** (a named run or log) · **TRACED** (code read by me) · **READING** (not yet shown) · **PENDING** (a window owes it).
 
 **THE QUIET RULE:** immediately before any `xcodebuild`, `swift build` or `swift test`, check `App/Variorum/DerivedData/vx1324-QUIET` in this worktree; if it exists, start nothing. The orchestrator writes and removes it; this session never touches it.
 
-**Runs I started that are still alive:** none. **Reverts in flight:** none. **Probes in the tree:** none. **Products of mine:** none (`DerivedData/vx1324-u4-…` does not exist yet).
+**Runs I started that are still alive:** none. **Reverts in flight:** none. **Probes in the tree:** ONE, gitignored — `App/Variorum/VariorumTests/scratchpad/ZZSeedTemplateProbeTests.swift` (its text `notes/plans/vx-1324/probes/u4-template-probe.swift.txt`); deleted after the window. **Products of mine:** `DerivedData/vx1324-u4-after` (3.2 GB; code `229e47d73` + the probe).
 
 ## LIVE STATUS
 
@@ -19,7 +19,7 @@ The brief is `notes/plans/vx-1324-test-harness-part-three.md`, "UNIT 4 BRIEF —
 | 2 | The template and its two recipes; the five suites' forwards | BUILT AND COMPILING (this commit) — PENDING its window (nothing has run) |
 | 3 | The equivalence pin, its power checks, the template's refusals, the seeder-pin scan | BUILT AND COMPILING (this commit) — PENDING its window |
 | 4 | Measured: each changed suite alone, three launches a side, before and after | NOT-STARTED |
-| W | The products, the WINDOW PLAN, READY; the window | NOT-STARTED |
+| W | The products, the WINDOW PLAN, READY; the window | READY (this commit) — the set built with the probe ("** TEST BUILD SUCCEEDED **", 23:20); the window PENDING its GO |
 
 ## PIECE 1 — which tests seed, under which values, and which may take a copy (re-derived on this tree)
 
@@ -234,19 +234,53 @@ One product set, `DerivedData/vx1324-u4-after`, at the final tree, the probe in 
 
 Every expectation line of the five suites is byte-unchanged (`git diff` against `ed9bcaff0` shows only the lines above).
 
-## FOR THE ORCHESTRATOR (decisions the brief does not make)
+## WINDOW PLAN (one claim; this session runs it on the GO the orchestrator relays; A-1324-2)
 
-1. **Rule the shape above** (§1–§6), and in particular: the worlds of W and S MOVE into the template's file so the pin builds the same world (the suites' builders become forwards; no test body changes); and the knob (§6) or a second BEFORE product set.
-2. **Recipe C is not proposed.** `lessonOneTheThreeKinds()` and `ritualOneTheClassicsWalk()` share the chapter world's library seed (about 6.1 s each), but a recipe of two users saves one seed while its equivalence pin spends one: net nothing, for a third recipe to read and review. Say so if you want it anyway.
-3. **`PrinceFreshStoreTests`' Sherlock premise (two tests, three seeds, about 7.5 s) is not proposed:** `anEarlierBuildsStore` saves a DEVICE mark the launch reads after, and the template reproduces the store, the generators and the returned value only. Serving it means recording and replaying the seed's mark calls — an extension, not built.
-4. **`TourEntryTests`' four Prince restores (about 6–8 s of seed) are not proposed:** their world mints RANDOM ids, so two fresh seeds already differ and focus 9's pin cannot hold. Changing those worlds to `.incrementing` would change a test's premise; not this unit's call.
-5. **Beyond the brief, not built, not measured:** the FIELD GUIDE (`TutorialSeeder.restore`) is seeded per test in many suites — the chapter world without the library (15 tests, about 0.8 s each whole in the gate, the guide's share not measured), the tutorial walk, currency and chapter suites and more. A second template family over the same machinery could serve it; it is not the sample library, so it is not this unit's. Also: some of `SampleLibraryTests`' tests have a restore or a delete as their subject and the seed only as premise (about 30–40 s); the brief keeps the seeder's own pins seeding, so none is proposed.
-6. **Optional permanent guard:** a source scan that fails by name if any seeder pin's file names the template. Cheap; your call.
-7. **A risk to watch, not a finding:** served tests reach their mounts without the 3.7–6.1 s of seed work that used to precede them. The landing suites are pace-sensitive (the VX-953 lesson). The window's three launches a side are where a difference would show; a red there is a red to explain, never a flake to pass.
+**(1) The tree and the products.** Code `229e47d73` plus the probe `App/Variorum/VariorumTests/scratchpad/ZZSeedTemplateProbeTests.swift` (gitignored; its text is `notes/plans/vx-1324/probes/u4-template-probe.swift.txt`, byte-identical). ONE product set: `DerivedData/vx1324-u4-after` (built 23:20, "** TEST BUILD SUCCEEDED **", `build3.log`), `X=DerivedData/vx1324-u4-after/Build/Products/Variorum_Variorum_macosx27.0-arm64.xctestrun`. The BEFORE and AFTER legs both run on it: OFF = `TEST_RUNNER_VARIORUM_SEED_TEMPLATE=off` in front of the driver (every ask seeds for real by the suites' old road); ON = no knob (A-1324-23 (2)). Every leg through `Tools/hosted-run --targeted` (it adds `-collect-test-diagnostics never`, A-1324-7) into its own folder under `DerivedData/vx1324-u4-window/`, WITHOUT `--claim` (more legs follow; I release at the end). The normal host; nothing activated.
+
+**(2) The legs, from `App/Variorum`** — each `../../Tools/hosted-run --targeted --evidence DerivedData/vx1324-u4-window/<leg> --expect-at-least <N> -- xcodebuild test-without-building -xctestrun "$X" -destination platform=macOS "${<array>[@]}"`, one foreground call each:
+
+```zsh
+P=(-only-testing:VariorumTests/SeededStoreTemplateTests)                         # 1 suite, 5 tests
+Z=(-only-testing:VariorumTests/ZZSeedTemplateProbeTests)                         # 1 suite, 2 tests (one over 3 cases)
+W=(-only-testing:VariorumTests/SampleLibraryWelcomeTests)                        # 1 suite, 16 tests
+S=(-only-testing:VariorumTests/ReadNoteHeightsCalibrationTests -only-testing:VariorumTests/ReadNoteLandingTests
+   -only-testing:VariorumTests/ReadingFlowEstimateMeasureTests -only-testing:VariorumTests/ModesSherlockMeasureTests)  # 4 suites, 12 tests
+```
+
+| Leg | Suites (TYPE names), count | Knob | Predicted, named before it runs |
+|---|---|---|---|
+| P0 | — | — | zero Variorum instances by path; `uptime`; the Debug defaults domain's key count (`defaults read io.lduarte.Variorum.debug \| grep -c ' = '`) |
+| L1 — the pin | `P` (1 suite, 5 tests) | none | "✔ Test run with 5 tests in 1 suite passed" in about 20–30 s; the console shows `seed template (welcome-library): seeded for real and captured — <n> ids, <n> clock reads, <n> random draws` (every count above 0) and the same for `sherlock`, then `copied` lines; no `skipped:` line |
+| L2 — the probe | `Z` (1 suite, 2 tests) | none | "✘ Test run with 2 tests in 1 suite failed … with 4 issues." — exactly four, each by name: `PROBE row: table reading, row 1: …`; `PROBE id short — next id …`; `PROBE clock short — next clock …`; `PROBE random short — next random …` (one expectation red per short case, the other two of that case green). Any other issue is a stop |
+| TW-off-1, TW-on-1, TW-off-2, TW-on-2, TW-off-3, TW-on-3 (alternating, in that order) | `W` (1 suite, 16 tests) | OFF / ON | every launch "✔ Test run with 16 tests in 1 suite passed"; OFF about 78–86 s (the gate's in-run 81.2 s), its console 12 `seeded for real, not served` lines; ON about 14–20 s, its console one `captured` and eleven `copied` lines for `welcome-library` |
+| TS-off-1 … TS-on-3 (alternating) | `S` (4 suites, 12 tests) | OFF / ON | every launch "✔ Test run with 12 tests in 4 suites passed"; OFF about 94–102 s (the gate's in-run 98.1 s), 8 `not served` lines; ON about 70–78 s, one `captured` and seven `copied` lines for `sherlock` |
+| P9 | — | — | zero instances; the key count as at P0; `Tools/stage release --who vx-1324`; the result lines |
+
+Every leg's line carries what the driver writes: the run's own line, executed and skipped, every failing test by name, restarts, new crash reports by time, Problem Reporter, instances by path, `uptime` at both ends.
+
+**(3) The forced legs.** L2 only: nothing in the tree is reverted; the probe constructs each difference inside its own test (a `reading` row changed in a copy; copies left one draw short of ids, clock reads and random values) and expects equality — predicted RED four times by name, as above. The permanent form of the same four checks runs GREEN inside L1 (`aWelcomeLibraryCopyIsAFreshSeed`, `aSherlockCopyIsAFreshSeed`).
+
+**Stops (A-1324-23 (4), and the plan's rule):** a served (ON) test red where its OFF twin in the same window is green is a red to explain before anything lands — I stop the window there, release, and say so; L1 red, or L2 red other than as predicted, stops the window too. A refusal of the template's ("this world is not the recipe's …", "this store is not the one the capture began from …") is a finding, never a flake.
+
+**(4) Minutes, honestly:** about 1.5 (L1) + 1 (L2) + 3 × (1.8 + 0.8) (TW) + 3 × (2.1 + 1.8) (TS) + about 3 of driver overhead and reading ≈ 25 minutes; **ask 30**.
+
+**(5) A QUIET machine for the timing legs** (TW and TS; S-2 and S-5). L1 and L2 are not timing legs but run in the same claim.
+
+**After the window:** the probe deleted from the tree (`git status --porcelain` empty), the products rebuilt without it only at the orchestrator's word (the measuring is done on the set with it; the probe adds one suite and touches nothing else), the set deleted when read; the evidence folders kept as the run keeps them.
+
+## FOR THE ORCHESTRATOR
+
+**At the proposal (items 1–7, `8bf19ff2f`): all ruled in A-1324-23** — the shape accepted with four conditions; recipe C, the Prince premise and the tour's restores not built; the field-guide family a ticket at the closeout; the scan built.
+
+**Now, at READY:**
+1. **Condition 1 cost twelve test lines, said plainly:** for the world to seed before the body, the 12 Welcome tests that seeded as their first line now ask for recipe W's world instead — two lines each become one (listed under AS BUILT, old to new). No expectation line changed. If you would rather keep those bodies byte-identical, the only road I see is the world seeding for every `withWelcomeWorld` caller, which would hand a seeded store to the four tests that must not have one; not built.
+2. **The window: ask 30 minutes, QUIET for the timing legs** (the WINDOW PLAN). The measuring legs run on the set that holds the probe; the probe is one extra suite the legs never name. After the window I delete the probe from the tree; whether the set is rebuilt without it before it is deleted is your word.
+3. **Not verified until the window:** everything that runs — the backup into the test's own store, the pre-seed image matching across worlds, the replay, the copied search index answering a match. A refusal of the template's in L1 or a served leg is a finding about the shape (I stop and report), never a flake.
 
 ## FENCE CHECK (A-1324-4)
 
-- **Before any edit (2026-12-13, after `git fetch origin`):** `git diff --name-only origin/main...origin/<branch>` for `vx-1170-takes-compare-follow-ups`, `vx-1232-lanes-tags-polish-2` and `vx-1323-tag-delete` (the three open wave branches on the remote; the tag fold and Wings have merged and no longer fence). None of them changes any file this unit would touch or read as its subject: `SampleLibraryWelcomeTests.swift`, `ReadNoteHeightsTests.swift`, `ReadNoteLandingTests.swift`, `ReadingFlowEstimateTests.swift`, `ModesSherlockMeasureTests.swift`, `TutorialBooksChapterTests.swift`, `PrinceFreshStoreTests.swift`, `TourTests.swift`, `SampleLibraryTests.swift`, `EncryptionExplainedDrillTests.swift`, the seeders under `App/Variorum/Shared/SampleLibrary/`, `TutorialSeeder.swift`, `LaunchFurniture.swift`. None of those test files carries session 5a's lines (`.keptDefaults`), and this branch has not changed any of them against `origin/main`. Re-run before the first edit after the ruling and before the final commit. **YIELDED: none.**
+- **Before any edit (2026-12-13, after `git fetch origin`):** `git diff --name-only origin/main...origin/<branch>` for `vx-1170-takes-compare-follow-ups`, `vx-1232-lanes-tags-polish-2` and `vx-1323-tag-delete` (the three open wave branches on the remote; the tag fold and Wings have merged and no longer fence). None of them changes any file this unit would touch or read as its subject: `SampleLibraryWelcomeTests.swift`, `ReadNoteHeightsTests.swift`, `ReadNoteLandingTests.swift`, `ReadingFlowEstimateTests.swift`, `ModesSherlockMeasureTests.swift`, `TutorialBooksChapterTests.swift`, `PrinceFreshStoreTests.swift`, `TourTests.swift`, `SampleLibraryTests.swift`, `EncryptionExplainedDrillTests.swift`, the seeders under `App/Variorum/Shared/SampleLibrary/`, `TutorialSeeder.swift`, `LaunchFurniture.swift`. None of those test files carries session 5a's lines (`.keptDefaults`), and this branch has not changed any of them against `origin/main`. **Re-run before the first edit after the ruling (2026-12-13 ~23:08) and before this commit (~23:22):** `vx-1170-takes-compare-follow-ups` `684b44808`, `vx-1232-lanes-tags-polish-2` `3f17201d5`, `vx-1323-tag-delete` `4ddc53876`, `vx-1236-course-findings-intake` `77f5abfd4` and `vm-271-phone-editor-design` change none of this unit's seven files (`SeededStoreTemplate.swift`, `SeededStoreTemplateTests.swift`, the five suites) nor `LeftWindowsCoverage.swift`, which the scan reads. **YIELDED: none.**
 
 ## YIELDED (A-1324-4)
 
