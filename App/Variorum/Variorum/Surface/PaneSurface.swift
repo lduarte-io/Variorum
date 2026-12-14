@@ -49,6 +49,9 @@
 import AppKit
 import SwiftUI
 import VariorumCore
+#if DEBUG
+import OSLog
+#endif
 
 // MARK: - The ONE measurement brain
 
@@ -746,6 +749,26 @@ final class PaneTextView: NSTextView, MarkdownFormattable, ProseGutterSurface {
     func notePublishedCanary(_ message: String) {
         lastPublishedCanary = message
     }
+
+    #if DEBUG
+    /// Observation seam (the `occasionsFired` precedent): every height this
+    /// pane's coordinator PUBLISHED, how many of them left while the pane
+    /// had no width, the pane's width at the first one, and the last value —
+    /// so a pin asks the real component when its first height left, and the
+    /// commit trace below compares a committed frame with the pane's last
+    /// measurement without measuring anything itself.
+    private(set) var heightsPublished = 0
+    private(set) var heightsPublishedWithoutWidth = 0
+    private(set) var widthAtFirstHeightPublish: CGFloat?
+    private(set) var lastPublishedHeight: CGFloat?
+
+    func notePublishedHeight(_ height: CGFloat) {
+        heightsPublished += 1
+        if bounds.width <= 0 { heightsPublishedWithoutWidth += 1 }
+        if widthAtFirstHeightPublish == nil { widthAtFirstHeightPublish = bounds.width }
+        lastPublishedHeight = height
+    }
+    #endif
 
     override func layout() {
         // 13u3 UNIT A1: the container is placed for THIS width before the
@@ -2016,7 +2039,10 @@ private struct PaneSurfaceRepresentable: NSViewRepresentable {
                     guard let view, view.frame.height != height else { return }
                     view.setFrameSize(NSSize(width: view.frame.width, height: height))
                 },
-                writeHeight: publishHeight,
+                writeHeight: { [weak self] height in
+                    self?.notePublishedHeight(height)
+                    publishHeight(height)
+                },
                 // N2: the canary message is PUBLISHED into the rendered
                 // banner (it used to land in a private var nothing read).
                 writeCanary: { [weak view] message in
@@ -2049,9 +2075,23 @@ private struct PaneSurfaceRepresentable: NSViewRepresentable {
                 self?.publisher?.publishCanary(message)
             }
             canary.arm(for: view)
+            #if DEBUG
+            PaneCommitTrace.register(view)
+            #endif
+        }
+
+        /// The DEBUG observation seam's feed (`PaneTextView.notePublishedHeight`);
+        /// nothing in a release build.
+        private func notePublishedHeight(_ height: CGFloat) {
+            #if DEBUG
+            view?.notePublishedHeight(height)
+            #endif
         }
 
         func uninstall() {
+            #if DEBUG
+            if let view { PaneCommitTrace.unregister(view) }
+            #endif
             canary.disarm()
             publisher?.invalidate()
             publisher = nil
@@ -2373,5 +2413,154 @@ enum PaneSurfaceAudit {
     static var foreignTextComparisons = 0
 
     static func reset() { foreignTextComparisons = 0 }
+}
+
+/// **Every pane's frame at each Core Animation commit** — the instrument for
+/// the held cure's trigger: a `PaneTextView` whose frame height at a commit
+/// differs from its settled measurement by more than
+/// `PanePublisher.convergenceSlack` (`notes/plans/vx-1170/design-vx-788.md`
+/// §6). DEBUG builds only, and off until started: a pin or a probe starts it
+/// with its own sink (`start(sink:)`); a Debug app launched with
+/// `VARIORUM_TRACE_PANE_COMMITS=1` starts it at its first pane and logs one
+/// line per commit at which a pane appeared, moved, or began or stopped
+/// standing off its last published height — subsystem `io.lduarte.Variorum`,
+/// category `panecommits`:
+/// `log show --last 5m --info --predicate 'subsystem == "io.lduarte.Variorum" AND category == "panecommits"'`.
+/// Content-free: frame numbers, a pane's role and its take's short id.
+///
+/// It MEASURES nothing, so reading never lays anything out: a pane stands
+/// "off" against the last height its coordinator published, and its settled
+/// height is its last committed frame. The observer runs after Core
+/// Animation's commit observer (order 2,000,000), so each pass's layout has
+/// run and the frames it reads are the ones committed.
+@MainActor
+enum PaneCommitTrace {
+    static let launchFlag = "VARIORUM_TRACE_PANE_COMMITS"
+    static let enabledAtLaunch = ProcessInfo.processInfo.environment[launchFlag] == "1"
+
+    /// One pane at one commit.
+    struct Entry: Equatable {
+        let pane: ObjectIdentifier
+        /// `pane:<role>|<take id>` — the pane's own identifier.
+        let identifier: String
+        let width: CGFloat
+        let height: CGFloat
+        /// The last height its coordinator published (nil: none yet).
+        let published: CGFloat?
+        let isLive: Bool
+
+        var standsOff: Bool {
+            guard width > 0, let published else { return false }
+            return abs(height - published) > PanePublisher.convergenceSlack
+        }
+    }
+
+    /// One run-loop pass after a commit: every traced pane in a window.
+    struct Pass {
+        /// Milliseconds since `start`.
+        let ms: Int
+        let entries: [Entry]
+    }
+
+    private final class Held {
+        weak var view: PaneTextView?
+        init(_ view: PaneTextView) { self.view = view }
+    }
+
+    private static var panes: [ObjectIdentifier: Held] = [:]
+    private static var observer: CFRunLoopObserver?
+    private static var sink: (@MainActor (Pass) -> Void)?
+    private static var began: TimeInterval = 0
+
+    static var isRunning: Bool { observer != nil }
+
+    /// A pane's coordinator installed it. Traced only while the trace runs
+    /// (the launch flag starts it here).
+    static func register(_ view: PaneTextView) {
+        if enabledAtLaunch, !isRunning { start(sink: logLine) }
+        guard isRunning else { return }
+        panes[ObjectIdentifier(view)] = Held(view)
+    }
+
+    static func unregister(_ view: PaneTextView) {
+        panes[ObjectIdentifier(view)] = nil
+    }
+
+    /// Starts sampling every pane installed from now on; one `Pass` per
+    /// main run-loop pass, to `sink`.
+    static func start(sink: @escaping @MainActor (Pass) -> Void) {
+        stop()
+        self.sink = sink
+        began = ProcessInfo.processInfo.systemUptime
+        let observer = CFRunLoopObserverCreateWithHandler(
+            kCFAllocatorDefault,
+            CFRunLoopActivity.beforeWaiting.rawValue | CFRunLoopActivity.exit.rawValue,
+            true, 2_100_000
+        ) { @Sendable _, _ in
+            MainActor.assumeIsolated { sample() }
+        }
+        CFRunLoopAddObserver(CFRunLoopGetMain(), observer, .commonModes)
+        self.observer = observer
+    }
+
+    static func stop() {
+        if let observer { CFRunLoopRemoveObserver(CFRunLoopGetMain(), observer, .commonModes) }
+        observer = nil
+        sink = nil
+        panes = [:]
+        logged = [:]
+    }
+
+    private static func sample() {
+        guard let sink else { return }
+        panes = panes.filter { $0.value.view != nil }
+        let entries = panes.values.compactMap { held -> Entry? in
+            guard let view = held.view, view.window != nil else { return nil }
+            return Entry(
+                pane: ObjectIdentifier(view),
+                identifier: view.identifier?.rawValue ?? "pane",
+                width: view.frame.width, height: view.frame.height,
+                published: view.lastPublishedHeight, isLive: view.isEditable)
+        }
+        let ms = Int((ProcessInfo.processInfo.systemUptime - began) * 1000)
+        sink(Pass(ms: ms, entries: entries))
+    }
+
+    // MARK: The launch flag's sink — the unified log
+
+    private static let log = Logger(subsystem: "io.lduarte.Variorum", category: "panecommits")
+    /// What the log last said of each pane: its height and whether it stood off.
+    private static var logged: [ObjectIdentifier: (height: CGFloat, off: Bool)] = [:]
+
+    private static func logLine(_ pass: Pass) {
+        var listed: [String] = []
+        var appeared = 0, moved = 0, off = 0
+        for entry in pass.entries {
+            let before = logged[entry.pane]
+            let isNew = before == nil
+            let didMove = before.map { abs($0.height - entry.height) > 0.25 } ?? false
+            let flipped = before.map { $0.off != entry.standsOff } ?? entry.standsOff
+            logged[entry.pane] = (entry.height, entry.standsOff)
+            if isNew { appeared += 1 }
+            if didMove { moved += 1 }
+            if entry.standsOff { off += 1 }
+            guard isNew || didMove || flipped, listed.count < 30 else { continue }
+            let parts = entry.identifier.dropFirst("pane:".count).split(separator: "|")
+            let role = parts.first.map(String.init) ?? "pane"
+            let take = parts.dropFirst().first.map { String($0.prefix(8)) } ?? "-"
+            let was = didMove ? String(format: " from %.1f", before?.height ?? 0) : ""
+            let measured = entry.published.map { String(format: "%.1f", $0) } ?? "none"
+            listed.append(String(format: "%@|%@ %.0fx%.1f", role, take, entry.width, entry.height)
+                + was + " m=\(measured)" + (entry.standsOff ? " OFF" : "") + (entry.isLive ? " live" : "")
+                + (isNew ? " new" : ""))
+        }
+        let present = Set(pass.entries.map(\.pane))
+        logged = logged.filter { present.contains($0.key) }
+        guard appeared + moved > 0 || !listed.isEmpty else { return }
+        log.notice("""
+            +\(pass.ms)ms panes=\(pass.entries.count) new=\(appeared) moved=\(moved) off=\(off) \
+            | \(listed.joined(separator: "; "), privacy: .public)
+            """)
+    }
 }
 #endif
