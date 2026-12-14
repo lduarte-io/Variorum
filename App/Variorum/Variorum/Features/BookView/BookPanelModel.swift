@@ -134,7 +134,8 @@ nonisolated struct BookPanelDragToken: Codable, Transferable, Sendable {
     let kind: String
     let id: String
     /// The panel the drag left (`BookPanelModel.modelID`) — the
-    /// `ReorderRowToken.listID` shape.
+    /// `ReorderRowToken.listID` shape: another window's panel never acts on
+    /// it.
     let modelID: String
 
     init(_ drag: BookPanelDrag, modelID: String) {
@@ -758,7 +759,8 @@ final class BookPanelModel {
     @ObservationIgnored private(set) var inFlight: BookPanelDrag?
 
     /// This panel's name on the tokens its drags carry
-    /// (`BookPanelDragToken.modelID`).
+    /// (`BookPanelDragToken.modelID`): a token of another panel never acts
+    /// here (`accept`).
     @ObservationIgnored let modelID = UUID().uuidString
 
     /// A row's drag payload, recording it in flight (`inFlight`).
@@ -781,6 +783,10 @@ final class BookPanelModel {
     func accept(
         _ tokens: [BookPanelDragToken], onto site: BookPanelBrain.DropSite, in book: Reading
     ) -> Bool {
+        // Another panel's drag — another window's — never acts here: its
+        // flight is recorded on the panel it left, so nothing here lit for
+        // it, and a drop must not act where nothing lit.
+        guard tokens.first?.modelID == modelID else { return false }
         guard let drag = tokens.first?.drag else { return false }
         Task { await drop(drag, onto: site, in: book) }
         return true
@@ -788,7 +794,8 @@ final class BookPanelModel {
 
     /// A panel drop, resolved by the brain onto the existing ops. Returns
     /// whether the drop was the panel's (a foreign token never reaches here
-    /// — the content type keeps it out).
+    /// — the content type keeps another surface's out, `accept` another
+    /// panel's).
     @discardableResult
     func drop(_ drag: BookPanelDrag, onto site: BookPanelBrain.DropSite, in book: Reading) async -> Bool {
         inFlight = nil

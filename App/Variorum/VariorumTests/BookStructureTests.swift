@@ -878,6 +878,63 @@ struct BookDropTests {
         }
     }
 
+    /// **RED ON OLD — another window's drag neither lights nor acts here**
+    /// (PROVISIONAL P-1232-B4-4; `notes/plans/vx-1232/batch-4-fixes.md`).
+    /// Two windows on one book are two structure models on one store. A
+    /// drag's flight is recorded on the model it LEFT (`inFlight`), so the
+    /// other window's targets light nothing for it; its drop there must not
+    /// act unseen. THE ORACLE: model `b`'s line for `a`'s flight is nil, and
+    /// `b.acceptDrop` of `a`'s token answers false and files nothing; `a`'s
+    /// own drop of the same token still files the note (the same window,
+    /// unchanged). On the old tree `b` took the token and p1 joined chapter
+    /// II with nothing lit in b's window.
+    @Test func anotherWindowsDragNeitherLightsNorActsHere() async throws {
+        try await withBook { book in
+            let entries = try await book.refresh()
+            let a = book.structure
+            let other = Book(
+                session: book.session, database: book.database,
+                structure: BookStructureModel(session: book.session, readingID: book.readingID),
+                readingID: book.readingID, sections: book.sections, posts: book.posts)
+            _ = try await other.refresh()
+            let b = other.structure
+            try #require(b.sections.map(\.name) == ["I", "II"], "the premise: b shows the same book")
+
+            // p1 (chapter I) picked up in a's window, held over p4 (chapter II).
+            let token = a.postDragPayload(book.posts[0])
+            #expect(a.inFlight == .post(book.posts[0]), "the premise: p1 is in flight in a's window")
+            func line(_ model: BookStructureModel) -> BookDropLine? {
+                BookDropLine.line(
+                    carrying: model.inFlight, over: .note(book.posts[3]),
+                    groups: model.grouped(entries: entries), entries: entries,
+                    sections: model.sections, reposition: true, frozen: false)
+            }
+            #expect(line(a) == .aboveNote(book.posts[3]), "the premise: a's window lights above p4")
+            #expect(line(b) == nil, "b's window lights nothing for a's flight")
+
+            #expect(b.acceptDrop(
+                [token], chapter: .post(book.posts[3]), post: .post(book.posts[3]),
+                entries: entries, viewOrder: nil) == false,
+                "b's drop refuses a's token")
+            // Had b taken it, its filing Task lands within a few turns.
+            for _ in 0..<60 where a.assignments[book.posts[0]] == book.sections[0] {
+                try await Task.sleep(for: .milliseconds(5))
+                _ = try await book.refresh()
+            }
+            #expect(a.assignments[book.posts[0]] == book.sections[0], "p1 stays in chapter I")
+
+            #expect(a.acceptDrop(
+                [token], chapter: .post(book.posts[3]), post: .post(book.posts[3]),
+                entries: entries, viewOrder: nil),
+                "a's own drop of the same token still acts")
+            for _ in 0..<200 where a.assignments[book.posts[0]] != book.sections[1] {
+                try await Task.sleep(for: .milliseconds(5))
+                _ = try await book.refresh()
+            }
+            #expect(a.assignments[book.posts[0]] == book.sections[1], "a's drop filed p1 into chapter II")
+        }
+    }
+
     /// Position is only written when position is what she is LOOKING at: a
     /// stamp-sorted book files the post and leaves the stored manual order
     /// alone (writing an order she cannot see would be an invisible edit).

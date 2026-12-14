@@ -19,7 +19,9 @@ import UniformTypeIdentifiers
 
 nonisolated struct BookDragToken: Codable, Transferable, Sendable, Equatable {
     /// The model the drag left (`BookStructureModel.modelID`) — the
-    /// `ReorderRowToken.listID` shape.
+    /// `ReorderRowToken.listID` shape: a book's targets act only on their own
+    /// model's drags, so another window's page of the same book never acts
+    /// on one.
     let modelID: String
     /// The book's own payload (`BookStructureModel.BookDrag.payload`).
     let payload: String

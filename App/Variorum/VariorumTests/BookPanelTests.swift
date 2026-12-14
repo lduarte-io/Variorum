@@ -320,6 +320,56 @@ struct BookPanelActingTests {
         }
     }
 
+    /// **RED ON OLD — another window's panel drag neither lights nor acts
+    /// here** (PROVISIONAL P-1232-B4-4;
+    /// `notes/plans/vx-1232/batch-4-fixes.md`). Two windows' Book Panels on
+    /// one book are two panel models. A row's flight is recorded on the panel
+    /// it LEFT (`inFlight`), so the other panel's rows light nothing for it;
+    /// its drop there must not act unseen. THE ORACLE: panel `b`'s line for
+    /// `a`'s flight is nil, and `b.accept` of `a`'s token answers false and
+    /// moves nothing; `a`'s own drop of the same token still files the note
+    /// (the same window, unchanged). On the old tree `b` took the token and
+    /// n3 joined "one" with nothing lit in b's panel.
+    @Test func anotherPanelsDragNeitherLightsNorActsHere() async throws {
+        try await withWorld { world in
+            let a = BookPanelModel(session: world.session, postID: world.n1)
+            let b = BookPanelModel(session: world.session, postID: world.n2)
+            let watchA = Task { await a.observe(bookID: world.book.id) }
+            let watchB = Task { await b.observe(bookID: world.book.id) }
+            defer { watchA.cancel(); watchB.cancel() }
+            try await settle {
+                a.snapshot(for: world.book.id)?.entries.count == 3
+                    && b.snapshot(for: world.book.id)?.entries.count == 3
+            }
+            let snapshot = try #require(b.snapshot(for: world.book.id))
+            let groups = b.groups(for: world.book.id)
+            let lines = BookPanelBrain.lines(groups)
+
+            // n3 (chapter "two") picked up in a's panel, held over n1 ("one").
+            let token = a.dragToken(.note(world.n3))
+            #expect(a.inFlight == .note(world.n3), "the premise: n3 is in flight in a's panel")
+            func line(_ panel: BookPanelModel) -> BookPanelBrain.DropLine? {
+                BookPanelBrain.dropLine(
+                    panel.inFlight, over: .note(world.n1), lines: lines, groups: groups,
+                    entries: snapshot.entries, sections: snapshot.sections,
+                    manualOrder: true, frozen: false)
+            }
+            #expect(line(a) != nil, "the premise: a's panel lights over n1")
+            #expect(line(b) == nil, "b's panel lights nothing for a's flight")
+
+            #expect(b.accept([token], onto: .note(world.n1), in: world.book) == false,
+                    "b's drop refuses a's token")
+            // Had b taken it, its drop lands within a few turns.
+            try await Task.sleep(for: .milliseconds(300))
+            #expect(try await chapterOf(world, world.n3) == world.two.id, "n3 stays in \"two\"")
+
+            #expect(a.accept([token], onto: .note(world.n1), in: world.book),
+                    "a's own drop of the same token still acts")
+            try await settle { try await chapterOf(world, world.n3) == world.one.id }
+            #expect(try await chapterOf(world, world.n3) == world.one.id, "a's drop filed n3 into \"one\"")
+        }
+    }
+
     /// A FINISHED book: the op refuses, and the door SAYS so with the road
     /// (#25(b)'s precedent — the book view's own); nothing moves.
     @Test func aFinishedBookRefusesInWordsAndNothingMoves() async throws {

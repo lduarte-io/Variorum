@@ -242,7 +242,8 @@ final class BookStructureModel {
     @ObservationIgnored private(set) var inFlight: BookDrag?
 
     /// This model's name on the tokens its drags carry
-    /// (`BookDragToken.modelID`).
+    /// (`BookDragToken.modelID`): a token of another model never acts here
+    /// (`acceptDrop`).
     @ObservationIgnored let modelID = UUID().uuidString
 
     /// This model's token for `drag`, recording no flight (the drag sources
@@ -718,6 +719,10 @@ final class BookStructureModel {
     ) -> Bool {
         // A drop ends the flight, whatever it carried (`inFlight`).
         inFlight = nil
+        // Another model's drag — another window's page of this book — never
+        // acts here: its flight is recorded on the model it left, so nothing
+        // here lit for it, and a drop must not act where nothing lit.
+        guard tokens.first?.modelID == modelID else { return false }
         guard let raw = tokens.first?.payload, let drag = BookDrag.decode(raw) else { return false }
         // THE TEACHING MOMENT: a gathering holds no rows, so a hand-drag in
         // its view is answered with an OFFER to bind it into a book, on the
