@@ -214,8 +214,8 @@ struct BindOffer: Identifiable, Equatable {
     /// exactly `Queries.bindOwnedNotesPreview`, the set the op's
     /// `ownedNotes:` limb acts on. Empty in the common case.
     var ownedElsewhere: [BindCopy.OwnedNote] = []
-    /// What the bound book can do with its rule (VX-1295); nil = the
-    /// pre-VX-1295 reading (`BindCopy.hearsActs`).
+    /// What the bound book can do with its rule (VX-1295); nil = the rule's
+    /// heard terms alone (`BindCopy.hearsActs`).
     var promise: BindCopy.Promise? = nil
 
     var id: String { reading.id }
@@ -254,10 +254,10 @@ nonisolated enum BindCopy {
 
     /// **What a bound or spawned book can do with its rule** (VX-1295) — read
     /// through folds (`Queries.ruleStanding`), so each door says something
-    /// true: it keeps collecting; its rule can never match again (a tag it
-    /// needs was deleted); or it can match but no tagging or starring brings
-    /// a note in by it (only exclusions — P-1323-D7 — or only legacy terms),
-    /// so it collects only when it catches up.
+    /// true: it keeps collecting; its rule can never match (a tag it needs
+    /// was deleted, or it never could); or it can match but no tagging or
+    /// starring brings a note in by it (only exclusions — P-1323-D7 — or only
+    /// legacy terms), so it collects only when it catches up.
     enum Promise: Equatable, Sendable {
         case collects
         /// It can never match: the deleted tags that are the cause, or none
@@ -276,7 +276,8 @@ nonisolated enum BindCopy {
             return standing.collects ? .collects : .onlyAtCatchUp
         }
 
-        /// The pre-VX-1295 reading, for callers that hold no standing.
+        /// The rule's heard terms alone (`hearsActs`), for callers that hold
+        /// no standing.
         static func heard(_ hearsActs: Bool) -> Promise { hearsActs ? .collects : .onlyAtCatchUp }
     }
 
@@ -312,8 +313,8 @@ nonisolated enum BindCopy {
     }
 
     /// **The one fallback of the sheets and the receipts**: the standing's
-    /// promise, or — when its read failed (nil) — the pre-VX-1295 reading of
-    /// the stored rule (`hearsActs`), so a sheet and its receipt never say two
+    /// promise, or — when its read failed (nil) — the stored rule's heard
+    /// terms alone (`hearsActs`), so a sheet and its receipt never say two
     /// different things about one rule.
     static func promise(_ standing: Queries.RuleStanding?, querySpec: String?) -> Promise {
         let rule = RuleGrammar.read(querySpec)
@@ -349,12 +350,13 @@ nonisolated enum BindCopy {
         return opener + members + ".\n\n" + promiseSentence(promise ?? .heard(hearsActs))
     }
 
-    /// **Whether the bound book's "keeps collecting" promise is true**
-    /// (13i-d U6 — KnownIssues row 111): only a READABLE rule that an
-    /// applying act can reach (`RuleGrammar.hearsApplyingActs` — a tag or a
-    /// star term). A rule of legacy terms only collects at catch-ups. (No
-    /// rule / a malformed one keep the shipped words — their own corners,
-    /// outside the row.)
+    /// **Whether an applying act is heard by the rule at all** (13i-d U6 —
+    /// KnownIssues row 111): a READABLE rule naming a tag or carrying a star
+    /// term (`RuleGrammar.hearsApplyingActs`, which reads ids, never
+    /// liveness). The rule's standing decides the promise (`promise`); this
+    /// is its fallback when that read fails. A rule of legacy terms only
+    /// collects at catch-ups. (No rule / a malformed one keep the shipped
+    /// words — their own corners, outside the row.)
     static func hearsActs(_ reading: Reading) -> Bool {
         if case .rule(let term) = RuleGrammar.read(reading.querySpec) {
             return RuleGrammar.hearsApplyingActs(term)
@@ -362,9 +364,9 @@ nonisolated enum BindCopy {
         return true
     }
 
-    /// The truth of a rule no applying act reaches (row 111; VX-1295) — only
-    /// legacy terms, or only exclusions (P-1323-D7): new matches come in only
-    /// when the book CATCHES UP.
+    /// The truth of a rule no applying act reaches (row 111) — only legacy
+    /// terms, or only exclusions (P-1323-D7): new matches come in only when
+    /// the book CATCHES UP.
     static let collectsOnlyAtCatchUp =
         "It stays the same book on your Bookcase \u{2014} same name, same star. No tagging "
         + "or starring brings a note in by its rule, so it collects only when it catches up "
@@ -448,8 +450,8 @@ nonisolated enum BindCopy {
     static func spawnMessage(for rule: RuleGrammar.ReadResult, promise: Promise? = nil) -> String {
         switch rule {
         case .rule(let term):
-            // 13i-d U6 (row 111), VX-1295: "keep joining" only where an act
-            // can bring a note in by the rule.
+            // 13i-d U6 (row 111): "keep joining" only where an act can bring
+            // a note in by the rule.
             switch promise ?? .heard(RuleGrammar.hearsApplyingActs(term)) {
             case .collects:
                 return "A new book with the same rule: the notes it matches now join it, and "
@@ -647,8 +649,8 @@ struct SpawnOffer: Identifiable, Equatable {
     let tags: [Tag]
     /// `ShelfViewModel.spawnPrefill`: the rule's POSITIVE tags, live-filtered.
     let prefill: [String]
-    /// What the new book can do with the rule (VX-1295); nil = the
-    /// pre-VX-1295 reading.
+    /// What the new book can do with the rule (VX-1295); nil = the rule's
+    /// heard terms alone (`BindCopy.hearsActs`).
     var promise: BindCopy.Promise? = nil
 
     var id: String { source.id }

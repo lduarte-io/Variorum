@@ -184,8 +184,8 @@ nonisolated enum TagDeletion {
 
     // MARK: The phone's lines
 
-    /// "Also removes a lane." / "Also removes 2 lanes." — the phone has no
-    /// screen for lanes, so it counts them.
+    /// "Also removes a lane." / "Also removes 2 lanes." — the shorter form
+    /// counts the lanes rather than naming them (R-1186-7).
     static func shortLanesLine(_ lanes: [Queries.TagDeletionPlan.Lane]) -> String? {
         switch lanes.count {
         case 0: nil

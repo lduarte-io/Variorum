@@ -2905,9 +2905,9 @@ struct BookView: View {
                                 querySpec: structure.reading?.querySpec,
                                 choose: { cardTags.setPosition($0) })
                         }
-                        // VX-1327, VX-1375: a gathering that can never show a
-                        // note, or an archived one, says so IN the title block,
-                        // at the page's width and on as many lines as it needs
+                        // A deleted tag's leftover gathering, or an archived
+                        // one, says so IN the title block, at the page's width
+                        // and on as many lines as it needs
                         // (`BookEmptyStateCopy.takesRoom`); the ordinary empty
                         // line stays out of flow, below.
                         if model.entries.isEmpty,
@@ -2917,8 +2917,8 @@ struct BookView: View {
                         }
                     }
                     // Where the title block's foot stands on the page (the
-                    // controls row's, or a dead gathering's sentence under it),
-                    // for the DEBUG oracle
+                    // controls row's, or a gathering's in-flow empty sentence
+                    // under it), for the DEBUG oracle
                     // (`BookOutlineGeometry.controlsFeet`) — read before the
                     // block's own bottom air.
                     #if DEBUG
@@ -2929,9 +2929,11 @@ struct BookView: View {
                     }
                     #endif
                     .padding(.bottom, 22)
-                    // VX-45: the one empty-state home (an archived or live
-                    // gathering speaks its own kind). It draws in the band
-                    // under the controls row and takes no room of its own, so
+                    // VX-45: the one empty-state home (a live gathering speaks
+                    // its own kind; an archived or leftover gathering's line
+                    // takes room in the title block above, `takesRoom`). It
+                    // draws in the band under the controls row and takes no
+                    // room of its own, so
                     // the first note's arrival moves no heading under it — at
                     // the page's top no scroll could make up a line leaving
                     // the flow above them (A-1232-17, PROVISIONAL P-1232-B5-3).
@@ -3470,9 +3472,9 @@ struct BookView: View {
     /// **The room under an EMPTY lane's heading** on the page: a heading's
     /// air (`headingAir`) whose drop moves the note into `lane`, lit only
     /// where that move can work; it carries no menu — a lane's menu opens
-    /// from its title line (R-1233-12). A lane whose rule can never match
-    /// again says why in it, with Remove Lane beside (VX-1327) — over the air,
-    /// so the page's geometry is the same either way.
+    /// from its title line (R-1233-12). A deleted tag's leftover lane says why
+    /// in it, with Remove Lane beside (VX-1327) — over the air, so the page's
+    /// geometry is the same either way.
     private func laneRoom(_ lane: Queries.LaneHeading, name: String) -> some View {
         Color.clear
             .frame(height: BookLanes.headingAir)
@@ -3486,7 +3488,8 @@ struct BookView: View {
             }
     }
 
-    /// A lane that can never hold a note: why, and its own way out.
+    /// A deleted tag's leftover lane: why it can never hold a note, and its
+    /// own way out.
     private func deadLaneLine(_ lane: Queries.LaneHeading) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: 8) {
             Text(TagNameWords.laneNeverMatches(lane.deletedTags))

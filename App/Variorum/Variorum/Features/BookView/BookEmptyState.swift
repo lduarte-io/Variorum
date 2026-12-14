@@ -42,15 +42,17 @@ nonisolated enum BookEmptyStateCopy {
         return reading.archivedAt != nil ? archivedGathering : gathering
     }
 
-    /// The line with the gathering's rule standing: a live gathering whose
-    /// rule can never match again says so (VX-1327), else `line(for:)`.
+    /// The line with the gathering's rule standing: a live gathering a deleted
+    /// tag has left unable to match says so (VX-1327), else `line(for:)`.
     static func line(for reading: Reading?, standing: Queries.RuleStanding) -> String {
         guard isDeadGathering(reading, standing) else { return line(for: reading) }
         return TagNameWords.gatheringNeverMatches(standing.deadTags)
     }
 
-    /// A live, unarchived gathering whose rule can never match again — the
-    /// empty state that draws Delete Gathering… beside its words.
+    /// A live, unarchived gathering a deleted tag has left unable to match
+    /// (`RuleStanding.isLeftover`; a rule that could never match anyway is
+    /// not one) — the empty state that draws Delete Gathering… beside its
+    /// words.
     static func isDeadGathering(_ reading: Reading?, _ standing: Queries.RuleStanding) -> Bool {
         guard let reading, reading.kind == .gathering, reading.archivedAt == nil else { return false }
         return standing.isLeftover
@@ -58,8 +60,8 @@ nonisolated enum BookEmptyStateCopy {
 
     /// **The gathering's lines that take room on the Outline** (drawn in the
     /// title block at the page's width, never the out-of-flow line under the
-    /// controls row): a gathering that can never show a note, and an archived
-    /// one (P-1232-B5-3's line, VX-1375). No note can arrive under either
+    /// controls row): a deleted tag's leftover gathering, and an archived one
+    /// (P-1232-B5-3's line). No note can arrive under either
     /// until her own act changes the page, so the room moves nothing she reads.
     static func takesRoom(_ reading: Reading?, _ standing: Queries.RuleStanding) -> Bool {
         guard let reading, reading.kind == .gathering else { return false }
@@ -71,8 +73,9 @@ nonisolated enum BookEmptyStateCopy {
 }
 
 /// **The empty state, drawn** — the one line every book face shows when it
-/// has no notes, and on a gathering that can never show one, Delete
-/// Gathering… beside it: the existing act and its confirm (VX-1327).
+/// has no notes, and on a gathering a deleted tag has left unable to show
+/// one, Delete Gathering… beside it: the existing act and its confirm
+/// (VX-1327).
 struct BookEmptyStateLine: View {
     let tokens: VoiceTokens
     let structure: BookStructureModel

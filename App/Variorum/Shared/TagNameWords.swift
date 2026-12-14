@@ -9,7 +9,7 @@
 //  face takes its words from here, fed by the one name read
 //  (`Queries.storedTagNames`); the lane headings' words are the core's
 //  (`GatheringLanes.displayName`), built on the same two tokens. Every
-//  sentence is PROVISIONAL (the design's section 11).
+//  sentence is listed, with its place, in the design's section 11.
 //
 
 import Foundation

@@ -50,8 +50,8 @@ nonisolated enum ShelfOrder {
     /// spec names no tag" are different answers and the caller acts
     /// differently on each.
     /// 13i-a: the rule holds tag IDS (v2), so the paths are RESOLVED reads
-    /// — `Queries.ruleTagPaths` builds the map wherever the faces' other
-    /// aggregates load, and this brain keeps only the fallback contract.
+    /// (`Queries.ruleTagPaths`), and this brain keeps only the fallback
+    /// contract. The faces read the named twin, `smartQueryTagNames`.
     static func smartQueryTagPaths(
         of reading: Reading, rulePaths: [String: [String]]
     ) -> [String]? {

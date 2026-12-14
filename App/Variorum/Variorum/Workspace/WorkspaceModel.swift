@@ -505,7 +505,7 @@ final class WorkspaceModel {
         return !showing.isEmpty
     }
 
-    /// **A book that is gone** (VX-1327; PROVISIONAL P-1323-L3-1): every pane
+    /// **A book that is gone** (PROVISIONAL P-1323-L3-1): every pane
     /// of this window showing it leaves for the Bookcase, never taking her
     /// focus — the page holds nothing once its book is in the Trash. Answers
     /// whether a pane left.

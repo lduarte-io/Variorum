@@ -60,9 +60,9 @@ final class BookStructureModel {
     /// VX-1037 (L-7) — each lane's own "+": what a mint in that lane would take,
     /// or why it can't (the gathering mint door's idiom, per lane), by lane index.
     private(set) var laneMints: [Int: GatheringMintFace] = [:]
-    /// A GATHERING's rule standing (`Queries.ruleStanding`): one that can never
-    /// match again says so in its empty state, with Delete Gathering… there
-    /// (VX-1327). `.none` for a book.
+    /// A GATHERING's rule standing (`Queries.ruleStanding`): one a deleted tag
+    /// has left unable to match says so in its empty state, with Delete
+    /// Gathering… there (VX-1327). `.none` for a book.
     private(set) var standing: Queries.RuleStanding = .none
     /// The state doors the empty state's Delete Gathering… opens (the
     /// existing act and its confirm — `bookStateConfirms`).

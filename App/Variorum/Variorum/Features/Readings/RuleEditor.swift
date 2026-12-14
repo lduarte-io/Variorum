@@ -681,8 +681,8 @@ final class RuleEditorModel: Identifiable {
 
     /// **What a lane is called here** — the one heading rule
     /// (`GatheringLanes.displayName`): a retired copy by its survivor's name,
-    /// a deleted tag by the name it had with the mark (VX-1327). The lane
-    /// editor's title and its receipts read it.
+    /// a deleted tag by the name it had with the mark (VX-1327). Every place
+    /// the lane editor names a lane reads it.
     func laneName(_ lane: GatheringLanes.Lane, at index: Int) -> String {
         GatheringLanes.displayName(lane, at: index, tagName: { liveTagName($0) }, names: storedNames)
     }

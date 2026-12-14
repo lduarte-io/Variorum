@@ -414,11 +414,11 @@ final class BookSettingsModel {
     /// What each of those stored ids names here (`Queries.storedTagNames`):
     /// a deleted tag's words are the name it had (VX-1327).
     private(set) var names: [String: StoredTagName] = [:]
-    /// The collecting rule's standing (`Queries.ruleStanding`): a book whose
-    /// rule can never match again says it stopped (R-1186-4).
+    /// The collecting rule's standing (`Queries.ruleStanding`): a book a
+    /// deleted tag has left unable to match says it stopped (R-1186-4).
     private(set) var standing: Queries.RuleStanding = .none
     /// Each lane as the faces read it (`Queries.gatheringLanes`): its name, and
-    /// whether its rule can never match again (VX-1327).
+    /// whether it is a deleted tag's leftover (VX-1327).
     private(set) var laneHeadings: [Queries.LaneHeading] = []
     /// VX-1037 (L-8): the wing's live tags — "+ add lane"'s quick path and the
     /// "a lane for each tag under…" families (a gathering's sheet only).
@@ -511,8 +511,9 @@ final class BookSettingsModel {
         laneHeadings.first { $0.index == index && $0.lane == lane }
     }
 
-    /// A book whose collecting rule can never match again: it has stopped
-    /// (R-1186-4). Nil while it can still match, or for a gathering.
+    /// A book a deleted tag has left unable to match: it has stopped
+    /// (R-1186-4). Nil for a rule that can still match or never could, and
+    /// for a gathering.
     func stoppedSentence(_ reading: Reading) -> String? {
         guard reading.kind == .book, standing.isLeftover else { return nil }
         return TagNameWords.bookStopped(standing.deadTags)
@@ -843,8 +844,8 @@ struct BookSettingsSheet: View {
         if let paused = BookArchiveCopy.pausedSentence(for: reading) {
             ChromeNotice(tokens: tokens, text: paused, ink: tokens.ink, lines: 3)
         }
-        // VX-1327 (R-1186-4): a book whose rule can never match again keeps
-        // its notes and says it stopped; Edit… below is its way on.
+        // R-1186-4: a book a deleted tag has left unable to match keeps its
+        // notes and says it stopped; Edit… below is its way on.
         if let stopped = model.stoppedSentence(reading) {
             ChromeNotice(tokens: tokens, text: stopped, ink: tokens.ink, lines: 3)
         }
@@ -981,9 +982,12 @@ struct BookSettingsSheet: View {
         }
     }
 
-    /// A lane's name as its row says it: her name for it, else the name of
-    /// the one tag it files by (`GatheringLanes.displayName`) — a copy a sync
-    /// fold retired named by its survivor (`BookSettingsModel.shown`).
+    /// A lane's name as its row says it: the held heading
+    /// (`BookSettingsModel.heading` — her name, else the one tag it files by,
+    /// a copy a sync fold retired by its survivor, a deleted tag by the name
+    /// it had with the mark); until that read holds the lane,
+    /// `GatheringLanes.displayName` over the wing's tags, a retired copy named
+    /// by its survivor (`BookSettingsModel.shown`).
     private func laneName(_ lane: GatheringLanes.Lane, at index: Int) -> String {
         if let heading = model.heading(lane, at: index) { return heading.name }
         return GatheringLanes.displayName(model.shown(lane), at: index) { id in
@@ -1001,16 +1005,16 @@ struct BookSettingsSheet: View {
             rule: CollectingCopy.ruleRuns(lane.rule, paths: model.paths, names: model.names, roots: model.tagRoots))
     }
 
-    /// A lane whose rule can never match again: why, in words (VX-1327);
-    /// nil while it can still match. Its row's Remove is the way out.
+    /// A deleted tag's leftover lane: why, in words (VX-1327); nil for any
+    /// other lane. Its row's Remove is the way out.
     private func laneLeftover(_ lane: GatheringLanes.Lane, at index: Int) -> String? {
         guard let heading = model.heading(lane, at: index), heading.isLeftover else { return nil }
         return TagNameWords.laneNeverMatches(heading.deletedTags)
     }
 
     /// One lane's row: the grip, "‹name› — ‹the rule as a sentence›", Edit…
-    /// and Remove — and, under it, why a lane that can never match again is
-    /// empty (VX-1327).
+    /// and Remove — and, under it, why a deleted tag's leftover lane is empty
+    /// (VX-1327).
     @ViewBuilder
     private func laneRow(
         _ lanes: [GatheringLanes.Lane], _ index: Int, reading: Reading

@@ -53,8 +53,8 @@ nonisolated struct OutflowDraft: Equatable, Sendable {
 
 /// The chooser's face: "Notes written here are tagged:" then one row per
 /// chosen tag (its live path, or the name a deleted one had; a quiet
-/// "remove", its own way out), or
-/// "nothing" — and a "+ tag" menu of the wing's live tags not yet chosen.
+/// "remove", its own way out), or "nothing" — and a "+ tag" menu of the
+/// wing's live tags not yet chosen.
 struct OutflowChooser: View {
     let tokens: VoiceTokens
     @Binding var draft: OutflowDraft
