@@ -183,7 +183,7 @@ struct OutlineFirstHeadingGapTests {
                     for task in observe { task.cancel() }
                     window.contentView = nil
                     for _ in 0..<50 where BookOutlineGeometry.controlsFeet[fixture.reading] != nil {
-                        RunLoop.main.run(until: Date().addingTimeInterval(0.02))
+                        pump()
                     }
                     window.orderOut(nil)
                     window.close()
