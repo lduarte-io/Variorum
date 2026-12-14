@@ -173,7 +173,7 @@ fails=0 n=0 failed_ids=()
 #   stopped · killed · bystander-alive · ah-untouched · released · free · held-by-other · stage-untouched · told ·
 #   zero · report-1 · restarts-1 · exit-65 · evidence-kept · suites-1 · no-result
 run_case() {
-  local id=$1 want=$2 checks=$3; shift 3
+  local id=$1 want=$2 checks=$3 i; shift 3
   [[ -n ${ONLY-} && " $ONLY " != *" $id "* ]] && return 0
   local C=$T/c$(( ++n ))-$id
   mkdir -p $C/Tools $C/home $C/tmp $C/products
@@ -329,10 +329,23 @@ all_cases() {
   PIN_MODE=wait PIN_BYSTANDER=1 run_case hang-ah 0 "ran stopped bystander-alive ah-untouched" \
     --targeted --evidence @EV@ --expect-at-least 3 $QUICK -- @AH@ -- $TGT
   PIN_MODE=wait PIN_IGNORE_TERM=1 run_case hang-kill 0 "ran killed" --whole --evidence @EV@ --expect-at-least 3 $QUICK -- $WHOLE
-  PIN_MODE=wait PIN_FOR=0.8 run_case linger 0 "ran not-signalled" --whole --evidence @EV@ --expect-at-least 3 --grace 2 --poll 0.2 -- $WHOLE
+  PIN_MODE=wait PIN_FOR=1.5 run_case linger 0 "ran not-signalled" --whole --evidence @EV@ --expect-at-least 3 --grace 2.5 --poll 0.2 -- $WHOLE
   PIN_MODE=write PIN_FOR=2.5 run_case write 0 "ran not-signalled" --whole --evidence @EV@ --expect-at-least 3 $QUICK -- $WHOLE
   PIN_MODE=compute PIN_FOR=2.5 run_case compute 0 "ran not-signalled" --whole --evidence @EV@ --expect-at-least 3 $QUICK -- $WHOLE
   PIN_LINES=$RUNNING PIN_MODE=wait PIN_FOR=1.5 run_case no-verdict 2 "ran not-signalled" --whole --evidence @EV@ --expect-at-least 3 $QUICK -- $WHOLE
+
+  # 6. The convention a session composes a run from names this script and keeps the option to targeted runs (VX-1315).
+  if [[ -z ${ONLY-} || " $ONLY " == *" convention "* ]]; then
+    local help=$($SRC/assert-tests-ran --help 2>&1)
+    (( ++n ))
+    if [[ $help == *"The run goes through Tools/hosted-run."* \
+          && $help == *"-collect-test-diagnostics never goes on TARGETED runs only, never on a whole-target run or a"* ]]; then
+      print -r -- "PASS  convention — Tools/assert-tests-ran --help names Tools/hosted-run and the option's rule"
+    else
+      print -r -- "FAIL  convention — Tools/assert-tests-ran --help does not name Tools/hosted-run and the option's rule"
+      (( fails++ )); failed_ids+=(convention)
+    fi
+  fi
 }
 
 # ── The mutants: each rule taken out of a copy, and the cases that must then fail ───────────────────────────────────

@@ -19,13 +19,27 @@ usage:
   Each bundle, JSON or log is one RUN (a log and the bundle it names are one run). Every run must
   execute at least one test; --expect-at-least N applies to the total over all runs.
 
-THE INVOCATION CONVENTION (every app-suite run a gate reads; from App/Variorum):
-  R=<a fresh path>.xcresult        # xcodebuild refuses an existing bundle
-  only=(-only-testing:VariorumTests/SuiteA -only-testing:VariorumTests/SuiteB)   # TYPE names, a zsh array
-  xcodebuild test -scheme Variorum -destination 'platform=macOS' -resultBundlePath "$R" "${only[@]}" 2>&1 | tee "$LOG"
-  print -r -- "xcodebuild exit: ${pipestatus[1]}"
-  ../../Tools/assert-tests-ran "$R" "$LOG" --expect-at-least <the tests the named suites hold>
-  (test-without-building takes the same -resultBundlePath; the phone's runs are the same shape.)
+THE INVOCATION CONVENTION (every app-suite run a gate or a window reads; from App/Variorum):
+  The run goes through Tools/hosted-run. It writes the console log, a fresh result bundle, a
+  meta file and a result file into an evidence folder of the run's own, reads them with this
+  script (its exit is this script's verdict), stops an xcodebuild that hangs after its verdict,
+  and releases the stage claim it is given when the run ends (Tools/hosted-run --help):
+    only=(-only-testing:VariorumTests/SuiteA -only-testing:VariorumTests/SuiteB)   # TYPE names, a zsh array
+    ../../Tools/hosted-run --targeted --evidence <a fresh folder> \\
+      --expect-at-least <the tests the named suites hold> \\
+      -- xcodebuild test-without-building -xctestrun "$X" -destination 'platform=macOS' "${only[@]}"
+    ../../Tools/hosted-run --whole [--claim <the claim's name>] --evidence <a fresh folder> \\
+      --expect-at-least <N> -- xcodebuild test-without-building -xctestrun "$X" -destination 'platform=macOS'
+  -collect-test-diagnostics never goes on TARGETED runs only, never on a whole-target run or a
+  merge gate (VX-1315): --targeted adds it, and --whole refuses a command that carries it. The
+  Mac's activated road puts Tools/active-host after the --; the phone's runs are the same shape
+  with a simulator destination.
+  By hand, the same reading:
+    R=<a fresh path>.xcresult        # xcodebuild refuses an existing bundle
+    xcodebuild test -scheme Variorum -destination 'platform=macOS' -resultBundlePath "$R" "${only[@]}" \\
+      -collect-test-diagnostics never 2>&1 | tee "$LOG"      # the option on a targeted run only
+    print -r -- "xcodebuild exit: ${pipestatus[1]}"
+    ../../Tools/assert-tests-ran "$R" "$LOG" --expect-at-least <the tests the named suites hold>
 
 THE WIDTH CAP (QUESTIONS #272): a whole-package `swift test` caps Swift Testing at 24 case bodies
 in flight.
