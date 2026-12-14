@@ -14,7 +14,7 @@ import Testing
 @testable import Variorum
 import VariorumCore
 
-@Suite("VX-309 U1c — rule 19's delete through AppBootstrap (planted, no keychain)", .serialized)
+@Suite("VX-309 U1c — rule 19's delete through AppBootstrap (planted, no keychain)", .serialized, .keptDefaults(suite: PassphraseReminderLedger.testSuiteName))
 @MainActor
 struct OtherLibrariesDeleteRouteTests {
     /// A library open through the bootstrap, then Make this my library on its own backup (A steps aside for B).

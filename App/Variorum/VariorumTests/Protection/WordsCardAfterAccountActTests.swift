@@ -22,7 +22,7 @@ import Testing
 @testable import Variorum
 import VariorumCore
 
-@Suite("VX-511 (D-B6) — a landed account act retires the words card (planted road, the bootstrap)", .serialized)
+@Suite("VX-511 (D-B6) — a landed account act retires the words card (planted road, the bootstrap)", .serialized, .keptDefaults(suite: PassphraseReminderLedger.testSuiteName))
 @MainActor
 struct WordsCardAfterAccountActTests {
     typealias Account = PlantedAccount
@@ -31,7 +31,8 @@ struct WordsCardAfterAccountActTests {
 
     /// The test bootstrap's words ledger (its calm-asks defaults — a named test suite, never the app's).
     static var ledger: WordsCardLedger {
-        WordsCardLedger(defaults: UserDefaults(suiteName: PassphraseReminderLedger.testSuiteName) ?? .standard)
+        KeptDefaults.expectKept(suite: PassphraseReminderLedger.testSuiteName)
+        return WordsCardLedger(defaults: UserDefaults(suiteName: PassphraseReminderLedger.testSuiteName) ?? .standard)
     }
 
     static func libraryID(_ world: FirstRoundWorld) throws -> String {

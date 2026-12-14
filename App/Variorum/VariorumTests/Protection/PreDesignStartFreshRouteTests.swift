@@ -20,7 +20,7 @@ import Testing
 @testable import Variorum
 import VariorumCore
 
-@Suite("VX-329 U4 — Start fresh…: the old library aside whole, then the calm creation")
+@Suite("VX-329 U4 — Start fresh…: the old library aside whole, then the calm creation", .keptDefaults(suite: PassphraseReminderLedger.testSuiteName))
 @MainActor
 struct PreDesignStartFreshRouteTests {
     @Test func startFreshSetsTheOldLibraryAsideWholeAndCreatesANewLibrary() async throws {

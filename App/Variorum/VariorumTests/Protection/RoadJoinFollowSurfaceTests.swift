@@ -19,7 +19,7 @@ import Testing
 import VariorumCore
 
 @MainActor
-@Suite("VX-308 U2 — the join's and the follow's Mac faces (hosted) and the reopening seam (planted)", .serialized, .leftWindowsLetGo)
+@Suite("VX-308 U2 — the join's and the follow's Mac faces (hosted) and the reopening seam (planted)", .serialized, .leftWindowsLetGo, .keptDefaults(suite: PassphraseReminderLedger.testSuiteName))
 struct RoadJoinFollowSurfaceTests {
     static let words = (try? RecoveryPhrase.generate()) ?? []
 
@@ -106,6 +106,7 @@ struct RoadJoinFollowSurfaceTests {
     // MARK: - The reopening seam through AppBootstrap (planted)
 
     private func bootstrap(_ road: PlantedRoad, session: SessionFact) -> AppBootstrap {
+        KeptDefaults.expectKept(suite: PassphraseReminderLedger.testSuiteName)
         let url = road.slot.places.slot
         return AppBootstrap(
             testStoreURL: url,

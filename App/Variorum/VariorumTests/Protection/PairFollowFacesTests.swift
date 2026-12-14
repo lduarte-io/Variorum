@@ -222,7 +222,7 @@ struct PairFollowFacesTests {
 /// (`FirstRoundAfterTheActTests`' world): the pair catch-up pressed through the account section lands on the OPEN session and
 /// its Done is the section's DURABLE notice (VX-457's mark, by library) — RED by behavioral revert (the run record's RV-P1-1:
 /// the open-session arm marked nothing; its `.made` carried the Done as a one-shot receipt).
-@Suite("VX-529 unit 2 — F-U2-1: the open-session follow's Done is durable (bootstrap, real services)", .serialized)
+@Suite("VX-529 unit 2 — F-U2-1: the open-session follow's Done is durable (bootstrap, real services)", .serialized, .keptDefaults(suite: PassphraseReminderLedger.testSuiteName))
 @MainActor
 struct PairFollowDoneDurableTests {
     typealias Account = PlantedAccount
@@ -236,6 +236,7 @@ struct PairFollowDoneDurableTests {
             setUp.done()
             let account = try #require(world.bootstrap.roadAccount)
             let libraryID = try #require(world.bootstrap.roadSession?.library.record?.libraryID)
+            KeptDefaults.expectKept(suite: PassphraseReminderLedger.testSuiteName)
             let defaults = try #require(UserDefaults(suiteName: PassphraseReminderLedger.testSuiteName))
             FollowDoneMark.set(libraryID, nil, in: defaults)
             // Another device re-makes the account's passphrase (the set-up handed this library's pair up — rule 7).
