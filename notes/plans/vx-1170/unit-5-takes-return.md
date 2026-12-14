@@ -1,6 +1,6 @@
 # VX-1170 UNIT 5 — the Takes return (VX-792 · VX-784 · VX-786; the VX-1349 / F-1170-14 fold decision)
 
-**NOT DONE (first line, kept current):** READY — every fix and pin is built (A-1170-24 ruled VX-784 option (a)); NOTHING has run: every red/green, VX-786's hollow-or-not and VX-1349's measure-and-close are PENDING the window (WINDOW PLAN below), which waits for the coordinator's GO after its QUIET; no walk row walked.
+**NOT DONE (first line, kept current):** THE WINDOW IS RUNNING (claimed 23:57:24; WINDOW RESULTS below fill as each leg ends) — every red/green, VX-786's hollow-or-not and VX-1349's measure-and-close are PENDING its legs; no walk row walked.
 
 The brief is `notes/plans/vx-1170-takes-compare-follow-ups.md`, UNIT 5 BRIEF (pieces 1–4), with the orchestrator's amendments at the spawn: piece 2 (VX-784) and the VX-1349 / F-1170-14 fold decisions share one trace (the landing family's reveal and rest roads) and RETURN before building where the brief says so or where a fold needs the architect's word; piece 1 builds to P-1170-1 as ruled; piece 3 is probe-first; no rider. S-1…S-5, A-1170-15/-16/-23, the findings F-1170-1/-4/-11/-14/-15 and the ENVIRONMENT TRAPS bind. Evidence classes on every claim: **MEASURED** (a named run or log) · **TRACED** (code or history, read by me) · **READING** (not yet shown) · **PENDING** (a window owes it).
 
@@ -113,6 +113,15 @@ VX-792: `loaded` back to `@ObservationIgnored`; the empty-state branch back to `
 5. **Forced or reverted legs:** none inside the window; REV is the three named reverts by construction. Predicted RED: A792R, B786R, C784R only, each by the test named.
 6. **Minutes, honestly:** ten host launches ≈ 13 (the landing legs ≈ 1.2 each, the slice ≈ 5) + preconditions and polling ≈ 3 → **about 16 minutes; ask 20. QUIET from leg 5 to the end** (the landing verdicts and the probe turn on pace); legs 1–4 are not timing-sensitive. Nothing takes the screen (the boards' windows appear unfocused in the inactive host).
 7. **At the end:** zero instances by path; `git status --porcelain` empty; the new `.ips` count; Problem Reporter; `Tools/stage release --who vx-1170`; one result line per leg in the traps' form. After it (no stage): the readings into this record; VX-1349's disposition by the rule; the walk rows written; the products deleted once read.
+
+## WINDOW RESULTS (the window runner's session; the plan above run as written; each leg's own line recorded as it ends)
+
+- **Claim:** the coordinator's exact line run first — `STAGE CLAIMED by 'vx-1170' for 40 min` at 23:57:24 (QUIET from 23:58; a +10 renew pre-approved, spent only at T−5).
+- **Preconditions at 23:57:29:** zero instances by both strict forms (`pgrep -lx Variorum` and `pgrep -lf 'MacOS/Variorum$'` both empty); porcelain empty, tree `2af3a7c71`; `Variorum-*.ips` 0; Problem Reporter not up; load `117.72 76.10 49.57` with 22 `swift-frontend` (three other efforts' builds finishing).
+- **Pacing (the coordinator's GO, two load gates, both polled by hand):** legs 1–4 start once the 1-minute load is under about 20; legs 5–10 only once `pgrep swift-frontend` is empty and the load is under about 8. The driver's own lines run as two parts (legs 1–4, then legs 5–10 after the second gate), every leg through the unchanged `probes/u5-leg.zsh.txt` with byte-identical arguments; PROGRESS carries a `PART B START … gate:` line.
+
+| # | Leg | Gate / start | The run's own line | Executed vs expected | Failing (by name) · known | Restarts · instances · `.ips` · PR | Reading |
+|---|---|---|---|---|---|---|---|
 
 ## WALK ROWS (for the acceptance walk; the dev-store Debug app; both voices; the app's own landing story read with `OS_ACTIVITY_DT_MODE=YES`)
 
