@@ -74,3 +74,22 @@ The door's own label with its count could not be read (its accessibility label i
 **Not driven, said plainly:** a lane whose rule still works while naming the deleted tag (walk OR garden) and a lane with a name of its own (the walk's lanes were three one-tag lanes; the gathering's own rule shows the still-working case); the phone's confirm on a simulator (the phone suite pins its words); every face as a picture.
 
 **The walk's verdict:** the delete does what its confirm says, from both Mac doors and in both voices; the line after names what went; one undo returns all of it; the sweep never offers a tag that something names. Batch 1's walk is this window's step 13.
+
+## Window 4 — batch 3's phone suites and their red-on-old leg (2026-12-14, claim `vx-1323` 03:38:19 → released 03:39:30, at dec11's GO)
+
+The iPhone 17 Pro simulator dec11 named, booted by id at 03:31, its `intelligencetasksd` disabled, settled five minutes (load 2.2 at the start), never erased, shut down before the release. (A first claim, 03:31:16 to 03:36:37, held only the boot and the settle: it was lent to another effort's short leg before any test started.)
+
+**Leg 1.** `xcodebuild test-without-building -scheme VariorumMobile -destination 'platform=iOS Simulator,id=<the device>' -configuration Debug -derivedDataPath DerivedData/vx1323-b3-phone`, from `App/Variorum/`, the product batch 3 built, 7 suite types by `-only-testing:VariorumMobileTests/<type>` (the record's `owed_phone`): MobileTagDeleteDoorTests · MobileTagManagerTests · MobileNoteTagsTests · MobileWingTagManagerTests · MobileSettingsListTests · MobileStructuralTests · MobileNoRedirectSweepTests.
+
+- The run's own line: "✔ Test run with 36 tests in 7 suites passed after 9.398 seconds." and "** TEST EXECUTE SUCCEEDED **" (exit 0, 03:38:19 to 03:38:47).
+- Suites started against the 7 asked: 7 of 7, each matched to one asked type by its display name. The new suite ran: "VX-1326 — the phone's tag delete reads the plan, says it shorter and passes it".
+- No failing test, no known issue in the line, no new `.ips`.
+
+**Leg 2, the red-on-old (R-B3-B).** The same command on `DerivedData/vx1323-b3-phone-revert`, built by the orchestrator in a throwaway worktree at the batch's closing commit from the one-line revert the record announces (`MobileTagsModel.delete(_ ask:)` handing the act an empty plan in place of the confirm's; "** TEST BUILD SUCCEEDED **", 02:52 to 02:55), ONE type, `MobileTagDeleteDoorTests` (03:38:53 to 03:39:18, exit 65, as wanted).
+
+- The run's own line: "✘ Test run with 4 tests in 1 suite failed after 0.198 seconds with 3 issues."
+- RED, as announced: `theConfirmHandsTheActThePlanItShowed` (3 issues: the listed gathering's `deleted_at` stays nil; the lanes value keeps the lane; the tagging list keeps the entry).
+- GREEN, the other three: `theAskReadsThePlanAndTheConfirmSaysItInShorterWords`, `aTagGoneSinceItsRowDrewPresentsNothing`, `aTagNothingNamesReadsAsToday`.
+- The throwaway worktree was removed and the three product folders of batch 3 deleted once read.
+
+**Batch 3 is closed on its evidence:** the pure words' pins and the two doors' pins green on the Mac and the phone (windows 2 and 4), each door's pin red on old, the whole core package, and the orchestrator's walk in the Debug app (window 3), which also walked batch 1's sweep. What no one has seen drawn is listed for her on VX-1286.
