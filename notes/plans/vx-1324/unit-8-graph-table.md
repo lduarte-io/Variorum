@@ -75,7 +75,7 @@ Every claim carries one mark: **MEASURED** (a number or line on record, with whe
 
 ```swift
 // The table's base is a VARIABLE in AttributeGraph (its __DATA_DIRTY segment on this OS): load it, never call it.
-nonisolated private let u8BaseSlot = dlsym(UnsafeMutableRawPointer(bitPattern: -2), "AGGraphVMRegionBaseAddress")
+nonisolated(unsafe) private let u8BaseSlot = dlsym(UnsafeMutableRawPointer(bitPattern: -2), "AGGraphVMRegionBaseAddress")
     .map { $0.assumingMemoryBound(to: UInt.self) }
 
 /// The region's map entries from the table's base, while contiguous, up to 1 GiB: total size, resident,
@@ -95,10 +95,13 @@ nonisolated func u8Table() -> String {
                 mach_vm_region_recurse(mach_task_self_, &address, &length, &depth, $0, &count)
             }
         }
-        // The base itself may sit one page before the first entry (the reimplementations' one-based offsets).
-        guard kr == KERN_SUCCESS, address - at < (entries == 0 ? 4096 : 1) else { break }
+        guard kr == KERN_SUCCESS else { break }
+        // A gap ends the run; the base itself may sit 512 bytes before the first entry (one-based
+        // offsets). An entry may also start before `at` (the map merges like entries): count from `at`.
+        if address > at, address - at >= (entries == 0 ? 4096 : 1) { break }
+        let from = max(address, at)
         let page = UInt64(vm_page_size)
-        size += length; entries += 1; tags.insert(info.user_tag)
+        size += address + length - from; entries += 1; tags.insert(info.user_tag)
         resident += UInt64(info.pages_resident) * page; reusable += UInt64(info.pages_reusable) * page
         dirty += UInt64(info.pages_dirtied) * page
         at = address + length
@@ -109,7 +112,7 @@ nonisolated func u8Table() -> String {
 }
 ```
 
-Reading it: `agRegionMB` should land on 1, 4, 16, 64, 256 or 1,024 (EXTERNAL); anything else means the entries are not the table alone, which the HOLD's `vmmap` settles. Pages in use ≈ resident less reusable.
+Reading it: `agRegionMB` should land on 1, 4, 16, 64, 256 or 1,024 (EXTERNAL); anything else means the entries are not the table alone, which the HOLD's `vmmap` settles. Pages in use ≈ resident less reusable; the header says the page counts are the backing object's, so an entry that starts before the base or a remapped object shared with an old region can over-count — the HOLD's `vmmap` is the cross-check. The snippet has not been compiled.
 
 **The tree and products.** A pinned checkout at this branch's commit (A-1324-25; this branch holds main at `41356184a`, whose code equals `3fa5cc415`, the main the crashed effort's leg measured — `git diff 3fa5cc415 41356184a -- . ':!notes'` is empty), the probe files copied in from their kept text, `build-for-testing` (scheme `Variorum`, `platform=macOS`, configuration `Debug`) into the pin's `DerivedData/vx1324-u8-probe`. The QUIET flag checked before the build. Every probe suite skips without `TEST_RUNNER_VX1324_U8=1`.
 
