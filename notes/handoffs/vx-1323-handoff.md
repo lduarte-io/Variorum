@@ -81,9 +81,9 @@ Main merged in after VX-1232 (nothing outside `notes/` came with it); the dated 
 - [ ] VX-1369 (Low, Improvement, Backlog): over the AI door, a book's tagging list leaves a deleted tag's entry out, and a client that sends the list back drops it.
 - [ ] VX-1370 (Low, Improvement, Backlog): deleting a tag clears a stored group-by, and the confirm says nothing about it.
 - [ ] VX-1371 (Low, Bug, Backlog): Book Settings reads a book's rule names once: a tag deleted while the sheet is open shows only when it reopens.
-- [ ] VX-1372 (Low, Bug, Backlog): a book deleted from its Starred row while open, or open in a second window, leaves its page as an empty shell. Answered by round 3's fix (the page leaves by any road); it closes with the merge.
+- [x] VX-1372 (Low, Bug, Done): a book deleted from its Starred row while open, or open in a second window, leaves its page as an empty shell. Answered by round 3's fix (the page leaves by any road); closed with the merge.
 - [ ] VX-1373 (Low, Debt, Backlog): lane helpers and tag reads left without a caller after the build.
 - [ ] VX-1374 (Low, Debt, Backlog, under VX-1300): a comment in the migrations file still says a deleted tag's term displays "(deleted tag)".
 - [ ] VX-1378 (Low, Debt, Backlog): the longest-sentence pins should check their own premise; small comment corrections beside them (the sanity pass's findings).
 - [ ] VX-1377 (Low, Improvement, Backlog): on Read ▸ Pages and Book, a leftover gathering's sentence runs edge to edge of the pane, with no margin.
-- [ ] VX-1375 (Low, Bug, In Progress): on a gathering's Outline, the archived gathering's sentence is cut off after a few words. Fixed on this branch; it closes with the merge.
+- [x] VX-1375 (Low, Bug, Done): on a gathering's Outline, the archived gathering's sentence is cut off after a few words. Fixed in this run; closed with the merge.
