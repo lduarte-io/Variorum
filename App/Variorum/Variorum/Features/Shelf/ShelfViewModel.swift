@@ -491,7 +491,7 @@ final class ShelfViewModel {
     /// (`TagNameWords`); a book shows its members' most-applied paths (the
     /// core aggregate).
     func tagsColumn(for book: Queries.ShelfBook) -> [String] {
-        ShelfOrder.smartQueryTagNames(of: book.reading, ruleNames: ruleTags)?.map(TagNameWords.term)
+        ShelfOrder.smartQueryTagNames(of: book.reading, ruleNames: ruleTags)?.map { TagNameWords.term($0) }
             ?? (bookTags[book.reading.id] ?? []).map { "#\($0)" }
     }
 

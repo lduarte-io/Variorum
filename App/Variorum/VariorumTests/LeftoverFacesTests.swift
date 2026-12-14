@@ -140,7 +140,9 @@ struct LeftoverFacesTests {
             let notGarden = try ops.createReading(
                 name: "elsewhere", kind: .gathering, querySpec: try RuleGrammar.encode(.not(.tag(garden.id))))
             try ops.deleteTag(walk.id, removing: .empty)
-            let read = { (id: String) in try #require(try await db.read { try Queries.reading($0, id: id) }) }
+            func read(_ id: String) async throws -> Reading {
+                try #require(try await db.read { try Queries.reading($0, id: id) })
+            }
 
             let dead = await BindOffer.load(session, reading: try await read(onlyWalk.id))
             #expect(dead.promise == .neverMatches([.deleted(path: "walk")]))
@@ -225,7 +227,9 @@ struct LeftoverFacesTests {
                 name: "outdoors", kind: .gathering, querySpec: try RuleGrammar.encode(.star),
                 lanes: [.init(rule: .tag(walk.id)), .init(name: "either", rule: .or([.tag(walk.id), .tag(garden.id)]))])
             try ops.deleteTag(walk.id, removing: .empty)
-            let read = { (id: String) in try #require(try await db.read { try Queries.reading($0, id: id) }) }
+            func read(_ id: String) async throws -> Reading {
+                try #require(try await db.read { try Queries.reading($0, id: id) })
+            }
 
             let bookModel = BookSettingsModel(session: session, readingID: book.id)
             let bookRow = try await read(book.id)

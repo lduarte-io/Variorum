@@ -46,7 +46,7 @@ nonisolated enum MobileShelfFaces {
         ruleNames: [String: [StoredTagName]] = [:]
     ) -> [StoredTagName] {
         ShelfOrder.smartQueryTagNames(of: book.reading, ruleNames: ruleNames)
-            ?? (curatedTags[book.reading.id] ?? []).map(StoredTagName.live)
+            ?? (curatedTags[book.reading.id] ?? []).map { StoredTagName.live(path: $0) }
     }
 
     /// The same as live paths only (a gathering's deleted terms left out).
@@ -80,7 +80,7 @@ nonisolated enum MobileShelfFaces {
     static func meta(
         for book: Queries.ShelfBook, tagPaths: [String], isDaily: Bool
     ) -> String {
-        meta(for: book, tagNames: tagPaths.map(StoredTagName.live), isDaily: isDaily)
+        meta(for: book, tagNames: tagPaths.map { StoredTagName.live(path: $0) }, isDaily: isDaily)
     }
 
     /// The meta line over the tags as named: a gathering's deleted term reads
@@ -99,7 +99,7 @@ nonisolated enum MobileShelfFaces {
             parts.append("\(count) \(word)")
         }
         if !tagNames.isEmpty {
-            parts.append(tagNames.map(TagNameWords.leafTerm).joined(separator: " "))
+            parts.append(tagNames.map { TagNameWords.leafTerm($0) }.joined(separator: " "))
         }
         if isDaily { parts.append("daily") }
         return parts.joined(separator: " · ")
