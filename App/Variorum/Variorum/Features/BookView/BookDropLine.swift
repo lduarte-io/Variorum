@@ -73,6 +73,11 @@ nonisolated enum BookDropLine: Equatable, Sendable {
         groups: Groups, entries: [Queries.ReadingEntry], sections: [ReadingSection],
         reposition: Bool, frozen: Bool
     ) -> BookDropLine? {
+        // A finished or sealed book refuses every order-changing drop under
+        // it, so nothing lights — the drop itself still runs and the
+        // operation's own refusal (reopen / unseal) speaks, exactly as a
+        // finished gathering's lanes light nothing (R2-1).
+        if frozen { return nil }
         switch drag {
         case nil:
             return nil

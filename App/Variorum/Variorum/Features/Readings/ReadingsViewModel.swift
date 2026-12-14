@@ -191,7 +191,9 @@ final class ReadingsViewModel {
             return OpsRefusalCopy.message(for: op)
         default:
             // Every other refusal in the Mac's words where it has them, else
-            // the shared table's on the Mac's roads — never the case's name.
+            // the shared table's on the Mac's roads. A case the table does
+            // not word falls to its pinned last resort, "Refused: ‹case›"
+            // (`VM62MacRefusalWordsPinTests`).
             return OpsRefusalCopy.macWords(for: op) ?? OpsRefusalCopy.message(for: op, roads: .mac)
         }
     }

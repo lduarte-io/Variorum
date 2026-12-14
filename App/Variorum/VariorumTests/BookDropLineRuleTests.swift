@@ -58,6 +58,19 @@ private struct Book {
 
 @Suite("R-1233-18 — the one rule for where a book drag's line stands")
 struct BookDropLineRuleTests {
+    @Test func aFrozenBookLightsNothing() {
+        // ORACLE: a finished or sealed book (`frozen`) refuses every
+        // order-changing drop (`reorderMembershipRow`, `reorderSectionRow`,
+        // `assignSectionRow` all refuse on `reading.locked`), so no target
+        // may light — the false-offer rule; the drop's own refusal still
+        // speaks at the op (R2-1).
+        let book = Book()
+        #expect(book.line(.post("g0"), .note("w0"), frozen: true) == nil, "a note over a card")
+        #expect(book.line(.post("g0"), .chapter("harbour"), frozen: true) == nil, "a note over a heading")
+        #expect(book.line(.post("g0"), .end, frozen: true) == nil, "a note over the end zone")
+        #expect(book.line(.chapter("harbour"), .chapter("walk"), frozen: true) == nil, "a chapter drag")
+    }
+
     @Test func aNoteOverItsOwnRowOrTheNextLightsNothing() {
         let book = Book()
         #expect(book.line(.post("g0"), .note("g0")) == nil, "its own row: the drop changes nothing")
