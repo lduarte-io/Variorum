@@ -2,7 +2,7 @@
 
 *The driver's report for two pieces, each on its own GO. **Piece 2b:** batch 5's walk rows (K1, K1L, K1t, K2, K2t, K3, K3g, K3t, K3gt, K3o, K4, K4t, K4o, K6, K6g, K6o; K5 is not drivable) of `notes/plans/vx-1232/batch-5-small-ones.md`, THE WALK CHECKLIST, on `vx1232-b5` with the befores on `vx1232-b5-old` — the K-rows `batch-4-look-b.md` left for their own GO. **Piece 3 (L4c):** the drag sweep's legs F (Takes, Compare, Lenses, the editor), G (the sidebar and the Library), H (the Bookcase) and I (the Pool, Snippets, the Canvas, the other seams) of `notes/plans/vx-1232/batch-4-drag-sweep.md`, THE WALK PLAN — 26 rows on surfaces this run does not own, written down only, on `vx1232-b3`. The brief is `notes/plans/vx-1232-execution-plan.md`, "THE LOOKS FOR BATCHES 3 AND 4 — the drivers' brief". This report records what was driven and where each capture is. It carries no verdicts: the orchestrator reads the raw captures and judges.*
 
-**Not done yet (said first):** PHASE 1 only — reading, the helpers compiled, the grants checked, the plan below. Nothing was launched, no pointer, key, System Events or screen-capture tool was run, and no stage claim is held by this session (a Wings stage gate was running at the time: its test host was the one Variorum process on the Mac). Piece 2b waits for its GO; piece 3 waits for its own.
+**Not done yet (said first):** SEAM-STOP after piece 2b. **K4, K4t and K4o are NOT captured:** `words-guard` WITHHELD on every try while the Settings window was open (`the pid stopped answering mid-scan — AXError -25200`, eight tries across both apps and both voices; with Settings closed the same pid read `ok (150 elements read)`), so by THE LOOK's rule no Settings still was taken. K5 is not drivable (the checklist). **K6g's first dressing road did not make the tags:** the quick-entry note `{#k6g/one} {#k6g/two}` filed with ⌘⏎ left no trace a Library search for "k6g" found and no k6g tag in the picker; the two tags were then made in New Gathering's own tag picker ("Find or make a tag" → `New tag "#k6g/one"`). Whether the ⌘⏎ filing minted a note anywhere is NOT known (said in WHAT WAS MADE). Every other row of piece 2b is driven. Piece 3 waits for its own GO.
 
 ## LIVE STATUS
 
@@ -13,10 +13,10 @@
 | 3 | The grants (checked, never prompted) | DONE 18:01 — `AX 1 SCREEN 1`; `AE:com.apple.systemevents notrunning` |
 | 4 | The apps | DONE 17:59 — all three present, `io.lduarte.Variorum.debug` 1.7: `vx1232-b5` (15883, executable 16:17), `vx1232-b5-old` (15876, 15:34), `vx1232-b3` (15852, 08:18) |
 | 5 | READY to the orchestrator | DONE (this commit) |
-| 6 | Piece 2b's GO and claim line | WAITS |
-| 7 | Piece 2b, launch 1, `vx1232-b5` | WAITS |
-| 8 | Piece 2b, launch 2, `vx1232-b5-old` | WAITS |
-| 9 | Piece 2b's quit, defaults duty, SEAM-STOP | WAITS |
+| 6 | Piece 2b's GO and claim line | DONE — the stage held under `vx-1232` from 19:06:18 (35 minutes, dec11); the defaults export `~/.variorum/dec11-debug-defaults-pre-vx1232-sweep2b.plist`; K2's call: leave created ↑ |
+| 7 | Piece 2b, launch 1, `vx1232-b5` | DONE 19:06:38–19:17:12 — K3, K3g, K1 (with its dressing), K1L, K1t, the put-back, K3gt, K2t, K3t, K-restored-study, K2, K6, K6g; K4t and K4 WITHHELD by `words-guard` |
+| 8 | Piece 2b, launch 2, `vx1232-b5-old` | DONE 19:17:16–19:19:01 — K3o, K6o; K4o WITHHELD by `words-guard` |
+| 9 | Piece 2b's quit, defaults duty, SEAM-STOP | DONE — both apps quit by pid at once, zero instances 19:19:02, no Problem Reporter, no `.ips`; defaults: none added, none removed (THE DEBUG DEFAULTS); this commit |
 | 10 | Piece 3's GO and claim line | WAITS |
 | 11 | Piece 3, `vx1232-b3`: legs F, G, H, I | WAITS |
 | 12 | Piece 3's quit, defaults duty, DONE | WAITS |
@@ -86,15 +86,63 @@ Captures under `App/Variorum/DerivedData/vx1232-b3-screens/batch4-c/` (made at t
 
 ## THE ROWS
 
-*(Filled in on each GO.)*
+### Piece 2b — the K-rows (captures under the ignored `App/Variorum/DerivedData/vx1232-b5-screens/`; none added to git)
+
+| App | Zero instances before | Launch | pid | Quit (`quit.zsh`: the quit Apple Event to the pid, bundle id and path checked) | Zero instances after |
+|---|---|---|---|---|---|
+| `vx1232-b5` 1.7 (15883) | 19:06:37 (no Variorum process of any path; her app absent; Ambient down; 0 `.ips`; load 2.2) | `open -n` 19:06:38 | 49416 | 19:17:11.9, gone 19:17:12.4 | 19:17:13 (0 of any path, no Problem Reporter, 0 `.ips`) |
+| `vx1232-b5-old` 1.7 (15876) | 19:17:16 (the same checks; load 24.8) | `open -n` 19:17:16.9 | 62353 | 19:19:01.2, gone 19:19:01.2 | 19:19:02 (0 of any path, no Problem Reporter, 0 `.ips`) |
+
+The window stood at 229,155, 1270 × 840 pt in both launches; the Bookcase first; no lock screen and no What's New sheet; "Sync off (dev store)", signed out; Resume Sync never pressed; the appearance dark throughout. Points are SCREEN points. A "window still" is `screencapture -l` of the main window (2×, no cursor); a "region still" is `-R229,155,1270,840` (menus are their own windows, so a menu is only in a region still; `-C` where it says "with the cursor"). The recordings are `screencapture -v -x -k -V8 -R229,155,1270,840` (8.0 s each); "rel" is seconds after the recorder's launch.
+
+| Row | Files | Gesture (screen points) | Times | Load |
+|---|---|---|---|---|
+| K3 (Study) | `K3.png` (window still) | ⌘K "Shared name" ⏎ (`keys.sh`); found in Outline at its top, Manual order: walk chapter 2 (both "2026-12-05") · garden 5 (note B · A · D · E · C) · harbour 2 | keys 19:06:57.7 · still 19:07:04.7 | 2.7 |
+| K3g (Study) | `K3g.png` (window still) | ⌘K "this week" ⏎; found in Outline at its top, every card closed, the navigator's dial reading "Created ↑ ▾": monday 5 · thursday 4 · wednesday 1 · tuesday 6 · friday 16 | keys 19:07:10.1 · still 19:07:17.7 | 7.4 |
+| K1's dressing (one write) | `K1-dressing-menu.png` · `K1-dressing.png` | the navigator's wednesday note row "2026-11-29" right-clicked at 514,668 → its menu (Open Beside … Move to Lane ▸ … Delete Note…) → `keys.sh` type-select "move to lane" · → · "thursday" · ⏎. The note is "2026-11-29" with the text "wednesday placeholder". The receipt: "Moved to thursday — added #week/thursday, removed #week/wednesday."; the navigator then monday 5 · thursday 5 · wednesday 0 · tuesday 6 | right-click 19:07:22.8 · keys 19:07:32.5 · still 19:07:34.2 | 11.7 |
+| K1 (b) | `K1b.png` (region, with the cursor) | right-click in the band above thursday's name, under monday's last card (not on a card), at 1032,677. No Esc sent (no menu in the still) | 19:07:44.7 · still 19:07:45.9 | 11.1 |
+| K1 (c) | `K1c.png` (region, with the cursor) | right-click on thursday's name at 777,705 → a menu (Rename Lane… · Edit Rule… · Move Up · Move Down · Remove Lane); Esc through `keys.sh` | 19:07:51.8 · still 19:07:53.0 · Esc 19:08:00.8 | 10.6 |
+| K1 (a) | `K1a.png` (region, with the cursor) | the navigator's "wednesday" clicked (504,664) — wednesday's heading at the page's top, tuesday's under it; right-click in the band under wednesday's heading at 1032,297. No Esc sent (no menu in the still) | click 19:08:05.1 · right-click 19:08:14.0 · still 19:08:15.5 | 14.3 |
+| K1L — the gap | `K1L-gap.png` (region, with the cursor) | the mode row's "List" (530,266); right-click in the gap under the wednesday heading row at 1032,685 | List 19:08:20.7 · right-click 19:08:28.7 · still 19:08:29.9 | 14.7 |
+| K1L — the heading | `K1L-heading.png` (region, with the cursor) | right-click on the wednesday heading row at 711,660 → a menu (Rename Lane… · Edit Rule… · Move Up · Move Down · Remove Lane); Esc; "Outline" (491,266) | 19:08:34.8 · still 19:08:36.1 · Esc 19:08:42.5 | 15.0 |
+| The voice → Terminal | — | ⌘K "use terminal voice" ⏎ | keys 19:08:56.6 | 17.9 |
+| K1t (c) | `K1t-c.png` (region, with the cursor) | right-click on thursday's name at 792,671 → the same five-item menu; Esc | 19:09:05.7 · still 19:09:07.0 · Esc 19:09:13.5 | 18.2 |
+| K1t (a) | `K1t-a.png` (region, with the cursor) | the navigator's "wednesday" (503,661); right-click in the band under wednesday's heading at 1032,290. No Esc (no menu in the still) | click 19:09:17.8 · right-click 19:09:25.8 · still 19:09:27.1 | 24.7 |
+| K1's put-back | `K1-undone.png` (region) | ⌥⌘Z through `keys.sh`: the bottom line reads **"Undid: Move to Lane"**; the navigator reads thursday 4 · wednesday 1 (its note "2026-11-29" again wearing week + wednesday) | keys 19:09:33.6 · still 19:09:40.2 | 31.3 |
+| K3gt (Terminal) | `K3gt.png` (window still) | the page scrolled to its top (`walk-scroll 1400 600 -40`); the pointer parked at 711,851 (a tooltip over "open ↗" had shown under it); the still | scroll 19:09:49.1 · still 19:10:00.8 | 31.1 |
+| K2t (Terminal) | `K2t-face.png` (window still) · `K2t-menu.png` (region, with the cursor) | the navigator's dial "created ↑ ▾" clicked at 636,284 → its menu (Entry date ↑ · Entry date ↓ · Created ↑ · Created ↓ · Last touched ↓ · Major revision ↓); Esc — nothing chosen | face 19:10:08.3 · click 19:10:09.7 · menu 19:10:11.9 · Esc 19:10:18.2 | 29.9 |
+| K3t (Terminal) | `K3t.png` (window still) | ⌘K "Shared name" ⏎; at its top | keys 19:10:28.0 · still 19:10:31.0 | 29.7 |
+| K4t (Terminal) | — | ⌘, opened Settings (its own window, 760,250, 748 × 552). **`words-guard` WITHHELD** — "the pid stopped answering mid-scan — AXError -25200" — four tries over 30 s, the pointer moved off a tooltip between; Settings closed with ⌘W, and the same pid then read `ok (150 elements read)`; Settings reopened, waited 5 s: withheld again. **No Settings still taken.** Closed with ⌘W | 19:10:38.9–19:11:27.7 | 29–30 |
+| The voice → Study | `K-restored-study.png` (window still) = `K2-face.png` (a copy) | ⌘K "use study voice" ⏎, then ⌘K "this week" ⏎; this week in Study, its dial "Created ↑ ▾" | keys 19:11:37.3 and 19:11:46.7 · still 19:11:49.3 | 24.6 |
+| K2 (Study) | `K2-face.png` · `K2-menu.png` (region, with the cursor) · `K2-down.png` (region) · `K2-menu2.png` (region, with the cursor) · `K2-up.png` (region) | the dial at 617,287 → menu (the same six rows); "Created ↓" clicked at 627,386 → the receipt **'Saved the order for "this week" — created ↓.'** (still 1.6 s after the click); the dial again → menu; "Created ↑" clicked at 622,362 → **'Saved the order for "this week" — created ↑.'** (still 1.2 s after) | menu 19:11:56.3 · ↓ 19:12:04.7, still 19:12:06.2 · menu 19:12:12.5 · ↑ 19:12:26.0, still 19:12:27.2 | 23–27 |
+| K6's dressing | — | the sidebar's Bookcase (302,342); "+ New Book" (1438,244 — the first click, at 1438,220, fell on the toolbar band and did nothing) → the New Book sheet, its Name field focused → "K6 empty" ⏎ (Create Book); the row opened (525,479): "This book has no notes yet."; the navigator's "+ new chapter" (516,916) → a "New Chapter" sheet → "walk chapter" ⏎; again → "garden" ⏎ | 19:12:37–19:13:36 | 28–33 |
+| K6 | `K6-before.png` (window still) · `K6.mov` · `K6-after.png` (window still) | the recording launched 19:13:45.466; walk chapter's "+ new note" on the page clicked at 1398,341. The new note opened in place under "walk chapter" with the editor live ("editing" in the panel); nothing was typed | press 19:13:48.838 (rel 3.37) · after 19:13:54.0 | 33.4 → 30.6 |
+| K6g's dressing, road 1 (did not make the tags) | — | the Bookcase's quick entry clicked (925,896); `{#k6g/one} {#k6g/two}` typed (the box then offered `name it "{#k6g/one} {#k6g/two}"?`); ⌘⏎ — the box emptied. The Library (294,393): no new row at the top of Notes (the newest was the K6 note, 7:13 PM); the Library search "k6g": "nothing found". The search cleared (⌘A ⌫, Esc) | 19:14:10–19:15:08 | 20–23 |
+| K6g's dressing, road 2 | `K6g-dressing-sheet.png` (region) | the Bookcase's "+ New Book" → "Create Gathering…" (836,627) → the Create Gathering sheet (its own window); "K6g lanes" typed into Name; "+ tag" (659,581) → the picker (its own window; no k6g tag in its list) → "k6g/one" typed → the row `New tag "#k6g/one"` → ⏎; "+ tag" (659,571) → "k6g/two" ⏎; the rule read "all of these" with both; "a lane for each tag: off" clicked (709,690) → "on" (the rule became "any of these"; lanes listed: one · two); Create (1064,747) | 19:15:16–19:16:30 | 15–17 |
+| K6g | `K6g-before.png` (window still) · `K6g.mov` · `K6g-after.png` (window still) | "K6g lanes" opened from the Bookcase (525,518): "This gathering shows no notes yet.", lanes one 0 · two 0, the dial "Created ↑"; the recording launched 19:16:48.908; lane one's "+ new note" clicked at 1398,341 | press 19:16:52.146 (rel 3.24) · after 19:16:57.4 | 21.4 → 22.6 |
+| K4 (Study) | — | ⌘, → Settings; **`words-guard` WITHHELD** (the same AXError -25200); no still; ⌘W | 19:17:02.6–19:17:10.5 | — |
+| K3o (OLD, Study) | `K3o.png` (window still) | after the launch, ⌘K "Shared name" ⏎; at its top; the same book as K3 | keys 19:17:29.9 · still 19:17:38.6 | 36.0 |
+| K6o's dressing (OLD) | — | Bookcase → "+ New Book" (1438,244) → "K6o empty" ⏎; opened (529,557): "This book has no notes yet."; "+ new chapter" ×2 → "walk chapter", "garden" | 19:17:39.9–19:18:28.2 | 37–51 |
+| K6o (OLD) | `K6o-before.png` (window still) · `K6o.mov` · `K6o-after.png` (window still) | the recording launched 19:18:35.153; walk chapter's "+ new note" clicked at 1398,395 (the old page stands its headings lower — read from the still); the new note opened under "walk chapter"; nothing typed | press 19:18:38.293 (rel 3.14) · after 19:18:44.0 | 50.2 → 50.7 |
+| K4o (OLD) | — | ⌘, → Settings; **`words-guard` WITHHELD** (AXError -25200); no still; ⌘W | 19:18:52.3–19:19:00.0 | — |
+| K5 | — | NOT DRIVABLE (the checklist: the face shows only on a store failure no door can cause; `RawErrorWordsTests` is its evidence) | — | — |
+
+**A machinery fact for the walk kit (seen, not judged):** on both trees, in both voices, `words-guard` withholds the moment the Settings window is open — AXError -25200 (kAXErrorFailure) on some element of the Settings tree — and reads the main window alone `ok`. Batch 3's look ran `words-guard` with Settings open and read `ok` (`batch-3-look.md`), so this is either a pane-specific element or the load (24–50 here). Until it is settled, a Settings row cannot be captured under THE LOOK's rule.
+
 
 ## WHAT WAS MADE OR CHANGED IN THE DEV STORE
 
-*(Filled in on each GO.)*
+**Piece 2b:**
+- **this week:** wednesday's note "2026-11-29" ("wednesday placeholder") was moved to thursday and put back by ⌥⌘Z ("Undid: Move to Lane"; the lanes read monday 5 · thursday 4 · wednesday 1 · tuesday 6 · friday 16 again). **Its stored order is now created ↑ (it was stored manual)** — K2's two picks saved created ↓, then created ↑. On a gathering both are the same order (a gathering holds no positions; the fixed tree reads a stored manual as created ↑), so the fixed dial's face reads "Created ↑ ▾" either way; left as is by the orchestrator's call (no write through the old app).
+- **New book "K6 empty"** (chapters walk chapter · garden) with one note "2026-12-13" under walk chapter (K6's press; empty, nothing typed) — left as made.
+- **New gathering "K6g lanes"** (rule: any of #k6g/one, #k6g/two; lanes one · two) with one note minted by lane one's "+" (K6g's press; empty) — left as made. **Two new tags** `k6g/one` and `k6g/two`, made in its picker.
+- **New book "K6o empty"** (made on the OLD app; chapters walk chapter · garden) with one note under walk chapter (K6o's press; empty) — left as made.
+- **Unknown, said plainly:** K6g's first road (the quick entry `{#k6g/one} {#k6g/two}` filed with ⌘⏎) emptied the box; no note was found by the Library's newest row or its search for "k6g", and no k6g tag existed afterwards. If the filing minted a note with no searchable words somewhere (the daily Journal, say), it is still there; it was not found to be trashed.
+- The voice: Study → Terminal (19:08:56) → **Study** (19:11:37). The appearance (dark) untouched. Nothing typed into any note's text. "this week"'s and "Shared name"'s notes opened or moved nowhere else.
 
 ## THE DEBUG DEFAULTS
 
-*(Filled in after each piece's last quit.)*
+**Piece 2b:** after the last quit, `defaults export io.lduarte.Variorum.debug` diffed by key name against `~/.variorum/dec11-debug-defaults-pre-vx1232-sweep2b.plist`: **1395 keys before, 1395 after. Added: none** (so nothing to delete). **Removed: none.** **Changed, left as they are:** `IdleCommitSweepMark.Variorum-dev` · `variorum.backup.log` · `variorum.calmAsks.passphrase.<id>.launches`.
 
 ## GIT
 
