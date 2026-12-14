@@ -2,23 +2,26 @@
 //  TakesFindBoardTests.swift
 //  VariorumTests
 //
-//  18l-c UNIT U7 — SEARCH IN TAKES on a REAL mounted board (the
-//  `TakesArticleWatchTests` harness: a real window, a real hosting view, the
-//  article's real `NSScrollView`). What these hold:
+//  SEARCH IN TAKES on a REAL mounted board (the `TakesArticleWatchTests`
+//  harness: a real window, a real hosting view, the article's real
+//  `NSScrollView`). What these hold:
 //
-//  - **LEDGER ROW 7, TRACED** (her report: *"even though your cursor is
-//    placed, tapping keys won't make you edit (i.e. the take that you are
-//    navigated to isn't active…)"*): the entry ring can land on a take whose
-//    row the lazy column has not built — the authority says LIVE, and AppKit
-//    has no text view to hold the keyboard;
-//  - **the design brief's decision 6, its answer**: a find step makes the
-//    match's take LIVE with the match SELECTED and REVEALED through the one
-//    landing authority — and the keyboard follows the Write bar's convention
-//    (⌘G from the board: the take takes it; ⏎ in the field: the field keeps
-//    it; Esc: it goes back to the take, her place kept) — so she can TYPE;
+//  - the entry ring can land on a take whose row the lazy column has not
+//    built — the authority says LIVE, and AppKit has no text view to hold the
+//    keyboard — so the entry landing reveals her block and a key she types
+//    edits it;
+//  - a find step makes the match's take LIVE with the match SELECTED and
+//    REVEALED through the one landing authority — and the keyboard follows
+//    the Write bar's convention (⌘G from the board: the take takes it; ⏎ in
+//    the field: the field keeps it; Esc: it goes back to the take, her place
+//    kept) — so she can TYPE;
+//  - the bar's field gets the keyboard: when SwiftUI carries the bar's focus
+//    request out against a read pane the bar asks once more, never after her
+//    click; and the keys she types after ⌘F reach the field, or the find
+//    query, never her take (`TakesFindKeyHold`);
 //  - R-18l-10: an off-scope match is COUNTED on its block, and stepping onto
 //    it EXPANDS that block's fan and selects the match in its card;
-//  - decision 7: a read pane wears its matches (the attributed-string paint);
+//  - a read pane wears its matches (the attributed-string paint);
 //  - P1: a settle recounts only the takes whose text moved.
 //
 
@@ -390,23 +393,17 @@ struct TakesFindBoardTests {
         TakesFindPlan.ranges(of: needle, in: text)[occurrence]
     }
 
-    // MARK: - LEDGER ROW 7 — the trace, and the find's answer
+    // MARK: - The ring's take is typeable after a round trip, and the find's answer
 
-    /// **LEDGER ROW 7 — road A, now CLOSED on the mode-switch door (18l-c U8,
-    /// her R-18l-13) — then the find's answer.** Her sequence: in Takes on a
-    /// block, scroll away, go to Write and come back.
+    /// **The mode round trip lands her block typeable (R-18l-13) — then the
+    /// find's answer.** Her sequence: in Takes on a block, scroll away, go to
+    /// Write and come back. The entry landing rides through the page restore
+    /// and REVEALS her block, so its pane is BUILT, on screen, LIVE, and it
+    /// HOLDS THE KEYBOARD: tapping keys edits. RED on a tree whose entry
+    /// landing stands down for the restore: block 40's row is never built —
+    /// `pane == nil` — and no text view holds the keyboard.
     ///
-    /// **RE-ARMED AS THE RULED CHANGE (U8 — the U8 RECORD names old → new).**
-    /// OLD (the U7 trace, green on both sides then): her R-Q21 round trip
-    /// restored the page she left and the entry landing STOOD DOWN, so block
-    /// 40's row was never built — `pane(block 40) == nil` and no text view held
-    /// the keyboard (*"tapping keys won't make you edit"*). NEW (R-18l-13: *"caret
-    /// anchors the editing modes"*): the entry landing no longer stands down — it
-    /// rides through the restore and REVEALS her block, so its pane is BUILT, on
-    /// screen, LIVE, and it HOLDS THE KEYBOARD: tapping keys edits. RED on the
-    /// pre-U8 tree (the stand-down): `pane == nil`.
-    ///
-    /// **The find's answer (U7's decision 6) rides unchanged:** she finds a word
+    /// **The find's answer:** she finds a word
     /// in that block — ⏎ in the field — and the match is SELECTED in the live
     /// take; the field keeps the keyboard (⏎ would step again); Esc closes the
     /// bar and hands the keyboard to the take, her place kept; and a keystroke
@@ -442,8 +439,8 @@ struct TakesFindBoardTests {
             // Her scroll away — to the top — then leaving the board. Her HAND
             // ends the entry landing first (in the app her wheel scroll is
             // `isPositionedByUser` and ends it; the harness's clip scroll is not
-            // seen as hers — the `TakesArticleScrollTests` pattern; U8: without
-            // it a still-watched landing corrects the page back before she leaves).
+            // seen as hers — the `TakesArticleScrollTests` pattern; without it
+            // a still-watched landing corrects the page back before she leaves).
             first.clearArticleLanding()
             article1.contentView.scroll(to: .zero)
             article1.reflectScrolledClipView(article1.contentView)
@@ -460,7 +457,7 @@ struct TakesFindBoardTests {
             let ring = try #require(model.focusedPane, "the entry ring landed")
             #expect(ring.blockID == target.block, "…on her block (the note's current block)")
             #expect(model.isPaneLive(ring), "the authority says its take is LIVE")
-            // R-18l-13 (U8): the entry landing reveals her block — road A is gone.
+            // R-18l-13: the entry landing reveals her block.
             let article2 = try #require(articleScrollView(in: hosting))
             let revealedBy = Date().addingTimeInterval(4)
             while !(pane(target.variant, in: hosting).map { isOnScreen($0, article2) } ?? false),
@@ -493,9 +490,9 @@ struct TakesFindBoardTests {
             let landed = try #require(pane(target.variant, in: hosting),
                                       "the step's landing revealed block 40's row")
             let match = range(of: "kilimanjaro", in: landed.string)
-            // U8: the take is ALREADY live and on screen (R-18l-13 revealed it),
+            // The take is ALREADY live and on screen (the landing revealed it),
             // so the loop above exits at once — the step reaches the pane by
-            // its request on the next render (U7's already-live road), which
+            // its request on the next render (the already-live road), which
             // this waits for (bounded).
             await settle(window, hosting, until: { landed.selectedRange() == match }, maxTurns: 20)
             #expect(isOnScreen(landed, article), "the match's row is on screen")
@@ -581,15 +578,15 @@ struct TakesFindBoardTests {
     /// to the live take, no realized pane consumes it, the bar unmounts and
     /// the WINDOW holds the keyboard until she clicks a take or the ring's row
     /// scrolls back in (that born-live pane then claims it). Esc never moves
-    /// the page — decision 1's "her place kept" — pinned plain beside it.
+    /// the page — her place kept — pinned plain beside it.
     ///
-    /// The state is staged through the N9 door: the mode round trip now
-    /// BUILDS the ring's pane (asserted plain below), and the one natural
-    /// road left into the state — her scrolling the ring's row out of the
-    /// column while the bar holds the keyboard — is not drivable by this
-    /// harness (measured: a programmatic clip scroll is undone by the bound
-    /// `ScrollPosition`, and a synthesized wheel is not routed into SwiftUI's
-    /// scroll view).
+    /// The state is staged through the N9 door (the "just start typing"
+    /// landing): the mode round trip BUILDS the ring's pane (asserted plain
+    /// below), and the one natural road left into the state — her scrolling the
+    /// ring's row out of the column while the bar holds the keyboard — is not
+    /// drivable by this harness (measured: a programmatic clip scroll is undone
+    /// by the bound `ScrollPosition`, and a synthesized wheel is not routed
+    /// into SwiftUI's scroll view).
     ///
     /// ⌘F waits for the entry landing to END. Pressed inside it, ⌘F meets the
     /// landing's corrections on the wall clock — that race and ⌘F ending a
@@ -1246,7 +1243,8 @@ struct TakesFindBoardTests {
             """
     }
 
-    /// The walk's note (F-W-3's shape): forty paragraphs of 12 to 95 words.
+    /// The note the queued face was seen on: forty paragraphs of 12 to 95
+    /// words.
     nonisolated private static func walkText(_ number: Int) -> String {
         let bank = ["the", "village", "of", "remember", "and", "light", "bridges", "a", "morning",
                     "river", "kept", "salt", "hills", "she", "windows", "bell", "once", "over",
@@ -1256,7 +1254,7 @@ struct TakesFindBoardTests {
         return String(format: "P%02d — ", number) + run + "."
     }
 
-    /// A walk block's second take: 23 to 63 words.
+    /// A second take on that note: 23 to 63 words.
     nonisolated private static func walkAlternate(_ number: Int) -> String {
         let bank = ["town", "bell", "over", "the", "dogs", "patrol", "weather", "up", "came", "long"]
         let count = [23, 43, 63][number % 3]
@@ -1264,17 +1262,17 @@ struct TakesFindBoardTests {
         return String(format: "P%02d alt — ", number) + run + "."
     }
 
-    /// **P-QUEUED — the queued face, F-W-3's walk by construction.** Write's
-    /// caret on block 35 of the walk's note (margin grid, the even blocks from
-    /// 13 on fanned and open); into Takes: the entry ring makes block 35's take
-    /// LIVE and it holds the keyboard while the entry landing is pending. Then,
-    /// in ONE synchronous block with no layout between, ⌘F is handled and her
-    /// first letters, already queued behind it, are dispatched right after —
-    /// the walk's +200 ms order, where ⌘F waited in the queue behind the
-    /// board's first render. The rest of the word follows at her pace while
-    /// the bar opens. Every letter reaches the find field in order, and not
-    /// one reaches her take. Without the hold, the queued letters are written
-    /// into her take (the walk's three reps) and the field gets only the rest.
+    /// **P-QUEUED — the queued face, by construction.** Write's caret on block
+    /// 35 of that note (margin grid, the even blocks from 13 on fanned and
+    /// open); into Takes: the entry ring makes block 35's take LIVE and it
+    /// holds the keyboard while the entry landing is pending. Then, in ONE
+    /// synchronous block with no layout between, ⌘F is handled and her first
+    /// letters, already queued behind it, are dispatched right after — the
+    /// order of a word typed about 200 ms after ⌘F, where ⌘F waited in the
+    /// queue behind the board's first render. The rest of the word follows at
+    /// her pace while the bar opens. Every letter reaches the find field in
+    /// order, and not one reaches her take. Without the hold, the queued
+    /// letters are written into her take and the field gets only the rest.
     @Test func aWordTypedRightBehindCommandFDuringTheEntryLandingReachesTheFieldNeverTheTake() async throws {
         let fanned: (Int) -> Bool = { $0 >= 12 && $0 % 2 == 0 }
         try await withSession(
@@ -2049,9 +2047,9 @@ struct TakesFindBoardTests {
             #expect(model.find.offScopeCount(forBlock: fanned.block) == 1)
             #expect(TakesFindFaces.markers[fanned.block] == "1 in another take",
                     "the block SAYS a take it is not showing holds a match")
-            // …in the MARGIN, never over the prose (her R-Q2: nothing is drawn
-            // over a take's pane). Found by the walk: the first build drew it
-            // across the block's first lines. Horizontal only — SwiftUI's
+            // …in the MARGIN, never over the prose (R-Q2: nothing is drawn
+            // over a take's pane — drawn across the block's first lines, the
+            // marker would break it). Horizontal only — SwiftUI's
             // `.global` and AppKit's window space share their x.
             let shownPane = try #require(pane(fixture.blocks[2].variant, in: hosting),
                                          "the fanned block's article pane")
@@ -2080,9 +2078,9 @@ struct TakesFindBoardTests {
         }
     }
 
-    // MARK: - R1-N1 — a reopen clears the last session's request
+    // MARK: - A reopen clears the last session's request
 
-    /// **R1-N1 (the U7 ladder's round 1):** the step/Esc request is the
+    /// The step/Esc request is the
     /// hand-back's vehicle, so it cannot be cleared at `close()` (the render
     /// the close causes delivers it) and LINGERS for its one take — inert
     /// once its token is consumed — until the next REOPEN clears it. Before
@@ -2109,9 +2107,9 @@ struct TakesFindBoardTests {
         }
     }
 
-    // MARK: - R1-N3 — a recount drops a stale "· wrapped"
+    // MARK: - A recount drops a stale "· wrapped"
 
-    /// **R1-N3 (the U7 ladder's round 1):** "· wrapped" describes the LAST
+    /// "· wrapped" describes the LAST
     /// STEP; a recount that changes the list (a settle that moved a take's
     /// text) or moves the current match drops it, so the count face never
     /// keeps a stale wrap. RED on the old code (the flag survived every
