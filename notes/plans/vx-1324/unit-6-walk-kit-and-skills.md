@@ -54,32 +54,36 @@ Before the first edit (2026-12-13, after `git fetch origin`): `git diff --name-o
 
 ### THE WORDS FOR HER (every sentence added to a skill, whole — PROVISIONAL until she has read them)
 
-The same block, byte for byte, in `.claude/skills/run-phase/SKILL.md`, `.claude/skills/architect-phase/SKILL.md` and `.claude/skills/stage-coordinator/SKILL.md`, at the end of "Reading a gate", after the two run rules (VX-1268); nothing else in the three files changed (seven added lines each, none removed):
+The same block, byte for byte, in `.claude/skills/run-phase/SKILL.md`, `.claude/skills/architect-phase/SKILL.md` and `.claude/skills/stage-coordinator/SKILL.md`, at the end of "Reading a gate", after the two run rules (VX-1268); nothing else in the three files changed (seven added lines each, none removed). As it stands after A-1324-16's three changes:
 
-> What wave 1 settled about gates, beside the four lines (VX-1332):
+> Four more gate rules, beside the four lines:
 >
-> - **The gate's shape** (agreed, R-1321-3): a whole-Mac merge gate runs with the test app in front (`Tools/active-host` — it holds the screen and the keyboard for the whole run) while she is away from the Pro, and in the background while she is at it; when a wave's last effort has merged, one whole-Mac run on main runs with the test app in front. An in-front run counts only when its close says "verdict: held the front". A close that fails is a red by name, re-run and never called green; a refusal (`active-host: REFUSED`) means the app was never brought forward, and the run's hold fails by name. The tests the in-front road skips (`.disabled(if: ActiveHostRoad.requested, …)`) run in a normal-host pass beside it. The whole reading: `notes/plans/vx-1260/unit-3-active-host.md`, PIECE 5, and `Tools/active-host --help`.
-> - **A known-issue mark a run adds at a gate** (agreed, R-1321-3) needs three things: a named mechanism; a matcher that admits only the traced state and fails on forced bad states; and the gate line naming the mark as added by the run.
-> - **A long run releases its own claim** (proposed, `notes/handoffs/coordinator-2026-12-06-handoff.md`, Process notes): a whole-target run that is its claim's last stage act goes through `Tools/hosted-run --whole --claim <name>`, which releases the claim when the run ends, however it ends. The invocation convention is `Tools/assert-tests-ran --help`: `-collect-test-diagnostics never` goes on targeted runs only, never on a whole-target run or a merge gate (her call, VX-1315).
-> - **The comment-only waiver is one command** (proposed, the same handoff): `Tools/comment-only <paths>` says whether every file changed under the paths over merge-base..tip is Swift whose code is identical with comments stripped, and names each file that is not. It speaks for compiled code only: a source scan or a wording pin reads comments, and still runs. Crash reports are counted by time across `DiagnosticReports/` and `DiagnosticReports/Retired/`, never by name.
+> - **The gate's shape** (R-1321-3): a whole-Mac merge gate runs with the test app in front (`Tools/active-host` — it holds the screen and the keyboard for the whole run) while she is away from the Pro, and in the background while she is at it; when a wave's last effort has merged, one whole-Mac run on main runs with the test app in front. An in-front run counts only when its close says "verdict: held the front". A close that fails is a red by name, re-run and never called green; a refusal (`active-host: REFUSED`) means the app was never brought forward, and the run's hold fails by name. The tests the in-front road skips (`.disabled(if: ActiveHostRoad.requested, …)`) run in a normal-host pass beside it. The rest of the reading is `Tools/active-host --help`.
+> - **A known-issue mark a run adds at a gate** (R-1321-3) needs three things: a named mechanism; a matcher that admits only the traced state and fails on forced bad states; and the gate line naming the mark as added by the run.
+> - **A long run releases its own claim** (VX-1332): a whole-target run that is its claim's last stage act goes through `Tools/hosted-run --whole --claim <name>`, which releases the claim when the run ends, however it ends. The invocation convention is `Tools/assert-tests-ran --help`: `-collect-test-diagnostics never` goes on targeted runs only, never on a whole-target run or a merge gate.
+> - **The comment-only waiver is one command** (VX-1332): `Tools/comment-only <paths>` says whether every file changed under the paths over merge-base..tip is Swift whose code is identical with comments stripped, and names each file that is not. It speaks for compiled code only: a source scan or a wording pin reads comments, and still runs. Crash reports are counted by time across `DiagnosticReports/` and `DiagnosticReports/Retired/`, never by a total.
 
-Checked against the code each names (TRACED): the close's words are `zzzActiveHostCloseTests.swift`'s `"verdict: … held the front"`; `active-host`'s refusals print `active-host: REFUSED (<code>) — …`; the one trait reading `ActiveHostRoad.requested` is `TagColorEscapeTests.swift`'s; `Tools/hosted-run --help` and `Tools/assert-tests-ran --help` say what the third bullet says of them.
+**Which two she agreed and which two were proposed (said here, not in the lines — A-1324-16 (1)):** she AGREED the first two at the Dec 11 sitting — the gate's shape and the conditions for a known-issue mark (R-1321-3, `notes/plans/vx-1321-dec-11-sitting.md`, where the coordinator's calls "stand"). The last two were PROPOSED by the Dec 6 coordinator's handoff (`notes/handoffs/coordinator-2026-12-06-handoff.md`, Process notes) and land because VX-1332 asks for them: a long run releasing its own claim, and the comment-only waiver as one command with the crash-report rule.
 
-**The identity check (MEASURED; `notes/plans/vx-1324/probes/u6-gate-check.py.txt`, read-only — the "Reading a gate" section of each skill, heading to the next `## `, and her four numbered lines against `origin/main`'s):**
+**A-1324-16's three changes, as applied (in all three skills by one script, each text replaced exactly once per file):** (a) the status words out — "(agreed, R-1321-3)" → "(R-1321-3)" twice; "(proposed, `notes/handoffs/coordinator-2026-12-06-handoff.md`, Process notes)" and "(proposed, the same handoff)" → "(VX-1332)". To leave each line ONE pointer, two more were folded: the gate's-shape line's "The whole reading: `notes/plans/vx-1260/unit-3-active-host.md`, PIECE 5, and `Tools/active-host --help`." became "The rest of the reading is `Tools/active-host --help`." (its header names `notes/plans/vx-1260-what-the-gate-sees.md`), and the long-run line's "(her call, VX-1315)" went — the convention text it points at, `Tools/assert-tests-ran --help`, carries VX-1315 itself. (b) The heading "What wave 1 settled about gates, beside the four lines (VX-1332):" → "Four more gate rules, beside the four lines:" (no pointer: each line carries its own). (c) "never by name" → "never by a total" (reports are found by name and counted by time; the trap is the per-process cap on how many are kept).
+
+Checked against the code each names (TRACED): the close's words are `zzzActiveHostCloseTests.swift`'s `"verdict: … held the front"`; `active-host`'s refusals print `active-host: REFUSED (<code>) — …`; the one trait reading `ActiveHostRoad.requested` is `TagColorEscapeTests.swift`'s; `Tools/hosted-run --help` and `Tools/assert-tests-ran --help` say what the third line says of them, and the latter names VX-1315.
+
+**The identity check (MEASURED; `notes/plans/vx-1324/probes/u6-gate-check.py.txt`, read-only — the "Reading a gate" section of each skill, heading to the next `## `, and her four numbered lines against `origin/main`'s), after A-1324-16's changes:**
 
 ```
 python3 -I notes/plans/vx-1324/probes/u6-gate-check.py.txt origin/main
-ada3399a6dfb337b   22 lines  .claude/skills/run-phase/SKILL.md
-ada3399a6dfb337b   22 lines  .claude/skills/architect-phase/SKILL.md
-ada3399a6dfb337b   22 lines  .claude/skills/stage-coordinator/SKILL.md
+9704661b00e8fe27   22 lines  .claude/skills/run-phase/SKILL.md
+9704661b00e8fe27   22 lines  .claude/skills/architect-phase/SKILL.md
+9704661b00e8fe27   22 lines  .claude/skills/stage-coordinator/SKILL.md
 the three sections byte-identical: True
 her four lines in .claude/skills/run-phase/SKILL.md byte-identical to origin/main's: True
 her four lines in .claude/skills/architect-phase/SKILL.md byte-identical to origin/main's: True
 her four lines in .claude/skills/stage-coordinator/SKILL.md byte-identical to origin/main's: True
 ```
-(Before the edit the three sections were byte-identical too: `97a2a68b60b4e991`, 15 lines each.)
+(Before any edit the three sections were byte-identical: `97a2a68b60b4e991`, 15 lines each; at `9e534552f`, `ada3399a6dfb337b`, 22 lines each.)
 
-**Decisions the brief did not make (FOR THE ORCHESTRATOR, below):** the name `Tools/comment-only` and Python for it; the default base; a non-Swift change counting as NOT comment-only; the sentence "It speaks for compiled code only: a source scan or a wording pin reads comments, and still runs" (a fact the tool cannot see past, added beside the proposal); "agreed"/"proposed" written into the skill lines with their sources.
+**Decisions the brief did not make — RULED (A-1324-16 (4)), accepted as built:** the name `Tools/comment-only` and Python for it; the default base (the merge-base of `origin/main` and the tip); a non-Swift change never counting as comment-only; "it speaks for compiled code only". The "agreed"/"proposed" words were ruled out of the lines (A-1324-16 (1), above).
 
 **Machinery honesty:** `python3 -m py_compile` (a syntax check of the script) wrote a `Tools/__pycache__/` folder, untracked; deleted before the commit. The sweep probe now says to run with `-B`.
 
