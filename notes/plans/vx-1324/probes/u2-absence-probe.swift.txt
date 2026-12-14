@@ -26,11 +26,15 @@ private func reading(
     _ arm: String, predicted: String, _ body: @MainActor () async throws -> Void
 ) async {
     let seen = LockIsolated<[String]>([])
-    await withKnownIssue("probe arm \(arm) — every issue is its reading", isIntermittent: true) {
-        try await body()
-    } matching: { issue in
-        seen.withValue { $0.append(String(describing: issue).replacingOccurrences(of: "\n", with: " ")) }
-        return true
+    do {
+        try await withKnownIssue("probe arm \(arm) — every issue is its reading", isIntermittent: true) {
+            try await body()
+        } matching: { issue in
+            seen.withValue { $0.append(String(describing: issue).replacingOccurrences(of: "\n", with: " ")) }
+            return true
+        }
+    } catch {
+        seen.withValue { $0.append("THREW past the known-issue scope: \(error)") }
     }
     let issues = seen.value
     print("U2PROBE[\(arm)] predicted=\(predicted) | issues=\(issues.count)"
