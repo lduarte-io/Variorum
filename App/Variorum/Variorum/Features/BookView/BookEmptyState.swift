@@ -68,6 +68,14 @@ nonisolated enum BookEmptyStateCopy {
         return reading.archivedAt != nil || isDeadGathering(reading, standing)
     }
 
+    /// **The in-flow line's stated limit** (P-8: a line in chrome always
+    /// carries one). The sentence names up to two whole tag paths and counts
+    /// the rest, so its length is bounded only by her paths: at the Outline's
+    /// narrowest usable page (240 points of words) two long paths need five
+    /// lines (`DeadGatheringFacesTests`' narrowest-page pin). Eight leaves room
+    /// past that, so only paths far longer than those are cut.
+    static let inFlowLineLimit = 8
+
     /// The door drawn there: the existing act, by its kind's verb, asking.
     static let deleteDoor = BookStateCopy.deleteDoorLabel(.gathering)
 }

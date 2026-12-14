@@ -2906,13 +2906,13 @@ struct BookView: View {
                                 choose: { cardTags.setPosition($0) })
                         }
                         // A deleted tag's leftover gathering, or an archived
-                        // one, says so IN the title block, at the page's width
-                        // and on as many lines as it needs
+                        // one, says so IN the title block, at the page's width,
+                        // on up to `BookEmptyStateCopy.inFlowLineLimit` lines
                         // (`BookEmptyStateCopy.takesRoom`); the ordinary empty
                         // line stays out of flow, below.
                         if model.entries.isEmpty,
                            BookEmptyStateCopy.takesRoom(structure.reading, structure.standing) {
-                            BookEmptyStateLine(tokens: tokens, structure: structure, lines: 4, face: "outline")
+                            BookEmptyStateLine(tokens: tokens, structure: structure, lines: BookEmptyStateCopy.inFlowLineLimit, face: "outline")
                                 .padding(.top, 6)
                         }
                     }
