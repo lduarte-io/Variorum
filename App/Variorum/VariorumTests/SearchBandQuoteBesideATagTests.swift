@@ -95,24 +95,6 @@ struct SearchBandQuoteBesideATagTests {
         }
     }
 
-    private nonisolated static func pumpRunLoop(_ seconds: TimeInterval) {
-        MainActor.assumeIsolated {
-            RunLoop.main.run(until: Date().addingTimeInterval(seconds))
-        }
-    }
-
-    private static func settle(_ window: NSWindow, _ hosting: NSView, _ seconds: TimeInterval = 0.6) async {
-        let deadline = Date().addingTimeInterval(seconds)
-        while Date() < deadline {
-            hosting.layoutSubtreeIfNeeded()
-            window.layoutIfNeeded()
-            window.displayIfNeeded()
-            pumpRunLoop(0.03)
-            await Task.yield()
-            try? await Task.sleep(for: .milliseconds(20))
-        }
-    }
-
     /// The MOUNTED Library's band, both voices: every folded shape beside
     /// `#flora` draws exactly the counts line `#flora` draws — no dash before
     /// the counts, because nothing is quoted. RED on the pre-fix tree (the
@@ -136,6 +118,7 @@ struct SearchBandQuoteBesideATagTests {
             let flora = try ops.createTag(name: "flora")
             _ = try ops.applyTag(flora.id, toPost: harbor.id)
             try ops.setThemeVoice(voice)
+            let settings = try await db.read { try Queries.themeSettings($0) }
             let suite = "vx-1069-band-quote-\(UUID().uuidString)"
             let defaults = try #require(UserDefaults(suiteName: suite))
             defer { defaults.removePersistentDomain(forName: suite) }
@@ -144,6 +127,7 @@ struct SearchBandQuoteBesideATagTests {
             let observing = Task { await theme.start() }
             defer { observing.cancel() }
             LibrarySearchDrawnOracle.reset()
+            LibraryPanelOracle.reset()
             let window = NSWindow(
                 contentRect: NSRect(x: 40, y: 40, width: 1_100, height: 700),
                 styleMask: [.titled], backing: .buffered, defer: false)
@@ -161,20 +145,32 @@ struct SearchBandQuoteBesideATagTests {
                 window.contentView = nil
                 window.close()
             }
-            await Self.settle(window, hosting, 1.0)
-            @MainActor func ask(_ text: String) async {
+            // Every wait: the act's event, the catalog's reads landed, the
+            // theme landed, then the band's drawn words and the model's facts
+            // held across one more forced draw.
+            let wait = LibraryCatalogEventWait(
+                window: window, hosting: hosting, model: model, theme: theme, settings: settings)
+            @MainActor func drawnWords() -> [String?] {
+                [LibrarySearchDrawnOracle.drawn(.countsLine, in: session),
+                 LibrarySearchDrawnOracle.drawn(.echo, in: session)]
+            }
+            // The mount's events: the catalog's first layout reported its
+            // frame, the mount's own read landed, the theme emitted.
+            try await wait.settle("the mount", old: 1.0, until: { LibraryPanelOracle.rootFrame != nil },
+                                  reads: { drawnWords() })
+            @MainActor func ask(_ text: String) async throws {
                 model.query = text
-                await model.search()
-                await Self.settle(window, hosting)
+                await wait.search()
+                try await wait.settle("the question \"\(text)\"", old: 0.6, reads: { drawnWords() })
             }
 
-            await ask("#flora")
+            try await ask("#flora")
             let alone = try #require(LibrarySearchDrawnOracle.drawn(.countsLine, in: session),
                                      "\(voice): #flora's band draws its counts")
             #expect(!alone.hasPrefix("\u{2014}"), "\(voice): the tag alone's counts lead bare (the premise): \(alone)")
             #expect(LibrarySearchDrawnOracle.drawn(.echo, in: session) == nil, "\(voice): #flora quotes nothing")
             for text in Self.foldedBesideATag {
-                await ask(text)
+                try await ask(text)
                 #expect(LibrarySearchDrawnOracle.drawn(.countsLine, in: session) == alone,
                         "\(voice) \(text): the band draws #flora's counts line, not \(LibrarySearchDrawnOracle.drawn(.countsLine, in: session) ?? "nil")")
                 // The quote itself (the `.echo` slot is VX-1069's own — this
@@ -182,18 +178,19 @@ struct SearchBandQuoteBesideATagTests {
                 #expect(LibrarySearchDrawnOracle.drawn(.echo, in: session) == nil,
                         "\(voice) \(text): no quote drawn, not \(LibrarySearchDrawnOracle.drawn(.echo, in: session) ?? "nil")")
             }
-            await ask("red — #flora")
+            try await ask("red — #flora")
             #expect(LibrarySearchDrawnOracle.drawn(.echo, in: session) == LibrarySearchCopy.echo("red"),
                     "\(voice): beside a tag a real word keeps only itself in the quote")
 
             // GUARD: R-980-5's tagless field keeps its quote and its dash.
-            await ask("—")
+            try await ask("—")
             let tokens = theme.tokens(for: .light)
             #expect(LibrarySearchDrawnOracle.drawn(.countsLine, in: session)
                     == tokens.chromeLabel(LibrarySearchFace.countsLead(LibrarySearchCopy.nothingFound, afterEcho: true)),
                     "\(voice): the tagless — still reads “—” — nothing found")
             #expect(LibrarySearchDrawnOracle.drawn(.echo, in: session) == LibrarySearchCopy.echo("—"),
                     "\(voice): the tagless — keeps its quote")
+            print(wait.summary("\(voice)"))
         }
         #endif
     }
