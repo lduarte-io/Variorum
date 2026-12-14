@@ -137,12 +137,13 @@ extension Queries {
     ///   listing them separately would offer a Put back that means nothing;
     /// · a stranded original whose note is itself in the Trash — it rides the
     ///   note's ONE row (her round-8b letter, "never double-listed");
-    /// · a block a STRUCTURAL UNDO took back untouched — the inverse
-    ///   tombstones it while it is placed and records no note for it
-    ///   (`revertStructural`), so it remembers no home and its placement died
-    ///   on its own stamp: it vanishes with the undo (OperationContracts,
-    ///   "Structural undo and redo"), and a Put back could set it nowhere.
-    ///   Every delete road stamps a home, so this shape is the undo's alone.
+    /// · a block that died while placed and remembers no home — its placement
+    ///   died on the block's own stamp and `last_container_id` is NULL, so a
+    ///   Put back could set it nowhere. That is the shape a STRUCTURAL UNDO
+    ///   leaves when it takes back a block it minted, untouched (the inverse
+    ///   tombstones it while it is placed and records no note for it,
+    ///   `revertStructural`): such a block vanishes with the undo
+    ///   (OperationContracts, "Structural undo and redo").
     ///
     /// Cost: the four listings are reads bounded IN SQL by `limit` (13j
     /// ladder B, B4 — the A6 limit-into-SQL discipline: each arm carries
