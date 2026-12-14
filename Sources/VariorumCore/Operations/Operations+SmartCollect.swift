@@ -55,7 +55,7 @@ extension Operations {
                 throw OperationError.lockedReading(id: readingID)
             }
             let term: RuleTerm
-            switch RuleGrammar.read(reading.querySpec) {
+            switch try Queries.storedRule(db, reading.querySpec) {
             case .malformed:
                 throw OperationError.smartFilterUnsatisfiable(
                     readingID: readingID,
@@ -258,7 +258,7 @@ extension Operations {
             // The belt: the assembly's own predicate decides "the gathering
             // shows it" — the planner only proposes. A plan that fails it
             // unwinds the whole mint (never a stray note).
-            let term = RuleGrammar.decode(reading.querySpec)
+            let term = try Queries.ruleReadThroughFolds(db, RuleGrammar.decode(reading.querySpec))
             var stars = Queries.StarContext()
             let starred = try stars.ids(db, for: term)
             guard try matchesRule(
@@ -269,7 +269,7 @@ extension Operations {
             }
             // VX-1037 — the lane's belt: the store's predicate files it there.
             if let lane {
-                let lanes = GatheringLanes.decode(reading.lanes)
+                let lanes = try Queries.storedLanes(db, reading.lanes)
                 var laneStars = Queries.StarContext()
                 let laneStarred = try laneStars.ids(db, for: .or(lanes.map(\.rule)))
                 let filed = GatheringLanes.assignment(matches: try lanes.map {

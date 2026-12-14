@@ -103,8 +103,10 @@ extension Queries {
             // in the book's wing (as surfaces read wings: a dangling pointer
             // is Home's) is what notes written there wear, so the association
             // is their conjunction (ALL of them ride each note).
+            // A copy a sync fold retired counts while its survivor is live;
+            // the saved rule names it as the book stores it.
             let live = try source.autoTagIDs.filter { tagID in
-                guard let tag = try Tag.fetchOne(db, key: tagID) else { return false }
+                guard let tag = try Tag.fetchOne(db, key: try tagIDReadThroughFolds(db, tagID)) else { return false }
                 return try tag.deletedAt == nil && sameEffectiveWing(db, tag.wingId, source.wingId)
             }
             if !live.isEmpty {

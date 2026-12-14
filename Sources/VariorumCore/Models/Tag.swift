@@ -24,6 +24,10 @@ public struct Tag: VariorumRecord {
     /// only through `Domain/TagColorChoice` (VX-1150). NULL = no colour; an
     /// unknown name or a malformed hex reads as NO colour.
     public var color: String?
+    /// The tag a sync fold retired this row into (v1_40). NULL on a live tag
+    /// and on a deleted one. Meaningful only on a dead row: a live row's
+    /// pointer is never followed (notes/plans/vx-1186/design.md §2, F1).
+    public var foldedInto: String?
 
     public init(
         id: String,
@@ -33,6 +37,7 @@ public struct Tag: VariorumRecord {
         path: String,
         wingId: String = "",
         color: String? = nil,
+        foldedInto: String? = nil,
         createdAt: Date,
         updatedAt: Date,
         deletedAt: Date? = nil,
@@ -45,6 +50,7 @@ public struct Tag: VariorumRecord {
         self.path = path
         self.wingId = wingId
         self.color = color
+        self.foldedInto = foldedInto
         self.createdAt = createdAt
         self.updatedAt = updatedAt
         self.deletedAt = deletedAt

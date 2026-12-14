@@ -45,11 +45,11 @@ struct TagPathDrainConvergenceTests {
     /// application stays stranded in the outbox. A's round then meets B's copy
     /// ALONE and retires it — nothing of B's to re-point yet — and its push
     /// carries that retirement beside A's own still-unpushed copy. B's next
-    /// round pulls A's push: if B meets A's copy first, its own collision
-    /// repair re-points the stranded application onto it; if B meets the
-    /// retirement first, no keeper stands yet, the local cascade takes the
-    /// stranded application and B pushes it dead. Both notes must end tagged
-    /// on the one keeper, on both devices, whichever copy holds the smaller id.
+    /// round pulls A's push: the drain sends the keeper ahead of the copy
+    /// folded into it, so B meets A's copy first and its own fold files the
+    /// stranded application under it; the retirement, carrying its pointer,
+    /// cascades nothing. Both notes must end tagged on the one keeper, on
+    /// both devices, whichever copy holds the smaller id.
     @Test(arguments: [true, false])
     func aStrandedApplicationReachesTheKeeperWhenTheRetirementArrivesThroughTheFeed(
         olderCopyHasTheSmallerID: Bool
@@ -176,14 +176,10 @@ struct TagPathDrainConvergenceTests {
         let oldSeq = try #require(await server.currentSeq(table: "tag", rowID: old))
         let newSeq = try #require(await server.currentSeq(table: "tag", rowID: recreation))
         #expect(await server.currentRow(table: "tag", rowID: old)?.isTombstoned == true)
-        // Today's drain sends the push's `tag` rows in id order and holds
-        // nothing behind a rejected tag delete, so the recreation (the
-        // smaller id here) reaches the server first. Under the smaller-id
-        // keeper that still converges (below); a keeper that ranks the
-        // deleted tag first needs the drain to hold.
-        withKnownIssue("the drain does not hold a recreation behind a rejected tag delete") {
-            #expect(oldSeq < newSeq, "the recreation reached the server only after the merged delete")
-        }
+        // The drain sends the deleted tag first (K: it is the older) in a
+        // chunk of its own, and its reject ends that iteration; the merged
+        // delete re-leads the next one, ahead of the recreation.
+        #expect(oldSeq < newSeq, "the recreation reached the server only after the merged delete")
 
         try await productionQuiescence(a, b, server: server)
         #expect(try a.syncedDump() == b.syncedDump(), "converged devices are byte-identical")

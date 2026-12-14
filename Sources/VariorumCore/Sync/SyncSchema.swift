@@ -107,14 +107,20 @@ public enum SyncSchema {
             plain: [
                 "id", "owner_id", "parent_id", "wing_id", "created_at",
                 "updated_at", "deleted_at",
-                // VX-1085 (v1_39, marker 15→16 — her R-1085-4): the tag's
-                // COLOUR as a theme-token NAME (never a literal — the
-                // callout frame's precedent). PLAIN — disclosed structure
-                // only: that a tag carries a colour and which token, never
-                // its words (the archived_at disclosure class). PROVISIONAL
-                // (the run's QUESTIONS bundle). CAS metadata, server-wins;
-                // a tag.path duplicate's colour is lost with its row.
+                // v1_39, marker 16: the tag's COLOUR — one of the twelve
+                // defaults by name, or a custom `#RRGGBB`
+                // (`Domain/TagColorChoice`). PLAIN — disclosed structure only:
+                // that a tag carries a colour and which, never its words.
+                // CAS metadata, server-wins; what a fold does with a retired
+                // copy's colour is the tag.path rule's
+                // (notes/plans/vx-1186/design.md §5).
                 "color",
+                // v1_40, the same marker-16 event: the FOLD POINTER — the id
+                // of the tag a sync fold retired this row into, NULL on a
+                // live or deleted row. PLAIN — an id; it tells the server
+                // that two of the account's tags once stood at one wing and
+                // path, never their names (notes/plans/vx-1186/design.md §3).
+                "folded_into",
             ],
             encrypted: ["name", "path"]),
         SyncTable(

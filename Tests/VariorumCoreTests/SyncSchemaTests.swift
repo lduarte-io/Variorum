@@ -185,7 +185,7 @@ struct SyncSchemaTests {
         #expect(tag.encryptedColumns == ["name", "path"])
         #expect(tag.plainColumns == [
             "id", "owner_id", "parent_id", "wing_id", "created_at",
-            "updated_at", "deleted_at", "color",
+            "updated_at", "deleted_at", "color", "folded_into",
         ])
         #expect(tag.excludedColumns.isEmpty)
     }
