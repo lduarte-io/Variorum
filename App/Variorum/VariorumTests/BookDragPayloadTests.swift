@@ -19,6 +19,7 @@
 //  a guard, green on both sides.
 //
 
+import CoreTransferable
 import Foundation
 import Testing
 import UniformTypeIdentifiers
