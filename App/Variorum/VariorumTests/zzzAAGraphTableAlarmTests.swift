@@ -22,11 +22,15 @@
 //  the outside reading) — and other mappings, untagged ones among them, can follow it with no
 //  gap. So the walk takes entries that touch, from one that begins exactly at the base, carrying
 //  the first one's tag, and the table is the last step their running sum lands on exactly. A
-//  per-page query over that step counts the pages in use: present or held by the compressor, and
-//  not given back as reusable. Read from outside against a forked copy of the host
-//  (`vmmap -forkCorpse`), the mapping at the base is the one vmmap names after the table's malloc
-//  zone, and these pages in use run about 15–25% above that zone's bytes allocated, since a page
-//  counts whole once any of its bytes is live: an alarm, not an account.
+//  per-page query over that step counts the pages in use: present and not given back as reusable.
+//  A page the compressor holds is not counted, so under memory pressure the figure can read low;
+//  the step is the reading that cannot. Such pages are printed as their own figure when there are
+//  any and never added in, because they may be pages the table has already let go: on a host under
+//  pressure, 11.5 MiB the table had given back read as held by the compressor. Read from outside
+//  against a forked copy of the host (`vmmap -forkCorpse`), the mapping at the base is the one
+//  vmmap names after the table's malloc zone, and these pages in use run about 15–25% above that
+//  zone's bytes allocated, since a page counts whole once any of its bytes is live: an alarm, not
+//  an account.
 //
 //  Its file name puts its suite after every other suite of the target and before the active-host
 //  close, in byte order and without case alike (`zzzAA` before `zzzAc`; the order rule is in
@@ -65,6 +69,8 @@ private struct GraphTableReading {
     var pagesInUse = 0
     /// The index of the highest page in use from the base; -1 when none is.
     var highestPageInUse = -1
+    /// Pages of the step the compressor holds, live or already let go; never added to those in use.
+    var pagesCompressed = 0
 
     var line: String {
         if let unread = unread { return "graph table: not read — \(unread) (\(system))" }
@@ -76,7 +82,10 @@ private struct GraphTableReading {
         let top = highestPageInUse < 0
             ? "no page in use"
             : "the highest page in use ends at \(Self.mib(UInt64(highestPageInUse + 1) * pageSize)) MiB"
-        return "\(head); \(Self.mib(UInt64(pagesInUse) * pageSize)) MiB in use now, \(top) \(tail)"
+        let compressed = pagesCompressed == 0
+            ? ""
+            : "; \(Self.mib(UInt64(pagesCompressed) * pageSize)) MiB more held by the compressor, live or let go"
+        return "\(head); \(Self.mib(UInt64(pagesInUse) * pageSize)) MiB in use now, \(top)\(compressed) \(tail)"
     }
 
     static func now() -> GraphTableReading {
@@ -127,7 +136,8 @@ private struct GraphTableReading {
             : "the \(count) map entries from the table's base \(at) add up to no step (\(Self.mib(walked)) MiB)"
     }
 
-    /// The pages of the step in use: present or held by the compressor, and not reusable.
+    /// The pages of the step in use (present and not reusable), and apart from them those the
+    /// compressor holds (paged out; a page never reports both).
     private mutating func queryPages() {
         let start = base
         let length = step
@@ -141,12 +151,19 @@ private struct GraphTableReading {
         }
         pageQuery = result
         guard result == KERN_SUCCESS else { return }
-        let held = Int32(VM_PAGE_QUERY_PAGE_PRESENT) | Int32(VM_PAGE_QUERY_PAGE_PAGED_OUT)
+        let present = Int32(VM_PAGE_QUERY_PAGE_PRESENT)
+        let pagedOut = Int32(VM_PAGE_QUERY_PAGE_PAGED_OUT)
         let givenBack = Int32(VM_PAGE_QUERY_PAGE_REUSABLE)
-        for index in 0..<min(Int(filled), pages)
-        where dispositions[index] & held != 0 && dispositions[index] & givenBack == 0 {
-            pagesInUse += 1
-            highestPageInUse = index
+        for index in 0..<min(Int(filled), pages) {
+            let disposition = dispositions[index]
+            if disposition & present != 0 {
+                if disposition & givenBack == 0 {
+                    pagesInUse += 1
+                    highestPageInUse = index
+                }
+            } else if disposition & pagedOut != 0 {
+                pagesCompressed += 1
+            }
         }
     }
 
