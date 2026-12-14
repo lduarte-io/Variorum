@@ -93,29 +93,18 @@ enum PaneMeasurement {
     /// (18c's Return rule mints them; row 15's first block is one) is
     /// unchanged.
     ///
-    /// **Cost, and the true CALL-SITE SET** (17o c/d/e round 1, MINOR-1 —
-    /// the first version of this paragraph justified the walk with "a
-    /// pane's document is ONE take by construction", which is false for
-    /// half the brain's callers and told the next reader the wrong thing).
-    /// `PaneMeasurement.height` has FOUR production call sites, named by
-    /// the FUNCTION each sits in and never by line (round 2's NIT-1: the
-    /// first version of this list quoted line numbers that its own added
-    /// lines had already pushed down by 25 — a doc that re-types a number
-    /// instead of naming the thing goes stale by being written):
-    /// - two are PANES, both in this file's `Coordinator` — the
-    ///   `PanePublisher`'s `measure` closure built in `install(view:
-    ///   publishHeight:publishCanary:)`, and `reconvergeIfDiverged(
-    ///   restoreRender:)`'s own read — where the document really is one
-    ///   take and the P1 bound is the unit on screen;
-    /// - two are WHOLE-POST surfaces — `ReadPostViewModel.remeasure` (the
-    ///   read tier, one post) and `InlineEditorSurface.remeasure` in
-    ///   `Features/Editor/EditorView.swift` (the book view's inline
-    ///   editor), and the second runs **once per keystroke** (it is wired
-    ///   to `NSTextStorage.didProcessEditing`).
+    /// **Cost: a caller's document is not always ONE take.** The PANES (this
+    /// file's `Coordinator` — the `PanePublisher`'s `measure` closure built
+    /// in `install(view:publishHeight:publishCanary:)`, and
+    /// `reconvergeIfDiverged(restoreRender:)`'s own read) measure one take,
+    /// so the P1 bound is the unit on screen; WHOLE-POST surfaces measure a
+    /// post — `ReadPostViewModel.remeasure` (the read tier, one post) and
+    /// `InlineEditorSurface.remeasure` in `Features/Editor/EditorView.swift`
+    /// (the book view's inline editor), which runs **once per keystroke** (it
+    /// is wired to `NSTextStorage.didProcessEditing`).
     ///
     /// That per-keystroke site is why the walk's cost was MEASURED at
-    /// post scale rather than argued (the numbers are in the round-1 fix
-    /// record). Against the road this replaced — `ensureLayout(for:
+    /// post scale rather than argued. Against the road this replaced — `ensureLayout(for:
     /// documentRange)` then one property read — timed INTERLEAVED so
     /// neither benefits from running first, on a bare TK2 view at 640 pt:
     /// **200 blocks / 42k chars → 0.191 ms old vs 0.186 ms new per edit;
