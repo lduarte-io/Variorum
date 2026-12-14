@@ -873,13 +873,13 @@ struct TagFoldB1Tests {
 @Suite("tag.path — the fold's write side: the push's pre-pass")
 struct TagFoldPrePassTests {
     /// E31: B wears its copy on two notes and takes it off both; A folds B's
-    /// copy meanwhile and B learns of it. B then undoes both untags by the
-    /// road the MCP door's and the lane move's undo take — the exact row
-    /// revived by id — so both wearings revive under the retired copy with no
-    /// batch landing anything. B's next round's push files them under the
+    /// copy meanwhile and B learns of it. Both wearings are then revived
+    /// under the retired copy by a raw write — standing for a row some road
+    /// left in the outbox there, since every operation that puts a wearing
+    /// back files it under the survivor itself (`TagFoldPutBackTests`) — with
+    /// no batch landing anything. B's next round's push files them under the
     /// survivor before it sends them, so the server and both devices hold
-    /// them there. (A note's put-back does not revive a wearing whose tag is
-    /// dead at all — the record's batch-2 finding.)
+    /// them there.
     @Test func aWearingRevivedLocallyUnderARetiredCopyIsFiledUnderItsSurvivorAtTheNextPush() async throws {
         let server = FakeSyncServer()
         let a = try SyncClient(name: "A", prefix: "AA", transport: server)
@@ -911,7 +911,7 @@ struct TagFoldPrePassTests {
             }
         }
         #expect(try b.db.fetchString("SELECT tag_id FROM post_tag WHERE id = ? AND deleted_at IS NULL", [undoneOnN1]) == copy,
-                "the undo revived the wearing under the retired copy")
+                "the wearing revived under the retired copy")
 
         _ = try await productionRound(b)
         for wearing in [undoneOnN1, undoneOnN2] {

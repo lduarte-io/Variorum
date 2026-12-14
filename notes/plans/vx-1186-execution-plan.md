@@ -1008,11 +1008,18 @@ The reviewer read SyncSpec and the post-mortem in full before the diff; its own 
 | # | Piece | Status |
 |---|---|---|
 | R | Required reading (CLAUDE.md and its canon, SyncSpec whole, this plan's section 5, the ladder section, the batch records, the findings file) | DONE |
-| 1 | R1-M2: `Sync/TagFold.swift`'s pre-pass doc corrected in place; batch 1b's E31 pin doc corrected the same way | NOT-STARTED |
+| 1 | R1-M2: `Sync/TagFold.swift`'s pre-pass doc corrected in place; batch 1b's E31 pin doc corrected the same way | DONE (this commit) — comments only, plus one assertion message string; compiled and run with piece 2's runs |
 | 2 | R1-M4: I5's exclusion narrowed in `TagPathFoldSoakTests.swift` (the mark clears the moment the device's row leaves local `sync_version` 0); the ORACLE doc; the default seeds and 1–1000 re-run, the set-aside count recorded (must fall from 54) | NOT-STARTED |
 | 3 | R1-N1: the drain's held-delete set computed once per iteration and passed to `drainChunks`; `TheDrainOrderTests` and `TagPathDrainConvergenceTests` run unmodified | NOT-STARTED |
 | 4 | The final comment pass over every file the effort touched (one commit) | NOT-STARTED |
 | 5 | The fold suites once; the whole core package (width 24, `--skip PurgeSweepTeardownTests`, then that suite alone) | NOT-STARTED |
+
+##### Piece 1 — R1-M2, as corrected
+
+- **Traced first, so the doc says only what is true:** the five roads that put an application back go through `reviveApplication` (`Operations+FoldedWearings.swift`): a note's Put back and a block's (`reviveWearingsOfRetiredTags` from `Operations+Container.swift` and `Operations+Placement.swift`), the lane move's undo and redo (`Operations+Lanes.swift`), the wire's `remove_tag` undo (`Operations+MCPWrites.swift`) and `replace_tag` undo (`Operations+MCPTagReplace.swift`). The only other statements that revive an application are the tag delete's undo (`revertTagDeletion`, `Operations+Tag.swift`). That undo revives applications only under the tag it has just made live, and a child only under a LIVE parent, so it never leaves a row under a retired copy. `applyTag` refuses a dead tag, and the copy roads copy only live tags. **No current road was found that leaves a live application or sub-tag in the outbox under a retired copy.** So the doc calls the pre-pass a belt and names no road it serves. The brief's "dirtied by an older build" is not written as a claim: no older build can write a pointer, and the fold's own settle files every live application of the copy it retires, so I traced no mechanism for it.
+- **`Sync/TagFold.swift`, `settleOutboxFiledUnderRetiredTags`' doc:** it is a belt, so that no live application or sub-tag in the outbox is ever pushed under a retired copy, whichever road put it there. The local revival roads file under the survivor in their own write (one pointer: `Operations+FoldedWearings.swift`). The named roads and the "recorded window" are gone.
+- **`Sync/SyncEngine.swift`, the pre-pass's call-site comment in `push`:** it carried the same claim ("a row a LOCAL act revived under a copy a fold retired meanwhile"). It now says what the call does: an outbox row still filed under a retired copy is filed under its survivor before the batch is built.
+- **`Tests/VariorumCoreTests/TagFoldWriteSideTests.swift`, the E31 pin's doc (`TagFoldPrePassTests`):** the road sentence now says what the test does. It revives the wearings with a raw write, standing for a row some road left in the outbox, because every operation that puts a wearing back files it under the survivor itself (`TagFoldPutBackTests`). The stale put-back parenthesis is gone. The mid-test expectation message "the undo revived the wearing…" now reads "the wearing revived…". No assertion changed.
 
 ## 9. Held for her (the morning bundle — nothing here stops the run)
 
