@@ -317,6 +317,24 @@ Machinery: builds were CLOSED (QUIET) at spawn; reading and tracing ran under it
 - **`restoreReadingRows` has no name check,** so the undo returns a gathering beside a same-named one, as the Trash's own Put back does: ACCEPTED, pinned by the batch.
 - **`writeGatheringLanes` re-encodes a kept lane canonically:** ACCEPTED; every writer already stores that form. Left for the ladder's eye.
 
+#### BATCH 3 RECORD (the implementer, `opus-implementer`, 2026-12-14)
+
+**NOT DONE HERE:** (kept current; the final list is written at the batch's end) — no hosted suite, no walk, no stage act (all OWED to the orchestrator by the brief); no canon line (the closeout's).
+
+**LIVE STATUS** (a fresh session with only the repo finishes the batch from here):
+
+| # | Piece | Status |
+|---|---|---|
+| 0 | Reading (the brief's list, in order) and the trace of both doors as they stand at `39e08005e` | DONE — the trace is below |
+| 1 | The shared words: `TagDeletion` (`App/Variorum/Shared/TagDeletionCopy.swift`) — the full and short consequence over a plan, the road back, the ask's shape; the pure pins | NOT-STARTED |
+| 2 | The Mac's doors: `TagsViewModel` reads the ask off the main thread, the pane holds it as the delete target, the confirm draws from it and Delete passes its plan; the view-model pins | NOT-STARTED |
+| 3 | What the act says afterwards: the pane's line from `Operations.TagDeletion.removed` | NOT-STARTED |
+| 4 | The phone's door: `MobileTagsModel` reads the same ask, the short words, the plan passed; the phone's pins | NOT-STARTED |
+| 5 | The orchestrator's walk script (below, in this record) | NOT-STARTED |
+| 6 | Builds: Mac and phone `build-for-testing` (`DerivedData/vx1323-b3-mac`, `DerivedData/vx1323-b3-phone`); the whole core package at the closing tree | NOT-STARTED — QUIET at spawn (the flag file stands; builds wait for it) |
+
+**The trace (both doors as they stand at `39e08005e`).** Mac: Settings ▸ Tags (`TagManagerPane`, `Features/Settings/AppSettingsView.swift`) draws two doors for `.deleteTag` — the row's trash button and its context row — and both set one `@State deleteTarget: Tag?`; the one `.alert(TagDeletion.confirmTitle, presenting: deleteTarget)` draws `TagDeletion.consequence(name:subtreeCount:)` with the count from the listed taxonomy (`TagDeletion.subtreeCount(of:in: tags.tags)`), and its Delete runs `TagsViewModel.deleteTag(id)` → `ops.deleteTag(id)` with the default (empty) confirm. After the act the pane says nothing (`run` clears `lastError` on success); only a refusal speaks, in `tags.lastError`'s alarm line. The sweep alone has an after-line, `sweepLine` (a muted receipt or an alarm refusal under the button row, retired when the vocabulary grows). Phone: `MobileTagManagerSheet`'s row long-press "Delete…" sets `deleteTarget`; its `.alert("Delete Tag?")` draws `MobileTagsModel.deleteConsequence` (a forwarder to `TagDeletion.consequence`) and Delete runs `MobileTagsModel.delete(id)` → `ops.deleteTag(id)`; after the act nothing is drawn (a refusal speaks on the phone's one line through `lastRefusal`). So on both platforms, today: no plan is read, nothing beside the tag is written, and the confirm says the tag's consequence and the road back.
+
 ## 9. Held for her (the bundle; nothing here stops the run)
 
 **PROVISIONAL calls of the design, each built as written (`notes/plans/vx-1323/design.md`):**
