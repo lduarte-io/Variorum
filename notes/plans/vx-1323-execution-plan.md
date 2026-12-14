@@ -911,6 +911,20 @@ No phone pin moved, so the phone product is not rebuilt. The sweep cannot see an
   The new site's record comes first, the old site's release after it; a release that clears only the record its own line wrote keeps the new line's.
 - **The class beyond the Outline:** List, Read ▸ Pages and Book draw under one face (`""`), so switching between those modes in one pane swaps one site's line for another's under one key in the same way. The mend below covers every site.
 
+**AFTER ROUND 4 (an `opus-implementer`, 2026-12-14; brief `notes/plans/vx-1323/round-4-fixes-brief.md`; the findings `notes/plans/vx-1323/ladder-r4-opus.md`, dispositions in THE LADDER).**
+
+*NOT DONE HERE (by the brief):* no hosted suite, no stage act (every hosted verdict is the orchestrator's); no canon file and none of the plan's stale lines (the orchestrator's); nothing beyond R4-1, R4-3, R4-4, R4-5, R4-6's suite name and R4-7.
+
+*LIVE STATUS:*
+
+| # | Piece | Status |
+|---|---|---|
+| 1 | R4-1 — the phone's page leaves when its book is gone (pin first, then the fix) | NOT STARTED |
+| 2 | R4-3 — the focus pin focuses another pane; a pin red when the leaving takes focus | NOT STARTED |
+| 3 | R4-4 — the longest sentence at the narrowest usable width (pin first, the confirm) | NOT STARTED |
+| 4 | R4-5, R4-6 (the suite's name), R4-7 | NOT STARTED |
+| 5 | Runs; the Mac and phone products; one revert product per platform, announced first | NOT STARTED |
+
 #### BATCH 4 — the architect's dispositions (the orchestrator, 2026-12-14, after its own check of the report)
 
 **Verified, not trusted:** the commits are on the branch and pushed (`a4cb75aeb` … `b02c635fd`), the tree clean; round 1's six confirmed fixes found in the code (the delete has no default plan on the operation or on either forwarder; the phone's line names the Trash's 30 days; the source net watches `writeTagDeletion` and `moveWingContents`; the core's answer is `Operations.TagDeletionResult`); the words' one home (`Shared/TagNameWords.swift`), the rule-standing read (`Queries/RuleStandingQueries.swift`), the dead-tags list and the tagging-list operation's change read line by line against design D-7. The whole core package as the implementer ran it: "━ Test run with 4806 tests in 674 suites passed after 168.175 seconds with 15 known issues." (the standing 15). Both apps and both revert products build for testing. No `Sync/`, custody, schema, editor-seam or canon line.
