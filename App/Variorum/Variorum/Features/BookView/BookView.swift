@@ -2916,8 +2916,9 @@ struct BookView: View {
                                 .padding(.top, 6)
                         }
                     }
-                    // Where the title block's foot (the controls row's) stands
-                    // on the page, for the DEBUG oracle
+                    // Where the title block's foot stands on the page (the
+                    // controls row's, or a dead gathering's sentence under it),
+                    // for the DEBUG oracle
                     // (`BookOutlineGeometry.controlsFeet`) — read before the
                     // block's own bottom air.
                     #if DEBUG
@@ -4168,10 +4169,11 @@ enum BookOutlineGeometry {
     /// column" is a claim about THIS line, so the pins read it rather than the
     /// whole column (whose width any other child can move).
     static var mastheadTitleLines: [String: CGFloat] { mastheadTitleLineStore.current }
-    /// **Where the Outline's title block ends** — the foot of its controls
-    /// row ("expand all · collapse all", the tags switch), in the page's
-    /// visible space like `anchorTops`, keyed by the book: the line the
-    /// first heading's distance is measured from.
+    /// **Where the Outline's title block ends** — the foot of its last line
+    /// (the controls row, "expand all · collapse all" and the tags switch, or
+    /// under it a gathering's in-flow empty sentence), in the page's visible
+    /// space like `anchorTops`, keyed by the book: the line the first
+    /// heading's distance is measured from.
     static var controlsFeet: [String: CGFloat] { controlsFootStore.current }
     static var navigatorChapterRows: [String: CGRect] { navigatorChapterRowStore.current }
     static var navigatorNoteRows: [String: CGRect] { navigatorNoteRowStore.current }

@@ -76,7 +76,8 @@ struct LeftoverReadsTests {
 
     // MARK: - A rule's standing
 
-    /// **The cause must be the cause** (the ladder's R2-1). A dead tag under
+    /// **The cause must be the cause** (notes/plans/vx-1323-execution-plan.md,
+    /// THE LADDER). A dead tag under
     /// an odd number of `not`s reads TRUE and can never make a rule unable to
     /// match, so it is never named as the cause; and a rule that could never
     /// match even with its dead tags alive (a contradiction) is not a deleted
@@ -128,21 +129,21 @@ struct LeftoverReadsTests {
             }
             let walkDead = [StoredTagName.deleted(path: "walk")]
             #expect(try standing(.tag(walk.id))
-                    == .init(canNeverMatch: true, collects: false, deadTags: walkDead))
+                    == .init(canNeverMatch: true, collects: false, deadTags: walkDead, isLeftover: true))
             #expect(try standing(.and([.tag(garden.id), .tag(walk.id)]))
-                    == .init(canNeverMatch: true, collects: false, deadTags: walkDead))
+                    == .init(canNeverMatch: true, collects: false, deadTags: walkDead, isLeftover: true))
             #expect(try standing(.or([.tag(garden.id), .tag(walk.id)]))
-                    == .init(canNeverMatch: false, collects: true, deadTags: walkDead))
+                    == .init(canNeverMatch: false, collects: true, deadTags: walkDead, isLeftover: false))
             #expect(try standing(.not(.tag(walk.id)))
                     == .init(canNeverMatch: false, collects: false, deadTags: [], isLeftover: false),
                     "matches every note; no applying act brings one in (P-1323-D7); a dead tag under a not is no cause")
-            #expect(try standing(.tag("hike-copy")) == .init(canNeverMatch: false, collects: true, deadTags: []),
+            #expect(try standing(.tag("hike-copy")) == .init(canNeverMatch: false, collects: true, deadTags: [], isLeftover: false),
                     "a retired copy is its survivor")
             #expect(try standing(.and([.tag("hike-copy"), .not(.tag(hike.id))]))
-                    == .init(canNeverMatch: true, collects: false, deadTags: []),
+                    == .init(canNeverMatch: true, collects: false, deadTags: [], isLeftover: false),
                     "a copy and its survivor are one term")
             #expect(try standing(.or([.tag(""), .tag("nowhere")]))
-                    == .init(canNeverMatch: true, collects: false, deadTags: [.unknown, .unknown]))
+                    == .init(canNeverMatch: true, collects: false, deadTags: [.unknown, .unknown], isLeftover: true))
             #expect(try db.read { try Queries.ruleStanding($0, querySpec: nil) } == .none)
             #expect(try standing(.tag(walk.id)).isLeftover && !(try standing(.not(.tag(walk.id))).isLeftover))
             #expect(try db.read { try Queries.ruleStanding($0, querySpec: "{not json") } == .none)

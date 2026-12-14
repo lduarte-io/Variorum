@@ -117,7 +117,7 @@ struct LeftoverFacesTests {
     // MARK: - The empty state
 
     @Test func theEmptyStateSaysWhyAGatheringCanNeverShowANote() {
-        let dead = Queries.RuleStanding(canNeverMatch: true, collects: false, deadTags: [.deleted(path: "walk")])
+        let dead = Queries.RuleStanding(canNeverMatch: true, collects: false, deadTags: [.deleted(path: "walk")], isLeftover: true)
         let epoch = Date(timeIntervalSince1970: 1_782_864_000)
         let gathering = Reading(id: "g", name: "walks", kind: .gathering, createdAt: epoch, updatedAt: epoch)
         #expect(BookEmptyStateCopy.line(for: gathering, standing: dead)
@@ -127,7 +127,7 @@ struct LeftoverFacesTests {
         var archived = gathering
         archived.archivedAt = epoch
         #expect(BookEmptyStateCopy.line(for: archived, standing: dead) == BookEmptyStateCopy.archivedGathering)
-        let contradiction = Queries.RuleStanding(canNeverMatch: true, collects: false, deadTags: [])
+        let contradiction = Queries.RuleStanding(canNeverMatch: true, collects: false, deadTags: [], isLeftover: false)
         #expect(BookEmptyStateCopy.line(for: gathering, standing: contradiction) == BookEmptyStateCopy.gathering,
                 "no deleted tag, no leftover sentence")
         var book = gathering
@@ -185,8 +185,8 @@ struct LeftoverFacesTests {
         }
     }
 
-    /// **A rule that can never match with no deleted tag as the cause** (the
-    /// ladder's R2-1, its third shape): the bind and spawn doors say it will
+    /// **A rule that can never match with no deleted tag as the cause**
+    /// (`Queries.RuleStanding.isLeftover` false): the bind and spawn doors say it will
     /// not collect because its rule can never match, and name no tag — on the
     /// sheets and in both receipts. A contradiction ("starred and not
     /// starred") names no tag at all; one beside an excluded deleted tag names

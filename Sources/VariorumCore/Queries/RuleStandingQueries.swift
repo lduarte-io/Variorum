@@ -20,17 +20,15 @@ extension Queries {
         /// — the faces say why only then; a contradiction is not one.
         public let isLeftover: Bool
 
-        /// `isLeftover` nil reads as "can never match and names a cause" (a
-        /// standing built by hand); `ruleStanding` always decides it.
-        public init(canNeverMatch: Bool, collects: Bool, deadTags: [StoredTagName], isLeftover: Bool? = nil) {
+        public init(canNeverMatch: Bool, collects: Bool, deadTags: [StoredTagName], isLeftover: Bool) {
             self.canNeverMatch = canNeverMatch
             self.collects = collects
             self.deadTags = deadTags
-            self.isLeftover = isLeftover ?? (canNeverMatch && !deadTags.isEmpty)
+            self.isLeftover = isLeftover
         }
 
         /// No rule, or one this version cannot read: nothing to say of it.
-        public static let none = RuleStanding(canNeverMatch: false, collects: false, deadTags: [])
+        public static let none = RuleStanding(canNeverMatch: false, collects: false, deadTags: [], isLeftover: false)
     }
 
     /// **One rule's standing**: each id read through its fold class (a copy a

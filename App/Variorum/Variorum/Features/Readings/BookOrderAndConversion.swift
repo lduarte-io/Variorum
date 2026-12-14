@@ -262,7 +262,7 @@ nonisolated enum BindCopy {
         case collects
         /// It can never match: the deleted tags that are the cause, or none
         /// (a rule that could never match even with its tags alive names no
-        /// tag — the ladder's R2-1).
+        /// tag — `Queries.RuleStanding.isLeftover`).
         case neverMatches([StoredTagName])
         case onlyAtCatchUp
 
@@ -456,9 +456,7 @@ nonisolated enum BindCopy {
                     + "new matches keep joining. The gathering stays as it is."
             case .neverMatches(let dead):
                 return "A new book with the same rule. It starts empty and won\u{2019}t collect: "
-                    + (dead.isEmpty ? "its rule can never match"
-                       : "\(TagNameWords.why(dead)), so the rule can never match again")
-                    + ". The gathering stays as it is."
+                    + neverWhy(dead) + ". The gathering stays as it is."
             case .onlyAtCatchUp:
                 return "A new book with the same rule: the notes it matches now join it. No "
                     + "tagging or starring brings a note in by its rule, so later matches join "

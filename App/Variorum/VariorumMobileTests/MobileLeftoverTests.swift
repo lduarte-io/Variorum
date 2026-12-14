@@ -56,7 +56,7 @@ struct MobileLeftoverTests {
     }
 
     @Test func thePageSaysWhyAGatheringCanNeverShowANote() {
-        let dead = Queries.RuleStanding(canNeverMatch: true, collects: false, deadTags: [.deleted(path: "walk")])
+        let dead = Queries.RuleStanding(canNeverMatch: true, collects: false, deadTags: [.deleted(path: "walk")], isLeftover: true)
         #expect(MobileBookViewModel.neverMatchesLine(gathering("walks", spec: nil).reading, standing: dead)
                 == "This gathering can never show a note: a tag its rule needs, #walk, was deleted.")
         #expect(MobileBookViewModel.neverMatchesLine(gathering("walks", spec: nil, archived: true).reading,

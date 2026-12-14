@@ -103,6 +103,10 @@ struct BookEmptyStateLine: View {
         }
         .allowsHitTesting(dead)
         .bookStateConfirms(structure.stateDoors)
+        #if DEBUG
+        // The oracle holds a line only while it is on screen.
+        .onDisappear { BookEmptyStateProbe.release(key) }
+        #endif
     }
 
     private var line: String { BookEmptyStateCopy.line(for: structure.reading, standing: structure.standing) }
@@ -142,6 +146,10 @@ enum BookEmptyStateProbe {
 
     static func record(_ key: String, whole: CGFloat) {
         drawn[key, default: Drawn()].whole = whole
+    }
+
+    static func release(_ key: String) {
+        drawn[key] = nil
     }
 }
 #endif
