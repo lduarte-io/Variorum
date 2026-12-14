@@ -46,12 +46,22 @@ enum MCPBookFacts {
             facts["shelf_id"] = shelf.id
             facts["shelf"] = shelf.name
         }
-        // Whether new matches arrive now: a readable rule on a live book
-        // that is neither finished nor archived (`IntakeDecision.intakeRuns`'s
-        // own facts, read the way the ops read them).
-        facts["collecting"] = stored != .none && stored != .malformed && !reading.locked
-            && reading.archivedAt == nil
+        facts["collecting"] = try collecting(db, stored, reading)
         return facts
+    }
+
+    /// **Whether new matches arrive now** (VX-1295): a readable rule on a
+    /// live book that is neither finished nor archived
+    /// (`IntakeDecision.intakeRuns`' own facts, read the way the ops read
+    /// them) AND that an applying act can still bring a note in by
+    /// (`RuleGrammar.collects` — the rule read through its fold classes, a
+    /// term dead where `Queries.resolveTag` finds no live root). ∝ the rule's
+    /// tag ids and their chains.
+    static func collecting(_ db: Database, _ stored: RuleGrammar.ReadResult, _ reading: Reading) throws -> Bool {
+        guard case .rule(let term) = stored, !reading.locked, reading.archivedAt == nil else { return false }
+        let roots = try Queries.liveRootIDs(db, ids: RuleGrammar.tagIDs(of: term))
+        let live = Set(roots.values)
+        return RuleGrammar.collects(RuleGrammar.mapTagIDs(term) { roots[$0] ?? $0 }, isDead: { !live.contains($0) })
     }
 
     /// **A gathering's LANES as the wire reads them** (VX-1079): every lane in lane order (empty ones too — a lane is
