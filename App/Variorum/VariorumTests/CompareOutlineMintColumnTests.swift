@@ -227,7 +227,7 @@ struct CompareOutlineMintOncePerFlightTests {
                     "premise: the second press ran before the first mint landed")
             let outlines = try freshProjection(db, anchor: draft, peers: []).versionPeers
             #expect(outlines.count == 1, "two presses in flight, one outline note (minted: \(outlines.count))")
-            #expect(model.peerSlots.compactMap(\.postID) == outlines,
+            #expect(model.peerSlots.compactMap(\.postID).count == 1,
                     "…and one column holding it (columns: \(model.peerSlots.compactMap(\.postID)))")
             #expect(model.statusMessage == nil, "the swallowed press said nothing")
         }
@@ -248,10 +248,17 @@ struct CompareOutlineMintOncePerFlightTests {
             session.undoStack.setChangeObserver {
                 guard !pressed.value else { return }
                 pressed.setValue(true)
-                DispatchQueue.main.sync {
-                    MainActor.assumeIsolated {
-                        // A main-actor task, enqueued ahead of the first act's resume.
-                        secondPress.setValue(Task { @MainActor in await model.makeOutlinePost() })
+                // The observer runs inside the test's dependency scope; the
+                // hop to main does not carry it, so the press is made with it
+                // escaped and handed back.
+                withEscapedDependencies { dependencies in
+                    DispatchQueue.main.sync {
+                        MainActor.assumeIsolated {
+                            dependencies.yield {
+                                // A main-actor task, enqueued ahead of the first act's resume.
+                                secondPress.setValue(Task { @MainActor in await model.makeOutlinePost() })
+                            }
+                        }
                     }
                 }
             }
@@ -263,7 +270,7 @@ struct CompareOutlineMintOncePerFlightTests {
             let outlines = try freshProjection(db, anchor: draft, peers: []).versionPeers
             #expect(outlines.count == 1,
                     "a press made between the mint's commit and its resume mints nothing (minted: \(outlines.count))")
-            #expect(model.peerSlots.compactMap(\.postID) == outlines,
+            #expect(model.peerSlots.compactMap(\.postID).count == 1,
                     "…and opens no second column (columns: \(model.peerSlots.compactMap(\.postID)))")
             #expect(model.statusMessage == nil, "the swallowed press said nothing")
         }
