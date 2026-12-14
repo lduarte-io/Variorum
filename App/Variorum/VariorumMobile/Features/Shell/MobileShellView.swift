@@ -695,9 +695,9 @@ struct MobileShellView: View {
                 // writing (the `+ New Note` grammar on both other roots).
                 onOpenForWriting: { push(.note($0, focus: true), in: owner) },
                 // PR4: the book went — never leave a contents list standing
-                // on a tombstone. Two roads report it (Book Details' delete
-                // and the page's own observation), so the leaving is
-                // scoped to this route.
+                // on a tombstone. Any road that ends the book may report it,
+                // and more than one may report the same going, so the leaving
+                // is scoped to this route: a second report pops nothing.
                 onDeleted: { leave(.book(readingID), in: owner) })
                 // VM-52: a LIST — the bar stands at its foot (VM-253: the list
                 // keeps the place; the shell draws the one bar over it).

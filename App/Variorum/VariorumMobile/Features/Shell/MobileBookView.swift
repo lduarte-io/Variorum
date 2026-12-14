@@ -61,9 +61,9 @@ struct MobileBookView: View {
     let onOpenForWriting: ((String) -> Void)?
     /// The book went (round 2 batch 4 — PR4): pop this screen, because a
     /// contents list of a tombstoned book is exactly what the delete door
-    /// must not leave behind. Called by Book Details' own delete and by the
-    /// page's model when the book it had shown is gone by any other road
-    /// (P-1323-L3-1). nil in harness/preview use.
+    /// must not leave behind. Called by every Book Details door that ends the
+    /// book's place here, and by the page's model when the book it had shown
+    /// is gone by any road (P-1323-L3-1). nil in harness/preview use.
     let onDeleted: (() -> Void)?
 
     init(
