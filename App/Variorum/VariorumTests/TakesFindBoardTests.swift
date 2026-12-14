@@ -1152,8 +1152,53 @@ struct TakesFindBoardTests {
 
     /// U.S.-layout key codes for the letters these pins type.
     nonisolated private static let letterCodes: [Character: UInt16] = [
-        "a": 0, "b": 11, "e": 14, "h": 4, "l": 37, "m": 46, "n": 45, "o": 31, "r": 15,
-        "t": 17, "x": 7]
+        "a": 0, "b": 11, "e": 14, "h": 4, "l": 37, "m": 46, "n": 45, "o": 31, "p": 35, "r": 15,
+        "s": 1, "t": 17, "x": 7]
+
+    /// One key's down and up — ⏎ (36), Esc (53) — each with the flags it
+    /// carried (⇧ can be let go before the key comes up).
+    private func key(
+        _ characters: String, code: UInt16, _ window: NSWindow,
+        down: NSEvent.ModifierFlags = [], up: NSEvent.ModifierFlags = []
+    ) throws -> [NSEvent] {
+        try [(NSEvent.EventType.keyDown, down), (NSEvent.EventType.keyUp, up)].map { pair in
+            try #require(NSEvent.keyEvent(
+                with: pair.0, location: .zero, modifierFlags: pair.1,
+                timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: window.windowNumber,
+                context: nil, characters: characters, charactersIgnoringModifiers: characters,
+                isARepeat: false, keyCode: code))
+        }
+    }
+
+    /// The hold's bound, in seconds.
+    private static var holdBoundSeconds: Double {
+        let parts = TakesFindKeyHold.bound.components
+        return Double(parts.seconds) + Double(parts.attoseconds) / 1e18
+    }
+
+    /// The main thread busy for `seconds`: no run loop, no update, no
+    /// main-queue turn.
+    private func stallTheMainThread(_ seconds: TimeInterval) {
+        Thread.sleep(forTimeInterval: seconds)
+    }
+
+    /// Block 1's take live and holding the keyboard on a mounted board, its
+    /// caret at its start — the staging the hold's chord and paste pins use.
+    private func mountWithBlockOneLive(
+        _ session: AppSession, _ fixture: Fixture, _ db: AppDatabase,
+        _ mount: @MainActor (TakesViewModel) async -> (NSWindow, NSHostingView<TakesBoardView>)
+    ) async throws -> (TakesViewModel, NSWindow, NSHostingView<TakesBoardView>, PaneTextView) {
+        let first = fixture.blocks[0]
+        let model = try await landingModel(session: session, fixture: fixture, db: db)
+        let (window, hosting) = await mount(model)
+        let live = await settle(window, hosting, within: Self.eventBound) {
+            self.pane(first.variant, in: hosting).map { $0.isEditable && window.firstResponder === $0 } ?? false
+        }
+        try #require(live, "premise: block 1's take is live and holds the keyboard")
+        let take = try #require(pane(first.variant, in: hosting))
+        take.setSelectedRange(NSRange(location: 0, length: 0))
+        return (model, window, hosting, take)
+    }
 
     /// Each letter's key-down and key-up, as the window receives them.
     private func keyStrokes(_ text: String, _ window: NSWindow) throws -> [NSEvent] {
@@ -1581,16 +1626,23 @@ struct TakesFindBoardTests {
     /// take. In an inactive host the menu's Paste has no key window to act
     /// in, so where no paste reached the field there the hold's own facts are
     /// asserted (it kept the ⌘V and handed it over). The general pasteboard is
-    /// restored after (`PlainPasteDoorTests`' precedent).
+    /// restored after, whole: every item with every type it carried, so an
+    /// image or a file on it comes back as it was.
     @Test func aCommandVInsideTheHoldPastesIntoTheFindNeverTheTake() async throws {
         let word = "meadow"
         let pasteboard = NSPasteboard.general
-        let saved = pasteboard.string(forType: .string)
+        let saved: [NSPasteboardItem] = (pasteboard.pasteboardItems ?? []).map { item in
+            let copy = NSPasteboardItem()
+            for type in item.types {
+                if let data = item.data(forType: type) { copy.setData(data, forType: type) }
+            }
+            return copy
+        }
         pasteboard.clearContents()
         pasteboard.setString(word, forType: .string)
         defer {
             pasteboard.clearContents()
-            if let saved { pasteboard.setString(saved, forType: .string) }
+            if !saved.isEmpty { pasteboard.writeObjects(saved) }
         }
         try await withSession(blocks: 12) { session, fixture, db, mount in
             let router = session.commandRouter
@@ -1685,6 +1737,266 @@ struct TakesFindBoardTests {
             #expect(closed, "the bar closed")
             #if DEBUG
             #expect(TakesFindKeyHold.monitorsInstalled == 0, "no key monitor after the bar closes")
+            #endif
+        }
+    }
+
+    // MARK: - The kept keys, sent to the field: ⏎, ⇧⏎ and Esc act on what she typed
+
+    /// **A kept ⏎ steps the words typed before it, never the remembered
+    /// query.** The session remembers "lantern" (no match on this note);
+    /// block 1's take live, its caret at its start; ⌘F, then "prose" and ⏎
+    /// right behind it — all kept. When the field takes the keyboard the kept
+    /// keys are sent to it in one burst, so the ⏎ reaches the bar's submit
+    /// before any update of the bar has made the field's words the query.
+    /// The ⏎ steps "prose": the query is "prose" and the step landed on its
+    /// first match. A submit that steps the query as it stood steps
+    /// "lantern" — nothing — and "prose" arrives after it, with no step.
+    @Test func aKeptReturnStepsTheWordsTypedBeforeItNeverTheRememberedQuery() async throws {
+        try await withSession(blocks: 12) { session, fixture, db, mount in
+            let router = session.commandRouter
+            let token = enterOn(fixture.blocks[0], router, fixture.postID)
+            defer {
+                router.unregisterDetail(token)
+                router.forgetCurrentBlock(for: fixture.postID)
+            }
+            session.editorRouter.takesFind = TakesFindMemory(query: "lantern")
+            let (model, window, hosting, take) = try await mountWithBlockOneLive(session, fixture, db, mount)
+            let textBefore = take.string
+            let blocks = fixture.blocks
+            let trail = ResponderTrail(window) { self.keyboardHolder($0, in: window, hosting: hosting, blocks: blocks) }
+            defer { trail.stop() }
+            #expect(model.find.query == "lantern", "premise: the session remembers a query")
+            #expect(router.dispatch(.find(.show)), "the board handles ⌘F")
+            let holdingAtTheKeys = model.find.keyHold.isHolding
+            post(try keyStrokes("prose", window) + key("\r", code: 36, window))
+            dispatchQueuedKeys()
+            _ = await settle(window, hosting, within: Self.eventBound) {
+                !model.find.keyHold.isHolding && model.find.query == "prose"
+            }
+            await settle(window, hosting, until: { false }, maxTurns: 4)
+            let hold = model.find.keyHold
+            let facts = holdFacts(model, window, hosting, blocks, moves: trail.moves)
+                + "; the current match \(String(describing: model.find.current)) of \(model.find.matches.count)"
+            #expect(holdingAtTheKeys, "premise: ⌘F armed the hold — \(facts)")
+            #expect(take.string == textBefore, "her take never saw a key — \(facts)")
+            if model.find.query != "lantern" || NSApp.isActive {
+                #expect(model.find.query == "prose", "every letter reached the find field — \(facts)")
+                #expect(model.find.matches.count == blocks.count,
+                        "premise: every block's take holds one \"prose\" — \(facts)")
+                #expect(model.find.current == 0, """
+                    the kept ⏎ stepped "prose" — onto its first match, from her caret at block 1's start — \(facts)
+                    """)
+            } else {
+                // An inactive host where no key reached the field's text: the
+                // field's words prove nothing here; the hold's facts do.
+                #expect(hold.keysKept == 6 && hold.keysHandedToTheField == hold.keysKept, """
+                    the hold kept the letters and the ⏎ and handed them to the field (an inactive host; no key \
+                    reached the field's text) — \(facts)
+                    """)
+            }
+            #expect(!hold.isHolding, "the hold ended — \(facts)")
+            #if DEBUG
+            #expect(TakesFindKeyHold.monitorsInstalled == 0, "no key monitor outlives the hold")
+            #endif
+        }
+    }
+
+    /// **A kept ⇧⏎ steps back.** The session remembers "prose" (one match in
+    /// every block's take); block 1's take live, its caret at its start; ⌘F,
+    /// then ⇧⏎ right behind it — kept — with ⇧ let go before ⏎ comes up, so
+    /// the last event the app took from its queue carries no ⇧. When the field
+    /// takes the keyboard the kept ⇧⏎ is sent to it: the step goes BACK from
+    /// her caret, wrapping onto the note's last match. A key sent again is
+    /// never `NSApp.currentEvent` (the probe
+    /// `notes/plans/vx-1170/probes/currentevent-probe.swift.txt`), so a submit
+    /// that reads ⇧ off the current event reads the last event taken from the
+    /// queue — no ⇧ — and steps forward onto the first match.
+    @Test func aKeptShiftReturnStepsBack() async throws {
+        try await withSession(blocks: 12) { session, fixture, db, mount in
+            let router = session.commandRouter
+            let token = enterOn(fixture.blocks[0], router, fixture.postID)
+            defer {
+                router.unregisterDetail(token)
+                router.forgetCurrentBlock(for: fixture.postID)
+            }
+            session.editorRouter.takesFind = TakesFindMemory(query: "prose")
+            let (model, window, hosting, take) = try await mountWithBlockOneLive(session, fixture, db, mount)
+            let textBefore = take.string
+            let blocks = fixture.blocks
+            let trail = ResponderTrail(window) { self.keyboardHolder($0, in: window, hosting: hosting, blocks: blocks) }
+            defer { trail.stop() }
+            #expect(model.find.query == "prose", "premise: the session remembers a query")
+            #expect(router.dispatch(.find(.show)), "the board handles ⌘F")
+            let holdingAtTheKey = model.find.keyHold.isHolding
+            post(try key("\r", code: 36, window, down: .shift, up: []))
+            dispatchQueuedKeys()
+            _ = await settle(window, hosting, within: Self.eventBound) {
+                !model.find.keyHold.isHolding && model.find.current != nil
+            }
+            await settle(window, hosting, until: { false }, maxTurns: 4)
+            let hold = model.find.keyHold
+            let facts = holdFacts(model, window, hosting, blocks, moves: trail.moves)
+                + "; the current match \(String(describing: model.find.current)) of \(model.find.matches.count)"
+            #expect(holdingAtTheKey, "premise: ⌘F armed the hold — \(facts)")
+            #expect(take.string == textBefore, "her take never saw a key — \(facts)")
+            #expect(model.find.matches.count == blocks.count, "premise: every block's take holds one \"prose\" — \(facts)")
+            if model.find.current != nil || NSApp.isActive {
+                #expect(model.find.current == model.find.matches.count - 1, """
+                    the kept ⇧⏎ stepped back from her caret at block 1's start, onto the note's last match — \(facts)
+                    """)
+            } else {
+                // An inactive host where the ⇧⏎ never reached the field: the
+                // hold's facts are what this host can show.
+                #expect(hold.keysKept == 1 && hold.keysHandedToTheField == 1, """
+                    the hold kept the ⇧⏎ and handed it to the field (an inactive host; it never reached the \
+                    field) — \(facts)
+                    """)
+            }
+            #expect(!hold.isHolding, "the hold ended — \(facts)")
+            #if DEBUG
+            #expect(TakesFindKeyHold.monitorsInstalled == 0, "no key monitor outlives the hold")
+            #endif
+        }
+    }
+
+    /// **Letters kept behind a kept Esc land in the find query, never in the
+    /// closing bar.** Block 1's take live; ⌘F, then "x", Esc, "m" and "e"
+    /// right behind it — all kept. The field takes the keyboard and the kept
+    /// keys are sent to it: "x" is typed and Esc closes the bar. From there the
+    /// field no longer holds the keyboard, so "m" and "e" must not be sent into
+    /// the closing bar's field, where they would go with it: they land in the
+    /// find query by P-1170-6's default — typed as the field types on taking
+    /// the keyboard, its words selected, so they replace the "x" it held at
+    /// Esc. (Where keys typed after her own Esc belong — the query, or the take
+    /// she went back to — is P-1170-6's open sub-edge; this pin holds the
+    /// default.) Sent into the closing bar, the two letters are gone — or, if
+    /// the bar's last update still carries its field's words, they arrive
+    /// behind the "x": either way not "me".
+    @Test func lettersKeptBehindAKeptEscLandInTheQueryNeverInTheClosingBar() async throws {
+        try await withSession(blocks: 12) { session, fixture, db, mount in
+            let router = session.commandRouter
+            let token = enterOn(fixture.blocks[0], router, fixture.postID)
+            defer {
+                router.unregisterDetail(token)
+                router.forgetCurrentBlock(for: fixture.postID)
+            }
+            let (model, window, hosting, take) = try await mountWithBlockOneLive(session, fixture, db, mount)
+            let textBefore = take.string
+            let blocks = fixture.blocks
+            let trail = ResponderTrail(window) { self.keyboardHolder($0, in: window, hosting: hosting, blocks: blocks) }
+            defer { trail.stop() }
+            #expect(model.find.query.isEmpty, "premise: no remembered query")
+            #expect(router.dispatch(.find(.show)), "the board handles ⌘F")
+            let holdingAtTheKeys = model.find.keyHold.isHolding
+            post(try keyStrokes("x", window) + key("\u{1B}", code: 53, window) + keyStrokes("me", window))
+            dispatchQueuedKeys()
+            _ = await settle(window, hosting, within: Self.eventBound) {
+                !model.find.keyHold.isHolding && self.findField(in: hosting) == nil
+            }
+            // The closing bar's last updates, whatever they carry, run before
+            // the query is read.
+            await settle(window, hosting, until: { false }, maxTurns: 6)
+            let hold = model.find.keyHold
+            let facts = holdFacts(model, window, hosting, blocks, moves: trail.moves)
+                + "; the bar presented \(model.find.isPresented)"
+            #expect(holdingAtTheKeys, "premise: ⌘F armed the hold — \(facts)")
+            #expect(take.string == textBefore, "her take never saw a key — \(facts)")
+            if !model.find.isPresented || NSApp.isActive {
+                #expect(!model.find.isPresented, "the kept Esc closed the bar — \(facts)")
+                #expect(hold.keysHandedToTheField == 2 && hold.keysLandedInTheQuery == 2, """
+                    the field got "x" and Esc; the two letters after Esc went to the query, never to the \
+                    closing bar's field — \(facts)
+                    """)
+                #expect(model.find.query.hasSuffix("me"),
+                        "not a letter typed after Esc vanished: \"m\" and \"e\" are in the query — \(facts)")
+                #expect(model.find.query == "me", """
+                    they landed by P-1170-6's default, replacing the words the field held at Esc — \(facts)
+                    """)
+            } else {
+                // An inactive host where Esc never reached the field: the hold's
+                // facts are what this host can show.
+                #expect(hold.keysKept == 4 && hold.keysHandedToTheField + hold.keysLandedInTheQuery == 4, """
+                    the hold kept the four keys and gave every one to the field or the query (an inactive host; \
+                    Esc never reached the field) — \(facts)
+                    """)
+            }
+            #expect(!hold.isHolding, "the hold ended — \(facts)")
+            #if DEBUG
+            #expect(TakesFindKeyHold.monitorsInstalled == 0, "no key monitor outlives the hold")
+            #endif
+        }
+    }
+
+    /// **A main thread stalled past the hold's bound loses no letter.** Block
+    /// 1's take live; ⌘F and "ro" right behind it — kept; then the main thread
+    /// stalls past the bound before any update has put the bar on the board.
+    /// When it runs again the bound's turn comes first: the bar is up (⌘F
+    /// presented it), no click came, and the field's request has not been
+    /// carried out (the keyboard is where it was at ⌘F) — so the hold holds
+    /// on for the update that carries it out, and the field's report hands
+    /// "ro" over. She types "se" once the field holds the keyboard: the query
+    /// is "rose". Landing "ro" in the query at the bound instead puts it in
+    /// the field as the bar appears, the field selects its words on taking
+    /// the keyboard, and her "se" replaces them: "se".
+    @Test func aStallPastTheBoundBeforeTheBarAppearsLosesNoLetter() async throws {
+        try await withSession(blocks: 12) { session, fixture, db, mount in
+            let router = session.commandRouter
+            let token = enterOn(fixture.blocks[0], router, fixture.postID)
+            defer {
+                router.unregisterDetail(token)
+                router.forgetCurrentBlock(for: fixture.postID)
+            }
+            let (model, window, hosting, take) = try await mountWithBlockOneLive(session, fixture, db, mount)
+            let textBefore = take.string
+            let blocks = fixture.blocks
+            let trail = ResponderTrail(window) { self.keyboardHolder($0, in: window, hosting: hosting, blocks: blocks) }
+            defer { trail.stop() }
+            #expect(model.find.query.isEmpty, "premise: no remembered query")
+            let armedAt = Date()
+            #expect(router.dispatch(.find(.show)), "the board handles ⌘F")
+            let holdingAtTheKeys = model.find.keyHold.isHolding
+            post(try keyStrokes("ro", window))
+            dispatchQueuedKeys()
+            stallTheMainThread(Self.holdBoundSeconds + 0.3)
+            let stalledPastTheBound = Date().timeIntervalSince(armedAt) > Self.holdBoundSeconds
+            // The bound's turn, queued during the stall, runs before any update.
+            var yields = 0
+            while model.find.keyHold.boundsRanOut == 0, yields < 50 {
+                await Task.yield()
+                yields += 1
+            }
+            let boundRanBeforeTheBar = model.find.keyHold.boundsRanOut > 0 && findField(in: hosting) == nil
+            let landedAtTheBound = model.find.keyHold.keysLandedInTheQuery
+            _ = await settle(window, hosting, within: Self.eventBound) {
+                self.fieldHolds(model, window, hosting, blocks) && !model.find.keyHold.isHolding
+            }
+            try await typeAtHerPace("se", window, hosting)
+            _ = await settle(window, hosting, within: Self.eventBound) { model.find.query == "rose" }
+            let hold = model.find.keyHold
+            let facts = holdFacts(model, window, hosting, blocks, moves: trail.moves)
+                + "; at the bound \(landedAtTheBound) landed in the query; bounds run out \(hold.boundsRanOut)"
+            #expect(holdingAtTheKeys, "premise: ⌘F armed the hold — \(facts)")
+            #expect(stalledPastTheBound, "premise: the stall outlasted the hold's bound")
+            #expect(boundRanBeforeTheBar, """
+                premise: the bound's turn came before the update that puts the bar on the board \
+                (\(yields) yields) — \(facts)
+                """)
+            #expect(take.string == textBefore, "her take never saw a key — \(facts)")
+            if !model.find.query.isEmpty || NSApp.isActive {
+                #expect(model.find.query == "rose", "every letter is in the query, in order — \(facts)")
+            } else {
+                // An inactive host where no key reached the field's text: the
+                // hold's facts — it held on past the bound and handed "ro" to
+                // the field — are what this host can show.
+                #expect(landedAtTheBound == 0 && hold.keysHandedToTheField == 2, """
+                    the hold held on past the bound and handed "ro" to the field (an inactive host; no key \
+                    reached the field's text) — \(facts)
+                    """)
+            }
+            #expect(!hold.isHolding, "the hold ended — \(facts)")
+            #if DEBUG
+            #expect(TakesFindKeyHold.monitorsInstalled == 0, "no key monitor outlives the hold")
             #endif
         }
     }

@@ -96,6 +96,37 @@ struct TakesFindKeyHoldTests {
         let acute = Stroke(characters: "", keyCode: 14, modifiers: .option)
         #expect(Rule.typed([acute, paste], layout: try usLayout()) == [.text("´"), .text("meadow")],
                 "an accent still waiting lands before the paste")
+        // The paste is the hold's decision when it kept the key, carried with
+        // it: on a layout whose ⌘ changes the key's spelling (Dvorak–QWERTY ⌘,
+        // where the key that types "v" types "." with ⌘ down) the key kept as
+        // ⌘V carries "." — and still pastes.
+        let keptAsPaste = Stroke(characters: ".", keyCode: 47, modifiers: .command, pasted: "meadow", isPaste: true)
+        #expect(Rule.typed([keptAsPaste], layout: nil) == [.text("meadow")],
+                "a key the hold kept as ⌘V pastes, whatever characters it carries")
+    }
+
+    /// **The paste decision rides the kept key.** On a layout whose ⌘ changes
+    /// the key's spelling (Dvorak–QWERTY ⌘: the key that types "v" types "."
+    /// with ⌘ down), the hold keeps the key as ⌘V by its characters ignoring
+    /// modifiers — and where it lands off the field it lands the pasteboard's
+    /// words, never the "." its characters carry.
+    @Test func aKeyKeptAsCommandVLandsThePasteboardsWordsWhateverItsCharacters() throws {
+        let rig = Rig()
+        defer { rig.close() }
+        rig.hold.pasteboardText = { "meadow" }
+        rig.hold.arm()
+        let paste = try #require(NSEvent.keyEvent(
+            with: .keyDown, location: .zero, modifierFlags: .command,
+            timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: rig.window.windowNumber,
+            context: nil, characters: ".", charactersIgnoringModifiers: "v", isARepeat: false, keyCode: 47))
+        type([paste])
+        #expect(rig.hold.keysKept == 1, "the key was kept as ⌘V (\(rig.hold.keysKept))")
+        rig.hold.end()
+        #expect(rig.landed == [[.text("meadow")]], "the pasteboard's words landed, not the key's characters — \(rig.landed)")
+        #expect(rig.take.string == Rig.takeText, "the take never got the key")
+        #if DEBUG
+        #expect(TakesFindKeyHold.monitorsInstalled == 0)
+        #endif
     }
 
     /// A kept key is text, a delete, or neither — read off the characters the
@@ -170,6 +201,21 @@ struct TakesFindKeyHoldTests {
         #expect(Rule.typed([v, back], layout: us) == [.text("v"), .deleteBackward])
         #expect(Rule.typed([v, acute, e], layout: nil) == [.text("v"), .other, .text("e")],
                 "with no layout table the keys land as their own characters")
+
+        // An accent then a key it does not compose with: the layout produces
+        // the accent and then the key's own output (⌥e then ⏎ is "´\r" — the
+        // probe `notes/plans/vx-1170/probes/r3f-deadkeys-probe.swift.txt`).
+        // The accent lands as text; the key does what it does alone.
+        let ret = Stroke(characters: "\r", keyCode: 36, modifiers: [])
+        let forwardDelete = Stroke(characters: "\u{F728}", keyCode: 117, modifiers: [])
+        let x = Stroke(characters: "x", keyCode: 7, modifiers: [])
+        #expect(Rule.typed([acute, ret], layout: us) == [.text("´"), .other], "an accent then ⏎: the accent lands, ⏎ does nothing")
+        #expect(Rule.typed([acute, forwardDelete], layout: us) == [.text("´"), .deleteForward], "an accent then ⌦")
+        #expect(Rule.typed([acute, x], layout: us) == [.text("´"), .text("x")], "an accent then a key it does not compose with")
+        // Two dead keys in a row: the second ends the first, which lands, and
+        // waits in its turn.
+        #expect(Rule.typed([acute, umlaut, a], layout: us) == [.text("´"), .text("ä")], "⌥e ⌥u a")
+        #expect(Rule.typed([acute, umlaut], layout: us) == [.text("´"), .text("¨")], "two accents with nothing after: both land")
     }
 
     // MARK: - The door, on a bare window
@@ -443,6 +489,67 @@ struct TakesFindKeyHoldTests {
         center.post(name: NSWindow.didResignKeyNotification, object: rig.window)
         #expect(rig.landed.last == [.text("e")], "the window losing the keyboard landed the kept key — \(rig.landed)")
         #expect(!rig.hold.isHolding)
+        #if DEBUG
+        #expect(TakesFindKeyHold.monitorsInstalled == 0)
+        #endif
+    }
+
+    // MARK: - The board's window reader
+
+    /// **The board's window reader is never a click target.** It stands
+    /// behind the whole board (a background the board's size), so a click
+    /// inside it must pass through to whatever the board draws there.
+    @Test func theWindowReaderIsNeverAClickTarget() {
+        let reader = TakesFindKeyHold.WindowReader.ReaderView(frame: NSRect(x: 0, y: 0, width: 300, height: 200))
+        #expect(reader.hitTest(NSPoint(x: 150, y: 100)) == nil, "a click inside the reader passes through it")
+    }
+
+    /// **The board leaving its window lands the kept keys on the next turn,
+    /// not inside the move.** SwiftUI moves the board's reader out of its
+    /// window inside the view update that unmounts the board; the kept keys'
+    /// landing writes the find's query, so it waits for the next main-queue
+    /// turn — and the keys still land.
+    @Test func theBoardLeavingItsWindowLandsTheKeptKeysOnTheNextTurn() async throws {
+        let rig = Rig()
+        defer { rig.close() }
+        let reader = TakesFindKeyHold.WindowReader.ReaderView(frame: .zero)
+        reader.hold = rig.hold
+        let content = try #require(rig.window.contentView)
+        content.addSubview(reader)
+        #expect(rig.hold.window === rig.window, "premise: the reader told the hold its window")
+        rig.hold.arm()
+        type(try keys("ab", rig.window))
+        reader.removeFromSuperview()
+        let landedInsideTheMove = rig.landed
+        await turns(0.1)
+        #expect(landedInsideTheMove.isEmpty, "nothing landed inside the move out of the window — \(landedInsideTheMove)")
+        #expect(rig.landed == [[.text("a"), .text("b")]], "the kept keys landed on the next turn — \(rig.landed)")
+        #expect(!rig.hold.isHolding, "the board leaving ended the hold")
+        #if DEBUG
+        #expect(TakesFindKeyHold.monitorsInstalled == 0)
+        #endif
+    }
+
+    /// **A board back in its window before that turn keeps the hold.** SwiftUI
+    /// can move a view out of its window and back within one layout pass
+    /// (TEXTKIT2_NOTES §3, the detached first responder); the board did not
+    /// leave, so the hold holds on and nothing lands.
+    @Test func aBoardBackInItsWindowBeforeTheTurnKeepsTheHold() async throws {
+        let rig = Rig()
+        defer { rig.close() }
+        let reader = TakesFindKeyHold.WindowReader.ReaderView(frame: .zero)
+        reader.hold = rig.hold
+        let content = try #require(rig.window.contentView)
+        content.addSubview(reader)
+        rig.hold.arm()
+        type(try keys("ab", rig.window))
+        reader.removeFromSuperview()
+        content.addSubview(reader)
+        await turns(0.1)
+        #expect(rig.hold.isHolding, "the board came back before the turn: the hold still holds")
+        #expect(rig.landed.isEmpty, "nothing landed — \(rig.landed)")
+        rig.hold.end()
+        #expect(rig.landed == [[.text("a"), .text("b")]], "every kept key was still there — \(rig.landed)")
         #if DEBUG
         #expect(TakesFindKeyHold.monitorsInstalled == 0)
         #endif

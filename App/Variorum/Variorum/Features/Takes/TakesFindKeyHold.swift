@@ -52,6 +52,8 @@ nonisolated enum TakesFindKeyHoldRule {
         var keyCode: UInt16
         var modifiers: NSEvent.ModifierFlags
         var pasted: String? = nil
+        /// Whether the hold kept this key as ⌘V.
+        var isPaste = false
     }
 
     static let deleteBackwardKeyCode: UInt16 = 51
@@ -250,6 +252,8 @@ final class TakesFindKeyHold {
     private(set) var keysKept = 0
     private(set) var keysHandedToTheField = 0
     private(set) var keysLandedInTheQuery = 0
+    /// How often the bound ran out while the hold held.
+    private(set) var boundsRanOut = 0
 
     private var monitor: Any?
     private var watchers: [NSObjectProtocol] = []
@@ -354,6 +358,7 @@ final class TakesFindKeyHold {
 
     private func boundRanOut() {
         guard isHolding else { return }
+        boundsRanOut += 1
         handToTheField()
         end()
     }
