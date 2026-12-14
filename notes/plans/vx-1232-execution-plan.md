@@ -666,6 +666,22 @@ Phase B's fix list on this run's ground firms up to suspects 2, 3, 4, 5 (both ha
 
 The payload halves already routed (E2, E3): Write's editor accepts any plain-text drag; the grips' payloads are plain text.
 
+### BATCH 4 — LEGS H AND I, READ (2026-12-14 ~05:00; the walks 21:18–21:44; stills `batch4-c/H*`,`I*`; the Bookcase, Pool, Snippets and Canvas — nobody's in-flight surfaces, WRITTEN DOWN only; tickets at the close as ruled)
+
+| Row | What the stills and the driver's record show | Verdict |
+|---|---|---|
+| H1 (a book onto a shelf chip) | The drop ACTS (the book files into the shelf) and NOTHING lights on the chip during the hold. | Acts unlit — the Bookcase ticket. |
+| H5 (a chip reorder) | No insertion line or lit gap between chips; the drop still reorders. (And the board scrolled when the chip passed under the strip — stills kept, a question for her, not a fault.) | No landing line — the Bookcase ticket; the scroll to HER BUNDLE. |
+| H6 (the ⋯ shelf popover) | At most a faint outline on the hovered row; the act per the driver's record. | Rides the Bookcase ticket (one surface). |
+| H7 take 1 (a Finder file on a BOOK ROW) | The row ACCEPTED the file and refused with the RAW string on a face: 'The operation was refused: containerNotFound(id: "b4 import line\n")' — the file's first line used as a container id. | The Bookcase ticket's worst line; also live evidence for VX-1196's app-wide remainder. |
+| H7b (the file on BARE board) | The board's outline lit while held; 'Imported "b4-import" to the Pool · ⌥⌘Z undoes'; undo spoke. | GOOD — the import door proper. |
+| H7's sidebar half | A FILE over the sidebar: nothing lit, nothing acted (the release moved the file inside Finder). | Consistent (no light, no act) — no finding. |
+| I1 (a Pool row to the sidebar) | Nothing lights during the hold (the acceptance class is VX-1336/VX-1337's). | Noted on VX-1337. |
+| I3/I3b (a file on Snippets' dashed zone) | The zone took the drop and did NOTHING — no scrap, no receipt, no refusal — in both scope choices. | **A silent dead door** — the Snippets ticket (a door that did nothing must speak a refusal; AppSpec §12's status-seam rule). |
+| I4 (a bank card onto the Canvas board) | The card's own ghost rides the pointer — for free placement the ghost IS the landing. | GOOD. |
+| I5 (unplacing: a placed card back to the bank) | NO card image anywhere during the hold — the drag carries nothing visible, no target lights; the drop still unplaces. | **The drag draws nothing** — the Canvas ticket (Debug-only surface, Low). |
+| I2, I6, I7 (the scrap re-group, the bank toggle, the four seams) | Act and restore as their rows say; no false light read from the stills. | GOOD. |
+
 ### THE LOOKS FOR BATCHES 3 AND 4 — the drivers' brief (A-1232-9; one fresh session per assignment, because a look of half an hour fills a driver's context)
 
 **You drive and record; you judge nothing.** Required reading for every driver: CLAUDE.md and its loaded canon · this plan: ENVIRONMENT TRAPS, THE LOOK (every rule binds), "BATCH 2 — THE LOOK, READ" (what a capture must be able to show; and the traced fact that an automated press with no pointer movement over the source begins no drag — EVERY drag gesture starts with a hover move: off the source and back onto its centre in a few steps over about 0.4 s) and this brief · the walk rows of your assignment, in the record it names · `notes/plans/vx-1232/batch-2-look.md` (the previous driver's report: the recorder line, the helpers, the guarded drag script, the ⌘K voice switch, the quit by pid that worked on this Mac) · `Tools/WalkKit/README.md` (the sections THE LOOK names). You change no tracked file except your own report; you build nothing; you run no test.
