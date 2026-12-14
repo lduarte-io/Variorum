@@ -141,17 +141,50 @@ nonisolated enum TakesFindKeyHoldRule {
                     waitingDeadKey = nil
                     continue
                 }
+                let accentWaiting = waitingDeadKey != nil
                 if let produced = translate(stroke, layout: layout, deadState: &deadState, deadKeys: true) {
                     // TK(macOS 27.0.1; pin: TakesFindKeyHoldTests.aDeadKeyComposesWithTheKeyAfterItOffTheField)
                     // `UCKeyTranslate` leaves the dead-key state non-zero after it
                     // completes a composition (65536 on the U.S. layout), so an
                     // accent is waiting only while the last translation produced
-                    // nothing; one that produced characters clears it.
+                    // nothing; one that produced characters clears it. A key that
+                    // does not compose with the waiting accent produces the accent
+                    // followed by its own output (⌥e then ⏎ is "´\r"), and another
+                    // dead key produces the first accent alone and waits in its
+                    // turn (⌥e then ⌥u is "´", ⌥u waiting) — the probe
+                    // `notes/plans/vx-1170/probes/r3f-deadkeys-probe.swift.txt`.
                     if produced.isEmpty {
                         waitingDeadKey = stroke
+                        continue
+                    }
+                    deadState = 0
+                    waitingDeadKey = nil
+                    guard accentWaiting else {
+                        out.append(typed(characters: produced, keyCode: stroke.keyCode))
+                        continue
+                    }
+                    if stroke.characters.isEmpty {
+                        // Another dead key: what it produced is the accent it
+                        // ended; translated from rest, it may wait in its turn.
+                        out.append(typed(characters: produced, keyCode: stroke.keyCode))
+                        var fresh: UInt32 = 0
+                        if let own = translate(stroke, layout: layout, deadState: &fresh, deadKeys: true) {
+                            if own.isEmpty {
+                                deadState = fresh
+                                waitingDeadKey = stroke
+                            } else {
+                                out.append(typed(characters: own, keyCode: stroke.keyCode))
+                            }
+                        }
+                        continue
+                    }
+                    var rest: UInt32 = 0
+                    let own = translate(stroke, layout: layout, deadState: &rest, deadKeys: true) ?? ""
+                    if !own.isEmpty, produced.count > own.count, produced.hasSuffix(own) {
+                        // The accent, then the key as it acts alone.
+                        out.append(.text(String(produced.dropLast(own.count))))
+                        out.append(typed(characters: stroke.characters, keyCode: stroke.keyCode))
                     } else {
-                        deadState = 0
-                        waitingDeadKey = nil
                         out.append(typed(characters: produced, keyCode: stroke.keyCode))
                     }
                     continue
