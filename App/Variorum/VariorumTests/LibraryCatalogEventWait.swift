@@ -252,7 +252,7 @@ final class LibraryCatalogEventWait {
             hosting.layoutSubtreeIfNeeded()
             window.layoutIfNeeded()
             window.displayIfNeeded()
-            RunLoop.main.run(until: Date().addingTimeInterval(0.03))
+            HostedEventWait.pump(0.03)
             await Task.yield()
             try? await Task.sleep(for: .milliseconds(20))
         }
