@@ -135,8 +135,10 @@ struct BookDropLineRuleTests {
         #expect(book.line(.post("g0"), .note("h1"), reposition: false) == .intoChapter("harbour"))
         #expect(book.line(.post("g1"), .chapter("garden"), reposition: false) == nil,
                 "its own chapter's heading: a re-place that moves nothing")
-        #expect(book.line(.post("g0"), .chapter("harbour"), reposition: false) == .underChapterName("harbour"),
-                "another chapter's heading: under its name, as ever")
+        // R1-4 — a JUSTIFIED FLIP (this line read `.underChapterName`): the
+        // heading answers what harbour's cards answer for the same drop.
+        #expect(book.line(.post("g0"), .chapter("harbour"), reposition: false) == .intoChapter("harbour"),
+                "another chapter's heading: the chapter whole, where the order places the note")
 
         let loose = Book(loose: true)
         #expect(loose.line(.post("g0"), .note("u"), reposition: false) == .intoChapter(nil),
@@ -173,6 +175,27 @@ struct BookDropLineRuleTests {
         // The pinned note over an unpinned row lands at its run's END —
         // where it stands.
         #expect(book.line(.post("g1"), .note("g2")) == nil)
+    }
+
+    /// **R1-4 — RED ON OLD** (a note over a chapter's heading always lit
+    /// under the chapter's name). A note held over a chapter's heading lights
+    /// where the drop lands it: under the name where that is the chapter's
+    /// top; above the first unpinned note where pinned notes lead the chapter
+    /// (an unpinned note lands below the pinned run); the chapter whole in a
+    /// stamp order — what the chapter's cards light for the same drop.
+    @Test func aNoteOverAChaptersHeadingLightsWhereItLands() {
+        // g1 pinned: garden reads g1 · g0 · g2.
+        let pinned = Book(pinned: ["g1"])
+        #expect(pinned.line(.post("w0"), .chapter("garden")) == .aboveNote("g0"),
+                "below the pinned run, where the note lands")
+        #expect(pinned.line(.post("w0"), .chapter("harbour")) == .underChapterName("harbour"),
+                "a chapter no pin leads: its top, under its name")
+
+        let book = Book()
+        #expect(book.line(.post("g0"), .chapter("harbour"), reposition: false)
+                == book.line(.post("g0"), .note("h0"), reposition: false),
+                "a stamp order: the heading and a card of the chapter light alike")
+        #expect(book.line(.post("g0"), .chapter("harbour"), reposition: false) == .intoChapter("harbour"))
     }
 
     @Test func aPlanChangesOnlyWhenTheShownOrderMoves() {

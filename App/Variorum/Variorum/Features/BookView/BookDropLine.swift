@@ -18,7 +18,8 @@ import VariorumCore
 nonisolated enum BookDropLine: Equatable, Sendable {
     /// Above this note's row: the dragged note lands right above it.
     case aboveNote(String)
-    /// Just under this chapter's name: a note joins the chapter at its top.
+    /// Just under this chapter's name: a note held over the chapter's heading
+    /// lands at the chapter's top, above its first note.
     case underChapterName(String)
     /// At the top of this chapter heading's reach: a chapter lands before it,
     /// and a note landing last in the chapter above lands there too.
@@ -29,10 +30,12 @@ nonisolated enum BookDropLine: Equatable, Sendable {
     /// After every note: the dragged note leaves every chapter and lands last.
     case bookEnd
     /// Into this chapter (nil: among the notes outside every chapter) where
-    /// the book's order places the note — a drop that names no slot, as in a
-    /// stamp order: the chapter's heading wears its line under the name and
+    /// the book's order places the note — a drop that names no slot (a stamp
+    /// order; a chapter holding none of the note's own pin run, an empty one
+    /// among them): the chapter's heading wears its line under the name and
     /// its rows a quiet outline, never a line between rows (a laned
     /// gathering's form, where the gathering's order places a moved note).
+    /// The same drop lights it whether it is held over the heading or a row.
     case intoChapter(String?)
 
     /// The target under the cursor.
@@ -58,9 +61,9 @@ nonisolated enum BookDropLine: Equatable, Sendable {
     /// itself or the boundary it already stands at, and a re-place inside
     /// the note's own chapter under a stamp order — `needsManualOrder`, whose
     /// drop refuses with its road and moves nothing, as a laned gathering's
-    /// in-lane drop speaks its offer and moves nothing). A note held over
-    /// another chapter's row where no slot is named lights that chapter
-    /// (`intoChapter`).
+    /// in-lane drop speaks its offer and moves nothing). A note held over a
+    /// chapter's heading or another chapter's row lights where its plan lands
+    /// it, and that chapter whole where no slot is named (`intoChapter`).
     ///
     /// `entries` is the reading's own order (the unfiled landing reads it:
     /// a note leaving its chapter keeps its place in that order).
@@ -125,7 +128,16 @@ nonisolated enum BookDropLine: Equatable, Sendable {
         guard BookStructureModel.postDropChanges(plan, dragged: postID, groups: groups) else { return nil }
         switch hover {
         case .chapter(let target):
-            return .underChapterName(target)
+            // Where the plan lands the note, as a card of the chapter would
+            // say it: at the chapter's top, under its name; below a run of
+            // pinned notes, above its slot; where no slot is named (a stamp
+            // order), the chapter whole — one face for one drop.
+            guard let landed = landedLine(postID, plan: plan, groups: groups) else {
+                return .intoChapter(plan.sectionID)
+            }
+            let first = groups.first { $0.section?.id == target }?
+                .entries.first { $0.postID != postID }?.postID
+            return landed == first.map(BookDropLine.aboveNote) ? .underChapterName(target) : landed
         case .note:
             return landedLine(postID, plan: plan, groups: groups) ?? .intoChapter(plan.sectionID)
         case .end:
