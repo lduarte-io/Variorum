@@ -524,10 +524,19 @@ stop() {  # never a reset after a STOP (the premise's fence 1): production is th
 step() { STEP=$1; log "— $2" }
 author() { $WK/guard.sh --author >/dev/null || stop "the author check failed (her app is running, or someone is at the machine) — never retried" }
 activate() { osascript -e "tell application \"System Events\" to set frontmost of (first application process whose unix id is $PID) to true" >/dev/null; sleep 0.4 }
-press() {  # <label> [role] — an accessibility press addressed to OUR pid, after the author check
+press() {  # <label> [role] — an accessibility press addressed to OUR pid, after the author check. vis-ax exits 1 when no
+  # control carries the label (the walk stops, naming it) and 2 when it found the control and pressed it but the call
+  # answered an error — which a press that landed answers too — so a 2 is logged and the walk goes on: a press is judged
+  # by what it did, never by its exit alone (Tools/WalkKit/README.md). Any other exit is vis-ax failing: the walk stops.
   author; activate; sleep $GAP
-  $BIN/vis-ax $PID "$1" ${2:--} press >/dev/null || stop "no control labelled '$1' on screen"
-  log "pressed '$1'"
+  local rc
+  $BIN/vis-ax $PID "$1" ${2:--} press >/dev/null; rc=$?
+  case $rc in
+    0) log "pressed '$1'" ;;
+    1) stop "no control labelled '$1' on screen" ;;
+    2) log "pressed '$1' — the press call answered an error (vis-ax exit 2); judged by what it did" ;;
+    *) stop "vis-ax failed pressing '$1' (exit $rc)" ;;
+  esac
 }
 focus() {  # <label> [role] — click the field labelled <label> (its centre), so the helper types into it.
   # The role defaults to AXTextField (the first live run: a bare label match found a HEADING whose text equals the

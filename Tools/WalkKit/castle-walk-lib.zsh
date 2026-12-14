@@ -204,10 +204,18 @@ wk_quit() {  # identity-addressed (her app is a different bundle and is absent b
 # --- the GUI acts (author check first, then activate, then the act — U-VIS MAJOR-1's order) ---------------------------
 wk_author()   { $WK_REPO/Tools/WalkKit/guard.sh --author >/dev/null || wk_stop "the author check failed (her app, or someone at the machine) — never retried" }
 wk_activate() { osascript -e "tell application \"System Events\" to set frontmost of (first application process whose unix id is $WK_PID) to true" >/dev/null; sleep 0.4 }
-wk_press() {  # <label> [role] — an AX press addressed to OUR pid
+wk_press() {  # <label> [role] — an AX press addressed to OUR pid. vis-ax's 1 (no control carries the label) and any exit
+  # but 0 and 2 stop the leg by name; its 2 (the control found and pressed, the call answering an error — which a press
+  # that landed answers too) is logged and returns 0: a press is judged by what it did (Tools/WalkKit/README.md).
   wk_author || return 1; wk_activate; sleep $WK_GAP
-  $WK_BIN/vis-ax $WK_PID "$1" ${2:--} press >/dev/null || { wk_stop "no control labelled '$1' on screen"; return 1 }
-  wk_log "pressed '$1'"
+  local rc
+  $WK_BIN/vis-ax $WK_PID "$1" ${2:--} press >/dev/null; rc=$?
+  case $rc in
+    0) wk_log "pressed '$1'" ;;
+    1) wk_stop "no control labelled '$1' on screen"; return 1 ;;
+    2) wk_log "pressed '$1' — the press call answered an error (vis-ax exit 2); judged by what it did" ;;
+    *) wk_stop "vis-ax failed pressing '$1' (exit $rc)"; return 1 ;;
+  esac
 }
 wk_focus() {  # <label> [role] — click the field's centre (role default AXTextField; SecureField reports AXTextField too)
   wk_author || return 1; wk_activate

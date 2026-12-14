@@ -339,7 +339,10 @@ state (`NSEvent.modifierFlags` the class property) and for driving other apps.
   Last Change") is the twin of its "Open ›"**: it opens where the last write receipt's "Open ›" goes (a standing
   `show_in_app` ask is taken first — `MCPDoor.showLastChange`).
 - **`vis-ax … press` exits 2 even when the press lands** — 2 is `AXUIElementPerformAction`'s own non-success answer
-  (`Tools/VisualWalk/helpers/vis-ax.swift`; "no match" is 1). Verify a press by what it did, never by the exit status alone.
+  (`Tools/VisualWalk/helpers/vis-ax.swift`; "no match" is 1), and a press that did not land answers it too (a SwiftUI
+  button refusing the press — `Tools/VisualWalk/scenarios.zsh`'s scope chip). Verify a press by what it did, never by the
+  exit status alone: the walk kit's press helpers (`first-run-walk.sh`'s `press`, `castle-walk-lib.zsh`'s `wk_press`)
+  log a 2 and go on, and stop by name on a 1 or on vis-ax failing (`pins/press-exit-two.zsh`).
 - **`keys.sh` returns when its keys are POSTED, not when the app has consumed them.** An act sent the moment it returns
   can land before the typing does: pass 1's door flushed only the keystrokes that had reached her editor (the first
   character), the rest landed after the act, and her next save took the autosave rescue (a "conflict" take). Wait for
