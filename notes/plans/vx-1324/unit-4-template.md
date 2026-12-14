@@ -1,12 +1,12 @@
 # VX-1324 UNIT 4 — the seeded-store template (VX-1266; VX-1261's lever L3)
 
-**NOT DONE (first line, kept current):** the window's part A ran RED on the pin (F-U4-1, ruled F-1324-4 / A-1324-24); the comparison now leaves out ONE column, `sync_outbox.queued_at`, by name, with its reason pinned by a scan and the outbox still checked row for row. These edits are WRITTEN and NOT YET COMPILED (a QUIET for builds); owed: the one rebuild into `DerivedData/vx1324-u4-after` with the probe, then part A again from L1, then part B. Nothing of the copy road has run past the pre-seed check; the predicted saving is not measured.
+**NOT DONE (first line, kept current):** READY for part A AGAIN from L1, on the pinned checkout `~/dev/variorum-vx-1324-pin` at `373dba35a` (A-1324-24's amendment, now COMPILED: "** TEST BUILD SUCCEEDED **" 23:48) with products `DerivedData/vx1324-u4-after` there. Part A's first run was RED on the pin by F-U4-1 (ruled F-1324-4 / A-1324-24); nothing of the copy road past the pre-seed check has run yet. Owed: part A (L1, L2), then part B (the timing legs). The predicted saving is not measured.
 
 The brief is `notes/plans/vx-1324-test-harness-part-three.md`, "UNIT 4 BRIEF — the seeded-store template … as adapted for this run", which binds `notes/plans/vx-1261-faster-test-runs.md`, "UNIT 3 BRIEF, SECOND SESSION — a seeded-store template", with this run's changes on top. This run's BINDING PRINCIPLES (S-1…S-6, VX-1260's H-1…H-5), its rulings (A-1324-1…22), its review focus 9 and its ENVIRONMENT TRAPS bind. Evidence classes on every claim: **MEASURED** (a named run or log) · **TRACED** (code read by me) · **READING** (not yet shown) · **PENDING** (a window owes it).
 
 **THE QUIET RULE:** immediately before any `xcodebuild`, `swift build` or `swift test`, check `App/Variorum/DerivedData/vx1324-QUIET` in this worktree; if it exists, start nothing. The orchestrator writes and removes it; this session never touches it.
 
-**Runs I started that are still alive:** none. **Reverts in flight:** none. **Probes in the tree:** ONE, gitignored — `App/Variorum/VariorumTests/scratchpad/ZZSeedTemplateProbeTests.swift` (its text `notes/plans/vx-1324/probes/u4-template-probe.swift.txt`); deleted after the window. **Products of mine:** `DerivedData/vx1324-u4-after` (3.2 GB; code `229e47d73` + the probe).
+**Runs I started that are still alive:** none. **Reverts in flight:** none. **Probes:** ONE, gitignored — in the PIN, `~/dev/variorum-vx-1324-pin/App/Variorum/VariorumTests/scratchpad/ZZSeedTemplateProbeTests.swift`, byte-identical to its kept text `notes/plans/vx-1324/probes/u4-template-probe.swift.txt`; the main worktree's copy is still in its ignored scratchpad too (identical); both deleted after the window. **Products of mine:** `~/dev/variorum-vx-1324-pin/App/Variorum/DerivedData/vx1324-u4-after` (3.3 GB; `373dba35a` + the probe). None in the main worktree (the stale set deleted 23:41).
 
 ## LIVE STATUS
 
@@ -17,9 +17,9 @@ The brief is `notes/plans/vx-1324-test-harness-part-three.md`, "UNIT 4 BRIEF —
 | 1 | Which tests may take a copy, one by one — re-derived on this tree | DONE (this commit) — 89 seeding test functions, 356.9 s of the kept gate run; 19 functions (20 seeds) may take a copy, in two recipes |
 | P | THE PROPOSAL — the template's shape — then RETURN | DONE (`8bf19ff2f`) — RULED, A-1324-23 (accepted with four conditions) |
 | 2 | The template and its two recipes; the five suites' forwards | BUILT AND COMPILING (this commit) — PENDING its window (nothing has run) |
-| 3 | The equivalence pin, its power checks, the template's refusals, the seeder-pin scan | BUILT; AMENDED by A-1324-24 (this commit): the one-column exclusion, the removed-outbox-row check, the stamp scan — WRITTEN, NOT YET COMPILED |
+| 3 | The equivalence pin, its power checks, the template's refusals, the seeder-pin scan | BUILT and AMENDED by A-1324-24 (`373dba35a`), COMPILED in the pin (23:48) — PENDING part A |
 | 4 | Measured: each changed suite alone, three launches a side, before and after | NOT-STARTED |
-| W | The products, the WINDOW PLAN, READY; the window | PART A RUN ONCE (23:29–23:30): L1 RED by F-U4-1, L2 not run. AMENDED (this commit); owed: the rebuild (after the QUIET), then READY for part A again from L1 |
+| W | The products, the WINDOW PLAN, READY; the window | PART A RUN ONCE (23:29–23:30): L1 RED by F-U4-1, L2 not run. **READY AGAIN (this commit)** for part A from L1, in the pin `~/dev/variorum-vx-1324-pin` at `373dba35a`, products built 23:48 |
 
 ## PIECE 1 — which tests seed, under which values, and which may take a copy (re-derived on this tree)
 
@@ -244,9 +244,9 @@ Every expectation line of the five suites is byte-unchanged (`git diff` against 
 
 ## WINDOW PLAN (one claim; this session runs it on the GO the orchestrator relays; A-1324-2)
 
-**(1) The tree and the products.** Code: the commit that brings A-1324-24's amendment (its SHA is named at READY; the set built from `229e47d73` for part A's first run is rebuilt over it) plus the probe `App/Variorum/VariorumTests/scratchpad/ZZSeedTemplateProbeTests.swift` (gitignored; its text is `notes/plans/vx-1324/probes/u4-template-probe.swift.txt`, byte-identical). ONE product set: `DerivedData/vx1324-u4-after` (first built 23:20; the rebuild over the amendment is owed), `X=DerivedData/vx1324-u4-after/Build/Products/Variorum_Variorum_macosx27.0-arm64.xctestrun`. The BEFORE and AFTER legs both run on it: OFF = `TEST_RUNNER_VARIORUM_SEED_TEMPLATE=off` in front of the driver (every ask seeds for real by the suites' old road); ON = no knob (A-1324-23 (2)). Every leg through `Tools/hosted-run --targeted` (it adds `-collect-test-diagnostics never`, A-1324-7) into its own folder under `DerivedData/vx1324-u4-window/`, WITHOUT `--claim` (more legs follow; I release at the end). The normal host; nothing activated.
+**(1) The tree and the products — run from the PINNED checkout (the coordinator's change of place, 2026-12-13 23:40).** `~/dev/variorum-vx-1324-pin`, a detached worktree at exactly `373dba35a` (A-1324-24's amendment), with the probe copied into its ignored `App/Variorum/VariorumTests/scratchpad/ZZSeedTemplateProbeTests.swift` from the kept text (`cmp` identical). The main worktree held another session's uncommitted, uncompiled test edits, so nothing of this unit is built there; my first rebuild there (PID 50214, 23:39) was stopped by me during package resolution, nothing compiled, and that stale set (`vx1324-u4-after`, 3.2 GB, built before the amendment) and its build logs are deleted. ONE product set: `~/dev/variorum-vx-1324-pin/App/Variorum/DerivedData/vx1324-u4-after`, `X=DerivedData/vx1324-u4-after/Build/Products/Variorum_Variorum_macosx27.0-arm64.xctestrun` (`build-for-testing` from scratch, 23:40:12 → 23:48:48: "** TEST BUILD SUCCEEDED **", 0 errors, no warning in this unit's files; 3.3 GB; the probe compiled in). The BEFORE and AFTER legs both run on it: OFF = `TEST_RUNNER_VARIORUM_SEED_TEMPLATE=off` in front of the driver (every ask seeds for real by the suites' old road); ON = no knob (A-1324-23 (2)). Every leg through the pin's `Tools/hosted-run --targeted` (it adds `-collect-test-diagnostics never`, A-1324-7) into its own folder under the pin's `DerivedData/vx1324-u4-window/`, WITHOUT `--claim` (more legs follow; I release at the end). The normal host; nothing activated. Part A's first run's evidence stays in the MAIN worktree's `App/Variorum/DerivedData/vx1324-u4-window/L1/`.
 
-**(2) The legs, from `App/Variorum`** — each `../../Tools/hosted-run --targeted --evidence DerivedData/vx1324-u4-window/<leg> --expect-at-least <N> -- xcodebuild test-without-building -xctestrun "$X" -destination platform=macOS "${<array>[@]}"`, one foreground call each:
+**(2) The legs, from `~/dev/variorum-vx-1324-pin/App/Variorum`** — each `../../Tools/hosted-run --targeted --evidence DerivedData/vx1324-u4-window/<leg> --expect-at-least <N> -- xcodebuild test-without-building -xctestrun "$X" -destination platform=macOS "${<array>[@]}"`, one foreground call each:
 
 ```zsh
 P=(-only-testing:VariorumTests/SeededStoreTemplateTests)                         # 1 suite, 6 tests
@@ -275,7 +275,7 @@ Every leg's line carries what the driver writes: the run's own line, executed an
 
 **(5) A QUIET machine for the timing legs** (TW and TS; S-2 and S-5). L1 and L2 are not timing legs but run in the same claim.
 
-**After the window:** the probe deleted from the tree (`git status --porcelain` empty), the products rebuilt without it only at the orchestrator's word (the measuring is done on the set with it; the probe adds one suite and touches nothing else), the set deleted when read; the evidence folders kept as the run keeps them.
+**After the window:** the probe deleted from the pin's scratchpad, the products rebuilt without it only at the orchestrator's word (the measuring is done on the set with it; the probe adds one suite and touches nothing else), the set deleted when read; the evidence folders kept as the run keeps them; the pin itself is the orchestrator's to remove.
 
 ## THE WINDOW, PART A — READ (claim `vx-1324` 23:29:3x → released 23:30:40, the coordinator's GO for L1 and L2 only; not quiet, load 62 → 46; prebuilt `DerivedData/vx1324-u4-after`)
 
