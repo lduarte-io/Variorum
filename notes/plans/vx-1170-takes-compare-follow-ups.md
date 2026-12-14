@@ -320,7 +320,7 @@ dec11 holds the Pro's stage for wave 2 (announced 2026-12-13; four efforts share
 | L | The ladder (`notes/plans/vx-1170/ladder.md`) | NOT STARTED |
 | W | The acceptance walk | NOT STARTED |
 | C | The final comment pass, the closeout, the handoff | NOT STARTED |
-| G | The merge gate and the merge ask to dec11 | NOT STARTED — the gate's shape is A-1170-8 + A-1170-20's host line (which host, the click pin whole there) + F-1170-12's revert leg (one `reask`-revert launch, rebuilt from the kept diff, its result said plainly) |
+| G | The merge gate and the merge ask to dec11 | NOT STARTED — the gate's shape is A-1170-8 + A-1170-20's host line (which host, the click pin whole there) + F-1170-12's revert leg (one `reask`-revert launch, rebuilt from the kept diff, its result said plainly). **HELD BEHIND VX-1363** (dec11's word at the 02:52 lift, 2026-12-14): the test host can fill SwiftUI's one per-process graph table — vx-1232's whole-Mac run crashed twice at the same point and main itself sits close under the ceiling; NO whole-Mac gate runs until vx-1324 has an answer, and this gate's first slot after that stands. Until then any new pin that mounts a page lets go of its window at its end (unit 6's `MoveTakeUndoCountTests` already carries `.leftWindowsLetGo`, verified by its runner) |
 
 ## WHERE THE ORCHESTRATOR GOT THINGS WRONG (kept for the handoff)
 
