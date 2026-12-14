@@ -274,6 +274,14 @@ Only the false clause changed. `BookRowMenu`'s line keeps its `13i-d U5b` batch 
   - **The worktree is gone, the products are kept:** `git worktree remove --force ~/dev/variorum-vx-1232-mainref` ran after a clean `git status`.
   - **What still runs:** the xctestrun's `SourceFilesCommonPathPrefix` and `SourceFiles` keys name the removed worktree. They are source metadata and running does not need them. The find-bar test reads nothing from disk; I checked its file, which has no `#filePath` and no file read. A suite that walks the sources through `#filePath` (for example `DragTypeDeclarationTests`' scan) would find no sources on this product, so it serves the find-bar test alone, as asked.
 
+## THE DELTA WINDOW, RUN (2026-12-13 22:49–22:56, the orchestrator, claim `vx-1232`, QUIET, load 2.4–2.8 at the legs' starts; each through `Tools/assert-tests-ran`)
+
+- **O1′ (the red tree `b4f-old`):** "✘ Test run with 43 tests in 6 suites failed after 26.923 seconds with 24 issues." — RED on EXACTLY the eight pins by name, the other 35 green; no hollow pin (`expandAllMountsOnlyTheSurfacesTheNearBandReaches` red on old included).
+- **F1′ (fixed):** "✔ Test run with 43 tests in 6 suites passed after 26.981 seconds." — and the measurement line `R1-1 EXPAND ALL: cardsInBand=37 firstTurn=6 settled=16` (the first turn mounts 6 surfaces against 37 cards in the band).
+- **F2′ (fixed):** "✔ Test run with 2 tests in 1 suite passed after 28.363 seconds." — fifteen `blank=[]` lines.
+- **F3′ (fixed, `regf` 72 types):** "✔ Test run with 578 tests in 72 suites passed after 312.953 seconds." — 72 of 72 suites, no failing test.
+- Zero instances, zero `.ips`, no Problem Reporter after each leg. **Round 1's fixes, the fold's merge-in and VX-1335 are settled hosted.** The throwaway worktree `…-b4f-old` goes after the re-walk is read (the products kept until then).
+
 ## ROUND 1 FIXES, THE SECOND MERGE-IN (the tag fold) AND VX-1335 (a fresh implementer; the plan's THE LADDER, ROUND 1 — the dispositions are binding)
 
 **Not done (said first):** no hosted run, no stage claim, no app launch by this session — every RED and GREEN below is PREDICTED, PENDING the orchestrator's window; the re-walk (R1-3) and the lane-drag timing row (R1-6) are the orchestrator's. Not made, by the brief's scope (FOR THE ORCHESTRATOR, below): the Lanes section's two add doors and the rule editor's lane title, lane-save receipt and name prompt still match a lane's stored ids (the same class as VX-1335); the Collecting sentences' colour of a retired term; `ShelfViewModel`'s four raw refusal lines (R1-2's siblings, ticketed); the `OutlineRunRow` rename (the final comment pass). Every piece was written under the QUIET without a compile; the GAP build (X10) is its first compile.
