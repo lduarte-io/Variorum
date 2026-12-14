@@ -1,4 +1,4 @@
-NOT DONE — unit 8b, the alarm (VX-1363; A-1324-37): the first window STOPPED on check (iii) (WINDOW READ). The in-use figure was RULED and CHANGED: present and not reusable again, the compressor's pages printed apart only when there are any (`ae0819871`). That change is compiled in both places and READY for the rerun (G2, B2, B1); NOT yet run. The cold review has not run.
+NOT DONE — unit 8b, the alarm (VX-1363; A-1324-37): the rerun (G2, B2, B1, 05:18–05:19) ran GREEN, and the corpse checks HOLD on both checked legs with the in-use figure as ruled. The branch is final at `e788fcb28` (that last commit changes comments only, so there was no rebuild). NOT done: the cold review (the orchestrator's) and the PR (it waits for the author's merge-order answer). The 256 MiB and later steps were not checked against a corpse read (the machine let pages go tonight).
 
 # VX-1324 unit 8b — the alarm: VX-1363's end-of-run reading of the graph table, as its own small PR off main
 
@@ -18,7 +18,7 @@ Every claim carries one mark: **MEASURED** (a number or line on record, with whe
 | 5 | The build from scratch in the worktree (`DerivedData/vx1363`) and its log read for warnings in the file | **DONE: "** TEST BUILD SUCCEEDED **"**, 04:54:23 → 05:01:40 (437 s wall; another effort's build ran beside it), at `b1ebb8051`, no change needed to compile. The log: 0 diagnostics naming `zzzAAGraphTableAlarmTests.swift` (112 warnings, all in other files); the file's per-file compile line present; the line's text and `AGGraphVMRegionBaseAddress` found in the built `VariorumTests`; one `.xctestrun`; the worktree clean |
 | 6 | Leg G (window 1) | **DONE, GREEN, as predicted** (WINDOW READ) |
 | 7 | The line against the outside read in the fourth pin (window 2: legs A1, A2; A3 does not run tonight — the machine lets pages go) | **RUN: A1 all four checks hold; A2 GREEN as a run, checks (ii) and (iv) hold, (i) failed as written (the step corroborated otherwise), (iii) FAILED** (WINDOW READ). The file was taken out of the pin's scratchpad and the pin GIVEN BACK at 05:09:05 (scratchpad listing and porcelain as before; no memory graph written; the products and unit 8's four probes untouched). Before that: **THE FOURTH PIN WAS MINE FROM 05:02:01** (checked idle first: no runner or build on it, porcelain empty) until window 2's legs are read; then given back. **Its build DONE: "** TEST BUILD SUCCEEDED **"**, 05:02:01 → 05:03:55 (114 s, incremental), the file copied into the ignored scratchpad from `b1ebb8051` (`cmp` identical), 0 diagnostics naming it, the line's text in the pin's bundle beside the probes' strings, porcelain still empty. The runner and reader written into the session's scratch folder (`cmp` identical to the kept texts, `zsh -n` clean). **READY for a GO**; legs not run |
-| 8 | The in-use ruling built; the rerun; the final comment pass; DONE | **RULED and BUILT (`ae0819871`, pushed): both incremental builds succeeded; READY for G2, B2, B1** (THE RULING AND THE RERUN, below); the rerun NOT run |
+| 8 | The in-use ruling built; the rerun; the final comment pass; DONE | **DONE.** Built at `ae0819871`, both incremental builds succeeded. The rerun ran GREEN and all checks hold (RERUN READ, below). The final comment pass `e788fcb28` corrects two sentences to what the rerun measured, changes comments only, no rebuild. The pin was GIVEN BACK at 05:19:47 |
 
 ## THE ORCHESTRATOR'S RULINGS ON THIS RECORD (relayed at the lift, 04:53)
 
@@ -226,6 +226,76 @@ The checks:
    - One incremental build in the worktree; then G again, plus A2 again in the pin (its pin build is 114 s) to show (iii) with the present-only count against the corpse.
    - About 5 minutes on the stage.
    - The cold review then reads the corrected file. The review comes after the change, so no second review round is needed for it.
+
+## RERUN READ — G2, B2, B1 on `ae0819871` (claim `vx-1324`, 05:18:26 → 05:19:37, the stage coordinator's GO of 05:18, untimed)
+
+**At the claim:** zero Variorum instances by both strict forms, no Problem Reporter, no booted simulator, the QUIET flag absent, load 14.32. A start marker was touched for counting crash reports. **At the release (05:19:37, right after B1's reads):** zero instances by both forms, no Problem Reporter, **0 new crash reports**, no simulator, load 5.94.
+
+| Leg | The run's own line | Executed / expected | Failing | Restarts · new crash reports · instances after | Tree |
+|---|---|---|---|---|---|
+| G2 | "✔ Test run with 13 tests in 4 suites passed after 6.377 seconds." | 13 of 13, skipped 0, GREEN; 4 named, 4 started | none | 0 · 0 · 0 | `ae0819871`, clean |
+| B2 | "✔ Test run with 5 tests in 3 suites passed after 10.968 seconds." | 5 of 5, skipped 0, GREEN; 3 named, 3 started | none | 0 · 0 · 0 | pin `1f212f43e`, clean (the file at `ae0819871` in its scratchpad) |
+| B1 | "✔ Test run with 2 tests in 2 suites passed after 6.611 seconds." | 2 of 2, skipped 0, GREEN; 2 named, 2 started | none | 0 · 0 · 0 | the same |
+
+**The alarm's line, exactly as printed:**
+- **G2:** `graph table: step 64 of 1,024 MiB (that ceiling is an outside reading); 1.1 MiB in use now, the highest page in use ends at 1.1 MiB (4 map entries from 0x13a9fc000; macOS 27.0.1)`
+- **B2:** `graph table: step 64 of 1,024 MiB (that ceiling is an outside reading); 1.1 MiB in use now, the highest page in use ends at 1.1 MiB (4 map entries from 0x13ba58000; macOS 27.0.1)`
+- **B1:** `graph table: step 4 of 1,024 MiB (that ceiling is an outside reading); 1.1 MiB in use now, the highest page in use ends at 1.1 MiB (2 map entries from 0x126338000; macOS 27.0.1)`
+
+No compressor clause printed in any leg: no table page was paged out in these three hosts.
+
+**G2:** the order as before; the coverage line "left-windows coverage: 886 files, 323 make a window, 390 helpers, opt-outs none"; the close's `aRunAskedToBeActiveWasActiveFromTheHoldToHere()` passed (0.001 s) and `theClosesFileSortsAfterEveryOtherSourceFileOfTheTarget()` passed (0.005 s).
+
+**B2 — the stepped table: all checks HOLD.** The corpse at the HOLD (05:19:12; summary 1.3 s, at the base 0.2 s, the whole map 0.9 s, heap 4.5 s):
+- The zone row: `AttributeGraph_0x78d14e8380  4096K  2976K  32K  0K  23049  997K  0K  0%  2`.
+- The old-mapping row: `3072K … 3` regions, none swapped this time.
+- `heap` shows no `NSHostingView<BookView>`.
+
+The rows from the base:
+```
+touches  +0.00 .. +1.00 MiB    1.00 MiB  shared memory  r--/r-x  SM=SHM  [1024K 0K 0K 0K]      AttributeGraph_0x78d14e8380
+touches  +1.00 .. +4.00 MiB    3.00 MiB  shared memory  r--/r-x  SM=SHM  [3072K 2976K 32K 0K]  AttributeGraph_0x78d14e8380
+touches  +4.00 .. +16.00 MiB  12.00 MiB  shared memory  r--/r-x  SM=SHM  [12.0M 12.0M 0K 0K]
+touches  +16.00 .. +64.00 MiB 48.00 MiB  Untagged       rw-/rwx  SM=COW  [48.0M 5280K 0K 0K]
+GAP      +195.67 .. +195.70 MiB
+```
+The end probe's old walk: at the hold `agEntries=4 agRegionMB=64.0 agTags=[0] agInUseMB=1.1 agHighestInUseMB=1.1 agPresentMB=21.2 agReusableMB=20.0`; after the hold, the same.
+
+The checks:
+- **(i) holds.** The touching rows sum to exactly 64 MiB (1 + 3 + 12 + 48), then a gap. The old-mapping row counts 3 regions, and 4³ MiB = 64.
+- **(ii) holds.** 4 entries = 4 rows.
+- **(iii) holds.** 1.1 MiB in use lies between 0.97 MiB allocated and 1.77. **In use and the highest page EQUAL the old walk's 1.1 and 1.1** (same definition, same 64.0 MiB range). No compressor figure was printed; the bound for one was 21.2 − 1.1 = 20.1 MiB.
+- **(iv) holds.** `0x13ba58000` in the line, the HOLD line and the first row.
+
+**B1 — the small table: all checks HOLD.** The corpse at the HOLD (05:19:31; summary 0.9 s, at the base 0.2 s, the whole map 0.9 s, heap 4.0 s):
+- The zone row: `AttributeGraph_0x783b4e8380  4096K  1136K  1136K  0K  23049  997K  139K  13%  2`.
+- The old-mapping row: `1024K … 1` region.
+
+The rows from the base:
+```
+touches  +0.00 .. +1.00 MiB    1.00 MiB  shared memory  r--/r-x  SM=SHM  AttributeGraph_0x783b4e8380
+touches  +1.00 .. +4.00 MiB    3.00 MiB  Malloc         rw-/rwx  SM=COW  AttributeGraph_0x783b4e8380
+touches  +4.00 .. +11.52 MiB   7.52 MiB  mapped file    r--/rw-  SM=COW  (a system font)
+touches  +11.52 .. +17.95 MiB  6.44 MiB  mapped file    r--/rw-  SM=COW  (a system appearance bundle)
+touches  +17.95 .. +36.86 MiB 18.91 MiB  mapped file    r--/rw-  SM=COW  (a GPU driver bundle)
+touches  +36.86 .. +39.09 MiB  2.23 MiB  mapped file    r--/rw-  SM=COW  (a system font)
+GAP      +98.38 .. +212.38 MiB (the test bundle's text)
+```
+The end probe's old walk at the hold and after: `agEntries=6 agRegionMB=39.1 agTags=[0] agInUseMB=4.1 agHighestInUseMB=39.0`.
+
+The checks:
+- **(i) holds.** The touching rows land on exactly 4 MiB at a row boundary, and the next row is another type (a mapped file). The old-mapping row counts 1 region, and 4¹ MiB = 4.
+- **(ii) holds.** 2 entries = 2 rows.
+- **(iii) holds.** 1.1 MiB lies between 0.97 and 1.77, and is below the old walk's 4.1, which ran over the touching mapped files to 39.1 MiB — not equal, as predicted.
+- **(iv) holds.** `0x126338000` everywhere.
+
+**After the release:** the file was taken out of the fourth pin's scratchpad. The listing (unit 8's four probes) and the porcelain (empty) are as before, no memory graph was written, and the products and probes were left untouched. **The pin was given back at 05:19:47.**
+
+**The final comment pass, `e788fcb28` on `vx-1363-graph-table` (comments only, 0 code lines changed, so no rebuild):**
+- The 64 MiB table's four entries are now named as measured (1, 3, 12 and 48 MiB).
+- "About 15–25% above the zone's bytes allocated" becomes "about 10–25%" (the let-go hosts measured about +13%; the kept-page probe readings +16 to +24%).
+
+`git diff --stat origin/main...HEAD`: one file, `App/Variorum/VariorumTests/zzzAAGraphTableAlarmTests.swift`, 190 lines added.
 
 ## THE RULING AND THE RERUN (ruled after the window read; built 05:10–05:15)
 
