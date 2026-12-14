@@ -406,11 +406,12 @@ final class TakesFindKeyHold {
     /// monitors see it, and a kept event sent again takes the whole ordinary
     /// road once. The hand-over starts only while the find field's editor
     /// really holds the window's keyboard; otherwise the hold keeps holding.
-    /// The kept events go one at a time, and once one leaves the field
-    /// without the keyboard — Esc closing the bar — the rest are not sent
-    /// into a field on its way out: they land in the query (P-1170-6).
+    /// The kept events go one at a time, and once one takes the keyboard away
+    /// from the field it started with — Esc closing the bar, a Tab moving the
+    /// window's one field editor on to another text field — the rest are
+    /// never sent after it: they land in the query (P-1170-6).
     private func handToTheField() {
-        guard isHolding, fieldHoldsTheWindowsKeyboard() else { return }
+        guard isHolding, let field = fieldHoldingTheWindowsKeyboard() else { return }
         let events = stop()
         for (index, kept) in events.enumerated() {
             keysHandedToTheField += 1
@@ -418,18 +419,22 @@ final class TakesFindKeyHold {
             NSApp.sendEvent(kept.event)
             replaying = nil
             let rest = index + 1
-            if rest < events.count, !fieldHoldsTheWindowsKeyboard() {
+            if rest < events.count, fieldHoldingTheWindowsKeyboard() !== field {
                 land(Array(events[rest...]))
                 return
             }
         }
     }
 
-    /// The find field's editor holds the window's keyboard: the bar's focus
-    /// report and AppKit's first responder agree.
-    private func fieldHoldsTheWindowsKeyboard() -> Bool {
-        guard fieldHoldsKeyboard(), let editor = window?.firstResponder as? NSTextView else { return false }
-        return editor.isFieldEditor
+    /// The text field whose editor holds the window's keyboard while the bar
+    /// reports its field focused (the field editor's delegate), or nil. The
+    /// window has ONE field editor, shared by every text field in it, so the
+    /// hand-over compares the field, never only that a field editor holds it.
+    private func fieldHoldingTheWindowsKeyboard() -> AnyObject? {
+        guard fieldHoldsKeyboard(), let editor = window?.firstResponder as? NSTextView,
+              editor.isFieldEditor, let field = editor.delegate
+        else { return nil }
+        return field
     }
 
     /// The bound ran out. If the main thread stalled past it before the
