@@ -4,7 +4,15 @@
 
 ## FOR A LATER READER
 
-*(Written at the closeout from the settled facts. Until then LIVE STATUS, below, is the state.)*
+*(Written 2026-12-14 at the gate, kept current; the one thing still open is the merge. LIVE STATUS below carries the row-level state.)*
+
+**What this run is.** Her look's lanes-and-tags polish, round 2: sixteen members (the ROSTER), six batches, all **closed on use-shaped evidence**. The work: the Outline's insert-proof row identity ends the lane-"+" flash and the re-mounts (VX-1258 · VX-1229 — A-1232-2, the VX-1151 flattening re-applied now its pin is honestly red; batch record `notes/plans/vx-1232/batch-1-flash.md`); the book page's, List's and Panel's note/chapter drags light by ONE rule, `Features/BookView/BookDropLine.swift`, with declared drag types and cross-window refusal (VX-1228 · VX-1230 · VX-1276 — the sweep's 38-drag inventory, ten walked legs, phase B's fixes, A-1232-16/-18; `notes/plans/vx-1232/batch-4-fixes.md`); the gathering sheets' lane reorder rows and the inline tag field's lift (VX-1274 · VX-1275 · VX-1225; `batch-3-sheets.md`); the small ones (VX-1271 · VX-1269 "Created ↑" · VX-1272 · VX-1273 · VX-1185 · VX-1196 · VX-1231; `batch-5-small.md`); the lane-door steering memo for her, no code (VX-1183 — A-1232-4; `notes/plans/vx-1232/memo-lane-door-steering.md`). VX-1270 was measured, not reproduced, and goes back to her (A-1232-15, Needs Lillian).
+
+**The rulings** are A-1232-1…18 and R-B4P2-1 in ARCHITECT'S RULINGS below, reconciled against what shipped at the gate (nothing unshipped remains; the two accepted limits of A-1232-10 are named in the handoff). The ladder ran three rounds (4 MAJORs, all fixed, each pin proven red-on-old; round 3 found no new major). Canon landed in the two-file shape; the provisional bundle is QUESTIONS #299; her hands-on rows are VX-1286's comment.
+
+**The evidence** is the cutover record's ledger (`notes/plans/vx-1232/orchestrator-cutover.md`) — every window's own result line, the red trees' reversal discipline, both core-whole lines at the tip.
+
+**THE ONE OPEN ITEM — the merge, blocked on VX-1363.** Two whole-Mac gate runs on `vx1232-b4g2` (tip `5e9f07964`) each ended in the SAME test-host crash: AttributeGraph's own table exhausted (`AG::data::table::grow_region`, "exhausted data space"), ~42–46 min in, a different bystander test each time, every one of this branch's suites green before it; the memory legs showed main's and this branch's products climbing alike, so the branch is the last straw, not the cause. dec11's ruling: a crashed run never merges — the merge waits for VX-1363 (vx-1324's ceiling fix), then one passing gate, then the close in the cutover record's numbered order. The handoff (`notes/handoffs/vx-1232-handoff.md`) is written with the gate line left open.
 
 ## KICKOFF — her message (pasted 2026-12-13 into the `vx-1232` window; verbatim)
 
