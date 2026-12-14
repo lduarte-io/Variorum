@@ -1,12 +1,12 @@
 # VX-1324 UNIT 4 — the seeded-store template (VX-1266; VX-1261's lever L3)
 
-**NOT DONE (first line, kept current):** PART A PASSED on its second run (the pin `~/dev/variorum-vx-1324-pin` at `373dba35a`): L1 the pin GREEN 6 of 6 — the copy, the replay and the copied index now MEASURED to hold; L2 the probe RED with exactly its five named issues. Owed: PART B, the timing legs (the Welcome suite and the four Sherlock suites, knob off and on alternating, three a side, a QUIET machine) on its own GO; then the probe out and the set deleted. The predicted saving is not measured.
+**NOT DONE (first line, kept current):** PART A PASSED (second run, the first pin at `373dba35a`: the pin green 6 of 6, the probe red with its five named issues). **PART B — the timing legs — has NOT RUN:** it waits for the one shared Mac set the orchestrator builds in the second pin (`~/dev/variorum-vx-1324-pin2` at `797a2095a`, `DerivedData/vx1324-u5c-after`; A-1324-31) and its own GO on a QUIET machine; its plan is "WINDOW PLAN — PART B" below. The first pin's product set is deleted (A-1324-28); its probe and part A's evidence stay. The predicted saving is not measured.
 
 The brief is `notes/plans/vx-1324-test-harness-part-three.md`, "UNIT 4 BRIEF — the seeded-store template … as adapted for this run", which binds `notes/plans/vx-1261-faster-test-runs.md`, "UNIT 3 BRIEF, SECOND SESSION — a seeded-store template", with this run's changes on top. This run's BINDING PRINCIPLES (S-1…S-6, VX-1260's H-1…H-5), its rulings (A-1324-1…22), its review focus 9 and its ENVIRONMENT TRAPS bind. Evidence classes on every claim: **MEASURED** (a named run or log) · **TRACED** (code read by me) · **READING** (not yet shown) · **PENDING** (a window owes it).
 
 **THE QUIET RULE:** immediately before any `xcodebuild`, `swift build` or `swift test`, check `App/Variorum/DerivedData/vx1324-QUIET` in this worktree; if it exists, start nothing. The orchestrator writes and removes it; this session never touches it.
 
-**Runs I started that are still alive:** none. **Reverts in flight:** none. **Probes:** ONE, gitignored — in the PIN, `~/dev/variorum-vx-1324-pin/App/Variorum/VariorumTests/scratchpad/ZZSeedTemplateProbeTests.swift`, byte-identical to its kept text `notes/plans/vx-1324/probes/u4-template-probe.swift.txt`; the main worktree's copy is still in its ignored scratchpad too (identical); both deleted after the window. **Products of mine:** `~/dev/variorum-vx-1324-pin/App/Variorum/DerivedData/vx1324-u4-after` (3.3 GB; `373dba35a` + the probe). None in the main worktree (the stale set deleted 23:41).
+**Runs I started that are still alive:** none. **Reverts in flight:** none. **Probes:** ONE, gitignored — in the first pin, `~/dev/variorum-vx-1324-pin/App/Variorum/VariorumTests/scratchpad/ZZSeedTemplateProbeTests.swift`, byte-identical to its kept text `notes/plans/vx-1324/probes/u4-template-probe.swift.txt`; the main worktree's copy is still in its ignored scratchpad too (identical); both deleted at the close. Not in the shared set (no part-B leg reads it). **Products of mine:** none — the first pin's `vx1324-u4-after` was deleted for disk (A-1324-28); part B runs on the orchestrator's shared set in the second pin.
 
 ## LIVE STATUS
 
@@ -18,8 +18,8 @@ The brief is `notes/plans/vx-1324-test-harness-part-three.md`, "UNIT 4 BRIEF —
 | P | THE PROPOSAL — the template's shape — then RETURN | DONE (`8bf19ff2f`) — RULED, A-1324-23 (accepted with four conditions) |
 | 2 | The template and its two recipes; the five suites' forwards | BUILT; the copy road MEASURED in part A's second run (L1 green); the served suites themselves PENDING part B |
 | 3 | The equivalence pin, its power checks, the template's refusals, the seeder-pin scan | DONE — GREEN in part A's second run ("✔ Test run with 6 tests in 1 suite passed after 33.748 seconds."); the probe red with its five named issues |
-| 4 | Measured: each changed suite alone, three launches a side, before and after | NOT-STARTED |
-| W | The products, the WINDOW PLAN, READY; the window | PART A DONE (23:55–23:56:53, both legs as predicted, released); **PART B PENDING its GO** (a QUIET machine) |
+| 4 | Measured: each changed suite alone, three launches a side, before and after | NOT-STARTED — part B, planned on the shared set (A-1324-31) |
+| W | The products, the WINDOW PLAN, READY; the window | PART A DONE (23:55–23:56:53). Part B REPLANNED to A-1324-31 (this commit): from the second pin, on the shared set the orchestrator builds; **WAITING for the set and a GO** |
 
 ## PIECE 1 — which tests seed, under which values, and which may take a copy (re-derived on this tree)
 
@@ -244,6 +244,8 @@ Every expectation line of the five suites is byte-unchanged (`git diff` against 
 
 ## WINDOW PLAN (one claim; this session runs it on the GO the orchestrator relays; A-1324-2)
 
+*Part A ran on this plan (both runs are read below). **Its part B rows (TW, TS) and its products are SUPERSEDED** by "WINDOW PLAN — PART B" below (A-1324-28: the first pin's set deleted for disk; A-1324-31: part B on the one shared Mac set in the second pin).*
+
 **(1) The tree and the products — run from the PINNED checkout (the coordinator's change of place, 2026-12-13 23:40).** `~/dev/variorum-vx-1324-pin`, a detached worktree at exactly `373dba35a` (A-1324-24's amendment), with the probe copied into its ignored `App/Variorum/VariorumTests/scratchpad/ZZSeedTemplateProbeTests.swift` from the kept text (`cmp` identical). The main worktree held another session's uncommitted, uncompiled test edits, so nothing of this unit is built there; my first rebuild there (PID 50214, 23:39) was stopped by me during package resolution, nothing compiled, and that stale set (`vx1324-u4-after`, 3.2 GB, built before the amendment) and its build logs are deleted. ONE product set: `~/dev/variorum-vx-1324-pin/App/Variorum/DerivedData/vx1324-u4-after`, `X=DerivedData/vx1324-u4-after/Build/Products/Variorum_Variorum_macosx27.0-arm64.xctestrun` (`build-for-testing` from scratch, 23:40:12 → 23:48:48: "** TEST BUILD SUCCEEDED **", 0 errors, no warning in this unit's files; 3.3 GB; the probe compiled in). The BEFORE and AFTER legs both run on it: OFF = `TEST_RUNNER_VARIORUM_SEED_TEMPLATE=off` in front of the driver (every ask seeds for real by the suites' old road); ON = no knob (A-1324-23 (2)). Every leg through the pin's `Tools/hosted-run --targeted` (it adds `-collect-test-diagnostics never`, A-1324-7) into its own folder under the pin's `DerivedData/vx1324-u4-window/`, WITHOUT `--claim` (more legs follow; I release at the end). The normal host; nothing activated. Part A's first run's evidence stays in the MAIN worktree's `App/Variorum/DerivedData/vx1324-u4-window/L1/`.
 
 **(2) The legs, from `~/dev/variorum-vx-1324-pin/App/Variorum`** — each `../../Tools/hosted-run --targeted --evidence DerivedData/vx1324-u4-window/<leg> --expect-at-least <N> -- xcodebuild test-without-building -xctestrun "$X" -destination platform=macOS "${<array>[@]}"`, one foreground call each:
@@ -316,6 +318,44 @@ Under (a), L1 must run again before L2 and the timing legs: the check stopped at
   - "PROBE .clock short — next clock 2026-07-02 00:00:01 +0000 against 2026-07-02 00:00:02 +0000" — the clock one read short (only `short.clock == fresh.clock` red);
   - "PROBE .random short — next random 7260408386589241901 against 9891021019191069157" — the random generator one draw short (only `short.random == fresh.random` red).
 - **Release (23:56:53):** "STAGE RELEASED (was 'vx-1324')"; zero instances after; no Problem Reporter; the Debug defaults domain 1,396 keys (unchanged).
+
+## WINDOW PLAN — PART B (A-1324-31: the one shared Mac set in the second pin; written under the QUIET, 2026-12-14, nothing built or run by this session)
+
+**What moved, checked headless.** The shared set is built by the orchestrator in `~/dev/variorum-vx-1324-pin2` (detached at `797a2095a`, the branch tip's code) into `DerivedData/vx1324-u5c-after`; it carries session 5c's probe (`ZZU5cProbeTests`, a suite of its own, which no leg below names) and NOT mine (part A's L2 already ran mine red as predicted; no part-B leg reads it). Against part A's pin (`373dba35a`):
+- `git diff --stat 373dba35a 797a2095a` over this unit's seven files (`SeededStoreTemplate.swift`, `SeededStoreTemplateTests.swift`, `SampleLibraryWelcomeTests.swift`, `ReadNoteHeightsTests.swift`, `ReadNoteLandingTests.swift`, `ReadingFlowEstimateTests.swift`, `ModesSherlockMeasureTests.swift`): **empty**. Over `App/Variorum/Variorum`, `App/Variorum/Shared`, `Sources`, `Package.swift`: **empty** (no product file changed). Of the range's 28 changed test files, four are the phone target's (`MobileBookFixesTests`, `MobileLookSourceTests`, `MobileRawErrorPinTests`, `MobileStructuralTests`) and compile into no Mac set; over `App/Variorum/VariorumTests`: 24 files, all other sessions' — `CalmButtonDisabledFaceTests`, `FirstRoundRoadTests`, `KeptIdleSweepMarks` (new trait) and its tests, `LibraryCatalogEventWait` (new helper), `NoLiteralColourTests`, `Phase8ServicesTests`, `Phase9cAuthWiringTests`, `ProdTestRoadTests`, seven under `Protection/`, `SearchBandQuoteBesideATagTests`, `SearchEmptyAnswerSentenceTests`, `SyncBeforeRoundTests`, `SyncWalkFenceTests`, `TierAndOnboardingTests`, `VX349ListHeaderRestTests`, `VX350SearchToggleMountTests`, `VX895SearchFacetHeaderTests`.
+- **None is on these suites' road:** the new trait `.keptIdleSweepMarks` and its guard `KeptIdleSweepMarks.expectKept()` are used only in the services-booting suites that name them (grep at `797a2095a`), and none of this unit's seven files names it, `.keptDefaults` or `LibraryCatalogEventWait`; the shared helpers these suites and the template use — `LeftWindowsCoverage.swift` (the scans), `EditorTestSupport.swift` (`SeededGenerator`), `LeftWindowsLetGo.swift`, `HostedEventWait.swift`, `ReadModeTests.swift` (`World`) — are unchanged in the range.
+- **The counts on `797a2095a`:** W = `SampleLibraryWelcomeTests`, 16 tests; S = `ReadNoteHeightsCalibrationTests` 2 + `ReadNoteLandingTests` 7 + `ReadingFlowEstimateMeasureTests` 1 + `ModesSherlockMeasureTests` 2 = 12 tests in 4 suites; the pin `SeededStoreTemplateTests`, 6 tests — all as before.
+- **The predictions' source stays the tag fold's whole-Mac gate log** (`~/dev/variorum/App/Variorum/DerivedData/vx1186-evidence/vx1186-gate-mac-test.log`, READ ONLY — piece 1 already read it): `git diff db8556238 797a2095a` over the seeders, `AppSession.swift`, `StarredGatheringSeeder.swift` and `Sources/VariorumCore` is **empty**, so a knob-OFF leg runs the gate's own seed road and the same test bodies. Its conditions (S-5): an ACTIVATED host, 2026-12-13 19:30–20:37; these legs are the normal host. Nothing to correct.
+- **One copy, MEASURED in part A's second L1** (load 63, not quiet): the "copied" lines of the last asks fall 0.09–0.11 s apart, each a whole world, a copy, a replay and three next draws; the two refusal tests took 0.148 and 0.122 s whole. So about 0.1 s an ask in place of a 6.1-s (W) or 3.7-s (S) seed.
+
+**(1) The tree and the products.** `~/dev/variorum-vx-1324-pin2` at `797a2095a`; `X=DerivedData/vx1324-u5c-after/Build/Products/Variorum_Variorum_macosx27.0-arm64.xctestrun` — **a precondition at the GO: the set exists and its build line says "** TEST BUILD SUCCEEDED **"** (the orchestrator's build; this session builds nothing). OFF = `TEST_RUNNER_VARIORUM_SEED_TEMPLATE=off` in front of the driver (every ask seeds for real, the suites' old road); ON = no knob (A-1324-23 (2)). Every leg through the second pin's `../../Tools/hosted-run --targeted` (it adds `-collect-test-diagnostics never`), WITHOUT `--claim`, into `DerivedData/vx1324-u4-window-b/<leg>` in the second pin. The normal host; nothing activated.
+
+**(2) The legs, from `~/dev/variorum-vx-1324-pin2/App/Variorum`** — each `[OFF knob] ../../Tools/hosted-run --targeted --evidence DerivedData/vx1324-u4-window-b/<leg> --expect-at-least <N> -- xcodebuild test-without-building -xctestrun "$X" -destination platform=macOS "${<array>[@]}"`, one foreground call each:
+
+```zsh
+P=(-only-testing:VariorumTests/SeededStoreTemplateTests)                         # 1 suite, 6 tests
+W=(-only-testing:VariorumTests/SampleLibraryWelcomeTests)                        # 1 suite, 16 tests
+S=(-only-testing:VariorumTests/ReadNoteHeightsCalibrationTests -only-testing:VariorumTests/ReadNoteLandingTests
+   -only-testing:VariorumTests/ReadingFlowEstimateMeasureTests -only-testing:VariorumTests/ModesSherlockMeasureTests)  # 4 suites, 12 tests
+```
+
+| Leg | Suites, count | Knob | Predicted, named before it runs |
+|---|---|---|---|
+| P0 | — | — | zero Variorum instances by path and by name; `uptime` (a QUIET machine: no double-figure load); the Debug defaults domain's key count |
+| PIN — **yes, first, once**: the set is new and built by another hand, so the template is read on the code that will merge before any timing rests on it (not a timing leg) | `P` (1 suite, 6 tests), `--expect-at-least 6` | none | "✔ Test run with 6 tests in 1 suite passed" in about 20–35 s; the capture lines carry part A's own counts — "9657 ids, 77 clock reads, 18264 random draws" (welcome-library) and "7653 ids, 2 clock reads, 15276 random draws" (sherlock) — since no product file moved; 14 "copied" lines (6 + 8); the scan's line "outbox stamp: 1108 product files, 2 declarations, 4 inserts, 1 comment lines" |
+| TW-off-1, TW-on-1, TW-off-2, TW-on-2, TW-off-3, TW-on-3 (alternating, in that order) | `W` (1 suite, 16 tests), `--expect-at-least 16` | OFF / ON | every launch "✔ Test run with 16 tests in 1 suite passed"; **OFF about 78–86 s** (the gate's in-run 81.2 s; 12 "seeded for real, not served" lines); **ON about 14–18 s** (81.2 − 11 × 6.1 + 11 × 0.1 ≈ 15; one "captured" and eleven "copied" lines for `welcome-library`) |
+| TS-off-1, TS-on-1, …, TS-on-3 (alternating) | `S` (4 suites, 12 tests), `--expect-at-least 12` | OFF / ON | every launch "✔ Test run with 12 tests in 4 suites passed"; **OFF about 94–102 s** (the gate's in-run 17.0 + 45.3 + 28.2 + 7.6 = 98.1 s; 8 "not served" lines); **ON about 71–76 s** (98.1 − 7 × 3.7 + 7 × 0.1 ≈ 73; one "captured" and seven "copied" lines for `sherlock`) |
+| P9 | — | — | zero instances; the key count as at P0; `Tools/stage release --who vx-1324` (or the name the GO gives); the result lines |
+
+Every leg's line carries what the driver writes: the run's own line quoted, executed against expected and skipped, every failing test by name, restarts, new crash reports by time, Problem Reporter, instances by path, `uptime` at both ends. The saving is read per suite as the mean of three ON against the mean of three OFF, each beside its prediction; the whole-run prediction (about 77–80 s) is not measured by this window and is not claimed from it.
+
+**Stops.** PIN red: stop the window, release, report what was read. A served (ON) test red where its OFF twin in the same window is green: stop and explain before anything lands (A-1324-23 (4) — the landing suites are pace-sensitive). A refusal of the template's ("this world is not the recipe's …", "this store is not the one the capture began from …") or any first difference in a copy: stop, and it is its own finding — no second exclusion (A-1324-24 (5)). An OFF leg red: a red of the suite itself, read by name, never passed. S-2: if the ON legs do not show the saving, the lever comes back out.
+
+**(3) Forced legs:** none in part B (part A's L2 ran them).
+
+**(4) Minutes, honestly:** about 20 s of launch and bundle per leg on top of the run line: PIN ≈ 1; TW-off 3 × ≈ 1.7 ≈ 5; TW-on 3 × ≈ 0.6 ≈ 2; TS-off 3 × ≈ 2.0 ≈ 6; TS-on 3 × ≈ 1.6 ≈ 5; P0, P9 and reading ≈ 2 → **about 21 minutes; ask 25.**
+
+**(5) A QUIET machine for TW and TS** (timing legs, S-2/S-5); PIN is not timing but runs in the same claim, first.
 
 ## FOR THE ORCHESTRATOR
 
