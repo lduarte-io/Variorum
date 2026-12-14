@@ -606,6 +606,24 @@ At "COMPILES FREE":
 2. **Hosted products, headless:** FIX (`DerivedData/vx1170-u6`), R3 (`vx1170-u6-r3`), R4 (`vx1170-u6-r4`), each a fresh folder; the lockfile checked after each.
 3. **ONE window plan** (written into this record before READY): the new hosted suite on FIX (all green) and on R3 / R4 (red by name as above); `WriteWordCountFlipTests`, `TakesBarAndFacesTests`, `TakeStructureDoorTests`, `WriteTakesPanelRoutedTests`, `MCPWireRefusalSweepTests`, `MCPEditFacesTests`, `TutorialMCPChapterTests`, the Trash face suites (named at apply time), on FIX; no phone suite unless C-U6-1 changes `Shared/`. Not timing-sensitive (no QUIET asked).
 
+## WINDOW PLAN (written before the hosted builds; nothing in it has run)
+
+**(1) Products** — each `xcodebuild -scheme Variorum -destination 'platform=macOS' -configuration Debug -derivedDataPath DerivedData/<folder> -disableAutomaticPackageResolution build-for-testing` from `App/Variorum/`, ONE at a time, a FRESH folder each (never a clone), `git status --porcelain` after each (the lockfile trap):
+- `vx1170-u6` — FIX: the branch tip with A1–A6 (its SHA said at READY).
+- `vx1170-u6-r3` — R3: FIX with `EditorViewModel.updateCaretContext`'s `if !suppressEditProcessing,` → `if` (VX-739's guard reverted; a working-tree edit, restored with `git restore --staged --worktree` the moment the build ends, `git diff` empty).
+- `vx1170-u6-r4` — R4: FIX with `TakesViewModel.adopt`'s receipt block removed (same discipline).
+
+**(2) Legs** (`test-without-building`, `-only-testing:VariorumTests/<Type>` per type, a zsh ARRAY with its count, a fresh result bundle each, every run through `Tools/assert-tests-ran`; the NORMAL host; no knob):
+- **H1 — FIX, 22 types:** `(MoveTakeUndoCountTests WriteWordCountFlipTests TakesBarTakeCountTests TakesPanelBlockLabelTests TakeMovedReceiptWordingTests TakesProseFaceTests TakeToBlockDoorTests CopyAllTakesDoorTests WriteTakesPanelRoutedCommandTests MCPWireRefusalSweepTests MCPEditFacesTests TutorialMCPChapterTests IAAndTrashShapeTests LifecycleFacesTests TrashBookNotesTests TrashEmptyBlockSweepTests TrashMultiSelectTests RecoveryDoorsTests TrashFirstPaintTests TrashListingRestartTests TrashMessageBandTests SnippetGroupTrashTests)`. Predicted: all pass, no known issue. **A red `undoingMoveTakeLeavesWritesTotalTrue` here is a STOP (A-1170-25):** I return with the trace before anything is built for it.
+- **H2 — R3, 2 types:** `(MoveTakeUndoCountTests WriteWordCountFlipTests)`. Predicted RED: `undoingMoveTakeLeavesWritesTotalTrue` both cases (12 for 27 after the undo) and VX-739's own `flippingATakeTwiceKeepsTheNotesWordCountTrue` (the control); green: the bar twin, the receipt pin, VX-739's typing guard. A green `undoingMoveTakeLeavesWritesTotalTrue` on R3 means the pin does not reach the class — said plainly, and VX-651's closing evidence is then the walk alone.
+- **H3 — R4, 1 type:** `(MoveTakeUndoCountTests)`. Predicted RED: `thePanelsReceiptForTheMoveGoesWithItsUndo` only (its last line).
+
+**(3) Forced/reverted:** R3 and R4 only, as above; nothing forced.
+
+**(4) Minutes:** H1 about 6, H2 about 2, H3 about 1.5, plus launches — about 11 in all.
+
+**(5) QUIET:** not asked — no leg reads a landing's pace (the counts and the receipt are settled reads behind bounded polls).
+
 ## Walk rows (for the acceptance walk; both voices where the surface has a face)
 
 - **U6-W1 (VX-1194):** a block whose second take holds only spaces and a line break; ⌥⌘⏎ on that take from the Takes board's card and from Write's panel → the refusal in words, nothing minted.
