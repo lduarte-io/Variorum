@@ -1,0 +1,166 @@
+//
+//  ZZU1bWaitsProbeTests.swift — THROWAWAY PROBE, kept as text (never in a
+//  committed tree). Copied into the pinned checkout's ignored
+//  `App/Variorum/VariorumMobileTests/scratchpad/ZZU1bWaitsProbeTests.swift`
+//  for the window, deleted after it.
+//
+//  Each arm runs one of `MobileSurfaceWaitsTests`' pins against a BROKEN
+//  variant of the wait — the same machinery (`SurfaceWait.run`) with the one
+//  check that makes that pin hold taken away — and wraps the pin's own oracle
+//  in `withKnownIssue`, matched on the oracle's words. So the leg reads green
+//  exactly when every variant is red where the pin is green (a variant that
+//  passed the oracle would surface as "Known issue was not recorded").
+//  Every arm prints one `U1bPROBE[<arm>]` line with what it read.
+//
+
+import Foundation
+import SwiftUI
+import Testing
+import UIKit
+
+@MainActor
+@Suite("ZZ unit 1b — the waits' broken variants (probe)", .serialized)
+struct ZZU1bWaitsProbeTests {
+    /// The wait with only `checks` kept; the failure (if any) recorded by name.
+    private func variant(
+        _ surface: HostedSurface<WaitPinView>, _ event: String, settle: SurfaceSettle = .tree,
+        checks: SurfaceWait.Checks, _ landed: () -> Bool
+    ) async -> SurfaceWait.Outcome {
+        await SurfaceWait.run(
+            surface, event, settle: settle, floor: nil, holding: nil,
+            limit: .bound(.seconds(10)), checks: checks, landed)
+    }
+
+    private func mounted(_ model: WaitPinModel, _ body: (HostedSurface<WaitPinView>) async throws -> Void) async throws {
+        try await withHostedSurface(WaitPinView(model: model), mount: .bodyWaits) { surface in
+            try await surface.until("the tree drawn", old: 20) { !surface.visibleLabels.isEmpty }
+            try await body(surface)
+        }
+    }
+
+    // (d) — the sheet, without the animation and quiet checks: returns mid-slide.
+    @Test func sheetEventOnly() async throws {
+        let model = WaitPinModel()
+        try await mounted(model) { surface in
+            let sheet = UIHostingController(rootView: Text("the sheet"))
+            surface.host.present(sheet, animated: true)
+            let outcome = await variant(surface, "the sheet presented", checks: [.event]) {
+                surface.host.presentedViewController === sheet
+            }
+            let moving = WaitPinReads.movingLayers(in: surface.window.layer)
+            print("U1bPROBE[sheetEventOnly] predicted=still moving | turns=\(outcome.turns) seconds=\(outcome.seconds) beingPresented=\(sheet.isBeingPresented) moving=\(moving.count)")
+            withKnownIssue("the variant returns mid-slide") {
+                #expect(moving.isEmpty && !sheet.isBeingPresented, "SHEET STILL MOVING")
+            } matching: { $0.comments.contains { $0.rawValue.contains("SHEET STILL MOVING") } }
+            await surface.settle(40)
+        }
+    }
+
+    // (d) — the push, without the animation and quiet checks.
+    @Test func pushEventOnly() async throws {
+        let model = WaitPinModel()
+        try await mounted(model) { surface in
+            model.path.append(1)
+            let outcome = await variant(surface, "the push", settle: .drawn, checks: [.event]) {
+                surface.visibleLabels.contains("pushed 1")
+            }
+            let moving = WaitPinReads.movingLayers(in: surface.window.layer)
+            print("U1bPROBE[pushEventOnly] predicted=still moving | turns=\(outcome.turns) seconds=\(outcome.seconds) moving=\(moving.count)")
+            withKnownIssue("the variant returns mid-push") {
+                #expect(moving.isEmpty, "PUSH STILL MOVING")
+            } matching: { $0.comments.contains { $0.rawValue.contains("PUSH STILL MOVING") } }
+            await surface.settle(40)
+        }
+    }
+
+    // (d) — the 1-s fade under `.tree` (every check kept): `.drawn` is what holds it.
+    @Test func fadeUnderTree() async throws {
+        let model = WaitPinModel()
+        try await mounted(model) { surface in
+            let clock = ContinuousClock()
+            let start = clock.now
+            withAnimation(.linear(duration: 1.0)) { model.shown = false }
+            let outcome = await variant(surface, "the line faded", settle: .tree, checks: .all) { !model.shown }
+            let waited = clock.now - start
+            print("U1bPROBE[fadeUnderTree] predicted=returns before the fade ends | turns=\(outcome.turns) waited=\(waited)")
+            withKnownIssue("`.tree` does not see a SwiftUI fade") {
+                #expect(waited >= .milliseconds(900), "FADE NOT OUTLASTED")
+            } matching: { $0.comments.contains { $0.rawValue.contains("FADE NOT OUTLASTED") } }
+            await surface.settle(60)
+        }
+    }
+
+    // (d) — the spring, without the animation and quiet checks: the line still moves.
+    @Test func springEventOnly() async throws {
+        let model = WaitPinModel()
+        try await mounted(model) { surface in
+            withAnimation(.spring(duration: 0.8)) { model.offset = 120 }
+            let outcome = await variant(surface, "the line moved", checks: [.event]) { model.offset == 120 }
+            let atReturn = WaitPinReads.frame(surface, "the moving line")
+            await surface.settle(20)
+            let after = WaitPinReads.frame(surface, "the moving line")
+            print("U1bPROBE[springEventOnly] predicted=moved after the return | turns=\(outcome.turns) atReturn=\(String(describing: atReturn)) after=\(String(describing: after))")
+            withKnownIssue("the variant returns mid-spring") {
+                #expect(after == atReturn, "SPRING STILL MOVING")
+            } matching: { $0.comments.contains { $0.rawValue.contains("SPRING STILL MOVING") } }
+        }
+    }
+
+    // (b) — the late flag, without the event check: returns before it is up.
+    @Test func lateWithoutEvent() async throws {
+        let model = WaitPinModel()
+        try await mounted(model) { surface in
+            Task {
+                try? await Task.sleep(for: .milliseconds(300))
+                model.flag = true
+            }
+            let outcome = await variant(surface, "the flag drawn, late", checks: [.animations, .quiet]) {
+                surface.visibleLabels.contains("flag up")
+            }
+            print("U1bPROBE[lateWithoutEvent] predicted=returns before the flag | turns=\(outcome.turns) seconds=\(outcome.seconds) flag=\(model.flag)")
+            withKnownIssue("the variant returns on quiet alone") {
+                #expect(model.flag, "FLAG NOT YET UP")
+            } matching: { $0.comments.contains { $0.rawValue.contains("FLAG NOT YET UP") } }
+            try? await Task.sleep(for: .milliseconds(400))
+        }
+    }
+
+    // (f) — the guard off (a `.turns` mount): the early read records nothing.
+    // Pin (f) is red on this variant: its known issue is not recorded.
+    @Test func guardOff() async throws {
+        let model = WaitPinModel()
+        try await withHostedSurface(WaitPinView(model: model), mount: .turns) { surface in
+            let early = surface.visibleLabels
+            print("U1bPROBE[guardOff] predicted=no issue | read \(early.count) labels before any wait")
+            try await surface.until("the tree drawn", old: 20) { !surface.visibleLabels.isEmpty }
+        }
+    }
+
+    // (e) — the token is not vacuously seen: a write to a property it does not track.
+    @Test func changeOnAnUntrackedProperty() {
+        let model = WaitPinModel()
+        let rows = SurfaceChange.arm { _ = model.rows }
+        model.flag = true
+        print("U1bPROBE[changeOnAnUntrackedProperty] predicted=not seen | seen=\(rows.seen)")
+        #expect(!rows.seen)
+    }
+
+    // Calibration (not a pin): what the real waits take, for the predictions.
+    @Test func measureTheRealWaits() async throws {
+        let model = WaitPinModel()
+        try await mounted(model) { surface in
+            let sheet = UIHostingController(rootView: Text("the sheet"))
+            surface.host.present(sheet, animated: true)
+            try await surface.until("a sheet", old: 40) { surface.host.presentedViewController === sheet }
+            sheet.dismiss(animated: true)
+            try await surface.until("its dismissal", old: 40) { surface.host.presentedViewController == nil }
+            model.path.append(1)
+            try await surface.until("a push", old: 40, settle: .drawn) { surface.visibleLabels.contains("pushed 1") }
+            model.path.removeAll()
+            try await surface.until("a pop", old: 40, settle: .drawn) { surface.visibleLabels.contains("flag down") }
+            for wait in surface.waits.made {
+                print("U1bPROBE[measure] \(wait.event) · \(String(format: "%.3f", wait.seconds)) s · \(wait.turns) turns")
+            }
+        }
+    }
+}
