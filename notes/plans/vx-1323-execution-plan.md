@@ -195,9 +195,9 @@ The roster is listed again from Linear before the ladder.
 
 | # | Piece | Status |
 |---|---|---|
-| 1 | `RuleGrammar.canNeverMatch` + `RuleGrammar.collects` (D-1), the pure suite with its randomized oracle, VX-1295's confirm pin, `hearsApplyingActs`' doc corrected | DONE (commit "the pure can-never-match and collects") — `RuleCanNeverMatchTests` 7 tests green (the oracle 4 seeds × 1,500 rules); red-on-old R-1 PENDING |
-| 2 | `Queries.tagReferences` (D-2), `Queries/TagReferenceQueries.swift`, its state-transition suite `TagReferencesTests` | DONE (commit "what names a tag") — 7 tests green; a new read, red on old by construction |
-| 3 | The sweep's rule (D-6): `unusedTags`, `deleteUnusedTags`' in-write re-check, `unusedTagRegions` | IN-PROGRESS — written; `UnusedTagsTests` + the new `UnusedTagsNamedTests` green filtered (30 tests across the five touched suites); red-on-old R-2 and R-3 PENDING |
+| 1 | `RuleGrammar.canNeverMatch` + `RuleGrammar.collects` (D-1), the pure suite with its randomized oracle, VX-1295's confirm pin, `hearsApplyingActs`' doc corrected | DONE (`9f739a0af`) — `RuleCanNeverMatchTests` 7 tests green (the oracle 4 seeds × 1,500 rules); R-1 red on old |
+| 2 | `Queries.tagReferences` (D-2), `Queries/TagReferenceQueries.swift`, its state-transition suite `TagReferencesTests` | DONE (`7db4385c2`) — 7 tests green; a new read, red on old by construction |
+| 3 | The sweep's rule (D-6): `unusedTags`, `deleteUnusedTags`' in-write re-check, `unusedTagRegions` | DONE (commit "the sweep's rule") — `UnusedTagsTests` + the new `UnusedTagsNamedTests` green filtered (30 tests across the five touched suites); R-2 and R-3 PENDING. The hosted `VX1157UnusedTagLanesTests` no longer compiles at this commit (it calls `unusedTags` without `now:`, and its premise — an empty lane's tag counts unused — is retired); piece 4 retires it |
 | 4 | The sheet's lane lines retire (VX-1157) + the vocabulary grep + the sweep's words | NOT-STARTED |
 | 5 | The whole core package; the hosted suites listed OWED | NOT-STARTED |
 
@@ -205,7 +205,7 @@ Machinery: builds were CLOSED (QUIET) at spawn; reading and tracing ran under it
 
 **Red-on-old, each announced here before it runs (behavioural reverts, the API kept; restored with `git restore`, verified by `git diff`):**
 
-- **R-1 (VX-1295's confirm pin, `RuleCanNeverMatchTests.aRuleThatCannotCollectNeverPromisesTo`):** `RuleGrammar.collects`' body becomes `hearsApplyingActs(term)` — the predicate the doors read before it. Expected red: the dead-only rule and `garden and walk` with walk dead (and the never-matching starred rule). Result: PENDING.
+- **R-1 (VX-1295's confirm pin, `RuleCanNeverMatchTests.aRuleThatCannotCollectNeverPromisesTo`):** `RuleGrammar.collects`' body becomes `hearsApplyingActs(term)` — the predicate the doors read before it. Expected red: the dead-only rule and `garden and walk` with walk dead (and the never-matching starred rule). Result: RED as expected, 22:32 — `aRuleThatCannotCollectNeverPromisesTo` failed at lines 265 (`collects(.tag("walk"))`), 266 (`garden and walk`) and 273 (`star and not star`), line 267 (`walk or star`) green; the oracle's `collects` comparison failed on all four seeds. Restored by `git restore`; `git diff` on the file empty.
 - **R-2 (the sweep's naming half — `UnusedTagsNamedTests`, every "not listed" / "deletes nothing"):** `Queries.NamedTagSubtrees.holds` answers `false`. Expected red: every named-tag expectation; the controls green. Result: PENDING.
 - **R-3 (the listing's region — `UnusedTagsTests.theRegionHoldsEverythingTheReadTouchesAndNoKeystroke`):** `unusedTagRegions()` without its `reading` and `purge_intent` entries (the old region). Expected red: "read but not named" on the reading and purge-intent columns, and the reading/purge-intent wake expectations. Result: PENDING.
 

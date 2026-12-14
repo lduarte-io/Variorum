@@ -186,7 +186,7 @@ final class TagsViewModel {
     func startUnused() async {
         let wingID = session.wing.currentID
         do {
-            for try await value in session.database.observeUnusedTags(wingID: wingID) {
+            for try await value in session.database.observeUnusedTags(wingID: wingID, now: session.now) {
                 unusedWingID = wingID
                 if value != unused { unused = value }
             }

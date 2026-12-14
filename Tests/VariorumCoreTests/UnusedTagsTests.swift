@@ -36,8 +36,12 @@ import Testing
 
 // MARK: - Helpers
 
+/// The listing's moment: a day after the harness clock starts, so everything
+/// these tests send to the Trash is inside its window.
+private let sweepNow = Date(timeIntervalSince1970: 1_782_864_000 + 86_400)
+
 private func unusedPaths(_ db: AppDatabase, wing: String = "") throws -> [String] {
-    try db.read { try Queries.unusedTags($0, wingID: wing).map(\.path) }
+    try db.read { try Queries.unusedTags($0, wingID: wing, now: sweepNow).map(\.path) }
 }
 
 private func livePaths(_ db: AppDatabase) throws -> [String] {
@@ -123,7 +127,7 @@ struct UnusedTagsTests {
                     == ["home/den", "life/dreams", "work", "work/old", "work/old/x"])
             // Tag by tag, the brain agrees with the listing.
             try db.read { database in
-                let listed = Set(try Queries.unusedTags(database, wingID: "").map(\.id))
+                let listed = Set(try Queries.unusedTags(database, wingID: "", now: sweepNow).map(\.id))
                 for tag in try Queries.allTags(database, wingID: "") {
                     let worn = try Queries.tagSubtreeIsWorn(
                         database, tagID: tag.id, scope: .library(countingTrashRevivable: true))
@@ -144,8 +148,8 @@ struct UnusedTagsTests {
             let farNote = try ops.createPost(title: "far", wingId: far.id)
             _ = try ops.applyTag(farB.id, toPost: farNote.id)
 
-            let home = try db.read { try Queries.unusedTags($0, wingID: "") }
-            let away = try db.read { try Queries.unusedTags($0, wingID: far.id) }
+            let home = try db.read { try Queries.unusedTags($0, wingID: "", now: sweepNow) }
+            let away = try db.read { try Queries.unusedTags($0, wingID: far.id, now: sweepNow) }
             #expect(home.map(\.id) == [homeA.id])
             #expect(away.map(\.id) == [farA.id], "Far's own unused twin; its worn b is off")
         }
@@ -170,6 +174,24 @@ struct UnusedTagsTests {
             _ = try ops.applyTag(worn.id, toPost: note.id)
             let block = try ops.seedBlock(in: note.id, text: "b").block.id
             _ = try ops.applyTag(blockWorn.id, toBlock: block)
+            // The naming half's every arm: a rule through a retired copy, a
+            // lane (its heading read), a tagging list, a group-by, and a
+            // reading in the Trash.
+            let namedTag = try ops.createTag(name: "named")
+            try db.write {
+                try $0.execute(sql: """
+                    INSERT INTO tag (id, name, path, wing_id, created_at, updated_at, deleted_at, folded_into)
+                    VALUES ('named-copy', 'named', 'named', '', '2026-06-01T00:00:00.000Z',
+                            '2026-06-01T00:00:00.000Z', '2026-06-02T00:00:00.000Z', ?)
+                    """, arguments: [namedTag.id])
+            }
+            _ = try ops.createReading(
+                name: "g", kind: .gathering, querySpec: try RuleGrammar.encode(.tag("named-copy")),
+                lanes: [.init(rule: .tag(namedTag.id))])
+            _ = try ops.createReading(name: "b", kind: .book, groupingTagId: namedTag.id, autoTagIDs: [namedTag.id])
+            let trashed = try ops.createReading(
+                name: "t", kind: .gathering, querySpec: try RuleGrammar.encode(.tag(namedTag.id)))
+            _ = try ops.deleteReading(trashed.id)
 
             try db.read { database in
                 let captured = LockIsolated<[String]>([])
@@ -180,7 +202,7 @@ struct UnusedTagsTests {
                     captured.withValue { $0.append(sql) }
                 }
                 for wingID in ["", far.id] {
-                    _ = try Queries.unusedTags(database, wingID: wingID)
+                    _ = try Queries.unusedTags(database, wingID: wingID, now: sweepNow)
                 }
                 capturing.setValue(false)
                 var derived = DatabaseRegion()
@@ -223,13 +245,28 @@ struct UnusedTagsTests {
                               .update(tableName: "variant", columnNames: ["working_text"])] {
                     #expect(!named.isModified(byEventsOfKind: event), "a take's writes never wake it")
                 }
-                // …and what changes the answer does.
+                // A reading's stamps and its non-naming settings never wake it.
+                for column in ["updated_at", "sort_field", "starred", "shelf_position", "locked", "word_target"] {
+                    #expect(!named.isModified(byEventsOfKind: .update(tableName: "reading", columnNames: [column])),
+                            "reading.\(column) never wakes the count")
+                }
+                // …and what changes the answer does: a wearer's life, an
+                // application, a tag, and (VX-1323 D-6) what names a tag and
+                // where its reading stands.
                 for event in [
                     DatabaseEventKind.update(tableName: "container", columnNames: ["deleted_at"]),
                     .update(tableName: "block", columnNames: ["deleted_at"]),
                     .insert(tableName: "post_tag"), .insert(tableName: "block_tag"),
                     .update(tableName: "post_tag", columnNames: ["deleted_at"]),
                     .delete(tableName: "container"), .insert(tableName: "tag"),
+                    .update(tableName: "tag", columnNames: ["folded_into"]),
+                    .update(tableName: "reading", columnNames: ["query_spec"]),
+                    .update(tableName: "reading", columnNames: ["lanes"]),
+                    .update(tableName: "reading", columnNames: ["auto_tag_ids"]),
+                    .update(tableName: "reading", columnNames: ["grouping_tag_id"]),
+                    .update(tableName: "reading", columnNames: ["deleted_at"]),
+                    .update(tableName: "reading", columnNames: ["wing_id"]),
+                    .insert(tableName: "reading"), .insert(tableName: "purge_intent"),
                 ] {
                     #expect(named.isModified(byEventsOfKind: event), "\(event) wakes it")
                 }
@@ -254,7 +291,7 @@ struct UnusedTagsTests {
             _ = try ops.applyTag(w.id, toPost: note.id)
             stack.removeAll()
 
-            let listed = try db.read { try Queries.unusedTags($0, wingID: "") }
+            let listed = try db.read { try Queries.unusedTags($0, wingID: "", now: sweepNow) }
             #expect(listed.map(\.id) == [a.id, b.id, c.id])
 
             let taken = try ops.deleteUnusedTags(listed.map(\.id))

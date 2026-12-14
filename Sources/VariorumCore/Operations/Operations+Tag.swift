@@ -165,13 +165,15 @@ extension Operations {
     /// - **Confirmed ∩ still-qualifying, subtree-aware (batch D's rule carried
     ///   to subtrees), decided INSIDE the write** — a check made before it is
     ///   a snapshot. Walking the confirmed ids in path order, a tag's subtree
-    ///   is taken only when the tag is still live, still unused by the ONE
-    ///   brain (`Queries.tagSubtreeIsWorn`, `.library(countingTrashRevivable:
-    ///   true)` — vx-809's mint; a Trash-revivable wearer keeps it, P-828-3),
-    ///   and every live tag under it NOW was confirmed (a child minted since
-    ///   the sheet opened keeps its ancestors: the act never deletes more than
-    ///   the sheet showed). A tag that fails goes no further; its confirmed
-    ///   children are asked on their own.
+    ///   is taken only when the tag is still live, still unused by both halves
+    ///   of `Queries.unusedTags`' rule — nothing names a tag of its subtree
+    ///   (`Queries.NamedTagSubtrees`, read once over the confirmed tags'
+    ///   wings) and nothing wears one (`Queries.tagSubtreeIsWorn`,
+    ///   `.library(countingTrashRevivable: true)`) — and every live tag under
+    ///   it NOW was confirmed (a child minted since the sheet opened keeps its
+    ///   ancestors: the act never deletes more than the sheet showed). A tag
+    ///   that fails goes no further; its confirmed children are asked on their
+    ///   own.
     /// - **Nothing left ⇒ nothing written** — no row, no outbox entry, no undo
     ///   entry; the answer is empty and the door speaks the refusal.
     ///
@@ -186,10 +188,24 @@ extension Operations {
                 db,
                 sql: "SELECT * FROM tag WHERE deleted_at IS NULL AND id IN (\(marks)) ORDER BY path, id",
                 arguments: StatementArguments(confirmed.sorted()))
-            let stamp = DateFormatter.variorumISO8601.string(from: date.now)
+            guard !candidates.isEmpty else { return nil }
+            let now = date.now
+            let stamp = DateFormatter.variorumISO8601.string(from: now)
+            // Every live tag of the candidates' stored wings: each candidate's
+            // whole subtree is among them (`tagSubtree`'s rule).
+            let wings = Array(Set(candidates.map(\.wingId))).sorted()
+            let vocabulary = try Tag.fetchAll(
+                db,
+                sql: """
+                    SELECT * FROM tag WHERE deleted_at IS NULL
+                       AND wing_id IN (\(databaseQuestionMarks(count: wings.count)))
+                    """,
+                arguments: StatementArguments(wings))
+            let named = try Queries.NamedTagSubtrees(db, tags: vocabulary, now: now)
             var taken: [String] = []
             var takenSet: Set<String> = []
             for tag in candidates where !takenSet.contains(tag.id) {
+                guard !named.holds(tag) else { continue }
                 guard try !Queries.tagSubtreeIsWorn(
                     db, tagID: tag.id, scope: .library(countingTrashRevivable: true))
                 else { continue }
