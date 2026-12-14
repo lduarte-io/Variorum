@@ -21,6 +21,8 @@
 //    entry "Delete Unused Tags" that undoes and redoes whole; confirmed ∩
 //    still-unused, subtree-aware, decided inside the write; nothing left ⇒
 //    nothing written.
+//  The other half of "unused" — nothing NAMES the tag — is pinned in
+//  `UnusedTagsNamedTests`.
 //
 //  An Improvement, not a bug: the old tree had no listing and no act, so no
 //  red-on-old exists. The mutation probes M-E1…M-E3 in the record show which

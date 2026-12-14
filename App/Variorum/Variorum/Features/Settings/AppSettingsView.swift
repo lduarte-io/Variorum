@@ -1104,9 +1104,6 @@ struct TagManagerPane: View {
     /// write, so the list need not move under her while she decides); nil
     /// while the sheet is down.
     @State private var sweep: UnusedTagSelection?
-    /// VX-1157: the lanes that name a tag in the wing the boxes list, read
-    /// when the sheet opens — the sheet says which of them name a checked tag.
-    @State private var sweepLanes: [Queries.LaneTagUse] = []
     /// VX-840: what the sweep said — its receipt or its refusal — in the
     /// pane's own message line (the Settings window has no status bar).
     @State private var sweepLine: SweepLine?
@@ -1208,11 +1205,7 @@ struct TagManagerPane: View {
                 if Self.showsSweepDoor(unusedCount: tags.unused.count) {
                     Button(TagManagerCopy.doorLabel(count: tags.unused.count)) {
                         sweepLine = nil
-                        sweepLanes = []
                         sweep = Self.selection(for: tags.unused)
-                        if let wing = tags.unusedWingID {
-                            Task { sweepLanes = await tags.laneTagUses(wingID: wing) }
-                        }
                     }
                     .help(TagManagerCopy.doorHelp)
                     .accessibilityLabel(CapabilityRegistry.capability(.deleteUnusedTags).verb)
@@ -1249,7 +1242,6 @@ struct TagManagerPane: View {
         // `TagsViewModel.adopt`.)
         .onChange(of: session.wing.currentID) { _, _ in
             sweep = nil
-            sweepLanes = []
             sweepLine = nil
             promote = nil
             newTagSheet = false
@@ -1268,7 +1260,6 @@ struct TagManagerPane: View {
                 UnusedTagsSheet(
                     selection: Binding(get: { sweep ?? current }, set: { sweep = $0 }),
                     wingName: tags.shownWing.name,
-                    laneUses: sweepLanes,
                     onCancel: { sweep = nil },
                     onDelete: { ids in
                         sweep = nil
@@ -1329,14 +1320,11 @@ struct TagManagerPane: View {
 /// tag of the wing, indented as the manager indents, all checked, the boxes
 /// LINKED to `deleteTag`'s subtree reality (`UnusedTagSelection`). Its
 /// destructive button IS the one confirm — it names the checked count — and
-/// the act is ONE ⌥⌘Z entry, "Delete Unused Tags". Above the button it names
-/// the lanes a checked tag is named by, which stay (VX-1157).
+/// the act is ONE ⌥⌘Z entry, "Delete Unused Tags". A tag a book or gathering
+/// names is never listed (`Queries.unusedTags`).
 struct UnusedTagsSheet: View {
     @Binding var selection: UnusedTagSelection
     let wingName: String
-    /// VX-1157: the wing's lanes that name a tag (`TagManagerCopy.laneLines`
-    /// says which name a checked one).
-    var laneUses: [Queries.LaneTagUse] = []
     let onCancel: () -> Void
     let onDelete: ([String]) -> Void
 
@@ -1348,7 +1336,7 @@ struct UnusedTagsSheet: View {
             Text(TagManagerCopy.sheetLine)
                 .font(.caption)
                 .foregroundStyle(.secondary)
-                .lineLimit(3)
+                .lineLimit(4)
                 .fixedSize(horizontal: false, vertical: true)
             List(selection.rows) { row in
                 Toggle(isOn: Binding(
@@ -1367,15 +1355,6 @@ struct UnusedTagsSheet: View {
                 .toggleStyle(.checkbox)
             }
             .frame(minHeight: 200)
-            // Two gatherings may share a name, so two lines may read alike.
-            let laneLines = TagManagerCopy.laneLines(laneUses, checked: Set(selection.checkedIDs))
-            ForEach(Array(laneLines.enumerated()), id: \.offset) { _, line in
-                Text(line)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-                    .lineLimit(2)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
             HStack {
                 Spacer()
                 Button("Cancel", role: .cancel) { onCancel() }

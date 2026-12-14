@@ -132,7 +132,10 @@ The AI door's `tag_unused_in_reach` (on `remove_tag`) keeps its meaning: no note
 
 ## 11. The sentences (every one PROVISIONAL; the one list for her)
 
-Kept current by each batch: the sentence as built, and its place. Empty until batch 3 lands the first.
+Kept current by each batch: the sentence as built, and its place.
 
 | # | Place | The sentence as built | Batch |
 |---|---|---|---|
+| 1 | Settings ▸ Tags, the hover of the "Delete N unused tags…" door (`TagManagerCopy.doorHelp`) — corrected: it said only what wears a tag | "Tags no note, snippet or thing in the Trash wears, and no book or gathering names — you choose which go" | 1 |
+| 2 | Settings ▸ Tags, the unused-tags sheet's line under its title (`TagManagerCopy.sheetLine`; its line limit 3 → 4) — corrected likewise | "No note or block wears these and no book or gathering names them — not even in the Trash. Uncheck any you want to keep; ⌥⌘Z puts the rest back." | 1 |
+| 3 | The same sheet, above its buttons — RETIRED with VX-1157's lane lines (P-1151-B4-2's words), since a tag a lane names is never listed | (gone) "Also named by the lane “monday” in “week” — the lane will stay, empty." and its family: "…the lanes “a” and “b” in “…” — the lanes will stay.", "Also named by N lanes in “…”…", "Also named by lanes in N more gatherings." | 1 |

@@ -987,11 +987,11 @@ nonisolated enum CapabilityID: String, CaseIterable, Sendable {
     /// road). Deliberately NOT `.palette`: a taxonomy delete is decided where
     /// the taxonomy is shown.
     case deleteTag
-    /// Settings ▸ Tags' sweep (VX-840) — every tag of the wing nothing wears,
-    /// listed checked, the checked ones deleted in ONE confirmed act with ONE
-    /// ⌥⌘Z entry. `.surface`, `.deleteTag`'s home; drawn only while the wing
-    /// has
-    /// an unused tag (P-2), its label carrying the count.
+    /// Settings ▸ Tags' sweep (VX-840) — every tag of the wing nothing wears
+    /// or names (`Queries.unusedTags`), listed checked, the checked ones
+    /// deleted in ONE confirmed act with ONE ⌥⌘Z entry. `.surface`,
+    /// `.deleteTag`'s home; drawn only while the wing has an unused tag (P-2),
+    /// its label carrying the count.
     case deleteUnusedTags
     /// Settings ▸ Tags' colour door (VX-1150) — each row's swatch opens the
     /// selector (the twelve defaults, "none", a custom hex and the colour
