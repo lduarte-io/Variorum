@@ -1,6 +1,6 @@
 # VX-1232 — Lanes and tags polish, round 2: what her look found
 
-**STATUS: OPEN 2026-12-13 — /architect-phase, an overnight run at her word (she is away); Fable orchestrates, Opus implements and cold-reviews; the stage coordinator is dec11.** Worktree `~/dev/variorum-vx-1232`, branch `vx-1232-lanes-tags-polish-2`, the Pro. Wave 2, beside the tag fold (VX-1186), Takes & Compare (VX-1170) and Wings (VX-1086).
+**STATUS: CLOSED 2026-12-14 — merged to main by PR #81, merge commit `f0ad0d096`, at her word ("lines and tags can merge before the crash fix").** The run: /architect-phase, overnight at her word; Fable orchestrated, Opus implemented and cold-reviewed; the stage coordinator was dec11. Branch `vx-1232-lanes-tags-polish-2` (deleted at the tidy). Wave 2, beside the tag fold (VX-1186), Takes & Compare (VX-1170) and Wings (VX-1086). Her bundle: `notes/handoffs/vx-1232-handoff.md`.
 
 ## FOR A LATER READER
 
@@ -12,7 +12,7 @@
 
 **The evidence** is the cutover record's ledger (`notes/plans/vx-1232/orchestrator-cutover.md`) — every window's own result line, the red trees' reversal discipline, both core-whole lines at the tip.
 
-**THE ONE OPEN ITEM — the merge, blocked on VX-1363.** Two whole-Mac gate runs on `vx1232-b4g2` (tip `5e9f07964`) each ended in the SAME test-host crash: AttributeGraph's own table exhausted (`AG::data::table::grow_region`, "exhausted data space"), ~42–46 min in, a different bystander test each time, every one of this branch's suites green before it; the memory legs showed main's and this branch's products climbing alike, so the branch is the last straw, not the cause. dec11's ruling: a crashed run never merges — the merge waits for VX-1363 (vx-1324's ceiling fix), then one passing gate, then the close in the cutover record's numbered order. The handoff (`notes/handoffs/vx-1232-handoff.md`) is written with the gate line left open.
+**THE GATE AND THE MERGE, settled.** The merge gate ran three times: runs 1 and 2 ended in the test host's own crash — AttributeGraph's table exhausted (`AG::data::table::grow_region`), traced by dec11 to the Mac's page-KEEPING state, machine-dependent, this branch's tests cleared as the cause (VX-1363, open, vx-1324's). Gate 3 ran whole and uncrashed — "✘ Test run with 7105 tests in 1247 suites failed after 2890.846 seconds with 15 issues (including 14 known issues)", 7,071 executed, the find-bar test the SOLE red, covered whole by her quoted word "yes" (main's own product failed it alone 3 of 3 right after — VX-1293's mark); the normal-host escape leg beside it passed 4 of 4; never called green; it got through because the Mac was in its page-FREEING state — the crash itself is not fixed. Her morning word, relayed by dec11, settled the order: "lines and tags can merge before the crash fix" — merged as PR #81, merge commit `f0ad0d096`, 2026-12-14. Every quoted line: the cutover record §§6, 10–20.
 
 ## KICKOFF — her message (pasted 2026-12-13 into the `vx-1232` window; verbatim)
 
