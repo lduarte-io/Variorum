@@ -382,10 +382,8 @@ final class TakesArticleScroll {
     /// watch looks after a QUIET interval — the row's settled place — and a
     /// correction then spends the step, which decides with the frame the
     /// column has settled on. A block on the page she left: no correction,
-    /// no motion. A block off it: one reveal, after the quiet — and the reveal
-    /// ENDS the riding through (the step clears this at its aim): the restore's
-    /// hold ended with it, so the reveal lands by the in-storm re-aim, never a
-    /// second correction. Set by the resolver, per landing.
+    /// no motion. A block off it: one reveal, after the quiet. Set by the
+    /// resolver, per landing.
     @ObservationIgnored private var articleEntryRidesThrough = false
 
     /// **R-Q20, as a rule** (the block she came from wins; switching modes
@@ -697,10 +695,6 @@ final class TakesArticleScroll {
         // re-aimed after the reveal would haul the page back. Decided here,
         // the one place a reveal is decided, never beside the view's scroll.
         endArticleHold()
-        // A ride-through entry's reveal ends its riding through: the page is
-        // the landing's from this aim, so the column re-estimating under it is
-        // re-aimed in the storm like any entry's (`reaimWhereTheColumnReEstimated`).
-        articleEntryRidesThrough = false
         let edge = landingEdge(landing, frame: frame, order: order)
         // An unrealized row is aimed at the EXACT plain edge; the band
         // follows from its real height when it reports there.
@@ -833,13 +827,10 @@ final class TakesArticleScroll {
     /// re-lays it out, and every aim still comes out of the same pocket.
     ///
     /// **Which landings.** The ENTRY kind only (every other kind keeps R-Q1's
-    /// reveal): one that starts from the mount's top — it OUTRANKED the
-    /// memory, or there was none — and a RIDE-THROUGH entry (R-18l-13, a plain
-    /// round trip) once it has revealed. Before its reveal the restore owns
-    /// that page and holds it by this same cadence, and the landing decides
-    /// from quiet by design; its reveal ends the hold, and from then on the
-    /// seeded column re-estimating under the reveal is this road's case
-    /// exactly.
+    /// reveal), and only one that starts from the mount's top — it
+    /// OUTRANKED the memory, or there was none. Never the RIDE-THROUGH entry
+    /// (R-18l-13, a plain round trip): the restore owns that page and holds it
+    /// by this same cadence, and that landing decides from quiet by design.
     ///
     /// Cost (P1): O(1) per report — a comparison and a dictionary read; the
     /// slot order is built only when a re-aim is decided, at most once per
