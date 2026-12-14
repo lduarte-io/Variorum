@@ -505,6 +505,21 @@ final class WorkspaceModel {
         return !showing.isEmpty
     }
 
+    /// **A book deleted from its own page** (VX-1327): every pane of this
+    /// window showing it leaves for the Bookcase, never taking her focus — the
+    /// page holds nothing once its book is in the Trash. Answers whether a
+    /// pane left.
+    @discardableResult
+    func booksDeleted(_ ids: [String]) -> Bool {
+        let gone = Set(ids)
+        let showing = panes.filter { pane in
+            if case .reading(let id)? = selections[pane] { return gone.contains(id) }
+            return false
+        }
+        for pane in showing { select(.shelf, in: pane, takingFocus: false) }
+        return !showing.isEmpty
+    }
+
     /// The strip's manual reorder (her round-7 ruling). *Since VX-139 the
     /// remembered strip carries this order too* — her ruling made the
     /// REORDER a gesture rather than a setting, and her VX-139 ask extends

@@ -209,6 +209,7 @@ struct BookView: View {
         onBookMode: ((String, BookStructureModel.ViewMode?) -> Void)? = nil,
         bookSearch: BookSearchModel? = nil,
         onOpenSearchHit: ((BookOpenDoor.Landing) -> Void)? = nil,
+        onBookDeleted: ((String) -> Void)? = nil,
         noteRoads: BookNoteRoads = BookNoteRoads(),
         cardTags: BookCardTagsModel? = nil,
         readTitles: BookReadTitlesModel? = nil,
@@ -237,9 +238,10 @@ struct BookView: View {
         // `structure` is injectable for the same reason `model` is:
         // a hosted test drives the view MODE from outside, and hosted
         // `.task` appearance callbacks don't fire under the test host.
-        _structure = State(
-            initialValue: structure
-                ?? BookStructureModel(session: session, readingID: readingID))
+        let resolvedStructure = structure ?? BookStructureModel(session: session, readingID: readingID)
+        // VX-1327: a delete landed from the page's own door leaves the page.
+        if let onBookDeleted { resolvedStructure.onBookDeleted = onBookDeleted }
+        _structure = State(initialValue: resolvedStructure)
         // Injectable for `model`'s reason: a pin drives the door's `adopt`.
         _arrivals = State(
             initialValue: arrivals
@@ -2903,6 +2905,16 @@ struct BookView: View {
                                 querySpec: structure.reading?.querySpec,
                                 choose: { cardTags.setPosition($0) })
                         }
+                        // VX-1327: a gathering that can never show a note says
+                        // why IN the title block, at the page's width and on as
+                        // many lines as it needs (no note can ever arrive under
+                        // it, so taking room moves nothing she reads); the
+                        // ordinary empty line stays out of flow, below.
+                        if model.entries.isEmpty,
+                           BookEmptyStateCopy.isDeadGathering(structure.reading, structure.standing) {
+                            BookEmptyStateLine(tokens: tokens, structure: structure, lines: 4, face: "outline")
+                                .padding(.top, 6)
+                        }
                     }
                     // Where the title block's foot (the controls row's) stands
                     // on the page, for the DEBUG oracle
@@ -2923,8 +2935,9 @@ struct BookView: View {
                     // the page's top no scroll could make up a line leaving
                     // the flow above them (A-1232-17, PROVISIONAL P-1232-B5-3).
                     .overlay(alignment: .bottomLeading) {
-                        if model.entries.isEmpty {
-                            BookEmptyStateLine(tokens: tokens, structure: structure)
+                        if model.entries.isEmpty,
+                           !BookEmptyStateCopy.isDeadGathering(structure.reading, structure.standing) {
+                            BookEmptyStateLine(tokens: tokens, structure: structure, face: "outline")
                         }
                     }
                     // ONE ForEach over the rows, whose identities ARE the landing

@@ -65,8 +65,19 @@ final class BookStructureModel {
     /// (VX-1327). `.none` for a book.
     private(set) var standing: Queries.RuleStanding = .none
     /// The state doors the empty state's Delete Gathering… opens (the
-    /// existing act and its confirm — `bookStateConfirms`).
-    @ObservationIgnored private(set) lazy var stateDoors = BookStateDoors(session: session)
+    /// existing act and its confirm — `bookStateConfirms`). A delete that
+    /// lands through them tells the page its book is gone (`onBookDeleted`).
+    @ObservationIgnored private(set) lazy var stateDoors: BookStateDoors = {
+        let doors = BookStateDoors(session: session)
+        doors.onLanded = { [weak self] act, readingID in
+            guard act == .deleteBook else { return }
+            self?.onBookDeleted?(readingID)
+        }
+        return doors
+    }()
+    /// The shell's road away from a book deleted from its own page (the pane
+    /// leaves for the Bookcase — `WorkspaceModel.booksDeleted`).
+    @ObservationIgnored var onBookDeleted: ((String) -> Void)?
     private(set) var lastError: String?
     var mode: ViewMode = .outline
     /// Set exactly once from the first observed reading row (a finished

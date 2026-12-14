@@ -68,6 +68,8 @@ struct BookEmptyStateLine: View {
     let structure: BookStructureModel
     var font: Font? = nil
     var lines: Int = 1
+    /// Which face draws it, for the DEBUG oracle's key.
+    var face: String = ""
 
     var body: some View {
         let dead = BookEmptyStateCopy.isDeadGathering(structure.reading, structure.standing)
@@ -75,6 +77,20 @@ struct BookEmptyStateLine: View {
             words
                 .foregroundStyle(tokens.muted)
                 .lineLimit(lines)
+                .fixedSize(horizontal: false, vertical: true)
+                #if DEBUG
+                .onGeometryChange(for: CGSize.self) { $0.size } action: { shown in
+                    BookEmptyStateProbe.record(key, words: line, shown: shown)
+                }
+                // The same words with no line limit at the same width: a taller
+                // twin means the drawn line is cut off.
+                .background {
+                    words.lineLimit(nil).fixedSize(horizontal: false, vertical: true).hidden()
+                        .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { whole in
+                            BookEmptyStateProbe.record(key, whole: whole)
+                        }
+                }
+                #endif
             if dead, let readingID = structure.reading?.id {
                 Button(tokens.chromeLabel(BookEmptyStateCopy.deleteDoor)) {
                     Task { await structure.stateDoors.open(.deleteBook, readingID: readingID) }
@@ -89,10 +105,43 @@ struct BookEmptyStateLine: View {
         .bookStateConfirms(structure.stateDoors)
     }
 
+    private var line: String { BookEmptyStateCopy.line(for: structure.reading, standing: structure.standing) }
+
     /// The words, in the host's font unless one is given (each face kept its
     /// own).
     private var words: Text {
         let text = Text(BookEmptyStateCopy.line(for: structure.reading, standing: structure.standing))
         return font.map { text.font($0) } ?? text
     }
+
+    #if DEBUG
+    private var key: String { BookEmptyStateProbe.key(structure.readingID, face: face) }
+    #endif
 }
+
+#if DEBUG
+/// **What the empty state drew, as a test oracle**: its words, the size the
+/// words were drawn at, and the height the same words need with no line limit
+/// at that width — a cut-off line draws shorter than its whole. Keyed by book
+/// and face. DEBUG only.
+enum BookEmptyStateProbe {
+    struct Drawn: Equatable {
+        var words = ""
+        var shown = CGSize.zero
+        var whole: CGFloat = 0
+    }
+
+    static var drawn: [String: Drawn] = [:]
+
+    static func key(_ readingID: String, face: String) -> String { readingID + "|" + face }
+
+    static func record(_ key: String, words: String, shown: CGSize) {
+        drawn[key, default: Drawn()].words = words
+        drawn[key, default: Drawn()].shown = shown
+    }
+
+    static func record(_ key: String, whole: CGFloat) {
+        drawn[key, default: Drawn()].whole = whole
+    }
+}
+#endif

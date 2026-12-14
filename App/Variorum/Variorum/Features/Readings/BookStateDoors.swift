@@ -602,6 +602,9 @@ final class BookStateDoors {
     @ObservationIgnored let session: AppSession
     /// The confirm on screen — the host presents `.sheet(item:)` over it.
     var pending: BookStateConfirm?
+    /// Hears an act that LANDED, with its book — set by a host that must
+    /// follow the act (the book's own page leaves when its delete lands).
+    @ObservationIgnored var onLanded: ((CapabilityID, String) -> Void)?
 
     init(session: AppSession) {
         self.session = session
@@ -829,6 +832,7 @@ final class BookStateDoors {
                 }
             }
             session.status.receipt(receipt)
+            onLanded?(act, readingID)
             return true
         } catch {
             session.status.refuse(BookStateCopy.refusal(
