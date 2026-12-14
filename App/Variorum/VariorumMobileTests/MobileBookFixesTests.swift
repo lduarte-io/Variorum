@@ -779,20 +779,10 @@ struct MobileGatheringWordTests {
                     "sweep root missing: \(root.lastPathComponent)")
             let walk = try #require(FileManager.default.enumerator(
                 at: root, includingPropertiesForKeys: nil))
-            for case let url as URL in walk where url.pathExtension == "swift" {
-                walked[index] += 1
-                let source = try String(contentsOf: url, encoding: .utf8)
-                for literal in MobileNoRedirectSweepTests.stringLiteralContents(of: source)
-                where Self.containsWord("smart", in: literal) {
-                    if let hit = exempt.firstIndex(where: {
-                        $0.file == url.lastPathComponent && $0.literal == literal
-                    }) {
-                        exemptHits[hit] += 1
-                        continue
-                    }
-                    offenders.append("\(url.lastPathComponent): \"\(literal)\"")
-                }
-            }
+            let read = try Self.saysSmartScan(
+                walk, exempt: exempt, oneByOne: MobileSourceScans.oneByOne,
+                offenders: &offenders, exemptHits: &exemptHits)
+            walked[index] += read
         }
         #expect(walked[0] > 60, "the walk must reach the phone's sources (walked \(walked[0]))")
         #expect(walked[1] > 60, "the walk must reach the shared sources (walked \(walked[1]))")
@@ -806,6 +796,34 @@ struct MobileGatheringWordTests {
             .map { "\(exempt[$0].file): \"\(exempt[$0].literal)\" matched \(exemptHits[$0])" }
         #expect(misfits.isEmpty, "every exemption covers exactly one literal — \(misfits)")
         #expect(exempt.allSatisfy { !$0.why.isEmpty })
+    }
+
+    /// The walk of one root, added to the running tallies: the literals that
+    /// say "smart" and are not exempt, and the literals each exemption
+    /// covered; returns the Swift files it read. `oneByOne` takes the old
+    /// road (`MobileSourceScans`).
+    static func saysSmartScan(
+        _ walk: FileManager.DirectoryEnumerator,
+        exempt: [(file: String, literal: String, why: String)],
+        oneByOne: Bool,
+        offenders: inout [String], exemptHits: inout [Int]
+    ) throws -> Int {
+        var walked = 0
+        for case let url as URL in walk where url.pathExtension == "swift" {
+            walked += 1
+            let source = try String(contentsOf: url, encoding: .utf8)
+            for literal in MobileNoRedirectSweepTests.stringLiteralContents(of: source, oneByOne: oneByOne)
+            where Self.containsWord("smart", in: literal) {
+                if let hit = exempt.firstIndex(where: {
+                    $0.file == url.lastPathComponent && $0.literal == literal
+                }) {
+                    exemptHits[hit] += 1
+                    continue
+                }
+                offenders.append("\(url.lastPathComponent): \"\(literal)\"")
+            }
+        }
+        return walked
     }
 
     /// The Mac's whole-word rule (`DeadVocabularyTests.containsWord`, in the
