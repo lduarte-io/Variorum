@@ -607,6 +607,8 @@ struct TakesFindKeyHoldTests {
         defer { rig.close() }
         let reader = TakesFindKeyHold.WindowReader.ReaderView(frame: .zero)
         reader.hold = rig.hold
+        // The rig gave the hold its window; the reader must give it again.
+        rig.hold.window = nil
         let content = try #require(rig.window.contentView)
         content.addSubview(reader)
         #expect(rig.hold.window === rig.window, "premise: the reader told the hold its window")
