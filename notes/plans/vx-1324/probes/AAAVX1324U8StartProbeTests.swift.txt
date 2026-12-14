@@ -1,0 +1,365 @@
+//
+//  AAAVX1324U8StartProbeTests.swift — VX-1324 unit 8's throwaway probe (never committed as code; its
+//  text is kept as notes/plans/vx-1324/probes/AAAVX1324U8StartProbeTests.swift.txt). Every suite of the
+//  probe is gated by VX1324_U8=1 (TEST_RUNNER_VX1324_U8=1 in front of xcodebuild) and skips without it.
+//
+//  This file holds the probe's shared instruments and, sorting first by its basename, prints the
+//  start census and starts the background sampler (VX1324_U8_SAMPLE=1):
+//  - A: AttributeGraph's table read from this process's VM map — the base is the framework's DATA
+//    symbol `AGGraphVMRegionBaseAddress` (loaded, never called), then the map entries from it and a
+//    per-page query (present, dirty, reusable; in use = present and not reusable; the highest page
+//    in use).
+//  - C: every malloc zone whose name begins "AttributeGraph", read with the public
+//    `malloc_get_all_zones` and `malloc_zone_statistics` — the same zones `vmmap -summary` lists.
+//  - B (VX1324_U8_AGDESC=1 only): `AGGraphDescription(NULL, format graph/dict)`'s counters; its
+//    signature is a reimplementation's, so it runs on its own leg.
+//  - The footprint, the windows by class, counters, the HOLD the leg runner answers from outside.
+//
+
+import AppKit
+import Darwin
+import Dependencies
+import Foundation
+import SwiftUI
+import Testing
+@testable import Variorum
+
+nonisolated func u8Env(_ key: String) -> String? { ProcessInfo.processInfo.environment[key] }
+nonisolated let u8On = u8Env("VX1324_U8") == "1"
+nonisolated func u8Knob(_ name: String) -> String? { u8Env("VX1324_U8_\(name)") }
+nonisolated func u8Is(_ name: String) -> Bool { u8Knob(name) == "1" }
+
+// MARK: - Counters and lines (never a reference)
+
+nonisolated let u8Counts = LockIsolated<[String: Int]>([:])
+nonisolated func u8Bump(_ key: String, _ delta: Int = 1) { u8Counts.withValue { $0[key, default: 0] += delta } }
+nonisolated func u8Get(_ key: String) -> Int { u8Counts.withValue { $0[key] ?? 0 } }
+nonisolated func u8Say(_ s: String) { print("U8PROBE \(s)") }
+nonisolated func u8Clock() -> String { String(format: "%.3f", Date().timeIntervalSince1970) }
+nonisolated func u8MB(_ bytes: UInt64) -> String { String(format: "%.1f", Double(bytes) / 1_048_576) }
+
+// MARK: - A: the table from the VM map
+
+/// The table's base: a DATA symbol on this OS (`dyld_info` places `_AGGraphVMRegionBaseAddress` in the
+/// framework's `__DATA_DIRTY`), rewritten at every growth. Loaded, never called. Nil when absent.
+nonisolated(unsafe) let u8BaseSlot: UnsafeMutablePointer<UInt>? =
+    dlsym(UnsafeMutableRawPointer(bitPattern: -2), "AGGraphVMRegionBaseAddress")?.assumingMemoryBound(to: UInt.self)
+
+nonisolated func u8Base() -> UInt64 { u8BaseSlot.map { UInt64($0.pointee) } ?? 0 }
+
+struct U8Table: Sendable {
+    var note = ""
+    var base: UInt64 = 0
+    var start: UInt64 = 0
+    var entries = 0
+    var regionBytes: UInt64 = 0
+    var tags: [UInt32] = []
+    var entryResident: UInt64 = 0
+    var entryReusable: UInt64 = 0
+    var entryDirty: UInt64 = 0
+    var pageSize: UInt64 = 0
+    var queried = 0
+    var present = 0
+    var dirty = 0
+    var reusable = 0
+    var inUse = 0
+    var highestInUse = -1
+    var micros: UInt64 = 0
+
+    var line: String {
+        if !note.isEmpty { return "agTable=\(note) us=\(micros)" }
+        let pages = { (n: Int) in u8MB(UInt64(max(n, 0)) * self.pageSize) }
+        return "agBase=0x\(String(base, radix: 16)) agStart=+\(start - base) agEntries=\(entries) "
+            + "agRegionMB=\(u8MB(regionBytes)) agTags=\(tags) agInUseMB=\(pages(inUse)) "
+            + "agHighestInUseMB=\(pages(highestInUse + 1)) agPresentMB=\(pages(present)) "
+            + "agReusableMB=\(pages(reusable)) agDirtyMB=\(pages(dirty)) agQueried=\(queried) "
+            + "entryResidentMB=\(u8MB(entryResident)) entryReusableMB=\(u8MB(entryReusable)) "
+            + "entryDirtyMB=\(u8MB(entryDirty)) us=\(micros)"
+    }
+}
+
+/// Instrument A. Read-only kernel calls on this task; safe on any thread.
+nonisolated func u8ReadTable() -> U8Table {
+    let started = DispatchTime.now().uptimeNanoseconds
+    var t = u8ReadTableUntimed()
+    t.micros = (DispatchTime.now().uptimeNanoseconds - started) / 1000
+    return t
+}
+
+nonisolated private func u8ReadTableUntimed() -> U8Table {
+    var t = U8Table()
+    t.pageSize = UInt64(getpagesize())
+    guard u8BaseSlot != nil else { t.note = "absent(symbol)"; return t }
+    t.base = u8Base()
+    guard t.base != 0 else { t.note = "absent(base0)"; return t }
+    var at = t.base
+    var tags = Set<UInt32>()
+    while t.entries < 64, at - t.base < (1 << 30) + (1 << 20) {
+        var address = mach_vm_address_t(at)
+        var length: mach_vm_size_t = 0
+        var depth: natural_t = 0
+        var info = vm_region_submap_info_data_64_t()
+        var count = mach_msg_type_number_t(
+            MemoryLayout<vm_region_submap_info_data_64_t>.size / MemoryLayout<natural_t>.size)
+        let kr = withUnsafeMutablePointer(to: &info) { pointer in
+            pointer.withMemoryRebound(to: integer_t.self, capacity: Int(count)) {
+                mach_vm_region_recurse(mach_task_self_, &address, &length, &depth, $0, &count)
+            }
+        }
+        guard kr == KERN_SUCCESS else { break }
+        // A gap ends the run. The base may sit 512 bytes before the first entry (one-based offsets),
+        // and an entry may begin before `at` (the map merges like entries): count from `at`.
+        if address > at, address - at >= (t.entries == 0 ? 4096 : 1) { break }
+        let from = max(address, at)
+        if t.entries == 0 { t.start = from }
+        t.regionBytes += address + length - from
+        t.entries += 1
+        tags.insert(info.user_tag)
+        t.entryResident += UInt64(info.pages_resident) * t.pageSize
+        t.entryReusable += UInt64(info.pages_reusable) * t.pageSize
+        t.entryDirty += UInt64(info.pages_dirtied) * t.pageSize
+        at = address + length
+    }
+    t.tags = tags.sorted()
+    guard t.entries > 0 else { t.note = "noEntry(base=0x\(String(t.base, radix: 16)))"; return t }
+    let firstPage = t.start & ~(t.pageSize - 1)
+    let pages = Int(min(t.start + t.regionBytes - firstPage, 1 << 30) / t.pageSize)
+    guard pages > 0 else { return t }
+    var dispositions = [Int32](repeating: 0, count: pages)
+    var filled = mach_vm_size_t(pages)
+    let span = mach_vm_size_t(pages) * t.pageSize
+    let kr = dispositions.withUnsafeMutableBufferPointer { buffer in
+        mach_vm_page_range_query(
+            mach_task_self_, mach_vm_offset_t(firstPage), span,
+            mach_vm_address_t(UInt(bitPattern: buffer.baseAddress)), &filled)
+    }
+    guard kr == KERN_SUCCESS else { t.queried = -Int(kr); return t }
+    t.queried = Int(filled)
+    for index in 0..<min(Int(filled), pages) {
+        let d = dispositions[index]
+        let present = d & 0x1 != 0      // VM_PAGE_QUERY_PAGE_PRESENT
+        let dirty = d & 0x8 != 0        // VM_PAGE_QUERY_PAGE_DIRTY
+        let reusable = d & 0x800 != 0   // VM_PAGE_QUERY_PAGE_REUSABLE
+        if present { t.present += 1 }
+        if dirty { t.dirty += 1 }
+        if reusable { t.reusable += 1 }
+        if present, !reusable { t.inUse += 1; t.highestInUse = index }
+    }
+    return t
+}
+
+// MARK: - C: AttributeGraph's malloc zones, as `vmmap -summary` lists them
+
+/// Every zone whose name begins "AttributeGraph": its statistics, each read timed.
+nonisolated func u8Zones() -> String {
+    var addresses: UnsafeMutablePointer<vm_address_t>? = nil
+    var count: UInt32 = 0
+    let kr = malloc_get_all_zones(mach_task_self_, nil, &addresses, &count)
+    guard kr == KERN_SUCCESS, let addresses else { return "agZones=error(\(kr))" }
+    var parts: [String] = []
+    for index in 0..<Int(count) {
+        guard let zone = UnsafeMutablePointer<malloc_zone_t>(bitPattern: UInt(addresses[index])),
+              let cName = zone.pointee.zone_name else { continue }
+        let name = String(cString: cName)
+        guard name.hasPrefix("AttributeGraph") else { continue }
+        var stats = malloc_statistics_t()
+        let started = DispatchTime.now().uptimeNanoseconds
+        var read = false
+        if let introspect = zone.pointee.introspect, introspect.pointee.statistics != nil {
+            malloc_zone_statistics(zone, &stats)
+            read = true
+        }
+        let micros = (DispatchTime.now().uptimeNanoseconds - started) / 1000
+        parts.append("zone[\(name)] read=\(read) inUseKB=\(stats.size_in_use / 1024) "
+            + "blocks=\(stats.blocks_in_use) allocatedKB=\(stats.size_allocated / 1024) "
+            + "maxInUseKB=\(stats.max_size_in_use / 1024) us=\(micros)")
+    }
+    return parts.isEmpty ? "agZones=none(of \(count))" : parts.joined(separator: " | ")
+}
+
+// MARK: - B: AttributeGraph's own counters (its own leg only)
+
+private typealias U8DescribeFunction = @convention(c) (UnsafeRawPointer?, UnsafeRawPointer) -> UnsafeRawPointer?
+nonisolated(unsafe) private let u8DescribeSymbol =
+    dlsym(UnsafeMutableRawPointer(bitPattern: -2), "AGGraphDescription")
+
+@MainActor func u8Describe() -> String {
+    guard let symbol = u8DescribeSymbol else { return "agDescription=absent" }
+    let describe = unsafeBitCast(symbol, to: U8DescribeFunction.self)
+    let options = ["format": "graph/dict"] as NSDictionary
+    let raw = withExtendedLifetime(options) {
+        describe(nil, UnsafeRawPointer(Unmanaged.passUnretained(options).toOpaque()))
+    }
+    guard let raw else { return "agDescription=nil" }
+    // Kept unretained: a +1 result leaks one small dictionary per call, which a probe can afford.
+    let object = Unmanaged<AnyObject>.fromOpaque(raw).takeUnretainedValue()
+    guard let result = object as? NSDictionary else { return "agDescription=\(type(of: object))" }
+    let counters = result["counters"] as? NSDictionary
+    let keys = (result.allKeys.compactMap { $0 as? String }).sorted()
+    return "agDescription bytes=\(counters?["bytes"] ?? "?") max_bytes=\(counters?["max_bytes"] ?? "?") keys=\(keys)"
+}
+
+// MARK: - The footprint, the windows
+
+nonisolated func u8FootprintMB() -> String {
+    var info = task_vm_info_data_t()
+    var count = mach_msg_type_number_t(MemoryLayout<task_vm_info_data_t>.size / MemoryLayout<natural_t>.size)
+    let kr = withUnsafeMutablePointer(to: &info) { pointer in
+        pointer.withMemoryRebound(to: integer_t.self, capacity: Int(count)) {
+            task_info(mach_task_self_, task_flavor_t(TASK_VM_INFO), $0, &count)
+        }
+    }
+    return kr == KERN_SUCCESS ? String(format: "%.0f", Double(info.phys_footprint) / 1_048_576) : "?"
+}
+
+/// Windows by class: all / holding content / visible.
+@MainActor func u8Windows() -> String {
+    autoreleasepool {
+        var rows: [String: (all: Int, content: Int, visible: Int)] = [:]
+        for window in NSApp.windows {
+            var row = rows[window.className] ?? (0, 0, 0)
+            row.all += 1
+            row.content += window.contentView != nil ? 1 : 0
+            row.visible += window.isVisible ? 1 : 0
+            rows[window.className] = row
+        }
+        return rows.sorted { $0.key < $1.key }
+            .map { "\($0.key)=\($0.value.all)/\($0.value.content)/\($0.value.visible)" }
+            .joined(separator: " ")
+    }
+}
+
+@MainActor func u8Census(_ label: String) {
+    u8Say("CENSUS[\(label)] t=\(u8Clock()) footprintMB=\(u8FootprintMB()) \(u8ReadTable().line)")
+    u8Say("CENSUS[\(label)] \(u8Zones())")
+    u8Say("CENSUS[\(label)] windows(class=all/content/visible) \(u8Windows())")
+    u8Say("CENSUS[\(label)] probe hostingAlive=\(u8Get("hosting+") - u8Get("hosting-")) "
+        + "sheetModelAlive=\(u8Get("sheetModel+") - u8Get("sheetModel-"))")
+    if u8Is("AGDESC") { u8Say("CENSUS[\(label)] \(u8Describe())") }
+}
+
+// MARK: - The sampler (VX1324_U8_SAMPLE=1): off the main thread, A and C once a second
+
+nonisolated(unsafe) var u8Sampler: DispatchSourceTimer?
+
+/// Made in a nonisolated function so its handler carries no main-actor isolation.
+nonisolated func u8MakeSampler() -> DispatchSourceTimer {
+    let timer = DispatchSource.makeTimerSource(queue: DispatchQueue.global(qos: .utility))
+    timer.schedule(deadline: .now(), repeating: .seconds(1))
+    timer.setEventHandler {
+        print("U8S t=\(u8Clock()) footprintMB=\(u8FootprintMB()) \(u8ReadTable().line) || \(u8Zones())")
+    }
+    return timer
+}
+
+@MainActor func u8StartSampler() {
+    guard u8Is("SAMPLE"), u8Sampler == nil else { return }
+    let timer = u8MakeSampler()
+    u8Sampler = timer
+    timer.resume()
+    u8Say("SAMPLER started (1 s, a utility queue)")
+}
+
+@MainActor func u8StopSampler() {
+    guard let timer = u8Sampler else { return }
+    timer.cancel()
+    u8Sampler = nil
+    u8Say("SAMPLER stopped")
+}
+
+// MARK: - Turns, the HOLD
+
+@MainActor func u8Turn(_ window: NSWindow, _ view: NSView) async {
+    view.layoutSubtreeIfNeeded()
+    window.layoutIfNeeded()
+    window.displayIfNeeded()
+    RunLoop.main.run(until: Date().addingTimeInterval(0.02))
+    await Task.yield()
+    try? await Task.sleep(for: .milliseconds(10))
+}
+
+@MainActor func u8Turns(_ n: Int) async {
+    for _ in 0..<n {
+        RunLoop.main.run(until: Date().addingTimeInterval(0.02))
+        await Task.yield()
+        try? await Task.sleep(for: .milliseconds(10))
+    }
+}
+
+@MainActor func u8GoPath(_ tag: String) -> String {
+    let dir = (NSTemporaryDirectory() as NSString).appendingPathComponent("vx1324-u8-go")
+    try? FileManager.default.createDirectory(atPath: dir, withIntermediateDirectories: true)
+    let go = (dir as NSString).appendingPathComponent(tag)
+    try? FileManager.default.removeItem(atPath: go)
+    return go
+}
+
+/// Waits (bounded) for the leg runner's outside reads, then its go-file. The probe does nothing
+/// while it waits, so a read that suspends the host changes nothing here.
+@MainActor func u8Hold(_ tag: String, seconds: Double = 300) async {
+    let go = u8GoPath(tag)
+    u8Say("HOLD-NOW pid=\(getpid()) tag=\(tag) base=0x\(String(u8Base(), radix: 16)) go=\(go)")
+    fflush(nil)
+    let deadline = Date().addingTimeInterval(seconds)
+    while !FileManager.default.fileExists(atPath: go), Date() < deadline {
+        try? await Task.sleep(for: .milliseconds(250))
+    }
+    u8Say(FileManager.default.fileExists(atPath: go) ? "HOLD-RELEASED tag=\(tag)" : "HOLD-TIMEOUT tag=\(tag)")
+    try? FileManager.default.removeItem(atPath: go)
+}
+
+// MARK: - The host's own window (the dev-store app's scene, alive the whole run)
+
+/// What the host's own windows are, before any test of the leg; with VX1324_U8_HOSTWINDOW=out the
+/// visible scene windows are ordered out, with =empty their content is also set to nil (one leg only:
+/// any later test that reads the host's own window would read an empty one).
+@MainActor func u8HostWindows(_ label: String) {
+    autoreleasepool {
+        for window in NSApp.windows where window.className.hasSuffix("AppKitWindow") {
+            let content = window.contentView.map { String(describing: type(of: $0)) } ?? "nil"
+            let controller = window.contentViewController.map { String(describing: type(of: $0)) } ?? "nil"
+            u8Say("HOSTWINDOW[\(label)] #\(window.windowNumber) \(window.className) visible=\(window.isVisible) "
+                + "content=\(content.prefix(160)) controller=\(controller.prefix(120))")
+        }
+    }
+    guard let mode = u8Knob("HOSTWINDOW"), mode == "out" || mode == "empty" else { return }
+    autoreleasepool {
+        for window in NSApp.windows where window.className.hasSuffix("AppKitWindow") && window.isVisible {
+            window.orderOut(nil)
+            if mode == "empty" {
+                window.contentViewController = nil
+                window.contentView = nil
+            }
+            u8Say("HOSTWINDOW[\(label)] #\(window.windowNumber) \(mode == "empty" ? "ordered out and emptied" : "ordered out")")
+        }
+    }
+}
+
+/// A stretch that mounts nothing: `n` writes of a standard-defaults key nothing reads, each followed by
+/// a turn — every view alive that holds any `@AppStorage` re-evaluates its body (VX-1261 unit 2's
+/// trigger table) — then the key removed, so the Debug domain ends as it began.
+@MainActor func u8WritesOnly(_ label: String, _ n: Int = 40) async {
+    let key = "vx1324.u8.touch"
+    u8Census("\(label).before")
+    for i in 0..<n {
+        UserDefaults.standard.set(i, forKey: key)
+        await u8Turns(1)
+    }
+    UserDefaults.standard.removeObject(forKey: key)
+    await u8Turns(5)
+    u8Census("\(label).after")
+}
+
+// MARK: - The suite
+
+@Suite("AAA VX-1324 U8 — the start census", .serialized, .enabled(if: u8On))
+struct AAAVX1324U8StartProbe {
+    @MainActor @Test func startCensus() async {
+        u8Say("START pid=\(getpid()) knobs=\(ProcessInfo.processInfo.environment.filter { $0.key.hasPrefix("VX1324_U8") }.sorted { $0.key < $1.key }.map { "\($0.key)=\($0.value)" })")
+        u8StartSampler()
+        u8HostWindows("start")
+        await u8Turns(3)
+        u8Census("start")
+        if u8Is("STARTHOLD") { await u8Hold("start") }
+    }
+}
