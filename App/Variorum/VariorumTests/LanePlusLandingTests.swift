@@ -15,14 +15,20 @@
 //  - the new note's row standing its first frame on the unmeasured guess
 //    (`expandedUnknown`, 800 pt), every row under it pushed off the page
 //    (`aLanesPlusNeverEmptiesThePageUnderTheNewNote`, read off each row's top);
-//  - a row on the page re-made as a new view, drawing its far placeholder
-//    until its first geometry report decides it is near (`OutlineRunRow`'s
-//    rule; an insert re-keys the run after the new note,
-//    `BookOutlineRows.Segment`) — `aLanesPlusDrawsNoBlankFrame`, read off
-//    each small row's face (`BookOutlineGeometry.runRowFaces`, recorded in
-//    its body); the rows under the new note do this on every press, which is
-//    VX-1258's flash, its one intermittent known issue.
+//  - a row on the page re-made as a new view by the insert around it, drawing
+//    its far placeholder until its first geometry report decides it is near
+//    (`OutlineRunRow`'s rule; each row is one direct child of the column,
+//    keyed by its own id, so an insert re-makes no other row) —
+//    `aLanesPlusDrawsNoBlankFrame`, read off each small row's face
+//    (`BookOutlineGeometry.runRowFaces`, recorded in its body).
 //  The press is the lane "+"'s own act (`BookOutlineGeometry.laneMintDoors`).
+//
+//  The same face, read the same way, for the one small row that must be new
+//  where the page already stands: a note collapsing to its card draws the card
+//  from its first frame (`OutlineCollapseFaceTests`, A-1232-11); and for a
+//  gathering grouped by a tag, whose tag-path headings keep their identity
+//  under a mint or an arrival above them (`TagPathHeadingIdentityTests`,
+//  A-1232-10).
 //
 
 import AppKit
@@ -137,15 +143,6 @@ private final class FrameSampler {
     }
 }
 
-/// One sampled frame as the flash guard judges it
-/// (`LanePlusFlashTests.expectOnlyTheTracedFlash`).
-struct LaneFlashFrame {
-    let at: CFAbsoluteTime
-    let faces: [String: Bool]
-    let tops: [String: CGFloat]
-    let heights: [String: CGFloat]
-}
-
 /// A laned gathering mounted on a window the landing suites' size, with the
 /// book's two observations running by hand (a hosted `.task` does not fire
 /// under the test host).
@@ -247,11 +244,16 @@ struct LanePlusFlashTests {
         return Array(1...max(1, asked))
     }()
 
-    /// At the top of a laned gathering, monday's "+": from the press to the
-    /// arrival's end, no committed frame shows a row that stood on the page,
-    /// drawn, as its blank placeholder — with VX-1258's flash, the rows under
-    /// the new note re-made by the insert, as its one intermittent known issue
-    /// (`expectOnlyTheTracedFlash`).
+    /// **RED ON OLD** (a column drawn in segments, where the insert re-keyed
+    /// the run of small rows after the new note): at the top of a laned
+    /// gathering, monday's "+": from the press to the arrival's end, no
+    /// committed frame shows a row that stood on the page, drawn, as its blank
+    /// placeholder. A re-made row starts far and draws its placeholder until
+    /// its first geometry report's hop to the next main-queue turn has made it
+    /// near and a later update has drawn it; whether a committed frame lands in
+    /// that stretch is the delivery's timing against the rig's turns (about one
+    /// press in three here, nearly every press in the app), so the knob
+    /// repeats the press.
     @Test(arguments: LanePlusFlashTests.flashReps)
     func aLanesPlusDrawsNoBlankFrame(_ rep: Int) async throws {
         try await withLanedWeek { session, db, gathering, byLane in
@@ -296,84 +298,36 @@ struct LanePlusFlashTests {
             #expect(sampler.samples.count > 3, "non-vacuity: frames were sampled from the press to the arrival")
             #expect(BookOutlineGeometry.anchorTops[newAnchor] != nil,
                     "non-vacuity: the new note's row stood on the page")
-            let blanks = Self.expectOnlyTheTracedFlash(
-                sampler.samples.map { LaneFlashFrame(at: $0.at, faces: $0.faces, tops: $0.tops, heights: $0.heights) },
-                shown: shown, viewport: viewport,
-                order: BookView.outlineRows(structure: rig.structure, entries: rig.model.entries).map(\.id),
-                newAnchor: newAnchor, arrivalEnd: arrivalEnd)
+            // A frame is BLANK where a row that stood on the page, drawn, shows
+            // its placeholder while it is on the page in that frame; each blank
+            // names its row's place from the new note in the column's order
+            // (+1: the row right under it), for the log.
+            let order = BookView.outlineRows(structure: rig.structure, entries: rig.model.entries).map(\.id)
+            let newIndex = order.firstIndex(of: newAnchor)
+            var blankFrames: [Int] = []
+            var blanks: [String] = []
+            for (n, sample) in sampler.samples.enumerated() {
+                var blank = false
+                for anchor in shown.sorted() where sample.faces[anchor] == false {
+                    guard let top = sample.tops[anchor], let height = sample.heights[anchor],
+                          top + height > 0, top < viewport else { continue }
+                    blank = true
+                    var place = "?"
+                    if let index = order.firstIndex(of: anchor), let newIndex {
+                        place = (index > newIndex ? "+" : "") + String(index - newIndex)
+                    }
+                    blanks.append("frame \(n): \(anchor.prefix(18)) at \(Int(top)) (row \(place))")
+                }
+                if blank { blankFrames.append(n) }
+            }
+            if let first = blankFrames.first, let last = blankFrames.last {
+                let span = sampler.samples[last].at - sampler.samples[first].at
+                blanks.insert("the blank frames \(first)–\(last), \(Int((span * 1000).rounded())) ms", at: 0)
+            }
             print("VX-1148 FRAMES:", "rep=\(rep)", "samples=\(sampler.samples.count)", "shown=\(shown.count)",
                   "arrival ended at frame \(arrivalEnd)", "blank=\(blanks)")
+            #expect(blankFrames.isEmpty, "no frame shows a row of the page blank: \(blanks.prefix(12))")
         }
-    }
-
-    /// **The flash guard's one claim — no frame shows a row of the page blank
-    /// — with the flash VX-1258 owns as its one known issue.** The traced
-    /// mechanism: the press re-keys the run after the new note
-    /// (`BookOutlineRows.Segment`), so every small row under the new note is
-    /// re-made as a new `OutlineRunRow`, which starts far and draws its
-    /// placeholder until its first geometry report's hop to the next
-    /// main-queue turn has made it near and a later update has drawn it; a
-    /// frame committed in that stretch shows those rows blank.
-    /// The known issue admits exactly that state, so each of these fails by
-    /// name: a blank row at or above the new note (that run keeps its key and
-    /// its views), the blank frames in more than one run (a second re-make),
-    /// or a row still blank when the arrival's landing ends. That end is the
-    /// run's one bound: the stretch lasts a count of main-queue turns, so its
-    /// wall time grows with the host and a bound in milliseconds would fail
-    /// the traced flash itself on a slower one. Answers the blank frames and
-    /// the run's length, for the log.
-    static func expectOnlyTheTracedFlash(
-        _ frames: [LaneFlashFrame], shown: Set<String>, viewport: CGFloat,
-        order: [String], newAnchor: String, arrivalEnd: Int,
-        sourceLocation: SourceLocation = #_sourceLocation
-    ) -> [String] {
-        let newIndex = order.firstIndex(of: newAnchor)
-        #expect(newIndex != nil, "the premise: the new note's row is in the column", sourceLocation: sourceLocation)
-        // A frame is BLANK where a row that stood on the page, drawn, shows its
-        // placeholder while it is on the page in that frame; each blank names
-        // its row's place from the new note in the column's order (+1: the row
-        // right under it).
-        var blankFrames: [Int] = []
-        var lines: [String] = []
-        var above: [String] = []
-        for (n, frame) in frames.enumerated() {
-            var blank = false
-            for anchor in shown.sorted() where frame.faces[anchor] == false {
-                guard let top = frame.tops[anchor], let height = frame.heights[anchor],
-                      top + height > 0, top < viewport else { continue }
-                blank = true
-                var place = "?"
-                if let index = order.firstIndex(of: anchor), let newIndex {
-                    place = (index > newIndex ? "+" : "") + String(index - newIndex)
-                    if index <= newIndex { above.append("frame \(n): \(anchor.prefix(18))") }
-                } else {
-                    above.append("frame \(n): \(anchor.prefix(18)) (not in the column)")
-                }
-                lines.append("frame \(n): \(anchor.prefix(18)) at \(Int(top)) (row \(place))")
-            }
-            if blank { blankFrames.append(n) }
-        }
-        #expect(above.isEmpty,
-                "a row at or above the new note drew its placeholder on the page — not VX-1258's flash: \(above.prefix(6))",
-                sourceLocation: sourceLocation)
-        if let first = blankFrames.first, let last = blankFrames.last {
-            #expect(last - first + 1 == blankFrames.count,
-                    "the blank frames are more than one run (\(blankFrames)) — a row went blank again after the rows came back",
-                    sourceLocation: sourceLocation)
-            #expect(last < arrivalEnd,
-                    "a row was still blank at the arrival's end (frame \(last); the landing ended at frame \(arrivalEnd))",
-                    sourceLocation: sourceLocation)
-            let span = frames[last].at - frames[first].at
-            lines.insert("the blank run: frames \(first)–\(last), \(Int((span * 1000).rounded())) ms", at: 0)
-        }
-        withKnownIssue(
-            "VX-1258: the rows under a lane's new note are re-made and draw their placeholders until their first geometry hop has run",
-            isIntermittent: true, sourceLocation: sourceLocation
-        ) {
-            #expect(blankFrames.isEmpty, "no frame shows a row of the page blank: \(lines.prefix(12))",
-                    sourceLocation: sourceLocation)
-        }
-        return lines
     }
 
     /// **RED ON OLD** (every tree before the arrival's row mounted from its
@@ -441,6 +395,336 @@ struct LanePlusFlashTests {
                   "gone=\(gone.prefix(12))")
             #expect(sampler.samples.count > 3, "non-vacuity: frames were sampled from the press to the arrival")
             #expect(gone.isEmpty, "no frame pushes a row of the page off it: \(gone.prefix(12))")
+        }
+    }
+}
+
+// MARK: - A-1232-11 — a note collapsing to its card draws the card from its first frame
+
+/// A book of `notes` notes in hand order, no chapters, each with a three-line
+/// card preview (the flat book the class probe measured the collapse on).
+@MainActor
+private func withFlatBook<T>(
+    notes count: Int = 12,
+    _ body: @MainActor (AppSession, AppDatabase, _ book: String, _ notes: [String]) async throws -> T
+) async throws -> T {
+    let db = try AppDatabase.inMemory()
+    let start = Date(timeIntervalSince1970: 1_782_864_000)
+    let tick = LockIsolated(0)
+    return try await withDependencies {
+        $0.database = db
+        // Live uuids: the oracles key on anchor ids, and suites run in parallel.
+        $0.uuid = UUIDGenerator { UUID() }
+        $0.date = DateGenerator {
+            let seconds = tick.withValue { value -> Int in
+                defer { value += 1 }
+                return value
+            }
+            return start.addingTimeInterval(Double(seconds))
+        }
+        $0.withRandomNumberGenerator = WithRandomNumberGenerator(SeededGenerator(seed: 1232))
+    } operation: { @MainActor in
+        let session = AppSession(database: db)
+        let ops = session.operations
+        let book = try ops.createReading(name: "collapse", kind: .book)
+        var ids: [String] = []
+        for n in 0..<count {
+            let post = try ops.createPost(title: "note \(n)")
+            _ = try ops.newBlock(
+                in: post.id,
+                text: "Prose of note \(n). Two afternoons and it still comes back; fork it out whole, "
+                    + "because every broken root is another plant by June, and the bed by the gate "
+                    + "fills first after rain.")
+            try ops.addPostToReading(post.id, to: book.id)
+            ids.append(post.id)
+        }
+        return try await body(session, db, book.id, ids)
+    }
+}
+
+@MainActor
+@Suite("A-1232-11 — a note collapsing to its card draws its card from the first frame", .serialized, .leftWindowsLetGo)
+struct OutlineCollapseFaceTests {
+    /// **RED ON OLD** (every small row born far, whatever the page knew of its
+    /// place): a note on the page, open, then collapsed. Its card is a NEW row
+    /// (the row changes form, card ⇄ open note), at a place the page reported a
+    /// moment ago; born far, it drew its placeholder in the first frame after
+    /// the collapse until its first report's hop had made it near — measured 8
+    /// reps of 8 on the tree before. The claim: in no sampled frame from the
+    /// collapse on does the card, standing on the page, show its placeholder.
+    ///
+    /// The face store keeps a removed row's LAST face (the card's `true` from
+    /// before the expansion), so the claim stands on two non-vacuity facts per
+    /// rep: the card's row was made anew (`BookOutlineRowMakes`), and the last
+    /// frame shows it drawn, at a card's height (shorter than the open note).
+    @Test func aNoteCollapsingToItsCardNeverDrawsItsPlaceholder() async throws {
+        try await withFlatBook { session, db, book, notes in
+            let rig = try await LaneRig.mount(session, db, book)
+            defer { rig.close() }
+            await rig.settle(until: { rig.model.entries.count == notes.count && rig.viewport != nil })
+            let viewport = try #require(rig.viewport, "the page reported its height")
+            func onPage(_ anchor: String, _ tops: [String: CGFloat], _ heights: [String: CGFloat]) -> Bool {
+                guard let top = tops[anchor], let height = heights[anchor] else { return false }
+                return top + height > 0 && top < viewport
+            }
+            let target = notes[1]
+            let anchor = BookOutlineRows.Row.noteAnchor(target)
+            var report: [String] = []
+            var blankReps: [Int] = []
+            for rep in 1...8 {
+                rig.model.expand(target)
+                await rig.settle(until: { false }, turns: 40)
+                try #require(rig.model.isExpanded(target), "rep \(rep): the premise — the note opened")
+                let openHeight = BookOutlineGeometry.rowHeights[anchor] ?? 0
+                try #require(onPage(anchor, BookOutlineGeometry.anchorTops, BookOutlineGeometry.rowHeights),
+                             "rep \(rep): the premise — the open note stands on the page")
+                let madeBefore = BookOutlineRowMakes.makes(book)[anchor] ?? 0
+
+                let sampler = FrameSampler(scroll: rig.pageScroll)
+                rig.model.collapse(target)
+                await rig.settle(until: { false }, turns: 40)
+                sampler.stop()
+
+                #expect(!rig.model.isExpanded(target), "rep \(rep): the note collapsed")
+                #expect((BookOutlineRowMakes.makes(book)[anchor] ?? 0) > madeBefore,
+                        "rep \(rep): non-vacuity — the card is a new row, and its body ran")
+                #expect(sampler.samples.count > 3, "rep \(rep): non-vacuity — frames were sampled")
+                let last = sampler.samples.last
+                #expect(last?.faces[anchor] == true && (last?.heights[anchor] ?? .infinity) < openHeight,
+                        "rep \(rep): non-vacuity — the last frame shows the card drawn, shorter than the open note")
+                var blank: [Int] = []
+                for (n, sample) in sampler.samples.enumerated()
+                where sample.faces[anchor] == false && onPage(anchor, sample.tops, sample.heights) {
+                    blank.append(n)
+                }
+                if !blank.isEmpty { blankReps.append(rep) }
+                report.append("rep \(rep): the card blank in frames \(blank) of \(sampler.samples.count)")
+            }
+            print("A-1232-11 COLLAPSE:", report)
+            #expect(blankReps.isEmpty,
+                    "a collapsing note's card never stands on the page as its placeholder (reps \(blankReps))")
+        }
+    }
+}
+
+// MARK: - A-1232-13 — opening a note never empties the page under it
+
+@MainActor
+@Suite("A-1232-13 — opening a note never empties the page under it", .serialized, .leftWindowsLetGo)
+struct OutlineExpandPageTests {
+    /// The flat book of twelve, its third note emptied (no block at all).
+    private func withBook<T>(
+        _ body: @MainActor (AppSession, AppDatabase, _ book: String, _ notes: [String]) async throws -> T
+    ) async throws -> T {
+        try await withFlatBook { session, db, book, notes in
+            let blocks = try await db.read { db in
+                try String.fetchAll(db, sql: """
+                    SELECT block_id FROM container_block WHERE container_id = ? AND deleted_at IS NULL
+                    """, arguments: [notes[2]])
+            }
+            for block in blocks { try session.operations.deleteBlock(block) }
+            return try await body(session, db, book, notes)
+        }
+    }
+
+    /// One act, sampled: every row that stood on the page before it (60 pt
+    /// clear of its foot) and stands there after it settles must stand on the
+    /// page in EVERY committed frame between. Returns the rows that left.
+    private func gone(
+        _ rig: LaneRig, viewport: CGFloat, excluding acted: String, _ act: () -> Void
+    ) async -> (gone: [String], kept: Int, samples: Int) {
+        func onPage(_ anchor: String, _ tops: [String: CGFloat], _ heights: [String: CGFloat]) -> Bool {
+            guard let top = tops[anchor], let height = heights[anchor] else { return false }
+            return top + height > 0 && top < viewport
+        }
+        let mine = Set(BookView.outlineRows(structure: rig.structure, entries: rig.model.entries).map(\.id))
+            .subtracting([acted])
+        let before = mine.filter { onPage($0, BookOutlineGeometry.anchorTops, BookOutlineGeometry.rowHeights) }
+        let sampler = FrameSampler(scroll: rig.pageScroll)
+        act()
+        await rig.hold(seconds: 1.5)
+        sampler.stop()
+        let kept = before.filter {
+            onPage($0, BookOutlineGeometry.anchorTops, BookOutlineGeometry.rowHeights)
+                && (BookOutlineGeometry.anchorTops[$0] ?? viewport) < viewport - 60
+        }
+        var gone: [String] = []
+        for (n, sample) in sampler.samples.enumerated() {
+            for anchor in kept.sorted() where !onPage(anchor, sample.tops, sample.heights) {
+                gone.append("frame \(n): \(anchor.prefix(18)) at \(sample.tops[anchor].map { Int($0) } ?? -1)")
+            }
+        }
+        return (gone, kept.count, sampler.samples.count)
+    }
+
+    /// **RED ON OLD** (an opened note's row stood its first frames on its
+    /// surface's placeholder — for a note never measured at this width the
+    /// unmeasured guess, `expandedUnknown`, taller than the page — until its
+    /// near-band report's hop mounted the surface: every row under it off
+    /// the page, about 83 ms in the live app): a card on the page opened by
+    /// its ▸ pushes the rows under it down by its own growth, never off the
+    /// page. Three notes: an empty one, one with text and no remembered size
+    /// (its first open), the same one again with the size it remembered;
+    /// and each one's collapse, the guard on the way back.
+    @Test func openingANoteNeverPushesThePageUnderItOffThePage() async throws {
+        try await withBook { session, db, book, notes in
+            let rig = try await LaneRig.mount(session, db, book)
+            defer { rig.close() }
+            await rig.settle(until: { rig.model.entries.count == notes.count && rig.viewport != nil })
+            let viewport = try #require(rig.viewport, "the page reported its height")
+            var report: [String] = []
+            var failures: [String] = []
+            for (what, note) in [("an empty note", notes[2]), ("a first open", notes[1]), ("a remembered size", notes[1])] {
+                let anchor = BookOutlineRows.Row.noteAnchor(note)
+                await rig.settle(until: { false }, turns: 20)
+                try #require(
+                    BookOutlineGeometry.anchorTops[anchor].map { $0 >= 0 && $0 < viewport / 2 } == true,
+                    "the premise: \(what)'s card stands in the page's upper half")
+                let opened = await gone(rig, viewport: viewport, excluding: anchor) { rig.model.expand(note) }
+                #expect(rig.model.isExpanded(note), "\(what): the note opened")
+                #expect(opened.kept >= 3 && opened.samples > 3,
+                        "non-vacuity (\(what)): rows under it stayed on the page and frames were sampled (\(opened.kept), \(opened.samples))")
+                if !opened.gone.isEmpty { failures.append("open, \(what): \(opened.gone.prefix(6))") }
+                let closed = await gone(rig, viewport: viewport, excluding: anchor) { rig.model.collapse(note) }
+                if !closed.gone.isEmpty { failures.append("close, \(what): \(closed.gone.prefix(6))") }
+                report.append("\(what): open gone \(opened.gone.count) of \(opened.samples) frames, kept \(opened.kept); "
+                              + "close gone \(closed.gone.count) of \(closed.samples), kept \(closed.kept)")
+            }
+            print("A-1232-13 EXPAND:", report)
+            #expect(failures.isEmpty, "no frame pushes a row of the page off it: \(failures)")
+        }
+    }
+}
+
+// MARK: - A-1232-10 — a tag-path heading keeps its identity under an insert above it
+
+/// A gathering grouped by a tag root (`week`, with children `week/monday` and
+/// `week/tuesday`), newest first, so a new note — minted or arriving —
+/// stands at the page's top, above both tag-path headings. Tuesday's three
+/// notes are made first, monday's three after, so monday's heading leads.
+@MainActor
+private func withTagGroupedWeek<T>(
+    _ body: @MainActor (AppSession, AppDatabase, _ gathering: String, _ tags: [String: String]) async throws -> T
+) async throws -> T {
+    let db = try AppDatabase.inMemory()
+    let start = Date(timeIntervalSince1970: 1_782_864_000)
+    let tick = LockIsolated(0)
+    return try await withDependencies {
+        $0.database = db
+        // Live uuids: the oracles key on anchor ids, and suites run in parallel.
+        $0.uuid = UUIDGenerator { UUID() }
+        $0.date = DateGenerator {
+            let seconds = tick.withValue { value -> Int in
+                defer { value += 1 }
+                return value
+            }
+            return start.addingTimeInterval(Double(seconds))
+        }
+        $0.withRandomNumberGenerator = WithRandomNumberGenerator(SeededGenerator(seed: 1210))
+    } operation: { @MainActor in
+        let session = AppSession(database: db)
+        let ops = session.operations
+        let week = try ops.createTag(name: "week").id
+        let monday = try ops.createTag(parent: week, name: "monday").id
+        let tuesday = try ops.createTag(parent: week, name: "tuesday").id
+        let gathering = try ops.createReading(
+            name: "grouped week", kind: .gathering, sortField: .createdAt, sortDir: .desc,
+            groupingTagId: week, querySpec: try RuleGrammar.encode(.tag(week)))
+        for (day, tag) in [("tuesday", tuesday), ("monday", monday)] {
+            for n in 0..<3 {
+                let post = try ops.createPost(title: "\(day) \(n)")
+                _ = try ops.newBlock(
+                    in: post.id,
+                    text: "Prose of \(day) \(n). Two afternoons and it still comes back; fork it out whole, "
+                        + "because every broken root is another plant by June.")
+                try ops.applyTag(tag, toPost: post.id)
+            }
+        }
+        return try await body(session, db, gathering.id, ["week": week, "monday": monday, "tuesday": tuesday])
+    }
+}
+
+@MainActor
+@Suite("A-1232-10 — a tag-path heading keeps its identity under an insert above it", .serialized, .leftWindowsLetGo)
+struct TagPathHeadingIdentityTests {
+    /// The page's tag-path headings, by id, in this book's rows.
+    private func headings(_ rig: LaneRig) -> [String] {
+        BookView.outlineRows(structure: rig.structure, entries: rig.model.entries).compactMap {
+            if case .tagHeading = $0 { return $0.id } else { return nil }
+        }
+    }
+
+    /// **RED ON OLD** (a heading's id was its first note's index, so an insert
+    /// above re-keyed every heading below it — a new view drawing its far
+    /// placeholder until its first report): the gathering's mint (the general
+    /// door's road — `newPostInGathering`, then the arrival) and a note
+    /// arriving through the book's observation, each at the top of the page,
+    /// re-make neither tag-path heading (`BookOutlineRowMakes`); and no frame
+    /// from the mint's press to its arrival's end shows a row that stood on
+    /// the page, drawn, as its placeholder (the flash guard's rule).
+    @Test func aMintOrAnArrivalAboveReMakesNoTagPathHeading() async throws {
+        try await withTagGroupedWeek { session, db, gathering, tags in
+            let rig = try await LaneRig.mount(session, db, gathering)
+            defer { rig.close() }
+            await rig.settle(until: { rig.model.entries.count == 6 && rig.viewport != nil })
+            let viewport = try #require(rig.viewport, "the page reported its height")
+            let before = headings(rig)
+            try #require(before.count == 2, "the premise: monday's and tuesday's headings (\(before))")
+            await rig.settle(until: { before.allSatisfy { BookOutlineGeometry.runRowFaces[$0] == true } })
+            try #require(before.allSatisfy { BookOutlineGeometry.runRowFaces[$0] == true },
+                         "the premise: both headings stand drawn on the page")
+
+            // The mint, at the top (it wears the rule's #week alone: no heading).
+            let mine = Set(BookView.outlineRows(structure: rig.structure, entries: rig.model.entries).map(\.id))
+            let tops = BookOutlineGeometry.anchorTops, heights = BookOutlineGeometry.rowHeights
+            let shown = Set(BookOutlineGeometry.runRowFaces.filter { anchor, real in
+                guard real, mine.contains(anchor), let top = tops[anchor], let height = heights[anchor]
+                else { return false }
+                return top + height > 0 && top < viewport
+            }.keys)
+            var made = BookOutlineRowMakes.makes(gathering)
+            let sampler = FrameSampler(scroll: rig.pageScroll)
+            let mintedID = await rig.structure.newPostInGathering()
+            let minted = try #require(mintedID, "the gathering's mint made a note")
+            await rig.model.arrive(at: minted)
+            await rig.settle(until: { rig.landed(BookOutlineRows.Row.noteAnchor(minted)) }, turns: 400)
+            await rig.hold(seconds: 0.3)
+            sampler.stop()
+            #expect(headings(rig) == before, "the headings keep their ids under the mint: \(headings(rig))")
+            var after = BookOutlineRowMakes.makes(gathering)
+            let remadeByTheMint = before.filter { (after[$0] ?? 0) > (made[$0] ?? 0) }
+            var blanks: [String] = []
+            for (n, sample) in sampler.samples.enumerated() {
+                for anchor in shown.sorted() where sample.faces[anchor] == false {
+                    guard let top = sample.tops[anchor], let height = sample.heights[anchor],
+                          top + height > 0, top < viewport else { continue }
+                    blanks.append("frame \(n): \(anchor.prefix(18)) at \(Int(top))")
+                }
+            }
+            #expect(sampler.samples.count > 3, "non-vacuity: frames were sampled from the press to the arrival")
+            #expect(remadeByTheMint.isEmpty, "the mint above re-made no tag-path heading: \(remadeByTheMint)")
+            #expect(blanks.isEmpty, "no frame shows a row of the page blank: \(blanks.prefix(12))")
+
+            // A note arriving through the observation at the top, wearing the
+            // rule's #week alone (headingless, as the mint's note is). A note
+            // of monday's path arriving here would stand above the minted
+            // note, a SECOND run of monday's path — the one insert above that
+            // re-keys a heading by the ruled id (the n-th heading of its path),
+            // so it is not this pin's case.
+            rig.model.collapseAll()
+            await rig.settle(until: { false }, turns: 20)
+            made = BookOutlineRowMakes.makes(gathering)
+            let arriving = try session.operations.createPost(title: "week arriving")
+            try session.operations.applyTag(try #require(tags["week"]), toPost: arriving.id)
+            await rig.settle(until: { rig.model.entries.contains { $0.postID == arriving.id } })
+            await rig.settle(until: { false }, turns: 20)
+            #expect(headings(rig) == before, "the headings keep their ids under an arrival: \(headings(rig))")
+            after = BookOutlineRowMakes.makes(gathering)
+            let remadeByTheArrival = before.filter { (after[$0] ?? 0) > (made[$0] ?? 0) }
+            #expect(remadeByTheArrival.isEmpty, "the arrival above re-made no tag-path heading: \(remadeByTheArrival)")
+            print("A-1232-10 HEADINGS:", "before=\(before)", "after=\(headings(rig))",
+                  "remade by the mint=\(remadeByTheMint.count)", "by the arrival=\(remadeByTheArrival.count)",
+                  "blank=\(blanks.prefix(6))")
         }
     }
 }

@@ -10,7 +10,7 @@ The gate rule ("Reading a gate", carried whole in the run-phase, architect-phase
 ## Not on this list, on purpose
 
 - **A test that fails every time alone is a bug, never a flake.** The Takes margin-grid landing test (VX-953) is one.
-- **A known issue marked inside a test is not a flake.** It is counted in the run's own result line ("with N known issues") and is tied to an open bug ticket: the lane "+" flash (VX-1258) and the find bar's lost keyboard (VX-1293) are marked this way until their fixes land. A gate line still names any known issue the run itself added.
+- **A known issue marked inside a test is not a flake.** It is counted in the run's own result line ("with N known issues") and is tied to an open bug ticket: the find bar's lost keyboard (VX-1293) is marked this way until its fix lands. A gate line still names any known issue the run itself added.
 
 ## Where a kept red log lives
 

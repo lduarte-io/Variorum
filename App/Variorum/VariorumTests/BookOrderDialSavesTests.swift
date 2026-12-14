@@ -60,17 +60,32 @@ struct BookOrderDialSavesTests {
 
     // MARK: - The menus
 
-    @Test func aGatheringsPickSavesAndItsHandOrderReadsAsCollected() {
-        let items = Dial.menu(
-            grammar: .pickSaves, stored: "as collected", storedOrder: manual,
-            viewOrder: nil, canSave: true, gathering: true)
-        #expect(labels(items) == ["As collected", "Entry date ↑", "Entry date ↓", "Created ↑", "Created ↓",
-                                  "Last touched ↓", "Major revision ↓"],
-                "the mockup's frame 9a list: no look row, no Save row — the pick is the order")
-        #expect(checked(items) == ["As collected"], "the gathering's own order is checked")
-        #expect(act(items, "Created ↓") == .save(createdDown), "a pick saves at once")
-        #expect(act(items, "As collected") == .look(nil), "its own order is no pick to save")
-        #expect(!labels(items).contains(Dial.saveVerb))
+    /// **VX-1269 — a gathering has no hand order, so its `manual` is named
+    /// for the order it reads in: the created date, oldest first** — the
+    /// dial's own "Created ↑", listed once (no manual row), checked and
+    /// letting a look go as the gathering's own order; a stored `created ↑`
+    /// reads the same. PROVISIONAL P-1232-B5-1. RED ON OLD: the list led
+    /// with "As collected".
+    @Test func aGatheringsPickSavesAndItsOwnOrderIsTheCreatedDateOldestFirst() {
+        let createdUp = Queries.ReadingOrder(field: .createdAt, direction: .asc)
+        for stored in [manual, createdUp] {
+            let items = Dial.menu(
+                grammar: .pickSaves, stored: "Created ↑", storedOrder: stored,
+                viewOrder: nil, canSave: true, gathering: true)
+            #expect(labels(items) == ["Entry date ↑", "Entry date ↓", "Created ↑", "Created ↓",
+                                      "Last touched ↓", "Major revision ↓"],
+                    "no look row, no Save row, no manual row — every order named once")
+            #expect(checked(items) == ["Created ↑"], "the gathering's own order is checked (\(stored.field))")
+            #expect(act(items, "Created ↓") == .save(createdDown), "a pick saves at once")
+            #expect(act(items, "Created ↑") == .look(nil), "its own order is no pick to save")
+            #expect(!labels(items).contains(Dial.saveVerb))
+        }
+        // The same on a finished gathering's browse menu: no manual row.
+        let browsing = Dial.menu(
+            grammar: .browse, stored: "Created ↑", storedOrder: manual,
+            viewOrder: nil, canSave: false, gathering: true)
+        #expect(labels(browsing) == ["This book's order (Created ↑)"]
+                    + BookOrderChoices.all.filter { $0.order.field != .manual }.map(\.label))
     }
 
     @Test func aNonManualBooksPickSaves() {
@@ -135,7 +150,8 @@ struct BookOrderDialSavesTests {
                 == "Saved the order for \u{201C}this week\u{201D} \u{2014} created ↓.",
                 "the mockup's receipt")
         #expect(BookOrderChoices.savedReceipt(bookName: "this week", order: manual, gathering: true)
-                == "Saved the order for \u{201C}this week\u{201D} \u{2014} as collected.")
+                == "Saved the order for \u{201C}this week\u{201D} \u{2014} created ↑.",
+                "VX-1269: a gathering's manual is the created date, oldest first")
         #expect(BookOrderChoices.savedReceipt(bookName: "the allotment year", order: manual, gathering: false)
                 == "Saved the order for \u{201C}the allotment year\u{201D} \u{2014} manual order.")
     }

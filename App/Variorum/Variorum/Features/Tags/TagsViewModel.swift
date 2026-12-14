@@ -258,8 +258,11 @@ final class TagsViewModel {
     /// the table, else the Mac's shipped last resort (the phone's plain
     /// sentence stays off the Mac; `VM62MacRefusalWordsPinTests`).
     static func message(_ error: Error) -> String {
+        // A failure that is no operations refusal speaks the Mac's words for
+        // it, else the Mac's plain sentence, its detail to the log — never the
+        // error's text on a face (VX-1196).
         guard let op = error as? OperationError else {
-            return "Operation failed: \(error)"
+            return OpsRefusalCopy.macPlainWords(for: error)
         }
         switch op {
         case .invalidTagName:

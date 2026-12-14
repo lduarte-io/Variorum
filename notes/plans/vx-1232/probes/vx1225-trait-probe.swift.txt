@@ -1,0 +1,129 @@
+// VX-1225 trait probe (batch 3): does a geometry read, or onAppear/onChange,
+// applied OUTSIDE a trait-writing modifier (zIndex, transition) drop the trait
+// on this Mac's SwiftUI? Headless: ImageRenderer for the z-index (INV-1225's
+// pattern), and an offscreen window that is never ordered in for the
+// transition (a custom transition records whether its ACTIVE modifier was
+// ever applied — SwiftUI applies it as the inserted view's first state).
+import AppKit
+import SwiftUI
+
+@MainActor final class Seen { static var active: [String: Bool] = [:] }
+
+struct Recorder: ViewModifier {
+    let name: String
+    let active: Bool
+    func body(content: Content) -> some View {
+        if active { Seen.active[name] = true }
+        return content.opacity(active ? 0.5 : 1)
+    }
+}
+
+extension AnyTransition {
+    static func recording(_ name: String) -> AnyTransition {
+        .modifier(active: Recorder(name: name, active: true), identity: Recorder(name: name, active: false))
+    }
+}
+
+struct Probe: ViewModifier {
+    @Environment(\.colorScheme) private var scheme
+    func body(content: Content) -> some View {
+        content.onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { _ in }
+    }
+}
+
+@MainActor @Observable final class Flag { var show = false; var tick = 0 }
+
+struct TransitionCase: View {
+    let name: String
+    let shape: Int
+    @Bindable var flag: Flag
+    var body: some View {
+        ZStack {
+            Color.white
+            if flag.show {
+                switch shape {
+                case 0: Color.red.frame(width: 40, height: 40).transition(.recording(name))
+                case 1: Color.red.frame(width: 40, height: 40).transition(.recording(name))
+                        .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { _ in }
+                case 2: Color.red.frame(width: 40, height: 40).transition(.recording(name)).modifier(Probe())
+                case 3: Color.red.frame(width: 40, height: 40).modifier(Probe()).transition(.recording(name))
+                case 4: Color.red.frame(width: 40, height: 40).transition(.recording(name)).onAppear {}
+                default: Color.red.frame(width: 40, height: 40).transition(.recording(name)).padding(0)
+                }
+            }
+        }
+        .frame(width: 100, height: 100)
+    }
+}
+
+struct ZCase: View {
+    let shape: Int
+    var body: some View {
+        VStack(spacing: 0) {
+            let mast = Color.gray.frame(width: 50, height: 50)
+                .overlay(alignment: .top) { Color.red.frame(width: 50, height: 30).offset(y: 30) }
+            switch shape {
+            case 0: mast.zIndex(1)
+            case 1: mast.zIndex(1).onGeometryChange(for: CGFloat.self) { $0.size.width } action: { _ in }
+            case 2: mast.onGeometryChange(for: CGFloat.self) { $0.size.width } action: { _ in }.zIndex(1)
+            case 3: mast.zIndex(1).onAppear {}
+            case 4: mast.zIndex(1).onAppear {}.onDisappear {}.onChange(of: 1) { _, _ in }
+            default: mast
+            }
+            Divider()
+            Color.blue.frame(width: 50, height: 50)
+        }
+    }
+}
+
+@MainActor func zReading(_ shape: Int) -> String {
+    let renderer = ImageRenderer(content: ZCase(shape: shape))
+    renderer.scale = 1
+    guard let image = renderer.cgImage,
+          let data = image.dataProvider?.data, let bytes = CFDataGetBytePtr(data) else { return "no image" }
+    let x = 25, y = 55  // inside the 10-pt overhang (50…60), below the mast
+    let offset = y * image.bytesPerRow + x * (image.bitsPerPixel / 8)
+    let (r, g, b) = (bytes[offset], bytes[offset + 1], bytes[offset + 2])
+    let name = r > 200 && g < 80 && b < 80 ? "RED (mast over page)" : (b > 200 && r < 80 ? "BLUE (page over mast)" : "other \(r),\(g),\(b)")
+    return name
+}
+
+@MainActor func run() {
+    let app = NSApplication.shared
+    app.setActivationPolicy(.prohibited)
+    let labels = [
+        "Z0 .zIndex(1) outermost",
+        "Z1 .zIndex(1) then .onGeometryChange",
+        "Z2 .onGeometryChange then .zIndex(1)",
+        "Z3 .zIndex(1) then .onAppear",
+        "Z4 .zIndex(1) then .onAppear .onDisappear .onChange",
+        "Z5 no zIndex",
+    ]
+    for shape in 0...5 { print("\(labels[shape])".padding(toLength: 58, withPad: " ", startingAt: 0), zReading(shape)) }
+
+    let tlabels = [
+        "T0 .transition outermost",
+        "T1 .transition then .onGeometryChange",
+        "T2 .transition then a modifier wrapping onGeometryChange (the field's shape)",
+        "T3 a modifier wrapping onGeometryChange then .transition (the fix's shape)",
+        "T4 .transition then .onAppear",
+        "T5 .transition then .padding(0)",
+    ]
+    for shape in 0...5 {
+        let name = "T\(shape)"
+        let flag = Flag()
+        let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 100, height: 100),
+                              styleMask: [.borderless], backing: .buffered, defer: false)
+        let hosting = NSHostingView(rootView: TransitionCase(name: name, shape: shape, flag: flag))
+        hosting.frame = NSRect(x: 0, y: 0, width: 100, height: 100)
+        window.contentView = hosting
+        for _ in 0..<5 { hosting.layoutSubtreeIfNeeded(); hosting.displayIfNeeded(); RunLoop.main.run(until: Date().addingTimeInterval(0.02)) }
+        withAnimation(.linear(duration: 1)) { flag.show = true }
+        for _ in 0..<20 { hosting.layoutSubtreeIfNeeded(); hosting.displayIfNeeded(); RunLoop.main.run(until: Date().addingTimeInterval(0.02)) }
+        let seen = Seen.active[name] == true
+        print(tlabels[shape].padding(toLength: 80, withPad: " ", startingAt: 0), seen ? "ACTIVE STATE APPLIED (trait kept)" : "NEVER APPLIED (trait lost)")
+        window.contentView = nil
+    }
+}
+
+MainActor.assumeIsolated { run() }

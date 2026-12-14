@@ -144,8 +144,7 @@ public enum GatheringMint {
     /// liveness of the tags the rule names.
     ///
     /// The walk is R98's (the TOP-LEVEL conjuncts of the rule; an any-of
-    /// group contributes ONE option) with two mint-shaped changes, both
-    /// recorded in the batch record:
+    /// group contributes ONE option) with two mint-shaped changes:
     /// - a STAR term is satisfiable — the note is starred (R-VX214-4);
     /// - an any-of group takes its first SATISFIABLE option (a star, or a
     ///   live tag), where R98 takes its first and refuses when that one is
@@ -154,7 +153,7 @@ public enum GatheringMint {
     /// Nested AND groups flatten (a conjunction of conjunctions is one
     /// conjunction).
     ///
-    /// **The walk's order is never the note's (ladder round 2, R2-F1).** An
+    /// **The walk's order is never the note's.** An
     /// any-of group needs no option when the note the plan makes already
     /// meets it with every MUST taken — a top-level tag, or the star where
     /// this walk may star — wherever that must stands in the rule, and
@@ -163,8 +162,8 @@ public enum GatheringMint {
     /// `[b]`, as `#b AND (#a OR #b)` always did. And a group's pick, among the
     /// options that keep the NOTs, takes the one that meets the most LATER
     /// groups not yet met — its own (`(#a OR #b) AND (#b OR #c)` plans `[b]`)
-    /// or a later group's that meets it through the subtree (ladder round 3,
-    /// R3-F1: `(#a OR #b) AND (#b/x OR #c)` plans `[b/x]`). The tags are still
+    /// or a later group's that meets it through the subtree
+    /// (`(#a OR #b) AND (#b/x OR #c)` plans `[b/x]`). The tags are still
     /// taken in rule order (`(#a OR #b) AND #c` plans `[a, c]`); a later
     /// group's option taken for an earlier group is taken at the earlier
     /// group's place.
@@ -299,8 +298,9 @@ public enum GatheringMint {
     }
 
     /// The walk itself (`outcome`'s — see there for the rules). `readsAhead`
-    /// false is the walk without ladder rounds 2–3's decisions — the belt's
-    /// second ask (`outcome`), never a road of its own.
+    /// false is the walk without its read-ahead decisions (the musts read
+    /// first, the pick that meets later groups) — the belt's second ask
+    /// (`outcome`), never a road of its own.
     private static func walk(
         archived: Bool, finished: Bool, rule: RuleGrammar.ReadResult,
         tagIsLive: (String) -> Bool, deadTagPath: (String) -> String?,
@@ -407,8 +407,8 @@ public enum GatheringMint {
             }
         }
 
-        // THE MUSTS (ladder round 2, R2-F1): the top-level conjuncts the walk
-        // takes whatever any group picks — a live tag, and the star where
+        // THE MUSTS: the top-level conjuncts the walk takes whatever any
+        // group picks — a live tag, and the star where
         // this walk may give one (never one the note already meets). An
         // any-of group's "already met" and its pick's NOT check read the note
         // the plan makes WITH EVERY MUST TAKEN, wherever the must stands in
@@ -440,8 +440,8 @@ public enum GatheringMint {
         // satisfiable option that keeps every top-level NOT holding, so
         // `(#a OR #c) AND NOT #a` takes #c rather than greying a door a new
         // note could open; with none, the first satisfiable (the final check
-        // then greys it honestly). The NOTs are read with the musts taken
-        // (R2-F1), so `(#a OR #b) AND #c AND NOT (#a AND #c)` takes #b.
+        // then greys it honestly). The NOTs are read with the musts taken,
+        // so `(#a OR #b) AND #c AND NOT (#a AND #c)` takes #b.
         let negations = conjuncts.filter { if case .not = $0 { true } else { false } }
         func keepsNegations(_ option: RuleTerm) -> Bool {
             withMusts {
@@ -484,9 +484,8 @@ public enum GatheringMint {
                 return freshNoteMatches(.or(group)) == true
             }
         }
-        // THE PICK (ladder round 2, R2-F1 piece 2b; round 3, R3-F1): the
-        // option that meets the most LATER groups not yet met, so they then
-        // add nothing. The candidates are this group's options that keep the
+        // THE PICK: the option that meets the most LATER groups not yet met,
+        // so they then add nothing. The candidates are this group's options that keep the
         // NOTs AND every pending later group's options that keep the NOTs and,
         // taken, meet THIS group — both directions of the subtree: a child
         // meets its parent's term but a parent never meets its child's, so
@@ -549,7 +548,7 @@ public enum GatheringMint {
                 }
                 // Already met — by the plan or a must still to come, through
                 // the SUBTREE (a child of an option meets the group), never by
-                // exact id alone (R2-F1).
+                // exact id alone.
                 if groupMet(options) { continue }
                 guard let choice = choose(options, before: atomGroups(conjuncts[(position + 1)...])) else {
                     // Every option a dead tag: name the first, as R98 does.

@@ -69,6 +69,9 @@ struct DeadVocabularyTests {
         "\"posts\"", "on day\\u{2026}",
         // The generic book refusal's dead road (KnownIssues row 106).
         "this book is locked",
+        // A gathering's order is named for what it is — the created date,
+        // oldest first (VX-1269, R-1233-10).
+        "as collected",
     ]
 
     private func swiftFiles(under root: URL) -> [URL] {

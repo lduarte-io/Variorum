@@ -87,27 +87,39 @@ enum BookOrderChoices {
     /// The stored order's name before the book's row has landed (the book's
     /// masthead never shows it — its mode row waits for the row, ladder F1).
     static let unloadedName = "book's order"
-    /// A gathering's `manual` — it has no hand order (below).
-    static let asCollectedName = "as collected"
-    /// The same order as a MENU row on a gathering's dial, where a pick saves
-    /// (VX-1040 — the round-1 mockup's frame 9a leads with it).
-    static let asCollectedLabel = "As collected"
+
+    /// **A gathering has no hand order** (VX-1269): it holds no positions, so
+    /// its stored `manual` reads the notes' created date, oldest first — the
+    /// assembly's rule (`Queries.assembleReading`), whatever the direction —
+    /// and on a gathering `manual` IS that order, named by that order's own
+    /// name everywhere the dial and its receipt speak: one name for one
+    /// order (PROVISIONAL P-1232-B5-1).
+    static func effective(_ order: Queries.ReadingOrder, gathering: Bool) -> Queries.ReadingOrder {
+        gathering && order.field == .manual ? .init(field: .createdAt, direction: .asc) : order
+    }
+
+    /// The orders a dial lists: every listed order on a book; on a gathering
+    /// the same without `manual`, which is the created date's ↑ there.
+    static func choices(gathering: Bool) -> [Choice] {
+        gathering ? all.filter { $0.order.field != .manual } : all
+    }
 
     /// **VX-1040 — the receipt a saved order speaks** (the dial's pick on a
     /// gathering or a non-manual book, and "Save as This Book's Order"): the
     /// status seam's receipt kind, her order's name mid-sentence — the mockup's
     /// words, 'Saved the order for "this week" — created ↓.'
     static func savedReceipt(bookName: String, order: Queries.ReadingOrder, gathering: Bool) -> String {
-        let name = gathering && order.field == .manual ? asCollectedName : label(for: order)
+        let name = label(for: effective(order, gathering: gathering))
         let spoken = name.prefix(1).lowercased() + name.dropFirst()
         return "Saved the order for \u{201C}\(bookName)\u{201D} \u{2014} \(spoken)."
     }
 
     /// **Every name `label(for:)` and `storedLabel(for:)` can produce**
     /// (VX-887): every field × direction (the view order is always one of
-    /// them; a stored order may be any), plus the gathering's "as collected"
-    /// and the not-yet-loaded "book's order" — the set the dial's pins sweep
-    /// (each face counted at its own width, "order" said once). Nothing counts
+    /// them; a stored order may be any — a gathering's `manual` among them, by
+    /// its listed name), plus the not-yet-loaded "book's order" — the set the
+    /// dial's pins sweep (each face counted at its own width, "order" said
+    /// once). Nothing counts
     /// the masthead over this set any more: since VX-896 the mode row counts
     /// the dial at the face it SHOWS, so a look picked, or the book's own
     /// stored order changed (saved here, or arriving by sync), can move the
@@ -122,21 +134,18 @@ enum BookOrderChoices {
                 if !names.contains(name) { names.append(name) }
             }
         }
-        for name in [asCollectedName, unloadedName] where !names.contains(name) {
-            names.append(name)
-        }
+        if !names.contains(unloadedName) { names.append(unloadedName) }
         return names
     }
 
-    /// A smart book has no hand order at all: `manual` on one falls back to
-    /// created-ascending (the ratified Phase 4 rule), so calling it
-    /// "manual" would be a small lie in the one place she is choosing.
+    /// The book's stored order, named — a gathering's `manual` by the order
+    /// it reads in (`effective`), so the dial never says "manual" of a book
+    /// with no hand order.
     static func storedLabel(for reading: Reading?) -> String {
         guard let reading else { return unloadedName }
         let stored = Queries.ReadingOrder(
             field: reading.sortField, direction: reading.sortDir)
-        if reading.kind == .gathering, reading.sortField == .manual { return asCollectedName }
-        return label(for: stored)
+        return label(for: effective(stored, gathering: reading.kind == .gathering))
     }
 }
 

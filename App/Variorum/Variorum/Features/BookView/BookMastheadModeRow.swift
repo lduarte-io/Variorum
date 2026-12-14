@@ -337,7 +337,7 @@ struct BookModeTabLabel: View {
 ///
 /// Its FACE names the order and nothing else (VX-887 ruling 2 — the doubled
 /// "order" gone; PROVISIONAL D-887-1): "Manual order ▾", "Entry date ↑ ▾",
-/// "as collected ▾". Deliberately NOT `VoicedMenu`: that control carries
+/// a gathering's own order "Created ↑ ▾". Deliberately NOT `VoicedMenu`: that control carries
 /// `.fixedSize()`, and a label forced to its ideal once pushed the whole
 /// 190-pt navigator wider than its frame (the b6dae25 chrome-sizing class) —
 /// this label TRUNCATES under a narrower offer instead (the menu still says
@@ -365,8 +365,9 @@ struct BookOrderDial: View {
     var grammar: Grammar = .browse
     /// The book's own stored order — the check on a menu whose picks save.
     var storedOrder: Queries.ReadingOrder? = nil
-    /// A gathering's dial: its `manual` reads "As collected" (it has no hand
-    /// order — `BookOrderChoices.storedLabel`'s rule).
+    /// A gathering's dial: it has no hand order, so its `manual` is the
+    /// created date's ↑ and the list offers no manual row
+    /// (`BookOrderChoices.effective` / `choices(gathering:)`).
     var gathering: Bool = false
 
     /// **VX-1040 — the dial's three grammars.**
@@ -418,10 +419,11 @@ struct BookOrderDial: View {
         viewOrder: Queries.ReadingOrder?, canSave: Bool, gathering: Bool
     ) -> [MenuItem] {
         let ownRow = "This book's order (\(stored))"
+        let choices = BookOrderChoices.choices(gathering: gathering)
         switch grammar {
         case .browse:
             var rows: [MenuItem] = [.item(label: ownRow, checked: viewOrder == nil, act: .look(nil)), .divider]
-            rows += BookOrderChoices.all.map {
+            rows += choices.map {
                 .item(label: $0.label, checked: viewOrder == $0.order, act: .look($0.order))
             }
             if let viewOrder, canSave {
@@ -430,21 +432,22 @@ struct BookOrderDial: View {
             return rows
         case .pickSaves:
             var rows: [MenuItem] = []
-            let shown = viewOrder ?? storedOrder
+            // A gathering's `manual` is the order it reads in (`effective`), so
+            // its own order is checked, and lets a look go, at that order's row.
+            let own = storedOrder.map { BookOrderChoices.effective($0, gathering: gathering) }
+            let shown = viewOrder.map { BookOrderChoices.effective($0, gathering: gathering) } ?? own
             // A look left standing (the stored order changed under it — a save
             // elsewhere, or sync) is let go from here; an UNLISTED stored order
             // (the wire may store any pair) is named so it can be seen.
             if viewOrder != nil {
                 rows += [.item(label: ownRow, checked: false, act: .look(nil)), .divider]
-            } else if let storedOrder, !BookOrderChoices.all.contains(where: { $0.order == storedOrder }) {
+            } else if let own, !choices.contains(where: { $0.order == own }) {
                 rows += [.item(label: ownRow, checked: true, act: .look(nil)), .divider]
             }
-            rows += BookOrderChoices.all.map { choice in
-                let label = gathering && choice.order.field == .manual
-                    ? BookOrderChoices.asCollectedLabel : choice.label
+            rows += choices.map { choice in
                 // The book's own order is no pick to save: it lets a look go.
-                let act: Act = choice.order == storedOrder ? .look(nil) : .save(choice.order)
-                return .item(label: label, checked: shown == choice.order, act: act)
+                let act: Act = choice.order == own ? .look(nil) : .save(choice.order)
+                return .item(label: choice.label, checked: shown == choice.order, act: act)
             }
             return rows
         case .handOrdered:
