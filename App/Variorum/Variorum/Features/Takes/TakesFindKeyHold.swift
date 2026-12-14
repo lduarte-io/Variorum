@@ -11,12 +11,13 @@
 //
 //  THE HOLD: armed inside ⌘F's own handling (`TakesFindController.open()`), a
 //  local monitor — the `PageTurnKeyMonitor` door shape, alive only while the
-//  hold is — keeps every key-down the field would type or act on, as the raw
-//  event, in order; ⌘ and ⌃ chords pass untouched. When the field holds the
-//  keyboard the kept events are sent again through the app's ordinary road
-//  (`NSApp.sendEvent`: the other monitors, key equivalents, then the field's
-//  `keyDown` and its own input context), so a dead key or an input method
-//  composes in the field, and ⏎, ⇧⏎ and Esc act as the field's keys. Where
+//  hold is — keeps every key-down the field would type or act on, and ⌘V, as
+//  the raw event, in order; every other ⌘ and ⌃ chord passes untouched. When
+//  the field holds the keyboard the kept events are sent again through the
+//  app's ordinary road (`NSApp.sendEvent`: the other monitors, key
+//  equivalents, then the field's `keyDown` and its own input context), so a
+//  dead key or an input method composes in the field, ⌘V pastes there, and
+//  ⏎, ⇧⏎ and Esc act as the field's keys. Where
 //  the hold ends without the field — her click, the bound, the bar closing,
 //  the board or its window leaving, the window or the app losing the
 //  keyboard — the kept keys land in the find's query: nothing typed after ⌘F
@@ -57,10 +58,13 @@ nonisolated enum TakesFindKeyHoldRule {
     static let deleteForwardKeyCode: UInt16 = 117
 
     /// A key-down in the hold's window is kept unless it carries ⌘ or ⌃ —
-    /// letters, ⇧ and ⌥ (dead keys), ⌫, ⏎, Esc, arrows are the field's keys;
-    /// a chord is the menu's or the system's and passes (⌘S, ⌘Z, another ⌘F).
-    /// A mouse-down in any window is her click: it ends the hold and passes.
-    /// Everything else passes untouched.
+    /// letters, ⇧ and ⌥ (dead keys), ⌫, ⏎, Esc, arrows are the field's keys.
+    /// Of the chords only ⌘V is kept (`key` is the event's characters
+    /// ignoring modifiers): in the gap its meaning is pasting the search
+    /// term, and passed through it would paste into the take that holds the
+    /// keyboard (A-1170-32). Every other chord is the menu's or the system's
+    /// and passes (⌘S, ⌘Z, another ⌘F). A mouse-down in any window is her
+    /// click: it ends the hold and passes. Everything else passes untouched.
     static func verdict(
         type: NSEvent.EventType, modifiers: NSEvent.ModifierFlags, inHoldWindow: Bool,
         key: String? = nil
@@ -69,13 +73,18 @@ nonisolated enum TakesFindKeyHoldRule {
         case .leftMouseDown, .rightMouseDown, .otherMouseDown:
             return .endByPointer
         case .keyDown:
-            guard inHoldWindow, modifiers.intersection([.command, .control]).isEmpty else {
-                return .passThrough
-            }
-            return .keep
+            guard inHoldWindow else { return .passThrough }
+            if modifiers.intersection([.command, .control]).isEmpty { return .keep }
+            return isPaste(modifiers: modifiers, key: key) ? .keep : .passThrough
         default:
             return .passThrough
         }
+    }
+
+    /// ⌘V exactly — ⇧⌘V and ⌥⌘V are other commands.
+    static func isPaste(modifiers: NSEvent.ModifierFlags, key: String?) -> Bool {
+        modifiers.intersection([.command, .control, .option, .shift]) == .command
+            && key?.lowercased() == "v"
     }
 
     /// One key's effect on the query: its produced characters when they are
@@ -96,12 +105,31 @@ nonisolated enum TakesFindKeyHoldRule {
     /// is "é", an accent with nothing after it lands as itself, ⌫ takes back
     /// an accent still waiting. An input method's own composition is not the
     /// layout's: its keys land as the characters they carried. With no table,
-    /// every key lands as its own characters.
+    /// every key lands as its own characters. A kept ⌘V types the words the
+    /// pasteboard held when it was kept, exactly as they are (nothing when it
+    /// held none), after any accent still waiting.
     static func typed(_ strokes: [KeyStroke], layout: Data?) -> [Typed] {
         var out: [Typed] = []
         var deadState: UInt32 = 0
         var waitingDeadKey: KeyStroke?
+        func landTheWaitingAccent() {
+            defer {
+                deadState = 0
+                waitingDeadKey = nil
+            }
+            guard deadState != 0, let layout, let waiting = waitingDeadKey else { return }
+            var none: UInt32 = 0
+            if let accent = translate(waiting, layout: layout, deadState: &none, deadKeys: false),
+               !accent.isEmpty {
+                out.append(typed(characters: accent, keyCode: waiting.keyCode))
+            }
+        }
         for stroke in strokes {
+            if isPaste(modifiers: stroke.modifiers, key: stroke.characters) {
+                landTheWaitingAccent()
+                if let pasted = stroke.pasted, !pasted.isEmpty { out.append(.text(pasted)) }
+                continue
+            }
             if let layout, deadState != 0 || stroke.characters.isEmpty {
                 if stroke.keyCode == deleteBackwardKeyCode, deadState != 0 {
                     deadState = 0
@@ -116,13 +144,7 @@ nonisolated enum TakesFindKeyHoldRule {
             }
             out.append(typed(characters: stroke.characters, keyCode: stroke.keyCode))
         }
-        if deadState != 0, let layout, let waitingDeadKey {
-            var none: UInt32 = 0
-            if let accent = translate(waitingDeadKey, layout: layout, deadState: &none, deadKeys: false),
-               !accent.isEmpty {
-                out.append(typed(characters: accent, keyCode: waitingDeadKey.keyCode))
-            }
-        }
+        landTheWaitingAccent()
         return out
     }
 
@@ -210,6 +232,8 @@ final class TakesFindKeyHold {
     var landInQuery: ([TakesFindKeyHoldRule.Typed]) -> Void = { _ in }
     /// The key table a dead key is composed with off the field.
     var layout: () -> Data? = { TakesFindKeyHoldRule.currentLayoutData() }
+    /// The pasteboard's words, read when a ⌘V is kept — what it lands off the
+    /// field.
     var pasteboardText: () -> String? = { NSPasteboard.general.string(forType: .string) }
 
     /// Seams a pin reads: keys kept, handed to the field, landed in the query.
@@ -219,7 +243,7 @@ final class TakesFindKeyHold {
 
     private var monitor: Any?
     private var watchers: [NSObjectProtocol] = []
-    private var kept: [NSEvent] = []
+    private var kept: [(event: NSEvent, pasted: String?)] = []
     private var expiry: Task<Void, Never>?
     private var handOverQueued = false
 
@@ -269,17 +293,21 @@ final class TakesFindKeyHold {
         keysLandedInTheQuery += events.count
         let strokes = events.map {
             TakesFindKeyHoldRule.KeyStroke(
-                characters: $0.characters ?? "", keyCode: $0.keyCode, modifiers: $0.modifierFlags)
+                characters: $0.event.characters ?? "", keyCode: $0.event.keyCode,
+                modifiers: $0.event.modifierFlags, pasted: $0.pasted)
         }
         landInQuery(TakesFindKeyHoldRule.typed(strokes, layout: layout()))
     }
 
     private func consumes(_ event: NSEvent) -> Bool {
+        let key = event.type == .keyDown ? event.charactersIgnoringModifiers : nil
         switch TakesFindKeyHoldRule.verdict(
-            type: event.type, modifiers: event.modifierFlags, inHoldWindow: event.window === window
+            type: event.type, modifiers: event.modifierFlags, inHoldWindow: event.window === window,
+            key: key
         ) {
         case .keep:
-            kept.append(event)
+            let isPaste = TakesFindKeyHoldRule.isPaste(modifiers: event.modifierFlags, key: key)
+            kept.append((event, isPaste ? pasteboardText() : nil))
             keysKept += 1
             return true
         case .passThrough:
@@ -304,7 +332,7 @@ final class TakesFindKeyHold {
         else { return }
         let events = stop()
         keysHandedToTheField += events.count
-        for event in events { NSApp.sendEvent(event) }
+        for kept in events { NSApp.sendEvent(kept.event) }
     }
 
     private func boundRanOut() {
@@ -327,7 +355,7 @@ final class TakesFindKeyHold {
     }
 
     /// Removes the monitor and the watchers and gives back the kept events.
-    private func stop() -> [NSEvent] {
+    private func stop() -> [(event: NSEvent, pasted: String?)] {
         if let monitor {
             NSEvent.removeMonitor(monitor)
             self.monitor = nil
