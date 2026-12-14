@@ -253,8 +253,10 @@ struct TakesFindKeyHoldTests {
             take.setSelectedRange(NSRange(location: 0, length: 0))
             hold.window = window
             hold.center = center
-            hold.fieldHoldsKeyboard = { [unowned self] in self.fieldHolds }
-            hold.landInQuery = { [unowned self] in self.landed.append($0) }
+            // Weak: a hold that outlives its rig (a pin failing midway) must
+            // read nothing, never crash the host.
+            hold.fieldHoldsKeyboard = { [weak self] in self?.fieldHolds ?? false }
+            hold.landInQuery = { [weak self] in self?.landed.append($0) }
             hold.layout = { nil }
         }
 
