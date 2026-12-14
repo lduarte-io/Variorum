@@ -2,7 +2,7 @@
 
 *The driver's report for the FINAL tree's walk: the drag sweep's leg G (the sidebar and the Library — Wings' surfaces, written down only) of `notes/plans/vx-1232/batch-4-drag-sweep.md`, THE WALK PLAN; phase B's re-walk rows RW1–RW11 of `notes/plans/vx-1232/batch-4-fixes.md`, THE RE-WALK CHECKLIST (with the ROUND 1 FIXES' changed answers); R1-6's lane-drag timing measure (the plan's THE LADDER, round 1); and batch 5's K4/K4t retry (`notes/plans/vx-1232/batch-5-small-ones.md`). The app is `App/Variorum/DerivedData/vx1232-b4f/Build/Products/Debug/Variorum.app` (code `f5c019557`; every later commit is `notes/` only — checked). This report records what was driven and where each capture is. It carries no verdicts: the orchestrator reads the raw captures and judges.*
 
-**Not done yet (said first):** NOTHING is driven. This is phase 1 — reading, the helpers verified, one new helper and two read-only scripts written, the grants checked — and READY. No pointer, key, System Events or screen-capture tool has been run, nothing that posts events, no app launched. G3 is not drivable (no MCP client in the Debug app's session), said now.
+**Not done yet (said first):** SEAM-STOP after WINDOW 1. **Window 2 is NOT driven yet** (T1–T6 first under its own quiet, then RW8, RW7, RW11 and the K4 retry; it waits for a fresh GO). **G3 is not drivable** (no MCP client in the Debug app's session). **G1 moved nothing in two takes** (G1, then G1b): both drops left the Open list as found, so there was nothing to drag back. Window 1 is otherwise driven whole: the first post-fold open (the Bookcase at the first capture), G1, G2, G4, RW1–RW6, RW9 and RW10, every change put back. **The first open showed the Bookcase** — `D-launch-first-w0.png`, 2.68 s after `open -n`. The machine was not quiet: load 4–42 (every load is written below).
 
 ## LIVE STATUS
 
@@ -13,14 +13,13 @@
 | 3 | The grants (checked, never prompted) | DONE 22:57 — `AX 1 SCREEN 1` (`vis-tcc` with no Apple-Event target: no event asked about, none sent) |
 | 4 | The app | DONE — present, `io.lduarte.Variorum.debug` 1.7 (16181), executable 22:30, `codesign -v` OK. The dev defaults read `variorum.whatsNew.lastVersion` 1.7 (no What's New sheet expected) and `appearanceChoice` dark. At 22:57 no Variorum process of any path ran; Ambient down; load 9.8 |
 | 5 | READY to the orchestrator | DONE (this commit) |
-| 6 | The GO and the claim line | WAITS |
-| 7 | Launch; leg G (G1, G2, G4) | WAITS |
-| 8 | RW1–RW5, RW10 ("Shared name": the page, then the navigator, then the stamp order) | WAITS |
-| 9 | RW6, RW9 (the Book Panel; the Terminal holds) | WAITS |
-| 10 | RW8 (two windows), then RW7 and RW11 | WAITS |
-| 11 | The timing measure T1–T6 | WAITS |
-| 12 | The K4 retry | WAITS |
-| 13 | The quit by pid, the defaults duty, this report committed and pushed, DONE | WAITS |
+| 6 | Window 1's GO and claim line | DONE — the stage held under `vx-1232` by dec11 from 23:00:57 (65 minutes); the defaults export `~/.variorum/dec11-debug-defaults-pre-vx1232-walk4a.plist`; not quiet (builds beside) |
+| 7 | Launch (the first post-fold open); leg G (G1, G2, G4) | DONE 23:01:19–23:04:25 — the Bookcase at the first capture; G1 and its retake G1b moved nothing; G3 not drivable |
+| 8 | RW1–RW5, RW10 ("Shared name": the page, then the navigator, then the stamp order) | DONE 23:04:44–23:17:52 — every move put back; RW2b added as READY said |
+| 9 | RW6, RW9 (the Book Panel; the Terminal holds) | DONE 23:18:01–23:23:30 — every move put back; Study restored |
+| 10 | Window 1's quit by pid, the defaults duty, this report committed and pushed, SEAM-STOP | DONE — quit 23:23:38.5, gone 23:23:39.1; zero instances; no Problem Reporter; 0 `.ips`; the duty (WINDOW 1 — THE DEBUG DEFAULTS) |
+| 11 | Window 2: T1–T6 first (its quiet), then RW8, RW7, RW11, the K4 retry | WAITS for a fresh GO |
+| 12 | Window 2's quit, duty, commit, DONE | WAITS |
 
 ## THE HELPERS (the session scratch `l4bc/`; nothing here is tracked)
 
@@ -87,6 +86,113 @@
 - An app the quit ladder cannot quit (the per-pid quit; a second mouse-up only if `sample` shows the drag loop; the bundle-id quit only when exactly one Variorum process runs, it is this tree's, and nothing matches `/Applications/[V]ariorum.app/Contents/MacOS`) — stop and report.
 - A grant read false at the GO.
 - My own context near its line: the walk stops at a row boundary with the app quit by pid, this report committed, and the rows left named.
+
+## THE ROWS — WINDOW 1 (captures under the ignored `App/Variorum/DerivedData/vx1232-b4f-screens/`; none added to git)
+
+| App | Zero instances before | Launch | pid | Quit (`quit.zsh`: the quit Apple Event to the pid, bundle id and path checked) | Zero instances after |
+|---|---|---|---|---|---|
+| `vx1232-b4f` 1.7 (16181), code `f5c019557` | 23:01:19.852 (no Variorum process of any path; her app absent; Ambient down; 0 `.ips`; load 4.47) | `open -n` 23:01:19.977 | 12383 | quit sent 23:23:38.5, gone 23:23:39.1 (no recorder running) | 23:23:40.2 (0 of any path, `pgrep -lx` 0, no Problem Reporter, 0 `.ips`, her app absent; load 39.6) |
+
+**THE FIRST OPEN (the post-fold migration):** `open -n` at 23:01:19.977; the app's window "Variorum Dev" (229,155, 1270 × 840) was listed by `launch.zsh`'s poll and the helper's 2-s settle; the first capture, **`D-launch-first-w0.png` at 23:01:22.656 — 2.68 s after `open -n` — shows the Bookcase** (All · order A–Z; the sidebar signed out, "Sync off (dev store)"; the twelve-words card above the quick entry; the bar "This is your library as of October 20, 2026. This library doesn't sync, so Resume changes nothing in it."). No lock screen, no newer-version or migration message, no sheet, no What's New sheet. Nothing was touched or copied before that capture. (The 2.68 s is an upper bound set by the helper's poll and its 2-s settle; the window itself was listed within about 0.7 s of `open -n`.)
+
+**How each drag was made:** `drag.zsh` as THE ORDER says — the guards (`guard.sh --author`, the activation, the full guard at every point, `ownerat`, no foreign window but the recorder's), the hover move, the press, the steps, a region still WITH the cursor 0.6 s after arriving at each held target (`…-held….png`), the release, a region still 0.3 s after it (`…-after.png`), and where named a window still about 1 s later (`…-settled-w0.png`); `sample` after every release ("dragloop frames"). Every point is a SCREEN point read from the latest still. "Gutter" = the book page's left gutter (695,600 in Study), a point with no target. Where a row's after-state is said to be "as before", it is a pixel comparison of the settled still against the still before the row over the window's body (mean difference 0.000, no changed row), not a reading by eye.
+
+### Leg G — the sidebar and the Library (recording `leg-G.mov`: `screencapture -v -x -k -V420 -R229,155,1270,840`, launched 23:01:43.993, 420.01 s, ran to its limit; load at launch 4.97)
+
+The Open list held twelve notes at the launch (walk note one · ideasevening · VX-982 walk · 2026-12-01 · note C · 2026-12-05 · vx1170 landing walk · classicsvx980walk · Night ferry notes · harbour light ove… · The harbour keeps its own… · V97), so no dressing was needed. Rows at x 289; centres y 562, 592, 622, 652 …; a row 30 pt tall.
+
+| Row | Files | Gesture (screen points) | Times | Load |
+|---|---|---|---|---|
+| G1 (W1) | `G1-held` · `G1-held-own` · `G1-after` · `G1-settled-w0` | the 1st Open row "walk note one" 289,562 (hover off to 500,562) → held over the 3rd row's LOWER half 289,630 → held over its own row 289,562 → back to 289,630 and released there. The settled still: the list as found ("walk note one" still first); `G1-after` shows the row's chip at the first row's place, 0.5 s after the release | press 23:01:50.8 · held 23:01:55.6 · own 23:02:00.0 · release 23:02:04.3 · dragloop 0 | 4.6 · 8.6 |
+| G1b — a retake | `G1b-held` · `G1b-after` · `G1b-settled-w0` | the same row → held at 289,628 (the 3rd row's lower half) for 2.0 s → released there. The settled still: the list as found again. **Nothing moved in either take; nothing to drag back** | press 23:02:33.9 · held 23:02:38.8 · release 23:02:39.9 · dragloop 0 | 9.6 · 11.1 |
+| G2 (W5) | `G2-held` · `G2-after` · `G2-back-held` · `G2-back-after` | the sidebar's seam 460,700 (hover off to 560,700) → 40 pt right to 500,700, held → released; then from 500,700 back to 460,700, held → released | press 23:03:01.9 · held 23:03:06.7 · release 23:03:07.1 · back press 23:03:16.0 · held 23:03:20.7 · release 23:03:21.2 · dragloop 0, 0 | 12.4 · 10.1 |
+| G3 (W2) | — | NOT DRIVABLE: no MCP client in the Debug app's session | — | — |
+| G4 (W4) | `G4-held-open` · `G4-held-starred` · `G4-held-library` · `G4-after` · `G4-settled-w0` | the sidebar's "Library" (293,394) → the Library in List (as found; Books above, Notes below). The Notes row "V97", pressed at 700,795 (hover off to 1100,795) → held over the Open list's "note C" row 289,682 → over Starred's "ideasevening" row 293,284 → over the Library's own Notes row "2026-12-13" 515,705 → released over the Library's right gutter 1491,705 (right of the list's rows, inside the window; never over the sidebar). The settled still: the Library as before the drag (no new note at the top of Notes; "F one." still first) | press 23:03:57.3 · open 23:04:02.9 · starred 23:04:08.1 · library 23:04:13.1 · release 23:04:22.9 · dragloop 0 | 20.8 · 21.4 · 21.8 · 22.0 |
+
+### "Shared name" — the page (Study, Manual order; garden note B · A · D · E · C, walk chapter 2, harbour 2 at the start)
+
+⌘K "Shared name" ⏎ (23:04:44.5) opened its Outline at the top; `walk-scroll 1100 600 3` (23:04:56.9) brought garden's five cards and harbour's two onto the page (`RW1-before-w0`). Cards at x 1081: garden B 308 · A 368 · D 441 · E 516 · C 576; harbour's heading name 786,655; harbour's cards 716 and 791; the end zone between harbour's last card (foot ≈ 815) and "+ new note in this book" (≈ 899); garden's heading name 780,259.
+
+| Row | Files | Gesture (screen points) | Times | Load |
+|---|---|---|---|---|
+| RW1 | `RW1-before-w0` · `RW1-held-own` · `RW1-held-next` · `RW1-held-other` · `RW1-after` · `RW1-settled-w0` | garden's 2nd card **note A** 1081,368 (hover off to 701,368) → passed 1081,398 (30 pt off) → held over ITS OWN card 1081,368 → held over the card right after it (**note D**) 1081,441 → held over harbour's 1st card 1081,716 → dropped there. The settled still: note A first in harbour (garden B · D · E · C) | press 23:05:22.8 · own 23:05:30.6 · next 23:05:34.8 · other 23:05:38.9 · release 23:05:39.4 · dragloop 0 | 19.3 · 19.3 · 18.2 |
+| RW1 put back (an in-book move) | `RW1-putback-held` · `RW1-putback-after` · `RW1-putback-settled-w0` | note A's card, now in harbour, 1080,642 (hover off to 700,642) → held over garden's **note D** card 1080,380 → dropped. The settled still: garden B · A · D · E · C, harbour 2 — as found | press 23:05:56.2 · held 23:06:00.9 · release 23:06:01.4 · dragloop 0 | 13.1 |
+| RW2 | `RW2-held-top` · `RW2-held-bottom` · `RW2-held-last` · `RW2-after` · `RW2-settled-w0` | **harbour's heading**, pressed on its name 786,655 (hover off to 700,655) → held over a card in garden's TOP half (**note B**) 1081,308 → in garden's BOTTOM half (**note C**) 1081,580 → over harbour's last card's bottom half 1081,802 → released over the gutter 695,600. As before (pixel comparison) | press 23:06:18.4 · top 23:06:23.9 · bottom 23:06:28.1 · last 23:06:32.3 · release 23:06:37.7 · dragloop 0 | 10.4 · 9.7 · 9.2 |
+| RW2b (added, as READY said: harbour is the LAST chapter, so RW2's third hold is its own boundary) | `RW2b-held` · `RW2b-after` · `RW2b-settled-w0` | the navigator's **walk chapter** row 520,315 (walk chapter's heading is off the page here; hover off to 640,315) → held over harbour's last card's bottom half 1081,802 → released over the gutter. As before | press 23:06:54.2 · held 23:07:02.3 · release 23:07:07.7 · dragloop 0 | 6.3 |
+| RW3 | `RW3-held-own` · `RW3-held-next` · `RW3-after` · `RW3-held-first` · `RW3-first-after` · `RW3-settled-w0` | **garden's heading** 780,259 (hover off to 700,259) → passed 780,289 → held over ITS OWN name 780,259 → held over harbour's heading 786,655 → released over the gutter. Then garden's 1st card **note B** (already first) 1081,308 (hover off to 701,308) → held over garden's heading 780,259 → released over the gutter. As before | press 23:07:26.3 · own 23:07:34.0 · next 23:07:38.8 · release 23:07:43.4 · press 23:07:54.8 · first 23:07:59.7 · release 23:08:04.2 · dragloops 0, 0 | 4.5 · 5.5 · 10.7 |
+| RW4 — a chapter over the zone | `RW4-before-w0` (the page at its end, the zone under harbour's last card) · `RW4-held-chapter` · `RW4-chapter-after` | the navigator's **walk chapter** row 520,315 (hover off to 640,315) → held over the zone 1081,852 → released over the gutter | press 23:08:18.2 · held 23:08:26.6 · release 23:08:32.2 · dragloop 0 | 10.8 · 11.0 |
+| RW4 — a chapter note dropped on it | `RW4-held-note` · `RW4-after` · `RW4-settled-w0` | garden's LAST card **note C** 1081,576 (hover off to 701,576) → held over the zone 1081,852 → dropped there. The settled still: an "unfiled" heading after harbour with note C under it (navigator: unfiled · note C); garden B · A · D · E | press 23:08:43.1 · held 23:08:48.1 · release 23:08:48.4 · dragloop 0 | 14.5 |
+| RW4 — the unfiled note over the zone | `RW4-unfiled-before-w0` (after `walk-scroll 1100 600 5`, 23:09:00.0: note C's card at 791, the zone under it to "+ new note in this book" at 899) · `RW4-held-unfiled` · `RW4-unfiled-after` | note C's card 1081,791 (hover off to 701,791) → held over the zone 1081,852 → released over the gutter. **"dragloop frames 1"** at the read 0.02 s after the after still; the right-click 5 s later landed normally | press 23:09:14.5 · held 23:09:19.3 · release 23:09:24.9 | 15.9 · 15.0 |
+| RW4 put back | `RW4-putback-menu` · `RW4-putback-w0` | note C's card right-clicked 1081,791 (23:09:30.7) → its menu (Open Beside · Open in New Window · Star · Rename… · Move to Wing ▸ · Copy to Wing ▸ · Export Note… · Move to Chapter ▸ …) → `keys.sh` type-select "move to chapter" · → · "garden" · ⏎ (23:09:43.3). `RW4-putback-w0`: garden B · A · D · E · C, no unfiled — as found | — | — |
+
+### "Shared name" — the navigator (RW5; the same scroll; rows at x 520: walk chapter 315 · its notes 342, 368 · garden 415 · B 442 · A 467 · D 492 · E 517 · C 542 · harbour 589 · its notes 617, 643; the page gutter 695,600)
+
+| Row | Files | Gesture (screen points) | Times | Load |
+|---|---|---|---|---|
+| RW5 — RW1's holds | `RW5-1-held-own` · `RW5-1-held-next` · `RW5-1-held-other` · `RW5-1-after` · `RW5-1-settled-w0` | garden's 2nd row **note A** 520,467 (hover off to 640,467) → passed 695,467 → held over ITS OWN row 520,467 → over the row after it (note D) 520,492 → over harbour's 1st row 520,617 → dropped there. Settled: note A first under harbour | press 23:10:03.0 · own 23:10:11.0 · next 23:10:15.2 · other 23:10:19.5 · release 23:10:19.8 · dragloop 0 | 18.3 · 18.3 · 17.8 |
+| RW5-1 put back | `RW5-1-putback-held` · `RW5-1-putback-after` · `RW5-1-putback-settled-w0` | note A's row 520,593 → held over note D's row 520,468 → dropped: garden B · A · D · E · C again | press 23:10:34.6 · release 23:10:39.9 · dragloop 0 | 19.8 |
+| RW5 — RW2's holds | `RW5-2-held-top` · `RW5-2-held-bottom` · `RW5-2-held-last` · `RW5-2-after` | **harbour's** row 520,589 → held over note B's row (garden's top half) 520,442 → note C's row (garden's bottom half) 520,542 → harbour's last row 520,643 → released over the page gutter. dragloop frames 1 at the 0.02-s read | press 23:10:59.2 · top 23:11:03.9 · bottom 23:11:08.1 · last 23:11:12.3 · release 23:11:16.9 | 17.8 · 17.0 · 16.1 |
+| RW5 — RW2b's hold | `RW5-2b-held` · `RW5-2b-after` | **walk chapter's** row 520,315 → held over harbour's last row 520,643 → released over the gutter. dragloop 1 at the 0.02-s read | press 23:11:26.1 · held 23:11:30.8 · release 23:11:35.5 | 14.0 |
+| RW5 — RW3's holds | `RW5-3-held-own` · `RW5-3-held-next` · `RW5-3-after` · `RW5-3-held-first` · `RW5-3-first-after` · `RW5-3-settled-w0` | **garden's** row 520,415 → passed 695,415 → held over itself 520,415 → over harbour's row 520,589 → released over the gutter; then **note B's** row (first in garden) 520,442 → held over garden's row 520,415 → released over the gutter. As before | press 23:11:45.2 · own 23:11:53.0 · next 23:11:57.2 · release 23:12:01.9 · press 23:12:12.6 · first 23:12:17.4 · release 23:12:22.0 | 13.9 · 13.2 · 11.9 |
+| RW5 — RW4's holds | `RW5-4-held-chapter` · `RW5-4-chapter-after` · `RW5-4-held-note` · `RW5-4-after` · `RW5-4-settled-w0` · `RW5-4-held-unfiled` · `RW5-4-unfiled-after` | **walk chapter's** row 520,315 → held 45 pt under the last row at 520,700 → released over the gutter; **note C's** row (garden's last) 520,542 → held at 520,700 → dropped (settled: note C unfiled, the navigator's "unfiled" heading at 663 and note C's row at 693); then note C's row 520,693 → held under it at 520,745 → released over the gutter | presses 23:12:41.1 · 23:12:59.9 · 23:13:21.4; holds 23:12:46.1 · 23:13:04.7 · 23:13:26.3 | 14.5 · 12.8 · 11.4 |
+| RW5-4 put back | `RW5-4-putback-menu` · `RW5-4-putback-w0` | note C's PAGE card right-clicked 1081,851 (23:13:36.7) → Move to Chapter ▸ garden through `keys.sh` (23:13:46.1): garden B · A · D · E · C, no unfiled | — | — |
+| RW5 — the depth series, dropped at 15 pt | `RW5-d5` · `RW5-d30` · `RW5-d45` · `RW5-d150` · `RW5-d15` · `RW5-d15-after` · `RW5-d15-settled-w0` | the last row's foot taken as y 655 (harbour's 2nd note row, centre 643). **walk chapter's** row 520,315 (hover off to 640,315) → held at 520,660 (5 pt) → 520,685 (30) → 520,700 (45) → 520,805 (≈ 150) → 520,670 (15) and dropped there. Settled: walk chapter LAST (garden · harbour · walk chapter) | press 23:14:00.3 · 5 23:14:05.3 · 30 23:14:09.4 · 45 23:14:13.9 · 150 23:14:18.0 · 15 23:14:22.2 · release 23:14:22.6 · dragloop 0 | 9.6–11.2 |
+| put back | `RW5-d15-putback-held` · `RW5-d15-putback-after` · `RW5-d15-putback-settled-w0` | walk chapter's row 520,590 → held over garden's row 520,315 → dropped: walk chapter · garden · harbour (as before by pixel comparison of the navigator) | press 23:14:38.1 · release 23:14:43.3 | 12.3 |
+| RW5 — the deep drop | `RW5-deep-held` · `RW5-deep-after` · `RW5-deep-settled-w0` | walk chapter's row 520,315 → held at 520,805 (≈ 150 pt under the last row) → dropped there. Settled: walk chapter LAST | press 23:14:55.4 · held 23:15:01.3 · release 23:15:01.7 · dragloop 0 | 17.5 |
+| put back | `RW5-deep-putback-held` · `RW5-deep-putback-after` · `RW5-deep-putback-settled-w0` | walk chapter's row 520,590 → held over garden's row 520,315 → dropped. As before (the whole window, against `RW5-1-putback-settled-w0`) | press 23:15:15.5 · release 23:15:20.8 | 19.8 |
+
+### RW10 — the stamp order as a LOOK
+
+The navigator's dial "Manual order ▾" (608,286) clicked (23:15:34.1) → its menu (`RW10-dial-menu`: This book's order (Manual order) · Entry date ↑ · Entry date ↓ · Created ↑ · Created ↓ · Last touched ↓ · Major revision ↓) → `keys.sh` type-select "created" ⏎ (23:15:43.1) → **Created ↑**, never "Save as this book's order". `RW10-before-w0`: the navigator reads "Created ↑ ▾ · Save as this book's order · Back to manual order"; garden reads note C · B · A · D · E; harbour its two. Page cards at x 1081: garden C 307 · B 367 · A 427 · D 501 · E 575; harbour's 1st 717, the gap between harbour's cards 762, harbour's 2nd 791. Navigator rows: garden 451 · C 480 · B 505 · A 530 · D 555 · E 580 · harbour 626 · its rows 655, 680.
+
+| Row | Files | Gesture (screen points) | Times | Load |
+|---|---|---|---|---|
+| RW10 — the page (recording `RW10.mov`, `-V45`, launched 23:16:02.950, 45.00 s) | `RW10-held-h1` · `RW10-gap` · `RW10-held-h2` · `RW10-held-g1` · `RW10-after` · `RW10-settled-w0` | garden's 2nd card in this order, **note B** 1081,367 (hover off to 701,367) → held over harbour's 1st card 1081,717 → over the gap between harbour's cards 1081,762 → over harbour's 2nd card 1081,791 → over garden's 1st card (**note C**) 1081,307 → DROPPED there. `RW10-after`: the bottom bar's line **'"Shared name" is sorted by Created ↑, so a note can't be placed by hand — set the book's order to Manual order and save it.'**; the settled still as before (nothing moved) | press 23:16:09.8 · h1 23:16:14.5 · gap 23:16:18.7 · h2 23:16:22.9 · g1 23:16:28.3 · release 23:16:28.8 · dragloop 0 | 14.4 · 13.3 · 12.7 · 11.8 |
+| RW10 — the navigator (recording `RW10n.mov`, `-V35`, launched 23:16:46.514, 35.00 s) | `RW10n-held-h1` · `RW10n-held-h2` · `RW10n-held-g1` · `RW10n-after` | **note B's** row 520,505 (hover off to 640,505) → held over harbour's 1st row 520,655 → its 2nd row 520,680 → garden's 1st row (note C) 520,480 → released over the page gutter | press 23:16:54.2 · h1 23:16:59.2 · h2 23:17:03.1 · g1 23:17:07.6 · release 23:17:11.9 · dragloop 0 | 12.5 · 12.0 · 13.1 |
+| RW10 — the drop on a harbour card | `RW10-drop-held` · `RW10-drop-after` · `RW10-drop-settled-w0` | **note B's** card 1081,367 → held over harbour's 1st card 1081,717 → dropped. Settled: note B FIRST under harbour (harbour: note B · 2026-12-13 · 2026-12-13); garden C · A · D · E | press 23:17:23.9 · held 23:17:28.7 · release 23:17:29.2 · dragloop 0 | 16.6 |
+| put back, and back to manual | `RW10-putback-menu` · `RW10-putback-w0` · `RW10-manual-w0` | note B's card right-clicked 1081,643 (23:17:38.2; the menu also carries Move to Chapter ▸ · Pin to Top · Remove from This Book) → Move to Chapter ▸ garden through `keys.sh` (23:17:47.8); then "Back to manual order" 594,326 (23:17:51.9). `RW10-manual-w0`: "Manual order ▾"; garden **B · A · D · E · C**, harbour 2 — as found, no drag needed | — | — |
+
+### RW6 — the Book Panel (Study)
+
+note E opened in Write by a click on its card's title 800,515 (23:18:01.8); the masthead's book icon 1224,242 (23:18:10.5) opened the Book Panel ("Shared name"; note E bold) — `RW6-before-w0`. Panel rows: walk chapter 1136,277 · its notes 303, 328 · garden 357 · B 1150,385 · A 410 · D 435 · E 460 · C 485 · harbour 1127,513 · its notes 540, 565. The editor's empty area 560,700.
+
+| Row | Files | Gesture (screen points) | Times | Load |
+|---|---|---|---|---|
+| D1 | `RW6-D1-held` · `RW6-D1-after` · `RW6-D1-settled-w0` | garden's 2nd row **note A** 1150,410 (hover off to 900,410) → held over its 4th row (note E) 1150,460 → dropped. Settled: garden B · D · A · E · C | press 23:18:32.9 · held 23:18:37.8 · release 23:18:38.1 · dragloop 0 | 28.3 |
+| D1 put back | `RW6-D1-putback-held` · `RW6-D1-putback-after` · `RW6-D1-putback-settled-w0` | note A's row 1150,435 → held over note D's row 1150,410 → dropped. As before (the panel's pixels against `RW6-before-w0`) | press 23:18:52.9 · release 23:18:58.1 | 25.6 |
+| D2 | `RW6-D2-held` · `RW6-D2-after` · `RW6-D2-settled-w0` | garden's LAST row **note C** 1150,485 → held over harbour's row name 1127,513 → dropped. Settled: note C first under harbour | press 23:19:09.4 · held 23:19:14.9 · release 23:19:14.9 · dragloop 0 | 22.6 |
+| D2 put back | `RW6-D2-putback-menu` · `RW6-D2-putback-w0` | note C's panel row right-clicked 1150,517 (23:19:27.0; the menu: Move to Chapter ▸ · Pin to Top · Move Down · Remove from This Book) → Move to Chapter ▸ garden through `keys.sh` (23:19:36.5). As before (the panel's pixels) | — | — |
+| D3 | `RW6-D3-held-own` · `RW6-D3-held-next` · `RW6-D3-after` · `RW6-D3-settled-w0` | **note A's** row 1150,410 → passed 1050,410 (the editor) → held over ITS OWN row 1150,410 → over the row after it 1150,435 → released over the editor's empty area 560,700. As before | press 23:19:50.6 · own 23:19:59.0 · next 23:20:02.9 · release 23:20:10.0 · dragloop 0 | 34.7 · 35.3 |
+| D4 | `RW6-D4-held` · `RW6-D4-after` · `RW6-D4-settled-w0` | **harbour's** row 1127,513 → held over walk chapter's row 1136,277 → dropped. Settled: harbour · walk chapter · garden | press 23:20:23.0 · held 23:20:27.9 · release 23:20:28.2 · dragloop 0 | 37.8 |
+| D5 (also D4's put-back) | `RW6-D5-held-top` · `RW6-D5-held-bottom` · `RW6-D5-after` · `RW6-D5-settled-w0` | **harbour's** row, now first, 1127,277 → held over note B's row (garden's top half) 1150,466 → over note C's row (the last chapter's bottom half) 1150,568 → dropped there. Settled: walk chapter · garden · harbour — as before (the panel's pixels) | press 23:20:45.3 · top 23:20:55.2 (the still came 5.9 s after arriving — load) · bottom 23:20:59.2 · release 23:20:59.4 · dragloop 0 | 39.4 · 40.4 |
+
+### RW9 — Terminal
+
+The toolbar's ← (482,207; 23:21:14.4) back to the book's Outline (no editor in front), then ⌘K "use terminal voice" ⏎ (23:21:23.9). `RW9-terminal-before-w0`: Terminal, "shared name" at its top (the page scrolled back to the top). In Terminal: garden's cards at x 1096 (B 545 · A 602 · …); harbour's 1st card ≈ 912, just above the bar.
+
+| Row | Files | Gesture (screen points) | Times | Load |
+|---|---|---|---|---|
+| RW1's last hold | `RW9-RW1-held` · `RW9-RW1-after` · `RW9-RW1-settled-w0` | garden's 2nd card **note A** 1096,602 (hover off to 716,602) → held over harbour's 1st card 1096,910 → released over the gutter 712,700. *Seen: the settled still shows the page scrolled by about 17 pt (the pixel comparison reads the shift, not a content change); the order is unchanged* | press 23:21:42.7 · held 23:21:48.1 · release 23:21:53.1 · dragloop 0 | 42.3 · 41.7 |
+| D2's dressing | `RW9-panel-before-w0` | two clicks on note E's card title (800,715 at 23:22:15.0; 797,717 at 23:22:25.6) opened nothing (the hover face); its "open ↗" 1392,717 (23:22:35.3) opened note E in Write; the masthead's book icon 1224,242 (23:22:43.6) opened the panel | — | — |
+| D2's hold | `RW9-D2-held` · `RW9-D2-after` · `RW9-D2-settled-w0` | the panel's **note C** row 1150,483 (hover off to 900,483) → held over harbour's row name 1127,510 → released over the editor's empty area 560,700. As before (the panel's pixels) | press 23:22:57.6 · held 23:23:02.5 · release 23:23:09.0 · dragloop 0 | 39.8 · 39.6 |
+| Study restored | `RW9-restored-w0` | ← (482,207; 23:23:19.7) to the Outline; ⌘K "use study voice" ⏎ (23:23:29.2). The still shows Study, "Shared name" in Manual order, garden B · A · D · E · C | 23:23:3x | — |
+
+### WINDOW 1 — WHAT WAS MADE OR CHANGED IN THE DEV STORE
+
+- **The dev store was opened by the first post-fold build** (the one-way migration, as the coordinator said); it opened on the Bookcase.
+- **"Shared name":** every move was put back — garden **B · A · D · E · C**, walk chapter 2, harbour 2, chapters walk chapter · garden · harbour, Manual order, no unfiled note (`RW10-manual-w0`, `RW9-restored-w0`). Membership positions were rewritten by the moves and put-backs (RW1, RW5-1, RW6 D1 by drags; RW4, RW5-4, RW6 D2, RW10 by Move to Chapter); the orders read as found.
+- **Opened:** note E (Write; once in each voice) — it joins the Open list's remembered set. Nothing typed into any note.
+- **The voice:** Study → Terminal (23:21:24) → **Study** (23:23:29). The appearance (dark) untouched.
+- **The Library and the Open list:** unchanged (G1 and G1b moved nothing; G4's release over the gutter minted nothing).
+- **The sidebar's width:** dragged 40 pt and back (G2); it came back 1 pt wider — put back by the duty (below).
+
+### WINDOW 1 — THE DEBUG DEFAULTS
+
+After the quit, `defaults export io.lduarte.Variorum.debug` diffed by key name against `~/.variorum/dec11-debug-defaults-pre-vx1232-walk4a.plist`: **1395 keys before, 1395 after. Added: none. Removed: none.** Changed: `IdleCommitSweepMark.Variorum-dev` · `openNotes.remembered.recency` · `shellSidebarWidth` (230.0 → 231.0, G2's drag back) · `variorum.backup.log` · `variorum.calmAsks.passphrase.<id>.launches`. **`shellSidebarWidth` written back to 230 (the app not running)**; re-diffed: 1395 = 1395, none added, none removed, the other four changes left as they are (the earlier drivers' practice).
+
+### WINDOW 1 — THE CAPTURES
+
+All under the ignored `App/Variorum/DerivedData/vx1232-b4f-screens/` (149 files, 129 MB): the first open `D-launch-first-w0.png`; `leg-G.mov` and `G1*`, `G1b*`, `G2*`, `G4*`; `RW1*` … `RW6*`, `RW9*`, `RW10*` (with `RW10.mov`, `RW10n.mov`) as named in the rows. Navigation stills stayed in the session scratch.
 
 ## GIT
 
