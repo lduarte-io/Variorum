@@ -33,7 +33,7 @@ enum BookRowActs {
         return BindCopy.bound(
             result.reading.name, count: result.membershipIDs.count,
             copied: result.copied.count, leftOut: result.leftOut.count,
-            hearsActs: BindCopy.hearsActs(result.reading))
+            promise: await BindCopy.promise(session, of: result.reading))
     }
 
     /// **MAKE A BOOK FROM THIS GATHERING** (13i-b U3 — the spawn): a SIBLING
@@ -47,8 +47,8 @@ enum BookRowActs {
         outflow chosen: [String]? = nil
     ) async throws -> (bookID: String, receipt: String) {
         let database = session.database
-        let (book, seated, ruleState) = try await session.runner.run {
-            ops -> (Reading, Int, RuleGrammar.ReadResult) in
+        let (book, seated, ruleState, standing) = try await session.runner.run {
+            ops -> (Reading, Int, RuleGrammar.ReadResult, Queries.RuleStanding) in
             guard let gathering = try database.read({
                 try Queries.reading($0, id: gatheringID)
             }) else { throw OperationError.readingNotFound(id: gatheringID) }
@@ -66,11 +66,13 @@ enum BookRowActs {
                 name: name, kind: .book,
                 querySpec: gathering.querySpec, wingId: gathering.wingId,
                 autoTagIDs: outflow)
-            let seated = try database.read {
-                try Queries.assembleReading($0, readingID: book.id).count
+            let (seated, standing) = try database.read {
+                (try Queries.assembleReading($0, readingID: book.id).count,
+                 try Queries.ruleStanding($0, querySpec: book.querySpec))
             }
-            return (book, seated, ruleState)
+            return (book, seated, ruleState, standing)
         }
-        return (book.id, BindCopy.spawned(book.name, count: seated, rule: ruleState))
+        return (book.id, BindCopy.spawned(
+            book.name, count: seated, rule: ruleState, promise: BindCopy.promise(standing, querySpec: book.querySpec)))
     }
 }

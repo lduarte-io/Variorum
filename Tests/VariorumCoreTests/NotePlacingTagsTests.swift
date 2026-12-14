@@ -270,7 +270,7 @@ struct NotePlacingTagsTests {
             try ops.applyTag(gone.id, toPost: b.id)
             try ops.applyTag(alpha.id, toPost: b.id)
             try ops.removeTag(alpha.id, fromPost: b.id)          // a taken-off application
-            try ops.deleteTag(gone.id)                            // a dead tag
+            try ops.deleteTag(gone.id, removing: .empty)                            // a dead tag
             let rows = try db.read { try Queries.wornTagRows($0, noteIDs: [a.id, b.id, c.id]) }
             #expect(rows[a.id]?.map(\.path) == ["alpha", "zed"], "by path, as rows")
             #expect(rows[b.id] == nil, "a removed application and a dead tag are not worn")
@@ -283,7 +283,7 @@ struct NotePlacingTagsTests {
         try withOperations { ops, db in
             let week = try ops.createTag(name: "week")
             let gone = try ops.createTag(name: "gone")
-            try ops.deleteTag(gone.id)
+            try ops.deleteTag(gone.id, removing: .empty)
             let live = try db.read { try Queries.liveTags($0, ids: [week.id, gone.id, "missing"]) }
             #expect(live.map(\.id) == [week.id], "missing and tombstoned ids are absent")
         }

@@ -1,0 +1,181 @@
+//
+//  ZZVX1270DropTimingTests.swift — a THROWAWAY probe (VX-1232 batch 2; never committed —
+//  its text is kept under notes/plans/vx-1232/probes/ when it produced evidence).
+//
+//  VX-1270, the in-process half: a lane move driven through the drop target's OWN act
+//  (`LaneDropProbe` — the closure a real drop calls), THERE (monday → thursday) and BACK,
+//  three round trips, each from a fresh drag record (the payload made, as a drag's beginning
+//  makes it). Per drop: did it move on the first act; the turns and milliseconds from the act
+//  to the entries holding the note in its new lane, and to the first committed frame drawing
+//  its row under its new heading; and any sampled frame showing a row of the page blank.
+//
+//  Every line it prints starts `ZZ1270|`. It asserts only its premises.
+//
+
+import AppKit
+import Dependencies
+import Foundation
+import GRDB
+import SwiftUI
+import Testing
+import VariorumCore
+@testable import Variorum
+
+@MainActor
+private final class ZZ1270Sampler {
+    struct Sample {
+        let at: CFAbsoluteTime
+        let faces: [String: Bool]
+        let tops: [String: CGFloat]
+        let heights: [String: CGFloat]
+    }
+    private(set) var samples: [Sample] = []
+    private var observer: CFRunLoopObserver?
+
+    init() {
+        let observer = CFRunLoopObserverCreateWithHandler(
+            kCFAllocatorDefault, CFRunLoopActivity.beforeWaiting.rawValue, true, 2_000_001
+        ) { [weak self] _, _ in
+            MainActor.assumeIsolated {
+                self?.samples.append(Sample(
+                    at: CFAbsoluteTimeGetCurrent(),
+                    faces: BookOutlineGeometry.runRowFaces,
+                    tops: BookOutlineGeometry.anchorTops,
+                    heights: BookOutlineGeometry.rowHeights))
+            }
+        }
+        self.observer = observer
+        CFRunLoopAddObserver(CFRunLoopGetMain(), observer, .commonModes)
+    }
+
+    func stop() {
+        guard let observer else { return }
+        CFRunLoopRemoveObserver(CFRunLoopGetMain(), observer, .commonModes)
+        CFRunLoopObserverInvalidate(observer)
+        self.observer = nil
+    }
+}
+
+private let zz1270Tree = ProcessInfo.processInfo.environment["ZZ1270_TREE"] ?? "?"
+
+@MainActor
+@Suite("ZZ VX-1270 — a lane drop's road, timed", .serialized, .leftWindowsLetGo)
+struct ZZVX1270DropTimingTests {
+    @Test func thereAndBackThreeTimes() async throws {
+        let db = try AppDatabase.inMemory()
+        let start = Date(timeIntervalSince1970: 1_782_864_000)
+        let tick = LockIsolated(0)
+        try await withDependencies {
+            $0.database = db
+            $0.uuid = UUIDGenerator { UUID() }
+            $0.date = DateGenerator {
+                let seconds = tick.withValue { value -> Int in
+                    defer { value += 1 }
+                    return value
+                }
+                return start.addingTimeInterval(Double(seconds))
+            }
+            $0.withRandomNumberGenerator = WithRandomNumberGenerator(SeededGenerator(seed: 1270))
+        } operation: { @MainActor in
+            let session = AppSession(database: db)
+            let ops = session.operations
+            let week = try ops.createTag(name: "week").id
+            let days = ["monday", "thursday", "tuesday"]
+            var dayTags: [String] = []
+            for day in days { dayTags.append(try ops.createTag(parent: week, name: day).id) }
+            let gathering = try ops.createReading(
+                name: "this week", kind: .gathering, querySpec: try RuleGrammar.encode(.tag(week)))
+            try ops.setGatheringLanes(gathering.id, lanes: dayTags.map { .init(rule: .tag($0)) })
+            try ops.setReadingSort(gathering.id, field: .createdAt, direction: .asc)
+            var byLane: [[String]] = []
+            for (lane, count) in [2, 3, 3].enumerated() {
+                var ids: [String] = []
+                for n in 0..<count {
+                    let post = try ops.createPost(title: "\(days[lane]) \(n)")
+                    _ = try ops.newBlock(in: post.id, text: "Prose of \(days[lane]) \(n). A line or two of it.")
+                    try ops.applyTag(week, toPost: post.id)
+                    try ops.applyTag(dayTags[lane], toPost: post.id)
+                    ids.append(post.id)
+                }
+                byLane.append(ids)
+            }
+
+            let model = BookViewModel(session: session, readingID: gathering.id)
+            await model.adopt(try await db.read { try Queries.assembleReading($0, readingID: gathering.id) })
+            let structure = BookStructureModel(session: session, readingID: gathering.id)
+            let tasks = [Task { await model.start() }, Task { await structure.start() }]
+            let window = NSWindow(
+                contentRect: NSRect(x: 60, y: 60, width: 1100, height: 760),
+                styleMask: [.titled], backing: .buffered, defer: false)
+            window.isReleasedWhenClosed = false
+            let hosting = NSHostingView(
+                rootView: BookView(session: session, readingID: gathering.id, model: model, structure: structure)
+                    .environment(ThemeStore(session: session)))
+            hosting.frame = NSRect(x: 0, y: 0, width: 1100, height: 760)
+            window.contentView = hosting
+            window.makeKeyAndOrderFront(nil)
+            defer {
+                for task in tasks { task.cancel() }
+                window.orderOut(nil)
+                window.contentView = nil
+                window.close()
+            }
+            @MainActor func pump() { RunLoop.main.run(until: Date().addingTimeInterval(0.02)) }
+            @MainActor func turn() async {
+                hosting.layoutSubtreeIfNeeded()
+                window.layoutIfNeeded()
+                window.displayIfNeeded()
+                pump()
+                await Task.yield()
+                try? await Task.sleep(for: .milliseconds(10))
+            }
+            for _ in 0..<60 where !(structure.lanes.count == 3 && model.entries.count == 8) { await turn() }
+            #expect(structure.lanes.count == 3 && model.entries.count == 8, "premise: the week is laid out")
+            for _ in 0..<20 { await turn() }
+
+            let note = byLane[0][1]
+            let anchor = BookOutlineRows.Row.noteAnchor(note)
+            @MainActor func heading(_ lane: Int) -> String { BookOutlineRows.Row.chapterAnchor(BookLanes.key(lane)) }
+            @MainActor func lane(of id: String) -> Int? { model.entries.first { $0.postID == id }?.laneIndex }
+
+            for trip in 1...3 {
+                for (leg, to) in [("there", 1), ("back", 0)] {
+                    let payload = structure.postDragPayload(note)
+                    for _ in 0..<10 { await turn() }
+                    let region = LaneDropProbe.region(gathering.id, .page, named: BookLanes.key(to))
+                    #expect(region != nil, "premise: lane \(to)'s heading stands on the page")
+                    guard let region else { continue }
+                    let sampler = ZZ1270Sampler()
+                    region.targeted(true)
+                    let t0 = CFAbsoluteTimeGetCurrent()
+                    let answered = region.accept([payload])
+                    region.targeted(false)
+                    var entriesAt: (turns: Int, ms: Int)?
+                    for n in 1...120 {
+                        await turn()
+                        if lane(of: note) == to { entriesAt = (n, Int((CFAbsoluteTimeGetCurrent() - t0) * 1000)); break }
+                    }
+                    for _ in 0..<20 { await turn() }
+                    sampler.stop()
+                    let drawn = sampler.samples.firstIndex { sample in
+                        guard let top = sample.tops[anchor], let headingTop = sample.tops[heading(to)] else { return false }
+                        return top > headingTop && sample.faces[anchor] == true
+                    }
+                    let drawnMs = drawn.map { Int((sampler.samples[$0].at - t0) * 1000) }
+                    let rows = Set(BookView.outlineRows(structure: structure, entries: model.entries).map(\.id))
+                    let blank = sampler.samples.filter { sample in
+                        sample.faces.contains { key, real in
+                            guard !real, rows.contains(key), let top = sample.tops[key] else { return false }
+                            return top >= 0 && top < 760
+                        }
+                    }.count
+                    print("ZZ1270|\(zz1270Tree)|trip \(trip) \(leg)|answered \(answered)"
+                          + "|moved \(lane(of: note) == to)"
+                          + "|entries after \(entriesAt.map { "\($0.turns) turns, \($0.ms) ms" } ?? "never")"
+                          + "|drawn in its lane at frame \(drawn.map(String.init) ?? "never") (\(drawnMs.map { "\($0) ms" } ?? "-"))"
+                          + "|frames \(sampler.samples.count)|blank-row frames \(blank)")
+                }
+            }
+        }
+    }
+}

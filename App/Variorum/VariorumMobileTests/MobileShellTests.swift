@@ -61,7 +61,8 @@ struct MobileShellTests {
         let smart = book(
             "reading notes", kind: .gathering, spec: #"{"tags":["books"]}"#)
         // 13i-a: rules hold tag IDs, so the paths arrive RESOLVED
-        // (`Queries.ruleTagPaths` at the load) — the face consumes the map.
+        // (`Queries.ruleTagPaths`; the load reads its named twin,
+        // `ruleTagNames`) — the face consumes the map.
         #expect(MobileShelfFaces.tagPaths(
                     for: smart, curatedTags: [:], ruleTags: [smart.reading.id: ["books"]])
                 == ["books"],

@@ -89,7 +89,7 @@ struct OwnerIdentityTests {
             let reading = try ops.createReading(name: "kept reading", kind: .book)
             _ = reading
             let doomedTag = try ops.createTag(parent: nil, name: "doomed")
-            try ops.deleteTag(doomedTag.id)
+            try ops.deleteTag(doomedTag.id, removing: .empty)
             let reference = try ops.addReference(to: post.id, kind: .url, url: "https://x.example")
             try ops.removeReference(reference.id)
 

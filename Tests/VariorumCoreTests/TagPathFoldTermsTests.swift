@@ -383,7 +383,7 @@ struct TagPathFoldTermsTests {
     @Test func aWriteThatPassesARetiredIdBackIsStoredAsGivenAndADeletedOneRefuses() async throws {
         let (s, w) = try await stage { ops, _, _ in
             let gone = try ops.createTag(name: "gone")
-            try ops.deleteTag(gone.id)
+            try ops.deleteTag(gone.id, removing: .empty)
             let book = try ops.createReading(name: "a book", kind: .book)
             let garden = try ops.createTag(name: "garden")
             let gathering = try ops.createReading(
@@ -524,7 +524,7 @@ struct TagPathFoldTermsTests {
             let loopB = try ops.createTag(name: "loop-b")
             let note = try ops.createPost(title: "garden note")
             _ = try ops.applyTag(garden.id, toPost: note.id)
-            try ops.deleteTag(gone.id)
+            try ops.deleteTag(gone.id, removing: .empty)
             try db.write { db in
                 let dead = "2026-12-02T00:00:00.000Z"
                 for (id, into) in [(retiredIntoGone.id, gone.id), (loopA.id, loopB.id), (loopB.id, loopA.id)] {

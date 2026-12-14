@@ -17,6 +17,7 @@
 //
 
 import Foundation
+import OSLog
 import VariorumCore
 
 /// 13b 4D (N34 — S4-14/S4-21): the one_block face's shared vocabulary —
@@ -449,6 +450,28 @@ nonisolated extension OpsRefusalCopy {
     static func message(for error: Error) -> String {
         macWords(for: error) ?? message(for: error, roads: .mac)
     }
+
+    /// **The Mac's plain sentence for a failure that is no operations
+    /// refusal** — a store read that failed, an error no table words. A face
+    /// whose own words end there says this, never the error's text, and the
+    /// detail goes to the unified log as private text. The Mac's own
+    /// sentence: the phone's plain fallback reads the same, but the phone's
+    /// road stays off the Mac (`VM62MacRefusalWordsPinTests`; PROVISIONAL
+    /// P-1232-B5-4).
+    static let macPlainFailure = "That couldn't be done."
+
+    /// The Mac's words for `error` where it has them (its own arms, then the
+    /// shared table on the Mac's roads), else `macPlainFailure`, logged.
+    static func macPlainWords(for error: Error) -> String {
+        if let words = macWords(for: error) ?? words(for: error, roads: .mac) { return words }
+        // Private: an error's associated values can carry ids and names she
+        // typed — kept for an attached debugger, redacted in a persisted archive.
+        macUnwordedLog.notice(
+            "unworded failure, said as the Mac's plain sentence: \(String(reflecting: error), privacy: .private)")
+        return macPlainFailure
+    }
+
+    private static let macUnwordedLog = Logger(subsystem: "io.lduarte.Variorum", category: "refusals")
 
     /// The Mac's OWN sentences — each names a Mac chord or surface, or
     /// speaks the Mac's pick vocabulary, so none may live in the shared file.

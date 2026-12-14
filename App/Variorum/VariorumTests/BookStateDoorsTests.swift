@@ -516,6 +516,56 @@ struct BookSettingsSheetTests {
         }
     }
 
+    /// **VX-1335 — RED ON OLD** (the Lanes rows matched a lane's stored ids
+    /// against the wing's live tags, so a retired copy read "(deleted tag)"
+    /// and wore no colour). A lane naming a copy a sync fold RETIRED (VX-1186)
+    /// reads as its survivor in the Lanes rows — the survivor's name, and its
+    /// chosen colour on the name and on the rule's term — as the page, List
+    /// and the Index already read it. The copy's row is retired raw, as a
+    /// fold leaves it.
+    @Test func aLaneNamingARetiredCopyReadsAsItsSurvivorByNameAndColour() async throws {
+        try await withStateWorld { session, db in
+            let ops = session.operations
+            let walk = try ops.createTag(name: "walk")
+            let copy = try ops.createTag(name: "walk-copy")
+            let other = try ops.createTag(name: "other")
+            try ops.setTagColor(walk.id, .token(.rose))
+            let gathering = try ops.createReading(
+                name: "Walks", kind: .gathering,
+                querySpec: try RuleGrammar.encode(.or([.tag(copy.id), .tag(other.id)])))
+            try ops.setGatheringLanes(gathering.id, lanes: [
+                GatheringLanes.Lane(rule: .tag(copy.id)), GatheringLanes.Lane(rule: .tag(other.id)),
+            ])
+            try await db.write { db in
+                try db.execute(
+                    sql: "UPDATE tag SET deleted_at = ?, folded_into = ? WHERE id = ?",
+                    arguments: ["2026-12-02T00:00:00.000Z", walk.id, copy.id])
+            }
+            // The window's book: the wing's live vocabulary, as `TagsViewModel` hands it.
+            let book = TagColorBook(try await db.read { try Queries.allTags($0, wingID: "") })
+            let rose = TagNameInk.chosen(.id(walk.id), book: book, dark: false)
+            try #require(rose != nil, "the premise: the survivor wears a chosen colour")
+            let settings = BookSettingsModel(session: session, readingID: gathering.id)
+            await settings.load(for: try await reading(db, gathering.id))
+            BookSettingsProbe.drawn = [:]
+            let host = try await structure(session, db, gathering.id)
+            try await mounted(BookSettingsSheet(structure: host, model: settings)) {
+                let rows = try #require(BookSettingsProbe.drawn[gathering.id]?.lanes)
+                try #require(rows.count == 2, "the premise: both lanes' rows are drawn")
+                #expect(TagNameInk.string(rows[0]) == BookLanesCopy.row(name: "walk", rule: "#walk"),
+                        "the survivor's name, never \"(deleted tag)\": \(TagNameInk.string(rows[0]))")
+                let named = rows[0].filter { $0.tag != nil }
+                #expect(named.count == 2, "the name and the rule's term each name a tag: \(rows[0])")
+                for run in named {
+                    #expect(TagNameInk.chosen(run.tag, book: book, dark: false) == rose,
+                            "\(run.text) wears the survivor's colour")
+                }
+                #expect(TagNameInk.string(rows[1]) == BookLanesCopy.row(name: "other", rule: "#other"),
+                        "a live tag's lane reads as it always did")
+            }
+        }
+    }
+
     /// The hide-owned toggle writes all three states, and HIDE takes an owned
     /// note out of the gathering's assembly (the fragment it composes).
     @Test func theHideOwnedToggleRoundTripsAndHides() async throws {

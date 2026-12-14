@@ -131,7 +131,7 @@ struct MCPTagRenameActsTests {
             #expect(try paths(db) == ["a"] && stack.depth == 0, "nothing of the act's written, no entry")
 
             // The path's tag at act time: deleted and re-made, the new one is renamed.
-            try ops.deleteTag(tag.id)
+            try ops.deleteTag(tag.id, removing: .empty)
             let again = try ops.createTag(name: "a")
             stack.removeAll()
             let renamed = try ops.renameTagForClient(atPath: "a", inWing: "", to: "b", undoLabel: label)

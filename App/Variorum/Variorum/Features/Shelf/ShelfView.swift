@@ -673,7 +673,7 @@ struct ShelfView: View {
                         MCPAskGlyph(.book(reading.id), tokens: tokens)
                     }
                     .frame(minWidth: 160, alignment: .leading)
-                    Text(model.tagsColumn(for: book).map { "#\($0)" }.joined(separator: " "))
+                    Text(model.tagsColumn(for: book).joined(separator: " "))
                         .font(tokens.small)
                         .foregroundStyle(tokens.accent.opacity(0.85))
                         .lineLimit(1)
@@ -879,10 +879,6 @@ struct ShelfView: View {
                 Text(tokens.chromeLabel("⌘J today · ⌘N new note"))
                     .lineLimit(1)
                     .fixedSize()
-                    .transition(.asymmetric(
-                        insertion: .opacity.animation(
-                            .easeIn(duration: QuietReceiptLine.fade).delay(QuietReceiptLine.fade)),
-                        removal: .identity))
                     #if DEBUG
                     // VX-409: whether — and where — the ⌘J · ⌘N hint is drawn.
                     .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: {
@@ -892,6 +888,14 @@ struct ShelfView: View {
                         BookcaseRowOracle.withdrawFrame(BookcaseRowOracle.hintWordsKey, in: session, owner: oracleOwner)
                     }
                     #endif
+                    // The transition stays the OUTERMOST modifier: a geometry
+                    // read applied outside a transition drops it (measured on
+                    // macOS 27 — the hint then appears with no fade;
+                    // notes/plans/vx-1232/batch-3-sheets-and-field.md).
+                    .transition(.asymmetric(
+                        insertion: .opacity.animation(
+                            .easeIn(duration: QuietReceiptLine.fade).delay(QuietReceiptLine.fade)),
+                        removal: .identity))
             }
         }
         .font(tokens.small)

@@ -87,27 +87,39 @@ enum BookOrderChoices {
     /// The stored order's name before the book's row has landed (the book's
     /// masthead never shows it — its mode row waits for the row, ladder F1).
     static let unloadedName = "book's order"
-    /// A gathering's `manual` — it has no hand order (below).
-    static let asCollectedName = "as collected"
-    /// The same order as a MENU row on a gathering's dial, where a pick saves
-    /// (VX-1040 — the round-1 mockup's frame 9a leads with it).
-    static let asCollectedLabel = "As collected"
+
+    /// **A gathering has no hand order** (VX-1269): it holds no positions, so
+    /// its stored `manual` reads the notes' created date, oldest first — the
+    /// assembly's rule (`Queries.assembleReading`), whatever the direction —
+    /// and on a gathering `manual` IS that order, named by that order's own
+    /// name everywhere the dial and its receipt speak: one name for one
+    /// order (PROVISIONAL P-1232-B5-1).
+    static func effective(_ order: Queries.ReadingOrder, gathering: Bool) -> Queries.ReadingOrder {
+        gathering && order.field == .manual ? .init(field: .createdAt, direction: .asc) : order
+    }
+
+    /// The orders a dial lists: every listed order on a book; on a gathering
+    /// the same without `manual`, which is the created date's ↑ there.
+    static func choices(gathering: Bool) -> [Choice] {
+        gathering ? all.filter { $0.order.field != .manual } : all
+    }
 
     /// **VX-1040 — the receipt a saved order speaks** (the dial's pick on a
     /// gathering or a non-manual book, and "Save as This Book's Order"): the
     /// status seam's receipt kind, her order's name mid-sentence — the mockup's
     /// words, 'Saved the order for "this week" — created ↓.'
     static func savedReceipt(bookName: String, order: Queries.ReadingOrder, gathering: Bool) -> String {
-        let name = gathering && order.field == .manual ? asCollectedName : label(for: order)
+        let name = label(for: effective(order, gathering: gathering))
         let spoken = name.prefix(1).lowercased() + name.dropFirst()
         return "Saved the order for \u{201C}\(bookName)\u{201D} \u{2014} \(spoken)."
     }
 
     /// **Every name `label(for:)` and `storedLabel(for:)` can produce**
     /// (VX-887): every field × direction (the view order is always one of
-    /// them; a stored order may be any), plus the gathering's "as collected"
-    /// and the not-yet-loaded "book's order" — the set the dial's pins sweep
-    /// (each face counted at its own width, "order" said once). Nothing counts
+    /// them; a stored order may be any — a gathering's `manual` among them, by
+    /// its listed name), plus the not-yet-loaded "book's order" — the set the
+    /// dial's pins sweep (each face counted at its own width, "order" said
+    /// once). Nothing counts
     /// the masthead over this set any more: since VX-896 the mode row counts
     /// the dial at the face it SHOWS, so a look picked, or the book's own
     /// stored order changed (saved here, or arriving by sync), can move the
@@ -122,21 +134,18 @@ enum BookOrderChoices {
                 if !names.contains(name) { names.append(name) }
             }
         }
-        for name in [asCollectedName, unloadedName] where !names.contains(name) {
-            names.append(name)
-        }
+        if !names.contains(unloadedName) { names.append(unloadedName) }
         return names
     }
 
-    /// A smart book has no hand order at all: `manual` on one falls back to
-    /// created-ascending (the ratified Phase 4 rule), so calling it
-    /// "manual" would be a small lie in the one place she is choosing.
+    /// The book's stored order, named — a gathering's `manual` by the order
+    /// it reads in (`effective`), so the dial never says "manual" of a book
+    /// with no hand order.
     static func storedLabel(for reading: Reading?) -> String {
         guard let reading else { return unloadedName }
         let stored = Queries.ReadingOrder(
             field: reading.sortField, direction: reading.sortDir)
-        if reading.kind == .gathering, reading.sortField == .manual { return asCollectedName }
-        return label(for: stored)
+        return label(for: effective(stored, gathering: reading.kind == .gathering))
     }
 }
 
@@ -205,21 +214,27 @@ struct BindOffer: Identifiable, Equatable {
     /// exactly `Queries.bindOwnedNotesPreview`, the set the op's
     /// `ownedNotes:` limb acts on. Empty in the common case.
     var ownedElsewhere: [BindCopy.OwnedNote] = []
+    /// What the bound book can do with its rule (VX-1295); nil = the rule's
+    /// heard terms alone (`BindCopy.hearsActs`).
+    var promise: BindCopy.Promise? = nil
 
     var id: String { reading.id }
 
-    /// The door's one road to an offer: load the count AND the owned-notes
-    /// limb, then hand back ONE value — the host assigns it in a single write.
+    /// The door's one road to an offer: load the count, the owned-notes limb
+    /// and the rule's standing, then hand back ONE value — the host assigns
+    /// it in a single write.
     static func load(
         _ session: AppSession, reading: Reading, order: Queries.ReadingOrder? = nil
     ) async -> BindOffer {
         let count = await SmartConversionCount.collected(session, readingID: reading.id)
-        let owned = (try? await session.database.read { db in
-            try Queries.bindOwnedNotesPreview(db, readingID: reading.id, order: order)
-        }) ?? []
+        let read = try? await session.database.read { db in
+            (try Queries.bindOwnedNotesPreview(db, readingID: reading.id, order: order),
+             try Queries.ruleStanding(db, querySpec: reading.querySpec))
+        }
         return BindOffer(
             reading: reading, count: count, order: order,
-            ownedElsewhere: owned.map { BindCopy.OwnedNote(title: $0.title, owner: $0.owner.name) })
+            ownedElsewhere: (read?.0 ?? []).map { BindCopy.OwnedNote(title: $0.title, owner: $0.owner.name) },
+            promise: BindCopy.promise(read?.1, querySpec: reading.querySpec))
     }
 }
 
@@ -237,9 +252,91 @@ nonisolated enum BindCopy {
 
     static let confirm = "Bind into a Book"
 
+    /// **What a bound or spawned book can do with its rule** (VX-1295) — read
+    /// through folds (`Queries.ruleStanding`), so each door says something
+    /// true: it keeps collecting; its rule can never match (a tag it needs
+    /// was deleted, or it never could); or it can match but no tagging or
+    /// starring brings a note in by it (only exclusions — P-1323-D7 — or only
+    /// legacy terms), so it collects only when it catches up.
+    enum Promise: Equatable, Sendable {
+        case collects
+        /// It can never match: the deleted tags that are the cause, or none
+        /// (a rule that could never match even with its tags alive names no
+        /// tag — `Queries.RuleStanding.isLeftover`).
+        case neverMatches([StoredTagName])
+        case onlyAtCatchUp
+
+        /// A readable rule's promise; no rule or an unreadable one keeps
+        /// "collects" here (their own arms speak for them). "Won't collect" is
+        /// decided by `canNeverMatch` alone; a tag is named only where it is
+        /// the cause (`isLeftover`).
+        static func of(_ standing: Queries.RuleStanding, rule: RuleGrammar.ReadResult) -> Promise {
+            guard case .rule = rule else { return .collects }
+            if standing.canNeverMatch { return .neverMatches(standing.isLeftover ? standing.deadTags : []) }
+            return standing.collects ? .collects : .onlyAtCatchUp
+        }
+
+        /// The rule's heard terms alone (`hearsActs`), for callers that hold
+        /// no standing.
+        static func heard(_ hearsActs: Bool) -> Promise { hearsActs ? .collects : .onlyAtCatchUp }
+    }
+
+    /// The bound book that can never match (VX-1295): it keeps what it binds
+    /// and says why nothing more will join — the deleted tags where they are
+    /// the cause, else only that its rule can never match.
+    static func neverCollects(_ dead: [StoredTagName]) -> String {
+        "It stays the same book on your Bookcase \u{2014} same name, same star \u{2014} but it "
+            + "won\u{2019}t collect: " + neverWhy(dead) + "."
+    }
+
+    /// Why a rule will not collect: "a tag its rule needs, #walk, was
+    /// deleted, so its rule can never match again", or, with no deleted tag
+    /// as the cause, "its rule can never match".
+    static func neverWhy(_ dead: [StoredTagName]) -> String {
+        dead.isEmpty ? "its rule can never match"
+            : "\(TagNameWords.why(dead)), so its rule can never match again"
+    }
+
+    /// A receipt's last words for a rule that can never match (no tag named).
+    static func neverReceipt(_ dead: [StoredTagName]) -> String {
+        dead.isEmpty ? "its rule can never match." : "its rule can never match again."
+    }
+
+    /// The promise of a reading as it stands now (one read off the main
+    /// thread), through the one fallback below.
+    @MainActor
+    static func promise(_ session: AppSession, of reading: Reading) async -> Promise {
+        let standing = try? await session.database.read { db in
+            try Queries.ruleStanding(db, querySpec: reading.querySpec)
+        }
+        return promise(standing, querySpec: reading.querySpec)
+    }
+
+    /// **The one fallback of the sheets and the receipts**: the standing's
+    /// promise, or — when its read failed (nil) — the stored rule's heard
+    /// terms alone (`hearsActs`), so a sheet and its receipt never say two
+    /// different things about one rule.
+    static func promise(_ standing: Queries.RuleStanding?, querySpec: String?) -> Promise {
+        let rule = RuleGrammar.read(querySpec)
+        guard let standing else {
+            if case .rule(let term) = rule { return .heard(RuleGrammar.hearsApplyingActs(term)) }
+            return .collects
+        }
+        return .of(standing, rule: rule)
+    }
+
+    static func promiseSentence(_ promise: Promise) -> String {
+        switch promise {
+        case .collects: keepsCollecting
+        case .neverMatches(let dead): neverCollects(dead)
+        case .onlyAtCatchUp: collectsOnlyAtCatchUp
+        }
+    }
+
     /// The sheet's body — the trade made concrete, and the truth §14.6 rules:
-    /// the bound book KEEPS COLLECTING.
-    static func explanation(count: Int, hearsActs: Bool = true) -> String {
+    /// the bound book KEEPS COLLECTING, where its rule can still bring a note
+    /// in (`promise`, VX-1295).
+    static func explanation(count: Int, hearsActs: Bool = true, promise: Promise? = nil) -> String {
         let opener =
             "A gathering shows every note its rule matches and holds none of them, so it "
                 + "can\u{2019}t be arranged by hand. Bind it into a book to take it in hand: "
@@ -250,16 +347,16 @@ nonisolated enum BindCopy {
             "the \(count) notes it shows become members, in the order you\u{2019}re looking "
                 + "at them, ready to reorder and give chapters"
         }
-        return opener + members + ".\n\n"
-            + (hearsActs ? keepsCollecting : collectsOnlyAtCatchUp)
+        return opener + members + ".\n\n" + promiseSentence(promise ?? .heard(hearsActs))
     }
 
-    /// **Whether the bound book's "keeps collecting" promise is true**
-    /// (13i-d U6 — KnownIssues row 111): only a READABLE rule that an
-    /// applying act can reach (`RuleGrammar.hearsApplyingActs` — a tag or a
-    /// star term). A rule of legacy terms only collects at catch-ups. (No
-    /// rule / a malformed one keep the shipped words — their own corners,
-    /// outside the row.)
+    /// **Whether an applying act is heard by the rule at all** (13i-d U6 —
+    /// KnownIssues row 111): a READABLE rule naming a tag or carrying a star
+    /// term (`RuleGrammar.hearsApplyingActs`, which reads ids, never
+    /// liveness). The rule's standing decides the promise (`promise`); this
+    /// is its fallback when that read fails. A rule of legacy terms only
+    /// collects at catch-ups. (No rule / a malformed one keep the shipped
+    /// words — their own corners, outside the row.)
     static func hearsActs(_ reading: Reading) -> Bool {
         if case .rule(let term) = RuleGrammar.read(reading.querySpec) {
             return RuleGrammar.hearsApplyingActs(term)
@@ -267,12 +364,13 @@ nonisolated enum BindCopy {
         return true
     }
 
-    /// The legacy-only rule's truth (row 111): no tagging act reaches it, so
-    /// new matches come in only when the book CATCHES UP.
+    /// The truth of a rule no applying act reaches (row 111) — only legacy
+    /// terms, or only exclusions (P-1323-D7): new matches come in only when
+    /// the book CATCHES UP.
     static let collectsOnlyAtCatchUp =
-        "It stays the same book on your Bookcase \u{2014} same name, same star. Its rule "
-        + "names no tag or star, so no tagging brings new notes in: it collects only when "
-        + "it catches up (reopened, restored, or its rule edited)."
+        "It stays the same book on your Bookcase \u{2014} same name, same star. No tagging "
+        + "or starring brings a note in by its rule, so it collects only when it catches up "
+        + "(reopened, restored, or its rule edited)."
 
 
     /// The sentence F-1 replaced ("New tag matches will stop arriving here."
@@ -282,7 +380,8 @@ nonisolated enum BindCopy {
         + "keeps collecting after you bind it: new notes that match its rule join at the end."
 
     static func bound(
-        _ name: String, count: Int, copied: Int = 0, leftOut: Int = 0, hearsActs: Bool = true
+        _ name: String, count: Int, copied: Int = 0, leftOut: Int = 0, hearsActs: Bool = true,
+        promise: Promise? = nil
     ) -> String {
         let notes = count == 1 ? "1 note" : "\(count) notes"
         var limb: [String] = []
@@ -293,9 +392,13 @@ nonisolated enum BindCopy {
                 : "\(leftOut) were left out \u{2014} other books own them")
         }
         let aside = limb.isEmpty ? "" : " (" + limb.joined(separator: "; ") + ")"
+        let tail = switch promise ?? .heard(hearsActs) {
+        case .collects: "It keeps collecting."
+        case .neverMatches(let dead): "It won\u{2019}t collect: " + neverReceipt(dead)
+        case .onlyAtCatchUp: "It collects only when it catches up."
+        }
         return "\u{201C}\(name)\u{201D} is a book now \u{2014} \(notes) bound in, in the order "
-            + "you had them\(aside). "
-            + (hearsActs ? "It keeps collecting." : "It collects only when it catches up.")
+            + "you had them\(aside). " + tail
     }
 
     // MARK: The bind's OWNED-NOTES LIMB (13i-c U3 — the plan §3, sitting §3)
@@ -344,18 +447,23 @@ nonisolated enum BindCopy {
     /// those arms speak the born-empty truth instead of promising joins.
     /// Whether a rule-less gathering should offer the spawn at all is hers
     /// (bundled beside F-U4-7); these words tell the truth either way.
-    static func spawnMessage(for rule: RuleGrammar.ReadResult) -> String {
+    static func spawnMessage(for rule: RuleGrammar.ReadResult, promise: Promise? = nil) -> String {
         switch rule {
         case .rule(let term):
-            // 13i-d U6 (row 111): "keep joining" only where an act can reach
-            // the rule — a legacy-only rule joins at catch-ups.
-            guard RuleGrammar.hearsApplyingActs(term) else {
-                return "A new book with the same rule: the notes it matches now join it. Its "
-                    + "rule names no tag or star, so later matches join only when it catches "
-                    + "up. The gathering stays as it is."
+            // 13i-d U6 (row 111): "keep joining" only where an act can bring
+            // a note in by the rule.
+            switch promise ?? .heard(RuleGrammar.hearsApplyingActs(term)) {
+            case .collects:
+                return "A new book with the same rule: the notes it matches now join it, and "
+                    + "new matches keep joining. The gathering stays as it is."
+            case .neverMatches(let dead):
+                return "A new book with the same rule. It starts empty and won\u{2019}t collect: "
+                    + neverWhy(dead) + ". The gathering stays as it is."
+            case .onlyAtCatchUp:
+                return "A new book with the same rule: the notes it matches now join it. No "
+                    + "tagging or starring brings a note in by its rule, so later matches join "
+                    + "only when it catches up. The gathering stays as it is."
             }
-            return "A new book with the same rule: the notes it matches now join it, and "
-                + "new matches keep joining. The gathering stays as it is."
         case .none:
             // 13i-c U3 (R-13ic-4, F-U1-3's class): no rule = NOTHING on a
             // gathering — "it shows every note" went false at U1. (The shelf
@@ -391,15 +499,21 @@ nonisolated enum BindCopy {
     /// false — a newer client's rule is not this build's to destroy), so the
     /// receipt mirrors its sheet's truth instead of instructing an
     /// impossible act.
-    static func spawned(_ name: String, count: Int, rule: RuleGrammar.ReadResult) -> String {
+    static func spawned(
+        _ name: String, count: Int, rule: RuleGrammar.ReadResult, promise: Promise? = nil
+    ) -> String {
         switch rule {
         case .rule(let term):
             let notes = count == 1 ? "1 note" : "\(count) notes"
-            guard RuleGrammar.hearsApplyingActs(term) else {
+            switch promise ?? .heard(RuleGrammar.hearsApplyingActs(term)) {
+            case .collects:
+                return "Made \u{201C}\(name)\u{201D} \u{2014} \(notes) joined, and it keeps collecting."
+            case .neverMatches(let dead):
+                return "Made \u{201C}\(name)\u{201D} \u{2014} it won\u{2019}t collect: " + neverReceipt(dead)
+            case .onlyAtCatchUp:
                 return "Made \u{201C}\(name)\u{201D} \u{2014} \(notes) joined; it collects "
-                    + "only when it catches up (its rule names no tag or star)."
+                    + "only when it catches up (no tagging or starring brings a note in by its rule)."
             }
-            return "Made \u{201C}\(name)\u{201D} \u{2014} \(notes) joined, and it keeps collecting."
         case .none:
             return "Made \u{201C}\(name)\u{201D} \u{2014} it starts empty; give it a rule "
                 + "(Edit Rule\u{2026}) and it will collect."
@@ -443,7 +557,7 @@ struct BindIntoBookSheet: View {
             ChromeNotice(
                 tokens: tokens,
                 text: BindCopy.explanation(
-                    count: memberCount, hearsActs: BindCopy.hearsActs(offer.reading)),
+                    count: memberCount, hearsActs: BindCopy.hearsActs(offer.reading), promise: offer.promise),
                 ink: tokens.ink, lines: 10)
             if !offer.ownedElsewhere.isEmpty {
                 ownedLimb
@@ -514,7 +628,7 @@ struct BindIntoBookSheet: View {
             readingID: offer.reading.id, count: offer.count,
             title: BindCopy.title(offer.reading.name),
             body: BindCopy.explanation(
-                count: memberCount, hearsActs: BindCopy.hearsActs(offer.reading)),
+                count: memberCount, hearsActs: BindCopy.hearsActs(offer.reading), promise: offer.promise),
             confirm: BindCopy.confirm,
             owned: offer.ownedElsewhere.map(BindCopy.ownedLine),
             ownedChoice: ownedNotes)
@@ -535,17 +649,22 @@ struct SpawnOffer: Identifiable, Equatable {
     let tags: [Tag]
     /// `ShelfViewModel.spawnPrefill`: the rule's POSITIVE tags, live-filtered.
     let prefill: [String]
+    /// What the new book can do with the rule (VX-1295); nil = the rule's
+    /// heard terms alone (`BindCopy.hearsActs`).
+    var promise: BindCopy.Promise? = nil
 
     var id: String { source.id }
 
     static func load(_ session: AppSession, gathering: Reading) async -> SpawnOffer {
-        let (tags, prefill) = (try? await session.database.read { db in
+        let read = try? await session.database.read { db in
             (try Queries.allTags(db).filter { $0.wingId == gathering.wingId },
-             try ShelfViewModel.spawnPrefill(db, gathering: gathering))
-        }) ?? ([], [])
+             try ShelfViewModel.spawnPrefill(db, gathering: gathering),
+             try Queries.ruleStanding(db, querySpec: gathering.querySpec))
+        }
         return SpawnOffer(
             source: gathering, defaultName: BindCopy.spawnDefaultName(gathering.name),
-            tags: tags, prefill: prefill)
+            tags: read?.0 ?? [], prefill: read?.1 ?? [],
+            promise: BindCopy.promise(read?.2, querySpec: gathering.querySpec))
     }
 }
 
@@ -587,7 +706,7 @@ struct SpawnBookSheet: View {
             TextField("Name", text: $name)
             ChromeNotice(
                 tokens: tokens,
-                text: BindCopy.spawnMessage(for: RuleGrammar.read(offer.source.querySpec)),
+                text: BindCopy.spawnMessage(for: RuleGrammar.read(offer.source.querySpec), promise: offer.promise),
                 ink: tokens.ink, lines: 6)
             Rectangle().fill(tokens.line).frame(height: 1)
             OutflowChooser(tokens: tokens, draft: $outflow, tags: offer.tags, label: label)

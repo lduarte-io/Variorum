@@ -588,7 +588,8 @@ struct BookRowMenuItems<Placement: View>: View {
         case .moveToShelf, .sendToTop, .sendToBottom:
             placement(door)
         case .moveToWing:
-            // 13i-d U5b: the other wings from the book's OWN wing, Home first.
+            // The other wings from the book's OWN wing, in her order
+            // (`WingOrder` — Home first until she places it).
             if let wings, let reading {
                 Menu(verb(.moveBookToWing)) {
                     ForEach(wings.destinations(from: reading.wingId)) { row in

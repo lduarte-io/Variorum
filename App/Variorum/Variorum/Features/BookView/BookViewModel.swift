@@ -140,6 +140,9 @@ final class BookViewModel {
     }
 
     private func applyEntries(_ new: [Queries.ReadingEntry]) {
+        #if DEBUG
+        LaneDropTrace.note("entries n=\(new.count)")
+        #endif
         let anchor: (postID: String, wasRight: Bool)? = {
             guard let indices = Self.spreadIndices(
                 leftIndex: spreadLeftIndex, count: entries.count)
@@ -579,6 +582,15 @@ final class BookViewModel {
         expandedPosts.contains(postID)
     }
 
+    /// **The note the last single opening act opened** (`expand`, `focus`) —
+    /// the one row whose birth may read the page's last report for it
+    /// (`BookView.expandedRowBirth`, A-1232-13). "Expand all" names none: its
+    /// rows are born far and the near band realizes them by their own
+    /// reports, so one act never mounts a surface for every card the band
+    /// held (P3). Not observed: it is read only at an open row's install,
+    /// which the act's own change to `expandedPosts` causes.
+    @ObservationIgnored private(set) var singlyOpenedPostID: String?
+
     /// How many of this book's notes are open — the DEBUG landing story's
     /// "what shape is this column in" number, and the thing a walk has to be
     /// able to state rather than infer from the screen.
@@ -588,17 +600,18 @@ final class BookViewModel {
 
     /// The last settled size of each expanded note's text surface (read-
     /// cheap or live), keyed by post — session view state, never persisted.
-    /// Why it exists: Outline's lazy column re-realizes an expanded story
-    /// every time it scrolls back into range, and the surface comes back
-    /// at its placeholder (24/40 pt), grows to a first measure, then to its
+    /// Why it exists: an expanded note's row (`OutlinePostRow`, one row of
+    /// the column's one `ForEach`, keyed by its row id) mounts its text
+    /// surface every time it comes near the viewport and releases it when
+    /// it leaves (P3), and a surface with no size to reserve comes back at
+    /// its placeholder (24/40 pt), grows to a first measure, then to its
     /// final ~20,000 pt — thousands of points of layout change per row,
     /// several rows at once, for hundreds of milliseconds. Under that
-    /// churn the container's estimates never converge and no scroll
-    /// request lands (the page lands inside the wrong story). A row that
-    /// remembers its size reserves it from the
-    /// first frame it is realized (`OutlinePostRow`), so the column's
-    /// layout is right at once and only a story opened for the FIRST time
-    /// ever grows — at the top of the page, downward, harmlessly.
+    /// churn the rows below it keep moving under a landing, and the page
+    /// lands inside the wrong story. A row that remembers its size reserves
+    /// it from the first frame it is realized (`StableSurface`), so the
+    /// column's layout is right at once and only a story opened for the
+    /// FIRST time ever grows — at the top of the page, downward, harmlessly.
     ///
     /// `@ObservationIgnored`: written at geometry cadence and read only at
     /// a row's realization — an observed property here would re-render the
@@ -845,6 +858,15 @@ final class BookViewModel {
         outlineHeights.learn(anchorID, shape: shape, height: height)
     }
 
+    /// **A heading row's shape** — its kind's, except the page's FIRST row,
+    /// which stands without a mid-page heading's air (VX-1273, PROVISIONAL
+    /// P-1232-B5-2) and so is its own shape: learned under its kind's it
+    /// would teach every later heading a height 28 pt short. The column and
+    /// the manifest both ask here.
+    static func headingShape(_ kind: BookOutlineHeights.Shape, first: Bool) -> BookOutlineHeights.Shape {
+        first ? .leadHeading : kind
+    }
+
     /// The card's shape at this width — its preview's wrapped line count, so
     /// one measured card teaches every card that looks like it.
     func outlineCardShape(_ postID: String) -> BookOutlineHeights.Shape {
@@ -860,26 +882,27 @@ final class BookViewModel {
     /// layout, ∝ entries — and building it fresh is cheaper than keeping it
     /// correct. The landing's own story reads it.
     ///
-    /// The row SPACING is the column's own `VStack(spacing: 10)`, at both
-    /// levels; the `leading` is 0, so offsets are from the FIRST ROW rather
-    /// than from the top of the scroll's content (the column's lead — the
-    /// book's title block and the vertical padding — is voice- and
+    /// The row SPACING is the column's own `VStack(spacing: 10)`, every row
+    /// its direct child; the `leading` is 0, so offsets are from the FIRST
+    /// ROW rather than from the top of the scroll's content (the column's
+    /// lead — the book's title block and the vertical padding — is voice- and
     /// width-dependent, and nothing consumes an absolute offset yet: the
     /// landing addresses rows by anchor, which is exact now that no row's
     /// height is estimated).
     func outlineHeightManifest(rows: [BookOutlineRows.Row]) -> BookHeightManifest {
+        let first = rows.first?.id
         let inputs: [BookHeightManifest.Input] = rows.map { row in
             switch row {
             case .chapter:
-                outlineRowInput(row.id, shape: .chapterHeading)
+                outlineRowInput(row.id, shape: Self.headingShape(.chapterHeading, first: row.id == first))
             case .unfiledHeading:
-                outlineRowInput(row.id, shape: .unfiledHeading)
+                outlineRowInput(row.id, shape: Self.headingShape(.unfiledHeading, first: row.id == first))
             case .tagHeading:
-                outlineRowInput(row.id, shape: .tagHeading)
+                outlineRowInput(row.id, shape: Self.headingShape(.tagHeading, first: row.id == first))
             case .lane:
                 // VX-1037: a lane heading stands where a chapter heading does,
                 // in the chapter heading's own face (its title line and air).
-                outlineRowInput(row.id, shape: .chapterHeading)
+                outlineRowInput(row.id, shape: Self.headingShape(.chapterHeading, first: row.id == first))
             case .note(let entry):
                 outlineRowInput(
                     row.id,
@@ -1091,6 +1114,7 @@ final class BookViewModel {
         focusedPostID = postID
         if let postID {
             expandedPosts.insert(postID)
+            singlyOpenedPostID = postID
             ensureOutlineExtents()
         }
     }
@@ -1114,6 +1138,7 @@ final class BookViewModel {
     /// this surface opens needing (#43(a)).
     func expand(_ postID: String) {
         expandedPosts.insert(postID)
+        singlyOpenedPostID = postID
         // An expanded note is the ONLY row whose height needs its note's
         // length, so the lengths read is wanted here and nowhere else — a
         // book read entirely in cards never runs it.
@@ -1125,6 +1150,7 @@ final class BookViewModel {
     /// the per-post coordinator).
     func collapse(_ postID: String) {
         expandedPosts.remove(postID)
+        if singlyOpenedPostID == postID { singlyOpenedPostID = nil }
         if pendingOutlineBlockLanding?.postID == postID { pendingOutlineBlockLanding = nil }
         if pendingArrival == postID { pendingArrival = nil }   // VX-1039
         if focusedPostID == postID {
@@ -1145,6 +1171,7 @@ final class BookViewModel {
     func collapseAll() {
         let wereOpen = Array(expandedPosts)
         expandedPosts.removeAll()
+        singlyOpenedPostID = nil
         pendingOutlineBlockLanding = nil
         pendingArrival = nil   // VX-1039
         focusedPostID = nil
@@ -1161,6 +1188,7 @@ final class BookViewModel {
     /// side; see `expandedPosts`).
     func expandAll() {
         expandedPosts = Set(entries.map(\.postID))
+        singlyOpenedPostID = nil
         ensureOutlineExtents()
     }
 

@@ -575,7 +575,7 @@ struct GatheringMintOperationTests {
         try withOperations { ops, db in
             let ghost = try ops.createTag(name: "ghost")
             let reading = try gathering(ops, .and([.star, .tag(ghost.id)]))
-            try ops.deleteTag(ghost.id)
+            try ops.deleteTag(ghost.id, removing: .empty)
             try expectRefusal(ops, db, reading.id, reasonContains: "#ghost")
         }
     }

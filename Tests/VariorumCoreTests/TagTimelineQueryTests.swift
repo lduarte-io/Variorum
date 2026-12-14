@@ -46,7 +46,7 @@ struct TagTimelineQueryTests {
             _ = try ops.createTag(parent: life.id, name: "goals")
             let art = try ops.createTag(name: "art")
             let dead = try ops.createTag(name: "dead")
-            try ops.deleteTag(dead.id)
+            try ops.deleteTag(dead.id, removing: .empty)
             let tags = try db.read { try Queries.allTags($0) }
             #expect(tags.map(\.path) == ["art", "life", "life/goals"])
             _ = art
@@ -64,7 +64,7 @@ struct TagTimelineQueryTests {
             let goals = try ops.createTag(parent: life.id, name: "goals")
             _ = try ops.createTag(name: "art")
             let dead = try ops.createTag(name: "dead")
-            try ops.deleteTag(dead.id)
+            try ops.deleteTag(dead.id, removing: .empty)
 
             let paths = try db.read {
                 try Queries.tagPaths($0, ids: [goals.id, dead.id, "no-such-tag"])
@@ -107,7 +107,7 @@ struct TagTimelineQueryTests {
             #expect(Set(exact.map(\.postID)) == [tagged.id, archived.id])
 
             // A dead root lists empty (tolerant read).
-            try ops.deleteTag(life.id)
+            try ops.deleteTag(life.id, removing: .empty)
             let gone = try db.read { try Queries.taggedPostItems($0, tagID: life.id) }
             #expect(gone.isEmpty)
         }
@@ -147,7 +147,7 @@ struct TagTimelineQueryTests {
     @Test func subtreeOfMissingOrDeadRootIsEmpty() throws {
         try withOperations { ops, db in
             let tag = try ops.createTag(name: "gone")
-            try ops.deleteTag(tag.id)
+            try ops.deleteTag(tag.id, removing: .empty)
             try db.read { db in
                 let dead = try Queries.tagSubtree(db, rootID: tag.id)
                 let missing = try Queries.tagSubtree(db, rootID: "never-arrived")

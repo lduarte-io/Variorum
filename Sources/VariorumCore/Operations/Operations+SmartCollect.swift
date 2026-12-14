@@ -137,12 +137,13 @@ extension Operations {
                 // The tag row must EXIST AND BE LIVE — the op applies tags,
                 // it never mints taxonomy (a build-time call, batch 10). The
                 // refusal names the tag when any row (even a tombstone)
-                // still knows its path — the standing R98 copy.
-                let name = path.map { "the tag #\($0)" } ?? "a tag"
+                // still knows its path — the standing R98 copy — and offers
+                // no road back: a tag made again by that name is a new tag
+                // (R-1186-6).
                 throw OperationError.smartFilterUnsatisfiable(
                     readingID: readingID,
-                    reason: "its filter needs \(name), which doesn't exist "
-                        + "right now — recreate it (Settings → Tags) first")
+                    reason: path.map { "its filter needs the tag #\($0), which was deleted" }
+                        ?? "its filter needs a tag that was deleted")
             case .blocked:
                 throw OperationError.smartFilterUnsatisfiable(
                     readingID: readingID,

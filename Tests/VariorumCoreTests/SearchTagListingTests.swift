@@ -101,7 +101,7 @@ struct SearchTagListingTests {
             try ops.deleteContainer(s.study.id)
             #expect(titles(try notes(db, "#classics")) == ["The Sign of Four"],
                     "a removed application and a deleted note leave the listing")
-            try ops.deleteTag(s.doyle.id)
+            try ops.deleteTag(s.doyle.id, removing: .empty)
             #expect(titles(try notes(db, "#classics")).isEmpty, "a deleted tag names nothing")
         }
     }

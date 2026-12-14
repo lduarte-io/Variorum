@@ -437,7 +437,8 @@ struct MembershipChoiceTests {
             let structure = BookStructureModel(session: session, readingID: journal.id)
             // The drag roads: a bare note id (the Pool's / Library's payload).
             let accepted = structure.acceptDrop(
-                [entry.container.id], chapter: .end, post: .unfiled,
+                [BookDragToken(modelID: structure.modelID, payload: entry.container.id)],
+                chapter: .end, post: .unfiled,
                 entries: [], viewOrder: nil)
             #expect(!accepted, "a payload from outside the book is refused, never added")
             #expect(try await members(db, journal.id).isEmpty)

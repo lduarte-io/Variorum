@@ -51,7 +51,7 @@ struct DragTypeDeclarationTests {
         return out
     }
 
-    /// The three drag tokens the app ships, by the types they actually export
+    /// The drag tokens the app ships, by the types they actually export
     /// (read from the `Transferable` conformance — never a copied string).
     private static let tokens: [(name: String, types: [UTType])] = [
         ("BookcaseDragToken (the Bookcase — items (a)/(b))",
@@ -64,6 +64,14 @@ struct DragTypeDeclarationTests {
         // sidebar AI section's row reorder (the VX-878 run, batch 3).
         ("MCPTrailDragToken (the sidebar AI section's reorder — VX-874)",
          MCPTrailDragToken.exportedContentTypes()),
+        // VX-1274 (A JUSTIFIED EDIT — a new drag token is a new line): a
+        // sheet's reorder list (Gathering Settings ▸ Lanes, New Gathering).
+        ("ReorderRowToken (a sheet's reorder list — VX-1274)",
+         ReorderRowToken.exportedContentTypes()),
+        // VX-1276 (A JUSTIFIED EDIT — a new drag token is a new line): a
+        // book's own drags (the page, the navigator, a laned gathering's List).
+        ("BookDragToken (a book's notes and chapters — VX-1276)",
+         BookDragToken.exportedContentTypes()),
         // VX-1088 (A JUSTIFIED EDIT — a new drag token is a new line):
         // Settings ▸ Wings' card reorder.
         ("WingCardDragToken (Settings ▸ Wings' reorder — VX-1088)",

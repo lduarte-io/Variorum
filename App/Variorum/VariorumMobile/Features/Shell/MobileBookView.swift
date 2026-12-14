@@ -61,7 +61,9 @@ struct MobileBookView: View {
     let onOpenForWriting: ((String) -> Void)?
     /// The book went (round 2 batch 4 — PR4): pop this screen, because a
     /// contents list of a tombstoned book is exactly what the delete door
-    /// must not leave behind. nil in harness/preview use.
+    /// must not leave behind. Called by every Book Details door that ends the
+    /// book's place here, and by the page's model when the book it had shown
+    /// is gone by any road (P-1323-L3-1). nil in harness/preview use.
     let onDeleted: (() -> Void)?
 
     init(
@@ -71,7 +73,9 @@ struct MobileBookView: View {
         onOpenForWriting: ((String) -> Void)? = nil,
         onDeleted: (() -> Void)? = nil
     ) {
-        _model = State(initialValue: MobileBookViewModel(session: session, readingID: readingID))
+        let model = MobileBookViewModel(session: session, readingID: readingID)
+        model.onBookDeleted = onDeleted
+        _model = State(initialValue: model)
         self.session = session
         self.tokens = tokens
         self.onOpen = onOpen
@@ -98,7 +102,10 @@ struct MobileBookView: View {
                     }
                 }
                 if model.entries.isEmpty {
-                    Text(tokens.chromeLabel("No notes in this book yet."))
+                    // VX-1327: a deleted tag's leftover gathering says why
+                    // (her vocabulary inside, so never voice-cased).
+                    Text(MobileBookViewModel.neverMatchesLine(model.reading, standing: model.standing)
+                         ?? tokens.chromeLabel("No notes in this book yet."))
                         .phoneType(.meta, tokens)
                         .foregroundStyle(tokens.phone.muted)
                         .padding(20)

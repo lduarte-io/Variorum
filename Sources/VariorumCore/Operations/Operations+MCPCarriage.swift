@@ -226,15 +226,21 @@ extension Operations {
         /// `lockedReading`, rolling the whole call back) in the same
         /// transaction and the same undo entry; nil = leave as stored.
         public var order: Queries.ReadingOrder?
+        /// The deleted tags' terms the rule sends back, in the order it names
+        /// its tags: each stands in the rule as the dead term `""` and is kept
+        /// as its stored id only where the stored rule holds it
+        /// (`DeletedTagTakeBack`); `[]` for a rule of paths alone.
+        public var deletedTags: [MCPDeletedTagTerm]
 
         public init(
             rule: RuleTerm?? = nil, outflowPaths: [String]? = nil, seating: IntakeSeating? = nil,
-            order: Queries.ReadingOrder? = nil
+            order: Queries.ReadingOrder? = nil, deletedTags: [MCPDeletedTagTerm] = []
         ) {
             self.rule = rule
             self.outflowPaths = outflowPaths
             self.seating = seating
             self.order = order
+            self.deletedTags = deletedTags
         }
     }
 
@@ -292,7 +298,9 @@ extension Operations {
     /// Refusals are hers: a malformed stored rule (her editor will not edit
     /// it), a blank path (`invalidTagName`), and the ops' own (a gathering's
     /// outflow/dial `wrongReadingKind`, a cleared gathering rule
-    /// `gatheringRequiresRule`).
+    /// `gatheringRequiresRule`) — plus the wire's one: a deleted tag's term
+    /// sent back (`write.deletedTags`) that the stored rule does not hold as a
+    /// dead term (`MCPDeletedTagNotHeld`, the whole act rolled back).
     ///
     /// ONE undo entry (P-13nb-U2-4) restoring the columns the act changed
     /// exactly; the redo the written values — each column only while it still
@@ -331,7 +339,11 @@ extension Operations {
             }
             var belled: [String] = []
             if case .some(let term) = write.rule {
-                let resolved = try term.map { try $0.mappingTags(resolve) }
+                // A deleted tag's term is taken back only where the STORED
+                // rule holds it (P-1323-D6); anything else rolls the act back.
+                let takeBack = try DeletedTagTakeBack(
+                    db, write.deletedTags, stored: RuleGrammar.decode(reading.querySpec).map { [$0] } ?? [])
+                let resolved = try term.map { try resolveWireRule(db, $0, takeBack: takeBack, &adoption) }
                 if RuleEditing.needsWrite(draft: resolved, stored: reading.querySpec) {
                     // Ladder round 1, F-1 (PROVISIONAL P-13nb-U4-16): an
                     // AGENT-written rule's sweep always BELLS (`.catchUp`) —
