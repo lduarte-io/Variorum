@@ -870,6 +870,24 @@ No phone pin moved, so the phone product is not rebuilt. The sweep cannot see an
 - **VX-1335's remainder:** built with a pin first per item; its hosted pins run in the Mac window's legs. VX-1335 can close when this run merges.
 - **Found and left:** `BookStructureModel.addTagLane` and `addLanesForFamily` have no caller. A residual ticket at the close.
 
+### THE FINAL COMMENT PASS (a fresh `opus-implementer`, 2026-12-14; brief: `notes/plans/vx-1323/comment-pass-brief.md`)
+
+**NOT DONE HERE (by the brief):** no behaviour, name, signature or test-logic change; no hosted suite, no stage act; no file under `Sources/VariorumCore/Sync/`, custody or keychain, `Persistence/Migrations.swift` (VX-1374) or the editor seam opened.
+
+**LIVE STATUS** (a fresh session with only the repo finishes the pass from here):
+
+| # | Group | Status |
+|---|---|---|
+| 0 | Record seated; the file list is `git diff --name-only 54de0d659..HEAD -- Sources Tests App` (131 files) | DONE (this commit) |
+| 1 | Core (`Sources/VariorumCore`) | NOT STARTED |
+| 2 | The AI door (`Sources/VariorumMCP`) | NOT STARTED |
+| 3 | The Mac's faces and the shared home (`App/Variorum/Variorum`, `App/Variorum/Shared`) | NOT STARTED |
+| 4 | The phone (`App/Variorum/VariorumMobile`) | NOT STARTED |
+| 5 | Tests (core, wire, Mac, phone) | NOT STARTED |
+| 6 | The retired vocabulary grep (`laneTagUses`, `laneLines`, "Also named by the lane") | NOT STARTED |
+| 7 | Runs: `swift build`, the touched core suites, the whole core package, `build-for-testing` Mac (`DerivedData/vx1323-cp-mac`) and phone (`DerivedData/vx1323-cp-phone`) | NOT STARTED |
+| 8 | Comments-only proof | NOT STARTED |
+
 ## 9. Held for her (the bundle; nothing here stops the run)
 
 **PROVISIONAL calls of the design, each built as written (`notes/plans/vx-1323/design.md`):**
