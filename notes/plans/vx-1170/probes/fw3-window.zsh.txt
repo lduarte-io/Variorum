@@ -12,13 +12,13 @@ H=(TakesFindKeyHoldTests TakesFindBoardTests)
 LAND=(TakesArticleScrollTests TakesLateRemeasureReaimTests TakesExpansionMemoryTests TakesExpansionRemountTests TakesSeededEntryLandingTests TakesSlotSplitExpandAllTests TakesExpansionCostTests TakesEntryBandTests TakesFindReplaceTests)
 print "WINDOW START $(date '+%F %T') counts: H=${#H} LAND=${#LAND}" >> $P
 # Part 1 — the active host (takes the screen and the keyboard; no QUIET needed).
-leg F1 $FIX 27 active - $H
-leg R1 $REV 27 active - $H
-leg F2 $FIX 27 active - $H
-leg F3 $FIX 27 active - $H
+leg F1 $FIX 30 active - $H
+leg R1 $REV 30 active - $H
+leg F2 $FIX 30 active - $H
+leg F3 $FIX 30 active - $H
 # Part 2 — the normal host.
-leg N1 $FIX 27 normal - $H
-leg R2 $REV 27 normal - $H
+leg N1 $FIX 30 normal - $H
+leg R2 $REV 30 normal - $H
 # Part 3 — the landing suites once on FIX (QUIET: the landing's verdicts turn on pace).
 leg W1 $FIX 70 normal - $LAND
 print "WINDOW END $(date '+%F %T')" >> $P
