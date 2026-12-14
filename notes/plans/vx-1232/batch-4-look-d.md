@@ -53,6 +53,11 @@
 11. **K4 retry** (Study): Settings opened from a surface with no editor focus (the app menu's item, or ⌘, from the Bookcase); 3 s for the window to settle; `words-guard <pid>` ONCE. **Withheld** ⇒ its exact line written down, Settings closed (⌘W through `keys.sh`), K4 and K4t skipped — never a still under a withheld guard. **ok** ⇒ General (the AX pane button, if another pane shows) → `words-guard` again → `K4.png` (the Settings window by id) → closed; ⌘K "use terminal voice" → the same for `K4t.png` → closed → ⌘K "use study voice" → a still proving Study.
 12. **The quit** by pid (`quit.zsh`; the ladder if it times out), zero instances, Problem Reporter, `.ips`; then **the defaults duty** (with the app NOT running, so after the quit): `defaults export` diffed by key name against the export the GO names, every key the walk ADDED deleted, the re-diff shown, what changed listed.
 
+## THE AMENDMENTS BEFORE THE GO (the orchestrator's message, received while READY; binding)
+
+1. **Two windows, and window 2's order changes:** the six timing rows **T1–T6 run FIRST in window 2, under a short QUIET (about 15 min)**; the orchestrator lifts it the moment T6's recording ends; RW8, RW7, RW11 and the K4 retry then run beside builds. The load is written at each drop as planned. Window 1 is as planned: launch, leg G, RW1–RW6, RW9, RW10.
+2. **The first minute of window 1:** this app is the FIRST with the tag fold's schema to open the dev store — it migrates it, one way. Nothing is copied and nothing is touched before the Bookcase shows; that first capture is kept (`D-launch-first-w0.png`), and the launch-to-Bookcase seconds go in this report. **If the app shows a lock screen, a "newer version" message, or anything but the Bookcase: STOP, quit by pid, and end the turn at once with what the capture shows — nothing else runs until the coordinator has seen it.**
+
 ## THE DRESSING AND ITS PUT-BACK (said before the walk, for the GO to veto)
 
 - **Leg G:** three or more notes in the Open list. Earlier walks left several open (the F board, E sink, garden notes, a thursday note), remembered across launches; if the list shows fewer than three, notes are opened through ⌘K (e.g. "note A", "note B"). G1's reorder is dragged back; G2's width dragged back (its defaults key deleted by the duty).
