@@ -9,8 +9,9 @@
 //  wears, and writing it into SwiftUI state inside `makeNSView` was a write
 //  during the view update. A pane re-made for a take it measured before
 //  publishes that remembered real height instead. The pins: the seam itself
-//  (red on both of its revert arms), the two measured facts the guard rests
-//  on, and a guard that the change moves no frame.
+//  (red on both of its revert arms), the remembered height outliving typing in
+//  another pane, the two measured facts the guard rests on, and a guard that
+//  the change moves no frame.
 //
 
 import AppKit
@@ -186,6 +187,67 @@ struct PaneFirstWidthTests {
             #expect(abs(remade.frame.height - remeasured) <= PanePublisher.convergenceSlack,
                     "the re-made pane converges: frame \(remade.frame.height) against its measurement \(remeasured) (\(voice), live \(live))")
         }
+    }
+
+    // MARK: - The remembered height outlives typing elsewhere
+
+    /// **Typing in another pane does not cost a re-made pane its remembered
+    /// height.** A pane bound to take A, read or born live, is measured at a
+    /// real width and let go. Then a LIVE pane of another take takes
+    /// `capacity + 1` keystrokes through the real input path — every key a new
+    /// text, every key measured at a real width. A, re-made for the same take,
+    /// role and text with no width, still publishes the ONE remembered real
+    /// height before width. Red on a memory that wrote an entry for every text
+    /// a pane measured: each keystroke added one, the oldest left past the
+    /// cap, A's with them, and the re-made pane published nothing before width
+    /// (`notes/plans/vx-1170/ladder.md`, A-1170-28).
+    @Test(arguments: [false, true])
+    func aRemadePaneKeepsItsRememberedHeightWhileAnotherPaneIsTypedIn(_ live: Bool) async throws {
+        let take = "remembered-\(live)-\(UUID().uuidString)"
+        let box = HostWidth()
+        let (window, host) = mount(WidthDrivenHost(box: box, text: Self.twoParagraphs, live: live, take: take))
+        defer { window.contentViewController = nil }
+
+        // A's first mount, measured at a real width, then let go.
+        await settle(host)
+        box.width = 400
+        await settle(host)
+        let first = try #require(panes(in: host.view).first, "pane A mounted (live \(live))")
+        #expect(first.heightsPublished > 0, "non-vacuity: A was measured at a real width (live \(live))")
+        let real = max(PaneMeasurement.height(of: first), 24)
+        host.rootView = AnyView(EmptyView())
+        await settle(host)
+
+        // Another take's LIVE pane at a real width, typed into key by key.
+        let typingWidth = HostWidth()
+        typingWidth.width = 400
+        host.rootView = AnyView(WidthDrivenHost(
+            box: typingWidth, text: "", live: true, take: "typed-\(UUID().uuidString)"))
+        await settle(host)
+        let typed = try #require(panes(in: host.view).first, "the typing pane mounted")
+        #expect(typed.isEditable && typed.bounds.width > 0, "premise: the typing pane is live and has width")
+        let keys = PaneHeightMemory.capacity + 1
+        let publishedBefore = typed.heightsPublished
+        typed.setSelectedRange(NSRange(location: 0, length: 0))
+        for _ in 0..<keys {
+            typed.insertText("x", replacementRange: typed.selectedRange())
+        }
+        #expect(typed.string.utf16.count == keys, "non-vacuity: every key landed (\(typed.string.utf16.count) of \(keys))")
+        #expect(typed.heightsPublished - publishedBefore >= keys,
+                "non-vacuity: every key was measured at a real width (\(typed.heightsPublished - publishedBefore) of \(keys))")
+        host.rootView = AnyView(EmptyView())
+        await settle(host)
+
+        // A, re-made with no width.
+        let again = HostWidth()
+        host.rootView = AnyView(WidthDrivenHost(box: again, text: Self.twoParagraphs, live: live, take: take))
+        await settle(host)
+        let remade = try #require(panes(in: host.view).first, "pane A re-made (live \(live))")
+        #expect(remade !== first, "non-vacuity: a new pane was made (live \(live))")
+        #expect(remade.heightsPublishedWithoutWidth == 1,
+                "after \(keys) keys in another pane, the re-made pane still publishes ONE remembered height before width — \(remade.heightsPublishedWithoutWidth) (live \(live))")
+        #expect(abs((remade.lastPublishedHeight ?? -1) - real) < 0.5,
+                "the height it published before width is the REAL one its first mount measured (\(real)), not \(remade.lastPublishedHeight.map { "\($0)" } ?? "none") (live \(live))")
     }
 
     // MARK: - The two measured facts the guard rests on (TEXTKIT2_NOTES §5)
