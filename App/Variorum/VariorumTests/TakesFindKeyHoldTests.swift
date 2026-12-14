@@ -482,7 +482,7 @@ struct TakesFindKeyHoldTests {
     /// The bar up and the field without the keyboard, but the keyboard has
     /// moved since ⌘F (the request carried out against another view — the
     /// misroute): nothing is outstanding, so the first bound lands the kept
-    /// keys in the query, as it always did.
+    /// keys in the query.
     @Test func theBoundLandsAtOnceWhenTheKeyboardMovedElsewhere() async throws {
         let rig = Rig()
         defer { rig.close() }

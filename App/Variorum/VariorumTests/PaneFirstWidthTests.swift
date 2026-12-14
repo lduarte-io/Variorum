@@ -38,8 +38,8 @@ private final class FirstFrameRecorder: NSView {
     }
 }
 
-/// A representable that writes its host's height state INSIDE `makeNSView`,
-/// as the pane's install publish did before road (e).
+/// A representable that writes its host's height state INSIDE `makeNSView` —
+/// the shape of a pane that publishes its height at install.
 private struct WritesHeightInMake: NSViewRepresentable {
     @Binding var height: CGFloat
     let written: CGFloat

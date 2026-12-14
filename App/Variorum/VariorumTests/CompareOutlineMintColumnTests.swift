@@ -2,10 +2,8 @@
 //  CompareOutlineMintColumnTests.swift
 //  VariorumTests
 //
-//  **VX-740 — one "make outline note" press, ONE Compare column** (VX-770
-//  batch 4; the mechanism traced at the vx-736 ladder, round 1, and re-located
-//  at HEAD in the run record's BATCH 4 RECORD; the fix is the orchestrator's
-//  P-770-1, PROVISIONAL: the auto-fill's seat stands, the resume yields).
+//  **VX-740 — one "make outline note" press, ONE Compare column** (QUESTIONS
+//  #259, P-770-1: the auto-fill's seat stands, the resume yields).
 //
 //  THE RACE: `makeOutlinePost` suspends on the mint. The board's store
 //  observation hears the commit and can deliver the fresh projection — whose
@@ -105,10 +103,10 @@ private final class MidMintDelivery: Sendable {
 @MainActor
 @Suite("VX-740 — one outline mint opens one Compare column (P-770-1)", .serialized)
 struct CompareOutlineMintColumnTests {
-    /// **RED ON OLD — her J5 sighting.** The observation's delivery lands
+    /// **RED ON OLD.** The observation's delivery lands
     /// between the mint and the resume; the auto-fill seats the fresh outline;
-    /// the old resume appended a second column holding the same note. P-770-1:
-    /// ONE column, the note where the auto-fill seated it.
+    /// the old resume appended a second column holding the same note. The
+    /// rule: ONE column, the note where the auto-fill seated it.
     @Test func anOutlineTheAutoFillSeatsWhileTheMintIsInFlightOpensOneColumn() async throws {
         try await withOutlineWorld { session, db in
             let draft = try await makeDraft(session)

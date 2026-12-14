@@ -2,7 +2,7 @@
 //  TakesScrollBloomCollapseTests.swift
 //  VariorumTests
 //
-//  VX-786 (Suspected; the probe IS the pin) — a fan bloomed ONLY by
+//  VX-786 (the probe IS the pin) — a fan bloomed ONLY by
 //  follow-the-scroll (R25: fanned and on screen, never in the open set) that
 //  collapses to its one take. The open-fan rule (`TakesOpenFanRule.collapsed`)
 //  reads the open set, so its collapse door — and the page forgetting that door
@@ -10,7 +10,7 @@
 //
 //  What the board shows for it, traced: the WASH and the bloom are
 //  `isBloomed`, which needs `slot.hasFan`, so a collapsed block stops washing
-//  by itself (VX-770's R-B3-3 — the guard half below). Its strip unmounts with
+//  by itself (R-B3-3 — the guard half below). Its strip unmounts with
 //  the bloom; but its PAGE (`pageOffsets`, both keys) stays in the table, so
 //  when the fan regrows (an undo, a new take, another device) the re-born
 //  strip — built at its leading edge — wears a caption read from the old page

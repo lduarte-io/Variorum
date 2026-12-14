@@ -2,10 +2,10 @@
 //  TakesPreProjectionFaceTests.swift
 //  VariorumTests
 //
-//  VX-792 — every return to Takes showed the empty-state face ("Nothing here
-//  yet — make the first block here, or start writing.") for ~0.3–0.4 s on a
-//  full note, and in margin grid the header read "style: stack" meanwhile
-//  (VX-770's walk, both voices).
+//  VX-792 — a return to Takes must not show the empty-state face ("Nothing
+//  here yet — make the first block here, or start writing.") on a full note
+//  before its projection arrives (it showed for ~0.3–0.4 s), nor, in margin
+//  grid, a header reading "style: stack" meanwhile.
 //
 //  THE TRACED MECHANISM: the board mounts a BARE model, whose projection is
 //  `Queries.TakesProjection()` — no slots, fan style `.stack` — until the
@@ -14,7 +14,7 @@
 //  the header's `style:` menu read `projection.fanStyle`: both spoke the
 //  placeholder as if it were the note.
 //
-//  The ruled face (P-1170-1, PROVISIONAL): before the projection has arrived
+//  The ruled face (P-1170-1): before the projection has arrived
 //  the board draws the bare page — no empty-state sentence, no placeholder —
 //  and the sentence appears only once the projection has said the note holds
 //  no block; the header speaks the library's stored fan style from its first

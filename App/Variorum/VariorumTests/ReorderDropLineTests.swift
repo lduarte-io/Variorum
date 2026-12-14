@@ -3,9 +3,8 @@
 //  VariorumTests
 //
 //  **VX-1351 and VX-1352 — a reorder drag lights a line only where its drop
-//  will land** (her rule: every drag shows a line where it will drop, and
-//  nothing lights where the drop would change nothing; P-1170-4 seats the two
-//  boards' violations in the VX-1170 run).
+//  will land** (her standing rule: every drag shows a line where it will
+//  drop, and nothing lights where the drop would change nothing; P-1170-4).
 //
 //  THE TRACED MECHANISM (`notes/plans/vx-1170/unit-7-small-finds.md`): the
 //  Lenses board and Compare draw their ring line above any row (cell) whose
