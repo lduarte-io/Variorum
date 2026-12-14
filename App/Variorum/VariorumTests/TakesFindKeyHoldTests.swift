@@ -411,6 +411,54 @@ struct TakesFindKeyHoldTests {
         #endif
     }
 
+    /// **The bound holds on once while the bar's request for its field is
+    /// still outstanding.** The bar up, the field without the keyboard, and
+    /// the take still holding it as at ⌘F (a main thread stalled before the
+    /// update that carries the request out): at the first bound nothing
+    /// lands and the hold holds on; at the second the kept keys land in the
+    /// query.
+    @Test func theBoundHoldsOnOnceWhileTheFieldsRequestIsOutstanding() async throws {
+        let rig = Rig()
+        defer { rig.close() }
+        rig.hold.barIsPresented = { true }
+        rig.hold.arm()
+        type(try keys("ab", rig.window))
+        await turns(Self.boundSeconds + 0.2)
+        #expect(rig.hold.boundsRanOut == 1, "premise: the first bound ran out (\(rig.hold.boundsRanOut))")
+        #expect(rig.window.firstResponder === rig.take, "premise: the take still holds the keyboard, as at ⌘F")
+        #expect(rig.landed.isEmpty, "nothing landed at the first bound — \(rig.landed)")
+        #expect(rig.hold.isHolding, "the hold held on past the first bound")
+        await turns(Self.boundSeconds + 0.3)
+        #expect(rig.landed == [[.text("a"), .text("b")]], "at the second bound the kept keys landed in the query — \(rig.landed)")
+        #expect(!rig.hold.isHolding)
+        #expect(rig.take.string == Rig.takeText, "the take never saw a kept key")
+        #if DEBUG
+        #expect(TakesFindKeyHold.monitorsInstalled == 0)
+        #endif
+    }
+
+    /// **A request carried out elsewhere ends the hold at the first bound.**
+    /// The bar up and the field without the keyboard, but the keyboard has
+    /// moved since ⌘F (the request carried out against another view — the
+    /// misroute): nothing is outstanding, so the first bound lands the kept
+    /// keys in the query, as it always did.
+    @Test func theBoundLandsAtOnceWhenTheKeyboardMovedElsewhere() async throws {
+        let rig = Rig()
+        defer { rig.close() }
+        rig.hold.barIsPresented = { true }
+        rig.hold.arm()
+        type(try keys("ab", rig.window))
+        rig.window.makeFirstResponder(nil)
+        #expect(rig.window.firstResponder !== rig.take, "premise: the keyboard left the take")
+        await turns(Self.boundSeconds + 0.3)
+        #expect(rig.hold.boundsRanOut == 1, "premise: the first bound ran out (\(rig.hold.boundsRanOut))")
+        #expect(rig.landed == [[.text("a"), .text("b")]], "the first bound landed the kept keys in the query — \(rig.landed)")
+        #expect(!rig.hold.isHolding)
+        #if DEBUG
+        #expect(TakesFindKeyHold.monitorsInstalled == 0)
+        #endif
+    }
+
     /// **(e1) Her click.** A mouse-down ends the hold at once; the kept keys
     /// land in the query before the click acts.
     @Test func herClickEndsTheHoldAndTheKeptKeysLandInTheQuery() throws {

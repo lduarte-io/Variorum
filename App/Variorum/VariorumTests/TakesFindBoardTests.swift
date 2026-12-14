@@ -1928,18 +1928,21 @@ struct TakesFindBoardTests {
         }
     }
 
-    /// **A main thread stalled past the hold's bound loses no letter.** Block
-    /// 1's take live; ⌘F and "ro" right behind it — kept; then the main thread
-    /// stalls past the bound before any update has put the bar on the board.
-    /// When it runs again the bound's turn comes first: the bar is up (⌘F
-    /// presented it), no click came, and the field's request has not been
-    /// carried out (the keyboard is where it was at ⌘F) — so the hold holds
-    /// on for the update that carries it out, and the field's report hands
-    /// "ro" over. She types "se" once the field holds the keyboard: the query
-    /// is "rose". Landing "ro" in the query at the bound instead puts it in
-    /// the field as the bar appears, the field selects its words on taking
-    /// the keyboard, and her "se" replaces them: "se".
-    @Test func aStallPastTheBoundBeforeTheBarAppearsLosesNoLetter() async throws {
+    /// **A main thread stalled past the hold's bound before the field takes
+    /// the keyboard loses no letter.** Block 1's take live; ⌘F and "ro" right
+    /// behind it — kept; then the main thread stalls past the bound. When it
+    /// runs again the bound's turn finds the bar up (⌘F presented it), no
+    /// click, and the field's request not yet carried out — the field does
+    /// not hold the keyboard and her take still does, as at ⌘F (the premise:
+    /// what the hold reads at the bound) — so the hold holds on for the update
+    /// that carries the request out, and the field's report hands "ro" over.
+    /// Whether the bar is already on the board at the bound is the harness's
+    /// run-loop order, recorded, not asserted. She types "se" once the field
+    /// holds the keyboard: the query is "rose". Landing "ro" in the query at
+    /// the bound instead puts it in the field before the field takes the
+    /// keyboard; the field selects its words as it takes it, and her "se"
+    /// replaces them: "se".
+    @Test func aStallPastTheBoundBeforeTheFieldTakesTheKeyboardLosesNoLetter() async throws {
         try await withSession(blocks: 12) { session, fixture, db, mount in
             let router = session.commandRouter
             let token = enterOn(fixture.blocks[0], router, fixture.postID)
@@ -1960,13 +1963,20 @@ struct TakesFindBoardTests {
             dispatchQueuedKeys()
             stallTheMainThread(Self.holdBoundSeconds + 0.3)
             let stalledPastTheBound = Date().timeIntervalSince(armedAt) > Self.holdBoundSeconds
-            // The bound's turn, queued during the stall, runs before any update.
+            // The bound's turn, queued during the stall, runs within the first
+            // yields; the harness's run loop may run the board's update before
+            // it, so the bar may already be on the board (recorded below).
             var yields = 0
             while model.find.keyHold.boundsRanOut == 0, yields < 50 {
                 await Task.yield()
                 yields += 1
             }
-            let boundRanBeforeTheBar = model.find.keyHold.boundsRanOut > 0 && findField(in: hosting) == nil
+            // What the hold reads at the bound: the field without the keyboard,
+            // her take still holding it as at ⌘F.
+            let boundRan = model.find.keyHold.boundsRanOut > 0
+            let fieldWithoutTheKeyboardAtTheBound = !model.find.fieldHoldsKeyboard
+            let herTakeStillHeldItAtTheBound = window.firstResponder === take
+            let barOnTheBoardAtTheBound = findField(in: hosting) != nil
             let landedAtTheBound = model.find.keyHold.keysLandedInTheQuery
             _ = await settle(window, hosting, within: Self.eventBound) {
                 self.fieldHolds(model, window, hosting, blocks) && !model.find.keyHold.isHolding
@@ -1975,12 +1985,14 @@ struct TakesFindBoardTests {
             _ = await settle(window, hosting, within: Self.eventBound) { model.find.query == "rose" }
             let hold = model.find.keyHold
             let facts = holdFacts(model, window, hosting, blocks, moves: trail.moves)
-                + "; at the bound \(landedAtTheBound) landed in the query; bounds run out \(hold.boundsRanOut)"
+                + "; at the bound \(landedAtTheBound) landed in the query, the bar on the board \(barOnTheBoardAtTheBound); "
+                + "bounds run out \(hold.boundsRanOut)"
             #expect(holdingAtTheKeys, "premise: ⌘F armed the hold — \(facts)")
             #expect(stalledPastTheBound, "premise: the stall outlasted the hold's bound")
-            #expect(boundRanBeforeTheBar, """
-                premise: the bound's turn came before the update that puts the bar on the board \
-                (\(yields) yields) — \(facts)
+            #expect(boundRan && fieldWithoutTheKeyboardAtTheBound && herTakeStillHeldItAtTheBound, """
+                premise: at the bound (after \(yields) yields) the field did not hold the keyboard and her take \
+                still did, as at ⌘F — the bound ran \(boundRan), the field without it \
+                \(fieldWithoutTheKeyboardAtTheBound), her take holding it \(herTakeStillHeldItAtTheBound) — \(facts)
                 """)
             #expect(take.string == textBefore, "her take never saw a key — \(facts)")
             if !model.find.query.isEmpty || NSApp.isActive {
