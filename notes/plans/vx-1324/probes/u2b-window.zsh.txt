@@ -1,35 +1,76 @@
 #!/bin/zsh
-# u2b-window — VX-1324 unit 2 rider, session 2b: the window's driver (kept as text; copied to the session's scratch to run).
-# Run from the PINNED checkout's App/Variorum (A-1324-25), in its own session (perl POSIX::setsid), under a HELD claim:
-#   zsh <scratch>/u2b-window.zsh <simulator-udid>
-# It claims nothing and releases nothing: every leg runs through Tools/hosted-run --targeted WITHOUT --claim (the
-# simulator is still to be deleted after the last leg; the session releases). Poll for DerivedData/vx1324-u2b-w/W.alldone.
-# ONE product set, DerivedData/vx1324-u2b-after, built with the probe in it; the B legs put the scans' old road back
-# with the knob, the A legs run the new one (A-1324-23 (2)'s like-for-like on one set).
+# u2b-window — VX-1324 unit 2 rider, session 2b: the window's driver (kept as text; copied to the session's scratch to
+# run). A-1324-31. Run from the third pin's App/Variorum (~/dev/variorum-vx-1324-pin3/App/Variorum, detached at
+# 269aa50ba), in its own session (perl POSIX::setsid), under a HELD claim the session was given:
+#   zsh <scratch>/u2b-window.zsh --first   # FIRST in a shared phone window: a fresh iPhone 17 Pro on iOS 26.2 created,
+#                                          # booted, settled; my legs; the device LEFT BOOTED for the next session —
+#                                          # no shutdown, no delete (the session hands its id to the orchestrator only)
+#   zsh <scratch>/u2b-window.zsh --own     # a window of my own: the same device made and settled; my legs; shut
+#                                          # down and deleted
+# Poll for <evidence>/W.alldone (default evidence root DerivedData/vx1324-u2b-w). It never claims and never releases:
+# every leg runs through Tools/hosted-run --targeted WITHOUT --claim, and the session releases (in --own) after its
+# end checks. It deletes only the device it created, and only in --own. The products are the ONE shared phone set,
+# DerivedData/vx1324-phone (both scratchpad probes inside; each leg names only its own suites): the B legs put the
+# scans' old road back with the switch, the A legs run the new one (A-1324-23 (2)'s like-for-like on one set).
 set -u
-UDID=$1
-W=DerivedData/vx1324-u2b-w
+MODE=${1:-}
+W=${U2B_EVIDENCE:-DerivedData/vx1324-u2b-w}
 mkdir -p $W
-stop() { print -r -- "STOP: $1" >> $W/W.progress; touch $W/W.alldone; exit 2 }
-found=( DerivedData/vx1324-u2b-after/Build/Products/*.xctestrun(N) )
-(( ${#found} == 1 )) || stop "vx1324-u2b-after holds ${#found} run descriptions"
+note() { print -r -- "$(date +%H:%M:%S) $*" >> $W/W.progress }
+stop() { note "STOP: $*"; touch $W/W.alldone; exit 2 }
+
+case $MODE in
+  --first|--own) ;;
+  *) stop "mode must be --first or --own (given: '$MODE')" ;;
+esac
+
+found=( DerivedData/vx1324-phone/Build/Products/*.xctestrun(N) )
+(( ${#found} == 1 )) || stop "DerivedData/vx1324-phone holds ${#found} run descriptions"
 X=$found[1]
 
 seven=(MobileNoRawErrorPinTests MobileErrorLogPrivacyPinTests MobileLookSourceTests MobileNoRedirectSweepTests
        MobileGatheringWordTests MobileNoteEntryDateTests MobileCopyRegisterSweepTests)
 only7=(); for s in $seven; do only7+=(-only-testing:VariorumMobileTests/$s); done
 (( ${#only7} == 7 )) || stop "seven names expected, ${#only7} built"
-print -r -- "seven: ${#seven} TYPE names, 26 tests; probe: 1 TYPE name, 5 tests" > $W/W.plan
+print -r -- "mode $MODE; seven: ${#seven} TYPE names, 26 tests; probe: 1 TYPE name, 5 tests" > $W/W.plan
+
+UDID=$(xcrun simctl create vx1324-u2b com.apple.CoreSimulator.SimDeviceType.iPhone-17-Pro \
+  com.apple.CoreSimulator.SimRuntime.iOS-26-2) || stop "simctl create failed"
+print -r -- $UDID > $W/device.id
+note "created a device (its id in device.id, an ignored folder; never in a tracked file)"
+xcrun simctl boot $UDID || stop "boot failed"
+xcrun simctl bootstatus $UDID -b > /dev/null || stop "bootstatus failed"
+xcrun simctl spawn $UDID launchctl disable system/com.apple.intelligencetasksd
+xcrun simctl spawn $UDID launchctl bootout system/com.apple.intelligencetasksd 2>/dev/null
+xcrun simctl spawn $UDID defaults write com.apple.Accessibility ApplicationAccessibilityEnabled -bool true
+note "booted; intelligencetasksd disabled; settling five minutes | $(uptime)"
+sleep 300
+load=99
+for i in {1..20}; do
+  load=$(sysctl -n vm.loadavg | awk '{print int($2)}')
+  (( load < 10 )) && break
+  note "load $load in double figures — waiting 30 s ($i of 20)"
+  sleep 30
+done
+(( load < 10 )) || stop "the load stayed in double figures after the settle — no timing leg starts; the device is left for the session"
+note "settled | $(uptime)"
 
 leg() {  # leg <name> <expect-at-least> <knob or -> <-only-testing…>
   local name=$1 n=$2 knob=$3; shift 3
   local envs=(); [[ $knob != - ]] && envs=($knob)
-  print -r -- "$name start $(date +%H:%M:%S) | knob $knob | $(uptime)" >> $W/W.progress
+  note "$name start | knob $knob | $(uptime)"
   env $envs ../../Tools/hosted-run --targeted --evidence $W/$name --expect-at-least $n \
-    --note "VX-1324 unit 2 rider, session 2b, leg $name (knob $knob)" \
+    --note "VX-1324 unit 2 rider, session 2b, leg $name, knob $knob (set vx1324-phone, pin3 269aa50ba)" \
     -- xcodebuild test-without-building -xctestrun $X -destination "platform=iOS Simulator,id=$UDID" "$@"
   local rc=$?
-  print -r -- "$name end $(date +%H:%M:%S) | hosted-run exit $rc | $(uptime)" >> $W/W.progress
+  note "$name end | hosted-run exit $rc | $(uptime)"
+  # A launch that executed nothing or too little: the verdict reader's own words in result.txt ("ZERO EXECUTED",
+  # "executed 0"), or the runner's hang sentence. Never XCTest's "Executed 0 tests" in the console — a Swift
+  # Testing target prints it on a good run too.
+  if grep -qaE "ZERO EXECUTED|executed 0([^0-9]|$)" $W/$name/result.txt 2>/dev/null \
+      || grep -qa "hung before establishing connection" $W/$name/console.log 2>/dev/null; then
+    stop "leg $name executed zero tests — one fresh boot and a retry is the session's call; the device is left as it is"
+  fi
 }
 
 OLD=TEST_RUNNER_VARIORUM_SCANS_ONE_BY_ONE=1
@@ -42,4 +83,11 @@ leg B3 26 $OLD $only7
 leg A3 26 - $only7
 # The probe: both roads compared over the real tree and a constructed root; the parts timed apart.
 leg P 5 - -only-testing:VariorumMobileTests/ZZU2bScanRoadsProbe
+
+if [[ $MODE == --own ]]; then
+  xcrun simctl shutdown $UDID 2>/dev/null
+  if xcrun simctl delete $UDID; then note "the device shut down and deleted"; else note "DELETE FAILED — the session deletes it by hand"; fi
+else
+  note "the device left booted for the next session (--first): no shutdown, no delete"
+fi
 touch $W/W.alldone
