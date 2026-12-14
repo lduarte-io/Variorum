@@ -831,7 +831,6 @@ struct BookSettingsSheet: View {
     @ViewBuilder
     private func lanesSection(_ reading: Reading) -> some View {
         let lanes = GatheringLanes.decode(reading.lanes)
-        let leaf: (String) -> String? = { id in model.wingTags.first { $0.id == id }?.name }
         sectionLabel(BookLanesCopy.section)
         if lanes.isEmpty {
             Text(tokens.chromeLabel(BookLanesCopy.none))
@@ -843,8 +842,7 @@ struct BookSettingsSheet: View {
             ReorderLineList(
                 tokens: tokens, count: lanes.count,
                 chipTitle: { index in
-                    lanes.indices.contains(index)
-                        ? GatheringLanes.displayName(lanes[index], at: index, tagName: leaf) : ""
+                    lanes.indices.contains(index) ? laneName(lanes[index], at: index) : ""
                 },
                 move: { from, before in
                     // The set as stored when the drop lands — the rows drawn.
@@ -854,7 +852,7 @@ struct BookSettingsSheet: View {
                 probe: Self.lanesProbe
             ) { index in
                 if lanes.indices.contains(index) {
-                    laneRow(lanes, index, reading: reading, leaf: leaf)
+                    laneRow(lanes, index, reading: reading)
                 }
             } menu: { index in
                 laneRowMenu(lanes, index)
@@ -896,14 +894,29 @@ struct BookSettingsSheet: View {
         }
     }
 
+    /// A lane's name as its row says it: her name for it, else the name of
+    /// the one tag it files by (`GatheringLanes.displayName`).
+    private func laneName(_ lane: GatheringLanes.Lane, at index: Int) -> String {
+        GatheringLanes.displayName(lane, at: index) { id in
+            model.wingTags.first { $0.id == id }?.name
+        }
+    }
+
+    /// **One lane's row in words** — "‹name› — ‹the rule as a sentence›",
+    /// each tag named in its chosen colour (VX-1134): what the row draws and
+    /// the DEBUG oracle records.
+    private func laneRowRuns(_ lane: GatheringLanes.Lane, at index: Int) -> [TagWordsRun] {
+        BookLanesCopy.rowRuns(
+            name: laneName(lane, at: index), nameTag: BookLanes.oneTagID(lane).map(TagRef.id),
+            rule: CollectingCopy.ruleRuns(lane.rule, paths: model.paths))
+    }
+
     /// One lane's row: the grip, "‹name› — ‹the rule as a sentence›", Edit…
     /// and Remove.
     private func laneRow(
-        _ lanes: [GatheringLanes.Lane], _ index: Int, reading: Reading,
-        leaf: @escaping (String) -> String?
+        _ lanes: [GatheringLanes.Lane], _ index: Int, reading: Reading
     ) -> some View {
-        let lane = lanes[index]
-        let name = GatheringLanes.displayName(lane, at: index, tagName: leaf)
+        let name = laneName(lanes[index], at: index)
         return HStack(alignment: .firstTextBaseline, spacing: 6) {
             Text("\u{283F}")
                 .font(tokens.small)
@@ -911,11 +924,7 @@ struct BookSettingsSheet: View {
                 .help(BookLanesCopy.dragHelp)
             // Her words (a lane's name, tag paths) — never `chromeLabel`'d;
             // each tag named in its chosen colour (VX-1134).
-            TagWordsText(
-                runs: BookLanesCopy.rowRuns(
-                    name: name, nameTag: BookLanes.oneTagID(lane).map(TagRef.id),
-                    rule: CollectingCopy.ruleRuns(lane.rule, paths: model.paths)),
-                fallback: tokens.ink)
+            TagWordsText(runs: laneRowRuns(lanes[index], at: index), fallback: tokens.ink)
                 .font(tokens.small)
                 .lineLimit(2)
                 .fixedSize(horizontal: false, vertical: true)
@@ -1197,6 +1206,8 @@ struct BookSettingsSheet: View {
             + "|\(String(describing: reading.archivedAt))"
             // VX-829: the wing row reads the wings and the book's own wing.
             + "|\(reading.wingId)|\(wings?.rows.map(\.id).joined(separator: ",") ?? "-")"
+            // The Lanes rows name their tags from the wing's.
+            + "|\(model.wingTags.count)"
     }
 
     private func record() {
@@ -1216,7 +1227,9 @@ struct BookSettingsSheet: View {
             archiveDoor: BookSettingsFace.archiveDoor(for: reading),
             archiveCaption: CollectingCopy.archiveCaption(for: reading),
             paused: BookArchiveCopy.pausedSentence(for: reading),
-            wingDestinations: wings.map { Self.wingDestinations(for: reading, wings: $0).map(\.name) })
+            wingDestinations: wings.map { Self.wingDestinations(for: reading, wings: $0).map(\.name) },
+            lanes: reading.kind == .gathering
+                ? GatheringLanes.decode(reading.lanes).enumerated().map { laneRowRuns($1, at: $0) } : [])
     }
     #endif
 }
@@ -1291,6 +1304,9 @@ enum BookSettingsProbe {
         /// VX-829: the wing row's offered wings (empty: no row drawn — one
         /// library, P-2); nil when the mount carried no wings brain.
         var wingDestinations: [String]? = nil
+        /// A gathering's Lanes rows, in order, each as its words and the tag
+        /// each word names (`laneRowRuns`); empty for a book.
+        var lanes: [[TagWordsRun]] = []
     }
 
     static var drawn: [String: Drawn] = [:]
