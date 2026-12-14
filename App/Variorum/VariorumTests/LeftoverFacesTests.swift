@@ -185,6 +185,44 @@ struct LeftoverFacesTests {
         }
     }
 
+    /// **A rule that can never match with no deleted tag as the cause** (the
+    /// ladder's R2-1, its third shape): the bind and spawn doors say it will
+    /// not collect because its rule can never match, and name no tag — on the
+    /// sheets and in both receipts. A contradiction ("starred and not
+    /// starred") names no tag at all; one beside an excluded deleted tag names
+    /// none either. Red on old: the doors said it collects at catch-ups.
+    @Test func aRuleThatCanNeverMatchWithNoDeletedCauseNamesNoTag() async throws {
+        try await withLeftoverWorld { session, db in
+            let ops = session.operations
+            let walk = try ops.createTag(name: "walk")
+            let never = try ops.createReading(
+                name: "never", kind: .gathering, querySpec: try RuleGrammar.encode(.and([.star, .not(.star)])))
+            let excluding = try ops.createReading(
+                name: "never either", kind: .gathering,
+                querySpec: try RuleGrammar.encode(.and([.not(.tag(walk.id)), .star, .not(.star)])))
+            try ops.deleteTag(walk.id, removing: .empty)
+            func read(_ id: String) async throws -> Reading {
+                try #require(try await db.read { try Queries.reading($0, id: id) })
+            }
+            for reading in [never, excluding] {
+                let offer = await BindOffer.load(session, reading: try await read(reading.id))
+                #expect(offer.promise == .neverMatches([]), "\(reading.name)")
+                #expect(BindCopy.explanation(count: offer.count, promise: offer.promise).hasSuffix(
+                    "It stays the same book on your Bookcase \u{2014} same name, same star \u{2014} but it "
+                    + "won\u{2019}t collect: its rule can never match."), "\(reading.name)")
+                let spawn = await SpawnOffer.load(session, gathering: try await read(reading.id))
+                #expect(BindCopy.spawnMessage(for: RuleGrammar.read(reading.querySpec), promise: spawn.promise)
+                        == "A new book with the same rule. It starts empty and won\u{2019}t collect: its rule "
+                        + "can never match. The gathering stays as it is.", "\(reading.name)")
+            }
+            let spawned = try await BookRowActs.spawnBook(session: session, from: never.id, named: "never (book)")
+            #expect(spawned.receipt
+                    == "Made \u{201C}never (book)\u{201D} \u{2014} it won\u{2019}t collect: its rule can never match.")
+            let bound = try await BookRowActs.bind(session: session, readingID: never.id)
+            #expect(bound.hasSuffix("It won\u{2019}t collect: its rule can never match."), "\(bound)")
+        }
+    }
+
     // MARK: - VX-1335 (a): the Lanes section's add doors
 
     @Test func theLanesAddDoorsMatchARetiredCopyAsItsSurvivor() {

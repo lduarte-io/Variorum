@@ -234,6 +234,41 @@ public enum RuleGrammar {
     /// assignments at most); a residue with more is kept.
     public static let canNeverMatchFreeTermBound = 12
 
+    /// **Are the dead tags the cause?** The rule can never match with its dead
+    /// tags dead, and could with them free — a deleted tag's leftover, never a
+    /// rule that could not match anyway (a contradiction). The dead term `""`
+    /// is a cause like any dead tag (freed through a stand-in, since the fold
+    /// reads `""` as dead whatever `isDead` says).
+    public static func deadTagsAreTheCause(_ term: RuleTerm, isDead: (String) -> Bool) -> Bool {
+        guard canNeverMatch(term, isDead: isDead) else { return false }
+        let freed = mapTagIDs(term) { $0.isEmpty ? deadTermStandIn : $0 }
+        return !canNeverMatch(freed, isDead: { _ in false })
+    }
+
+    /// **The dead tags that can be the cause**, rule order, each once: a dead
+    /// tag at POSITIVE polarity (under an even number of `not`s). A dead tag
+    /// under an odd number of `not`s reads true, so its deadness can never
+    /// make a rule unable to match. The dead term `""` is listed like a tag.
+    public static func causeTagIDs(of term: RuleTerm, isDead: (String) -> Bool) -> [String] {
+        var seen: Set<String> = []
+        var causes: [String] = []
+        func walk(_ term: RuleTerm, positive: Bool) {
+            switch term {
+            case .and(let terms), .or(let terms): terms.forEach { walk($0, positive: positive) }
+            case .not(let inner): walk(inner, positive: !positive)
+            case .tag(let id):
+                guard positive, id.isEmpty || isDead(id), seen.insert(id).inserted else { return }
+                causes.append(id)
+            case .star, .legacyProfile, .legacyEntryDateFrom, .legacyEntryDateTo: break
+            }
+        }
+        walk(term, positive: true)
+        return causes
+    }
+
+    /// What `deadTagsAreTheCause` frees `""` as: no stored id can be it.
+    private static let deadTermStandIn = "\u{0}"
+
     /// **Can an applying act still bring a note in?** A book hears a tagging
     /// only for a LIVE tag its rule names and a starring only where its rule
     /// has a star term, and then seats the note only if the rule matches. So

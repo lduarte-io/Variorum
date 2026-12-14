@@ -76,6 +76,46 @@ struct LeftoverReadsTests {
 
     // MARK: - A rule's standing
 
+    /// **The cause must be the cause** (the ladder's R2-1). A dead tag under
+    /// an odd number of `not`s reads TRUE and can never make a rule unable to
+    /// match, so it is never named as the cause; and a rule that could never
+    /// match even with its dead tags alive (a contradiction) is not a deleted
+    /// tag's leftover. The lane heading's flag reads the same rule. The dead
+    /// term `""` stays a cause. Red on old: the first listed walk AND hike, the
+    /// second called the contradiction a leftover.
+    @Test func onlyADeadTagThatIsTheCauseIsNamed() throws {
+        try withOperations { ops, db in
+            let walk = try ops.createTag(name: "walk")
+            let hike = try ops.createTag(name: "hike")
+            let garden = try ops.createTag(name: "garden")
+            try ops.deleteTag(hike.id, removing: .empty)
+            try ops.deleteTag(walk.id, removing: .empty)
+            func standing(_ term: RuleTerm) throws -> Queries.RuleStanding {
+                try db.read { try Queries.ruleStanding($0, term) }
+            }
+            let excluded = try standing(.and([.tag(walk.id), .not(.tag(hike.id))]))
+            #expect(excluded.deadTags == [.deleted(path: "walk")], "the rule never needed hike")
+            #expect(excluded.isLeftover)
+            let contradiction = try standing(.and([.not(.tag(walk.id)), .star, .not(.star)]))
+            #expect(contradiction.canNeverMatch)
+            #expect(!contradiction.isLeftover, "it could never match with walk alive either")
+            #expect(contradiction.deadTags == [])
+            #expect(try standing(.tag("")).isLeftover, "the dead term stays a cause")
+            #expect(try standing(.and([.tag(garden.id), .not(.not(.tag(walk.id)))])).deadTags
+                    == [.deleted(path: "walk")], "two nots: positive again")
+
+            let gathering = try ops.createReading(
+                name: "trails", kind: .gathering, querySpec: try RuleGrammar.encode(.star),
+                lanes: [
+                    .init(name: "walk not hike", rule: .and([.tag(walk.id), .not(.tag(hike.id))])),
+                    .init(name: "never", rule: .and([.not(.tag(walk.id)), .star, .not(.star)])),
+                ])
+            let read = try db.read { try Queries.gatheringLanes($0, readingID: gathering.id) }
+            #expect(read.map(\.canNeverMatch) == [true, false])
+            #expect(read.map(\.deletedTags) == [[.deleted(path: "walk")], []])
+        }
+    }
+
     @Test func aRulesStandingReadsThroughFolds() throws {
         try withOperations { ops, db in
             let walk = try ops.createTag(name: "walk")
@@ -94,8 +134,8 @@ struct LeftoverReadsTests {
             #expect(try standing(.or([.tag(garden.id), .tag(walk.id)]))
                     == .init(canNeverMatch: false, collects: true, deadTags: walkDead))
             #expect(try standing(.not(.tag(walk.id)))
-                    == .init(canNeverMatch: false, collects: false, deadTags: walkDead),
-                    "matches every note; no applying act brings one in (P-1323-D7)")
+                    == .init(canNeverMatch: false, collects: false, deadTags: [], isLeftover: false),
+                    "matches every note; no applying act brings one in (P-1323-D7); a dead tag under a not is no cause")
             #expect(try standing(.tag("hike-copy")) == .init(canNeverMatch: false, collects: true, deadTags: []),
                     "a retired copy is its survivor")
             #expect(try standing(.and([.tag("hike-copy"), .not(.tag(hike.id))]))
@@ -104,6 +144,7 @@ struct LeftoverReadsTests {
             #expect(try standing(.or([.tag(""), .tag("nowhere")]))
                     == .init(canNeverMatch: true, collects: false, deadTags: [.unknown, .unknown]))
             #expect(try db.read { try Queries.ruleStanding($0, querySpec: nil) } == .none)
+            #expect(try standing(.tag(walk.id)).isLeftover && !(try standing(.not(.tag(walk.id))).isLeftover))
             #expect(try db.read { try Queries.ruleStanding($0, querySpec: "{not json") } == .none)
         }
     }

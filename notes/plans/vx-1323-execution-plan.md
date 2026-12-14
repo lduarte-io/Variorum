@@ -659,7 +659,7 @@ Machinery: QUIET absent at start (checked 2026-12-14).
 
 **PROVISIONAL calls of this batch (each built as the most spec-defensible option; the alternative beside it):**
 
-- **P-1323-B4-1 — a leftover's sentence is said only where a dead tag is the cause** (`Queries.RuleStanding.isLeftover`, `LaneHeading.canNeverMatch`: can never match AND names a dead tag). A rule that can never match with no dead tag in it (a contradiction, "starred and not starred") keeps today's words. Or: say "can never match" for any such rule, with words that name no tag.
+- **P-1323-B4-1 — a leftover's sentence is said only where a dead tag is the cause** (as built after the ladder's R2-1: `Queries.RuleStanding.isLeftover` and `LaneHeading.canNeverMatch` are `RuleGrammar.deadTagsAreTheCause` — the rule can never match with its dead tags dead, and could with them free; the dead term `""` a cause; the tags named are `RuleGrammar.causeTagIDs`, a dead tag under an odd number of `not`s never one). A rule that could never match even with its tags alive (a contradiction, "starred and not starred", with a deleted tag beside it or not) draws the ordinary empty and settings words, and at the bind and spawn doors says it will not collect because its rule can never match, naming no tag (design §11 rows 32, 34–36). Or: say "can never match" on the page and in the settings too, with words that name no tag.
 - **P-1323-B4-2 — the dead lane's line on the page draws inside the empty lane's room**, over the air under its heading (one line, truncating), so the page's geometry is the same with or without it; the navigator and List say nothing more than the heading. Or: a line of its own under the heading (the page moves), or the sentence on every lane face.
 - **P-1323-B4-3 — the Mac's empty state draws the sentence and Delete Gathering… on all four faces that draw one** (Outline, List, Read ▸ Pages, the spread); the Index and Read ▸ Scroll draw no empty state, as before. Or: the Outline only.
 - **P-1323-B4-4 — an unnamed lane with a LONGER rule keeps naming itself by its first live tag** (a lane "walk or hike" reads "hike" once walk is deleted); only an unnamed one-tag lane reads "walk (deleted)". Or: the first tag the rule asks for, live or deleted, with the mark.
@@ -768,6 +768,20 @@ No phone pin moved, so the phone product is not rebuilt. The sweep cannot see an
 *Left in the dev store after the walk (the walk's own):* the world above with `vx1323-walk` deleted the old way; `vx1323-bindme` bound; "vx1323-walks" in the Trash or put back. Nothing here is hers.
 
 **What the phone still lacks (for the MOBILE PARITY line).** The phone now names a gathering's deleted term on its shelf row and Book Details ("#walk (deleted)", by leaf) and says why on a gathering's page that can never show a note; its way out is its existing Delete Gathering (Book Details, the shelf row). It still has no rule editor (so no tagging list to read or keep, no stopped-book sentence — it has no Collecting section), no lanes settings (no dead lane's sentence or Remove Lane; a laned gathering's page shows its lanes as section headings, which read the core's "walk (deleted)"), no bind or spawn doors (no promises to correct), and no Arrivals review.
+
+
+**AFTER ROUND 2 AND THE WALK (the implementer, resumed, 2026-12-14; brief `notes/plans/vx-1323/batch-4-fixes-brief.md`).**
+
+*LIVE STATUS:*
+
+| # | Piece | Status |
+|---|---|---|
+| 1 | W-1 — the Outline draws the dead gathering's sentence whole | NOT-STARTED |
+| 2 | W-2 — the page leaves after Delete Gathering… from its own door | NOT-STARTED |
+| 3 | R2-1 — the cause must be the cause (deadTags, isLeftover, the lane twin, the bind and spawn doors' no-cause arm) | DONE (this commit; the app half compiles in piece 6's build, PENDING) — trace: `isLeftover` was `canNeverMatch && !deadTags.isEmpty` and `deadTags` listed every dead id under any polarity, so "walk and not hike" (both deleted) named hike and "not walk and starred and not starred" (walk deleted) was called walk's leftover. Fix: `RuleGrammar.deadTagsAreTheCause` (can never match dead, could free; `""` freed through a stand-in) and `RuleGrammar.causeTagIDs` (positive polarity) behind `Queries.ruleStanding`, `Queries.deadTags` and `LaneHeading.canNeverMatch`; `BindCopy.Promise.of` decides "won't collect" by `canNeverMatch` alone and names tags only when `isLeftover`. Core pins written FIRST and run on the pre-fix tree (the stored `isLeftover` with its old meaning): `LeftoverReadsTests.onlyADeadTagThatIsTheCauseIsNamed` and the moved `not walk` line — RED: "✘ Test run with 3 tests in 1 suite failed after 0.043 seconds with 6 issues." (`:97` the excluded hike listed, `:101` the contradiction a leftover, `:102` its dead tags, `:114`/`:115` the lane twin, `:136` `not walk`'s causes); after the fix the seven touched suites: "✔ Test run with 52 tests in 7 suites passed after 0.200 seconds." Hosted pin `LeftoverFacesTests.aRuleThatCanNeverMatchWithNoDeletedCauseNamesNoTag` (the sheets and both receipts) PENDING, red on the revert product (piece 6). Design §11 rows 32, 34–36 corrected; P-1323-B4-1 corrected to say what is built |
+| 4 | R2-2 (a comment), R2-3 (`tagAllMembers`' `try`) | NOT-STARTED |
+| 5 | R2-5, R2-6 — behaviour-neutral tidies | NOT-STARTED |
+| 6 | Runs, the Mac product, the revert product | NOT-STARTED |
 
 #### BATCH 4 — the architect's dispositions (the orchestrator, 2026-12-14, after its own check of the report)
 

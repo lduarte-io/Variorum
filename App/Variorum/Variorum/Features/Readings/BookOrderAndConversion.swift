@@ -260,14 +260,19 @@ nonisolated enum BindCopy {
     /// so it collects only when it catches up.
     enum Promise: Equatable, Sendable {
         case collects
+        /// It can never match: the deleted tags that are the cause, or none
+        /// (a rule that could never match even with its tags alive names no
+        /// tag — the ladder's R2-1).
         case neverMatches([StoredTagName])
         case onlyAtCatchUp
 
         /// A readable rule's promise; no rule or an unreadable one keeps
-        /// "collects" here (their own arms speak for them).
+        /// "collects" here (their own arms speak for them). "Won't collect" is
+        /// decided by `canNeverMatch` alone; a tag is named only where it is
+        /// the cause (`isLeftover`).
         static func of(_ standing: Queries.RuleStanding, rule: RuleGrammar.ReadResult) -> Promise {
             guard case .rule = rule else { return .collects }
-            if standing.isLeftover { return .neverMatches(standing.deadTags) }
+            if standing.canNeverMatch { return .neverMatches(standing.isLeftover ? standing.deadTags : []) }
             return standing.collects ? .collects : .onlyAtCatchUp
         }
 
@@ -275,11 +280,25 @@ nonisolated enum BindCopy {
         static func heard(_ hearsActs: Bool) -> Promise { hearsActs ? .collects : .onlyAtCatchUp }
     }
 
-    /// The bound book that can never match again (VX-1295): it keeps what it
-    /// binds and says why nothing more will join.
+    /// The bound book that can never match (VX-1295): it keeps what it binds
+    /// and says why nothing more will join — the deleted tags where they are
+    /// the cause, else only that its rule can never match.
     static func neverCollects(_ dead: [StoredTagName]) -> String {
         "It stays the same book on your Bookcase \u{2014} same name, same star \u{2014} but it "
-            + "won\u{2019}t collect: \(TagNameWords.why(dead)), so its rule can never match again."
+            + "won\u{2019}t collect: " + neverWhy(dead) + "."
+    }
+
+    /// Why a rule will not collect: "a tag its rule needs, #walk, was
+    /// deleted, so its rule can never match again", or, with no deleted tag
+    /// as the cause, "its rule can never match".
+    static func neverWhy(_ dead: [StoredTagName]) -> String {
+        dead.isEmpty ? "its rule can never match"
+            : "\(TagNameWords.why(dead)), so its rule can never match again"
+    }
+
+    /// A receipt's last words for a rule that can never match (no tag named).
+    static func neverReceipt(_ dead: [StoredTagName]) -> String {
+        dead.isEmpty ? "its rule can never match." : "its rule can never match again."
     }
 
     /// The promise of a reading as it stands now (one read off the main
@@ -360,7 +379,7 @@ nonisolated enum BindCopy {
         let aside = limb.isEmpty ? "" : " (" + limb.joined(separator: "; ") + ")"
         let tail = switch promise ?? .heard(hearsActs) {
         case .collects: "It keeps collecting."
-        case .neverMatches: "It won\u{2019}t collect: its rule can never match again."
+        case .neverMatches(let dead): "It won\u{2019}t collect: " + neverReceipt(dead)
         case .onlyAtCatchUp: "It collects only when it catches up."
         }
         return "\u{201C}\(name)\u{201D} is a book now \u{2014} \(notes) bound in, in the order "
@@ -424,8 +443,9 @@ nonisolated enum BindCopy {
                     + "new matches keep joining. The gathering stays as it is."
             case .neverMatches(let dead):
                 return "A new book with the same rule. It starts empty and won\u{2019}t collect: "
-                    + "\(TagNameWords.why(dead)), so the rule can never match again. The gathering "
-                    + "stays as it is."
+                    + (dead.isEmpty ? "its rule can never match"
+                       : "\(TagNameWords.why(dead)), so the rule can never match again")
+                    + ". The gathering stays as it is."
             case .onlyAtCatchUp:
                 return "A new book with the same rule: the notes it matches now join it. No "
                     + "tagging or starring brings a note in by its rule, so later matches join "
@@ -475,9 +495,8 @@ nonisolated enum BindCopy {
             switch promise ?? .heard(RuleGrammar.hearsApplyingActs(term)) {
             case .collects:
                 return "Made \u{201C}\(name)\u{201D} \u{2014} \(notes) joined, and it keeps collecting."
-            case .neverMatches:
-                return "Made \u{201C}\(name)\u{201D} \u{2014} it won\u{2019}t collect: its rule can "
-                    + "never match again."
+            case .neverMatches(let dead):
+                return "Made \u{201C}\(name)\u{201D} \u{2014} it won\u{2019}t collect: " + neverReceipt(dead)
             case .onlyAtCatchUp:
                 return "Made \u{201C}\(name)\u{201D} \u{2014} \(notes) joined; it collects "
                     + "only when it catches up (no tagging or starring brings a note in by its rule)."

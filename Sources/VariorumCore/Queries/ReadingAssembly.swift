@@ -548,10 +548,11 @@ extension Queries {
         public let index: Int
         public let name: String
         public let lane: GatheringLanes.Lane
-        /// The lane's rule can never match again AND a tag it names is dead —
-        /// a deleted tag's leftover (`RuleGrammar.canNeverMatch`, a term dead
-        /// where its fold class does not resolve live: the delete plan's own
-        /// reading; `Queries.RuleStanding.isLeftover`'s rule).
+        /// The lane's rule can never match with its dead tags dead, and could
+        /// with them free — a deleted tag's leftover
+        /// (`RuleGrammar.deadTagsAreTheCause`, a term dead where its fold class
+        /// does not resolve live: the delete plan's own reading;
+        /// `Queries.RuleStanding.isLeftover`'s rule).
         public let canNeverMatch: Bool
         /// The deleted tags its rule names, rule order, each once — the
         /// name each had (`.deleted`), or `.unknown` where no row names it.
@@ -614,32 +615,19 @@ extension Queries {
                     },
                     marksDeleted: marking)
             }
-            let dead = deadTags(in: lane.rule, names: names)
             return LaneHeading(
                 index: index, name: named(marking: true), lane: lane,
-                canNeverMatch: !dead.isEmpty && RuleGrammar.canNeverMatch(lane.rule, isDead: isDead),
-                deletedTags: dead, chapterName: named(marking: false))
+                canNeverMatch: RuleGrammar.deadTagsAreTheCause(lane.rule, isDead: isDead),
+                deletedTags: deadTags(in: lane.rule, names: names), chapterName: named(marking: false))
         }
     }
 
-    /// **The dead tags a rule names**, rule order, each once: the name each
-    /// had (`.deleted`), or `.unknown` (no row names it, or the dead term).
-    /// `names` is the stored-name read over the rule's tags.
+    /// **The dead tags that can be a rule's cause** (`RuleGrammar.causeTagIDs`
+    /// — a dead tag under an odd number of `not`s never is), rule order, each
+    /// once: the name each had (`.deleted`), or `.unknown` (no row names it,
+    /// or the dead term). `names` is the stored-name read over the rule's tags.
     public static func deadTags(in term: RuleTerm, names: [String: StoredTagName]) -> [StoredTagName] {
-        var seen: Set<String> = []
-        var dead: [StoredTagName] = []
-        func walk(_ term: RuleTerm) {
-            switch term {
-            case .and(let terms), .or(let terms): terms.forEach(walk)
-            case .not(let inner): walk(inner)
-            case .tag(let id):
-                guard names[id]?.livePath == nil, seen.insert(id).inserted else { return }
-                dead.append(names[id] ?? .unknown)
-            case .star, .legacyProfile, .legacyEntryDateFrom, .legacyEntryDateTo: break
-            }
-        }
-        walk(term)
-        return dead
+        RuleGrammar.causeTagIDs(of: term, isDead: { names[$0]?.livePath == nil }).map { names[$0] ?? .unknown }
     }
 
     /// A tag path's leaf — what a tag is called (`tag.name`, the path's last

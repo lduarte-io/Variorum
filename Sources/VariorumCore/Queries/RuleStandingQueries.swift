@@ -11,19 +11,23 @@ extension Queries {
         /// An applying act can still bring a note in by it
         /// (`RuleGrammar.collects`).
         public let collects: Bool
-        /// The dead tags it names, rule order, each once (`deadTags(in:names:)`).
+        /// The dead tags that can be its cause, rule order, each once
+        /// (`deadTags(in:names:)`).
         public let deadTags: [StoredTagName]
 
-        public init(canNeverMatch: Bool, collects: Bool, deadTags: [StoredTagName]) {
+        /// **A leftover of a deleted tag**: it can never match with its dead
+        /// tags dead, and could with them free (`RuleGrammar.deadTagsAreTheCause`)
+        /// — the faces say why only then; a contradiction is not one.
+        public let isLeftover: Bool
+
+        /// `isLeftover` nil reads as "can never match and names a cause" (a
+        /// standing built by hand); `ruleStanding` always decides it.
+        public init(canNeverMatch: Bool, collects: Bool, deadTags: [StoredTagName], isLeftover: Bool? = nil) {
             self.canNeverMatch = canNeverMatch
             self.collects = collects
             self.deadTags = deadTags
+            self.isLeftover = isLeftover ?? (canNeverMatch && !deadTags.isEmpty)
         }
-
-        /// **A leftover of a deleted tag**: it can never match again, and a tag
-        /// it names is dead — the cause the faces say (a contradiction with no
-        /// dead tag is not one).
-        public var isLeftover: Bool { canNeverMatch && !deadTags.isEmpty }
 
         /// No rule, or one this version cannot read: nothing to say of it.
         public static let none = RuleStanding(canNeverMatch: false, collects: false, deadTags: [])
@@ -42,7 +46,8 @@ extension Queries {
         return RuleStanding(
             canNeverMatch: RuleGrammar.canNeverMatch(read, isDead: isDead),
             collects: RuleGrammar.collects(read, isDead: isDead),
-            deadTags: deadTags(in: term, names: try storedTagNames(db, ids: ids)))
+            deadTags: deadTags(in: term, names: try storedTagNames(db, ids: ids)),
+            isLeftover: RuleGrammar.deadTagsAreTheCause(read, isDead: isDead))
     }
 
     /// A stored `query_spec`'s standing: a readable rule's, else `.none`.
