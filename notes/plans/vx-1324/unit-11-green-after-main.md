@@ -1,6 +1,6 @@
 # VX-1324 UNIT 11 — the green PR after main: the merged tree read, rebuilt from scratch, its legs again, and a trial against the one open feature branch (PR #83; A-1324-38, A-1324-40)
 
-**NOT DONE (first line, kept current):** at READY — PIECE 1 is done whole (predicted reds: none, on this tree and on the combined tree; the counts; all five pin scripts as predicted); PIECE 2's build SUCCEEDED and is read; the WINDOW PLAN is written below; **no leg has run** (PIECE 3 waits for a relayed GO), so nothing here is yet shown by a hosted run.
+**NOT DONE (first line, kept current):** every piece of the brief is done and shown; the three legs ran green exactly as predicted (THE WINDOW, READ). Not done by this unit, and not its own: the whole-Mac gate (the orchestrator's and the stage coordinator's), the PR's description corrected from these figures, and the combined tree with the feature branch run as a whole (read here, never run). The products `DerivedData/vx1324-green` are kept until the orchestrator's word.
 
 The brief is `notes/plans/vx-1324-test-harness-part-three.md`, UNIT 11 BRIEF; A-1324-36, -38 and -40 govern it; the ENVIRONMENT TRAPS bind, read with this worktree's path (`~/dev/variorum-vx-1324-green`, branch `vx-1324-what-ran-green`). Evidence classes on every claim: **MEASURED** (a named run or command's output) · **TRACED** (code or history read by me) · **READING** (not yet shown) · **PENDING** (a window or a build owes it).
 
@@ -19,7 +19,7 @@ The brief is `notes/plans/vx-1324-test-harness-part-three.md`, UNIT 11 BRIEF; A-
 | 1.6 | The trial against `origin/vx-1170-takes-compare-follow-ups` | DONE — merges clean, no file changed by both, predicted reds none (re-read at the tip `244641769`: the same) |
 | 1.7 | The fence | DONE — no edit proposed, so nothing to fence; no edit ruled (the orchestrator, after PLANNED-FIRST) |
 | 2 | The build (from scratch, `DerivedData/vx1324-green`) | DONE — "** TEST BUILD SUCCEEDED **" at `f34f23cfb`, 12:08:07 → 12:11:48; 0 errors; no warning on a line this PR changed (THE BUILD, READ) |
-| 3 | The window (L1, M, L2) | READY — the WINDOW PLAN below, written before anything runs; runs only on a relayed GO |
+| 3 | The window (L1, M, L2) | DONE — claim 12:17:44 → released 12:23:49; L1 44 of 44 with 1 known issue, M 99 of 99 with 1 known issue, L2 114 of 114; the coverage line as predicted; both guards silent but for their pins; the Debug domain and the reminder suite 0 / 0 / 0 at every export (THE WINDOW, READ) |
 
 ## THE ANSWER FIRST (steps 2, 3 and 6)
 
@@ -144,3 +144,32 @@ For every leg: the command's exit 0 by itself, VERDICT GREEN, "mode: targeted" i
 **(5) Minutes, honestly:** L1 about 1, M about 2.5, L2 about 2.5 (unit 9's same legs: 38 s, 127 s, 142 s wall), the four exports and the reads about 2, the checks at the GO and the end about 2 — **about 10; asking 15.** Not timing legs: no QUIET machine needed. The three legs run in one claim unless the GO asks for a seam.
 
 **(6) A rule of the window:** an unpredicted red ends the window after that leg's read: no further leg starts, the last export is taken, the stage is released, and the red comes back traced before anything else.
+
+## THE WINDOW, READ (MEASURED; claim `vx-1324` 12:17:44 → released 12:23:49 on 2026-12-14, the stage coordinator's GO relayed by the orchestrator; normal host, not timed; products `DerivedData/vx1324-green` at `f34f23cfb`'s code, the tree `e97c31a67` — notes only since, clean)
+
+**The claim:** the orchestrator's exact line, from the worktree — "STAGE RELEASED (was 'coord-for-vx-1324')", then "STAGE CLAIMED by 'vx-1324' for 15 min — release when done: Tools/stage release --who vx-1324". **At the GO (12:17:49):** the QUIET flag absent; zero Variorum instances by both strict forms; no Problem Reporter; no booted simulator; the tree clean at `e97c31a67`, its code equal to `f34f23cfb`'s; no other `xcodebuild`; no seam file (`~/.variorum/dec11-seam`); a crash marker touched; load 7.98. **The seam file was read after L1 and after M:** absent each time, so the three legs ran in the one claim. Each leg ran through `Tools/hosted-run --targeted` with no `--claim`, started in its own session by the small runner kept as `probes/u11-leg.zsh.txt`.
+
+| Leg | Start → end (the driver's meta) | The run's own line | Executed / expected · skipped · suites named / started | Known issue · guard sentences · restarts · new crash reports · Problem Reporter · instances |
+|---|---|---|---|---|
+| L1 (5 types) | 12:18:03 → 12:18:41 | "━ Test run with 44 tests in 5 suites passed after 29.266 seconds with 1 known issue." | 44 of 44 (passed 43, failed 0, expected failures 1) · 0 · 5 / 5 | `KeptDefaultsTests.theGuardRecordsAnIssueOutsideTheTrait()`, "recorded a known issue at KeptDefaultsTests.swift:116:36" · "outside `.keptDefaults(suite:)` for it" 1 (the pin's own), "outside `.keptIdleSweepMarks`" 0 · 0 · 0 · none · none at both ends. xcodebuild's own 33.7 s; exit 0 by itself; VERDICT GREEN; load 6.29 → 4.16 |
+| M (15 types) | 12:19:00 → 12:21:06 | "━ Test run with 99 tests in 15 suites passed after 119.568 seconds with 1 known issue." | 99 of 99 (98, 0, 1) · 0 · 15 / 15 | `KeptIdleSweepMarksTests.theGuardRecordsAnIssueOutsideTheTrait()`, "recorded a known issue at KeptIdleSweepMarksTests.swift:106:42" · marks 1 (the pin's own), kept-defaults 0 · 0 · 0 · none · none. xcodebuild 121.2 s; exit 0 by itself; GREEN; load 3.61 → 1.61 |
+| L2 (30 types) | 12:21:23 → 12:23:41 | "✔ Test run with 114 tests in 30 suites passed after 132.475 seconds." | 114 of 114 (114, 0, 0) · 0 · 30 / 30 | none · kept-defaults 0, marks 0 · 0 · 0 · none · none. xcodebuild 134.1 s; exit 0 by itself; GREEN; load 1.58 → 1.59 |
+
+No hang after a verdict (the driver stopped nothing); "mode: targeted" in every meta and result. Each leg's console log, result bundle, `meta.txt` and `result.txt` are in the ignored `App/Variorum/DerivedData/vx1324-green-window3/{L1,M,L2}/`.
+
+**The coverage scan's own line (L1):** "left-windows coverage: 907 files, 334 make a window, 403 helpers, opt-outs none" — exactly as predicted from the port.
+
+**The Debug domain (`defaults export io.lduarte.Variorum.debug` into `~/.variorum/vx1324-u11-E0…E3.plist`, compared by `probes/u9-defaults-diff.py.txt`):** E0 (12:17:57) 1,408 keys — the three widths absent, `readModeOutlineShown` true, `IdleCommitSweepMark.Variorum` `2026-12-14T15:59:58.263Z`, `IdleCommitSweepMark.Variorum-dev` `2026-12-14T16:46:02.144Z`. **E0 → E1 (across L1): added 0, removed 0, changed 0. E1 → E2 (across M): 0 / 0 / 0. E2 → E3 (across L2): 0 / 0 / 0. E0 → E3: 0 / 0 / 0.**
+
+**The reminder test suite** (its plist in the Debug container's `Preferences`, copied at each export and read with `plistlib`): **10,745 keys at E0, E1, E2 and E3.** Its file was written during M (12:20:51) and at L2's end (12:23:41), and the copy re-read at 12:24:18 (the file's time still 12:23:41, so no later write) equals E0's key for key: added 0, removed 0, changed 0.
+
+**At the release (12:23:49, at once after E3 and the instance check):** "STAGE RELEASED (was 'vx-1324')". Then: zero instances by both forms; no Problem Reporter; 0 crash reports newer than the window's marker; no booted simulator; load 1.51.
+
+**Against the predictions:** every leg's line, executed count, skipped count, suite count, known issue, guard count, coverage line and export as predicted; nothing off its prediction.
+
+## WHAT I DID NOT VERIFY
+
+- **A whole Mac run of this tree**, or of the combined tree with the feature branch: neither ran. The 7,165 tests and the two extra known issues are counted by reading, tied to the tag-delete gate's printed 7,150; the combined tree's "no reds" is a reading of this PR's guards and scan over that branch's files, not of that branch's own tests.
+- **That no test outside the three legs reaches a guard** — by trace and grep (STEP 2), not by a hosted run; the whole-Mac gate is where a missed road would show, by name.
+- **The Swift scan on the combined tree** — read by the validated port only; the Swift scan ran on this tree (L1) and printed the port's line.
+- **`first-run-walk.sh`** — not run in any form.
