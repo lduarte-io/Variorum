@@ -67,13 +67,32 @@ struct DeadGatheringFacesTests {
 
     // MARK: - The Outline draws the sentence whole
 
+    /// What the oracle settled on for one mount: the line on screen, or nil,
+    /// and every line that stood under the key at the end.
+    private struct OutlineReading {
+        var line: BookEmptyStateProbe.Drawn?
+        var held: [BookEmptyStateProbe.Drawn]
+
+        /// What the oracle held, for a failing `#require`: how many lines
+        /// stood under the key, and each one's words' length, size and whole
+        /// height.
+        var heldWords: String {
+            "the oracle held \(held.count) line(s) under the key" + held.map {
+                "; \($0.words.count) characters drawn \($0.shown.width) × \($0.shown.height), whole \($0.whole)"
+            }.joined()
+        }
+    }
+
     /// The Outline's empty-state line for `reading`, mounted in `theme` in a
-    /// window `width` points wide, once it reads `expected` and holds still
-    /// for ten turns.
+    /// window `width` points wide: the ONE line standing under the key that
+    /// reads `expected` with its whole height, once it holds still for ten
+    /// turns. While two lines stand the reading waits (a hand-over midway:
+    /// the leaving line is laid out once more with the new words before it
+    /// leaves); two still standing at the end is refused, never picked from.
     private func drawnOutlineLine(
         _ session: AppSession, _ reading: Reading, _ theme: ThemeStore, voice: ThemeVoice, expected: String,
         width: CGFloat = 1100
-    ) async -> BookEmptyStateProbe.Drawn? {
+    ) async -> OutlineReading {
         let model = BookViewModel(session: session, readingID: reading.id)
         let structure = BookStructureModel(session: session, readingID: reading.id)
         structure.mode = .outline
@@ -96,9 +115,10 @@ struct DeadGatheringFacesTests {
             window.close()
         }
         let key = BookEmptyStateProbe.key(reading.id, face: "outline")
-        // A record an earlier mount of this book left is not this mount's.
-        BookEmptyStateProbe.drawn[key] = nil
+        // A line of an earlier mount of this book is not this mount's.
+        BookEmptyStateProbe.forget(key)
         var drawn: BookEmptyStateProbe.Drawn?
+        var held: [BookEmptyStateProbe.Drawn] = []
         var still = 0
         for _ in 0..<250 {
             hosting.layoutSubtreeIfNeeded()
@@ -108,8 +128,10 @@ struct DeadGatheringFacesTests {
             await Task.yield()
             try? await Task.sleep(for: .milliseconds(20))
             if structure.mode != .outline { structure.mode = .outline }
-            let now = BookEmptyStateProbe.drawn[key]
-            guard theme.settings.voice == voice, let now, now.words == expected, now.whole > 0 else {
+            held = BookEmptyStateProbe.lines(key)
+            guard theme.settings.voice == voice, held.count == 1, let now = held.first,
+                  now.words == expected, now.whole > 0
+            else {
                 still = 0
                 continue
             }
@@ -117,7 +139,7 @@ struct DeadGatheringFacesTests {
             drawn = now
             if still >= 10 { break }
         }
-        return drawn
+        return OutlineReading(line: held.count == 1 && held.first == drawn ? drawn : nil, held: held)
     }
 
     @Test(arguments: [ThemeVoice.study, .terminal])
@@ -126,8 +148,9 @@ struct DeadGatheringFacesTests {
         try await withDeadGathering(voice: voice) { session, _, gathering, theme in
             let expected = "This gathering can never show a note: tags its rule needs, #alpha-walk, #beta-walk "
                 + "and 2 more, were deleted."
-            let drawn = await drawnOutlineLine(session, gathering, theme, voice: voice, expected: expected)
-            let line = try #require(drawn, "(\(voice)) the Outline drew the dead gathering's sentence")
+            let reading = await drawnOutlineLine(session, gathering, theme, voice: voice, expected: expected)
+            let line = try #require(
+                reading.line, "(\(voice)) the Outline drew the dead gathering's sentence — \(reading.heldWords)")
             #expect(line.shown.height >= line.whole - 0.5,
                     "(\(voice)) the sentence is drawn whole, not cut off: drawn \(line.shown), whole \(line.whole)")
             #expect(line.shown.width > 300, "(\(voice)) it is given the page's width, not the controls row's: \(line.shown)")
@@ -173,14 +196,14 @@ struct DeadGatheringFacesTests {
                 + "#projects/novel/chapter-drafts, #projects/novel/revision-notes and 2 more, were deleted."
             let narrowest: CGFloat = 240
             var width: CGFloat = 760
-            var drawn: BookEmptyStateProbe.Drawn?
+            var reading = OutlineReading(line: nil, held: [])
             for _ in 0..<5 {
-                drawn = await drawnOutlineLine(
+                reading = await drawnOutlineLine(
                     session, gathering, theme, voice: voice, expected: expected, width: width)
-                guard let shown = drawn?.shown, shown.width > narrowest else { break }
+                guard let shown = reading.line?.shown, shown.width > narrowest else { break }
                 width -= shown.width - narrowest + 4
             }
-            let line = try #require(drawn, "(\(voice)) the Outline drew the sentence")
+            let line = try #require(reading.line, "(\(voice)) the Outline drew the sentence — \(reading.heldWords)")
             try #require(line.shown.width <= narrowest,
                          "(\(voice)) premise: laid out at the narrowest usable page, \(line.shown) at a \(width)-point window")
             // `whole` above four lines (64 points) is what makes the old limit
@@ -219,9 +242,10 @@ struct DeadGatheringFacesTests {
             let theme = ThemeStore(session: session)
             let observing = Task { await theme.start() }
             defer { observing.cancel() }
-            let drawn = await drawnOutlineLine(
+            let reading = await drawnOutlineLine(
                 session, gathering, theme, voice: voice, expected: BookEmptyStateCopy.archivedGathering)
-            let line = try #require(drawn, "(\(voice)) the Outline drew the archived gathering's sentence")
+            let line = try #require(
+                reading.line, "(\(voice)) the Outline drew the archived gathering's sentence — \(reading.heldWords)")
             #expect(line.shown.height >= line.whole - 0.5,
                     "(\(voice)) the sentence is drawn whole, not cut off: drawn \(line.shown), whole \(line.whole)")
         }
@@ -238,7 +262,7 @@ struct DeadGatheringFacesTests {
     @Test func aLineLeavingKeepsTheRecordAnotherLineWrote() {
         #if DEBUG
         let key = BookEmptyStateProbe.key("oracle-\(UUID().uuidString)", face: "outline")
-        defer { BookEmptyStateProbe.drawn[key] = nil }
+        defer { BookEmptyStateProbe.forget(key) }
         let overlay = UUID()
         let inFlow = UUID()
         BookEmptyStateProbe.record(
@@ -247,17 +271,18 @@ struct DeadGatheringFacesTests {
 
         BookEmptyStateProbe.record(
             key, owner: inFlow, words: "the in-flow sentence", shown: CGSize(width: 525, height: 16))
-        #expect(BookEmptyStateProbe.drawn[key]?.whole == 0,
+        #expect(BookEmptyStateProbe.lines(key).last
+                    == .init(words: "the in-flow sentence", shown: CGSize(width: 525, height: 16), whole: 0),
                 "the new line's record starts fresh: the other line's whole is not in it")
         BookEmptyStateProbe.record(key, owner: inFlow, whole: 16)
 
         BookEmptyStateProbe.release(key, owner: overlay)
-        #expect(BookEmptyStateProbe.drawn[key]
-                    == .init(words: "the in-flow sentence", shown: CGSize(width: 525, height: 16), whole: 16),
+        #expect(BookEmptyStateProbe.lines(key)
+                    == [.init(words: "the in-flow sentence", shown: CGSize(width: 525, height: 16), whole: 16)],
                 "the overlay's line leaving keeps the in-flow line's record")
 
         BookEmptyStateProbe.release(key, owner: inFlow)
-        #expect(BookEmptyStateProbe.drawn[key] == nil, "the drawn line leaving clears its own record")
+        #expect(BookEmptyStateProbe.lines(key).isEmpty, "the drawn line leaving clears its own record")
         #endif
     }
 
