@@ -725,6 +725,23 @@ The payload halves already routed (E2, E3): Write's editor accepts any plain-tex
 | I5 (unplacing: a placed card back to the bank) | NO card image anywhere during the hold — the drag carries nothing visible, no target lights; the drop still unplaces. | **The drag draws nothing** — the Canvas ticket (Debug-only surface, Low). |
 | I2, I6, I7 (the scrap re-group, the bank toggle, the four seams) | Act and restore as their rows say; no false light read from the stills. | GOOD. |
 
+### THE FINAL WALK, WINDOW 1 — READ (2026-12-14 ~07:30; the walk 23:01–23:23 on `vx1232-b4f`; the driver's report `batch-4-look-d.md`; stills `vx1232-b4f-screens/`)
+
+**The first post-fold open:** CLEAN — the Bookcase in 2.68 s (the window within ~0.7 s), no lock, no message (`D-launch-first-w0.png`). The one-way migration passed silently.
+
+| Rows | What the stills show | Verdict |
+|---|---|---|
+| RW1 (page, note rows) | Own row and next-row holds: NOTHING lights; another chapter's card: the line at the real slot, the drop lands there and drags back. | **Fix 1 live.** |
+| RW2/RW2b/RW3 (chapter drags) | A chapter over cards lights its boundary; its own boundary stays dark; the end line shows at the last boundary (RW2b). | **Fixes 2–3 live.** |
+| RW4 (the page's end zone) | The overlay line (no sibling row); a note dropped there unfiles AT the lit place and the zone lights honestly when the unfiled note hovers again. | **Fixes 4–5a/5b live** (P-1232-B4-2's face as ruled). |
+| RW5 (the navigator + the depth series) | The four rows as the page's; holds at 5/30/45/≈150 pt ALL light (the dead band closed) and both drops at 15 pt and deep landed walk chapter last, put back. | **The dead band closed live** (P-1232-B4-1 acting as ruled). |
+| RW10/RW10n (stamp order, a look + one drop) | Another chapter's card lights the CHAPTER WHOLE (heading line + cards' outline); the note's own chapter lights NOTHING (the refused re-place dark, R-B4P2-1); the drop on garden 1 spoke the exact refusal sentence; the harbour drop filed and was put back; "Back to manual order" restored. | **The A-1232-18 stamp branch live.** |
+| RW6 (the Book Panel D1–D5) | The seats and no-ops as ruled (D2 under the name; D3 dark; D5 boundary). | **Fix 6 live.** |
+| RW9 (Terminal) | The same faces in the voice's accent. One seen: the page auto-scrolled ~17 pt under a hold near its foot — H5's edge-scroll class, to HER BUNDLE's question. | No Terminal divergence. |
+| Leg G (Wings' surfaces, write-down) | G1: an Open-list row drag moved NOTHING in two takes (nothing lit, nothing moved); G4: a Library row over sidebar/Library rows lit nothing and minted nothing on a gutter release (the VX-1336/1337 classes stand as ticketed); G2: the seam fine. | G1 joins VX-1337's class — a note on its ticket (the Open list's reorder either is not a drag or is dead; left to Wings' ticket, synthetic-drag doubt said). |
+
+Machinery kept: "dragloop frames 1" at the 0.02-s read after five gutter releases, all following acts clean (the walk kit's known read-timing fact).
+
 ### THE LOOKS FOR BATCHES 3 AND 4 — the drivers' brief (A-1232-9; one fresh session per assignment, because a look of half an hour fills a driver's context)
 
 **You drive and record; you judge nothing.** Required reading for every driver: CLAUDE.md and its loaded canon · this plan: ENVIRONMENT TRAPS, THE LOOK (every rule binds), "BATCH 2 — THE LOOK, READ" (what a capture must be able to show; and the traced fact that an automated press with no pointer movement over the source begins no drag — EVERY drag gesture starts with a hover move: off the source and back onto its centre in a few steps over about 0.4 s) and this brief · the walk rows of your assignment, in the record it names · `notes/plans/vx-1232/batch-2-look.md` (the previous driver's report: the recorder line, the helpers, the guarded drag script, the ⌘K voice switch, the quit by pid that worked on this Mac) · `Tools/WalkKit/README.md` (the sections THE LOOK names). You change no tracked file except your own report; you build nothing; you run no test.
