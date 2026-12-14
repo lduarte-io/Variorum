@@ -136,7 +136,13 @@ extension Queries {
     ///   back with it; the exact-stamp machinery is the discriminator, and
     ///   listing them separately would offer a Put back that means nothing;
     /// · a stranded original whose note is itself in the Trash — it rides the
-    ///   note's ONE row (her round-8b letter, "never double-listed").
+    ///   note's ONE row (her round-8b letter, "never double-listed");
+    /// · a block a STRUCTURAL UNDO took back untouched — the inverse
+    ///   tombstones it while it is placed and records no note for it
+    ///   (`revertStructural`), so it remembers no home and its placement died
+    ///   on its own stamp: it vanishes with the undo (OperationContracts,
+    ///   "Structural undo and redo"), and a Put back could set it nowhere.
+    ///   Every delete road stamps a home, so this shape is the undo's alone.
     ///
     /// Cost: the four listings are reads bounded IN SQL by `limit` (13j
     /// ladder B, B4 — the A6 limit-into-SQL discipline: each arm carries
@@ -302,6 +308,9 @@ extension Queries {
                         WHERE cb.block_id = b.id
                           AND cb.deleted_at = b.deleted_at
                           AND cc.deleted_at = b.deleted_at)
+                      AND NOT (b.last_container_id IS NULL AND EXISTS (
+                        SELECT 1 FROM container_block ub
+                        WHERE ub.block_id = b.id AND ub.deleted_at = b.deleted_at))
                       AND NOT EXISTS (SELECT 1 FROM purge_intent pi
                         WHERE pi.table_name = 'block' AND pi.row_id = b.id
                           AND (pi.deleted_at IS NULL OR pi.deleted_at >= b.deleted_at))
