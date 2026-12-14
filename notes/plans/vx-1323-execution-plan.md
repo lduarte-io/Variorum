@@ -207,6 +207,11 @@ Machinery: builds were CLOSED (QUIET) at spawn; reading and tracing ran under it
 
 **Self-assessment against the design.** D-1 as written: the fold, the exact residue search, the bound of twelve counted on the residue, sound in the stated direction; the oracle states SQL's three-valued letter independently and agrees on 6,000 random rules, so the two-valued search is exact there, not only sound. D-2 as written, plus P-1323-B1-1; the Trash arm is the Trash listing's own text, and the suite checks it row by row against `isTrashRow(book:)`. D-6 as written: both halves, the act's re-check inside its write (read once over the confirmed tags' wings, so the write's cost is the wing's readings once, not per candidate), the region grown and pinned both ways; `Queries.tagSubtreeIsWorn` is untouched, so the AI door's `tag_unused_in_reach` answers as before. VX-1295's confirm pin red on old. Piece 4 retired whole, its vocabulary grepped out, and the two sentences that said only "nothing wears it" corrected (design §11). Risk worth a reviewer's eye: the observation's fixed `now` (noted above) and the two `RuleTerm?` `#expect` spellings.
 
+**PROVISIONAL calls (each built as the most spec-defensible option):**
+
+- **P-1323-B2-1 — a gathering that goes is planned WHOLE.** Its tagging list and stored group-by stay on its row with its lanes value, so Put back returns it exactly as it was (D-3 says this of the lanes; "returns it whole" is the reason, and it holds the same for the other two places). The alternative: also remove its tagging-list entry and clear its group-by before it goes.
+- **P-1323-B2-3 — a stopping book's other places are planned by their own rows.** Its rule is only named (D-3's row 5), but its tagging-list entry for the tag is removed and its group-by cleared (rows 3 and 4): the table is per place, and only a gathering that goes keeps its places (B2-1). The alternative: a stopping book is left whole, its dead entry a leftover that reads "(deleted tag)".
+
 **Red-on-old, each announced here before it runs (behavioural reverts, the API kept; restored with `git restore`, verified by `git diff`):**
 
 - **R-1 (VX-1295's confirm pin, `RuleCanNeverMatchTests.aRuleThatCannotCollectNeverPromisesTo`):** `RuleGrammar.collects`' body becomes `hearsApplyingActs(term)` — the predicate the doors read before it. Expected red: the dead-only rule and `garden and walk` with walk dead (and the never-matching starred rule). Result: RED as expected, 22:32 — `aRuleThatCannotCollectNeverPromisesTo` failed at lines 265 (`collects(.tag("walk"))`), 266 (`garden and walk`) and 273 (`star and not star`), line 267 (`walk or star`) green; the oracle's `collects` comparison failed on all four seeds. Restored by `git restore`; `git diff` on the file empty.
@@ -247,7 +252,7 @@ Machinery: builds were CLOSED (QUIET) at spawn; reading and tracing ran under it
 |---|---|---|
 | 0a | A-1323-1: `tagReferences` reads `lanes` on a gathering only; `TagReferencesTests` + `UnusedTagsNamedTests` gain the bound book's case; the `TagReference.lanes` comment corrected | DONE (`7c89168c5`) — R-0a red on old; the three suites green |
 | 0b | A-1323-2: `RuleGrammar.collects` = some HEARD term (a live named tag, or the star) read as TRUE leaves the rule satisfiable, `canNeverMatch`'s fold and search per heard term, past the bound true; the five pins; the oracle's `collects` half restated by an independent truth table | DONE (`4ddc53876`) — `RuleCanNeverMatchTests` 9 tests green ("✔ Test run with 9 tests in 1 suite passed after 0.053 seconds."); R-0b red on old |
-| 1 | The plan read (D-3): `Queries.tagDeletionPlan` + `Queries.TagDeletionPlan`, beside `TagReferenceQueries.swift` | NOT-STARTED — settled shape below |
+| 1 | The plan read (D-3): `Queries.tagDeletionPlan` + `Queries.TagDeletionPlan`, `Queries/TagDeletionPlanQueries.swift` | DONE (this commit) — `TagDeletionPlanTests` 17 tests green ("✔ Test run with 17 tests in 1 suite passed after 0.186 seconds."); a new read, red on old by construction |
 | 2 | The act (D-4): `deleteTag(_:removing:)`, `@discardableResult` | NOT-STARTED |
 | 3 | The undo and the redo (D-5) with the fold's two cautions | NOT-STARTED |
 | 4 | The soak (P-7) | NOT-STARTED |
@@ -259,6 +264,11 @@ Machinery: builds were CLOSED (QUIET) at spawn; reading and tracing ran under it
 - `Queries.tagDeletionPlan(db, tagID:, now:)` reads `tagReferences` over the live subtree, with "dead" = already dead (the fold class not live) or a live root inside the subtree; Trash rows plan nothing; a gathering that goes plans nothing else on itself.
 - `deleteTag(_ id:, removing confirmed: Queries.TagDeletionPlan = .empty)` — with an empty confirm the plan is not even read: today's write, byte for byte, the same one clock read. Otherwise, in the one transaction on the one stamp: the plan read again, the intersection, the parts written, then `tombstoneTagSubtree` unchanged. Returns `Operations.TagDeletion` (the tag ids and the plan entries it acted on).
 - The undo entry keeps its label and its machinery: `revertTagDeletion(_ pass:)` keeps its signature and answer (the fold suites call it); a new full inverse runs it and the parts in one write; the redo runs the act's body over the revived tags with the revived parts as the confirm.
+
+**PROVISIONAL calls (each built as the most spec-defensible option):**
+
+- **P-1323-B2-1 — a gathering that goes is planned WHOLE.** Its tagging list and stored group-by stay on its row with its lanes value, so Put back returns it exactly as it was (D-3 says this of the lanes; "returns it whole" is the reason, and it holds the same for the other two places). The alternative: also remove its tagging-list entry and clear its group-by before it goes.
+- **P-1323-B2-3 — a stopping book's other places are planned by their own rows.** Its rule is only named (D-3's row 5), but its tagging-list entry for the tag is removed and its group-by cleared (rows 3 and 4): the table is per place, and only a gathering that goes keeps its places (B2-1). The alternative: a stopping book is left whole, its dead entry a leftover that reads "(deleted tag)".
 
 **Red-on-old, each announced here before it runs (behavioural reverts, the API kept; restored with `git restore --staged --worktree`, verified by `git diff`):**
 
