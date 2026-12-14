@@ -1,4 +1,4 @@
-NOT DONE — unit 8b, the alarm (VX-1363; A-1324-37): the cold review's eight findings are APPLIED (`3fb30ba76`) and built (incremental, 73 s, no diagnostic). READY for ONE short leg, G3. The PR is not opened (the author's merge-order answer).
+NOT DONE — unit 8b, the alarm (VX-1363; A-1324-37): every leg is run and read. The last, G3 on `3fb30ba76`, the branch's final code, was GREEN with the new line (pid and age) printed in place. NOT done: the PR, which waits for the author's merge-order answer; its description is ready below. The 256 MiB step and above was never checked against a corpse read.
 
 # VX-1324 unit 8b — the alarm: VX-1363's end-of-run reading of the graph table, as its own small PR off main
 
@@ -226,6 +226,54 @@ The checks:
    - One incremental build in the worktree; then G again, plus A2 again in the pin (its pin build is 114 s) to show (iii) with the present-only count against the corpse.
    - About 5 minutes on the stage.
    - The cold review then reads the corrected file. The review comes after the change, so no second review round is needed for it.
+
+## G3 READ (claim `vx-1324`, 05:56:05 → 05:56:32, the stage coordinator's GO of 05:55, untimed; the QUIET flag on for a build hold, not binding this leg; no build started)
+
+- **At the claim:** zero Variorum instances by both strict forms, no Problem Reporter, no simulator, load 5.47.
+- **At the release:** zero instances, no Problem Reporter, 0 new crash reports, load 4.55.
+- **The result line:** "✔ Test run with 13 tests in 4 suites passed after 6.323 seconds." — executed 13 of 13, skipped 0, `assert-tests-ran` GREEN; 4 suites named, 4 started; no failing test; 0 restarts; 0 new crash reports; 0 instances after. Tree `3fb30ba76`, clean; evidence `~/dev/variorum-vx-1363/App/Variorum/DerivedData/vx1363-evidence/G3/` (ignored).
+- **The coverage line:** "left-windows coverage: 886 files, 323 make a window, 390 helpers, opt-outs none".
+- **The close's two tests:** `aRunAskedToBeActiveWasActiveFromTheHoldToHere()` passed (0.001 s); `theClosesFileSortsAfterEveryOtherSourceFileOfTheTarget()` passed (0.006 s).
+- **The alarm's line**, printed after the coverage suite and before the close (the process id written `<pid>` here — the repo is public): `graph table: step 64 of 1,024 MiB (that ceiling is an outside reading); 1.1 MiB in use now, the highest page in use ends at 1.1 MiB (4 map entries from 0x13b0b4000; pid <pid>, host up 10 s; macOS 27.0.1)`.
+- **The printed pid is the host's:** the same run's console carries one system log line from that very process id.
+
+## THE PR DESCRIPTION (final; ready to paste; process ids written `<pid>`)
+
+A whole Mac run's count of tests moves by one. This adds one test file, `zzzAAGraphTableAlarmTests.swift`, with one suite and one test that prints a single line and asserts nothing. It is an alarm, not the fix: it cannot fail a run, and it frees nothing. What keeps book pages alive late in a long run is still open on the ticket.
+
+**What the line reads.** It reads how full SwiftUI's graph table is in the test host at the end of a hosted run. AttributeGraph keeps every SwiftUI graph of a process in one table, which grows fourfold (1, 4, 16, 64, 256 MiB) and never shrinks. Two whole Mac runs stopped about 42 minutes in with "precondition failure: exhausted data space" when it was full.
+
+The test:
+- finds the table from the library's exported base variable (`AGGraphVMRegionBaseAddress`, a data symbol on macOS 27.0.1, read and never called);
+- walks the map entries that touch from that base and carry the first entry's tag, and takes the table's step as the last fourfold size their running sum lands on exactly;
+- queries the pages of that range.
+
+It prints the step, the MiB in use now, where the highest page in use ends, the entry count, the base, the host's process id and how long it has been up, and the macOS version. The 1,024 MiB ceiling is named as an outside reading.
+
+**What "in use" means.** "In use" means pages present and not given back to the system as reusable; pages the compressor holds are not counted in it. When there are any, they are printed apart, as "N MiB more held by the compressor, live or let go", because they may be pages the table has already let go. The first commit's message describes an earlier definition, which also counted compressed pages as in use. On a host under memory pressure that definition read 12.6 MiB where the table held about 1 MiB, so it was changed.
+
+**After a crash.** When the test runner restarts a crashed host, the last suites run in a fresh host, and the line then reads only that last host. Its process id and age are what show this.
+
+**Its place in the order.** The file's name sorts its suite after every other file of the target and before the active-host close, in byte order and without case. Nothing pins that place.
+
+**Why it can be trusted.** The line was checked against a forked copy of the test host, read from outside with `vmmap`, in targeted runs on this machine.
+
+- **The stepped table:** a 300-note book page mounted and let go. "✔ Test run with 5 tests in 3 suites passed after 10.968 seconds." The line read `graph table: step 64 of 1,024 MiB (that ceiling is an outside reading); 1.1 MiB in use now, the highest page in use ends at 1.1 MiB (4 map entries from 0x13ba58000; macOS 27.0.1)`.
+  - The step: the copy's map rows from the table's base were 1, 3, 12 and 48 MiB, touching and summing to exactly 64 MiB, then a gap. The three old mappings the table's growths left behind give the same step.
+  - The entries: four, as printed.
+  - In use: equal to an independent in-process count over the same range (1.1 MiB, highest page 1.1 MiB), and within a page-rounding margin of the 997K the table's zone held.
+  - The base: the address printed is where the copy's table began.
+- **The small table:** a fresh host. "✔ Test run with 2 tests in 2 suites passed after 6.611 seconds." The line read `graph table: step 4 of 1,024 MiB (that ceiling is an outside reading); 1.1 MiB in use now, the highest page in use ends at 1.1 MiB (2 map entries from 0x126338000; macOS 27.0.1)`.
+  - The step: the copy's rows were 1 and 3 MiB, landing on exactly 4 MiB, with 35 MiB of untagged mapped system files touching the table's end. A walk without the bound ran on to 39 MiB. The one old mapping gives the same step.
+  - The entries: two.
+  - In use: 1.1 MiB against the zone's 997K.
+  - The base: matched.
+- **A targeted run of four suites:** a page-mounting suite, the window-coverage scan, this test and the active-host close. "✔ Test run with 13 tests in 4 suites passed after 6.377 seconds." The line printed after the scan and before the close, and the close's own check that its file sorts last stayed green.
+- **The same run after the final changes:** "✔ Test run with 13 tests in 4 suites passed after 6.323 seconds." The line read `graph table: step 64 of 1,024 MiB (that ceiling is an outside reading); 1.1 MiB in use now, the highest page in use ends at 1.1 MiB (4 map entries from 0x13b0b4000; pid <pid>, host up 10 s; macOS 27.0.1)`. The process id it printed was the host's own.
+
+The 256 MiB step and above was never checked against a corpse read, because nothing was kept that night.
+
+Part of VX-1363
 
 ## THE REVIEW'S FINDINGS APPLIED (`3fb30ba76` on `vx-1363-graph-table`; the table is the plan's "VX-1363'S LADDER")
 
