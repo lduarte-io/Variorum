@@ -856,6 +856,33 @@ No phone pin moved, so the phone product is not rebuilt. The sweep cannot see an
 - **A restore from the Trash** (Put back) — the same: the book returns to the Bookcase and the Library; the page does not reopen.
 - **Not a delete** — rename, Finished, archive: the reading is still there, the page stays (the control pin). A page opened on an id that was already dead never reports (it never saw its book live): today's behaviour.
 
+**THE ORACLE'S MEND (an `opus-implementer`, 2026-12-14; brief `notes/plans/vx-1323/oracle-mend-brief.md`; the fault seen in `notes/plans/vx-1323/stage-windows.md`, window 9).**
+
+*NOT DONE HERE (by the brief):* no hosted suite, no stage act (the proof is the orchestrator's); nothing the app draws changes.
+
+*LIVE STATUS:*
+
+| # | Piece | Status |
+|---|---|---|
+| 1 | Show the mechanism | DONE (this commit) — below |
+| 2 | Mend the oracle, DEBUG only | NOT STARTED |
+| 3 | The two products: the batch's into `DerivedData/vx1323-b4-mac`, the revert product into `DerivedData/vx1323-b4-mac-fixrevert`, its reverts announced first | NOT STARTED |
+| 4 | The record's hosted type lists: every name a declared type | NOT STARTED |
+
+*The mechanism, shown — the orchestrator's reading is right.*
+- **The code.** `BookEmptyStateLine` writes its record under `BookEmptyStateProbe.key(readingID, face:)` from two geometry actions (the drawn words' size; the hidden twin's whole height) and, since R3-8, clears that key on its `onDisappear` (`release(_:)` sets `drawn[key] = nil`, whoever wrote it). The Outline draws the empty line from two sites with the same `face: "outline"`: the in-flow line in the title block (`BookView`, the `takesRoom` arm) and the overlay under the controls row (every other empty line). The page's first frame has no reading yet (`BookStructureModel.reading` starts nil, `BookViewModel.entries` starts empty), so `takesRoom(nil, .none)` is false and the OVERLAY draws "This book has no notes yet." and records it. When the structure's first snapshot lands, the reading and its standing arrive together, `takesRoom` turns true for a leftover or archived gathering, and in ONE update the in-flow line appears and the overlay's line is removed. The in-flow line records its words, size and whole; THEN the removed overlay line's `onDisappear` runs and clears the shared key. Nothing writes again: `onGeometryChange` acts only on a change, and the in-flow line's geometry holds still. So the pin's `drawn[‹id›|outline]` stays nil — window 9's "drawn → nil". On the old layout (one site for every line) there is no second line under the key, so the record survives and the pins fail at their real expectations, as window 9's leg B saw.
+- **The probe** (a scratch SwiftUI script, never in the repo: `/private/tmp/claude-501/s/107620795492/scratchpad/oracle-probe/probe.swift` — the same two sites, one condition flipping which draws, one shared key, an `NSHostingView` in a window never ordered on screen, no app and no store), its output:
+  ```
+  overlay: geometry record 107x32
+  --- the snapshot lands: the condition flips ---
+  in-flow: geometry record 333x16
+  overlay: onDisappear (release)
+  today's oracle, key k after settling: nil
+  owner-scoped release, key k after settling: in-flow
+  ```
+  The new site's record comes first, the old site's release after it; a release that clears only the record its own line wrote keeps the new line's.
+- **The class beyond the Outline:** List, Read ▸ Pages and Book draw under one face (`""`), so switching between those modes in one pane swaps one site's line for another's under one key in the same way. The mend below covers every site.
+
 #### BATCH 4 — the architect's dispositions (the orchestrator, 2026-12-14, after its own check of the report)
 
 **Verified, not trusted:** the commits are on the branch and pushed (`a4cb75aeb` … `b02c635fd`), the tree clean; round 1's six confirmed fixes found in the code (the delete has no default plan on the operation or on either forwarder; the phone's line names the Trash's 30 days; the source net watches `writeTagDeletion` and `moveWingContents`; the core's answer is `Operations.TagDeletionResult`); the words' one home (`Shared/TagNameWords.swift`), the rule-standing read (`Queries/RuleStandingQueries.swift`), the dead-tags list and the tagging-list operation's change read line by line against design D-7. The whole core package as the implementer ran it: "━ Test run with 4806 tests in 674 suites passed after 168.175 seconds with 15 known issues." (the standing 15). Both apps and both revert products build for testing. No `Sync/`, custody, schema, editor-seam or canon line.
