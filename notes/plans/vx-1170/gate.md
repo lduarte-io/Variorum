@@ -1,6 +1,6 @@
 # VX-1170 — the combined gate (the plan's LIVE STATUS row G; one shared whole run for this branch, #83 and main's final state)
 
-**NOT DONE (first line, kept current):** READY — the union tree made and its Mac product built from scratch; the core whole ran green at this branch's tip (both per-product runs); the window plan and every prediction are written BEFORE anything hosted runs. Nothing hosted has run; no claim is held. The `reask`-revert and LRU-revert products are NOT built yet — by dec11's sequence change they build after the whole Mac ends.
+**NOT DONE (first line, kept current):** PREPARED, TWO PLANS STANDING — L0b read the machine KEPT at 12:45, so the ONE whole run did not start; dec11 is asking Lillian whether the gate may run as TWO HALVES. The split is prepared headless below (THE SPLIT); NOTHING hosted runs until her answer comes through dec11. If L0b reads FREED before her answer, the plan snaps back to the ONE whole run exactly as READY'd (THE WINDOW PLAN, unchanged). Before that: READY — the union tree made and its Mac product built from scratch; the core whole ran green at this branch's tip (both per-product runs); the window plan and every prediction are written BEFORE anything hosted runs. Nothing hosted has run; no claim is held. The `reask`-revert and LRU-revert products are NOT built yet — by dec11's sequence change they build after the whole Mac ends.
 
 Evidence classes on every claim: **MEASURED** (a named run or log) · **TRACED** (code read by me) · **READING** (not yet shown) · **PENDING** (the window owes it).
 
@@ -13,7 +13,8 @@ Evidence classes on every claim: **MEASURED** (a named run or log) · **TRACED**
 | 2 | The Mac product, from scratch, from the union tree | DONE — below |
 | 3 | The core whole at this branch's tip (two per-product runs, MCP first) | DONE — both green, exactly as predicted (below) |
 | 4 | READY: the three SHAs, the predictions, the window plan | THIS COMMIT |
-| 5 | The window (at the relayed GO) | NOT STARTED |
+| 4b | L0b read KEPT (12:45, dec11): the whole run does not start; THE SPLIT prepared headless (enumeration, cut, lists, proof, sensitivities) | DONE — this commit; the halves run only at her word via dec11 |
+| 5 | The window (at the relayed GO) — ONE whole run if FREED, or the TWO HALVES at her word | NOT STARTED |
 | 6 | After the whole Mac: the `reask`-revert and LRU-revert products (fresh folders, named edits restored, diff 0) and their two legs | NOT STARTED |
 | 7 | Release; the result lines in full form | NOT STARTED |
 
@@ -93,7 +94,70 @@ The union product's executable path ends `vx1170-gate/Build/Products/Debug/Vario
 
 **After:** `Tools/stage release --who vx-1170`; the result lines in full form (each quoting its run's own line, both SHAs, the executed and skipped counts, every failing test by name, restarts, instances, `.ips`, Problem Reporter); the union worktree and its products KEPT until the orchestrator's word; red logs copied into the main checkout's ignored `App/Variorum/DerivedData/vx1170-evidence/`.
 
+## THE SPLIT — two halves, prepared headless (dec11's spec, 2026-12-14 after L0b read KEPT at 12:45; runs ONLY at her word, relayed by dec11)
+
+**Why:** in the page-KEEPING state a whole run's host can exhaust SwiftUI's one graph table (VX-1363); each half's host starts with an empty table. Only she can allow a gate in two halves.
+
+### 1. The enumeration — `xcodebuild -enumerate-tests` was NOT run (STOP-class, said to dec11)
+`xcodebuild test-without-building -enumerate-tests` most likely LAUNCHES the test host for an app-hosted bundle. Apple's documentation is silent ("the set of tests that would normally execute will instead be listed"). Two third-party reports of observed behaviour say it boots the host: a cmux pull request ("it launches the app host too") and a Tuist issue ("boots each test bundle to discover its tests"). Swift Testing discovers its tests from the loaded image, which needs the bundle loaded in its host. (READING, about 80%, from one read-only lookup for the external fact; nothing was run locally.) For this target the host IS the dev-store Debug app, so the enumeration is a stage act. dec11's rule sends it back: if wanted, it can be the claim's first act (E0, about 1 minute): `xcodebuild test-without-building -enumerate-tests -test-enumeration-style flat -test-enumeration-format json -test-enumeration-output-path <file> -xctestrun "$X" -destination 'platform=macOS'`. Its type set would be compared with the two lists below before either half starts. One caution from the same reports: it can exit 0 with an `errors` list and zero tests, so both are read.
+
+**In its place, the static enumeration (MEASURED by reading; `probes/gate-split-suites.py.txt`):** vx-1324's comment-and-string reader (`probes/` of vx-1324, `u9-count-tests.py.txt`) is run over the union tree's `App/Variorum/VariorumTests`. It lists every TOP-LEVEL type that holds `@Test` functions (in its body, its nested types, or any `extension` of it) in the order a whole run takes them: source FILE names in byte order (the folder not counting), suites within a file in line order (TRACED: `AAAActiveHostHoldTests.swift`'s header; measured over a whole run in `notes/plans/vx-1260/unit-3-active-host.md`). One reader fix was needed and is in the probe. A Swift regex literal `#/…"…"…/#` in `MCPSetupTabKeyTests.swift` derails the reader, which then counted that type at 0 tests and would have DROPPED it from both halves (the "three short" of unit 11's reconciliation). The probe blanks regex literals first.
+- **The enumeration's totals:** 1,262 top-level suite types; **7,225 tests**, which equals the raw `@Test` count (7,225), and the raw count is tied to a printed line (main's 7,150 at vx-1323's gate). No type name repeats. No top-level suite is `private`. No XCTest case exists in the target.
+- **The order is the run's order:** 1,215 of the 1,262 types matched a suite start line in vx-1323's whole run (`GATE.log`, read in place) by display name, and their start times rise with no inversion. The 47 unmatched are of three kinds: the union's 21 new suites; suites a whole run SKIPS whole (they print "skipped", never "started"); and suites with no display name (printed unquoted).
+- The full ordered table: `probes/gate-split-order.tsv.txt` (order, file, type, tests, the vx-1323 start time).
+
+### 2. The cut — at half of GATE-STYLE time
+vx-1323's whole run: 10:33:04 → 11:21:51, 2,927 s, so half is 1,463.5 s, at 10:57:27. The nearest suite start is **10:57:38, `NotePickerRankingTests` (order 623)**, 10.5 s past half; the start before it, 10:56:48, is 39 s short. **Half 1 = orders 2–622** (`ActiveHostRecorderTests` … `NoteOpenLandingTests`); **half 2 = orders 623–1261** (`NotePickerRankingTests` … `GraphTableAlarmTests`). The road's hold (order 1, `ActiveHostHoldTests`) and close (order 1262, `ActiveHostCloseTests`) are in BOTH. `Tools/active-host` adds them itself to any `-only-testing` run, so neither list names them.
+
+| | Types named | Tests (+ the road's 4) | Skipped (from vx-1323's skip lines, by time) | Executed predicted | Known issues predicted | Minutes |
+|---|---|---|---|---|---|---|
+| **Half 1** (`probes/gate-split-half1.txt`) | 621 | 3,653 → **3,657** | 25 | **3,632** | **15**: `CommentPanelHostSuites` 9 (the runner's retention), `IndexTierMetricsTests` 4, `KeptDefaultsTests` 1, `KeptIdleSweepMarksTests` 1 | vx-1323's 1,474 s + the half's new suites (≈15 s) ≈ **25** |
+| **Half 2** (`probes/gate-split-half2.txt`) | 639 | 3,568 → **3,572** | 9 | **3,563** | **1**: `ringHoldsIt` (`TakesFindBoardTests`, QUESTIONS #157 (7)) | vx-1323's 1,453 s + the find-bar suite's growth and the new Takes suites (≈55 s) ≈ **25** |
+
+- **Each half's predicted line:** half 1 "━ Test run with 3657 tests in … suites passed after ≈1,490 seconds with 15 known issues."; half 2 "━ Test run with 3572 tests in … suites passed after ≈1,510 seconds with 1 known issue.". The suites figure is not predicted per half, since Swift Testing counts nested suites and the road's own.
+- **The 34 skips split by vx-1323's skip lines:** 25 before 10:57:38 (the capture harnesses, the opt-in oracle and Apple-keys suites, the list-face rig, the closed-panel probe, Export Note's gate) and 9 after (the shortcuts capture, the ninth-star traces, the in-front escape test, the generator sheet, the margin-grid capture, the MCP chapter capture, What's New's capture).
+- **Expected failures:** half 1 5, half 2 1 (READING — main's 4 split as `ringHoldsIt`'s 1 plus 3 among the comment-panel and index-tier tests, with #83's 2 in half 1).
+- **New suites in each half:** half 1 has `CompareOutlineMintOncePerFlightTests`, `KeptDefaultsTests`, `KeptIdleSweepMarksTests`, `MoveTakeUndoCountTests`. Half 2 has the rest of this run's (`PaneFirstWidthTests`, the two drop-line suites, `TakesCalloutGlyphTests`, `TakesFindKeyHoldTests`, `TakesPreProjectionFaceTests`, `TakesRailGlideFirstShowingTests`, the two scroll-bloom suites) and the alarm. The new-suite seconds are READINGS from this run's own short windows: the find-bar and key-hold suites ≈28 s together under the active host (A-1170-33's S1), against main's find-bar suite at 11.5 s in vx-1323's run.
+
+### 3. How each half runs
+The same product (`DerivedData/vx1170-gate`). `Tools/hosted-run --targeted --gate` (a merge gate's named leg: no `-collect-test-diagnostics` at all, VX-1315 — `--whole` refuses a command that names suites) with `Tools/active-host` after the `--`. The TYPE names come from the list file as `-only-testing:VariorumTests/<Type>`; the driver refuses a list whose length is not 621 / 639 (`probes/gate-leg.zsh.txt`, legs H1 and H2). Each half gets its own evidence folder, zero-instance checks between the halves, and its own host start, so its own empty graph table.
+- **The table read per half:**
+  - **Half 1:** dec11's rule exactly as written above. The trigger suite (`CommentTextAreaMountedTests`, order 268) is in half 1, about 9 minutes in. The kept-state rig `BookOutlineCostTests` (order 145) runs before it, so the read sees a kept page if one stays.
+  - **Half 2:** it holds no such suite. The proposed analogue at the same minutes in is the start of `SavepointNameFaceTests` (order 870; `◇ Suite "A savepoint's name (13u3 UNIT D — item 14)" started`, 9 min 51 s into half 2 by vx-1323's pacing), with the same thresholds. dec11 to confirm or name another.
+- **The graph-table line:** `GraphTableAlarmTests` sorts into half 2 only, so half 1 prints no "graph table:" line. OPTION, for dec11: name it in half 1 as well. It asserts nothing, makes no window, and gives each host its own end-of-life reading. The after-check's double then becomes 5 tests, not 4. As prepared it is NOT doubled (the spec doubles only the road's suites).
+
+### 4. THE PROOF OF COMPLETENESS (written before either half runs)
+- **Disjoint:** the two lists share no type (MEASURED: their intersection is empty). The road's two suites are in neither list and run in both through `Tools/active-host`.
+- **Whole:** half 1 ∪ half 2 ∪ {`ActiveHostHoldTests`, `ActiveHostCloseTests`} = the 1,262 enumerated types, SUITE FOR SUITE (MEASURED by set equality against the static enumeration; against `xcodebuild -enumerate-tests` only if E0 runs).
+- **THE AFTER-CHECK, stated now:**
+  - The halves' own lines: tests 3,657 + 3,572 − 4 (the road's doubles) = **7,225**.
+  - Executed (`assert-tests-ran`) 3,632 + 3,563 − 4 = **7,191**.
+  - Skipped 25 + 9 = **34**.
+  - Known issues 15 + 1 = **16**.
+  - Each half's "suites started" against its named count must be equal (hosted-run's meta).
+  - A shortfall in any of these is a dropped suite and voids the gate until found.
+
+### 5. Tests that could read differently for having a different half before them (READINGS, each with why)
+- **VX-953's landing arm** — `TakesSeededEntryLandingTests.theWalksNoteLandsOnceAndStays(_:)` (order 1048, half 2). Its pre-fix red turned on pace and history: alone, the margin-card deliveries came in more, smaller re-layouts; after a long run the second showing mounted later and heard fewer steps. In half 2 about 425 suites precede it instead of about 1,047. The fix took away the cause (the rail glide at a first showing), green alone ×3 and in slices, so it should be green either way; a red is a finding, never a flake.
+- **The rest of the landing family in that file and its neighbours** — `TakesExpansionMemoryTests`, `TakesExpansionRemountTests`, `TakesLateRemeasureReaimTests`, `TakesSlotSplitExpandAllTests`, `TakesExpansionCostTests` (orders 1046–1051), `TakesArticleScrollTests` (1026; the straddling-row pin's remount reads `PaneHeightMemory`), and the margin-grid suites. Why: the landing's re-aim budget turns on how fast the column re-lays (F-1170-1); a fresher host lays out faster. `PaneHeightMemory` is process-wide but cleared at every `.leftWindowsLetGo` entry, so it carries nothing across suites that wear the trait.
+- **The find-bar suites** — `TakesFindBoardTests` (1052) and `TakesFindKeyHoldTests` (1053), half 2. Why: host state.
+  - The forced misroute FIRES in the KEPT state — the state the halves would run in — and the re-ask heals it (measured 22 of 22 in that state).
+  - The click pin's first line depends on whether AppKit spends the posted click on making the window key, which depends on what ran before: it passed inside a slice and failed alone in the INACTIVE host. Under `Tools/active-host` it passed alone 3 of 3, so both halves run it at full strength.
+  - The key-hold pins branch on `NSApp.isActive`.
+  - A red in any of them is VX-1293's family, read by name.
+- **Anything reading a defaults domain another suite writes.**
+  - Every suite that wears #83's `.keptDefaults(suite:)` or `.keptIdleSweepMarks` is checked to leave its domain as found. A suite reading the shared Debug domain without them can see a different value when its predecessors change.
+  - The board header's style menu writes the GLOBAL "Takes open as" setting (seen in the walk). The Takes suites use per-test defaults suites (unit 11's grep: `"TakesArticleScroll-\(UUID())"` and the like), so they are insulated.
+  - `NoteMemoryDefaultsTests` (621) and `NoteOpenLandingTests` (622) close half 1; the latter's "the start on the run's FIRST open" is session-scoped, but it mints its own notes.
+  - `IdleSweepMarkTests` (721, half 2) reads marks other suites may leave (#83's guard covers the suites that wear it).
+- **Cold-host and first-in-process effects at half 2's start** — `NotePickerRankingTests` onward run in a host that has drawn nothing yet: first-render and font costs land on half 2's first page-mounting suites instead of mid-run. A timed bound there could read slower. Known timed or cost suites sit in half 1 (`NoteIndexColumnScrollCostTests` 618, `BookOutlineCostTests` 145), except `TakesExpansionCostTests` (1051; "measured"). Compare's suites sort into half 1 (file names under C), where they stand exactly where a whole run puts them, after the same predecessors — no change there.
+- **The written flakes** — `MastheadLayoutTests` (VX-499, 582) and `BookMintLandingTests` (VX-1287, 120) are both in half 1. Both were seen only in whole runs. Her gate rule reads them as ever.
+- **The road's close in each half** must hold the front for about 25 minutes, twice instead of about 50 minutes once. One more chance for the morning rule's stop, not a different reading.
+- **Not sensitive by construction:** the pure-rule suites; `LeftWindowsCoverageTests` (it reads the sources); the alarm (a reading, never a verdict — it reads half 2's host alone).
+
 ## WHAT I DID NOT VERIFY (as of READY)
 
 - The suite count 1,264 is counted from `@Suite` declarations, not tied to a printed line.
-- Which machine state the window meets: L0b decides whether W2 starts; W4's reading follows the state at its own minute.
+- Which machine state the window meets: L0b read KEPT at 12:45, so W2 did not start; W4's reading follows the state at its own minute.
+- That `xcodebuild -enumerate-tests` launches the host (a READING from public reports; it was not run). The halves' completeness rests on the static enumeration, tied to the raw count and to vx-1323's printed line.
+- The per-half minutes and expected-failure split are READINGS from vx-1323's pacing and this run's short windows.

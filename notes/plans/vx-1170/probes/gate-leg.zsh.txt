@@ -1,0 +1,43 @@
+#!/bin/zsh
+# The combined gate's leg driver (throwaway; its text is kept under notes/plans/vx-1170/probes/ when it produced evidence).
+# Usage: gate-leg.zsh <W1|W2|H1|H2|W3|W4|W5>   — started detached; writes DerivedData/vx1170-gate-w/<leg>/ via Tools/hosted-run.
+leg=$1
+G=~/dev/variorum-vx-1170-gate
+cd $G/App/Variorum || exit 99
+W=DerivedData/vx1170-gate-w
+mkdir -p $W
+front=0
+case $leg in
+  W1) prod=vx1170-gate;           mode=(--targeted);        types=(CapabilityRegistryTests ShellChromeTests); n=38 ;;
+  W2) prod=vx1170-gate;           mode=(--whole);           types=();                                        n=7191; front=1 ;;
+  W3) prod=vx1170-gate;           mode=(--targeted --gate); types=(TagColorEscapeTests);                     n=4 ;;
+  W4) prod=vx1170-gate-reask-rev; mode=(--targeted);        types=(TakesFindBoardTests);                     n=21
+      export TEST_RUNNER_VARIORUM_TAKES_FIND_RACE_REPS=5 TEST_RUNNER_VX1293_REVERT=reask ;;
+  H1|H2) prod=vx1170-gate;       mode=(--targeted --gate)
+      L=~/dev/variorum-vx-1170/notes/plans/vx-1170/probes/gate-split-half${leg[2]}.txt
+      types=(${(f)"$(<$L)"}); front=1
+      [[ $leg == H1 ]] && n=3632 || n=3563
+      [[ $leg == H1 && ${#types} != 621 ]] && { echo "H1 list holds ${#types}, not 621"; exit 96; }
+      [[ $leg == H2 && ${#types} != 639 ]] && { echo "H2 list holds ${#types}, not 639"; exit 96; } ;;
+  W5) prod=vx1170-gate-lru-rev;   mode=(--targeted);        types=(PaneFirstWidthTests);                     n=6 ;;
+  *) echo "unknown leg $leg"; exit 98 ;;
+esac
+X=$(print -r -- DerivedData/$prod/Build/Products/*.xctestrun(N))
+[[ -f $X ]] || { echo "no xctestrun under $prod"; exit 97; }
+only=(); for t in $types; do only+=(-only-testing:VariorumTests/$t); done
+echo "LEG $leg START $(date '+%F %T') | uptime: $(uptime)"
+echo "tree: $(git -C $G rev-parse HEAD) porcelain: [$(git -C $G status --porcelain | tr '\n' ' ')]"
+echo "product: $prod  types(${#types}): ${types[1,3]} … ${types[-1]}  expect>=$n  front=$front  knobs: $(env | grep '^TEST_RUNNER_' | tr '\n' ' ')"
+echo "instances: [$(pgrep -lf 'MacOS/Variorum$' | tr '\n' ' ')]"
+echo "ips: $(ls ~/Library/Logs/DiagnosticReports/ 2>/dev/null | grep -c '^Variorum-')  problem-reporter: [$(pgrep -fl 'Problem Reporter' | tr '\n' ' ')]"
+cmd=(xcodebuild test-without-building -xctestrun "$X" -destination 'platform=macOS' "${only[@]}")
+if (( front )); then
+  cmd=(../../Tools/active-host --app $G/App/Variorum/DerivedData/$prod/Build/Products/Debug/Variorum.app -- "${cmd[@]}")
+fi
+../../Tools/hosted-run $mode --evidence $W/$leg --expect-at-least $n \
+  --note "VX-1170 combined gate leg $leg; this tip f56b1daa1 + #83 78c121df6 = d3dc6d248; product $prod" -- "${cmd[@]}"
+rc=$?
+echo "LEG $leg END rc=$rc $(date '+%F %T') | uptime: $(uptime)"
+echo "instances: [$(pgrep -lf 'MacOS/Variorum$' | tr '\n' ' ')]"
+echo "ips: $(ls ~/Library/Logs/DiagnosticReports/ 2>/dev/null | grep -c '^Variorum-')  newest: $(ls -t ~/Library/Logs/DiagnosticReports/ 2>/dev/null | grep '^Variorum-' | head -1)  problem-reporter: [$(pgrep -fl 'Problem Reporter' | tr '\n' ' ')]"
+echo "LEG-DONE $leg"
