@@ -1,0 +1,68 @@
+#!/bin/zsh
+# VX-1324 unit 5, session 5c — the window's driver (kept as text; run from a copy in the session's
+# scratch, from the PINNED checkout's App/Variorum, inside a HELD claim only, started in its own
+# session with perl POSIX::setsid and polled for W.alldone in calls under three minutes).
+#
+#   usage: u5c-window.zsh <products folder> <evidence folder>
+#
+# Each leg is one `Tools/hosted-run --targeted` run of prebuilt products (`test-without-building`),
+# its files in <evidence>/<leg>/ (console.log, result.xcresult, meta.txt, result.txt). The Debug
+# app's defaults domain is EXPORTED (read only) into ~/.variorum/ at the start, after piece 1's leg,
+# after the probe and at the end. The driver never claims or releases the stage (no --claim: the
+# session releases after reading), posts no pointer or key event, captures no display, and stops
+# nothing (hosted-run stops only an xcodebuild of its own run that hangs after its verdict).
+set -u
+P=$1
+W=$2
+X=$(print -r -- $P/Build/Products/*.xctestrun(N))
+[[ -f $X ]] || { print -r -- "no xctestrun under $P" >&2; exit 64 }
+mkdir -p $W
+R=../../Tools/hosted-run
+D=io.lduarte.Variorum.debug
+
+piece1=(IdleSweepMarkTests FirstRoundRoadTests Phase9cAuthWiringTests SyncBeforeRoundTests ProdTestRoadTests
+        SyncWalkFenceTests HostedSyncStatusReadTests PairFollowDoneDurableTests SyncReachabilityTriggerTests
+        FirstRoundAfterTheReopenTests FirstRoundAfterTheActTests OfflineTypedUnlockRetryRoadTests
+        TypedUnlockRetryOccasionTests FirstRunDrillTests KeptIdleSweepMarksTests)
+rowA=(VX350SearchToggleMountTests VX895SearchFacetHeaderTests SearchBandQuoteBesideATagTests
+      SearchEmptyAnswerSentenceTests VX349ListHeaderRestTests)
+rowB=(CalmButtonDisabledFaceTests NoLiteralColourTests)
+probe=(ZZU5cIdleSweepMarksProbe ZZU5cCalmButtonRoadsProbe ZZU5cLiteralColourRoadsProbe)
+before=(TEST_RUNNER_VARIORUM_LIBRARY_FIXED_SETTLE=1 TEST_RUNNER_VARIORUM_SCANS_ONE_BY_ONE=1)
+{
+  print -r -- "piece1 ${#piece1} · rowA ${#rowA} · rowB ${#rowB} · probe ${#probe}"
+  print -r -- "products $P · xctestrun $X · tree $(git rev-parse --short HEAD) · clean: $(git status --porcelain --untracked-files=no | wc -l | tr -d ' ') changed"
+} > $W/W.plan
+
+domain() {   # domain <label> — the export (read only) and its key count
+  defaults export $D ~/.variorum/u5c-$1.plist
+  print -r -- "$1 · $(date '+%H:%M:%S') · keys $(defaults read $D | grep -c ' = ')" >> $W/W.domain
+}
+
+leg() {   # leg <name> <expect-at-least> [KNOB=… …] -- <TYPE names…>
+  local name=$1 expect=$2; shift 2
+  local knobs=()
+  while [[ $1 != -- ]]; do knobs+=($1); shift; done
+  shift
+  local only=()
+  for t in "$@"; do only+=(-only-testing:VariorumTests/$t); done
+  print -r -- "LEG $name · $# names · expect $expect · knobs ${knobs[*]:-none} · start $(date '+%H:%M:%S') · $(uptime)" >> $W/W.progress
+  env $knobs $R --targeted --evidence $W/$name --expect-at-least $expect --note "vx-1324 u5c $name" \
+    -- xcodebuild test-without-building -xctestrun $X -destination 'platform=macOS' "${only[@]}"
+  print -r -- "LEG $name · exit $? · end $(date '+%H:%M:%S') · $(uptime)" >> $W/W.progress
+}
+
+domain P0
+leg P1 98 -- $piece1
+domain P1
+leg PROBE 5 -- $probe
+domain P2
+for n in 1 2 3; do
+  leg B$n 17 $before -- $rowA $rowB
+  leg A$n 17 -- $rowA $rowB
+done
+leg AUDIT 12 TEST_RUNNER_VARIORUM_LIBRARY_WAIT_AUDIT=1 -- $rowA
+leg LATE 12 TEST_RUNNER_VARIORUM_LIBRARY_WAIT_LISTING_HOLD=1800 -- $rowA
+leg NEVER 12 TEST_RUNNER_VARIORUM_LIBRARY_WAIT_LISTING_HOLD=never -- $rowA
+domain P3
+print -r -- "alldone $(date '+%H:%M:%S')" > $W/W.alldone

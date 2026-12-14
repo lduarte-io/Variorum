@@ -148,7 +148,7 @@ struct VX349ListHeaderRestTests {
             let wait = LibraryCatalogEventWait(
                 window: window, hosting: hosting, model: model, theme: theme, settings: settings)
             @MainActor func drawn() -> Drawn {
-                Drawn(region: LibraryPanelOracle.notesRegionFrame, bitmap: .capture(hosting))
+                Drawn(region: LibraryPanelOracle.notesRegionFrame, bitmap: LibraryCatalogEventWait.DrawnBitmap.capture(hosting))
             }
             // The mount's events: the notes list reported its region, the
             // mount's own read landed, the theme emitted.
