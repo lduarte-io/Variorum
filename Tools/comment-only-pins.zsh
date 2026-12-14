@@ -184,6 +184,19 @@ case_interpolation_comment() {
   expect interpolation "a comment inside an interpolation → NO, UNREADABLE" 1 \
     '[[ $OUT == *"UNREADABLE  A/I.swift — a comment inside an interpolation"* ]]'
 }
+case_raw_identifier() {  # a raw identifier (`…`) may hold "//" or "/*": it is code, never a comment's opening
+  local d=$T/rawident b t; repo $d
+  put $d A/R.swift $'@Test func `a // b`() { x() }\n'
+  put $d A/S.swift $'@Test func `a /* b`() { x() }\n@Test func `c */ d`() { w() }\n'; b=$(snap $d base)
+  put $d A/R.swift $'@Test func `a // b`() { y(); z() }\n'
+  put $d A/S.swift $'@Test func `a /* b`() { y(); z() }\n@Test func `c */ d`() { w() }\n'; t=$(snap $d tip)
+  run $d --base $b --tip $t A/R.swift
+  expect raw-ident-line "code changed after a raw identifier holding // → NO, DIFFERS" 1 \
+    '[[ $OUT == *"DIFFERS     A/R.swift"* && $OUT == *"comment-only: NO"* ]]'
+  run $d --base $b --tip $t A/S.swift
+  expect raw-ident-block "code changed between raw identifiers holding /* and */ → NO, DIFFERS" 1 \
+    '[[ $OUT == *"DIFFERS     A/S.swift"* && $OUT == *"comment-only: NO"* ]]'
+}
 case_default_base() {
   local d=$T/default b t; repo $d
   put $d A/Thing.swift "$BASE_SWIFT"; b=$(snap $d base)
@@ -214,7 +227,8 @@ case_usage() {
 }
 
 CASES=(case_comment_only case_string case_raw_string case_code case_nested_edge case_added case_deleted case_not_swift
-       case_bare_regex case_extended_regex case_newline case_interpolation_comment case_default_base case_usage)
+       case_bare_regex case_extended_regex case_newline case_interpolation_comment case_raw_identifier case_default_base
+       case_usage)
 
 if [[ $MODE == cases ]]; then
   SCRIPT=$UNDER
@@ -253,6 +267,7 @@ M+=(added-skipped case_added added 1 $'        if status == "A":\n            li
 M+=(deleted-skipped case_deleted deleted 1 $'        elif status == "D":\n            line =' $'        elif status == "D":\n            continue\n            line =')
 M+=(not-swift-skipped case_not_swift not-swift 1 $'        elif not path.endswith(".swift"):\n            line =' $'        elif not path.endswith(".swift"):\n            continue\n            line =')
 M+=(interpolation-comment-read case_interpolation_comment interpolation 1 $'                raise Unparsed(f"a comment inside an interpolation at offset {j}")' $'                pass')
+M+=(raw-identifier-unread case_raw_identifier 'raw-ident-line raw-ident-block' 1 $'        if src[i] == "`":\n            return raw_identifier_end(i)' $'        if False:\n            return raw_identifier_end(i)')
 M+=(default-base-ignored case_default_base default-base 1 $'        rc, out = git("merge-base", "origin/main", tip_sha)' $'        rc, out = git("rev-parse", tip_sha)')
 M+=(missing-path-judged case_usage missing-path 1 $'            refuse(f"\'{p}\' names nothing at the base or at the tip")' $'            pass')
 

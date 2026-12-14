@@ -14,14 +14,15 @@
 # there at both ends, whose CODE is identical. The code is the file with every comment removed — `//` to the end of
 # its line, `/* */` with nesting followed (a block comment becomes one newline when it spans lines, else one space) —
 # and every literal kept byte for byte: string literals (raw delimiters, multi-line, escapes, interpolations and the
-# literals inside them), extended regex literals (`#/…/#`) and bare regex literals (`/…/`, recognised where Swift
-# expects an operand: after an operator, an opening bracket, a comma or colon, a keyword, or at the start). Each run of
+# literals inside them), extended regex literals (`#/…/#`), bare regex literals (`/…/`, recognised where Swift
+# expects an operand: after an operator, an opening bracket, a comma or colon, a keyword, or at the start) and raw
+# identifiers (`` `a // b` ``, one line; nothing inside one opens a comment, a string or a regex). Each run of
 # whitespace in the code collapses to one newline when it holds one and to one space when it does not — a newline
 # stays a newline, since Swift reads one as a statement's end — and the code's leading and trailing whitespace goes.
 #
 # NEVER COMMENT-ONLY: an added, deleted or renamed file (renames are read as a deletion and an addition); a change to a
-# file that is not Swift; a changed file type; a Swift file this script cannot read whole — an unterminated literal or
-# comment, a comment inside an interpolation, a file that is not UTF-8, or a `\` just before a comment's opening outside
+# file that is not Swift; a changed file type; a Swift file this script cannot read whole — an unterminated literal,
+# raw identifier or comment, a comment inside an interpolation, a file that is not UTF-8, or a `\` just before a comment's opening outside
 # every literal (that is a regex literal it did not recognise, and reading on could hide code inside a "comment").
 #
 # WHAT IT DOES NOT SAY: a suite that reads source TEXT — a source scan, a vocabulary or wording pin — reads comments too,
@@ -135,8 +136,18 @@ def strip(src):
                 j += 1
         return None
 
+    def raw_identifier_end(i):
+        """Past the backtick that closes a raw identifier opening at i (`…`, one line): code read byte for byte, so
+        a "//", "/*", quote or "/" inside it opens nothing."""
+        k = src.find("`", i + 1)
+        if k < 0 or "\n" in src[i + 1:k]:
+            raise Unparsed(f"an unterminated raw identifier at offset {i}")
+        return k + 1
+
     def literal_end(i):
         """The end of whatever literal opens at i, else None."""
+        if src[i] == "`":
+            return raw_identifier_end(i)
         if src[i] == "#":
             end = extended_regex_end(i)
             if end is not None:
