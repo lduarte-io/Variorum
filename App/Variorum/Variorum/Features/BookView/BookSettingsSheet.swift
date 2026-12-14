@@ -374,8 +374,13 @@ final class BookSettingsModel {
     @ObservationIgnored let session: AppSession
     let readingID: String
     /// Live paths of every tag the rule and the outflow name — and (VX-1037)
-    /// every tag a lane's rule names.
+    /// every tag a lane's rule names, and each such tag's live survivor
+    /// where a sync fold retired it (`tagRoots`).
     private(set) var paths: [String: String] = [:]
+    /// The stored ids the rule, the outflow and the lanes name, read through
+    /// their fold class (`Queries.liveRootIDs`): a copy a sync fold retired
+    /// maps to its live survivor, a live id to itself; a dead one is absent.
+    private(set) var tagRoots: [String: String] = [:]
     /// VX-1037 (L-8): the wing's live tags — "+ add lane"'s quick path and the
     /// "a lane for each tag under…" families (a gathering's sheet only).
     private(set) var wingTags: [VariorumCore.Tag] = []
@@ -430,18 +435,30 @@ final class BookSettingsModel {
             let wing = reading.wingId
             wingTags = (try? await session.database.read { db in try Queries.allTags(db, wingID: wing) }) ?? []
         }
-        guard let (paths, hides, marked, hadClient, daily) = try? await session.database.read({ db in
-            (try Queries.tagPaths(db, ids: ids), try Queries.hideOwnedDefault(db),
-             try Queries.isBookPrivate(db, readingID: readingID), try Queries.mcpLibraryHasHadClient(db),
-             // VX-1007: the fence's book leg, through the faces' one fact.
-             try Queries.privateBookMarks(db, readingIDs: [readingID])[readingID]?.dailyJournal ?? false)
+        guard let (paths, roots, hides, marked, hadClient, daily) = try? await session.database.read({ db in
+            let roots = try Queries.liveRootIDs(db, ids: ids)
+            return (try Queries.tagPaths(db, ids: ids + Set(roots.values)), roots,
+                    try Queries.hideOwnedDefault(db),
+                    try Queries.isBookPrivate(db, readingID: readingID), try Queries.mcpLibraryHasHadClient(db),
+                    // VX-1007: the fence's book leg, through the faces' one fact.
+                    try Queries.privateBookMarks(db, readingIDs: [readingID])[readingID]?.dailyJournal ?? false)
         }) else { return }
         self.paths = paths
+        tagRoots = roots
         hideOwnedDefault = hides
         isPrivate = marked
         isDailyJournal = daily
         libraryHasHadClient = hadClient
         notePrivateRowShown()
+    }
+
+    /// **A lane as every other face reads it** (the page, List, the Index —
+    /// `Queries.storedLanes`): each id its rule names read through
+    /// `tagRoots`, so a copy a sync fold retired names its survivor, by name
+    /// and by colour. For the words only: every write starts from the stored
+    /// set, so nothing stored is rewritten (notes/plans/vx-1186/design.md §7).
+    func shown(_ lane: GatheringLanes.Lane) -> GatheringLanes.Lane {
+        GatheringLanes.Lane(name: lane.name, rule: RuleGrammar.mapTagIDs(lane.rule) { tagRoots[$0] ?? $0 })
     }
 
     /// **13n-c U3 — the grant row's held read** (reading + the grants store
@@ -895,20 +912,22 @@ struct BookSettingsSheet: View {
     }
 
     /// A lane's name as its row says it: her name for it, else the name of
-    /// the one tag it files by (`GatheringLanes.displayName`).
+    /// the one tag it files by (`GatheringLanes.displayName`) — a copy a sync
+    /// fold retired named by its survivor (`BookSettingsModel.shown`).
     private func laneName(_ lane: GatheringLanes.Lane, at index: Int) -> String {
-        GatheringLanes.displayName(lane, at: index) { id in
+        GatheringLanes.displayName(model.shown(lane), at: index) { id in
             model.wingTags.first { $0.id == id }?.name
         }
     }
 
     /// **One lane's row in words** — "‹name› — ‹the rule as a sentence›",
-    /// each tag named in its chosen colour (VX-1134): what the row draws and
-    /// the DEBUG oracle records.
+    /// each tag named in its chosen colour (VX-1134), a retired copy as its
+    /// survivor: what the row draws and the DEBUG oracle records.
     private func laneRowRuns(_ lane: GatheringLanes.Lane, at index: Int) -> [TagWordsRun] {
-        BookLanesCopy.rowRuns(
-            name: laneName(lane, at: index), nameTag: BookLanes.oneTagID(lane).map(TagRef.id),
-            rule: CollectingCopy.ruleRuns(lane.rule, paths: model.paths))
+        let shown = model.shown(lane)
+        return BookLanesCopy.rowRuns(
+            name: laneName(lane, at: index), nameTag: BookLanes.oneTagID(shown).map(TagRef.id),
+            rule: CollectingCopy.ruleRuns(shown.rule, paths: model.paths))
     }
 
     /// One lane's row: the grip, "‹name› — ‹the rule as a sentence›", Edit…

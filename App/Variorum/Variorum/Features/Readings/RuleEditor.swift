@@ -203,6 +203,9 @@ final class RuleEditorModel: Identifiable {
     /// (`Queries.liveRootIDs`): a copy a sync fold retired maps to its live
     /// survivor, a live id to itself; a dead one is absent.
     private(set) var outflowRoots: [String: String] = [:]
+    /// The same reading for every id the stored rule and lanes name — what a
+    /// term's colour is read through (`namedTag`).
+    private(set) var termRoots: [String: String] = [:]
     private(set) var saving = false
     /// Adopted once: the sheet's `.task` loads on appear, and a load that
     /// landed after her first edit must never reset the draft under her.
@@ -366,12 +369,15 @@ final class RuleEditorModel: Identifiable {
     }
 
     /// **The tag a term names, for its colour** (VX-1134): the wing's live
-    /// row, else a referenced tag by id (the window's book); nil for a dead
-    /// term, which reads "(deleted tag)" in the faint ink.
+    /// row — a copy a sync fold retired named by its survivor's, as its words
+    /// already read (`termRoots`) — else a referenced tag by id (the window's
+    /// book); nil for a dead term, which reads "(deleted tag)" in the faint
+    /// ink.
     func namedTag(_ id: String) -> TagRef? {
         guard !id.isEmpty else { return nil }
-        if let row = tags.first(where: { $0.id == id }) { return .row(row) }
-        return referencedPaths[id] == nil ? nil : .id(id)
+        let read = termRoots[id] ?? id
+        if let row = tags.first(where: { $0.id == read }) { return .row(row) }
+        return referencedPaths[id] == nil ? nil : .id(read)
     }
 
     /// An outflow tag's words: "#path" for a live tag of the wing (a copy a
@@ -447,18 +453,18 @@ final class RuleEditorModel: Identifiable {
         }
         let id = readingID
         let fetched = try? await session.database.read {
-            db -> (Reading?, [Tag], [String: String], [String: String]) in
-            guard let reading = try Queries.reading(db, id: id) else { return (nil, [], [:], [:]) }
+            db -> (Reading?, [Tag], [String: String], [String: String], [String: String]) in
+            guard let reading = try Queries.reading(db, id: id) else { return (nil, [], [:], [:], [:]) }
             let tags = try Queries.allTags(db).filter { $0.wingId == reading.wingId }
-            var ids = Array(RuleGrammar.tagIDs(of: RuleGrammar.decode(reading.querySpec)))
-            ids += reading.autoTagIDs
+            var terms = Array(RuleGrammar.tagIDs(of: RuleGrammar.decode(reading.querySpec)))
             // VX-1037: a lane's rule names its own tags.
-            ids += GatheringLanes.decode(reading.lanes).flatMap { RuleGrammar.tagIDs(of: $0.rule) }
-            return (reading, tags, try Queries.tagPaths(db, ids: ids),
-                    try Queries.liveRootIDs(db, ids: reading.autoTagIDs))
+            terms += GatheringLanes.decode(reading.lanes).flatMap { RuleGrammar.tagIDs(of: $0.rule) }
+            return (reading, tags, try Queries.tagPaths(db, ids: terms + reading.autoTagIDs),
+                    try Queries.liveRootIDs(db, ids: reading.autoTagIDs),
+                    try Queries.liveRootIDs(db, ids: terms))
         }
-        guard let (reading, tags, paths, roots) = fetched, let reading else { return }
-        adopt(reading: reading, tags: tags, referencedPaths: paths, outflowRoots: roots)
+        guard let (reading, tags, paths, roots, termRoots) = fetched, let reading else { return }
+        adopt(reading: reading, tags: tags, referencedPaths: paths, outflowRoots: roots, termRoots: termRoots)
     }
 
     /// Internal so pins drive the model deterministically (hosted `.task`
@@ -466,13 +472,14 @@ final class RuleEditorModel: Identifiable {
     /// precedent).
     func adopt(
         reading: Reading, tags: [Tag], referencedPaths: [String: String],
-        outflowRoots: [String: String] = [:]
+        outflowRoots: [String: String] = [:], termRoots: [String: String] = [:]
     ) {
         adopted = true
         self.reading = reading
         self.tags = tags
         self.referencedPaths = referencedPaths
         self.outflowRoots = outflowRoots
+        self.termRoots = termRoots
         storedSpec = reading.querySpec
         stored = RuleGrammar.read(reading.querySpec)
         if case .rule(let term) = stored { draft = term } else { draft = nil }
