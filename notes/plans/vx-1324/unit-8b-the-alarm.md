@@ -1,4 +1,4 @@
-NOT DONE — unit 8b, the alarm (VX-1363; A-1324-37): the one test file COMPILES unchanged (`b1ebb8051` on `vx-1363-graph-table`: from scratch in the worktree, and incrementally into the fourth pin), and NOTHING has run: no leg G, no check of the walk's bound against a forked-corpse read. The line is not yet trusted. The final comment pass, the result lines and the PR are not done.
+NOT DONE — STOPPED: unit 8b, the alarm (VX-1363; A-1324-37). The file compiles unchanged at `b1ebb8051`; the window ran (G, A1, A2, all GREEN, 05:05–05:08) and **check (iii) FAILED on A2**: the line read 12.6 MiB in use where the probe's present-only count read 1.1 MiB in the same host seconds earlier and the corpse's zone held 997K. **Check (i) also failed as written**, through a misprediction of mine about what vmmap names after the zone. The step, the entry count and the base are corroborated on both legs. The in-use figure is NOT trusted. No change has been made to the file. A proposal is below (WINDOW READ), and the cold review has not run.
 
 # VX-1324 unit 8b — the alarm: VX-1363's end-of-run reading of the graph table, as its own small PR off main
 
@@ -16,9 +16,9 @@ Every claim carries one mark: **MEASURED** (a number or line on record, with whe
 | 3 | The walk's bounding rule | DECIDED (below); a READING until the corpse check (piece 7) |
 | 4 | The two WINDOW PLANs | WRITTEN (below); the check runner and the row reader kept as `probes/u8b-leg.zsh.txt` and `probes/u8b-table-rows.py.txt` |
 | 5 | The build from scratch in the worktree (`DerivedData/vx1363`) and its log read for warnings in the file | **DONE: "** TEST BUILD SUCCEEDED **"**, 04:54:23 → 05:01:40 (437 s wall; another effort's build ran beside it), at `b1ebb8051`, no change needed to compile. The log: 0 diagnostics naming `zzzAAGraphTableAlarmTests.swift` (112 warnings, all in other files); the file's per-file compile line present; the line's text and `AGGraphVMRegionBaseAddress` found in the built `VariorumTests`; one `.xctestrun`; the worktree clean |
-| 6 | Leg G (window 1) | NOT STARTED — a GO |
-| 7 | The line against the outside read in the fourth pin (window 2: legs A1, A2; A3 does not run tonight — the machine lets pages go) | **THE FOURTH PIN IS MINE FROM 05:02:01** (checked idle first: no runner or build on it, porcelain empty) until window 2's legs are read; then given back. **Its build DONE: "** TEST BUILD SUCCEEDED **"**, 05:02:01 → 05:03:55 (114 s, incremental), the file copied into the ignored scratchpad from `b1ebb8051` (`cmp` identical), 0 diagnostics naming it, the line's text in the pin's bundle beside the probes' strings, porcelain still empty. The runner and reader written into the session's scratch folder (`cmp` identical to the kept texts, `zsh -n` clean). **READY for a GO**; legs not run |
-| 8 | The final comment pass over the one file; a commit carrying the result lines; READY/DONE | NOT STARTED |
+| 6 | Leg G (window 1) | **DONE, GREEN, as predicted** (WINDOW READ) |
+| 7 | The line against the outside read in the fourth pin (window 2: legs A1, A2; A3 does not run tonight — the machine lets pages go) | **RUN: A1 all four checks hold; A2 GREEN as a run, checks (ii) and (iv) hold, (i) failed as written (the step corroborated otherwise), (iii) FAILED** (WINDOW READ). The file was taken out of the pin's scratchpad and the pin GIVEN BACK at 05:09:05 (scratchpad listing and porcelain as before; no memory graph written; the products and unit 8's four probes untouched). Before that: **THE FOURTH PIN WAS MINE FROM 05:02:01** (checked idle first: no runner or build on it, porcelain empty) until window 2's legs are read; then given back. **Its build DONE: "** TEST BUILD SUCCEEDED **"**, 05:02:01 → 05:03:55 (114 s, incremental), the file copied into the ignored scratchpad from `b1ebb8051` (`cmp` identical), 0 diagnostics naming it, the line's text in the pin's bundle beside the probes' strings, porcelain still empty. The runner and reader written into the session's scratch folder (`cmp` identical to the kept texts, `zsh -n` clean). **READY for a GO**; legs not run |
+| 8 | The final comment pass over the one file; a commit carrying the result lines; READY/DONE | HELD — the in-use definition must be ruled first (WINDOW READ, THE PROPOSAL) |
 
 ## THE ORCHESTRATOR'S RULINGS ON THIS RECORD (relayed at the lift, 04:53)
 
@@ -119,6 +119,113 @@ Most of the file is the probe's own shapes, which compiled and ran in ten legs: 
 3. `static let steps: [UInt64] = [1, 4, 16, 64, 256, 1024].map { UInt64($0) << 20 }` — inference of a literal through `map`.
 4. `for index in 0..<min(Int(filled), pages) where dispositions[index] & held != 0 && dispositions[index] & givenBack == 0` — precedence (`&` binds tighter than `!=` in Swift).
 5. `if let unread = unread { … }` inside a computed property of a `private struct`, and the struct's implicit `init()` called from its own static.
+
+## WINDOW READ — G, A1, A2 (claim `vx-1324`, 05:05:4x → 05:07:50, the stage coordinator's GO of 05:05, untimed, beside builds)
+
+**At the claim (05:05:42):** zero Variorum instances by both strict forms, no Problem Reporter, no booted simulator, the QUIET flag absent, load 25.63 32.27 21.41 (another build of this run in a different worktree); the newest crash report the polish round's 02:34:49 one, and a marker file touched for counting new ones. **At the release (05:07:50):** zero instances by both forms, no Problem Reporter, **0 new crash reports** since the marker, no booted simulator, load 29.53 31.66 22.65.
+
+### The result lines (MEASURED, each from the driver's `result.txt` and `meta.txt`)
+
+| Leg | The run's own line | Executed / expected | Failing | Restarts · new crash reports · instances after | Evidence (ignored) |
+|---|---|---|---|---|---|
+| G | "✔ Test run with 13 tests in 4 suites passed after 7.130 seconds." | 13 of 13, skipped 0 (`assert-tests-ran` GREEN); 4 suites named, 4 started | none | 0 · 0 · 0 | `~/dev/variorum-vx-1363/App/Variorum/DerivedData/vx1363-evidence/G/` (tree `b1ebb8051`, clean) |
+| A1 | "✔ Test run with 2 tests in 2 suites passed after 18.994 seconds." | 2 of 2, skipped 0 (GREEN); 2 named, 2 started | none | 0 · 0 · 0 | the fourth pin's `DerivedData/vx1324-u8/u8w/A1/` (tree `1f212f43e`, clean) |
+| A2 | "✔ Test run with 5 tests in 3 suites passed after 26.308 seconds." | 5 of 5, skipped 0 (GREEN); 3 named, 3 started | none | 0 · 0 · 0 | `…/u8w/A2/` |
+
+### The alarm's line, exactly as each leg printed it
+
+- **G:** `graph table: step 64 of 1,024 MiB (that ceiling is an outside reading); 1.1 MiB in use now, the highest page in use ends at 1.1 MiB (4 map entries from 0x13932c000; macOS 27.0.1)`
+- **A1:** `graph table: step 4 of 1,024 MiB (that ceiling is an outside reading); 1.1 MiB in use now, the highest page in use ends at 1.1 MiB (2 map entries from 0x122a34000; macOS 27.0.1)`
+- **A2:** `graph table: step 64 of 1,024 MiB (that ceiling is an outside reading); 12.6 MiB in use now, the highest page in use ends at 15.5 MiB (4 map entries from 0x139354000; macOS 27.0.1)`
+
+### Leg G (MEASURED, its console log)
+
+The order, as predicted:
+1. `BookOutlineCostTests`' three tests (3.992 s).
+2. The coverage suite. Its own line: **"left-windows coverage: 886 files, 323 make a window, 390 helpers, opt-outs none"** — one file more than main, the same 323 window files as session 5a's L1. Its 7 tests passed.
+3. The alarm's suite. Its line printed between its test's start and pass lines, after the coverage suite's end.
+4. The close: `aRunAskedToBeActiveWasActiveFromTheHoldToHere()` passed (0.001 s, nothing asked) and **`theClosesFileSortsAfterEveryOtherSourceFileOfTheTarget()` passed** (0.007 s) with this file in the target.
+
+The line reads the let-go state's figures, as predicted: step 64, 4 entries, 1.1 MiB in use.
+
+### Leg A1 — the small table: all four checks HOLD
+
+The corpse at the end probe's HOLD (05:06:50; summary 1.6 s, at the base 0.2 s, the whole map 0.9 s, heap 15.6 s):
+- The zone row: `AttributeGraph_0x7cf70bc2a0  4096K  1136K  1136K  0K  23049  997K  139K  13%  2`.
+- The old-mapping row: `AttributeGraph Data (old mapping)  1024K … 1`.
+
+The rows from the base (`hold-end-table-rows.txt`):
+```
+touches  +0.00 .. +1.00 MiB    1.00 MiB  shared memory   r--/r-x  SM=SHM  AttributeGraph_0x7cf70bc2a0
+touches  +1.00 .. +4.00 MiB    3.00 MiB  Malloc          rw-/rwx  SM=COW  AttributeGraph_0x7cf70bc2a0
+touches  +4.00 .. +11.52 MiB   7.52 MiB  mapped file     r--/rw-  SM=COW  (a system font)
+touches  +11.52 .. +17.95 MiB  6.44 MiB  mapped file     r--/rw-  SM=COW  (a system appearance bundle)
+touches  +17.95 .. +36.86 MiB 18.91 MiB  mapped file     r--/rw-  SM=COW  (a GPU driver bundle)
+touches  +36.86 .. +39.09 MiB  2.23 MiB  mapped file     r--/rw-  SM=COW  (a system font)
+touches  +39.09 .. +39.25 MiB  0.16 MiB  Malloc Metadata rw-/rwx  SM=COW  (a malloc zone's structure)
+GAP      +39.27 .. +39.28 MiB
+```
+The end probe's old walk at the hold: `agEntries=7 agRegionMB=39.2 agTags=[0, 1] agInUseMB=3.7`; after it `agInUseMB=3.5`.
+
+The checks:
+- **(i) STEP holds.** The zone-named rows end at +4.00 MiB, which is base + step 4. The next touching row is of another type (a mapped file).
+- **(ii) ENTRIES holds.** 2 = 2 rows.
+- **(iii) IN USE holds.** 1.1 MiB lies between 0.97 MiB allocated and the bound 1.77 MiB. It is below the old walk's 3.5, which counted the touching mapped files' pages.
+- **(iv) BASE holds.** `0x122a34000` is the line's base, the HOLD line's base, and the first row's start.
+
+**This is the case the bound exists for.** About 35 MiB of touching tag-0 mappings followed the table — mapped system files, which carry no user tag. The old walk ran over them to 39.2 MiB; the line stopped at 4.
+
+**Measured too: a protection or share-mode bound would have been wrong.** The table's 3 MiB entry here is `rw-/rwx SM=COW`, typed "Malloc" by vmmap. On A2's host it is `r--/r-x SM=SHM`.
+
+### Leg A2 — the stepped table: (ii) and (iv) hold, (i) FAILED AS WRITTEN, (iii) FAILED
+
+The corpse at the HOLD (05:07:37; summary 3.1 s, at the base 1.0 s, the whole map 3.6 s, heap 13.9 s):
+- The zone row: `AttributeGraph_0x790d0bc2a0  4096K  2976K  32K  0K  23049  997K  0K  0%  2`.
+- The old-mapping row: `AttributeGraph Data (old mapping)  3072K  2048K  2048K  0K … 3`. The whole map's own row for it reads `3072K 0K 0K 2048K` — **2 MiB of the old mappings SWAPPED/compressed** on this host (load near 30).
+- `heap` shows no `NSHostingView<BookView>` and no `BookViewModel` instance (the mount was let go).
+
+The rows from the base:
+```
+touches  +0.00 .. +1.00 MiB    1.00 MiB  shared memory   r--/r-x  SM=SHM  [1024K 0K 0K 0K]      AttributeGraph_0x790d0bc2a0
+touches  +1.00 .. +4.00 MiB    3.00 MiB  shared memory   r--/r-x  SM=SHM  [3072K 2976K 32K 0K]  AttributeGraph_0x790d0bc2a0
+touches  +4.00 .. +16.00 MiB  12.00 MiB  shared memory   r--/r-x  SM=SHM  [12.0M 11.5M 0K 0K]   (no detail)
+touches  +16.00 .. +64.00 MiB 48.00 MiB  Untagged        rw-/rwx  SM=COW  [48.0M 0K 0K 0K]      (no detail)
+GAP      +506.72 .. +506.78 MiB
+```
+
+The end probe's old walk (present-only):
+- At the hold: `agEntries=4 agRegionMB=64.0 agTags=[0] agInUseMB=1.1 agHighestInUseMB=1.1 agPresentMB=19.5 agReusableMB=18.4`.
+- After the hold: `agInUseMB=1.1 agHighestInUseMB=1.1 agPresentMB=1.1 agReusableMB=0.0`.
+
+The checks:
+- **(i) FAILED AS WRITTEN; the step is CORROBORATED otherwise.**
+  - vmmap names only the first two rows (4 MiB) after the zone, and the row after them is "shared memory", not a reserved row.
+  - My prediction was wrong, not the line. In the let-go state vmmap's zone row covers only the first 4 MiB of a 64 MiB table. L0c's corpse row already read `4096K … 2` at the 64 MiB step, and I misread it when writing the check.
+  - **Three things on the corpse side corroborate step 64:**
+    - The table's rows are exactly 1, 3, 12 and 48 MiB — the growth tails 3·4ⁿ — touching and summing to exactly 64 MiB, then a gap of over 440 MiB.
+    - **The old-mapping row counts 3 regions: three growths from 1 MiB, so 64 MiB.** A1's 1 region means 4 MiB, and L0r's 3 and L0's 4 match their own steps too. This is a corpse-side reading of the step independent of the walk (a READING that one old mapping is left per growth, consistent with all five hosts on record).
+    - The old walk itself read 4 entries, 64.0 MiB, tags [0], with a gap after.
+- **(ii) ENTRIES holds.** 4 = the 4 rows from the base to +64.
+- **(iii) IN USE FAILED.** The line read 12.6 MiB, above the zone's 0.97 MiB allocated and its bound of 1.77, and above the old walk's present-only 1.1 MiB read seconds before in the same host with nothing mounting between. The line's highest page in use (15.5 MiB) falls inside the 12 MiB row at +4..+16 MiB, whose corpse resident at the hold was 11.5M. **The only difference between the two counts is the PAGED_OUT bit I added**, so at least 11.5 MiB of that row read as paged out at the line's moment (MEASURED as a difference; that it is that bit is the one change between the two definitions). That it is not live data is MEASURED by the zone's 997K allocated and the let-go `heap`.
+  - The mechanism is NOT shown. A READING that fits: the 18.4 MiB of reusable pages left the resident set during the hold; on a shared-memory row (SM=SHM, mapped twice), a reusable page may be compressed rather than discarded under pressure, and then reports PAGED_OUT without REUSABLE. The swapped old mappings (2 MiB) show that the compressor was taking table memory on this host.
+  - **The lookup's "REUSABLE never with PAGED_OUT" holds at an instant but does not protect the count across a page's life.**
+- **(iv) BASE holds.** `0x139354000` everywhere.
+
+### What this changes — THE PROPOSAL (nothing changed in the file; the cold review has not run)
+
+1. **In use goes back to the probe's measured definition: PRESENT and not REUSABLE.**
+   - In every leg of unit 8 and in A1/A2, that count agreed with the zone's bytes allocated within +16–24% (A2's old walk: 1.1 against 997K).
+   - In the file: `let held = Int32(VM_PAGE_QUERY_PAGE_PRESENT)`.
+   - The doc's sentence becomes: "present and not given back as reusable; a page the compressor holds is not counted — so under memory pressure the figure can read low, and the step is the alarm that does not."
+   - My earlier change (FOR THE ORCHESTRATOR 3, accepted) is withdrawn on this evidence: it over-read eleven-fold on the first host under pressure.
+   - **Option, yours:** also print the compressed pages separately ("… 1.1 MiB in use now, 11.5 MiB more held by the compressor, live or not …"). That keeps the fact without calling it in use. I recommend the plain revert: the alarm's job is the step, and a figure whose meaning is unknown invites a wrong reading at a gate.
+2. **The file's other claims stand as measured.** These are the step, the entry count, the base, the bound by tag and step (A1 is its live case), the name and its order (G, the close's pin), and the zero failures.
+3. **The corpse check for any re-run is corrected to what A1/A2 showed.** (i) becomes: the touching rows from the base sum to exactly the line's step, then a gap or a row of another type; and the old-mapping row's region count n gives the step 4ⁿ MiB. vmmap's zone naming is NOT the table's extent in the let-go state.
+4. **What it costs:**
+   - One edit of two lines in the file (the mask and the doc sentence), committed by path.
+   - One incremental build in the worktree; then G again, plus A2 again in the pin (its pin build is 114 s) to show (iii) with the present-only count against the corpse.
+   - About 5 minutes on the stage.
+   - The cold review then reads the corrected file. The review comes after the change, so no second review round is needed for it.
 
 ## READY — THE PAIR AS IT NOW STANDS (both builds done; one claim, back to back; the machine lets pages go)
 
