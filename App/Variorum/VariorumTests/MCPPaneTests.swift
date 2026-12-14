@@ -121,7 +121,11 @@ struct MCPPaneTests {
     @Test func thePaneSitsBesideTagsAndItsRowsAreSearchable() throws {
         let panes = SettingsPane.allCases
         let index = try #require(panes.firstIndex(of: .mcp))
-        #expect(panes[index - 1] == .tags)
+        // VX-1088 (A JUSTIFIED EDIT — the contract moved, R-1036-24): Wings is
+        // the pane after Tags, so MCP now follows Wings; Protection still
+        // follows MCP.
+        #expect(panes[index - 1] == .wings)
+        #expect(panes[index - 2] == .tags)
         #expect(panes[index + 1] == .protection)
         #expect(SettingsPane.mcp.title == "MCP", "R-13n-5 named it")
         // Every row the pane draws is a catalog row, so the search finds it:

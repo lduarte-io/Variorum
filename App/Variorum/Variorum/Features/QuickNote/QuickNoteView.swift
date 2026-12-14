@@ -504,7 +504,8 @@ struct QuickNoteView: View {
     /// with its own ▾ (`VoicedMenu`), at the header's trailing end: the landing
     /// wing's name, in the muted ink at rest (Home — the default), in the
     /// accent once redirected, so a capture aimed elsewhere visibly differs.
-    /// Its list is the switcher's (Home first, then the wings in order). Never
+    /// Its list is the switcher's, in her order (`WingOrder` — Home first until
+    /// she places it). Never
     /// a key-view stop and no key of its own: the box keeps the keyboard, and
     /// a pick hands the caret straight back to the words (the title chip's
     /// road). Not a registry act — nothing is written until the filing, which

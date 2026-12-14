@@ -61,6 +61,15 @@ public enum FractionalIndex {
         return String(result.map { digitCharacters[$0] })
     }
 
+    /// Whether `key` is one `between` accepts as a neighbour: non-empty,
+    /// base-62 only, never ending in `'0'`. A key read from a synced value is
+    /// checked here before it bounds a new one, because `between` treats a
+    /// malformed neighbour as a programming error.
+    public static func isValidKey(_ key: String) -> Bool {
+        guard let last = key.last, last != "0" else { return false }
+        return key.allSatisfy { digitValues[$0] != nil }
+    }
+
     // MARK: - Implementation
 
     private static func digits(of key: String) -> [Int] {

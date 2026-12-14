@@ -8,7 +8,9 @@ import Foundation
 /// - A tag term holds the tag's ID, never its path (§19's ruling —
 ///   `renameTag` can never break a rule); matching is SUBTREE by the live
 ///   tag's path (`video/` matches `video/ideas`); a term whose tag is dead
-///   or missing matches NOTHING and displays "(deleted tag)".
+///   or missing matches NOTHING and displays "(deleted tag)". A term naming
+///   a tag a sync fold RETIRED is read as its survivor's
+///   (`Queries.ruleReadThroughFolds` — notes/plans/vx-1186/design.md §7).
 /// - LEGACY terms (profile, entry-date bounds) exist solely because v1
 ///   specs carried them: the v1_18 migration grandfathers them so no
 ///   existing gathering changes its assembly. No editing face ever offers

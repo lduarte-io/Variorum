@@ -49,41 +49,66 @@ final class WingsModel {
     /// `init(session:)` (`WingsModel+Mac.swift`); a phone face hands its own
     /// road (the shared table's `sentence(for:roads:)`).
     @ObservationIgnored let refusalWords: (Error) -> String
+    /// **Where this brain's receipts and refusals are said** — the session's
+    /// one seam for every window's brain but one: the Settings window's,
+    /// which speaks into its own centre so a message born in Settings ▸ Wings
+    /// is said on the pane's line alone (`AppSettingsView.paneWings`).
+    @ObservationIgnored let status: StatusCenter
 
-    /// The live ADDITIONAL wings, in switcher order (Home is virtual).
+    /// The live ADDITIONAL wings, in their rows' `(position, id)` order (Home
+    /// is virtual); her whole order, Home placed, is `rows`.
     private(set) var wings: [Wing] = []
+    /// **Her wing choices** (VX-1088 — the order's Home place, each wing's
+    /// colour and two switches, the Starred choice): read beside the wings in
+    /// the one tracked read, so a change arriving by sync redraws every face.
+    private(set) var choices = WingChoices()
     /// **VX-268 — who reaches each WING now** (the ONE icon on the switcher's
     /// rows — ⌘L's sheet and the ▾ menu; "a shared wing never shows as shared
     /// there"): `Queries.mcpWingReaches` — a wing grant on it or the open book,
     /// `decideWing`'s read. Keyed by wing id, Home `''`. ∝ the wings × the
     /// approved clients; never reads `container`.
     private(set) var reach: [String: [MCPPlaceReach]] = [:]
-    /// **VX-377 (the VX-620 run, batch 4) — every wing act this model LANDED,
-    /// counted** (`move`, `copy`, `moveBook`, `moveContents`): a SIGNAL the
-    /// window's one-shot wing reads key on, so they re-ask after any wing act
-    /// from ANY door in the window — the sidebar's note rows (their doors' wing,
-    /// the Open indicator) and the note ▾ menu's context. VX-425's rule ("the
-    /// wing listings re-ask after any move") held only per door before: each
-    /// renderer's `onDone` re-asked its OWN surface, and ⌘K's selector has no
-    /// surface's `onDone` to call. Never a decision (P-4) — each read asks the
-    /// store again.
-    private(set) var actGeneration = 0
+    /// **Every wing act LANDED, counted** (`move`, `copy`, `moveBook`,
+    /// `moveContents`) — the SESSION's count (`WingState.actGeneration`), so
+    /// an act from any window's brain, Settings ▸ Wings' included, re-asks
+    /// every window's one-shot wing reads: the sidebar's note rows (their
+    /// doors' wing, the Open indicator), the note ▾ menu's context, the pane's
+    /// "what it holds" — so the wing listings re-ask after a move from any
+    /// door, ⌘K's selector included, which has no surface's `onDone` to call
+    /// (VX-425). Never a decision (P-4) — each read asks the store again.
+    var actGeneration: Int { session.wing.actGeneration }
 
-    init(session: AppSession, refusalWords: @escaping (Error) -> String) {
+    init(
+        session: AppSession, status: StatusCenter? = nil,
+        refusalWords: @escaping (Error) -> String
+    ) {
         self.session = session
+        self.status = status ?? session.status
         self.refusalWords = refusalWords
     }
 
     /// The four acts' one bump, after their write landed (a refusal changed
     /// nothing, so it signals nothing).
     func wingActLanded() {
-        actGeneration &+= 1
+        session.wing.wingActLanded()
     }
 
-    /// Held — the `wing` table alone (a handful of rows; nothing else wakes it).
+    /// What the one tracked read answers: the live wings and her choices.
+    nonisolated struct Snapshot: Equatable, Sendable {
+        let wings: [Wing]
+        let choices: WingChoices
+
+        static func read(_ db: Database) throws -> Snapshot {
+            Snapshot(wings: try Queries.wings(db), choices: try Queries.wingChoices(db))
+        }
+    }
+
+    /// Held — the `wing` table and the wing choices' five `setting` rows (a
+    /// handful of rows each; a write to another setting re-reads them, and
+    /// the observation's duplicate filter keeps it from reaching a face).
     func track() async {
         do {
-            for try await value in session.database.observe({ db in try Queries.wings(db) }) {
+            for try await value in session.database.observe({ db in try Snapshot.read(db) }) {
                 adopt(value)
             }
         } catch {}
@@ -94,13 +119,20 @@ final class WingsModel {
         wings = new
         // 13n-c Stage B R1 B6: ⌘L's gate — Home + the live wings.
         session.wing.noteWingCount(new.count + 1)
+        if new.isEmpty { onlyHomeLeft() }
         // A wing that died (here or on another device) returns the app home.
         let live = Set(new.map(\.id))
         session.wing.revalidate { $0.isEmpty || live.contains($0) }
     }
 
+    /// The wings and her choices together (the tracked read's answer).
+    func adopt(_ snapshot: Snapshot) {
+        if choices != snapshot.choices { choices = snapshot.choices }
+        adopt(snapshot.wings)
+    }
+
     func load() async {
-        if let value = try? await session.database.read({ try Queries.wings($0) }) {
+        if let value = try? await session.database.read({ try Snapshot.read($0) }) {
             adopt(value)
         }
     }
@@ -126,9 +158,21 @@ final class WingsModel {
         id.isEmpty ? WingWords.home : (wings.first { $0.id == id }?.name ?? WingWords.home)
     }
 
-    /// The switcher's rows: Home FIRST, then the live wings in order.
+    /// **The switcher's rows in HER order** (VX-1088, `WingOrder` — Home
+    /// first until she places it): the ▾ list, ⌘L's sheet, ⌘1–⌘9, both
+    /// cycles, Settings ▸ Wings and the phone's wing list all read this list.
     var rows: [Row] {
-        [Row(id: "", name: WingWords.home)] + wings.map { Row(id: $0.id, name: $0.name) }
+        let names = Dictionary(wings.map { ($0.id, $0.name) }, uniquingKeysWith: { first, _ in first })
+        let order = WingOrder.orderedIDs(
+            wings: wings.map { WingOrder.Place(id: $0.id, position: $0.position) },
+            homePosition: choices.homePosition)
+        return order.map { Row(id: $0, name: $0.isEmpty ? WingWords.home : names[$0] ?? WingWords.home) }
+    }
+
+    /// **The colour a wing wears** — her choice, else its default
+    /// (`WingColor`, the one resolution every face calls).
+    func color(of id: String) -> TagColorChoice {
+        WingColor.color(of: id, wings: wings, choices: choices)
     }
 
     /// The wings a note or book in `wingID` can move or copy to (every other
@@ -157,7 +201,8 @@ final class WingsModel {
 
     // MARK: - 13n-c U4 — ⌘L and the cycling masthead (VX-157)
 
-    /// The switcher's rows in the pure brain's shape (Home first).
+    /// The switcher's rows in the pure brain's shape, in her order (`WingOrder`
+    /// — Home first until she places it).
     var switcherRows: [WingSwitcherBrain.Row] {
         rows.map { WingSwitcherBrain.Row(id: $0.id, name: $0.name) }
     }
@@ -183,6 +228,27 @@ final class WingsModel {
     /// wired (a pin, a preview) lands nowhere.
     @ObservationIgnored var landInBookcase: () -> Void = {}
 
+    /// **A deliberate switch was made** — wired by the window that owns this
+    /// model to what such a switch ends there (the Mac: its Library's All
+    /// Wings view, P-1086-A-6).
+    /// Composition, never a broadcast (P-4); the cross-wing follow never
+    /// passes here. A model no window wired ends nothing.
+    @ObservationIgnored var deliberateSwitchMade: () -> Void = {}
+
+    /// **The Library masthead's word, pressed while it reads "All wings"**
+    /// (P-1086-A-6): wired by the window to its Library's scope —
+    /// true when the press returned that Library to the wing she stands in,
+    /// so the in-place cycle moves her nowhere. A model no window wired
+    /// answers false.
+    @ObservationIgnored var libraryWordLeavesAllWings: () -> Bool = { false }
+
+    /// **The store holds Home alone** — said at every read that finds no
+    /// other wing (here or by sync, whatever window is showing), wired by the
+    /// window to what one wing ends there (the Mac: its Library's All Wings
+    /// pick, P-1086-A-6), so a wing made later never brings the pick back.
+    /// A model no window wired ends nothing.
+    @ObservationIgnored var onlyHomeLeft: () -> Void = {}
+
     /// **THE ONE DELIBERATE ROAD** (VX-833, her ruling: *"let's just keep
     /// landing in the bookcase. i want it to be consistent"*; the run's fork
     /// ruling, Q-B2 (a) + P-828-1 (ii)(a)). Every door whose act is choosing a
@@ -202,10 +268,11 @@ final class WingsModel {
     /// (`cycleInPlace`) — the wing switches and is said, and she stays in the
     /// Library, which re-scopes under her. Every other door still lands.
     func goTo(_ id: String, saying: Bool, landing: Bool = true) {
+        deliberateSwitchMade()
         if id != currentID {
             switchTo(id)
             if saying {
-                session.status.receipt(WingFollow.nowIn(name(of: id), isHome: id.isEmpty))
+                status.receipt(WingFollow.nowIn(name(of: id), isHome: id.isEmpty))
             }
         }
         if landing { landInBookcase() }
@@ -223,22 +290,31 @@ final class WingsModel {
         if let nextWing { switchSaying(nextWing.id) }
     }
 
-    /// **VX-870 (the VX-914 run, batch 4) — the LIBRARY masthead's cycle
-    /// switches IN PLACE**: the next wing, said ("Now in …" — a cycle is blind
-    /// until it is said), and NO landing — she stays in the Library and it
-    /// re-scopes to the new wing under her (its listing re-asks on the wing:
-    /// `LibraryCatalogView`'s `.task(id: session.wing.currentID)`), so clicking
-    /// again keeps cycling where her pointer already is. The deliberate carve-
-    /// out from VX-833's one road (the vx-828 record's Q-B2 (b) shape, the
-    /// Library only): the Bookcase's cycle (`cycle`, which lands where she
-    /// already stands), ⌘L, the ▾ list and ⌘1–⌘9 all still land on the wing's
-    /// Bookcase.
+    /// **The LIBRARY masthead's cycle switches IN PLACE** (VX-870): the next
+    /// wing, said ("Now in …" — a cycle is blind until it is said), and NO
+    /// landing — she stays in the Library and it re-scopes to the new wing
+    /// under her (its listing re-asks on the wing:
+    /// `LibraryCatalogView.listingKey`), so clicking again keeps cycling where
+    /// her pointer already is. The Library's carve-out from the one deliberate
+    /// road: the Bookcase's cycle (`cycle`, which lands where she already
+    /// stands), ⌘L, the ▾ list and ⌘1–⌘9 all still land on the wing's
+    /// Bookcase. While the word reads "All wings" its press returns the
+    /// Library to the wing she stands in instead.
     func cycleInPlace() {
+        if libraryWordLeavesAllWings() { return }
         if let nextWing { goTo(nextWing.id, saying: true, landing: false) }
     }
 
+    /// **A brain that arranges the wings and never goes into one** — the
+    /// Settings window's (`AppSettingsView.paneWings`): a wing it makes is not
+    /// stood in, and the one switch it cannot avoid (deleting the wing she
+    /// stands in returns her Home) is said where she stands, in the session's
+    /// seam (P-1086-R1-1). A window's own brain goes where it acts.
+    @ObservationIgnored var arrangesOnly = false
+
     /// New Wing… — named at birth (the door guard refuses Home's name and a
-    /// live wing's, E13's shape), then switched to.
+    /// live wing's, E13's shape), then switched to (never from a brain that
+    /// `arrangesOnly`).
     @discardableResult
     func mint(named raw: String) async -> Bool {
         let name = raw.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -248,11 +324,15 @@ final class WingsModel {
                 return try ops.createWing(name: name)
             }
             await load()
-            switchTo(wing.id)
-            session.status.receipt(WingCopy.minted(wing.name))
+            if arrangesOnly {
+                status.receipt(WingCopy.mintedStayingPut(wing.name))
+            } else {
+                switchTo(wing.id)
+                status.receipt(WingCopy.minted(wing.name))
+            }
             return true
         } catch {
-            session.status.refuse(refusalWords(error))
+            status.refuse(refusalWords(error))
             return false
         }
     }
@@ -266,7 +346,7 @@ final class WingsModel {
             }
             await load()
         } catch {
-            session.status.refuse(refusalWords(error))
+            status.refuse(refusalWords(error))
         }
     }
 
@@ -281,7 +361,7 @@ final class WingsModel {
         }
         guard let contents else { return false }
         if !contents.isEmpty {
-            session.status.refuse(WingWords.notEmpty(name(of: id), contents))
+            status.refuse(WingWords.notEmpty(name(of: id), contents))
             return false
         }
         return true
@@ -291,14 +371,17 @@ final class WingsModel {
         let name = name(of: id)
         do {
             try await session.runner.run { ops in try ops.deleteWing(id) }
-            if currentID == id { switchTo("") }
+            if currentID == id {
+                switchTo("")
+                if arrangesOnly { session.status.receipt(WingFollow.nowIn(WingWords.home, isHome: true)) }
+            }
             await load()
-            session.status.receipt(WingCopy.deleted(name))
+            status.receipt(WingCopy.deleted(name))
         } catch OperationError.wingNotEmpty(_, let contents) {
             // Raced: something landed in it between the ask and the act.
-            session.status.refuse(WingWords.notEmpty(name, contents))
+            status.refuse(WingWords.notEmpty(name, contents))
         } catch {
-            session.status.refuse(refusalWords(error))
+            status.refuse(refusalWords(error))
         }
     }
 
@@ -324,7 +407,7 @@ final class WingsModel {
             try Queries.wingMovePreview(db, postID: postID)
         }) else { return nil }
         if let frozen = preview.frozenBook {
-            session.status.refuse(WingCopy.frozen(title, book: frozen))
+            status.refuse(WingCopy.frozen(title, book: frozen))
             return nil
         }
         guard !preview.leaves.isEmpty else {
@@ -342,10 +425,10 @@ final class WingsModel {
             let result = try await session.runner.run { ops in
                 try ops.moveNoteToWing(postID, to: wingID)
             }
-            wingActLanded()  // VX-377: the window's one-shot wing reads re-ask
-            session.status.receipt(WingCopy.moved(title, to: wingName, left: result.leftBooks.count))
+            wingActLanded()  // VX-377: every window's one-shot wing reads re-ask
+            status.receipt(WingCopy.moved(title, to: wingName, left: result.leftBooks.count))
         } catch {
-            session.status.refuse(refusalWords(error))
+            status.refuse(refusalWords(error))
         }
     }
 
@@ -355,10 +438,10 @@ final class WingsModel {
             _ = try await session.runner.run { ops in
                 try ops.copyNoteToWing(postID, to: wingID)
             }
-            wingActLanded()  // VX-377: the window's one-shot wing reads re-ask
-            session.status.receipt(WingCopy.copied(title, to: wingName))
+            wingActLanded()  // VX-377: every window's one-shot wing reads re-ask
+            status.receipt(WingCopy.copied(title, to: wingName))
         } catch {
-            session.status.refuse(refusalWords(error))
+            status.refuse(refusalWords(error))
         }
     }
 }
@@ -413,11 +496,11 @@ struct NoteMenuWingContext: Equatable, Sendable {
         current?.postID == postID
     }
 
-    /// **VX-377 — the context's LOAD key**: the note, and the window's wing-act
+    /// **The context's LOAD key**: the note, and the session's wing-act
     /// signal (`WingsModel.actGeneration`). A move of THIS note from any other
-    /// door — ⌘K's selector, a sidebar or Library row — re-loads it, so the
-    /// note ▾ menu never lists the wing the note now lives in (VX-425's rule;
-    /// before, only the bar's own doors' `onDone` re-asked it).
+    /// door — ⌘K's selector, a sidebar or Library row, another window —
+    /// re-loads it, so the note ▾ menu never lists the wing the note now lives
+    /// in (VX-425).
     struct LoadKey: Equatable, Sendable {
         let postID: String
         let wingActs: Int
@@ -440,6 +523,11 @@ nonisolated enum WingCopy {
     // finder), and the doors that MAKE or CROSS one say what it is.
     static func minted(_ name: String) -> String {
         "Made the wing \u{201C}\(name)\u{201D} \u{2014} a separate library; you're in it now."
+    }
+    /// A wing made where she arranges the wings (Settings ▸ Wings), which does
+    /// not take her into it (P-1086-R1-1).
+    static func mintedStayingPut(_ name: String) -> String {
+        "Made the wing \u{201C}\(name)\u{201D} \u{2014} a separate library."
     }
     static func deleted(_ name: String) -> String { "Deleted the wing \u{201C}\(name)\u{201D}." }
     static func moved(_ title: String, to wing: String, left: Int) -> String {

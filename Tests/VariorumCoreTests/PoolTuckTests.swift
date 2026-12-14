@@ -130,10 +130,14 @@ struct PoolTuckTests {
             let pool = try listing(db)
             #expect(pool.looseCount == 0)
             #expect(pool.tucked.map(\.postID) == [note.id])
+            // …another LIVE wing's gathering tucks nothing here (a wing id
+            // naming no live wing would read as Home's — the dangling-wing
+            // rule, VX-1086).
+            let other = try ops.createWing(name: "Other")
             try db.write { db in
                 try db.execute(
-                    sql: "UPDATE reading SET wing_id = 'other-wing' WHERE id = ?",
-                    arguments: [ruled.id])
+                    sql: "UPDATE reading SET wing_id = ? WHERE id = ?",
+                    arguments: [other.id, ruled.id])
             }
             #expect(try listing(db).tuckedCount == 0)
         }

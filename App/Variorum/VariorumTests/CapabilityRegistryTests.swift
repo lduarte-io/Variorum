@@ -452,6 +452,10 @@ struct CapabilityRegistryTests {
             // rows (Dismiss · Clear All) and headers (Clear All · the dial's
             // twin) — their only renderer.
             .union(MCPTrailSection.contextMenuCapabilities)
+            // VX-1088 (A JUSTIFIED EDIT, the same class — a new renderer is a
+            // new line): Settings ▸ Wings' card menu, the reorder's keyboard
+            // road (Move Up · Move Down).
+            .union(WingsPane.contextMenuCapabilities)
         #expect(rendered == CapabilityRegistry.doored(.contextMenu))
     }
 
@@ -763,6 +767,11 @@ struct CapabilityRegistryTests {
             // VX-874 (the VX-878 run, batch 3 — A JUSTIFIED EDIT, the same
             // class): the section's row ✕ — the dismiss's visible door.
             .union(MCPTrailSection.rowManageCapabilities)
+            // VX-1088 (A JUSTIFIED EDIT, the same class — a new renderer is a
+            // new line): Settings ▸ Wings renders the pane's five acts (a
+            // wing's place, its colour, its two switches, the Starred choice)
+            // — their only renderer — and the switcher's four on each card.
+            .union(WingsPane.surfaceCapabilities)
         #expect(rendered == CapabilityRegistry.doored(.surface))
     }
 

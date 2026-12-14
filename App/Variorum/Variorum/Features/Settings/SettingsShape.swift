@@ -61,6 +61,10 @@ nonisolated enum SettingsPane: String, CaseIterable, Identifiable, Sendable {
     /// ⌘/ helper shows, because two copies of a list is two lists.
     case shortcuts
     case tags
+    /// The wings — her order, a colour for each, each wing's two switches,
+    /// the Starred choice and the switcher's doors (P-1086-A-10).
+    /// After Tags (both are a wing's own furniture), before MCP.
+    case wings
     /// 13n-b U1: the MCP door (R-13n-5 named it "MCP"). Beside Tags and
     /// before Protection — who may reach the library sits next to how it is
     /// locked; PROVISIONAL P-13nb-U1-9 (13r's ruled Diagnostics placement,
@@ -85,6 +89,7 @@ nonisolated enum SettingsPane: String, CaseIterable, Identifiable, Sendable {
         case .writing: "Writing"
         case .shortcuts: "Shortcuts"
         case .tags: "Tags"
+        case .wings: "Wings"
         case .mcp: "MCP"
         case .protection: "Protection"
         case .dataSafety: "Data Safety"
@@ -107,6 +112,7 @@ nonisolated enum SettingsPane: String, CaseIterable, Identifiable, Sendable {
         // 13i-d U6 (a) — found on the walk: the door this names mints a
         // GATHERING (its words are "Make a Gathering…").
         case .tags: "The whole tag hierarchy: create, rename, re-parent, and make a gathering from tags."
+        case .wings: WingsPaneCopy.blurb
         // 13n-b U3 walk finding W-1: "what they can read" stopped being
         // true when the write rungs landed (U2) — a client may change what
         // it is granted now, up to edit.
@@ -136,6 +142,7 @@ nonisolated enum SettingsPane: String, CaseIterable, Identifiable, Sendable {
         case .writing: "pencil.line"
         case .shortcuts: "keyboard"
         case .tags: "tag"
+        case .wings: "rectangle.3.group"
         case .mcp: "point.3.connected.trianglepath.dotted"
         case .protection: "lock.shield"
         case .dataSafety: "externaldrive.badge.timemachine"
@@ -349,6 +356,37 @@ nonisolated enum SettingsCatalog {
             // colour is chosen here, so the colour words find it.
             keywords: ["tag", "tags", "hierarchy", "rename", "promote", "gathering",
                        "label", "folder", "colour", "color", "swatch"]),
+        // MARK: Wings (the pane's rows; words PROVISIONAL P-1086-B2-1)
+        SettingsRow(
+            id: "wingsStarred", pane: .wings, title: WingsPaneCopy.starredTitle,
+            blurb: "This wing\u{2019}s stars, or every wing\u{2019}s \u{2014} a star from another wing "
+                + "wears its wing\u{2019}s colour. Synced.",
+            keywords: ["starred", "stars", "star", "all wings", "other wings", "sidebar"]),
+        SettingsRow(
+            id: "wingsOrder", pane: .wings, title: "Wing order",
+            blurb: "Drag a wing to set the order the switcher, \u{2318}1\u{2013}\u{2318}9 and the cycling "
+                + "follow \u{2014} or Move Up and Move Down. Synced.",
+            keywords: ["wing", "wings", "order", "reorder", "drag", "arrange", "sort", "cycle",
+                       "switcher", "first", "number"]),
+        SettingsRow(
+            id: "wingsColour", pane: .wings, title: "A colour for each wing",
+            blurb: "One of twelve, or your own hex \u{2014} the switcher\u{2019}s list and a star from "
+                + "another wing wear it. Synced.",
+            keywords: ["wing colour", "wing color", "dot", "legend"]),
+        SettingsRow(
+            id: "wingsAllSearch", pane: .wings, title: WingsPaneCopy.allWingsTitle,
+            blurb: "Whether a wing\u{2019}s notes are in an all-wings search and the All Wings Library. "
+                + "On for every wing until you turn it off. Synced.",
+            keywords: ["all wings", "search every wing", "all wings library", "exclude", "leave out"]),
+        SettingsRow(
+            id: "wingsAllStarred", pane: .wings, title: WingsPaneCopy.allStarredTitle,
+            blurb: "Whether a wing\u{2019}s stars show when Starred lists every wing. Synced.",
+            keywords: ["all wings", "exclude", "leave out", "starred"]),
+        SettingsRow(
+            id: "wingsDoors", pane: .wings, title: "Rename, move everything or delete a wing",
+            blurb: "Each wing\u{2019}s own doors \u{2014} Rename\u{2026}, Move Everything\u{2026} and "
+                + "Delete\u{2026} \u{2014} and New Wing\u{2026} below them.",
+            keywords: ["new wing", "rename wing", "delete wing", "move everything", "empty", "library"]),
         // VX-281 ladder R1-4 (R-VX184-6: the setup lives on the Connect tab):
         // the Connect tab's own row — its title IS the section's words, so a
         // search for the setup's words opens the pane ON Connect

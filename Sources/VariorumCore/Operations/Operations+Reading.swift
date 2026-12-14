@@ -72,7 +72,9 @@ extension Operations {
             // 13i-d U5: a book is born in a LIVE wing (Home always is).
             try requireLiveWing(db, wingId)
             for tagID in outflow {
-                let tag = try liveTag(db, tagID)
+                // A retired copy whose survivor is live is accepted and stored
+                // as given; a deleted class refuses.
+                let tag = try liveTag(db, try Queries.tagIDReadThroughFolds(db, tagID))
                 guard tag.wingId == wingId else {
                     throw OperationError.tagNotFound(id: tagID)
                 }
@@ -1114,8 +1116,8 @@ extension Operations {
     /// rule.
     ///
     /// ── WHICH WING (VX-816) ──────────────────────────────────────────────
-    /// Only the readings of the TARGET'S WING count — wings isolate totally
-    /// (the tag vocabulary is already per-wing), so "Posted" in one wing never
+    /// Only the readings of the TARGET'S WING count — book names are per-wing,
+    /// as the tag vocabulary is — so "Posted" in one wing never
     /// blocks "posted" in another. A MINT names the wing it lands in (this
     /// form — every create door states it, so one that forgets does not
     /// compile); a RENAME checks the book's own wing (`excluding:`).
@@ -1153,14 +1155,17 @@ extension Operations {
     /// unchanged (a shelf, never a corpus).
     /// VX-816: `inWing` — only the readings of the target's wing count, as
     /// surfaces read wings (`Queries.wingScope`: a reading whose wing died is
-    /// Home's). On the wire a collider counts only if it is readable AND in
+    /// Home's), and the wing handed in is read the same way, so a door that
+    /// hands a book's STORED wing checks Home's names for a book whose wing
+    /// is gone. On the wire a collider counts only if it is readable AND in
     /// that wing.
     func requireBookNameFree(
         _ db: Database, _ name: String, inWing wingID: String, excluding readingID: String? = nil,
         counting counts: BookNameReach? = nil
     ) throws {
         let key = BookNaming.key(name)
-        let scope = Queries.wingScope(column: "wing_id", wingID: wingID)
+        let scope = Queries.wingScope(
+            column: "wing_id", wingID: try Queries.wingIsLive(db, id: wingID) ? wingID : "")
         let rows = try Row.fetchAll(
             db,
             sql: "SELECT id, name FROM reading WHERE deleted_at IS NULL AND archived_at IS NULL AND \(scope.sql)",

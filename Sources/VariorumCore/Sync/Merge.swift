@@ -45,6 +45,29 @@ extension SyncEngine {
             if Self.isDeletedJournalTombstone(local) {
                 merged.columns["profile"] = local.columns["profile"]
             }
+            // W5 (notes/plans/vx-1186/design.md §5): a local RETIREMENT
+            // carries its fold pointer with its tombstone — without it a
+            // retirement racing any edit of the copy would land as a plain
+            // tombstone, which reads as her delete and cascades. Every other
+            // tag pairing (local deleted against a server retirement, local
+            // retired against a server delete, two different survivors) lands
+            // the server's row whole.
+            if Self.carriesFoldPointer(local) {
+                merged.columns["folded_into"] = local.columns["folded_into"]
+            }
+        }
+        // W5's colour ride: a live, dirty local tag meeting its RETIRED
+        // server row lands retired (server-wins), but a non-NULL local colour
+        // rides the merged row when colour is the row's only divergence — the
+        // merged row then differs from the server's, stays enqueued, and the
+        // settle's carry takes the colour to the survivor. A rival B1 retired
+        // provisionally in this transaction counts as the live row it was:
+        // this is the row B1 was waiting for.
+        let localIsLive = !local.isTombstoned || touched.provisionalTagIDs.contains(local.rowID)
+        if table.name == "tag", localIsLive, Self.carriesFoldPointer(server),
+           case .text = local.columns["color"], local.columns["color"] != server.columns["color"],
+           Self.colourIsTheOnlyDivergence(local: local, server: server) {
+            merged.columns["color"] = local.columns["color"]
         }
         // …and where BOTH sides are dead, her deliberate delete outranks a
         // repairer's retirement of the same book (`'daily'`, made on an
@@ -148,6 +171,16 @@ extension SyncEngine {
     /// any, is text.
     private static func textIsTheOnlyDivergence(local: SyncRow, server: SyncRow) -> Bool {
         let volatile: Set<String> = ["working_text", "deleted_at", "updated_at"]
+        let keys = Set(local.columns.keys).union(server.columns.keys).subtracting(volatile)
+        return keys.allSatisfy { local.columns[$0] == server.columns[$0] }
+    }
+
+    /// W5's colour-ride discriminator: true when, apart from the fold's own
+    /// columns (`deleted_at`, `folded_into`) and `updated_at`, the colour is
+    /// the ONLY column the local tag row and the server's differ in — so
+    /// the local dirt the ride keeps is her colour and nothing else.
+    static func colourIsTheOnlyDivergence(local: SyncRow, server: SyncRow) -> Bool {
+        let volatile: Set<String> = ["color", "deleted_at", "folded_into", "updated_at"]
         let keys = Set(local.columns.keys).union(server.columns.keys).subtracting(volatile)
         return keys.allSatisfy { local.columns[$0] == server.columns[$0] }
     }

@@ -167,7 +167,7 @@ extension LibraryCatalogModel {
         let ids = place.rows.map(\.id) + place.above + place.below
         placeMemory.remember(
             LibraryRememberedPlace(
-                place: place, wing: session.wing.currentID, surface: surface,
+                place: place, wing: wingKey, surface: surface,
                 noteReach: ids.compactMap { noteIndex[$0] }.max(),
                 groupReach: surface == .sheet
                     ? ids.compactMap { searchState.groupIndex[$0] }.max() : nil),
@@ -190,7 +190,9 @@ extension LibraryCatalogModel {
     /// Before the pane has reported its surface: the mode's own answer.
     nonisolated static func drawsSelection(_ mode: Mode) -> Bool { mode != .notes }
 
-    /// **The mount's read** (the catalog's `.task(id: wing)`):
+    /// **The mount's read** (the catalog's `.task(id: listingKey)` — the wing
+    /// she stands in, or the All Wings Library, its own place, re-asked too
+    /// when a wing is switched out of it or back in):
     /// - a remembered place in THIS wing → the SAME question re-asked IN
     ///   PLACE to the place's depth (Q5), the pane's scroll told when it lands;
     /// - the wing moved since the listing was read → a NEW question
@@ -198,7 +200,7 @@ extension LibraryCatalogModel {
     /// - otherwise the first page again (`startOver()` — not a new question,
     ///   so another pane's place survives).
     func listingAppeared(placeKey key: String) async {
-        let wing = session.wing.currentID
+        let wing = wingKey
         if let remembered = placeMemory.place(key), remembered.wing == wing {
             placeMemory.beginRestore(key)
             await reread(
@@ -206,23 +208,19 @@ extension LibraryCatalogModel {
                 groupDepth: LibraryPlace.depth(
                     reach: remembered.groupReach, page: LibrarySearchModel.groupPageSize))
             placeMemory.endRestore(key)
-        } else if placeMemory.place(key) != nil || listedWing != wing {
+        } else if placeMemory.place(key) != nil || listedWingKey != wing {
             await search()
         } else {
             await startOver()
         }
     }
 
-    /// The wing the listed rows were read in (the search state's, stamped by
-    /// every read).
-    var listedWing: String { searchState.wing }
-
     /// **Where a pane's return lands** — its remembered place resolved in
     /// what the pane draws NOW; nil (the top) when nothing survives or the
     /// place is another wing's.
     func placeLanding(placeKey key: String) -> LibraryPlace.Landing? {
         guard let remembered = placeMemory.place(key),
-              remembered.wing == session.wing.currentID,
+              remembered.wing == wingKey,
               let surface = placeMemory.surface(key), remembered.surface.isSameKind(as: surface)
         else { return nil }
         return LibraryPlace.resolve(remembered.place, in: placeOrder(surface))
@@ -232,6 +230,6 @@ extension LibraryCatalogModel {
     /// remembered in this wing, on this kind of scroll view.
     func owesReturn(placeKey key: String, surface: LibraryPlace.Surface) -> Bool {
         guard let remembered = placeMemory.place(key) else { return false }
-        return remembered.wing == session.wing.currentID && remembered.surface.isSameKind(as: surface)
+        return remembered.wing == wingKey && remembered.surface.isSameKind(as: surface)
     }
 }

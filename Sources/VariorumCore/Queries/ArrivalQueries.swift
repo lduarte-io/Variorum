@@ -167,18 +167,23 @@ extension Queries {
         return BookArrivals(count: count, rows: rows)
     }
 
-    /// The live tags' paths among `tagIDs` (a dead or unknown id is absent) —
-    /// a primary-key seek per id.
+    /// The live tags' paths among `tagIDs`, keyed by the id asked — a copy a
+    /// sync fold retired reads as its survivor's; a deleted or
+    /// unknown id is absent — a primary-key seek per id.
     static func arrivalTagPaths(_ db: Database, tagIDs: [String]) throws -> [String: String] {
         guard !tagIDs.isEmpty else { return [:] }
+        let roots = try liveRootIDs(db, ids: tagIDs)
+        let read = tagIDs.map { roots[$0] ?? $0 }
         let rows = try Row.fetchAll(
-            db, sql: arrivalTagPathsSQL(count: tagIDs.count), arguments: StatementArguments(tagIDs))
-        var paths: [String: String] = [:]
+            db, sql: arrivalTagPathsSQL(count: read.count), arguments: StatementArguments(read))
+        var byRead: [String: String] = [:]
         for row in rows {
             let id: String = row["id"]
             let path: String = row["path"]
-            paths[id] = path
+            byRead[id] = path
         }
+        var paths: [String: String] = [:]
+        for id in tagIDs { if let path = byRead[roots[id] ?? id] { paths[id] = path } }
         return paths
     }
 

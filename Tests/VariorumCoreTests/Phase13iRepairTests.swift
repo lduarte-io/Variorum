@@ -48,8 +48,8 @@ struct Phase13iRepairTests {
         }
     }
 
-    /// The SAME wing's duplicate still dedupes exactly as before (the §7
-    /// rule, now scoped): smaller id keeps, applications re-point.
+    /// The SAME wing's duplicate still dedupes (the §7 rule, scoped per
+    /// wing): the earlier-created keeps, applications re-point.
     @Test func samePathInOneWingStillDedupes() async throws {
         let (a, b, server) = try furniturePair()
         try a.with { ops, _ in _ = try ops.createTag(parent: nil, name: "video") }
@@ -62,7 +62,8 @@ struct Phase13iRepairTests {
         for client in [a, b] {
             #expect(try client.db.fetchInt(
                 "SELECT COUNT(*) FROM tag WHERE path = 'video' AND deleted_at IS NULL") == 1)
-            // The application survived onto the keeper (AA sorts below BB).
+            // The application survived onto the keeper (A's copy, the
+            // earlier-created: B's clock runs ahead).
             #expect(try client.db.fetchInt(
                 """
                 SELECT COUNT(*) FROM post_tag pt

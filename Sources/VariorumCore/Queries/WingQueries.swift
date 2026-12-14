@@ -30,11 +30,46 @@ extension Queries {
         column: String, wingID: String
     ) -> (sql: String, arguments: [(any DatabaseValueConvertible)?]) {
         if wingID.isEmpty {
-            return ("(\(column) = '' OR \(column) NOT IN "
-                    + "(SELECT w.id FROM wing w WHERE w.deleted_at IS NULL))", [])
+            return ("(\(column) = '' OR \(column) NOT IN \(liveWingIDsSQL))", [])
         }
         return ("\(column) = ?", [wingID])
     }
+
+    /// **`wingScope` over a span of wings** — each wing's own arm, ORed, so a
+    /// span holding Home carries the dangling rule (a gone wing's rows are
+    /// Home's: in the span exactly when Home is). A one-wing span is
+    /// `wingScope(column:wingID:)` byte for byte, so every one-wing statement
+    /// and its plan stay as they were; an empty span matches nothing.
+    /// `column` is a compile-time column reference, never user data.
+    public static func wingScope(
+        column: String, span: WingSpan
+    ) -> (sql: String, arguments: [(any DatabaseValueConvertible)?]) {
+        if span.wingIDs.count == 1 { return wingScope(column: column, wingID: span.wingIDs[0]) }
+        guard !span.wingIDs.isEmpty else { return ("0", []) }
+        let others = span.wingIDs.filter { !$0.isEmpty }
+        var arms: [String] = []
+        if !others.isEmpty {
+            arms.append("\(column) IN (\(others.map { _ in "?" }.joined(separator: ", ")))")
+        }
+        if span.includesHome {
+            arms.append("\(column) = '' OR \(column) NOT IN \(liveWingIDsSQL)")
+        }
+        return ("(\(arms.joined(separator: " OR ")))", others.map { $0 as (any DatabaseValueConvertible)? })
+    }
+
+    /// `wingScope` with the wing as ONE bound parameter, `:wing` (bind the
+    /// wing's id positionally or by that name), for a statement whose text is
+    /// fixed while its wing varies per call — a pin reads the shipped SQL. It
+    /// answers exactly as `wingScope` does: Home's arm takes the dangling
+    /// pointers, any other wing matches its own id. `column` is a
+    /// compile-time column reference, never user data.
+    static func boundWingScopeSQL(column: String) -> String {
+        "(\(column) = :wing OR (:wing = '' AND \(column) NOT IN \(liveWingIDsSQL)))"
+    }
+
+    /// The live additional wings' ids — the dangling rule's one subquery,
+    /// over the `wing` table alone (author-scale; P1-trivial).
+    static let liveWingIDsSQL = "(SELECT w.id FROM wing w WHERE w.deleted_at IS NULL)"
 
     /// **THE DANGLING-WING RULE as one function** (VX-892 — the VX-912 run,
     /// `notes/plans/fixes/vx-912-open-source-gating.md` B2): the wing a
@@ -50,11 +85,19 @@ extension Queries {
         liveWingIDs.contains(stored) ? stored : ""
     }
 
+    /// Do two stored wing pointers name the same library as surfaces read
+    /// them (each a dangling pointer read as Home's)? Two point reads of the
+    /// `wing` table at most.
+    public static func sameEffectiveWing(_ db: Database, _ a: String, _ b: String) throws -> Bool {
+        guard a != b else { return true }
+        return try (wingIsLive(db, id: a) ? a : "") == (wingIsLive(db, id: b) ? b : "")
+    }
+
     /// `effectiveWingID` as a SQL projection over a compile-time column
     /// reference (`home.wing_id`), never user data. The subquery is over the
     /// `wing` table alone (author-scale — a handful of rows; P1-trivial).
     public static func effectiveWingSQL(_ column: String) -> String {
-        "CASE WHEN \(column) = '' OR \(column) NOT IN (SELECT w.id FROM wing w WHERE w.deleted_at IS NULL) "
+        "CASE WHEN \(column) = '' OR \(column) NOT IN \(liveWingIDsSQL) "
             + "THEN '' ELSE \(column) END"
     }
 
@@ -99,9 +142,9 @@ extension Queries {
             arguments: StatementArguments([readingID] + scope.arguments)) ?? false
     }
 
-    /// The live ADDITIONAL wings in switcher order — `(position, id)`, the
+    /// The live ADDITIONAL wings in their rows' order — `(position, id)`, the
     /// fractional-index sort key (AppSpec §6). Home is virtual and never a
-    /// row; the switcher lists it first by itself.
+    /// row; her order places it (`WingOrder`).
     public static func wings(_ db: Database) throws -> [Wing] {
         try Wing.fetchAll(
             db,
@@ -245,8 +288,8 @@ extension Queries {
     /// in the note's OWN wing (a surface may offer them as notes), and the
     /// OTHER wings that hold one (a surface only NAMES those — no preview, no
     /// content across, no deep link). Wing ids as surfaces read them (a
-    /// dangling pointer is Home's), distinct, Home first then by switcher
-    /// order.
+    /// dangling pointer is Home's), distinct, in her wing order (`WingOrder` —
+    /// Home where she placed it).
     public struct VersionPeerSplit: Equatable, Sendable {
         public let sameWing: [String]
         public let otherWings: [String]
@@ -265,10 +308,11 @@ extension Queries {
             let wing = try effectiveWing(db, ofPost: peer) ?? ""
             if wing == mine { same.append(peer) } else { others.insert(wing) }
         }
-        let order = try wings(db).map(\.id)
+        let order = WingOrder.orderedIDs(
+            wings: try wings(db).map { WingOrder.Place(id: $0.id, position: $0.position) },
+            homePosition: try wingChoices(db).homePosition)
         let sorted = others.sorted { a, b in
-            if a.isEmpty != b.isEmpty { return a.isEmpty }
-            return (order.firstIndex(of: a) ?? .max) < (order.firstIndex(of: b) ?? .max)
+            (order.firstIndex(of: a) ?? .max) < (order.firstIndex(of: b) ?? .max)
         }
         return VersionPeerSplit(sameWing: same, otherWings: sorted)
     }

@@ -153,6 +153,40 @@ struct OutflowChooserTests {
         }
     }
 
+    /// An entry whose tag a sync fold RETIRED is not dead (VX-1186): it reads
+    /// as its survivor, a save that changed something else keeps it as
+    /// stored, and a save through the chooser writes it beside a new choice.
+    /// The copy's row is retired raw, as a fold leaves it.
+    @Test func aRetiredEntryReadsAsItsSurvivorAndEverySaveKeepsIt() async throws {
+        try await withChooserWorld { session, db in
+            let ops = session.operations
+            let walk = try ops.createTag(name: "walk")
+            let copy = try ops.createTag(name: "walk-copy")
+            let other = try ops.createTag(name: "other")
+            let book = try ops.createReading(name: "b", kind: .book, autoTagIDs: [copy.id])
+            try await db.write { db in
+                try db.execute(
+                    sql: "UPDATE tag SET deleted_at = ?, folded_into = ? WHERE id = ?",
+                    arguments: ["2026-12-02T00:00:00.000Z", walk.id, copy.id])
+            }
+            RuleEditorProbe.reset()
+            let model = await editor(session, book.id)
+
+            try await mounted(model) {
+                #expect(RuleEditorProbe.drawn[book.id]?.outflow == ["#walk"], "the entry reads as its survivor")
+                model.seating = .arrivals
+                #expect(await model.save())
+            }
+            #expect(try await storedOutflow(db, book.id) == [copy.id], "kept, as stored, by a save of the dial")
+            #expect(try await db.read { try Queries.reading($0, id: book.id) }?.intakeSeating == .arrivals)
+
+            model.outflow.add(other.id)
+            #expect(await model.save())
+            #expect(try await storedOutflow(db, book.id) == [copy.id, other.id],
+                    "kept beside a new choice by a save of the chooser")
+        }
+    }
+
     /// "None" is legal: removing every tag stores NULL — and never untags
     /// (ruled), and asks nothing.
     @Test func clearingTheSetStoresNothingAndNeverUntags() async throws {

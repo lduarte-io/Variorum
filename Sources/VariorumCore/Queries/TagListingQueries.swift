@@ -27,9 +27,22 @@ extension Queries {
         _ db: Database, narrowing question: SearchQuery, wingID: String,
         calendar: Calendar = JournalDay.storeCalendar
     ) throws -> [CatalogHit] {
+        try catalogTaggedBlocks(db, narrowing: question, wings: .one(wingID), calendar: calendar)
+    }
+
+    /// The same over one wing or the All Wings Library's span (a typed
+    /// `#path` names that path in every wing of it, R-1036-13); on that span
+    /// each block says its home note's wing (a scrap says none).
+    public static func catalogTaggedBlocks(
+        _ db: Database, narrowing question: SearchQuery, wings: WingSpan,
+        calendar: Calendar = JournalDay.storeCalendar
+    ) throws -> [CatalogHit] {
         guard let narrowing = SearchComposer.listingNarrowing(
-            question, kind: .blocks, wingID: wingID, environment: try searchEnvironment(db))
+            question, kind: .blocks, wings: wings, environment: try searchEnvironment(db))
         else { return [] }
+        let wingColumn = wings.isAllWings
+            ? ",\n                       CASE WHEN c.kind = 'pool' THEN NULL ELSE \(effectiveWingSQL("c.wing_id")) END AS wing"
+            : ""
         let rows = try Row.fetchAll(
             db,
             sql: """
@@ -37,7 +50,7 @@ extension Queries {
                        SUBSTR(COALESCE(\(renderedTakeTextSQL), ''), 1, 240) AS text,
                        c.id AS home_id, c.kind AS home_kind, c.title AS home_title,
                        c.entry_date AS home_entry_date, c.created_at AS home_created_at,
-                       (c.archived_at IS NOT NULL OR b.archived_at IS NOT NULL) AS archived
+                       (c.archived_at IS NOT NULL OR b.archived_at IS NOT NULL) AS archived\(wingColumn)
                 FROM (\(narrowing.driver)) t
                 CROSS JOIN block b ON b.id = t.tagged_id
                 JOIN container_block cb ON cb.block_id = b.id AND cb.deleted_at IS NULL
@@ -64,7 +77,8 @@ extension Queries {
                 // block half moot today: a released placement never lists;
                 // an archived POOL home rightly earns the mark too). The
                 // column is always present on this statement.
-                isArchived: row["archived"])
+                isArchived: row["archived"],
+                wingID: wings.isAllWings ? row["wing"] : nil)
         }
     }
 
@@ -79,7 +93,7 @@ extension Queries {
     ) throws -> [SearchTagOffer.Offer] {
         guard SearchComposer.asksWords(query), case .library = scope.within else { return [] }
         let statement = SearchComposer.wingTagVocabulary(
-            wingID: scope.wingID, environment: try searchEnvironment(db))
+            wings: scope.wings, environment: try searchEnvironment(db))
         let vocabulary = try String.fetchAll(db, sql: statement.sql, arguments: arguments(statement.arguments))
         return SearchTagOffer.offers(for: query, vocabulary: vocabulary)
     }

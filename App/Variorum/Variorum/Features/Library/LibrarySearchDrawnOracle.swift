@@ -38,6 +38,8 @@ enum LibrarySearchDrawnSlot: String, Hashable {
     /// The Books section's last-drawn CHAPTER row, its words as it reads
     /// (`LibrarySearchCopy.chapterRow` — VX-1074); nil while none is drawn.
     case chapterRow
+    /// The band's place chip ("in: Home" · "in: all wings" — VX-1041).
+    case wingChip
 }
 
 #if DEBUG

@@ -128,7 +128,7 @@ extension Operations {
     func intakeSweep(
         _ db: Database, book: Reading, occasion: IntakeDecision.Occasion, cause: ArrivalProvenance, now: Date
     ) throws -> [String] {
-        guard case .rule(let term) = RuleGrammar.read(book.querySpec) else { return [] }
+        guard case .rule(let term) = try Queries.storedRule(db, book.querySpec) else { return [] }
         var facts = try intakeBookFacts(db, book)
         guard IntakeDecision.intakeRuns(facts) else { return [] }
         let match = Queries.ruleMatchSQL(
@@ -190,7 +190,8 @@ extension Operations {
     // MARK: - The facts the table reads
 
     /// The live, unfinished, UNARCHIVED BOOKS with a READABLE rule in one
-    /// wing — the candidates any act can reach (a gathering never
+    /// wing, as surfaces read wings (a dangling pointer is Home's, on either
+    /// side) — the candidates any act can reach (a gathering never
     /// materializes; a malformed rule runs nothing; an archived book's
     /// auto-ingestion is paused — 13i-e, R-13ie-4, the same truth
     /// `IntakeDecision.intakeRuns` states, filtered here as the cheap
@@ -205,12 +206,12 @@ extension Operations {
                 SELECT * FROM reading
                 WHERE deleted_at IS NULL AND kind = 'book' AND locked = 0
                   AND archived_at IS NULL
-                  AND query_spec IS NOT NULL AND wing_id = ?
+                  AND query_spec IS NOT NULL AND \(Queries.effectiveWingSQL("wing_id")) = ?
                 ORDER BY id
                 """,
-            arguments: [wingID]
+            arguments: [try Queries.wingIsLive(db, id: wingID) ? wingID : ""]
         ).compactMap { book in
-            guard case .rule(let term) = RuleGrammar.read(book.querySpec) else { return nil }
+            guard case .rule(let term) = try Queries.storedRule(db, book.querySpec) else { return nil }
             return (book, term)
         }
     }
@@ -268,7 +269,7 @@ extension Operations {
     func livingBooksHolding(_ db: Database, postID: String, collectingBy tagID: String) throws -> [String] {
         var held: [String] = []
         for row in try Row.fetchAll(db, sql: Self.livingRuledMembershipsSQL, arguments: [postID]) {
-            guard case .rule(let term) = RuleGrammar.read(row["query_spec"]) else { continue }
+            guard case .rule(let term) = try Queries.storedRule(db, row["query_spec"]) else { continue }
             guard try appliedTag(db, tagID, fallsUnderAnyOf: Set(RuleGrammar.positiveTagIDs(of: term))) else { continue }
             held.append(row["id"])
         }
@@ -365,13 +366,14 @@ extension Operations {
     /// DANGLING id (a deleted tag — the read-time fallback class), a tag of
     /// another wing (unreachable — the belt), or a note already wearing it.
     func applyAutoTag(_ db: Database, book: Reading, postID: String, now: Date) throws {
-        let outflow = book.autoTagIDs
+        // A tagging-list entry a fold retired applies its survivor.
+        let outflow = try Queries.tagIDsReadThroughFolds(db, book.autoTagIDs)
         guard !outflow.isEmpty,
               let post = try Container.fetchOne(db, key: postID), post.deletedAt == nil
         else { return }
         for tagID in outflow {
             guard let tag = try Tag.fetchOne(db, key: tagID), tag.deletedAt == nil,
-                  post.wingId == tag.wingId,
+                  try sameEffectiveWing(db, post.wingId, tag.wingId),
                   try liveApplication(db, table: "post_tag", tagID: tagID,
                                       targetColumn: "post_id", targetID: postID) == nil
             else { continue }
@@ -395,7 +397,7 @@ extension Operations {
             guard reading.kind == .book else {
                 throw OperationError.wrongReadingKind(id: readingID, expected: .book)
             }
-            let tagIDs = tagID.map { [$0] } ?? reading.autoTagIDs
+            let tagIDs = try Queries.tagIDsReadThroughFolds(db, tagID.map { [$0] } ?? reading.autoTagIDs)
             guard !tagIDs.isEmpty else {
                 throw OperationError.readingHasNoAutoTag(id: readingID)
             }
@@ -403,7 +405,7 @@ extension Operations {
             var touched: Set<String> = []
             for tagID in tagIDs {
                 let tag = try liveTag(db, tagID)
-                guard tag.wingId == reading.wingId else {
+                guard try sameEffectiveWing(db, tag.wingId, reading.wingId) else {
                     throw OperationError.tagNotFound(id: tagID)
                 }
                 let postIDs = try String.fetchAll(
@@ -411,14 +413,14 @@ extension Operations {
                     sql: """
                         SELECT rp.post_id FROM reading_post rp
                         JOIN container c ON c.id = rp.post_id AND c.deleted_at IS NULL
-                         AND c.kind = 'post' AND c.wing_id = ?
+                         AND c.kind = 'post' AND \(Queries.effectiveWingSQL("c.wing_id")) = ?
                         WHERE rp.reading_id = ? AND rp.deleted_at IS NULL AND rp.status = 'member'
                           AND NOT EXISTS (SELECT 1 FROM post_tag pt
                                           WHERE pt.post_id = rp.post_id AND pt.tag_id = ?
                                             AND pt.deleted_at IS NULL)
                         ORDER BY rp.position, rp.id
                         """,
-                    arguments: [tag.wingId, readingID, tagID])
+                    arguments: [try Queries.wingIsLive(db, id: tag.wingId) ? tag.wingId : "", readingID, tagID])
                 for postID in postIDs {
                     try insertPostTag(db, tagID: tagID, postID: postID, now: now)
                     touched.insert(postID)
@@ -479,7 +481,9 @@ extension Operations {
                 throw OperationError.wrongReadingKind(id: id, expected: .book)
             }
             for tagID in tagIDs {
-                let tag = try liveTag(db, tagID)
+                // A retired copy whose survivor is live is accepted and stored
+                // as given; a deleted class refuses.
+                let tag = try liveTag(db, try Queries.tagIDReadThroughFolds(db, tagID))
                 // VX-364: the two wings as surfaces READ them (a dangling
                 // pointer is Home's — `sameEffectiveWing`, `applyTag`'s own
                 // comparison), so a book whose wing row is gone takes the Home

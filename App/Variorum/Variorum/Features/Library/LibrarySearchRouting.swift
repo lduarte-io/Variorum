@@ -58,11 +58,11 @@ extension LibraryCatalogModel {
               let question = searchState.question else { return }
         searchState.beginLoadingMore()
         let generation = searchGeneration
-        let (scope, wing, order) = (searchState.scope, searchState.wing, searchState.listedOrder)
+        let (scope, wings, order) = (searchState.scope, searchState.wings, searchState.listedOrder)
         do {
             let page = try await session.database.read { db in
                 try LibrarySearchModel.groupPage(
-                    db, question: question, scope: scope, wing: wing, after: cursor, order: order)
+                    db, question: question, scope: scope, wings: wings, after: cursor, order: order)
             }
             guard generation == searchGeneration else {
                 // Superseded: the new question's read owns the listing now.

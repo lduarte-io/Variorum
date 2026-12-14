@@ -86,12 +86,38 @@ private func createTombstoneCascades(_ db: Database) throws {
         END;
         """)
 
-    // tag tombstoned → its live applications. Subtree deletion is Phase 2's
-    // operations-layer loop, deliberately not a recursive trigger.
+    // tag tombstoned → its live applications. v1's text, written before
+    // `tag.folded_into` existed; `v1_40_tag_fold_pointer` replaces it with
+    // `createTagTombstoneCascade`'s on every store, so it never fires after
+    // the migrations have run.
     try db.execute(sql: """
         CREATE TRIGGER cascade_tag_tombstone
         AFTER UPDATE OF deleted_at ON tag
         WHEN OLD.deleted_at IS NULL AND NEW.deleted_at IS NOT NULL
+        BEGIN
+          UPDATE post_tag SET deleted_at = NEW.deleted_at
+            WHERE tag_id = NEW.id AND deleted_at IS NULL;
+          UPDATE block_tag SET deleted_at = NEW.deleted_at
+            WHERE tag_id = NEW.id AND deleted_at IS NULL;
+        END;
+        """)
+}
+
+/// The tag cascade as every store holds it: a tag tombstoned → its live
+/// applications, stamped with its exact `deleted_at` — unless the tombstone
+/// carries a fold pointer. A RETIRED row (`folded_into` set in the same write
+/// as `deleted_at`) was merged by sync into another tag, not deleted, so it
+/// takes nothing with it, on every road a row lands by (an operation, a pull,
+/// a reject merge). The added condition is a test of the written row's own
+/// column, the same kind as the transition test beside it — no domain rule,
+/// no read of other rows. Subtree deletion is the operations layer's loop,
+/// deliberately not a recursive trigger. Created by `v1_40_tag_fold_pointer`
+/// (notes/plans/vx-1186/design.md §3, D-3).
+func createTagTombstoneCascade(_ db: Database) throws {
+    try db.execute(sql: """
+        CREATE TRIGGER cascade_tag_tombstone
+        AFTER UPDATE OF deleted_at ON tag
+        WHEN OLD.deleted_at IS NULL AND NEW.deleted_at IS NOT NULL AND NEW.folded_into IS NULL
         BEGIN
           UPDATE post_tag SET deleted_at = NEW.deleted_at
             WHERE tag_id = NEW.id AND deleted_at IS NULL;

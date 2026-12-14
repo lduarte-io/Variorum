@@ -199,6 +199,10 @@ final class RuleEditorModel: Identifiable {
     /// Live paths of the tags the STORED rule references (a tag of another
     /// wing still reads its path; a dead one has no entry).
     private(set) var referencedPaths: [String: String] = [:]
+    /// The stored outflow's ids read through their fold class
+    /// (`Queries.liveRootIDs`): a copy a sync fold retired maps to its live
+    /// survivor, a live id to itself; a dead one is absent.
+    private(set) var outflowRoots: [String: String] = [:]
     private(set) var saving = false
     /// Adopted once: the sheet's `.task` loads on appear, and a load that
     /// landed after her first edit must never reset the draft under her.
@@ -310,8 +314,13 @@ final class RuleEditorModel: Identifiable {
     var seatingChanged: Bool { isBook && seating != storedSeating }
     var outflowChanged: Bool { isBook && outflow.ids != storedOutflow }
     var isDirty: Bool { ruleChanged || seatingChanged || outflowChanged }
-    /// The wing's live tag ids — what an outflow write may name.
-    private var liveTagIDs: Set<String> { Set(tags.map(\.id)) }
+    /// What an outflow write may name: the wing's live tag ids, and a stored
+    /// entry a sync fold retired while its survivor is one of them — kept as
+    /// stored (`setReadingOutflow` reads it through the fold).
+    private var liveTagIDs: Set<String> {
+        let live = Set(tags.map(\.id))
+        return live.union(outflowRoots.filter { live.contains($0.value) }.keys)
+    }
     /// A stored outflow tag that died since: it reads "(deleted tag)" and
     /// DROPS on the next save (`setReadingOutflow` refuses a dead id).
     var storedOutflowHasDead: Bool { storedOutflow.contains { !liveTagIDs.contains($0) } }
@@ -338,10 +347,12 @@ final class RuleEditorModel: Identifiable {
         return referencedPaths[id] == nil ? nil : .id(id)
     }
 
-    /// An outflow tag's words: "#path" for a live tag of the wing, else
-    /// "(deleted tag)" (the chooser drops it at the next save).
+    /// An outflow tag's words: "#path" for a live tag of the wing (a copy a
+    /// sync fold retired reads as its survivor), else "(deleted tag)" (the
+    /// chooser drops it at the next save).
     func outflowLabel(_ id: String) -> String {
-        RuleEditorCopy.tag(path: tags.first { $0.id == id }?.path)
+        let id = outflowRoots[id] ?? id
+        return RuleEditorCopy.tag(path: tags.first { $0.id == id }?.path)
     }
 
     // MARK: The searchable picker's choices (17y B3 (g))
@@ -408,27 +419,33 @@ final class RuleEditorModel: Identifiable {
             return
         }
         let id = readingID
-        let fetched = try? await session.database.read { db -> (Reading?, [Tag], [String: String]) in
-            guard let reading = try Queries.reading(db, id: id) else { return (nil, [], [:]) }
+        let fetched = try? await session.database.read {
+            db -> (Reading?, [Tag], [String: String], [String: String]) in
+            guard let reading = try Queries.reading(db, id: id) else { return (nil, [], [:], [:]) }
             let tags = try Queries.allTags(db).filter { $0.wingId == reading.wingId }
             var ids = Array(RuleGrammar.tagIDs(of: RuleGrammar.decode(reading.querySpec)))
             ids += reading.autoTagIDs
             // VX-1037: a lane's rule names its own tags.
             ids += GatheringLanes.decode(reading.lanes).flatMap { RuleGrammar.tagIDs(of: $0.rule) }
-            return (reading, tags, try Queries.tagPaths(db, ids: ids))
+            return (reading, tags, try Queries.tagPaths(db, ids: ids),
+                    try Queries.liveRootIDs(db, ids: reading.autoTagIDs))
         }
-        guard let (reading, tags, paths) = fetched, let reading else { return }
-        adopt(reading: reading, tags: tags, referencedPaths: paths)
+        guard let (reading, tags, paths, roots) = fetched, let reading else { return }
+        adopt(reading: reading, tags: tags, referencedPaths: paths, outflowRoots: roots)
     }
 
     /// Internal so pins drive the model deterministically (hosted `.task`
     /// callbacks don't fire under the test host — the `BookArrivalsModel`
     /// precedent).
-    func adopt(reading: Reading, tags: [Tag], referencedPaths: [String: String]) {
+    func adopt(
+        reading: Reading, tags: [Tag], referencedPaths: [String: String],
+        outflowRoots: [String: String] = [:]
+    ) {
         adopted = true
         self.reading = reading
         self.tags = tags
         self.referencedPaths = referencedPaths
+        self.outflowRoots = outflowRoots
         storedSpec = reading.querySpec
         stored = RuleGrammar.read(reading.querySpec)
         if case .rule(let term) = stored { draft = term } else { draft = nil }
@@ -548,7 +565,8 @@ final class RuleEditorModel: Identifiable {
         session.status.receipt(RuleEditorCopy.saved(reading.name))
         if reading.kind == .book, writeRule || writeOutflow, !written.isEmpty {
             await offerToTagMembers(paths: written.compactMap { id in
-                tags.first { $0.id == id }?.path
+                let id = outflowRoots[id] ?? id
+                return tags.first { $0.id == id }?.path
             })
         }
         return true

@@ -125,6 +125,36 @@ struct BookCardTagsTests {
         }
     }
 
+    /// A rule id naming a copy a sync fold RETIRED is keyed to its live
+    /// survivor (VX-1186), so "non-rule tags" leaves the survivor's pill off
+    /// as it leaves the rule's own. The copy's row is retired raw, as a fold
+    /// leaves it.
+    @Test func aRuleIDNamingARetiredCopyIsKeyedToItsSurvivor() async throws {
+        try await world { session in
+            let ops = session.operations
+            let a = try ops.createPost(title: "A")
+            let week = try ops.createTag(name: "week")
+            let copy = try ops.createTag(name: "week-copy")
+            let todo = try ops.createTag(name: "todo")
+            _ = try ops.applyTag(week.id, toPost: a.id)
+            _ = try ops.applyTag(todo.id, toPost: a.id)
+            try await session.database.write { db in
+                try db.execute(
+                    sql: "UPDATE tag SET deleted_at = ?, folded_into = ? WHERE id = ?",
+                    arguments: ["2026-12-02T00:00:00.000Z", week.id, copy.id])
+            }
+            let snapshot = try await session.database.read { db in
+                try BookCardTagsModel.fetch(db, postIDs: [a.id], wingID: "", ruleTagIDs: [copy.id])
+            }
+            #expect(snapshot.ruleTags[copy.id]?.id == week.id, "the stored id, keyed to its survivor")
+            let tags = BookCardTagsModel(readingID: "g", defaults: scratchDefaults())
+            tags.rule = .tag(copy.id)
+            tags.setPosition(.otherTags)
+            tags.adopt(snapshot)
+            #expect(tags.pills(for: a.id)?.map(\.id) == [todo.id], "#week places the note here")
+        }
+    }
+
     /// P1: the held read's REGION never includes `container` or `variant`
     /// — a keystroke's autosave never wakes it — while a tagging act does
     /// (`TagFamilySectionsTests`' pattern).

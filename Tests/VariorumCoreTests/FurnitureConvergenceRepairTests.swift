@@ -48,7 +48,7 @@ func outboxRowsAhead(of table: String, in client: SyncClient) throws -> Int {
 
 /// Two designated daily-Journal books, minted independently offline (each
 /// device correctly saw "no Journal exists"), converge at apply time: the
-/// `tag.path` pattern — the smaller id keeps, the loser's memberships
+/// smaller id keeps, the loser's memberships
 /// re-point (deduping against the keeper's), the loser is tombstoned, and
 /// the daily-book DESIGNATION converges to the keeper.
 @Suite("Journal keeper repair (pre-13u Act 0, R-pre13u-1)")
@@ -903,14 +903,18 @@ struct JournalKeeperRepairTests {
 // MARK: - The drain order (pre-13u ladder round 2, R2-7 — an architectural pin)
 
 /// `SyncEngine.precedesInDrain` is the ONE comparator the push sorts the
-/// outbox by: registry order across tables, ascending id within a table.
-/// The Journal keeper's fresh-store leg silently rides the second half —
-/// the keeper's `reading` insert precedes the loser's `reading` tombstone
-/// in `server_seq` only because the keeper is the smaller id and the drain
-/// sends a table's rows in id order. Green on both sides by nature (nothing
-/// here was broken): this is the class of pin that goes red the day someone
-/// changes the comparator, which is exactly the day that leg's premise
-/// would quietly stop holding.
+/// outbox by: registry order across tables, ascending id within a table —
+/// except `tag`, which drains in its keeper's rank (K: the earlier-created
+/// first, ties to the smaller id). The Journal keeper's fresh-store leg
+/// silently rides the id order — the keeper's `reading` insert precedes the
+/// loser's `reading` tombstone in `server_seq` only because the keeper is the
+/// smaller id and the drain sends `reading`'s rows in id order — and the tag
+/// fold rides K's: its keeper reaches the server before the copy folded into
+/// it, and a deleted tag before a same-path tag made after it. These are the
+/// pins that go red the day someone changes the comparator, which is exactly
+/// the day those premises would quietly stop holding. The tag hold (H) is
+/// pinned here too: its cut, and its refusal on a rejected or deferred
+/// delete (notes/plans/vx-1186/design.md §6).
 @Suite("The drain order (pre-13u ladder round 2, R2-7)")
 struct TheDrainOrderTests {
     private func row(_ table: String, _ id: String) -> SyncRow {
@@ -963,5 +967,170 @@ struct TheDrainOrderTests {
         #expect(journalA < journalB, "the keeper is the smaller id by the repair's definition")
         #expect(keeperSeq < loserSeq,
                 "…so its insert precedes the loser's tombstone in server_seq: a fresh store applies the keeper first")
+    }
+
+    // MARK: Inside `tag`: K's rank (D) and the paired hold (H)
+
+    private func tagRow(
+        _ id: String, created: String, path: String = "monday", wing: String = "",
+        dead: Bool = false, foldedInto: String? = nil
+    ) -> SyncRow {
+        var columns: [String: SyncValue] = [
+            "id": .text(id), "created_at": .text(created), "path": .text(path), "wing_id": .text(wing),
+            "deleted_at": dead ? .text("2026-12-10T00:00:00.000Z") : .null,
+            "folded_into": foldedInto.map { .text($0) } ?? .null,
+        ]
+        columns["name"] = .text(path)
+        return SyncRow(table: "tag", rowID: id, columns: columns, syncVersion: 0)
+    }
+
+    /// D: inside `tag` the drain is K's rank — the earlier-created first,
+    /// equal stamps to the smaller id — and the comparator IS the fold's
+    /// keeper function; other tables keep ascending id.
+    @Test func insideTagTheDrainIsTheKeepersRank() {
+        let shuffled = [
+            tagRow("AA2", created: "2026-12-03T00:00:00.000Z"),
+            row("post_tag", "AA0"),
+            tagRow("CC1", created: "2026-12-01T00:00:00.000Z"),
+            tagRow("BB9", created: "2026-12-02T00:00:00.000Z"),
+            tagRow("AA9", created: "2026-12-02T00:00:00.000Z"),
+            row("container", "ZZ"),
+        ]
+        let drained = shuffled.sorted(by: SyncEngine.precedesInDrain).map { "\($0.table)/\($0.rowID)" }
+        #expect(drained == ["container/ZZ", "tag/CC1", "tag/AA9", "tag/BB9", "tag/AA2", "post_tag/AA0"],
+                "earlier-created first, whatever the id; equal stamps fall to the smaller id")
+        let tags = shuffled.filter { $0.table == "tag" }
+        for x in tags {
+            for y in tags where x != y {
+                #expect(SyncEngine.precedesInDrain(x, y)
+                        == SyncEngine.tagKeeperOutranks(SyncEngine.TagRank(x), SyncEngine.TagRank(y)),
+                        "the drain's order inside tag is the fold's keeper function")
+            }
+        }
+        for x in shuffled {
+            for y in shuffled where x != y {
+                #expect(!(SyncEngine.precedesInDrain(x, y) && SyncEngine.precedesInDrain(y, x)))
+            }
+        }
+    }
+
+    /// H's rows and its cut: a delete (no pointer) that a live tag of the
+    /// same wing and path follows is held and ends a chunk of its own; a
+    /// retirement, a delete with no live twin after it, a delete a live twin
+    /// PRECEDES (the clock-skew road) and a twin in another wing are not.
+    @Test func aTagDeleteThatASamePathTagFollowsIsHeldAndEndsAChunk() {
+        let batch = [
+            row("container", "C0"),
+            tagRow("T1", created: "2026-12-01T00:00:00.000Z", dead: true),                    // held: T5 follows
+            tagRow("T2", created: "2026-12-01T01:00:00.000Z", dead: true, foldedInto: "T5"),  // a retirement
+            tagRow("T3", created: "2026-12-01T02:00:00.000Z", path: "ideas", dead: true),     // no twin after
+            tagRow("T4", created: "2026-12-01T03:00:00.000Z", path: "walk"),                   // live, precedes T6
+            tagRow("T5", created: "2026-12-02T00:00:00.000Z"),                                 // live monday
+            tagRow("T6", created: "2026-12-02T01:00:00.000Z", path: "walk", dead: true),     // twin precedes it
+            tagRow("T7", created: "2026-12-02T02:00:00.000Z", path: "week", dead: true),     // held: T8 follows
+            tagRow("T8", created: "2026-12-02T03:00:00.000Z", path: "week"),
+            tagRow("T9", created: "2026-12-02T04:00:00.000Z", path: "week", wing: "W1", dead: true),
+            row("post_tag", "P1"),
+        ].sorted(by: SyncEngine.precedesInDrain)
+        #expect(SyncEngine.tagDeletesHeldInDrain(batch) == ["T1", "T7"])
+        #expect(SyncEngine.drainChunks(batch, size: 200).map { $0.map(\.rowID) } == [
+            ["C0", "T1"], ["T2", "T3", "T4", "T5", "T6", "T7"], ["T8", "T9", "P1"],
+        ], "a cut right after EACH held delete")
+        #expect(SyncEngine.drainChunks(batch, size: 4).map(\.count) == [2, 4, 2, 3],
+                "the stride runs inside each cut")
+        let unheld = batch.filter { !["T1", "T7"].contains($0.rowID) }
+        #expect(SyncEngine.drainChunks(unheld, size: 200).map(\.count) == [unheld.count],
+                "no held row: the plain stride, byte-identical")
+    }
+
+    private func monday(_ client: SyncClient, wornOn note: String) throws -> String {
+        try client.with { ops, _ in
+            let tag = try ops.createTag(name: "monday")
+            _ = try ops.applyTag(tag.id, toPost: note)
+            return tag.id
+        }
+    }
+
+    private func deleteAndRemake(_ client: SyncClient, _ old: String, wornOn note: String) throws -> String {
+        try client.with { ops, _ in
+            try ops.deleteTag(old)
+            let tag = try ops.createTag(name: "monday")
+            _ = try ops.applyTag(tag.id, toPost: note)
+            return tag.id
+        }
+    }
+
+    /// H's refusal, rejected: a delete the server rejects (another device
+    /// coloured the tag first) ends the drain iteration, so the recreation
+    /// behind it is not sent in that iteration at all; the next sends the
+    /// merged delete first.
+    @Test func aRejectedTagDeleteEndsTheIterationBeforeItsRecreation() async throws {
+        let server = FakeSyncServer()
+        let a = try SyncClient(name: "A", prefix: "AA", transport: server, clockOffset: 5000)
+        let b = try SyncClient(name: "B", prefix: "BB", transport: server, seed: 2)
+        let note = try a.with { ops, _ in try ops.createPost(title: "monday's note", profile: .generic).id }
+        try await productionQuiescence(a, b, server: server)
+        let old = try monday(b, wornOn: note)
+        try await productionQuiescence(a, b, server: server)
+
+        try b.with { ops, _ in try ops.setTagColor(old, .token(.sea)) }
+        let recreation = try deleteAndRemake(a, old, wornOn: note)
+        try await runProduction([.pull(a), .pull(b), .push(b)])
+
+        let first = try await a.push(maxIterations: 1)
+        #expect(first.rejected > 0, "the delete met the colour")
+        #expect(await server.currentRow(table: "tag", rowID: recreation) == nil,
+                "the held iteration ended before the recreation was sent")
+        #expect(try a.outboxContains("tag", recreation) && a.outboxContains("tag", old))
+
+        _ = try await a.push()
+        let oldSeq = try #require(await server.currentSeq(table: "tag", rowID: old))
+        let newSeq = try #require(await server.currentSeq(table: "tag", rowID: recreation))
+        #expect(await server.currentRow(table: "tag", rowID: old)?.isTombstoned == true)
+        #expect(oldSeq < newSeq, "the merged delete re-led the next iteration")
+        try await productionQuiescence(a, b, server: server)
+        #expect(try a.syncedDump() == b.syncedDump())
+    }
+
+    /// H's refusal, deferred: the server's row of the deleted tag names a
+    /// parent this store has never seen, so the reject cannot merge yet and
+    /// is deferred — that too ends the iteration, and the recreation waits
+    /// for the next round's pull (the Journal guard's recorded cost).
+    @Test func aDeferredTagDeleteHoldsItsRecreationUntilTheNextRound() async throws {
+        let server = FakeSyncServer()
+        let a = try SyncClient(name: "A", prefix: "AA", transport: server, clockOffset: 5000)
+        let b = try SyncClient(name: "B", prefix: "BB", transport: server, seed: 2)
+        let note = try a.with { ops, _ in try ops.createPost(title: "monday's note", profile: .generic).id }
+        try await productionQuiescence(a, b, server: server)
+        let old = try monday(b, wornOn: note)
+        try await productionQuiescence(a, b, server: server)
+
+        // B files the tag under a parent A has never seen, and pushes.
+        try b.with { ops, db in
+            let parent = try ops.createTag(name: "days")
+            try db.write { db in
+                try db.execute(sql: "UPDATE tag SET parent_id = ? WHERE id = ?", arguments: [parent.id, old])
+            }
+        }
+        try await b.push()
+        let recreation = try deleteAndRemake(a, old, wornOn: note)
+
+        let first = try await a.push(maxIterations: 1)
+        #expect(first.deferred > 0, "the reject could not merge: its parent is a straggler here")
+        #expect(await server.currentRow(table: "tag", rowID: recreation) == nil,
+                "the deferred delete held the recreation back")
+        #expect(await server.currentRow(table: "tag", rowID: old)?.isTombstoned == false)
+
+        _ = try await productionRound(a)
+        let oldSeq = try #require(await server.currentSeq(table: "tag", rowID: old))
+        let newSeq = try #require(await server.currentSeq(table: "tag", rowID: recreation))
+        #expect(await server.currentRow(table: "tag", rowID: old)?.isTombstoned == true)
+        #expect(oldSeq < newSeq, "after the pull, the delete lands first")
+        try await productionQuiescence(a, b, server: server)
+        #expect(try a.syncedDump() == b.syncedDump())
+        for client in [a, b] {
+            #expect(try client.db.fetchString(
+                "SELECT id FROM tag WHERE path = 'monday' AND deleted_at IS NULL") == recreation)
+        }
     }
 }

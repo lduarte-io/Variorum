@@ -14,6 +14,11 @@
 //  ⎋'s abandon are `TagColorSelector`'s. The pane's listing is live, so the
 //  swatch, and every pill in every window, follow.
 //
+//  The door itself is Tag-free (`ColorChoiceDoor` — a title, the stored
+//  choice, the ink "none" wears, its words, the write): Settings ▸ Wings'
+//  cards open the same popover over the same brain (VX-1088), and
+//  `TagColorDoor` is the tag's wrapper around it.
+//
 //  Its own file because `AppSettingsView` is a long file and a door that
 //  arrives inside a pane is how a pane becomes a god file (P-9 —
 //  `PaletteSettingsRow`'s precedent). Every colour drawn here is the token
@@ -40,6 +45,63 @@ struct TagColorDoor: View {
     /// The pick — the host writes it (the model's no-op guard and the op's).
     let onPick: (TagColorChoice?) -> Void
 
+    /// **The defaults in the popover's two rows**, around the wheel (the
+    /// door's own list — `ColorChoiceDoor.rows`).
+    static let rows: [[TagColor]] = ColorChoiceDoor.rows
+
+    /// **Every choice a press can settle**, in reading order: the twelve,
+    /// then none (the custom swatch settles the draft).
+    static let choices: [TagColorChoice?] = ColorChoiceDoor.choices
+
+    /// What the row's swatch draws for a tag: the colour it wears (VX-1149).
+    static func rowFace(_ tag: Tag) -> TagSwatchFace {
+        TagColorChoice(stored: tag.color).map(TagSwatchFace.chosen) ?? .own(path: tag.path)
+    }
+
+    /// What the row wears: its stored choice, read through the one rule.
+    private var current: TagColorChoice? { TagColorChoice(stored: tag.color) }
+
+    /// The Tag-free door, told the tag's words, its own hue for "none" and
+    /// its id for the pins' probe.
+    var body: some View {
+        let path = tag.path
+        ColorChoiceDoor(
+            title: TagManagerCopy.colourTitle(name: tag.name),
+            stored: current,
+            noneInk: { TagChipColor.color(forPath: path, dark: $0) },
+            noneHelp: TagManagerCopy.choiceHelp(nil),
+            help: TagManagerCopy.colourHelp(name: tag.name, current: current),
+            accessibilityLabel: CapabilityRegistry.capability(.setTagColor).verb,
+            accessibilityValue: TagManagerCopy.colourDescription(current),
+            probeKey: tag.id,
+            onPick: onPick)
+    }
+}
+
+/// **The colour door, Tag-free** (VX-1088 — Settings ▸ Tags' rows through
+/// `TagColorDoor`, Settings ▸ Wings' cards): a swatch showing the colour a
+/// thing wears — its chosen colour's ink, or, with none chosen, the colour it
+/// falls back to inside a dashed ring — opening the selector popover over the
+/// one brain (`TagColorSelector`). The host hands in the popover's title, the
+/// stored choice, the ink "none" wears, its words, and the write.
+struct ColorChoiceDoor: View {
+    /// The popover's heading.
+    let title: String
+    /// The choice as stored (nil = none chosen).
+    let stored: TagColorChoice?
+    /// The ink the swatch wears with none chosen, per appearance (dark?).
+    let noneInk: (Bool) -> Color
+    /// The none cell's hover — what "none" falls back to.
+    let noneHelp: String
+    /// The swatch's hover.
+    let help: String
+    let accessibilityLabel: String
+    let accessibilityValue: String
+    /// The pins' handle on this door (`TagColorDoorProbe`, DEBUG).
+    let probeKey: String
+    /// The pick — the host writes it.
+    let onPick: (TagColorChoice?) -> Void
+
     /// The open popover's brain; nil while it is closed.
     @State private var selector: TagColorSelector?
     /// The open popover's well, so every close road lets the panel go itself.
@@ -54,13 +116,16 @@ struct TagColorDoor: View {
     /// then none (the custom swatch settles the draft).
     static let choices: [TagColorChoice?] = TagColor.allCases.map { .token($0) } + [nil]
 
-    /// What the row's swatch draws for a tag: the colour it wears (VX-1149).
-    static func rowFace(_ tag: Tag) -> TagSwatchFace {
-        TagColorChoice(stored: tag.color).map(TagSwatchFace.chosen) ?? .own(path: tag.path)
+    /// What one swatch draws.
+    private enum Face {
+        /// Filled with the chosen colour's ink.
+        case chosen(TagColorChoice)
+        /// None chosen: the fallback ink inside a dashed ring.
+        case fallback
+        /// A dashed ring with nothing inside (the custom swatch before a
+        /// colour is drafted).
+        case empty
     }
-
-    /// What the row wears: its stored choice, read through the one rule.
-    private var current: TagColorChoice? { TagColorChoice(stored: tag.color) }
 
     private var dark: Bool { scheme == .dark }
 
@@ -68,14 +133,14 @@ struct TagColorDoor: View {
         Button {
             open()
         } label: {
-            swatch(Self.rowFace(tag), size: 12)
+            swatch(stored.map(Face.chosen) ?? .fallback, size: 12)
                 .frame(width: 16, height: 16)
                 .contentShape(Rectangle())
         }
         .buttonStyle(.borderless)
-        .help(TagManagerCopy.colourHelp(name: tag.name, current: current))
-        .accessibilityLabel(CapabilityRegistry.capability(.setTagColor).verb)
-        .accessibilityValue(TagManagerCopy.colourDescription(current))
+        .help(help)
+        .accessibilityLabel(accessibilityLabel)
+        .accessibilityValue(accessibilityValue)
         .popover(
             isPresented: Binding(get: { selector != nil }, set: { if !$0 { close() } }),
             arrowEdge: .bottom
@@ -91,9 +156,10 @@ struct TagColorDoor: View {
                     .background(EscapeKeyReader { cancel() })
             }
         }
-        // Another window or device moved the row under an open popover.
-        .onChange(of: tag.color) { _, stored in
-            selector?.storedChanged(TagColorChoice(stored: stored))
+        // Another window or device moved the stored choice under an open
+        // popover.
+        .onChange(of: stored) { _, stored in
+            selector?.storedChanged(stored)
         }
         // The door itself leaving (a pane switch, the row deleted, the window
         // closing — reachable while the popover is held, since a held
@@ -101,8 +167,8 @@ struct TagColorDoor: View {
         // away does: a drafted colour settles once (P-1151-R2-1).
         .onDisappear { close() }
         #if DEBUG
-        .onAppear { TagColorDoorProbe.doors[tag.id] = .init(open: { open() }, selector: { selector }) }
-        .onDisappear { TagColorDoorProbe.doors[tag.id] = nil }
+        .onAppear { TagColorDoorProbe.doors[probeKey] = .init(open: { open() }, selector: { selector }) }
+        .onDisappear { TagColorDoorProbe.doors[probeKey] = nil }
         #endif
     }
 
@@ -115,7 +181,7 @@ struct TagColorDoor: View {
     private func open() {
         guard selector == nil else { return }
         let pick = onPick
-        selector = TagColorSelector(stored: current, wellStart: wellStart) { pick($0) }
+        selector = TagColorSelector(stored: stored, wellStart: wellStart) { pick($0) }
     }
 
     /// The popover is going (a click away, or the door itself leaving): an
@@ -148,7 +214,7 @@ struct TagColorDoor: View {
 
     private func selectorFace(_ selector: TagColorSelector) -> some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text(TagManagerCopy.colourTitle(name: tag.name))
+            Text(title)
                 .font(.caption)
                 .foregroundStyle(.secondary)
                 .lineLimit(1)
@@ -189,7 +255,7 @@ struct TagColorDoor: View {
     /// and named in the label ink.
     private func choiceButton(_ selector: TagColorSelector, _ choice: TagColorChoice?) -> some View {
         let selected = selector.selected == choice
-        let face = choice.map(TagSwatchFace.chosen) ?? .own(path: tag.path)
+        let face = choice.map(Face.chosen) ?? .fallback
         return Button {
             selector.pick(choice)
             closeIfSettled(selector)
@@ -197,7 +263,7 @@ struct TagColorDoor: View {
             cell(face, name: TagManagerCopy.colourName(choice), selected: selected)
         }
         .buttonStyle(.plain)
-        .help(TagManagerCopy.choiceHelp(choice))
+        .help(choice == nil ? noneHelp : TagManagerCopy.choiceHelp(choice))
         .accessibilityLabel(TagManagerCopy.colourName(choice))
         .accessibilityAddTraits(selected ? [.isSelected] : [])
     }
@@ -205,7 +271,7 @@ struct TagColorDoor: View {
     /// Her own colour: the drafted (or stored) custom colour's ink, else an
     /// empty ring. A press settles the draft.
     private func customButton(_ selector: TagColorSelector) -> some View {
-        let face = selector.customValue.map { TagSwatchFace.chosen(.custom($0)) } ?? .empty
+        let face = selector.customValue.map { Face.chosen(.custom($0)) } ?? .empty
         let selected = selector.customSelected
         let value = selector.customValue.map { TagColorChoice.custom($0) }
         return Button {
@@ -252,13 +318,13 @@ struct TagColorDoor: View {
         .padding(.top, 2)
     }
 
-    /// Where the well starts with no custom colour: the ink the tag wears now.
+    /// Where the well starts with no custom colour: the ink worn now.
     private var wellStart: UInt32 {
-        current.map { TagColorInk.value($0, dark: dark) } ?? TagColorInk.srgb(TagChipColor.color(forPath: tag.path, dark: dark))
+        stored.map { TagColorInk.value($0, dark: dark) } ?? TagColorInk.srgb(noneInk(dark))
     }
 
     /// One cell: the swatch, its selected ring, its name.
-    private func cell(_ face: TagSwatchFace, name: String, selected: Bool) -> some View {
+    private func cell(_ face: Face, name: String, selected: Bool) -> some View {
         VStack(spacing: 5) {
             swatch(face, size: 16)
                 .overlay(
@@ -277,18 +343,18 @@ struct TagColorDoor: View {
         .contentShape(Rectangle())
     }
 
-    /// A swatch: a chosen colour's ink; the tag's own hue inside a dashed
-    /// ring; or the dashed ring alone.
+    /// A swatch: a chosen colour's ink; the fallback ink inside a dashed ring;
+    /// or the dashed ring alone.
     @ViewBuilder
-    private func swatch(_ face: TagSwatchFace, size: CGFloat) -> some View {
+    private func swatch(_ face: Face, size: CGFloat) -> some View {
         switch face {
         case .chosen(let choice):
             Circle()
                 .fill(TagColorInk.color(choice, dark: dark))
                 .frame(width: size, height: size)
-        case .own(let path):
+        case .fallback:
             Circle()
-                .fill(TagChipColor.color(forPath: path, dark: dark))
+                .fill(noneInk(dark))
                 .padding(size * 0.2)
                 .overlay(
                     Circle().strokeBorder(Color.secondary, style: StrokeStyle(lineWidth: 1, dash: [2, 2])))

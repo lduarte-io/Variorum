@@ -27,6 +27,25 @@ nonisolated enum LibraryCopy {
     /// panel says the doors are above (T-12: it named three of four).
     /// PROVISIONAL words, her copy pass.
     static func notesPicked(_ count: Int) -> String { "\(count) notes selected" }
+
+    /// **The bulk Tag act's one line** (the words PROVISIONAL P-1086-B3-3):
+    /// said only when some picked note did not get
+    /// the tag — how many did, of how many, which wings have no tag of that
+    /// path, and the last refusal's reason. nil when every note wears it.
+    static func bulkTagged(
+        tagged: Int, of total: Int, path: String, wingsWithout: [String], refusal: String?
+    ) -> String? {
+        guard tagged < total else { return nil }
+        var line = "Tagged \(tagged) of \(total) notes."
+        if !wingsWithout.isEmpty {
+            let names = wingsWithout.count == 1
+                ? wingsWithout[0]
+                : wingsWithout.dropLast().joined(separator: ", ") + " and " + wingsWithout[wingsWithout.count - 1]
+            line += " \(names) \(wingsWithout.count == 1 ? "has" : "have") no tag \u{201C}\(path)\u{201D}."
+        }
+        if let refusal { line += " The rest refused: \(refusal)" }
+        return line
+    }
     /// The panel's own line since VX-1105 (the panel moved to the shared
     /// home); this name forwards to it.
     static func pickedPanelLine(_ count: Int) -> String { LibraryPreview.pickedPanelLine(count) }

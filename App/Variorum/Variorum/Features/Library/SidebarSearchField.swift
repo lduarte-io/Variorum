@@ -128,6 +128,10 @@ struct SidebarSearchDoor {
     /// the keyboard has left it for the palette; the words stay the
     /// Library's question, as a click elsewhere leaves them.
     var inert = false
+    /// **The Library shows All wings** (VX-1041): the field asks the
+    /// Library's own scope, so its answer is the wings taking part — its
+    /// hover says which.
+    var allWings = false
 }
 
 // MARK: - The words
@@ -136,6 +140,9 @@ enum SidebarSearchCopy {
     /// The prompt (PROVISIONAL P-819-B3c — her eye on the walk).
     static let prompt = "Search"
     static let help = "Search the Library in this wing \u{2014} \u{23CE} moves into the Library, esc clears"
+    /// The hover while the Library shows All wings (PROVISIONAL P-1086-B3-1).
+    static let helpAllWings = "Search the Library in all wings \u{2014} \u{23CE} moves into the Library, "
+        + "esc clears"
     static let accessibilityLabel = "Search the Library"
 }
 
@@ -169,7 +176,7 @@ struct SidebarSearchField: View {
                 // The keyboard leaving by any road (another field, a list
                 // taking it): the words stay the Library's.
                 onLeave: { apply(rule.leave()) })
-            .help(SidebarSearchCopy.help)
+            .help(door.allWings ? SidebarSearchCopy.helpAllWings : SidebarSearchCopy.help)
         }
         .padding(.horizontal, SidebarLayout.contentInset)
         .frame(height: SidebarSearchFieldLayout.height)

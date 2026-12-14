@@ -56,6 +56,73 @@ final class LibraryCatalogModel {
     var scope: Scope = .all
     var mode: Mode = .list
 
+    // MARK: - The All Wings Library (P-1086-A-6)
+
+    /// **Her pick of the All Wings Library**: this window's, in memory only —
+    /// a launch opens in her wing. It is the Library's view alone: the app's
+    /// standing wing does not move, so new notes, the Bookcase, the Pool,
+    /// tags, the capture doors, the Trash door and Archived stay where she
+    /// stands.
+    private(set) var allWingsPicked = false
+
+    /// **The Library shows All wings** — her pick, while a second wing exists:
+    /// with one wing, or once the last other wing is gone, the Library is the
+    /// wing she stands in.
+    var showsAllWings: Bool { allWingsPicked && session.wing.wingCount > 1 }
+
+    /// The All Wings Library's own key (`AllWingsLibraryKey.place`).
+    nonisolated static let allWingsKey = AllWingsLibraryKey.place
+
+    /// **What the listing's place is keyed on** — the wing she stands in, or
+    /// the All Wings Library's own key. The remembered place reads it, and so
+    /// does a one-wing listing's re-ask (`LibraryCatalogView.listingKey`), so
+    /// the cross-wing follow after opening a row (which moves the standing
+    /// wing) never starts an All Wings Library over.
+    var wingKey: String { showsAllWings ? Self.allWingsKey : session.wing.currentID }
+
+    /// The ▾ list's "All wings" (P-1086-A-5). Writes the pick; the view's
+    /// re-ask (`LibraryCatalogView.listingKey`) reads the new question.
+    func showAllWings() {
+        allWingsPicked = true
+    }
+
+    /// **Back to the wing she stands in** — any deliberate wing switch, or the
+    /// Library masthead's word pressed while it reads "all wings". Answers
+    /// whether the Library was showing All wings.
+    @discardableResult
+    func leaveAllWings() -> Bool {
+        let was = showsAllWings
+        allWingsPicked = false
+        return was
+    }
+
+    /// The span the LISTED rows were read over — the next pages ask the same
+    /// (`loadMoreNotes`); the key they were read under (`listingAppeared`).
+    @ObservationIgnored private(set) var listedSpan: WingSpan = .one("")
+    @ObservationIgnored private(set) var listedWingKey = ""
+
+    /// **Each listed wing's tag vocabulary, in the All Wings Library**
+    /// (VX-1041): a row's tag "+" suggests its OWN wing's tags, never the
+    /// standing wing's — a pick names a path the row's wing then adopts. Read
+    /// once per span and again after an act on the listing's rows
+    /// (`vocabulariesSpan`), ∝ the listed wings' tags; empty on a one-wing
+    /// listing, whose rows read the standing wing's held vocabulary.
+    private(set) var wingVocabularies: [String: [Tag]] = [:]
+
+    /// The tags a row's "+" suggests: its own wing's in All wings, else the
+    /// standing wing's (`standing` — the window's held vocabulary).
+    func suggestedTags(for hit: Queries.CatalogHit, standing: [Tag]) -> [Tag] {
+        hit.wingID.flatMap { vocabulary(ofWing: $0, standing: standing) } ?? standing
+    }
+
+    /// One listed wing's vocabulary in the All Wings Library: the wing she
+    /// stands in reads `standing`, the window's live one, so a tag renamed or
+    /// deleted there outside a row act is never offered by its old path (a
+    /// pick would mint it again); another wing's is the span's held read.
+    func vocabulary(ofWing wing: String, standing: [Tag]) -> [Tag]? {
+        wing == session.wing.currentID ? standing : wingVocabularies[wing]
+    }
+
     // MARK: - The view and the scope switch each other
 
     /// The Cards view renders NOTES only, so a scope over it that claims
@@ -291,7 +358,8 @@ final class LibraryCatalogModel {
         if startingANewSearch { searchState.resetFacet() }
         // One engine, one finder: the field's words ARE this model's ONE
         // question — the field holds no search state of its own, mints no
-        // second road, and the catalog asks in the current wing.
+        // second road, and the catalog asks in its own scope (the wing she
+        // stands in, or the All Wings Library — VX-1041).
         query = words
         // The Timeline takes no question, so a Library standing in it moves
         // to List as the words land (R-819-4's live answer as you type; the
@@ -748,7 +816,7 @@ final class LibraryCatalogModel {
         await read(
             noteDepth: max(Self.pageSize, noteHits.count),
             groupDepth: max(LibrarySearchModel.groupPageSize, searchState.groups.count),
-            startingOver: false)
+            startingOver: false, rereadingVocabularies: true)
     }
 
     /// **VX-408 — the QUESTION token, beside the read generation.** The
@@ -765,8 +833,17 @@ final class LibraryCatalogModel {
     @ObservationIgnored private(set) var askedQuestion = 0
     @ObservationIgnored private(set) var listedQuestion = 0
 
+    /// The span the held `wingVocabularies` were read over (nil: none held).
+    /// A read over the same span keeps them — a keystroke, a sort or scope
+    /// pick reads no vocabulary — and an act on the listing's rows re-reads
+    /// them (`refresh`, the in-place re-ask every row act runs, a tag made
+    /// from a row's "+" included).
+    @ObservationIgnored private var vocabulariesSpan: WingSpan?
+
     /// The one read behind both doors.
-    private func read(noteDepth: Int, groupDepth: Int, startingOver: Bool) async {
+    private func read(
+        noteDepth: Int, groupDepth: Int, startingOver: Bool, rereadingVocabularies: Bool = false
+    ) async {
         searchGeneration += 1
         let generation = searchGeneration
         // VX-408: a read carrying a question not yet listed is that
@@ -795,13 +872,21 @@ final class LibraryCatalogModel {
             // VX-820: the answer sheet's order (relevance unless she picked
             // one for this search — a cleared field reset it just above).
             let order = searchState.order
-            // The CURRENT WING's catalog: search scopes by wing; the Library
-            // is "everything" in THIS library.
+            // The CURRENT WING's catalog — search scopes by wing; the Library
+            // is "everything" in THIS library — or, in the All Wings Library,
+            // the wings taking part as the store says them now. A pick left
+            // standing when the last other wing went falls back here.
+            if allWingsPicked, !showsAllWings { allWingsPicked = false }
             let wing = session.wing.currentID
+            let allWings = showsAllWings
+            let key = wingKey
+            let heldVocabularies = rereadingVocabularies ? nil : vocabulariesSpan
             let listing = try await session.database.read { db in
                 try Self.listing(
                     db, question: question, scope: scope, sort: sort, direction: direction,
-                    day: day, wing: wing, noteDepth: noteDepth, groupDepth: groupDepth, order: order)
+                    day: day, wings: allWings ? try Queries.allWingsSpan(db) : .one(wing),
+                    noteDepth: noteDepth, groupDepth: groupDepth, order: order,
+                    vocabulariesHeldFor: heldVocabularies)
             }
             #if DEBUG
             if let gate = listingAnswerGate { await gate(generation) }
@@ -813,10 +898,16 @@ final class LibraryCatalogModel {
             noteHits = listing.notes
             blockHits = listing.blocks
             listedNarrowing = listing.narrowing
+            listedSpan = listing.wings
+            listedWingKey = key
+            if listing.vocabulariesRead || !listing.wings.isAllWings {
+                if wingVocabularies != listing.vocabularies { wingVocabularies = listing.vocabularies }
+                vocabulariesSpan = listing.wings.isAllWings ? listing.wings : nil
+            }
             notesCursor = listing.next
             notesHaveMore = listing.next != nil
             searchState.land(
-                listing.search, question: question, scope: scope, wing: wing,
+                listing.search, question: question, scope: scope, wings: listing.wings,
                 generation: generation, startingOver: startingOver, order: order)
             reindexNotes()
             if startingOver {
@@ -864,6 +955,12 @@ final class LibraryCatalogModel {
         var blocks: [Queries.CatalogHit] = []
         /// The text-less question the notes were narrowed by (VX-84a).
         var narrowing: SearchQuery?
+        /// The wings the read looked in (the next pages ask the same).
+        var wings: WingSpan = .one("")
+        /// Each listed wing's tag vocabulary — the All Wings Library's only,
+        /// and only when this read asked for it (`vocabulariesRead`).
+        var vocabularies: [String: [Tag]] = [:]
+        var vocabulariesRead = false
     }
 
     /// **One read, every arm the scope shows** — and only those: a scope
@@ -888,11 +985,35 @@ final class LibraryCatalogModel {
         sort: Queries.LibrarySort, direction: SortDirection, day: DayBounds?, wing: String,
         noteDepth: Int, groupDepth: Int, order: SearchOrder = .relevance
     ) throws -> Listing {
+        try listing(
+            db, question: question, scope: scope, sort: sort, direction: direction, day: day,
+            wings: .one(wing), noteDepth: noteDepth, groupDepth: groupDepth, order: order)
+    }
+
+    /// The same read over a span of wings (`WingSpan` — one wing, or the All
+    /// Wings Library's): every arm asks the span, and on the All Wings
+    /// Library's span each row says its wing and each listed wing's
+    /// vocabulary is read for its rows' "+" — unless the caller already holds
+    /// them for this very span (`vocabulariesHeldFor`), since they scale with
+    /// the wings' tags, not the question.
+    nonisolated static func listing(
+        _ db: Database, question: LibrarySearchQuestion?, scope: Scope,
+        sort: Queries.LibrarySort, direction: SortDirection, day: DayBounds?, wings: WingSpan,
+        noteDepth: Int, groupDepth: Int, order: SearchOrder = .relevance,
+        vocabulariesHeldFor held: WingSpan? = nil
+    ) throws -> Listing {
         var listing = Listing()
+        listing.wings = wings
+        if wings.isAllWings, wings != held {
+            for wing in wings.wingIDs {
+                listing.vocabularies[wing] = try Queries.allTags(db, wingID: wing)
+            }
+            listing.vocabulariesRead = true
+        }
         if let question {
             guard question.answers else { return listing }
             let answer = try LibrarySearchModel.listing(
-                db, question: question, scope: scope, wing: wing, groupDepth: groupDepth, order: order)
+                db, question: question, scope: scope, wings: wings, groupDepth: groupDepth, order: order)
             listing.books = answer.books
             listing.search = answer
             if question.hasWords {
@@ -904,12 +1025,12 @@ final class LibraryCatalogModel {
             if scope == .all || scope == .posts {
                 let page = try Queries.catalogNotesPage(
                     db, query: "", sort: sort, direction: direction,
-                    limit: noteDepth, wingID: wing, narrowing: question.query)
+                    limit: noteDepth, narrowing: question.query, wings: wings)
                 listing.notes = page.hits
                 listing.next = page.next
             }
             if scope == .blocks {
-                listing.blocks = try Queries.catalogTaggedBlocks(db, narrowing: question.query, wingID: wing)
+                listing.blocks = try Queries.catalogTaggedBlocks(db, narrowing: question.query, wings: wings)
             }
             return listing
         }
@@ -920,19 +1041,19 @@ final class LibraryCatalogModel {
             guard scope == .all || scope == .posts else { return listing }
             listing.notes = try Queries.searchCatalog(
                 db, query: "", limitPerKind: nil, sort: sort, direction: direction,
-                editedOn: day, wingID: wing)
+                editedOn: day, wings: wings)
             .filter { $0.kind == .post }
             return listing
         }
         if scope == .all || scope == .books {
             // Every book of the wing (∝ the wing's books — the Bookcase's own
             // class): a book listing is never a page.
-            listing.books = try Queries.catalogBooks(db, query: "", limit: nil, wingID: wing)
+            listing.books = try Queries.catalogBooks(db, query: "", limit: nil, wings: wings)
         }
         if scope == .all || scope == .posts {
             let page = try Queries.catalogNotesPage(
                 db, query: "", sort: sort, direction: direction,
-                limit: noteDepth, wingID: wing)
+                limit: noteDepth, wings: wings)
             listing.notes = page.hits
             listing.next = page.next
         }

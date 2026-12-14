@@ -289,6 +289,44 @@ struct SampleLibraryTests {
         }
     }
 
+    /// R-1186-10: the reserved tag is the one row of a sample book minted on
+    /// the LIVE clock. Sync's fold keeps the earlier-created of two same-path
+    /// tags, so a tag stamped with the book's publication date would tie
+    /// every copy and leave the keeper to the id; stamped at install time, a
+    /// fresh install's copy is newer than any copy an account already holds.
+    /// The book keeps its publication date.
+    @Test("Each sample book's reserved tag is stamped on the live clock; the book keeps its publication date",
+          arguments: [SampleLibrarySeeder.Book.sherlock, .jekyllAndHyde, .prince])
+    func theReservedTagIsStampedAtInstallTime(book: SampleLibrarySeeder.Book) async throws {
+        try await withSampleWorld { session, db in
+            // The restore road's mark leaves, injected (the Prince suite's rule).
+            session.seededBookMarkIsSet = { _ in false }
+            session.markSeededBook = { _ in }
+            @Dependency(\.date) var date
+            let before = date.now
+            let mark = Mark()
+            let outcome = await SampleLibrarySeeder.seedIfNeeded(
+                session: session, book: book, loadMark: mark.load, saveMark: mark.save)
+            guard case .seeded(let bookID, _) = outcome else {
+                Issue.record("expected a seed of \(book.name), got \(outcome)")
+                return
+            }
+            let after = date.now
+            let publication = try #require(book.clock, "every sample book with a reserved tag has its own clock")
+            try await db.read { db in
+                let reading = try #require(try Queries.reading(db, id: bookID))
+                #expect(reading.createdAt == publication, "\(book.name): the book keeps its publication date")
+                let tag = try #require(try Tag.fetchOne(
+                    db,
+                    sql: "SELECT * FROM tag WHERE wing_id = '' AND path = ? AND deleted_at IS NULL",
+                    arguments: [book.tagName]))
+                #expect(tag.createdAt != publication, "\(book.name): the reserved tag is not on the book's clock")
+                #expect(tag.createdAt >= before && tag.createdAt <= after,
+                        "\(book.name): the reserved tag carries the live clock's stamp, inside this seed")
+            }
+        }
+    }
+
     // MARK: - The traps
 
     @Test("TRAP 2: seeding leaves no structural-undo entry — the reader's first ⌥⌘Z is hers")
