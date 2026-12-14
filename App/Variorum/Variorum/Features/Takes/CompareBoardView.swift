@@ -1094,8 +1094,8 @@ final class CompareViewModel {
     /// **One press in flight, one outline (VX-789).** The mint runs off the
     /// main actor, so a second press — the header's door or the offer card —
     /// can arrive before the first lands. While a mint is in flight a press is
-    /// the act already under way: it does nothing and says nothing (P-2 — not
-    /// a refusal). Once the mint lands, the next press is its own act.
+    /// the act already under way: it does nothing and says nothing — it is
+    /// not a refusal. Once the mint lands, the next press is its own act.
     func makeOutlinePost() async {
         guard !outlineMintInFlight else { return }
         outlineMintInFlight = true

@@ -9,8 +9,8 @@
 //  the order, when the target is the block itself or not in the order, when
 //  the target is the block right after it (its own slot, from below), and
 //  when the block is already last and the drop is at the end. A drag lights
-//  a line only where its drop will land (VX-1351; her rule that nothing
-//  lights where a drop would change nothing).
+//  a line only where its drop will land, and nothing where the drop would
+//  change nothing (VX-1351).
 //
 
 import Foundation
