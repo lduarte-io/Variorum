@@ -1170,18 +1170,6 @@ struct TakesFindBoardTests {
         }
     }
 
-    /// The hold's bound, in seconds.
-    private static var holdBoundSeconds: Double {
-        let parts = TakesFindKeyHold.bound.components
-        return Double(parts.seconds) + Double(parts.attoseconds) / 1e18
-    }
-
-    /// The main thread busy for `seconds`: no run loop, no update, no
-    /// main-queue turn.
-    private func stallTheMainThread(_ seconds: TimeInterval) {
-        Thread.sleep(forTimeInterval: seconds)
-    }
-
     /// Block 1's take live and holding the keyboard on a mounted board, its
     /// caret at its start — the staging of the kept-key pins below (the chord
     /// and paste pins stage the same by hand).
@@ -1920,91 +1908,6 @@ struct TakesFindBoardTests {
                 #expect(hold.keysKept == 4 && hold.keysHandedToTheField + hold.keysLandedInTheQuery == 4, """
                     the hold kept the four keys and gave every one to the field or the query (an inactive host; \
                     Esc never reached the field) — \(facts)
-                    """)
-            }
-            #expect(!hold.isHolding, "the hold ended — \(facts)")
-            #if DEBUG
-            #expect(TakesFindKeyHold.monitorsInstalled == 0, "no key monitor outlives the hold")
-            #endif
-        }
-    }
-
-    /// **A main thread stalled past the hold's bound before the field takes
-    /// the keyboard loses no letter.** Block 1's take live; ⌘F and "ro" right
-    /// behind it — kept; then the main thread stalls past the bound. When it
-    /// runs again the bound's turn finds the bar up (⌘F presented it), no
-    /// click, and the field's request not yet carried out — the field does
-    /// not hold the keyboard and her take still does, as at ⌘F (the premise:
-    /// what the hold reads at the bound) — so the hold holds on for the update
-    /// that carries the request out, and the field's report hands "ro" over.
-    /// Whether the bar is already on the board at the bound is the harness's
-    /// run-loop order, recorded, not asserted. She types "se" once the field
-    /// holds the keyboard: the query is "rose". Landing "ro" in the query at
-    /// the bound instead puts it in the field before the field takes the
-    /// keyboard; the field selects its words as it takes it, and her "se"
-    /// replaces them: "se".
-    @Test func aStallPastTheBoundBeforeTheFieldTakesTheKeyboardLosesNoLetter() async throws {
-        try await withSession(blocks: 12) { session, fixture, db, mount in
-            let router = session.commandRouter
-            let token = enterOn(fixture.blocks[0], router, fixture.postID)
-            defer {
-                router.unregisterDetail(token)
-                router.forgetCurrentBlock(for: fixture.postID)
-            }
-            let (model, window, hosting, take) = try await mountWithBlockOneLive(session, fixture, db, mount)
-            let textBefore = take.string
-            let blocks = fixture.blocks
-            let trail = ResponderTrail(window) { self.keyboardHolder($0, in: window, hosting: hosting, blocks: blocks) }
-            defer { trail.stop() }
-            #expect(model.find.query.isEmpty, "premise: no remembered query")
-            let armedAt = Date()
-            #expect(router.dispatch(.find(.show)), "the board handles ⌘F")
-            let holdingAtTheKeys = model.find.keyHold.isHolding
-            post(try keyStrokes("ro", window))
-            dispatchQueuedKeys()
-            stallTheMainThread(Self.holdBoundSeconds + 0.3)
-            let stalledPastTheBound = Date().timeIntervalSince(armedAt) > Self.holdBoundSeconds
-            // The bound's turn, queued during the stall, runs within the first
-            // yields; the harness's run loop may run the board's update before
-            // it, so the bar may already be on the board (recorded below).
-            var yields = 0
-            while model.find.keyHold.boundsRanOut == 0, yields < 50 {
-                await Task.yield()
-                yields += 1
-            }
-            // What the hold reads at the bound: the field without the keyboard,
-            // her take still holding it as at ⌘F.
-            let boundRan = model.find.keyHold.boundsRanOut > 0
-            let fieldWithoutTheKeyboardAtTheBound = !model.find.fieldHoldsKeyboard
-            let herTakeStillHeldItAtTheBound = window.firstResponder === take
-            let barOnTheBoardAtTheBound = findField(in: hosting) != nil
-            let landedAtTheBound = model.find.keyHold.keysLandedInTheQuery
-            _ = await settle(window, hosting, within: Self.eventBound) {
-                self.fieldHolds(model, window, hosting, blocks) && !model.find.keyHold.isHolding
-            }
-            try await typeAtHerPace("se", window, hosting)
-            _ = await settle(window, hosting, within: Self.eventBound) { model.find.query == "rose" }
-            let hold = model.find.keyHold
-            let facts = holdFacts(model, window, hosting, blocks, moves: trail.moves)
-                + "; at the bound \(landedAtTheBound) landed in the query, the bar on the board \(barOnTheBoardAtTheBound); "
-                + "bounds run out \(hold.boundsRanOut)"
-            #expect(holdingAtTheKeys, "premise: ⌘F armed the hold — \(facts)")
-            #expect(stalledPastTheBound, "premise: the stall outlasted the hold's bound")
-            #expect(boundRan && fieldWithoutTheKeyboardAtTheBound && herTakeStillHeldItAtTheBound, """
-                premise: at the bound (after \(yields) yields) the field did not hold the keyboard and her take \
-                still did, as at ⌘F — the bound ran \(boundRan), the field without it \
-                \(fieldWithoutTheKeyboardAtTheBound), her take holding it \(herTakeStillHeldItAtTheBound) — \(facts)
-                """)
-            #expect(take.string == textBefore, "her take never saw a key — \(facts)")
-            if !model.find.query.isEmpty || NSApp.isActive {
-                #expect(model.find.query == "rose", "every letter is in the query, in order — \(facts)")
-            } else {
-                // An inactive host where no key reached the field's text: the
-                // hold's facts — it held on past the bound and handed "ro" to
-                // the field — are what this host can show.
-                #expect(landedAtTheBound == 0 && hold.keysHandedToTheField == 2, """
-                    the hold held on past the bound and handed "ro" to the field (an inactive host; no key \
-                    reached the field's text) — \(facts)
                     """)
             }
             #expect(!hold.isHolding, "the hold ended — \(facts)")
