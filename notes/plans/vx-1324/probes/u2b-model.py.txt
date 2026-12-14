@@ -1,0 +1,145 @@
+# A Python model of the two roads as written in Swift (the Character machine over code points —
+# exact where every Character is one scalar — and the byte machine with its kept runs), run over
+# the real roots and some hand cases. A check of the algorithm's translation, not of the Swift.
+import os, sys
+def strip_chars(s):
+    out = []; i = 0; n = len(s); st = 'code'; depth = 0
+    has = lambda p: s.startswith(p, i)
+    while i < n:
+        c = s[i]
+        if st == 'code':
+            if has('"""'): st = 'ml'; out.append('"""'); i += 3
+            elif has('//'): st = 'lc'; i += 2
+            elif has('/*'): st = 'bc'; depth = 1; i += 2
+            elif c == '"': st = 'str'; out.append('"'); i += 1
+            else: out.append(c); i += 1
+        elif st == 'lc':
+            if c == '\n': st = 'code'; out.append('\n')
+            i += 1
+        elif st == 'bc':
+            if has('/*'): depth += 1; i += 2
+            elif has('*/'):
+                depth -= 1; i += 2
+                if depth == 0: st = 'code'
+            else:
+                if c == '\n': out.append('\n')
+                i += 1
+        elif st == 'str':
+            if c == '\\' and i + 1 < n: out.append(c); out.append(s[i+1]); i += 2
+            elif c == '"': out.append('"'); st = 'code'; i += 1
+            elif c == '\n': out.append('\n'); st = 'code'; i += 1
+            else: out.append(c); i += 1
+        else:
+            if has('"""'): out.append('"""'); st = 'code'; i += 3
+            elif c == '\\' and i + 1 < n: out.append(c); out.append(s[i+1]); i += 2
+            else: out.append(c); i += 1
+    return ''.join(out).split('\n')
+def strip_bytes(s):
+    b = s.encode('utf-8'); n = len(b); out = bytearray(); st = 'code'; depth = 0; kept = 0; i = 0
+    Q, SL, ST, BS, NL = 0x22, 0x2F, 0x2A, 0x5C, 0x0A
+    while i < n:
+        c = b[i]
+        if st == 'code':
+            if c == Q and i + 2 < n and b[i+1] == Q and b[i+2] == Q: st = 'ml'; i += 3
+            elif c == SL and i + 1 < n and b[i+1] == SL: out += b[kept:i]; st = 'lc'; i += 2
+            elif c == SL and i + 1 < n and b[i+1] == ST: out += b[kept:i]; st = 'bc'; depth = 1; i += 2
+            elif c == Q: st = 'str'; i += 1
+            else: i += 1
+        elif st == 'lc':
+            if c == NL: st = 'code'; kept = i
+            i += 1
+        elif st == 'bc':
+            if c == SL and i + 1 < n and b[i+1] == ST: depth += 1; i += 2
+            elif c == ST and i + 1 < n and b[i+1] == SL:
+                depth -= 1; i += 2
+                if depth == 0: st = 'code'; kept = i
+            else:
+                if c == NL: out += b'\n'
+                i += 1
+        elif st == 'str':
+            if c == BS and i + 1 < n: i += 2
+            elif c == Q: st = 'code'; i += 1
+            elif c == NL: st = 'code'; i += 1
+            else: i += 1
+        else:
+            if c == Q and i + 2 < n and b[i+1] == Q and b[i+2] == Q: st = 'code'; i += 3
+            elif c == BS and i + 1 < n: i += 2
+            else: i += 1
+    if st not in ('lc', 'bc'): out += b[kept:n]
+    return out.decode('utf-8').split('\n')
+def lits_chars(s):
+    lits = []; cur = []; i = 0; n = len(s); st = 'code'; d = 0
+    has = lambda p: s.startswith(p, i)
+    while i < n:
+        c = s[i]
+        if st == 'code':
+            if has('"""'): st = 'ml'; cur = []; i += 3
+            elif has('//'): st = 'lc'; i += 2
+            elif has('/*'): st = 'bc'; d = 1; i += 2
+            elif c == '"': st = 'str'; cur = []; i += 1
+            else: i += 1
+        elif st == 'lc':
+            if c == '\n': st = 'code'
+            i += 1
+        elif st == 'bc':
+            if has('/*'): d += 1; i += 2
+            elif has('*/'):
+                d -= 1; i += 2
+                if d == 0: st = 'code'
+            else: i += 1
+        elif st == 'str':
+            if c == '\\' and i + 1 < n: cur.append(s[i+1]); i += 2
+            elif c == '"': lits.append(''.join(cur)); st = 'code'; i += 1
+            elif c == '\n': st = 'code'; i += 1
+            else: cur.append(c); i += 1
+        else:
+            if has('"""'): lits.append(''.join(cur)); st = 'code'; i += 3
+            elif c == '\\' and i + 1 < n: cur.append(s[i+1]); i += 2
+            else: cur.append(c); i += 1
+    return lits
+def lits_bytes(s):
+    b = s.encode('utf-8'); n = len(b); lits = []; cur = bytearray(); run = 0; i = 0; st = 'code'; d = 0
+    Q, SL, ST, BS, NL = 0x22, 0x2F, 0x2A, 0x5C, 0x0A
+    while i < n:
+        c = b[i]
+        if st == 'code':
+            if c == Q and i + 2 < n and b[i+1] == Q and b[i+2] == Q: st = 'ml'; cur = bytearray(); i += 3; run = i
+            elif c == SL and i + 1 < n and b[i+1] == SL: st = 'lc'; i += 2
+            elif c == SL and i + 1 < n and b[i+1] == ST: st = 'bc'; d = 1; i += 2
+            elif c == Q: st = 'str'; cur = bytearray(); i += 1; run = i
+            else: i += 1
+        elif st == 'lc':
+            if c == NL: st = 'code'
+            i += 1
+        elif st == 'bc':
+            if c == SL and i + 1 < n and b[i+1] == ST: d += 1; i += 2
+            elif c == ST and i + 1 < n and b[i+1] == SL:
+                d -= 1; i += 2
+                if d == 0: st = 'code'
+            else: i += 1
+        elif st == 'str':
+            if c == BS and i + 1 < n: cur += b[run:i]; run = i + 1; i += 2
+            elif c == Q: cur += b[run:i]; lits.append(cur.decode('utf-8')); st = 'code'; i += 1
+            elif c == NL: st = 'code'; i += 1
+            else: i += 1
+        else:
+            if c == Q and i + 2 < n and b[i+1] == Q and b[i+2] == Q: cur += b[run:i]; lits.append(cur.decode('utf-8')); st = 'code'; i += 3
+            elif c == BS and i + 1 < n: cur += b[run:i]; run = i + 1; i += 2
+            else: i += 1
+    return lits
+app = sys.argv[1]
+files = 0; bad = []
+for r in ['VariorumMobile', 'Shared', 'VariorumMobileTests']:
+    for dp, dn, fn in os.walk(os.path.join(app, r)):
+        if 'scratchpad' in dp: continue
+        for f in fn:
+            if not f.endswith('.swift'): continue
+            s = open(os.path.join(dp, f), encoding='utf-8').read(); files += 1
+            if strip_chars(s) != strip_bytes(s): bad.append(('strip', f))
+            if lits_chars(s) != lits_bytes(s): bad.append(('lits', f))
+print('files', files, 'differ', bad)
+cases = ['', '"', '\\', 'a"b\\', '"\\', '"a\\"b"', '/* /* */ x */ y', '/*/ x', '/', '*/', 'x // y\nz', 'a /* b\nc */ d', '"""\n a \\""" b\n"""', '"""', '""', '"\n"', 'é"x"é', '"é\\é"', '// é\né"é', '/* é */é', 'a\\\n"b"']
+for c in cases:
+    assert strip_chars(c) == strip_bytes(c), ('strip', c, strip_chars(c), strip_bytes(c))
+    assert lits_chars(c) == lits_bytes(c), ('lits', c, lits_chars(c), lits_bytes(c))
+print('hand cases', len(cases), 'equal')
