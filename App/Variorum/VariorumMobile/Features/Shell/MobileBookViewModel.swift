@@ -43,6 +43,18 @@ final class MobileBookViewModel {
     /// MEAN "this chapter is empty". Ids only, book-scoped, one `DISTINCT`
     /// beside the assembly in the same transaction.
     private(set) var populatedChapters: Set<String> = []
+    /// A gathering's rule standing (`Queries.ruleStanding`, VX-1327).
+    private(set) var standing: Queries.RuleStanding = .none
+
+    /// **The empty page's words for a gathering that can never show a note**
+    /// (VX-1327 — the Mac's sentence, through the shared home); nil for a
+    /// book, an archived gathering, or one that can still match. Its way out
+    /// is Delete Gathering on Book Details and the shelf row.
+    static func neverMatchesLine(_ reading: Reading?, standing: Queries.RuleStanding) -> String? {
+        guard let reading, reading.kind == .gathering, reading.archivedAt == nil, standing.isLeftover
+        else { return nil }
+        return TagNameWords.gatheringNeverMatches(standing.deadTags)
+    }
     private(set) var truncated = false
     /// A STORE-READ failure — the screen's own, not a tap's. It belongs to
     /// the header, where the book's identity is.
@@ -102,6 +114,8 @@ final class MobileBookViewModel {
         /// EMPTY unless the listing is truncated — an untruncated window
         /// holds every entry, so a chapter with no windowed entry has none.
         var populatedChapters: Set<String>
+        /// VX-1327: a gathering's rule standing (`.none` for a book).
+        var standing: Queries.RuleStanding = .none
     }
 
     func start() async {
@@ -141,11 +155,14 @@ final class MobileBookViewModel {
                     : []
                 return Snapshot(
                     reading: reading, entries: entries, chapters: chapters,
-                    populatedChapters: populated)
+                    populatedChapters: populated,
+                    standing: reading?.kind == .gathering
+                        ? try Queries.ruleStanding(db, querySpec: reading?.querySpec) : .none)
             }) {
                 truncated = value.entries.count > window
                 entries = Array(value.entries.prefix(window))
                 reading = value.reading
+                standing = value.standing
                 chapters = value.chapters
                 populatedChapters = value.populatedChapters
             }

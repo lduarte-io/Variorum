@@ -82,7 +82,10 @@ nonisolated enum ArrivalsReviewCopy {
             case nil: return "Caught up when the book resumed collecting"
             }
         case .tagged:
-            let tagged = arrival.tagPath.map { "Tagged #\($0)" } ?? "Tagged"
+            // A tag since deleted: the name it had (VX-1327, `TagNameWords`).
+            let name: StoredTagName? = arrival.tagPath.map { .live(path: $0) }
+                ?? arrival.deletedTagPath.map { .deleted(path: $0) }
+            let tagged = name.map { "Tagged \(TagNameWords.term($0))" } ?? "Tagged"
             return tagged + (client.map { " by \($0)" } ?? "")
         case .starred:
             return "Starred" + (client.map { " by \($0)" } ?? "")

@@ -43,29 +43,33 @@ nonisolated struct OutflowDraft: Equatable, Sendable {
         ids.removeAll { $0 == id }
     }
 
-    /// What a save writes: the chosen ids, in order, minus any that are no
-    /// longer live tags of the wing (a "(deleted tag)" row drops on the next
-    /// save — `setReadingOutflow` refuses a dead id, by design).
+    /// What a save writes: the chosen ids, in order, that the host may write
+    /// — its live tags and the stored entries it keeps as stored (a deleted
+    /// tag's entry stays until her own remove — P-1323-D3).
     func written(live: Set<String>) -> [String] {
         ids.filter(live.contains)
     }
 }
 
 /// The chooser's face: "Notes written here are tagged:" then one row per
-/// chosen tag (its live path, or "(deleted tag)"; a quiet "remove"), or
+/// chosen tag (its live path, or the name a deleted one had; a quiet
+/// "remove", its own way out), or
 /// "nothing" — and a "+ tag" menu of the wing's live tags not yet chosen.
 struct OutflowChooser: View {
     let tokens: VoiceTokens
     @Binding var draft: OutflowDraft
     /// The wing's live tags — the menu's choices.
     let tags: [Tag]
-    /// A chosen id's words: "#path", or "(deleted tag)".
+    /// A chosen id's words: "#path", "#walk (deleted)", or "(deleted tag)"
+    /// (`TagNameWords`).
     let label: (String) -> String
     /// 17y B3 item (g): make a tag in place from the picker (the host's road
     /// — the rule editor's `createTag`, in the book's wing); returns the new
     /// tag's id. nil = the picker searches only (the spawn sheet's — it
     /// adopts create at its next touch, R-17y-3).
     var onCreate: ((String) async -> String?)? = nil
+    /// A chosen id whose tag was deleted: its row in the faint ink.
+    var isDead: (String) -> Bool = { _ in false }
 
     /// The picker's options: the wing's live tags not yet chosen, by path,
     /// each row in its tag's chosen colour (VX-1134).
@@ -78,7 +82,7 @@ struct OutflowChooser: View {
     }
 
     /// A chosen row's tag, for its colour (VX-1134): the wing's live row; nil
-    /// for a "(deleted tag)" row.
+    /// for a deleted tag's row.
     static func namedTag(_ id: String, in tags: [Tag]) -> TagRef? {
         tags.first { $0.id == id }.map(TagRef.row)
     }
@@ -132,7 +136,7 @@ struct OutflowChooser: View {
                     // in its chosen colour (VX-1134).
                     TagNameText(
                         text: label(id), tag: Self.namedTag(id, in: tags),
-                        fallback: label(id) == RuleEditorCopy.deadTag ? tokens.faint : tokens.ink)
+                        fallback: isDead(id) || label(id) == RuleEditorCopy.deadTag ? tokens.faint : tokens.ink)
                         .font(tokens.small)
                         .lineLimit(1)
                         .truncationMode(.middle)

@@ -43,7 +43,8 @@ final class ShelfViewModel {
 
     private(set) var wordCounts: [String: Int] = [:]
     private(set) var bookTags: [String: [String]] = [:]
-    var ruleTags: [String: [String]] = [:]
+    /// Each gathering's rule tags as named (`Queries.ruleTagNames`).
+    var ruleTags: [String: [StoredTagName]] = [:]
     /// DERIVED last-edited stamps (§22 — never a synced column).
     private(set) var lastEdited: [String: String] = [:]
     /// How many notes each gathering shows.
@@ -415,7 +416,7 @@ final class ShelfViewModel {
     /// The one-shot half (on appearance and after the board's own acts — a
     /// deliberate fetch, never a held observation). Said honestly (ladder A
     /// round 1, MINOR 2's re-word): `bookWordCounts`, `shelfBookTags` and
-    /// `ruleTagPaths` are STORE-WIDE one-shots (the 13 B2 shapes, keyed per
+    /// `ruleTagNames` are STORE-WIDE one-shots (the 13 B2 shapes, keyed per
     /// reading and consulted per wing row); `bookcaseAggregates` is the
     /// wing's own. All one-shot — none rides the held snapshot.
     func refreshAggregates() async {
@@ -426,7 +427,7 @@ final class ShelfViewModel {
         do {
             let (words, tags, rules, aggregates) = try await session.database.read { db in
                 (try Queries.bookWordCounts(db), try Queries.shelfBookTags(db),
-                 try Queries.ruleTagPaths(db), try Queries.bookcaseAggregates(db, wingID: wing))
+                 try Queries.ruleTagNames(db), try Queries.bookcaseAggregates(db, wingID: wing))
             }
             wordCounts = words
             bookTags = tags
@@ -485,12 +486,13 @@ final class ShelfViewModel {
         self.solo = self.solo == solo ? nil : solo
     }
 
-    /// The tags column's content for one book: a gathering shows its own
-    /// rule tags (the rule IS its identity); a book shows its members'
-    /// most-applied paths (the core aggregate).
+    /// The tags column's words for one book: a gathering shows its own rule
+    /// tags (the rule IS its identity), a deleted one by the name it had
+    /// (`TagNameWords`); a book shows its members' most-applied paths (the
+    /// core aggregate).
     func tagsColumn(for book: Queries.ShelfBook) -> [String] {
-        ShelfOrder.smartQueryTagPaths(of: book.reading, rulePaths: ruleTags)
-            ?? bookTags[book.reading.id] ?? []
+        ShelfOrder.smartQueryTagNames(of: book.reading, ruleNames: ruleTags)?.map(TagNameWords.term)
+            ?? (bookTags[book.reading.id] ?? []).map { "#\($0)" }
     }
 
     /// Bounded progress for the meta column ("62% of 10,000w").

@@ -548,11 +548,28 @@ extension Queries {
         public let index: Int
         public let name: String
         public let lane: GatheringLanes.Lane
+        /// The lane's rule can never match again AND a tag it names is dead —
+        /// a deleted tag's leftover (`RuleGrammar.canNeverMatch`, a term dead
+        /// where its fold class does not resolve live: the delete plan's own
+        /// reading; `Queries.RuleStanding.isLeftover`'s rule).
+        public let canNeverMatch: Bool
+        /// The deleted tags its rule names, rule order, each once — the
+        /// name each had (`.deleted`), or `.unknown` where no row names it.
+        public let deletedTags: [StoredTagName]
+        /// What a bind names its chapter: `name`, but a deleted tag's name
+        /// plain, without the mark (P-1323-D4).
+        public let chapterName: String
 
-        public init(index: Int, name: String, lane: GatheringLanes.Lane) {
+        public init(
+            index: Int, name: String, lane: GatheringLanes.Lane, canNeverMatch: Bool = false,
+            deletedTags: [StoredTagName] = [], chapterName: String? = nil
+        ) {
             self.index = index
             self.name = name
             self.lane = lane
+            self.canNeverMatch = canNeverMatch
+            self.deletedTags = deletedTags
+            self.chapterName = chapterName ?? name
         }
     }
 
@@ -569,29 +586,66 @@ extension Queries {
         else { return [] }
         let lanes = GatheringLanes.decode(reading.lanes)
         guard !lanes.isEmpty else { return [] }
-        let names = try gatheringLaneNames(db, lanes)
-        return lanes.indices.map { LaneHeading(index: $0, name: names[$0], lane: lanes[$0]) }
+        return try gatheringLaneHeadings(db, lanes)
     }
 
-    /// Each lane's name, lane order — the ONE naming read (`displayName` fed
-    /// the LIVE tags' leaf names, a retired copy's its survivor's;
-    /// a dead tag reads "(deleted tag)").
+    /// Each lane's name, lane order — the ONE naming read
+    /// (`gatheringLaneHeadings`' names).
     static func gatheringLaneNames(_ db: Database, _ lanes: [GatheringLanes.Lane]) throws -> [String] {
-        let stored = Set(lanes.flatMap { RuleGrammar.positiveTagIDs(of: $0.rule) })
-        let roots = try liveRootIDs(db, ids: stored)
-        let ids = Set(stored.map { roots[$0] ?? $0 })
-        var named: [String: String] = [:]
-        if !ids.isEmpty {
-            let marks = Array(repeating: "?", count: ids.count).joined(separator: ",")
-            for row in try Row.fetchAll(
-                db, sql: "SELECT id, name FROM tag WHERE deleted_at IS NULL AND id IN (\(marks))",
-                arguments: StatementArguments(ids.sorted())) {
-                named[row["id"]] = row["name"]
+        try gatheringLaneHeadings(db, lanes).map(\.name)
+    }
+
+    /// **Each lane as the faces read it**, lane order: its name
+    /// (`GatheringLanes.displayName` fed the stored-name read — a live tag's
+    /// leaf, a retired copy's its survivor's, a deleted tag's the leaf it had
+    /// with the mark), whether its rule can never match again, the deleted
+    /// tags it names, and the bind's plain chapter name. One stored-name read
+    /// over every tag the lanes name: ∝ the lanes and their tags.
+    static func gatheringLaneHeadings(_ db: Database, _ lanes: [GatheringLanes.Lane]) throws -> [LaneHeading] {
+        let names = try storedTagNames(db, ids: lanes.flatMap { RuleGrammar.tagIDs(of: $0.rule) })
+        let isDead: (String) -> Bool = { names[$0]?.livePath == nil }
+        return lanes.enumerated().map { index, lane in
+            func named(marking: Bool) -> String {
+                GatheringLanes.displayName(
+                    lane, at: index, tagName: { names[$0]?.livePath.map(Self.leaf) },
+                    deletedTagName: { id in
+                        if case .deleted(let path)? = names[id] { return Self.leaf(path) }
+                        return nil
+                    },
+                    marksDeleted: marking)
+            }
+            let dead = deadTags(in: lane.rule, names: names)
+            return LaneHeading(
+                index: index, name: named(marking: true), lane: lane,
+                canNeverMatch: !dead.isEmpty && RuleGrammar.canNeverMatch(lane.rule, isDead: isDead),
+                deletedTags: dead, chapterName: named(marking: false))
+        }
+    }
+
+    /// **The dead tags a rule names**, rule order, each once: the name each
+    /// had (`.deleted`), or `.unknown` (no row names it, or the dead term).
+    /// `names` is the stored-name read over the rule's tags.
+    public static func deadTags(in term: RuleTerm, names: [String: StoredTagName]) -> [StoredTagName] {
+        var seen: Set<String> = []
+        var dead: [StoredTagName] = []
+        func walk(_ term: RuleTerm) {
+            switch term {
+            case .and(let terms), .or(let terms): terms.forEach(walk)
+            case .not(let inner): walk(inner)
+            case .tag(let id):
+                guard names[id]?.livePath == nil, seen.insert(id).inserted else { return }
+                dead.append(names[id] ?? .unknown)
+            case .star, .legacyProfile, .legacyEntryDateFrom, .legacyEntryDateTo: break
             }
         }
-        return lanes.enumerated().map {
-            GatheringLanes.displayName($0.element, at: $0.offset) { named[roots[$0] ?? $0] }
-        }
+        walk(term)
+        return dead
+    }
+
+    /// A tag path's leaf — what a tag is called (`tag.name`, the path's last
+    /// component).
+    static func leaf(_ path: String) -> String {
+        path.split(separator: "/", omittingEmptySubsequences: false).last.map(String.init) ?? path
     }
 
     /// **THE TAG-FAMILY SECTION RULE — one SQL fragment, two readers** (13i-d
@@ -718,12 +772,22 @@ extension Queries {
 
     /// Every live gathering's rule tags as LIVE PATHS, keyed by reading id
     /// (13i-a — the shelf faces' tag chips; rules hold IDs since v1_18, so
-    /// the display paths are a read, refreshed wherever the faces' other
-    /// aggregates are). Order: bare (AND) conjunct paths first, then any
-    /// OR group's — "tagsAll then tags", the shipped chip order. Dead
-    /// terms simply don't list (the chip row is display, never the rule).
+    /// the display paths are a read). `ruleTagNames` with the dead terms left
+    /// out.
     public static func ruleTagPaths(_ db: Database) throws -> [String: [String]] {
-        var result: [String: [String]] = [:]
+        try ruleTagNames(db).mapValues { $0.compactMap(\.livePath) }
+    }
+
+    /// **Every live gathering's rule tags as the shelf faces name them**,
+    /// keyed by reading id: each through the one name read
+    /// (`storedTagNames` — live, a retired copy as its survivor, deleted with
+    /// the path it had, unknown). Order: bare (AND) conjunct tags first, then
+    /// any OR group's — "tagsAll then tags", the shipped chip order. A dead
+    /// term is LISTED by the name it had, so a row never drops it without a
+    /// word (VX-1327). Store-wide one-shot: ∝ the gatherings and the tags
+    /// their rules name.
+    public static func ruleTagNames(_ db: Database) throws -> [String: [StoredTagName]] {
+        var order: [String: [String]] = [:]
         for reading in try readings(db) where reading.kind == .gathering {
             guard case .rule(let term) = RuleGrammar.read(reading.querySpec) else { continue }
             let conjuncts: [RuleTerm] = switch term {
@@ -732,27 +796,18 @@ extension Queries {
             }
             var bare: [String] = []
             var grouped: [String] = []
-            func livePath(_ id: String) throws -> String? {
-                try String.fetchOne(
-                    db, sql: "SELECT path FROM tag WHERE id = ? AND deleted_at IS NULL",
-                    arguments: [try tagIDReadThroughFolds(db, id)])
-            }
             for conjunct in conjuncts {
                 switch conjunct {
-                case .tag(let id):
-                    if let path = try livePath(id) { bare.append(path) }
+                case .tag(let id): bare.append(id)
                 case .or(let options):
-                    for option in options {
-                        if case .tag(let id) = option, let path = try livePath(id) {
-                            grouped.append(path)
-                        }
-                    }
+                    for option in options { if case .tag(let id) = option { grouped.append(id) } }
                 default: break
                 }
             }
-            result[reading.id] = bare + grouped
+            order[reading.id] = bare + grouped
         }
-        return result
+        let names = try storedTagNames(db, ids: order.values.flatMap { $0 })
+        return order.mapValues { ids in ids.map { names[$0] ?? .unknown } }
     }
 
     // (13i-b U3: `legacyDraft` — the v2 rule read back as the v1 DRAFT shape,

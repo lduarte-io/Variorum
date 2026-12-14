@@ -58,4 +58,13 @@ nonisolated enum ShelfOrder {
         guard reading.kind == .gathering else { return nil }
         return rulePaths[reading.id] ?? []
     }
+
+    /// The same contract over the rule's tags as NAMED (`Queries.ruleTagNames`
+    /// — a deleted tag listed by the name it had, VX-1327).
+    static func smartQueryTagNames(
+        of reading: Reading, ruleNames: [String: [StoredTagName]]
+    ) -> [StoredTagName]? {
+        guard reading.kind == .gathering else { return nil }
+        return ruleNames[reading.id] ?? []
+    }
 }

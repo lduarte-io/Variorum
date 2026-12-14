@@ -49,7 +49,8 @@ final class MobileBookDetailsModel {
     @ObservationIgnored let readingID: String
 
     private(set) var book: Queries.ShelfBook?
-    private(set) var tagPaths: [String] = []
+    /// The row's tags as named (a gathering's deleted term by the name it had).
+    private(set) var tagNames: [StoredTagName] = []
     private(set) var isDaily = false
     /// VM-61: every value this slot holds is a refusal, so it speaks on the
     /// phone's one line as it is set (nil says nothing); no screen draws it.
@@ -140,14 +141,14 @@ final class MobileBookDetailsModel {
                 let books = try Queries.bookshelf(db)
                 return (books,
                         try Queries.shelfBookTags(db),
-                        try Queries.ruleTagPaths(db),
+                        try Queries.ruleTagNames(db),
                         try Queries.dailyJournalBookID(db),
                         try Self.archivedBook(db, id: id, absentFrom: books))
             }
             book = books.first { $0.reading.id == id } ?? archived
             if let book {
-                tagPaths = MobileShelfFaces.tagPaths(
-                    for: book, curatedTags: tags, ruleTags: rules)
+                tagNames = MobileShelfFaces.tagNames(
+                    for: book, curatedTags: tags, ruleNames: rules)
             }
             isDaily = dailyID == id
         } catch {
@@ -187,7 +188,7 @@ final class MobileBookDetailsModel {
     }
 
     var metaLine: String? {
-        book.map { MobileShelfFaces.meta(for: $0, tagPaths: tagPaths, isDaily: isDaily) }
+        book.map { MobileShelfFaces.meta(for: $0, tagNames: tagNames, isDaily: isDaily) }
     }
 
     // MARK: - Acts (every one an existing core operation)

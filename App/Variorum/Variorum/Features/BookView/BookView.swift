@@ -2924,10 +2924,7 @@ struct BookView: View {
                     // the flow above them (A-1232-17, PROVISIONAL P-1232-B5-3).
                     .overlay(alignment: .bottomLeading) {
                         if model.entries.isEmpty {
-                            Text(BookEmptyStateCopy.line(for: structure.reading))
-                                .foregroundStyle(tokens.muted)
-                                .lineLimit(1)
-                                .allowsHitTesting(false)
+                            BookEmptyStateLine(tokens: tokens, structure: structure)
                         }
                     }
                     // ONE ForEach over the rows, whose identities ARE the landing
@@ -3458,8 +3455,10 @@ struct BookView: View {
 
     /// **The room under an EMPTY lane's heading** on the page: a heading's
     /// air (`headingAir`) whose drop moves the note into `lane`, lit only
-    /// where that move can work; it draws nothing else and carries no menu —
-    /// a lane's menu opens from its title line (R-1233-12).
+    /// where that move can work; it carries no menu — a lane's menu opens
+    /// from its title line (R-1233-12). A lane whose rule can never match
+    /// again says why in it, with Remove Lane beside (VX-1327) — over the air,
+    /// so the page's geometry is the same either way.
     private func laneRoom(_ lane: Queries.LaneHeading, name: String) -> some View {
         Color.clear
             .frame(height: BookLanes.headingAir)
@@ -3468,6 +3467,27 @@ struct BookView: View {
             .modifier(laneDropTarget(
                 .chapter(BookLanes.key(lane.index)), targetKey: name, state: $bodyLaneDropTarget, face: .page,
                 line: .roomTop))
+            .overlay(alignment: .leading) {
+                if lane.canNeverMatch { deadLaneLine(lane) }
+            }
+    }
+
+    /// A lane that can never hold a note: why, and its own way out.
+    private func deadLaneLine(_ lane: Queries.LaneHeading) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 8) {
+            Text(TagNameWords.laneNeverMatches(lane.deletedTags))
+                .font(tokens.small)
+                .foregroundStyle(tokens.muted)
+                .lineLimit(1)
+                .truncationMode(.tail)
+            Button(tokens.chromeLabel(CapabilityRegistry.capability(.removeLane).verb)) {
+                Task { await structure.removeLane(lane.index) }
+            }
+            .buttonStyle(VoicedButtonStyle(tokens: tokens, role: .quiet))
+            .lineLimit(1)
+            .fixedSize()
+            .help(CapabilityRegistry.capability(.removeLane).verb)
+        }
     }
 
     /// **VX-1109 — a one-tag lane's heading wears its tag's chosen colour**

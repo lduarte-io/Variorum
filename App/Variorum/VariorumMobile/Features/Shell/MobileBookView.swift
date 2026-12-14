@@ -98,7 +98,10 @@ struct MobileBookView: View {
                     }
                 }
                 if model.entries.isEmpty {
-                    Text(tokens.chromeLabel("No notes in this book yet."))
+                    // VX-1327: a gathering that can never show a note says why
+                    // (her vocabulary inside, so never voice-cased).
+                    Text(MobileBookViewModel.neverMatchesLine(model.reading, standing: model.standing)
+                         ?? tokens.chromeLabel("No notes in this book yet."))
                         .phoneType(.meta, tokens)
                         .foregroundStyle(tokens.phone.muted)
                         .padding(20)

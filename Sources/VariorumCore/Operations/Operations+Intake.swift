@@ -397,7 +397,12 @@ extension Operations {
             guard reading.kind == .book else {
                 throw OperationError.wrongReadingKind(id: readingID, expected: .book)
             }
-            let tagIDs = try Queries.tagIDsReadThroughFolds(db, tagID.map { [$0] } ?? reading.autoTagIDs)
+            // The outflow's ids that still resolve live: a deleted entry the
+            // list keeps tags nothing, as `applyAutoTag` skips it (P-1323-D3).
+            let outflow = tagID == nil
+                ? reading.autoTagIDs.filter { (try? Queries.resolveTag(db, id: $0).liveRootID) != nil }
+                : []
+            let tagIDs = try Queries.tagIDsReadThroughFolds(db, tagID.map { [$0] } ?? outflow)
             guard !tagIDs.isEmpty else {
                 throw OperationError.readingHasNoAutoTag(id: readingID)
             }
@@ -461,8 +466,11 @@ extension Operations {
     /// THE OUTFLOW (§4; 13i-c R-13ic-1 — a CHOSEN, OPTIONAL SET, independent
     /// of the intake rule): the tags notes written here wear. Every id a
     /// live tag of the book's own wing (another wing's tag does not exist
-    /// from here — §9's total isolation; `tagNotFound`); de-duplicated,
-    /// ORDER PRESERVED (the chooser's order is hers); `[]` clears to NULL.
+    /// from here — §9's total isolation; `tagNotFound`), or a deleted tag's
+    /// id the stored list already holds, kept as stored so a Save she made
+    /// for another reason never drops it (P-1323-D3; it tags nothing);
+    /// de-duplicated, ORDER PRESERVED (the chooser's order is hers); `[]`
+    /// clears to NULL.
     /// Books only. No-op-guarded on the decoded set. Setting it tags
     /// NOTHING by itself — the "also tag the N current members" offer is
     /// `tagAllMembers`; clearing it never untags (ruled).
@@ -480,9 +488,13 @@ extension Operations {
             guard reading.kind == .book else {
                 throw OperationError.wrongReadingKind(id: id, expected: .book)
             }
+            let held = Set(reading.autoTagIDs)
             for tagID in tagIDs {
+                // A deleted class the stored list already holds is kept as
+                // stored; a deleted class it does not hold refuses.
+                if held.contains(tagID), try Queries.resolveTag(db, id: tagID).liveRootID == nil { continue }
                 // A retired copy whose survivor is live is accepted and stored
-                // as given; a deleted class refuses.
+                // as given.
                 let tag = try liveTag(db, try Queries.tagIDReadThroughFolds(db, tagID))
                 // VX-364: the two wings as surfaces READ them (a dangling
                 // pointer is Home's — `sameEffectiveWing`, `applyTag`'s own

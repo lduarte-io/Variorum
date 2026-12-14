@@ -8,7 +8,8 @@ import Foundation
 /// - A tag term holds the tag's ID, never its path (§19's ruling —
 ///   `renameTag` can never break a rule); matching is SUBTREE by the live
 ///   tag's path (`video/` matches `video/ideas`); a term whose tag is dead
-///   or missing matches NOTHING and displays "(deleted tag)". A term naming
+///   or missing matches NOTHING and displays the name it had with
+///   `deletedMark`, or `deadTermWords` where no row names it. A term naming
 ///   a tag a sync fold RETIRED is read as its survivor's
 ///   (`Queries.ruleReadThroughFolds` — notes/plans/vx-1186/design.md §7).
 /// - LEGACY terms (profile, entry-date bounds) exist solely because v1
@@ -84,6 +85,16 @@ extension RuleTerm: Codable {
 }
 
 public enum RuleGrammar {
+    /// **A dead term's words where no row here names it** — an id this store
+    /// does not hold, the dead term `""`, a fold chain that does not end.
+    /// The one spelling every face and the lane headings share
+    /// (notes/plans/vx-1323/design.md §8).
+    public static let deadTermWords = "(deleted tag)"
+
+    /// **The mark after a deleted tag's name** ("walk (deleted)",
+    /// "#walk (deleted)") — the name it had, said honestly.
+    public static let deletedMark = "(deleted)"
+
     /// What a stored `query_spec` value says — THREE states, because the
     /// consumers treat them differently and each keeps its own letter: a
     /// NULL column is NO RULE (a gathering with no rule assembles nothing,

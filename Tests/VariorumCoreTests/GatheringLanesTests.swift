@@ -53,7 +53,16 @@ struct GatheringLanesTests {
         #expect(name(.init(name: "  Weekend  ", rule: .tag("a"))) == "Weekend")
         #expect(name(.init(name: "   ", rule: .tag("a"))) == "monday", "a blank name is none")
         #expect(name(.init(rule: .tag("a"))) == "monday", "a one-tag lane reads as its tag (L-1)")
-        #expect(name(.init(rule: .tag("gone"))) == "(deleted tag)")
+        #expect(name(.init(rule: .tag("gone"))) == "(deleted tag)", "no row names it")
+        let had = { (id: String) in id == "gone" ? "walk" : nil }
+        #expect(GatheringLanes.displayName(.init(rule: .tag("gone")), at: 0, tagName: { names[$0] },
+                                           deletedTagName: had) == "walk (deleted)",
+                "a deleted tag: the name it had, marked (VX-1327)")
+        #expect(GatheringLanes.displayName(.init(rule: .tag("gone")), at: 0, tagName: { names[$0] },
+                                           deletedTagName: had, marksDeleted: false) == "walk",
+                "the bind's chapter: plain (P-1323-D4)")
+        #expect(GatheringLanes.displayName(.init(name: "walks", rule: .tag("gone")), at: 0, tagName: { names[$0] },
+                                           deletedTagName: had) == "walks", "her name stands")
         #expect(name(.init(rule: .and([.not(.tag("a")), .tag("b")]))) == "work",
                 "the first tag the rule ASKS for — a NOT's tag is never the name")
         #expect(name(.init(rule: .star), 2) == "Lane 3")

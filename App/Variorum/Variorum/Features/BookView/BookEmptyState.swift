@@ -22,6 +22,7 @@
 //  claims nothing about why.
 //
 
+import SwiftUI
 import VariorumCore
 
 nonisolated enum BookEmptyStateCopy {
@@ -39,5 +40,59 @@ nonisolated enum BookEmptyStateCopy {
     static func line(for reading: Reading?) -> String {
         guard let reading, reading.kind == .gathering else { return book }
         return reading.archivedAt != nil ? archivedGathering : gathering
+    }
+
+    /// The line with the gathering's rule standing: a live gathering whose
+    /// rule can never match again says so (VX-1327), else `line(for:)`.
+    static func line(for reading: Reading?, standing: Queries.RuleStanding) -> String {
+        guard isDeadGathering(reading, standing) else { return line(for: reading) }
+        return TagNameWords.gatheringNeverMatches(standing.deadTags)
+    }
+
+    /// A live, unarchived gathering whose rule can never match again — the
+    /// empty state that draws Delete Gathering… beside its words.
+    static func isDeadGathering(_ reading: Reading?, _ standing: Queries.RuleStanding) -> Bool {
+        guard let reading, reading.kind == .gathering, reading.archivedAt == nil else { return false }
+        return standing.isLeftover
+    }
+
+    /// The door drawn there: the existing act, by its kind's verb, asking.
+    static let deleteDoor = BookStateCopy.deleteVerb(.gathering) + "\u{2026}"
+}
+
+/// **The empty state, drawn** — the one line every book face shows when it
+/// has no notes, and on a gathering that can never show one, Delete
+/// Gathering… beside it: the existing act and its confirm (VX-1327).
+struct BookEmptyStateLine: View {
+    let tokens: VoiceTokens
+    let structure: BookStructureModel
+    var font: Font? = nil
+    var lines: Int = 1
+
+    var body: some View {
+        let dead = BookEmptyStateCopy.isDeadGathering(structure.reading, structure.standing)
+        HStack(alignment: .firstTextBaseline, spacing: 8) {
+            words
+                .foregroundStyle(tokens.muted)
+                .lineLimit(lines)
+            if dead, let readingID = structure.reading?.id {
+                Button(tokens.chromeLabel(BookEmptyStateCopy.deleteDoor)) {
+                    Task { await structure.stateDoors.open(.deleteBook, readingID: readingID) }
+                }
+                .buttonStyle(VoicedButtonStyle(tokens: tokens, role: .quiet))
+                .lineLimit(1)
+                .fixedSize()
+                .help(BookStateCopy.deleteVerb(.gathering))
+            }
+        }
+        .allowsHitTesting(dead)
+        .bookStateConfirms(structure.stateDoors)
+    }
+
+    /// The words, in the host's font unless one is given (each face kept its
+    /// own).
+    private var words: Text {
+        let text = Text(BookEmptyStateCopy.line(for: structure.reading, standing: structure.standing))
+        return font.map { text.font($0) } ?? text
     }
 }

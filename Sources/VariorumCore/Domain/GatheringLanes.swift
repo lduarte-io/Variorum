@@ -68,22 +68,29 @@ public enum GatheringLanes {
 
     // MARK: - The lane's name on screen
 
-    /// **What a lane is CALLED** — its heading, its navigator row, the chapter a
-    /// bind turns it into (L-10), the refusals that name it. Her name when it
-    /// has one (trimmed; an all-blank name is none); else a ONE-TAG lane reads
-    /// as its tag (L-1 — the tag's LEAF, `tagName`; a dead tag reads
-    /// "(deleted tag)", the rule display's own word); else the first tag the
-    /// rule asks for (`RuleGrammar.positiveTagIDs` — the spawn prefill's walk);
-    /// else "Lane N" (1-based). The last two arms are PROVISIONAL (a lane with
-    /// a longer rule asks for a name when made — L-8 item 4 — so they serve a
-    /// lane written without one, e.g. on the wire).
+    /// **What a lane is CALLED** — its heading, its navigator row, the refusals
+    /// that name it. Her name when it has one (trimmed; an all-blank name is
+    /// none); else a ONE-TAG lane reads as its tag (L-1 — the tag's LEAF,
+    /// `tagName`; a deleted tag reads as the leaf it had with the mark,
+    /// "walk (deleted)", from `deletedTagName`, and one no row names as
+    /// `RuleGrammar.deadTermWords`); else the first LIVE tag the rule asks for
+    /// (`RuleGrammar.positiveTagIDs` — the spawn prefill's walk); else
+    /// "Lane N" (1-based). The last two arms are PROVISIONAL (a lane with a
+    /// longer rule asks for a name when made — L-8 item 4 — so they serve a
+    /// lane written without one, e.g. on the wire). `marksDeleted: false` is
+    /// the bind's chapter: the name the tag had, plain (P-1323-D4).
     public static func displayName(
-        _ lane: Lane, at index: Int, tagName: (String) -> String?
+        _ lane: Lane, at index: Int, tagName: (String) -> String?,
+        deletedTagName: (String) -> String? = { _ in nil }, marksDeleted: Bool = true
     ) -> String {
         if let name = lane.name?.trimmingCharacters(in: .whitespacesAndNewlines), !name.isEmpty {
             return name
         }
-        if case .tag(let id) = lane.rule { return tagName(id) ?? "(deleted tag)" }
+        if case .tag(let id) = lane.rule {
+            if let name = tagName(id) { return name }
+            guard let had = deletedTagName(id) else { return RuleGrammar.deadTermWords }
+            return marksDeleted ? "\(had) \(RuleGrammar.deletedMark)" : had
+        }
         for id in RuleGrammar.positiveTagIDs(of: lane.rule) {
             if let name = tagName(id) { return name }
         }
