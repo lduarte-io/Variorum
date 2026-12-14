@@ -10,7 +10,17 @@ leg() { print "$(date '+%T') START $1" >> $W/PROGRESS; zsh $S/u4-leg.zsh "$@"; p
 P8=(PaneSurfaceTests PanePublishDoorTests PaneUndoLifecycleTests PaneRebindTests CanvasSwitcherRebindTests PaneGoLiveAdoptionTests TakePaneMeasureTests PaneRenderRestoreClipTests PaneFindFaceTests)
 B43=(TakeCardDoorTests TakeChoiceBadgeTests TakeDoorFlushFirstTests TakeLabelLineTests TakePaneDurabilityTests TakePaneMeasureTests TakeToBlockDoorTests CopyAllTakesDoorTests TakesArticleRenderTests TakesArticleScrollTests TakesArticleWatchTests TakesBarTakeCountTests TakesPanelBlockLabelTests TakeMovedReceiptWordingTests TakesProseFaceTests TakesBoardSoakTests TakesBoardTests QuitFinalizeSurfacesTests TakesBufferConvergenceTests TakesPresentationTests LensesReorderTests TakesCalloutOneLawTests TakesCardHeightTests TakesChooseRingTests TakesDivideTests TakesEmptyBlockFaceTests TakesEmptyStateTests TakesEntryBandTests TakesExpansionMemoryTests TakesExpansionRemountTests TakesSeededEntryLandingTests TakesLateRemeasureReaimTests TakesSlotSplitExpandAllTests TakesExpansionCostTests TakesFindBoardTests CompareAnchorWholeTests CompareCompositionTests CompareLensesAlignmentTests CompareOnePlacementTests CompareOutlineMintColumnTests CompareToggleIdentityTests CompareVersionsTests CompareViewModelTests)
 S7='ZZVX788NaturalProbe/s7MarginGridLandingShape()'
-if [[ $1 == decide ]]; then
+if [[ $1 == wider ]]; then
+  print "$(date '+%T') WINDOW wider begins (types: PANE ${#P8}, BOARD ${#B43})" >> $W/PROGRESS
+  leg CARDPRE $PRE 17 normal - TakesCardHeightTests
+  leg CARDFIX $FIXC 17 normal - TakesCardHeightTests
+  for i in 1 2 3; do leg LAND$i $FIXC 2 normal - TakesSeededEntryLandingTests; done
+  leg FINDN $FIXC 12 normal TEST_RUNNER_VARIORUM_TAKES_FIND_RACE_REPS=5 TakesFindBoardTests
+  leg PANE $FIXC 60 normal - $P8
+  leg BOARD $FIXC 285 normal - $B43
+  for i in 1 2 3; do leg AHOST$i $FIXC 12 active TEST_RUNNER_VARIORUM_TAKES_FIND_RACE_REPS=5 TakesFindBoardTests; done
+  print "$(date '+%T') WINDOW wider ends" >> $W/PROGRESS
+elif [[ $1 == decide ]]; then
   print "$(date '+%T') WINDOW decide begins" >> $W/PROGRESS
   leg R0 $PRE 12 normal TEST_RUNNER_VARIORUM_TAKES_FIND_RACE_REPS=5 TakesFindBoardTests
   for i in 1 2 3 4 5; do leg S7P$i $PRE 1 normal TEST_RUNNER_VX788N_PROBE=1 $S7; done
