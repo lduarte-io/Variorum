@@ -1,6 +1,6 @@
 # VX-1324 UNIT 4 — the seeded-store template (VX-1266; VX-1261's lever L3)
 
-**NOT DONE (first line, kept current):** READY for part A AGAIN from L1, on the pinned checkout `~/dev/variorum-vx-1324-pin` at `373dba35a` (A-1324-24's amendment, now COMPILED: "** TEST BUILD SUCCEEDED **" 23:48) with products `DerivedData/vx1324-u4-after` there. Part A's first run was RED on the pin by F-U4-1 (ruled F-1324-4 / A-1324-24); nothing of the copy road past the pre-seed check has run yet. Owed: part A (L1, L2), then part B (the timing legs). The predicted saving is not measured.
+**NOT DONE (first line, kept current):** PART A PASSED on its second run (the pin `~/dev/variorum-vx-1324-pin` at `373dba35a`): L1 the pin GREEN 6 of 6 — the copy, the replay and the copied index now MEASURED to hold; L2 the probe RED with exactly its five named issues. Owed: PART B, the timing legs (the Welcome suite and the four Sherlock suites, knob off and on alternating, three a side, a QUIET machine) on its own GO; then the probe out and the set deleted. The predicted saving is not measured.
 
 The brief is `notes/plans/vx-1324-test-harness-part-three.md`, "UNIT 4 BRIEF — the seeded-store template … as adapted for this run", which binds `notes/plans/vx-1261-faster-test-runs.md`, "UNIT 3 BRIEF, SECOND SESSION — a seeded-store template", with this run's changes on top. This run's BINDING PRINCIPLES (S-1…S-6, VX-1260's H-1…H-5), its rulings (A-1324-1…22), its review focus 9 and its ENVIRONMENT TRAPS bind. Evidence classes on every claim: **MEASURED** (a named run or log) · **TRACED** (code read by me) · **READING** (not yet shown) · **PENDING** (a window owes it).
 
@@ -16,10 +16,10 @@ The brief is `notes/plans/vx-1324-test-harness-part-three.md`, "UNIT 4 BRIEF —
 | F | The fence (A-1324-4), before any edit | DONE — below; nothing edited yet |
 | 1 | Which tests may take a copy, one by one — re-derived on this tree | DONE (this commit) — 89 seeding test functions, 356.9 s of the kept gate run; 19 functions (20 seeds) may take a copy, in two recipes |
 | P | THE PROPOSAL — the template's shape — then RETURN | DONE (`8bf19ff2f`) — RULED, A-1324-23 (accepted with four conditions) |
-| 2 | The template and its two recipes; the five suites' forwards | BUILT AND COMPILING (this commit) — PENDING its window (nothing has run) |
-| 3 | The equivalence pin, its power checks, the template's refusals, the seeder-pin scan | BUILT and AMENDED by A-1324-24 (`373dba35a`), COMPILED in the pin (23:48) — PENDING part A |
+| 2 | The template and its two recipes; the five suites' forwards | BUILT; the copy road MEASURED in part A's second run (L1 green); the served suites themselves PENDING part B |
+| 3 | The equivalence pin, its power checks, the template's refusals, the seeder-pin scan | DONE — GREEN in part A's second run ("✔ Test run with 6 tests in 1 suite passed after 33.748 seconds."); the probe red with its five named issues |
 | 4 | Measured: each changed suite alone, three launches a side, before and after | NOT-STARTED |
-| W | The products, the WINDOW PLAN, READY; the window | PART A RUN ONCE (23:29–23:30): L1 RED by F-U4-1, L2 not run. **READY AGAIN (this commit)** for part A from L1, in the pin `~/dev/variorum-vx-1324-pin` at `373dba35a`, products built 23:48 |
+| W | The products, the WINDOW PLAN, READY; the window | PART A DONE (23:55–23:56:53, both legs as predicted, released); **PART B PENDING its GO** (a QUIET machine) |
 
 ## PIECE 1 — which tests seed, under which values, and which may take a copy (re-derived on this tree)
 
@@ -299,6 +299,23 @@ Every leg's line carries what the driver writes: the run's own line, executed an
 - **(b)** Keep the comparison strict: then no copy can ever pass, and the lever comes back out (S-2).
 - **(c)** Re-stamp `queued_at` to "now" after each copy — a write a fresh seed never makes; not recommended.
 Under (a), L1 must run again before L2 and the timing legs: the check stopped at the FIRST difference, so whether anything else differs between a copy and a fresh seed is not yet shown.
+
+## THE WINDOW, PART A AGAIN — READ (claim `vx-1324` 23:55 → released 23:56:53, the coordinator's GO for L1 and L2; not quiet, load 63; the pin `~/dev/variorum-vx-1324-pin` at `373dba35a`, its prebuilt `DerivedData/vx1324-u4-after`; evidence in the pin's `DerivedData/vx1324-u4-window/`)
+
+- **P0 (23:55:08):** zero Variorum instances (strict path form and by name); no Problem Reporter; the Debug defaults domain 1,396 keys.
+- **L1 — the pin (`SeededStoreTemplateTests`, 1 suite named, 1 started):** "✔ Test run with 6 tests in 1 suite passed after 33.748 seconds." — executed 6 of 6 expected (passed 6), skipped 0; `Tools/assert-tests-ran` GREEN; restarts 0; new crash reports 0; Problem Reporter none; instances none at both ends. **As predicted.** Read from its console:
+  - "seed template (welcome-library): seeded for real and captured — 9657 ids, 77 clock reads, 18264 random draws" and "seed template (sherlock): seeded for real and captured — 7653 ids, 2 clock reads, 15276 random draws" — the same counts as part A's first run, so the captures are deterministic across host launches;
+  - "seeded for real, not served" once per recipe (the pin's fresh seed A);
+  - **copied: 6 asks of `welcome-library`, 8 of `sherlock`** — every copy passed the pre-seed check and its replay: B, the changed-row copy, the removed-outbox-row copy and the three one-short copies for each recipe, and for `sherlock` the two refusal tests' own capture asks;
+  - the scan: "outbox stamp: 1108 product files, 2 declarations, 4 inserts, 1 comment lines" — the orchestrator's count.
+  - **So, MEASURED for the first time:** a copy into a test's own store, the replay of all three generators, and the copied search index answering a match all hold — A against B equal in every table but the one excluded column, the seed's answer equal, the next id, clock read and random draw equal; and the comparison catches a changed row, a removed outbox row and each generator left one draw short. No new first difference appeared, so no second exclusion is in question.
+- **L2 — the probe (`ZZSeedTemplateProbeTests`, 1 suite named, 1 started):** "✘ Test run with 3 tests in 1 suite failed after 37.279 seconds with 5 issues." — executed 3 of 3 expected (failed 3), skipped 0; restarts 0; new crash reports 0; Problem Reporter none; instances none. **Exactly the five predicted issues, nothing else red:**
+  - "PROBE row: table reading, row 1: ["00000000-0000-0000-0000-000000000000", NULL, "the adventures of sherlock holmes", …" — the changed row, named by its table;
+  - "PROBE outbox: table sync_outbox: 7656 rows against 7655" — the removed outbox row, named by its table (the exclusion does not blind the outbox);
+  - "PROBE .id short — next id 00000000-0000-0000-0000-000000001DE4 against 00000000-0000-0000-0000-000000001DE5" — the id generator one draw short (only `short.id == fresh.id` red in that case);
+  - "PROBE .clock short — next clock 2026-07-02 00:00:01 +0000 against 2026-07-02 00:00:02 +0000" — the clock one read short (only `short.clock == fresh.clock` red);
+  - "PROBE .random short — next random 7260408386589241901 against 9891021019191069157" — the random generator one draw short (only `short.random == fresh.random` red).
+- **Release (23:56:53):** "STAGE RELEASED (was 'vx-1324')"; zero instances after; no Problem Reporter; the Debug defaults domain 1,396 keys (unchanged).
 
 ## FOR THE ORCHESTRATOR
 
