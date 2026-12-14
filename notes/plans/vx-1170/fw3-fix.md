@@ -1,6 +1,6 @@
 # VX-1170 — the F-W-3 fix: the find bar holds the keys typed after ⌘F and hands them to its field (VX-1293)
 
-**NOT DONE (first line, kept current):** NO HOSTED RUN YET — every pin's reading waits for the window below (READY); the RE-WALK leg of A-1170-31 is not mine and was not run; nothing was launched in the app and no stage was claimed; nothing written to `notes/QUESTIONS.md`, the plan file or canon. Done: the READING link (MEASURED), the pins (committed first), the fix, the FIX and REV products (headless).
+**NOT DONE (first line, kept current):** A-1170-32 (⌘V joins the hold) IN PROGRESS — its pins committed, its fix and the rebuilt FIX/REV products next; the window plan's counts below are the pre-⌘V ones until section 6 says otherwise. NO HOSTED RUN YET — every pin's reading waits for the window; the RE-WALK leg of A-1170-31 is not mine and was not run; nothing was launched in the app and no stage was claimed; nothing written to `notes/QUESTIONS.md`, the plan file or canon. Done: the READING link (MEASURED), the pins (committed first), the fix, the FIX and REV products (headless).
 
 The brief is the orchestrator's F-W-3 FIX IMPLEMENTER message; the design is `notes/plans/vx-1170-takes-compare-follow-ups.md` A-1170-31 WHOLE (round 3's four checks bind the build), with A-1170-17/-18/-19, P-1170-6, S-1…S-5 and ENVIRONMENT TRAPS; the trace is `notes/plans/vx-1170/fw3-trace.md`. Evidence classes on every claim: **MEASURED** (a named run or log) · **TRACED** (code read by me) · **READING** (not yet shown) · **PENDING** (a window owes it).
 
@@ -13,7 +13,8 @@ The brief is the orchestrator's F-W-3 FIX IMPLEMENTER message; the design is `no
 | 2 | Pins first (P-queued, P-prompt, the click and chord guards, the rule's table, the hold's own paths), committed before the fix | DONE — written and compiled on the pre-fix scaffolding (section 2); NOT RUN (the window) |
 | 3 | The fix | DONE — committed after the pins, section 3; built headless into the FIX product |
 | 4 | Headless builds; FIX and REV products | DONE — section 4 |
-| 5 | The WINDOW PLAN; READY | DONE — READY; the window waits for the orchestrator's GO |
+| 5 | The WINDOW PLAN; READY | DONE — READY (first form); re-opened by A-1170-32 |
+| 6 | A-1170-32 — ⌘V joins the hold: pins, fix, FIX and REV rebuilt fresh, the plan's counts | IN PROGRESS — pins committed (section 6) |
 
 ## 1 — THE READING LINK (A-1170-31's first act)
 
@@ -122,3 +123,15 @@ Each carries a full Debug app (`Build/Products/Debug/Variorum.app`) — FIX's is
 6. **For P-1170-3's bundle sentence (A-1170-31 asks it rewritten):** with the hold, the keys typed in the gap are no longer lost or written into a take — they reach the field when it takes the keyboard (or the query, on the edges above). The "about 50–100 ms … a key pressed inside that moment is lost" limit no longer describes the product once this lands.
 7. **Not mine, said for the plan:** A-1170-31's RE-WALK leg (+200/+400 ×8, distinct words, caret-versus-selection) — the FIX folder's Debug app is the fixed product if it is used; round 3's reviewer; the gate's legs (the new pins join the find-bar suite there; `TakesFindKeyHoldTests` is a new suite type for the whole-Mac list — the `.leftWindowsLetGo` coverage scan sees it carries the trait).
 8. **Cleanup owed after the window's reading:** delete `vx1170-fw3-fix`, `vx1170-fw3-rev` and `vx1170-fw3-window` (or keep FIX for the re-walk at the orchestrator's word).
+
+## 6 — A-1170-32: ⌘V JOINS THE HOLD (ruled on FOR THE ORCHESTRATOR item 1; option (c), PROVISIONAL under P-1170-6)
+
+The ruling: ⌘V is KEPT and REPLAYED like a typed key — on the field path it pastes into the field; on the query path its pasteboard text enters the query — and every other ⌘/⌃ chord still passes through as a command. The other items accepted as written; `vx1170-fw3-fix` is KEPT after the window for the re-walk, REV and the window folder go after the reading.
+
+**Pins first (committed before the ⌘V fix; compiled into a FRESH `vx1170-fw3-fix` — the old FIX and REV folders deleted first — "xcodebuild exit: 0", TEST BUILD SUCCEEDED, no diagnostic in any `TakesFind*` file, the lockfile unmoved; MEASURED):**
+- The inert API they need, in the product with behaviour unchanged (⌘V still passes on this tree): `TakesFindKeyHoldRule.verdict(…, key:)` (a defaulted parameter, ignored), `KeyStroke.pasted` (defaulted, ignored), `TakesFindKeyHold.pasteboardText` (unused).
+- `theHoldKeepsWhatTheFieldTypesAndPassesEveryChord()` gains the chord rows: ⌘V kept (and with caps lock); ⇧⌘V, ⌥⌘V, ⌃V, another window's ⌘V, ⌘S, ⌘Z, ⇧⌘Z, ⌘F, ⌘G, ⌘X, ⌘C, ⌘A pass. RED on this tree by its ⌘V rows.
+- NEW `aKeptCommandVTypesThePasteboardsWords()` (pure): a kept ⌘V types the pasteboard's words as they are (line breaks included), in its place in the line; no words → nothing; it replaces the field's selected words; an accent still waiting lands before it. RED on this tree.
+- NEW `aCommandVKeptOffTheFieldLandsThePasteboardsWordsInTheQuery()` (bare window): ⌘V in the gap is kept — the take never gets the paste — and at the bound the pasteboard's words land in the query. RED on this tree (⌘V passes; in an active host the menu's Paste pastes into the stand-in take).
+- NEW board pin `aCommandVInsideTheHoldPastesIntoTheFindNeverTheTake()` beside the chord guard: block 1's take live and holding, "meadow" on the general pasteboard (saved and restored — `PlainPasteDoorTests`' precedent), ⌘F routed, ⌘V dispatched right behind it. Oracle: the take and its buffer never change; the query "meadow" — or, in an inactive host where no paste reached the field (the menu's Paste has no key window to act in there), the hold's own facts (it kept the ⌘V and handed it over). RED on this tree and on REV: in the active host the paste lands in her take; in the normal host `keysKept` is 0.
+- The chord guard gains ANOTHER ⌘F through its door inside the hold: it acts as ⌘F does (the field asked for again), is not kept, and does not end the hold. What the hosted guard can show of "⌘S/⌘Z/another ⌘F act normally" is this routed ⌘F plus ⌘→ acting on the take; ⌘S and ⌘Z cannot act through the menu in a bare test window (the menu's doors need the app's shell), so their pass-through is the rule's table rows above — said plainly, so the guard is not read as more than it is.

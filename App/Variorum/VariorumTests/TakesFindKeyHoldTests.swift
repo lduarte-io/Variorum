@@ -57,6 +57,45 @@ struct TakesFindKeyHoldTests {
         }
         #expect(Rule.verdict(type: .leftMouseUp, modifiers: [], inHoldWindow: true) == .passThrough)
         #expect(Rule.verdict(type: .scrollWheel, modifiers: [], inHoldWindow: true) == .passThrough)
+
+        // ⌘V is the one chord the hold keeps: in the gap its meaning is
+        // pasting the search term, and passed through it would paste into the
+        // take that holds the keyboard (A-1170-32). Every other chord passes.
+        func chord(_ modifiers: NSEvent.ModifierFlags, _ key: String, inHoldWindow: Bool = true) -> Rule.Verdict {
+            Rule.verdict(type: .keyDown, modifiers: modifiers, inHoldWindow: inHoldWindow, key: key)
+        }
+        #expect(chord(.command, "v") == .keep, "⌘V")
+        #expect(chord([.command, .capsLock], "V") == .keep, "⌘V with caps lock")
+        #expect(chord([], "v") == .keep, "a plain v is a letter")
+        #expect(chord([.command, .shift], "v") == .passThrough, "⇧⌘V is another command")
+        #expect(chord([.command, .option], "v") == .passThrough, "⌥⌘V is another command")
+        #expect(chord(.control, "v") == .passThrough, "⌃V is a ⌃ chord")
+        #expect(chord(.command, "v", inHoldWindow: false) == .passThrough, "another window's ⌘V")
+        for key in ["s", "z", "f", "g", "x", "c", "a"] {
+            #expect(chord(.command, key) == .passThrough, "⌘\(key.uppercased()) passes")
+        }
+        #expect(chord([.command, .shift], "z") == .passThrough, "⇧⌘Z passes")
+    }
+
+    /// A kept ⌘V types the pasteboard's words, exactly as they are, where the
+    /// field never takes the keyboard; a pasteboard with no words pastes
+    /// nothing; an accent still waiting lands before the paste.
+    @Test func aKeptCommandVTypesThePasteboardsWords() throws {
+        typealias Stroke = Rule.KeyStroke
+        let paste = Stroke(characters: "v", keyCode: 9, modifiers: .command, pasted: "meadow")
+        let v = Stroke(characters: "v", keyCode: 9, modifiers: [])
+        let a = Stroke(characters: "a", keyCode: 0, modifiers: [])
+        #expect(Rule.typed([paste], layout: nil) == [.text("meadow")])
+        #expect(Rule.typed([v, paste, a], layout: nil) == [.text("v"), .text("meadow"), .text("a")], "in its place in the line")
+        #expect(Rule.typed([Stroke(characters: "v", keyCode: 9, modifiers: .command, pasted: nil)], layout: nil) == [],
+                "a pasteboard with no words pastes nothing")
+        #expect(Rule.typed([Stroke(characters: "v", keyCode: 9, modifiers: .command, pasted: "two\nlines")], layout: nil)
+                == [.text("two\nlines")], "the words as they are, line breaks included")
+        #expect(Rule.query("lantern", typing: Rule.typed([paste], layout: nil)) == "meadow",
+                "a paste replaces the field's selected words")
+        let acute = Stroke(characters: "", keyCode: 14, modifiers: .option)
+        #expect(Rule.typed([acute, paste], layout: try usLayout()) == [.text("´"), .text("meadow")],
+                "an accent still waiting lands before the paste")
     }
 
     /// A kept key is text, a delete, or neither — read off the characters the
@@ -317,6 +356,32 @@ struct TakesFindKeyHoldTests {
         #expect(rig.landed == [[.text("a"), .text("b")]], "her click landed the kept keys in the query — \(rig.landed)")
         #expect(!rig.hold.isHolding, "her click ended the hold")
         #expect(rig.take.string == Rig.takeText)
+        #if DEBUG
+        #expect(TakesFindKeyHold.monitorsInstalled == 0)
+        #endif
+    }
+
+    /// **⌘V in the gap is kept** (A-1170-32): the take that holds the
+    /// keyboard never gets the paste; where the field never takes the
+    /// keyboard, the pasteboard's words land in the query.
+    @Test func aCommandVKeptOffTheFieldLandsThePasteboardsWordsInTheQuery() async throws {
+        let rig = Rig()
+        defer { rig.close() }
+        rig.hold.pasteboardText = { "meadow" }
+        rig.hold.arm()
+        let stamp = ProcessInfo.processInfo.systemUptime
+        let paste = try [NSEvent.EventType.keyDown, .keyUp].map { type in
+            try #require(NSEvent.keyEvent(
+                with: type, location: .zero, modifierFlags: .command, timestamp: stamp,
+                windowNumber: rig.window.windowNumber, context: nil, characters: "v",
+                charactersIgnoringModifiers: "v", isARepeat: false, keyCode: 9))
+        }
+        type(paste)
+        #expect(rig.take.string == Rig.takeText, "the paste never reached the take — it reads \(rig.take.string)")
+        #expect(rig.hold.keysKept == 1, "⌘V was kept (\(rig.hold.keysKept))")
+        await turns(Self.boundSeconds + 0.3)
+        #expect(rig.landed == [[.text("meadow")]], "the pasteboard's words landed in the query — \(rig.landed)")
+        #expect(!rig.hold.isHolding)
         #if DEBUG
         #expect(TakesFindKeyHold.monitorsInstalled == 0)
         #endif

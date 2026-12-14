@@ -50,6 +50,7 @@ nonisolated enum TakesFindKeyHoldRule {
         var characters: String
         var keyCode: UInt16
         var modifiers: NSEvent.ModifierFlags
+        var pasted: String? = nil
     }
 
     static let deleteBackwardKeyCode: UInt16 = 51
@@ -61,7 +62,8 @@ nonisolated enum TakesFindKeyHoldRule {
     /// A mouse-down in any window is her click: it ends the hold and passes.
     /// Everything else passes untouched.
     static func verdict(
-        type: NSEvent.EventType, modifiers: NSEvent.ModifierFlags, inHoldWindow: Bool
+        type: NSEvent.EventType, modifiers: NSEvent.ModifierFlags, inHoldWindow: Bool,
+        key: String? = nil
     ) -> Verdict {
         switch type {
         case .leftMouseDown, .rightMouseDown, .otherMouseDown:
@@ -208,6 +210,7 @@ final class TakesFindKeyHold {
     var landInQuery: ([TakesFindKeyHoldRule.Typed]) -> Void = { _ in }
     /// The key table a dead key is composed with off the field.
     var layout: () -> Data? = { TakesFindKeyHoldRule.currentLayoutData() }
+    var pasteboardText: () -> String? = { NSPasteboard.general.string(forType: .string) }
 
     /// Seams a pin reads: keys kept, handed to the field, landed in the query.
     private(set) var keysKept = 0
