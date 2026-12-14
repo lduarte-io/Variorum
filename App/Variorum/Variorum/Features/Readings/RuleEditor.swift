@@ -646,15 +646,11 @@ final class RuleEditorModel: Identifiable {
                     return false
                 }
                 lanes[index].rule = draft
-                words = RuleEditorCopy.savedLane(GatheringLanes.displayName(lanes[index], at: index) { id in
-                    self.tags.first { $0.id == id }?.name
-                })
+                words = RuleEditorCopy.savedLane(laneName(lanes[index], at: index))
             case .add:
                 let name = laneName.trimmingCharacters(in: .whitespacesAndNewlines)
                 lanes.append(GatheringLanes.Lane(name: name.isEmpty ? nil : name, rule: draft))
-                words = RuleEditorCopy.addedLane(GatheringLanes.displayName(
-                    lanes[lanes.count - 1], at: lanes.count - 1
-                ) { id in self.tags.first { $0.id == id }?.name })
+                words = RuleEditorCopy.addedLane(laneName(lanes[lanes.count - 1], at: lanes.count - 1))
             }
             let written = lanes
             try await session.runner.run { ops in try ops.setGatheringLanes(id, lanes: written) }
@@ -670,9 +666,29 @@ final class RuleEditorModel: Identifiable {
     var laneNamePrompt: String {
         guard let draft else { return "" }
         for id in RuleGrammar.positiveTagIDs(of: draft) {
-            if let name = tags.first(where: { $0.id == id })?.name { return name }
+            if let name = liveTagName(id) { return name }
         }
         return ""
+    }
+
+    /// A stored or picked tag id's live leaf name — a copy a sync fold
+    /// retired by its survivor's (`termRoots`; VX-1335); nil when dead.
+    func liveTagName(_ id: String) -> String? {
+        let read = termRoots[id] ?? id
+        return tags.first { $0.id == read }?.name
+    }
+
+    /// **What a lane is called here** — the one heading rule
+    /// (`GatheringLanes.displayName`): a retired copy by its survivor's name,
+    /// a deleted tag by the name it had with the mark (VX-1327). The lane
+    /// editor's title and its receipts read it.
+    func laneName(_ lane: GatheringLanes.Lane, at index: Int) -> String {
+        GatheringLanes.displayName(
+            lane, at: index, tagName: { liveTagName($0) },
+            deletedTagName: { id in
+                guard case .deleted(let path)? = storedNames[id] else { return nil }
+                return path.split(separator: "/").last.map(String.init) ?? path
+            })
     }
 
     /// "Also tag the N current members now" — asked only when there are
@@ -809,9 +825,7 @@ struct RuleEditorSheet: View {
         case .edit(let index)?:
             let lanes = GatheringLanes.decode(model.reading?.lanes)
             guard lanes.indices.contains(index) else { return RuleEditorCopy.newLaneTitle }
-            return RuleEditorCopy.laneTitle(GatheringLanes.displayName(lanes[index], at: index) { id in
-                model.tags.first { $0.id == id }?.name
-            })
+            return RuleEditorCopy.laneTitle(model.laneName(lanes[index], at: index))
         }
     }
 

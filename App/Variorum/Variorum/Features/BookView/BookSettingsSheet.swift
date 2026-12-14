@@ -943,9 +943,15 @@ struct BookSettingsSheet: View {
             // Move to Wing ▾ below — its own "▾", line policy and size.
             VoicedMenu(tokens: tokens, label: BookLanesCopy.addDoor) {
                 // O-F4: a tag that already has its lane is not offered.
-                ForEach(GatheringLaneEdits.addableTags(model.wingTags, lanes: lanes), id: \.id) { tag in
+                // VX-1335: a lane naming a copy a sync fold retired files by
+                // its survivor, so the survivor is not offered again.
+                ForEach(GatheringLaneEdits.addableTags(model.wingTags, lanes: lanes, survivors: model.tagRoots),
+                        id: \.id) { tag in
                     Button("#\(tag.path)") {
-                        Task { await structure.writeLanes(GatheringLaneEdits.appendingTagLane(lanes, tagID: tag.id)) }
+                        Task {
+                            await structure.writeLanes(GatheringLaneEdits.appendingTagLane(
+                                lanes, tagID: tag.id, survivors: model.tagRoots))
+                        }
                     }
                 }
                 Divider()
@@ -956,12 +962,13 @@ struct BookSettingsSheet: View {
             }
             .help(CapabilityRegistry.capability(.addLane).verb)
             // O-F4: a family whose every child has its lane is not offered.
-            let families = GatheringLaneEdits.addableFamilies(model.wingTags, lanes: lanes)
+            let families = GatheringLaneEdits.addableFamilies(model.wingTags, lanes: lanes, survivors: model.tagRoots)
             if !families.isEmpty {
                 VoicedMenu(tokens: tokens, label: BookLanesCopy.familyDoor) {
                     ForEach(families, id: \.family.id) { family, children in
                         Button("#\(family.path)") {
-                            guard let new = GatheringLaneEdits.appendingFamily(lanes, childTagIDs: children) else { return }
+                            guard let new = GatheringLaneEdits.appendingFamily(
+                                lanes, childTagIDs: children, survivors: model.tagRoots) else { return }
                             Task {
                                 await structure.writeLanes(new, receipt: BookLanesCopy.addedFamily(
                                     count: new.count - lanes.count, family: family.path))
