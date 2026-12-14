@@ -127,6 +127,12 @@ public enum StoredTagName: Equatable, Hashable, Sendable {
         if case .live(let path) = self { return path }
         return nil
     }
+
+    /// **A tag path's last name** — what a tag is called (`tag.name`, the
+    /// path's last component): the one home every leftover's leaf reads.
+    public static func leaf(ofPath path: String) -> String {
+        path.split(separator: "/", omittingEmptySubsequences: false).last.map(String.init) ?? path
+    }
 }
 
 extension Queries {

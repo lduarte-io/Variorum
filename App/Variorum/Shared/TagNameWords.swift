@@ -32,11 +32,10 @@ nonisolated enum TagNameWords {
     /// **The same words by the tag's LEAF** — the phone's row chips ("#walk",
     /// "#walk (deleted)", "(deleted tag)").
     static func leafTerm(_ name: StoredTagName?) -> String {
-        func leaf(_ path: String) -> String { path.split(separator: "/").last.map(String.init) ?? path }
         switch name {
-        case .live(let path)?: return "#\(leaf(path))"
-        case .deleted(let path)?: return "#\(leaf(path)) \(RuleGrammar.deletedMark)"
-        case .unknown?, nil: return unknown
+        case .live(let path)?: "#\(StoredTagName.leaf(ofPath: path))"
+        case .deleted(let path)?: "#\(StoredTagName.leaf(ofPath: path)) \(RuleGrammar.deletedMark)"
+        case .unknown?, nil: unknown
         }
     }
 

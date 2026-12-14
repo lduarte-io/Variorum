@@ -73,6 +73,6 @@ enum BookRowActs {
             return (book, seated, ruleState, standing)
         }
         return (book.id, BindCopy.spawned(
-            book.name, count: seated, rule: ruleState, promise: .of(standing, rule: ruleState)))
+            book.name, count: seated, rule: ruleState, promise: BindCopy.promise(standing, querySpec: book.querySpec)))
     }
 }

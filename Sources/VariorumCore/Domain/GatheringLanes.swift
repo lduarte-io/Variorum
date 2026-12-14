@@ -97,6 +97,22 @@ public enum GatheringLanes {
         return "Lane \(index + 1)"
     }
 
+    /// The same name with its deleted arm fed by the stored-name read: a
+    /// deleted tag reads as the leaf it had (`StoredTagName.leaf(ofPath:)`).
+    /// The one road both the core's headings and the lane editor take.
+    public static func displayName(
+        _ lane: Lane, at index: Int, tagName: (String) -> String?, names: [String: StoredTagName],
+        marksDeleted: Bool = true
+    ) -> String {
+        displayName(
+            lane, at: index, tagName: tagName,
+            deletedTagName: { id in
+                guard case .deleted(let path)? = names[id] else { return nil }
+                return StoredTagName.leaf(ofPath: path)
+            },
+            marksDeleted: marksDeleted)
+    }
+
     // MARK: - Where a note files (L-1, L-5, L-9)
 
     /// Where one note files: its lane (nil = unfiled — L-9) and the LATER lanes

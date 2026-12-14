@@ -591,7 +591,7 @@ final class RuleEditorModel: Identifiable {
         // The list is written only when she changed it; a deleted entry she
         // did not remove is kept as stored (P-1323-D3).
         let writeOutflow = outflowChanged
-        let written = outflow.written(live: keptTagIDs)
+        let written = outflow.written(keeping: keptTagIDs)
         let writeRule = ruleChanged
         let spec: String?
         do {
@@ -684,12 +684,7 @@ final class RuleEditorModel: Identifiable {
     /// a deleted tag by the name it had with the mark (VX-1327). The lane
     /// editor's title and its receipts read it.
     func laneName(_ lane: GatheringLanes.Lane, at index: Int) -> String {
-        GatheringLanes.displayName(
-            lane, at: index, tagName: { liveTagName($0) },
-            deletedTagName: { id in
-                guard case .deleted(let path)? = storedNames[id] else { return nil }
-                return path.split(separator: "/").last.map(String.init) ?? path
-            })
+        GatheringLanes.displayName(lane, at: index, tagName: { liveTagName($0) }, names: storedNames)
     }
 
     /// "Also tag the N current members now" — asked only when there are

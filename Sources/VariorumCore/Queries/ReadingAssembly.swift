@@ -608,12 +608,8 @@ extension Queries {
         return lanes.enumerated().map { index, lane in
             func named(marking: Bool) -> String {
                 GatheringLanes.displayName(
-                    lane, at: index, tagName: { names[$0]?.livePath.map(Self.leaf) },
-                    deletedTagName: { id in
-                        if case .deleted(let path)? = names[id] { return Self.leaf(path) }
-                        return nil
-                    },
-                    marksDeleted: marking)
+                    lane, at: index, tagName: { names[$0]?.livePath.map(StoredTagName.leaf(ofPath:)) },
+                    names: names, marksDeleted: marking)
             }
             return LaneHeading(
                 index: index, name: named(marking: true), lane: lane,
@@ -630,11 +626,6 @@ extension Queries {
         RuleGrammar.causeTagIDs(of: term, isDead: { names[$0]?.livePath == nil }).map { names[$0] ?? .unknown }
     }
 
-    /// A tag path's leaf — what a tag is called (`tag.name`, the path's last
-    /// component).
-    static func leaf(_ path: String) -> String {
-        path.split(separator: "/", omittingEmptySubsequences: false).last.map(String.init) ?? path
-    }
 
     /// **THE TAG-FAMILY SECTION RULE — one SQL fragment, two readers** (13i-d
     /// U3 extracted it, byte-identical, from the grouping-tag arm above): the

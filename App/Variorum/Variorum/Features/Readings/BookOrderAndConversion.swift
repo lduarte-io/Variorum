@@ -227,14 +227,14 @@ struct BindOffer: Identifiable, Equatable {
         _ session: AppSession, reading: Reading, order: Queries.ReadingOrder? = nil
     ) async -> BindOffer {
         let count = await SmartConversionCount.collected(session, readingID: reading.id)
-        let (owned, standing) = (try? await session.database.read { db in
+        let read = try? await session.database.read { db in
             (try Queries.bindOwnedNotesPreview(db, readingID: reading.id, order: order),
              try Queries.ruleStanding(db, querySpec: reading.querySpec))
-        }) ?? ([], .none)
+        }
         return BindOffer(
             reading: reading, count: count, order: order,
-            ownedElsewhere: owned.map { BindCopy.OwnedNote(title: $0.title, owner: $0.owner.name) },
-            promise: .of(standing, rule: RuleGrammar.read(reading.querySpec)))
+            ownedElsewhere: (read?.0 ?? []).map { BindCopy.OwnedNote(title: $0.title, owner: $0.owner.name) },
+            promise: BindCopy.promise(read?.1, querySpec: reading.querySpec))
     }
 }
 
@@ -302,13 +302,26 @@ nonisolated enum BindCopy {
     }
 
     /// The promise of a reading as it stands now (one read off the main
-    /// thread; a failed read keeps the pre-VX-1295 reading).
+    /// thread), through the one fallback below.
     @MainActor
     static func promise(_ session: AppSession, of reading: Reading) async -> Promise {
-        guard let standing = try? await session.database.read({ db in
+        let standing = try? await session.database.read { db in
             try Queries.ruleStanding(db, querySpec: reading.querySpec)
-        }) else { return .heard(hearsActs(reading)) }
-        return .of(standing, rule: RuleGrammar.read(reading.querySpec))
+        }
+        return promise(standing, querySpec: reading.querySpec)
+    }
+
+    /// **The one fallback of the sheets and the receipts**: the standing's
+    /// promise, or — when its read failed (nil) — the pre-VX-1295 reading of
+    /// the stored rule (`hearsActs`), so a sheet and its receipt never say two
+    /// different things about one rule.
+    static func promise(_ standing: Queries.RuleStanding?, querySpec: String?) -> Promise {
+        let rule = RuleGrammar.read(querySpec)
+        guard let standing else {
+            if case .rule(let term) = rule { return .heard(RuleGrammar.hearsApplyingActs(term)) }
+            return .collects
+        }
+        return .of(standing, rule: rule)
     }
 
     static func promiseSentence(_ promise: Promise) -> String {
@@ -643,15 +656,15 @@ struct SpawnOffer: Identifiable, Equatable {
     var id: String { source.id }
 
     static func load(_ session: AppSession, gathering: Reading) async -> SpawnOffer {
-        let (tags, prefill, standing) = (try? await session.database.read { db in
+        let read = try? await session.database.read { db in
             (try Queries.allTags(db).filter { $0.wingId == gathering.wingId },
              try ShelfViewModel.spawnPrefill(db, gathering: gathering),
              try Queries.ruleStanding(db, querySpec: gathering.querySpec))
-        }) ?? ([], [], .none)
+        }
         return SpawnOffer(
             source: gathering, defaultName: BindCopy.spawnDefaultName(gathering.name),
-            tags: tags, prefill: prefill,
-            promise: .of(standing, rule: RuleGrammar.read(gathering.querySpec)))
+            tags: read?.0 ?? [], prefill: read?.1 ?? [],
+            promise: BindCopy.promise(read?.2, querySpec: gathering.querySpec))
     }
 }
 

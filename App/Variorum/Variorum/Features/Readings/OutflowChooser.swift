@@ -46,8 +46,8 @@ nonisolated struct OutflowDraft: Equatable, Sendable {
     /// What a save writes: the chosen ids, in order, that the host may write
     /// — its live tags and the stored entries it keeps as stored (a deleted
     /// tag's entry stays until her own remove — P-1323-D3).
-    func written(live: Set<String>) -> [String] {
-        ids.filter(live.contains)
+    func written(keeping kept: Set<String>) -> [String] {
+        ids.filter(kept.contains)
     }
 }
 

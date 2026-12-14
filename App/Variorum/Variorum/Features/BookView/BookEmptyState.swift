@@ -57,7 +57,7 @@ nonisolated enum BookEmptyStateCopy {
     }
 
     /// The door drawn there: the existing act, by its kind's verb, asking.
-    static let deleteDoor = BookStateCopy.deleteVerb(.gathering) + "\u{2026}"
+    static let deleteDoor = BookStateCopy.deleteDoorLabel(.gathering)
 }
 
 /// **The empty state, drawn** — the one line every book face shows when it
