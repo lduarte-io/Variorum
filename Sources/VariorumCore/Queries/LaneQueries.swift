@@ -29,12 +29,14 @@ extension Queries {
     ) throws -> GatheringLanes.MoveOutcome {
         if reading.archivedAt != nil { return .blocked(.archived) }
         if reading.locked { return .blocked(.finished) }
-        let lanes = GatheringLanes.decode(reading.lanes)
+        // The rule and the lanes read through folds: a lane naming
+        // a retired copy files and moves by its survivor.
+        let lanes = try storedLanes(db, reading.lanes)
         guard !lanes.isEmpty else { return .blocked(.noSuchLane) }
         // In the gathering's ASSEMBLY — the one membership predicate (the rule,
         // the wing, a live unarchived note, the hide-owned exclusion) — or no
         // lane holds it at all.
-        guard case .rule(let rule) = RuleGrammar.read(reading.querySpec),
+        guard case .rule(let rule) = try storedRule(db, reading.querySpec),
               try noteIsInGathering(db, reading: reading, postID: post.id)
         else { return .blocked(.notInGathering) }
         // Ladder round 1, Fa-F1: the gathering's wing and each tag's as

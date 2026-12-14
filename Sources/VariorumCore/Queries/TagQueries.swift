@@ -50,19 +50,25 @@ extension Queries {
     /// tags currently on screen. `allTags` is fine for a one-shot read at
     /// navigation rate, and wrong inside a HELD observation — which re-runs
     /// on every `container` write, so its fetch must be viewport-shaped
-    /// (`AppDatabase.observe`'s own rule). Missing and tombstoned ids are
-    /// simply absent from the result, which is how the chrome's per-kind
-    /// fallback already reads a name it cannot resolve.
+    /// (`AppDatabase.observe`'s own rule). A copy a sync fold retired reads
+    /// as its survivor's path, keyed by the id asked; missing and
+    /// deleted ids are simply absent from the result, which is how the
+    /// chrome's per-kind fallback already reads a name it cannot resolve.
     public static func tagPaths(_ db: Database, ids: [String]) throws -> [String: String] {
         guard !ids.isEmpty else { return [:] }
-        let places = databaseQuestionMarks(count: ids.count)
+        let roots = try liveRootIDs(db, ids: ids)
+        let read = ids.map { roots[$0] ?? $0 }
+        let places = databaseQuestionMarks(count: read.count)
         let rows = try Row.fetchAll(
             db,
             sql: "SELECT id, path FROM tag WHERE deleted_at IS NULL AND id IN (\(places))",
-            arguments: StatementArguments(ids))
-        return Dictionary(
+            arguments: StatementArguments(read))
+        let paths = Dictionary(
             rows.map { ($0["id"] as String, $0["path"] as String) },
             uniquingKeysWith: { first, _ in first })
+        var answer: [String: String] = [:]
+        for id in ids { if let path = paths[roots[id] ?? id] { answer[id] = path } }
+        return answer
     }
 
     /// "Everything tagged X" — the two application tables, resolved
@@ -88,6 +94,8 @@ extension Queries {
     public static func taggedPostItems(
         _ db: Database, tagID: String, includeSubtree: Bool = true, limit: Int? = nil
     ) throws -> [TimelineItem] {
+        // A copy a sync fold retired lists its survivor's notes.
+        let tagID = try tagIDReadThroughFolds(db, tagID)
         let tagCondition: String
         var arguments: [(any DatabaseValueConvertible)?]
         if includeSubtree {
@@ -356,6 +364,8 @@ extension Queries {
     public static func everythingTagged(
         _ db: Database, tagID: String, includeSubtree: Bool = false
     ) throws -> TaggedItems {
+        // A copy a sync fold retired finds its survivor's wearers.
+        let tagID = try tagIDReadThroughFolds(db, tagID)
         let tagCondition: String
         var arguments: [(any DatabaseValueConvertible)?]
         if includeSubtree {
@@ -398,9 +408,12 @@ extension Queries {
     /// Whether a tag is LIVE in a wing (13i-b, the morning sitting's spawn
     /// ruling): the spawn door derives an auto-tag only from a rule's sole
     /// tag, and a dead or foreign-wing reference must never become an
-    /// outflow (U1's `applyAutoTag` would no-op it silently forever).
+    /// outflow (U1's `applyAutoTag` would no-op it silently forever). A copy
+    /// a sync fold retired is live here when its survivor is:
+    /// `applyAutoTag` applies the survivor.
     public static func tagIsLive(_ db: Database, id: String, wingID: String) throws -> Bool {
-        try Bool.fetchOne(
+        let id = try tagIDReadThroughFolds(db, id)
+        return try Bool.fetchOne(
             db,
             sql: """
                 SELECT EXISTS(SELECT 1 FROM tag

@@ -201,11 +201,13 @@ enum RemoveFromBookDoor {
     /// the subtree of one of the gathering's POSITIVE rule tags (subtree
     /// matching — the sitting record §19), in the note's own tag order. A
     /// star-only rule, or a note the rule matches through a star, offers no
-    /// tag door (there is no tag to take off).
+    /// tag door (there is no tag to take off). A term naming a copy a sync
+    /// fold retired reads as its survivor (`Queries.ruleReadThroughFolds`).
     nonisolated static func wornRuleTags(
         _ db: Database, postID: String, gathering: Reading
     ) throws -> [VariorumCore.Tag] {
-        let ruleIDs = RuleGrammar.positiveTagIDs(of: RuleGrammar.decode(gathering.querySpec))
+        let ruleIDs = RuleGrammar.positiveTagIDs(
+            of: try Queries.ruleReadThroughFolds(db, RuleGrammar.decode(gathering.querySpec)))
         let rulePaths = try ruleIDs.compactMap { id -> String? in
             guard let tag = try VariorumCore.Tag.fetchOne(db, key: id), tag.deletedAt == nil
             else { return nil }

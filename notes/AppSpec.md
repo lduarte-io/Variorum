@@ -46,7 +46,7 @@ I1–I9 (data), P1–P3 (performance) and S1–S5 (sync) are defined in OverallM
 - Top-level entities carry a nullable `owner_id TEXT` for row-level security (S4).
 - **Ordering is a fractional-index `TEXT`** (base-62 keys with per-call jitter, the pure `FractionalIndex.between`). Inserts are O(1), depth is unlimited, and no rebalance operation exists. The sort key is always `(position, id)` (SyncSpec §8).
 - Every synced table carries `sync_version INTEGER NOT NULL DEFAULT 0`, the server's compare-and-set token. Outbox population is an AFTER INSERT/UPDATE trigger on every synced table, suppressed during remote apply via `_sync_applying` (SyncSpec §3).
-- **Cascades are triggers, not `ON DELETE CASCADE`**, because row sync applies records out of order. Local-only RESTRICT guards (`chosen_variant_id`) stay as constraints. Triggers own exactly three things: tombstone propagation, outbox capture, and the mechanical derived-search-index capture (OverallModel §9).
+- **Cascades are triggers, not `ON DELETE CASCADE`**, because row sync applies records out of order. Local-only RESTRICT guards (`chosen_variant_id`) stay as constraints. Triggers own exactly three things: tombstone propagation, outbox capture, and the mechanical derived-search-index capture (OverallModel §9). A tag tombstone that carries a fold pointer cascades nothing — the guard is a test of the written row's own column (`notes/plans/vx-1186/design.md` D-3).
 - The table for the domain "commit" is `commit_point`. There is no variant→commit_point cascade: commits become unreachable when their variant is tombstoned and are cleaned up only by the purge design, which also thins a live take's old quiet commits (§9).
 - Headings are Markdown text inside a block; there is no heading column.
 
@@ -266,7 +266,7 @@ CREATE TABLE reading (
 );
 ```
 > **A GATHERING REQUIRES A RULE (R-13ic-4):** the mint and the rule write refuse a NULL `query_spec` on a gathering (`gatheringRequiresRule`); a gathering with NO rule — reachable only as a Trash restoree — assembles EMPTY everywhere (the malformed rule's closed reading). A BOOK's NULL rule stays "collects nothing by itself".
-> `query_spec` holds the **v2 rule grammar** (`Domain/RuleGrammar.swift` — a boolean tree of tag-by-ID and star terms: subtree matching, renameTag-proof, dead terms match nothing; v1 specs migrated with legacy profile/date terms GRANDFATHERED — still parsed and evaluated, never malformed; a NULL is no rule, malformed fails closed per consumer). `profile='daily'` is THE daily Journal's marker (the mint stamps it, `setDailyJournalBook` moves it, SyncSpec §7's keeper keys on it); `'journal'` is the TRAIT every deliberate notebook door mints. (record §7)
+> `query_spec` holds the **v2 rule grammar** (`Domain/RuleGrammar.swift` — a boolean tree of tag-by-ID and star terms: subtree matching, renameTag-proof, dead terms match nothing, and a term naming a tag a sync fold RETIRED reads as its survivor's everywhere — rules, lanes, tagging lists, group-bys (`Queries.ruleReadThroughFolds`; nothing stored is rewritten — `notes/plans/vx-1186/design.md` §7); v1 specs migrated with legacy profile/date terms GRANDFATHERED — still parsed and evaluated, never malformed; a NULL is no rule, malformed fails closed per consumer). `profile='daily'` is THE daily Journal's marker (the mint stamps it, `setDailyJournalBook` moves it, SyncSpec §7's keeper keys on it); `'journal'` is the TRAIT every deliberate notebook door mints. (record §7)
 
 ### reading_post — curated membership (a post may live in MANY readings)
 ```sql
@@ -338,6 +338,9 @@ CREATE TABLE tag (
                                                -- custom '#RRGGBB'; NULL, an unknown name or a malformed hex reads
                                                -- as no colour, and reading never rewrites; PLAIN (structure, never
                                                -- words); CAS metadata (R-1151-4)
+  folded_into TEXT REFERENCES tag(id),         -- the FOLD POINTER (v1_40): the tag a sync fold retired this row
+                                               -- into; NULL on a live or deleted row; PLAIN (an id); a retired row
+                                               -- cascades nothing (notes/plans/vx-1186/design.md)
   created_at TEXT NOT NULL,
   updated_at TEXT NOT NULL,
   deleted_at TEXT,
@@ -346,6 +349,7 @@ CREATE TABLE tag (
 CREATE UNIQUE INDEX uq_tag_path_live ON tag(wing_id, path) WHERE deleted_at IS NULL;  -- the vocabulary is
                                                -- PER-WING; the same path in two wings = legal twins
 CREATE INDEX idx_tag_parent ON tag(parent_id);
+CREATE INDEX idx_tag_folded_into ON tag(folded_into) WHERE folded_into IS NOT NULL;
 ```
 
 ### post_tag / block_tag — tag application (two tables, real FKs)

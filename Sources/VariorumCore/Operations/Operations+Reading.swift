@@ -72,7 +72,9 @@ extension Operations {
             // 13i-d U5: a book is born in a LIVE wing (Home always is).
             try requireLiveWing(db, wingId)
             for tagID in outflow {
-                let tag = try liveTag(db, tagID)
+                // A retired copy whose survivor is live is accepted and stored
+                // as given; a deleted class refuses.
+                let tag = try liveTag(db, try Queries.tagIDReadThroughFolds(db, tagID))
                 guard tag.wingId == wingId else {
                     throw OperationError.tagNotFound(id: tagID)
                 }

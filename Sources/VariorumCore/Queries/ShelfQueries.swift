@@ -398,7 +398,7 @@ extension Queries {
             // Malformed rules fail closed (skipped); NO rule counts NOTHING
             // (13i-c, R-13ic-4 — the match-all letter is retired).
             let term: RuleTerm
-            switch RuleGrammar.read(reading.querySpec) {
+            switch try storedRule(db, reading.querySpec) {
             case .malformed, .none: continue
             case .rule(let t): term = t
             }
@@ -659,7 +659,7 @@ extension Queries {
         for reading in try readings(db, wingID: wingID)
         where reading.kind == .gathering && reading.archivedAt == nil {
             let term: RuleTerm?
-            switch RuleGrammar.read(reading.querySpec) {
+            switch try storedRule(db, reading.querySpec) {
             case .malformed, .none: continue  // shows nothing — tucks nothing (13i-c, R-13ic-4)
             case .rule(let t): term = t
             }
@@ -732,7 +732,7 @@ extension Queries {
             // Malformed fails closed (skipped); NO rule matches NOTHING
             // (13i-c, R-13ic-4), so neither lists on the chip.
             let term: RuleTerm
-            switch RuleGrammar.read(reading.querySpec) {
+            switch try storedRule(db, reading.querySpec) {
             case .malformed, .none: continue
             case .rule(let t): term = t
             }
@@ -800,7 +800,7 @@ extension Queries {
         for reading in try readings(db)
         where reading.kind == .gathering && reading.archivedAt == nil {
             let term: RuleTerm
-            switch RuleGrammar.read(reading.querySpec) {
+            switch try storedRule(db, reading.querySpec) {
             case .malformed, .none: continue  // both show nothing (13i-c, R-13ic-4)
             case .rule(let t): term = t
             }
