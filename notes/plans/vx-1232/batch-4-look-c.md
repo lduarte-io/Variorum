@@ -180,3 +180,55 @@ The window stood at 229,155, 1270 × 840 pt in both launches; the Bookcase first
 ## GIT
 
 This report is the only file this session changes; it is committed by path (`git commit <path>`), after a fetch and a check that the remote is not ahead.
+
+## LEGS H AND I (fresh driver)
+
+*A fresh driver, succeeding the piece-2b/3 driver at its seam, for piece 3's remaining legs: H (the Bookcase) and I (the Pool, Snippets, the Canvas and the other seams) of `notes/plans/vx-1232/batch-4-drag-sweep.md`, THE WALK PLAN, on `vx1232-b3`, written down only. Leg G is not in this section (the post-merge-in build, its own GO). Everything above this heading is the predecessor's and is unchanged; its leg-F section and machinery notes bind this section. Captures go in the same ignored folder, `App/Variorum/DerivedData/vx1232-b3-screens/batch4-c/`, named `H*` and `I*`. No verdicts: the orchestrator reads the captures.*
+
+**Not done (said first):** READY only. Nothing is driven, nothing launched, no claim held; every row below waits for the GO. One dressing goes beyond the walk plan's words, and the orchestrator may veto it in the GO: **H6 cannot be driven on the store as it stands.** The strip's ⋯ panel is drawn only while the shelf names overflow the strip (`BookcaseStrip.overflowed`), and the strip holds one shelf (All · starred · Welcome · + shelf, `F-launch-first-capture.png`). The plan below makes that overflow with a third shelf whose long name runs the strip out of room, and the same shelf gives H5 its "3rd chip". Both new shelves are deleted at the leg's end.
+
+### LIVE STATUS (legs H and I)
+
+| # | Piece | State |
+|---|---|---|
+| 1 | Reading: CLAUDE.md and its loaded canon; the plan's ENVIRONMENT TRAPS, THE LOOK (every rule), A-1232-16, the drivers' brief (row L4c); the sweep record's legs H and I, their inventory rows (S23–S33, N1–N13) and suspects 7, 8, 13 and 14; this report whole; `batch-4-look-a.md` and `-b.md`; `Tools/WalkKit/README.md` whole; the code each row reaches (`BookcaseStrip.swift`, `ShelfView.swift`'s board, headers, rows, alerts and import drop; `PoolPostsView.swift`'s row; `BlocksAreaView.swift`'s list, card, drop zone and card menu; `CanvasView.swift`'s bank, cards, grip and `PoolDetailView`'s tray; `ReadModeView.swift`'s contents column; the workbench seam; the pane divider and View ▸ Close Split) | DONE 20:56 |
+| 2 | Helpers (the session scratch's `l4bc/`) VERIFIED, not recompiled | DONE 20:56 — the kit's sources have no commit and no working-tree change since the binaries were built (17:58); every source is older than its binary; the binaries are byte-identical to the builds the earlier looks used (md5 of `quit-pid`, `winhit`, `walk-cap`, `words-guard`, `vis-foreign`); every script read whole: `drag.zsh` as leg F left it (with `PREHOLD`, F2b's 0.7-s hold after the press), `click.zsh`, `keys.zsh`, `cap.zsh`, `rec.zsh`, `scroll.zsh`, `launch.zsh`, `quit.zsh`, and the never-yet-executed `fdrag.zsh` and `quitladder.zsh`, unchanged since their 18:00 and 18:06 parse. Nothing was run but the read-only checks below |
+| 3 | The grants (checked, never prompted) | DONE 20:57 — `AX 1 SCREEN 1`; `AE:com.apple.systemevents notrunning`; the dev app's quit event NOT asked |
+| 4 | The app | DONE — `vx1232-b3` present: `io.lduarte.Variorum.debug` 1.7 (15852), executable 08:18. `variorum.whatsNew.lastVersion` reads 1.7; `appearanceChoice` reads dark. At 20:57 one Variorum process ran: the tag fold's gate test host (the `vx-1186-pin` worktree's `vx1186-gate` product) — the measurement in progress; `launch.zsh` refuses while any Variorum process of any path runs. Her app absent; Ambient down. Finder had no window on screen (its desktop only) |
+| 5 | READY to the orchestrator | DONE (this commit) |
+| 6 | The GO and the claim line | WAITS |
+| 7 | Leg H's dressing, H1–H6, H's put-back | WAITS |
+| 8 | Leg I: I1, I2, I4, I6, I5, I7 | WAITS |
+| 9 | The Finder rows, last and together: H7, I3 | WAITS |
+| 10 | The quit by pid, the defaults duty, this report committed and pushed | WAITS |
+
+### The plan for the GO
+
+**Shared rules (THE LOOK, unchanged):** zero Variorum instances by path before the launch and after the quit; `guard.sh --author` before every act; acts at least 3 s apart and keys only through `keys.sh` after at least 6.5 s with no act; a hover move before every press; every point read from the LATEST capture (window stills `x_pt = x_px/2 + windowX`, `y_pt = y_px/2 + windowY`); sheets, alerts and popovers are their own windows (`MULTIWIN=any` for points in them); held stills are region stills with the cursor; the app stays signed out, Resume Sync is never pressed, no Castle or posture change, never an `mcp__variorum__*` call. **Recordings:** one per row (`H1.mov` …), `-V` sized to that row's drags, started before its first press and never stopped by a signal; before the quit, I wait until no recorder runs.
+
+**Order:** launch `vx1232-b3` → leg H's dressing → H1 · H2 · H3 · H4 · H5 · H6 → H's put-back → I1 · I2 · I4 · I6 · I5 · I7 → H7 · I3 (Finder) → the quit by pid → the defaults duty → commit, push, DONE.
+
+**Leg H's dressing (the Bookcase, All, order A–Z as found):**
+1. "+ shelf" → the New Shelf alert (its own window; a still proves the Name field holds the focus) → `b4 shelf` ⏎ ("Make Shelf").
+2. "K6o empty" (an Unshelved book a walk made) → its row's menu ▸ Move to Shelf ▸ b4 shelf (type-select through `keys.sh`). Done before step 3, so "b4 shelf" is the only shelf name with that prefix when typed.
+3. "+ shelf" again → `b4 shelf with a long name so the strip runs out of room for every name` ⏎ — the strip then overflows, so the ⋯ appears (H6), and the strip holds three shelves: Welcome · b4 shelf · the long one (H5's 1st, 2nd and 3rd chips).
+4. A still of the strip and of the board (scrolled so the Welcome and b4 shelf sections stand on the page).
+
+**Leg H's rows** (the walk plan's gestures, with the books named):
+- **H1** — K6o empty's row (in b4 shelf's section) → held over the Welcome chip → dropped; dragged back onto the b4 shelf chip.
+- **H2** — K6o empty → held over its OWN shelf's chip (b4 shelf) → released over the board's left gutter.
+- **H3** — K6o empty (unstarred) → held over "starred" → dropped, then unstarred through its row menu ("Unstar"); Elsewhere (starred, Unshelved) → held over "starred" → released over the gutter.
+- **H4** — All; K6o empty → held over the "Welcome" section header → dropped; dragged back onto the "b4 shelf" header.
+- **H5** — the Welcome chip (the 1st shelf) → held over the long shelf's chip (the 3rd) → over the b4 shelf chip (the chip right after it) → over itself → dropped on the 3rd (order then b4 shelf · Welcome · long); dragged back: Welcome onto the b4 shelf chip.
+- **H6** — the ⋯ → the panel (a popover) → the b4 shelf row held over Welcome's row → dropped; put back by dragging Welcome's row onto b4 shelf's row; the panel closed with ⎋.
+- **H's put-back:** K6o empty ▸ Move to Shelf ▸ Unshelved (its menu); the long shelf and then b4 shelf deleted through their menus' Delete Shelf… (each alert's button pressed by name, or by a point read from the alert's still); a still proving the strip reads All · starred · Welcome · + shelf again and K6o empty stands unshelved. Welcome's stored position changes under H5 and H6; its order is the same (the only shelf).
+
+**Leg I's rows:**
+- **I1** — the sidebar's Pool; the "E sink one." row → held over the sidebar's Open list → released over the Pool's left gutter (never over the sidebar: its import drop takes plain text).
+- **I2** — the sidebar's Snippets; a snippet card → held over the Snippets list → released over the area's gutter (a single click there toggles the card's selection; if the drag does not start, the selection is clicked back).
+- **I4, I6, I5** — "F one." (the F board note, from the Pool) → ⌘7 (Canvas); the top strip's bank door opens the bank; a bank chip → held over the board → dropped (I4); the placed card's ◢ → 40 pt → held → released (I6); the placed card's top strip → held over the open bank → dropped (I5, which also takes back I4's placement); "hide bank". The bank's open state and the card's size are UserDefaults keys the duty deletes.
+- **I7** — one held still per seam, each dragged 60 pt and back: the pane divider (the Pool's "E sink one." row ▸ Open Beside, then View ▸ Close Split); Read's contents column seam (F board, ⌘3, the outline shown); the Blocks workbench's seam (⌘6); the scraps area's tray seam (Snippets ▸ the editor door → `PoolDetailView` → the tray icon; the tray closed after).
+
+**The Finder rows, last and together (H7, I3):** a folder `b4-finder` in the session scratch holding one file `b4-import.md` (one line, `b4 import line`) — the only file this walk makes, and no other file on this Mac is touched. The dev window set to 0,155 (same size) through System Events; `open` on that folder (a new Finder window, since Finder shows no window now); that window set to about 1290,155 beside it through System Events on the Finder process (Accessibility only; no Finder scripting grant asked); a region still to read the file's point. **H7:** the file held over the Bookcase board → dropped (a Pool note) → ⌥⌘Z; the same file held over the dev window's sidebar → released over the Finder window's empty area (`FINDERREL=1`: a drop on its own folder moves nothing). **I3:** the sidebar's Snippets; the file held over the dashed "drop text or a file here to add it" zone → dropped (a scrap) → the scrap's menu ▸ Delete Scrap. A second press is a legal retry if Finder does not start a drag from a background window. Then the Finder window closed by its close button, and the dev window set back to 229,155, 1270 × 840.
+
+**What would stop the walk:** `guard.sh` exit 3 or 4 (final); a Variorum process of any path at the launch, or one appearing beside mine; a foreign window over a point; an app the quit ladder cannot quit; any consent prompt or system dialog on screen.
