@@ -14,11 +14,11 @@
 //  it writes nothing when nothing changed. Like the hosted run, it assumes one test at a time in
 //  a host.
 //
-//  A road into a fixed suite guards itself: the code that mints a test bootstrap (whose reminder
-//  ledger the app points at `PassphraseReminderLedger.testSuiteName`) or names that suite calls
-//  `KeptDefaults.expectKept(suite:)`, which fails the running test by name unless a scope of the
-//  trait keeps that suite — so a suite that reaches it without the trait is caught where it
-//  reaches, however many helpers stand between.
+//  A road that writes there guards itself: the code that mints a test bootstrap (whose reminder
+//  ledger the app points at `PassphraseReminderLedger.testSuiteName`) or writes that suite by name
+//  calls `KeptDefaults.expectKept(suite:)`, which fails the running test by name unless a scope of
+//  the trait keeps that suite — so a suite that writes it without the trait is caught where it
+//  writes, however many helpers stand between. A road that only reads it is not guarded.
 //
 
 import Foundation

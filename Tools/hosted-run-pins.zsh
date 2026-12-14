@@ -25,8 +25,7 @@
 #   PIN_SHOW=1 zsh Tools/hosted-run-pins.zsh              # also print what the script said in each passing case
 #   PIN_KEEP=1 ONLY="hang release-stop" zsh Tools/hosted-run-pins.zsh   # only those cases; their folders kept to read
 #
-# Exit 0 = every case holds (with --mutants: every mutant went red and the unchanged script passed); 1 = one did not;
-# 2 = it could not run.
+# Exit 0 = every case holds (with --mutants: every mutant went red); 1 = one did not; 2 = it could not run.
 emulate -L zsh
 zmodload zsh/datetime
 MUTANTS=0
