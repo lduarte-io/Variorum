@@ -935,10 +935,15 @@ final class CompareViewModel {
     }
 
     /// Whether a drop targeted in `postID`'s column before `targetBlockID`
-    /// (nil: the column's end zone) draws its landing line. Every targeted
-    /// drop lights today.
+    /// (nil: the column's end zone) draws its landing line: only for a drag
+    /// from THIS column (another column's drop refuses), and only where its
+    /// drop moves the block — the one answer `moveBlock` acts on.
     func reorderDropLights(inPost postID: String, before targetBlockID: String?) -> Bool {
-        true
+        guard let drag = reorderInFlight, drag.postID == postID,
+              let face = face(for: postID)
+        else { return false }
+        return ReorderDropRule.moves(
+            drag.blockID, before: targetBlockID, in: face.slots.map(\.blockID))
     }
 
     /// The drag-reorder's landing: ordinary `reorder` through ops (one op
@@ -953,17 +958,11 @@ final class CompareViewModel {
                 "Order drags stay within one note here — each column reorders its own note."
             return
         }
-        if let targetBlockID {
-            guard face.slots.contains(where: { $0.blockID == targetBlockID }),
-                  targetBlockID != blockID
-            else { return }
-            // Dropping right before its own successor is a no-op.
-            if let from = face.slots.firstIndex(where: { $0.blockID == blockID }),
-               let to = face.slots.firstIndex(where: { $0.blockID == targetBlockID }),
-               to == from + 1 { return }
-        } else if face.slots.last?.blockID == blockID {
-            return  // already last
-        }
+        // A drop that would move nothing makes no op (and no undo entry) —
+        // the same answer its landing line is drawn from.
+        guard ReorderDropRule.moves(
+            blockID, before: targetBlockID, in: face.slots.map(\.blockID))
+        else { return }
         let insert: Operations.InsertPosition =
             targetBlockID.map { .before($0) } ?? .end
         statusMessage = nil

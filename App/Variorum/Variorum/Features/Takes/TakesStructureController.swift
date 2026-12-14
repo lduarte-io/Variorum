@@ -314,19 +314,11 @@ final class TakesStructureController {
     /// ⌥⌘Z undoes; the drag FACE was the missing piece, never the
     /// machinery. `before: nil` ⇒ the post's end.
     func reorderBlock(_ blockID: String, before targetBlockID: String?) async {
-        let slots = model.projection.slots
-        guard slots.contains(where: { $0.blockID == blockID }) else { return }
-        if let targetBlockID {
-            guard targetBlockID != blockID,
-                  slots.contains(where: { $0.blockID == targetBlockID })
-            else { return }
-            // Dropping right before its own successor is a no-op.
-            if let from = slots.firstIndex(where: { $0.blockID == blockID }),
-               let to = slots.firstIndex(where: { $0.blockID == targetBlockID }),
-               to == from + 1 { return }
-        } else if slots.last?.blockID == blockID {
-            return  // already last
-        }
+        // A drop that would move nothing makes no op (and no undo entry) —
+        // the same answer its landing line is drawn from.
+        guard ReorderDropRule.moves(
+            blockID, before: targetBlockID, in: model.projection.slots.map(\.blockID))
+        else { return }
         let insert: Operations.InsertPosition = targetBlockID.map { .before($0) } ?? .end
         await model.run { ops in try ops.reorder(blockID, to: insert) }
     }
@@ -353,9 +345,12 @@ final class TakesStructureController {
     }
 
     /// Whether a drop targeted before `targetBlockID` (nil: the end zone)
-    /// draws its landing line. Every targeted drop lights today.
+    /// draws its landing line: only for this board's drag, and only where
+    /// its drop moves the block — the one answer `reorderBlock` acts on.
     func reorderDropLights(before targetBlockID: String?) -> Bool {
-        true
+        guard let dragged = reorderInFlight else { return false }
+        return ReorderDropRule.moves(
+            dragged, before: targetBlockID, in: model.projection.slots.map(\.blockID))
     }
 
     // MARK: - The structural doors (13d Batch 3, A9)
