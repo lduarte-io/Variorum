@@ -1,6 +1,6 @@
 # VX-1324 handoff — the test harness, part three
 
-*Written 2026-12-14 at 06:50, while both of the run's pull requests are open and neither has merged. The places marked PENDING are filled in at the close. Everything here stands without this session: the plan is `notes/plans/vx-1324-test-harness-part-three.md`, and its first section is the short version.*
+*Written 2026-12-14 at 06:50 and kept current since: PR #82 merged at noon; PR #83 is open and waits for its own gate. The places marked PENDING are filled in at the close. Everything here stands without this session: the plan is `notes/plans/vx-1324-test-harness-part-three.md`, and its first section is the short version.*
 
 ## Your checklist
 
@@ -33,7 +33,7 @@ There are none, and the reason is your re-scoping: nothing that lands shortens a
 
 ## What lands
 
-**PR #82 — VX-1363's alarm.** One test file. At the end of a hosted run it prints one line — the graph table's step, the pages in use, the host's process id and age — and asserts nothing. Checked against an outside read at the 4, 64 and 256 MiB steps. VX-1363 stays open.
+**PR #82 — VX-1363's alarm. MERGED 2026-12-14 (`478098b03`).** One test file. At the end of a hosted run it prints one line — the graph table's step, the pages in use, the host's process id and age — and asserts nothing. Checked against an outside read at the 4, 64 and 256 MiB steps. VX-1363 stays open.
 
 **PR #83 — what had already run green.** Test code, tools and three skill files; no app code.
 
