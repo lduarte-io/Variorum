@@ -453,6 +453,16 @@ nonisolated enum BookPanelBrain {
         return .plan(plan)
     }
 
+    /// What a drop on `line` means (a collapsed one-note chapter row is its
+    /// chapter's heading: a note dropped there joins the chapter).
+    static func dropSite(of line: Line) -> DropSite {
+        switch line {
+        case .chapter(let section, _): .chapter(section.id)
+        case .unfiled: .unfiled
+        case .note(let entry, _): .note(entry.postID)
+        }
+    }
+
     /// Where a panel row draws a drag's lit line: above or below one line of
     /// the contents (a `Line.id`).
     nonisolated enum DropLine: Equatable, Sendable {

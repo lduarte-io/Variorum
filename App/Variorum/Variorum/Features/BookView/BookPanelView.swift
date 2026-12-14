@@ -48,7 +48,8 @@ struct BookPanelView: View {
     @State private var model: BookPanelModel
     @State private var gatheringsOpen = false
     @State private var wornTags: [String: [VariorumCore.Tag]] = [:]
-    /// The line a drag hovers (the insertion hairline's place).
+    /// The row a drag hovers (`BookPanelBrain.dropLine` says where its line
+    /// stands).
     @State private var dropTarget: String?
     /// The book whose table of contents has been brought to the open note
     /// (once per book — a later delivery never yanks her scroll).
@@ -193,11 +194,21 @@ struct BookPanelView: View {
         if let snapshot = model.snapshot(for: book.id) {
             let groups = model.groups(for: book.id)
             let lines = BookPanelBrain.lines(groups)
+            // Where a drag's line stands, once per body (the book's one rule).
+            let lit = dropTarget.flatMap { hovered in
+                lines.first { $0.id == hovered }.flatMap { line in
+                    BookPanelBrain.dropLine(
+                        model.inFlight, over: BookPanelBrain.dropSite(of: line), lines: lines,
+                        groups: groups, entries: snapshot.entries, sections: snapshot.sections,
+                        manualOrder: snapshot.reading?.sortField == .manual,
+                        frozen: (snapshot.reading ?? book).locked)
+                }
+            }
             ScrollViewReader { proxy in
                 ScrollView {
                     LazyVStack(alignment: .leading, spacing: BookNavigatorLayout.rowSpacing) {
                         ForEach(lines) { line in
-                            lineView(line, book: book, snapshot: snapshot, groups: groups)
+                            lineView(line, book: book, snapshot: snapshot, groups: groups, lit: lit)
                                 .id(line.id)
                         }
                         if snapshot.truncated {
@@ -238,12 +249,12 @@ struct BookPanelView: View {
     @ViewBuilder
     private func lineView(
         _ line: BookPanelBrain.Line, book: Reading, snapshot: BookPanelModel.Snapshot,
-        groups: [BookPanelBrain.Group]
+        groups: [BookPanelBrain.Group], lit: BookPanelBrain.DropLine?
     ) -> some View {
         switch line {
         case .chapter(let section, let collapsed):
             chapterRow(section, collapsed: collapsed, line: line, book: book,
-                       snapshot: snapshot, groups: groups)
+                       snapshot: snapshot, groups: groups, lit: lit)
         case .unfiled:
             Text(tokens.chromeLabel(BookPanelCopy.unfiled))
                 .font(tokens.small.weight(.semibold))
@@ -252,18 +263,19 @@ struct BookPanelView: View {
                 .frame(maxWidth: .infinity, minHeight: BookNavigatorLayout.chapterRowHeight,
                        alignment: .leading)
                 .contentShape(Rectangle())
-                .panelDropSite(line.id, target: $dropTarget, tokens: tokens) { drag in
+                .panelDropSite(line.id, target: $dropTarget, lit: lit, tokens: tokens) { drag in
                     Task { await model.drop(drag, onto: .unfiled, in: book) }
                 }
         case .note(let entry, let indented):
             noteRow(entry, indented: indented, line: line, book: book,
-                    snapshot: snapshot, groups: groups)
+                    snapshot: snapshot, groups: groups, lit: lit)
         }
     }
 
     private func chapterRow(
         _ section: ReadingSection, collapsed: Queries.ReadingEntry?, line: BookPanelBrain.Line,
-        book: Reading, snapshot: BookPanelModel.Snapshot, groups: [BookPanelBrain.Group]
+        book: Reading, snapshot: BookPanelModel.Snapshot, groups: [BookPanelBrain.Group],
+        lit: BookPanelBrain.DropLine?
     ) -> some View {
         // VX-356: the open note's mark on its collapsed chapter row — decided
         // by the voice (`BookPanelBrain.chapterRowMark`, pinned).
@@ -334,14 +346,15 @@ struct BookPanelView: View {
             }
         }
         .draggable(model.dragToken(.chapter(section.id)))
-        .panelDropSite(line.id, target: $dropTarget, tokens: tokens) { drag in
+        .panelDropSite(line.id, target: $dropTarget, lit: lit, tokens: tokens) { drag in
             Task { await model.drop(drag, onto: .chapter(section.id), in: book) }
         }
     }
 
     private func noteRow(
         _ entry: Queries.ReadingEntry, indented: Bool, line: BookPanelBrain.Line,
-        book: Reading, snapshot: BookPanelModel.Snapshot, groups: [BookPanelBrain.Group]
+        book: Reading, snapshot: BookPanelModel.Snapshot, groups: [BookPanelBrain.Group],
+        lit: BookPanelBrain.DropLine?
     ) -> some View {
         let isThis = entry.postID == postID
         return Button {
@@ -370,7 +383,7 @@ struct BookPanelView: View {
               : BookPanelCopy.openHelp(book: book.name))
         .contextMenu { noteMenu(entry.postID, book: book, snapshot: snapshot, groups: groups) }
         .draggable(model.dragToken(.note(entry.postID)))
-        .panelDropSite(line.id, target: $dropTarget, tokens: tokens) { drag in
+        .panelDropSite(line.id, target: $dropTarget, lit: lit, tokens: tokens) { drag in
             Task { await model.drop(drag, onto: .note(entry.postID), in: book) }
         }
     }
@@ -575,6 +588,9 @@ enum BookPanelMarkProbe {
 private struct PanelDropSite: ViewModifier {
     let lineID: String
     @Binding var target: String?
+    /// Where the drag's line stands now (`BookPanelBrain.dropLine`); this
+    /// row draws it when it names this row.
+    let lit: BookPanelBrain.DropLine?
     let tokens: VoiceTokens
     let onDrop: @MainActor (BookPanelDrag) -> Void
 
@@ -587,11 +603,23 @@ private struct PanelDropSite: ViewModifier {
             } isTargeted: { targeted in
                 hover(targeted)
             }
-            // The insertion hairline: a dropped row lands right above this one.
+            // The insertion hairline, where the thing in flight lands: above
+            // this row, or just under it (under a chapter's name, or under the
+            // last row for the end) — and nowhere the drop would change nothing.
             .overlay(alignment: .top) {
-                if target == lineID {
+                if lit == .above(lineID) {
                     Rectangle().fill(tokens.ring).frame(height: 2)
                         .panelDropLineProbe(BookPanelDropProbe.lineName(above: lineID))
+                }
+            }
+            .overlay(alignment: .bottom) {
+                if lit == .below(lineID) {
+                    Rectangle().fill(tokens.ring).frame(height: 2)
+                        .panelDropLineProbe(BookPanelDropProbe.lineName(below: lineID))
+                        // A zero-height frame on the row's foot, its content
+                        // top-aligned: the line hangs DOWN from that edge.
+                        .frame(height: 0, alignment: .top)
+                        .allowsHitTesting(false)
                 }
             }
             .panelDropProbe(lineID, accept: onDrop, targeted: hover)
@@ -685,9 +713,9 @@ private extension View {
 
 private extension View {
     func panelDropSite(
-        _ lineID: String, target: Binding<String?>, tokens: VoiceTokens,
+        _ lineID: String, target: Binding<String?>, lit: BookPanelBrain.DropLine?, tokens: VoiceTokens,
         onDrop: @escaping @MainActor (BookPanelDrag) -> Void
     ) -> some View {
-        modifier(PanelDropSite(lineID: lineID, target: target, tokens: tokens, onDrop: onDrop))
+        modifier(PanelDropSite(lineID: lineID, target: target, lit: lit, tokens: tokens, onDrop: onDrop))
     }
 }
