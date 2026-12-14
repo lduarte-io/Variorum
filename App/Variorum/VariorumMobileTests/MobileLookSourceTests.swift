@@ -43,8 +43,12 @@ struct MobileLookSourceTests {
     /// The file's code lines (comment and doc lines dropped).
     private func code(_ relative: String) throws -> [String] {
         let url = Self.phoneRoot.appendingPathComponent(relative)
-        let source = try String(contentsOf: url, encoding: .utf8)
-        return source.split(separator: "\n", omittingEmptySubsequences: false).map(String.init)
+        return Self.codeLines(of: try String(contentsOf: url, encoding: .utf8))
+    }
+
+    /// `source`'s code lines (comment and doc lines dropped).
+    private static func codeLines(of source: String) -> [String] {
+        source.split(separator: "\n", omittingEmptySubsequences: false).map(String.init)
             .filter { line in
                 let trimmed = line.trimmingCharacters(in: .whitespaces)
                 return !trimmed.hasPrefix("//") && !trimmed.hasPrefix("*")
@@ -171,9 +175,12 @@ struct MobileLookSourceTests {
         "UIColor.link", "Color.accentColor", ".tint(.accentColor)",
     ]
 
+    /// What may stand before a hue handed to a parameter.
+    private static let passLeads = [": .", "? .", "= ."]
+
     /// A hue handed to a parameter, ending at an identifier edge.
     private static func passesBare(_ hue: String, in text: String) -> String? {
-        for lead in [": .", "? .", "= ."] {
+        for lead in passLeads {
             var searchStart = text.startIndex
             while let range = text.range(of: lead + hue, range: searchStart ..< text.endIndex) {
                 let next = range.upperBound < text.endIndex ? text[range.upperBound] : " "
@@ -197,27 +204,87 @@ struct MobileLookSourceTests {
         return !(next.isLetter || next.isNumber || next == "_")
     }
 
+    /// A colour built from components — the hex check's other spellings.
+    private static let componentForms = [
+        "srgbRed:", "calibratedRed:", "calibratedWhite:",
+        "UIColor(white:", "UIColor(red:", "Color(hue:", "Color(white:",
+        "Color(red:", "Color(.sRGB", "Color(.displayP3",
+    ]
+
+    /// The modifier forms: `.foregroundStyle(.red)` and friends.
+    private static let modifiers = [
+        "foregroundStyle", "foregroundColor", "fill",
+        "background", "stroke", "tint",
+    ]
+
+    /// **The walk's gate: one compiled pattern holding every spelling a line
+    /// check looks for** — `Color(hex:`, the component and system forms, and
+    /// a hue after `Color.`, after each modifier, after `return .` and after
+    /// each lead, or before `.opacity(` — built from the same lists the
+    /// checks read. A check appends a form only for a line holding one of
+    /// those spellings, so a file or a line the pattern does not match adds
+    /// none; whatever it matches is checked exactly as before.
+    static func anySpelling() throws -> NSRegularExpression {
+        func either(_ words: [String]) -> String {
+            "(?:" + words.map(NSRegularExpression.escapedPattern(for:)).joined(separator: "|") + ")"
+        }
+        let escaped: (String) -> String = NSRegularExpression.escapedPattern(for:)
+        let hue: String = either(hues)
+        var spellings: [String] = [escaped("Color(hex:")]
+        spellings += componentForms.map(escaped)
+        spellings += systemColourForms.map(escaped)
+        spellings.append(escaped("Color.") + hue)
+        spellings.append(escaped(".") + either(modifiers) + escaped("(.") + hue + escaped(")"))
+        spellings.append(escaped("return .") + hue)
+        spellings.append(escaped(".") + hue + escaped(".opacity("))
+        spellings.append(either(passLeads) + hue)
+        return try NSRegularExpression(pattern: spellings.joined(separator: "|"))
+    }
+
     @Test func noPhoneViewPaintsALiteralColour() throws {
         let walker = try #require(FileManager.default.enumerator(
             at: Self.phoneRoot, includingPropertiesForKeys: nil))
+        let (scanned, offenders) = try Self.literalColourScan(
+            walker, root: Self.phoneRoot, gated: !MobileSourceScans.oneByOne)
+        #expect(scanned > 50, "the walk must reach the phone's views (\(scanned) files)")
+        #expect(offenders.isEmpty, """
+            A literal colour cannot follow an appearance, a voice or a palette (P-8). \
+            Use a `VoiceTokens` slot or the phone layer; if the literal is genuinely \
+            right, allow its FORM here with the decision that allows it.
+            \(offenders.joined(separator: "\n"))
+            """)
+    }
+
+    /// The walk under `root`: the files it scanned and the offending forms,
+    /// in walk order, each file's code-line order and each line's check
+    /// order. `gated: false` checks every code line (the road the gate stands
+    /// in front of; `MobileSourceScans`).
+    static func literalColourScan(
+        _ walker: FileManager.DirectoryEnumerator, root: URL, gated: Bool
+    ) throws -> (scanned: Int, offenders: [String]) {
+        let gate = try anySpelling()
         var scanned = 0
         var offenders: [String] = []
         for case let file as URL in walker where file.pathExtension == "swift" {
-            let relative = file.path.replacingOccurrences(of: Self.phoneRoot.path + "/", with: "")
+            let relative = file.path.replacingOccurrences(of: root.path + "/", with: "")
             if MobileSourceRuleScope.exempts(relative) { continue }  // the debug harnesses (7b.7)
             scanned += 1
             let allowed = Self.allowedForms[relative] ?? []
-            for (index, text) in try code(relative).enumerated() {
+            let source = try String(contentsOf: root.appendingPathComponent(relative), encoding: .utf8)
+            if gated, gate.firstMatch(in: source, range: NSRange(source.startIndex..., in: source)) == nil {
+                continue
+            }
+            for (index, text) in Self.codeLines(of: source).enumerated() {
+                if gated, gate.firstMatch(in: text, range: NSRange(text.startIndex..., in: text)) == nil {
+                    continue
+                }
                 var found: [String] = []
                 if text.contains("Color(hex:") { found.append("Color(hex:") }
-                for form in ["srgbRed:", "calibratedRed:", "calibratedWhite:",
-                             "UIColor(white:", "UIColor(red:", "Color(hue:", "Color(white:",
-                             "Color(red:", "Color(.sRGB", "Color(.displayP3"]
+                for form in Self.componentForms
                 where text.contains(form) { found.append(form) }
                 for hue in Self.hues {
                     if text.contains("Color.\(hue)") { found.append("Color.\(hue)") }
-                    for modifier in ["foregroundStyle", "foregroundColor", "fill",
-                                     "background", "stroke", "tint"]
+                    for modifier in Self.modifiers
                     where text.contains(".\(modifier)(.\(hue))") {
                         found.append(".\(modifier)(.\(hue))")
                     }
@@ -234,13 +301,7 @@ struct MobileLookSourceTests {
                 }
             }
         }
-        #expect(scanned > 50, "the walk must reach the phone's views (\(scanned) files)")
-        #expect(offenders.isEmpty, """
-            A literal colour cannot follow an appearance, a voice or a palette (P-8). \
-            Use a `VoiceTokens` slot or the phone layer; if the literal is genuinely \
-            right, allow its FORM here with the decision that allows it.
-            \(offenders.joined(separator: "\n"))
-            """)
+        return (scanned, offenders)
     }
 
     // MARK: - 4. The hairline
