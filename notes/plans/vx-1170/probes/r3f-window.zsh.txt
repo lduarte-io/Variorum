@@ -11,10 +11,10 @@ leg() { print "START $1 $(date '+%T')" >> $P; zsh $L "$@"; print "END $1 $(date 
 H=(TakesFindKeyHoldTests TakesFindBoardTests)
 print "R3F WINDOW START $(date '+%F %T') counts: H=${#H}" >> $P
 # The active host first (takes the screen and the keyboard).
-leg F1 $FIX 39 active - $H
-leg R1 $REV 39 active - $H
-leg F2 $FIX 39 active - $H
-leg F3 $FIX 39 active - $H
+leg F1 $FIX 42 active - $H
+leg R1 $REV 42 active - $H
+leg F2 $FIX 42 active - $H
+leg F3 $FIX 42 active - $H
 # The normal host.
-leg N1 $FIX 39 normal - $H
+leg N1 $FIX 42 normal - $H
 print "R3F WINDOW END $(date '+%F %T')" >> $P
