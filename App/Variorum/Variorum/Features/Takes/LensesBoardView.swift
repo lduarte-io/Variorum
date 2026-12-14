@@ -97,7 +97,8 @@ struct LensesBoardView: View {
     }
 
     @State private var lensRenamePrompt: LensRenamePrompt?
-    /// 13b 4C (S4-2d): the block drag-reorder's drop indicator.
+    /// The block drag-reorder's targeted row (S4-2d); its line lights only
+    /// where the drop moves the block (`reorderDropLights`).
     @State private var dropTargetBlockID: String?
     @State private var dropAtEnd = false
 
@@ -626,7 +627,7 @@ struct LensesBoardView: View {
         }
     }
 
-    // MARK: - Block drag-reorder (13b 4C, S4-2d — one post, one order)
+    // MARK: - Block drag-reorder (S4-2d — one post, one order)
 
     /// The ⠿ handle: dragging a block reorders THE POST — every column
     /// moves together by construction (all columns render the one slot
@@ -667,7 +668,8 @@ struct LensesBoardView: View {
         }
     }
 
-    /// Drag past the last block to land it at the end.
+    /// Drag past the last block to land it at the end; its line lights only
+    /// where that moves the block (never for the block already last).
     private var endDropZone: some View {
         VStack(spacing: 2) {
             if dropAtEnd, model.structure.reorderDropLights(before: nil) {

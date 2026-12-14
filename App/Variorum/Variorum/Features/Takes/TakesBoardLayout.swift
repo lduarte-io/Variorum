@@ -409,7 +409,7 @@ final class TakesBoardLayout {
         guard kept.count != expandedBlocks.count else { return }
         // A collapsed fan holds one take, so no follow-the-scroll bloom (R25:
         // fanned AND on screen) keeps its strip mounted — its pages go even
-        // while its row is visible (the VX-770 ladder, round 1 F2).
+        // while its row is visible.
         forgetPages(ofClosed: expandedBlocks.subtracting(kept), evenWhileOnScreen: true)
         expandedBlocks = kept
         expansionChanged()
