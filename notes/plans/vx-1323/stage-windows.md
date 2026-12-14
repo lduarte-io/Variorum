@@ -30,3 +30,29 @@ Every hosted window and walk of this run, entered by the orchestrator the turn i
 - The revert product was deleted once read.
 
 Still owed for batch 3: the walk on the Debug app, and the phone window with its own red-on-old leg.
+
+## Window 3 — batch 3's walk on the Debug app, first half (2026-12-14, claim `vx-1323` 02:59:49 → released 03:16:49 for a seam dec11 asked for)
+
+The Debug app from `DerivedData/vx1323-b3-mac/Build/Products/Debug/Variorum.app` on the dev store, signed out, Resume Sync never pressed, no Castle or credential act. Voice as found and as left: Study, dark. **No picture was taken of anything:** `words-guard` withheld every capture ("withheld (the pid stopped answering mid-scan — AXError -25200)"), so every face below was read from accessibility (each control's and text's own value), never seen as an image. How the confirm's paragraphs look in the alert is therefore not judged; its text box measured 218 by 290 points, a tall narrow column.
+
+**The world, made by the walk under its own prefix** (the dev store's Home wing already holds other walks' "walk" and "garden", so the script's names carry `vx1323-`): tags `vx1323-walk` with the sub-tag `fast`, `vx1323-garden`, `vx1323-idle`, `vx1323-idle2`, `vx1323-monday`; one note born in a gathering, wearing `vx1323-walk`; the gathering "vx1323-walks" (walk); "vx1323-walk book" (walk), bound into a book from its row's Bind into a Book… (the Bookcase's count went from 13 to 14 books, 1 to 2 living); the gathering "vx1323-outdoors" (garden OR walk) with three one-tag lanes, in order garden, walk, monday; the book "vx1323-notebook" with "Notes written here are tagged:" garden and walk. **Changed from the script:** every lane is a one-tag lane with no name of its own (no lane named "gardens", no "either" lane on walk OR garden), and the monday lane of step 13 was added at once.
+
+| Step | What was done | What the app said or showed (read from accessibility) | Verdict |
+|---|---|---|---|
+| 6 | Settings ▸ Tags, the walk row's trash button | "Delete Tag?" and, as one text: "Deleting “vx1323-walk” also deletes its 1 sub-tag — every note wearing any of them loses those tags." / blank / "It also removes the lane “vx1323-walk” from “vx1323-outdoors”." / "The gathering “vx1323-walks” goes to the Trash for 30 days." / "Notes written in “vx1323-notebook” will no longer be tagged with them." / "The book “vx1323-walk book” keeps its notes and stops collecting new ones." / blank / "One Undo Delete Tag puts all of it back while the app stays open." | as designed (design section 11, rows 4 to 9), word for word |
+| 7 | Cancel | the tag and its sub-tag still listed; all four readings on the Bookcase; no line under the buttons | nothing changed |
+| 8 | the trash button again, Delete | the pane's line: "Deleted “vx1323-walk”, its 1 sub-tag and a lane. The gathering “vx1323-walks” is in the Trash. New notes in “vx1323-notebook” are no longer tagged with them. ⌥⌘Z puts it all back." The tag and its sub-tag left the list | as designed (row 16) |
+| 9a | "vx1323-outdoors" ▸ Gathering Settings | "Gathers from: #vx1323-garden or (deleted tag)" (the rule is not edited); the lanes are garden and monday, in that order | the dead lane went, the others kept their order |
+| 9b | Library ▸ Trash | "vx1323-walks", "30 days left", "Put back" with the hover "The gathering comes back with its rule" | in the Trash |
+| 9c | "vx1323-notebook" ▸ Edit Rule… | "Notes written here are tagged:" #vx1323-garden alone | the entry went |
+| 9d | "vx1323-walk book" ▸ Book Settings | "Gathers from: (deleted tag)", "New matches: join quietly at the end" | the rule is still there, unedited (its words are batch 4's) |
+| 10 | Edit ▸ Undo Delete Tag (the menu named it so) | the Edit menu then offered "Redo Delete Tag"; the pane's line gone; the tag and its sub-tag back in the list; "vx1323-walks" out of the Trash and on the Bookcase; "vx1323-outdoors" reads "#vx1323-garden or #vx1323-walk" with its three lanes in the order garden, walk, monday; the notebook tags garden and walk; "vx1323-walk book" reads #vx1323-walk again | one undo put all of it back |
+| 11 | the second door: the walk row's context menu ▸ Delete Tag… | the same confirm, byte for byte (compared with step 6's text); Delete: the same line, byte for byte; the same changes on the Bookcase; Undo Delete Tag: everything back | both doors are one confirm |
+
+**Also seen, for batch 4's sweep table:** after the delete, the Bookcase row of "vx1323-outdoors" lists only "#vx1323-garden" and the row of "vx1323-walk book" lists no tag at all: the row's tag summary leaves a deleted tag out without a word.
+
+**Not looked at:** the note count on the bound book's page after the delete (the confirm's "keeps its notes"); the pane's line and the confirm as pictures.
+
+**One slip:** a right-click meant for the tag's row landed on a Bookcase row, because the main window stood in front of Settings; its menu was closed with Esc and nothing in it was pressed.
+
+Owed after the seam: step 12 (a tag nothing names), Terminal voice (steps 6, 8, 10) and batch 1's sweep (step 13).
