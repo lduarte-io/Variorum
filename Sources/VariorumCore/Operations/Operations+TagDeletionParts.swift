@@ -111,9 +111,10 @@ extension Operations {
         }
 
         // Tagging lists. A column write that keeps every other stored id
-        // exactly as stored — never `writeReadingOutflow`, which refuses a
-        // list holding any id that is not a live tag of the book's wing, so a
-        // list already holding another leftover could not lose this one.
+        // exactly as stored — never `writeReadingOutflow`, which re-checks
+        // every id it keeps (a stored live tag of another wing refuses there)
+        // and takes books only, where this part removes the one entry from
+        // any reading and writes nothing else.
         let confirmedEntries = Set(confirmed.taggingListEntries.map { EntryKey($0) })
         for (readingID, entries) in Self.grouped(fresh.taggingListEntries, by: \.reading.id) {
             let taking = entries.filter { confirmedEntries.contains(EntryKey($0)) }

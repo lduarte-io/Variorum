@@ -383,8 +383,9 @@ extension Operations {
 
     /// **"Also tag the N current members now"** (the sitting record §4,
     /// ruled; also its bulk door, "apply a tag to every member"): applies
-    /// `tagID` — nil means EVERY tag of the book's OUTFLOW (13i-c,
-    /// PROVISIONAL P-13ic-11) — to every live MEMBER not already wearing it,
+    /// `tagID` — nil means every LIVE tag of the book's OUTFLOW, a kept
+    /// deleted entry skipped (13i-c, PROVISIONAL P-13ic-11; P-1323-D3) — to
+    /// every live MEMBER not already wearing it,
     /// in ONE transaction (one receipt at the door), each application
     /// through the one road (so each fires intake on other books). Arrivals
     /// are not members and are not tagged. Returns how many NOTES newly wear
@@ -399,9 +400,12 @@ extension Operations {
             }
             // The outflow's ids that still resolve live: a deleted entry the
             // list keeps tags nothing, as `applyAutoTag` skips it (P-1323-D3).
-            let outflow = tagID == nil
-                ? reading.autoTagIDs.filter { (try? Queries.resolveTag(db, id: $0).liveRootID) != nil }
-                : []
+            var outflow: [String] = []
+            if tagID == nil {
+                for id in reading.autoTagIDs where try Queries.resolveTag(db, id: id).liveRootID != nil {
+                    outflow.append(id)
+                }
+            }
             let tagIDs = try Queries.tagIDsReadThroughFolds(db, tagID.map { [$0] } ?? outflow)
             guard !tagIDs.isEmpty else {
                 throw OperationError.readingHasNoAutoTag(id: readingID)
