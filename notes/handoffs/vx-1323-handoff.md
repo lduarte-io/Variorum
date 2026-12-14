@@ -5,14 +5,15 @@
 ## Your checklist
 
 1. **The merge order needs your word on VX-1232.** This branch was built on VX-1232's frozen branch (the coordinator's proposal, so that the last batch did not wait all night), so it carries VX-1232's commits and can only merge after it. The order the coordinator holds: the test host's crash fix (VX-1363), then VX-1232, then this run. When VX-1232 has merged, this run takes main in, runs its gate and merges; nothing more is needed from you for that.
-2. **Seventeen calls are held for you**, each built the most defensible way and each cheap to turn. They are the plan's section 9, in order. The ones that change what the app does, not only what it says:
+2. **Eighteen calls are held for you**, each built the most defensible way and each cheap to turn. They are the plan's section 9, in order. The ones that change what the app does, not only what it says:
    - **An archived gathering whose rule can never match again goes to the Trash like a live one** (P-1323-D1), and **a lane or gathering that was already dead goes too when it names the tag you delete** (P-1323-D2).
    - **Two of your picks meet on one case** (P-1323-B2-3): a book that stops collecting and also tags its new notes with the deleted tag. R-1186-1 says the tag leaves the book's tagging list; your pick for R-1186-4 says "Nothing on the book is edited". Built: the list entry goes on every book alike, the rule is never touched, and Undo returns both.
    - **The rule editor's Save keeps a deleted tagging-list entry until you remove it yourself** (P-1323-D3); before, any Save dropped it silently. The walk confirmed it on the real app.
    - **A rule made only of exclusions ("not walk") is no longer said to keep collecting** (P-1323-D7).
    - **A stored group-by that no page is drawing still keeps its tag off Delete Unused Tags** (P-1323-L1-1); and where one is drawn, a delete clears it without the confirm saying so (VX-1370).
-   - **VX-1335's remainder was built here** at the coordinator's routing, without your word (item 12): three small fold fixes in the lines this run rewrote, each with its own pin and commit.
-   - **The order of the review changed** (item 13): three rounds ran, the first before the last batch was built.
+   - **An open book's or gathering's page now leaves for the Bookcase when its book is deleted, by any road** (P-1323-L3-1, item 18): your own doors, a tag delete in Settings with the page open behind it, an AI client's delete, a deletion that arrives by sync. It never takes your focus. The alternative: the page stays and says its book is in the Trash, with Put back.
+   - **Two things were built here at the coordinator's routing, without your word:** VX-1335's remainder (item 12: three small fold fixes in the lines this run rewrote) and VX-1375 (the archived gathering's sentence on the Outline, which could be cut off; another effort's line, fixed here because that effort's code is frozen at its gate). Each has its own pin and commit.
+   - **The order of the review changed** (item 13): four rounds ran, the first before the last batch was built.
 3. **Every sentence the app now says is provisional** and listed with its place in `notes/plans/vx-1323/design.md`, section 11 (36 rows): the sweep's (1–3), the delete's confirm on the Mac and the phone and the line after it (4–16), what an AI client is told (17–23), what a leftover says and the corrected bind, spawn and collect sentences (24–36).
 4. **To try with your own hands:** the run's comment on VX-1286. The dev store's Home wing holds the walks' own content, all named `vx1323-…`, with a tag deleted the old way on purpose, so every leftover is there to look at in the Debug app.
 5. **Tickets filed:** at the end of this file.
@@ -29,14 +30,16 @@ A deleted tag takes what can never match again with it, and what is left says so
 
 ## What the review and the walks found
 
-- **Review:** round 1 and round 2 found no blocker and no major (four and three minor); every finding has a written disposition in the plan's "THE LADDER". Round 3, narrow, reads the last fixes: PENDING.
-- **The walks** (the Debug app on the dev store): batch 3's walk passed. Batch 4's walk found two real faults that no test could see, both fixed: the Outline cut the dead gathering's sentence off after sixteen characters, and Delete Gathering… from the page's own door left the page open as an empty shell.
+- **Review:** round 1 and round 2 found no blocker and no major (four and three minor). Round 3, a narrow round the coordinator asked for over the walk's fixes, found one major: the fix for the empty shell covered one door, and the fault was any road that deletes an open book, this run's own tag delete among them. It is fixed by state, not by door. Round 4 reads that fix, the comment pass and the rest: PENDING. Every finding has a written disposition in the plan's "THE LADDER".
+- **The walks** (the Debug app on the dev store): batch 3's walk passed. Batch 4's walk found two real faults that no test could see: the Outline cut the dead gathering's sentence off after sixteen characters, and Delete Gathering… from the page's own door left the page open as an empty shell. A re-walk after the fixes, with pictures, saw both sentences (the dead gathering's and the archived gathering's) whole in both voices, and three different roads that delete an open gathering each send the window to the Bookcase.
+- **The pins that measure the Outline's sentence were red once after they were written:** their own measuring device lost its record. The fault was shown with a probe and then mended (in test-only code); the re-run is PENDING.
 - **One stale pin pair:** the first hosted Mac run after batch 4 was red on two tests that look for an exact line of code the batch had changed on purpose; both were moved without loosening them and proved by mutation.
 
 ## Evidence, in the runs' own lines
 
 - Core, whole package, at the last fixes' code: "━ Test run with 4807 tests in 674 suites passed after 128.236 seconds with 15 known issues." The fifteen are the standing set (VX-1334's eight, the Castle pair's five, VX-1187's two).
-- Hosted Mac, the batch's types on the rebuilt product: "✔ Test run with 296 tests in 29 suites passed after 63.698 seconds." (before the last fixes; the run after them is PENDING).
+- Hosted Mac, the batch's types: "✔ Test run with 296 tests in 29 suites passed after 63.698 seconds." before the last fixes; after them "✘ Test run with 319 tests in 34 suites failed after 118.951 seconds with 4 issues.", the four being the sentence pins whose measuring device was at fault; the run after its mend is PENDING.
+- Phone, the types that exercise the last fixes: "✔ Test run with 40 tests in 11 suites passed after 11.282 seconds." and "✔ Test run with 14 tests in 2 suites passed after 0.400 seconds."
 - Phone, 78 types: "━ Test run with 420 tests in 78 suites passed after 465.904 seconds with 6 known issues." (the phone suites' own standing six). After that line printed, the test runner sat for ten minutes without exiting and was stopped by its own process id: that leg has its result line and suite count, and no final "TEST EXECUTE" line.
 - Every pin was seen red on the old behaviour, by revert or by mutation; each line is in `stage-windows.md`.
 - The gate (the whole Mac, the whole phone, the core): PENDING, at the merge moment.
@@ -61,7 +64,7 @@ The contract lines are changed in place (`e42197b38`): OperationContracts (`dele
 
 ## Owed at the merge moment (the merging session, on latest main)
 
-Main merged in after VX-1232; the dated entry in `notes/AppSpecRecord.md`; the QUESTIONS bundle (the seventeen held items); the master plan's row retired and its closeout paragraph; the `notes/MobileSoul.md` row; the gate through the coordinator; the PR "VX-1323: …" as a merge commit; the in-flight row retired, the worktree and branch removed; the plan's banner flipped CLOSED; VX-1335 closed with the run.
+Main merged in after VX-1232; the dated entry in `notes/AppSpecRecord.md`; the QUESTIONS bundle (the eighteen held items); the master plan's row retired and its closeout paragraph; the `notes/MobileSoul.md` row; the gate through the coordinator; the PR "VX-1323: …" as a merge commit; the in-flight row retired, the worktree and branch removed; the plan's banner flipped CLOSED; VX-1335 closed with the run.
 
 ## Tickets filed
 
@@ -70,6 +73,7 @@ Main merged in after VX-1232; the dated entry in `notes/AppSpecRecord.md`; the Q
 - [ ] VX-1369 (Low, Improvement, Backlog): over the AI door, a book's tagging list leaves a deleted tag's entry out, and a client that sends the list back drops it.
 - [ ] VX-1370 (Low, Improvement, Backlog): deleting a tag clears a stored group-by, and the confirm says nothing about it.
 - [ ] VX-1371 (Low, Bug, Backlog): Book Settings reads a book's rule names once: a tag deleted while the sheet is open shows only when it reopens.
-- [ ] VX-1372 (Low, Bug, Backlog): a book deleted from its Starred row while open, or open in a second window, leaves its page as an empty shell.
-- [ ] VX-1373 (Low, Debt, Backlog): two lane helpers in the book structure model have no caller.
+- [ ] VX-1372 (Low, Bug, Backlog): a book deleted from its Starred row while open, or open in a second window, leaves its page as an empty shell. Answered by round 3's fix (the page leaves by any road); it closes with the merge.
+- [ ] VX-1373 (Low, Debt, Backlog): lane helpers and tag reads left without a caller after the build.
 - [ ] VX-1374 (Low, Debt, Backlog, under VX-1300): a comment in the migrations file still says a deleted tag's term displays "(deleted tag)".
+- [ ] VX-1375 (Low, Bug, In Progress): on a gathering's Outline, the archived gathering's sentence is cut off after a few words. Fixed on this branch; it closes with the merge.
