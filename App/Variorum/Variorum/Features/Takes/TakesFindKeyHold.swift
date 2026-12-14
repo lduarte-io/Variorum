@@ -250,6 +250,8 @@ final class TakesFindKeyHold {
     /// The pasteboard's words, read when a ⌘V is kept — what it lands off the
     /// field.
     var pasteboardText: () -> String? = { NSPasteboard.general.string(forType: .string) }
+    /// Whether the find bar is up — the bound's re-check reads it.
+    var barIsPresented: () -> Bool = { false }
 
     /// Seams a pin reads: keys kept, handed to the field, landed in the query.
     private(set) var keysKept = 0
@@ -267,6 +269,10 @@ final class TakesFindKeyHold {
     private var kept: [(event: NSEvent, pasted: String?)] = []
     private var expiry: Task<Void, Never>?
     private var handOverQueued = false
+    /// Who held the window's keyboard when the hold armed: while it still
+    /// does, the bar's request for its field has not been carried out.
+    private weak var responderAtArm: NSResponder?
+    private var heldOnPastTheBound = false
 
     var isHolding: Bool { monitor != nil }
 
@@ -292,7 +298,13 @@ final class TakesFindKeyHold {
             Self.monitorsInstalled += 1
             #endif
             watch(window)
+            responderAtArm = window.firstResponder
+            heldOnPastTheBound = false
         }
+        startTheBound()
+    }
+
+    private func startTheBound() {
         expiry?.cancel()
         expiry = Task { @MainActor [weak self] in
             try? await Task.sleep(for: Self.bound)
@@ -384,11 +396,36 @@ final class TakesFindKeyHold {
         return editor.isFieldEditor
     }
 
+    /// The bound ran out. If the main thread stalled past it before the
+    /// update that puts the bar on the board — the bar up, no click (a click
+    /// ends the hold), its field's request not yet carried out — landing the
+    /// keys in the query now would put them in the field as the bar appears,
+    /// and the field selects its words as it takes the keyboard: her next
+    /// key would replace them. So the hold holds on once more: the update
+    /// that carries the request out lets the field's report hand the keys
+    /// over as on every road, and the re-check comes one bound later — the
+    /// same road's length again — landing them in the query if the field has
+    /// still not taken the keyboard. A stall past that too lands them, and
+    /// the field's late focus selects them (P-1170-6).
     private func boundRanOut() {
         guard isHolding else { return }
         boundsRanOut += 1
+        if !heldOnPastTheBound, theFieldsRequestIsStillOutstanding() {
+            heldOnPastTheBound = true
+            startTheBound()
+            return
+        }
         handToTheField()
         end()
+    }
+
+    /// The bar is up, the field does not hold the keyboard, and the keyboard
+    /// is still where it was at ⌘F — no update has carried the bar's request
+    /// for its field out.
+    private func theFieldsRequestIsStillOutstanding() -> Bool {
+        guard barIsPresented(), !fieldHoldsKeyboard(), let window, let atArm = responderAtArm
+        else { return false }
+        return window.firstResponder === atArm
     }
 
     private func watch(_ window: NSWindow) {

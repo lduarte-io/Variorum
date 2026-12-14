@@ -65,6 +65,7 @@ final class TakesFindController {
         chosenOnly = memory.chosenOnly
         keyHold.fieldHoldsKeyboard = { [weak self] in self?.fieldHoldsKeyboard ?? false }
         keyHold.landInQuery = { [weak self] keys in self?.keptKeysLanded(keys) }
+        keyHold.barIsPresented = { [weak self] in self?.isPresented ?? false }
     }
 
     // MARK: - State (observed: the bar and the panes render from it)
