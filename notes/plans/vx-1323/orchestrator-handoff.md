@@ -1,5 +1,7 @@
 # VX-1323 — the orchestrator's handoff (a cutover inside the open run)
 
+**THE RUN IS CLOSED (2026-12-14, PR #84, merge `d22abbc6e`). This file is the night's working record of a cutover and hands nothing on. Read `notes/plans/vx-1323-execution-plan.md`, FOR A LATER READER, in its place.**
+
 **Written 2026-12-14 at about 02:30 by the first orchestrator; its queue and state brought current at 06:40.** The run is OPEN. This file hands the ROLE to whoever orchestrates next: the same session after a compaction, or a fresh one. The plan file stays the one record. Everything stated here as state is to be VERIFIED from the repo, never trusted: `git -C ~/dev/variorum-vx-1323 log --oneline -15`, `git status -sb`, the plan's section 7, and the run-state memory (`vx-1323-run-state.md`, which also holds the live agent's handle and the phone simulator's id, neither of which belongs in the repo).
 
 ## The paste-ready kickoff (for her, into the `vx-1323` window)
