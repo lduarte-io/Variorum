@@ -716,7 +716,9 @@ Both revert products and the throwaway worktree are deleted once read (`git work
 | MobilePhoneTypeSourceTests, VX889GatheringMintWingTests, ChapterAssemblyExportTests | ShelfView; AppSettingsView, TagsViewModel; BookStructureModel | 0 | name the file, assert no literal of it — hold |
 | MCPTagDeletionHersAloneTests | the door sources, Operations+Tag (core) | 7 | holds (green in the core run) |
 
-No phone pin moved, so the phone product is not rebuilt. The sweep cannot see an assertion built from a computed string or a regex; none of the files above holds one over a changed file's lines that this batch touched (read by eye for the five largest).
+No phone pin moved, so the phone product is not rebuilt. The sweep cannot see an assertion built from a computed string or a regex; the seven largest (EmptyLaneDropTests, BookMastheadModeRowTests, MobileLookSourceTests, MCPPaneTabsTests, MobileBookFixesTests, VX1134TagNameInkTests, ArrivalsDoorPlacementTests) were grepped for `Regex`, `#/`, `firstMatch`, `wholeMatch`, `.matches(`: none.
+
+*The builds (step c), QUIET checked before each:* the Mac product rebuilt into `DerivedData/vx1323-b4-mac` at `bc7ccc22d` (05:30–05:31): "** TEST BUILD SUCCEEDED **". The mutation product (worktree `~/dev/variorum-vx1323-b4-pins` at `bc7ccc22d` with M-PIN-1 and M-PIN-2, `git diff` there shows exactly those two hunks) into `DerivedData/vx1323-b4-mac-pins` (05:31–05:35): "** TEST BUILD SUCCEEDED **". The phone product is not rebuilt (no phone pin moved). OWED to the orchestrator: leg M1 again on `vx1323-b4-mac`, and `typeset -a pins=(BookCopyFamilyTests LaneEditFacesTests)` on `vx1323-b4-mac-pins` (the two pins red, every other test of the two types green); then `git worktree remove ~/dev/variorum-vx1323-b4-pins` and the product deleted.
 
 **THE WALK SCRIPT (piece 8; the orchestrator's, under a claim; read every face from accessibility where a capture is refused).**
 
