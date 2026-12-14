@@ -1,0 +1,33 @@
+#!/bin/zsh
+# usage: u4-window.zsh normal|active — runs the window's legs in order through u4-leg.zsh, one at a time;
+# progress lines to <window>/PROGRESS
+S=${0:A:h}
+T=$HOME/dev/variorum-vx-1170
+DD=$T/App/Variorum/DerivedData
+PRE=$DD/vx1170-u4-pre; FIX=$DD/vx1170-u4-fix; FIXC=$DD/vx1170-u4-fixclean
+W=$DD/vx1170-u4-window; mkdir -p $W
+leg() { print "$(date '+%T') START $1" >> $W/PROGRESS; zsh $S/u4-leg.zsh "$@"; print "$(date '+%T') END $1 $(cat $W/$1.done 2>/dev/null) | $(grep -a '^run line:' $W/$1.meta | cut -c11-200)" >> $W/PROGRESS }
+P8=(PaneSurfaceTests PanePublishDoorTests PaneUndoLifecycleTests PaneRebindTests CanvasSwitcherRebindTests PaneGoLiveAdoptionTests TakePaneMeasureTests PaneRenderRestoreClipTests PaneFindFaceTests)
+B43=(TakeCardDoorTests TakeChoiceBadgeTests TakeDoorFlushFirstTests TakeLabelLineTests TakePaneDurabilityTests TakePaneMeasureTests TakeToBlockDoorTests CopyAllTakesDoorTests TakesArticleRenderTests TakesArticleScrollTests TakesArticleWatchTests TakesBarTakeCountTests TakesPanelBlockLabelTests TakeMovedReceiptWordingTests TakesProseFaceTests TakesBoardSoakTests TakesBoardTests QuitFinalizeSurfacesTests TakesBufferConvergenceTests TakesPresentationTests LensesReorderTests TakesCalloutOneLawTests TakesCardHeightTests TakesChooseRingTests TakesDivideTests TakesEmptyBlockFaceTests TakesEmptyStateTests TakesEntryBandTests TakesExpansionMemoryTests TakesExpansionRemountTests TakesSeededEntryLandingTests TakesLateRemeasureReaimTests TakesSlotSplitExpandAllTests TakesExpansionCostTests TakesFindBoardTests CompareAnchorWholeTests CompareCompositionTests CompareLensesAlignmentTests CompareOnePlacementTests CompareOutlineMintColumnTests CompareToggleIdentityTests CompareVersionsTests CompareViewModelTests)
+S7='ZZVX788NaturalProbe/s7MarginGridLandingShape()'
+if [[ $1 == normal ]]; then
+  print "$(date '+%T') WINDOW normal begins (types: PANE ${#P8}, BOARD ${#B43})" >> $W/PROGRESS
+  leg R0 $PRE 12 normal TEST_RUNNER_VARIORUM_TAKES_FIND_RACE_REPS=5 TakesFindBoardTests
+  leg N1 $PRE 5 normal TEST_RUNNER_VX788N_PROBE=1 ZZVX788NaturalProbe
+  leg N2 $FIX 5 normal TEST_RUNNER_VX788N_PROBE=1 ZZVX788NaturalProbe
+  for i in 1 2 3 4 5; do leg S7P$i $PRE 1 normal TEST_RUNNER_VX788N_PROBE=1 $S7; done
+  for i in 1 2 3 4 5; do leg S7F$i $FIX 1 normal TEST_RUNNER_VX788N_PROBE=1 $S7; done
+  leg SRED $PRE 4 normal - PaneFirstWidthTests
+  leg SGREEN $FIXC 4 normal - PaneFirstWidthTests
+  leg CARDPRE $PRE 17 normal - TakesCardHeightTests
+  leg CARDFIX $FIXC 17 normal - TakesCardHeightTests
+  for i in 1 2 3; do leg LAND$i $FIXC 2 normal - TakesSeededEntryLandingTests; done
+  leg FINDN $FIXC 12 normal TEST_RUNNER_VARIORUM_TAKES_FIND_RACE_REPS=5 TakesFindBoardTests
+  leg PANE $FIXC 60 normal - $P8
+  leg BOARD $FIXC 285 normal - $B43
+  print "$(date '+%T') WINDOW normal ends" >> $W/PROGRESS
+else
+  print "$(date '+%T') WINDOW active begins" >> $W/PROGRESS
+  for i in 1 2 3; do leg AHOST$i $FIXC 12 active TEST_RUNNER_VARIORUM_TAKES_FIND_RACE_REPS=5 TakesFindBoardTests; done
+  print "$(date '+%T') WINDOW active ends" >> $W/PROGRESS
+fi

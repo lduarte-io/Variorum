@@ -111,7 +111,7 @@ The brief is `notes/plans/vx-1170-takes-compare-follow-ups.md`, UNIT 4 BRIEF (pi
 
 ## THE PREVIEW, READ (legs 2–3 only; claim `vx-1170` 17:52:00 → released 17:53:59 on 2026-12-13, the coordinator's GO at 17:51; the normal host, inactive app; QUIET — nothing building, the coordinator's pre-checks clean)
 
-A PREVIEW: N1 and N2 run again inside the main window, whose plan stays whole. Runner `probes/u4-leg.zsh.txt`; the window folder `DerivedData/vx1170-u4-window/`; both logs kept (they carry probe lines) as `~/dev/variorum/App/Variorum/DerivedData/vx1170-evidence/u4-N1.log` and `u4-N2.log`. Zero instances by path at every start and end, zero `Variorum-*.ips`, no Problem Reporter, no restart, porcelain empty at the release.
+A PREVIEW: N1 and N2 run again inside the main window, whose plan stays whole. Runner `probes/u4-leg.zsh.txt`; the window folder `DerivedData/vx1170-u4-window/`; both logs kept (they carry probe lines) as `~/dev/variorum/App/Variorum/DerivedData/vx1170-evidence/u4-preview-N1.log` and `u4-preview-N2.log` (renamed so the main window's N1/N2 do not overwrite them; the window folder's preview files moved to `vx1170-u4-window/preview/`). Zero instances by path at every start and end, zero `Variorum-*.ips`, no Problem Reporter, no restart, porcelain empty at the release.
 
 | Leg | Start → end (1-min load) | The run's own line | Executed / expected | View-update warnings |
 |---|---|---|---|---|
@@ -170,3 +170,5 @@ The probe becomes v2 (`probes/ZZVX788NaturalCycleProbeTests.v2.swift.txt`, sha25
 - **PRE v2** — `vx1170-u4-pre`: the guard's diff reverse-applied at 19:07:58 (`git apply -R probes/u4-guard-revert.diff.txt`; `git diff f9bb1b04b -- App Sources` EMPTY before the build); incremental 19:08:01 → 19:11:19 (`PaneSurface.swift` recompiled; another effort's `build-for-testing` ran beside it, load 11 → 35), TEST BUILD SUCCEEDED; v2's census string present. **Restored at 19:11:29** with `git restore --staged --worktree App/Variorum/Variorum/Surface/PaneSurface.swift`: `git diff` EMPTY, `git diff HEAD -- App Sources` EMPTY, the guard line present.
 - v2 deleted from the scratchpad (the scratchpad folder gone); porcelain clean. **FIXC untouched** (no probe; its 17:19 build stands).
 - Noted at the orchestrator's word: Wings' PR #79 is merging to main; it shares no code file with this branch, and main is not taken in before this window.
+
+**The window's driver (prepared while holding for the GO):** `probes/u4-window.zsh.txt` runs the legs through `u4-leg.zsh` one at a time, in the plan's order with 3b/3c after N2 — `normal` (R0, N1, N2, S7P1–5, S7F1–5, SRED, SGREEN, CARDPRE, CARDFIX, LAND1–3, FINDN, PANE, BOARD) and, separately and last, `active` (AHOST1–3) — writing one START and one END line per leg (its done codes and the run's own line) to `vx1170-u4-window/PROGRESS`. Started in its own session; polled in short calls; any leg's result is read from its own meta and log.
