@@ -1,5 +1,20 @@
 # VX-1232 BATCH 5 — the small ones (VX-1271 · VX-1269 · VX-1272 · VX-1273 · VX-1185 · VX-1196 · VX-1231)
 
+## THE WALK ROWS, READ (2026-12-14 ~02:40, the orchestrator, from `…/vx1232-b5-screens/`; driven 19:06–19:19 by the piece-2b driver — its report `notes/plans/vx-1232/batch-4-look-c.md`)
+
+| Row | The stills show | Verdict |
+|---|---|---|
+| K1 a/b/c + K1t a/c | The lane menu (Rename Lane… · Edit Rule… · Move Up · Move Down · Remove Lane) opens on the TITLE line only (K1c, K1t-c); the empty lane's room (K1a, K1t-a) and the band above a heading (K1b) show NO menu — both voices. | **VX-1271 confirmed live.** |
+| K1L | The List's lane heading row carries the menu; a gap does not. | Confirmed. |
+| K2 + K2t | The dial face reads "Created ↑ ▾" (Terminal: "created ↑ ▾"); the open menu lists Entry date ↑/↓ · Created ↑/↓ · Last touched ↓ · Major revision ↓ — no "as collected" row; the receipts read 'Saved the order for "this week" — created ↓.' and '— created ↑.' | **VX-1269 confirmed live.** The stored value moved manual → created ↑ (same assembly on a gathering; invisible on the dial; no restore write taken — the orchestrator's call in the driver's report). |
+| K3 / K3g vs K3o | The first heading sits visibly tighter under the controls on the fixed build (book and gathering alike); the old build's first heading sits a band lower. The exact measure is hosted: F1's GAP 32.0 pt in all four voice/kind cases, the old 60 pt. | **VX-1273 confirmed live.** |
+| K6 vs K6o | Fixed: "This book has no notes yet." draws in the controls' foot band and the first mint leaves walk chapter's heading where it stood. Old: the line sits in the flow and walk chapter's heading shifts UP when the mint removes it. | **VX-1272 confirmed live** (the foot-band line is out of flow; A-1232-17). |
+| K6g (the flash, a fresh laned gathering) | Ten frames across the press (3.1–4.1 s): the new note's card arrives in lane one while lane two's heading and the foot door stay drawn in every frame — nothing below blanks. | The batch-1 fix holds on a fresh gathering (the hosted guard runs at 15 presses). |
+| K4 / K4t / K4o | NOT captured — `words-guard` withheld with Settings open (AXError -25200 mid-scan; the sighting is on VX-1333 for vx-1324). The fix's hosted pin is green (`SettingsAccentInkTests`). | The live check goes to VX-1286 (her hands: Settings ▸ appearance — the palette ring in the voice's accent). |
+| K5 | Not drivable (the checklist). | — |
+
+With these, batch 5's walk evidence is in: every drivable row confirms its fix live, and the batch CLOSES (the K4 live check riding VX-1286).
+
 *The implementer's record (A-1232-8). The brief is `notes/plans/vx-1232-execution-plan.md`, "BATCH 5 BRIEF". Nothing in this record is canon; what canon or another file should say is under FOR THE ORCHESTRATOR.*
 
 **READY AGAIN (16:18) after the window's F2 and the VX-1196 revision:** the FIXED tree rebuilt at the code of `48376a71a` (`bft-fixed-9`), the OLD tree unchanged (`bft-old-1`); the RERUN legs (R-F1, R-F2) at the record's end. **READY (15:36):** both trees built at the code of `38fd971d8` (FIXED `bft-fixed-8`, OLD `bft-old-1`), the binary checks passed, the WINDOW PLAN and the walk checklist written. What remains is the window (the orchestrator's) and the walk.
