@@ -1,6 +1,6 @@
 # VX-1324 UNIT 9 — the branch of what ran green: the parked units' code taken back out, the rest compiled and run again (A-1324-38)
 
-**NOT DONE (first line, kept current):** pieces 1 (the classification), 2 (the removal, its three checks shown), 4 (the headless pins, every line as recorded) and 6 (the comment pass: one comment corrected) are DONE; the build line (piece 3) and the WINDOW PLAN (piece 5) are WRITTEN. NOT done yet: piece 3's build itself (waits for the QUIET to lift and the orchestrator's word — nothing has been compiled), piece 5's legs (after the build: READY, then a GO). The roster's re-listing, the ladder and the gate are the orchestrator's (A-1324-38).
+**NOT DONE (first line, kept current):** pieces 1 (the classification), 2 (the removal, its three checks shown), 4 (the headless pins, every line as recorded) and 6 (the comment pass: one comment corrected) are DONE; piece 3, the build, SUCCEEDED (05:05:19 → 05:10:30, `6ecc23479`, nothing changed to compile). NOT done yet: piece 5's legs — READY sent, waiting for the GO. The roster's re-listing, the ladder and the gate are the orchestrator's (A-1324-38).
 
 The brief is `notes/plans/vx-1324-test-harness-part-three.md`, UNIT 9 BRIEF; A-1324-36 and A-1324-38 govern it; her words, the BINDING PRINCIPLES, the review foci and the ENVIRONMENT TRAPS bind, read with this worktree's path (`~/dev/variorum-vx-1324-green`, branch `vx-1324-what-ran-green`). Evidence classes on every claim: **MEASURED** (a named run or command's output) · **TRACED** (code or history read by me) · **READING** (not yet shown) · **PENDING** (a window or a build owes it).
 
@@ -13,9 +13,9 @@ The brief is `notes/plans/vx-1324-test-harness-part-three.md`, UNIT 9 BRIEF; A-1
 | 0 | Required reading, myself: CLAUDE.md and its canon; `notes/SessionResiliencyProtocol.md`; the plan whole; unit 3's record whole; unit 6's record whole; session 5a's record whole; session 5b's record — PIECE 1, ROW A AS BUILT, ROW B AS BUILT and what follows them; unit 4's AS BUILT, FOR THE ORCHESTRATOR and FENCE; unit 2's PIECE 3; unit 2b's PIECE 2 and 3; unit 1b's C1 and C2 | DONE |
 | 1 | The classification, on paper first | DONE (this commit) — PIECE 1 below: 89 files, **61 KEEP, 28 PARK, 0 MIXED** |
 | 2 | The one removal commit, and its three checks | DONE (this commit) — PIECE 2 below: 22 files back to main's text, 6 removed; the three checks shown |
-| 3 | Compile: one Mac `build-for-testing` from scratch | PLANNED — the build line is PIECE 3 below; NOT RUN (a QUIET; the orchestrator's word starts it) |
+| 3 | Compile: one Mac `build-for-testing` from scratch | DONE — `** TEST BUILD SUCCEEDED **` at `6ecc23479`, 05:05:19 → 05:10:30; 0 errors; no warning on a line this run changed (PIECE 3, THE BUILD, READ) |
 | 4 | The headless pins, re-run | DONE (this commit) — 35 of 35 and 17 of 17; 21 of 21 and 14 of 14; 9 of 9 (PIECE 4 below) |
-| 5 | The three green legs again (WINDOW PLAN, READY, the GO) | PLANNED — the WINDOW PLAN below (three legs, every TYPE array re-counted on this tree: 43, 114, 98); READY is owed after the build |
+| 5 | The three green legs again (WINDOW PLAN, READY, the GO) | READY (this commit) — the products built; the WINDOW PLAN below as written (43, 98, 114 tests); waiting for the GO |
 | 6 | The final comment pass | DONE (this commit) — PIECE 6 below: one comment corrected (`Tools/hosted-run`'s header named a ruling id); every other added comment read and kept; the driver's pins re-run after it: 35 of 35, 17 of 17 |
 
 ## PIECE 1 — THE CLASSIFICATION (TRACED from the branch's history; MEASURED by the commands quoted)
@@ -162,6 +162,14 @@ perl -MPOSIX -e 'my $p = fork // die; if ($p == 0) { POSIX::setsid(); open STDIN
 ```
 
 **Read after it ends:** the line `** TEST BUILD SUCCEEDED **` (or every `error:` line, each traced before anything else); every `warning:` on a line of a kept file this run changed (`git diff -U0 origin/main...HEAD -- App` gives the lines); the one `.xctestrun` under `DerivedData/vx1324-green/Build/Products/` (session 5a's was `Variorum_Variorum_macosx27.0-arm64.xctestrun`). **Predicted:** SUCCEEDED, no warning on a changed line — the kept code compiled whole twice before with the parked code beside it (session 5a's set at `eab3edc40`; session 5c's at `346fe9a35`, which held 5a's and the marks' files exactly as they are here), and no kept file names a parked symbol (PIECE 2, check 2). What this build shows that no earlier one did: the kept code compiling WITHOUT the parked files beside it — and the committed tree with no probe in it (session 5a's open item, its NOT DONE (5)).
+
+### THE BUILD, READ (MEASURED, 2026-12-14, after the lift the orchestrator relayed)
+
+- **At the start:** the QUIET flag absent (read immediately before); `git status --porcelain` empty; HEAD `6ecc23479`; `DerivedData/vx1324-green` absent (from scratch); another effort's phone `build-for-testing` running beside it (not this run's); load 27.48 33.31 21.37; 57 GiB free.
+- **Started 05:05:19** (the build line as written, its own session, pid given by the fork); polled in short foreground calls; **"** TEST BUILD SUCCEEDED **"**, the log last written **05:10:30** — about 5 min 11 s. `grep -c 'error:'` → 0.
+- **Warnings:** 226 lines in all; in the kept files, five — `LibraryPortabilityDoorTests.swift:85`, `Phase8ServicesTests.swift:369` and `:418`, `Phase9cAuthWiringTests.swift:374` and `:493`, each "no calls to throwing functions occur within 'try' expression" — and `git blame` puts every one of those five lines in a commit main already has (`17ca9f911`, `6f4c1190b`, `803777d13`, `7d5dc3ddc`, `2ac23d03a`): **no warning on a line this run changed.** (Sessions 5a and 5b saw the same ones.)
+- **Nothing was changed to compile**: no kept file leaned on a parked one. This is also session 5a's open item closed: the committed tree compiles with no probe in it.
+- **The run description:** `DerivedData/vx1324-green/Build/Products/Variorum_Variorum_macosx27.0-arm64.xctestrun` (`$X` in every leg).
 
 ## PIECE 4 — THE HEADLESS PINS (MEASURED, 2026-12-14 04:19–04:22, at `d0f6333ab`, this worktree; shell and Python only)
 
