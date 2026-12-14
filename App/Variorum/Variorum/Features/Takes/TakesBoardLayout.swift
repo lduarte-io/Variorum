@@ -415,21 +415,6 @@ final class TakesBoardLayout {
         expansionChanged()
     }
 
-    /// **VX-638 — a fan that closes takes its page with it.** Every card strip
-    /// (slot split, carousel, the margin grid's rail) mounts only while its
-    /// block is bloomed, so a close tears the strip down and a re-open builds
-    /// a NEW one, born at its leading edge — while the pager's caption reads
-    /// `pageOffsets`. Left in the table, the old page made the re-born strip's
-    /// caption lie ("2–3 of 3" over cards 1–2, her slot-split sighting after
-    /// close all → expand all). So the three close doors forget the closed
-    /// blocks' pages, both keys (the block's and `rail-<block>`) — "close-all
-    /// resets", this component's own letter. On the two HAND-close doors (a
-    /// fan's own close, close all) a block follow-the-scroll still blooms (R25:
-    /// on screen, fanned) keeps its strip mounted, so it keeps its page. The
-    /// collapse door passes `evenWhileOnScreen`: a collapsed block is no longer
-    /// fanned, so the scroll's bloom never holds it and its strip unmounts on
-    /// screen or off — the visibility exception is the hand-close doors' only
-    /// (the VX-770 ladder, round 1 F2).
     /// The blocks a page is kept for, by either key — what
     /// `TakesOpenFanRule.stalePages` judges. Empty while nothing is paged.
     var pagedBlockIDs: Set<String> {
@@ -447,6 +432,21 @@ final class TakesBoardLayout {
         forgetPages(ofClosed: blockIDs, evenWhileOnScreen: true)
     }
 
+    /// **VX-638 — a fan that closes takes its page with it.** Every card strip
+    /// (slot split, carousel, the margin grid's rail) mounts only while its
+    /// block is bloomed, so a close tears the strip down and a re-open builds
+    /// a NEW one, born at its leading edge — while the pager's caption reads
+    /// `pageOffsets`. Left in the table, the old page made the re-born strip's
+    /// caption lie ("2–3 of 3" over cards 1–2, her slot-split sighting after
+    /// close all → expand all). So the three close doors forget the closed
+    /// blocks' pages, both keys (the block's and `rail-<block>`) — "close-all
+    /// resets", this component's own letter. On the two HAND-close doors (a
+    /// fan's own close, close all) a block follow-the-scroll still blooms (R25:
+    /// on screen, fanned) keeps its strip mounted, so it keeps its page. The
+    /// collapse door passes `evenWhileOnScreen`: a collapsed block is no longer
+    /// fanned, so the scroll's bloom never holds it and its strip unmounts on
+    /// screen or off — the visibility exception is the hand-close doors' only
+    /// (the VX-770 ladder, round 1 F2).
     private func forgetPages(ofClosed blockIDs: Set<String>, evenWhileOnScreen: Bool = false) {
         for blockID in blockIDs
         where evenWhileOnScreen || !(followTheScroll && isRowVisible(blockID)) {
