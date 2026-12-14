@@ -579,7 +579,7 @@ Results: R-B5-2, R-B5-4, R-B5-3a, R-B5-3b and R-B5-5 (a)(b) each RED exactly as 
 | # | Piece | Status |
 |---|---|---|
 | 0 | Round 1's confirmed fixes (R1-1, R1-2's comment, R1-3, R1-4, R1-5, R1-6, R1-7) | DONE (`a4cb75aeb` R1-1, R1-2's comment, R1-3, R1-6, R1-7; this commit R1-4, R1-5) — R1-4: `MCPTagDeletionHersAloneTests.deletingActs` adds `writeTagDeletion` and `moveWingContents`, proven by R-B4-0a below; R1-5: `Queries.tagDeletionPlan` names a stopping book only when its rule could still match with only the already-dead ids dead (P-1323-L1-2), pinned by `TagDeletionPlanTests.aBookThatHadAlreadyStoppedIsNotNamedAgain` (R-B4-0b). The plan, act, undo and soak suites after it: "✔ Test run with 48 tests in 5 suites passed after 4.750 seconds." |
-| 1 | The trace and the sweep table | NOT-STARTED |
+| 1 | The trace and the sweep table | DONE (this commit) — the table below, traced on `077b4f1b9`'s tree; each row's final disposition is flipped as its piece lands |
 | 2 | The words' one home and the name read's plumbing | NOT-STARTED |
 | 3 | A rule's terms wherever drawn (Collecting sentences, rule editor pills, filter bar, Bookcase row summary, the tagging list with its own remove, P-1323-D3) | NOT-STARTED |
 | 4 | The dead gathering and the dead lane; the lane heading through the core read; VX-1294 | NOT-STARTED |
@@ -590,6 +590,38 @@ Results: R-B5-2, R-B5-4, R-B5-3a, R-B5-3b and R-B5-5 (a)(b) each RED exactly as 
 | 9 | Builds and runs; the hosted suites OWED | NOT-STARTED |
 
 Machinery: QUIET absent at start (checked 2026-12-14).
+
+**THE SWEEP TABLE (piece 1).** Every site that words a tag from a stored id, and every site that leaves a dead tag out without a word, on the Mac (M), the phone (P) and the wire (W), as traced in the code before any face changed. "Planned" is the disposition this batch builds; each flips to FIXED with its pin, or stands SAFE with its reason, as its piece lands. Names: today every face reads names through `Queries.tagPaths` (LIVE rows only, a retired copy as its survivor), so a deleted tag and an unknown id read alike.
+
+| # | Site | What it does today | Disposition |
+|---|---|---|---|
+| M1 | `RuleEditorCopy.deadTag` / `tag(path:)` (`Features/Readings/RuleEditor.swift`) | "(deleted tag)" for any id with no live path | Planned FIX: the words come from the one shared home (piece 2); `deadTag` is its unknown word |
+| M2 | `RuleEditorModel.label(forTag:)` and the term pill (`RuleEditor.swift`, `referencedPaths` from `tagPaths`) | a deleted tag's term reads "(deleted tag)" | Planned FIX: the stored-name read; "#walk (deleted)" |
+| M3 | `RuleEditorModel.namedTag` (a term's colour) | nil for a dead term, so the faint ink | SAFE: a deleted tag has no colour to wear; the faint ink marks it beside its words |
+| M4 | The outflow chooser's row and label (`OutflowChooser`, `RuleEditorModel.outflowLabel`) and `save()` | a deleted entry reads "(deleted tag)" with its remove, and ANY Save of the sheet drops it (`storedOutflowHasDead` → `written(live:)`; `setReadingOutflow` refuses a dead id) | Planned FIX: "#walk (deleted)" with its own remove; Save keeps an entry she did not remove (P-1323-D3), `setReadingOutflow` taking back an id the stored list already holds |
+| M5 | The rule editor's lane title, lane-save receipt and name prompt (`RuleEditor.swift`: `title`, `saveLane`, `laneNamePrompt`) | name a lane's tag by matching the STORED id against the wing's live tags: a retired copy reads "(deleted tag)" / "Lane N", a deleted tag "(deleted tag)" | Planned FIX (VX-1335 b): read through `termRoots`; a deleted tag by the core heading rule |
+| M6 | Book Settings' Collecting sentences (`CollectingCopy.ruleRuns`, `taggedHereSentence`; `BookSettingsModel.paths`) | a deleted term reads "(deleted tag)"; a retired term's colour is looked up by the STORED id (`.tag(words, .id(id))`) | Planned FIX: "#walk (deleted)"; colour through `tagRoots` (VX-1335 c) |
+| M7 | Book Settings' Collecting section on a book whose rule can never match | nothing says it stopped (walk step 9d: "Gathers from: (deleted tag)", "New matches: join quietly at the end") | Planned FIX: the stopped sentence (R-1186-4); Edit… is already there |
+| M8 | Gathering Settings' Lanes rows (`lanesSection`: `laneName`, `laneRowRuns`) | an unnamed one-tag lane over a deleted tag is named "(deleted tag)"; nothing says the lane can never hold a note | Planned FIX: the name through the core heading rule; the lane's sentence on its row, Remove beside it |
+| M9 | The Lanes section's add doors (`GatheringLaneEdits.addableTags`, `addableFamilies`, `appendingFamily`) | match STORED ids: a survivor whose lane names a retired copy is offered again, and "a lane for each tag under…" appends a second lane for it | Planned FIX (VX-1335 a): matched through the fold map; the write still appends to the stored set |
+| M10 | The book filter bar's target (`BookFilterCopy.target`) | "(deleted tag)" for a filter target whose tag died | Planned: traced in piece 3 |
+| M11 | The Bookcase row's tag summary (`ShelfViewModel.tagsColumn` → `ShelfOrder.smartQueryTagPaths` → `Queries.ruleTagPaths`) | a gathering's rule terms by LIVE path only: a deleted term is left out without a word (window 3: "vx1323-outdoors" lists only #vx1323-garden). A book's column is its members' most-worn tags (`shelfBookTags`) | Planned FIX for a gathering ("#walk (deleted)" in its place); a book's column SAFE (it names what members wear, and no note wears a deleted tag) |
+| M12 | A gathering's page, its empty state (`BookEmptyStateCopy.line` — the Outline, List, Read ▸ Scroll/Pages and the spread) | "This gathering shows no notes yet." whatever the cause | Planned FIX: a gathering whose rule can never match says so, with Delete Gathering… drawn there |
+| M13 | Lane headings: the page, the navigator, List, Index, the Library's info panel, Book and Read sections (`Queries.gatheringLanes` → `gatheringLaneNames` → `GatheringLanes.displayName`) | an unnamed one-tag lane over a deleted tag reads "(deleted tag)" | Planned FIX: "walk (deleted)" from the core read; the AI door's lane `heading` follows (W1) |
+| M14 | A lane whose rule can never match, on the gathering's page | nothing said; its heading and empty room only | Planned FIX: the lane's sentence under its heading, Remove Lane beside it |
+| M15 | `GatheringMint`'s and `GatheringLaneMove`'s refusals ("Its rule needs #walk, which no longer exists.", "‹lane› needs #walk, …") | name the path the dead row still holds (R98) | SAFE: already the name the tag had, in true words; a planner fact read from the row itself, not a face's term |
+| M16 | The collect door's refusal (`Operations+SmartCollect.swift`) | "…which doesn't exist right now — recreate it (Settings → Tags) first" — false (R-1186-6) | Planned FIX |
+| M17 | An Arrivals row's why-it-waits (`ArrivalQueries.arrivalTagPaths` → `ArrivalsReviewCopy`) | "Tagged #walk" becomes "Tagged" once walk is deleted | Planned FIX: "Tagged #walk (deleted)" |
+| M18 | Settings ▸ Tags' Make a Gathering sheet | mints from the checked LIVE tags | SAFE: it never draws a stored id |
+| M19 | The bind's chapters (`convertSmartReadingToCurated` → `Queries.gatheringLanes`) | an unnamed one-tag lane over a deleted tag becomes a chapter named "(deleted tag)" (VX-1294) | Planned FIX: the name the tag had, plain ("walk") (P-1323-D4) |
+| M20 | The bind and spawn doors and their receipts (`BookOrderAndConversion.swift`: `keepsCollecting`, `explanation`, `spawnMessage`, `spawned`, `bound`) | promise "new matches keep joining" by `hearsApplyingActs` (any named id, dead or live) | Planned FIX (VX-1295): `RuleGrammar.collects` through folds, a true sentence in each case |
+| M21 | The Index's "group ▾" choice (`BookIndexGrouping`, `tag:<id>` on this Mac) | a dead root falls back to the shipped look | SAFE: a look of this Mac, never a stored rule's term; nothing is drawn for it |
+| M22 | A stored group-by (`reading.grouping_tag_id`) | a dead one reads as ungrouped; no face names its tag | SAFE: no face words it; her delete clears it (design D-3); P-1323-L1-1 and section 9 item 14 hold the rest for her |
+| M23 | "Tags inside a book"'s non-rule position (`BookCardTags`) | leaves off the tags the rule places by; a deleted tag is worn by no note | SAFE: nothing to draw |
+| P1 | The phone's shelf row and Book Details tag line (`MobileShelfFaces.tagPaths` via `Queries.ruleTagPaths`) | a gathering's deleted term left out without a word | Planned FIX with M11 (the shared read and words) |
+| P2 | The phone's book page empty line (`MobileBookView`: "No notes in this book yet.") | the same line for a gathering whose rule can never match | Planned FIX: the dead gathering's sentence; Delete Gathering stays on Book Details and the shelf row |
+| P3 | The phone's collect door refusal | the core's sentence (M16) | Planned FIX with M16 |
+| W1 | The AI door's lane `heading` (`MCPBookFacts`, `MCPReadTools` via `Queries.gatheringLanes`) | "(deleted tag)" | Planned FIX with M13, no door change; the wire suites and the two-store catalog run |
 
 **Red-on-old and mutation proofs, each announced here before it runs (behavioural reverts or mutations, the API kept; restored with `git restore`, verified by `git diff`):**
 
