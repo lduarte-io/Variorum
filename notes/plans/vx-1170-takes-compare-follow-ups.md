@@ -376,6 +376,17 @@ dec11 holds the Pro's stage for wave 2 (announced 2026-12-13; four efforts share
 
 - Enter Takes on a margin-grid note with fans open (⌘2 from Write, and a return after a mode switch): the article should be at its place at once, with no sideways slide; then open and close a fan on a note with none open and see the glide still run as she ruled it.
 
+## CLOSEOUT DELTA (what accrued SINCE the cutover record's §6 list, which still governs; read both at the closeout)
+
+- **Canon/TK:** the §5 rows now number: unit 4's drafts + fw3's two (commands-dispatch, monitor order) + r3f's two (the `currentEvent` fact, the widened `UCKeyTranslate` row) — NIT-10's four for the F-W-3 work, drafts in `ladder-r3-fixes.md`. Unit 4's §3 "never the 24-pt floor" draft is TEMPERED by R13's two contradictory walk readings (24→29 same-ms in part A; 676×34 first in B2) — the landed sentence is the measured, qualified one.
+- **QUESTIONS additions:** P-1170-5 (the same-door silence; the in-flight-refusal alternative); P-1170-6 (the hold's edges, ONE entry: e1 her-click and e2 bound-expiry land kept keys in the query; the post-Esc destination sub-edge; MINOR-3's honesty — a stall past both bounds lands-then-selects; MINOR-2's chord list falsifying A-1170-32's "only chord" premise — ⌘⌫, ⌃K/⌃H/⌃D, ⌘Z — beside option (b) with the ⌘⌫ pin's shape).
+- **Tickets:** VX-1376 joins the filed list (done). STILL OWED A MINT at the closeout: A-1170-27's successor (Debt · Confirmed · Editor · Low — the pane's deliberate synchronous publish inside `updateNSView`; D791's per-arm numbers; option (a) the known road; MINOR-6's session-scoped-home note rides its body). VX-1360's body gains round 2's two-window app road. VX-1018: reopened earlier, NO third sighting all night — the ticket simply stays open.
+- **Needs-Lillian set at the close (each with its ticket comment):** VX-1293 (the built cure: confirm/reverse + P-1170-6), VX-787 (the seed residue; the clean 120 Hz clip), VX-789 (the double-press scope). VX-784 stays open (option (c) hers, QUESTIONS #158); VX-794 stays hers.
+- **VX-1286 additions:** the standing Takes-entry row, + open `show ▾` with the saved "walk lens" (R9's synthetic-press refusal), + the two-grapheme callout look on her store.
+- **Checks at the closeout:** the board header's style menu writes the GLOBAL "Takes open as" setting — read SurfaceContracts' Takes sentence; as-contract = no act, else a ticket. R15's reordered-peer drop-line nuance — triage, likely a note. F-U7-1 beside VX-1354. The A21 whitespace edge. MOBILE PARITY: verify NO `App/Variorum/Shared/` file in the whole run diff (the F-W-3 work stayed in `Features/Takes/`), then "nothing mobile-visible".
+- **The comment pass additionally carries:** the fw3/r3f files in its sweep; round 2's exact `rememberLastLiveMeasure` wording; the LRU guard pin + its named-revert red leg (rides the pass's window or the gate's).
+- **The gate additionally carries:** the new find-bar pins ride the whole-Mac run; the walk/walk-main/mainwalk products and worktree deleted by the re-walk runner; `vx1170-fw3-fix` deleted at the lift (stale — carries round 3's MAJOR).
+
 ## UNIT BRIEFS
 
 ### UNIT 1 BRIEF — the margin-grid landing: bisect, mechanism, fix (VX-953)
