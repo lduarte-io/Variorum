@@ -397,6 +397,43 @@ Leave the dev store as found where it matters: undo the last delete, sign-out po
 
 **THE ORDER CHANGES (2026-12-14, dec11):** VX-1232's merge gate came back red and repeats, so its merge, and batch 4 with it, slips; batch 5 (the AI door, headless) goes BEFORE batch 4. Batch 5's brief already says who builds the read of the name a deleted tag had: the first of the two batches to run.
 
+#### BATCH 5 RECORD (the implementer, `opus-implementer`, 2026-12-14)
+
+**NOT DONE HERE:** (kept current; at this commit nothing is built yet.) No canon line (the closeout's: the MCPSpec and AppSpec lines are drafted below); no edit to the field guide's chapter; no hosted suite and no stage act (this batch is headless).
+
+**LIVE STATUS** (a fresh session with only the repo finishes the batch from here):
+
+| # | Piece | Status |
+|---|---|---|
+| 0 | Reading (the brief's list, in its order; MCPSpec in full) and the trace of the door's rule reads and writes | DONE — the trace and the carrier's proposal are below |
+| 1 | The name a deleted tag had: `Queries.storedTagNames` + `StoredTagName` beside `Queries.tagPaths` (`Queries/TagQueries.swift`), its own suite | NOT-STARTED — settled shape below |
+| 2 | The term, read (P-1323-D5): `MCPBookFacts.encode` answers `{"deleted_tag": {"id", "name"}}`; VX-1327's confirm pin | NOT-STARTED |
+| 3 | The term, taken back (P-1323-D6): `decodeRule` takes `deleted_tag`; `set_book_rule` / `set_gathering_lanes` keep it only where the stored value holds it; `create_gathering` refuses it | NOT-STARTED — the carrier proposed below |
+| 4 | `collecting` told honestly (VX-1295): `RuleGrammar.collects` beside the standing conditions; the wire confirm pin | NOT-STARTED |
+| 5 | No AI road deletes a tag (VX-1328): the source and catalog pin | NOT-STARTED |
+| 6 | The words a client reads: `remove_tag`, `list_books`, `set_book_rule`, `set_gathering_lanes`; `MCPSession.instructions` | NOT-STARTED — the instructions stay byte-unchanged (below) |
+| 7 | The two-store catalog's arms | NOT-STARTED |
+| 8 | The whole package; `build-for-testing` into `DerivedData/vx1323-b5` | NOT-STARTED — builds CLOSED (QUIET, to about 03:10) at spawn |
+
+**The trace (the door's rule reads and writes, at `41aadc636`).**
+- *Read.* Every answer that carries a rule or a lane's rule goes through ONE encoder, `MCPBookFacts.encode(_:paths:)` (`Sources/VariorumMCP/MCPBookRules.swift`): `facts(db, readingID:)` (the rule, the outflow, `collecting` — `list_books`' book entries, `set_book_rule`'s answer, `create_gathering`'s `rule`; a gathering's `list_books` entry copies only `rule`, `rule_unreadable`, `order`, so `collecting` is a BOOK's fact alone) and `lanes(db, readingID:)` / `lanes(_:headings:paths:)` (`list_books`' gathering entries, `create_gathering`'s and `set_gathering_lanes`' answers — the last from the op's own `MCPGatheringLanes.tagPaths`, read inside its transaction). `paths` is `Queries.tagPaths`, which keys only ids whose class resolves live, so a deleted, unknown or `""` term encodes `{"tag": null}` today.
+- *`collecting` today* = a readable rule (`stored != .none && != .malformed`) on a book that is not `locked` and not archived — the rule's terms are never looked at, so a rule made only of deleted tags reads `collecting: true` (VX-1295's wire half).
+- *Write.* ONE parser, `MCPBookFacts.decodeRule(_:at:)`: a `tag` path is refused only when blank BEFORE the leading `#` is dropped, so `{"tag": "#"}` decodes to `.tag("")` and reaches the op, which refuses it as `invalidTagName("")`; an unknown key (today `deleted_tag`) refuses "… names an unknown term". Three callers: `set_book_rule` (`parseCarriage` → `MCPBookRuleWrite.rule`, payloads PATHS → `Operations.setBookRule`, which maps the rule's payloads with `resolveTagPath` in the book's wing — the same closure the outflow's paths use), `set_gathering_lanes` and `create_gathering`'s `lanes` (`parseLanes` → each object lane's rule through `decodeRule`; the ops map them with `resolveLaneTagPaths`), and `create_gathering`'s rule (`createGatheringForClient`). `set_book_rule` on a gathering refuses before any of this (the gathering sentence), so a deleted term reaches `set_book_rule` for a BOOK only.
+- *Undo.* `setBookRule`'s entry restores the three collecting columns compare-and-set per column, byte for byte (`restoreCollectingColumns`); `setGatheringLanesForClient`'s restores the lanes column compare-and-set (`replayGatheringLanes`). A kept dead id rides the stored bytes, so both undos need nothing new.
+- *Nothing on the door deletes a tag today:* no source under `Sources/VariorumMCP` and no `Operations+MCP*.swift` names `deleteTag` or `deleteUnusedTags` (grep, at `41aadc636`).
+
+**The carrier for piece 3 — PROPOSED before it is built (the brief's reserved fork).** The rule's tag payloads are PATHS on this road (the op resolves them in the reading's wing), and a path can be any string, so an id cannot ride a payload without a way to tell the two apart. Proposed, as the plainest form:
+1. The door decodes `{"deleted_tag": {"id": X, "name": …}}` to the grammar's own DEAD TERM, `.tag("")`, at its place in the tree, and appends `Operations.MCPDeletedTagTerm(id: X, place: "rule.or[1].deleted_tag")` to an ordered list — in the order the rule names its tag terms (the parser's pre-order walk, which is `RuleTerm.mappingTags`' order; for lanes, lane by lane).
+2. `MCPBookRuleWrite` gains `deletedTags: [MCPDeletedTagTerm]` (default `[]`); `setGatheringLanesForClient` gains `deletedTags:` (default `[]`). Inside the act's transaction, after the guard and the reading's own checks and before any write, the op reads the STORED value's tag payloads (the raw stored rule for `set_book_rule`; every stored lane's rule for lanes; `""` included) and, mapping the asked rule in `mappingTags`' order, takes each `""` payload as the next listed term: kept as its id only when the stored value holds that id AND `Queries.resolveTag` says it does not resolve live; otherwise it throws `Operations.MCPDeletedTagNotHeld(place:)`, which rolls the whole act back (nothing written, nothing minted, no entry). Every other payload resolves as a path, as today. The outflow's paths keep the plain `resolveTagPath` (a `""` there is never a deleted term).
+3. `""` can never come from a `tag` PATH once the parser refuses a path that is blank after its `#` is dropped (P-1323-B5-3 below): today that input decodes to `""` and refuses at the op as `invalidTagName("")`; the parser now refuses it with its existing blank-path sentence. So the dead term on this road always means "a deleted tag's term sent back", and a direct caller that passes `.tag("")` with no list refuses as today.
+4. `create_gathering` refuses any `deleted_tag` term at the parse (a new gathering holds none), in the same one sentence, before any decision — the legacy term's posture (P-1323-B5-4).
+5. The refusal is ONE sentence for every reason (not held, live, unknown, held by another reading), naming the term's place and nothing about the id, spoken through the one chain (`MCPWireRefusalCopy.words` gains the type); an undo needs nothing new (the stored bytes carry the id).
+The rejected alternatives: the id as the payload with a set of "these payloads are ids" (a path equal to an id in the same call would be stored as the dead id — a collision the door would have to refuse with a new sentence); a mirror enum of the grammar for the wire (changes the ops' public types and every caller's construction).
+
+**The settled shape of piece 1.** `public enum StoredTagName { case live(path:), deleted(path:), unknown }` (with `livePath`) and `Queries.storedTagNames(_ db:, ids:) -> [String: StoredTagName]`, beside `tagPaths`: every distinct asked id answered; `""` and an id whose chain is unknown, loops or runs past the hop bound are `.unknown`; a class resolving live is its root's path (a retired copy reads as its survivor's); a class ending at a deleted row is that ROOT's path (P-1323-B5-1). One `resolveTags` walk plus one `SELECT id, path` over the roots: ∝ the ids asked and their chains.
+
+**`MCPSession.instructions` stays byte-unchanged.** Counted from the literal (my count, the interpolations at their values): 3,098 characters of the pinned 3,100, so no sentence fits; the advice's "Three acts are the author's alone: …" is also pinned word for word by `MCPAdviceServerTests.theAdviceSaysTheThreeActsAreTheAuthorsAlone`. PENDING: the count confirmed by a build.
+
 ## 9. Held for her (the bundle; nothing here stops the run)
 
 **PROVISIONAL calls of the design, each built as written (`notes/plans/vx-1323/design.md`):**
