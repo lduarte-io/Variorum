@@ -406,7 +406,7 @@ Leave the dev store as found where it matters: undo the last delete, sign-out po
 | # | Piece | Status |
 |---|---|---|
 | 0 | Reading (the brief's list, in its order; MCPSpec in full) and the trace of the door's rule reads and writes | DONE — the trace and the carrier's proposal are below |
-| 1 | The name a deleted tag had: `Queries.storedTagNames` + `StoredTagName` beside `Queries.tagPaths` (`Queries/TagQueries.swift`), its own suite | NOT-STARTED — settled shape below |
+| 1 | The name a deleted tag had: `Queries.storedTagNames` + `StoredTagName` beside `Queries.tagPaths` (`Queries/TagQueries.swift`), its own suite `StoredTagNamesTests` (6 tests) | WRITTEN under QUIET (this commit) — compile and run PENDING (builds closed) |
 | 2 | The term, read (P-1323-D5): `MCPBookFacts.encode` answers `{"deleted_tag": {"id", "name"}}`; VX-1327's confirm pin | NOT-STARTED |
 | 3 | The term, taken back (P-1323-D6): `decodeRule` takes `deleted_tag`; `set_book_rule` / `set_gathering_lanes` keep it only where the stored value holds it; `create_gathering` refuses it | NOT-STARTED — the carrier proposed below |
 | 4 | `collecting` told honestly (VX-1295): `RuleGrammar.collects` beside the standing conditions; the wire confirm pin | NOT-STARTED |

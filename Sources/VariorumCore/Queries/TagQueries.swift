@@ -71,6 +71,66 @@ extension Queries {
         return answer
     }
 
+    /// **What each stored tag id names here, the deleted included** — the
+    /// one read behind the name a deleted tag had (notes/plans/vx-1323/
+    /// design.md §8). Every distinct asked id is answered: a class that
+    /// resolves live is its root's path (a copy a sync fold retired reads as
+    /// its survivor's, as `tagPaths` reads it); a class that ends at a deleted
+    /// row is the path that row still holds; the dead term `""`, an id this
+    /// store does not hold and a chain that loops or runs past the hop bound
+    /// are unknown. One fold walk per id and one path read over the roots:
+    /// ∝ the ids asked and their chains, never the vocabulary.
+    public static func storedTagNames(
+        _ db: Database, ids: some Sequence<String>
+    ) throws -> [String: StoredTagName] {
+        let asked = Set(ids)
+        let resolutions = try resolveTags(db, ids: asked.filter { !$0.isEmpty })
+        let roots = Set(resolutions.values.compactMap { resolution -> String? in
+            switch resolution {
+            case .live(let rootID), .deleted(let rootID): rootID
+            case .unresolved: nil
+            }
+        })
+        var paths: [String: String] = [:]
+        if !roots.isEmpty {
+            for row in try Row.fetchAll(
+                db,
+                sql: "SELECT id, path FROM tag WHERE id IN (\(databaseQuestionMarks(count: roots.count)))",
+                arguments: StatementArguments(roots.sorted())) {
+                paths[row["id"]] = row["path"]
+            }
+        }
+        var answer: [String: StoredTagName] = [:]
+        for id in asked {
+            switch resolutions[id] {
+            case .live(let rootID)?: answer[id] = paths[rootID].map { .live(path: $0) } ?? .unknown
+            case .deleted(let rootID)?: answer[id] = paths[rootID].map { .deleted(path: $0) } ?? .unknown
+            case .unresolved?, nil: answer[id] = .unknown
+            }
+        }
+        return answer
+    }
+}
+
+/// What a stored tag id names in this store (`Queries.storedTagNames`).
+public enum StoredTagName: Equatable, Hashable, Sendable {
+    /// The id's class resolves live: the tag's path now.
+    case live(path: String)
+    /// The id's class ends at a deleted row: the path it had when it died.
+    case deleted(path: String)
+    /// The dead term `""`, an id this store does not hold, or a fold chain
+    /// that loops or runs past the hop bound.
+    case unknown
+
+    /// The live path, or nil when the tag is deleted or unknown.
+    public var livePath: String? {
+        if case .live(let path) = self { return path }
+        return nil
+    }
+}
+
+extension Queries {
+
     /// "Everything tagged X" — the two application tables, resolved
     /// together (AppSpec §7: the UNION query; acceptable, and rare outside
     /// the pool). Distinct live targets only; `includeSubtree` widens the
