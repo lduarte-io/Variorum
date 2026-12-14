@@ -1308,7 +1308,7 @@ struct BookView: View {
             tokens: tokens,
             lit: structure.reading?.kind == .book
                 ? bookLine == BookDropLine.aboveNote(entry.postID)
-                : postDropTarget == entry.postID
+                : !structure.lanesActive && postDropTarget == entry.postID
                     && structure.dropLights(.post(entry.postID), entries: model.entries),
             accept: { acceptDrop($0, chapter: .post(entry.postID), post: .post(entry.postID)) },
             targeted: { targeted in
@@ -1318,9 +1318,15 @@ struct BookView: View {
                     postDropTarget = nil
                 }
                 dropHover($navigatorDropHover, .note(entry.postID))(targeted)
+                if structure.lanesActive { laneRowHover($navigatorLaneRowHover, entry)(targeted) }
             },
             line: .aboveRow,
             probe: navigatorNoteSite(entry.postID)))
+        // In a laned gathering the hovered row's lane lights (its row's
+        // heading, and its rows' quiet outline), never a line between rows.
+        .laneRowOutline(
+            structure.lanesActive && litLane(by: navigatorLaneRowHover) == BookListRows.rowLane(entry).key,
+            tokens: tokens, probe: navigatorNoteSite(entry.postID))
     }
 
     /// A navigator note row as a drop target, for the DEBUG drop-region
@@ -1375,7 +1381,9 @@ struct BookView: View {
         line: LaneDropTarget.LineSeat = .underName
     ) -> LaneDropTarget {
         LaneDropTarget(
-            tokens: tokens, lit: state.wrappedValue == targetKey
+            tokens: tokens,
+            lit: (state.wrappedValue == targetKey
+                    || (face == .page ? bodyLaneRowHover : navigatorLaneRowHover)?.key == targetKey)
                 && structure.dropLights(site, entries: model.entries),
             accept: { items in acceptDrop(items, chapter: .end, post: site) },
             targeted: { targeted in
@@ -2938,6 +2946,7 @@ struct BookView: View {
                     let first = rows.first?.id
                     // Where a drag's line stands on the page, once per body.
                     let dropLine = bookDropLine(bodyDropHover)
+                    let rowLitLane = litLane(by: bodyLaneRowHover)
                     ForEach(rows) { row in
                         if case .note(let entry) = row, model.isExpanded(entry.postID) {
                             // An expanded note stands on its own — the row
@@ -2945,11 +2954,13 @@ struct BookView: View {
                             // real; far ⇒ a placeholder of its remembered
                             // height), so the column's geometry is exact
                             // and only near-viewport text surfaces exist.
-                            postRow(entry, dropLine: dropLine)
+                            postRow(entry, dropLine: dropLine, litLane: rowLitLane)
                                 .outlineAnchor(row.id, in: self, proxy)
                                 .zIndex(tagFieldLift([entry.postID]))
                         } else {
-                            smallRow(row, rooms: rooms, first: row.id == first, dropLine: dropLine, proxy)
+                            smallRow(
+                                row, rooms: rooms, first: row.id == first, dropLine: dropLine,
+                                litLane: rowLitLane, proxy)
                         }
                     }
                     if let end = rooms.end {
@@ -3622,6 +3633,41 @@ struct BookView: View {
     @State private var bodyDropHover: BookDropLine.Hover?
     @State private var navigatorDropHover: BookDropLine.Hover?
 
+    /// **The note row a drag hovers in a LANED gathering**, and the key of
+    /// its lane, per face: the LANE lights (`litLane`), never a line between
+    /// rows. Kept by the row's id, so passing from one row of a lane to the
+    /// next never clears the lane's light, whichever hover act lands first.
+    private struct LaneRowHover: Equatable {
+        let postID: String
+        let key: String
+    }
+
+    @State private var bodyLaneRowHover: LaneRowHover?
+    @State private var navigatorLaneRowHover: LaneRowHover?
+
+    /// A laned gathering's note row's hover act on `state`.
+    private func laneRowHover(
+        _ state: Binding<LaneRowHover?>, _ entry: Queries.ReadingEntry
+    ) -> (Bool) -> Void {
+        let key = BookListRows.rowLane(entry).key
+        return { on in
+            if on {
+                state.wrappedValue = LaneRowHover(postID: entry.postID, key: key)
+            } else if state.wrappedValue?.postID == entry.postID {
+                state.wrappedValue = nil
+            }
+        }
+    }
+
+    /// The lane a row hover lights — only where the move into it can work for
+    /// the note in flight (`dropLights`, the planner's own answer); nil
+    /// otherwise, and off a laned gathering.
+    private func litLane(by hover: LaneRowHover?) -> String? {
+        guard structure.lanesActive, let hover else { return nil }
+        let site: BookStructureModel.PostDropSite = hover.key == "unfiled" ? .unfiled : .chapter(hover.key)
+        return structure.dropLights(site, entries: model.entries) ? hover.key : nil
+    }
+
     /// **Where a BOOK's lit drop line stands on a face** (nil: nothing lit)
     /// — the one rule (`BookDropLine`) over what is in flight, the target
     /// under the cursor and the book's own order. A gathering's targets light
@@ -3685,7 +3731,7 @@ struct BookView: View {
     @ViewBuilder
     private func smallRow(
         _ row: BookOutlineRows.Row, rooms: BookLanes.EmptyLaneRooms, first: Bool,
-        dropLine: BookDropLine?, _ proxy: ScrollViewProxy
+        dropLine: BookDropLine?, litLane: String?, _ proxy: ScrollViewProxy
     ) -> some View {
         let air = headingAir(first: first)
         switch row {
@@ -3746,7 +3792,7 @@ struct BookView: View {
                 shape: model.outlineCardShape(entry.postID), bornNear: runRowBornNear(row.id),
                 book: self, model: model, proxy: proxy
             ) {
-                postRow(entry, dropLine: dropLine)
+                postRow(entry, dropLine: dropLine, litLane: litLane)
             }
             .zIndex(tagFieldLift([entry.postID]))
         }
@@ -3870,7 +3916,9 @@ struct BookView: View {
 
     /// One post in the outline — its own builder, so the row has an INIT
     /// the virtualization counter can ride (the `ReadingFlowView` precedent).
-    private func postRow(_ entry: Queries.ReadingEntry, dropLine: BookDropLine?) -> some View {
+    private func postRow(
+        _ entry: Queries.ReadingEntry, dropLine: BookDropLine?, litLane: String?
+    ) -> some View {
         let birth = expandedRowBirth(entry.postID)
         return OutlinePostRow(
             session: session, model: model, structure: structure,
@@ -3887,12 +3935,31 @@ struct BookView: View {
             ticker: titleTicker,
             // A-1232-13: a note opened where the page stood it.
             bornNear: birth.near, bornFloor: birth.floor,
-            // R-1233-18: in a book, the row's drop light by the one rule.
-            bookDrop: structure.reading?.kind == .book
-                ? BookRowDrop(
-                    lit: dropLine == .aboveNote(entry.postID),
-                    hover: dropHover($bodyDropHover, .note(entry.postID)))
-                : nil)
+            // R-1233-18: in a book, the row's drop light by the one rule; in a
+            // laned gathering, the lane's.
+            bookDrop: rowDrop(entry, dropLine: dropLine, litLane: litLane))
+    }
+
+    /// **A page card's drop light.** In a BOOK, the one rule's line
+    /// (`bookDropLine`). In a LANED gathering the order inside a lane is the
+    /// gathering's, so no line ever stands between cards: a hover on a card
+    /// lights that card's LANE — its heading's line under the name and its
+    /// cards' quiet outline (PROVISIONAL P-1232-B2-2) — where the move can
+    /// work, and nothing over the note's own lane (the drop there is the
+    /// teaching offer, spoken after it). nil elsewhere (a gathering with no
+    /// lanes keeps its rows' own rule, `dropLights`).
+    private func rowDrop(
+        _ entry: Queries.ReadingEntry, dropLine: BookDropLine?, litLane: String?
+    ) -> BookRowDrop? {
+        if structure.reading?.kind == .book {
+            return BookRowDrop(
+                lit: dropLine == .aboveNote(entry.postID),
+                hover: dropHover($bodyDropHover, .note(entry.postID)))
+        }
+        guard structure.lanesActive else { return nil }
+        return BookRowDrop(
+            lit: false, hover: laneRowHover($bodyLaneRowHover, entry),
+            outlined: litLane == BookListRows.rowLane(entry).key)
     }
 
     /// **Where a note's open row is born** (A-1232-13): the page's last
@@ -5442,6 +5509,9 @@ private struct NavigatorListFillFrame<Content: View>: View {
 fileprivate struct BookRowDrop {
     let lit: Bool
     let hover: (Bool) -> Void
+    /// In a LANED gathering: the row's lane is lit by a hover on one of its
+    /// rows, so the row wears the quiet lit outline (PROVISIONAL P-1232-B2-2).
+    var outlined = false
 }
 
 private extension View {
@@ -5469,6 +5539,23 @@ private extension View {
                 },
                 line: .aboveRow,
                 probe: row.dropSite))
+            .laneRowOutline(row.bookDrop?.outlined ?? false, tokens: tokens, probe: row.dropSite)
+    }
+
+    /// **The quiet lit outline** a laned gathering's row wears while a note
+    /// in flight hovers a row of its lane and the move there can work
+    /// (PROVISIONAL P-1232-B2-2, the List's face): the line's ink, softened,
+    /// round the row — so a lit target is under her eyes where the lane's
+    /// heading has scrolled away. It takes no hits.
+    func laneRowOutline(_ lit: Bool, tokens: VoiceTokens, probe: LaneDropSite) -> some View {
+        overlay {
+            if lit {
+                RoundedRectangle(cornerRadius: 6)
+                    .stroke(tokens.ring.opacity(0.5), lineWidth: 1)
+                    .laneDropLineProbe(probe)
+                    .allowsHitTesting(false)
+            }
+        }
     }
 
     /// A chaptered book's "unfiled" heading wears the end-of-chapters line
