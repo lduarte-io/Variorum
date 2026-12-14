@@ -2,20 +2,21 @@
 //  DeadGatheringFacesTests.swift
 //  VariorumTests
 //
-//  The walk's two faults on a gathering whose rule can never match (VX-1327;
-//  notes/plans/vx-1323/stage-windows.md window 8, W-1 and W-2):
+//  A gathering whose rule can never match, and an open book that is gone
+//  (VX-1327; notes/plans/vx-1323/stage-windows.md window 8, and the ladder's
+//  third round in notes/plans/vx-1323/ladder-r3-opus.md):
 //
-//  - W-1: the Outline drew the page's sentence in the controls row's width,
-//    one line, cut off ("This gathering c…") beside its Delete Gathering…
-//    door, in both voices. Read on the mounted face through the empty state's
-//    oracle (`BookEmptyStateProbe`): the words as drawn against the same
-//    words with no line limit at the same width. RED ON OLD: the drawn line
-//    was one line high where the whole sentence needs several.
-//  - W-2: Delete Gathering… pressed on the page sent the gathering to the
-//    Trash and left the page open as a husk. The door's act (the state doors'
-//    perform, which the confirm runs) now tells the book it is gone, and the
-//    shell leaves every pane showing it for the Bookcase. RED ON OLD: nothing
-//    heard the landed delete, and the pane kept showing the dead book.
+//  - The Outline draws the page's sentence whole, at the page's width, in
+//    both voices. Read on the mounted face through the empty state's oracle
+//    (`BookEmptyStateProbe`): the words as drawn against the same words with
+//    no line limit at the same width. RED ON OLD: drawn in the controls row's
+//    width, one line, cut off.
+//  - An open book's page leaves for the Bookcase when its book is gone,
+//    whatever the road (her tag delete, the page's own door, an operation
+//    any client or sync lands), and stays while the book is still there. The
+//    page's model reports a reading it had been showing that went; the shell
+//    wires it through `BookView`'s own `onBookDeleted`. RED ON OLD: nothing
+//    heard a tombstone that did not come through the page's own door.
 //
 
 import AppKit
@@ -63,7 +64,7 @@ struct DeadGatheringFacesTests {
         }
     }
 
-    // MARK: - W-1
+    // MARK: - The Outline draws the sentence whole
 
     @Test(arguments: [ThemeVoice.study, .terminal])
     func theOutlineDrawsTheWholeSentence(voice: ThemeVoice) async throws {
@@ -120,28 +121,124 @@ struct DeadGatheringFacesTests {
         #endif
     }
 
-    // MARK: - W-2
+    // MARK: - The page leaves when its book is gone, whatever the road
 
-    /// The page's door runs the state doors' delete (its confirm's act); when
-    /// it lands the book hears it, and the shell sends every pane showing the
-    /// book to the Bookcase, leaving other panes alone.
-    @Test func aDeleteLandedFromThePagesDoorLeavesThePage() async throws {
-        try await withDeadGathering(voice: .study) { session, db, gathering, _ in
-            let structure = BookStructureModel(session: session, readingID: gathering.id)
+    /// A LIVE gathering on `walk` with a note it shows, its page standing in a
+    /// workspace's first pane, the Library beside it, and the page's model
+    /// wired as the shell wires it: through `BookView`'s own `onBookDeleted`
+    /// (RootView hands it `booksDeleted`), never a callback set on the model.
+    private func withOpenPage(
+        kind: ReadingKind = .gathering,
+        _ body: @MainActor (AppSession, AppDatabase, Reading, VariorumCore.Tag, WorkspaceModel,
+                            BookStructureModel) async throws -> Void
+    ) async throws {
+        let db = try AppDatabase.inMemory()
+        try await withDependencies {
+            $0.database = db
+            $0.uuid = UUIDGenerator { UUID() }
+            $0.date = .constant(Date(timeIntervalSince1970: 1_782_864_000))
+            $0.withRandomNumberGenerator = WithRandomNumberGenerator(SeededGenerator(seed: 1328))
+        } operation: { @MainActor in
+            let session = AppSession(database: db)
+            let ops = session.operations
+            let walk = try ops.createTag(name: "walk")
+            let reading = try ops.createReading(
+                name: "walks", kind: kind, querySpec: try RuleGrammar.encode(.tag(walk.id)))
+            let note = try ops.createPost(title: "a walk")
+            _ = try ops.applyTag(walk.id, toPost: note.id)
             let workspace = WorkspaceModel()
-            workspace.select(.reading(gathering.id))
+            workspace.select(.reading(reading.id))
             workspace.openBeside(.library)
-            var heard: [String] = []
-            structure.onBookDeleted = { id in
-                heard.append(id)
-                workspace.booksDeleted([id])
+            workspace.focus(.primary)
+            let structure = BookStructureModel(session: session, readingID: reading.id)
+            _ = BookView(
+                session: session, readingID: reading.id, structure: structure,
+                onBookDeleted: { workspace.booksDeleted([$0]) })
+            let observing = Task { await structure.start() }
+            defer { observing.cancel() }
+            await settle { structure.reading != nil }
+            try #require(structure.reading?.id == reading.id, "premise: the page shows its book")
+            try await body(session, db, reading, walk, workspace, structure)
+        }
+    }
+
+    private func settle(_ done: @MainActor () -> Bool) async {
+        for _ in 0..<150 {
+            pump()
+            await Task.yield()
+            try? await Task.sleep(for: .milliseconds(20))
+            if done() { return }
+        }
+    }
+
+    /// Her tag delete in Settings ▸ Tags, its plan listing the open gathering
+    /// (R-1186-1 sends it to the Trash): the page leaves for the Bookcase, the
+    /// other pane stays, her focus stays. Red on old: nothing heard a
+    /// tombstone that did not come through the page's own door.
+    @Test func herTagDeleteLeavesTheOpenGatheringsPage() async throws {
+        try await withOpenPage { session, db, gathering, walk, workspace, _ in
+            let plan = try await db.read {
+                try Queries.tagDeletionPlan($0, tagID: walk.id, now: Date(timeIntervalSince1970: 1_782_864_000))
             }
+            #expect(plan.gatheringsToTrash.map(\.id) == [gathering.id], "premise: the confirm lists it")
+            let focused = workspace.focusedPane
+            try session.operations.deleteTag(walk.id, removing: plan)
+            await settle { workspace.selections[.primary] == .shelf }
+            #expect(workspace.selections[.primary] == .shelf, "the page left for the Bookcase")
+            #expect(workspace.panes.contains { workspace.selections[$0] == .library }, "the other pane stays")
+            #expect(workspace.focusedPane == focused, "her focus stays where it was")
+        }
+    }
+
+    /// The page's own Delete Gathering… (its confirm's act): the page leaves
+    /// by the same road.
+    @Test func thePagesOwnDoorLeavesThePage() async throws {
+        try await withOpenPage { _, db, gathering, _, workspace, structure in
             #expect(await structure.stateDoors.perform(.deleteBook, readingID: gathering.id))
             let row = try await db.read { try Reading.fetchOne($0, key: gathering.id) }
             #expect(row?.deletedAt != nil, "premise: the gathering went to the Trash")
-            #expect(heard == [gathering.id], "the book heard its own delete land")
+            await settle { workspace.selections[.primary] == .shelf }
             #expect(workspace.selections[.primary] == .shelf, "the page left for the Bookcase")
-            #expect(workspace.panes.contains { workspace.selections[$0] == .library }, "another pane is left alone")
+        }
+    }
+
+    /// A delete from any other road — here the book deleted straight through
+    /// its operation, as an AI client's `delete_book` or a sync apply lands it
+    /// — leaves the page the same way.
+    @Test func aDeleteFromAnyRoadLeavesThePage() async throws {
+        try await withOpenPage(kind: .book) { session, _, book, _, workspace, _ in
+            _ = try session.operations.deleteReading(book.id)
+            await settle { workspace.selections[.primary] == .shelf }
+            #expect(workspace.selections[.primary] == .shelf, "the page left for the Bookcase")
+        }
+    }
+
+    /// The controls: a book renamed, finished or archived is still there, so
+    /// its page stays; and a page whose book was already gone when it opened
+    /// (never seen live) behaves as before — nothing reports.
+    @Test func aBookThatIsStillThereKeepsItsPage() async throws {
+        try await withOpenPage(kind: .book) { session, db, book, _, workspace, structure in
+            let ops = session.operations
+            try ops.renameReading(book.id, name: "strolls")
+            try ops.lockReading(book.id)
+            try ops.archiveReading(book.id)
+            await settle { structure.reading?.archivedAt != nil }
+            #expect(structure.reading?.name == "strolls" && structure.reading?.archivedAt != nil,
+                    "premise: the page read all three changes")
+            for _ in 0..<10 { pump(); await Task.yield() }
+            #expect(workspace.selections[.primary] == .reading(book.id), "a book still there keeps its page")
+
+            // A dead id opened cold.
+            let gone = try ops.createReading(name: "gone", kind: .book)
+            _ = try ops.deleteReading(gone.id)
+            var heard: [String] = []
+            let cold = BookStructureModel(session: session, readingID: gone.id)
+            _ = BookView(session: session, readingID: gone.id, structure: cold, onBookDeleted: { heard.append($0) })
+            let observing = Task { await cold.start() }
+            defer { observing.cancel() }
+            for _ in 0..<30 { pump(); await Task.yield(); try? await Task.sleep(for: .milliseconds(10)) }
+            #expect(cold.reading == nil && heard.isEmpty, "never seen live: nothing reports")
+            _ = db
         }
     }
 }
