@@ -200,7 +200,9 @@ struct MobileShelfPerfTests {
     /// re-run a query over every book on a surface she uses constantly.
     ///
     /// Asserted as a FACT about what the store notifies (an observation
-    /// tick count), not as a timing, so it cannot pass by being fast.
+    /// tick count), not as a timing, so it cannot pass by being fast — and
+    /// read only once a later value on the same observation has arrived, so it
+    /// cannot pass by being early.
     @Test func aBooklessCaptureDoesNotWakeTheShelfObservation() async throws {
         try await withEditorWorld { session, _ in
             for index in 0..<6 {
@@ -223,12 +225,23 @@ struct MobileShelfPerfTests {
             let box = quietBox(session)
             box.text = "A bookless capture."
             _ = await box.mintNow()
-            // Give any spurious observation ample time to fire.
+            // Give any spurious observation ample time to fire — kept as a
+            // floor, so a write the capture set off after it returned is still
+            // waited for.
             try? await Task.sleep(for: .milliseconds(300))
+            // Then the moment itself: a marker book, minted now, rides the SAME
+            // held observation, whose values reach the shelf in commit order
+            // (`MobileStoreMoments.swift`). Once the shelf shows it, every value
+            // the capture's commit could have delivered has been delivered.
+            _ = try await session.runner.run { ops in
+                try ops.createReading(name: "Marker", kind: .book)
+            }
+            try await StoreMoment.until("the marker book reached the shelf") { shelf.books.count == 7 }
+            let ticks = shelf.observationTicks - 1  // less the marker's own delivery
 
             print("PERF[sim] shelf observation ticks across a bookless mint — "
-                  + "\(before) → \(shelf.observationTicks)")
-            #expect(shelf.observationTicks == before,
+                  + "\(before) → \(ticks)")
+            #expect(ticks == before,
                     "the shelf's held books observation must not re-run at capture rate (P1: cost ∝ viewport + edit)")
         }
     }
