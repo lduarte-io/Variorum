@@ -600,17 +600,18 @@ final class BookViewModel {
 
     /// The last settled size of each expanded note's text surface (read-
     /// cheap or live), keyed by post — session view state, never persisted.
-    /// Why it exists: Outline's lazy column re-realizes an expanded story
-    /// every time it scrolls back into range, and the surface comes back
-    /// at its placeholder (24/40 pt), grows to a first measure, then to its
+    /// Why it exists: an expanded note's row (`OutlinePostRow`, one row of
+    /// the column's one `ForEach`, keyed by its row id) mounts its text
+    /// surface every time it comes near the viewport and releases it when
+    /// it leaves (P3), and a surface with no size to reserve comes back at
+    /// its placeholder (24/40 pt), grows to a first measure, then to its
     /// final ~20,000 pt — thousands of points of layout change per row,
     /// several rows at once, for hundreds of milliseconds. Under that
-    /// churn the container's estimates never converge and no scroll
-    /// request lands (the page lands inside the wrong story). A row that
-    /// remembers its size reserves it from the
-    /// first frame it is realized (`OutlinePostRow`), so the column's
-    /// layout is right at once and only a story opened for the FIRST time
-    /// ever grows — at the top of the page, downward, harmlessly.
+    /// churn the rows below it keep moving under a landing, and the page
+    /// lands inside the wrong story. A row that remembers its size reserves
+    /// it from the first frame it is realized (`StableSurface`), so the
+    /// column's layout is right at once and only a story opened for the
+    /// FIRST time ever grows — at the top of the page, downward, harmlessly.
     ///
     /// `@ObservationIgnored`: written at geometry cadence and read only at
     /// a row's realization — an observed property here would re-render the

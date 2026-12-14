@@ -2126,10 +2126,9 @@ struct BookView: View {
     /// The Outline's own page bookkeeping — NOT render state. Nothing in the
     /// body reads it, so it lives in a reference box that `@State` merely
     /// holds: its mutations never invalidate the view. (A `@State` slot
-    /// written on every content report re-lays the lazy column out on each
-    /// write; every relayout re-estimates the unrealized rows and moves the
-    /// content height, which is one more report — a loop of the landing's
-    /// own making, measured at ~7 Hz.)
+    /// written on every content report re-lays the column out on each
+    /// write, and a relayout that moves the content height is one more
+    /// report — a loop of the landing's own making.)
     ///
     /// The LANDING's own bookkeeping lives in the one authority
     /// (`LandingAuthority`, `Surface/`) — the pending anchor, the hops, the
@@ -3104,7 +3103,7 @@ struct BookView: View {
             // Reveal is SCROLL-TO and never an auto-expand: posts open collapsed
             // (QUESTIONS #43(a)), and the ROW carries the `page-<id>` anchor
             // whichever form it wears — never an inner view, whose id on an
-            // unrealized lazy row is unknown to the scroll reader. The navigator's
+            // unrealized row is unknown to the scroll reader. The navigator's
             // note-row click focuses AND reveals, so the arrival is unfolded by her
             // own act, never by the reveal.
             .onAppear {
@@ -5063,8 +5062,8 @@ private struct OutlinePostRow: View {
 
     /// Row 53: is this row near the viewport? An EXPANDED row far from it
     /// renders a placeholder of its remembered height instead of its text
-    /// surface — the book's own virtualization of the heavy unit, now that
-    /// expanded rows stand outside the lazy containers. Its first value only
+    /// surface — the book's own virtualization of the heavy unit, since no
+    /// lazy container holds the column. Its first value only
     /// is the caller's (`bornNear`): a note opened where the page already
     /// stood it inside the near band mounts its surfaces from its first
     /// frame (A-1232-13); every other row starts far, so a far row never
