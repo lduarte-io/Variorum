@@ -238,6 +238,23 @@ dec11 holds the Pro's stage for wave 2 (announced 2026-12-13; this run's claim n
 - **Three more DEBUG lines in the phone app would let six fixed waits wait for their events (session 1b's proposal; A-1324-33 (3)).** Each is read by tests only: a count of a listing's landings on `MobileLibraryViewModel` (two sites in the filter suite), a count of loads on `MobileVersionsModel` (three sites), and a count of finished deletes on `MobileBlockListModel` (one site). Without them those six keep their fixed turns — about 7.6 s of the eight suites' run — because each ends in a write that changes no value, which nothing test-side can see. The exact lines are in `notes/plans/vx-1324/unit-1b-phone-conversion.md`, FOR THE ORCHESTRATOR 4.
 - **Riders not taken:** the list under THE ROSTER.
 
+## THE READ BEFORE A WHOLE MAC RUN (VX-1363; A-1324-37 — kept here so it outlives the session that wrote it)
+
+**What it tells.** Whether this machine is, right now, in the state where a hosted run keeps large page mounts alive past their tests (the state in which a whole Mac run fills SwiftUI's graph table and its host dies about 42 minutes in), or the state where they are let go (a whole run gets through). It takes 25 seconds on the stage, in a normal host, and is not a timing.
+
+**What it needs.** The fourth pinned checkout, `~/dev/variorum-vx-1324-pin4` (detached at `1f212f43e`), with unit 8's four probe files in its ignored `App/Variorum/VariorumTests/scratchpad/` and its built set `App/Variorum/DerivedData/vx1324-u8`. Both are rebuildable from this branch: `git worktree add --detach <path> 1f212f43e`; copy `notes/plans/vx-1324/probes/AAAVX1324U8StartProbeTests.swift.txt`, `ZZVX1324U8OutlineRigProbeTests.swift.txt`, `ZZVX1324U8CandidatesProbeTests.swift.txt` and `ZZZVX1324U8EndProbeTests.swift.txt` into that scratchpad without `.txt`; from its `App/Variorum`, `xcodebuild build-for-testing -scheme Variorum -destination 'platform=macOS' -configuration Debug -derivedDataPath DerivedData/vx1324-u8`. The runner is `notes/plans/vx-1324/probes/u8-leg.zsh.txt`, run from a copy.
+
+**The command** (under a held stage claim, from the coordinator's line; zero Variorum instances first): `zsh <copy>/u8-leg.zsh ~/dev/variorum-vx-1324-pin4 R<n>` — `R` and a number not used before (each read keeps its own folder, `DerivedData/vx1324-u8/u8w/R<n>/`); wait for `u8w/R<n>.done`; release.
+
+**How to read it** (`u8w/R<n>/console.log`):
+- `U8PROBE LEFT[d] c.hosting=freed c.model=freed c.session=freed c.structure=freed`, and the same for every mount through `LEFT[g]`, with `CENSUS[j.end] … agInUseMB` at about 1 and `agRegionMB` at 64: **let go.** A whole run started now is in the state that got through on 2026-12-14 (7,105 tests, no crash).
+- `LEFT[d] c.hosting=ALIVE …`, the in-use figure climbing about 20 MB a mount to about 80 and the region stepping to 256: **kept.** A whole run started now is expected to die at the ceiling. This is also the one moment a release can be proven: take the machine's state at once (`notes/plans/vx-1324/probes/u8-state-snapshot.zsh.txt`, read-only; its let-go baseline is in the main checkout's ignored `App/Variorum/DerivedData/vx1324-evidence/u8-state/`), then run the candidates in front, `zsh <copy>/u8-leg.zsh <pin> C<n>` (about a minute; the control must read `hosting=ALIVE` or the leg is void), and read which `CAND[…]` line says `freed`.
+- The run's own line must be "Test run with 10 tests in 1 suite passed"; anything else is no read.
+
+**During a whole run** the same state shows from outside within ten minutes: `vmmap -forkCorpse -summary <host pid> | grep -a AttributeGraph` — the `AttributeGraph_0x…` row's BYTES ALLOCATED column at a few MB (let go) or climbing by tens of MB (kept); never its virtual size. **At a run's end** the alarm's own line says it from inside (`graph table: … MiB in use now`), once VX-1363's PR has landed.
+
+**What is not known:** what switches the state. Ruled out: the test code, the turns a page is given, the window being key, the app being active, display sleep, the keyboard-navigation setting, the Debug app's defaults. A find-bar test that also flips with the machine is a second read of what may be the same state (F-1324-6).
+
 ## UNIT BRIEFS
 
 ### UNIT 1 BRIEF, SESSION 1a — the phone's fixed waits wait for their events: the harness first, then the slowest suites (VX-1266)
