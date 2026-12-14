@@ -1,10 +1,10 @@
 # VX-1170 UNIT 5 — the Takes return (VX-792 · VX-784 · VX-786; the VX-1349 / F-1170-14 fold decision)
 
-**NOT DONE (first line, kept current):** RETURNED for the architect — VX-784 is NOT built (its "no visible hop" is the architect's to rule, Q1) and the VX-1349 / F-1170-14 folds wait for his word (Q2, Q3). VX-792 and VX-786 are BUILT with their pins but NOT run: every red/green is PENDING the window (no hosted test has run in this unit). No walk row walked.
+**NOT DONE (first line, kept current):** READY — every fix and pin is built (A-1170-24 ruled VX-784 option (a)); NOTHING has run: every red/green, VX-786's hollow-or-not and VX-1349's measure-and-close are PENDING the window (WINDOW PLAN below), which waits for the coordinator's GO after its QUIET; no walk row walked.
 
 The brief is `notes/plans/vx-1170-takes-compare-follow-ups.md`, UNIT 5 BRIEF (pieces 1–4), with the orchestrator's amendments at the spawn: piece 2 (VX-784) and the VX-1349 / F-1170-14 fold decisions share one trace (the landing family's reveal and rest roads) and RETURN before building where the brief says so or where a fold needs the architect's word; piece 1 builds to P-1170-1 as ruled; piece 3 is probe-first; no rider. S-1…S-5, A-1170-15/-16/-23, the findings F-1170-1/-4/-11/-14/-15 and the ENVIRONMENT TRAPS bind. Evidence classes on every claim: **MEASURED** (a named run or log) · **TRACED** (code or history, read by me) · **READING** (not yet shown) · **PENDING** (a window owes it).
 
-**Runs I started that are still alive:** none (the compile checks into `vx1170-u5-pre` ended; that folder is a throwaway compile check, deleted before the window's products are built). **Reverts in flight:** none. **Probes in the tree:** none.
+**Runs I started that are still alive:** none. **Reverts in flight:** none (the REV build's named revert restored 23:30:36, `git diff` empty). **Reverts in flight:** none. **Probes in the tree:** none.
 
 ## LIVE STATUS
 
@@ -14,10 +14,10 @@ The brief is `notes/plans/vx-1170-takes-compare-follow-ups.md`, UNIT 5 BRIEF (pi
 | B | The compile check: the merged tip headless (`vx1170-u5-pre`) | DONE — MEASURED: `ebe8cbf0d` (main merged at `d490a53b9`) "** TEST BUILD SUCCEEDED **", exit 0, 22:52:41 → 22:56:22, 0 `error:` lines, the lockfile untouched (porcelain after: empty). The merge compiles; no STOP |
 | T | The shared trace: the landing family's reveal and rest roads (VX-784; VX-1349; F-1170-14) | DONE (TRACED; the harness reproduction and the VX-1349 reading are PENDING the window) — THE TRACE below |
 | 1 | VX-792 — the pre-projection face (P-1170-1) and the header's fan style | BUILT, red/green PENDING the window — pins `0ae498bb4`, fix `f943af9f2` (PIECE 1 below) |
-| 2 | VX-784 — the ride-through road's hops (RETURN before building where the brief says so) | RETURNED (Q1) — traced; nothing built |
+| 2 | VX-784 — the ride-through road's hops | BUILT to A-1170-24 (a), red/green PENDING the window — pin `c9571f3da`, fix `81c7c5956` (PIECE 2 below) |
 | 3 | VX-786 — the probe-as-pin (red proceeds; green is record-only) | BUILT, red PENDING the window — the probe-pin `0ae498bb4`, the fix and its pure pins `f943af9f2` + `49d07c69a` (PIECE 3 below; a green on the revert withdraws the fix) |
-| D | The VX-1349 / F-1170-14 fold recommendations (RETURN for the architect's word) | RETURNED (Q2, Q3) |
-| 4 | The window (fix and revert products), the walk rows | NOT STARTED |
+| D | The VX-1349 / F-1170-14 fold recommendations | RULED (A-1170-24): VX-1349 measure-and-close by the window's D1349 leg (probe written, in both products); F-1170-14 minted as VX-1360 by the orchestrator |
+| 4 | The window (fix and revert products), the walk rows | READY — FIX `vx1170-u5-fix` BUILT 23:24 (TEST BUILD SUCCEEDED); REV `vx1170-u5-rev` BUILT 23:30 under the named revert (`probes/u5-revert.diff.txt` applied 23:25:00, the build's meta showing exactly its three files; TEST BUILD SUCCEEDED; RESTORED 23:30:36 with `git restore --staged --worktree`, `git diff -- App Sources` EMPTY, app code = `81c7c5956`'s); both products carry the VX-1349 probe (sha256 `25ecb79c0b76…`); no further build — the coordinator's QUIET holds until its lift; WINDOW PLAN and WALK ROWS below; the throwaway `vx1170-u5-pre` deleted |
 
 ## THE TRACE — the landing family's reveal and rest roads (VX-784 · VX-1349 · F-1170-14)
 
