@@ -94,6 +94,32 @@ The pin alone, outside its suite, is red on FIX and green on PRE (new — F-1170
 
 About 20 minutes with the checks (three builds, not the two first estimated: each revert arm needs the amended pin compiled against its own app code).
 
+**THE GAP'S BUILDS, DONE (the coordinator's word at 22:14):** NEW `vx1170-u4-fix` (`01d029426` = `53dce1fab`'s app code; the natural probe v2 in the scratchpad, sha256 `fce71b1d9863…`) — two attempts failed on the STRADDLE probe alone (Swift 6 region isolation at its notification observers, `build-new-v0/v1-failed.log`), so the straddle probe was taken out of the scratchpad (its text kept as it ran in window 1) and the third attempt **TEST BUILD SUCCEEDED** (… → 22:30), porcelain empty. GUARD1 `vx1170-u4-fixclean` — the named revert applied 22:30:24 (`git diff 5af9b1af3 --` app and trait EMPTY), **TEST BUILD SUCCEEDED** 22:32, restored 22:32:21 (`git diff` empty). PRE `vx1170-u4-pre` — the named revert applied 22:32:21 (`git diff f9bb1b04b --` app and trait EMPTY), **TEST BUILD SUCCEEDED** 22:38, restored 22:38:33 (`git diff` empty, the reframed guard's lines present). The claim line the coordinator gave names NEW as `44d313e57`; the NEW product carries `53dce1fab`, its comment-only successor.
+
+### VERIFICATION WINDOW PLAN (the third session; every leg RUNS a prebuilt product; no build, no source edit, no revert inside the window; NO active-host leg this window)
+
+1. **Products:** NEW `vx1170-u4-fix` (the reframed guard) · GUARD1 `vx1170-u4-fixclean` (the guard as first built, with the amended seam pin) · PRE `vx1170-u4-pre` (before the guard, with the amended seam pin). **All three carry the natural probe v2, inert unless `TEST_RUNNER_VX788N_PROBE=1`; none is probe-free.** The 43-suite slice runs on NEW in the NORMAL host (the inert probe suite is not among its 43 types); there is no active-host leg in this window — the merge gate's whole-Mac run under `Tools/active-host` is on a clean product.
+2. **Preconditions at the GO:** zero instances by path; porcelain empty; `uptime`, no `swift-frontend`; the `.ips` count; Problem Reporter not up.
+3. **Command:** `zsh notes/plans/vx-1170/probes/u4t-window2.zsh.txt verify` in its own session; legs through `probes/u4t-leg.zsh.txt`; window folder `DerivedData/vx1170-u4t-window/`; red and probe logs to `~/dev/variorum/App/Variorum/DerivedData/vx1170-evidence/u4t-<LEG>.log`.
+4. **Legs, in order (QUIET throughout):**
+
+| # | Leg | Product · selection (count) · knobs | Expect ≥ | Predicted (named before it runs) | Min |
+|---|---|---|---|---|---|
+| 1–3 | VSPN1–3 | NEW · `TakesArticleScrollTests/aShortRowStraddlingTheFoldComesBackAboveIt()` (1, test-level; executed = 1 guards it) · none | 1 each | **PASS ×3 — the decider** (A-1170-23's empirical caveat): "✔ Test run with 1 test in 1 suite passed". If any is red: the reframed guard does not serve → the withdrawal, row (ii), as A-1170-22 words it | 1.5 |
+| 4 | VSPG | GUARD1 · the same | 1 | **FAIL** "her block is not realized after the remount" (the straddle pin's red-on-old for the remount publish) | 0.5 |
+| 5 | VSPP | PRE · the same | 1 | PASS (the no-wrap publish papers over it — PINP's reading) | 0.5 |
+| 6 | VSEAMN | NEW · `(PaneFirstWidthTests)` (1) · none | 4 | "✔ Test run with 4 tests in 1 suite passed" | 0.5 |
+| 7 | VSEAMG | GUARD1 · the same | 4 | FAIL ONLY `aPanePublishesNoFabricatedHeightBeforeItHasWidth(_:)`, both cases, both voices, on its REMOUNT lines (the one-publish line and the remembered-value line); its first-mount lines and the other three tests PASS | 0.5 |
+| 8 | VSEAMP | PRE · the same | 4 | FAIL ONLY `aPanePublishesNoFabricatedHeightBeforeItHasWidth(_:)`, both cases, on its FIRST-MOUNT lines (a publish without width; the first publish at width 0) and its remount value line (the no-wrap value); the other three tests PASS | 0.5 |
+| 9 | VNNEW | NEW · `(ZZVX788NaturalProbe)` (1) · `TEST_RUNNER_VX788N_PROBE=1` | 5 | 5 passed; 34/34 `VERDICT … seed=0 offAtWidth=0 unplaced=0 standing=0`; **0** view-update warnings (the remembered publish leaves on a main-queue turn, outside the update — S5's re-made cells included) | 1 |
+| 10 | VNPRE | PRE · the same | 5 | 5 passed; 34/34 clean; ≈305 warnings (N1's reading) | 1 |
+| 11 | VCARD | NEW · `(TakesCardHeightTests)` (1) | 17 | 17 passed; **0** view-update warnings on first mounts AND remounts (the same reason); PRE's 48 and GUARD1's 0 stand from the second session | 0.5 |
+| 12 | VBOARD | NEW · the 43 types (unit 1's 35 + Compare's 8, `u4t-window2.zsh.txt`'s array) | 285 | "━ Test run with 291 tests in 43 suites passed … with 1 known issue." (`ringHoldsIt`); the straddle pin passing in its suite; warnings near the second session's 54 or lower | 5 |
+
+5. **Forced or reverted legs:** none inside the window; GUARD1 and PRE are the two revert arms by construction. Predicted red: VSPG, VSEAMG, VSEAMP only.
+6. **Minutes, honestly:** twelve legs ≈ 12.5 (eleven host launches ≈ 20 s each plus BOARD's ≈ 4 min) + checks ≈ 2.5 → **about 15 minutes; ask 18. QUIET throughout; nothing takes the screen.**
+7. **At the end:** zero instances, porcelain, `.ips`, Problem Reporter, release; one result line per leg.
+
 ---
 
 ## SECOND SESSION'S RECORD (kept verbatim below; its NOT DONE line was current at its cut)
