@@ -59,7 +59,7 @@ Captures under `App/Variorum/DerivedData/vx1232-b5-screens/` (made at the GO), n
 
 **Launch 2 — `vx1232-b5-old` (OLD, the befores), Study throughout:** **K3o** — Shared name at the top, `K3o.png`; **K6o** — a new book **"K6o empty"** with "walk chapter" and "garden", `K6o-before.png`, `K6o.mov` around walk chapter's "+ new note", `K6o-after.png` (left as made); **K4o** (optional) — Settings ▸ General ▸ the palette row, `K4o.png`. Then the quit by pid, the defaults diff, SEAM-STOP.
 
-**K2 — an offer for the GO to rule (no act unless the GO says so):** K2's two picks leave "this week" stored as created ↑ (it was stored manual, which the fixed tree reads as the same order). The OLD app's dial still lists its gathering row "As collected", which saves manual. If the GO says so, launch 2 ends with that one pick on "this week" (a still of its receipt), and the store's order is back to manual exactly; otherwise the stored created ↑ is left and reported.
+**K2 — RULED by the orchestrator (18:05): LEAVE IT and report.** K2's two picks leave "this week" stored as created ↑ (it was stored manual). On a gathering that is the same order — a gathering holds no positions, and the fixed tree reads a stored manual as created ↑ (`BookOrderChoices.effective`) — so the fixed dial's face reads "Created ↑ ▾" either way and nothing on the page moves. No store write is taken through the OLD app's dial to restore the stored spelling (the old tree shows faces; it does not write). The changed stored value is reported under WHAT WAS MADE OR CHANGED, for the orchestrator's closeout note to her bundle.
 
 **K5** is not drivable (the checklist says so: the face shows only on a store failure no door can cause; `RawErrorWordsTests` is its evidence).
 
