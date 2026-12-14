@@ -1,6 +1,6 @@
 # VX-1324 UNIT 9 — the branch of what ran green: the parked units' code taken back out, the rest compiled and run again (A-1324-38)
 
-**NOT DONE (first line, kept current):** pieces 1 (the classification), 2 (the removal, its three checks shown) and 4 (the headless pins, every line as recorded) are DONE; the build line (piece 3) and the WINDOW PLAN (piece 5) are WRITTEN. NOT done yet: piece 3's build itself (waits for the QUIET to lift and the orchestrator's word — nothing has been compiled), piece 5's legs (after the build: READY, then a GO), piece 6 (the comment pass).
+**NOT DONE (first line, kept current):** pieces 1 (the classification), 2 (the removal, its three checks shown), 4 (the headless pins, every line as recorded) and 6 (the comment pass: one comment corrected) are DONE; the build line (piece 3) and the WINDOW PLAN (piece 5) are WRITTEN. NOT done yet: piece 3's build itself (waits for the QUIET to lift and the orchestrator's word — nothing has been compiled), piece 5's legs (after the build: READY, then a GO). The roster's re-listing, the ladder and the gate are the orchestrator's (A-1324-38).
 
 The brief is `notes/plans/vx-1324-test-harness-part-three.md`, UNIT 9 BRIEF; A-1324-36 and A-1324-38 govern it; her words, the BINDING PRINCIPLES, the review foci and the ENVIRONMENT TRAPS bind, read with this worktree's path (`~/dev/variorum-vx-1324-green`, branch `vx-1324-what-ran-green`). Evidence classes on every claim: **MEASURED** (a named run or command's output) · **TRACED** (code or history read by me) · **READING** (not yet shown) · **PENDING** (a window or a build owes it).
 
@@ -16,7 +16,7 @@ The brief is `notes/plans/vx-1324-test-harness-part-three.md`, UNIT 9 BRIEF; A-1
 | 3 | Compile: one Mac `build-for-testing` from scratch | PLANNED — the build line is PIECE 3 below; NOT RUN (a QUIET; the orchestrator's word starts it) |
 | 4 | The headless pins, re-run | DONE (this commit) — 35 of 35 and 17 of 17; 21 of 21 and 14 of 14; 9 of 9 (PIECE 4 below) |
 | 5 | The three green legs again (WINDOW PLAN, READY, the GO) | PLANNED — the WINDOW PLAN below (three legs, every TYPE array re-counted on this tree: 43, 114, 98); READY is owed after the build |
-| 6 | The final comment pass | NOT-STARTED |
+| 6 | The final comment pass | DONE (this commit) — PIECE 6 below: one comment corrected (`Tools/hosted-run`'s header named a ruling id); every other added comment read and kept; the driver's pins re-run after it: 35 of 35, 17 of 17 |
 
 ## PIECE 1 — THE CLASSIFICATION (TRACED from the branch's history; MEASURED by the commands quoted)
 
@@ -216,3 +216,17 @@ no `--claim` (more legs and reads follow each; the session releases after the la
 **(5) Minutes, honestly:** L1 about 1, M about 2.5, L2 about 2.5, the four exports and the reads about 2, the checks at the GO and the end about 2 — **about 10; asking 15.** Not timing legs: no QUIET machine needed; they may run beside other efforts' builds.
 
 **(6) A rule of the window:** an unpredicted red ends the window after that leg's read: no further leg starts, the last export is taken, the stage is released, and the red comes back traced.
+
+## PIECE 6 — THE FINAL COMMENT PASS (CLAUDE.md's comment rule; the brief: no dates, no unit, leg or ruling ids in code; a comment naming a parked thing corrected in place)
+
+**Read, every one (TRACED):** each comment line the kept diff adds against main — 158 in the Swift files (`git diff -U0 origin/main...HEAD -- App`, the lines that open with `//`, `///`, `/*` or `*`, and the six trailing `//` notes in `LeftWindowsCoverage.swift`'s parser, each naming the shape it steps over: `->`, `T? / T!`, `T<…>`, `Module.T`, `W<T>`, `class W<T>: NSWindow`), and every `#` line and help line the kept diff adds under `Tools/`, plus the README's added lines; then a scan of the same for dates, unit / session / leg / round / batch ids, ruling and finding ids (`[AFRSHP]-1nnn-n`), status words (PROVISIONAL, PENDING, TODO, FIXME, WIP), line-number pointers, future tense, and every parked name.
+
+**Corrected in place (this commit):** `Tools/hosted-run`'s header ended its first sentence "… within the limits A-1324-10 sets a script of this kind." — a ruling id of this run in code. Now: "… a window reads; what it may touch is THE CLAIM and NEVER below." — the two sections of the same header that state those limits. A comment-only change: `zsh -n` clean, and the driver's pins re-run on it: "hosted-run pins: 0 failing of 35" (25 s) and "hosted-run mutants: 17 of 17 went red" (81 s) (MEASURED). It is the one place a kept file now differs from the parked branch's tip; PIECE 2's check 3 was taken before it.
+
+**Kept as they are, with why:**
+- **No comment in the kept code names a parked thing** (PIECE 2, check 2, and the scan above).
+- **The pointers are one a comment and are tickets** (VX-1299, VX-1312, VX-1313, VX-1315, VX-1333, VX-677) or `notes/`-free file references inside the kit (`Tools/WalkKit/README.md`, `pins/press-exit-two.zsh`).
+- **Measured mechanism notes stay** (the comment rule keeps them): the Takes entry landing "measured about 0.3 s in" and the state's 1.2-s life (`TakesEntryBandTests`); the 200-ms main-thread hold in the marks' pin (an oracle's explanation); the README's "On macOS 27.0.1 … AXError -25200" (the measured answer behind the workaround).
+- **The dates in `Tools/hosted-run-pins.zsh`** ("Test Suite 'All tests' started at 2026-12-13 20:00:00.000.") are the stub's fixture lines — the shape of an `xcodebuild` log the reader parses — not comments.
+- **The three skills' seven lines** are not code: their wording, and their one pointer a line (R-1321-3, VX-1332), are A-1324-16's ruling, and her four gate lines are untouched (unit 6's identity check). Not edited.
+- **`LeftWindowsLetGo.swift`'s yielded header** (session 5a's): left as main has it — still fenced by Takes & Compare's open branch (the brief).
