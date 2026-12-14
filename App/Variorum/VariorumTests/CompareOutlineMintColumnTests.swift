@@ -213,8 +213,9 @@ struct CompareOutlineMintOncePerFlightTests {
             #expect(model.noPeerIsOpen, "fixture: no version peer, so the board opens on the offer band")
 
             let secondPressSawNothingLanded = LockIsolated(false)
-            let first = Task { await model.makeOutlinePost() }
-            let second = Task {
+            // Both main-actor tasks: main's executor runs them in the order made.
+            let first = Task { @MainActor in await model.makeOutlinePost() }
+            let second = Task { @MainActor in
                 secondPressSawNothingLanded.setValue(model.peerSlots.allSatisfy { $0.postID == nil })
                 await model.makeOutlinePost()
             }
@@ -248,7 +249,8 @@ struct CompareOutlineMintOncePerFlightTests {
                 pressed.setValue(true)
                 DispatchQueue.main.sync {
                     MainActor.assumeIsolated {
-                        secondPress.setValue(Task { await model.makeOutlinePost() })
+                        // A main-actor task, enqueued ahead of the first act's resume.
+                        secondPress.setValue(Task { @MainActor in await model.makeOutlinePost() })
                     }
                 }
             }
