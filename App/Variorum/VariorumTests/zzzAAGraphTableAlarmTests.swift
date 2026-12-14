@@ -18,17 +18,17 @@
 //  the table's base address as a variable in its data segment, `AGGraphVMRegionBaseAddress`,
 //  rewritten at each growth; it is loaded here and never called. From that address the table is
 //  a run of untagged map entries whose sizes add up to exactly one step — at the 64 MiB step four
-//  entries, the first two of 1 and 3 MiB (each growth keeping the old contents at its front, in
-//  the outside reading) — and other mappings, untagged ones among them, can follow it with no
-//  gap. So the walk takes entries that touch, from one that begins exactly at the base, carrying
-//  the first one's tag, and the table is the last step their running sum lands on exactly. A
+//  entries of 1, 3, 12 and 48 MiB (each growth keeping the old contents at its front, in the
+//  outside reading) — and other mappings, untagged ones among them, can follow it with no gap.
+//  So the walk takes entries that touch, from one that begins exactly at the base, carrying the
+//  first one's tag, and the table is the last step their running sum lands on exactly. A
 //  per-page query over that step counts the pages in use: present and not given back as reusable.
 //  A page the compressor holds is not counted, so under memory pressure the figure can read low;
 //  the step is the reading that cannot. Such pages are printed as their own figure when there are
 //  any and never added in, because they may be pages the table has already let go: on a host under
 //  pressure, 11.5 MiB the table had given back read as held by the compressor. Read from outside
 //  against a forked copy of the host (`vmmap -forkCorpse`), the mapping at the base is the one
-//  vmmap names after the table's malloc zone, and these pages in use run about 15–25% above that
+//  vmmap names after the table's malloc zone, and these pages in use run about 10–25% above that
 //  zone's bytes allocated, since a page counts whole once any of its bytes is live: an alarm, not
 //  an account.
 //
