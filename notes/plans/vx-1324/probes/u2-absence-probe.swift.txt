@@ -1,0 +1,541 @@
+//
+//  ZZU2AbsenceProbeTests.swift — PROBE, ignored scratchpad, never committed
+//  (its text is kept as notes/plans/vx-1324/probes/u2-absence-probe.swift.txt).
+//
+//  The forced legs of VX-1324 unit 2 (piece 4). Each built check is run twice
+//  with the thing it forbids made to happen LATE by construction: its OLD body
+//  (verbatim from 0bcc3f0b6) and its NEW body (verbatim from the commit named).
+//  Every issue an arm records is captured as an intermittent known issue and
+//  printed as its reading: `grep -a 'U2PROBE\[' <log>`.
+//
+
+import Dependencies
+import Foundation
+import GRDB
+import SwiftUI
+import Testing
+import UIKit
+import VariorumCore
+@testable import VariorumMobile
+
+// MARK: - The probe's own tools
+
+/// One arm: its body's issues captured, its reading printed.
+@MainActor
+private func reading(
+    _ arm: String, predicted: String, _ body: @MainActor () async throws -> Void
+) async {
+    let seen = LockIsolated<[String]>([])
+    await withKnownIssue("probe arm \(arm) — every issue is its reading", isIntermittent: true) {
+        try await body()
+    } matching: { issue in
+        seen.withValue { $0.append(String(describing: issue).replacingOccurrences(of: "\n", with: " ")) }
+        return true
+    }
+    let issues = seen.value
+    print("U2PROBE[\(arm)] predicted=\(predicted) | issues=\(issues.count)"
+        + issues.enumerated().map { " | #\($0.offset + 1) \($0.element.prefix(260))" }.joined())
+}
+
+/// The store's writer held by one job, which runs `work` once let go — store
+/// work that is late on the store's queue by construction.
+private struct HeldWriter: Sendable {
+    let entered: LockIsolated<Bool>
+    let gate: DispatchSemaphore
+    let once: LockIsolated<Bool>
+    let job: Task<Void, any Error>
+
+    func letGo() {
+        let first = once.withValue { done -> Bool in
+            defer { done = true }
+            return !done
+        }
+        if first { gate.signal() }
+    }
+
+    func letGo(after delay: Duration) {
+        let held = self
+        Task.detached {
+            try? await Task.sleep(for: delay)
+            held.letGo()
+        }
+    }
+}
+
+@MainActor
+private func holdTheWriter(
+    _ db: AppDatabase, then work: @escaping @Sendable (Database) throws -> Void
+) async throws -> HeldWriter {
+    let entered = LockIsolated(false)
+    let gate = DispatchSemaphore(value: 0)
+    let job = Task.detached {
+        try await db.write { db in
+            entered.setValue(true)
+            gate.wait()
+            try work(db)
+        }
+    }
+    let held = HeldWriter(entered: entered, gate: gate, once: LockIsolated(false), job: job)
+    try await StoreMoment.until("the store's writer is held") { entered.value }
+    return held
+}
+
+@MainActor
+private func seedNotes(_ session: AppSession, _ count: Int, prefix: String = "n") async throws -> [String] {
+    try await session.runner.run { ops in
+        try (0..<count).map { index in
+            let post = try ops.createPost(title: String(format: "\(prefix) %03d", index))
+            _ = try ops.newBlock(in: post.id, text: "Words \(index).", at: .end)
+            return post.id
+        }
+    }
+}
+
+@MainActor
+private func seedOneBlockNote(_ session: AppSession, title: String) async throws
+    -> (postID: String, variantID: String) {
+    let post = try await session.runner.run { ops in try ops.createPost(title: title, profile: .blog) }
+    let block = try await session.runner.run { ops in try ops.newBlock(in: post.id, text: "Base.", at: .end) }
+    return (post.id, block.variant.id)
+}
+
+@MainActor
+@Observable
+private final class ProbeGate { var shown = true }
+
+private struct ProbeScreenHost: View {
+    let gate: ProbeGate
+    let build: @MainActor () -> MobileWriteScreen
+    var body: some View {
+        if gate.shown { build() } else { Color.clear }
+    }
+}
+
+@MainActor
+private final class ProbeBuiltScreen {
+    let gate = ProbeGate()
+    let surface: HostedSurface<ProbeScreenHost>
+    init(_ build: @escaping @MainActor () -> MobileWriteScreen) {
+        surface = HostedSurface(ProbeScreenHost(gate: gate, build: build))
+    }
+    func close() { gate.shown = false }
+    func tearDown() { surface.tearDown() }
+}
+
+/// `MobileNoteHoldTests`' `leave`, exactly.
+@MainActor
+private func leave(_ model: MobileEditorViewModel, _ session: AppSession) async {
+    let shown = model.arrivalCount
+    await model.teardown()
+    await session.savepointOnLeaving(model.postID)
+    model.releaseAutosaveHold(ifNotShownSince: shown)
+}
+
+// MARK: - The worlds (each the original test's setup, up to its check's road)
+
+/// `MobileShelfPerfTests.aBooklessCaptureDoesNotWakeTheShelfObservation` up to the mint.
+@MainActor
+private func shelfWorld(
+    _ body: @MainActor (AppSession, AppDatabase, MobileShelfViewModel, Int) async throws -> Void
+) async throws {
+    try await withEditorWorld { session, db in
+        for index in 0..<6 {
+            _ = try await session.runner.run { ops in
+                try ops.createReading(name: "Book \(index)", kind: .book)
+            }
+        }
+        let shelf = MobileShelfViewModel(session: session)
+        let observation = Task { await shelf.start() }
+        defer { observation.cancel() }
+        for _ in 0..<40 {
+            if !shelf.books.isEmpty { break }
+            try? await Task.sleep(for: .milliseconds(20))
+        }
+        #expect(shelf.books.count == 6)
+        let before = shelf.observationTicks
+        let box = MobileQuickNoteModel(session: session)
+        box.sleep = { _ in throw CancellationError() }
+        box.autosaveSleep = { _ in throw CancellationError() }
+        box.text = "A bookless capture."
+        _ = await box.mintNow()
+        try await body(session, db, shelf, before)
+    }
+}
+
+/// `MobileLibraryPagingRulesTests.aShortCompleteListingThatAPageReachesPastIsNotChased`
+/// up to its first page's landing.
+@MainActor
+private func pagingWorld(
+    _ body: @MainActor (AppSession, AppDatabase, MobileLibraryViewModel) async throws -> Void
+) async throws {
+    try await withEditorWorld { session, db in
+        _ = try await seedNotes(session, 3)
+        let model = MobileLibraryViewModel(session: session, listingLimit: 4)
+        await model.hold(model.hold(onScreen: false))
+        #expect(model.all.count == 3 && !model.allHasMore, "the premise: a short listing, complete")
+        _ = try await seedNotes(session, 3, prefix: "later")
+        let held = Task { await model.hold(model.hold(onScreen: true)) }
+        defer { held.cancel() }
+        try await StoreMoment.until("the first page landed") { model.all.count == 4 }
+        try await body(session, db, model)
+    }
+}
+
+/// `MobileNoteOpenOnceTests.openingANoteReadsNoListingOfEveryBookOrEveryTag` up to its mount.
+@MainActor
+private func chipsWorld(
+    _ body: @MainActor (AppDatabase, LockIsolated<[String]>) async throws -> Void
+) async throws {
+    try await withEditorWorld { session, db in
+        let postID = try await session.runner.run { ops -> String in
+            let post = try ops.createPost(title: "Harbor", profile: .blog)
+            _ = try ops.newBlock(in: post.id, text: "Base.", at: .end)
+            let sea = try ops.createTag(name: "sea")
+            _ = try ops.applyTag(sea.id, toPost: post.id)
+            _ = try ops.createTag(name: "wind")
+            _ = try ops.createTag(name: "salt")
+            let essays = try ops.createReading(name: "Essays", kind: .book)
+            _ = try ops.addPostToReading(post.id, to: essays.id)
+            _ = try ops.createReading(name: "Spare", kind: .book)
+            _ = try ops.createReading(
+                name: "By the Water", kind: .gathering, querySpec: #"{"tags":["sea"]}"#)
+            return post.id
+        }
+        let log = try OpenOnceTrace.start(on: db)
+        defer { try? OpenOnceTrace.stop(on: db) }
+        let router = MobileShellRouter()
+        let surface = HostedSurface(MobileWriteScreen(
+            session: session, postID: postID, router: router, tab: .library))
+        defer { surface.tearDown() }
+        try await body(db, log)
+    }
+}
+
+/// `MobileNoteHoldTests`' parked-leaving pins up to the held store.
+@MainActor
+private func holdWorld(
+    _ body: @MainActor (AppSession, MobileEditorViewModel, HeldWriter) async throws -> Void
+) async throws {
+    try await withEditorWorld { session, db in
+        let note = try await seedOneBlockNote(session, title: "hold")
+        let (model, _) = makeEditor(session, postID: note.postID)
+        await model.takeAutosaveHold()
+        await model.arrive(focus: false)
+        #expect(model.observesAutosave, "an arrived editor listens")
+        let held = try await holdTheWriter(db) { _ in }
+        defer { held.letGo() }
+        try await body(session, model, held)
+    }
+}
+
+// MARK: - The forced legs
+
+@MainActor
+@Suite("ZZ VX-1324 unit 2 — the absences' forced legs (probe)", .serialized)
+struct ZZU2AbsenceProbeTests {
+
+    // R12 — a capture that wakes the shelf, its commit late on the store's queue.
+
+    @Test func r12OldForced() async {
+        await reading("r12-old-forced", predicted: "0 issues; the wake lands after the check (vacuous)") {
+            try await shelfWorld { _, db, shelf, before in
+                let bookID = try #require(shelf.books.first?.reading.id)
+                let held = try await holdTheWriter(db) { db in
+                    try db.execute(
+                        sql: "UPDATE reading SET name = name || ' (woken)' WHERE id = ?", arguments: [bookID])
+                }
+                defer { held.letGo() }
+                // THE OLD BODY (0bcc3f0b6), verbatim:
+                // Give any spurious observation ample time to fire.
+                try? await Task.sleep(for: .milliseconds(300))
+
+                let atCheck = shelf.observationTicks
+                #expect(shelf.observationTicks == before,
+                        "the shelf's held books observation must not re-run at capture rate (P1: cost ∝ viewport + edit)")
+                held.letGo()
+                try await held.job.value
+                try await StoreMoment.until("the late wake reached the shelf") {
+                    shelf.books.contains { $0.reading.name.hasSuffix("(woken)") }
+                }
+                print("U2PROBE[r12-old-forced] before=\(before) atCheck=\(atCheck) afterTheWake=\(shelf.observationTicks)")
+            }
+        }
+    }
+
+    @Test func r12NewForced() async {
+        await reading("r12-new-forced", predicted: "1 issue, the claim by name (ticks less the marker = before + 1)") {
+            try await shelfWorld { session, db, shelf, before in
+                let bookID = try #require(shelf.books.first?.reading.id)
+                let held = try await holdTheWriter(db) { db in
+                    try db.execute(
+                        sql: "UPDATE reading SET name = name || ' (woken)' WHERE id = ?", arguments: [bookID])
+                }
+                defer { held.letGo() }
+                held.letGo(after: .milliseconds(450))
+                // THE NEW BODY (a8e5bd624), verbatim:
+                try? await Task.sleep(for: .milliseconds(300))
+                _ = try await session.runner.run { ops in
+                    try ops.createReading(name: "Marker", kind: .book)
+                }
+                try await StoreMoment.until("the marker book reached the shelf") { shelf.books.count == 7 }
+                let ticks = shelf.observationTicks - 1  // less the marker's own delivery
+
+                #expect(ticks == before,
+                        "the shelf's held books observation must not re-run at capture rate (P1: cost ∝ viewport + edit)")
+                try await held.job.value
+                print("U2PROBE[r12-new-forced] before=\(before) lessTheMarker=\(ticks)")
+            }
+        }
+    }
+
+    // R11 — a chase on the landing's own road (a tail row on screen → askForMore → loadMore),
+    // its read late on the store's queue.
+
+    @Test func r11OldForced() async {
+        await reading("r11-old-forced", predicted: "0 issues; the chase appends after the check (vacuous)") {
+            try await pagingWorld { _, db, model in
+                let tail = try #require(model.all.last?.postID)
+                let held = try await holdTheWriter(db) { _ in }
+                defer { held.letGo() }
+                model.rowAppeared(tail, in: .notes)
+                // THE OLD BODY (0bcc3f0b6), verbatim:
+                try? await Task.sleep(for: .milliseconds(150))
+                let atCheck = model.all.count
+                #expect(model.all.count == 4 && model.allHasMore,
+                        "a short listing a page reaches past is not chased — it read \(model.all.count) rows")
+                held.letGo()
+                try await held.job.value
+                try await StoreMoment.until("the late chase appended") { model.all.count == 6 }
+                print("U2PROBE[r11-old-forced] atCheck=\(atCheck) afterTheChase=\(model.all.count)")
+            }
+        }
+    }
+
+    @Test func r11NewForced() async {
+        await reading("r11-new-forced", predicted: "1 issue, the claim by name (it read 6 rows)") {
+            try await pagingWorld { _, db, model in
+                let tail = try #require(model.all.last?.postID)
+                let held = try await holdTheWriter(db) { _ in }
+                defer { held.letGo() }
+                model.rowAppeared(tail, in: .notes)
+                held.letGo(after: .milliseconds(400))
+                // THE NEW BODY (7a01efd45), verbatim:
+                try? await Task.sleep(for: .milliseconds(150))
+                await StoreMoment.behindTheMainActor()
+                try await StoreMoment.behindTheStore(db)
+                #expect(model.all.count == 4 && model.allHasMore,
+                        "a short listing a page reaches past is not chased — it read \(model.all.count) rows")
+                try await held.job.value
+                print("U2PROBE[r11-new-forced] atCheck=\(model.all.count)")
+            }
+        }
+    }
+
+    // R4 — an every-tag listing, late on the store's queue.
+
+    @Test func r4OldForced() async {
+        await reading("r4-old-forced", predicted: "0 issues; the listing runs after the count (vacuous)") {
+            try await chipsWorld { db, log in
+                func count(_ match: (String) -> Bool) -> Int {
+                    log.value.filter { match($0.trimmingCharacters(in: .whitespacesAndNewlines)) }.count
+                }
+                let bookLeg: (String) -> Bool = { $0.contains("JOIN reading_post rp ON rp.reading_id = r.id") }
+                let tagsLeg: (String) -> Bool = { $0.contains("JOIN post_tag pt ON pt.tag_id = t.id") }
+                try await StoreMoment.until("both chips read") { count(bookLeg) >= 1 && count(tagsLeg) >= 1 }
+                let held = try await holdTheWriter(db) { db in _ = try Queries.allTags(db) }
+                defer { held.letGo() }
+                // THE OLD BODY (0bcc3f0b6), verbatim:
+                try? await Task.sleep(for: .milliseconds(500))
+
+                let readingListings = count { $0.hasPrefix("SELECT * FROM reading WHERE deleted_at IS NULL") }
+                let tagListings = count { $0.hasPrefix("SELECT * FROM tag WHERE deleted_at IS NULL") }
+                #expect(tagListings == 0,
+                        "VM-69: the open read every tag \(tagListings) time(s) — the tags chip shows only the note's")
+                #expect(readingListings == count(bookLeg),
+                        "VM-69: the open listed every book \(readingListings) time(s) for \(count(bookLeg)) chip feed(s)")
+                held.letGo()
+                try await held.job.value
+                let after = count { $0.hasPrefix("SELECT * FROM tag WHERE deleted_at IS NULL") }
+                print("U2PROBE[r4-old-forced] tagListingsAtCheck=\(tagListings) afterTheListing=\(after)")
+            }
+        }
+    }
+
+    @Test func r4NewForced() async {
+        await reading("r4-new-forced", predicted: "1 issue, the every-tag claim by name (1 time)") {
+            try await chipsWorld { db, log in
+                func count(_ match: (String) -> Bool) -> Int {
+                    log.value.filter { match($0.trimmingCharacters(in: .whitespacesAndNewlines)) }.count
+                }
+                let bookLeg: (String) -> Bool = { $0.contains("JOIN reading_post rp ON rp.reading_id = r.id") }
+                let tagsLeg: (String) -> Bool = { $0.contains("JOIN post_tag pt ON pt.tag_id = t.id") }
+                try await StoreMoment.until("both chips read") { count(bookLeg) >= 1 && count(tagsLeg) >= 1 }
+                let held = try await holdTheWriter(db) { db in _ = try Queries.allTags(db) }
+                defer { held.letGo() }
+                held.letGo(after: .milliseconds(800))
+                // THE NEW BODY (e4f7584ae), verbatim:
+                try? await Task.sleep(for: .milliseconds(500))
+                try await StoreMoment.behindTheStore(db)
+                try await StoreMoment.behindTheStore(db)
+
+                let readingListings = count { $0.hasPrefix("SELECT * FROM reading WHERE deleted_at IS NULL") }
+                let tagListings = count { $0.hasPrefix("SELECT * FROM tag WHERE deleted_at IS NULL") }
+                #expect(tagListings == 0,
+                        "VM-69: the open read every tag \(tagListings) time(s) — the tags chip shows only the note's")
+                #expect(readingListings == count(bookLeg),
+                        "VM-69: the open listed every book \(readingListings) time(s) for \(count(bookLeg)) chip feed(s)")
+                try await held.job.value
+                print("U2PROBE[r4-new-forced] tagListingsAtCheck=\(tagListings)")
+            }
+        }
+    }
+
+    // R13, R14 — the leaving starts late (the FALSE red: the old reds, the new holds).
+
+    @Test func r13OldLate() async {
+        await reading("r13-old-late", predicted: "2 issues: 'it kept its hold' and the holder count (the false red)") {
+            try await holdWorld { session, model, held in
+                let leaving = Task {
+                    try? await Task.sleep(for: .milliseconds(400))
+                    await leave(model, session)
+                }
+                // THE OLD BODY (0bcc3f0b6), verbatim:
+                try await Task.sleep(for: .milliseconds(300))
+                await model.takeAutosaveHold()
+                #expect(model.arrivalCount == 2)
+
+                held.letGo()
+                try await held.job.value
+                await leaving.value
+                #expect(model.holdsAutosave, "shown again before its leaving finished, it kept its hold")
+                #expect(session.autosaveHolderCount(forPost: model.postID) == 1)
+
+                await leave(model, session)
+                #expect(session.autosaveHolderCount(forPost: model.postID) == 0)
+            }
+        }
+    }
+
+    @Test func r13NewLate() async {
+        await reading("r13-new-late", predicted: "0 issues") {
+            try await holdWorld { session, model, held in
+                let leaving = Task {
+                    try? await Task.sleep(for: .milliseconds(400))
+                    await leave(model, session)
+                }
+                // THE NEW BODY (fd3a51967), verbatim:
+                try await StoreMoment.until("the leaving's teardown ended") { !model.observesAutosave }
+                await model.takeAutosaveHold()
+                #expect(model.arrivalCount == 2)
+
+                held.letGo()
+                try await held.job.value
+                await leaving.value
+                #expect(model.holdsAutosave, "shown again before its leaving finished, it kept its hold")
+                #expect(session.autosaveHolderCount(forPost: model.postID) == 1)
+
+                await leave(model, session)
+                #expect(session.autosaveHolderCount(forPost: model.postID) == 0)
+            }
+        }
+    }
+
+    @Test func r14OldLate() async {
+        await reading("r14-old-late", predicted: "at least 2 issues: the posture ('teardown stopped listening') and 'the leaving gave nothing back'") {
+            try await holdWorld { session, model, held in
+                let leaving = Task {
+                    try? await Task.sleep(for: .milliseconds(400))
+                    await leave(model, session)
+                }
+                // THE OLD BODY (0bcc3f0b6), verbatim:
+                try await Task.sleep(for: .milliseconds(300))
+                #expect(!model.observesAutosave, "teardown stopped listening; the leaving waits on the store")
+                #expect(model.holdsAutosave, "…and has not given the hold back")
+
+                await model.takeAutosaveHold()
+                #expect(model.arrivalCount == 2)
+                #expect(model.observesAutosave, "shown again, it listens again — before the leaving ends")
+
+                held.letGo()
+                try await held.job.value
+                await leaving.value
+                #expect(model.holdsAutosave, "the leaving gave nothing back (the screen arrived again)")
+                #expect(model.observesAutosave, "and the editor still listens to the coordinator it records into")
+                #expect(session.autosaveHolderCount(forPost: model.postID) == 1)
+            }
+        }
+    }
+
+    @Test func r14NewLate() async {
+        await reading("r14-new-late", predicted: "0 issues") {
+            try await holdWorld { session, model, held in
+                let leaving = Task {
+                    try? await Task.sleep(for: .milliseconds(400))
+                    await leave(model, session)
+                }
+                // THE NEW BODY (fd3a51967), verbatim:
+                try await StoreMoment.until("the leaving's teardown ended") { !model.observesAutosave }
+                #expect(!model.observesAutosave, "teardown stopped listening; the leaving waits on the store")
+                #expect(model.holdsAutosave, "…and has not given the hold back")
+
+                await model.takeAutosaveHold()
+                #expect(model.arrivalCount == 2)
+                #expect(model.observesAutosave, "shown again, it listens again — before the leaving ends")
+
+                held.letGo()
+                try await held.job.value
+                await leaving.value
+                #expect(model.holdsAutosave, "the leaving gave nothing back (the screen arrived again)")
+                #expect(model.observesAutosave, "and the editor still listens to the coordinator it records into")
+                #expect(session.autosaveHolderCount(forPost: model.postID) == 1)
+            }
+        }
+    }
+
+    // R7 — HOLLOW: the give-back the leaving owns, forced at the close; the hold check stays green.
+
+    @Test func r7AGiveBackAtTheCloseLeavesTheHoldCheckGreen() async {
+        await reading("r7-give-back-at-the-close", predicted: "0 issues (the check is green over the give-back); holders=0") {
+            try await withEditorWorld { session, db in
+                let note = try await seedOneBlockNote(session, title: "once")
+                let start = session.openAutosaveCount
+                let router = MobileShellRouter()
+                let screen = ProbeBuiltScreen {
+                    MobileWriteScreen(session: session, postID: note.postID, router: router, tab: .library)
+                }
+                defer { screen.tearDown() }
+                try await StoreMoment.until("the screen's editor arrived") {
+                    (router.editors.registered.first?.fullRenderCount ?? 0) >= 1
+                }
+                do {
+                    let model = try #require(router.editors.registered.first)
+                    let storage = try #require(model.textView?.textStorage)
+                    #expect(typeEdit(model, storage, range: NSRange(location: 4, length: 0), replacement: "Y"))
+                }
+                let held = try await holdTheWriter(db) { _ in }
+                defer { held.letGo() }
+                screen.close()
+                try await StoreMoment.until("the closed screen deregistered") { router.editors.registered.isEmpty }
+                await StoreMoment.behindTheMainActor()
+                // FORCING: the give-back the leaving owns, at the close — before its flush and savepoint.
+                session.releaseAutosave(forPost: note.postID)
+                let holders = session.autosaveHolderCount(forPost: note.postID)
+                let atTheMoment = session.openAutosaveCount
+                // THE OLD CHECK (0bcc3f0b6), verbatim, after its 600 ms:
+                try? await Task.sleep(for: .milliseconds(600))
+                #expect(session.openAutosaveCount == start + 1,
+                        "while the leaving work waits, the note's coordinator is still held")
+                print("U2PROBE[r7] start=\(start) atTheMoment=\(atTheMoment) after600=\(session.openAutosaveCount)"
+                    + " holders=\(holders) pending=\(session.hasPendingAutosave)")
+                // The books put straight before the store lets go: the hold taken back, so the
+                // leaving's own give-back is not a second one.
+                _ = session.autosave(forPost: note.postID)
+                held.letGo()
+                try await held.job.value
+                try await StoreMoment.until("the leaving gave the coordinator back") {
+                    session.openAutosaveCount == start
+                }
+            }
+        }
+    }
+}

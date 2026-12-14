@@ -19,14 +19,14 @@ import VariorumCore
 enum StoreMoment {
     /// The one generous bound. An event not seen within it fails by name at
     /// the wait, never at the claim that follows it.
-    static let bound: Duration = .seconds(10)
+    nonisolated static let bound: Duration = .seconds(10)
 
     /// Waits for `event` — `predicate` read on the main actor every 10 ms, the
     /// run loop running between looks — and fails BY NAME at the call site
     /// when it has not come within `bound`; the test then ends there.
     static func until(
         _ event: String,
-        within bound: Duration = bound,
+        within bound: Duration = StoreMoment.bound,
         sourceLocation: SourceLocation = #_sourceLocation,
         _ predicate: @MainActor () -> Bool
     ) async throws {
@@ -34,8 +34,9 @@ enum StoreMoment {
         let deadline = clock.now.advanced(by: bound)
         while !predicate() {
             if clock.now >= deadline {
+                let seen = predicate()
                 try #require(
-                    predicate(), "WAIT EXPIRED — \(event): not seen within \(bound)",
+                    seen, "WAIT EXPIRED — \(event): not seen within \(bound)",
                     sourceLocation: sourceLocation)
                 return
             }

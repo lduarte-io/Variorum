@@ -1,6 +1,6 @@
 # VX-1324 UNIT 2 — the phone's absences see their moment (VX-1297, VX-1298)
 
-**NOT DONE (first line, kept current):** the trace (piece 1) and the app-line proposals (piece 2) are written; nothing is built yet — no test file has changed, no product set is built, no window plan stands. The rider (the five source scans, P4) is DECLINED for this session (FOR THE ORCHESTRATOR 4). VX-1297's two checks and four of VX-1298's stay as they are, each with the app line that would reach its moment (piece 2); one of VX-1298's is HOLLOW whatever its wait (R7).
+**NOT DONE (first line, kept current):** the trace, the app-line proposals, the four files' changes, the probe and the WINDOW PLAN are written and pushed, but **NOTHING HAS BEEN COMPILED OR RUN** — the QUIET held every build; the three product sets (BEFORE, AFTER, PROBE) are not built, so the window is not READY, and every "green" or "red" below is a prediction. The rider (the five source scans, P4) is DECLINED for this session (FOR THE ORCHESTRATOR 4). VX-1297's two checks and four of VX-1298's stay as they are, each with the app line that would reach its moment (piece 2); one of VX-1298's is HOLLOW whatever its wait (R7).
 
 The brief is `notes/plans/vx-1324-test-harness-part-three.md`, UNIT 2 BRIEF; its BINDING PRINCIPLES (S-1…S-6, VX-1260's H-1…H-5), A-1324-1…17 (A-1324-5 is this unit's rule: no app code), the review foci and the ENVIRONMENT TRAPS bind. Evidence classes on every claim: **MEASURED** (a named run or log) · **TRACED** (code read by me) · **READING** (not yet shown) · **PENDING** (a window owes it).
 
@@ -14,9 +14,9 @@ The brief is `notes/plans/vx-1324-test-harness-part-three.md`, UNIT 2 BRIEF; its
 | 1 | Piece 1 — the trace (every fixed sleep before a check in the six files) | DONE (this commit) — below |
 | 2 | Piece 2 — the app lines, for the checks no test-side road reaches (A-1324-5) | DONE (this commit) — P-A (VX-1297, two checks), P-B (VX-1298, three), P-C (VX-1298, one); those checks untouched |
 | 3 | Piece 3 — the build where the test side reaches the moment: R4, R11, R12, R13+R14 | WRITTEN, NOT YET COMPILED (the QUIET) — the helper `MobileStoreMoments.swift` (`2a36cb609`); `MobileShelfPerfTests` R12 (`a8e5bd624`); `MobileLibraryPagingRulesTests` R11 (`7a01efd45`); `MobileNoteOpenOnceTests` R4 (`e4f7584ae`); `MobileNoteHoldTests` R13, R14 (this commit). The compile and the suites' runs are PENDING (the builds after the lift; the window) |
-| 4 | Piece 4 — the forced legs (probe, ignored scratchpad; its text kept) | NOT-STARTED — the forcings are named in the trace |
+| 4 | Piece 4 — the forced legs (probe, ignored scratchpad; its text kept) | WRITTEN, NOT YET COMPILED — `App/Variorum/VariorumMobileTests/scratchpad/ZZU2AbsenceProbeTests.swift` (ignored), its text `probes/u2-absence-probe.swift.txt` (`cmp`-identical when written; sha256 prefix `ce8817464fba`); eleven arms, below. Its reading is PENDING the window |
 | 5 | Piece 5 — the rider (the scans) | DECLINED (FOR THE ORCHESTRATOR 4) |
-| 6 | Piece 6 — products (BEFORE, AFTER, PROBE) and the WINDOW PLAN; READY | NOT-STARTED — builds wait for the QUIET's lift |
+| 6 | Piece 6 — products (BEFORE, AFTER, PROBE) and the WINDOW PLAN; READY | WINDOW PLAN WRITTEN (below); the three product sets NOT BUILT — they wait for the QUIET's lift. Then READY |
 
 ## QUIET (dec11, through the orchestrator)
 
@@ -106,6 +106,66 @@ and in BOTH `observeHeader()` and `observeTakesProjection()`, right after `liveH
 ```
 
 **What it lets a test read:** right after `hold(onScreen: false)` returns, `#expect(model.heldListings == 0)` — by construction, since every road from a write to the rows (the held page, its `follow`, the Put back listener) lives inside a running hold, and that count is raised and lowered only by it. The 150-ms absence after the write would then stand on that fact rather than on time. **Why nothing test-side reaches it:** `Paging.holds` is private, and the road a regression would ride does not exist in the correct product, so nothing can be waited on (row R10). **A wider alternative, for her:** a DEBUG count of live observations on `AppDatabase` (every observation, any model) — more lines, in the core package.
+
+## PIECE 3 — WHAT WAS BUILT (old → new, per check; expectation lines unchanged unless listed)
+
+| Row | Test | Old | New | Expectation lines |
+|---|---|---|---|---|
+| R12 | `MobileShelfPerfTests.aBooklessCaptureDoesNotWakeTheShelfObservation` | mint → 300 ms → ticks | mint → 300 ms (floor) → a marker book (`createReading "Marker"`) → `StoreMoment.until("the marker book reached the shelf") { books.count == 7 }` → ticks less the marker's one | **ONE CHANGED:** `#expect(shelf.observationTicks == before, …)` → `#expect(ticks == before, …)` with `ticks = observationTicks - 1` (the marker's own delivery); its message is unchanged; the `PERF[sim]` line prints the same quantity (the marker's tick taken off) |
+| R11 | `MobileLibraryPagingRulesTests.aShortCompleteListingThatAPageReachesPastIsNotChased` | landing seen → 150 ms → check | landing seen → 150 ms (floor) → `StoreMoment.behindTheMainActor()` → `StoreMoment.behindTheStore(db)` → check | unchanged |
+| R4 | `MobileNoteOpenOnceTests.openingANoteReadsNoListingOfEveryBookOrEveryTag` | both legs seen → 500 ms → counts | both legs seen → 500 ms (floor) → `behindTheStore` ×2 → counts | unchanged |
+| R13 | `MobileNoteHoldTests.aScreenShownAgainBeforeItsLeavingFinishedKeepsItsHold` | leaving started → 300 ms → arrive | leaving started → `StoreMoment.until("the leaving's teardown ended") { !model.observesAutosave }` → arrive | unchanged |
+| R14 | `MobileNoteHoldTests.aScreenShownAgainBeforeItsLeavingFinishedListensToItsCoordinator` | leaving started → 300 ms → posture | leaving started → the same wait → posture | unchanged (the posture's `!observesAutosave` now also the wait's event; the line stays after it) |
+
+The helper is a new file, `App/Variorum/VariorumMobileTests/MobileStoreMoments.swift` (`StoreMoment.until`, `behindTheStore`, `behindTheMainActor`); no harness file and none of unit 1's eight suites is touched.
+
+## PIECE 4 — THE FORCED LEGS (the probe; every arm a world of its own; each forbidden thing made LATE by construction)
+
+The probe's tool `holdTheWriter` holds the store's writer with one job (entered seen by name) that runs the forbidden work once let go. An OLD arm lets go only AFTER its check (so its check reads before the forbidden thing by construction — the vacuity shown); a NEW arm lets go on a detached timer after the old window, and its construction (a marker or a barrier enqueued BEHIND the held job) orders the forbidden thing before its check whenever the timer fires. Every arm's issues are captured (intermittent known issues) and printed as `U2PROBE[<arm>] predicted=… | issues=N | #1 …`.
+
+| Arm | Forbidden thing, made late | Predicted |
+|---|---|---|
+| `r12OldForced` | a book renamed by the held job (a capture that woke the shelf), let go after the old 300-ms check | **0 issues** — the old check green over a wake that then lands (its `afterTheWake` tick printed): the vacuity |
+| `r12NewForced` | the same, let go at 450 ms | **1 issue** — "the shelf's held books observation must not re-run …" (ticks less the marker = before + 1) |
+| `r11OldForced` | the writer held, then a chase on the landing's own road (`rowAppeared` on the tail row → `askForMore` → `loadMore`), let go after the 150-ms check | **0 issues**; the chase then appends (6 rows printed) |
+| `r11NewForced` | the same, let go at 400 ms | **1 issue** — "a short listing a page reaches past is not chased — it read 6 rows" |
+| `r4OldForced` | an every-tag listing (`Queries.allTags`) in the held job, let go after the 500-ms counts | **0 issues**; the listing then logged (1 printed) |
+| `r4NewForced` | the same, let go at 800 ms | **1 issue** — "VM-69: the open read every tag 1 time(s) …" |
+| `r13OldLate` | the leaving started 400 ms late (the test's own `leave`, behind a sleep) | **2 issues** — "it kept its hold" and the holder count (the FALSE red: the re-arrival came before the leaving took its count) |
+| `r13NewLate` | the same | **0 issues** |
+| `r14OldLate` | the same | **4 issues** — the posture "teardown stopped listening …", then "the leaving gave nothing back …", "and the editor still listens …", the holder count |
+| `r14NewLate` | the same | **0 issues** |
+| `r7AGiveBackAtTheCloseLeavesTheHoldCheckGreen` | the give-back the leaving owns, forced at the close (deregister seen, one hop, `releaseAutosave`) — the hold then taken back before the store lets go, so no second release | **0 issues** — the hold check green 600 ms later with `holders=0` printed: HOLLOW shown |
+
+Leg total predicted: "11 tests in 1 suite passed … with 9 known issues" (1 + 1 + 1 + 2 + 4).
+
+## PIECE 6 — THE PRODUCTS (all PENDING the QUIET's lift; each `xcodebuild build-for-testing -scheme VariorumMobile -configuration Debug -destination 'generic/platform=iOS Simulator' -derivedDataPath <folder>` from `App/Variorum`)
+
+- **PROBE `DerivedData/vx1324-u2-probe`** — the committed tree (code at `fd3a51967` + the helper fix of the commit that carries this line) plus the ignored probe, `cmp`-identical to its kept text. Built first (no revert needed).
+- **AFTER `DerivedData/vx1324-u2-after`** — the same tree with the probe moved aside to `App/Variorum/DerivedData/vx1324-u2-aside/` (ignored, outside the test target) for the build, then put back.
+- **BEFORE `DerivedData/vx1324-u2-before`** — the base test code (`0bcc3f0b6`'s; the tree at `57b88449a` holds it): by the REVERT below, in the working tree only.
+
+### REVERT LOG (working tree only, never committed; the state here is the truth)
+
+- **REVERT `before` — PLANNED, NOT STARTED.** Committed state first (HEAD at its SHA, `git status --porcelain` empty but for the ignored probe). Then: the four changed test files to the base text (`git restore --source=57b88449a --worktree -- <the four>`), the helper `MobileStoreMoments.swift` moved aside to `DerivedData/vx1324-u2-aside/`, the probe moved aside likewise; build into `vx1324-u2-before`; then restore — `git restore --staged --worktree` the four files, the helper moved back, `git diff` empty, `git status --porcelain` empty; the probe moved back and `cmp`-checked against its text. The products' test binary checked for the absence of `StoreMoment` and of `U2PROBE` (`strings`).
+
+## WINDOW PLAN — window 1 (every leg RUNS prebuilt products with `test-without-building`; no build, no source or scheme edit inside the window)
+
+1. **The products:** BEFORE, AFTER, PROBE as above — PENDING. The run descriptions are found by the driver (one per set, or it stops by name).
+2. **Preconditions at the GO:** the claim line as relayed; zero Variorum instances by both strict forms (`pgrep -lx Variorum`, `pgrep -lf "MacOS/Variorum$"`); `git status --porcelain` empty; no other `xcodebuild`/`swift-build`/`swift-frontend` of mine; `uptime`.
+3. **The device:** a FRESH iPhone 17 Pro on iOS 26.2 created under the claim (`xcrun simctl create vx1324-u2 com.apple.CoreSimulator.SimDeviceType.iPhone-17-Pro com.apple.CoreSimulator.SimRuntime.iOS-26-2`), booted by UDID (`simctl bootstatus -b`); inside it `launchctl disable system/com.apple.intelligencetasksd`, `launchctl bootout system/com.apple.intelligencetasksd`, and the harness's own accessibility line (`defaults write com.apple.Accessibility ApplicationAccessibilityEnabled -bool true`, unit 1's); five minutes after boot, `uptime` read — no leg starts with the load in double figures. A launch that executes zero tests is one fresh boot and a retry, never a verdict. The standing phone-suite device is never touched.
+4. **The command:** the driver `probes/u2-w1.zsh.txt`, copied to the session's scratch, run from `App/Variorum` with the UDID, started in its own session (perl `POSIX::setsid`) and polled for `DerivedData/vx1324-u2-w1/W1.alldone` in calls under three minutes. Each leg runs through `Tools/hosted-run --targeted` (so `-collect-test-diagnostics never`, A-1324-7; VX-1313's hang sampled and stopped by the driver itself) WITHOUT `--claim`, into `DerivedData/vx1324-u2-w1/<leg>/` (console log, result bundle, meta, result).
+5. **The legs, in this order, each predicted before it runs.** `six` = `(MobileRefusalSeamTests MobileRefusalLineTests MobileNoteOpenOnceTests MobileLibraryPagingRulesTests MobileShelfPerfTests MobileNoteHoldTests)` — **6 TYPE names (each a top-level `struct`), 53 tests** (3 + 12 + 11 + 18 + 4 + 5; one of the 18 is parameterized and counts once).
+
+| Leg | Products · TYPE array (count) | `--expect-at-least` | Predicted | Minutes |
+|---|---|---|---|---|
+| B1, A1, B2, A2, B3, A3 (interleaved) | BEFORE / AFTER · `six` (6) | 53 | Each "✔ Test run with 53 tests in 6 suites passed", 6 suites started, 0 restarts. **Seconds:** inside VX-1260's whole phone run these six took 21.7 s (0.29 + 6.38 + 12.23 + 1.29 + 0.67 + 0.88); alone, the shelf suite builds its own large corpus (in the whole run another suite built it first), so a launch ≈ 25–40 s. AFTER − BEFORE: `MobileNoteHoldTests` about −0.6 s (two 300-ms sleeps gone); the three floored rows about +0.01–0.1 s each (a barrier or a marker after the old window); every other suite unchanged — so the six suites save about half a second, within the noise of a launch: **the change is for the moment, not the seconds** (FOR THE ORCHESTRATOR 3) | 6 × ≈ 1.5 |
+| P | PROBE · `(ZZU2AbsenceProbeTests)` (1) | 11 | "━ Test run with 11 tests in 1 suite passed … with 9 known issues"; the readings by `grep -a 'U2PROBE\[' DerivedData/vx1324-u2-w1/P/console.log` as PIECE 4's table predicts | ≈ 2 |
+
+6. **Minutes, honestly:** the device ≈ 1, its settle 5, the six legs ≈ 9, the probe ≈ 2, the cleanup ≈ 2 → **≈ 19–25; asking 30.** **QUIET: yes** — the B/A legs are like-for-like seconds (S-2), and two probe arms (`r13OldLate`, `r14OldLate`) rest on a 300-ms sleep against a 400-ms one (the OLD body's own timing, which is what they show); every other arm's order is built, not timed.
+7. **Predicted reds:** none in B1–B3 and A1–A3; in P, only the captured known issues above. Any failing test is mine to explain.
+8. **At the end:** shut the device down and delete it; zero instances by both forms; `git status --porcelain` empty; new crash reports (by time, `Retired/` included) and Problem Reporter; `Tools/stage release --who vx-1324`; the result lines in the ENVIRONMENT TRAPS' form.
+9. **After the window (no stage):** the readings into this record; the probe deleted after a `cmp` against its kept text; the three product sets deleted once read (the folders named above; never unit 1's).
 
 ## FOR THE ORCHESTRATOR
 

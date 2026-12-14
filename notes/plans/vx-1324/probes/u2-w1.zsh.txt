@@ -1,0 +1,44 @@
+#!/bin/zsh
+# u2-w1 — VX-1324 unit 2, window 1's driver (kept as text; copied to the session's scratch to run).
+# Run from App/Variorum, in its own session (perl POSIX::setsid), under a HELD claim the session was given:
+#   zsh <scratch>/u2-w1.zsh <simulator-udid>
+# It claims nothing and releases nothing (every leg runs through Tools/hosted-run WITHOUT --claim: a simulator
+# is still to be deleted after the last leg). Poll for DerivedData/vx1324-u2-w1/W1.alldone.
+set -u
+UDID=$1
+W=DerivedData/vx1324-u2-w1
+mkdir -p $W
+
+one() {  # the one run description in a product set, or stop
+  local found=( DerivedData/$1/Build/Products/*.xctestrun(N) )
+  (( ${#found} == 1 )) || { print -r -- "STOP: $1 holds ${#found} run descriptions" >> $W/W1.progress; touch $W/W1.alldone; exit 2 }
+  print -r -- $found[1]
+}
+XB=$(one vx1324-u2-before) || exit 2
+XA=$(one vx1324-u2-after) || exit 2
+XP=$(one vx1324-u2-probe) || exit 2
+
+six=(MobileRefusalSeamTests MobileRefusalLineTests MobileNoteOpenOnceTests MobileLibraryPagingRulesTests MobileShelfPerfTests MobileNoteHoldTests)
+only6=(); for s in $six; do only6+=(-only-testing:VariorumMobileTests/$s); done
+(( ${#only6} == 6 )) || { print -r -- "STOP: six names expected, ${#only6} built" >> $W/W1.progress; touch $W/W1.alldone; exit 2 }
+
+leg() {  # leg <name> <run description> <expect-at-least> <-only-testing…>
+  local name=$1 x=$2 n=$3; shift 3
+  print -r -- "$name start $(date +%H:%M:%S) | $(uptime)" >> $W/W1.progress
+  ../../Tools/hosted-run --targeted --evidence $W/$name --expect-at-least $n \
+    --note "VX-1324 unit 2, window 1, leg $name" \
+    -- xcodebuild test-without-building -xctestrun $x -destination "platform=iOS Simulator,id=$UDID" "$@"
+  local rc=$?
+  print -r -- "$name end $(date +%H:%M:%S) | hosted-run exit $rc | $(uptime)" >> $W/W1.progress
+}
+
+# BEFORE and AFTER interleaved, three launches a side, the six suites (53 tests).
+leg B1 $XB 53 $only6
+leg A1 $XA 53 $only6
+leg B2 $XB 53 $only6
+leg A2 $XA 53 $only6
+leg B3 $XB 53 $only6
+leg A3 $XA 53 $only6
+# The forced legs (11 arms in one suite).
+leg P $XP 11 -only-testing:VariorumMobileTests/ZZU2AbsenceProbeTests
+touch $W/W1.alldone
