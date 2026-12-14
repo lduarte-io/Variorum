@@ -50,13 +50,16 @@ struct MCPTagDeletionHersAloneTests {
     }
 
     /// The code lines (comments left out) of `source` that name `act` as a
-    /// whole word.
+    /// whole word. The boundary is the SIMPLE one (a word character beside a
+    /// non-word one): Swift Regex's default follows Unicode word segmentation,
+    /// which reads `ops.deleteTag` as ONE word (a `.` between letters does not
+    /// break it), so `\b` would never match before a call's name.
     static func namings(of act: String, in source: String) -> [Int] {
         source.components(separatedBy: "\n").enumerated().compactMap { index, line in
             let code = line.components(separatedBy: "//").first ?? ""
             let trimmed = code.trimmingCharacters(in: .whitespaces)
             guard !trimmed.hasPrefix("*"), !trimmed.hasPrefix("///") else { return nil }
-            let pattern = try? Regex("\\b\(act)\\b")
+            let pattern = (try? Regex("\\b\(act)\\b"))?.wordBoundaryKind(.simple)
             guard let pattern, code.contains(pattern) else { return nil }
             return index + 1
         }
