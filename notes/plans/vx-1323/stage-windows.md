@@ -225,3 +225,27 @@ All three passed. Left as found otherwise: "vx1323-walks" put back from the Tras
 - No failing test, no known issue, no new `.ips`. Both runs' `xcodebuild` exited by themselves.
 
 **Still owed after window 9:** the oracle's mend shown by an implementer (the four sentence cases green on the new layout, red on the old for the reasons above), then leg A again WHOLE with its red-on-old on a rebuilt revert product (the one used here is deleted); round 4; the wide Mac leg.
+
+## Window 10 — after round 4: the hosted Mac legs and the phone (2026-12-14, claim `vx-1323` 09:09:35 → released 09:24:54, at dec11's GO)
+
+**Hosted leg A — RED again on the sentence pins, twice.** The 34 types of `owed_mac_fix` on the rebuilt `DerivedData/vx1323-b4-mac` (code at `ce6bf80d1`), 09:09:35 to 09:12:47, exit 65, load about 18.
+
+- The run's own line: "✘ Test run with 322 tests in 34 suites failed after 143.488 seconds with 6 issues." 34 suites started of 34.
+- Failing, by name, and no other: `theOutlineDrawsTheWholeSentence(voice:)`, `theOutlineDrawsTheArchivedGatheringsSentenceWhole(voice:)` and `theOutlineDrawsTheLongestSentenceWholeAtTheNarrowestPage(voice:)`, each for study and terminal, each "Expectation failed: drawn … drawn → nil".
+- **Run alone, at the coordinator's rule for a red under load** (`DeadGatheringFacesTests` only, 09:12:55 to 09:14:30, load 4): "✘ Test run with 9 tests in 1 suite failed after 67.815 seconds with 6 issues." The same six cases, the same way; the other six tests passed (the three leave-the-page pins, `thePagesLeavingNeverTakesHerFocus`, `aLineLeavingKeepsTheRecordAnotherLineWrote`, the control).
+- **So the oracle's mend did not cure these pins, and it is not the load.** The fault the mend fixed is real (its own pure pin is green), but something else keeps the hosted record empty on the new layout. The orchestrator's earlier trace was incomplete. Known: on the old layout the oracle records the sentence; on the new one, hosted in the test's window, it holds nothing; on the real app the sentence is drawn whole (windows 8 and 9, pictures). **These three pins are hollow as they stand** (red on both layouts), so W-1, VX-1375 and round 4's line-limit finding rest on use evidence and have no working pin yet.
+
+**Hosted leg B, the red-on-old.** `DeadGatheringFacesTests` and `LeftoverFacesTests` on `DerivedData/vx1323-b4-mac-fixrevert`, 09:15:32 to 09:16:35, exit 65, as wanted.
+
+- The run's own line: "✘ Test run with 18 tests in 2 suites failed after 24.117 seconds with 21 issues."
+- RED as announced, the six pins leg A shows green: `aLineLeavingKeepsTheRecordAnotherLineWrote`, `herTagDeleteLeavesTheOpenGatheringsPage`, `thePagesOwnDoorLeavesThePage`, `aDeleteFromAnyRoadLeavesThePage`, `thePagesLeavingNeverTakesHerFocus`, `aRuleThatCanNeverMatchWithNoDeletedCauseNamesNoTag`. Nine tests green, the control among them.
+- The six sentence cases are red here at their real expectations ("line.shown.height >= line.whole - 0.5", "line.shown.width > 300"): the old layout's cut-off is seen by the oracle.
+- Leg C (the old four-line limit alone) was skipped at the coordinator's word: its one pin is among the hollow three. The limit product is kept for a picture.
+
+**The phone.** The same simulator, booted by id, `intelligencetasksd` disabled, settled five minutes, shut down before the release.
+
+- P1, the 20 types of `owed_phone_r4` on `DerivedData/vx1323-b4-phone`, 09:20:35 (load about 35 at the start, other efforts' builds): "✔ Test run with 108 tests in 20 suites passed after 151.440 seconds." and "** TEST EXECUTE SUCCEEDED **". 20 suites started of 20. No failing test, no known issue.
+- P2, the red-on-old: `MobileBookPageLeavesTests` on `DerivedData/vx1323-b4-phone-fixrevert`, 09:23:51, exit 65, as wanted: "✘ Test run with 3 tests in 1 suite failed after 20.954 seconds with 4 issues." RED: `herTagDeleteLeavesTheGatheringsPage`, `aDeleteFromAnyRoadLeavesTheBooksPage`. GREEN: the control `aBookStillThereKeepsItsPage`.
+- No new `.ips`. The fixrevert product and both phone products were deleted once read.
+
+**Still owed after window 10:** the three sentence pins made to work through the page's own layout (why the hosted record is empty, shown first), then leg A again whole and their red-on-old; a short look on the last build with the LONGEST sentence on screen at the narrowest usable page, both voices, all four faces, on the batch's build and on the old-limit product; the wide Mac leg.
