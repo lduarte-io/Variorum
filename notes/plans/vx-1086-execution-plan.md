@@ -2,7 +2,7 @@
 
 **Ticket** VX-1086 (Umbrella, Books, Medium, `1.7`, `wave 2`) · **Branch** `vx-1086-wings` · **Worktree** `~/dev/variorum-vx-1086` (Pro) · **Shape** `/architect-phase` · **Stage coordinator** dec11 (claim name `vx-1086`) · **Design record** `notes/plans/vx-1036-organizing-inside-a-book.md` (§4f over §4d over §4b; rulings in §5) · **Mockup** `notes/plans/vx-1036/mockup-3-round-2.html`, frames 5–7 (`?only=f5` · `f6` · `f7`, `?theme=dark`; render off-screen, never a window on her screen)
 
-**STATUS — OPEN. Kicked off 2026-12-13 at her kickoff message (§2): an overnight away run, no kickoff sitting — the design is closed. Batch 1 is briefed (§9); nothing is built yet.**
+**STATUS — CLOSED 2026-12-13 (PR #79, merge `f3cd1951a`). All four batches built, the two-round ladder closed, the gate green on every leg (core 4655 · whole Mac 7024 under active-host · phone 1336, zero failures). Her bundle is QUESTIONS #297; her handoff `notes/handoffs/vx-1086-handoff.md`. The walk captures she must see are under `~/dev/variorum/notes/plans/vx-1086-screens/` (gitignored, kept for her review; deletable after the 1.7 wording pass).**
 
 ---
 
