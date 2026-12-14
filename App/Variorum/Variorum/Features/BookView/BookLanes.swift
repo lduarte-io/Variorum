@@ -432,13 +432,15 @@ final class LaneMoveDoor {
 
 // MARK: - The drop targets and drag sources (L-6)
 
-/// **A heading's drop** — a lane heading's (the navigator's row, the page's
-/// heading, the List's heading, and the trailing group's — and the room under
-/// an EMPTY lane's heading, `EmptyLaneRooms`) and a chapter heading's (the
-/// page's heading and the navigator's row): the drop goes to the book's one
-/// dispatcher (`BookStructureModel.acceptDrop`), and the target wears the
-/// drop line only while `lit` — targeted AND the move can work for the note in
-/// flight (the false-offer rule). Its hit area is its whole frame, never its
+/// **A book page's drop target** — a lane heading's (the navigator's row, the
+/// page's heading, the List's heading, and the trailing group's — and the room
+/// under an EMPTY lane's heading, `EmptyLaneRooms`), a chapter heading's (the
+/// page's heading and the navigator's row), a note's row (a page card or open
+/// note's header, a navigator row) and a chaptered book's end zone: the drop
+/// goes to the book's one dispatcher (`BookStructureModel.acceptDrop`), and the
+/// target wears the drop line only while `lit` — where the drop would act for
+/// the thing in flight (the false-offer rule; in a book, `BookDropLine` says
+/// where the line stands). Its hit area is its whole frame, never its
 /// glyphs: a host that draws no background (List's heading at rest) takes the
 /// drop across its row (VX-1146). `enabled` false leaves the view untouched
 /// (a List heading that takes no drop).
@@ -462,19 +464,12 @@ struct LaneDropTarget: ViewModifier {
         /// before this heading, so the line stands at the top of the heading's
         /// reach — the gap after the previous chapter (R19's insertion bar).
         case beforeHeading
+        /// A note's row, or a book's end zone: the thing lands right above
+        /// it, so the line stands at the target's top edge.
+        case aboveRow
 
         /// The edge the line hangs from.
         var alignment: Alignment { self == .underName ? .bottom : .top }
-
-        /// **A chapter heading's seat for what is in flight** (R-1233-13, the
-        /// lanes' rule carried to chapters): a NOTE dropped there joins the
-        /// chapter at its top, so its line hangs just under the chapter's
-        /// name; a CHAPTER lands before the heading (`beforeHeading`), and so
-        /// does anything the book did not record.
-        static func chapterHeading(carrying drag: BookStructureModel.BookDrag?) -> LineSeat {
-            if case .post? = drag { return .underName }
-            return .beforeHeading
-        }
     }
 
     let tokens: VoiceTokens
@@ -483,6 +478,10 @@ struct LaneDropTarget: ViewModifier {
     let accept: ([String]) -> Bool
     let targeted: (Bool) -> Void
     var line: LineSeat = .underName
+    /// How far below its seat's edge the line draws — a target that reaches
+    /// up over the gap above it (a book's end zone) draws its line where the
+    /// gap ends, as a heading's does.
+    var lineInset: CGFloat = 0
     /// Where this target stands, for the DEBUG drop-region oracle
     /// (`LaneDropProbe`); nil records nothing.
     var probe: LaneDropSite? = nil
@@ -528,6 +527,7 @@ struct LaneDropTarget: ViewModifier {
                     if lit {
                         Rectangle().fill(tokens.ring).frame(height: 2)
                             .laneDropLineProbe(probe)
+                            .padding(.top, lineInset)
                             // A ZERO-HEIGHT frame on the seat's edge, its content
                             // top-aligned: the line hangs DOWN from that edge —
                             // under a heading, just under the name, clear of its

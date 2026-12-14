@@ -181,8 +181,8 @@ struct ChapterDropLineTests {
 
     /// **RED ON OLD — the page.** A walk note in flight over garden's heading
     /// and harbour's: each line under that chapter's name. A chapter in flight
-    /// (walk) over the same headings: each line at the top of the heading's
-    /// reach (the guard).
+    /// (harbour) over walk's and garden's headings: each line at the top of
+    /// the heading's reach (the guard).
     @Test func onThePageANotesLineStandsUnderTheChaptersName() async throws {
         try await withShelf { shelf in
             let rig = try await mount(shelf)
@@ -196,9 +196,11 @@ struct ChapterDropLineTests {
             expectUnderTheName(try await litLine(rig, book, .page, shelf.chapters[1]), "garden, a walk note in flight")
             expectUnderTheName(try await litLine(rig, book, .page, shelf.chapters[2]), "harbour, a walk note in flight")
 
-            _ = rig.structure.chapterDragPayload(shelf.chapters[0])
-            expectBeforeTheHeading(try await litLine(rig, book, .page, shelf.chapters[1]), "garden, walk in flight")
-            expectBeforeTheHeading(try await litLine(rig, book, .page, shelf.chapters[2]), "harbour, walk in flight")
+            // Harbour moves before either heading (walk right before garden
+            // would be its own place, which lights nothing — `BookDropFaceTests`).
+            _ = rig.structure.chapterDragPayload(shelf.chapters[2])
+            expectBeforeTheHeading(try await litLine(rig, book, .page, shelf.chapters[0]), "walk, harbour in flight")
+            expectBeforeTheHeading(try await litLine(rig, book, .page, shelf.chapters[1]), "garden, harbour in flight")
         }
     }
 
@@ -218,8 +220,8 @@ struct ChapterDropLineTests {
             expectUnderTheName(try await litLine(rig, book, .navigator, shelf.chapters[1]), "garden's row, a walk note in flight")
             expectUnderTheName(try await litLine(rig, book, .navigator, shelf.chapters[2]), "harbour's row, a walk note in flight")
 
-            _ = rig.structure.chapterDragPayload(shelf.chapters[0])
-            expectBeforeTheHeading(try await litLine(rig, book, .navigator, shelf.chapters[1]), "garden's row, walk in flight")
+            _ = rig.structure.chapterDragPayload(shelf.chapters[2])
+            expectBeforeTheHeading(try await litLine(rig, book, .navigator, shelf.chapters[1]), "garden's row, harbour in flight")
         }
     }
 
