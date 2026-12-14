@@ -290,8 +290,8 @@ struct DeadGatheringFacesTests {
     /// The hosted page's own order, measured at an 1100-point window: the
     /// out-of-flow line records the book's line; the in-flow line records the
     /// sentence, 543 × 32, whole 32; the out-of-flow line, on its way out, is
-    /// laid out once more with the sentence, squeezed to 26.5 points wide
-    /// (whole 512), and records that; then it leaves. What a reader gets is
+    /// laid out once more with the sentence, squeezed: drawn 26.5 × 16, whole
+    /// 512, and records that; then it leaves. What a reader gets is
     /// the in-flow line's record, its whole height included. Pure over the
     /// probe, no view. RED ON OLD: the key held one record, so the leaving
     /// line's last layout started it afresh as its own and its release
@@ -312,7 +312,7 @@ struct DeadGatheringFacesTests {
         BookEmptyStateProbe.record(key, owner: inFlow, words: sentence, shown: staying.shown)
         BookEmptyStateProbe.record(key, owner: inFlow, whole: staying.whole)
 
-        BookEmptyStateProbe.record(key, owner: outOfFlow, words: sentence, shown: CGSize(width: 26.5, height: 512))
+        BookEmptyStateProbe.record(key, owner: outOfFlow, words: sentence, shown: CGSize(width: 26.5, height: 16))
         BookEmptyStateProbe.record(key, owner: outOfFlow, whole: 512)
         #expect(BookEmptyStateProbe.lines(key).contains(staying),
                 "the leaving line's last layout writes its own record, never the staying line's")
