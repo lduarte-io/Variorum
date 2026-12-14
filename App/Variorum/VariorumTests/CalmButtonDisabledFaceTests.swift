@@ -71,8 +71,80 @@ struct CalmButtonDisabledFaceTests {
         abs(a.0 - b.0) + abs(a.1 - b.1) + abs(a.2 - b.2)
     }
 
+    /// **A rep's pixels read from its bytes, each distinct value converted
+    /// once by `rgb` itself**, at the first place it is seen: `colorAt`
+    /// answers from a pixel's samples alone, so a value's colour is the same
+    /// wherever it sits, and every count and maximum below is the one the
+    /// pixel-by-pixel road makes. Read this way only when the rep is chunky,
+    /// 8 bits a sample and 4 samples a pixel, and only while each value's
+    /// samples as `getPixel` answers them at that place are its bytes (in
+    /// storage order, or reversed for a little-endian word); otherwise the
+    /// caller takes the pixel-by-pixel road.
+    @MainActor
+    final class Bytes {
+        let rep: NSBitmapImageRep
+        private let base: UnsafeMutablePointer<UInt8>
+        private let rowBytes: Int
+        private var colours: [UInt32: (Double, Double, Double)] = [:]
+        /// False once a value's samples were not its bytes.
+        private(set) var agrees = true
+
+        init?(_ rep: NSBitmapImageRep) {
+            guard !rep.isPlanar, rep.bitsPerSample == 8, rep.samplesPerPixel == 4,
+                  rep.bitsPerPixel == 32, let base = rep.bitmapData else { return nil }
+            self.rep = rep
+            self.base = base
+            rowBytes = rep.bytesPerRow
+        }
+
+        /// The pixel's four bytes, as one value.
+        func value(_ x: Int, _ y: Int) -> UInt32 {
+            UnsafeRawPointer(base + y * rowBytes + x * 4).loadUnaligned(as: UInt32.self)
+        }
+
+        /// Row `y`'s first `count` pixels' bytes.
+        func row(_ y: Int) -> UnsafeMutablePointer<UInt8> { base + y * rowBytes }
+
+        func rgb(_ x: Int, _ y: Int) -> (Double, Double, Double) {
+            let key = value(x, y)
+            if let known = colours[key] { return known }
+            var samples = [Int](repeating: 0, count: 4)
+            rep.getPixel(&samples, atX: x, y: y)
+            let bytes = (0..<4).map { Int(row(y)[x * 4 + $0]) }
+            if samples != bytes && Array(samples.reversed()) != bytes { agrees = false }
+            let colour = CalmButtonDisabledFaceTests.rgb(rep, x, y)
+            colours[key] = colour
+            return colour
+        }
+    }
+
+    /// Two reps whose equal bytes are equal colours: one pixel format, one
+    /// colour space.
+    static func sameFormat(_ a: NSBitmapImageRep, _ b: NSBitmapImageRep) -> Bool {
+        a.bitmapFormat == b.bitmapFormat && a.bitsPerPixel == b.bitsPerPixel
+            && a.samplesPerPixel == b.samplesPerPixel && a.hasAlpha == b.hasAlpha
+            && a.colorSpaceName == b.colorSpaceName && a.colorSpace == b.colorSpace
+    }
+
     /// Pixels that differ between two renders of the same geometry.
     static func differing(_ a: NSBitmapImageRep, _ b: NSBitmapImageRep) -> Int {
+        let width = min(a.pixelsWide, b.pixelsWide)
+        if sameFormat(a, b), let left = Bytes(a), let right = Bytes(b) {
+            var count = 0
+            for y in 0..<min(a.pixelsHigh, b.pixelsHigh) {
+                // Equal bytes in one format are equal colours: distance 0.
+                if memcmp(left.row(y), right.row(y), width * 4) == 0 { continue }
+                for x in 0..<width where left.value(x, y) != right.value(x, y)
+                    && distance(left.rgb(x, y), right.rgb(x, y)) > 0.02 {
+                    count += 1
+                }
+            }
+            if left.agrees && right.agrees { return count }
+        }
+        return differingPixelByPixel(a, b)
+    }
+
+    static func differingPixelByPixel(_ a: NSBitmapImageRep, _ b: NSBitmapImageRep) -> Int {
         var count = 0
         for x in 0..<min(a.pixelsWide, b.pixelsWide) {
             for y in 0..<min(a.pixelsHigh, b.pixelsHigh)
@@ -86,6 +158,26 @@ struct CalmButtonDisabledFaceTests {
     /// The strongest ink in `columns` (pixel x range), as its distance from
     /// the room (the corner pixel) — the label's pull on the eye.
     static func strongestInk(_ rep: NSBitmapImageRep, columns: Range<Int>? = nil) -> Double {
+        let span = columns ?? 0..<rep.pixelsWide
+        if span.lowerBound >= 0, span.upperBound <= rep.pixelsWide, let bytes = Bytes(rep) {
+            let room = rgb(rep, 0, 0)
+            var strongest = 0.0
+            var last: UInt32?
+            for x in span {
+                for y in 0..<rep.pixelsHigh {
+                    // A value seen just before has the same distance.
+                    let value = bytes.value(x, y)
+                    if value == last { continue }
+                    last = value
+                    strongest = max(strongest, distance(bytes.rgb(x, y), room))
+                }
+            }
+            if bytes.agrees { return strongest }
+        }
+        return strongestInkPixelByPixel(rep, columns: columns)
+    }
+
+    static func strongestInkPixelByPixel(_ rep: NSBitmapImageRep, columns: Range<Int>? = nil) -> Double {
         let room = rgb(rep, 0, 0)
         var strongest = 0.0
         for x in columns ?? 0..<rep.pixelsWide {
@@ -94,6 +186,35 @@ struct CalmButtonDisabledFaceTests {
             }
         }
         return strongest
+    }
+
+    /// The columns (pixel x) where two renders differ anywhere — `open`'s
+    /// columns and rows, read in `shut` at the same places.
+    static func differingColumns(_ open: NSBitmapImageRep, _ shut: NSBitmapImageRep) -> [Int] {
+        if open.pixelsWide == shut.pixelsWide, open.pixelsHigh == shut.pixelsHigh, sameFormat(open, shut),
+           let left = Bytes(open), let right = Bytes(shut) {
+            var columns: [Int] = []
+            for x in 0..<open.pixelsWide
+            where (0..<open.pixelsHigh).contains(where: {
+                left.value(x, $0) != right.value(x, $0)
+                    && distance(left.rgb(x, $0), right.rgb(x, $0)) > 0.02
+            }) {
+                columns.append(x)
+            }
+            if left.agrees && right.agrees { return columns }
+        }
+        return differingColumnsPixelByPixel(open, shut)
+    }
+
+    static func differingColumnsPixelByPixel(_ open: NSBitmapImageRep, _ shut: NSBitmapImageRep) -> [Int] {
+        var columns: [Int] = []
+        for x in 0..<open.pixelsWide
+        where (0..<open.pixelsHigh).contains(where: {
+            distance(rgb(open, x, $0), rgb(shut, x, $0)) > 0.02
+        }) {
+            columns.append(x)
+        }
+        return columns
     }
 
     static func button(_ tokens: VoiceTokens, _ role: CalmButtonStyle.Role) -> some View {
@@ -159,13 +280,7 @@ struct CalmButtonDisabledFaceTests {
             let shut = try Self.render(tokens, footer(false))
             // The confirm is the trailing control — the columns where the two
             // renders differ are its own.
-            var columns: [Int] = []
-            for x in 0..<open.pixelsWide
-            where (0..<open.pixelsHigh).contains(where: {
-                Self.distance(Self.rgb(open, x, $0), Self.rgb(shut, x, $0)) > 0.02
-            }) {
-                columns.append(x)
-            }
+            let columns = Self.differingColumns(open, shut)
             let first = try #require(columns.first, "(\(voice)) the confirm's face changes when it can't act")
             let last = try #require(columns.last)
             let footerInk = Self.strongestInk(shut, columns: first..<(last + 1))
