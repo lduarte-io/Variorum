@@ -2,16 +2,19 @@
 //  PaneFirstWidthTests.swift
 //  VariorumTests
 //
-//  A fresh pane publishes no height before its first width
-//  (`notes/plans/vx-1170/design-vx-788.md`, road (e)). A pane is made at a
-//  zero frame; measured there it reports a no-wrap height that no frame ever
+//  A pane publishes no FABRICATED height before its first width
+//  (`notes/plans/vx-1170/design-vx-788.md`, road (e) as reframed —
+//  `notes/plans/vx-1170/unit-4-pane-guard.md`). A pane is made at a zero
+//  frame; measured there it reports a no-wrap height that no frame ever
 //  wears, and writing it into SwiftUI state inside `makeNSView` was a write
-//  during the view update. The pins: the seam itself (red on the guard's
-//  revert), the two measured facts the guard rests on, and a guard that the
-//  change moves no frame.
+//  during the view update. A pane re-made for a take it measured before
+//  publishes that remembered real height instead. The pins: the seam itself
+//  (red on both of its revert arms), the two measured facts the guard rests
+//  on, and a guard that the change moves no frame.
 //
 
 import AppKit
+import Observation
 import SwiftUI
 import Testing
 import VariorumCore
@@ -49,6 +52,26 @@ private struct WritesHeightInMake: NSViewRepresentable {
     func updateNSView(_ view: FirstFrameRecorder, context: Context) {}
 }
 
+/// The width a seam pin's host hands its pane: zero first, so the pane is
+/// made and laid out with no width, then the real one.
+@MainActor
+@Observable
+private final class HostWidth {
+    var width: CGFloat = 0
+}
+
+private struct WidthDrivenHost: View {
+    let box: HostWidth
+    let text: String
+    let live: Bool
+    let take: String
+
+    var body: some View {
+        PaneSurfaceView(text: text, isLive: live, role: "first-width", variantID: take)
+            .frame(width: box.width)
+    }
+}
+
 private struct SeededHost: View {
     let written: CGFloat
     let recorder: FirstFrameRecorder
@@ -62,7 +85,7 @@ private struct SeededHost: View {
 }
 
 @MainActor
-@Suite("VX-788 — a fresh pane publishes no height before its first width", .serialized, .leftWindowsLetGo)
+@Suite("VX-788 — a pane publishes no fabricated height before its first width", .serialized, .leftWindowsLetGo)
 struct PaneFirstWidthTests {
     private static let words = "the river carried her letters past the mill and into the town where nobody read them twice and the evening came down slowly over every roof"
         .split(separator: " ").map(String.init)
@@ -105,31 +128,63 @@ struct PaneFirstWidthTests {
 
     // MARK: - The seam
 
-    /// **The seam (red on the guard's revert):** a fresh pane — read or born
-    /// live, either voice — publishes nothing while it has no width, and its
-    /// first published height was measured at a real width. Before the guard
-    /// the install publish left at width 0 (and a born-live pane's
-    /// convergence occasion published a second time there), each one a state
-    /// write during SwiftUI's view update.
+    /// **The seam — no FABRICATED height before width (red on both of its
+    /// revert arms):** a pane bound to a take, read or born live, either
+    /// voice, is made and laid out with NO width first (its host's width is
+    /// zero), then given width.
+    /// - Its first-ever mount publishes nothing while it has no width, and its
+    ///   first published height is measured at a real width. Red on the code
+    ///   before the guard: its install publish left the no-wrap value at
+    ///   width 0 (a born-live pane's convergence occasion a second time there),
+    ///   each a state write during SwiftUI's view update.
+    /// - Re-made for the same take, role and text, it publishes exactly ONE
+    ///   height before width — the REAL height its first mount measured,
+    ///   never the no-wrap value — and still converges once width arrives. Red
+    ///   on the guard as first built, which published nothing before width on
+    ///   a remount, so a lazy column never laid out a not-yet-placed row
+    ///   (`notes/plans/vx-1170/unit-4-pane-guard.md`, THE TRACE).
     @Test(arguments: [false, true])
-    func aFreshPanePublishesNoHeightBeforeItHasWidth(_ live: Bool) async throws {
+    func aPanePublishesNoFabricatedHeightBeforeItHasWidth(_ live: Bool) async throws {
         for voice in ThemeVoice.allCases {
             let saved = EditorTypography.current
             EditorTypography.current = EditorTypography.resolve(voice: voice, inlineComments: false)
             defer { EditorTypography.current = saved }
-            let (window, host) = mount(PaneSurfaceView(text: Self.twoParagraphs, isLive: live).frame(width: 400))
+            let take = "first-width-\(voice)-\(live)-\(UUID().uuidString)"
+            let box = HostWidth()
+            let (window, host) = mount(WidthDrivenHost(box: box, text: Self.twoParagraphs, live: live, take: take))
             defer { window.contentViewController = nil }
+
+            // The first-ever mount: made and laid out with no width.
             await settle(host)
-            let pane = try #require(panes(in: host.view).first, "a pane mounted (\(voice), live \(live))")
-            #expect(pane.heightsPublished > 0,
-                    "non-vacuity: the width hook published (\(voice), live \(live))")
-            #expect(pane.heightsPublishedWithoutWidth == 0,
-                    "nothing is published before the pane has width — \(pane.heightsPublishedWithoutWidth) left at width 0 (\(voice), live \(live))")
-            #expect((pane.widthAtFirstHeightPublish ?? 0) > 0,
-                    "the first published height was measured at a real width, not \(pane.widthAtFirstHeightPublish.map { "\($0)" } ?? "none") (\(voice), live \(live))")
-            let measured = max(PaneMeasurement.height(of: pane), 24)
-            #expect(abs(pane.frame.height - measured) <= PanePublisher.convergenceSlack,
-                    "the pane still converges: frame \(pane.frame.height) against its measurement \(measured) (\(voice), live \(live))")
+            let first = try #require(panes(in: host.view).first, "a pane mounted (\(voice), live \(live))")
+            #expect(first.heightsPublishedWithoutWidth == 0,
+                    "a first-ever mount publishes nothing before width — \(first.heightsPublishedWithoutWidth) left at width 0 (\(voice), live \(live))")
+            box.width = 400
+            await settle(host)
+            #expect(first.heightsPublished > 0, "non-vacuity: the width hook published (\(voice), live \(live))")
+            #expect((first.widthAtFirstHeightPublish ?? 0) > 0,
+                    "the first published height was measured at a real width, not \(first.widthAtFirstHeightPublish.map { "\($0)" } ?? "none") (\(voice), live \(live))")
+            let real = max(PaneMeasurement.height(of: first), 24)
+            #expect(abs(first.frame.height - real) <= PanePublisher.convergenceSlack,
+                    "the first mount converges: frame \(first.frame.height) against its measurement \(real) (\(voice), live \(live))")
+
+            // The remount: the same take, role and text, made again with no width.
+            host.rootView = AnyView(EmptyView())
+            await settle(host)
+            let again = HostWidth()
+            host.rootView = AnyView(WidthDrivenHost(box: again, text: Self.twoParagraphs, live: live, take: take))
+            await settle(host)
+            let remade = try #require(panes(in: host.view).first, "the pane re-made (\(voice), live \(live))")
+            #expect(remade !== first, "non-vacuity: a new pane was made (\(voice), live \(live))")
+            #expect(remade.heightsPublishedWithoutWidth == 1,
+                    "a re-made pane publishes ONE height before width, its remembered one — \(remade.heightsPublishedWithoutWidth) left at width 0 (\(voice), live \(live))")
+            #expect(abs((remade.lastPublishedHeight ?? -1) - real) < 0.5,
+                    "the height it published before width is the REAL one its first mount measured (\(real)), not \(remade.lastPublishedHeight.map { "\($0)" } ?? "none") (\(voice), live \(live))")
+            again.width = 400
+            await settle(host)
+            let remeasured = max(PaneMeasurement.height(of: remade), 24)
+            #expect(abs(remade.frame.height - remeasured) <= PanePublisher.convergenceSlack,
+                    "the re-made pane converges: frame \(remade.frame.height) against its measurement \(remeasured) (\(voice), live \(live))")
         }
     }
 
