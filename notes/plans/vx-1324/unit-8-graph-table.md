@@ -32,6 +32,7 @@ Every claim carries one mark: **MEASURED** (a number or line on record, with whe
 **What the sweep does not reach in them (TRACED):**
 - `BindDoorTests` presents SwiftUI's bind SHEET; its `defer` ends it. The sheet's window is SwiftUI's class, so it is never emptied, and VX-229's chain (MEASURED in VX-1261 H1: a dismissed sheet window's hosting view holds the content and its model, and the window sits in the runner's pool) says it keeps its hosting view and graph for the rest of the run. One per presentation that lived through an await.
 - DEBUG static hooks in app code keep the last mounted model alive: `BindDoorProbe.openShelfDoor` (`BookOrderAndConversion.swift:651`, set by `ShelfView.swift:319`) captures the `ShelfViewModel`, and through it its session and in-memory store. **Bounded:** each mount overwrites it, so one model per hook, not one per test. How many such hooks exist was not counted.
+- The host's own scene window (the dev-store app's Bookcase, live through the whole run — `TourOfferCardTests.swift:316–320` says so) exists before every test, so no sweep touches it; whether its graph grows during a run is not known. App code makes windows only through SwiftUI scenes (`openWindow` in `RootView.swift`, `EditorCommands.swift`, the Takes bar, the commit bar, quick note; no `NSWindow(`/`NSPanel(` and no window subclass in `Variorum/` or `Shared/`), so any test that reaches one of those doors leaves a `SwiftUI.AppKitWindow` the sweep never empties. Whether any test does is not counted; the probe's end census shows the class counts.
 
 **Two readings of what fills the table — neither shown:**
 - **R1, accumulation:** live graphs the sweep never reaches (SwiftUI's sheet and popover windows, windows of the app's own classes, anything else that holds a hosting view) raise the table's floor suite by suite, until one big page mount's peak — the 300-note outline is the largest the relay found — needs more than the table may grow to.
@@ -65,7 +66,7 @@ Every claim carries one mark: **MEASURED** (a number or line on record, with whe
 
 **What I would run first, and why:** the outline rig alone (leg L0). It answers the coordinator's bar on the biggest page mount there is — what the host keeps after it, before and after the sweep — and in the same two minutes it proves or refutes the one instrument nothing has ever used: AttributeGraph's own table extent and in-use bytes. Every later leg leans on that instrument; RSS cannot see the table.
 
-**The tree and products.** A pinned checkout at this branch's commit (A-1324-25; this branch holds main at `41356184a`, which the crashed effort's main leg also measured, as `3fa5cc415`'s descendant — the difference is not checked here), the probe files copied in from their kept text, `build-for-testing` (scheme `Variorum`, `platform=macOS`, configuration `Debug`) into the pin's `DerivedData/vx1324-u8-probe`. The QUIET flag checked before the build. Every probe suite skips without `TEST_RUNNER_VX1324_U8=1`.
+**The tree and products.** A pinned checkout at this branch's commit (A-1324-25; this branch holds main at `41356184a`, whose code equals `3fa5cc415`, the main the crashed effort's leg measured — `git diff 3fa5cc415 41356184a -- . ':!notes'` is empty), the probe files copied in from their kept text, `build-for-testing` (scheme `Variorum`, `platform=macOS`, configuration `Debug`) into the pin's `DerivedData/vx1324-u8-probe`. The QUIET flag checked before the build. Every probe suite skips without `TEST_RUNNER_VX1324_U8=1`.
 
 **The probe files** (ignored scratchpad of the Mac test target; texts kept as `notes/plans/vx-1324/probes/*.swift.txt` when they produce evidence):
 1. `AAAVX1324U8StartProbeTests.swift` — one test: the start census (footprint, the AG instruments, the window census) and, with `TEST_RUNNER_VX1324_U8_SAMPLE=1`, starts the background sampler. Its basename sorts first.
@@ -96,5 +97,4 @@ Every claim carries one mark: **MEASURED** (a number or line on record, with whe
 ## WHAT I DID NOT VERIFY
 
 - Anything about AttributeGraph's table beyond the log line, the frames and the export list: its size, its growth, whether it reuses or shrinks, and what `AGGraphVMRegionBaseAddress` returns (piece 5, PENDING).
-- Whether the main the crashed effort measured (`3fa5cc415`) and this branch's (`41356184a`) differ outside notes.
 - How many DEBUG static hooks hold a model; how many SwiftUI sheet and popover presentations a whole run makes.
