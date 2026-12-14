@@ -65,24 +65,26 @@ struct DeadGatheringFacesTests {
 
     // MARK: - The Outline draws the sentence whole
 
-    /// The Outline's empty-state line for `reading`, mounted in `theme`, once
-    /// it reads `expected` and holds still for ten turns.
+    /// The Outline's empty-state line for `reading`, mounted in `theme` in a
+    /// window `width` points wide, once it reads `expected` and holds still
+    /// for ten turns.
     private func drawnOutlineLine(
-        _ session: AppSession, _ reading: Reading, _ theme: ThemeStore, voice: ThemeVoice, expected: String
+        _ session: AppSession, _ reading: Reading, _ theme: ThemeStore, voice: ThemeVoice, expected: String,
+        width: CGFloat = 1100
     ) async -> BookEmptyStateProbe.Drawn? {
         let model = BookViewModel(session: session, readingID: reading.id)
         let structure = BookStructureModel(session: session, readingID: reading.id)
         structure.mode = .outline
         let observe = [Task { await model.start() }, Task { await structure.start() }]
         let window = NSWindow(
-            contentRect: NSRect(x: 60, y: 60, width: 1100, height: 760),
+            contentRect: NSRect(x: 60, y: 60, width: width, height: 760),
             styleMask: [.titled], backing: .buffered, defer: false)
         window.isReleasedWhenClosed = false
         window.appearance = NSAppearance(named: .aqua)
         let hosting = NSHostingView(rootView: BookView(
             session: session, readingID: reading.id, model: model, structure: structure)
             .environment(theme))
-        hosting.frame = NSRect(x: 0, y: 0, width: 1100, height: 760)
+        hosting.frame = NSRect(x: 0, y: 0, width: width, height: 760)
         window.contentView = hosting
         window.orderFrontRegardless()
         defer {
@@ -92,6 +94,8 @@ struct DeadGatheringFacesTests {
             window.close()
         }
         let key = BookEmptyStateProbe.key(reading.id, face: "outline")
+        // A record an earlier mount of this book left is not this mount's.
+        BookEmptyStateProbe.drawn[key] = nil
         var drawn: BookEmptyStateProbe.Drawn?
         var still = 0
         for _ in 0..<250 {
@@ -125,6 +129,63 @@ struct DeadGatheringFacesTests {
             #expect(line.shown.height >= line.whole - 0.5,
                     "(\(voice)) the sentence is drawn whole, not cut off: drawn \(line.shown), whole \(line.whole)")
             #expect(line.shown.width > 300, "(\(voice)) it is given the page's width, not the controls row's: \(line.shown)")
+        }
+        #endif
+    }
+
+    /// **The longest sentence at the narrowest usable page, drawn whole.** A
+    /// gathering whose rule needs four sub-tags of one parent, the parent
+    /// deleted (one delete takes the subtree): the sentence names the first
+    /// two by their whole paths and counts the rest — 147 characters with two
+    /// long unbroken paths. The window narrows until the sentence is laid out
+    /// no wider than 240 points, the Outline's line at its narrowest usable
+    /// page (an 880-point window, Terminal; Study reaches it with the
+    /// navigator widened), in both voices. There it needs five lines (13 pt
+    /// system, 16 pt a line, measured). RED ON OLD: the in-flow line was
+    /// limited to four lines, and the fifth was cut.
+    @Test(arguments: [ThemeVoice.study, .terminal])
+    func theOutlineDrawsTheLongestSentenceWholeAtTheNarrowestPage(voice: ThemeVoice) async throws {
+        #if DEBUG
+        let db = try AppDatabase.inMemory()
+        try await withDependencies {
+            $0.database = db
+            $0.uuid = UUIDGenerator { UUID() }
+            $0.date = .constant(Date(timeIntervalSince1970: 1_782_864_000))
+            $0.withRandomNumberGenerator = WithRandomNumberGenerator(SeededGenerator(seed: 1404))
+        } operation: { @MainActor in
+            let session = AppSession(database: db)
+            let ops = session.operations
+            let projects = try ops.createTag(name: "projects")
+            let novel = try ops.createTag(parent: projects.id, name: "novel")
+            let needs = try ["chapter-drafts", "revision-notes", "research-notes", "outline-notes"]
+                .map { try ops.createTag(parent: novel.id, name: $0) }
+            let gathering = try ops.createReading(
+                name: "the novel", kind: .gathering,
+                querySpec: try RuleGrammar.encode(.and(needs.map { .tag($0.id) })))
+            try ops.deleteTag(projects.id, removing: .empty)
+            try ops.setThemeVoice(voice)
+            let theme = ThemeStore(session: session)
+            let observing = Task { await theme.start() }
+            defer { observing.cancel() }
+            let expected = "This gathering can never show a note: tags its rule needs, "
+                + "#projects/novel/chapter-drafts, #projects/novel/revision-notes and 2 more, were deleted."
+            let narrowest: CGFloat = 240
+            var width: CGFloat = 760
+            var drawn: BookEmptyStateProbe.Drawn?
+            for _ in 0..<5 {
+                drawn = await drawnOutlineLine(
+                    session, gathering, theme, voice: voice, expected: expected, width: width)
+                guard let shown = drawn?.shown, shown.width > narrowest else { break }
+                width -= shown.width - narrowest + 4
+            }
+            let line = try #require(drawn, "(\(voice)) the Outline drew the sentence")
+            try #require(line.shown.width <= narrowest,
+                         "(\(voice)) premise: laid out at the narrowest usable page, \(line.shown) at a \(width)-point window")
+            // `whole` above four lines (64 points) is what makes the old limit
+            // cut; at four or fewer the finding is hollow and this is green on
+            // both trees.
+            #expect(line.shown.height >= line.whole - 0.5,
+                    "(\(voice)) the sentence is drawn whole, not cut off: drawn \(line.shown), whole \(line.whole)")
         }
         #endif
     }
