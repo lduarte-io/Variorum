@@ -50,6 +50,8 @@ case $LEG in
   L0rS) types=($SHORT); n=5;  knobs=(TEST_RUNNER_VX1324_U8_SAMPLE=1 TEST_RUNNER_VX1324_U8_STATICS=1) ;;
   L0)   types=($RIG);   n=10; knobs=(TEST_RUNNER_VX1324_U8_SAMPLE=1) ;;
   L0m)  types=($RIG);   n=10; knobs=(TEST_RUNNER_VX1324_U8_SAMPLE=1); LEAKS=1 ;;
+  L0b)  types=($RIG);   n=10; knobs=(TEST_RUNNER_VX1324_U8_SAMPLE=1) ;;   # L0 again, on a later build of the probe
+  L0ba) types=($RIG);   n=10; knobs=(TEST_RUNNER_VX1324_U8_SAMPLE=1); FRONT=1 ;;   # the rig in front
   L0k)  types=($RIG);   n=10; knobs=(TEST_RUNNER_VX1324_U8_SAMPLE=1 TEST_RUNNER_VX1324_U8_KEYLINKS=1) ;;
   L0km) types=($RIG);   n=10; knobs=(TEST_RUNNER_VX1324_U8_SAMPLE=1 TEST_RUNNER_VX1324_U8_KEYLINKS=1); LEAKS=1 ;;
   L0c)  types=(ZZVX1324U8CandidatesProbe); n=20; knobs=(TEST_RUNNER_VX1324_U8_SAMPLE=1); LEAKS=1 ;;
