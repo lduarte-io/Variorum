@@ -132,7 +132,7 @@ extension Operations {
     /// Something that died after the confirm was drawn stays, a leftover that
     /// reads honestly; something the confirm listed that is gone is skipped.
     /// With nothing confirmed the plan is not read and the delete is the tags
-    /// alone, exactly as it always was. Answers what it did.
+    /// alone. Answers what it did.
     ///
     /// **ONE structural-undo entry, "Delete Tag"** (VX-247, QUESTIONS #217):
     /// the inverse revives the subtree's tag rows AND their applications dead
@@ -385,8 +385,8 @@ extension Operations {
     /// come first and each child reads its revived parent's rebuilt path.
     ///
     /// **A tag sync retired since is not this act's result** (the fold's
-    /// pointer, `folded_into`, design §1): it lives on as its survivor and is
-    /// never revived. A revived tag whose stored parent is a copy sync retired
+    /// pointer, `folded_into` — notes/plans/vx-1323/design.md §1): it lives on
+    /// as its survivor and is never revived. A revived tag whose stored parent is a copy sync retired
     /// takes its parent through the resolver (`Queries.resolveTag`) — the
     /// survivor's path, and the survivor as its parent, as the fold's own
     /// settle re-parents a live child.

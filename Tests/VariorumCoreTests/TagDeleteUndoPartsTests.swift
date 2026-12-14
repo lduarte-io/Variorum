@@ -10,8 +10,8 @@
 //  revived child finds its parent through the resolver); the redo removes
 //  exactly what the undo returned, and undo · redo · undo round-trips.
 //
-//  RED ON OLD, each by its own behavioural revert (the plan file's BATCH 2
-//  RECORD names them): the parts' undo emptied; the parts put back in a
+//  RED ON OLD, each by its own behavioural revert (named in
+//  notes/plans/vx-1323-execution-plan.md): the parts' undo emptied; the parts put back in a
 //  transaction of their own before the tags; the gathering's stamp guard
 //  dropped; the fold pointer's filter dropped; the parent read without the
 //  resolver; the redo's confirm emptied.
