@@ -267,3 +267,34 @@ A throwaway diagnostic, never committed: the pins' helper printed what the page'
 **So:** round 3's mend closed one order (a leaving line clearing a record another line wrote) and this is the other: a leaving line WRITING over it first. The orchestrator's reading after window 10 (the helper's clear after the mount) was wrong; the helper's clear plays no part. The fault is in the oracle (DEBUG-only code), not in the page and not in the pins' expectations: on the old layout one line draws the sentence throughout, which is why the old layout's cut-off was always seen.
 
 **One number for round 4's line-limit finding:** in a 760-point window the longest sentence (147 characters) is laid out 351 to 380 points wide and takes three lines. Whether the real app's page can be made narrow enough for more than four lines is the next walk's question.
+
+## Window 12 — the longest sentence on the real app: the two open line limits decided (2026-12-14, claim `vx-1323` 09:41:25 → released 09:55:56, at dec11's GO)
+
+Taken BEFORE the last build, so that the last build is built once. Two Debug apps on the dev store, signed out, one at a time, each quit by its own door with zero instances between, both launched from copies so that no rebuild could change them under the walk: **the batch's app** (the in-flow limit is eight; the product as rebuilt for window 11, the code at `ce6bf80d1` plus the diagnostic's print statements in the DEBUG oracle, no layout line different from the committed tree) and **the old-limit app** (the implementer's revert product: the same commit with the in-flow limit four and nothing else). The old-limit app opened the store without a word.
+
+**The content, the walk's own.** Four tags, `vx1323-novel-chapter-drafts-a`, `…-events-b`, `…-layout-c`, `…-themes-d` (Settings ▸ Tags ▸ New Tag…; a name there cannot hold a slash, so the paths of the pins' fixture were made as flat names of the same length), and the gathering "vx1323-longest" whose rule needs all four (Make a Gathering…, "all of these tags (AND)"). The four tags were then deleted by this build's own door. The first delete's line read: "Deleted “vx1323-novel-chapter-drafts-a”. The gathering “vx1323-longest” is in the Trash. ⌥⌘Z puts it all back." The gathering was put back from the Trash, so it stands as a leftover whose sentence is the longest the app can say, 147 characters: "This gathering can never show a note: tags its rule needs, #vx1323-novel-chapter-drafts-a, #vx1323-novel-chapter-events-b and 2 more, were deleted."
+
+**Measured, the sentence's frame as accessibility reads it (width × height in points; the Outline's line is 16 points high), the window's width first:**
+
+| App · voice · window | Outline | List | Read ▸ Pages | Book |
+|---|---|---|---|---|
+| limit eight · Study · 1270 | 556 × 32, whole on 2 lines | 676 × 28, whole on 2 | 704 × 32, whole on 2 | 704 × 32, whole on 2 |
+| limit eight · Study · 880 | 281 × 64, whole on 4 | 292 × 28, CUT after 2 | 324 × 32, CUT after 2 | 324 × 32, CUT after 2 |
+| limit eight · Study · 800 | 205 × 80, whole on 5 | 210 × 28, CUT | 240 × 32, CUT | 240 × 32, CUT |
+| limit eight · Terminal · 880 | 234 × 80, whole on 5 | 242 × 28, CUT | 280 × 32, CUT | 280 × 32, CUT |
+| limit eight · Terminal · 800 | 155 × 112, whole on 7 | 164 × 28, CUT | 199 × 32, CUT | 199 × 32, CUT |
+| OLD LIMIT four · Study · 880 | 281 × 64, whole on 4 | | | |
+| OLD LIMIT four · Study · 800 | 204 × 64, **CUT after 4** | | | |
+| OLD LIMIT four · Terminal · 880 | 236 × 64, **CUT after 4** | | | |
+
+(The three other faces are the same code in both apps, so they were read on one.) Narrower still, on the batch's app in Study: at a 720-point window the Outline's column for the sentence is 119 points and at 640 it is 45; the sentence then needs more than eight lines and the stated bound itself cuts it.
+
+**Verdict 1 — round 4's line-limit finding (R4-4) is REAL, and the change stays.** Pictures: at an 800-point window in Study the old limit ends the sentence "#vx1323-novel-chapter-events-…" on its fourth line, where the batch's app draws all five; in Terminal the same happens already at 880 points. A window of 800 to 880 points with the sidebar and the book's panel showing is an ordinary window, not a contrived one.
+
+**Verdict 2 — round 5's finding about the other three faces (R5-3) is REAL on all three, in both voices.** Pictures at an 880-point window: List, Read ▸ Pages and Book each end the sentence "#vx1323-n…" after two lines. At the ordinary 1270-point window all three draw it whole.
+
+**Seen and not asked for:** on Read ▸ Pages and Book the sentence and its Delete Gathering… door run from the pane's left edge to its right edge with no margin. Ticketed for her eye; not built.
+
+**As found, as left.** The voice was Study, dark; Terminal for the second pass; Study, dark restored and read back from the radios (Study 1, Dark 1) after each change. The Debug app's settings against the coordinator's export taken before the walk: 1408 keys both, three changed (the idle sweep mark, the backup log, one launches counter), appearance dark. No new `.ips`. Another effort's fixtures in the store were not touched. 23 pictures, local (`walk-shots-b4/long-…`).
+
+**The dev store now also holds:** the leftover gathering "vx1323-longest" (Home wing) with its four deleted tags.
