@@ -96,6 +96,19 @@ struct KeptIdleSweepMarksTests {
         #expect(!KeptIdleSweepMarks.keeping, "after the scope they are not kept")
     }
 
+    /// The check of the guard itself: called outside every scope of the trait, it records one
+    /// issue in its own words. The known issue is matched on those words, so this pin is green
+    /// exactly when the guard records that issue, and red when it records none (a known issue
+    /// that never comes fails the test).
+    @Test func theGuardRecordsAnIssueOutsideTheTrait() {
+        #expect(!KeptIdleSweepMarks.keeping, "premise: outside every scope the marks are not kept")
+        withKnownIssue("the guard, called outside the trait, records its issue") {
+            KeptIdleSweepMarks.expectKept()
+        } matching: { issue in
+            issue.comments.contains { $0.rawValue.contains("outside `.keptIdleSweepMarks`") }
+        }
+    }
+
     /// A write already queued on the main actor when the test's body returns — a sweep's
     /// continuation after a read that returned before `stop()` — lands before the put-back. The
     /// queued block holds the main thread 200 ms before it writes, so without the scope's hop

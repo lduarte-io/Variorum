@@ -106,6 +106,21 @@ struct KeptDefaultsTests {
         #expect(!KeptDefaults.isKept(suite: Self.scratchName), "after the scope it is not kept")
     }
 
+    /// The check of the guard itself: called outside every scope of the trait for the suite, it
+    /// records one issue naming the suite in its own words. The known issue is matched on those
+    /// words, so this pin is green exactly when the guard records that issue, and red when it
+    /// records none (a known issue that never comes fails the test).
+    @Test func theGuardRecordsAnIssueOutsideTheTrait() {
+        #expect(!KeptDefaults.isKept(suite: Self.scratchName), "premise: outside every scope the suite is not kept")
+        withKnownIssue("the guard, called outside the trait, records its issue") {
+            KeptDefaults.expectKept(suite: Self.scratchName)
+        } matching: { issue in
+            issue.comments.contains {
+                $0.rawValue.contains("`\(Self.scratchName)` outside `.keptDefaults(suite:)` for it")
+            }
+        }
+    }
+
     /// The app's own domain (`UserDefaults.standard`): a key the test added is gone after it, and
     /// a value it changed is put back.
     @Test func theAppsOwnDomainKeepsTheNamedKeys() async throws {
