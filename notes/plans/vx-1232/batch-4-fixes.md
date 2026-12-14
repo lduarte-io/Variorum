@@ -292,7 +292,7 @@ Only the false clause changed. `BookRowMenu`'s line keeps its `13i-d U5b` batch 
 | X7 | G — R1-7 | DONE — `1261ccdbf` |
 | X8 | H — R1-8's two ids | DONE — `f5c019557` |
 | X9 | I — this record and the WINDOW PLAN | DONE (this commit; the build lines filled at X10) |
-| X10 | J — at GAP (22:14): `vx1232-b4f`, then its red tree `vx1232-b4f-old` | RUNNING — `bft-b4f-1` started 22:18:59 |
+| X10 | J — at GAP (22:14): `vx1232-b4f`, then its red tree `vx1232-b4f-old` | FIXED BUILT — **`bft-b4f-1` 22:18:59–22:30:40 `** TEST BUILD SUCCEEDED **`, exit 0, NO compile fix** (every piece compiled as written; the only warnings in a touched file are `BookView.swift`'s three older `outlineSpace` Sendable-closure lines). Binary checks passed (below). OLD: `bft-b4f-old-1` RUNNING from 22:31:11 |
 
 ### The merge-in's hand-read (`RuleEditor.swift`, whole, on the merged tree)
 
@@ -320,7 +320,7 @@ The fold's lines (`outflowRoots`, read through `Queries.liveRootIDs` over the st
 ### WINDOW PLAN (round 1 fixes; every leg `test-without-building` on prebuilt trees; the selections are TYPE names; each through `Tools/assert-tests-ran`)
 
 **1. The products (headless, built at the GAP):**
-- **FIXED** `vx1232-b4f` — the code of `f5c019557` (later commits `notes/` only: `git diff --stat f5c019557 HEAD -- ':(exclude)notes'` prints nothing), `App/Variorum/DerivedData/vx1232-b4f` (SourcePackages APFS-cloned from `vx1232-b4m`, `workspace-state.json`'s four DerivedData paths repointed; no build database): `cd ~/dev/variorum-vx-1232/App/Variorum && xcodebuild build-for-testing -scheme Variorum -destination 'platform=macOS' -configuration Debug -derivedDataPath DerivedData/vx1232-b4f`. Result: PENDING (X10).
+- **FIXED** `vx1232-b4f` — the code of `f5c019557` (later commits `notes/` only: `git diff --stat f5c019557 HEAD -- ':(exclude)notes'` prints nothing), `App/Variorum/DerivedData/vx1232-b4f` (SourcePackages APFS-cloned from `vx1232-b4m`, `workspace-state.json`'s four DerivedData paths repointed; no build database): `cd ~/dev/variorum-vx-1232/App/Variorum && xcodebuild build-for-testing -scheme Variorum -destination 'platform=macOS' -configuration Debug -derivedDataPath DerivedData/vx1232-b4f`. **`bft-b4f-1`, 22:18:59–22:30:40: `** TEST BUILD SUCCEEDED **`, exit 0, zero `error:` lines, no compile fix.** Products: `DerivedData/vx1232-b4f/Build/Products/Variorum_Variorum_macosx27.0-arm64.xctestrun` (22:30; names only `~/dev/variorum-vx-1232`, four times), `Debug/Variorum.app` (bundle id `io.lduarte.Variorum.debug`, `codesign -v` OK) with `PlugIns/VariorumTests.xctest` (22:30). The test binary holds each new pin's string once (`R1-1 EXPAND ALL`, `the survivor wears a chosen colour`, `no raw refusal prefix`, `below the pinned run, where the note lands`) and no probe string (`ZZ<digits>`/`ZZVX`: 0); the debug dylib holds `BookStructureModel.dragEnded()`, `BookPanelModel.dragEnded()`, `BookSettingsModel.shown(_:)` and `RuleEditorModel.adopt(…termRoots:)`.
 - **OLD** `vx1232-b4f-old` — a throwaway worktree `~/dev/variorum-vx-1232-b4f-old` detached at `f5c019557`, the five fix commits' product files reversed newest first — every one applied clean:
   ```zsh
   P=App/Variorum/Variorum
