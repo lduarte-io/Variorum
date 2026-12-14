@@ -45,13 +45,14 @@ import Testing
 ///   acts coloured exactly one copy (each path has one fixed token, so every
 ///   colour act at it sets the same value): the live tag wears that token.
 ///   Red is her colour lost with the copy the fold retired. A colour act
-///   counts only when the colouring device had its tag's row acknowledged: a
-///   colour laid on a row whose upload landed but whose reply was lost (a
-///   half-landed push landed it, and the device has not since pulled to the
-///   head) is a change the standing metadata rule drops at that device's
-///   next sync with no fold in it (VX-1334), so I5 does not ask for it — a
-///   path whose only colour acts are of that kind is a path with no colour
-///   act. The coverage line counts the acts set aside.
+///   counts unless it is laid on a row whose upload landed but whose reply
+///   was lost: a half-landed push landed the row, and the colouring device's
+///   own row of it is still at local `sync_version` 0 (no pull and no later
+///   push has given it the server's version yet). Such a change is dropped
+///   by the standing metadata rule when that row next meets the server's,
+///   with no fold in it (VX-1334), so I5 does not ask for it — a path whose
+///   only colour acts are of that kind is a path with no colour act. The
+///   coverage line counts the acts set aside.
 /// - **I6, a retired copy reads as its survivor.** For each path her acts
 ///   never deleted a tag of: every tag id her acts minted there resolves
 ///   (`Queries.resolveTag`), on every device, to the one live tag of the
@@ -261,8 +262,9 @@ final class TagFoldSoak {
     private var knows: [Set<Int>] = []
     private var serverKnows: Set<Int> = []
     /// Per device, the tags whose row a half-landed push landed without its
-    /// reply — until that device's next pull that reaches the head (I5's
-    /// exclusion).
+    /// reply (I5's exclusion). A mark clears the moment that device's own row
+    /// of the tag leaves local `sync_version` 0 (`replyStillLost`), and at its
+    /// next pull that reaches the head.
     private var unacknowledged: [Set<String>] = []
 
     /// `TAG_FOLD_SOAK_TRACE=2`: every device's live tags and wearings after
@@ -381,8 +383,9 @@ final class TagFoldSoak {
                 try wear(device, path, live, note)
             case 36..<56:
                 guard let token = Self.token[path] else { return }
+                let replyLost = try replyStillLost(device, live)
                 try client.with { ops, _ in try ops.setTagColor(live, .token(token)) }
-                if unacknowledged[device].contains(live) {
+                if replyLost {
                     coverage.colourActsSetAside += 1
                     say(device, "colour \(path) (\(short(live))) \(token.rawValue) — set aside: its upload's reply was lost")
                 } else {
@@ -412,6 +415,21 @@ final class TagFoldSoak {
         } catch is OperationError {
             // A typed refusal is a guard working; the ledger recorded nothing.
         }
+    }
+
+    /// I5's exclusion at a colour act: the tag is marked (a half-landed push
+    /// landed its row without the reply) AND this device's own row of it is
+    /// still at local `sync_version` 0. A marked row that has left 0 — a pull
+    /// or a later push's reject merge gave it the server's version — is no
+    /// longer the VX-1334 shape, so its mark clears here.
+    private func replyStillLost(_ device: Int, _ tag: String) throws -> Bool {
+        guard unacknowledged[device].contains(tag) else { return false }
+        let version = try clients[device].db.fetchInt("SELECT sync_version FROM tag WHERE id = ?", [tag]) ?? 0
+        guard version == 0 else {
+            unacknowledged[device].remove(tag)
+            return false
+        }
+        return true
     }
 
     private func mint(_ device: Int, _ path: String, thenWear note: String?) throws {
