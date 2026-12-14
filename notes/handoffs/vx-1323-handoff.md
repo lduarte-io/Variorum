@@ -1,0 +1,75 @@
+# VX-1323 — the tag-delete build: handoff
+
+**Status, 2026-12-14: BUILT WHOLE, NOT MERGED.** Every batch is built, walked and reviewed. The merge is held behind VX-1232's, which waits for your word; nothing else stops it. The record is `notes/plans/vx-1323-execution-plan.md` (its section 7 is the ledger); every stage window as run is `notes/plans/vx-1323/stage-windows.md`.
+
+## Your checklist
+
+1. **The merge order needs your word on VX-1232.** This branch was built on VX-1232's frozen branch (the coordinator's proposal, so that the last batch did not wait all night), so it carries VX-1232's commits and can only merge after it. The order the coordinator holds: the test host's crash fix (VX-1363), then VX-1232, then this run. When VX-1232 has merged, this run takes main in, runs its gate and merges; nothing more is needed from you for that.
+2. **Seventeen calls are held for you**, each built the most defensible way and each cheap to turn. They are the plan's section 9, in order. The ones that change what the app does, not only what it says:
+   - **An archived gathering whose rule can never match again goes to the Trash like a live one** (P-1323-D1), and **a lane or gathering that was already dead goes too when it names the tag you delete** (P-1323-D2).
+   - **Two of your picks meet on one case** (P-1323-B2-3): a book that stops collecting and also tags its new notes with the deleted tag. R-1186-1 says the tag leaves the book's tagging list; your pick for R-1186-4 says "Nothing on the book is edited". Built: the list entry goes on every book alike, the rule is never touched, and Undo returns both.
+   - **The rule editor's Save keeps a deleted tagging-list entry until you remove it yourself** (P-1323-D3); before, any Save dropped it silently. The walk confirmed it on the real app.
+   - **A rule made only of exclusions ("not walk") is no longer said to keep collecting** (P-1323-D7).
+   - **A stored group-by that no page is drawing still keeps its tag off Delete Unused Tags** (P-1323-L1-1); and where one is drawn, a delete clears it without the confirm saying so (VX-1370).
+   - **VX-1335's remainder was built here** at the coordinator's routing, without your word (item 12): three small fold fixes in the lines this run rewrote, each with its own pin and commit.
+   - **The order of the review changed** (item 13): three rounds ran, the first before the last batch was built.
+3. **Every sentence the app now says is provisional** and listed with its place in `notes/plans/vx-1323/design.md`, section 11 (36 rows): the sweep's (1–3), the delete's confirm on the Mac and the phone and the line after it (4–16), what an AI client is told (17–23), what a leftover says and the corrected bind, spawn and collect sentences (24–36).
+4. **To try with your own hands:** the run's comment on VX-1286. The dev store's Home wing holds the walks' own content, all named `vx1323-…`, with a tag deleted the old way on purpose, so every leftover is there to look at in the Debug app.
+5. **Tickets filed:** at the end of this file.
+
+## What was built
+
+A deleted tag takes what can never match again with it, and what is left says so.
+
+- **Your delete** (Settings ▸ Tags, the row's trash or its context row; the phone's Manage Tags) reads what it would take beside the tag and lists it in the confirm: the lanes that go, the gatherings that go to the Trash for 30 days, the books whose new notes stop being tagged, and the books that keep their notes and stop collecting. Delete does exactly what the confirm listed and never more. A rule that still works is never edited; nothing is widened; nothing is removed when a deletion arrives by sync. One Undo Delete Tag puts all of it back while the app is open.
+- **Delete Unused Tags** never offers a tag that a rule, a lane, a tagging list or a stored group-by still names, the Trash included while it could come back.
+- **A leftover reads honestly.** A deleted tag reads by the name it had, "#walk (deleted)". A gathering whose rule can never match says why on its page, with Delete Gathering… beside it. A dead lane says why under its heading and on its settings row, with Remove Lane. A book that stopped says so in its settings and keeps every note. A deleted tagging-list entry stays, marked, with its own remove.
+- **The promises were corrected:** binding or spawning a book no longer promises that new matches keep joining where they cannot; the collect door no longer tells you to recreate a tag.
+- **No AI road deletes a tag.** An AI client reads a deleted tag's term as its own shape and may send it back only where the rule already holds it.
+
+## What the review and the walks found
+
+- **Review:** round 1 and round 2 found no blocker and no major (four and three minor); every finding has a written disposition in the plan's "THE LADDER". Round 3, narrow, reads the last fixes: PENDING.
+- **The walks** (the Debug app on the dev store): batch 3's walk passed. Batch 4's walk found two real faults that no test could see, both fixed: the Outline cut the dead gathering's sentence off after sixteen characters, and Delete Gathering… from the page's own door left the page open as an empty shell.
+- **One stale pin pair:** the first hosted Mac run after batch 4 was red on two tests that look for an exact line of code the batch had changed on purpose; both were moved without loosening them and proved by mutation.
+
+## Evidence, in the runs' own lines
+
+- Core, whole package, at the last fixes' code: "━ Test run with 4807 tests in 674 suites passed after 128.236 seconds with 15 known issues." The fifteen are the standing set (VX-1334's eight, the Castle pair's five, VX-1187's two).
+- Hosted Mac, the batch's types on the rebuilt product: "✔ Test run with 296 tests in 29 suites passed after 63.698 seconds." (before the last fixes; the run after them is PENDING).
+- Phone, 78 types: "━ Test run with 420 tests in 78 suites passed after 465.904 seconds with 6 known issues." (the phone suites' own standing six). After that line printed, the test runner sat for ten minutes without exiting and was stopped by its own process id: that leg has its result line and suite count, and no final "TEST EXECUTE" line.
+- Every pin was seen red on the old behaviour, by revert or by mutation; each line is in `stage-windows.md`.
+- The gate (the whole Mac, the whole phone, the core): PENDING, at the merge moment.
+
+## Your rulings, read again against what shipped
+
+- **R-1186-1** (a deliberate delete removes what is dead): built on both platforms. Departures, all on your list: an archived or already-dead gathering or lane goes too (D1, D2); the undo puts back a lanes value, a tagging list or a group-by only while it still reads as the delete left it (your newer edit stands).
+- **R-1186-4** (a book keeps its rule and says it stopped): built; the confirm names the book only when this delete is what stops it (L1-2). "Nothing on the book is edited" does not hold for its tagging-list entry (B2-3, above). The phone has no place to say a book stopped.
+- **R-1186-5** ("all", the Trash included): built, and a stored group-by counts too (L1-1).
+- **R-1186-6** (a new tag is new): nothing changed in behaviour; the false "recreate it" sentence is gone.
+- **R-1186-7** (the phone does what the Mac does, in shorter words): built through the shared code. The phone's confirm names the Trash's 30 days, as the confirmation rule in canon asks (round 1 overruled a shorter wording).
+- **R-1186-8** (no AI road deletes a tag): MCPSpec's line, AppSpec's twin and a pin that watches the door's sources.
+- **Later, kept possible:** Put back after the session (VX-238: the gatherings a delete sent to the Trash share the tags' stamp) and the view of everything that references a tag (VX-1322: `Queries.tagReferences` is the read it will use).
+
+## MOBILE PARITY
+
+The phone's delete now does what the Mac's does through the shared code: its confirm lists what goes in one shorter paragraph and hands the act the same plan. It names a gathering's deleted tag on its shelf row and in Book Details, and says why on the page of a gathering that can never show a note; its way out is its existing Delete Gathering. **What the phone still lacks:** it has no rule editor (no tagging list to read or keep, no stopped-book sentence), no lanes settings (no dead lane's sentence or Remove Lane; a laned gathering's headings do read "walk (deleted)"), no bind or spawn doors, and no Arrivals review. Until the phone has this build, a delete made on it leaves leftovers, which the Mac shows honestly. The ledger row in `notes/MobileSoul.md` is written at the merge moment.
+
+## Canon
+
+The contract lines are changed in place (`e42197b38`): OperationContracts (`deleteTag`, `deleteUnusedTags`, the structural-undo sentence, `setReadingOutflow`, the laned bind's chapter name), AppSpec §9 and §12, SurfaceContracts (Settings ▸ Tags, the book settings sheet, the empty states, Lanes in a gathering, the Bookcase row, Arrivals), MCPSpec (deleting a tag is hers alone; a deleted tag's term; `collecting`). `Tools/canon-size`: "132310  total (harness limit 150000, headroom 17690)".
+
+## Owed at the merge moment (the merging session, on latest main)
+
+Main merged in after VX-1232; the dated entry in `notes/AppSpecRecord.md`; the QUESTIONS bundle (the seventeen held items); the master plan's row retired and its closeout paragraph; the `notes/MobileSoul.md` row; the gate through the coordinator; the PR "VX-1323: …" as a merge commit; the in-flight row retired, the worktree and branch removed; the plan's banner flipped CLOSED; VX-1335 closed with the run.
+
+## Tickets filed
+
+- [ ] VX-1367 (Low, Umbrella, Todo): VX-1323 residuals: what the tag-delete build found and left.
+- [ ] VX-1368 (Low, Bug, Backlog): deleting a tag on one device while sync folds that tag elsewhere removes lanes and a gathering for a tag that lives on.
+- [ ] VX-1369 (Low, Improvement, Backlog): over the AI door, a book's tagging list leaves a deleted tag's entry out, and a client that sends the list back drops it.
+- [ ] VX-1370 (Low, Improvement, Backlog): deleting a tag clears a stored group-by, and the confirm says nothing about it.
+- [ ] VX-1371 (Low, Bug, Backlog): Book Settings reads a book's rule names once: a tag deleted while the sheet is open shows only when it reopens.
+- [ ] VX-1372 (Low, Bug, Backlog): a book deleted from its Starred row while open, or open in a second window, leaves its page as an empty shell.
+- [ ] VX-1373 (Low, Debt, Backlog): two lane helpers in the book structure model have no caller.
+- [ ] VX-1374 (Low, Debt, Backlog, under VX-1300): a comment in the migrations file still says a deleted tag's term displays "(deleted tag)".
