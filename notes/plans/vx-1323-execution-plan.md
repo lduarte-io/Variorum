@@ -326,7 +326,7 @@ Machinery: builds were CLOSED (QUIET) at spawn; reading and tracing ran under it
 | # | Piece | Status |
 |---|---|---|
 | 0 | Reading (the brief's list, in order) and the trace of both doors as they stand at `39e08005e` | DONE — the trace is below |
-| 1 | The shared words: `TagDeletion` (`App/Variorum/Shared/TagDeletionCopy.swift`) — the full and short consequence over a plan, the road back, the ask's shape; the pure pins | NOT-STARTED |
+| 1 | The shared words: `TagDeletion` (`App/Variorum/Shared/TagDeletionCopy.swift`) — the full and short consequence over a plan, the road back; the pure pins (`App/Variorum/VariorumTests/TagDeletionWordsTests.swift`, 14 tests) | WRITTEN (this commit) — compile and run PENDING (builds closed by QUIET; the hosted run is OWED); today's `consequence(name:subtreeCount:)` and `undoLine` keep their bytes (the existing pins `TagAndFolderTests.theDeleteDoorIsUndoableThroughTheSessionsStack` and `MobileTagManagerTests.deleteWithSubtreeNamesTheConsequenceAndLandsExactly` untouched); the sentences entered in design §11 rows 4–15 |
 | 2 | The Mac's doors: `TagsViewModel` reads the ask off the main thread, the pane holds it as the delete target, the confirm draws from it and Delete passes its plan; the view-model pins | NOT-STARTED |
 | 3 | What the act says afterwards: the pane's line from `Operations.TagDeletion.removed` | NOT-STARTED |
 | 4 | The phone's door: `MobileTagsModel` reads the same ask, the short words, the plan passed; the phone's pins | NOT-STARTED |
