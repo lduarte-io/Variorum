@@ -5,7 +5,7 @@
 ## Your checklist
 
 1. **The merge order needs your word on VX-1232.** This branch was built on VX-1232's frozen branch (the coordinator's proposal, so that the last batch did not wait all night), so it carries VX-1232's commits and can only merge after it. The order the coordinator holds: the test host's crash fix (VX-1363), then VX-1232, then this run. When VX-1232 has merged, this run takes main in, runs its gate and merges; nothing more is needed from you for that.
-2. **Eighteen calls are held for you**, each built the most defensible way and each cheap to turn. They are the plan's section 9, in order. The ones that change what the app does, not only what it says:
+2. **Nineteen calls are held for you**, each built the most defensible way and each cheap to turn. They are the plan's section 9, in order. The ones that change what the app does, not only what it says:
    - **An archived gathering whose rule can never match again goes to the Trash like a live one** (P-1323-D1), and **a lane or gathering that was already dead goes too when it names the tag you delete** (P-1323-D2).
    - **Two of your picks meet on one case** (P-1323-B2-3): a book that stops collecting and also tags its new notes with the deleted tag. R-1186-1 says the tag leaves the book's tagging list; your pick for R-1186-4 says "Nothing on the book is edited". Built: the list entry goes on every book alike, the rule is never touched, and Undo returns both.
    - **The rule editor's Save keeps a deleted tagging-list entry until you remove it yourself** (P-1323-D3); before, any Save dropped it silently. The walk confirmed it on the real app.
@@ -67,7 +67,7 @@ The contract lines are changed in place (`e42197b38`): OperationContracts (`dele
 
 ## Owed at the merge moment (the merging session, on latest main)
 
-Main merged in after VX-1232; the dated entry in `notes/AppSpecRecord.md`; the QUESTIONS bundle (the eighteen held items); the master plan's row retired and its closeout paragraph; the `notes/MobileSoul.md` row; the gate through the coordinator; the PR "VX-1323: …" as a merge commit; the in-flight row retired, the worktree and branch removed; the plan's banner flipped CLOSED; VX-1335 closed with the run.
+Main merged in after VX-1232; the dated entry in `notes/AppSpecRecord.md`; the QUESTIONS bundle (the nineteen held items); the master plan's row retired and its closeout paragraph; the `notes/MobileSoul.md` row; the gate through the coordinator; the PR "VX-1323: …" as a merge commit; the in-flight row retired, the worktree and branch removed; the plan's banner flipped CLOSED; VX-1335 closed with the run.
 
 ## Tickets filed
 

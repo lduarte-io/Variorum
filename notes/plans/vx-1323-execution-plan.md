@@ -1058,6 +1058,8 @@ No phone pin moved, so the phone product is not rebuilt. The sweep cannot see an
 
 18. P-1323-L3-1 (the ladder's R3-1) — an open book's or gathering's page leaves for the Bookcase when its book goes to the Trash by ANY road: her own doors, her tag delete, an AI client's delete, a deletion that arrives by sync. It never takes her focus. Or: the page stays and says its book is in the Trash, with Put back. On the phone (round 4's R4-1) the page goes back to the root it was opened from, and only while it is the top screen; on the one road your own tag delete takes there (a note open over the gathering's page, then Settings, then Back) it is unproven and yours to try (VX-1286).
 
+19. The leftover sentence's line limit (the ladder's R4-4 and R5-3, decided by picture in window 12): the sentence is drawn on up to EIGHT lines on every face that draws it (the Outline, List, Read ▸ Pages, Book). With the longest sentence the app can say, that holds down to a window about 760 points wide; narrower, the sentence is cut. Before this run the Outline cut it after sixteen characters and the other three faces after two lines. Or: another number; or no limit there at all (it bends the rule that every line of chrome carries one). Beside it, seen and not built: on Read ▸ Pages and Book the sentence runs edge to edge of the pane with no margin (VX-1377).
+
 **Riders offered:** VX-1355 and VX-1344 (section 2). Not built without her word.
 
 **The sentences:** the design's section 11 (rows 1–3 the sweep's, rows 4–16 the delete's confirm on the Mac and the phone and the pane's line after the act, rows 17–23 the AI door's refusals and the sentences its tool descriptions gained, rows 24–36 what a leftover says and the corrected bind, spawn and collect sentences).
