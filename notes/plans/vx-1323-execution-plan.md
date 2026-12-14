@@ -163,9 +163,9 @@ The roster is listed again from Linear before the ladder.
 | 4 | Announce to dec11: branch, worktree, surfaces, files, the stage acts foreseen | DONE — seated by dec11; `Domain/RuleGrammar.swift` and the rule-reading queries are free (the fold is closed); batch 4 waits for VX-1232's merge, whose SHA dec11 sends; the stage protocol recorded under section 2 |
 | 5 | Batch 1 — the reads and the sweep's rule | CLOSED on its evidence (`da6bac546`; core whole: "Test run with 4755 tests in 666 suites passed after 136.971 seconds with 15 known issues."; hosted window 1: "Test run with 111 tests in 16 suites passed after 12.894 seconds.", `notes/plans/vx-1323/stage-windows.md`); its two corrections (A-1323-1, A-1323-2) built in batch 2; its walk rides batch 3's |
 | 6 | Batch 2 — the delete and its undo (brief: `notes/plans/vx-1323/batch-2-brief.md`) | BUILT and verified by the orchestrator (`ab5710148`; core whole: "Test run with 4793 tests in 670 suites passed after 449.056 seconds with 15 known issues."; the soak on seeds 1–200); five PROVISIONAL calls dispositioned, one held for her (P-1323-B2-3); its `build-for-testing` and nine hosted types folded into batch 3 |
-| 7 | Batch 3 — the two doors (brief: `notes/plans/vx-1323/batch-3-brief.md`) | SPAWNED 2026-12-14 under QUIET (to about 02:00): reading and writing first |
-| 8 | Batch 4 — the leftover's honest reading (after VX-1232's merge) | NOT STARTED |
-| 9 | Batch 5 — the AI door | NOT STARTED |
+| 7 | Batch 3 — the two doors (brief: `notes/plans/vx-1323/batch-3-brief.md`) | BUILT (`c3ceeabfc`; core whole: "Test run with 4793 tests in 670 suites passed after 344.157 seconds with 15 known issues."; both apps build for testing) and read by the orchestrator; NOT CLOSED: its hosted Mac window, phone window and walk are requested of dec11 for after VX-1232's gate |
+| 8 | Batch 4 — the leftover's honest reading (after VX-1232's merge; now AFTER batch 5) | NOT STARTED; its brief is written when dec11 sends VX-1232's merge SHA and VX-1335's remainder |
+| 9 | Batch 5 — the AI door (brief: `notes/plans/vx-1323/batch-5-brief.md`; now BEFORE batch 4) | SPAWNED 2026-12-14 under QUIET (to about 03:10): reading and writing first |
 | 10 | The ladder | NOT STARTED |
 | 11 | Closeout | NOT STARTED |
 
@@ -386,6 +386,17 @@ Leave the dev store as found where it matters: undo the last delete, sign-out po
 
 **The contract line, drafted for the closeout (a draft only; no canon file edited).** SurfaceContracts, The app, the sidebar bullet's Settings ▸ Tags sentence, in place of "the tag-delete confirm, on both platforms, ends "You can undo this with Undo Delete Tag." (VX-399)": "its delete — the row's trash or its context row, ONE confirm — reads, when she presses it, what the delete would take beside the tag (`Queries.tagDeletionPlan`) and says it: the tag's sentence, then the lanes that go (by gathering), the gatherings that go to the Trash for 30 days, the books whose new notes stop being tagged with it and the books that keep their notes and stop collecting (R-1186-4), then "One Undo Delete Tag puts all of it back while the app stays open."; with nothing beside the tag it reads as before and ends "You can undo this with Undo Delete Tag." (VX-399); Delete hands the act exactly the plan the confirm showed, and the pane's line then says what the act removed, never what the confirm listed; the phone's Manage Tags reads the same plan and says it in shorter words (R-1186-7) (PROVISIONAL, `notes/plans/vx-1323/design.md` §11)." The phone's Settings bullet needs no change (Tags (Manage Tags) stands).
 
+#### BATCH 3 — the architect's dispositions (the orchestrator, 2026-12-14, after its own check of the report)
+
+**Verified, not trusted:** the commits are on the branch and pushed (`75b6e1cfe` … `c3ceeabfc`), the tree clean after the Mac revert build (`git status` empty); both doors read in the code against the brief's fixed rule: ONE read (`TagDeletion.ask`, `Shared/TagDeletionAsk.swift`) feeds the confirm, and that same value's plan is what `TagsViewModel.delete(_:)` and `MobileTagsModel.delete(_:)` hand to `deleteTag(_:removing:)`; neither door reads the plan a second time. The core as the implementer ran it at `c0aaa3bb6`: "━ Test run with 4793 tests in 670 suites passed after 344.157 seconds with 15 known issues." (batch 2's owed rerun with it); both `build-for-testing` verdicts "** TEST BUILD SUCCEEDED **" (`DerivedData/vx1323-b3-mac`, `DerivedData/vx1323-b3-phone`).
+
+**NOT closed yet — owed to the orchestrator, all three taken by dec11 for after VX-1232's gate:** the hosted Mac window (22 types on `vx1323-b3-mac`, then `TagDeleteDoorTests` on the revert product `vx1323-b3-mac-revert`, two tests expected red); the phone window (7 types on `vx1323-b3-phone`, then `MobileTagDeleteDoorTests` on a revert product the orchestrator builds in a throwaway worktree, one test expected red); the walk (the record's script; the Settings pane's words read from accessibility, since a capture with Settings on screen is refused). Results go into `notes/plans/vx-1323/stage-windows.md`.
+
+- **P-1323-B3-1 … B3-7** (the "(archived)" mark wherever a reading is named; the Mac's three paragraphs and the phone's one; the road back's own sentence when more than the tag goes; the phone naming the Trash without its clock; the tag's name read with the plan; the line after the act naming only what was removed and has a face; the phone saying nothing after the act): ACCEPTED as built. Every one is words or their shape, so every one is hers to change: the sentences are the design's section 11, rows 4–16.
+- **The pane's line limit raised from 2 to 3, and `SweepLine` renamed `PaneLine`:** ACCEPTED.
+
+**THE ORDER CHANGES (2026-12-14, dec11):** VX-1232's merge gate came back red and repeats, so its merge, and batch 4 with it, slips; batch 5 (the AI door, headless) goes BEFORE batch 4. Batch 5's brief already says who builds the read of the name a deleted tag had: the first of the two batches to run.
+
 ## 9. Held for her (the bundle; nothing here stops the run)
 
 **PROVISIONAL calls of the design, each built as written (`notes/plans/vx-1323/design.md`):**
@@ -401,6 +412,6 @@ Leave the dev store as found where it matters: undo the last delete, sign-out po
 
 **Riders offered:** VX-1355 and VX-1344 (section 2). Not built without her word.
 
-**The sentences:** the design's section 11.
+**The sentences:** the design's section 11 (rows 1–3 the sweep's, rows 4–16 the delete's confirm on the Mac and the phone and the pane's line after the act).
 
 **For her own hands (VX-1286):** nothing yet.
