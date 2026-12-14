@@ -145,7 +145,7 @@ Her kickoff message is kept verbatim in `notes/handoffs/vx-1321-handoff.md`, "Ki
 | 2 | Batch 2 — the read side | DONE (tip `e0561e1bf`) — the sweep table 47 FIXED · 16 SAFE · 3 not-mine · 5 face lines reported; core 4,642 green with 13 expected known issues; verified by the orchestrator (its spot-check runs PENDING the QUIET lift) |
 | 3 | Batch 3 — the seed stamp, the Prince pin, the heal with B2, the granted face hunks | DONE (tip `a31548dfd`) — A, B, D done; **C BUILT THEN DROPPED WHOLE by her amendment** (`d8dbe8af5`; the build in history at `e4594bf76`, `dc11bd56f`); B CONFIRMED two Prince books (VX-1187 → Confirmed, Needs Lillian); verified by the orchestrator (below) |
 | L | The ladder | ROUND 1 DONE (`960ce0296`): 0 BLOCKER · 0 MAJOR · 5 MINOR · 2 NIT — no round 2 is earned; the ladder closes at round 1. Dispositions below; the fixes session is Lf |
-| Lf | The round-1 fixes and the final comment pass | IN-PROGRESS — a fresh `opus-implementer`, narrow; checked line-by-line by the orchestrator (a final round's fixes) |
+| Lf | The round-1 fixes and the final comment pass | IN-PROGRESS — a fresh `opus-implementer`, narrow; checked line-by-line by the orchestrator (a final round's fixes); its record is "ROUND-1 FIXES — RECORD" under the ladder section |
 | H1 | The hosted window for batches 1a–1c's owed suites | DONE (14:50–14:56, claim `vx-1186`, background at dec11's GO; pin `5b1625c6e`) — Mac: "✔ Test run with 139 tests in 19 suites passed after 145.736 seconds."; phone (iPhone 17 Pro by id, fresh boot, settle honored): "✔ Test run with 30 tests in 6 suites passed after 2.446 seconds."; no failing test, no retry, no .ips; simulator shut down; logs in the pin's `DerivedData/vx1186-h1-*-test.log` |
 | 3 | Batch 3 — the seed stamp, the heal, the Prince pin | NOT-STARTED |
 | L | The ladder | NOT-STARTED |
@@ -996,6 +996,23 @@ The reviewer read SyncSpec and the post-mortem in full before the diff; its own 
 | R1-M5 | No EXECUTED red-on-old for the four hosted pins (the Index hunk, the seed stamp, F4/F1/F2) | ACCEPTED — the gate's stage window gains explicit revert legs: each hosted pin run green, then run RED against its reverted hunk, then restored (the window script says each) |
 | R1-N1 | The drain computes the held-delete set twice per iteration | ACCEPTED — the fixes session computes it once (mechanical) |
 | R1-N2 | Colour rule 2's revert never executed | RECORDED, no act — the reviewer itself judged the pin non-hollow by inspection; the rule's behaviour is pinned in both directions |
+
+#### ROUND-1 FIXES — RECORD
+
+**NOT DONE (first, by contract): nothing yet — the record is opened before any code.** Out of this session's hands by its brief: R1-M1 (the orchestrator's, done), R1-M3 (VX-1335), R1-M5 (the gate's stage window), R1-N2 (recorded, no act); the hosted suites; anything under `Server/`.
+
+*The implementer's working record (`opus-implementer`, xhigh). Opened before any code. No QUIET window was on at hand-off.*
+
+**LIVE STATUS** (no revert is in flight; no run is in flight)
+
+| # | Piece | Status |
+|---|---|---|
+| R | Required reading (CLAUDE.md and its canon, SyncSpec whole, this plan's section 5, the ladder section, the batch records, the findings file) | DONE |
+| 1 | R1-M2: `Sync/TagFold.swift`'s pre-pass doc corrected in place; batch 1b's E31 pin doc corrected the same way | NOT-STARTED |
+| 2 | R1-M4: I5's exclusion narrowed in `TagPathFoldSoakTests.swift` (the mark clears the moment the device's row leaves local `sync_version` 0); the ORACLE doc; the default seeds and 1–1000 re-run, the set-aside count recorded (must fall from 54) | NOT-STARTED |
+| 3 | R1-N1: the drain's held-delete set computed once per iteration and passed to `drainChunks`; `TheDrainOrderTests` and `TagPathDrainConvergenceTests` run unmodified | NOT-STARTED |
+| 4 | The final comment pass over every file the effort touched (one commit) | NOT-STARTED |
+| 5 | The fold suites once; the whole core package (width 24, `--skip PurgeSweepTeardownTests`, then that suite alone) | NOT-STARTED |
 
 ## 9. Held for her (the morning bundle — nothing here stops the run)
 
