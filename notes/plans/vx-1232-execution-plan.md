@@ -246,6 +246,10 @@ dec11 holds the stage between grants. REQUEST early (what, minutes, claim `vx-12
 - Captures go ONLY under the ignored `App/Variorum/DerivedData/vx1232-b<N>-screens/`: stills by `walk-cap`; motion by a screen recording of the window's rect (`screencapture -v -R…`, or the VisualWalk recorder), raw and uncut. Name each file for its checklist row. Run `words-guard` before any capture that could include Settings. Nothing from that folder is ever added to git.
 - The driver's report is a table: checklist row · the file(s) · what was done · nothing about whether it "passed". The orchestrator reads the files.
 
+## THE MERGE-IN PLAN (dec11's preview, 2026-12-13 18:20)
+
+Wings (vx-1086) likely merges tonight, FIRST. dec11's trial-merge of its tip with this branch: conflicts in `VariorumInfo.plist`, `CapabilityRegistryTests.swift` and `DragTypeDeclarationTests.swift` (both efforts declare new drag types); `Registry/Capability.swift` and `CapabilityRegistry.swift` merge clean. The ruled order: **phase B lands its declared-type fix FIRST, then this branch takes main in** — the plist and the registry read by hand at the merge, then `CapabilityRegistryTests`, `ShellChromeTests` and `DragTypeDeclarationTests` re-run in the next window. And if Wings merges before the sweep's piece 3 runs, **leg G (the Library and the sidebar) walks on a post-merge-in build of THIS branch**, not `vx1232-b3`; legs F, H and I stay on `b3`.
+
 ## LIVE STATUS (the orchestrator flips rows; an implementer flips its own batch record's lines in its own commits)
 
 | # | Item | State |
