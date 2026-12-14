@@ -8,8 +8,9 @@
 //  after its sweep) and at each mount's peak; a stretch that mounts nothing but writes a key nobody
 //  reads, before the mounts and after them (the host's own window answers such writes; the knob
 //  VX1324_U8_HOSTWINDOW=empty takes that window away for one leg); one SwiftUI sheet presented and
-//  dismissed (VX1324_U8_SHEET=1); the probe's own widened sweep (VX1324_U8_WIDEN=1). And, in its own
-//  suite, the fork-stall arm (VX1324_U8_FORKSTALL=1).
+//  dismissed (VX1324_U8_SHEET=1); the probe's own widened sweep (VX1324_U8_WIDEN=1); the proposed
+//  release, scoped to this suite (VX1324_U8_KEYLINKS=1): each window the sweep is about to empty has its
+//  key-view links cut first. And, in its own suite, the fork-stall arm (VX1324_U8_FORKSTALL=1).
 //
 
 import AppKit
@@ -240,6 +241,49 @@ private func u8SheetOnce() async {
     }
 }
 
+// MARK: - The proposed release, scoped to this suite (VX1324_U8_KEYLINKS=1)
+
+/// Cuts a window's key-view links: no first responder, no initial first responder, and no next key view
+/// on any view of the window's tree, its frame view's included — AppKit's setter drops both of a view's
+/// entries in its process-wide key-view dictionaries. Returns the number of views cut.
+@discardableResult
+@MainActor func u8CutKeyViewLinks(in window: NSWindow) -> Int {
+    window.makeFirstResponder(nil)
+    window.initialFirstResponder = nil
+    var stack: [NSView] = []
+    if let content = window.contentView { stack.append(content.superview ?? content) }
+    var cut = 0
+    while let view = stack.popLast() {
+        view.nextKeyView = nil
+        cut += 1
+        stack.append(contentsOf: view.subviews)
+    }
+    return cut
+}
+
+/// Each window the sweep is about to let go (born in the test, of the test's own classes): its key-view
+/// links cut while its content is still in place. Says by name if a window was already emptied — then the
+/// cut ran after the sweep, and the leg's reading of the release is void.
+@MainActor func u8CutKeyViewLinksOfTestWindows(bornAfter before: Set<ObjectIdentifier>) {
+    autoreleasepool {
+        var windows = 0, views = 0, alreadyEmpty = 0
+        for window in NSApp.windows
+        where !before.contains(ObjectIdentifier(window)) && LeftWindows.isTestMade(window) {
+            if window.contentView == nil { alreadyEmpty += 1 }
+            views += u8CutKeyViewLinks(in: window)
+            windows += 1
+        }
+        u8Say("KEYLINKS cut \(windows) window(s), \(views) view(s); \(alreadyEmpty) already without content")
+    }
+}
+
+@MainActor func u8RigLetGo(bornAfter before: Set<ObjectIdentifier>) {
+    if u8Is("KEYLINKS") { u8CutKeyViewLinksOfTestWindows(bornAfter: before) }
+    if u8Is("WIDEN") { u8EmptySwiftUIWindows(bornAfter: before) }
+}
+
+/// The rig's own trait, listed after `.leftWindowsLetGo` so its scope is the inner one and its end runs
+/// before the sweep's (the KEYLINKS line says whether it did). With neither knob it only runs the test.
 struct U8Widen: TestTrait, SuiteTrait, TestScoping {
     var isRecursive: Bool { true }
 
@@ -247,15 +291,15 @@ struct U8Widen: TestTrait, SuiteTrait, TestScoping {
         for test: Test, testCase: Test.Case?,
         performing function: @concurrent @Sendable () async throws -> Void
     ) async throws {
-        guard u8Is("WIDEN") else { try await function(); return }
+        guard u8Is("WIDEN") || u8Is("KEYLINKS") else { try await function(); return }
         let before = await MainActor.run { u8WindowIDs() }
         do {
             try await function()
         } catch {
-            await MainActor.run { u8EmptySwiftUIWindows(bornAfter: before) }
+            await MainActor.run { u8RigLetGo(bornAfter: before) }
             throw error
         }
-        await MainActor.run { u8EmptySwiftUIWindows(bornAfter: before) }
+        await MainActor.run { u8RigLetGo(bornAfter: before) }
     }
 }
 

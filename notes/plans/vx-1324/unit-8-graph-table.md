@@ -18,7 +18,7 @@ Every claim carries one mark: **MEASURED** (a number or line on record, with whe
 | 5 | The lookup's facts folded in | DONE (PIECE 5), the outside sources named |
 | 6 | The build at the lift; the window (L0r, L0 first) | DONE (02:48–02:52): built (one compile fix, `4d50f6d7d`); L0r and L0 GREEN; WINDOW 1, READ below — the sweep does not free a BookView mount (MEASURED) |
 | 7 | L0m — the holder named (a corpse memgraph at the rig's hold) | DONE (02:57–02:59, GREEN; the memgraph traced and deleted): AppKit's `previousKeyViews` and its companion dictionary hold every swept BookView mount, through strong values, on key windows the runner's pool keeps alive — test side (a). L0m, READ below |
-| 8 | The release — cut a swept window's key-view links before emptying it | PROPOSED (L0m, READ): a new file beside the sweep and ONE call line in the fenced `LeftWindowsLetGo.swift` (needs a ruling); first a probe-scoped knob and leg L0k |
+| 8 | The release — cut a swept window's key-view links before emptying it | PROBE-SCOPED KNOB BUILT (03:13, pin4, rig `ba95ca8519f2…`, runner `f6e2f4152f92…`); **L0k READY**, its prediction written below; the release as it would land written out (two new files and the one call line), nothing in the test target |
 
 ## WHAT IS MEASURED ABOUT THE CRASH
 
@@ -246,6 +246,81 @@ Yes, with two additions, and on main's own tests. **What it gives:** the start p
 1. **First, probe-scoped (no shared file touched):** a probe knob `VX1324_U8_KEYLINKS=1` on the rig's own trait that cuts the links of the rig's windows before the sweep empties them; one probe rebuild in pin4 (about 2.5 minutes, not on the stage), then **L0k** — the rig with the knob — about 2 minutes on the stage. Predicted: `LEFT[…]` all `freed` and `hostingAlive=0` at each next test; at the hold `heap` counts 0 `U8Hosting<BookView>`; the corpse's bytes allocated near one mount's worth (17.5 MB), not four (70.1 MB); the table's region staying at the 64 MiB step through four mounts instead of reaching 256 MiB.
 2. **Then, after the ruling and the shared change:** `BookOutlineCostTests` alone with the census (L0r, 2 minutes): no `NSHostingView<BookView>` alive at the end; the short list (L2, 5 minutes): every listed suite's mounts released.
 3. **Then the number the coordinator asked for:** one whole-Mac run with the start probe's sampler on (the table's pages a second, off the main thread) and the end census, on main's own tests — the high-water against 1 GiB before and after the cut. Not before the slices above.
+
+## L0k — the proposed release, probe-scoped (BUILT; READY for a GO; nothing run)
+
+**Built (the coordinator's ruling, 03:07):** the rig's own trait (`U8Widen`, listed after `.leftWindowsLetGo` so its scope is the inner one and its end runs before the sweep's) cuts, with `VX1324_U8_KEYLINKS=1`, the key-view links of every window the sweep is about to let go — born in the test, of the test's own classes — while their content is still in place: `makeFirstResponder(nil)`, `initialFirstResponder = nil`, `nextKeyView = nil` on every view of the window's tree from its frame view down; it prints `KEYLINKS cut <n> window(s), <m> view(s); <k> already without content`. With neither knob the trait only runs the test, as in L0 and L0m. No shared file is touched. Kept texts: `ZZVX1324U8OutlineRigProbeTests.swift.txt` sha256 `ba95ca8519f2…`; the runner `u8-leg.zsh.txt` sha256 `f6e2f4152f92…` (legs `L0k`: the rig with `U8=1 SAMPLE=1 KEYLINKS=1`, 10 tests, the hold's three corpse reads; `L0km`: the same plus the memgraph reads, only if L0k is not as predicted). Copied into pin4 (`cmp`), one incremental rebuild: "** TEST BUILD SUCCEEDED **", 343 s wall (03:07:48 → 03:13:31, other efforts' builds beside); the knob's strings (`KEYLINKS cut `, ` already without content`) in the built `VariorumTests`.
+
+**L0k's prediction, written before it runs:**
+- At the end of each mount test: `KEYLINKS cut 1 window(s), <m> view(s); 0 already without content`. **If it says `1 already without content`, the trait's end ran after the sweep's and the leg's reading of the release is void** (said by name, not read as a result).
+- At each next test's start: `LEFT[…]` every earlier mount `freed`; `hostingAlive=0` (1 only at a mount's own peak).
+- At the hold: `heap --forkCorpse` counts **0 `U8Hosting<BookView>`**, 0 `BookViewModel`, 0 `BookStructureModel`; the corpse's bytes allocated in `AttributeGraph_0x…` near the baseline — at most about one mount's worth (17.5 MB), **not 70.1M**.
+- Instrument A: the region steps to 64 MiB during the first mount and **stays at the 64 MiB step through four mounts** (not 256); in-use (present less reusable) falls back after each mount as whole free maps are given back (`agReusableMB` above 0 for the first time).
+- The test count and verdicts as L0 (10 of 10, green).
+
+**If the mounts are freed but the table's in-use does NOT come back:** the hosting view and its view graph go, but the graph's pages stay referenced — AttributeGraph returns a subgraph's pages only when the subgraph itself is destroyed (EXTERNAL), and the trace already showed one app static, `BookOutlineGeometry.anchorTopStore`, reaching a mount's `AGSubgraph` through `OwnedRegistrations … Standing` (first mount only). Conclusion then: a second holder of the graph's storage, possibly app-side (b) — a product finding of its own. **The leg that would follow: `L0km`** (the same rig, the cut on, plus the corpse memgraph), traced off the stage: `heap <memgraph> --addresses='AGSubgraph'` and `--traceTree` on the subgraphs still alive, to name what holds them; the memgraph deleted after.
+
+### THE RELEASE AS IT WOULD LAND (a proposal for the ruling; nothing written in the test target)
+
+**File 1, new: `App/Variorum/VariorumTests/LeftWindowsKeyViewLinks.swift`**
+```swift
+//
+//  LeftWindowsKeyViewLinks.swift
+//  VariorumTests
+//
+//  Why the sweep cuts a window's key-view links before it empties the window (measured on macOS
+//  27.0.1; VX-1363). When a test makes its window key, AppKit builds the window's key-view loop and
+//  records each view's next and previous key view in two process-wide dictionaries whose values are
+//  strong (`leaks` names them `previousKeyViews` and, by address only, `_MergedGlobals.85`). A hosting
+//  view that is itself a key view — a page of SwiftUI focusable content — gets entries there, keyed by
+//  other views of the same window. A test window never dies in a hosted run: the runner's never-popped
+//  pool holds it (`LeftWindowsLetGo.swift`'s header says why). So emptying the window leaves those
+//  entries, and the hosting view stays for the rest of the run with all its root view holds: the
+//  models, the view graph and its pages in AttributeGraph's process-wide table, which a whole run can
+//  fill. Setting every view's next key view to nil drops both of that view's entries.
+//
+
+import AppKit
+
+extension LeftWindows {
+    /// Cuts `window`'s key-view links: no first responder, no initial first responder, and no next key
+    /// view on any view of its tree, its frame view's included. For a window about to be emptied, while
+    /// its content is still in place. Returns the number of views cut.
+    @discardableResult
+    static func cutKeyViewLinks(in window: NSWindow) -> Int {
+        autoreleasepool {
+            window.makeFirstResponder(nil)
+            window.initialFirstResponder = nil
+            var stack: [NSView] = []
+            if let content = window.contentView { stack.append(content.superview ?? content) }
+            var cut = 0
+            while let view = stack.popLast() {
+                view.nextKeyView = nil
+                cut += 1
+                stack.append(contentsOf: view.subviews)
+            }
+            return cut
+        }
+    }
+}
+```
+
+**File 2, new: `App/Variorum/VariorumTests/LeftWindowsKeyViewLinksTests.swift`** — a `.serialized, .leftWindowsLetGo` suite (its file makes windows, so the coverage scan asks for the trait), the cross-test shape of `LeftWindowsLetGoTests` (only weak references cross tests):
+- `aKeyWindowsPageIsCutAndEmptied` — builds a small book (three notes, `BookOutlineCostTests`' world builder in miniature) and mounts the real `BookView` in a plain `NSWindow` made KEY (`makeKeyAndOrderFront`), three awaited turns, then — in its own body, by its own hand, never through `letGo` — orders the window out, calls `LeftWindows.cutKeyViewLinks(in:)`, sets the content to nil and records weak references to the hosting view and the model. Premises read by name: the window was key; the cut reports more than one view.
+- `theNextTestFindsTheCutPageReleased` — the hosting view and the model are gone. **Red on today's sweep by construction:** with the cut's body taken out (the behavioural revert, built into its own products in the window that proves it), the page is held by the key-view dictionaries exactly as L0 measured, and this test fails by name; green with the cut. It does not depend on `letGo` carrying the call line.
+- `aCutLeavesAWindowItWasNotGivenAlone` — a second key window that existed before keeps its first responder and its links (the cut acts only on the window it is handed).
+- **The sweep-level pin is NOT in this file:** a check that the SWEEP as a whole frees a key-window page would be red until the call line lands, and the only ways to keep it in the target meanwhile are a known-issue mark or a skip, each a mark that outlives nothing but a fence. It travels instead WITH the call line, verbatim, to the effort that carries the line — two tests, `aKeyWindowsPageIsLeftToTheSweep` (the same mount, left with its content, the sweep's to empty) and `theNextTestFindsTheSweptPageReleased` — and that effort shows it red with the line taken out and green with it, in its own window.
+
+**The one call line, as the carrying effort types it (in `LeftWindows.letGo`, `LeftWindowsLetGo.swift`; the same three lines stand on `origin/main` and on `vx-1170-takes-compare-follow-ups`):**
+```swift
+                endSheets(on: window)
+                window.orderOut(nil)
+                cutKeyViewLinks(in: window)
+                if window.contentView != nil { window.contentView = nil }
+```
+and, in the same commit, the file header's sentence corrected in place to "it ends any sheet still attached to it, orders it out, cuts its key-view links and sets its content to nil".
+
+**The census on the same small branch?** Yes, as its own commit, the census first: both are VX-1363, both live in new test-target files only, and one review reads both. The census commit's line, as the legs showed sound: instrument A's base (a data symbol, loaded) and present pages, with the walk bounded to the table — **stopping when the summed entries reach one of the fourfold steps exactly** (the table is one mapping of exactly a step; L0's first census read 4.3 MB over three entries, so a neighbour sits right after it) — a rule to check in the census's own leg against the corpse's zone row before it is trusted; the highest page in use; and "the table's own zone is not readable in-process" for C (it answered 0 in every leg, so C is dropped for the table). The 1 GiB ceiling is said only as a reading: the legs saw the steps 4, 64 and 256 MiB, not 1,024.
 
 ## PIECE 5 — the lookup's facts (EXTERNAL; one read-only Sonnet lookup, 2026-12-14)
 
