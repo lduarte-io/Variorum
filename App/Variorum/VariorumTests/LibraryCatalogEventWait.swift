@@ -259,26 +259,70 @@ final class LibraryCatalogEventWait {
     }
 
     /// **What the view draws, as `cacheDisplay` renders it** — a read for a
-    /// suite whose claim is pixels: equal when every byte is.
+    /// suite whose claim is pixels: equal when every byte is, but for one
+    /// rectangle the caller may leave out (a clock's own frame, named at the
+    /// call). With no rectangle, or an empty one, every byte is compared.
     nonisolated struct DrawnBitmap: Equatable, CustomStringConvertible {
-        let rep: NSBitmapImageRep
+        /// A rectangle in the bitmap's pixels (rows counted from the top, as
+        /// `bitmapData` stores them and `colorAt` reads them).
+        struct Pixels: Equatable {
+            let columns: Range<Int>
+            let rows: Range<Int>
+        }
 
+        let rep: NSBitmapImageRep
+        let leftOut: Pixels?
+
+        /// `frame` is in the view's own points (top-left origin, the frame
+        /// oracles' space), rounded outward to whole pixels.
         @MainActor
-        static func capture(_ view: NSView) -> DrawnBitmap? {
+        static func capture(_ view: NSView, leavingOut frame: CGRect? = nil) -> DrawnBitmap? {
             guard let rep = view.bitmapImageRepForCachingDisplay(in: view.bounds) else { return nil }
             view.cacheDisplay(in: view.bounds, to: rep)
-            return DrawnBitmap(rep: rep)
+            var leftOut: Pixels?
+            if let frame, !frame.isEmpty, view.bounds.width > 0 {
+                let scale = CGFloat(rep.pixelsWide) / view.bounds.width
+                let left = max(0, Int((frame.minX * scale).rounded(.down)))
+                let right = min(rep.pixelsWide, Int((frame.maxX * scale).rounded(.up)))
+                let top = max(0, Int((frame.minY * scale).rounded(.down)))
+                let bottom = min(rep.pixelsHigh, Int((frame.maxY * scale).rounded(.up)))
+                // A frame wholly outside the bitmap leaves nothing out.
+                if left < right, top < bottom { leftOut = Pixels(columns: left..<right, rows: top..<bottom) }
+            }
+            return DrawnBitmap(rep: rep, leftOut: leftOut)
         }
 
         static func == (a: DrawnBitmap, b: DrawnBitmap) -> Bool {
-            guard a.rep.pixelsWide == b.rep.pixelsWide, a.rep.pixelsHigh == b.rep.pixelsHigh,
+            guard a.leftOut == b.leftOut,
+                  a.rep.pixelsWide == b.rep.pixelsWide, a.rep.pixelsHigh == b.rep.pixelsHigh,
                   a.rep.bytesPerRow == b.rep.bytesPerRow, a.rep.bitsPerPixel == b.rep.bitsPerPixel,
+                  a.rep.bitsPerPixel % 8 == 0,
                   a.rep.bitmapFormat == b.rep.bitmapFormat, !a.rep.isPlanar, !b.rep.isPlanar,
                   let left = a.rep.bitmapData, let right = b.rep.bitmapData
             else { return false }
-            return memcmp(left, right, a.rep.bytesPerRow * a.rep.pixelsHigh) == 0
+            guard let out = a.leftOut else {
+                return memcmp(left, right, a.rep.bytesPerRow * a.rep.pixelsHigh) == 0
+            }
+            let row = a.rep.bytesPerRow
+            let pixel = a.rep.bitsPerPixel / 8
+            for y in 0..<a.rep.pixelsHigh {
+                let start = y * row
+                if !out.rows.contains(y) {
+                    if memcmp(left + start, right + start, row) != 0 { return false }
+                    continue
+                }
+                // The row's bytes before the rectangle and after it.
+                let before = out.columns.lowerBound * pixel
+                let after = out.columns.upperBound * pixel
+                if memcmp(left + start, right + start, before) != 0 { return false }
+                if memcmp(left + start + after, right + start + after, row - after) != 0 { return false }
+            }
+            return true
         }
 
-        var description: String { "bitmap \(rep.pixelsWide)×\(rep.pixelsHigh)" }
+        var description: String {
+            "bitmap \(rep.pixelsWide)×\(rep.pixelsHigh)"
+                + (leftOut.map { " leaving out columns \($0.columns) rows \($0.rows)" } ?? "")
+        }
     }
 }

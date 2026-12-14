@@ -89,7 +89,7 @@ struct VX349ListHeaderRestTests {
     }
 
     /// What the pixel reads stand on: the notes list's reported region and
-    /// every byte the catalog draws.
+    /// the bytes the catalog draws.
     private nonisolated struct Drawn: Equatable, CustomStringConvertible {
         let region: CGRect?
         let bitmap: LibraryCatalogEventWait.DrawnBitmap?
@@ -147,8 +147,15 @@ struct VX349ListHeaderRestTests {
             // held across one more forced draw.
             let wait = LibraryCatalogEventWait(
                 window: window, hosting: hosting, model: model, theme: theme, settings: settings)
+            // The pixels are compared outside the quick-entry bar's own
+            // reported frame: the one clock on this surface is the bar's
+            // block cursor, which `QuickEntryBar` blinks on a timer in the
+            // Terminal voice. With no frame reported (or an empty one) the
+            // whole bitmap is compared.
             @MainActor func drawn() -> Drawn {
-                Drawn(region: LibraryPanelOracle.notesRegionFrame, bitmap: LibraryCatalogEventWait.DrawnBitmap.capture(hosting))
+                Drawn(region: LibraryPanelOracle.notesRegionFrame,
+                      bitmap: LibraryCatalogEventWait.DrawnBitmap.capture(
+                        hosting, leavingOut: LibraryPanelOracle.quickEntryFrame))
             }
             // The mount's events: the notes list reported its region, the
             // mount's own read landed, the theme emitted.
