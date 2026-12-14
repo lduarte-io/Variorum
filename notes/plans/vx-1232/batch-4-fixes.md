@@ -352,7 +352,8 @@ regf=(
   BookNoteBoxOpenDoorTests BookOutlineRowsTests BookOutlineLandingTests BookViewTests BookFocusFoldTests
   OutlineWritingSurfaceTests
   BookDropFaceTests BookPanelDropLineTests ChapterDropLineTests LanedCardDropTests BookPanelBrainTests BookPanelActingTests
-  BookPanelDragGateTests EmptyLaneDropTests LaneDropLineTests ListLaneRowDropTests
+  BookPanelDragGateTests EmptyLaneDropTests LaneDropLineTests ListLaneRowDropTests BookViewDropGateTests
+  BookPinBoundaryTests BookDropTests
   NewNoteInBookTests VocabularySweepTests BookcaseDragFaceTests
 )
 regf=(${regf/#/-only-testing:VariorumTests/})
@@ -361,7 +362,7 @@ regf=(${regf/#/-only-testing:VariorumTests/})
 # then:    ../../Tools/assert-tests-ran "$W/<leg>.xcresult" "$W/<leg>.log" --expect-at-least <N>
 ```
 
-`pins1` is the six suites holding the round's eight pins: **43 `@Test` declarations** (`BookSettingsSheetTests` 7 · `RuleEditorTests` 10 · `BookOutlineCostTests` 6 · `RawErrorWordsTests` 3 · `BookDropLineRuleTests` 12 · `BookDragPayloadTests` 5). `regf` (**69 types, 560 `@Test` declarations**, counted mechanically over `VariorumTests/` minus the ignored scratchpad, extensions counted to their types; every name a top-level type, none missing) is the union of: the fold's OWED Mac list from its batch 2 record (deliverable 8, its 31 types less `LanePlusFlashTests`, which has its own leg) and the suites of the test files the fold's merge changed (`BookCardTagsTests`, `RemoveReleaseDoorTests`); VX-1335's neighbours (every suite that mounts or reads `BookSettingsSheet`/`BookSettingsModel` or `RuleEditorModel`); R1-1's (the `expandAll`/`collapseAll`/opening and landing suites, the `LanePlusLandingTests.swift` family, `BookViewTests.swift`'s); R1-4's and R1-5's (every suite reading `BookDropLine`, `bookDrag`, `LaneDragSource`, `dropLights`, `inFlight`, the panel's drags); R1-2's (`NewNoteInBookTests`, `VocabularySweepTests`, `BookcaseDragFaceTests`). Known issues expected: none in these types (`IndexTierMetricsTests`' standing four is not in the selection).
+`pins1` is the six suites holding the round's eight pins: **43 `@Test` declarations** (`BookSettingsSheetTests` 7 · `RuleEditorTests` 10 · `BookOutlineCostTests` 6 · `RawErrorWordsTests` 3 · `BookDropLineRuleTests` 12 · `BookDragPayloadTests` 5). `regf` (**72 types, 578 `@Test` declarations**, counted mechanically over `VariorumTests/` minus the ignored scratchpad, extensions counted to their types; every name a top-level type, none missing) is the union of: the fold's OWED Mac list from its batch 2 record (deliverable 8, its 31 types less `LanePlusFlashTests`, which has its own leg) and the suites of the test files the fold's merge changed (`BookCardTagsTests`, `RemoveReleaseDoorTests`); VX-1335's neighbours (every suite that mounts or reads `BookSettingsSheet`/`BookSettingsModel` or `RuleEditorModel`); R1-1's (the `expandAll`/`collapseAll`/opening and landing suites, the `LanePlusLandingTests.swift` family, `BookViewTests.swift`'s); R1-4's and R1-5's (every suite reading `BookDropLine`, the drop planner (`postDropPlan`/`postDropOutcome` — `BookViewDropGateTests`, `BookPinBoundaryTests`, `BookDropTests`), `bookDrag`, `LaneDragSource`, `dropLights`, `inFlight`, the panel's drags); R1-2's (`NewNoteInBookTests`, `VocabularySweepTests`, `BookcaseDragFaceTests`). Known issues expected: none in these types (`IndexTierMetricsTests`' standing four is not in the selection).
 
 **4. The legs, in order** (normal host; no leg takes the screen's front):
 
@@ -370,7 +371,7 @@ regf=(${regf/#/-only-testing:VariorumTests/})
 | **O1′** — the pins RED ON OLD | `XO` · `pins1` · — · 43 | "✘ Test run with 43 tests in 6 suites failed after … with ≥ 8 issues"; `assert-tests-ran` exits 1. **Exactly these 8 tests fail:** `BookSettingsSheetTests.aLaneNamingARetiredCopyReadsAsItsSurvivorByNameAndColour` · `RuleEditorTests.aTermNamingARetiredCopyWearsItsSurvivorsColour` · `BookOutlineCostTests.expandAllMountsOnlyTheSurfacesTheNearBandReaches` · `RawErrorWordsTests.theBookFacesWordEveryOtherRefusalByTheTable` · `BookDropLineRuleTests.aNoteOverAChaptersHeadingLightsWhereItLands` and `.aStampOrderLightsTheChapterANoteJoinsAndNothingInsideItsOwn` · `BookDragPayloadTests.aDragsSessionEndEndsItsFlight` and `.everyBookDragEndsItsFlightAtItsSessionsEnd`. The other 35 GREEN. **A pin green here is HOLLOW: recorded, never "fixed"** (R1-1's is the one at risk — note 2 above) | ≈ 4 |
 | **F1′** — the pins GREEN ON FIXED | `X` · `pins1` · — · 43 | "✔ Test run with 43 tests in 6 suites passed"; the `R1-1 EXPAND ALL:` line printed (cardsInBand ≥ 20, firstTurn < half of it, settled > 0) | ≈ 3 |
 | **F2′** — the flash guard at 15 presses, FIXED | `X` · `flash` · `TEST_RUNNER_VARIORUM_LANE_FLASH_REPS=15` · 2 | "✔ Test run with 2 tests in 1 suite passed"; fifteen `blank=[]` lines (R1-1 changes no single opening; the drags' session watch must not bring the flash back) | ≈ 1 |
-| **F3′** — the delta regression, FIXED | `X` · `regf` · — · 540 | "✔ Test run with 560 tests in 69 suites passed after ≈ 500–700 s"; no failure; `skipped:` lines read | ≈ 12 |
+| **F3′** — the delta regression, FIXED | `X` · `regf` · — · 560 | "✔ Test run with 578 tests in 72 suites passed after ≈ 500–700 s"; no failure; `skipped:` lines read | ≈ 12 |
 
 **5. Order and length:** O1′, F1′, F2′, F3′ — ≈ 20 minutes of legs. QUIET preferred for all four (mounted pages; F2′ a frame sampler; F1′ and O1′ carry the R1-1 first-turn count).
 
