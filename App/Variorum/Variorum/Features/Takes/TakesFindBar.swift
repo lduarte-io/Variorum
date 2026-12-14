@@ -47,12 +47,20 @@ struct TakesFindBar: View {
                 // went FORWARD (the U7 ladder round 1's sanity item; runs
                 // 090640 red · 093149 green; revert-verified 094111). Live
                 // state stays the fallback for a submit no event fired.
+                // The field's words become the query FIRST: keys reaching the
+                // field in one burst — kept after ⌘F and sent to it together
+                // (`TakesFindKeyHold`), or a queue of real keys — reach ⏎ or
+                // Esc before any update of this bar has run its `onChange`.
                 .onSubmit {
+                    find.setQuery(text)
                     let flags = NSApp.currentEvent?.modifierFlags ?? NSEvent.modifierFlags
                     if flags.contains(.shift) { find.previous() } else { find.next() }
                 }
                 // Esc closes; the keyboard goes back to the live take.
-                .onExitCommand { find.close() }
+                .onExitCommand {
+                    find.setQuery(text)
+                    find.close()
+                }
                 .help(TakesFindCopy.fieldPrompt)
             Text(tokens.chromeLabel(find.countFace))
                 .font(tokens.small)

@@ -11,7 +11,7 @@ Evidence classes on every claim: **MEASURED** (a named run or log) · **TRACED**
 | R | Required reading, myself: CLAUDE.md and its canon; `ladder.md` whole (ROUND 3 is the brief); `fw3-fix.md` whole; `fw3-trace.md` whole; the plan's A-1170-31/-32/-33, P-1170-6 (inside A-1170-31), ENVIRONMENT TRAPS; `notes/SessionResiliencyProtocol.md`; `notes/TEXTKIT2_NOTES.md` in full; the six diff files (`TakesFindKeyHold.swift`, `TakesFindController.swift`, `TakesFindBar.swift`, `TakesBoardView.swift`'s three lines, `TakesFindKeyHoldTests.swift` whole, `TakesFindBoardTests.swift`' harness and every hold pin) | DONE |
 | P | The two probes (headless, before the quiet): the reviewer's `currentEvent` probe copied and re-run; a dead-key probe for NIT-6 | DONE — section 1 |
 | 1 | PINS FIRST (committed before any fix; red on TODAY's tree, which is the pre-fix code) | DONE (the pins commit) — written, NOT COMPILED (the quiet); section 2 |
-| 2 | THE FIXES, each its own commit | NOT-STARTED |
+| 2 | THE FIXES, each its own commit | IN-PROGRESS — section 3: (a) written |
 | 3 | Headless: targeted loops; FIX `vx1170-r3f-fix` and REV `vx1170-r3f-rev` fresh | PENDING — the quiet; at the lift |
 | 4 | WINDOW PLAN; READY | NOT-STARTED |
 
@@ -55,3 +55,7 @@ These are the rare pins that are red on the CURRENT tree, not on a revert: today
 | NIT-9 (its guard) | NEW `aBoardBackInItsWindowBeforeTheTurnKeepsTheHold()` | the reader moved out and back in the same turn: the hold still holds, nothing landed; ended, "ab" is all there | RED: the move out ended the hold at once |
 
 **Every board pin keeps the siblings' normal-host shape** (A-1170-18): full strength wherever a key reached the field or the app is active; in an inactive host where nothing reached the field, the hold's own facts. The MAJOR-1 pins and the stall pin are therefore claimed red-on-old in the ACTIVE host (where the gate runs).
+
+## 3 — THE FIXES (TRACED; each its own commit; NOT COMPILED — the quiet; PENDING)
+
+- **MAJOR-1(a) — the bar makes its field's words the query before acting** (`TakesFindBar.swift`): `onSubmit` and `onExitCommand` call `find.setQuery(text)` first (`setQuery` is no-op-guarded). Mechanism: the hand-over sends the kept keys to the field in one burst inside one main-actor turn; the field editor types them and SwiftUI's binding writes `text`, but the bar's `.onChange(of: text)` — the only road from the field to the query — runs at the bar's next update, after the burst; a ⏎ in the burst therefore stepped the query as it stood. It cures a real queued burst with no hold the same way. **The one READING it rests on:** that SwiftUI's `TextField` writes its binding synchronously as the field editor's text changes, so `text` already holds the burst's letters when ⏎ arrives — pin (a) decides (if `text` lags too, (a) stays red on FIX and comes back before anything else is changed).
