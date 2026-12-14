@@ -105,7 +105,7 @@ extension MCPWriteTools {
             // inside its transaction — never a second read after it.
             var answer: [String: Any] = [
                 "book_id": bookID, "changed": result.changed,
-                "lanes": MCPBookFacts.lanes(result.lanes, headings: result.headings, paths: result.tagPaths),
+                "lanes": MCPBookFacts.lanes(result.lanes, headings: result.headings, names: result.tagNames),
             ]
             if result.mintedTags > 0 { answer["minted_tags"] = result.mintedTags }
             return (answer,

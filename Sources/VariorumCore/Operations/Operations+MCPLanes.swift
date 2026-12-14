@@ -43,12 +43,13 @@ extension Operations {
         public let changed: Bool
         /// Tags the act minted because a lane's path named none (adopt-or-mint).
         public let mintedTags: Int
-        /// Each lane's heading (`Queries.gatheringLaneNames`) and every rule
-        /// tag's live path, read INSIDE the act's transaction — the wire's
-        /// answer is built from what the act wrote, never a second read (ladder
-        /// round 1, Fa-F4 — the VX-252 posture).
+        /// Each lane's heading (`Queries.gatheringLaneNames`) and what every
+        /// rule tag names — its live path, or the path a deleted tag had
+        /// (`Queries.storedTagNames`) — read INSIDE the act's transaction: the
+        /// wire's answer is built from what the act wrote, never a second read
+        /// (ladder round 1, Fa-F4 — the VX-252 posture).
         public let headings: [String]
-        public let tagPaths: [String: String]
+        public let tagNames: [String: StoredTagName]
     }
 
     /// **`set_gathering_lanes`'s act — her Lanes section's write, whole** (L-2:
@@ -81,7 +82,7 @@ extension Operations {
             return (write.previous, after, MCPGatheringLanes(
                 readingID: readingID, lanes: stored, changed: write.changed,
                 mintedTags: adoption.minted, headings: try Queries.gatheringLaneNames(db, stored),
-                tagPaths: try Queries.tagPaths(db, ids: stored.flatMap { RuleGrammar.tagIDs(of: $0.rule) })))
+                tagNames: try Queries.storedTagNames(db, ids: stored.flatMap { RuleGrammar.tagIDs(of: $0.rule) })))
         }
         guard landed.result.changed else { return landed.result }
         let before = landed.before, after = landed.after
