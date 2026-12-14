@@ -66,57 +66,102 @@ struct DeadGatheringFacesTests {
 
     // MARK: - The Outline draws the sentence whole
 
+    /// The Outline's empty-state line for `reading`, mounted in `theme`, once
+    /// it reads `expected` and holds still for ten turns.
+    private func drawnOutlineLine(
+        _ session: AppSession, _ reading: Reading, _ theme: ThemeStore, voice: ThemeVoice, expected: String
+    ) async -> BookEmptyStateProbe.Drawn? {
+        let model = BookViewModel(session: session, readingID: reading.id)
+        let structure = BookStructureModel(session: session, readingID: reading.id)
+        structure.mode = .outline
+        let observe = [Task { await model.start() }, Task { await structure.start() }]
+        let window = NSWindow(
+            contentRect: NSRect(x: 60, y: 60, width: 1100, height: 760),
+            styleMask: [.titled], backing: .buffered, defer: false)
+        window.isReleasedWhenClosed = false
+        window.appearance = NSAppearance(named: .aqua)
+        let hosting = NSHostingView(rootView: BookView(
+            session: session, readingID: reading.id, model: model, structure: structure)
+            .environment(theme))
+        hosting.frame = NSRect(x: 0, y: 0, width: 1100, height: 760)
+        window.contentView = hosting
+        window.orderFrontRegardless()
+        defer {
+            for task in observe { task.cancel() }
+            window.orderOut(nil)
+            window.contentView = nil
+            window.close()
+        }
+        let key = BookEmptyStateProbe.key(reading.id, face: "outline")
+        var drawn: BookEmptyStateProbe.Drawn?
+        var still = 0
+        for _ in 0..<250 {
+            hosting.layoutSubtreeIfNeeded()
+            window.layoutIfNeeded()
+            window.displayIfNeeded()
+            pump()
+            await Task.yield()
+            try? await Task.sleep(for: .milliseconds(20))
+            if structure.mode != .outline { structure.mode = .outline }
+            let now = BookEmptyStateProbe.drawn[key]
+            guard theme.settings.voice == voice, let now, now.words == expected, now.whole > 0 else {
+                still = 0
+                continue
+            }
+            still = now == drawn ? still + 1 : 0
+            drawn = now
+            if still >= 10 { break }
+        }
+        return drawn
+    }
+
     @Test(arguments: [ThemeVoice.study, .terminal])
     func theOutlineDrawsTheWholeSentence(voice: ThemeVoice) async throws {
         #if DEBUG
         try await withDeadGathering(voice: voice) { session, _, gathering, theme in
-            let model = BookViewModel(session: session, readingID: gathering.id)
-            let structure = BookStructureModel(session: session, readingID: gathering.id)
-            structure.mode = .outline
-            let observe = [Task { await model.start() }, Task { await structure.start() }]
-            let window = NSWindow(
-                contentRect: NSRect(x: 60, y: 60, width: 1100, height: 760),
-                styleMask: [.titled], backing: .buffered, defer: false)
-            window.isReleasedWhenClosed = false
-            window.appearance = NSAppearance(named: .aqua)
-            let hosting = NSHostingView(rootView: BookView(
-                session: session, readingID: gathering.id, model: model, structure: structure)
-                .environment(theme))
-            hosting.frame = NSRect(x: 0, y: 0, width: 1100, height: 760)
-            window.contentView = hosting
-            window.orderFrontRegardless()
-            defer {
-                for task in observe { task.cancel() }
-                window.orderOut(nil)
-                window.contentView = nil
-                window.close()
-            }
-            let key = BookEmptyStateProbe.key(gathering.id, face: "outline")
             let expected = "This gathering can never show a note: tags its rule needs, #alpha-walk, #beta-walk "
                 + "and 2 more, were deleted."
-            var drawn: BookEmptyStateProbe.Drawn?
-            var still = 0
-            for _ in 0..<250 {
-                hosting.layoutSubtreeIfNeeded()
-                window.layoutIfNeeded()
-                window.displayIfNeeded()
-                pump()
-                await Task.yield()
-                try? await Task.sleep(for: .milliseconds(20))
-                if structure.mode != .outline { structure.mode = .outline }
-                let now = BookEmptyStateProbe.drawn[key]
-                guard theme.settings.voice == voice, let now, now.words == expected, now.whole > 0 else {
-                    still = 0
-                    continue
-                }
-                still = now == drawn ? still + 1 : 0
-                drawn = now
-                if still >= 10 { break }
-            }
+            let drawn = await drawnOutlineLine(session, gathering, theme, voice: voice, expected: expected)
             let line = try #require(drawn, "(\(voice)) the Outline drew the dead gathering's sentence")
             #expect(line.shown.height >= line.whole - 0.5,
                     "(\(voice)) the sentence is drawn whole, not cut off: drawn \(line.shown), whole \(line.whole)")
             #expect(line.shown.width > 300, "(\(voice)) it is given the page's width, not the controls row's: \(line.shown)")
+        }
+        #endif
+    }
+
+    /// **An ARCHIVED gathering's sentence** (VX-1375; P-1232-B5-3's line): it
+    /// sat in the same out-of-flow line under the controls row, at that row's
+    /// width, and was cut off; like a dead gathering's it is drawn whole. No
+    /// note can arrive under an archived gathering until she unarchives it,
+    /// which redraws the page. RED ON OLD: one line in the controls row's width.
+    @Test(arguments: [ThemeVoice.study, .terminal])
+    func theOutlineDrawsTheArchivedGatheringsSentenceWhole(voice: ThemeVoice) async throws {
+        #if DEBUG
+        let db = try AppDatabase.inMemory()
+        try await withDependencies {
+            $0.database = db
+            $0.uuid = UUIDGenerator { UUID() }
+            $0.date = .constant(Date(timeIntervalSince1970: 1_782_864_000))
+            $0.withRandomNumberGenerator = WithRandomNumberGenerator(SeededGenerator(seed: 1375))
+        } operation: { @MainActor in
+            let session = AppSession(database: db)
+            let ops = session.operations
+            let walk = try ops.createTag(name: "walk")
+            let gathering = try ops.createReading(
+                name: "walks", kind: .gathering, querySpec: try RuleGrammar.encode(.tag(walk.id)))
+            let note = try ops.createPost(title: "a walk")
+            _ = try ops.applyTag(walk.id, toPost: note.id)
+            try ops.archiveReading(gathering.id)
+            try ops.setThemeVoice(voice)
+            let theme = ThemeStore(session: session)
+            let observing = Task { await theme.start() }
+            defer { observing.cancel() }
+            let drawn = await drawnOutlineLine(
+                session, gathering, theme, voice: voice, expected: BookEmptyStateCopy.archivedGathering)
+            let line = try #require(drawn, "(\(voice)) the Outline drew the archived gathering's sentence")
+            #expect(line.shown.height >= line.whole - 0.5,
+                    "(\(voice)) the sentence is drawn whole, not cut off: drawn \(line.shown), whole \(line.whole)")
         }
         #endif
     }

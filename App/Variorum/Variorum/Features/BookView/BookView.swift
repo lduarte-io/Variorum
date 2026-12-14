@@ -2905,13 +2905,13 @@ struct BookView: View {
                                 querySpec: structure.reading?.querySpec,
                                 choose: { cardTags.setPosition($0) })
                         }
-                        // VX-1327: a gathering that can never show a note says
-                        // why IN the title block, at the page's width and on as
-                        // many lines as it needs (no note can ever arrive under
-                        // it, so taking room moves nothing she reads); the
-                        // ordinary empty line stays out of flow, below.
+                        // VX-1327, VX-1375: a gathering that can never show a
+                        // note, or an archived one, says so IN the title block,
+                        // at the page's width and on as many lines as it needs
+                        // (`BookEmptyStateCopy.takesRoom`); the ordinary empty
+                        // line stays out of flow, below.
                         if model.entries.isEmpty,
-                           BookEmptyStateCopy.isDeadGathering(structure.reading, structure.standing) {
+                           BookEmptyStateCopy.takesRoom(structure.reading, structure.standing) {
                             BookEmptyStateLine(tokens: tokens, structure: structure, lines: 4, face: "outline")
                                 .padding(.top, 6)
                         }
@@ -2937,7 +2937,7 @@ struct BookView: View {
                     // the flow above them (A-1232-17, PROVISIONAL P-1232-B5-3).
                     .overlay(alignment: .bottomLeading) {
                         if model.entries.isEmpty,
-                           !BookEmptyStateCopy.isDeadGathering(structure.reading, structure.standing) {
+                           !BookEmptyStateCopy.takesRoom(structure.reading, structure.standing) {
                             BookEmptyStateLine(tokens: tokens, structure: structure, face: "outline")
                         }
                     }

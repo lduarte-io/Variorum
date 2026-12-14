@@ -56,6 +56,16 @@ nonisolated enum BookEmptyStateCopy {
         return standing.isLeftover
     }
 
+    /// **The gathering's lines that take room on the Outline** (drawn in the
+    /// title block at the page's width, never the out-of-flow line under the
+    /// controls row): a gathering that can never show a note, and an archived
+    /// one (P-1232-B5-3's line, VX-1375). No note can arrive under either
+    /// until her own act changes the page, so the room moves nothing she reads.
+    static func takesRoom(_ reading: Reading?, _ standing: Queries.RuleStanding) -> Bool {
+        guard let reading, reading.kind == .gathering else { return false }
+        return reading.archivedAt != nil || isDeadGathering(reading, standing)
+    }
+
     /// The door drawn there: the existing act, by its kind's verb, asking.
     static let deleteDoor = BookStateCopy.deleteDoorLabel(.gathering)
 }
