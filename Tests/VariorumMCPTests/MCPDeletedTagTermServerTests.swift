@@ -84,6 +84,10 @@ struct MCPDeletedTagTermServerTests {
         try h.database.read { try Int.fetchOne($0, sql: "SELECT COUNT(*) FROM tag") }
     }
 
+    private func readingCount(_ h: ServerHarness) throws -> Int? {
+        try h.database.read { try Int.fetchOne($0, sql: "SELECT COUNT(*) FROM reading") }
+    }
+
     private func listed(_ connection: HarnessConnection, _ id: String) async throws -> [String: Value] {
         let books = try answer(try await call(connection, "list_books", [:])).objectValue?["books"]?.arrayValue ?? []
         return try #require(books.compactMap(\.objectValue).first { $0["id"]?.stringValue == id })
@@ -303,7 +307,7 @@ struct MCPDeletedTagTermServerTests {
             let w = try world(h)
             let connection = try await h.connect(as: "claude-code")
             _ = try h.approve("claude-code", spec(.edit, .wing, ""))
-            let readings = try h.database.read { try Int.fetchOne($0, sql: "SELECT COUNT(*) FROM reading") }
+            let readings = try readingCount(h)
             let inRule = try await call(connection, "create_gathering", [
                 "name": .string("Again"), "wing_id": .string(""), "rule": deletedTerm(w.walk),
             ])
@@ -316,7 +320,7 @@ struct MCPDeletedTagTermServerTests {
             #expect(inLanes.isError == true
                     && text(inLanes) == MCPBookFacts.deletedTagNotHeldWords("lanes[0].rule.deleted_tag"),
                     "\(text(inLanes))")
-            #expect(try h.database.read { try Int.fetchOne($0, sql: "SELECT COUNT(*) FROM reading") } == readings)
+            #expect(try readingCount(h) == readings)
             await h.hangUp(connection)
         }
     }
