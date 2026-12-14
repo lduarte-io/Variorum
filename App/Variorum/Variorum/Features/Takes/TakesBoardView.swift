@@ -77,6 +77,14 @@ struct TakesBoardView: View {
         themeStore?.settings ?? Queries.ThemeSettings()
     }
 
+    /// The fan style the header speaks and its controls follow
+    /// (`TakesViewModel.shownFanStyle`).
+    private var headerFanStyle: FanStyle {
+        TakesViewModel.shownFanStyle(
+            loaded: model.loaded, projected: model.projection.fanStyle,
+            stored: themeSettings.fanStyle)
+    }
+
     /// The Takes tab shows the POST — one fixed main column (columns live
     /// in Lenses now).
     private let mainColumn = TakesColumn(id: "takes-main", kind: .main)
@@ -597,15 +605,16 @@ struct TakesBoardView: View {
     /// `show ▾` door's own (VX-170, W-1).
     @ViewBuilder
     private var headerControls: some View {
-            VoicedMenu(tokens: tokens, label: "style: \(styleName)") {
+            VoicedMenu(tokens: tokens, label: "style: \(Self.styleName(headerFanStyle))") {
                 styleOption("Stack", .stack)
                 styleOption("Carousel", .carousel)
                 styleOption("Margin grid", .marginGrid)
                 styleOption("Slot split", .slotSplit)
             }
             .help("How a block's takes fan open")
+            .recordHeaderFanStyle(postID, headerFanStyle)
 
-            if model.projection.fanStyle == .carousel || model.projection.fanStyle == .slotSplit {
+            if headerFanStyle == .carousel || headerFanStyle == .slotSplit {
                 VoicedMenu(tokens: tokens, label: "× \(beneathCount) beside") {
                     ForEach(1...4, id: \.self) { n in
                         Button("× \(n)") { beneathCount = n }
@@ -613,7 +622,7 @@ struct TakesBoardView: View {
                 }
                 .help("How many takes show side by side (your screen width, your call)")
             }
-            if model.projection.fanStyle == .marginGrid {
+            if headerFanStyle == .marginGrid {
                 // R74 — the grid density option: "you should be able to
                 // choose what grid you want, up to like 3 high and 2 wide".
                 VoicedMenu(tokens: tokens, label: "\(gridRows) high") {
@@ -634,7 +643,7 @@ struct TakesBoardView: View {
                 .help("How many card columns the margin shows before scrolling — "
                     + "auto shows two once a block has more than two takes")
             }
-            if model.projection.fanStyle != .slotSplit {
+            if headerFanStyle != .slotSplit {
                 VoicedChip(
                     tokens: tokens,
                     text: markChangingBlock ? "wash: on" : "wash: off",
@@ -1922,8 +1931,10 @@ struct TakesBoardView: View {
 
     // MARK: - Small helpers
 
-    private var styleName: String {
-        switch model.projection.fanStyle {
+    private var styleName: String { Self.styleName(model.projection.fanStyle) }
+
+    private static func styleName(_ style: FanStyle) -> String {
+        switch style {
         case .stack: return "stack"
         case .carousel: return "carousel"
         case .marginGrid: return "margin grid"

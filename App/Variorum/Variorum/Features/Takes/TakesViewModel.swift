@@ -103,6 +103,17 @@ final class TakesViewModel {
     /// input (a first value has no display to protect).
     @ObservationIgnored private(set) var loaded = false
 
+    /// **The fan style the board speaks** — the projection's, once it has
+    /// arrived; before it, the library's stored style as the board's host has
+    /// it (`stored`, the theme store's copy of the same setting). The
+    /// projection's placeholder `.stack` is never a style she chose, so it is
+    /// never said (VX-792).
+    nonisolated static func shownFanStyle(
+        loaded: Bool, projected: FanStyle, stored: FanStyle
+    ) -> FanStyle {
+        projected
+    }
+
     // MARK: - Observable state
 
     private(set) var projection = Queries.TakesProjection()

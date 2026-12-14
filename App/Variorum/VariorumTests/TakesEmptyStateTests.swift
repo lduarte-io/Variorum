@@ -81,12 +81,33 @@ struct TakesEmptyStateTests {
         return window
     }
 
+    /// The board's projection lands on its `.task`, which a run loop nested in
+    /// this main-actor test never runs (TEXTKIT2 §3, the VX-246 harness fact):
+    /// awaited here, then drawn — the Takes board says its note is empty only
+    /// once the projection has said so (VX-792, P-1170-1).
+    private func awaitProjection(_ window: NSWindow, _ model: TakesViewModel) async {
+        let deadline = Date().addingTimeInterval(5)
+        var turns = 0
+        while (!model.loaded || turns < 4), Date() < deadline {
+            if model.loaded { turns += 1 }
+            await Task.yield()
+            try? await Task.sleep(for: .milliseconds(20))
+            window.contentViewController?.view.layoutSubtreeIfNeeded()
+            window.layoutIfNeeded()
+            window.displayIfNeeded()
+            pump()
+        }
+    }
+
     /// The Takes board, mounted on an empty note, renders BOTH doors.
     @Test func theTakesBoardOffersAFirstBlockOnAnEmptyNote() async throws {
         try await withEmptyNote { session, _, postID in
             TakesEmptyStateDoors.reset()
-            let window = mount(TakesBoardView(session: session, postID: postID))
+            let model = TakesViewModel(session: session, postID: postID)
+            let window = mount(TakesBoardView(session: session, postID: postID, model: model))
             defer { window.contentViewController = nil }
+            await awaitProjection(window, model)
+            #expect(model.loaded, "non-vacuity: the board's projection arrived")
             #expect(TakesEmptyStateDoors.rendered.contains(.write),
                     "non-vacuity: the empty state mounted at all")
             #expect(TakesEmptyStateDoors.rendered.contains(.newBlock),
