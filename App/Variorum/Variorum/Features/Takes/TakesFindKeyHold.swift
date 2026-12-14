@@ -521,7 +521,15 @@ final class TakesFindKeyHold {
                 guard let hold else { return }
                 if let window {
                     hold.window = window
-                } else {
+                    return
+                }
+                // The board left its window — inside the view update that
+                // unmounts it, where landing the kept keys would write the
+                // find's query. They land on the next main-queue turn
+                // instead, unless the board is back in a window by then
+                // (SwiftUI can move a view out and back within one pass).
+                Task { @MainActor [weak self, weak hold] in
+                    guard let hold, self?.window == nil else { return }
                     hold.end()
                     hold.window = nil
                 }
