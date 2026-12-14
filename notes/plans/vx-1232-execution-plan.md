@@ -609,7 +609,20 @@ Builds are free unless the orchestrator sends QUIET; hosted tests wait for the o
 | A5b · suspect 5 (the end zone, a NOTE) | note A held over the zone: NO lit target in the held still — and the drop still ACTED: note A became unfiled with its own heading at the page's end (put back by the driver). | **CONFIRMED, the inverse false offer** — a drop that acts without lighting; phase B gives the note case a lit, honest target or no act. |
 | A6 (the order dial, a look) | Created ↑ chosen as a look; "Back to manual order" restored it; no save pressed. | GOOD (the dial's look road; batch 5's rename rides the same dial). |
 
-Phase B's fix list on this run's ground firms up to suspects 2, 3, 4, 5 (both halves) and 6 (the Book Panel, leg D), with 1 pending leg C; A-1232-16's fences unchanged.
+### BATCH 4 — LEGS D AND B, READ (2026-12-13; the walk 16:59–17:13 under claim `vx-1232`, load 3–54; the driver's report as for leg A; the stills read by the orchestrator)
+
+| Row · suspect | What the stills show | Verdict |
+|---|---|---|
+| D1 (the Panel, a note between rows) | The top-line lights at the hovered row; the drop moved the note there. | Works, but the line is the ROW-TOP line for every drag (no seats). |
+| D3 · suspect 6 (the Panel's no-ops) | Held over its OWN row and the row after: the top-line lights at both. | **CONFIRMED** — the Panel has no false-offer rule. |
+| D2 · the Panel, a note on a chapter row | The line above the chapter row; the note landed IN that chapter at its top (put back by menu). | VX-1228's class in the Panel (the line reads as "before this row", the landing is "into it"). Phase B's seat fix. |
+| D4/D5 (chapters in the Panel) | A chapter over a chapter row: the line at its top, lands there (good); a chapter over a note row: the line at the note row, lands at the boundary. | The chapter-over-note half is suspect 3's class in the Panel. |
+| B1/B2 · the navigator's no-ops | A note over its own row and the next: the line lights at both (B2); B1's drop landed as lit. | **CONFIRMED** for the no-op half. (B1 also left the AppKit drag loop open once — the walk kit's known second-mouse-up fact, machinery not product.) |
+| B3 · a chapter over note rows (navigator) | The line under the garden heading at a note row's place; the chapter lands at the boundary. | **CONFIRMED** — suspect 3's class in the navigator. |
+| B5a/B5b · the navigator's end zone | Holds 14–47 pt under the last row: NO light, and the drop moves NOTHING (three takes + B5b). A probe hold ~57 pt down DOES light the end boundary (its drop untested — released over the gutter). | **CONFIRMED, a third face: the DEAD BAND** — most of the visible room under the last row neither lights nor acts, which reads as "can't drop at the end"; the lit band starts too low. Phase B widens the end zone's reach to the whole area under the last row and pins the accept at the lit depth. |
+| D6 | Not driven — no unfiled row exists (the plan's own skip). | — |
+
+Phase B's fix list on this run's ground firms up to suspects 2, 3, 4, 5 (both halves, plus the navigator's dead band) and 6 (the Panel's seats and false-offer rule), with 1 pending leg C; A-1232-16's fences unchanged.
 
 ### THE LOOKS FOR BATCHES 3 AND 4 — the drivers' brief (A-1232-9; one fresh session per assignment, because a look of half an hour fills a driver's context)
 
