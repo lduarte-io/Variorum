@@ -67,3 +67,42 @@
 | RW7 | "this week" ▸ Outline: a monday card held over a thursday card (C1); over another monday card (C2); the same in the navigator (C4) | C1: thursday's heading line + the thursday cards' quiet outline, no line between cards; C2: nothing lit (a drop still speaks the bind offer); C4 as C1/C2 |
 | RW8 | the payload (two windows, as leg E): a card dropped on the sidebar's empty area; a card dragged into Write's text; a Lenses ⠿ grip held over a book card; then a card moved inside its book (A1) and a List row drop in "this week" (batch 2's W4) | no note minted, no words typed, the card lights nothing under the lens grip; the in-book drags still work |
 | RW9 | Terminal: RW1's last hold and RW6's D2 hold | the same lines in the voice's ink |
+| RW10 (A-1232-18 (1), code-traced, not walked) | "Shared name" ▸ Outline, the order dial → Created ↑ as a LOOK (A6's road — never "Save as this book's order"): garden's 2nd card held over harbour's 1st card, then over harbour's 2nd, then over garden's 1st; the same holds on the navigator's rows; drop once on a harbour card; then "Back to manual order" | over harbour's cards: harbour's heading lit UNDER its name and harbour's cards (and navigator rows) wearing the quiet outline — no 2-pt line between cards, and the light stays while passing from card to card; over garden's 1st: nothing lit, and a drop there speaks the needs-a-manual-order refusal; the harbour drop files the note into harbour where the order places it (put back with Move to Chapter) |
+| RW11 (A-1232-18 (2), code-traced, not walked) | a gathering with NO lanes (make one through New Gathering with the lane chip off — the dev store's gatherings are laned): a card held over another card on the page, then over the navigator's rows; dropped once | nothing lit anywhere (no line between cards, no outline); the drop speaks the teaching offer ("Turn into a book to arrange by hand?") as before |
+
+## PART 2 — the build, the two ruled extensions, the window (a fresh implementer; A-1232-18)
+
+**Not done (said first):** at this line nothing of phase B is compiled beyond part A (`a222560ed`): part 1's B1, B2, B3, fix 7 and suspect 1 and part 2's two extensions are WRITTEN, NOT YET COMPILED (the coordinator's QUIET). Neither tree is built; the WINDOW PLAN below is a draft until both are. Nothing hosted is run by this session, ever (the orchestrator runs the legs). The two extensions are code-traced, not walked (RW10, RW11).
+
+### LIVE STATUS (part 2)
+
+| # | Piece | State |
+|---|---|---|
+| P2-0 | Reading: CLAUDE.md and its canon; the plan's ENVIRONMENT TRAPS, THE FENCE, A-1232-16 with (g), A-1232-18, THE MERGE-IN PLAN, the batch-4 READ sections, the PHASE B BRIEF; part 1's record whole; every phase-B diff whole (`a222560ed^..7dab0b2f6`); SurfaceContracts' "Lanes in a gathering" (the false-offer rule's canon line) | DONE |
+| P2-1 | A-1232-18 part A, kept on the old tree: `BookDropLine.intoChapter(String?)` declared and the Book Panel's reading of it (`BookPanelBrain.dropLine`: under the chapter's name; under "unfiled") — nothing yields it on that tree | WRITTEN, NOT YET COMPILED (QUIET) — `130640de2` |
+| P2-2 | A-1232-18 (1) and (2), the fix and the pins | WRITTEN, NOT YET COMPILED (QUIET) — `3c1fdc20c` |
+| P2-3 | At LIFT: `build-for-testing` of the fixed tree into `DerivedData/vx1232-b4`; compile fixes, each its own commit named for its piece (a fix to a KEPT file — part A, `3024355e8`'s token and plist, `130640de2`, any test — stays on the old tree; a fix to reversed product code is reversed with it) | WAITING FOR LIFT |
+| P2-4 | The old tree by the traps' recipe into `DerivedData/vx1232-b4-old` | WAITING FOR LIFT |
+| P2-5 | The WINDOW PLAN made exact (SHAs, counts) | DRAFT below — exact after P2-3/P2-4 |
+
+### What part 2 built (one pointer per piece)
+
+- **The chapter-whole light** — `BookDropLine.postLine`: a NOTE held over a note's row whose plan names no slot (`plan.anchor == nil` — every stamp-order drop into another chapter, and the pin boundary's anchor-less edges) answers `.intoChapter(plan.sectionID)`, never `.aboveNote` of the hovered row. The faces: `BookView.chapterHeadingDrop` lights its under-name seat for it (page and navigator); `BookView.rowDrop` outlines the page's cards of that chapter (`structure.chapterID(of:)`, read only while the line is `.intoChapter`); `navigatorNoteRow(chapterLit:)` outlines the navigator's rows (computed once per group); `unfiledHeadingDropLine` draws the "unfiled" heading's under-name line for `.intoChapter(nil)` (its top line stays `.afterChapters`'); the Book Panel draws under the chapter row's name (the panel has no outline face — the heading's line alone).
+- **In-chapter no-ops light nothing** — `BookDropLine.postLine`: `.needsManualOrder` answers nil (it was `offered(hover)`, now deleted). READING R-B4P2-1, for the orchestrator to confirm: the brief's "in-chapter no-ops light nothing" is read as covering the re-place a stamp order refuses with its road (the drop moves nothing; its refusal still speaks — the laned in-lane rule, where the offer speaks and nothing lit), on cards AND on the note's own chapter heading (the same branch of the rule). Part 1 had judged that refusal lit where offered. If only the `.nothing` drops were meant, the one line `case .nothing, .needsManualOrder:` splits back and `BookDropLineRuleTests`' two nil lines for g2/garden flip. Light-class only — not a PROVISIONAL for her (A-1232-16 (g)).
+- **A gathering with no lanes lights nothing** — `BookView.rowDrop` returns nil there (the page's `bookDropRow` lights `bookDrop?.lit ?? false`); the navigator row lights only in a book. Dead state removed with it: `OutlinePostRow.dropTargeted`, `OutlinePostRow.dropLights`, `BookView.postDropTarget` (each was read only by the old fallbacks). The drop and its teaching offer are unchanged.
+- **Comments the diff falsified, corrected in place:** `BookStructureModel.dropLights`' doc ("Elsewhere every site lights as it always did").
+
+### The pins (part 2)
+
+| Suite TYPE · test | On the OLD tree (all of phase B's product reversed) | On part 1's tip (for the record; not a window leg) |
+|---|---|---|
+| `BookDropLineRuleTests.aStampOrderLightsTheChapterANoteJoinsAndNothingInsideItsOwn` (pure; renamed from part 1's `aStampOrderLightsTheRefusalWithItsRoadAndNothingAtItsOwnSlot`) | RED (part A's rule: `.aboveNote("w0")`, `.aboveNote("g2")`, `.underChapterName("garden")`) | RED, the same |
+| `BookDropLineRuleTests.thePanelLightsTheChapterANoteJoinsInAStampOrder` (pure) | RED (`.above(note:w0)`, `.above(note:u)`, `.above(note:g2)`) | RED |
+| `BookDropFaceTests.onThePageAStampOrderedBookLightsTheChapterANoteJoins` · `.inTheNavigatorAStampOrderedBookLightsTheChapterANoteJoins` (hosted) | RED (every card lit a 2-pt line at its own top; harbour's heading dark) | RED (a 2-pt line above the hovered harbour card; the re-place lit) |
+| `LanedCardDropTests.onThePageACardOfAGatheringWithNoLanesLightsNothing` · `.inTheNavigatorARowOfAGatheringWithNoLanesLightsNothing` (hosted; their offer guard green on both) | RED (the card's line at its top) | RED (the rows' own `dropLights`) |
+
+`BookDropLineRuleTests` therefore reads 9 GREEN on both trees and 2 RED on old (part 1's record said 10 green on both: the stamp test moved under part 2's rule).
+
+### Old-tree reversal list (exact at P2-4; newest first)
+
+Reverse ONLY the product files (`App/Variorum/Variorum/**`) of: the compile-fix commits that touch reversed code (named at P2-3) · `3c1fdc20c` (part 2's fix) · `d9909fc5a` · `4afd2dc48` · `b2052653f` · `28fab62e9` · `688dbd2c1` · `e94b93de0`. KEPT: part A `a222560ed`, fix 7's part A `3024355e8` (the token, its plist declaration), part 2's part A `130640de2`, every test file, every record.
