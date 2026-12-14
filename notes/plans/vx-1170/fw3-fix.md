@@ -1,6 +1,6 @@
 # VX-1170 — the F-W-3 fix: the find bar holds the keys typed after ⌘F and hands them to its field (VX-1293)
 
-**NOT DONE (first line, kept current):** READY for the SHORT WINDOW (A-1170-33's fixes in, FIX/REV/OLD built fresh; the plan below) — NO HOSTED RUN since section 7's window, so the fixes are not yet read; the RE-WALK not run (not mine); nothing written to QUESTIONS, the plan file or canon.
+**NOT DONE (first line, kept current):** the SHORT WINDOW RAN AND READ CLEAN (section 9) — the fix is complete for round 3; the RE-WALK (A-1170-31) not run (not mine); round 3 not mine; nothing written to QUESTIONS, the plan file or canon (the P-1170-6 / A-1170-32 QUESTIONS draft and the TEXTKIT2 §5 rows wait for the merging session — FOR THE ORCHESTRATOR).
 
 The brief is the orchestrator's F-W-3 FIX IMPLEMENTER message; the design is `notes/plans/vx-1170-takes-compare-follow-ups.md` A-1170-31 WHOLE (round 3's four checks bind the build), with A-1170-17/-18/-19, P-1170-6, S-1…S-5 and ENVIRONMENT TRAPS; the trace is `notes/plans/vx-1170/fw3-trace.md`. Evidence classes on every claim: **MEASURED** (a named run or log) · **TRACED** (code read by me) · **READING** (not yet shown) · **PENDING** (a window owes it).
 
@@ -16,7 +16,8 @@ The brief is the orchestrator's F-W-3 FIX IMPLEMENTER message; the design is `no
 | 5 | The WINDOW PLAN; READY | DONE — READY (first form); re-opened by A-1170-32 |
 | 6 | A-1170-32 — ⌘V joins the hold: pins, fix, FIX and REV rebuilt fresh, the plan's counts | DONE — READY again (section 6); the window plan (section 5) carries the new counts |
 | 7 | The window | RUN AND READ (section 7) — FIX red by two findings in the hold's own code; RULED A-1170-33 (fix both, as proposed) |
-| 8 | A-1170-33 — the two fixes, FIX/REV rebuilt fresh, the short window's plan | DONE — READY (section 8); the short window waits for the GO |
+| 8 | A-1170-33 — the two fixes, FIX/REV rebuilt fresh, the short window's plan | DONE (section 8) |
+| 9 | The short window | DONE — read clean, exactly as predicted (section 9); REV, OLD and the window folder deleted; FIX kept for the re-walk |
 
 ## 1 — THE READING LINK (A-1170-31's first act)
 
@@ -222,3 +223,22 @@ Zero instances by both strict forms at every leg's start and end; `.ips` 2 at th
 **OLD built (MEASURED):** the one-file revert applied ("1 file changed, 6 deletions(-)"), FRESH `vx1170-fw3-old` 09:54:33 → 09:58:28, "xcodebuild exit: 0", TEST BUILD SUCCEEDED, no diagnostic in any `TakesFind*` file, the lockfile unmoved; restored at once — `git diff` 0 lines. All three test bundles carry the mid-hold pin; FIX and OLD import `_UCKeyTranslate`, REV does not. (A symbol check cannot tell OLD from FIX — other types in the app already use `isolated deinit` — so OLD's difference rests on its build's own diff, recorded above.)
 
 **After the short window:** KEEP `vx1170-fw3-fix` (the re-walk's product, A-1170-32's word); delete `vx1170-fw3-rev`, `vx1170-fw3-old` and `vx1170-fw3-window`.
+
+## 9 — THE SHORT WINDOW, READ (dec11's GO; claim `vx-1170` 10:00:0x → released 10:03:17; tree `7e38d52b5`)
+
+Zero instances by both strict forms at every leg's start and end; `.ips` 2 before and 2 after every leg (none new); no Problem Reporter; no restart; skipped 0 in every bundle; porcelain clean. The active host's close both times: "0 event(s): 0 resign(s), 0 other app(s) took the front … active now: true". Tonight's state: the forcing did NOT misroute in any leg ("VX1293-FORCED rep 1: the first request did not misroute"; at P-prompt's first key the keyboard was block 40's LIVE pane) — the opposite machine state to section 7's window, so the two windows together cover both. Red logs kept in main's `vx1170-evidence/fw3-{S3,S4}.log`.
+
+| Leg | Product · host | Start (load) → end | The run's own line | Executed | Against the prediction |
+|---|---|---|---|---|---|
+| S1 | FIX · active | 10:00:06 (3.40) → 10:00:42 (3.46) | "━ Test run with 35 tests in 4 suites passed after 28.089 seconds with 1 known issue." | 35 (34 passed, 0 failed, 1 expected) / skipped 0 — GREEN | AS PREDICTED — the known issue `ringHoldsIt`; the at-rest count 0, the mid-hold pin, the dead-key rows and every board pin green at full strength |
+| S3 | REV · active | 10:00:42 (3.46) → 10:02:09 (2.71) | "✘ Test run with 35 tests in 4 suites failed after 68.054 seconds with 76 issues (including 1 known issue)." | 35 (15/19/1) | AS PREDICTED, 19 by name: the hold suite's thirteen (the mid-hold pin by its premise); **P-queued `aWordTypedRightBehindCommandFDuringTheEntryLandingReachesTheFieldNeverTheTake()`**; P-prompt `aWordTypedInTheFocusGapAfterTheMisrouteReachesTheField()`; `herClickInsideTheHoldEndsItAndHerLettersLandInTheQuery()`; `aCommandChordInsideTheHoldPassesThroughAndActs()`; `aCommandVInsideTheHoldPastesIntoTheFindNeverTheTake()`; `theHoldListensOnlyWhileFindIsOpening()` |
+| S2 | FIX · normal | 10:02:09 (2.71) → 10:02:50 (2.69) | "━ Test run with 31 tests in 2 suites passed after 36.760 seconds with 1 known issue." | 31 (30/0/1) — GREEN | AS PREDICTED |
+| S4 | OLD · normal | 10:02:50 (2.69) → 10:03:12 (3.03) | "✘ Test run with 13 tests in 1 suite failed after 2.615 seconds with 7 issues." | 13 (6/7/0) | AS PREDICTED — `aHoldFreedWhileItHoldsLeavesNoMonitor()` red "the hold's monitor went with it (1, was 0)" (A(b)'s measured red-on-old); the six tests that ran after it (`whenTheFieldTakes…`, `theBound…`, `herClickEnds…`, `aCommandVKeptOff…`, `theWindowClosing…`, `theAppOrTheWindowLosing…`) red ONLY by their count line, each off by that one monitor; the six before it green (the tables — B's dead-key rows included — and the at-rest pin) |
+
+**A nuance the prediction did not name, recorded:** P-prompt was predicted red on REV "where it prints a misroute"; it printed NO misroute and was red anyway — by both lines ("blocks 30 and 40 are untouched" and the query "antern"): with the request not yet carried out, block 40's LIVE take held the keyboard at the first key, so on REV the "l" was typed into her take — the walk's own face, reached by P-prompt's staging in the no-misroute state. On FIX (S1, S2) the same state was green: the hold kept the "l". So P-prompt is red on old in BOTH machine states (section 7: the read-pane face; here: the live-take face).
+
+**THE CLIPBOARD:** 0 items before the window (changeCount 5404), 0 items after S1 (5406), after S3 (5408), after S2 (5410) and after S4 (5410) — the ⌘V pin restored it each time; only the change counter moved, by the pin's own writes.
+
+**Cleanup (A-1170-32's and dec11's word):** `vx1170-fw3-rev`, `vx1170-fw3-old` and `vx1170-fw3-window` DELETED after their legs were read (48 GiB free after). `vx1170-fw3-fix` KEPT — built from `31b94787f`'s product files, the same as `7e38d52b5`'s (the commits after it are records only) — the re-walk's product.
+
+**For round 3 (the whole F-W-3 diff — `c94d24236..7e38d52b5` on `Features/Takes/TakesFindKeyHold.swift`, `TakesFindController.swift`, `TakesFindBar.swift`, `TakesBoardView.swift`, `VariorumTests/TakesFindKeyHoldTests.swift`, `TakesFindBoardTests.swift`):** the four checks by name are answered by the pins as follows — (1) nothing lost or reordered: P-queued, P-prompt (both faces, both machine states), the field-path order pin, the bound, click, window-close and resign pins, the ⌘V pins; (2) the monitor gone the moment the hold ends and never swallowing a shortcut or composing keys: the at-rest and mid-hold pins, the rest guard, the chord table and guard, and the field path's raw-event replay (composition in the field's own input context — by construction, `TK`-tagged; no IME pin exists in the harness); (3) zero cost at rest: the at-rest and rest-guard pins; (4) both faces at her pace: P-queued's paced tail and P-prompt's paced word. Open edges for the reviewer: P-1170-6's sub-edges and A-1170-32's chord set (section "FOR THE ORCHESTRATOR"), the bound's stall limit, the two-dead-keys limit off the field.
