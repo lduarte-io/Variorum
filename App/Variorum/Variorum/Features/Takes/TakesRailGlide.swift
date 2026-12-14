@@ -31,9 +31,9 @@
 //  - A NOTE'S FIRST SHOWING never glides: before its first projection the
 //    board does not know the note's fan style, so the rail's "engagement" in
 //    the update that brings it is the board learning the note, not a move she
-//    sees — the column is drawn at its place. A glide there also moved the
-//    rows' reported frames while the entry landing aimed at them, and the
-//    landing spent its in-storm re-aims chasing it (A-1170-15).
+//    sees — the column is drawn at its place. A glide there would also move
+//    the rows' reported frames while the entry landing aims at them, and the
+//    landing would spend its in-storm re-aims chasing it (A-1170-15).
 //  - Reduce Motion: no animation — the column moves at once.
 //
 

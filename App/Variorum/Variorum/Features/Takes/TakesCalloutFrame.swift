@@ -2,12 +2,9 @@
 //  TakesCalloutFrame.swift
 //  Variorum
 //
-//  Phase 13k, K9 — THE CALLOUT FRAME, in Take mode.
-//
-//  Her instruction (2026-08-01): *"callouts are supposed to be added to take
-//  mode as well"*, and the ruled shape (sitting round 2, Q4): **ONE FRAME
-//  AROUND THE FAN** — the frame (colour + emoji) wraps the block's whole
-//  takes region; one block, one frame, takes inside it.
+//  THE CALLOUT FRAME, in Takes: **ONE FRAME AROUND THE FAN** — the frame
+//  (colour + emoji) wraps the block's whole takes region; one block, one
+//  frame, takes inside it.
 //
 //  ── Why one frame and never one per card ────────────────────────────────
 //
@@ -63,9 +60,9 @@ struct TakesCalloutFrame: ViewModifier {
     /// own numbers (`BlockDecor.calloutRect`'s ideal pad of 5, radius 8).
     static let pad: CGFloat = 5
     static let cornerRadius: CGFloat = 8
-    /// Where the emoji sits from the frame's top-leading corner — named
-    /// (VX-770 batch 2) so the row's comment face can stack UNDER it
-    /// (R-13u3-3) without a second copy of the number.
+    /// Where the emoji sits from the frame's top-leading corner — named so the
+    /// row's comment face can stack UNDER it (R-13u3-3) without a second copy
+    /// of the number.
     static let emojiOffset = CGSize(width: -18, height: 2)
 
     func body(content: Content) -> some View {
@@ -77,13 +74,12 @@ struct TakesCalloutFrame: ViewModifier {
                 // **VX-782 — the one law: the frame's HORIZONTAL air is BLEED,
                 // never layout.** The colour reaches `pad` past the row on
                 // each side (`ProseGutter.bleed`'s idiom), so the frame wraps
-                // the prose exactly as it always looked while the row keeps the
-                // plain row's measure and left edge — a decoration never moves
-                // the prose (SurfaceContracts › The note; Write's wash is a
-                // background for the same reason, `BlockDecor.calloutRect`).
-                // The pre-fix `.padding(pad)` inset the row on all four sides,
-                // so a callout block's prose started 5 pt right of a plain
-                // block's and measured 10 pt narrower (R-B2-1).
+                // the prose while the row keeps the plain row's measure and
+                // left edge — a decoration never moves the prose (Write's wash
+                // is a background for the same reason, `BlockDecor.calloutRect`).
+                // A `.padding(pad)` would inset the row on all four sides: a
+                // callout block's prose would start 5 pt right of a plain
+                // block's and measure 10 pt narrower.
                 .background {
                     RoundedRectangle(cornerRadius: Self.cornerRadius)
                         .fill(Color(CalloutPalette.color(presentation.color, dark: dark)))
@@ -94,7 +90,7 @@ struct TakesCalloutFrame: ViewModifier {
                 // The emoji rides the frame's leading edge, the way Write's
                 // sits in the block's left margin — a mark on the block, not
                 // on any one take. `emojiOffset` is from the FRAME's corner,
-                // which now stands `pad` left of this view's own edge. What is
+                // which stands `pad` left of this view's own edge. What is
                 // drawn is Write's one rule: the FIRST grapheme of whatever is
                 // stored (`BlockDecor.leadingGlyph`; VX-783).
                 .overlay(alignment: .topLeading) {
