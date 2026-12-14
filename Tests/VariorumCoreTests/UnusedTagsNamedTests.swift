@@ -178,6 +178,47 @@ struct UnusedTagsNamedTests {
         }
     }
 
+    /// The subtree decides the naming half too, and the listing's shortcut
+    /// (a named tag holds its ancestors) agrees with asking each tag's own
+    /// subtree of `tagReferences`, tag by tag. Home's listing also holds a
+    /// gone wing's tags: a same-path tag there is another subtree, so Home's
+    /// named `x` does not hold it.
+    @Test func theSubtreeDecidesTagByTag() throws {
+        try withOperations { ops, db in
+            let a = try ops.createTag(name: "a")
+            let b = try ops.createTag(parent: a.id, name: "b")
+            let c = try ops.createTag(parent: b.id, name: "c")
+            _ = try ops.createTag(parent: a.id, name: "d")
+            _ = try ops.createTag(name: "e")
+            let x = try ops.createTag(name: "x")
+            try db.write {
+                try $0.execute(sql: """
+                    INSERT INTO tag (id, name, path, wing_id, created_at, updated_at)
+                    VALUES ('stray-x', 'x', 'x', 'a-gone-wing', '2026-06-01T00:00:00.000Z',
+                            '2026-06-01T00:00:00.000Z'),
+                           ('stray-y', 'y', 'x/y', 'a-gone-wing', '2026-06-01T00:00:00.000Z',
+                            '2026-06-01T00:00:00.000Z')
+                    """)
+            }
+            _ = try ops.createReading(name: "deep", kind: .gathering, querySpec: spec(.tag(c.id)))
+            _ = try ops.createReading(name: "x", kind: .book, autoTagIDs: [x.id])
+            _ = b
+
+            #expect(try unusedPaths(db) == ["a/d", "e", "x", "x/y"],
+                    "a, a/b and a/b/c hold the named c; Home's x is named; the gone wing's x and x/y are not")
+            try db.read { database in
+                let listed = Set(try Queries.unusedTags(database, wingID: "", now: listedAt).map(\.id))
+                for tag in try Queries.allTags(database, wingID: "") {
+                    let subtree = try Queries.tagSubtree(database, rootID: tag.id).map(\.id)
+                    let named = try !Queries.tagReferences(database, tagIDs: subtree, now: listedAt).isEmpty
+                    let worn = try Queries.tagSubtreeIsWorn(
+                        database, tagID: tag.id, scope: .library(countingTrashRevivable: true))
+                    #expect(listed.contains(tag.id) == (!named && !worn), "\(tag.wingId)/\(tag.path)")
+                }
+            }
+        }
+    }
+
     /// The control: a tag nothing wears or names is listed and deleted —
     /// a reading naming another tag changes nothing for it.
     @Test func aTagNothingWearsOrNamesIsStillSwept() throws {
