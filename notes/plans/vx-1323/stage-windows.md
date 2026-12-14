@@ -129,3 +129,21 @@ The same iPhone 17 Pro simulator, booted by id at 05:28, its `intelligencetasksd
 - The run's own line: "✘ Test run with 3 tests in 1 suite failed after 0.247 seconds with 3 issues." and "** TEST EXECUTE FAILED **".
 - RED, the three announced, which are the suite's three: `theRowNamesADeletedTermByTheNameItHad`, `theRowReadsTheStoresDeletedTermThroughTheOneRead`, `thePageSaysWhyAGatheringCanNeverShowANote`.
 - No new `.ips`. The two phone products and the implementer's revert worktree were deleted once read.
+
+## Window 7 — batch 4's hosted Mac leg again, and the two moved pins' teeth (2026-12-14, claim `vx-1323` 05:56:54 → released 05:58:51, at dec11's GO)
+
+After window 5's red, the implementer moved the two stale source-text pins to the batch's call shapes (`bc7ccc22d`), swept every other source-text pin over a file the batch changed (none other was stale; the table is in BATCH 4 RECORD, "AFTER LEG M1"), and rebuilt the Mac product.
+
+**Leg M1 again — GREEN.** The same 29 types on the rebuilt `DerivedData/vx1323-b4-mac` (05:56:55 to 05:58:20, exit 0).
+
+- The run's own line: "✔ Test run with 296 tests in 29 suites passed after 63.698 seconds." and "** TEST EXECUTE SUCCEEDED **".
+- Suites started against the 29 asked: 29 of 29. No failing test, no known issue, no new `.ips`.
+
+**The moved pins' teeth.** `BookCopyFamilyTests` and `LaneEditFacesTests` on `DerivedData/vx1323-b4-mac-pins` (the implementer's two planted mutations: one face drawing its own literal empty line; the "+ add lane" door offering every wing tag again), 05:58:26 to 05:58:51, exit 65, as wanted.
+
+- The run's own line: "✘ Test run with 19 tests in 2 suites failed after 0.447 seconds with 5 issues."
+- RED, exactly the two: `theThreeFacesSpeakTheOneHome` (3 issues: the face no longer draws the shared line; it holds a copy of the literal; the literal is spelled in a second file) and `theRoundOneLaneFixesAreWiredAtTheirDoors` (2 issues: the offer no longer goes through the fold map; every wing tag is offered whole).
+- GREEN: the other 17 tests of the two types. So neither pin went hollow in the move.
+- The mutation product and its worktree were deleted once read.
+
+Still owed for batch 4: the walk over real leftovers; and, at the coordinator's wish, the wide leg (the 289 types that exercise a file the batch changed) when the stage is next idle.
