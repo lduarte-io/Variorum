@@ -452,6 +452,12 @@ struct CapabilityRegistryTests {
             // rows (Dismiss · Clear All) and headers (Clear All · the dial's
             // twin) — their only renderer.
             .union(MCPTrailSection.contextMenuCapabilities)
+            // VX-1274 / VX-1275 (A JUSTIFIED EDIT, the same class — a new
+            // renderer is a new line): the lanes lists' row menus — Gathering
+            // Settings ▸ Lanes and New Gathering — render Move Up / Move Down,
+            // the row drag's twins (the lane heading menu's acts).
+            .union(BookSettingsSheet.contextMenuCapabilities)
+            .union(MintGatheringSheet.contextMenuCapabilities)
             // VX-1088 (A JUSTIFIED EDIT, the same class — a new renderer is a
             // new line): Settings ▸ Wings' card menu, the reorder's keyboard
             // road (Move Up · Move Down).

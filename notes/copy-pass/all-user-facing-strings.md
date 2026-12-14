@@ -419,11 +419,11 @@ Scope: the Mac app — `App/Variorum/Variorum/` (Features, Core/Views, Registry,
 - `"Tags for “\(postTitle?.isEmpty == false ? postTitle! : DisplayTitle.placeholder)”"` — `App/Variorum/Variorum/Features/Tags/TagViews.swift:39` (templated)
 - `"type a tag — ⏎ applies it (new tags are created; “/” nests: life/goals)"` — `App/Variorum/Variorum/Features/Tags/TagViews.swift:46`
 - `"Done"` — `App/Variorum/Variorum/Features/Tags/TagViews.swift:81`
-- `"Operation failed: \(error)"` — `App/Variorum/Variorum/Features/Tags/TagsViewModel.swift:85` (templated)
+- `"That couldn't be done."` — `App/Variorum/Variorum/Registry/OpsRefusalCopy.swift:461` (`macPlainFailure`): what every tag face (`TagsViewModel.message`, `App/Variorum/Variorum/Features/Tags/TagsViewModel.swift:249`, through `OpsRefusalCopy.macPlainWords(for:)`) says for a failure that is no operations refusal and that neither the Mac's own arms nor the shared table words; one they word speaks their words. The error's text never reaches the face (VX-1196)
 - `"Tag names can't be empty or contain “/”."` — `App/Variorum/Variorum/Features/Tags/TagsViewModel.swift:89`
 - `"A tag named “\(path)” already exists."` — `App/Variorum/Variorum/Features/Tags/TagsViewModel.swift:91` (templated)
 - `"That tag no longer exists."` — `App/Variorum/Variorum/Features/Tags/TagsViewModel.swift:93`
-- `"The operation was refused: \(op)"` — `App/Variorum/Variorum/Features/Tags/TagsViewModel.swift:95` (templated)
+- (no literal of its own) — `App/Variorum/Variorum/Features/Tags/TagsViewModel.swift:259`, `TagsViewModel.message`'s last arm: every other operations refusal on a tag face speaks the Mac's own words (`OpsRefusalCopy.macWords(for:)`), else the shared table's on the Mac's roads (`OpsRefusalTable`); a case the table does not word falls to the table's pinned last resort, `"Refused: \(error)"` — the case's name and its values (listed under the status seam; `VM62MacRefusalWordsPinTests`)
 - `"Scraps"` — `App/Variorum/Variorum/Features/Takes/PostDetailView.swift:70`
 - `"What this note has set aside: blocks it archived, everything of its own that is on the \(TrashWindow.days)-day clock, and the originals a divide or a merge kept whole"` — `App/Variorum/Variorum/Features/Takes/PostDetailView.swift:76` (tooltip) (templated)
 - `"Show the scraps beside the draft — drag one into the page (⌥ carries its whole fan)"` — `App/Variorum/Variorum/Features/Takes/PostDetailView.swift:82` (tooltip)
@@ -1896,14 +1896,14 @@ Scope: the Mac app — `App/Variorum/Variorum/` (Features, Core/Views, Registry,
 - `"Ordered by the book's sort — manual reorder applies in Manual order."` — `App/Variorum/Variorum/Features/Readings/ReadingViews.swift:55`
 - `"Add Note…"` — `App/Variorum/Variorum/Features/Readings/ReadingViews.swift:88`
 - `"Done"` — `App/Variorum/Variorum/Features/Readings/ReadingViews.swift:122`
-- `"Operation failed: \(error)"` — `App/Variorum/Variorum/Features/Readings/ReadingsViewModel.swift:164` (templated)
+- `"That couldn't be done."` — `App/Variorum/Variorum/Registry/OpsRefusalCopy.swift:461` (`macPlainFailure`): what every face speaking `ReadingsViewModel.message` (`App/Variorum/Variorum/Features/Readings/ReadingsViewModel.swift:163`, through `OpsRefusalCopy.macPlainWords(for:)`) says for a failure that is no operations refusal and that neither the Mac's own arms nor the shared table words; one they word speaks their words. The error's text never reaches the face (VX-1196)
 - `"This book is finished \u{2014} reopen it first; if it\u{2019}s sealed, unseal it."` — `App/Variorum/Variorum/Features/Readings/ReadingsViewModel.swift:172`
 - `"That note is already in this book."` — `App/Variorum/Variorum/Features/Readings/ReadingsViewModel.swift:174`
 - `"This book is at its note limit."` — `App/Variorum/Variorum/Features/Readings/ReadingsViewModel.swift:176`
 - `"That's already a book — only a gathering binds into one."` — `App/Variorum/Variorum/Features/Readings/ReadingsViewModel.swift:184`
 - `"Only hand-shaped (curated) books hold a note list you pick by hand."` — `App/Variorum/Variorum/Features/Readings/ReadingsViewModel.swift:185`
 - `"That note isn't in this book."` — `App/Variorum/Variorum/Features/Readings/ReadingsViewModel.swift:187`
-- `"The operation was refused: \(op)"` — `App/Variorum/Variorum/Features/Readings/ReadingsViewModel.swift:196` (templated)
+- (no literal of its own) — `App/Variorum/Variorum/Features/Readings/ReadingsViewModel.swift:197`, `ReadingsViewModel.message`'s last arm: every other operations refusal speaks the Mac's own words (`OpsRefusalCopy.macWords(for:)`), else the shared table's on the Mac's roads (`OpsRefusalTable`); a case the table does not word falls to the table's pinned last resort, `"Refused: \(error)"` — the case's name and its values (listed under the status seam; `VM62MacRefusalWordsPinTests`)
 - `"Edit Rule…"` — `App/Variorum/Variorum/Features/Readings/RuleEditor.swift:44`
 - `"A rule belongs to a book or a gathering \u{2014} right-click one on the Bookcase to edit it."` — `App/Variorum/Variorum/Features/Readings/RuleEditor.swift:47`
 - `"Rule \u{2014} \u{201C}\(name)\u{201D}"` — `App/Variorum/Variorum/Features/Readings/RuleEditor.swift:49` (templated)

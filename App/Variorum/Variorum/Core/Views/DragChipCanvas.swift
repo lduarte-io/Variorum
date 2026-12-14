@@ -85,6 +85,9 @@ struct DragChipCanvas: Layout {
 struct DragTitleChip: View {
     let title: String
     var starred: Bool = false
+    /// The title takes the voice's chrome casing; false draws it as given —
+    /// her own words (a lane's name) are never `chromeLabel`'d.
+    var voiced: Bool = true
     let font: Font
     let tokens: VoiceTokens
 
@@ -95,7 +98,7 @@ struct DragTitleChip: View {
                     .font(tokens.small)
                     .foregroundStyle(tokens.star)
             }
-            Text(tokens.chromeLabel(title))
+            Text(voiced ? tokens.chromeLabel(title) : title)
                 .font(font)
                 .foregroundStyle(tokens.ink)
         }

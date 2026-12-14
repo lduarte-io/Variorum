@@ -74,6 +74,9 @@ final class BookStructureModel {
         self.session = session
         self.readingID = readingID
         self.laneMoves = LaneMoveDoor(session: session, readingID: readingID)
+        #if DEBUG
+        LaneDropTrace.start()
+        #endif
     }
 
     nonisolated struct Snapshot: Equatable, Sendable {
@@ -229,14 +232,60 @@ final class BookStructureModel {
         return lanes.first { $0.index == index }?.name
     }
 
-    /// **A post drag's payload** — on a laned gathering it also records the
-    /// note in flight and reads, for it alone, which lanes its move can work
-    /// for (the false-offer rule — `LaneMoveDoor.beginDrag`); elsewhere the
-    /// shipped payload, byte for byte.
-    func postDragPayload(_ postID: String) -> String {
-        guard lanesActive else { return BookDrag.post(postID).payload }
-        return laneMoves.beginDrag(
-            postID, destinations: lanes.map { .lane($0.index) } + [.unfiled])
+    /// **What a drag in this book carries** — recorded where its payload is
+    /// made (SwiftUI evaluates a drag's payload when the drag BEGINS — the
+    /// `LaneMoveDoor.beginDrag` reading), so a heading under the cursor can
+    /// draw its lit line where the thing in flight would land. Cleared when a
+    /// drop lands and when the drag's session ends (`dragEnded`), and read
+    /// only while a target is under the cursor. Not observed: only a lit
+    /// target reads it, in the update its own hover causes.
+    @ObservationIgnored private(set) var inFlight: BookDrag?
+
+    /// This model's name on the tokens its drags carry
+    /// (`BookDragToken.modelID`): a token of another model never acts here
+    /// (`acceptDrop`).
+    @ObservationIgnored let modelID = UUID().uuidString
+
+    /// This model's token for `drag`, recording no flight (the drag sources
+    /// record it — `postDragPayload`, `chapterDragPayload`).
+    func token(for drag: BookDrag) -> BookDragToken {
+        BookDragToken(modelID: modelID, payload: drag.payload)
+    }
+
+    /// **A post drag's payload** — recording the note in flight
+    /// (`inFlight`); on a laned gathering it also reads, for that note alone,
+    /// which lanes its move can work for (the false-offer rule —
+    /// `LaneMoveDoor.beginDrag`). The token's words are the shipped payload,
+    /// byte for byte.
+    func postDragPayload(_ postID: String) -> BookDragToken {
+        inFlight = .post(postID)
+        #if DEBUG
+        LaneDropTrace.note("payload post:\(LaneDropTrace.short(postID))")
+        #endif
+        guard lanesActive else { return token(for: .post(postID)) }
+        return BookDragToken(
+            modelID: modelID,
+            payload: laneMoves.beginDrag(postID, destinations: lanes.map { .lane($0.index) } + [.unfiled]))
+    }
+
+    /// **A book drag's session ended** — the source's `onDragSessionUpdated`
+    /// (`View.bookDrag`), wherever the release fell: a drop here, a drop
+    /// elsewhere, a cancel. The flight is over (`inFlight`, and a laned
+    /// gathering's lane-move record). A drop's own handler ends it too, and
+    /// either may arrive first: the drop acts on its payload alone.
+    func dragEnded() {
+        inFlight = nil
+        if laneMoves.dragged != nil { laneMoves.endDrag() }
+    }
+
+    /// **A chapter drag's payload** (the page's heading and the navigator's
+    /// row), recording the chapter in flight (`inFlight`).
+    func chapterDragPayload(_ sectionID: String) -> BookDragToken {
+        inFlight = .chapter(sectionID)
+        #if DEBUG
+        LaneDropTrace.note("payload chapter:\(LaneDropTrace.short(sectionID))")
+        #endif
+        return token(for: .chapter(sectionID))
     }
 
     /// Where a drop at `site` would move a dragged note in a laned gathering:
@@ -258,17 +307,13 @@ final class BookStructureModel {
     }
 
     /// **Does a drop at `site` light?** (the false-offer rule) — on a laned
-    /// gathering, only where the move can work for the note in flight; a drop
-    /// onto a note in the dragged note's OWN lane is the teaching moment (L-3 —
-    /// an order inside a lane is the gathering's), which acts, so it lights.
-    /// Elsewhere every site lights as it always did.
+    /// gathering, only where the move can work for the note in flight. Off a
+    /// laned gathering it answers true. Its readers are the lane faces, which
+    /// ask of a lane's heading or "unfiled" only (a card lights its lane,
+    /// never a line — `BookView.litLane`); a book's targets light by
+    /// `BookDropLine`, and a gathering with no lanes lights nothing.
     func dropLights(_ site: PostDropSite, entries: [Queries.ReadingEntry]) -> Bool {
         guard let destination = laneDestination(of: site, entries: entries) else { return true }
-        if case .post = site, let dragged = laneMoves.dragged,
-           let from = entries.first(where: { $0.postID == dragged }).map(Self.destination(of:)),
-           from == destination {
-            return true
-        }
         return laneMoves.lights(destination)
     }
 
@@ -335,20 +380,11 @@ final class BookStructureModel {
 
     /// R19's drag: drop a dragged chapter BEFORE
     /// `targetID` (nil = the end). Foreign strings and no-op drops (the
-    /// chapter's own edges) touch nothing.
+    /// chapter's own edges — `chapterLanding`) touch nothing.
     func moveChapter(_ sectionID: String, before targetID: String?) async {
-        guard sectionID != targetID,
-              sections.contains(where: { $0.id == sectionID })
+        guard let landing = Self.chapterLanding(sectionID, before: targetID, sections: sections)
         else { return }
-        if let targetID {
-            guard let targetIndex = sections.firstIndex(where: { $0.id == targetID })
-            else { return }
-            if targetIndex > 0, sections[targetIndex - 1].id == sectionID { return }
-            await run { try $0.reorderSection(sectionID, to: .before(targetID)) }
-        } else {
-            guard sections.last?.id != sectionID else { return }
-            await run { try $0.reorderSection(sectionID, to: .end) }
-        }
+        await run { try $0.reorderSection(sectionID, to: landing) }
     }
 
     /// File a post into a chapter (nil = unfiled).
@@ -371,9 +407,9 @@ final class BookStructureModel {
     ///
     /// The payload discriminates by prefix — the `LensesBoardView.dragPayload`
     /// precedent — because a chaptered book drags TWO kinds of thing over
-    /// the same drop targets, and a bare id could not tell them apart. It is
-    /// still one `String` transferable, so no new payload type meets the
-    /// standing post/block drags.
+    /// the same drop targets, and a bare id could not tell them apart. Its
+    /// words travel inside the book's own declared type (`BookDragToken`),
+    /// never as plain text, so no text receiver in the app takes them.
     nonisolated enum BookDrag: Equatable, Sendable {
         case chapter(String)
         case post(String)
@@ -677,11 +713,17 @@ final class BookStructureModel {
     /// copied into both is the class of drift P-1 exists to kill.
     @discardableResult
     func acceptDrop(
-        _ items: [String],
+        _ tokens: [BookDragToken],
         chapter chapterSite: ChapterDropSite, post postSite: PostDropSite,
         entries: [Queries.ReadingEntry], viewOrder: Queries.ReadingOrder?
     ) -> Bool {
-        guard let raw = items.first, let drag = BookDrag.decode(raw) else { return false }
+        // A drop ends the flight, whatever it carried (`inFlight`).
+        inFlight = nil
+        // Another model's drag — another window's page of this book — never
+        // acts here: its flight is recorded on the model it left, so nothing
+        // here lit for it, and a drop must not act where nothing lit.
+        guard tokens.first?.modelID == modelID else { return false }
+        guard let raw = tokens.first?.payload, let drag = BookDrag.decode(raw) else { return false }
         // THE TEACHING MOMENT: a gathering holds no rows, so a hand-drag in
         // its view is answered with an OFFER to bind it into a book, on the
         // one status seam (offers always show) — never
@@ -689,6 +731,9 @@ final class BookStructureModel {
         // book." The offer's act IS the bind's confirm (P-2: fire-and-DO — the
         // door opens the real sheet, with the order she is looking through).
         // Nothing is filed and nothing is written by the drag itself.
+        #if DEBUG
+        LaneDropTrace.note("dispatch \(LaneDropTrace.payload(tokens.map(\.payload))) onto \(LaneDropTrace.site(postSite))")
+        #endif
         if reading?.kind == .gathering, case .post(let postID) = drag {
             // A LANED gathering's drop under another lane's heading (or onto
             // a note in another lane) is the lane move, the ONE act Move to

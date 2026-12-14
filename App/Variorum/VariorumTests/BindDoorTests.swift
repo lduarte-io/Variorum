@@ -415,7 +415,7 @@ struct BindDoorTests {
             let entries = try await db.read { try Queries.assembleReading($0, readingID: reading.id) }
 
             let accepted = structure.acceptDrop(
-                [BookStructureModel.BookDrag.post(posts[1].id).payload],
+                [structure.token(for: .post(posts[1].id))],
                 chapter: .post(posts[0].id), post: .post(posts[0].id),
                 entries: entries, viewOrder: nil)
 
@@ -449,7 +449,7 @@ struct BindDoorTests {
             let entries = try await db.read { try Queries.assembleReading($0, readingID: book.id) }
 
             structure.acceptDrop(
-                [BookStructureModel.BookDrag.post(b.id).payload],
+                [structure.token(for: .post(b.id))],
                 chapter: .post(a.id), post: .post(a.id), entries: entries, viewOrder: nil)
             await settle(until: { false })
 
@@ -473,7 +473,7 @@ struct BindDoorTests {
             let structure = try await structure(session, for: reading, db: db)
 
             structure.acceptDrop(
-                [BookStructureModel.BookDrag.post(posts[1].id).payload],
+                [structure.token(for: .post(posts[1].id))],
                 chapter: .post(posts[0].id), post: .post(posts[0].id),
                 entries: [], viewOrder: nil)
 

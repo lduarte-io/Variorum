@@ -60,7 +60,7 @@ nonisolated enum BookListRows {
             switch row {
             case .chapter(let section): open(row.id, .chapter(section))
             case .unfiledHeading: open(row.id, .unfiled)
-            case .tagHeading(let path, _): open(row.id, .tagPath(path))
+            case .tagHeading(let path, _, _): open(row.id, .tagPath(path))
             case .lane(let lane): open(row.id, .lane(lane))
             case .note(let entry):
                 if groups.isEmpty {
@@ -77,5 +77,18 @@ nonisolated enum BookListRows {
 
     /// A note row's anchor in the List's own scroll.
     static func noteAnchor(_ postID: String) -> String { "list-note-\(postID)" }
+
+    /// **VX-1230 — the lane a row's drop moves a note into** in a laned
+    /// gathering: the row's own note's lane as the one dispatcher's site and
+    /// the heading's key — a lane's, or the trailing group's ("unfiled").
+    static func rowLane(_ entry: Queries.ReadingEntry) -> (site: BookStructureModel.PostDropSite, key: String) {
+        guard let index = entry.laneIndex else { return (.unfiled, "unfiled") }
+        let key = BookLanes.key(index)
+        return (.chapter(key), key)
+    }
+
+    /// A row's name in the drop oracle (`LaneDropProbe`) — its drop region and
+    /// its lit outline.
+    static func rowDropName(_ postID: String) -> String { "row-" + postID }
 }
 

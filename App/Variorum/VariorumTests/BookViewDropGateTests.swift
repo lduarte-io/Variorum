@@ -159,7 +159,7 @@ struct BookViewDropGateTests {
         try await withStampBook { book in
             let entries = try await book.refresh()
             #expect(book.structure.acceptDrop(
-                [BookStructureModel.BookDrag.post(book.posts[0]).payload],
+                [book.structure.token(for: .post(book.posts[0]))],
                 chapter: .post(book.posts[1]), post: .post(book.posts[1]),
                 entries: entries, viewOrder: nil))
             for _ in 0..<200 where book.structure.lastError == nil {

@@ -4,12 +4,26 @@
 //
 //  Outline's rows: one row per chapter heading, unfiled heading, tag-path
 //  heading, lane heading and note, in the page's order, each carrying the
-//  anchor id the page lands on — and the column's SEGMENTS over them (runs
-//  of small rows, each expanded note on its own). Pure, so both are pinned
-//  rather than observed; the grouping itself is still
-//  `BookStructureModel.grouped` (chapters), `BookLanes.grouped` (lanes) and
-//  `sectionHeader(at:)`'s rule (tag paths) — nothing here re-decides an
-//  order.
+//  anchor id the page lands on — and each ONE direct child of the column
+//  (`BookView`'s one `ForEach` over these rows, keyed by the row's id), so a
+//  landing reaches any row by its identity and a row keeps that identity,
+//  and its state, whatever is inserted, removed, expanded or collapsed
+//  around it. Pure, so the rows are pinned rather than observed; the
+//  grouping itself is still `BookStructureModel.grouped` (chapters),
+//  `BookLanes.grouped` (lanes) and `sectionHeader(at:)`'s rule (tag paths) —
+//  nothing here re-decides an order.
+//
+//  Why no lazy container (measured on the dev store): a `LazyVStack`
+//  estimates every row it has not realized at the AVERAGE of the rows it has
+//  measured. Cards are ~100 pt and an expanded story ~20,000 pt; once a few
+//  stories were measured its content estimate inflated toward rows × average
+//  (26 rows → ~126,000 pt against ~50,000 real), every far target's position
+//  was off by tens of thousands of points, and no scroll request could
+//  realize it. So every row virtualizes ITSELF at a height the manifest
+//  knows: a small row through `OutlineRunRow`, an expanded note through its
+//  own row (`OutlinePostRow`: a placeholder of its remembered height when far
+//  from the viewport, the real surface when near — P3 for the heavy unit,
+//  exact geometry for the column).
 //
 
 import Foundation
@@ -22,7 +36,11 @@ nonisolated enum BookOutlineRows {
         /// The trailing "unfiled" heading (ratified: strays trail).
         case unfiledHeading
         /// A smart book's tag-path heading (`grouping_tag_id` sectioning).
-        case tagHeading(path: String, ordinal: Int)
+        /// `ordinal` is the index of its first note (the Library's info panel
+        /// spells its own ids from it); `occurrence` is how many headings of
+        /// the same path stand above it in the page's order — a path recurs
+        /// only when the order is not by path.
+        case tagHeading(path: String, ordinal: Int, occurrence: Int)
         /// **VX-1037 — a laned gathering's LANE heading** (L-4: "a lane heading
         /// where a chapter heading stands"), the empty ones too (R-1036-41).
         /// Its anchor lives in the chapter namespace (`BookLanes.key`).
@@ -31,12 +49,17 @@ nonisolated enum BookOutlineRows {
         case note(Queries.ReadingEntry)
 
         /// The landing anchor — what `scrollTo` targets and what the
-        /// geometry oracle reports under.
+        /// geometry oracle reports under — and the row's identity in the
+        /// column, so it must not move when a row is inserted, removed or
+        /// moved above it: a tag-path heading is the n-th heading of its path
+        /// (A-1232-10), never its first note's index, which every insert above
+        /// it shifts. Its occurrence's digits end at the first `-`, so no two
+        /// headings share an id, and no other anchor starts `path-`.
         var id: String {
             switch self {
             case .chapter(let section): Self.chapterAnchor(section.id)
             case .unfiledHeading: "unfiled"
-            case .tagHeading(_, let ordinal): "path-\(ordinal)"
+            case .tagHeading(let path, _, let occurrence): "path-\(occurrence)-\(path)"
             case .lane(let lane): Self.chapterAnchor(BookLanes.key(lane.index))
             case .note(let entry): Self.noteAnchor(entry.postID)
             }
@@ -49,7 +72,7 @@ nonisolated enum BookOutlineRows {
         /// tag's chosen colour); every other row names none here (a lane's
         /// heading reads its one tag through `BookLanes.oneTagID`).
         var namedTag: TagRef? {
-            if case .tagHeading(let path, _) = self { return .path(path) }
+            if case .tagHeading(let path, _, _) = self { return .path(path) }
             return nil
         }
     }
@@ -77,10 +100,13 @@ nonisolated enum BookOutlineRows {
     /// list is one pure value).
     static func rows(flat entries: [Queries.ReadingEntry]) -> [Row] {
         var result: [Row] = []
+        var headings: [String: Int] = [:]
         for (i, entry) in entries.enumerated() {
             if let path = entry.sectionPath,
                i == 0 || entries[i - 1].sectionPath != path {
-                result.append(.tagHeading(path: path, ordinal: i))
+                let occurrence = headings[path, default: 0]
+                headings[path] = occurrence + 1
+                result.append(.tagHeading(path: path, ordinal: i, occurrence: occurrence))
             }
             result.append(.note(entry))
         }
@@ -103,53 +129,6 @@ nonisolated enum BookOutlineRows {
             }
             result.append(contentsOf: group.entries.map { .note($0) })
         }
-        return result
-    }
-
-    // MARK: - The column's SEGMENTS
-
-    /// A stretch of Outline's column: a RUN of small rows (headings, cards)
-    /// drawn in one plain `VStack`, or ONE expanded note standing as a direct
-    /// child of the column. A row's identity lives inside its segment, so an
-    /// expansion or an insert mid-run re-keys the run after it and re-makes
-    /// that run's rows as new views (P-1151-R1-4).
-    ///
-    /// Why no lazy container (measured on the dev store): a `LazyVStack`
-    /// estimates every row it has not realized at the AVERAGE of the rows it
-    /// has measured. Cards are ~100 pt and an expanded story ~20,000 pt; once
-    /// a few stories were measured its content estimate inflated toward
-    /// rows × average (26 rows → ~126,000 pt against ~50,000 real), every far
-    /// target's position was off by tens of thousands of points, and no
-    /// scroll request could realize it. So every row virtualizes ITSELF at a
-    /// height the manifest knows: a small row through `OutlineRunRow`, an
-    /// expanded note through its own row (`OutlinePostRow`: a placeholder of
-    /// its remembered height when far from the viewport, the real surface
-    /// when near — P3 for the heavy unit, exact geometry for the column).
-    enum Segment: Identifiable, Equatable {
-        case run([Row])
-        case expanded(Queries.ReadingEntry)
-
-        var id: String {
-            switch self {
-            case .run(let rows): "run-" + (rows.first?.id ?? "empty")
-            case .expanded(let entry): Row.noteAnchor(entry.postID)
-            }
-        }
-    }
-
-    /// Split the flat row list at every expanded note. Pure — pinned.
-    static func segments(rows: [Row], isExpanded: (String) -> Bool) -> [Segment] {
-        var result: [Segment] = []
-        var run: [Row] = []
-        for row in rows {
-            if case .note(let entry) = row, isExpanded(entry.postID) {
-                if !run.isEmpty { result.append(.run(run)); run = [] }
-                result.append(.expanded(entry))
-            } else {
-                run.append(row)
-            }
-        }
-        if !run.isEmpty { result.append(.run(run)) }
         return result
     }
 

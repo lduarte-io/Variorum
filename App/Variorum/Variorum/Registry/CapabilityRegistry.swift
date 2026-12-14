@@ -1945,8 +1945,10 @@ nonisolated enum CapabilityRegistry {
             unavailableNote: BookLanesCopy.moveUnavailableNote,
             availability: always),
         // MAKING AND CHANGING LANES (VX-1037): the heading's right-click
-        // (`.contextMenu` — `BookView.laneMenu`) and the settings sheet's Lanes
-        // section (`.surface` — `BookSettingsSheet.lanesSection`). `always`:
+        // (`.contextMenu` — `BookView.laneMenu`), the settings sheet's Lanes
+        // section (`.surface` — `BookSettingsSheet.lanesSection`), and Move Up
+        // / Move Down on the lanes lists' row menus (`.contextMenu` — Gathering
+        // Settings' rows and New Gathering's, the row drag's twins). `always`:
         // every renderer carries its gathering and its lane, and draws only on
         // a gathering (Move Up / Move Down only where the lane can move — P-2);
         // the op's refusals speak through the one table.

@@ -789,9 +789,11 @@ nonisolated enum CapabilityID: String, CaseIterable, Sendable {
     // Move Down · Remove Lane — `.contextMenu`, on the page, the navigator's
     // row and the List's heading) and the gathering settings sheet's Lanes
     // section (Edit… · Remove · "+ add lane" · "a lane for each tag under…" —
-    // `.surface`; its drag is Move Up / Move Down's twin). Every one writes the
-    // whole lane set through `setGatheringLanes` (undo-less — the rule editor
-    // Save's class); removing a lane never untags.
+    // `.surface`; its rows' drag has Move Up / Move Down as its twins, on each
+    // row's right-click). Every one writes the whole lane set through
+    // `setGatheringLanes` (undo-less — the rule editor Save's class); removing
+    // a lane never untags. New Gathering's lanes list renders Move Up / Move
+    // Down too, on lanes not made yet: they order the lanes the mint makes.
     case renameLane, editLaneRule, moveLaneUp, moveLaneDown, removeLane
     case addLane, addLanesForTagFamily
     // THE COLLECTING PANE'S DOORS and THE FILTER BAR's one write: opening the
