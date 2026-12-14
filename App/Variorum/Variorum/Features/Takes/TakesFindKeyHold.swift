@@ -500,8 +500,9 @@ final class TakesFindKeyHold {
         return events
     }
 
-    /// The board's half: a zero-size view that tells the hold its window, and
-    /// ends the hold when the board leaves it.
+    /// The board's half: a view behind the whole board (its background, sized
+    /// to the board and never a click target) that tells the hold its window,
+    /// and ends the hold when the board leaves it.
     struct WindowReader: NSViewRepresentable {
         let hold: TakesFindKeyHold
 
