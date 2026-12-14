@@ -3481,7 +3481,7 @@ struct BookView: View {
                 .chapter(BookLanes.key(lane.index)), targetKey: name, state: $bodyLaneDropTarget, face: .page,
                 line: .roomTop))
             .overlay(alignment: .leading) {
-                if lane.canNeverMatch { deadLaneLine(lane) }
+                if lane.isLeftover { deadLaneLine(lane) }
             }
     }
 

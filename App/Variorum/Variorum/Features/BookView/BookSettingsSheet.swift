@@ -1004,7 +1004,7 @@ struct BookSettingsSheet: View {
     /// A lane whose rule can never match again: why, in words (VX-1327);
     /// nil while it can still match. Its row's Remove is the way out.
     private func laneLeftover(_ lane: GatheringLanes.Lane, at index: Int) -> String? {
-        guard let heading = model.heading(lane, at: index), heading.canNeverMatch else { return nil }
+        guard let heading = model.heading(lane, at: index), heading.isLeftover else { return nil }
         return TagNameWords.laneNeverMatches(heading.deletedTags)
     }
 

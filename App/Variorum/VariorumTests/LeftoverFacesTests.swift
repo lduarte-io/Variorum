@@ -295,7 +295,7 @@ struct LeftoverFacesTests {
             let gatheringModel = BookSettingsModel(session: session, readingID: gathering.id)
             await gatheringModel.load(for: try await read(gathering.id))
             #expect(gatheringModel.laneHeadings.map(\.name) == ["walk (deleted)", "either"])
-            #expect(gatheringModel.laneHeadings.map(\.canNeverMatch) == [true, false],
+            #expect(gatheringModel.laneHeadings.map(\.isLeftover) == [true, false],
                     "the lane on walk OR garden still works")
         }
     }

@@ -64,7 +64,7 @@ struct LeftoverReadsTests {
             #expect(read.map(\.chapterName) == [
                 "walk", "garden", "hike", "(deleted tag)", "(deleted tag)", "walks", "either",
             ], "the bind's chapter: the name the tag had, plain (P-1323-D4)")
-            #expect(read.map(\.canNeverMatch) == [true, false, false, true, true, true, false])
+            #expect(read.map(\.isLeftover) == [true, false, false, true, true, true, false])
             #expect(read.map(\.deletedTags) == [
                 [.deleted(path: "outdoors/walk")], [], [], [.unknown], [.unknown],
                 [.deleted(path: "outdoors/walk")], [.deleted(path: "outdoors/walk")],
@@ -111,7 +111,7 @@ struct LeftoverReadsTests {
                     .init(name: "never", rule: .and([.not(.tag(walk.id)), .star, .not(.star)])),
                 ])
             let read = try db.read { try Queries.gatheringLanes($0, readingID: gathering.id) }
-            #expect(read.map(\.canNeverMatch) == [true, false])
+            #expect(read.map(\.isLeftover) == [true, false])
             #expect(read.map(\.deletedTags) == [[.deleted(path: "walk")], []])
         }
     }

@@ -548,27 +548,30 @@ extension Queries {
         public let index: Int
         public let name: String
         public let lane: GatheringLanes.Lane
-        /// The lane's rule can never match with its dead tags dead, and could
-        /// with them free — a deleted tag's leftover
+        /// **A deleted tag's leftover**: the lane's rule can never match with
+        /// its dead tags dead, and could with them free
         /// (`RuleGrammar.deadTagsAreTheCause`, a term dead where its fold class
-        /// does not resolve live: the delete plan's own reading;
-        /// `Queries.RuleStanding.isLeftover`'s rule).
-        public let canNeverMatch: Bool
-        /// The deleted tags its rule names, rule order, each once — the
-        /// name each had (`.deleted`), or `.unknown` where no row names it.
+        /// does not resolve live — the delete plan's own reading;
+        /// `Queries.RuleStanding.isLeftover`'s rule). A lane that could never
+        /// match anyway (a contradiction) is not one.
+        public let isLeftover: Bool
+        /// The deleted tags that can be its rule's cause, rule order, each
+        /// once (`Queries.deadTags`: a dead tag under an odd number of `not`s
+        /// never is) — the name each had (`.deleted`), or `.unknown` where no
+        /// row names it.
         public let deletedTags: [StoredTagName]
         /// What a bind names its chapter: `name`, but a deleted tag's name
         /// plain, without the mark (P-1323-D4).
         public let chapterName: String
 
         public init(
-            index: Int, name: String, lane: GatheringLanes.Lane, canNeverMatch: Bool = false,
+            index: Int, name: String, lane: GatheringLanes.Lane, isLeftover: Bool = false,
             deletedTags: [StoredTagName] = [], chapterName: String? = nil
         ) {
             self.index = index
             self.name = name
             self.lane = lane
-            self.canNeverMatch = canNeverMatch
+            self.isLeftover = isLeftover
             self.deletedTags = deletedTags
             self.chapterName = chapterName ?? name
         }
@@ -599,9 +602,10 @@ extension Queries {
     /// **Each lane as the faces read it**, lane order: its name
     /// (`GatheringLanes.displayName` fed the stored-name read — a live tag's
     /// leaf, a retired copy's its survivor's, a deleted tag's the leaf it had
-    /// with the mark), whether its rule can never match again, the deleted
-    /// tags it names, and the bind's plain chapter name. One stored-name read
-    /// over every tag the lanes name: ∝ the lanes and their tags.
+    /// with the mark), whether it is a deleted tag's leftover (`isLeftover`),
+    /// the deleted tags that can be its cause, and the bind's plain chapter
+    /// name. One stored-name read over every tag the lanes name: ∝ the lanes
+    /// and their tags.
     static func gatheringLaneHeadings(_ db: Database, _ lanes: [GatheringLanes.Lane]) throws -> [LaneHeading] {
         let names = try storedTagNames(db, ids: lanes.flatMap { RuleGrammar.tagIDs(of: $0.rule) })
         let isDead: (String) -> Bool = { names[$0]?.livePath == nil }
@@ -613,7 +617,7 @@ extension Queries {
             }
             return LaneHeading(
                 index: index, name: named(marking: true), lane: lane,
-                canNeverMatch: RuleGrammar.deadTagsAreTheCause(lane.rule, isDead: isDead),
+                isLeftover: RuleGrammar.deadTagsAreTheCause(lane.rule, isDead: isDead),
                 deletedTags: deadTags(in: lane.rule, names: names), chapterName: named(marking: false))
         }
     }
