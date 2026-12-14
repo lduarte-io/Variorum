@@ -153,7 +153,7 @@ struct HostedSyncTierFaceTests {
 // MARK: - The promoted entitlement read (L7 — B2-3's real home)
 
 @MainActor
-@Suite("The promoted entitlement read (Phase 14c, batch 3)", .serialized)
+@Suite("The promoted entitlement read (Phase 14c, batch 3)", .serialized, .keptIdleSweepMarks)
 struct HostedSyncStatusReadTests {
     private actor ScriptedLifecycle: AccountLifecycleProviding {
         enum Script {
@@ -210,6 +210,7 @@ struct HostedSyncStatusReadTests {
             $0.uuid = .incrementing
             $0.date = .constant(Date(timeIntervalSince1970: 1_782_864_000))
         } operation: { @MainActor in
+            KeptIdleSweepMarks.expectKept()
             let services = AppServices(
                 session: AppSession(database: db), storeVariant: .real,
                 backupEnabled: false,

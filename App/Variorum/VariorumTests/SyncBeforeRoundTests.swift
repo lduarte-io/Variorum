@@ -55,7 +55,7 @@ private actor OrderLogTransport: SyncTransport {
 }
 
 @MainActor
-@Suite("VX-683 A — the occasion before every round (SyncSession.beforeRound)", .serialized)
+@Suite("VX-683 A — the occasion before every round (SyncSession.beforeRound)", .serialized, .keptIdleSweepMarks)
 struct SyncBeforeRoundTests {
     private static func withWorld(_ body: @MainActor (AppDatabase) async throws -> Void) async throws {
         let db = try AppDatabase.inMemory()
@@ -191,6 +191,7 @@ struct SyncBeforeRoundTests {
         let auth = AuthSession(
             configuration: AuthConfiguration(projectURL: URL(string: "https://vx683.invalid")!, apiKey: "k"),
             store: .inMemory(), http: { _ in throw AuthSessionError.malformedResponse("no network") })
+        KeptIdleSweepMarks.expectKept()
         return AppServices(
             session: AppSession(database: db), storeVariant: .real, backupEnabled: false, auth: auth,
             makeSyncKeyProvider: { AppTestKeyProvider() }, legacyCleanup: {})
@@ -228,6 +229,7 @@ struct SyncBeforeRoundTests {
             let auth = AuthSession(
                 configuration: AuthConfiguration(projectURL: URL(string: "https://vx544.invalid")!, apiKey: "k"),
                 store: .inMemory(), http: { _ in throw AuthSessionError.malformedResponse("no network") })
+            KeptIdleSweepMarks.expectKept()
             let services = AppServices(
                 session: AppSession(database: db), storeVariant: .real, backupEnabled: false, auth: auth,
                 makeSyncKeyProvider: { UnenrolledKeyProvider() }, legacyCleanup: {})

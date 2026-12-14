@@ -27,7 +27,7 @@ import Testing
 @testable import Variorum
 import VariorumCore
 
-@Suite("VX-509 — THE STANDING FIRST-RUN DRILL: every first-run arm to its first round, no relaunch", .serialized, .keptDefaults(suite: PassphraseReminderLedger.testSuiteName))
+@Suite("VX-509 — THE STANDING FIRST-RUN DRILL: every first-run arm to its first round, no relaunch", .serialized, .keptDefaults(suite: PassphraseReminderLedger.testSuiteName), .keptIdleSweepMarks)
 @MainActor
 struct FirstRunDrillTests {
     typealias Account = PlantedAccount
