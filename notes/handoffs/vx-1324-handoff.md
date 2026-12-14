@@ -28,7 +28,7 @@
 
 ## The two lines you asked for
 
-There are none, and the reason is your re-scoping: nothing that lands shortens a run, so there is no before and after to measure. A whole Mac run on main prints 7,029 tests; with PR #83 it prints 7,043 and two more known issues (two pins that show a guard firing); with PR #82 one more test.
+There are none, and the reason is your re-scoping: nothing that lands shortens a run, so there is no before and after to measure. A whole Mac run on main as it stands holds 7,151 tests (the tag-delete gate printed 7,150; the alarm added one); with PR #83 it holds 7,165 and two more known issues (two pins that show a guard firing).
 
 - PR #83's own whole-Mac gate: PENDING.
 
@@ -54,6 +54,7 @@ There are none, and the reason is your re-scoping: nothing that lands shortens a
 | Coverage scan, `.keptDefaults`, Trash debounce, Takes entry (lands) | three more shapes in the scan; a trait on 30 suites and one more; a yield before two checks; one expectation reads a kept arrival | yes | "43 tests in 5 suites passed after 29.326 seconds"; "114 tests in 30 suites passed after 134.841 seconds"; settings unchanged key for key |
 | Idle-commit marks (lands) | a trait on 14 suites, a guard before 16 compositions | yes | "98 tests in 15 suites passed after 118.560 seconds"; settings unchanged |
 | The two guard pins (lands) | each guard called outside its trait inside a matched known-issue call | yes | "11 tests in 2 suites passed after 0.273 seconds with 2 known issues" |
+| All of PR #83 again, after main was merged in (12:08–12:24 on the 14th) | none: main's new test files were read against both guards and the scan first, and no edit was needed | yes, from scratch | "44 tests in 5 suites passed after 29.266 seconds with 1 known issue"; "99 tests in 15 suites passed after 119.568 seconds with 1 known issue"; "114 tests in 30 suites passed after 132.475 seconds"; the two known issues are the two guard pins; settings unchanged key for key |
 | The alarm (lands, PR #82) | one new test, no assertion | yes | eight short legs; its line matched an outside read on three table sizes |
 | Phone event waits (parked) | a helper, nine pins, a proposal for 248 sites | **no: one compile error** | never |
 | Phone absence checks (parked) | a helper; five checks in four files | once | never |
