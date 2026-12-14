@@ -1,6 +1,6 @@
 # VX-1186 — the tag fold: execution plan and record
 
-**STATUS: OPEN 2026-12-13 — /architect-phase, an overnight run with the author away. Holds wave 2's `Sync/`-custody slot (the coordinator dec11's explicit grant). Branch `vx-1186-tag-fold`, worktree `~/dev/variorum-vx-1186`, the Pro.**
+**STATUS: CLOSED 2026-12-13 — PR #80, merge `3fa5cc41539`. The gate's whole-Mac line is recorded failed-as-printed with its one failure traced to main's own product and her word quoted (the gate section); every other leg green. The `Sync/`-custody slot released at the hard stop.**
 
 The rulings this run builds: `notes/plans/vx-1186/design-sitting.md` (R-1186-2, -9, -10, and the earlier R-1151-3, -8). The design: `notes/plans/vx-1186/design.md`. The evidence it starts from: `notes/plans/vx-1151-execution-plan.md`, batch 1.
 
