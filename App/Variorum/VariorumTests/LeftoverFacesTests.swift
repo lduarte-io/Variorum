@@ -2,8 +2,8 @@
 //  LeftoverFacesTests.swift
 //  VariorumTests
 //
-//  VX-1327, VX-1295, VX-1335 (notes/plans/vx-1323/design.md §8): what a
-//  deleted tag's leftover reads as on the Mac's faces. The words' one home
+//  VX-1327 (notes/plans/vx-1323/design.md §8): what a deleted tag's
+//  leftover reads as on the Mac's faces. The words' one home
 //  (`TagNameWords`) arm by arm; the Collecting sentences naming a deleted tag
 //  and colouring a retired copy as its survivor (VX-1335 c); the empty state
 //  and the stopped book saying why; the bind and spawn doors promising only
@@ -137,7 +137,7 @@ struct LeftoverFacesTests {
 
     // MARK: - The bind and spawn doors (VX-1295's confirm pin)
 
-    /// A rule made only of deleted tags no longer promises that new matches
+    /// A rule made only of deleted tags never promises that new matches
     /// keep joining — on the bind sheet, the bind's receipt, the spawn sheet
     /// and the spawn's receipt; a rule that can still collect keeps its
     /// promise; a rule of exclusions only collects at catch-ups (P-1323-D7).

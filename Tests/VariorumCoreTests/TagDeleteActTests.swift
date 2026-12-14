@@ -8,7 +8,7 @@
 //  one stamp: a gathering to the Trash, a lanes value without its dead lanes,
 //  a tagging list without the entry, a stored group-by cleared. A stopping
 //  book is named and never written; no `query_spec` is ever written; with
-//  nothing confirmed the delete is today's, byte for byte.
+//  nothing confirmed the delete is the tags alone, byte for byte.
 //
 //  RED ON OLD by behavioural revert: `writeTagDeletionParts` returning no
 //  parts and writing nothing (the API kept) — every "goes", "removed" and
@@ -143,7 +143,7 @@ struct TagDeleteActTests {
         }
     }
 
-    /// With nothing confirmed the delete is today's: no reading row changes
+    /// With nothing confirmed the delete is the tags alone: no reading row changes
     /// by a byte, and only the tags' rows reach the outbox.
     @Test func nothingConfirmedIsTodaysDelete() throws {
         try withOperations { ops, db in

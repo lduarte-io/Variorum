@@ -5,7 +5,7 @@
 //  VX-1326 (notes/plans/vx-1323/design.md section 11): the tag-delete
 //  confirm over the plan the door read — the Mac's full form and the phone's
 //  shorter one (R-1186-7), two functions over one plan. Every arm pinned
-//  byte for byte: nothing beside the tag (today's two-arm sentence, unchanged);
+//  byte for byte: nothing beside the tag (the two-arm sentence alone);
 //  one lane, two in one gathering, three, lanes in several gatherings and in
 //  many; one gathering to the Trash, several, an archived one; a tagging
 //  list; a book that stops collecting (R-1186-4); several kinds at once, in
@@ -67,7 +67,7 @@ struct TagDeletionWordsTests {
         ([first] + lines + [roadBack]).joined(separator: " ")
     }
 
-    // MARK: - Nothing beside the tag: today's words, byte for byte
+    // MARK: - Nothing beside the tag: the two-arm sentence, byte for byte
 
     @Test func nothingBesideTheTagReadsExactlyAsToday() {
         #expect(TagDeletion.consequence(name: "walk", subtreeCount: 0)

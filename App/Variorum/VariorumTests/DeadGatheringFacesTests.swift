@@ -2,9 +2,8 @@
 //  DeadGatheringFacesTests.swift
 //  VariorumTests
 //
-//  A gathering whose rule can never match, and an open book that is gone
-//  (VX-1327; notes/plans/vx-1323/stage-windows.md window 8, and the ladder's
-//  third round in notes/plans/vx-1323/ladder-r3-opus.md):
+//  A deleted tag's leftover gathering and an archived one, and an open book
+//  that is gone (VX-1327):
 //
 //  - The Outline draws the page's sentence whole, at the page's width, in
 //    both voices. Read on the mounted face through the empty state's oracle
@@ -130,7 +129,7 @@ struct DeadGatheringFacesTests {
         #endif
     }
 
-    /// **An ARCHIVED gathering's sentence** (VX-1375; P-1232-B5-3's line): it
+    /// **An ARCHIVED gathering's sentence** (P-1232-B5-3's line): it
     /// sat in the same out-of-flow line under the controls row, at that row's
     /// width, and was cut off; like a dead gathering's it is drawn whole. No
     /// note can arrive under an archived gathering until she unarchives it,
@@ -260,7 +259,7 @@ struct DeadGatheringFacesTests {
 
     /// The controls: a book renamed, finished or archived is still there, so
     /// its page stays; and a page whose book was already gone when it opened
-    /// (never seen live) behaves as before — nothing reports.
+    /// (never seen live) reports nothing.
     @Test func aBookThatIsStillThereKeepsItsPage() async throws {
         try await withOpenPage(kind: .book) { session, db, book, _, workspace, structure in
             let ops = session.operations

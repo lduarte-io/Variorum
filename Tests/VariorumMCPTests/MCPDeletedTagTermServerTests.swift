@@ -11,17 +11,17 @@ import Testing
 // A DELETED TAG'S TERM, TAKEN BACK (P-1323-D6), end to end over the socket. A
 // client that read `{"deleted_tag": {"id", "name"}}` may send it back to
 // `set_book_rule` or `set_gathering_lanes` exactly as read: it is kept as the
-// same stored id only
-// where the reading's STORED rule (or stored lanes) holds that id as a term
-// that does not resolve live. Any other id — another reading's, an unknown one,
-// a live tag's — refuses in one sentence naming the term's place, and nothing is
-// written; `create_gathering` refuses every such term (a new gathering holds
-// none). The undo of a landed write puts the earlier value back byte for byte.
+// same stored id only where the reading's STORED rule (or stored lanes) holds
+// that id as a term that does not resolve live. Any other id — another
+// reading's, an unknown one, a live tag's — refuses in one sentence naming the
+// term's place, and nothing is written; `create_gathering` refuses every such
+// term (a new gathering holds none). The undo of a landed write puts the
+// earlier value back byte for byte.
 //
 // RED ON OLD: the old parser refused the key outright ("… names an unknown term
 // \"deleted_tag\"."), so every landed arm below fails there and every refusal
-// arm fails on its words; the behavioural reverts of the act's own check are
-// the batch record's.
+// arm fails on its words; the act's own check is proven by its behavioural
+// reverts (notes/plans/vx-1323-execution-plan.md).
 
 private func spec(
     _ rung: MCPGrantRule.Rung, _ kind: MCPGrantRule.ScopeKind, _ id: String,
@@ -345,7 +345,7 @@ struct MCPDeletedTagTermServerTests {
                         "\(shape): \(text(refused))")
             }
             // A path blank once its `#` is dropped refuses at the parse, in the
-            // blank path's own words (it no longer reaches the act as `""`).
+            // blank path's own words (it never reaches the act as `""`).
             for blank in ["#", "# "] {
                 let refused = try await call(connection, "set_book_rule", [
                     "book_id": .string(w.walks), "rule": .object(["tag": .string(blank)]),

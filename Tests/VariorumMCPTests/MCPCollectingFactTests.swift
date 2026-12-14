@@ -6,17 +6,17 @@ import Testing
 @testable import VariorumMCP
 
 /// **`collecting` told honestly** (VX-1295's wire half). `list_books` — and
-/// `set_book_rule`'s answer — say a book is
-/// collecting only where an applying act can still bring a note in
-/// (`RuleGrammar.collects`, a term dead where its fold class does not resolve
-/// live) beside the standing conditions (a readable rule, not finished, not
-/// archived). A rule made only of exclusions does not collect (P-1323-D7).
+/// `set_book_rule`'s answer — say a book is collecting only where an applying
+/// act can still bring a note in (`RuleGrammar.collects`, a term dead where
+/// its fold class does not resolve live) beside the standing conditions (a
+/// readable rule, not finished, not archived). A rule made only of exclusions
+/// does not collect (P-1323-D7).
 ///
-/// RED ON OLD by the behavioural revert the batch record names: the old fact read
-/// only the standing conditions, so every rule below with a readable rule on an
-/// open book answered `collecting: true` — the dead-only rule, `garden and
-/// walk` with walk deleted, the rule of exclusions and the contradiction
-/// through a retired copy fail there; the controls stay green.
+/// RED ON OLD by a behavioural revert: the old fact read only the standing
+/// conditions, so every rule below with a readable rule on an open book
+/// answered `collecting: true` — the dead-only rule, `garden and walk` with
+/// walk deleted, the rule of exclusions and the contradiction through a
+/// retired copy fail there; the controls stay green.
 @Suite("VX-1295 — the wire's collecting fact reads whether the rule can still collect")
 struct MCPCollectingFactTests {
     private static let stamp = "2026-12-01T00:00:00.000Z"

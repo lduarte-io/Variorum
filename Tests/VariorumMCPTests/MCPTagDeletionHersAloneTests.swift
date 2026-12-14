@@ -4,7 +4,7 @@ import Testing
 
 @testable import VariorumMCP
 
-// **NO AI ROAD DELETES A TAG** (VX-1328; R-1186-8 — deleting a tag is the
+// **NO AI ROAD DELETES A TAG** (R-1186-8 — deleting a tag is the
 // author's alone, beside Private, Seal and Own, whose columns
 // `MCPHersAloneSupport` keeps across every library-edit call). Two nets:
 //
@@ -16,9 +16,9 @@ import Testing
 //   sentence a tool's description or input schema says about deleting a tag
 //   says it is the author's.
 //
-// A guard of an absence, green on both sides by design: the mutations the
-// batch record names (a `deleteTag` call written into a door source; a
-// description offering "deletes the tag") turn each net red.
+// A guard of an absence, green on both sides by design: its mutations (a
+// `deleteTag` call written into a door source; a description offering
+// "deletes the tag") turn each net red.
 
 /// The repo root, from this file's own path (Tests/VariorumMCPTests/…).
 private let repoRoot = URL(fileURLWithPath: #filePath)

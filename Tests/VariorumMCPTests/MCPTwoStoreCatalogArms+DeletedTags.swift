@@ -3,8 +3,8 @@ import MCP
 
 @testable import VariorumMCP
 
-// THE CATALOG'S ARMS for a deleted tag's term (VX-1327, VX-1295;
-// notes/plans/vx-1323/design.md D-8) — the two-store rule on its read and on
+// THE CATALOG'S ARMS for a deleted tag's term
+// (notes/plans/vx-1323/design.md D-8) — the two-store rule on its read and on
 // its taking back. Every store holds Studio's deleted `walk` under "Walk book"
 // (`walk or garden`), "Gone book" (`walk` alone) and the gathering "Walk lanes"
 // (laned on walk and garden), so `list_books`' first arms already read each

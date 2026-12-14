@@ -2,20 +2,21 @@
 //  MobileTagDeleteDoorTests.swift
 //  VariorumMobileTests
 //
-//  VX-1326 (R-1186-7 — "the phone's delete does what the Mac's does, through
-//  the shared code, its confirm in shorter words"): Manage Tags' Delete…
+//  VX-1326 (R-1186-7: the phone's delete does what the Mac's does, through
+//  the shared code, its confirm in shorter words): Manage Tags' Delete…
 //  reads the same ask the Mac's doors read (`TagDeletion.ask`), the confirm
 //  draws the shorter words from it (`TagDeletion.shortConsequence`), and
 //  Delete hands the act the same plan. Pinned through `MobileTagsModel`
 //  against a real in-memory store: the ask and its words; the plan shown is
 //  the plan passed (what died after the ask stays); a tag gone since its row
-//  drew presents nothing and says why; a tag nothing names reads as today;
+//  drew presents nothing and says why; a tag nothing names reads the two-arm
+//  sentence alone;
 //  the one "Delete Tag" entry puts all of it back.
 //
 //  RED ON OLD: the model had no ask (`deleteAsk(for:)`, `delete(_:)` over an
 //  ask are new) and its delete passed no plan, so nothing beside the tags was
-//  written; the behavioural revert the batch record names is
-//  `delete(_ ask:)` handing the act `.empty`.
+//  written; the behavioural revert is `delete(_ ask:)` handing the act
+//  `.empty`.
 //
 
 import Foundation
@@ -142,7 +143,8 @@ struct MobileTagDeleteDoorTests {
         }
     }
 
-    /// A tag nothing names: the shorter words are today's sentence exactly.
+    /// A tag nothing names: the shorter words are the two-arm sentence alone,
+    /// exactly.
     @Test func aTagNothingNamesReadsAsToday() async throws {
         try await withEditorWorld { session, db in
             let idle = try session.operations.createTag(name: "idle")

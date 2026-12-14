@@ -10,13 +10,14 @@
 //  through the pane's model against a real in-memory store: the ask is the
 //  plan as read; the plan shown is the plan passed (what died after the ask
 //  stays); an ask that is never confirmed writes nothing; a tag gone since
-//  its row drew presents nothing and says why; a tag nothing names reads and
-//  deletes as today; one ⌥⌘Z puts all of it back; and what the pane says
+//  its row drew presents nothing and says why; a tag nothing names reads the
+//  two-arm sentence and deletes the tag alone; one ⌥⌘Z puts all of it back;
+//  and what the pane says
 //  afterwards is what the act did, from its own answer.
 //
 //  RED ON OLD: the model had no ask (`deleteAsk(for:)`, `delete(_:)` are new)
 //  and its delete passed no plan, so nothing beside the tags was written. The
-//  behavioural reverts the batch record names: `delete(_:)` handing the act
+//  behavioural reverts: `delete(_:)` handing the act
 //  `.empty` (every "goes" expectation fails) and handing it a fresh read
 //  (`theConfirmHandsTheActThePlanItShowed`'s late gathering goes).
 //
@@ -228,8 +229,9 @@ struct TagDeleteDoorTests {
         }
     }
 
-    /// A tag nothing names: the ask's plan is empty, the confirm reads as
-    /// today, and the delete is today's — the tag alone, one "Delete Tag".
+    /// A tag nothing names: the ask's plan is empty, the confirm reads the
+    /// two-arm sentence alone, and the delete is the tag alone, one "Delete
+    /// Tag".
     @Test func aTagNothingNamesReadsAndDeletesAsToday() async throws {
         try await withDoorWorld { session, db in
             let ops = session.operations
@@ -290,7 +292,8 @@ struct TagDeleteDoorTests {
         }
     }
 
-    /// A tag nothing names: the pane says nothing after its delete, as today.
+    /// A tag nothing names: the pane says nothing after its delete, as for
+    /// any delete of a tag alone.
     @Test func aDeleteOfTheTagAloneSaysNothing() async throws {
         try await withDoorWorld { session, _ in
             let idle = try session.operations.createTag(name: "idle")

@@ -5,7 +5,7 @@
 //  VX-1327 on the phone (notes/plans/vx-1323/design.md §8): the phone has no
 //  rule editor and no lanes settings, so it gets the name a deleted tag had
 //  wherever it already lists a rule's tags (the shelf row, Book Details), and
-//  a gathering that can never show a note says why on its page; its existing
+//  a deleted tag's leftover gathering says why on its page; its existing
 //  Delete Gathering door (Book Details, the shelf row) is the way out.
 //  Red on old: the row left a deleted term out, and the page said "No notes
 //  in this book yet." whatever the cause.

@@ -7,7 +7,7 @@
 //  lost its tag names that chapter by the name the tag had, plain
 //  (P-1323-D4); the collect door's refusal over a deleted tag offers no road
 //  back that cannot work ("recreate it" — a tag made again is a new tag).
-//  Confirm pins: each was red on the tree before this batch.
+//  Confirm pins: each is red on old.
 //
 
 import Foundation
@@ -44,7 +44,7 @@ struct LeftoverDoorsTests {
     }
 
     /// R-1186-6: the collect door names the deleted tag and says it was
-    /// deleted; it no longer sends her to recreate it.
+    /// deleted; it never sends her to recreate it.
     @Test func theCollectDoorSaysTheTagWasDeleted() throws {
         try withOperations { ops, _ in
             let walk = try ops.createTag(name: "walk")

@@ -3,12 +3,12 @@
 //  VariorumCoreTests
 //
 //  VX-1327 (notes/plans/vx-1323/design.md §8): what a leftover reads as in
-//  the core — a lane's heading, its bind chapter name and whether it can
-//  never match (`Queries.gatheringLanes`), and a stored rule's standing
-//  (`Queries.ruleStanding`). Each arm of the name read: live, a copy a sync
-//  fold retired, deleted, an id no row names, the dead term. Exact values.
-//  Red on old: before this batch a deleted tag's lane read "(deleted tag)",
-//  and neither read had a "can never match" or a plain chapter name.
+//  the core — a lane's heading, its bind chapter name and whether it is a
+//  deleted tag's leftover (`Queries.gatheringLanes`), and a stored rule's
+//  standing (`Queries.ruleStanding`). Each arm of the name read: live, a copy
+//  a sync fold retired, deleted, an id no row names, the dead term. Exact
+//  values. Red on old: a deleted tag's lane read "(deleted tag)", and neither
+//  read had a "can never match" or a plain chapter name.
 //
 
 import Foundation
