@@ -3992,10 +3992,16 @@ struct BookView: View {
     /// report would otherwise make the opened row born near with the card's
     /// floor, and the arrival's one least move was read against a row that
     /// stood elsewhere in its first frame (two more moves and the air under
-    /// the note — `MintArrivalScrollTests`). Read only at the open row's
-    /// first install (its `@State` keeps the value); O(1) per row.
+    /// the note — `MintArrivalScrollTests`). Only the note a SINGLE opening
+    /// act opened is born by this rule (`singlyOpenedPostID`): "expand all"
+    /// opens every card at once, and born near they would all mount their
+    /// surfaces in one frame — the rows it opens are born far, and the near
+    /// band realizes them by their own reports (P3, `BookOutlineCostTests`).
+    /// Read only at the open row's first install (its `@State` keeps the
+    /// value); O(1) per row.
     private func expandedRowBirth(_ postID: String) -> (near: Bool, floor: CGFloat?) {
-        guard model.pendingArrival != postID, !model.outlineRowPreMounts(postID)
+        guard model.singlyOpenedPostID == postID,
+              model.pendingArrival != postID, !model.outlineRowPreMounts(postID)
         else { return (false, nil) }
         let anchor = BookOutlineRows.Row.noteAnchor(postID)
         guard let top = landingBox.page.tops[anchor], let height = landingBox.page.heights[anchor]

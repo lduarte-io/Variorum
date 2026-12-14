@@ -48,9 +48,10 @@ import VariorumCore
 @MainActor
 struct BookOutlineCostTests {
     /// A book at the observation window's cap: 300 notes, each with the kind
-    /// of opening paragraph a real note has, filed three to a chapter.
+    /// of opening paragraph a real note has (or `paragraphs` of them, in one
+    /// block), filed three to a chapter.
     private func withCappedBook<T>(
-        notes: Int = BookViewModel.entryWindow,
+        notes: Int = BookViewModel.entryWindow, paragraphs: Int = 1,
         _ body: @MainActor (AppSession, AppDatabase, _ readingID: String, _ postIDs: [String]) async throws -> T
     ) async throws -> T {
         let db = try AppDatabase.inMemory()
@@ -75,10 +76,12 @@ struct BookOutlineCostTests {
                 let post = try session.operations.createPost(title: "note \(p)")
                 _ = try session.operations.newBlock(
                     in: post.id,
-                    text: "Prose of note \(p). It was a cold morning of the early spring, and we "
-                        + "sat after breakfast on either side of a cheery fire in the old room at "
-                        + "Baker Street, with a thick fog rolling down between the lines of "
-                        + "dun-coloured houses opposite.")
+                    text: (0..<paragraphs).map { _ in
+                        "Prose of note \(p). It was a cold morning of the early spring, and we "
+                            + "sat after breakfast on either side of a cheery fire in the old room at "
+                            + "Baker Street, with a thick fog rolling down between the lines of "
+                            + "dun-coloured houses opposite."
+                    }.joined(separator: "\n"))
                 try session.operations.addPostToReading(post.id, to: reading.id)
                 postIDs.append(post.id)
             }
@@ -330,6 +333,78 @@ struct BookOutlineCostTests {
             #expect(far.count > rows.count / 2, "non-vacuity: most of the book stands past the band (\(far.count))")
             #expect(drawnPastTheBand.isEmpty,
                     "a first mount draws no row past the near band's release edge: \(drawnPastTheBand.prefix(6))")
+        }
+    }
+
+    /// **"Expand all" mounts only what the near band reaches** (P3) — RED ON
+    /// OLD (the born-near rule for an opening note, A-1232-13, read for every
+    /// row the bulk act opened: each card the near band held was born near,
+    /// so every one of them mounted its read surface in the act's first
+    /// frame). The rule is the single opening act's; the rows "expand all"
+    /// opens are born far, and the near band realizes them by their own
+    /// reports, a few at a time. In a book at the window's cap whose notes are
+    /// many cards tall when open, the act's first turn mounts fewer than half
+    /// as many surfaces as the band held cards a moment before — born near, it
+    /// mounted one per card. The settled count is printed, not asserted: the
+    /// far rows' fill is the near band's own, unchanged by this rule.
+    @Test func expandAllMountsOnlyTheSurfacesTheNearBandReaches() async throws {
+        try await withCappedBook(paragraphs: 12) { session, db, readingID, postIDs in
+            let model = BookViewModel(session: session, readingID: readingID)
+            let structure = BookStructureModel(session: session, readingID: readingID)
+            structure.adopt(.init(
+                reading: try await db.read { [readingID] in try Queries.reading($0, id: readingID) },
+                sections: try await db.read { [readingID] in
+                    try Queries.readingSections($0, readingID: readingID)
+                },
+                deletedSections: [],
+                assignments: try await db.read { [readingID] in
+                    try Queries.sectionAssignments($0, readingID: readingID)
+                }))
+            await model.adopt(try await db.read { [readingID] in
+                try Queries.assembleReading($0, readingID: readingID)
+            })
+            let window = NSWindow(
+                contentRect: NSRect(x: 60, y: 60, width: 1200, height: 760),
+                styleMask: [.titled], backing: .buffered, defer: false)
+            window.isReleasedWhenClosed = false
+            let hosting = NSHostingView(
+                rootView: BookView(
+                    session: session, readingID: readingID, model: model, structure: structure))
+            hosting.frame = NSRect(x: 0, y: 0, width: 1200, height: 760)
+            window.contentView = hosting
+            window.makeKeyAndOrderFront(nil)
+            defer {
+                window.orderOut(nil)
+                window.close()
+            }
+            for _ in 0..<8 { await turn(window, hosting) }
+
+            // The cards the expanded rows' near band holds now (its margin is
+            // `OutlinePostRow.nearMargin`, 2,500 pt): born near, each would
+            // mount its read surface in the act's first frame.
+            let margin: CGFloat = 2500
+            let tops = BookOutlineGeometry.anchorTops, heights = BookOutlineGeometry.rowHeights
+            let cardsInBand = postIDs.filter { postID in
+                let anchor = BookOutlineRows.Row.noteAnchor(postID)
+                guard let top = tops[anchor], let height = heights[anchor] else { return false }
+                let distance = NearBand.distance(top: top, height: height, margin: margin)
+                return NearBand.decide(distance: distance, near: false, margin: margin) == true
+            }.count
+            try #require(cardsInBand >= 20,
+                         "the premise: the band holds many cards before the act (\(cardsInBand))")
+            try #require(model.expandedCount == 0, "the premise: the book reads in cards")
+
+            let before = BookOutlineMaterialization.count
+            model.expandAll()
+            await turn(window, hosting)
+            let firstTurn = BookOutlineMaterialization.count - before
+            for _ in 0..<30 { await turn(window, hosting) }
+            let settled = BookOutlineMaterialization.count - before
+            print("R1-1 EXPAND ALL: cardsInBand=\(cardsInBand) firstTurn=\(firstTurn) settled=\(settled)")
+            #expect(model.expandedCount == postIDs.count, "the act took")
+            #expect(firstTurn * 2 < cardsInBand,
+                    "expand all mounted \(firstTurn) surfaces in its first turn — the band held \(cardsInBand) cards")
+            #expect(settled > 0, "non-vacuity: the near band realizes the rows at the top of the page")
         }
     }
 

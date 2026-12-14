@@ -582,6 +582,15 @@ final class BookViewModel {
         expandedPosts.contains(postID)
     }
 
+    /// **The note the last single opening act opened** (`expand`, `focus`) —
+    /// the one row whose birth may read the page's last report for it
+    /// (`BookView.expandedRowBirth`, A-1232-13). "Expand all" names none: its
+    /// rows are born far and the near band realizes them by their own
+    /// reports, so one act never mounts a surface for every card the band
+    /// held (P3). Not observed: it is read only at an open row's install,
+    /// which the act's own change to `expandedPosts` causes.
+    @ObservationIgnored private(set) var singlyOpenedPostID: String?
+
     /// How many of this book's notes are open — the DEBUG landing story's
     /// "what shape is this column in" number, and the thing a walk has to be
     /// able to state rather than infer from the screen.
@@ -1104,6 +1113,7 @@ final class BookViewModel {
         focusedPostID = postID
         if let postID {
             expandedPosts.insert(postID)
+            singlyOpenedPostID = postID
             ensureOutlineExtents()
         }
     }
@@ -1127,6 +1137,7 @@ final class BookViewModel {
     /// this surface opens needing (#43(a)).
     func expand(_ postID: String) {
         expandedPosts.insert(postID)
+        singlyOpenedPostID = postID
         // An expanded note is the ONLY row whose height needs its note's
         // length, so the lengths read is wanted here and nowhere else — a
         // book read entirely in cards never runs it.
@@ -1138,6 +1149,7 @@ final class BookViewModel {
     /// the per-post coordinator).
     func collapse(_ postID: String) {
         expandedPosts.remove(postID)
+        if singlyOpenedPostID == postID { singlyOpenedPostID = nil }
         if pendingOutlineBlockLanding?.postID == postID { pendingOutlineBlockLanding = nil }
         if pendingArrival == postID { pendingArrival = nil }   // VX-1039
         if focusedPostID == postID {
@@ -1158,6 +1170,7 @@ final class BookViewModel {
     func collapseAll() {
         let wereOpen = Array(expandedPosts)
         expandedPosts.removeAll()
+        singlyOpenedPostID = nil
         pendingOutlineBlockLanding = nil
         pendingArrival = nil   // VX-1039
         focusedPostID = nil
@@ -1174,6 +1187,7 @@ final class BookViewModel {
     /// side; see `expandedPosts`).
     func expandAll() {
         expandedPosts = Set(entries.map(\.postID))
+        singlyOpenedPostID = nil
         ensureOutlineExtents()
     }
 
