@@ -1,6 +1,6 @@
 # VX-1186 — the tag fold: the design
 
-**STATUS: READ AND AMENDED 2026-12-13.** One Opus cold read ran before any `Sync/` line was written (`notes/plans/vx-1186/design-read-opus.md`: no blocker, two majors, thirteen minors, one suspicion); every finding is dispositioned in the run's plan, section 8, and this file is corrected in place to match. Not canon. The author's rulings are `notes/plans/vx-1186/design-sitting.md` (R-1186-1…12) and, from the earlier sitting, R-1151-3 and R-1151-8; nothing here re-asks them. This file is how they are built. Every decision marked **D-n** is the architect's, PROVISIONAL until she has seen it, with its alternative beside it. The run's plan and record is `notes/plans/vx-1186-execution-plan.md`.
+**STATUS: BUILT 2026-12-13; corrected in place where the build taught better.** The heal (§8) was built and then DROPPED WHOLE under her amendment — its four tests cannot refuse an unworn tag deleted offline whose same-named twin reached the server first (VX-1325 carries the residual; one revert restores the build). The pre-pass is a belt with no standing road (`Operations+FoldedWearings.swift` files revivals under the survivor at the write). One Opus cold read ran before any `Sync/` line was written (`notes/plans/vx-1186/design-read-opus.md`: no blocker, two majors, thirteen minors, one suspicion); every finding is dispositioned in the run's plan, section 8, and this file is corrected in place to match. Not canon. The author's rulings are `notes/plans/vx-1186/design-sitting.md` (R-1186-1…12) and, from the earlier sitting, R-1151-3 and R-1151-8; nothing here re-asks them. This file is how they are built. Every decision marked **D-n** is the architect's, PROVISIONAL until she has seen it, with its alternative beside it. The run's plan and record is `notes/plans/vx-1186-execution-plan.md`.
 
 Read with: `notes/SyncSpec.md` (whole), `notes/plans/vx-1151/memo-tag-fold.md`, and in `notes/plans/vx-1151-execution-plan.md` the BATCH 1 brief, "THE DESIGN AS SETTLED" and session 3a's record (the four loss roads R1–R4, each traced from a seed of `TagPathFoldSoakTests`).
 
@@ -79,7 +79,7 @@ No settle write touches a tag's `updated_at` (a re-parent, a carried colour, a s
 **The settle's occasions** (all ∝ the batch or the outbox, never the corpus):
 - every `tag` row a batch lands or merges (a retired row: settle it; a live row: settle every member pointing at it, transitively, by `idx_tag_folded_into`; a deleted row: settle it and its members), in the pull's apply AND in a push chunk's reject-merge pass;
 - every application or sub-tag a batch lands under a dead tag (W2);
-- **the push's pre-pass**: before a drain iteration builds its batch, any live application or live sub-tag in the outbox that is filed under a retired tag is settled. This is the one occasion for rows a LOCAL act revived under a tag a fold retired meanwhile (a note or block put back, a restore, an undone untag): they settle at the device's next round, and until then the note reads as not wearing that tag — a recorded window.
+- **the push's pre-pass**: before a drain iteration builds its batch, any live application or live sub-tag in the outbox that is filed under a retired tag is settled — a belt: the local revival roads file under the survivor in their own write (`Operations+FoldedWearings.swift`), so the pre-pass meets only a row that reached the outbox some other way.
 
 **Where it runs:** FIRST among the post-batch repairs, before the Journal keeper, the wing mend, the sample-library dedupe and the furniture fold — the mend re-points only applications of live tags, and the dedupe counts an application under a dead tag as her engagement, so both must see settled rows.
 
@@ -150,7 +150,7 @@ Migration **`v1_41_heal_past_tag_folds`**, its own commit. A DELETED tag T (no p
 
 1. a LIVE tag S stands at T's `(wing_id, path)`;
 2. S's `created_at` is earlier than T's `deleted_at` (the sitting's telling-apart);
-3. the server has accepted both, and S's recorded `server_seq` is BELOW T's — S stood on the server, unchanged since, before T's death reached it. This is the clock-free half: a tag re-made after a delete, on any device and under any clock, reaches the server after the delete did; so does a sample tag restored through Help; so does a same-named tag made offline elsewhere and pushed later;
+3. the server has accepted both, and S's recorded `server_seq` is BELOW T's — S stood on the server before T's death reached it. *(Corrected by the build: this is NOT clock-free in the one direction that matters — a delete made OFFLINE can reach the server AFTER a twin that was pushed first, so an unworn deleted tag passes tests 1–3 and test 4 is vacuous for it. The case that dropped the unit; VX-1325.)*;
 4. no application of T that died on T's own `deleted_at` lacks a live application of S on the same note or block. Her delete cascades every wearing onto that stamp; a fold re-points them and tombstones only the ones whose target already wore the keeper.
 
 `updated_at` is untouched, so two devices write the same bytes; colour rule 1 runs for the pair. The write is an ordinary local write and is enqueued by the outbox trigger. Rules, lanes and lists that named T then read as S through §7.
@@ -183,7 +183,7 @@ Every row ends its batch FIXED with a named pin, or SAFE with its mechanism in t
 | E28 | The seeded-furniture fold, the sample-library dedupe, the wing mend's tag adoption, the Journal keeper | each unchanged: named pins stay green unmodified |
 | E29 | `tag` and the purge | never a root, never in a family (pinned) |
 | E30 | A book or gathering whose rule, lane, tagging list and group-by each name a retired copy is moved to another wing | it shows the same notes after the move; every id was adopted by its root's path |
-| E31 | A note put back, or an untag undone, under a tag a fold retired meanwhile | settled at the device's next push; the note wears the survivor on both devices |
+| E31 | A note put back, or an untag undone, under a tag a fold retired meanwhile | filed under the survivor at the write itself (`Operations+FoldedWearings.swift`); the pre-pass stands as a belt behind it |
 | E32 | B1's test: her Undo of a delete, then a pull that replays the delete beside a newer same-path tag | the ordinary fold by K runs; nothing provisional is pushed |
 | E33 | The heal's four tests, one pin each for a pair that must NOT heal: delete then re-make on one device; re-make on a device whose clock lags; a sample tag restored with its old fixed stamp; a same-named tag made offline elsewhere and pushed after the delete; a delete that took wearings | none is healed; the plain fresh-install fold is |
 
