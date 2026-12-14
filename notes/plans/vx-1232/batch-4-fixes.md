@@ -107,6 +107,8 @@
 
 Reverse ONLY the product files (`App/Variorum/Variorum/**`) of: the compile-fix commits that touch reversed code (named at P2-3) · `3c1fdc20c` (part 2's fix) · `d9909fc5a` · `4afd2dc48` · `b2052653f` · `28fab62e9` · `688dbd2c1` · `e94b93de0`. KEPT: part A `a222560ed`, fix 7's part A `3024355e8` (the token, its plist declaration), part 2's part A `130640de2`, every test file, every record.
 
+**Rehearsed (18:33, files only — no build):** a throwaway worktree detached at `266d81370`, the seven reversed newest first with `git show <c> -- App/Variorum/Variorum | git apply -R` — every one applied clean; against part A (`a222560ed`) the product then differs in exactly `BookDragToken.swift` (new), `VariorumInfo.plist` (the declaration) and part 2's part A (`BookDropLine.swift` +6, `BookPanelModel.swift` +8 −1) — the intended old tree. The throwaway removed; it is re-made at LIFT after the compile fixes.
+
 ## PART 2 — WINDOW PLAN (DRAFT until both trees are built; every leg `test-without-building` on prebuilt trees; nothing built and no source edited inside the window)
 
 **1. The products (headless, no stage) — PENDING LIFT:**
