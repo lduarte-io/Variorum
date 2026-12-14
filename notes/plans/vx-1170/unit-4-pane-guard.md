@@ -28,6 +28,8 @@
 6. **Minutes, honestly:** six legs ≈ 4 (each one host launch and a ~5-s staging), checks and polling ≈ 3 → **about 7 minutes; ask 10. QUIET throughout.** Nothing takes the screen (the probe's two windows appear unfocused in the inactive host).
 7. **At the end:** zero instances by path; `git status --porcelain` empty; the new `.ips` count; Problem Reporter; `Tools/stage release --who vx-1170`; one result line per leg in the traps' form. After the window (no stage): the event streams read into the trace (T3).
 
+**The coordinator's queue note (relayed after READY):** the window goes at about 21:55, after the fold's five short red legs; until the GO I start NO build, compile or test (reading and record edits only). After the window the machine is QUIET until about midnight for other efforts' long windows, so a build the ruling's road needs tonight is ARRANGED AT MY RELEASE: the window's result block names its minutes. Planned for that short gap, by road (each an incremental build of one product folder, about 5–7 minutes each under load, one at a time): (i) the reframed guard — the fix product rebuilt with the change (`vx1170-u4-fix`, the probe kept for the natural-cycle and straddle re-reads) and a clean fix product (`vx1170-u4-fixclean`) for the verification legs, the revert product being PRE as it stands; (ii) the withdrawal — the guard reverted in a forward commit makes the tree PRE's app code again, so `vx1170-u4-fixclean` is rebuilt clean on it (no probe) and PRE serves as the probe-carrying product. Either way ≈ 2 incremental builds, ≈ 12–15 minutes, asked for at the release.
+
 ### LIVE STATUS (third session)
 
 | # | Piece | State |
