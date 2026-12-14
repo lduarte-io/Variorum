@@ -25,74 +25,30 @@ import Testing
 import VariorumCore
 @testable import Variorum
 
+/// The Welcome arrangement's world — one definition, in `SeededStoreTemplate.swift`.
 @MainActor
 private func withWelcomeWorld<T>(
     _ body: @MainActor (AppSession, AppDatabase) async throws -> T
 ) async throws -> T {
-    let db = try AppDatabase.inMemory()
-    let start = Date(timeIntervalSince1970: 1_782_950_400)
-    let tick = LockIsolated(0)
-    return try await withDependencies {
-        $0.database = db
-        $0.uuid = .incrementing
-        $0.date = DateGenerator {
-            let seconds = tick.withValue { value -> Int in
-                defer { value += 1 }
-                return value
-            }
-            return start.addingTimeInterval(Double(seconds))
-        }
-        $0.withRandomNumberGenerator = WithRandomNumberGenerator(SeededGenerator(seed: 1886))
-    } operation: { @MainActor in
-        let session = AppSession(database: db)
-        // The seeded-book marks are INJECTED — a headless run never reads or
-        // writes the test host's defaults (the test host IS the dev app).
-        session.seededBookMarkIsSet = { _ in false }
-        session.markSeededBook = { _ in }
-        return try await body(session, db)
-    }
+    try await SeededStoreTemplate.withWelcomeWorld(body)
 }
 
+/// Recipe W: the Welcome world with the installed base's books already seeded, from the
+/// seeded-store template; `birth` is the launch book's outcome.
 @MainActor
-private func poll(_ condition: @MainActor () -> Bool, turns: Int = 600) async {
-    for _ in 0..<turns {
-        if condition() { return }
-        await Task.yield()
-        try? await Task.sleep(for: .milliseconds(5))
-    }
+private func withWelcomeLibraryWorld<T>(
+    _ body: @MainActor (AppSession, AppDatabase, _ birth: SampleLibrarySeeder.Outcome) async throws -> T
+) async throws -> T {
+    try await SeededStoreTemplate.withWelcomeLibraryWorld(body)
 }
 
-/// A launch's seeds, marks injected; returns the LAUNCH BOOK's outcome —
-/// what the launch occasion decides by (VX-633: the Prince's; Sherlock's
-/// before it). The DEFAULT is every book of `Book.all` — the INSTALLED
-/// BASE's shape (stores born before 17y/13s carry Jekyll and *Encryption
-/// Explained*), which most of this suite's existing-store pins exercise;
-/// the fresh-birth pin passes `Book.launchSet`, the real launch's list
-/// (13s-b U1b — `LaunchFurnitureTests` drives the production composition).
-/// **JUSTIFIED EDIT (VX-633 U2b — R-633-16, "FRESH STORES ONLY"):** the
-/// default seeds the LAUNCH SET FIRST, then the rest of `Book.all` in its
-/// order. The Prince seeds on a fresh store's launch road only, so in
-/// `Book.all`'s own order (the Prince last) it would now — correctly —
-/// decline the store Sherlock had just filled (`.existingStore`), and the
-/// pins below that read every classic book and arrange at a birth would
-/// lose their subject. The world they want is a store born fresh with the
-/// Prince that also holds the installed base's books (each restorable).
+/// A launch's seeds over `books`, run for real (`SeededStoreTemplate.launchSeeds`).
 @MainActor
 @discardableResult
 private func launchSeeds(
-    _ session: AppSession,
-    books: [SampleLibrarySeeder.Book] = SampleLibrarySeeder.Book.launchSet
-        + SampleLibrarySeeder.Book.all.filter { !SampleLibrarySeeder.Book.launchSet.contains($0) }
+    _ session: AppSession, books: [SampleLibrarySeeder.Book]
 ) async -> SampleLibrarySeeder.Outcome {
-    var birth: SampleLibrarySeeder.Outcome = .alreadySeeded
-    for book in books {
-        let outcome = await SampleLibrarySeeder.seedIfNeeded(
-            session: session, book: book, loadMark: { false }, saveMark: { _ in })
-        if book == SampleLibrarySeeder.Book.launchBook { birth = outcome }
-    }
-    _ = await StarredGatheringSeeder.seedIfNeeded(
-        session: session, loadMark: { false }, saveMark: { _ in })
-    return birth
+    await SeededStoreTemplate.launchSeeds(session, books: books)
 }
 
 /// A defaults-free launch mark.
@@ -230,8 +186,7 @@ struct SampleLibraryWelcomeTests {
     /// arrangement minted one. Driven over the installed base's shape
     /// (both classic books present — `Book.all`).
     @Test func theArrangementTagsTheClassicsAndMintsNoGathering() async throws {
-        try await withWelcomeWorld { session, db in
-            let birth = await launchSeeds(session)
+        try await withWelcomeLibraryWorld { session, db, birth in
             let mark = WelcomeMark()
             await SampleLibraryWelcome.arrangeAtLaunch(
                 session: session, launchSeed: birth, guideName: nil,
@@ -284,8 +239,7 @@ struct SampleLibraryWelcomeTests {
     /// reads PRISTINE (both judged books); and the err-toward-EDITED letter
     /// still stands for any path the facts do NOT declare (the control).
     @Test func theClassicsSeedReadsPristineAndAForeignTagStillEdits() async throws {
-        try await withWelcomeWorld { session, db in
-            let birth = await launchSeeds(session)
+        try await withWelcomeLibraryWorld { session, db, birth in
             let mark = WelcomeMark()
             await SampleLibraryWelcome.arrangeAtLaunch(
                 session: session, launchSeed: birth, guideName: nil,
@@ -329,8 +283,7 @@ struct SampleLibraryWelcomeTests {
     /// library marks the decision and writes NOTHING — no Welcome, no owned
     /// flag, no gathering, no quicknote.
     @Test func anExistingStoresLaunchIsNeverRetrofitted() async throws {
-        try await withWelcomeWorld { session, db in
-            _ = await launchSeeds(session)          // an older build's launch
+        try await withWelcomeLibraryWorld { session, db, _ in  // an older build's launch
             let again = await SampleLibrarySeeder.seedIfNeeded(
                 session: session, book: .sherlock, loadMark: { true }, saveMark: { _ in })
             #expect(again == .alreadySeeded)
@@ -403,8 +356,7 @@ struct SampleLibraryWelcomeTests {
     /// Sample Library arranges: the SAME shelf, Jekyll stays filed, the rest
     /// land on "Front Door", Sherlock owned — and the receipt names her shelf.
     @Test func theRestoreDoorArrangesAnExistingStoreAdoptingHerWelcome() async throws {
-        try await withWelcomeWorld { session, db in
-            _ = await launchSeeds(session)          // an existing store: no arrangement
+        try await withWelcomeLibraryWorld { session, db, _ in  // an existing store: no arrangement
             let hers = try session.operations.ensureWelcomeShelf()
             try session.operations.renameShelf(hers.shelf.id, to: "Front Door")
             let essays = try session.operations.createShelf(name: "Essays")
@@ -446,8 +398,7 @@ struct SampleLibraryWelcomeTests {
     /// owning Sherlock would copy it, so the arrangement leaves Sherlock
     /// plain — and mints no note.
     @Test func aSharedSherlockStoryLeavesSherlockPlainAndForksNothing() async throws {
-        try await withWelcomeWorld { session, db in
-            _ = await launchSeeds(session)
+        try await withWelcomeLibraryWorld { session, db, _ in
             let favorites = try session.operations.createReading(name: "favorites", kind: .book)
             let story = try await db.read { db in
                 let id = try #require(try Queries.readings(db).first { $0.name == sherlockName }?.id)
@@ -477,8 +428,7 @@ struct SampleLibraryWelcomeTests {
     /// the original; nothing is severed. RED ON OLD: the restore THREW partway
     /// and spoke an impossible "try again".
     @Test func aClaimedElsewhereStoryComesBackIntoAnOwnedBookAsACopy() async throws {
-        try await withWelcomeWorld { session, db in
-            _ = await launchSeeds(session)
+        try await withWelcomeLibraryWorld { session, db, _ in
             let ops = session.operations
             let sherlockID = try #require(try await facts(db).readingByName[sherlockName]?.id)
             _ = try ops.setReadingOwned(sherlockID, owned: true)
@@ -531,8 +481,7 @@ struct SampleLibraryWelcomeTests {
     /// released story she put into her own OWNED book (`noteOwnedElsewhere` —
     /// copy only). The same answer: a copy comes back. RED ON OLD: it threw.
     @Test func aStoryOwnedElsewhereComesBackIntoAPlainBookAsACopy() async throws {
-        try await withWelcomeWorld { session, db in
-            _ = await launchSeeds(session)
+        try await withWelcomeLibraryWorld { session, db, _ in
             let ops = session.operations
             let jekyllID = try #require(try await facts(db).readingByName[jekyllName]?.id)
             let (story, title) = try await db.read { db -> (String, String) in
@@ -563,8 +512,7 @@ struct SampleLibraryWelcomeTests {
 
     /// Idempotent: a second arrangement writes nothing and says so.
     @Test func aSecondArrangementWritesNothing() async throws {
-        try await withWelcomeWorld { session, db in
-            _ = await launchSeeds(session)
+        try await withWelcomeLibraryWorld { session, db, _ in
             let first = try await SampleLibraryWelcome.arrange(session: session, guideName: nil)
             #expect(first.didAnything)
             let outboxBefore = try await db.read { db in
@@ -623,8 +571,7 @@ struct SampleLibraryWelcomeTests {
     /// so the door has no sentence to make true and mints NO book beside
     /// the guide.
     @Test func restoreTutorialPutsTheGuideOnWelcome() async throws {
-        try await withWelcomeWorld { session, db in
-            _ = await launchSeeds(session)          // an existing store
+        try await withWelcomeLibraryWorld { session, db, _ in  // an existing store
             _ = try await TutorialSeeder.restore(session: session)
             let shell = ShellRouter()
             let actions = ShellActions(session: session, shell: shell)
@@ -654,8 +601,7 @@ struct SampleLibraryWelcomeTests {
     /// the owned mark; a second press ADOPTS and refuses. RED ON OLD: no
     /// such door existed (the arrangement minted silently at birth).
     @Test func theClassicsDoorMintsTheGatheringOnWelcomeAndAdoptsOnASecondPress() async throws {
-        try await withWelcomeWorld { session, db in
-            _ = await launchSeeds(session)          // both classic books present
+        try await withWelcomeLibraryWorld { session, db, _ in  // both classic books present
             let shell = ShellRouter()
             let actions = ShellActions(session: session, shell: shell)
             actions.restoreClassicsGathering()
@@ -732,8 +678,7 @@ struct SampleLibraryWelcomeTests {
     /// arranged RECEIPT (18i J33 + 13i-d U7's ruled voice), never a
     /// "did nothing" refusal over real writes.
     @Test func theClassicsDoorSpeaksAReceiptWhenItsArrangementWrote() async throws {
-        try await withWelcomeWorld { session, db in
-            _ = await launchSeeds(session)          // an existing store: never arranged
+        try await withWelcomeLibraryWorld { session, db, _ in  // an existing store: never arranged
             // The old seed's shape: the gathering already exists, UNSHELVED.
             let existing = try await session.runner.run { _ -> String in
                 let ops = Operations(undoStack: nil)
@@ -777,8 +722,7 @@ struct SampleLibraryWelcomeTests {
     /// two stories gone speaks "2 stories came back", never "storys" (the
     /// walkers' receipt at VX-562's walks 3/trace/confirm: "12 storys").
     @Test func restoringSherlockSaysStoriesCameBack() async throws {
-        try await withWelcomeWorld { session, db in
-            _ = await launchSeeds(session)
+        try await withWelcomeLibraryWorld { session, db, _ in
             let ops = session.operations
             let sherlockID = try #require(try await facts(db).readingByName[sherlockName]?.id)
             let stories = try await db.read { db in

@@ -1,6 +1,6 @@
 # VX-1324 UNIT 4 — the seeded-store template (VX-1266; VX-1261's lever L3)
 
-**NOT DONE (first line, kept current):** piece 1 (the per-test table, re-derived on this tree) and the template's PROPOSED shape are written; NOTHING of the template is built, no test file is edited, and no build or test has run in this session. The session has RETURNED with the proposal and waits for the architect's ruling before piece 2 (the brief: the implementer proposes, the architect rules). The seconds below are a prediction from a kept log, not a measurement of the template.
+**NOT DONE (first line, kept current):** the shape is RULED (A-1324-23) and being built: the template, its two recipes, the five suites' forwards, the pin and the source scan are WRITTEN but not yet compiled (WIP); the probe, the product set, the window plan and the window are owed. No hosted test has run. The predicted saving is not measured.
 
 The brief is `notes/plans/vx-1324-test-harness-part-three.md`, "UNIT 4 BRIEF — the seeded-store template … as adapted for this run", which binds `notes/plans/vx-1261-faster-test-runs.md`, "UNIT 3 BRIEF, SECOND SESSION — a seeded-store template", with this run's changes on top. This run's BINDING PRINCIPLES (S-1…S-6, VX-1260's H-1…H-5), its rulings (A-1324-1…22), its review focus 9 and its ENVIRONMENT TRAPS bind. Evidence classes on every claim: **MEASURED** (a named run or log) · **TRACED** (code read by me) · **READING** (not yet shown) · **PENDING** (a window owes it).
 
@@ -15,9 +15,9 @@ The brief is `notes/plans/vx-1324-test-harness-part-three.md`, "UNIT 4 BRIEF —
 | 0 | Required reading: CLAUDE.md and its loaded canon (AppSpec §6–§7 among it); the run's plan whole; VX-1261's plan whole (its L3 brief, rulings, findings); `notes/SessionResiliencyProtocol.md`; VX-1261 unit 1's record (PIECE 2's seeding rows, PIECE 4's L3 row); the fold's record (`notes/plans/vx-1186-execution-plan.md`: FOR A LATER READER; batch 3's unit A, the seed stamp); the seeders READ ONLY (`SampleLibrarySeeder.swift` from the reserved identities through `place`, `LaunchFurniture.swift`, `SeededBookRestore`'s outline, `StarredGatheringSeeder`'s write, `AppSession.init`, `OperationsRunner`); how a test store opens (`AppDatabase.swift` through Backup); GRDB's backup road as vendored (`v7.11.1+sqlcipher.1`: `Database.backup(to:pagesPerStep:progress:)`, `DatabaseReader.backup(to:)`); swift-dependencies 1.14.1's `UUIDGenerator`, `DateGenerator`, `WithRandomNumberGenerator` and `Dependency.wrappedValue`; every seeding suite's world, and every test the proposal would serve, read whole | DONE |
 | F | The fence (A-1324-4), before any edit | DONE — below; nothing edited yet |
 | 1 | Which tests may take a copy, one by one — re-derived on this tree | DONE (this commit) — 89 seeding test functions, 356.9 s of the kept gate run; 19 functions (20 seeds) may take a copy, in two recipes |
-| P | THE PROPOSAL — the template's shape — then RETURN | DONE (this commit) — **WAITING FOR THE ARCHITECT'S RULING** |
-| 2 | The template (after the ruling) | NOT-STARTED |
-| 3 | The equivalence pin (after the ruling) | NOT-STARTED |
+| P | THE PROPOSAL — the template's shape — then RETURN | DONE (`8bf19ff2f`) — RULED, A-1324-23 (accepted with four conditions) |
+| 2 | The template and its two recipes; the five suites' forwards | IN-PROGRESS — written (`SeededStoreTemplate.swift`; the forwards in `SampleLibraryWelcomeTests`, `ReadNoteHeightsTests`, `ReadNoteLandingTests`, `ReadingFlowEstimateTests`, `ModesSherlockMeasureTests`), NOT YET COMPILED |
+| 3 | The equivalence pin, its power checks, the template's refusals, the seeder-pin scan | IN-PROGRESS — written (`SeededStoreTemplateTests.swift`), NOT YET COMPILED |
 | 4 | Measured: each changed suite alone, three launches a side, before and after | NOT-STARTED |
 | W | The products, the WINDOW PLAN, READY; the window | NOT-STARTED |
 
