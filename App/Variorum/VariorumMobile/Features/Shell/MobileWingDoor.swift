@@ -14,7 +14,8 @@
 //  A FACE over the shared brains, never a second rule (MobileSoul §3):
 //  · `WingsModel` (VM-63 moved it to `Shared/`) — the wings read (held by the
 //    shell for the roots' titles; read again when the list opens), the
-//    switcher's rows (Home first), the deliberate road `goTo(_:saying:)` (switch
+//    switcher's rows (in her order — `WingOrder`, Home first until she places
+//    it), the deliberate road `goTo(_:saying:)` (switch
 //    when another, then LAND — the current wing included, VX-833), and the
 //    revalidation that returns the phone Home when its wing dies;
 //  · `WingSwitcherBrain` — the switcher's order, the current row, and what a
@@ -217,8 +218,8 @@ enum MobileWingDoorMetrics {
 
 // MARK: - The list
 
-/// **The plain list** — the wings in the switcher's order, Home first, the
-/// current one marked; each row a real button. The phone's sheet idiom (the
+/// **The plain list** — the wings in her order (`WingOrder` — Home first until
+/// she places it), the current one marked; each row a real button. The phone's sheet idiom (the
 /// shared sheet header with Done, the rows below, `MobileMembershipSheet`'s
 /// shape) on the phone layer. Its header is the Mac's own (`WingWords.switcherHeader` —
 /// the Mac's ▾ list says it). Nothing else is on it: no sizes, no ⋯, no

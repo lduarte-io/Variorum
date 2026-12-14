@@ -229,13 +229,15 @@ struct StarContextTests {
     @Test func theStarTermStaysInsideTheGatheringsWingAndOutOfTheArchive() throws {
         try withOperations { ops, db in
             let w = try world(ops) { _ in .star }
-            // A starred note moved to another wing by a direct row write (no
-            // door crosses wings yet) leaves a Home gathering's assembly;
+            // A starred note moved to another LIVE wing by a direct row write
+            // leaves a Home gathering's assembly (a wing id naming no live
+            // wing would read as Home's — the dangling-wing rule, VX-1086);
             // an archived starred note is out of view (the ambient rule).
+            let other = try ops.createWing(name: "Other")
             try db.write { db in
                 try db.execute(
-                    sql: "UPDATE container SET wing_id = 'other-wing' WHERE id = ?",
-                    arguments: [w.starredTagged.id])
+                    sql: "UPDATE container SET wing_id = ? WHERE id = ?",
+                    arguments: [other.id, w.starredTagged.id])
             }
             try ops.archiveContainer(w.starredOnly.id)
             let shown = try db.read {

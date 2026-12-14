@@ -201,7 +201,8 @@ extension Operations {
 
     /// Put a book (or a gathering — every shelf citizen) on a shelf, or take
     /// it off (`nil` = unshelved). The shelf must be live and in the book's
-    /// own wing. The book arrives NEVER-PLACED in its new shelf's "my order"
+    /// own wing as surfaces read wings (a dangling wing pointer is Home's —
+    /// the record `notes/plans/vx-1086/batch-1-record.md`). The book arrives NEVER-PLACED in its new shelf's "my order"
     /// (its old key belonged to the old shelf's sequence) — so it appends at
     /// the end there (§24). A no-op writes nothing.
     public func setReadingShelf(_ readingID: String, shelf shelfID: String?) throws {
@@ -218,7 +219,7 @@ extension Operations {
         let reading = try liveReading(db, readingID)
         if let shelfID {
             let shelf = try liveShelf(db, shelfID)
-            guard shelf.wingId == reading.wingId else {
+            guard try sameEffectiveWing(db, shelf.wingId, reading.wingId) else {
                 throw OperationError.shelfNotFound(id: shelfID)
             }
         }
@@ -278,18 +279,22 @@ extension Operations {
     }
 
     /// The live books that RESOLVE to the same shelf as `reading` in its
-    /// wing — the one scope a hand placement orders within (the unshelved
-    /// run is a scope too: every book whose pointer is nil or dangling).
+    /// wing as surfaces read wings (a dangling wing pointer is Home's, so
+    /// such a book orders among Home's) — the one scope a hand placement
+    /// orders within (the unshelved run is a scope too: every book whose
+    /// pointer is nil or dangling).
     private func shelfMates(_ db: Database, of reading: Reading) throws -> [Reading] {
+        let wing = try Queries.wingIsLive(db, id: reading.wingId) ? reading.wingId : ""
         let liveShelves = Set(try String.fetchAll(
             db,
             sql: "SELECT id FROM shelf WHERE wing_id = ? AND deleted_at IS NULL",
-            arguments: [reading.wingId]))
+            arguments: [wing]))
         let home = BookcaseOrdering.resolvedShelf(of: reading, liveShelfIDs: liveShelves)
+        let mates = Queries.wingScope(column: "wing_id", wingID: wing)
         return try Reading.fetchAll(
             db,
-            sql: "SELECT * FROM reading WHERE wing_id = ? AND deleted_at IS NULL",
-            arguments: [reading.wingId]
+            sql: "SELECT * FROM reading WHERE \(mates.sql) AND deleted_at IS NULL",
+            arguments: StatementArguments(mates.arguments)
         ).filter {
             BookcaseOrdering.resolvedShelf(of: $0, liveShelfIDs: liveShelves) == home
         }

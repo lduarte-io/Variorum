@@ -48,7 +48,8 @@ extension Queries {
         }
     }
 
-    /// The landmarks in ONE wing (the Bookcase she is looking at). A name is
+    /// The landmarks in ONE wing (the Bookcase she is looking at; a dangling
+    /// wing pointer is Home's, `wingScope`). A name is
     /// matched EXACTLY — the seeds' own discovery rule (a renamed book is hers
     /// from then on) — and the oldest live, unarchived BOOK of that name wins
     /// (the seeds' keepers converge on one anyway).
@@ -56,15 +57,16 @@ extension Queries {
         _ db: Database, seededBookName: String, firstStoryTitle: String,
         fieldGuideName: String, wingID: String, readmeTitle: String? = nil
     ) throws -> TourLandmarks {
+        let wing = wingScope(column: "wing_id", wingID: wingID)
         func book(named name: String) throws -> String? {
             try String.fetchOne(
                 db, sql: """
                     SELECT id FROM reading
-                    WHERE name = ? AND kind = 'book' AND wing_id = ?
+                    WHERE name = ? AND kind = 'book' AND \(wing.sql)
                       AND deleted_at IS NULL AND archived_at IS NULL
                     ORDER BY created_at, id LIMIT 1
                     """,
-                arguments: [name, wingID])
+                arguments: StatementArguments([name] + wing.arguments))
         }
         let seeded = try book(named: seededBookName)
         let named = try seeded.flatMap { bookID in
@@ -101,10 +103,10 @@ extension Queries {
                 db, sql: """
                     SELECT EXISTS(
                         SELECT 1 FROM container
-                        WHERE kind = 'post' AND title = ? AND wing_id = ?
+                        WHERE kind = 'post' AND title = ? AND \(wing.sql)
                           AND deleted_at IS NULL AND archived_at IS NULL)
                     """,
-                arguments: [title, wingID]) ?? false
+                arguments: StatementArguments([title] + wing.arguments)) ?? false
         } ?? false
         return TourLandmarks(
             seededBookID: seeded, firstStoryID: firstStory,

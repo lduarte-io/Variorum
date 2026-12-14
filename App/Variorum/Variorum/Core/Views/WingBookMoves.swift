@@ -8,7 +8,8 @@
 //  hold the one the composition root owns):
 //
 //  · **Move to Wing ▸** on a Bookcase book row (books AND gatherings): the
-//    other wings, Home first; never drawn on the daily Journal (item 7) nor
+//    other wings, in her order (`WingOrder` — Home first until she places
+//    it); never drawn on the daily Journal (item 7) nor
 //    while one library stands alone (P-2). The ask reads the act's own
 //    preview: a member's stay-behind membership in a FINISHED or SEALED book
 //    refuses AT THE DOOR naming it (item 3(a)'s clause — P-2's fire-and-do);

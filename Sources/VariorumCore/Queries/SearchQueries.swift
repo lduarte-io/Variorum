@@ -77,13 +77,20 @@ public struct SearchChapterHit: Equatable, Sendable, Identifiable {
     /// Its book is archived (a chapter carries no archived fact of its own —
     /// the index's own reading, `d.kind = 'chapter' AND r.archived_at`).
     public let isArchived: Bool
+    /// Its book's wing as surfaces read it — set only for the All Wings
+    /// Library's Books section (`searchChapterHits(…saysWing:)`); nil else.
+    public let wingID: String?
 
-    public init(sectionID: String, name: String, readingID: String, readingName: String, isArchived: Bool) {
+    public init(
+        sectionID: String, name: String, readingID: String, readingName: String, isArchived: Bool,
+        wingID: String? = nil
+    ) {
         self.sectionID = sectionID
         self.name = name
         self.readingID = readingID
         self.readingName = readingName
         self.isArchived = isArchived
+        self.wingID = wingID
     }
 }
 
@@ -341,7 +348,8 @@ extension Queries {
         }
         ordered += built.filter { !wornIDs.contains($0.homeID) }
 
-        let groups = try assembleGroups(db, ordered, worn: Set(wornIDs), calendar: calendar)
+        let groups = try assembleGroups(
+            db, ordered, worn: Set(wornIDs), saysWing: scope.wings.isAllWings, calendar: calendar)
         return SearchGroupPage(groups: groups, next: next)
     }
 
@@ -385,10 +393,13 @@ extension Queries {
     /// The page's groups with their heads — the homes read once for the
     /// page (∝ the page). A home gone since drops its group; a worn note's
     /// group says its name matched.
+    /// `saysWing` (the All Wings Library's span): each note head says its wing.
     private static func assembleGroups(
-        _ db: Database, _ ordered: [FoldedGroup], worn: Set<String>, calendar: Calendar
+        _ db: Database, _ ordered: [FoldedGroup], worn: Set<String>, saysWing: Bool = false,
+        calendar: Calendar
     ) throws -> [SearchGroup] {
-        let homes = try searchGroupHomes(db, ids: ordered.map(\.homeID), calendar: calendar)
+        let homes = try searchGroupHomes(
+            db, ids: ordered.map(\.homeID), saysWing: saysWing, calendar: calendar)
         return ordered.compactMap { group -> SearchGroup? in
             guard let home = homes[group.homeID] else { return nil }
             return SearchGroup(
@@ -477,23 +488,25 @@ extension Queries {
             }
         }
 
-        let groups = try assembleGroups(db, ordered, worn: Set(wornIDs), calendar: calendar)
+        let groups = try assembleGroups(
+            db, ordered, worn: Set(wornIDs), saysWing: scope.wings.isAllWings, calendar: calendar)
         return SearchGroupPage(groups: groups, next: next)
     }
 
     /// The homes a group page names — note heads as the catalog's hit.
     private static func searchGroupHomes(
-        _ db: Database, ids: [String], calendar: Calendar
+        _ db: Database, ids: [String], saysWing: Bool = false, calendar: Calendar
     ) throws -> [String: (isPool: Bool, title: String, note: CatalogHit?, isArchived: Bool)] {
         guard !ids.isEmpty else { return [:] }
         let json = String(decoding: try JSONEncoder().encode(ids), as: UTF8.self)
         var homes: [String: (isPool: Bool, title: String, note: CatalogHit?, isArchived: Bool)] = [:]
+        let wingColumn = saysWing ? ",\n                       \(effectiveWingSQL("c.wing_id")) AS wing" : ""
         for row in try Row.fetchAll(
             db,
             sql: """
                 SELECT c.id, c.kind, c.title, c.entry_date, c.created_at, c.profile,
                        COALESCE(c.last_touched_at, c.created_at) AS touched_at,
-                       (c.archived_at IS NOT NULL) AS archived
+                       (c.archived_at IS NOT NULL) AS archived\(wingColumn)
                 FROM json_each(?) j CROSS JOIN container c ON c.id = j.value
                 """,
             arguments: [json]) {
@@ -507,7 +520,8 @@ extension Queries {
             let note: CatalogHit? = isPool ? nil : CatalogHit(
                 kind: .post, id: id, title: title, detail: row["entry_date"],
                 storedTitle: DisplayTitle.isAbsent(row["title"]) ? nil : row["title"],
-                createdAt: row["created_at"], lastTouchedAt: row["touched_at"], profile: row["profile"])
+                createdAt: row["created_at"], lastTouchedAt: row["touched_at"], profile: row["profile"],
+                wingID: saysWing ? row["wing"] : nil)
             homes[id] = (isPool, title, note, row["archived"])
         }
         return homes
@@ -522,14 +536,20 @@ extension Queries {
     /// chapter to land on (P-2).
     ///
     /// P1: ∝ the ids (one key seek each, `json_each` driven).
-    public static func searchChapterHits(_ db: Database, ids: [String]) throws -> [SearchChapterHit] {
+    ///
+    /// `saysWing` (the All Wings Library's Books section): each chapter says
+    /// its book's wing, in the same statement.
+    public static func searchChapterHits(
+        _ db: Database, ids: [String], saysWing: Bool = false
+    ) throws -> [SearchChapterHit] {
         guard !ids.isEmpty else { return [] }
         let json = String(decoding: try JSONEncoder().encode(ids), as: UTF8.self)
+        let wingColumn = saysWing ? ", \(effectiveWingSQL("r.wing_id")) AS wing" : ""
         return try Row.fetchAll(
             db,
             sql: """
                 SELECT s.id, s.name, s.reading_id, r.name AS reading_name,
-                       (r.archived_at IS NOT NULL) AS archived
+                       (r.archived_at IS NOT NULL) AS archived\(wingColumn)
                 FROM json_each(?) j
                 CROSS JOIN reading_section s ON s.id = j.value AND s.deleted_at IS NULL
                 JOIN reading r ON r.id = s.reading_id AND r.deleted_at IS NULL AND r.kind = 'book'
@@ -539,7 +559,8 @@ extension Queries {
         ).map { row in
             SearchChapterHit(
                 sectionID: row["id"], name: row["name"], readingID: row["reading_id"],
-                readingName: row["reading_name"], isArchived: row["archived"])
+                readingName: row["reading_name"], isArchived: row["archived"],
+                wingID: saysWing ? row["wing"] : nil)
         }
     }
 
@@ -613,7 +634,7 @@ extension Queries {
             // search keeps its own words-only road).
             var tagged = (notes: 0, allNotes: 0, blocks: 0, allBlocks: 0)
             if case .library = scope.within,
-               let listing = SearchComposer.listingCounts(query, wingID: scope.wingID, environment: environment),
+               let listing = SearchComposer.listingCounts(query, wings: scope.wings, environment: environment),
                let row = try Row.fetchOne(db, sql: listing.sql, arguments: arguments(listing.arguments)) {
                 tagged = (row["notes"], row["all_notes"], row["blocks"], row["all_blocks"])
             }
@@ -697,7 +718,7 @@ extension Queries {
             query, scope: scope, environment: environment) else { return [] }
         var stored: [String] = []
         for path in typed {
-            let lookup = SearchComposer.typedTagPaths(path, wingID: scope.wingID, environment: environment)
+            let lookup = SearchComposer.typedTagPaths(path, wings: scope.wings, environment: environment)
             for found in try String.fetchAll(db, sql: lookup.sql, arguments: arguments(lookup.arguments))
             where !stored.contains(found) {
                 stored.append(found)
@@ -721,7 +742,7 @@ extension Queries {
         }
         guard !referenced.isEmpty else { return [] }
         let json = String(decoding: try JSONEncoder().encode(referenced), as: UTF8.self)
-        let pathsStatement = SearchComposer.tagPaths(idsJSON: json, wingID: scope.wingID, environment: environment)
+        let pathsStatement = SearchComposer.tagPaths(idsJSON: json, wings: scope.wings, environment: environment)
         var paths: [String: String] = [:]
         for row in try Row.fetchAll(db, sql: pathsStatement.sql, arguments: arguments(pathsStatement.arguments)) {
             paths[row["id"]] = row["path"]
@@ -738,9 +759,11 @@ extension Queries {
     ) throws -> SearchComposer.Environment {
         SearchComposer.Environment(
             versionPredicate: { alias in versionHistoryPredicate(alias: alias, of: .anyLiveNote) },
-            wingScope: { column, wingID in
-                let scope = wingScope(column: column, wingID: wingID)
-                return (scope.sql, wingID.isEmpty ? [] : [.text(wingID)])
+            wingScope: { column, wings in
+                // The span's arguments are its additional wings' ids, in the
+                // fragment's own order (Home binds nothing).
+                (wingScope(column: column, span: wings).sql,
+                 wings.wingIDs.filter { !$0.isEmpty }.map { SearchComposer.Value.text($0) })
             },
             editedOn: { alias in editedOnSQL(alias: alias) },
             starredNoteIDs: try starredNoteIDs(db),

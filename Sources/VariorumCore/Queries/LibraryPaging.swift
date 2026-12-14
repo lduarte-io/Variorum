@@ -95,26 +95,36 @@ extension Queries {
     /// stops when it fills: a re-read tests the notes it walks, never every
     /// note against every gathering (the floor: a wing holding fewer loose
     /// notes than a page is walked to its end).
+    ///
+    /// **`wings`** — the same page over a SPAN (`WingSpan`; the All Wings
+    /// Library, R-1036-22): the wing predicate reads the span, a `#tag`
+    /// narrowing names that path in every wing of it (R-1036-13), and on the
+    /// All Wings Library's span each hit says its wing (`CatalogHit.wingID`,
+    /// in the same statement). Given, it stands in for `wingID`; the Pool's
+    /// loose class is one wing's and is never asked over a span.
     public static func catalogNotesPage(
         _ db: Database, query: String,
         sort: LibrarySort = .lastTouched, direction: SortDirection = .desc,
         after cursor: CatalogCursor? = nil, limit: Int, wingID: String? = nil,
-        narrowing: SearchQuery? = nil, poolLoose: Bool = false
+        narrowing: SearchQuery? = nil, poolLoose: Bool = false, wings: WingSpan? = nil
     ) throws -> CatalogNotesPage {
         precondition(limit > 0, "a page holds at least one note")
+        precondition(!(poolLoose && wings != nil), "the Pool's loose class is one wing's")
         let trimmed = query.trimmingCharacters(in: .whitespacesAndNewlines)
         let like = "%\(catalogLikeEscaped(trimmed))%"
-        let scope = wingID.map { wingScope(column: "wing_id", wingID: $0) }
+        let span = wings ?? wingID.map(WingSpan.one)
+        let scope = span.map { wingScope(column: "wing_id", span: $0) }
+        let saysWing = span?.isAllWings == true
         let narrowed = try narrowing.flatMap { question in
             SearchComposer.listingNarrowing(
-                question, kind: .notes, wingID: wingID ?? "",
+                question, kind: .notes, wings: span ?? .one(""),
                 environment: try searchEnvironment(db))
         }
         if narrowing != nil, narrowed == nil { return CatalogNotesPage(hits: [], next: nil) }
         let pool = poolLoose ? try poolLooseFilter(db, wingID: wingID) : nil
         let sql = catalogNotesPageSQL(
             sort: sort, direction: direction, hasCursor: cursor != nil,
-            wingScope: scope?.sql, narrowing: narrowed, poolLoose: pool?.sql)
+            wingScope: scope?.sql, narrowing: narrowed, poolLoose: pool?.sql, saysWing: saysWing)
         // Each arm binds: the narrowing's driver and conditions (when one
         // narrows), the Pool's rule arguments (when it is the loose class),
         // the query (3×), the wing's arguments, the cursor (key, id), its own
@@ -151,7 +161,8 @@ extension Queries {
                 profile: row["profile"],
                 // VX-84a: only the narrowed page selects the fact (the shipped
                 // statement lists no archived note at all).
-                isArchived: (row["archived"] as Bool?) ?? false)
+                isArchived: (row["archived"] as Bool?) ?? false,
+                wingID: saysWing ? row["wing"] : nil)
         }
         let next: CatalogCursor? = rows.count > limit
             ? CatalogCursor(key: rows[limit - 1]["sort_key"], id: rows[limit - 1]["id"])
@@ -167,9 +178,14 @@ extension Queries {
     /// `poolLoose` (VM-68): the Pool's loose predicate over `c`
     /// (`poolLooseFilter`), added to each arm's WHERE — the plain arm then
     /// names its table `c`. nil builds the shipped text, byte for byte.
+    ///
+    /// `saysWing` (the All Wings Library's span): each arm also selects the
+    /// row's wing as surfaces read it, as `wing`; false builds the shipped
+    /// text, byte for byte.
     static func catalogNotesPageSQL(
         sort: LibrarySort, direction: SortDirection, hasCursor: Bool, wingScope: String?,
-        narrowing: SearchComposer.ListingNarrowing? = nil, poolLoose: String? = nil
+        narrowing: SearchComposer.ListingNarrowing? = nil, poolLoose: String? = nil,
+        saysWing: Bool = false
     ) -> String {
         let dir = direction == .desc ? "DESC" : "ASC"
         let comparison = direction == .desc ? "<" : ">"
@@ -182,6 +198,8 @@ extension Queries {
                 ? "\n  AND (\(key)\(collation), id) \(comparison) (?, ?)" : ""
             let wing = wingScope.map { "\n  AND \($0)" } ?? ""
             if let narrowing {
+                let wingColumn = saysWing
+                    ? "\n                           \(Queries.effectiveWingSQL("c.wing_id")) AS wing," : ""
                 // VX-84a: DRIVEN from the tag's applications (the composer's
                 // driver, CROSS JOIN keeps it the outer loop); the composer's
                 // conditions say everything else — liveness, wing, the facet,
@@ -191,7 +209,7 @@ extension Queries {
                     SELECT c.id AS id, c.title AS title, c.entry_date AS entry_date,
                            c.created_at AS created_at, c.profile AS profile,
                            COALESCE(c.last_touched_at, c.created_at) AS touched_at,
-                           (c.archived_at IS NOT NULL) AS archived,
+                           (c.archived_at IS NOT NULL) AS archived,\(wingColumn)
                            \(key) AS sort_key
                     FROM (\(narrowing.driver)) t
                     CROSS JOIN container c ON c.id = t.tagged_id
@@ -201,9 +219,11 @@ extension Queries {
                     LIMIT ?
                     """
             }
+            let wingColumn = saysWing
+                ? "\n                       \(Queries.effectiveWingSQL("wing_id")) AS wing," : ""
             return """
                 SELECT id, title, entry_date, created_at, profile,
-                       COALESCE(last_touched_at, created_at) AS touched_at,
+                       COALESCE(last_touched_at, created_at) AS touched_at,\(wingColumn)
                        \(key) AS sort_key
                 FROM container\(alias)\(index.map { " INDEXED BY \($0)" } ?? "")
                 WHERE kind = 'post' AND deleted_at IS NULL AND archived_at IS NULL\(extraWhere)

@@ -126,7 +126,8 @@ extension Operations {
             arguments: [postID]) ?? false
     }
 
-    /// The source's live applications of live tags in its own wing, copied
+    /// The source's live applications of live tags in its own wing (as
+    /// surfaces read wings: a dangling pointer is Home's), copied
     /// onto `targetID` as fresh rows (application order kept). A row copy —
     /// see `ceremonyCopy` for why it is not an act. (Internal since 17y B3
     /// item (c), when `duplicateAsVersion` rode it too; since VX-372 — D-C-1 —
@@ -139,11 +140,12 @@ extension Operations {
             db,
             sql: """
                 SELECT pt.tag_id FROM post_tag pt
-                JOIN tag t ON t.id = pt.tag_id AND t.deleted_at IS NULL AND t.wing_id = ?
+                JOIN tag t ON t.id = pt.tag_id AND t.deleted_at IS NULL
+                 AND \(Queries.effectiveWingSQL("t.wing_id")) = ?
                 WHERE pt.post_id = ? AND pt.deleted_at IS NULL
                 ORDER BY pt.created_at, pt.id
                 """,
-            arguments: [wingID, sourceID])
+            arguments: [try Queries.wingIsLive(db, id: wingID) ? wingID : "", sourceID])
         for tagID in tagIDs {
             guard try liveApplication(db, table: "post_tag", tagID: tagID,
                                       targetColumn: "post_id", targetID: targetID) == nil

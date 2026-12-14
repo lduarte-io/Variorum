@@ -267,9 +267,11 @@ struct SidebarView: View {
     /// The column content's named space (VX-285): where `openListTop` is read.
     private nonisolated static let columnContentSpace = "sidebar.column.content"
     /// 17y B3 item (f): the Open rows living in ANOTHER wing → that wing's
-    /// name (the indicator). Read once per (rows, current wing) — bounded by
-    /// the Open list.
+    /// name as the read found it, and its id (the indicator). Read once per
+    /// (rows, current wing) — bounded by the Open list. The indicator DRAWS
+    /// the name the window's wings model holds now (`openRowWingName`).
     @State private var openRowWings: [String: String] = [:]
+    @State private var openRowWingIDs: [String: String] = [:]
     /// VX-288: the Open list's drag — which row is dragged, where it points,
     /// the list's window as the insertion line reads it (`OpenListDrag.swift`).
     @State private var openListDrag = OpenListDragState()
@@ -776,6 +778,12 @@ struct SidebarView: View {
     private func starredRow(_ item: Queries.StarredItem, first: Bool) -> some View {
         let destination = StarTargeting.selection(for: item.target)
         let current = selection == destination
+        // VX-1087: another wing's star wears that wing's colour and names it
+        // on hover and to VoiceOver (`StarredRowFace`).
+        let ink = StarredRowFace.ink(
+            item, standing: stars.standing, wings: wings, tokens: tokens, dark: scheme == .dark)
+        let help = StarredRowFace.help(item, standing: stars.standing, wings: wings)
+        let label = StarredRowFace.accessibilityLabel(item, standing: stars.standing, wings: wings)
         return rowChrome(selected: current) {
             HStack(spacing: 4) {
                 if current { marker }
@@ -784,18 +792,20 @@ struct SidebarView: View {
                     font: tokens.navigation,
                     color: current ? tokens.ink : tokens.muted,
                     weight: current ? .semibold : .regular)
+                // THE one star, on the right — and it is the un-star door, as
+                // every star is.
                 if let starDoor {
-                    // THE one star: blue, on the right — and it is the
-                    // un-star door (her ruling: "un-star anywhere").
                     Button(StarCopy.glyph) { starDoor.toggle(item.target) }
                         .buttonStyle(.plain)
                         .font(tokens.small)
-                        .foregroundStyle(tokens.star)
-                        .help(StarCopy.rowHelp)
+                        .foregroundStyle(ink)
+                        .help(help)
+                        .modifier(StarredRowWingLabel(label: label))
                 } else {
                     Text(StarCopy.glyph)
                         .font(tokens.small)
-                        .foregroundStyle(tokens.star)
+                        .foregroundStyle(ink)
+                        .modifier(StarredRowWingLabel(label: label))
                 }
             }
         }
@@ -1106,13 +1116,22 @@ struct SidebarView: View {
             .task(id: openWingsKey) {
                 let ids = workspace.openNotes.shown
                 let current = session.wing.currentID
-                openRowWings = (try? await session.database.read { db in
-                    try WingFollow.crossWingNames(db, noteIDs: ids, current: current)
-                }) ?? [:]
+                let read = (try? await session.database.read { db in
+                    (try WingFollow.crossWingNames(db, noteIDs: ids, current: current),
+                     try WingFollow.crossWingIDs(db, noteIDs: ids, current: current))
+                }) ?? ([:], [:])
+                openRowWings = read.0
+                openRowWingIDs = read.1
                 #if DEBUG
-                SidebarGeometry.openRowWingNames[SidebarGeometry.bodyKey(for: workspace)] = openRowWings
+                SidebarGeometry.openRowWingNames[SidebarGeometry.bodyKey(for: workspace)] = drawnOpenRowWings
                 #endif
             }
+            #if DEBUG
+            // The oracle reads what is drawn, so a rename redraws it too.
+            .onChange(of: drawnOpenRowWings) { _, drawn in
+                SidebarGeometry.openRowWingNames[SidebarGeometry.bodyKey(for: workspace)] = drawn
+            }
+            #endif
         }
     }
 
@@ -1196,13 +1215,34 @@ struct SidebarView: View {
     }
 
     /// The indicator's read key: the rows shown, the wing she stands in, and
-    /// the after-act re-ask (the ladder's m-3 — a move from a row changes
-    /// neither of the others). VX-377: + the window's wing-act signal
-    /// (`WingsModel.actGeneration`) — a move from ANY door (⌘K's selector, the
-    /// note ▾ menu, the Library's rows) re-asks it too.
+    /// the after-act re-ask (a move from a row changes neither of the
+    /// others), + the session's wing-act signal (`WingsModel.actGeneration`,
+    /// VX-377) — a move from ANY door (⌘K's selector, the note ▾ menu, the
+    /// Library's rows, another window's) re-asks it too.
     private var openWingsKey: String {
         workspace.openNotes.shown.joined(separator: ",") + "|" + session.wing.currentID
             + "|\(wingActGeneration)|\(wings?.actGeneration ?? 0)"
+    }
+
+    /// **The indicator's words** (VX-1222): the row's wing named as the
+    /// window's wings model holds it NOW — that model tracks the `wing` table,
+    /// so a rename from any road (her Rename Wing, a sync apply, the wire's
+    /// `rename_wing`) redraws the row, while the read above is keyed on the
+    /// rows and wings, which no rename changes. The read's own name stands for
+    /// Home (never renamed) and for a mount with no wings model.
+    private func openRowWingName(_ noteID: String) -> String? {
+        guard let read = openRowWings[noteID] else { return nil }
+        guard let id = openRowWingIDs[noteID],
+              let live = wings?.wings.first(where: { $0.id == id })
+        else { return read }
+        return live.name
+    }
+
+    /// Every cross-wing Open row's indicator, as drawn.
+    private var drawnOpenRowWings: [String: String] {
+        var drawn: [String: String] = [:]
+        for noteID in openRowWings.keys { drawn[noteID] = openRowWingName(noteID) }
+        return drawn
     }
 
     /// U1b (F-1): the Open row of the note the pane shows — the highlighted
@@ -1215,13 +1255,14 @@ struct SidebarView: View {
     }
 
     /// **VX-589 — the rows the Open list DRAWS**: the strip, less every
-    /// starred note while "Hide starred notes from Open" is on (LOCAL, default
-    /// off — `SidebarLayout.OpenListStarredFilter`). Display only: the strip
-    /// itself (order, ⌘⇧n, closing, following) is untouched.
+    /// note Starred shows while "Hide starred notes from Open" is on (LOCAL,
+    /// default off — `SidebarLayout.OpenListStarredFilter`): another wing's
+    /// starred note stays in Open until Starred lists it. Display only: the
+    /// strip itself (order, ⌘⇧n, closing, following) is untouched.
     private var openListRows: [String] {
         SidebarLayout.OpenListStarredFilter.displayed(
             workspace.openNotes.shown,
-            starredNotes: Set(stars.items.filter { $0.target.kind == .post }.map(\.target.id)),
+            starredNotes: Set(stars.shownNoteIDs),
             hidingStarred: hideStarredFromOpen)
     }
 
@@ -1274,7 +1315,7 @@ struct SidebarView: View {
                 // row whose note lives in ANOTHER wing names that wing,
                 // faint (her name for it — never chrome); opening it takes
                 // the app there (`WingFollow`). PROVISIONAL P-17y-B3-f4.
-                if let wing = openRowWings[noteID] {
+                if let wing = openRowWingName(noteID) {
                     Text(wing)
                         .font(tokens.small)
                         .foregroundStyle(tokens.faint)
@@ -1401,7 +1442,7 @@ struct SidebarView: View {
     /// The notes the sidebar lists as NOTE rows — the Open list's and
     /// Starred's notes (bounded by the list and her stars).
     private var noteRowIDs: [String] {
-        let starredNotes = stars.items.filter { $0.target.kind == .post }.map(\.target.id)
+        let starredNotes = stars.shownNoteIDs
         return workspace.openNotes.shown + starredNotes.filter { !workspace.openNotes.shown.contains($0) }
     }
 
@@ -1419,9 +1460,9 @@ struct SidebarView: View {
         return WorkspaceNaming.label(for: destination, titles: stars.titles)
     }
 
-    /// The wing read's key: the note rows, the wing she stands in, and the
-    /// after-act re-ask (the ladder's m-3). VX-377: + the window's wing-act
-    /// signal — a move from ANY door re-asks the rows' doors too.
+    /// The wing read's key: the note rows, the wing she stands in, the
+    /// after-act re-ask, and the session's wing-act signal (VX-377) — a move
+    /// from ANY door, in any window, re-asks the rows' doors too.
     private var noteRowsWingKey: String {
         noteRowIDs.joined(separator: ",") + "|" + session.wing.currentID + "|\(wingActGeneration)"
             + "|\(wings?.actGeneration ?? 0)"
@@ -1463,6 +1504,20 @@ struct SidebarView: View {
     private func deleteNoteDoor(_ noteID: String) -> some View {
         Button(RecoveryCopy.deleteNoteTitle, role: .destructive) {
             Task { pendingDelete = await NoteDeletion.ask(session: session, postIDs: [noteID]) }
+        }
+    }
+}
+
+/// VX-1087: another wing's ★ says its wing to VoiceOver; the standing wing's
+/// keeps the star's own label.
+private struct StarredRowWingLabel: ViewModifier {
+    let label: String?
+
+    func body(content: Content) -> some View {
+        if let label {
+            content.accessibilityLabel(label)
+        } else {
+            content
         }
     }
 }

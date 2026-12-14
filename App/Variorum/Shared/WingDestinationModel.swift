@@ -5,7 +5,8 @@
 //  VX-377 (the VX-620 run, batch 4) — MOVE / COPY TO WING, THE DESTINATION
 //  SELECTOR's BRAIN: one open selector over the act's own destination rows
 //  (`WingsModel.destinations(from:)` — every wing but the one the note or book
-//  lives in, Home first), the switcher's pure brain filtering and
+//  lives in, in her order — `WingOrder`, Home first until she places it), the
+//  switcher's pure brain filtering and
 //  highlighting them (`WingSwitcherBrain`), and the act its choice runs — the
 //  EXISTING acts and their asks (`moveAsk`, `copy`, `bookMoveAsk`), never a
 //  second road.
