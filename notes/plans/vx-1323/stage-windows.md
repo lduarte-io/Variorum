@@ -103,7 +103,7 @@ The iPhone 17 Pro simulator dec11 named, booted by id at 03:31, its `intelligenc
 - Failing, by name, two tests and no other:
   - `theThreeFacesSpeakTheOneHome` (`BookFacesWordsTests.swift:379`, suite "VX-45 — the copy family: the book-only receipt and the empty state", 3 issues, one per face file): "Expectation failed: source.contains("Text(BookEmptyStateCopy.line(for: structure.reading))")".
   - `theRoundOneLaneFixesAreWiredAtTheirDoors` (`LaneEditFacesTests.swift:294` and `:295`, suite "Lanes — making and changing them (VX-1037, L-8)", 2 issues): the two add doors' exact call lines.
-- **Traced, the run's own red:** both are source-text pins (they look for an exact line of code), and batch 4 changed those lines on purpose. The three faces now draw one shared view (`BookEmptyStateLine`), which makes the one call with the rule's standing; the two add doors now pass the fold map (VX-1335's fix). The behaviour each pin guards still holds, the expected strings are stale. Both are VX-1232's pins, changed by this run. The fix: each pin moves to the new call shape, is shown red once when what it guards is taken away, the product is rebuilt and M1 runs again whole. Sent back to the batch's implementer, with a sweep for every other source-text pin over a line the batch changed.
+- **Traced, the run's own red:** both are source-text pins (they look for an exact line of code), and batch 4 changed those lines on purpose. The three faces now draw one shared view (`BookEmptyStateLine`), which makes the one call with the rule's standing; the two add doors now pass the fold map (VX-1335's fix). The behaviour each pin guards still holds, the expected strings are stale. Neither pin is this run's own: their history shows one born at VX-45 and one at VX-1037's ladder (an earlier line here called them VX-1232's; the implementer's `git log -L` corrected that). Batch 4 changed what both read, so batch 4 moves them. The fix: each pin moves to the new call shape, is shown red once when what it guards is taken away, the product is rebuilt and M1 runs again whole. Sent back to the batch's implementer, with a sweep for every other source-text pin over a line the batch changed.
 - No new `.ips`, no Variorum instance left running.
 
 **Leg M2, the red-on-old — as announced.** The same command on `DerivedData/vx1323-b4-mac-revert` (the implementer's five behavioural reverts, one per pin), 2 types: `LeftoverFacesTests`, `OutflowChooserTests` (05:26:50 to 05:27:21, exit 65, as wanted).
@@ -112,3 +112,20 @@ The iPhone 17 Pro simulator dec11 named, booted by id at 03:31, its `intelligenc
 - RED, exactly the five announced, each by its own revert: `theBindAndSpawnDoorsPromiseOnlyWhatIsTrue` (8 issues; VX-1295's confirm pin), `aDeletedEntryReadsByItsNameAndOnlyHerRemoveDropsIt` (2; P-1323-D3), `theLanesAddDoorsMatchARetiredCopyAsItsSurvivor` (3; VX-1335 a), `theLaneEditorNamesALaneThroughFolds` (2; VX-1335 b), `theCollectingSentencesNameADeletedTagAndColourARetiredOneAsItsSurvivor` (2; VX-1335 c).
 - GREEN: the other ten tests of the two types.
 - The revert product was deleted once read.
+
+## Window 6 — batch 4's phone suites and their red-on-old leg (2026-12-14, claim `vx-1323` 05:28:12, renewed 05:51:35 → released 05:55:29, at dec11's GO)
+
+The same iPhone 17 Pro simulator, booted by id at 05:28, its `intelligencetasksd` disabled, settled five minutes, never erased, shut down before the release. Leg P1 waited for the run's own headless build to end (the coordinator's word: some phone suites turn on pace); it started at load about 9.5, another effort's build still running.
+
+**Leg P1.** `xcodebuild test-without-building -scheme VariorumMobile -destination 'platform=iOS Simulator,id=<the device>' -configuration Debug -derivedDataPath DerivedData/vx1323-b4-phone`, the record's 78 types (`owed_phone`: every phone suite that exercises a file batch 4 changed, with the new `MobileLeftoverTests`).
+
+- The run's own line: "━ Test run with 420 tests in 78 suites passed after 465.904 seconds with 6 known issues." (started 05:36:22; the line printed at about 05:44:31).
+- Suites started against the 78 asked: 78 of 78.
+- No failing test. The six known issues are the suites' own standing declarations, in files this run does not touch: four in "Mobile filter row — width, measured on the real surface" (`noFilterDoorIsShrunkToFitEvenAtDisplayZoom` and `theRealLibrarysRowFitsWithoutShrinkingAtDisplayZoom`, two each; the code cites VM-93) and two in "Mobile Trash — PR2's recovery surface" (`anEmptyAccessibilityTreeIsDiagnosedRatherThanReadAsAnAbsentDoor`, the test's own wrapped control).
+- **No "** TEST EXECUTE" line and no exit code:** after the result line printed, `xcodebuild` sat for ten minutes without exiting. The orchestrator stopped that one process, its own, by its PID at 05:54:32. The verdict above is the test run's own line and its suite count.
+
+**Leg P2, the red-on-old.** The same command on `DerivedData/vx1323-b4-phone-revert` (the implementer's three behavioural reverts, one per pin), ONE type, `MobileLeftoverTests` (05:54:43 to 05:55:08, exit 65, as wanted).
+
+- The run's own line: "✘ Test run with 3 tests in 1 suite failed after 0.247 seconds with 3 issues." and "** TEST EXECUTE FAILED **".
+- RED, the three announced, which are the suite's three: `theRowNamesADeletedTermByTheNameItHad`, `theRowReadsTheStoresDeletedTermThroughTheOneRead`, `thePageSaysWhyAGatheringCanNeverShowANote`.
+- No new `.ips`. The two phone products and the implementer's revert worktree were deleted once read.
