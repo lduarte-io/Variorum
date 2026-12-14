@@ -1,4 +1,4 @@
-NOT DONE — unit 8b, the alarm (VX-1363; A-1324-37): the rerun (G2, B2, B1, 05:18–05:19) ran GREEN, and the corpse checks HOLD on both checked legs with the in-use figure as ruled. The branch is final at `e788fcb28` (that last commit changes comments only, so there was no rebuild). NOT done: the cold review (the orchestrator's) and the PR (it waits for the author's merge-order answer). The 256 MiB and later steps were not checked against a corpse read (the machine let pages go tonight).
+NOT DONE — unit 8b, the alarm (VX-1363; A-1324-37): the cold review's eight findings are APPLIED (`3fb30ba76`) and built (incremental, 73 s, no diagnostic). READY for ONE short leg, G3. The PR is not opened (the author's merge-order answer).
 
 # VX-1324 unit 8b — the alarm: VX-1363's end-of-run reading of the graph table, as its own small PR off main
 
@@ -226,6 +226,41 @@ The checks:
    - One incremental build in the worktree; then G again, plus A2 again in the pin (its pin build is 114 s) to show (iii) with the present-only count against the corpse.
    - About 5 minutes on the stage.
    - The cold review then reads the corrected file. The review comes after the change, so no second review round is needed for it.
+
+## THE REVIEW'S FINDINGS APPLIED (`3fb30ba76` on `vx-1363-graph-table`; the table is the plan's "VX-1363'S LADDER")
+
+**Built:** one incremental build in the worktree, the QUIET flag checked absent first: "** TEST BUILD SUCCEEDED **", 05:32:50 → 05:34:03 (73 s). No diagnostic names the file; its per-file compile line is present; the new text ("host up") is in the bundle. No pin build and no pin leg (the orchestrator's word).
+
+What changed, finding by finding (one commit, one file, +32/−11):
+- **1:** the reading's tail gains `pid <n>, host up <s> s`. The process's own start time comes from `sysctl(CTL_KERN, KERN_PROC, KERN_PROC_PID, getpid())` → `kp_proc.p_un.__p_starttime`: read-only, no fork, no file. If unread, the tail says "host up for an unread time". The header says that after a restart the line reads only that last host, and that the pid and the age show it. The sentence about the step being "the largest the run ever needed" now speaks of one host's life. The "not read" shapes are unchanged (they print no table).
+- **3:** the 1 MiB / 20 MiB figures are said to be a one-suite host's; a whole run's let-go level is higher and is what its own first lines show.
+- **4:** `walk()`'s doc says a touching same-tag mapping is counted only if the running sum lands exactly on a later step at its end.
+- **6:** "no run here has seen that step" is gone; the reason the ceiling is an outside reading stays.
+- **7:** "sorts after every other file of the target today …; nothing pins that place".
+- **8:** `symbol.load(as: UInt.self)` in place of `assumingMemoryBound(to: UInt.self).pointee`.
+- Findings 2 and 5 are record and PR-description changes, no code.
+
+**Why the corpse checks still stand, line by line:**
+- **The base read:** `load(as: UInt.self)` and the former `assumingMemoryBound(to: UInt.self).pointee` both read the same eight aligned bytes at the same address. Only the defined form changed: the same value is read.
+- **`walk()` and `mapEntry(at:)`:** not touched (its doc only).
+- **`queryPages()`:** not touched.
+- **`line`:** one added interpolation in the tail; the head, the in-use clause and the compressor clause are as checked.
+- **`now()`:** one added line before the symbol lookup, assigning a string from `getpid()` and a sysctl read of this process's own start time. It touches nothing the reading reads.
+- **`hostAge()`:** new and separate from the table.
+
+So G2, B2 and B1's readings are this code's readings but for the tail's new text. G3 shows the new line printed and the order unchanged.
+
+### READY — G3, one short leg (the worktree's products at `3fb30ba76`)
+
+`BookOutlineCostTests LeftWindowsCoverageTests GraphTableAlarmTests ActiveHostCloseTests` (4 types), expect 13, evidence `DerivedData/vx1363-evidence/G3`, through the run branch's driver, targeted, no claim.
+
+**Predicted:**
+- "✔ Test run with 13 tests in 4 suites passed …", executed 13, skipped 0.
+- The coverage line with 886 files.
+- The close's `theClosesFileSortsAfterEveryOtherSourceFileOfTheTarget()` green.
+- The line after the coverage suite and before the close: `graph table: step 64 of 1,024 MiB (that ceiling is an outside reading); 1.1 MiB in use now, the highest page in use ends at 1.1 MiB (4 map entries from 0x…; pid <the host's pid>, host up <about 8–20> s; macOS 27.0.1)`. The pid is the one the console's host launch shows.
+
+About 0.5 minutes of leg; **asking 2.** Not timed; nothing forced.
 
 ## RERUN READ — G2, B2, B1 on `ae0819871` (claim `vx-1324`, 05:18:26 → 05:19:37, the stage coordinator's GO of 05:18, untimed)
 
