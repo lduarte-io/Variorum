@@ -52,5 +52,10 @@ extension MCPTwoStoreCatalogServerTests {
             ["book_id": s(w.walkLanes), "lanes": .array([.object(["rule": deleted(w.hiddenDeadTag, nil)])])] },
         CatalogArm(label: "create_gathering · a deleted tag's term", tool: "create_gathering") { w, _ in
             ["name": s("Revived"), "wing_id": s(w.studio), "rule": deleted(w.deadWalk, "walk")] },
+        CatalogArm(label: "set_book_rule · a deleted tag's term not shaped as read", tool: "set_book_rule") { w, _ in
+            ["book_id": s(w.walkBook),
+             "rule": .object(["deleted_tag": .object(["id": s(w.hiddenDeadTag), "path": s("hike")])])] },
+        CatalogArm(label: "set_book_rule · a tag path that is only #", tool: "set_book_rule") { w, _ in
+            ["book_id": s(w.walkBook), "rule": .object(["tag": s("#")])] },
     ]
 }
