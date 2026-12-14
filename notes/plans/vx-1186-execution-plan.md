@@ -1012,7 +1012,7 @@ The reviewer read SyncSpec and the post-mortem in full before the diff; its own 
 | 2 | R1-M4: I5's exclusion narrowed in `TagPathFoldSoakTests.swift` (the mark clears the moment the device's row leaves local `sync_version` 0); the ORACLE doc; the default seeds and 1–1000 re-run, the set-aside count recorded (must fall from 54) | DONE (`83eda97b4`; runs recorded in this commit) — both GREEN on every invariant; **set aside over 1–1000: 54 → 43**; the default run 0 → 0 |
 | 3 | R1-N1: the drain's held-delete set computed once per iteration and passed to `drainChunks`; `TheDrainOrderTests` and `TagPathDrainConvergenceTests` run unmodified | DONE (this commit) — green, no test file touched |
 | 4 | The final comment pass over every file the effort touched (one commit) | DONE (this commit) — 31 files, comment lines only (`git diff -U0` shows no changed line outside a comment); the list below |
-| 5 | The fold suites once; the whole core package (width 24, `--skip PurgeSweepTeardownTests`, then that suite alone) | NOT-STARTED |
+| 5 | The fold suites once; the whole core package (width 24, `--skip PurgeSweepTeardownTests`, then that suite alone) | IN-PROGRESS — the fold suites DONE (green, the expected 10 known issues); the whole core package PENDING |
 
 ##### Piece 1 — R1-M2, as corrected
 
@@ -1060,6 +1060,11 @@ The reviewer read SyncSpec and the post-mortem in full before the diff; its own 
 - `Tests/VariorumCoreTests/SyncRepairTests.swift` — two FALSIFIED keeper reasons ("A's UUIDs (AA…) sort below B's" and "keeper = the smaller id, A's") → A's copy keeps as the earlier-created (`twoDevices` runs B's clock ahead).
 - `Tests/VariorumCoreTests/FurnitureConvergenceRepairTests.swift` — the Journal keeper's suite doc still said it converges on "the `tag.path` pattern" (the tag keeper is no longer the smaller id) → "the smaller id keeps".
 - **Outside the effort's files, by the retired-vocabulary grep (the comment rule's "repo-wide comment grep" at a mechanism's retirement):** `Tests/VariorumCoreTests/Phase13iRepairTests.swift` — the same-wing dedupe pin's "smaller id keeps" and its "(AA sorts below BB)" → the earlier-created keeps (`furniturePair` runs B's clock ahead); `Tests/VariorumCoreTests/MultiTenantSyncTests.swift` — "keep lexically smaller id, tombstone the duplicate" → "the earlier-created keeps, the duplicate retired into it". Comment lines only; no assertion in either file changed.
+
+##### Piece 5 — the suites at the end
+
+- **The fold suites** (on `baa3eae0f`, `swift test --skip-build --filter 'TagPathFoldSoakTests|TagPathFoldTermsTests|TagFoldB1Tests|LostReplyChangeTests|TagFoldPrePassTests|TagPathDrainConvergenceTests|TheDrainOrderTests|TagFoldResolutionTests|TagFoldPointerSchemaTests|SampleTagStampConvergenceTests|PrinceSeedConvergenceTests'`): **"Test run with 51 tests in 11 suites passed after 6.286 seconds with 10 known issues."** The ten known issues, by test: `LostReplyChangeTests.aColourLaidOnATagWhoseUploadReplyWasLostSurvivesTheNextSync` (4) and `aTitleSetOnANoteWhoseUploadReplyWasLostSurvivesTheNextSync` (4) are VX-1334's; `PrinceSeedConvergenceTests.twoDevicesPrinceSeedsMeetingAtSignIn` (2) is VX-1187's. That is exactly the expected set. The randomized test's default run inside it is green on every invariant, with coverage identical to piece 2's default line. (Log `.build/vx1186-lf/fold-suites.log`, local.)
+- **The whole core package:** PENDING.
 
 ## 9. Held for her (the morning bundle — nothing here stops the run)
 
