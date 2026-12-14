@@ -292,6 +292,9 @@ enum MCPToolCatalog {
             A book whose entries are date-stamped says journal: true (absent when they are not). \
             A gathering with lanes lists them (lanes: lane_index, heading, rule, and name when \
             set — as set_gathering_lanes takes them back). \
+            A tag the author deleted reads {"\(MCPBookFacts.deletedTagKey)": {"id": …, "name": …}} in a \
+            rule or a lane's rule — name is the path it had, null when unknown; it matches no note, and \
+            set_book_rule and set_gathering_lanes take it back only exactly as read. \
             A gathering set to hide or show the notes an owned book holds says hide_owned: true \
             or false (absent: it follows the author's default; set_hide_owned sets it). \
             A book or gathering on a shelf says shelf_id and shelf, the shelf's name (absent when \
@@ -1727,7 +1730,8 @@ enum MCPToolCatalog {
             \(MCPWriteTools.tagUnusedKey) is true when no note you can read still wears the tag or a \
             tag under it (on the note or on one of its blocks) — the tag may be unused, so you can \
             suggest the author delete it in Settings ▸ Tags; notes beyond your reach are not counted, \
-            and deleting a tag is the author's alone. To swap one tag for another across a wing in \
+            and deleting a tag is the author's alone: it can also remove the lanes and gatherings that \
+            depend on the tag. To swap one tag for another across a wing in \
             one call, use replace_tag. \(MCPWriteTools.listFormSentence)
             """,
         inputSchema: .object([
@@ -2442,7 +2446,9 @@ enum MCPToolCatalog {
             whole ordered list at once: each lane a tag's path (a lane for that tag, named by it, \
             e.g. "week/monday") or {"rule": …, "name": …} with any rule as set_book_rule writes \
             one; [] removes every lane. \(lanesSentence) A missing tag is created in the \
-            gathering's wing. book_id takes the gathering's id (list_books gives it); edit on it \
+            gathering's wing. A {"\(MCPBookFacts.deletedTagKey)": …} term (a tag the author deleted, as \
+            list_books reads it) may be sent back only exactly as read, where the gathering's lanes \
+            already hold it; it stays as it was. book_id takes the gathering's id (list_books gives it); edit on it \
             or its wing. A book has chapters, not lanes. At most \(MCPWriteTools.listCap) lanes. \
             Returns JSON with the lanes as stored (lane_index, heading — what the lane is called \
             on screen —, rule, and name when one is set) and changed — false when they already \
@@ -2647,7 +2653,9 @@ enum MCPToolCatalog {
             path, e.g. {"or": [{"tag": "percy"}, {"tag": "percy/pt-en"}]}; {"star": true} for \
             starred; {"not": …}; null clears it), outflow (the tag paths notes written in the book \
             wear; [] clears), new_matches ("join" quietly at the end, or "wait" at Arrivals). A \
-            missing tag is created in the book's wing. A finished or archived book keeps the \
+            missing tag is created in the book's wing. A {"\(MCPBookFacts.deletedTagKey)": …} term (a \
+            tag the author deleted, as list_books reads it) may be sent back only exactly as read, \
+            where this book's rule already holds it; it stays as it was. A finished or archived book keeps the \
             change and collects again when the author reopens it. order (optional) also sets the \
             order the book shows its notes in, exactly as set_book_order does — and so, like it, \
             needs edit on the book (the rest needs write new) and is refused on a finished or \
