@@ -276,7 +276,7 @@ Only the false clause changed. `BookRowMenu`'s line keeps its `13i-d U5b` batch 
 
 ## ROUND 1 FIXES, THE SECOND MERGE-IN (the tag fold) AND VX-1335 (a fresh implementer; the plan's THE LADDER, ROUND 1 — the dispositions are binding)
 
-**Not done (said first):** IN PROGRESS. Nothing is compiled yet — the coordinator's STAGE QUIET holds every build until the orchestrator's GAP word; no hosted run, no stage claim, no app launch by this session (the hosted reds and greens are the orchestrator's window).
+**Not done (said first):** no hosted run, no stage claim, no app launch by this session — every RED and GREEN below is PREDICTED, PENDING the orchestrator's window; the re-walk (R1-3) and the lane-drag timing row (R1-6) are the orchestrator's. Not made, by the brief's scope (FOR THE ORCHESTRATOR, below): the Lanes section's two add doors and the rule editor's lane title, lane-save receipt and name prompt still match a lane's stored ids (the same class as VX-1335); the Collecting sentences' colour of a retired term; `ShelfViewModel`'s four raw refusal lines (R1-2's siblings, ticketed); the `OutlineRunRow` rename (the final comment pass). Every piece was written under the QUIET without a compile; the GAP build (X10) is its first compile.
 
 ### LIVE STATUS (round 1 fixes)
 
@@ -284,12 +284,94 @@ Only the false clause changed. `BookRowMenu`'s line keeps its `13i-d U5b` batch 
 |---|---|---|
 | X0 | Reading: CLAUDE.md and its canon; the plan's THE LADDER (ROUND 1's table), A-1232-16 with (g), A-1232-18, THE FENCE, ENVIRONMENT TRAPS, THE MERGE-IN PLAN; this record whole; the fold's record on main (`notes/plans/vx-1186-execution-plan.md` — BATCH 2's deliverables 2 and 4 and "Face lines owed"; `notes/plans/vx-1186-ladder-r1-opus.md` — MINOR-3); VX-1335's description (Linear, read) | DONE |
 | X1 | A — `git merge origin/main` (main at `ca4b76e09`: the fold's merge `3fa5cc415` plus four notes-only commits after it — checked: `git diff --stat 3fa5cc415 origin/main` names only `notes/`) | DONE — `6beb495fa`, merged clean, pushed. `RuleEditor.swift`, the one code file both sides changed, read whole after the merge (below) |
-| X2 | B — VX-1335 + the colour halves | PENDING |
-| X3 | C — R1-1 (expand-all bypasses the born-near rule) | PENDING |
-| X4 | D — R1-2 (`ReadingsViewModel.message`'s default arm) | PENDING |
-| X5 | E — R1-4 (the chapter heading's line through the landed line) | PENDING |
-| X6 | F — R1-5 (the in-flight state clears at the source's session end) | PENDING |
-| X7 | G — R1-7 (`dropLights`' dead `.post` arm) | PENDING |
-| X8 | H — R1-8's two ids | PENDING |
-| X9 | I — this record and the WINDOW PLAN | PENDING |
-| X10 | J — at GAP: build `vx1232-b4f` (and its red tree) | WAITING FOR GAP |
+| X2 | B — VX-1335 + the colour halves | DONE — oracle `7b9b38feb` (kept on the red tree), fix + pins `a391f2bde` |
+| X3 | C — R1-1 | DONE — `f9d46b8e8` |
+| X4 | D — R1-2 | DONE — `3c8c88772` |
+| X5 | E — R1-4 | DONE — `5845f0907` |
+| X6 | F — R1-5 | DONE — seam `8d2ab3f4c` (inert, kept on the red tree), fix + pins `f7799aefc` |
+| X7 | G — R1-7 | DONE — `1261ccdbf` |
+| X8 | H — R1-8's two ids | DONE — `f5c019557` |
+| X9 | I — this record and the WINDOW PLAN | DONE (this commit; the build lines filled at X10) |
+| X10 | J — at GAP (22:14): `vx1232-b4f`, then its red tree `vx1232-b4f-old` | RUNNING — `bft-b4f-1` started 22:18:59 |
+
+### The merge-in's hand-read (`RuleEditor.swift`, whole, on the merged tree)
+
+The fold's lines (`outflowRoots`, read through `Queries.liveRootIDs` over the stored outflow; `liveTagIDs` counting a retired entry whose survivor is live; `outflowLabel` and the save's member offer naming the survivor) and this branch's lines (`mintLaneOrder`, `quickPathLanes`, the two `moveQuickPathLane` doors, the mint's lanes in the sheet's order) touch different functions and different state: the mint mode has no stored reading, so no fold reaches its draft, and the stored-reading load never reads the mint's order. No semantic collision. Every other file the fold changed is one this branch never touched (`git diff --name-only` of the two sides: `RuleEditor.swift` alone in common).
+
+### ROUND 1's fixes, one by one
+
+| Finding | Commit(s) | The mechanism, traced | The fix | The pin · red on old, how |
+|---|---|---|---|---|
+| **VX-1335** + R1-M3's two colour halves (the fold's F3, as the second merger) | `7b9b38feb` oracle (kept), `a391f2bde` fix + pins | Gathering Settings' Lanes rows named a lane by `model.wingTags.first { $0.id == id }` over the lane's STORED id and coloured the name (`TagRef.id`) and the rule's term by it; a copy the fold retired is neither a live tag nor in the window's colour book (`TagColorBook` is built from the live vocabulary), so the row read "(deleted tag) — #walk" with no colour, while the page, List and Index (`Queries.storedLanes`) read the survivor. The rule editor's term pill (`RuleEditorModel.namedTag`) got the survivor's PATH from `tagPaths` but answered `.id(retired)` for its colour | `BookSettingsModel.tagRoots` (`Queries.liveRootIDs` over the rule's, outflow's and lanes' ids, in the one read beside `paths`; `paths` now also carries each survivor's path) and `shown(_:)` — a lane with its rule read through the roots, for the WORDS only (the rows' `laneName`/`laneRowRuns`; every write still starts from the stored set, so nothing stored is rewritten). `RuleEditorModel.termRoots` (the rule's and lanes' ids) and `namedTag` reading the survivor's row | `BookSettingsSheetTests.aLaneNamingARetiredCopyReadsAsItsSurvivorByNameAndColour` (hosted; reads the probe's rows, which the oracle commit records through the same helpers the row draws) · `RuleEditorTests.aTermNamingARetiredCopyWearsItsSurvivorsColour` (hosted; the model). Red tree: `a391f2bde`'s product files reversed, the oracle kept — PREDICTED RED: "(deleted tag) — #walk" and two colourless runs; `namedTag` `.id(copy)`, no colour |
+| **R1-1** | `f9d46b8e8` | `BookView.expandedRowBirth` answered born-near for EVERY newly opened row whose card the page last reported inside the expanded rows' near band (top < 2 × 2,500 pt); "expand all" opens every card at once, so each card the band held (about forty on a capped book) mounted its read surface in the act's first frame | `BookViewModel.singlyOpenedPostID` (`@ObservationIgnored`): set by `expand` and `focus`, cleared by `expandAll`, `collapseAll` and a collapse of that note; `expandedRowBirth` honours only that id. A single opening is unchanged | `BookOutlineCostTests.expandAllMountsOnlyTheSurfacesTheNearBandReaches` (hosted): a capped book of tall notes (`withCappedBook(paragraphs: 12)` — the default text byte-identical), the cards in the band counted first (premise ≥ 20), then the materialization delta of the act's FIRST turn must be under half of them; the settled delta is printed, not asserted (see the note under the window plan). Red tree: `f9d46b8e8`'s product files reversed — PREDICTED RED (first turn ≈ the cards in the band) |
+| **R1-2** | `3c8c88772` | `ReadingsViewModel.message`'s last arm returned `"The operation was refused: \(op)"` — the case's name and its id on a face (walked live, H7) | the arm speaks `OpsRefusalCopy.macWords(for:) ?? OpsRefusalCopy.message(for:roads: .mac)`, `TagsViewModel`'s shape. `ShelfViewModel`'s four `refuse(String(describing:))` lines untouched (outside the member, ticketed) | `RawErrorWordsTests.theBookFacesWordEveryOtherRefusalByTheTable`: `message(.containerNotFound(id: "n-1"))` holds neither the case's name, the id nor "refused:", and equals the Mac's table words. Red tree: reversed — PREDICTED RED |
+| **R1-4** | `5845f0907` | `BookDropLine.postLine` answered `.underChapterName` for every note over a chapter heading, while the plan lands an unpinned note BELOW a pinned run (manual order) and names no slot in a stamp order, where the chapter's own cards light it whole (`.intoChapter`) — two faces for one drop; the case doc false | the heading routes through `landedLine`: under the name where the landing is the chapter's top (above its first note); the landed line otherwise (above the first unpinned note); `.intoChapter` where no slot is named. The two case docs and the rule's doc corrected. The faces already draw `.intoChapter` on a heading exactly as under-name (plus its rows' outline) | `BookDropLineRuleTests.aNoteOverAChaptersHeadingLightsWhereItLands` (new — the reviewer's pinned-led chapter → `.aboveNote("g0")`; the stamp order's heading = its card's line) and the stamp-order line of `.aStampOrderLightsTheChapterANoteJoinsAndNothingInsideItsOwn` — **a justified flip** (`.underChapterName("harbour")` → `.intoChapter("harbour")`, the ruling's own change). Red tree: reversed — PREDICTED RED, both |
+| **R1-5** | `8d2ab3f4c` seam (inert, kept), `f7799aefc` fix + pins | the book's `inFlight` (and a laned gathering's lane-move record) and the Book Panel's `inFlight` were cleared only by a drop landing on the book; a cancelled drag, or one dropped in another window, left the thing in flight until the next drag; both docs said SwiftUI gives no drag-ended signal — false (`ReorderLineList` reads `onDragSessionUpdated` `.ended`) | `View.bookDrag(_:ended:)` watches the source's drag session and calls `ended` at its end; every book drag source names `BookStructureModel.dragEnded` (the page's cards and headings, the navigator's rows, the List's rows through `LaneDragSource`), which clears `inFlight` and the lane-move record; the panel's two drags watch their session and call `BookPanelModel.dragEnded`. The drop acts on its payload alone, so either order lands. Three docs corrected (the book's, the panel's, `LaneMoveDoor.endDrag`'s) | `BookDragPayloadTests.aDragsSessionEndEndsItsFlight` (state transition on both models) and `.everyBookDragEndsItsFlightAtItsSessionsEnd` (the sources). Red tree: `f7799aefc`'s product files reversed, the inert seam kept — PREDICTED RED, both |
+| **R1-7** | `1261ccdbf` | `dropLights`' `.post` arm had no caller left (every caller asks of a lane's heading or "unfiled") and its doc said it was live | deleted, with its sentence | the compile |
+| **R1-8** | `f5c019557` | `RuleEditor`'s quick-path comment carried "ladder round 1, O-F12"; `BookRowMenu`'s Move to Wing comment "13i-d U5b" | both ids dropped (and RuleEditor's history clause beside it); each comment stays true | none (comments) |
+
+### FOR THE ORCHESTRATOR (round 1 fixes)
+
+1. **Same class as VX-1335, not made (outside the brief's named lines):** (a) the Lanes section's add doors — "+ add lane" offers a tag whose lane names a retired copy of it again (`GatheringLaneEdits.addableTags(model.wingTags, lanes:)` over the stored ids), and "a lane for each tag under…" would append a second lane for that child (`addableFamilies`/`appendingFamily` over the stored ids) — a fix computes the offer through `model.shown` but must still append to the stored set (a write-side care, not a one-line read); (b) `RuleEditor`'s lane title, lane-save receipt and add-mode name prompt (`tags.first { $0.id == id }?.name` — the fold's record lists them as rider notes with VX-1335) — each a one-line read through `termRoots`, which now exists; (c) the Collecting sentences' term colour for a retired id (`CollectingCopy.ruleRuns` / `taggedHereSentence` colour by the stored id; their words already read the survivor) — readable through `BookSettingsModel.tagRoots`, which now exists.
+2. **R1-1's pin, read honestly:** the finding names the act's first frame ("births every near-band card … in one frame"), so the assertion is on the first turn's delta. The settled delta is printed only: born far, the expanded rows' fill is the near band's own (a mounted surface starts empty, the rows under it rise, more reports say near — hysteresis keeps them), unchanged by this rule and unmeasured on either tree; a settled cap could not be set without a measurement. If the window shows the first-turn delta GREEN on the red tree (the born-near rows' `onAppear` deferred past the first turn), the pin is hollow as written and is recorded, not fixed.
+3. **R1-4's edge, said plainly:** a manual-order drop that names no slot (an empty chapter; a chapter holding none of the note's own pin run) now answers `.intoChapter` on the heading where it answered `.underChapterName`. On the page and navigator the heading draws the same under-name line for both (`chapterHeadingDrop`), plus its rows' quiet outline (none in an empty chapter); the panel draws under the chapter's row for both. Landings untouched (A-1232-16 (g)).
+4. `notes/copy-pass/all-user-facing-strings.md` still lists `"The operation was refused: \(op)"` under `ReadingsViewModel.swift` (and an older `TagsViewModel.swift` line) — the closeout's copy-list correction.
+
+### WINDOW PLAN (round 1 fixes; every leg `test-without-building` on prebuilt trees; the selections are TYPE names; each through `Tools/assert-tests-ran`)
+
+**1. The products (headless, built at the GAP):**
+- **FIXED** `vx1232-b4f` — the code of `f5c019557` (later commits `notes/` only: `git diff --stat f5c019557 HEAD -- ':(exclude)notes'` prints nothing), `App/Variorum/DerivedData/vx1232-b4f` (SourcePackages APFS-cloned from `vx1232-b4m`, `workspace-state.json`'s four DerivedData paths repointed; no build database): `cd ~/dev/variorum-vx-1232/App/Variorum && xcodebuild build-for-testing -scheme Variorum -destination 'platform=macOS' -configuration Debug -derivedDataPath DerivedData/vx1232-b4f`. Result: PENDING (X10).
+- **OLD** `vx1232-b4f-old` — a throwaway worktree `~/dev/variorum-vx-1232-b4f-old` detached at `f5c019557`, the five fix commits' product files reversed newest first — every one applied clean:
+  ```zsh
+  P=App/Variorum/Variorum
+  for c in f7799aefc 5845f0907 3c8c88772 f9d46b8e8 a391f2bde; do git show $c -- $P | git apply -R; done
+  ```
+  KEPT on it: every test file; the VX-1335 oracle `7b9b38feb` (the old tree's `BookSettingsSheet.swift` is byte-identical to that commit's — checked); R1-5's inert seam `8d2ab3f4c` (`dragEnded() {}` on both models — checked); R1-7 `1261ccdbf` and R1-8 `f5c019557` (no behaviour). Checked after the reversal: no `singlyOpenedPostID`, no `termRoots`, no `tagRoots`/`shown`, the heading's `return .underChapterName(target)`, "The operation was refused" back, `bookDrag(_:)` with no `ended:`. Built into THIS worktree's `App/Variorum/DerivedData/vx1232-b4f-old` the same way. Result: PENDING (X10).
+
+**2. Preconditions at the GO and after every leg:** the earlier windows' list (zero instances by path; `git status --porcelain` clean of this batch; load and other builds; new `Variorum-*.ips`; Problem Reporter; the frontmost app).
+
+**3. The selections** (zsh, from `~/dev/variorum-vx-1232/App/Variorum`):
+
+```zsh
+X=DerivedData/vx1232-b4f/Build/Products/Variorum_Variorum_macosx27.0-arm64.xctestrun
+XO=DerivedData/vx1232-b4f-old/Build/Products/Variorum_Variorum_macosx27.0-arm64.xctestrun
+pins1=(BookSettingsSheetTests RuleEditorTests BookOutlineCostTests RawErrorWordsTests BookDropLineRuleTests BookDragPayloadTests)
+pins1=(${pins1/#/-only-testing:VariorumTests/})
+flash=(-only-testing:VariorumTests/LanePlusFlashTests)
+regf=(
+  BookIndexGroupingTests VX1134TagNameInkTests MembershipChipGatheringRowsTests PoolPageTests ShelfModelTests
+  BookStructureModelTests LaneMoveFacesTests LaneMintFacesTests GatheringRuleGateTests BookcaseGatheringCountTests
+  GatheringCollectReceiptTests GatheringCollectStarReceiptTests BindDoorTests SpawnAndBindLimbTests OutflowChooserTests
+  BookArrivalsTests BookArrivalsReviewTests ArrivalArmsTests BookStateDoorsTests WingBookMoveDoorTests BookFilterBarTests
+  NoteDeleteUndoTests NoteDeletionActTests BlockDeletionAndRedoTests TrashSurfaceTests NoteTrayTests TagAndFolderTests
+  CanvasAndPoolTests SampleLibraryTests BookCardTagsTests RemoveReleaseDoorTests
+  LaneEditFacesTests LaneTagsSwitchTests LaneReorderTests BookCollectingDoorsTests BookSettingsArchiveRowTests
+  BookDoorsEverywhereTests BookRenameRepaintTests JournalPrivateFaceTests MCPPrivateRowVisibilityTests
+  WingDestinationsDeadWingTests MCPAskAndReceiptTests MCPShareFacesTests RuleEditorMakeTagTests TimelineAndReadingsTests
+  OutlineCollapseFaceTests OutlineExpandPageTests TagPathHeadingIdentityTests MintArrivalScrollTests BookMintArrivalTests
+  BookNoteBoxOpenDoorTests BookOutlineRowsTests BookOutlineLandingTests BookViewTests BookFocusFoldTests
+  OutlineWritingSurfaceTests
+  BookDropFaceTests BookPanelDropLineTests ChapterDropLineTests LanedCardDropTests BookPanelBrainTests BookPanelActingTests
+  BookPanelDragGateTests EmptyLaneDropTests LaneDropLineTests ListLaneRowDropTests
+  NewNoteInBookTests VocabularySweepTests BookcaseDragFaceTests
+)
+regf=(${regf/#/-only-testing:VariorumTests/})
+# normal:  xcodebuild test-without-building -xctestrun "$X|$XO" -destination 'platform=macOS' \
+#            -resultBundlePath "$W/<leg>.xcresult" "${sel[@]}" 2>&1 | tee "$W/<leg>.log"; print -r -- "xcodebuild exit: ${pipestatus[1]}"
+# then:    ../../Tools/assert-tests-ran "$W/<leg>.xcresult" "$W/<leg>.log" --expect-at-least <N>
+```
+
+`pins1` is the six suites holding the round's eight pins: **43 `@Test` declarations** (`BookSettingsSheetTests` 7 · `RuleEditorTests` 10 · `BookOutlineCostTests` 6 · `RawErrorWordsTests` 3 · `BookDropLineRuleTests` 12 · `BookDragPayloadTests` 5). `regf` (**69 types, 560 `@Test` declarations**, counted mechanically over `VariorumTests/` minus the ignored scratchpad, extensions counted to their types; every name a top-level type, none missing) is the union of: the fold's OWED Mac list from its batch 2 record (deliverable 8, its 31 types less `LanePlusFlashTests`, which has its own leg) and the suites of the test files the fold's merge changed (`BookCardTagsTests`, `RemoveReleaseDoorTests`); VX-1335's neighbours (every suite that mounts or reads `BookSettingsSheet`/`BookSettingsModel` or `RuleEditorModel`); R1-1's (the `expandAll`/`collapseAll`/opening and landing suites, the `LanePlusLandingTests.swift` family, `BookViewTests.swift`'s); R1-4's and R1-5's (every suite reading `BookDropLine`, `bookDrag`, `LaneDragSource`, `dropLights`, `inFlight`, the panel's drags); R1-2's (`NewNoteInBookTests`, `VocabularySweepTests`, `BookcaseDragFaceTests`). Known issues expected: none in these types (`IndexTierMetricsTests`' standing four is not in the selection).
+
+**4. The legs, in order** (normal host; no leg takes the screen's front):
+
+| Leg | Products · selection · knobs · `--expect-at-least` | Predicted, before it runs | Min |
+|---|---|---|---|
+| **O1′** — the pins RED ON OLD | `XO` · `pins1` · — · 43 | "✘ Test run with 43 tests in 6 suites failed after … with ≥ 8 issues"; `assert-tests-ran` exits 1. **Exactly these 8 tests fail:** `BookSettingsSheetTests.aLaneNamingARetiredCopyReadsAsItsSurvivorByNameAndColour` · `RuleEditorTests.aTermNamingARetiredCopyWearsItsSurvivorsColour` · `BookOutlineCostTests.expandAllMountsOnlyTheSurfacesTheNearBandReaches` · `RawErrorWordsTests.theBookFacesWordEveryOtherRefusalByTheTable` · `BookDropLineRuleTests.aNoteOverAChaptersHeadingLightsWhereItLands` and `.aStampOrderLightsTheChapterANoteJoinsAndNothingInsideItsOwn` · `BookDragPayloadTests.aDragsSessionEndEndsItsFlight` and `.everyBookDragEndsItsFlightAtItsSessionsEnd`. The other 35 GREEN. **A pin green here is HOLLOW: recorded, never "fixed"** (R1-1's is the one at risk — note 2 above) | ≈ 4 |
+| **F1′** — the pins GREEN ON FIXED | `X` · `pins1` · — · 43 | "✔ Test run with 43 tests in 6 suites passed"; the `R1-1 EXPAND ALL:` line printed (cardsInBand ≥ 20, firstTurn < half of it, settled > 0) | ≈ 3 |
+| **F2′** — the flash guard at 15 presses, FIXED | `X` · `flash` · `TEST_RUNNER_VARIORUM_LANE_FLASH_REPS=15` · 2 | "✔ Test run with 2 tests in 1 suite passed"; fifteen `blank=[]` lines (R1-1 changes no single opening; the drags' session watch must not bring the flash back) | ≈ 1 |
+| **F3′** — the delta regression, FIXED | `X` · `regf` · — · 540 | "✔ Test run with 560 tests in 69 suites passed after ≈ 500–700 s"; no failure; `skipped:` lines read | ≈ 12 |
+
+**5. Order and length:** O1′, F1′, F2′, F3′ — ≈ 20 minutes of legs. QUIET preferred for all four (mounted pages; F2′ a frame sampler; F1′ and O1′ carry the R1-1 first-turn count).
+
+**6. After the window (no stage):** `git worktree remove --force ~/dev/variorum-vx-1232-b4f-old` (the OLD products kept until the window's lines are read); each leg's own line written here against its prediction. The re-walk (R1-3: RW1–RW11 plus leg G and R1-6's lane-drag timing row) runs on `vx1232-b4f`'s `Debug/Variorum.app`.
