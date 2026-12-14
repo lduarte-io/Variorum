@@ -1059,7 +1059,16 @@ final class CompareViewModel {
     /// `adopt`'s auto-fill then seats it in the empty first slot. That seat
     /// STANDS; the resume finds the note already open and yields (it used to
     /// append a second column holding the same note).
+    ///
+    /// **One press in flight, one outline (VX-789).** The mint runs off the
+    /// main actor, so a second press — the header's door or the offer card —
+    /// can arrive before the first lands. While a mint is in flight a press is
+    /// the act already under way: it does nothing and says nothing (P-2 — not
+    /// a refusal). Once the mint lands, the next press is its own act.
     func makeOutlinePost() async {
+        guard !outlineMintInFlight else { return }
+        outlineMintInFlight = true
+        defer { outlineMintInFlight = false }
         statusMessage = nil
         do {
             let result = try await session.runner.run { [anchorPostID] ops in
@@ -1081,6 +1090,10 @@ final class CompareViewModel {
             statusMessage = OpsRefusalCopy.message(for: error)
         }
     }
+
+    /// Whether an outline mint is in flight (`makeOutlinePost`). Not observed:
+    /// no view reads it.
+    @ObservationIgnored private var outlineMintInFlight = false
 
     /// The bar's speaking surface.
     func refuse(_ message: String) {
