@@ -48,33 +48,16 @@ struct BookDropFaceTests {
 
     @MainActor
     struct Rig {
-        let book: String
         let model: BookViewModel
         let structure: BookStructureModel
         let window: NSWindow
         let hosting: NSView
         let observe: [Task<Void, Never>]
 
-        /// Lets go of what the test mounted, at the test's end — the leaving
-        /// road `BookLeavingSavepointTests` drives: the window's content goes
-        /// FIRST, while the window still stands, and the run loop turns until
-        /// the book's own leaving has run (`BookView`'s `onDisappear` releases
-        /// every DEBUG oracle registration it made, `BookOutlineGeometry.
-        /// release(owner:)`, the doors and drop regions whose closures hold
-        /// the book's models, its session and its store among them — the drop
-        /// regions' leaving says when it has run); only then does the window
-        /// order out and close. Bounded at about a second, and it expects
-        /// nothing: a verdict is the test's own.
         func close() {
             for task in observe { task.cancel() }
-            window.contentView = nil
-            for _ in 0..<50 {
-                if [LaneDropSite.Face.page, .navigator, .list].allSatisfy({
-                    LaneDropProbe.regions(book, $0).isEmpty
-                }) { break }
-                RunLoop.main.run(until: Date().addingTimeInterval(0.02))
-            }
             window.orderOut(nil)
+            window.contentView = nil
             window.close()
         }
     }
@@ -169,9 +152,7 @@ struct BookDropFaceTests {
         hosting.frame = NSRect(x: 0, y: 0, width: 1200, height: 900)
         window.contentView = hosting
         window.makeKeyAndOrderFront(nil)
-        let rig = Rig(
-            book: shelf.book, model: model, structure: structure, window: window, hosting: hosting,
-            observe: observe)
+        let rig = Rig(model: model, structure: structure, window: window, hosting: hosting, observe: observe)
         await settle(rig, until: { structure.chaptersActive && structure.mode == .outline })
         try #require(structure.chaptersActive, "the premise: the three chapters are read")
         structure.mode = .outline

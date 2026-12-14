@@ -168,24 +168,10 @@ struct OutlineFirstHeadingGapTests {
                 hosting.frame = NSRect(x: 0, y: 0, width: 1200, height: 900)
                 window.contentView = hosting
                 window.makeKeyAndOrderFront(nil)
-                // Lets go of what the test mounted, at its end — the leaving
-                // road `BookLeavingSavepointTests` drives: the window's content
-                // goes FIRST, while the window still stands, and the run loop
-                // turns until the book's own leaving has run (`BookView`'s
-                // `onDisappear` releases every DEBUG oracle registration it
-                // made, `BookOutlineGeometry.release(owner:)`, the doors and
-                // drop regions whose closures hold the book's models, its
-                // session and its store among them — the controls row's foot,
-                // released with them, says when it has run); only then does the
-                // window order out and close. Bounded at about a second; it
-                // expects nothing.
                 defer {
                     for task in observe { task.cancel() }
-                    window.contentView = nil
-                    for _ in 0..<50 where BookOutlineGeometry.controlsFeet[fixture.reading] != nil {
-                        pump()
-                    }
                     window.orderOut(nil)
+                    window.contentView = nil
                     window.close()
                 }
                 // Settle: every value reported, then unchanged for ten turns
