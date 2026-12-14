@@ -1,0 +1,15 @@
+# u9-defaults-diff — compare two `defaults export` plists key by key (top-level keys), read only.
+# Usage: python3 -I defaults-diff.py <before.plist> <after.plist> [<reminder-suite.plist>]
+# Prints the key counts, every key added, removed or changed (with both values, cut to 120 characters),
+# and, given a third plist, that file's key count.
+import plistlib, sys
+a = plistlib.load(open(sys.argv[1], 'rb')); b = plistlib.load(open(sys.argv[2], 'rb'))
+cut = lambda v: (repr(v)[:117] + '...') if len(repr(v)) > 120 else repr(v)
+added = sorted(set(b) - set(a)); removed = sorted(set(a) - set(b))
+changed = sorted(k for k in set(a) & set(b) if a[k] != b[k])
+print(f"keys {len(a)} -> {len(b)}; added {len(added)}, removed {len(removed)}, changed {len(changed)}")
+for k in added: print(f"  ADDED   {k} = {cut(b[k])}")
+for k in removed: print(f"  REMOVED {k} (was {cut(a[k])})")
+for k in changed: print(f"  CHANGED {k}: {cut(a[k])} -> {cut(b[k])}")
+if len(sys.argv) > 3:
+    print(f"reminder suite: {len(plistlib.load(open(sys.argv[3], 'rb')))} keys")

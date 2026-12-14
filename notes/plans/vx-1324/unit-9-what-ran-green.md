@@ -1,6 +1,6 @@
 # VX-1324 UNIT 9 — the branch of what ran green: the parked units' code taken back out, the rest compiled and run again (A-1324-38)
 
-**NOT DONE (first line, kept current):** pieces 1 (the classification) and 2 (the removal, its three checks shown) are DONE. NOT done yet: piece 3 (the Mac build — waits for the QUIET to lift and the orchestrator's word), piece 4 (the headless pins), piece 5 (the three green legs — the window plan is owed, then READY and a GO), piece 6 (the comment pass). Nothing has been built or run.
+**NOT DONE (first line, kept current):** pieces 1 (the classification), 2 (the removal, its three checks shown) and 4 (the headless pins, every line as recorded) are DONE; the build line (piece 3) and the WINDOW PLAN (piece 5) are WRITTEN. NOT done yet: piece 3's build itself (waits for the QUIET to lift and the orchestrator's word — nothing has been compiled), piece 5's legs (after the build: READY, then a GO), piece 6 (the comment pass).
 
 The brief is `notes/plans/vx-1324-test-harness-part-three.md`, UNIT 9 BRIEF; A-1324-36 and A-1324-38 govern it; her words, the BINDING PRINCIPLES, the review foci and the ENVIRONMENT TRAPS bind, read with this worktree's path (`~/dev/variorum-vx-1324-green`, branch `vx-1324-what-ran-green`). Evidence classes on every claim: **MEASURED** (a named run or command's output) · **TRACED** (code or history read by me) · **READING** (not yet shown) · **PENDING** (a window or a build owes it).
 
@@ -13,9 +13,9 @@ The brief is `notes/plans/vx-1324-test-harness-part-three.md`, UNIT 9 BRIEF; A-1
 | 0 | Required reading, myself: CLAUDE.md and its canon; `notes/SessionResiliencyProtocol.md`; the plan whole; unit 3's record whole; unit 6's record whole; session 5a's record whole; session 5b's record — PIECE 1, ROW A AS BUILT, ROW B AS BUILT and what follows them; unit 4's AS BUILT, FOR THE ORCHESTRATOR and FENCE; unit 2's PIECE 3; unit 2b's PIECE 2 and 3; unit 1b's C1 and C2 | DONE |
 | 1 | The classification, on paper first | DONE (this commit) — PIECE 1 below: 89 files, **61 KEEP, 28 PARK, 0 MIXED** |
 | 2 | The one removal commit, and its three checks | DONE (this commit) — PIECE 2 below: 22 files back to main's text, 6 removed; the three checks shown |
-| 3 | Compile: one Mac `build-for-testing` from scratch | NOT-STARTED — waits for the lift and the orchestrator's word |
-| 4 | The headless pins, re-run | NOT-STARTED |
-| 5 | The three green legs again (WINDOW PLAN, READY, the GO) | NOT-STARTED |
+| 3 | Compile: one Mac `build-for-testing` from scratch | PLANNED — the build line is PIECE 3 below; NOT RUN (a QUIET; the orchestrator's word starts it) |
+| 4 | The headless pins, re-run | DONE (this commit) — 35 of 35 and 17 of 17; 21 of 21 and 14 of 14; 9 of 9 (PIECE 4 below) |
+| 5 | The three green legs again (WINDOW PLAN, READY, the GO) | PLANNED — the WINDOW PLAN below (three legs, every TYPE array re-counted on this tree: 43, 114, 98); READY is owed after the build |
 | 6 | The final comment pass | NOT-STARTED |
 
 ## PIECE 1 — THE CLASSIFICATION (TRACED from the branch's history; MEASURED by the commands quoted)
@@ -145,3 +145,73 @@ Units: U3 = unit 3 (the run driver) · U6 = unit 6 (the walk kit and the skills)
 3. `git diff --cached --stat vx-1324-test-harness-part-three -- <the 61 kept paths>` → *(nothing)*: every kept file is byte-identical to the parked branch's tip (`5d5ee856f`). Beside it: `git diff --cached --name-status vx-1324-test-harness-part-three` lists the 22 M and 6 D above and this record (A) — nothing else, and nothing outside the two test targets but the record; and the staged tree against main names exactly 61 files under `App Tools .claude Sources Package.swift`, the same 61 as PIECE 1's KEEP rows (`diff` of the sorted lists empty).
 
 **No scratchpad probe is carried:** neither test target has a `scratchpad/` folder in this worktree.
+
+## PIECE 3 — THE BUILD LINE (WRITTEN; NOT RUN — a QUIET is on, and the build waits for the orchestrator's word)
+
+One Mac `build-for-testing` from scratch, in this worktree (nothing else of this run builds here, so no pinned checkout is needed — A-1324-25's condition is another session's uncompiled edits in the same tree, and this worktree has only this session). The phone target is main's again, byte for byte (PIECE 2, check 1), so it is not built. Disk: 67 GiB free at the plan (`df -h`); one Mac set is about 3.3 GB.
+
+```zsh
+cd ~/dev/variorum-vx-1324-green/App/Variorum
+[[ -e ~/dev/variorum-vx-1324/App/Variorum/DerivedData/vx1324-QUIET ]] && print QUIET   # read IMMEDIATELY before; if it prints, nothing starts
+git status --porcelain; git rev-parse --short HEAD                                     # empty; the commit the products are built at
+[[ -e DerivedData/vx1324-green ]] && print "the folder exists: not from scratch"       # it must not
+perl -MPOSIX -e 'my $p = fork // die; if ($p == 0) { POSIX::setsid(); open STDIN, "<", "/dev/null"; open STDOUT, ">", "DerivedData/vx1324-green-build.log"; open STDERR, ">&STDOUT"; exec "xcodebuild", "build-for-testing", "-scheme", "Variorum", "-destination", "platform=macOS", "-configuration", "Debug", "-derivedDataPath", "DerivedData/vx1324-green" } print "started $p\n"'
+# then poll, each call well under three minutes:
+#   for i in {1..30}; do grep -q -E '\*\* TEST BUILD (SUCCEEDED|FAILED) \*\*' DerivedData/vx1324-green-build.log && break; sleep 5; done; tail -3 DerivedData/vx1324-green-build.log
+```
+
+**Read after it ends:** the line `** TEST BUILD SUCCEEDED **` (or every `error:` line, each traced before anything else); every `warning:` on a line of a kept file this run changed (`git diff -U0 origin/main...HEAD -- App` gives the lines); the one `.xctestrun` under `DerivedData/vx1324-green/Build/Products/` (session 5a's was `Variorum_Variorum_macosx27.0-arm64.xctestrun`). **Predicted:** SUCCEEDED, no warning on a changed line — the kept code compiled whole twice before with the parked code beside it (session 5a's set at `eab3edc40`; session 5c's at `346fe9a35`, which held 5a's and the marks' files exactly as they are here), and no kept file names a parked symbol (PIECE 2, check 2). What this build shows that no earlier one did: the kept code compiling WITHOUT the parked files beside it — and the committed tree with no probe in it (session 5a's open item, its NOT DONE (5)).
+
+## PIECE 4 — THE HEADLESS PINS (MEASURED, 2026-12-14 04:19–04:22, at `d0f6333ab`, this worktree; shell and Python only)
+
+Each script's header and what it calls were read first (TRACED): `Tools/hosted-run-pins.zsh` runs copies of the driver, `Tools/stage` and `Tools/assert-tests-ran` in a temporary folder under a throwaway `HOME`, with `xcodebuild` and `sample` as stubs first on its `PATH` (its own check that `whence -p` finds them there), and its `swift test` case is refused by the driver before anything runs (exit 70, "not-ran"; no mutant takes that refusal out); `Tools/comment-only-pins.zsh` builds throwaway git repositories in a temporary folder; `Tools/WalkKit/pins/press-exit-two.zsh` cuts `press` out of the walk script by its own text and sources the Castle walk library under a throwaway `HOME`, with `vis-ax` a stub and the author check, the activation, `osascript`, `cliclick` and `sleep` functions that only log (the library's `swiftc` lines are inside `wk_setup` and `wk_words_guard_build`, which the pin never calls). None starts a compiler, a test host, a simulator, the app, or a pointer, key or capture tool; none posts to the screen. `first-run-walk.sh` was not run in any form.
+
+| Script | Its own line, as printed (the absolute path written `~/…`) | The record's figure | Seconds |
+|---|---|---|---|
+| `zsh Tools/hosted-run-pins.zsh` | "hosted-run pins: 0 failing of 35 (under: ~/dev/variorum-vx-1324-green/Tools/hosted-run)" — 35 PASS lines | 35 green (unit 3) | 26 |
+| `zsh Tools/hosted-run-pins.zsh --mutants` | "hosted-run mutants: 17 of 17 went red (under: ~/dev/variorum-vx-1324-green/Tools/hosted-run)" | 17 of 17 | 82 |
+| `zsh Tools/comment-only-pins.zsh` | "comment-only pins: 0 failing of 21 (under: ~/dev/variorum-vx-1324-green/Tools/comment-only)" | 21 green (unit 6) | 3 |
+| `zsh Tools/comment-only-pins.zsh --mutants` | "comment-only mutants: 14 of 14 went red" | 14 of 14 | 2 |
+| `zsh Tools/WalkKit/pins/press-exit-two.zsh` | "press-exit-two: 0 failing of 9 (under: ~/dev/variorum-vx-1324-green/Tools/WalkKit/first-run-walk.sh · ~/dev/variorum-vx-1324-green/Tools/WalkKit/castle-walk-lib.zsh)" | 9 green (unit 6) | 1 |
+
+Each exited 0. Load 2.4–2.6 at the time (`uptime`). Afterwards `git status --porcelain` was empty and no `__pycache__` folder was left.
+
+## WINDOW PLAN (piece 5; every leg RUNS prebuilt products with `test-without-building`; no build, source or scheme edit inside the window; NOT timing legs — no QUIET machine asked)
+
+**(1) The tree and the products.** Products: `App/Variorum/DerivedData/vx1324-green` (PIECE 3), built at this branch's commit that READY names; every later commit is notes only (`git diff --stat <built> HEAD -- App Tools .claude` empty at the GO). The run description: the one `.xctestrun` under `DerivedData/vx1324-green/Build/Products/` (read by `ls` at READY and written into each command as `$X`). No probe: the legs run the kept tree as it will merge — the three probes of the records (5a's, the marks' inside 5c's) were evidence for the build, kept as text, and are not run again (the brief).
+
+**(2) The legs**, each from `~/dev/variorum-vx-1324-green/App/Variorum` as
+
+```zsh
+../../Tools/hosted-run --targeted --expect-at-least <N> --evidence DerivedData/vx1324-green-window/<LEG> \
+  --note "unit 9: <LEG> on the green branch's products (<built sha>)" \
+  -- xcodebuild test-without-building -xctestrun "$X" -destination 'platform=macOS' "${only[@]}"
+```
+
+no `--claim` (more legs and reads follow each; the session releases after the last export); `--targeted` adds `-collect-test-diagnostics never` (A-1324-7). `only=(${^types/#/-only-testing:VariorumTests/})` — each entry `-only-testing:VariorumTests/<Type>`, TYPE names only; the driver's meta writes the names given against the suites the log shows started. **Each array re-counted on this tree** (MEASURED by reading: `probes/u9-count-tests.py.txt` counts the `@Test` functions in each type's body, its nested types and every `extension` of it, over code with comments and strings blanked; every type is a top-level suite, as each leg's 30 / 15 / 5 suites-started showed when it last ran):
+
+| Leg | `types` (count) | Tests (re-counted here; the record's figure) | Where it last ran green |
+|---|---|---|---|
+| L1 | `LeftWindowsCoverageTests KeptDefaultsTests OutlineRoomTests TrashSearchModelTests TakesEntryBandTests` (5) | 10 + 5 + 9 + 8 + 11 = **43** (43) | session 5a's L1: "✔ Test run with 43 tests in 5 suites passed after 30.229 seconds." |
+| M (the idle-commit marks) | `IdleSweepMarkTests FirstRoundRoadTests Phase9cAuthWiringTests SyncBeforeRoundTests ProdTestRoadTests SyncWalkFenceTests HostedSyncStatusReadTests PairFollowDoneDurableTests SyncReachabilityTriggerTests FirstRoundAfterTheReopenTests FirstRoundAfterTheActTests OfflineTypedUnlockRetryRoadTests TypedUnlockRetryOccasionTests FirstRunDrillTests KeptIdleSweepMarksTests` (15) | 2 + 7 + 14 + 8 + 14 + 7 + 3 + 1 + 9 + 3 + 5 + 5 + 5 + 11 + 4 = **98** (98) | session 5c's P1: "✔ Test run with 98 tests in 15 suites passed after 119.941 seconds." |
+| L2 | `MCPWillLockRoadRouteTests EmptySlotMakeMineRouteTests MakeMineRouteTests PlaintextExportBringInRouteTests PreDesignLandingsRouteTests PreDesignStartFreshRouteTests ProtectionCrossingRouteTests ProtectionFacesRouteTests ProtectionRoadRouteTests LibraryHandOffTests LibraryPortabilityDoorTests MCPStopRoadsDoorTests OtherLibrariesDeleteRouteTests RoadIdleDialRouteTests WordsClipboardLockRouteTests RoadLockRouteTests WordsLedgerCarryRouteTests SettingsLockCloseTests FirstRoundAfterTheActTests FirstRoundAfterTheReopenTests FirstRunDrillTests OfflineTypedUnlockRetryRoadTests PairFollowDoneDurableTests SecretCheckBootstrapTests WordsCardAfterAccountActTests AppBootstrapOffMainTests SetPassphraseRowRereadRouteTests RoadJoinFollowSurfaceTests ProtectionAccountRouteTests ProtectionRestoreReceiptTests` (30) | 4 2 2 2 2 4 5 5 8 3 6 6 2 2 2 5 2 5 5 3 11 5 1 2 7 4 1 5 2 1 = **114** (114) | session 5a's L2: "✔ Test run with 114 tests in 30 suites passed after 131.803 seconds." |
+
+**(3) The order, and the Debug defaults around each leg** (reads only; the brief's "exported before and after and compared key by key"):
+
+1. **At the GO:** zero Variorum instances by path (`pgrep -lx Variorum`; `pgrep -lf "MacOS/Variorum$"`; the installed app's folder written `/Applications/[V]ariorum.app/Contents/MacOS`); no booted simulator; `git status --porcelain` empty and the code equal to the built commit's; no other `xcodebuild` of this session's; `pgrep -fl "Problem Reporter"`; `uptime`.
+2. **E0:** `defaults export io.lduarte.Variorum.debug ~/.variorum/vx1324-u9-E0.plist` (refused if the file exists — a fresh name each time); the reminder test suite's key count (`io.lduarte.Variorum.vx306-reminder-tests.plist` in the Debug container's `Preferences`, read with `plistlib`); the four `OutlineRoomTests` keys and both `IdleCommitSweepMark.*` values as found.
+3. **L1**, then **E1**; **M**, then **E2**; **L2**, then **E3** — each export compared with the one before it by `probes/u9-defaults-diff.py.txt` (keys added, removed, changed; the reminder suite's count), and E3 with E0.
+4. **At the end:** zero instances by path; the result lines in the ENVIRONMENT TRAPS' form, one a leg (the run's own line, executed against expected, skipped, every failing test, restarts, new crash reports counted by time with `Retired/`, Problem Reporter — each from the driver's `meta.txt` and `result.txt`); `Tools/stage release --who vx-1324`. The products stay until the orchestrator's word (the ladder and the gate may want them).
+
+**(4) Predicted, before anything runs:**
+
+- **L1** (`--expect-at-least 43`): "✔ Test run with 43 tests in 5 suites passed" (about 30 s); executed 43, skipped 0; suites named 5, started 5; **the coverage line "left-windows coverage: 889 files, 323 make a window, 390 helpers, opt-outs none"** — 887 at session 5a's L1 plus the marks' two new files (`KeptIdleSweepMarks.swift`, `KeptIdleSweepMarksTests.swift`; neither makes or names a window — grep), the parked new files gone: 892 Swift files under the target on the parked tip, 889 here (`find`, the scratchpad skipped as the scan skips it); 0 uncovered. The scan reads the sources from the worktree at RUN time, so the worktree must hold exactly the committed tree. **E0 → E1: 0 keys added, removed or changed** (5a's L1: the four keys as found; `KeptDefaultsTests`' app-domain entry removed in and out); the reminder suite's count unchanged.
+- **M** (`--expect-at-least 98`): "✔ Test run with 98 tests in 15 suites passed" (about 120 s); executed 98, skipped 0; 15 named, 15 started; no known issue; **the marks' guard silent** (0 lines holding "outside `.keptIdleSweepMarks`"). **E1 → E2: 0 keys changed** (5c's P1 read 0 / 0 / 0 on the same files).
+- **L2** (`--expect-at-least 114`): "✔ Test run with 114 tests in 30 suites passed" (about 132 s); executed 114, skipped 0; 30 named, 30 started; no known issue; **both guards silent** (0 lines holding "outside `.keptDefaults(suite:)`", 0 holding "outside `.keptIdleSweepMarks`" — the five of the 30 that reach a services composition through `FirstRoundWorld.composeServices` carry the marks' trait: `FirstRoundAfterTheActTests`, `FirstRoundAfterTheReopenTests`, `FirstRunDrillTests`, `OfflineTypedUnlockRetryRoadTests`, `PairFollowDoneDurableTests`; the other 25 compose no services — TRACED: the 16 test-side `AppServices(` compositions are in ten files, each with its guard line, and the eleventh file that names `AppServices(` holds it in a string a source scan reads). **E2 → E3: 0 keys changed — including `IdleCommitSweepMark.Variorum`, which session 5a's L2 left moved (F-1324-3) on a tree WITHOUT the marks' trait;** this leg is the first run of the 30 with it. The reminder suite's count unchanged. A mark that moves here anyway is the marks' own stated READING (a sweep's write racing the test's stop; 5b's PIECE 1, "What stays a reading") — said by name and traced, never restored by hand.
+- **E0 → E3:** 0 keys differ.
+
+**Predicted reds: none.** Any failing test, a guard line, a moved key, or a count off its prediction is mine to explain before anything else.
+
+**(5) Minutes, honestly:** L1 about 1, M about 2.5, L2 about 2.5, the four exports and the reads about 2, the checks at the GO and the end about 2 — **about 10; asking 15.** Not timing legs: no QUIET machine needed; they may run beside other efforts' builds.
+
+**(6) A rule of the window:** an unpredicted red ends the window after that leg's read: no further leg starts, the last export is taken, the stage is released, and the red comes back traced.
