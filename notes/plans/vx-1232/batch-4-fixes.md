@@ -272,3 +272,23 @@ Only the false clause changed. `BookRowMenu`'s line keeps its `13i-d U5b` batch 
   - **The test is there:** the test binary holds `commandFRightAfterTheLandingsSecondCorrectionMisroutesTheFieldsFocus`, a test of `TakesFindBoardTests`.
   - **The worktree is gone, the products are kept:** `git worktree remove --force ~/dev/variorum-vx-1232-mainref` ran after a clean `git status`.
   - **What still runs:** the xctestrun's `SourceFilesCommonPathPrefix` and `SourceFiles` keys name the removed worktree. They are source metadata and running does not need them. The find-bar test reads nothing from disk; I checked its file, which has no `#filePath` and no file read. A suite that walks the sources through `#filePath` (for example `DragTypeDeclarationTests`' scan) would find no sources on this product, so it serves the find-bar test alone, as asked.
+
+## ROUND 1 FIXES, THE SECOND MERGE-IN (the tag fold) AND VX-1335 (a fresh implementer; the plan's THE LADDER, ROUND 1 — the dispositions are binding)
+
+**Not done (said first):** IN PROGRESS. Nothing is compiled yet — the coordinator's STAGE QUIET holds every build until the orchestrator's GAP word; no hosted run, no stage claim, no app launch by this session (the hosted reds and greens are the orchestrator's window).
+
+### LIVE STATUS (round 1 fixes)
+
+| # | Piece | State |
+|---|---|---|
+| X0 | Reading: CLAUDE.md and its canon; the plan's THE LADDER (ROUND 1's table), A-1232-16 with (g), A-1232-18, THE FENCE, ENVIRONMENT TRAPS, THE MERGE-IN PLAN; this record whole; the fold's record on main (`notes/plans/vx-1186-execution-plan.md` — BATCH 2's deliverables 2 and 4 and "Face lines owed"; `notes/plans/vx-1186-ladder-r1-opus.md` — MINOR-3); VX-1335's description (Linear, read) | DONE |
+| X1 | A — `git merge origin/main` (main at `ca4b76e09`: the fold's merge `3fa5cc415` plus four notes-only commits after it — checked: `git diff --stat 3fa5cc415 origin/main` names only `notes/`) | DONE — `6beb495fa`, merged clean, pushed. `RuleEditor.swift`, the one code file both sides changed, read whole after the merge (below) |
+| X2 | B — VX-1335 + the colour halves | PENDING |
+| X3 | C — R1-1 (expand-all bypasses the born-near rule) | PENDING |
+| X4 | D — R1-2 (`ReadingsViewModel.message`'s default arm) | PENDING |
+| X5 | E — R1-4 (the chapter heading's line through the landed line) | PENDING |
+| X6 | F — R1-5 (the in-flight state clears at the source's session end) | PENDING |
+| X7 | G — R1-7 (`dropLights`' dead `.post` arm) | PENDING |
+| X8 | H — R1-8's two ids | PENDING |
+| X9 | I — this record and the WINDOW PLAN | PENDING |
+| X10 | J — at GAP: build `vx1232-b4f` (and its red tree) | WAITING FOR GAP |
