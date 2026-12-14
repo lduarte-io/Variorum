@@ -2,9 +2,10 @@
 //  ZZSeedTemplateProbeTests.swift — PROBE, never committed (VariorumTests/scratchpad/).
 //
 //  The equivalence pin's comparison run over each constructed difference while EXPECTING
-//  EQUALITY, so the window shows it red by name four times: one changed row, and the id, clock
-//  and random generators each left one draw short. Recipe S (the cheaper seed). Predicted: every
-//  case of both tests RED, each issue naming its difference; nothing else fails.
+//  EQUALITY, so the window shows it red by name five times: one changed row, one outbox row
+//  removed, and the id, clock and random generators each left one draw short. Recipe S (the
+//  cheaper seed). Predicted: every case of all three tests RED, each issue naming its difference;
+//  nothing else fails.
 //
 
 import Dependencies
@@ -22,7 +23,9 @@ private struct ZZAfter {
 }
 
 @MainActor
-private func zzSherlock(_ serving: SeededStoreTemplate.Serving, change: Bool = false) async throws -> ZZAfter {
+private func zzSherlock(
+    _ serving: SeededStoreTemplate.Serving, change: Bool = false, removeOutboxRow: Bool = false
+) async throws -> ZZAfter {
     try await SeededStoreTemplate.$serving.withValue(serving) {
         try await SeededStoreTemplate.withSherlockWorld { _, db in
             if change {
@@ -31,6 +34,11 @@ private func zzSherlock(_ serving: SeededStoreTemplate.Serving, change: Bool = f
                         UPDATE reading SET name = name || ' changed'
                         WHERE rowid = (SELECT min(rowid) FROM reading)
                         """)
+                }
+            }
+            if removeOutboxRow {
+                try db.write { db in
+                    try db.execute(sql: "DELETE FROM sync_outbox WHERE rowid = (SELECT min(rowid) FROM sync_outbox)")
                 }
             }
             @Dependency(\.uuid) var uuid
@@ -51,6 +59,14 @@ struct ZZSeedTemplateProbeTests {
         let changed = try await zzSherlock(.copy(shortBy: nil), change: true)
         let difference = StoreImage.firstDifference(try StoreImage.of(fresh.store), try StoreImage.of(changed.store))
         #expect(difference == nil, "PROBE row: \(difference ?? "")")
+    }
+
+    @Test func aRemovedOutboxRowInTheCopyComparesEqual() async throws {
+        _ = try await zzSherlock(.served)
+        let fresh = try await zzSherlock(.fresh)
+        let removed = try await zzSherlock(.copy(shortBy: nil), removeOutboxRow: true)
+        let difference = StoreImage.firstDifference(try StoreImage.of(fresh.store), try StoreImage.of(removed.store))
+        #expect(difference == nil, "PROBE outbox: \(difference ?? "")")
     }
 
     @Test(arguments: SeededStoreTemplate.Draw.allCases)

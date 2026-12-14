@@ -20,6 +20,12 @@
 //    · A recipe's world creates the store and hands it to the test's body only after the
 //      template has returned, so nothing can read or write the store before the copy lands.
 //
+//  One column is not reproduced: a copy carries the capture's `sync_outbox.queued_at` stamps,
+//  older than a fresh store's own by however long the host has run. SQLite's clock writes that
+//  column, so no two stores ever agree on it, and nothing reads it — the comparison leaves it out
+//  (`StoreImage.excluded`), and `SeededStoreTemplateTests` fails by name if product code ever
+//  does more with it than declare it and insert it.
+//
 //  `VARIORUM_SEED_TEMPLATE=off` in the host's environment (`TEST_RUNNER_VARIORUM_SEED_TEMPLATE=off`
 //  in front of xcodebuild) makes every ask run the seed for real and nothing else: a measuring and
 //  diagnostic road only, never a gate's. The pin sets its own serving and ignores it.
@@ -221,11 +227,22 @@ enum SeededStoreTemplate {
 /// Everything a store holds that the template must reproduce: its schema, `user_version`, and
 /// every table's rows in rowid order (a `WITHOUT ROWID` table by its full column list) — the
 /// synced tables, the outbox and sync bookkeeping, the search index's own tables and the
-/// local-only tables alike. A virtual table is read through its shadow tables.
+/// local-only tables alike. A virtual table is read through its shadow tables. One column is
+/// left out by name (`excluded`); its table's other columns are still read row for row.
 struct StoreImage: Equatable, Sendable {
     var schema: [[String]]
     var userVersion: Int
     var tables: [String: [[DatabaseValue]]]
+
+    /// The one column no comparison reads: the outbox's `queued_at`, which the capture trigger,
+    /// a migration and two sync writes stamp with SQLite's own clock (`strftime(…, 'now')`), so
+    /// two stores opened seconds apart already differ in it. Nothing in product code reads it;
+    /// `SeededStoreTemplateTests.theOutboxStampIsOnlyEverDeclaredAndInserted` holds that.
+    static let excluded: [String: String] = ["sync_outbox": "queued_at"]
+
+    struct ExcludedColumnGone: Error, CustomStringConvertible {
+        let description: String
+    }
 
     static func of(_ store: AppDatabase) throws -> StoreImage {
         try store.read { db in
@@ -244,7 +261,17 @@ struct StoreImage: Equatable, Sendable {
                 } else {
                     order = "rowid"
                 }
-                tables[name] = try Row.fetchAll(db, sql: "SELECT * FROM \(quoted) ORDER BY \(order)")
+                var columns = "*"
+                if let left = excluded[name] {
+                    let names = try Row.fetchAll(db, sql: "PRAGMA table_info(\(quoted))").map { row -> String in row["name"] }
+                    guard names.contains(left) else {
+                        throw ExcludedColumnGone(description: "StoreImage: \(name).\(left) is no longer a column — the one exclusion names nothing")
+                    }
+                    columns = names.filter { $0 != left }
+                        .map { "\"" + $0.replacingOccurrences(of: "\"", with: "\"\"") + "\"" }
+                        .joined(separator: ", ")
+                }
+                tables[name] = try Row.fetchAll(db, sql: "SELECT \(columns) FROM \(quoted) ORDER BY \(order)")
                     .map { Array($0.databaseValues) }
             }
             let userVersion = try Int.fetchOne(db, sql: "PRAGMA user_version") ?? 0

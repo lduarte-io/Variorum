@@ -1,6 +1,6 @@
 # VX-1324 UNIT 4 — the seeded-store template (VX-1266; VX-1261's lever L3)
 
-**NOT DONE (first line, kept current):** BUILT to A-1324-23, and the window's PART A ran: **L1 (the pin) RED** — every copy refused at the template's pre-seed check by `sync_outbox.queued_at`, which SQLite's own clock stamps (FINDING F-U4-1); L2 and the timing legs NOT RUN. The shape cannot hold as ruled on that one column; the options wait for the architect, and nothing is re-run or changed without the word. The predicted saving is not measured.
+**NOT DONE (first line, kept current):** the window's part A ran RED on the pin (F-U4-1, ruled F-1324-4 / A-1324-24); the comparison now leaves out ONE column, `sync_outbox.queued_at`, by name, with its reason pinned by a scan and the outbox still checked row for row. These edits are WRITTEN and NOT YET COMPILED (a QUIET for builds); owed: the one rebuild into `DerivedData/vx1324-u4-after` with the probe, then part A again from L1, then part B. Nothing of the copy road has run past the pre-seed check; the predicted saving is not measured.
 
 The brief is `notes/plans/vx-1324-test-harness-part-three.md`, "UNIT 4 BRIEF — the seeded-store template … as adapted for this run", which binds `notes/plans/vx-1261-faster-test-runs.md`, "UNIT 3 BRIEF, SECOND SESSION — a seeded-store template", with this run's changes on top. This run's BINDING PRINCIPLES (S-1…S-6, VX-1260's H-1…H-5), its rulings (A-1324-1…22), its review focus 9 and its ENVIRONMENT TRAPS bind. Evidence classes on every claim: **MEASURED** (a named run or log) · **TRACED** (code read by me) · **READING** (not yet shown) · **PENDING** (a window owes it).
 
@@ -17,9 +17,9 @@ The brief is `notes/plans/vx-1324-test-harness-part-three.md`, "UNIT 4 BRIEF —
 | 1 | Which tests may take a copy, one by one — re-derived on this tree | DONE (this commit) — 89 seeding test functions, 356.9 s of the kept gate run; 19 functions (20 seeds) may take a copy, in two recipes |
 | P | THE PROPOSAL — the template's shape — then RETURN | DONE (`8bf19ff2f`) — RULED, A-1324-23 (accepted with four conditions) |
 | 2 | The template and its two recipes; the five suites' forwards | BUILT AND COMPILING (this commit) — PENDING its window (nothing has run) |
-| 3 | The equivalence pin, its power checks, the template's refusals, the seeder-pin scan | BUILT AND COMPILING (this commit) — PENDING its window |
+| 3 | The equivalence pin, its power checks, the template's refusals, the seeder-pin scan | BUILT; AMENDED by A-1324-24 (this commit): the one-column exclusion, the removed-outbox-row check, the stamp scan — WRITTEN, NOT YET COMPILED |
 | 4 | Measured: each changed suite alone, three launches a side, before and after | NOT-STARTED |
-| W | The products, the WINDOW PLAN, READY; the window | PART A RUN (23:29–23:30, released): L1 RED by F-U4-1 (four refusals at the pre-seed check, one green); L2 NOT RUN (the stop rule); part B not started — **WAITING FOR THE ARCHITECT'S WORD on F-U4-1** |
+| W | The products, the WINDOW PLAN, READY; the window | PART A RUN ONCE (23:29–23:30): L1 RED by F-U4-1, L2 not run. AMENDED (this commit); owed: the rebuild (after the QUIET), then READY for part A again from L1 |
 
 ## PIECE 1 — which tests seed, under which values, and which may take a copy (re-derived on this tree)
 
@@ -220,6 +220,14 @@ One product set, `DerivedData/vx1324-u4-after`, at the final tree, the probe in 
 
 **Built:** `build-for-testing`, scheme `Variorum`, `platform=macOS`, Debug, into `DerivedData/vx1324-u4-after`. The first build (from `18b51e878`, 23:11) FAILED on this unit's own code, two faults: the engine's generic demanded `Equatable` and the app's `SampleLibrarySeeder.Outcome` conformance is main-actor-isolated (the engine never compares results, so the requirement went); and the helper replacement in the Welcome suite had swallowed its private `poll` (restored verbatim). The second build, 23:16, on exactly this commit's content but one `try` (a warning, then removed): "** TEST BUILD SUCCEEDED **", 0 errors. **It is also the proof that the committed tree compiles without session 5a's probe:** the target compiled whole on `18b51e878` plus these fixes, and `18b51e878`'s tree holds session 5a's closing commit `1f8c60e0a` unchanged under `App/Variorum/VariorumTests/` but for this unit's seven files.
 
+
+**Amended by A-1324-24 (after part A's L1, F-U4-1 / F-1324-4) — the one exclusion and its guards:**
+- `StoreImage.excluded = ["sync_outbox": "queued_at"]`: `StoreImage.of` reads `sync_outbox` by its other columns (`table_name`, `row_id`), row for row in rowid order, and every other table as before; it throws by name if the excluded column ever stops existing, so the exclusion can never silently name nothing. The same `StoreImage` serves the template's pre-seed check and the pin, so both leave out exactly that column and nothing else.
+- **The reason pinned** — `SeededStoreTemplateTests.theOutboxStampIsOnlyEverDeclaredAndInserted()`: every `.swift` file under `Sources/`, `App/Variorum/Variorum`, `App/Variorum/Shared` and `App/Variorum/VariorumMobile` (through `LeftWindowsCoverage.sources`), every line naming `queued_at` or `queuedAt`; a line is allowed only as a comment, a declaration (`queued_at  TEXT NOT NULL,` whole) or an insert's column list (`INSERT [OR REPLACE] INTO sync_outbox (table_name, row_id, queued_at)` whole); any other line fails by name with its file and line, in words that send the reader to `StoreImage.excluded`. Re-derived by grep on this tree: two declarations (`Migrations.swift`, `LocalMachineryRecreation.swift`), four inserts (`Triggers.swift`, `Migrations.swift`, two in `SyncEngine.swift`), one doc comment (`Triggers.swift`) — the orchestrator's count. Its own rule cases: the three allowed shapes pass and are counted; a select of the column, an order by it, a Swift `queuedAt`, and an insert that copies it from another table are each caught.
+- **The outbox is not blinded:** in each recipe's pin, a copy with one `sync_outbox` row removed must be named by its table ("table sync_outbox: …").
+- **The header** says what a copy carries: the capture's `queued_at` stamps, older than a fresh store's own by however long the host has run, in a column nothing reads.
+- **No second exclusion:** if the re-run shows any other first difference, I stop and return it as its own finding.
+
 ### Old to new (every changed line outside the two new files)
 
 | File | Old | New | The state reached, and how it is shown the same |
@@ -236,13 +244,13 @@ Every expectation line of the five suites is byte-unchanged (`git diff` against 
 
 ## WINDOW PLAN (one claim; this session runs it on the GO the orchestrator relays; A-1324-2)
 
-**(1) The tree and the products.** Code `229e47d73` plus the probe `App/Variorum/VariorumTests/scratchpad/ZZSeedTemplateProbeTests.swift` (gitignored; its text is `notes/plans/vx-1324/probes/u4-template-probe.swift.txt`, byte-identical). ONE product set: `DerivedData/vx1324-u4-after` (built 23:20, "** TEST BUILD SUCCEEDED **", `build3.log`), `X=DerivedData/vx1324-u4-after/Build/Products/Variorum_Variorum_macosx27.0-arm64.xctestrun`. The BEFORE and AFTER legs both run on it: OFF = `TEST_RUNNER_VARIORUM_SEED_TEMPLATE=off` in front of the driver (every ask seeds for real by the suites' old road); ON = no knob (A-1324-23 (2)). Every leg through `Tools/hosted-run --targeted` (it adds `-collect-test-diagnostics never`, A-1324-7) into its own folder under `DerivedData/vx1324-u4-window/`, WITHOUT `--claim` (more legs follow; I release at the end). The normal host; nothing activated.
+**(1) The tree and the products.** Code: the commit that brings A-1324-24's amendment (its SHA is named at READY; the set built from `229e47d73` for part A's first run is rebuilt over it) plus the probe `App/Variorum/VariorumTests/scratchpad/ZZSeedTemplateProbeTests.swift` (gitignored; its text is `notes/plans/vx-1324/probes/u4-template-probe.swift.txt`, byte-identical). ONE product set: `DerivedData/vx1324-u4-after` (first built 23:20; the rebuild over the amendment is owed), `X=DerivedData/vx1324-u4-after/Build/Products/Variorum_Variorum_macosx27.0-arm64.xctestrun`. The BEFORE and AFTER legs both run on it: OFF = `TEST_RUNNER_VARIORUM_SEED_TEMPLATE=off` in front of the driver (every ask seeds for real by the suites' old road); ON = no knob (A-1324-23 (2)). Every leg through `Tools/hosted-run --targeted` (it adds `-collect-test-diagnostics never`, A-1324-7) into its own folder under `DerivedData/vx1324-u4-window/`, WITHOUT `--claim` (more legs follow; I release at the end). The normal host; nothing activated.
 
 **(2) The legs, from `App/Variorum`** — each `../../Tools/hosted-run --targeted --evidence DerivedData/vx1324-u4-window/<leg> --expect-at-least <N> -- xcodebuild test-without-building -xctestrun "$X" -destination platform=macOS "${<array>[@]}"`, one foreground call each:
 
 ```zsh
-P=(-only-testing:VariorumTests/SeededStoreTemplateTests)                         # 1 suite, 5 tests
-Z=(-only-testing:VariorumTests/ZZSeedTemplateProbeTests)                         # 1 suite, 2 tests (one over 3 cases)
+P=(-only-testing:VariorumTests/SeededStoreTemplateTests)                         # 1 suite, 6 tests
+Z=(-only-testing:VariorumTests/ZZSeedTemplateProbeTests)                         # 1 suite, 3 tests (one over 3 cases)
 W=(-only-testing:VariorumTests/SampleLibraryWelcomeTests)                        # 1 suite, 16 tests
 S=(-only-testing:VariorumTests/ReadNoteHeightsCalibrationTests -only-testing:VariorumTests/ReadNoteLandingTests
    -only-testing:VariorumTests/ReadingFlowEstimateMeasureTests -only-testing:VariorumTests/ModesSherlockMeasureTests)  # 4 suites, 12 tests
@@ -251,15 +259,15 @@ S=(-only-testing:VariorumTests/ReadNoteHeightsCalibrationTests -only-testing:Var
 | Leg | Suites (TYPE names), count | Knob | Predicted, named before it runs |
 |---|---|---|---|
 | P0 | — | — | zero Variorum instances by path; `uptime`; the Debug defaults domain's key count (`defaults read io.lduarte.Variorum.debug \| grep -c ' = '`) |
-| L1 — the pin | `P` (1 suite, 5 tests) | none | "✔ Test run with 5 tests in 1 suite passed" in about 20–30 s; the console shows `seed template (welcome-library): seeded for real and captured — <n> ids, <n> clock reads, <n> random draws` (every count above 0) and the same for `sherlock`, then `copied` lines; no `skipped:` line |
-| L2 — the probe | `Z` (1 suite, 2 tests) | none | "✘ Test run with 2 tests in 1 suite failed … with 4 issues." — exactly four, each by name: `PROBE row: table reading, row 1: …`; `PROBE id short — next id …`; `PROBE clock short — next clock …`; `PROBE random short — next random …` (one expectation red per short case, the other two of that case green). Any other issue is a stop |
+| L1 — the pin (`--expect-at-least 6`) | `P` (1 suite, 6 tests) | none | "✔ Test run with 6 tests in 1 suite passed" in about 25–35 s; the console shows `seed template (welcome-library): seeded for real and captured — <n> ids, <n> clock reads, <n> random draws` (every count above 0) and the same for `sherlock`, then `copied` lines; the scan's line `outbox stamp: <n> product files, 2 declarations, 4 inserts, 1 comment lines`; no `skipped:` line. **Any first difference other than none — another column, another table — is a stop and its own finding (A-1324-24 (5)); no second exclusion is made here** |
+| L2 — the probe (`--expect-at-least 3`) | `Z` (1 suite, 3 tests) | none | "✘ Test run with 3 tests in 1 suite failed … with 5 issues." — exactly five, each by name: `PROBE row: table reading, row 1: …`; `PROBE outbox: table sync_outbox: <n> rows against <n−1>`; `PROBE id short — next id …`; `PROBE clock short — next clock …`; `PROBE random short — next random …` (one expectation red per short case, the other two of that case green). Any other issue is a stop |
 | TW-off-1, TW-on-1, TW-off-2, TW-on-2, TW-off-3, TW-on-3 (alternating, in that order) | `W` (1 suite, 16 tests) | OFF / ON | every launch "✔ Test run with 16 tests in 1 suite passed"; OFF about 78–86 s (the gate's in-run 81.2 s), its console 12 `seeded for real, not served` lines; ON about 14–20 s, its console one `captured` and eleven `copied` lines for `welcome-library` |
 | TS-off-1 … TS-on-3 (alternating) | `S` (4 suites, 12 tests) | OFF / ON | every launch "✔ Test run with 12 tests in 4 suites passed"; OFF about 94–102 s (the gate's in-run 98.1 s), 8 `not served` lines; ON about 70–78 s, one `captured` and seven `copied` lines for `sherlock` |
 | P9 | — | — | zero instances; the key count as at P0; `Tools/stage release --who vx-1324`; the result lines |
 
 Every leg's line carries what the driver writes: the run's own line, executed and skipped, every failing test by name, restarts, new crash reports by time, Problem Reporter, instances by path, `uptime` at both ends.
 
-**(3) The forced legs.** L2 only: nothing in the tree is reverted; the probe constructs each difference inside its own test (a `reading` row changed in a copy; copies left one draw short of ids, clock reads and random values) and expects equality — predicted RED four times by name, as above. The permanent form of the same four checks runs GREEN inside L1 (`aWelcomeLibraryCopyIsAFreshSeed`, `aSherlockCopyIsAFreshSeed`).
+**(3) The forced legs.** L2 only: nothing in the tree is reverted; the probe constructs each difference inside its own test (a `reading` row changed in a copy; one `sync_outbox` row removed from a copy; copies left one draw short of ids, clock reads and random values) and expects equality — predicted RED five times by name, as above. The permanent form of the same five checks runs GREEN inside L1 (`aWelcomeLibraryCopyIsAFreshSeed`, `aSherlockCopyIsAFreshSeed`).
 
 **Stops (A-1324-23 (4), and the plan's rule):** a served (ON) test red where its OFF twin in the same window is green is a red to explain before anything lands — I stop the window there, release, and say so; L1 red, or L2 red other than as predicted, stops the window too. A refusal of the template's ("this world is not the recipe's …", "this store is not the one the capture began from …") is a finding, never a flake.
 
