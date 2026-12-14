@@ -145,7 +145,7 @@ Her kickoff message is kept verbatim in `notes/handoffs/vx-1321-handoff.md`, "Ki
 | 2 | Batch 2 — the read side | DONE (tip `e0561e1bf`) — the sweep table 47 FIXED · 16 SAFE · 3 not-mine · 5 face lines reported; core 4,642 green with 13 expected known issues; verified by the orchestrator (its spot-check runs PENDING the QUIET lift) |
 | 3 | Batch 3 — the seed stamp, the Prince pin, the heal with B2, the granted face hunks | DONE (tip `a31548dfd`) — A, B, D done; **C BUILT THEN DROPPED WHOLE by her amendment** (`d8dbe8af5`; the build in history at `e4594bf76`, `dc11bd56f`); B CONFIRMED two Prince books (VX-1187 → Confirmed, Needs Lillian); verified by the orchestrator (below) |
 | L | The ladder | ROUND 1 DONE (`960ce0296`): 0 BLOCKER · 0 MAJOR · 5 MINOR · 2 NIT — no round 2 is earned; the ladder closes at round 1. Dispositions below; the fixes session is Lf |
-| Lf | The round-1 fixes and the final comment pass | IN-PROGRESS — a fresh `opus-implementer`, narrow; checked line-by-line by the orchestrator (a final round's fixes); its record is "ROUND-1 FIXES — RECORD" under the ladder section |
+| Lf | The round-1 fixes and the final comment pass | IMPLEMENTER DONE — the record is "ROUND-1 FIXES — RECORD" under the ladder section: R1-M2 `76327c929`, R1-M4 `83eda97b4` (set aside 54 → 43, both bar runs green), R1-N1 `9ae3a33a3`, the comment pass `baa3eae0f`, the suites at the end green with the expected known issues. PENDING the orchestrator's line-by-line check (a final round's fixes) |
 | H1 | The hosted window for batches 1a–1c's owed suites | DONE (14:50–14:56, claim `vx-1186`, background at dec11's GO; pin `5b1625c6e`) — Mac: "✔ Test run with 139 tests in 19 suites passed after 145.736 seconds."; phone (iPhone 17 Pro by id, fresh boot, settle honored): "✔ Test run with 30 tests in 6 suites passed after 2.446 seconds."; no failing test, no retry, no .ips; simulator shut down; logs in the pin's `DerivedData/vx1186-h1-*-test.log` |
 | 3 | Batch 3 — the seed stamp, the heal, the Prince pin | NOT-STARTED |
 | L | The ladder | NOT-STARTED |
@@ -999,20 +999,20 @@ The reviewer read SyncSpec and the post-mortem in full before the diff; its own 
 
 #### ROUND-1 FIXES — RECORD
 
-**NOT DONE (first, by contract): nothing yet — the record is opened before any code.** Out of this session's hands by its brief: R1-M1 (the orchestrator's, done), R1-M3 (VX-1335), R1-M5 (the gate's stage window), R1-N2 (recorded, no act); the hosted suites; anything under `Server/`.
+**NOT DONE (first, by contract): nothing the brief lists is left undone.** Not done, by the brief: R1-M1 (the orchestrator's, already done), R1-M3 (VX-1335), R1-M5 (the gate's stage window: the four hosted pins' revert legs), R1-N2 (recorded, no act), the hosted suites, anything under `Server/`. **Not done, by this pass's scope:** comments other efforts wrote in the touched files keep their older batch and ladder ids (a docs pass's, not this close's), and design §5's E31 sentence and E31's design row, which R1-M2's finding also names, are design-file text for the next design amendment, not code. **One claim from the brief was not written:** "dirtied by an older build" as a pre-pass occasion. I traced no mechanism for it (piece 1).
 
 *The implementer's working record (`opus-implementer`, xhigh). Opened before any code. No QUIET window was on at hand-off.*
 
-**LIVE STATUS** (no revert is in flight; no run is in flight)
+**LIVE STATUS** (CLOSED — no revert was run, none is in flight; no run is in flight; the tree is clean at the last commit. One coordinator note arrived during piece 5: a freeze from about 17:55. Every run ended by 17:48:21.)
 
 | # | Piece | Status |
 |---|---|---|
 | R | Required reading (CLAUDE.md and its canon, SyncSpec whole, this plan's section 5, the ladder section, the batch records, the findings file) | DONE |
-| 1 | R1-M2: `Sync/TagFold.swift`'s pre-pass doc corrected in place; batch 1b's E31 pin doc corrected the same way | DONE (this commit) — comments only, plus one assertion message string; compiled and run with piece 2's runs |
-| 2 | R1-M4: I5's exclusion narrowed in `TagPathFoldSoakTests.swift` (the mark clears the moment the device's row leaves local `sync_version` 0); the ORACLE doc; the default seeds and 1–1000 re-run, the set-aside count recorded (must fall from 54) | DONE (`83eda97b4`; runs recorded in this commit) — both GREEN on every invariant; **set aside over 1–1000: 54 → 43**; the default run 0 → 0 |
-| 3 | R1-N1: the drain's held-delete set computed once per iteration and passed to `drainChunks`; `TheDrainOrderTests` and `TagPathDrainConvergenceTests` run unmodified | DONE (this commit) — green, no test file touched |
-| 4 | The final comment pass over every file the effort touched (one commit) | DONE (this commit) — 31 files, comment lines only (`git diff -U0` shows no changed line outside a comment); the list below |
-| 5 | The fold suites once; the whole core package (width 24, `--skip PurgeSweepTeardownTests`, then that suite alone) | IN-PROGRESS — the fold suites DONE (green, the expected 10 known issues); the whole core package PENDING |
+| 1 | R1-M2: `Sync/TagFold.swift`'s pre-pass doc corrected in place; batch 1b's E31 pin doc corrected the same way | DONE (`76327c929`) — comments only, plus one assertion message string; compiled and run with piece 2's runs |
+| 2 | R1-M4: I5's exclusion narrowed in `TagPathFoldSoakTests.swift` (the mark clears the moment the device's row leaves local `sync_version` 0); the ORACLE doc; the default seeds and 1–1000 re-run, the set-aside count recorded (must fall from 54) | DONE (`83eda97b4`; runs recorded at `427d04eb9`) — both GREEN on every invariant; **set aside over 1–1000: 54 → 43**; the default run 0 → 0 |
+| 3 | R1-N1: the drain's held-delete set computed once per iteration and passed to `drainChunks`; `TheDrainOrderTests` and `TagPathDrainConvergenceTests` run unmodified | DONE (`9ae3a33a3`) — green, no test file touched |
+| 4 | The final comment pass over every file the effort touched (one commit) | DONE (`baa3eae0f`) — 31 files, comment lines only (`git diff -U0` shows no changed line outside a comment); the list below |
+| 5 | The fold suites once; the whole core package (width 24, `--skip PurgeSweepTeardownTests`, then that suite alone) | DONE (this commit) — fold suites 51 / 11 green, 10 known issues; core 4,644 / 647 green, 15 known issues; MCP 926 / 160; the teardown suite 4 / 1 — every known issue expected |
 
 ##### Piece 1 — R1-M2, as corrected
 
@@ -1064,7 +1064,13 @@ The reviewer read SyncSpec and the post-mortem in full before the diff; its own 
 ##### Piece 5 — the suites at the end
 
 - **The fold suites** (on `baa3eae0f`, `swift test --skip-build --filter 'TagPathFoldSoakTests|TagPathFoldTermsTests|TagFoldB1Tests|LostReplyChangeTests|TagFoldPrePassTests|TagPathDrainConvergenceTests|TheDrainOrderTests|TagFoldResolutionTests|TagFoldPointerSchemaTests|SampleTagStampConvergenceTests|PrinceSeedConvergenceTests'`): **"Test run with 51 tests in 11 suites passed after 6.286 seconds with 10 known issues."** The ten known issues, by test: `LostReplyChangeTests.aColourLaidOnATagWhoseUploadReplyWasLostSurvivesTheNextSync` (4) and `aTitleSetOnANoteWhoseUploadReplyWasLostSurvivesTheNextSync` (4) are VX-1334's; `PrinceSeedConvergenceTests.twoDevicesPrinceSeedsMeetingAtSignIn` (2) is VX-1187's. That is exactly the expected set. The randomized test's default run inside it is green on every invariant, with coverage identical to piece 2's default line. (Log `.build/vx1186-lf/fold-suites.log`, local.)
-- **The whole core package:** PENDING.
+- **The whole core package** (on `44e5efe85`; no `Sources/` change since `baa3eae0f`, `SWT_EXPERIMENTAL_MAXIMUM_PARALLELIZATION_WIDTH=24 swift test --skip-build --skip PurgeSweepTeardownTests`, then that suite alone — the earlier closes' shape): `VariorumMCPTests` **"✔ Test run with 926 tests in 160 suites passed after 44.578 seconds."**; `VariorumCoreTests` **"Test run with 4644 tests in 647 suites passed after 192.797 seconds with 15 known issues."**, exit 0; `PurgeSweepTeardownTests` alone **"✔ Test run with 4 tests in 1 suite passed after 3.674 seconds."** **The 15 known issues, by test, each expected:**
+  - the baseline's Castle pair: `theGuardBitesOnALockOffTheVaultsDescriptorAndAStaleCopy` (4) and `theResidualCastleAlwaysAskWithOnlyAPassphraseAtTheLobbyHealsAtTheWords` (1);
+  - VX-1334's: `LostReplyChangeTests.aColourLaidOnATagWhoseUploadReplyWasLostSurvivesTheNextSync` (4) and `aTitleSetOnANoteWhoseUploadReplyWasLostSurvivesTheNextSync` (4);
+  - VX-1187's: `PrinceSeedConvergenceTests.twoDevicesPrinceSeedsMeetingAtSignIn` (2).
+
+  The counts are identical to batch 3's C6 (4,644 / 647, 15; MCP 926 / 160), as they must be, since these fixes add no test. (Logs `.build/vx1186-lf/core.log`, `teardown.log`, local.)
+- **The coordinator's freeze note** (a machine freeze from about 17:55): the whole-core run started before its 17:46 cutoff and ended at 17:48; the teardown suite ran 17:48:16–17:48:21. No run straddled the freeze, and none is left PENDING.
 
 ## 9. Held for her (the morning bundle — nothing here stops the run)
 
