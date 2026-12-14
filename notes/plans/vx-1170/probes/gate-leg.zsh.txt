@@ -1,6 +1,6 @@
 #!/bin/zsh
 # The combined gate's leg driver (throwaway; its text is kept under notes/plans/vx-1170/probes/ when it produced evidence).
-# Usage: gate-leg.zsh <W1|W2|H1|H2|W3|W4|W5>   — started detached; writes DerivedData/vx1170-gate-w/<leg>/ via Tools/hosted-run.
+# Usage: gate-leg.zsh <W1|W2|H1|H2|W3|W4|W5|W5g>   — started detached; writes DerivedData/vx1170-gate-w/<leg>/ via Tools/hosted-run.
 leg=$1
 G=~/dev/variorum-vx-1170-gate
 cd $G/App/Variorum || exit 99
@@ -20,6 +20,7 @@ case $leg in
       [[ $leg == H1 && ${#types} != 622 ]] && { echo "H1 list holds ${#types}, not 622"; exit 96; }
       [[ $leg == H2 && ${#types} != 639 ]] && { echo "H2 list holds ${#types}, not 639"; exit 96; } ;;
   W5) prod=vx1170-gate-lru-rev;   mode=(--targeted);        types=(PaneFirstWidthTests);                     n=6 ;;
+  W5g) prod=vx1170-gate;         mode=(--targeted);        types=(PaneFirstWidthTests);                     n=6 ;;
   *) echo "unknown leg $leg"; exit 98 ;;
 esac
 X=$(print -r -- DerivedData/$prod/Build/Products/*.xctestrun(N))
