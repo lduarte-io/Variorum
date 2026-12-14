@@ -346,3 +346,23 @@ The coordinator's checks before it: zero Variorum instances, her app not running
 - 11:23:35: "✘ Test run with 8 tests in 1 suite failed after 9.331 seconds with 2 issues (including 1 known issue)."
 - 11:23:58: "✘ Test run with 8 tests in 1 suite failed after 9.321 seconds with 2 issues (including 1 known issue)."
 - Each: the same test, the same message at the same line ("Known issue was not recorded", `TakesFindBoardTests.swift:865:27`); `assert-tests-ran` each time "executed 8 (passed 6, failed 1, expected failures 1) - skipped 0" · "VERDICT: RED (1)". The failure is main's own, not this branch's: this run changes no line of Takes or of the find bar.
+
+**THE PHONE, whole** — every hosted phone suite on `DerivedData/vx1323-gate-phone` (the tip), the simulator booted fresh by id, `intelligencetasksd` disabled, settled five minutes, 11:29:39 to 11:45:29, exit 0.
+
+- **The run's own line: "━ Test run with 1346 tests in 243 suites passed after 939.200 seconds with 6 known issues."** and "** TEST EXECUTE SUCCEEDED **".
+- `Tools/assert-tests-ran`: "executed 1333 (passed 1330, failed 0, expected failures 3) - skipped 13 - from the result bundle" · "VERDICT: GREEN (0) - 1333 test(s) executed over 1 run(s)".
+- No failing test. The six known issues are the phone suites' standing six ("Mobile filter row — width, measured on the real surface", four; "Mobile Trash — PR2's recovery surface", two). 242 suite start lines were counted against the line's 243.
+- The simulator was shut down after it, never erased.
+
+**THE LOOK, last, on the gate product's own app** (the Debug app from `DerivedData/vx1323-gate-mac` on the dev store, signed out; 11:46 to 11:48). The leftover gathering "vx1323-longest", the longest sentence the app can say, at an 880-point window, the sentence's frame as accessibility reads it:
+
+| Voice | Outline | List | Read ▸ Pages | Book |
+|---|---|---|---|---|
+| Study | 281 × 64, whole on 4 lines | 278 × 42, whole on 3 (window 12: cut after 2) | 308 × 48, whole on 3 (cut after 2) | 308 × 48, whole on 3 (cut after 2) |
+| Terminal | 234 × 80, whole on 5 | 248 × 70, whole on 5 (cut after 2) | 280 × 64, whole on 4 (cut after 2) | 280 × 64, whole on 4 (cut after 2) |
+
+Eight pictures, local; the List picture in Study shows the sentence ending "and 2 more, were deleted." The voice was found Study, dark, and left Study, dark, read back from the radios. The app was quit by its own door; zero instances after.
+
+**Released 11:48:45.** No new `.ips` across the whole claim. The Debug app's settings against the coordinator's export taken before the claim: 1408 keys both, four changed (the two idle sweep marks, the backup log, one launches counter), appearance dark.
+
+**THE GATE, read whole (it is not called green):** the whole Mac ran whole and uncrashed with ONE failure, `TakesFindBoardTests.commandFRightAfterTheLandingsSecondCorrectionMisroutesTheFieldsFocus(_:)`, which main's own code fails alone three launches of three the same morning; the escape leg, the phone and the look hold. Her word, relayed by the coordinator dec11 as given in chat that morning: "tag delete can merge if the find bar test is its only failure."
