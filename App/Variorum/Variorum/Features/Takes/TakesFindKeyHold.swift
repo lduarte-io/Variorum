@@ -17,10 +17,13 @@
 //  app's ordinary road (`NSApp.sendEvent`: the other monitors, key
 //  equivalents, then the field's `keyDown` and its own input context), so a
 //  dead key or an input method composes in the field, ⌘V pastes there, and
-//  ⏎, ⇧⏎ and Esc act as the field's keys. Where
-//  the hold ends without the field — her click, the bound, the bar closing,
-//  the board or its window leaving, the window or the app losing the
-//  keyboard — the kept keys land in the find's query: nothing typed after ⌘F
+//  ⏎, ⇧⏎ and Esc act as the field's keys on the words typed before them
+//  (the bar makes its field's words the query before it acts). They go one
+//  at a time; a key that leaves the field without the keyboard (Esc closing
+//  the bar) is the last one sent. Where the hold ends without the field —
+//  her click, the bound, the bar closing, the board or its window leaving,
+//  the window or the app losing the keyboard — and for the keys after that
+//  last one, the kept keys land in the find's query: nothing typed after ⌘F
 //  is dropped or reaches a take (`notes/plans/vx-1170/fw3-fix.md`).
 //
 
@@ -313,7 +316,12 @@ final class TakesFindKeyHold {
     /// Ends the hold where the field does not hold the keyboard: the kept keys
     /// land in the find's query.
     func end() {
-        let events = stop()
+        land(stop())
+    }
+
+    /// Kept keys the field never received land in the query, typed as the
+    /// field would have typed them.
+    private func land(_ events: [(event: NSEvent, pasted: String?)]) {
         guard !events.isEmpty else { return }
         keysLandedInTheQuery += events.count
         let strokes = events.map {
@@ -348,20 +356,32 @@ final class TakesFindKeyHold {
     /// added first, and an event one consumes never reaches the others — so
     /// the hold, added at ⌘F, keeps a key before the app's longer-lived
     /// monitors see it, and a kept event sent again takes the whole ordinary
-    /// road once. It is sent only while the find field's editor really holds
-    /// the window's keyboard (the focus report AND AppKit's first responder);
-    /// otherwise the hold keeps holding.
+    /// road once. The hand-over starts only while the find field's editor
+    /// really holds the window's keyboard; otherwise the hold keeps holding.
+    /// The kept events go one at a time, and once one leaves the field
+    /// without the keyboard — Esc closing the bar — the rest are not sent
+    /// into a field on its way out: they land in the query (P-1170-6).
     private func handToTheField() {
-        guard isHolding, fieldHoldsKeyboard(),
-              let editor = window?.firstResponder as? NSTextView, editor.isFieldEditor
-        else { return }
+        guard isHolding, fieldHoldsTheWindowsKeyboard() else { return }
         let events = stop()
-        keysHandedToTheField += events.count
-        for kept in events {
+        for (index, kept) in events.enumerated() {
+            keysHandedToTheField += 1
             replaying = kept.event
             NSApp.sendEvent(kept.event)
             replaying = nil
+            let rest = index + 1
+            if rest < events.count, !fieldHoldsTheWindowsKeyboard() {
+                land(Array(events[rest...]))
+                return
+            }
         }
+    }
+
+    /// The find field's editor holds the window's keyboard: the bar's focus
+    /// report and AppKit's first responder agree.
+    private func fieldHoldsTheWindowsKeyboard() -> Bool {
+        guard fieldHoldsKeyboard(), let editor = window?.firstResponder as? NSTextView else { return false }
+        return editor.isFieldEditor
     }
 
     private func boundRanOut() {
