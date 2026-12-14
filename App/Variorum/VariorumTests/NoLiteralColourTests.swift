@@ -149,6 +149,11 @@ struct NoLiteralColourTests {
         return try NSRegularExpression(pattern: spellings.joined(separator: "|"))
     }
 
+    /// `VARIORUM_SCANS_ONE_BY_ONE=1`: the walk reads every file line by line —
+    /// the like-for-like measure on one product set; off in every ordinary
+    /// run, passed by no gate.
+    static let oneByOne = ProcessInfo.processInfo.environment["VARIORUM_SCANS_ONE_BY_ONE"] == "1"
+
     /// The walk of one root: the files it read and the offending lines, in
     /// the files' walk order and each file's line order. `gated: false`
     /// reads every file line by line (the road the gate stands in front of).
@@ -212,7 +217,8 @@ struct NoLiteralColourTests {
         for rootName in Self.scannedRoots {
             let root = Self.appRoot.appendingPathComponent(rootName)
             #expect(FileManager.default.fileExists(atPath: root.path), "root missing: \(rootName)")
-            let walked = try Self.walk(root, allowed: Self.allowed, allowedForms: Self.allowedForms)
+            let walked = try Self.walk(
+                root, allowed: Self.allowed, allowedForms: Self.allowedForms, gated: !Self.oneByOne)
             scanned += walked.scanned
             offenders += walked.offenders
         }

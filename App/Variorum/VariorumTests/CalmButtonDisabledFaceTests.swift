@@ -71,6 +71,11 @@ struct CalmButtonDisabledFaceTests {
         abs(a.0 - b.0) + abs(a.1 - b.1) + abs(a.2 - b.2)
     }
 
+    /// `VARIORUM_SCANS_ONE_BY_ONE=1`: every comparison below takes its
+    /// pixel-by-pixel road — the like-for-like measure on one product set;
+    /// off in every ordinary run, passed by no gate.
+    nonisolated static let oneByOne = ProcessInfo.processInfo.environment["VARIORUM_SCANS_ONE_BY_ONE"] == "1"
+
     /// **A rep's pixels read from its bytes, each distinct value converted
     /// once by `rgb` itself**, at the first place it is seen: `colorAt`
     /// answers from a pixel's samples alone, so a value's colour is the same
@@ -129,7 +134,7 @@ struct CalmButtonDisabledFaceTests {
     /// Pixels that differ between two renders of the same geometry.
     static func differing(_ a: NSBitmapImageRep, _ b: NSBitmapImageRep) -> Int {
         let width = min(a.pixelsWide, b.pixelsWide)
-        if sameFormat(a, b), let left = Bytes(a), let right = Bytes(b) {
+        if !oneByOne, sameFormat(a, b), let left = Bytes(a), let right = Bytes(b) {
             var count = 0
             for y in 0..<min(a.pixelsHigh, b.pixelsHigh) {
                 // Equal bytes in one format are equal colours: distance 0.
@@ -159,7 +164,7 @@ struct CalmButtonDisabledFaceTests {
     /// the room (the corner pixel) — the label's pull on the eye.
     static func strongestInk(_ rep: NSBitmapImageRep, columns: Range<Int>? = nil) -> Double {
         let span = columns ?? 0..<rep.pixelsWide
-        if span.lowerBound >= 0, span.upperBound <= rep.pixelsWide, let bytes = Bytes(rep) {
+        if !oneByOne, span.lowerBound >= 0, span.upperBound <= rep.pixelsWide, let bytes = Bytes(rep) {
             let room = rgb(rep, 0, 0)
             var strongest = 0.0
             var last: UInt32?
@@ -191,7 +196,7 @@ struct CalmButtonDisabledFaceTests {
     /// The columns (pixel x) where two renders differ anywhere — `open`'s
     /// columns and rows, read in `shut` at the same places.
     static func differingColumns(_ open: NSBitmapImageRep, _ shut: NSBitmapImageRep) -> [Int] {
-        if open.pixelsWide == shut.pixelsWide, open.pixelsHigh == shut.pixelsHigh, sameFormat(open, shut),
+        if !oneByOne, open.pixelsWide == shut.pixelsWide, open.pixelsHigh == shut.pixelsHigh, sameFormat(open, shut),
            let left = Bytes(open), let right = Bytes(shut) {
             var columns: [Int] = []
             for x in 0..<open.pixelsWide
