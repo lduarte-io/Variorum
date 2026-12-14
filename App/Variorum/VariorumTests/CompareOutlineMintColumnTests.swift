@@ -216,7 +216,8 @@ struct CompareOutlineMintOncePerFlightTests {
             // Both main-actor tasks: main's executor runs them in the order made.
             let first = Task { @MainActor in await model.makeOutlinePost() }
             let second = Task { @MainActor in
-                secondPressSawNothingLanded.setValue(model.peerSlots.allSatisfy { $0.postID == nil })
+                let nothingLanded = model.peerSlots.allSatisfy { $0.postID == nil }
+                secondPressSawNothingLanded.setValue(nothingLanded)
                 await model.makeOutlinePost()
             }
             await first.value
