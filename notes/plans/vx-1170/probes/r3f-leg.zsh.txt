@@ -1,0 +1,45 @@
+#!/bin/zsh
+# usage: r3f-leg.zsh <LEG> <products-dir> <expect-at-least> <normal|active> <knobs (VAR=val,… or ->)> <Type or Type/test()> [<…>…]
+LEG=$1; P=$2; N=$3; HOST=$4; KNOBS=$5; shift 5
+T=$HOME/dev/variorum-vx-1170
+W=$T/App/Variorum/DerivedData/vx1170-r3f-window; mkdir -p $W
+E=$HOME/dev/variorum/App/Variorum/DerivedData/vx1170-evidence
+X=$(print -l $P/Build/Products/Variorum_Variorum_macosx*.xctestrun | head -1)
+only=(); for t in "$@"; do only+=(-only-testing:VariorumTests/$t); done
+envs=(); [[ $KNOBS != - ]] && envs=(${(s:,:)KNOBS})
+ips() { ls ~/Library/Logs/DiagnosticReports/Variorum-*.ips 2>/dev/null | wc -l | tr -d ' ' }
+inst() { print "lx=[$(pgrep -lx Variorum | tr '\n' ';')] f=[$(pgrep -lf 'MacOS/Variorum$' | tr '\n' ';')]" }
+{
+  print "LEG $LEG START $(date '+%F %T')"; uptime
+  print "products $P · xctestrun $X · host $HOST · knobs $KNOBS · selections ${#only} (${(j: :)@})"
+  print "tree $(git -C $T rev-parse --short HEAD) porcelain=[$(git -C $T status --porcelain | tr '\n' ';')]"
+  print "instances at start: $(inst)"; print "ips at start: $(ips)"
+  print "problem reporter at start: [$(pgrep -x 'Problem Reporter' | tr '\n' ';')]"
+  print "other builds: [$(pgrep -x 'xcodebuild|swift-build|swift-frontend' | tr '\n' ';')]"
+} > $W/$LEG.meta 2>&1
+cd $T/App/Variorum
+if [[ $HOST == active ]]; then
+  env $envs ../../Tools/active-host xcodebuild test-without-building -xctestrun $X -destination 'platform=macOS' \
+    -resultBundlePath $W/$LEG.xcresult $only > $W/$LEG.log 2>&1
+else
+  env $envs xcodebuild test-without-building -xctestrun $X -destination 'platform=macOS' \
+    -resultBundlePath $W/$LEG.xcresult $only > $W/$LEG.log 2>&1
+fi
+rc=$?
+$T/Tools/assert-tests-ran $W/$LEG.xcresult $W/$LEG.log --expect-at-least $N > $W/$LEG.assert 2>&1; arc=$?
+{
+  print "command exit: $rc · assert exit: $arc"
+  print "run line: $(grep -a -E 'Test run with [0-9]+ tests? in [0-9]+ suites?' $W/$LEG.log | tail -1)"
+  print "assert: $(grep -a -E 'executed|skipped|GREEN|RED' $W/$LEG.assert | tr '\n' ' ' | cut -c1-400)"
+  print "restarts: $(grep -a -c 'Restarting after unexpected exit' $W/$LEG.log)"
+  print "failing: $(grep -a -E '^✘ Test .* recorded an issue' $W/$LEG.log | sed -E 's/ at [A-Za-z]+\.swift.*//' | sort -u | tr '\n' ';')"
+  print "known: $(grep -a -c 'recorded a known issue' $W/$LEG.log)"
+  print "prints: $(grep -a -E "VX1293-(PROMPT|FORCED|KEY)" $W/$LEG.log | tr "\n" ";" | cut -c1-600)"
+  print "view-update warnings: $(grep -a -c 'Modifying state during view update' $W/$LEG.log)"
+  print "active-host: $(grep -a -E '^ACTIVE-HOST\||^active-host:' $W/$LEG.log | tr '\n' ';' | cut -c1-600)"
+  print "instances at end: $(inst)"; print "ips at end: $(ips)"
+  print "problem reporter at end: [$(pgrep -x 'Problem Reporter' | tr '\n' ';')]"
+  print "LEG $LEG END $(date '+%F %T')"; uptime
+} >> $W/$LEG.meta 2>&1
+if [[ $arc != 0 || $rc != 0 ]] ; then mkdir -p $E; cp $W/$LEG.log $E/r3f-$LEG.log; fi
+print "$rc $arc" > $W/$LEG.done
