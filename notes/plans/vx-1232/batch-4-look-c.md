@@ -196,7 +196,7 @@ This report is the only file this session changes; it is committed by path (`git
 | 3 | The grants (checked, never prompted) | DONE 20:57 — `AX 1 SCREEN 1`; `AE:com.apple.systemevents notrunning`; the dev app's quit event NOT asked |
 | 4 | The app | DONE — `vx1232-b3` present: `io.lduarte.Variorum.debug` 1.7 (15852), executable 08:18. `variorum.whatsNew.lastVersion` reads 1.7; `appearanceChoice` reads dark. At 20:57 one Variorum process ran: the tag fold's gate test host (the `vx-1186-pin` worktree's `vx1186-gate` product) — the measurement in progress; `launch.zsh` refuses while any Variorum process of any path runs. Her app absent; Ambient down. Finder had no window on screen (its desktop only) |
 | 5 | READY to the orchestrator | DONE (this commit) |
-| 6 | The GO and the claim line | WAITS |
+| 6 | The GO and the claim line | WAITS — after the current hosted quiet (the coordinator's pins window, then vx-1170's); the GO brings the claim line, the defaults export and zero instances. **The third shelf APPROVED by the coordinator** as laid out (its name exactly as written; the put-backs as named). **Its rule for the deletes:** if Delete Shelf… asks anything about the books on it, the sheet is read before confirming — a shelf delete returns books to Unshelved and never touches a book, so any other wording is a finding to record, never clicked through |
 | 7 | Leg H's dressing, H1–H6, H's put-back | WAITS |
 | 8 | Leg I: I1, I2, I4, I6, I5, I7 | WAITS |
 | 9 | The Finder rows, last and together: H7, I3 | WAITS |
