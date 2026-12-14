@@ -98,7 +98,7 @@ struct MobileBookView: View {
                     }
                 }
                 if model.entries.isEmpty {
-                    // VX-1327: a gathering that can never show a note says why
+                    // VX-1327: a deleted tag's leftover gathering says why
                     // (her vocabulary inside, so never voice-cased).
                     Text(MobileBookViewModel.neverMatchesLine(model.reading, standing: model.standing)
                          ?? tokens.chromeLabel("No notes in this book yet."))

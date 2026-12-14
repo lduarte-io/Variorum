@@ -46,10 +46,11 @@ final class MobileBookViewModel {
     /// A gathering's rule standing (`Queries.ruleStanding`, VX-1327).
     private(set) var standing: Queries.RuleStanding = .none
 
-    /// **The empty page's words for a gathering that can never show a note**
-    /// (VX-1327 — the Mac's sentence, through the shared home); nil for a
-    /// book, an archived gathering, or one that can still match. Its way out
-    /// is Delete Gathering on Book Details and the shelf row.
+    /// **The empty page's words for a gathering a deleted tag has left unable
+    /// to show a note** (VX-1327 — the Mac's sentence, through the shared
+    /// home); nil for a book, an archived gathering, or any other gathering
+    /// (one that can still match, or never could). Its way out is Delete
+    /// Gathering on Book Details and the shelf row.
     static func neverMatchesLine(_ reading: Reading?, standing: Queries.RuleStanding) -> String? {
         guard let reading, reading.kind == .gathering, reading.archivedAt == nil, standing.isLeftover
         else { return nil }

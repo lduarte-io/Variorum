@@ -288,8 +288,8 @@ final class MobileTagsModel {
 
     /// Deletes the tag AND its subtree (the op's contract; the per-tag
     /// trigger tombstones applications) and, beside them, what `plan`
-    /// confirmed and the act still finds (`.empty`: the tags alone). The confirm
-    /// upstream named all of it — this just does it.
+    /// confirmed and the act still finds (`.empty`: the tags alone). The
+    /// confirm upstream named all of it — this just does it.
     func delete(_ id: String, removing plan: Queries.TagDeletionPlan) async {
         await run { ops in _ = try ops.deleteTag(id, removing: plan) }
     }

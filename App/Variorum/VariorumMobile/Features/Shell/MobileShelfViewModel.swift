@@ -29,7 +29,8 @@ final class MobileShelfViewModel {
     private(set) var books: [Queries.ShelfBook] = []
     private(set) var dailyBookID: String?
     private(set) var bookTags: [String: [String]] = [:]
-    /// 13i-a: gatherings' rule tags as live paths (rules hold IDs now).
+    /// 13i-a: gatherings' rule tags as named (rules hold IDs;
+    /// `Queries.ruleTagNames` reads a deleted term by the name it had).
     private(set) var ruleTags: [String: [StoredTagName]] = [:]
     /// VM-61: every value this slot holds is a refusal, so it speaks on the
     /// phone's one line as it is set (nil says nothing); no screen draws it.
