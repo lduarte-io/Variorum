@@ -1,0 +1,509 @@
+//
+//  ZZVX1324U8OutlineRigProbeTests.swift — VX-1324 unit 8's throwaway probe (never committed as code;
+//  its text is kept as notes/plans/vx-1324/probes/ZZVX1324U8OutlineRigProbeTests.swift.txt). Gated by
+//  VX1324_U8=1; it uses the instruments in AAAVX1324U8StartProbeTests.swift.
+//
+//  The outline rig: BookOutlineCostTests' capped book (300 notes, 100 chapters) and its mount, copied
+//  line for line, mounted four times with the census at each test's start (what the test before left,
+//  after its sweep) and at each mount's peak; a stretch that mounts nothing but writes a key nobody
+//  reads, before the mounts and after them (the host's own window answers such writes; the knob
+//  VX1324_U8_HOSTWINDOW=empty takes that window away for one leg); one SwiftUI sheet presented and
+//  dismissed (VX1324_U8_SHEET=1); the probe's own widened sweep (VX1324_U8_WIDEN=1); the proposed
+//  release, scoped to this suite (VX1324_U8_KEYLINKS=1): each window the sweep is about to empty has its
+//  key-view links cut first. And, in its own suite, the fork-stall arm (VX1324_U8_FORKSTALL=1).
+//
+//  UNIT 10's lines (kept as notes/plans/vx-1324/probes/u10-ZZVX1324U8OutlineRigProbeTests.swift.txt; copied
+//  into the pin's scratchpad WITHOUT the "u10-" prefix and ".txt", in place of the unit 8 rig file): with no
+//  new knob, every read now also prints
+//  - DRAW[<label>]: what the mounted page draws with (the process-wide text typography the host adopted from
+//    the dev store, the chrome tokens the page falls back to, the appearance), where the keyboard and the
+//    pointer are, which app is in front, the main run loop's modes, the environment's key count and hash,
+//    and the hosting view's retain count at its peak;
+//  - REACH[<label>]: running totals of what reached the page's hosting view from outside its test —
+//    accessibility requests (children, navigation order, element, role, hit test, focused element), pointer
+//    events (entered, moved, cursor update) and the Services menu's validation — each answered by the
+//    superclass unchanged;
+//  - RETAIN[<tag>]: the hosting view's retain count after the test's own orderOut and close, before the
+//    sweep.
+//  Every value is a read of this process; nothing is written, nothing is called in another process.
+//
+
+import AppKit
+import Darwin
+import Dependencies
+import Foundation
+import GRDB
+import SwiftUI
+import Testing
+import VariorumCore
+@testable import Variorum
+
+// MARK: - Counted objects; only weak references cross tests
+
+final class U8Hosting<Content: View>: NSHostingView<Content> {
+    init(counting rootView: Content) {
+        super.init(rootView: rootView)
+        u8Bump("hosting+")
+    }
+    required init(rootView: Content) {
+        super.init(rootView: rootView)
+        u8Bump("hosting+")
+    }
+    required init?(coder: NSCoder) { fatalError("not used") }
+    deinit { u8Bump("hosting-") }
+
+    // Unit 10: what reaches the page from outside its test, counted; the superclass answers unchanged.
+    override func accessibilityChildren() -> [Any]? {
+        u8Bump("ax.children"); return super.accessibilityChildren()
+    }
+    override func accessibilityChildrenInNavigationOrder() -> [any NSAccessibilityElementProtocol]? {
+        u8Bump("ax.navOrder"); return super.accessibilityChildrenInNavigationOrder()
+    }
+    override func isAccessibilityElement() -> Bool {
+        u8Bump("ax.isElement"); return super.isAccessibilityElement()
+    }
+    override func accessibilityRole() -> NSAccessibility.Role? {
+        u8Bump("ax.role"); return super.accessibilityRole()
+    }
+    override func accessibilityHitTest(_ point: NSPoint) -> Any? {
+        u8Bump("ax.hit"); return super.accessibilityHitTest(point)
+    }
+    override var accessibilityFocusedUIElement: Any? {
+        u8Bump("ax.focused"); return super.accessibilityFocusedUIElement
+    }
+    override func mouseEntered(with nsEvent: NSEvent) {
+        u8Bump("ev.entered"); super.mouseEntered(with: nsEvent)
+    }
+    override func mouseMoved(with nsEvent: NSEvent) {
+        u8Bump("ev.moved"); super.mouseMoved(with: nsEvent)
+    }
+    override func cursorUpdate(with event: NSEvent) {
+        u8Bump("ev.cursor"); super.cursorUpdate(with: event)
+    }
+    override func validRequestor(
+        forSendType sendType: NSPasteboard.PasteboardType?, returnType: NSPasteboard.PasteboardType?
+    ) -> Any? {
+        u8Bump("svc.requestor"); return super.validRequestor(forSendType: sendType, returnType: returnType)
+    }
+}
+
+// MARK: - Unit 10: what the page draws with, and what reaches it
+
+/// Running totals of what reached the rig's hosting views from outside their tests.
+@MainActor func u10Reach(_ label: String) {
+    let keys = ["ax.children", "ax.navOrder", "ax.isElement", "ax.role", "ax.hit", "ax.focused",
+                "ev.entered", "ev.moved", "ev.cursor", "svc.requestor"]
+    u8Say("REACH[\(label)] " + keys.map { "\($0)=\(u8Get($0))" }.joined(separator: " "))
+}
+
+/// What the mounted page draws with, and the process-wide state a page could inherit. Reads only.
+@MainActor func u10Draw(_ label: String, window: NSWindow?, hosting: NSView?) {
+    autoreleasepool {
+        let typography = EditorTypography.current
+        let appearance = window?.effectiveAppearance ?? NSApp.effectiveAppearance
+        let dark = appearance.bestMatch(from: [.aqua, .darkAqua]) == .darkAqua
+        let chrome = VoiceTokens.fallback(for: dark ? .dark : .light)
+        let hostWindow = NSApp.windows.first { $0.className.hasSuffix("AppKitWindow") && $0.isVisible }
+        let mouse = NSEvent.mouseLocation
+        let mouseInWindow = window.map { $0.frame.contains(mouse) } ?? false
+        func typeName(_ object: Any?) -> String {
+            object.map { String(describing: type(of: $0)) } ?? "nil"
+        }
+        let modesCF: CFArray? = CFRunLoopCopyAllModes(CFRunLoopGetMain())
+        let modes = ((modesCF as? [String]) ?? []).sorted().joined(separator: ",")
+        let envKeys = ProcessInfo.processInfo.environment.keys.sorted()
+        var hash: UInt64 = 0xcbf2_9ce4_8422_2325
+        for byte in envKeys.joined(separator: "\n").utf8 { hash = (hash ^ UInt64(byte)) &* 0x0000_0100_0000_01b3 }
+        var line = "DRAW[\(label)] textVoice=\(typography.voice) adopted=\(EditorTypography.isAdopted) "
+        line += "font=\(typography.font.fontName)-\(Int(typography.font.pointSize)) chromeVoice=\(chrome.voice) "
+        line += "dark=\(dark) appAppearance=\(NSApp.appearance?.name.rawValue ?? "nil") "
+        line += "key=\(window?.isKeyWindow ?? false) appActive=\(NSApp.isActive) "
+        line += "front=\(NSWorkspace.shared.frontmostApplication?.bundleIdentifier ?? "nil") "
+        line += "fr=\(typeName(window?.firstResponder)) hostFR=\(typeName(hostWindow?.firstResponder)) "
+        line += "hostKey=\(hostWindow?.isKeyWindow ?? false) keyWindow=\(NSApp.keyWindow?.className ?? "nil") "
+        line += "inputClient=\(typeName(NSTextInputContext.current?.client)) "
+        line += "mouse=\(Int(mouse.x)),\(Int(mouse.y)) mouseInWindow=\(mouseInWindow) "
+        line += "voiceOver=\(NSWorkspace.shared.isVoiceOverEnabled) fka=\(NSApp.isFullKeyboardAccessEnabled) "
+        line += "modes=[\(modes)] envKeys=\(envKeys.count)/\(String(hash, radix: 16))"
+        if let hosting { line += " retain=\(CFGetRetainCount(hosting))" }
+        u8Say(line)
+        u8Say("DRAW[\(label)] markdown=\(String(describing: MarkdownStyling.palette).prefix(160))")
+    }
+}
+
+@Observable final class U8SheetModel {
+    var n = 0
+    init() { u8Bump("sheetModel+") }
+    deinit { u8Bump("sheetModel-") }
+}
+
+@MainActor @Observable final class U8SheetDriver { var shown = false }
+
+@MainActor
+enum U8Weak {
+    final class Box { weak var object: AnyObject?; init(_ object: AnyObject) { self.object = object } }
+    static var refs: [String: Box] = [:]
+    static var sheetNumber: Int?
+    static func keep(_ tag: String, _ object: AnyObject) { refs[tag] = Box(object) }
+    static func report() -> String {
+        refs.sorted { $0.key < $1.key }
+            .map { "\($0.key)=\($0.value.object == nil ? "freed" : "ALIVE")" }
+            .joined(separator: " ")
+    }
+}
+
+/// At a test's start: what every earlier test of the rig left, after its sweep.
+@MainActor func u8Left(_ label: String) {
+    u8Census("\(label).start")
+    u8Say("LEFT[\(label)] \(U8Weak.report())")
+    u10Reach("\(label).start")
+}
+
+// MARK: - The capped book and its mount (BookOutlineCostTests.swift, copied line for line)
+
+@MainActor
+func u8WithCappedBook<T>(
+    notes: Int = BookViewModel.entryWindow,
+    _ body: @MainActor (AppSession, AppDatabase, _ readingID: String) async throws -> T
+) async throws -> T {
+    let db = try AppDatabase.inMemory()
+    let start = Date(timeIntervalSince1970: 1_782_864_000)
+    let tick = LockIsolated(0)
+    return try await withDependencies {
+        $0.database = db
+        $0.uuid = UUIDGenerator { UUID() }
+        $0.date = DateGenerator {
+            let seconds = tick.withValue { value -> Int in
+                defer { value += 1 }
+                return value
+            }
+            return start.addingTimeInterval(Double(seconds))
+        }
+        $0.withRandomNumberGenerator = WithRandomNumberGenerator(SeededGenerator(seed: 13))
+    } operation: { @MainActor in
+        let session = AppSession(database: db)
+        let reading = try session.operations.createReading(name: "the cap", kind: .book)
+        var postIDs: [String] = []
+        for p in 0..<notes {
+            let post = try session.operations.createPost(title: "note \(p)")
+            _ = try session.operations.newBlock(
+                in: post.id,
+                text: "Prose of note \(p). It was a cold morning of the early spring, and we "
+                    + "sat after breakfast on either side of a cheery fire in the old room at "
+                    + "Baker Street, with a thick fog rolling down between the lines of "
+                    + "dun-coloured houses opposite.")
+            try session.operations.addPostToReading(post.id, to: reading.id)
+            postIDs.append(post.id)
+        }
+        for c in 0..<(notes / 3) {
+            let section = try session.operations.createSection(
+                in: reading.id, name: "chapter \(c)")
+            for i in (c * 3)..<min(c * 3 + 3, notes) {
+                try session.operations.assignPostToSection(
+                    postIDs[i], in: reading.id, section: section.id)
+            }
+        }
+        return try await body(session, db, reading.id)
+    }
+}
+
+@MainActor
+private func u8MountOutline(_ tag: String) async throws {
+    try await u8WithCappedBook { session, db, readingID in
+        let model = BookViewModel(session: session, readingID: readingID)
+        let structure = BookStructureModel(session: session, readingID: readingID)
+        structure.adopt(.init(
+            reading: try await db.read { [readingID] in try Queries.reading($0, id: readingID) },
+            sections: try await db.read { [readingID] in
+                try Queries.readingSections($0, readingID: readingID)
+            },
+            deletedSections: [],
+            assignments: try await db.read { [readingID] in
+                try Queries.sectionAssignments($0, readingID: readingID)
+            }))
+        await model.adopt(try await db.read { [readingID] in
+            try Queries.assembleReading($0, readingID: readingID)
+        })
+        let window = NSWindow(
+            contentRect: NSRect(x: 60, y: 60, width: 1200, height: 760),
+            styleMask: [.titled], backing: .buffered, defer: false)
+        window.isReleasedWhenClosed = false
+        let hosting = U8Hosting(counting:
+            BookView(session: session, readingID: readingID, model: model, structure: structure))
+        hosting.frame = NSRect(x: 0, y: 0, width: 1200, height: 760)
+        window.contentView = hosting
+        window.makeKeyAndOrderFront(nil)
+        defer {
+            window.orderOut(nil)
+            window.close()
+            u8Say("RETAIN[\(tag)] afterClose=\(CFGetRetainCount(hosting))")
+        }
+        U8Weak.keep("\(tag).hosting", hosting)
+        U8Weak.keep("\(tag).model", model)
+        U8Weak.keep("\(tag).structure", structure)
+        U8Weak.keep("\(tag).session", session)
+        for _ in 0..<8 { await u8Turn(window, hosting) }
+        u8Census("\(tag).peak")
+        u10Draw(tag, window: window, hosting: hosting)
+        u10Reach("\(tag).peak")
+    }
+}
+
+// MARK: - One SwiftUI sheet, presented and dismissed (BindDoorTests' shape)
+
+private struct U8SheetFace: View {
+    let model: U8SheetModel
+    var body: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text("u8 sheet \(model.n)")
+            ForEach(0..<40, id: \.self) { row in Text("row \(row)").font(.caption) }
+        }
+        .frame(width: 360, height: 240)
+    }
+}
+
+private struct U8SheetHost: View {
+    let driver: U8SheetDriver
+    let model: U8SheetModel
+    var body: some View {
+        Text("u8 sheet host")
+            .frame(width: 480, height: 320)
+            .sheet(isPresented: Binding(get: { driver.shown }, set: { driver.shown = $0 })) {
+                U8SheetFace(model: model)
+            }
+    }
+}
+
+@MainActor
+private func u8SheetOnce() async {
+    let driver = U8SheetDriver()
+    let model = U8SheetModel()
+    U8Weak.keep("sheet.model", model)
+    let window = NSWindow(
+        contentRect: NSRect(x: 80, y: 80, width: 480, height: 320),
+        styleMask: [.titled], backing: .buffered, defer: false)
+    window.isReleasedWhenClosed = false
+    let hosting = NSHostingView(rootView: U8SheetHost(driver: driver, model: model))
+    hosting.frame = NSRect(x: 0, y: 0, width: 480, height: 320)
+    window.contentView = hosting
+    window.orderFrontRegardless()
+    defer {
+        window.attachedSheet.map { window.endSheet($0) }
+        window.orderOut(nil)
+        window.close()
+    }
+    await u8Turns(3)
+    driver.shown = true
+    // Only the sheet window's NUMBER is kept: a strong reference past its dismissal would keep its
+    // content alive by itself (VX-229's rule in CommentPanelHostLifecycleTests).
+    for _ in 0..<150 where window.attachedSheet == nil { await u8Turn(window, hosting) }
+    U8Weak.sheetNumber = window.attachedSheet?.windowNumber
+    u8Say("SHEET presented=\(U8Weak.sheetNumber != nil) class=\(window.attachedSheet?.className ?? "none")")
+    for _ in 0..<5 { await u8Turn(window, hosting) }
+    u8Census("g.sheetUp")
+    driver.shown = false
+    for _ in 0..<150 where window.attachedSheet != nil { await u8Turn(window, hosting) }
+    for _ in 0..<5 { await u8Turn(window, hosting) }
+    u8Say("SHEET dismissed=\(window.attachedSheet == nil)")
+}
+
+@MainActor func u8SheetReport(_ label: String) {
+    autoreleasepool {
+        guard let number = U8Weak.sheetNumber else { u8Say("SHEET[\(label)] none presented"); return }
+        let window = NSApp.windows.first { $0.windowNumber == number }
+        u8Say("SHEET[\(label)] #\(number) window=\(window.map { $0.className } ?? "gone") "
+            + "content=\(window.map { $0.contentView == nil ? "nil" : "KEPT" } ?? "-") "
+            + "visible=\(window?.isVisible ?? false) model=\(U8Weak.refs["sheet.model"]?.object == nil ? "freed" : "ALIVE")")
+    }
+}
+
+// MARK: - The probe's own widened sweep (VX1324_U8_WIDEN=1): SwiftUI's sheet and popover windows
+
+@MainActor func u8WindowIDs() -> Set<ObjectIdentifier> {
+    autoreleasepool { Set(NSApp.windows.map(ObjectIdentifier.init)) }
+}
+
+/// Windows born in the test, not visible, not of a test's own classes, whose class names a sheet or a
+/// popover: their controller and content set to nil. Inside this probe's own suite only.
+@MainActor func u8EmptySwiftUIWindows(bornAfter before: Set<ObjectIdentifier>) {
+    autoreleasepool {
+        for window in NSApp.windows
+        where !before.contains(ObjectIdentifier(window)) && !LeftWindows.isTestMade(window) && !window.isVisible {
+            let name = window.className
+            guard name.contains("Sheet") || name.contains("Popover") else { continue }
+            window.contentViewController = nil
+            window.contentView = nil
+            u8Say("WIDEN emptied #\(window.windowNumber) \(name)")
+        }
+    }
+}
+
+// MARK: - The proposed release, scoped to this suite (VX1324_U8_KEYLINKS=1)
+
+/// Cuts a window's key-view links: no first responder, no initial first responder, and no next key view
+/// on any view of the window's tree, its frame view's included — AppKit's setter drops both of a view's
+/// entries in its process-wide key-view dictionaries. Returns the number of views cut.
+@discardableResult
+@MainActor func u8CutKeyViewLinks(in window: NSWindow) -> Int {
+    window.makeFirstResponder(nil)
+    window.initialFirstResponder = nil
+    var stack: [NSView] = []
+    if let content = window.contentView { stack.append(content.superview ?? content) }
+    var cut = 0
+    while let view = stack.popLast() {
+        view.nextKeyView = nil
+        cut += 1
+        stack.append(contentsOf: view.subviews)
+    }
+    return cut
+}
+
+/// Each window the sweep is about to let go (born in the test, of the test's own classes): its key-view
+/// links cut while its content is still in place. Says by name if a window was already emptied — then the
+/// cut ran after the sweep, and the leg's reading of the release is void.
+@MainActor func u8CutKeyViewLinksOfTestWindows(bornAfter before: Set<ObjectIdentifier>) {
+    autoreleasepool {
+        var windows = 0, views = 0, alreadyEmpty = 0
+        for window in NSApp.windows
+        where !before.contains(ObjectIdentifier(window)) && LeftWindows.isTestMade(window) {
+            if window.contentView == nil { alreadyEmpty += 1 }
+            views += u8CutKeyViewLinks(in: window)
+            windows += 1
+        }
+        u8Say("KEYLINKS cut \(windows) window(s), \(views) view(s); \(alreadyEmpty) already without content")
+    }
+}
+
+@MainActor func u8RigLetGo(bornAfter before: Set<ObjectIdentifier>) {
+    if u8Is("KEYLINKS") { u8CutKeyViewLinksOfTestWindows(bornAfter: before) }
+    if u8Is("WIDEN") { u8EmptySwiftUIWindows(bornAfter: before) }
+}
+
+/// The rig's own trait, listed after `.leftWindowsLetGo` so its scope is the inner one and its end runs
+/// before the sweep's (the KEYLINKS line says whether it did). With neither knob it only runs the test.
+struct U8Widen: TestTrait, SuiteTrait, TestScoping {
+    var isRecursive: Bool { true }
+
+    func provideScope(
+        for test: Test, testCase: Test.Case?,
+        performing function: @concurrent @Sendable () async throws -> Void
+    ) async throws {
+        guard u8Is("WIDEN") || u8Is("KEYLINKS") else { try await function(); return }
+        let before = await MainActor.run { u8WindowIDs() }
+        do {
+            try await function()
+        } catch {
+            await MainActor.run { u8RigLetGo(bornAfter: before) }
+            throw error
+        }
+        await MainActor.run { u8RigLetGo(bornAfter: before) }
+    }
+}
+
+extension Trait where Self == U8Widen {
+    static var u8Widen: Self { Self() }
+}
+
+// MARK: - The rig
+
+@MainActor
+@Suite("ZZ VX-1324 U8 — the outline rig: what one big page mount leaves", .serialized,
+       .leftWindowsLetGo, .u8Widen, .enabled(if: u8On))
+struct ZZVX1324U8OutlineRigProbe {
+    @Test func a_baseline() async {
+        u8StartSampler()
+        u8HostWindows("rig")
+        await u8Turns(3)
+        u8Census("a.baseline")
+        u10Draw("a.baseline", window: nil, hosting: nil)
+        u10Reach("a.baseline")
+    }
+
+    /// Mounts nothing: what the table does while only a key nobody reads is written.
+    @Test func b_writesOnly() async { await u8WritesOnly("b.writes") }
+
+    @Test func c_mount1() async throws { u8Left("c"); try await u8MountOutline("c") }
+    @Test func d_mount2() async throws { u8Left("d"); try await u8MountOutline("d") }
+    @Test func e_mount3() async throws { u8Left("e"); try await u8MountOutline("e") }
+    @Test func f_mount4() async throws { u8Left("f"); try await u8MountOutline("f") }
+
+    @Test func g_sheet() async {
+        u8Left("g")
+        if u8Is("SHEET") { await u8SheetOnce() } else { u8Census("g.noSheet") }
+    }
+
+    @Test func h_after() async {
+        await u8Turns(10)
+        u8Left("h")
+        u8SheetReport("h")
+    }
+
+    /// The same writes-only stretch after the mounts.
+    @Test func i_writesOnly() async { await u8WritesOnly("i.writes") }
+
+    @Test func j_hold() async {
+        u8Census("j.end")
+        u10Reach("j.end")
+        u8SheetReport("j")
+        await u8Hold("rig")
+        u8Census("j.afterHold")
+        u8StopSampler()
+    }
+}
+
+// MARK: - The fork's stall (VX1324_U8_FORKSTALL=1)
+
+/// Spins the main thread, recording its largest gap between ticks, until the runner's go-file: the
+/// runner takes `vmmap -forkCorpse -summary` meanwhile, so the gap is the live host's stall during
+/// the fork (DispatchTime runs on through a suspension).
+@MainActor func u8HoldSpinning(_ tag: String, seconds: Double = 180) {
+    let go = u8GoPath(tag)
+    u8Say("HOLD-NOW pid=\(getpid()) tag=\(tag) base=0x\(String(u8Base(), radix: 16)) go=\(go)")
+    fflush(nil)
+    var last = DispatchTime.now().uptimeNanoseconds
+    let deadline = last + UInt64(seconds * 1e9)
+    var maxGap: UInt64 = 0
+    var maxAt = Date().timeIntervalSince1970
+    var over10ms: [String] = []
+    var loops = 0
+    while true {
+        usleep(500)
+        let now = DispatchTime.now().uptimeNanoseconds
+        let gap = now - last
+        if gap > maxGap { maxGap = gap; maxAt = Date().timeIntervalSince1970 }
+        if gap > 10_000_000 {
+            over10ms.append(String(format: "%.0fms@%.3f", Double(gap) / 1e6, Date().timeIntervalSince1970))
+        }
+        last = now
+        loops += 1
+        if loops % 20 == 0, FileManager.default.fileExists(atPath: go) { break }
+        if now > deadline { break }
+    }
+    u8Say("STALL[\(tag)] maxGapMs=\(String(format: "%.1f", Double(maxGap) / 1e6)) atEpoch=\(String(format: "%.3f", maxAt)) "
+        + "over10ms=\(over10ms) loops=\(loops) released=\(FileManager.default.fileExists(atPath: go))")
+    try? FileManager.default.removeItem(atPath: go)
+}
+
+@MainActor
+@Suite("ZZ VX-1324 U8 — the fork's stall at 1, 2 and 3 GB", .serialized,
+       .enabled(if: u8On && u8Is("FORKSTALL")))
+struct ZZVX1324U8ForkStallProbe {
+    /// The host grown by plain dirty allocations, 1 GiB at a time: every page resident and dirty, as
+    /// most of a late whole-run host is. It is not a whole run's map (that holds thousands of entries;
+    /// these add three), so the stall measured is the resident-page part of a fork's cost.
+    @Test func stallAtOneTwoAndThreeGB() async {
+        let gib = 1 << 30
+        var blocks: [UnsafeMutableRawPointer] = []
+        defer { for block in blocks { block.deallocate() } }
+        u8Census("stall.0g")
+        u8HoldSpinning("stall-0g")
+        for size in 1...3 {
+            let block = UnsafeMutableRawPointer.allocate(byteCount: gib, alignment: 16_384)
+            memset(block, 0x5A, gib)
+            blocks.append(block)
+            await u8Turns(3)
+            u8Census("stall.\(size)g")
+            u8HoldSpinning("stall-\(size)g")
+        }
+    }
+}
