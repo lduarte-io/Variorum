@@ -41,7 +41,7 @@ Orchestrator of VX-1323 under `/architect-phase`: never implements; one `opus-im
 
 - **While an implementer is live, the plan file is its file.** The orchestrator writes its own records in separate files (`stage-windows.md`, the briefs) and edits the plan only between agents. Commit by explicit path, always.
 - **A message to a busy implementer moves its running command to the background.** Message one mid-work only for a QUIET lift or call, and say in the message: poll the run's output in the foreground until its result line prints.
-- **An implementer that reads MCPSpec and writes a whole batch reaches the context guideline before its builds.** Split such a batch: one session writes, a narrow closer compiles, runs and closes.
+- **The context guideline is a guideline, never a trigger (her word, 2026-12-14, after batch 5's implementer was resumed and then cut over two minutes later):** "be careful about always stopping implementers that are above the context guideline … it burns a lot of context to start a new one with a fresh cache read that will also grow quickly. the guideline is meant to just be a guideline." Keep a working implementer by default; cut one over only when what remains clearly outweighs a fresh session's reading, and never resume one only to stop it. Batch 5 was the run's one cut for context.
 - **`deleteTag`'s default removes nothing beside the tag** (the carrier ruling): a caller that passes no plan deletes as before. A door that should remove must read `TagDeletion.ask` and pass its plan.
 - **Inside `#expect`, a bare `.tag(…)` passed to a `RuleTerm?` parameter silently tests something else.** Spell `RuleTerm.tag(…)`.
 
