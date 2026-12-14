@@ -324,3 +324,25 @@ Taken BEFORE the last build, so that the last build is built once. Two Debug app
 - So the premise the sanity pass asked these pins to check (VX-1378) holds today in both voices and on all three other faces.
 
 No instance after, no new `.ips`. Both revert products and the throwaway revert worktree were deleted once read. The short look at the three faces on the gate's own app is moved to the gate's end, after the phone, at the coordinator's order.
+
+## Window 14 — THE GATE, the main claim: the whole Mac, the escape leg, the find-bar reference, the phone, the look (2026-12-14, claim `vx-1323` 10:32:55, at dec11's GO, QUIET for the other efforts)
+
+The coordinator's checks before it: zero Variorum instances, her app not running, no simulators, no compiler or test process, load 2.5, the state that frees test pages read FREED at 10:32 by the harness effort's own read.
+
+**THE WHOLE MAC, in front** — every hosted Mac suite on `DerivedData/vx1323-gate-mac` (the tip `12f5c9e40`) under `Tools/active-host`, one host from start to finish (pid 66971), 10:33:04 to 11:21:51.
+
+- **The run's own line: "✘ Test run with 7150 tests in 1250 suites failed after 2908.399 seconds with 15 issues (including 14 known issues)."**
+- `Tools/assert-tests-ran`: "executed 7116 (passed 7111, failed 1, expected failures 4) - skipped 34 - from the result bundle" · "VERDICT: RED (1) - 7116 test(s) executed over 1 run(s)".
+- **THE ONE FAILURE: `TakesFindBoardTests.commandFRightAfterTheLandingsSecondCorrectionMisroutesTheFieldsFocus(_:)`** — "Known issue was not recorded" at `TakesFindBoardTests.swift:865:27` (rep 1). VX-1293's known-issue mark: inside a many-suite run the forced misroute does not always happen, and the test then fails for not having failed. No other test failed.
+- Whole and uncrashed: no restart line, no new `.ips` (the newest is still 02:34's), zero instances after. The close suite passed; its line: "ACTIVE-HOST|CLOSE pid=66971 active since 10:33:07.301 (2907 s); 2 event(s): 0 resign(s), 0 other app(s) took the front, 2 posted resign(s) not counted; active now: true; frontmost: pid 66971".
+- The table reads, on the process whose executable path ends `vx1323-gate-mac/Build/Products/Debug/Variorum.app/Contents/MacOS/Variorum`: MID at 10:42:24 (the suite line `◇ Suite "The comment writing area, mounted offscreen (VX-179 U3)" started`), the `AttributeGraph_0x…` row: virtual 64.0M, resident 48.3M, **bytes allocated 10.3M** (under the 50 MB line; no second read owed); footprint 1215 MB. END at 11:21:37: the host had already gone ("NO LIVE HOST"), recorded as missed.
+- The fourteen known issues are the suites' own marks.
+
+**The escape leg, beside it** — `TagColorEscapeTests` whole in the NORMAL host on the same product (the in-front road skips one of its tests), 11:22:40 to 11:22:54: "✔ Test escapeAddressedToThePopoversOwnWindowAbandonsTheDraft() passed after 0.828 seconds." · "✔ Test run with 4 tests in 1 suite passed after 3.504 seconds." · `assert-tests-ran`: "executed 4 (passed 4, failed 0, expected failures 0) - skipped 0" · "VERDICT: GREEN (0)". The named test executed, not skipped.
+
+**The find-bar reference: main's own code fails the same test alone, three launches of three, right after.** `TakesFindBoardTests` alone, normal host, on `DerivedData/vx1323-mainref` (a worktree at main `0112928e0`, the main this branch merged in; "** TEST BUILD SUCCEEDED **" at 10:12:52):
+
+- 11:23:02: "✘ Test run with 8 tests in 1 suite failed after 9.193 seconds with 2 issues (including 1 known issue)."
+- 11:23:35: "✘ Test run with 8 tests in 1 suite failed after 9.331 seconds with 2 issues (including 1 known issue)."
+- 11:23:58: "✘ Test run with 8 tests in 1 suite failed after 9.321 seconds with 2 issues (including 1 known issue)."
+- Each: the same test, the same message at the same line ("Known issue was not recorded", `TakesFindBoardTests.swift:865:27`); `assert-tests-ran` each time "executed 8 (passed 6, failed 1, expected failures 1) - skipped 0" · "VERDICT: RED (1)". The failure is main's own, not this branch's: this run changes no line of Takes or of the find bar.
