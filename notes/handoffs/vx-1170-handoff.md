@@ -85,7 +85,7 @@ Low:
 
 Reopened: VX-1018 (a whole core run hung once more; not since).
 
-`Tools/canon-size`: [the closing session runs it; no file of the loaded set changed on this branch].
+`Tools/canon-size`: "132310  total (harness limit 150000, headroom 17690)"; no file of the loaded set changed on this branch.
 
 ## Pointers
 
