@@ -1,6 +1,6 @@
 # VX-1170 — the closeout's document batch (notes only; the brief is the plan's last section)
 
-**NOT DONE (first line, kept current):** steps 1 to 3 are landed; FOR A LATER READER, the handoff and the merge-moment drafts are not.
+**NOT DONE (first line, kept current):** steps 1 to 4 are landed; the handoff and the merge-moment drafts are not.
 
 ## LIVE STATUS
 
@@ -10,7 +10,7 @@
 | 1 | The canon contract lines (SurfaceContracts, OperationContracts, MCPSpec, TEXTKIT2_NOTES §3 and §5) | DONE (`bbfd651c2`) |
 | 2 | The two checks the closeout owes | DONE — below; two proposals, nothing filed |
 | 3 | MOBILE PARITY | DONE — below; the expected line is NOT true, and a ledger row is owed |
-| 4 | FOR A LATER READER | PENDING |
+| 4 | FOR A LATER READER (the plan's first section; one `[GATE PENDING]`) | DONE |
 | 5 | The handoff | PENDING |
 | 6 | The merge-moment texts, as drafts | PENDING |
 | 7 | The plan's STATUS banner | NOT THIS BATCH'S (the closing orchestrator's) |

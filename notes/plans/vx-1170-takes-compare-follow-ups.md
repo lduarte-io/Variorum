@@ -5,7 +5,31 @@ Ticket: VX-1170 (umbrella; the members are its sub-issues) · Branch: `vx-1170-t
 
 ## FOR A LATER READER
 
-*(Written at the closeout from the settled facts. Until then: read LIVE STATUS, then the ARCHITECT'S RULINGS.)*
+*(Written at the closeout from the settled facts. Everything below this section is the run's working record, kept as it was written.)*
+
+**What this run became.** Fourteen members and two drag tickets seated on the way (VX-1351, VX-1352), all on the Takes and Compare boards, the pane component and the take-to-block operations: eight units, five ladder rounds (the cap), one walk of the Debug app in both voices and one re-walk. Twelve members and both drag tickets are built; one fix was built and withdrawn (VX-784); one member was never to be built here (VX-794).
+
+**Each piece: the mechanism, the fix as built, its record** (all under `notes/plans/vx-1170/`).
+- **VX-953, the margin-grid landing.** At a note's first showing the rail's glide ran inside the entry landing, moved the rows' reported frames and spent the landing's re-aims. A first showing never glides now: `TakesRailGlide.animation(reduceMotion:firstShowing:)`. `unit-1-landing.md`.
+- **VX-1293, the find bar's keyboard.** The bar's one focus request could land on a read pane or on nothing, and letters typed right after ⌘F went into her live take or were lost. The bar asks once more unless she has clicked (`TakesFindBar`), and holds the keys typed after ⌘F for its field (`TakesFindKeyHold`). `unit-2-find-bar.md`, `fw3-fix.md`.
+- **VX-788, with VX-787 and VX-791, the fresh pane.** The visible flicker the ticket assumed was not found: a fresh pane is usually committed at its real height. What was wrong was a height measured at no width, written during the view update. A pane now publishes only a height measured at a real width, or, re-made, the one it remembers (`PaneHeightMemory`). `unit-4-pane-guard.md`; the measured facts are in `notes/TEXTKIT2_NOTES.md` §3.
+- **VX-792, VX-786, the Takes return.** Before its projection the board draws the bare page and its header the stored style; a fan bloomed by the scroll alone leaves no stale page when it collapses (`TakesOpenFanRule.stalePages`). `unit-5-takes-return.md`.
+- **VX-1194, VX-650, VX-651, Move Take.** One rule for a blank take (`StoredText.isBlank`); a block an undo un-makes is no Trash row (`Queries.trash`); the word count was already fixed by VX-739 and is now pinned. `unit-6-move-take.md`.
+- **VX-783, VX-789, VX-1351, VX-1352, the small finds.** One grapheme on the callout; one outline per mint in flight; a drop line only where the drop lands (`ReorderDropRule`). `unit-7-small-finds.md`.
+- **Three source-reading pins the rehearsal turned red,** cured without a behaviour change. `unit-8-source-pins.md`.
+
+**The rulings.** Hers: the kickoff; "Count whitespace as blank" (VX-1194); R-1170-1 (VX-784's road); and on 2026-12-21, the whole Mac run in separate processes and VX-787 closing with this merge (`notes/plans/fixes/vx-1387-closing-wave-2.md`). PROVISIONAL, hers to confirm: P-1170-1 (the bare page), -2 (no glide at a first showing), -3 (the re-ask), -4 (the two seated tickets), -5 (a second outline press is silent), -6 (where held keys land). The architect's: A-1170-1 to -33 and -35 to -37 (no -34 was written).
+
+**The evidence that matters.**
+- VX-953 alone, fixed: "✔ Test run with 2 tests in 1 suite passed after 35.115 seconds."; reverted: "✘ Test run with 2 tests in 1 suite failed after 35.171 seconds with 1 issue."
+- The key hold, the app in front: "━ Test run with 35 tests in 4 suites passed after 28.089 seconds with 1 known issue."; reverted: "✘ Test run with 35 tests in 4 suites failed after 68.054 seconds with 76 issues (including 1 known issue)."
+- In the app: main put the word typed 200 ms after ⌘F into her take 3 times of 4; the fix sent all 19 words to the field (`acceptance-walk.md`, THE RE-WALK).
+- Unit 8's suites: "━ Test run with 115 tests in 8 suites passed after 108.691 seconds with 1 known issue."
+- **The merge gate** (the shared run of this branch, PR #83 and VX-1387): [GATE PENDING]
+
+**What stays open.** VX-1293 (Needs Lillian: keep the built cure or reverse it; its known limit, an accent typed as a dead key in the first moment is lost) · VX-789 (Needs Lillian: the guard covers a mint in flight, not a human double press) · VX-784 (open; the whole trace is on it) · VX-794 (her taste call; the numbers are in `unit-4-pane-guard.md`) · the pane's deliberate write during the view update (A-1170-27's successor) · the fifth round's four nits (one ticket). VX-787's remainder, one pass at the seed height in some runs, is accepted by her ruling; the trace it would need is A-1170-29.
+
+**The lesson worth keeping.** A seam file changed after its suites' leg gets that leg again: the first of the rehearsal's three reds was a suite this run had run green, before two later lines in the same file.
 
 ## Kickoff message (her words, pasted 2026-12-13 into the `vx-1170` window; the same text stands in `notes/handoffs/vx-1321-handoff.md`)
 
