@@ -317,9 +317,10 @@ struct MCPReplayedFrameTests {
     /// Only the entries that are objects leave — an empty one, a nested one —
     /// and what stands beside them stays: a string, a malformed entry for the
     /// SDK to refuse, unknown capabilities, unknown parameters, the text as
-    /// written, and the id, a string or a number.
+    /// written, and the id, a number or a string — one shaped like a data URL
+    /// too, which the SDK's `Value` would write back in base64.
     @Test func onlyObjectEntriesLeaveAndEverythingElseIsEqual() throws {
-        for id in ["1", "0", "-7", "9007199254740993", #""one""#, "null"] {
+        for id in ["1", "0", "-7", "9007199254740993", #""one""#, #""data:,one""#, "null"] {
             func frame(_ experimental: String) -> Data {
                 Data(#"""
                     {"id":\#(id),"method":"initialize","params":{"_meta":{"n":1.5,"deep":[{"a":{}},null,false]},"capabilities":\#
