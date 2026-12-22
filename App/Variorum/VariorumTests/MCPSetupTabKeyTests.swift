@@ -49,10 +49,8 @@ private func withTabWorld<T>(
 @MainActor
 @Suite("VX-258 — each tab's copy carries its client's name (the merge gate)")
 struct MCPSetupTabKeyTests {
-    /// The name each tab's client declares in its `initialize` — Claude Code's
-    /// seen live; Codex's from an EXTERNAL LOOKUP of its source
-    /// (`codex-rs/codex-mcp`, `Implementation::new("codex-mcp-client", …)` —
-    /// Codex is not installed on the Pro); "Any MCP client" names nobody.
+    /// The name each tab's client declares in its `initialize`, each seen live
+    /// in the installed client's own request; "Any MCP client" names nobody.
     private static let declared: [(MCPSetupClient, String?)] = [
         (.claudeCode, "claude-code"), (.codex, "codex-mcp-client"), (.anyClient, nil),
     ]
