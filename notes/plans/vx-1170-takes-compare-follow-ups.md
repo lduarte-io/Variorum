@@ -1,6 +1,6 @@
 # VX-1170 — Takes & Compare follow-ups: the two bugs she meets, the fresh-pane flicker at its root, and the small finds since 1.0
 
-**STATUS: CLOSED 2026-12-22 — merged to `main` by PR [PR], merge commit `[MERGE]`. Built overnight 2026-12-13/14 (an /architect-phase run at her word) and closed by the run VX-1387 (THE CLOSING SESSION, below). The gate, the run shared with PR #83 and VX-1387 on the tree `13220346c`, passed with one named flake, `BookViewTests.realizationCostStaysFlatAsTheReadingGrows()` (VX-1388), and is never called green. Hers: VX-1293, VX-789, QUESTIONS #[Q] and `notes/handoffs/vx-1170-handoff.md`.**
+**STATUS: CLOSED 2026-12-22 — merged to `main` by PR #85, merge commit `4a4951672`. Built overnight 2026-12-13/14 (an /architect-phase run at her word) and closed by the run VX-1387 (THE CLOSING SESSION, below). The gate, the run shared with PR #83 and VX-1387 on the tree `13220346c`, passed with one named flake, `BookViewTests.realizationCostStaysFlatAsTheReadingGrows()` (VX-1388), and is never called green. Hers: VX-1293, VX-789, QUESTIONS #301 and `notes/handoffs/vx-1170-handoff.md`.**
 Ticket: VX-1170 (umbrella; the members are its sub-issues) · Branch: `vx-1170-takes-compare-follow-ups` · Worktree: `~/dev/variorum-vx-1170` (the Pro) · PR: one, titled `VX-1170: …` · Wave 2 · the wave's one editor-seam effort · Stage coordinator: dec11.
 
 ## FOR A LATER READER

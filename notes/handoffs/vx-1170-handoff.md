@@ -1,6 +1,6 @@
 # VX-1170 — Takes & Compare follow-ups: handoff
 
-**Status, 2026-12-22: closed; PR [PR], merge `[MERGE]`.** The gate has run: the whole Mac passed with one named flake, `BookViewTests.realizationCostStaysFlatAsTheReadingGrows()` (VX-1388), a timing check on code this branch did not change. One line waits for the last of the three merges and is marked `[EQUALITY PENDING]`. Built overnight on 2026-12-13/14 at your word, closed by the session that is closing wave 2 (VX-1387). The record is `notes/plans/vx-1170-takes-compare-follow-ups.md`; its first section is the page to read.
+**Status, 2026-12-22: closed; PR #85, merge `4a4951672`.** The gate has run: the whole Mac passed with one named flake, `BookViewTests.realizationCostStaysFlatAsTheReadingGrows()` (VX-1388), a timing check on code this branch did not change. One line waits for the last of the three merges and is marked `[EQUALITY PENDING]`. Built overnight on 2026-12-13/14 at your word, closed by the session that is closing wave 2 (VX-1387). The record is `notes/plans/vx-1170-takes-compare-follow-ups.md`; its first section is the page to read.
 
 ## Your checklist
 
