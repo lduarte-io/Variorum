@@ -548,7 +548,7 @@ class Reading:
         knobs = field(self.meta, "knobs")
         if knobs not in (None, "none"):
             out.append(f"  knobs: {knobs}")
-        out += [l for l in self.written.splitlines() if l.startswith("HANG AFTER THE VERDICT") for l in ("  " + l,)]
+        out += ["  " + line for line in self.written.splitlines() if line.startswith("HANG AFTER THE VERDICT")]
         out.append("  " + "; ".join([
             f"restarts {self.restarts}",
             "new crash reports " + (field(self.meta, "new crash reports since the start (by time, Retired/ included)") or "unread"),
@@ -607,8 +607,7 @@ class Whole:
     def __init__(self, evidence, state, plan, reader):
         self.evidence, self.state, self.plan = evidence, state, plan
         self.why = ["the plan on disk does not hold: " + "; ".join(plan.faults[:NAMES_SHOWN])] if plan.faults else []
-        self.notes, self.cut_lists = [], []
-        self.parts, self.aside = {}, []
+        self.parts, self.aside, self.cut_lists = {}, [], []
         for k in range(1, plan.parts + 1):
             if (evidence / f"part-{k}").is_dir():
                 self.parts[k] = Reading(evidence / f"part-{k}", plan.floor(k), reader)
@@ -616,7 +615,7 @@ class Whole:
             number = re.search(r"part-(\d+)", folder.name)
             k = int(number[1]) if number else 0
             self.aside.append(Reading(folder, plan.floor(k) if 1 <= k <= plan.parts else 1, reader))
-        self.missing, self.unlisted, self.elsewhere = [], [], []
+        self.missing, self.unlisted, self.elsewhere, self.enumerated = [], [], [], set(plan.enumeration.names)
         self.missing_own = self.missing_instruments = 0
         for k, part in self.parts.items():
             self.hold_to_the_plan(k, part)
@@ -643,14 +642,11 @@ class Whole:
         self.missing_instruments += sum(1 for n in absent if n in instruments)
         if absent:
             part.why.append(f"{len(absent)} of its {len(self.plan.expected(k))} tests have no result")
-        for name in part.results:
-            if name in own or name in instruments:
-                continue
-            listed = name.split("/")[1] in self.plan.enumeration.types and name in self.plan.enumeration.tests_of([name.split("/")[1]])
-            (self.elsewhere if listed else self.unlisted).append(f"{name} (part {k})")
-        strays = sum(1 for n in part.results if n not in own and n not in instruments)
+        strays = [n for n in part.results if n not in own and n not in instruments]
+        for name in strays:
+            (self.elsewhere if name in self.enumerated else self.unlisted).append(f"{name} (part {k})")
         if strays:
-            part.why.append(f"{count(strays, 'result')} for tests not planned for it")
+            part.why.append(f"{count(len(strays), 'result')} for tests not planned for it")
         if part.repeated:
             part.why.append(f"{count(len(part.repeated), 'test')} with more than one result in it")
 
@@ -678,15 +674,16 @@ class Whole:
                       if len(seen) > 1 and name not in everywhere]
         self.twice += [f"{name} (more than once in part {k})" for k, part in self.parts.items()
                        for name in dict.fromkeys(part.repeated)]
-        enumerated = {n: [r for _, r in by_name.get(n, [])] for n in self.plan.enumeration.names}
-        ran = {n: [r for r in results if r in EXECUTED] for n, results in enumerated.items()}
-        self.with_result = sum(1 for results in enumerated.values() if any(results))
+        results_of = {n: [r for _, r in by_name.get(n, [])] for n in self.plan.enumeration.names}
+        ran = {n: [r for r in results if r in EXECUTED] for n, results in results_of.items()}
+        self.with_result = sum(1 for results in results_of.values() if any(results))
         self.executed = sum(1 for results in ran.values() if results)
         self.skipped = self.with_result - self.executed
-        self.failed_names = [n for n, results in ran.items() if "Failed" in results]
         self.expected_failures = sum(1 for r in ran.values() if "Expected Failure" in r and "Failed" not in r)
-        self.failed = [f"{n} ({'part' if len(where) == 1 else 'parts'} {', '.join(where)})" for n in self.failed_names
-                       for where in [[str(k) for k, r in by_name[n] if r == "Failed"]]]
+        self.failed = []
+        for name in self.plan.enumeration.names:
+            where = [str(k) for k, result in by_name.get(name, []) if result == "Failed"]
+            self.failed += [f"{name} (part{'s' if len(where) > 1 else ''} {', '.join(where)})"] if where else []
         self.by_part = [self.parts[k].number(*EXECUTED) if k in self.parts else 0 for k in range(1, self.plan.parts + 1)]
         self.repeats = sum(self.by_part) - self.executed
         self.instrument_repeats = sum(max(0, len(by_name.get(n, [])) - 1) for n in self.plan.instruments)
@@ -720,26 +717,37 @@ class Whole:
         return codes
 
     def part_lines(self, k):
+        """(its code, the word for it, its lines) — one part as the result file shows it."""
         title, part = f"part {k} of {self.plan.parts}", self.parts.get(k)
         if part is None:
             ran = self.state["parts"].get(str(k))
             if ran:
-                return INCOMPLETE, [f"{title} — INCOMPLETE — Tools/hosted-run ended {ran.get('exit', 'unseen')} and its folder is not here"]
+                return INCOMPLETE, "INCOMPLETE", [
+                    f"{title} — INCOMPLETE — Tools/hosted-run ended {ran.get('exit', 'unseen')} and its folder is not here"]
             why = (self.state.get("stopped") or {}).get("why", "the run ended before it")
-            return INCOMPLETE, [f"{title} — NOT STARTED — {why}"]
+            return INCOMPLETE, "was not started", [f"{title} — NOT STARTED — {why}"]
         code = INCOMPLETE if part.why else part.code
-        hand = ", run by hand" if part.by_hand else ""
-        lines = [f"{title}{hand} — {WORDS[code]}" + (" — " + "; ".join(part.why) if part.why else f" ({code}) — {self.plan.span(k)}")]
-        body = part.lines()
-        if part.unreadable:
-            by_name = f"  by name: none of {len(self.plan.expected(k))}"
-        else:
-            whole = sum(1 for n in self.plan.expected(k) if part.results.get(n) is not None and n not in part.repeated)
-            by_name = (f"  by name: {whole} of {len(self.plan.expected(k))} with one result: executed {part.number(*EXECUTED)} "
+        head = f"{title}{', run by hand' if part.by_hand else ''} — {WORDS[code]}"
+        head += " — " + "; ".join(part.why) if part.why else f" ({code}) — {self.plan.span(k)}"
+        expected = self.plan.expected(k)
+        by_name = f"  by name: none of {len(expected)}"
+        if not part.unreadable:
+            once = sum(1 for n in expected if part.results.get(n) is not None and n not in part.repeated)
+            by_name = (f"  by name: {once} of {len(expected)} with one result: executed {part.number(*EXECUTED)} "
                        f"(passed {part.number('Passed')}, failed {part.number('Failed')}, "
                        f"expected failures {part.number('Expected Failure')}), skipped {part.number('Skipped')}, "
                        f"known issues {part.known}")
-        return code, lines + part.findings + body[:1] + [by_name] + body[1:]
+        first, *rest = part.lines()
+        return code, WORDS[code], [head, *part.findings, first, by_name, *rest]
+
+    def aside_lines(self, reading):
+        """(what it brings to the verdict, its lines) — a folder set aside, with its own reading."""
+        against = reading.counts_against
+        word = "INCOMPLETE — " + "; ".join(reading.why) if reading.why else WORDS[reading.code]
+        counts = "it does not count" if against is None else f"it read {WORDS[against]}, and that still counts"
+        failed = [n for n, result in reading.results.items() if result == "Failed"]
+        return against, [f"set aside: {reading.folder.name} — {word} — {counts}", *reading.findings, reading.lines()[0],
+                         *(["  " + self.listed("failed there", failed)] if failed else [])]
 
     def listed(self, title, names):
         if len(names) > NAMES_SHOWN:
@@ -754,77 +762,67 @@ class Whole:
         unread = [f"part {k}" for k, part in self.parts.items() if part.in_use is None]
         return ", ".join(thin) or "none", f"; the table was not read in {', '.join(unread)}" if unread else ""
 
+    def voids(self, incomplete):
+        """Every reason there is no verdict."""
+        never = [k for k in range(1, self.plan.parts + 1) if k not in self.parts]
+        self.missing += [f"{count(len(self.plan.own[k - 1]), 'test')}, all of part {k}'s own (nothing of it is here)" for k in never]
+        absent = self.missing_own + sum(len(self.plan.own[k - 1]) for k in never)
+        counted = [
+            (absent, "enumerated test has", "enumerated tests have", "no result"),
+            (self.missing_instruments, "instrument test has", "instrument tests have", "no result in a part"),
+            (len(self.twice), "test has", "tests have", "more than one result"),
+            (len(self.unlisted), "result is", "results are", "for tests the enumeration does not list")]
+        return self.why + [f"{count(n, one, many)} {what}" for n, one, many, what in counted if n] + incomplete
+
     def outcome(self, head):
-        plan, state = self.plan, self.state
+        plan, state, sealed = self.plan, self.state, self.state["products"]["checksum"]
         tree_line, tree = self.trees()
-        codes, body, reasons, unread = self.runs_kept(), [], [], []
+        codes, body, reasons, incomplete = self.runs_kept(), [], [], []
         for k in range(1, plan.parts + 1):
-            code, lines = self.part_lines(k)
+            code, word, lines = self.part_lines(k)
             codes.append(code)
             body += lines
             if code != GREEN:
-                (unread if code == INCOMPLETE else reasons).append(
-                    f"part {k} " + ("was not started" if "— NOT STARTED —" in lines[0] else WORDS[code]))
+                (incomplete if code == INCOMPLETE else reasons).append(f"part {k} {word}")
         for reading in self.aside:
-            against = reading.counts_against
-            codes += [against] if against is not None else []
-            reasons += [f"{reading.folder.name}, set aside, read {WORDS[against]}"] if against is not None else []
-            word = "INCOMPLETE — " + "; ".join(reading.why) if reading.why else WORDS[reading.code]
-            body.append(f"set aside: {reading.folder.name} — {word} — "
-                        + (f"it read {WORDS[against]}, and that still counts" if against is not None else "it does not count"))
-            body += reading.findings + reading.lines()[:1]
-            failed = [n for n, r in reading.results.items() if r == "Failed"]
-            body += ["  " + self.listed("failed there", failed)] if failed else []
+            against, lines = self.aside_lines(reading)
+            body += lines
+            if against is not None:
+                codes.append(against)
+                reasons.append(f"{reading.folder.name}, set aside, read {WORDS[against]}")
+        voids = self.voids(incomplete)
         if self.executed < state["expect"]:
             codes.append(ZERO)
-            reasons.append(f"{self.executed} executed in all, under the {state['expect']} asked for")
-        missing_parts = [k for k in range(1, plan.parts + 1) if k not in self.parts]
-        not_run = sum(len(plan.own[k - 1]) for k in missing_parts)
-        no_result = self.missing_own + not_run
-        self.missing += [f"{count(len(plan.own[k - 1]), 'test')}, all of part {k}'s own (it was not started)" for k in missing_parts]
-        voids = list(self.why)
-        voids += [f"{count(no_result, 'enumerated test has', 'enumerated tests have')} no result"] if no_result else []
-        voids += [f"{count(self.missing_instruments, 'instrument test has', 'instrument tests have')} no result in a part"] \
-            if self.missing_instruments else []
-        voids += [f"{count(len(self.twice), 'test has', 'tests have')} more than one result"] if self.twice else []
-        voids += [f"{count(len(self.unlisted), 'result is', 'results are')} for tests the enumeration does not list"] if self.unlisted else []
-        voids += unread
+            reasons += [] if voids else [f"{self.executed} executed in all, under the {state['expect']} asked for"]
         code = INCOMPLETE if voids else max(codes)
-        verdict = f"{WORDS[code]} ({code})"
-        if code == INCOMPLETE:
-            verdict += " — no verdict: " + "; ".join(voids)
-        elif reasons:
-            verdict += " — " + "; ".join(reasons)
-        margin, table_unread = self.margin()
-        same = all(ran.get(when, state["products"]["checksum"]) == state["products"]["checksum"]
-                   for ran in state["parts"].values() for when in ("before", "after"))
-        size = " + ".join(str(len(own)) for own in plan.own)
-        text = head + [
-            tree_line, products_line(state, "the same around every part" if same else "NOT the same around every part"),
-            f"enumeration: {plan.total} tests in {len(plan.enumeration.types)} top-level types, 0 disabled, 0 errors; "
-            f"taken {state['enumeration']['taken']}",
-            f"plan: {plan.parts} parts, {size} tests and the {len(plan.instruments)} instruments, which run in every part; "
-            f"types the source search could not place: {named(state.get('unplaced', []))}", "",
-            *body, "",
-            self.listed("failed", self.failed), self.listed("no result", self.missing),
-            self.listed("more than one result", self.twice),
-            self.listed("a result and not in the enumeration", self.unlisted)]
-        if self.elsewhere:
-            text.append(self.listed("a result in a part it was not planned for", self.elsewhere))
-        text += state.get("notes", [])
+        verdict = f"{WORDS[code]} ({code})" + (" — no verdict: " + "; ".join(voids) if voids else "")
+        verdict += (" — besides: " if voids else " — ") + "; ".join(reasons) if reasons else ""
+        thin, table_unread = self.margin()
+        same = all(ran.get(when, sealed) == sealed for ran in state["parts"].values() for when in ("before", "after"))
         every = "every one with a result" if self.with_result == plan.total else f"{self.with_result} with a result"
         none = "none twice" if not self.twice else f"{len(self.twice)} with more than one"
-        text += [
+        ended = (state.get("stopped") or {}).get("code") if voids else None
+        text = [
+            *head, tree_line,
+            products_line(state, "the same around every part" if same else "NOT the same around every part"),
+            f"enumeration: {plan.total} tests in {len(plan.enumeration.types)} top-level types, 0 disabled, 0 errors; "
+            f"taken {state['enumeration']['taken']}",
+            f"plan: {plan.parts} parts, {' + '.join(str(len(own)) for own in plan.own)} tests and the {len(plan.instruments)} "
+            f"instruments, which run in every part; types the source search could not place: {named(state.get('unplaced', []))}",
+            "", *body, "",
+            self.listed("failed", self.failed), self.listed("no result", self.missing),
+            self.listed("more than one result", self.twice),
+            self.listed("a result and not in the enumeration", self.unlisted),
+            *([self.listed("a result in a part it was not planned for", self.elsewhere)] if self.elsewhere else []),
+            *state.get("notes", []),
             f"IN {plan.parts} PARTS, tree {tree}: {plan.total} tests enumerated, {every}, {none} "
             f"(the {len(plan.instruments)} instruments run in every part: {self.instrument_repeats} repeats taken out); "
             f"executed {self.executed} of at least {state['expect']} ({' + '.join(map(str, self.by_part))} - {self.repeats}), "
             f"skipped {self.skipped}, expected failures {self.expected_failures}, failed {len(self.failed)}, "
-            f"known issues {self.known}; thin margin: {margin}{table_unread}; VERDICT: {verdict}",
-            f"the claim: {state.get('claim_said', 'unread')}"]
-        ended = (state.get("stopped") or {}).get("code") if code == INCOMPLETE else None
-        code = ended or code
-        text.append(f"hosted-run-parts exit: {code}")
-        return Outcome("\n".join(text) + "\n", code, self.cut_lists)
+            f"known issues {self.known}; thin margin: {thin}{table_unread}; VERDICT: {verdict}",
+            f"the claim: {state.get('claim_said', 'unread')}",
+            f"hosted-run-parts exit: {ended or code}"]
+        return Outcome("\n".join(text) + "\n", ended or code, self.cut_lists)
 
 
 # --- the machine, as RUN asks it --------------------------------------------------------------------------------------
