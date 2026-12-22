@@ -17,7 +17,7 @@ Brief: `notes/plans/vx-1387/ladder.md`, THE FIX SESSION'S BRIEF. The findings: `
 | A-1387-8 | a part set aside only for losing the front does not count once run again | RED (`check-lost-front`) | `Reading.lost_the_front`, `Whole.aside_lines`, `Whole.outcome` | DONE |
 | 6 | the rewritten handshake frame keeps the request's id | RED (`onlyObjectEntriesLeaveAndEverythingElseIsEqual`, and over the socket `theAnswerCarriesTheIDAsItWasSent`) | `MCPHandshake.replayed` | DONE |
 | 6b | the MCP product whole; the real client again, headless and fenced | — | — | DONE |
-| 7 | an empty answer leaves the board snapshot as it is | PENDING | PENDING | NOT STARTED |
+| 7 | an empty answer leaves the board snapshot as it is | RED (`Q3`) | `sync` in `Tools/vx` | DONE |
 | 5 | the wording, and the final comment pass | — (wording) | PENDING | NOT STARTED |
 | — | the closing runs of step 5 | — | — | NOT STARTED |
 
@@ -156,6 +156,18 @@ and the symptom itself, over the real host's socket (`theAnswerCarriesTheIDAsItW
 > HOST CF46 initializeAnswered named=codex-mcp-client
 
 The throwaway host was in `Tests/` only while it ran and was never staged. This does not replace the use leg on the Debug door (A-1387-9).
+
+### Finding 7 — an answer with no issue of ours
+
+**The mechanism.** `sync` wrote whatever `render` made of the answer. With no issue of the two teams that is a header and "*0 open tickets.*", and the exit was 0.
+
+**The pin on the tool as it stood** (`Q3`: an empty answer and an answer of a third team's issues alone, plain and with `--out`; the tool writes in a temporary folder of the pins' own):
+
+> FAIL Q3 — an answer with no issue of ours leaves the snapshot as it was, writes no other file, and says so — 0 issues answered, none of ours, and it wrote the snapshot, saying: vx sync: wrote notes/TICKETS.md (0 open tickets).
+
+**The fix.** With no issue of the two teams it writes nothing, says "vx sync: Linear answered no open issue of the VX and VM teams — snapshot left as-is." and exits 0, as it already does with no key or no network. The usage text says so.
+
+**Mutant:** "an empty board is written": red. `notes/TICKETS.md` was not touched, here or by the pins (`S4`); the tool's `sync` was never run.
 
 ## FOR THE ORCHESTRATOR
 

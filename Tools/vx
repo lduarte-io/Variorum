@@ -5,8 +5,9 @@ Linear holds status; the repo holds truth. This tool keeps the repo's read-cheap
 
   vx sync    Rewrite notes/TICKETS.md from Linear — the VX and VM teams' open issues,
              grouped by project.
-             Best-effort at bout start: no key / no network prints a notice and leaves
-             the existing snapshot untouched (it carries its own generation stamp).
+             Best-effort at bout start: no key, no network, or an answer with no issue
+             of the two teams prints a notice and leaves the existing snapshot untouched
+             (it carries its own generation stamp).
   vx sync --out <file>
              The same text into <file>; notes/TICKETS.md is not touched.
   vx key     How to store the API key.
@@ -155,8 +156,11 @@ def sync(out=None):
     except Exception as e:  # network/auth: best-effort by design
         print(f"vx sync: Linear unreachable ({e}) — snapshot left as-is.")
         return 0
-    (out or SNAPSHOT).write_text(render(issues))
     kept = len(of_our_teams(issues))
+    if not kept:  # a key for another workspace or a renamed team answers empty; an empty board would be published
+        print(f"vx sync: Linear answered no open issue of the {' and '.join(TEAMS)} teams — snapshot left as-is.")
+        return 0
+    (out or SNAPSHOT).write_text(render(issues))
     print(f"vx sync: wrote {out or SNAPSHOT.relative_to(REPO_ROOT)} ({kept} open tickets).")
     if kept < len(issues):
         print(f"vx sync: Linear also answered {len(issues) - kept} issue(s) of other teams — left out.")

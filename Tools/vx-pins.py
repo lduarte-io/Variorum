@@ -312,6 +312,7 @@ MUTANTS = [
     ("the query does not ask for the team", [("      team { key }\n", "")], "Q2 S1"),
     ("the phone's board is forgotten", [('("VX", "VM")', '("VX",)')], "R1 Q1"),
     ("the count is of all that was answered", [("kept = len(of_our_teams(issues))", "kept = len(issues)")], "Q2"),
+    ("an empty board is written", [("    if not kept:", "    if False:")], "Q3"),
     ("--out is not heeded", [("return sync(Path(options[1]))", "return sync()")], "S2"),
     ("arguments it cannot read are a plain sync",
      [("if not options:", 'if not (len(options) == 2 and options[0] == "--out" and options[1]):')], "S3"),
