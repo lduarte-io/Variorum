@@ -1,0 +1,16 @@
+; The fence the real Codex client runs inside. Later rules win.
+; HOMEDIR the account's home · WORK the leg's own folder · CODEX the client's install · APP the bundle holding the shim
+; SOCK the one socket the shim may reach
+(version 1)
+(allow default)
+(deny network-outbound)
+(allow network-outbound (remote ip "localhost:*"))
+(allow network-outbound (literal (param "SOCK")))
+; An allow must name the same operation as the deny it opens (file-read* does not reopen a denied file-read-data).
+(deny file-write*)
+(allow file-write* (subpath "/dev") (subpath "/private/var/folders") (subpath (param "WORK")))
+(deny file-read-data (subpath (param "HOMEDIR")))
+(allow file-read-data (subpath (param "CODEX")) (subpath (param "APP")) (subpath (param "WORK")))
+(deny file-read-data file-read-metadata file-read-xattr file-write* (subpath (string-append (param "HOMEDIR") "/.codex")))
+(deny file-read-data file-read-metadata file-read-xattr file-write* (subpath (string-append (param "HOMEDIR") "/.agents")))
+(deny mach-lookup (global-name "com.apple.SecurityServer"))

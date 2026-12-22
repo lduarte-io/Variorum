@@ -1,0 +1,32 @@
+import Foundation
+import Testing
+
+@testable import VariorumCore
+@testable import VariorumMCP
+
+// A THROWAWAY HOST (kept as text, never under Tests/): serves an in-memory library over `ServerHarness` until
+// $VX_LEG_DIR/stop appears, so a real client can be run against it. Writes $VX_LEG_DIR/ready: the socket's folder, the
+// setup key, the note's id.
+@Suite("A harness host for a real client", .serialized)
+struct ZZRealClientHostTests {
+    @Test func host() async throws {
+        guard let folder = ProcessInfo.processInfo.environment["VX_LEG_DIR"] else { return }
+        let leg = URL(fileURLWithPath: folder)
+        let h = try ServerHarness()
+        defer { h.tearDown() }
+        try await h.within {
+            let note = try h.operations.createPost(title: "the dunes")
+            _ = try h.operations.newBlock(in: note.id, text: "marram on the dunes", registeringUndo: false)
+            let first = try await h.connect(as: "codex-mcp-client")
+            _ = try h.approve("codex-mcp-client", .init(rung: .read, scopeKind: .note, scopeID: note.id, duration: .always))
+            await h.hangUp(first)
+            h.host.gateEventProbe = { session, event in print("HOST \(session.id.uuidString.prefix(4)) \(event) named=\(session.clientName ?? "-")") }
+            try [h.directory.path, try h.setupKey(for: "codex-mcp-client"), note.id].joined(separator: "\n")
+                .write(to: leg.appendingPathComponent("ready"), atomically: true, encoding: .utf8)
+            for _ in 0..<1200 where !FileManager.default.fileExists(atPath: leg.appendingPathComponent("stop").path) {
+                try await Task.sleep(for: .milliseconds(100))
+            }
+            for row in try await h.database.read({ try Queries.mcpActivity($0) }).reversed() { print("HOST activity: \(row.clientName) \(row.act)") }
+        }
+    }
+}

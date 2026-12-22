@@ -17,7 +17,7 @@ Brief: `notes/plans/fixes/vx-1387-closing-wave-2.md`, UNIT 1 BRIEF. Branch `vx-1
 | 3d — `VariorumMCPTests` whole | DONE — 954 of 954 passed, 0 skipped |
 | 3e — the real client against a harness host, headless | DONE — it finishes on the fix and fails with the ticket's own error on the call put back; restored, `git diff` empty |
 | 3f — the package files unmoved | DONE — the stat is empty |
-| 4 — the use leg's window plan | IN PROGRESS — reading the walk kit and the pane |
+| 4 — the use leg's window plan | READY — planned, NOT RUN; it waits for the orchestrator's GO |
 
 No revert is in flight.
 
@@ -179,7 +179,7 @@ Each is one edit to a committed file, run, then restored with `git restore --sta
 
 ### 3e. The real client, headless (added evidence; it does not replace the use leg)
 
-The installed `codex-cli 0.179.0`, fenced as in piece 0 with one more allowance (the harness socket's own folder), its separate configuration naming one server: the shim. The host is a throwaway test that serves an in-memory library through `ServerHarness` until told to stop; it is not in `Tests/`. The client is driven through its own `app-server` door: start a thread, wait for the server's startup status, call `read_note`, list the server's tools.
+The installed `codex-cli 0.179.0`, fenced as in piece 0 with one more allowance (the harness socket's own folder), its separate configuration naming one server: the shim. The host is a throwaway test that serves an in-memory library through `ServerHarness` until told to stop; it is not in `Tests/`. The client is driven through its own `app-server` door: start a thread, wait for the server's startup status, call `read_note` on that session's connection.
 
 **What is not the product's own in this leg, said plainly:** the shim is `Sources/VariorumMCPSocket` with the shipped `main.swift`, compiled with one line changed (its home is a scratch folder, so it finds the harness's socket and could never find an installed app's); the library is in memory; the approval was given by an operation, not in the pane.
 
@@ -188,7 +188,6 @@ On the fix:
 ```
 CLIENT says mcpServer/startupStatus/updated {"durationMs":96,…"error":null,…"name":"variorum","status":"ready",…}
 CLIENT read_note answered {"content":[{"text":"{t:\"the dunes\"}\n\nmarram on the dunes","type":"text"}],"isError":false}
-CLIENT lists variorum: server {…"name":"variorum","title":"Variorum","version":"test",…}, tools export_note, list_my_activity, list_note_lineage, list_notes, read_note, search, show_in_app
 HOST 1782 initializeAnswered named=codex-mcp-client
 ```
 
@@ -201,8 +200,54 @@ HOST E7F6 initializeAnswered named=-
 
 That is the ticket's symptom, from the real client, gone with the one call.
 
+**The tools, as the model gets them.** The client's status listing opens a connection of its own without the experimental field, so it would list the tools on the old code too and proves nothing here. What proves it is a real session with a prompt, its model a stand-in on localhost that keeps the request: the client offered the model a namespace `mcp__variorum_dev` holding `export_note, list_my_activity, list_note_lineage, list_notes, read_note, search, show_in_app`. On the fix only; the old code never gets that far.
+
+The scripts are kept as text in `probes/use-leg/`, and piece 4 uses them as they stand: `fence.sb`, `client.zsh`, `drive.pl`, `model.pl`, and the throwaway host `harness-host.swift.txt`. Their last headless run, with the shim's bundle under the home folder as the real one will be, answered on both roads.
+
+## Piece 4 — THE USE LEG'S WINDOW PLAN (planned, not run)
+
+**What it proves:** the installed Codex client, with no sign-in, finishes its handshake with the door of a running Variorum (the Debug app on the dev store) through the shim that ships inside that app, after an approval given in the pane; the model is offered the door's tools.
+
+**It needs, all before the first act:** her real app quit by her (`Tools/WalkKit/guard.sh --author` passes); the GO with the exact claim line, about 30 minutes; nobody at the machine. No other Debug app or test host may run meanwhile: it is the same store and the same socket.
+
+**The build.** Either the shared tree's own Debug product, if it is frozen by then (better: the code that ships, and no extra build), or this branch's: from `App/Variorum/`, `xcodebuild -scheme Variorum -configuration Debug -destination 'platform=macOS' -derivedDataPath DerivedData/vx1387-walk -disableAutomaticPackageResolution build`, then `git status --porcelain`. A build only; it may run before the GO. The dev store's schema is no obstacle: neither this branch nor Takes & Compare changes `Persistence/` against main.
+
+**The pieces, by path.** `APP` = the product's `Variorum.app`. The shim is `APP/Contents/MacOS/variorum-mcp`: it finds the socket from its own bundle's id, so the Debug one can only reach the dev app. The socket is `~/Library/Containers/io.lduarte.Variorum.debug/Data/mcp.sock`, the one socket the fence allows. The client's separate configuration is written by `client.zsh` into the leg's own folder and names one server, `variorum-dev`. `WORK` is a fresh folder under the session's scratch folder, **not under the home folder**: the client cannot open its own databases there under this fence (tried).
+
+**Set up** (each shell call sources it again):
+
+```
+export WK_REPO=~/dev/variorum-vx-1387 WK_EV=$WK_REPO/App/Variorum/DerivedData/vx1387-walk-evidence WK_APP=<APP>
+source $WK_REPO/Tools/WalkKit/castle-walk-lib.zsh
+U=$WK_REPO/notes/plans/vx-1387/probes/use-leg   SOCK=~/Library/Containers/io.lduarte.Variorum.debug/Data/mcp.sock   WORK=<fresh scratch folder>
+```
+
+| Leg | Do | It must show |
+|---|---|---|
+| U0 | `Tools/stage claim …` (the orchestrator's line); `wk_leg U0; wk_setup; wk_zero` | the claim held; the grants; no Variorum running |
+| U1 | `wk_leg U1; wk_launch_plain`; dismiss What's New by its button if it shows; if the library opens locked, focus the passphrase field, `wk_dev_secret passphrase`, `wk_enter` | the main window. Write down the found posture: locked or not |
+| U2 | Settings (`wk_keys 'keystroke "," using command down'`), the MCP pane; read "Enable the MCP server" and turn it on if off | the status reads "running". Write down: the switch as found; any Clients row named `codex-mcp-client`, its state and grants; the open book's state. `wk_capture U2-found` |
+| U3 | the Connect tab, "Codex" in the setup's header, press "Copy setup command". Then `( umask 077; pbpaste \| grep -oE 'vmk2_codex-mcp-client_[A-Za-z0-9_-]{43}' \| head -1 \| tr -d '\n' > $WORK/key ); pbcopy < /dev/null` | a key file of 65 bytes, mode 600. **The copied command is never run**: it would write her global Codex configuration. The key is never printed; a capture is safe, since the pane masks it |
+| U4 | start the client in its own session and keep it open (perl `POSIX::setsid`, output to `$WORK/session.log`): `$U/client.zsh $WORK $WK_APP $SOCK $WORK/key 18765 session` | **the handshake:** `CLIENT home` is a folder inside `WORK`, then `startupStatus/updated … "error":null … "status":"ready"`. On the old code this line is `"status":"failed"` with -32603 |
+| U5 | in the pane, above the tabs, "Connection request — codex-mcp-client": press "Approve…", leave Where at "Nothing yet", press "Approve codex-mcp-client". `wk_capture U5-request` before and `U5-approved` after | the Clients row reads "connected now", "approved · nothing shared". If the name was already approved here, the tab's own key binds with no press and there is no request: say so and go on |
+| U6 | `print -r -- 'list_my_activity {}' > $WORK/call` | `CLIENT call answered … "isError":false` on the same connection, with no reconnect |
+| U7 | `touch $WORK/stop`; wait for its end; then `$U/client.zsh $WORK $WK_APP $SOCK $WORK/key 18765 tools` | **`MODEL was offered: list_my_activity`** — the one tool an approved client with nothing shared is listed. With the open book on, or a grant found in U2, the read tools too |
+| U8 | the Activity tab, `wk_capture U8-activity` | the client's `list_my_activity` line and its disconnect lines; no "refused connecting" line |
+
+**The handshake counts as finished** when U4's status is `ready` with a null error AND U7's line names a tool of the door.
+
+**Put back.** U9: the Clients row's "Deny…", confirm "Deny" (the binding released, any grant revoked); the switch as found; close Settings; `wk_quit`, then `wk_zero` as its own step. If the quit is refused, end only the walk's own app, by the PID `wk_launch_plain` recorded. Then copy `session.log` and U7's output into `$WK_EV`, delete `WORK` whole (it holds the key), check that no `client.zsh`, `drive.pl` or `model.pl` of this leg is still running, and release the claim. What stays: one denied client row `codex-mcp-client` in the dev store, or, if one was there before, that row denied. Dev-store content is the agents' to manage; say which it was.
+
+**Stop, and say so, on:** her app running or someone at the machine (never retried); a second Variorum instance; a consent prompt (the author's to answer); `"status":"failed"` with any code. For a failure, keep `session.log`, and read whether the error is the door's own -32000 sentence (the key or the approval), "Variorum must be open" (the switch or the socket), or -32603 (this fix). If the fence itself refuses something (`Operation not permitted`), stop the leg; widen it only for the Debug bundle or the Debug socket, never for the home folder or `~/.codex`.
+
+**Traps read from the pane's code.** A denied client's row also carries "Approve…"; the request's stands above the tabs, so it is the first match, but confirm by capture before pressing. The switches and the header's client choice answer an accessibility press, not a click. Guarded acts keep 2.6 seconds apart.
+
+**If the real client could not be driven** (it can: no sign-in is needed, shown in 0 and 3e), the nearest leg would be its captured frames sent byte for byte through the same shim; `probes/codex-0.179.0-session-start.jsonl` holds them.
+
 ## FOR THE ORCHESTRATOR
 
-- **To rule:** the proposal, and its one real choice — object values only (recommended) or any value that is not a string.
 - **Seen, not proposed:** any `initialize` the SDK's decoder refuses leaves the connection open, admitted and unnamed, and speaks Foundation's sentence ("The data couldn’t be read…"). That is today's behaviour for the malformed neighbours and stays so here.
 - **Seen, not proposed:** a second `initialize` on a connection already serving is the SDK's to answer and is not rewritten; with an object entry it hears -32603 rather than "already initialized". Refused either way.
+- **To rule for the use leg:** which product it runs on, the shared tree's or this branch's own (piece 4, The build).
+- **A comment outside this unit's files is now out of date:** `MCPSetupClient.expectedName` in `App/Variorum/Variorum/Features/MCP/MCPPaneCopy.swift` says Codex's name was looked up in its source and "never seen live". It has been now, in piece 0's capture: `codex-mcp-client`, as the code has it. Not touched.
+- **Owed at the closeout, yours:** the MCPSpec contract line (suggested in piece 2).
