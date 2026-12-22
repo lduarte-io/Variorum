@@ -1,12 +1,12 @@
 # VX-1324 handoff — the test harness, part three
 
-*Written 2026-12-14, brought to the close on 2026-12-22. PR #82 (the alarm) merged on the 14th; PR #83 (what had already run green) merges after Takes & Compare's: `[MERGE]`. The record is `notes/plans/vx-1324-test-harness-part-three.md`; its first section is the short version.*
+*Written 2026-12-14, brought to the close on 2026-12-22. PR #82 (the alarm) merged on the 14th; PR #83 (what had already run green) merges after Takes & Compare's: `53e200587`. The record is `notes/plans/vx-1324-test-harness-part-three.md`; its first section is the short version.*
 
 ## Your checklist
 
 **The wave is no longer held.** Your answer came on 2026-12-21: the whole Mac runs as separate processes from now on. The run now goes in four parts, each in a test app of its own (`Tools/hosted-run-parts`, built in VX-1387). The gate this PR shares with Takes & Compare and VX-1387 ran on 2026-12-22, whole and with no crash, and passed with one named flake: "IN 4 PARTS, tree 13220346c (clean): 7225 tests enumerated, every one with a result, none twice (the 5 instruments run in every part: 15 repeats taken out); executed 7191 of at least 7191 (1806 + 1789 + 1801 + 1810 - 15), skipped 34, expected failures 6, failed 1, known issues 16; thin margin: none; VERDICT: RED (1) — part 1 RED". The flake is `BookViewTests.realizationCostStaysFlatAsTheReadingGrows()` (VX-1388). It is not this PR's code; whether it stays on the flake list is on your page for the wave.
 
-**To decide, whenever you like (QUESTIONS #[Q]). Nothing waits on these; each is built to the default named:**
+**To decide, whenever you like (QUESTIONS #302). Nothing waits on these; each is built to the default named:**
 - [ ] **A gate's small named leg and the diagnostics option.** You said the option that skips Xcode's diagnostics goes on targeted runs and never on a merge gate. A gate also has a small named leg (the tests that cannot run in front; one test today). I read "never" as covering it, so that leg keeps its diagnostics (`Tools/hosted-run --targeted --gate`). If you would rather it skip them like any targeted run, one flag stops being passed.
 - [ ] **VX-1333, the walk kit's guard against capturing the twelve words.** It withholds every capture while a text box is on screen. A: the app's text views answer their own accessibility label (app code; two of them are on the editor seam). B: a narrow exception in the guard, with a small risk that remains. C: leave it, with the workaround now in the walk kit's README. Built to C.
 - [ ] **VX-964, a settings file per test, never removed.** Traced, not built: it is not cheap. A: fixed names, a mechanical edit in 122 test files, best when no feature branch is open. C: a sweep at the start of every run, which deletes in your dev app's container. D: one sweep of the files already there (32,133 of them, 127 MB when they were counted). Recommended: A when the branches are quiet, and D once at your word. Until then it is Parked.
@@ -101,11 +101,11 @@ Taken over, not filed: VX-1363 (High), since handed to VX-1387.
 
 ## The members
 
-The plan's roster has the table. In short: VX-1315, VX-1332, VX-1314, VX-1299, VX-1312 and VX-1320 close with PR #83. VX-1313 and VX-1310 land but stay open until a phone run and a walk have used them. VX-1333 waits on you. VX-1266, VX-1297 and VX-1298 are Parked beside VX-1365. VX-964 stays Parked. VX-1316 and VX-1296 were never started and go back under VX-1216; nothing blocks either any more, and VX-1316 has your yes. VX-1363 went to VX-1387.
+The plan's roster has the table. In short: VX-1315, VX-1332, VX-1314, VX-1299, VX-1312, VX-1320 and VX-1313 close with PR #83. VX-1313 waited for a phone run through the driver, and that is met: the shared gate's phone leg ran through `Tools/hosted-run --whole` and the command ended by itself. Still only pinned headless: the stop of a hang after the verdict has not met a real hang. VX-1310 stays open under VX-1216, half used: the walk log of VX-1387's second use leg holds the changed helper's own line for a press, "the press call answered an error (vis-ax exit 2); judged by what it did", from `castle-walk-lib.zsh`; `first-run-walk.sh`'s half has not been used. VX-1333 waits on you. VX-1266, VX-1297 and VX-1298 are Parked beside VX-1365. VX-964 stays Parked. VX-1316 and VX-1296 were never started and go back under VX-1216; nothing blocks either any more, and VX-1316 has your yes. VX-1363 went to VX-1387.
 
 ## Other lines
 
 - **Mobile parity:** nothing mobile-visible (no file of the phone app, its tests, the shared code or the core differs from main).
 - **`Tools/canon-size`:** "132310  total (harness limit 150000, headroom 17690)" (this PR changes no loaded canon file).
-- **Landed on main at the merge, `[MERGE]`:** QUESTIONS #[Q], the living record's entry, the master plan's closeout paragraph and the in-flight row's removal, the run-finals row.
+- **Landed on main at the merge, `53e200587`:** QUESTIONS #302, the living record's entry, the master plan's closeout paragraph and the in-flight row's removal, the run-finals row.
 - **Kept on this Mac while VX-1363 is open:** the checkout `~/dev/variorum-vx-1324-pin4` and its built set.
