@@ -51,9 +51,12 @@ checkout while a run goes, a notes-only commit included: parts at two commits ar
 once before each part, when the last host is gone and five seconds have passed, so that the run's own last events are not
 what it reads; its refusal is final.
 
-A PART RUN AGAIN BY HAND: for want of a reading only (a hang, a claim that lapsed, a part never started). Set the part's
-folder aside under a new name (part-4 → part-4.aside-1), never delete it, run plan/part-4.command under a held claim,
-then CHECK. Every folder set aside is listed with its own reading, and one that read RED or HOST CRASH still counts.
+A PART RUN AGAIN BY HAND: for want of a reading (a hang, a claim that lapsed, a part never started), or because its app
+lost the front. Set the part's folder aside under a new name (part-4 → part-4.aside-1), never delete it, run
+plan/part-4.command under a held claim, then CHECK. Every folder set aside is listed with its own reading, and one that
+read RED or HOST CRASH still counts. One exception: a part whose only failing tests are the in-front road's own two suites
+ran in an app that was not in front, which says nothing of the tests. Once that part has been run again, the folder named
+for it no longer counts, and the summary says the part was run again and why.
 
 THE STAGE. RUN launches a test host once for the enumeration and once per part, so --claim is required: it asks
 Tools/stage status before each of them. It never claims, renews or forces. It releases only with --release, once, at the
@@ -375,6 +378,10 @@ CLOSE_LINE = re.compile(r"ACTIVE-HOST\|CLOSE (?:FAILED )?pid=\d+.*")
 READY_LINE = re.compile(r"ACTIVE-HOST\|READY pid=(\d+)")
 TABLE_LINE = re.compile(r"graph table: .*")
 TABLE_USE = re.compile(r"of ([\d,]+) MiB.*?; ([\d.]+) MiB in use now")
+NO_CLOSE = "ACTIVE-HOST|CLOSE: no line in the log"
+# The words Tools/assert-tests-ran has for failing tests. Any other finding of its is a failure of something else.
+FAILING_TESTS = re.compile(r"  FAILURE - (?:\d+ test case\(s\) failed|\d+ test\(s\) failed in the log|"
+                           r"Swift Testing's run summary says failed|xcodebuild said TEST FAILED)")
 TABLE_HELD = re.compile(r"; ([\d.]+) MiB more held by the compressor")
 
 
@@ -545,11 +552,19 @@ class Reading:
         red = RED in codes or self.number("Failed") or any(l.startswith("  FAILURE - ") for l in self.findings)
         return RED if red else None
 
+    @property
+    def lost_the_front(self):
+        """RED, and every failing test is one of the in-front road's own: nothing else failed, and nothing failed outside a
+        test. It takes the names, so a bundle that cannot be read never shows it."""
+        failing = {name.split("/")[1] for name, result in self.results.items() if result == "Failed"}
+        return bool(failing) and failing <= set(ROAD) and self.counts_against == RED \
+            and all(FAILING_TESTS.fullmatch(line) for line in self.findings)
+
     def lines(self):
         out = [f"  the run's own line: {self.run_line or 'none'}"]
         table = self.table or "graph table: no line in the log"
         out.append("  " + table)
-        out.append("  " + (self.close or "ACTIVE-HOST|CLOSE: no line in the log"))
+        out.append("  " + (self.close or NO_CLOSE))
         if self.restarts or (self.table_pid and self.hold_pid and self.table_pid != self.hold_pid):
             out.append("  the run's own line covers only the restarted host, and so does its graph table line "
                        f"(pid {self.table_pid or 'unread'}; the hold was pid {self.hold_pid or 'unread'})")
@@ -639,7 +654,9 @@ class Whole:
         for folder in sorted(p for p in evidence.iterdir() if p.is_dir() and self.set_aside(p)):
             number = re.search(r"part-(\d+)", folder.name)
             k = int(number[1]) if number else 0
-            self.aside.append(Reading(folder, plan.floor(k) if 1 <= k <= plan.parts else 1, reader))
+            reading = Reading(folder, plan.floor(k) if 1 <= k <= plan.parts else 1, reader)
+            reading.replaced = k if k in self.parts and reading.lost_the_front else None
+            self.aside.append(reading)
         self.missing, self.unlisted, self.elsewhere, self.enumerated = [], [], [], set(plan.enumeration.names)
         self.missing_own = self.missing_instruments = 0
         for k, part in self.parts.items():
@@ -768,11 +785,14 @@ class Whole:
 
     def aside_lines(self, reading):
         """(what it brings to the verdict, its lines) — a folder set aside, with its own reading."""
-        against = reading.counts_against
+        against = None if reading.replaced else reading.counts_against
         word = "INCOMPLETE — " + "; ".join(reading.why) if reading.why else WORDS[reading.code]
         counts = "it does not count" if against is None else f"it read {WORDS[against]}, and that still counts"
+        if reading.replaced:
+            counts = "lost the front; run again, so it does not count"
         failed = [n for n, result in reading.results.items() if result == "Failed"]
         return against, [f"set aside: {reading.folder.name} — {word} — {counts}", *reading.findings, reading.lines()[0],
+                         *(["  " + (reading.close or NO_CLOSE)] if reading.replaced else []),
                          *(["  " + self.listed("failed there", failed)] if failed else [])]
 
     def listed(self, title, names):
@@ -828,6 +848,8 @@ class Whole:
             if against is not None:
                 codes.append(against)
                 reasons.append(f"{reading.folder.name}, set aside, read {WORDS[against]}")
+            elif reading.replaced:
+                reasons.append(f"part {reading.replaced} was run again: {reading.folder.name} lost the front")
         voids = self.voids(incomplete)
         if self.executed < state["expect"]:
             codes.append(ZERO)

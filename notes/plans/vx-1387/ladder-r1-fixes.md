@@ -14,7 +14,7 @@ Brief: `notes/plans/vx-1387/ladder.md`, THE FIX SESSION'S BRIEF. The findings: `
 | 4 | CHECK points at a `missing.txt` that is not there | RED (`check-long-list`) | `Whole.listed` | DONE |
 | 8 | the claim's line vouches for a part run by hand | RED (`run-claim-line`) | `Run.let_go`, `Whole.unasked` | DONE |
 | 9 | a host left over by an enumeration that timed out (pin first; green means record only) | RED (`enum-leaves-a-host`): not hollow | `Run.whole`, `Run.host_gone`, `Run.let_go` | DONE |
-| A-1387-8 | a part set aside only for losing the front does not count once run again | PENDING | PENDING | NOT STARTED |
+| A-1387-8 | a part set aside only for losing the front does not count once run again | RED (`check-lost-front`) | `Reading.lost_the_front`, `Whole.aside_lines`, `Whole.outcome` | DONE |
 | 6 | the rewritten handshake frame keeps the request's id | PENDING | PENDING | NOT STARTED |
 | 6b | the MCP product whole; the real client again, headless and fenced | — | — | NOT STARTED |
 | 7 | an empty answer leaves the board snapshot as it is | PENDING | PENDING | NOT STARTED |
@@ -106,6 +106,20 @@ Neither named nor held: the finding is not hollow. That a real host outlives its
 **The fix.** On every way out after the enumeration has started, the driver waits for the host as it does between parts and names what is still there: "left running: a process still runs the built app 30 s after the enumeration (pid N; not signalled)". A release then says what it was made over: "; released over a process that still runs the built app (pid N)". Nothing is signalled and the release is not withheld. A stop that already names the process (it did not go away between two parts) neither waits a second time nor says it twice. Told to stop, the driver looks once and does not wait, and the seconds it says are the seconds it waited.
 
 **Mutants:** `host-at-the-end-unlooked-for`, `refusal-keeps-it-quiet`, `stop-keeps-it-quiet`, `released-over-it-unsaid`: all red.
+
+### A-1387-8 — a part set aside only for losing the front
+
+**The mechanism.** Any folder set aside that read RED counted toward the verdict (A-1387-7, answer 4), whatever had failed in it.
+
+**The pin on the code as it stood** (`check-lost-front`):
+
+> FAIL check-lost-front — … exit with part-4.aside-1, {'answers': {'ActiveHostCloseTests/closes()': 'Failed'}, 'close': 'active since 06:35:21.301 (586 s); 3 event(s); verdict: 1 failure(s)'}: 1, not 0
+
+**The fix.** A folder set aside whose every failing test is in `ActiveHostHoldTests` or `ActiveHostCloseTests` does not count once its part has been run again. The result file lists it — "set aside: part-4.aside-1 — RED — lost the front; run again, so it does not count" — quotes its close line and names its failing tests; the summary ends "VERDICT: GREEN (0) — part 4 was run again: part-4.aside-1 lost the front". It still counts, as before, in each of these, all in the pin: one other failing test; a crash; an issue outside every test; a bundle whose names cannot be read (nothing then shows which tests failed); a part not run again yet; a folder whose name does not say which part it was. A second run that loses the front too is RED by its own reading. "Outside every test" is read by an allow-list of the words `Tools/assert-tests-ran` has for failing tests, so a finding of any other kind counts.
+
+**Against real runs:** the three kept RED run folders in the December worktrees were read with the new rule: none reads as a lost front (their failures are other tests), and their findings are word for word the ones the allow-list expects. No kept run on this Mac ever failed its close, so the rule has met a lost front only in the pins.
+
+**Mutants:** `lost-front-still-counts`, `any-red-is-a-lost-front`, `lost-front-over-a-crash`, `lost-front-over-an-outside-issue`, `lost-front-not-run-again`, `run-again-unsaid`: all red.
 
 ## FOR THE ORCHESTRATOR
 
