@@ -1,14 +1,14 @@
 # VX-1387 handoff — closing wave 2 for 1.7
 
-*2026-12-22. PR [PR], merge `[MERGE]`. The record is `notes/plans/fixes/vx-1387-closing-wave-2.md`; its first section is the short version.*
+*2026-12-22. PR #86, merge `6a45c780c`. The record is `notes/plans/fixes/vx-1387-closing-wave-2.md`; its first section is the short version.*
 
 ## Your checklist
 
 - [ ] **Your one page for the whole wave is at the top of `notes/handoffs/coordinator-2026-12-13-handoff.md`.** Start there. This file is this run's part, for reference.
 - [ ] **One test failed in the gate and I read it as a flake.** Keep its line on `notes/KnownFlakes.md` until VX-1388 fixes the check, or strike it. If you strike it, the three merges rest on a run whose one red was a timing check that passed alone three times of three.
 - [ ] **VX-1363, the test app that filled its graph table:** close it on the split, or keep it open. The crash should no longer end a gate; what switches this Mac's state is still not known. Built to: open.
-- [ ] **The phase skills' wording.** They do not yet say the whole Mac runs in parts, because you approved that block word for word. The offered lines are in QUESTIONS #[Q] (b).
-- [ ] **The rest of what I decided without you** is in QUESTIONS #[Q], (d) to (h). Each stands unless you say otherwise.
+- [ ] **The phase skills' wording.** They do not yet say the whole Mac runs in parts, because you approved that block word for word. The offered lines are in QUESTIONS #303 (b).
+- [ ] **The rest of what I decided without you** is in QUESTIONS #303, (d) to (h). Each stands unless you say otherwise.
 
 ## What shipped
 

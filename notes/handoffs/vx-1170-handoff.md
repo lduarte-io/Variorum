@@ -1,6 +1,6 @@
 # VX-1170 — Takes & Compare follow-ups: handoff
 
-**Status, 2026-12-22: closed; PR #85, merge `4a4951672`.** The gate has run: the whole Mac passed with one named flake, `BookViewTests.realizationCostStaysFlatAsTheReadingGrows()` (VX-1388), a timing check on code this branch did not change. One line waits for the last of the three merges and is marked `[EQUALITY PENDING]`. Built overnight on 2026-12-13/14 at your word, closed by the session that is closing wave 2 (VX-1387). The record is `notes/plans/vx-1170-takes-compare-follow-ups.md`; its first section is the page to read.
+**Status, 2026-12-22: closed; PR #85, merge `4a4951672`.** The gate has run: the whole Mac passed with one named flake, `BookViewTests.realizationCostStaysFlatAsTheReadingGrows()` (VX-1388), a timing check on code this branch did not change. After the last of the three merges main's code was read against the tested tree: it is the same, file for file. Built overnight on 2026-12-13/14 at your word, closed by the session that is closing wave 2 (VX-1387). The record is `notes/plans/vx-1170-takes-compare-follow-ups.md`; its first section is the page to read.
 
 ## Your checklist
 
@@ -58,7 +58,7 @@ One shared run covers this branch, PR #83 and VX-1387, on one tree and one build
 - The whole phone target, added to this gate because two core rules this branch changed are called by the phone's own doors (A-1387-10): "━ Test run with 1346 tests in 243 suites passed after 936.447 seconds with 6 known issues."
 - The Debug app's settings before and after: 1,408 keys; 0 added, 0 removed, 0 changed.
 - VX-1293's known-issue marks: this branch removed all of them; the run counted 16, none of them VX-1293's. By name, as written down before the run (`notes/plans/vx-1170/gate.md`): `IndexTierMetricsTests` 4, `CommentPanelHostLifecycleTests` 9, `escWithNoBuiltPaneForTheRingIsANamedBoundary()` in `TakesFindBoardTests` 1 (QUESTIONS #157 (7)), and PR #83's two `theGuardRecordsAnIssueOutsideTheTrait()`, in `KeptDefaultsTests` and `KeptIdleSweepMarksTests`.
-- Main's code after the merges equals the tested tree, file for file: [EQUALITY PENDING]
+- Main's code after the merges equals the tested tree, file for file: yes, read after the third merge (`git diff --stat 13220346c 6a45c780c -- . ':!notes'` prints nothing).
 
 **From the short claim of 2026-12-14, on that day's shared tree; it stands as measured.** With the find bar's second ask taken out, its narrowed-window test fails: "✘ Test run with 21 tests in 1 suite failed after 53.619 seconds with 2 issues (including 1 known issue)." The forced test passed in that same run and proves nothing there; its measured failure is 2026-12-13's. With the height memory's refresh line taken out, its test fails: "✘ Test run with 6 tests in 1 suite failed after 4.615 seconds with 2 issues."; with the line in: "✔ Test run with 6 tests in 1 suite passed after 4.796 seconds."
 
