@@ -1391,12 +1391,10 @@ nonisolated enum MCPSetupClient: String, CaseIterable, Identifiable, Sendable {
     /// it (`MCPDoor.copySetupCommand` → `mintMCPSetupKey(copiedFor:)`), so the
     /// client's OWN setup, run again, takes its name with zero clicks; "Any
     /// MCP client" names nobody, and its copy takes a name she approved only
-    /// by her OK (Waiting). Claude Code's: seen live. Codex's: an EXTERNAL
-    /// LOOKUP of its source, never seen live —
-    /// `codex-rs/codex-mcp/src/rmcp_client.rs`,
-    /// `Implementation::new("codex-mcp-client", …)`. A client whose real name
-    /// differs connects as a request (an unknown name) or waits for her OK (a
-    /// known one) — never refused.
+    /// by her OK (Waiting). Both names were seen live, each in the installed
+    /// client's own `initialize`. A client whose real name differs connects as a
+    /// request (an unknown name) or waits for her OK (a known one) — never
+    /// refused.
     var expectedName: String? {
         switch self {
         case .claudeCode: "claude-code"

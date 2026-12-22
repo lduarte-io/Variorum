@@ -46,17 +46,17 @@ products could not be read around it, so nothing shows which they were.
 EVERY PART RUNS after a red or a crash. No further part is started when: RUN was told to stop (INT, TERM, HUP: it sends
 TERM to the Tools/hosted-run it started and waits for it); the stage is no longer held under the claim's name;
 Tools/WalkKit/guard.sh --author refuses; a process still runs the built app 30 seconds after the last host's run; the
-products are no longer the ones enumerated, or cannot be read; the checkout is no longer at the commit enumerated. Nobody commits in this
-checkout while a run goes, a notes-only commit included: parts at two commits are no run of one tree. The guard is asked
-once before each part, when the last host is gone and five seconds have passed, so that the run's own last events are not
-what it reads; its refusal is final.
+products are no longer the ones enumerated, or cannot be read; the checkout is no longer at the commit enumerated.
+Nobody commits in this checkout while a run goes, a notes-only commit included: parts at two commits are no run of one
+tree. The guard is asked once before each part, when the last host is gone and five seconds have passed, so that the
+run's own last events are not what it reads; its refusal is final.
 
 A PART RUN AGAIN BY HAND: for want of a reading (a hang, a claim that lapsed, a part never started), or because its app
 lost the front. Set the part's folder aside under a new name (part-4 → part-4.aside-1), never delete it, run
 plan/part-4.command under a held claim, then CHECK. Every folder set aside is listed with its own reading, and one that
-read RED or HOST CRASH still counts. One exception: a part whose only failing tests are the in-front road's own two suites
-ran in an app that was not in front, which says nothing of the tests. Once that part has been run again, the folder named
-for it no longer counts, and the summary says the part was run again and why.
+read RED or HOST CRASH still counts. One exception: a part whose only failing tests are the in-front road's own two
+suites ran in an app that was not in front, which says nothing of the tests. Once that part has been run again, the
+folder named for it does not count, and the summary says the part was run again and why.
 
 THE STAGE. RUN launches a test host once for the enumeration and once per part, so --claim is required: it asks
 Tools/stage status before each of them. It never claims, renews or forces. It releases only with --release, once, at the
@@ -67,9 +67,9 @@ NEVER: a pointer or key event, a store, /Applications, or a signal to any proces
 enumeration's) or Tools/hosted-run it started itself.
 
 exit: 0 GREEN · 1 RED · 2 ZERO EXECUTED · 3 HOST CRASH (Tools/assert-tests-ran's own numbers) · 5 INCOMPLETE ·
-129, 130, 143 told to stop. Refused: 70 usage, or products that cannot be read · 71 the folder is not fresh, or holds no run · 73 the stage is not held
-under the claim's name · 74 the enumeration · 75 the plan · 76 the author guard, or an app already running at the
-products' path.
+129, 130, 143 told to stop. Refused: 70 usage, or products that cannot be read · 71 the folder is not fresh, or holds
+no run · 73 the stage is not held under the claim's name · 74 the enumeration · 75 the plan · 76 the author guard, or an
+app already running at the products' path.
 
 Pins (headless; stand-ins and a throwaway HOME): python3 -I Tools/hosted-run-parts-pins.py [--mutants]
 """

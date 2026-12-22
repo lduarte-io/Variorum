@@ -586,9 +586,9 @@ final class MCPSession: @unchecked Sendable {
             try await server.start(transport: transport) { [weak self] info, _ in
                 guard let self else { return }
                 // The SDK reads the frame the handshake decided on, as
-                // `MCPHandshake.replayed` hands it over (the name as it came); a
-                // name that differs (it cannot, short of two JSON readers
-                // disagreeing) is refused, never served.
+                // `MCPHandshake.replayed` hands it over; a name that differs (it
+                // cannot, short of two JSON readers disagreeing) is refused,
+                // never served.
                 guard info.name.trimmingCharacters(in: .whitespacesAndNewlines) == initializeName else {
                     throw MCPError.serverError(code: MCPShim.refusalCode, message: MCPHandshake.refusal)
                 }

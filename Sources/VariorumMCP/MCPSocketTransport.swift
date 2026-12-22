@@ -14,8 +14,10 @@ import VariorumMCPSocket
 /// costs this session an error, never the app its life.
 ///
 /// VX-168: the session's handshake has already read the connection's opening
-/// (the preamble and the first frame — `MCPHandshake`); that frame is REPLAYED
-/// as the stream's first line, so the SDK reads the connection whole. VX-952:
+/// (the preamble and the first frame — `MCPHandshake`); the stream's first line
+/// is that frame as the session hands it on: as it came, or rewritten without
+/// the experimental capabilities the SDK cannot read
+/// (`MCPHandshake.replayed`). VX-952:
 /// the handshake reads in chunks, so it may have read PAST that frame — those
 /// bytes (`leftover`) are split into lines before the first `read`, exactly as
 /// if a read had returned them, and nothing a client pipelined is lost.
