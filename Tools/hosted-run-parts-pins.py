@@ -232,6 +232,8 @@ def beside_a_run(case, k, acts):
     if acts.get("hand_over"):
         subprocess.run([str(case / "Tools/stage"), "release", "--who", CLAIM_OF(case)], stdout=subprocess.DEVNULL)
         subprocess.run([str(case / "Tools/stage"), "claim", "--who", acts["hand_over"], "--reason", "another"], stdout=subprocess.DEVNULL)
+    if acts.get("spoil"):
+        (case / "App/Variorum/DerivedData/evidence/whole/enumeration/enum.json").write_text("{")
     if acts.get("rebuild"):
         note(case, "App/Variorum/DerivedData/p/Build/Products/Debug/Variorum.app/Contents/PlugIns/VariorumTests.xctest/"
              "Contents/MacOS/VariorumTests", "rebuilt")
@@ -751,7 +753,8 @@ def run_green(bench):
                        "  by name: 16 of 16 with one result: executed 14 (passed 13, failed 0, expected failures 1), skipped 2, known issues 1",
                        "failed: none\nno result: none\nmore than one result: none\na result and not in the enumeration: none\n",
                        f"the claim: held as '{CLAIM}' at every part; not released (no --release)\nhosted-run-parts exit: 0\n"),
-                 differs(world.said.count(world.result), 1, "times the result was printed"))
+                 differs(world.said.count(world.result), 1, "times the result was printed"),
+                 None if json.loads((world.evidence / "run.json").read_text()).get("pid") else "run.json names no pid to stop it by")
 
 
 @pin("every part's line, word for word: hosted-run as a gate's named leg, active-host after the --, one run file, its own list")
@@ -799,7 +802,8 @@ def run_claim_lapses(bench):
     world = bench.world()
     world.shapes({}, {2: {"release": True}})
     return first(stops_before(world, 5, 3, f"the stage is no longer held as '{CLAIM}' (Tools/stage status: STAGE FREE)"),
-                 wants(world.result, "19 enumerated tests have no result", "part 4 was not started"))
+                 wants(world.result, "19 enumerated tests have no result", "part 4 was not started",
+                       f"the claim: no longer held as '{CLAIM}' at the end (Tools/stage status: STAGE FREE); not released (no --release)\n"))
 
 
 @pin("the guard refusing before a part: no further part, INCOMPLETE, asked once and never again")
@@ -876,6 +880,14 @@ def run_part_refused(bench):
     return first(differs((world.run(), world.parts_run()), (5, [1, 2, 3, 4]), "exit and parts"),
                  wants(world.result, "part 2 of 4 — INCOMPLETE — Tools/hosted-run ended 71 and its folder is not here",
                        "no verdict: 11 enumerated tests have no result; part 2 INCOMPLETE"))
+
+
+@pin("evidence that cannot be read at the end still leaves a result file, INCOMPLETE")
+def run_unread_evidence(bench):
+    world = bench.world()
+    world.shapes({}, {4: {"spoil": True}})
+    return first(differs(world.run(), 5, "exit"), wants(world.result, "VERDICT: INCOMPLETE (5) — the evidence cannot be read: ",
+                                                        "hosted-run-parts exit: 5\n"))
 
 
 @pin("a list of more than twenty names is cut in the result, with its count, and whole in missing.txt")
@@ -1222,6 +1234,9 @@ MUTANTS = [
     ("aside-by-one-reading", [("codes = [c for c in (self.code, self.wrote) if c is not None]", "codes = [c for c in (self.code,) if c is not None]")],
      "check-set-aside"),
     ("aside-reads-its-successor", [("        if not moved:\n", "        if True:\n")], "check-aside-reads-its-own check-moved"),
+    ("reading-failure-unsaid", [("        except Exception as error:\n            traceback.print_exc()\n            outcome",
+                                 "        except KeyError as error:\n            traceback.print_exc()\n            outcome")], "run-unread-evidence"),
+    ("lapse-unsaid", [('at every part" if stands else', 'at every part" if True else')], "run-claim-lapses"),
     ("long-list-lost", [("        if outcome.cut_lists:\n", "        if False:\n")], "run-long-list"),
     ("gone-run-unnoticed", [('if ran.get("start") and ran["start"] not in starts:', "if False:")], "check-run-gone"),
 ]

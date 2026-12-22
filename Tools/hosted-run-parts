@@ -29,8 +29,8 @@ and the graph table's alarm, named in every part's command so that each host pri
 from the lists as they stand on disk: no type in two lists, and lists and instruments together are the enumeration.
 
 THE EVIDENCE FOLDER: enumeration/ (enum.json, console.log) · plan/ (plan.txt the proof; part-K.txt one type to a line;
-part-K.command the exact line of part K) · part-K/ (Tools/hosted-run's own folder) · run.json (what RUN did, and why a
-part was not started) · missing.txt (only when a list of names in the result was cut) · result.txt, last and whole: its
+part-K.command the exact line of part K) · part-K/ (Tools/hosted-run's own folder) · run.json (what RUN did, its pid to
+stop it by, and why a part was not started) · missing.txt (only when a list of names in the result was cut) · result.txt, last and whole: its
 presence means the run has finished.
 
 THE VERDICT needs two readings of every part, and they must agree. The NAMES: every test planned for the part has one
@@ -902,7 +902,7 @@ class Run:
         self.options, self.products = options, products
         self.evidence, self.told = Path(options.evidence), None
         self.state = {
-            "claim": options.claim, "release": options.release, "expect": options.expect_at_least,
+            "pid": os.getpid(), "claim": options.claim, "release": options.release, "expect": options.expect_at_least,
             "parts_asked": options.parts, "tree": tree, "started": stamp(), "sources": str(options.sources),
             "products": {"xctestrun": os.path.relpath(products.xctestrun, os.path.realpath(working_folder())),
                          "path": str(products.xctestrun), "built": stamp(products.tests.stat().st_mtime), "checksum": checksum},
@@ -931,8 +931,10 @@ class Run:
         self.save()
         try:
             outcome = derive(self.evidence)
-        except Refused as refusal:
-            outcome = Outcome(f"VERDICT: INCOMPLETE ({INCOMPLETE}) — the evidence cannot be read: {refusal.why}\n", INCOMPLETE)
+        except Exception as error:
+            traceback.print_exc()
+            outcome = Outcome(f"VERDICT: INCOMPLETE ({INCOMPLETE}) — the evidence cannot be read: {type(error).__name__}: {error}\n"
+                              f"the claim: {self.state['claim_said']}\nhosted-run-parts exit: {INCOMPLETE}\n", INCOMPLETE)
         if outcome.cut_lists:
             (self.evidence / "missing.txt").write_text(
                 "".join(f"{title} ({len(names)}):\n" + "".join(f"  {n}\n" for n in names) for title, names in outcome.cut_lists),
@@ -1057,9 +1059,10 @@ class Run:
         say(f"part {k} of {plan.parts} ended: Tools/hosted-run exit {child.returncode}")
 
     def let_go(self):
+        """Releases the claim if asked to, and says whether it still stood when the last part had ended."""
         name = self.options.claim
-        lapsed = "no longer held" in (self.state.get("stopped") or {}).get("why", "")
-        held = f"held as '{name}' " + ("at the start and gone before the last part" if lapsed else "at every part")
+        stands, said = ask_stage(name)
+        held = f"held as '{name}' at every part" if stands else f"no longer held as '{name}' at the end (Tools/stage status: {said})"
         if not self.options.release:
             return held + "; not released (no --release)"
         ran = subprocess.run([str(STAGE), "release", "--who", name], capture_output=True, text=True)

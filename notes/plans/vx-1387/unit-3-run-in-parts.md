@@ -2,18 +2,20 @@
 
 Brief: `notes/plans/fixes/vx-1387-closing-wave-2.md`, UNIT 3 BRIEF; the design is A-1387-3 with A-1387-4. Branch `vx-1387-closing-wave-2`.
 
-**Not done here, said first:** nothing is built. This is the proposal alone: no driver, no pins, no edit to any tool. Nothing hosted was run and no test host was launched. The four-part numbers below come from a throwaway script over December's kept enumeration, not from the tool, and December's enumeration is never the gate's truth.
+**Not done here, said first:** nothing hosted was run, by either session: the tool is built and pinned over stand-ins, and the fresh enumeration and the run itself are the orchestrator's (2.5, THE WINDOW PLAN). December's enumeration is never the gate's truth.
+
+**How to read this file:** the first session wrote pieces 1a (the facts) and 1b (the proposal, ruled in A-1387-7) and built nothing; the table just below is its own. The SECOND SESSION built the tool: its section holds the state, the evidence, the window plan and what it settled.
 
 ## LIVE STATUS
 
 | Piece | State |
 |---|---|
 | 1a — the facts the proposal rests on, read from the tools and from bundles already on this Mac | DONE |
-| 1b — the PROPOSAL against A-1387-3 and A-1387-4 | WRITTEN — waits for the ruling; six questions at its end |
-| 2 — the pins, then the driver | NOT STARTED — waits for the ruling |
-| 3 — the mutants; the existing pins of `Tools/hosted-run` and `Tools/comment-only` re-run | NOT STARTED |
-| 4 — a dry PLAN over December's enumeration, by the tool | NOT STARTED |
-| 5 — the WINDOW PLAN | NOT STARTED |
+| 1b — the PROPOSAL against A-1387-3 and A-1387-4 | WRITTEN — RULED in A-1387-7 |
+| 2 — the pins, then the driver | by the second session, below |
+| 3 — the mutants; the existing pins of `Tools/hosted-run` and `Tools/comment-only` re-run | by the second session, below |
+| 4 — a dry PLAN over December's enumeration, by the tool | by the second session, below |
+| 5 — the WINDOW PLAN | by the second session, below |
 
 No revert is in flight.
 
@@ -25,13 +27,159 @@ No revert is in flight.
 
 | Piece | State |
 |---|---|
-| 2.1 — `Tools/hosted-run-parts`: `plan`, `check`, `run` | IN PROGRESS |
-| 2.2 — `Tools/hosted-run-parts-pins.py`: the pins and the mutants | NOT STARTED |
-| 2.3 — the dry PLAN over December's enumeration, by the tool | NOT STARTED |
-| 2.4 — the neighbouring tools' pins, unchanged and quoted | NOT STARTED |
-| 2.5 — the WINDOW PLAN and the closeout lines | NOT STARTED |
+| 2.1 — `Tools/hosted-run-parts`: `plan`, `check`, `run` | DONE |
+| 2.2 — `Tools/hosted-run-parts-pins.py`: 62 pins, 66 mutants | DONE |
+| 2.3 — the dry PLAN over December's enumeration, by the tool | DONE — below |
+| 2.4 — the neighbouring tools' pins, unchanged and quoted | DONE — below |
+| 2.5 — the WINDOW PLAN and the closeout lines | DONE — below. READY |
 
-No revert is in flight.
+No revert is in flight (the mutants are made on copies in a temporary folder; the tree's own file is never changed).
+
+**Not done, said first.** Nothing hosted ran: no enumeration, no test, no app. RUN has only met stand-ins, so three things stay READINGS until the shared run: that `xcodebuild` takes about 350 `-only-testing` names, that a part never trips the next part's guard, and that a run leaves the products' checksum as it was (the evidence for the last is under WHAT WAS MEASURED AGAIN).
+
+### 2.1 and 2.2 — what was built
+
+`Tools/hosted-run-parts` (its `--help` is the contract) and `Tools/hosted-run-parts-pins.py`. The command lines, the evidence folder, the result file and the exit codes are the proposal's, with A-1387-7's answers in them.
+
+The pins, on the final text (`python3 -I Tools/hosted-run-parts-pins.py`; the same line under Python 3.12 and under the system's 3.9):
+
+> hosted-run-parts-pins: 62 pins, 62 hold, 0 fail
+
+The mutants (`--mutants`):
+
+> hosted-run-parts-pins: 66 mutants, 66 red, 0 not
+
+Why each mutant went red was read once with `PIN_SHOW=1`: each is red by the thing it breaks, not by a bystander. Every pin and mutant of the proposal's table is there under its name (`enum-refused` is eleven pins: the proposal's eight refusals, some of them split, and one more). Added:
+
+| Added pin | What it holds | Its mutant |
+|---|---|---|
+| `enum-no-suite` | a test in no suite refuses the enumeration (item 1 below) | `no-suite-passes`; and for refusals the proposal gave none: `enumeration-exit-unread`, `enumeration-unbounded`, `two-plans-pass` |
+| `run-green` | a whole green run's text and numbers | `repeats-left-in`, `no-active-host` |
+| `run-guard-waits` | the guard is asked only after the last host is gone and the quiet has passed (A-1387-7) | `guard-asked-at-once` |
+| `run-by-hand` | a part never started, run from `plan/part-4.command`, completes the run; on other products it does not | `hand-products-unread` |
+| `run-real-road` | the line goes through the REAL `Tools/hosted-run` and the REAL `Tools/active-host`: each part's own types, the alarm, the hold and the close reach `xcodebuild` once each | — |
+| `run-part-refused`, `run-unread-evidence`, `run-long-list` | a part `Tools/hosted-run` refuses; evidence that cannot be read still leaves a result file; `missing.txt` | `reading-failure-unsaid`, `long-list-lost` |
+| `check-verdict-written`, `check-line-disagrees`, `check-other-products` | the verdict written down is the one read again; the run's own line and its bundle count alike; the part ran on the products enumerated | `written-verdict-unread`, `run-line-unread`, `part-products-unread`, `run-file-unread` |
+| `check-aside-reads-its-own`, `check-moved`, `check-run-gone`, `check-run-killed` | a folder set aside or moved is read by its own bundle; a run nobody can show any more; a driver that was killed | `aside-reads-its-successor`, `gone-run-unnoticed` |
+
+Mutants added to pins the proposal already had: `proof-unheeded`, `running-app-unseen`, `release-forced`, `part-not-started-ignored`, `second-case-ignored`, `aside-by-one-reading`, `lapse-unsaid`.
+
+**What the build settled where the proposal was silent** (each in the tool's `--help` or beside its code):
+
+1. One more reason refuses the enumeration (74): a test in no suite, which a list of types cannot name. There are none today.
+2. A part run by hand has no checksum of RUN's around it, so CHECK takes one of the products then and there; changed or missing products make that part INCOMPLETE.
+3. A run RUN started must still be in a folder here, its own or one set aside. One that is in neither was deleted: INCOMPLETE.
+4. A folder set aside counts by the worse of two readings, the one `Tools/hosted-run` wrote and the one taken again, and by the log's when its bundle cannot be read. It is found whatever it was renamed to.
+5. Two trees means two commits. A different count of changed paths is shown, and is no verdict: the checksum is what watches the products.
+6. A process still running the built app after the LAST part stops nothing, since nothing is left to start: it has its own line ("left running: …") and changes no verdict. The same for a claim that lapsed during the last part: the claim's line says it.
+7. `failed`, `executed`, `skipped` and `expected failures` count tests, so an instrument that fails in two parts is one failed test, named with both parts. Known issues are added up over the parts.
+8. A refusal after the enumeration has started (74, 75) also writes `result.txt`, so whoever waits for that file always finds it.
+9. A part's lines also show `Tools/hosted-run`'s own line when it stopped a hang, a command's exit that is not 0 on a part that reads GREEN, and any `TEST_RUNNER_` knob.
+10. An INCOMPLETE verdict still names what was red or crashed ("besides: …").
+
+**Found while building, in how a kept folder reads.** A console log names its bundle by the path it was written to. Once a folder is moved or set aside, `Tools/assert-tests-ran` counts the log as a second run, or reads whatever bundle stands at the old path. Six kept folders that moved since December read as two runs each. The driver hands it a temporary copy of the log that names the folder's own bundle; the tool itself is unchanged.
+
+### WHAT WAS MEASURED AGAIN (the first session's numbers the work rests on)
+
+- The source search places all 1,262 types of December's tree, each in one place, in the order of December's table, line for line.
+- 100 bundles kept on this Mac: one cannot be read (`xcresulttool` exits 64); the other 99 hold 58,011 cases, results only `Passed`, `Failed`, `Expected Failure`, `Skipped`, no `Repetition` node.
+- The tool's own reader over all 78 folders `Tools/hosted-run` has left on this Mac: the 72 that hold a bundle agree in every count with `Tools/assert-tests-ran`, with the verdict written down and with the run's own line; the 6 without one read "cannot be read by name", their own word GREEN from the log.
+- Both December crashes, by the tool's reader: 7,105 names once each, HOST CRASH, their own lines saying 1,035 and 999 tests.
+- The last whole run that did not crash, cut by the plan below: skips 2, 22, 4, 6; known issues 9, 4, 0, 1; 8.8, 11.6, 11.7 and 10.3 minutes of test bodies.
+- No file under December's products is newer than their build (12:40), though an enumeration (12:54) and three legs ran on them that day. The checksum of a real product set (the app's four files of code, the test bundle and the run file, about 480 MB) takes 0.2 s.
+
+### 2.3 — the dry PLAN over December's enumeration
+
+`plan --enumeration …/E0/enum.json --sources` the old union tree's test folder `--expect-at-least 7191`, exit 0:
+
+```
+4 parts of 7225 tests in 1262 top-level types; types the source search could not place: 0
+in every part: ActiveHostHoldTests 2, ActiveHostCloseTests 2 (Tools/active-host adds them), GraphTableAlarmTests 1 = 5 tests
+part 1: 321 types, 1803 tests, 1808 with the instruments; ActiveHostRecorderTests … BackupRunTests; must execute at least 1774
+part 2: 291 types, 1806 tests, 1811 with the instruments; DataSafetyRunbookTests … NoteDeletionActTests; must execute at least 1777
+part 3: 350 types, 1800 tests, 1805 with the instruments; NoteDeletionNavigateAwayTests … PlannerFixtureTests; must execute at least 1771
+part 4: 297 types, 1811 tests, 1816 with the instruments; PlannerDivideTests … WriteWordCountFlipTests; must execute at least 1782
+PROOF: no type is in two parts; 321 + 291 + 350 + 297 + 3 = 1262 types, the enumeration's, type for type; 1803 + 1806 + 1800 + 1811 + 5 = 7225 tests, the enumeration's
+```
+
+Against December's two halves (`gate-split-half1.txt`, `gate-split-half2.txt`: 622 and 639 types, 3,654 and 3,568 tests, sharing the alarm alone; the road's two suites in neither): **the same 1,262 types and the same 7,225 tests**, and the two lists end to end are the four end to end, in the same order. December's cut falls nine types into part 3.
+
+### 2.4 — the neighbours, unchanged
+
+> hosted-run pins: 0 failing of 38
+> hosted-run mutants: 21 of 21 went red
+> comment-only pins: 0 failing of 23
+> comment-only mutants: 15 of 15 went red
+> vx-pins: 14 expectations, 14 hold, 0 fail
+> vx-pins: 9 mutants, 9 red, 0 not
+
+`git diff --stat origin/vx-1324-what-ran-green HEAD -- Tools` names four files: this unit's two, `Tools/vx` and `Tools/vx-pins.py`. `Tools/hosted-run`, `Tools/active-host`, `Tools/assert-tests-ran` and `Tools/stage` are byte for byte PR #83's.
+
+### 2.5 — THE WINDOW PLAN (the orchestrator types it; `<tag>` is the shared tree's product folder)
+
+**1. Build, headless, no claim.** From the shared tree's `App/Variorum`, into a folder that does not exist yet:
+
+```
+xcodebuild build-for-testing -scheme Variorum -destination 'platform=macOS' -configuration Debug \
+  -derivedDataPath DerivedData/<tag> -disableAutomaticPackageResolution
+git status --porcelain        # empty; a rewritten Package.resolved is restored before anything runs (VX-781)
+```
+
+**2. Before the run.** Her app quit (RUN refuses 76 while it runs). Nobody at the machine until it ends: the guard is asked before every part, and one touch there ends the run. No other hosted run. The claim, for 90 minutes: December's last whole run took 49, and the parts add four launches and four waits.
+
+```
+../../Tools/stage claim --who vx-1387 --reason "the whole Mac in four parts, app in front" --minutes 90
+```
+
+**3. RUN,** detached, from the same folder:
+
+```
+mkdir -p DerivedData/<tag>-w
+perl -e 'use POSIX; fork and exit; POSIX::setsid(); exec @ARGV' zsh -c '../../Tools/hosted-run-parts run --claim vx-1387 \
+  --xctestrun "$(print -r -- DerivedData/<tag>/Build/Products/*.xctestrun)" --evidence DerivedData/<tag>-w/whole \
+  --expect-at-least 7191 > DerivedData/<tag>-w/whole.out 2>&1'
+```
+
+Add `--release` only if nothing else runs on the claim after it. The claim may be renewed from another shell while it runs. To stop it: TERM to the `pid` in `DerivedData/<tag>-w/whole/run.json`, nothing else.
+
+**4. Read the plan as soon as it is in `whole.out`** (within a minute). It must say 7225 tests, 1262 types, 0 not placed: the test target's sources are December's union (vx-1170's tip and PR #83's have only notes since, and this branch changes nothing under `App/`). If the total is another number, stop it and find why. Then run again in a fresh folder, with the new total less 34: the 34 skips are what `7191` stands for, and a larger total would quietly allow more.
+
+**5. The result:** wait for `DerivedData/<tag>-w/whole/result.txt`, which is written last. A gate line quotes the four "the run's own line" lines, the four `graph table:` lines and the summary line that begins "IN 4 PARTS". Predicted: "7225 tests enumerated, every one with a result, none twice (the 5 instruments run in every part: 15 repeats taken out); executed 7191 of at least 7191 (… - 15), skipped 34".
+
+**6. If it is not green, read first:**
+
+| The verdict | Read | Then |
+|---|---|---|
+| RED (1) | the `failed:` line (test and part), then that test in `part-K/console.log` | trace it before anything merges. A part run again cannot turn it green |
+| HOST CRASH (3) | the part's HOST CRASH MARK lines, the new report in `~/Library/Logs/DiagnosticReports`, its READY line's pid against its `graph table:` line's | that table line is the restarted host's. If the crash names the graph table, take more parts (`--parts 6`), a fresh run |
+| ZERO EXECUTED (2) | which: a part under its floor (its headline), or only the total (the summary) | more tests skipped than the 34; `by name` gives each part's count |
+| INCOMPLETE (5) | the part's headline says why; then `no result:`, `more than one result:` | below |
+| refused (74, 75) | the REFUSED line; `enumeration/console.log` | nothing of the run started |
+| refused (76) | the guard's own words, or the pid at the products' path | nothing started; no result file, only `whole.out` |
+
+**7. INCOMPLETE for want of a reading** (a hang, a lapsed claim, the guard, a part never started). Under a held claim, with no process at the products' path and nobody at the machine, for part K:
+
+```
+mv DerivedData/<tag>-w/whole/part-K DerivedData/<tag>-w/whole/part-K.aside-1      # only if the folder is there; never deleted
+zsh DerivedData/<tag>-w/whole/plan/part-K.command
+../../Tools/hosted-run-parts check DerivedData/<tag>-w/whole
+```
+
+CHECK writes nothing: its printed text is then what the gate quotes, and `result.txt` stays RUN's. If the products changed, or the parts are of two trees, no part can be saved: build and run again.
+
+## FOR THE ORCHESTRATOR, second session
+
+**Lines for the closeout** (none of these files was touched):
+
+- `Tools/assert-tests-ran --help`, after the `--whole` example: "The whole Mac target runs in parts, each in a test host of its own: `../../Tools/hosted-run-parts run --claim <name> [--release] --xctestrun "$X" --evidence <a fresh folder> --expect-at-least <N>`. Its result file is the gate's (Tools/hosted-run-parts --help)." The pin `convention` of `Tools/hosted-run-pins.zsh` reads three sentences of that text, and this leaves all three.
+- The three skills, under "The gate's shape": "The whole Mac runs in separate processes (`Tools/hosted-run-parts`, four parts unless its result names a thin margin). The gate line quotes each part's own line and `graph table:` line, and the summary line; INCOMPLETE is no verdict, and a part is run again by hand only for want of a reading, never to turn a red into a pass."
+- The three skills, under "A long run releases its own claim": "for the whole Mac, `Tools/hosted-run-parts run --claim <name> --release`".
+- CLAUDE.md, in the stage paragraph or under Commands: "A whole Mac run goes through `Tools/hosted-run-parts` (separate processes, her ruling of 2026-12-21; VX-1363)."
+
+**Two things to know, no ruling asked:**
+
+- `Tools/hosted-run`'s "FEWER SUITES STARTED THAN NAMED" will stand in the folders of parts 2 and 4, as fact 12 says. It is a note there; the result file does not repeat it.
+- The skills' "in the background while she is at it" has no counterpart here: every part runs in front, as A-1387-3 rules.
 
 ## Piece 1a — the facts
 
