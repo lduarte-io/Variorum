@@ -1,6 +1,6 @@
 # VX-1170 — the closeout's document batch (notes only; the brief is the plan's last section)
 
-**NOT DONE (first line, kept current):** steps 1 to 4 are landed; the handoff and the merge-moment drafts are not.
+**NOT DONE (first line, kept current):** steps 1 to 5 are landed; the merge-moment drafts are not.
 
 ## LIVE STATUS
 
@@ -11,7 +11,7 @@
 | 2 | The two checks the closeout owes | DONE — below; two proposals, nothing filed |
 | 3 | MOBILE PARITY | DONE — below; the expected line is NOT true, and a ledger row is owed |
 | 4 | FOR A LATER READER (the plan's first section; one `[GATE PENDING]`) | DONE |
-| 5 | The handoff | PENDING |
+| 5 | The handoff (`notes/handoffs/vx-1170-handoff.md`; its gate lines `[GATE PENDING]`, two tickets `[MINT AT CLOSE]`) | DONE |
 | 6 | The merge-moment texts, as drafts | PENDING |
 | 7 | The plan's STATUS banner | NOT THIS BATCH'S (the closing orchestrator's) |
 

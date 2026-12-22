@@ -1,58 +1,88 @@
-# VX-1170 — Takes & Compare follow-ups: the handoff
+# VX-1170 — Takes & Compare follow-ups: handoff
 
-**STATUS: DRAFT — the gate lines read [GATE PENDING] until the combined gate's results land; everything else is final.**
-Run: 2026-12-13/14, overnight at your word, finished in your morning at "let's just get takes and compare to finish". Branch `vx-1170-takes-compare-follow-ups` · the record `notes/plans/vx-1170-takes-compare-follow-ups.md` (LIVE STATUS, A-1170-1…35, P-1170-1…6, R-1170-1, F-1170-1…17 + F-W-1…4, HER BUNDLE) · unit records and the ladder under `notes/plans/vx-1170/`.
+**Status, 2026-12-22: ready to merge once the gate passes; every line the gate still has to print is marked `[GATE PENDING]`.** Built overnight on 2026-12-13/14 at your word, closed by the session that is closing wave 2 (VX-1387). The record is `notes/plans/vx-1170-takes-compare-follow-ups.md`; its first section is the page to read.
 
-## YOUR CHECKLIST
+## Your checklist
 
-**Three tickets wait on you in "Needs Lillian", each with its choices in a comment:**
-- [ ] **VX-1293 (heads the list).** Your find-bar bug, the full story: the forced misroute into a read pane is FIXED and pinned (every known-issue mark off). The walk then found typing right after ⌘F could land in your LIVE take; the cure (the bar holds keys typed after ⌘F and types them into its field) is BUILT, ladder-reviewed (rounds 3–4), and re-walked: **19 of 20, the accent lost** — every word reached the field, nothing in your note, nothing lost; a dead-key accent typed in the first ~200 ms comes out plain (3 of 3; the trace spec is on the ticket). CONFIRM or REVERSE the cure, plus P-1170-6's edges (where held keys land when your click ends the hold / the bound runs out: the find query, never your text).
-- [ ] **VX-787.** Your Compare-toggle flicker's remainder: the routine two-pass rebuild is cured; in 2 of 7 runs one committed pass showed re-made panes at the seed for 4–5 ms. The 120 Hz clip of 24 toggles shows ZERO visible frames (`.walkshots-vx1170-screens/a1-toggle20.mov`, gitignored — say if it should outlive the worktree). Accept (~one rare invisible frame) or order the probe-v3 trace (spec on the ticket).
-- [ ] **VX-789.** The double-press guard works as ruled (one mint per in-flight pair, pinned) — but a mint lasts tens of ms and a human double-press is 100–300 ms, so the header still makes two notes at your pace. (a) a hold at the system double-click interval · (b) recommended against · (c) keep as ruled, each press an act.
+**Two choices:**
+- [ ] **VX-1293, the find bar: keep the cure, or reverse it.** When you pressed ⌘F on the Takes board and typed at once, the word could go into the take you were in. In December's main it did so 3 times of 4 when the typing began 200 ms after ⌘F. Now the bar holds what you type until its field has the keyboard, then types it there: 19 words of 19 reached the field, none reached the note. If you click before the field is ready, or the field never gets the keyboard, the held words go into the find query. One known limit: an accent typed as two keys (⌥e, then e) in that first moment comes out as a plain "e". The run recommends keeping it.
+- [ ] **VX-789, "make outline note" pressed twice.** Two presses during one mint now make one note. A mint lasts tens of milliseconds and a double press takes 100 to 300, so the header can still make two notes at your pace. The ticket's (a) ignores a second press for the length of a double-click after the note appears; that is the run's lean. Its (c) leaves it as it is: each press is an act, and ⌥⌘Z takes one back. (Its (b), counting clicks in the button, is recommended against.)
 
-**Provisionals to confirm or reverse (QUESTIONS entries land at the merge; the bundle carries each):**
-- [ ] P-1170-2 — the margin rail never glides at a note's FIRST showing (this is VX-953's fix; your R-982-8 glide is untouched on notes already showing).
-- [ ] P-1170-1 — the Takes board draws the bare page until its projection arrives (no empty-state flash; VX-792's fix).
-- [ ] P-1170-3/-6 — the find bar's re-ask + the key hold (above).
-- [ ] P-1170-4 — VX-1351/VX-1352 were seated into the run on your drop-line rule (both fixed, pinned).
-- [ ] P-1170-5 — a second "make outline note" press mid-mint is absorbed silently (the alternative is one flip: the in-flight refusal).
-- [ ] C-U6-1 — "That take is empty" could say "blank" (held: the twin sentence is in `Shared/`, which brings the phone suites into a gate).
-- [ ] The offered `take_to_block` catalog sentence ("A take with no words (empty, or only spaces and line breaks)…" — the current one is not false, just narrower).
+**Four calls made for you; each stands unless you say otherwise:**
+- [ ] The article no longer slides sideways when you enter Takes in margin grid. The glide you ruled still runs when the rail opens or closes on a note you are already looking at (P-1170-2).
+- [ ] While Takes is still reading the note, the page is bare; it no longer says "Nothing here yet" for a moment (P-1170-1).
+- [ ] A second "make outline note" press while the first is still landing says nothing (P-1170-5). The alternative is "Another structural change is still landing."
+- [ ] Two drag bugs were added to this run on your rule about drop lines: Lenses (VX-1351) and Compare (VX-1352) now show a line only where the drop will land (P-1170-4).
 
-**Your own hands (added to VX-1286):**
-- [ ] Takes on a margin-grid note with fans open: the article at its place at once, no sideways slide; a fan open/close still glides as you ruled.
-- [ ] Open `show ▾` with the saved "walk lens" (the popover refuses synthetic presses).
-- [ ] A two-grapheme callout glyph on the Takes board, via your store's phone door (unstageable on the dev store without a custody road, which was refused).
+**With your own hands (on VX-1286):**
+- [ ] Enter Takes on a margin-grid note with fans open: the article is in its place at once. Then open and close a fan and see the glide.
+- [ ] Pick a lens in Takes' `show ▾`; the walk could not press that menu.
+- [ ] A callout whose stored emoji is two characters, on the Takes board: it should draw one.
 
-**Also yours:** VX-784 stays open (the ride-through fix was withdrawn on measurement — the full trace is on the ticket; option (c), no reveal at all, reverses R-18l-13 and is yours, QUESTIONS #158). VX-794 stays unbuilt for your taste call (unit 4's before/after numbers are in its record). The rider offer (A-1170-7, nothing built): VX-1205, VX-1217, VX-1220, VX-242, VX-315, VX-700, VX-1306, VX-327, VX-702. The archive clone fed ONE old-tree build during VX-953's bisect (A-1170-11's guards held; nothing written to it) — say if you'd rather it never feed a build.
+**Nothing to do, so that you know:**
+- **VX-787** (Compare's flicker when you turn the order on and off) closes with this merge, by your ruling of December 21. The routine rebuild is cured. In some test runs the rebuilt cells were still read at their starting height for 4 to 5 ms; 24 toggles recorded in the app showed none.
+- **VX-953's question, answered:** the quarter-second jump did not show in the app. A sideways slide of about 130 points did, and it is gone.
+- **VX-784 stays open.** Its one-line fix made the landing worse in the tests and was taken out; the whole trace is on the ticket. One road is yours alone: no reveal at all when you come back to Takes.
+- **VX-794** still waits for your taste call, with its numbers in `notes/plans/vx-1170/unit-4-pane-guard.md`.
+- **Two wordings are offered, not built:** "That take is blank" for "That take is empty", now that spaces count as blank (C-U6-1), and one clearer sentence in the AI tool `take_to_block`.
 
-## WHAT SHIPPED (members, each pin-before-fix, red-on-old by named revert)
+## What changed for a writer
 
-VX-953 (the first-showing glide — the bisect named `bbf867206`; the Debug look answered your question: the quarter-second jump did NOT show in the app, a ~130-pt sideways slide did and is gone) · VX-1293's forced shape + the key hold (above) · VX-788 (the premise REVERSED by a natural-cycle probe — no wrong-height commit exists; the real costs fixed: write-during-update 305→0/48→0/920→8, and the reframed no-fabricated-height guard with `PaneHeightMemory`, re-keyed per-identity after the ladder's eviction find) · VX-787's two-pass (cured; the seed residue is your question above) · VX-792 (the bare page) · VX-786 (stale fan pages) · VX-783 (one grapheme) · VX-789's in-flight guard (the scope question above) · VX-791's board share (the pane component's deliberate in-update publish is the successor ticket, with D791's measured numbers) · VX-651 (already fixed by VX-739 — now guard-pinned; the receipt nit fixed) · VX-650 (the Trash clause) · VX-1194 (whitespace-blank, one home, the wire inheriting) · VX-1351/VX-1352 (the drop lines). WITHDRAWN HONESTLY: VX-784's one-line fix (the discrimination read fix-caused; your R-1170-1 endorsed the road). CLOSED NOT-A-BUG: VX-1349 (measured: the probe read the band's top edge where `.foot` rests below-page blocks).
+- Entering Takes lands once and stays; no slide, no moment of "Nothing here yet", and the header says the right style from the start.
+- ⌘F in Takes is safe to type after.
+- Moving a take into a block refuses a take that holds only spaces or line breaks; turning all takes into blocks skips it and counts it.
+- Undoing either act leaves no stray "block" row in the Trash, and the panel's message goes with it.
+- A callout in Takes draws one character, as Write does.
+- Drags in Lenses and Compare show no line where nothing would land.
 
-## THE TESTS — what to review (your ask at the compaction)
+## What the closing session added (2026-12-22)
 
-The per-member detail — every pin's approach, each red-on-old's named revert, the two staging iterations on the click pin, the discrimination tables, the withdrawn fix's story — is in `notes/plans/vx-1170/orchestrator-cutover.md` §THE TESTS (units 1–6) and the ladder record `notes/plans/vx-1170/ladder.md` (rounds 1–4: the height-memory eviction find with its two-sided pins; the replay-burst MAJOR with its measured `currentEvent` fact; the board stall pin REMOVED as hollow-by-staging with MINOR-3 standing on two-sided rig pins). The walk: 24 rows passed in both voices (`acceptance-walk.md`); the re-walk's 19-of-20 above. Known-flake discipline held all night: nothing was called green that wasn't; the one mark that remains anywhere is the old `ringHoldsIt` (QUESTIONS #157 (7)).
+A rehearsal of the whole Mac run, in four parts, found three failing tests on this branch. All three are tests that read the source code, over lines this run had changed on purpose; no behaviour was wrong. Two local names were changed in the pane component, and two tests were brought up to the code as built. The eight suites around them then passed: "━ Test run with 115 tests in 8 suites passed after 108.691 seconds with 1 known issue." A fifth review round read the change: no blocker, no major.
 
-## THE GATE [GATE PENDING]
+**The lesson:** one of the three suites had run green in December, and two lines added to the same file later that night were never run against it. A seam file changed after its suites' run gets that run again.
 
-One shared whole run at your "yes" — this branch + #83 + the wave's last run on main, on the measured-exact union tree `d3dc6d248` (this tip `f56b1daa1` · #83 `78c121df6`). Core whole at this tip, both runs green: "✔ Test run with 945 tests in 164 suites passed after 38.350 seconds." (MCP) · "━ Test run with 4814 tests in 675 suites passed after 153.290 seconds with 15 known issues." (the standing set: VX-1334's 8, the Castle pair's 5, VX-1187's 2). [GATE PENDING: the whole-Mac line + the graph-table line + the reask-revert leg's reading + the LRU leg + CapabilityRegistry/ShellChrome + TagColorEscape, each quoting the run's own line.]
+## The gate
 
-## TICKETS FILED (again as the session's last message, per your rule)
+One shared run covers this branch, PR #83 and VX-1387, on one tree and one build, with the whole Mac in four processes by your ruling of December 21. The tree, the predictions and every result file are in `notes/plans/vx-1387/shared-run.md`.
 
-Tickets filed:
-- [ ] VX-1351 (Medium, Bug, fixed in this run): Lenses' grip lit a drop line at its own slot.
-- [ ] VX-1352 (Medium, Bug, fixed in this run): Compare drew a landing line where the drop refuses.
-- [ ] VX-1353 (Low, Bug, Todo, yours): the slot-height bar's double-click restore needs two.
-- [ ] VX-1354 (Low, Bug, Todo, yours): the grips' plain-text drag payload (the second-window drop noted on it).
-- [ ] VX-1360 (Low, Bug, Todo): the article restore's missing way back (the two-window road added).
-- [ ] VX-1376 (Medium, Bug, Todo): a deep-scrolled stack board goes blank at its end (identical on main; the clip kept).
-- [x] VX-1349 (Medium, Bug, Canceled on measurement).
-- [ ] [MINT AT CLOSE] the A-1170-27 successor (Low, Debt, Editor): the pane's in-update publish, D791's numbers, the height memory's home.
-- [ ] [TRIAGE] the seven shared files' older comment markers (~820 lines; VX-1141-tier-2-sized).
-- Reopened: VX-1018 (the MCP transport hang's second sighting; no third all night).
+- The tree: [GATE PENDING — the commit, and the three tips it holds]
+- Core, the MCP product: [GATE PENDING]
+- Core, the core product: [GATE PENDING]
+- The whole Mac, part 1: [GATE PENDING — its own line, and its graph-table line]
+- The whole Mac, part 2: [GATE PENDING — the same two lines]
+- The whole Mac, part 3: [GATE PENDING — the same two lines]
+- The whole Mac, part 4: [GATE PENDING — the same two lines]
+- The four parts together: [GATE PENDING — the "IN 4 PARTS" line: enumerated, executed, skipped, failed, known issues, verdict]
+- `TagColorEscapeTests`, the app in the background: [GATE PENDING]
+- The Debug app's settings before and after: [GATE PENDING]
+- VX-1293's known-issue marks: this branch removed all of them; the run's known issues by name: [GATE PENDING]
+- Main's code after the merges equals the tested tree, file for file: [GATE PENDING]
 
-## MOBILE PARITY: [verify at close — expected "nothing mobile-visible"; no `App/Variorum/Shared/` file in the run's diff]
+**From the short claim of 2026-12-14, on that day's shared tree; it stands as measured.** With the find bar's second ask taken out, its narrowed-window test fails: "✘ Test run with 21 tests in 1 suite failed after 53.619 seconds with 2 issues (including 1 known issue)." The forced test passed in that same run and proves nothing there; its measured failure is 2026-12-13's. With the height memory's refresh line taken out, its test fails: "✘ Test run with 6 tests in 1 suite failed after 4.615 seconds with 2 issues."; with the line in: "✔ Test run with 6 tests in 1 suite passed after 4.796 seconds."
+
+## Mobile parity
+
+No phone file and no shared file changed (`git diff --name-only origin/main...HEAD -- App/Variorum/Shared` prints nothing). Two core rules do reach the phone's own doors at its next build: a take of only spaces or line breaks no longer becomes a block, and a block an undo took back no longer lists in the Trash. The phone's suites are not in this gate.
+
+## Tickets filed
+
+Medium:
+- [ ] VX-1351 (Bug, fixed here, closes at the merge): Lenses' grip lit a drop line at its own slot.
+- [ ] VX-1352 (Bug, fixed here, closes at the merge): Compare drew a landing line where the drop refuses.
+- [ ] VX-1376 (Bug, Todo): a stack board scrolled to its end can go blank until the next scroll; the same on main.
+- [x] VX-1349 (Bug, Canceled): measured, not a bug.
+
+Low:
+- [ ] VX-1353 (Bug, Todo): the slot-height bar's double-click restore needs two.
+- [ ] VX-1354 (Bug, Todo): the reorder grips carry plain text, so any text field takes the drop.
+- [ ] VX-1360 (Bug, Todo): coming back to Takes, a row left above the top edge may not come back.
+- [ ] [MINT AT CLOSE] (Debt, Editor): the pane writes its height during the view update, by design; decide whether to defer it (A-1170-27).
+- [ ] [MINT AT CLOSE] (Debt): the fifth review round's four small notes, as one ticket.
+
+Reopened: VX-1018 (a whole core run hung once more; not since).
+
+`Tools/canon-size`: [the closing session runs it; no file of the loaded set changed on this branch].
 
 ## Pointers
-The plan (the ONE record) · `orchestrator-cutover.md` (the mid-run cutover, §THE TESTS) · `ladder.md` · `acceptance-walk.md` · `gate.md` · `state-switch-windows.md` (for vx-1324's VX-1363: no suite-level suspect; the builds-not-suites lead) · `closeout-drafts.md` (every closeout text, pre-drafted). Evidence log rules are in the plan's "Kept for this run" + closeout-drafts §7.
+
+`notes/plans/vx-1170/`: the unit records, `ladder.md` and `ladder-r5-findings.md` (the reviews), `acceptance-walk.md`, `gate.md` (December's preparation, superseded but for the short claim), `orchestrator-cutover.md` (its THE TESTS: how each pin was shown to fail), `closeout-batch.md`.
