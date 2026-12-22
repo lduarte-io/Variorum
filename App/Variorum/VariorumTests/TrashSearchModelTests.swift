@@ -47,6 +47,18 @@ private func settle(until done: () -> Bool, seconds: TimeInterval = 10) async {
     }
 }
 
+/// **An edit's debounced ask has started its clock.** `editSearch` hands a
+/// debounced ask to a main-actor task, and that task starts its sleep only when
+/// the main actor runs it, while a test's own sleep starts at once: a main actor
+/// busy past the gap between the two sleeps let a debounce fire after an absence
+/// was read (VX-1299). A yield queues the test behind the task the edit queued,
+/// so the debounce's clock is running before the wait that follows starts the
+/// test's, and a shorter debounce fires before that wait ends.
+@MainActor
+private func debounceStarted() async {
+    await Task.yield()
+}
+
 /// The Trash a search can be asked of: three deleted notes, a deleted book, a
 /// deleted block and an EMPTY deleted block (the sweep door's), all in Home.
 /// Listed: three notes, the book and the two blocks — six rows.
@@ -137,6 +149,7 @@ struct TrashSearchModelTests {
             #expect(model.restartToken == start &+ 1, "one ask for the burst")
 
             model.editSearch("rhub  ")
+            await debounceStarted()
             try await Task.sleep(for: .milliseconds(120))
             #expect(model.restartToken == start &+ 1, "a space typed asks nothing new")
 
@@ -150,6 +163,7 @@ struct TrashSearchModelTests {
 
             model.editSearch("pear plum")
             model.clearSearch()
+            await debounceStarted()
             try await Task.sleep(for: .milliseconds(120))
             #expect(model.searchText.isEmpty)
             #expect(model.askedWords.isEmpty, "esc cancelled the pending ask")

@@ -1,0 +1,71 @@
+#!/usr/bin/env python3 -I
+# The account of one whole hosted run, from its console log (read only): every test's and suite's
+# seconds, each test placed in the innermost suite open when it ended (the hosted run is serial),
+# suites mapped to their TYPE and file by the test target's @Suite attributes.
+# Usage: u5b-account.py <log> <VariorumTests dir> <out dir>
+import json, os, re, sys
+
+log, tests_dir, out = sys.argv[1], sys.argv[2], sys.argv[3]
+ZW = "​"
+suite_start = re.compile(r'^◇ Suite (?:"(.*)"|(\S+)) started\.$')
+suite_end = re.compile(r'^[✔✘━] Suite (?:"(.*)"|(\S+)) (?:passed|failed) after ([\d.]+) seconds')
+test_end = re.compile(r'^[✔✘━] Test (.+?) (?:with (\d+) test cases )?(passed|failed) after ([\d.]+) seconds')
+run_line = re.compile(r'Test run with .*')
+
+stack, tests, suites, order = [], [], {}, 0
+with open(log, "rb") as fh:
+    for raw in fh:
+        line = raw.decode("utf-8", "replace").rstrip("\n").lstrip(ZW)
+        m = suite_start.match(line)
+        if m:
+            stack.append(m.group(1) or m.group(2)); continue
+        m = suite_end.match(line)
+        if m:
+            name = m.group(1) or m.group(2)
+            if name in stack:
+                while stack and stack[-1] != name: stack.pop()
+                stack.pop()
+            suites.setdefault(name, []).append(float(m.group(3)))
+            continue
+        m = test_end.match(line)
+        if m and not m.group(1).startswith("run with "):
+            order += 1
+            tests.append(dict(order=order, name=m.group(1), cases=int(m.group(2) or 0),
+                              verdict=m.group(3), seconds=float(m.group(4)),
+                              suite=stack[-1] if stack else "?", path=" / ".join(stack)))
+
+# @Suite display names -> (type, file)
+attr = re.compile(r'@Suite\s*\(\s*"((?:[^"\\]|\\.)*)"', re.S)
+decl = re.compile(r'\b(?:struct|final class|class|enum|actor|extension)\s+([A-Za-z_][A-Za-z0-9_]*)')
+names = {}
+for root, _, files in os.walk(tests_dir):
+    if "scratchpad" in root: continue
+    for f in files:
+        if not f.endswith(".swift"): continue
+        p = os.path.join(root, f); src = open(p, encoding="utf-8", errors="replace").read()
+        for m in re.finditer(r'@Suite\b', src):
+            tail = src[m.start():m.start() + 4000]
+            d = decl.search(tail)
+            if not d: continue
+            a = attr.match(tail)
+            key = a.group(1).replace('\\"', '"') if a else d.group(1)
+            names.setdefault(key, (d.group(1), os.path.relpath(p, tests_dir)))
+        for d in re.finditer(r'^(?:@MainActor\s+)?(?:struct|final class)\s+([A-Za-z_]\w*Tests)\b', src, re.M):
+            names.setdefault(d.group(1), (d.group(1), os.path.relpath(p, tests_dir)))
+
+for t in tests:
+    t["type"], t["file"] = names.get(t["suite"], ("?", "?"))
+suite_rows = []
+for name, secs in suites.items():
+    typ, fil = names.get(name, ("?", "?"))
+    mine = [t for t in tests if t["suite"] == name]
+    suite_rows.append(dict(name=name, type=typ, file=fil, seconds=round(sum(t["seconds"] for t in mine), 3),
+                       reported=round(sum(secs), 3), tests=len(mine)))
+suite_rows = [r for r in suite_rows if r["tests"] > 0]
+suite_rows.sort(key=lambda r: -r["seconds"])
+tests.sort(key=lambda t: -t["seconds"])
+json.dump(dict(tests=tests, suites=suite_rows), open(os.path.join(out, "u5b-account.json"), "w"), indent=1)
+print("tests", len(tests), "sum", round(sum(t["seconds"] for t in tests), 3))
+print("suites", len(suite_rows), "unmapped suites", sum(1 for r in suite_rows if r["type"] == "?"))
+print("top100 tests", round(sum(t["seconds"] for t in tests[:100]), 1),
+      "top50 suites", round(sum(r["seconds"] for r in suite_rows[:50]), 1))

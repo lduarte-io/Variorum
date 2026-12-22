@@ -1,0 +1,12 @@
+import Foundation
+// Runs the coverage scan over a folder of Swift sources, skipping `scratchpad/`, and prints
+// its numbers and its sorted window-file set (one per line, after a marker).
+let folder = URL(fileURLWithPath: CommandLine.arguments[1])
+let files = LeftWindowsCoverage.sources(in: folder, skipping: ["scratchpad/"])
+let r = LeftWindowsCoverage.scan(files)
+print("files \(files.count) window \(r.windowFiles.count) helpers \(r.helpers.count) uncovered \(r.uncovered.count) unparsed \(r.unparsed)")
+for u in r.uncovered { print("UNCOVERED \(u)") }
+print("--- window files")
+for f in r.windowFiles.sorted() { print(f) }
+print("--- helpers")
+for h in r.helpers.sorted() { print(h) }

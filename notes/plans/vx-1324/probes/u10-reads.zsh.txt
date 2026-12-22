@@ -1,0 +1,49 @@
+#!/bin/zsh
+# u10-reads.zsh — VX-1324 unit 10's throwaway read (never a committed script; its text is kept as
+# notes/plans/vx-1324/probes/u10-reads.zsh.txt). READ-ONLY, one moment per invocation, run from a copy under a
+# stage claim `vx-1324` (the pointer read is a pointer tool's). Phase 3 takes it once at a kept moment and once
+# at a freed one and compares them; nothing it writes enters the repo but key names, counts and short lines.
+# It never reads a file's contents in the Debug app's container (names, times and sizes only), never the
+# store, never a pasteboard's contents (the snapshot hashes them), never the real app's container.
+#
+#   usage: zsh u10-reads.zsh <out-dir> "<since: YYYY-MM-DD HH:MM:SS>"
+#     <since> bounds the container listing and the log read: the start of the act being compared.
+
+set -u
+OUT=${1:?out dir}
+SINCE=${2:?since}
+REPO=~/dev/variorum-vx-1324
+SNAP=$REPO/notes/plans/vx-1324/probes/u8-state-snapshot.zsh.txt
+C=~/Library/Containers/io.lduarte.Variorum.debug/Data
+mkdir -p $OUT
+
+# 1. The orchestrator's machine snapshot (front app, running apps, pasteboards hashed, universal access,
+#    secure input, saved state, the store folder's entry count).
+zsh $SNAP $OUT/snapshot.txt
+
+# 2. The Debug app's defaults, whole (compared key by key against the other moment's with a plist differ).
+defaults export io.lduarte.Variorum.debug $OUT/defaults.plist
+
+# 3. Every process with its start time — an agent that started or ended inside an act is a suspect.
+ps -axo pid=,lstart=,comm= > $OUT/processes.txt
+
+# 4. Where the pointer rests (the probe's DRAW line says whether that point is inside the rig's window).
+cliclick p > $OUT/pointer.txt 2>&1
+
+# 5. The files under the Debug app's container touched since <since>: names, times, sizes — never contents.
+find $C -type f -newermt "$SINCE" -print0 2>/dev/null \
+  | xargs -0 stat -f '%Sm|%z|%N' -t '%H:%M:%S' 2>/dev/null \
+  | sed "s|$HOME|~|" > $OUT/container-touched.txt
+
+# 6. LaunchServices' records for the Debug bundle id (which copies are registered, and when).
+/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister -dump 2>/dev/null \
+  | LC_ALL=C grep -a -B3 -A20 'io.lduarte.Variorum.debug' \
+  | LC_ALL=C grep -a -E '^(path|identifier|reg date|lastLaunchTime|flags|CDHash)' \
+  | sed "s|$HOME|~|" > $OUT/launchservices.txt
+
+# 7. The system log's accessibility and System Events lines since <since> (her shell shadows `log`).
+/usr/bin/log show --start "$SINCE" --style compact \
+  --predicate 'subsystem BEGINSWITH "com.apple.accessibility" OR process == "universalaccessd" OR process == "System Events" OR process == "AXVisualSupportAgent"' \
+  2>/dev/null | tail -300 > $OUT/ax-log.txt
+
+print -r -- "$(date '+%H:%M:%S') reads written to $OUT"

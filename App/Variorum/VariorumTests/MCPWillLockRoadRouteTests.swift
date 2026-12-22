@@ -33,7 +33,7 @@ private final class RoadsSeen {
     }
 }
 
-@Suite("VX-818 — the four onWillLock roads name themselves (A-809-21)", .serialized)
+@Suite("VX-818 — the four onWillLock roads name themselves (A-809-21)", .serialized, .keptDefaults(suite: PassphraseReminderLedger.testSuiteName))
 @MainActor
 struct MCPWillLockRoadRouteTests {
     /// Lock Library Now — the LOCK road: it keeps the server.

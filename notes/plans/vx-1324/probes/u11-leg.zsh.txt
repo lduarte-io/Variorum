@@ -1,0 +1,9 @@
+#!/bin/zsh
+# leg.zsh <LEG> <N> <type…> — one leg through the run driver, from App/Variorum
+LEG=$1; N=$2; shift 2; types=("$@")
+X=DerivedData/vx1324-green/Build/Products/Variorum_Variorum_macosx27.0-arm64.xctestrun
+only=(${^types/#/-only-testing:VariorumTests/})
+print "suites named: ${#only}"
+exec ../../Tools/hosted-run --targeted --expect-at-least $N --evidence DerivedData/vx1324-green-window3/$LEG \
+  --note "unit 11: $LEG on the merged tree's products (f34f23cfb)" \
+  -- xcodebuild test-without-building -xctestrun "$X" -destination 'platform=macOS' "${only[@]}"

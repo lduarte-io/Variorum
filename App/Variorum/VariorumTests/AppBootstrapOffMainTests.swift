@@ -26,7 +26,7 @@ import VariorumCore
 @testable import Variorum
 
 @MainActor
-@Suite("AppBootstrap opens off the main thread (13l L-c)")
+@Suite("AppBootstrap opens off the main thread (13l L-c)", .keptDefaults(suite: PassphraseReminderLedger.testSuiteName))
 struct AppBootstrapOffMainTests {
     /// The bootstrap's `.ready` arm builds an `AppSession`, and the whole
     /// road (open → `finish` → session) reads injected dependencies, so
@@ -60,7 +60,8 @@ struct AppBootstrapOffMainTests {
     private func bootstrap(
         _ road: PlantedRoad, open: @escaping @Sendable () -> Result<AppDatabase, AppDatabase.StoreOpenError>
     ) -> AppBootstrap {
-        AppBootstrap(
+        KeptDefaults.expectKept(suite: PassphraseReminderLedger.testSuiteName)
+        return AppBootstrap(
             testStoreURL: road.slot.places.slot,
             protectionRoad: ProtectionRoadTestHarness(system: road.system(), open: { _ in open() }))
     }

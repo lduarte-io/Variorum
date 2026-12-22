@@ -1,0 +1,24 @@
+#!/bin/zsh
+# state-snapshot.zsh — a throwaway instrument of VX-1324's orchestrator (never in a PR): one read-only
+# snapshot of machine state that a hosted test host might inherit, so a "pages kept" moment can be
+# diffed against a "pages freed" one. It reads only; contents of pasteboards are hashed, never printed.
+out=${1:?output file}
+{
+  print "when: $(date '+%Y-%m-%d %H:%M:%S')"
+  print "front app: $(lsappinfo info -only name "$(lsappinfo front)" 2>/dev/null | tr -d '\n')"
+  print "apps running (names): $(lsappinfo list 2>/dev/null | LC_ALL=C grep -a -o '^ *[0-9]*) "[^"]*"' | sed 's/^ *[0-9]*) //' | sort | tr '\n' ' ')"
+  for pb in general find font ruler; do
+    n=$(pbpaste -pboard $pb 2>/dev/null | wc -c | tr -d ' ')
+    h=$(pbpaste -pboard $pb 2>/dev/null | shasum -a 256 | cut -c1-12)
+    print "pasteboard $pb: $n bytes, sha256 $h"
+  done
+  ua=~/Library/Preferences/com.apple.universalaccess.plist
+  print "universalaccess: mtime $(stat -f '%Sm' -t '%H:%M:%S' $ua 2>/dev/null), sha256 $(shasum -a 256 $ua 2>/dev/null | cut -c1-12)"
+  print "global prefs: mtime $(stat -f '%Sm' -t '%m-%d %H:%M:%S' ~/Library/Preferences/.GlobalPreferences.plist 2>/dev/null)"
+  print "ax clients: System Events running=$(pgrep -x 'System Events' >/dev/null && print yes || print no); VoiceOver=$(pgrep -x VoiceOver >/dev/null && print yes || print no)"
+  print "simulators booted: $(xcrun simctl list devices booted 2>/dev/null | grep -c Booted)"
+  print "secure input: $(ioreg -l -w 0 2>/dev/null | grep -c kCGSSessionSecureInputPID)"
+  print "debug container saved state: $(ls ~/Library/Containers/io.lduarte.Variorum.debug/Data/Library/Saved\ Application\ State 2>/dev/null | wc -l | tr -d ' ') entries; newest mtime $(stat -f '%Sm' -t '%H:%M:%S' ~/Library/Containers/io.lduarte.Variorum.debug/Data/Library/Saved\ Application\ State/* 2>/dev/null | sort | tail -1)"
+  print "dev store files: $(ls -la ~/Library/Containers/io.lduarte.Variorum.debug/Data/Library/Application\ Support/ 2>/dev/null | wc -l | tr -d ' ') entries"
+  print "uptime: $(uptime)"
+} > $out 2>&1

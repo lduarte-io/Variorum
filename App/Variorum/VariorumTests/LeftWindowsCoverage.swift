@@ -8,22 +8,21 @@
 //  declaration opens, and compiles or runs nothing.
 //
 //  A file MAKES A WINDOW when its code calls `NSWindow(` or `NSPanel(`, or the initializer of a
-//  window class the target declares (the generic ones aside, below), or names a HELPER: a
-//  top-level declaration (a type, an extension's type or a global function) whose body does one
-//  of those — followed to a fixed point. A non-private helper reaches every file that names it,
-//  so a rig declared in one file reaches every file that uses it; a private one reaches only its
-//  own file, where a non-private declaration that calls it becomes a helper in its turn. Every
-//  test in such a file is COVERED when the test itself, or a suite around it, carries the trait;
-//  a suite named in the scan's opt-outs is let through.
+//  window class the target declares (generic or not, and every class below one: `W<Int>(…)`),
+//  or an implicit `.init(…)` whose window type the code beside it names — a type annotation
+//  `: T =` just before it, or the window initializer's own first label (`contentRect:`,
+//  `contentViewController:`) — or when it names a HELPER: a top-level declaration (a type, an
+//  extension's type, a global function, or a global `let` or `var` such as a stored closure)
+//  whose body, signature or initializer does one of those — followed to a fixed point. A
+//  non-private helper reaches every file that names it, so a rig declared in one file reaches
+//  every file that uses it; a private one reaches only its own file, where a non-private
+//  declaration that calls it becomes a helper in its turn. Every test in such a file is COVERED
+//  when the test itself, or a suite around it, carries the trait; a suite named in the scan's
+//  opt-outs is let through.
 //
-//  Three shapes make a window the scan does not see. A generic
-//  window class, and every class below one: a class is read as a window class only when `:`
-//  follows its name, and `W<Int>(` is no name followed by `(`. A top-level closure stored in a
-//  `let` or `var` that makes a window: the file that declares it is counted, but a stored
-//  closure is no declaration, so it never becomes a helper and the files that call it are not
-//  counted. An initializer called on an inferred type, `let w: NSWindow = .init(…)`: `.init(` is
-//  a member access and the type stands before `=`, so a file whose only window is made this way
-//  is not counted.
+//  What the scan does not see: an implicit `.init(…)` whose type only a return type, a
+//  parameter or an assignment elsewhere names, called with labels of the class's own
+//  (`func make() -> TestWindow { .init() }`); a window made through a metatype or a type alias.
 //
 
 import Foundation
@@ -168,6 +167,69 @@ enum LeftWindowsCoverage {
             while e < n && (isIdent(b[e]) || (dotted && b[e] == 46)) { e += 1 }
             return (String(decoding: b[from..<e], as: UTF8.self), e)
         }
+        func isWindowType(_ name: String) -> Bool {
+            name == "NSWindow" || name == "NSPanel" || windowClasses.contains(name)
+        }
+        /// `<…>` opening at `from`, balanced: the index just past its `>`; nil when what opens
+        /// there is no generic argument list.
+        func pastGenericArguments(_ from: Int) -> Int? {
+            guard from < n, b[from] == 60 else { return nil }
+            var depth = 0, k = from
+            while k < n && k - from < 300 {
+                let x = b[k]
+                if x == 45, k + 1 < n, b[k + 1] == 62 { k += 2; continue }         // ->
+                if x == 60 { depth += 1 } else if x == 62 { depth -= 1; if depth == 0 { return k + 1 } }
+                else if !(isIdent(x) || " \t\n\r.,?![]:()&".utf8.contains(x)) { return nil }
+                k += 1
+            }
+            return nil
+        }
+        /// The index of the last byte before `from` that is not space (or -1).
+        func backOverSpace(_ from: Int) -> Int {
+            var k = from
+            while k >= 0 && (b[k] == 32 || b[k] == 9 || b[k] == 10 || b[k] == 13) { k -= 1 }
+            return k
+        }
+        /// `.init(` opening at `open`, its dot at `dot`, makes a window when it is an implicit
+        /// member (no expression before the dot) and the code beside it names the type: its first
+        /// argument label is a window initializer's own, or a type annotation `: T =` stands just
+        /// before it naming a window type.
+        func impliedWindowInit(dot: Int, open: Int) -> Bool {
+            var k = backOverSpace(dot - 1)
+            if k >= 0 && isIdent(b[k]) {
+                var s = k
+                while s > 0 && isIdent(b[s - 1]) { s -= 1 }
+                let before = String(decoding: b[s...k], as: UTF8.self)
+                guard ["return", "in", "try", "await"].contains(before) else { return false }
+            } else if k >= 0 && ")]>?!".utf8.contains(b[k]) {
+                return false
+            }
+            let (label, labelEnd) = word(at: skipSpace(open + 1))
+            if ["contentRect", "contentViewController"].contains(label),
+               skipSpace(labelEnd) < n, b[skipSpace(labelEnd)] == 58 { return true }
+            guard k >= 1, b[k] == 61, !"=!<>+-*/%&|^~".utf8.contains(b[k - 1]) else { return false }
+            k = backOverSpace(k - 1)
+            if k >= 0 && (b[k] == 63 || b[k] == 33) { k = backOverSpace(k - 1) }   // T? / T!
+            if k >= 0 && b[k] == 62 {                                               // T<…>
+                var depth = 0
+                while k >= 0 {
+                    if b[k] == 62 { depth += 1 } else if b[k] == 60 { depth -= 1; if depth == 0 { break } }
+                    k -= 1
+                }
+                k = backOverSpace(k - 1)
+            }
+            guard k >= 0, isIdent(b[k]) else { return false }
+            var s = k
+            while s > 0 && isIdent(b[s - 1]) { s -= 1 }
+            let type = String(decoding: b[s...k], as: UTF8.self)
+            k = backOverSpace(s - 1)
+            while k >= 0 && b[k] == 46 {                                            // Module.T
+                k = backOverSpace(k - 1)
+                while k >= 0 && isIdent(b[k]) { k -= 1 }
+                k = backOverSpace(k)
+            }
+            return k >= 0 && b[k] == 58 && isWindowType(type)
+        }
 
         while i < n {
             let c = b[i]
@@ -193,15 +255,21 @@ enum LeftWindowsCoverage {
             if isIdentStart(c) {
                 let (w, j) = word(at: i)
                 let afterDot = previous == 46
-                let k = skipSpace(j)
+                var k = skipSpace(j)
+                if !afterDot, isWindowType(w), let past = pastGenericArguments(k) { k = skipSpace(past) }  // W<T>
                 var calls = k < n && b[k] == 40
                 if !calls, k + 1 < n, b[k] == 46, word(at: k + 1).0 == "init" {      // X.init(
                     let p = skipSpace(k + 5)
                     calls = p < n && b[p] == 40
                 }
-                if !afterDot, (calls && (w == "NSWindow" || w == "NSPanel" || windowClasses.contains(w)))
-                    || helpers.contains(w) {
-                    out.windowMakers.append(stack.first ?? nil)
+                let makes = afterDot
+                    ? w == "init" && calls && impliedWindowInit(dot: backOverSpace(i - 1), open: k)
+                    : (calls && isWindowType(w)) || helpers.contains(w)
+                if makes {
+                    // Outside every brace, a top-level binding's initializer and a function's
+                    // signature belong to that declaration.
+                    let writing = pendingDecl.flatMap { ["func", "let", "var"].contains($0.kind) ? $0 : nil }
+                    out.windowMakers.append(stack.first ?? writing)
                 }
                 if !afterDot && modifiers.contains(w) {
                     if w == "private" || w == "fileprivate" { pendingPrivate = true }
@@ -209,7 +277,7 @@ enum LeftWindowsCoverage {
                     i = j
                     continue
                 }
-                if !afterDot && (typeKinds.contains(w) || (w == "func" && stack.isEmpty)) {
+                if !afterDot && (typeKinds.contains(w) || (stack.isEmpty && ["func", "let", "var"].contains(w))) {
                     let (name, e) = word(at: k, dotted: w == "extension")
                     if let first = name.utf8.first, isIdentStart(first), !notANameAfterClass.contains(name) {
                         let enclosing = stack.compactMap { $0 }.last
@@ -239,7 +307,7 @@ enum LeftWindowsCoverage {
                 continue
             }
             if c == 123 {                                                // {
-                if let d = pendingDecl, d.kind != "func" { out.types.append(d) }
+                if let d = pendingDecl, typeKinds.contains(d.kind) { out.types.append(d) }
                 stack.append(pendingDecl)
                 pendingDecl = nil
             } else if c == 125 {                                         // }
@@ -292,7 +360,11 @@ enum LeftWindowsCoverage {
                     let rest = text[r.upperBound...].prefix(200)
                     let name = rest.prefix { $0.isLetter || $0.isNumber || $0 == "_" }
                     guard !name.isEmpty else { continue }
-                    let after = rest.dropFirst(name.count).drop { $0 == " " }
+                    var after = rest.dropFirst(name.count).drop { $0 == " " }
+                    if after.first == "<" {                              // class W<T>: NSWindow
+                        guard let past = pastGenericParameters(after) else { continue }
+                        after = past.drop { $0 == " " }
+                    }
                     guard after.first == ":" else { continue }
                     let parent = after.dropFirst().drop { $0 == " " }.prefix { $0.isLetter || $0.isNumber || $0 == "_" }
                     if parent == "NSWindow" || parent == "NSPanel" || found.contains(String(parent)),
@@ -301,6 +373,22 @@ enum LeftWindowsCoverage {
             }
         }
         return found
+    }
+
+    /// What follows a balanced `<…>` at the start of `text`; nil when it does not close.
+    static func pastGenericParameters(_ text: Substring) -> Substring? {
+        var depth = 0
+        var previous: Character = " "
+        for index in text.indices {
+            let ch = text[index]
+            if ch == "<" { depth += 1 }
+            else if ch == ">" && previous != "-" {
+                depth -= 1
+                if depth == 0 { return text[text.index(after: index)...] }
+            }
+            previous = ch
+        }
+        return nil
     }
 
     static func scan(_ files: [(String, String)], optOuts: Set<String> = []) -> Report {

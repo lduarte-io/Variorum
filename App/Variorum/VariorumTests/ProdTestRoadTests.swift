@@ -24,7 +24,7 @@ import VariorumCore
 @testable import Variorum
 
 @MainActor
-@Suite("VX-510 D-B3 — the prod test road (DEBUG walk machinery): env flag + allowlist, admission per account", .serialized)
+@Suite("VX-510 D-B3 — the prod test road (DEBUG walk machinery): env flag + allowlist, admission per account", .serialized, .keptIdleSweepMarks)
 struct ProdTestRoadTests {
     typealias Road = ProtectionWalkSwitch
 
@@ -200,6 +200,7 @@ struct ProdTestRoadTests {
             await auth.adopt(AuthTokens(
                 accessToken: "a", refreshToken: "r", expiresAt: Date().addingTimeInterval(3600), userID: "owner-510",
                 email: email))
+            KeptIdleSweepMarks.expectKept()
             let services = AppServices(
                 session: AppSession(database: db), storeVariant: .dev, backupEnabled: false, auth: auth,
                 makeSyncTransport: { _ in server }, makeSyncKeyProvider: { AppTestKeyProvider() }, legacyCleanup: {})

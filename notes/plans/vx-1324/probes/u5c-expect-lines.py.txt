@@ -1,0 +1,111 @@
+#!/usr/bin/env python3
+"""Every #expect/#require invocation in a Swift file, whitespace-normalized,
+compared between a git revision and the working tree (or two revisions).
+
+usage: expect_lines.py <repo> <base-rev> <path> [<tip-rev>]
+Prints the counts and every invocation that is not byte-identical (after
+collapsing runs of whitespace) on the other side; exit 0 when the base's
+invocations all appear unchanged, in order, in the tip (the tip may add new
+ones, which are listed)."""
+import subprocess, sys, re
+
+def source(repo, rev, path):
+    if rev == 'WORK':
+        return open(f"{repo}/{path}", encoding='utf-8').read()
+    return subprocess.run(['git', '-C', repo, 'show', f'{rev}:{path}'],
+                          check=True, capture_output=True, text=True).stdout
+
+def invocations(text):
+    out = []
+    i, n = 0, len(text)
+    def skip_comment(j):
+        if text.startswith('//', j):
+            k = text.find('\n', j)
+            return n if k < 0 else k
+        if text.startswith('/*', j):
+            depth, k = 1, j + 2
+            while k < n and depth:
+                if text.startswith('/*', k): depth += 1; k += 2
+                elif text.startswith('*/', k): depth -= 1; k += 2
+                else: k += 1
+            return k
+        return None
+    def scan_call(j):
+        # j at '(' ; return index after the matching ')', string-aware
+        depth = 0
+        k = j
+        stack = []  # string modes: ('"' | '"""', interpolation depth markers)
+        while k < n:
+            c = text[k]
+            if stack and stack[-1][0] in ('"', '"""'):
+                mode = stack[-1][0]
+                if c == '\\':
+                    if k + 1 < n and text[k+1] == '(':
+                        stack.append(('interp', depth)); depth += 1; k += 2; continue
+                    k += 2; continue
+                if mode == '"""' and text.startswith('"""', k):
+                    stack.pop(); k += 3; continue
+                if mode == '"' and c == '"':
+                    stack.pop(); k += 1; continue
+                k += 1; continue
+            sc = skip_comment(k)
+            if sc is not None:
+                k = sc; continue
+            if text.startswith('"""', k):
+                stack.append(('"""', None)); k += 3; continue
+            if c == '"':
+                stack.append(('"', None)); k += 1; continue
+            if c == '(':
+                depth += 1
+            elif c == ')':
+                depth -= 1
+                if stack and stack[-1][0] == 'interp' and depth == stack[-1][1]:
+                    stack.pop(); k += 1; continue
+                if depth == 0 and not stack:
+                    return k + 1
+            k += 1
+        raise ValueError('unbalanced call at %d' % j)
+    while i < n:
+        sc = skip_comment(i)
+        if sc is not None:
+            i = sc; continue
+        if text.startswith('"""', i):
+            k = text.find('"""', i + 3); i = k + 3; continue
+        if text[i] == '"':
+            # skip a single-line string (interpolations may hold quotes; use scan_call's lexer)
+            k = i + 1
+            depth = 0
+            while k < n:
+                if text[k] == '\\' and k + 1 < n and text[k+1] == '(':
+                    end = scan_call(k + 1); k = end; continue
+                if text[k] == '\\': k += 2; continue
+                if text[k] == '"': break
+                k += 1
+            i = k + 1; continue
+        m = re.match(r'#(expect|require)\s*\(', text[i:i+20])
+        if m:
+            start = i
+            paren = i + m.end() - 1
+            end = scan_call(paren)
+            out.append(re.sub(r'\s+', ' ', text[start:end]).strip())
+            i = end; continue
+        i += 1
+    return out
+
+repo, base, path = sys.argv[1], sys.argv[2], sys.argv[3]
+tip = sys.argv[4] if len(sys.argv) > 4 else 'WORK'
+a = invocations(source(repo, base, path))
+b = invocations(source(repo, tip, path))
+# in-order subsequence check
+j = 0
+missing = []
+for inv in a:
+    k = j
+    while k < len(b) and b[k] != inv: k += 1
+    if k == len(b): missing.append(inv)
+    else: j = k + 1
+added = [x for x in b if x not in a]
+print(f"{path}: base {len(a)} · tip {len(b)} · base ones unchanged in order {len(a) - len(missing)} · missing {len(missing)} · new {len(added)}")
+for x in missing: print("  MISSING:", x[:200])
+for x in added: print("  NEW:", x[:200])
+sys.exit(1 if missing else 0)

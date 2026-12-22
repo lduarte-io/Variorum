@@ -56,7 +56,9 @@ private func leftmostInkX(in view: NSView, band: ClosedRange<CGFloat>, maxX: CGF
 }
 
 @MainActor
-@Suite("The outline's room (18d batch 3, U-13)", .serialized, .leftWindowsLetGo)
+@Suite("The outline's room (18d batch 3, U-13)", .serialized, .leftWindowsLetGo, .keptDefaults(appKeys: {
+    [BookNavigatorLayout.widthKey, BookIndexColumn.widthKey, ReadModeView.indexColumnWidthKey, "readModeOutlineShown"]
+}))
 struct OutlineRoomTests {
 
     // MARK: - 1. The width brain's leading half (pure)

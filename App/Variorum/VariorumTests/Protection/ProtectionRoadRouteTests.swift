@@ -19,7 +19,7 @@ import Testing
 @testable import Variorum
 import VariorumCore
 
-@Suite("VX-306 U1b — the new road's route through AppBootstrap (throwaway scope, temp slot)", .serialized)
+@Suite("VX-306 U1b — the new road's route through AppBootstrap (throwaway scope, temp slot)", .serialized, .keptDefaults(suite: PassphraseReminderLedger.testSuiteName))
 @MainActor
 struct ProtectionRoadRouteTests {
     /// Stage 1, then a relaunch: the open with NOTHING in front of it (VX-307 U2b — rules 2–3 as amended: the words are

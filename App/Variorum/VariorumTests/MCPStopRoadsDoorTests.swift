@@ -138,7 +138,7 @@ private func makeDoor(serving directory: URL) -> MCPDoor {
 }
 
 @MainActor
-@Suite("VX-394 — the stop roads, swept: the app's half (VX-548 batch 2b)", .serialized)
+@Suite("VX-394 — the stop roads, swept: the app's half (VX-548 batch 2b)", .serialized, .keptDefaults(suite: PassphraseReminderLedger.testSuiteName))
 struct MCPStopRoadsDoorTests {
     /// **THE LOCK AND A RE-KEY KEEP THE CONNECTION** (VX-818: the lock is no
     /// stop road) — a re-keying reopen (Use Castle…, the crossings' seam every

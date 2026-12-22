@@ -15,7 +15,7 @@ import Testing
 @testable import Variorum
 import VariorumCore
 
-@Suite("VX-309 U1c — VX-451: the pane's idle dial and Lock Now, through AppBootstrap (planted, no keychain)", .serialized)
+@Suite("VX-309 U1c — VX-451: the pane's idle dial and Lock Now, through AppBootstrap (planted, no keychain)", .serialized, .keptDefaults(suite: PassphraseReminderLedger.testSuiteName))
 @MainActor
 struct RoadIdleDialRouteTests {
     @Test func theDialSealsThisMacsMinutesAndThePanesLockNowLocks() async throws {
