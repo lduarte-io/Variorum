@@ -14,9 +14,9 @@ Brief: `notes/plans/fixes/vx-1387-closing-wave-2.md`, UNIT 1 BRIEF. Branch `vx-1
 | 3a — the socket pins, red on the code as it stands | DONE — 5 of 7 red, the two guards green |
 | 3b — the fix and the pure rule's pins | DONE — 10 of 10 green |
 | 3c — red by behavioural revert, the two mutants | DONE — each red, each restored, `git diff` empty |
-| 3d — `VariorumMCPTests` whole | IN PROGRESS — PENDING |
-| 3e — the real client against a harness host, headless | NOT STARTED |
-| 3f — the package files unmoved | NOT STARTED |
+| 3d — `VariorumMCPTests` whole | DONE — 954 of 954 passed, 0 skipped |
+| 3e — the real client against a harness host, headless | IN PROGRESS — PENDING |
+| 3f — the package files unmoved | DONE — the stat is empty |
 | 4 — the use leg's window plan | NOT STARTED |
 
 No revert is in flight.
@@ -164,6 +164,18 @@ Each is one edit to a committed file, run, then restored with `git restore --sta
 | M2 | `✘ Test run with 10 tests in 2 suites failed after 0.440 seconds with 23 issues.` | the malformed pin on those five and on the four where the field is no object (an array, an array of objects, a string, a number); all three pure pins |
 
 `git diff` was empty after each restore.
+
+### 3d. The MCP product whole
+
+`SWT_EXPERIMENTAL_MAXIMUM_PARALLELIZATION_WIDTH=24 swift test --filter 'VariorumMCPTests\.'`:
+
+`✔ Test run with 954 tests in 166 suites passed after 27.934 seconds.`
+
+954 executed, 0 skipped, 0 failed (its log holds no `skipped` line and no `✘`). It did not hang (VX-1018 not seen).
+
+### 3f. The package files
+
+`git diff --stat f7e8c34df HEAD` over `Package.swift`, `Package.resolved`, the workspace's `Package.resolved` and `project.pbxproj` prints nothing: unmoved since the unit began (condition f). Outside `notes/`, the unit changes three files: `MCPHandshake.swift`, `MCPSession.swift` and the new pin file.
 
 ## FOR THE ORCHESTRATOR
 
