@@ -39,12 +39,13 @@ is enough alone: a crashed host can leave a bundle holding every test once, and 
 console log, which names no suites, when a bundle cannot be read. Over the parts the worst verdict stands: HOST CRASH
 over ZERO over RED over GREEN, and INCOMPLETE — no verdict — over all of them. A part is INCOMPLETE when its bundle
 cannot be read by name, a test is missing, doubled or not planned for it, the two readings differ, its log shows no
-ACTIVE-HOST|CLOSE line (it ran in an app nobody brought forward), or it ran on other products or another tree.
+ACTIVE-HOST|CLOSE line (it ran in an app nobody brought forward), it ran on other products or another tree, or the
+products could not be read around it, so nothing shows which they were.
 
 EVERY PART RUNS after a red or a crash. No further part is started when: RUN was told to stop (INT, TERM, HUP: it sends
 TERM to the Tools/hosted-run it started and waits for it); the stage is no longer held under the claim's name;
 Tools/WalkKit/guard.sh --author refuses; a process still runs the built app 30 seconds after the last host's run; the
-products are no longer the ones enumerated; the checkout is no longer at the commit enumerated. Nobody commits in this
+products are no longer the ones enumerated, or cannot be read; the checkout is no longer at the commit enumerated. Nobody commits in this
 checkout while a run goes, a notes-only commit included: parts at two commits are no run of one tree. The guard is asked
 once before each part, when the last host is gone and five seconds have passed, so that the run's own last events are not
 what it reads; its refusal is final.
@@ -61,7 +62,7 @@ NEVER: a pointer or key event, a store, /Applications, or a signal to any proces
 enumeration's) or Tools/hosted-run it started itself.
 
 exit: 0 GREEN · 1 RED · 2 ZERO EXECUTED · 3 HOST CRASH (Tools/assert-tests-ran's own numbers) · 5 INCOMPLETE ·
-129, 130, 143 told to stop. Refused: 70 usage · 71 the folder is not fresh, or holds no run · 73 the stage is not held
+129, 130, 143 told to stop. Refused: 70 usage, or products that cannot be read · 71 the folder is not fresh, or holds no run · 73 the stage is not held
 under the claim's name · 74 the enumeration · 75 the plan · 76 the author guard, or an app already running at the
 products' path.
 
@@ -661,11 +662,12 @@ class Whole:
         if self.state["products"]["path"] not in (field(part.meta, "products") or ""):
             part.why.append("it ran on another run file")
         elif part.by_hand or "after" not in ran:
-            now = Products(Path(self.state["products"]["path"])).checksum()
-            if now != sealed:
-                part.why.append(f"RUN did not see it end, and the products are not the ones enumerated (checksum now {now[:12]})")
-        elif (ran["before"], ran["after"]) != (sealed, sealed):
-            part.why.append("the products changed around it")
+            changed = Products(Path(self.state["products"]["path"])).not_the(sealed)
+            if changed:
+                part.why.append(f"RUN did not see it end, and {changed}")
+        elif not all(same_products(ran[when], sealed) for when in ("before", "after")):
+            unread = [ran[when] for when in ("before", "after") if not CHECKSUM.fullmatch(ran[when])]
+            part.why.append(f"the products could not be checksummed around it ({unread[0]})" if unread else "the products changed around it")
 
     def count_across(self):
         """Every number of the summary, over the enumeration's names: an instrument's repeats are one test."""
@@ -806,7 +808,7 @@ class Whole:
         verdict = f"{WORDS[code]} ({code})" + (" — no verdict: " + "; ".join(voids) if voids else "")
         verdict += (" — besides: " if voids else " — ") + "; ".join(reasons) if reasons else ""
         thin, table_unread = self.margin()
-        same = all(ran.get(when, sealed) == sealed for ran in state["parts"].values() for when in ("before", "after"))
+        same = all(same_products(ran.get(when, sealed), sealed) for ran in state["parts"].values() for when in ("before", "after"))
         every = "every one with a result" if self.with_result == plan.total else f"{self.with_result} with a result"
         none = "none twice" if not self.twice else f"{len(self.twice)} with more than one"
         ended = (state.get("stopped") or {}).get("code") if voids else None
@@ -838,8 +840,18 @@ class Whole:
 
 
 # --- the machine, as RUN asks it --------------------------------------------------------------------------------------
+CHECKSUM = re.compile(r"[0-9a-f]{64}")
+
+
+def same_products(one, other):
+    """Whether two checksums are the same products. One that could not be taken says why in its place, and is the same as
+    nothing, another that could not be taken included."""
+    return one == other and CHECKSUM.fullmatch(one) is not None
+
+
 class Products:
-    """The built app, its test bundle and the run file, as one checksum."""
+    """The run file, the test executable and every file beside the app's own executable, as one checksum. The app's
+    frameworks and resources are not in it."""
 
     def __init__(self, xctestrun):
         self.xctestrun = Path(os.path.realpath(xctestrun))
@@ -858,6 +870,15 @@ class Products:
             return total.hexdigest()
         except OSError as error:
             return f"unreadable: {error.strerror}: {error.filename}"
+
+    def not_the(self, sealed):
+        """Why these products are not shown to be the ones behind a checksum, or nothing."""
+        now = self.checksum()
+        if same_products(now, sealed):
+            return None
+        if CHECKSUM.fullmatch(now):
+            return f"the products are not the ones enumerated: checksum {sealed[:12]} then, {now[:12]} now"
+        return f"the products cannot be checksummed, so nothing shows they are the ones enumerated ({now})"
 
     def running(self):
         """The pids whose executable is exactly this app's, both paths with their links resolved."""
@@ -1033,9 +1054,9 @@ class Run:
             return f"{self.told.words} after {last}"
         if left:
             return left
-        now = self.products.checksum()
-        if now != self.state["products"]["checksum"]:
-            return f"the products are not the ones enumerated: checksum {self.state['products']['checksum'][:12]} then, {now[:12]} now"
+        changed = self.products.not_the(self.state["products"]["checksum"])
+        if changed:
+            return changed
         then, now = commit_of(self.state["tree"]), commit_of(tree_now())
         if now != then:
             return f"the checkout is not at the commit enumerated: {then} then, {now} now"
@@ -1170,8 +1191,11 @@ def do_run(options):
     clear, said = ask_guard()
     if not clear:
         raise Refused(76, f"Tools/WalkKit/guard.sh --author refused ({said})")
+    checksum = products.checksum()
+    if not CHECKSUM.fullmatch(checksum):
+        raise Refused(70, f"the products cannot be checksummed ({checksum}): nothing would show that every part ran on the same ones")
     make_folder(options.evidence)
-    return Run(options, products, tree_now(), products.checksum()).whole()
+    return Run(options, products, tree_now(), checksum).whole()
 
 
 def do_check(options):

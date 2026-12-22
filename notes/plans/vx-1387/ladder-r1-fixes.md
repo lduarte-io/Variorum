@@ -10,7 +10,7 @@ Brief: `notes/plans/vx-1387/ladder.md`, THE FIX SESSION'S BRIEF. The findings: `
 |---|---|---|---|---|
 | 1 | the summary hides a red or a crash in a part that is itself INCOMPLETE | RED (`check-incomplete-names-its-red`) | `Whole.outcome` | DONE |
 | 2 | a commit in the checkout during the run | RED (`run-tree-moves`) | `Run.not_ready` | DONE |
-| 3 | the products watch over a file that cannot be read | PENDING | PENDING | NOT STARTED |
+| 3 | the products watch over a file that cannot be read | RED (`run-products-unread`) | `same_products`, `Products.not_the`, `do_run` | DONE |
 | 4 | CHECK points at a `missing.txt` that is not there | PENDING | PENDING | NOT STARTED |
 | 8 | the claim's line vouches for a part run by hand | PENDING | PENDING | NOT STARTED |
 | 9 | a host left over by an enumeration that timed out (pin first; green means record only) | PENDING | PENDING | NOT STARTED |
@@ -50,6 +50,22 @@ No revert is in flight.
 **The fix.** `not_ready` reads the commit before each part and starts none when it moved: "part 2 of 4 — NOT STARTED — the checkout is not at the commit enumerated: 3a96dc307 then, 5b1c0de42 now". The part the commit came under keeps its own reading, since its folder says the commit it started at; so a commit under the LAST part costs nothing, and after any other the parts left can be run by hand once the checkout is back at the commit enumerated. Uncommitted changes are not asked about, as before: the products' own checksum watches what runs. `--help` says that nobody commits in that checkout while a run goes.
 
 **Mutant:** `commits-unwatched`: red.
+
+### Finding 3 — the products watch over a file that cannot be read
+
+**The mechanism.** `Products.checksum` answers the text "unreadable: …" when a file cannot be read, and every comparison was string equality. The same file unreadable at every reading gave the same text every time, so the readings "agreed" whatever had happened to the other files.
+
+**The pin on the code as it stood** (`run-products-unread`, the reviewer's staging: a file of mode 000 beside the app's executable, the test bundle rebuilt under part 2):
+
+> FAIL run-products-unread — … exit and parts, a file unreadable from the start: (0, [1, 2, 3, 4]), not (70, [])
+
+That is the false GREEN: exit 0 over a rebuilt test bundle.
+
+**The fix.** One comparison, `same_products`: a checksum that could not be taken is the same as nothing, another like it included. Every reader goes through it. At the start an unreadable product refuses the run (70, before the evidence folder is made; nothing started, no claim released). Before a part, it stops the run by name: "the products cannot be checksummed, so nothing shows they are the ones enumerated (unreadable: …)". A part whose own reading before or after failed is INCOMPLETE: "the products could not be checksummed around it (…)". A part run by hand is INCOMPLETE on the same words. If a file is unreadable just after a part and can be read again before the next, that part alone is INCOMPLETE and the run goes on, as it already did for products that change and change back.
+
+The class's doc now says what the checksum covers (the run file, the test executable and the files beside the app's executable) and that the app's frameworks and resources are not in it.
+
+**Mutants:** `unread-products-agree` (exit 0 again), `unread-products-start`, `unread-products-agree-in-check`: all red. `products-unwatched`, `hand-products-unread` and `part-products-unread` were re-pointed at the new lines and are red as before, the last two on this pin too.
 
 ## FOR THE ORCHESTRATOR
 
