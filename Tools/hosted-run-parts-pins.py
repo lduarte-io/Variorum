@@ -728,12 +728,12 @@ for name, holds in {
     PINS[name] = ("an enumeration refused by name before any part: " + name[5:].replace("-", " "), holds)
 
 
-@pin("an enumeration stopped at its limit whose host is still there: refused, the process named and never signalled, and a release said "
-     "to have been made over it")
+@pin("an enumeration stopped, at its limit or by a signal, whose host is still there: the process named and never signalled, and a "
+     "release said to have been made over it")
 def enum_leaves_a_host(bench):
     seen = []
-    for release in (True, False):
-        world = bench.world(ENUMERATION_SECONDS=1.5)
+    for release, told in ((True, False), (False, False), (True, True)):
+        world = bench.world(ENUMERATION_SECONDS=20 if told else 1.5)
         world.put("enumeration.how", "late")
         child = subprocess.Popen([sys.executable, str(world.folder / "Tools/hosted-run-parts"), *world.run_arguments(*["--release"][:release])],
                                  cwd=world.app, env=world.env, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
@@ -741,13 +741,19 @@ def enum_leaves_a_host(bench):
         while not world.got("xcodebuild.calls") and time.monotonic() - waited < 30:
             time.sleep(0.02)
         host = named_process(app_of(world.folder), "sleep 30")
+        if told:
+            time.sleep(0.5)
+            child.send_signal(signal.SIGTERM)
         world.said = child.communicate(timeout=60)[0]
         alive = host.poll() is None
         end(host)
         over = f"; released over a process that still runs the built app (pid {host.pid})"
-        seen += [differs((child.returncode, alive, world.stage("status") == "STAGE FREE"), (74, True, release), "exit, host alive, stage free"),
-                 wants(world.result, "REFUSED (74) — the enumeration: xcodebuild (pid ", "had not ended after 1.5 s and was stopped",
-                       f"\nleft running: a process still runs the built app 1 s after the enumeration (pid {host.pid}; not signalled)\n"),
+        why = ["told to stop (TERM) during the enumeration"] if told else ["REFUSED (74) — the enumeration: xcodebuild (pid ",
+                                                                           "had not ended after 1.5 s and was stopped"]
+        seen += [differs((child.returncode, alive, world.stage("status") == "STAGE FREE"), (143 if told else 74, True, release),
+                         "exit, host alive, stage free"),
+                 wants(world.result, *why, f"\nleft running: a process still runs the built app {0 if told else 1} s after the enumeration "
+                                           f"(pid {host.pid}; not signalled)\n"),
                  differs(over in claim_line(world.result), release, "the claim's line says it was released over the process")]
     return first(*seen)
 
@@ -878,7 +884,15 @@ def run_app_left(bench):
     alive = subprocess.run(["ps", "-o", "pid=", "-p", str(pid)], capture_output=True, text=True).stdout.strip()
     if alive:
         os.killpg(pid, signal.SIGKILL)
-    return first(seen, wants(world.result, f"(pid {pid}; not signalled)"), None if alive else "it was signalled")
+    ended = bench.world()
+    ended.shapes({}, {4: {"leave_app": 20}})
+    seen = [seen, wants(world.result, f"(pid {pid}; not signalled)"), None if alive else "it was signalled",
+            None if "left running" not in world.result else "the process is named twice", differs(ended.run("--release"), 0, "exit, left by the last part")]
+    pid = int(ended.got("app.pid") or 0)
+    if subprocess.run(["ps", "-o", "pid=", "-p", str(pid)], capture_output=True, text=True).stdout.strip():
+        os.killpg(pid, signal.SIGKILL)
+    return first(*seen, wants(ended.result, f"\nleft running: a process still runs the built app 1 s after part 4 (pid {pid}; not signalled)\n",
+                              f"; released over a process that still runs the built app (pid {pid})\n"))
 
 
 @pin("products that change under the run: the part they changed under is INCOMPLETE, and no further part starts")
@@ -1344,6 +1358,11 @@ MUTANTS = [
     ("guard-asked-once", [("return None if clear else", "return None if True else")], "run-guard-refuses"),
     ("guard-asked-at-once", [("time.monotonic() + QUIET_SECONDS", "time.monotonic()")], "run-guard-waits"),
     ("app-left-ignored", [("        if left:\n            return left\n", "")], "run-app-left"),
+    ("host-at-the-end-unlooked-for", [("        if not self.left:   #", "        if False:   #")], "enum-leaves-a-host run-app-left"),
+    ("refusal-keeps-it-quiet", [('"no part was started", *state.get("notes", []),', '"no part was started",')], "enum-leaves-a-host"),
+    ("stop-keeps-it-quiet", [("            *state.get(\"notes\", []),\n            f\"the claim: {state.get('claim_said', 'unread')}\", f\"hosted",
+                              "            f\"the claim: {state.get('claim_said', 'unread')}\", f\"hosted")], "enum-leaves-a-host"),
+    ("released-over-it-unsaid", [("if left and not ran.returncode else", "if False else")], "enum-leaves-a-host run-app-left"),
     ("products-unwatched", [("        if changed:\n            return changed\n", "")], "run-products-change"),
     ("unread-products-agree", [("return one == other and CHECKSUM.fullmatch(one) is not None", "return one == other"),
                                ("    if not CHECKSUM.fullmatch(checksum):\n        raise", "    if False:\n        raise")], "run-products-unread"),

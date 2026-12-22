@@ -13,7 +13,7 @@ Brief: `notes/plans/vx-1387/ladder.md`, THE FIX SESSION'S BRIEF. The findings: `
 | 3 | the products watch over a file that cannot be read | RED (`run-products-unread`) | `same_products`, `Products.not_the`, `do_run` | DONE |
 | 4 | CHECK points at a `missing.txt` that is not there | RED (`check-long-list`) | `Whole.listed` | DONE |
 | 8 | the claim's line vouches for a part run by hand | RED (`run-claim-line`) | `Run.let_go`, `Whole.unasked` | DONE |
-| 9 | a host left over by an enumeration that timed out (pin first; green means record only) | PENDING | PENDING | NOT STARTED |
+| 9 | a host left over by an enumeration that timed out (pin first; green means record only) | RED (`enum-leaves-a-host`): not hollow | `Run.whole`, `Run.host_gone`, `Run.let_go` | DONE |
 | A-1387-8 | a part set aside only for losing the front does not count once run again | PENDING | PENDING | NOT STARTED |
 | 6 | the rewritten handshake frame keeps the request's id | PENDING | PENDING | NOT STARTED |
 | 6b | the MCP product whole; the real client again, headless and fenced | — | — | NOT STARTED |
@@ -92,6 +92,20 @@ So the line overstated even before anything was run by hand: two of its four par
 **The fix.** RUN's line says the launches it asked the stage before, and the end: "held as 'X' before the enumeration, before parts 1, 2 and at the end"; a lapse keeps the first half and then says "no longer held as 'X' at the end (…)". CHECK adds "; parts 3, 4 were run by hand, and this script did not ask the stage for them". Two earlier pins' wording moved with it (`run-green`, `run-claim-lapses`).
 
 **Mutants:** `parts-asked-unsaid`, `by-hand-vouched-for`: red; `lapse-unsaid` was re-pointed at the new line and is red as before.
+
+### Finding 9 — a host left over by an enumeration that timed out (pin first)
+
+**The pin on the code as it stood** (`enum-leaves-a-host`: a stand-in enumeration runs past its limit while a process runs at the built app's path):
+
+> FAIL enum-leaves-a-host — … no '\nleft running: a process still runs the built app 1 s after the enumeration (pid 81348; not signalled)\n' in: … REFUSED (74) — the enumeration: xcodebuild (pid 81346) had not ended after 1.5 s and was stopped | no part was started | the claim: held as 'hrp-pins-81043' before the enumeration and at the end; Tools/stage release --who hrp-pins-81043 (exit 0): STAGE RELEASED (was 'hrp-pins-81043')
+
+Neither named nor held: the finding is not hollow. That a real host outlives its `xcodebuild` there is still not shown; the pin shows what the tool would say if one did.
+
+**The mechanism.** The wait for the last host to be gone ran before each part and after the last one. A refused enumeration and a stop during it went straight to the release.
+
+**The fix.** On every way out after the enumeration has started, the driver waits for the host as it does between parts and names what is still there: "left running: a process still runs the built app 30 s after the enumeration (pid N; not signalled)". A release then says what it was made over: "; released over a process that still runs the built app (pid N)". Nothing is signalled and the release is not withheld. A stop that already names the process (it did not go away between two parts) neither waits a second time nor says it twice. Told to stop, the driver looks once and does not wait, and the seconds it says are the seconds it waited.
+
+**Mutants:** `host-at-the-end-unlooked-for`, `refusal-keeps-it-quiet`, `stop-keeps-it-quiet`, `released-over-it-unsaid`: all red.
 
 ## FOR THE ORCHESTRATOR
 
