@@ -28,7 +28,7 @@ One tree, one build, one run for Takes & Compare, PR #83 and this run (`notes/pl
 - **The flake:** it times one first layout of a book page and missed its limit by about 26 ms. It passed alone right after, three times of three, and in the whole run before this one. No file the three branches changed is on its road.
 - **The test that cannot run in front:** "✔ Test run with 4 tests in 1 suite passed after 3.583 seconds."
 - **The core package:** "✔ Test run with 956 tests in 166 suites passed after 44.199 seconds." and "━ Test run with 4814 tests in 675 suites passed after 191.527 seconds with 15 known issues."
-- **The whole phone target:** `[PHONE PENDING]`
+- **The whole phone target:** "━ Test run with 1346 tests in 243 suites passed after 936.447 seconds with 6 known issues."
 - **The Debug app's settings:** 1,408 keys, none added, removed or changed.
 
 ## Tickets filed
@@ -47,4 +47,4 @@ Tickets filed:
 ## Other lines
 
 - **Mobile parity:** nothing mobile-visible: this run changes no file of the phone app, its tests, the shared code or the core.
-- **`Tools/canon-size`:** `[CANON-SIZE]` (one sentence added to CLAUDE.md, the only loaded file this run changes).
+- **`Tools/canon-size`:** "132649  total (harness limit 150000, headroom 17351)" (one sentence added to CLAUDE.md, the only loaded file this run changes).
