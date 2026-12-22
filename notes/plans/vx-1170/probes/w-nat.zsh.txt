@@ -1,0 +1,14 @@
+#!/bin/zsh
+# usage: w-nat.zsh — F-1170-17's NAT x5, one run at a time through w-nat-leg.zsh.txt (NAT1..NAT5), each its own
+# host launch and fresh result bundle; PROGRESS carries one line per run. Never edit this file while a shell runs it.
+T=$HOME/dev/variorum-vx-1170
+L=$T/notes/plans/vx-1170/probes/w-nat-leg.zsh.txt
+W=$T/App/Variorum/DerivedData/vx1170-walk-nat; mkdir -p $W
+P=$W/PROGRESS
+print "NAT START $(date '+%F %T')" >> $P
+for i in 1 2 3 4 5; do
+  print "START NAT$i $(date '+%T')" >> $P
+  zsh $L NAT$i
+  print "END NAT$i $(date '+%T') done=$(cat $W/NAT$i.done) $(grep -a 'run line:' $W/NAT$i.meta | cut -c1-120) | $(grep -a '^VX788N verdicts:' $W/NAT$i.meta) | $(grep -a '^seed total:' $W/NAT$i.meta)" >> $P
+done
+print "NAT END $(date '+%F %T')" >> $P

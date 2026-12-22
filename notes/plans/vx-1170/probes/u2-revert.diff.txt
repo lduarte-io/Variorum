@@ -1,0 +1,23 @@
+diff --git a/App/Variorum/Variorum/Features/Takes/TakesFindBar.swift b/App/Variorum/Variorum/Features/Takes/TakesFindBar.swift
+index 2034510ee..dca993bd4 100644
+--- a/App/Variorum/Variorum/Features/Takes/TakesFindBar.swift
++++ b/App/Variorum/Variorum/Features/Takes/TakesFindBar.swift
+@@ -120,11 +120,17 @@ struct TakesFindBar: View {
+     /// pane held the keyboard went nowhere, and she pressed ⌘F to type here
+     /// (A-1170-17).
+     private func askAgainIfTheRequestDidNotLand() async {
++        #if DEBUG
++        let revert = ProcessInfo.processInfo.environment["VX1293_REVERT"]
++        if revert == "reask" { return }
++        #else
++        let revert: String? = nil
++        #endif
+         let clicks = PointerDownsSince()
+         defer { clicks.stop() }
+         for look in 1...Self.looks {
+             try? await Task.sleep(for: Self.lookInterval)
+-            if Task.isCancelled || fieldFocused || clicks.arrived { return }
++            if Task.isCancelled || fieldFocused || (clicks.arrived && revert != "gate") { return }
+             if look >= 2 {
+                 fieldFocused = true
+                 return

@@ -1891,6 +1891,107 @@ struct TakesArticleScrollTests {
         }
     }
 
+    /// **The straddling row comes back above the fold after she has typed
+    /// elsewhere between the two mounts.** The round trip above, with her
+    /// typing in between: a LIVE pane of a take no board shows takes
+    /// `capacity + 1` keystrokes through the real input path before the board
+    /// comes back — every pane in the app shares the one height memory. Red on
+    /// a memory that wrote an entry for every text a pane measured: the keys
+    /// evicted every height the control mount measured, her row's re-made pane
+    /// published nothing before width, the lazy column never laid her row out,
+    /// and the restore, which re-aims only at rows that report, left it
+    /// unrealized above the fold (`notes/plans/vx-1170/ladder.md`, A-1170-28).
+    @Test func aShortRowStraddlingTheFoldComesBackAboveItAfterTypingElsewhere() async throws {
+        try await withSession(blocks: 60) { session, fixture, db, mount in
+            let router = session.commandRouter
+            router.forgetCurrentBlock(for: fixture.postID)
+            defer { router.forgetCurrentBlock(for: fixture.postID) }
+
+            // The control mount, as the pin above stages it.
+            let control = try await landingModel(session: session, fixture: fixture, db: db)
+            let (windowA, hostingA) = await mount(control)
+            guard let articleA = articleScrollView(in: hostingA) else {
+                Issue.record("no article scroll view on the control mount")
+                return
+            }
+            scroll(articleA, to: 800)
+            await settle(windowA, hostingA, until: { false }, maxTurns: 10)
+            guard let known = session.editorRouter.takesArticlePlaces[fixture.postID],
+                  known.rowID != nil, known.rowHeight > 0 else {
+                Issue.record("the control mount remembered no row")
+                return
+            }
+            let hers = fixture.blocks[19]
+            let hersRow = control.projection.slots[19].placementID
+            windowA.orderOut(nil)
+            control.teardown()
+            await settle(windowA, hostingA, until: { false }, maxTurns: 4)
+
+            // Her typing between the two mounts.
+            try await typeInAPaneElsewhere(keys: PaneHeightMemory.capacity + 1)
+
+            session.editorRouter.takesArticlePlaces[fixture.postID] =
+                TakesBoardLayout.ArticlePlace(rowID: hersRow, into: -30, rowHeight: known.rowHeight)
+
+            let second = try await landingModel(session: session, fixture: fixture, db: db)
+            let (windowB, hostingB) = await mount(second)
+            guard let articleB = articleScrollView(in: hostingB) else {
+                Issue.record("no article scroll view on the second mount")
+                return
+            }
+            await settle(windowB, hostingB, until: { false }, maxTurns: 20)
+            #expect(restArrived(second.board.articleRestore, on: hersRow),
+                    """
+                    the restore reached her row (\(second.board.articleRestore), \
+                    \(second.board.articleRestoreAims) aims)
+                    """)
+            guard let controlPane = paneTopBelowTheFold(known.rowID!, control, hostingA, articleA)
+            else {
+                Issue.record("the control row's pane is not realized")
+                return
+            }
+            let inset = controlPane - known.into
+            guard let paneTop = distanceBelowTheFold(hers.variant, hostingB, articleB) else {
+                Issue.record("her block is not realized after the remount")
+                return
+            }
+            let rowTop = paneTop - inset
+            #expect(abs(rowTop - (-30)) <= 2,
+                    "the row's top is back ABOVE the fold where it sat (\(rowTop)) after typing between the mounts")
+        }
+    }
+
+    /// Her typing somewhere else in the app: a bare LIVE pane of a take no
+    /// board shows, at a real width in a window of its own, takes `keys`
+    /// characters through the real input path (every key a new text, measured
+    /// at that width), and is let go.
+    private func typeInAPaneElsewhere(keys: Int) async throws {
+        let host = NSHostingController(rootView: AnyView(
+            PaneSurfaceView(text: "", isLive: true, role: "elsewhere", variantID: "elsewhere-\(UUID().uuidString)")
+                .frame(width: 400)))
+        let window = NSWindow(
+            contentRect: NSRect(x: -20_000, y: -20_000, width: 420, height: 700),
+            styleMask: [.borderless], backing: .buffered, defer: false)
+        window.contentViewController = host
+        host.view.frame = NSRect(x: 0, y: 0, width: 420, height: 700)
+        defer { window.contentViewController = nil }
+        for _ in 0..<6 {
+            host.view.layoutSubtreeIfNeeded()
+            pump(0.02)
+            await Task.yield()
+        }
+        let pane = try #require(panes(in: host.view).first, "premise: the typing pane mounted")
+        try #require(pane.isEditable && pane.bounds.width > 0, "premise: the typing pane is live and has width")
+        let publishedBefore = pane.heightsPublished
+        pane.setSelectedRange(NSRange(location: 0, length: 0))
+        for _ in 0..<keys {
+            pane.insertText("x", replacementRange: pane.selectedRange())
+        }
+        try #require(pane.string.utf16.count == keys, "premise: every key landed (\(pane.string.utf16.count) of \(keys))")
+        try #require(pane.heightsPublished - publishedBefore >= keys,
+                     "premise: every key was measured at a real width (\(pane.heightsPublished - publishedBefore) of \(keys))")
+    }
+
     /// The pane's top below the fold for the row a placement id names.
     private func paneTopBelowTheFold(
         _ placementID: String, _ model: TakesViewModel, _ hosting: NSView, _ article: NSScrollView

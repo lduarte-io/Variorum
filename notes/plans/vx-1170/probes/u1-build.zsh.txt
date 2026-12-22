@@ -1,0 +1,25 @@
+#!/bin/zsh
+# usage: bld.zsh <n> <sha>   — one candidate tree, built headless into its own fresh DerivedData.
+n=$1; sha=$2
+B=$HOME/dev/variorum-vx-1170-bisect
+D=$HOME/dev/variorum-vx-1170/App/Variorum/DerivedData/vx1170-u1-$n-${sha:0:9}
+mkdir -p $D
+{
+  print "START $(date '+%F %T') n=$n sha=$sha"
+  uptime
+  git -C $B checkout -q --detach $sha && print "checked out $(git -C $B log -1 --format='%h %ad' --date=iso-local)"
+  print "porcelain before: [$(git -C $B status --porcelain | tr '\n' ';')]"
+  print "other builds: $(pgrep -fl 'xcodebuild' | grep -v $$ | cut -c1-140 | tr '\n' ';')"
+} > $D/build.meta 2>&1
+cd $B/App/Variorum
+/usr/bin/xcodebuild build-for-testing -scheme Variorum -destination 'platform=macOS' -configuration Debug \
+  -derivedDataPath $D -disableAutomaticPackageResolution > $D/build.log 2>&1
+rc=$?
+{
+  print "xcodebuild exit: $rc"
+  print "porcelain after: [$(git -C $B status --porcelain | tr '\n' ';')]"
+  print "END $(date '+%F %T')"
+  uptime
+  du -sh $D | cut -f1
+} >> $D/build.meta 2>&1
+print $rc > $D/build.done

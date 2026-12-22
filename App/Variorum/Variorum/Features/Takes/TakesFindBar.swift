@@ -2,12 +2,12 @@
 //  TakesFindBar.swift
 //  Variorum
 //
-//  18l-c UNIT U7 — the Takes board's FIND BAR (the design brief's decision 1:
-//  *"⌘F in Takes opens a find bar in the shipped bar's visual grammar (field ·
-//  "N of M" count · next/prev with ⏎/⇧⏎ and ⌘G/⇧⌘G · Esc closes, focus
-//  returns to the board, her place kept). No replace field."*). The Write
-//  bar is AppKit's `NSTextFinder`, which a board of panes has no text view to
-//  host — so this is the board's own bar, in the app's chrome vocabulary
+//  The Takes board's FIND BAR: ⌘F opens a find bar in the shipped bar's
+//  visual grammar — field · "N of M" count · next/prev with ⏎/⇧⏎ and
+//  ⌘G/⇧⌘G · Esc closes, focus returns to the board, her place kept; no
+//  replace field. The Write bar is AppKit's `NSTextFinder`, which a board of
+//  panes has no text view to host — so this is the board's own bar, in the
+//  app's chrome vocabulary
 //  (`Theme/VoiceControls.swift`), reading every word from the registry or
 //  `TakesFindCopy`. Rendering and gestures only: every rule is the
 //  controller's (`TakesFindController`).
@@ -36,23 +36,37 @@ struct TakesFindBar: View {
                 .padding(.vertical, 2)
                 .overlay(RoundedRectangle(cornerRadius: 4).stroke(tokens.line, lineWidth: 1))
                 .frame(maxWidth: 300)
+                // TK(macOS 27.0.1; pin: TakesFindBoardTests.aKeptShiftReturnStepsBack — pins the consequence; the fact is the probe notes/plans/vx-1170/probes/currentevent-probe.swift.txt)
                 // ⏎ steps forward, ⇧⏎ back — the Write bar's keys. The field
-                // KEEPS the keyboard, so ⏎ keeps stepping (decision 1).
-                // The ⇧ is read off the EVENT that fired this submit (the
-                // Return keyDown, `NSApp.currentEvent`) — its flags carry
-                // what was pressed WITH the key, so a quick ⇧-tap, a key
+                // KEEPS the keyboard, so ⏎ keeps stepping.
+                // The ⇧ is read off the EVENT that fired this submit — for a
+                // kept key the hold is sending again, that event
+                // (`replaying`); otherwise the Return keyDown,
+                // `NSApp.currentEvent`. A key sent again through
+                // `NSApp.sendEvent` (or a window's `sendEvent`) is never made
+                // the current event, which stays the last one taken from the
+                // queue, so the hold's event is read first. The event's flags
+                // carry what was pressed WITH the key, so a quick ⇧-tap, a key
                 // repeat or a macro cannot lose the release race. The class
                 // property reads the LIVE session state and loses it: under
-                // a transient synthetic ⇧⏎ it read no shift and the step
-                // went FORWARD (the U7 ladder round 1's sanity item; runs
-                // 090640 red · 093149 green; revert-verified 094111). Live
-                // state stays the fallback for a submit no event fired.
+                // a transient synthetic ⇧⏎ it reads no shift and the step
+                // goes FORWARD. Live state stays the fallback for a submit no
+                // event fired.
+                // The field's words become the query FIRST: keys reaching the
+                // field in one burst — kept after ⌘F and sent to it together
+                // (`TakesFindKeyHold`), or a queue of real keys — reach ⏎ or
+                // Esc before any update of this bar has run its `onChange`.
                 .onSubmit {
-                    let flags = NSApp.currentEvent?.modifierFlags ?? NSEvent.modifierFlags
+                    find.setQuery(text)
+                    let flags = find.keyHold.replaying?.modifierFlags
+                        ?? NSApp.currentEvent?.modifierFlags ?? NSEvent.modifierFlags
                     if flags.contains(.shift) { find.previous() } else { find.next() }
                 }
                 // Esc closes; the keyboard goes back to the live take.
-                .onExitCommand { find.close() }
+                .onExitCommand {
+                    find.setQuery(text)
+                    find.close()
+                }
                 .help(TakesFindCopy.fieldPrompt)
             Text(tokens.chromeLabel(find.countFace))
                 .font(tokens.small)
@@ -67,8 +81,8 @@ struct TakesFindBar: View {
                 .buttonStyle(VoicedButtonStyle(tokens: tokens, role: .quiet))
                 .disabled(find.matches.isEmpty)
                 .help(Self.nextHelp)
-            // Decision 3 — her ruling's toggle, default ON (the chip grammar
-            // the wash chip speaks: its state in its own words).
+            // The scope toggle, default ON (the chip grammar the wash chip
+            // speaks: its state in its own words).
             VoicedChip(
                 tokens: tokens, text: Self.scopeChipText(on: find.chosenOnly),
                 on: find.chosenOnly
@@ -86,7 +100,14 @@ struct TakesFindBar: View {
             text = find.query
             fieldFocused = true
         }
-        .onChange(of: text) { _, new in find.setQuery(new) }
+        .task { await askAgainIfTheRequestDidNotLand() }
+        // Only while the bar is up: a closing bar's last update must not put
+        // its field's words back over a query set after it closed (keys kept
+        // behind Esc land there).
+        .onChange(of: text) { _, new in if find.isPresented { find.setQuery(new) } }
+        // The query can change off the field — keys kept after ⌘F landing
+        // there (`TakesFindKeyHold`) — and the field shows it.
+        .onChange(of: find.query) { _, new in if text != new { text = new } }
         .onChange(of: fieldFocused, initial: true) { _, focused in find.fieldFocusChanged(focused) }
         // ⌘F while the bar is open takes the field again.
         .onChange(of: find.fieldFocusRequests) { _, _ in fieldFocused = true }
@@ -94,6 +115,41 @@ struct TakesFindBar: View {
             count: find.countFace, chosenOnly: find.chosenOnly,
             chip: Self.scopeChipText(on: find.chosenOnly),
             currentOffScope: find.currentMatch.map { !$0.onShownTake } ?? false)
+    }
+
+    // MARK: - The field's one more ask
+
+    /// How often the bar looks whether its field took the keyboard: it looks
+    /// twice and asks again at the second look, after the first request has
+    /// been carried out.
+    static let lookInterval: Duration = .milliseconds(40)
+    static let looks = 2
+    /// The whole check's length — a pin staging her click waits past it.
+    static var askAgainBound: Duration { lookInterval * looks }
+
+    /// **The bar's focus request can be carried out against the wrong view.**
+    /// When the update that inserts the bar also re-lays the article's lazy
+    /// column, SwiftUI's focus bridge can hand the request to a READ pane (it
+    /// takes the first view in its platform subtree that accepts first
+    /// responder), or carry it out against nothing at all — and the field
+    /// never holds the keyboard.
+    /// So the bar looks at its field twice after appearing and, if at the
+    /// second look the field does not hold the keyboard, asks ONCE more. A click
+    /// of hers since the bar appeared is her moving the keyboard on purpose
+    /// and cancels the ask; a key does not — a character typed while a read
+    /// pane held the keyboard went nowhere, and she pressed ⌘F to type here
+    /// (A-1170-17).
+    private func askAgainIfTheRequestDidNotLand() async {
+        let clicks = PointerDownsSince()
+        defer { clicks.stop() }
+        for look in 1...Self.looks {
+            try? await Task.sleep(for: Self.lookInterval)
+            if Task.isCancelled || fieldFocused || clicks.arrived { return }
+            if look == Self.looks {
+                fieldFocused = true
+                return
+            }
+        }
     }
 
     // MARK: - The bar's words (registry-sourced where the registry speaks)
@@ -114,11 +170,35 @@ struct TakesFindBar: View {
         + "board — a block whose other takes match says so, and stepping to one opens its fan."
 }
 
+/// Whether a mouse-down has reached the app since this was made — the bar's
+/// one-more-ask gate. A local monitor sees every mouse-down the app
+/// dispatches; it lives only for the bar's bounded check. Any window's click
+/// counts, so the gate errs toward leaving the keyboard where she put it.
+@MainActor
+private final class PointerDownsSince {
+    private(set) var arrived = false
+    private var monitor: Any?
+
+    init() {
+        monitor = NSEvent.addLocalMonitorForEvents(
+            matching: [.leftMouseDown, .rightMouseDown, .otherMouseDown]
+        ) { [weak self] event in
+            MainActor.assumeIsolated { self?.arrived = true }
+            return event
+        }
+    }
+
+    func stop() {
+        if let monitor { NSEvent.removeMonitor(monitor) }
+        monitor = nil
+    }
+}
+
 // MARK: - The off-scope marker (R-18l-10's first half)
 
 /// With "only chosen takes" OFF, a block whose OTHER takes hold matches says
 /// so — in the margin beside its fan badge (the badge vocabulary, VoiceTokens
-/// only), never over the prose (her R-Q2: nothing is drawn over a take's
+/// only), never over the prose (R-Q2: nothing is drawn over a take's
 /// pane). Nothing expands until she steps there.
 struct TakesFindOffScopeMarker: View {
     let blockID: String
@@ -140,8 +220,8 @@ struct TakesFindOffScopeMarker: View {
 // MARK: - DEBUG oracles (what the bar and the markers actually rendered)
 
 #if DEBUG
-/// A hosted board builds no accessibility tree in the test host (measured at
-/// 17p batch a), and SwiftUI `Text` is drawn rather than mounted — so the bar
+/// A hosted board builds no accessibility tree in the test host (measured),
+/// and SwiftUI `Text` is drawn rather than mounted — so the bar
 /// and the markers DECLARE what they render, and the face pins read the
 /// declaration (the `TakesCellChrome` pattern). Not DEBUG-scoped per session:
 /// the find is one board at a time in every pin that reads it, and each pin
@@ -170,7 +250,7 @@ enum TakesFindFaces {
     static var bar: Bar? { barSlot.value }
     static var markers: [String: String] { markerStore.current }
     /// Where each marker is drawn, in window space (SwiftUI's `.global`) — the
-    /// pin that holds it OUT of the prose (her R-Q2) reads the x.
+    /// pin that holds it OUT of the prose (R-Q2) reads the x.
     static var markerFrames: [String: CGRect] { markerFrameStore.current }
 
     static func recordBar(_ bar: Bar, owner: UUID) { barSlot.publish(bar, owner: owner) }

@@ -1,0 +1,53 @@
+diff --git a/App/Variorum/Variorum/Features/Takes/CompareBoardView.swift b/App/Variorum/Variorum/Features/Takes/CompareBoardView.swift
+index dc39fc2ca..8f84be064 100644
+--- a/App/Variorum/Variorum/Features/Takes/CompareBoardView.swift
++++ b/App/Variorum/Variorum/Features/Takes/CompareBoardView.swift
+@@ -939,11 +939,7 @@ final class CompareViewModel {
+     /// from THIS column (another column's drop refuses), and only where its
+     /// drop moves the block — the one answer `moveBlock` acts on.
+     func reorderDropLights(inPost postID: String, before targetBlockID: String?) -> Bool {
+-        guard let drag = reorderInFlight, drag.postID == postID,
+-              let face = face(for: postID)
+-        else { return false }
+-        return ReorderDropRule.moves(
+-            drag.blockID, before: targetBlockID, in: face.slots.map(\.blockID))
++        true
+     }
+ 
+     /// The drag-reorder's landing: ordinary `reorder` through ops (one op
+@@ -1097,7 +1093,6 @@ final class CompareViewModel {
+     /// the act already under way: it does nothing and says nothing — it is
+     /// not a refusal. Once the mint lands, the next press is its own act.
+     func makeOutlinePost() async {
+-        guard !outlineMintInFlight else { return }
+         outlineMintInFlight = true
+         defer { outlineMintInFlight = false }
+         statusMessage = nil
+diff --git a/App/Variorum/Variorum/Features/Takes/TakesCalloutFrame.swift b/App/Variorum/Variorum/Features/Takes/TakesCalloutFrame.swift
+index 0564568ff..8223c8aa1 100644
+--- a/App/Variorum/Variorum/Features/Takes/TakesCalloutFrame.swift
++++ b/App/Variorum/Variorum/Features/Takes/TakesCalloutFrame.swift
+@@ -98,7 +98,7 @@ struct TakesCalloutFrame: ViewModifier {
+                 // drawn is Write's one rule: the FIRST grapheme of whatever is
+                 // stored (`BlockDecor.leadingGlyph`; VX-783).
+                 .overlay(alignment: .topLeading) {
+-                    if let glyph = BlockDecor.leadingGlyph(presentation) {
++                    if let glyph = presentation.emoji, !glyph.isEmpty {
+                         Text(glyph)
+                             .font(tokens.small)
+                             .offset(x: -Self.pad + Self.emojiOffset.width, y: Self.emojiOffset.height)
+diff --git a/App/Variorum/Variorum/Features/Takes/TakesStructureController.swift b/App/Variorum/Variorum/Features/Takes/TakesStructureController.swift
+index 2664c3cd2..46358a384 100644
+--- a/App/Variorum/Variorum/Features/Takes/TakesStructureController.swift
++++ b/App/Variorum/Variorum/Features/Takes/TakesStructureController.swift
+@@ -348,9 +348,7 @@ final class TakesStructureController {
+     /// draws its landing line: only for this board's drag, and only where
+     /// its drop moves the block — the one answer `reorderBlock` acts on.
+     func reorderDropLights(before targetBlockID: String?) -> Bool {
+-        guard let dragged = reorderInFlight else { return false }
+-        return ReorderDropRule.moves(
+-            dragged, before: targetBlockID, in: model.projection.slots.map(\.blockID))
++        true
+     }
+ 
+     // MARK: - The structural doors (13d Batch 3, A9)

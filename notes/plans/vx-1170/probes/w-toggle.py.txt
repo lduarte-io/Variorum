@@ -1,0 +1,35 @@
+# w-toggle.py <framesdir> <pts.txt> — classify every frame of the toggle recording against the two settled
+# layouts (follow ON / follow OFF): per frame, the mean absolute difference of the columns' region (downscaled)
+# from each settled state; a frame far from BOTH is a transition frame, reported with its time.
+import os, sys
+from PIL import Image, ImageChops, ImageStat
+d, ptsf = sys.argv[1], sys.argv[2]
+files = sorted(os.listdir(d), key=lambda f: int(f[1:-4]))
+pts = [float(x.strip(",")) for x in open(ptsf).read().split() if x.strip(",")]
+box = (140, 270, 2500, 1250)
+def load(f): return Image.open(os.path.join(d, f)).convert('L').crop(box).resize((590, 245))
+imgs = [load(f) for f in files]
+def diff(a, b): return ImageStat.Stat(ImageChops.difference(a, b)).mean[0]
+seq = [diff(imgs[i], imgs[i-1]) if i else 0 for i in range(len(imgs))]
+on = imgs[0]
+# the OFF state: the first frame after a big change that stays put for 3 frames
+off = None
+for i in range(1, len(imgs) - 3):
+    if diff(imgs[i], on) > 2 and max(seq[i+1:i+4]) < 0.05:
+        off = imgs[i]; break
+print("frames", len(imgs), "off-state found at", i if off else None)
+trans = []
+for i, im in enumerate(imgs):
+    a, b = diff(im, on), diff(im, off)
+    if min(a, b) > 0.3: trans.append((i, pts[i], round(a, 2), round(b, 2)))
+print("transition frames (far from both settled states):", len(trans))
+for t in trans[:60]: print("  #%d t=%.3fs dON=%.2f dOFF=%.2f %s" % (t[0], t[1], t[2], t[3], files[t[0]]))
+states, mins = [], []
+for im in imgs:
+    a, b = diff(im, on), diff(im, off)
+    states.append('N' if a <= b else 'F'); mins.append(min(a, b))
+switches = sum(1 for i in range(1, len(states)) if states[i] != states[i-1])
+print("state switches:", switches, "· max distance from the nearer settled state: %.3f" % max(mins),
+      "· dON-dOFF separation (distance between the two settled states): %.2f" % diff(on, off))
+big = sorted(range(len(mins)), key=lambda i: -mins[i])[:5]
+print("largest residuals:", [(i, round(mins[i], 3), round(pts[i], 3)) for i in big])

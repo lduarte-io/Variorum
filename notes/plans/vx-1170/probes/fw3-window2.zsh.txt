@@ -1,0 +1,19 @@
+#!/bin/zsh
+# usage: fw3-window2.zsh — the F-W-3 fix's SHORT window after A-1170-33, every leg through fw3-leg.zsh, one at a time, in the plan's order.
+# Never edit this file while a shell runs it: write a new file instead.
+T=$HOME/dev/variorum-vx-1170
+L=$T/notes/plans/vx-1170/probes/fw3-leg.zsh.txt
+D=$T/App/Variorum/DerivedData
+FIX=$D/vx1170-fw3-fix; REV=$D/vx1170-fw3-rev; OLD=$D/vx1170-fw3-old
+W=$D/vx1170-fw3-window; mkdir -p $W
+P=$W/PROGRESS
+leg() { print "START $1 $(date '+%T')" >> $P; zsh $L "$@"; print "END $1 $(date '+%T') done=$(cat $W/$1.done) $(grep -a 'run line:' $W/$1.meta | cut -c1-170)" >> $P; }
+H=(TakesFindKeyHoldTests TakesFindBoardTests)
+print "WINDOW2 START $(date '+%F %T') counts: H=${#H}" >> $P
+# The active host first (takes the screen and the keyboard).
+leg S1 $FIX 31 active - $H
+leg S3 $REV 31 active - $H
+# The normal host.
+leg S2 $FIX 31 normal - $H
+leg S4 $OLD 13 normal - TakesFindKeyHoldTests
+print "WINDOW2 END $(date '+%F %T')" >> $P

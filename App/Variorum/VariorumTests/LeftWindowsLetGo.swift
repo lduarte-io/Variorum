@@ -42,6 +42,7 @@
 import AppKit
 import Foundation
 import Testing
+@testable import Variorum
 
 /// `@Suite(…, .leftWindowsLetGo)`. Recursive: a suite's nested suites carry it too, and its
 /// scope runs around each test function — around each case of a parameterized one.
@@ -101,6 +102,10 @@ enum LeftWindows {
             throw LeftWindowsLetGo.AnotherTestInside(
                 entering: test, inside: scopes.sorted { $0.key < $1.key }.map(\.value))
         }
+        // Each test's world starts with no remembered pane heights: test worlds mint the
+        // same take ids (`.incrementing`), so one test's measured panes would otherwise be
+        // "remembered" by the next test's first mount (`PaneHeightMemory`).
+        if !nested { PaneHeightMemory.forgetAll() }
         lastToken += 1
         scopes[lastToken] = test
         return (snapshot(), lastToken)

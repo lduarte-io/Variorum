@@ -1,0 +1,119 @@
+=== PART E — road E: today's road with no publish before the pane has width
+--- E1 ROAD E one pane terminal (width 400): stateWrites=2 measures=2 sizeThatFits=0
+    t0: panes=1 heights{257} layoutPasses=2
+    t1: panes=1 heights{257} layoutPasses=4
+    t2: panes=1 heights{257} layoutPasses=4
+    t3: panes=1 heights{257} layoutPasses=4
+    t4: panes=1 heights{257} layoutPasses=4
+    t5: panes=1 heights{257} layoutPasses=4
+    ev    24.9 t0 makeNSView
+    ev    28.2 t0 width hook (frame 400×24.0)
+    ev    28.2 t0 state write 257.0
+    ev    38.7 t0 state write 257.0
+--- E1 ROAD E one pane study (width 400): stateWrites=2 measures=2 sizeThatFits=0
+    t0: panes=1 heights{284} layoutPasses=2
+    t1: panes=1 heights{284} layoutPasses=4
+    t2: panes=1 heights{284} layoutPasses=4
+    t3: panes=1 heights{284} layoutPasses=4
+    t4: panes=1 heights{284} layoutPasses=4
+    t5: panes=1 heights{284} layoutPasses=4
+    ev     3.6 t0 makeNSView
+    ev     4.7 t0 width hook (frame 400×24.0)
+    ev     4.7 t0 state write 284.0
+    ev     5.1 t0 state write 284.0
+--- E2 ROAD E a VStack of 20 (width 400): stateWrites=40 measures=40 sizeThatFits=0
+    t0: panes=20 heights{100,122,144,166,188,232,254,78} layoutPasses=40
+    t1: panes=20 heights{100,122,144,166,188,232,254,78} layoutPasses=80
+    t2: panes=20 heights{100,122,144,166,188,232,254,78} layoutPasses=80
+    t3: panes=20 heights{100,122,144,166,188,232,254,78} layoutPasses=80
+    t4: panes=20 heights{100,122,144,166,188,232,254,78} layoutPasses=80
+    t5: panes=20 heights{100,122,144,166,188,232,254,78} layoutPasses=80
+    ev     4.6 t0 makeNSView
+    ev     5.4 t0 makeNSView
+    ev     5.7 t0 makeNSView
+    ev     6.0 t0 makeNSView
+    ev     6.3 t0 makeNSView
+    ev     6.6 t0 makeNSView
+    ev     6.9 t0 makeNSView
+    ev     7.1 t0 makeNSView
+    ev     7.4 t0 makeNSView
+    ev     7.6 t0 makeNSView
+    ev     7.9 t0 makeNSView
+    ev     8.1 t0 makeNSView
+    ev     8.4 t0 makeNSView
+    ev     8.6 t0 makeNSView
+    ev     8.9 t0 makeNSView
+    ev     9.1 t0 makeNSView
+    ev     9.4 t0 makeNSView
+    ev     9.6 t0 makeNSView
+    ev     9.9 t0 makeNSView
+    ev    10.1 t0 makeNSView
+    ev    12.3 t0 width hook (frame 400×24.0)
+    ev    12.3 t0 state write 78.0
+    ev    12.5 t0 width hook (frame 400×24.0)
+    ev    12.5 t0 state write 100.0
+    ev    12.8 t0 width hook (frame 400×24.0)
+    ev    12.8 t0 state write 122.0
+    ev    13.0 t0 width hook (frame 400×24.0)
+    ev    13.0 t0 state write 166.0
+    ev    13.3 t0 width hook (frame 400×24.0)
+    ev    13.3 t0 state write 188.0
+    ev    13.5 t0 width hook (frame 400×24.0)
+    ev    13.5 t0 state write 232.0
+    ev    13.7 t0 width hook (frame 400×24.0)
+    ev    13.8 t0 state write 254.0
+    ev    13.9 t0 width hook (frame 400×24.0)
+    ev    13.9 t0 state write 78.0
+    ev    14.1 t0 width hook (frame 400×24.0)
+    ev    14.1 t0 state write 100.0
+    ev    14.3 t0 width hook (frame 400×24.0)
+    ev    14.4 t0 state write 122.0
+    ev … 40 more
+--- E3 ROAD E a LazyVStack of 60 in a 700-pt ScrollView (width 400): stateWrites=44 measures=44 sizeThatFits=0
+    t0: panes=22 heights{100,122,144,166,188,232,254,78} layoutPasses=44
+    t1: panes=22 heights{100,122,144,166,188,232,254,78} layoutPasses=50
+    t2: panes=22 heights{100,122,144,166,188,232,254,78} layoutPasses=50
+    t3: panes=22 heights{100,122,144,166,188,232,254,78} layoutPasses=50
+    t4: panes=22 heights{100,122,144,166,188,232,254,78} layoutPasses=50
+    t5: panes=22 heights{100,122,144,166,188,232,254,78} layoutPasses=50
+    ev     2.4 mount makeNSView
+    ev     2.9 mount makeNSView
+    ev     3.4 mount makeNSView
+    ev     3.7 mount makeNSView
+    ev     4.0 mount makeNSView
+    ev     4.3 mount makeNSView
+    ev     4.8 mount makeNSView
+    ev     5.3 mount makeNSView
+    ev     5.6 mount makeNSView
+    ev     5.9 mount makeNSView
+    ev     6.2 mount makeNSView
+    ev     6.5 mount makeNSView
+    ev     6.8 mount makeNSView
+    ev     7.1 mount makeNSView
+    ev     7.4 mount makeNSView
+    ev     7.7 mount makeNSView
+    ev     8.0 mount makeNSView
+    ev     8.5 mount makeNSView
+    ev     8.9 mount makeNSView
+    ev     9.3 mount makeNSView
+    ev     9.6 mount makeNSView
+    ev     9.9 mount makeNSView
+    ev    10.2 mount makeNSView
+    ev    16.6 t0 width hook (frame 400×24.0)
+    ev    16.6 t0 state write 78.0
+    ev    17.0 t0 width hook (frame 400×24.0)
+    ev    17.0 t0 state write 100.0
+    ev    17.3 t0 width hook (frame 400×24.0)
+    ev    17.3 t0 state write 122.0
+    ev    17.5 t0 width hook (frame 400×24.0)
+    ev    17.5 t0 state write 166.0
+    ev    17.8 t0 width hook (frame 400×24.0)
+    ev    17.8 t0 state write 188.0
+    ev    18.1 t0 width hook (frame 400×24.0)
+    ev    18.1 t0 state write 232.0
+    ev    18.4 t0 width hook (frame 400×24.0)
+    ev    18.4 t0 state write 254.0
+    ev    18.6 t0 width hook (frame 400×24.0)
+    ev    18.6 t0 state write 78.0
+    ev    19.0 t0 width hook (frame 400×24.0)
+    ev … 49 more

@@ -1,0 +1,300 @@
+=== PART B — the SwiftUI road on the replica (one pane; then a board of 20)
+--- B1 TODAY one pane terminal (width 400): stateWrites=3 measures=3 sizeThatFits=0
+    t0: panes=1 heights{257} layoutPasses=2
+    t1: panes=1 heights{257} layoutPasses=4
+    t2: panes=1 heights{257} layoutPasses=4
+    t3: panes=1 heights{257} layoutPasses=4
+    t4: panes=1 heights{257} layoutPasses=4
+    t5: panes=1 heights{257} layoutPasses=4
+    ev    27.9 t0 makeNSView
+    ev    28.0 t0 state write 53.0
+    ev    32.1 t0 width hook (frame 400×24.0)
+    ev    32.1 t0 state write 257.0
+    ev    52.4 t0 state write 257.0
+--- B2 ROAD A (width before install) one pane terminal (width 400): stateWrites=3 measures=3 sizeThatFits=0
+    t0: panes=1 heights{257} layoutPasses=2
+    t1: panes=1 heights{257} layoutPasses=4
+    t2: panes=1 heights{257} layoutPasses=4
+    t3: panes=1 heights{257} layoutPasses=4
+    t4: panes=1 heights{257} layoutPasses=4
+    t5: panes=1 heights{257} layoutPasses=4
+    ev     2.6 t0 makeNSView
+    ev     2.8 t0 state write 257.0
+    ev     3.9 t0 width hook (frame 400×24.0)
+    ev     3.9 t0 state write 257.0
+    ev     4.4 t0 state write 257.0
+--- B3 ROAD B (seed = remembered 257.0) one pane terminal (width 400): stateWrites=3 measures=3 sizeThatFits=0
+    t0: panes=1 heights{257} layoutPasses=1
+    t1: panes=1 heights{257} layoutPasses=3
+    t2: panes=1 heights{257} layoutPasses=3
+    t3: panes=1 heights{257} layoutPasses=3
+    t4: panes=1 heights{257} layoutPasses=3
+    t5: panes=1 heights{257} layoutPasses=3
+    ev     4.7 t0 makeNSView
+    ev     5.0 t0 state write 53.0
+    ev     7.0 t0 width hook (frame 400×257.0)
+    ev     7.0 t0 state write 257.0
+    ev     7.6 t0 state write 257.0
+--- B4 ROAD D (sizeThatFits) one pane terminal (width 400): stateWrites=0 measures=21 sizeThatFits=21
+    t0: panes=1 heights{257} layoutPasses=1
+    t1: panes=1 heights{257} layoutPasses=3
+    t2: panes=1 heights{257} layoutPasses=3
+    t3: panes=1 heights{257} layoutPasses=3
+    t4: panes=1 heights{257} layoutPasses=3
+    t5: panes=1 heights{257} layoutPasses=3
+    ev     4.0 t0 makeNSView (D)
+    ev     5.8 t0 sizeThatFits w=400 -> 257.0
+    ev     6.8 t0 sizeThatFits w=400 -> 257.0
+    ev     6.8 t0 sizeThatFits w=400 -> 257.0
+    ev     6.9 t0 sizeThatFits w=400 -> 257.0
+    ev     6.9 t0 sizeThatFits w=400 -> 257.0
+    ev     8.1 t0 sizeThatFits w=400 -> 257.0
+    ev     8.1 t0 sizeThatFits w=400 -> 257.0
+    ev     8.2 t0 sizeThatFits w=400 -> 257.0
+    ev     8.2 t0 sizeThatFits w=400 -> 257.0
+    ev     8.4 t0 sizeThatFits w=400 -> 257.0
+    ev     8.5 t0 sizeThatFits w=400 -> 257.0
+    ev     8.5 t0 sizeThatFits w=400 -> 257.0
+    ev     8.5 t0 sizeThatFits w=400 -> 257.0
+    ev     8.7 t0 sizeThatFits w=400 -> 257.0
+    ev     8.8 t0 sizeThatFits w=400 -> 257.0
+    ev     8.8 t0 sizeThatFits w=400 -> 257.0
+    ev     8.8 t0 sizeThatFits w=400 -> 257.0
+    ev     9.2 t0 sizeThatFits w=400 -> 257.0
+    ev     9.3 t0 sizeThatFits w=400 -> 257.0
+    ev     9.3 t0 sizeThatFits w=400 -> 257.0
+    ev     9.3 t0 sizeThatFits w=400 -> 257.0
+--- B1 TODAY one pane study (width 400): stateWrites=3 measures=3 sizeThatFits=0
+    t0: panes=1 heights{284} layoutPasses=2
+    t1: panes=1 heights{284} layoutPasses=4
+    t2: panes=1 heights{284} layoutPasses=4
+    t3: panes=1 heights{284} layoutPasses=4
+    t4: panes=1 heights{284} layoutPasses=4
+    t5: panes=1 heights{284} layoutPasses=4
+    ev     2.1 t0 makeNSView
+    ev     2.3 t0 state write 64.0
+    ev     3.2 t0 width hook (frame 400×24.0)
+    ev     3.2 t0 state write 284.0
+    ev     7.2 t0 state write 284.0
+--- B2 ROAD A (width before install) one pane study (width 400): stateWrites=3 measures=3 sizeThatFits=0
+    t0: panes=1 heights{284} layoutPasses=2
+    t1: panes=1 heights{284} layoutPasses=4
+    t2: panes=1 heights{284} layoutPasses=4
+    t3: panes=1 heights{284} layoutPasses=4
+    t4: panes=1 heights{284} layoutPasses=4
+    t5: panes=1 heights{284} layoutPasses=4
+    ev     4.1 t0 makeNSView
+    ev     4.4 t0 state write 284.0
+    ev     5.4 t0 width hook (frame 400×24.0)
+    ev     5.4 t0 state write 284.0
+    ev     5.7 t0 state write 284.0
+--- B3 ROAD B (seed = remembered 284.0) one pane study (width 400): stateWrites=3 measures=3 sizeThatFits=0
+    t0: panes=1 heights{284} layoutPasses=1
+    t1: panes=1 heights{284} layoutPasses=3
+    t2: panes=1 heights{284} layoutPasses=3
+    t3: panes=1 heights{284} layoutPasses=3
+    t4: panes=1 heights{284} layoutPasses=3
+    t5: panes=1 heights{284} layoutPasses=3
+    ev     2.2 t0 makeNSView
+    ev     2.4 t0 state write 64.0
+    ev     3.4 t0 width hook (frame 400×284.0)
+    ev     3.4 t0 state write 284.0
+    ev     3.6 t0 state write 284.0
+--- B4 ROAD D (sizeThatFits) one pane study (width 400): stateWrites=0 measures=21 sizeThatFits=21
+    t0: panes=1 heights{284} layoutPasses=1
+    t1: panes=1 heights{284} layoutPasses=3
+    t2: panes=1 heights{284} layoutPasses=3
+    t3: panes=1 heights{284} layoutPasses=3
+    t4: panes=1 heights{284} layoutPasses=3
+    t5: panes=1 heights{284} layoutPasses=3
+    ev     3.4 t0 makeNSView (D)
+    ev     4.3 t0 sizeThatFits w=400 -> 284.0
+    ev     4.8 t0 sizeThatFits w=400 -> 284.0
+    ev     4.8 t0 sizeThatFits w=400 -> 284.0
+    ev     4.9 t0 sizeThatFits w=400 -> 284.0
+    ev     4.9 t0 sizeThatFits w=400 -> 284.0
+    ev     7.2 t0 sizeThatFits w=400 -> 284.0
+    ev     7.3 t0 sizeThatFits w=400 -> 284.0
+    ev     7.4 t0 sizeThatFits w=400 -> 284.0
+    ev     7.4 t0 sizeThatFits w=400 -> 284.0
+    ev     7.7 t0 sizeThatFits w=400 -> 284.0
+    ev     7.8 t0 sizeThatFits w=400 -> 284.0
+    ev     7.8 t0 sizeThatFits w=400 -> 284.0
+    ev     7.8 t0 sizeThatFits w=400 -> 284.0
+    ev     8.1 t0 sizeThatFits w=400 -> 284.0
+    ev     8.2 t0 sizeThatFits w=400 -> 284.0
+    ev     8.2 t0 sizeThatFits w=400 -> 284.0
+    ev     8.2 t0 sizeThatFits w=400 -> 284.0
+    ev     8.6 t0 sizeThatFits w=400 -> 284.0
+    ev     8.7 t0 sizeThatFits w=400 -> 284.0
+    ev     8.7 t0 sizeThatFits w=400 -> 284.0
+    ev     8.7 t0 sizeThatFits w=400 -> 284.0
+--- B5 TODAY a VStack of 20 (width 400): stateWrites=60 measures=60 sizeThatFits=0
+    t0: panes=20 heights{100,122,144,166,188,232,254,78} layoutPasses=40
+    t1: panes=20 heights{100,122,144,166,188,232,254,78} layoutPasses=80
+    t2: panes=20 heights{100,122,144,166,188,232,254,78} layoutPasses=80
+    t3: panes=20 heights{100,122,144,166,188,232,254,78} layoutPasses=80
+    t4: panes=20 heights{100,122,144,166,188,232,254,78} layoutPasses=80
+    t5: panes=20 heights{100,122,144,166,188,232,254,78} layoutPasses=80
+    ev     6.4 t0 makeNSView
+    ev     6.6 t0 state write 34.0
+    ev     7.8 t0 makeNSView
+    ev     8.1 t0 state write 34.0
+    ev     9.0 t0 makeNSView
+    ev     9.1 t0 state write 34.0
+    ev     9.7 t0 makeNSView
+    ev     9.8 t0 state write 34.0
+    ev    10.4 t0 makeNSView
+    ev    10.5 t0 state write 34.0
+    ev    11.0 t0 makeNSView
+    ev    11.1 t0 state write 34.0
+    ev    11.4 t0 makeNSView
+    ev    11.5 t0 state write 34.0
+    ev    11.9 t0 makeNSView
+    ev    12.0 t0 state write 34.0
+    ev    12.5 t0 makeNSView
+    ev    12.6 t0 state write 34.0
+    ev    13.2 t0 makeNSView
+    ev    13.3 t0 state write 34.0
+    ev    13.8 t0 makeNSView
+    ev    13.9 t0 state write 34.0
+    ev    14.3 t0 makeNSView
+    ev    14.3 t0 state write 34.0
+    ev    14.7 t0 makeNSView
+    ev    14.8 t0 state write 34.0
+    ev    15.1 t0 makeNSView
+    ev    15.2 t0 state write 34.0
+    ev    15.6 t0 makeNSView
+    ev    15.6 t0 state write 34.0
+    ev    16.0 t0 makeNSView
+    ev    16.0 t0 state write 34.0
+    ev    16.4 t0 makeNSView
+    ev    16.4 t0 state write 34.0
+    ev    16.7 t0 makeNSView
+    ev    16.8 t0 state write 34.0
+    ev    17.1 t0 makeNSView
+    ev    17.2 t0 state write 34.0
+    ev    17.5 t0 makeNSView
+    ev    17.6 t0 state write 34.0
+    ev … 60 more
+--- B6 ROAD D a VStack of 20 (width 400): stateWrites=0 measures=253 sizeThatFits=253
+    t0: panes=20 heights{100,122,144,166,188,232,254,78} layoutPasses=20
+    t1: panes=20 heights{100,122,144,166,188,232,254,78} layoutPasses=60
+    t2: panes=20 heights{100,122,144,166,188,232,254,78} layoutPasses=60
+    t3: panes=20 heights{100,122,144,166,188,232,254,78} layoutPasses=60
+    t4: panes=20 heights{100,122,144,166,188,232,254,78} layoutPasses=60
+    t5: panes=20 heights{100,122,144,166,188,232,254,78} layoutPasses=60
+    ev     4.6 t0 makeNSView (D)
+    ev     5.4 t0 makeNSView (D)
+    ev     5.8 t0 makeNSView (D)
+    ev     6.1 t0 makeNSView (D)
+    ev     6.3 t0 makeNSView (D)
+    ev     6.6 t0 makeNSView (D)
+    ev     6.9 t0 makeNSView (D)
+    ev     7.2 t0 makeNSView (D)
+    ev     7.4 t0 makeNSView (D)
+    ev     7.6 t0 makeNSView (D)
+    ev     7.9 t0 makeNSView (D)
+    ev     8.1 t0 makeNSView (D)
+    ev     8.4 t0 makeNSView (D)
+    ev     8.6 t0 makeNSView (D)
+    ev     8.9 t0 makeNSView (D)
+    ev     9.1 t0 makeNSView (D)
+    ev     9.3 t0 makeNSView (D)
+    ev     9.6 t0 makeNSView (D)
+    ev     9.8 t0 makeNSView (D)
+    ev    10.1 t0 makeNSView (D)
+    ev    10.6 t0 sizeThatFits w=400 -> 78.0
+    ev    10.6 t0 sizeThatFits w=400 -> 78.0
+    ev    10.7 t0 sizeThatFits w=400 -> 100.0
+    ev    10.7 t0 sizeThatFits w=400 -> 100.0
+    ev    10.8 t0 sizeThatFits w=400 -> 122.0
+    ev    10.8 t0 sizeThatFits w=400 -> 122.0
+    ev    10.9 t0 sizeThatFits w=400 -> 166.0
+    ev    10.9 t0 sizeThatFits w=400 -> 166.0
+    ev    11.0 t0 sizeThatFits w=400 -> 188.0
+    ev    11.0 t0 sizeThatFits w=400 -> 188.0
+    ev    11.1 t0 sizeThatFits w=400 -> 232.0
+    ev    11.2 t0 sizeThatFits w=400 -> 232.0
+    ev    11.3 t0 sizeThatFits w=400 -> 254.0
+    ev    11.3 t0 sizeThatFits w=400 -> 254.0
+    ev    11.4 t0 sizeThatFits w=400 -> 78.0
+    ev    11.4 t0 sizeThatFits w=400 -> 78.0
+    ev    11.4 t0 sizeThatFits w=400 -> 100.0
+    ev    11.4 t0 sizeThatFits w=400 -> 100.0
+    ev    11.5 t0 sizeThatFits w=400 -> 122.0
+    ev    11.5 t0 sizeThatFits w=400 -> 122.0
+    ev … 233 more
+--- B7 TODAY a LazyVStack of 60 in a 700-pt ScrollView (width 400): stateWrites=69 measures=69 sizeThatFits=0
+    t0: panes=22 heights{100,122,144,166,188,232,254,78} layoutPasses=44
+    t1: panes=22 heights{100,122,144,166,188,232,254,78} layoutPasses=50
+    t2: panes=22 heights{100,122,144,166,188,232,254,78} layoutPasses=50
+    t3: panes=22 heights{100,122,144,166,188,232,254,78} layoutPasses=50
+    t4: panes=22 heights{100,122,144,166,188,232,254,78} layoutPasses=50
+    t5: panes=22 heights{100,122,144,166,188,232,254,78} layoutPasses=50
+    ev    12.0 mount makeNSView
+    ev    12.7 mount state write 34.0
+    ev    13.9 mount makeNSView
+    ev    14.1 mount state write 34.0
+    ev    15.0 mount makeNSView
+    ev    15.1 mount state write 34.0
+    ev    15.6 mount makeNSView
+    ev    15.7 mount state write 34.0
+    ev    16.1 mount makeNSView
+    ev    16.2 mount state write 34.0
+    ev    16.6 mount makeNSView
+    ev    16.7 mount state write 34.0
+    ev    17.1 mount makeNSView
+    ev    17.2 mount state write 34.0
+    ev    17.5 mount makeNSView
+    ev    17.6 mount state write 34.0
+    ev    17.9 mount makeNSView
+    ev    18.0 mount state write 34.0
+    ev    18.3 mount makeNSView
+    ev    18.4 mount state write 34.0
+    ev    18.7 mount makeNSView
+    ev    18.8 mount state write 34.0
+    ev    19.2 mount makeNSView
+    ev    19.2 mount state write 34.0
+    ev    19.6 mount makeNSView
+    ev    19.7 mount state write 34.0
+    ev    20.1 mount makeNSView
+    ev    20.1 mount state write 34.0
+    ev    20.5 mount makeNSView
+    ev    20.5 mount state write 34.0
+    ev    20.9 mount makeNSView
+    ev    20.9 mount state write 34.0
+    ev    21.3 mount makeNSView
+    ev    21.4 mount state write 34.0
+    ev    21.7 mount makeNSView
+    ev    21.8 mount state write 34.0
+    ev    22.1 mount makeNSView
+    ev    22.2 mount state write 34.0
+    ev    22.5 mount makeNSView
+    ev    22.6 mount state write 34.0
+    ev … 75 more
+--- B8 ROAD D a LazyVStack of 60 in a 700-pt ScrollView (width 400): stateWrites=0 measures=12 sizeThatFits=12
+    t0: panes=6 heights{100,122,166,188,232,78} layoutPasses=6
+    t1: panes=6 heights{100,122,166,188,232,78} layoutPasses=12
+    t2: panes=6 heights{100,122,166,188,232,78} layoutPasses=12
+    t3: panes=6 heights{100,122,166,188,232,78} layoutPasses=12
+    t4: panes=6 heights{100,122,166,188,232,78} layoutPasses=12
+    t5: panes=6 heights{100,122,166,188,232,78} layoutPasses=12
+    ev     8.2 mount makeNSView (D)
+    ev     9.8 mount sizeThatFits w=400 -> 78.0
+    ev    10.0 mount makeNSView (D)
+    ev    11.1 mount sizeThatFits w=400 -> 100.0
+    ev    11.6 mount makeNSView (D)
+    ev    12.9 mount sizeThatFits w=400 -> 122.0
+    ev    13.1 mount makeNSView (D)
+    ev    14.3 mount sizeThatFits w=400 -> 166.0
+    ev    14.5 mount makeNSView (D)
+    ev    15.5 mount sizeThatFits w=400 -> 188.0
+    ev    15.7 mount makeNSView (D)
+    ev    16.7 mount sizeThatFits w=400 -> 232.0
+    ev    19.5 t0 sizeThatFits w=400 -> 78.0
+    ev    19.6 t0 sizeThatFits w=400 -> 100.0
+    ev    19.7 t0 sizeThatFits w=400 -> 122.0
+    ev    19.7 t0 sizeThatFits w=400 -> 166.0
+    ev    19.8 t0 sizeThatFits w=400 -> 188.0
+    ev    19.9 t0 sizeThatFits w=400 -> 232.0

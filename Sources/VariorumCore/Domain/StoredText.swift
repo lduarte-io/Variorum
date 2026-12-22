@@ -1,20 +1,17 @@
 import Foundation
 
-/// **U+0000 NEVER REACHES THE STORE** (VX-357 — her ruling 2026-10-15, the
-/// shape she approved; the run record `notes/plans/fixes/vx-348-prelaunch-sweep.md`,
-/// U1 UNIT RECORD).
+/// **U+0000 NEVER REACHES THE STORE** (VX-357; the record is
+/// `notes/plans/fixes/vx-348-prelaunch-sweep.md`).
 ///
 /// The mechanism this rule answers: GRDB binds TEXT with length -1
-/// (`sqlite3_bind_text(…, -1, …)` — `GRDB/Core/Support/StandardLibrary/StandardLibrary.swift:625`),
-/// so SQLite reads a bound value only up to its first NUL. A take written as
-/// "before\0after" landed as "before": everything after the null character was
-/// silently LOST, on every road text reaches the store — a paste, an import, a
-/// comment, a title, a label, a name, the MCP door. Her words: *"stripping it
-/// silently seems the easiest to handle (or stripping it and saying that it was
-/// stripped when it happens as a mix of option 1 & 2 I suppose)"*. Not chosen:
-/// refusing (it rejects a whole paste over an invisible character) and storing
-/// faithfully (a change to how text is bound to SQLite, for a character with no
-/// use in writing).
+/// (`sqlite3_bind_text(…, -1, …)`, in GRDB's `StandardLibrary.swift`), so
+/// SQLite reads a bound value only up to its first NUL. A take written as
+/// "before\0after" would land as "before": everything after the null
+/// character silently LOST, on every road text reaches the store — a paste,
+/// an import, a comment, a title, a label, a name, the MCP door. So the
+/// character is stripped. Refusing would reject a whole paste over an
+/// invisible character; storing it faithfully would change how text is bound
+/// to SQLite, for a character with no use in writing.
 ///
 /// **The rule, whole: every U+0000 is removed, and nothing else changes.** No
 /// trimming, no normalization, no other control character touched — the store
@@ -70,13 +67,20 @@ public enum StoredText {
         text.map(nullCount) ?? 0
     }
 
-    /// **The same words in another SPELLING** (VX-358 — RUN VX-548 batch 2a,
-    /// PROVISIONAL MB-5): `text` equals `stored` under Swift's `String`
-    /// equality — CANONICAL equivalence, the rule every text no-op guard here
-    /// uses (an NFC "é" equals its NFD "e" + U+0301) — while their UTF-8
-    /// bytes differ. The store keeps exactly what was written (no
+    /// **Blank as stored**: nothing but spaces and line breaks once every
+    /// U+0000 is removed — the one rule for "this text holds no words"
+    /// (VX-1194). Pure; ∝ the text.
+    public static func isBlank(_ text: String) -> Bool {
+        stripped(text).trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+    }
+
+    /// **The same words in another SPELLING** (QUESTIONS #243, MB-5): `text`
+    /// equals `stored` under Swift's `String` equality — CANONICAL
+    /// equivalence, the rule every text no-op guard here uses (an NFC "é"
+    /// equals its NFD "e" + U+0301) — while their UTF-8 bytes differ. The
+    /// store keeps exactly what was written (no
     /// normalization — `stripped` touches only U+0000), so such a write is a
-    /// no-op that the stored bytes, and the wire's digest of them (VX-254),
+    /// no-op that the stored bytes, and the wire's digest of them,
     /// do not match; the MCP door says so (`stored_text_normalization_differs`).
     /// False for byte-identical texts and for texts that differ in meaning.
     /// Pure; cost ∝ the texts (only reached on a no-op, whose text is ∝ the

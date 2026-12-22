@@ -1,0 +1,26 @@
+#!/bin/zsh
+# usage: u3-build.zsh — build-for-testing this worktree as it stands (the probe in the ignored scratchpad)
+# into ~/dev/variorum-vx-1170/App/Variorum/DerivedData/vx1170-u3
+T=$HOME/dev/variorum-vx-1170
+D=$T/App/Variorum/DerivedData/vx1170-u3
+mkdir -p $D
+{
+  print "START $(date '+%F %T') head=$(git -C $T rev-parse --short HEAD)"
+  uptime
+  print "porcelain: [$(git -C $T status --porcelain | tr '\n' ';')]"
+  print "probe: $(ls $T/App/Variorum/VariorumTests/scratchpad/ 2>/dev/null | tr '\n' ' ') sha256 $(shasum -a 256 $T/App/Variorum/VariorumTests/scratchpad/ZZVX788FirstMeasureProbeTests.swift | cut -c1-12)"
+  print "other builds: $(pgrep -fl 'xcodebuild' | cut -c1-140 | tr '\n' ';')"
+} > $D/build.meta 2>&1
+cd $T/App/Variorum
+/usr/bin/xcodebuild build-for-testing -scheme Variorum -destination 'platform=macOS' -configuration Debug \
+  -derivedDataPath $D -disableAutomaticPackageResolution > $D/build.log 2>&1
+rc=$?
+{
+  print "xcodebuild exit: $rc"
+  print "probe in VariorumTests: $(LC_ALL=C grep -a -c 'VX788MARK' $D/Build/Products/Debug/Variorum.app/Contents/PlugIns/VariorumTests.xctest/Contents/MacOS/VariorumTests 2>/dev/null)"
+  print "reask in Variorum: $(LC_ALL=C grep -a -c askAgainIfTheRequestDidNotLand $D/Build/Products/Debug/Variorum.app/Contents/MacOS/Variorum.debug.dylib 2>/dev/null)"
+  print "porcelain after: [$(git -C $T status --porcelain | tr '\n' ';')]"
+  print "END $(date '+%F %T')"; uptime
+  du -sh $D | cut -f1
+} >> $D/build.meta 2>&1
+print $rc > $D/build.done

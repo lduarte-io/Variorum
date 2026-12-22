@@ -3,17 +3,14 @@ import GRDB
 import Testing
 @testable import VariorumCore
 
-// Phase 13e, batch 3 — take↔block structure (E5: her A20, *"shortcut for
-// moving a take into being a new block beneath the current block"*; E6: her
-// A21, *"keyboard shortcut for copying all takes together to clipboard, or
-// turning all takes into their own blocks"* — the A45 repair tool).
-//
-// This file holds the CORE half. The clipboard suite pins `Queries.blockTakes`
-// — the projection E6's clipboard door copies — against the ratified export
-// shape it must never diverge from: ONE rule for "which takes count", so the
-// door's confirmation and the copied text can never disagree.
+// Take↔block structure, the CORE half: one take becomes the block below it;
+// every other take becomes a block of its own; every take of a block copies
+// to the clipboard. The clipboard suite pins `Queries.blockTakes` — the
+// projection the clipboard door copies — against the export shape it must
+// never diverge from: ONE rule for "which takes count", so the door's
+// confirmation and the copied text can never disagree.
 
-// MARK: - E5 / E6b: the take↔block operations (architect ruling AR-1)
+// MARK: - The take↔block operations (architect ruling AR-1)
 
 /// A post with one three-take block: V1 (default + chosen, "One."), V2
 /// branched ("Two."), V3 blank at the fan's end ("Three.").
@@ -104,7 +101,7 @@ struct TakeToBlockBelowTests {
             let world = try FanWorld(ops)
             // V1 is chosen AND default: moving it archives it, and the
             // read-time fallback plus the default reassignment take over —
-            // exactly `archiveVariant`'s ratified behaviour.
+            // exactly `archiveVariant`'s behaviour.
             let result = try ops.takeToBlockBelow(
                 world.a.block.id, variantID: world.a.variant.id)
 
@@ -199,6 +196,23 @@ struct TakeToBlockBelowTests {
                 try ops.takeToBlockBelow(lone.block.id, variantID: blank.id)
             }
             #expect(try blockOrder(db, post.id) == [lone.block.id, other.block.id])
+        }
+    }
+
+    /// A take holding only spaces or line breaks is blank, and refuses exactly
+    /// as an empty take does — nothing written.
+    @Test(arguments: ["   ", "\n", " \n\n\t "])
+    func aTakeOfOnlySpacesOrLineBreaksRefusesAsAnEmptyOneDoes(blank: String) throws {
+        try withOperations { ops, db in
+            let world = try FanWorld(ops)
+            try ops.autosave(world.v3.id, text: blank, charDelta: 0)
+            let blocksBefore = try db.fetchInt("SELECT COUNT(*) FROM block")
+            #expect(throws: OperationError.emptyTakeCannotBecomeABlock(variantID: world.v3.id)) {
+                try ops.takeToBlockBelow(world.a.block.id, variantID: world.v3.id)
+            }
+            #expect(try blockOrder(db, world.post.id) == [world.a.block.id])
+            #expect(try db.fetchInt("SELECT COUNT(*) FROM block") == blocksBefore)
+            #expect(try status(db, world.v3.id) == "active")
         }
     }
 
@@ -324,6 +338,37 @@ struct TakesToBlocksTests {
         }
     }
 
+    /// A take of only spaces or line breaks is skipped and counted with the
+    /// empty ones; it stays active in the fan.
+    @Test func takesOfOnlySpacesOrLineBreaksAreSkippedAndCountedWithTheEmptyOnes() throws {
+        try withOperations { ops, db in
+            let world = try FanWorld(ops)
+            try ops.autosave(world.v3.id, text: " \n\n ", charDelta: 0)
+            _ = try ops.newBlankVariant(world.a.block.id)
+            let result = try ops.takesToBlocks(world.a.block.id)
+            #expect(result.converted.map(\.sourceVariantID) == [world.v2.id])
+            #expect(result.skippedBlankTakes == 2)
+            #expect(try status(db, world.v3.id) == "active")
+            #expect(try renderedTexts(db, world.post.id) == ["One.", "Two."])
+        }
+    }
+
+    /// …and a fan whose other takes hold only whitespace has nothing to turn
+    /// into blocks: `noConvertibleTakes`, nothing minted.
+    @Test func aFanWhoseOtherTakesHoldOnlyWhitespaceRefuses() throws {
+        try withOperations { ops, db in
+            let post = try ops.createPost()
+            let lone = try ops.seedBlock(in: post.id, text: "Just me.")
+            let spaces = try ops.newBlankVariant(lone.block.id)
+            try ops.autosave(spaces.id, text: "  \n ", charDelta: 0)
+            #expect(throws: OperationError.noConvertibleTakes(blockID: lone.block.id)) {
+                try ops.takesToBlocks(lone.block.id)
+            }
+            #expect(try blockOrder(db, post.id) == [lone.block.id])
+            #expect(try status(db, spaces.id) == "active")
+        }
+    }
+
     @Test func aSealedNoteRefusesTheWholeConversion() throws {
         try withOperations { ops, db in
             let world = try FanWorld(ops)
@@ -390,7 +435,7 @@ struct BlockTakesProjectionTests {
             let exported = try db.read { try Queries.exportBlock($0, blockID: block.block.id) }
             #expect(markdown == exported)
             #expect(count == 2)
-            // The ratified fan shape: the shown take, then the labeled
+            // The export's fan shape: the shown take, then the labeled
             // alternates section (`take: "<label>"`).
             #expect(markdown.contains("--- Alternates for this block ---"))
             #expect(markdown.contains("take: \"bolder\""))
@@ -411,7 +456,7 @@ struct BlockTakesProjectionTests {
 
             let copy = try db.read { try Queries.blockTakes($0, blockID: block.block.id) }
             // Shown + the one live active non-blank alternate: the export's
-            // ratified rule, stated as a number.
+            // rule, stated as a number.
             #expect(copy.takeCount == 2)
             #expect(copy.markdown.contains("Still in the fan."))
             #expect(copy.markdown.contains("Was a contender.") == false)

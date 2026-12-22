@@ -54,6 +54,15 @@ struct TakesBoardView: View {
     /// Reduce Motion: the arrival flash's discreet, unanimated variant, and
     /// the rail's engagement moving the column at once instead of gliding.
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    /// Whether this board had laid the note out in an EARLIER update: false
+    /// through the update that brings the note's first projection, true from
+    /// the one after it. The rail's engagement in that first update is the
+    /// board learning the note, so the column is drawn at its place there
+    /// (`TakesRailGlide.animation(reduceMotion:firstShowing:)`). A plain
+    /// reference, deliberately unobserved: setting it renders nothing — the
+    /// board's updates stay exactly the ones the note's own changes cause —
+    /// and the engagement can only change in an update, which reads it fresh.
+    @State private var noteShown = FirstShowingLatch()
 
     private var tokens: VoiceTokens {
         themeStore?.tokens(for: scheme) ?? .fallback(for: scheme)
@@ -66,6 +75,14 @@ struct TakesBoardView: View {
 
     private var themeSettings: Queries.ThemeSettings {
         themeStore?.settings ?? Queries.ThemeSettings()
+    }
+
+    /// The fan style the header speaks and its controls follow
+    /// (`TakesViewModel.shownFanStyle`).
+    private var headerFanStyle: FanStyle {
+        TakesViewModel.shownFanStyle(
+            loaded: model.loaded, projected: model.projection.fanStyle,
+            stored: themeSettings.fanStyle)
     }
 
     /// The Takes tab shows the POST — one fixed main column (columns live
@@ -242,6 +259,9 @@ struct TakesBoardView: View {
             TakesBottomBar(model: model)
         }
         .background(tokens.surface)
+        // The find's key hold learns the board's window (and ends when the
+        // board leaves it); it listens to nothing until ⌘F arms it.
+        .background(TakesFindKeyHold.WindowReader(hold: model.find.keyHold))
         // 13e batch 7 — THE ROUTED RIDER (batch 5's E12 sweep found this
         // board carrying the SAME coordinate-space defect the canvas had).
         // The board names a space so a drag measured in it is measured
@@ -288,6 +308,12 @@ struct TakesBoardView: View {
         // (the fans query stays active-only), refreshed at projection
         // cadence — the WriteTakesPanel precedent.
         .task { await model.refreshArchived() }
+        // The note's first projection has been laid out once this runs (an
+        // action runs after the update that changed its value); a model handed
+        // in already loaded counts from its first appearance.
+        .onChange(of: model.loaded, initial: true) { _, loaded in
+            if loaded { noteShown.before = true }
+        }
         .onChange(of: model.projection) { _, _ in
             Task { await model.refreshArchived() }
             // 18l-c U7: a settle / arrival while the bar is open recounts
@@ -582,15 +608,16 @@ struct TakesBoardView: View {
     /// `show ▾` door's own (VX-170, W-1).
     @ViewBuilder
     private var headerControls: some View {
-            VoicedMenu(tokens: tokens, label: "style: \(styleName)") {
+            VoicedMenu(tokens: tokens, label: "style: \(Self.styleName(headerFanStyle))") {
                 styleOption("Stack", .stack)
                 styleOption("Carousel", .carousel)
                 styleOption("Margin grid", .marginGrid)
                 styleOption("Slot split", .slotSplit)
             }
             .help("How a block's takes fan open")
+            .recordHeaderFanStyle(postID, headerFanStyle)
 
-            if model.projection.fanStyle == .carousel || model.projection.fanStyle == .slotSplit {
+            if headerFanStyle == .carousel || headerFanStyle == .slotSplit {
                 VoicedMenu(tokens: tokens, label: "× \(beneathCount) beside") {
                     ForEach(1...4, id: \.self) { n in
                         Button("× \(n)") { beneathCount = n }
@@ -598,7 +625,7 @@ struct TakesBoardView: View {
                 }
                 .help("How many takes show side by side (your screen width, your call)")
             }
-            if model.projection.fanStyle == .marginGrid {
+            if headerFanStyle == .marginGrid {
                 // R74 — the grid density option: "you should be able to
                 // choose what grid you want, up to like 3 high and 2 wide".
                 VoicedMenu(tokens: tokens, label: "\(gridRows) high") {
@@ -619,7 +646,7 @@ struct TakesBoardView: View {
                 .help("How many card columns the margin shows before scrolling — "
                     + "auto shows two once a block has more than two takes")
             }
-            if model.projection.fanStyle != .slotSplit {
+            if headerFanStyle != .slotSplit {
                 VoicedChip(
                     tokens: tokens,
                     text: markChangingBlock ? "wash: on" : "wash: off",
@@ -758,7 +785,10 @@ struct TakesBoardView: View {
                 boardWidth: proxy.size.width, measure: articleMeasure)
             ScrollViewReader { column in
             ScrollView {
-                if model.projection.slots.isEmpty {
+                // Only once the projection has SAID the note holds no block:
+                // before it the board has read nothing, and draws the bare
+                // page (P-1170-1).
+                if model.loaded, model.projection.slots.isEmpty {
                     // Batch 6: an empty post must never be a dead end.
                     // 17o batch c (row 15, her punchlist 10): and the first
                     // block can be MADE here — one shared face with Lenses,
@@ -1005,8 +1035,9 @@ struct TakesBoardView: View {
     /// 3F, D2/AD-6): only while some fan is actually open — the at-rest
     /// page must never shift for an empty reserve. Follow-the-scroll keeps
     /// the measure stable whenever the post has any fan at all (blooms
-    /// come and go with scrolling; the prose must not wobble). Its change,
-    /// and nothing else, glides the column (`articleColumn`).
+    /// come and go with scrolling; the prose must not wobble). Its change on
+    /// a note the board already shows, and nothing else, glides the column
+    /// (`articleColumn`).
     private var railEngaged: Bool {
         guard model.projection.fanStyle == .marginGrid else { return false }
         // VX-170: under the `show ▾` filter the rail is engaged exactly while
@@ -1028,11 +1059,14 @@ struct TakesBoardView: View {
     /// **The measure's one layout road** for both readers that draw it — the
     /// header's control line and the article, whose rows carry the comment
     /// faces — so when the rail engages or lets go they glide together, and
-    /// under Reduce Motion they move at once (`TakesRailGlide`, R-982-8).
+    /// on the note's first showing or under Reduce Motion they move at once
+    /// (`TakesRailGlide`, R-982-8).
     private func articleColumn(part: String) -> TakesRailGlideColumn {
         TakesRailGlideColumn(
             measure: articleMeasure, engaged: railEngaged,
-            animation: TakesRailGlide.animation(reduceMotion: reduceMotion), part: part)
+            animation: TakesRailGlide.animation(
+                reduceMotion: reduceMotion, firstShowing: !noteShown.before),
+            part: part)
     }
 
     /// The article cell's own breathing room around its pane (the washed
@@ -1093,7 +1127,7 @@ struct TakesBoardView: View {
         let rowLeading = commentRoom
         let inset = Self.articleTextTopInset
         var top = inset
-        if let emoji = frame?.emoji, !emoji.isEmpty {
+        if BlockDecor.hasLeadingGlyph(frame) {
             // The frame's emoji, in the row content's coordinates: the frame's
             // top-leading corner sits `pad` up (its vertical pad) and `pad`
             // left (its bleed) of the content.
@@ -1903,8 +1937,10 @@ struct TakesBoardView: View {
 
     // MARK: - Small helpers
 
-    private var styleName: String {
-        switch model.projection.fanStyle {
+    private var styleName: String { Self.styleName(model.projection.fanStyle) }
+
+    private static func styleName(_ style: FanStyle) -> String {
+        switch style {
         case .stack: return "stack"
         case .carousel: return "carousel"
         case .marginGrid: return "margin grid"

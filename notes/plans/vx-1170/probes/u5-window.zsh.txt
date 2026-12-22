@@ -1,0 +1,27 @@
+#!/bin/zsh
+# usage: u5-window.zsh — unit 5's one window, every leg through u5-leg.zsh, one at a time, in the plan's order.
+# Never edit this file while a shell runs it (unit 4's slip): write a new file instead.
+T=$HOME/dev/variorum-vx-1170
+L=$T/notes/plans/vx-1170/probes/u5-leg.zsh.txt
+D=$T/App/Variorum/DerivedData
+FIX=$D/vx1170-u5-fix; REV=$D/vx1170-u5-rev
+W=$D/vx1170-u5-window; mkdir -p $W
+P=$W/PROGRESS
+leg() { print "START $1 $(date '+%T')" >> $P; zsh $L "$@"; print "END $1 $(date '+%T') done=$(cat $W/$1.done) $(grep -a 'run line:' $W/$1.meta | cut -c1-160)" >> $P; }
+A=(TakesPreProjectionFaceTests TakesEmptyStateTests)
+B=(TakesScrollBloomCollapseTests TakesStalePagesRuleTests TakesPagerAfterCloseTests TakesCollapsedFanRoadsTests TakesOpenFanRuleTests)
+C=(TakesSeededEntryLandingTests)
+S35=(TakeCardDoorTests TakeChoiceBadgeTests TakeDoorFlushFirstTests TakeLabelLineTests TakePaneDurabilityTests TakePaneMeasureTests TakeToBlockDoorTests CopyAllTakesDoorTests TakesArticleRenderTests TakesArticleScrollTests TakesArticleWatchTests TakesBarTakeCountTests TakesPanelBlockLabelTests TakeMovedReceiptWordingTests TakesProseFaceTests TakesBoardSoakTests TakesBoardTests QuitFinalizeSurfacesTests TakesBufferConvergenceTests TakesPresentationTests LensesReorderTests TakesCalloutOneLawTests TakesCardHeightTests TakesChooseRingTests TakesDivideTests TakesEmptyBlockFaceTests TakesEmptyStateTests TakesEntryBandTests TakesExpansionMemoryTests TakesExpansionRemountTests TakesSeededEntryLandingTests TakesLateRemeasureReaimTests TakesSlotSplitExpandAllTests TakesExpansionCostTests TakesFindBoardTests)
+EXTRA=(ArticleLandingProjectionArmTests LandingAimTests ComfortBandAndFlashTests TakesLandingTests TakesPreProjectionFaceTests TakesScrollBloomCollapseTests TakesStalePagesRuleTests TakesPagerAfterCloseTests TakesCollapsedFanRoadsTests TakesOpenFanRuleTests TakesCollapsedFanWashTests TakesCommentFeedLivenessTests TakesRailGlideFirstShowingTests TakesRailGlideTests)
+print "WINDOW START $(date '+%F %T') counts: A=${#A} B=${#B} C=${#C} SLICE=$(( ${#S35} + ${#EXTRA} ))" >> $P
+leg A792F $FIX 6 normal - $A
+leg A792R $REV 6 normal - $A
+leg B786F $FIX 16 normal - $B
+leg B786R $REV 16 normal - $B
+leg C784F1 $FIX 3 normal - $C
+leg C784F2 $FIX 3 normal - $C
+leg C784F3 $FIX 3 normal - $C
+leg C784R $REV 3 normal - $C
+leg D1349 $FIX 1 normal TEST_RUNNER_VX1170U5_PROBE=1 ZZVX1170U5S7Probe
+leg SLICE $FIX 300 normal - $S35 $EXTRA
+print "WINDOW END $(date '+%F %T')" >> $P

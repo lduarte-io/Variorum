@@ -1,0 +1,28 @@
+#!/bin/zsh
+# The two revert products (throwaway). Usage: build-rev.zsh <reask|lru> — a named working-tree edit in the gate
+# worktree, a FRESH DerivedData folder, the edit restored the moment the build ends and `git diff` checked empty.
+which=$1
+G=~/dev/variorum-vx-1170-gate
+cd $G || exit 99
+[[ -z "$(git status --porcelain)" ]] || { echo "REFUSED: the gate tree is not clean before the edit"; git status --porcelain; exit 96; }
+case $which in
+  reask) f=App/Variorum/Variorum/Features/Takes/TakesFindBar.swift; out=vx1170-gate-reask-rev
+         echo "EDIT: git apply -C0 notes/plans/vx-1170/probes/u2-revert.diff.txt (the kept knob diff)"
+         git apply -C0 notes/plans/vx-1170/probes/u2-revert.diff.txt || { echo "APPLY FAILED"; exit 95; } ;;
+  lru)   f=App/Variorum/Variorum/Surface/PaneSurface.swift; out=vx1170-gate-lru-rev
+         echo "EDIT: PaneHeightMemory.remember's refresh line (comment-pass.md's named revert)"
+         n=$(grep -c '^        entries\[identity\] = (entry, writes)$' $f)
+         [[ $n == 1 ]] || { echo "the line is not there exactly once ($n)"; exit 95; }
+         perl -0pi -e 's/^        entries\[identity\] = \(entry, writes\)$/        entries[identity] = (entry, entries[identity]?.write ?? writes)/m' $f ;;
+  *) echo "unknown $which"; exit 98 ;;
+esac
+echo "THE EDIT, as built:"; git diff --stat; git diff
+[[ -d App/Variorum/DerivedData/$out ]] && { echo "REFUSED: $out exists (a fresh folder is required)"; git restore --staged --worktree $f; exit 94; }
+echo "BUILD START $(date '+%F %T') | uptime: $(uptime)"
+( cd App/Variorum && xcodebuild build-for-testing -scheme Variorum -destination 'platform=macOS' -configuration Debug \
+    -derivedDataPath DerivedData/$out -disableAutomaticPackageResolution )
+rc=$?
+echo "BUILD-EXIT rc=$rc $(date '+%F %T') | uptime: $(uptime)"
+git restore --staged --worktree $f
+echo "RESTORED $f; git diff after: [$(git diff | wc -l | tr -d ' ') lines]; porcelain: [$(git status --porcelain | tr '\n' ' ')]"
+echo "REV-DONE $which rc=$rc"

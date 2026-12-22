@@ -1,0 +1,26 @@
+#!/bin/zsh
+# usage: bldf.zsh <name>   — build-for-testing THIS worktree's working tree into DerivedData/<name> (fresh).
+name=$1
+T=$HOME/dev/variorum-vx-1170
+D=$T/App/Variorum/DerivedData/$name
+mkdir -p $D
+{
+  print "START $(date '+%F %T') name=$name head=$(git -C $T rev-parse --short HEAD)"
+  uptime
+  print "diff at start: [$(git -C $T diff --stat | tr '\n' ';')]"
+  print "porcelain at start: [$(git -C $T status --porcelain | tr '\n' ';')]"
+  print "other builds: $(pgrep -fl 'xcodebuild' | cut -c1-140 | tr '\n' ';')"
+} > $D/build.meta 2>&1
+cd $T/App/Variorum
+/usr/bin/xcodebuild build-for-testing -scheme Variorum -destination 'platform=macOS' -configuration Debug \
+  -derivedDataPath $D -disableAutomaticPackageResolution > $D/build.log 2>&1
+rc=$?
+{
+  print "xcodebuild exit: $rc"
+  print "diff at end: [$(git -C $T diff --stat | tr '\n' ';')]"
+  print "porcelain at end: [$(git -C $T status --porcelain | tr '\n' ';')]"
+  print "END $(date '+%F %T')"
+  uptime
+  du -sh $D | cut -f1
+} >> $D/build.meta 2>&1
+print $rc > $D/build.done

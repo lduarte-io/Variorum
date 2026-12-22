@@ -1,0 +1,176 @@
+// A headless probe for the F-W-3 fix's one READING link: does a SwiftUI
+// `.commands` Button's action run INSIDE the key event's own dispatch, before
+// the events queued behind the key are dequeued? No window scene, the
+// activation policy `.prohibited` (never shown, never active), and every event
+// posted only to this process's own queue (`NSApp.postEvent`).
+import AppKit
+import SwiftUI
+
+@MainActor enum Log {
+    static var lines: [String] = []
+    static func add(_ line: String) { lines.append(line) }
+}
+
+@MainActor func describe(_ e: NSEvent?) -> String {
+    guard let e else { return "nil" }
+    switch e.type {
+    case .keyDown, .keyUp:
+        let mods = e.modifierFlags.contains(.command) ? "⌘" : ""
+        return "\(e.type == .keyDown ? "down" : "up")(\(mods)\(e.charactersIgnoringModifiers ?? "?"))#\(e.timestamp)"
+    default: return "type\(e.type.rawValue)"
+    }
+}
+
+@main
+struct ProbeApp: App {
+    @NSApplicationDelegateAdaptor(ProbeDelegate.self) var delegate
+    var body: some Scene {
+        Settings { Text("probe") }
+            .commands {
+                CommandGroup(after: .textEditing) {
+                    Menu("Find") {
+                        Button("Find in Note…") { ProbeDelegate.shared?.action() }
+                            .keyboardShortcut("f", modifiers: .command)
+                    }
+                }
+            }
+    }
+}
+
+@MainActor
+final class ProbeDelegate: NSObject, NSApplicationDelegate {
+    static weak var shared: ProbeDelegate?
+    var holdMonitor: Any?
+    var dequeueMonitor: Any?
+    var road = ""
+    var sending: String?
+    var cmdF: NSEvent?
+
+    override init() {
+        super.init()
+        ProbeDelegate.shared = self
+    }
+
+    func applicationWillFinishLaunching(_ notification: Notification) {
+        NSApp.setActivationPolicy(.prohibited)
+    }
+
+    func applicationDidFinishLaunching(_ notification: Notification) {
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { self.start() }
+    }
+
+    func action() {
+        let current = NSApp.currentEvent
+        let frames = Thread.callStackSymbols.filter {
+            $0.contains("sendEvent") || $0.contains("performKeyEquivalent")
+                || $0.contains("nextEvent") || $0.contains("_DPSNextEvent")
+                || $0.contains("handleKeyEquivalent") || $0.contains("performActionForItem")
+        }.map { line -> String in
+            let parts = line.split(separator: " ", omittingEmptySubsequences: true)
+            return parts.dropFirst(3).prefix(3).joined(separator: " ")
+        }
+        Log.add("ACTION road=\(road) currentEvent=\(describe(current)) isThisRoadsCmdF=\(current === cmdF) insideSendOf=\(sending ?? "none") frames=\(frames)")
+        // The stand-in hold: armed synchronously by the action.
+        if holdMonitor == nil {
+            holdMonitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { event in
+                MainActor.assumeIsolated { Log.add("  HOLD keeps \(describe(event))") }
+                return nil
+            }
+        }
+    }
+
+    func keys(_ word: String, base: TimeInterval) -> [NSEvent] {
+        let codes: [Character: UInt16] = ["v": 9, "i": 34, "l": 37]
+        var out: [NSEvent] = []
+        for (i, c) in word.enumerated() {
+            for type in [NSEvent.EventType.keyDown, .keyUp] {
+                out.append(NSEvent.keyEvent(
+                    with: type, location: .zero, modifierFlags: [], timestamp: base + Double(i) * 0.01 + (type == .keyUp ? 0.005 : 0),
+                    windowNumber: 0, context: nil, characters: String(c),
+                    charactersIgnoringModifiers: String(c), isARepeat: false, keyCode: codes[c] ?? 0)!)
+            }
+        }
+        return out
+    }
+
+    func commandF(_ base: TimeInterval) -> NSEvent {
+        NSEvent.keyEvent(
+            with: .keyDown, location: .zero, modifierFlags: .command, timestamp: base,
+            windowNumber: 0, context: nil, characters: "f", charactersIgnoringModifiers: "f",
+            isARepeat: false, keyCode: 3)!
+    }
+
+    func disarm() {
+        if let holdMonitor { NSEvent.removeMonitor(holdMonitor) }
+        holdMonitor = nil
+    }
+
+    func start() {
+        let item = NSApp.mainMenu?.items.flatMap { top in
+            (top.submenu?.items ?? []).flatMap { [$0] + ($0.submenu?.items ?? []) }
+        }.first { $0.title.hasPrefix("Find in Note") }
+        Log.add("MENU found=\(item != nil) key=\(item?.keyEquivalent ?? "-") mods=\(item?.keyEquivalentModifierMask.rawValue ?? 0) enabled=\(item?.isEnabled ?? false) active=\(NSApp.isActive) policy=\(NSApp.activationPolicy().rawValue)")
+        dequeueMonitor = NSEvent.addLocalMonitorForEvents(matching: [.keyDown, .keyUp]) { event in
+            MainActor.assumeIsolated { Log.add("DEQUEUE \(describe(event))") }
+            return event
+        }
+
+        // ROAD N — the app's own loop dispatches ⌘F and the letters queued
+        // right behind it.
+        road = "N"
+        let baseN = ProcessInfo.processInfo.systemUptime
+        cmdF = commandF(baseN)
+        NSApp.postEvent(cmdF!, atStart: false)
+        for e in keys("vil", base: baseN + 0.001) { NSApp.postEvent(e, atStart: false) }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { self.roadD() }
+    }
+
+    // ROAD D — P-queued's construction: post, then drain the queue through
+    // `nextEvent` + `NSApp.sendEvent` in one synchronous block.
+    func roadD() {
+        disarm()
+        road = "D"
+        let base = ProcessInfo.processInfo.systemUptime
+        cmdF = commandF(base)
+        NSApp.postEvent(cmdF!, atStart: false)
+        for e in keys("vil", base: base + 0.001) { NSApp.postEvent(e, atStart: false) }
+        while let e = NSApp.nextEvent(matching: [.keyDown, .keyUp], until: .distantPast, inMode: .default, dequeue: true) {
+            sending = describe(e)
+            Log.add("SEND BEGIN \(sending!)")
+            NSApp.sendEvent(e)
+            Log.add("SEND END \(sending!)")
+            sending = nil
+        }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { self.roadM() }
+    }
+
+    // ROAD M — the main menu's own key-equivalent door, called directly
+    // inside a dispatch bracket (in case an inactive app's sendEvent never
+    // consults the menu).
+    func roadM() {
+        disarm()
+        road = "M"
+        let base = ProcessInfo.processInfo.systemUptime
+        cmdF = commandF(base)
+        for e in keys("vil", base: base + 0.001) { NSApp.postEvent(e, atStart: false) }
+        sending = describe(cmdF)
+        Log.add("MENU BEGIN \(sending!)")
+        let handled = NSApp.mainMenu?.performKeyEquivalent(with: cmdF!) ?? false
+        Log.add("MENU END handled=\(handled)")
+        sending = nil
+        while let e = NSApp.nextEvent(matching: [.keyDown, .keyUp], until: .distantPast, inMode: .default, dequeue: true) {
+            Log.add("SEND BEGIN \(describe(e))")
+            NSApp.sendEvent(e)
+            Log.add("SEND END \(describe(e))")
+        }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { self.finish() }
+    }
+
+    func finish() {
+        disarm()
+        if let dequeueMonitor { NSEvent.removeMonitor(dequeueMonitor) }
+        for line in Log.lines { print(line) }
+        fflush(stdout)
+        exit(0)
+    }
+}

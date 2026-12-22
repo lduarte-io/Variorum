@@ -1,0 +1,16 @@
+# fw3class.zsh — the re-walk rep's classification (sourced by fw3rw): needs T, fld, write, prefix, BASELEN; sets fv fsel ffoc wc wlen pre out.
+fv=$(print -r -- "$fld" | sed -n 's/.*value=\[\(.*\)\] scalars=.*/\1/p')
+fsel=$(print -r -- "$fld" | sed -n 's/.* sel=\([^ ]*\) value=.*/\1/p')
+ffoc=$(print -r -- "$fld" | sed -n 's/.* focused=\([a-z]*\) .*/\1/p')
+wc=$(print -r -- "$write" | sed -n 's/.*count([^)]*)=\([0-9]*\).*/\1/p')
+wlen=$(print -r -- "$write" | sed -n 's/.* len=\([0-9]*\) .*/\1/p')
+pre=$(print -r -- "$prefix" | sed -n 's/.*\[\(.*\)\]$/\1/p')
+if [[ $prefix != PREFIX\ sep=* ]]; then
+  out="UNREAD (Write's focus: $write / $prefix)"
+elif [[ $wc != 0 || -n $pre || $wlen != $BASELEN ]]; then
+  if [[ -n $pre && ${#pre} -lt ${#T} ]]; then out="SPLIT — '$pre' into the take, field [$fv]"; else out="INTO-TAKE (count $wc, before P35 [$pre], Write len $wlen vs $BASELEN)"; fi
+elif [[ $fv == $T ]]; then
+  if [[ $ffoc == true && $fsel == ${#T},0 ]]; then out="FIELD (caret at the end)"; else out="QUERY (delivered; focused=$ffoc sel=$fsel)"; fi
+else
+  out="LOST? (field [$fv] focused=$ffoc sel=$fsel; not in Write)"
+fi

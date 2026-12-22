@@ -1,0 +1,222 @@
+//
+//  ZZVX1170U5S7ProbeTests.swift — THROWAWAY (VX-1170 unit 5, the VX-1349 measure-and-close leg; A-1170-24).
+//  Lives only in the ignored scratchpad; its text is kept as notes/plans/vx-1170/probes/ZZVX1170U5S7ProbeTests.swift.txt.
+//  Unit 4's S7 staging (the walk's note, margin grid, Terminal, P23 → P33, the natural cycle) with, per committed pass,
+//  her pane's place, her ROW's REPORTED frame (the landing's private `articleRowFrames`, read by reflection — no
+//  product seam), the article viewport and the comfort band's edges, and the band residual the landing computes.
+//  Inert unless VX1170U5_PROBE=1 (TEST_RUNNER_ prefix). Asserts nothing but non-vacuity; its readings are its lines.
+//
+
+import AppKit
+import Dependencies
+import Foundation
+import GRDB
+import SwiftUI
+import Testing
+import VariorumCore
+@testable import Variorum
+
+@MainActor
+@Suite("ZZ VX-1170 unit 5 — S7's rest, her row's reported frame against the band", .serialized, .leftWindowsLetGo,
+       .enabled(if: ProcessInfo.processInfo.environment["VX1170U5_PROBE"] == "1"))
+struct ZZVX1170U5S7Probe {
+    private enum WalkNote {
+        static let chosenWords = [
+            70, 25, 70, 25, 12, 45, 12, 95, 95, 25, 70, 70, 95, 45, 70, 95, 45, 25, 95, 12,
+            12, 70, 25, 95, 70, 70, 25, 95, 45, 25, 95, 45, 12, 12, 95, 70, 25, 95, 45, 45]
+        static let alternateWords: [Int: Int] = [
+            12: 63, 14: 63, 16: 63, 18: 23, 20: 43, 22: 43, 24: 63,
+            26: 43, 28: 23, 30: 43, 32: 63, 34: 23, 36: 63, 38: 23]
+        static let bank = [
+            "the", "village", "of", "remember", "and", "light", "the", "bridges", "a", "morning",
+            "river", "had", "in", "its", "patrol", "the", "weather", "kept", "salt", "up",
+            "hills", "she", "town", "of", "is", "the", "windows", "bell", "once", "a",
+            "dogs", "over", "you", "paragraph", "the", "through", "shape", "came", "long", "the"]
+        static func words(_ count: Int, label: String, seed: Int) -> String {
+            let run = (0..<count).map { bank[(seed * 7 + $0 * 3) % bank.count] }.joined(separator: " ")
+            return "\(label) — \(run.prefix(1).uppercased())\(run.dropFirst())."
+        }
+        static func chosen(_ i: Int) -> String {
+            words(chosenWords[i % chosenWords.count], label: String(format: "P%02d", i + 1), seed: i)
+        }
+        static func alternate(_ i: Int) -> String {
+            words(alternateWords[i] ?? 23, label: String(format: "P%02d alt", i + 1), seed: i + 17)
+        }
+    }
+
+    static func panes(in view: NSView) -> [PaneTextView] {
+        var found: [PaneTextView] = []
+        if let pane = view as? PaneTextView { found.append(pane) }
+        for sub in view.subviews { found.append(contentsOf: panes(in: sub)) }
+        return found
+    }
+
+    private func outermostScroll(_ root: NSView) -> NSScrollView? {
+        guard let pane = Self.panes(in: root).first else { return nil }
+        var outermost: NSScrollView?
+        var current: NSView? = pane.superview
+        while let node = current, node != root {
+            if let scroll = node as? NSScrollView { outermost = scroll }
+            current = node.superview
+        }
+        return outermost
+    }
+
+    private func pumpSync(_ seconds: TimeInterval) { RunLoop.main.run(until: Date().addingTimeInterval(seconds)) }
+
+    private func natural(_ seconds: Double) async {
+        let deadline = Date().addingTimeInterval(seconds)
+        while Date() < deadline { pumpSync(0.004); await Task.yield() }
+    }
+
+    private func driven(_ window: NSWindow, _ hosting: NSView, _ seconds: Double) async {
+        let deadline = Date().addingTimeInterval(seconds)
+        repeat {
+            hosting.layoutSubtreeIfNeeded(); window.layoutIfNeeded(); window.displayIfNeeded()
+            pumpSync(0.02); await Task.yield()
+        } while Date() < deadline
+    }
+
+    private func window(_ w: CGFloat, _ h: CGFloat) -> (NSWindow, NSHostingView<AnyView>) {
+        let window = NSWindow(contentRect: NSRect(x: 60, y: 60, width: w, height: h),
+                              styleMask: [.titled], backing: .buffered, defer: false)
+        window.isReleasedWhenClosed = false
+        let hosting = NSHostingView(rootView: AnyView(EmptyView()))
+        hosting.frame = NSRect(x: 0, y: 0, width: w, height: h)
+        window.contentView = hosting
+        window.makeKeyAndOrderFront(nil)
+        return (window, hosting)
+    }
+
+    private func close(_ window: NSWindow) {
+        window.contentView = nil
+        window.orderOut(nil)
+        window.close()
+    }
+
+    /// The landing's private row-frame table, by reflection (an `@ObservationIgnored` stored property keeps its name).
+    private func reportedFrames(_ article: TakesArticleScroll) -> [String: CGRect]? {
+        Mirror(reflecting: article).children.first { $0.label == "articleRowFrames" }?.value as? [String: CGRect]
+    }
+
+    @Test(arguments: 1...3)
+    func s7RestAgainstTheBand(_ run: Int) async throws {
+        await HostLaunchSettle.wait()
+        let pin = TerminalMetricsPin()
+        defer { pin.restore() }
+        let db = try AppDatabase.inMemory()
+        let start = Date(timeIntervalSince1970: 1_782_864_000)
+        let tick = LockIsolated(0)
+        let suiteName = "ZZVX1170U5S7-\(UUID().uuidString)"
+        let defaults = try #require(UserDefaults(suiteName: suiteName))
+        defaults.removePersistentDomain(forName: suiteName)
+        defer { defaults.removePersistentDomain(forName: suiteName) }
+        try await withDependencies {
+            $0.database = db
+            $0.uuid = .incrementing
+            $0.date = DateGenerator {
+                let seconds = tick.withValue { value -> Int in defer { value += 1 }; return value }
+                return start.addingTimeInterval(Double(seconds))
+            }
+            $0.withRandomNumberGenerator = WithRandomNumberGenerator(SeededGenerator(seed: 428))
+        } operation: { @MainActor in
+            let session = AppSession(database: db)
+            try session.operations.setThemeVoice(.terminal)
+            try session.operations.setFanStyle(.marginGrid)
+            let post = try session.operations.createPost(title: "expansion memory fixture")
+            var blocks: [(block: String, chosen: String, spare: String?)] = []
+            for i in 0..<40 {
+                let minted = try session.operations.newBlock(in: post.id, text: WalkNote.chosen(i))
+                var spare: String?
+                if i >= 12 && i % 2 == 0 {
+                    let take = try session.operations.branchVariant(minted.block.id, from: minted.variant.id)
+                    try session.operations.autosave(take.id, text: WalkNote.alternate(i), charDelta: 40)
+                    spare = take.id
+                }
+                blocks.append((minted.block.id, minted.variant.id, spare))
+            }
+            let router = session.commandRouter
+            router.forgetCurrentBlock(for: post.id)
+            let token = router.registerDetail(postID: post.id, mode: .write) { _ in }
+            defer { router.unregisterDetail(token); router.forgetCurrentBlock(for: post.id) }
+            let x = blocks[22], y = blocks[32]
+            let ySpare = try #require(y.spare)
+
+            router.noteFocusedBlock(x.block, variantID: x.chosen, postID: post.id, utf16Offset: 0)
+            let first = TakesViewModel(session: session, postID: post.id, defaults: defaults)
+            let (winA, hostA) = window(1100, 700)
+            hostA.rootView = AnyView(TakesBoardView(session: session, postID: post.id, model: first))
+            var deadline = Date().addingTimeInterval(5)
+            repeat { await driven(winA, hostA, 0.05) } while !first.loaded && Date() < deadline
+            deadline = Date().addingTimeInterval(6)
+            repeat { await driven(winA, hostA, 0.05) } while first.articleLanding != nil && Date() < deadline
+            first.expandAllFans()
+            await driven(winA, hostA, 1.0)
+            winA.contentView = nil
+            first.teardown()
+            close(winA)
+            await driven(winA, NSView(), 0.2)
+
+            router.noteFocusedBlock(y.block, variantID: y.chosen, postID: post.id, utf16Offset: 0)
+            let second = TakesViewModel(session: session, postID: post.id, defaults: defaults)
+            defer { second.teardown() }
+            let (winB, hostB) = window(1100, 700)
+            var scroll: NSScrollView?
+            final class Rows { var lines: [String] = []; var lastKey = ""; var last = "" }
+            let rows = Rows()
+            let began = Date()
+            let label = "S7r\(run)"
+            PaneCommitTrace.start { _ in
+                if scroll == nil || scroll?.window == nil { scroll = self.outermostScroll(hostB) }
+                guard let a = scroll else { return }
+                let clip = a.contentView
+                let visible = clip.bounds
+                let all = Self.panes(in: hostB)
+                let mine = all.filter { $0.identifier?.rawValue == "pane:article|\(y.chosen)" }
+                let hers = all.filter {
+                    let id = $0.identifier?.rawValue ?? ""
+                    return id.hasSuffix("|\(y.chosen)") || id.hasSuffix("|\(ySpare)")
+                }
+                let pane = mine.first.map { p -> CGRect in
+                    let r = p.convert(p.bounds, to: clip)
+                    return CGRect(x: r.minX, y: r.minY - visible.minY, width: r.width, height: r.height)
+                }
+                let union = hers.map { p -> CGRect in
+                    let r = p.convert(p.bounds, to: clip)
+                    return CGRect(x: r.minX, y: r.minY - visible.minY, width: r.width, height: r.height)
+                }.reduce(CGRect.null) { $0.union($1) }
+                let article = second.board.article
+                let placement = second.projection.slots.first { $0.blockID == y.block }?.placementID
+                let row = placement.flatMap { self.reportedFrames(article)?[$0] }
+                let viewport = article.articleViewportHeight
+                let band = article.entryBand
+                let residual = row.map { viewport > 0 ? band.revealResidual(rowFrame: $0, viewport: viewport) : .nan }
+                func f(_ v: CGFloat?) -> String { v.map { String(format: "%.1f", $0) } ?? "-" }
+                let key = "pane=\(f(pane?.minY))/\(f(pane?.height)) n=\(mine.count) hers=[\(f(union.isNull ? nil : union.minY)),\(f(union.isNull ? nil : union.maxY))] "
+                    + "row=[\(f(row?.minY)),\(f(row?.maxY))] vp=\(f(viewport)) band=[\(f(band.topAir)),\(f(viewport - band.bottomRoom))] "
+                    + "res=\(f(residual)) clipY=\(f(visible.minY)) aims=\(second.articleLandingAims) hops=\(second.articleLandingCorrections)"
+                rows.last = key
+                guard key != rows.lastKey else { return }
+                rows.lastKey = key
+                rows.lines.append("t=\(Int(Date().timeIntervalSince(began) * 1000))ms " + key)
+            }
+            defer { PaneCommitTrace.stop() }
+            hostB.rootView = AnyView(TakesBoardView(session: session, postID: post.id, model: second))
+            var sawLanding = false
+            var endedAt: Date?
+            while Date().timeIntervalSince(began) < 6 {
+                await natural(0.05)
+                if second.articleLanding != nil { sawLanding = true }
+                if sawLanding, endedAt == nil, second.articleLanding == nil { endedAt = Date() }
+                if let endedAt, Date().timeIntervalSince(endedAt) > 0.6 { break }
+            }
+            for line in rows.lines.prefix(80) { print("VX1170U5|\(label)|ROW \(line)") }
+            print("VX1170U5|\(label)|REST \(rows.last)")
+            #if DEBUG
+            print("VX1170U5|\(label)|STORY \(second.board.article.landingStory.lines.suffix(12))")
+            #endif
+            #expect(sawLanding && !rows.lines.isEmpty, "non-vacuity: the landing ran and passes were sampled")
+            close(winB)
+        }
+    }
+}

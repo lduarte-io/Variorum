@@ -1,0 +1,20 @@
+#!/bin/zsh
+# usage: r3f-window.zsh — ladder round 3's fixes, the short window: every leg through r3f-leg.zsh, one at a time, in the record's order.
+# Never edit this file while a shell runs it: write a new file instead.
+T=$HOME/dev/variorum-vx-1170
+L=$T/notes/plans/vx-1170/probes/r3f-leg.zsh.txt
+D=$T/App/Variorum/DerivedData
+FIX=$D/vx1170-r3f-fix; REV=$D/vx1170-r3f-rev
+W=$D/vx1170-r3f-window; mkdir -p $W
+P=$W/PROGRESS
+leg() { print "START $1 $(date '+%T')" >> $P; zsh $L "$@"; print "END $1 $(date '+%T') done=$(cat $W/$1.done) $(grep -a 'run line:' $W/$1.meta | cut -c1-170)" >> $P; }
+H=(TakesFindKeyHoldTests TakesFindBoardTests)
+print "R3F WINDOW START $(date '+%F %T') counts: H=${#H}" >> $P
+# The active host first (takes the screen and the keyboard).
+leg F1 $FIX 42 active - $H
+leg R1 $REV 42 active - $H
+leg F2 $FIX 42 active - $H
+leg F3 $FIX 42 active - $H
+# The normal host.
+leg N1 $FIX 42 normal - $H
+print "R3F WINDOW END $(date '+%F %T')" >> $P

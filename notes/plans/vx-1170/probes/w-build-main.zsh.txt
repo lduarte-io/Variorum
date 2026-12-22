@@ -1,0 +1,30 @@
+#!/bin/zsh
+# usage: w-build-main.zsh — PART B's MAIN-code Debug app for the two discriminating reps (F-W-3, F-W-4):
+# `xcodebuild build` (configuration exactly Debug) of the throwaway DETACHED worktree ~/dev/variorum-vx-1170-mainwalk
+# (origin/main, nothing ever committed from it) into the FRESH ~/dev/variorum-vx-1170/App/Variorum/DerivedData/
+# vx1170-walk-main, the lockfile's own versions (-disableAutomaticPackageResolution). The meta records the tree, the
+# scratchpad (must be empty), the other builds, and the built tree's porcelain before and after (a rewritten lockfile
+# shows there and is restored in the throwaway tree, recorded).
+T=$HOME/dev/variorum-vx-1170-mainwalk
+D=$HOME/dev/variorum-vx-1170/App/Variorum/DerivedData/vx1170-walk-main
+if [[ -e $D ]]; then print "REFUSED: $D exists (the main product is built into a fresh folder)"; exit 2; fi
+mkdir -p $D
+{
+  print "START $(date '+%F %T') tree=$T head=$(git -C $T rev-parse --short HEAD)"
+  uptime
+  print "porcelain: [$(git -C $T status --porcelain | tr '\n' ';')]"
+  print "scratchpad: [$(ls $T/App/Variorum/VariorumTests/scratchpad/ 2>/dev/null | tr '\n' ' ')]"
+  print "other builds: [$(pgrep -fl 'xcodebuild|swift-build' | cut -c1-140 | tr '\n' ';')]"
+} > $D/build.meta 2>&1
+cd $T/App/Variorum
+/usr/bin/xcodebuild build -scheme Variorum -destination 'platform=macOS' -configuration Debug \
+  -derivedDataPath $D -disableAutomaticPackageResolution > $D/build.log 2>&1
+rc=$?
+{
+  print "xcodebuild exit: $rc"
+  print "last line: $(grep -a -E '\*\* BUILD (SUCCEEDED|FAILED) \*\*' $D/build.log | tail -1)"
+  print "porcelain after: [$(git -C $T status --porcelain | tr '\n' ';')]"
+  print "END $(date '+%F %T')"; uptime
+  du -sh $D | cut -f1
+} >> $D/build.meta 2>&1
+print $rc > $D/build.done

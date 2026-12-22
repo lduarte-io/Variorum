@@ -1,39 +1,57 @@
 # VX-1324 handoff — the test harness, part three
 
-*Written 2026-12-14 at 06:50 and kept current since: PR #82 merged at noon; PR #83 is open and waits for its own gate. The places marked PENDING are filled in at the close. Everything here stands without this session: the plan is `notes/plans/vx-1324-test-harness-part-three.md`, and its first section is the short version.*
+*Written 2026-12-14, brought to the close on 2026-12-22. PR #82 (the alarm) merged on the 14th; PR #83 (what had already run green) merges after Takes & Compare's: `53e200587`. The record is `notes/plans/vx-1324-test-harness-part-three.md`; its first section is the short version.*
 
 ## Your checklist
 
-1. **The test host's crash (VX-1363) is understood but not fixed, and it can come back at any gate.** Two merge gates died 42 minutes in because large page mounts were kept alive past their tests and filled SwiftUI's graph table. Whether pages are kept is a state of this Mac that comes and goes — on until about 03:20, off until about 06:00, on again at 06:28 — and I could not name what switches it. Nothing I tried releases a kept page. What exists: a 25-second read that says which state the Mac is in, to take before every whole Mac run (the plan's section "THE READ BEFORE A WHOLE MAC RUN"), and an end-of-run alarm (PR #82). The coordinator has asked you whether the polish round may merge on its one uncrashed run before the alarm lands; your order stands until you answer.
-2. **Done — you approved the five new gate rules ("I approve all 5", through the coordinator, 2026-12-14).** They are eight lines under "Five more gate rules" in the three phase skills, identical in the three files, your four gate lines byte-unchanged. If their text changes before PR #83 merges, it comes back to you.
-3. **One call of yours was ambiguous and I built to its words.** You said the diagnostics option goes on targeted runs and never on a merge gate. A merge gate also has a small named leg. Built: `Tools/hosted-run --targeted --gate` runs that leg with diagnostics kept. If you would rather a gate's named leg skip them like any targeted run, the flag simply stops being passed.
-4. **The alarm asserts nothing, so somebody has to read it.** The coordinator now quotes the run's `graph table:` line in every whole-Mac gate line. Two things would make that stick and are yours to want: the run driver copying the line into its result file, and one more line under the skills' "Reading a gate".
-5. **The walk kit's guard against capturing the twelve words (VX-1333) is unchanged.** It still withholds every capture while a text box is on screen. Your options: A — the app's text views answer their own accessibility label (app code, two views on the editor seam); B — a narrow exception in the guard, with a small residual risk; C — leave it, with the workaround now in the walk kit's README. Built to C.
-6. **Small app lines that tests want, against your fence.** None was written. For work that lands: one DEBUG handle that would make the Trash search's debounce checks strict (VX-1299), and two offered by the fixed-waits work. For parked work: six DEBUG lines in the phone app (three for the absence checks, three for the event waits). The exact lines are in the unit records the plan's HER BUNDLE names.
-7. **VX-964 (a settings file per test, never removed) is traced and not built.** It is not cheap: 122 test files, or a sweep that deletes in your dev app's container on every run. Your choice of shape; it goes back to Parked with the trace on it.
-8. **Your rule for harness work.** "Harness work opens when a gate is red or blocked because of the harness, or when a measured number shows the queue is the bottleneck." I have it in memory for later sessions. If you want it in CLAUDE.md or the phase skills, say where.
-9. **If VX-1363 stays unsolved, two roads remain that only you can choose:** the Mac run in two processes (each would end far below the ceiling), or whole runs in a normal host instead of in front. Neither is proposed.
-10. **Does the real app keep a closed book page alive? (VX-1364.)** The trace found nothing that says so, but a page closed inside the app's long-lived main window was not looked at. A memory graph of the Debug app after opening and closing a dozen large books would answer it.
-11. **One check was refused and not run:** the first-run walk script's own self-test, after the press change. The session's safety check refused it once and nobody retried it. It reads fixtures only; say the word and it is run.
+**The wave is no longer held.** Your answer came on 2026-12-21: the whole Mac runs as separate processes from now on. The run now goes in four parts, each in a test app of its own (`Tools/hosted-run-parts`, built in VX-1387). The gate this PR shares with Takes & Compare and VX-1387 ran on 2026-12-22, whole and with no crash, and passed with one named flake: "IN 4 PARTS, tree 13220346c (clean): 7225 tests enumerated, every one with a result, none twice (the 5 instruments run in every part: 15 repeats taken out); executed 7191 of at least 7191 (1806 + 1789 + 1801 + 1810 - 15), skipped 34, expected failures 6, failed 1, known issues 16; thin margin: none; VERDICT: RED (1) — part 1 RED". The flake is `BookViewTests.realizationCostStaysFlatAsTheReadingGrows()` (VX-1388). It is not this PR's code; whether it stays on the flake list is on your page for the wave.
+
+**To decide, whenever you like (QUESTIONS #302). Nothing waits on these; each is built to the default named:**
+- [ ] **A gate's small named leg and the diagnostics option.** You said the option that skips Xcode's diagnostics goes on targeted runs and never on a merge gate. A gate also has a small named leg (the tests that cannot run in front; one test today). I read "never" as covering it, so that leg keeps its diagnostics (`Tools/hosted-run --targeted --gate`). If you would rather it skip them like any targeted run, one flag stops being passed.
+- [ ] **VX-1333, the walk kit's guard against capturing the twelve words.** It withholds every capture while a text box is on screen. A: the app's text views answer their own accessibility label (app code; two of them are on the editor seam). B: a narrow exception in the guard, with a small risk that remains. C: leave it, with the workaround now in the walk kit's README. Built to C.
+- [ ] **VX-964, a settings file per test, never removed.** Traced, not built: it is not cheap. A: fixed names, a mechanical edit in 122 test files, best when no feature branch is open. C: a sweep at the start of every run, which deletes in your dev app's container. D: one sweep of the files already there (32,133 of them, 127 MB when they were counted). Recommended: A when the branches are quiet, and D once at your word. Until then it is Parked.
+- [ ] **Small app lines that only tests would read.** None was written, because your fence said no app code. Three on the Mac: the Trash search's debounce (VX-1299), the end of the Library's return hold, and the idle-commit marks' settings store. Six on the phone, all for parked work. No line is needed for what lands.
+- [ ] **Where your rule for harness work is written.** "Harness work opens when a gate is red or blocked because of the harness, or when a measured number shows the queue is the bottleneck." It is only in the agents' memory and this run's record. Say CLAUDE.md or the phase skills, if you want it there.
+- [ ] **One check was refused and not run:** the first-run walk script's own self-test, after the press change. It reads fixtures only. Say the word and it is run.
+
+**Nothing to do, so that you know:**
+- The five gate rules you approved are in the three phase skills with the text you approved.
+- **VX-1363** (the test app filling SwiftUI's graph table) is understood and not fixed. It should no longer end a gate: each test app now runs about a quarter of the tests, and the fullest table at this gate reached 473 MiB of 1,024. What switches this Mac's state is still not known, and the hunt stays stopped, as you said. The ticket went to VX-1387, and whether it closes is asked there.
+- **The alarm's line gets read now.** The parts driver writes every part's `graph table:` line into the gate's result file. One more line for the skills is offered on VX-1387's list, not here.
+- **VX-1364** asks whether the real app keeps a closed book page alive. From the code, probably not the way the tests do. The road the code cannot clear is a page replaced many times inside the main window. It is a small measuring ticket.
 
 ## Where I got things wrong
 
 - **I opened the phone conversion at 02:50 on my own ruling** (a fresh session wrote its proposal, then a helper and pins that do not compile yet, then a third session started). You parked it half an hour later. That was two and a half sessions of work on a prediction.
-- **A build of this run started under a QUIET** (yesterday 21:55). Since then: a flag file every session checks, and answers to the coordinator from the process list.
+- **A build of this run started under a QUIET** (2026-12-13, 21:55). Since then: a flag file every session checks, and answers to the coordinator from the process list.
 - **I told the coordinator four waits "returned too early" before the cause was traced.** It was a blinking cursor inside the audit's own read. Corrected the same quarter-hour.
 - **I told the coordinator the holder of the kept pages was named and proposed a release.** The release was refuted by its own proving leg before anything was built on it; the holder reading was half right.
 - **I allowed the alarm to count compressed pages as in use.** Its own check caught a reading eleven times too high on the first host under memory pressure; withdrawn before review.
 - **Two of my sessions were active at once for stretches** (a stage leg beside a build poll; the graph-table work beside other writing). CLAUDE.md says one implementer at a time; I recorded it as an exception for VX-1363's urgency.
+- **A rebuild started inside the instrument every state read runs on.** I told a helper to rebuild its probe in place just before the coordinator's condition reached me that the reads' binary must not change. I stopped that build 17 seconds in; the helper started one more before reading my stop, and it died ten seconds in. The test binary is byte-identical by hash and the app bundle's signature verifies; one settings file in the bundle was rewritten with the same content.
 
 ## The two lines you asked for
 
-There are none, and the reason is your re-scoping: nothing that lands shortens a run, so there is no before and after to measure. A whole Mac run on main prints 7,029 tests; with PR #83 it prints 7,043 and two more known issues (two pins that show a guard firing); with PR #82 one more test.
+There are none, and the reason is your re-scoping: nothing that lands shortens a run, so there is no before and after to measure. A whole Mac run on main as it stood held 7,151 tests; with PR #83 it holds 7,165 and two more known issues (two pins that show a guard firing).
 
-- PR #83's own whole-Mac gate: PENDING.
+## The gate (2026-12-22; one build, one tree, shared with Takes & Compare and VX-1387)
+
+The whole record is `notes/plans/vx-1387/shared-run.md`.
+
+- **The whole Mac, in four parts, the app in front.** Its summary line is in the checklist. The parts' own lines:
+  - "✘ Test run with 1808 tests in 326 suites failed after 593.375 seconds with 10 issues (including 9 known issues)."
+  - "━ Test run with 1811 tests in 294 suites passed after 809.539 seconds with 6 known issues."
+  - "✔ Test run with 1805 tests in 353 suites passed after 737.549 seconds."
+  - "━ Test run with 1816 tests in 300 suites passed after 716.196 seconds with 1 known issue."
+- **The one failure is read as a flake, never as green.** It passed alone right after, three times of three; the rehearsal just before had passed it; no file the three branches changed is on the road it times.
+- **The suite that cannot run in front:** "✔ Test run with 4 tests in 1 suite passed after 3.583 seconds."
+- **The Debug app's settings across the whole gate:** 1,408 keys, none added, removed or changed. That closes VX-1320.
+- **The core package:** "✔ Test run with 956 tests in 166 suites passed after 44.199 seconds." and "━ Test run with 4814 tests in 675 suites passed after 191.527 seconds with 15 known issues."
+- **The whole phone target** (for Takes & Compare; this PR changes no phone or core file): "━ Test run with 1346 tests in 243 suites passed after 936.447 seconds with 6 known issues."
 
 ## What lands
 
-**PR #82 — VX-1363's alarm. MERGED 2026-12-14 (`478098b03`).** One test file. At the end of a hosted run it prints one line — the graph table's step, the pages in use, the host's process id and age — and asserts nothing. Checked against an outside read at the 4, 64 and 256 MiB steps. VX-1363 stays open.
+**PR #82 — VX-1363's alarm. MERGED 2026-12-14 (`478098b03`).** One test file. At the end of a hosted run it prints one line — the graph table's step, the pages in use, the host's process id and age — and asserts nothing. Checked against an outside read at the 4, 64 and 256 MiB steps.
 
 **PR #83 — what had already run green.** Test code, tools and three skill files; no app code.
 
@@ -48,11 +66,12 @@ There are none, and the reason is your re-scoping: nothing that lands shortens a
 
 | Piece | What changed in tests | Compiled | Ran on the stage |
 |---|---|---|---|
-| The run driver (lands) | no test file; a shell tool with pins | shell | pins: 38 green, 21 of 21 mutants red. Every hosted leg of the run went through it. Its hang handling and its own claim release have not been met live |
+| The run driver (lands) | no test file; a shell tool with pins | shell | pins: 38 green, 21 of 21 mutants red. Every hosted leg of the run went through it, and so did the gate's four parts. Its hang handling and its own claim release have not been met live |
 | `comment-only`, walk helpers, skills (lands) | no test target file | shell, Python | pins: 23 green and 15 of 15; 9 green. No walk ran |
 | Coverage scan, `.keptDefaults`, Trash debounce, Takes entry (lands) | three more shapes in the scan; a trait on 30 suites and one more; a yield before two checks; one expectation reads a kept arrival | yes | "43 tests in 5 suites passed after 29.326 seconds"; "114 tests in 30 suites passed after 134.841 seconds"; settings unchanged key for key |
 | Idle-commit marks (lands) | a trait on 14 suites, a guard before 16 compositions | yes | "98 tests in 15 suites passed after 118.560 seconds"; settings unchanged |
 | The two guard pins (lands) | each guard called outside its trait inside a matched known-issue call | yes | "11 tests in 2 suites passed after 0.273 seconds with 2 known issues" |
+| All of PR #83 again, after main was merged in (12:08–12:24 on the 14th) | none: main's new test files were read against both guards and the scan first, and no edit was needed | yes, from scratch | "44 tests in 5 suites passed after 29.266 seconds with 1 known issue"; "99 tests in 15 suites passed after 119.568 seconds with 1 known issue"; "114 tests in 30 suites passed after 132.475 seconds"; the two known issues are the two guard pins; settings unchanged key for key |
 | The alarm (lands, PR #82) | one new test, no assertion | yes | eight short legs; its line matched an outside read on three table sizes |
 | Phone event waits (parked) | a helper, nine pins, a proposal for 248 sites | **no: one compile error** | never |
 | Phone absence checks (parked) | a helper; five checks in four files | once | never |
@@ -68,7 +87,7 @@ There are none, and the reason is your re-scoping: nothing that lands shortens a
 
 ## What is parked, and how it comes back
 
-VX-1365 holds it, with the record each piece is picked up from. Its test files were taken out of the tree in one commit (`d0f6333ab`). It comes back on a fresh branch from main by reverting that commit, **not** by merging the old branch `vx-1324-test-harness-part-three`, which would land notes only.
+VX-1365 holds it, with the record each piece is picked up from. Its first line says what you asked it to say: none of the parked phone changes has run on a simulator, and no reviewer has read any of the parked code. Its test files were taken out of the tree in one commit (`d0f6333ab`). It comes back on a fresh branch from main by reverting that commit, **not** by merging the old branch `vx-1324-test-harness-part-three`, which would land notes only.
 
 ## Tickets filed
 
@@ -78,15 +97,15 @@ Tickets filed:
 - [ ] VX-1365 (Low, Debt, Parked): the parked test-speed levers, each with its record.
 - [ ] VX-1366 (Low, Debt, Todo): a header in a fenced test file still says the coverage scan misses three shapes.
 
-Taken over, not filed: VX-1363 (High), open.
+Taken over, not filed: VX-1363 (High), since handed to VX-1387.
 
 ## The members
 
-The plan's roster has the table. In short: VX-1315, VX-1332, VX-1314, VX-1299, VX-1312 and VX-1320 close with PR #83 (VX-1320 after its gate's settings read). VX-1313 and VX-1310 land but stay open until a phone run and a walk have used them. VX-1333 waits on you. VX-1266, VX-1297 and VX-1298 are Parked beside VX-1365. VX-964 stays Parked. VX-1316 and VX-1296 were never started and go back under VX-1216. VX-1363 stays open.
+The plan's roster has the table. In short: VX-1315, VX-1332, VX-1314, VX-1299, VX-1312, VX-1320 and VX-1313 close with PR #83. VX-1313 waited for a phone run through the driver, and that is met: the shared gate's phone leg ran through `Tools/hosted-run --whole` and the command ended by itself. Still only pinned headless: the stop of a hang after the verdict has not met a real hang. VX-1310 stays open under VX-1216, half used: the walk log of VX-1387's second use leg holds the changed helper's own line for a press, "the press call answered an error (vis-ax exit 2); judged by what it did", from `castle-walk-lib.zsh`; `first-run-walk.sh`'s half has not been used. VX-1333 waits on you. VX-1266, VX-1297 and VX-1298 are Parked beside VX-1365. VX-964 stays Parked. VX-1316 and VX-1296 were never started and go back under VX-1216; nothing blocks either any more, and VX-1316 has your yes. VX-1363 went to VX-1387.
 
-## Other lines the closeout owes
+## Other lines
 
-- **Mobile parity:** nothing mobile-visible.
-- **`Tools/canon-size`:** PENDING (run at the close; this run changes no loaded canon file).
-- **The master plan's in-flight row, QUESTIONS, the living record:** PENDING, at the merge.
-- **Kept on this Mac while VX-1363 is open:** the checkout `~/dev/variorum-vx-1324-pin4` and its built set (the 25-second read runs from it).
+- **Mobile parity:** nothing mobile-visible (no file of the phone app, its tests, the shared code or the core differs from main).
+- **`Tools/canon-size`:** "132310  total (harness limit 150000, headroom 17690)" (this PR changes no loaded canon file).
+- **Landed on main at the merge, `53e200587`:** QUESTIONS #302, the living record's entry, the master plan's closeout paragraph and the in-flight row's removal, the run-finals row.
+- **Kept on this Mac while VX-1363 is open:** the checkout `~/dev/variorum-vx-1324-pin4` and its built set.
