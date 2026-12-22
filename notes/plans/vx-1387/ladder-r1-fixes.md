@@ -49,7 +49,7 @@ No revert is in flight.
 
 > FAIL run-tree-moves — … exit and parts: (5, [1, 2, 3, 4]), not (5, [1])
 
-**The fix.** `not_ready` reads the commit before each part and starts none when it moved: "part 2 of 4 — NOT STARTED — the checkout is not at the commit enumerated: 3a96dc307 then, 5b1c0de42 now". The part the commit came under keeps its own reading, since its folder says the commit it started at; so a commit under the LAST part costs nothing, and after any other the parts left can be run by hand once the checkout is back at the commit enumerated. Uncommitted changes are not asked about, as before: the products' own checksum watches what runs. `--help` says that nobody commits in that checkout while a run goes.
+**The fix.** `not_ready` reads the commit before each part and starts none when it moved: "part 2 of 4 — NOT STARTED — the checkout is not at the commit enumerated: <one commit> then, <another> now". The part the commit came under keeps its own reading, since its folder says the commit it started at; so a commit under the LAST part costs nothing, and after any other the parts left can be run by hand once the checkout is back at the commit enumerated. Uncommitted changes are not asked about, as before: the products' own checksum watches what runs. `--help` says that nobody commits in that checkout while a run goes.
 
 **Mutant:** `commits-unwatched`: red.
 
