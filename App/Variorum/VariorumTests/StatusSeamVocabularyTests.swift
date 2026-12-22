@@ -130,7 +130,7 @@ struct StatusSeamVocabularyTests {
         where isCode(String(line)) {
             let text = String(line)
             // A write into the slot by any spelling. (`statusSlot` itself is
-            // written by exactly the three doors, which this walk counts.)
+            // written by exactly the four doors, which this walk counts.)
             if text.contains("status = ") || text.contains("status=") {
                 offenders.append("TakesViewModel.swift:\(index + 1) — \(text.trimmingCharacters(in: .whitespaces))")
             }
