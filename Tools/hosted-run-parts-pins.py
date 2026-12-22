@@ -952,7 +952,8 @@ def run_long_list(bench):
     code, kept = world.run(), world.evidence / "missing.txt"
     names = [line for line in (kept.read_text() if kept.exists() else "").splitlines() if line.startswith("  VariorumTests/")]
     return first(differs((code, len(names), len(set(names))), (5, 32, 32), "exit and names in missing.txt"),
-                 wants(world.result, " … and 12 more (the run wrote them all to missing.txt)\n"))
+                 wants(world.result, " … and 12 more (the run wrote them all to missing.txt)\n"),
+                 differs(bench.check(world.evidence), (5, world.result), "CHECK of the same folder"))
 
 
 @pin("the claim: untouched without --release; with it released once, after green, red and a stop, and never another's")
@@ -1024,6 +1025,35 @@ def run_by_hand(bench):
         code = world.tool("check", world.evidence)
         seen += [differs(code, 5, "CHECK's exit on other products"), wants(world.said, "the products are not the ones enumerated")] if rebuilt \
             else [differs(code, 0, "CHECK's exit"), wants(world.said, "part 4 of 4, run by hand — GREEN (0)", GREEN_SUMMARY)]
+    return first(*seen)
+
+
+def by_hand(world, *parts):
+    """The parts' own written lines, each run as a person would type it."""
+    for k in parts:
+        subprocess.run(["/bin/zsh", str(world.evidence / f"plan/part-{k}.command")], env=world.env, cwd="/", capture_output=True)
+
+
+@pin("CHECK sends nobody to a file that does not hold the list: no missing.txt, or one of an older list, and it prints every name")
+def check_long_list(bench):
+    seen, failing = [], lambda parts: {k: {"answers": {n: "Failed" for n in names_of(LISTS[k - 1])}} for k in parts}
+    for older in (False, True):
+        world = bench.world()
+        world.put("guard.refuses", "" if older else "3")
+        world.shapes({k: {"drop": names_of(LISTS[k - 1] + EVERYWHERE)} for k in (2, 3)} if older else {})
+        again = (2, 3) if older else (2, 3, 4)
+        seen += [differs((world.run(), world.parts_run()), (5, [1, 2, 3, 4] if older else [1]), "RUN's exit and parts"),
+                 differs((world.evidence / "missing.txt").exists(), older, "a missing.txt from RUN")]
+        for k in again if older else ():
+            (world.evidence / f"part-{k}").rename(world.evidence / f"part-{k}.aside-1")
+        world.shapes(failing(again))
+        by_hand(world, *again)
+        before = contents(world.evidence)
+        code = world.tool("check", world.evidence)
+        line = next((l for l in world.said.splitlines() if l.startswith("failed: ")), "")
+        absent = [n for k in again for n in names_of(LISTS[k - 1]) if f"VariorumTests/{n} (part {k})" not in line]
+        seen += [differs((code, absent), (1, []), "CHECK's exit and the failed names it leaves out"),
+                 "it names missing.txt" if "missing.txt" in world.said else None, "it wrote" if contents(world.evidence) != before else None]
     return first(*seen)
 
 
