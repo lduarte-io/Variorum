@@ -637,7 +637,7 @@ struct TutorialCurrencyTests {
         #expect(panel.contains("Button(\"Open Takes mode\")"), "the take panel's top-bar door")
         let board = try AppSource.read("Variorum/Features/Takes/TakesBoardView.swift")
         #expect(board.contains("Button(tokens.chromeLabel(\"expand all\"))"), "Takes' expand all")
-        #expect(board.contains("VoicedMenu(tokens: tokens, label: \"style: \\(styleName)\")"), "the style menu")
+        #expect(board.contains("VoicedMenu(tokens: tokens, label: \"style: \\(Self.styleName(headerFanStyle))\")"), "the style menu")
         #expect(board.contains("styleOption(\"Margin grid\", .marginGrid)"), "margin grid is a style")
         #expect(FanStyle.allCases.count == 4, "four different ways to see your takes")
         let editor = try AppSource.read("Variorum/Features/Editor/EditorView.swift")

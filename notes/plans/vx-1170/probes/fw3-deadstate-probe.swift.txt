@@ -1,0 +1,19 @@
+import Carbon
+import Foundation
+let filter = [kTISPropertyInputSourceID as String: "com.apple.keylayout.US"] as CFDictionary
+let src = (TISCreateInputSourceList(filter, true)!.takeRetainedValue() as! [TISInputSource])[0]
+let data = Unmanaged<CFData>.fromOpaque(TISGetInputSourceProperty(src, kTISPropertyUnicodeKeyLayoutData)!).takeUnretainedValue() as Data
+func t(_ code: UInt16, _ mods: UInt32, _ state: inout UInt32) -> String {
+    data.withUnsafeBytes { raw in
+        var len = 0; var chars = [UniChar](repeating: 0, count: 8)
+        _ = UCKeyTranslate(raw.baseAddress!.assumingMemoryBound(to: UCKeyboardLayout.self), code, UInt16(kUCKeyActionDown), mods, UInt32(LMGetKbdType()), 0, &state, 8, &len, &chars)
+        return String(utf16CodeUnits: chars, count: len)
+    }
+}
+let opt = UInt32((optionKey >> 8) & 0xFF)
+for (name, second) in [("e", UInt16(14)), ("space", UInt16(49))] {
+    var s: UInt32 = 0
+    let a = t(14, opt, &s); let sa = s
+    let b = t(second, 0, &s)
+    print("⌥e → \"\(a)\" state=\(sa); then \(name) → \"\(b)\" state=\(s)")
+}

@@ -1,0 +1,27 @@
+#!/bin/zsh
+# usage: u4t-window2.zsh verify — the third session's verification window, its legs in order through
+# u4t-leg.zsh.txt, one at a time; progress lines to <window>/PROGRESS. (Never edited while a shell runs it.)
+S=${0:A:h}
+T=$HOME/dev/variorum-vx-1170
+DD=$T/App/Variorum/DerivedData
+NEW=$DD/vx1170-u4-fix; GUARD1=$DD/vx1170-u4-fixclean; PRE=$DD/vx1170-u4-pre
+W=$DD/vx1170-u4t-window; mkdir -p $W
+E=$HOME/dev/variorum/App/Variorum/DerivedData/vx1170-evidence
+leg() { print "$(date '+%T') START $1" >> $W/PROGRESS; zsh $S/u4t-leg.zsh.txt "$@"; print "$(date '+%T') END $1 $(cat $W/$1.done 2>/dev/null) | $(grep -a '^run line:' $W/$1.meta | cut -c11-200) | $(grep -a '^view-update warnings:' $W/$1.meta)" >> $W/PROGRESS }
+PIN='TakesArticleScrollTests/aShortRowStraddlingTheFoldComesBackAboveIt()'
+B43=(TakeCardDoorTests TakeChoiceBadgeTests TakeDoorFlushFirstTests TakeLabelLineTests TakePaneDurabilityTests TakePaneMeasureTests TakeToBlockDoorTests CopyAllTakesDoorTests TakesArticleRenderTests TakesArticleScrollTests TakesArticleWatchTests TakesBarTakeCountTests TakesPanelBlockLabelTests TakeMovedReceiptWordingTests TakesProseFaceTests TakesBoardSoakTests TakesBoardTests QuitFinalizeSurfacesTests TakesBufferConvergenceTests TakesPresentationTests LensesReorderTests TakesCalloutOneLawTests TakesCardHeightTests TakesChooseRingTests TakesDivideTests TakesEmptyBlockFaceTests TakesEmptyStateTests TakesEntryBandTests TakesExpansionMemoryTests TakesExpansionRemountTests TakesSeededEntryLandingTests TakesLateRemeasureReaimTests TakesSlotSplitExpandAllTests TakesExpansionCostTests TakesFindBoardTests CompareAnchorWholeTests CompareCompositionTests CompareLensesAlignmentTests CompareOnePlacementTests CompareOutlineMintColumnTests CompareToggleIdentityTests CompareVersionsTests CompareViewModelTests)
+if [[ $1 == verify ]]; then
+  print "$(date '+%T') WINDOW verify begins (BOARD types ${#B43})" >> $W/PROGRESS
+  for i in 1 2 3; do leg VSPN$i $NEW 1 normal - $PIN; done
+  leg VSPG $GUARD1 1 normal - $PIN
+  leg VSPP $PRE 1 normal - $PIN
+  leg VSEAMN $NEW 4 normal - PaneFirstWidthTests
+  leg VSEAMG $GUARD1 4 normal - PaneFirstWidthTests
+  leg VSEAMP $PRE 4 normal - PaneFirstWidthTests
+  leg VNNEW $NEW 5 normal TEST_RUNNER_VX788N_PROBE=1 ZZVX788NaturalProbe
+  leg VNPRE $PRE 5 normal TEST_RUNNER_VX788N_PROBE=1 ZZVX788NaturalProbe
+  leg VCARD $NEW 17 normal - TakesCardHeightTests
+  leg VBOARD $NEW 285 normal - $B43
+  mkdir -p $E; for L in VNNEW VNPRE; do cp $W/$L.log $E/u4t-$L.log; done
+  print "$(date '+%T') WINDOW verify ends" >> $W/PROGRESS
+fi

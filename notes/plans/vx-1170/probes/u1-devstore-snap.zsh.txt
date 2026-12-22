@@ -1,0 +1,12 @@
+#!/bin/zsh
+# usage: devstore-snap.zsh <out-file> — A-1170-12's read-only check of the dev store: every file under the Debug
+# container's two store folders (path, size, modification time, sha256) and the Debug defaults domain's key count.
+S="$HOME/Library/Containers/io.lduarte.Variorum.debug/Data/Library/Application Support"
+{
+  for d in Variorum-dev Variorum; do
+    find "$S/$d" -type f 2>/dev/null | sort | while read f; do
+      print -r -- "${f#$S/} $(stat -f '%z %m' "$f") $(shasum -a 256 "$f" | cut -c1-16)"
+    done
+  done
+  print "debug defaults keys: $(defaults read io.lduarte.Variorum.debug 2>/dev/null | grep -c ' = ')"
+} > $1

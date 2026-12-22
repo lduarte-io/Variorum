@@ -1,0 +1,74 @@
+# gate-split suites — the hosted Mac target's TOP-LEVEL suite types in the order a whole run takes them
+# (source FILE names in byte order, the folder not counting; suites within a file in line order), each with its
+# display name, its @Test count (its body, its nested types, and every `extension <Type>` block in the target),
+# over the code with comments and strings blanked (vx-1324's reader, `blank`). Read-only.
+# Usage: python3 -I suites.py <count-tests.py> <test-target-folder> [<GATE.log>]  → TSV on stdout
+import os, re, sys
+src = open(sys.argv[1]).read()
+exec(src.split("def body_end")[0])          # `blank`
+_blank = blank
+def blank(t):
+    # a Swift regex literal #/…/# holds quotes the reader would take for a string: blank it first, length kept
+    t = re.sub(r'#/.*?/#', lambda m: ''.join(ch if ch == '\n' else ' ' for ch in m.group(0)), t, flags=re.S)
+    return _blank(t)
+def body_end(code, open_idx):
+    d = 0
+    for k in range(open_idx, len(code)):
+        if code[k] == '{': d += 1
+        elif code[k] == '}':
+            d -= 1
+            if d == 0: return k
+    return len(code)
+root = sys.argv[2]
+files = []
+for dp, dn, fn in os.walk(root):
+    rel = os.path.relpath(dp, root)
+    if 'scratchpad' in rel.split(os.sep): continue
+    for f in fn:
+        if f.endswith('.swift'): files.append(os.path.join(dp, f))
+files.sort(key=lambda p: os.path.basename(p).encode())
+raw = {f: open(f, encoding='utf-8').read() for f in files}
+code = {f: blank(raw[f]) for f in files}
+decl = re.compile(r'\b(struct|class|enum|actor|extension)\s+([A-Za-z_]\w*)')
+# top-level declarations: depth-0 matches
+tops = []   # (file, line, kind, name, s, e)
+for f in files:
+    c = code[f]; depth = 0; i = 0; n = len(c)
+    while i < n:
+        ch = c[i]
+        if ch == '{': depth += 1; i += 1; continue
+        if ch == '}': depth -= 1; i += 1; continue
+        if depth == 0:
+            m = decl.match(c, i)
+            if m and (i == 0 or not (c[i-1].isalnum() or c[i-1] == '_')):
+                ob = c.find('{', m.end())
+                if ob < 0: i = m.end(); continue
+                e = body_end(c, ob)
+                tops.append((f, c[:m.start()].count('\n') + 1, m.group(1), m.group(2), ob, e))
+                i = e + 1; continue
+        i += 1
+tests_in = {}
+for (f, line, kind, name, s, e) in tops:
+    tests_in[name] = tests_in.get(name, 0) + len(re.findall(r'@Test\b', code[f][s:e]))
+gate = {}
+if len(sys.argv) > 3:
+    for l in open(sys.argv[3], encoding='utf-8', errors='replace'):
+        m = re.match(r'^(\d\d:\d\d:\d\d) ◇ Suite "(.*)" started\.$', l.rstrip('\n'))
+        if m and m.group(2) not in gate: gate[m.group(2)] = m.group(1)
+seen = set()
+print("order\tfile\tline\ttype\ttests\tdisplay\tgate_start")
+k = 0
+for (f, line, kind, name, s, e) in tops:
+    if kind == 'extension' or name in seen: continue
+    if tests_in.get(name, 0) == 0:
+        # a suite only if marked @Suite with tests somewhere (none) — skip containers with no tests
+        continue
+    seen.add(name)
+    # the @Suite display name: the raw text between the previous top-level end and this declaration
+    head_start = raw[f].rfind('\n}', 0, s)
+    head = raw[f][max(0, head_start):s]
+    dm = None
+    for mm in re.finditer(r'@Suite\s*\(\s*"((?:[^"\\]|\\.)*)"', head): dm = mm
+    disp = dm.group(1).replace('\\"', '"') if dm else name
+    k += 1
+    print(f"{k}\t{os.path.relpath(f, root)}\t{line}\t{name}\t{tests_in[name]}\t{disp}\t{gate.get(disp, '')}")

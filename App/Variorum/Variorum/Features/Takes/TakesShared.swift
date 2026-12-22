@@ -69,7 +69,37 @@ enum TakesEmptyStateDoors {
 
     static func reset() { rendered = [] }
 }
+
+/// **The fan style the Takes board's header SPOKE, in order** — per note, each
+/// value the header's `style:` menu took, from its first render on. A SwiftUI
+/// label is drawn, not mounted, so the header declares it (the
+/// `TakesEmptyStateDoors` precedent).
+@MainActor
+enum TakesHeaderFanStyle {
+    static var shown: [String: [FanStyle]] = [:]
+
+    static func record(_ postID: String, _ style: FanStyle) {
+        shown[postID, default: []].append(style)
+    }
+
+    static func reset() { shown = [:] }
+}
 #endif
+
+extension View {
+    /// The DEBUG oracle write (a no-op outside DEBUG): the header's fan style,
+    /// at its first render and at every change after.
+    @ViewBuilder
+    func recordHeaderFanStyle(_ postID: String, _ style: FanStyle) -> some View {
+        #if DEBUG
+        self.onChange(of: style, initial: true) { _, style in
+            TakesHeaderFanStyle.record(postID, style)
+        }
+        #else
+        self
+        #endif
+    }
+}
 
 /// The empty note's card — the line and its doors, one face for Takes and
 /// Lenses. The board supplies the acts and its own framing.

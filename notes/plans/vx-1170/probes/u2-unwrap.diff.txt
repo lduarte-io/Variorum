@@ -1,0 +1,34 @@
+diff --git a/App/Variorum/VariorumTests/TakesFindBoardTests.swift b/App/Variorum/VariorumTests/TakesFindBoardTests.swift
+index 6f7c18ceb..14838fb84 100644
+--- a/App/Variorum/VariorumTests/TakesFindBoardTests.swift
++++ b/App/Variorum/VariorumTests/TakesFindBoardTests.swift
+@@ -572,15 +572,7 @@ struct TakesFindBoardTests {
+             (a READ pane holding it, no live pane and never the field's editor since ⌘F) — a third state: \(facts)
+             """, sourceLocation: sourceLocation)
+         if misrouted {
+-            // Not intermittent: this branch runs only when the field did not
+-            // take the keyboard, so the expectation inside always fails here —
+-            // the misroute's intermittency is whether the branch runs at all.
+-            withKnownIssue(
+-                "VX-1293: SwiftUI's focus bridge carried the bar's one focus request out against a READ pane after the landing had ended",
+-                sourceLocation: sourceLocation
+-            ) {
+-                #expect(fieldTook, "the find field took the keyboard after ⌘F — \(facts)", sourceLocation: sourceLocation)
+-            }
++            #expect(fieldTook, "the find field took the keyboard after ⌘F — \(facts)", sourceLocation: sourceLocation)
+         }
+         return false
+     }
+@@ -862,11 +854,7 @@ struct TakesFindBoardTests {
+                 a third state: neither the field holding the keyboard nor the traced misroute (a READ \
+                 pane holding it, no pane claim on the way, the field never holding it) — \(facts)
+                 """)
+-            withKnownIssue(
+-                "VX-1293: SwiftUI's focus bridge carries the bar's one focus request out against a READ pane when ⌘F follows the landing's late correction"
+-            ) {
+-                #expect(held, "the find field took the keyboard — \(facts)")
+-            }
++            #expect(held, "the find field took the keyboard — \(facts)")
+         }
+     }
+ 

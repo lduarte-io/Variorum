@@ -1,0 +1,8 @@
+#!/bin/zsh
+# fw3fix <name> — puts P35 back in Write (PART A's road): a click on P35's first line, ⌘←, ⇧→ ×7, ⌫; OCR'd back.
+source ${0:h}/w-lib-b.zsh
+wk_seq C:${FIXPT:-760,325} W:400 K:'key code 123 using command down' W:200 K:"repeat ${2:-7} times
+key code 124 using shift down
+delay 0.05
+end repeat" W:300 CAP:$1-sel K:'key code 51' W:1200 CAP:$1-fixed || { print "FIX REFUSED rc=$?"; exit 9; }
+$WB/w-ocr $WS/$1-fixed.png | cut -f4 | grep -E 'P35|in note' | head -2

@@ -1,0 +1,24 @@
+#!/bin/zsh
+# usage: lr1-window.zsh — ladder round 1's fix window, every leg through lr1-leg.zsh.txt, one at a time, in the plan's order.
+# Never edit this file while a shell runs it: write a new file instead.
+T=$HOME/dev/variorum-vx-1170
+L=$T/notes/plans/vx-1170/probes/lr1-leg.zsh.txt
+D=$T/App/Variorum/DerivedData
+FIX=$D/vx1170-lr1-fix; REV=$D/vx1170-lr1-rev
+W=$D/vx1170-lr1-window; mkdir -p $W
+P=$W/PROGRESS
+leg() { print "START $1 $(date '+%T')" >> $P; zsh $L "$@"; print "END $1 $(date '+%T') done=$(cat $W/$1.done) $(grep -a 'run line:' $W/$1.meta | cut -c1-170) | $(grep -a '^view-update warnings:' $W/$1.meta)" >> $P; }
+CONSEQ='TakesArticleScrollTests/aShortRowStraddlingTheFoldComesBackAboveItAfterTypingElsewhere()'
+STRADDLE='TakesArticleScrollTests/aShortRowStraddlingTheFoldComesBackAboveIt()'
+MINT=(CompareOutlineMintColumnTests CompareOutlineMintOncePerFlightTests)
+print "WINDOW START $(date '+%F %T') MINT=${#MINT}" >> $P
+leg EVR $REV 5 normal - PaneFirstWidthTests
+leg CSR $REV 1 normal - $CONSEQ
+for i in 1 2 3; do leg EVF$i $FIX 5 normal - PaneFirstWidthTests; done
+for i in 1 2 3; do leg CSF$i $FIX 1 normal - $CONSEQ; done
+leg SPF $FIX 1 normal - $STRADDLE
+leg NAT $FIX 5 normal TEST_RUNNER_VX788N_PROBE=1 ZZVX788NaturalProbe
+leg CARD $FIX 17 normal - TakesCardHeightTests
+leg FIND $FIX 12 normal - TakesFindBoardTests
+leg MINT $FIX 6 normal - $MINT
+print "WINDOW END $(date '+%F %T')" >> $P

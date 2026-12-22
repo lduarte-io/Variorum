@@ -2,15 +2,12 @@
 //  TakesOpenFanRule.swift
 //  Variorum (Mac)
 //
-//  **VX-733 (VX-770 batch 3) — when an open fan has COLLAPSED.** Her
-//  recording: in slot split, ⌥⌘Z removed an AI's second takes from two open
-//  blocks; the board went to one column, but both blocks kept the open-fan
-//  wash — through a trip to Write and back — until she pressed "close all".
-//  The traced mechanism (the run record's BATCH 3 trace): the wash IS the open
-//  set's membership (`TakesBoardLayout.isBloomed`), and the open set was only
-//  ever reconciled against which blocks the note still HOLDS (VX-428's
-//  first-projection prune) — never against whether an open block still has
-//  takes to open.
+//  **When an open fan has COLLAPSED** (VX-733). The open-fan wash IS the open
+//  set's membership (`TakesBoardLayout.isBloomed`), and reconciling the open
+//  set only against which blocks the note still HOLDS (VX-428's
+//  first-projection prune) leaves a block whose takes went away — a ⌥⌘Z that
+//  removed its second takes — washed as open, through a trip to Write and
+//  back, until "close all".
 //
 //  By state alone the board cannot tell a fan that collapsed from a block whose
 //  first-take door (⑂+, R72) she opened on purpose: both are open with one
@@ -18,8 +15,7 @@
 //  one take at the board's last sight and now holds exactly its one. Its open
 //  state belonged to takes that are gone; it closes. Everything else stays as
 //  she left it:
-//  - a block that still holds two or more takes stays open (her R-770-1 — the
-//    stay-open behaviour stays);
+//  - a block that still holds two or more takes stays open (R-770-1);
 //  - a block she opened through its first-take door never held two, so
 //    nothing collapsed;
 //  - a block the note no longer holds is not "collapsed" (VX-428's in-showing
@@ -27,8 +23,8 @@
 //    back open);
 //  - a gap slot (a sync race's missing row) is no evidence of anything.
 //
-//  "Takes" here counts ARCHIVED takes too (`liveVariantCount`) — PROVISIONAL
-//  B3-P1 (a): an archived take stays on its block and the open block shows it
+//  "Takes" here counts ARCHIVED takes too (`liveVariantCount`; QUESTIONS #259,
+//  B3-P1): an archived take stays on its block and the open block shows it
 //  ("archived · n", the road back the archive receipt names), so archiving a
 //  fan's second take keeps the block open exactly as before.
 //
@@ -69,5 +65,24 @@ enum TakesOpenFanRule {
             gone.insert(slot.blockID)
         }
         return gone
+    }
+
+    /// The blocks whose strip PAGE belongs to a fan that is gone: a page is
+    /// kept for them, and `slots` shows them holding at most their one take
+    /// (counted as `collapsed` counts, archived included). A strip of one card
+    /// has no page to turn, so a page kept for it is the old fan's — and a fan
+    /// that regrows is a new strip, born at its first page. This reaches the
+    /// fans the open set never held (a follow-the-scroll bloom, R25), which
+    /// `collapsed` cannot. A gap, and a block the note no longer holds, are
+    /// left as they are. Empty, and no pass at all, when nothing is paged.
+    nonisolated static func stalePages(
+        paged: Set<String>, in slots: [Queries.RenderedBlock]
+    ) -> Set<String> {
+        guard !paged.isEmpty else { return [] }
+        var stale: Set<String> = []
+        for slot in slots where !slot.isGap && slot.liveVariantCount <= 1 && paged.contains(slot.blockID) {
+            stale.insert(slot.blockID)
+        }
+        return stale
     }
 }

@@ -1,0 +1,36 @@
+// w-ocr <png>... [--rect x,y,w,h]  — prints each image's recognized text lines (Vision, accurate), one
+// "<file>\t<y-top 0..1>\t<x 0..1>\t<text>" per line, top to bottom. The optional rect crops in PIXELS first.
+// Headless; reads nothing but the given files.
+import AppKit
+import Vision
+
+var files: [String] = []
+var rect: CGRect?
+var args = CommandLine.arguments.dropFirst()
+while let a = args.first {
+    args = args.dropFirst()
+    if a == "--rect", let v = args.first {
+        args = args.dropFirst()
+        let n = v.split(separator: ",").compactMap { Double($0) }
+        if n.count == 4 { rect = CGRect(x: n[0], y: n[1], width: n[2], height: n[3]) }
+    } else { files.append(a) }
+}
+for f in files {
+    guard let img = NSImage(contentsOfFile: f),
+          var cg = img.cgImage(forProposedRect: nil, context: nil, hints: nil) else {
+        print("\(f)\tERROR\tunreadable"); continue
+    }
+    if let r = rect, let c = cg.cropping(to: r) { cg = c }
+    let req = VNRecognizeTextRequest()
+    req.recognitionLevel = .accurate
+    req.usesLanguageCorrection = false
+    let h = VNImageRequestHandler(cgImage: cg, options: [:])
+    try? h.perform([req])
+    let obs = (req.results ?? []).sorted { $0.boundingBox.maxY > $1.boundingBox.maxY }
+    if obs.isEmpty { print("\(URL(fileURLWithPath: f).lastPathComponent)\t-\t-\t(no text)") }
+    for o in obs {
+        let t = o.topCandidates(1).first?.string ?? ""
+        print(String(format: "%@\t%.3f\t%.3f\t%@", URL(fileURLWithPath: f).lastPathComponent,
+                     1 - o.boundingBox.maxY, o.boundingBox.minX, t))
+    }
+}

@@ -1,0 +1,44 @@
+#!/bin/zsh
+# usage: w-nat-leg.zsh <LEG> — ONE natural-cycle probe run (F-1170-17's NAT x5): the kept FIX product
+# ~/dev/variorum-vx-1170/App/Variorum/DerivedData/vx1170-lr1-fix (app and test code = 5ff293240's = the walk tip's;
+# the probe v2 compiled in) · (ZZVX788NaturalProbe) · TEST_RUNNER_VX788N_PROBE=1 · the normal host · expect >= 5.
+# lr1-leg.zsh's shape, with its own window folder and the per-run seed readout the pre-written verdicts turn on.
+LEG=$1
+T=$HOME/dev/variorum-vx-1170
+P=$T/App/Variorum/DerivedData/vx1170-lr1-fix
+W=$T/App/Variorum/DerivedData/vx1170-walk-nat; mkdir -p $W
+E=$HOME/dev/variorum/App/Variorum/DerivedData/vx1170-evidence
+X=$(print -l $P/Build/Products/Variorum_Variorum_macosx*.xctestrun | head -1)
+ips() { ls ~/Library/Logs/DiagnosticReports/Variorum-*.ips 2>/dev/null | wc -l | tr -d ' ' }
+inst() { print "lx=[$(pgrep -lx Variorum | tr '\n' ';')] f=[$(pgrep -lf 'MacOS/Variorum$' | tr '\n' ';')]" }
+{
+  print "LEG $LEG START $(date '+%F %T')"; uptime
+  print "products $P · xctestrun $X · host normal · knobs TEST_RUNNER_VX788N_PROBE=1 · selections 1 (ZZVX788NaturalProbe)"
+  print "tree $(git -C $T rev-parse --short HEAD) porcelain=[$(git -C $T status --porcelain | tr '\n' ';')]"
+  print "instances at start: $(inst)"; print "ips at start: $(ips)"
+  print "problem reporter at start: [$(pgrep -x 'Problem Reporter' | tr '\n' ';')]"
+  print "other builds: [$(pgrep -x 'xcodebuild|swift-build|swift-frontend' | tr '\n' ';')]"
+} > $W/$LEG.meta 2>&1
+cd $T/App/Variorum
+env TEST_RUNNER_VX788N_PROBE=1 xcodebuild test-without-building -xctestrun $X -destination 'platform=macOS' \
+  -resultBundlePath $W/$LEG.xcresult -only-testing:VariorumTests/ZZVX788NaturalProbe > $W/$LEG.log 2>&1
+rc=$?
+$T/Tools/assert-tests-ran $W/$LEG.xcresult $W/$LEG.log --expect-at-least 5 > $W/$LEG.assert 2>&1; arc=$?
+V=$(grep -a -E '^VX788N\|.*\|VERDICT' $W/$LEG.log)
+{
+  print "command exit: $rc · assert exit: $arc"
+  print "run line: $(grep -a -E 'Test run with [0-9]+ tests? in [0-9]+ suites?' $W/$LEG.log | tail -1)"
+  print "assert: $(grep -a -E 'executed|skipped|GREEN|RED' $W/$LEG.assert | tr '\n' ' ' | cut -c1-400)"
+  print "restarts: $(grep -a -c 'Restarting after unexpected exit' $W/$LEG.log)"
+  print "failing: $(grep -a -E '^✘ Test .* recorded an issue' $W/$LEG.log | sed -E 's/ at [A-Za-z]+\.swift.*//' | sort -u | tr '\n' ';')"
+  print "view-update warnings: $(grep -a -c 'Modifying state during view update' $W/$LEG.log)"
+  print "VX788N verdicts: $(print -r -- $V | grep -c VERDICT) · clean: $(print -r -- $V | grep -c 'seed=0 offAtWidth=0 unplaced=0.*standing=0')"
+  print "seed total: $(print -r -- $V | sed -nE 's/.* seed=([0-9]+) .*/\1/p' | awk '{s+=$1} END {print s+0}') · offAtWidth total: $(print -r -- $V | sed -nE 's/.* offAtWidth=([0-9]+) .*/\1/p' | awk '{s+=$1} END {print s+0}') · unplaced total: $(print -r -- $V | sed -nE 's/.* unplaced=([0-9]+) .*/\1/p' | awk '{s+=$1} END {print s+0}')"
+  print "not clean: [$(print -r -- $V | grep -v 'seed=0 offAtWidth=0 unplaced=0.*standing=0' | tr '\n' ';')]"
+  print "S5-toggleon-study-reordered: [$(print -r -- $V | grep 'S5-toggleon-study-reordered' | tr '\n' ';')]"
+  print "instances at end: $(inst)"; print "ips at end: $(ips)"
+  print "problem reporter at end: [$(pgrep -x 'Problem Reporter' | tr '\n' ';')]"
+  print "LEG $LEG END $(date '+%F %T')"; uptime
+} >> $W/$LEG.meta 2>&1
+mkdir -p $E; cp $W/$LEG.log $E/w-$LEG.log
+print "$rc $arc" > $W/$LEG.done
