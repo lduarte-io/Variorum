@@ -44,6 +44,7 @@ Tickets filed:
 
 \* Filed for Takes & Compare's closeout.
 
-## Mobile parity
+## Other lines
 
-Nothing mobile-visible: this run changes no file of the phone app, its tests, the shared code or the core.
+- **Mobile parity:** nothing mobile-visible: this run changes no file of the phone app, its tests, the shared code or the core.
+- **`Tools/canon-size`:** `[CANON-SIZE]` (one sentence added to CLAUDE.md, the only loaded file this run changes).
