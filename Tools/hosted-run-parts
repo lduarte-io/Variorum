@@ -17,7 +17,8 @@ RUN takes a fresh enumeration as its first act, plans from it, runs every part, 
 result file. The .xctestrun must lie in this script's own checkout. --parts takes 2 to 12; one part is
 Tools/hosted-run --whole. --expect-at-least is the tests the whole target must execute, the repeats taken out.
 CHECK reads an evidence folder again and derives the verdict from it. It runs no test, touches no stage and writes
-nothing; for a folder nobody has changed it prints the result file's own bytes, and it exits as the result file says.
+nothing; for a folder nobody has changed it prints the result file's own bytes, and it exits as the result file says. A
+long list of names is cut only where missing.txt holds that very list; otherwise CHECK prints it whole.
 
 THE PLAN. Which tests there are comes from the enumeration alone (xcodebuild -enumerate-tests on the products that run).
 The order comes from the sources: a type stands where its declaration does, by source file name in byte order and then
@@ -30,8 +31,8 @@ from the lists as they stand on disk: no type in two lists, and lists and instru
 
 THE EVIDENCE FOLDER: enumeration/ (enum.json, console.log) · plan/ (plan.txt the proof; part-K.txt one type to a line;
 part-K.command the exact line of part K) · part-K/ (Tools/hosted-run's own folder) · run.json (what RUN did, its pid to
-stop it by, and why a part was not started) · missing.txt (only when a list of names in the result was cut) · result.txt, last and whole: its
-presence means the run has finished.
+stop it by, and why a part was not started) · missing.txt (only when a list of names in the result was cut: the list,
+whole) · result.txt, last and whole: its presence means the run has finished.
 
 THE VERDICT needs two readings of every part, and they must agree. The NAMES: every test planned for the part has one
 result in its result bundle, and nothing else has. Tools/assert-tests-ran's VERDICT on the same bundle and log. Neither
@@ -574,8 +575,21 @@ class Outcome:
         self.text, self.code, self.cut_lists = text, code, list(cut_lists)
 
 
-def derive(evidence):
-    """The result file's text and the exit code, from what the folder holds."""
+def whole_list(title, names):
+    """A list as missing.txt holds it."""
+    return f"{title} ({len(names)}):\n" + "".join(f"  {name}\n" for name in names)
+
+
+def lists_kept(evidence):
+    try:
+        return (evidence / "missing.txt").read_text(encoding="utf-8")
+    except OSError:
+        return ""
+
+
+def derive(evidence, lists_to_come=False):
+    """The result file's text and the exit code, from what the folder holds. `lists_to_come`: RUN is reading, and writes
+    every list it cuts to missing.txt afterwards."""
     evidence = Path(evidence)
     try:
         state = json.loads((evidence / "run.json").read_text(encoding="utf-8"))
@@ -597,7 +611,7 @@ def derive(evidence):
             f"the claim: {state.get('claim_said', 'unread')}", f"hosted-run-parts exit: {code}"]) + "\n", code)
     enumeration = read_enumeration(evidence / "enumeration" / "enum.json")
     plan = Plan(evidence / "plan", enumeration, state["parts_asked"], state["expect"])
-    return Whole(evidence, state, plan, load_reader()).outcome(head)
+    return Whole(evidence, state, plan, load_reader(), None if lists_to_come else lists_kept(evidence)).outcome(head)
 
 
 def products_line(state, sameness):
@@ -609,8 +623,8 @@ def products_line(state, sameness):
 class Whole:
     """Every part's reading, held against the plan."""
 
-    def __init__(self, evidence, state, plan, reader):
-        self.evidence, self.state, self.plan = evidence, state, plan
+    def __init__(self, evidence, state, plan, reader, kept):
+        self.evidence, self.state, self.plan, self.kept = evidence, state, plan, kept
         self.why = ["the plan on disk does not hold: " + "; ".join(plan.faults[:NAMES_SHOWN])] if plan.faults else []
         self.parts, self.aside, self.cut_lists = {}, [], []
         for k in range(1, plan.parts + 1):
@@ -756,7 +770,7 @@ class Whole:
                          *(["  " + self.listed("failed there", failed)] if failed else [])]
 
     def listed(self, title, names):
-        if len(names) > NAMES_SHOWN:
+        if len(names) > NAMES_SHOWN and (self.kept is None or whole_list(title, names) in self.kept):
             self.cut_lists.append((title, names))
             return f"{title}: {', '.join(names[:NAMES_SHOWN])} … and {len(names) - NAMES_SHOWN} more (the run wrote them all to missing.txt)"
         return f"{title}: {', '.join(names) or 'none'}"
@@ -966,15 +980,13 @@ class Run:
         self.state["ended"] = stamp()
         self.save()
         try:
-            outcome = derive(self.evidence)
+            outcome = derive(self.evidence, lists_to_come=True)
         except Exception as error:
             traceback.print_exc()
             outcome = Outcome(f"VERDICT: INCOMPLETE ({INCOMPLETE}) — the evidence cannot be read: {type(error).__name__}: {error}\n"
                               f"the claim: {self.state['claim_said']}\nhosted-run-parts exit: {INCOMPLETE}\n", INCOMPLETE)
         if outcome.cut_lists:
-            (self.evidence / "missing.txt").write_text(
-                "".join(f"{title} ({len(names)}):\n" + "".join(f"  {n}\n" for n in names) for title, names in outcome.cut_lists),
-                encoding="utf-8")
+            (self.evidence / "missing.txt").write_text("".join(whole_list(*cut) for cut in outcome.cut_lists), encoding="utf-8")
         partial = self.evidence / "result.txt.partial"
         partial.write_text(outcome.text, encoding="utf-8")
         os.replace(partial, self.evidence / "result.txt")

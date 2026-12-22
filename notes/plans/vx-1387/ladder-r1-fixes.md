@@ -11,7 +11,7 @@ Brief: `notes/plans/vx-1387/ladder.md`, THE FIX SESSION'S BRIEF. The findings: `
 | 1 | the summary hides a red or a crash in a part that is itself INCOMPLETE | RED (`check-incomplete-names-its-red`) | `Whole.outcome` | DONE |
 | 2 | a commit in the checkout during the run | RED (`run-tree-moves`) | `Run.not_ready` | DONE |
 | 3 | the products watch over a file that cannot be read | RED (`run-products-unread`) | `same_products`, `Products.not_the`, `do_run` | DONE |
-| 4 | CHECK points at a `missing.txt` that is not there | PENDING | PENDING | NOT STARTED |
+| 4 | CHECK points at a `missing.txt` that is not there | RED (`check-long-list`) | `Whole.listed` | DONE |
 | 8 | the claim's line vouches for a part run by hand | PENDING | PENDING | NOT STARTED |
 | 9 | a host left over by an enumeration that timed out (pin first; green means record only) | PENDING | PENDING | NOT STARTED |
 | A-1387-8 | a part set aside only for losing the front does not count once run again | PENDING | PENDING | NOT STARTED |
@@ -66,6 +66,18 @@ That is the false GREEN: exit 0 over a rebuilt test bundle.
 The class's doc now says what the checksum covers (the run file, the test executable and the files beside the app's executable) and that the app's frameworks and resources are not in it.
 
 **Mutants:** `unread-products-agree` (exit 0 again), `unread-products-start`, `unread-products-agree-in-check`: all red. `products-unwatched`, `hand-products-unread` and `part-products-unread` were re-pointed at the new lines and are red as before, the last two on this pin too.
+
+### Finding 4 — CHECK's pointer to a `missing.txt`
+
+**The mechanism.** `listed` cut every list over twenty names and said the run had written it to missing.txt. RUN does write it, after its reading; CHECK writes nothing. So after a part run by hand the names past twenty were in no text and in no file.
+
+**The pin on the code as it stood** (`check-long-list`: the guard stops RUN before part 2, parts 2 to 4 are run by hand with 30 failures):
+
+> FAIL check-long-list — … CHECK's exit and the failed names it leaves out: (1, ['SkippedTests/one()', 'SkippedTests/two()', 'KiwiTests/one()', …]), not (1, [])
+
+**The fix.** CHECK cuts a list and names missing.txt only when that file holds that very list, whole; otherwise it prints every name. "There" is read as "there and holding this list" because the reviewer's evidence has both cases: no file at all, and an older list RUN left before the parts were run by hand (the pin's second staging). RUN still cuts and then writes the file, so CHECK of a folder nobody changed prints the result file's own bytes (`run-long-list` now asks that too).
+
+**Mutants:** `missing-file-taken-for-granted`, `any-missing-file-will-do` (an older list is taken for this one), `kept-list-unread`: all red.
 
 ## FOR THE ORCHESTRATOR
 

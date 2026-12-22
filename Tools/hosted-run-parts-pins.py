@@ -1341,6 +1341,9 @@ MUTANTS = [
                                  "        except KeyError as error:\n            traceback.print_exc()\n            outcome")], "run-unread-evidence"),
     ("lapse-unsaid", [('at every part" if stands else', 'at every part" if True else')], "run-claim-lapses"),
     ("long-list-lost", [("        if outcome.cut_lists:\n", "        if False:\n")], "run-long-list"),
+    ("missing-file-taken-for-granted", [("and (self.kept is None or whole_list(title, names) in self.kept):", "and True:")], "check-long-list"),
+    ("any-missing-file-will-do", [("or whole_list(title, names) in self.kept):", "or self.kept):")], "check-long-list"),
+    ("kept-list-unread", [('        return (evidence / "missing.txt").read_text(encoding="utf-8")\n', '        return ""\n')], "run-long-list"),
     ("gone-run-unnoticed", [('if ran.get("start") and ran["start"] not in starts:', "if False:")], "check-run-gone"),
 ]
 
