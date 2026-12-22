@@ -212,6 +212,17 @@ struct MCPClientCapabilitiesServerTests {
         }
     }
 
+    /// The answer carries the id the client sent, one shaped like a data URL
+    /// included.
+    @Test func theAnswerCarriesTheIDAsItWasSent() async throws {
+        let h = try ServerHarness()
+        defer { h.tearDown() }
+        for id in ["one", "data:,one", "data:text/plain;base64,b25l"] {
+            let answer = try await first(h, CapturedCodex.initialize.replacingOccurrences(of: #""id":1"#, with: "\"id\":\"\(id)\""))
+            #expect(answer?["id"] as? String == id && result(answer)?["serverInfo"] != nil, "\(id): \(String(describing: answer))")
+        }
+    }
+
     /// What MCP does not allow is still the SDK's to refuse, on the request's
     /// own id — an entry of another shape, a field that is no object, and any
     /// other fault, Codex's own entry beside it or not.
