@@ -470,13 +470,14 @@ class Reading:
             self.why.append(f"Tools/hosted-run wrote {WORDS.get(self.wrote, 'no verdict')}, and it now reads {WORDS[self.code]}")
 
     def own_log(self, scratch):
-        """The log, or a copy that names this folder's bundle. A log names its bundle by the path it was written to, and
-        after a folder is set aside another run's bundle can stand there: assert-tests-ran would read that one too."""
+        """The log, or a copy that names this folder's bundle. A log names its bundle by the path it was written to. Once a
+        folder is set aside or moved, that path holds nothing or another run's bundle, and assert-tests-ran would count the
+        log as a run of its own, or read that other bundle with it."""
         log, mine = self.folder / "console.log", str(self.folder / "result.xcresult")
         lines, moved = self.log.splitlines(), False
         for n, line in enumerate(lines):
             found = self.reader.BUNDLE_LINE.search(line.strip()) if ".xcresult" in line else None
-            if found and os.path.exists(found[1]) and os.path.realpath(found[1]) != os.path.realpath(mine):
+            if found and os.path.realpath(found[1]) != os.path.realpath(mine):
                 lines[n], moved = line.replace(found[1], mine), True
         if not moved:
             return str(log)

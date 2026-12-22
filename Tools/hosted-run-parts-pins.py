@@ -285,9 +285,9 @@ def stand_in_hosted_run(arguments):
     value = {options[i]: options[i + 1] for i in range(len(options) - 1) if options[i].startswith("--")}
     folder = Path(value["--evidence"])
     k = int(re.search(r"part-(\d+)", folder.name)[1])
-    if folder.exists():
-        return 71
     acts, shape = shape_of(case, k, "acts"), shape_of(case, k)
+    if folder.exists() or acts.get("refuses"):
+        return 71
     facts = dict(json.loads((case / "facts.json").read_text()), env=dict(os.environ), start=f"{time.time():.6f}",
                  xctestrun=command[command.index("-xctestrun") + 1])
 
@@ -865,6 +865,25 @@ def run_told_to_stop(bench):
     return first(*seen)
 
 
+@pin("a part Tools/hosted-run refuses to start: the later parts still run, INCOMPLETE, its exit said")
+def run_part_refused(bench):
+    world = bench.world()
+    world.shapes({}, {2: {"refuses": True}})
+    return first(differs((world.run(), world.parts_run()), (5, [1, 2, 3, 4]), "exit and parts"),
+                 wants(world.result, "part 2 of 4 — INCOMPLETE — Tools/hosted-run ended 71 and its folder is not here",
+                       "no verdict: 11 enumerated tests have no result; part 2 INCOMPLETE"))
+
+
+@pin("a list of more than twenty names is cut in the result, with its count, and whole in missing.txt")
+def run_long_list(bench):
+    world, dropped = bench.world(), names_of(EVERYWHERE)
+    world.shapes({k: {"drop": names_of(LISTS[k - 1]) + dropped} for k in (2, 3)})
+    code, kept = world.run(), world.evidence / "missing.txt"
+    names = [line for line in (kept.read_text() if kept.exists() else "").splitlines() if line.startswith("  VariorumTests/")]
+    return first(differs((code, len(names), len(set(names))), (5, 32, 32), "exit and names in missing.txt"),
+                 wants(world.result, " … and 12 more (the run wrote them all to missing.txt)\n"))
+
+
 @pin("the claim: untouched without --release; with it released once, after green, red and a stop, and never another's")
 def run_release(bench):
     seen = []
@@ -883,6 +902,9 @@ def run_release(bench):
                      wants(world.result, f"Tools/stage release --who {CLAIM} (exit 0): STAGE RELEASED")]
         else:
             seen += [wants(now, f"STAGE HELD by '{CLAIM}'"), differs(added, "", "the stage's log")]
+    world = bench.world()
+    world.put("enumeration.how", "failed")
+    seen += [differs((world.run("--release"), world.stage("status")), (74, "STAGE FREE"), "exit and stage after a refused enumeration")]
     return first(*seen)
 
 
@@ -931,8 +953,11 @@ def contents(folder):
 def check_same_text(bench):
     world, seen = bench.world(), []
     world.shapes({2: {"answers": {"CamelTests/t3()": "Failed"}}, 4: {"unreadable": True}})
-    code = world.run()
-    for folder, want, text in ((world.evidence, code, world.result), (bench.green.evidence, 0, bench.green.result)):
+    code, refused = world.run(), bench.world()
+    refused.put("enumeration.how", "failed")
+    refused.run()
+    for folder, want, text in ((world.evidence, code, world.result), (bench.green.evidence, 0, bench.green.result),
+                               (refused.evidence, 74, refused.result)):
         before = contents(folder)
         seen += [differs(bench.check(folder), (want, text), "CHECK"), "it wrote" if contents(folder) != before else None]
     return first(differs(code, 5, "RUN's exit"), *seen)
@@ -1073,6 +1098,29 @@ def check_aside_reads_its_own(bench):
                                                  "VERDICT: RED (1) — part 4 RED\n"))
 
 
+@pin("evidence moved whole, its old place gone, reads as it did")
+def check_moved(bench):
+    folder = bench.evidence()
+    for log in folder.glob("part-*/console.log"):
+        log.write_text(log.read_text().replace(str(folder), "/nowhere/whole"))
+    code, text = bench.check(folder)
+    return first(differs(code, 0, "exit"), wants(text, GREEN_SUMMARY))
+
+
+@pin("a run whose driver was killed in part 3: CHECK reads what is there and gives no verdict")
+def check_run_killed(bench):
+    def killed(state):
+        state["parts"].pop("4")
+        state["parts"]["3"] = {n: state["parts"]["3"][n] for n in ("started", "before")}
+    folder = bench.evidence(state=killed)
+    shutil.rmtree(folder / "part-4")
+    (folder / "part-3/result.txt").unlink()
+    code, text = bench.check(folder)
+    return first(differs(code, 5, "exit"), wants(
+        text, "part 3 of 4 — INCOMPLETE — Tools/hosted-run did not finish in it (no result.txt)",
+        "part 4 of 4 — NOT STARTED — the run ended before it", "no verdict: 8 enumerated tests have no result; part 3 INCOMPLETE; part 4 was not started"))
+
+
 @pin("a run RUN started and nobody can show any more: INCOMPLETE")
 def check_run_gone(bench):
     folder = bench.evidence({4: {"start": "another time"}})
@@ -1106,6 +1154,7 @@ MUTANTS = [
     ("twice-listed-passes", [("    if twice:\n", "    if False:\n")], "enum-twice-listed"),
     ("enumeration-unbounded", [("and time.monotonic() < limit:\n            time.sleep(POLL_SECONDS)\n        if child.poll()",
                                 ":\n            time.sleep(POLL_SECONDS)\n        if child.poll()")], "enum-late"),
+    ("enumeration-exit-unread", [("        if child.returncode:\n", "        if False:\n")], "enum-failed"),
     ("claim-unasked", [("    if not held:\n        raise", "    if False:\n        raise")], "run-refused"),
     ("guard-unasked", [("    if not clear:\n        raise", "    if False:\n        raise")], "run-refused"),
     ("running-app-unseen", [("    if running:\n", "    if False:\n")], "run-refused"),
@@ -1157,7 +1206,8 @@ MUTANTS = [
     ("set-aside-ignored", [("        for reading in self.aside:\n", "        for reading in ():\n")], "check-set-aside"),
     ("aside-by-one-reading", [("codes = [c for c in (self.code, self.wrote) if c is not None]", "codes = [c for c in (self.code,) if c is not None]")],
      "check-set-aside"),
-    ("aside-reads-its-successor", [("        if not moved:\n", "        if True:\n")], "check-aside-reads-its-own"),
+    ("aside-reads-its-successor", [("        if not moved:\n", "        if True:\n")], "check-aside-reads-its-own check-moved"),
+    ("long-list-lost", [("        if outcome.cut_lists:\n", "        if False:\n")], "run-long-list"),
     ("gone-run-unnoticed", [('if ran.get("start") and ran["start"] not in starts:', "if False:")], "check-run-gone"),
 ]
 
