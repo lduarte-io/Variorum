@@ -14,3 +14,10 @@
 - **Left:** `[MERGE]` and `[Q]` (step B3). `closeout-batch.md` still lists all four markers: it is that session's own record.
 - **Checked:** outside `notes/` the branch differs from main by 61 files (three skills, nine under `Tools/`, 49 Mac test files), the same diff as before the merge; and from the tested tree `13220346c` by exactly this run's own 13 files.
 - **What happened since, for a word before B3:** the texts say VX-1313 stays open until a phone run has gone through the driver; the shared gate's phone leg did, and its command ended by itself.
+
+## C1 — this run's branch, before its PR — DONE 2026-12-22, the merge at `e9be617d1`
+
+- **The merge:** `origin/main` (`0dbc89f37`) met ONE conflict, `notes/MCPSpec.md`: this run's handshake line (`58ac410f2`) and Takes & Compare's `take_to_block` edits (`bbfd651c2`) stand in one paragraph, which git reads as one line. Stopped and returned; resolved at the orchestrator's word by keeping both sides' sentences whole. Against main the file differs by the one inserted passage, against this branch as it stood by Takes & Compare's edits, and by nothing else.
+- **Filled:** the phone target's line in the plan's FOR A LATER READER, the handoff and drafts B, C and D; the handoff's canon-size line, "132649  total (harness limit 150000, headroom 17351)"; the STATUS banner; LIVE STATUS rows L, S, M, R and C; pointer lines for A-1387-8 and A-1387-9, each in the ruling's own words.
+- **Left:** `[PR]`, `[MERGE]`, `[Q]` (step C3), and `shared-run.md`'s last line, main against the tested tree (the orchestrator's). The marker names inside the plan's briefs and in `closeout-batch.md` are those texts' own.
+- **Checked:** outside `notes/`, this branch with main merged in is the tested tree `13220346c`, file for file (an empty diff).
