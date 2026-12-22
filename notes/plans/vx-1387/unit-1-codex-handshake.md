@@ -15,9 +15,9 @@ Brief: `notes/plans/fixes/vx-1387-closing-wave-2.md`, UNIT 1 BRIEF. Branch `vx-1
 | 3b — the fix and the pure rule's pins | DONE — 10 of 10 green |
 | 3c — red by behavioural revert, the two mutants | DONE — each red, each restored, `git diff` empty |
 | 3d — `VariorumMCPTests` whole | DONE — 954 of 954 passed, 0 skipped |
-| 3e — the real client against a harness host, headless | IN PROGRESS — it finishes on the fix; its run on R1 (the call put back) is in flight, the committed tree is the restore |
+| 3e — the real client against a harness host, headless | DONE — it finishes on the fix and fails with the ticket's own error on the call put back; restored, `git diff` empty |
 | 3f — the package files unmoved | DONE — the stat is empty |
-| 4 — the use leg's window plan | NOT STARTED |
+| 4 — the use leg's window plan | IN PROGRESS — reading the walk kit and the pane |
 
 No revert is in flight.
 
@@ -176,6 +176,30 @@ Each is one edit to a committed file, run, then restored with `git restore --sta
 ### 3f. The package files
 
 `git diff --stat f7e8c34df HEAD` over `Package.swift`, `Package.resolved`, the workspace's `Package.resolved` and `project.pbxproj` prints nothing: unmoved since the unit began (condition f). Outside `notes/`, the unit changes three files: `MCPHandshake.swift`, `MCPSession.swift` and the new pin file.
+
+### 3e. The real client, headless (added evidence; it does not replace the use leg)
+
+The installed `codex-cli 0.179.0`, fenced as in piece 0 with one more allowance (the harness socket's own folder), its separate configuration naming one server: the shim. The host is a throwaway test that serves an in-memory library through `ServerHarness` until told to stop; it is not in `Tests/`. The client is driven through its own `app-server` door: start a thread, wait for the server's startup status, call `read_note`, list the server's tools.
+
+**What is not the product's own in this leg, said plainly:** the shim is `Sources/VariorumMCPSocket` with the shipped `main.swift`, compiled with one line changed (its home is a scratch folder, so it finds the harness's socket and could never find an installed app's); the library is in memory; the approval was given by an operation, not in the pane.
+
+On the fix:
+
+```
+CLIENT says mcpServer/startupStatus/updated {"durationMs":96,…"error":null,…"name":"variorum","status":"ready",…}
+CLIENT read_note answered {"content":[{"text":"{t:\"the dunes\"}\n\nmarram on the dunes","type":"text"}],"isError":false}
+CLIENT lists variorum: server {…"name":"variorum","title":"Variorum","version":"test",…}, tools export_note, list_my_activity, list_note_lineage, list_notes, read_note, search, show_in_app
+HOST 1782 initializeAnswered named=codex-mcp-client
+```
+
+With the call put back to `opening.firstFrame` (R1), the same client on the same road:
+
+```
+CLIENT says mcpServer/startupStatus/updated {"durationMs":274,…"error":"MCP client for `variorum` failed to start: MCP startup failed: handshaking with MCP server failed: JSON-RPC error: -32603: Internal error: The data couldn’t be read because it isn’t in the correct format.…","name":"variorum","status":"failed",…}
+HOST E7F6 initializeAnswered named=-
+```
+
+That is the ticket's symptom, from the real client, gone with the one call.
 
 ## FOR THE ORCHESTRATOR
 
