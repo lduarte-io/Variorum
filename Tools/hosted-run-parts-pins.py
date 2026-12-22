@@ -96,7 +96,7 @@ def sources():
 # --- one part of a made-up run ----------------------------------------------------------------------------------------
 # A shape says how a part's run differs from the plain one: answers {test: result} · known {test: count} · drop [test] ·
 # extra {test: result} · again [test] (two repetitions) · twice [test] (two cases) · crash · outside (an issue outside
-# every test) · unreadable (no Info.plist) · no_close · table (MiB in use, MiB held) · table_line · line (the run's line)
+# every test) · unreadable (no Info.plist) · no_close · close (the words after the close's pid) · table (MiB in use, MiB held) · table_line · line (the run's line)
 # · other_reading {test: result} (every second reading of the tree) · told · wrote (the exit written down) · tree · start.
 def case_node(name, result, known=0, again=False):
     node = {"nodeType": "Test Case", "name": name.split("/", 1)[1], "nodeIdentifier": name, "children": []}
@@ -185,7 +185,7 @@ def console_lines(k, chosen, answers, shape, bundle):
                      f"page in use ends at 14.2 MiB{more} (4 map entries from 0x13ba58000; pid {pid + (900 if shape.get('crash') else 0)}, "
                      "host up 588 s; macOS 27.0.1)")
     if "ActiveHostCloseTests" in chosen and not shape.get("no_close"):
-        lines.append(f"ACTIVE-HOST|CLOSE pid={pid} active since 06:35:21.301 (586 s); 0 event(s); verdict: held the front")
+        lines.append(f"ACTIVE-HOST|CLOSE pid={pid} " + shape.get("close", "active since 06:35:21.301 (586 s); 0 event(s); verdict: held the front"))
     failed = "Failed" in answers.values()
     return lines + [own_line(answers, shape), "", "Test session results, code coverage, and logs:", f"\t{bundle}", "",
                     f"** TEST EXECUTE {'FAILED' if failed else 'SUCCEEDED'} **"]
@@ -1275,6 +1275,36 @@ def check_set_aside(bench):
         line = next((l for l in text.splitlines() if l.startswith(f"set aside: {name} — ")), "")
         seen += [differs(got, code, f"exit with {name}"), wants(line, words), wants(text, "part 4 of 4 — GREEN (0)", "failed 0,"),
                  wants(text, f"{name}, set aside, read ") if code else None]
+    return first(*seen)
+
+
+@pin("a folder set aside whose only failing tests are the in-front road's own does not count once its part has been run again: listed, its "
+     "close line quoted, the summary says so; with another failing test, a crash, an issue outside every test, no names or no second run, it counts")
+def check_lost_front(bench):
+    close, hold, words = "ActiveHostCloseTests/closes()", "ActiveHostHoldTests/holds()", "active since 06:35:21.301 (586 s); 3 event(s); verdict: 1 failure(s)"
+    lost = {"answers": {close: "Failed"}, "close": words}
+    counts, forgiven = "it read RED, and that still counts", "RED — lost the front; run again, so it does not count\n"
+    never_again = lambda folder: shutil.rmtree(folder / "part-4")
+    seen = []
+    for name, shape, before, code, line, ending in (
+            ("part-4.aside-1", lost, None, 0, forgiven, "VERDICT: GREEN (0) — part 4 was run again: part-4.aside-1 lost the front\n"),
+            ("part-4.aside-1", dict(lost, answers={hold: "Failed", close: "Failed"}), None, 0, forgiven, "part-4.aside-1 lost the front\n"),
+            ("part-4.aside-1", dict(lost, answers={close: "Failed", "KiwiTests/one()": "Failed"}), None, 1, counts, "part-4.aside-1, set aside, read RED\n"),
+            ("part-4.aside-1", dict(lost, crash=True), None, 3, "it read HOST CRASH, and that still counts", "set aside, read HOST CRASH\n"),
+            ("part-4.aside-1", dict(lost, outside=True), None, 1, counts, "part-4.aside-1, set aside, read RED\n"),
+            ("part-4.aside-1", dict(lost, unreadable=True), None, 1, counts, "part-4.aside-1, set aside, read RED\n"),
+            ("an old one", lost, None, 1, counts, "an old one, set aside, read RED\n"),
+            ("part-4.aside-1", lost, never_again, 5, counts, "part 4 INCOMPLETE — besides: part-4.aside-1, set aside, read RED\n"),
+            ("part-4.aside-1", lost, lambda folder: bench.part(folder / "part-4", 4, lost), 1, forgiven,
+             "VERDICT: RED (1) — part 4 RED; part 4 was run again: part-4.aside-1 lost the front\n")):
+        folder = bench.evidence()
+        bench.part(folder / name, 4, shape)
+        if before:
+            before(folder)
+        got, text = bench.check(folder)
+        block = text.partition(f"set aside: {name} — ")[2].partition("\n\n")[0] + "\n"
+        seen += [differs(got, code, f"exit with {name}, {shape}"), wants(block, line), wants(text, ending),
+                 wants(block, f"\n  ACTIVE-HOST|CLOSE pid=4104 {words}\n", "failed there: VariorumTests/") if line is forgiven else None]
     return first(*seen)
 
 
