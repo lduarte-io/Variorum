@@ -237,6 +237,9 @@ def beside_a_run(case, k, acts):
     if acts.get("rebuild"):
         note(case, "App/Variorum/DerivedData/p/Build/Products/Debug/Variorum.app/Contents/PlugIns/VariorumTests.xctest/"
              "Contents/MacOS/VariorumTests", "rebuilt")
+    if acts.get("commit"):
+        facts = json.loads((case / "facts.json").read_text())
+        (case / "facts.json").write_text(json.dumps(dict(facts, tree=commit_in(case, dict(os.environ)))))
     if acts.get("leave_app"):
         left = named_process(app_of(case), f"/bin/sleep {acts['leave_app']}; print -r -- $EPOCHREALTIME > {case}/app.gone")
         (case / "app.pid").write_text(str(left.pid))
@@ -245,6 +248,14 @@ def beside_a_run(case, k, acts):
         until = time.monotonic() + acts["wait"]
         while time.monotonic() < until:
             time.sleep(0.02)
+
+
+def commit_in(folder, env):
+    """An empty commit in a case's checkout; the tree as Tools/hosted-run would then say it."""
+    sign = ["git", "-c", "user.name=pins", "-c", "user.email=pins@example.invalid"]
+    subprocess.run([*sign, "commit", "-q", "--allow-empty", "-m", "made up"], cwd=folder, env=env, check=True, capture_output=True)
+    sha = subprocess.run(["git", "rev-parse", "--short=9", "HEAD"], cwd=folder, env=env, capture_output=True, text=True)
+    return sha.stdout.strip() + " — clean"
 
 
 def CLAIM_OF(case):
@@ -423,11 +434,8 @@ class World:
         self.tree = "not in a git checkout"
         if git:
             (self.folder / ".gitignore").write_text("*\n")
-            sign = ["git", "-c", "user.name=pins", "-c", "user.email=pins@example.invalid"]
-            for command in (["git", "init", "-q"], [*sign, "commit", "-q", "--allow-empty", "-m", "made up"]):
-                subprocess.run(command, cwd=self.folder, env=self.env, check=True, capture_output=True)
-            sha = subprocess.run(["git", "rev-parse", "--short=9", "HEAD"], cwd=self.folder, env=self.env, capture_output=True, text=True)
-            self.tree = sha.stdout.strip() + " — clean"
+            subprocess.run(["git", "init", "-q"], cwd=self.folder, env=self.env, check=True, capture_output=True)
+            self.tree = commit_in(self.folder, self.env)
         self.evidence = self.app / "DerivedData/evidence/whole"
         self.facts = {"assert": str(tools / "assert-tests-ran"), "tree": self.tree, "xctestrun": str(self.xctestrun)}
         self.put("facts.json", json.dumps(self.facts))
@@ -843,6 +851,15 @@ def run_products_change(bench):
     world.shapes({}, {2: {"rebuild": True}})
     return first(stops_before(world, 5, 3, "the products are not the ones enumerated: checksum "),
                  wants(world.result, "part 2 of 4 — INCOMPLETE — the products changed around it", "NOT the same around every part"))
+
+
+@pin("a commit in the checkout under the run: no further part, INCOMPLETE, both commits named; the part it came under keeps its reading")
+def run_tree_moves(bench):
+    world = bench.world(git=True)
+    world.shapes({}, {1: {"commit": True}})
+    seen = stops_before(world, 5, 2, f"the checkout is not at the commit enumerated: {world.tree.split()[0]} then, ")
+    return first(seen, wants(world.result, f"{json.loads(world.got('facts.json'))['tree'].split()[0]} now", "part 1 of 4 — GREEN (0)",
+                             f"tree: {world.tree} (the same in every part)"))
 
 
 @pin("told to stop: TERM reaches its own hosted-run or its own enumeration and nothing else, no later part, 143, and a result")
