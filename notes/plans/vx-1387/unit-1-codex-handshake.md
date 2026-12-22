@@ -13,13 +13,13 @@ Brief: `notes/plans/fixes/vx-1387-closing-wave-2.md`, UNIT 1 BRIEF. Branch `vx-1
 | 2 — the proposal | RULED — accepted, object values only (A-1387-5, conditions a–f) |
 | 3a — the socket pins, red on the code as it stands | DONE — 5 of 7 red, the two guards green |
 | 3b — the fix and the pure rule's pins | DONE — 10 of 10 green |
-| 3c — red by behavioural revert, the two mutants | IN PROGRESS — reverts R1, M1, M2 named in 3c below; the committed tree is the restore |
-| 3d — `VariorumMCPTests` whole | NOT STARTED |
+| 3c — red by behavioural revert, the two mutants | DONE — each red, each restored, `git diff` empty |
+| 3d — `VariorumMCPTests` whole | IN PROGRESS — PENDING |
 | 3e — the real client against a harness host, headless | NOT STARTED |
 | 3f — the package files unmoved | NOT STARTED |
 | 4 — the use leg's window plan | NOT STARTED |
 
-Reverts are in flight only while 3c reads IN PROGRESS; `git diff` against the last commit shows what is reverted.
+No revert is in flight.
 
 ## Piece 0 — the real request (captured)
 
@@ -156,6 +156,14 @@ Each is one edit to a committed file, run, then restored with `git restore --sta
 - **R1**, `MCPSession.swift`: the call put back to `replay: [opening.firstFrame]`.
 - **M1**, `MCPHandshake.swift`: "leave out every value" — `kept` is always empty.
 - **M2**, `MCPHandshake.swift`: "drop the field whole" — `experimental` removed whatever its shape.
+
+| Edit | The run's own line | What went red |
+|---|---|---|
+| R1 | `✘ Test run with 10 tests in 2 suites failed after 3.278 seconds with 9 issues.` | the same five socket pins with the same nine issues as before the fix (3a); the pure pins do not see the call, so they stay green |
+| M1 | `✘ Test run with 10 tests in 2 suites failed after 0.435 seconds with 13 issues.` | the malformed pin on its five entry cases (true, a number, an array, null, true beside an object); the same-bytes pin; the everything-else-equal pin |
+| M2 | `✘ Test run with 10 tests in 2 suites failed after 0.440 seconds with 23 issues.` | the malformed pin on those five and on the four where the field is no object (an array, an array of objects, a string, a number); all three pure pins |
+
+`git diff` was empty after each restore.
 
 ## FOR THE ORCHESTRATOR
 
