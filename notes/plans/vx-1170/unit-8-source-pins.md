@@ -7,7 +7,8 @@
 | # | Piece | State |
 |---|---|---|
 | 1 | The three reds traced again; fix 1's condition | DONE (below) — the condition HOLDS; A-1170-36's reading holds for reds 2 and 3, and is INCOMPLETE for red 1 |
-| 2a | Fix 1 — the local in `Coordinator.publishRememberedHeight(for:)` | THE RULED RENAME DONE (this row's commit): it is `remembered` now. The pin's helper reads 2 writes, 1 inside the door: STILL RED on `:2151`, held for FOR THE ORCHESTRATOR, 1 |
+| 2a | Fix 1 — the local in `Coordinator.publishRememberedHeight(for:)` | THE RULED RENAME DONE (this row's commit): it is `remembered` now. With it alone the pin's helper read 2 writes, 1 inside the door (red on `:2151`). |
+| 2a-2 | Fix 1, the second local — the `measure:` closure in `Coordinator.install` (A-1170-37) | DONE (this row's commit): it is `measured` now, with its two uses. The pin's own helper, headless: `height` 1 write, 1 inside the door; `canaryMessage` 1 write, 1 inside. The hosted green PENDING |
 | 2b | Fix 2 — the status line's fourth door in the pin; the comment in `TakesViewModel.swift` | DONE (this row's commit): the count is 4 and its sentence names the four; `TakesViewModel.swift`'s comment says "the doors below" (the number lives in the pin, which counts it). Headless read: RED before (4 found against 3), GREEN after. The hosted green PENDING |
 | 2c | Fix 3 — the header's spelling in the tutorial pin | DONE (this row's commit): the one source string is the header's as built; nothing else in the test moved. Headless read: RED before, GREEN after. The hosted green PENDING |
 | 3 | Mutants M1, M2 | DONE — both RED by name in the headless read, each restored, `git diff` empty after each; no mutant is in the tree |

@@ -2148,9 +2148,9 @@ private struct PaneSurfaceRepresentable: NSViewRepresentable {
                     // after the width went to 0 stops here (nil is the
                     // publisher's stop). `notes/plans/vx-1170/design-vx-788.md`
                     guard view.bounds.width > 0 else { return nil }
-                    let height = max(PaneMeasurement.height(of: view), 24)
-                    self?.noteRealMeasure(height, of: view)
-                    return height
+                    let measured = max(PaneMeasurement.height(of: view), 24)
+                    self?.noteRealMeasure(measured, of: view)
+                    return measured
                 },
                 renderedHeight: { [weak view] in view?.bounds.height },
                 // 13c 1G (A47b): the frame lever — a chase turn that still
