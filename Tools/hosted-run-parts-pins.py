@@ -770,7 +770,8 @@ def run_green(bench):
                        "part 2 of 4 — GREEN (0) — CamelTests … SkippedTests\n  the run's own line: ✔ Test run with 16 tests",
                        "  by name: 16 of 16 with one result: executed 14 (passed 13, failed 0, expected failures 1), skipped 2, known issues 1",
                        "failed: none\nno result: none\nmore than one result: none\na result and not in the enumeration: none\n",
-                       f"the claim: held as '{CLAIM}' at every part; not released (no --release)\nhosted-run-parts exit: 0\n"),
+                       f"the claim: held as '{CLAIM}' before the enumeration, before parts 1, 2, 3, 4 and at the end; not released (no --release)\n"
+                       "hosted-run-parts exit: 0\n"),
                  differs(world.said.count(world.result), 1, "times the result was printed"),
                  None if json.loads((world.evidence / "run.json").read_text()).get("pid") else "run.json names no pid to stop it by")
 
@@ -821,7 +822,8 @@ def run_claim_lapses(bench):
     world.shapes({}, {2: {"release": True}})
     return first(stops_before(world, 5, 3, f"the stage is no longer held as '{CLAIM}' (Tools/stage status: STAGE FREE)"),
                  wants(world.result, "19 enumerated tests have no result", "part 4 was not started",
-                       f"the claim: no longer held as '{CLAIM}' at the end (Tools/stage status: STAGE FREE); not released (no --release)\n"))
+                       f"the claim: held as '{CLAIM}' before the enumeration and before parts 1, 2; no longer held as '{CLAIM}' at the end "
+                       "(Tools/stage status: STAGE FREE); not released (no --release)\n"))
 
 
 @pin("the guard refusing before a part: no further part, INCOMPLETE, asked once and never again")
@@ -1055,6 +1057,37 @@ def check_long_list(bench):
         seen += [differs((code, absent), (1, []), "CHECK's exit and the failed names it leaves out"),
                  "it names missing.txt" if "missing.txt" in world.said else None, "it wrote" if contents(world.evidence) != before else None]
     return first(*seen)
+
+
+def claim_line(text):
+    return next((l for l in text.splitlines() if l.startswith("the claim: ")), "no claim line")
+
+
+@pin("the claim's line vouches for what RUN asked the stage about, part by part, and says of a part run by hand that it was not asked for")
+def run_claim_line(bench):
+    asked = f"the claim: held as '{CLAIM}' before the enumeration, before "
+    ends, seen = " and at the end; not released (no --release)", []
+    world = bench.world()
+    world.put("guard.refuses", "4")
+    world.run()
+    seen.append(differs(claim_line(world.result), asked + "parts 1, 2" + ends, "RUN's line"))
+    by_hand(world, 3, 4)
+    seen += [differs(world.tool("check", world.evidence), 0, "CHECK's exit"),
+             differs(claim_line(world.said), asked + "parts 1, 2" + ends + "; parts 3, 4 were run by hand, and this script did not ask the "
+                     "stage for them", "CHECK's line")]
+    world = bench.world()
+    world.shapes({2: {"no_close": True}})
+    world.run()
+    (world.evidence / "part-2").rename(world.evidence / "part-2.aside-1")
+    world.shapes({})
+    by_hand(world, 2)
+    seen += [differs(world.tool("check", world.evidence), 0, "CHECK's exit, a part run again"),
+             differs(claim_line(world.said), asked + "parts 1, 2, 3, 4" + ends + "; part 2 was run by hand, and this script did not ask the "
+                     "stage for it", "CHECK's line, a part run again")]
+    early = bench.world()
+    early.put("guard.refuses", "2")
+    early.run()
+    return first(*seen, differs(claim_line(early.result), f"the claim: held as '{CLAIM}' before the enumeration" + ends, "the line with no part started"))
 
 
 def contents(folder):
