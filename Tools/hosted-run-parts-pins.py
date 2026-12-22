@@ -728,6 +728,30 @@ for name, holds in {
     PINS[name] = ("an enumeration refused by name before any part: " + name[5:].replace("-", " "), holds)
 
 
+@pin("an enumeration stopped at its limit whose host is still there: refused, the process named and never signalled, and a release said "
+     "to have been made over it")
+def enum_leaves_a_host(bench):
+    seen = []
+    for release in (True, False):
+        world = bench.world(ENUMERATION_SECONDS=1.5)
+        world.put("enumeration.how", "late")
+        child = subprocess.Popen([sys.executable, str(world.folder / "Tools/hosted-run-parts"), *world.run_arguments(*["--release"][:release])],
+                                 cwd=world.app, env=world.env, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+        waited = time.monotonic()
+        while not world.got("xcodebuild.calls") and time.monotonic() - waited < 30:
+            time.sleep(0.02)
+        host = named_process(app_of(world.folder), "sleep 30")
+        world.said = child.communicate(timeout=60)[0]
+        alive = host.poll() is None
+        end(host)
+        over = f"; released over a process that still runs the built app (pid {host.pid})"
+        seen += [differs((child.returncode, alive, world.stage("status") == "STAGE FREE"), (74, True, release), "exit, host alive, stage free"),
+                 wants(world.result, "REFUSED (74) — the enumeration: xcodebuild (pid ", "had not ended after 1.5 s and was stopped",
+                       f"\nleft running: a process still runs the built app 1 s after the enumeration (pid {host.pid}; not signalled)\n"),
+                 differs(over in claim_line(world.result), release, "the claim's line says it was released over the process")]
+    return first(*seen)
+
+
 @pin("RUN refuses, and starts nothing: no claim named, the stage free or another's, a folder in use, a run file of another "
      "checkout, the guard refusing, the built app already running")
 def run_refused(bench):
