@@ -10,7 +10,7 @@
 | 2a | Fix 1 — the local in `Coordinator.publishRememberedHeight(for:)` | THE RULED RENAME DONE (this row's commit): it is `remembered` now. The pin's helper reads 2 writes, 1 inside the door: STILL RED on `:2151`, held for FOR THE ORCHESTRATOR, 1 |
 | 2b | Fix 2 — the status line's fourth door in the pin; the comment in `TakesViewModel.swift` | DONE (this row's commit): the count is 4 and its sentence names the four; `TakesViewModel.swift`'s comment says "the doors below" (the number lives in the pin, which counts it). Headless read: RED before (4 found against 3), GREEN after. The hosted green PENDING |
 | 2c | Fix 3 — the header's spelling in the tutorial pin | DONE (this row's commit): the one source string is the header's as built; nothing else in the test moved. Headless read: RED before, GREEN after. The hosted green PENDING |
-| 3 | Mutants M1, M2 | NOT STARTED — no mutant is in the tree |
+| 3 | Mutants M1, M2 | DONE — both RED by name in the headless read, each restored, `git diff` empty after each; no mutant is in the tree |
 | 4 | The build (`DerivedData/vx1170-u8`) | NOT STARTED — HELD for FOR THE ORCHESTRATOR, 1 (the product must be the final tree's) |
 | 5 | The window plan | written below; the leg PENDING (no GO, and not READY while pin 1 is red) |
 
@@ -44,6 +44,12 @@ A-1170-36's reading holds. `TakesBoardView.swift:611` spells the menu `VoicedMen
 
 - **M1 — a fifth slot write.** `TakesViewModel.swift`, `setPostWordTarget(_:)`: its `setReceipt(…)` becomes a bare `statusSlot = .receipt(…)`, a write past the doors. Predicted: the amended pin's count reads 5 against 4.
 - **M2 — the menu's label renamed.** `TakesBoardView.swift`, `headerControls`: `"style: …"` becomes `"look: …"`. Predicted: the amended pin's source string is not found.
+
+Results (2026-12-22, over `1d784e2e6`, headless):
+
+- M1: "RED pin 2: slotWrites.count == 4 -> found 5 [2574, 2605, 2613, 2622, 2629]"; pin 3 stayed green.
+- M2: "RED pin 3: board contains VoicedMenu(tokens: tokens, label: "style: \(Self.styleName(headerFanStyle))")" (not found); pin 2 stayed green.
+- Restored: both pins GREEN again.
 
 Read headless: a throwaway script applies each pin's own rule to the same source text, taking the expected count and the expected string from the pin's own lines.
 
