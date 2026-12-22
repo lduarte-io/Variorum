@@ -3,11 +3,13 @@
 
   python3 -I Tools/vx-pins.py                    every expectation against Tools/vx — each PASS
   python3 -I Tools/vx-pins.py --under <file>     the expectations against another copy of the tool
+  python3 -I Tools/vx-pins.py --mutants          each rule taken out of a copy turns its expectations red
 
 Every issue here is made up, and nothing outside a temporary folder is written. The tool is loaded into this process
 with its snapshot path pointed at that folder, its key road replaced by a made-up key and its one network call by a
-stand-in for Linear; a call to the Keychain or a socket is a failure, not a fallback. Exit 0 = every expectation holds;
-1 = otherwise; 2 = it could not run.
+stand-in for Linear; a call to the Keychain or a socket is a failure, not a fallback. A mutant is the tool's text with
+exact pieces replaced: each piece must occur exactly once, or the mutant is STALE, which is never a pass. Exit 0 = every
+expectation holds (with --mutants: every mutant went red where it says); 1 = otherwise; 2 = it could not run.
 """
 
 import contextlib
@@ -283,6 +285,22 @@ EXPECTATIONS = [
     ("S3", "a sync whose arguments it cannot read writes nothing and asks nothing", unread_argument_writes_nothing),
 ]
 
+BELT = "    issues = of_our_teams(issues)\n"
+KEEPS = 'if (i.get("team") or {}).get("key") in TEAMS]'
+MUTANTS = [
+    ("the query has no team filter",
+     [("      team: { key: { in: %s } }\n", ""), ('""" % json.dumps(TEAMS)', '"""')], "Q1"),
+    ("render leaves nobody out", [(BELT, "")], "R2 R3 R4 R5 R6 R7 R8 Q2"),
+    ("the identifier's prefix decides", [(KEEPS, 'if i["identifier"].startswith(("VX-", "VM-"))]')], "R6 R7"),
+    ("an issue that names no team is ours", [(KEEPS, 'if (i.get("team") or {}).get("key") in (*TEAMS, None)]')], "R7"),
+    ("the query does not ask for the team", [("      team { key }\n", "")], "Q2 S1"),
+    ("the phone's board is forgotten", [('("VX", "VM")', '("VX",)')], "R1 Q1"),
+    ("the count is of all that was answered", [("kept = len(of_our_teams(issues))", "kept = len(issues)")], "Q2"),
+    ("--out is not heeded", [("return sync(Path(options[1]))", "return sync()")], "S2"),
+    ("arguments it cannot read are a plain sync",
+     [("if not options:", 'if not (len(options) == 2 and options[0] == "--out" and options[1]):')], "S3"),
+]
+
 
 def failures(source):
     """Every expectation against this text of the tool: its id, and what it saw when it does not hold."""
@@ -302,17 +320,35 @@ def failures(source):
     return seen
 
 
+def mutants_go_red(source):
+    survived = 0
+    for name, pieces, want in MUTANTS:
+        mutant = source
+        stale = [old for old, _ in pieces if source.count(old) != 1]
+        for old, new in pieces:
+            mutant = mutant.replace(old, new)
+        red = [] if stale else [n for n, saw in failures(mutant).items() if saw is not None]
+        went = not stale and set(want.split()) <= set(red)
+        survived += not went
+        print("%s %s — wants %s — %s" % ("RED" if went else "NOT RED", name, want,
+                                         "STALE" if stale else "red: " + (" ".join(red) or "none")))
+    print("vx-pins: %d mutants, %d red, %d not" % (len(MUTANTS), len(MUTANTS) - survived, survived))
+    return 1 if survived else 0
+
+
 def main():
     arguments, under = sys.argv[1:], HERE / "vx"
     if len(arguments) == 2 and arguments[0] == "--under":
         under = Path(arguments[1])
-    elif arguments:
+    elif arguments not in ([], ["--mutants"]):
         print("vx-pins: cannot read these arguments: %s" % " ".join(arguments), file=sys.stderr)
         return 2
     if not under.is_file():
         print("vx-pins: no tool at %s" % under, file=sys.stderr)
         return 2
     socket.create_connection = never
+    if arguments == ["--mutants"]:
+        return mutants_go_red(under.read_text())
     before = REAL_SNAPSHOT.read_bytes()
     seen = failures(under.read_text())
     seen["S4"] = None if REAL_SNAPSHOT.read_bytes() == before else "it changed while the pins ran"
