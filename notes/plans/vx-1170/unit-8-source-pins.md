@@ -1,6 +1,6 @@
 # VX-1170 unit 8 — the three source pins the whole run reads (F-1170-18, A-1170-36)
 
-**NOT DONE, and why:** the publish-door pin stays RED after the fix A-1170-36 names. The branch has TWO local constants named `height` that the pin's walk counts, and the ruling names one. The second (`PaneSurface.swift:2151`) is outside what this unit may edit; it goes back to the orchestrator (FOR THE ORCHESTRATOR, 1). The build and the hosted leg wait for that answer.
+**NOT DONE:** the hosted leg (it waits for the GO). Everything the leg reads is in place: the three fixes as ruled (A-1170-36, A-1170-37), both mutants read red and restored, and the product built. Every green below is a HEADLESS read of the sources until the leg runs.
 
 ## LIVE STATUS
 
@@ -12,8 +12,8 @@
 | 2b | Fix 2 — the status line's fourth door in the pin; the comment in `TakesViewModel.swift` | DONE (this row's commit): the count is 4 and its sentence names the four; `TakesViewModel.swift`'s comment says "the doors below" (the number lives in the pin, which counts it). Headless read: RED before (4 found against 3), GREEN after. The comment above the walk says four doors (A-1170-37). The hosted green PENDING |
 | 2c | Fix 3 — the header's spelling in the tutorial pin | DONE (this row's commit): the one source string is the header's as built; nothing else in the test moved. Headless read: RED before, GREEN after. The hosted green PENDING |
 | 3 | Mutants M1, M2 | DONE — both RED by name in the headless read, each restored, `git diff` empty after each; no mutant is in the tree |
-| 4 | The build (`DerivedData/vx1170-u8`) | NOT STARTED — HELD for FOR THE ORCHESTRATOR, 1 (the product must be the final tree's) |
-| 5 | The window plan | written below; the leg PENDING (no GO, and not READY while pin 1 is red) |
+| 4 | The build (`DerivedData/vx1170-u8`) | DONE 2026-12-22 06:27–06:30, headless, from `3a11a4eb7`: "** TEST BUILD SUCCEEDED **", exit 0; `git status --porcelain` empty after (the lockfile unmoved) |
+| 5 | The window plan | READY, below; the leg PENDING the GO |
 
 ## THE TRACES (at `cdeaecc56`; line numbers of that tree)
 
@@ -54,10 +54,10 @@ Results (2026-12-22, over `1d784e2e6`, headless):
 
 Read headless: a throwaway script applies each pin's own rule to the same source text, taking the expected count and the expected string from the pin's own lines.
 
-## THE WINDOW PLAN (one leg; not READY until FOR THE ORCHESTRATOR, 1 is answered and the product is built)
+## THE WINDOW PLAN (one leg; READY)
 
-- Product: `App/Variorum/DerivedData/vx1170-u8`, built from the final tree (SHA PENDING).
-- Host normal; no knobs; nothing forced or reverted; no QUIET asked. The eight suites took about 103 s in the rehearsal; a claim of 10 minutes covers the leg.
+- Product: `App/Variorum/DerivedData/vx1170-u8`, built from `3a11a4eb7`; only this record moves after it.
+- Host normal; no knobs; nothing forced or reverted; no QUIET asked. The eight suites took about 103 s in the rehearsal; a claim of 10 minutes covers the leg. The orchestrator holds and releases the claim (`vx-1387`), so the command carries no `--claim`: the tool would release the stage when the leg ends.
 - The tool is the copy in `~/dev/variorum-vx-1387/Tools/`, by path, read-only (its verdict comes from the `assert-tests-ran` beside it).
 - Tests per suite TYPE, counted from the sources (every name also appears in the rehearsal's logs):
 
@@ -74,18 +74,18 @@ Read headless: a throwaway script applies each pin's own rule to the same source
 | **8 types** | **115** |
 
 - `PaneSurfaceTests.swift` declares two suite types, both in the list. None of the 115 is gated, so none is skipped.
-- Predicted, once both locals are renamed: "━ Test run with 115 tests in 8 suites passed after … seconds with 1 known issue." The known issue is `escWithNoBuiltPaneForTheRingIsANamedBoundary()`'s `ringHoldsIt` (QUESTIONS #157 (7)). With only the ruled rename the same leg would read failed, by `everyPaneStateWriteLeavesThroughThePublishDoor()` alone.
+- Predicted: "━ Test run with 115 tests in 8 suites passed after … seconds with 1 known issue." The known issue is `escWithNoBuiltPaneForTheRingIsANamedBoundary()`'s `ringHoldsIt` (QUESTIONS #157 (7)).
 
 ```zsh
 # from ~/dev/variorum-vx-1170/App/Variorum
 types=(PaneSurfaceTests PanePublishDoorTests StatusSeamVocabularyTests TutorialCurrencyTests PaneFirstWidthTests TakesArticleScrollTests TakesFindBoardTests MoveTakeUndoCountTests)   # 8
 only=(-only-testing:VariorumTests/${^types})
-~/dev/variorum-vx-1387/Tools/hosted-run --targeted --claim vx-1387 --evidence DerivedData/vx1170-u8-w/U8 --expect-at-least 115 \
+~/dev/variorum-vx-1387/Tools/hosted-run --targeted --evidence DerivedData/vx1170-u8-w/U8 --expect-at-least 115 \
   -- xcodebuild test-without-building -scheme Variorum -destination 'platform=macOS' -configuration Debug \
      -derivedDataPath DerivedData/vx1170-u8 -disableAutomaticPackageResolution "${only[@]}"
 ```
 
-## FOR THE ORCHESTRATOR
+## FOR THE ORCHESTRATOR (both answered YES: A-1170-37; both applied)
 
-1. **The second local (gates the build and the leg).** Proposed: at `PaneSurface.swift:2151-2153` the local takes the name `measured`, the word `reconvergeIfDiverged` already uses for the same expression, with its two uses in the next two lines. No behaviour changes, the pin and its helpers stay as they are, and the count reads 1 and 1. It needs your word because the unit's fence is one constant.
-2. **A comment that will say three.** `StatusSeamVocabularyTests.swift:132-133` reads "(`statusSlot` itself is written by exactly the three doors, which this walk counts.)" — the sentence A-1170-36 describes, but it stands in the TEST file, where this unit may change only the count and the assertion's sentence. `TakesViewModel.swift`'s own comment is a different one (`:195`, "the three doors below were a convention"). Proposed: "the three doors" becomes "the four doors" in the test's comment. Left as it stands until you say.
+1. **The second local (gates the build and the leg).** Proposed: at `PaneSurface.swift:2151-2153` the local takes the name `measured`, the word `reconvergeIfDiverged` already uses for the same expression, with its two uses in the next two lines. No behaviour changes, the pin and its helpers stay as they are, and the count reads 1 and 1. It needs your word because the unit's fence is one constant. Applied in `fc46657b5`.
+2. **A comment that will say three.** `StatusSeamVocabularyTests.swift:132-133` reads "(`statusSlot` itself is written by exactly the three doors, which this walk counts.)" — the sentence A-1170-36 describes, but it stands in the TEST file, where this unit may change only the count and the assertion's sentence. `TakesViewModel.swift`'s own comment is a different one (`:195`, "the three doors below were a convention"). Proposed: "the three doors" becomes "the four doors" in the test's comment. Applied in `3a11a4eb7`.
