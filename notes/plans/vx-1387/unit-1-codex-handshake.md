@@ -9,8 +9,8 @@ Brief: `notes/plans/fixes/vx-1387-closing-wave-2.md`, UNIT 1 BRIEF. Branch `vx-1
 | Piece | State |
 |---|---|
 | 0 — the real request | DONE — CAPTURED from the real client (codex-cli 0.179.0), not reconstructed |
-| 1 — reproduce, trace | IN PROGRESS |
-| 2 — the proposal | NOT STARTED |
+| 1 — reproduce, trace | DONE — reproduced headless, traced to the line |
+| 2 — the proposal | WRITTEN — waits on the orchestrator's ruling |
 | 3 — pins, then the fix | NOT STARTED — waits on the orchestrator's ruling |
 | 4 — the use leg's window plan | NOT STARTED |
 
@@ -33,3 +33,89 @@ No revert is in flight.
 **Why setup looks right.** The client's own status listing (`mcpServerStatus/list` through `codex app-server`, same fence) opens a connection whose `initialize` carries `"capabilities":{"elicitation":{"form":{},"url":{}}}` and nothing experimental (`probes/codex-0.179.0-status-check.jsonl`). Only a working session's request carries the field. `codex mcp list` starts no server at all.
 
 **What the client does with a refusal** (the stand-in made to answer -32603): it starts the server once more, sends `initialize` without the probe, hears the same answer, and gives the server up: "handshaking with MCP server failed: JSON-RPC error: -32603".
+
+The client's other road (`codex app-server`, a thread started) sends the same four frames byte for byte. A tool call it then makes is in `probes/codex-0.179.0-tool-call.jsonl`: `tools/call` with `"_meta":{"threadId":…,"progressToken":1}`.
+
+## Piece 1 — reproduced, then traced
+
+**How.** A throwaway suite over `ServerHarness` and `RawSocket` (the VX-180 pins' harness: a real `MCPServerHost` on a real socket, the setup key's preamble first). It asserts nothing and prints each answer; it is kept as text in `probes/reproduction.swift.txt` and is not in `Tests/`. Client approved with a read grant on one note. `swift test --filter ZZCodexReproductionTests`: "Test run with 4 tests in 1 suite passed" (nothing asserted).
+
+**The refusal, on Codex's captured frames:**
+
+```
+REPRO codex-0.179.0-session-start.jsonl << id 0 ERROR -32601 «Method not found»
+REPRO codex-0.179.0-session-start.jsonl << id 1 ERROR -32603 «Internal error: The data couldn’t be read because it isn’t in the correct format.»
+REPRO codex-0.179.0-session-start.jsonl << id 2 tools []
+REPRO codex-0.179.0-session-start.jsonl << then a call: … "Initialize first."
+```
+
+The status check's frames on the same harness initialize, list seven tools and read the note.
+
+**The decoder's own words:**
+
+```
+TRACE Initialize.Parameters: DecodingError.typeMismatch: Expected value of type String. Path: capabilities.experimental.codex/auth-change. Debug description: Expected to decode String but found a dictionary instead.
+TRACE Request<Initialize>: DecodingError.dataCorrupted: Data was corrupted. Debug description: Invalid params field
+```
+
+**The mechanism** (SDK paths are in the pinned 0.12.1 checkout, `Sources/MCP/`):
+
+1. The door reads the opening, admits the client by name and key, and hands the frame on untouched: `Sources/VariorumMCP/MCPSession.swift:482`, `replay: [opening.firstFrame]`. The admission does not read capabilities, so it has already succeeded.
+2. The SDK decodes the frame as an untyped request, then re-encodes it and decodes it again as `Request<Initialize>`: `Base/Messages.swift:185-189`.
+3. That reaches `Client.Capabilities`, whose field is `public var experimental: [String: String]?` — **`Client/Client.swift:128`, the line at fault**. An object where a string is wanted throws.
+4. `Base/Messages.swift:129` swallows that error with `try?`, and :146-149 throws "Invalid params field" in its place.
+5. `Server/Server.swift:809` turns any error that is not an `MCPError` into `internalError`, which is -32603 (`Base/Error.swift:54`).
+6. The SDK's initialize hook never ran, so the connection has no name: it lists no tools and every call hears "Initialize first."
+
+**The SDK is what departs from the protocol, not Codex.** MCP's published schema, 2025-06-18 and 2025-11-25 alike, has `experimental?: { [key: string]: object }`. The one shape the protocol allows is the one the pinned SDK refuses, so any client that declares an experimental capability correctly is refused, not only Codex.
+
+**Is anything else in Codex's request refused once this is past? No.**
+
+| Sent | Answer |
+|---|---|
+| the captured request, `experimental` removed (`extensions` and `elicitation` kept) | initializes |
+| the captured request, `experimental` emptied to `{}` | initializes |
+| the captured request, only `extensions` removed | -32603, so `extensions` is not a cause (the SDK has no such field and ignores it) |
+| past the initialize, in Codex's own order: `notifications/initialized`, its `tools/list`, its `tools/call` aimed at `read_note` | seven tools listed, the note read, the client named as connected |
+
+**The neighbours on today's code** (what must not move): accepted — `experimental` with string values, `{}`, `null`; no capabilities; `capabilities` null; an unknown capability. Refused -32603 — an `experimental` value that is `true`, a number, an array or null; `experimental` itself an array, a string or a number; `roots.listChanged` a string; `capabilities` an array; `protocolVersion` a number; `clientInfo` without a version. Refused -32000 by the door itself — `clientInfo` without a name.
+
+## Piece 2 — PROPOSAL (waits on the orchestrator's ruling; nothing is built)
+
+**The change.** One pure function in `Sources/VariorumMCP/MCPHandshake.swift`, and one call to it at `MCPSession.swift:482`: the frame replayed to the SDK is the opening's `initialize` with the experimental capabilities the SDK cannot hold left out. Everything the door itself decides or answers from the opening (the name, the key, every refusal's id) still reads the original bytes.
+
+**Exactly what it tolerates.** Only in a frame whose method is `initialize`, only at `params.capabilities.experimental`, and only when that is an object: each entry whose value is a JSON object is left out. That is the one shape MCP defines. Codex's request reaches the SDK with `"experimental":{}`.
+
+**What it leaves alone.** A string entry stays, as today. With no entry to leave out, the function returns the same bytes, so every client that connects today is replayed byte for byte. Every other shape reaches the SDK as sent and is refused as today: a value that is `true`, a number, an array or null; `experimental` itself not an object; and any other fault beside a tolerated entry.
+
+**How the frame is rewritten.** Decoded and re-encoded through the SDK's own `Value` type. The SDK already gives every request's parameters that same round trip (step 2 above), so nothing is lost that it does not lose now. A frame that will not decode that way is returned as it came.
+
+**What the door answers about itself.** Unchanged: `"capabilities":{"tools":{"listChanged":true}}`, with no `experimental`, which is how MCP says a server does not support one. The stand-in answered the same way and the real client went on to `tools/list`. Nothing in the door reads a client's capabilities, and the SDK reads only `sampling`, `elicitation` and `roots`, only in its strict mode, which the door does not use; so leaving an entry out changes no later answer.
+
+**MCPSpec.** Silent: the word "capabilities" does not occur in it. What it says of the handshake (the pre-initialize window, the admission, the bytes behind the `initialize` served whole, the held connection while locked) is untouched. A contract line is owed at the closeout; the orchestrator owns it. Suggested: "The handshake leaves a client's experimental capabilities out of the `initialize` it hands the SDK when they are objects, as MCP spells them (the pinned SDK types them as text and refuses the request); a string entry passes, and every other shape is the SDK's to refuse (VX-1385)."
+
+**Other roads considered.**
+
+- *Leave out any value that is not a string* (`true`, numbers, arrays, null too). Harmless, since nothing reads the field, but it accepts requests MCP calls malformed and that are refused today. Not recommended under review focus 1; one condition wider if the orchestrator prefers it.
+- *Drop `experimental` whole, always.* Rewrites requests that work today and lets `"experimental":5` through.
+- *Keep the entry as text* (`"{}"`). Invents a meaning nobody reads.
+- *A newer SDK.* The author's alone.
+
+**The pins** (a new file, `Tests/VariorumMCPTests/MCPClientCapabilitiesServerTests.swift`, the captured frames as literals equal to the probes):
+
+1. Codex's real opening replayed in Codex's order behind its setup key: the probe -32601 on id 0; the `initialize` answered with a result on id 1, its capabilities exactly the door's own; the tools listed; Codex's own `tools/call` frame reads the note; the client named as connected. **Red on old: -32603 on id 1.**
+2. The same opening on a connection held while the library is locked, served after the unlock. Red on old for the same reason.
+3. A string entry is still accepted, and it survives beside an object entry that is left out.
+4. Same bytes back for Claude Code's captured `initialize`, Codex's status check, string entries, `{}`, null and no capabilities; and in a rewritten frame everything except the left-out entries is equal, a string id included.
+5. The malformed neighbours above still refused -32603 on their own id, three of them carrying Codex's entry beside the fault (`roots.listChanged` a string, `clientInfo` without a version, `protocolVersion` a number).
+6. Codex's request behind another client's key still hears the one key sentence, -32000 on id 1.
+
+Reverts and mutants for piece 3: the call at :482 put back to `opening.firstFrame` (1, 2 and 3's mixed case red); "leave out every value" and "drop the field whole" (5 red).
+
+**One addition to the evidence, headless:** before the use leg on the Debug app, the real Codex client can be run (same fence, separate configuration) with its stdio carried to a harness host's socket, so the real client finishes its handshake against the fixed server code with nothing on screen. It does not replace the use leg.
+
+## FOR THE ORCHESTRATOR
+
+- **To rule:** the proposal, and its one real choice — object values only (recommended) or any value that is not a string.
+- **Seen, not proposed:** any `initialize` the SDK's decoder refuses leaves the connection open, admitted and unnamed, and speaks Foundation's sentence ("The data couldn’t be read…"). That is today's behaviour for the malformed neighbours and stays so here.
+- **Seen, not proposed:** a second `initialize` on a connection already serving is the SDK's to answer and is not rewritten; with an object entry it hears -32603 rather than "already initialized". Refused either way.
