@@ -1041,6 +1041,14 @@ add("check-outside-issue", "an issue outside every test is RED, quoted",
     checks({1: {"outside": True}}, 1, "part 1 of 4 — RED (1)", "  FAILURE - an issue recorded outside every test"))
 add("check-never-in-front", "a part whose log holds no close line is INCOMPLETE",
     checks({2: {"no_close": True}}, 5, "part 2 of 4 — INCOMPLETE — its log shows no ACTIVE-HOST|CLOSE line", "no verdict: part 2 INCOMPLETE"))
+add("check-incomplete-names-its-red", "a part that is itself INCOMPLETE and read RED or HOST CRASH is named so in the summary; one that read neither is not",
+    checks({3: {"answers": {"GolfTests/one()": "Failed"}, "crash": True, "drop": ["AardvarkTests/one()"]}}, 5,
+           "VERDICT: INCOMPLETE (5) — no verdict: 1 enumerated test has no result; part 3 INCOMPLETE — besides: part 3 read HOST CRASH\n"),
+    checks({2: {"answers": {"CamelTests/t3()": "Failed"}, "unreadable": True}}, 5, "failed: none; not read by name in part 2\n",
+           "failed 0 (not read by name in part 2),", "part 2 INCOMPLETE — besides: part 2 read RED\n"),
+    checks({2: {"answers": {"CamelTests/t3()": "Failed"}, "no_close": True}}, 5, "failed: VariorumTests/CamelTests/t3() (part 2)\n",
+           "VERDICT: INCOMPLETE (5) — no verdict: part 2 INCOMPLETE — besides: part 2 read RED\n"),
+    checks({2: {"no_close": True}}, 5, "failed: none\n", "VERDICT: INCOMPLETE (5) — no verdict: part 2 INCOMPLETE\n"))
 add("check-total-floor", "every part over its floor and the total under: ZERO EXECUTED",
     checks({k: {"answers": {n: "Skipped" for n in skipped}} for k, skipped in (
         (1, ["ZebraTests/one()", "OtterTests/one()"]), (2, ["CamelTests/t1()", "CamelTests/t2()"]),
