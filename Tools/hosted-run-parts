@@ -528,7 +528,8 @@ class Reading:
 
     @property
     def counts_against(self):
-        """RED or HOST CRASH, if this folder ever read so: what a folder set aside still brings to the verdict."""
+        """RED or HOST CRASH, if this folder ever read so: what a folder set aside still brings to the verdict, and what
+        the summary says of a part that is itself INCOMPLETE."""
         codes = [c for c in (self.code, self.wrote) if c is not None]
         if CRASH in codes:
             return CRASH
@@ -783,8 +784,12 @@ class Whole:
             code, word, lines = self.part_lines(k)
             codes.append(code)
             body += lines
-            if code != GREEN:
-                (incomplete if code == INCOMPLETE else reasons).append(f"part {k} {word}")
+            if code == INCOMPLETE:
+                incomplete.append(f"part {k} {word}")
+                against = self.parts[k].counts_against if k in self.parts else None
+                reasons += [f"part {k} read {WORDS[against]}"] if against is not None else []
+            elif code != GREEN:
+                reasons.append(f"part {k} {word}")
         for reading in self.aside:
             against, lines = self.aside_lines(reading)
             body += lines
@@ -803,6 +808,8 @@ class Whole:
         every = "every one with a result" if self.with_result == plan.total else f"{self.with_result} with a result"
         none = "none twice" if not self.twice else f"{len(self.twice)} with more than one"
         ended = (state.get("stopped") or {}).get("code") if voids else None
+        unread = ", ".join(f"part {k}" for k, part in self.parts.items() if part.unreadable)
+        unread = f"not read by name in {unread}" if unread else ""
         text = [
             *head, tree_line,
             products_line(state, "the same around every part" if same else "NOT the same around every part"),
@@ -811,7 +818,8 @@ class Whole:
             f"plan: {plan.parts} parts, {' + '.join(str(len(own)) for own in plan.own)} tests and the {len(plan.instruments)} "
             f"instruments, which run in every part; types the source search could not place: {named(state.get('unplaced', []))}",
             "", *body, "",
-            self.listed("failed", self.failed), self.listed("no result", self.missing),
+            self.listed("failed", self.failed) + (f"; {unread}" if unread else ""),
+            self.listed("no result", self.missing),
             self.listed("more than one result", self.twice),
             self.listed("a result and not in the enumeration", self.unlisted),
             *([self.listed("a result in a part it was not planned for", self.elsewhere)] if self.elsewhere else []),
@@ -819,8 +827,9 @@ class Whole:
             f"IN {plan.parts} PARTS, tree {tree}: {plan.total} tests enumerated, {every}, {none} "
             f"(the {len(plan.instruments)} instruments run in every part: {self.instrument_repeats} repeats taken out); "
             f"executed {self.executed} of at least {state['expect']} ({' + '.join(map(str, self.by_part))} - {self.repeats}), "
-            f"skipped {self.skipped}, expected failures {self.expected_failures}, failed {len(self.failed)}, "
-            f"known issues {self.known}; thin margin: {thin}{table_unread}; VERDICT: {verdict}",
+            f"skipped {self.skipped}, expected failures {self.expected_failures}, failed {len(self.failed)}"
+            + (f" ({unread})" if unread else "") +
+            f", known issues {self.known}; thin margin: {thin}{table_unread}; VERDICT: {verdict}",
             f"the claim: {state.get('claim_said', 'unread')}",
             f"hosted-run-parts exit: {ended or code}"]
         return Outcome("\n".join(text) + "\n", ended or code, self.cut_lists)

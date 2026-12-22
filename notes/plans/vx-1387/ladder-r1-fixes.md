@@ -8,7 +8,7 @@ Brief: `notes/plans/vx-1387/ladder.md`, THE FIX SESSION'S BRIEF. The findings: `
 
 | # | Finding | Pin, red on the code as it stands | Fix | State |
 |---|---|---|---|---|
-| 1 | the summary hides a red or a crash in a part that is itself INCOMPLETE | PENDING | PENDING | NOT STARTED |
+| 1 | the summary hides a red or a crash in a part that is itself INCOMPLETE | RED (`check-incomplete-names-its-red`) | `Whole.outcome` | DONE |
 | 2 | a commit in the checkout during the run | PENDING | PENDING | NOT STARTED |
 | 3 | the products watch over a file that cannot be read | PENDING | PENDING | NOT STARTED |
 | 4 | CHECK points at a `missing.txt` that is not there | PENDING | PENDING | NOT STARTED |
@@ -27,7 +27,17 @@ No revert is in flight.
 
 ## THE FINDINGS, ONE BY ONE
 
-*(each entry is written with its fix)*
+### Finding 1 — the summary names what a part that is itself INCOMPLETE read
+
+**The mechanism.** `part_lines` answers INCOMPLETE for any part with a reason to give no verdict, and `outcome` put that part's word in the list of voids alone. What the part had read (RED or HOST CRASH) reached the body and never the summary line.
+
+**The pin on the code as it stood** (`check-incomplete-names-its-red`: a crashed part with one test unread; a red part with an unreadable bundle; a red part with no close line; and an INCOMPLETE part that read neither, which gains nothing):
+
+> FAIL check-incomplete-names-its-red — … no 'VERDICT: INCOMPLETE (5) — no verdict: 1 enumerated test has no result; part 3 INCOMPLETE — besides: part 3 read HOST CRASH\n' in: … VERDICT: INCOMPLETE (5) — no verdict: 1 enumerated test has no result; part 3 INCOMPLETE
+
+**The fix.** For an INCOMPLETE part, what counts against it (`Reading.counts_against`, the same reading a folder set aside is judged by) joins the reasons: "— besides: part 3 read HOST CRASH". A part whose bundle cannot be read is said where the failures are counted: "failed: none; not read by name in part 2", and "failed 0 (not read by name in part 2)" in the summary.
+
+**Mutants:** `incomplete-hides-its-red`, `failures-unread-unsaid`: both red.
 
 ## FOR THE ORCHESTRATOR
 
