@@ -2,13 +2,12 @@
 //  TakesFindController.swift
 //  Variorum
 //
-//  18l-c UNIT U7 — SEARCH IN TAKES, find-only v1: the board's FIND, its own
-//  component (P-9 — the `TakesStructureController` / `TakesChoreographer`
-//  shape: the conductor owns one, lazily, and forwards nothing it does not
-//  need). Her ruling R-18l-6 is the mandate; R-18l-9 (find-only — replace
-//  stays Write's) and R-18l-10 (the off-scope indicator + expand on arrival)
-//  are its frame; the design record is `notes/plans/phase-18l-c-navigation-
-//  feel.md`'s U7 DESIGN BRIEF (ten decisions — this file is 3, 4, 5, 6, 8).
+//  SEARCH IN TAKES, find only: the board's FIND, its own component in the
+//  `TakesStructureController` / `TakesChoreographer` shape (the conductor
+//  owns one, lazily, and forwards nothing it does not need). Replace stays
+//  Write's; a match on a take the board is not showing is marked, and its fan
+//  expands when a step arrives there. The design record is
+//  `notes/plans/phase-18l-c-navigation-feel.md`.
 //
 //  **What it owns:** the bar's state (presented, the query, the scope, the
 //  field's hold on the keyboard), the matches (`TakesFindPlan`, over what the
@@ -17,17 +16,15 @@
 //
 //  1. an off-scope match (a take the article is not showing) EXPANDS its
 //     block's fan and pages it into view — nothing expands before she
-//     navigates there, and an expanded fan stays open as she steps on
-//     (decision 4, PROVISIONAL);
+//     navigates there, and an expanded fan stays open as she steps on;
 //  2. the match's pane takes the ring through the model's one focus door
-//     (`TakesViewModel.focus(_:landingAt:)`) with the match SELECTED
-//     (decision 6 — the answer to her ledger-row-7 report);
+//     (`TakesViewModel.focus(_:landingAt:)`) with the match SELECTED;
 //  3. the page reveals the match's row through the one landing authority
-//     (`landArticle(kind: .find)`, policy `.takesArticle` — decision 5; no
-//     scroll mechanics of its own anywhere).
+//     (`landArticle(kind: .find)`, policy `.takesArticle`; no scroll
+//     mechanics of its own anywhere).
 //
-//  **Where the keyboard is** follows the Write bar's own convention (decision
-//  1): ⏎ / ⇧⏎ in the find field step and leave the keyboard in the field, so
+//  **Where the keyboard is** follows the Write bar's own convention: ⏎ / ⇧⏎
+//  in the find field step and leave the keyboard in the field, so
 //  ⏎ keeps stepping (the landed take is live all the same — ring and
 //  selection); ⌘G / ⇧⌘G from the board step and the landed take takes the
 //  keyboard, so she can type at once; Esc closes the bar and hands the
@@ -46,10 +43,10 @@ import Observation
 import SwiftUI
 import VariorumCore
 
-/// The session's one slot (`EditorRouter.takesFind` — decision 3).
+/// The session's one slot (`EditorRouter.takesFind`).
 struct TakesFindMemory: Equatable {
     var query = ""
-    /// Her ruling R-18l-6: *"search only in chosen takes"* defaults ON.
+    /// Searching only the chosen takes defaults ON (R-18l-6).
     var chosenOnly = true
 }
 
@@ -63,13 +60,16 @@ final class TakesFindController {
         let memory = model.session.editorRouter.takesFind
         query = memory.query
         chosenOnly = memory.chosenOnly
+        keyHold.fieldHoldsKeyboard = { [weak self] in self?.fieldHoldsKeyboard ?? false }
+        keyHold.landInQuery = { [weak self] keys in self?.keptKeysLanded(keys) }
+        keyHold.barIsPresented = { [weak self] in self?.isPresented ?? false }
     }
 
     // MARK: - State (observed: the bar and the panes render from it)
 
     private(set) var isPresented = false
     private(set) var query: String
-    /// Decision 3 — ON is each block's shown take only.
+    /// ON is each block's shown take only.
     private(set) var chosenOnly: Bool
     private(set) var matches: [TakesFindPlan.Match] = []
     private(set) var current: Int?
@@ -78,6 +78,8 @@ final class TakesFindController {
     private(set) var fieldHoldsKeyboard = false
     /// Increments each time a door asks the bar to focus its field (⌘F).
     private(set) var fieldFocusRequests = 0
+    /// The keys typed after ⌘F, until the field holds the keyboard.
+    let keyHold = TakesFindKeyHold()
     private(set) var matchesByVariant: [String: [NSRange]] = [:]
     /// R-18l-10's marker counts — per block, matches on takes it is not
     /// showing (only with the toggle OFF).
@@ -101,7 +103,7 @@ final class TakesFindController {
         return matches[current]
     }
 
-    /// The bar's count face (decisions 1 and 8).
+    /// The bar's count face.
     var countFace: String {
         TakesFindPlan.countFace(
             total: matches.count, current: current, wrapped: wrapped, query: query)
@@ -112,29 +114,36 @@ final class TakesFindController {
     /// ⌘F — the bar opens (or, already open, takes the keyboard again).
     /// Opening changes the article's VIEWPORT height (the bar sits above it),
     /// which is her hand ending a pending landing — the ⌘-pick banner's
-    /// class (17q R3-1), armed at the door.
+    /// class, armed at the door. Unless the field already holds
+    /// the keyboard, the keys she types from here until it does are kept for
+    /// it (`TakesFindKeyHold`).
     func open() {
         if !isPresented {
             model.board.clearArticleLanding()
-            // R1-N1 (the U7 ladder's round 1): the last session's step/Esc
-            // request has done its work (its pane consumed the token, or
-            // adopted it at birth as the baseline) — a REOPEN starts with no
-            // request outstanding, so `face(forVariant:)` goes honestly nil
-            // for that take when the bar next closes. Cleared here and never
-            // at `close()` (the hand-back needs the render the close causes),
-            // and never on ⌘F-while-open (a just-issued step request must not
-            // race its own render).
+            // The last session's step/Esc request has done its work (its pane
+            // consumed the token, or adopted it at birth as the baseline) — a
+            // REOPEN starts with no request outstanding, so `face(forVariant:)`
+            // goes honestly nil for that take when the bar next closes. Cleared
+            // here and never at `close()` (the hand-back needs the render the
+            // close causes), and never on ⌘F-while-open (a just-issued step
+            // request must not race its own render).
             request = nil
             isPresented = true
         }
         fieldFocusRequests += 1
+        // TK(macOS 27.0.1; pin: none — the probe notes/plans/vx-1170/probes/fw3-commands-dispatch-probe.swift.txt)
+        // SwiftUI runs the Find item's action inside ⌘F's own key dispatch
+        // (the menu's key equivalent, under `NSApp.sendEvent`), so a hold
+        // armed here also keeps the letters already queued behind ⌘F.
+        if !fieldHoldsKeyboard { keyHold.arm() }
         recount(keepingCurrent: true)
     }
 
     /// Esc / ✕ — the bar closes; the keyboard goes back to the live take with
-    /// her place kept (decision 1). Its matches' paint goes with it.
+    /// her place kept. Its matches' paint goes with it.
     func close() {
         guard isPresented else { return }
+        keyHold.end()  // keys kept for a field that never took them land in the query
         model.board.clearArticleLanding()  // the viewport grows back — her hand
         isPresented = false
         fieldHoldsKeyboard = false
@@ -148,13 +157,13 @@ final class TakesFindController {
         query = text
         model.session.editorRouter.takesFind.query = text
         // A new search starts fresh — the count reads "M matches" until a
-        // step (incremental navigation is OFF, the Write bar's ruled v1).
+        // step (incremental navigation is OFF, as in the Write bar).
         current = nil
         wrapped = false
         recount()
     }
 
-    /// Decision 3's toggle. The current match re-anchors to the first match
+    /// The scope toggle. The current match re-anchors to the first match
     /// at or after it in the new scope.
     func toggleScope() {
         chosenOnly.toggle()
@@ -164,6 +173,13 @@ final class TakesFindController {
 
     func fieldFocusChanged(_ focused: Bool) {
         if fieldHoldsKeyboard != focused { fieldHoldsKeyboard = focused }
+        if focused { keyHold.fieldTookTheKeyboard() }
+    }
+
+    /// The hold ended without the field: the keys she typed after ⌘F land in
+    /// the query, typed as the field would have typed them (P-1170-6).
+    private func keptKeysLanded(_ keys: [TakesFindKeyHoldRule.Typed]) {
+        setQuery(TakesFindKeyHoldRule.query(query, typing: keys))
     }
 
     /// ⏎ / ⌘G.
@@ -183,7 +199,7 @@ final class TakesFindController {
 
     /// The find face one take's panes wear. Nil when there is nothing to say
     /// (the bar closed and no request outstanding for this take), so a pane
-    /// off the find is byte-unchanged. One honest wrinkle (R1-N1): the LAST
+    /// off the find is byte-unchanged. One wrinkle: the LAST
     /// step's or Esc's request LINGERS for its one take after the bar closes
     /// — it is the hand-back's vehicle, and it cannot be cleared at `close()`
     /// (the render the close causes is what delivers it); it is inert once
@@ -222,8 +238,8 @@ final class TakesFindController {
     }
 
     /// The paint's two tints — the voice's accent, lighter for a match and
-    /// stronger for the current one (decision 7's "stronger emphasis";
-    /// VoiceTokens only — the colour is the palette's, PROVISIONAL taste).
+    /// stronger for the current one (VoiceTokens only — the colour is the
+    /// palette's).
     static func matchTint(_ tokens: VoiceTokens) -> NSColor {
         NSColor(tokens.accent).withAlphaComponent(0.22)
     }
@@ -343,14 +359,14 @@ final class TakesFindController {
 
     private func recount(keepingCurrent: Bool = false) {
         let old = keepingCurrent ? currentMatch : nil
-        // An empty query finds nothing and scans nothing (decision 2: "empty
-        // query = no matches, no residue").
+        // An empty query finds nothing and scans nothing: no matches, no
+        // residue.
         guard !query.isEmpty else {
             cache = [:]
             cacheQuery = ""
             if !matches.isEmpty { matches = [] }
             if current != nil { current = nil }
-            if wrapped { wrapped = false }  // R1-N3: no matches, no wrap story
+            if wrapped { wrapped = false }  // no matches, no wrap story
             if !matchesByVariant.isEmpty { matchesByVariant = [:] }
             if !offScopeCounts.isEmpty { offScopeCounts = [:] }
             return
@@ -376,10 +392,10 @@ final class TakesFindController {
         let anchored = keepingCurrent ? TakesFindPlan.reanchor(old, in: found) : nil
         let currentMoved = anchored != current
         if currentMoved { current = anchored }
-        // R1-N3 (the U7 ladder's round 1): "· wrapped" describes the LAST
-        // STEP. A recount that changes the list or moves the current match
-        // makes that description stale — drop it; an unchanged recount keeps
-        // the step's own words. (The copy itself stays #157 (2)'s.)
+        // "· wrapped" describes the LAST STEP. A recount that changes the list
+        // or moves the current match makes that description stale — drop it; an
+        // unchanged recount keeps the step's own words. (The copy is QUESTIONS
+        // #157 (2)'s.)
         if wrapped, listChanged || currentMoved { wrapped = false }
         var byVariant: [String: [NSRange]] = [:]
         for match in found { byVariant[match.variantID, default: []].append(match.range) }

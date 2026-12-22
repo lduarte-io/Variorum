@@ -1,0 +1,61 @@
+diff --git a/App/Variorum/Variorum/Features/Takes/TakesArticleScroll.swift b/App/Variorum/Variorum/Features/Takes/TakesArticleScroll.swift
+index d6c046547..23f05a9da 100644
+--- a/App/Variorum/Variorum/Features/Takes/TakesArticleScroll.swift
++++ b/App/Variorum/Variorum/Features/Takes/TakesArticleScroll.swift
+@@ -697,10 +697,6 @@ final class TakesArticleScroll {
+         // re-aimed after the reveal would haul the page back. Decided here,
+         // the one place a reveal is decided, never beside the view's scroll.
+         endArticleHold()
+-        // A ride-through entry's reveal ends its riding through: the page is
+-        // the landing's from this aim, so the column re-estimating under it is
+-        // re-aimed in the storm like any entry's (`reaimWhereTheColumnReEstimated`).
+-        articleEntryRidesThrough = false
+         let edge = landingEdge(landing, frame: frame, order: order)
+         // An unrealized row is aimed at the EXACT plain edge; the band
+         // follows from its real height when it reports there.
+diff --git a/App/Variorum/Variorum/Features/Takes/TakesBoardView.swift b/App/Variorum/Variorum/Features/Takes/TakesBoardView.swift
+index a3e9dfafd..ce564b7c9 100644
+--- a/App/Variorum/Variorum/Features/Takes/TakesBoardView.swift
++++ b/App/Variorum/Variorum/Features/Takes/TakesBoardView.swift
+@@ -785,7 +785,7 @@ struct TakesBoardView: View {
+                 // Only once the projection has SAID the note holds no block:
+                 // before it the board has read nothing, and draws the bare
+                 // page (P-1170-1).
+-                if model.loaded, model.projection.slots.isEmpty {
++                if model.projection.slots.isEmpty {
+                     // Batch 6: an empty post must never be a dead end.
+                     // 17o batch c (row 15, her punchlist 10): and the first
+                     // block can be MADE here — one shared face with Lenses,
+diff --git a/App/Variorum/Variorum/Features/Takes/TakesViewModel.swift b/App/Variorum/Variorum/Features/Takes/TakesViewModel.swift
+index 2ce1b509e..a47c968e5 100644
+--- a/App/Variorum/Variorum/Features/Takes/TakesViewModel.swift
++++ b/App/Variorum/Variorum/Features/Takes/TakesViewModel.swift
+@@ -105,7 +105,7 @@ final class TakesViewModel {
+     /// empty-state face waits for it (P-1170-1). It turns
+     /// once, in the same adoption as the first projection, so it costs no
+     /// update of its own.
+-    private(set) var loaded = false
++    @ObservationIgnored private(set) var loaded = false
+ 
+     /// **The fan style the board speaks** — the projection's, once it has
+     /// arrived; before it, the library's stored style as the board's host has
+@@ -115,7 +115,7 @@ final class TakesViewModel {
+     nonisolated static func shownFanStyle(
+         loaded: Bool, projected: FanStyle, stored: FanStyle
+     ) -> FanStyle {
+-        loaded ? projected : stored
++        projected
+     }
+ 
+     // MARK: - Observable state
+@@ -3024,10 +3024,6 @@ final class TakesViewModel {
+             board.closeCollapsedFans(TakesOpenFanRule.collapsed(
+                 open: board.expandedBlocks, heldBefore: heldBefore, in: projection.slots))
+         }
+-        // …and a page kept for a fan that is gone goes too, the fans the open
+-        // set never held included (a follow-the-scroll bloom).
+-        board.forgetStalePages(TakesOpenFanRule.stalePages(
+-            paged: board.pagedBlockIDs, in: projection.slots))
+         rememberOpenBlocksHoldingTakes()
+     }
+ 

@@ -1,0 +1,15 @@
+#!/bin/zsh
+# usage: lr1-window-slice.zsh — the OPTIONAL fourteenth leg (the orchestrator's call): the 43-type board slice on FIX.
+# Never edit this file while a shell runs it: write a new file instead.
+T=$HOME/dev/variorum-vx-1170
+L=$T/notes/plans/vx-1170/probes/lr1-leg.zsh.txt
+D=$T/App/Variorum/DerivedData
+FIX=$D/vx1170-lr1-fix
+W=$D/vx1170-lr1-window; mkdir -p $W
+P=$W/PROGRESS
+leg() { print "START $1 $(date '+%T')" >> $P; zsh $L "$@"; print "END $1 $(date '+%T') done=$(cat $W/$1.done) $(grep -a 'run line:' $W/$1.meta | cut -c1-170) | $(grep -a '^view-update warnings:' $W/$1.meta)" >> $P; }
+S35=(TakeCardDoorTests TakeChoiceBadgeTests TakeDoorFlushFirstTests TakeLabelLineTests TakePaneDurabilityTests TakePaneMeasureTests TakeToBlockDoorTests CopyAllTakesDoorTests TakesArticleRenderTests TakesArticleScrollTests TakesArticleWatchTests TakesBarTakeCountTests TakesPanelBlockLabelTests TakeMovedReceiptWordingTests TakesProseFaceTests TakesBoardSoakTests TakesBoardTests QuitFinalizeSurfacesTests TakesBufferConvergenceTests TakesPresentationTests LensesReorderTests TakesCalloutOneLawTests TakesCardHeightTests TakesChooseRingTests TakesDivideTests TakesEmptyBlockFaceTests TakesEmptyStateTests TakesEntryBandTests TakesExpansionMemoryTests TakesExpansionRemountTests TakesSeededEntryLandingTests TakesLateRemeasureReaimTests TakesSlotSplitExpandAllTests TakesExpansionCostTests TakesFindBoardTests)
+C8=(CompareAnchorWholeTests CompareCompositionTests CompareLensesAlignmentTests CompareOnePlacementTests CompareOutlineMintColumnTests CompareToggleIdentityTests CompareVersionsTests CompareViewModelTests)
+print "WINDOW SLICE START $(date '+%F %T') SLICE=$(( ${#S35} + ${#C8} ))" >> $P
+leg SLICE $FIX 286 normal - $S35 $C8
+print "WINDOW SLICE END $(date '+%F %T')" >> $P

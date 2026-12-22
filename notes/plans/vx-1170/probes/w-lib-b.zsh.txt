@@ -1,0 +1,91 @@
+#!/bin/zsh
+# w-lib-b.zsh — PART B of the VX-1170 acceptance walk: PART A's driver functions, keyed by the products folder WK_DD (vx1170-walk = the branch product, vx1170-walk-main = the main product); every act through WalkKit's guard order.
+# Targets ONLY the named products folder's Debug app (io.lduarte.Variorum.debug), by PATH; a launch refuses while ANY instance runs.
+WT=$HOME/dev/variorum-vx-1170
+WS=$WT/.walkshots-vx1170-screens
+WB=$WS/bin
+KIT=$WT/Tools/WalkKit
+WK_DD=${WK_DD:-vx1170-walk}
+APPBIN=$WT/App/Variorum/DerivedData/$WK_DD/Build/Products/Debug/Variorum.app/Contents/MacOS/Variorum
+wk_now() { perl -MTime::HiRes=time -MPOSIX=strftime -e '$t=time; print strftime("%Y-%m-%d %H:%M:%S",localtime($t)).sprintf(".%03d",($t-int($t))*1000)' }
+wk_pid() { pgrep -f "DerivedData/$WK_DD/Build/Products/Debug/Variorum.app/Contents/MacOS" | head -1 }
+wk_inst() { print "lx=[$(pgrep -lx Variorum | tr '\n' ';')] f=[$(pgrep -lf 'MacOS/Variorum$' | tr '\n' ';')]" }
+wk_ips() { ls ~/Library/Logs/DiagnosticReports/Variorum-*.ips 2>/dev/null | wc -l | tr -d ' ' }
+wk_mark() { print "$(wk_now) MARK $*" >> $WS/marks.log; print "MARK $*" }
+# The launch: zero instances first (by path), the binary detached in its own session, stderr to app-<tag>.log.
+wk_launch() {
+  local tag=$1
+  if pgrep -f 'Variorum.app/Contents/MacOS' >/dev/null; then print "REFUSED: an instance runs: $(wk_inst)"; return 3; fi
+  perl -e 'use POSIX; exit 0 if fork; POSIX::setsid(); open(STDIN,"</dev/null"); open(STDOUT,">",$ARGV[1]); open(STDERR,">",$ARGV[2]); $ENV{VARIORUM_TRACE_PANE_COMMITS}="1"; $ENV{OS_ACTIVITY_DT_MODE}="YES"; exec($ARGV[0]);' \
+    $APPBIN $WS/app-$tag.out $WS/app-$tag.log
+  sleep 4; print "launched pid=$(wk_pid) $(wk_inst)"; wk_mark "launch $tag pid=$(wk_pid)"
+}
+wk_quit() {
+  local p=$(wk_pid); [[ -z $p ]] && { print "no walk instance"; return 0; }
+  osascript -e 'tell application id "io.lduarte.Variorum.debug" to quit' >/dev/null 2>&1
+  for i in {1..30}; do kill -0 $p 2>/dev/null || break; sleep 0.5; done
+  kill -0 $p 2>/dev/null && print "STILL RUNNING pid=$p" || print "quit pid=$p; $(wk_inst)"; wk_mark "quit pid=$p"
+}
+# The main window: the largest layer-0 window of the walk pid ("id x y w h").
+wk_main() { $WB/w-wins $(wk_pid) | awk '$2==0 {print $5*$6, $1, $3, $4, $5, $6}' | sort -rn | head -1 | cut -d' ' -f2- }
+wk_wins() { $WB/w-wins $(wk_pid) }
+# A capture of the main window (or a given window id) → <name>.png, plus a reduced <name>-s.png for reading.
+wk_cap() {
+  local name=$1 wid=${2:-$(wk_main | cut -d' ' -f1)}
+  screencapture -x -o -l $wid $WS/$name.png && sips -Z 1400 $WS/$name.png --out $WS/$name-s.png >/dev/null 2>&1
+  print "cap $name (window $wid) $(wk_now)"; wk_mark "cap $name"
+}
+# A region capture in screen points.
+wk_capr() { screencapture -x -R$2 $WS/$1.png; print "capr $1 $2"; wk_mark "capr $1" }
+# The guard, then the System Events statements (WalkKit's keys.sh order: author checks, activate, full guard).
+wk_keys() { $KIT/keys.sh $(wk_pid) "$@" }
+wk_click() { $KIT/click.sh $(wk_pid) $1 $2 }
+# A guarded SEQUENCE: the author checks + activate + the full guard ONCE, then the acts with no guard between
+# (a synthetic act resets HID idle, so a guard between acts would self-trip). Acts:
+#   K:<System Events statement>   C:x,y (click)   D:x,y (mouse down)   M:x,y (move)   U:x,y (mouse up)
+#   W:<ms>   CAP:<name>   REC:<name>,<secs> (window-region video in the background; joined at the end)
+wk_seq() {
+  local pid=$(wk_pid) recpid=""
+  $KIT/guard.sh --author || return $?
+  osascript -e "tell application \"System Events\" to set frontmost of (first application process whose unix id is $pid) to true" >/dev/null
+  sleep 0.4
+  $KIT/guard.sh $pid || return $?
+  wk_mark "seq start: $*"
+  for a in "$@"; do
+    case $a in
+      K:*) osascript -e 'tell application "System Events"' -e "${a#K:}" -e 'end tell' ;;
+      C:*) cliclick c:${a#C:} ;;
+      D:*) cliclick dd:${a#D:} ;;
+      M:*) cliclick dm:${a#M:} ;;
+      U:*) cliclick du:${a#U:} ;;
+      W:*) perl -e "select(undef,undef,undef,${a#W:}/1000)" ;;
+      CAP:*) wk_cap ${a#CAP:} >/dev/null ;;
+      REC:*) local spec=${a#REC:}; local n=${spec%,*} s=${spec#*,}; local m=($(wk_main));
+             screencapture -x -v -V$s -R${m[2]},${m[3]},${m[4]},${m[5]} $WS/$n.mov >/dev/null 2>&1 & recpid=$!
+             wk_mark "rec $n ${s}s"; sleep 0.3 ;;
+      *) print "unknown act $a" ;;
+    esac
+  done
+  [[ -n $recpid ]] && wait $recpid
+  wk_mark "seq end"
+}
+# Frames of a recording at <fps> → <name>/fNNN.png (every frame's time = index / fps).
+wk_frames() { mkdir -p $WS/$1; ffmpeg -loglevel error -i $WS/$1.mov -vf fps=${2:-20} $WS/$1/f%03d.png && ls $WS/$1 | wc -l }
+# The app log between two marks (by wall time): landing stories, view-update warnings, the pane trace.
+wk_slice() { python3 -I $WB/w-slice.py $WS/marks.log $WS/app-$1.log "$2" "$3" }
+# A drag in stages (one cliclick CALL per stage — moves inside one call reach the drag session reliably; the first
+# stage carries the mouse-down): wk_dragstart → wk_dragto (repeat) → wk_dragend. Guard once at the start.
+wk_dragstart() {
+  local pid=$(wk_pid)
+  $KIT/guard.sh --author || return $?
+  osascript -e "tell application \"System Events\" to set frontmost of (first application process whose unix id is $pid) to true" >/dev/null
+  sleep 0.4; $KIT/guard.sh $pid || return $?
+  wk_mark "drag start $1 → $2"
+  local fx=${1%,*} fy=${1#*,} tx=${2%,*} ty=${2#*,}
+  cliclick dd:$1 w:300 dm:$((fx+3)),$((fy+2)) w:40 dm:$((fx+9)),$((fy+5)) w:40 dm:$((fx+24)),$((fy+12)) w:40 \
+    dm:$(( (fx+tx)/2 )),$(( (fy+ty)/2 )) w:40 dm:$((tx-6)),$((ty-2)) w:40 dm:$2
+  sleep 0.7; [[ -n $3 ]] && wk_cap $3 >/dev/null; return 0
+}
+wk_dragto() { cliclick dm:$1 w:40 dm:$2; sleep 0.7; wk_mark "drag over $2"; [[ -n $3 ]] && wk_cap $3 >/dev/null; return 0 }
+wk_dragend() { cliclick du:$1; wk_mark "drag end $1"; sleep ${2:-0.8}; [[ -n $3 ]] && wk_cap $3 >/dev/null; return 0 }
+wk_layers() { $WB/w-wins $(wk_pid) | awk '$2!=0 {print "layer", $2, $5"x"$6}' }

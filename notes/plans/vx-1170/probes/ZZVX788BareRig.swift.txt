@@ -1,0 +1,470 @@
+// ZZVX788BareRig — VX-788's headless bare rig (unit 3 of VX-1170). Throwaway;
+// never in the tree. Built with `swiftc -O -parse-as-library`; run with
+// OS_ACTIVITY_DT_MODE=YES so SwiftUI's runtime warnings reach stderr.
+//
+// Part A — the TextKit/AppKit facts the pane's first measure rests on, on a
+// bare TK2 NSTextView configured EXACTLY as `PaneTextView.makeSurface(inset: 6)`
+// (the take-surface factory) and measured EXACTLY as `PaneMeasurement.height`
+// (every fragment's maxY under `.ensuresLayout`, else the usage bounds; plus
+// the inset twice). No window.
+//
+// Part B — the SwiftUI road, on a REPLICA of `PaneSurfaceView`'s measurement
+// road (the seed `@State height = 24`; `makeNSView`'s install measure with a
+// synchronous state write and a deferred heal; the width-gated `layout()`
+// hook's remeasure; the publisher's bounded heal with its frame lever;
+// `.frame(height:)`), mounted the way the product's own pins mount a pane
+// (`TakePaneMeasureTests`): an `NSHostingController` in a borderless window
+// that is NEVER ordered in, driven by `layoutSubtreeIfNeeded` and short
+// run-loop pumps. Beside it, three candidate roads on the same rig:
+//   A  — the host hands the pane its width before the install measure;
+//   B  — the pane is born at a remembered height (seed = the last real one);
+//   D  — the representable sizes itself (`sizeThatFits`) — no @State height,
+//        no `.frame(height:)`, no publish of the height at all.
+import AppKit
+import SwiftUI
+
+// MARK: - The pane, as the factory makes it
+
+enum Voice: String { case terminal, study }
+
+func font(_ v: Voice) -> NSFont {
+    switch v {
+    case .terminal: return .monospacedSystemFont(ofSize: 14, weight: .regular)
+    case .study: return NSFont(name: "Iowan Old Style", size: 16) ?? .systemFont(ofSize: 16)
+    }
+}
+
+func paragraphStyle(_ v: Voice) -> NSParagraphStyle {
+    let s = NSMutableParagraphStyle()
+    s.paragraphSpacing = (font(v).pointSize * 0.5).rounded()  // ParagraphGap.standard adds 0
+    return s
+}
+
+final class RigPane: NSTextView {
+    var onWidthChange: (() -> Void)?
+    var onSameWidthPass: (() -> Void)?
+    var lastWidth: CGFloat = -1
+    var layoutPasses = 0
+    override func layout() {
+        super.layout()
+        layoutPasses += 1
+        let w = max(0, bounds.width - textContainerInset.width * 2)
+        if abs(w - lastWidth) > 0.01 { lastWidth = w; onWidthChange?() } else { onSameWidthPass?() }
+    }
+}
+
+@MainActor func makePane(_ v: Voice, text: String) -> RigPane {
+    let view = RigPane(usingTextLayoutManager: true)
+    precondition(view.textLayoutManager != nil)
+    view.isEditable = false
+    view.isSelectable = true
+    view.isRichText = false
+    view.textContainerInset = NSSize(width: 6, height: 6)
+    view.isVerticallyResizable = false
+    view.isHorizontallyResizable = false
+    view.autoresizingMask = [.width]
+    view.textContainer?.widthTracksTextView = true
+    view.font = font(v)
+    view.defaultParagraphStyle = paragraphStyle(v)
+    view.typingAttributes = [.font: font(v), .paragraphStyle: paragraphStyle(v)]
+    view.string = text
+    return view
+}
+
+/// `PaneMeasurement.height`, byte for byte in what it reads.
+@MainActor func measure(_ view: NSTextView) -> CGFloat {
+    guard let lm = view.textLayoutManager else { return 0 }
+    var bottom: CGFloat?
+    lm.enumerateTextLayoutFragments(from: nil, options: [.ensuresLayout]) { f in
+        bottom = max(bottom ?? 0, f.layoutFragmentFrame.maxY)
+        return true
+    }
+    return (bottom ?? lm.usageBoundsForTextContainer.height) + view.textContainerInset.height * 2
+}
+
+@MainActor func fragmentStates(_ view: NSTextView) -> String {
+    guard let lm = view.textLayoutManager else { return "-" }
+    var laid = 0, est = 0, none = 0
+    lm.enumerateTextLayoutFragments(from: nil, options: []) { f in
+        switch f.state {
+        case .layoutAvailable: laid += 1
+        case .estimatedUsageBounds, .calculatedUsageBounds: est += 1
+        default: none += 1
+        }
+        return true
+    }
+    return "laid=\(laid) est=\(est) none=\(none)"
+}
+
+func ms(_ t0: UInt64) -> Double { Double(DispatchTime.now().uptimeNanoseconds - t0) / 1e6 }
+
+let words = "the river carried her letters past the mill and into the town where nobody read them twice and the evening came down slowly over every roof"
+    .split(separator: " ").map(String.init)
+func prose(_ n: Int, seed: Int = 0) -> String {
+    (0..<n).map { words[($0 * 7 + seed) % words.count] }.joined(separator: " ") + "."
+}
+let texts: [(String, String)] = [
+    ("empty", ""),
+    ("short", "Hello world."),
+    ("p60", prose(60)),
+    ("p200", prose(200, seed: 3)),
+    ("3x60", [prose(60), prose(60, seed: 1), prose(60, seed: 2)].joined(separator: "\n")),
+    ("list30", (1...30).map { "- Line \($0) of prose." }.joined(separator: "\n")),
+]
+
+// MARK: - Part A
+
+@MainActor func partA() {
+    print("=== PART A — the install measure (zero frame) against the measure at width, a bare TK2 pane")
+    for v in [Voice.terminal, .study] {
+        for (name, text) in texts {
+            for width in [CGFloat(676), 400, 240] {
+                let pane = makePane(v, text: text)
+                let container0 = pane.textContainer?.size.width ?? -1
+                var t0 = DispatchTime.now().uptimeNanoseconds
+                let install = measure(pane)
+                let installMs = ms(t0)
+                let statesAfterInstall = fragmentStates(pane)
+                pane.setFrameSize(NSSize(width: width, height: 24))
+                let containerW = pane.textContainer?.size.width ?? -1
+                let statesAfterWidth = fragmentStates(pane)
+                t0 = DispatchTime.now().uptimeNanoseconds
+                let first = measure(pane)
+                let firstMs = ms(t0)
+                t0 = DispatchTime.now().uptimeNanoseconds
+                let second = measure(pane)
+                let secondMs = ms(t0)
+                // A display pass in an unshown window, then a measure: does
+                // the first full measure at this width equal the settled one?
+                let win = NSWindow(contentRect: NSRect(x: 0, y: 0, width: width + 40, height: 2400),
+                                   styleMask: [.borderless], backing: .buffered, defer: false)
+                pane.setFrameSize(NSSize(width: width, height: first))
+                win.contentView?.addSubview(pane)
+                win.contentView?.layoutSubtreeIfNeeded()
+                win.displayIfNeeded()
+                let settled = measure(pane)
+                // The born-right road: a fresh pane whose width is set BEFORE
+                // its first measure.
+                let fresh = makePane(v, text: text)
+                fresh.setFrameSize(NSSize(width: width, height: 24))
+                t0 = DispatchTime.now().uptimeNanoseconds
+                let bornRight = measure(fresh)
+                let bornMs = ms(t0)
+                print(String(format: "A|%@|%@|w=%.0f|container0=%.1f|install=%.1f (%.3f ms; %@)|containerW=%.1f after width: %@|first@w=%.1f (%.3f ms)|second=%.1f (%.3f ms)|settled=%.1f|bornRight=%.1f (%.3f ms)",
+                             v.rawValue, name, width, container0, install, installMs, statesAfterInstall,
+                             containerW, statesAfterWidth, first, firstMs, second, secondMs, settled,
+                             bornRight, bornMs))
+                pane.removeFromSuperview()
+            }
+        }
+    }
+}
+
+// MARK: - Part B — the SwiftUI road
+
+/// What every replica records — per pane, appended in event order.
+@MainActor final class Log {
+    static var events: [String] = []
+    static var t0 = DispatchTime.now().uptimeNanoseconds
+    static var phase = "-"
+    static func note(_ s: String) { events.append(String(format: "%7.1f %@ %@", ms(t0), phase, s)) }
+    static var stateWrites = 0
+    static var measures = 0
+    static var sizeThatFitsCalls = 0
+}
+
+// The TODAY replica (and A, B, which differ only in what they hand the pane).
+struct ReplicaPane: NSViewRepresentable {
+    let text: String
+    let voice: Voice
+    @Binding var height: CGFloat
+    var widthBeforeInstall: CGFloat? = nil   // road A
+    var skipInstall = false                  // road E: no height before width
+
+    @MainActor final class Coordinator {
+        weak var view: RigPane?
+        var heal = 0
+        var turnScheduled = false
+        var write: ((CGFloat) -> Void)?
+        func publish() {
+            guard let view else { return }
+            Log.measures += 1
+            let h = max(measure(view), 24)
+            write?(h)
+            heal = 3
+            scheduleTurn()
+        }
+        func scheduleTurn() {
+            guard !turnScheduled else { return }
+            turnScheduled = true
+            DispatchQueue.main.async { [weak self] in MainActor.assumeIsolated { self?.runTurn() } }
+        }
+        func runTurn() {
+            turnScheduled = false
+            guard heal > 0, let view else { return }
+            heal -= 1
+            Log.measures += 1
+            let h = max(measure(view), 24)
+            write?(h)
+            if abs(view.bounds.height - h) > 3, heal > 0 {
+                Log.note("heal: frame lever \(view.bounds.height) -> \(h)")
+                view.setFrameSize(NSSize(width: view.frame.width, height: h))
+                scheduleTurn()
+            } else { heal = 0 }
+        }
+    }
+    func makeCoordinator() -> Coordinator { Coordinator() }
+    func makeNSView(context: Context) -> RigPane {
+        let view = makePane(voice, text: text)
+        if let w = widthBeforeInstall { view.setFrameSize(NSSize(width: w, height: 24)) }
+        let c = context.coordinator
+        c.view = view
+        c.write = { [binding = $height] h in
+            Log.stateWrites += 1
+            Log.note(String(format: "state write %.1f", h))
+            binding.wrappedValue = h
+        }
+        view.onWidthChange = { [weak c, weak view] in
+            Log.note(String(format: "width hook (frame %.0f×%.1f)", view?.frame.width ?? -1, view?.frame.height ?? -1))
+            c?.publish()
+        }
+        Log.note("makeNSView")
+        if !(skipInstall && view.frame.width <= 0) { c.publish() }   // the install measure (road E skips it)
+        return view
+    }
+    func updateNSView(_ view: RigPane, context: Context) {}
+}
+
+struct TodayHost: View {
+    let text: String
+    let voice: Voice
+    var widthBeforeInstall: CGFloat? = nil
+    var skipInstall = false
+    @State private var height: CGFloat
+    init(text: String, voice: Voice, seed: CGFloat = 24, widthBeforeInstall: CGFloat? = nil, skipInstall: Bool = false) {
+        self.text = text; self.voice = voice; self.widthBeforeInstall = widthBeforeInstall; self.skipInstall = skipInstall
+        _height = State(initialValue: seed)
+    }
+    var body: some View {
+        ReplicaPane(text: text, voice: voice, height: $height, widthBeforeInstall: widthBeforeInstall, skipInstall: skipInstall)
+            .frame(height: height)
+    }
+}
+
+// Road D — the representable sizes itself.
+struct SizingPane: NSViewRepresentable {
+    let text: String
+    let voice: Voice
+    func makeNSView(context: Context) -> RigPane {
+        Log.note("makeNSView (D)")
+        return makePane(voice, text: text)
+    }
+    func updateNSView(_ view: RigPane, context: Context) {
+        if view.string != text { view.string = text }
+    }
+    func sizeThatFits(_ proposal: ProposedViewSize, nsView view: RigPane, context: Context) -> CGSize? {
+        Log.sizeThatFitsCalls += 1
+        guard let w = proposal.width, w.isFinite, w > 0 else {
+            Log.note("sizeThatFits proposal \(String(describing: proposal.width)) -> nil")
+            return nil
+        }
+        if abs(view.frame.width - w) > 0.01 { view.setFrameSize(NSSize(width: w, height: view.frame.height)) }
+        Log.measures += 1
+        let h = max(measure(view), 24)
+        Log.note(String(format: "sizeThatFits w=%.0f -> %.1f", w, h))
+        return CGSize(width: w, height: h)
+    }
+}
+
+@MainActor func pump(_ s: Double) { RunLoop.main.run(until: Date().addingTimeInterval(s)) }
+
+@MainActor func findPanes(_ v: NSView) -> [RigPane] {
+    (v as? RigPane).map { [$0] } ?? v.subviews.flatMap(findPanes)
+}
+
+/// Mount `root`, then drive turns: each turn one layoutSubtreeIfNeeded, one
+/// display, one 16-ms pump. Record every pane's frame height per turn.
+@MainActor func drive(_ label: String, width: CGFloat, turns: Int = 6, root: AnyView) {
+    Log.events = []; Log.stateWrites = 0; Log.measures = 0; Log.sizeThatFitsCalls = 0
+    Log.t0 = DispatchTime.now().uptimeNanoseconds
+    Log.phase = "mount"
+    let host = NSHostingController(rootView: root.frame(width: width))
+    let window = NSWindow(contentRect: NSRect(x: -20000, y: -20000, width: width + 20, height: 2400),
+                          styleMask: [.borderless], backing: .buffered, defer: false)
+    window.contentViewController = host
+    host.view.frame = NSRect(x: 0, y: 0, width: width + 20, height: 2400)
+    var rows: [String] = []
+    for turn in 0..<turns {
+        Log.phase = "t\(turn)"
+        host.view.layoutSubtreeIfNeeded()
+        let panes = findPanes(host.view)
+        let hs = panes.map { String(format: "%.0f", $0.frame.height) }
+        let distinct = Array(Set(hs)).sorted()
+        rows.append("t\(turn): panes=\(panes.count) heights{\(distinct.joined(separator: ","))} layoutPasses=\(panes.map(\.layoutPasses).reduce(0, +))")
+        window.displayIfNeeded()
+        pump(0.016)
+    }
+    print("--- \(label) (width \(Int(width))): stateWrites=\(Log.stateWrites) measures=\(Log.measures) sizeThatFits=\(Log.sizeThatFitsCalls)")
+    for r in rows { print("    \(r)") }
+    for e in Log.events.prefix(40) { print("    ev \(e)") }
+    if Log.events.count > 40 { print("    ev … \(Log.events.count - 40) more") }
+    window.contentViewController = nil
+}
+
+@MainActor func partB() {
+    print("=== PART B — the SwiftUI road on the replica (one pane; then a board of 20)")
+    FileHandle.standardError.write("=== PART B begins\n".data(using: .utf8)!)
+    let text = prose(60) + "\n" + prose(40, seed: 5)
+    let w: CGFloat = 400
+    for v in [Voice.terminal, .study] {
+        // Settled height for the seed of road B.
+        let probe = makePane(v, text: text); probe.setFrameSize(NSSize(width: w, height: 24))
+        let real = measure(probe)
+        FileHandle.standardError.write("=== B1 TODAY \(v)\n".data(using: .utf8)!)
+        drive("B1 TODAY one pane \(v)", width: w, root: AnyView(TodayHost(text: text, voice: v)))
+        FileHandle.standardError.write("=== B2 ROAD-A \(v)\n".data(using: .utf8)!)
+        drive("B2 ROAD A (width before install) one pane \(v)", width: w,
+              root: AnyView(TodayHost(text: text, voice: v, widthBeforeInstall: w)))
+        FileHandle.standardError.write("=== B3 ROAD-B \(v)\n".data(using: .utf8)!)
+        drive(String(format: "B3 ROAD B (seed = remembered %.1f) one pane %@", real, v.rawValue), width: w,
+              root: AnyView(TodayHost(text: text, voice: v, seed: real)))
+        FileHandle.standardError.write("=== B4 ROAD-D \(v)\n".data(using: .utf8)!)
+        drive("B4 ROAD D (sizeThatFits) one pane \(v)", width: w,
+              root: AnyView(SizingPane(text: text, voice: v)))
+    }
+    let board = (0..<20).map { i in prose(20 + (i * 13) % 90, seed: i) }
+    FileHandle.standardError.write("=== B5 TODAY board\n".data(using: .utf8)!)
+    drive("B5 TODAY a VStack of 20", width: w, root: AnyView(VStack(spacing: 8) {
+        ForEach(0..<20, id: \.self) { i in TodayHost(text: board[i], voice: .study) }
+    }))
+    FileHandle.standardError.write("=== B6 ROAD-D board\n".data(using: .utf8)!)
+    drive("B6 ROAD D a VStack of 20", width: w, root: AnyView(VStack(spacing: 8) {
+        ForEach(0..<20, id: \.self) { i in SizingPane(text: board[i], voice: .study) }
+    }))
+    FileHandle.standardError.write("=== B7 TODAY lazy\n".data(using: .utf8)!)
+    drive("B7 TODAY a LazyVStack of 60 in a 700-pt ScrollView", width: w, root: AnyView(
+        ScrollView { LazyVStack(spacing: 8) {
+            ForEach(0..<60, id: \.self) { i in TodayHost(text: board[i % 20], voice: .study) }
+        } }.frame(height: 700)))
+    FileHandle.standardError.write("=== B8 ROAD-D lazy\n".data(using: .utf8)!)
+    drive("B8 ROAD D a LazyVStack of 60 in a 700-pt ScrollView", width: w, root: AnyView(
+        ScrollView { LazyVStack(spacing: 8) {
+            ForEach(0..<60, id: \.self) { i in SizingPane(text: board[i % 20], voice: .study) }
+        } }.frame(height: 700)))
+    FileHandle.standardError.write("=== PART B ends\n".data(using: .utf8)!)
+}
+
+
+// MARK: - Part C — road D's open questions
+
+final class LiveBox: ObservableObject { @Published var text: String; init(_ t: String) { text = t } }
+
+@MainActor func partC() {
+    print("=== PART C — road D's open questions")
+    let text = prose(60) + "\n" + prose(40, seed: 5)
+    // C1: a live pane grows by typing — does SwiftUI re-ask without/with invalidation?
+    for invalidate in [false, true] {
+        Log.events = []; Log.sizeThatFitsCalls = 0; Log.measures = 0
+        Log.t0 = DispatchTime.now().uptimeNanoseconds; Log.phase = "mount"
+        let host = NSHostingController(rootView: SizingPane(text: text, voice: .study).frame(width: 400))
+        let window = NSWindow(contentRect: NSRect(x: -20000, y: -20000, width: 420, height: 2400),
+                              styleMask: [.borderless], backing: .buffered, defer: false)
+        window.contentViewController = host
+        host.view.frame = NSRect(x: 0, y: 0, width: 420, height: 2400)
+        for _ in 0..<3 { host.view.layoutSubtreeIfNeeded(); window.displayIfNeeded(); pump(0.016) }
+        let pane = findPanes(host.view)[0]
+        let before = pane.frame.height
+        let callsBefore = Log.sizeThatFitsCalls
+        Log.phase = "type"
+        pane.isEditable = true
+        pane.setSelectedRange(NSRange(location: (pane.string as NSString).length, length: 0))
+        pane.insertText(" " + prose(80, seed: 9), replacementRange: pane.selectedRange())
+        if invalidate { pane.invalidateIntrinsicContentSize() }
+        var rows: [String] = []
+        for t in 0..<4 {
+            host.view.layoutSubtreeIfNeeded(); window.displayIfNeeded(); pump(0.016)
+            rows.append(String(format: "t%d frame=%.0f measure=%.0f", t, pane.frame.height, measure(pane)))
+        }
+        print("--- C1 live typing, invalidateIntrinsicContentSize=\(invalidate): before=\(before) sizeThatFits after typing=\(Log.sizeThatFitsCalls - callsBefore) | " + rows.joined(separator: " | "))
+        window.contentViewController = nil
+    }
+    // C2: a width change.
+    do {
+        Log.events = []; Log.sizeThatFitsCalls = 0
+        let host = NSHostingController(rootView: SizingPane(text: text, voice: .study))
+        let window = NSWindow(contentRect: NSRect(x: -20000, y: -20000, width: 420, height: 2400),
+                              styleMask: [.borderless], backing: .buffered, defer: false)
+        window.contentViewController = host
+        host.view.frame = NSRect(x: 0, y: 0, width: 420, height: 2400)
+        for _ in 0..<3 { host.view.layoutSubtreeIfNeeded(); pump(0.016) }
+        let pane = findPanes(host.view)[0]
+        let a = pane.frame
+        let calls = Log.sizeThatFitsCalls
+        host.view.frame = NSRect(x: 0, y: 0, width: 260, height: 2400)
+        host.view.layoutSubtreeIfNeeded()
+        let b = pane.frame
+        print(String(format: "--- C2 width change: before %.0f×%.0f -> after ONE layout %.0f×%.0f (measure at the new width %.0f), sizeThatFits calls %d",
+                     a.width, a.height, b.width, b.height, measure(pane), Log.sizeThatFitsCalls - calls))
+        window.contentViewController = nil
+    }
+    // C3: the AD-7 shape — a row taller than the pane (a rail beside it).
+    // C4: the proposals an HStack with a flexible sibling hands the pane.
+    for (label, root) in [
+        ("C3 HStack(top) pane + a 600-pt rail", AnyView(HStack(alignment: .top, spacing: 16) {
+            SizingPane(text: text, voice: .study); Color.gray.frame(width: 240, height: 600) }.frame(width: 700))),
+        ("C4 HStack pane + a flexible Text sibling", AnyView(HStack(alignment: .top) {
+            SizingPane(text: text, voice: .study); Text("a flexible sibling with words").frame(maxWidth: .infinity) }.frame(width: 700))),
+        ("C5 TODAY HStack(top) pane + a 600-pt rail", AnyView(HStack(alignment: .top, spacing: 16) {
+            TodayHost(text: text, voice: .study); Color.gray.frame(width: 240, height: 600) }.frame(width: 700))),
+    ] {
+        Log.events = []; Log.sizeThatFitsCalls = 0
+        Log.t0 = DispatchTime.now().uptimeNanoseconds; Log.phase = "mount"
+        let host = NSHostingController(rootView: root)
+        let window = NSWindow(contentRect: NSRect(x: -20000, y: -20000, width: 720, height: 2400),
+                              styleMask: [.borderless], backing: .buffered, defer: false)
+        window.contentViewController = host
+        host.view.frame = NSRect(x: 0, y: 0, width: 720, height: 2400)
+        for _ in 0..<4 { host.view.layoutSubtreeIfNeeded(); window.displayIfNeeded(); pump(0.016) }
+        let pane = findPanes(host.view)[0]
+        let proposals = Log.events.filter { $0.contains("sizeThatFits") }
+            .map { $0.components(separatedBy: "sizeThatFits ").last ?? "" }
+        let distinct = Array(Set(proposals)).sorted()
+        print(String(format: "--- %@: pane %.0f×%.0f (measure %.0f); sizeThatFits %d calls; answers: ",
+                     label, pane.frame.width, pane.frame.height, measure(pane), Log.sizeThatFitsCalls)
+              + distinct.joined(separator: " ; "))
+        window.contentViewController = nil
+    }
+}
+
+@MainActor func partE() {
+    print("=== PART E — road E: today's road with no publish before the pane has width")
+    let text = prose(60) + "\n" + prose(40, seed: 5)
+    let board = (0..<20).map { i in prose(20 + (i * 13) % 90, seed: i) }
+    for v in [Voice.terminal, .study] {
+        FileHandle.standardError.write("=== E1 ROAD-E \(v)\n".data(using: .utf8)!)
+        drive("E1 ROAD E one pane \(v)", width: 400, root: AnyView(TodayHost(text: text, voice: v, skipInstall: true)))
+    }
+    FileHandle.standardError.write("=== E2 ROAD-E board\n".data(using: .utf8)!)
+    drive("E2 ROAD E a VStack of 20", width: 400, root: AnyView(VStack(spacing: 8) {
+        ForEach(0..<20, id: \.self) { i in TodayHost(text: board[i], voice: .study, skipInstall: true) }
+    }))
+    FileHandle.standardError.write("=== E3 ROAD-E lazy\n".data(using: .utf8)!)
+    drive("E3 ROAD E a LazyVStack of 60 in a 700-pt ScrollView", width: 400, root: AnyView(
+        ScrollView { LazyVStack(spacing: 8) {
+            ForEach(0..<60, id: \.self) { i in TodayHost(text: board[i % 20], voice: .study, skipInstall: true) }
+        } }.frame(height: 700)))
+    FileHandle.standardError.write("=== PART E ends\n".data(using: .utf8)!)
+}
+
+@main
+struct Main {
+    @MainActor static func main() {
+        let app = NSApplication.shared
+        app.setActivationPolicy(.prohibited)
+        let which = CommandLine.arguments.dropFirst().first ?? "AB"
+        if which.contains("A") { partA() }
+        if which.contains("B") { partB() }
+        if which.contains("C") { partC() }
+        if which.contains("E") { partE() }
+    }
+}

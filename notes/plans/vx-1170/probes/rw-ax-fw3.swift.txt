@@ -1,0 +1,80 @@
+// ax-fw3 <pid> [<word> [<block opening>]] — the re-walk's read-only Accessibility witness for one F-W-3 rep.
+//   FOCUS  the app's focused element: role, subrole, the value's length, its first 48 characters, the selected
+//          range (location,length — length 0 is a caret), and, with <word>, how many times the value holds it.
+//   FIELD  every AXTextField of the pid's windows (text views' insides are not walked): its frame in screen
+//          points, its value, its selected range, whether it is the focused element, and the value's scalars.
+// ax-fw3 --trust prints whether this host holds the Accessibility and Screen Recording grants.
+// Reads only; posts nothing.
+import ApplicationServices
+import CoreGraphics
+import Foundation
+
+let args = CommandLine.arguments
+if args.count > 1, args[1] == "--trust" {
+    print("AX: \(AXIsProcessTrusted()) SCREEN: \(CGPreflightScreenCaptureAccess())")
+    exit(0)
+}
+guard args.count > 1, let p = Int32(args[1]) else { print("usage: ax-fw3 <pid> [<word>] | --trust"); exit(2) }
+let pid = pid_t(p)
+let word = args.count > 2 ? args[2] : nil
+
+func attr(_ e: AXUIElement, _ n: String) -> AnyObject? {
+    var v: AnyObject?
+    return AXUIElementCopyAttributeValue(e, n as CFString, &v) == .success ? v : nil
+}
+func range(_ e: AXUIElement) -> String {
+    guard let v = attr(e, kAXSelectedTextRangeAttribute) else { return "-" }
+    var r = CFRange(location: 0, length: 0)
+    return AXValueGetValue(v as! AXValue, .cfRange, &r) ? "\(r.location),\(r.length)" : "-"
+}
+func count(_ s: String, _ w: String) -> Int {
+    guard !w.isEmpty else { return 0 }
+    return s.components(separatedBy: w).count - 1
+}
+func scalars(_ s: String) -> String { s.unicodeScalars.prefix(24).map { String(format: "U+%04X", $0.value) }.joined(separator: " ") }
+func oneLine(_ s: String) -> String { s.replacingOccurrences(of: "\n", with: "⏎") }
+
+let app = AXUIElementCreateApplication(pid)
+let focused = attr(app, kAXFocusedUIElementAttribute).map { $0 as! AXUIElement }
+if let f = focused {
+    let role = attr(f, kAXRoleAttribute) as? String ?? "?"
+    let sub = attr(f, kAXSubroleAttribute) as? String ?? "-"
+    let value = attr(f, kAXValueAttribute) as? String ?? ""
+    var line = "FOCUS role=\(role) sub=\(sub) len=\(value.count) sel=\(range(f)) head=[\(oneLine(String(value.prefix(48))))]"
+    if let w = word { line += " count(\(w))=\(count(value, w))" }
+    print(line)
+    // With a third argument (a block's opening, e.g. "P35 —"): the text between the line break before its first
+    // occurrence and it — empty when nothing was typed in front of that block's words.
+    if args.count > 3 {
+        let needle = args[3]
+        if let r = value.range(of: needle) {
+            let head = value[..<r.lowerBound]
+            let from = head.lastIndex(where: { $0 == "\n" || $0 == "\u{2029}" || $0 == "\r" }).map { head.index(after: $0) } ?? head.startIndex
+            let before = String(head[from...])
+            let sep = from > head.startIndex ? String(format: "U+%04X", head[head.index(before: from)].unicodeScalars.first!.value) : "start"
+            print("PREFIX sep=\(sep) [\(before)]")
+        } else {
+            print("PREFIX none (no \(needle))")
+        }
+    }
+} else {
+    print("FOCUS none")
+}
+
+var queue: [AXUIElement] = (attr(app, kAXWindowsAttribute) as? [AXUIElement]) ?? []
+var seen = 0
+while !queue.isEmpty, seen < 30000 {
+    let e = queue.removeFirst(); seen += 1
+    let role = attr(e, kAXRoleAttribute) as? String ?? ""
+    if role == "AXTextField" {
+        var pt = CGPoint.zero, sz = CGSize.zero
+        if let pv = attr(e, kAXPositionAttribute) { AXValueGetValue(pv as! AXValue, .cgPoint, &pt) }
+        if let sv = attr(e, kAXSizeAttribute) { AXValueGetValue(sv as! AXValue, .cgSize, &sz) }
+        let value = attr(e, kAXValueAttribute) as? String ?? ""
+        let isFocused = focused.map { CFEqual($0, e) } ?? false
+        print("FIELD \(Int(pt.x)),\(Int(pt.y)) \(Int(sz.width))x\(Int(sz.height)) focused=\(isFocused) sel=\(range(e)) value=[\(oneLine(value))] scalars=[\(scalars(value))]")
+    }
+    if role == "AXTextArea" { continue }
+    if let kids = attr(e, kAXChildrenAttribute) as? [AXUIElement] { queue.append(contentsOf: kids) }
+}
+print("walked \(seen)")

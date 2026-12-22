@@ -1,0 +1,25 @@
+#!/bin/zsh
+# usage: u7-window-a.zsh — unit 7 split slot A (legs 1–7; the slice runs alone in slot B), every leg through u7-leg.zsh, one at a time, in the plan's order.
+# Never edit this file while a shell runs it (unit 4's slip): write a new file instead.
+T=$HOME/dev/variorum-vx-1170
+L=$T/notes/plans/vx-1170/probes/u7-leg.zsh.txt
+D=$T/App/Variorum/DerivedData
+FIX=$D/vx1170-u7-fix; REV=$D/vx1170-u7-rev
+W=$D/vx1170-u7-window; mkdir -p $W
+P=$W/PROGRESS
+leg() { print "START $1 $(date '+%T')" >> $P; zsh $L "$@"; print "END $1 $(date '+%T') done=$(cat $W/$1.done) $(grep -a 'run line:' $W/$1.meta | cut -c1-160)" >> $P; }
+A=(TakesCalloutGlyphTests TakesCalloutOneLawTests)
+B=(CompareOutlineMintColumnTests CompareOutlineMintOncePerFlightTests)
+CF=(LensesReorderDropLineTests CompareReorderDropLineTests LensesReorderTests CompareViewModelTests)
+CR=(LensesReorderDropLineTests CompareReorderDropLineTests)
+S35=(TakeCardDoorTests TakeChoiceBadgeTests TakeDoorFlushFirstTests TakeLabelLineTests TakePaneDurabilityTests TakePaneMeasureTests TakeToBlockDoorTests CopyAllTakesDoorTests TakesArticleRenderTests TakesArticleScrollTests TakesArticleWatchTests TakesBarTakeCountTests TakesPanelBlockLabelTests TakeMovedReceiptWordingTests TakesProseFaceTests TakesBoardSoakTests TakesBoardTests QuitFinalizeSurfacesTests TakesBufferConvergenceTests TakesPresentationTests LensesReorderTests TakesCalloutOneLawTests TakesCardHeightTests TakesChooseRingTests TakesDivideTests TakesEmptyBlockFaceTests TakesEmptyStateTests TakesEntryBandTests TakesExpansionMemoryTests TakesExpansionRemountTests TakesSeededEntryLandingTests TakesLateRemeasureReaimTests TakesSlotSplitExpandAllTests TakesExpansionCostTests TakesFindBoardTests)
+C8=(CompareAnchorWholeTests CompareCompositionTests CompareLensesAlignmentTests CompareOnePlacementTests CompareOutlineMintColumnTests CompareToggleIdentityTests CompareVersionsTests CompareViewModelTests)
+print "WINDOW START $(date '+%F %T') counts: A=${#A} B=${#B} CF=${#CF} CR=${#CR} SLICE=$(( ${#S35} + ${#C8} ))" >> $P
+leg A783F $FIX 2 normal - $A
+leg A783R $REV 2 normal - $A
+leg B789F $FIX 6 normal - $B
+leg B789R $REV 6 normal - $B
+leg C135F $FIX 19 normal - $CF
+leg C135R $REV 6 normal - $CR
+leg D791 $FIX 1 normal TEST_RUNNER_VX791_PROBE=1 ZZVX791ReadArmProbe
+print "WINDOW END $(date '+%F %T')" >> $P

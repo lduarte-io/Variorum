@@ -1,0 +1,662 @@
+//
+//  ZZVX1293ProbeTests.swift — THROWAWAY PROBE (VX-1170 unit 2, pieces 0 and 2; VX-1293). Never
+//  committed as code; its text is kept under notes/plans/vx-1170/probes/. Inert unless
+//  TEST_RUNNER_VX1293P_RUN=1 (the default plan) or TEST_RUNNER_VX1293P_PLAN=<orders>.
+//
+//  The forced order of `TakesFindBoardTests.commandFRightAfterTheLandingsSecondCorrection…` (its
+//  harness, its poll and its premises copied), its two neighbours, and orders after the entry
+//  landing has ENDED — each run BARE first and, where the bare run misroutes, with each of the fix's
+//  roads stood in for from the test side (`inv-vx-701.md` §9.6):
+//   O1   — the forced test's order: the second correction decided, its re-estimate run, ⌘F.
+//   O1P  — O1, then one more synchronous forced pass before ⌘F.
+//   O1T  — O1, then one whole settle turn before ⌘F.
+//   O2   — F-1260-5's order (unit 3's probe): showing 2 under in-process main-thread load (LOAD ms of
+//          every 16; usleep, no CPU), the landing ENDED, ⌘F with no await between.
+//   O3S  — the landing ended; an outside write grows block 41's take by a sentence; once the board
+//          has adopted it (its pane holds the words), ⌘F at once (a re-lay ran just before ⌘F).
+//   O3W  — the landing ended; the window narrowed (1100 → 640, every row re-wraps) and ⌘F with no
+//          pass between (a column re-lay pending in the very update that inserts the bar).
+//   O3WP — O3W with one synchronous forced pass between the narrowing and ⌘F.
+//  Arms (each the road's mechanism, from outside the product):
+//   BASE — nothing added; also records every `acceptsFirstResponder` asked of a pane after ⌘F.
+//   A    — after each settle turn, while a READ pane holds the keyboard, ask again the bar's own way
+//          (⌘F while open: `fieldFocusRequests` → `fieldFocused = true`), at most 3 times.
+//   B    — ⌘F's door split: the landing cleared, one whole settle turn, then `open()`.
+//   C1   — the field claims the keyboard itself the moment it is attached (checked after every
+//          hosting-view layout pass), SwiftUI's own request left in place.
+//   C2   — as C1, and every makeFirstResponder whose caller is SwiftUI's FocusBridge refused.
+//   D    — read panes refuse first responder for the whole rep (`acceptsFirstResponder` answered
+//          `isEditable`, added to PaneTextView at run time; it passes through in every other arm);
+//          after the outcome, a read pane's selection and its copy are checked.
+//  A family's roads run on its first order whose BASE starved at least VX1293P_MIN of its reps.
+//  One SUMMARY line per rep, one TALLY line per order × arm. Every line starts "VX1293P|".
+//
+
+import AppKit
+import Dependencies
+import Foundation
+import GRDB
+import Observation
+import ObjectiveC
+import SwiftUI
+import Testing
+import VariorumCore
+@testable import Variorum
+
+enum VX1293P {
+    static let env = ProcessInfo.processInfo.environment
+    static var asked: Bool { env["VX1293P_RUN"] == "1" || env["VX1293P_PLAN"] != nil }
+    /// family:order[/order…]:baseReps:roadReps[:loads] — the roads run on the family's first order
+    /// whose BASE starved at least `minStarved` reps (O2: its best load).
+    static let defaultPlan = "O1:O1/O1P/O1T:5:5,O3:O3S/O3W/O3WP:5:4,O2:O2:10:8:8/12"
+    static var plan: String { env["VX1293P_PLAN"] ?? defaultPlan }
+    static var minStarved: Int { env["VX1293P_MIN"].flatMap { Int($0) } ?? 2 }
+    static var arms: [String] {
+        (env["VX1293P_ARMS"] ?? "A,B,C1,C2,D").split(separator: ",").map(String.init)
+    }
+
+    static func say(_ text: String) {
+        FileHandle.standardOutput.write(Data(("VX1293P|" + text + "\n").utf8))
+    }
+
+    static func frames(_ stack: [String], skip: Int = 1, limit: Int = 12) -> String {
+        let plumbing: Set<String> = [
+            "libdispatch.dylib", "libsystem_pthread.dylib", "libswift_Concurrency.dylib",
+            "libdyld.dylib", "dyld", "libswiftCore.dylib", "libobjc.A.dylib",
+        ]
+        return stack.dropFirst(skip).compactMap { line -> String? in
+            let cols = line.split(separator: " ", omittingEmptySubsequences: true)
+            guard cols.count >= 4 else { return nil }
+            let image = String(cols[1])
+            if plumbing.contains(image) { return nil }
+            let symbol = cols[3...].joined(separator: " ").components(separatedBy: " + ").first ?? ""
+            return "\(image):\(symbol.prefix(80))"
+        }.prefix(limit).joined(separator: " < ")
+    }
+
+    static func proseText(_ i: Int) -> String {
+        "Paragraph \(i). Honest prose on the measured line, long enough to wrap "
+            + "once at the article's measure so the rows have real height."
+    }
+}
+
+/// The run-time half of arm D and BASE's record: `acceptsFirstResponder` added to PaneTextView
+/// (it declares none), passing NSTextView's answer through unless arm D is on.
+@MainActor
+enum VX1293PRuntime {
+    typealias Accepts = @convention(c) (AnyObject, Selector) -> Bool
+    nonisolated(unsafe) static var readPanesRefuse = false
+    nonisolated(unsafe) static var recordStacks = false
+    nonisolated(unsafe) static var counting = false
+    nonisolated(unsafe) static var asked = 0
+    nonisolated(unsafe) static var refused = 0
+    nonisolated(unsafe) static var signatures: [String: Int] = [:]
+    static var installed = false
+
+    static func install() {
+        guard !installed else { return }
+        installed = true
+        let sel = NSSelectorFromString("acceptsFirstResponder")
+        guard let base = class_getInstanceMethod(NSTextView.self, sel) else {
+            VX1293P.say("INSTALL failed: NSTextView has no acceptsFirstResponder")
+            return
+        }
+        let callSuper = unsafeBitCast(method_getImplementation(base), to: Accepts.self)
+        let block: @convention(block) (AnyObject) -> Bool = { this in
+            let inherited = callSuper(this, sel)
+            guard Thread.isMainThread else { return inherited }
+            return MainActor.assumeIsolated {
+                guard let view = this as? NSTextView else { return inherited }
+                let editable = view.isEditable
+                if VX1293PRuntime.counting { VX1293PRuntime.asked += 1 }
+                if VX1293PRuntime.recordStacks {
+                    let key = "\(editable ? "LIVE" : "READ") by \(VX1293P.frames(Thread.callStackSymbols, limit: 8))"
+                    VX1293PRuntime.signatures[key, default: 0] += 1
+                }
+                if VX1293PRuntime.readPanesRefuse, !editable {
+                    VX1293PRuntime.refused += 1
+                    return false
+                }
+                return inherited
+            }
+        }
+        let added = class_addMethod(
+            PaneTextView.self, sel, imp_implementationWithBlock(block), method_getTypeEncoding(base))
+        VX1293P.say("INSTALL acceptsFirstResponder on PaneTextView added=\(added)")
+    }
+
+    static func resetRep() {
+        readPanesRefuse = false
+        recordStacks = false
+        counting = false
+        asked = 0
+        refused = 0
+        signatures = [:]
+    }
+}
+
+@MainActor
+final class VX1293PContention {
+    private var task: Task<Void, Never>?
+    init(busyMs: Int, periodMs: Int = 16) {
+        guard busyMs > 0 else { return }
+        task = Task { @MainActor in
+            while !Task.isCancelled {
+                usleep(UInt32(busyMs * 1000))
+                try? await Task.sleep(for: .milliseconds(max(periodMs - busyMs, 1)))
+            }
+        }
+    }
+    func stop() {
+        task?.cancel()
+        task = nil
+    }
+}
+
+final class VX1293PWindow: NSWindow {
+    /// Asked before every makeFirstResponder; false refuses it (arm C2).
+    var allow: ((NSResponder?, [String]) -> Bool)?
+    var made: ((NSResponder?, Bool, Bool, [String]) -> Void)?
+    override func makeFirstResponder(_ responder: NSResponder?) -> Bool {
+        let stack = Thread.callStackSymbols
+        if let allow, !allow(responder, stack) {
+            made?(responder, false, true, stack)
+            return false
+        }
+        let ok = super.makeFirstResponder(responder)
+        made?(responder, ok, false, stack)
+        return ok
+    }
+}
+
+final class VX1293PHosting: NSHostingView<TakesBoardView> {
+    var onLayout: (() -> Void)?
+    override func layout() {
+        super.layout()
+        onLayout?()
+    }
+}
+
+@MainActor
+final class VX1293PTrace {
+    let label: String
+    let start = CFAbsoluteTimeGetCurrent()
+    var openedAt: CFAbsoluteTime?
+    var names: [String: Int] = [:]
+    var makes: [String] = []
+    var holders: [String] = []
+    var vetoes = 0
+    var claim = "none"
+    var claimed = false
+    var stopped = false
+    /// When each landing correction was DECIDED (the forced test's `CorrectionClock`).
+    var decided: [CFAbsoluteTime] = []
+
+    init(_ label: String) { self.label = label }
+
+    func watch(_ model: TakesViewModel) {
+        guard !stopped else { return }
+        withObservationTracking {
+            _ = model.articleLandingCorrections
+        } onChange: { [weak self, weak model] in
+            let now = CFAbsoluteTimeGetCurrent()
+            MainActor.assumeIsolated {
+                guard let self, let model, !self.stopped else { return }
+                self.decided.append(now)
+                Task { @MainActor [weak self, weak model] in
+                    guard let self, let model else { return }
+                    self.watch(model)
+                }
+            }
+        }
+    }
+
+    func ms(_ at: CFAbsoluteTime = CFAbsoluteTimeGetCurrent()) -> String {
+        guard let openedAt else { return "t=\(Int((at - start) * 1000))" }
+        return "F\(at >= openedAt ? "+" : "")\(Int((at - openedAt) * 1000))"
+    }
+
+    func say(_ text: String) { VX1293P.say("\(label)|\(ms())|\(text)") }
+}
+
+@MainActor
+@Suite("ZZ VX-1170 unit 2 probe — the find bar's focus by order and road (throwaway)",
+       .serialized, .leftWindowsLetGo)
+struct ZZVX1293ProbeTests {
+
+    // MARK: - Harness (TakesFindBoardTests' shapes)
+
+    private func pump(_ seconds: TimeInterval = 0.02) {
+        RunLoop.main.run(until: Date().addingTimeInterval(seconds))
+    }
+
+    private func force(_ window: NSWindow, _ hosting: NSView) {
+        hosting.layoutSubtreeIfNeeded()
+        window.layoutIfNeeded()
+        window.displayIfNeeded()
+    }
+
+    /// One settle turn: forced layout and display, a 20-ms pump, a yield, a 20-ms sleep.
+    private func turn(_ window: NSWindow, _ hosting: NSView) async {
+        force(window, hosting)
+        pump(0.02)
+        await Task.yield()
+        try? await Task.sleep(for: .milliseconds(20))
+    }
+
+    private func settle(
+        _ window: NSWindow, _ hosting: NSView, within seconds: TimeInterval, until predicate: () -> Bool
+    ) async -> Bool {
+        let bound = Date().addingTimeInterval(seconds)
+        repeat {
+            await turn(window, hosting)
+            if predicate() { return true }
+        } while Date() < bound
+        return false
+    }
+
+    private func panes(in view: NSView) -> [PaneTextView] {
+        var found: [PaneTextView] = []
+        if let pane = view as? PaneTextView { found.append(pane) }
+        for sub in view.subviews { found.append(contentsOf: panes(in: sub)) }
+        return found
+    }
+
+    private func pane(_ variantID: String, in view: NSView) -> PaneTextView? {
+        panes(in: view).first { $0.identifier?.rawValue == "pane:article|\(variantID)" }
+    }
+
+    private func articleScrollView(in root: NSView) -> NSScrollView? {
+        guard let pane = panes(in: root)
+            .first(where: { $0.identifier?.rawValue.hasPrefix("pane:article|") == true })
+        else { return nil }
+        var outermost: NSScrollView?
+        var current: NSView? = pane.superview
+        while let node = current, node != root {
+            if let scroll = node as? NSScrollView { outermost = scroll }
+            current = node.superview
+        }
+        return outermost
+    }
+
+    private func isOnScreen(_ pane: PaneTextView, _ article: NSScrollView) -> Bool {
+        let frame = pane.convert(pane.bounds, to: article.contentView)
+        let visible = article.contentView.bounds
+        return frame.minY >= visible.minY - 2 && frame.maxY <= visible.maxY + 2
+    }
+
+    private func findField(in view: NSView) -> NSTextField? {
+        if let field = view as? NSTextField, field.isEditable,
+           field.placeholderString == TakesFindCopy.fieldPrompt
+            || field.placeholderAttributedString?.string == TakesFindCopy.fieldPrompt {
+            return field
+        }
+        for sub in view.subviews {
+            if let field = findField(in: sub) { return field }
+        }
+        return nil
+    }
+
+    private func geometry(_ hosting: NSView, _ trace: VX1293PTrace) -> String {
+        let rows = panes(in: hosting).compactMap { pane -> Int? in
+            guard let raw = pane.identifier?.rawValue, raw.hasPrefix("pane:article|") else { return nil }
+            return raw.split(separator: "|").last.flatMap { trace.names[String($0)] }
+        }.sorted()
+        let article = articleScrollView(in: hosting)
+        return "content=\(Int(article?.documentView?.frame.height ?? -1)) "
+            + "top=\(Int(article?.contentView.bounds.minY ?? -1)) rows=\(rows.first ?? 0)–\(rows.last ?? 0) (\(rows.count))"
+    }
+
+    /// "field" · "READ b30" · "LIVE b40" · "window" · "nothing" · "other <type>".
+    private func holder(_ responder: NSResponder?, _ window: NSWindow, _ hosting: NSView, _ trace: VX1293PTrace) -> String {
+        guard let responder else { return "nothing" }
+        if responder === window { return "window" }
+        if let pane = responder as? PaneTextView {
+            let variant = pane.identifier?.rawValue.split(separator: "|").last.map(String.init) ?? "?"
+            return "\(pane.isEditable ? "LIVE" : "READ") b\(trace.names[variant] ?? -1)"
+        }
+        if let text = responder as? NSTextView, text.isFieldEditor,
+           let owner = text.delegate as? NSView, owner.isDescendant(of: hosting) {
+            return "field"
+        }
+        if let field = responder as? NSTextField, field.isDescendant(of: hosting) { return "field(view)" }
+        return "other \(type(of: responder))"
+    }
+
+    private func reEstimatedAfterSecondCorrection(_ model: TakesViewModel) -> Bool {
+        let lines = model.board.article.landingStory.lines
+        guard let land = lines.lastIndex(where: { $0.hasSuffix(" LAND") }),
+              let hop2 = lines[land...].firstIndex(where: { $0.hasPrefix("HOP 2 ") })
+        else { return false }
+        return lines[(hop2 + 1)...].contains { $0.hasPrefix("content=") }
+    }
+
+    // MARK: - The plan
+
+    @Test func theFindBarsFocusByOrderAndRoad() async throws {
+        guard VX1293P.asked else { return }
+        VX1293PRuntime.install()
+        VX1293P.say("BEGIN plan=\(VX1293P.plan) min=\(VX1293P.minStarved) arms=\(VX1293P.arms) active=\(NSApp.isActive) windows=\(NSApp.windows.count)")
+        var reps = 0
+        for family in VX1293P.plan.split(separator: ",").map(String.init) {
+            let f = family.split(separator: ":").map(String.init)
+            guard f.count >= 4, let baseReps = Int(f[2]), let roadReps = Int(f[3]) else {
+                VX1293P.say("PLAN unreadable: \(family)")
+                continue
+            }
+            let orders = f[1].split(separator: "/").map(String.init)
+            let loads = f.count > 4 ? f[4].split(separator: "/").compactMap { Int($0) } : [0]
+            var roadOrder: (order: String, load: Int, starved: Int)?
+            for order in orders {
+                for load in loads {
+                    var tally: [String: Int] = [:]
+                    for rep in 1...max(1, baseReps) {
+                        let outcome = try await oneRep(order: order, arm: "BASE", load: load, rep: rep)
+                        tally[outcome, default: 0] += 1
+                        reps += 1
+                    }
+                    let starved = tally["STARVED", default: 0]
+                    VX1293P.say("TALLY \(order) BASE load=\(load) of \(baseReps): \(Self.words(tally))")
+                    if starved >= VX1293P.minStarved, starved > (roadOrder?.starved ?? -1) {
+                        roadOrder = (order, load, starved)
+                    }
+                }
+                if roadOrder != nil { break }
+            }
+            guard let chosen = roadOrder else {
+                VX1293P.say("ROADS SKIPPED for family \(f[0]): no order's BASE starved \(VX1293P.minStarved) of \(baseReps)")
+                continue
+            }
+            VX1293P.say("ROADS for family \(f[0]) on \(chosen.order) load=\(chosen.load) (BASE starved \(chosen.starved) of \(baseReps))")
+            for arm in VX1293P.arms {
+                var tally: [String: Int] = [:]
+                for rep in 1...max(1, roadReps) {
+                    let outcome = try await oneRep(order: chosen.order, arm: arm, load: chosen.load, rep: rep)
+                    tally[outcome, default: 0] += 1
+                    reps += 1
+                }
+                VX1293P.say("TALLY \(chosen.order) \(arm) load=\(chosen.load) of \(roadReps): \(Self.words(tally))")
+            }
+        }
+        VX1293P.say("END reps=\(reps) active=\(NSApp.isActive)")
+        #expect(reps > 0, "non-vacuity: the probe ran its reps")
+    }
+
+    private static func words(_ tally: [String: Int]) -> String {
+        tally.sorted { $0.key < $1.key }.map { "\($0.key)=\($0.value)" }.joined(separator: " ")
+    }
+
+    // MARK: - One rep
+
+    private func oneRep(order: String, arm: String, load: Int, rep: Int) async throws -> String {
+        let trace = VX1293PTrace("\(order)-\(arm)-L\(load)-r\(rep)")
+        VX1293PRuntime.resetRep()
+        defer { VX1293PRuntime.resetRep() }
+        VX1293PRuntime.readPanesRefuse = arm == "D"
+        let db = try AppDatabase.inMemory()
+        let start = Date(timeIntervalSince1970: 1_782_864_000)
+        let tick = LockIsolated(0)
+        let suiteName = "ZZVX1293P-\(UUID().uuidString)"
+        let defaults = try #require(UserDefaults(suiteName: suiteName))
+        defaults.removePersistentDomain(forName: suiteName)
+        defer { defaults.removePersistentDomain(forName: suiteName) }
+        return try await withDependencies {
+            $0.database = db
+            $0.uuid = .incrementing
+            $0.date = DateGenerator {
+                let seconds = tick.withValue { value -> Int in
+                    defer { value += 1 }
+                    return value
+                }
+                return start.addingTimeInterval(Double(seconds))
+            }
+            $0.withRandomNumberGenerator = WithRandomNumberGenerator(SeededGenerator(seed: 42))
+        } operation: { @MainActor in
+            let session = AppSession(database: db)
+            let post = try session.operations.createPost(title: "find fixture")
+            var blocks: [(block: String, variant: String)] = []
+            for i in 1...60 {
+                let minted = try session.operations.newBlock(
+                    in: post.id, text: VX1293P.proseText(i), registeringUndo: false)
+                blocks.append((minted.block.id, minted.variant.id))
+            }
+            for (index, pair) in blocks.enumerated() { trace.names[pair.variant] = index + 1 }
+            var windows: [NSWindow] = []
+            defer {
+                trace.stopped = true
+                for window in windows {
+                    (window as? VX1293PWindow)?.allow = nil
+                    (window as? VX1293PWindow)?.made = nil
+                    window.orderOut(nil)
+                    window.close()
+                }
+            }
+            @MainActor func landingModel() async throws -> TakesViewModel {
+                let model = TakesViewModel(session: session, postID: post.id, defaults: defaults)
+                model.landingEnabled = true
+                model.adopt(try await db.read { try Queries.takesProjection($0, post: post.id) })
+                return model
+            }
+            @MainActor func mount(_ model: TakesViewModel) -> (VX1293PWindow, VX1293PHosting) {
+                let window = VX1293PWindow(
+                    contentRect: NSRect(x: 60, y: 60, width: 1100, height: 700),
+                    styleMask: [.titled], backing: .buffered, defer: false)
+                window.isReleasedWhenClosed = false
+                let hosting = VX1293PHosting(
+                    rootView: TakesBoardView(session: session, postID: post.id, model: model))
+                hosting.frame = NSRect(x: 0, y: 0, width: 1100, height: 700)
+                window.contentView = hosting
+                window.makeKeyAndOrderFront(nil)
+                windows.append(window)
+                return (window, hosting)
+            }
+            let router = session.commandRouter
+            let target = blocks[39]
+            router.forgetCurrentBlock(for: post.id)
+            let token = router.registerDetail(postID: post.id, mode: .write) { _ in }
+            router.noteFocusedBlock(target.block, variantID: target.variant, postID: post.id, utf16Offset: 0)
+            defer {
+                router.unregisterDetail(token)
+                router.forgetCurrentBlock(for: post.id)
+            }
+
+            // Showing 1 — the forced test's `showTheEntryThenLeaveAtTheTop`.
+            let first = try await landingModel()
+            let (window1, hosting1) = mount(first)
+            _ = await settle(window1, hosting1, within: 10) {
+                self.panes(in: hosting1).contains { $0.identifier?.rawValue.hasPrefix("pane:article|") == true }
+            }
+            for _ in 0..<8 { await turn(window1, hosting1) }
+            let article1 = try #require(articleScrollView(in: hosting1), "premise: showing 1's article")
+            let revealed = await settle(window1, hosting1, within: 10) {
+                self.pane(target.variant, in: hosting1).map { self.isOnScreen($0, article1) } ?? false
+            }
+            guard revealed else { trace.say("SUMMARY MISS-SETUP showing 1 never revealed block 40"); return "MISS-SETUP" }
+            first.clearArticleLanding()
+            article1.contentView.scroll(to: .zero)
+            article1.reflectScrolledClipView(article1.contentView)
+            let atTop = await settle(window1, hosting1, within: 10) {
+                first.rememberedArticlePlace == TakesBoardLayout.ArticlePlace.top
+            }
+            guard atTop else { trace.say("SUMMARY MISS-SETUP showing 1 never remembered the top"); return "MISS-SETUP" }
+            window1.contentView = nil
+            first.teardown()
+            window1.orderOut(nil)
+
+            // Showing 2.
+            let contention = VX1293PContention(busyMs: order == "O2" ? load : 0)
+            defer { contention.stop() }
+            let model = try await landingModel()
+            guard model.articleLanding != nil else {
+                trace.say("SUMMARY MISS-SETUP no entry landing pending at the mount")
+                return "MISS-SETUP"
+            }
+            trace.watch(model)
+            let (window, hosting) = mount(model)
+            VX1293PRuntime.counting = true
+
+            // The arm's instruments, live from the mount; they act only after ⌘F.
+            let claims = arm == "C1" || arm == "C2"
+            hosting.onLayout = { [weak hosting, weak window] in
+                guard claims, !trace.claimed, trace.openedAt != nil, let hosting, let window,
+                      let field = self.findField(in: hosting), field.window === window else { return }
+                trace.claimed = true
+                let ok = window.makeFirstResponder(field)
+                trace.claim = "\(trace.ms()) ok=\(ok) now=\(self.holder(window.firstResponder, window, hosting, trace))"
+            }
+            window.allow = { responder, stack in
+                guard arm == "C2", trace.openedAt != nil else { return true }
+                if stack.contains(where: { $0.contains("FocusBridge") }) {
+                    trace.vetoes += 1
+                    return false
+                }
+                return true
+            }
+            window.made = { [weak window, weak hosting] responder, ok, vetoed, stack in
+                guard trace.openedAt != nil, let window, let hosting else { return }
+                let who = responder.map { _ in self.holder(responder, window, hosting, trace) } ?? "nil"
+                trace.makes.append("\(trace.ms()) \(vetoed ? "VETOED" : "ok=\(ok)") \(who) by \(VX1293P.frames(stack, limit: 7))")
+            }
+            let kvo = window.observe(\.firstResponder, options: [.new]) { observed, _ in
+                MainActor.assumeIsolated {
+                    guard trace.openedAt != nil, !trace.stopped else { return }
+                    trace.holders.append("\(trace.ms()) \(self.holder(observed.firstResponder, observed, hosting, trace))")
+                }
+            }
+            defer { kvo.invalidate() }
+
+            // Reach the order.
+            var premises: [String] = []
+            var orderFacts = ""
+            if order.hasPrefix("O1") {
+                let bound = Date().addingTimeInterval(10)
+                var reached = false
+                poll: while Date() < bound {
+                    force(window, hosting)
+                    pump(0.02)
+                    let turnEnds = Date().addingTimeInterval(0.02)
+                    while Date() < turnEnds {
+                        try? await Task.sleep(for: .milliseconds(1))
+                        if model.articleLandingCorrections >= 2 { reached = true; break poll }
+                        if model.articleLanding == nil { break poll }
+                    }
+                }
+                if !reached { premises.append("second correction never decided") }
+                var forced = 0
+                var awaited = 0
+                let reBound = Date().addingTimeInterval(1)
+                while reached, !reEstimatedAfterSecondCorrection(model) {
+                    if forced < 3 {
+                        forced += 1
+                        force(window, hosting)
+                    } else if Date() < reBound {
+                        try? await Task.sleep(for: .milliseconds(1))
+                        awaited += 1
+                    } else { break }
+                }
+                if order == "O1P" { force(window, hosting) }
+                if order == "O1T" { await turn(window, hosting) }
+                if model.articleLandingCorrections != 2 { premises.append("corrections=\(model.articleLandingCorrections)") }
+                if model.articleLanding == nil { premises.append("landing already ended") }
+                if !reEstimatedAfterSecondCorrection(model) { premises.append("no re-estimate after HOP 2") }
+                let p40 = pane(target.variant, in: hosting)
+                if !(p40.map { $0.isEditable && window.firstResponder === $0 } ?? false) {
+                    premises.append("block 40 not live-and-holding (\(holder(window.firstResponder, window, hosting, trace)))")
+                }
+                let hop2 = model.board.article.landingStory.lines.last { $0.hasPrefix("HOP 2 ") } ?? "no HOP 2"
+                orderFacts = "\(hop2); re-estimate \(forced == 0 ? "ran before the poll" : "after \(forced) forced/\(awaited) ms")"
+                    + "; ⌘F \(trace.decided.count >= 2 ? "\(Int((CFAbsoluteTimeGetCurrent() - trace.decided[1]) * 1000))" : "?") ms after the decision"
+            } else {
+                _ = await settle(window, hosting, within: 10) {
+                    self.panes(in: hosting).contains { $0.identifier?.rawValue.hasPrefix("pane:article|") == true }
+                }
+                for _ in 0..<8 { await turn(window, hosting) }
+                let ended = await settle(window, hosting, within: 10) { model.articleLanding == nil }
+                if !ended { premises.append("the landing never ended") }
+                let endedAt = CFAbsoluteTimeGetCurrent()
+                switch order {
+                case "O3S":
+                    for _ in 0..<4 { await turn(window, hosting) }
+                    let b41 = blocks[40]
+                    try session.operations.autosave(
+                        b41.variant,
+                        text: VX1293P.proseText(41) + " And a second sentence, long enough to add a line at the measure.",
+                        charDelta: 66)
+                    let adopted = await settle(window, hosting, within: 5) {
+                        self.pane(b41.variant, in: hosting)?.string.contains("second sentence") == true
+                    }
+                    if !adopted { premises.append("block 41's pane never showed the outside write") }
+                    orderFacts = "outside write adopted=\(adopted)"
+                case "O3W", "O3WP":
+                    for _ in 0..<4 { await turn(window, hosting) }
+                    window.setContentSize(NSSize(width: 640, height: 700))
+                    if order == "O3WP" { force(window, hosting) }
+                    orderFacts = "narrowed to 640\(order == "O3WP" ? " + one forced pass" : "")"
+                default:
+                    orderFacts = "⌘F \(Int((CFAbsoluteTimeGetCurrent() - endedAt) * 1000)) ms after the end was seen; load=\(load)"
+                }
+            }
+            if !(model.focusedPane.map { model.isPaneLive($0) } ?? false) { premises.append("no live ring") }
+
+            // ⌘F — by the arm's door.
+            let atOpen = "fr=\(holder(window.firstResponder, window, hosting, trace)) \(geometry(hosting, trace)) "
+                + "active=\(NSApp.isActive) key=\(window.isKeyWindow) asksBefore=\(VX1293PRuntime.asked)"
+            VX1293PRuntime.asked = 0
+            VX1293PRuntime.recordStacks = arm == "BASE"
+            if arm == "B" {
+                model.clearArticleLanding()
+                await turn(window, hosting)
+            }
+            trace.openedAt = CFAbsoluteTimeGetCurrent()
+            model.find.open()
+            var reasks: [String] = []
+            for index in 0..<20 {
+                await turn(window, hosting)
+                let now = holder(window.firstResponder, window, hosting, trace)
+                if arm == "A", reasks.count < 3, now.hasPrefix("READ"), !trace.holders.contains(where: { $0.hasSuffix(" field") }) {
+                    reasks.append("turn \(index + 1) from \(now)")
+                    model.find.open()
+                }
+            }
+            VX1293PRuntime.recordStacks = false
+            let final = holder(window.firstResponder, window, hosting, trace)
+            let told = model.find.fieldHoldsKeyboard
+            let outcome: String
+            switch true {
+            case final == "field" && told: outcome = "HELD"
+            case final == "field": outcome = "HELD-UNTOLD"
+            case final.hasPrefix("READ"): outcome = "STARVED"
+            case final.hasPrefix("LIVE"): outcome = "LIVE"
+            case final == "window": outcome = "WINDOW"
+            case final == "nothing": outcome = "NOTHING"
+            default: outcome = "OTHER"
+            }
+            var copyCheck = ""
+            if arm == "D" {
+                let read = panes(in: hosting).first { !$0.isEditable && $0.identifier?.rawValue.hasPrefix("pane:article|") == true }
+                if let read {
+                    read.setSelectedRange(NSRange(location: 0, length: 9))
+                    let board = NSPasteboard(name: NSPasteboard.Name("ZZVX1293P-\(UUID().uuidString)"))
+                    board.clearContents()
+                    let wrote = read.writeSelection(to: board, type: .string)
+                    let took = window.makeFirstResponder(read)
+                    copyCheck = " readPane: selected=\(read.selectedRange() == NSRange(location: 0, length: 9)) "
+                        + "copied=\(wrote && board.string(forType: .string) == String(read.string.prefix(9))) "
+                        + "firstResponderTaken=\(took)"
+                    board.releaseGlobally()
+                }
+            }
+            let top = VX1293PRuntime.signatures.sorted { $0.value > $1.value }.prefix(3)
+                .map { "\($0.value)× \($0.key)" }.joined(separator: " | ")
+            let prefix = premises.isEmpty ? "" : "MISS-"
+            trace.say("SUMMARY \(prefix)\(outcome) order=\(order) arm=\(arm) load=\(load) final=\(final) fhk=\(told) "
+                + "premises=[\(premises.joined(separator: "; "))] facts=[\(orderFacts)] atOpen=[\(atOpen)] "
+                + "moves=\(trace.holders) reasks=\(reasks) claim=\(trace.claim) vetoes=\(trace.vetoes) "
+                + "refusedReadAsks=\(VX1293PRuntime.refused) asksAfter=\(VX1293PRuntime.asked) "
+                + "makes=[\(trace.makes.prefix(4).joined(separator: " || "))] acceptsBy=[\(top)]\(copyCheck)")
+            model.find.close()
+            for _ in 0..<3 { await turn(window, hosting) }
+            return prefix + outcome
+        }
+    }
+}

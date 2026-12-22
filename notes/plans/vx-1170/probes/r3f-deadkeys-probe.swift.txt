@@ -1,0 +1,34 @@
+import Carbon
+import Foundation
+// Headless: what UCKeyTranslate produces for a dead key followed by each kind of key (U.S. layout).
+let filter = [kTISPropertyInputSourceID as String: "com.apple.keylayout.US"] as CFDictionary
+let src = (TISCreateInputSourceList(filter, true)!.takeRetainedValue() as! [TISInputSource])[0]
+let data = Unmanaged<CFData>.fromOpaque(TISGetInputSourceProperty(src, kTISPropertyUnicodeKeyLayoutData)!).takeUnretainedValue() as Data
+func t(_ code: UInt16, _ mods: UInt32, _ state: inout UInt32) -> String {
+    data.withUnsafeBytes { raw in
+        var len = 0; var chars = [UniChar](repeating: 0, count: 8)
+        _ = UCKeyTranslate(raw.baseAddress!.assumingMemoryBound(to: UCKeyboardLayout.self), code, UInt16(kUCKeyActionDown), mods, UInt32(LMGetKbdType()), 0, &state, 8, &len, &chars)
+        return String(utf16CodeUnits: chars, count: len)
+    }
+}
+func show(_ s: String) -> String { s.unicodeScalars.map { String(format: "U+%04X", $0.value) }.joined(separator: " ") }
+let opt = UInt32((optionKey >> 8) & 0xFF)
+let seconds: [(String, UInt16, UInt32)] = [
+    ("e", 14, 0), ("x", 7, 0), ("space", 49, 0), ("return", 36, 0), ("tab", 48, 0), ("left", 123, 0),
+    ("fwddelete", 117, 0), ("backspace", 51, 0), ("esc", 53, 0), ("opt-u", 32, opt), ("opt-e", 14, opt), ("opt-n", 45, opt)]
+for (first, fcode) in [("opt-e", UInt16(14)), ("opt-u", UInt16(32))] {
+    for (name, code, mods) in seconds {
+        var s: UInt32 = 0
+        let a = t(fcode, opt, &s); let sa = s
+        let b = t(code, mods, &s); let sb = s
+        var z: UInt32 = 0
+        let own = t(code, mods, &z)
+        print("\(first) → [\(show(a))] state=\(sa); then \(name) → [\(show(b))] state=\(sb) · \(name) alone from 0 → [\(show(own))] state=\(z)")
+    }
+}
+// three in a row: opt-e opt-u a
+var s: UInt32 = 0
+let p1 = t(14, opt, &s); let s1 = s
+let p2 = t(32, opt, &s); let s2 = s
+let p3 = t(0, 0, &s); let s3 = s
+print("opt-e opt-u a → [\(show(p1))] \(s1) · [\(show(p2))] \(s2) · [\(show(p3))] \(s3)")

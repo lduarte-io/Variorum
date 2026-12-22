@@ -1,0 +1,274 @@
+//
+//  ZZVX1170U1PassProbeTests.swift — THROWAWAY PROBE (VX-1170 unit 1, piece 0). Never committed as code;
+//  its text is kept under notes/plans/vx-1170/probes/. Inert unless TEST_RUNNER_VX1170_PROBE=1.
+//
+//  The VX-756 walk arm's staging (TakesExpansionMemoryTests.swift, `theWalksNoteLandsOnceAndStays`),
+//  copied, for its two red cases — and showing 2 sampled at EVERY main run-loop pass (an observer after
+//  Core Animation's commit), not once per test turn: which passes spend the landing's aims, and whether
+//  the column's content height moved on those passes or only her row did.
+//
+
+import AppKit
+import Dependencies
+import Foundation
+import GRDB
+import SwiftUI
+import Testing
+import VariorumCore
+@testable import Variorum
+
+nonisolated private enum ProbeWalkNote {
+    static let chosenWords = [
+        70, 25, 70, 25, 12, 45, 12, 95, 95, 25, 70, 70, 95, 45, 70, 95, 45, 25, 95, 12,
+        12, 70, 25, 95, 70, 70, 25, 95, 45, 25, 95, 45, 12, 12, 95, 70, 25, 95, 45, 45]
+    static let alternateWords: [Int: Int] = [
+        12: 63, 14: 63, 16: 63, 18: 23, 20: 43, 22: 43, 24: 63,
+        26: 43, 28: 23, 30: 43, 32: 63, 34: 23, 36: 63, 38: 23]
+    static let bank = [
+        "the", "village", "of", "remember", "and", "light", "the", "bridges", "a", "morning",
+        "river", "had", "in", "its", "patrol", "the", "weather", "kept", "salt", "up",
+        "hills", "she", "town", "of", "is", "the", "windows", "bell", "once", "a",
+        "dogs", "over", "you", "paragraph", "the", "through", "shape", "came", "long", "the"]
+    static func words(_ count: Int, label: String, seed: Int) -> String {
+        let run = (0..<count).map { bank[(seed * 7 + $0 * 3) % bank.count] }.joined(separator: " ")
+        return "\(label) — \(run.prefix(1).uppercased())\(run.dropFirst())."
+    }
+    static func chosen(_ i: Int) -> String {
+        words(chosenWords[i % chosenWords.count], label: String(format: "P%02d", i + 1), seed: i)
+    }
+    static func alternate(_ i: Int) -> String {
+        words(alternateWords[i] ?? 23, label: String(format: "P%02d alt", i + 1), seed: i + 17)
+    }
+}
+
+@MainActor
+private final class PassSampler {
+    struct Sample { let ms: Int; let pass: Int; let turn: Int; let aims: Int; let hops: Int
+        let content: CGFloat; let offset: CGFloat; let her: CGFloat?; let writes: Int; let card: CGFloat }
+    var samples: [Sample] = []
+    var passes = 0
+    var turn = 0
+    var observer: CFRunLoopObserver?
+    var read: (@MainActor (Int, Int, Int) -> Sample?)?
+    var begin = Date()
+
+    func start(_ read: @escaping @MainActor (Int, Int, Int) -> Sample?) {
+        self.read = read
+        begin = Date()
+        // After Core Animation's commit observer (order 2,000,000): the pass's layout has run.
+        observer = CFRunLoopObserverCreateWithHandler(
+            kCFAllocatorDefault, CFRunLoopActivity.beforeWaiting.rawValue | CFRunLoopActivity.exit.rawValue,
+            true, 2_100_000
+        ) { @Sendable [weak self] _, _ in
+            MainActor.assumeIsolated {
+                guard let self else { return }
+                self.passes += 1
+                let ms = Int(Date().timeIntervalSince(self.begin) * 1000)
+                guard let s = self.read?(ms, self.passes, self.turn) else { return }
+                if let p = self.samples.last, p.aims == s.aims, p.hops == s.hops, p.content == s.content,
+                   p.offset == s.offset, p.her == s.her, p.writes == s.writes, p.card == s.card { return }
+                self.samples.append(s)
+            }
+        }
+        CFRunLoopAddObserver(CFRunLoopGetMain(), observer, .commonModes)
+    }
+
+    func stop() {
+        if let observer { CFRunLoopRemoveObserver(CFRunLoopGetMain(), observer, .commonModes) }
+        observer = nil
+        read = nil
+    }
+}
+
+@MainActor
+@Suite("ZZ VX-1170 unit 1 probe — the walk arm's showing 2, sampled every pass",
+       .serialized, .leftWindowsLetGo,
+       .enabled(if: ProcessInfo.processInfo.environment["VX1170_PROBE"] == "1"))
+struct ZZVX1170U1PassProbe {
+
+    enum Shape: String, CaseIterable, Sendable { case p25toP35, p23toP33
+        var from: Int { self == .p25toP35 ? 24 : 22 }
+        var to: Int { self == .p25toP35 ? 34 : 32 }
+    }
+
+    private func pump(_ seconds: TimeInterval = 0.02) {
+        RunLoop.main.run(until: Date().addingTimeInterval(seconds))
+    }
+
+    private func turn(_ window: NSWindow, _ hosting: NSView) async {
+        hosting.layoutSubtreeIfNeeded()
+        window.layoutIfNeeded()
+        window.displayIfNeeded()
+        pump()
+        await Task.yield()
+        try? await Task.sleep(for: .milliseconds(20))
+    }
+
+    private func panes(in view: NSView) -> [PaneTextView] {
+        var found: [PaneTextView] = []
+        if let pane = view as? PaneTextView { found.append(pane) }
+        for sub in view.subviews { found.append(contentsOf: panes(in: sub)) }
+        return found
+    }
+
+    private func article(_ root: NSView) -> NSScrollView? {
+        guard let pane = panes(in: root).first else { return nil }
+        var outermost: NSScrollView?
+        var current: NSView? = pane.superview
+        while let node = current, node != root {
+            if let scroll = node as? NSScrollView { outermost = scroll }
+            current = node.superview
+        }
+        return outermost
+    }
+
+    private func herTop(_ chosen: String, _ hosting: NSView, _ article: NSScrollView) -> CGFloat? {
+        guard let pane = panes(in: hosting).first(where: { $0.identifier?.rawValue == "pane:article|\(chosen)" })
+        else { return nil }
+        let rect = pane.convert(pane.bounds, to: article.contentView)
+        let visible = article.contentView.bounds
+        guard rect.maxY > visible.minY, rect.minY < visible.maxY else { return nil }
+        return rect.minY - visible.minY
+    }
+
+    private func mount(_ model: TakesViewModel, _ session: AppSession, _ postID: String)
+        -> (NSWindow, NSHostingView<TakesBoardView>) {
+        let window = NSWindow(contentRect: NSRect(x: 60, y: 60, width: 1100, height: 700),
+                              styleMask: [.titled], backing: .buffered, defer: false)
+        window.isReleasedWhenClosed = false
+        let hosting = NSHostingView(rootView: TakesBoardView(session: session, postID: postID, model: model))
+        hosting.frame = NSRect(x: 0, y: 0, width: 1100, height: 700)
+        window.contentView = hosting
+        window.makeKeyAndOrderFront(nil)
+        return (window, hosting)
+    }
+
+    private func leave(_ window: NSWindow, _ model: TakesViewModel) {
+        window.contentView = nil
+        model.teardown()
+        window.orderOut(nil)
+        window.close()
+    }
+
+    @Test(arguments: Shape.allCases)
+    func showingTwoSampledEveryPass(_ shape: Shape) async throws {
+        await HostLaunchSettle.wait()
+        let pin = TerminalMetricsPin()
+        defer { pin.restore() }
+        let std = UserDefaults.standard
+        print("U1PROBE HOST case=\(shape.rawValue) active=\(NSApp.isActive) key=\(NSApp.keyWindow.map { String(describing: type(of: $0)) } ?? "nil") "
+              + "windows=\(NSApp.windows.count) visible=\(NSApp.windows.filter(\.isVisible).count) "
+              + "takesGridRows=\(std.object(forKey: "takesGridRows") ?? "nil") takesGridCols=\(std.object(forKey: "takesGridCols") ?? "nil") "
+              + "takesBeneathCount=\(std.object(forKey: "takesBeneathCount") ?? "nil") markChangingBlock=\(std.object(forKey: "markChangingBlock") ?? "nil") "
+              + "gap=\(std.object(forKey: ParagraphGap.settingKey) ?? "nil") spell=\(std.object(forKey: SpellcheckLevel.settingKey) ?? "nil")")
+
+        let db = try AppDatabase.inMemory()
+        let start = Date(timeIntervalSince1970: 1_782_864_000)
+        let tick = LockIsolated(0)
+        let suiteName = "ZZVX1170U1-\(UUID().uuidString)"
+        let defaults = try #require(UserDefaults(suiteName: suiteName))
+        defaults.removePersistentDomain(forName: suiteName)
+        defer { defaults.removePersistentDomain(forName: suiteName) }
+        try await withDependencies {
+            $0.database = db
+            $0.uuid = .incrementing
+            $0.date = DateGenerator {
+                let seconds = tick.withValue { value -> Int in defer { value += 1 }; return value }
+                return start.addingTimeInterval(Double(seconds))
+            }
+            $0.withRandomNumberGenerator = WithRandomNumberGenerator(SeededGenerator(seed: 428))
+        } operation: { @MainActor in
+            let session = AppSession(database: db)
+            try session.operations.setThemeVoice(.terminal)
+            try session.operations.setFanStyle(.marginGrid)
+            let post = try session.operations.createPost(title: "expansion memory fixture")
+            var blocks: [(block: String, chosen: String, spare: String?)] = []
+            for i in 0..<40 {
+                let minted = try session.operations.newBlock(in: post.id, text: ProbeWalkNote.chosen(i))
+                var spare: String?
+                if i >= 12 && i % 2 == 0 {
+                    let take = try session.operations.branchVariant(minted.block.id, from: minted.variant.id)
+                    try session.operations.autosave(take.id, text: ProbeWalkNote.alternate(i), charDelta: 40)
+                    spare = take.id
+                }
+                blocks.append((minted.block.id, minted.variant.id, spare))
+            }
+            let router = session.commandRouter
+            router.forgetCurrentBlock(for: post.id)
+            let token = router.registerDetail(postID: post.id, mode: .write) { _ in }
+            defer { router.unregisterDetail(token); router.forgetCurrentBlock(for: post.id) }
+            let x = blocks[shape.from], y = blocks[shape.to]
+            let ySpare = try #require(y.spare)
+
+            router.noteFocusedBlock(x.block, variantID: x.chosen, postID: post.id, utf16Offset: 0)
+            let first = TakesViewModel(session: session, postID: post.id, defaults: defaults)
+            let (windowA, hostingA) = mount(first, session, post.id)
+            var deadline = Date().addingTimeInterval(5)
+            repeat { await turn(windowA, hostingA) } while !first.loaded && Date() < deadline
+            deadline = Date().addingTimeInterval(6)
+            repeat { await turn(windowA, hostingA) } while first.articleLanding != nil && Date() < deadline
+            first.expandAllFans()
+            deadline = Date().addingTimeInterval(1)
+            repeat { await turn(windowA, hostingA) } while Date() < deadline
+            leave(windowA, first)
+            deadline = Date().addingTimeInterval(0.2)
+            repeat { await turn(windowA, hostingA) } while Date() < deadline
+
+            router.noteFocusedBlock(y.block, variantID: y.chosen, postID: post.id, utf16Offset: 0)
+            let second = TakesViewModel(session: session, postID: post.id, defaults: defaults)
+            let (windowB, hostingB) = mount(second, session, post.id)
+            defer { leave(windowB, second) }
+            let sampler = PassSampler()
+            // Cheap per pass: the counters and the cached scroll view's two numbers; the view-tree walk for
+            // her row runs only on a pass where one of them changed (the observer must not slow the passes).
+            var scroll: NSScrollView?
+            var herPane: PaneTextView?
+            var last: (Int, Int, CGFloat, CGFloat, Int)?
+            var lastHer: CGFloat?
+            sampler.start { ms, pass, turn in
+                if scroll == nil || scroll?.window == nil { scroll = self.article(hostingB) }
+                guard let a = scroll else { return nil }
+                let key = (second.articleLandingAims, second.articleLandingCorrections,
+                           a.documentView?.frame.height ?? 0, a.contentView.bounds.minY, second.measuredHeightWrites)
+                if let last, last == key { return nil }
+                last = key
+                if herPane == nil || herPane?.window == nil {
+                    herPane = self.panes(in: hostingB).first {
+                        $0.identifier?.rawValue == "pane:article|\(y.chosen)"
+                    }
+                }
+                if let pane = herPane {
+                    let rect = pane.convert(pane.bounds, to: a.contentView)
+                    let visible = a.contentView.bounds
+                    lastHer = rect.maxY > visible.minY && rect.minY < visible.maxY ? rect.minY - visible.minY : nil
+                } else { lastHer = nil }
+                return PassSampler.Sample(
+                    ms: ms, pass: pass, turn: turn, aims: key.0, hops: key.1, content: key.2, offset: key.3,
+                    her: lastHer, writes: key.4,
+                    card: max(second.marginCardHeight(variantID: y.chosen), second.marginCardHeight(variantID: ySpare)))
+            }
+            let begin = Date()
+            var sawLanding = false
+            var endedAt: Date?
+            while Date().timeIntervalSince(begin) < 6 {
+                sampler.turn += 1
+                await turn(windowB, hostingB)
+                if second.articleLanding != nil { sawLanding = true }
+                if sawLanding, endedAt == nil, second.articleLanding == nil { endedAt = Date() }
+                if let endedAt, Date().timeIntervalSince(endedAt) > 0.6 { break }
+            }
+            sampler.stop()
+            for s in sampler.samples {
+                print(String(format: "U1PROBE case=%@ t=%dms pass=%d turn=%d aims=%d hops=%d content=%.1f offset=%.1f her=%@ writes=%d card=%.0f",
+                             shape.rawValue, s.ms, s.pass, s.turn, s.aims, s.hops, s.content, s.offset,
+                             s.her.map { String(format: "%.1f", $0) } ?? "-", s.writes, s.card))
+            }
+            print("U1PROBE SUMMARY case=\(shape.rawValue) passes=\(sampler.passes) turns=\(sampler.turn) "
+                  + "aims=\(second.articleLandingAims) hops=\(second.articleLandingCorrections) writes=\(second.measuredHeightWrites)")
+            #if DEBUG
+            print("U1PROBE STORY case=\(shape.rawValue) \(second.board.article.landingStory.lines.suffix(18))")
+            #endif
+            #expect(second.articleLandingAims > 0, "non-vacuity: the landing aimed")
+        }
+    }
+}

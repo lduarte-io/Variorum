@@ -2,40 +2,37 @@
 //  PaneSurface.swift
 //  Variorum
 //
-//  Phase 13b, Stage 1a (P-3): the ONE pane surface — a TK2 text view with
-//  read + live MODES, one measurement brain, and a RENDERED canary —
-//  composed by every take pane (all four fan styles), the read tier's
-//  view core, the takes article cell, the TOC's expanded rows, and the
-//  Write takes panel. Replaces `TakePaneView`/`TakeTextView` and
-//  `ReadPostTextView` (three private copies of the height brain and a
-//  canary that wrote into a variable nothing rendered — N2).
+//  The ONE pane surface (P-3) — a TK2 text view with read + live MODES, one
+//  measurement brain, and a RENDERED canary — composed by every take-shaped
+//  surface and the read tier, so no surface keeps a private copy of the
+//  height brain.
 //
-//  The app deliberately keeps TWO surface kinds (the Stage 1a architect
-//  precision): the FULL-DOCUMENT editor (`EditorTextView` + its identity
-//  machinery) is the other kind and is NOT this component — both consult
-//  the one authority (`PaneTextAuthority`) and the one per-post autosave.
+//  The app deliberately keeps TWO surface kinds: the FULL-DOCUMENT editor
+//  (`EditorTextView` + its identity machinery) is the other kind and is NOT
+//  this component — both consult the one authority (`PaneTextAuthority`) and
+//  the one per-post autosave.
 //
-//  Measurement discipline (the batch-12 clipped-take class, closed for
-//  every composer): a pane measures through `PaneMeasurement` and
-//  re-measures on the WIDTH-GATED layout hook — a zero-width install
-//  cannot pin a pane at one line, whichever surface composes it. Since
-//  13c 1F (A47) the discipline is BOTH-SIDED: same-width layout passes
-//  run a divergence check, so a frame left TALLER than its text (the
-//  stale class the width/string/font gates could never re-trigger on,
-//  and the heal — which only chases a SHORT frame — could never shrink)
-//  self-heals on the next pass instead of persisting for the pane's life.
-//  Since 13c 1G (A47b — the void SURVIVED the 1F build) the check also
-//  has PRODUCTION TRIGGERS and a REMEDY THAT CANNOT NO-OP: the census
-//  proved clicks/scrolls/idle deliver zero layout passes to an idle card
-//  (the 1F branch alone never ran), so scroll-end, clicks, and liveness
-//  transitions fire the check as user-event occasions; and because an
-//  equal-value @State write is a SwiftUI no-op (a dropped frame
-//  application left the state right and the frame wrong — the publisher's
-//  own mid-update class), the heal's chase now pulls the AppKit frame
-//  directly on a divergent turn (the frame lever).
+//  Measurement discipline, for every composer: a pane measures through
+//  `PaneMeasurement`, and only at a real width — installed at a zero width,
+//  it publishes nothing measured until the WIDTH-GATED layout hook's first
+//  measure (a re-made pane may first publish a REMEMBERED real height,
+//  `PaneHeightMemory`) and re-measures at every later width, so no pane is
+//  pinned at one line, whichever surface composes it. The discipline is
+//  BOTH-SIDED: same-width layout passes run a divergence check, so a frame
+//  left TALLER than its text (the stale class the width/string/font gates
+//  could never re-trigger on, and the heal — which only chases a SHORT frame
+//  — could never shrink) self-heals on the next pass instead of persisting
+//  for the pane's life. The check has PRODUCTION TRIGGERS and a REMEDY THAT
+//  CANNOT NO-OP: clicks, scrolls and idle time deliver zero layout passes to
+//  an idle card (measured), so scroll-end, clicks, and liveness transitions
+//  fire the check as user-event occasions; and because an equal-value @State
+//  write is a SwiftUI no-op (a dropped frame application leaves the state
+//  right and the frame wrong — the publisher's own mid-update class), the
+//  heal's chase pulls the AppKit frame directly on a divergent turn (the
+//  frame lever).
 //
-//  Why a full-document `ensureLayout` is legitimate HERE (ladder round 3,
-//  NIT-A — verified P1-safe, not a violation): every composer of this
+//  Why a full-document `ensureLayout` is legitimate HERE (P1-safe, not a
+//  violation): every composer of this
 //  component passes ONE take's / one post-read's text, so "the document"
 //  is pane-scale by construction and layout cost is bounded by the unit
 //  on screen (P1's letter). The full-document EDITOR is the other surface
@@ -49,6 +46,9 @@
 import AppKit
 import SwiftUI
 import VariorumCore
+#if DEBUG
+import OSLog
+#endif
 
 // MARK: - The ONE measurement brain
 
@@ -93,29 +93,18 @@ enum PaneMeasurement {
     /// (18c's Return rule mints them; row 15's first block is one) is
     /// unchanged.
     ///
-    /// **Cost, and the true CALL-SITE SET** (17o c/d/e round 1, MINOR-1 —
-    /// the first version of this paragraph justified the walk with "a
-    /// pane's document is ONE take by construction", which is false for
-    /// half the brain's callers and told the next reader the wrong thing).
-    /// `PaneMeasurement.height` has FOUR production call sites, named by
-    /// the FUNCTION each sits in and never by line (round 2's NIT-1: the
-    /// first version of this list quoted line numbers that its own added
-    /// lines had already pushed down by 25 — a doc that re-types a number
-    /// instead of naming the thing goes stale by being written):
-    /// - two are PANES, both in this file's `Coordinator` — the
-    ///   `PanePublisher`'s `measure` closure built in `install(view:
-    ///   publishHeight:publishCanary:)`, and `reconvergeIfDiverged(
-    ///   restoreRender:)`'s own read — where the document really is one
-    ///   take and the P1 bound is the unit on screen;
-    /// - two are WHOLE-POST surfaces — `ReadPostViewModel.remeasure` (the
-    ///   read tier, one post) and `InlineEditorSurface.remeasure` in
-    ///   `Features/Editor/EditorView.swift` (the book view's inline
-    ///   editor), and the second runs **once per keystroke** (it is wired
-    ///   to `NSTextStorage.didProcessEditing`).
+    /// **Cost: a caller's document is not always ONE take.** The PANES (this
+    /// file's `Coordinator` — the `PanePublisher`'s `measure` closure built
+    /// in `install(view:publishHeight:publishCanary:)`, and
+    /// `reconvergeIfDiverged(restoreRender:)`'s own read) measure one take,
+    /// so the P1 bound is the unit on screen; WHOLE-POST surfaces measure a
+    /// post — `ReadPostViewModel.remeasure` (the read tier, one post) and
+    /// `InlineEditorSurface.remeasure` in `Features/Editor/EditorView.swift`
+    /// (the book view's inline editor), which runs **once per keystroke** (it
+    /// is wired to `NSTextStorage.didProcessEditing`).
     ///
     /// That per-keystroke site is why the walk's cost was MEASURED at
-    /// post scale rather than argued (the numbers are in the round-1 fix
-    /// record). Against the road this replaced — `ensureLayout(for:
+    /// post scale rather than argued. Against the road this replaced — `ensureLayout(for:
     /// documentRange)` then one property read — timed INTERLEAVED so
     /// neither benefits from running first, on a bare TK2 view at 640 pt:
     /// **200 blocks / 42k chars → 0.191 ms old vs 0.186 ms new per edit;
@@ -184,7 +173,8 @@ final class PanePublisher {
     /// the heal calls it un-converged (the compare soak's own tolerance).
     static let convergenceSlack: CGFloat = 3
 
-    /// nil ⇒ the pane is gone; publishing stops.
+    /// nil ⇒ nothing to publish (the pane is gone, or has no width yet);
+    /// publishing stops.
     private var measure: (() -> CGFloat?)?
     private var renderedHeight: (() -> CGFloat?)?
     /// 13c 1G (A47b): the FRAME LEVER. The heal's only remedy used to be a
@@ -232,6 +222,14 @@ final class PanePublisher {
         writeHeight?(height)
         healTurnsLeft = Self.healTurnBudget
         scheduleTurn()
+    }
+
+    /// Publish a height the pane did not measure now — a REMEMBERED real one
+    /// (`PaneHeightMemory`), for a re-made pane that has no width yet. No
+    /// heal: a heal re-measures, and with no width there is nothing to
+    /// measure; the width hook's first measure replaces this value.
+    func publishRemembered(_ height: CGFloat) {
+        writeHeight?(height)
     }
 
     /// Publish a canary message (sync) plus ONE coalesced echo next turn.
@@ -287,6 +285,102 @@ final class PanePublisher {
             healTurnsLeft = 0
         }
     }
+}
+
+// MARK: - The remembered height
+
+/// **The last REAL height measured for a pane identity** — what a RE-MADE
+/// pane of the same take, composition role and type publishes while it has no
+/// width yet, when it holds the text that height was measured for
+/// (`Coordinator.publishRememberedHeight`). A pane measures nothing before
+/// width (the no-wrap value a zero frame gives is no height at all), but a
+/// lazy column lays out a row it has made and not yet placed only when that
+/// row's pane changes state, and the Takes article's restore re-aims only at
+/// rows that have reported a frame: a remount's restore target whose pane
+/// published nothing before width was never laid out and never reported
+/// (`notes/plans/vx-1170/unit-4-pane-guard.md`, THE TRACE). A first-ever
+/// mount has nothing remembered and publishes nothing before width.
+///
+/// ONE entry per pane identity — the take, the role and the type it is set
+/// in — holding the height, the width it was measured at and the text it was
+/// measured for (its UTF-16 length and a digest, never the text itself).
+/// Recall is gated on that text, and presumes that width: the width hook's
+/// first measure always runs and replaces the published value, so a
+/// presumption that was wrong lives until the pane's first layout at width.
+/// Every entry is a real measurement at a real width: a READ pane writes at
+/// its measures; a LIVE pane, whose text moves with every key, writes once,
+/// when it goes away, from its last such measure — so typing writes nothing
+/// here. A write to an identity replaces its entry and makes it the newest.
+/// Bounded: past `capacity` identities the one written longest ago leaves, so
+/// the cost is one entry per pane identity seen, capped.
+@MainActor
+enum PaneHeightMemory {
+    /// What a pane is, to the memory.
+    struct Identity: Hashable {
+        let take: String
+        let role: String
+        let type: String
+    }
+
+    /// The text a height was measured for.
+    struct MeasuredText: Equatable {
+        let length: Int
+        let digest: Int
+
+        init(_ text: String) {
+            var hasher = Hasher()
+            hasher.combine(text)
+            length = text.utf16.count
+            digest = hasher.finalize()
+        }
+    }
+
+    struct Entry: Equatable {
+        let width: CGFloat
+        let height: CGFloat
+        let text: MeasuredText
+    }
+
+    static let capacity = 512
+    /// Each identity's entry, with the write that made it the newest.
+    private static var entries: [Identity: (entry: Entry, write: UInt64)] = [:]
+    private static var writes: UInt64 = 0
+
+    /// nil for a pane bound to no take — nothing to remember it by.
+    static func identity(take: String?, role: String, in view: NSTextView) -> Identity? {
+        guard let take else { return nil }
+        let style = view.defaultParagraphStyle
+        let type = "\(view.font?.fontName ?? "-") \(view.font?.pointSize ?? 0) "
+            + "\(style?.paragraphSpacing ?? 0) \(style?.lineSpacing ?? 0)"
+        return Identity(take: take, role: role, type: type)
+    }
+
+    static func remember(_ entry: Entry, for identity: Identity) {
+        writes += 1
+        entries[identity] = (entry, writes)
+        guard entries.count > capacity,
+              let oldest = entries.min(by: { $0.value.write < $1.value.write })?.key
+        else { return }
+        entries[oldest] = nil
+    }
+
+    /// The identity's entry, only when it was measured for `text` — the
+    /// digest is taken only when an entry of the same length is there.
+    static func recall(_ identity: Identity, text: String) -> Entry? {
+        guard let entry = entries[identity]?.entry,
+              entry.text.length == text.utf16.count,
+              entry.text == MeasuredText(text) else { return nil }
+        return entry
+    }
+
+    #if DEBUG
+    /// The test host's per-test reset (`LeftWindowsLetGo`): test worlds mint
+    /// the same take ids, where the app's are random.
+    static func forgetAll() {
+        entries = [:]
+        writes = 0
+    }
+    #endif
 }
 
 // MARK: - The text view
@@ -746,6 +840,27 @@ final class PaneTextView: NSTextView, MarkdownFormattable, ProseGutterSurface {
     func notePublishedCanary(_ message: String) {
         lastPublishedCanary = message
     }
+
+    #if DEBUG
+    /// Observation seam (the `occasionsFired` precedent): every height this
+    /// pane's coordinator PUBLISHED, how many of them left while the pane
+    /// had no width (a re-made pane's remembered real height is the one such
+    /// publish the component makes), the pane's width at the first one, and
+    /// the last value — so a pin asks the real component when its first
+    /// height left, and the commit trace below compares a committed frame
+    /// with the pane's last measurement without measuring anything itself.
+    private(set) var heightsPublished = 0
+    private(set) var heightsPublishedWithoutWidth = 0
+    private(set) var widthAtFirstHeightPublish: CGFloat?
+    private(set) var lastPublishedHeight: CGFloat?
+
+    func notePublishedHeight(_ height: CGFloat) {
+        heightsPublished += 1
+        if bounds.width <= 0 { heightsPublishedWithoutWidth += 1 }
+        if widthAtFirstHeightPublish == nil { widthAtFirstHeightPublish = bounds.width }
+        lastPublishedHeight = height
+    }
+    #endif
 
     override func layout() {
         // 13u3 UNIT A1: the container is placed for THIS width before the
@@ -1437,11 +1552,14 @@ private struct PaneSurfaceRepresentable: NSViewRepresentable {
         // a request is outstanding must not act on it (a remount is not a
         // click).
         context.coordinator.adoptCaretToEndBaseline(caretToEndToken)
+        context.coordinator.role = role
         context.coordinator.remeasure()
+        context.coordinator.publishRememberedHeight(for: text)
         return view
     }
 
     func updateNSView(_ view: PaneTextView, context: Context) {
+        context.coordinator.role = role
         context.coordinator.onEdit = onEdit
         context.coordinator.onCommandClick = onCommandClick
         context.coordinator.onFocusRequest = onFocusRequest
@@ -1657,6 +1775,14 @@ private struct PaneSurfaceRepresentable: NSViewRepresentable {
         var caretOnGoingLive: PaneCaretLanding = .leave
         /// QoL batch 2 (L3/L4): the composer's measured-height sink.
         var onMeasuredHeight: ((CGFloat) -> Void)?
+        /// The host's role for this pane — part of its identity to the height
+        /// memory (`PaneHeightMemory`). Refreshed on every render.
+        var role = "pane"
+        /// A LIVE pane's last measure at a real width, for the height memory,
+        /// which it is written to once, at `uninstall`: a live pane's text
+        /// moves with every key, so nothing is written as she types. The
+        /// length is the text that measure was of.
+        private var lastLiveMeasure: (width: CGFloat, height: CGFloat, length: Int)?
         private weak var view: PaneTextView?
         /// The ONE publish door (round-3 MINOR-D/E/F). Nothing in this
         /// coordinator writes SwiftUI state except through it.
@@ -2002,9 +2128,29 @@ private struct PaneSurfaceRepresentable: NSViewRepresentable {
         ) {
             self.view = view
             publisher = PanePublisher(
-                measure: { [weak view] in
+                measure: { [weak self, weak view] in
                     guard let view else { return nil }
-                    return max(PaneMeasurement.height(of: view), 24)
+                    // TK(macOS 27.0.1; pin: PaneFirstWidthTests.aPaneMadeAtAZeroFrameMeasuresEveryParagraphAsOneUnwrappedLine)
+                    // A pane is made at a zero frame, and measured there TextKit
+                    // lays each paragraph out as one unwrapped line (the
+                    // container is negative-wide), so a height measured before
+                    // the pane has width is no height at all.
+                    //
+                    // TK(macOS 27.0.1; pin: PaneFirstWidthTests.aStateWriteMadeInMakeNSViewIsNotAppliedToTheFirstLayout)
+                    // Publishing it would not place the pane either: a state
+                    // write made in `makeNSView` is not applied to the first
+                    // layout (the pane is first placed at the seed regardless),
+                    // and it lands inside SwiftUI's view update, a write
+                    // SwiftUI calls undefined. So nothing measured is
+                    // published until the width hook's first measure (a
+                    // re-made pane may publish a REMEMBERED real height first —
+                    // `publishRememberedHeight`), and a heal turn that runs
+                    // after the width went to 0 stops here (nil is the
+                    // publisher's stop). `notes/plans/vx-1170/design-vx-788.md`
+                    guard view.bounds.width > 0 else { return nil }
+                    let measured = max(PaneMeasurement.height(of: view), 24)
+                    self?.noteRealMeasure(measured, of: view)
+                    return measured
                 },
                 renderedHeight: { [weak view] in view?.bounds.height },
                 // 13c 1G (A47b): the frame lever — a chase turn that still
@@ -2016,16 +2162,23 @@ private struct PaneSurfaceRepresentable: NSViewRepresentable {
                     guard let view, view.frame.height != height else { return }
                     view.setFrameSize(NSSize(width: view.frame.width, height: height))
                 },
-                writeHeight: publishHeight,
+                writeHeight: { [weak self] height in
+                    self?.notePublishedHeight(height)
+                    publishHeight(height)
+                },
                 // N2: the canary message is PUBLISHED into the rendered
                 // banner (it used to land in a private var nothing read).
                 writeCanary: { [weak view] message in
                     view?.notePublishedCanary(message)
                     publishCanary(message)
                 })
-            // Batch 12 (her clipped-take report): the pane measures once at
-            // install, BEFORE SwiftUI hands it real width — the width-gated
-            // layout hook re-measures when real layout arrives.
+            // The pane is installed BEFORE SwiftUI hands it real width, so it
+            // measures nothing here (the `measure` closure above); the
+            // width-gated layout hook measures when real layout arrives, and
+            // again at every later width — a pane measured only at install
+            // would stand one line tall under its text. That first measure
+            // always runs, so it replaces any remembered height published
+            // before it.
             view.onWidthChange = { [weak self] in self?.remeasure() }
             // 13c 1F (A47): same-width layout passes re-check convergence,
             // so a stale frame — in EITHER direction — self-heals on the
@@ -2049,9 +2202,81 @@ private struct PaneSurfaceRepresentable: NSViewRepresentable {
                 self?.publisher?.publishCanary(message)
             }
             canary.arm(for: view)
+            #if DEBUG
+            PaneCommitTrace.register(view)
+            #endif
+        }
+
+        /// A measure at a real width feeds the height memory for the next pane
+        /// made with this one's identity (`PaneHeightMemory`): a READ pane's is
+        /// written now, with the text it measured; a LIVE pane's is kept, and
+        /// written once, when the pane goes away.
+        private func noteRealMeasure(_ height: CGFloat, of view: PaneTextView) {
+            let width = view.bounds.width
+            if view.isEditable {
+                lastLiveMeasure = (width, height, view.textStorage?.length ?? 0)
+                return
+            }
+            lastLiveMeasure = nil
+            remember(height, width: width, text: view.string, of: view)
+        }
+
+        /// The kept live measure, written when the pane goes away with the text
+        /// the pane holds then — and only when that text is the length the
+        /// measure was of: an edit that changed the length after the last
+        /// measure is not paired with it; a same-length change made at no width
+        /// is, and that height lives for one layout at width 0 before the width
+        /// hook replaces it.
+        private func rememberLastLiveMeasure(of view: PaneTextView) {
+            guard let kept = lastLiveMeasure else { return }
+            lastLiveMeasure = nil
+            guard (view.textStorage?.length ?? 0) == kept.length else { return }
+            remember(kept.height, width: kept.width, text: view.string, of: view)
+        }
+
+        private func remember(_ height: CGFloat, width: CGFloat, text: String, of view: PaneTextView) {
+            guard let identity = PaneHeightMemory.identity(
+                take: boundVariantID, role: role, in: view) else { return }
+            PaneHeightMemory.remember(
+                .init(width: width, height: height, text: .init(text)), for: identity)
+        }
+
+        /// TK(macOS 27.0.1; pin: TakesArticleScrollTests.aShortRowStraddlingTheFoldComesBackAboveIt)
+        /// **A re-made pane publishes its remembered real height while it
+        /// still has no width** — on the next main-queue turn, outside
+        /// SwiftUI's view update. Measured on the Takes article's remount: a
+        /// lazy column lays out a row it has made and not yet placed when,
+        /// and only when, that row's pane changes state; the restore, whose
+        /// first aim at a row not yet realized can leave the row wholly above
+        /// the fold, re-aims only at rows that have reported. With nothing
+        /// published before width the row was never laid out, never reported,
+        /// and the page stayed where her row could not be seen. Only a height
+        /// measured for the text the pane is made with is published. A pane
+        /// whose width arrived first publishes nothing here: its own measure
+        /// stands.
+        func publishRememberedHeight(for text: String) {
+            guard let view,
+                  let identity = PaneHeightMemory.identity(take: boundVariantID, role: role, in: view),
+                  let remembered = PaneHeightMemory.recall(identity, text: text)?.height else { return }
+            DispatchQueue.main.async { [weak self] in
+                guard let self, let view = self.view, view.bounds.width <= 0 else { return }
+                self.publisher?.publishRemembered(remembered)
+            }
+        }
+
+        /// The DEBUG observation seam's feed (`PaneTextView.notePublishedHeight`);
+        /// nothing in a release build.
+        private func notePublishedHeight(_ height: CGFloat) {
+            #if DEBUG
+            view?.notePublishedHeight(height)
+            #endif
         }
 
         func uninstall() {
+            if let view { rememberLastLiveMeasure(of: view) }
+            #if DEBUG
+            if let view { PaneCommitTrace.unregister(view) }
+            #endif
             canary.disarm()
             publisher?.invalidate()
             publisher = nil
@@ -2313,9 +2538,16 @@ private struct PaneSurfaceRepresentable: NSViewRepresentable {
         func reconvergeIfDiverged(restoreRender: Bool) {
             guard let view, publisher != nil else { return }
             view.noteConvergenceCheck()
-            let measured = max(PaneMeasurement.height(of: view), 24)
-            if abs(view.bounds.height - measured) > PanePublisher.convergenceSlack {
-                remeasure()
+            // A pane with no width has nothing to converge yet — a born-live
+            // pane fires this inside `makeNSView` — so only the measure and
+            // its publish wait for width (the `measure` closure in `install`
+            // says why); the check is still noted and the render restore
+            // still scheduled, which waits for a window itself.
+            if view.bounds.width > 0 {
+                let measured = max(PaneMeasurement.height(of: view), 24)
+                if abs(view.bounds.height - measured) > PanePublisher.convergenceSlack {
+                    remeasure()
+                }
             }
             if restoreRender { scheduleRenderRestore() }
         }
@@ -2373,5 +2605,153 @@ enum PaneSurfaceAudit {
     static var foreignTextComparisons = 0
 
     static func reset() { foreignTextComparisons = 0 }
+}
+
+/// **Every pane's frame at each Core Animation commit** — the instrument that
+/// reads whether a `PaneTextView`'s frame height at a commit differs from its
+/// settled measurement by more than `PanePublisher.convergenceSlack`
+/// (`notes/plans/vx-1170/design-vx-788.md` §6). DEBUG builds only, and off until started: a pin or a probe starts it
+/// with its own sink (`start(sink:)`); a Debug app launched with
+/// `VARIORUM_TRACE_PANE_COMMITS=1` starts it at its first pane and logs one
+/// line per commit at which a pane appeared, moved, or began or stopped
+/// standing off its last published height — subsystem `io.lduarte.Variorum`,
+/// category `panecommits`:
+/// `log show --last 5m --info --predicate 'subsystem == "io.lduarte.Variorum" AND category == "panecommits"'`.
+/// Content-free: frame numbers, a pane's role and its take's short id.
+///
+/// It MEASURES nothing, so reading never lays anything out: a pane stands
+/// "off" against the last height its coordinator published, and its settled
+/// height is its last committed frame. The observer runs after Core
+/// Animation's commit observer (order 2,000,000), so each pass's layout has
+/// run and the frames it reads are the ones committed.
+@MainActor
+enum PaneCommitTrace {
+    static let launchFlag = "VARIORUM_TRACE_PANE_COMMITS"
+    static let enabledAtLaunch = ProcessInfo.processInfo.environment[launchFlag] == "1"
+
+    /// One pane at one commit.
+    struct Entry: Equatable {
+        let pane: ObjectIdentifier
+        /// `pane:<role>|<take id>` — the pane's own identifier.
+        let identifier: String
+        let width: CGFloat
+        let height: CGFloat
+        /// The last height its coordinator published (nil: none yet).
+        let published: CGFloat?
+        let isLive: Bool
+
+        var standsOff: Bool {
+            guard width > 0, let published else { return false }
+            return abs(height - published) > PanePublisher.convergenceSlack
+        }
+    }
+
+    /// One run-loop pass after a commit: every traced pane in a window.
+    struct Pass {
+        /// Milliseconds since `start`.
+        let ms: Int
+        let entries: [Entry]
+    }
+
+    private final class Held {
+        weak var view: PaneTextView?
+        init(_ view: PaneTextView) { self.view = view }
+    }
+
+    private static var panes: [ObjectIdentifier: Held] = [:]
+    private static var observer: CFRunLoopObserver?
+    private static var sink: (@MainActor (Pass) -> Void)?
+    private static var began: TimeInterval = 0
+
+    static var isRunning: Bool { observer != nil }
+
+    /// A pane's coordinator installed it. Traced only while the trace runs
+    /// (the launch flag starts it here).
+    static func register(_ view: PaneTextView) {
+        if enabledAtLaunch, !isRunning { start(sink: logLine) }
+        guard isRunning else { return }
+        panes[ObjectIdentifier(view)] = Held(view)
+    }
+
+    static func unregister(_ view: PaneTextView) {
+        panes[ObjectIdentifier(view)] = nil
+    }
+
+    /// Starts sampling every pane installed from now on; one `Pass` per
+    /// main run-loop pass, to `sink`.
+    static func start(sink: @escaping @MainActor (Pass) -> Void) {
+        stop()
+        self.sink = sink
+        began = ProcessInfo.processInfo.systemUptime
+        let observer = CFRunLoopObserverCreateWithHandler(
+            kCFAllocatorDefault,
+            CFRunLoopActivity.beforeWaiting.rawValue | CFRunLoopActivity.exit.rawValue,
+            true, 2_100_000
+        ) { @Sendable _, _ in
+            MainActor.assumeIsolated { sample() }
+        }
+        CFRunLoopAddObserver(CFRunLoopGetMain(), observer, .commonModes)
+        self.observer = observer
+    }
+
+    static func stop() {
+        if let observer { CFRunLoopRemoveObserver(CFRunLoopGetMain(), observer, .commonModes) }
+        observer = nil
+        sink = nil
+        panes = [:]
+        logged = [:]
+    }
+
+    private static func sample() {
+        guard let sink else { return }
+        panes = panes.filter { $0.value.view != nil }
+        let entries = panes.values.compactMap { held -> Entry? in
+            guard let view = held.view, view.window != nil else { return nil }
+            return Entry(
+                pane: ObjectIdentifier(view),
+                identifier: view.identifier?.rawValue ?? "pane",
+                width: view.frame.width, height: view.frame.height,
+                published: view.lastPublishedHeight, isLive: view.isEditable)
+        }
+        let ms = Int((ProcessInfo.processInfo.systemUptime - began) * 1000)
+        sink(Pass(ms: ms, entries: entries))
+    }
+
+    // MARK: The launch flag's sink — the unified log
+
+    private static let log = Logger(subsystem: "io.lduarte.Variorum", category: "panecommits")
+    /// What the log last said of each pane: its height and whether it stood off.
+    private static var logged: [ObjectIdentifier: (height: CGFloat, off: Bool)] = [:]
+
+    private static func logLine(_ pass: Pass) {
+        var listed: [String] = []
+        var appeared = 0, moved = 0, off = 0
+        for entry in pass.entries {
+            let before = logged[entry.pane]
+            let isNew = before == nil
+            let didMove = before.map { abs($0.height - entry.height) > 0.25 } ?? false
+            let flipped = before.map { $0.off != entry.standsOff } ?? entry.standsOff
+            logged[entry.pane] = (entry.height, entry.standsOff)
+            if isNew { appeared += 1 }
+            if didMove { moved += 1 }
+            if entry.standsOff { off += 1 }
+            guard isNew || didMove || flipped, listed.count < 30 else { continue }
+            let parts = entry.identifier.dropFirst("pane:".count).split(separator: "|")
+            let role = parts.first.map(String.init) ?? "pane"
+            let take = parts.dropFirst().first.map { String($0.prefix(8)) } ?? "-"
+            let was = didMove ? String(format: " from %.1f", before?.height ?? 0) : ""
+            let measured = entry.published.map { String(format: "%.1f", $0) } ?? "none"
+            listed.append(String(format: "%@|%@ %.0fx%.1f", role, take, entry.width, entry.height)
+                + was + " m=\(measured)" + (entry.standsOff ? " OFF" : "") + (entry.isLive ? " live" : "")
+                + (isNew ? " new" : ""))
+        }
+        let present = Set(pass.entries.map(\.pane))
+        logged = logged.filter { present.contains($0.key) }
+        guard appeared + moved > 0 || !listed.isEmpty else { return }
+        log.notice("""
+            +\(pass.ms)ms panes=\(pass.entries.count) new=\(appeared) moved=\(moved) off=\(off) \
+            | \(listed.joined(separator: "; "), privacy: .public)
+            """)
+    }
 }
 #endif

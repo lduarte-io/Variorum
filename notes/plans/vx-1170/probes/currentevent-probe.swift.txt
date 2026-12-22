@@ -1,0 +1,63 @@
+import AppKit
+
+// Does NSApp.sendEvent(e) make e NSApp.currentEvent for the code it reaches?
+// In-process only: .prohibited policy, the window never ordered on screen,
+// every event posted to this process's own queue.
+
+final class Logger: NSView {
+    override var acceptsFirstResponder: Bool { true }
+    override func keyDown(with event: NSEvent) {
+        let cur = NSApp.currentEvent
+        print("KEYDOWN code=\(event.keyCode) shift=\(event.modifierFlags.contains(.shift)) | currentEvent===event: \(cur === event) currentEvent code=\(cur?.keyCode ?? 999) type=\(cur?.type.rawValue ?? 0) shift=\(cur?.modifierFlags.contains(.shift) ?? false)")
+    }
+}
+
+let app = NSApplication.shared
+app.setActivationPolicy(.prohibited)
+app.finishLaunching()
+
+let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 200, height: 100),
+                      styleMask: [.titled], backing: .buffered, defer: false)
+let logger = Logger(frame: NSRect(x: 0, y: 0, width: 200, height: 100))
+window.contentView = logger
+window.makeFirstResponder(logger)
+
+let monitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { event in
+    let cur = NSApp.currentEvent
+    print("MONITOR code=\(event.keyCode) shift=\(event.modifierFlags.contains(.shift)) | currentEvent===event: \(cur === event) currentEvent code=\(cur?.keyCode ?? 999) shift=\(cur?.modifierFlags.contains(.shift) ?? false)")
+    return event
+}
+
+func key(_ chars: String, code: UInt16, flags: NSEvent.ModifierFlags) -> NSEvent {
+    NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: flags,
+                     timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: window.windowNumber,
+                     context: nil, characters: chars, charactersIgnoringModifiers: chars,
+                     isARepeat: false, keyCode: code)!
+}
+
+// 1. The app's own road: posted, dequeued, sent.
+let a = key("a", code: 0, flags: [])
+app.postEvent(a, atStart: false)
+if let e = app.nextEvent(matching: .keyDown, until: .distantPast, inMode: .default, dequeue: true) {
+    print("DEQUEUED a: currentEvent===dequeued \(app.currentEvent === e)")
+    app.sendEvent(e)
+}
+
+// 2. The hold's replay road: an event sent again with NO dequeue (shift-Return),
+// after the last dequeued event was a plain 'a'.
+let shiftReturn = key("\r", code: 36, flags: [.shift])
+print("REPLAY ⇧⏎ via NSApp.sendEvent, last dequeued = 'a' (no shift)")
+app.sendEvent(shiftReturn)
+
+// 3. The same, from a later main-queue turn (the hand-over's Task shape).
+DispatchQueue.main.async {
+    print("REPLAY ⇧⏎ from a later main-queue turn")
+    app.sendEvent(key("\r", code: 36, flags: [.shift]))
+    print("WINDOW.sendEvent ⇧⏎ (the hop from NSApp to the responder's keyDown)")
+    window.sendEvent(key("\r", code: 36, flags: [.shift]))
+    if let monitor { NSEvent.removeMonitor(monitor) }
+    exit(0)
+}
+RunLoop.main.run(until: Date().addingTimeInterval(1))
+print("TIMEOUT")
+exit(1)

@@ -2,9 +2,8 @@
 //  TakesEmptyStateTests.swift
 //  VariorumTests
 //
-//  17o batch c, ledger row 15 — her punchlist 10, verbatim: *"you should
-//  be able to make a first block there"* (image 3: an empty note in Takes,
-//  slot-split style, offering only "Start writing (Write mode)").
+//  An empty note in Takes offers to make its first block THERE, not only
+//  "Start writing (Write mode)".
 //
 //  THE TRACED MECHANISM: the empty state of both takes-shaped boards
 //  rendered exactly ONE door — into Write — and the article's own
@@ -18,8 +17,7 @@
 //
 //  Why a DEBUG door oracle rather than a click: a SwiftUI button on a whole
 //  board is not an `NSView` a pin can find, and the real-click rig cannot
-//  mount a whole board (KnownIssues' rig row; the brief's own "pin
-//  mechanisms, walk faces"). The oracle records what the empty state
+//  mount a whole board. The oracle records what the empty state
 //  actually rendered, on the real board, in the real mount — and the click
 //  itself is walked.
 //
@@ -81,12 +79,33 @@ struct TakesEmptyStateTests {
         return window
     }
 
+    /// The board's projection lands on its `.task`, which a run loop nested in
+    /// this main-actor test never runs (TEXTKIT2 §3, the VX-246 harness fact):
+    /// awaited here, then drawn — the Takes board says its note is empty only
+    /// once the projection has said so (VX-792, P-1170-1).
+    private func awaitProjection(_ window: NSWindow, _ model: TakesViewModel) async {
+        let deadline = Date().addingTimeInterval(5)
+        var turns = 0
+        while (!model.loaded || turns < 4), Date() < deadline {
+            if model.loaded { turns += 1 }
+            await Task.yield()
+            try? await Task.sleep(for: .milliseconds(20))
+            window.contentViewController?.view.layoutSubtreeIfNeeded()
+            window.layoutIfNeeded()
+            window.displayIfNeeded()
+            pump()
+        }
+    }
+
     /// The Takes board, mounted on an empty note, renders BOTH doors.
     @Test func theTakesBoardOffersAFirstBlockOnAnEmptyNote() async throws {
         try await withEmptyNote { session, _, postID in
             TakesEmptyStateDoors.reset()
-            let window = mount(TakesBoardView(session: session, postID: postID))
+            let model = TakesViewModel(session: session, postID: postID)
+            let window = mount(TakesBoardView(session: session, postID: postID, model: model))
             defer { window.contentViewController = nil }
+            await awaitProjection(window, model)
+            #expect(model.loaded, "non-vacuity: the board's projection arrived")
             #expect(TakesEmptyStateDoors.rendered.contains(.write),
                     "non-vacuity: the empty state mounted at all")
             #expect(TakesEmptyStateDoors.rendered.contains(.newBlock),

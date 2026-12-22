@@ -1,0 +1,78 @@
+"""w-slice.py <marks.log> <app.log> <from-mark-substring> <to-mark-substring>
+
+Slices the app's stderr log (OS_ACTIVITY_DT_MODE=YES lines, each with a wall timestamp) between the LAST mark
+matching <from> and the first later mark matching <to> ("" = the log's end). Reports:
+  - the landing stories (TakesArticle landing ... DONE/GAVE UP lines), verbatim tails;
+  - the count of "Modifying state during view update";
+  - the pane-commit trace (category panecommits) read for unit 4's trigger (MAJOR 2):
+      OFF entries; a pane first listed (new) at 24.0 high with width > 0 that later moved;
+      any pane with width > 0 listed more than 3 pt from the last height listed for it (its settle) —
+      reported as a CANDIDATE (the log does not say whether a pane is empty; an empty pane's step is not
+      the trigger, and is read from the capture).
+"""
+import re, sys
+from datetime import datetime
+
+marks_path, log_path, frm, to = sys.argv[1:5]
+def ts(s):
+    return datetime.strptime(s[:23], "%Y-%m-%d %H:%M:%S.%f")
+marks = []
+for line in open(marks_path, encoding="utf-8", errors="replace"):
+    m = re.match(r"(\d{4}-\d\d-\d\d \d\d:\d\d:\d\d\.\d{3}) MARK (.*)", line.rstrip("\n"))
+    if m: marks.append((ts(m.group(1)), m.group(2)))
+start = None
+for t, txt in marks:
+    if frm in txt: start = t
+if start is None: sys.exit("no from-mark matching %r" % frm)
+end = None
+if to:
+    for t, txt in marks:
+        if t > start and to in txt: end = t; break
+lines = []
+for line in open(log_path, encoding="utf-8", errors="replace"):
+    m = re.match(r"(\d{4}-\d\d-\d\d \d\d:\d\d:\d\d\.\d{3})\d*[-+]\d{4} ", line)
+    if not m: continue
+    t = ts(m.group(1))
+    if t < start or (end and t > end): continue
+    lines.append(line.rstrip("\n"))
+print("window %s -> %s : %d log lines" % (start, end or "end", len(lines)))
+warn = sum("Modifying state during view update" in l for l in lines)
+print("view-update warnings: %d" % warn)
+for l in lines:
+    if "TakesArticle landing" in l or "landing —" in l:
+        i = l.find("landing")
+        tail = l[i:]
+        print("STORY " + l[11:23] + " " + (tail[:90] + " … " + tail[-140:] if len(tail) > 240 else tail))
+pane_re = re.compile(r"\+(\d+)ms panes=(\d+) new=(\d+) moved=(\d+) off=(\d+) \| (.*)$")
+entry_re = re.compile(r"([A-Za-z-]+)\|([0-9A-Fa-f-]{1,8}) (\d+)x([\d.]+)( from ([\d.]+))? m=(\S+)( OFF)?( live)?( new)?")
+hist = {}
+offs, seeds, n = [], [], 0
+for l in lines:
+    m = pane_re.search(l)
+    if not m: continue
+    n += 1
+    ms = int(m.group(1))
+    for e in m.group(6).split("; "):
+        em = entry_re.match(e.strip())
+        if not em: continue
+        key = em.group(1) + "|" + em.group(2)
+        w, h = int(em.group(3)), float(em.group(4))
+        rec = hist.setdefault(key, [])
+        rec.append((ms, w, h, bool(em.group(10)), bool(em.group(8)), em.group(7), bool(em.group(9))))
+        if em.group(8): offs.append((ms, e.strip()))
+print("pane-commit lines: %d · panes listed: %d · OFF entries: %d" % (n, len(hist), len(offs)))
+for ms, e in offs[:12]: print("  OFF +%dms %s" % (ms, e))
+cands = []
+for key, rec in hist.items():
+    settle = rec[-1][2]
+    first = rec[0]
+    if first[3] and first[1] > 0 and abs(first[2] - 24.0) < 0.5 and len(rec) > 1:
+        seeds.append((key, rec))
+    for ms, w, h, new, off, mval, live in rec[:-1]:
+        if w > 0 and abs(h - settle) > 3:
+            cands.append((key, ms, w, h, settle, mval, live)); break
+print("first-listed-at-24-then-moved: %d" % len(seeds))
+for key, rec in seeds[:8]: print("  SEED? %s %s" % (key, " → ".join("+%d:%dx%.1f" % (r[0], r[1], r[2]) for r in rec[:6])))
+print("width>0 listed >3pt from settle (CANDIDATES): %d" % len(cands))
+for key, ms, w, h, s, mval, live in cands[:12]:
+    print("  CAND %s +%dms %dx%.1f settle %.1f m=%s%s" % (key, ms, w, h, s, mval, " live" if live else ""))

@@ -1,0 +1,7 @@
+=== PART C — road D's open questions
+--- C1 live typing, invalidateIntrinsicContentSize=false: before=284.0 sizeThatFits after typing=8 | t0 frame=460 measure=460 | t1 frame=460 measure=460 | t2 frame=460 measure=460 | t3 frame=460 measure=460
+--- C1 live typing, invalidateIntrinsicContentSize=true: before=284.0 sizeThatFits after typing=12 | t0 frame=460 measure=460 | t1 frame=460 measure=460 | t2 frame=460 measure=460 | t3 frame=460 measure=460
+--- C2 width change: before 420×284 -> after ONE layout 260×416 (measure at the new width 416), sizeThatFits calls 4
+--- C3 HStack(top) pane + a 600-pt rail: pane 444×240 (measure 240); sizeThatFits 50 calls; answers: proposal Optional(inf) -> nil ; w=444 -> 240.0
+--- C4 HStack pane + a flexible Text sibling: pane 346×328 (measure 328); sizeThatFits 75 calls; answers: proposal Optional(0.0) -> nil ; proposal Optional(inf) -> nil ; w=346 -> 328.0
+--- C5 TODAY HStack(top) pane + a 600-pt rail: pane 444×240 (measure 240); sizeThatFits 0 calls; answers: 

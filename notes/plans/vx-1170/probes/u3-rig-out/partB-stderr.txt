@@ -1,0 +1,63 @@
+=== PART B begins
+=== B1 TODAY terminal
+2026-12-13 15:34:05.588716-0700 rig[62726:70209268] [SwiftUI] Modifying state during view update, this will cause undefined behavior.
+=== B2 ROAD-A terminal
+2026-12-13 15:34:05.718062-0700 rig[62726:70209268] [SwiftUI] Modifying state during view update, this will cause undefined behavior.
+=== B3 ROAD-B terminal
+2026-12-13 15:34:05.828913-0700 rig[62726:70209268] [SwiftUI] Modifying state during view update, this will cause undefined behavior.
+=== B4 ROAD-D terminal
+=== B1 TODAY study
+2026-12-13 15:34:06.047731-0700 rig[62726:70209268] [SwiftUI] Modifying state during view update, this will cause undefined behavior.
+=== B2 ROAD-A study
+2026-12-13 15:34:06.161118-0700 rig[62726:70209268] [SwiftUI] Modifying state during view update, this will cause undefined behavior.
+=== B3 ROAD-B study
+2026-12-13 15:34:06.267470-0700 rig[62726:70209268] [SwiftUI] Modifying state during view update, this will cause undefined behavior.
+=== B4 ROAD-D study
+=== B5 TODAY board
+2026-12-13 15:34:06.488798-0700 rig[62726:70209268] [SwiftUI] Modifying state during view update, this will cause undefined behavior.
+2026-12-13 15:34:06.490288-0700 rig[62726:70209268] [SwiftUI] Modifying state during view update, this will cause undefined behavior.
+2026-12-13 15:34:06.491292-0700 rig[62726:70209268] [SwiftUI] Modifying state during view update, this will cause undefined behavior.
+2026-12-13 15:34:06.491967-0700 rig[62726:70209268] [SwiftUI] Modifying state during view update, this will cause undefined behavior.
+2026-12-13 15:34:06.492655-0700 rig[62726:70209268] [SwiftUI] Modifying state during view update, this will cause undefined behavior.
+2026-12-13 15:34:06.493195-0700 rig[62726:70209268] [SwiftUI] Modifying state during view update, this will cause undefined behavior.
+2026-12-13 15:34:06.493658-0700 rig[62726:70209268] [SwiftUI] Modifying state during view update, this will cause undefined behavior.
+2026-12-13 15:34:06.494097-0700 rig[62726:70209268] [SwiftUI] Modifying state during view update, this will cause undefined behavior.
+2026-12-13 15:34:06.494753-0700 rig[62726:70209268] [SwiftUI] Modifying state during view update, this will cause undefined behavior.
+2026-12-13 15:34:06.495419-0700 rig[62726:70209268] [SwiftUI] Modifying state during view update, this will cause undefined behavior.
+2026-12-13 15:34:06.496033-0700 rig[62726:70209268] [SwiftUI] Modifying state during view update, this will cause undefined behavior.
+2026-12-13 15:34:06.496485-0700 rig[62726:70209268] [SwiftUI] Modifying state during view update, this will cause undefined behavior.
+2026-12-13 15:34:06.496925-0700 rig[62726:70209268] [SwiftUI] Modifying state during view update, this will cause undefined behavior.
+2026-12-13 15:34:06.497358-0700 rig[62726:70209268] [SwiftUI] Modifying state during view update, this will cause undefined behavior.
+2026-12-13 15:34:06.497764-0700 rig[62726:70209268] [SwiftUI] Modifying state during view update, this will cause undefined behavior.
+2026-12-13 15:34:06.498175-0700 rig[62726:70209268] [SwiftUI] Modifying state during view update, this will cause undefined behavior.
+2026-12-13 15:34:06.498550-0700 rig[62726:70209268] [SwiftUI] Modifying state during view update, this will cause undefined behavior.
+2026-12-13 15:34:06.498935-0700 rig[62726:70209268] [SwiftUI] Modifying state during view update, this will cause undefined behavior.
+2026-12-13 15:34:06.499319-0700 rig[62726:70209268] [SwiftUI] Modifying state during view update, this will cause undefined behavior.
+2026-12-13 15:34:06.499743-0700 rig[62726:70209268] [SwiftUI] Modifying state during view update, this will cause undefined behavior.
+=== B6 ROAD-D board
+=== B7 TODAY lazy
+2026-12-13 15:34:06.829830-0700 rig[62726:70209268] [SwiftUI] Modifying state during view update, this will cause undefined behavior.
+2026-12-13 15:34:06.831121-0700 rig[62726:70209268] [SwiftUI] Modifying state during view update, this will cause undefined behavior.
+2026-12-13 15:34:06.832151-0700 rig[62726:70209268] [SwiftUI] Modifying state during view update, this will cause undefined behavior.
+2026-12-13 15:34:06.832733-0700 rig[62726:70209268] [SwiftUI] Modifying state during view update, this will cause undefined behavior.
+2026-12-13 15:34:06.833224-0700 rig[62726:70209268] [SwiftUI] Modifying state during view update, this will cause undefined behavior.
+2026-12-13 15:34:06.833718-0700 rig[62726:70209268] [SwiftUI] Modifying state during view update, this will cause undefined behavior.
+2026-12-13 15:34:06.834177-0700 rig[62726:70209268] [SwiftUI] Modifying state during view update, this will cause undefined behavior.
+2026-12-13 15:34:06.834584-0700 rig[62726:70209268] [SwiftUI] Modifying state during view update, this will cause undefined behavior.
+2026-12-13 15:34:06.835007-0700 rig[62726:70209268] [SwiftUI] Modifying state during view update, this will cause undefined behavior.
+2026-12-13 15:34:06.835421-0700 rig[62726:70209268] [SwiftUI] Modifying state during view update, this will cause undefined behavior.
+2026-12-13 15:34:06.835832-0700 rig[62726:70209268] [SwiftUI] Modifying state during view update, this will cause undefined behavior.
+2026-12-13 15:34:06.836259-0700 rig[62726:70209268] [SwiftUI] Modifying state during view update, this will cause undefined behavior.
+2026-12-13 15:34:06.836734-0700 rig[62726:70209268] [SwiftUI] Modifying state during view update, this will cause undefined behavior.
+2026-12-13 15:34:06.837153-0700 rig[62726:70209268] [SwiftUI] Modifying state during view update, this will cause undefined behavior.
+2026-12-13 15:34:06.837551-0700 rig[62726:70209268] [SwiftUI] Modifying state during view update, this will cause undefined behavior.
+2026-12-13 15:34:06.837960-0700 rig[62726:70209268] [SwiftUI] Modifying state during view update, this will cause undefined behavior.
+2026-12-13 15:34:06.838386-0700 rig[62726:70209268] [SwiftUI] Modifying state during view update, this will cause undefined behavior.
+2026-12-13 15:34:06.838786-0700 rig[62726:70209268] [SwiftUI] Modifying state during view update, this will cause undefined behavior.
+2026-12-13 15:34:06.839199-0700 rig[62726:70209268] [SwiftUI] Modifying state during view update, this will cause undefined behavior.
+2026-12-13 15:34:06.839623-0700 rig[62726:70209268] [SwiftUI] Modifying state during view update, this will cause undefined behavior.
+2026-12-13 15:34:06.840016-0700 rig[62726:70209268] [SwiftUI] Modifying state during view update, this will cause undefined behavior.
+2026-12-13 15:34:06.840402-0700 rig[62726:70209268] [SwiftUI] Modifying state during view update, this will cause undefined behavior.
+2026-12-13 15:34:06.840814-0700 rig[62726:70209268] [SwiftUI] Modifying state during view update, this will cause undefined behavior.
+=== B8 ROAD-D lazy
+=== PART B ends

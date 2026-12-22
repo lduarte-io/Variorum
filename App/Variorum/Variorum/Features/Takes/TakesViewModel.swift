@@ -99,9 +99,23 @@ final class TakesViewModel {
     /// settle, so a fresh read that STRADDLED a settle is re-signaled
     /// instead of adopted.
     @ObservationIgnored private var storeWriteGeneration = 0
-    /// Whether a projection has ever been adopted — the policy's `loaded`
-    /// input (a first value has no display to protect).
-    @ObservationIgnored private(set) var loaded = false
+    /// Whether a projection has ever been adopted — the policy's `loaded` input
+    /// (a first value has no display to protect). Observed: before it the board
+    /// has read nothing of the note, so it says nothing of it — the empty-state
+    /// face waits for it (P-1170-1). It turns once, in the same adoption as the
+    /// first projection, so it costs no update of its own.
+    private(set) var loaded = false
+
+    /// **The fan style the board speaks** — the projection's, once it has
+    /// arrived; before it, the library's stored style as the board's host has
+    /// it (`stored`, the theme store's copy of the same setting). The
+    /// projection's placeholder `.stack` is never a style she chose, so it is
+    /// never said (P-1170-1).
+    nonisolated static func shownFanStyle(
+        loaded: Bool, projected: FanStyle, stored: FanStyle
+    ) -> FanStyle {
+        loaded ? projected : stored
+    }
 
     // MARK: - Observable state
 
@@ -178,7 +192,7 @@ final class TakesViewModel {
     ///
     /// It was `private(set)`, which in Swift means "private to the type AND
     /// its same-file extensions" — and this file is 2,600 lines, so 66 call
-    /// sites wrote the slot directly and the three doors below were a
+    /// sites wrote the slot directly and the doors below were a
     /// convention rather than a fence. That is precisely why the 18i ladder's
     /// J38 found EIGHT of them mis-classified against a green suite: a class
     /// decided at a bare assignment is invisible to any pin that reads the
@@ -190,6 +204,15 @@ final class TakesViewModel {
     /// unchanged: `@Observable` tracks the stored slot the getter reads, so
     /// every view and every pin observes exactly what it observed before.
     var status: TrayViewModel.Status? { statusSlot }
+
+    /// The blocks a take↔block receipt says now stand (the move's one, the
+    /// conversion's run): the receipt is true only while one of them is on
+    /// the page, so once a projection has shown one, a projection without any
+    /// of them clears it (`adopt`) — her ⌥⌘Z, or the blocks leaving by any
+    /// other road. Armed only after they have stood, so a projection read
+    /// before the act (an echo of the page as it was) never clears it early.
+    @ObservationIgnored private var receiptBlockIDs: Set<String> = []
+    @ObservationIgnored private var receiptBlocksStood = false
 
     /// The forwarder, so every shipped pin and every reader rides unmodified
     /// (the 3C parity pattern — a hoist moves an address, not behaviour).
@@ -548,6 +571,15 @@ final class TakesViewModel {
         // showing's first projection reads the session's, from the last one).
         let heldBefore = openBlocksHoldingTakes(atFirstProjection: firstProjection)
         projection = new
+        // A take↔block receipt is true only while a block it names stands.
+        if !receiptBlockIDs.isEmpty {
+            let stands = new.slots.contains { receiptBlockIDs.contains($0.blockID) }
+            if stands {
+                receiptBlocksStood = true
+            } else if receiptBlocksStood {
+                clearStatus()
+            }
+        }
         // THE CONVERGENCE HALF of the buffer-authoritative discipline
         // (review round 2, MAJOR): adoption only runs clean or at settle
         // (the observation loop defers while dirty), so any buffer with NO
@@ -2565,29 +2597,35 @@ final class TakesViewModel {
     }
 
     /// **A RECEIPT — an act LANDED and this says what.** The seam primitive
-    /// the structure controller speaks through (13e round A, A-2).
-    ///
-    /// *(13u2 UNIT E — row 56: it was `setReceipt(_ message: String?)`, a name
-    /// that said nothing about its class while being one of the two doors
-    /// step 2 makes load-bearing. Shipping "these are the only writers" with
-    /// one of them not naming its class would have recorded the defect rather
-    /// than fixed it. Its `nil` case — clear the line before an act — is
-    /// `clearStatus()` below, because "set a receipt to nothing" was never
-    /// what that call meant.)*
+    /// the structure controller speaks through; clearing the line before an
+    /// act is `clearStatus()`, never a receipt of nothing.
     func setReceipt(_ message: String) {
+        receiptBlockIDs = []
+        receiptBlocksStood = false
         statusSlot = .receipt(message)
     }
 
-    /// …and its REFUSAL twin (routed flag 2). A door that ran an operation and
+    /// A receipt that stays true only while one of `blockIDs` stands (the
+    /// take↔block doors' — `receiptBlockIDs`).
+    func setReceipt(_ message: String, whileStanding blockIDs: Set<String>) {
+        receiptBlockIDs = blockIDs
+        receiptBlocksStood = false
+        statusSlot = .receipt(message)
+    }
+
+    /// …and its REFUSAL twin. A door that ran an operation and
     /// was told no says so in a refusal's voice — which is the whole point of
     /// deciding the class where the message is produced.
     func setRefusal(_ message: String) {
+        receiptBlockIDs = []
+        receiptBlocksStood = false
         statusSlot = .refusal(message)
     }
 
-    /// **Clear the line before an act** — exactly as the pre-move bodies did,
-    /// and said out loud rather than spelled `clearStatus()`.
+    /// **Clear the line before an act.**
     func clearStatus() {
+        receiptBlockIDs = []
+        receiptBlocksStood = false
         statusSlot = nil
     }
 
@@ -3009,6 +3047,10 @@ final class TakesViewModel {
             board.closeCollapsedFans(TakesOpenFanRule.collapsed(
                 open: board.expandedBlocks, heldBefore: heldBefore, in: projection.slots))
         }
+        // …and a page kept for a fan that is gone goes too, the fans the open
+        // set never held included (a follow-the-scroll bloom).
+        board.forgetStalePages(TakesOpenFanRule.stalePages(
+            paged: board.pagedBlockIDs, in: projection.slots))
         rememberOpenBlocksHoldingTakes()
     }
 

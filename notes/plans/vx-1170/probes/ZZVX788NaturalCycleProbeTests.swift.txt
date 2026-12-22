@@ -1,0 +1,535 @@
+//
+//  ZZVX788NaturalCycleProbeTests.swift — VX-788's NATURAL-CYCLE probe (VX-1170 unit 4; the cold read's
+//  MAJOR 1). THROWAWAY: lives only in the ignored scratchpad, deleted after the window; its text is kept as
+//  notes/plans/vx-1170/probes/ZZVX788NaturalCycleProbeTests.swift.txt. Inert unless TEST_RUNNER_VX788N_PROBE=1.
+//
+//  Unit 3's mounted probe, with ONE change that is the point: after the act, NO forced layout or display —
+//  only `RunLoop.main.run(until: +4 ms)` alternating with `await Task.yield()`, so every frame it reads is
+//  one the app's own cycle laid out and Core Animation committed. The sampler is the product's DEBUG
+//  `PaneCommitTrace` (the walk's instrument), one trace per test, its passes routed to the current case.
+//
+//  Per pane, at the first pass it is seen in a window, its committed frame is classed:
+//    seed      — placed (width > 0) at the 24-pt seed while it settles elsewhere (> 3 pt away)
+//    offAtWidth— placed off its settled height by > 3 pt at any other height
+//    unplaced  — committed with no width yet (nothing of it drawn)
+//    ok        — committed at its settled height
+//  where SETTLED = `PaneMeasurement` at the end for a pane still alive, else its last frame. A pane still
+//  alive whose last frame stands > 3 pt off its end measurement is `standing` (the empty pane's case).
+//  The STOP rule (A-1170-20): a non-empty pane committed `seed` or `offAtWidth` on the PRE product.
+//
+//  S1 bare pane (wrap2 · short · list30 · empty, read and live) · S2/S3 the Takes board, stack and margin
+//  grid, every fan open · S4/S5 Compare's mount and VX-787's order toggle (same-order and re-ordered pairs)
+//  · S6 an empty block minted on a mounted board (live) · S7 VX-794's landing shape (the walk's note, margin
+//  grid, Terminal, P23 → P33), her row's committed offset from home per pass. Both voices except S7.
+//  "Modifying state during view update" lines are counted between stderr markers (VX788NMARK) by the reader.
+//
+import AppKit
+import Dependencies
+import Foundation
+import GRDB
+import SwiftUI
+import Testing
+import VariorumCore
+@testable import Variorum
+
+@MainActor
+private final class NTrack {
+    struct Pane { var identifier: String; var live: Bool; var history: [(ms: Int, w: CGFloat, h: CGFloat)] = [] }
+    var panes: [ObjectIdentifier: Pane] = [:]
+    var order: [ObjectIdentifier] = []
+    var counts: [(ms: Int, n: Int)] = []
+    var content: [(ms: Int, h: CGFloat)] = []
+    var writes: [(ms: Int, n: Int)] = []
+    var passes = 0
+    var t0: Int?
+    var contentOf: (@MainActor () -> CGFloat?)?
+    var writesOf: (@MainActor () -> Int)?
+
+    func note(_ pass: PaneCommitTrace.Pass) {
+        passes += 1
+        let base = t0 ?? pass.ms
+        if t0 == nil { t0 = pass.ms }
+        let ms = pass.ms - base
+        if counts.last?.n != pass.entries.count { counts.append((ms, pass.entries.count)) }
+        for entry in pass.entries {
+            if panes[entry.pane] == nil {
+                panes[entry.pane] = Pane(identifier: entry.identifier, live: entry.isLive)
+                order.append(entry.pane)
+            }
+            let last = panes[entry.pane]!.history.last
+            if last.map({ abs($0.h - entry.height) > 0.25 || abs($0.w - entry.width) > 0.25 }) ?? true {
+                panes[entry.pane]!.history.append((ms, entry.width, entry.height))
+            }
+        }
+        if let h = contentOf?(), content.last.map({ abs($0.h - h) > 0.25 }) ?? true { content.append((ms, h)) }
+        if let n = writesOf?(), writes.last?.n != n { writes.append((ms, n)) }
+    }
+
+    /// The verdict, per the header's classes. `living` maps a traced pane to its view when still alive.
+    func report(_ label: String, living: [ObjectIdentifier: PaneTextView]) {
+        var seed = 0, offAtWidth = 0, unplaced = 0, ok = 0, standing = 0, steps = 0, emptySeen = 0
+        var samples: [String] = []
+        for key in order {
+            guard let pane = panes[key], let firstPlaced = pane.history.first(where: { $0.w > 0 }) ?? pane.history.first
+            else { continue }
+            let view = living[key]
+            let isEmpty = view.map { $0.string.isEmpty } ?? false
+            if isEmpty { emptySeen += 1 }
+            let lastFrame = pane.history.last!.h
+            let measuredEnd = view.map { max(PaneMeasurement.height(of: $0), 24) }
+            let settled = measuredEnd ?? lastFrame
+            steps += pane.history.count
+            let first = pane.history.first!
+            var cls = "ok"
+            if first.w <= 0 { cls = "unplaced"; unplaced += 1 }
+            if abs(firstPlaced.h - settled) > PanePublisher.convergenceSlack, !isEmpty {
+                if abs(firstPlaced.h - 24) < 0.25 { cls = "seed"; seed += 1 } else { cls = "offAtWidth"; offAtWidth += 1 }
+            } else if cls == "ok" { ok += 1 }
+            if let measuredEnd, abs(lastFrame - measuredEnd) > PanePublisher.convergenceSlack { standing += 1 }
+            if cls != "ok" || isEmpty || (measuredEnd.map { abs(lastFrame - $0) > PanePublisher.convergenceSlack } ?? false),
+               samples.count < 8 {
+                let role = pane.identifier.split(separator: "|").first.map(String.init) ?? "?"
+                samples.append("\(role)\(pane.live ? "(live)" : "")\(isEmpty ? "(empty)" : "") \(cls) "
+                    + pane.history.prefix(6).map { "\($0.ms):\(Int($0.w))x\(String(format: "%.1f", $0.h))" }.joined(separator: "→")
+                    + " settled=\(String(format: "%.1f", settled)) measuredEnd=\(measuredEnd.map { String(format: "%.1f", $0) } ?? "gone")")
+            }
+        }
+        print("VX788N|\(label)|VERDICT panes=\(order.count) seed=\(seed) offAtWidth=\(offAtWidth) unplaced=\(unplaced) ok=\(ok) "
+              + "standing=\(standing) empty=\(emptySeen) heightSteps=\(steps) passes=\(passes)")
+        print("VX788N|\(label)|COUNTS " + counts.prefix(16).map { "\($0.ms):\($0.n)" }.joined(separator: " "))
+        if !content.isEmpty { print("VX788N|\(label)|CONTENT " + content.prefix(24).map { "\($0.ms):\(Int($0.h))" }.joined(separator: " ")) }
+        if !writes.isEmpty { print("VX788N|\(label)|WRITES " + writes.prefix(24).map { "\($0.ms):\($0.n)" }.joined(separator: " ")) }
+        for s in samples { print("VX788N|\(label)|PANE \(s)") }
+    }
+}
+
+@MainActor
+private final class NRouter { var current: NTrack? }
+
+@MainActor
+@Suite("ZZ VX-788 natural-cycle probe", .serialized, .leftWindowsLetGo,
+       .enabled(if: ProcessInfo.processInfo.environment["VX788N_PROBE"] == "1"))
+struct ZZVX788NaturalProbe {
+    enum Voice: String, CaseIterable, Sendable { case terminal, study
+        var theme: ThemeVoice { self == .terminal ? .terminal : .study }
+    }
+
+    static func panes(in view: NSView) -> [PaneTextView] {
+        var found: [PaneTextView] = []
+        if let pane = view as? PaneTextView { found.append(pane) }
+        for sub in view.subviews { found.append(contentsOf: panes(in: sub)) }
+        return found
+    }
+
+    private func mark(_ s: String) { FileHandle.standardError.write("VX788NMARK \(s)\n".data(using: .utf8)!) }
+
+    private func pumpSync(_ seconds: TimeInterval) { RunLoop.main.run(until: Date().addingTimeInterval(seconds)) }
+
+    /// The app's own cycle: a 4-ms nested run (display passes, Core Animation's commits, timers) and a yield
+    /// (main-queue hops: the publisher's heal, the deferred measured-height delivery, the board's tasks).
+    private func natural(_ seconds: Double) async {
+        let deadline = Date().addingTimeInterval(seconds)
+        while Date() < deadline {
+            pumpSync(0.004)
+            await Task.yield()
+        }
+    }
+
+    /// Setup only (never inside a sampled act): a driven turn.
+    private func driven(_ window: NSWindow, _ hosting: NSView, _ seconds: Double) async {
+        let deadline = Date().addingTimeInterval(seconds)
+        repeat {
+            hosting.layoutSubtreeIfNeeded(); window.layoutIfNeeded(); window.displayIfNeeded()
+            pumpSync(0.02); await Task.yield()
+        } while Date() < deadline
+    }
+
+    private func living(_ root: NSView) -> [ObjectIdentifier: PaneTextView] {
+        Dictionary(uniqueKeysWithValues: Self.panes(in: root).map { (ObjectIdentifier($0), $0) })
+    }
+
+    private func outermostScroll(_ root: NSView) -> NSScrollView? {
+        guard let pane = Self.panes(in: root).first else { return nil }
+        var outermost: NSScrollView?
+        var current: NSView? = pane.superview
+        while let node = current, node != root {
+            if let scroll = node as? NSScrollView { outermost = scroll }
+            current = node.superview
+        }
+        return outermost
+    }
+
+    private func window(_ w: CGFloat, _ h: CGFloat) -> (NSWindow, NSHostingView<AnyView>) {
+        let window = NSWindow(contentRect: NSRect(x: 60, y: 60, width: w, height: h),
+                              styleMask: [.titled], backing: .buffered, defer: false)
+        window.isReleasedWhenClosed = false
+        let hosting = NSHostingView(rootView: AnyView(EmptyView()))
+        hosting.frame = NSRect(x: 0, y: 0, width: w, height: h)
+        window.contentView = hosting
+        window.makeKeyAndOrderFront(nil)
+        return (window, hosting)
+    }
+
+    private func close(_ window: NSWindow) {
+        window.contentView = nil
+        window.orderOut(nil)
+        window.close()
+    }
+
+    /// One sampled case: the act, then `seconds` of the natural cycle.
+    private func sampled(_ label: String, router: NRouter, root: NSView, seconds: Double,
+                         contentOf: (@MainActor () -> CGFloat?)? = nil, writesOf: (@MainActor () -> Int)? = nil,
+                         act: () async -> Void) async {
+        let track = NTrack()
+        track.contentOf = contentOf
+        track.writesOf = writesOf
+        router.current = track
+        mark("\(label) begin")
+        await act()
+        await natural(seconds)
+        mark("\(label) end")
+        router.current = nil
+        track.report(label, living: living(root))
+    }
+
+    private func withVoice<T>(_ voice: Voice, _ body: () async throws -> T) async rethrows -> T {
+        let saved = EditorTypography.current
+        let adopted = EditorTypography.isAdopted
+        EditorTypography.current = EditorTypography.resolve(voice: voice.theme, inlineComments: false)
+        EditorTypography.isAdopted = false
+        defer { EditorTypography.current = saved; EditorTypography.isAdopted = adopted }
+        return try await body()
+    }
+
+    private func world<T>(seed: UInt64, _ body: @MainActor (AppSession, AppDatabase) async throws -> T) async throws -> T {
+        let db = try AppDatabase.inMemory()
+        let start = Date(timeIntervalSince1970: 1_782_864_000)
+        let tick = LockIsolated(0)
+        return try await withDependencies {
+            $0.database = db
+            $0.uuid = .incrementing
+            $0.date = DateGenerator {
+                let seconds = tick.withValue { value -> Int in defer { value += 1 }; return value }
+                return start.addingTimeInterval(Double(seconds))
+            }
+            $0.withRandomNumberGenerator = WithRandomNumberGenerator(SeededGenerator(seed: seed))
+        } operation: { @MainActor in
+            try await body(AppSession(database: db), db)
+        }
+    }
+
+    private func traced(_ router: NRouter) {
+        PaneCommitTrace.start { pass in router.current?.note(pass) }
+    }
+
+    private static let words = "the river carried her letters past the mill and into the town where nobody read them twice and the evening came down slowly over every roof"
+        .split(separator: " ").map(String.init)
+    private static func prose(_ n: Int, seed: Int) -> String {
+        (0..<n).map { words[($0 * 7 + seed) % words.count] }.joined(separator: " ") + "."
+    }
+
+    // MARK: - S1: a bare pane
+
+    @Test(arguments: Voice.allCases)
+    func s1BarePane(_ voice: Voice) async throws {
+        await HostLaunchSettle.wait()
+        print("VX788N|HOST active=\(NSApp.isActive) windows=\(NSApp.windows.count)")
+        let texts: [(String, String)] = [
+            ("wrap2", Self.prose(60, seed: 0) + "\n" + Self.prose(40, seed: 5)),
+            ("short", "Hello world."),
+            ("list30", (1...30).map { "- Line \($0) of prose." }.joined(separator: "\n")),
+            ("empty", ""),
+        ]
+        try await withVoice(voice) {
+            for (name, text) in texts {
+                for live in [false, true] {
+                    let label = "S1-\(voice.rawValue)-\(name)-\(live ? "live" : "read")"
+                    let (win, hosting) = window(460, 700)
+                    await driven(win, hosting, 0.1)
+                    print("VX788N|\(label)|WINDOW occlusionVisible=\(win.occlusionState.contains(.visible)) key=\(win.isKeyWindow)")
+                    let router = NRouter()
+                    traced(router)
+                    await sampled(label, router: router, root: hosting, seconds: 0.6) {
+                        hosting.rootView = AnyView(VStack {
+                            PaneSurfaceView(text: text, isLive: live).frame(width: 400)
+                            Spacer()
+                        })
+                    }
+                    PaneCommitTrace.stop()
+                    close(win)
+                }
+            }
+        }
+    }
+
+    // MARK: - S2/S3: the Takes board, stack and margin grid, fans open
+
+    enum Board: String, CaseIterable, Sendable { case stack, marginGrid }
+
+    @Test(arguments: [Board.stack, .marginGrid], Voice.allCases)
+    func s2TakesBoardMount(_ board: Board, _ voice: Voice) async throws {
+        await HostLaunchSettle.wait()
+        let std = UserDefaults.standard
+        let savedRows = std.object(forKey: "takesGridRows"), savedCols = std.object(forKey: "takesGridCols")
+        std.set(2, forKey: "takesGridRows"); std.set(1, forKey: "takesGridCols")
+        defer {
+            if let savedRows { std.set(savedRows, forKey: "takesGridRows") } else { std.removeObject(forKey: "takesGridRows") }
+            if let savedCols { std.set(savedCols, forKey: "takesGridCols") } else { std.removeObject(forKey: "takesGridCols") }
+        }
+        try await withVoice(voice) {
+            try await world(seed: 788) { session, db in
+                let ops = session.operations
+                let post = try ops.createPost(title: "vx788 board")
+                for i in 0..<40 {
+                    let minted = try ops.newBlock(in: post.id, text: Self.prose(20 + (i * 37) % 110, seed: i))
+                    if i % 3 == 1 {
+                        let take = try ops.branchVariant(minted.block.id, from: minted.variant.id)
+                        try ops.autosave(take.id, text: Self.prose(30 + (i * 11) % 80, seed: i + 7), charDelta: 9)
+                    }
+                }
+                try ops.setFanStyle(board == .stack ? .stack : .marginGrid)
+                let suite = "ZZVX788N.\(UUID().uuidString)"
+                let defaults = UserDefaults(suiteName: suite)!
+                defer { defaults.removePersistentDomain(forName: suite) }
+                let model = TakesViewModel(session: session, postID: post.id, defaults: defaults)
+                model.adopt(try await db.read { try Queries.takesProjection($0, post: post.id) })
+                model.expandAllFans()
+                defer { model.teardown() }
+                let (win, hosting) = window(1100, 700)
+                await driven(win, hosting, 0.1)
+                let router = NRouter()
+                traced(router)
+                defer { PaneCommitTrace.stop() }
+                let label = "S2-\(board.rawValue)-\(voice.rawValue)"
+                await sampled(label, router: router, root: hosting, seconds: 1.5,
+                              contentOf: { [weak hosting] in
+                                  hosting.flatMap { self.outermostScroll($0)?.documentView?.frame.height }
+                              },
+                              writesOf: { model.measuredHeightWrites }) {
+                    hosting.rootView = AnyView(TakesBoardView(session: session, postID: post.id, model: model))
+                }
+                close(win)
+            }
+        }
+    }
+
+    // MARK: - S4/S5: Compare — a mount, and VX-787's order toggle
+
+    @Test(arguments: Voice.allCases)
+    func s4CompareMountAndToggle(_ voice: Voice) async throws {
+        await HostLaunchSettle.wait()
+        try await withVoice(voice) {
+            for reordered in [false, true] {
+                try await world(seed: 787) { session, db in
+                    let ops = session.operations
+                    let anchor = try ops.createPost(title: "the draft")
+                    for i in 0..<8 { _ = try ops.newBlock(in: anchor.id, text: Self.prose(12 + (i * 29) % 70, seed: i), at: .end) }
+                    let twin = try ops.duplicateAsVersion(anchor.id)
+                    if reordered {
+                        let blocks = try await db.read { try Queries.renderPost($0, containerID: twin.post.id).map(\.blockID) }
+                        try ops.reorder(blocks[1], to: .end)
+                        try ops.reorder(blocks[4], to: .start)
+                    }
+                    let model = CompareViewModel(session: session, anchorPostID: anchor.id)
+                    model.setPeer(slotID: model.peerSlots[0].id, postID: twin.post.id)
+                    let peers = model.peerSlots.compactMap(\.postID)
+                    model.adopt(try await db.read { try CompareViewModel.read($0, anchor: anchor.id, peers: peers) })
+                    let (win, hosting) = window(1100, 760)
+                    await driven(win, hosting, 0.1)
+                    let router = NRouter()
+                    traced(router)
+                    defer { PaneCommitTrace.stop() }
+                    let tag = "\(voice.rawValue)-\(reordered ? "reordered" : "sameOrder")"
+                    await sampled("S4-mount-\(tag)", router: router, root: hosting, seconds: 1.0) {
+                        hosting.rootView = AnyView(
+                            CompareBoardView(session: session, postID: anchor.id, model: model)
+                                .environment(ThemeStore(session: session)))
+                    }
+                    for (step, on) in [("off", false), ("on", true)] {
+                        let before = Set(Self.panes(in: hosting).map { ObjectIdentifier($0) })
+                        await sampled("S5-toggle\(step)-\(tag)", router: router, root: hosting, seconds: 0.8) {
+                            model.followAnchorOrder = on
+                        }
+                        let after = Set(Self.panes(in: hosting).map { ObjectIdentifier($0) })
+                        print("VX788N|S5-toggle\(step)-\(tag)|REMADE panesBefore=\(before.count) panesAfter=\(after.count) "
+                              + "kept=\(before.intersection(after).count) new=\(after.subtracting(before).count)")
+                    }
+                    close(win)
+                }
+            }
+        }
+    }
+
+    // MARK: - S6: an empty block minted on a mounted board (a live pane — MINOR 7's second staging)
+
+    @Test(arguments: Voice.allCases)
+    func s6EmptyBlockMintedOnAMountedBoard(_ voice: Voice) async throws {
+        await HostLaunchSettle.wait()
+        try await withVoice(voice) {
+            try await world(seed: 796) { session, db in
+                let ops = session.operations
+                let post = try ops.createPost(title: "vx788 mint")
+                for i in 0..<6 { _ = try ops.newBlock(in: post.id, text: Self.prose(14 + i * 9, seed: i)) }
+                try ops.setFanStyle(.stack)
+                let suite = "ZZVX788N6.\(UUID().uuidString)"
+                let defaults = UserDefaults(suiteName: suite)!
+                defer { defaults.removePersistentDomain(forName: suite) }
+                let model = TakesViewModel(session: session, postID: post.id, defaults: defaults)
+                model.adopt(try await db.read { try Queries.takesProjection($0, post: post.id) })
+                defer { model.teardown() }
+                let (win, hosting) = window(1100, 700)
+                hosting.rootView = AnyView(TakesBoardView(session: session, postID: post.id, model: model))
+                await driven(win, hosting, 1.0)
+                let router = NRouter()
+                traced(router)
+                defer { PaneCommitTrace.stop() }
+                let before = Set(Self.panes(in: hosting).map { ObjectIdentifier($0) })
+                let label = "S6-\(voice.rawValue)-mint"
+                await sampled(label, router: router, root: hosting, seconds: 1.0) {
+                    await model.addBlockAtEnd()
+                }
+                let fresh = Self.panes(in: hosting).filter { !before.contains(ObjectIdentifier($0)) }
+                for pane in fresh {
+                    print("VX788N|\(label)|FRESH id=\(pane.identifier?.rawValue ?? "?") empty=\(pane.string.isEmpty) live=\(pane.isEditable) "
+                          + "frame=\(String(format: "%.1f", pane.frame.height)) measured=\(String(format: "%.1f", max(PaneMeasurement.height(of: pane), 24)))")
+                }
+                close(win)
+            }
+        }
+    }
+
+    // MARK: - S7: VX-794's landing shape (the walk's note, margin grid, Terminal, P23 → P33)
+
+    private enum WalkNote {
+        static let chosenWords = [
+            70, 25, 70, 25, 12, 45, 12, 95, 95, 25, 70, 70, 95, 45, 70, 95, 45, 25, 95, 12,
+            12, 70, 25, 95, 70, 70, 25, 95, 45, 25, 95, 45, 12, 12, 95, 70, 25, 95, 45, 45]
+        static let alternateWords: [Int: Int] = [
+            12: 63, 14: 63, 16: 63, 18: 23, 20: 43, 22: 43, 24: 63,
+            26: 43, 28: 23, 30: 43, 32: 63, 34: 23, 36: 63, 38: 23]
+        static let bank = [
+            "the", "village", "of", "remember", "and", "light", "the", "bridges", "a", "morning",
+            "river", "had", "in", "its", "patrol", "the", "weather", "kept", "salt", "up",
+            "hills", "she", "town", "of", "is", "the", "windows", "bell", "once", "a",
+            "dogs", "over", "you", "paragraph", "the", "through", "shape", "came", "long", "the"]
+        static func words(_ count: Int, label: String, seed: Int) -> String {
+            let run = (0..<count).map { bank[(seed * 7 + $0 * 3) % bank.count] }.joined(separator: " ")
+            return "\(label) — \(run.prefix(1).uppercased())\(run.dropFirst())."
+        }
+        static func chosen(_ i: Int) -> String {
+            words(chosenWords[i % chosenWords.count], label: String(format: "P%02d", i + 1), seed: i)
+        }
+        static func alternate(_ i: Int) -> String {
+            words(alternateWords[i] ?? 23, label: String(format: "P%02d alt", i + 1), seed: i + 17)
+        }
+    }
+
+    @Test func s7MarginGridLandingShape() async throws {
+        await HostLaunchSettle.wait()
+        let pin = TerminalMetricsPin()
+        defer { pin.restore() }
+        let db = try AppDatabase.inMemory()
+        let start = Date(timeIntervalSince1970: 1_782_864_000)
+        let tick = LockIsolated(0)
+        let suiteName = "ZZVX788N7-\(UUID().uuidString)"
+        let defaults = try #require(UserDefaults(suiteName: suiteName))
+        defaults.removePersistentDomain(forName: suiteName)
+        defer { defaults.removePersistentDomain(forName: suiteName) }
+        try await withDependencies {
+            $0.database = db
+            $0.uuid = .incrementing
+            $0.date = DateGenerator {
+                let seconds = tick.withValue { value -> Int in defer { value += 1 }; return value }
+                return start.addingTimeInterval(Double(seconds))
+            }
+            $0.withRandomNumberGenerator = WithRandomNumberGenerator(SeededGenerator(seed: 428))
+        } operation: { @MainActor in
+            let session = AppSession(database: db)
+            try session.operations.setThemeVoice(.terminal)
+            try session.operations.setFanStyle(.marginGrid)
+            let post = try session.operations.createPost(title: "expansion memory fixture")
+            var blocks: [(block: String, chosen: String, spare: String?)] = []
+            for i in 0..<40 {
+                let minted = try session.operations.newBlock(in: post.id, text: WalkNote.chosen(i))
+                var spare: String?
+                if i >= 12 && i % 2 == 0 {
+                    let take = try session.operations.branchVariant(minted.block.id, from: minted.variant.id)
+                    try session.operations.autosave(take.id, text: WalkNote.alternate(i), charDelta: 40)
+                    spare = take.id
+                }
+                blocks.append((minted.block.id, minted.variant.id, spare))
+            }
+            let router = session.commandRouter
+            router.forgetCurrentBlock(for: post.id)
+            let token = router.registerDetail(postID: post.id, mode: .write) { _ in }
+            defer { router.unregisterDetail(token); router.forgetCurrentBlock(for: post.id) }
+            let x = blocks[22], y = blocks[32]
+            let ySpare = try #require(y.spare)
+
+            // Showing 1 (setup, driven): land on P23, open every fan, leave.
+            router.noteFocusedBlock(x.block, variantID: x.chosen, postID: post.id, utf16Offset: 0)
+            let first = TakesViewModel(session: session, postID: post.id, defaults: defaults)
+            let (winA, hostA) = window(1100, 700)
+            hostA.rootView = AnyView(TakesBoardView(session: session, postID: post.id, model: first))
+            var deadline = Date().addingTimeInterval(5)
+            repeat { await driven(winA, hostA, 0.05) } while !first.loaded && Date() < deadline
+            deadline = Date().addingTimeInterval(6)
+            repeat { await driven(winA, hostA, 0.05) } while first.articleLanding != nil && Date() < deadline
+            first.expandAllFans()
+            await driven(winA, hostA, 1.0)
+            winA.contentView = nil
+            first.teardown()
+            close(winA)
+            await driven(winA, NSView(), 0.2)
+
+            // Showing 2 (sampled, NATURAL): return on P33.
+            router.noteFocusedBlock(y.block, variantID: y.chosen, postID: post.id, utf16Offset: 0)
+            let second = TakesViewModel(session: session, postID: post.id, defaults: defaults)
+            defer { second.teardown() }
+            let (winB, hostB) = window(1100, 700)
+            var herPane: PaneTextView?
+            var scroll: NSScrollView?
+            final class Rows { var lines: [String] = []; var lastKey = "" }
+            let rows = Rows()
+            let began = Date()
+            PaneCommitTrace.start { _ in
+                if scroll == nil || scroll?.window == nil { scroll = self.outermostScroll(hostB) }
+                guard let a = scroll else { return }
+                if herPane == nil || herPane?.window == nil {
+                    herPane = Self.panes(in: hostB).first { $0.identifier?.rawValue == "pane:article|\(y.chosen)" }
+                }
+                let visible = a.contentView.bounds
+                var her: String = "-"
+                if let pane = herPane {
+                    let rect = pane.convert(pane.bounds, to: a.contentView)
+                    if rect.maxY > visible.minY && rect.minY < visible.maxY { her = String(format: "%.1f", rect.minY - visible.minY) }
+                }
+                let card = max(second.marginCardHeight(variantID: y.chosen), second.marginCardHeight(variantID: ySpare))
+                let key = "her=\(her) card=\(String(format: "%.1f", card)) content=\(Int(a.documentView?.frame.height ?? 0)) "
+                    + "aims=\(second.articleLandingAims) hops=\(second.articleLandingCorrections) writes=\(second.measuredHeightWrites)"
+                guard key != rows.lastKey else { return }
+                rows.lastKey = key
+                rows.lines.append("t=\(Int(Date().timeIntervalSince(began) * 1000))ms " + key)
+            }
+            defer { PaneCommitTrace.stop() }
+            mark("S7-terminal-p23toP33 begin")
+            hostB.rootView = AnyView(TakesBoardView(session: session, postID: post.id, model: second))
+            var sawLanding = false
+            var endedAt: Date?
+            while Date().timeIntervalSince(began) < 6 {
+                await natural(0.05)
+                if second.articleLanding != nil { sawLanding = true }
+                if sawLanding, endedAt == nil, second.articleLanding == nil { endedAt = Date() }
+                if let endedAt, Date().timeIntervalSince(endedAt) > 0.6 { break }
+            }
+            mark("S7-terminal-p23toP33 end")
+            for line in rows.lines.prefix(80) { print("VX788N|S7-terminal-p23toP33|ROW \(line)") }
+            print("VX788N|S7-terminal-p23toP33|SUMMARY aims=\(second.articleLandingAims) hops=\(second.articleLandingCorrections) "
+                  + "writes=\(second.measuredHeightWrites) sawLanding=\(sawLanding)")
+            #if DEBUG
+            print("VX788N|S7-terminal-p23toP33|STORY \(second.board.article.landingStory.lines)")
+            #endif
+            close(winB)
+        }
+    }
+}

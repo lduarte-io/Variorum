@@ -214,7 +214,7 @@ extension MCPWriteTools {
 
     /// `move_span_to_take`'s span: the quoted words exactly, whole characters
     /// at both edges (`moveSpanToNewTake`'s own check, said in words), and a
-    /// remainder that is not blank as stored (P-1166-2 — `edit_take`'s test).
+    /// remainder that is not blank as stored (P-1166-2 — `StoredText.isBlank`).
     static func passageSpan(_ passage: String, in text: String) throws -> Range<Int> {
         switch UniqueReplacement.locate(passage, in: text) {
         case .notUnique(let occurrences):
@@ -225,7 +225,7 @@ extension MCPWriteTools {
                 throw ArgumentFailure(message: insideACharacterWords("passage", edge: "begins or ends"))
             }
             let remainder = (text as NSString).replacingCharacters(in: NSRange(span), with: "")
-            guard !remainder.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
+            guard !StoredText.isBlank(remainder) else {
                 throw ArgumentFailure(message: spanMoveBlankWords)
             }
             return span

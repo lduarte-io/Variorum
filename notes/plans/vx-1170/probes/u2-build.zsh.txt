@@ -1,0 +1,33 @@
+#!/bin/zsh
+# usage: u2-build.zsh <tag> <tree-dir> — build-for-testing the tree at <tree-dir> (its working tree as it stands)
+# into ~/dev/variorum-vx-1170/App/Variorum/DerivedData/vx1170-u2-<tag>, with the unit-2 probe
+# (probes/ZZVX1293ProbeTests.swift.txt) placed in that tree's ignored scratchpad, where it stays until the window
+# is read (the hold's source-order pins list the source folder at run time).
+tag=$1; B=$2
+T=$HOME/dev/variorum-vx-1170
+D=$T/App/Variorum/DerivedData/vx1170-u2-$tag
+P=$T/notes/plans/vx-1170/probes/ZZVX1293ProbeTests.swift.txt
+S=$B/App/Variorum/VariorumTests/scratchpad
+mkdir -p $D
+{
+  print "START $(date '+%F %T') tag=$tag tree=$B head=$(git -C $B rev-parse --short HEAD)"
+  uptime
+  mkdir -p $S; cp $P $S/ZZVX1293ProbeTests.swift
+  print "probe placed: sha256 $(shasum -a 256 $S/ZZVX1293ProbeTests.swift | cut -c1-16)"
+  print "check-ignore: $(git -C $B check-ignore App/Variorum/VariorumTests/scratchpad/ZZVX1293ProbeTests.swift)"
+  print "porcelain: [$(git -C $B status --porcelain | tr '\n' ';')]"
+  print "diff: [$(git -C $B diff --stat | tr '\n' ';')]"
+  print "other builds: $(pgrep -fl 'xcodebuild' | cut -c1-140 | tr '\n' ';')"
+} > $D/build.meta 2>&1
+cd $B/App/Variorum
+/usr/bin/xcodebuild build-for-testing -scheme Variorum -destination 'platform=macOS' -configuration Debug \
+  -derivedDataPath $D -disableAutomaticPackageResolution > $D/build.log 2>&1
+rc=$?
+{
+  print "xcodebuild exit: $rc"
+  print "probe strings in VariorumTests: $(LC_ALL=C grep -a -c 'VX1293P|' $D/Build/Products/Debug/Variorum.app/Contents/PlugIns/VariorumTests.xctest/Contents/MacOS/VariorumTests 2>/dev/null)"
+  print "porcelain after: [$(git -C $B status --porcelain | tr '\n' ';')]"
+  print "END $(date '+%F %T')"; uptime
+  du -sh $D | cut -f1
+} >> $D/build.meta 2>&1
+print $rc > $D/build.done
