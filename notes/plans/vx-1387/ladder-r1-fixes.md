@@ -18,7 +18,7 @@ Brief: `notes/plans/vx-1387/ladder.md`, THE FIX SESSION'S BRIEF. The findings: `
 | 6 | the rewritten handshake frame keeps the request's id | RED (`onlyObjectEntriesLeaveAndEverythingElseIsEqual`, and over the socket `theAnswerCarriesTheIDAsItWasSent`) | `MCPHandshake.replayed` | DONE |
 | 6b | the MCP product whole; the real client again, headless and fenced | — | — | DONE |
 | 7 | an empty answer leaves the board snapshot as it is | RED (`Q3`) | `sync` in `Tools/vx` | DONE |
-| 5 | the wording, and the final comment pass | — (wording) | PENDING | NOT STARTED |
+| 5 | the wording, and the final comment pass | — (wording) | in place | DONE |
 | — | the closing runs of step 5 | — | — | NOT STARTED |
 
 No revert is in flight.
@@ -168,6 +168,35 @@ The throwaway host was in `Tests/` only while it ran and was never staged. This 
 **The fix.** With no issue of the two teams it writes nothing, says "vx sync: Linear answered no open issue of the VX and VM teams — snapshot left as-is." and exits 0, as it already does with no key or no network. The usage text says so.
 
 **Mutant:** "an empty board is written": red. `notes/TICKETS.md` was not touched, here or by the pins (`S4`); the tool's `sync` was never run.
+
+### Findings 8 and 9 again — two edges found by this session's own read of its diff
+
+Each pinned first, red on the driver as findings 8 and 9 had left it:
+
+- **Told to stop while it waits for a host between two parts**, the driver named no process: the stop's reason is the signal, and finding 9's fix took it that a reason had named the host. `run-told-while-waiting`: "FAIL … the process is not named". Now only a stop whose own reason names the process is taken as having named it.
+- **A part `Tools/hosted-run` refused to start, then run by hand,** did not read as run by hand, so the claim's line still vouched for it (RUN had written down no start to compare). `run-claim-line`, one case more: "FAIL … no 'part 2 of 4, run by hand — GREEN (0)'". Now a part RUN saw end is its own only if the folder's run is the one it wrote down.
+
+Mutants: `host-named-twice`, `refused-then-by-hand-unseen`: red; `host-at-the-end-unlooked-for` is red on the first of these pins too.
+
+### Finding 5 — the wording, and the comment pass
+
+- `Tools/hosted-run`'s header: a merge gate's named leg is "a part of the whole Mac run, in front, as Tools/hosted-run-parts types it; or the tests the in-front road skips, run in a normal-host pass beside it". One line added and a bracket moved.
+- `Tools/assert-tests-ran --help`: the pointer to `Tools/hosted-run-parts` after the `--whole` example, in the ruled words, laid out as the examples around it are; and "A part of the whole Mac run, in front, takes --targeted --gate too." The `convention` pin's three sentences stand as they were.
+- `MCPSocketTransport.swift`'s header: the stream's first line is the opening's frame "as it came, or rewritten without the experimental capabilities the SDK cannot read (`MCPHandshake.replayed`)".
+- `MCPSetupClient.expectedName` in `MCPPaneCopy.swift`: both names were seen live, each in the installed client's own `initialize`.
+
+**The sweep of the files this run touched** found two more: the naming check's comment in `MCPSession.swift` said the frame is handed over with "the name as it came", which the trip through `Value` does not promise for a name shaped like a data URL (the SDK reads it so in any case, and a name that differs is refused there), so the bracket went; and `Tools/vx`'s first line carried a ruling's date. The driver's help was rewrapped. No ladder, round, finding or ruling id is in any of them.
+
+`Tools/comment-only --base HEAD~1 Sources App`, over the wording commit (`495825e5b`):
+
+> SAME        App/Variorum/Variorum/Features/MCP/MCPPaneCopy.swift (lines 2481 → 2479)
+> SAME        Sources/VariorumMCP/MCPSession.swift (lines 790 → 790)
+> SAME        Sources/VariorumMCP/MCPSocketTransport.swift (lines 467 → 469)
+> comment-only: YES — 3 changed Swift file(s), each identical with comments stripped
+
+And over the whole run, `Tools/comment-only --base origin/vx-1324-what-ran-green App/Variorum Sources/VariorumMCP/MCPSocketTransport.swift`: "comment-only: YES — 2 changed Swift file(s), each identical with comments stripped" (no app file of this run's own diff changes code).
+
+The suites that read these files as text: the provider-name scan with the handshake pins, "✔ Test run with 13 tests in 3 suites passed after 14.492 seconds."; the verdict tool's own pins (`TestRunGateTests`), "✔ Test run with 7 tests in 1 suite passed after 0.582 seconds."
 
 ## FOR THE ORCHESTRATOR
 

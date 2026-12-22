@@ -695,7 +695,8 @@ class Whole:
     def hold_to_the_run(self, k, part):
         """The part ran on the products enumerated: RUN's own checksums around it, or, run by hand, one taken now."""
         ran, sealed = self.state["parts"].get(str(k)), self.state["products"]["checksum"]
-        part.by_hand = ran is None or ran.get("start") not in (None, part.started)
+        # RUN writes down the start of every run it saw end. A run it was killed in the middle of is still its own.
+        part.by_hand = ran is None or ("exit" in ran and ran.get("start") != part.started)
         if self.state["products"]["path"] not in (field(part.meta, "products") or ""):
             part.why.append("it ran on another run file")
         elif part.by_hand or "after" not in ran:
@@ -987,7 +988,7 @@ class Run:
     def __init__(self, options, products, tree, checksum):
         self.options, self.products = options, products
         self.evidence, self.told = Path(options.evidence), None
-        self.last, self.left = "the enumeration", []   # the last thing that launched a host; the host seen to outlive it
+        self.last, self.named = "the enumeration", False   # what last launched a host; whether a stop's reason names the host
         self.state = {
             "pid": os.getpid(), "claim": options.claim, "release": options.release, "expect": options.expect_at_least,
             "parts_asked": options.parts, "tree": tree, "started": stamp(), "sources": str(options.sources),
@@ -1013,7 +1014,7 @@ class Run:
         except Exception as error:
             traceback.print_exc()
             self.stop(f"this script failed ({type(error).__name__}: {error})")
-        if not self.left:   # else the stop's own reason names it, after the same wait
+        if not self.named:
             left = self.host_gone(self.last)
             self.state["notes"] = [f"left running: {left}"] if left else []
         self.state["claim_said"] = self.let_go()
@@ -1090,9 +1091,9 @@ class Run:
         since = time.monotonic()
         while self.products.running() and time.monotonic() - since < HOST_GONE_SECONDS and not self.told.signal:
             time.sleep(POLL_SECONDS)
-        waited, self.left = int(time.monotonic() - since), self.products.running()
-        if self.left:
-            return f"a process still runs the built app {waited} s after {last} (pid {', '.join(self.left)}; not signalled)"
+        waited, left = int(time.monotonic() - since), self.products.running()
+        if left:
+            return f"a process still runs the built app {waited} s after {last} (pid {', '.join(left)}; not signalled)"
         return None
 
     def not_ready(self, last):
@@ -1104,6 +1105,7 @@ class Run:
         if self.told.signal:
             return f"{self.told.words} after {last}"
         if left:
+            self.named = True
             return left
         changed = self.products.not_the(self.state["products"]["checksum"])
         if changed:
