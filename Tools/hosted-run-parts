@@ -44,8 +44,10 @@ ACTIVE-HOST|CLOSE line (it ran in an app nobody brought forward), or it ran on o
 EVERY PART RUNS after a red or a crash. No further part is started when: RUN was told to stop (INT, TERM, HUP: it sends
 TERM to the Tools/hosted-run it started and waits for it); the stage is no longer held under the claim's name;
 Tools/WalkKit/guard.sh --author refuses; a process still runs the built app 30 seconds after the last host's run; the
-products are no longer the ones enumerated. The guard is asked once before each part, when the last host is gone and five
-seconds have passed, so that the run's own last events are not what it reads; its refusal is final.
+products are no longer the ones enumerated; the checkout is no longer at the commit enumerated. Nobody commits in this
+checkout while a run goes, a notes-only commit included: parts at two commits are no run of one tree. The guard is asked
+once before each part, when the last host is gone and five seconds have passed, so that the run's own last events are not
+what it reads; its refusal is final.
 
 A PART RUN AGAIN BY HAND: for want of a reading only (a hang, a claim that lapsed, a part never started). Set the part's
 folder aside under a new name (part-4 → part-4.aside-1), never delete it, run plan/part-4.command under a held claim,
@@ -696,7 +698,7 @@ class Whole:
         said = collections.OrderedDict([(self.state["tree"], ["the enumeration"])])
         for k, part in self.parts.items():
             said.setdefault(part.tree or "unread", []).append(f"part {k}")
-        commits = {tree.split(" — ")[0] for tree in said}
+        commits = {commit_of(tree) for tree in said}
         if len(commits) > 1:
             self.why.append("the parts are not of one tree")
         if len(said) == 1:
@@ -878,6 +880,10 @@ def tree_now():
     return f"{sha.stdout.strip()} — " + (f"{len(changed)} changed paths" if changed else "clean")
 
 
+def commit_of(tree):
+    return tree.split(" — ")[0]
+
+
 def ask_stage(name):
     """(held under this name, what the stage said). Its exit is 1 while it is held, so its words are read."""
     said = one_line(subprocess.run([str(STAGE), "status"], capture_output=True, text=True).stdout)
@@ -1030,6 +1036,9 @@ class Run:
         now = self.products.checksum()
         if now != self.state["products"]["checksum"]:
             return f"the products are not the ones enumerated: checksum {self.state['products']['checksum'][:12]} then, {now[:12]} now"
+        then, now = commit_of(self.state["tree"]), commit_of(tree_now())
+        if now != then:
+            return f"the checkout is not at the commit enumerated: {then} then, {now} now"
         held, said = ask_stage(self.options.claim)
         say(f"after {last}, Tools/stage status: {said}")
         if not held:

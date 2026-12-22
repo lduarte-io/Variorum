@@ -9,7 +9,7 @@ Brief: `notes/plans/vx-1387/ladder.md`, THE FIX SESSION'S BRIEF. The findings: `
 | # | Finding | Pin, red on the code as it stands | Fix | State |
 |---|---|---|---|---|
 | 1 | the summary hides a red or a crash in a part that is itself INCOMPLETE | RED (`check-incomplete-names-its-red`) | `Whole.outcome` | DONE |
-| 2 | a commit in the checkout during the run | PENDING | PENDING | NOT STARTED |
+| 2 | a commit in the checkout during the run | RED (`run-tree-moves`) | `Run.not_ready` | DONE |
 | 3 | the products watch over a file that cannot be read | PENDING | PENDING | NOT STARTED |
 | 4 | CHECK points at a `missing.txt` that is not there | PENDING | PENDING | NOT STARTED |
 | 8 | the claim's line vouches for a part run by hand | PENDING | PENDING | NOT STARTED |
@@ -38,6 +38,18 @@ No revert is in flight.
 **The fix.** For an INCOMPLETE part, what counts against it (`Reading.counts_against`, the same reading a folder set aside is judged by) joins the reasons: "— besides: part 3 read HOST CRASH". A part whose bundle cannot be read is said where the failures are counted: "failed: none; not read by name in part 2", and "failed 0 (not read by name in part 2)" in the summary.
 
 **Mutants:** `incomplete-hides-its-red`, `failures-unread-unsaid`: both red.
+
+### Finding 2 — a commit in the checkout under the run
+
+**The mechanism.** `trees()` holds every part's commit against the enumeration's and voids a run of two commits, but only at the end; `not_ready` asked about the products, the stage and the guard before each part and never about the commit, so the parts after it ran for nothing.
+
+**The pin on the code as it stood** (`run-tree-moves`: an empty commit lands while part 1 runs):
+
+> FAIL run-tree-moves — … exit and parts: (5, [1, 2, 3, 4]), not (5, [1])
+
+**The fix.** `not_ready` reads the commit before each part and starts none when it moved: "part 2 of 4 — NOT STARTED — the checkout is not at the commit enumerated: 3a96dc307 then, 5b1c0de42 now". The part the commit came under keeps its own reading, since its folder says the commit it started at; so a commit under the LAST part costs nothing, and after any other the parts left can be run by hand once the checkout is back at the commit enumerated. Uncommitted changes are not asked about, as before: the products' own checksum watches what runs. `--help` says that nobody commits in that checkout while a run goes.
+
+**Mutant:** `commits-unwatched`: red.
 
 ## FOR THE ORCHESTRATOR
 

@@ -1220,6 +1220,7 @@ MUTANTS = [
     ("guard-asked-at-once", [("time.monotonic() + QUIET_SECONDS", "time.monotonic()")], "run-guard-waits"),
     ("app-left-ignored", [("        if left:\n            return left\n", "")], "run-app-left"),
     ("products-unwatched", [('if now != self.state["products"]["checksum"]:', "if False:")], "run-products-change"),
+    ("commits-unwatched", [("        if now != then:\n", "        if False:\n")], "run-tree-moves"),
     ("stop-ignored", [("self.signal = self.signal or number", "pass")], "run-told-to-stop"),
     ("always-releases", [("if not self.options.release:", "if False:")], "run-release"),
     ("never-releases", [("if not self.options.release:", "if True:")], "run-release"),
