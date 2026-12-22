@@ -15,7 +15,7 @@ Brief: `notes/plans/fixes/vx-1387-closing-wave-2.md`, UNIT 1 BRIEF. Branch `vx-1
 | 3b — the fix and the pure rule's pins | DONE — 10 of 10 green |
 | 3c — red by behavioural revert, the two mutants | DONE — each red, each restored, `git diff` empty |
 | 3d — `VariorumMCPTests` whole | DONE — 954 of 954 passed, 0 skipped |
-| 3e — the real client against a harness host, headless | IN PROGRESS — PENDING |
+| 3e — the real client against a harness host, headless | IN PROGRESS — it finishes on the fix; its run on R1 (the call put back) is in flight, the committed tree is the restore |
 | 3f — the package files unmoved | DONE — the stat is empty |
 | 4 — the use leg's window plan | NOT STARTED |
 
