@@ -17,6 +17,22 @@ Brief: `notes/plans/fixes/vx-1387-closing-wave-2.md`, UNIT 3 BRIEF; the design i
 
 No revert is in flight.
 
+## SECOND SESSION — the build
+
+**A fresh session, said plainly.** The first session wrote pieces 1a and 1b below, returned the proposal and closed at its context line; its throwaway scripts are gone. This one builds from its record, from A-1387-7 (which answers the six questions and governs where it differs from the proposal) and from the tools themselves. A number of the first session's that the pins or the dry plan rest on is measured again here before it is used.
+
+**LIVE STATUS, second session** (it replaces rows 2 to 5 of the table above)
+
+| Piece | State |
+|---|---|
+| 2.1 — `Tools/hosted-run-parts`: `plan`, `check`, `run` | IN PROGRESS |
+| 2.2 — `Tools/hosted-run-parts-pins.py`: the pins and the mutants | NOT STARTED |
+| 2.3 — the dry PLAN over December's enumeration, by the tool | NOT STARTED |
+| 2.4 — the neighbouring tools' pins, unchanged and quoted | NOT STARTED |
+| 2.5 — the WINDOW PLAN and the closeout lines | NOT STARTED |
+
+No revert is in flight.
+
 ## Piece 1a — the facts
 
 Each is marked **MEASURED** (read from a named bundle, log or run of a throwaway script), **TRACED** (from the code) or **READING** (not yet shown). The bundles were read in place with `xcrun xcresulttool get test-results tests|summary`; no file inside the ones checked afterwards has a new date.
