@@ -1,0 +1,50 @@
+# VX-1387, unit 2 — the board snapshot keeps only the two Variorum boards (VX-1386)
+
+Brief: `notes/plans/fixes/vx-1387-closing-wave-2.md`, UNIT 2 BRIEF. Branch `vx-1387-closing-wave-2`.
+
+**Not done here, said first:** the titles already in earlier commits stay (a history rewrite is the author's alone), and `notes/TICKETS.md` still holds its last snapshot: it is rewritten only by the first `Tools/vx sync` on main after the merge.
+
+## LIVE STATUS
+
+| Piece | State |
+|---|---|
+| 1 — the pin, red on the tool as it stands | DONE — 11 of 14 red, the three guards green |
+| 2 — the fix in `Tools/vx` | NOT STARTED — the design is below |
+| 3 — red by behavioural revert, then the mutants | NOT STARTED |
+| 4 — the one live check, into a file outside the repo | NOT STARTED |
+
+No revert is in flight.
+
+## The mechanism, traced
+
+`fetch_open_issues` sends `QUERY`, whose filter is `state: { type: { nin: ["completed", "canceled"] } }` and nothing else, so Linear answers with every open issue the key can read, whatever its team. The nodes it asks for carry no team at all, so `render` could not tell one team's issue from another's: it writes a row for each, groups it under its project's name (or "No project"), and again under "Needs Lillian" when that is its state. Three roads for a title, one for a project's name.
+
+## The design
+
+- One constant names the two team keys, `VX` and `VM`. The query's filter is written from it, and the query asks for each issue's team key.
+- `render` keeps an issue only when its team's key is one of the two; an issue that names no team is left out. The team decides, never the identifier's prefix or a title.
+- `vx sync --out <file>` writes the same text to the file named instead of the snapshot. Arguments the tool cannot read write nothing and ask nothing (before this, `vx sync <anything>` was a plain sync, so a mistyped option would have rewritten the snapshot).
+
+## Piece 1 — the pin, before the fix
+
+`Tools/vx-pins.py` (`python3 -I Tools/vx-pins.py`), headless: made-up issues, a stand-in for Linear that takes no notice of the filter and answers a node's team only when the query asks for it, a made-up key, the snapshot path pointed at a temporary folder, the Keychain and the network closed. On the tool as it stands at `014f1678f` (unchanged on this branch):
+
+```
+PASS R1 — the two teams' rows render byte for byte as they did before the tool knew about teams
+FAIL R2 — a third team's issue brings neither its row nor its project's heading — …
+FAIL R3 — a third team's issue inside a project of ours brings no row — …
+FAIL R4 — a third team's issue with no project, or waiting on her, brings no row and no heading — …
+FAIL R5 — a third team's parent brings no row, and its child of ours still has one — …
+FAIL R6 — the team decides: a third team's issue that reads VX- everywhere is left out — …
+FAIL R7 — an issue that names no team is left out — …
+FAIL R8 — our board among a third team's issues is our board alone, the count line included — …
+FAIL Q1 — every page's request asks Linear for the VX and VM teams and no other — the filter names these teams: none
+FAIL Q2 — an answer wider than the request still writes our board alone, and says nothing of theirs — it said: vx sync: wrote notes/TICKETS.md (13 open tickets).
+PASS S1 — a plain sync writes the snapshot and says so in the same words
+FAIL S2 — sync --out writes to the path named and leaves the snapshot alone — the snapshot itself was written
+FAIL S3 — a sync whose arguments it cannot read writes nothing and asks nothing — `sync --out` wrote the snapshot
+PASS S4 — the repo's own notes/TICKETS.md is untouched
+vx-pins: 14 expectations, 3 hold, 11 fail (R2 R3 R4 R5 R6 R7 R8 Q1 Q2 S2 S3)
+```
+
+(`…` stands for the made-up rows the pin prints; "the snapshot" in S2 and S3 is the temporary folder's stand-in.) R1 green on the old tool is what makes its text the old renderer's own bytes: the fix has to keep it green.
