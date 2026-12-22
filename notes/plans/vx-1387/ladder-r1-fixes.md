@@ -2,7 +2,9 @@
 
 Brief: `notes/plans/vx-1387/ladder.md`, THE FIX SESSION'S BRIEF. The findings: `notes/plans/vx-1387/ladder-r1-findings.md`. Branch `vx-1387-closing-wave-2`.
 
-**Not done here, said first:** nothing hosted is run by this session (no enumeration, no test host, no app). What the driver does over a real run stays the shared run's to show.
+**ALL NINE FINDINGS AND A-1387-8 ARE FIXED.** None was hollow: finding 9's pin was red too.
+
+**Not done here, said first:** nothing hosted was run by this session (no enumeration, no test host, no app). What the driver does over a real run stays the shared run's to show, and VX-1385's use leg on the Debug door is still owed on the final product (A-1387-9).
 
 ## LIVE STATUS
 
@@ -19,7 +21,7 @@ Brief: `notes/plans/vx-1387/ladder.md`, THE FIX SESSION'S BRIEF. The findings: `
 | 6b | the MCP product whole; the real client again, headless and fenced | — | — | DONE |
 | 7 | an empty answer leaves the board snapshot as it is | RED (`Q3`) | `sync` in `Tools/vx` | DONE |
 | 5 | the wording, and the final comment pass | — (wording) | in place | DONE |
-| — | the closing runs of step 5 | — | — | NOT STARTED |
+| — | the closing runs of step 5 | — | — | DONE — on `dba0d6f83` |
 
 No revert is in flight.
 
@@ -198,6 +200,40 @@ And over the whole run, `Tools/comment-only --base origin/vx-1324-what-ran-green
 
 The suites that read these files as text: the provider-name scan with the handshake pins, "✔ Test run with 13 tests in 3 suites passed after 14.492 seconds."; the verdict tool's own pins (`TestRunGateTests`), "✔ Test run with 7 tests in 1 suite passed after 0.582 seconds."
 
+## THE CLOSING RUNS (step 5), on the final code
+
+Each line as it printed (the folder names left out of two of them), on `dba0d6f83` with a clean tree:
+
+| Run | Its own line |
+|---|---|
+| `python3 -I Tools/hosted-run-parts-pins.py` | hosted-run-parts-pins: 70 pins, 70 hold, 0 fail (the same under the system's Python 3.9) |
+| … `--mutants` | hosted-run-parts-pins: 89 mutants, 89 red, 0 not |
+| `python3 -I Tools/vx-pins.py` | vx-pins: 15 expectations, 15 hold, 0 fail |
+| … `--mutants` | vx-pins: 10 mutants, 10 red, 0 not |
+| `zsh Tools/hosted-run-pins.zsh` | hosted-run pins: 0 failing of 38 |
+| … `--mutants` | hosted-run mutants: 21 of 21 went red |
+| `zsh Tools/comment-only-pins.zsh` | comment-only pins: 0 failing of 23 |
+| … `--mutants` | comment-only mutants: 15 of 15 went red |
+| the handshake pins | ✔ Test run with 11 tests in 2 suites passed after 0.471 seconds. |
+| the MCP product whole, again on the final tree | ✔ Test run with 955 tests in 166 suites passed after 28.285 seconds. (955 executed, 0 skipped) |
+
+The two neighbouring pin files read as they did before (38 and 21 of 21; 23 and 15 of 15). `git diff --stat` over `Package.swift`, the `Package.resolved` files and the project file prints nothing, since this session began and over the whole run. `Tools/active-host` and `Tools/stage` are byte for byte PR #83's; `Tools/hosted-run` and `Tools/assert-tests-ran` differ from it by the wording above alone (3 and 6 lines). `notes/TICKETS.md` was not touched.
+
 ## FOR THE ORCHESTRATOR
 
-*(nothing yet)*
+**To carry to the shared run and the closeout (nothing here asks for a ruling):**
+
+1. **The driver changed after the rehearsal started.** A rehearsal on the provisional tree exercises the driver as it was before these fixes; the final shared tree needs this branch's tip.
+2. **The window plan (unit 3's record, 2.5) is behind the tool in two places.** Step 2 wants the sentence `--help` now has: nobody commits in the shared tree while the run goes. Step 7 may now send a part back for one more reason: its app lost the front.
+3. **The skills' closeout line drafted by unit 3** says a part is run again "only for want of a reading, never to turn a red into a pass". With A-1387-8 it should read: "only for want of a reading or because its app lost the front, never to turn any other red into a pass".
+4. **A comment I may not touch:** `App/Variorum/VariorumTests/MCPSetupTabKeyTests.swift`, at `declared`, still says Codex's name comes from an external lookup and that "Codex is not installed on the Pro". Both are now false. It is a hosted test-target file, so it was left alone.
+
+**Read as I built them, in case you read a disposition differently:**
+
+5. Finding 4: "names that file only when it is there" is built as "only when it is there and holds this very list", because the reviewer's evidence includes an older file left by RUN.
+6. Finding 3: products unreadable just after a part and readable again before the next make that part INCOMPLETE and do not stop the run, as products that change and change back already did.
+7. Finding 9: the release is said to have been made over the process; it is not withheld.
+
+**Not shown, so not claimed:** no kept run on this Mac ever failed its in-front close, so A-1387-8 has met a lost front only in the pins; and no real host has been seen to outlive its enumeration.
+
+**Traced, not run, and not of this run's making:** the SDK's own trip through `Value` covers a client's declared name too, so a client whose name is shaped like a data URL would be refused at naming with the one key sentence, with or without an experimental entry. No known client is named so.
