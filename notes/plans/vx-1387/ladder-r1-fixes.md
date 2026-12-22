@@ -12,7 +12,7 @@ Brief: `notes/plans/vx-1387/ladder.md`, THE FIX SESSION'S BRIEF. The findings: `
 | 2 | a commit in the checkout during the run | RED (`run-tree-moves`) | `Run.not_ready` | DONE |
 | 3 | the products watch over a file that cannot be read | RED (`run-products-unread`) | `same_products`, `Products.not_the`, `do_run` | DONE |
 | 4 | CHECK points at a `missing.txt` that is not there | RED (`check-long-list`) | `Whole.listed` | DONE |
-| 8 | the claim's line vouches for a part run by hand | PENDING | PENDING | NOT STARTED |
+| 8 | the claim's line vouches for a part run by hand | RED (`run-claim-line`) | `Run.let_go`, `Whole.unasked` | DONE |
 | 9 | a host left over by an enumeration that timed out (pin first; green means record only) | PENDING | PENDING | NOT STARTED |
 | A-1387-8 | a part set aside only for losing the front does not count once run again | PENDING | PENDING | NOT STARTED |
 | 6 | the rewritten handshake frame keeps the request's id | PENDING | PENDING | NOT STARTED |
@@ -78,6 +78,20 @@ The class's doc now says what the checksum covers (the run file, the test execut
 **The fix.** CHECK cuts a list and names missing.txt only when that file holds that very list, whole; otherwise it prints every name. "There" is read as "there and holding this list" because the reviewer's evidence has both cases: no file at all, and an older list RUN left before the parts were run by hand (the pin's second staging). RUN still cuts and then writes the file, so CHECK of a folder nobody changed prints the result file's own bytes (`run-long-list` now asks that too).
 
 **Mutants:** `missing-file-taken-for-granted`, `any-missing-file-will-do` (an older list is taken for this one), `kept-list-unread`: all red.
+
+### Finding 8 — the claim's line
+
+**The mechanism.** `let_go` wrote "held as 'X' at every part" whenever the claim stood at the end, whatever had been started, and CHECK prints RUN's line as RUN left it. A part's written command carries no `--claim`, so nothing asks the stage for a part run by hand.
+
+**The pin on the code as it stood** (`run-claim-line`: the guard stops RUN before part 3, parts 3 and 4 are run by hand; a part set aside and run again; a run with no part started):
+
+> FAIL run-claim-line — … RUN's line: "the claim: held as 'hrp-pins-68338' at every part; not released (no --release)", not "the claim: held as 'hrp-pins-68338' before the enumeration, before parts 1, 2 and at the end; not released (no --release)"
+
+So the line overstated even before anything was run by hand: two of its four parts had never started.
+
+**The fix.** RUN's line says the launches it asked the stage before, and the end: "held as 'X' before the enumeration, before parts 1, 2 and at the end"; a lapse keeps the first half and then says "no longer held as 'X' at the end (…)". CHECK adds "; parts 3, 4 were run by hand, and this script did not ask the stage for them". Two earlier pins' wording moved with it (`run-green`, `run-claim-lapses`).
+
+**Mutants:** `parts-asked-unsaid`, `by-hand-vouched-for`: red; `lapse-unsaid` was re-pointed at the new line and is red as before.
 
 ## FOR THE ORCHESTRATOR
 

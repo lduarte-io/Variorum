@@ -126,6 +126,10 @@ def count(number, thing, things=None):
     return f"{number} {thing if number == 1 else things or thing + 's'}"
 
 
+def parts_named(numbers):
+    return f"part{'' if len(numbers) == 1 else 's'} {', '.join(map(str, numbers))}"
+
+
 def stamp(when=None):
     return time.strftime("%Y-%m-%d %H:%M:%S", time.localtime(when))
 
@@ -775,6 +779,14 @@ class Whole:
             return f"{title}: {', '.join(names[:NAMES_SHOWN])} … and {len(names) - NAMES_SHOWN} more (the run wrote them all to missing.txt)"
         return f"{title}: {', '.join(names) or 'none'}"
 
+    def unasked(self):
+        """The claim's line is RUN's own, of the parts it started. A part run by hand was started by someone else."""
+        hand = [k for k, part in self.parts.items() if part.by_hand]
+        if not hand:
+            return ""
+        were, them = ("was", "it") if len(hand) == 1 else ("were", "them")
+        return f"; {parts_named(hand)} {were} run by hand, and this script did not ask the stage for {them}"
+
     def margin(self):
         thin = [f"part {k} ({part.in_use:.1f} of {part.ceiling} MiB in use"
                 + (f", {part.held:.1f} of them held by the compressor" if part.held else "") + "; take more parts next time)"
@@ -848,7 +860,7 @@ class Whole:
             f"skipped {self.skipped}, expected failures {self.expected_failures}, failed {len(self.failed)}"
             + (f" ({unread})" if unread else "") +
             f", known issues {self.known}; thin margin: {thin}{table_unread}; VERDICT: {verdict}",
-            f"the claim: {state.get('claim_said', 'unread')}",
+            f"the claim: {state.get('claim_said', 'unread')}{self.unasked()}",
             f"hosted-run-parts exit: {ended or code}"]
         return Outcome("\n".join(text) + "\n", ended or code, self.cut_lists)
 
@@ -1110,10 +1122,13 @@ class Run:
         say(f"part {k} of {plan.parts} ended: Tools/hosted-run exit {child.returncode}")
 
     def let_go(self):
-        """Releases the claim if asked to, and says whether it still stood when the last part had ended."""
+        """Releases the claim if asked to, and says when it stood: RUN asked before each launch, and asks once more now."""
         name = self.options.claim
         stands, said = ask_stage(name)
-        held = f"held as '{name}' at every part" if stands else f"no longer held as '{name}' at the end (Tools/stage status: {said})"
+        when = ["before the enumeration"] + ([f"before {parts_named(list(self.state['parts']))}"] if self.state["parts"] else [])
+        when += ["at the end"] if stands else []
+        held = f"held as '{name}' " + ", ".join(when[:-1]) + (" and " if when[:-1] else "") + when[-1]
+        held += "" if stands else f"; no longer held as '{name}' at the end (Tools/stage status: {said})"
         if not self.options.release:
             return held + "; not released (no --release)"
         ran = subprocess.run([str(STAGE), "release", "--who", name], capture_output=True, text=True)
