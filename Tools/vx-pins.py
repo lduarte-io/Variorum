@@ -239,6 +239,21 @@ def wider_answer(tool):
     return same(under.snapshot.read_text(), OURS_RENDERED) or leaks(said)
 
 
+def nothing_of_ours(tool):
+    for answered in ([], THEIRS):
+        for elsewhere in (False, True):
+            under = tool(answered)
+            path = under.root / "elsewhere.md"
+            code, said = under.run("sync", *(["--out", path] if elsewhere else []))
+            if under.snapshot.read_text() != "the snapshot as it was\n":
+                return "%d issues answered, none of ours, and it wrote the snapshot, saying: %s" % (len(answered), said.strip())
+            if code != 0 or path.exists() or "no open issue of the VX and VM teams" not in said or "snapshot left as-is" not in said:
+                return "exit %r, a file written: %s, saying: %s" % (code, path.exists(), said.strip())
+            if leaks(said):
+                return leaks(said)
+    return None
+
+
 def plain_sync(tool):
     under = tool(OURS)
     code, said = under.run("sync")
@@ -280,6 +295,7 @@ EXPECTATIONS = [
     ("R8", "our board among a third team's issues is our board alone, the count line included", mixed_same_bytes),
     ("Q1", "every page's request asks Linear for the VX and VM teams and no other", query_names_two_teams),
     ("Q2", "an answer wider than the request still writes our board alone, and says nothing of theirs", wider_answer),
+    ("Q3", "an answer with no issue of ours leaves the snapshot as it was, writes no other file, and says so", nothing_of_ours),
     ("S1", "a plain sync writes the snapshot and says so in the same words", plain_sync),
     ("S2", "sync --out writes to the path named and leaves the snapshot alone", out_goes_elsewhere),
     ("S3", "a sync whose arguments it cannot read writes nothing and asks nothing", unread_argument_writes_nothing),
