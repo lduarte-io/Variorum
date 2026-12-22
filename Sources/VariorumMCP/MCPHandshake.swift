@@ -256,9 +256,12 @@ enum MCPHandshake {
     /// and an entry or a field of any other shape (malformed by MCP) is refused
     /// there. With nothing to leave out the SAME BYTES come back. A rewritten
     /// frame goes through the SDK's own `Value`, the round trip the SDK gives
-    /// every request's parameters before it reads them. Only the replay is
-    /// rewritten: what the door decides or answers from an opening reads the
-    /// frame as it came. The trace: `notes/plans/vx-1387/unit-1-codex-handshake.md`.
+    /// every request's parameters before it reads them. The id takes no such
+    /// trip there and the answer must carry the one the client sent, so a text
+    /// id is put back as it came (`Value` reads a text shaped like a data URL as
+    /// data and writes it in base64). Only the replay is rewritten: what the
+    /// door decides or answers from an opening reads the frame as it came. The
+    /// trace: `notes/plans/vx-1387/unit-1-codex-handshake.md`.
     static func replayed(_ frame: Data) -> Data {
         guard case .object(var request)? = try? JSONDecoder().decode(Value.self, from: frame),
               request["method"] == .string(Initialize.name),
@@ -274,8 +277,12 @@ enum MCPHandshake {
         capabilities["experimental"] = .object(kept)
         params["capabilities"] = .object(capabilities)
         request["params"] = .object(params)
+        if let sent = try? JSONDecoder().decode(TextID.self, from: frame) { request["id"] = .string(sent.id) }
         return (try? JSONEncoder().encode(Value.object(request))) ?? frame
     }
+
+    /// A request's id where it is a text.
+    private struct TextID: Decodable { let id: String }
 
     /// The refusal on the wire: the shim's shape, answering the first frame
     /// by its id (VX-198: in the sentence `reason` speaks).
