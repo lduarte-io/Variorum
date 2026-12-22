@@ -1,0 +1,15 @@
+# Wait vocabulary per file (a READING: counts by pattern, comments not stripped).
+import json, re, sys, os
+d = json.load(open(sys.argv[1])); base = sys.argv[2]; n = int(sys.argv[3])
+pats = {"false}": r"\{\s*false\s*\}", "maxTurns": r"maxTurns:", "turns(": r"\bturns\(\s*\d", "pump()": r"\bpump\(\)",
+        "settleT": r"settle\(\s*(?:timeout:\s*|minimum:\s*|seconds:\s*)?\d", "wait(s:": r"wait\(seconds:",
+        "Tsleep": r"Task\.sleep", "Thsleep": r"Thread\.sleep|usleep\(", "HEW": r"HostedEventWait\.(?:until|poll)",
+        "until:": r"until:\s*\{"}
+seen = set()
+for i, r in enumerate(d["suites"][:n], 1):
+    f = r["file"]
+    if f in seen: continue
+    seen.add(f)
+    src = open(os.path.join(base, f), encoding="utf-8", errors="replace").read()
+    c = {k: len(re.findall(p, src)) for k, p in pats.items()}
+    print(i, f, " ".join(f"{k}={v}" for k, v in c.items() if v))

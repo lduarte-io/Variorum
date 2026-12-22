@@ -163,6 +163,7 @@ final class FirstRoundWorld {
         self.keys = keys
         self.words = words
         let url = road.slot.places.slot
+        KeptDefaults.expectKept(suite: PassphraseReminderLedger.testSuiteName)
         bootstrap = AppBootstrap(
             testStoreURL: url,
             protectionRoad: ProtectionRoadTestHarness(system: road.system(), session: Account.signedIn, open: { key in
@@ -214,6 +215,7 @@ final class FirstRoundWorld {
             accessToken: "access", refreshToken: "refresh", expiresAt: Date().addingTimeInterval(3600),
             userID: servicesSignIn, email: Account.email))
         let server = server
+        KeptIdleSweepMarks.expectKept()
         let services = AppServices(
             session: session, storeVariant: .real, backupEnabled: false, auth: auth,
             makeSyncTransport: { _ in server },
@@ -326,7 +328,7 @@ final class FirstRoundWorld {
     }
 }
 
-@Suite("VX-510 unit A — the first round after the act (planted road, real services, a fake server)", .serialized)
+@Suite("VX-510 unit A — the first round after the act (planted road, real services, a fake server)", .serialized, .keptDefaults(suite: PassphraseReminderLedger.testSuiteName), .keptIdleSweepMarks)
 @MainActor
 struct FirstRoundAfterTheActTests {
     private static let keysLocked = String(describing: SyncError.encryptionKeysUnavailable)

@@ -14,11 +14,12 @@ import Testing
 @testable import Variorum
 import VariorumCore
 
-@Suite("VX-309 U1c — VX-454: an account act's landing re-reads the set row, through AppBootstrap (planted)", .serialized)
+@Suite("VX-309 U1c — VX-454: an account act's landing re-reads the set row, through AppBootstrap (planted)", .serialized, .keptDefaults(suite: PassphraseReminderLedger.testSuiteName))
 @MainActor
 struct SetPassphraseRowRereadRouteTests {
     /// A new-road bootstrap over the planted road (the keyed opener over its temp slot), signed in as `session`.
     private func bootstrap(_ road: PlantedRoad, session: SessionFact) -> AppBootstrap {
+        KeptDefaults.expectKept(suite: PassphraseReminderLedger.testSuiteName)
         let url = road.slot.places.slot
         return AppBootstrap(
             testStoreURL: url,

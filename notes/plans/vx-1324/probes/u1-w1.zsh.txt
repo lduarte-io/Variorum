@@ -1,0 +1,125 @@
+#!/bin/zsh
+# VX-1324 unit 1, session 1a — WINDOW 1's driver (kept as text; run from a copy in the session's
+# scratch, from the THIRD PIN's App/Variorum (`~/dev/variorum-vx-1324-pin3`, detached at the merged
+# tree), inside a HELD claim only, started in its own session with perl POSIX::setsid and polled for
+# W1.alldone in calls under two minutes).
+#
+#   usage: u1-w1.zsh --device <simulator-udid>   a SHARED window: the device handed over in the GO,
+#                                                 booted and settled by the sessions before this one
+#          u1-w1.zsh --create                    a window of its own: a fresh iPhone 17 Pro, iOS 26.2,
+#                                                 created, booted, `intelligencetasksd` disabled, the
+#                                                 harness's accessibility default written, five minutes
+#                                                 settled (its id goes to W1.device, never a tracked file)
+#
+# The legs, in order: B1 (the BEFORE set, the eight suites), PROBE (the settle-probe set, nineteen
+# suites, the probe's knob), D (unit 3's driver on a targeted leg, the BEFORE set, without --claim).
+# Per xcodebuild leg it writes <leg>.log, <leg>.xcresult, <leg>.meta (tree, products, uptime at both
+# ends, instances by path at both ends, other builds, new crash reports since the leg began, Problem
+# Reporter, the run's own line, suites started, restarts) and <leg>.assert; leg D writes its own
+# evidence folder (Tools/hosted-run's) and D.out.
+# Each B1/PROBE xcodebuild is this script's own child (started with `&` only so the hang below can be
+# seen; the script waits on it before the next leg). It stops nothing but that PID, and that only when
+# the run's verdict line is in the log and xcodebuild has not exited 60 s later (VX-1313): sampled
+# first, then stopped. It never claims or releases the stage, never shuts down or deletes the device
+# (the session does that after reading the legs, so a leg that executed nothing can be retried on a
+# fresh boot), posts no pointer or key event and captures no display.
+set -u
+MODE=$1
+W=DerivedData/vx1324-u1-w1
+mkdir -p $W
+one_xctestrun() {   # the one run description in a set's Products folder, or a refusal
+  local found=(DerivedData/$1/Build/Products/*.xctestrun(N))
+  if (( ${#found} != 1 )); then print -r -- "REFUSED: $1 holds ${#found} run descriptions" >&2; exit 70; fi
+  print -r -- $found[1]
+}
+XB=$(one_xctestrun vx1324-phone) || exit 70
+XP=$(one_xctestrun vx1324-phone-settle-probe) || exit 70
+
+if [[ $MODE == --device ]]; then
+  UDID=$2
+elif [[ $MODE == --create ]]; then
+  UDID=$(xcrun simctl create vx1324-u1 com.apple.CoreSimulator.SimDeviceType.iPhone-17-Pro com.apple.CoreSimulator.SimRuntime.iOS-26-2)
+  print -r -- $UDID > $W/W1.device
+  xcrun simctl boot $UDID
+  xcrun simctl bootstatus $UDID -b > $W/W1.bootstatus 2>&1
+  xcrun simctl spawn $UDID launchctl disable system/com.apple.intelligencetasksd
+  xcrun simctl spawn $UDID launchctl bootout system/com.apple.intelligencetasksd
+  xcrun simctl spawn $UDID defaults write com.apple.Accessibility ApplicationAccessibilityEnabled -bool true
+  print -r -- "booted $(date '+%H:%M:%S') · $(uptime)" > $W/W1.settle
+  sleep 300
+  print -r -- "settled $(date '+%H:%M:%S') · $(uptime)" >> $W/W1.settle
+else
+  print -r -- "usage: u1-w1.zsh --device <udid> | --create" >&2; exit 64
+fi
+
+eight=(MobileNoteTrayTests MobileBlockSelectionTests MobileScreenEdgeGroundsTests MobileNoteTopRowTests
+       MobileTabBarTests MobileFilterTests MobileTrashTests MobileVersionsTests)
+probe=($eight MobileShelfRenderedLayoutTests MobileWriteScrollAuthorityTests MobileFilterRowGeometryTests
+       MobileFaintOnDoorsRenderedTests MobileSettingsGearTests MobilePhoneControlsTests MobileRootTopGivesWayTests
+       MobileDeletionTests MobileProtectionPassphraseTests MobileRefusalLeavesItsNoteTests MobileLibraryPagingTests)
+print -r -- "mode $MODE · eight: ${#eight} names · probe: ${#probe} names · BEFORE $XB · PROBE $XP" > $W/W1.plan
+
+instances() {
+  print -r -- "pgrep -lx Variorum: $(pgrep -lx Variorum | tr '\n' ' ')"
+  print -r -- "by path: $(pgrep -lf 'MacOS/Variorum$' | tr '\n' ' ')"
+}
+
+leg() {   # leg <name> <xctestrun> <expect-at-least> <knob or -> <TYPE names…>
+  local name=$1 x=$2 expect=$3 knob=$4; shift 4
+  local only=(); for t in "$@"; do only+=(-only-testing:VariorumMobileTests/$t); done
+  local M=$W/$name.meta
+  touch $W/$name.marker
+  {
+    print -r -- "LEG $name · names $# · expect $expect · knob $knob"
+    print -r -- "tree $(git rev-parse --short HEAD) · products $x · device <simulator-udid>"
+    print -r -- "start $(date '+%H:%M:%S') · $(uptime)"
+    print -r -- "other builds: $(pgrep -fl 'xcodebuild|swift-build|swift-frontend' | grep -v $W | wc -l | tr -d ' ')"
+    instances
+  } > $M
+  local envs=(); [[ $knob != - ]] && envs=($knob)
+  env $envs xcodebuild test-without-building -xctestrun $x \
+    -destination "platform=iOS Simulator,id=$UDID" -resultBundlePath $W/$name.xcresult \
+    -collect-test-diagnostics never "${only[@]}" > $W/$name.log 2>&1 &
+  local pid=$!
+  local verdict_at=0
+  while kill -0 $pid 2>/dev/null; do
+    if (( verdict_at == 0 )) && LC_ALL=C grep -aqE 'Test run with [0-9]+ tests? in [0-9]+ suites? (passed|failed)' $W/$name.log; then
+      verdict_at=$SECONDS
+    fi
+    if (( verdict_at > 0 && SECONDS - verdict_at > 60 )); then
+      print -r -- "HANG after the verdict (VX-1313): sampled and stopped pid $pid at $(date '+%H:%M:%S')" >> $M
+      sample $pid 5 > $W/$name.hang.sample 2>&1
+      kill $pid
+      break
+    fi
+    sleep 2
+  done
+  wait $pid; local rc=$?
+  {
+    print -r -- "xcodebuild exit $rc"
+    print -r -- "end $(date '+%H:%M:%S') · $(uptime)"
+    print -r -- "run line: $(LC_ALL=C grep -a 'Test run with' $W/$name.log | tail -1)"
+    print -r -- "suites started: $(LC_ALL=C grep -ac 'Suite .* started' $W/$name.log)"
+    print -r -- "restarts: $(LC_ALL=C grep -ac 'Restarting after unexpected exit' $W/$name.log)"
+    print -r -- "new crash reports: $(find ~/Library/Logs/DiagnosticReports -newer $W/$name.marker -type f 2>/dev/null | wc -l | tr -d ' ')"
+    print -r -- "Problem Reporter: $(pgrep -fl 'Problem Reporter' | tr '\n' ' ')"
+    instances
+  } >> $M
+  ../../Tools/assert-tests-ran $W/$name.xcresult $W/$name.log --expect-at-least $expect > $W/$name.assert 2>&1
+  print -r -- "assert exit $?" >> $W/$name.assert
+}
+
+leg B1 $XB 109 - $eight
+leg PROBE $XP 188 TEST_RUNNER_VARIORUM_SETTLE_PROBE=1 $probe
+
+# Leg D — unit 3's driver on a targeted phone leg, exactly as unit 3's PIECE 5 (2) writes it but
+# WITHOUT --claim (the session releases the claim itself, after the device is deleted).
+X=$XB
+only=(-only-testing:VariorumMobileTests/MobileLineDirectionTests -only-testing:VariorumMobileTests/MobileCRLFCaptureTests)   # 2 TYPE names
+print -r -- "D start $(date '+%H:%M:%S') · $(uptime)" > $W/D.out
+../../Tools/hosted-run --targeted --evidence DerivedData/vx1324-u3-w1/driver-leg --expect-at-least 12 \
+  --note "unit 3: the driver on a targeted phone leg; products vx1324-phone (the third pin, 269aa50ba)" \
+  -- xcodebuild test-without-building -xctestrun $X -destination "platform=iOS Simulator,id=$UDID" "${only[@]}" >> $W/D.out 2>&1
+print -r -- "D exit $? · end $(date '+%H:%M:%S') · $(uptime)" >> $W/D.out
+
+print -r -- "done $(date '+%H:%M:%S')" > $W/W1.alldone

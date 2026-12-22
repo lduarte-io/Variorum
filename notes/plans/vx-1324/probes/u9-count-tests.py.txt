@@ -1,0 +1,65 @@
+# u9-count-tests — count the Swift Testing @Test functions each named TYPE holds (its body, its nested
+# types, and every `extension <Type>` block in the target), over the code with comments and strings blanked.
+# Read-only. Usage: python3 -I count-tests.py <test-target-folder> <Type> [<Type> ...]
+import os, re, sys
+
+def blank(src):
+    out = []; i = 0; n = len(src); depth = 0
+    while i < n:
+        c = src[i]
+        if src.startswith('//', i):
+            j = src.find('\n', i); j = n if j < 0 else j
+            out.append(' ' * (j - i)); i = j; continue
+        if src.startswith('/*', i):
+            d = 0; j = i
+            while j < n:
+                if src.startswith('/*', j): d += 1; j += 2; continue
+                if src.startswith('*/', j):
+                    d -= 1; j += 2
+                    if d == 0: break
+                    continue
+                j += 1
+            out.append(''.join(ch if ch == '\n' else ' ' for ch in src[i:j])); i = j; continue
+        m = re.match(r'(#*)("""|")', src[i:i+12])
+        if m and (m.group(1) or c == '"'):
+            hashes, q = m.group(1), m.group(2)
+            close = q + hashes
+            j = i + len(m.group(0))
+            while j < n:
+                if not hashes and src[j] == '\\': j += 2; continue
+                if src.startswith(close, j): j += len(close); break
+                j += 1
+            out.append(''.join(ch if ch == '\n' else ' ' for ch in src[i:j])); i = j; continue
+        out.append(c); i += 1
+    return ''.join(out)
+
+def body_end(code, open_idx):
+    d = 0
+    for k in range(open_idx, len(code)):
+        if code[k] == '{': d += 1
+        elif code[k] == '}':
+            d -= 1
+            if d == 0: return k
+    return len(code)
+
+root = sys.argv[1]; types = sys.argv[2:]
+files = []
+for dp, dn, fn in os.walk(root):
+    if '/scratchpad' in dp or dp.endswith('scratchpad'): continue
+    for f in fn:
+        if f.endswith('.swift'): files.append(os.path.join(dp, f))
+codes = {f: blank(open(f, encoding='utf-8').read()) for f in sorted(files)}
+total = 0
+for t in types:
+    count = 0; where = []
+    decl = re.compile(r'\b(?:struct|class|enum|actor|extension)\s+' + re.escape(t) + r'\b[^{]*\{')
+    for f, code in codes.items():
+        for m in decl.finditer(code):
+            s = m.end() - 1; e = body_end(code, s)
+            k = len(re.findall(r'@Test\b', code[s:e]))
+            if k or 'extension' not in m.group(0):
+                where.append(f"{os.path.relpath(f, root)}:{code[:m.start()].count(chr(10)) + 1}={k}")
+            count += k
+    total += count
+    print(f"{t:40s} {count:4d}  {' '.join(where)}")
+print(f"TOTAL {total} tests in {len(types)} types")

@@ -72,7 +72,7 @@ private final class ScriptedRoads {
     }
 }
 
-@Suite("VX-544 — the round occasion retries the typed unlock's pending load, gated (scripted roads)", .serialized)
+@Suite("VX-544 — the round occasion retries the typed unlock's pending load, gated (scripted roads)", .serialized, .keptIdleSweepMarks)
 @MainActor
 struct TypedUnlockRetryOccasionTests {
     /// The world every pin runs in — `SyncBeforeRoundTests.withWorld`'s override set (the owner identity left at its
@@ -98,6 +98,7 @@ struct TypedUnlockRetryOccasionTests {
         auth: AuthSession? = nil
     ) -> AppServices {
         let auth = auth ?? Self.auth()
+        KeptIdleSweepMarks.expectKept()
         return AppServices(
             session: AppSession(database: db), storeVariant: variant, backupEnabled: false,
             auth: auth, makeSyncTransport: { _ in FirstRoundServer() }, makeSyncKeyProvider: { provider },

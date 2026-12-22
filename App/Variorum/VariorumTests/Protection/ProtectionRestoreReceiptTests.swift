@@ -11,7 +11,7 @@ import Testing
 @testable import Variorum
 import VariorumCore
 
-@Suite("VX-306 U2 — rule 1's restore receipt (planted facts)")
+@Suite("VX-306 U2 — rule 1's restore receipt (planted facts)", .keptDefaults(suite: PassphraseReminderLedger.testSuiteName))
 @MainActor
 struct ProtectionRestoreReceiptTests {
     static let day: (Date) -> String = { ProtectionWords.day($0) }
@@ -29,6 +29,7 @@ struct ProtectionRestoreReceiptTests {
         #expect(session.report.repairsDone.contains(.restoreKeyFileFromMirror))
         #expect(RoadStandingFaces.derive(session.report).receipts == [ProtectionWords.restoredFromMirror])
         #expect(try road.system().leaves.keyFiles.readLiveKeyFile() != nil, "the file is back")
+        KeptDefaults.expectKept(suite: PassphraseReminderLedger.testSuiteName)
         let standing = RoadStandingModel.make(session, ledger: PassphraseReminderLedger(
             defaults: UserDefaults(suiteName: PassphraseReminderLedger.testSuiteName) ?? .standard))
         var spoken: [String] = []

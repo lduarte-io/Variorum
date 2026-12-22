@@ -1,0 +1,59 @@
+# VX-1324 unit 1, session 1a — the settle probe's reader (read-only; `python3 -I <this> <probe.log>`).
+# Reads the `[settle-probe]` lines (u1-settle-probe.swift.txt) and prints, per call site and per kind:
+# how many times it ran, its N, the last turn at which what the surface shows changed (median, max) and
+# the milliseconds at that turn, the share of N still changing, and the turns spare after it. A site
+# whose surface is still changing within the last quarter of its N is LATE (a fixed count that was
+# barely enough). The spare turns are a READING of the lever's size: quiet is not the event.
+import re
+import statistics
+import sys
+from collections import defaultdict
+
+LINE = re.compile(
+    r"\[settle-probe\] (?P<test>.*?) \| (?P<site>[^|]+?) \| (?P<kind>\w+) n=(?P<n>\d+) \| "
+    r"last=(?P<last>\d+)@(?P<ms>\d+) el=(?P<el>\d+) pres=(?P<pres>\d+) anim=(?P<anim>\d+) off=(?P<off>\d+) \| "
+    r"changes=(?P<changes>[^|]*) \| els=(?P<els>\d+) \| keys=(?P<keys>[^|]*) \| end=(?P<end>\d+)")
+
+TURN_MS = 22.9  # the unprobed turn (vx-1261/unit-4-phone.md, PIECE 1)
+
+
+def main(path):
+    sites = defaultdict(list)
+    with open(path, "rb") as handle:
+        for raw in handle:
+            text = raw.decode("utf-8", "replace")
+            match = LINE.search(text)
+            if match:
+                d = match.groupdict()
+                for key in ("n", "last", "ms", "el", "pres", "anim", "off", "els", "end"):
+                    d[key] = int(d[key])
+                sites[(d["site"].strip(), d["kind"])].append(d)
+    rows = []
+    for (site, kind), runs in sites.items():
+        n = runs[0]["n"]
+        lasts = [r["last"] for r in runs]
+        mss = [r["ms"] for r in runs]
+        spare = sum(max(r["n"] - r["last"], 0) for r in runs)
+        late = sum(1 for r in runs if r["last"] >= 0.75 * r["n"])
+        rows.append((site, kind, len(runs), n, statistics.median(lasts), max(lasts),
+                     statistics.median(mss), max(mss), late, spare,
+                     max(r["anim"] for r in runs), max(r["pres"] for r in runs)))
+    rows.sort(key=lambda r: (r[0].split(":")[0], int(r[0].split(":")[-1]) if r[0].split(":")[-1].isdigit() else 0))
+    print("site | kind | runs | N | last turn med/max | last ms med/max | late runs | spare turns | anim max | pres max")
+    for r in rows:
+        print(f"{r[0]} | {r[1]} | {r[2]} | {r[3]} | {r[4]:g}/{r[5]} | {r[6]:g}/{r[7]} | {r[8]} | {r[9]} | {r[10]} | {r[11]}")
+    total_spare = sum(r[9] for r in rows)
+    total_turns = sum(r[2] * r[3] for r in rows)
+    print(f"\nsettles read: {sum(r[2] for r in rows)} at {len(rows)} sites; turns {total_turns}; "
+          f"spare after the last change {total_spare} (≈ {total_spare * TURN_MS / 1000:.1f} s at {TURN_MS} ms — a READING)")
+    for kind in sorted({r[1] for r in rows}):
+        runs = [d for (site, k), rs in sites.items() if k == kind for d in rs]
+        lasts = sorted(d["last"] for d in runs)
+        mss = sorted(d["ms"] for d in runs)
+        q = lambda xs, p: xs[min(len(xs) - 1, int(p * (len(xs) - 1)))]
+        print(f"{kind}: {len(runs)} runs; last turn p50 {q(lasts, .5)} p90 {q(lasts, .9)} max {lasts[-1]}; "
+              f"last ms p50 {q(mss, .5)} p90 {q(mss, .9)} max {mss[-1]}; late {sum(1 for d in runs if d['last'] >= 0.75 * d['n'])}")
+
+
+if __name__ == "__main__":
+    main(sys.argv[1])

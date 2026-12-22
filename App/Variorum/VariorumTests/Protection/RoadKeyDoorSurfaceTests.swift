@@ -166,12 +166,13 @@ struct RoadKeyDoorSurfaceTests {
 /// look copied leave the clipboard when the library closes behind the lobby (`finish`'s non-ready arm). RED ON OLD: the
 /// pre-VX-448 bootstrap cleared nothing at the lock (the 60-second timer was the only clear).
 @MainActor
-@Suite("VX-308 U3 — VX-448: the words leave the clipboard when the library locks (through AppBootstrap)", .serialized, .leftWindowsLetGo)
+@Suite("VX-308 U3 — VX-448: the words leave the clipboard when the library locks (through AppBootstrap)", .serialized, .leftWindowsLetGo, .keptDefaults(suite: PassphraseReminderLedger.testSuiteName))
 struct WordsClipboardLockRouteTests {
     @Test func aLibraryClosingBehindTheLobbyEmptiesTheWordsALookCopied() async {
         await withRoadDependencies {
             let road = PlantedRoad()
             let url = road.slot.places.slot
+            KeptDefaults.expectKept(suite: PassphraseReminderLedger.testSuiteName)
             let bootstrap = AppBootstrap(
                 testStoreURL: url,
                 protectionRoad: ProtectionRoadTestHarness(system: road.system(), session: .signedOut, open: { key in

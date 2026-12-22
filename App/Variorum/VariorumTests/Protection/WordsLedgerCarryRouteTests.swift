@@ -14,12 +14,13 @@ import Testing
 @testable import Variorum
 import VariorumCore
 
-@Suite("VX-309 U1c — VX-444: the words-recorded ledger carries, through AppBootstrap (planted, no keychain)", .serialized)
+@Suite("VX-309 U1c — VX-444: the words-recorded ledger carries, through AppBootstrap (planted, no keychain)", .serialized, .keptDefaults(suite: PassphraseReminderLedger.testSuiteName))
 @MainActor
 struct WordsLedgerCarryRouteTests {
     /// The test bootstrap's ledger (its reminder suite — `PassphraseReminderLedger.testSuiteName`).
     static var ledger: WordsCardLedger {
-        WordsCardLedger(defaults: UserDefaults(suiteName: PassphraseReminderLedger.testSuiteName) ?? .standard)
+        KeptDefaults.expectKept(suite: PassphraseReminderLedger.testSuiteName)
+        return WordsCardLedger(defaults: UserDefaults(suiteName: PassphraseReminderLedger.testSuiteName) ?? .standard)
     }
 
     static func forget(_ ids: [String]) {

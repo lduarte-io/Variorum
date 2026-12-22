@@ -1,0 +1,456 @@
+//
+//  ZZU2bScanRoadsProbeTests.swift — VX-1324 unit 2 rider, session 2b: THE PROBE.
+//  Ignored scratchpad, never committed; its text is kept as
+//  notes/plans/vx-1324/probes/u2b-probe.swift.txt. Every prediction is an
+//  expectation, so the leg reads green exactly when every prediction held;
+//  each reading prints one `U2bPROBE[…]` line.
+//
+
+import Foundation
+import Testing
+
+private let probeAppRoot = URL(fileURLWithPath: #filePath)
+    .deletingLastPathComponent()  // scratchpad
+    .deletingLastPathComponent()  // VariorumMobileTests
+    .deletingLastPathComponent()  // App/Variorum
+
+private func probeSwiftFiles(under root: URL) -> [URL] {
+    guard let walker = FileManager.default.enumerator(at: root, includingPropertiesForKeys: nil) else { return [] }
+    return walker.compactMap { $0 as? URL }.filter { $0.pathExtension == "swift" }
+}
+
+private func probeWalker(_ root: URL) throws -> FileManager.DirectoryEnumerator {
+    try #require(FileManager.default.enumerator(at: root, includingPropertiesForKeys: nil))
+}
+
+private func probeSeconds(_ body: () throws -> Void) rethrows -> Double {
+    let elapsed = try ContinuousClock().measure { try body() }
+    return Double(elapsed.components.seconds) + Double(elapsed.components.attoseconds) / 1e18
+}
+
+private func probeFormat(_ value: Double) -> String { String(format: "%.3f", value) }
+
+@MainActor
+@Suite("ZZ U2b probe — the phone's source scans, both roads compared (scratchpad, never committed)")
+struct ZZU2bScanRoadsProbe {
+    /// The Jekyll book's prefix exemption, copied from the names-the-Mac sweep
+    /// so the prefix road runs on both roads over the real tree.
+    private static let jekyllPrefix: [(file: String, prefix: String)] = [
+        (file: "SampleLibraryJekyllBook.swift", prefix: "\n        u{201C}The Strange Case of Dr Jekyll"),
+    ]
+
+    // MARK: 1. The real tree, file by file — the stripper and the literal reader
+
+    @Test func theRealTreeStripsAndReadsTheSameBothWays() throws {
+        var files = 0
+        var overBytes = 0
+        var aCharacterAtATime: [String] = []
+        var stripMismatch: [String] = []
+        var readerMismatch: [String] = []
+        var guardedMismatch: [String] = []
+        var stripOld = 0.0, stripNew = 0.0, readOld = 0.0, readNew = 0.0
+        var lines = 0, literals = 0
+        for folder in ["VariorumMobile", "Shared"] {
+            for url in probeSwiftFiles(under: probeAppRoot.appendingPathComponent(folder, isDirectory: true)) {
+                files += 1
+                let source = try String(contentsOf: url, encoding: .utf8)
+                var oldLines: [String] = []
+                var newLines: [String] = []
+                var oldLiterals: [String] = []
+                var newLiterals: [String] = []
+                stripOld += probeSeconds { oldLines = MobileNoRawErrorPinTests.strippingComments(source, oneByOne: true) }
+                stripNew += probeSeconds { newLines = MobileNoRawErrorPinTests.strippingComments(source, oneByOne: false) }
+                readOld += probeSeconds {
+                    oldLiterals = MobileNoRedirectSweepTests.stringLiteralContents(of: source, oneByOne: true)
+                }
+                readNew += probeSeconds {
+                    newLiterals = MobileNoRedirectSweepTests.stringLiteralContents(of: source, oneByOne: false)
+                }
+                lines += oldLines.count
+                literals += oldLiterals.count
+                if oldLines != newLines || oldLiterals != newLiterals { guardedMismatch.append(url.lastPathComponent) }
+                if MobileSourceScans.bytesReadAsCharacters(source) {
+                    overBytes += 1
+                    if MobileNoRawErrorPinTests.strippingCommentsOverBytes(source) != oldLines {
+                        stripMismatch.append(url.lastPathComponent)
+                    }
+                    if MobileNoRedirectSweepTests.stringLiteralContentsOverBytes(of: source) != oldLiterals {
+                        readerMismatch.append(url.lastPathComponent)
+                    }
+                } else {
+                    aCharacterAtATime.append(url.lastPathComponent)
+                }
+            }
+        }
+        print("U2bPROBE[tree] files \(files) · lines \(lines) · literals \(literals) · over bytes \(overBytes) · "
+            + "a Character at a time \(aCharacterAtATime.count) \(aCharacterAtATime) · strip mismatches "
+            + "\(stripMismatch.count) · reader mismatches \(readerMismatch.count) · guarded mismatches "
+            + "\(guardedMismatch.count) · strip old \(probeFormat(stripOld)) s new \(probeFormat(stripNew)) s · "
+            + "reader old \(probeFormat(readOld)) s new \(probeFormat(readNew)) s")
+        #expect(files > 200, "the walk must reach both roots (\(files))")
+        #expect(stripMismatch.isEmpty, "the byte stripper differs on \(stripMismatch)")
+        #expect(readerMismatch.isEmpty, "the byte reader differs on \(readerMismatch)")
+        #expect(guardedMismatch.isEmpty, "the two roads differ on \(guardedMismatch)")
+        #expect(overBytes + aCharacterAtATime.count == files)
+        #expect(aCharacterAtATime.count < 10, "nearly every file goes over bytes (\(aCharacterAtATime))")
+        #expect(stripNew < stripOld && readNew < readOld, "the byte roads are the faster")
+    }
+
+    // MARK: 2. The real tree, scan by scan — verdict and report, both roads
+
+    @Test func eachScanReportsTheSameBothWaysOnTheRealTree() throws {
+        let phone = probeAppRoot.appendingPathComponent("VariorumMobile", isDirectory: true)
+        let shared = probeAppRoot.appendingPathComponent("Shared", isDirectory: true)
+
+        // Scan 1 — no raw error.
+        var rawOld = (walked: 0, offenders: [String](), exemptHits: [Int]())
+        var rawNew = rawOld
+        let rawOldSeconds = try probeSeconds { rawOld = try MobileNoRawErrorPinTests.scan(probeWalker(phone), oneByOne: true) }
+        let rawNewSeconds = try probeSeconds { rawNew = try MobileNoRawErrorPinTests.scan(probeWalker(phone), oneByOne: false) }
+        let rawSame = rawOld.walked == rawNew.walked && rawOld.offenders == rawNew.offenders
+            && rawOld.exemptHits == rawNew.exemptHits
+        print("U2bPROBE[scan1] walked \(rawNew.walked) · offenders \(rawNew.offenders.count) · exempt hits "
+            + "\(rawNew.exemptHits) · same both ways \(rawSame) · old \(probeFormat(rawOldSeconds)) s · new "
+            + "\(probeFormat(rawNewSeconds)) s")
+        #expect(rawSame)
+        #expect(rawNew.offenders.isEmpty && rawNew.exemptHits == [1, 1], "the test's own verdict, green")
+
+        // Scan 2 — no error's dump logged in public (the exemption array sized past the one entry).
+        func publicDumpWalk(_ oneByOne: Bool) throws -> (walked: Int, offenders: [String], exemptHits: [Int]) {
+            var walked = 0
+            var offenders: [String] = []
+            var exemptHits = [Int](repeating: 0, count: 16)
+            for (folder, root) in [("Shared", shared), ("VariorumMobile", phone)] {
+                try MobileErrorLogPrivacyPinTests.scan(
+                    probeWalker(root), folder: folder, oneByOne: oneByOne,
+                    walked: &walked, offenders: &offenders, exemptHits: &exemptHits)
+            }
+            return (walked, offenders, exemptHits)
+        }
+        var dumpOld = (walked: 0, offenders: [String](), exemptHits: [Int]())
+        var dumpNew = dumpOld
+        let dumpOldSeconds = try probeSeconds { dumpOld = try publicDumpWalk(true) }
+        let dumpNewSeconds = try probeSeconds { dumpNew = try publicDumpWalk(false) }
+        let dumpSame = dumpOld.walked == dumpNew.walked && dumpOld.offenders == dumpNew.offenders
+            && dumpOld.exemptHits == dumpNew.exemptHits
+        print("U2bPROBE[scan2] walked \(dumpNew.walked) · offenders \(dumpNew.offenders.count) · exempt hits "
+            + "\(dumpNew.exemptHits.prefix(2)) · same both ways \(dumpSame) · old \(probeFormat(dumpOldSeconds)) s · new "
+            + "\(probeFormat(dumpNewSeconds)) s")
+        #expect(dumpSame)
+        #expect(dumpNew.offenders.isEmpty && dumpNew.exemptHits.first == 1, "the test's own verdict, green")
+
+        // Scan 3 — no literal colour.
+        var colourOld = (scanned: 0, offenders: [String]())
+        var colourNew = colourOld
+        let colourOldSeconds = try probeSeconds {
+            colourOld = try MobileLookSourceTests.literalColourScan(probeWalker(phone), root: phone, gated: false)
+        }
+        let colourNewSeconds = try probeSeconds {
+            colourNew = try MobileLookSourceTests.literalColourScan(probeWalker(phone), root: phone, gated: true)
+        }
+        var gatePasses = 0
+        let gate = try MobileLookSourceTests.anySpelling()
+        for url in probeSwiftFiles(under: phone)
+        where !MobileSourceRuleScope.exempts(url.path.replacingOccurrences(of: phone.path + "/", with: "")) {
+            let source = try String(contentsOf: url, encoding: .utf8)
+            if gate.firstMatch(in: source, range: NSRange(source.startIndex..., in: source)) != nil { gatePasses += 1 }
+        }
+        let colourSame = colourOld.scanned == colourNew.scanned && colourOld.offenders == colourNew.offenders
+        print("U2bPROBE[scan3] scanned \(colourNew.scanned) · offenders \(colourNew.offenders.count) · the gate passes "
+            + "\(gatePasses) files of the walk · same both ways \(colourSame) · old \(probeFormat(colourOldSeconds)) s · "
+            + "new \(probeFormat(colourNewSeconds)) s")
+        #expect(colourSame)
+        #expect(colourNew.offenders.isEmpty, "the test's own verdict, green")
+
+        // Scan 4 — names the Mac, NO literal exemptions (every literal that names the Mac is listed, so the
+        // whole hit list is compared), the Jekyll prefix kept so its road runs too.
+        func macWalk(_ oneByOne: Bool) throws -> (walked: Int, offenders: [String], prefixHits: [Int]) {
+            var walked = 0
+            var offenders: [String] = []
+            var exemptHits: [Int] = []
+            var prefixHits = [Int](repeating: 0, count: Self.jekyllPrefix.count)
+            for root in [phone, shared] {
+                try MobileNoRedirectSweepTests.scan(
+                    probeWalker(root), exempt: [], exemptPrefixes: Self.jekyllPrefix, oneByOne: oneByOne,
+                    walked: &walked, offenders: &offenders, exemptHits: &exemptHits, prefixHits: &prefixHits)
+            }
+            return (walked, offenders, prefixHits)
+        }
+        var macOld = (walked: 0, offenders: [String](), prefixHits: [Int]())
+        var macNew = macOld
+        let macOldSeconds = try probeSeconds { macOld = try macWalk(true) }
+        let macNewSeconds = try probeSeconds { macNew = try macWalk(false) }
+        let macSame = macOld.walked == macNew.walked && macOld.offenders == macNew.offenders
+            && macOld.prefixHits == macNew.prefixHits
+        print("U2bPROBE[scan4] walked \(macNew.walked) · literals naming the Mac (no exemptions) "
+            + "\(macNew.offenders.count) · prefix hits \(macNew.prefixHits) · same both ways \(macSame) · old "
+            + "\(probeFormat(macOldSeconds)) s · new \(probeFormat(macNewSeconds)) s")
+        #expect(macSame)
+        #expect(macNew.offenders.count >= 20 && macNew.prefixHits == [1], "the exempted literals are all listed")
+
+        // Scan 5 — says "smart", NO exemptions.
+        func smartWalk(_ oneByOne: Bool) throws -> (walked: Int, offenders: [String]) {
+            var walked = 0
+            var offenders: [String] = []
+            var exemptHits: [Int] = []
+            for root in [phone, shared] {
+                let read = try MobileGatheringWordTests.saysSmartScan(
+                    probeWalker(root), exempt: [], oneByOne: oneByOne, offenders: &offenders, exemptHits: &exemptHits)
+                walked += read
+            }
+            return (walked, offenders)
+        }
+        var smartOld = (walked: 0, offenders: [String]())
+        var smartNew = smartOld
+        let smartOldSeconds = try probeSeconds { smartOld = try smartWalk(true) }
+        let smartNewSeconds = try probeSeconds { smartNew = try smartWalk(false) }
+        let smartSame = smartOld.walked == smartNew.walked && smartOld.offenders == smartNew.offenders
+        print("U2bPROBE[scan5] walked \(smartNew.walked) · literals saying smart (no exemptions) "
+            + "\(smartNew.offenders.count) · same both ways \(smartSame) · old \(probeFormat(smartOldSeconds)) s · new "
+            + "\(probeFormat(smartNewSeconds)) s")
+        #expect(smartSame)
+        #expect(smartNew.offenders.count == 2, "the two exempted literals, and nothing else")
+    }
+
+    // MARK: 3. A constructed root — an offender in each scan's reach, a comment that only looks like one, a clean file
+
+    @Test func theConstructedRootIsCaughtTheSameBothWays() throws {
+        let root = FileManager.default.temporaryDirectory
+            .appendingPathComponent("u2b-probe-\(UUID().uuidString)", isDirectory: true)
+        defer { try? FileManager.default.removeItem(at: root) }
+        func plant(_ relative: String, _ lines: [String]) throws {
+            let url = root.appendingPathComponent(relative)
+            try FileManager.default.createDirectory(
+                at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
+            try lines.joined(separator: "\n").appending("\n").write(to: url, atomically: true, encoding: .utf8)
+        }
+
+        // Scans 1 and 2: each line with whether scan 1 and scan 2 must catch it.
+        let errorLines: [(text: String, raw: Bool, dump: Bool)] = [
+            ("let a = String(describing: thing)", true, false),
+            ("let b = String(reflecting: thing)", true, false),
+            ("let c = thing.localizedDescription", true, false),
+            ("let d = \"failed: \\(err)\"", true, false),
+            ("let e = \"Refused: \\(reason)\"", true, false),
+            ("let f = DeletionRefusal.words(thing)", true, false),
+            ("let g = OpsRefusalCopy.message(thing)", true, false),
+            ("let h = VersionActs.words(thing)", true, false),
+            ("log.error(\"dump \\(String(describing: error), privacy: .public)\")", false, true),
+            ("log.error(\"dump \\(String(describing: error), privacy: .private)\")", false, false),
+            ("let u = \"http://example.com\"; let i = String(describing: thing)", true, false),
+            ("let q = \"a\\\"b\"; let j = thing.localizedDescription", true, false),
+            ("let k = 1 // String(describing: thing)", false, false),
+            ("/* String(describing: thing)", false, false),
+            ("   thing.localizedDescription */ let m = 2", false, false),
+            ("/// \\(error) in a doc comment", false, false),
+            ("let n = \"\"\"", false, false),
+            ("    String(describing: thing) inside a multi-line string", true, false),
+            ("    \"\"\"", false, false),
+            ("let p = 3 /* a /* nested */ String(describing: thing) */ ; let r = 4", false, false),
+            ("let s = String(describing: error) // a trailing comment", true, false),
+        ]
+        try plant("Errors/Offenders.swift", errorLines.map(\.text))
+        try plant("Errors/CommentsOnly.swift", [
+            "// String(describing: thing) · String(reflecting: thing) · thing.localizedDescription",
+            "/// \"\\(error)\" · \"Refused: \\(x)\" · DeletionRefusal.words( · OpsRefusalCopy.message( · VersionActs.words(",
+            "/* log.error(\"\\(String(describing: error), privacy: .public)\") */",
+            "let fine = 1",
+        ])
+        try plant("Errors/Clean.swift", ["let x = 1", "let y = \"fine words\""])
+        let errors = root.appendingPathComponent("Errors", isDirectory: true)
+
+        let rawOld = try MobileNoRawErrorPinTests.scan(probeWalker(errors), oneByOne: true)
+        let rawNew = try MobileNoRawErrorPinTests.scan(probeWalker(errors), oneByOne: false)
+        let rawLines = Set(rawNew.offenders.map { offender -> Int in
+            Int(offender.split(separator: ":")[1].split(separator: " ")[0]) ?? -1
+        })
+        let rawExpected = Set(errorLines.indices.filter { errorLines[$0].raw }.map { $0 + 1 })
+        print("U2bPROBE[made1] offenders old \(rawOld.offenders.count) new \(rawNew.offenders.count) · lines "
+            + "\(rawLines.sorted()) · expected \(rawExpected.sorted()) · walked \(rawNew.walked)")
+        #expect(rawOld.walked == rawNew.walked && rawOld.offenders == rawNew.offenders
+            && rawOld.exemptHits == rawNew.exemptHits)
+        #expect(rawNew.offenders.allSatisfy { $0.hasPrefix("Offenders.swift:") }, "\(rawNew.offenders)")
+        #expect(rawLines == rawExpected)
+        #expect(rawNew.walked == 3)
+
+        func publicDumpOffenders(_ oneByOne: Bool) throws -> [String] {
+            var walked = 0
+            var offenders: [String] = []
+            var exemptHits = [Int](repeating: 0, count: 16)
+            try MobileErrorLogPrivacyPinTests.scan(
+                probeWalker(errors), folder: "Errors", oneByOne: oneByOne,
+                walked: &walked, offenders: &offenders, exemptHits: &exemptHits)
+            return offenders
+        }
+        let dumpOld = try publicDumpOffenders(true)
+        let dumpNew = try publicDumpOffenders(false)
+        let dumpExpected = errorLines.indices.filter { errorLines[$0].dump }.map { "Errors/…/Offenders.swift:\($0 + 1) " }
+        print("U2bPROBE[made2] offenders old \(dumpOld.count) new \(dumpNew.count) · \(dumpNew)")
+        #expect(dumpOld == dumpNew)
+        #expect(dumpNew.count == dumpExpected.count
+            && zip(dumpNew, dumpExpected).allSatisfy { $0.hasPrefix($1) }, "\(dumpNew)")
+
+        // Scan 3: one spelling a line where it can be, in the literal-colour scan's own relative paths.
+        let hues = ["white", "black", "red", "orange", "yellow", "green",
+                    "blue", "gray", "grey", "purple", "pink", "brown", "mint", "teal"]
+        let modifiers = ["foregroundStyle", "foregroundColor", "fill", "background", "stroke", "tint"]
+        let components = ["srgbRed:", "calibratedRed:", "calibratedWhite:", "UIColor(white:", "UIColor(red:",
+                          "Color(hue:", "Color(white:", "Color(red:", "Color(.sRGB", "Color(.displayP3"]
+        let system = ["UIColor.system", "Color(.system", "Color(uiColor: .system", "UIColor.label",
+                      "UIColor.secondaryLabel", "UIColor.tertiaryLabel", "UIColor.quaternaryLabel",
+                      "UIColor.placeholderText", "UIColor.separator", "UIColor.opaqueSeparator",
+                      "UIColor.link", "Color.accentColor", ".tint(.accentColor)"]
+        var colourLines: [String] = ["let a = Color(hex: 0xFF0000)"]
+        var planted: [String] = ["Color(hex:"]
+        for (index, form) in components.enumerated() { colourLines.append("let c\(index) = make(\(form) 1)"); planted.append(form) }
+        for (index, form) in system.enumerated() { colourLines.append("let s\(index) = \(form)Red"); planted.append(form) }
+        for (index, hue) in hues.enumerated() {
+            colourLines.append("let h\(index) = Color.\(hue)"); planted.append("Color.\(hue)")
+            let modifier = modifiers[index % modifiers.count]
+            colourLines.append("view.\(modifier)(.\(hue))"); planted.append(".\(modifier)(.\(hue))")
+            colourLines.append("return .\(hue)"); planted.append("return .\(hue)")
+            colourLines.append("let o\(index) = paint.\(hue).opacity(0.5)"); planted.append(".\(hue).opacity(")
+            colourLines.append("draw(tint: .\(hue))"); planted.append(": .\(hue)")
+            colourLines.append("let t\(index) = on ? .\(hue) : .clear"); planted.append("? .\(hue)")
+            colourLines.append("var u\(index) = .\(hue)"); planted.append("= .\(hue)")
+        }
+        colourLines.append("return .redo")
+        colourLines.append("// Color.red in a comment line")
+        colourLines.append(" * Color(hex: 0x00FF00) in a doc block line")
+        let colours = root.appendingPathComponent("VariorumMobile", isDirectory: true)
+        try plant("VariorumMobile/Features/Probe/Colours.swift", colourLines)
+        try plant("VariorumMobile/Features/Write/MobileWriteView.swift", [
+            "Text(\"!\").foregroundStyle(.red)", "x.background(.blue)"])
+        try plant("VariorumMobile/Features/Probe/OnlyComments.swift", [
+            "// Color(hex: 1) · Color.red · .foregroundStyle(.blue) · return .green · .mint.opacity(",
+            "/// tint: .teal · UIColor.systemRed · Color.accentColor · srgbRed:",
+            " * UIColor.label in a doc block line",
+            "let fine = tokens.accent",
+        ])
+        try plant("VariorumMobile/Features/Probe/Clean.swift", ["let fine = tokens.accent", "let n = 1"])
+        try plant("VariorumMobile/Spike/Harness.swift", ["let loud = Color.red"])
+        let colourOld = try MobileLookSourceTests.literalColourScan(probeWalker(colours), root: colours, gated: false)
+        let colourNew = try MobileLookSourceTests.literalColourScan(probeWalker(colours), root: colours, gated: true)
+        let fromColours = colourNew.offenders.filter { $0.hasPrefix("Features/Probe/Colours.swift ") }
+        let caughtForms = Set(fromColours.map { String($0.split(separator: "—").last ?? "").trimmingCharacters(in: .whitespaces) })
+        let missed = Set(planted).subtracting(caughtForms)
+        let clean = try String(contentsOf: colours.appendingPathComponent("Features/Probe/Clean.swift"), encoding: .utf8)
+        let gate = try MobileLookSourceTests.anySpelling()
+        let cleanPasses = gate.firstMatch(in: clean, range: NSRange(clean.startIndex..., in: clean)) != nil
+        let writeView = colourNew.offenders.filter { $0.hasPrefix("Features/Write/") }
+        // Comment lines have no code-line number; `return .redo` is the last code line, so no offender from the
+        // file may sit past the line before it.
+        let lastPlanted = colourLines.count - 3
+        let codeLines = fromColours.map { Int($0.components(separatedBy: "(code line ")[1]
+            .components(separatedBy: ")")[0]) ?? -1 }
+        print("U2bPROBE[made3] scanned old \(colourOld.scanned) new \(colourNew.scanned) · offenders old "
+            + "\(colourOld.offenders.count) new \(colourNew.offenders.count) · planted forms \(Set(planted).count) · "
+            + "missed \(missed.sorted()) · code lines \(codeLines.min() ?? -1)…\(codeLines.max() ?? -1) of "
+            + "\(lastPlanted) planted · the write view's \(writeView) · the clean file passes the gate \(cleanPasses)")
+        #expect(colourOld.scanned == colourNew.scanned && colourOld.offenders == colourNew.offenders)
+        #expect(colourNew.scanned == 4, "the spike file is out of the walk")
+        #expect(missed.isEmpty, "every planted spelling is caught")
+        #expect(writeView == ["Features/Write/MobileWriteView.swift (code line 2) — .background(.blue)"])
+        #expect(!colourNew.offenders.contains { $0.hasPrefix("Features/Probe/OnlyComments.swift") })
+        #expect(!colourNew.offenders.contains { $0.hasPrefix("Features/Probe/Clean.swift") })
+        #expect(codeLines.allSatisfy { 1...lastPlanted ~= $0 }, "no offender from `return .redo` or a comment line")
+        #expect(!cleanPasses)
+
+        // Scans 4 and 5: literals.
+        let literalLines: [String] = [
+            "let a = \"the Mac\"",
+            "let b = \"\"\"",
+            "    on the Mac's screen",
+            "    \"\"\"",
+            "// let c = \"the Mac in a comment\"",
+            "/* let d = \"the Mac in a block\" */",
+            "let e = \"say \\\"Mac\\\" twice\"",
+            "let f = \"Macintosh\"",
+            "let g = \"Smart Book\"",
+            "let h = \"smartphone\"",
+            "let i = \"a smart book\"",
+            "let j = \"isSmart\"",
+            "let k = \"\\(flag ? \"Mac\" : \"no\")\"",
+        ]
+        try plant("Literals/Probe/Literals.swift", literalLines)
+        try plant("Literals/Probe/Clean.swift", ["let a = \"fine words\""])
+        let literalRoot = root.appendingPathComponent("Literals", isDirectory: true)
+        func macOffenders(_ oneByOne: Bool) throws -> [String] {
+            var walked = 0
+            var offenders: [String] = []
+            var exemptHits: [Int] = []
+            var prefixHits: [Int] = []
+            try MobileNoRedirectSweepTests.scan(
+                probeWalker(literalRoot), exempt: [], exemptPrefixes: [], oneByOne: oneByOne,
+                walked: &walked, offenders: &offenders, exemptHits: &exemptHits, prefixHits: &prefixHits)
+            return offenders
+        }
+        let macOld = try macOffenders(true)
+        let macNew = try macOffenders(false)
+        let macExpected = ["Literals.swift: \"the Mac\"", "Literals.swift: \"\n    on the Mac's screen\n    \"",
+                           "Literals.swift: \"say \"Mac\" twice\""]
+        print("U2bPROBE[made4] old \(macOld.count) new \(macNew.count) · \(macNew)")
+        #expect(macOld == macNew)
+        #expect(macNew == macExpected)
+        func smartOffenders(_ oneByOne: Bool) throws -> [String] {
+            var offenders: [String] = []
+            var exemptHits: [Int] = []
+            _ = try MobileGatheringWordTests.saysSmartScan(
+                probeWalker(literalRoot), exempt: [], oneByOne: oneByOne, offenders: &offenders, exemptHits: &exemptHits)
+            return offenders
+        }
+        let smartOld = try smartOffenders(true)
+        let smartNew = try smartOffenders(false)
+        print("U2bPROBE[made5] old \(smartOld.count) new \(smartNew.count) · \(smartNew)")
+        #expect(smartOld == smartNew)
+        #expect(smartNew == ["Literals.swift: \"Smart Book\"", "Literals.swift: \"a smart book\""])
+    }
+
+    // MARK: 4. The guard: where a Character is more than one scalar, the byte machine alone would differ
+
+    @Test func theGuardIsWhatKeepsTheByteRoadHonest() {
+        let cases: [(name: String, source: String)] = [
+            // A quote that carries a combining accent is not a quote to the Character machine.
+            ("combining", "let a = \"\u{301}// a comment to one machine, a string to the other\"\n"
+                + "let b = String(describing: thing)\nlet c = \"the Mac\"\n"),
+            // A carriage return and a newline are one Character, so the line comment never ends there.
+            ("crlf", "let a = 1 // a comment\r\nlet b = \"the Mac\"\r\nlet c = String(describing: thing)\r\n"),
+        ]
+        for (name, source) in cases {
+            let characters = MobileNoRawErrorPinTests.strippingCommentsCharacterByCharacter(source)
+            let bytes = MobileNoRawErrorPinTests.strippingCommentsOverBytes(source)
+            let guarded = MobileNoRawErrorPinTests.strippingComments(source, oneByOne: false)
+            let literalsByCharacter = MobileNoRedirectSweepTests.stringLiteralContentsCharacterByCharacter(of: source)
+            let literalsOverBytes = MobileNoRedirectSweepTests.stringLiteralContentsOverBytes(of: source)
+            let literalsGuarded = MobileNoRedirectSweepTests.stringLiteralContents(of: source, oneByOne: false)
+            print("U2bPROBE[guard:\(name)] one scalar a Character \(MobileSourceScans.bytesReadAsCharacters(source)) · "
+                + "strip: characters \(characters) · bytes \(bytes) · guarded = characters \(guarded == characters) · "
+                + "literals: characters \(literalsByCharacter) · bytes \(literalsOverBytes) · guarded = characters "
+                + "\(literalsGuarded == literalsByCharacter)")
+            #expect(!MobileSourceScans.bytesReadAsCharacters(source), "\(name)")
+            #expect(guarded == characters, "\(name)")
+            #expect(literalsGuarded == literalsByCharacter, "\(name)")
+            #expect(bytes != characters, "\(name): the unguarded byte stripper differs here")
+            #expect(literalsOverBytes != literalsByCharacter, "\(name): the unguarded byte reader differs here")
+        }
+    }
+
+    // MARK: 5. The mechanism the trace names: a Regex made again at every read
+
+    private static var describing: Regex<Substring> { /String\(\s*describing:/ }
+
+    @Test func aRegexMadeAtEveryReadCostsItsCompile() {
+        let line = "        let text = String(localized: \"A line of ordinary code\", comment: \"words\")"
+        let reads = 2_000
+        var hits = 0
+        let fresh = probeSeconds { for _ in 0..<reads where line.contains(Self.describing) { hits += 1 } }
+        let once = Self.describing
+        let reused = probeSeconds { for _ in 0..<reads where line.contains(once) { hits += 1 } }
+        print("U2bPROBE[regex] \(reads) reads · made at each \(probeFormat(fresh)) s "
+            + "(\(probeFormat(fresh / Double(reads) * 1e6)) µs a line) · made once \(probeFormat(reused)) s "
+            + "(\(probeFormat(reused / Double(reads) * 1e6)) µs a line) · knob \(MobileSourceScans.oneByOne)")
+        #expect(hits == 0)
+        #expect(fresh > 5 * reused, "a Regex made again costs far more than one matched again")
+        #expect(!MobileSourceScans.oneByOne, "the probe leg runs with the switch off")
+    }
+}

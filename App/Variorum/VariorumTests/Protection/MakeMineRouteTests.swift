@@ -14,7 +14,7 @@ import Testing
 @testable import Variorum
 import VariorumCore
 
-@Suite("VX-306 U3 — Make this my library through AppBootstrap (throwaway scope, temp slot)", .serialized)
+@Suite("VX-306 U3 — Make this my library through AppBootstrap (throwaway scope, temp slot)", .serialized, .keptDefaults(suite: PassphraseReminderLedger.testSuiteName))
 @MainActor
 struct MakeMineRouteTests {
     @Test func makeThisMyLibraryClosesThePoolSwapsHoldsAndReopensOnTheNewRoadWithTheReceipt() async throws {

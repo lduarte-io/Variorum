@@ -1,0 +1,361 @@
+//
+//  ZZU5cProbeTests.swift — THROWAWAY (the ignored scratchpad; its text is kept at
+//  `notes/plans/vx-1324/probes/u5c-probe.swift.txt`). Session 5c's probe:
+//
+//  - Piece 1 (the idle-commit sweep's marks): the trait's own pins' bodies inside the REAL trait
+//    and inside two MUTANT copies of it — the put-back taken out, the hop through the main actor
+//    taken out; and a reaching suite's body (`SyncReachabilityTriggerTests`' composition test)
+//    run inside the trait and run bare, the marks planted first.
+//  - Row B: both roads of the calm button's comparisons on every rep its suite draws (every
+//    pixel's colour, every count, maximum and column set), and both roads of the literal-colour
+//    walk — on the tree with its allowances, on the tree with none, and on a constructed root
+//    holding every spelling the line checks look for.
+//
+//  Every reading is printed as `U5cPROBE[…]`; each arm's prediction is an expectation (the bare
+//  arm's guard a known issue matching its one named state), so the leg reads green exactly when
+//  every prediction held.
+//
+
+import AppKit
+import Dependencies
+import Foundation
+import SwiftUI
+import Testing
+import VariorumCore
+@testable import Variorum
+
+private func probeLog(_ line: String) { print("U5cPROBE[\(line)]") }
+
+// MARK: - Piece 1: the idle-commit sweep's marks
+
+/// MUTANT P: the trait with its put-back taken out — the scope flag and the hop only.
+private struct NoPutBack: TestScoping {
+    func provideScope(
+        for test: Test, testCase: Test.Case?,
+        performing function: @concurrent @Sendable () async throws -> Void
+    ) async throws {
+        try await KeptIdleSweepMarks.$keeping.withValue(true) { try await function() }
+        await MainActor.run {}
+    }
+}
+
+/// MUTANT H: the trait with its hop through the main actor taken out.
+private struct NoHop: TestScoping {
+    func provideScope(
+        for test: Test, testCase: Test.Case?,
+        performing function: @concurrent @Sendable () async throws -> Void
+    ) async throws {
+        try await KeptDefaults(domain: nil, keys: { KeptIdleSweepMarks.keys }).provideScope(for: test, testCase: testCase) {
+            try await KeptIdleSweepMarks.$keeping.withValue(true) { try await function() }
+        }
+    }
+}
+
+@Suite("ZZ VX-1324 U5c probe — the idle-commit marks' trait against its mutants", .serialized)
+struct ZZU5cIdleSweepMarksProbe {
+    private static let realKey = IdleCommitScheduler.markDefaultsKey(for: .real)
+    private static let devKey = IdleCommitScheduler.markDefaultsKey(for: .dev)
+    private static let planted = "2000-01-01T00:00:00.000Z"
+
+    private static func marks() -> [String: String?] {
+        Dictionary(uniqueKeysWithValues: KeptIdleSweepMarks.keys.map { ($0, UserDefaults.standard.string(forKey: $0)) })
+    }
+
+    private static func restore(_ found: [String: String?]) {
+        for (key, value) in found where UserDefaults.standard.string(forKey: key) != value {
+            if let value { UserDefaults.standard.set(value, forKey: key) }
+            else { UserDefaults.standard.removeObject(forKey: key) }
+        }
+    }
+
+    private static func plant() {
+        for key in KeptIdleSweepMarks.keys { UserDefaults.standard.set(planted, forKey: key) }
+    }
+
+    private static func read(_ key: String) -> String { UserDefaults.standard.string(forKey: key) ?? "nil" }
+
+    /// The trait's own pin's sweep: default persistence, an empty store, a clock past any mark.
+    @MainActor private static func sweep(_ variant: AppDatabase.StoreVariant) async throws {
+        let db = try AppDatabase.inMemory()
+        let session = withDependencies {
+            $0.database = db
+            $0.uuid = .incrementing
+            $0.date = .constant(Date(timeIntervalSince1970: 1_782_864_000))
+            $0.withRandomNumberGenerator = WithRandomNumberGenerator(SeededGenerator(seed: 1320))
+        } operation: { @MainActor in
+            AppSession(database: db)
+        }
+        let scheduler = IdleCommitScheduler(
+            database: db, runner: session.runner, storeVariant: variant,
+            now: { Date(timeIntervalSince1970: 4_102_444_800) })
+        await scheduler.sweepNow()
+    }
+
+    /// `aSweepInsideTheScopeLeavesBothMarksAsFound`'s body. PREDICTED: the real trait leaves both
+    /// marks planted (the pin green); MUTANT P leaves the sweep's real mark and the dev mark
+    /// removed (the pin's two expectations red).
+    @Test func thePutBackIsWhatLeavesBothMarks() async throws {
+        let found = Self.marks()
+        defer { Self.restore(found) }
+        let test = try #require(Test.current, "premise: a test is running")
+        let body: @concurrent @Sendable () async throws -> Void = {
+            try await Self.sweep(.real)
+            UserDefaults.standard.removeObject(forKey: Self.devKey)
+        }
+        Self.plant()
+        try await KeptIdleSweepMarks().provideScope(for: test, testCase: nil, performing: body)
+        probeLog("marks · the real trait · real \(Self.read(Self.realKey)) · dev \(Self.read(Self.devKey))")
+        #expect(Self.read(Self.realKey) == Self.planted && Self.read(Self.devKey) == Self.planted,
+                "the real trait: both marks as planted")
+        Self.plant()
+        try await NoPutBack().provideScope(for: test, testCase: nil, performing: body)
+        probeLog("marks · MUTANT P (no put-back) · real \(Self.read(Self.realKey)) · dev \(Self.read(Self.devKey))")
+        #expect(Self.read(Self.realKey) != Self.planted && Self.read(Self.devKey) == "nil",
+                "MUTANT P: the sweep's real mark stays and the dev mark stays removed — the pin's red")
+    }
+
+    /// `aWriteQueuedOnTheMainActorLandsBeforeThePutBack`'s body. PREDICTED: the real trait leaves
+    /// the real mark planted; MUTANT H leaves "queued" (the write landed after the put-back).
+    @Test func theHopIsWhatLandsAQueuedWriteBeforeThePutBack() async throws {
+        let found = Self.marks()
+        defer { Self.restore(found) }
+        let test = try #require(Test.current, "premise: a test is running")
+        let body: @concurrent @Sendable () async throws -> Void = {
+            DispatchQueue.main.async {
+                Thread.sleep(forTimeInterval: 0.2)
+                UserDefaults.standard.set("queued", forKey: Self.realKey)
+            }
+        }
+        Self.plant()
+        try await KeptIdleSweepMarks().provideScope(for: test, testCase: nil, performing: body)
+        await MainActor.run {}
+        probeLog("hop · the real trait · real \(Self.read(Self.realKey))")
+        #expect(Self.read(Self.realKey) == Self.planted, "the real trait: the queued write landed before the put-back")
+        Self.plant()
+        try await NoHop().provideScope(for: test, testCase: nil, performing: body)
+        await MainActor.run {}
+        probeLog("hop · MUTANT H (no hop) · real \(Self.read(Self.realKey))")
+        #expect(Self.read(Self.realKey) == "queued", "MUTANT H: the queued write landed after the put-back — the pin's red")
+    }
+
+    /// `SyncReachabilityTriggerTests`' composition test, called as its suite would run it.
+    @MainActor private static func reachingBody() async throws {
+        try await SyncReachabilityTriggerTests().theServicesHandTheirPathToTheChain()
+    }
+
+    /// A reaching suite's body, inside the trait and bare, the marks planted first. PREDICTED:
+    /// inside, both marks as planted and the guard silent; bare, the guard fails it BY NAME at
+    /// its composition (the known issue, matched on the guard's own words) — and whether the
+    /// real mark moved is a reading, printed (the sweep's write races the test's stop).
+    @Test func aReachingSuitesBodyLeavesTheMarksOnlyInsideTheTrait() async throws {
+        let found = Self.marks()
+        defer { Self.restore(found) }
+        let test = try #require(Test.current, "premise: a test is running")
+        Self.plant()
+        try await KeptIdleSweepMarks().provideScope(for: test, testCase: nil) {
+            try await Self.reachingBody()
+        }
+        await MainActor.run {}
+        probeLog("reaching · inside the trait · real \(Self.read(Self.realKey)) · dev \(Self.read(Self.devKey))")
+        #expect(Self.read(Self.realKey) == Self.planted && Self.read(Self.devKey) == Self.planted,
+                "inside the trait: both marks as planted")
+        Self.plant()
+        try await withKnownIssue("the guard names a composition outside `.keptIdleSweepMarks` (the bare arm, on purpose)") {
+            try await Self.reachingBody()
+        } matching: { issue in
+            issue.comments.contains { $0.rawValue.contains("outside `.keptIdleSweepMarks`") }
+        }
+        await MainActor.run {}
+        probeLog("reaching · BARE · real \(Self.read(Self.realKey)) (moved: \(Self.read(Self.realKey) != Self.planted)) · dev \(Self.read(Self.devKey))")
+    }
+}
+
+// MARK: - Row B: the calm button's two roads
+
+@MainActor
+@Suite("ZZ VX-1324 U5c probe — the calm button's two roads on every rep its suite draws", .serialized, .leftWindowsLetGo)
+struct ZZU5cCalmButtonRoadsProbe {
+    typealias Calm = CalmButtonDisabledFaceTests
+
+    private func format(_ rep: NSBitmapImageRep) -> String {
+        "\(rep.pixelsWide)×\(rep.pixelsHigh) · \(rep.bitsPerSample) b/sample · \(rep.samplesPerPixel) samples"
+            + " · \(rep.bitsPerPixel) b/pixel · row \(rep.bytesPerRow) · format \(rep.bitmapFormat.rawValue)"
+            + " · planar \(rep.isPlanar) · alpha \(rep.hasAlpha) · \(rep.colorSpaceName.rawValue)"
+            + " · \(rep.colorSpace.localizedName ?? "?")"
+    }
+
+    /// The probe's counters across every rep and comparison.
+    @MainActor
+    private final class Tally {
+        var reps = 0
+        var mismatches = 0
+        var notTaken = 0
+        var formats: Set<String> = []
+        var bytesSeconds = 0.0
+        var oneByOneSeconds = 0.0
+        var aggregates = 0
+
+        /// Every pixel of `rep` both ways: the bytes road's colour is `rgb`'s.
+        func everyPixel(_ rep: NSBitmapImageRep, _ format: String) {
+            reps += 1
+            formats.insert(format)
+            guard let bytes = Calm.Bytes(rep) else { notTaken += 1; return }
+            var here = 0
+            for x in 0..<rep.pixelsWide {
+                for y in 0..<rep.pixelsHigh where bytes.rgb(x, y) != Calm.rgb(rep, x, y) { here += 1 }
+            }
+            if !bytes.agrees { notTaken += 1 }
+            mismatches += here
+        }
+
+        func timed<T>(_ bytesRoad: () -> T, _ oneByOneRoad: () -> T) -> (T, T) {
+            let start = Date()
+            let fast = bytesRoad()
+            let middle = Date()
+            let slow = oneByOneRoad()
+            bytesSeconds += middle.timeIntervalSince(start)
+            oneByOneSeconds += Date().timeIntervalSince(middle)
+            aggregates += 1
+            return (fast, slow)
+        }
+    }
+
+    /// PREDICTED: every rep 8-bit, 4-sample, chunky (the bytes road taken and its samples agreeing,
+    /// `notTaken` 0), every pixel's colour equal both ways (0 mismatches), every count, maximum and
+    /// column set equal both ways; the bytes road's seconds well under the one-by-one road's.
+    @Test func theTwoRoadsAgreeOnEveryRep() throws {
+        let tally = Tally()
+        func everyPixel(_ rep: NSBitmapImageRep) { tally.everyPixel(rep, format(rep)) }
+        func timed<T>(_ bytesRoad: () -> T, _ oneByOneRoad: () -> T) -> (T, T) { tally.timed(bytesRoad, oneByOneRoad) }
+        for (voice, tokens) in Calm.tokenSets {
+            for (name, role) in Calm.roles {
+                let live = try Calm.render(tokens, Calm.button(tokens, role))
+                let off = try Calm.render(tokens, Calm.button(tokens, role).disabled(true))
+                everyPixel(live)
+                everyPixel(off)
+                let changed = timed({ Calm.differing(live, off) }, { Calm.differingPixelByPixel(live, off) })
+                #expect(changed.0 == changed.1, "(\(voice), \(name)) differing: \(changed.0) vs \(changed.1)")
+                for rep in [live, off] {
+                    let ink = timed({ Calm.strongestInk(rep) }, { Calm.strongestInkPixelByPixel(rep) })
+                    #expect(ink.0 == ink.1, "(\(voice), \(name)) strongest ink: \(ink.0) vs \(ink.1)")
+                }
+            }
+            let direct = try Calm.render(tokens, Calm.button(tokens, .primary).disabled(true))
+            let viaContainer = try Calm.render(tokens, HStack { Calm.button(tokens, .primary) }.disabled(true))
+            let live = try Calm.render(tokens, Calm.button(tokens, .primary))
+            for rep in [direct, viaContainer, live] { everyPixel(rep) }
+            for (a, b) in [(direct, viaContainer), (live, viaContainer)] {
+                let changed = timed({ Calm.differing(a, b) }, { Calm.differingPixelByPixel(a, b) })
+                #expect(changed.0 == changed.1, "(\(voice)) container differing: \(changed.0) vs \(changed.1)")
+            }
+            func footer(_ canConfirm: Bool) -> some View {
+                CeremonySheetFooter(
+                    tokens: tokens, blocker: nil, restingLine: "", confirmTitle: "Divide",
+                    canConfirm: canConfirm, cancel: {}, confirm: {})
+                    .padding(.horizontal, 8)
+            }
+            let open = try Calm.render(tokens, footer(true))
+            let shut = try Calm.render(tokens, footer(false))
+            let lone = try Calm.render(
+                tokens,
+                Button("Divide") {}
+                    .buttonStyle(CalmButtonStyle(tokens: tokens, role: .primary))
+                    .disabled(true))
+            for rep in [open, shut, lone] { everyPixel(rep) }
+            let columns = timed({ Calm.differingColumns(open, shut) }, { Calm.differingColumnsPixelByPixel(open, shut) })
+            #expect(columns.0 == columns.1, "(\(voice)) columns: \(columns.0.count) vs \(columns.1.count)")
+            if let first = columns.1.first, let last = columns.1.last {
+                let ink = timed({ Calm.strongestInk(shut, columns: first..<(last + 1)) },
+                                { Calm.strongestInkPixelByPixel(shut, columns: first..<(last + 1)) })
+                #expect(ink.0 == ink.1, "(\(voice)) the confirm's ink: \(ink.0) vs \(ink.1)")
+            }
+            let loneInk = timed({ Calm.strongestInk(lone) }, { Calm.strongestInkPixelByPixel(lone) })
+            #expect(loneInk.0 == loneInk.1, "(\(voice)) the lone button's ink: \(loneInk.0) vs \(loneInk.1)")
+        }
+        for line in tally.formats.sorted() { probeLog("calm · rep format · \(line)") }
+        probeLog("calm · \(tally.reps) reps · bytes road not taken \(tally.notTaken) · pixel mismatches \(tally.mismatches) · \(tally.aggregates) aggregates · bytes road \(String(format: "%.3f", tally.bytesSeconds)) s · one by one \(String(format: "%.3f", tally.oneByOneSeconds)) s")
+        #expect(tally.notTaken == 0, "every rep takes the bytes road (\(tally.notTaken) did not)")
+        #expect(tally.mismatches == 0, "every pixel's colour is the same both ways (\(tally.mismatches) differ)")
+    }
+}
+
+// MARK: - Row B: the literal-colour walk's two roads
+
+@Suite("ZZ VX-1324 U5c probe — the literal-colour walk's two roads", .serialized)
+struct ZZU5cLiteralColourRoadsProbe {
+    typealias Scan = NoLiteralColourTests
+
+    private static let hues = [
+        "white", "black", "red", "orange", "yellow", "green",
+        "blue", "gray", "grey", "purple", "pink", "brown", "mint", "teal",
+    ]
+    private static let forms = [
+        "srgbRed:", "calibratedRed:", "calibratedWhite:",
+        "NSColor(white:", "NSColor(red:", "UIColor(red:",
+        "Color(hue:", "Color(white:", "Color(red:",
+        "Color(.sRGB", "Color(.displayP3",
+    ]
+    private static let modifiers = ["foregroundStyle", "foregroundColor", "fill", "background", "stroke", "tint"]
+
+    /// Every spelling a line check looks for, one per line.
+    private static var spellings: [String] {
+        ["Color(hex:"] + forms + hues.map { "Color.\($0)" }
+            + hues.flatMap { hue in modifiers.map { "\($0)(.\(hue))" } }
+            + hues.map { "return .\($0)" } + hues.map { ".\($0).opacity(" }
+    }
+
+    private func both(
+        _ label: String, _ root: URL, allowed: Set<String>, allowedForms: [String: Set<String>]
+    ) throws -> (gated: (scanned: Int, offenders: [String]), whole: (scanned: Int, offenders: [String])) {
+        let start = Date()
+        let gated = try Scan.walk(root, allowed: allowed, allowedForms: allowedForms, gated: true)
+        let middle = Date()
+        let whole = try Scan.walk(root, allowed: allowed, allowedForms: allowedForms, gated: false)
+        let end = Date()
+        probeLog("colour · \(label) · scanned \(gated.scanned)/\(whole.scanned) · offenders \(gated.offenders.count)/\(whole.offenders.count) · gated \(String(format: "%.3f", middle.timeIntervalSince(start))) s · line by line \(String(format: "%.3f", end.timeIntervalSince(middle))) s · reports equal \(gated.offenders.joined(separator: "\n") == whole.offenders.joined(separator: "\n"))")
+        return (gated, whole)
+    }
+
+    /// PREDICTED: on the tree with its allowances both roads read the same files and find
+    /// nothing (the verdict and its report byte-identical); with no allowances both find the same
+    /// offenders, in the same order, and there are some (the canaries and the allowed forms); on a
+    /// constructed root every spelling's own line is caught both ways, the comment line, the bare
+    /// `.redo` and the shadow's black are not, and a file holding none is never read line by line.
+    @Test func theWalksTwoRoadsAgree() throws {
+        let root = Scan.appRoot.appendingPathComponent(Scan.scannedRoots[0])
+        let tree = try both("the tree, its allowances", root, allowed: Scan.allowed, allowedForms: Scan.allowedForms)
+        #expect(tree.gated.scanned == tree.whole.scanned && tree.gated.offenders == tree.whole.offenders)
+        #expect(tree.whole.offenders.isEmpty, "the tree's verdict: \(tree.whole.offenders)")
+
+        let bare = try both("the tree, no allowances", root, allowed: [], allowedForms: [:])
+        #expect(bare.gated.scanned == bare.whole.scanned && bare.gated.offenders == bare.whole.offenders)
+        #expect(!bare.whole.offenders.isEmpty, "with no allowances the allowed literals are found")
+        for line in bare.whole.offenders { probeLog("colour · no allowances · \(line)") }
+
+        let made = FileManager.default.temporaryDirectory.appendingPathComponent("u5c-literal-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: made, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: made) }
+        let spellings = Self.spellings
+        var lines = spellings.enumerated().map { "let made\($0.offset) = \($0.element)" }
+        lines += ["// Color.red in a comment", "return .redo", ".shadow(color: .black.opacity(0.2))"]
+        try lines.joined(separator: "\n").write(to: made.appendingPathComponent("Offenders.swift"), atomically: true, encoding: .utf8)
+        try "let calm = tokens.ink\n".write(to: made.appendingPathComponent("Clean.swift"), atomically: true, encoding: .utf8)
+        let constructed = try both("a constructed root", made, allowed: [], allowedForms: [:])
+        #expect(constructed.gated.scanned == 2 && constructed.whole.scanned == 2)
+        #expect(constructed.gated.offenders == constructed.whole.offenders)
+        for (index, spelling) in spellings.enumerated() {
+            #expect(constructed.gated.offenders.contains { $0.contains("Offenders.swift:\(index + 1) — ") },
+                    "the spelling \(spelling) on line \(index + 1) is caught")
+        }
+        for extra in 1...3 {
+            #expect(!constructed.gated.offenders.contains { $0.contains("Offenders.swift:\(spellings.count + extra) — ") },
+                    "line \(spellings.count + extra) (\(lines[spellings.count + extra - 1])) is not an offender")
+        }
+        #expect(!constructed.gated.offenders.contains { $0.contains("Clean.swift") })
+        let gate = try Scan.anySpelling()
+        let clean = "let calm = tokens.ink\n"
+        #expect(gate.firstMatch(in: clean, range: NSRange(clean.startIndex..., in: clean)) == nil,
+                "a file holding no spelling is never read line by line")
+        probeLog("colour · constructed · \(spellings.count) spellings · \(constructed.gated.offenders.count) offenders both ways")
+    }
+}

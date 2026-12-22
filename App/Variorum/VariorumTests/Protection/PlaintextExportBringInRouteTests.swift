@@ -14,7 +14,7 @@ import Testing
 @testable import Variorum
 import VariorumCore
 
-@Suite("VX-309 U1b — T-8: a plaintext export brought in through AppBootstrap (throwaway scope, temp slot)", .serialized)
+@Suite("VX-309 U1b — T-8: a plaintext export brought in through AppBootstrap (throwaway scope, temp slot)", .serialized, .keptDefaults(suite: PassphraseReminderLedger.testSuiteName))
 @MainActor
 struct PlaintextExportBringInRouteTests {
     static func titles(_ url: URL, key: StoreKey, scratch: URL) throws -> [String?] {

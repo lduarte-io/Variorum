@@ -402,7 +402,7 @@ struct SyncSessionFenceTests {
 // (MINOR)
 
 @MainActor
-@Suite("Idle sweep mark scoping & error posture (Phase 8, review round 1)")
+@Suite("Idle sweep mark scoping & error posture (Phase 8, review round 1)", .keptIdleSweepMarks)
 struct IdleSweepMarkTests {
     @Test func aDevStoreSweepNeverAdvancesTheRealStoresMark() async throws {
         let devKey = IdleCommitScheduler.markDefaultsKey(for: .dev)
@@ -424,6 +424,7 @@ struct IdleSweepMarkTests {
             AppSession(database: db)
         }
         // Default (UserDefaults-backed) persistence, DEV variant.
+        KeptIdleSweepMarks.expectKept()
         let devScheduler = IdleCommitScheduler(
             database: db, runner: session.runner, storeVariant: .dev,
             now: { Date(timeIntervalSince1970: 1_782_864_000 + 48 * 3600) })

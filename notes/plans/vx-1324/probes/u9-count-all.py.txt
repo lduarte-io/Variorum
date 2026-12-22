@@ -1,0 +1,20 @@
+# u9-count-all — the @Test functions (and XCTest `func test…` methods) in a test target's Swift files,
+# comments and strings blanked by count-tests.py's own reader; the scratchpad skipped. Read-only.
+# Usage: python3 -I count-all.py <count-tests.py> <folder> [<folder> ...]
+import os, re, sys
+src = open(sys.argv[1]).read()
+exec(src.split("def body_end")[0])   # brings in `blank`
+for root in sys.argv[2:]:
+    at = xc = 0; per = {}
+    for dp, dn, fn in os.walk(root):
+        if 'scratchpad' in os.path.relpath(dp, root).split(os.sep): continue
+        for f in fn:
+            if not f.endswith('.swift'): continue
+            code = blank(open(os.path.join(dp, f), encoding='utf-8').read())
+            a = len(re.findall(r'@Test\b', code)); x = len(re.findall(r'\bfunc\s+test[A-Z0-9_]\w*\s*\(', code))
+            at += a; xc += x; per[f] = (a, x)
+    print(f"{root}: @Test {at}, XCTest func test… {xc}")
+    globals()['per_' + str(len([k for k in globals() if k.startswith('per_')]))] = per
+a, b = per_0, per_1
+for f in sorted(set(a) | set(b)):
+    if a.get(f, (0, 0)) != b.get(f, (0, 0)): print(f"  {f}: {a.get(f, (0, 0))} -> {b.get(f, (0, 0))}")

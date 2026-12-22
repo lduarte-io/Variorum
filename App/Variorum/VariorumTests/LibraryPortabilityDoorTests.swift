@@ -65,7 +65,7 @@ private struct DoorTestKeyProvider: SyncKeyProviding {
 }
 
 @MainActor
-@Suite("13x U2 — the doors + the restore-hold (Mac pins)")
+@Suite("13x U2 — the doors + the restore-hold (Mac pins)", .keptDefaults(suite: PassphraseReminderLedger.testSuiteName))
 struct LibraryPortabilityDoorTests {
     private func temporaryDirectory() throws -> URL {
         let url = FileManager.default.temporaryDirectory

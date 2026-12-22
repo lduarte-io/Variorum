@@ -229,14 +229,41 @@ struct TakesEntryBandTests {
     /// it lives `ArrivalFlash.stateLifetime` (1.2 s) before its own task
     /// clears it. A look runs only at an await, so the fine poll reads the
     /// state after every await, and no draw stands between the look and the
-    /// read. The ENTRY landing's arrival is measured to come inside the shared
-    /// mount's own turns, before this poll begins: should those turns outlast
-    /// its life, nothing reads it (VX-1312). A restore's landing is made only
-    /// after the mount, once the article shows the restored words
-    /// (`TakesViewModel.landParkedRestore`), so its arrival follows the mount.
-    /// Returns whether it came; the caller reads it with no await between.
+    /// read. For a RESTORE's landing, made only after the mount once the
+    /// article shows the restored words (`TakesViewModel.landParkedRestore`),
+    /// so its arrival follows the mount. Returns whether it came; the caller
+    /// reads it with no await between.
     static func arrival(_ model: TakesViewModel, _ window: NSWindow, _ hosting: NSView) async -> Bool {
         await HostedEventWait.poll(window, hosting) { model.board.article.articleArrival != nil }
+    }
+
+    /// **The ENTRY landing's arrival, kept from the moment it is set.** The
+    /// entry landing arrives inside the mount's own turns (measured about
+    /// 0.3 s in), and a mount whose turns outlast the state's 1.2-s life left
+    /// a read after the mount nothing to read (VX-1312). The article brain is
+    /// the model's own and observable, so this watches it from before the
+    /// mount: the change hands a main-actor read to the queue while the value
+    /// is being set, ahead of the task that will clear it, and the read keeps
+    /// the first arrival it finds.
+    @MainActor
+    final class EntryArrival {
+        private(set) var first: TakesArticleScroll.ArticleArrival?
+
+        init(_ article: TakesArticleScroll) { watch(article) }
+
+        private func watch(_ article: TakesArticleScroll) {
+            withObservationTracking { _ = article.articleArrival } onChange: { [weak self, weak article] in
+                Task { @MainActor in
+                    guard let self, let article, self.first == nil else { return }
+                    if let arrival = article.articleArrival { self.first = arrival } else { self.watch(article) }
+                }
+            }
+        }
+
+        /// Whether the arrival came (the fine poll, under the shared bound).
+        func came(_ window: NSWindow, _ hosting: NSView) async -> Bool {
+            await HostedEventWait.poll(window, hosting) { self.first != nil }
+        }
     }
 
     /// The entry fact, the way the app sets it (the reveal pins' road).
@@ -522,10 +549,11 @@ struct TakesEntryBandTests {
             defer { router.unregisterDetail(token); router.forgetCurrentBlock(for: fixture.postID) }
             let model = try await landingModel(session: session, fixture: fixture, db: db)
             let row = try #require(model.projection.slots.first { $0.blockID == target.block }?.placementID)
+            let entry = EntryArrival(model.board.article)
             let (window, hosting) = await mount(model)
-            let arrived = await Self.arrival(model, window, hosting)
+            let arrived = await entry.came(window, hosting)
             #expect(arrived, "the entry landing arrived within \(Int(HostedEventWait.bound)) s")
-            #expect(model.board.article.articleArrival?.placementID == row,
+            #expect(entry.first?.placementID == row,
                     "the arrival names her row")
             await settle(window, hosting, until: { false }, maxTurns: 6)
             let key = "takes|\(ObjectIdentifier(model.board.article))|\(row)"
@@ -555,8 +583,9 @@ struct TakesEntryBandTests {
             let token = enterOn(target, router, fixture.postID)
             defer { router.unregisterDetail(token); router.forgetCurrentBlock(for: fixture.postID) }
             let model = try await landingModel(session: session, fixture: fixture, db: db)
+            let entry = EntryArrival(model.board.article)
             let (window, hosting) = await mount(model)
-            let arrived = await Self.arrival(model, window, hosting)
+            let arrived = await entry.came(window, hosting)
             #expect(arrived, "non-vacuity: the entry arrived (within \(Int(HostedEventWait.bound)) s)")
             await settle(window, hosting, until: { false }, maxTurns: 6)
             let mine = ArrivalFlashOracle.seen.keys.filter {

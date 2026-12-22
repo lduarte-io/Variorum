@@ -17,7 +17,7 @@ import VariorumCore
 @testable import Variorum
 
 @MainActor
-@Suite("Auth wiring (Phase 9c, Step 5)")
+@Suite("Auth wiring (Phase 9c, Step 5)", .keptIdleSweepMarks)
 struct Phase9cAuthWiringTests {
     private static let testAuthConfiguration = AuthConfiguration(
         projectURL: URL(string: "https://variorum-project.supabase.co")!,
@@ -89,6 +89,7 @@ struct Phase9cAuthWiringTests {
             $0.ownerIdentity = OwnerIdentity { authStore.load()?.userID }
         } operation: { @MainActor in
             let session = AppSession(database: db)
+            KeptIdleSweepMarks.expectKept()
             let services = AppServices(
                 session: session, storeVariant: storeVariant,
                 backupEnabled: false,
@@ -376,6 +377,7 @@ struct Phase9cAuthWiringTests {
             $0.date = .constant(Date(timeIntervalSince1970: 1_782_864_000))
             $0.ownerIdentity = OwnerIdentity { authStore.load()?.userID }
         } operation: { @MainActor in
+            KeptIdleSweepMarks.expectKept()
             let services = AppServices(
                 session: AppSession(database: db), storeVariant: .real,
                 backupEnabled: false,
@@ -412,6 +414,7 @@ struct Phase9cAuthWiringTests {
             $0.date = .constant(Date(timeIntervalSince1970: 1_782_864_000))
             $0.ownerIdentity = OwnerIdentity { authStore.load()?.userID }
         } operation: { @MainActor in
+            KeptIdleSweepMarks.expectKept()
             let services = AppServices(
                 session: AppSession(database: db), storeVariant: .dev,
                 backupEnabled: false,
@@ -451,6 +454,7 @@ struct Phase9cAuthWiringTests {
             $0.date = .constant(Date(timeIntervalSince1970: 1_782_864_000))
             $0.ownerIdentity = OwnerIdentity { authStore.load()?.userID }
         } operation: { @MainActor in
+            KeptIdleSweepMarks.expectKept()
             let services = AppServices(
                 session: AppSession(database: db), storeVariant: .dev,
                 backupEnabled: false,
@@ -492,6 +496,7 @@ struct Phase9cAuthWiringTests {
             $0.date = .constant(Date(timeIntervalSince1970: 1_782_864_000))
             $0.ownerIdentity = OwnerIdentity { authStore.load()?.userID }
         } operation: { @MainActor in
+            KeptIdleSweepMarks.expectKept()
             let services = AppServices(
                 session: AppSession(database: db), storeVariant: .real,
                 backupEnabled: false,
