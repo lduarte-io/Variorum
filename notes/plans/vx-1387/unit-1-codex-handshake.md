@@ -2,7 +2,7 @@
 
 Brief: `notes/plans/fixes/vx-1387-closing-wave-2.md`, UNIT 1 BRIEF. Branch `vx-1387-closing-wave-2`.
 
-**Not done here, said first:** no fix line and no pin is written in this session (pieces 0–2 only); no app was launched and no hosted test was run.
+**Not done here, said first:** the use leg on the Debug door is planned, not run (it waits for the orchestrator's GO); no app was launched and no hosted test was run.
 
 ## LIVE STATUS
 
@@ -10,8 +10,13 @@ Brief: `notes/plans/fixes/vx-1387-closing-wave-2.md`, UNIT 1 BRIEF. Branch `vx-1
 |---|---|
 | 0 — the real request | DONE — CAPTURED from the real client (codex-cli 0.179.0), not reconstructed |
 | 1 — reproduce, trace | DONE — reproduced headless, traced to the line |
-| 2 — the proposal | WRITTEN — waits on the orchestrator's ruling |
-| 3 — pins, then the fix | NOT STARTED — waits on the orchestrator's ruling |
+| 2 — the proposal | RULED — accepted, object values only (A-1387-5, conditions a–f) |
+| 3a — the socket pins, red on the code as it stands | DONE — 5 of 7 red, the two guards green |
+| 3b — the fix and the pure rule's pins | NOT STARTED |
+| 3c — red by behavioural revert, the two mutants | NOT STARTED |
+| 3d — `VariorumMCPTests` whole | NOT STARTED |
+| 3e — the real client against a harness host, headless | NOT STARTED |
+| 3f — the package files unmoved | NOT STARTED |
 | 4 — the use leg's window plan | NOT STARTED |
 
 No revert is in flight.
@@ -113,6 +118,28 @@ TRACE Request<Initialize>: DecodingError.dataCorrupted: Data was corrupted. Debu
 Reverts and mutants for piece 3: the call at :482 put back to `opening.firstFrame` (1, 2 and 3's mixed case red); "leave out every value" and "drop the field whole" (5 red).
 
 **One addition to the evidence, headless:** before the use leg on the Debug app, the real Codex client can be run (same fence, separate configuration) with its stdio carried to a harness host's socket, so the real client finishes its handshake against the fixed server code with nothing on screen. It does not replace the use leg.
+
+## Piece 3 — the pins, then the fix
+
+### 3a. The socket pins, on the code as it stands
+
+`Tests/VariorumMCPTests/MCPClientCapabilitiesServerTests.swift`, seven pins over a real `MCPServerHost` with raw lines. They name nothing of the rule, so they compile without it. `swift test --filter MCPClientCapabilitiesServerTests` before any fix:
+
+`✘ Test run with 7 tests in 1 suite failed after 3.279 seconds with 9 issues.`
+
+| Pin | Before the fix |
+|---|---|
+| Codex's captured handshake finishes and serves | RED — the `initialize` hears -32603 on id 1 |
+| Codex arriving while the library is locked: answered, then served after the unlock | RED — the same answer, and never named |
+| Codex's waiting setup: answered, then served at her Allow | RED — the same answer |
+| What is pipelined behind Codex's `initialize` in the same write, the last frame torn in half, is served whole (condition b) | RED — the `initialize` hears -32603 |
+| A string entry is accepted alone and beside an object entry | RED on the second case; the first is accepted today |
+| Thirteen malformed requests are still refused, -32603 on id 1 | green (a guard; the mutants turn it red) |
+| The door's own refusals read the request as it came (condition d): another client's key on a string id, a name holding a null character | green (a guard) |
+
+The pins of the pure rule itself (same bytes back, everything else equal) must name the function, so they land with the fix and are shown red by the mutants.
+
+**Condition (c), the search.** `grep -rn "MCPSocketTransport(\|replay:" Sources App/Variorum --include=*.swift` finds one construction of the transport in the product, `MCPSession.swift:481-482`, and `replay:` is the only way a frame read before the transport reaches the SDK. The ordinary admission, the held connection and the waiting setup are three branches above that one line. All three are pinned, since each ends in a different state.
 
 ## FOR THE ORCHESTRATOR
 
