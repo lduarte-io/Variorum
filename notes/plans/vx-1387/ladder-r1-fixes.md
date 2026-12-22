@@ -15,8 +15,8 @@ Brief: `notes/plans/vx-1387/ladder.md`, THE FIX SESSION'S BRIEF. The findings: `
 | 8 | the claim's line vouches for a part run by hand | RED (`run-claim-line`) | `Run.let_go`, `Whole.unasked` | DONE |
 | 9 | a host left over by an enumeration that timed out (pin first; green means record only) | RED (`enum-leaves-a-host`): not hollow | `Run.whole`, `Run.host_gone`, `Run.let_go` | DONE |
 | A-1387-8 | a part set aside only for losing the front does not count once run again | RED (`check-lost-front`) | `Reading.lost_the_front`, `Whole.aside_lines`, `Whole.outcome` | DONE |
-| 6 | the rewritten handshake frame keeps the request's id | PENDING | PENDING | NOT STARTED |
-| 6b | the MCP product whole; the real client again, headless and fenced | — | — | NOT STARTED |
+| 6 | the rewritten handshake frame keeps the request's id | RED (`onlyObjectEntriesLeaveAndEverythingElseIsEqual`, and over the socket `theAnswerCarriesTheIDAsItWasSent`) | `MCPHandshake.replayed` | DONE |
+| 6b | the MCP product whole; the real client again, headless and fenced | — | — | DONE |
 | 7 | an empty answer leaves the board snapshot as it is | PENDING | PENDING | NOT STARTED |
 | 5 | the wording, and the final comment pass | — (wording) | PENDING | NOT STARTED |
 | — | the closing runs of step 5 | — | — | NOT STARTED |
@@ -120,6 +120,42 @@ Neither named nor held: the finding is not hollow. That a real host outlives its
 **Against real runs:** the three kept RED run folders in the December worktrees were read with the new rule: none reads as a lost front (their failures are other tests), and their findings are word for word the ones the allow-list expects. No kept run on this Mac ever failed its close, so the rule has met a lost front only in the pins.
 
 **Mutants:** `lost-front-still-counts`, `any-red-is-a-lost-front`, `lost-front-over-a-crash`, `lost-front-over-an-outside-issue`, `lost-front-not-run-again`, `run-again-unsaid`: all red.
+
+### Finding 6 — the rewritten frame keeps the request's id
+
+**The mechanism.** A rewritten frame is decoded and encoded through the SDK's `Value`, whose DECODER turns any text shaped like a data URL into data and whose encoder writes data back in base64. The SDK reads every request's parameters through that trip anyway; it reads the id with its own `ID` type, which does not. So the one field the rewrite changed was a text id of that shape, and the answer came on an id the client never sent.
+
+**The pins on the code as it stood.** `"data:,one"` joined the ids of `onlyObjectEntriesLeaveAndEverythingElseIsEqual`:
+
+> ✘ Test onlyObjectEntriesLeaveAndEverythingElseIsEqual() recorded an issue at MCPClientCapabilitiesServerTests.swift:333:13: Expectation failed: try canonical(MCPHandshake.replayed(sent)) == canonical(left) — ↳ id "data:,one"
+
+and the symptom itself, over the real host's socket (`theAnswerCarriesTheIDAsItWasSent`, added):
+
+> ✘ Test run with 11 tests in 2 suites failed after 0.479 seconds with 2 issues.
+
+**The fix, and why this road.** The text id is read from the frame as plain text and put back into the rewritten request: `Value` holds a text as it is when it is handed one; only decoding converts it. An id that is a number or null goes the way it went. The other road, rewriting the whole frame as plain JSON, was tried in a throwaway and turned down: `JSONSerialization` reads `-1e999` as an infinite number and then raises an Objective-C exception on writing it, so a client could have ended the app with one number in its `initialize`.
+
+> ✔ Test run with 11 tests in 2 suites passed after 0.486 seconds.
+
+### Finding 6, continued — the MCP product whole, and the real client again
+
+`SWT_EXPERIMENTAL_MAXIMUM_PARALLELIZATION_WIDTH=24 swift test --filter 'VariorumMCPTests\.'`:
+
+> ✔ Test run with 955 tests in 166 suites passed after 29.359 seconds.
+
+955 executed, 0 skipped, 0 failed (no `skipped` line and no `✘` in its log); 954 before, and the one added pin.
+
+**The headless real-client leg, as piece 3e ran it.** The scripts are the committed ones (`probes/use-leg/`: `client.zsh`, `drive.pl`, `model.pl`, `fence.sb`, the throwaway host), driven by a copy of that session's own last dry-run script over fresh folders. The installed client (`codex` 0.179.0) ran in the same fence: its own fresh home and configuration folder, the sandbox profile that denies it the global configuration folder and any outside network, nothing on screen. As in 3e and said again: the shim is the product's sources with its home folder changed to a scratch one, the library is in memory, the approval was given by an operation. On the fixed code:
+
+> CLIENT says mcpServer/startupStatus/updated {"durationMs":12,"environmentId":null,"error":null,"failureReason":null,"name":"variorum-dev","status":"ready",…}
+>
+> CLIENT call answered {"content":[{"text":"{t:\"the dunes\"}\n\nmarram on the dunes","type":"text"}],"isError":false}
+>
+> MODEL was offered: export_note, list_my_activity, list_note_lineage, list_notes, read_note, search, show_in_app
+>
+> HOST CF46 initializeAnswered named=codex-mcp-client
+
+The throwaway host was in `Tests/` only while it ran and was never staged. This does not replace the use leg on the Debug door (A-1387-9).
 
 ## FOR THE ORCHESTRATOR
 
