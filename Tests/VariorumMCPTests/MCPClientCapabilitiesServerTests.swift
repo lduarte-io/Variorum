@@ -271,3 +271,65 @@ struct MCPClientCapabilitiesServerTests {
         return await socket.next()
     }
 }
+
+@Suite("A client's experimental capabilities: the frame the SDK is handed (pure)")
+struct MCPReplayedFrameTests {
+    /// A frame's meaning as text, its keys sorted (so `true` is never `1`).
+    private func canonical(_ frame: Data) throws -> String {
+        let object = try JSONSerialization.jsonObject(with: frame)
+        return String(decoding: try JSONSerialization.data(withJSONObject: object, options: [.sortedKeys]), as: UTF8.self)
+    }
+
+    /// With no entry to leave out the SAME BYTES come back: every client that
+    /// declares none, a string entry, every malformed shape, and any frame that
+    /// is no `initialize`, whatever it carries.
+    @Test func aFrameWithNothingToLeaveOutIsTheSameBytes() {
+        let frames = [
+            CapturedClaudeCode.initialize, CapturedCodex.statusCheck,
+            AnnounceRawClient.initialize("any", id: 4),
+            CapturedCodex.initialize(capabilities: #"{"experimental":{"a":"b"}}"#),
+            CapturedCodex.initialize(capabilities: #"{ "experimental" : {} }"#),
+            CapturedCodex.initialize(capabilities: #"{"experimental":null}"#),
+            CapturedCodex.initialize(capabilities: "null"),
+            CapturedCodex.initialize(capabilities: "[]"),
+            CapturedCodex.initialize(capabilities: #"{"experimental":[{}]}"#),
+            CapturedCodex.initialize(capabilities: #"{"experimental":"a"}"#),
+            CapturedCodex.initialize(capabilities: #"{"experimental":5}"#),
+            CapturedCodex.initialize(capabilities: #"{"experimental":{"a":true,"b":1,"c":[{}],"d":null}}"#),
+            #"{"jsonrpc":"2.0","id":1,"method":"initialize"}"#,
+            CapturedCodex.initialize.replacingOccurrences(of: #""method":"initialize""#, with: #""method":"tools/list""#),
+            "[\(CapturedCodex.initialize)]", CapturedCodex.discover, CapturedCodex.listTools, "not json", "",
+        ]
+        for frame in frames {
+            let bytes = Data(frame.utf8)
+            #expect(MCPHandshake.replayed(bytes) == bytes, "\(frame)")
+        }
+    }
+
+    /// Codex's request reaches the SDK with its one experimental entry gone and
+    /// everything else equal.
+    @Test func codexsRequestLosesItsExperimentalEntryAndNothingElse() throws {
+        let expected = CapturedCodex.initialize.replacingOccurrences(of: #"{"codex/auth-change":{}}"#, with: "{}")
+        #expect(expected != CapturedCodex.initialize)
+        #expect(try canonical(MCPHandshake.replayed(Data(CapturedCodex.initialize.utf8))) == canonical(Data(expected.utf8)))
+    }
+
+    /// Only the entries that are objects leave — an empty one, a nested one —
+    /// and what stands beside them stays: a string, a malformed entry for the
+    /// SDK to refuse, unknown capabilities, unknown parameters, the text as
+    /// written, and the id, a string or a number.
+    @Test func onlyObjectEntriesLeaveAndEverythingElseIsEqual() throws {
+        for id in ["1", "0", "-7", "9007199254740993", #""one""#, "null"] {
+            func frame(_ experimental: String) -> Data {
+                Data(#"""
+                    {"id":\#(id),"method":"initialize","params":{"_meta":{"n":1.5,"deep":[{"a":{}},null,false]},"capabilities":\#
+                    {"experimental":\#(experimental),"extensions":{"x":{"y":{}}},"roots":{"listChanged":true},"sampling":{}},\#
+                    "clientInfo":{"name":"caf\u00e9 \u201cx\u201d / \"y\"","version":"1"},"protocolVersion":"2025-11-25"},"jsonrpc":"2.0"}
+                    """#.utf8)
+            }
+            let sent = frame(#"{"empty":{},"kept":"text","nested":{"a":{"b":[1]}},"flag":true,"list":[{}]}"#)
+            let left = frame(#"{"kept":"text","flag":true,"list":[{}]}"#)
+            #expect(try canonical(MCPHandshake.replayed(sent)) == canonical(left), "id \(id)")
+        }
+    }
+}

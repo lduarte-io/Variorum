@@ -12,14 +12,14 @@ Brief: `notes/plans/fixes/vx-1387-closing-wave-2.md`, UNIT 1 BRIEF. Branch `vx-1
 | 1 — reproduce, trace | DONE — reproduced headless, traced to the line |
 | 2 — the proposal | RULED — accepted, object values only (A-1387-5, conditions a–f) |
 | 3a — the socket pins, red on the code as it stands | DONE — 5 of 7 red, the two guards green |
-| 3b — the fix and the pure rule's pins | NOT STARTED |
-| 3c — red by behavioural revert, the two mutants | NOT STARTED |
+| 3b — the fix and the pure rule's pins | DONE — 10 of 10 green |
+| 3c — red by behavioural revert, the two mutants | IN PROGRESS — reverts R1, M1, M2 named in 3c below; the committed tree is the restore |
 | 3d — `VariorumMCPTests` whole | NOT STARTED |
 | 3e — the real client against a harness host, headless | NOT STARTED |
 | 3f — the package files unmoved | NOT STARTED |
 | 4 — the use leg's window plan | NOT STARTED |
 
-No revert is in flight.
+Reverts are in flight only while 3c reads IN PROGRESS; `git diff` against the last commit shows what is reverted.
 
 ## Piece 0 — the real request (captured)
 
@@ -140,6 +140,22 @@ Reverts and mutants for piece 3: the call at :482 put back to `opening.firstFram
 The pins of the pure rule itself (same bytes back, everything else equal) must name the function, so they land with the fix and are shown red by the mutants.
 
 **Condition (c), the search.** `grep -rn "MCPSocketTransport(\|replay:" Sources App/Variorum --include=*.swift` finds one construction of the transport in the product, `MCPSession.swift:481-482`, and `replay:` is the only way a frame read before the transport reaches the SDK. The ordinary admission, the held connection and the waiting setup are three branches above that one line. All three are pinned, since each ends in a different state.
+
+### 3b. The fix
+
+`MCPHandshake.replayed(_:)`, pure, and its one call at `MCPSession.swift:482` (`replay: [MCPHandshake.replayed(opening.firstFrame)]`). It is the proposal as ruled: the object-valued entries of `params.capabilities.experimental` in an `initialize` are left out; with none to leave out the same bytes come back. The comment at the SDK's naming check now says the frame arrives through it. Nothing else in the door changed.
+
+Three pure pins land with it (`MCPReplayedFrameTests`, same file): a frame with nothing to leave out is the same bytes (condition a; nineteen frames, Claude Code's captured `initialize` and Codex's status check among them, and a non-`initialize` frame carrying the entry); Codex's request loses its one entry and nothing else; only object entries leave and everything else is equal, across six kinds of id.
+
+`✔ Test run with 10 tests in 2 suites passed after 0.437 seconds.`
+
+### 3c. Red on old, and the mutants
+
+Each is one edit to a committed file, run, then restored with `git restore --staged --worktree <file>` and checked with an empty `git diff`:
+
+- **R1**, `MCPSession.swift`: the call put back to `replay: [opening.firstFrame]`.
+- **M1**, `MCPHandshake.swift`: "leave out every value" — `kept` is always empty.
+- **M2**, `MCPHandshake.swift`: "drop the field whole" — `experimental` removed whatever its shape.
 
 ## FOR THE ORCHESTRATOR
 
