@@ -9,7 +9,7 @@ Brief: `notes/plans/fixes/vx-1387-closing-wave-2.md`, UNIT 2 BRIEF. Branch `vx-1
 | Piece | State |
 |---|---|
 | 1 — the pin, red on the tool as it stands | DONE — 11 of 14 red, the three guards green |
-| 2 — the fix in `Tools/vx` | NOT STARTED — the design is below |
+| 2 — the fix in `Tools/vx` | DONE — 14 of 14 green |
 | 3 — red by behavioural revert, then the mutants | NOT STARTED |
 | 4 — the one live check, into a file outside the repo | NOT STARTED |
 
@@ -48,3 +48,7 @@ vx-pins: 14 expectations, 3 hold, 11 fail (R2 R3 R4 R5 R6 R7 R8 Q1 Q2 S2 S3)
 ```
 
 (`…` stands for the made-up rows the pin prints; "the snapshot" in S2 and S3 is the temporary folder's stand-in.) R1 green on the old tool is what makes its text the old renderer's own bytes: the fix has to keep it green.
+
+## Piece 2 — the fix
+
+As designed, in `Tools/vx` alone: `TEAMS`, the query's team filter and the team key it asks for, `of_our_teams` at the top of `render`, `--out`, and the refusal of arguments it cannot read (the usage text, exit 2). When an answer is wider than the request, `sync` says how many issues it left out, by count alone. The pins on the fix, on the Homebrew Python 3.12 and on macOS's own `/usr/bin/python3`: "vx-pins: 14 expectations, 14 hold, 0 fail". R1 is among them, so the two teams' board is the old renderer's text byte for byte.

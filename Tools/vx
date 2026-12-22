@@ -3,9 +3,12 @@
 
 Linear holds status; the repo holds truth. This tool keeps the repo's read-cheap mirror:
 
-  vx sync    Rewrite notes/TICKETS.md from Linear — open VX issues, grouped by project.
+  vx sync    Rewrite notes/TICKETS.md from Linear — the VX and VM teams' open issues,
+             grouped by project.
              Best-effort at bout start: no key / no network prints a notice and leaves
              the existing snapshot untouched (it carries its own generation stamp).
+  vx sync --out <file>
+             The same text into <file>; notes/TICKETS.md is not touched.
   vx key     How to store the API key.
 
 The key is a Linear PERSONAL API KEY, read from (first match wins):
@@ -29,23 +32,31 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 SNAPSHOT = REPO_ROOT / "notes" / "TICKETS.md"
 API = "https://api.linear.app/graphql"
 
+# The teams whose issues the snapshot may carry. The API key reads every team in the workspace and the
+# snapshot is published with the repo, so the query asks for these alone and `render` drops any other.
+TEAMS = ("VX", "VM")
+
 QUERY = """
 query Open($after: String) {
   issues(
     first: 100
     after: $after
-    filter: { state: { type: { nin: ["completed", "canceled"] } } }
+    filter: {
+      team: { key: { in: %s } }
+      state: { type: { nin: ["completed", "canceled"] } }
+    }
   ) {
     pageInfo { hasNextPage endCursor }
     nodes {
       identifier title url updatedAt
+      team { key }
       state { name type }
       project { name }
       labels { nodes { name } }
     }
   }
 }
-"""
+""" % json.dumps(TEAMS)
 
 STATE_ORDER = {"started": 0, "unstarted": 1, "triage": 2, "backlog": 3}
 
@@ -88,7 +99,13 @@ def fetch_open_issues(key):
         after = page["pageInfo"]["endCursor"]
 
 
+def of_our_teams(issues):
+    """The issues whose team is one of TEAMS. An issue that names no team is left out."""
+    return [i for i in issues if (i.get("team") or {}).get("key") in TEAMS]
+
+
 def render(issues):
+    issues = of_our_teams(issues)
     stamp = datetime.now().strftime("%Y-%m-%d %H:%M")
     lines = [
         "# TICKETS — the Linear snapshot",
@@ -127,7 +144,7 @@ def render(issues):
     return "\n".join(lines)
 
 
-def sync():
+def sync(out=None):
     key = keychain_key()
     if not key:
         print("vx sync: no API key in the Keychain (item 'variorum-linear') — snapshot left as-is.")
@@ -138,15 +155,22 @@ def sync():
     except Exception as e:  # network/auth: best-effort by design
         print(f"vx sync: Linear unreachable ({e}) — snapshot left as-is.")
         return 0
-    SNAPSHOT.write_text(render(issues))
-    print(f"vx sync: wrote {SNAPSHOT.relative_to(REPO_ROOT)} ({len(issues)} open tickets).")
+    (out or SNAPSHOT).write_text(render(issues))
+    kept = len(of_our_teams(issues))
+    print(f"vx sync: wrote {out or SNAPSHOT.relative_to(REPO_ROOT)} ({kept} open tickets).")
+    if kept < len(issues):
+        print(f"vx sync: Linear also answered {len(issues) - kept} issue(s) of other teams — left out.")
     return 0
 
 
 def main():
     cmd = sys.argv[1] if len(sys.argv) > 1 else "sync"
     if cmd == "sync":
-        return sync()
+        options = sys.argv[2:]
+        if not options:
+            return sync()
+        if len(options) == 2 and options[0] == "--out" and options[1]:
+            return sync(Path(options[1]))
     if cmd == "key":
         print(__doc__)
         return 0
