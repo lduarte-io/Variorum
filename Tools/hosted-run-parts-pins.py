@@ -10,8 +10,9 @@ Nothing here runs a test, a compiler, an app or a simulator, posts an event or t
 checkout: a copy of the tool, the REAL Tools/stage and Tools/assert-tests-ran, a made-up target and made-up products,
 under a HOME of its own, so a claim is made, read and released on a stage of the case's own. Stand-ins, first in PATH or
 beside the tool: xcodebuild (writes an enumeration, or a run's lines and bundle), xcrun (prints a made-up bundle's JSON
-as xcresulttool does), sample, active-host, WalkKit/guard.sh and hosted-run. The run-real cases use the real
-Tools/hosted-run, with only its two waits shortened. The tool's own waits are shortened in every copy.
+as xcresulttool does), sample, osascript, active-host, WalkKit/guard.sh and hosted-run. The run-real cases use the real
+Tools/hosted-run, with only its two waits shortened, and one of them the real Tools/active-host, which there refuses its
+one act before it comes to it. The tool's own waits are shortened in every copy.
 
 A mutant is the tool's text with exact pieces replaced: each piece must occur exactly once, or the mutant is STALE,
 which is never a pass. Every signal sent here goes to a process started here.
@@ -351,6 +352,9 @@ cat "$b/$4.json"
 SAMPLE = r"""#!/bin/zsh
 for (( i = 1; i < $#; i++ )); do [[ ${@[i]} == -file ]] && print -r -- "a stand-in sample" > ${@[i+1]}; done
 """
+OSASCRIPT = r"""#!/bin/sh
+echo "$*" >> "$PIN_CASE/osascript.calls"; echo "1 Finder"
+"""
 GUARD = r"""#!/bin/zsh
 zmodload zsh/datetime
 print -r -- "guard $EPOCHREALTIME $*" >> $PIN_CASE/order
@@ -400,9 +404,9 @@ class World:
         for name in ("stage", "assert-tests-ran"):
             shutil.copy2(HERE / name, tools / name)
         write_tool(tools / "hosted-run", replaced((HERE / "hosted-run").read_text(), REAL_WAITS.items()) if real else HOSTED_RUN_STAND_IN)
-        write_tool(tools / "active-host", ACTIVE_HOST_STAND_IN)
+        write_tool(tools / "active-host", (HERE / "active-host").read_text() if real == "road" else ACTIVE_HOST_STAND_IN)
         write_tool(tools / "WalkKit/guard.sh", GUARD)
-        for name, shim in (("xcodebuild", XCODEBUILD), ("xcrun", XCRUN), ("sample", SAMPLE)):
+        for name, shim in (("xcodebuild", XCODEBUILD), ("xcrun", XCRUN), ("sample", SAMPLE), ("osascript", OSASCRIPT)):
             write_tool(self.folder / "bin" / name, shim)
         (self.folder / "bin/python3").symlink_to(sys.executable)
         self.write_sources(sources())
@@ -914,6 +918,17 @@ def run_real_green(bench):
     code = world.run()
     return first(differs(code, 0, "exit"), wants(world.result, GREEN_SUMMARY, f"tree: {world.tree} (the same in every part)",
                                                  "restarts 0; new crash reports 0; Variorum instances at the end: "))
+
+
+@pin("with the REAL Tools/hosted-run and Tools/active-host: each part's line passes both, and xcodebuild is asked for the part's "
+     "own types, the alarm, the hold and the close, each once")
+def run_real_road(bench):
+    world = bench.world(real="road")
+    code = world.run()
+    asked = [sorted(named_in(line.split())) for line in world.got("xcodebuild.calls").splitlines() if "-enumerate-tests" not in line]
+    return first(differs((code, asked), (0, [sorted(part + EVERYWHERE) for part in LISTS]), "exit and types asked for"),
+                 wants(world.result, "the command's exit: 90 (by itself)"),
+                 "it brought something forward" if "set frontmost" in world.got("osascript.calls") else None)
 
 
 @pin("with the REAL Tools/hosted-run: a part stopped after its verdict with no readable bundle is INCOMPLETE, though its log reads GREEN")
