@@ -235,8 +235,9 @@ def beside_a_run(case, k, acts):
     if acts.get("spoil"):
         (case / "App/Variorum/DerivedData/evidence/whole/enumeration/enum.json").write_text("{")
     if acts.get("rebuild"):
-        note(case, "App/Variorum/DerivedData/p/Build/Products/Debug/Variorum.app/Contents/PlugIns/VariorumTests.xctest/"
-             "Contents/MacOS/VariorumTests", "rebuilt")
+        note(case, tests_of(case).relative_to(case), "rebuilt")
+    if acts.get("blind"):
+        helper_of(case).chmod(0)
     if acts.get("commit"):
         facts = json.loads((case / "facts.json").read_text())
         (case / "facts.json").write_text(json.dumps(dict(facts, tree=commit_in(case, dict(os.environ)))))
@@ -264,6 +265,15 @@ def CLAIM_OF(case):
 
 def app_of(case):
     return case / "App/Variorum/DerivedData/p/Build/Products/Debug/Variorum.app/Contents/MacOS/Variorum"
+
+
+def tests_of(case):
+    return app_of(case).parents[1] / "PlugIns/VariorumTests.xctest/Contents/MacOS/VariorumTests"
+
+
+def helper_of(case):
+    """A second executable beside the app's own."""
+    return app_of(case).with_name("helper")
 
 
 def named_process(path, script):
@@ -424,7 +434,7 @@ class World:
         (self.folder / "bin/python3").symlink_to(sys.executable)
         self.write_sources(sources())
         self.xctestrun = products / "Variorum_made-up.xctestrun"
-        for path in (app_of(self.folder), products / "Debug/Variorum.app/Contents/PlugIns/VariorumTests.xctest/Contents/MacOS/VariorumTests"):
+        for path in (app_of(self.folder), helper_of(self.folder), tests_of(self.folder)):
             write_tool(path, "made up\n")
         self.xctestrun.write_text("made up\n")
         for name in ("home", "tmp"):
@@ -851,6 +861,34 @@ def run_products_change(bench):
     world.shapes({}, {2: {"rebuild": True}})
     return first(stops_before(world, 5, 3, "the products are not the ones enumerated: checksum "),
                  wants(world.result, "part 2 of 4 — INCOMPLETE — the products changed around it", "NOT the same around every part"))
+
+
+@pin("products that cannot be read are never shown to be the ones enumerated: at the start they refuse the run; under a part, that "
+     "part is INCOMPLETE and no further one starts; for a part run by hand, INCOMPLETE; two readings that failed never agree")
+def run_products_unread(bench):
+    start = bench.world()
+    start.shapes({}, {2: {"rebuild": True}})
+    helper_of(start.folder).chmod(0)
+    seen = [differs((start.run("--release"), start.parts_run()), (70, []), "exit and parts, a file unreadable from the start"),
+            wants(start.said, "REFUSED (70) — the products cannot be checksummed (unreadable: Permission denied: ", "nothing was started"),
+            wants(start.stage("status"), f"STAGE HELD by '{CLAIM}'"), "it made the folder" if start.evidence.exists() else None]
+    under = bench.world()
+    under.shapes({}, {2: {"blind": True}})
+    seen += [stops_before(under, 5, 3, "the products cannot be checksummed, so nothing shows they are the ones enumerated (unreadable: "),
+             wants(under.result, "part 2 of 4 — INCOMPLETE — the products could not be checksummed around it (unreadable: ",
+                   "NOT the same around every part")]
+    hand = bench.world()
+    hand.put("guard.refuses", "5")
+    seen.append(differs(hand.run(), 5, "RUN's exit"))
+    helper_of(hand.folder).chmod(0)
+    subprocess.run(["/bin/zsh", str(hand.evidence / "plan/part-4.command")], env=hand.env, cwd="/", capture_output=True)
+    seen += [differs(hand.tool("check", hand.evidence), 5, "CHECK's exit, a part by hand"),
+             wants(hand.said, "RUN did not see it end, and the products cannot be checksummed, so nothing shows ")]
+
+    def never_read(state):
+        for reading, names in ((state["products"], ["checksum"]), *((ran, ["before", "after"]) for ran in state["parts"].values())):
+            reading.update({name: "unreadable: Permission denied: helper" for name in names})
+    return first(*seen, checks({}, 5, "part 1 of 4 — INCOMPLETE — the products could not be checksummed around it", state=never_read)(bench))
 
 
 @pin("a commit in the checkout under the run: no further part, INCOMPLETE, both commits named; the part it came under keeps its reading")
