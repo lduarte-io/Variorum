@@ -8,7 +8,7 @@
 |---|---|---|
 | 1 | The three reds traced again; fix 1's condition | DONE (below) — the condition HOLDS; A-1170-36's reading holds for reds 2 and 3, and is INCOMPLETE for red 1 |
 | 2a | Fix 1 — the local in `Coordinator.publishRememberedHeight(for:)` | THE RULED RENAME DONE (this row's commit): it is `remembered` now. The pin's helper reads 2 writes, 1 inside the door: STILL RED on `:2151`, held for FOR THE ORCHESTRATOR, 1 |
-| 2b | Fix 2 — the status line's fourth door in the pin; the comment in `TakesViewModel.swift` | NOT STARTED |
+| 2b | Fix 2 — the status line's fourth door in the pin; the comment in `TakesViewModel.swift` | DONE (this row's commit): the count is 4 and its sentence names the four; `TakesViewModel.swift`'s comment says "the doors below" (the number lives in the pin, which counts it). Headless read: RED before (4 found against 3), GREEN after. The hosted green PENDING |
 | 2c | Fix 3 — the header's spelling in the tutorial pin | NOT STARTED |
 | 3 | Mutants M1, M2 | NOT STARTED — no mutant is in the tree |
 | 4 | The build (`DerivedData/vx1170-u8`) | NOT STARTED — HELD for FOR THE ORCHESTRATOR, 1 (the product must be the final tree's) |

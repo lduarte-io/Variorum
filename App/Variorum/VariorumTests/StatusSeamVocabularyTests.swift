@@ -141,7 +141,7 @@ struct StatusSeamVocabularyTests {
         let slotWrites = source.split(separator: "\n").filter {
             isCode(String($0)) && $0.contains("statusSlot = ")
         }
-        #expect(slotWrites.count == 3,
-                "exactly three writers — setReceipt, setRefusal, clearStatus (found \(slotWrites.count))")
+        #expect(slotWrites.count == 4,
+                "exactly four writers — setReceipt(_:), setReceipt(_:whileStanding:), setRefusal, clearStatus (found \(slotWrites.count))")
     }
 }

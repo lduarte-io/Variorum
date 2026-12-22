@@ -192,7 +192,7 @@ final class TakesViewModel {
     ///
     /// It was `private(set)`, which in Swift means "private to the type AND
     /// its same-file extensions" — and this file is 2,600 lines, so 66 call
-    /// sites wrote the slot directly and the three doors below were a
+    /// sites wrote the slot directly and the doors below were a
     /// convention rather than a fence. That is precisely why the 18i ladder's
     /// J38 found EIGHT of them mis-classified against a green suite: a class
     /// decided at a bare assignment is invisible to any pin that reads the
