@@ -30,11 +30,15 @@ THE INVOCATION CONVENTION (every app-suite run a gate or a window reads; from Ap
       -- xcodebuild test-without-building -xctestrun "$X" -destination 'platform=macOS' "${only[@]}"
     ../../Tools/hosted-run --whole [--claim <the claim's name>] --evidence <a fresh folder> \\
       --expect-at-least <N> -- xcodebuild test-without-building -xctestrun "$X" -destination 'platform=macOS'
+  The whole Mac target runs in parts, each in a test host of its own:
+    ../../Tools/hosted-run-parts run --claim <name> [--release] --xctestrun "$X" \\
+      --evidence <a fresh folder> --expect-at-least <N>
+  Its result file is the gate's (Tools/hosted-run-parts --help).
   -collect-test-diagnostics never goes on TARGETED runs only, never on a whole-target run or a
   merge gate (VX-1315): --targeted adds it, and --whole refuses a command that carries it.
   A merge gate's named leg (the tests the in-front road skips) takes --targeted --gate. The
   Mac's activated road puts Tools/active-host after the --; the phone's runs are the same shape
-  with a simulator destination.
+  with a simulator destination. A part of the whole Mac run, in front, takes --targeted --gate too.
   By hand, the same reading:
     R=<a fresh path>.xcresult        # xcodebuild refuses an existing bundle
     xcodebuild test -scheme Variorum -destination 'platform=macOS' -resultBundlePath "$R" "${only[@]}" \\

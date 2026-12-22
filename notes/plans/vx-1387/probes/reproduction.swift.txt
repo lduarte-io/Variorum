@@ -1,0 +1,138 @@
+import Darwin
+import Foundation
+import MCP
+import Testing
+
+@testable import VariorumCore
+@testable import VariorumMCP
+@testable import VariorumMCPSocket
+
+// A THROWAWAY REPRODUCTION (never committed under Tests/): prints what the door
+// answers Codex's captured opening and its neighbours. It asserts nothing.
+@Suite("VX-1385 reproduction", .serialized)
+struct ZZCodexReproductionTests {
+    static func frames(_ file: String) throws -> [String] {
+        let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+        let text = try String(contentsOf: root.appendingPathComponent("notes/plans/vx-1387/probes/\(file)"), encoding: .utf8)
+        return text.split(separator: "\n").map(String.init)
+    }
+
+    static func short(_ answer: [String: Any]?) -> String {
+        guard let answer else { return "NO ANSWER (EOF or the bound)" }
+        let id = answer["id"].map { "\($0)" } ?? "-"
+        if let error = answer["error"] as? [String: Any] { return "id \(id) ERROR \(error["code"] ?? "?") «\(error["message"] ?? "")»" }
+        if let method = answer["method"] { return "NOTICE \(method)" }
+        let result = answer["result"] as? [String: Any] ?? [:]
+        if let tools = result["tools"] as? [[String: Any]] { return "id \(id) tools \(tools.compactMap { $0["name"] as? String })" }
+        if let info = result["serverInfo"] { return "id \(id) RESULT protocol \(result["protocolVersion"] ?? "?") capabilities \(result["capabilities"] ?? "?") serverInfo \(info)".replacingOccurrences(of: "\n", with: " ") }
+        return "id \(id) RESULT \(result)".replacingOccurrences(of: "\n", with: " ")
+    }
+
+    /// Codex approved with a grant, its opening replayed byte for byte in one write.
+    @Test func capturedOpenings() async throws {
+        for file in ["codex-0.179.0-session-start.jsonl", "codex-0.179.0-status-check.jsonl"] {
+            let h = try ServerHarness()
+            defer { h.tearDown() }
+            try await h.within {
+                let note = try h.operations.createPost(title: "a page")
+                let first = try await h.connect(as: "codex-mcp-client")
+                _ = try h.approve("codex-mcp-client", .init(rung: .read, scopeKind: .note, scopeID: note.id, duration: .always))
+                await h.hangUp(first)
+                let socket = try RawSocket(h, timeout: 3)
+                defer { socket.close() }
+                let frames = try Self.frames(file)
+                for frame in frames { print("REPRO \(file) >> \(frame.prefix(90))…") }
+                var bytes = MCPPreamble.line(key: try h.setupKey(for: "codex-mcp-client"))
+                for frame in frames { bytes.append(Data((frame + "\n").utf8)) }
+                _ = MCPShim.writeAll(socket.fd, bytes)
+                for _ in 0..<frames.filter({ $0.contains("\"id\"") }).count { print("REPRO \(file) << \(Self.short(await socket.next()))") }
+                socket.send(#"{"jsonrpc":"2.0","id":9,"method":"tools/call","params":{"name":"read_note","arguments":{"note_id":"\#(note.id)"}}}"#)
+                print("REPRO \(file) << then a call: \(Self.short(await socket.next()))")
+                print("REPRO \(file) connected names \(h.host.connectedClientNames)")
+            }
+        }
+    }
+
+    @Test func neighbours() async throws {
+        let info = #""clientInfo":{"name":"codex-mcp-client","title":"Codex","version":"0.179.0"}"#
+        func initialize(_ params: String) -> String { #"{"jsonrpc":"2.0","id":1,"method":"initialize","params":{\#(params)}}"# }
+        func caps(_ caps: String) -> String { initialize(#""protocolVersion":"2025-06-18","capabilities":\#(caps),"# + info) }
+        let captured = try Self.frames("codex-0.179.0-session-start.jsonl")[1]
+        let cases: [(String, String)] = [
+            ("as captured", captured),
+            ("captured, experimental removed", captured.replacingOccurrences(of: #""experimental":{"codex/auth-change":{}},"#, with: "")),
+            ("captured, experimental emptied", captured.replacingOccurrences(of: #"{"codex/auth-change":{}}"#, with: "{}")),
+            ("captured, extensions removed", captured.replacingOccurrences(of: #""extensions":{"codex/connection-lease":{}},"#, with: "")),
+            ("experimental string value", caps(#"{"experimental":{"a":"b"}}"#)),
+            ("experimental empty object", caps(#"{"experimental":{}}"#)),
+            ("experimental null", caps(#"{"experimental":null}"#)),
+            ("experimental value true", caps(#"{"experimental":{"a":true}}"#)),
+            ("experimental value number", caps(#"{"experimental":{"a":1}}"#)),
+            ("experimental value array", caps(#"{"experimental":{"a":[]}}"#)),
+            ("experimental value null", caps(#"{"experimental":{"a":null}}"#)),
+            ("experimental mixed string and object", caps(#"{"experimental":{"a":"b","c":{"d":1}}}"#)),
+            ("experimental an array", caps(#"{"experimental":[]}"#)),
+            ("experimental a string", caps(#"{"experimental":"a"}"#)),
+            ("experimental a number", caps(#"{"experimental":5}"#)),
+            ("elicitation with contents", caps(#"{"elicitation":{"form":{"applyDefaults":true},"url":{}}}"#)),
+            ("elicitation a string", caps(#"{"elicitation":"yes"}"#)),
+            ("sampling tools", caps(#"{"sampling":{"tools":{},"context":{}}}"#)),
+            ("roots listChanged a string", caps(#"{"roots":{"listChanged":"yes"}}"#)),
+            ("unknown capability", caps(#"{"tasks":{"list":{}}}"#)),
+            ("capabilities an array", caps("[]")),
+            ("capabilities null", caps("null")),
+            ("no capabilities", initialize(#""protocolVersion":"2025-06-18","# + info)),
+            ("no protocolVersion", initialize(#""capabilities":{},"# + info)),
+            ("protocolVersion a number", initialize(#""protocolVersion":5,"capabilities":{},"# + info)),
+            ("clientInfo without version", initialize(#""protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"codex-mcp-client"}"#)),
+            ("clientInfo without name", initialize(#""protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"version":"1"}"#)),
+            ("bad roots beside Codex's experimental", caps(#"{"experimental":{"codex/auth-change":{}},"roots":{"listChanged":"yes"}}"#)),
+            ("no version beside Codex's experimental", initialize(#""protocolVersion":"2025-06-18","capabilities":{"experimental":{"codex/auth-change":{}}},"clientInfo":{"name":"codex-mcp-client"}"#)),
+            ("jsonrpc 1.0", caps("{}").replacingOccurrences(of: #""jsonrpc":"2.0""#, with: #""jsonrpc":"1.0""#)),
+        ]
+        let h = try ServerHarness()
+        defer { h.tearDown() }
+        for (label, frame) in cases {
+            let socket = try RawSocket(h, timeout: 3)
+            socket.send(preamble: try h.setupKey(for: "codex-mcp-client"), frame)
+            print("NEIGHBOUR \(label) << \(Self.short(await socket.next()).prefix(170))")
+            socket.close()
+        }
+    }
+
+    /// The decode itself, step by step, as the SDK's typed handler runs it.
+    @Test func trace() throws {
+        let frame = try Self.frames("codex-0.179.0-session-start.jsonl")[1]
+        let params = try JSONSerialization.data(withJSONObject: (JSONSerialization.jsonObject(with: Data(frame.utf8)) as! [String: Any])["params"]!)
+        do { _ = try JSONDecoder().decode(Initialize.Parameters.self, from: params); print("TRACE params decode") } catch { print("TRACE Initialize.Parameters: \(error)") }
+        do { _ = try JSONDecoder().decode(Request<Initialize>.self, from: Data(frame.utf8)); print("TRACE request decodes") } catch { print("TRACE Request<Initialize>: \(error)") }
+    }
+
+    /// What follows once the initialize is past: Codex's own order (each step after the
+    /// answer before it), the initialize sent with its experimental object emptied, then
+    /// Codex's own tools/call frame aimed at read_note.
+    @Test func pastTheInitialize() async throws {
+        let h = try ServerHarness()
+        defer { h.tearDown() }
+        try await h.within {
+            let note = try h.operations.createPost(title: "a page")
+            let first = try await h.connect(as: "codex-mcp-client")
+            _ = try h.approve("codex-mcp-client", .init(rung: .read, scopeKind: .note, scopeID: note.id, duration: .always))
+            await h.hangUp(first)
+            let socket = try RawSocket(h, timeout: 5)
+            defer { socket.close() }
+            let frames = try Self.frames("codex-0.179.0-session-start.jsonl")
+            socket.send(preamble: try h.setupKey(for: "codex-mcp-client"), frames[0])
+            print("PAST << \(Self.short(await socket.next()))")
+            socket.send(frames[1].replacingOccurrences(of: #"{"codex/auth-change":{}}"#, with: "{}"))
+            print("PAST << \(Self.short(await socket.next()))")
+            socket.send(frames[2], frames[3])
+            print("PAST << \(Self.short(await socket.nextResponse()))")
+            let call = try Self.frames("codex-0.179.0-tool-call.jsonl")[0]
+                .replacingOccurrences(of: #""name":"noop","arguments":{}"#, with: #""name":"read_note","arguments":{"note_id":"\#(note.id)"}"#)
+            socket.send(call)
+            print("PAST << \(Self.short(await socket.nextResponse()))")
+            print("PAST connected \(h.host.connectedClientNames)")
+        }
+    }
+}

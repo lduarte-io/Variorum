@@ -1,5 +1,6 @@
 import Darwin
 import Foundation
+import MCP
 import VariorumCore
 import VariorumMCPSocket
 
@@ -11,8 +12,8 @@ import VariorumMCPSocket
 /// `Operations.admitMCPConnection` (the pure `MCPSetupKeyRule` inside one
 /// transaction): refused, it answers that frame with ONE honest JSON-RPC
 /// error — the shim's own refusal shape — and the connection closes; admitted,
-/// the frame is REPLAYED into the transport, so the SDK serves the connection
-/// from that frame on.
+/// the frame is REPLAYED into the transport (`replayed`), so the SDK serves the
+/// connection from that frame on.
 ///
 /// **THE PRE-INITIALIZE WINDOW** (`notes/plans/fixes/vx-180-discover-probe.md`).
 /// A client may speak BEFORE its `initialize`: Claude Code 2.1.296 pipelines a `server/discover` request
@@ -241,6 +242,47 @@ enum MCPHandshake {
         else { return nil }
         return (name, info["version"] as? String)
     }
+
+    /// **The opening's frame as the SDK is handed it** (pure): every opening
+    /// goes to the SDK through this. MCP spells a client's EXPERIMENTAL
+    /// capabilities as objects (`{ [key: string]: object }`); the pinned SDK
+    /// types them as strings, so one object throws in its decoder, the whole
+    /// `initialize` is answered -32603 and the connection is never named. Each
+    /// entry whose value is an object is therefore left out. The client loses
+    /// nothing by it: the door's own answer declares nothing experimental, which
+    /// is how MCP says a server supports none.
+    ///
+    /// Everything else is the SDK's to judge as it came: a string entry stays,
+    /// and an entry or a field of any other shape (malformed by MCP) is refused
+    /// there. With nothing to leave out the SAME BYTES come back. A rewritten
+    /// frame goes through the SDK's own `Value`, the round trip the SDK gives
+    /// every request's parameters before it reads them. The id takes no such
+    /// trip there and the answer must carry the one the client sent, so a text
+    /// id is put back as it came (`Value` reads a text shaped like a data URL as
+    /// data and writes it in base64). Only the replay is rewritten: what the
+    /// door decides or answers from an opening reads the frame as it came. The
+    /// trace: `notes/plans/vx-1387/unit-1-codex-handshake.md`.
+    static func replayed(_ frame: Data) -> Data {
+        guard case .object(var request)? = try? JSONDecoder().decode(Value.self, from: frame),
+              request["method"] == .string(Initialize.name),
+              case .object(var params)? = request["params"],
+              case .object(var capabilities)? = params["capabilities"],
+              case .object(let experimental)? = capabilities["experimental"]
+        else { return frame }
+        let kept = experimental.filter { entry in
+            if case .object = entry.value { return false }
+            return true
+        }
+        guard kept.count < experimental.count else { return frame }
+        capabilities["experimental"] = .object(kept)
+        params["capabilities"] = .object(capabilities)
+        request["params"] = .object(params)
+        if let sent = try? JSONDecoder().decode(TextID.self, from: frame) { request["id"] = .string(sent.id) }
+        return (try? JSONEncoder().encode(Value.object(request))) ?? frame
+    }
+
+    /// A request's id where it is a text.
+    private struct TextID: Decodable { let id: String }
 
     /// The refusal on the wire: the shim's shape, answering the first frame
     /// by its id (VX-198: in the sentence `reason` speaks).

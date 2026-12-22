@@ -1,0 +1,1305 @@
+#!/usr/bin/env python3
+"""hosted-run-parts — the whole Mac test target in parts, each part a test host of its own, read as ONE run.
+
+One host can fill SwiftUI's graph table before it reaches the end of the target, and it dies there (VX-1363). A part's
+host starts with an empty table. This script cuts the target into parts, runs each through Tools/hosted-run and
+Tools/active-host, and shows from the result bundles that every enumerated test has one result and none has two.
+
+usage, from App/Variorum:
+  ../../Tools/hosted-run-parts plan  --enumeration <enum.json> --out <fresh folder> [--parts 4] [--expect-at-least <E>]
+                                     [--sources <test folder>]
+  ../../Tools/hosted-run-parts run   --claim <name> [--release] --xctestrun <file> --evidence <fresh folder>
+                                     --expect-at-least <E> [--parts 4] [--sources <test folder>] [--note <text>]
+  ../../Tools/hosted-run-parts check <the evidence folder>
+
+PLAN reads an enumeration and the test sources, and writes the part lists and their proof. No xcodebuild, no stage.
+RUN takes a fresh enumeration as its first act, plans from it, runs every part, then does what CHECK does and writes the
+result file. The .xctestrun must lie in this script's own checkout. --parts takes 2 to 12; one part is
+Tools/hosted-run --whole. --expect-at-least is the tests the whole target must execute, the repeats taken out.
+CHECK reads an evidence folder again and derives the verdict from it. It runs no test, touches no stage and writes
+nothing; for a folder nobody has changed it prints the result file's own bytes, and it exits as the result file says. A
+long list of names is cut only where missing.txt holds that very list; otherwise CHECK prints it whole.
+
+THE PLAN. Which tests there are comes from the enumeration alone (xcodebuild -enumerate-tests on the products that run).
+The order comes from the sources: a type stands where its declaration does, by source file name in byte order and then
+by line, which is the order a whole run takes them. A type the search cannot place stands where a file of its own name
+would, and is counted and named; nothing is dropped for want of a place. The cuts are contiguous, between top-level
+types (a nested suite rides with its parent: -only-testing drops a nested name silently), balanced by test count.
+In EVERY part, and in no part's list: the in-front road's two suites, which Tools/active-host adds to a named selection,
+and the graph table's alarm, named in every part's command so that each host prints its own line. The proof is computed
+from the lists as they stand on disk: no type in two lists, and lists and instruments together are the enumeration.
+
+THE EVIDENCE FOLDER: enumeration/ (enum.json, console.log) · plan/ (plan.txt the proof; part-K.txt one type to a line;
+part-K.command the exact line of part K) · part-K/ (Tools/hosted-run's own folder) · run.json (what RUN did, its pid to
+stop it by, and why a part was not started) · missing.txt (only when a list of names in the result was cut: the list,
+whole) · result.txt, last and whole: its presence means the run has finished.
+
+THE VERDICT needs two readings of every part, and they must agree. The NAMES: every test planned for the part has one
+result in its result bundle, and nothing else has. Tools/assert-tests-ran's VERDICT on the same bundle and log. Neither
+is enough alone: a crashed host can leave a bundle holding every test once, and assert-tests-ran falls back to the
+console log, which names no suites, when a bundle cannot be read. Over the parts the worst verdict stands: HOST CRASH
+over ZERO over RED over GREEN, and INCOMPLETE — no verdict — over all of them. A part is INCOMPLETE when its bundle
+cannot be read by name, a test is missing, doubled or not planned for it, the two readings differ, its log shows no
+ACTIVE-HOST|CLOSE line (it ran in an app nobody brought forward), it ran on other products or another tree, or the
+products could not be read around it, so nothing shows which they were.
+
+EVERY PART RUNS after a red or a crash. No further part is started when: RUN was told to stop (INT, TERM, HUP: it sends
+TERM to the Tools/hosted-run it started and waits for it); the stage is no longer held under the claim's name;
+Tools/WalkKit/guard.sh --author refuses; a process still runs the built app 30 seconds after the last host's run; the
+products are no longer the ones enumerated, or cannot be read; the checkout is no longer at the commit enumerated.
+Nobody commits in this checkout while a run goes, a notes-only commit included: parts at two commits are no run of one
+tree. The guard is asked once before each part, when the last host is gone and five seconds have passed, so that the
+run's own last events are not what it reads; its refusal is final.
+
+A PART RUN AGAIN BY HAND: for want of a reading (a hang, a claim that lapsed, a part never started), or because its app
+lost the front. Set the part's folder aside under a new name (part-4 → part-4.aside-1), never delete it, run
+plan/part-4.command under a held claim, then CHECK. Every folder set aside is listed with its own reading, and one that
+read RED or HOST CRASH still counts. One exception: a part whose only failing tests are the in-front road's own two
+suites ran in an app that was not in front, which says nothing of the tests. Once that part has been run again, the
+folder named for it does not count, and the summary says the part was run again and why.
+
+THE STAGE. RUN launches a test host once for the enumeration and once per part, so --claim is required: it asks
+Tools/stage status before each of them. It never claims, renews or forces. It releases only with --release, once, at the
+end, on every way out after the enumeration has started; a refusal before that releases nothing. A process that still
+runs the built app at the end is named in the result, never signalled, and a claim released over it is said to have been.
+
+NEVER: a pointer or key event, a store, /Applications, or a signal to any process but the one xcodebuild (the
+enumeration's) or Tools/hosted-run it started itself.
+
+exit: 0 GREEN · 1 RED · 2 ZERO EXECUTED · 3 HOST CRASH (Tools/assert-tests-ran's own numbers) · 5 INCOMPLETE ·
+129, 130, 143 told to stop. Refused: 70 usage, or products that cannot be read · 71 the folder is not fresh, or holds
+no run · 73 the stage is not held under the claim's name · 74 the enumeration · 75 the plan · 76 the author guard, or an
+app already running at the products' path.
+
+Pins (headless; stand-ins and a throwaway HOME): python3 -I Tools/hosted-run-parts-pins.py [--mutants]
+"""
+import argparse
+import collections
+import hashlib
+import importlib.machinery
+import importlib.util
+import json
+import os
+import re
+import shlex
+import signal
+import subprocess
+import sys
+import tempfile
+import threading
+import time
+import traceback
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parent
+HOSTED_RUN, ACTIVE_HOST, ASSERT, STAGE = (HERE / n for n in ("hosted-run", "active-host", "assert-tests-ran", "stage"))
+GUARD = HERE / "WalkKit" / "guard.sh"
+
+TARGET = "VariorumTests"
+ROAD = ("ActiveHostHoldTests", "ActiveHostCloseTests")
+ALARM = "GraphTableAlarmTests"
+INSTRUMENTS = ROAD + (ALARM,)
+
+ENUMERATION_SECONDS = 300
+HOST_GONE_SECONDS = 30
+QUIET_SECONDS = 5
+POLL_SECONDS = 0.25
+NAMES_SHOWN = 20
+
+GREEN, RED, ZERO, CRASH, INCOMPLETE = 0, 1, 2, 3, 5
+WORDS = {GREEN: "GREEN", RED: "RED", ZERO: "ZERO EXECUTED", CRASH: "HOST CRASH", INCOMPLETE: "INCOMPLETE"}
+EXECUTED = ("Passed", "Failed", "Expected Failure")
+
+
+class Refused(Exception):
+    def __init__(self, code, why):
+        super().__init__(why)
+        self.code, self.why = code, why
+
+
+def say(text):
+    print("hosted-run-parts: " + text, flush=True)
+
+
+def one_line(text):
+    return " | ".join(line.strip() for line in text.strip().splitlines())
+
+
+def count(number, thing, things=None):
+    return f"{number} {thing if number == 1 else things or thing + 's'}"
+
+
+def parts_named(numbers):
+    return f"part{'' if len(numbers) == 1 else 's'} {', '.join(map(str, numbers))}"
+
+
+def stamp(when=None):
+    return time.strftime("%Y-%m-%d %H:%M:%S", time.localtime(when))
+
+
+# --- the enumeration --------------------------------------------------------------------------------------------------
+class Enumeration:
+    """The tests xcodebuild lists for the products, by top-level type."""
+
+    def __init__(self, names):
+        self.names = names
+        self.types = collections.OrderedDict()
+        for name in names:
+            self.types.setdefault(name.split("/")[1], []).append(name)
+
+    def tests_of(self, types):
+        return [name for t in types for name in self.types.get(t, [])]
+
+
+def read_enumeration(path):
+    def refuse(why):
+        raise Refused(74, "the enumeration: " + why)
+
+    try:
+        found = json.loads(Path(path).read_text(encoding="utf-8"))
+    except OSError as error:
+        refuse(f"no file to read ({error.strerror}: {path})")
+    except ValueError as error:
+        refuse(f"not JSON ({error})")
+    if not isinstance(found, dict):
+        refuse("not the shape xcodebuild writes")
+    if found.get("errors"):
+        refuse(f"it carries an errors entry: {json.dumps(found['errors'][:3], ensure_ascii=False)}")
+    plans = found.get("values")
+    if not isinstance(plans, list) or len(plans) != 1:
+        refuse(f"it lists {len(plans) if isinstance(plans, list) else 'no'} test plans, not one")
+    disabled = [t["identifier"] for t in plans[0].get("disabledTests") or []]
+    if disabled:
+        refuse(f"{count(len(disabled), 'test')} switched off in the scheme or the run file, which no part would run: "
+               + ", ".join(disabled[:NAMES_SHOWN]))
+    names = [t["identifier"] for t in plans[0].get("enabledTests") or []]
+    if not names:
+        refuse("it lists no tests")
+    outside = [n for n in names if not n.startswith(TARGET + "/")]
+    if outside:
+        refuse(f"{count(len(outside), 'test')} outside {TARGET}, the one target the parts name: "
+               + ", ".join(outside[:NAMES_SHOWN]))
+    loose = [n for n in names if n.count("/") < 2]
+    if loose:
+        refuse(f"{count(len(loose), 'test')} in no suite, which no part can name: " + ", ".join(loose[:NAMES_SHOWN]))
+    twice = sorted(n for n, times in collections.Counter(names).items() if times > 1)
+    if twice:
+        refuse(f"{count(len(twice), 'name')} listed twice, so a result could not be told from its twin's: "
+               + ", ".join(twice[:NAMES_SHOWN]))
+    return Enumeration(names)
+
+
+# --- the order and the cut --------------------------------------------------------------------------------------------
+DECLARATION = re.compile(
+    r"^(?P<indent>[ \t]*)(?:@.*?[ \t])?"
+    r"(?:(?:public|package|internal|fileprivate|private|open|final|nonisolated|indirect|distributed)[ \t]+)*"
+    r"(?:struct|class|enum|actor)[ \t]+(?P<name>\w+)")
+
+
+def places(sources, wanted):
+    """Where each wanted type is declared, as (file name in bytes, line). A plain search, line by line: a declaration at
+    the start of a line wins over an indented one. The ignored scratchpad is read too, because it compiles into the
+    target."""
+    found = {}
+    for folder, _, files in os.walk(sources):
+        for name in files:
+            if not name.endswith(".swift"):
+                continue
+            path = os.path.join(folder, name)
+            with open(path, encoding="utf-8", errors="replace") as handle:
+                for number, line in enumerate(handle, 1):
+                    match = DECLARATION.match(line)
+                    if match and match["name"] in wanted:
+                        here = (bool(match["indent"]), os.fsencode(name), number, path)
+                        found[match["name"]] = min(found.get(match["name"], here), here)
+    return {name: here[1:3] for name, here in found.items()}
+
+
+def in_run_order(types, placed):
+    return sorted(types, key=lambda t: (placed.get(t, (os.fsencode(t + ".swift"), 0)), os.fsencode(t)))
+
+
+def cut(ordered, weights, parts):
+    """Contiguous parts: cut K falls where the running count is nearest to K/parts of the whole, the earlier place on a
+    tie, and never leaves a part empty."""
+    running = [0]
+    for weight in weights:
+        running.append(running[-1] + weight)
+    edges = [0]
+    for k in range(1, parts):
+        room = range(edges[-1] + 1, len(ordered) - (parts - k) + 1)
+        edges.append(min(room, key=lambda i: (abs(running[i] * parts - running[-1] * k), i)))
+    edges.append(len(ordered))
+    return [ordered[a:b] for a, b in zip(edges, edges[1:])]
+
+
+# --- the plan ---------------------------------------------------------------------------------------------------------
+def list_file(folder, k):
+    return Path(folder) / f"part-{k}.txt"
+
+
+def read_lists(folder, parts):
+    try:
+        return [list_file(folder, k).read_text(encoding="utf-8").split() for k in range(1, parts + 1)]
+    except OSError as error:
+        raise Refused(75, f"the plan: a part list cannot be read ({error})")
+
+
+def faults_of(lists, enumeration):
+    """Every way the lists fail to be the enumeration, cut once. None is the proof."""
+    faults, where = [], {}
+    for k, types in enumerate(lists, 1):
+        if not types:
+            faults.append(f"part {k} is empty")
+        for name in types:
+            if name in INSTRUMENTS:
+                faults.append(f"{name} is in part {k}'s list, and it runs in every part")
+            elif name not in enumeration.types:
+                faults.append(f"{name} is in part {k}'s list and not in the enumeration")
+            elif name in where:
+                faults.append(f"{name} is in part {where[name]}'s list and in part {k}'s")
+            where.setdefault(name, k)
+    for name in enumeration.types:
+        if name not in where and name not in INSTRUMENTS:
+            faults.append(f"{name} is in no part's list")
+    for name in INSTRUMENTS:
+        if name not in enumeration.types:
+            faults.append(f"{name} runs in every part and is not in the enumeration")
+    return faults
+
+
+class Plan:
+    """The lists on disk against the enumeration, and what each part must hold."""
+
+    def __init__(self, folder, enumeration, parts, expect):
+        self.enumeration, self.expect = enumeration, expect
+        self.lists = read_lists(folder, parts)
+        self.faults = faults_of(self.lists, enumeration)
+        self.own = [enumeration.tests_of(types) for types in self.lists]
+        self.instruments = enumeration.tests_of(INSTRUMENTS)
+        self.total = len(enumeration.names)
+        self.skips_allowed = None if expect is None else self.total - expect
+
+    @property
+    def parts(self):
+        return len(self.lists)
+
+    def expected(self, k):
+        return self.own[k - 1] + self.instruments
+
+    def floor(self, k):
+        """Never more than the part holds, and never let off more skips than the whole run is."""
+        return 1 if self.skips_allowed is None else max(1, len(self.expected(k)) - self.skips_allowed)
+
+    def span(self, k):
+        types = self.lists[k - 1]
+        return f"{types[0]} … {types[-1]}" if types else "no type"
+
+    def text(self, unplaced):
+        added = ", ".join(f"{t} {len(self.enumeration.types[t])}" for t in ROAD)
+        lines = [
+            f"{self.parts} parts of {self.total} tests in {len(self.enumeration.types)} top-level types; "
+            f"types the source search could not place: {named(unplaced)}",
+            f"in every part: {added} (Tools/active-host adds them), {ALARM} {len(self.enumeration.types[ALARM])} "
+            f"= {len(self.instruments)} tests"]
+        for k in range(1, self.parts + 1):
+            lines.append(
+                f"part {k}: {len(self.lists[k - 1])} types, {len(self.own[k - 1])} tests, "
+                f"{len(self.expected(k))} with the instruments; {self.span(k)}; must execute at least {self.floor(k)}"
+                + (" (no --expect-at-least was given)" if self.expect is None else ""))
+        types, tests = [len(t) for t in self.lists] + [len(INSTRUMENTS)], [len(t) for t in self.own] + [len(self.instruments)]
+        lines.append(
+            f"PROOF: no type is in two parts; {' + '.join(map(str, types))} = {sum(types)} types, the enumeration's, "
+            f"type for type; {' + '.join(map(str, tests))} = {sum(tests)} tests, the enumeration's")
+        return "\n".join(lines) + "\n"
+
+
+def named(names):
+    return f"{len(names)} ({', '.join(names)})" if names else "0"
+
+
+def part_command(plan, k, evidence, xctestrun, note):
+    label = f"part {k} of {plan.parts}: {plan.span(k)}" + (f"; {note}" if note else "")
+    return [str(HOSTED_RUN), "--targeted", "--gate", "--evidence", str(Path(evidence) / f"part-{k}"),
+            "--expect-at-least", str(plan.floor(k)), "--note", label, "--",
+            str(ACTIVE_HOST), "--", "xcodebuild", "test-without-building", "-xctestrun", str(xctestrun),
+            "-destination", "platform=macOS",
+            *(f"-only-testing:{TARGET}/{t}" for t in plan.lists[k - 1] + [ALARM])]
+
+
+def make_plan(enumeration, sources, parts, expect, folder, evidence, xctestrun, note=None):
+    """Writes the lists, reads them back, proves them and writes the proof and each part's line."""
+    own = [t for t in enumeration.types if t not in INSTRUMENTS]
+    if parts > len(own):
+        raise Refused(75, f"the plan: {parts} parts of {len(own)} types")
+    if expect is not None and expect > len(enumeration.names):
+        raise Refused(75, f"the plan: --expect-at-least {expect} is more than the {len(enumeration.names)} tests enumerated")
+    placed = places(sources, set(enumeration.types))
+    ordered = in_run_order(own, placed)
+    unplaced = [t for t in ordered if t not in placed]
+    lists = cut(ordered, [len(enumeration.types[t]) for t in ordered], parts)
+    for k, types in enumerate(lists, 1):
+        list_file(folder, k).write_text("".join(t + "\n" for t in types), encoding="utf-8")
+    plan = Plan(folder, enumeration, parts, expect)
+    if plan.faults:
+        raise Refused(75, "the plan does not hold: " + "; ".join(plan.faults[:NAMES_SHOWN]))
+    (Path(folder) / "plan.txt").write_text(plan.text(unplaced), encoding="utf-8")
+    for k in range(1, parts + 1):
+        line = shlex.join(part_command(plan, k, evidence, xctestrun or "@X@", note))
+        if xctestrun is None:
+            line = line.replace("@X@", '"$X"')
+        (Path(folder) / f"part-{k}.command").write_text(
+            f"# Part {k}, as RUN types it. By hand: only under a held stage claim, with part-{k} set aside first\n"
+            f"# (Tools/hosted-run-parts --help, A PART RUN AGAIN BY HAND).\n"
+            f"cd {shlex.quote(str(working_folder()))} &&\n{line}\n", encoding="utf-8")
+    return plan, unplaced
+
+
+def working_folder():
+    app = ROOT / "App" / "Variorum"
+    return app if app.is_dir() else ROOT
+
+
+# --- one part's folder, read ------------------------------------------------------------------------------------------
+def load_reader():
+    """Tools/assert-tests-ran as a module: its own reader of a bundle, never a copy of it."""
+    loader = importlib.machinery.SourceFileLoader("assert_tests_ran", str(ASSERT))
+    module = importlib.util.module_from_spec(importlib.util.spec_from_loader(loader.name, loader))
+    loader.exec_module(module)
+    return module
+
+
+COUNTS = re.compile(r"^  executed (?P<executed>\d+|not established) \(passed (?P<passed>\d+), failed (?P<failed>\d+), "
+                    r"expected failures (?P<expected>\d+)\) - skipped (?P<skipped>\d+) - from the (?P<source>.*)$", re.M)
+RUN_LINE = re.compile(r"Test run with (?P<tests>\d+) tests? in \d+ suites? (?:passed|failed) after ")
+KNOWN = re.compile(r"(\d+) known issues?")
+CLOSE_LINE = re.compile(r"ACTIVE-HOST\|CLOSE (?:FAILED )?pid=\d+.*")
+READY_LINE = re.compile(r"ACTIVE-HOST\|READY pid=(\d+)")
+TABLE_LINE = re.compile(r"graph table: .*")
+TABLE_USE = re.compile(r"of ([\d,]+) MiB.*?; ([\d.]+) MiB in use now")
+NO_CLOSE = "ACTIVE-HOST|CLOSE: no line in the log"
+# The words Tools/assert-tests-ran has for failing tests. Any other finding of its is a failure of something else.
+FAILING_TESTS = re.compile(r"  FAILURE - (?:\d+ test case\(s\) failed|\d+ test\(s\) failed in the log|"
+                           r"Swift Testing's run summary says failed|xcodebuild said TEST FAILED)")
+TABLE_HELD = re.compile(r"; ([\d.]+) MiB more held by the compressor")
+
+
+def field(text, name):
+    match = re.search(rf"^{re.escape(name)}: (.*)$", text, re.M)
+    return match[1] if match else None
+
+
+class Reading:
+    """What one of Tools/hosted-run's folders shows. `why` holds every reason it gives no verdict."""
+
+    def __init__(self, folder, floor, reader):
+        self.folder, self.floor, self.reader = Path(folder), floor, reader
+        self.why, self.results, self.repeated = [], {}, []
+        self.cases = self.known = 0
+        self.unreadable = None
+        self.meta, self.written, self.log = (self.text_of(n) for n in ("meta.txt", "result.txt", "console.log"))
+        self.read_names()
+        self.read_verdict()
+        self.read_log()
+
+    def text_of(self, name):
+        try:
+            return (self.folder / name).read_text(encoding="utf-8", errors="replace")
+        except OSError:
+            return ""
+
+    # The names: what the bundle's own tree says, test by test.
+    def read_names(self):
+        bundle = self.folder / "result.xcresult"
+        if not bundle.is_dir():
+            self.unreadable = "there is no result bundle"
+            return
+        try:
+            tree = self.reader.xcresulttool("tests", str(bundle))
+        except (RuntimeError, ValueError, OSError) as error:
+            self.unreadable = f'the result bundle: "{error}"'
+            return
+        for top in tree.get("testNodes") or []:
+            self.walk(top, None)
+
+    def walk(self, node, bundle):
+        kind = node.get("nodeType")
+        if kind == "Unit test bundle":
+            bundle = node.get("name")
+        if kind == "Test Case":
+            if self.reader.ORPHAN not in (node.get("name"), node.get("nodeIdentifier")):
+                self.take_case(node, f"{bundle}/{node.get('nodeIdentifier') or node.get('name')}")
+            return
+        for child in node.get("children") or []:
+            self.walk(child, bundle)
+
+    def take_case(self, node, name):
+        under = collections.Counter(kinds_under(node))
+        self.cases += 1
+        self.known += under["Expected Failure"]
+        if name in self.results or under["Repetition"] > 1:
+            self.repeated.append(name)
+        result = node.get("result")
+        self.results[name] = result if result in EXECUTED + ("Skipped",) else None
+
+    def number(self, *results):
+        return sum(1 for r in self.results.values() if r in results)
+
+    # The verdict: Tools/assert-tests-ran's, read again, and held against the one Tools/hosted-run wrote down.
+    def read_verdict(self):
+        self.code, self.said, self.source = None, "", None
+        inputs = [str(self.folder / "result.xcresult")] if (self.folder / "result.xcresult").is_dir() else []
+        with tempfile.TemporaryDirectory() as scratch:
+            if (self.folder / "console.log").is_file():
+                inputs.append(self.own_log(scratch))
+            if inputs:
+                ran = subprocess.run([str(ASSERT), *inputs, "--expect-at-least", str(self.floor)],
+                                     capture_output=True, text=True)
+                self.said = ran.stdout
+                self.code = ran.returncode if ran.returncode in WORDS else None
+        wrote = re.search(r"^Tools/assert-tests-ran .* — exit (\d+):$", self.written, re.M)
+        self.wrote = int(wrote[1]) if wrote and int(wrote[1]) in WORDS else None
+        self.findings = [l for l in self.said.splitlines() if l.startswith(("  FAILURE - ", "  HOST CRASH MARK - "))]
+        counts = list(COUNTS.finditer(self.said))
+        if len(counts) == 1:
+            self.source = counts[0]["source"]
+        if not self.written:
+            self.why.append("Tools/hosted-run did not finish in it (no result.txt)")
+        elif re.search(r"^TOLD TO STOP ", self.written, re.M):
+            self.why.append("it was told to stop before it ended")
+        if self.unreadable:
+            word = WORDS.get(self.code, "nothing")
+            self.why.append(f"its results cannot be read by name ({self.unreadable}); its own word was {word}"
+                            + (f", read from the {self.source.split(' (')[0]}, which names no suites" if self.source else ""))
+            return
+        if self.code is None or len(counts) != 1 or self.source != "result bundle":
+            self.why.append(f"Tools/assert-tests-ran gave no reading of its bundle: {one_line(self.said) or 'it said nothing'}")
+            return
+        mine = [self.number(*EXECUTED), self.number("Passed"), self.number("Failed"),
+                self.number("Expected Failure"), self.number("Skipped")]
+        theirs = [int(counts[0][g]) for g in ("executed", "passed", "failed", "expected", "skipped")]
+        if mine != theirs and not self.repeated:
+            self.why.append("the two readings differ: executed, passed, failed, expected failures and skipped are "
+                            f"{mine} by name and {theirs} by Tools/assert-tests-ran")
+        if self.written and self.wrote != self.code:
+            self.why.append(f"Tools/hosted-run wrote {WORDS.get(self.wrote, 'no verdict')}, and it now reads {WORDS[self.code]}")
+
+    def own_log(self, scratch):
+        """The log, or a copy that names this folder's bundle. A log names its bundle by the path it was written to. Once a
+        folder is set aside or moved, that path holds nothing or another run's bundle, and assert-tests-ran would count the
+        log as a run of its own, or read that other bundle with it."""
+        log, mine = self.folder / "console.log", str(self.folder / "result.xcresult")
+        lines, moved = self.log.splitlines(), False
+        for n, line in enumerate(lines):
+            found = self.reader.BUNDLE_LINE.search(line.strip()) if ".xcresult" in line else None
+            if found and os.path.realpath(found[1]) != os.path.realpath(mine):
+                lines[n], moved = line.replace(found[1], mine), True
+        if not moved:
+            return str(log)
+        copy = Path(scratch) / "console.log"
+        copy.write_text("\n".join(lines) + "\n", encoding="utf-8")
+        return str(copy)
+
+    # The log: whether the app was brought forward, and how full the graph table was.
+    def read_log(self):
+        def last(pattern):
+            found = None
+            for found in pattern.finditer(self.log):
+                pass
+            return found
+
+        close, ready, table = last(CLOSE_LINE), READY_LINE.search(self.log), last(TABLE_LINE)
+        self.close, self.table = (m[0].rstrip() if m else None for m in (close, table))
+        if not self.close:
+            self.why.append("its log shows no ACTIVE-HOST|CLOSE line: nothing shows its app was brought forward")
+        self.hold_pid = ready[1] if ready else None
+        host = re.search(r"pid (\d+)", self.table or "")
+        self.table_pid = host[1] if host else None
+        use, held = TABLE_USE.search(self.table or ""), TABLE_HELD.search(self.table or "")
+        self.ceiling = use[1] if use else None
+        self.held = float(held[1]) if held else 0.0
+        self.in_use = float(use[2]) + self.held if use else None
+        self.restarts = int(field(self.meta, 'restarts ("Restarting after unexpected exit")') or 0)
+        self.run_line = field(self.meta, "the run's own line")
+        line = RUN_LINE.search(self.run_line or "")
+        if line and not self.unreadable and not self.restarts and self.code != CRASH:
+            known = KNOWN.search(self.run_line, line.end())
+            said = (int(line["tests"]), int(known[1]) if known else 0)
+            if said != (self.cases, self.known):
+                self.why.append(f"the run's own line counts {said[0]} tests and {said[1]} known issues, "
+                                f"and its bundle {self.cases} and {self.known}")
+
+    @property
+    def thin(self):
+        return self.in_use is not None and self.in_use > float(self.ceiling.replace(",", "")) / 2
+
+    @property
+    def tree(self):
+        return field(self.meta, "tree")
+
+    @property
+    def started(self):
+        return field(self.meta, "start")
+
+    @property
+    def counts_against(self):
+        """RED or HOST CRASH, if this folder ever read so: what a folder set aside still brings to the verdict, and what
+        the summary says of a part that is itself INCOMPLETE."""
+        codes = [c for c in (self.code, self.wrote) if c is not None]
+        if CRASH in codes:
+            return CRASH
+        red = RED in codes or self.number("Failed") or any(l.startswith("  FAILURE - ") for l in self.findings)
+        return RED if red else None
+
+    @property
+    def lost_the_front(self):
+        """RED, and every failing test is one of the in-front road's own: nothing else failed, and nothing failed outside a
+        test. It takes the names, so a bundle that cannot be read never shows it."""
+        failing = {name.split("/")[1] for name, result in self.results.items() if result == "Failed"}
+        return bool(failing) and failing <= set(ROAD) and self.counts_against == RED \
+            and all(FAILING_TESTS.fullmatch(line) for line in self.findings)
+
+    def lines(self):
+        out = [f"  the run's own line: {self.run_line or 'none'}"]
+        table = self.table or "graph table: no line in the log"
+        out.append("  " + table)
+        out.append("  " + (self.close or NO_CLOSE))
+        if self.restarts or (self.table_pid and self.hold_pid and self.table_pid != self.hold_pid):
+            out.append("  the run's own line covers only the restarted host, and so does its graph table line "
+                       f"(pid {self.table_pid or 'unread'}; the hold was pid {self.hold_pid or 'unread'})")
+        ended = field(self.meta, "the command's exit")
+        if self.code == GREEN and ended and not ended.startswith("0 "):
+            out.append(f"  the command's exit: {ended}")
+        knobs = field(self.meta, "knobs")
+        if knobs not in (None, "none"):
+            out.append(f"  knobs: {knobs}")
+        out += ["  " + line for line in self.written.splitlines() if line.startswith("HANG AFTER THE VERDICT")]
+        out.append("  " + "; ".join([
+            f"restarts {self.restarts}",
+            "new crash reports " + (field(self.meta, "new crash reports since the start (by time, Retired/ included)") or "unread"),
+            "Variorum instances at the end: " + (field(self.meta, "Variorum instances at the end") or "unread"),
+            "Problem Reporter: " + (field(self.meta, "Problem Reporter") or "unread")]))
+        return out
+
+
+def kinds_under(node):
+    for child in node.get("children") or []:
+        yield child.get("nodeType")
+        yield from kinds_under(child)
+
+
+# --- the evidence folder, read as one run -----------------------------------------------------------------------------
+class Outcome:
+    def __init__(self, text, code, cut_lists=()):
+        self.text, self.code, self.cut_lists = text, code, list(cut_lists)
+
+
+def whole_list(title, names):
+    """A list as missing.txt holds it."""
+    return f"{title} ({len(names)}):\n" + "".join(f"  {name}\n" for name in names)
+
+
+def lists_kept(evidence):
+    try:
+        return (evidence / "missing.txt").read_text(encoding="utf-8")
+    except OSError:
+        return ""
+
+
+def derive(evidence, lists_to_come=False):
+    """The result file's text and the exit code, from what the folder holds. `lists_to_come`: RUN is reading, and writes
+    every list it cuts to missing.txt afterwards."""
+    evidence = Path(evidence)
+    try:
+        state = json.loads((evidence / "run.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError) as error:
+        raise Refused(71, f"{evidence} holds no run of this script ({error})")
+    head = [f"hosted-run-parts result — {'/'.join(evidence.resolve().parts[-2:])}"]
+    stop = state.get("stopped") or {}
+    if state.get("refused"):
+        code = state["refused"]["code"]
+        return Outcome("\n".join(head + [
+            f"tree: {state['tree']}", products_line(state, "the products as they stood"),
+            f"REFUSED ({code}) — {state['refused']['why']}", "no part was started", *state.get("notes", []),
+            f"the claim: {state.get('claim_said', 'unread')}", f"hosted-run-parts exit: {code}"]) + "\n", code)
+    if not (evidence / "plan" / "plan.txt").exists():
+        code = stop.get("code", INCOMPLETE)
+        return Outcome("\n".join(head + [
+            f"tree: {state['tree']}",
+            f"VERDICT: INCOMPLETE ({INCOMPLETE}) — no part was planned or started: {stop.get('why', 'the run ended first')}",
+            *state.get("notes", []),
+            f"the claim: {state.get('claim_said', 'unread')}", f"hosted-run-parts exit: {code}"]) + "\n", code)
+    enumeration = read_enumeration(evidence / "enumeration" / "enum.json")
+    plan = Plan(evidence / "plan", enumeration, state["parts_asked"], state["expect"])
+    return Whole(evidence, state, plan, load_reader(), None if lists_to_come else lists_kept(evidence)).outcome(head)
+
+
+def products_line(state, sameness):
+    products = state["products"]
+    return (f"products: {products['xctestrun']}, built {products['built']}, checksum {products['checksum'][:12]} "
+            f"({sameness})")
+
+
+class Whole:
+    """Every part's reading, held against the plan."""
+
+    def __init__(self, evidence, state, plan, reader, kept):
+        self.evidence, self.state, self.plan, self.kept = evidence, state, plan, kept
+        self.why = ["the plan on disk does not hold: " + "; ".join(plan.faults[:NAMES_SHOWN])] if plan.faults else []
+        self.parts, self.aside, self.cut_lists = {}, [], []
+        for k in range(1, plan.parts + 1):
+            if (evidence / f"part-{k}").is_dir():
+                self.parts[k] = Reading(evidence / f"part-{k}", plan.floor(k), reader)
+        for folder in sorted(p for p in evidence.iterdir() if p.is_dir() and self.set_aside(p)):
+            number = re.search(r"part-(\d+)", folder.name)
+            k = int(number[1]) if number else 0
+            reading = Reading(folder, plan.floor(k) if 1 <= k <= plan.parts else 1, reader)
+            reading.replaced = k if k in self.parts and reading.lost_the_front else None
+            self.aside.append(reading)
+        self.missing, self.unlisted, self.elsewhere, self.enumerated = [], [], [], set(plan.enumeration.names)
+        self.missing_own = self.missing_instruments = 0
+        for k, part in self.parts.items():
+            self.hold_to_the_plan(k, part)
+            self.hold_to_the_run(k, part)
+        self.count_across()
+
+    def set_aside(self, folder):
+        """Any folder here that holds a run and is not a part's own, whatever name it was given."""
+        if folder.name in {"enumeration", "plan"} | {f"part-{k}" for k in range(1, self.plan.parts + 1)}:
+            return False
+        return any((folder / n).exists() for n in ("console.log", "meta.txt", "result.txt", "result.xcresult"))
+
+    def hold_to_the_plan(self, k, part):
+        """Every test planned for the part has one result in it, and nothing else has."""
+        if part.unreadable:
+            self.missing.append(f"{count(len(self.plan.own[k - 1]), 'test')}, all of part {k}'s own "
+                                "(the instruments too, in that part)")
+            self.missing_own += len(self.plan.own[k - 1])
+            return
+        own, instruments = set(self.plan.own[k - 1]), set(self.plan.instruments)
+        absent = [n for n in self.plan.expected(k) if part.results.get(n) is None]
+        self.missing += [f"{n} (part {k})" for n in absent]
+        self.missing_own += sum(1 for n in absent if n in own)
+        self.missing_instruments += sum(1 for n in absent if n in instruments)
+        if absent:
+            part.why.append(f"{len(absent)} of its {len(self.plan.expected(k))} tests have no result")
+        strays = [n for n in part.results if n not in own and n not in instruments]
+        for name in strays:
+            (self.elsewhere if name in self.enumerated else self.unlisted).append(f"{name} (part {k})")
+        if strays:
+            part.why.append(f"{count(len(strays), 'result')} for tests not planned for it")
+        if part.repeated:
+            part.why.append(f"{count(len(part.repeated), 'test')} with more than one result in it")
+
+    def hold_to_the_run(self, k, part):
+        """The part ran on the products enumerated: RUN's own checksums around it, or, run by hand, one taken now."""
+        ran, sealed = self.state["parts"].get(str(k)), self.state["products"]["checksum"]
+        # RUN writes down the start of every run it saw end. A run it was killed in the middle of is still its own.
+        part.by_hand = ran is None or ("exit" in ran and ran.get("start") != part.started)
+        if self.state["products"]["path"] not in (field(part.meta, "products") or ""):
+            part.why.append("it ran on another run file")
+        elif part.by_hand or "after" not in ran:
+            changed = Products(Path(self.state["products"]["path"])).not_the(sealed)
+            if changed:
+                part.why.append(f"RUN did not see it end, and {changed}")
+        elif not all(same_products(ran[when], sealed) for when in ("before", "after")):
+            unread = [ran[when] for when in ("before", "after") if not CHECKSUM.fullmatch(ran[when])]
+            part.why.append(f"the products could not be checksummed around it ({unread[0]})" if unread else "the products changed around it")
+
+    def count_across(self):
+        """Every number of the summary, over the enumeration's names: an instrument's repeats are one test."""
+        by_name = collections.defaultdict(list)
+        for k, part in self.parts.items():
+            for name, result in part.results.items():
+                by_name[name].append((k, result))
+        everywhere = set(self.plan.instruments)
+        self.twice = [f"{name} (parts {', '.join(str(k) for k, _ in seen)})" for name, seen in sorted(by_name.items())
+                      if len(seen) > 1 and name not in everywhere]
+        self.twice += [f"{name} (more than once in part {k})" for k, part in self.parts.items()
+                       for name in dict.fromkeys(part.repeated)]
+        results_of = {n: [r for _, r in by_name.get(n, [])] for n in self.plan.enumeration.names}
+        ran = {n: [r for r in results if r in EXECUTED] for n, results in results_of.items()}
+        self.with_result = sum(1 for results in results_of.values() if any(results))
+        self.executed = sum(1 for results in ran.values() if results)
+        self.skipped = self.with_result - self.executed
+        self.expected_failures = sum(1 for r in ran.values() if "Expected Failure" in r and "Failed" not in r)
+        self.failed = []
+        for name in self.plan.enumeration.names:
+            where = [str(k) for k, result in by_name.get(name, []) if result == "Failed"]
+            self.failed += [f"{name} (part{'s' if len(where) > 1 else ''} {', '.join(where)})"] if where else []
+        self.by_part = [self.parts[k].number(*EXECUTED) if k in self.parts else 0 for k in range(1, self.plan.parts + 1)]
+        self.repeats = sum(self.by_part) - self.executed
+        self.instrument_repeats = sum(max(0, len(by_name.get(n, [])) - 1) for n in self.plan.instruments)
+        self.known = sum(part.known for part in self.parts.values())
+
+    def trees(self):
+        """The tree each part says it ran in; two commits are two trees, whatever else agrees."""
+        said = collections.OrderedDict([(self.state["tree"], ["the enumeration"])])
+        for k, part in self.parts.items():
+            said.setdefault(part.tree or "unread", []).append(f"part {k}")
+        commits = {commit_of(tree) for tree in said}
+        if len(commits) > 1:
+            self.why.append("the parts are not of one tree")
+        if len(said) == 1:
+            line = f"tree: {self.state['tree']} (the same in every part)"
+        else:
+            line = "tree: " + "; ".join(f"{tree} ({', '.join(where)})" for tree, where in said.items())
+        commit, _, state = self.state["tree"].partition(" — ")
+        words = [t.partition(" — ")[2] for t in said]
+        return line, commit + (f" ({state if len(said) == 1 else ' / '.join(dict.fromkeys(words))})" if state else "")
+
+    def runs_kept(self):
+        """A run RUN started is in a part's folder or in one set aside. One that is in neither was deleted."""
+        starts = {r.started for r in [*self.parts.values(), *self.aside]}
+        codes = []
+        for k, ran in sorted(self.state["parts"].items(), key=lambda item: int(item[0])):
+            if ran.get("start") and ran["start"] not in starts:
+                self.why.append(f"the run of part {k} that started {ran['start']} is in no folder here, and a folder set "
+                                "aside is never deleted")
+                codes += [ran["exit"]] if ran.get("exit") in (RED, CRASH) else []
+        return codes
+
+    def part_lines(self, k):
+        """(its code, the word for it, its lines) — one part as the result file shows it."""
+        title, part = f"part {k} of {self.plan.parts}", self.parts.get(k)
+        if part is None:
+            ran = self.state["parts"].get(str(k))
+            if ran:
+                return INCOMPLETE, "INCOMPLETE", [
+                    f"{title} — INCOMPLETE — Tools/hosted-run ended {ran.get('exit', 'unseen')} and its folder is not here"]
+            why = (self.state.get("stopped") or {}).get("why", "the run ended before it")
+            return INCOMPLETE, "was not started", [f"{title} — NOT STARTED — {why}"]
+        code = INCOMPLETE if part.why else part.code
+        head = f"{title}{', run by hand' if part.by_hand else ''} — {WORDS[code]}"
+        head += " — " + "; ".join(part.why) if part.why else f" ({code}) — {self.plan.span(k)}"
+        expected = self.plan.expected(k)
+        by_name = f"  by name: none of {len(expected)}"
+        if not part.unreadable:
+            once = sum(1 for n in expected if part.results.get(n) is not None and n not in part.repeated)
+            by_name = (f"  by name: {once} of {len(expected)} with one result: executed {part.number(*EXECUTED)} "
+                       f"(passed {part.number('Passed')}, failed {part.number('Failed')}, "
+                       f"expected failures {part.number('Expected Failure')}), skipped {part.number('Skipped')}, "
+                       f"known issues {part.known}")
+        first, *rest = part.lines()
+        return code, WORDS[code], [head, *part.findings, first, by_name, *rest]
+
+    def aside_lines(self, reading):
+        """(what it brings to the verdict, its lines) — a folder set aside, with its own reading."""
+        against = None if reading.replaced else reading.counts_against
+        word = "INCOMPLETE — " + "; ".join(reading.why) if reading.why else WORDS[reading.code]
+        counts = "it does not count" if against is None else f"it read {WORDS[against]}, and that still counts"
+        if reading.replaced:
+            counts = "lost the front; run again, so it does not count"
+        failed = [n for n, result in reading.results.items() if result == "Failed"]
+        return against, [f"set aside: {reading.folder.name} — {word} — {counts}", *reading.findings, reading.lines()[0],
+                         *(["  " + (reading.close or NO_CLOSE)] if reading.replaced else []),
+                         *(["  " + self.listed("failed there", failed)] if failed else [])]
+
+    def listed(self, title, names):
+        if len(names) > NAMES_SHOWN and (self.kept is None or whole_list(title, names) in self.kept):
+            self.cut_lists.append((title, names))
+            return f"{title}: {', '.join(names[:NAMES_SHOWN])} … and {len(names) - NAMES_SHOWN} more (the run wrote them all to missing.txt)"
+        return f"{title}: {', '.join(names) or 'none'}"
+
+    def unasked(self):
+        """The claim's line is RUN's own, of the parts it started. A part run by hand was started by someone else."""
+        hand = [k for k, part in self.parts.items() if part.by_hand]
+        if not hand:
+            return ""
+        were, them = ("was", "it") if len(hand) == 1 else ("were", "them")
+        return f"; {parts_named(hand)} {were} run by hand, and this script did not ask the stage for {them}"
+
+    def margin(self):
+        thin = [f"part {k} ({part.in_use:.1f} of {part.ceiling} MiB in use"
+                + (f", {part.held:.1f} of them held by the compressor" if part.held else "") + "; take more parts next time)"
+                for k, part in self.parts.items() if part.thin]
+        unread = [f"part {k}" for k, part in self.parts.items() if part.in_use is None]
+        return ", ".join(thin) or "none", f"; the table was not read in {', '.join(unread)}" if unread else ""
+
+    def voids(self, incomplete):
+        """Every reason there is no verdict."""
+        never = [k for k in range(1, self.plan.parts + 1) if k not in self.parts]
+        self.missing += [f"{count(len(self.plan.own[k - 1]), 'test')}, all of part {k}'s own (nothing of it is here)" for k in never]
+        absent = self.missing_own + sum(len(self.plan.own[k - 1]) for k in never)
+        counted = [
+            (absent, "enumerated test has", "enumerated tests have", "no result"),
+            (self.missing_instruments, "instrument test has", "instrument tests have", "no result in a part"),
+            (len(self.twice), "test has", "tests have", "more than one result"),
+            (len(self.unlisted), "result is", "results are", "for tests the enumeration does not list")]
+        return self.why + [f"{count(n, one, many)} {what}" for n, one, many, what in counted if n] + incomplete
+
+    def outcome(self, head):
+        plan, state, sealed = self.plan, self.state, self.state["products"]["checksum"]
+        tree_line, tree = self.trees()
+        codes, body, reasons, incomplete = self.runs_kept(), [], [], []
+        for k in range(1, plan.parts + 1):
+            code, word, lines = self.part_lines(k)
+            codes.append(code)
+            body += lines
+            if code == INCOMPLETE:
+                incomplete.append(f"part {k} {word}")
+                against = self.parts[k].counts_against if k in self.parts else None
+                reasons += [f"part {k} read {WORDS[against]}"] if against is not None else []
+            elif code != GREEN:
+                reasons.append(f"part {k} {word}")
+        for reading in self.aside:
+            against, lines = self.aside_lines(reading)
+            body += lines
+            if against is not None:
+                codes.append(against)
+                reasons.append(f"{reading.folder.name}, set aside, read {WORDS[against]}")
+            elif reading.replaced:
+                reasons.append(f"part {reading.replaced} was run again: {reading.folder.name} lost the front")
+        voids = self.voids(incomplete)
+        if self.executed < state["expect"]:
+            codes.append(ZERO)
+            reasons += [] if voids else [f"{self.executed} executed in all, under the {state['expect']} asked for"]
+        code = INCOMPLETE if voids else max(codes)
+        verdict = f"{WORDS[code]} ({code})" + (" — no verdict: " + "; ".join(voids) if voids else "")
+        verdict += (" — besides: " if voids else " — ") + "; ".join(reasons) if reasons else ""
+        thin, table_unread = self.margin()
+        same = all(same_products(ran.get(when, sealed), sealed) for ran in state["parts"].values() for when in ("before", "after"))
+        every = "every one with a result" if self.with_result == plan.total else f"{self.with_result} with a result"
+        none = "none twice" if not self.twice else f"{len(self.twice)} with more than one"
+        ended = (state.get("stopped") or {}).get("code") if voids else None
+        unread = ", ".join(f"part {k}" for k, part in self.parts.items() if part.unreadable)
+        unread = f"not read by name in {unread}" if unread else ""
+        text = [
+            *head, tree_line,
+            products_line(state, "the same around every part" if same else "NOT the same around every part"),
+            f"enumeration: {plan.total} tests in {len(plan.enumeration.types)} top-level types, 0 disabled, 0 errors; "
+            f"taken {state['enumeration']['taken']}",
+            f"plan: {plan.parts} parts, {' + '.join(str(len(own)) for own in plan.own)} tests and the {len(plan.instruments)} "
+            f"instruments, which run in every part; types the source search could not place: {named(state.get('unplaced', []))}",
+            "", *body, "",
+            self.listed("failed", self.failed) + (f"; {unread}" if unread else ""),
+            self.listed("no result", self.missing),
+            self.listed("more than one result", self.twice),
+            self.listed("a result and not in the enumeration", self.unlisted),
+            *([self.listed("a result in a part it was not planned for", self.elsewhere)] if self.elsewhere else []),
+            *state.get("notes", []),
+            f"IN {plan.parts} PARTS, tree {tree}: {plan.total} tests enumerated, {every}, {none} "
+            f"(the {len(plan.instruments)} instruments run in every part: {self.instrument_repeats} repeats taken out); "
+            f"executed {self.executed} of at least {state['expect']} ({' + '.join(map(str, self.by_part))} - {self.repeats}), "
+            f"skipped {self.skipped}, expected failures {self.expected_failures}, failed {len(self.failed)}"
+            + (f" ({unread})" if unread else "") +
+            f", known issues {self.known}; thin margin: {thin}{table_unread}; VERDICT: {verdict}",
+            f"the claim: {state.get('claim_said', 'unread')}{self.unasked()}",
+            f"hosted-run-parts exit: {ended or code}"]
+        return Outcome("\n".join(text) + "\n", ended or code, self.cut_lists)
+
+
+# --- the machine, as RUN asks it --------------------------------------------------------------------------------------
+CHECKSUM = re.compile(r"[0-9a-f]{64}")
+
+
+def same_products(one, other):
+    """Whether two checksums are the same products. One that could not be taken says why in its place, and is the same as
+    nothing, another that could not be taken included."""
+    return one == other and CHECKSUM.fullmatch(one) is not None
+
+
+class Products:
+    """The run file, the test executable and every file beside the app's own executable, as one checksum. The app's
+    frameworks and resources are not in it."""
+
+    def __init__(self, xctestrun):
+        self.xctestrun = Path(os.path.realpath(xctestrun))
+        self.app = self.xctestrun.parent / "Debug" / "Variorum.app"
+        self.executable = self.app / "Contents" / "MacOS" / "Variorum"
+        self.tests = self.app / "Contents" / "PlugIns" / f"{TARGET}.xctest" / "Contents" / "MacOS" / TARGET
+
+    def checksum(self):
+        try:
+            total = hashlib.sha256()
+            for path in [self.xctestrun, self.tests, *sorted(p for p in self.executable.parent.iterdir() if p.is_file())]:
+                total.update(f"{path.name} {path.stat().st_size}\n".encode())
+                with open(path, "rb") as handle:
+                    for chunk in iter(lambda: handle.read(1 << 20), b""):
+                        total.update(chunk)
+            return total.hexdigest()
+        except OSError as error:
+            return f"unreadable: {error.strerror}: {error.filename}"
+
+    def not_the(self, sealed):
+        """Why these products are not shown to be the ones behind a checksum, or nothing."""
+        now = self.checksum()
+        if same_products(now, sealed):
+            return None
+        if CHECKSUM.fullmatch(now):
+            return f"the products are not the ones enumerated: checksum {sealed[:12]} then, {now[:12]} now"
+        return f"the products cannot be checksummed, so nothing shows they are the ones enumerated ({now})"
+
+    def running(self):
+        """The pids whose executable is exactly this app's, both paths with their links resolved."""
+        listing = subprocess.run(["ps", "-axww", "-o", "pid=,comm="], capture_output=True, text=True, errors="replace").stdout
+        found = []
+        for line in listing.splitlines():
+            pid, _, path = line.strip().partition(" ")
+            if path.strip().endswith("/Variorum") and os.path.realpath(path.strip()) == str(self.executable):
+                found.append(pid)
+        return found
+
+
+def tree_now():
+    """The tree in Tools/hosted-run's own words, so the two can be compared."""
+    where = working_folder()
+    sha = subprocess.run(["git", "rev-parse", "--short=9", "HEAD"], cwd=where, capture_output=True, text=True)
+    if sha.returncode:
+        return "not in a git checkout"
+    changed = subprocess.run(["git", "status", "--porcelain"], cwd=where, capture_output=True, text=True).stdout.splitlines()
+    return f"{sha.stdout.strip()} — " + (f"{len(changed)} changed paths" if changed else "clean")
+
+
+def commit_of(tree):
+    return tree.split(" — ")[0]
+
+
+def ask_stage(name):
+    """(held under this name, what the stage said). Its exit is 1 while it is held, so its words are read."""
+    said = one_line(subprocess.run([str(STAGE), "status"], capture_output=True, text=True).stdout)
+    return said.startswith(f"STAGE HELD by '{name}' — "), said
+
+
+def ask_guard():
+    asked = subprocess.run([str(GUARD), "--author"], capture_output=True, text=True)
+    return asked.returncode == 0, f"exit {asked.returncode}: {one_line(asked.stdout + asked.stderr)}"
+
+
+class Told:
+    """The first INT, TERM or HUP, kept until the loop that waits looks at it."""
+
+    def __init__(self):
+        self.signal = None
+        for number in (signal.SIGINT, signal.SIGTERM, signal.SIGHUP):
+            signal.signal(number, self.hear)
+
+    def hear(self, number, _frame):
+        self.signal = self.signal or number
+
+    @property
+    def words(self):
+        return f"told to stop ({signal.Signals(self.signal).name[3:]})"
+
+
+# --- RUN --------------------------------------------------------------------------------------------------------------
+class Run:
+    def __init__(self, options, products, tree, checksum):
+        self.options, self.products = options, products
+        self.evidence, self.told = Path(options.evidence), None
+        self.last, self.named = "the enumeration", False   # what last launched a host; whether a stop's reason names the host
+        self.state = {
+            "pid": os.getpid(), "claim": options.claim, "release": options.release, "expect": options.expect_at_least,
+            "parts_asked": options.parts, "tree": tree, "started": stamp(), "sources": str(options.sources),
+            "products": {"xctestrun": os.path.relpath(products.xctestrun, os.path.realpath(working_folder())),
+                         "path": str(products.xctestrun), "built": stamp(products.tests.stat().st_mtime), "checksum": checksum},
+            "enumeration": {}, "parts": {}}
+
+    def save(self):
+        partial = self.evidence / "run.json.partial"
+        partial.write_text(json.dumps(self.state, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+        os.replace(partial, self.evidence / "run.json")
+
+    def whole(self):
+        """The enumeration, the plan, the parts, the release, the result. Every way out writes the result."""
+        self.told = Told()
+        try:
+            self.save()
+            self.enumerate()
+            if "stopped" not in self.state:
+                self.run_parts(self.plan())
+        except Refused as refusal:
+            self.state["refused"] = {"code": refusal.code, "why": refusal.why}
+        except Exception as error:
+            traceback.print_exc()
+            self.stop(f"this script failed ({type(error).__name__}: {error})")
+        if not self.named:
+            left = self.host_gone(self.last)
+            self.state["notes"] = [f"left running: {left}"] if left else []
+        self.state["claim_said"] = self.let_go()
+        self.state["ended"] = stamp()
+        self.save()
+        try:
+            outcome = derive(self.evidence, lists_to_come=True)
+        except Exception as error:
+            traceback.print_exc()
+            outcome = Outcome(f"VERDICT: INCOMPLETE ({INCOMPLETE}) — the evidence cannot be read: {type(error).__name__}: {error}\n"
+                              f"the claim: {self.state['claim_said']}\nhosted-run-parts exit: {INCOMPLETE}\n", INCOMPLETE)
+        if outcome.cut_lists:
+            (self.evidence / "missing.txt").write_text("".join(whole_list(*cut) for cut in outcome.cut_lists), encoding="utf-8")
+        partial = self.evidence / "result.txt.partial"
+        partial.write_text(outcome.text, encoding="utf-8")
+        os.replace(partial, self.evidence / "result.txt")
+        print(outcome.text, end="", flush=True)
+        say(f"written: {self.evidence / 'result.txt'}")
+        return outcome.code
+
+    def stop(self, why):
+        self.state["stopped"] = {"why": why}
+        if self.told.signal:
+            self.state["stopped"]["code"] = 128 + self.told.signal
+        say(f"no further part is started: {why}")
+
+    def enumerate(self):
+        folder = self.evidence / "enumeration"
+        folder.mkdir()
+        command = ["xcodebuild", "test-without-building", "-enumerate-tests", "-test-enumeration-style", "flat",
+                   "-test-enumeration-format", "json", "-test-enumeration-output-path", str(folder / "enum.json"),
+                   "-xctestrun", str(self.products.xctestrun), "-destination", "platform=macOS"]
+        self.state["enumeration"] = {"taken": stamp(), "command": shlex.join(command)}
+        self.save()
+        say("the enumeration: " + shlex.join(command))
+        with open(folder / "console.log", "wb") as log:
+            child = subprocess.Popen(command, cwd=working_folder(), stdin=subprocess.DEVNULL, stdout=log, stderr=subprocess.STDOUT)
+        limit = time.monotonic() + ENUMERATION_SECONDS
+        while child.poll() is None and not self.told.signal and time.monotonic() < limit:
+            time.sleep(POLL_SECONDS)
+        if child.poll() is None:
+            stop_child(child)
+            if self.told.signal:
+                return self.stop(self.told.words + " during the enumeration")
+            raise Refused(74, f"the enumeration: xcodebuild (pid {child.pid}) had not ended after {ENUMERATION_SECONDS} s and was stopped")
+        if self.told.signal:
+            return self.stop(self.told.words + " during the enumeration")
+        if child.returncode:
+            raise Refused(74, f"the enumeration: xcodebuild ended {child.returncode} (its words: enumeration/console.log)")
+
+    def plan(self):
+        enumeration = read_enumeration(self.evidence / "enumeration" / "enum.json")
+        folder, options = self.evidence / "plan", self.options
+        folder.mkdir()
+        plan, unplaced = make_plan(enumeration, options.sources, options.parts, options.expect_at_least, folder,
+                                   self.evidence, self.products.xctestrun, options.note)
+        self.state["unplaced"] = unplaced
+        self.save()
+        print(plan.text(unplaced), end="", flush=True)
+        return plan
+
+    def run_parts(self, plan):
+        for k in range(1, plan.parts + 1):
+            why = self.not_ready(self.last)
+            if why:
+                return self.stop(why)
+            self.last = f"part {k}"
+            self.run_part(plan, k)
+            if self.told.signal:
+                return self.stop(f"{self.told.words} in part {k}")
+
+    def host_gone(self, last):
+        """Waits for the last host to be gone, and only looks: a process still there is named, never signalled."""
+        since = time.monotonic()
+        while self.products.running() and time.monotonic() - since < HOST_GONE_SECONDS and not self.told.signal:
+            time.sleep(POLL_SECONDS)
+        waited, left = int(time.monotonic() - since), self.products.running()
+        if left:
+            return f"a process still runs the built app {waited} s after {last} (pid {', '.join(left)}; not signalled)"
+        return None
+
+    def not_ready(self, last):
+        """Why the next part may not start, or nothing. The guard is asked last, nearest to the launch."""
+        left = self.host_gone(last)
+        quiet = time.monotonic() + QUIET_SECONDS
+        while not left and time.monotonic() < quiet and not self.told.signal:
+            time.sleep(min(POLL_SECONDS, QUIET_SECONDS))
+        if self.told.signal:
+            return f"{self.told.words} after {last}"
+        if left:
+            self.named = True
+            return left
+        changed = self.products.not_the(self.state["products"]["checksum"])
+        if changed:
+            return changed
+        then, now = commit_of(self.state["tree"]), commit_of(tree_now())
+        if now != then:
+            return f"the checkout is not at the commit enumerated: {then} then, {now} now"
+        held, said = ask_stage(self.options.claim)
+        say(f"after {last}, Tools/stage status: {said}")
+        if not held:
+            return f"the stage is no longer held as '{self.options.claim}' (Tools/stage status: {said})"
+        clear, said = ask_guard()
+        return None if clear else f"Tools/WalkKit/guard.sh --author refused ({said})"
+
+    def run_part(self, plan, k):
+        command = part_command(plan, k, self.evidence, self.products.xctestrun, self.options.note)
+        ran = self.state["parts"][str(k)] = {"started": stamp(), "before": self.products.checksum()}
+        self.save()
+        say(f"part {k} of {plan.parts}: {plan.span(k)}")
+        child = subprocess.Popen(command, cwd=working_folder(), stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
+                                 stderr=subprocess.STDOUT, text=True, errors="replace")
+        relay = threading.Thread(target=lambda: [print(line, end="", flush=True) for line in child.stdout], daemon=True)
+        relay.start()
+        told = False
+        try:
+            while child.poll() is None:
+                if self.told.signal and not told:
+                    told = True
+                    say(f"{self.told.words}: TERM to the Tools/hosted-run it started (pid {child.pid}), which stops its own run")
+                    child.terminate()
+                time.sleep(POLL_SECONDS)
+        finally:
+            if child.poll() is None:
+                child.terminate()
+                child.wait()
+        relay.join(timeout=2)
+        try:
+            ran["start"] = field((self.evidence / f"part-{k}" / "meta.txt").read_text(encoding="utf-8", errors="replace"), "start")
+        except OSError:
+            pass
+        ran.update(ended=stamp(), exit=child.returncode, after=self.products.checksum())
+        self.save()
+        say(f"part {k} of {plan.parts} ended: Tools/hosted-run exit {child.returncode}")
+
+    def let_go(self):
+        """Releases the claim if asked to, and says when it stood: RUN asked before each launch, and asks once more now."""
+        name = self.options.claim
+        stands, said = ask_stage(name)
+        when = ["before the enumeration"] + ([f"before {parts_named(list(self.state['parts']))}"] if self.state["parts"] else [])
+        when += ["at the end"] if stands else []
+        held = f"held as '{name}' " + ", ".join(when[:-1]) + (" and " if when[:-1] else "") + when[-1]
+        held += "" if stands else f"; no longer held as '{name}' at the end (Tools/stage status: {said})"
+        if not self.options.release:
+            return held + "; not released (no --release)"
+        left = self.products.running()
+        ran = subprocess.run([str(STAGE), "release", "--who", name], capture_output=True, text=True)
+        over = f"; released over a process that still runs the built app (pid {', '.join(left)})" if left and not ran.returncode else ""
+        return f"{held}; Tools/stage release --who {name} (exit {ran.returncode}): {one_line(ran.stdout + ran.stderr)}{over}"
+
+
+def stop_child(child):
+    """TERM to a process this script started; KILL if it is still there ten seconds later."""
+    child.terminate()
+    try:
+        child.wait(timeout=10)
+    except subprocess.TimeoutExpired:
+        child.kill()
+        child.wait()
+
+
+# --- the command line -------------------------------------------------------------------------------------------------
+class Arguments(argparse.ArgumentParser):
+    def error(self, message):
+        raise Refused(70, f"{message} (see --help)")
+
+
+def whole_number(low, high=None):
+    def read(text):
+        if not re.fullmatch(r"\d+", text) or int(text) < low or (high is not None and int(text) > high):
+            raise argparse.ArgumentTypeError(f"a whole number of at least {low}" + (f" and at most {high}" if high else "")
+                                             + f", not '{text}'")
+        return int(text)
+    return read
+
+
+def fresh_folder(path):
+    """An absent or empty folder, made, with its links resolved; never one under the installed apps."""
+    folder = Path(os.path.realpath(path))
+    for apps in (Path("/Applications"), Path.home() / "Applications"):
+        if apps == folder or apps in folder.parents:
+            raise Refused(71, f"the folder lies under an installed apps' folder: {folder}")
+    if folder.exists() and (not folder.is_dir() or any(folder.iterdir())):
+        raise Refused(71, f"{folder} already holds something: give a fresh folder")
+    return folder
+
+
+def make_folder(folder):
+    try:
+        folder.mkdir(parents=True, exist_ok=True)
+    except OSError as error:
+        raise Refused(71, f"cannot make {folder}: {error.strerror}")
+
+
+def sources_of(options):
+    sources = Path(options.sources or ROOT / "App" / "Variorum" / TARGET)
+    if not any(name.endswith(".swift") for _, _, files in os.walk(sources) for name in files):
+        raise Refused(70, f"no Swift source under {sources}: the parts' order is read from the test target's sources")
+    return sources
+
+
+def do_plan(options):
+    options.sources = sources_of(options)
+    folder = fresh_folder(options.out)
+    enumeration = read_enumeration(options.enumeration)
+    make_folder(folder)
+    plan, unplaced = make_plan(enumeration, options.sources, options.parts, options.expect_at_least, folder, folder, None)
+    print(plan.text(unplaced), end="")
+    return 0
+
+
+def do_run(options):
+    options.sources = sources_of(options)
+    if not re.fullmatch(r"[A-Za-z0-9._-]+", options.claim):
+        raise Refused(70, f"--claim takes a claim's name (letters, digits, . _ -), not '{options.claim}'")
+    for tool in (HOSTED_RUN, ACTIVE_HOST, ASSERT, STAGE, GUARD):
+        if not os.access(tool, os.X_OK):
+            raise Refused(70, f"no {tool.name} to run at {tool}")
+    products = Products(options.xctestrun)
+    if ROOT not in products.xctestrun.parents:
+        raise Refused(70, f"{products.xctestrun} is not in this script's checkout ({ROOT}): the tree named would not be the tree built")
+    if not products.xctestrun.is_file() or not os.access(products.executable, os.X_OK) or not products.tests.is_file():
+        raise Refused(70, f"no built products beside {products.xctestrun}: a run file, {products.executable} and its {TARGET} bundle")
+    options.evidence = fresh_folder(options.evidence)
+    held, said = ask_stage(options.claim)
+    if not held:
+        raise Refused(73, f"the stage is not held as '{options.claim}' (Tools/stage status: {said}) — this script never claims")
+    say(f"Tools/stage status: {said}")
+    running = products.running()
+    if running:
+        raise Refused(76, f"a process already runs the built app (pid {', '.join(running)}): a part's host could not be told from it")
+    clear, said = ask_guard()
+    if not clear:
+        raise Refused(76, f"Tools/WalkKit/guard.sh --author refused ({said})")
+    checksum = products.checksum()
+    if not CHECKSUM.fullmatch(checksum):
+        raise Refused(70, f"the products cannot be checksummed ({checksum}): nothing would show that every part ran on the same ones")
+    make_folder(options.evidence)
+    return Run(options, products, tree_now(), checksum).whole()
+
+
+def do_check(options):
+    outcome = derive(options.evidence)
+    print(outcome.text, end="")
+    return outcome.code
+
+
+def read_arguments(argv):
+    top = Arguments(prog="hosted-run-parts", add_help=False)
+    steps = top.add_subparsers(dest="step", required=True, parser_class=Arguments)
+    plan, run, check = (steps.add_parser(n, add_help=False, allow_abbrev=False) for n in ("plan", "run", "check"))
+    plan.add_argument("--enumeration", required=True)
+    plan.add_argument("--out", required=True)
+    plan.add_argument("--expect-at-least", type=whole_number(1))
+    run.add_argument("--claim", required=True)
+    run.add_argument("--release", action="store_true")
+    run.add_argument("--xctestrun", required=True)
+    run.add_argument("--evidence", required=True)
+    run.add_argument("--expect-at-least", type=whole_number(1), required=True)
+    run.add_argument("--note")
+    for step in (plan, run):
+        step.add_argument("--parts", type=whole_number(2, 12), default=4)
+        step.add_argument("--sources")
+    check.add_argument("evidence")
+    return top.parse_args(argv)
+
+
+def main(argv):
+    if not argv or argv[0] in ("-h", "--help") or "--help" in argv[1:2]:
+        print(__doc__, end="")
+        return 0 if argv else 70
+    try:
+        options = read_arguments(argv)
+        return {"plan": do_plan, "run": do_run, "check": do_check}[options.step](options)
+    except Refused as refusal:
+        say(f"REFUSED ({refusal.code}) — {refusal.why}")
+        if argv[0] == "run":
+            say("nothing was started and no claim was released")
+        return refusal.code
+
+
+if __name__ == "__main__":
+    sys.dont_write_bytecode = True
+    try:
+        sys.exit(main(sys.argv[1:]))
+    except Exception:
+        traceback.print_exc()
+        sys.exit(INCOMPLETE)

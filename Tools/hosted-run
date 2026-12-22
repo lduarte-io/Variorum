@@ -20,7 +20,8 @@
 # gets -collect-test-diagnostics never, added unless the command already says never. --whole: the command names no
 # suites and keeps xcodebuild's own diagnostics; a whole run whose command carries -collect-test-diagnostics at all is
 # refused — the option belongs to targeted runs and never to a merge gate. --targeted --gate: a merge gate's NAMED leg
-# (the tests the in-front road skips, run in a normal-host pass beside it) — its suites named, and no
+# (a part of the whole Mac run, in front, as Tools/hosted-run-parts types it; or
+# the tests the in-front road skips, run in a normal-host pass beside it) — its suites named, and no
 # -collect-test-diagnostics at all: none is added, and a command that carries the option is refused. --gate goes with
 # --targeted only. The meta and the result file say which mode ran.
 #

@@ -479,7 +479,7 @@ final class MCPSession: @unchecked Sendable {
         // VX-952: and whatever the opening's reader read past that frame — the
         // stream's next bytes, handed on before the transport's first read.
         let transport = MCPSocketTransport(
-            fd: fd, replay: [opening.firstFrame], leftover: opening.leftover,
+            fd: fd, replay: [MCPHandshake.replayed(opening.firstFrame)], leftover: opening.leftover,
             onOpeningAnswered: { [weak self] in self?.hear(.initializeAnswered) })
         lock.withLock { self.transport = transport }
         // VX-951: the client's `initialized` — the gate's second half (the SDK
@@ -585,9 +585,10 @@ final class MCPSession: @unchecked Sendable {
         do {
             try await server.start(transport: transport) { [weak self] info, _ in
                 guard let self else { return }
-                // The SDK reads the SAME replayed frame the handshake decided
-                // on; a name that differs (it cannot, short of two JSON
-                // readers disagreeing) is refused, never served.
+                // The SDK reads the frame the handshake decided on, as
+                // `MCPHandshake.replayed` hands it over; a name that differs (it
+                // cannot, short of two JSON readers disagreeing) is refused,
+                // never served.
                 guard info.name.trimmingCharacters(in: .whitespacesAndNewlines) == initializeName else {
                     throw MCPError.serverError(code: MCPShim.refusalCode, message: MCPHandshake.refusal)
                 }

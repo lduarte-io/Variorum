@@ -6,6 +6,7 @@ The gate rule ("Reading a gate", carried whole in the run-phase, architect-phase
 |---|---|---|
 | `MastheadLayoutTests`: the path chip and the tag cluster never intersect (the Study and Terminal cases) | VX-499 | Fails rarely in a whole-Mac run and passes alone. Not traced. |
 | `BookMintLandingTests`: a note minted from the Index arrives live with the caret | VX-1287 | Failed once in a whole-Mac run; not reproduced alone or under load. If it fails again its message names which of two suspected causes happened. |
+| `BookViewTests`: realization cost stays flat as the reading grows | VX-1388 | PROVISIONAL (added by the wave's closing session as coordinator; the author's to keep or strike). One timed sample of a 20-note and a 200-note first layout against `large < small * 5 + 50`; the margin is a few milliseconds in every whole-Mac run. Failed in two whole-Mac gates, both on a host holding swept pages; passes alone. |
 
 ## Not on this list, on purpose
 
