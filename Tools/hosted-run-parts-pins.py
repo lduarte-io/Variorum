@@ -895,6 +895,28 @@ def run_app_left(bench):
                               f"; released over a process that still runs the built app (pid {pid})\n"))
 
 
+@pin("told to stop while it waits for a host to go away: no further part, and the process is still named, never signalled")
+def run_told_while_waiting(bench):
+    world = bench.world(HOST_GONE_SECONDS=20)
+    world.shapes({}, {1: {"leave_app": 30}})
+    child = subprocess.Popen([sys.executable, str(world.folder / "Tools/hosted-run-parts"), *world.run_arguments()], cwd=world.app,
+                             env=world.env, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+    waited = time.monotonic()
+    while "part 1 ended" not in world.got("order") and time.monotonic() - waited < 30:
+        time.sleep(0.02)
+    time.sleep(1.2)
+    child.send_signal(signal.SIGTERM)
+    world.said = child.communicate(timeout=60)[0]
+    pid = int(world.got("app.pid") or 0)
+    alive = subprocess.run(["ps", "-o", "pid=", "-p", str(pid)], capture_output=True, text=True).stdout.strip()
+    if alive:
+        os.killpg(pid, signal.SIGKILL)
+    return first(differs((child.returncode, world.parts_run(), bool(alive)), (143, [1], True), "exit, parts, process alive"),
+                 wants(world.result, "part 2 of 4 — NOT STARTED — told to stop (TERM) after part 1\n"),
+                 None if re.search(rf"^left running: a process still runs the built app \d+ s after part 1 \(pid {pid}; not signalled\)$",
+                                   world.result, re.M) else "the process is not named: " + world.result[-700:])
+
+
 @pin("products that change under the run: the part they changed under is INCOMPLETE, and no further part starts")
 def run_products_change(bench):
     world = bench.world()
@@ -1122,6 +1144,15 @@ def run_claim_line(bench):
     seen += [differs(world.tool("check", world.evidence), 0, "CHECK's exit, a part run again"),
              differs(claim_line(world.said), asked + "parts 1, 2, 3, 4" + ends + "; part 2 was run by hand, and this script did not ask the "
                      "stage for it", "CHECK's line, a part run again")]
+    world = bench.world()
+    world.shapes({}, {2: {"refuses": True}})
+    seen.append(differs(world.run(), 5, "RUN's exit, a part refused"))
+    world.shapes({}, {})
+    by_hand(world, 2)
+    seen += [differs(world.tool("check", world.evidence), 0, "CHECK's exit, a refused part run by hand"),
+             wants(world.said, "part 2 of 4, run by hand — GREEN (0)"),
+             differs(claim_line(world.said), asked + "parts 1, 2, 3, 4" + ends + "; part 2 was run by hand, and this script did not ask the "
+                     "stage for it", "CHECK's line, a refused part run by hand")]
     early = bench.world()
     early.put("guard.refuses", "2")
     early.run()
