@@ -11,10 +11,10 @@ Brief: `notes/plans/fixes/vx-1387-closing-wave-2.md`, UNIT 2 BRIEF. Branch `vx-1
 | 1 — the pin, red on the tool as it stands | DONE — 11 of 14 red, the three guards green |
 | 2 — the fix in `Tools/vx` | DONE — 14 of 14 green |
 | 3a — the mutants | DONE — 9 of 9 red |
-| 3b — red by behavioural revert | IN PROGRESS — named under piece 3, starting; PENDING its restore |
-| 4 — the one live check, into a file outside the repo | NOT STARTED |
+| 3b — red by behavioural revert | DONE — the same 11 red; restored, `git diff` empty |
+| 4 — the one live check, into a file outside the repo | DONE — 699 issues, every one VX or VM; the file deleted |
 
-**A revert is about to start (or is in flight) on `Tools/vx` alone:** the file is given its text from before the fix (`git show ea514e9f8:Tools/vx`), the pins are run, and it is restored with `git restore --staged --worktree Tools/vx`. The fix is committed at `c90bda387`.
+No revert is in flight.
 
 ## The mechanism, traced
 
@@ -71,4 +71,26 @@ RED arguments it cannot read are a plain sync — wants S3 — red: S3
 vx-pins: 9 mutants, 9 red, 0 not
 ```
 
-**The revert, named before it starts:** `Tools/vx` given its text from before the fix (`ea514e9f8`), the pins run against it, then `git restore --staged --worktree Tools/vx` and `git diff` empty. PENDING.
+**The revert, named before it starts:** `Tools/vx` given its text from before the fix (`ea514e9f8`), the pins run against it, then `git restore --staged --worktree Tools/vx` and `git diff` empty. **Done:** on the old text "vx-pins: 14 expectations, 3 hold, 11 fail (R2 R3 R4 R5 R6 R7 R8 Q1 Q2 S2 S3)", the same eleven as before the fix; restored, `git diff` and `git status` empty; on the restored file "vx-pins: 14 expectations, 14 hold, 0 fail".
+
+## Piece 4 — the one live check
+
+`Tools/vx sync --out <a file in the scratch folder, outside the repo>`, run once on 2026-12-22, with the API key read by the tool's own road. It said "vx sync: wrote <file> (699 open tickets)." and nothing about issues left out, so Linear honoured the team filter and the second belt had nothing to catch. The file, counted by a script and then deleted:
+
+| What | Count |
+|---|---|
+| Issues (one row each under the project headings) | 699, all distinct; the file's own count line says 699 |
+| With a `VX-` identifier | 472 |
+| With a `VM-` identifier | 227 |
+| With any other prefix | 0 |
+| Rows repeated under "Needs Lillian" | 39 (37 `VX-`, 2 `VM-`), each also under its project |
+| Headings | 17: "Needs Lillian", "No project" and 15 projects, each with at least one `VX-` or `VM-` row under it and no other row |
+| Lines that are neither the header, a heading, a row nor the count | 0 |
+
+`notes/TICKETS.md` was not written: its checksum, here and in main's checkout, was the same before and after, and no commit of this unit touches it.
+
+## FOR THE ORCHESTRATOR
+
+1. **The first plain `Tools/vx sync` on main after the merge** rewrites the snapshot without the third team's rows. Until then main's file still carries that team's rows.
+2. **A project's name is published when one of our issues sits in it.** That is unchanged and is what the snapshot is for; if a project is ever shared with another team, its name reaches the file through our issue. All 15 project names on today's board read as Variorum's own; whether Linear also seats another team in one of them was not looked up.
+3. **`vx sync` with an argument it cannot read now prints the usage and exits 2** instead of syncing. No caller in the repo passes one (every spelling of the command in the tracked files was listed: all plain).
