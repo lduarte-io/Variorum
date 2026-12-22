@@ -2257,10 +2257,10 @@ private struct PaneSurfaceRepresentable: NSViewRepresentable {
         func publishRememberedHeight(for text: String) {
             guard let view,
                   let identity = PaneHeightMemory.identity(take: boundVariantID, role: role, in: view),
-                  let height = PaneHeightMemory.recall(identity, text: text)?.height else { return }
+                  let remembered = PaneHeightMemory.recall(identity, text: text)?.height else { return }
             DispatchQueue.main.async { [weak self] in
                 guard let self, let view = self.view, view.bounds.width <= 0 else { return }
-                self.publisher?.publishRemembered(height)
+                self.publisher?.publishRemembered(remembered)
             }
         }
 
