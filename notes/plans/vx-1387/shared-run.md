@@ -1,6 +1,6 @@
 # VX-1387 — the shared whole run (the plan's row S): one tree, one build, the whole Mac in four parts, for Takes & Compare, PR #83 and this run
 
-**NOT DONE (first line, kept current):** the tree is frozen and its build and core runs are going; nothing of the gate has run. Every prediction below is written before the run.
+**NOT DONE (first line, kept current):** the Mac gate has run — whole, no crash, ONE failing test, read below under her gate rule as a named flake (never called green). Still owed on this tree: the whole phone target (added by A-1387-10) and VX-1385's use leg on the Debug door, both in progress. Every prediction below was written before the run.
 
 ## THE TREE (measured)
 
@@ -34,6 +34,35 @@
 
 On the provisional tree `0496e52fb`, the pre-fix driver, the keeping state: whole, no crash; three reds, all Takes & Compare's, since fixed there (its plan's THE CLOSING SESSION). Its result file and the failing lines are kept in the main checkout's ignored `App/Variorum/DerivedData/vx1387-evidence/rehearsal/` until the merges.
 
-## THE RESULTS
+## THE RESULTS (each line quoted from the run's own files; the shared tree `13220346c` = vx-1170 `05bff5a94` · PR #83 `78c121df6` · vx-1387 `53f70a746` · main `014f1678f`)
 
-*(PENDING — each line quoted from the run's own files.)*
+**The build** (06:36:45 → 06:42:17, from scratch, `DerivedData/vx1387-shared`): "** TEST BUILD SUCCEEDED **", 0 errors, the tree clean after.
+
+**The core package on this tree** (headless, width 24): MCP — "✔ Test run with 956 tests in 166 suites passed after 44.199 seconds." · core — "━ Test run with 4814 tests in 675 suites passed after 191.527 seconds with 15 known issues." (the standing fifteen: VX-1334's 8, the Castle pair's 5, VX-1187's 2). Both as predicted.
+
+**The rig, right before the gate** (leg R41, 06:45, the fourth pin's old set): "✔ Test run with 10 tests in 1 suite passed after 19.573 seconds." — every mount FREED, the region at 64 MiB, 1.1 MB in use. (At 05:18 the same rig read KEPT: F-1387-3.)
+
+**THE WHOLE MAC, IN FOUR PARTS, THE APP IN FRONT** (`Tools/hosted-run-parts run`, 06:45:48 → 07:35; the claim `vx-1387`; the fresh enumeration "7225 tests in 1262 top-level types, 0 disabled, 0 errors"; the plan's proof "no type is in two parts; 321 + 291 + 350 + 297 + 3 = 1262 types, the enumeration's, type for type; 1803 + 1806 + 1800 + 1811 + 5 = 7225 tests, the enumeration's"; the products' checksum the same around every part; no restart, no crash report, no Problem Reporter, no input from outside in the whole window):
+
+- part 1 — "✘ Test run with 1808 tests in 326 suites failed after 593.375 seconds with 10 issues (including 9 known issues)." — by name 1808 of 1808 with one result: executed 1806 (passed 1802, failed 1, expected failures 3), skipped 2. "graph table: step 1024 of 1,024 MiB (that ceiling is an outside reading); 370.0 MiB in use now, the highest page in use ends at 473.0 MiB; 102.5 MiB more held by the compressor, live or let go (12 map entries from 0x7012bb8000; pid 7239, host up 594 s; macOS 27.0.1)". Its close: "verdict: held the front".
+- part 2 — "━ Test run with 1811 tests in 294 suites passed after 809.539 seconds with 6 known issues." — 1811 of 1811: executed 1789, skipped 22. "graph table: step 256 of 1,024 MiB (…); 184.2 MiB in use now, the highest page in use ends at 184.2 MiB (6 map entries from 0x7000000000; pid 11669, host up 810 s; macOS 27.0.1)". "verdict: held the front".
+- part 3 — "✔ Test run with 1805 tests in 353 suites passed after 737.549 seconds." — 1805 of 1805: executed 1801, skipped 4. "graph table: step 256 of 1,024 MiB (…); 108.9 MiB in use now, the highest page in use ends at 109.0 MiB (6 map entries from 0x7000000000; pid 15616, host up 738 s; macOS 27.0.1)". "verdict: held the front".
+- part 4 — "━ Test run with 1816 tests in 300 suites passed after 716.196 seconds with 1 known issue." — 1816 of 1816: executed 1810, skipped 6. "graph table: step 1024 of 1,024 MiB (…); 339.0 MiB in use now, the highest page in use ends at 339.0 MiB (12 map entries from 0x7016ee8000; pid 18821, host up 717 s; macOS 27.0.1)". "verdict: held the front".
+- **The driver's summary:** "IN 4 PARTS, tree 13220346c (clean): 7225 tests enumerated, every one with a result, none twice (the 5 instruments run in every part: 15 repeats taken out); executed 7191 of at least 7191 (1806 + 1789 + 1801 + 1810 - 15), skipped 34, expected failures 6, failed 1, known issues 16; thin margin: none; VERDICT: RED (1) — part 1 RED" · "failed: VariorumTests/BookViewTests/realizationCostStaysFlatAsTheReadingGrows() (part 1)" · "no result: none" · "more than one result: none" · "a result and not in the enumeration: none".
+
+Every count is the prediction (7,225 · 7,191 · 34 · 16 known issues, none of them VX-1293's). The three reds of the rehearsal are gone. One test failed.
+
+**THE ONE FAILING TEST, TRACED** (ruled A-1387-11 in the plan). `BookViewTests.realizationCostStaysFlatAsTheReadingGrows()` — "Expectation failed: large < small * 5 + 50"; its own print: "Phase 10 Step 4: book-view first realization — 20 posts 43.922333 ms · 200 posts 295.4345 ms" (limit 269.6 ms). It times ONE first layout of a 20-note book page and ONE of a 200-note page.
+- *Not from the code under the gate:* the book page's first layout builds no pane surface (`PaneSurface` is named in the BookView folder only in comments and in the Index's edit pane, which this mount does not make), and no file the three branches changed is on its road (their app files are `Features/Takes/*`, `Surface/PaneSurface.swift` and one comment in `Features/MCP/`; `Queries.assembleReading` is untouched).
+- *What the kept logs show:* in sixteen whole-ish runs between 2026-12-04 and 2026-12-14 the large layout was 4.97 to 6.26 times the small one — above 5 in fifteen — so the check passes only on its added 50 ms; the margin was 2.4 ms at its thinnest, about 20 ms at the median. It failed once before, in the polish round's first gate on 2026-12-14 (288.668 ms against 282.004), on other code.
+- *Alone, right after, on the same products, in front, three times* (07:35–07:36): "✔ Test run with 11 tests in 3 suites passed after 7.036 seconds." (33.754792 ms · 194.202916 ms) · "✔ … passed after 7.065 seconds." (34.625291 · 195.124459) · "✔ … passed after 7.213 seconds." (34.499375 · 195.702125) — the same reading main's own runs give.
+- *What made that one moment slow is not traced past this:* it ran about six minutes into a host that was holding swept pages (370 MiB of graph table by the part's end), which is also where its December failure sat.
+- **The gate's line, by her rule: the whole Mac run PASSED WITH ONE NAMED FLAKE: `BookViewTests.realizationCostStaysFlatAsTheReadingGrows()`.** It is on `notes/KnownFlakes.md` since today, provisionally, by this session acting as the wave's coordinator, with its ticket VX-1388; the sighting is on that ticket; it passed alone right after; the run's own changes do not touch the code it covers; it did not fail in the whole run before this one (the rehearsal). The line and the ticket are hers to strike.
+
+**`TagColorEscapeTests`, normal host** (07:36, `Tools/hosted-run --targeted --gate`): "✔ Test run with 4 tests in 1 suite passed after 3.583 seconds." — executed 4, skipped 0; "✔ Test escapeAddressedToThePopoversOwnWindowAbandonsTheDraft() passed after 0.821 seconds." As predicted.
+
+**The Debug app's settings across the whole gate** (exported 06:45 and 07:36; VX-1320's closing read): 1,408 keys before and after; 0 added, 0 removed, 0 changed.
+
+**The state of the Mac, said plainly.** The rig read FREED forty seconds before part 1, and part 1's own host then ended with 370 MiB of the table in use — a keeping host's reading (a let-go host's is a few MiB). So the gate, like the rehearsal, ran on hosts that kept their pages, and the rig's reading did not hold for the next host. Both whole runs got through in that state because no host ran more than a quarter of the target; the fullest table was 473 MiB of 1,024. Nothing here says what switches the state, and nothing was tried to find out.
+
+**Still owed on this tree:** the whole phone target (A-1387-10); VX-1385's use leg.
