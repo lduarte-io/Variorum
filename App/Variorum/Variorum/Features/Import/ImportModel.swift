@@ -38,12 +38,19 @@ final class ImportModel {
     /// refused, which an empty `.md` produces on its own (`importPost` throws
     /// `emptyImport`) — says that nothing happened, and a door that says
     /// nothing happened is a REFUSAL: it must reach her whatever her
-    /// confirmations setting is (P-2), and the Library it fires from mounts no
-    /// bottom bar, so a receipt there is invisible under her own default.
+    /// confirmations setting is (P-2).
     ///
-    /// ONE predicate with one home, the `SplitAtNewlinesCopy.acted` shape; the
-    /// door routes on it through `StatusCenter.say(_:refusing:)`.
+    /// ONE predicate with one home, the `SplitAtNewlinesCopy.acted` shape; a
+    /// gesture's `Outcome` carries it to the door that speaks.
     private(set) var lastReportIsRefusal = false
+
+    /// **What one gesture came to, in words, and whether they refuse** — for
+    /// the door it was dropped on to say, once
+    /// (`StatusCenter.say(_:refusing:)`).
+    struct Outcome: Equatable, Sendable {
+        let words: String
+        let refusing: Bool
+    }
 
     /// Plain-prose files only — the pipeline treats contents verbatim
     /// (headings stay Markdown in block text, AppSpec §6; nothing is
@@ -63,7 +70,8 @@ final class ImportModel {
     /// entry** (review round 1, NIT 4): the whole batch registers under a
     /// single `withCompound`, with per-file failures caught INSIDE the
     /// compound body so one bad file never unwinds its siblings.
-    func importFiles(_ urls: [URL], into destination: Destination) async {
+    @discardableResult
+    func importFiles(_ urls: [URL], into destination: Destination) async -> Outcome? {
         // The reads run DETACHED (review round 2 — the same class as the
         // export writer's round-1 fix: the model is MainActor-isolated, so
         // N synchronous Data(contentsOf:) reads would hitch the run loop
@@ -72,6 +80,9 @@ final class ImportModel {
         let readable = loaded.readable
         var skipped = loaded.skipped
 
+        // This gesture's own from here: a drop of files that are all skipped
+        // runs no operation, and must not answer with the last one's error.
+        lastError = nil
         var imported = 0
         if !readable.isEmpty {
             let stack = session.undoStack
@@ -104,19 +115,27 @@ final class ImportModel {
                     }
                 imported = outcome.imported
                 skipped.append(contentsOf: outcome.skipped)
-                lastError = nil
             } catch {
                 lastError = String(describing: error)
             }
         }
         report(imported: imported, skipped: skipped, into: destination)
+        return outcome
     }
 
     /// Dropped text (a dragged selection, not a file).
-    func importText(_ text: String, into destination: Destination) async {
+    @discardableResult
+    func importText(_ text: String, into destination: Destination) async -> Outcome? {
         if await run(text: text, title: nil, into: destination) {
             report(imported: 1, skipped: [], into: destination)
         }
+        return outcome
+    }
+
+    /// The gesture just run, as it stands: an error first, else its report.
+    private var outcome: Outcome? {
+        if let lastError { return Outcome(words: lastError, refusing: true) }
+        return lastReport.map { Outcome(words: $0, refusing: lastReportIsRefusal) }
     }
 
     /// The drop entry point: file URLs and plain text, the declared types.
@@ -128,7 +147,14 @@ final class ImportModel {
     /// entries, N overwritten reports; the compound and the aggregated
     /// report only exist per `importFiles` CALL, so the door must call it
     /// once).
-    func handleDrop(_ providers: [NSItemProvider], into destination: Destination) -> Bool {
+    ///
+    /// `saying` hears the gesture's outcome ONCE, when everything it carried
+    /// has landed or been refused — a drop taken whose items gave nothing to
+    /// read included, which refuses rather than say nothing.
+    func handleDrop(
+        _ providers: [NSItemProvider], into destination: Destination,
+        saying: (@MainActor (Outcome) -> Void)? = nil
+    ) -> Bool {
         var urlProviders: [NSItemProvider] = []
         var textProviders: [NSItemProvider] = []
         for provider in providers {
@@ -143,6 +169,7 @@ final class ImportModel {
         // One task (created HERE, so the caller's task-locals ride along),
         // awaiting every load before the single batched import call.
         Task { @MainActor in
+            var said: Outcome?
             var urls: [URL] = []
             for provider in urlProviders {
                 if let url = await Self.loadFileURL(provider) {
@@ -150,13 +177,15 @@ final class ImportModel {
                 }
             }
             if !urls.isEmpty {
-                await importFiles(urls, into: destination)
+                said = await importFiles(urls, into: destination)
             }
             for provider in textProviders {
                 if let text = await Self.loadPlainText(provider) {
-                    await importText(text, into: destination)
+                    said = await importText(text, into: destination)
                 }
             }
+            saying?(said ?? Outcome(
+                words: Self.describeImportError(OperationError.emptyImport), refusing: true))
         }
         return true
     }

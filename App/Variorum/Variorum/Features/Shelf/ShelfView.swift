@@ -212,12 +212,7 @@ struct ShelfView: View {
                         Task { await model.refreshAggregates() }
                     }))
             .overlay {
-                if importDropTargeted {
-                    RoundedRectangle(cornerRadius: 6)
-                        .strokeBorder(tokens.accent.opacity(0.6), lineWidth: 1.5)
-                        .padding(6)
-                        .allowsHitTesting(false)
-                }
+                if importDropTargeted { ImportDropOutline(tokens: tokens) }
             }
             // THE BAND (her drawing, VX-307 U2b; VX-292 U4): the cards between the listing and the entry line, the
             // main column's full width. The tour offer's card on top (PROVISIONAL P-292-13 — the band's top card is

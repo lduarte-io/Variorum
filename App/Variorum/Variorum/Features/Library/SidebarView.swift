@@ -254,6 +254,9 @@ struct SidebarView: View {
     @Environment(\.colorScheme) private var scheme
     /// Phase 11b (B2): the drop-in import model, created on first drop.
     @State private var importer: ImportModel?
+    /// The column's own drop target says a drag the import takes is held over
+    /// it: the outline stands exactly then (VX-1337).
+    @State private var importTargeted = false
     /// The column's height, as laid out — the fit test's input
     /// (`SidebarLayout`). Zero on the first pass, which never compresses.
     @State private var columnHeight: CGFloat = 0
@@ -492,15 +495,25 @@ struct SidebarView: View {
         .task(id: workspace.titleSubjectsKey) {
             await workspace.observeTitles(session: session)
         }
-        // The library import door (Phase 11b, B2): drop `.md`/plain text
-        // anywhere on the sidebar → new post(s). The Blocks rows carry
-        // their own, deeper drop target, so a drop there lands as scraps.
-        // (The Open strip's row reorder rides its OWN transfer type, so a
-        // dragged row can never be mistaken for droppable text.)
-        .onDrop(of: [.fileURL, .plainText], isTargeted: nil) { providers in
+        // The library import door (Phase 11b, B2): a `.md`/plain-text file, or
+        // words from another app, dropped on the column → new post(s). The
+        // column is lit while its own target takes the drag, and only then
+        // (§12's false-offer rule): a row dragged in the app carries its own
+        // declared type, which this target refuses, and a target that stands
+        // over it (an Open row's) is asked before it is. What landed, or why
+        // nothing did, is said once on the status seam — a receipt or a
+        // refusal, with the seam's lifetime (VX-1338; P-1361-B2-1,
+        // `notes/plans/vx-1361/batch-2-sidebar-drops.md`).
+        .onDrop(of: [.fileURL, .plainText], isTargeted: $importTargeted) { providers in
             let model = importer ?? ImportModel(session: session)
             importer = model
-            return model.handleDrop(providers, into: .library)
+            let status = session.status
+            return model.handleDrop(providers, into: .library) { outcome in
+                status.say(outcome.words, refusing: outcome.refusing)
+            }
+        }
+        .overlay {
+            if importTargeted { importOutline }
         }
         // VX-425: the note rows' asks, hosted on the column (an alert cannot
         // hang off a menu item) — the ONE rename ask, the ONE delete confirm,
@@ -545,20 +558,25 @@ struct SidebarView: View {
             #endif
         }
         .overlay(alignment: .bottom) {
-            if let error = model.lastError ?? importer?.lastError {
+            if let error = model.lastError {
                 Text(error)
                     .font(tokens.small)
                     .alarmVoice()
                     .textSelection(.enabled)
                     .padding(4)
-            } else if let status = importer?.lastReport {
-                Text(status)
-                    .font(tokens.small)
-                    .foregroundStyle(tokens.muted)
-                    .textSelection(.enabled)
-                    .padding(4)
             }
         }
+    }
+
+    /// The import's lit outline, around the whole column — what takes the drop.
+    private var importOutline: some View {
+        ImportDropOutline(tokens: tokens)
+            #if DEBUG
+            .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { frame in
+                SidebarGeometry.recordImportOutline(frame, for: workspace)
+            }
+            .onDisappear { SidebarGeometry.recordImportOutline(nil, for: workspace) }
+            #endif
     }
 
     // MARK: - The grammar (the mockup's `.sb-group` / `.sb-head` / `.sb-row` / `.sb-sep`)
