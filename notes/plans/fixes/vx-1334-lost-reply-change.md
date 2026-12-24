@@ -511,9 +511,7 @@ The record is accepted. Checked, not trusted: the eight commits `aee855c32`…`e
 
 **BATCH 1 IS OPEN (2026-12-24).** Not done yet: everything marked NOT STARTED or PENDING below. A fresh session finishes the batch from this record and the brief above alone. No revert is in flight.
 
-**HELD from 07:33 (2026-12-24) until the orchestrator says "BUILDS FREE" (the stage holder's second pause). Nothing of this batch is building or running, and no revert is applied.** From 06:02 a run starts only while fewer than three builds run on the machine. The earlier pause was from about 04:20 to 05:05. The core tests stand built from the committed sources (07:22, `swift build --product VariorumCoreTests`), so the first three steps below need no build, only `swift test --skip-build`.
-
-**What is left, in order:** (1) every suite that drives the engine, which is also D-7's check that no refused row moved from `deferred` to `rejected`; (2) the randomized test's default run with seed 131; (3) the randomized test on 1 to 1000 (about six seconds a seed at low priority under load, so about 100 minutes; it may run in ranges); (4) a full build with the MCP tests, the whole core run, then `PurgeSweepTeardownTests` alone; (5) the record closed.
+**No revert is applied.** Builds were paused twice for other efforts' timed tests (about 04:20 to 05:05, and 07:33 to 10:20); from 10:20 every run starts with `nice -n 10`, and only while fewer than three builds run on the machine.
 
 ##### LIVE STATUS
 
@@ -523,11 +521,11 @@ The record is accepted. Checked, not trusted: the eight commits `aee855c32`…`e
 | 1 | The schema commit: `sync_sent`, `v1_41_sync_sent`, the local-only registration, the recreation map | DONE (this commit): `SyncSentSchema`, `v1_41_sync_sent`, `SyncSchema.localOnlyTables`, `LocalMachineryRecreation.ddl`; `SyncSentSchemaTests` 3 of 3; the walk, the recreation, the export, import and classifier suites green unmodified (102 tests in 13 suites) |
 | 2 | The digest (D-2) and its unit tests | DONE (this commit): `Sync/SyncRowDigest.swift` (`SyncRow.contentDigest`, `differingColumns`); `SyncRowDigestTests` 12 of 12, a row of every synced table through the wire with a whole REAL, a fraction and the negative zero |
 | 3 | Written before the call (D-3) and its pins | DONE (this commit): `Sync/SentRows.swift`; the write before the call in `push`; the clears at every site D-4 names; `SentRowsTests` 8 of 8 (a thrown upload, the set, a chunk whose record cannot be written, a reopened store, the purged family's second chunk, a ledger purge, the reload, a refusal with no row) |
-| 4 | The one function, its two call sites, the clears, the harness invariant, the counters (D-4, D-6, D-7) | DONE: `meetServerRow` with its two call sites, the counters, the harness invariant; P-1334-B1-1 seen red, then green; the wait-for-a-download conditions named as one function (`refusalMustWait`, conditions unchanged), green in the reverts' control run. PENDING: D-7's check, a run of the suites that read `deferred` |
+| 4 | The one function, its two call sites, the clears, the harness invariant, the counters (D-4, D-6, D-7) | DONE: `meetServerRow` with its two call sites, the counters, the harness invariant; P-1334-B1-1 seen red, then green; the wait-for-a-download conditions named as one function (`refusalMustWait`, conditions unchanged); D-7's check green (the runs, below) |
 | 5 | The echo check (D-10): the hook, the harness, the Debug app's wiring | DONE in the core: `EchoCheckTests` 5 of 5, and no echo differed on any suite run so far. PENDING: the whole run; the app's block is UNVERIFIED since it was moved (owed) |
 | 6 | The pins flip (all but the put-back pin) | DONE: green; the put-back pin still holds its 48 |
 | 7 | New pins a to h | DONE: green, both roads and every cell; 7c with the reply heard is red and held for VX-1407 (2 known issues) |
-| 8 | The randomized test without its set-aside: the default seeds, then 1 to 1000 | IN PROGRESS: every invariant green on the first 27 default seeds; seed 131 then added to the default run (none of the 27 laid a colour on a row landed unheard). PENDING: the default run with 131, then 1 to 1000 |
+| 8 | The randomized test without its set-aside: the default seeds, then 1 to 1000 | DONE: every invariant green on the default seeds (131 added) and on 1 to 1000 |
 | 9 | The seven reverts | DONE: the control green, all eight red where they should be, the three files restored and the diff empty |
 | 10 | Existing suites green unmodified; every outside file that had to change, listed first | NOT STARTED |
 | 11 | The whole core run, then `PurgeSweepTeardownTests` alone | NOT STARTED |
@@ -599,6 +597,14 @@ The control, no revert picked: "Test run with 35 tests in 5 suites passed after 
 | viii | the record written for rows no longer queued (D-3's clause; not in the brief's list) | the purged family's second chunk | RED, 52 issues, both that test's: the entry stands ("remembered as sent, yet no longer queued — variant …", the harness's own check), and the table is not empty |
 
 P-1334-B1-1's pin was seen red on the literal condition before the condition was changed, so it needed no revert of its own.
+
+##### The runs
+
+- **Every suite that drives the engine** (10:21, the committed sources at `34f4a6e2b`, nothing in them changed since; 116 suite types by name): "Test run with 746 tests in 115 suites passed after 27.778 seconds with 52 known issues." The put-back pin's 48, VX-1407's 2, VX-1187's 2 (`twoDevicesPrinceSeedsMeetingAtSignIn`). No echo differed and no entry outlived its place in the outbox, on any device of any suite. The count includes gated suites that were skipped: the apply-profile and purge-cost measurements, and `basicOfflineEditsConvergeOverTheRealServer`.
+- **D-7's check** is that run: every suite that reads `deferred` is in it, unmodified and green (`TagFoldSettleTests`, `FurnitureConvergenceRepairTests`' suites, `VX1110SweepSkipTests`, `MultiTenantSyncTests`, `SyncRepairTests`, `SyncSchedulerTests`). No refused row moved from `deferred` to `rejected`.
+- **The randomized test, the default seeds** (1 to 20, 131, and the seven kept seeds; 10:22), every invariant green: "Test run with 1 test in 1 suite passed after 9.032 seconds." `coverage: folds 32 · stranding splits 35 · delete-then-remints 22 · rejects 17 · asked I3 50 · I4 42 · I5 11 · I6 29 · I7 28 · I8 28 · colours on unheard rows 2 · own uploads kept 3`
+- **The randomized test, seeds 1 to 1000** (one stretch, 10:23 to 10:27), every invariant green: "tag.path fold soak over 1000 seed(s): a step threw green · I1 byte-identical and quiet green · I2 one live tag per path green · I3 no lost tag green · I4 no lost wearing green · I5 the colour green · I6 a retired copy reads as its survivor green · I7 nothing filed under a dead tag green · I8 nothing remembered past its upload green". "Test run with 1 test in 1 suite passed after 198.341 seconds." `coverage: folds 1272 · stranding splits 1286 · delete-then-remints 708 · rejects 384 · asked I3 1742 · I4 1704 · I5 418 · I6 1135 · I7 1000 · I8 1000 · colours on unheard rows 51 · own uploads kept 61`. As the design's focus 7 says, it reaches neither text, nor a clear's undoing, nor a put-back; the pins do.
+- **The whole core run:** PENDING. **`PurgeSweepTeardownTests` alone:** PENDING.
 
 ##### OWED to the orchestrator (nothing here was run by this batch)
 
