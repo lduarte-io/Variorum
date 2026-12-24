@@ -20,8 +20,10 @@ wearings with it and reads no pointer).
 Macs (marker 15) keeps syncing, and your phone too. Every build from `main` after VX-1085 merges speaks marker 16 and
 VISIBLY refuses production sync — "Sync paused: the app and the server are on different schema versions (app 16,
 server 15)…", outbox intact, nothing lost (the SyncSpec §12 refusal grammar; pinned by `LanesTagColorMarkerTests`).
-The dev store syncs with nothing, so building and testing at marker 16 is safe throughout; the prod test road
-(`Tools/WalkKit/first-run-walk.sh`) refuses too until the window — expected, not a bug.
+The dev store syncs with nothing, so building and testing at marker 16 is safe throughout; on the prod test road
+(`Tools/WalkKit/first-run-walk.sh`) only the sync round refuses until the window: the road itself arms, and a first-run
+walk with a 1.7 build would write the test account's vault before it stopped, so start that walk only after step 2 of the
+window (Verify) has read marker 16.
 
 **Once the mirror runs, the other direction holds:** every marker-15 build ANYWHERE (your two Macs and phone on 1.6,
 and anyone else's 1.6 install on any account) refuses production sync until it updates to the marker-16 release —
@@ -77,7 +79,9 @@ same grammar, outbox intact, nothing lost. So run the mirror and the publish in 
    the window; every row OK or INFO; zero MISMATCH / UNEXPECTED / MISSING.
 4. **The release.** From `~/dev/variorum` on `main`, attended (it reads your Keychain for the appcast):
    `Tools/Release/release.sh --version 1.7` (add `--stop-before-appcast` to stop short of the one step that reads
-   your Keychain) — then publish by the site's runbook, as at 1.6. Its preflight refuses while any Variorum instance
+   your Keychain).
+   **Before the publish** come the first-run walk (`Tools/WalkKit/first-run-walk.sh std`) and the old-client check's Window B (`notes/plans/vx-1259/old-client-check.md`); the publish waits as R-1259-11, A-1259-7 and A-1259-8 say (`notes/plans/fixes/vx-1259-release-17-ready.md`).
+   Then publish by the site's runbook, as at 1.6. `release.sh`'s preflight refuses while any Variorum instance
    runs, on a dirty tree, or without the release notes.
 5. **Both Macs.** The Pro: install the published 1.7 into `/Applications` behind the A1 rail at zero instances (as
    you did for 1.6); relaunch — the first open runs `v1_39` and `v1_40` (three additive

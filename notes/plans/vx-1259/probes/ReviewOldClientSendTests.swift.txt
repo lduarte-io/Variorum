@@ -1,0 +1,96 @@
+import Foundation
+import GRDB
+import Testing
+@testable import VariorumCore
+
+@Suite("REVIEW — a 1.6-schema store with waiting rows upgrades, is refused at 15, then sends at 16")
+struct ReviewOldClientSendTests {
+    static let old = "v1_38_owner_adoption_index"
+    static let now = "2026-12-24T00:00:00.000Z"
+
+    private static func outbox(_ db: Database) throws -> [String] {
+        try String.fetchAll(db, sql: "SELECT table_name || '/' || row_id FROM sync_outbox ORDER BY 1")
+    }
+
+    private static func syncOutbox(_ d: AppDatabase) throws -> [String] { try d.read { try outbox($0) } }
+    private static func queueOutbox(_ q: DatabaseQueue) throws -> [String] { try q.read { try outbox($0) } }
+    private static func dump(_ d: AppDatabase) throws -> [(String, [Row])] {
+        try d.read { db in try (SyncSchema.tables.map(\.name) + ["sync_state", "sync_row_seq"]).map { ($0, try Row.fetchAll(db, sql: "SELECT * FROM \($0)")) } }
+    }
+
+    private static func oldStore(from source: AppDatabase, ids: (String, String)) throws -> (DatabaseQueue, [String]) {
+        // The same library at 1.6's schema: every synced row, the cursor and the seq book copied under the apply flag.
+        let queue = try DatabaseQueue(configuration: AppDatabase.configuration())
+        try AppDatabase.migrator.migrate(queue, upTo: old)
+        let copied = try dump(source)
+        try queue.write { db in
+            try db.execute(sql: "PRAGMA defer_foreign_keys = ON")
+            try db.execute(sql: "INSERT INTO _sync_applying (applying) VALUES (1)")
+            for (table, rows) in copied {
+                let home = Set(try Row.fetchAll(db, sql: "PRAGMA table_info(\(table))").map { $0["name"] as String })
+                for row in rows {
+                    let cols = row.columnNames.filter { home.contains($0) }
+                    try db.execute(sql: "INSERT OR REPLACE INTO \(table) (\(cols.joined(separator: ","))) VALUES (\(cols.map { _ in "?" }.joined(separator: ",")))",
+                                   arguments: StatementArguments(cols.map { row[$0] as DatabaseValue }))
+                }
+            }
+            try db.execute(sql: "DELETE FROM _sync_applying")
+            try db.execute(sql: "DELETE FROM sync_outbox")
+        }
+        // The three held edits, through 1.6's own triggers.
+        let owner = FakeSyncServer.defaultUserID
+        try queue.write { db in
+            let v = try #require(try String.fetchOne(db, sql: "SELECT v.id FROM variant v JOIN container_block cb ON cb.block_id = v.block_id WHERE cb.container_id = ?", arguments: [ids.0]))
+            try db.execute(sql: "UPDATE variant SET working_text = working_text || ' This sentence was added while sync was held.', updated_at = ? WHERE id = ?", arguments: [now, v])
+            try db.execute(sql: "UPDATE container SET last_touched_at = ? WHERE id = ?", arguments: [now, ids.0])
+            try db.execute(sql: "INSERT INTO commit_point (id, variant_id, text, created_at) SELECT 'cp1', id, working_text, ? FROM variant WHERE id = ?", arguments: [now, v])
+            try db.execute(sql: "INSERT INTO container (id, owner_id, kind, title, created_at, updated_at) VALUES ('c3', ?, 'post', 'OC three', ?, ?)", arguments: [owner, now, now])
+            try db.execute(sql: "INSERT INTO block (id, owner_id, created_at, updated_at) VALUES ('b3', ?, ?, ?)", arguments: [owner, now, now])
+            try db.execute(sql: "INSERT INTO variant (id, block_id, working_text, fan_position, created_at, updated_at) VALUES ('v3', 'b3', 'This whole note was written while sync was held.', 'V', ?, ?)", arguments: [now, now])
+            try db.execute(sql: "UPDATE block SET default_variant_id = 'v3' WHERE id = 'b3'")
+            try db.execute(sql: "INSERT INTO container_block (id, container_id, block_id, position, chosen_variant_id, created_at, updated_at) VALUES ('cb3', 'c3', 'b3', 'V', 'v3', ?, ?)", arguments: [now, now])
+            try db.execute(sql: "INSERT INTO tag (id, owner_id, name, path, created_at, updated_at) VALUES ('t1', ?, 'ocheld', 'ocheld', ?, ?)", arguments: [owner, now, now])
+            try db.execute(sql: "INSERT INTO post_tag (id, tag_id, post_id, created_at) VALUES ('pt1', 't1', ?, ?)", arguments: [ids.1, now])
+        }
+        let before = try queueOutbox(queue)
+        return (queue, before)
+    }
+
+    @Test func theWaitingRowsAreSentWordForWord() async throws {
+        let server = FakeSyncServer()
+        let s = try SyncClient(name: "S", prefix: "AA", transport: server)
+        let ids = try s.with { ops, _ -> (String, String) in
+            (try ops.importPost(title: "OC one", text: "The kettle went on at six.").container.id,
+             try ops.importPost(title: "OC two", text: "The second note keeps its words and gains a tag.").container.id)
+        }
+        _ = try await s.push(); _ = try await s.pull()
+        #expect(try s.outboxCount() == 0)
+
+        let (queue, before) = try Self.oldStore(from: s.db, ids: ids)
+        #expect(before.count == 9, "\(before)")
+
+        // THE UPGRADE.
+        let a = try SyncClient(name: "A", prefix: "BB", transport: server, database: AppDatabase(queue))
+        a.deviceID = s.deviceID
+        #expect(try Self.syncOutbox(a.db) == before)
+
+        await server.setDeployedLockstepVersion(15)
+        await #expect(throws: SyncError.schemaLockstepMismatch(client: 16, server: 15)) { _ = try await a.pull() }
+        await #expect(throws: SyncError.schemaLockstepMismatch(client: 16, server: 15)) { _ = try await a.push() }
+        #expect(try Self.syncOutbox(a.db) == before)
+
+        await server.setDeployedLockstepVersion(16)
+        _ = try await a.pull(); _ = try await a.push()
+        #expect(try a.outboxCount() == 0)
+
+        let b = try SyncClient(name: "B", prefix: "CC", transport: server)
+        _ = try await b.pull(); _ = try await b.push(); _ = try await a.pull()
+        #expect(try a.syncedDump() == b.syncedDump())
+        #expect(try b.db.fetchInt("SELECT COUNT(*) FROM variant") == 3)
+        #expect(try b.db.fetchInt("SELECT COUNT(*) FROM variant WHERE label IS NOT NULL") == 0)
+        #expect(try b.db.fetchString("SELECT v.working_text FROM variant v JOIN container_block cb ON cb.block_id = v.block_id WHERE cb.container_id = '\(ids.0)'")
+            == "The kettle went on at six. This sentence was added while sync was held.")
+        #expect(try b.db.fetchString("SELECT working_text FROM variant WHERE id = 'v3'") == "This whole note was written while sync was held.")
+        #expect(try b.db.fetchInt("SELECT COUNT(*) FROM post_tag p JOIN tag t ON t.id = p.tag_id WHERE t.path = 'ocheld' AND p.post_id = '\(ids.1)' AND p.deleted_at IS NULL") == 1)
+    }
+}
