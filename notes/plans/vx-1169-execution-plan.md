@@ -754,7 +754,22 @@ A gathering's cap is not a cost: an extent is refused on a gathering, and only a
 
 ## 12. The rulings reconciled
 
-*(Written at the closeout: each ruling this run built, re-read against what shipped.)*
+*Each ruling and each ticket's own words, re-read against what shipped (2026-12-24, after the ladder closed). Where the shipped thing is narrower than the words, it says so and names where she sees it.*
+
+| The words | What shipped | Remainder |
+|---|---|---|
+| VX-1064: "`list_arrivals` at read, readable rows only, each with why it waits and since when. Adding and dismissing stay hers" | `list_arrivals`: readable rows only; since-when on every row; no arrival row id, so judging stays hers | **"each with why" is not every row.** A row says no `why` when its cause is a fact of a book the client cannot read (A-1169-9), when this build does not know the kind (A-1169-10), when the stored value cannot be read, or when the row is older than the stamp; and a tagged row leaves out the tag's name once the note has lost the tag and the rule no longer names it (A-1169-13). Each is a PROVISIONAL call in her bundle, with R-825 as its reason |
+| VX-1065: "`starred` on `list_notes` and `list_books` rows; `locked` per take and `sealed` per note on `read_note`'s JSON" | as worded; a locked take in the note's tray says so too | none |
+| VX-1066: "`list_tags` over the tags that notes in its reach wear … Whether the wing's whole vocabulary is ever listed stays her open question" | the tags readable notes wear, on the note or a block, with a count; the whole vocabulary not listed | **a tag of another wing worn on a block is left out** (A-1169-11, PROVISIONAL): its wing may be beyond reach. Her open question stays open |
+| VX-1067: "Incomplete, not false. A description-only fix" | the description names no closed list; a catalog walk holds it; `show_in_app`'s own description now says where a `wing_id` comes from | none. "Home first" stays, and whether the answer follows her wing order is VX-1347, offered to her as a rider |
+| VX-1137: "The right shape is a count form ON the one order home, never beside it" | **not built.** Measured: the form would save 6% or less of the count's work, about a quarter with lanes. Built instead: `list_books` asks the grant facts once a call | **the ticket's shape was not built, on the measure.** Said to her on her questions page. The cost the measure did find, the tag rule's own query, is §11's question 4 and ledger 26 |
+| VX-146: "names, kinds, URLs — never file bytes", and her Nov 24 widening: "URL references written on the wire (attach at write new; remove and reorder at edit). A file reference stays hers" | the READ, as worded; a link whose address is a file's path is listed without its address | **the write half is not built.** It is §11's question 1; VX-146 stays open until she answers |
+| VX-148: "her tray shows deleted comments (visible and resurrectable); the wire's `read_note` answers live comments only. Shape a `with_deleted_comments` read under the same grant reach" | as worded; the id `restore_comment` takes is in the row | none |
+| R-825: "every answer is a pure function of the client's reachable state" | every new key and both listings have two-store arms; the narrow-and-revoke suite asks each again after a note leaves reach | one recorded residue: that a note waits at a book at all, and since when, can depend on a book the client cannot read (`notes/mcp-invisibility-residuals.md`, entry 7). The ledger's public paragraph is one case short and waits for her wording |
+| R-13nb-14: "an exclusion needs an affirmative reason" | four things are left out of an answer on purpose: a `why` or a tag's name beyond reach, a tag of another wing, a link's `file:` address, the wing's whole vocabulary | each has its reason in §5 (R-825; G-10; her open question) |
+| R-VX184-2, R-1186-8: Private, Seal, Own and deleting a tag are hers alone | reads only; nothing under `Operations/` changed | none |
+| The done-line she accepted for this run (2026-12-23): each member closed by evidence of its own kind | the count's cost measured (§10, session 3a); the corrected description and each read on the Debug door: PENDING(walk) | the walk |
+
 
 ## 13. Objections (each with an owner and the retest that would settle it; closed only by the one who raised it or a fresh reader)
 
