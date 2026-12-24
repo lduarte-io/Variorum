@@ -9,9 +9,11 @@ import Testing
 // across another device's edit, a closed store and a copied library.
 
 /// The rows the rule does NOT keep over: content that came back by another
-/// device's hand, a row still as it was sent, her delete of a note or a tag
-/// (with the order its family is judged in), and every edit another device
-/// made in the gap.
+/// device's hand, a row still as it was sent, her delete of a note, a book or
+/// a tag (with the order its family is judged in), and every edit another
+/// device made in the gap. Beside them, a note she deleted AGAIN after putting
+/// it back: her second delete is kept over the first, which leaves her where a
+/// reply that came would have.
 extension LostReplyStandingRuleTests {
     /// Content identical to a sending is not proof: another device changed the
     /// setting B set and changed it back, so the row stands two versions past
@@ -189,6 +191,154 @@ extension LostReplyStandingRuleTests {
             }
         }
     }
+
+    // MARK: Her delete, a put-back, and a second delete
+
+    /// A synced note of one paragraph: its own row, then the block, the take
+    /// and the placement, in the order they go up.
+    private func aSyncedNote(in world: LostReplyWorld) async throws -> (note: RowRef, family: [RowRef]) {
+        let family = try world.b.with { ops, _ in
+            let post = try ops.createPost(title: "kept", profile: .generic)
+            let minted = try ops.newBlock(in: post.id, text: "Its words.", at: .end)
+            return [
+                RowRef.note(post.id), RowRef(table: "block", id: minted.block.id),
+                RowRef.take(minted.variant.id), RowRef(table: "container_block", id: minted.placement.id),
+            ]
+        }
+        try await world.settle()
+        return (family[0], family)
+    }
+
+    /// The first script above, its reply lost, with one act more: B deletes
+    /// the note AGAIN before its next sync. The local row is dead then, so
+    /// `isOwnDeleteMeetingAPutBack` does not see it: B's first delete comes
+    /// back as its own upload and the second stands, on its own stamp. A's
+    /// paragraph went down with the first and stays on that stamp, so it is on
+    /// no surface while the note lies in the Trash, and one Put back of the
+    /// note does not return it.
+    ///
+    /// HELD for VX-1407, whose repair follows a note's past deletes. A reply
+    /// that came leaves the same two stamps.
+    @Test(arguments: [NextSync.download, .upload])
+    func aParagraphTypedElsewhereWhileTheNoteWasDeletedPutBackAndDeletedAgain(next: NextSync) async throws {
+        let world = try LostReplyWorld(next)
+        let (note, family) = try await aSyncedNote(in: world)
+        let typed = try world.a.with { ops, _ in
+            try ops.newBlock(in: note.id, text: "Typed on the other device.", at: .end).block.id
+        }
+        try world.b.with { ops, _ in try ops.deleteContainer(note.id) }
+        try await world.upload(landing: family)
+        _ = try await productionRound(world.a)
+        #expect(try world.a.db.deletedAt("block", typed) == world.a.db.deletedAt("container", note.id),
+                "A honoured the first delete, the paragraph with it")
+        try world.b.with { ops, _ in
+            try ops.restoreContainer(note.id)
+            try ops.deleteContainer(note.id)
+        }
+
+        #expect(try await world.sync(next, meeting: note) == family.count, "B knew its first delete, row by row")
+        try await world.settle()
+        for client in world.both {
+            let reached = try canBeReached(typed, in: note.id, on: client)
+            withKnownIssue("VX-1407: a paragraph typed elsewhere is on no surface after a second delete of its note") {
+                #expect(reached, "\(client.name): the paragraph can be reached")
+            }
+        }
+        try world.b.with { ops, _ in try ops.restoreContainer(note.id) }
+        try await world.settle()
+        for client in world.both {
+            let reads = try paragraphs(of: note, on: client)
+            withKnownIssue("VX-1407: one Put back of a note deleted twice leaves another device's paragraph behind") {
+                #expect(reads == ["Its words.", "Typed on the other device."], "\(client.name): one Put back")
+            }
+        }
+    }
+
+    /// The same two deletes by B, the first cut after the note's own row: one
+    /// row a call, the first call's reply lost, the rest never sent. A honours
+    /// the note's delete and uploads its family dead by its own cascade. B's
+    /// second delete stands on the note's row alone; the family's rows are A's
+    /// writing, not B's, and land on the first stamp. One Put back of the note
+    /// returns it EMPTY.
+    ///
+    /// HELD for VX-1407.
+    @Test(arguments: [NextSync.download, .upload])
+    func aNoteDeletedAgainAfterOnlyItsOwnRowsDeleteWentUp(next: NextSync) async throws {
+        let world = try LostReplyWorld(next)
+        let (note, family) = try await aSyncedNote(in: world)
+        try world.b.with { ops, _ in try ops.deleteContainer(note.id) }
+        await world.faults.armDropAckOnNextPush()
+        await #expect(throws: InjectedNetworkFault.self) { try await world.b.push(batchSize: 1) }
+        for row in family {
+            #expect(await world.server.currentRow(table: row.table, rowID: row.id)?.isTombstoned == (row == note),
+                    "\(row.table): only the note's own delete landed")
+        }
+        #expect(try Set(world.b.sentRows().map { $0[1] }) == [note.id], "and only it was sent")
+        _ = try await productionRound(world.a)
+        for row in family.dropFirst() {
+            #expect(await world.server.currentRow(table: row.table, rowID: row.id)?.isTombstoned == true,
+                    "\(row.table): dead by A's hand")
+        }
+        try world.b.with { ops, _ in
+            try ops.restoreContainer(note.id)
+            try ops.deleteContainer(note.id)
+        }
+
+        #expect(try await world.sync(next, meeting: note) == 1, "B knew the one delete it sent")
+        try await world.settle()
+        try world.b.with { ops, _ in try ops.restoreContainer(note.id) }
+        try await world.settle()
+        for client in world.both {
+            #expect(try client.db.deletedAt("container", note.id) == nil, "\(client.name): the note is back")
+            let reads = try paragraphs(of: note, on: client)
+            withKnownIssue("VX-1407: one Put back of a note whose first delete was half sent returns it empty") {
+                #expect(reads == ["Its words."], "\(client.name): the note's own words read in it")
+            }
+        }
+    }
+
+    /// What keeping her second delete protects, no other device in it: she
+    /// types a NEW paragraph between the put-back and the second delete. It
+    /// was never sent, so it can only be on the second stamp. With the note
+    /// kept there too the family is whole in the Trash, and one Put back
+    /// returns the paragraph with the rest; moved back to the first stamp, the
+    /// note would come back without it.
+    @Test(arguments: [NextSync.download, .upload])
+    func aParagraphTypedBetweenThePutBackAndASecondDeleteComesBackWithTheNote(next: NextSync) async throws {
+        let world = try LostReplyWorld(next)
+        let (note, family) = try await aSyncedNote(in: world)
+        try world.b.with { ops, _ in try ops.deleteContainer(note.id) }
+        try await world.upload(landing: family)
+        let typed = try world.b.with { ops, _ in
+            try ops.restoreContainer(note.id)
+            let minted = try ops.newBlock(in: note.id, text: "Typed after the put-back.", at: .end)
+            try ops.deleteContainer(note.id)
+            return [
+                RowRef(table: "block", id: minted.block.id), RowRef.take(minted.variant.id),
+                RowRef(table: "container_block", id: minted.placement.id),
+            ]
+        }
+        let stamp = try #require(try world.b.db.deletedAt("container", note.id))
+
+        #expect(try await world.sync(next, meeting: note) == family.count, "B knew its first delete, row by row")
+        try await world.settle()
+        for client in world.both {
+            for row in family + typed {
+                #expect(try client.db.deletedAt(row.table, row.id) == stamp,
+                        "\(client.name): \(row.table), on her second delete's stamp")
+            }
+        }
+        try world.b.with { ops, _ in try ops.restoreContainer(note.id) }
+        try await world.settle()
+        for client in world.both {
+            #expect(try paragraphs(of: note, on: client) == ["Its words.", "Typed after the put-back."],
+                    "\(client.name): one Put back")
+            #expect(try client.outboxCount() == 0, "\(client.name)")
+            #expect(try client.sentRows().isEmpty, "\(client.name)")
+        }
+    }
+
+    // MARK: Her delete of a note's first upload, of a book and of a tag
 
     /// A note made and deleted before it was ever synced: its FIRST upload is
     /// its delete, so B holds it at version 0. The reply is lost, she puts the
@@ -419,6 +569,63 @@ extension LostReplyStandingRuleTests {
         try await world.settle()
         for client in world.both {
             #expect(try paragraphs(of: home, on: client) == ["Moved words."], "\(client.name): one Put back")
+        }
+    }
+
+    /// Her delete of a BOOK, unheard, then a put-back, while A files one more
+    /// note into it, not yet uploaded; A's round in between honours the delete
+    /// and its cascade takes the new membership. Her delete of the book's own
+    /// row wins over the put-back, as a note's does (P-1334-1): the book is
+    /// whole in the Trash on one stamp, its chapter and both memberships with
+    /// it, and one Put back returns all of it, A's note included. Kept over
+    /// instead, the book would stand without the note A filed.
+    ///
+    /// Only the chapter's row is known for B's own with a change to keep: the
+    /// put-back stamped it. The first membership comes back as it was sent.
+    @Test(arguments: [NextSync.download, .upload])
+    func aBookPutBackAfterItsDeleteWentUnheardIsWholeInTheTrash(next: NextSync) async throws {
+        let world = try LostReplyWorld(next)
+        let (first, second, book, chapter, membership) = try world.b.with { ops, _ in
+            let first = try ops.createPost(title: "first", profile: .generic).id
+            let second = try ops.createPost(title: "second", profile: .generic).id
+            let book = try ops.createReading(name: "book", kind: .book).id
+            let chapter = try ops.createSection(in: book, name: "One").id
+            let membership = try ops.addPostToReading(first, to: book).id
+            try ops.assignPostToSection(first, in: book, section: chapter)
+            return (first, second, RowRef(table: "reading", id: book), RowRef(table: "reading_section", id: chapter),
+                    RowRef(table: "reading_post", id: membership))
+        }
+        try await world.settle()
+        try world.b.with { ops, _ in _ = try ops.deleteReading(book.id) }
+        try await world.upload(landing: [book, chapter, membership])
+        let stamp = try #require(try world.b.db.deletedAt(book.table, book.id))
+        let filed = RowRef(
+            table: "reading_post",
+            id: try world.a.with { ops, _ in try ops.addPostToReading(second, to: book.id).id })
+        _ = try await productionRound(world.a)
+        let family = [book, chapter, membership, filed]
+        for row in family {
+            #expect(try world.a.db.deletedAt(row.table, row.id) == stamp, "A honoured the delete: \(row.table)")
+        }
+        try world.b.with { ops, _ in try ops.restoreReading(book.id) }
+
+        #expect(try await world.sync(next, meeting: book) == 1, "the chapter; never the book")
+        try await world.settle()
+        for client in world.both {
+            for row in family {
+                #expect(try client.db.deletedAt(row.table, row.id) == stamp,
+                        "\(client.name): \(row.table) \(row.id), in the Trash with its book")
+            }
+        }
+        try world.b.with { ops, _ in try ops.restoreReading(book.id) }
+        try await world.settle()
+        for client in world.both {
+            for row in family {
+                #expect(try client.db.deletedAt(row.table, row.id) == nil, "\(client.name): one Put back, \(row.table)")
+            }
+            let entries = try client.db.read { db in try Queries.assembleReading(db, readingID: book.id) }
+            #expect(entries.map(\.postID) == [first, second], "\(client.name): the book holds both notes")
+            #expect(entries.map(\.sectionID) == [chapter.id, nil], "\(client.name): the first in its chapter")
         }
     }
 

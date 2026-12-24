@@ -1087,19 +1087,28 @@ One fresh Opus reviewer (xhigh), `notes/REVIEW_PROMPT.md` verbatim. Its file is 
 
 #### BATCH 4 RECORD
 
-**BATCH 4 IS OPEN (2026-12-24, 15:20).** Started from `f9765308b`, the tree clean. A machine-wide quiet stretch is on from 15:15, so nothing is built or run until the orchestrator says "BUILDS FREE"; every claim about a run is PENDING until its line stands here. In the quiet stretch only pins and comments are written. The refactor (deliverable 2) is written AFTER the pins have been run on the tree as it stands. No revert is applied and nothing is running.
+**BATCH 4 IS OPEN (2026-12-24, 15:11).** Started from `f9765308b`, the tree clean. A machine-wide quiet stretch is on from 15:15, so nothing is built or run until the orchestrator says "BUILDS FREE"; every claim about a run is PENDING until its line stands here. In the quiet stretch only pins and comments are written. The refactor (deliverable 2) is written AFTER the pins have been run on the tree as it stands. No revert is applied and nothing is running.
 
 ##### LIVE STATUS
 
 | # | Piece | Status |
 |---|---|---|
 | R | Required reading | DONE |
-| 1a | M1, first cell: another device's paragraph, the note deleted, put back and deleted again, the reply lost, both roads | NOT STARTED. To be held under VX-1407 if red |
-| 1b | M1, second cell: the first delete cut after the note's own row, then put back and deleted again, both roads | NOT STARTED. To be held under VX-1407 if red |
-| 1c | What (b) protects: one device, a new paragraph typed between the put-back and the second delete, both roads | NOT STARTED. Plain |
-| 1d | m1: a book with a chapter and a member, deleted, the reply lost, put back, a member filed elsewhere in the gap, both roads | NOT STARTED. Plain |
+| 1a | M1, first cell: another device's paragraph, the note deleted, put back and deleted again, the reply lost, both roads | WRITTEN, held under VX-1407 (8 known issues expected), run PENDING: `LostReplyStandingRuleTests/aParagraphTypedElsewhereWhileTheNoteWasDeletedPutBackAndDeletedAgain` |
+| 1b | M1, second cell: the first delete cut after the note's own row, then put back and deleted again, both roads | WRITTEN, held under VX-1407 (4 known issues expected), run PENDING: `LostReplyStandingRuleTests/aNoteDeletedAgainAfterOnlyItsOwnRowsDeleteWentUp` |
+| 1c | What (b) protects: one device, a new paragraph typed between the put-back and the second delete, both roads | WRITTEN, plain, run PENDING: `LostReplyStandingRuleTests/aParagraphTypedBetweenThePutBackAndASecondDeleteComesBackWithTheNote` |
+| 1d | m1: a book with a chapter and a member, deleted, the reply lost, put back, a member filed elsewhere in the gap, both roads | WRITTEN, plain, run PENDING: `LostReplyStandingRuleTests/aBookPutBackAfterItsDeleteWentUnheardIsWholeInTheTrash` |
 | 2 | n1: one `isOwnUpload`, asked by `isOwnUploadWithAChangeToKeep` and by `refusalMustWait` | NOT STARTED: after the pins' first run |
 | 3 | The comments: `isOwnDeleteMeetingAPutBack`, `refusalMustWait` (if it claims it), `LocalMachineryRecreation.swift` (n2) | NOT STARTED |
 | 4 | Red-on-old by revert: `reading` out of the list; the own-upload question switched off | NOT STARTED |
 | 5 | The runs | NOT STARTED |
 | 6 | What is OWED to the orchestrator, listed | NOT STARTED |
+
+##### The pins, written before any run (what each asks, and what the code says it will show)
+
+All four are in `Tests/VariorumCoreTests/LostReplyEdgeTests.swift`, beside the first script of the same family and on its helpers; no earlier pin and no helper is touched. The two expected red are written HELD from the start, one asked thing to a known issue and its value read outside it, so a run answers in one line: a red shows as a known issue with its values, a green as "Known issue was not recorded", which fails. Traced by reading:
+
+- **M1, first cell.** B's sync meets its own first delete on all four rows (one step up, the digests held), and `isOwnDeleteMeetingAPutBack` does not apply to a dead local row, so all four stand on the second stamp (the pin asserts 4 kept). A's paragraph arrives dead on the first stamp and lands so. Asked, on both devices: it can be reached at rest; one Put back reads it in the note. Due red: 2 asks, 2 devices, 2 roads, 8.
+- **M1, second cell.** Only the note's own row was sent, so only it is known for B's (1 kept). The block, the take and the placement come back by A's hand, one step up, not remembered as sent: `merge` lands them whole on the first stamp. Asked: after one Put back the note's own words read in it. Due red: 1 ask, 2 devices, 2 roads, 4.
+- **What (b) protects.** The new paragraph's rows were never on the server and stand on the second stamp; the four known rows are kept there. Due green.
+- **m1, the book.** The book's row takes the merge (condition 4) and lands dead, its cascade takes the chapter and the first membership down on the same stamp; the chapter's row, stamped by the put-back, then differs from the one sent and is kept (1 kept), and the membership comes back as it was sent. A's membership arrives dead on the stamp A's cascade gave it, the same one. Due green; with `reading` out of the list the book stands without A's membership.
