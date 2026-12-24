@@ -4,9 +4,9 @@
 //
 //  **ONE OPEN, FROM THE CAPTURE BOX INTO ITS NOTE, WITH A REAL SOFTWARE KEYBOARD**
 //  — what the press sets off in the app and when: the box's keyboard told to leave
-//  and gone, every time the shell makes the note's screen, the note's words on
-//  screen, the note's keyboard announced and up, and the stretches in which the
-//  main thread did not come to rest. The road as traced by reading is
+//  and gone, every time the shell makes the note's screen, the note's words in its
+//  page and then on screen, the note's keyboard announced and up, and the stretches
+//  in which the main thread did not come to rest. The road as traced by reading is
 //  `notes/plans/fixes/vm-296-open-trace.md` (its §7 has the candidates this can
 //  tell apart); the commands and the readings are in §10.2 of
 //  `notes/plans/fixes/vm-296-capture-box-lags.md`.
@@ -111,6 +111,9 @@ private struct OpenRead {
     }
     /// The note's keyboard announced: the last announcement before it was up.
     var announced: Double? { record.keyboard.last { $0.name == "keyboardWillShow" && $0.ms <= up }?.ms }
+    /// The note's words put into its page: the note asks for the caret next, in the
+    /// same turn, so nothing of them shows until that call has returned.
+    var inThePage: Double? { record.moments["noteWordsInPage"] }
     /// The note's text took the caret.
     var caret: Double? { record.moments["caret"] }
 
@@ -236,6 +239,7 @@ extension CaptureBoxTapCase {
             "VM296-TAP|ui|\(leg)|placed|open=\(number)|ms from the press",
             "the box's keyboard told to leave \(after(read.toldToLeave))",
             "gone \(after(read.gone))",
+            "words in the page \(after(read.inThePage))",
             "words \(after(read.words))",
             "the note's caret \(after(read.caret))",
             "its keyboard announced \(after(read.announced))",
@@ -262,8 +266,13 @@ extension CaptureBoxTapCase {
         ms("press to the note's screen last built before the words") { read in
             read.lastBuildBeforeTheWords.map { $0 - read.pressed }
         }
+        ms("press to the words in the page") { read in read.inThePage.map { $0 - read.pressed } }
         ms("press to the words") { $0.words - $0.pressed }
         ms("press to the note's caret") { read in read.caret.map { $0 - read.pressed } }
+        ms("the words in the page to the note's caret") { read in
+            guard let put = read.inThePage, let caret = read.caret else { return nil }
+            return caret - put
+        }
         ms("press to the note's keyboard announced") { read in read.announced.map { $0 - read.pressed } }
         ms("press to the note's keyboard up") { $0.up - $0.pressed }
         ms("the app's own filing") { $0.record.appSpans["boxFile"] }
@@ -276,6 +285,13 @@ extension CaptureBoxTapCase {
         }
         ms("the main thread's longest hold, press to words") { $0.held(from: $0.pressed, to: $0.words).max() ?? 0 }
         ms("the main thread's holds together, press to words") { $0.held(from: $0.pressed, to: $0.words).reduce(0, +) }
+        // The same stretch, cut where the words are put into the page.
+        ms("the main thread's holds together, press to words in the page") { read in
+            read.inThePage.map { read.held(from: read.pressed, to: $0).reduce(0, +) }
+        }
+        ms("the main thread's holds together, words in the page to words") { read in
+            read.inThePage.map { read.held(from: $0, to: read.words).reduce(0, +) }
+        }
         ms("the main thread's longest hold, words to keyboard up") { $0.held(from: $0.words, to: $0.up).max() ?? 0 }
 
         count("editors the app counted built") { $0.record.editorsBuilt }

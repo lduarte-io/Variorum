@@ -706,6 +706,19 @@ reading of the control; hosted counts that can be believed; the Release compile 
 | D · The Open arm's run commands | WRITTEN below, after part one's; the run-file edit tried on part one's products, nothing else run |
 | E · The stage turn, 2026-12-24, 04:22 to 04:47:55 | RUN: steps 1 to 4 and 4a; the device shut down, the claim released with nine minutes of it left. The five checks, the readings, the frame table and what does not stand are under "The first readings" |
 
+#### LIVE STATUS (part three, implementer; opened 2026-12-24)
+
+**Not done:** nothing has been run. No simulator was booted, no test was run and no app was launched in this half; every
+behaviour below is PENDING until the second turn.
+
+| Piece | State |
+|---|---|
+| F · The mark where the note's words are in the page (`MobileTiming.noteRendered()`, one Debug-only line), printed with the Open's other moments | WRITTEN; not compiled yet |
+| G · The keyboard put away with the words still in the box, and the Open suite's leg that uses it | NOT STARTED. Settled: a pressable element of the probe's, in the app's window only under the UI test's launch, that asks the window's field to end its editing |
+| H · `build-for-testing` of the UI scheme (Debug), then the phone app once in Release | NOT STARTED |
+| I · The second turn's commands | NOT STARTED |
+| J · The second turn (the control alone, the Open suite, one recorded Open) | NOT STARTED: waits on the stage |
+
 #### The two proposals (PROVISIONAL)
 
 **Proposal 1 — how the hosted test stands a keyboard in.** Three roads were weighed:

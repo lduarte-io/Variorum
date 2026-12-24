@@ -14,8 +14,9 @@
 //    height it worked with where the site hands one; and every time the shell
 //    turned a route into a note's screen;
 //  · the finger's down and up by the touch's own timestamps, the moment a field
-//    took the caret, and the keyboard announced, up, told to leave and gone — all
-//    on one clock, so a tap that waited behind a busy main thread shows its wait;
+//    took the caret, the keyboard announced, up, told to leave and gone, and a
+//    note's words put into its page — all on one clock, so a tap that waited
+//    behind a busy main thread shows its wait;
 //  · what the app's own recorder (`AppTiming`) took meanwhile: the box's spans, a
 //    note's last build to its words, the editors built;
 //  · for a UI test, every stretch in which the main thread did not come to rest.
@@ -152,6 +153,11 @@ extension MobileTapProbe {
         case keyboardDidShow
         case keyboardWillHide
         case keyboardDidHide
+        /// A note's words are in its page and not drawn yet
+        /// (`MobileTiming.noteRendered`). A note opened for writing asks for the
+        /// caret next, in the same turn, so this parts what comes before that call
+        /// from the call itself.
+        case noteWordsInPage
     }
 
     /// The launch environment's switch (a UI test's).

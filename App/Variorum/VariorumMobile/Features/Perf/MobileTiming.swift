@@ -139,6 +139,9 @@ enum MobileTiming {
 
     /// The editor's first render of a note: the text is on screen one frame on.
     static func noteRendered() {
+        #if DEBUG
+        MobileTapProbe.mark(.noteWordsInPage)
+        #endif
         afterNextFrame { AppTiming.notePainted() }
     }
 
