@@ -673,21 +673,21 @@ One fresh Opus reviewer (xhigh), `notes/REVIEW_PROMPT.md` verbatim, no framing. 
 
 **Deliverables, each its own commit, pushed; open `#### BATCH 2 RECORD
 
-**OPEN.** The build pause ended at 11:10 (2026-12-24). The two new pins are seen red on the tree as it stood (11:11); the amendment comes next.
+**OPEN.** The build pause ended at 11:10 (2026-12-24). The two new pins are seen red on the tree as it stood (11:11); the amendment is built to D-4's letter and both pins are green on it. **One corner D-4 does not cover is found by a run and PROPOSED to the architect, not built: P-1334-B2-1, below.**
 
 ##### LIVE STATUS
 
 | # | Piece | Status |
 |---|---|---|
 | R | Required reading | DONE (also `Repairs.swift` whole, for what reads the "arriving dead" set once an own delete can be kept over a live row) |
-| 1a | The B1 pin (a cut made again after its undo went unheard), red first | RED on the old tree (11:11, below): `LostReplyStructuralActTests/aCutMadeAgainAfterItsUndoWentUnheardKeepsBothHalves`, 8 cells. Its green PENDING |
-| 1b | The M1 pin (an act taken back after its upload went unheard), red first | RED on the old tree (11:11, below): `LostReplyStructuralActTests/anActTakenBackAfterItsUploadWentUnheardIsTakenBackWhole`, 6 cells. Its green PENDING |
-| 2 | Condition 4 asked of `container`, `reading` and `tag` only; the first deferral ahead of case 1; the three doc comments | WRITTEN (this commit), not yet built: `isOwnDeleteMeetingAPutBack` asks the three tables; `refusalMustWait` is the first deferral alone and `push` asks it before `meetServerRow`, which is handed the straggler's |
+| 1a | The B1 pin (a cut made again after its undo went unheard), red first | RED on the old tree (11:11, below): `LostReplyStructuralActTests/aCutMadeAgainAfterItsUndoWentUnheardKeepsBothHalves`, 8 cells. GREEN with the amendment (11:13) |
+| 1b | The M1 pin (an act taken back after its upload went unheard), red first | RED on the old tree (11:11, below): `LostReplyStructuralActTests/anActTakenBackAfterItsUploadWentUnheardIsTakenBackWhole`, 6 cells. GREEN with the amendment (11:13) |
+| 2 | Condition 4 asked of `container`, `reading` and `tag` only; the first deferral ahead of case 1; the three doc comments | DONE (`368507d34`), green: `isOwnDeleteMeetingAPutBack` asks the three tables; `refusalMustWait` is the first deferral alone and `push` asks it before `meetServerRow`, which is handed the straggler's |
 | 3 | The pins that must stand unchanged | PENDING |
 | 4 | The version-0 order's pin | BUILT, green on the old tree (as it should be: condition 4 as first built holds these rows back too; its red is revert ii): `LostReplyStandingRuleTests/aPutBackNotesChildrenNeverReachTheServerAheadOfItsOwnDelete` |
 | 5 | n2: pin 7e's text cell, read after both stores are reopened | BUILT, green on the old tree: `Detail.words` in `herLaterChangeStandsUnlessAnotherDeviceChangedTheRow`, 4 more cells |
 | 6 | n1: the four comments | DONE, comments only: the two test files, `LibraryClassifier.swift`'s two. A fifth of the same kind in `PlaintextExportImportTests.swift` (the doc of `forgetMigrations` named `v1_32` as the last migration) corrected with them |
-| 7 | The two reverts | ANNOUNCED (below), not yet run |
+| 7 | The two reverts | DONE: the control green, both red where due, the two files restored, `git diff -- Sources Tests` empty |
 | 8 | The runs (the lost-reply suites; every suite that drives the engine; the randomized test on its defaults and on 1 to 1000; the whole core; `PurgeSweepTeardownTests` alone) | PENDING |
 | 9 | What is OWED to the orchestrator, listed | PENDING |
 
@@ -720,9 +720,36 @@ The 50 known are batch 1's (the put-back pin's 48, pin 7c's 2). The other 128 ar
 
 ##### The reverts
 
-**Announced (11:20).** One throwaway build over the committed amendment: `Merge.swift` and `SyncEngine.swift` changed so that `VX1334_REVERT=i` or `ii` in the environment picks one reverted behaviour, and unset is the committed one. Never committed in that state; restored with `git restore --staged --worktree` on those two files, and `git diff -- Sources` must then be empty.
+**Run and restored (11:12 to 11:14).** One throwaway build over the committed amendment: `Merge.swift` and `SyncEngine.swift` changed so that `VX1334_REVERT=i` or `ii` in the environment picks one reverted behaviour, and unset is the committed one. Never committed in that state; restored with `git restore --staged --worktree` on those two files, and `git diff -- Sources Tests` is empty. Each run is `--filter 'LostReply|SentRowsTests|EchoCheckTests'`, 38 tests in 6 suites.
 
-| # | The revert | What has to go red |
+The control, no revert picked, is the amendment as committed: "Test run with 38 tests in 6 suites passed after 2.959 seconds with 50 known issues." (the put-back pin's 48, pin 7c's 2).
+
+| # | The revert | What had to go red | The run (issues, the 50 known ones included) |
+|---|---|---|---|
+| i | condition 4 asked of every table again | the B1 pin and the M1 pin | RED, 178 issues: B1's pin 86 and M1's 42, nothing else — the red run's own counts |
+| ii | the first deferral moved back behind case 1 | pin 4 (the version-0 order) | RED, 75 issues: pin 4 (19) and pin 7d's upload road (6). The server holds the children live under the note's delete; and at rest the blocks and takes are left alive outside the Trash, on both devices |
+
+##### P-1334-B2-1 — a corner the version-0 order does not cover (found by a run; PROPOSED, not built)
+
+**The shape.** D-4 keeps a put-back note's children back on a refused upload by THEIR version 0. A child that was synced before is at version 1 or more, and a synced paragraph can stand under a note that never was: she makes a note (or a snippets group), moves a paragraph into it, and deletes it, all before a sync; the upload lands and its reply is lost; she puts it back; the next sync is an UPLOAD.
+
+**What the amended rule does there.** The note's row is put off (version 0). The paragraph's block, take and placement are refused at version 1, are known for this device's own, are kept, and go up live in the same call, ahead of the note's delete. The next download lands the delete; its cascade takes the three down here, and their own live rows, arriving behind it, bring the block and the take back alive, while the placement joins the note's stamp.
+
+**Run, by a throwaway test** (never committed), on the tree before the amendment and on the amendment, the same script:
+
+| | before the amendment (`1e06bdf04`) | the amendment (`368507d34`) |
 |---|---|---|
-| i | condition 4 asked of every table again | the B1 pin and the M1 pin |
-| ii | the first deferral moved back behind case 1 | pin 4 (the version-0 order) |
+| download first | the note, block, take, placement: dead on the note's stamp, on both devices | the same |
+| upload first, between the two syncs | the server: block, take, placement dead | the server: block, take, placement LIVE at version 3, the note dead |
+| upload first, at rest | all four dead on the note's stamp | the note and the placement dead on it; **the block and the take LIVE, on no surface** |
+| one Put back of the note | the paragraph is back in it, on both devices | the same |
+
+So nothing is lost while the note is in the Trash, and one Put back mends it. If she never puts it back, the note is purged after its window and the paragraph stays alive in the store where nothing shows it. The download road, which the scheduler's round takes first, is not affected.
+
+**The options:**
+
+1. **(recommended)** On a refused upload, once a note's, a book's or a tag's own row has been put off, every other own delete met by a put-back in the rest of that push is put off with it, whatever its version. The parents come first in the drain, so the flag is always set before a child is asked. A few lines in `push` and in `refusalMustWait`; `Merge.swift` untouched; the cost is that those rows wait for the next download, which is what the first deferral costs already. Its pin is the script above, red first on `368507d34`.
+2. Every refused own delete met by a put-back waits for the download, with or without a note put off. Simpler to say; but then the everyday undo of a merge, met by the upload first, also waits a round for its released rows.
+3. As built, and the corner recorded.
+
+**A second thing the same probe measured, for the record, no change asked.** A cut made again whose second half was never synced, met by the upload first: the source's cut text goes up in that call and the half waits for the next download, as D-4 orders. Between the two, another device reads the note as "One." alone. After this device's next round both read "One." and "Two.".
