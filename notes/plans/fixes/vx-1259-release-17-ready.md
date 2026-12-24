@@ -41,7 +41,7 @@
 | Her answer on the offered line for people with more than one device (round 2, finding 6) | WAITS FOR HER — before the release |
 | Her wording review of the Delete Wing confirm's sentence (VX-1331, R-1321-8) | WAITS FOR HER — before the release; a change is app code and needs its own pin and test leg |
 | Her look (VX-1286) | WAITS FOR HER |
-| The old-client upgrade check (R-1259-7) | NOT STARTED — its design is put to her in chat: what counts as a disposable old client |
+| The old-client upgrade check (R-1259-7) | THE PROCEDURE IS WRITTEN AND THE 1.6 BUILD MADE (`notes/plans/vx-1259/old-client-check.md`); its cold review is next; NOTHING RUN. Waits for her on three things: the design's narrowing (test builds, not the real apps), the reset of the test account, and whether to rehearse on a throwaway project first |
 | The release | WAITS FOR HER EXPLICIT GO |
 
 ## THE SIX FINDINGS
@@ -188,6 +188,19 @@ NOT STARTED. It waits for her explicit go, and before that for each of these:
 In order once she says go: the server deploy as prepared (`notes/plans/vx-1085-deploy-checklist.md`), the first-run gate the release script's handoff names, the rest of the old-client check, the signed and notarized Mac release published by the site's runbook, both Macs, the phone. What ran, with each run's own line, is written here.
 
 **The old-client check as put to her (her answer is written here).** The disposable client is the test library on the Pro with one of the first-run walk's own test accounts, never her library or account. A Debug build of the 1.6 release commit (`1e2e7a2c4`) signs in on the production test road and syncs a few notes; with its sync held off it gets three edits that stay unsent (a new note, a change to a synced note, a new tag on a note); a Debug build of the release commit opens that library; once the server is at marker 16 its first round must send the three; a second, fresh library joins the same account and must show all three, word for word, with no conflict take, no error and nothing in the Trash that was not put there. The first three steps run before the server moves, so a failure is found first; the last two can only run inside the window, between the server update and the publish. What it leaves out, said to her as a narrowing: the real apps and the installer step (Sparkle's update, or the DMG), because on her user account on the Pro any real-id build opens her real library; that path would need a second macOS user on the Pro and her hands. Not yet confirmed: that a launch without the road's switch holds sync off while the edits are made.
+
+**The procedure of record is `notes/plans/vx-1259/old-client-check.md`** (an Opus implementer's batch, headless: eight traces, the 1.6 Debug build, the steps in two windows with their pass lines and stop rules, and a driver tried over temporary folders). Nothing in it has run. What the traces changed in the design above: the launch without the switch does hold sync off, and the procedure uses a closer form of the same hold; the first-run walk script cannot drive either leg, because it ends by resetting the account; the account is `del`, never `std`, which is the release's own; what waits unsent is read from Settings ▸ Data Safety and from the unencrypted copy the app exports.
+
+**The orchestrator's rulings on it** (the numbers are its FOR THE ORCHESTRATOR list):
+
+- **A-1259-1 (its 3) — how sync is held off:** the road's switch with a list that names nobody. It can only ever admit nobody, it is the app's own pinned refusal ("this account isn't a listed test account"), and it shows the count of what waits.
+- **A-1259-2 (its 4) — the account:** `del`.
+- **A-1259-3 (its 5) — which 1.7:** the Debug product on disk, while main's code is identical to its tree. Any app code that lands before the release means a Debug build of the release commit and Window A again.
+- **A-1259-4 (its 6) — giving the dev store back:** every file's md5 compared, no proving launch. The one notice the next launch will show ("This is a different library than the one this Mac last had open") is told to the stage holder at each window's release.
+- **A-1259-5 (its 7) — the two held launches:** both stay, so the count before and after the upgrade is the same number.
+- **A-1259-6 (its 2) — resetting the test account:** asked of her first. Her standing ruling names the first-run walk; this is another walk on the same accounts. Nothing is reset until she says.
+- **Its 1 is hers:** whether the unsent edits are SENT can be seen only after the server moves, which cannot be undone. The choices put to her: go as designed, with what a failure in the second window means for the publish settled beforehand; or rehearse the whole check first on a throwaway project taken from 15 to 16 with the same file, which needs a new project made by her.
+- **Its 8 (i):** the deploy checklist says the test road "refuses too until the window". The road arms and the round refuses, and a first-run walk started with a 1.7 build before the deploy would write the account's vault before it stopped. So the release's first-run walk runs only after the deploy's verify, and the checklist's sentence is corrected when its status is flipped.
 
 Three more things the release keeps to:
 
