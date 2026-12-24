@@ -267,8 +267,12 @@ extension Queries {
     /// reading assembles empty (tolerant read). Tombstoned posts are
     /// excluded; archived posts are excluded too (domain archive =
     /// kept-but-out-of-view, AppSpec §6 — PROVISIONAL, see phase closeout).
-    /// Cost ∝ the reading's own extent, never the corpus (P1): membership
-    /// and grouping resolve through indexed per-post probes.
+    /// A BOOK's cost is ∝ its own extent, never the corpus (P1): membership
+    /// and grouping resolve through indexed per-post probes. A GATHERING's is
+    /// NOT ∝ what it gathers: a rule of tags is evaluated for every note row
+    /// (`idx_container_kind`), and each tag term walks the wing's live tags for
+    /// each of them (`ruleSQL`) — ∝ the library's notes × the rule's terms ×
+    /// the wing's tags, the plan `notePoolListing`'s doc states.
     ///
     /// `limit` (Phase 10, additive): a caller-side window over the ordered
     /// assembly — a HELD observation must bound its standing fetch (the

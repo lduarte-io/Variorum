@@ -2,7 +2,6 @@ import Darwin
 import Dependencies
 import Foundation
 import GRDB
-import SQLCipher
 import Testing
 
 @testable import VariorumCore
@@ -25,9 +24,10 @@ import Testing
 // The parts, each over every gathering the call lists:
 //
 //   the whole call      `list_books`, as the wire calls it
-//   the counts          `readableGatheringNoteCount`, each gathering
-//   …the assembly       the count's first half: `assembleReading`
-//   …the facts          its second: `mcpNoteFacts` over those ids
+//   the counts          as it counts: each gathering's `gatheringListedNoteIDs`, then
+//                       `readableCounts` over them all
+//   …the assembly       the counts' first half: `assembleReading`, each gathering
+//   …the facts          their second: `mcpNoteFacts`, once over the distinct ids
 //   membership alone    `gatheringMembership`'s conditions selecting ids and nothing else,
 //                       in no order: the least a count reading that function costs
 //   …its tags first     the same conditions, each tag term's joins held in their written
@@ -35,52 +35,8 @@ import Testing
 //                       place of the wing's every tag; the same ids
 
 private let measuring = ProcessInfo.processInfo.environment["VARIORUM_GATHERING_COUNT_MEASURE"] == "1"
-
-/// What SQLite did for one part.
-private final class Work {
-    var statements = 0, steps = 0, sorts = 0, rows = 0, cells = 0, textBytes = 0
-    /// VM instructions and runs by statement text.
-    var byText: [String: (runs: Int, steps: Int, rows: Int)] = [:]
-}
-
-/// Runs `body` on the store's one connection with SQLite's own counters on.
-private func counted(_ db: AppDatabase, _ body: () throws -> Void) throws -> Work {
-    let work = Work()
-    let context = Unmanaged.passRetained(work)
-    defer { context.release() }
-    try db.read { database in
-        _ = sqlite3_trace_v2(
-            database.sqliteConnection, UInt32(SQLITE_TRACE_PROFILE | SQLITE_TRACE_ROW),
-            { event, context, statement, _ in
-                guard let context, let statement else { return 0 }
-                let work = Unmanaged<Work>.fromOpaque(context).takeUnretainedValue()
-                let ran = OpaquePointer(statement)
-                let text = String(cString: sqlite3_sql(ran))
-                if event == UInt32(SQLITE_TRACE_ROW) {
-                    work.rows += 1
-                    work.byText[text, default: (0, 0, 0)].rows += 1
-                    for column in 0..<sqlite3_column_count(ran) {
-                        work.cells += 1
-                        guard sqlite3_column_type(ran, column) == SQLITE_TEXT else { continue }
-                        work.textBytes += Int(sqlite3_column_bytes(ran, column))
-                    }
-                } else {
-                    let steps = Int(sqlite3_stmt_status(ran, SQLITE_STMTSTATUS_VM_STEP, 1))
-                    work.statements += 1
-                    work.steps += steps
-                    work.sorts += Int(sqlite3_stmt_status(ran, SQLITE_STMTSTATUS_SORT, 1))
-                    work.byText[text, default: (0, 0, 0)].runs += 1
-                    work.byText[text, default: (0, 0, 0)].steps += steps
-                }
-                return 0
-            }, context.toOpaque())
-    }
-    try body()
-    try db.read { database in
-        _ = sqlite3_trace_v2(database.sqliteConnection, 0, nil, nil)
-    }
-    return work
-}
+/// One shape alone, by the name its lines carry.
+private let onlyShape = ProcessInfo.processInfo.environment["VARIORUM_GATHERING_COUNT_SHAPE"]
 
 /// The process's retired instructions so far.
 private func retiredInstructions() -> UInt64 {
@@ -177,8 +133,8 @@ struct MCPGatheringCountMeasurementTests {
 
     private func measure(
         _ shape: Shape, _ part: String, _ db: AppDatabase, _ body: @escaping () throws -> Void
-    ) throws -> Work {
-        let work = try counted(db, body)  // the statements prepared too, for the timed runs
+    ) throws -> StatementWork {
+        let work = try StatementWork.of(db, body)  // the statements prepared too, for the timed runs
         var cpu: [UInt64] = [], times: [Double] = []
         let clock = ContinuousClock()
         for _ in 0..<Self.runs {
@@ -203,9 +159,11 @@ struct MCPGatheringCountMeasurementTests {
         Shape(gatherings: 20, members: 200, notes: 4_000, unwornTags: 300),
         Shape(gatherings: 20, members: 200, notes: 4_000, laned: true),
         Shape(gatherings: 20, members: 200, notes: 4_000, grantedOneByOne: true),
+        Shape(gatherings: 20, members: 200, notes: 1_000, grantedOneByOne: true),
         Shape(gatherings: 50, members: 1_000, notes: 10_000),
     ])
     private func whatTheCountsCost(_ shape: Shape) throws {
+        guard onlyShape.map({ "\(shape)" == $0 }) ?? true else { return }
         let (db, operations, gatherings) = try store(shape)
         let tools = MCPReadTools(database: db, operations: operations)
 
@@ -217,10 +175,11 @@ struct MCPGatheringCountMeasurementTests {
         let standing = try db.read { try MCPGrantAuthority.standing($0, clientName: Self.client) }
         _ = try measure(shape, "the counts", db) {
             try db.read { database in
-                for id in gatherings {
-                    let count = try MCPReadTools.readableGatheringNoteCount(database, gatheringID: id, standing: standing)
-                    #expect(count == shape.members)
+                let listed = try gatherings.reduce(into: [:]) {
+                    $0[$1] = try MCPReadTools.gatheringListedNoteIDs(database, gatheringID: $1)
                 }
+                let counts = try MCPReadTools.readableCounts(database, of: listed, standing: standing)
+                #expect(counts == gatherings.reduce(into: [:]) { $0[$1] = shape.members })
             }
         }
         var assembled: [String: [String]] = [:]
@@ -231,10 +190,9 @@ struct MCPGatheringCountMeasurementTests {
         }
         _ = try measure(shape, "…the facts", db) {
             try db.read { database in
-                for id in gatherings {
-                    let facts = try Queries.mcpNoteFacts(database, noteIDs: assembled[id] ?? [])
-                    #expect(facts.count == shape.members)
-                }
+                let ids = Set(assembled.values.joined()).sorted()
+                let facts = try Queries.mcpNoteFacts(database, noteIDs: ids)
+                #expect(facts.count == ids.count)
             }
         }
         for (part, tagsFirst) in [("membership alone", false), ("…its tags first", true)] {

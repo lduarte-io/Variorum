@@ -438,9 +438,10 @@ The last one was first tried on `isLive` alone and came out green: `Queries.mcpG
 | # | Piece | Contract | Status |
 |---|---|---|---|
 | B3a-1 | Measure what one `list_books` call spends to count its gatherings' notes, over a scale fixture, in a gated suite | A-1169-7 step 1 | DONE. `MCPGatheringCountMeasurementTests` (`VARIORUM_GATHERING_COUNT_MEASURE=1`; skipped in an ordinary run, checked); the numbers are below |
-| B3a-2 | Return with the numbers; the orchestrator rules whether the form is built | A-1169-7 step 2 | RETURNED, waits for the ruling. The recommendation is below the numbers |
-| B3a-3 | If ruled: the member-ids form on the one order home, the count reading it, the drift pin, the count's arms in `MCPNarrowAndRevokeServerTests` | A-1169-7 step 3, §13 O-1 | NOT STARTED, waits for the ruling |
-| B3a-4 | If ruled: the same measures again, both lines here | A-1169-7 step 4 | NOT STARTED, waits for the ruling |
+| B3a-2 | Return with the numbers; the orchestrator rules whether the form is built | A-1169-7 step 2 | DONE. Ruled A-1169-12: the member-ids form is not built |
+| B3a-3 | `list_books` asks the grant facts once a call; its statement pin; the cost docs corrected | A-1169-12 (2), (3) | DONE. `MCPListBooksFactsOnceTests` red on the tree before (4 issues: 6 and 30 asks where 2 and 5 do), green after; 32 `list_books` answers byte-identical before and after |
+| B3a-3b | The gathering count's arms in `MCPNarrowAndRevokeServerTests` | §13 O-1 | DONE. Two arms, green at once on the tree before and after the change: the property held. Shown able to fail: PENDING, the revert below |
+| B3a-4 | The same measures again, both lines here | A-1169-12 (2) | IN PROGRESS |
 | B3a-5 | `list_wings`' description names no closed list of tools; the catalog-walk pin | A-1169-8 | DONE. The walk (`MCPListWingsServerTests.everyToolThatTakesAWingIDSaysWhereItComesFrom`) red on the tree before (2 issues), green after; `show_in_app` did not say it and now does (F-B3a-3) |
 | B3a-6 | `list_arrivals`' description names `journal_filing` beside the other kinds | ledger 22 | DONE. Its declaration pin now walks every kind this build knows: red on the tree before (1 issue), green after |
 | B3a-7 | The MCP module and the touched core suites, headless; the comment pass; this record closed; the Mac suites owed, by type name | — | IN PROGRESS. The whole module's green line: PENDING (one run red on the harness's time limits, the affected suites green after; below) |

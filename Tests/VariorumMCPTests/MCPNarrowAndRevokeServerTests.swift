@@ -94,7 +94,7 @@ struct ReachArm: Sendable {
 
 @Suite("VX-1169 — a note taken out of reach stops showing through", .serialized)
 struct MCPNarrowAndRevokeServerTests {
-    static let arms: [ReachArm] = starArms + readFactsArms + arrivalsArms + tagsArms
+    static let arms: [ReachArm] = starArms + readFactsArms + arrivalsArms + tagsArms + gatheringCountArms
 
     // MARK: - The arms
 
@@ -161,6 +161,19 @@ struct MCPNarrowAndRevokeServerTests {
                  after: .stale) { w in ["cursor": s(w.cursorOnItsTag)] },
     ]
 
+    /// `list_books`' `notes` on the gatherings that assemble it, by a tag and by a star. A
+    /// gathering is listed under its own grant or its wing's, and either reads every member
+    /// the fence lets through, so the note's own grant can neither add to its count nor
+    /// leave it: only the ways that start from the wing ask these.
+    static let gatheringCountArms: [ReachArm] = [
+        ReachArm(label: "list_books · what gatherings count", tool: "list_books", shows: { _ in
+            [#""name":"Ideas","notes":3"#, #""name":"Stars","notes":2"#]
+        }, needsTheWing: true) { _ in [:] },
+        ReachArm(label: "list_books · what gatherings count, archived ones too", tool: "list_books", shows: { _ in
+            [#""name":"Ideas","notes":3"#, #""name":"Stars","notes":2"#]
+        }, needsTheWing: true) { _ in ["include_archived": true] },
+    ]
+
     private static let itsTags: @Sendable (ReachWorld) -> [String] = { w in
         [#""notes":3,"tag":"idea""#, #""notes":2,"tag":"margin""#, #""notes":1,"tag":"zebra-alone","tag_id":"\#(w.itsTag)""#,
          #""notes":1,"tag":"zebra-line""#]
@@ -180,8 +193,8 @@ struct MCPNarrowAndRevokeServerTests {
     // MARK: - The world
 
     /// What both stores hold: Studio, its starred book "Lisbon" (one starred member, one
-    /// note waiting at its Arrivals, both wearing #idea, the member's block #margin) and a
-    /// gathering of #idea.
+    /// note waiting at its Arrivals, both wearing #idea, the member's block #margin), a
+    /// gathering of #idea and one of the starred.
     private func build(_ h: ServerHarness) throws -> ReachWorld {
         let ops = h.operations
         var w = ReachWorld()
@@ -191,6 +204,8 @@ struct MCPNarrowAndRevokeServerTests {
         w.lisbon = try ops.createReading(name: "Lisbon", kind: .book, wingId: w.studio).id
         w.ideas = try ops.createReading(
             name: "Ideas", kind: .gathering, querySpec: try RuleGrammar.encode(.tag(w.idea)), wingId: w.studio).id
+        _ = try ops.createReading(
+            name: "Stars", kind: .gathering, querySpec: try RuleGrammar.encode(.star), wingId: w.studio)
         for title in ["kept", "waiter"] {
             let note = try ops.createPost(title: title, wingId: w.studio)
             let block = try ops.newBlock(in: note.id, text: "\(title) words.", registeringUndo: false).block.id
