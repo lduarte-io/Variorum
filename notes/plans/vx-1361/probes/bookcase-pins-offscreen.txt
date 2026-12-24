@@ -14,6 +14,8 @@ What it answered (2026-12-24, macOS 27.0.1, the app library built at 419fdaa84):
   1 name found, 0 found, 216, 315, 334 twice and 335, 387, 389 and 390, and the crossing's premise.
 - The pins with their frames put into the hosting view's space, nothing else changed: every one as it asks.
 No window was on screen at any point ("windows on screen: 0" after each).
+It leaves one empty preference file per board mounted (~/Library/Preferences/bookcase-drop-light-<uuid>.plist, twelve a run):
+remove those it made.
 
 === gen.py
 import re,sys

@@ -28,7 +28,7 @@
 | 7 | The walk (the checklist below, batches 2 and 3) | PENDING its driver |
 
 **Machinery.** On 2026-12-24 at about 04:21:56 the orchestrator stopped the first build itself (`kill -INT 75393`, the build's own pid), because the stage holder needed the machine quiet at once for another effort's timed tests; it exited at 04:22:01 ("** TEST BUILD INTERRUPTED **", exit 75). The continuation session sent no signal: it found both pids gone and no compiler of this tree left. `DerivedData/vx1361-b3` stands as it was, and the next build went on from it at 04:48 on BUILDS FREE.
-The fix session (06:40 to 07:25) ran two small compiles and two print-only programs of its own, each ended by itself, and one build (07:08:44 to 07:21:49), each begun with fewer than three builds running; nothing of it was running at 07:25.
+The fix session (from 06:40) ran two small compiles and two print-only programs of its own and one build (07:08:44 to 07:21:49), each begun with fewer than three builds running and each ended by itself; nothing of it is running at 07:22. The two programs left 24 empty preference files in the user's Library, one per board they mounted (`bookcase-drop-light-<uuid>.plist`); they were checked by time and content and removed.
 
 **What a fresh session does next:** the first row above that is not DONE: build the old tree by the WINDOW PLAN's command (count the builds first), check its product, and end with READY. Worth its two minutes before the window: the off-screen probe again (`probes/bookcase-pins-offscreen.txt`), linked to the OLD tree's app library, to read the six Bookcase reds O1 predicts with the mended rig.
 
