@@ -4,9 +4,9 @@ import MCP
 @testable import VariorumMCP
 
 // THE CATALOG'S ARMS for the facts `read_note` carries by asking and by its
-// locks and seals (VX-1065, VX-146, VX-148; `notes/plans/vx-1169-execution-plan.md`): a
-// readable note wearing each fact, and the same asks on hidden notes that wear them
-// too — one shape, whatever is asked.
+// locks and seals (`notes/plans/vx-1169-execution-plan.md`): a readable note
+// wearing each fact, and the same asks on hidden notes that wear them too — one
+// shape, whatever is asked.
 
 private func s(_ string: String) -> Value { .string(string) }
 

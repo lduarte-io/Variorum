@@ -8,7 +8,7 @@ import Testing
 @testable import VariorumMCP
 @testable import VariorumMCPSocket
 
-// VX-148 (A-1169-4, `notes/plans/vx-1169-execution-plan.md`) — A NOTE'S DELETED COMMENTS
+// VX-148 (`notes/plans/vx-1169-execution-plan.md`) — A NOTE'S DELETED COMMENTS
 // on `read_note`, end to end over a real socket. `with_deleted_comments: true` adds, on
 // each block that has some, the fold her comments panel shows under the live ones: each
 // deleted comment's id, words and deletion, newest first — never one she deleted forever,

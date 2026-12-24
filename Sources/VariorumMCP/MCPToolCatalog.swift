@@ -375,13 +375,13 @@ enum MCPToolCatalog {
             sentence saying it is empty, naming it, in place of empty text. With with_ids: true it returns \
             JSON instead — the note's blocks in order, each with its block_id, its name if the \
             author named it, shown_take_id (the take the block shows), every take (take_id, label, \
-            chosen, text — each text once, on its take — and locked: true while it is locked, so its \
-            text can't change: lock_take and unlock_take) and its comments — the ids add_take, \
+            chosen, text — each text once, on its take — and locked: true while it is locked, absent \
+            otherwise: lock_take and unlock_take) and its comments — the ids add_take, \
             add_comment and save_lens address — plus the note's \
             entry_date, its tag_ids and tags (the paths of the tags the note itself wears, as the \
             header lists them), its word_target when it has one (set_word_target sets it), sealed: \
-            true while the author keeps it sealed (nothing written in it can change until they \
-            unseal it) and the \
+            true while it is sealed, on its own or by a sealed book, absent otherwise (nothing written \
+            in it can change until the author unseals it) and the \
             books (and chapters) holding it that you can read. Ids are live: the \
             author's own merges and divides make new blocks, so an id can go stale between calls \
             (a write with a stale id is refused) — read again to get current ids. with_commits: true \
@@ -395,10 +395,11 @@ enum MCPToolCatalog {
             beyond_reach says so — a take's parent you can't read shows only \
             parent_beyond_grant); with_lenses: true (its saved lenses and the take each shows per block); \
             with_versions: true (its saved versions — version_id reads one, in either form, and a \
-            version's read says neither locked nor sealed); with_references: true (the sources kept \
-            beside the note, in the author's order: reference_id, kind — "url" or "file" — its name \
-            when it has one, and a link's url; a file is only named, never opened or sent, and a \
-            saved version has none); with_deleted_comments: true (on each block that has any, \
+            version's read says neither locked nor sealed); with_references: true (references: the \
+            sources kept beside the note, in the author's order — reference_id, kind ("url" or "file"), \
+            its name when it has one, and a link's url unless it points at a file on the author's \
+            Mac; a file is named, never sent; past 200, references_truncated: true; a saved version \
+            has none); with_deleted_comments: true (on each block that has any, \
             deleted_comments: comment_id, text and deleted_at, newest first — restore_comment takes the \
             comment_id and brings one back). \
             lens_id reads the note through one of its lenses, in either form: each block shows the \
@@ -409,8 +410,8 @@ enum MCPToolCatalog {
             reads 50). A page also ends once the answer reaches about 32,000 characters (a block is \
             never split; a single larger block comes alone), and commit text rides in what is left \
             of that; the first page says block_count. Pages imply with_ids; with_tray, \
-            with_versions and with_references ride the first page, and each page's lenses pick only among its own \
-            blocks. Pages are read one at a time, \
+            with_versions and with_references ride the first page, and each page's lenses pick only \
+            among its own blocks. Pages are read one at a time, \
             not as a snapshot — if the note may have changed, read it again. A note shared once is \
             read in one call. ids_only: true gives each take without its text, with its sha256 \
             instead — page it to check a whole note against your source cheaply. \(digestSentence)

@@ -8,7 +8,7 @@ import Testing
 @testable import VariorumMCP
 @testable import VariorumMCPSocket
 
-// VX-146, the read (A-1169-3, `notes/plans/vx-1169-execution-plan.md`) — A NOTE'S
+// VX-146, the read (`notes/plans/vx-1169-execution-plan.md`) — A NOTE'S
 // REFERENCES on `read_note`, end to end over a real socket. `with_references: true`
 // adds what her reference panel lists, in its order: each reference's id, its kind, its
 // name when it has one and, on a URL reference, its address. A file reference is read

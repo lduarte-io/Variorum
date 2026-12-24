@@ -399,12 +399,16 @@ extension Queries {
         /// The block's DEFAULT take's text — `tocHandle`'s second link, so a
         /// nameless block still names itself by its first sentence.
         public let blockText: String?
+        /// The take's guard, as it stood when it went: a locked take refuses to be
+        /// deleted, but the undo that takes back a client's added take asks no lock,
+        /// and put back, the take is locked still.
+        public let locked: Bool
 
         public var id: String { variantID }
 
         public init(
             variantID: String, blockID: String, deletedAt: String, label: String? = nil,
-            text: String = "", blockName: String? = nil, blockText: String? = nil
+            text: String = "", blockName: String? = nil, blockText: String? = nil, locked: Bool = false
         ) {
             self.variantID = variantID
             self.blockID = blockID
@@ -413,6 +417,7 @@ extension Queries {
             self.text = text
             self.blockName = blockName
             self.blockText = blockText
+            self.locked = locked
         }
     }
 
@@ -480,7 +485,7 @@ extension Queries {
             )
             SELECT v.id AS variant_id, v.block_id AS block_id,
                    v.deleted_at AS deleted_at, v.label AS label,
-                   v.working_text AS text,
+                   v.working_text AS text, v.locked AS locked,
                    b.name AS block_name, dv.working_text AS block_text
             FROM home
             JOIN variant v ON v.block_id = home.block_id
@@ -506,7 +511,7 @@ extension Queries {
                 variantID: $0["variant_id"], blockID: $0["block_id"],
                 deletedAt: $0["deleted_at"], label: $0["label"],
                 text: $0["text"] ?? "", blockName: $0["block_name"],
-                blockText: $0["block_text"])
+                blockText: $0["block_text"], locked: $0["locked"])
         }
     }
 

@@ -8,7 +8,7 @@ import Testing
 @testable import VariorumMCP
 @testable import VariorumMCPSocket
 
-// VX-1065 (A-1169-1, `notes/plans/vx-1169-execution-plan.md`) — WHAT IS STARRED,
+// VX-1065 (`notes/plans/vx-1169-execution-plan.md`) — WHAT IS STARRED,
 // on the listings, end to end over a real socket. `list_notes` rows (a book's, a
 // wing's, a gathering's, the shared listing, and each by tag) and `list_books` rows
 // (books and gatherings) carry `starred: true` while the thing is starred and no key

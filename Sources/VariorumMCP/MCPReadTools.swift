@@ -212,7 +212,8 @@ struct MCPReadTools: Sendable {
                         options: MCPNoteStructure.Options(
                             withCommits: options.withCommits, commitIDs: options.commitIDs,
                             includeArchived: options.includeArchived, withLineage: options.withLineage,
-                            withDeletedComments: options.withDeletedComments, now: options.now, idsOnly: options.idsOnly, page: options.page),
+                            withDeletedComments: options.withDeletedComments, now: options.now,
+                            idsOnly: options.idsOnly, page: options.page),
                         versionOf: noteID, echo: echo))
                 } else {
                     text = try Queries.variorumDocumentText(db, postID: versionID)

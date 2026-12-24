@@ -20,8 +20,9 @@ import VariorumCore
 /// **What it carries besides (R-13nb-11):**
 /// - `entry_date` where the note carries one (read-only here; set at create —
 ///   R-13nb-26 (b));
-/// - `locked: true` on a take whose guard is on and `sealed: true` on a sealed
-///   note, on a live read only (a saved version is born sealed);
+/// - `locked: true` on a take whose guard is on (the tray's takes too) and
+///   `sealed: true` on a sealed note, on a live read only (a saved version is
+///   born sealed);
 /// - `books`: the BOOKS holding the note that THIS CLIENT MAY READ, each with
 ///   the chapter it is filed under (AF-10 (f): a book the grant does not reach
 ///   keeps its name — names stay with grants; a dangling chapter pointer reads
@@ -609,6 +610,7 @@ enum MCPNoteStructure {
                     "text": take.text,
                 ]
                 if let label = take.label { entry["label"] = label }
+                if take.locked { entry["locked"] = true }
                 return entry
             },
         ]

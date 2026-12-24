@@ -8,12 +8,12 @@ import Testing
 @testable import VariorumMCP
 @testable import VariorumMCPSocket
 
-// VX-1065 (A-1169-2, `notes/plans/vx-1169-execution-plan.md`) — WHAT IS LOCKED AND
+// VX-1065 (`notes/plans/vx-1169-execution-plan.md`) — WHAT IS LOCKED AND
 // WHAT IS SEALED, on `read_note`, end to end over a real socket. In its JSON forms a
-// take says `locked: true` while its guard is on and the note `sealed: true` while it
-// is sealed, by her own seal or a sealed book's; neither key appears otherwise. A
-// saved version is born sealed by construction, so its read carries neither, and the
-// text form is byte-unchanged.
+// take, the tray's too, says `locked: true` while its guard is on, and the note
+// `sealed: true` while it is sealed, by her own seal or a sealed book's; neither key
+// appears otherwise. A saved version is born sealed by construction, so its read
+// carries neither, and the text form is byte-unchanged.
 
 private func spec(
     _ rung: MCPGrantRule.Rung, _ kind: MCPGrantRule.ScopeKind, _ id: String
@@ -111,6 +111,39 @@ struct MCPReadLocksServerTests {
             #expect(try await said() == true)
             #expect(try await call(connection, "unlock_take", ["take_id": .string(w.first)]).isError != true)
             #expect(try await said() == nil)
+            await h.hangUp(connection)
+        }
+    }
+
+    /// The tray's takes are take objects too. A locked take refuses to be deleted, but the
+    /// undo of a client's `add_take` takes its take back whatever she did to it since: one
+    /// she had locked lands in the tray locked, says so there, and is still locked once put
+    /// back. A take deleted in the ordinary way says nothing.
+    @Test func aLockedTakeInTheTraySaysSoToo() async throws {
+        let h = try ServerHarness()
+        defer { h.tearDown() }
+        try await h.within {
+            let w = try build(h)
+            let connection = try await h.connect(as: "claude-code")
+            _ = try h.approve("claude-code", spec(.edit, .book, w.book))
+            let block = try #require(try await h.database.read {
+                try String.fetchOne($0, sql: "SELECT block_id FROM variant WHERE id = ?", arguments: [w.first])
+            })
+            let added = try json(try await call(connection, "add_take", ["block_id": .string(block), "text": "A suggestion."]))
+            let suggested = try #require(added["take_id"] as? String)
+            try h.operations.lockVariant(suggested)
+            #expect(try h.undoStack.undo(with: h.writeOperations) != nil, "her undo of the client's take")
+            try h.operations.deleteVariant(w.other)
+
+            let read = try json(try await call(connection, "read_note", ["note_id": .string(w.note), "with_tray": true]))
+            let takes = try #require((read["tray"] as? [String: Any])?["takes"] as? [[String: Any]])
+            #expect(Set(takes.compactMap { $0["take_id"] as? String }) == [suggested, w.other])
+            #expect(takes.first { $0["take_id"] as? String == suggested }?["locked"] as? Bool == true, "\(takes)")
+            #expect(takes.first { $0["take_id"] as? String == w.other }?["locked"] == nil, "\(takes)")
+
+            #expect(try await call(connection, "put_back", ["take_id": .string(suggested)]).isError != true)
+            let back = locks(try json(try await call(connection, "read_note", ["note_id": .string(w.note), "with_ids": true])))
+            #expect(back[suggested] == true, "back in the fan, still locked")
             await h.hangUp(connection)
         }
     }
