@@ -529,6 +529,8 @@ Each leg: VERDICT GREEN by `Tools/assert-tests-ran`, no issue, no warning, no re
 
 **Still owed for batch 4:** red on old (O1, exactly six predicted red; with batch 5's, O-1361-10) and its walk (rows W and N of the batch record).
 
+**The two red legs' evidence, cut down (15:14).** `P0` and `P0b` each held 3.6 GB, nearly all of it failed expectations printing two pictures' numbers. Kept in each folder: `result.txt`, `meta.txt` and `console.trimmed.log`, which is the whole console with each printed picture cut to its first 600 characters (all twelve issues, the verdict line and the printed point `placedGrip: (186.0, -11.0)` are in it). Removed: the untrimmed console and the result bundle, which held nothing beyond the issues' own text.
+
 ### BATCH 4 — THE FIX BRIEF (a fresh session; the batch's builder is past its context line)
 
 **Read first:** this plan's ENVIRONMENT TRAPS, THE ORCHESTRATOR'S CALLS (O-1361-5 and -7), "BATCH 4 — THE WINDOW, P0 RED TWICE" above, and the batch record `notes/plans/vx-1361/batch-4-grips.md` whole. Then the evidence: `App/Variorum/DerivedData/vx1361-b4-w/P0/console.log` and `P0b/console.log` (the result bundles beside them); `VariorumTests/CanvasUnplaceDragTests.swift`; the rig, `CanvasDragRig` in `VariorumTests/CanvasDragTests.swift`; the existing suites that drive the same drag (`CanvasBankHostedTests`, `CanvasDragTrackingTests`, `CanvasBankDropTests`); `DropPicture`; and the fix, `git diff 5601efc94 a94c58ad3 -- App/Variorum/Variorum/Features/Canvas`.
