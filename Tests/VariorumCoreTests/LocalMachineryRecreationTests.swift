@@ -4,14 +4,14 @@ import Testing
 
 @testable import VariorumCore
 
-// Phase 13x U2 row 8 — the four local-only tables recreated inside a
-// re-opened plaintext export (§14.13 + pre-13x ledger 22), pinned over
-// the PRODUCTION export: the write-refusal the recorded consequence
-// promises (red — the state without recreation), the write landing WITH
-// an outbox row after recreation (green — the triggers work again), the
-// §14.13 state (empty outbox, no cursor, no seqs), and the structural
-// schema-equality pin that keeps the restated DDL from drifting from the
-// migration's.
+// Phase 13x U2 row 8 — the local-only tables (`SyncSchema.localOnlyTables`)
+// recreated inside a re-opened plaintext export (§14.13 + pre-13x ledger
+// 22), pinned over the PRODUCTION export: the write-refusal the recorded
+// consequence promises (red — the state without recreation), the write
+// landing WITH an outbox row after recreation (green — the triggers work
+// again), the §14.13 state (empty outbox, no cursor, no seqs), and the
+// structural schema-equality pin that keeps the restated DDL from drifting
+// from the migration's.
 
 @Suite("13x U2 — the local machinery's recreation (re-opened exports)")
 struct LocalMachineryRecreationTests {

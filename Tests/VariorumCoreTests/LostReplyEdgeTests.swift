@@ -247,6 +247,61 @@ extension LostReplyStandingRuleTests {
         }
     }
 
+    /// The same note by the UPLOAD alone, read where it matters: on the
+    /// server, before any download. Every row of the family is refused and put
+    /// off (`refusalMustWait`), the block, the take and the placement too,
+    /// though each comes back as B sent it: known for B's own, they would go up
+    /// live while the note's delete had not landed here, live children under a
+    /// note the server still holds dead. A device that downloads in between
+    /// meets the note deleted, whole.
+    @Test func aPutBackNotesChildrenNeverReachTheServerAheadOfItsOwnDelete() async throws {
+        let world = try LostReplyWorld(.upload)
+        try await world.settle()
+        let (note, family) = try world.b.with { ops, _ in
+            let note = RowRef.note(try ops.createPost(title: "brief", profile: .generic).id)
+            var family = [note]
+            for words in ["One.", "Two."] {
+                let minted = try ops.newBlock(in: note.id, text: words, at: .end)
+                family += [
+                    RowRef(table: "block", id: minted.block.id), RowRef.take(minted.variant.id),
+                    RowRef(table: "container_block", id: minted.placement.id),
+                ]
+            }
+            try ops.deleteContainer(note.id)
+            return (note, family)
+        }
+        try await world.upload(landing: family)
+        let stamp = try #require(try world.b.db.deletedAt("container", note.id))
+        try world.b.with { ops, _ in try ops.restoreContainer(note.id) }
+
+        #expect(try await world.sync(.upload, meeting: note) == 0, "nothing kept, nothing landed: all put off")
+        for row in family {
+            let held = await world.server.currentRow(table: row.table, rowID: row.id)
+            #expect(held?.isTombstoned == true && held?.syncVersion == 1,
+                    "\(row.table): the server holds what the unheard upload landed, and nothing since")
+            #expect(try world.b.db.deletedAt(row.table, row.id) == nil, "\(row.table): B has it put back")
+        }
+        _ = try await world.a.pull()
+        for row in family {
+            #expect(try world.a.db.deletedAt(row.table, row.id) == stamp, "A, in between: \(row.table)")
+        }
+
+        try await world.settle()
+        for client in world.both {
+            for row in family {
+                #expect(try client.db.deletedAt(row.table, row.id) == stamp,
+                        "\(client.name): \(row.table), in the Trash with its note")
+            }
+        }
+        try world.b.with { ops, _ in try ops.restoreContainer(note.id) }
+        try await world.settle()
+        for client in world.both {
+            for row in family {
+                #expect(try client.db.deletedAt(row.table, row.id) == nil, "\(client.name): one Put back, \(row.table)")
+            }
+        }
+    }
+
     /// Her delete of a tag, unheard, then undone, while A makes its own tag at
     /// the path. B's download brings A's tag ahead of B's own delete: the fold
     /// sees in the batch that B's tag is dead and retires it PROVISIONALLY
@@ -318,7 +373,7 @@ extension LostReplyStandingRuleTests {
 /// row in the gap; then a store closed in the gap, and a library copied in it.
 @Suite("VX-1334 — the lost reply across two devices, a closed store and a copied library")
 struct LostReplyAcrossDevicesTests {
-    enum Detail: CaseIterable, Sendable { case noteTitle, tagColour, wearing }
+    enum Detail: CaseIterable, Sendable { case noteTitle, tagColour, wearing, words }
 
     struct Cell: Sendable, CustomTestStringConvertible {
         let detail: Detail
@@ -342,15 +397,18 @@ struct LostReplyAcrossDevicesTests {
     /// Without another device both end on her later change. With one, the
     /// server's row is that device's and wins whole, her later change dropped:
     /// the standing rule for two devices changing one row, which VX-1279
-    /// changes.
+    /// changes. Words are the one detail that is never dropped: there the
+    /// other device's words are the take's and hers stand in a conflict take
+    /// beside them; without another device no conflict take is minted.
     @Test(arguments: cells)
     func herLaterChangeStandsUnlessAnotherDeviceChangedTheRow(cell: Cell) async throws {
         let scratch = try RestoreScratch()
         defer { scratch.cleanUp() }
         let world = try LostReplyWorld(cell.next, storesIn: scratch)
-        let (note, tag) = try world.b.with { ops, _ in
-            (RowRef.note(try ops.createPost(title: "draft", profile: .generic).id),
-             RowRef(table: "tag", id: try ops.createTag(name: "ideas").id))
+        let (note, tag, take) = try world.b.with { ops, _ in
+            let note = RowRef.note(try ops.createPost(title: "draft", profile: .generic).id)
+            return (note, RowRef(table: "tag", id: try ops.createTag(name: "ideas").id),
+                    RowRef.take(try ops.newBlock(in: note.id, text: "One.", at: .end).variant.id))
         }
         try await world.settle()
 
@@ -365,6 +423,9 @@ struct LostReplyAcrossDevicesTests {
                 return tag
             case .wearing:
                 return RowRef(table: "post_tag", id: try ops.applyTag(tag.id, toPost: note.id).id)
+            case .words:
+                try ops.autosave(take.id, text: "One. Two.", charDelta: 5)
+                return take
             }
         }
         try await world.upload(landing: [row])
@@ -377,6 +438,7 @@ struct LostReplyAcrossDevicesTests {
                 case .noteTitle: try ops.setEntryDate(note.id, entryDate: "2026-07-04")
                 case .tagColour: try ops.renameTag(tag.id, newName: "thoughts")
                 case .wearing: try ops.removeTag(tag.id, fromPost: note.id)
+                case .words: try ops.autosave(take.id, text: "One. Two. A's.", charDelta: 5)
                 }
             }
             _ = try await world.a.push()
@@ -389,16 +451,25 @@ struct LostReplyAcrossDevicesTests {
             case .noteTitle: try ops.renameContainer(note.id, title: "second")
             case .tagColour: try ops.setTagColor(tag.id, .token(.clay))
             case .wearing: try ops.removeTag(tag.id, fromPost: note.id)
+            case .words: try ops.autosave(take.id, text: "One. Two. Three.", charDelta: 7)
             }
         }
         let hers = try #require(try world.b.syncRow(row.table, row.id))
 
-        #expect(try await world.sync(cell.next, meeting: row) == (cell.otherDevice ? 0 : 1),
-                "B knows its own upload, and only its own")
+        // Typing changes two rows: the take's, and the note's own stamps.
+        let known = cell.otherDevice ? 0 : cell.detail == .words ? 2 : 1
+        #expect(try await world.sync(cell.next, meeting: row) == known, "B knows its own upload, and only its own")
         try await world.settle()
 
         let expected = try cell.otherDevice
             ? #require(try world.a.syncRow(row.table, row.id)) : hers
+        func conflictTexts(_ client: SyncClient) throws -> [String] {
+            try client.db.read { db in
+                try String.fetchAll(db, sql: """
+                    SELECT working_text FROM variant WHERE label = 'conflict' AND deleted_at IS NULL ORDER BY id
+                    """)
+            }
+        }
         func check(_ clients: [SyncClient], _ when: String) throws {
             for client in clients {
                 let held = try #require(try client.syncRow(row.table, row.id))
@@ -415,6 +486,12 @@ struct LostReplyAcrossDevicesTests {
                 case (.wearing, _):
                     #expect(held.isTombstoned, "\(client.name), \(when)")
                     #expect(try liveWearings(client, note: note.id) == [], "\(client.name), \(when)")
+                case (.words, false):
+                    #expect(held.workingText == "One. Two. Three.", "\(client.name), \(when)")
+                    #expect(try conflictTexts(client) == [], "\(client.name), \(when)")
+                case (.words, true):
+                    #expect(held.workingText == "One. Two. A's.", "\(client.name), \(when)")
+                    #expect(try conflictTexts(client) == ["One. Two. Three."], "\(client.name), \(when): her words")
                 }
                 #expect(try client.outboxCount() == 0, "\(client.name), \(when)")
                 #expect(try client.sentRows().isEmpty, "\(client.name), \(when)")
