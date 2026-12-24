@@ -79,7 +79,9 @@ same grammar, outbox intact, nothing lost. So run the mirror and the publish in 
    the window; every row OK or INFO; zero MISMATCH / UNEXPECTED / MISSING.
 4. **The release.** From `~/dev/variorum` on `main`, attended (it reads your Keychain for the appcast):
    `Tools/Release/release.sh --version 1.7` (add `--stop-before-appcast` to stop short of the one step that reads
-   your Keychain) — then publish by the site's runbook, as at 1.6. Its preflight refuses while any Variorum instance
+   your Keychain).
+   **Before the publish** come the first-run walk (`Tools/WalkKit/first-run-walk.sh std`) and the old-client check's Window B (`notes/plans/vx-1259/old-client-check.md`); the publish waits as R-1259-11, A-1259-7 and A-1259-8 say (`notes/plans/fixes/vx-1259-release-17-ready.md`).
+   Then publish by the site's runbook, as at 1.6. Its preflight refuses while any Variorum instance
    runs, on a dirty tree, or without the release notes.
 5. **Both Macs.** The Pro: install the published 1.7 into `/Applications` behind the A1 rail at zero instances (as
    you did for 1.6); relaunch — the first open runs `v1_39` and `v1_40` (three additive
