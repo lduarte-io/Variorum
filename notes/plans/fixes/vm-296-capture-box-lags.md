@@ -601,6 +601,51 @@ after each commit; add by path; no trailer; never `git add -A`.
 **Report back with:** the ranked candidates in three lines each, what you could not settle by reading, and the
 commit of the finished file.
 
+### 10.6 Unit S, part three — the owed turn (a fresh session; measuring code only)
+
+**You are the implementer of part three of Unit S.** The first stage turn left three things not standing (§10.2,
+"What stands and what does not"): the plain-field control's times, an Open with the keyboard down, and the Open's
+recording. You add two small pieces of measuring code, build, and stop at "built"; later, resumed with the stage's
+claim line, you run one turn and record it. **You build no fix and change no behaviour.** Work only in
+`~/dev/variorum-vm-296` on `vm-296-capture-box-lags`.
+
+**Read first, yourself:** `CLAUDE.md`; this file's §1 to §7, §3.11, §10.1, §10.3, §10.5 and all of §10.2;
+`notes/plans/fixes/vm-296-open-trace.md` §3 and §7; the probe and the two UI test files.
+
+**Before the claim (builds are free: one at a time, `taskpolicy -b xcodebuild … -jobs 4`, the iPhone schemes only,
+never the Mac scheme, your `-derivedDataPath DerivedData/vm-296-s`):**
+1. **One mark where the note's words are in the page:** one Debug-only line in `MobileTiming.noteRendered()`
+   (`Features/Perf/MobileTiming.swift`) that tells the probe; the probe prints it with the Open's other moments. It
+   is called just before the note asks for the caret, so it cuts the Open's long hold in two.
+2. **A way to put the keyboard away with text still in the box,** for an Open with the keyboard down: a Debug-only
+   act in the probe, present only under the UI test's launch environment, that the test can press; it asks the
+   field to give up the caret and nothing else (it files nothing and navigates nowhere). The Open suite gains that
+   leg: text in the box, the keyboard put away and seen gone, the box seen folded with its words and its open door,
+   then the open door. If the box does not behave so, the leg prints what it saw and is left out, not failed.
+3. Build the UI scheme (and the hosted scheme last, only if you touch it). **Then compile the phone app once in
+   Release, headless** (the simulator SDK, unsigned, nothing booted) and quote its result line: no gate builds
+   Release, and a name defined under `#if DEBUG` and used outside it stops a release.
+4. Write the turn's commands into §10.2 under "The second turn, in order": the boot and settle; the control alone
+   (`MobileLibrarySearchTapUITests`, timed); the Open suite (timed); one recorded Open (after the Open suite, so no
+   first-launch card is in it); shutdown; release. **Then stop and report "built".**
+
+**Under the claim (later):** the same rules as §10.3: the orchestrator takes the claim and hands you its end time;
+no timed stretch starts without a go file (`quiet-1.ask` / `quiet-1.go` for the control, `quiet-2.ask` /
+`quiet-2.go` for the Open suite, in `DerivedData/vm-296-s-evidence/`); only this run's device, by its id; a launch
+that executes 0 tests is one fresh boot and one retry; the device shut down before the release; never past the
+claim's end. Record under "The second readings" in §10.2: the control beside the box's four clean taps on the same
+rows; the Open's moments with the new mark; the keyboard-down Open beside the keyboard-up one; the Open's frame
+table (when the keyboard starts down, when the page starts to slide, whether the page comes in with her words or
+empty, when the keyboard starts up); every time laid against the stage holder's clean and spoiled windows.
+
+**The edge, unchanged:** not one line under `Features/Write/` or `Shared/`; nothing that changes what the app does
+in Release; no `Sync/`, custody, keychain or schema line. No debugger, nothing that makes macOS ask for a password.
+Commit per piece, push after each, add by path, no trailer, foreground waits only. The fresh library's twelve words
+stay out of every clip and every committed file.
+
+**Report back (the first half) with:** the two additions (one pointer each), whether the keyboard-down leg is
+expected to work and why, the build result lines and the Release line quoted, and the turn's commands.
+
 ### 10.5 The architect's rulings on Unit S's forks (2026-12-24)
 
 - **How the hosted test stands a keyboard in** (part one's proposal 1: a bottom safe-area inset on the hosting
