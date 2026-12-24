@@ -890,16 +890,48 @@ A pin that stays green under its revert is hollow for that row, and is recorded 
 | Piece | State |
 |---|---|
 | Required reading | DONE (2026-12-24, 15:20) |
-| The mechanism | A CANDIDATE, below: read, and calculated on paper; it agrees with every try on record. Not measured: PENDING a build |
+| The mechanism | A CANDIDATE, below: read, and calculated on paper; it agrees with every try on record, and with one kept screenshot to the half point. Not yet measured in the running view: PENDING a build |
 | The instrument | NOT STARTED |
 | The gate | not reached |
 | Builds | None started. Builds are held on this Mac from 15:21 until the orchestrator says "builds free"; no process of this batch was running when that word came |
 
 #### The candidate mechanism
 
-**In two sentences.** Read's contents column takes its width from the width its row TOOK (`SideColumn`: `totalWidth`, `Core/Views/SideColumn.swift:217`, read by `panelWidth`, `:182`), and once that row is wider than 560 pt the rule gives the column every further point (`SideColumnLayout.width`, `:76`: the row's width less 320), so the row can only come to rest where the page beside it is exactly 319 pt wide. The page's bottom bar never is: its page label is cut to whole characters to fit what the bar is offered (`NotePagesView.swift:155`), so the bar's width moves in steps of about seven points, and each new column width gives a new bar width, which gives a new row width, for ever.
+**In two sentences.** Read's contents column takes its width from the width its row TOOK (`SideColumn`: the report at `Core/Views/SideColumn.swift:217`, read back by `panelWidth`, `:182`), and once that row is wider than 560 pt the rule gives the column every further point (`SideColumnLayout.width`, `:76`: the row's width less 320), so the row can only come to rest where the page beside it is exactly 319 pt wide. The page never is: it is as wide as its bottom bar, the bar's label is cut to whole characters to fit what the bar is offered (`NotePagesView.swift:155`), so each new column width gives the page a new width some points off, that gives a new row, and that gives a new column, for ever.
 
-**What the samples show in each turn, now with its owner.** `SideColumn.body` runs again (46 samples) beside `NotePagesView.body` (55), and the action that stores the row's width (`SideColumn.swift:217`) is in the same tree. `NotePagesView` is redone because `SideColumn` hands it a new closure each time, and the masthead is laid out again because the note's whole column changes width with the row. So the report that flips is Read's own side column's. *(Read from `sample-2.txt`; the two values are not in it.)*
+**The report that flips** is the row's own width, `totalWidth`. The two values are not a fixed pair: on paper it is a short list of widths about 6 pt apart, gone through again and again (Study: 594.5, 589.0, 595.0, 589.5, …; the column 274.5, 269.0, 275.0, …). SwiftUI's own line says as much: values that come round again.
+
+**Why two panes and not one narrow window.** `.frame(maxWidth: .infinity)` first asks its content how wide it is, takes that width, and then offers the content that width. One note alone has three such frames above the row (`RootView.swift:1084` and `:1087`, `SideColumn.swift:208`), so a page that asks for more than it has is offered more, three times over, until its bar has what it wants; the page is then well over 319, the column grows once to its full 340, and the row rests, wider than its room. In a split the pane is held by `.frame(width:)` (`RootView.swift:1083`), which offers the same 519 again. One growing frame is left, the bar stays short of what it wants, the page hovers about 319, and nothing rests.
+
+**What the samples show in each turn, now with its owner.** `SideColumn.body` runs again (46 samples) beside `NotePagesView.body` (55), and the action that stores the row's width is in the same tree. `NotePagesView` is redone because `SideColumn` hands it a new closure each time; the masthead is laid out again because the note's whole column changes width with the row. *(Read from `sample-2.txt`; the values are not in it.)*
+
+#### The paper calculation, and what it agrees with
+
+`notes/plans/vx-1397/v1435-side-column-sim.py.txt` repeats the turn with the app's own constants and the system fonts' own letter widths, until a width comes round again. It is arithmetic, not a run of the app.
+
+| Case | On paper | On record |
+|---|---|---|
+| A split at 1270 (pane 519), Study and Terminal | never rests | froze, 4 of 4 by hand (Study), once in the hosted run (Terminal) |
+| One note at 700 (pane 469) | rests, the row 671.0 wide, the column 340.0 | no freeze |
+| One note at 760, 950, 1270 | rests | no freeze |
+| One note at any width from 200 to 1400, any column width | rests | nothing contradicts it |
+
+**One case is checked to the half point**, on the kept screenshot of one note at 700 (`one-note-at-700-no-freeze.png`, read pixel by pixel). Every number in it follows from the nesting above:
+
+| Read in the picture | Paper | Picture |
+|---|---|---|
+| The contents column's width | 340.0 | 340.0 |
+| The masthead's left edge (the note's room starts at 231.0) | 220.75 | 220.5 |
+| The row's left edge | 212.5 | 212.5 |
+| The bottom bar's left edge | 550.0 | 550.0 |
+| A leaf's height | 185.4 | 185.0 |
+
+**What it predicts and nobody has tried.** Each is a way to prove it wrong.
+
+- With the contents column folded away ("outline"), or dragged to its least width (240), the three presses do not freeze a split.
+- The freeze belongs to a RANGE of pane widths, about 486 to 585 in Study and 495 to 594 in Terminal with the column at its first width. A column dragged wider widens the range upward: at 500, to 745; at 640, to 885.
+- So a large window's split is safe even (1164), and not safe with its divider dragged into the range.
+- With the note's side panel open at 420, the range moves to panes of about 907 to 1006.
 
 ## THE ARCHITECT'S RULING on Batch 0's proposal (2026-12-24 — the gate closes; build shape B)
 

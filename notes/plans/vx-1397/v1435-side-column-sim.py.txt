@@ -1,0 +1,91 @@
+# VX-1435, the paper calculation: does Read's side column ever come to rest?
+#
+# It repeats what the app does each turn, with the app's own numbers:
+#   1. the contents column's width from the width its row TOOK
+#      (SideColumnLayout.width: remembered or ideal, at least 240, at most the
+#      row's width less 320);
+#   2. the row's width from what it is offered: the column, a 1-pt line, and the
+#      page, which is never narrower than its bottom bar;
+#   3. the bottom bar's width from what IT is offered: 12 + a button + 10 + a
+#      slider of at least 120 + 10 + a button + 10 + a gap of at least 12 + 10 +
+#      the page label + 12, the label getting half the room left after the
+#      buttons, the spacing and the gap, and cut to whole characters.
+# and starts again with the new width, until a width repeats.
+#
+# A `.frame(maxWidth: .infinity)` first asks its content how wide it is, takes
+# that, and then offers the content that width: so each one between the pane and
+# the row is one more application of step 2. A pane of a split is held by a
+# fixed frame and has one such frame above the row (2 applications). One note
+# alone has three (4 applications).
+#
+# The label's widths are the system fonts' own (11.5 pt), read with NSString.size;
+# entry n is the first n characters and "…", the last is the whole label.
+# Run: python3 v1435-side-column-sim.py.txt
+import math
+
+STUDY = (9.24267578125, 9.248291015625, [9.3, 16.2, 22.7, 29.8, 36.4, 42.4, 42.4, 50.8, 57.8, 64.6, 64.6, 74.8, 78.4, 78.4, 89.6, 94.7, 101.8, 101.8, 115.3, 115.3, 125.9, 132.1, 139.8, 142.9, 149.3, 149.3, 151.0])
+TERMINAL = (7.10888671875, 7.10888671875, [7.1, 14.2, 21.3, 28.4, 35.5, 42.7, 42.7, 56.9, 64.0, 71.1, 71.1, 85.3, 92.4, 92.4, 106.6, 113.7, 113.7, 128.0, 128.0, 142.2, 149.3, 156.4, 156.4, 170.6, 177.7, 184.8, 191.9, 199.0, 206.2, 206.2, 220.4, 227.5, 234.6, 234.6])
+
+
+def up(x):
+    return math.ceil(x * 2 - 1e-6) / 2
+
+
+def label(voice, room):
+    widths = [up(w) for w in voice[2]]
+    if widths[-1] <= room:
+        return widths[-1]
+    return max([w for w in widths[:-1] if w <= room] or [widths[0]])
+
+
+def bar(room, voice):
+    fixed = 24 + 40 + up(voice[0]) + 10 + up(voice[1]) + 10 + 12
+    text = label(voice, (room - fixed) / 2)
+    left = room - fixed - text
+    slider = min(460, max(120, left))
+    return fixed + text + slider + max(0, left - slider)
+
+
+def column(total, ideal=340, least=240, most=640):
+    if total <= 0:
+        return min(max(ideal, least), most)
+    return min(max(ideal, least), min(most, max(least, total - 320)))
+
+
+def row(offered, width, voice):
+    page = offered - width - 1
+    return width + 1 + max(page, bar(page, voice))
+
+
+def turns(pane, applications, voice, ideal=340):
+    total, seen = 0, []
+    while total not in seen:
+        seen.append(total)
+        width, x = column(total, ideal), pane
+        for _ in range(applications):
+            x = row(x, width, voice)
+        total = x
+    return seen[seen.index(total):]
+
+
+def spans(values):
+    out = []
+    for v in values:
+        if out and v - out[-1][1] <= 1:
+            out[-1][1] = v
+        else:
+            out.append([v, v])
+    return ", ".join("%d to %d" % tuple(s) for s in out) or "none"
+
+
+if __name__ == "__main__":
+    for name, voice in (("Study", STUDY), ("Terminal", TERMINAL)):
+        for what, pane, n in (("a split at 1270", 519, 2), ("one note at 700", 469, 4), ("one note at 760", 529, 4)):
+            cycle = turns(pane, n, voice)
+            shown = " -> ".join("%.1f (column %.1f)" % (t, column(t)) for t in cycle[:6])
+            print("%s, %s: %s %s" % (name, what, "RESTS at" if len(cycle) == 1 else "NEVER RESTS, %d widths in turn:" % len(cycle), shown))
+        for ideal in (240, 280, 340, 500, 640):
+            print("%s, column at %d: a split never rests in panes of %s; one note: %s" % (
+                name, ideal,
+                spans([w for w in range(200, 1400) if len(turns(w, 2, voice, ideal)) > 1]),
+                spans([w for w in range(200, 1400) if len(turns(w, 4, voice, ideal)) > 1])))
