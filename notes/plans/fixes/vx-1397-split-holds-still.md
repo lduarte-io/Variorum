@@ -629,7 +629,7 @@ This answers the objection on the record: shape B should not be built without a 
 
 **LIVE STATUS**
 
-**Part 1's second attempt met a freeze of the released app (VX-1435), not a failure of a new pin** (below). The pages pin is being rewritten so that it does not go there; then all four products are built again. No revert's edit is in the tree. **Known remainder, not this batch's to fix (the architect's word): a waiting Compare board still takes a drop** (row 30 of the last table; the next batch's first item).
+**Part 1's second attempt met a freeze of the released app (VX-1435), not a failure of a new pin** (below). The pages pin is rewritten so that it does not go there; all four products are being built again, `clean` first. No revert's edit is in the tree. **Known remainder, not this batch's to fix (the architect's word): a waiting Compare board still takes a drop** (row 30 of the last table; the next batch's first item).
 
 *Not done in this batch so far: part 1 of the clean run is RED BY NAME and has to run again whole; two of the 38 new pins are red; none of the three reverts has run, so every "red on the old code" is PENDING.*
 
@@ -649,10 +649,10 @@ This answers the objection on the record: shape B should not be built without a 
 
 | Products, under `App/Variorum/DerivedData/vx1397-u1a-variants/` | State |
 |---|---|
-| `clean` | SET ASIDE again with the repaired pins, source `00519f181`, `** TEST BUILD SUCCEEDED **`, 09:56 |
-| `v1` | SET ASIDE with the repaired pins, `** TEST BUILD SUCCEEDED **`, 10:13; its app differs from `clean`'s |
-| `v2` | SET ASIDE with the repaired pins, `** TEST BUILD SUCCEEDED **`, 10:15; its app differs from `clean`'s |
-| `v3` | SET ASIDE with the repaired pins, `** TEST BUILD SUCCEEDED **`, 10:16; its app differs from `clean`'s |
+| `clean` | BUILDING again with the rewritten pages pin |
+| `v1` | to be built again after `clean` |
+| `v2` | after `v1` |
+| `v3` | after `v2` |
 
 **The first window, 2026-12-24, 08:35 to 09:03** (tree `eed743627` in source, the `clean` products, the test app in front). Logs and bundles: `notes/plans/vx-1397-screens/runs/u1a/part-1|2|3` (local).
 
@@ -680,6 +680,12 @@ Parts 2 and 3 stand. Part 1 stays red until it runs again whole, in front, on a 
 - What the freeze is, as far as it was read: `[Invalid Configuration] Geometry action is cycling between duplicate values`, then one SwiftUI update that never ends. macOS's own report of the spent processor time has the main thread in `NotePagesView`'s bottom bar; the orchestrator's samples put it in `NotePagesView.flipBar` → `MastheadRowTwo` → `TrailingFlow`. This batch's one change to that view (the page-turn monitor mounted by the verdict) is cleared.
 - Logs: `notes/plans/vx-1397-screens/runs/u1a/part-1-again` (local), the system's report beside them.
 
+**The pages pin, rewritten** so that no test chooses `pages` beside a second note while VX-1435 stands:
+
+- `pagesTurnOnAnArrowOnlyWhileTheirPaneIsLive` mounts the pages view alone in a window of ordinary width and hands it the verdict through the environment, as the pane host does: waiting, live, waiting, live. Each time it sends a real right arrow and reads the words on the leaves. Live, they turn; waiting, they do not. No product change was needed.
+- `aWaitingPanesPagesListenToNoArrow`, the same thing in a split, stays in the file, disabled in these words: "paged Read freezes beside a second note (VX-1435); this case returns with that fix". It shows among the skipped tests of every run.
+- No other test chooses `pages` in a split, in this batch's six types or in batch 0's seven: Read opens on `edit`, its page form is not remembered between mounts, and only that case presses the switch. `SplitBookTests` puts a BOOK in its paged Book mode beside a note; that is another view, and it ran without a freeze in batch 0's windows.
+
 **The two traces.** Each was taken as the app's fault until the trace said otherwise. Neither is; the repaired pins' run is PENDING.
 
 1. **The page never showed because the pin never pressed the switch.** It pressed with `selectSegment(withTag: 1)`, and SwiftUI gives its segments no tags. Measured with a small off-screen program holding Read's own picker: the tags are `[0, 0]`; `selectSegment(withTag: 1)` answers false, the control's action then sends the segment already selected, and the face stays `edit` with one switch on screen; `selectedSegment = 1` and the same action turn the face to `read` and bring the second switch. So Read was never asked for its page. The pin then read the second switch out of an array of one, which killed the host. Repaired: the press is by the segment's place (as `MCPPaneTabsTests` already does it), and everything read after a wait is `#require`d, so the pin fails and cannot crash. It also asserts more than it did: over three round trips the waiting pane shows the very leaves she left, the same views with the same words, and listens to no arrow.
@@ -693,7 +699,7 @@ The other new pins were read for the same two shapes (a value read after a wait 
 
 | Part | Types named | `@Test` in them | Seconds, from the last whole Mac run | Minutes expected |
 |---|---|---|---|---|
-| 1. Quiet: measured time (20), the new pins (6), the eleven types of `TutorialWalkTests.swift` | 37 | 266 | 218 and 64; the pins never timed, put at 6 minutes from their own waits | 12 |
+| 1. Quiet: measured time (20), the new pins (6), the eleven types of `TutorialWalkTests.swift` | 37 | 267, one of them disabled | 218 and 64; the pins never timed, put at 6 minutes from their own waits | 12 |
 | 2 | 204 | 1298 | about 517 | 10 |
 | 3 | 190 | 1212 | about 516 | 10 |
 
@@ -744,7 +750,7 @@ Swept by the claim and not by the view: every registration, keyboard claim, loca
 | `EditorRouter.active`, `.editing`, the place probe | `EditorPaneClaims` | `WaitingEditorTests.itsPlacesInTheAppGoWithTheVerdictAndComeBackWithIt`, `theOrderTheTwoPanesHearInDoesNotMatter`, `oneBornInAPaneThatWaitsClaimsNothing` |
 | The one live ring (Takes, Lenses, Compare, Read's `edit`, Blocks, Canvas) | `PaneTextAuthority.hold()` / `release(showing:)`: the ring keeps its place, no pane is live, and a write from elsewhere cannot end it meanwhile | `PaneAuthorityHoldTests`, `aBoardsRingIsWhereSheLeftIt` |
 | The keyboard | the pane that starts to wait lets it go (`PaneKeyboard`); the live surface takes it, unless something else in its own pane holds it | `theKeyboardIsTheActivePanesAndTypingLandsThere`, `aPaneThatWaitsKeepsNoKeyboardEvenWhenNobodyTakesIt` |
-| Read's page-turn keys | the monitor is mounted in the live pane only | `aWaitingPanesPagesListenToNoArrow` |
+| Read's page-turn keys | the monitor is mounted in the live pane only | `pagesTurnOnAnArrowOnlyWhileTheirPaneIsLive`; in a split, `aWaitingPanesPagesListenToNoArrow`, disabled until VX-1435 is fixed |
 
 **What the table does not name:**
 
@@ -770,8 +776,8 @@ Each is built once from the committed tree, its products set aside under `App/Va
 
 | Revert | What it puts back | What must go RED |
 |---|---|---|
-| `v1`, mounted means live | The rule the app had: `PaneHost` says `.live` to every pane that holds a surface, an editor ignores the verdict, a window that is not key may keep a waiting surface, and Write's latch is its own again | `StructuralFlightPerNoteTests` (4 of 5: the fifth is about one surface); in `SplitPaneLivenessTests` everything but the views' identity and the board's ring; in `WaitingEditorTests` everything but the caret, selection and history; `SplitWindowsUnchangedTests` with the flag true, and not with it false; `PaneVerdictTests.aWindowThatIsNotKeyMountsNothingWhateverItKeeps` and `whetherPanesWaitIsEachWorkspacesOwn` |
-| `v2`, each guard off by itself, the verdict still delivered | the pane keeps its keyboard as it starts to wait · a hand-over clears every parked request · the two facts are not said again · a drag and a right-click are answered while waiting · Find's gate and `shouldChangeText` do not ask · a waiting caret reports its place · a waiting arrival reads the active note's place · an act in flight does not hold the page open · the open tail is not minted · ⌘S stays wired and the typing history ends with the claims · a held ring can still be ended from outside · the ring comes back as a caret · the page-turn keys follow mounting | `aPaneThatWaitsKeepsNoKeyboardEvenWhenNobodyTakesIt`, `aTrayAskedForFromTheWaitingPanesBarOpensOnItsNote`, `whatTheMenusKnowOfTheNoteComesBackWithItsPane`, `aDropIsRefusedWhereThePointerIs`, `itsRightClickOffersNoActOnTheNote`, `findReplacesNothingInIt`, `noCharacterReachesItByAnyRoad`, `itTakesWhatIsWrittenElsewhereAndSpeaksForNobody`, `aSurfaceBornInAWaitingPaneClaimsNothing`, `anActStillLandingLandsWithTheKeysTypedBehindIt`, `herTypingLandsAsThePaneStartsToWait`, `commandSPassesItByForTheLiveOne`, `theCaretTheSelectionAndTheTypingHistoryAreThereWhenItIsLiveAgain`, two of `PaneAuthorityHoldTests`, `aBoardsRingIsWhereSheLeftIt`, `aWaitingPanesPagesListenToNoArrow` |
+| `v1`, mounted means live | The rule the app had: `PaneHost` says `.live` to every pane that holds a surface, an editor ignores the verdict, a window that is not key may keep a waiting surface, and Write's latch is its own again | `StructuralFlightPerNoteTests` (4 of 5: the fifth is about one surface); in `SplitPaneLivenessTests` everything but the views' identity, the board's ring, and the pages alone (they are handed their verdict and never meet the pane host); in `WaitingEditorTests` everything but the caret, selection and history; `SplitWindowsUnchangedTests` with the flag true, and not with it false; `PaneVerdictTests.aWindowThatIsNotKeyMountsNothingWhateverItKeeps` and `whetherPanesWaitIsEachWorkspacesOwn` |
+| `v2`, each guard off by itself, the verdict still delivered | the pane keeps its keyboard as it starts to wait · a hand-over clears every parked request · the two facts are not said again · a drag and a right-click are answered while waiting · Find's gate and `shouldChangeText` do not ask · a waiting caret reports its place · a waiting arrival reads the active note's place · an act in flight does not hold the page open · the open tail is not minted · ⌘S stays wired and the typing history ends with the claims · a held ring can still be ended from outside · the ring comes back as a caret · the page-turn keys follow mounting | `aPaneThatWaitsKeepsNoKeyboardEvenWhenNobodyTakesIt`, `aTrayAskedForFromTheWaitingPanesBarOpensOnItsNote`, `whatTheMenusKnowOfTheNoteComesBackWithItsPane`, `aDropIsRefusedWhereThePointerIs`, `itsRightClickOffersNoActOnTheNote`, `findReplacesNothingInIt`, `noCharacterReachesItByAnyRoad`, `itTakesWhatIsWrittenElsewhereAndSpeaksForNobody`, `aSurfaceBornInAWaitingPaneClaimsNothing`, `anActStillLandingLandsWithTheKeysTypedBehindIt`, `herTypingLandsAsThePaneStartsToWait`, `commandSPassesItByForTheLiveOne`, `theCaretTheSelectionAndTheTypingHistoryAreThereWhenItIsLiveAgain`, two of `PaneAuthorityHoldTests`, `aBoardsRingIsWhereSheLeftIt`, `pagesTurnOnAnArrowOnlyWhileTheirPaneIsLive` |
 | `v3`, the input unread | today's app: every pane beside the live one draws the read tier | `aPaneKeepsTheVeryViewsItHad`; `PaneVerdictTests.exactlyOnePaneIsLiveAndTheOthersWait`, `whetherPanesWaitIsEachWorkspacesOwn` |
 
 A pin that stays green under its revert is hollow for that row, and is recorded as such.

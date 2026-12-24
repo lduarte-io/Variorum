@@ -222,9 +222,62 @@ struct SplitPaneLivenessTests {
     }
 
     /// Paged Read turns its leaves on the window's arrow keys, so only the live
-    /// pane's may listen. The waiting pane goes on showing the very leaves she
-    /// left.
-    @Test func aWaitingPanesPagesListenToNoArrow() async throws {
+    /// pane's may listen. The pages stand alone here, in a window of ordinary
+    /// width, with the verdict handed to them as the pane host hands it; the
+    /// oracle is the words on the leaves, before and after a real arrow key.
+    @Test func pagesTurnOnAnArrowOnlyWhileTheirPaneIsLive() async throws {
+        try await SplitWorld.withStore(voice: .terminal) { session in
+            let note = try SplitWorld.seed(session, title: "The first note", mark: "A", count: 60, fanned: false)
+            defer { SplitWorld.forget([note], session) }
+            let verdict = HandedVerdict()
+            let size = CGSize(width: 1100, height: 750)
+            let window = UnconstrainedWindow(
+                contentRect: CGRect(origin: .zero, size: size),
+                styleMask: [.titled], backing: .buffered, defer: false)
+            window.isReleasedWhenClosed = false
+            let hosting = NSHostingView(rootView: PagesInAPane(session: session, postID: note.id, verdict: verdict)
+                .environment(ThemeStore(session: session)))
+            hosting.frame = NSRect(origin: .zero, size: size)
+            // Holds the keyboard and is no text, so the arrows are the pages'
+            // to take and an arrow nobody takes ends here.
+            let content = QuietKeys(frame: hosting.frame)
+            content.addSubview(hosting)
+            window.contentView = content
+            window.makeKeyAndOrderFront(nil)
+            window.makeFirstResponder(content)
+            defer {
+                window.orderOut(nil)
+                window.close()
+            }
+            @MainActor func leaves() -> [NSRange] {
+                SplitShell.views(PageFrameNSView.self, in: hosting).map(\.visibleRange).filter { $0.length > 0 }
+            }
+            try #require(await HostedEventWait.until(window, hosting) { leaves().count == 2 }, "two leaves are drawn")
+
+            for (step, mount) in [PaneMount.Kind.waiting, .live, .waiting, .live].enumerated() {
+                verdict.mount = mount
+                for _ in 1...5 { await HostedEventWait.turn(window, hosting) }
+                let shown = leaves()
+                NSApp.sendEvent(try #require(NSEvent.keyEvent(
+                    with: .keyDown, location: .zero, modifierFlags: [],
+                    timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: window.windowNumber,
+                    context: nil, characters: "\u{F703}", charactersIgnoringModifiers: "\u{F703}",
+                    isARepeat: false, keyCode: PageTurnKeys.rightArrowKeyCode)))
+                for _ in 1...10 { await HostedEventWait.turn(window, hosting) }
+                if mount.isLive {
+                    #expect(leaves() != shown, "step \(step): live, the arrow turns the leaves")
+                } else {
+                    #expect(leaves() == shown, "step \(step): waiting, an arrow meant for the other pane turned them")
+                }
+            }
+        }
+    }
+
+    /// The same beside a second note, where she would meet it: the arrows of the
+    /// active pane turn nothing in the waiting one, which goes on showing the
+    /// very leaves she left.
+    @Test(.disabled("paged Read freezes beside a second note (VX-1435); this case returns with that fix"))
+    func aWaitingPanesPagesListenToNoArrow() async throws {
         try await withBothMounted { shell in
             await shell.setMode(.read, in: 1)
             let monitors = { SplitShell.views(PageTurnKeyMonitor.MonitorView.self, in: shell.hosting).count }
@@ -339,6 +392,29 @@ struct SplitPaneLivenessTests {
                 + "live panes \(panesTakingCharacters), mode \(mode?.rawValue ?? "none")"
         }
     }
+}
+
+/// The pane's verdict, handed to a view that stands alone.
+@MainActor
+@Observable
+private final class HandedVerdict {
+    var mount = PaneMount.Kind.live
+}
+
+private struct PagesInAPane: View {
+    let session: AppSession
+    let postID: String
+    let verdict: HandedVerdict
+
+    var body: some View {
+        NotePagesView(session: session, postID: postID)
+            .environment(\.paneMount, verdict.mount)
+    }
+}
+
+private final class QuietKeys: NSView {
+    override var acceptsFirstResponder: Bool { true }
+    override func keyDown(with event: NSEvent) {}
 }
 
 @MainActor
