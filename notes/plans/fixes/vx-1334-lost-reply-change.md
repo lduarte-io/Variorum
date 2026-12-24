@@ -1037,3 +1037,7 @@ The builder's record is accepted. Checked, not trusted: the tree clean and pushe
 - **The builder's lines:** the whole core at width 8, "Test run with 4871 tests in 683 suites passed after 145.035 seconds with 77 known issues." (57 as batch 2 closed, and this batch's 20: VX-1436's 12, VX-1437's 4, P-1334-1's 4); the lost-reply suites "Test run with 46 tests in 7 suites passed after 2.004 seconds with 70 known issues."
 - **ACCEPTED from "found outside":** the second road to VX-1437's end state. It is in D-4's cost sentence now and goes on the ticket.
 - **Still owed by the orchestrator before round 3 closes (PENDING, each waits for the stage coordinator's word after the restart):** m1's pin seen red by its own run; both app test builds on the tip; the held pins for VX-1436 and VX-1437 run by it before those tickets' evidence labels move.
+
+#### The orchestrator's own red-on-old check of round 2's one code change (2026-12-24)
+
+**A THROWAWAY REVERT IS IN FLIGHT from 14:55, uncommitted:** in `Sources/VariorumCore/Sync/SyncEngine.swift`, the last line of `refusalMustWait` (`return isOwnDelete ? parentPutOff : neverAccepted`) reads `return neverAccepted || (isOwnDelete && parentPutOff)`, which is the rule as it stood before batch 3 (a deleted row at version 0 always waits). Nothing else is changed. It is restored with `git restore --staged --worktree Sources/VariorumCore/Sync/SyncEngine.swift` and an empty `git diff -- Sources Tests App`. Result: PENDING.
