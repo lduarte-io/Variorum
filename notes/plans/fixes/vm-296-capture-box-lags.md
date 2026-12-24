@@ -152,7 +152,10 @@ sections: the app counts every function and branch it runs. What that costs on h
 not named as the cause of either lag. It is a condition of every number taken on her phone, and a control taken in
 another app does not share it. Why the builds are made that way is not established here (the implementer read
 `CLANG_COVERAGE_MAPPING = YES` from the Release build settings and suspects the scheme's test plan). Not this run's
-to change: it went to the wave coordinator for the 1.7 release run the hour it was confirmed.
+to change: it went to the wave coordinator for the 1.7 release run the hour it was confirmed. The 1.7 release run
+then read the exported Mac app the same way and found no coverage sections in it or in its embedded helper: the
+Mac's release road is not instrumented, the phone's plain builds are. Whether the phone's 1.7 build ships as built
+is hers, asked in the release run's tab.
 
 **3.9 Her phone's own table, copied 2026-12-24 before 1.7 reached the phone.** She copied the readout (Settings ▸
 Diagnostics ▸ Timing… ▸ Copy) and it is kept word for word with the wave's private records
@@ -171,6 +174,10 @@ this run leans on are quoted here exactly. It holds two builds: "1.0 (1) Release
 | Unlock → Library ready | n 76 (last 64) · median 92 ms · 31–292 ms | n 8 · median 147 ms | n 9 · median 91 ms |
 
 Also on the build she carries: "Notes opened 119", "Editors built 4577", "Restarted before they ended: 4445".
+
+**Every number in this table was taken on a build that carries coverage counters (§3.8).** So is every reading on
+her phone until a build without them is on it. A before and an after are comparable only when both builds are made
+the same way.
 
 **What the orchestrator reads in it (inference, to be settled by Unit S, Unit T and the sitting):**
 1. **The tap's number did not move when the code did.** Three builds, 440, 441 and 456 ms, and the newest carries
