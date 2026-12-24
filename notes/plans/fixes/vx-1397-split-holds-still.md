@@ -248,7 +248,7 @@ Do every headless piece first: the reading, the trace, the suite compiling under
 | Required reading | DONE (2026-12-23) |
 | A. The instrument and the red pins | RUN once (2026-12-24, 00:14 to 00:35). The table is below. Header, first visible line, the scrolled waiting pane, selection, Find and undo are RED on today's code at both sizes; the column RED at the large one |
 | B. The trace | DONE: every amount measured, and what the run contradicted is listed under the table. One reading has no trace yet: opening a side panel moves the page |
-| C. VX-328 and its class | RUN; the floor table IN PROGRESS |
+| C. VX-328 and its class | DONE but for a book's List, Index, Book and Read in Study and Book's exact floor (an instrument error, corrected, waiting for the second window). VX-328 is green today; its class is red |
 | D. The proposal | the measured cells IN PROGRESS |
 | E. The second window | IN PROGRESS: suites edited; no build before 00:55 (a quiet window for another effort) |
 
@@ -358,13 +358,54 @@ The one cause under all of it: `RootView.paneDetail` (`RootView.swift:1478`) for
 - The first draft did not know that opening a side panel moves the page she is reading. That is measured and not traced.
 - Everything else in the table was confirmed as written.
 
-#### C. VX-328 and its class (read; the table PENDING the run)
+#### C. VX-328 and its class
 
-`RootView.paneRow` gives each pane `.frame(width:)` and does not clip it (`RootView.swift:1079–1081`). SwiftUI centres content that is wider than such a frame, so it spills equally over both edges. The seam draws above both panes, and the right pane is drawn after the left one. So a surface too wide for the RIGHT pane covers the left pane's edge, and one too wide for the LEFT pane covers the sidebar and slides under the right pane. Any surface with a minimum width can do it.
+**The mechanism.** `RootView.paneRow` gives each pane `.frame(width:)` and does not clip it (`RootView.swift:1079–1081`). SwiftUI centres content that is wider than such a frame, so it spills equally over both edges; every overflow measured is the same on both sides to within half a point. The right pane is drawn after the left one. So a surface too wide for the RIGHT pane covers the left pane's edge, and one too wide for the LEFT pane covers the sidebar and slides under the right pane. Any surface with a minimum width can do it.
 
-- **The Library.** Seen 2026-10-14; VX-350 (`d6e465a77`, 2026-10-18) gave the Library's list column a frame that yields and a clip, and collapsed its controls at narrow widths. I believe that is what fixed the sighting, as a side effect of a different report. The build R-350 tests it.
-- **Blocks.** The list keeps 320 pt (`BlocksWorkbenchView.swift:440`) and the context panel at least 260 (`BlocksWorkbenchLayout.minimumPanelWidth`), with a 1-pt seam: 581 at the least. The panel is then sized from the width the row TOOK, not the width it was given, so an overflowing row feeds itself more room, up to 320 + 1 + 320 = 641. That fits the look's reading (about 60 pt past each side of a 520-pt pane).
-- **The rest:** the floor table, PENDING.
+**`nothingAPaneHoldsDrawsOutsideItsPane` is RED in all four settings** (30, 30, 15 and 12 faults). The two oracles agree: at the even split the pixels of the waiting pane change beside exactly the two surfaces whose frames overflow, and reach 60.0 pt (Blocks) and 22.0 pt (the side panel) from the divider where the frames say 61.0 and 23.0. With the surfaces in the LEFT pane the other pane's picture never changes (22 of 22), because the right pane is drawn over the spill; the spill there lands on the sidebar.
+
+**The floor table.** A floor is the narrowest pane the surface fits, checked by giving it a pane of that width. "+61" means it spills 61 pt past EACH edge. The row's pane widths: laptop even 519, large even 1164; at the divider's floor, laptop 155.7 and large 349.2. "Fits all" means no overflow even at 155.7. The note measured carries three tags, a comment, a book, a version and extra takes.
+
+| Surface | Floor, Terminal | Floor, Study | Laptop, even | Large, even | Laptop, divider at its floor (T / S) | Large, divider at its floor (T) |
+|---|---|---|---|---|---|---|
+| Write | 284.5 | 250.0 | fits | fits | +64 / +47 | fits |
+| Write with a side panel open | 565.5 | 531.0 | **+23 T, +6 S** | fits | +205 / +187 | +108 |
+| Takes | 353.0 | 302.0 | fits | fits | +98 / +72 | +1.5 |
+| Read (its editable face) | 309.5 | 309.5 | fits | fits | +77 / +77 | fits |
+| Lenses | 214.5 | 214.5 | fits | fits | +29 / +29 | fits |
+| Compare (two notes) | 229.5 | 223.5 | fits | fits | +37 / +33 | fits |
+| Blocks | 641.5 | 641.5 | **+61 T and S** | fits | +243 / +243 | +146 |
+| Canvas (Debug only) | 259.5 | 213.0 | fits | fits | +52 / +28 | fits |
+| Library: List, Cards, Timeline, with the info panel, searching | fits all | fits all | fits | fits | fits | fits |
+| Bookcase | 438.5 | 385.5 | fits | fits | +141 / +115 | +44 |
+| Pool | fits all | fits all | fits | fits | fits | fits |
+| Snippets | 334.5 | 287.0 | fits | fits | +89 / +65 | fits |
+| A snippet group | 277.0 | 243.0 | fits | fits | +60 / +43 | fits |
+| Archived | fits all | fits all | fits | fits | fits | fits |
+| Trash | fits all | fits all | fits | fits | fits | fits |
+| A tag's notes | fits all | fits all | fits | fits | fits | fits |
+| A saved version, full size | 409.5 | 348.5 | fits | fits | +127 / +96 | +30 |
+| A book, Outline | 406.0 | 362.5 | fits | fits | +125 / +103 | +28 |
+| A book, List * | 286.5 | PENDING | fits | not run | +66 / PENDING | not run |
+| A book, Index * | 346.5 | PENDING | fits | not run | +96 / PENDING | not run |
+| A book, Book * | above 678, under 874: PENDING | PENDING | **+67.5 T** | not run | +247 / PENDING | not run |
+| A book, Read * | 342.5 | PENDING | fits | not run | +94 / PENDING | not run |
+
+\* Measured in a pane of the shell's shape and not in the shell (514.0 even, 154.2 at the floor). **The instrument was wrong for Study there:** it never started the voice, so its "study" rows were drawn in Terminal and are thrown away (its Outline read 405.5 in both, where the shell's Study Outline read 362.0). Its floor for Book was also not found: it asked once, at 649.5, and the surface then took 678.0. Both are corrected in `SplitBookTests`, not yet run. "Not run" at the large size is arithmetic for the even split (1164 is above every floor) and unmeasured at the divider's floor.
+
+**So at the split's default, even, three things a pane can hold draw outside it in a laptop window: Blocks, Write (or any mode) with a side panel open, and a book's Book mode.** In a large window nothing does at the even split. Past that it is the divider: it lets a pane go to 15% of the row, about 155 pt, and thirteen of the surfaces above need more than that.
+
+**Where the widest floors come from:**
+
+- **Blocks**, 641: the list keeps 320 (`BlocksWorkbenchView.swift:440`), the seam is 1, and the context panel is up to 320. The panel alone could shrink to 260, which would make the floor 581, but it is sized from the width the row TOOK and not from the width it was given (`totalWidth`, `BlocksWorkbenchView.swift:261–270`), so an overflowing row feeds itself the room back. Measured at 641 in every pane under that.
+- **A side panel**, 565.5 and 531.0: the panel's own minimum of 280 (`SideColumn`), the 1-pt seam, and Write's floor beside it (284, 249.5): the sum is exact in both voices. `SideColumnLayout.contentMinimum` asks for 320 beside the panel and cannot have it.
+- **The others** were not traced to the line. They differ by voice, so they are rows of words that will not shrink further.
+
+**VX-328 itself: green today, in all four settings, in all five of the Library's states** (`SplitLibraryOverdrawTests`, `✔ … with 4 test cases passed`). VX-350 (`d6e465a77`, 2026-10-18) came four days after the sighting and gave the Library's list column a frame that yields and a clip, and folded its controls at narrow widths.
+
+**The build R-350 (the clip taken out) turns the same pin RED in all four settings**: the Library's floor becomes 310.5 (List, Cards, the info panel; Terminal), 460.5 (Timeline) and 590.5 (searching). One caution, kept as reported: at the even split only the SEARCHING Library in Terminal overflows (35.5 pt); the rest is at the narrowest divider. So the clip matters, and alone it does not fully explain October's half-width sighting: VX-350 also made the Library's controls fold, and this build kept that. The pin stays as the characterization that would catch its return.
+
+**The sighting's own picture is still there to be had, from another surface.** With Blocks in the right pane of a laptop split the left pane's name line reads "click t" and stops, which is October's "clicl" (`pictures/pane-right_pane-laptop_window-terminal-Blocks…`).
 
 #### D. THE PROPOSAL (the gate)
 
