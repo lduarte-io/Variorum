@@ -1,6 +1,6 @@
 # VX-1259 — 1.7 release readiness: the notes, the gate block, her look, the release
 
-**STATUS: THE NOTES CHANGE CLOSED 2026-12-24 (PR #88, merge `c16adaaa2`). HER LOOK IS DONE (2026-12-24). VARIORUM 1.7 IS PUBLISHED (2026-12-24 05:19); THE INSTALLS ON HER DEVICES ARE OPEN**, in the same session, at her word. `/run-phase vx-1259`, the Pro. What her look found is in HER LOOK; what the release ran is added to THE RELEASE when it happens.
+**STATUS: VARIORUM 1.7 IS RELEASED (2026-12-24): the server at marker 16 since 05:04, published 05:19, installed on the Pro 05:22. OPEN, and hers: her first open on the Pro, her Air, an edit each way, her phone.** The notes change closed with PR #88 (merge `c16adaaa2`); her look is done (HER LOOK); what the release ran, step by step with each run's own line, is THE RELEASE. `/run-phase vx-1259`, the Pro.
 
 ## FOR A LATER READER
 
@@ -26,12 +26,17 @@
 - R-1259-14 — the Delete Wing confirm's sentence is kept as built.
 - R-1259-15 — her go for the release.
 - R-1259-16 — her yes to the four steps that cannot be undone; the session runs the server commands.
+- R-1259-17 — her phone gets 1.7 as built, with the code-coverage instrumentation every phone build so far has carried.
+- R-1259-18 — the Tag Note shortcut leaving the keyboard in the note (VX-1411) does not hold 1.7.
+- R-1259-19 — one more run of the old-client check's first half on a lower bar, no fourth run, and on a further stop the release moves forward.
 
 **The evidence lines that matter.** The ladder closed at round 3 with no blocker or major. The wave's product read of the final wording found no false statement about a fix and cleared the merge; its six points are in THE PRODUCT READ. The hosted leg over `WhatsNewTests` and `VersionSchemeTests` on the final tip is quoted under EVIDENCE. Headless: the release-notes guard reads clean, the version guard passes at 1.7, and the gate block is the same text in all three skills.
 
-**Tickets.** VX-1259 closes at the merge. Born: VX-1398 (the find bar's dead-key accent, left without a ticket when VX-1293 closed on R-1259-5), VX-1399 (AppSpec's line about where All wings sits in the wing menu; round 3, finding 4), VX-1400 (the upgrade-and-send test, to land after the release), VX-1404 (dragging a note under another in a book's Outline does not work; from her look), VX-1405 (the Release build compiles again) and VX-1406 (no gate builds the Release configuration).
+**The release, as it went (THE RELEASE has every line).** Her go came after her look. The first build stopped: main did not compile in the Release configuration (VX-1405, four added lines, merged as PR #89; its own record). The second build, from main `a5b970bd1`, is 1.7 (17175), signed and accepted by Apple twice. Before the server moved: the first-run drill's hosted tests, and the old-client check's first half, which passed whole on its third run after two runs had closed down on faults of the test driver and none of the app (`notes/plans/vx-1259/old-client-check.md`). Then, each told to the stage holder and the wave coordinator first: the server update (marker 16 at 05:04:01, verified, the grants unchanged); the first-run walk and the old-client check's second half, both passed ("PASS sent: every pending row was accepted by the server and no word moved"); the publish (the installer and the feed live and verified at 05:19; every 1.6 was paused for fifteen minutes); the install on the Pro behind a safety copy of her library, nothing launched.
 
-**Open.** The release itself, which she cleared on 2026-12-24 (R-1259-15, R-1259-16) and which then stopped at its first build: main did not compile in the Release configuration (VX-1405, its own record `notes/plans/fixes/vx-1405-release-build-compiles.md`). The old-client upgrade check she added (R-1259-7), not yet run. The server's access token was dead and she replaced it (THE RELEASE). Done and no longer open: her read of the release notes (R-1259-8), her look (HER LOOK below), her wording review of the Delete Wing sentence (R-1259-14). LIVE STATUS below is the truth about each.
+**Tickets.** VX-1259 closed at the first merge. Born: VX-1398 (the find bar's dead-key accent, left without a ticket when VX-1293 closed on R-1259-5), VX-1399 (AppSpec's line about where All wings sits in the wing menu), VX-1400 (the upgrade-and-send test, to land as a standing test), VX-1404 (dragging a note under another in a book's Outline does not work; from her look), VX-1405 (the Release build compiles again; closed), VX-1406 (no gate builds the Release configuration), VX-1408 (the Book Panel marker's two Debug guards), VX-1411 (Tag Note's shortcut leaves the keyboard in the note) and VX-1415 (the walks leave a backups folder per test library).
+
+**Open.** Hers, with 1.7 installed and not yet opened on the Pro: her first open there, which migrates her library (the safety copy `A1-20261224T122124Z-pre-1.7-install` is the only road back to 1.6); her Air; one edit each way; her phone, as built (R-1259-17), at her go. After those: SyncSpec §12's entry gains the Air's and the phone's installs and her first rounds; Codex with her own setup and the two phone checks on VX-1286; VX-687's one press. Nothing else of this run is open.
 
 ## LIVE STATUS
 
@@ -50,7 +55,7 @@
 | Her answer on the offered line for people with more than one device (round 2, finding 6) | DONE — not added (R-1259-13) |
 | Her wording review of the Delete Wing confirm's sentence (VX-1331, R-1321-8) | DONE — kept as built (R-1259-14) |
 | Her look (VX-1286) | DONE — 2026-12-24, 00:45 to 01:08, all twelve items answered (HER LOOK) |
-| The old-client upgrade check (R-1259-7) | THE PROCEDURE IS WRITTEN AND THE 1.6 BUILD MADE (`notes/plans/vx-1259/old-client-check.md`); its ladder CLOSED AT ROUND 4: round 1 found 5 majors, round 2 found 2, round 3 found 1 and round 4 none, every finding fixed and pinned offline (167 pins), the last round's fixes read line by line by the orchestrator; NOTHING RUN. Window A waits for VX-1405's merge and a Debug build of main's new tip. Hers, all answered: test builds only (R-1259-9), the reset (R-1259-10), go as designed (R-1259-11) |
+| The old-client upgrade check (R-1259-7) | DONE — both windows PASSED (`notes/plans/vx-1259/old-client-check.md`): Window A whole on its third run (two earlier runs closed down on faults of the test driver, each fixed, pinned offline and read by the orchestrator); Window B whole after the server moved: "PASS sent", "PASS edits", "PASS second". The test account reset, the test libraries removed |
 | The release | **VARIORUM 1.7 (17175) IS PUBLISHED since 2026-12-24 05:19 AND INSTALLED ON THE PRO since 05:22** (THE RELEASE): the server at marker 16 since 05:04:01; the installer and the feed live and verified; her library's safety copy `A1-20261224T122124Z-pre-1.7-install` taken first; nothing launched. HERS, when she is back: opening it on the Pro (the first open migrates her library), her Air, an edit each way, her phone (as built, R-1259-17; her go at that step). THIS SESSION'S, meanwhile: the closing records (SyncSpec §12's entry, the checklist's status), the check's last reset and its cleanup, the third notes-only merge |
 
 ## THE SIX FINDINGS
