@@ -18,8 +18,9 @@
 //  (`SwiftUIDropDrive`, which says what that does not show) and read as drawn
 //  (`DropPicture`): a light counts at 3 to 1 over what it replaces.
 //
-//  RED ON OLD: every test here but `aNoteOverARowThatWouldOnlyRefuseIsDark` and
-//  `whatTheRuleReadsOfAHeldNote`, the guards.
+//  RED ON OLD: every test here but the three guards,
+//  `aNoteOverARowThatWouldOnlyRefuseIsDark`, `whatTheRuleReadsOfAHeldNote` and
+//  `theOutlineStandsAsAFileCrossesFromARowToTheBareBoard`.
 //
 
 import AppKit
@@ -432,6 +433,42 @@ struct BookcaseDropLightTests {
             #expect(members == 0, "in the Pool, never in the book under the pointer")
             _ = await SwiftUIDropDrive.wait(upTo: 2) { board.session.status.spoken != nil }
             #expect(board.session.status.quietLine?.kind == .receipt, "\(String(describing: board.session.status.spoken))")
+        }
+    }
+
+    /// The guard: a file carried off a row onto the bare board keeps the
+    /// board's outline, whichever of the two targets hears of it first.
+    @Test(arguments: ["the board is entered first", "the row is left first"])
+    func theOutlineStandsAsAFileCrossesFromARowToTheBareBoard(_ order: String) async throws {
+        var book: Reading!
+        try await withBoard { ops in
+            book = try ops.createReading(name: "essays", kind: .book)
+        } _: { board in
+            let pasteboard = SwiftUIDropDrive.board("bookcase-crossing") {
+                $0.writeObjects([URL(fileURLWithPath: "/tmp/harbour.md") as NSURL])
+            }
+            defer { pasteboard.releaseGlobally() }
+            let row = try board.row(book)
+            let onRow = try board.front(at: CGPoint(x: row.midX, y: row.midY))
+            let bare = CGPoint(x: row.midX, y: row.maxY + 80)
+            let onBoard = try board.front(at: bare)
+            #expect(onRow !== onBoard, "the row's target and the board's are two")
+            let edge = try board.boardEdge()
+            let before = try DropPicture(board.hosting)
+
+            let leaving = board.info(pasteboard, over: onRow)
+            _ = await SwiftUIDropDrive.hold(leaving, over: onRow)
+            let entering = DrivenDraggingInfo(pasteboard, in: board.window, at: board.windowPoint(bare))
+            if order == "the row is left first" { onRow.draggingExited(leaving) }
+            entering._lastDragDestinationOperation = onBoard.draggingEntered(entering).rawValue
+            if order != "the row is left first" { onRow.draggingExited(leaving) }
+            await SwiftUIDropDrive.turn()
+            entering._lastDragDestinationOperation = onBoard.draggingUpdated(entering).rawValue
+            await SwiftUIDropDrive.turn()
+            #expect(try !DropPicture(board.hosting).changes(since: before, in: edge, contrast: 1.5).isEmpty,
+                    "\(order): the outline stands over the bare board")
+            await SwiftUIDropDrive.leave(entering, onBoard)
+            #expect(try DropPicture(board.hosting).changes(since: before, in: edge, contrast: Self.atAll).isEmpty, "dark again")
         }
     }
 }

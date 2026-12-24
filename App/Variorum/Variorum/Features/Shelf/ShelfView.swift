@@ -201,11 +201,11 @@ struct ShelfView: View {
             // outline draws only while a file drag is over it — light only
             // where a drop acts (§12's false-offer rule). What stands on the
             // board — a row, a header — is asked before the board is, and hands
-            // it the file (`OnBoardDrop`). The board stays put:
-            // the new book appears on it — the drop is a CONTEXT MINT (ladder
-            // F2; §12), landing on the shelf the board is solo'd on, unshelved
-            // from All — and the receipt names what landed.
-            .onDrop(of: BookcaseImportDrop.types, delegate: importDrop)
+            // it the file (`OnBoardDrop`, the board's own target too). The
+            // board stays put: the new book appears on it — the drop is a
+            // CONTEXT MINT (ladder F2; §12), landing on the shelf the board is
+            // solo'd on, unshelved from All — and the receipt names what landed.
+            .onBoardDrop(OnBoardDrop(takes: [], board: importDrop))
             .overlay {
                 if importDropTargeted { ImportDropOutline(tokens: tokens) }
             }
