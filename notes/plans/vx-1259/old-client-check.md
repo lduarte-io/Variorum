@@ -10,7 +10,7 @@ PENDING — written when the traces are done. Until then, LIVE STATUS below is t
 |---|---|
 | The branch brought level with main | DONE (`a47e6e212`) |
 | The 1.6 checkout (`1e2e7a2c4`, detached, `~/dev/variorum-vx-1259-old16`) | DONE |
-| The 1.6 Debug build | RUNNING — its own last line is PENDING |
+| The 1.6 Debug build | DONE — "** BUILD SUCCEEDED **"; 1.6 (14057), bundle `io.lduarte.Variorum.debug`, at `~/Library/Developer/Xcode/DerivedData/variorum-16-oldclient/Build/Products/Debug/Variorum.app`. The published 1.6 is build 14054 (`91812f834`); the three commits between it and `1e2e7a2c4` change files under `notes/` only |
 | Trace 1, holding sync off | PENDING |
 | Trace 2, reading "unsent" from outside | PENDING |
 | Trace 3, the pause before the server moves | PENDING |
