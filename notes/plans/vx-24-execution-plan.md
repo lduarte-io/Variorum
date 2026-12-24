@@ -653,15 +653,15 @@ The implementer built the two named edits, then found what the brief's stop rule
 | Piece | Status |
 |---|---|
 | the published value, its codec and its check | DONE — `Domain/PublishedFile.swift`, what the two kinds share in `Domain/VariorumFile.swift`; `PublishedFileCodecTests.swift` green |
-| the author's choices and the defaults | DONE — `Domain/Publishing.swift`; `PublishingTests.swift` green but for one fault in a test (the walk of example 2 built the poem twice in one library), fixed and to be run again |
+| the author's choices and the defaults | DONE — `Domain/Publishing.swift`; `PublishingTests.swift` green |
 | the rules where a choice leaves a gap, with their notices | DONE — the same two files, and `PublishingSoakTests.swift` (300 random notes and ticks; `PUBLISHING_SOAK_SEEDS=N` for more), green |
 | the list of what is in and what is left out | DONE — the same files (`inventory(of:from:)`), green |
 | the published file's import, through the working copy's import and its one undo | DONE — `Operations/Operations+PublishedImport.swift` over `VariorumFile.Published.workingCopy(made:)`; `PublishedImportTests.swift` green |
 | the lines agreed with the reader's lead, and its two files and its refused files run through the Mac's check | DONE — the lines a to g and the belt in `PublishedFileCodecTests.swift`; the two pinned files in `PublishedImportTests.swift`; every file of the folder, below |
-| the tests and the byte searches | DONE, but for the teeth check (next line). First run, 10:16: "Test run with 80 tests in 6 suites failed after 4.623 seconds with 1 issue.", the one fault above |
+| the tests and the byte searches | DONE. First run, 10:16: "Test run with 80 tests in 6 suites failed after 4.623 seconds with 1 issue.", a fault in the test of example 2's walk (it built the poem twice in one library), fixed. A run on the committed code: PENDING |
 | the refusals with marks, the library searched | DONE — `Domain/VariorumFileRefusal.swift`; `aRefusedFileLeavesNoneOfItselfInTheLibrary` searches every column of every table and view |
 | the exchange files: four examples, each with its ticks, its check and its SHA-256; the pair for an edit after publishing | DONE — `PublishedExchangeFilesTests.swift`, written to `App/Variorum/DerivedData/vx-24-examples/` in this worktree (ignored by git); to be written again from the committed code at the end |
-| the teeth check | **IN PROGRESS, A DELIBERATE BREAK IS IN THE TREE while this line says so.** 23 breaks behind one environment switch in `Domain/Publishing.swift`, `PublishedFile.swift` and `VariorumFileRefusal.swift`, so that one build serves all. Never committed. To restore: `git restore --staged --worktree Sources/VariorumCore/Domain`, then `git diff` must be empty |
+| the teeth check | DONE and restored (`git diff` on the sources empty). 23 deliberate breaks, one build, a run for each; every one fails a test that guards it ("The deliberate breaks", below). Two pins were added for it: a block's default is the take it reads, and a Lens falls to the note's own take and not to the first |
 | the whole core package | OWED, a place of its own: `SWT_EXPERIMENTAL_MAXIMUM_PARALLELIZATION_WIDTH=24 nice -n 10 swift test -j 4` |
 
 **The design, settled before the first line of code** (a fresh session builds from this)
@@ -694,6 +694,25 @@ The implementer built the two named edits, then found what the brief's stop rule
 | `refused-number` | `be54080b11bbe211e6ab94744215bcd638c4c1d8dfba35064c8ad229afd9b9ff` | refuses | refuses: `unsupportedVersion(2)` |
 | `refused-working` | `d03af87a29daca67d55a2cb9b156a9d35a92e09abd12030b342c0150599ba813` | refuses | refuses: `unsupportedKind("working")` |
 | `unknown-fields` | `4978c9acc85286750ae3b9bfceaa1cd8dbef82ac9c59a1b35e16da5b8b03263c` | opens | opens, and imports |
+
+**The deliberate breaks.** The six suites with none of them in: "Test run with 81 tests in 6 suites passed after 2.883 seconds." With each, by what failed:
+
+| The break | What failed |
+|---|---|
+| a blank take ticked to start | `everythingWithWordsIsTickedAndTheNoteItselfOpens`, `aBlankTakeGoesOutWhenItIsTicked`, `whatIsLeftOutIsCounted`, the soak |
+| an archived take offered | `anArchivedTakeCannotBeTicked`, `theNotesOwnTakeIsTheOneTheAppShows`, the examples, the list, the soak |
+| a take no reading picks left out | `theSecondExampleIsWalkedAsAReaderWould` (the third ending cannot be chosen), `anExampleReadsAsItsAuthorTickedAndHoldsNothingElse`, `theListAgreesWithTheBytesItemByItem`, eight more |
+| a passage opens on its first ticked take though the note's own is ticked; a Lens falls to the first take | `aLensFallsToTheNotesOwnTakeAndNotToTheFirst`, `aLaterEditCannotMoveAPublication`, the soak |
+| the notices dropped | the four gap tests, the soak |
+| a pick written for a one-take passage | `idsAreCountedOverWhatIsPublished` |
+| the callout dropped | `anExampleReadsAsItsAuthorTickedAndHoldsNothingElse`, `itLandsAsAnOrdinaryNoteWithNothingAddedToIt`, the soak |
+| the working copy's ids in the file | sixteen tests, the check itself among them |
+| a take's label in its text | the examples, the exchange files, `theListAgreesWithTheBytesItemByItem` |
+| a count wrong in the list | `whatIsLeftOutIsCounted` |
+| a list made for a note the piece did not come from | `aListIsMadeOnlyOfTheNoteThePieceCameFrom` |
+| the check without: the belt · a pick's own passage · a pick for every choice · the opening · a reading's name · a doubled id · `null` | `aFieldOnlyAWorkingCopyHasIsRefusedWhereverItStands` · `aPickNamesATakeOfItsOwnPassage` · `aPassageWithOneTakeNeedsNoPickAndOneWithSeveralNeedsOne` · `aReadingHasANameAndTheFileOpensOnOne` · the same · the run stops in the check's own table of ids · `aKnownFieldOfTheWrongTypeIsNamedByItsPlace`, `aPassageMayCarryACallout`; each but the last two also `aValueTheCheckRefusesIsNeverWritten` |
+| an imported note reads its first takes; a block's default is its first take; a Lens holds every pick | `theReadersTwoFilesLandReadingAsTheyDo` each time |
+| a refusal that quotes the file | `aRefusedFileLeavesNoneOfItselfInTheLibrary`, `everyRefusalIsASentenceThatQuotesNothingOutOfTheFile` |
 
 **PROVISIONAL calls** (each with its alternative)
 

@@ -38,6 +38,10 @@ struct PublishedImportTests {
         // Its blocks and their takes, in order, and nothing else in the note.
         let fans = try db.read { db in try copy.blockIDs.map { try Queries.blockFan(db, blockID: $0) } }
         #expect(fans.map { $0.map(\.workingText) } == page.passages.map { $0.takes.map(\.text) }, sourceLocation: location)
+        // What the note reads is each block's default too, as for any import.
+        let shown = try db.read { try Queries.renderPost($0, containerID: copy.post.id).map(\.variantID) }
+        let defaults = try db.read { db in try copy.blockIDs.map { try Block.fetchOne(db, key: $0)?.defaultVariantId } }
+        #expect(defaults == shown, sourceLocation: location)
     }
 
     // MARK: - The examples
@@ -71,9 +75,6 @@ struct PublishedImportTests {
                 #expect(take["label"] == DatabaseValue.null && take["locked"] == 0.databaseValue)
                 #expect(take["status"] == "active".databaseValue && take["parent_variant_id"] == DatabaseValue.null)
             }
-            // What the note reads is each block's default too, as for any import.
-            let shown = try db.read { try Queries.renderPost($0, containerID: post.id) }
-            #expect(blocks.map(\.defaultVariantId) == shown.map(\.variantID))
             // The Lenses are as new as the import.
             let lenses = try db.read { try Queries.lenses($0, post: post.id) }
             #expect(lenses.allSatisfy { abs($0.createdAt.timeIntervalSince(post.createdAt)) < 60 })

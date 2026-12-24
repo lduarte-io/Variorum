@@ -146,6 +146,19 @@ struct PublishingTests {
         #expect(publication.notices.first == .readsAnotherTake(reading: .lens("l0"), block: "b0", picked: "b0t1", reads: "b0t0"))
     }
 
+    @Test func aLensFallsToTheNotesOwnTakeAndNotToTheFirst() throws {
+        var note = note([["One.", "Two.", "Three."]], lenses: [("Night", [0: 0]), ("Old", [0: 2])])
+        note.blocks[0].chosenTake = "b0t1"
+        var choices = Publishing.defaults(for: note)
+        choices.takes.remove("b0t2")
+        let publication = try Publishing.publish(note, choices)
+        #expect(try reads(publication.file).map(\.texts) == [["Two."], ["One."], ["Two."]])
+        #expect(publication.notices == [
+            .readsAnotherTake(reading: .lens("l1"), block: "b0", picked: "b0t2", reads: "b0t1"),
+            .readsTheSame(reading: .lens("l1"), as: .note),
+        ])
+    }
+
     @Test func aLensThatFollowsTheNoteIsSaidToMoveWithIt() throws {
         // The note's own reading is not published, so the Lens is the only one
         // that reads here, and only its notice can say so.
