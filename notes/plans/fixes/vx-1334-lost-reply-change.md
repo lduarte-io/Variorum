@@ -509,7 +509,9 @@ The record is accepted. Checked, not trusted: the eight commits `aee855c32`…`e
 
 **BATCH 1 IS OPEN (2026-12-24).** Not done yet: everything marked NOT STARTED or PENDING below. A fresh session finishes the batch from this record and the brief above alone. No revert is in flight.
 
-**From 06:02 a run starts only while under three builds run on the machine, and nothing of this batch runs from 07:35 until the orchestrator says builds are free (both the stage holder's rules).** Builds were paused from about 04:20 to 05:05, at the orchestrator's word, for another effort's timed tests; the batch resumed at 05:05 in the same session. The build of pieces 4 to 8 was stopped partway: a pause, not a failure. `swift build --product VariorumCoreTests` builds the core tests without the MCP tests.
+**HELD from 07:33 (2026-12-24) until the orchestrator says "BUILDS FREE" (the stage holder's second pause). Nothing of this batch is building or running, and no revert is applied.** From 06:02 a run starts only while fewer than three builds run on the machine. The earlier pause was from about 04:20 to 05:05. The core tests stand built from the committed sources (07:22, `swift build --product VariorumCoreTests`), so the first three steps below need no build, only `swift test --skip-build`.
+
+**What is left, in order:** (1) every suite that drives the engine, which is also D-7's check that no refused row moved from `deferred` to `rejected`; (2) the randomized test's default run with seed 131; (3) the randomized test on 1 to 1000 (about six seconds a seed at low priority under load, so about 100 minutes; it may run in ranges); (4) a full build with the MCP tests, the whole core run, then `PurgeSweepTeardownTests` alone; (5) the record closed.
 
 ##### LIVE STATUS
 
@@ -519,7 +521,7 @@ The record is accepted. Checked, not trusted: the eight commits `aee855c32`…`e
 | 1 | The schema commit: `sync_sent`, `v1_41_sync_sent`, the local-only registration, the recreation map | DONE (this commit): `SyncSentSchema`, `v1_41_sync_sent`, `SyncSchema.localOnlyTables`, `LocalMachineryRecreation.ddl`; `SyncSentSchemaTests` 3 of 3; the walk, the recreation, the export, import and classifier suites green unmodified (102 tests in 13 suites) |
 | 2 | The digest (D-2) and its unit tests | DONE (this commit): `Sync/SyncRowDigest.swift` (`SyncRow.contentDigest`, `differingColumns`); `SyncRowDigestTests` 12 of 12, a row of every synced table through the wire with a whole REAL, a fraction and the negative zero |
 | 3 | Written before the call (D-3) and its pins | DONE (this commit): `Sync/SentRows.swift`; the write before the call in `push`; the clears at every site D-4 names; `SentRowsTests` 8 of 8 (a thrown upload, the set, a chunk whose record cannot be written, a reopened store, the purged family's second chunk, a ledger purge, the reload, a refusal with no row) |
-| 4 | The one function, its two call sites, the clears, the harness invariant, the counters (D-4, D-6, D-7) | DONE: `meetServerRow` with its two call sites, the counters, the harness invariant; P-1334-B1-1 seen red, then green. The wait-for-a-download conditions were then named as one function (`refusalMustWait`, conditions unchanged): PENDING its run |
+| 4 | The one function, its two call sites, the clears, the harness invariant, the counters (D-4, D-6, D-7) | DONE: `meetServerRow` with its two call sites, the counters, the harness invariant; P-1334-B1-1 seen red, then green; the wait-for-a-download conditions named as one function (`refusalMustWait`, conditions unchanged), green in the reverts' control run. PENDING: D-7's check, a run of the suites that read `deferred` |
 | 5 | The echo check (D-10): the hook, the harness, the Debug app's wiring | DONE in the core: `EchoCheckTests` 5 of 5, and no echo differed on any suite run so far. PENDING: the whole run; the app's block is UNVERIFIED since it was moved (owed) |
 | 6 | The pins flip (all but the put-back pin) | DONE: green; the put-back pin still holds its 48 |
 | 7 | New pins a to h | DONE: green, both roads and every cell; 7c with the reply heard is red and held for VX-1407 (2 known issues) |
@@ -527,8 +529,8 @@ The record is accepted. Checked, not trusted: the eight commits `aee855c32`…`e
 | 9 | The seven reverts | DONE: the control green, all eight red where they should be, the three files restored and the diff empty |
 | 10 | Existing suites green unmodified; every outside file that had to change, listed first | NOT STARTED |
 | 11 | The whole core run, then `PurgeSweepTeardownTests` alone | NOT STARTED |
-| 12 | The final comment pass | NOT STARTED |
-| 13 | What is OWED to the orchestrator, listed | NOT STARTED |
+| 12 | The final comment pass | DONE over every file touched: the engine header, `push`'s doc, the refused upload's "a lost-ack echo's current is live" (gone with the sentence), the echo guard, both reports' counters, `Merge.swift`'s header. `merge`'s own table stands: it is still true of `merge`, which is now entered only when the row is news. To be looked over once more at the end |
+| 13 | What is OWED to the orchestrator, listed | DONE: listed below |
 
 ##### Tests outside this batch's own files that have to change (each listed before the change)
 
@@ -585,7 +587,7 @@ The control, no revert picked: "Test run with 35 tests in 5 suites passed after 
 
 | # | The revert | What had to go red | The run (issues, the 50 known ones included) |
 |---|---|---|---|
-| i | case 1 switched off | every lost-reply pin | RED, 198 issues: 148 new, in 11 tests — both new-row pins, every pin of rows long held, the half-landed one, 7e's cells without another device, 7g, 7h |
+| i | case 1 switched off | every lost-reply pin | RED, 198 issues: 148 new, in 11 tests — both new-row pins, every pin of rows long held, the half-landed one, 7e's cells without another device, 7g, 7h. The two cells of a tag put on and then taken off are red only in the count of own uploads known: her taking it off already stood, because a local delete mark rides over the server's row today (E5) |
 | ii | the digest compares raw values (a whole REAL stays a REAL) | the note pins; the pins on a take stay green | RED, 203 issues: every note pin's expectations. The take's text and lock pins and the tag-colour pin are green in every expectation of their own; in them only the harness's echo check fires, on the note's row beside them. That check reported 71 times and named one thing: `container`, `churn_accumulator` |
 | iii | one value per row in place of the set | the two-lost-replies pin | RED, 114 issues: that pin and the set's own test, AND every upload-first road: an upload writes down what it sends before its refusal comes back, so one value per row has already forgotten the sending the refusal answers with. The set is needed on every refused upload, not only after two lost replies |
 | iv | the ticket's version rule (0 against 1) in place of the digest | the emptied-server standing pin | RED, 189 issues: that standing pin (3), and every pin of a row synced long ago |
