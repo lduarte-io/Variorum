@@ -892,7 +892,7 @@ A pin that stays green under its revert is hollow for that row, and is recorded 
 | Required reading | DONE (2026-12-24, 15:20) |
 | The mechanism | A CANDIDATE, below: read, and calculated on paper; it agrees with every try on record, and with one kept screenshot to the half point. Not yet measured in the running view: PENDING a build |
 | The instrument | WRITTEN, NOT COMPILED: the off-screen probe (`notes/plans/vx-1397/probes/v1435-side-column-probe.swift.txt`), `SideColumnRestsTests` (the column alone, beside a page of the test's own that ends the loop), `PagedReadBesideANoteTests` (the three presses in the real shell, a second thread ending the loop). `SplitPaneLivenessTests`' helpers lost the word `private` so the second can use them; no pin in it is changed |
-| The gate | not reached |
+| The gate | DRAFTED below; not brought: the mechanism is not measured yet |
 | Builds | None started. Builds are held on this Mac from 15:21 until the orchestrator says "builds free"; no process of this batch was running when that word came |
 
 #### The candidate mechanism
@@ -933,6 +933,41 @@ A pin that stays green under its revert is hollow for that row, and is recorded 
 - So a large window's split is safe even (1164), and not safe with its divider dragged into the range.
 - With the note's side panel open at 420, the range moves to panes of about 907 to 1006.
 - **A book's Read ▸ Pages has the same shape**: the same bar beside the same column (`PagedReadView.swift`, `BookView.swift:349`). Its navigator starts at its least width, where nothing can move, so it rests. Dragged wider it does not: at 250, panes of 479 to 525 (Study) and 522 to 542 (Terminal); at 360, 479 to 635 and 522 to 652. One book with no split rests at every width.
+
+#### THE GATE (a DRAFT: it is brought to the architect once the mechanism is measured)
+
+**1. Where the fix sits.** In the side column (`Core/Views/SideColumn.swift`), not in the masthead (it is only laid out again because the row above it changed), not in the pane row. **U3's change to the pane row does not fix this:** a clip and a leading edge change what is drawn, and the row is still offered 519 and still takes more. The two changes do not touch each other.
+
+**2. The smallest fix that removes the cause (recommended).** The column's width is decided inside the row's own layout, from the width the row is OFFERED. `SideColumn`'s `HStack` becomes a small `Layout` of its own that asks the same rule (`SideColumnLayout.width`, untouched) with the offered width, gives the page the rest, and is as wide as the two together, as today. Nothing is stored and read back, so there is no turn to repeat: SwiftUI lays the row out once per pass and is done. The stored width stays for the drag alone, which reads it when she drags and never while drawing. About forty lines, one file, all five hosts.
+
+- *Where a row fits its room, nothing changes:* offered and taken are the same number.
+- *Where a row is too wide for its room*, the column is never wider than today and sometimes narrower, because an overflowing row no longer feeds itself room: one note in pages at 700 would keep a contents column of about 250 where it has 340 today, and Takes with a side panel in a laptop split would spill about 57 pt past each edge where it spills about 127. The spill itself is U3's.
+
+**3. A narrower fix, if the architect wants no other host touched:** give the page `minWidth: 0` where Read and the book hand their pages to the column (one line each). The row then never takes more than it is offered and rests. It moves the spill inward: at 519 the bar (about 313) hangs some 18 pt over the contents column and 18 past the pane. The same line inside `SideColumn` would be the Library's own shape (VX-350) and would move every host's spill the same way.
+
+**4. Every other surface of the same shape** (a part sized from the measured width of the row that holds it). The loop needs two things: the panel must follow the row's width, and what stands beside it must change its own width with the room it is offered, across the one width the rule leaves alone (319).
+
+| Surface | Beside the panel | Verdict |
+|---|---|---|
+| Read ▸ pages beside its contents column (`ReadModeView.swift:168`) | the bar: about 244 to 337, by whole characters | **loops**; fixed by 2 |
+| A book's Read ▸ Pages beside its navigator (`BookView.swift:349`) | the same bar | on paper **loops** in a split once the navigator is dragged wider than its first width; fixed by 2 |
+| Read's `edit` and continuous faces, same column | a fixed least width of 68 (measured: 309.0 wide offered 155.7, 309.5 when it fits) | rests: a fixed width under 319 sends the column to its least, over 319 to its most, and either is an end |
+| A book's Outline, List, Read ▸ Scroll beside the navigator | fixed least widths (measured, half a point apart) | rests, the same reason |
+| A book's Book spread beside the navigator | it does change with its room (measured: 419 to 448 in Terminal, 419 to 561 in Study), always far over 319 | rests, at the column's most |
+| A book's Index beside its chapter column (`BookIndexView.swift:713`) | fixed (measured) | rests |
+| The note's side panel beside each mode (`PostDetailView.swift:278`) | Write 284 / 250, Lenses 214, Compare 229 / 223, Canvas 259 / 213, Takes 352 to 353 / 299 to 302, Blocks 641 (measured, Terminal / Study): none crosses 319 | rests. With Read ▸ pages in the note, the loop is Read's own column's, and the panel only moves the range of panes |
+| A snippet group's tray (`CanvasView.swift:1112`) | Write or Canvas, as above | rests |
+| Blocks' own panel (`BlocksWorkbenchView.swift:236`), a copy of the rule | the list, held at 320 or more | rests, always at the panel's most, about sixty turns of one point later |
+| The Library's and a book List's info panel (`LibraryCatalogView.swift:338`, `BookListPanel.swift:112`) | the list has `minWidth: 0` and a clip | rests: the row never takes more than it is offered |
+| Write's and Takes' bottom bars, which choose a form from their measured width (`CommitBar.swift:590`, `TakesBottomBar.swift:300`) | nothing: a narrower bar chooses a shorter form, and a shorter form is never wider | rests |
+
+**5. The pin's shape.** Neither freezes a host.
+
+- `SideColumnRestsTests`: the real `SideColumn` at every pane width from 300 to 1000, leading and trailing, beside a page of the test's own that is as wide as its label lets it be. That page counts how often it is asked; past 600 it asks for no more than it is offered, which ends the loop, and the case fails by name with the widths it went through. On paper today's column fails it for panes of 461 to 552 (leading) and 496 to 629 (trailing), and no row that rests needs more than some thirty turns.
+- `PagedReadBesideANoteTests`: the three presses in the real shell, fourteen settings (both panes, both voices, 3 and 60 blocks, laptop and large, the divider at its floor and where a large window's pane is a laptop pane's width, the other pane waiting or not). A second thread listens for the main one; after three seconds of silence it writes the column's least width, at which the row rests, and the case fails by name. *Whether that write does end the loop is the first thing to measure; if it does not, this one's red is the outside stop.*
+- U1a's case in a split comes back enabled, both ways round.
+
+**A correction for every run that may freeze.** `Tools/hosted-run` does not stop a host that freezes before its verdict (its help, "THE HANG AFTER THE VERDICT": such a run "is never stopped by this rule"). It stops when it is TOLD to. So such a run needs its caller to watch the log and send the runner TERM, as happened by hand at 11:07.
 
 ## THE ARCHITECT'S RULING on Batch 0's proposal (2026-12-24 — the gate closes; build shape B)
 
