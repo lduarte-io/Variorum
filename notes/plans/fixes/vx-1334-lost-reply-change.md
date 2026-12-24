@@ -207,6 +207,8 @@ Both were put to her by the question tool in this effort's tab on 2026-12-23 at 
 
 **VX-1407 — her word, relayed by the coordinator of the window's efforts (2026-12-24, 02:37).** Of the bug the cold read uncovered: "I agree with this being made high priority and being the next sync slot". So VX-1407 is the next sync effort, on its own, with its own design read; it is not a rider here and R-1334-2 stands. The third choice first put to her under P-1334-1 (build the family-aware repair in this effort) is therefore that effort's: her choice here is whether the put-back stands, or stays as today until that repair exists. Its design reads this branch where it differs from main, and says whether it lifts D-4's condition 4.
 
+**What VX-1407's design says about condition 4 (from that effort's lead after its first cold read, 2026-12-24; its record is `notes/plans/fixes/vx-1407-put-back-keeps-words.md` §3.8 on branch `vx-1407-put-back-keeps-words`).** With its repair built, `isOwnDeleteMeetingAPutBack` can be lifted for a note's own row only, as a table test inside that function and never by removing it: the repair follows a note's deletes, not a block's, a book's or a tag's, and those still need today's road. That lift is built in VX-1407's diff, after its repair, and only at her answer to P-1334-1. Even lifted, a tag, a place in a book or a reference added on the other device in the gap would be lost where today's road returns it; no words would be. **This branch ships the condition as it is.** Her questions page says so.
+
 **How questions reach her from here on:** in plain chat in this tab and in the effort's file on her questions page, never by the question tool. The dialog held this session for two hours twenty minutes; it read no message and no builder result while it waited.
 
 ## 5. Acceptance — one unit, and its evidence
@@ -327,7 +329,7 @@ The phone's suites run on a simulator of this effort's own, addressed by id. A b
 | 0d | The call and the riders put to her | DONE — R-1334-1 (remember what was sent), R-1334-2 (no riders); section 4 |
 | 0e | The build design (section 3.6) and its cold read | DONE — 0 BLOCKER · 4 MAJOR · 4 MINOR · 3 NIT, every one dispositioned in 3.6; the design amended in place; VX-1407 minted; P-1334-1 asked of her |
 | 1 | Batch 0 — the failing replays (pins only; no production line) | DONE — BATCH 0 RECORD in section 9: 120 new red assertions held, the put-back confirmed, the pins that must not move green |
-| 2 | Batch 1 — the fix, to her ruling | IN PROGRESS — pieces 1 to 3 built and green; 4 to 8 written, not run; PAUSED at 04:22 with every build on the machine, for another effort's timed tests; the builder's record is current at `16be93f9a`. P-1334-B1-1 ruled (under BATCH 1's record). `main` merged in again between agents |
+| 2 | Batch 1 — the fix, to her ruling | IN PROGRESS — the rule, the echo check, the flipped pins, the new pins, the eight reverts and the comment pass are DONE and green by the builder's record at `1cdefe788` (50 known issues: the put-back pin's 48 for P-1334-1, pin 7c's 2 for VX-1407). LEFT, core-only: the engine suites, the randomized test (default seeds with 131, then 1 to 1000), the whole core run. Held twice by machine-wide build pauses (04:22 to 05:05; 07:33 to the stage coordinator's word). `main` merged in between agents each time |
 | 3 | The review ladder | NOT STARTED |
 | 4 | The hosted suites at a stage window; the gate | NOT STARTED |
 | 5 | The real round on the test accounts | WAITS on the 1.7 release's server update |
