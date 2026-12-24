@@ -39,8 +39,11 @@ final class Log: @unchecked Sendable {
 let log = Log()
 nonisolated(unsafe) var countBreaks = false
 @MainActor var lineReports = 0
+/// Where the line stands: the column as it is DRAWN.
+nonisolated(unsafe) var lineAt: CGFloat = 0
 @MainActor func lineMoved(_ x: CGFloat) {
     lineReports += 1
+    lineAt = x
     guard countBreaks, lineReports == 500 else { return }
     print("the line moved 500 times; writing the remembered width 240 from inside the loop")
     UserDefaults.standard.set(240.0, forKey: rememberedName)
@@ -59,7 +62,8 @@ func say(_ what: String) {
     print("  first and last widths: " + shown.map { String(format: "%.2f", $0) }.joined(separator: " "))
     let last = all.suffix(400)
     print("  distinct among the last \(last.count): "
-        + Set(last).sorted().map { String(format: "%.2f(column %.2f)", $0, column(remembered: 0, total: $0)) }.joined(separator: " "))
+        + Set(last).sorted().map { String(format: "%.2f(rule: %.2f)", $0, column(remembered: 0, total: $0)) }.joined(separator: " "))
+    print(String(format: "  the column as drawn at the end: %.2f", lineAt))
     fflush(stdout)
 }
 
@@ -121,8 +125,10 @@ struct Column<Page: View>: View {
             OfferedRow(remembered: remembered) {
                 side.frame(minWidth: 0, maxWidth: .infinity)
                 Rectangle().fill(.gray).frame(width: 1)
+                    .onGeometryChange(for: CGFloat.self) { $0.frame(in: .named("row")).minX } action: { lineMoved($0) }
                 page().frame(maxWidth: .infinity)
             }
+            .coordinateSpace(name: "row")
             .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { w in log.report(w) }
         }
     }

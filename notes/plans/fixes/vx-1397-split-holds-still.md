@@ -885,21 +885,29 @@ A pin that stays green under its revert is hollow for that row, and is recorded 
 
 **LIVE STATUS**
 
-*Nothing has been built or run in this batch: everything below is read from the code, from the kept samples and one kept screenshot, and from a paper calculation. No product code is changed. The gate is not reached: the mechanism still has to be measured in the running view.*
+*Not done so far: nothing has run in the app itself. The mechanism is measured in a small program of its own that lays out the same nesting off screen, not yet in the running shell. No product behaviour is changed; one DEBUG-only line was added to an oracle.*
 
 | Piece | State |
 |---|---|
 | Required reading | DONE (2026-12-24, 15:20) |
-| The mechanism | A CANDIDATE, below: read, and calculated on paper; it agrees with every try on record, and with one kept screenshot to the half point. Not yet measured in the running view: PENDING a build |
-| The instrument | WRITTEN, NOT COMPILED: the off-screen probe (`notes/plans/vx-1397/probes/v1435-side-column-probe.swift.txt`), `SideColumnRestsTests` (the column alone, beside a page of the test's own that ends the loop), `PagedReadBesideANoteTests` (the three presses in the real shell, a second thread ending the loop). `SplitPaneLivenessTests`' helpers lost the word `private` so the second can use them; no pin in it is changed |
-| The gate | DRAFTED below; not brought: the mechanism is not measured yet |
-| Builds | None started. Builds are held on this Mac from 15:21 until the orchestrator says "builds free"; no process of this batch was running when that word came |
+| `main` merged into the branch | DONE, `83d3e03a9` (`main` at `e76b976bc`: notes only) |
+| The mechanism | READ, worked out on paper, and MEASURED OFF SCREEN (16:38 to 16:48). In the running shell: PENDING, the stage turn below |
+| The instrument | COMPILED, 16:45, `** TEST BUILD SUCCEEDED **`: `SideColumnRestsTests` and `PagedReadBesideANoteTests`, NOT RUN |
+| The gate | DRAFTED below; it is brought after the stage turn |
 
-**Next, on "builds free", in this order:** (1) compile the off-screen probe and run it for a split and for one note, both voices, today's column and the two candidates, and with `break=defaults` (no stage: its window is never shown); (2) `build-for-testing` of the clean tree, so the two new suites compile; (3) the trace build T-1, its products set aside, the edit undone; (4) READY for one stage turn on T-1's products, EXPECTS A FREEZE, `SideColumnRestsTests` and `PagedReadBesideANoteTests`; (5) the gate, with the measured widths.
+**No build is running and no more is needed before the turn.** The clean tree's products stand in `App/Variorum/DerivedData/vx1397`. The trace build the record had named (T-1) is NOT made and its patch is deleted: the pins now read every width themselves.
 
-**One throwaway build, never committed (named here before it starts; not started).** T-1, the trace: `notes/plans/vx-1397/v1435-trace.patch.txt`, applied with `git apply`, prints each width the row reports and the column drawn when it reported, and changes nothing else. Its products are set aside under `App/Variorum/DerivedData/vx1397-v1435-variants/trace` and the edit is undone with `git checkout -- App/Variorum/Variorum/Core/Views/SideColumn.swift`. A fresh session that finds that edit in `git diff` undoes it.
+**What was added to product code, DEBUG only and nil outside a pin:** `SeamGeometry.onLine` (`Core/Views/SeamGrip.swift`), called where the oracle already records a seam's line. A row that never rests keeps the main thread, so only a listener inside the loop can count its turns and end them.
 
-#### The candidate mechanism
+**How the two suites end a loop that would hang the host:**
+
+- `SideColumnRestsTests` puts the real side column beside a page of its own, which stops asking for more after 600 questions.
+- `PagedReadBesideANoteTests` presses for real. At the column's 400th place it writes the column's least width, from inside the loop, and the row rests. *Measured off screen: this ends it at the next turn. The same write from another thread does not* (24,517 turns later it was still going), so the first form of this suite was replaced.
+- If the main thread is silent for five seconds all the same, the host ends itself.
+
+**The stage turn asked for:** `notes/plans/vx-1397/v1435-run.zsh.txt` runs the two suites through `Tools/hosted-run` and watches the log. It sends TERM to the one process it started when the log has been still for 90 seconds, or after 12 minutes.
+
+#### The mechanism
 
 **In two sentences.** Read's contents column takes its width from the width its row TOOK (`SideColumn`: the report at `Core/Views/SideColumn.swift:217`, read back by `panelWidth`, `:182`), and once that row is wider than 560 pt the rule gives the column every further point (`SideColumnLayout.width`, `:76`: the row's width less 320), so the row can only come to rest where the page beside it is exactly 319 pt wide. The page never is: it is as wide as its bottom bar, the bar's label is cut to whole characters to fit what the bar is offered (`NotePagesView.swift:155`), so each new column width gives the page a new width some points off, that gives a new row, and that gives a new column, for ever.
 
@@ -938,16 +946,31 @@ A pin that stays green under its revert is hollow for that row, and is recorded 
 - With the note's side panel open at 420, the range moves to panes of about 907 to 1006.
 - **A book's Read ▸ Pages has the same shape**: the same bar beside the same column (`PagedReadView.swift`, `BookView.swift:349`). Its navigator starts at its least width, where nothing can move, so it rests. Dragged wider it does not: at 250, panes of 479 to 525 (Study) and 522 to 542 (Terminal); at 360, 479 to 635 and 522 to 652. One book with no split rests at every width.
 
-#### THE GATE (a DRAFT: it is brought to the architect once the mechanism is measured)
+#### Measured off screen (2026-12-24, 16:38 to 16:48)
+
+`notes/plans/vx-1397/probes/v1435-side-column-probe.swift.txt`: the column, the page's bar and the frames above them, with SwiftUI doing the layout, in a window that is never shown. It is not the app.
+
+| Case | Paper | Measured |
+|---|---|---|
+| One note, pane 469, Study | rests, row 671.0, column 340 | rests, 671.00, column 340 |
+| One note, pane 529, Terminal | rests, 664.5 | rests, 664.50 |
+| One note, seven panes from 300 to 1039, both voices | rests | rests, all fourteen |
+| A split, pane 519, Study | never rests | never: 25,839 rows reported in six seconds, then stopped from outside; 589.5 to 598.5, seven widths round and round (591.0 → 597.0 → 592.5 → 598.5 → 594.0 → 589.5 → 595.5) |
+| A split, pane 519, Terminal | never rests, 14 widths | never: 30,645 in six seconds; 14 widths, 582.5 to 589.0 |
+| The panes of a split that never rest, column at its first width | 486 to 585 (Study), 495 to 594 (Terminal) | 488 to 580, 498 to 590: the same but for some points at each edge |
+| The same, column dragged to 500 | to 745, 754 | to at least 740, 750 |
+| The column at its least width (240), pane 519 | rests | rests |
+
+#### THE GATE (a DRAFT: it is brought to the architect once the mechanism is measured in the app)
 
 **1. Where the fix sits.** In the side column (`Core/Views/SideColumn.swift`), not in the masthead (it is only laid out again because the row above it changed), not in the pane row. **U3's change to the pane row does not fix this:** a clip and a leading edge change what is drawn, and the row is still offered 519 and still takes more. The two changes do not touch each other.
 
 **2. The smallest fix that removes the cause (recommended).** The column's width is decided inside the row's own layout, from the width the row is OFFERED. `SideColumn`'s `HStack` becomes a small `Layout` of its own that asks the same rule (`SideColumnLayout.width`, untouched) with the offered width, gives the page the rest, and is as wide as the two together, as today. Nothing is stored and read back, so there is no turn to repeat: SwiftUI lays the row out once per pass and is done. The stored width stays for the drag alone, which reads it when she drags and never while drawing. About forty lines, one file, all five hosts.
 
 - *Where a row fits its room, nothing changes:* offered and taken are the same number.
-- *Where a row is too wide for its room*, the column is never wider than today and sometimes narrower, because an overflowing row no longer feeds itself room: one note in pages at 700 would keep a contents column of about 250 where it has 340 today, and Takes with a side panel in a laptop split would, by the same sum, spill about 57 pt past each edge where today's rule makes it spill about 127. The spill itself is U3's.
+- *Where a row is too wide for its room*, the column is never wider than today and sometimes narrower, because an overflowing row no longer feeds itself room (measured off screen: a split at 519 rests with the row at 571.0 in Study and 564.5 in Terminal, the column at its least, 240; one note in pages at 700 keeps a contents column of 251 where it has 340 today, its row 589 wide where it is 671), and Takes with a side panel in a laptop split would, by the same sum, spill about 57 pt past each edge where today's rule makes it spill about 127. The spill itself is U3's.
 
-**3. A narrower fix, if the architect wants no other host touched:** give the page `minWidth: 0` where Read and the book hand their pages to the column (one line each). The row then never takes more than it is offered and rests. It moves the spill inward: at 519 the bar (about 313) hangs some 18 pt over the contents column and 18 past the pane. The same line inside `SideColumn` would be the Library's own shape (VX-350) and would move every host's spill the same way.
+**3. A narrower fix, if the architect wants no other host touched** (measured off screen: it rests, the row at 519.0 and the column at 240)**:** give the page `minWidth: 0` where Read and the book hand their pages to the column (one line each). The row then never takes more than it is offered and rests. It moves the spill inward: at 519 the bar (about 313) hangs some 18 pt over the contents column and 18 past the pane. The same line inside `SideColumn` would be the Library's own shape (VX-350) and would move every host's spill the same way.
 
 **4. Every other surface of the same shape** (a part sized from the measured width of the row that holds it). The loop needs two things: the panel must follow the row's width, and what stands beside it must change its own width with the room it is offered, across the one width the rule leaves alone (319).
 
@@ -965,13 +988,28 @@ A pin that stays green under its revert is hollow for that row, and is recorded 
 | The Library's and a book List's info panel (`LibraryCatalogView.swift:338`, `BookListPanel.swift:112`) | the list has `minWidth: 0` and a clip | rests: the row never takes more than it is offered |
 | Write's and Takes' bottom bars, which choose a form from their measured width (`CommitBar.swift:590`, `TakesBottomBar.swift:300`) | nothing: a narrower bar chooses a shorter form, and a shorter form is never wider | rests |
 
-**5. The pin's shape.** Neither freezes a host.
+**5. The pin's shape.** Neither freezes a host (how: LIVE STATUS above).
 
-- `SideColumnRestsTests`: the real `SideColumn` at every pane width from 300 to 1000, leading and trailing, beside a page of the test's own that is as wide as its label lets it be. That page counts how often it is asked; past 600 it asks for no more than it is offered, which ends the loop, and the case fails by name with the widths it went through. On paper today's column fails it for panes of 461 to 552 (leading) and 496 to 629 (trailing), and no row that rests needs more than some thirty turns.
-- `PagedReadBesideANoteTests`: the three presses in the real shell, fourteen settings (both panes, both voices, 3 and 60 blocks, laptop and large, the divider at its floor and where a large window's pane is a laptop pane's width, the other pane waiting or not). A second thread listens for the main one; after three seconds of silence it writes the column's least width, at which the row rests, and the case fails by name. *Whether that write does end the loop is the first thing to measure; if it does not, this one's red is the outside stop.*
+- `SideColumnRestsTests.atEveryWidthAPaneCanHave`: the real `SideColumn` at every seventh pane width from 300 to 1000, leading and trailing, beside a page as wide as its label lets it be. On paper today's column fails it for panes of 461 to 552 (leading) and 496 to 629 (trailing).
+- `PagedReadBesideANoteTests`: the three presses in the real shell in eighteen settings (both panes, both voices, 3 and 60 blocks, laptop and large, the divider at its floor and where a large window's pane is a laptop pane's width, the other pane waiting or not, the column at 240 and at 500); the column folded away before the press and brought back over the pages; a book's Read ▸ Pages with its navigator at its first width, 250, 300 and 360, in three panes.
 - U1a's case in a split comes back enabled, both ways round.
 
-**A correction for every run that may freeze.** `Tools/hosted-run` does not stop a host that freezes before its verdict (its help, "THE HANG AFTER THE VERDICT": such a run "is never stopped by this rule"). It stops when it is TOLD to. So such a run needs its caller to watch the log and send the runner TERM, as happened by hand at 11:07.
+**6. The existing pins that hold a column's width, host by host, under fix 2.** *Read, not run.* The rule is untouched and is asked with the width offered instead of the width taken, and the two differ only where a row is too wide for its room. So a pin can move only if its row overflows.
+
+| Host | Pins that hold its width | Its row there | Unedited |
+|---|---|---|---|
+| Read's contents column | `OutlineRoomTests.theReadContentsColumnIsTheWidthSheLeftItAtAcrossARemount` (340, 480, 240) and `bothColumnsChromeStaysInsideThemAtTheirFloors`; `DebugOracleTwoWindowTests.oneNoteReadInTwoWindowsKeepsTheOpenWindowsFrames` | mounted 1100 and 820 wide, the `edit` face, which fits | stay green |
+| The note's side panel | `SideColumnTests.theTrayColumnHoldsItsBoundaryInAnInactiveWindow` (its line at 1100 less 420 less 1); `TrayPanelMoveTests`, `NoteVersionsPaneTests` and `DebugOracleSingletonWindowTests` ask only whether the line is there | 1100 and 900 wide, fits | stay green |
+| | `SplitPaneOverdrawTests.nothingAPaneHoldsDrawsOutsideItsPane` (Write with a side panel: 565.0 and 530.5 of surface in 519 and in 155.7) | overflows. The panel is at its least (280) by either width, since Write is under 319 | red today for U3, red the same way, to the same numbers |
+| | `SplitPaneLivenessTests.aTrayAskedForFromTheWaitingPanesBarOpensOnItsNote` (more than 120 pt given to a panel) | the same | stays green |
+| A book's navigator | `OutlineRoomTests.theNavigatorIsTheWidthSheLeftItAtAcrossARemount` (first width, 300, 360) and `theNavigatorsChaptersHaveRoom`; `BookMastheadFitsItsColumnTests`, `BookMastheadRowHeightTests`, `BookListPanelTests`, `BookNavigatorFloorTests`; `DebugOracleTwoWindowTests.aBookInTwoWindowsKeepsTheOpenWindowsDoorAndNavigator` | 1000 to 1200 wide, fits | stay green |
+| | `SplitBookTests.aBooksModesStayInsideTheirPane` | overflows, with the navigator at its first width, which is its least: it cannot be narrower | red today for U3, red the same way |
+| A book's Index column | `OutlineRoomTests.theIndexsChapterPanelIsTheWidthSheLeftItAtAndKeepsItsOwnMemory` (300, 420) and the floors pin; `DebugOracleTwoWindowTests`' Index case | 700 to 1400 wide, fits (it needs 346) | stay green |
+| A snippet group's tray | none holds its width | | nothing to move |
+
+The rule's own pins (`SideColumnTests`' two, `OutlineRoomTests`' mirror and ceiling) ask the pure function, which does not change. **What no pin holds today, and fix 2 changes:** the width of a column whose row overflows with a page over 319 (Takes in Terminal beside a side panel, a book's Book spread with the navigator dragged wide, Read's pages). It becomes narrower, never wider.
+
+**Runs that may freeze** need a watcher of their own: `Tools/hosted-run` does not stop a host that never prints its verdict (the correction is in "Environment traps"; this batch's watcher is `notes/plans/vx-1397/v1435-run.zsh.txt`).
 
 ## THE ARCHITECT'S RULING on Batch 0's proposal (2026-12-24 — the gate closes; build shape B)
 

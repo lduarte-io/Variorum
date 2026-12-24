@@ -1,0 +1,37 @@
+#!/bin/zsh
+# V1435's one way to run its suites: Tools/hosted-run with a watcher over it.
+# hosted-run never stops a host that freezes before its verdict, so this does:
+# TERM, to the hosted-run process this script itself started and to nothing
+# else, when the console log has not grown for QUIET seconds or the whole run
+# has passed CEILING. hosted-run then stops its own xcodebuild and its host.
+#
+#   zsh v1435-run.zsh.txt <label> <expect-at-least> <note> <TYPE> [TYPE …]
+ROOT=${0:A:h:h:h:h}
+label=$1 least=$2 note=$3; shift 3
+E=$ROOT/notes/plans/vx-1397-screens/runs/v1435/$label
+QUIET=90 CEILING=720
+only=(); for t in "$@"; do only+=(-only-testing:VariorumTests/$t); done
+X=(${PRODUCTS:-$ROOT/App/Variorum/DerivedData/vx1397}/Build/Products/*.xctestrun)
+mkdir -p ${E:h}
+cd $ROOT/App/Variorum || exit 1
+$ROOT/Tools/hosted-run --targeted --evidence $E --expect-at-least $least --note "$note" \
+  -- $ROOT/Tools/active-host -- xcodebuild test-without-building -xctestrun $X[1] \
+  -destination platform=macOS $only > ${E}.out 2>&1 &
+mine=$!
+print "[$label] $(date '+%H:%M:%S') hosted-run is pid $mine · load $(uptime | sed 's/.*averages: //')"
+began=$SECONDS size=-1 grew=$SECONDS
+while kill -0 $mine 2>/dev/null; do
+  sleep 3
+  now=$(stat -f %z $E/console.log 2>/dev/null || print 0)
+  [[ $now != $size ]] && { size=$now; grew=$SECONDS }
+  why=""
+  (( SECONDS - grew > QUIET )) && why="its log has been still for $QUIET s"
+  (( SECONDS - began > CEILING )) && why="$CEILING s have passed"
+  [[ -n $why ]] && { print "[$label] $(date '+%H:%M:%S') TERM to $mine: $why"; kill -TERM $mine; break }
+done
+wait $mine; code=$?
+print "[$label] $(date '+%H:%M:%S') ended, exit $code · load $(uptime | sed 's/.*averages: //')"
+grep -E "Test run with [0-9]+ tests? in " $E/console.log | tail -1
+grep "ACTIVE-HOST|CLOSE" $E/console.log | grep -v RECORD | tail -1 | cut -c1-300
+print "restarts: $(grep -c 'Restarting after' $E/console.log)"
+grep -E "VERDICT|executed|suites:" $E/result.txt | cut -c1-220
