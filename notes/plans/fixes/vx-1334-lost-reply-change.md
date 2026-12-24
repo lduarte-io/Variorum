@@ -683,14 +683,14 @@ One fresh Opus reviewer (xhigh), `notes/REVIEW_PROMPT.md` verbatim, no framing. 
 | 1a | The B1 pin (a cut made again after its undo went unheard), red first | RED on the old tree (11:11, below): `LostReplyStructuralActTests/aCutMadeAgainAfterItsUndoWentUnheardKeepsBothHalves`, 8 cells. GREEN with the amendment (11:13) |
 | 1b | The M1 pin (an act taken back after its upload went unheard), red first | RED on the old tree (11:11, below): `LostReplyStructuralActTests/anActTakenBackAfterItsUploadWentUnheardIsTakenBackWhole`, 6 cells. GREEN with the amendment (11:13) |
 | 2 | Condition 4 asked of `container`, `reading` and `tag` only; the first deferral ahead of case 1; the three doc comments | DONE (`368507d34`), green: `isOwnDeleteMeetingAPutBack` asks the three tables; `refusalMustWait` is the first deferral alone and `push` asks it before `meetServerRow`, which is handed the straggler's |
-| 3 | The pins that must stand unchanged | PENDING |
-| 4 | The version-0 order's pin | BUILT, green on the old tree (as it should be: condition 4 as first built holds these rows back too; its red is revert ii): `LostReplyStandingRuleTests/aPutBackNotesChildrenNeverReachTheServerAheadOfItsOwnDelete` |
+| 3 | The pins that must stand unchanged | DONE: green in every run since the amendment, no assertion of any changed (7e gained its text cell, as briefed). Two test files' opening comments say "a delete" more narrowly now |
+| 4 | The version-0 order's pin | DONE: green, and red under revert ii (green on the old tree too, as it should be: condition 4 as first built held these rows back): `LostReplyStandingRuleTests/aPutBackNotesChildrenNeverReachTheServerAheadOfItsOwnDelete` |
 | 4b | P-1334-B2-1, as ruled: its pin red first, the rule, the revert | DONE: red first (18 issues), the rule (`e246ecea5`), green, revert iii red and restored |
-| 5 | n2: pin 7e's text cell, read after both stores are reopened | BUILT, green on the old tree: `Detail.words` in `herLaterChangeStandsUnlessAnotherDeviceChangedTheRow`, 4 more cells |
+| 5 | n2: pin 7e's text cell, read after both stores are reopened | DONE, green: `Detail.words` in `herLaterChangeStandsUnlessAnotherDeviceChangedTheRow`, 4 more cells |
 | 6 | n1: the four comments | DONE, comments only: the two test files, `LibraryClassifier.swift`'s two. A fifth of the same kind in `PlaintextExportImportTests.swift` (the doc of `forgetMigrations` named `v1_32` as the last migration) corrected with them |
 | 7 | The two reverts, and a third for P-1334-B2-1 | DONE: each control green, all three red where due, the files restored, `git diff -- Sources Tests` empty |
-| 8 | The runs (the lost-reply suites; every suite that drives the engine; the randomized test on its defaults and on 1 to 1000; the whole core; `PurgeSweepTeardownTests` alone) | PENDING |
-| 9 | What is OWED to the orchestrator, listed | PENDING |
+| 8 | The runs | The engine's suites and the randomized test DONE; the whole core and `PurgeSweepTeardownTests` alone PENDING (running) |
+| 9 | What is OWED to the orchestrator, listed | DONE: listed below |
 
 ##### The two pins' mechanisms, traced in the code before any run
 
@@ -780,3 +780,27 @@ Nine in each cell: the three rows were kept and are not "all put off"; the block
 **A second thing the same probe measured, for the record, no change asked.** A cut made again whose second half was never synced, met by the upload first: the source's cut text goes up in that call and the half waits for the next download, as D-4 orders. Between the two, another device reads the note as "One." alone. After this device's next round both read "One." and "Two.".
 
 **The same wait where P-1334-B2-1's rule meets an unrelated act** (a throwaway run, never committed): a cut made again, its half synced before, in the same upload as a tag that is put off at version 0. Without the tag the whole cut goes up in one call and the other device reads both halves at once. With it, the source's text goes up and the half's placement waits one round, so the other device reads "One." alone until this device's next round; at rest both read both halves, and no conflict take is minted. That is the ruling's own scope ("for the rest of that call … every row"), measured; it needs a note, a book or a tag made, deleted and put back before its first sync, in the same unheard upload.
+
+##### The runs
+
+- **The lost-reply suites** (`LostReply|SentRowsTests|EchoCheckTests`): the two reds and the greens are quoted with their pins above. The last is 39 tests in 6 suites, 50 known issues.
+- **Suites that drive the engine** (11:25, the sources as committed at `ccca04c50`; 103 suite types by name, a filter written afresh for this batch, narrower than batch 1's 116; the whole run below has the rest): "Test run with 604 tests in 104 suites passed after 30.695 seconds with 52 known issues." The put-back pin's 48, VX-1407's 2, VX-1187's 2 (`twoDevicesPrinceSeedsMeetingAtSignIn`). The count includes gated suites that were skipped: the apply-profile measurements, and `basicOfflineEditsConvergeOverTheRealServer`.
+- **The randomized test, the default seeds** (11:25), every invariant green: "Test run with 1 test in 1 suite passed after 6.218 seconds." `coverage: folds 32 · stranding splits 35 · delete-then-remints 22 · rejects 17 · asked I3 50 · I4 42 · I5 11 · I6 29 · I7 28 · I8 28 · colours on unheard rows 2 · own uploads kept 3`
+- **The randomized test, seeds 1 to 1000** (11:26 to 11:29), every invariant green: "tag.path fold soak over 1000 seed(s): a step threw green · I1 byte-identical and quiet green · I2 one live tag per path green · I3 no lost tag green · I4 no lost wearing green · I5 the colour green · I6 a retired copy reads as its survivor green · I7 nothing filed under a dead tag green · I8 nothing remembered past its upload green". "Test run with 1 test in 1 suite passed after 187.671 seconds." `coverage: folds 1272 · stranding splits 1286 · delete-then-remints 708 · rejects 384 · asked I3 1742 · I4 1704 · I5 418 · I6 1135 · I7 1000 · I8 1000 · colours on unheard rows 51 · own uploads kept 61`. Batch 1's coverage to the count: this test has no undo, no redo and no put-back, so it says nothing about B1, M1 or P-1334-B2-1; their pins do.
+- **The whole core run, on the final tree** (`71c038c1d`, from 11:30; comments only since the runs above): PENDING.
+- **`PurgeSweepTeardownTests` alone:** PENDING.
+
+##### Tests outside this batch's own that had to change
+
+None. `LostReplyEdgeTests.swift`'s 7e gained a cell, as briefed; `LocalMachineryRecreationTests.swift` and `PlaintextExportImportTests.swift` changed in comments alone (n1).
+
+##### OWED to the orchestrator
+
+1. `xcodebuild build-for-testing` for `Variorum` and for `VariorumMobile`, on the tip. Under `Sources` this batch changed `Sync/Merge.swift`, `Sync/SyncEngine.swift` and comments in `Persistence/LibraryClassifier.swift`; nothing under `App`.
+2. The hosted suites, by TYPE name: batch 1's list as it stands (the Mac's, the phone's) and the real round. This batch adds none.
+3. Section 3.6's D-4, amended by the architect for P-1334-B2-1.
+
+##### Found outside the batch (nothing done)
+
+- `Status.pushDeferredCount`'s comment in `SyncScheduler.swift` names one of the count's two reasons ("because their referents never arrived"). It was incomplete before this effort (the version-0 deferral counts there too). The count's own doc in `SyncEngine.swift` is corrected; this one is in a file outside the batch.
+- `deleteLens` takes a lens and its picks together, so a `lens` row's death takes a family as well. No door puts a deleted lens back except its note's own put-back, so condition 4 does not need it. Said because D-4 names three tables and the reason would fit a fourth.
