@@ -982,7 +982,9 @@ The first is new. The second to the sixth are the import's and export's existing
 
 ### The closer's record
 
-**No revert is in flight.** Before a deliberate break goes in, this line says so and names the file.
+**NOT done, first:** no test ran in the app's own test host, and nothing was walked. The ten hosted suites are OWED. No whole core package run was made (none is owed: no file under `Sources/` changed).
+
+**CLOSED. No revert is in flight,** and none was made in the repo. Its runs went from 15:01 to 15:10, each checked against the clock and the count; when the quiet stretch was moved earlier nothing had to be stopped, and no run waits for its end.
 
 **LIVE STATUS** (flipped in the same commit as each piece)
 
@@ -992,9 +994,60 @@ The first is new. The second to the sixth are the import's and export's existing
 | 1. the undo hint on the two new receipts | DONE, the commit that flips this row: `DocumentImportCopy.receipt(_ file:)` ends with `undoHint`, and the drawn sentence's full stop gives way to it, since no import receipt has one there: "Imported “Platform”: 3 blocks, 7 takes, 1 Lens, 1 comment, 2 saved Versions · ⌥⌘Z undoes" (P-24-B2a-10 below). Rehearsed, red: "✘ Suite "Import… reads a Variorum file" failed after 1.050 seconds with 8 issues." (`aWorkingCopyLandsWholeAndOpens`, `aPublishedFileLandsAsAnOrdinaryNoteAndOpens`, `aReceiptLeavesOutWhatThereIsNoneOf`, and the new `eachReceiptSaysOnePressUndoesItAndOneDoes`); green, with the published import's suite beside it: "✔ Test run with 29 tests in 2 suites passed after 3.510 seconds." PENDING: the hosted suite |
 | 2. a file cut short refused as damaged | DONE, the commit that flips this row: `DocumentImporter.opensAsAnObject(_:)`, asked where `notJSON` is answered, and the door's own new failure `DocumentImportFailure.cutShort`. No core source changed. Rehearsed, red: "✘ Test run with 20 tests in 1 suite failed after 0.679 seconds with 67 issues." (66 of them the three pins; one a wrong expectation in a guard test, corrected); green, beside the part of `DocumentImportDoorTests` that needs no other piece of the app: "✔ Test run with 31 tests in 2 suites passed after 0.825 seconds." PENDING: the hosted suite |
 | the rehearsal, red and then green | DONE for pieces 1 and 2, and each deliberate break in its copy failed a test (below) |
-| the app targets compiled | NOT-STARTED |
+| the app targets compiled | DONE at `67932a62a`, `build-for-testing`, Debug, `-jobs 4`, into `App/Variorum/DerivedData/vx-24`, 15:07 to 15:08 on 2026-12-24: "** TEST BUILD SUCCEEDED **" (its log names both importer files and the suite; the exit code was not kept). Commits after it change this file only |
+| the published file's suites in core | DONE on the same commit, with the rehearsal folder gone and the reader's folder named, 15:08 to 15:10: "✔ Test run with 86 tests in 6 suites passed after 1.983 seconds." None skipped; all eighteen of the reader's files answered |
+| the ten hosted suites | OWED, below |
 
 **The check for a file cut short, settled before its first line of code.** It is one pure question about bytes in `DocumentImporter.swift`, asked where `notJSON` is answered today, inside `variorumFile(in:)`, which both a picked file and each file of a folder already go through: a byte-order mark passed over, then whitespace, then `{`, then whitespace, then `"`. Yes: a new failure of the door's own, never one of core's, so `VariorumFile.open` and its `Failure` stay as they are. In a folder the existing answer covers it, since anything that check finds there is a Variorum file.
+
+**What was built.** Five files changed since `29b44ec64` by this session: `DocumentImporter.swift`, `DocumentImportCopy.swift`, `VariorumFileImportTests.swift`, `PublishedImportTests.swift` and this record. No core source, no existing app suite, no file the drags run edits.
+
+- *The receipts.* Both end "· ⌥⌘Z undoes". A new test, `eachReceiptSaysOnePressUndoesItAndOneDoes`, imports each kind alone, reads the hint and presses the undo: the note is gone.
+- *A file cut short.* The sentence is "“Platform.variorum” is damaged: it is cut short, or part of it cannot be read. Nothing was imported." Core's table was read first. Its nearest sentence ("something in it is missing, or is not what belongs there") is said of a file that reads to its end with a wrong field, and does not tell a writer that the file did not all arrive.
+- *Inside a folder* it is named by its path in the folder's own sentence, as the brief says.
+
+**The pins for it** (`VariorumFileImportTests`, now 20 tests; it was 16). `aFileCutShortIsRefusedAsDamaged`: a working copy and an edition, each without its last forty bytes, under `.variorum`, `.json` and `.md`; no row written, nothing to undo. `itIsRefusedWhereverTheCutFalls`: the working copy cut at every 97th byte from the fifth on, one byte short of whole, inside a two-byte letter, after a byte-order mark, and after blank lines. `aFolderThatHoldsAVariorumFileIsRefusedAndNamesIt` gains the two cut files. `textThatOpensWithABraceIsStillText`: `{t:"Words"}`, `{#poems/night}`, `{ and so it began.` and a lone `{` before a paragraph land as text, word for word. That whole JSON of another kind still goes to the text road was pinned already (`anyOtherFileIsTheTextFormatsAsBefore`).
+
+**The deliberate breaks** (in the rehearsal's copy only; the repo's sources never held one). With none: "✔ Test run with 31 tests in 2 suites passed after 0.857 seconds." Each of these failed:
+
+| The break | What failed |
+|---|---|
+| no check at all, on the finished suite | `aFileCutShortIsRefusedAsDamaged`, `itIsRefusedWhereverTheCutFalls`, `aFolderThatHoldsAVariorumFileIsRefusedAndNamesIt` |
+| `{` alone enough, without the `"` | `textThatOpensWithABraceIsStillText`, and four that import a text file with a header line, three of them in `DocumentImportDoorTests`. (`itIsRefusedWhereverTheCutFalls` too: this break also left out the byte-order mark) |
+| no whitespace allowed between the two · none allowed before the `{` | `itIsRefusedWhereverTheCutFalls` each time, two more for the first |
+| the byte-order mark not passed over | `itIsRefusedWhereverTheCutFalls` |
+| refused only when the bytes also name `"variorum"` | `itIsRefusedWhereverTheCutFalls`, two more. So the ruling's reason holds when run: the field is near the end of a file the Mac writes, and a cut takes it |
+| whole JSON of another kind refused too | `anyOtherFileIsTheTextFormatsAsBefore` |
+| a cut file let through inside a folder | `aFolderThatHoldsAVariorumFileIsRefusedAndNamesIt` |
+| another sentence | `aFileCutShortIsRefusedAsDamaged`, one more |
+| no hint on either receipt · none on the edition's | `eachReceiptSaysOnePressUndoesItAndOneDoes`, and two or three more |
+
+**What the rehearsal does not show.** As in session A's: the two sources and the suite ran in the core test target beside stand-ins for the app's session, its wing and its shared refusal table. So the app's own session, the status line, the landing on the note, the open panel and the Bookcase's drop were not run. The part of `DocumentImportDoorTests` that ran is 11 of its tests, unmodified. The folder was never committed and is gone.
+
+**OWED, hosted:** the ten suites and the command in §6g's record, unchanged as a list. `VariorumFileImportTests` is 20 tests now. The products of `67932a62a` are in `DerivedData/vx-24` for `test-without-building`.
+
+**PROVISIONAL calls**
+
+| Id | Built | The alternative |
+|---|---|---|
+| P-24-B2a-9 | Bytes that are not JSON and open `{` then `"` are refused as a damaged Variorum file, in the sentence above | Core's sentence for a wrong field, in place of the new one; or a sentence that says what to do ("ask for it again"). For the rule itself, §6g's ruling holds the alternatives |
+| P-24-B2a-10 | The drawn sentences lose their full stop before the hint: "… 2 saved Versions · ⌥⌘Z undoes", as every import receipt reads | Keep it: "… 2 saved Versions. · ⌥⌘Z undoes" |
+
+**What the rule does not catch, and what it catches besides** (read from the rule; none of these was run)
+
+1. A file cut inside its first line (fewer than five bytes left: a brace and spaces) still comes in as a note holding a brace. So does a file whose beginning is what was lost.
+2. A `.md` or `.txt` that opens with `{"` and is not JSON is refused as damaged, where it was imported as text before: a broken scrap of JSON of any kind, or prose that opens so. Its sentence calls it damaged, never a Variorum file; the folder's sentence does call it one ("“x.md” is a Variorum file").
+3. A UTF-16 file cut short is not told. The Mac writes UTF-8 only.
+
+**What session B, batch 2b and the look in the running app need to know, changed by this session**
+
+- *Session B:* `DocumentImportFailure` has one more case, `cutShort(String)`; the words of all of them are in `DocumentImportCopy.refusal(_:)`. The import's receipts no longer end in a full stop. The one function for the Comments count (P-24-B2a-2's ruling) is not written: `DocumentImporter.land` still sums `note.blocks` itself, and session B gives it its home. `CapabilityRegistry.swift` and `CapabilityRegistryTests.swift` were not read here.
+- *Batch 2b:* a cut-short file dropped on the Bookcase is refused in the same sentence, since that drop calls `importURLs`.
+- *The look:* the bar's line cuts a long receipt at its end, with the whole on hover, and the hint is now the end. Worth reading the longest one ("Imported “…”: 3 blocks, 7 takes, 1 Lens, 1 comment, 2 saved Versions · ⌥⌘Z undoes") in a narrow window.
+
+**One comment in core is a little out of date**, and core was not this session's to edit: `VariorumFileRefusal.swift` says of `notJSON` that a door which also reads the text format hands the file to that. This door now does so only when the bytes do not open as an object.
+
+**For the closeout's canon, added to §6g's paragraph:** a Variorum file cut short is refused as damaged, alone or in a folder.
 
 ## 7. Ledger
 
