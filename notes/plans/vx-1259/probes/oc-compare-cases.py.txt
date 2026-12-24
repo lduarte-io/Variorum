@@ -1,0 +1,47 @@
+# oc-compare-cases <folder> <oc-compare.py> - synthetic copies (no real library) and the verdict each must get.
+import os, sqlite3, subprocess, sys
+out, tool = sys.argv[1], sys.argv[2]
+os.makedirs(out)
+ONE, ADDED, THREE = "The kettle went on at six.", " This sentence was added while sync was held.", "This whole note was written while sync was held."
+def mk(name, new=False, edits=False, sent=0, conflict=False, dead=False, auto=False, drop=False):
+    d = sqlite3.connect(os.path.join(out, name))
+    spec = {"container": "kind,title,archived_at", "block": "default_variant_id", "variant": "block_id,working_text,status,label",
+            "commit_point": "variant_id,text,kind", "container_block": "container_id,block_id,position,chosen_variant_id",
+            "tag": "path" + (",color,folded_into" if new else ""), "post_tag": "tag_id,post_id", "reading": "name" + (",lanes" if new else "")}
+    for t in ("container block variant commit_point edge container_block wing shelf reading reading_section reading_post tag post_tag "
+              "block_tag reference canvas_layout lens lens_choice block_comment purge_intent").split():
+        d.execute("create table %s(id text primary key%s%s, sync_version integer default 0)" % (t, "," + spec[t] if t in spec else "", "" if t == "commit_point" else ",deleted_at"))
+    d.execute("create table setting(key text primary key, value text, sync_version integer)")
+    d.execute("insert into setting values('default_segmentation', 'paragraph', 1)")
+    def note(n, title, text, v, text_v=None):
+        d.execute("insert into container(id,kind,title,sync_version) values(?,'post',?,?)", ("c%d" % n, title, v))
+        d.execute("insert into block(id,default_variant_id,sync_version) values(?,?,?)", ("b%d" % n, "v%d" % n, v))
+        d.execute("insert into variant(id,block_id,working_text,status,sync_version) values(?,?,?,'active',?)", ("v%d" % n, "b%d" % n, text, text_v or v))
+        d.execute("insert into container_block(id,container_id,block_id,position,chosen_variant_id,sync_version) values(?,?,?,'a0',?,?)", ("p%d" % n, "c%d" % n, "b%d" % n, "v%d" % n, v))
+    note(1, "OC one", ONE + (ADDED if edits else ""), 1, 1 + sent)
+    note(2, "OC two", "The second note keeps its words and gains a tag.", 1)
+    if edits:
+        note(3, "OC three", THREE, sent)
+        if not drop:
+            d.execute("insert into tag(id,path,sync_version) values('t1','ocheld',?)", (sent,))
+            d.execute("insert into post_tag(id,tag_id,post_id,sync_version) values('pt1','t1','c2',?)", (sent,))
+        d.execute("insert into commit_point values('k1','v1',?,'manual',?)", (ONE + ADDED, sent))
+    if conflict: d.execute("insert into variant(id,block_id,working_text,status,label,sync_version) values('vx','b1','x','active','conflict',1)")
+    if dead: d.execute("update container set deleted_at='z' where id='c2'")
+    if auto: d.execute("insert into commit_point values('k2','v3',?,'auto',?)", (THREE, sent))
+    d.commit()
+mk("X0"); mk("X1", edits=True); mk("X2", edits=True, new=True); mk("X2auto", edits=True, new=True, auto=True)
+for n in ("X3", "X4"): mk(n, edits=True, new=True, sent=1)
+mk("conflict", edits=True, new=True, sent=1, conflict=True); mk("dead", edits=True, new=True, sent=1, dead=True); mk("lost", edits=True, new=True, sent=1, drop=True)
+cases = [("PASS", "pending X0 X1"), ("PASS", "upgrade X1 X2"), ("PASS", "upgrade X1 X2auto"), ("PASS", "sent X0 X2 X3"), ("PASS", "second X3 X4"),
+         ("PASS", "edits X1"), ("PASS", "edits X4"), ("FAIL", "pending X0 X3"), ("FAIL", "upgrade X1 X1"), ("FAIL", "upgrade X1 lost"),
+         ("FAIL", "sent X0 X1 X2"), ("FAIL", "second X3 lost"), ("FAIL", "edits conflict"), ("FAIL", "edits dead"), ("FAIL", "edits X0")]
+red = 0
+for want, case in cases:
+    mode, *names = case.split()
+    p = subprocess.run([sys.executable, "-I", tool, mode] + [os.path.join(out, n) for n in names], capture_output=True, text=True)
+    last = (p.stdout.strip().splitlines() or ["nothing"])[-1]
+    ok = last.startswith(want + " ") and p.returncode == (0 if want == "PASS" else 1)
+    red += not ok
+    print("PIN compare %s: %s" % (case, "ok (%s)" % want if ok else "RED - " + last))
+sys.exit(red)
