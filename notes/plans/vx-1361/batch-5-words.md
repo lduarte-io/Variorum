@@ -421,7 +421,7 @@ P-1361-B5-1 (the box keeps the tokens and says why) · P-1361-B5-2 (the pad clos
 | # | Piece | State |
 |---|---|---|
 | B1 | The pins, before the fix: `RawErrorSweepTests` (2), `RefusalFaceWordsTests` (11), the six for VX-1348 | WRITTEN (this commit). Not compiled. PENDING red on old |
-| B2 | The words: `Registry/OpsRefusalCopy.swift`, `ReadingsViewModel.plainWords` | NOT STARTED |
+| B2 | The words: `Registry/OpsRefusalCopy.swift`, `ReadingsViewModel.plainWords` | WRITTEN (this commit). Not compiled |
 | B3 | The seventeen lines | NOT STARTED |
 | B4 | VX-1348 at both capture doors | NOT STARTED |
 | B5 | The copy list | NOT STARTED |

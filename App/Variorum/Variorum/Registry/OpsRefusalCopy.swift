@@ -460,15 +460,44 @@ nonisolated extension OpsRefusalCopy {
     /// P-1232-B5-4).
     static let macPlainFailure = "That couldn't be done."
 
-    /// The Mac's words for `error` where it has them (its own arms, then the
-    /// shared table on the Mac's roads), else `macPlainFailure`, logged.
-    static func macPlainWords(for error: Error) -> String {
-        if let words = macWords(for: error) ?? words(for: error, roads: .mac) { return words }
+    /// **…and for a page's own read that failed.** Nobody pressed anything, so
+    /// the sentence speaks of the read (P-1361-B5-3).
+    static let macReadFailure = "This couldn't be read just now."
+
+    /// **The Mac's words for any error, never the error's own text**: its own
+    /// arms, then the shared table on the Mac's roads, then the chapters'; an
+    /// error none of them words is said as `plain` and its detail logged.
+    static func macPlainWords(
+        for error: Error, plain: String = OpsRefusalCopy.macPlainFailure
+    ) -> String {
+        if let words = macWords(for: error) ?? words(for: error, roads: .mac) ?? chapterWords(for: error) {
+            return words
+        }
         // Private: an error's associated values can carry ids and names she
         // typed — kept for an attached debugger, redacted in a persisted archive.
         macUnwordedLog.notice(
             "unworded failure, said as the Mac's plain sentence: \(String(reflecting: error), privacy: .private)")
-        return macPlainFailure
+        return plain
+    }
+
+    /// `macPlainWords` for a page's own read.
+    static func macReadWords(for error: Error) -> String {
+        macPlainWords(for: error, plain: macReadFailure)
+    }
+
+    /// A chapter gone, or already back, under a door that names it. Spoken by
+    /// `macPlainWords` alone: an arm of `macWords` would reach every reader of
+    /// `message(for:)`, the MCP door's hook among them (VX-1434).
+    private static func chapterWords(for error: Error) -> String? {
+        guard let error = error as? OperationError else { return nil }
+        switch error {
+        case .sectionNotFound, .sectionNotInReading:
+            return "That chapter isn't in this book any more \u{2014} nothing changed."
+        case .sectionNotDeleted:
+            return "That chapter is already back."
+        default:
+            return nil
+        }
     }
 
     private static let macUnwordedLog = Logger(subsystem: "io.lduarte.Variorum", category: "refusals")
