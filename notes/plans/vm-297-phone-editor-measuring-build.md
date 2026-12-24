@@ -9,7 +9,7 @@ Ticket VM-297 (under VM-271) · Branch `vm-297-phone-editor-measuring-build`, fr
 Kept current; everything below it is the working record.
 
 - **What this is.** One Debug build of the phone app that measures today's phone editor for the design work on VM-271. It records what the keyboard asks the editor and what the text storage receives, on made-up notes only, and carries three probes, each behind its own switch and off by default. It changes none of the editor's rules and repairs nothing.
-- **Where it stands (2026-12-24 15:33).** Kickoff and preflight done. The stage coordinator has acknowledged the identity and entitlements lines (D-3) and the start (D-1, Road A). The specification is section 6, the two units section 7, the rules for every brief section 8. No code yet: the first builder starts on unit A.
+- **Where it stands (2026-12-24 15:48).** Unit A is written and UNCOMPILED at `19d119a5a` (section 9, turn 1; rulings in D-9). Nothing has been built or run. Owed next, after the quiet stretch: the build, the no-request fence (R-A2), and evidence lines A1 to A8 on a simulator. Unit B is not started; its shape for her sitting is D-7.
 - **Its limits** are section 1. The three conditions there bind every commit on this branch.
 
 ## 1. What this build is, and its limits
@@ -286,6 +286,7 @@ Then one review ladder over the whole diff (`notes/REVIEW_PROMPT.md` verbatim; t
 10. **No commit trailer** of any kind. Every commit, comment and record line is public: it names no private folder, no session and no planning material. Comments follow CLAUDE.md's comment rule: what is true now and why, no dates, no history.
 11. **Every time written comes from `date`** or a commit's or a run's own stamp, in the same call that writes it.
 12. **Say what was run and what it showed.** "Built", "ran on a simulator", "read from the code" and "not checked" are four different things; a claim names which.
+13. **Every build of the phone target on this branch passes `-configuration Debug` explicitly,** and nobody Runs this branch from Xcode's window: the scheme's Run, Profile and Archive actions name Release, which still carries the released identifier. The built product's identifier, display name and entitlements are read from the product itself and written down before it is installed anywhere, a simulator included.
 
 ## 9. Batch records
 
@@ -421,6 +422,39 @@ Against the same phone app built in Debug at `6408d89d6`. Corrections to D-1's f
 - **P-A2, the scheme builds Release unless told otherwise.** `VariorumMobile.xcscheme`'s run, profile and archive actions name the Release configuration, and D-3 leaves Release untouched. So a Run pressed in Xcode on this branch, and a command-line build of the scheme without `-configuration Debug` (which follows the run action; not checked here), makes an app with the RELEASED identifier, name and entitlements: an install of that would land on her own app. Nothing was changed. The least road is a rule: every build names `-configuration Debug`, and the built product's identifier is read before any install. The other is one word in the scheme file on this branch (its run action to Debug), which is outside D-3's lines and needs the stage coordinator.
 - **P-A3, the mark's place.** Built, not yet seen: a small plate in the status bar's strip, at the trailing edge, its foot on the safe area's top, in the ink with the room's colour as its words, 13 pt, never growing with the text size. It was put at the top because iOS keeps the keyboard above every app window, so a mark at the foot would be covered while she types. If it crowds the battery on a real device's strip, the leading edge under the clock is the other place, which the "back to the last app" label sometimes uses.
 
+### D-7 — the sitting's shape (chosen by the design work's owner of the sitting, 2026-12-24; to be built in unit B)
+
+She does the rows and nothing else. So:
+
+- **One tap seeds the whole sitting.** One made-up book holding every note the rows need, in the sitting's order, each titled by its row and pass ("S", "1c · 1 of 5", "1e · 2 of 4") with its own marker word; the long note and the two special fixtures (a settled block for 1d; a locked upper block over an editable lower one for 1f's second pass) included. Reset is one tap.
+- **Record goes on once and stays on.** The record is cut into passes by which note is open; she never marks a pass.
+- **A probe is armed by the note that needs it.** A probe acts only where its own switch is on AND the open note was seeded for it. The one start tap turns Record and the three probe switches on; the switches stay on the Measuring screen and are off at install. Row S's note is seeded for no probe, so nothing of a probe can run in it. The record names, for every pass, which probe was armed. (If arming by the note is refused as a reading of "each probe behind its own switch", the fallback is: the probe rows grouped at the end of the sitting, one switch flipped before each group.)
+- **The hold runs by itself.** In a note seeded for a held pass the writer's hold starts at a fixed trigger and lasts a fixed, known time; the trigger and the length are proposed after the builder has read how a block's making reaches the writer (her Return at the note's end for 1c; the start of typing over the selection for 1h, as first candidates). The record marks entered and released.
+- **The cue is the mark.** "Tap Takes just after the editor's idle moment" is cued by the on-screen mark changing its words, on the same event in a held pass and a pass at rest. No sound, no spoken cue, no debug button.
+- **The export.** The record is one file, written into the app's own Documents folder as it goes, that can be sent whole. The plan is one Export tap (the share sheet; the destination is named when the sitting is arranged); the fallback is a copy off the phone with the device tool at her go for that act, which is not certain until tried on her phone. No copy-to-clipboard door: a whole sitting's record is too much for a paste. The record's likely size is stated once a simulator run has made one.
+- **No cable act during the rows.** Her goes are the install and, if that road is taken, the copy at the end. Removing the build afterwards is a third act, hers to ask for or leave.
+- No act on the Measuring screen needs a launch argument for her sitting; launch arguments stay for simulator runs.
+- **The seeded book's order** (the typing rows first): S; 1a (five notes: tap the completion; type `x`; Backspace; Takes while it shows; leave while it shows); 1a+; 1b; 1b+; 1c (five notes: the bare Return with no word; one at rest; three held); 1e (four notes); 1f (two notes); then, if she has patience: 1a++; the held Backspace across two blocks; 1d; 1h; the long note.
+- **Her own app is read before this build is installed.** The capture effort's readings (VM-296) are taken on the app her phone has, with nothing installed for them, and this build carries none of that effort's code (confirmed by that effort's lead, 2026-12-24).
+
+### D-8 — the base, checked (2026-12-24, by the orchestrator, with git)
+
+- `6408d89d6` is an ancestor of `a5b970bd1`, the commit 1.7 was built from. Between the two, outside `notes/`, five files differ: the three phase skills, `App/Variorum/Variorum/Features/BookView/BookPanelView.swift` (a Mac view) and `App/Variorum/Variorum/Features/WhatsNew/ReleaseNotes-1.7.md` (the Mac's release notes). Nothing under `App/Variorum/VariorumMobile/`, `App/Variorum/Shared/` or `Sources/`.
+- The build on her phone was staged from `157caa289` (`notes/plans/fixes/vx-1259-release-17-ready.md`). `157caa289` is an ancestor of `6408d89d6`, and between them nothing differs outside `notes/` and `.claude/`.
+- So the phone's source at the base, in 1.7 and on her phone is the same.
+
+### D-9 — rulings on unit A's writing turn (the orchestrator, 2026-12-24 15:48, after reading the diff at `19d119a5a`)
+
+Verified by the orchestrator, from git and the files: the D-3 check names no protected path; the project file's diff is exactly D-3's five settings in the phone target's Debug configuration; the new entitlements file lists the app's own group and nothing else; the app entry's only change is the bootstrap line under the flag.
+
+- **R-A1 — the installs inside the opener: accepted.** `AppBootstrap.finish` builds its session before the root sees `.ready`, so an install at the root would be late. The opener installs the store's rebindable view and hands that same view on; `AppDatabase.asRebindable` on a bound view returns it unchanged with its binding (`Sources/VariorumCore/Persistence/AppDatabase.swift`, read by the orchestrator), so the ambient database and the session's are the one view, as in the app. One difference to state: this install runs off the main actor, where the app's runs on it. D-4 (b) is still owed a run.
+- **R-A2 — the no-request fence: built in unit A's next turn.** A `URLProtocol` in `Measuring/`, registered at the start, that refuses every request. Its proof never presses a sign-in door: (1) a trace, from the code, that every network client in the phone build runs on a session that consults it; (2) a self-check at each launch that asks for a loopback address and is refused by the fence itself, logged; (3) a count of refused requests, kept, shown on the Measuring screen and written in every record's header. A count above zero in a sitting's record is reported as such.
+- **R-A3 — the scheme is not edited.** `VariorumMobile.xcscheme` names Release for Run, Profile and Archive, and Release still carries the released identifier, name and entitlements. So section 8 gains rule 13.
+- **R-A4 — the mark's place** (a small plate in the status bar strip, trailing edge) is confirmed or moved by the orchestrator at the first run, from a capture taken after the words card is gone.
+- **R-A5 — the words card on a simulator needs no press (amends D-6).** By the builder's reading the library is made before the card shows, so ending the app while the card is up and launching again goes straight to the shell. With the simulator booted without a window, the card is then never displayed, captured or pressed. To be shown on the first run. A driver inside the test framework is used only if that fails, and only once the open question about it is answered.
+- **For unit B, from the builder's reading:** the first write in a fresh library starts the starter Journal and the sample-book imports on the runner the autosave uses. The rows that time the writer (1c, 1h) are timed only after that has finished, and the record marks when it did.
+- **An expected red on this branch, Mac suite only:** `OneSyncKeysLeafCompositionTests` counts the places two protection types are constructed, and the start adds one of each. It is not a fault to fix here.
+
 ## 5. Ledger
 
 | # | Item | Status |
@@ -428,8 +462,8 @@ Against the same phone app built in Debug at `6408d89d6`. Corrections to D-1's f
 | 1 | Ticket, worktree, in-flight row | done 2026-12-24 |
 | 2 | Preflight reading | in progress |
 | 3 | The stage coordinator's acknowledgement of the entitlements lines and of the start (D-1, Road A) | done 2026-12-24 (before 15:29:34): acknowledged exactly as section 4, D-3 lists them; any other line or value goes to it again first |
-| 4 | The start (D-1, Road A) built and shown on a simulator | not started |
-| 5 | Identity, name, icon, on-screen mark; shown beside a stand-in | not started |
+| 4 | The start (D-1, Road A) built and shown on a simulator | written, UNCOMPILED (`19d119a5a`); the build and evidence lines A1 to A8 owed after the quiet stretch |
+| 5 | Identity, name, icon, on-screen mark; shown beside a stand-in | written, UNCOMPILED; the stand-in's worktree exists (`~/dev/variorum-vm-297-standin`, detached at `a5b970bd1`), its one Release simulator build granted by the stage coordinator, to run after the measuring build |
 | 6 | The recording | not started |
 | 7 | The three probes | not started |
 | 8 | Each row run once on a simulator, its record exported and read | not started |
@@ -442,3 +476,4 @@ Against the same phone app built in Debug at `6408d89d6`. Corrections to D-1's f
 - 2026-12-24 15:27 — record opened. No code. The machine is in a quiet stretch (no builds, tests or simulator boots) until the stage coordinator lifts it.
 - 2026-12-24, before 15:29:34 (corrected: this line first said 15:31, a time written from estimate and not from the clock) — the stage coordinator acknowledged the entitlements lines and the start as D-1 (Road A) and D-3 have them. Still no code; the quiet stretch holds.
 - 2026-12-24 15:33 — preflight complete (section 3); the specification, the units and the brief rules written (sections 6 to 8). Next: the builder for unit A, writing only until the quiet stretch lifts.
+- 2026-12-24 15:48 — unit A's writing turn verified by the orchestrator (D-9); D-7 (the sitting's shape) and D-8 (the base checked) recorded. The stage coordinator has granted: one build place for the measuring build after the quiet, the one Release simulator stand-in after it, a simulator device `b-phone-measure` to be created after the quiet, and two turns by READY.
