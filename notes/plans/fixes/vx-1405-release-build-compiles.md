@@ -19,7 +19,7 @@ Written at closeout. Until then LIVE STATUS is the truth.
 | A Release compile of the phone app (headless) | DONE — succeeded |
 | A Release compile of the core package for the Mac (headless) | DONE — succeeded |
 | The list of suites for the hosted leg | DONE (below); none of them run |
-| The full Release compile of the Mac app: the release script's own archive step | NOT STARTED — the orchestrator, under a stage claim (it needs zero Variorum instances) |
+| The full Release compile of the Mac app: the release script's own archive step | DONE on `ca872d653` — "VERDICT: PASS — 57 of 57 checks", exit 0 (EVIDENCE) |
 | `BookPanelDropLineTests` and the suites that read the changed file, hosted on the tip | NOT STARTED — the orchestrator, under a stage claim |
 | The cold review (Opus, `notes/REVIEW_PROMPT.md` verbatim) | NOT STARTED |
 | The PR and the merge | NOT STARTED — on the stage holder's GO |
@@ -142,5 +142,6 @@ By type name, all in the target `VariorumTests`. None was run by the implementer
 
 - The red, on main `952e8b6a0`: quoted under THE MECHANISM; the console log is kept at `~/dev/variorum-builds/1.7-release-console.log` on the Pro until this ticket closes.
 - The Debug compile of the Mac app with its tests, the phone's Release compile, the core package's Release compile and the core suites that read the app's sources: each quoted in its own section above.
-- The Release compile of the Mac app on the tip: PENDING.
+- **The Release compile of the Mac app on the tip** (`ca872d653`, 2026-12-24 02:06 to 02:17, the release script's archive step run alone: `Tools/Release/archive-and-export.sh --out … --version 1.7 --build 17137`, at a zero-instance window given by the stage holder): "VERDICT: PASS — 57 of 57 checks" and "archive-and-export.sh exit 0". The archive and the Developer ID export both built; the export read 1.7 (17137). This is the pin, green: on `952e8b6a0` the same step ended "** ARCHIVE FAILED **". The script warned that one registration of an archive-intermediates copy was left with the system; every app bundle it made was unregistered and its whole output folder deleted, and none whose path still exists was listed afterwards. Nothing was launched. Its `verify.txt` and `BUILD-INFO.txt` are kept beside the console logs in `~/dev/variorum-builds/` on the Pro.
+- **Read on that export, before anything is notarized:** the app's binary and its embedded `variorum-mcp` carry no coverage sections (`otool -l`: no `__llvm_prf` or `__llvm_cov` section). The phone's plain builds do carry them; that is another effort's finding and not this fix's.
 - The hosted leg on the tip: PENDING.
