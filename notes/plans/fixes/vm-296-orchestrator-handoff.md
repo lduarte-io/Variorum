@@ -1,11 +1,51 @@
 # VM-296 — the orchestrator's handoff (drafted early, kept current)
 
-**STATUS: THE SAME TAB GOES ON, 2026-12-24 05:02.** The first orchestrator (tab `L-capture`) reached the seam it
-named: the first simulator readings are recorded and read, and two questions are with her. The wave coordinator
-starts no successor tab; when this tab's conversation is summarized it continues from this file. **After any
-summary, before doing anything: re-read the top block of the memory note `vm-296-run-state.md`, this file whole,
-and the coordinator's corrections** (`waves/dec23-wave/assignments/L-capture-2.md` in the business repo), and tell
-the coordinator it is done.
+**STATUS: HANDING OVER TO A SUCCESSOR TAB, 2026-12-24 about 06:40, BEFORE the second simulator turn.** She agreed to
+successor tabs for a lead at its context limit (her word to the wave coordinator, 2026-12-24 06:19). The successor
+answers to the name `L-capture` toward `dec23-stage` (the same place in its queue, the same claim name
+`vm-296-capture`, the same promises). The old tab holds no claim, runs no build and no builder, and leaves nothing
+uncommitted. **Read first:** the top block of the memory note `vm-296-run-state.md`, this file whole, and the
+coordinator's corrections (`waves/dec23-wave/assignments/L-capture-2.md` in the business repo; where its points 2, 5
+and 6 are overtaken, "What changed since the corrections" below says how).
+
+**What changed since the corrections were written (all verified by the old tab):**
+- The sentence on her page about the Library's search field is corrected (her questions page and the record's
+  §3.11): the box against a plain field is NOT established yet.
+- The queued request is no longer a request: `dec23-stage` has taken READY for **one turn of 25 minutes at about
+  08:05 on 2026-12-24** (possibly earlier), claim `vm-296-capture`, this run's own simulator only. Its steps are
+  agreed: boot and settle; QUIET 1, the whole tap suite (about six minutes, timed); QUIET 2, the Open suite (about
+  five, timed); one recorded Open; shutdown; release. Dropped if short: the recorded Open first, then the Open
+  suite, never QUIET 1.
+- The measuring code for that turn is BUILT (the UI scheme, `** TEST BUILD SUCCEEDED **`; the record's §10.2, "The
+  second turn, in order", has the commands). The phone app also compiles in Release (`** BUILD SUCCEEDED **`,
+  2026-12-24 06:30), so that compile is no longer owed unless the code moves.
+- 1.7 was released (05:19) and is on her phone (about 05:50, as built, with the coverage counters).
+- The builder that built part three cannot be resumed from another tab. **The turn is run by a FRESH Opus builder**
+  briefed from the record's §10.6 ("Under the claim") and §10.2's "The second turn, in order".
+
+**The second turn: the orchestrator's own part, step by step.**
+1. By about 07:30 start a fresh `opus-implementer` (`model: opus`) and tell it: read the record's §1 to §7, §3.11,
+   §10.1, §10.3, §10.5, §10.6 and all of §10.2; build nothing; then stop and report "read in, ready for the claim
+   line". Builds pause for everyone from 07:45; it needs none.
+2. On `dec23-stage`'s GO, take the claim YOURSELF with its exact line, at once. Note the end time. Resume the builder
+   with: the claim is held as `vm-296-capture` until that time; do not claim again; release at the end with
+   `cd ~/dev/variorum && Tools/stage release --who vm-296-capture`, the device shut down first; start step 1 now.
+3. Tell `dec23-stage` in one line that the settle has begun.
+4. The handshake is by files in `~/dev/variorum-vm-296/App/Variorum/DerivedData/vm-296-s-evidence/`. Wait in the
+   foreground for `quiet-1.ask` (a loop of `sleep 3`, the Bash timeout at ten minutes). When it appears send
+   `dec23-stage` "QUIET 1"; on its answer write `quiet-1.go` holding the load number and its time. **A go counts
+   only if it is written after its ask.** The same with `quiet-2.ask` and `quiet-2.go` for the Open suite. Read
+   `note-to-orchestrator.txt` there each time; a builder never ends its turn to tell you something.
+5. If `dec23-stage` says a stretch was spoiled while it runs, do not stop the builder for counts; mark the times.
+6. After the release: one line to `dec23-stage` with each run's own result line (read them from the evidence
+   folders' `console.log`), and ask it for the clean and spoiled clock times; write its answer to
+   `quiet-verdict.txt` and tell the builder to lay every time against those windows, twice (all readings; clean
+   only).
+7. Then read "The second readings" against the record's §3.11. What they must settle: the box against the plain
+   field, clean, in one stretch; whether the note's words are in the page long before they are drawn (the new mark)
+   and so whether the hold is the note's call for the keyboard; whether an Open with the keyboard down is fast.
+   Correct her page and the record at once if the clean control changes the picture, and say so to her in plain
+   chat.
 
 **Three corrections that bind, from a cold read of this file (2026-12-24):**
 1. The plain-field comparison is NOT established: every control reading was spoiled. Say only what is measured; the
