@@ -250,14 +250,14 @@ Do every headless piece first: the reading, the trace, the suite compiling under
 | B. The trace | DONE: every amount measured, and what the run contradicted is listed under the table. One reading has no trace yet: opening a side panel moves the page |
 | C. VX-328 and its class | DONE but for a book's List, Index, Book and Read in Study and Book's exact floor (an instrument error, corrected, waiting for the second window). VX-328 is green today; its class is red |
 | D. The proposal | DONE: measured, re-read, the recommendation stands (shape B) and rests on no time; two of its own conditions stay open |
-| E. The second window | IN PROGRESS: the corrected mode suite, the waiting-pane pin and the book suite typecheck; being built, `clean` and `p1`, one at a time at background priority |
+| E. The second window | READY, NOT RUN: both builds are made and set aside (`DerivedData/vx1397-variants/clean` and `p1`), the tree is clean. To run: `clean` with `SplitModeStabilityTests` and `SplitBookTests`; `p1` with `SplitModeStabilityTests`. It settles: Write's page at the laptop size (unexplained until then), the Q-5 pin (expected RED in all twelve cases on `clean`), whether a mounted board holds still (`p1`, the recommendation's open condition), a book's four other modes in Study, Book's floor, and F-1 |
 
 **Two throwaway builds, never committed (named here before either starts).** Each is one local edit to product code, built, its built products set aside, and the edit undone with `git checkout -- <file>` on a file this batch does not otherwise touch. A fresh session that finds either edit in `git diff` undoes it.
 
 - **P-1, both panes mounted:** `PaneMount.kind(of:focused:windowIsKey:)` in `Workspace/WorkspaceNavigation.swift` answers by window alone (`windowIsKey ? .live : .readCheap`). It is not the second build shape; it is the cheapest way to MEASURE what a pane keeps when its surface is not taken down, and what breaks when nothing else changes.
 - **R-350, the Library's clip taken out:** the two lines VX-350 added to `LibraryCatalogView`'s list column (`.frame(minWidth: 0, …)`, `.clipped()`), to test the belief that they are what stopped the Library drawing past the divider.
 
-Both were built on 2026-12-23 and undone. P-1 is built once more on 2026-12-24 (from 00:46) for the second window, with the same one-line edit undone the same way; R-350 is not needed again.
+Both were built on 2026-12-23 and undone. P-1 was built once more on 2026-12-24 (00:45 to 00:52) for the second window and undone the same way; R-350 is not needed again. `git diff` against the last commit is empty, and `DerivedData/vx1397` holds the clean tree's build.
 
 #### Words used below
 
@@ -522,7 +522,7 @@ This answers the objection on the record: shape B should not be built without a 
 
 | Pin | Its assertion | State |
 |---|---|---|
-| `SplitModeStabilityTests.aWaitingPaneShowsItsOwnModeWhereSheLeftIt`, six modes at two sizes (Q-5) | After the other pane is made active, the waiting pane's page fills the same rectangle of the pane, its words stand in the same column (left edge and measure), its length is within a twentieth, and the same line, text pane or offset is at the top, each to 1 pt. Geometry only: a perfect double would pass | WRITTEN, not compiled, not run. Expected RED in all twelve cases today |
+| `SplitModeStabilityTests.aWaitingPaneShowsItsOwnModeWhereSheLeftIt`, six modes at two sizes (Q-5) | After the other pane is made active, the waiting pane's page fills the same rectangle of the pane, its words stand in the same column (left edge and measure), its length is within a twentieth, and the same line, text pane or offset is at the top, each to 1 pt. Geometry only: a perfect double would pass | WRITTEN, compiled, not run. Expected RED in all twelve cases today |
 | `SplitModeStabilityTests.aPaneComesBackInItsModeOnItsPage` | the same place on return | corrected to compare Write's line; not run since |
 | The surface is never rebuilt (invariant 3) | the pane's text view and scroll view are the same objects (`===`) before and after five round trips | U1a; it names shape B's build, so it is not written here |
 | A waiting pane takes no edit (invariant 4) | with a pane waiting: its text views answer `isEditable == false`; a routed act, a drop and the find bar's Replace leave its text unchanged; its undo is not reachable by ⌘Z | U1a |
