@@ -46,10 +46,17 @@ struct DropPicture {
     /// The points of `region` (the view's own space, from its top left) whose
     /// colour differs from `before`'s by at least `ratio` to 1. WCAG asks 3 to
     /// 1 of a mark that says something; just over 1 finds any change at all.
+    /// Two pictures of different sizes, or a region off the picture, say nothing:
+    /// that is an issue of the pin's own, never a quiet "no change".
     func changes(since before: DropPicture, in region: CGRect, contrast ratio: Double) -> [CGPoint] {
-        guard before.width == width, before.height == height else { return [] }
-        let columns = max(0, Int(region.minX * scale))..<min(width, max(0, Int(region.maxX * scale)))
-        let rows = max(0, Int(region.minY * scale))..<min(height, max(0, Int(region.maxY * scale)))
+        let whole = CGRect(x: 0, y: 0, width: CGFloat(width) / scale, height: CGFloat(height) / scale)
+        let inside = region.intersection(whole)
+        guard before.width == width, before.height == height, !inside.isEmpty else {
+            Issue.record("nothing to compare: \(region) in \(whole), before \(before.width) by \(before.height)")
+            return []
+        }
+        let columns = Int(inside.minX * scale)..<min(width, Int(inside.maxX * scale))
+        let rows = Int(inside.minY * scale)..<min(height, Int(inside.maxY * scale))
         var found: [CGPoint] = []
         for y in rows {
             for x in columns {

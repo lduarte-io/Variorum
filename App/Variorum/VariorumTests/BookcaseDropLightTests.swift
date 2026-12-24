@@ -161,7 +161,7 @@ struct BookcaseDropLightTests {
             book = try ops.createReading(name: "a book with a long title", kind: .book, shelfId: work.id)
         } _: { board in
             let names = try board.names()
-            #expect(names.count == 3, "starred, Work, Ideas (\(names.count))")
+            try #require(names.count == 3, "starred, Work, Ideas (\(names.count))")
             let pasteboard = try await Board.pasteboard(board.model.beginDrag(.book(book.id)))
             defer { pasteboard.releaseGlobally() }
 
@@ -229,7 +229,7 @@ struct BookcaseDropLightTests {
             shelves = try ["Work", "Ideas", "Later"].map { try ops.createShelf(name: $0) }
         } _: { board in
             let names = try board.names()
-            #expect(names.count == 4, "starred and the three shelves (\(names.count))")
+            try #require(names.count == 4, "starred and the three shelves (\(names.count))")
             let pasteboard = try await Board.pasteboard(board.model.beginDrag(.shelf(shelves[0].id)))
             defer { pasteboard.releaseGlobally() }
             let strip = try #require(BookcaseRowOracle.frame(BookcaseRowOracle.stripKey, in: board.session))
