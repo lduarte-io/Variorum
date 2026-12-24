@@ -514,7 +514,7 @@ What is not known about way 1: the name of the class behind the stock storage on
 **The three checks.**
 1. *Still the view's storage.* At the end of every change: the view's storage is the same object, it still has the listening class, and the content storage behind the view's layout manager holds that object. Written as a count, "still ours n of n".
 2. *Nothing passes it.* Item 7's comparison, at every change, programmatic ones included. Every miss is counted and its true difference written.
-3. *What it costs.* Hosted, on the 100,000-word fixture, with the measuring functions `MobilePerfWalkTests` already has (`openSurface`, `typingSamples`): three legs, no ear, ear without a record, ear with a record; median and 95th percentile per key at the top and at the end of the note. For reference only, that suite's own comments give 6 to 8 ms as the simulator's median per key at 100,000 words, in Debug. On the phone: the recorder times itself, and each change's line carries its own cost, so the long note's visit states it.
+3. *What it costs.* Hosted, on the 100,000-word fixture, with the measuring shape `MobilePerfWalkTests` already has (its functions are private to that file, so the new test holds a copy; they type by writing to the storage after the gate's yes, not through a keyboard): three legs, no ear, ear without a record, ear with a record; median and 95th percentile per key at the top and at the end of the note. For reference only, that suite's own comments give 6 to 8 ms as the simulator's median per key at 100,000 words, in Debug. On the phone: the recorder times itself, and each change's line carries its own cost, so the long note's visit states it.
 
 #### P3 — each row of 6.6: can it be measured as written?
 
@@ -566,6 +566,92 @@ The lengths are constants in one place. Four seconds is chosen so that a tap one
 **The same in both kinds of pass.** The line that shows it does not know whether a hold stands, and nothing it reads differs between them.
 
 **Beside it, a small proposal:** while Record is on, the first plate reads "Recording" instead of "Measuring build", so that a relaunch with recording off is seen at once (P12, point 3).
+
+#### P6 — the one-tap seed, and Reset
+
+**The operations it uses, all existing,** run through the session's own runner on a facade with no undo stack (as the app's other seeders do, so nothing of it lands on the undo list): `createReading(name:kind:)` for the book "Measuring"; `newPostInReading(_:title:profile:at:)` for each note, at the end of the book in the sitting's order; `newBlock(in:text:at:)` for each block; `lockVariant(_:)` for the locked upper block of P; `importBlocks(into:text:)` for the long note. No schema change, no operation change.
+
+**The notes, in D-7's order,** titled by row and copy: S; 1a (1 of 5 to 5 of 5); 1a+; 1b; 1b+; 1c (1 of 5 to 5 of 5); 1e (1 of 4 to 4 of 4); 1f (1 of 2 is C, 2 of 2 is P); 1a++; Held Backspace; 1d; 1h; Long. That is 25 with the long one, 26 with 1h's proposed spare. The titles do not say which copies of 1c are held.
+
+**The marker word** goes second to last in the last paragraph, before a fixed last word, so that the place where her caret goes always reads the same: T's last block is `Charlie last paragraph <marker> grove`; C's is `Gamma three <marker> grove` (C as written in 6.4 has no room for one that survives the row's own edit); P's lower block the same way; in L and the long note it closes the first paragraph. The markers come from a fixed list of ordinary words, one per note, and a second seeding uses the next part of the list.
+
+**Which probe a note is armed for.** A small file of the build's own, `Application Support/Measuring/seeded-notes.json`, inside the app's container: the book's id, and for each note its id, row, copy, marker, probe, the kind of cue, and the shape of 1e's change. Nothing is written in the library to say so. It is read once at launch, before the shell, and held in memory. It is written when the seeding begins ("in progress") and again when it ends, so a kill halfway is seen: the next Start removes the half-made book and makes it again.
+
+**The long note without freezing the app.** Its words come from `MobilePerfFixtureSeeder.megaProse(targetWords: 100_000)`, a pure function that gives the same text every time, called off the main thread; C's three short paragraphs are put in at paragraph 60. It is stored by `importBlocks`, 50 paragraphs to a turn, one transaction each, about 28 turns, with a pause between turns so that nothing else waits long for the runner. The screen says how far it has come. It is made last.
+
+**The furniture comes first.** One correction to T5's trap, from the code: the starter Journal and the sample book are not set off by any write. Five creation doors announce the first write (`noteFirstWrite` in the capture box, a new book, a snippet, and twice in Today); typing in an existing note does not, and neither would a seed that writes through the runner. So nothing would run by itself in the sitting, but one stray tap on New Note would start thirteen or more imports under a timed row. The seed therefore spends it on purpose: Start calls the furniture's own `run()`, which does the work once, joins it if it is already going, and returns when it is done. That needs one line in `VariorumMobileApp.swift`, after `furniture.prime()` has returned (before it, the occasion would be spent on an unread fact and would seed nothing): it hands the session and the furniture to the measuring code. The record then says when it began, when it finished and what it did. The book is made after it, because the starter Journal declines to be made in a library that already has a book.
+
+**Reset,** one tap: `deleteReadingWithNotes(_:)` takes the book and its notes to the Trash in one act; the table is emptied; the record file is renamed with a number and kept, not deleted, so that a wrong tap after the sitting cannot lose it. A new Start then makes new notes.
+
+#### P7 — the Measuring screen
+
+A row "Measuring…" at the foot of Settings ▸ Diagnostics (`MobileSettingsView.diagnosticsGroup`), behind the flag, opening a sheet of the same shape as the timing readout beside it: the phone's one sheet header, one scrolling list in groups, the phone's own rows and switches, no control of its own. Its words, all in sentence case (in the Terminal voice every chrome word is drawn in lower case, as everywhere):
+
+| Group | Label | What it does |
+|---|---|---|
+| Sitting | **Start** | (1) the furniture, (2) the book, if it is not there, (3) Record and the three probes on, (4) closes Settings and opens the book. Pressed again later it does (3) and (4) only |
+| | "Getting the library ready" · "Making the notes, 14 of 25" · "Making the long note, half done" · "Ready: 25 notes. Recording." | One line under Start, telling where it is |
+| Switches | "Record" · "Probe 1: a small change to the page" · "Probe 2: the keyboard comes back after Takes" · "Probe 3: a busy library" | Four switches. Under them: "A probe acts only in a note made for it." |
+| Record | "Export the record" | The share sheet, over the one file (its size beside it) |
+| | "Requests refused: 0" | R-A2's count |
+| | "Reset" | P6. Asks nothing; the record file is kept |
+
+Opening the book uses the door Settings already has for the pocket guide (its closure dismisses Settings and pushes a book on the stack she is on), so the shell is not edited. Per-row seeding and a "Start catch-up" button (6.5) are left out: D-7 replaces the first with one tap, and the hold runs by itself. For simulator runs a launch environment does the same acts, in the shape of `MobileWalkLaunch`: start, open a row's note, export, reset.
+
+**Recording is refused in any note the build did not seed** in one place: as an editor is attached, the recorder asks the table for its note id. No entry means no recorder, no listening storage, no probe and no cue for that editor, and every later hook finds nothing. Hooks that know only a take (saves) or only an act (the made block) are matched to the open seeded note's own takes and dropped otherwise. The only thing written about any other note is a count: "a note this build did not make was open for 12 seconds". The table is filled by the seed alone, from the ids the operations returned.
+
+#### P8 — the record's format
+
+One plain text file, `Documents/measuring-record.txt`, added to as the sitting goes: one line per event, times in milliseconds from the visit's start, ids cut to six characters, texts in quotes with `\n` for a line break. The header stands at the top and again at every launch; a summary of counts closes each visit. Lines are written in batches about a second after they happen, at every leaving, at backgrounding, and at once before a Debug stop. It is readable without a tool and small enough to send whole.
+
+A made-up sample (no run made it; every number is invented):
+
+```
+RECORD format 1 · instrument 1 · build 1.7 (1) Debug · 4C1D22A0 · iPhone18,1 · iOS 27.0.1 · language en-US
+  record on · probes 1 2 3 on · requests refused 0 · library ready 14:02:11, furniture done 14:02:40
+== visit 14 · row 1c, copy 3 of 5 · marker ochre · armed: probe 3 · opened 14:31:07.220 ==
+      0.0 open       first time · blocks a91f04 c30b7e 77d2aa · tail none · slots 3 · keyboard down
+         page        "Alpha first paragraph\n- Bravo second item\nCharlie last paragraph ochre grove"
+   2140.3 selection  (74,0)
+   3011.8 asked 1    (74,0) "\n" by the keyboard · marked none · yes
+   3012.6 change 1   1 part: (74,0) "" -> "\n" · first (74,1) +1 · final (74,1) +1 · routed: opens the tail · page matches · own cost 0.09
+   3013.4 selection  (75,0)
+   3021.0 frame      after change 1
+   3390.2 asked 2    (75,0) "D" by the keyboard · marked none · yes
+   3390.9 change 2   1 part: (75,0) "" -> "D" · first (75,1) +1 · final (75,1) +1 · routed: tail · page matches · audit 0.04 · own cost 0.10
+   ...
+   5312.7 hold       asked (1.5 s after the last key)
+   5313.5 hold       entered
+   5813.1 idle       the clock fired · 1 paragraph to make: "Dog" · nothing marked
+   5813.4 writer 9   asked · making a block
+   5813.9 writer 9   runner entered
+   5829.0 cue        shown
+   6702.5 takes      asked at 78 · no block there · says "Tap into a block first — takes live on blocks."
+   9313.8 hold       letting go · committed 9314.1
+   9314.6 writer 9   entered
+   9318.2 writer 9   committed · 21 statements
+   9320.9 writer 9   replied
+   9321.3 made       e4470b · in the index: a91f04 c30b7e 77d2aa e4470b · slots 3
+   9334.0 drawn      nothing to change · slots a91f04 c30b7e 77d2aa e4470b
+   9334.2 behind the hold: yes
+   9402.0 leaving    · page as left, 4 blocks
+   9440.7 rows       a91f04 "Alpha first paragraph" | c30b7e "- Bravo second item" | 77d2aa "Charlie last paragraph ochre grove" | e4470b "Dog"
+== end of visit 14 · 4 changes, 0 crossed a block without asking (0 like hers, 0 not, 0 cannot tell) · missed 0 of 4 · storage still ours 4 of 4 ==
+```
+
+**Likely size, an estimate from counting lines and not a measurement:** a typed key makes 4 to 6 lines, 350 to 500 bytes; a save or an act 5 to 8 lines; rows and page about a kilobyte at each reading. A visit of 10 to 20 keys with its reopening is 8 to 15 kilobytes. Twenty-four short notes come to 200 to 400 kilobytes, the long note to 20 to 50 (its page is never written whole). Under half a megabyte for the sitting.
+
+#### P9 — what runs at each key only because this is a Debug build
+
+| What | Where | Cost |
+|---|---|---|
+| The identity audit | `auditIdentityProjection`, at the end of every routed change (`storageDidEdit`), and after each full draw, partial draw, take swap and made block | Walks every block and reads the identity attribute over the whole note: grows with the note. The one audit that matters here |
+| The scan counter | `MarkdownScanCount.add` in the core's `MarkdownSyntax`, once for each restyle (up to three a key) | One thread-dictionary write: too small to separate |
+| Unoptimised code | All of the app, the core and the database library, compiled for Debug (the encrypted SQLite itself is a prebuilt binary) | Not an audit, and probably larger than all of them. It cannot be separated inside this build, only stated |
+
+Not Debug-only, though they look like it: the fallback check after every change, the edit trace's one read, the timing layer's marks. They run in the released app too.
+
+**How it is measured and said.** Two clock reads around the audit's one call in `storageDidEdit`, written on the change's own line ("audit 0.04"). The same line carries the whole change's time on the main thread (from the question to the end of `storageDidEdit`) and the recorder's own time. Each visit's summary gives the median and the largest of the three. So a reading of the long note can be given with the audit taken away and named as such, and with "unoptimised code" said beside it, never subtracted.
 
 ## 5. Ledger
 
