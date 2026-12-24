@@ -33,9 +33,9 @@ The format is PROVISIONAL (`notes/plans/vx-24/format-memo.md`). It is frozen onl
 | Batch 1a, the working copy of a note in core | done, checked by the orchestrator | plan §6c |
 | Batch 1b, the rest of history in core | done, checked | plan §6d |
 | Batch 1c, undoing an import (the Trash fold was built, then WITHDRAWN: undoing an import now does what deleting the note by hand does; VX-1412 carries the fold) | closed by a fresh closer; the core green; the MCP target red by one test outside this run, a re-run owed | plan §6e |
-| Batch 3, the published file in core | briefed, not started; runs after 1c | plan §6f |
+| Batch 3, the published file in core, with the published file's import | briefed in full, NOT started (a build pause was on at the cutover) | plan §6f |
 | Batch 2, the working copy's doors · batch 4, the publish sheet · batch 5, the two sides together | not briefed | plan §6a |
-| The Mac app compiled against the new core | a `build-for-testing` was running at the time of writing; its log line decides | plan ledger row 9 |
+| The Mac app compiled against the new core | NOT done: one compile was stopped for a build pause after the app target linked; it gives no verdict | plan ledger row 9 |
 | The look at today's app | done | `notes/plans/vx-24/todays-app.md` |
 | Her round 2 and the riders offer | ANSWERED (R-24-4…7) | plan §6, `notes/plans/vx-24/round-2-answers.md` |
 | Her round 3 (what a reader is told; take labels; whether an untick is remembered) | on her questions page, unanswered; nothing waits on it but the publish sheet's screen | plan §6 |
@@ -48,12 +48,15 @@ The format is PROVISIONAL (`notes/plans/vx-24/format-memo.md`). It is frozen onl
 
 ## 4. What comes next, in order
 
-1. Check batch 1c against the repo (its pins red on old, the existing Trash, restore and MCP suites unmodified), then spawn batch 3 from §6f.
-2. When her round 2 answers arrive: record them, send the examples' expected readings to the wave coordinator for the reader's lead, write round 3 to her page and her tab.
-3. Brief batch 2 (the working copy's export sheet with its two ticks and their counts; File ▸ Import… and the four drop doors reading the new file; the rider VX-118 if she adds it). Its evidence is hands-on use, including the same file opened in a separate, empty test library with no access to the source, quit and reopened.
-4. The publish sheet's screen goes to her BEFORE batch 4 is built, drawn over screenshots of today's app (`todays-app.md` says what today's app shows; take fresh screenshots under a stage claim).
-5. Batch 5 with the reader's lead: the Mac's own exports read from disk and on the blog route; the proof list is the plan's §4.
-6. The ladder, the closeout ritual, the handoff to her. Report apart: the Mac side ready to merge, and the two sides proven together.
+1. **When the stage holder writes "builds free"** (a pause for the phone's timed tests was running at the cutover): re-run the MCP target yourself, `taskpolicy -b swift test -j 4 --filter VariorumMCPTests`, quote its result line in the plan's §6e and on VX-1210, and tell the stage holder. If the same test is red again alone, it is no flake: it needs tracing before this run's merge (the gate rule in the skill).
+2. **Spawn batch 3 from the plan's §6f** (a fresh `opus-implementer`, model opus, xhigh; the prompt points at §6b, §6f, the memo, `agreed-with-the-reader.md` and `proof-with-the-reader.md`). Its last pieces are the published file's import and the exchange files with the author's ticks and a SHA-256 beside each.
+3. **After batch 3:** the app compile (`build-for-testing`, Debug, `taskpolicy -b`, `-jobs 4`, on a clean tree, with no implementer live in the worktree); then write the four exchange files with `VX24_EXAMPLES_OUT` and send their folder to the reader's lead and one line to the wave coordinator.
+4. **From the reader's lead you are owed** the built reader page with its version, its SHA-256 and the instructions for putting a file's bytes in, and the bytes of its two extra test files ("Crossing", and one whose passage ids are `default` and `chosen`). The Mac's decoder is tested on both files.
+5. **Her round 3** is on her questions page. When an answer comes (in the tab, or relayed by the coordinator in her words): record it in the plan's §6 the same turn, rewrite the page file, commit it by path.
+6. **Brief batch 2** (the working copy's export sheet with its two ticks and their counts and plain words about what history holds; File ▸ Import… and the four drop doors reading both kinds of file; the rider VX-118, after telling the drags run what is touched). Its evidence is hands-on use under a stage claim, including the same file opened in a separate, empty test library with no access to the source, quit and reopened.
+7. **The publish sheet's screen goes to her BEFORE batch 4 is built,** drawn over screenshots of today's app (`todays-app.md`), with the names of the two files and their doors on it, and how the optional web page is offered at the press (R-24-5). Batch 4 owes `proof-with-the-reader.md` §3 whole.
+8. **Batch 5 with the reader's lead,** only on the Mac's own files; the proof list is the plan's §4 with `proof-with-the-reader.md`.
+9. **The ladder** over the run's whole diff, then the closeout ritual. Before the merge: a ready line to the stage holder and the wave coordinator, the independent read of the format, the stage holder's GO. Report apart: the Mac side ready to merge, and the two sides proven together.
 
 ## 5. Lessons of this session's machinery
 
