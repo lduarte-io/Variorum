@@ -76,17 +76,15 @@ struct NoteWindowView: View {
     /// THE MOUNT RULE, the same one fork the shell consults — with the
     /// window's key-ness as its second input. A note-only window beside the
     /// one she is typing in mounts NOTHING live.
-    private var live: Bool {
-        PaneMount.kind(
-            of: .primary, focused: router.workspace.focusedPane,
-            windowIsKey: windows.isKey(windowID)) == .live
+    private var mount: PaneMount.Kind {
+        router.workspace.mount(of: .primary, windowIsKey: windows.isKey(windowID))
     }
 
     var body: some View {
         let tokens = theme.tokens(for: scheme)
         PaneHost(
             tokens: tokens, session: session, workspace: router.workspace, pane: .primary,
-            focused: live, split: false,
+            mount: mount, split: false,
             // No history here, so the ← and → are grey and neither can be
             // reached — VISIBLE-and-grey rather than absent, the same honesty
             // the window's app-scope greys carry.
@@ -101,7 +99,7 @@ struct NoteWindowView: View {
                 MembershipChip.ascend(bookID: bookID, postID: postID)
             }
         ) {
-            if live {
+            if mount.mountsSurface {
                 // This window has no sidebar, so the mode row rides the
                 // masthead here (and only here — R5-12).
                 PostDetailView(session: session, postID: postID, showsModeSwitcher: true)

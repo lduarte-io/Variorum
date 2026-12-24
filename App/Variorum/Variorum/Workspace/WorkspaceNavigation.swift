@@ -41,63 +41,63 @@ nonisolated struct PaneID: Hashable, Sendable {
     static let primary = PaneID("primary")
 }
 
-// MARK: - The mount rule (13f batch 4, item 2 — P-3 across panes)
+// MARK: - The mount rule (P-3 across panes)
 
-/// WHAT A PANE MOUNTS — and the whole of P-3's extension to panes, as one
-/// pure decision rather than a new mechanism.
+/// **WHAT A PANE MOUNTS, and which pane is live** — the whole of P-3's
+/// extension to panes, as one pure decision. It is the app's ONE source of
+/// liveness between panes and windows: `PaneHost` hands a pane's verdict to its
+/// subtree once (`EnvironmentValues.paneMount`), and nothing below derives it
+/// again from focus, key-ness or mounting.
 ///
-/// **Why this is the entire extension** (traced at the batch-4 gate, ruled
-/// approved): `PaneTextAuthority` already enforces exactly-one-live-ring,
-/// and it enforces it INSIDE one authority. Every authority owner
-/// (`TakesViewModel`, Compare's model, `CanvasViewModel`, `BlockTOCView`)
-/// and every routed-command handler (`EditorView`, `TakesBoardView`,
-/// `LensesBoardView`, `CompareBoardView`, `CanvasView`) is mounted by a
-/// detail host. So two panes are safe exactly when at most ONE of them
-/// mounts a live surface — at which point the app-scoped singletons that
-/// assume one detail (`CommandRouter`'s single detail registration, its
-/// LIFO handler stack, `EditorRouter.active`) keep being correct with no
-/// change at all. That is `SpreadBookView`'s shape (13c 2B, where the
-/// reasons are written out), generalized from two pages to N panes.
+/// **Exactly one pane, in exactly one window, is `.live`.** The app has one
+/// detail registration behind ⌘1–⌘7 and the sidebar rail, one LIFO handler
+/// stack behind ⌘S and every structural act, one `EditorRouter.active`, and one
+/// live ring (`PaneTextAuthority`). Each belongs to the live pane, taken when
+/// the verdict arrives and let go when it leaves — so a surface may stay on
+/// screen while its pane waits without any of them naming the wrong note.
 ///
-/// The alternative — both panes live, liveness suppressed by a third
-/// disjunct beside `sealed || structuralInFlight` — was named and REJECTED
-/// at the gate: it needs the flag threaded into five surfaces AND a
-/// pane-keyed rewrite of all three singletons, which multiplies exactly
-/// what P-3 exists to prevent.
+/// Whether a pane that is not the live one of its window keeps its surface
+/// (`.waiting`) or draws the read tier (`.readCheap`) is an input, the
+/// workspace's own (`WorkspaceModel.keepsWaitingSurfaces`): per window, never a
+/// global. A pane is a key and a rectangle: nothing here knows left, right, or
+/// two.
 nonisolated enum PaneMount {
     enum Kind: Equatable, Sendable {
-        /// Mounts the full detail surface: authority owner, command
-        /// handler, live editor.
+        /// The one pane she works in: its surface is mounted and holds every
+        /// registration, the keyboard and the live ring.
         case live
+        /// Another pane of the key window: its own surface stays mounted,
+        /// holds none of them and takes no edit.
+        case waiting
         /// Renders read-cheap — no authority, no handler, no live editor.
         case readCheap
+
+        var isLive: Bool { self == .live }
+        /// The pane holds its own surface, live or not.
+        var mountsSurface: Bool { self != .readCheap }
     }
 
-    /// **13f batch 5b — the KEY-WINDOW gate, on this same fork** (the
-    /// architect's ruling (b)). The rule reads: *exactly one pane, in
-    /// exactly one window, mounts a live surface.* A second window would
-    /// otherwise give the app two live surfaces, and every consequence the
-    /// pane-level audit relies on — ONE detail registration behind ⌘1–⌘6
-    /// and the sidebar rail, ONE entry in the LIFO handler stack behind ⌘S
-    /// and every structural act, ONE `EditorRouter.active` — would break at
-    /// app scale in exactly the way `SpreadBookView` names.
-    ///
-    /// `windowIsKey` defaults to true so that this remains ONE fork rather
-    /// than two: every batch-4 pin over the pane rule reads unchanged (the
-    /// parity proof that the window gate is an addition, not an
-    /// adjustment), and callers who know about windows pass the input.
+    /// **The KEY-WINDOW gate sits on this same fork**: a window that is not
+    /// key mounts no surface at all. A second window would otherwise give the
+    /// app two live surfaces, at app scale.
     ///
     /// The key-ness handed in here is `WindowRegistry`'s **sticky**
     /// last-known-key, never a literal `keyWindow`-now — see that file.
-    static func kind(of pane: PaneID, focused: PaneID, windowIsKey: Bool = true) -> Kind {
-        windowIsKey && pane == focused ? .live : .readCheap
+    ///
+    /// `windowIsKey` and `othersWait` default to one window whose other panes
+    /// draw the read tier, so the pane rule reads by itself.
+    static func kind(
+        of pane: PaneID, focused: PaneID, windowIsKey: Bool = true, othersWait: Bool = false
+    ) -> Kind {
+        guard windowIsKey else { return .readCheap }
+        guard pane != focused else { return .live }
+        return othersWait ? .waiting : .readCheap
     }
 
-    /// How many panes mount a live surface. **ONE**, for any pane
-    /// collection and any focus — the invariant the split's safety rests
-    /// on, stated as arithmetic so a pin can hold it. If this ever answers
-    /// more than one, the flight latch must move to a post-keyed shared
-    /// authority BEFORE that ships (the batch-4 gate ruling, condition c).
+    /// How many panes are live. **ONE**, for any pane collection and any
+    /// focus — the invariant the split's safety rests on, stated as arithmetic
+    /// so a pin can hold it. Whether the others wait or draw the read tier
+    /// never moves it.
     static func liveCount(panes: [PaneID], focused: PaneID, windowIsKey: Bool = true) -> Int {
         panes.filter { kind(of: $0, focused: focused, windowIsKey: windowIsKey) == .live }.count
     }

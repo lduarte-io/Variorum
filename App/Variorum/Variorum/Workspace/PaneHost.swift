@@ -12,17 +12,17 @@
 //    from" is the PANE's fact; batch 5 gave it its second half — "in
 //    <book>" — for the same reason, and 13k K11 made both, plus the tag
 //    door and a real forward door, one constant icon row), and —
-//    when the pane is NOT focused — a quiet name line, because a focused
-//    pane brings its own masthead and an unfocused one would otherwise be
-//    anonymous. **The difference between a full masthead and a thin name
-//    line IS the focus signal**, which is a better thing to have than a
-//    border.
+//    when the pane draws the read tier — a quiet name line, because a pane
+//    holding its own surface brings its own masthead and one that does not
+//    would otherwise be anonymous.
 //  - **Per window** (and therefore not here): the sidebar, the status
 //    toast, the ⌘K palette.
 //
-//  Nothing in this file decides anything: the mount fork is `PaneMount`'s
-//  and the shell's, the chip's arithmetic is `NavigationHistory`'s, and the
-//  books' order is `BookChooserOrder`'s.
+//  Nothing in this file decides anything: what the pane mounts is `PaneMount`'s
+//  verdict, handed in by the shell and handed down from here ONCE, to
+//  everything the pane holds (`EnvironmentValues.paneMount`); the chip's
+//  arithmetic is `NavigationHistory`'s, and the books' order is
+//  `BookChooserOrder`'s.
 //
 
 import GRDB // AsyncValueObservation iteration
@@ -36,9 +36,9 @@ struct PaneHost<Content: View>: View {
     let session: AppSession
     let workspace: WorkspaceModel
     let pane: PaneID
-    /// True for exactly one pane (`PaneMount.liveCount`), and the reason
-    /// this one shows a masthead-bearing detail and the others do not.
-    let focused: Bool
+    /// The pane's verdict — `.live` for exactly one pane
+    /// (`PaneMount.liveCount`).
+    let mount: PaneMount.Kind
     /// Whether a split exists at all — with one pane there is nothing to
     /// signal, so the name line stays away and the chrome reads as it did
     /// before the split existed.
@@ -75,6 +75,8 @@ struct PaneHost<Content: View>: View {
     /// observation does not re-run at autosave rate on the table autosave
     /// writes (its own doc comment carries the reasoning).
     @State private var trayCounts = Queries.TrayCounts(deleted: 0, preservedOriginals: 0)
+
+    @State private var keyboard = PaneKeyboard()
 
     /// The note this pane holds, if it holds one (a scraps container counts
     /// — it is a container with memberships like any other).
@@ -123,7 +125,7 @@ struct PaneHost<Content: View>: View {
                 bar
                 Divider().overlay(tokens.line)
             }
-            if split, !focused, let selection = workspace.selections[pane] {
+            if split, !mount.mountsSurface, let selection = workspace.selections[pane] {
                 nameLine(selection)
                 Divider().overlay(tokens.line)
             }
@@ -135,7 +137,15 @@ struct PaneHost<Content: View>: View {
         // their own door. A background, so it draws nothing and eats
         // nothing; see `PaneFocusCatcher` for the trace and the reasoning.
         .background {
-            PaneFocusCatcher(active: split && !focused, onFocus: onFocus)
+            PaneFocusCatcher(active: split && !mount.isLive, onFocus: onFocus)
+        }
+        .background { PaneKeyboardReader(keyboard: keyboard) }
+        .environment(\.paneMount, mount)
+        .environment(\.paneKeyboard, keyboard)
+        // A surface taken down takes its keyboard with it; one that stays does
+        // not, so the pane lets it go.
+        .onChange(of: mount) { _, now in
+            if now == .waiting { keyboard.letGo() }
         }
         .task(id: noteID) { await loadBooks() }
         .task(id: notePostID) { await watchTray() }
@@ -145,17 +155,16 @@ struct PaneHost<Content: View>: View {
     /// this pane's note's tray — in the SIDE PANEL, which is the detail's,
     /// not this bar's.
     ///
-    /// The pane is focused FIRST, and that is the whole subtlety: an
-    /// unfocused pane renders read-cheap, so there is no `PostDetailView`
-    /// mounted to hold an inspector. The request is parked on the router
-    /// (stamped with its post) and the arriving detail consumes it on
-    /// registration — the `pendingWriteIntent` choreography, one act over.
+    /// The pane is focused FIRST, and that is the whole subtlety: only the
+    /// live pane's detail is registered to hold an inspector. The request is
+    /// parked on the router (stamped with its post) and the detail consumes it
+    /// when it registers — the `pendingWriteIntent` choreography, one act over.
     /// Focusing an already-focused pane is a no-op, so the ordinary case
     /// costs nothing.
     private func openTray(_ postID: String) {
         let request = TrayRequest(postID: postID)
         if session.commandRouter.requestNoteTray(request) { return }
-        // Not mounted: focus this pane and let the arriving detail consume it.
+        // Not registered: focus this pane and let its detail consume it.
         onFocus()
         session.commandRouter.pendingTrayRequest = request
     }

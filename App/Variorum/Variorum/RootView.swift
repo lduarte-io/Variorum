@@ -1376,16 +1376,14 @@ struct RootView: View {
 
     private func paneHost(_ pane: PaneID, split: Bool, tokens: VoiceTokens) -> some View {
         // THE MOUNT RULE, consulted as the one fork (with the key-window
-        // gate on the same fork): exactly one
-        // pane, in exactly one WINDOW, mounts a live surface — an authority
-        // owner, a routed-command handler, a live editor. Everything else
-        // renders read-cheap, which is why the app-scoped singletons that
-        // assume one detail keep being correct with two windows open.
-        let live = PaneMount.kind(
-            of: pane, focused: router.workspace.focusedPane, windowIsKey: windowIsKey) == .live
+        // gate on the same fork): exactly one pane, in exactly one WINDOW, is
+        // live — the registered detail, the routed-command handler, the live
+        // editor — which is why the app-scoped singletons that assume one
+        // detail stay correct with two panes and with two windows open.
+        let mount = router.workspace.mount(of: pane, windowIsKey: windowIsKey)
         return PaneHost(
             tokens: tokens, session: session, workspace: router.workspace, pane: pane,
-            focused: live, split: split,
+            mount: mount, split: split,
             onBack: {
                 router.workspace.focus(pane)
                 router.goBack(in: pane)
@@ -1402,19 +1400,20 @@ struct RootView: View {
             // link does — one shell decision, two doors.
             onOpenBook: { bookID, postID in openBook(bookID, at: postID, in: pane) }
         ) {
-            paneDetail(router.workspace.selections[pane], pane: pane, live: live)
+            paneDetail(router.workspace.selections[pane], pane: pane, mount: mount)
         }
     }
 
-    /// What ONE pane shows. `live` is `PaneMount`'s verdict: the focused
-    /// pane mounts the full surface, the others render read-cheap — a NOTE
-    /// as `ReadPostView` (whose standing click-to-focus door migrates the
-    /// ring, exactly the Book spread's sibling page), a BOOK through its
-    /// own focus authority, and every list surface unchanged, because a
+    /// What ONE pane shows. `mount` is `PaneMount`'s verdict: a NOTE pane holds
+    /// its own surface while it is live or waiting (which of the two it is, the
+    /// surface reads from its environment) and draws the read tier otherwise —
+    /// `ReadPostView`, whose standing click-to-focus door migrates the ring,
+    /// exactly the Book spread's sibling page. A BOOK blurs through its own
+    /// focus authority, and every list surface is unchanged, because a
     /// list owns no authority and registers no handler.
     @ViewBuilder
     private func paneDetail(
-        _ selection: SidebarSelection?, pane: PaneID, live: Bool
+        _ selection: SidebarSelection?, pane: PaneID, mount: PaneMount.Kind
     ) -> some View {
         let openHere = opener(pane)
         switch selection {
@@ -1475,7 +1474,7 @@ struct RootView: View {
                 open(.pool(target.poolID), blockID: target.blockID, in: pane)
             }
         case .post(let postID):
-            if live {
+            if mount.mountsSurface {
                 // The mode switcher — Write / Takes / Compare over one post,
                 // one store.
                 PostDetailView(
@@ -1523,7 +1522,7 @@ struct RootView: View {
             // a second reason for one mechanism to answer nil, never a second
             // mechanism.
             BookView(
-                session: session, readingID: readingID, paneFocused: live,
+                session: session, readingID: readingID, paneFocused: mount.isLive,
                 onPaneFocusRequest: { router.workspace.focus(pane) },
                 // The ascent's landing, handed to the book it
                 // named and to no other.
@@ -1542,12 +1541,12 @@ struct RootView: View {
                 // VX-570: ⌥⌘N's request, handed to the book it
                 // names in the LIVE (focused) pane only — a second pane on the
                 // same book never mints twice.
-                mintRequest: live && router.bookMintRequest?.bookID == readingID
+                mintRequest: mount.isLive && router.bookMintRequest?.bookID == readingID
                     ? router.bookMintRequest?.token : nil,
                 onMintRequestConsumed: { router.bookMintRequest = nil },
                 // VX-1038: the tagging act's request, the same live-pane
                 // rule as ⌥⌘N's.
-                tagRequest: live && router.bookTagRequest?.bookID == readingID
+                tagRequest: mount.isLive && router.bookTagRequest?.bookID == readingID
                     ? router.bookTagRequest?.token : nil,
                 onTagRequestConsumed: { router.bookTagRequest = nil },
                 // The book publishes what its sidebar box shows.
@@ -1586,7 +1585,7 @@ struct RootView: View {
                     openInNewWindow: openInNewWindow))
                 .id(readingID)
         case .pool(let poolID):
-            if live {
+            if mount.mountsSurface {
                 // A scraps container ("Blocks") opens in the ordinary detail
                 // editor; the canvas is its second face.
                 PoolDetailView(

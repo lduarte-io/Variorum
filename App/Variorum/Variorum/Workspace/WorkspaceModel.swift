@@ -43,9 +43,21 @@ final class WorkspaceModel {
     /// the FOCUSED pane's entry, which is what makes a sidebar click target
     /// the focused pane by construction.
     private(set) var selections: [PaneID: SidebarSelection] = [.primary: .shelf]
-    /// The pane under her hands — and, by `PaneMount`, the only one that
-    /// mounts a live surface.
+    /// The pane under her hands — and, by `PaneMount`, the only one whose
+    /// surface is live.
     private(set) var focusedPane: PaneID = .primary
+    /// Whether a pane that is not the focused one keeps its own surface while
+    /// it waits (`PaneMount.Kind.waiting`) or draws the read tier. One input of
+    /// the one mount rule, held here because it is the window's.
+    var keepsWaitingSurfaces = false
+
+    /// What `pane` mounts in this workspace: the ONE verdict, with the window's
+    /// key-ness handed in by the shell that knows its window.
+    func mount(of pane: PaneID, windowIsKey: Bool) -> PaneMount.Kind {
+        PaneMount.kind(
+            of: pane, focused: focusedPane, windowIsKey: windowIsKey,
+            othersWait: keepsWaitingSurfaces)
+    }
     /// Divider positions (see `PaneLayout`); empty while one pane exists.
     private(set) var splitFractions: [Double] = []
 
