@@ -11,7 +11,7 @@ Written at closeout. Until then LIVE STATUS is the truth.
 | Piece | State |
 |---|---|
 | The mechanism, traced | DONE (below) |
-| The fix: the two call sites | NOT STARTED — the implementer |
+| The fix: the two call sites | DONE (its own commit, this row's) — compiled so far only as a standalone snippet of the shape; the app's Debug compile PENDING (the next row) |
 | The proof that the Debug build's code is unchanged | NOT STARTED — the implementer |
 | The sweep for the same shape elsewhere | NOT STARTED — the implementer |
 | A Release compile of the phone app (headless) | NOT STARTED — the implementer |
@@ -45,7 +45,20 @@ Written before any fix existed.
 
 ## THE FIX
 
-(the implementer writes this)
+One file, `App/Variorum/Variorum/Features/BookView/BookPanelView.swift`, four added lines and no removed or altered one. Each of the two `.panelDropLineProbe(…)` calls in `PanelDropSite.body` now stands inside a conditional block of its own modifier chain (SE-0308):
+
+```swift
+Rectangle().fill(tokens.ring).frame(height: 2)
+    #if DEBUG
+    .panelDropLineProbe(BookPanelDropProbe.lineName(above: lineID))
+    #endif
+```
+
+The lower line's chain keeps its two further members (`.frame(height: 0, alignment: .top)` and `.allowsHitTesting(false)`) after the `#endif`. In Release each line is drawn as before without the recorder, which is what the modifier's own `self` branch gave. The file already uses this form four lines at a time for its grip and mark probes (`chapterRow`).
+
+The modifier `panelDropLineProbe` itself is untouched, its `#else` branch included; Release now has no caller for it, which Swift does not warn about. No comment became false: "The DEBUG recorder of where a panel row's LIT line draws." still says what it is.
+
+The shape was first checked on a standalone snippet of the same two chains, `swiftc -typecheck` with and without `-D DEBUG`: the old form fails without DEBUG with the release script's own error ("cannot find 'Probe' in scope", twice) and compiles with it; the new form compiles both ways.
 
 ## THE PROOF THAT DEBUG IS UNCHANGED
 
