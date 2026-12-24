@@ -89,3 +89,21 @@ The second window re-runs the corrected mode pins, runs the new waiting-pane pin
 |---|---|---|
 | `aPaneComesBackInItsModeOnItsPage` | GREEN in all twelve cases | nothing is taken down. A red here is the finding that matters most: it would mean a mode does not hold still even when mounted, and unit U2 would be a different size |
 | `aWaitingPaneShowsItsOwnModeWhereSheLeftIt` | GREEN in all twelve cases, with one caution | the same reason. The caution: in this build BOTH panes register as the one detail, so the instrument's mode door may reach the wrong pane; a red is first checked against that before it is read as the app's |
+
+## 7. Batch 0's second window — the results, against section 6 (run by the orchestrator, 2026-12-24, 01:18 to 01:26, from the products set aside; the claim `vx-1397`)
+
+The machine's load was 7 to 9 throughout. Nothing here is a time. Logs and result bundles: `notes/plans/vx-1397-screens/runs/part4-p1` and `part4-clean` (local).
+
+**The throwaway build P-1 (both panes kept mounted), run first:** `✔ Test run with 2 tests in 1 suite passed after 180.561 seconds.` One type named (`SplitModeStabilityTests`), one executed, no skipped line.
+
+- `aPaneComesBackInItsModeOnItsPage`: "with 12 test cases passed" — GREEN in all twelve, as predicted.
+- `aWaitingPaneShowsItsOwnModeWhereSheLeftIt`: "with 12 test cases passed" — GREEN in all twelve, as predicted. **So a mounted board holds still, in every mode at both sizes, and U2's size stands.**
+
+**Today's code (`clean`):** `✘ Test run with 4 tests in 2 suites failed after 229.288 seconds with 45 issues.` Two types named (`SplitModeStabilityTests`, `SplitBookTests`), two executed, no skipped line.
+
+- `aPaneComesBackInItsModeOnItsPage` (now comparing the line she was reading): eight issues, all in Read, Lenses, Compare and Blocks, at both sizes; none in Write or Takes. As predicted. **The first window's unexplained case is settled:** Write at the laptop size is green once the case compares her line; the first run's red was the instrument comparing raw scroll offsets across a re-estimate of the note's height.
+- `aWaitingPaneShowsItsOwnModeWhereSheLeftIt` (requirement Q-5): 35 issues, every one of the twelve cases failing. As predicted.
+- `SplitBookTests.aBooksModesStayInsideTheirPane`: RED in both voices. As predicted. Its per-mode floors, Study included, are in the log's failure lines; U3 reads them from there.
+- `SplitBookTests.aBooksLiveNoteAcrossASwitch` (a measurement; it passes and prints): **finding F-1 is now measured, not only read.** "book · active: live editor yes · selection {60, 24} · undo true"; "book · waiting: live editor no"; "book · active again: live editor yes · the same one false · selection {0, 0} · undo false". A book's live note loses its selection and its text undo when its pane waits; the page stays (offset 0.0 of 4183.0 throughout).
+
+**Nothing went the other way.** With this window batch 0 is closed: every reading its brief asked for is taken, and the one unexplained case is explained.
