@@ -24,7 +24,7 @@ A reader of either kind refuses a `variorum` number it does not know, in a plain
 
 ## 2. Identity (D-2)
 
-A file never carries a library's ids. Every block, take, commit, comment and Lens gets a FILE-LOCAL id, assigned at export in document order (`b1`, `t1`, …). Import mints fresh library ids for everything, so importing one file twice gives two independent notes, and nothing in a file can be matched back to the library it came from.
+A file never carries a library's ids. Every block, take, commit, comment, Lens and saved Version gets a FILE-LOCAL id, assigned at export in document order (`b1`, `t1`, …): the note's blocks, then the archived ones, then the ones left behind, then each Version's. Import mints fresh library ids for everything, so importing one file twice gives two independent notes, and nothing in a file can be matched back to the library it came from.
 
 Identity inside a file is always the id, never the text and never the position: two blocks with identical prose stay two blocks.
 
@@ -45,11 +45,34 @@ A take's text is the stored text, verbatim: the app's Markdown as it is saved, w
 | take (in fan order) | text, label, lock, its parent take when that take is in the file |
 | block's choice | the chosen take and the block's default take, each named separately |
 | Lens (in order) | name, and its picks exactly as stored: sparse, only where the Lens differs |
-| reference | a link (name, address, place in the list); a file on her Mac is left behind |
+| reference | a link (name, address, place in the list), where the address is one the reference panel can load; a file on her Mac is left behind |
 
 **With the "comments" tick (on to start):** each block's live comments (text, when written, when edited) and the note's floating notes. A deleted comment never travels. Which AI client wrote a comment does not travel: that fact is local to one Mac today.
 
-**With the "history" tick (on to start):** every take's commits (text, kind, name, when made); archived takes; archived blocks; the earlier blocks a merge or a divide left behind, with their takes, and the lineage links between blocks that are both in the file; the note's saved Versions, each a whole note of the same shape, with the links that tie a Version's blocks to the note's.
+**With the "history" tick (on to start):**
+
+| What | Carried | Where |
+|---|---|---|
+| a take's commits | text, kind, name, when made | on the take |
+| archived takes | as any take, marked archived | in their places in the fan |
+| archived blocks | everything a block of the note carries, the date it was set aside, and where it stood | `archivedBlocks` |
+| the blocks a merge or a divide left behind | the same: the block, the date it left the note, where it stood | `leftBehindBlocks` |
+| lineage links | which block came from which, by what act, and when; only between two blocks that are both in the file | `lineage` |
+| saved Versions | the date it was saved, title, profile, segmentation override, floating notes, and its blocks, whole | `versions` |
+
+- `blocks` is only what the note reads. A block that is out of the note is never in that list, so nothing that walks the note can take it for part of it.
+- "Where it stood" is a count: how many of the note's blocks came before it. An archived block that had no place of its own (it was set aside after it had already left the note) takes the note's end, which is where Put back lands it.
+- `lineage` is one list for the whole file. A link is `derived` (this block was made from that one) or `version` (the same passage in the note and in a Version, or in two Versions). A Version must be tied to a block of the note by a `version` link: that link is what makes it a Version of this note.
+- A Version is sealed by nature, wears no tags and has no day, so the file says none of those.
+
+```json
+"archivedBlocks": [ { "id": "b4", "left": "2026-12-05T08:00:00.000Z", "place": 1, "chosen": "t7", "default": "t7",
+                      "takes": [ { "id": "t7", "text": "A cold bench." } ] } ],
+"lineage":  [ { "block": "b2", "from": "b5", "kind": "derived", "act": "merge", "made": "2026-12-05T09:00:00.000Z" },
+              { "block": "b6", "from": "b1", "kind": "version", "act": "manual", "made": "2026-12-05T10:00:00.000Z" } ],
+"versions": [ { "id": "v1", "saved": "2026-12-05T10:00:00.000Z", "title": "Platform", "blocks": [ … ] } ],
+"references": [ { "name": "The line", "address": "https://example.com/line" } ]
+```
 
 **Never:** anything deleted; links to other notes; the book and wing it sits in; whether the note is archived (it lands in view); stars; AI sharing and Private marks; sync state; which Mac it came from.
 
@@ -65,7 +88,7 @@ One operation, one transaction, one structural-undo entry, in the shape `importD
 - Dates that ARE the content are kept: a commit's, a comment's, a Lens's, a lineage link's, a saved Version's. The note's own creation stamp is the import's, never forged; an undated, untitled note takes its source's creation day as its date, by the rule the duplicate doors already use (`Domain/DuplicateDay`).
 - A sealed note arrives sealed; a locked take arrives locked. **PROVISIONAL (P-24-1):** the alternative is to land everything open. Words that land sealed or locked with no commit of their own get one quiet savepoint, as any seal or lock gives them.
 - A journal entry's working copy lands with its journal profile and its day, as a duplicate does. **PROVISIONAL (P-24-3):** the alternative is to land it as an ordinary note that keeps its date.
-- The file is checked whole before anything is written: a block with no live take, an id named twice, a pick or a choice that names nothing in the file, an unknown `variorum` number or kind. A refusal names what it found. Nothing is ever half-imported.
+- The file is checked whole before anything is written: a block with no live take, an id named twice, a pick, a choice or a link that names nothing in the file, the same link twice, a Version tied to no block of the note, a place outside the note, an address nothing can load, an unknown `variorum` number or kind. A refusal names what it found. Nothing is ever half-imported.
 - The source note and the text export are never touched: export writes no row.
 
 ## 6. What a published file holds (R-24-1)

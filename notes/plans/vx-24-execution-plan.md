@@ -356,8 +356,8 @@ One implementer session per batch. One ladder over the run's whole diff.
 
 | Piece | Status |
 |---|---|
-| the model, the codec and the check for all of it | IN PROGRESS |
-| archived blocks, with Put back's place | NOT-STARTED |
+| the model, the codec and the check for all of it | DONE — `Sources/VariorumCore/Domain/VariorumFile.swift` (`FormerBlock`, `Link`, `Version`, `Reference`), `VariorumFileCodecTests.swift` (21 tests green) |
+| archived blocks, with Put back's place | IN PROGRESS |
 | left-behind blocks and lineage links | NOT-STARTED |
 | saved Versions | NOT-STARTED |
 | link references | NOT-STARTED |

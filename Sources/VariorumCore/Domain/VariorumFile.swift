@@ -8,8 +8,8 @@ import Foundation
 /// (`notes/plans/vx-24/format-memo.md`).
 ///
 /// Three rules hold the format together:
-/// - **Ids are the file's own.** `b1`, `t1`, `c1`, `m1`, `l1`, numbered in
-///   document order over what is in the file. A library's row ids never
+/// - **Ids are the file's own.** `b1`, `t1`, `c1`, `m1`, `l1`, `v1`, numbered
+///   in document order over what is in the file. A library's row ids never
 ///   appear, so nothing in a file leads back to the library it came from, and
 ///   opening one file twice gives two independent notes.
 /// - **Text is the stored text, verbatim.** A blank take is present with an
@@ -32,7 +32,8 @@ public enum VariorumFile {
     public struct Contents: Equatable, Sendable {
         /// Block comments, and the note's floating notes.
         public var comments: Bool
-        /// Commits, and archived takes.
+        /// Commits, archived takes and archived blocks, the blocks a merge or
+        /// a divide left behind, the lineage links, and the saved Versions.
         public var history: Bool
 
         public init(comments: Bool = true, history: Bool = true) {
@@ -57,13 +58,27 @@ public enum VariorumFile {
         public var wordTarget: Int?
         public var sealed: Bool
         public var floatingNotes: String?
+        /// What the note reads, in order. A block that is out of the note is
+        /// never here, so whatever walks this list walks the note.
         public var blocks: [Block]
+        /// The blocks set aside, in the order they stood.
+        public var archivedBlocks: [FormerBlock]
+        /// The blocks a merge or a divide left behind, in the order they stood.
+        public var leftBehindBlocks: [FormerBlock]
+        /// Every link between two blocks in the file, a Version's blocks
+        /// included, oldest first.
+        public var lineage: [Link]
         public var lenses: [Lens]
+        public var references: [Reference]
+        /// Oldest first.
+        public var versions: [Version]
 
         public init(
             title: String? = nil, tagPaths: [String] = [], entryDate: String? = nil,
             profile: Profile? = nil, segmentation: Segmentation? = nil, wordTarget: Int? = nil,
-            sealed: Bool = false, floatingNotes: String? = nil, blocks: [Block] = [], lenses: [Lens] = []
+            sealed: Bool = false, floatingNotes: String? = nil, blocks: [Block] = [],
+            archivedBlocks: [FormerBlock] = [], leftBehindBlocks: [FormerBlock] = [], lineage: [Link] = [],
+            lenses: [Lens] = [], references: [Reference] = [], versions: [Version] = []
         ) {
             self.title = title
             self.tagPaths = tagPaths
@@ -74,7 +89,102 @@ public enum VariorumFile {
             self.sealed = sealed
             self.floatingNotes = floatingNotes
             self.blocks = blocks
+            self.archivedBlocks = archivedBlocks
+            self.leftBehindBlocks = leftBehindBlocks
+            self.lineage = lineage
             self.lenses = lenses
+            self.references = references
+            self.versions = versions
+        }
+
+        /// Every block that is this note's own: the ones it reads, then the
+        /// ones that left it. A Version's blocks are the Version's.
+        public var ownBlocks: [Block] {
+            blocks + archivedBlocks.map(\.block) + leftBehindBlocks.map(\.block)
+        }
+    }
+
+    /// A block that is out of the note and still its own: archived, or left
+    /// behind by a merge or a divide.
+    public struct FormerBlock: Equatable, Sendable {
+        public var block: Block
+        /// When it left the note.
+        public var left: Date
+        /// Where it stood: how many of the note's `blocks` came before it. Put
+        /// back returns an archived block there.
+        public var place: Int
+
+        public init(block: Block, left: Date, place: Int) {
+            self.block = block
+            self.left = left
+            self.place = place
+        }
+    }
+
+    /// One link between two blocks.
+    public struct Link: Equatable, Sendable {
+        public enum Kind: String, Codable, Sendable {
+            /// `block` was made from `from`.
+            case derived
+            /// `block` and `from` are the same passage in two Versions. It has
+            /// no direction; the later one in the file is `block`.
+            case version
+        }
+
+        public var block: String
+        public var from: String
+        public var kind: Kind
+        /// The act that made it, in the store's own word: `divide`, `merge`,
+        /// `extract`, `manual`. Nil when none is on record.
+        public var act: String?
+        /// When it was made. A commit older than a block's newest divide is
+        /// from before the split, and the app says so (`Queries.splitDates`).
+        public var made: Date
+
+        public init(block: String, from: String, kind: Kind, act: String? = nil, made: Date) {
+            self.block = block
+            self.from = from
+            self.kind = kind
+            self.act = act
+            self.made = made
+        }
+    }
+
+    /// The whole note as it was at a moment, saved. It holds what the app
+    /// gives a saved Version and no more: no tags, no day, no Lenses. It is
+    /// sealed by nature, so the file does not say so.
+    public struct Version: Equatable, Sendable {
+        public var id: String
+        public var saved: Date
+        public var title: String?
+        public var profile: Profile?
+        public var segmentation: Segmentation?
+        public var floatingNotes: String?
+        public var blocks: [Block]
+
+        public init(
+            id: String, saved: Date, title: String? = nil, profile: Profile? = nil,
+            segmentation: Segmentation? = nil, floatingNotes: String? = nil, blocks: [Block]
+        ) {
+            self.id = id
+            self.saved = saved
+            self.title = title
+            self.profile = profile
+            self.segmentation = segmentation
+            self.floatingNotes = floatingNotes
+            self.blocks = blocks
+        }
+    }
+
+    /// A web page the note refers to. A reference to a file on the writer's
+    /// Mac names nothing anywhere else and is never in a file.
+    public struct Reference: Equatable, Sendable {
+        public var name: String?
+        public var address: String
+
+        public init(name: String? = nil, address: String) {
+            self.name = name
+            self.address = address
         }
     }
 
@@ -206,6 +316,12 @@ public enum VariorumFile {
         /// The take descends from itself.
         case takeIsItsOwnAncestor(take: String)
         case lensPickNotInFile(lens: String, block: String, take: String)
+        /// A link with an end that is not in the file.
+        case linkNotInFile(block: String, from: String)
+        case duplicateLink(block: String, from: String)
+        /// No `version` link ties the Version to a block of the note. That
+        /// link is what makes it a Version of this note (I8).
+        case versionNotLinked(version: String)
     }
 
     // MARK: - Bytes
@@ -241,6 +357,13 @@ public enum VariorumFile {
         guard let raw, !StoredText.isBlank(raw) else { return nil }
         return StoredText.stripped(raw)
     }
+
+    /// An address the reference panel can load, by its own door's rule: a URL
+    /// that names a host. Nil for anything else.
+    static func address(_ raw: String?) -> String? {
+        guard let raw = name(raw), let host = URL(string: raw)?.host(), !host.isEmpty else { return nil }
+        return raw
+    }
 }
 
 // MARK: - The check
@@ -257,32 +380,83 @@ extension VariorumFile.Note {
         func claim(_ id: String) throws(VariorumFile.Failure) {
             guard ids.insert(id).inserted else { throw .duplicateID(id) }
         }
-        for (index, block) in blocks.enumerated() {
+        func check(_ block: VariorumFile.Block, at place: String) throws(VariorumFile.Failure) {
             try claim(block.id)
             for take in block.takes {
                 try claim(take.id)
                 for commit in take.commits { try claim(commit.id) }
             }
-            for (place, comment) in block.comments.enumerated() {
+            for (index, comment) in block.comments.enumerated() {
                 try claim(comment.id)
-                if StoredText.isBlank(comment.text) {
-                    throw .malformed(at: "blocks[\(index)].comments[\(place)].text")
-                }
+                if StoredText.isBlank(comment.text) { throw .malformed(at: "\(place).comments[\(index)].text") }
             }
             if let callout = block.callout, StoredText.isBlank(callout.kind) {
-                throw .malformed(at: "blocks[\(index)].callout.kind")
+                throw .malformed(at: "\(place).callout.kind")
             }
             try block.validateTakes()
         }
 
-        let takesByBlock = Dictionary(uniqueKeysWithValues: blocks.map { ($0.id, Set($0.takes.map(\.id))) })
+        for (index, block) in blocks.enumerated() { try check(block, at: "blocks[\(index)]") }
+        for (list, formers) in [("archivedBlocks", archivedBlocks), ("leftBehindBlocks", leftBehindBlocks)] {
+            for (index, former) in formers.enumerated() {
+                try check(former.block, at: "\(list)[\(index)]")
+                guard (0...blocks.count).contains(former.place) else {
+                    throw .malformed(at: "\(list)[\(index)].place")
+                }
+            }
+        }
+        let own = ownBlocks
         for (index, lens) in lenses.enumerated() {
             try claim(lens.id)
             if StoredText.isBlank(lens.name) { throw .malformed(at: "lenses[\(index)].name") }
+        }
+        for (index, reference) in references.enumerated()
+        where VariorumFile.address(reference.address) == nil {
+            throw .malformed(at: "references[\(index)].address")
+        }
+        for (index, version) in versions.enumerated() {
+            try claim(version.id)
+            for (place, block) in version.blocks.enumerated() {
+                try check(block, at: "versions[\(index)].blocks[\(place)]")
+            }
+        }
+
+        // Every pointer, now that every id is known.
+        let takesByBlock = Dictionary(uniqueKeysWithValues: own.map { ($0.id, Set($0.takes.map(\.id))) })
+        for lens in lenses {
             for (block, take) in lens.picks.sorted(by: { $0.key < $1.key })
             where takesByBlock[block]?.contains(take) != true {
                 throw .lensPickNotInFile(lens: lens.id, block: block, take: take)
             }
+        }
+        try validateLinks()
+    }
+
+    /// Both ends of a link are in the file, no link is there twice, and every
+    /// Version hangs on a block of the note.
+    private func validateLinks() throws(VariorumFile.Failure) {
+        /// Block id → the Version it is in, nil for the note's own.
+        var home: [String: String?] = [:]
+        for block in ownBlocks { home[block.id] = .some(nil) }
+        for version in versions { for block in version.blocks { home[block.id] = version.id } }
+
+        var seen: Set<[String]> = []
+        var tied: Set<String> = []
+        for (index, link) in lineage.enumerated() {
+            guard let blockHome = home[link.block], let fromHome = home[link.from] else {
+                throw .linkNotInFile(block: link.block, from: link.from)
+            }
+            guard link.block != link.from else { throw .malformed(at: "lineage[\(index)].from") }
+            let ends = [link.block, link.from]
+            guard seen.insert([link.kind.rawValue] + (link.kind == .version ? ends.sorted() : ends)).inserted else {
+                throw .duplicateLink(block: link.block, from: link.from)
+            }
+            guard link.kind == .version else { continue }
+            if fromHome == nil, let blockHome { tied.insert(blockHome) }
+            if blockHome == nil, let fromHome { tied.insert(fromHome) }
+        }
+        for version in versions where !tied.contains(version.id) {
+            throw .versionNotLinked(version: version.id)
         }
     }
 }
@@ -351,7 +525,8 @@ private struct WorkingCopy: Codable {
 
 extension VariorumFile.Note: Codable {
     private enum CodingKeys: String, CodingKey {
-        case title, tags, date, profile, segmentation, wordTarget, sealed, floatingNotes, blocks, lenses
+        case title, tags, date, profile, segmentation, wordTarget, sealed, floatingNotes
+        case blocks, archivedBlocks, leftBehindBlocks, lineage, lenses, references, versions
     }
 
     public init(from decoder: any Decoder) throws {
@@ -366,7 +541,12 @@ extension VariorumFile.Note: Codable {
             sealed: try fields.flag(.sealed),
             floatingNotes: try fields.decodeIfPresent(String.self, forKey: .floatingNotes),
             blocks: try fields.decode([VariorumFile.Block].self, forKey: .blocks),
-            lenses: try fields.list(.lenses))
+            archivedBlocks: try fields.list(.archivedBlocks),
+            leftBehindBlocks: try fields.list(.leftBehindBlocks),
+            lineage: try fields.list(.lineage),
+            lenses: try fields.list(.lenses),
+            references: try fields.list(.references),
+            versions: try fields.list(.versions))
     }
 
     public func encode(to encoder: any Encoder) throws {
@@ -380,7 +560,12 @@ extension VariorumFile.Note: Codable {
         try fields.write(sealed, .sealed)
         try fields.encodeIfPresent(floatingNotes, forKey: .floatingNotes)
         try fields.encode(blocks, forKey: .blocks)
+        try fields.write(archivedBlocks, .archivedBlocks)
+        try fields.write(leftBehindBlocks, .leftBehindBlocks)
+        try fields.write(lineage, .lineage)
         try fields.write(lenses, .lenses)
+        try fields.write(references, .references)
+        try fields.write(versions, .versions)
     }
 }
 
@@ -510,6 +695,80 @@ extension VariorumFile.Lens: Codable {
         if !picks.isEmpty { try fields.encode(picks, forKey: .picks) }
     }
 }
+
+/// A block's own fields, with when it left and where it stood beside them.
+extension VariorumFile.FormerBlock: Codable {
+    private enum CodingKeys: String, CodingKey { case left, place }
+
+    public init(from decoder: any Decoder) throws {
+        let fields = try decoder.container(keyedBy: CodingKeys.self)
+        self.init(
+            block: try VariorumFile.Block(from: decoder),
+            left: try fields.stamp(.left),
+            place: try fields.decode(Int.self, forKey: .place))
+    }
+
+    public func encode(to encoder: any Encoder) throws {
+        try block.encode(to: encoder)
+        var fields = encoder.container(keyedBy: CodingKeys.self)
+        try fields.write(left, .left)
+        try fields.encode(place, forKey: .place)
+    }
+}
+
+extension VariorumFile.Link: Codable {
+    private enum CodingKeys: String, CodingKey { case block, from, kind, act, made }
+
+    public init(from decoder: any Decoder) throws {
+        let fields = try decoder.container(keyedBy: CodingKeys.self)
+        self.init(
+            block: try fields.decode(String.self, forKey: .block),
+            from: try fields.decode(String.self, forKey: .from),
+            kind: try fields.decode(Kind.self, forKey: .kind),
+            act: try fields.decodeIfPresent(String.self, forKey: .act),
+            made: try fields.stamp(.made))
+    }
+
+    public func encode(to encoder: any Encoder) throws {
+        var fields = encoder.container(keyedBy: CodingKeys.self)
+        try fields.encode(block, forKey: .block)
+        try fields.encode(from, forKey: .from)
+        try fields.encode(kind, forKey: .kind)
+        try fields.encodeIfPresent(act, forKey: .act)
+        try fields.write(made, .made)
+    }
+}
+
+extension VariorumFile.Version: Codable {
+    private enum CodingKeys: String, CodingKey {
+        case id, saved, title, profile, segmentation, floatingNotes, blocks
+    }
+
+    public init(from decoder: any Decoder) throws {
+        let fields = try decoder.container(keyedBy: CodingKeys.self)
+        self.init(
+            id: try fields.decode(String.self, forKey: .id),
+            saved: try fields.stamp(.saved),
+            title: try fields.decodeIfPresent(String.self, forKey: .title),
+            profile: try fields.decodeIfPresent(Profile.self, forKey: .profile),
+            segmentation: try fields.decodeIfPresent(Segmentation.self, forKey: .segmentation),
+            floatingNotes: try fields.decodeIfPresent(String.self, forKey: .floatingNotes),
+            blocks: try fields.decode([VariorumFile.Block].self, forKey: .blocks))
+    }
+
+    public func encode(to encoder: any Encoder) throws {
+        var fields = encoder.container(keyedBy: CodingKeys.self)
+        try fields.encode(id, forKey: .id)
+        try fields.write(saved, .saved)
+        try fields.encodeIfPresent(title, forKey: .title)
+        try fields.encodeIfPresent(profile, forKey: .profile)
+        try fields.encodeIfPresent(segmentation, forKey: .segmentation)
+        try fields.encodeIfPresent(floatingNotes, forKey: .floatingNotes)
+        try fields.encode(blocks, forKey: .blocks)
+    }
+}
+
+extension VariorumFile.Reference: Codable {}
 
 extension KeyedDecodingContainer {
     fileprivate func flag(_ key: Key) throws -> Bool {

@@ -49,9 +49,44 @@ struct VariorumFileCodecTests {
                 id: "b3", chosenTake: "t5", defaultTake: "t5",
                 takes: [File.Take(id: "t5", text: "Your train is early."), File.Take(id: "t6", text: "")]),
         ],
+        archivedBlocks: [
+            File.FormerBlock(
+                block: File.Block(
+                    id: "b4", name: "kept aside", chosenTake: "t8", defaultTake: "t7",
+                    takes: [File.Take(id: "t7", text: "A bench."), File.Take(id: "t8", text: "A cold bench.")]),
+                left: stamp("2026-12-05T08:00:00.000Z"), place: 0),
+        ],
+        leftBehindBlocks: [
+            File.FormerBlock(
+                block: File.Block(
+                    id: "b5", chosenTake: nil, defaultTake: "t9", takes: [File.Take(id: "t9", text: "The porter.")]),
+                left: stamp("2026-12-05T09:00:00.000Z"), place: 3),
+        ],
+        lineage: [
+            File.Link(block: "b2", from: "b5", kind: .derived, act: "merge", made: stamp("2026-12-05T09:00:00.000Z")),
+            File.Link(block: "b6", from: "b1", kind: .derived, made: stamp("2026-12-05T10:00:00.000Z")),
+            File.Link(block: "b6", from: "b1", kind: .version, act: "manual", made: stamp("2026-12-05T10:00:00.000Z")),
+        ],
         lenses: [
             File.Lens(id: "l1", name: "Night", made: stamp("2026-12-06T10:00:00.000Z"), picks: ["b3": "t6", "b1": "t3"]),
-            File.Lens(id: "l2", name: "Plain", made: stamp("2026-12-07T10:00:00.000Z")),
+            File.Lens(id: "l2", name: "Plain", made: stamp("2026-12-07T10:00:00.000Z"), picks: ["b4": "t7"]),
+        ],
+        references: [
+            File.Reference(name: "The line", address: "https://example.com/line?a=1&b=2"),
+            File.Reference(address: "https://example.com"),
+        ],
+        versions: [
+            File.Version(
+                id: "v1", saved: stamp("2026-12-05T10:00:00.000Z"), title: "Platform, early", profile: .blog,
+                segmentation: .paragraph, floatingNotes: "Shorter.",
+                blocks: [
+                    File.Block(
+                        id: "b6", chosenTake: "t10", defaultTake: "t10",
+                        takes: [File.Take(
+                            id: "t10", text: "A moth.",
+                            commits: [File.Commit(
+                                id: "c3", text: "A moth.", kind: .auto, made: stamp("2026-12-05T10:00:00.000Z"))])]),
+                ]),
         ])
 
     /// The smallest legal file, as text, for the refusal cases to break.
@@ -244,6 +279,98 @@ struct VariorumFileCodecTests {
         #expect(throws: File.Failure.lensPickNotInFile(lens: "l1", block: "b2", take: "t1")) {
             try File.data(for: note)
         }
+    }
+
+    // MARK: - Refusals: what is out of the note, the links, the Versions
+
+    /// `whole` with one thing about it changed, and the refusal that names it.
+    private func expect(
+        _ failure: File.Failure, _ location: SourceLocation = #_sourceLocation,
+        after change: (inout File.Note) -> Void
+    ) {
+        var note = Self.whole
+        change(&note)
+        #expect(throws: failure, sourceLocation: location) { try File.data(for: note) }
+        #expect(throws: failure, sourceLocation: location) { try note.validate() }
+    }
+
+    @Test func aBlockOutOfTheNoteIsCheckedAsOneInItIs() {
+        expect(.blockWithoutActiveTake(block: "b4")) { $0.archivedBlocks[0].block.takes = [] }
+        expect(.chosenTakeNotInBlock(block: "b5", take: "t1")) { $0.leftBehindBlocks[0].block.chosenTake = "t1" }
+        expect(.duplicateID("b1")) { $0.archivedBlocks[0].block.id = "b1" }
+        expect(.duplicateID("t1")) {
+            $0.leftBehindBlocks[0].block.takes[0].id = "t1"
+            $0.leftBehindBlocks[0].block.defaultTake = "t1"
+        }
+        expect(.malformed(at: "leftBehindBlocks[0].callout.kind")) {
+            $0.leftBehindBlocks[0].block.callout = BlockPresentation(kind: "", color: nil, emoji: nil)
+        }
+        for place in [-1, 4] {
+            expect(.malformed(at: "archivedBlocks[0].place")) { $0.archivedBlocks[0].place = place }
+            expect(.malformed(at: "leftBehindBlocks[0].place")) { $0.leftBehindBlocks[0].place = place }
+        }
+        // A Lens may hold a pick on a block that has left the note, never on
+        // a Version's.
+        expect(.lensPickNotInFile(lens: "l2", block: "b6", take: "t10")) { $0.lenses[1].picks = ["b6": "t10"] }
+    }
+
+    @Test func aLinkNamesTwoBlocksOfTheFileOnce() {
+        expect(.linkNotInFile(block: "b9", from: "b5")) { $0.lineage[0].block = "b9" }
+        expect(.linkNotInFile(block: "b2", from: "t1")) { $0.lineage[0].from = "t1" }
+        expect(.malformed(at: "lineage[0].from")) { $0.lineage[0].from = "b2" }
+        expect(.duplicateLink(block: "b2", from: "b5")) { $0.lineage.append($0.lineage[0]) }
+        // The other way round is another link where it has a direction, and the
+        // same one where it has none.
+        expect(.duplicateLink(block: "b1", from: "b6")) {
+            $0.lineage.append(File.Link(block: "b1", from: "b6", kind: .version, made: Self.stamp("2026-12-06T10:00:00.000Z")))
+        }
+        var note = Self.whole
+        note.lineage.append(File.Link(block: "b5", from: "b2", kind: .derived, made: Self.stamp("2026-12-06T10:00:00.000Z")))
+        #expect(throws: Never.self) { try note.validate() }
+    }
+
+    @Test func aVersionHangsOnABlockOfTheNote() {
+        expect(.versionNotLinked(version: "v1")) { $0.lineage.removeLast() }
+        // A block that has left the note still holds it; another Version does not.
+        var note = Self.whole
+        note.lineage[2].from = "b5"
+        #expect(throws: Never.self) { try note.validate() }
+        expect(.versionNotLinked(version: "v2")) {
+            var second = $0.versions[0]
+            second.id = "v2"
+            second.blocks[0] = File.Block(
+                id: "b7", chosenTake: nil, defaultTake: "t11", takes: [File.Take(id: "t11", text: "")])
+            $0.versions.append(second)
+            $0.lineage.append(File.Link(block: "b7", from: "b6", kind: .version, made: second.saved))
+        }
+        expect(.duplicateID("l1")) { $0.versions[0].id = "l1" }
+        expect(.malformed(at: "versions[0].blocks[0].comments[0].text")) {
+            $0.versions[0].blocks[0].comments = [File.Comment(id: "m9", text: " ", written: $0.versions[0].saved)]
+        }
+    }
+
+    @Test func anAddressIsOneTheReferencePanelLoads() {
+        for address in ["", "  ", "example.com", "file:///Users/someone/notes.pdf", "javascript:alert(1)", "https://"] {
+            expect(.malformed(at: "references[1].address")) { $0.references[1].address = address }
+        }
+    }
+
+    @Test func aMistypedFieldDeepInTheFileIsNamedByItsPlace() throws {
+        let text = String(decoding: try File.data(for: Self.whole), as: UTF8.self)
+        func broken(_ target: String, _ replacement: String) -> String {
+            #expect(text.contains(target), "the case changes nothing: \(target)")
+            return text.replacingOccurrences(of: target, with: replacement)
+        }
+        expect(.malformed(at: "archivedBlocks[0].left"), reading: broken("2026-12-05T08:00:00.000Z", "yesterday"))
+        expect(.malformed(at: "archivedBlocks[0].place"), reading: broken(#""place" : 0"#, #""place" : "first""#))
+        expect(.malformed(at: "lineage[0].kind"), reading: broken(#""kind" : "derived""#, #""kind" : "cousin""#))
+        expect(.malformed(at: "versions[0].blocks[0].takes[0].text"), reading: broken(
+            #"""
+            "id" : "t10",
+                          "text" : "A moth."
+            """#, #""id" : "t10""#))
+        expect(.malformed(at: "references[1].address"), reading: broken(
+            #""address" : "https://example.com""# + "\n", #""address" : 7"# + "\n"))
     }
 
     @Test func aTakeThatDescendsFromItselfIsRefused() throws {
