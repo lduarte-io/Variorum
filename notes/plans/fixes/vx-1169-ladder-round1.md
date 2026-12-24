@@ -110,4 +110,15 @@ I also checked the shared-helper moves (`wingsInOrder`, `noteIDs`, `archiveFence
 
 ## The implementer's agree or dispute, and what landed
 
-*(Written by the fix session.)*
+**LIVE STATUS** (a line is flipped in the commit that lands its piece; a claim not yet verified says PENDING). Builds and tests were paused on this Mac when the session began: until the orchestrator's word, nothing here has been compiled or run.
+
+| # | Finding | Agree or dispute | The pin red on the tree before | The fix | Green after |
+|---|---|---|---|---|---|
+| 1 | MAJOR: an `owned_elsewhere` row beside a plain book says no `why` | PENDING | NOT STARTED | NOT STARTED | PENDING |
+| 3 | MINOR: an unknown `after` passed through | PENDING | NOT STARTED | NOT STARTED | PENDING |
+| 2 | MINOR: what a missing `why` can tell a client (text) | PENDING | none applies | NOT STARTED | none applies |
+| 5 | NIT: two comments | PENDING | none applies | NOT STARTED | none applies |
+| 6 | NIT: the description's order clause | PENDING | none applies | NOT STARTED | PENDING |
+| — | `notes/MCPSpec.md`'s THE READS brought level; the audit and the guide checked | — | — | NOT STARTED | — |
+| 4 | MINOR: the question to the author | PENDING | the orchestrator's | the orchestrator's | — |
+| — | The comment pass; the touched suites with the two-store walk and the narrow-and-revoke suite, last | — | — | NOT STARTED | PENDING |
