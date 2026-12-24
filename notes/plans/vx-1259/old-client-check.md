@@ -2,7 +2,7 @@
 
 ## FOR A LATER READER
 
-**Not done here:** the procedure has not been run, and it cannot start yet. It waits for VX-1405: main does not compile in the Release configuration, so that fix merges first, and Window A runs on a Debug build of main's tip after the merge (WINDOW A, "What this window waits for"). Nothing is waited for from the author. The check may reset its test account (R-1259-10) and goes as designed (R-1259-11), and she replaced the server's dead access token at 01:33 on 2026-12-24: the read-only marker probe answers `[{"marker":15}]` again. This file is the design made executable: eight traces, a build, and the steps a runner follows under a stage claim. The functions that touch the screen have never run live.
+**Not done here:** the procedure has not been run, and it cannot start yet. It waits for VX-1405: main does not compile in the Release configuration, so that fix merges first, and Window A runs on a Debug build of main's tip after the merge (WINDOW A, "What this window waits for"). Nothing is waited for from the author. The check may reset its test account (R-1259-10) and goes as designed (R-1259-11), and she replaced the server's dead access token at 01:33 on 2026-12-24: the read-only marker probe answers `[{"marker":15}]` again. This file is the design made executable: eight traces, a build, and the steps a runner follows under a stage claim. The functions that touch the screen have never run live. Its cold review closed at round 4 with no blocker and no major.
 
 **What it is.** Her ruling of 2026-12-23: before 1.7 is public, an upgrade from 1.6 that holds unsent changes is tried on a disposable old client. The client is the dev store on the Pro with the test account `del`, a Debug build of 1.6 (`1e2e7a2c4`, whose code is the published 1.6's), and a Debug build of 1.7.
 
@@ -38,7 +38,7 @@
 | The cold review, round 1 | 0 blocker, 5 major, 5 minor, 1 nit; all eleven agreed and fixed (THE LADDER) |
 | The cold review, round 2 | 0 blocker, 2 major, 7 minor, 3 nit; all twelve agreed and fixed (THE LADDER) |
 | The cold review, round 3 | 0 blocker, 1 major, 3 minor, 1 nit; all five agreed and fixed (THE LADDER). The major earned a fourth round |
-| The cold review, round 4 | 0 blocker, 0 major, 6 minor, 3 nit; all nine agreed. IN PROGRESS: the driver, its pins and the words that go with them (1, 2, 3, 4, 5, 8) are done. Next: trace 5's line (7), the run's record (6), the checklist (9), the ladder's table |
+| The cold review, round 4 | 0 blocker, 0 major, 6 minor, 3 nit; all nine agreed and fixed. THE LADDER IS CLOSED AT ROUND 4. No later round reads these fixes; the orchestrator checks them line by line |
 | The 1.6 checkout (`1e2e7a2c4`, detached, `~/dev/variorum-vx-1259-old16`) | DONE; clean after the build |
 | The 1.6 Debug build | DONE — "** BUILD SUCCEEDED **"; 1.6 (14057), bundle `io.lduarte.Variorum.debug`, at `~/Library/Developer/Xcode/DerivedData/variorum-16-oldclient/Build/Products/Debug/Variorum.app`. The published 1.6 is build 14054 (`91812f834`); the three commits between it and `1e2e7a2c4` change files under `notes/` only. Signed by the same team as the 1.7 product, so both reach the same keychain items |
 | The 1.7 Debug product | FOUND, not rebuilt — 1.7 (17125), `~/Library/Developer/Xcode/DerivedData/variorum-17-look-vx1259/Build/Products/Debug/Variorum.app`; main's code is identical to its tree outside `notes/` until VX-1405 merges. From then on it is SUPERSEDED (A-1259-3) |
@@ -133,7 +133,7 @@ One thing may add rows on a later day. The quiet savepoint of a note left with u
 - The pull comes first. It brings back rows this library itself sent before. For a row that also waits in the outbox, a server version no newer than the local one is not merged (`:946`; 1.6 `:874`), so the held change is kept and then accepted on top of the version it was made from. No conflict take can come of it unless another device changed the same take, and none exists.
 - A half-finished download left by 1.6 is thrown away and fetched again, because the stage is keyed to the marker (`PullStage.swift:79`). Nothing queued is lost by that.
 - 1.7 adds one step before a push, which re-files rows filed under a tag that sync retired (`TagFold.swift:316`). A store from 1.6 has no such tag, so it does nothing here.
-- Nothing drops a queued row here. The protocol does it in three cases: the server's "purged" answer, which needs a permanent delete; a merge that ends equal to the server's row (SyncSpec §5); and a change to a row's metadata that the server rejects for a newer version (§6). The last two need another device to have written the same row, and no other device writes to the account while the edits wait.
+- Nothing drops a queued row here. The protocol can: by the server's "purged" answer, which needs a permanent delete; by a merge that ends equal to the server's row (SyncSpec §5); and by a change to a row's metadata that the server rejects for a newer version (§6). The last two need another device to have written the same row, and no other device writes to the account while the edits wait.
 
 **Tests in the repo.** None takes a store at the 1.6 schema with waiting rows through the upgrade and the send. What the suite has is the two halves: the migration tests of trace 4, and the marker tests of trace 3, whose client is born at the 1.7 schema, holds waiting rows, is refused at 15, and then sends them at 16. Run here on main's code, `swift test --filter "LanesTagColorMigrationTests|TagFoldPointerSchema|LanesTagColorMarkerTests"`, its own line: "✔ Test run with 16 tests in 3 suites passed after 0.127 seconds."
 
@@ -419,6 +419,24 @@ Each entry is a place where the design needed a decision. The rulings are the or
 | 5 | NIT | B10 missed the folder an earlier Window A leaves. | List `Variorum-dev-oldclient-A-*`. | Listed, and A17 names the folder that way. | `0e1e5b19c` |
 
 **Two other stand-ins were too kind, found while mending these.** After "Written:" the app shows "Close", and the pins' screen never did, so the export's swallowed STOP was green in every earlier run. And two pins that say a secret was not typed also passed when nothing had been typed at all; they now ask for the field before it as well.
+
+### Round 4 — Opus, cold, a fresh reviewer, on tip `6609459de`
+
+0 blocker · 0 major · 6 minor · 3 nit. All nine agreed by the orchestrator. The pins: "PINS: 21 red" on the edition the review read, "PINS: 0 red" on the one that answers it.
+
+| # | Severity | Finding | Ruling | What changed | Commit |
+|---|---|---|---|---|---|
+| 1 | MINOR | A row that was read and shows 1.7 in the wrong state printed STOP. | "Signed out" and "Sync isn't on for this library yet" are a FAIL at A14 and B3, and not at A4. | `oc_row_is` takes the rows that are a FAIL at that step (`OC_LOST`); A14 and B3 pass them. In the FAIL list. "PIN lost: A14, 1.7 comes up signed out: RED … STOP (PIN): the row was not read as 'Sync error' (it reads: 'Signed out\|')". | `adf35a161` |
+| 2 | MINOR | A failed close of Settings was swallowed, and the next count read the old pane. | STOP if the window still exists after the click. | `oc_close_settings` asks whether the window exists, and stops unless the answer is no. "PIN settings: the count, over a pane that would not close: RED (exit 0, …) - … Data Safety: 9 changes are still waiting to go up." | `adf35a161` |
+| 3 | MINOR | A14 read the refusal's sentence by the accessibility walk, which may not reach that row. | The row's own reader, both numbers, the words from the code. | `OC_PAUSED`, word for word `Sources/VariorumCore/Sync/SyncSchema.swift:644-647` at main `18ed1f540` (pinned against that file). "PIN sentence: it stands in the row, and the accessibility walk does not reach it: RED … STOP (PIN): no text on screen matches 'schema versions'"; another app or server number passed before and is a FAIL now. | `adf35a161` |
+| 4 | MINOR | After a stop nothing recorded what was on the window. | `wk_capture stop` as the first act of the stop rule. | `oc_where` begins with it, and tells the rest when it is withheld. "PIN picture: the stop's first act takes one: RED (exit 0, wanted 0 and 'captured 'stop'')". | `adf35a161` |
+| 5 | MINOR | The product was compared with main's checkout, and the release is built from its own. | Name the release's commit; compare with both; a difference between the two is a STOP. | `OC_RELEASE`, empty until the orchestrator sets it; `oc_tree`. "PIN release: main's code moved on after the release's commit: RED (exit 0, …) - … main's code is the product's (HEAD)". | `adf35a161` |
+| 6 | MINOR | The run's record called her look open and left out born tickets. | The status line and the tickets line, nothing else. | Done: VX-1404, VX-1405, VX-1406. | `07bb593bc` |
+| 7 | NIT | "Nothing drops a queued row except the server's 'purged' answer" was too broad. | It holds here because no other device writes while the edits wait. | Trace 5 says so and names the other two ways. | `40e81bb71` |
+| 8 | NIT | The account lived in each shell and defaulted to `del`. | In the run folder; a shell that differs stops. | `OC_ACCOUNT` in `products.env`. "PIN account: a shell that names another one: RED (exit 0, wanted 1 and 'STOP')". | `adf35a161` |
+| 9 | NIT | "Its preflight refuses" followed the site's runbook in the checklist. | Name `release.sh`. | Named. | `07bb593bc` |
+
+**THE LADDER IS CLOSED AT ROUND 4 (no blocker, no major).**
 
 ## THE DRIVER
 
