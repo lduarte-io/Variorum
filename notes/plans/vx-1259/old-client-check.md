@@ -2,7 +2,7 @@
 
 ## FOR A LATER READER
 
-**Not done here:** the procedure has not been run. This file is the design made executable: eight traces, a build, and the steps a runner follows under a stage claim. The functions that touch the screen have never run live.
+**Not done here:** the procedure has not been run, and Window A does not open until her answer on resetting the test account is in the run's record. This file is the design made executable: eight traces, a build, and the steps a runner follows under a stage claim. The functions that touch the screen have never run live.
 
 **What it is.** Her ruling of 2026-12-23: before 1.7 is public, an upgrade from 1.6 that holds unsent changes is tried on a disposable old client. The client is the dev store on the Pro with the test account `del`, a Debug build of 1.6 (`1e2e7a2c4`, whose code is the published 1.6's), and a Debug build of 1.7.
 
@@ -22,23 +22,28 @@
 
 **What it does not prove.** The real apps and the installer; an upgrade made while signed in and offline; a large library; two devices changing the same thing. The whole list is below.
 
-**Open.** (1) Whether the unsent changes are SENT can be seen only after the deploy, which cannot be undone. A rehearsal on a throwaway project would show it first; that is the author's call. (2) Whether her standing ruling on resetting test accounts covers this check. (3) `del`'s present state, read at step A0. No headless test covers a 1.6 store with waiting rows that upgrades and then sends; none was written.
+**What is already shown, headless.** The sync engine does carry waiting changes from a 1.6 library through the upgrade, through the refusal at 15, and out at 16, word for word: a cold reviewer wrote that test and ran it in a scratch clone (trace 5). It proves the engine, not the app or the real server, and its edits are SQL, not 1.6's own acts. It is NOT in the repo's suite. Its text is under `probes/`, and a ticket is to land it after the release.
+
+**If a step stops.** STOP is the instrument's word and the step can be taken up again; FAIL is about what is being tested. The rules and one way back for every step are under "When a step stops".
+
+**Open.** (1) Hers: go as designed, or first rehearse on a throwaway project, which is a piece of work of its own (FOR THE ORCHESTRATOR, 1). (2) Hers: the reset of the test account (2). (3) `del`'s present state, read at A0.
 
 ## LIVE STATUS
 
 | Piece | State |
 |---|---|
 | The branch brought level with main | DONE (`a47e6e212`) |
+| The cold review, round 1 | 0 blocker, 5 major, 5 minor, 1 nit; all eleven agreed and fixed (THE LADDER). A fresh reviewer reads the fixes next |
 | The 1.6 checkout (`1e2e7a2c4`, detached, `~/dev/variorum-vx-1259-old16`) | DONE; clean after the build |
 | The 1.6 Debug build | DONE — "** BUILD SUCCEEDED **"; 1.6 (14057), bundle `io.lduarte.Variorum.debug`, at `~/Library/Developer/Xcode/DerivedData/variorum-16-oldclient/Build/Products/Debug/Variorum.app`. The published 1.6 is build 14054 (`91812f834`); the three commits between it and `1e2e7a2c4` change files under `notes/` only. Signed by the same team as the 1.7 product, so both reach the same keychain items |
 | The 1.7 Debug product | FOUND, not rebuilt — 1.7 (17125), `~/Library/Developer/Xcode/DerivedData/variorum-17-look-vx1259/Build/Products/Debug/Variorum.app`; main's code is identical to its tree outside `notes/` |
 | Traces 1, 2, 6 and 8 | TRACED |
 | Trace 3, the pause; trace 4, the migrations | TRACED, and their core tests run here: "✔ Test run with 16 tests in 3 suites passed after 0.127 seconds." |
-| Trace 5, the first round | TRACED; no single test covers it |
+| Trace 5, the first round | TRACED; no test in the repo covers the whole road. The reviewer's scratch test does, "✔ Test run with 17 tests in 4 suites passed after 0.196 seconds."; kept as text under `probes/`, not landed. The orchestrator's own run of it: PENDING |
 | Trace 7, which account | TRACED from the records; the accounts' state today is not, production being out of this batch's reach |
-| The procedure, Window A and Window B | WRITTEN — its parts that touch no app were tried over temporary folders and synthetic files; its on-screen parts PENDING their first live use |
+| The procedure, Window A and Window B | WRITTEN — what can be tried without the screen is pinned: "PINS: 0 red" on this edition, "PINS: 14 red" on the one before it. Its on-screen parts PENDING their first live use |
 | The two decisions that are the author's (FOR THE ORCHESTRATOR, 1 and 2) | WAITING |
-| Window A | NOT RUN — a runner session, under a stage claim. Its run folder: ‹written here when it opens› |
+| Window A | NOT RUN, and not to open before her answer on the reset is recorded — a runner session, under a stage claim. Its run folder: ‹written here when it opens› |
 | Window B | NOT RUN — inside the release window |
 
 ## THE TRACES
@@ -306,6 +311,28 @@ Each entry is a place where the design needed a decision. The rulings are the or
 6. **Giving the dev store back.** (a) Files compared, no launch; (b) one launch to see the other effort's notes and press "OK" on the notice. (b) changes the store's sidecar files and spends the notice. **Ruled A-1259-4: (a)**, with the notice told to the stage holder at each window's release.
 7. **The two launches of 1.6 with sync held** (A9 and A13). The second only settles the savepoints written on leaving a note, so that N is the same number before and after the upgrade. **Ruled A-1259-5: both stay.**
 8. **What this batch noticed and did not touch.** (i) The deploy checklist says the prod test road "refuses too until the window". The road arms; the round refuses, and with 1.7 today the walk script would write the account's vault before it stopped. A runner who reads "refuses" as "safe to start" would leave a vault behind. (ii) `castle-walk-lib.zsh` builds its own older words guard when none is in its folder, and that one does not fail closed. The driver puts the current one there first. (iii) `vx-510-first-run-sync.md` and `vx-623-walk-self-reset.md` have no FOR A LATER READER section, though records are pointed at by that name.
+
+## THE LADDER
+
+### Round 1 — Opus, cold, on tip `ec0ccc375`
+
+0 blocker · 5 major · 5 minor · 1 nit. Arbitrated by the orchestrator against the code and her words: all eleven agreed. Each was read against the code here before it was changed. The pins are offline (`probes/oc-driver-pins.zsh.txt`): on the edition the review read, "PINS: 14 red"; on this one, "PINS: 0 red". Of the fourteen, the two the findings asked for are named below; the others are red there because the thing they pin did not exist yet.
+
+| # | Severity | Finding | Ruling | What changed | Commit |
+|---|---|---|---|---|---|
+| 1 | MAJOR | B2 waits 40 s for the "different library" notice and stops without it. The notice shows only if another library was opened since A14, so a healthy library could stop the window with the server already at 16. | Fix as proposed, with a pin. | `oc_launch_notice` waits in one loop for the notice (and answers it) or the ARMED line. B2 passes either way and the driver says which. Pin "launch: no notice, the log says ARMED": on the old edition "RED … the notice never showed", now "ok". | `cb4772b8b`, `8213a3410` |
+| 2 | MAJOR | The throwaway rehearsal was described as a change of account and launch line. The held launch, the server reads, the resets and the typing helper would all break. | Rewrite it at its real cost, checked in the code. | Entry 1 (b) lists the project and its mirror, another hold, another server reader and reset, another typing road, each with its line in the code. What a fresh project needs from the SQL files is said to be untraced. | `bbe45eee6` |
+| 3 | MAJOR | The cheapest proof was left out: the send can be shown headless before the deploy. The reviewer wrote and ran it in a scratch clone. | Agreed, and nothing lands in `Tests/` or `Sources/` before the release. Keep the texts; say what it shows and what it does not. | Trace 5, the reader section and entry 1 carry it with its own result lines and limits. The test and its two seams are kept as text under `probes/`. A ticket is to land them after the release. | `bbe45eee6` |
+| 4 | MAJOR | Every stop ended the window; a retried export was refused by its own empty folder; "press nothing" and "sign out, quit" contradicted each other. | Fix as proposed, with a pin. | "When a step stops": STOP and FAIL, one order of acts, nothing resumed without the orchestrator's word. A last column gives every step its way back. The driver prints the two words. A copy counts as taken only once the app said so. Pin "export: the same name again after that failure": on the old edition "RED … X1 was taken already", now "ok". | `cb4772b8b`, `8213a3410` |
+| 5 | MAJOR | The reset was an unconditional step, though the record holds it for her. | Gate A1 and B10 on her recorded answer; write in the six rulings. | Window A does not open, and neither reset runs, until the record carries her words. A-1259-1 to -6 stand under the entries they answer. | `bbe45eee6`, `8213a3410` |
+| 6 | MINOR | A10 to A12 and B8 passed on "the page", which nothing reads. | A13's `edits` decides A10 to A12; B8 is read by a person or reported as not read. | As ruled. No reader was added: reading a note's page can only be tried with an app on screen. | `8213a3410` |
+| 7 | MINOR | B5 launched the app even when the folder move before it had failed. | `&&`, and a sweep. | B5, and the same shape at A0, A3, A9, A13, A14, B0, B2 and B4. No step's table entry joins two driver acts with `;` now. | `8213a3410` |
+| 8 | MINOR | The claim was checked once, never for its minutes, and its name was fixed. | The name from `OC_CLAIM`, no default; a check of the minutes before A9, A14 and B4 that stops and asks. | `oc_stage ‹minutes›`; 40, 25 and 30 left, called estimates. It never claims, renews or forces. Pinned. | `cb4772b8b`, `8213a3410` |
+| 9 | MINOR | If another library is opened between the windows, A reopens under a new device id. | Add the line and the conditional expectation. | Trace 8, "does not prove", and B4's `n_device_cursor`: 1, or 2 if B2's notice showed. | `bbe45eee6`, `8213a3410` |
+| 10 | MINOR | Trace 4 said more than its tests assert. | Say what each asserts. | Trace 4 names each test's starting schema and assertions, and that neither asserts a waiting row. | `bbe45eee6` |
+| 11 | NIT | `del`'s last recorded state is known. | Quote it. | Trace 7 quotes it; A0 still reads today's. | `bbe45eee6` |
+
+**Found while applying, not the reviewer's.** The check would have emptied the other effort's Open list. That list is a preference shared by every library, not in the folder, and a library that does not hold its notes clears it; the 1.6 release's walk met this twice (`notes/plans/vx-1110/step0-walk.md`). `oc_prefs_keep` and `oc_prefs_back` keep the preferences before each window and put the two list keys back after it, and name every other key that differs. Pinned over a preferences domain of the pins' own (`cb4772b8b`; trace 8, A17 and B9).
 
 ## THE DRIVER
 
