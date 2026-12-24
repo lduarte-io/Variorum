@@ -9,8 +9,9 @@ import Testing
 // across another device's edit, a closed store and a copied library.
 
 /// The rows the rule does NOT keep over: content that came back by another
-/// device's hand, a row still as it was sent, a delete, and every edit
-/// another device made in the gap.
+/// device's hand, a row still as it was sent, her delete of a note or a tag
+/// (with the order its family is judged in), and every edit another device
+/// made in the gap.
 extension LostReplyStandingRuleTests {
     /// Content identical to a sending is not proof: another device changed the
     /// setting B set and changed it back, so the row stands two versions past
@@ -190,11 +191,17 @@ extension LostReplyStandingRuleTests {
     }
 
     /// A note made and deleted before it was ever synced: its FIRST upload is
-    /// its delete, so B holds it at version 0. The reply is lost and she puts
-    /// the note back. The download lands the delete; the upload alone is
-    /// refused and put off, what was sent still remembered, until a download
-    /// lands it. Either way the delete wins, the family is whole in the Trash
-    /// on both devices, and one Put back returns it (P-1334-1).
+    /// its delete, so B holds it at version 0. The reply is lost, she puts the
+    /// note back and types on. The download lands the delete; the upload alone
+    /// is refused and put off, what was sent still remembered, until a
+    /// download lands it. Either way the delete wins, the family is whole in
+    /// the Trash on both devices, and one Put back returns it (P-1334-1).
+    ///
+    /// Only the note's own row takes the merge. Its landing takes the block,
+    /// the take and the placement down again on the delete's stamp, so their
+    /// own rows then meet local ones that are dead alike and changed since:
+    /// those stand, and the words she typed after the put-back go down with
+    /// the family and come back with it.
     @Test(arguments: [NextSync.download, .upload])
     func aPutBackOfANoteWhoseFirstUploadWasItsDelete(next: NextSync) async throws {
         let world = try LostReplyWorld(next)
@@ -210,9 +217,14 @@ extension LostReplyStandingRuleTests {
         }
         try await world.upload(landing: family)
         let stamp = try #require(try world.b.db.deletedAt("container", note.id))
-        try world.b.with { ops, _ in try ops.restoreContainer(note.id) }
+        let take = family[2]
+        try world.b.with { ops, _ in
+            try ops.restoreContainer(note.id)
+            try ops.autosave(take.id, text: "Its words, and more.", charDelta: 10)
+        }
 
-        try await world.sync(next, meeting: note)
+        let kept = try await world.sync(next, meeting: note)
+        #expect(kept == (next == .upload ? 0 : 3), "the block, the take and the placement; never the note")
         if next == .upload {
             #expect(try world.b.db.deletedAt("container", note.id) == nil, "put off: nothing landed")
             #expect(try Set(world.b.sentRows().map { $0[1] }) == Set(family.map(\.id)),
@@ -230,6 +242,128 @@ extension LostReplyStandingRuleTests {
             for row in family {
                 #expect(try client.db.deletedAt(row.table, row.id) == nil, "\(client.name): one Put back, \(row.table)")
             }
+            #expect(try world.value("working_text", of: take, on: client) == .text("Its words, and more."),
+                    "\(client.name): the words typed after the put-back")
+            #expect(try world.conflictTakes(on: client) == 0, "\(client.name)")
+        }
+    }
+
+    /// The same note by the UPLOAD alone, read where it matters: on the
+    /// server, before any download. Every row of the family is refused and put
+    /// off (`refusalMustWait`), the block, the take and the placement too,
+    /// though each comes back as B sent it: known for B's own, they would go up
+    /// live while the note's delete had not landed here, live children under a
+    /// note the server still holds dead. A device that downloads in between
+    /// meets the note deleted, whole.
+    @Test func aPutBackNotesChildrenNeverReachTheServerAheadOfItsOwnDelete() async throws {
+        let world = try LostReplyWorld(.upload)
+        try await world.settle()
+        let (note, family) = try world.b.with { ops, _ in
+            let note = RowRef.note(try ops.createPost(title: "brief", profile: .generic).id)
+            var family = [note]
+            for words in ["One.", "Two."] {
+                let minted = try ops.newBlock(in: note.id, text: words, at: .end)
+                family += [
+                    RowRef(table: "block", id: minted.block.id), RowRef.take(minted.variant.id),
+                    RowRef(table: "container_block", id: minted.placement.id),
+                ]
+            }
+            try ops.deleteContainer(note.id)
+            return (note, family)
+        }
+        try await world.upload(landing: family)
+        let stamp = try #require(try world.b.db.deletedAt("container", note.id))
+        try world.b.with { ops, _ in try ops.restoreContainer(note.id) }
+
+        #expect(try await world.sync(.upload, meeting: note) == 0, "nothing kept, nothing landed: all put off")
+        for row in family {
+            let held = await world.server.currentRow(table: row.table, rowID: row.id)
+            #expect(held?.isTombstoned == true && held?.syncVersion == 1,
+                    "\(row.table): the server holds what the unheard upload landed, and nothing since")
+            #expect(try world.b.db.deletedAt(row.table, row.id) == nil, "\(row.table): B has it put back")
+        }
+        _ = try await world.a.pull()
+        for row in family {
+            #expect(try world.a.db.deletedAt(row.table, row.id) == stamp, "A, in between: \(row.table)")
+        }
+
+        try await world.settle()
+        for client in world.both {
+            for row in family {
+                #expect(try client.db.deletedAt(row.table, row.id) == stamp,
+                        "\(client.name): \(row.table), in the Trash with its note")
+            }
+        }
+        try world.b.with { ops, _ in try ops.restoreContainer(note.id) }
+        try await world.settle()
+        for client in world.both {
+            for row in family {
+                #expect(try client.db.deletedAt(row.table, row.id) == nil, "\(client.name): one Put back, \(row.table)")
+            }
+        }
+    }
+
+    /// The words a note or a snippets group shows, paragraph by paragraph.
+    private func paragraphs(of home: RowRef, on client: SyncClient) throws -> [String?] {
+        try client.db.read { db in try Queries.renderPost(db, containerID: home.id).map(\.text) }
+    }
+
+    /// The same order for a paragraph synced long ago: she makes a note, or a
+    /// snippets group, moves the paragraph into it and deletes it, all before
+    /// a sync; the reply is lost; she puts it back; the UPLOAD comes first.
+    /// The new home's own row is put off at version 0, but the paragraph's
+    /// rows stand at version 1, so it is the home put off ahead of them that
+    /// holds them back (`refusalMustWait`): known for B's own, they would go
+    /// up live ahead of the delete, and at rest the block and the take would
+    /// be alive on no surface under a home in the Trash.
+    @Test(arguments: [ContainerKind.post, .pool])
+    func aSyncedParagraphNeverReachesTheServerAheadOfItsNewHomesOwnDelete(kind: ContainerKind) async throws {
+        let world = try LostReplyWorld(.upload)
+        let (block, paragraph) = try world.b.with { ops, _ in
+            let post = try ops.createPost(title: "old", profile: .generic).id
+            let minted = try ops.newBlock(in: post, text: "Moved words.", at: .end)
+            return (minted.block.id, [
+                RowRef(table: "block", id: minted.block.id), RowRef.take(minted.variant.id),
+                RowRef(table: "container_block", id: minted.placement.id),
+            ])
+        }
+        try await world.settle()
+        let home = try world.b.with { ops, _ in
+            let home = switch kind {
+            case .post: try ops.createPost(title: "new", profile: .generic).id
+            case .pool: try ops.createPool(title: "new").id
+            }
+            try ops.moveBlock(block, to: home)
+            try ops.deleteContainer(home)
+            return RowRef.note(home)
+        }
+        let family = [home] + paragraph
+        try await world.upload(landing: family)
+        let stamp = try #require(try world.b.db.deletedAt("container", home.id))
+        try world.b.with { ops, _ in try ops.restoreContainer(home.id) }
+
+        #expect(try await world.sync(.upload, meeting: home) == 0, "nothing kept, nothing landed: all put off")
+        for row in family {
+            let held = await world.server.currentRow(table: row.table, rowID: row.id)
+            #expect(held?.isTombstoned == true && held?.syncVersion == (row == home ? 1 : 2),
+                    "\(row.table): the server holds what the unheard upload landed, and nothing since")
+            #expect(try world.b.db.deletedAt(row.table, row.id) == nil, "\(row.table): B has it put back")
+        }
+        #expect(try Set(world.b.sentRows().map { $0[1] }) == Set(family.map(\.id)), "what was sent still stands")
+
+        try await world.settle()
+        for client in world.both {
+            for row in family {
+                #expect(try client.db.deletedAt(row.table, row.id) == stamp,
+                        "\(client.name): \(row.table), in the Trash with its home")
+            }
+            #expect(try client.outboxCount() == 0, "\(client.name)")
+            #expect(try client.sentRows().isEmpty, "\(client.name)")
+        }
+        try world.b.with { ops, _ in try ops.restoreContainer(home.id) }
+        try await world.settle()
+        for client in world.both {
+            #expect(try paragraphs(of: home, on: client) == ["Moved words."], "\(client.name): one Put back")
         }
     }
 
@@ -304,7 +438,7 @@ extension LostReplyStandingRuleTests {
 /// row in the gap; then a store closed in the gap, and a library copied in it.
 @Suite("VX-1334 — the lost reply across two devices, a closed store and a copied library")
 struct LostReplyAcrossDevicesTests {
-    enum Detail: CaseIterable, Sendable { case noteTitle, tagColour, wearing }
+    enum Detail: CaseIterable, Sendable { case noteTitle, tagColour, wearing, words }
 
     struct Cell: Sendable, CustomTestStringConvertible {
         let detail: Detail
@@ -328,15 +462,18 @@ struct LostReplyAcrossDevicesTests {
     /// Without another device both end on her later change. With one, the
     /// server's row is that device's and wins whole, her later change dropped:
     /// the standing rule for two devices changing one row, which VX-1279
-    /// changes.
+    /// changes. Words are the one detail that is never dropped: there the
+    /// other device's words are the take's and hers stand in a conflict take
+    /// beside them; without another device no conflict take is minted.
     @Test(arguments: cells)
     func herLaterChangeStandsUnlessAnotherDeviceChangedTheRow(cell: Cell) async throws {
         let scratch = try RestoreScratch()
         defer { scratch.cleanUp() }
         let world = try LostReplyWorld(cell.next, storesIn: scratch)
-        let (note, tag) = try world.b.with { ops, _ in
-            (RowRef.note(try ops.createPost(title: "draft", profile: .generic).id),
-             RowRef(table: "tag", id: try ops.createTag(name: "ideas").id))
+        let (note, tag, take) = try world.b.with { ops, _ in
+            let note = RowRef.note(try ops.createPost(title: "draft", profile: .generic).id)
+            return (note, RowRef(table: "tag", id: try ops.createTag(name: "ideas").id),
+                    RowRef.take(try ops.newBlock(in: note.id, text: "One.", at: .end).variant.id))
         }
         try await world.settle()
 
@@ -351,6 +488,9 @@ struct LostReplyAcrossDevicesTests {
                 return tag
             case .wearing:
                 return RowRef(table: "post_tag", id: try ops.applyTag(tag.id, toPost: note.id).id)
+            case .words:
+                try ops.autosave(take.id, text: "One. Two.", charDelta: 5)
+                return take
             }
         }
         try await world.upload(landing: [row])
@@ -363,6 +503,7 @@ struct LostReplyAcrossDevicesTests {
                 case .noteTitle: try ops.setEntryDate(note.id, entryDate: "2026-07-04")
                 case .tagColour: try ops.renameTag(tag.id, newName: "thoughts")
                 case .wearing: try ops.removeTag(tag.id, fromPost: note.id)
+                case .words: try ops.autosave(take.id, text: "One. Two. A's.", charDelta: 5)
                 }
             }
             _ = try await world.a.push()
@@ -375,16 +516,25 @@ struct LostReplyAcrossDevicesTests {
             case .noteTitle: try ops.renameContainer(note.id, title: "second")
             case .tagColour: try ops.setTagColor(tag.id, .token(.clay))
             case .wearing: try ops.removeTag(tag.id, fromPost: note.id)
+            case .words: try ops.autosave(take.id, text: "One. Two. Three.", charDelta: 7)
             }
         }
         let hers = try #require(try world.b.syncRow(row.table, row.id))
 
-        #expect(try await world.sync(cell.next, meeting: row) == (cell.otherDevice ? 0 : 1),
-                "B knows its own upload, and only its own")
+        // Typing changes two rows: the take's, and the note's own stamps.
+        let known = cell.otherDevice ? 0 : cell.detail == .words ? 2 : 1
+        #expect(try await world.sync(cell.next, meeting: row) == known, "B knows its own upload, and only its own")
         try await world.settle()
 
         let expected = try cell.otherDevice
             ? #require(try world.a.syncRow(row.table, row.id)) : hers
+        func conflictTexts(_ client: SyncClient) throws -> [String] {
+            try client.db.read { db in
+                try String.fetchAll(db, sql: """
+                    SELECT working_text FROM variant WHERE label = 'conflict' AND deleted_at IS NULL ORDER BY id
+                    """)
+            }
+        }
         func check(_ clients: [SyncClient], _ when: String) throws {
             for client in clients {
                 let held = try #require(try client.syncRow(row.table, row.id))
@@ -401,6 +551,12 @@ struct LostReplyAcrossDevicesTests {
                 case (.wearing, _):
                     #expect(held.isTombstoned, "\(client.name), \(when)")
                     #expect(try liveWearings(client, note: note.id) == [], "\(client.name), \(when)")
+                case (.words, false):
+                    #expect(held.workingText == "One. Two. Three.", "\(client.name), \(when)")
+                    #expect(try conflictTexts(client) == [], "\(client.name), \(when)")
+                case (.words, true):
+                    #expect(held.workingText == "One. Two. A's.", "\(client.name), \(when)")
+                    #expect(try conflictTexts(client) == ["One. Two. Three."], "\(client.name), \(when): her words")
                 }
                 #expect(try client.outboxCount() == 0, "\(client.name), \(when)")
                 #expect(try client.sentRows().isEmpty, "\(client.name), \(when)")

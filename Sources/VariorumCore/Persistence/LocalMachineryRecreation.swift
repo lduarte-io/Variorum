@@ -8,9 +8,9 @@ import GRDB
 // tables (`SyncSchema.localOnlyTables`), so a re-opened export cannot take
 // a single write until they exist again (every synced-table INSERT/UPDATE
 // fires a trigger that names `sync_outbox`, and SQLite refuses the
-// statement whole). The
-// adoption door's plaintext road runs this BEFORE any open, so no
-// migration, housekeeping or seeding write can meet the broken triggers.
+// statement whole). The adoption door's plaintext road runs this BEFORE any
+// open, so no migration, housekeeping or seeding write can meet the broken
+// triggers.
 //
 // Freshly recreated tables ARE §14.13's reconciliation state: an empty
 // outbox, no cursor (`sync_state` empty ⇒ pull from 0), no per-row seqs

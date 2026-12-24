@@ -18,8 +18,8 @@ import Testing
 /// wire-shaped road (`WireShapedTransport`), met by either half of a sync
 /// (`NextSync`).
 ///
-/// One shape is HELD, each of its assertions a known issue: her delete's
-/// reply lost, then a put-back. The delete wins
+/// One shape is HELD, each of its assertions a known issue: her delete of a
+/// NOTE, its reply lost, then a put-back. The delete wins
 /// (`isOwnDeleteMeetingAPutBack`); P-1334-1 decides whether it should.
 @Suite("VX-1334 — a change made right after an upload whose reply was lost")
 struct LostReplyChangeTests {

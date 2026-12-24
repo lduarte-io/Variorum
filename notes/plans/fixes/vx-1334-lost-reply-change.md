@@ -79,7 +79,7 @@ The rule in one sentence: **a row arriving from the server that is identical to 
 | E3 | She types, that upload's reply is lost, she retitles the note (P5) | The same. The note's row carries a number the wire writes two ways (5.0 and 5), so the comparison reads numbers by value |
 | E4 | Text (P3, P4) | The take keeps her newer text. No conflict take is minted |
 | E5 | She deletes the row after the lost upload | It stays deleted (as today) |
-| E6 | She uploaded a delete, its reply was lost, she put the thing back | **PROVISIONAL (P-1334-1), her call asked:** as today. The delete wins and the family returns to the Trash whole, where one Put back returns it. Letting the put-back stand can leave what another device's cascade took on no surface (D-4 condition 4; finding M1; VX-1407) |
+| E6 | She uploaded a delete, its reply was lost, she put the thing back | **A note, a book or a tag (PROVISIONAL, P-1334-1, her call asked):** as today. The delete wins and the family returns to the Trash whole, where one Put back returns it (a tag's delete stands). Letting that put-back stand can leave what another device's cascade took on no surface (D-4 condition 4; VX-1407). **Any other row** (a paragraph put back, a merge or a divide undone or redone, a tag put back on a note): her later act stands, as E1 to E5 |
 | E7 | Two uploads' replies lost in a row, then a change | Each returning copy is one she sent: her newest row stands |
 | E8 | An upload that only half landed (the randomized test's shape) | Rows that landed are recognized when they return. Rows that did not land upload again as before |
 | E9 | Another device changed the same row in the gap | The server's row is not identical to anything this device sent, so today's rule runs: the server's row wins whole (a delete mark and the text rescue aside). This effort does not change it. It is VX-1279 |
@@ -133,9 +133,9 @@ The digest is computed on rows as the engine holds them inland: before sealing o
 **Case 1, this device's own upload, with something to keep.** ALL of:
 
 1. the server row's digest is in `sync_sent` for that row;
-2. the server's version is the local version plus one. A sending can land only one step above its base, and entries stand only while the local version has not moved, since every road that moves it clears them. So content that matches at any other step is another device's writing, and E9 holds without exception (a change made and unmade on another device leaves the same bytes two steps up);
+2. the server's version is the local version plus one. A sending can land only one step above its base, and entries stand only while the local version has not moved, since every road that moves it clears them. So content that matches at any other step is another device's writing (a change made and unmade on another device leaves the same bytes two steps up). One exception to E9 remains and cannot be told apart by anything the device holds: this device's own sending never arrived, and another device wrote the very same bytes as the very next version. The device then keeps its later change over that row, which was the other device's. Both devices had made the same choice, and only the later change on this one differs;
 3. the local row's own digest differs from the server's. An own upload the device still holds unchanged takes case 2: `merge` lands it as today, so every repair whose occasion is "this row landed" still runs (the tag fold's settle spends a retired copy's colour on exactly that occasion), and the outbox entry clears as today;
-4. **not** (the server's row is deleted and the local row is live). **PROVISIONAL, P-1334-1, her call asked on 2026-12-24:** her own delete meeting her later put-back takes case 2, so the delete wins as today and the whole family returns to the Trash on one stamp, where one Put back returns all of it. Why: when a delete's reply is lost another device may already have honoured the delete, and what its cascade took does not come back with the parent (finding M1; VX-1407 is that hole as it stands today with the reply heard).
+4. **not** (the row is a note's, a book's or a tag's own row — `container`, `reading`, `tag` — and the server's row is deleted and the local row is live). **PROVISIONAL, P-1334-1, her call asked on 2026-12-24:** her own delete of one of those three, meeting her later put-back, takes case 2, so the delete wins as today and the whole family returns to the Trash on one stamp (a tag has no Trash: its delete stands, as today). Why those three: each is a row whose own death takes a family that only its own put-back returns, and when the delete's reply is lost another device may already have honoured it, so what that device's cascade took does not come back with the parent (the design read's M1; VX-1407 is that hole as it stands today with the reply heard). **Every other table's own delete goes by conditions 1 to 3 like any row** (the ladder's B1 and M1): a placement a merge released, a block a divide's undo took back, a membership a swap replaced, a tag taken off a note are not deleted families, they are one row of a structural act, and the act must stand or fall whole. Asked of every table, as first built, the condition kept one row of a redone divide and dropped the other.
 
 Then: the local row is left exactly as it is; its `sync_version` becomes the server's (in apply mode, so nothing re-enqueues); the server seq is recorded; the row's `sync_sent` entries are deleted; the outbox entry stays. No row is written, no conflict take is minted, no repair runs.
 
@@ -144,7 +144,7 @@ Then: the local row is left exactly as it is; its `sync_version` becomes the ser
 The two call sites:
 
 - **The download's row loop,** after the echo guard, in place of the direct `merge` call.
-- **A refused upload,** first among the reject branch's checks, so the rule has one place. With condition 4 the shape the first deferral guards (a server-deleted row against a live local row at version 0) is never case 1, so that deferral and the straggler check decide exactly the rows they decide today. A row they DEFER keeps its `sync_sent` entries: its fate is still unknown and the next download meets it.
+- **A refused upload,** in this order: the first standing deferral (the server's row deleted, the local row live, the local version 0) still comes FIRST, for every table; then case 1; then the straggler deferral; then `merge`. The first deferral stays ahead because, with condition 4 narrowed, a child of a put-back note whose first upload was its delete would otherwise be recognized and uploaded live before the note's own delete has landed; deferred, it waits for the download, which lands the note first. **Once a parent is put off, so are its like (P-1334-B2-1, ruled in batch 2):** within one `push()` call, once a note's, a book's or a tag's own row has been put off by that first deferral, every later row of the call whose server copy is this device's OWN delete (digest held, one step up) and whose local copy is live is put off too, whatever its version. A synced paragraph moved into a never-synced note stands above version 0 and would otherwise go up live ahead of the note's delete. With no parent put off nothing more waits, so the rows of a divide or a merge she turned round go up together in the same call. A row a deferral puts off keeps its `sync_sent` entries: its fate is still unknown and the next download meets it, the parent first.
 
 Where else `sync_sent` is cleared: `recordAccepted` (always, for the accepted row); a refusal with no current row; the refused-upload branch that finds the local row gone; a purge, with the family (`PurgeFamily.deleteLocal`, the one function every purge road calls); `resyncReinitialize` (the whole table).
 
@@ -156,7 +156,7 @@ Where else `sync_sent` is cleared: `recordAccepted` (always, for the accepted ro
 
 **D-8 — what the fix does not touch.** `merge`'s body and its helpers; every repair and both "arriving dead" sets; the echo guard; the drain's order, chunks and holds; the pull stage; the wire; every existing field of both reports; every face.
 
-**D-9 — what recognizing an own upload gives, and why it loses nothing.** It gives exactly the state she would have had if the reply had been heard, and no better. Case 1 fires only when the server's row is, in canonical form, a row this device composed, landed at the one step where its sending could have landed. Everything in the local row that differs from it was written on this device afterwards: her acts, or a repair or a cascade the engine itself made and enqueued. So the server's ROW holds nothing the local row has not already replaced. That argument is about a row, not a family: for a delete, the state "as if the reply had been heard" can be worse than today's (M1), which is why condition 4 keeps deletes out. A digest that fails to match falls to case 2, which is today's behaviour.
+**D-9 — what recognizing an own upload gives, and why it loses nothing.** It gives exactly the state she would have had if the reply had been heard, and no better. Case 1 fires only when the server's row is, in canonical form, a row this device composed, landed at the one step where its sending could have landed. Everything in the local row that differs from it was written on this device afterwards: her acts, or a repair or a cascade the engine itself made and enqueued. So the server's ROW holds nothing the local row has not already replaced. That argument is about a row, not a family: for a delete, the state "as if the reply had been heard" can be worse than today's (M1), which is why condition 4 keeps a note's, a book's and a tag's own delete out. A digest that fails to match falls to case 2, which is today's behaviour.
 
 **D-10 — the echo check (evidence, no behaviour).** A real round with no lost reply never reaches case 1, so nothing in the gate would show a digest that fails to match on the real server. The engine gains one injected hook, nil by default and then inert (the `applyProfile` pattern): when a CLEAN row arrives at the version the device already holds (the echo of an accepted upload), the engine compares the local row's digest with the arriving row's and hands the hook the table and, on a mismatch, the names of the differing columns, never a value. Nothing is computed when no hook is wired. The harness wires it in every `SyncClient` and fails on a mismatch. The Debug app wires it where the sync session is configured, under `#if DEBUG` at the wiring site only (the hook's type is declared unconditionally in the core), to log one line a round: echoes compared, echoes that differed, and for those the table and column names. The gate's real round then reads "N echoes compared, 0 differed", with N over 0.
 
@@ -237,7 +237,7 @@ Both were put to her by the question tool in this effort's tab on 2026-12-23 at 
 - Headless `swift build` / `swift test` on the core package never needs the stage; a whole-package run is prefixed `SWT_EXPERIMENTAL_MAXIMUM_PARALLELIZATION_WIDTH=24`. EVERY `xcodebuild test` run, every simulator boot and anything on screen needs a HELD stage claim: the ORCHESTRATOR requests it from the stage coordinator (claim `vx-1334`). An implementer never claims the stage itself; it ends its turn with the hosted runs listed as OWED and the exact `-only-testing` TYPE names. `xcodebuild build-for-testing` compiles without the runner and needs no stage.
 - Mac tests from `App/Variorum/`: `xcodebuild -scheme Variorum -destination 'platform=macOS'` with suite-level `-only-testing` (TYPE names, as a zsh ARRAY); confirm the "Test run with N tests" line; "Executed 0" is no verdict; "Restarting after unexpected exit" means a missing verdict. Never add a custom build configuration. zsh `pipestatus`.
 - Swift Testing's "Test run with N tests" counts skipped tests: read the `skipped` lines before claiming a gated suite ran.
-- **Every build and test starts low-priority:** `taskpolicy -b swift build -j 4`, `taskpolicy -b swift test -j 4 …`. One at a time. A whole-package core run is allowed at a batch's END only, width 24, also under `taskpolicy -b`. An implementer and a reviewer run NO `xcodebuild` of any kind (other sessions and the release hold that road tonight): list `build-for-testing` and every hosted suite as OWED to the orchestrator.
+- **Every build and test starts with `nice -n 10`:** `nice -n 10 swift build -j 4`, `nice -n 10 swift test -j 4 …`. Never `taskpolicy -b`: it confines a build to the slow cores for its whole life and cannot be lifted afterwards (measured on this effort's own app build: `taskpolicy -B -p` exits 0 and the priority stays in the background band). One at a time for this effort, builder and orchestrator together. **Before starting any build or test, count the machine's:** `pgrep -f 'usr/bin/(xcodebuild build|swift-build|swift-test)' | wc -l`; at 3 or more, wait and look again every few minutes. The randomized test's 1,000 seeds run in stretches of at most 30 minutes, with the count read before each. A builder's own checks go by filter wherever a filter is enough; its whole-package core run is allowed at a batch's END only, at `SWT_EXPERIMENTAL_MAXIMUM_PARALLELIZATION_WIDTH=8` and `nice -n 10` (width 24 pushed the machine's load to 166 beside two other builds). Only the run the merge gate quotes keeps width 24, and the stage coordinator places that one. A pause called by the stage coordinator ends or stops every run by its own pid. An implementer and a reviewer run NO `xcodebuild` of any kind (other sessions and the release hold that road tonight): list `build-for-testing` and every hosted suite as OWED to the orchestrator.
 - **Never build the Mac app in Release.** A plain Release build registers a copy under the author's real bundle id. The stage coordinator places the one safe Release compile at the merge request.
 - **Nothing that raises a system prompt on the shared screen:** no debugger (`lldb` among them) and no tool that makes macOS ask for a password or a permission. If such a prompt appears, nobody types a password: stop and report it in your final message at once.
 - A build is stopped only by the PID your own command started. Never `pkill` or `killall` by pattern.
@@ -329,8 +329,8 @@ The phone's suites run on a simulator of this effort's own, addressed by id. A b
 | 0d | The call and the riders put to her | DONE — R-1334-1 (remember what was sent), R-1334-2 (no riders); section 4 |
 | 0e | The build design (section 3.6) and its cold read | DONE — 0 BLOCKER · 4 MAJOR · 4 MINOR · 3 NIT, every one dispositioned in 3.6; the design amended in place; VX-1407 minted; P-1334-1 asked of her |
 | 1 | Batch 0 — the failing replays (pins only; no production line) | DONE — BATCH 0 RECORD in section 9: 120 new red assertions held, the put-back confirmed, the pins that must not move green |
-| 2 | Batch 1 — the fix, to her ruling | IN PROGRESS — the rule, the echo check, the flipped pins, the new pins, the eight reverts and the comment pass are DONE and green by the builder's record at `1cdefe788` (50 known issues: the put-back pin's 48 for P-1334-1, pin 7c's 2 for VX-1407). LEFT, core-only: the engine suites, the randomized test (default seeds with 131, then 1 to 1000), the whole core run. Held twice by machine-wide build pauses (04:22 to 05:05; 07:33 to the stage coordinator's word). `main` merged in between agents each time |
-| 3 | The review ladder | NOT STARTED |
+| 2 | Batch 1 — the fix, to her ruling | DONE (`24dcd3ee4`), verified by the orchestrator under BATCH 1's record. The builder's lines: the whole core "Test run with 4860 tests in 681 suites passed after 289.887 seconds with 57 known issues." (the put-back pin's 48 for P-1334-1, pin 7c's 2 for VX-1407, the Castle pair's 5, VX-1187's 2); the randomized test green on its default seeds with 131 and on 1 to 1000 with its set-aside removed; all eight reverts red where due |
+| 3 | The review ladder | ROUND 1 DONE: 1 BLOCKER · 1 MAJOR · 1 MINOR · 2 NIT, all dispositioned; its fixes BUILT in batch 2 (`46b7afa10`; P-1334-B2-1 ruled and built with them), verified by the orchestrator below. ROUND 2 by a fresh reviewer is next |
 | 4 | The hosted suites at a stage window; the gate | NOT STARTED |
 | 5 | The real round on the test accounts | WAITS on the 1.7 release's server update |
 | 6 | Closeout (canon lines as ruled, the record's first section, the handoff, the PR queued with the stage coordinator) | NOT STARTED |
@@ -509,36 +509,36 @@ The record is accepted. Checked, not trusted: the eight commits `aee855c32`…`e
 
 #### BATCH 1 RECORD
 
-**BATCH 1 IS OPEN (2026-12-24).** Not done yet: everything marked NOT STARTED or PENDING below. A fresh session finishes the batch from this record and the brief above alone. No revert is in flight.
+**BATCH 1 IS CLOSED (2026-12-24, 10:48). Not done by it, and owed: every hosted suite on the Mac and the phone, and the real round (below). Still held, by design: the put-back pin's 48 known issues, which P-1334-1 decides, and pin 7c's 2, which are VX-1407's.** No revert is applied and nothing is running.
 
-**HELD from 07:33 (2026-12-24) until the orchestrator says "BUILDS FREE" (the stage holder's second pause). Nothing of this batch is building or running, and no revert is applied.** From 06:02 a run starts only while fewer than three builds run on the machine. The earlier pause was from about 04:20 to 05:05. The core tests stand built from the committed sources (07:22, `swift build --product VariorumCoreTests`), so the first three steps below need no build, only `swift test --skip-build`.
-
-**What is left, in order:** (1) every suite that drives the engine, which is also D-7's check that no refused row moved from `deferred` to `rejected`; (2) the randomized test's default run with seed 131; (3) the randomized test on 1 to 1000 (about six seconds a seed at low priority under load, so about 100 minutes; it may run in ranges); (4) a full build with the MCP tests, the whole core run, then `PurgeSweepTeardownTests` alone; (5) the record closed.
+Builds were paused twice for other efforts' timed tests (about 04:20 to 05:05, and 07:33 to 10:20). Runs before 07:33 started with `taskpolicy -b`; from 10:20 with `nice -n 10`.
 
 ##### LIVE STATUS
 
 | # | Piece | Status |
 |---|---|---|
 | R | Required reading | DONE |
-| 1 | The schema commit: `sync_sent`, `v1_41_sync_sent`, the local-only registration, the recreation map | DONE (this commit): `SyncSentSchema`, `v1_41_sync_sent`, `SyncSchema.localOnlyTables`, `LocalMachineryRecreation.ddl`; `SyncSentSchemaTests` 3 of 3; the walk, the recreation, the export, import and classifier suites green unmodified (102 tests in 13 suites) |
-| 2 | The digest (D-2) and its unit tests | DONE (this commit): `Sync/SyncRowDigest.swift` (`SyncRow.contentDigest`, `differingColumns`); `SyncRowDigestTests` 12 of 12, a row of every synced table through the wire with a whole REAL, a fraction and the negative zero |
-| 3 | Written before the call (D-3) and its pins | DONE (this commit): `Sync/SentRows.swift`; the write before the call in `push`; the clears at every site D-4 names; `SentRowsTests` 8 of 8 (a thrown upload, the set, a chunk whose record cannot be written, a reopened store, the purged family's second chunk, a ledger purge, the reload, a refusal with no row) |
-| 4 | The one function, its two call sites, the clears, the harness invariant, the counters (D-4, D-6, D-7) | DONE: `meetServerRow` with its two call sites, the counters, the harness invariant; P-1334-B1-1 seen red, then green; the wait-for-a-download conditions named as one function (`refusalMustWait`, conditions unchanged), green in the reverts' control run. PENDING: D-7's check, a run of the suites that read `deferred` |
-| 5 | The echo check (D-10): the hook, the harness, the Debug app's wiring | DONE in the core: `EchoCheckTests` 5 of 5, and no echo differed on any suite run so far. PENDING: the whole run; the app's block is UNVERIFIED since it was moved (owed) |
+| 1 | The schema commit: `sync_sent`, `v1_41_sync_sent`, the local-only registration, the recreation map | DONE (`a8074a676`, alone): `SyncSentSchema`, `v1_41_sync_sent`, `SyncSchema.localOnlyTables`, `LocalMachineryRecreation.ddl`; `SyncSentSchemaTests` 3 of 3; the walk, the recreation, the export, import and classifier suites green unmodified (102 tests in 13 suites) |
+| 2 | The digest (D-2) and its unit tests | DONE (`728a302c6`): `Sync/SyncRowDigest.swift` (`SyncRow.contentDigest`, `differingColumns`); `SyncRowDigestTests` 12 of 12, a row of every synced table through the wire with a whole REAL, a fraction and the negative zero |
+| 3 | Written before the call (D-3) and its pins | DONE (`d8b5713d1`): `Sync/SentRows.swift`; the write before the call in `push`; the clears at every site D-4 names; `SentRowsTests` 8 of 8 (a thrown upload, the set, a chunk whose record cannot be written, a reopened store, the purged family's second chunk, a ledger purge, the reload, a refusal with no row) |
+| 4 | The one function, its two call sites, the clears, the harness invariant, the counters (D-4, D-6, D-7) | DONE: `meetServerRow` with its two call sites, the counters, the harness invariant; P-1334-B1-1 seen red, then green; the wait-for-a-download conditions named as one function (`refusalMustWait`, conditions unchanged); D-7's check green (the runs, below) |
+| 5 | The echo check (D-10): the hook, the harness, the Debug app's wiring | DONE: `EchoCheckTests` 5 of 5; no echo differed on any device of any suite in the whole run; the app's block compiles on both platforms (the orchestrator's builds) |
 | 6 | The pins flip (all but the put-back pin) | DONE: green; the put-back pin still holds its 48 |
 | 7 | New pins a to h | DONE: green, both roads and every cell; 7c with the reply heard is red and held for VX-1407 (2 known issues) |
-| 8 | The randomized test without its set-aside: the default seeds, then 1 to 1000 | IN PROGRESS: every invariant green on the first 27 default seeds; seed 131 then added to the default run (none of the 27 laid a colour on a row landed unheard). PENDING: the default run with 131, then 1 to 1000 |
+| 8 | The randomized test without its set-aside: the default seeds, then 1 to 1000 | DONE: every invariant green on the default seeds (131 added) and on 1 to 1000 |
 | 9 | The seven reverts | DONE: the control green, all eight red where they should be, the three files restored and the diff empty |
-| 10 | Existing suites green unmodified; every outside file that had to change, listed first | NOT STARTED |
-| 11 | The whole core run, then `PurgeSweepTeardownTests` alone | NOT STARTED |
-| 12 | The final comment pass | DONE over every file touched: the engine header, `push`'s doc, the refused upload's "a lost-ack echo's current is live" (gone with the sentence), the echo guard, both reports' counters, `Merge.swift`'s header. `merge`'s own table stands: it is still true of `merge`, which is now entered only when the row is news. To be looked over once more at the end |
+| 10 | Existing suites green unmodified; every outside file that had to change, listed first | DONE: every existing suite green unmodified; one outside file changed, listed below before the change |
+| 11 | The whole core run, then `PurgeSweepTeardownTests` alone | DONE on the final sources: 4860 tests with 57 known issues, all expected; the MCP tests 956; `PurgeSweepTeardownTests` 4 of 4 |
+| 12 | The final comment pass | DONE over every file touched: the engine header, `push`'s doc, the refused upload's "a lost-ack echo's current is live" (gone with its sentence), the echo guard, both reports' counters, `Merge.swift`'s header. `merge`'s own table stands: it is still true of `merge`, which is now entered only when the row is news |
 | 13 | What is OWED to the orchestrator, listed | DONE: listed below |
 
-##### Tests outside this batch's own files that have to change (each listed before the change)
+##### Tests outside this batch's own files that had to change (each listed before the change)
 
 | File | Change | Reason |
 |---|---|---|
 | `MigrationTests.swift` (`expectedTables`) | one name added, `sync_sent` | The pin is the exact list of a migrated store's tables; every new table joins it in the commit that creates it (the file's own standing ritual) |
+
+Nothing else outside changed. The brief itself names the other three: `Support/SyncTestHarness.swift` (the invariant, the echo check, two readers), `TagPathFoldSoakTests.swift` (deliverable 8) and `LostReplyChangeTests.swift` (deliverable 6).
 
 ##### What was built, and where
 
@@ -559,20 +559,20 @@ The record is accepted. Checked, not trusted: the eight commits `aee855c32`…`e
 - The alternatives: (a) the literal reading, whose outcome is that B's tag ends retired into A's instead of deleted (nothing is lost, rules naming it read A's tag, but a state B1 calls provisional is pushed); (b) D-5 in its narrowed form, which comes back with P-1334-1 if she rules that the put-back stands.
 - A corner this does not cover, recorded and not built for: a stall between A's tag and B's delete puts the two in different downloads, and the second one no longer knows the retirement was provisional. The outcome is (a)'s.
 
-**A put-back family's children go by case 1, the note itself by case 2.** The note's own dead row lands by `merge` (condition 4), and that landing's local cascade takes the block, the take and the placement down again on the delete's stamp before their own rows arrive. Those rows then meet local rows that are dead on the same stamp and differ from them only in `updated_at` (the put-back moved it) and in anything she changed after the put-back. That is case 1 by the four conditions as written: the local rows stand and upload once more. The outcome is the one condition 4 is there for: the family is whole in the Trash on the one stamp, one Put back returns it, and words she typed after the put-back ride down with it rather than being dropped. It costs one more upload per child.
+**A put-back family's children go by case 1, the note itself by case 2.** The note's own dead row lands by `merge` (condition 4), and that landing's local cascade takes the block, the take and the placement down again on the delete's stamp before their own rows arrive. Those rows then meet local rows that are dead on the same stamp and differ from them only in `updated_at` (the put-back moved it) and in anything she changed after the put-back. That is case 1 by the four conditions as written: the local rows stand and upload once more. The outcome is the one condition 4 is there for: the family is whole in the Trash on the one stamp, one Put back returns it, and words she typed after the put-back ride down with it rather than being dropped. It costs one more upload per child. Held by pin 7d on the download road: exactly three rows stand (the block, the take, the placement; never the note), and words typed after the put-back go down with the family and come back with its one Put back.
 
 ##### The pins
 
 `LostReplyChangeTests`: every known issue but the put-back pin's is a plain expectation, each after a count of the own uploads B knew (`LostReplyWorld.sync` returns it), so no pin passes without the rule having fired. The put-back pin keeps its 48. The three standing pins are untouched.
 
-`LostReplyEdgeTests.swift` holds the new ones, on the wire-shaped road; the first five extend the standing-rule suite, the last three are a suite of their own.
+`LostReplyEdgeTests.swift` holds the new ones, on the wire-shaped road; 7a to 7d, 7f and P-1334-B1-1's pin extend the standing-rule suite; 7e, 7g and 7h are a suite of their own.
 
 | Pin | Test | What it holds |
 |---|---|---|
 | 7a | `aFoldWhoseUploadWentUnheardStillSpendsTheRetiredCopysColour` | A fold's two rows go up unheard and come back as B holds them: nothing is kept over them, the retired copy's colour is spent in B's next round, and her clearing of the survivor stands on both devices |
 | 7b | `aSettingChangedAndChangedBackElsewhereStillWins` · `aPinPutOnAndTakenOffElsewhereStillWins`, both roads | The server holds the very bytes B sent, by A's hand, two versions further on (asserted by digest). A's row stands |
 | 7c | `aParagraphTypedElsewhereWhileTheNoteWasDeletedAndPutBack` | The reply HEARD: the note is live and the paragraph is on no surface (not live in the note, no Trash row, not in the note's tray, not dead with the note) on either device: RED, held, 2 known issues naming VX-1407. The reply LOST: green, the note whole in the Trash with the paragraph in it |
-| 7d | `aPutBackOfANoteWhoseFirstUploadWasItsDelete`, both roads | The delete wins and the family is whole in the Trash on its one stamp; the upload alone is put off with what was sent still remembered; one Put back returns the family everywhere |
+| 7d | `aPutBackOfANoteWhoseFirstUploadWasItsDelete`, both roads | The delete wins and the family is whole in the Trash on its one stamp; the upload alone is put off with what was sent still remembered; one Put back returns the family everywhere, the words typed after the first put-back in it |
 | P-1334-B1-1 | `herOwnDeleteOverwritesTheProvisionalRetirementOfAPutBackTag` | Above |
 | 7e | `herLaterChangeStandsUnlessAnotherDeviceChangedTheRow`, 12 cells | O-1's retest: title, tag colour, a tag put on and taken off, by both roads, with and without another device's edit; both devices read at rest and again after both on-disk stores are closed and reopened: the value, an empty outbox, an empty `sync_sent` |
 | 7f | `twoDevicesTextsStillMintAConflictTake`, both roads | A typed over B's landed words: one conflict take on each device, both texts on both |
@@ -600,12 +600,25 @@ The control, no revert picked: "Test run with 35 tests in 5 suites passed after 
 
 P-1334-B1-1's pin was seen red on the literal condition before the condition was changed, so it needed no revert of its own.
 
-##### OWED to the orchestrator (nothing here was run by this batch)
+##### The runs
 
-1. `xcodebuild build-for-testing` for `Variorum` and for `VariorumMobile`: `App/Variorum/Shared/SyncSession.swift` changed (one `#if DEBUG` import, one `#if DEBUG` value, one argument). The value's lines were typechecked alone against the built core, with and without `DEBUG`, and then MOVED within `configure`; they are UNVERIFIED since the move.
+- **Every suite that drives the engine** (10:21, the committed sources at `34f4a6e2b`, nothing in them changed since; 116 suite types by name): "Test run with 746 tests in 115 suites passed after 27.778 seconds with 52 known issues." The put-back pin's 48, VX-1407's 2, VX-1187's 2 (`twoDevicesPrinceSeedsMeetingAtSignIn`). No echo differed and no entry outlived its place in the outbox, on any device of any suite. The count includes gated suites that were skipped: the apply-profile and purge-cost measurements, and `basicOfflineEditsConvergeOverTheRealServer`.
+- **D-7's check** is that run: every suite that reads `deferred` is in it, unmodified and green (`TagFoldSettleTests`, `FurnitureConvergenceRepairTests`' suites, `VX1110SweepSkipTests`, `MultiTenantSyncTests`, `SyncRepairTests`, `SyncSchedulerTests`). No refused row moved from `deferred` to `rejected`.
+- **The randomized test, the default seeds** (1 to 20, 131, and the seven kept seeds; 10:22), every invariant green: "Test run with 1 test in 1 suite passed after 9.032 seconds." `coverage: folds 32 · stranding splits 35 · delete-then-remints 22 · rejects 17 · asked I3 50 · I4 42 · I5 11 · I6 29 · I7 28 · I8 28 · colours on unheard rows 2 · own uploads kept 3`
+- **The randomized test, seeds 1 to 1000** (one stretch, 10:23 to 10:27), every invariant green: "tag.path fold soak over 1000 seed(s): a step threw green · I1 byte-identical and quiet green · I2 one live tag per path green · I3 no lost tag green · I4 no lost wearing green · I5 the colour green · I6 a retired copy reads as its survivor green · I7 nothing filed under a dead tag green · I8 nothing remembered past its upload green". "Test run with 1 test in 1 suite passed after 198.341 seconds." `coverage: folds 1272 · stranding splits 1286 · delete-then-remints 708 · rejects 384 · asked I3 1742 · I4 1704 · I5 418 · I6 1135 · I7 1000 · I8 1000 · colours on unheard rows 51 · own uploads kept 61`. As the design's focus 7 says, it reaches neither text, nor a clear's undoing, nor a put-back; the pins do.
+- **The whole core run, on the final tree** (`805101d00`, 10:41 to 10:46; width 24, `--skip PurgeSweepTeardownTests`): "Test run with 4860 tests in 681 suites passed after 289.887 seconds with 57 known issues." and, the MCP tests, "Test run with 956 tests in 166 suites passed after 35.616 seconds." The same command ran green twice before it with the same counts: at 10:29, and at 10:35 after three comments were touched up (`c459f7a61`); pin 7d was extended after that one. The 57, by test: `aNotePutBackAfterADeleteWhoseReplyWasLostStaysPutBack` 48 (P-1334-1) · `aParagraphTypedElsewhereWhileTheNoteWasDeletedAndPutBack` 2 (VX-1407) · `theGuardBitesOnALockOffTheVaultsDescriptorAndAStaleCopy` 4 and `theResidualCastleAlwaysAskWithOnlyAPassphraseAtTheLobbyHealsAtTheWords` 1 (the Castle pair) · `twoDevicesPrinceSeedsMeetingAtSignIn` 2 (VX-1187). No other issue, no differing echo, no stray entry. 38 tests and 5 suites more than batch 0's last run, all this batch's. The count includes gated suites that were skipped, the real-server one among them.
+- **`PurgeSweepTeardownTests` alone** (10:46, the same build): "Test run with 4 tests in 1 suite passed after 4.206 seconds."
+
+##### OWED to the orchestrator
+
+1. ~~`xcodebuild build-for-testing` for `Variorum` and for `VariorumMobile`~~ DONE by the orchestrator: "** TEST BUILD SUCCEEDED **" for `Variorum` at 10:14:09 and for `VariorumMobile` at 10:19:48, so the echo check's block in `App/Variorum/Shared/SyncSession.swift` compiles on both platforms. Only comments have changed under `Sources` since (`c459f7a61`), and nothing under `App`.
 2. The Mac, by TYPE name. Rounds and the session's wiring: `SyncSessionFenceTests` `FirstRoundRoadTests` `FirstRoundAfterTheActTests` `FirstRoundAfterTheReopenTests` `SyncBeforeRoundTests` `SyncReachabilityTriggerTests` `OfflineTypedUnlockRetryRoadTests` `SyncWalkFenceTests` `ProdTestRoadTests` `TouchIDUnlockSyncKeysTests` `TutorialFurnitureFoldTests` `SampleLibraryDedupeFactsTests`. The purge's local half: `QuitPurgeQuiesceTests` `TrashPurgeDoorsTests`. A store opened through its migrations: `AppBootstrapOffMainTests` `LibraryHandOffTests` `ProtectionBackupHookTests` `RoadLockRouteTests`. The export and the picked copy: `PlaintextExportDoorTests` `PlaintextExportBringInRoadTests` `PlaintextExportBringInRouteTests` `PickedCopyRoadTests` `LibraryPortabilityDoorTests`.
 3. The phone, by TYPE name: `MobilePhoneStoreEncryptionTests` `MobileLockTeardownTests` `MobileLaunchPathTests` `MobileTypedUnlockSyncKeysTests` `MobileSettingsProtectionDoorTests` `MobileRoundOccasionTests` `MobileProtectionRoadTests`.
 4. The real round (section 5, evidence 5): its line in the unified log is `N echoes compared, 0 differed`, N over 0 (subsystem `io.lduarte.Variorum`, category `sync`, level `notice`). A first download on a fresh device compares nothing; the line to read is the one after a round that uploaded.
+
+##### Objection O-1's retest, for the fresh reader who closes it
+
+What batch 1 owed is built and green: the tag, the other device's edit on both roads, both devices read at rest and after both stores were closed and reopened, an empty outbox and an empty `sync_sent` (7e, 12 cells); the other device's edit for text, with the conflict take (7f). This batch does not close it.
 
 ##### Found outside the batch (nothing done)
 
@@ -623,3 +636,214 @@ The record as it stands at `16be93f9a` is read and accepted as a pause, not a cl
 - **The three stale comments found outside:** left alone, as the builder left them; they go to the closeout's ticket list.
 
 **`main` was merged into the branch by the orchestrator during the pause** (the merge commit after `16be93f9a`): the 1.7 notes and VX-1405's four lines in the book panel. No file of this batch is in it. The resumed builder reads `git log` before its first build.
+
+#### BATCH 1 — the orchestrator's verification (2026-12-24)
+
+The builder's record is accepted as closed, with the runs below still to be repeated by the orchestrator. Checked, not trusted:
+
+- **The tree:** clean and pushed at `24dcd3ee4`; the revert switch (`VX1334_REVERT`) is nowhere in `Sources`, `Tests` or `App`; the change after the randomized runs (`c459f7a61`) alters comment lines only under `Sources` (read as a diff).
+- **The diff against the design:** `meetServerRow`, `isOwnUploadWithAChangeToKeep` and `isOwnDeleteMeetingAPutBack` in `Sync/Merge.swift`; `SentRows`; `SyncRow.contentDigest`; the write before the call in `push`; both call sites; every clear D-4 names; `refusalMustWait` holding the two standing deferrals with their conditions as they were. Read line by line against section 3.6: the four conditions, the set, "still queued", the clears and the order at the refused upload are as ruled. `merge`'s body is untouched; no file under `Repairs.swift` or `TagFold.swift` is in the diff.
+- **Pin 7c, run by the orchestrator** (the core tests as the builder built them): "Test run with 1 test in 1 suite passed after 0.409 seconds with 2 known issues." Both known issues are the reply-heard case, one per device, naming VX-1407, whose evidence label is Confirmed since.
+- **Both app test builds, by the orchestrator, at `nice -n 10`** (on the tree before the builder's last four commits; to be repeated on the tip before the hosted window): `Variorum`, "** TEST BUILD SUCCEEDED **" (10:14:09); `VariorumMobile`, "** TEST BUILD SUCCEEDED **" (10:19:48). So the Debug wiring in `App/Variorum/Shared/SyncSession.swift` compiles on both platforms.
+- **To repeat after the machine's pause (PENDING):** the lost-reply suites alone; the randomized test's default run; both app test builds on the tip.
+
+**What the builder's reverts showed beyond what was asked,** kept here because the ladder should know it: one value per row (iii) fails on every upload-first road, since an upload writes down what it sends before its refusal comes back; and the digest over raw values (ii) set the echo check off 71 times on `container.churn_accumulator`, which is the check doing on the harness what it is there to do on a real round.
+
+**Owed, in order:** the review ladder; the three hosted turns asked of the stage coordinator (the Mac suites on a fresh dev slot, the real round on the test accounts, the phone suites); objection O-1's closing by a fresh reader; the closeout.
+
+### LADDER ROUND 1 — findings and dispositions (the orchestrator arbitrating against the spec, 2026-12-24)
+
+One fresh Opus reviewer (xhigh), `notes/REVIEW_PROMPT.md` verbatim, no framing. Its file is `notes/plans/vx-1334/ladder-r1-opus.md`, kept verbatim. **1 BLOCKER · 1 MAJOR · 1 MINOR · 2 NIT.** It built and ran nothing (a machine-wide build pause covered its session), so each bug-class finding names its pin and the fixes batch sees it red first. All eight review foci were answered; its clean bill covers the one entry for both roads, the write before the call, the set, the one-step-up test against the deployed `sync_push`, the two deferrals, the schema, the echo check and the pins' own-upload counts.
+
+| # | Finding | Disposition |
+|---|---|---|
+| B1 | BLOCKER — a redone divide loses its second half from the note: the source's take is kept by case 1 while the new block's own delete wins by condition 4. On `main` the same script keeps the words. New on this branch | **ACCEPTED.** Condition 4 was asked of every table; R-1334-1 says a returning own row "never replaces your later change", and P-1334-1 asked her only about a deleted note. D-4 is amended in place: condition 4 is asked of `container`, `reading` and `tag` only; every other table goes by conditions 1 to 3. The pin (divide, undo, lost reply, redo, both roads; both halves live on both devices) is seen red first |
+| M1 | MAJOR — condition 4 holds back every table's own delete: an undone merge loses both paragraphs from the note (today's outcome on `main` too), and "one Put back returns all of it" is false for such rows | **ACCEPTED, the same amendment.** The reviewer's scope is sustained against the spec: `container` (the case put to her), and `reading` and `tag` as built, because each is a row whose own death takes a family that only its own put-back returns, and because releasing `tag` would bring back D-5 and change what the tag fold reads. The first deferral stays ahead of case 1 on a refused upload (D-4, amended). The pin (merge, lost reply, undo, both roads; both placements live and the merged block dead) is red here and on `main`. E6, D-9 and the code comment are corrected. What this leaves unfixed, said to her under P-1334-1: a note, a book or a tag put back after an unheard delete |
+| m1 | MINOR — "E9 holds without exception" is untrue: this device's sending never arrives, another device writes the same bytes as the next version, and this device's later change overwrites it | **ACCEPTED, no code.** Nothing the device holds tells the two apart, and both had made the same choice. D-4 condition 2 says the exception; the SyncSpec sentence written at the closeout carries it |
+| n1 | NIT — a fourth stale count of the local-only tables (`LibraryClassifier.swift`, "ALL FOUR") | **ACCEPTED.** The four comments that count the local-only tables or name the last migration are corrected in place in the fixes batch, without a count (this effort added a table to the set they describe) |
+| n2 | NIT — objection O-1 asks for the reading after a reopen, text included; the text pins run in memory | **ACCEPTED.** Pin 7e gains a text cell read after both stores are reopened |
+
+**A new BLOCKER and a new MAJOR, so round 1 earns round 2:** a fresh reviewer re-checks the fixes.
+
+### BATCH 2 — the ladder's round-1 fixes (a fresh `opus-implementer`)
+
+**What it builds.** The dispositions above, to section 3.6's D-4 as amended in place. Small and exact; nothing here is the builder's to decide. Where the amended D-4 and the code disagree, **end your turn with a proposal**.
+
+**Required reading, in full:** `CLAUDE.md` and its loaded canon · `notes/SyncSpec.md` (whole) · `notes/SessionResiliencyProtocol.md` · this file's sections 3.6, 4, 5a and 6, the BATCH 1 RECORD and its verification, and LADDER ROUND 1 above · `notes/plans/vx-1334/ladder-r1-opus.md` (whole: each finding gives its script). Code: `Sync/Merge.swift` (`meetServerRow` and its two helpers), `Sync/SyncEngine.swift` (the refused-upload branch, `refusalMustWait`, the download's row loop), `Operations+Structural.swift` (divide, extract, merge), `Operations+UndoInverses.swift`, `Operations+Diverge.swift`. Tests: `LostReplyChangeTests.swift`, `LostReplyEdgeTests.swift`, `Support/`.
+
+**Deliverables, each its own commit, pushed; open `#### BATCH 2 RECORD` under this brief FIRST with a LIVE STATUS table.**
+
+1. **The two pins, RED FIRST on the tree as it stands** (their red lines recorded before any production line changes), on the wire-shaped road, by download and by upload:
+   - B1: a single-take block divided, ⌥⌘Z, the upload lands and its reply is lost, ⇧⌥⌘Z, the next sync: both halves are live in the note on both devices, no conflict take, an empty outbox and an empty `sync_sent`. Also the extract shape, if it is the same road.
+   - M1: two paragraphs merged, the upload lands and its reply is lost, ⌥⌘Z, the next sync: both placements live and the merged block dead on both devices. And its two siblings the review names: ⌥⌘Z of a fanned divide, and of a book's own copy of a note (`revertDiverge`).
+2. **The amendment:** condition 4 asked of `container`, `reading` and `tag` only (the tag's provisional reading unchanged), still alone in its own function; on a refused upload the first standing deferral runs ahead of case 1 for every table, then case 1, then the straggler deferral, then `merge`. The doc comments of `meetServerRow`, `isOwnDeleteMeetingAPutBack` and `refusalMustWait` corrected in place to say what is now true.
+3. **The pins that must stand UNCHANGED:** the held put-back pin (48), 7c both halves, 7d both roads, P-1334-B1-1's pin, 7a, 7b, and every other test of batches 0 and 1. A pin that has to change is a finding: say why before changing it.
+4. **One more pin for the version-0 order:** a note made and filled, deleted before any sync, the reply lost, put back, the UPLOAD road first: no child of the note reaches the server live ahead of the note's own delete (assert it on the fake server between the refused upload and the download), and the family ends whole in the Trash.
+5. **n2:** pin 7e gains a text cell (she types on after a lost reply; with and without another device's typing in the gap), read after both stores are closed and reopened.
+6. **n1:** the four comments that count the local-only tables or name the last migration (`LibraryClassifier.swift`, two places; `LocalMachineryRecreationTests.swift`; `PlaintextExportImportTests.swift`) corrected in place, with no count and no migration named.
+7. **Red-on-old by behavioural revert** for deliverable 2, announced first, from a committed state: with the table test removed (condition 4 asked of every table again), the B1 and M1 pins are red; with the first deferral moved back behind case 1, pin 4 is red. Restore; `git diff` empty.
+8. **Runs:** the lost-reply suites and every suite that drives the engine as you go; the randomized test's default run and seeds 1 to 1000 (they took 9 and 198 seconds at `nice -n 10`); at the END the whole core run and `PurgeSweepTeardownTests` alone: counts and every known issue by test name (expected as batch 1 closed: the put-back pin's 48, pin 7c's 2, the Castle pair's 5, VX-1187's 2).
+9. **OWED to the orchestrator; run none:** both app test builds; the hosted suites.
+
+**Not in this batch:** anything else in `merge`, the repairs or the two "arriving dead" sets; `m1`'s wording in SyncSpec (the closeout's); VX-1407; VX-1279.
+
+**The record:** LIVE STATUS first; each pin's red line and then its green one; the reverts; the runs; every existing test that had to change and why; anything found outside. Your final message is a short summary pointing at the record. **The environment traps: this file's section 6, binding verbatim.**
+
+#### BATCH 2 RECORD
+
+**BATCH 2 IS CLOSED (2026-12-24, 11:40). Not done by it, and owed: both app test builds, every hosted suite and the real round (below), and section 3.6's D-4 for P-1334-B2-1, which the architect amends.** B1 and M1 were seen red first and are green; one corner the narrowing introduced was found by a run, ruled (P-1334-B2-1, option 1) and built. Still held, by design: the put-back pin's 48 known issues (P-1334-1) and pin 7c's 2 (VX-1407). No revert is applied, no throwaway file is left and nothing is running.
+
+##### LIVE STATUS
+
+| # | Piece | Status |
+|---|---|---|
+| R | Required reading | DONE (also `Repairs.swift` whole, for what reads the "arriving dead" set once an own delete can be kept over a live row) |
+| 1a | The B1 pin (a cut made again after its undo went unheard), red first | RED on the old tree (11:11, below): `LostReplyStructuralActTests/aCutMadeAgainAfterItsUndoWentUnheardKeepsBothHalves`, 8 cells. GREEN with the amendment (11:13) |
+| 1b | The M1 pin (an act taken back after its upload went unheard), red first | RED on the old tree (11:11, below): `LostReplyStructuralActTests/anActTakenBackAfterItsUploadWentUnheardIsTakenBackWhole`, 6 cells. GREEN with the amendment (11:13) |
+| 2 | Condition 4 asked of `container`, `reading` and `tag` only; the first deferral ahead of case 1; the three doc comments | DONE (`368507d34`), green: `isOwnDeleteMeetingAPutBack` asks the three tables; `refusalMustWait` is the first deferral alone and `push` asks it before `meetServerRow`, which is handed the straggler's |
+| 3 | The pins that must stand unchanged | DONE: green in every run since the amendment, no assertion of any changed (7e gained its text cell, as briefed). Two test files' opening comments say "a delete" more narrowly now |
+| 4 | The version-0 order's pin | DONE: green, and red under revert ii (green on the old tree too, as it should be: condition 4 as first built held these rows back): `LostReplyStandingRuleTests/aPutBackNotesChildrenNeverReachTheServerAheadOfItsOwnDelete` |
+| 4b | P-1334-B2-1, as ruled: its pin red first, the rule, the revert | DONE: red first (18 issues), the rule (`e246ecea5`), green, revert iii red and restored |
+| 5 | n2: pin 7e's text cell, read after both stores are reopened | DONE, green: `Detail.words` in `herLaterChangeStandsUnlessAnotherDeviceChangedTheRow`, 4 more cells |
+| 6 | n1: the four comments | DONE, comments only: the two test files, `LibraryClassifier.swift`'s two. A fifth of the same kind in `PlaintextExportImportTests.swift` (the doc of `forgetMigrations` named `v1_32` as the last migration) corrected with them |
+| 7 | The two reverts, and a third for P-1334-B2-1 | DONE: each control green, all three red where due, the files restored, `git diff -- Sources Tests` empty |
+| 8 | The runs | DONE on the final sources: the whole core 4864 tests with 57 known issues, all expected; the MCP tests 956; `PurgeSweepTeardownTests` 4 of 4; the randomized test on its defaults and on 1 to 1000 |
+| 9 | What is OWED to the orchestrator, listed | DONE: listed below |
+
+##### The two pins' mechanisms, traced in the code before any run
+
+**B1.** The tables behind one cut are `variant` (the source's take, its text cut), and the minted half's `block`, `variant`, `container_block` and `edge`. Undo puts the source's text back and tombstones the minted block, whose cascade takes the other three (`revertStructural`); redo revives the four and cuts the text again (`reapplyStructural`). With the undo's upload unheard, the server holds the source whole and the half dead, both as this device sent them. On the tree as it stands `isOwnDeleteMeetingAPutBack` is true of the half's `block` row (dead there, live here), so it takes `merge` and its cascade takes the half; the source's `variant` row is live on both sides, so case 1 keeps the cut. The words that were only in the half leave the note. Extract is the same road: `extract` mints and registers exactly what `divide` does. Two shapes are pinned for each: the half synced before the undo (version 1 and up), and never synced, where its first upload IS the undo's delete.
+
+**M1.** The act releases a row (`container_block`, or the book's `reading_post`) and mints others. With its upload unheard and the act taken back, the server holds the released row dead and the minted ones live. On the tree as it stands the released row's own delete meets a live row and wins by condition 4, while the minted rows' own live copies meet local tombstones and are kept dead by case 1. So neither stands: the note holds neither the paragraphs nor the merged one, and the book holds neither the note nor its copy.
+
+##### What the narrowing changes in what already stands, checked by reading
+
+- **The "arriving dead" set.** Until now no own delete was ever kept over a live row, so a row in `arrivingDeadIDs` was always dead here after the batch. With the narrowing it can be alive. Its readers: the orphan repair's direction 1 reads it only to skip an explicit enqueue, and a row case 1 keeps is in the outbox already; the sample book's retirement reads its `reading` rows alone, which condition 4 still holds. `arrivingDeadTagVersions` is tags, unchanged. So neither set has to change, as D-4 says.
+- **The live-unique indexes.** Case 1 writes no row, so it can violate none. A rival another device made after it saw the row dead arrives later in the feed and meets the standing repair as any two live rows do.
+- **The pins resting on a note's or a tag's own row** (the put-back pin, 7c, 7d, P-1334-B1-1's) keep their road: the note's row comes first in the feed and in the drain, its landing takes the children down on its stamp, and by then their own rows meet dead ones.
+
+##### The two pins, red first
+
+On `1e06bdf04`, no line under `Sources` changed since batch 1 closed (11:11, `nice -n 10 swift test -j 4 --skip-build --filter 'LostReply|SentRowsTests|EchoCheckTests'`):
+
+> Test run with 38 tests in 6 suites failed after 3.504 seconds with 178 issues (including 50 known issues).
+
+The 50 known are batch 1's (the put-back pin's 48, pin 7c's 2). The other 128 are the two new pins' alone, and every other test in the run is green:
+
+> Test aCutMadeAgainAfterItsUndoWentUnheardKeepsBothHalves(cell:) with 8 test cases failed after 3.400 seconds with 86 issues.
+>
+> Test anActTakenBackAfterItsUploadWentUnheardIsTakenBackWhole(act:next:) with 6 test cases failed after 3.416 seconds with 42 issues.
+
+- **B1, all 8 cells red** (divide and extract · download and upload first · the half synced before the undo or never): the note does not read "One." then "Two." on either device at rest, and the half's four rows (`block`, `variant`, `container_block`, `edge`) are dead on both. Nothing else in a cell fails: no conflict take, an empty queue, both devices alike. The loss is silent. In the two cells of a half never synced, met by the upload first, B still reads both halves after that sync (the half's rows were put off) and loses them at the next download.
+- **M1, all 6 cells red:** after a merge or a fanned divide taken back, the note does not read as before on either device, B included as soon as its next sync ends, and every released placement is dead; after a book's own copy taken back, the book does not hold the note. What the act minted is dead as it should be, so neither state stands.
+
+##### The reverts
+
+**Run and restored (11:12 to 11:14).** One throwaway build over the committed amendment: `Merge.swift` and `SyncEngine.swift` changed so that `VX1334_REVERT=i` or `ii` in the environment picks one reverted behaviour, and unset is the committed one. Never committed in that state; restored with `git restore --staged --worktree` on those two files, and `git diff -- Sources Tests` is empty. Each run is `--filter 'LostReply|SentRowsTests|EchoCheckTests'`, 38 tests in 6 suites.
+
+The control, no revert picked, is the amendment as committed: "Test run with 38 tests in 6 suites passed after 2.959 seconds with 50 known issues." (the put-back pin's 48, pin 7c's 2).
+
+| # | The revert | What had to go red | The run (issues, the 50 known ones included) |
+|---|---|---|---|
+| i | condition 4 asked of every table again | the B1 pin and the M1 pin | RED, 178 issues: B1's pin 86 and M1's 42, nothing else — the red run's own counts |
+| ii | the first deferral moved back behind case 1 | pin 4 (the version-0 order) | RED, 75 issues: pin 4 (19) and pin 7d's upload road (6). The server holds the children live under the note's delete; and at rest the blocks and takes are left alive outside the Trash, on both devices |
+
+**iii, for P-1334-B2-1 (announced 11:21, run and restored 11:22).** One throwaway build over the committed rule: `parentPutOff` never set. RED, 68 issues: that pin's 18 (both cells, nine each, the red run's own counts) and nothing else; "Test run with 39 tests in 6 suites failed after 1.538 seconds with 68 issues (including 50 known issues)." Never committed; `SyncEngine.swift` restored with `git restore --staged --worktree`, `git diff -- Sources Tests App` empty, and the switch is nowhere in the three.
+
+##### P-1334-B2-1 — a corner the version-0 order does not cover (found by a run, proposed, ruled)
+
+**The shape.** D-4 keeps a put-back note's children back on a refused upload by THEIR version 0. A child that was synced before is at version 1 or more, and a synced paragraph can stand under a note that never was: she makes a note (or a snippets group), moves a paragraph into it, and deletes it, all before a sync; the upload lands and its reply is lost; she puts it back; the next sync is an UPLOAD.
+
+**What the amended rule does there.** The note's row is put off (version 0). The paragraph's block, take and placement are refused at version 1, are known for this device's own, are kept, and go up live in the same call, ahead of the note's delete. The next download lands the delete; its cascade takes the three down here, and their own live rows, arriving behind it, bring the block and the take back alive, while the placement joins the note's stamp.
+
+**Run, by a throwaway test** (never committed), on the tree before the amendment and on the amendment, the same script:
+
+| | before the amendment (`1e06bdf04`) | the amendment (`368507d34`) |
+|---|---|---|
+| download first | the note, block, take, placement: dead on the note's stamp, on both devices | the same |
+| upload first, between the two syncs | the server: block, take, placement dead | the server: block, take, placement LIVE at version 3, the note dead |
+| upload first, at rest | all four dead on the note's stamp | the note and the placement dead on it; **the block and the take LIVE, on no surface** |
+| one Put back of the note | the paragraph is back in it, on both devices | the same |
+
+So nothing is lost while the note is in the Trash, and one Put back mends it. If she never puts it back, the note is purged after its window and the paragraph stays alive in the store where nothing shows it. The download road, which the scheduler's round takes first, is not affected.
+
+**The options:**
+
+1. **(recommended)** On a refused upload, once a note's, a book's or a tag's own row has been put off, every other own delete met by a put-back in the rest of that push is put off with it, whatever its version. The parents come first in the drain, so the flag is always set before a child is asked. A few lines in `push` and in `refusalMustWait`; `Merge.swift` untouched; the cost is that those rows wait for the next download, which is what the first deferral costs already. Its pin is the script above, red first on `368507d34`.
+2. Every refused own delete met by a put-back waits for the download, with or without a note put off. Simpler to say; but then the everyday undo of a merge, met by the upload first, also waits a round for its released rows.
+3. As built, and the corner recorded.
+
+**RULED: option 1** (the architect, 2026-12-24, 11:16). The text:
+
+> THE RULE. Within one `push()` call: once a note's, a book's or a tag's own row (`container`, `reading`, `tag`) has been PUT OFF by the first standing deferral (its server copy deleted, its local copy live, its local version 0), then for the rest of that call (later rows of the chunk, later chunks, later iterations) every row whose server copy is THIS DEVICE'S OWN delete (the row case 1 would otherwise keep: digest held, one step up) and whose local copy is live is put off too, and keeps its `sync_sent` entries. The download then decides the family in server order, the parent first. Nothing else changes: a row whose server copy is another device's delete is judged as today; with no parent put off, case 1 fires as built, so the rows of an undone or redone divide or merge still go up together in the same call.
+>
+> WHY NOT OPTION 2. Putting off every refused own delete met by a put-back would be simpler, but it would split every undone or redone structural act across two rounds: the source's take would go up while the revived piece waited for a download, and until that device's next round the other devices would read the note with words missing. Option 1 confines the wait to the one case that needs it. Option 3 is refused: the narrowing introduced the corner, so the narrowing closes it.
+
+Built as told: the throwaway script becomes a standing pin, seen red first; the flag is `push()`'s own state, read where `refusalMustWait` is asked; `Sync/Merge.swift` untouched; a revert of its own. **Green** with the rule (11:21, the control of revert iii, which is the rule as committed at `e246ecea5`): "Test run with 39 tests in 6 suites passed after 1.546 seconds with 50 known issues." The 50 are the put-back pin's 48 and pin 7c's 2; every other pin of the three batches is in that run, unchanged and green.
+
+**The rule as built** (`Sync/SyncEngine.swift` alone). `push()` holds `parentPutOff`, handed into each chunk and back out of it, so it lives across chunks and iterations and ends with the call. `refusalMustWait` reads it: a deleted server row over a live local one waits at version 0, as before; with a parent put off it also waits when it is this device's own delete one step up (`SentRows.holds`) and not itself a `container`, `reading` or `tag` row. Those three, above version 0, are judged as today: case 1 would not keep them, so the ruling's rule does not name them. The three names stand in two places now, here (`deathTakesAFamily`) and in `isOwnDeleteMeetingAPutBack`, since `Merge.swift` was to stay untouched; the doc of the one points at the other.
+
+**Who reads `deferred`.** `PushReport.deferred` has one reader in production, `SyncScheduler` (`status.pushDeferredCount = pushReport.deferred`). `Status.pushDeferredCount` has none: no face, row, state or wording under `App/` or `Tools/` names it (the one mention there is a comment in `SyncStalledRowTests`), and in the core only `SyncSchedulerTests` reads it. The scheduler asks for no follow-up round by it. A row put off by this rule adds one to it, stays in the outbox and so in `pendingPushCount`, and makes no progress in the drain, exactly as a row put off at version 0 does. No face or wording differs.
+
+**The pin, red first.** `LostReplyStandingRuleTests/aSyncedParagraphNeverReachesTheServerAheadOfItsNewHomesOwnDelete`, two cells: a note, and a snippets group (the same road: both are `container` rows, and `moveBlock`, `deleteContainer` and `restoreContainer` are one set of operations). On `368507d34`'s sources (11:19):
+
+> Test run with 39 tests in 6 suites failed after 2.735 seconds with 68 issues (including 50 known issues).
+>
+> Test aSyncedParagraphNeverReachesTheServerAheadOfItsNewHomesOwnDelete(kind:) with 2 test cases failed after 2.670 seconds with 18 issues.
+
+Nine in each cell: the three rows were kept and are not "all put off"; the block, the take and the placement stand live on the server; what was sent of them is forgotten; and at rest the block and the take are not in the Trash with their home, on either device. The empty queue and the one Put back hold already.
+
+**A second thing the same probe measured, for the record, no change asked.** A cut made again whose second half was never synced, met by the upload first: the source's cut text goes up in that call and the half waits for the next download, as D-4 orders. Between the two, another device reads the note as "One." alone. After this device's next round both read "One." and "Two.".
+
+**The same wait where P-1334-B2-1's rule meets an unrelated act** (a throwaway run, never committed): a cut made again, its half synced before, in the same upload as a tag that is put off at version 0. Without the tag the whole cut goes up in one call and the other device reads both halves at once. With it, the source's text goes up and the half's placement waits one round, so the other device reads "One." alone until this device's next round; at rest both read both halves, and no conflict take is minted. That is the ruling's own scope ("for the rest of that call … every row"), measured; it needs a note, a book or a tag made, deleted and put back before its first sync, in the same unheard upload.
+
+##### The runs
+
+- **The lost-reply suites** (`LostReply|SentRowsTests|EchoCheckTests`): the two reds and the greens are quoted with their pins above. The last is 39 tests in 6 suites, 50 known issues.
+- **Suites that drive the engine** (11:25, the sources as committed at `ccca04c50`; 103 suite types by name, a filter written afresh for this batch, narrower than batch 1's 116; the whole run below has the rest): "Test run with 604 tests in 104 suites passed after 30.695 seconds with 52 known issues." The put-back pin's 48, VX-1407's 2, VX-1187's 2 (`twoDevicesPrinceSeedsMeetingAtSignIn`). The count includes gated suites that were skipped: the apply-profile measurements, and `basicOfflineEditsConvergeOverTheRealServer`.
+- **The randomized test, the default seeds** (11:25), every invariant green: "Test run with 1 test in 1 suite passed after 6.218 seconds." `coverage: folds 32 · stranding splits 35 · delete-then-remints 22 · rejects 17 · asked I3 50 · I4 42 · I5 11 · I6 29 · I7 28 · I8 28 · colours on unheard rows 2 · own uploads kept 3`
+- **The randomized test, seeds 1 to 1000** (11:26 to 11:29), every invariant green: "tag.path fold soak over 1000 seed(s): a step threw green · I1 byte-identical and quiet green · I2 one live tag per path green · I3 no lost tag green · I4 no lost wearing green · I5 the colour green · I6 a retired copy reads as its survivor green · I7 nothing filed under a dead tag green · I8 nothing remembered past its upload green". "Test run with 1 test in 1 suite passed after 187.671 seconds." `coverage: folds 1272 · stranding splits 1286 · delete-then-remints 708 · rejects 384 · asked I3 1742 · I4 1704 · I5 418 · I6 1135 · I7 1000 · I8 1000 · colours on unheard rows 51 · own uploads kept 61`. Batch 1's coverage to the count: this test has no undo, no redo and no put-back, so it says nothing about B1, M1 or P-1334-B2-1; their pins do.
+- **The whole core run, on the final sources** (`71c038c1d`, 11:30 to 11:36; comments only since the runs above, and only this record since; width 24, `--skip PurgeSweepTeardownTests`): "Test run with 4864 tests in 682 suites passed after 309.240 seconds with 57 known issues." and, the MCP tests, "Test run with 956 tests in 166 suites passed after 39.536 seconds." The 57, by test: `aNotePutBackAfterADeleteWhoseReplyWasLostStaysPutBack` 48 (P-1334-1) · `aParagraphTypedElsewhereWhileTheNoteWasDeletedAndPutBack` 2 (VX-1407) · `theGuardBitesOnALockOffTheVaultsDescriptorAndAStaleCopy` 4 and `theResidualCastleAlwaysAskWithOnlyAPassphraseAtTheLobbyHealsAtTheWords` 1 (the Castle pair) · `twoDevicesPrinceSeedsMeetingAtSignIn` 2 (VX-1187). As batch 1 closed, to the count. No other issue, so no differing echo and no stray entry on any device of any suite. 4 tests and 1 suite more than batch 1's last run, all this batch's. The count includes gated suites that were skipped, the real-server one among them.
+- **`PurgeSweepTeardownTests` alone** (11:36, the same build): "Test run with 4 tests in 1 suite passed after 3.831 seconds."
+
+##### Tests outside this batch's own that had to change
+
+None. `LostReplyEdgeTests.swift`'s 7e gained a cell, as briefed; `LocalMachineryRecreationTests.swift` and `PlaintextExportImportTests.swift` changed in comments alone (n1).
+
+##### OWED to the orchestrator
+
+1. `xcodebuild build-for-testing` for `Variorum` and for `VariorumMobile`, on the tip. Under `Sources` this batch changed `Sync/Merge.swift`, `Sync/SyncEngine.swift` and comments in `Persistence/LibraryClassifier.swift`; nothing under `App`.
+2. The hosted suites, by TYPE name: batch 1's list as it stands (the Mac's, the phone's) and the real round. This batch adds none.
+3. Section 3.6's D-4, amended by the architect for P-1334-B2-1.
+
+##### Found outside the batch (nothing done)
+
+- `Status.pushDeferredCount`'s comment in `SyncScheduler.swift` names one of the count's two reasons ("because their referents never arrived"). It was incomplete before this effort (the version-0 deferral counts there too). The count's own doc in `SyncEngine.swift` is corrected; this one is in a file outside the batch.
+- By reading: a `lens` row's death takes its picks with it, so D-4's reason for the three tables would fit a fourth. She has no door that puts back a lens she deleted herself; an undo or a redo of an AI client's saved or deleted lens does (`reviveSavedLens`). With its upload unheard, the lens and each of its picks are now kept as she left them, row by row; a pick another device added in the gap would stay dead. That is the state she has today when the reply is heard, and no words are in it.
+- A slip of this batch's own, mended: its record script cut the brief above from its deliverables line on (`1e06bdf04` to `4a5019404`). The brief is restored from `2c58f2cab` byte for byte; nothing else of the file was touched.
+
+##### After the verification — one home for the three table names (as ruled below)
+
+- **What moved:** `deathTakesAFamily` from `SyncEngine.swift` to `Merge.swift`, beside `isOwnDeleteMeetingAPutBack`, with the list and the whole reason in its doc; `isOwnDeleteMeetingAPutBack` and `push`'s refused branch both ask it, and the literal stands once under `Sync/`. No behaviour changed. "The rule as built" above says two places: that was so until this.
+- **The lost-reply suites** (11:40): "Test run with 39 tests in 6 suites passed after 1.930 seconds with 50 known issues."
+- **The engine suites, by the same filter as above** (11:40): "Test run with 604 tests in 104 suites passed after 17.693 seconds with 52 known issues."
+
+#### BATCH 2 — the orchestrator's verification and rulings (2026-12-24)
+
+The builder's record is accepted. Checked, not trusted: the tree clean and pushed at `46b7afa10`; against `2c58f2cab` this file shows insertions only, so the brief the builder's script had cut is whole again; nothing running; the diff under `Sources` read line by line.
+
+- **The amendment is as ruled:** `isOwnDeleteMeetingAPutBack` asks its question of `container`, `reading` and `tag` only, the tag's provisional reading unchanged; on a refused upload the first deferral is asked before `meetServerRow`, for every table.
+- **P-1334-B2-1, RULED OPTION 1 and built as ruled** (section 3.6's D-4 now carries the clause): the flag lives in `push()` across its chunks and iterations and is read in `refusalMustWait`; `Sync/Merge.swift` is untouched by it. Option 2 (put off every refused own delete met by a put-back) was refused because it would split every undone or redone structural act across two rounds; option 3 because the narrowing introduced the corner.
+- **The builder's lines:** the two round-1 pins red first with no `Sources` line changed ("Test run with 38 tests in 6 suites failed after 3.504 seconds with 178 issues (including 50 known issues)"), then green; P-1334-B2-1's pin red first on `368507d34` ("…failed after 2.735 seconds with 68 issues (including 50 known issues)"), then green; three reverts red where due; the whole core "Test run with 4864 tests in 682 suites passed after 309.240 seconds with 57 known issues." (the put-back pin's 48, pin 7c's 2, the Castle pair's 5, VX-1187's 2).
+- **RULED, one more small change before round 2:** the three table names stand in two places (`isOwnDeleteMeetingAPutBack` in `Merge.swift`, `deathTakesAFamily` in `SyncEngine.swift`). One rule, one home: `deathTakesAFamily` becomes the one list and the other asks it.
+- **ACCEPTED as a recorded corner, not built for:** a one-round gap in which another device can read a re-cut paragraph's first half alone, when the second half was never synced and the upload runs first, or when a parent is put off in the same push. Both devices end with both halves and no conflict take. It goes to the closeout's tickets.
+- **Found outside, to the closeout's tickets:** `pushDeferredCount`'s comment names one of the count's two reasons; a `lens` row's death takes its picks, revived only by an undo or redo of an AI client's lens act, no words involved.
+- **Still owed by the orchestrator before round 2 closes:** each of round 1's two pins seen red by its own run; both app test builds on the tip.
+
+#### The orchestrator's own red-on-old check of round 1's two pins (2026-12-24)
+
+**Run and restored.** In `Sources/VariorumCore/Sync/Merge.swift`, the guard line of `isOwnDeleteMeetingAPutBack` (`guard deathTakesAFamily(server.table) else { return false }`) was switched off, uncommitted, so condition 4 was asked of every table again, as before the fixes; nothing else was changed. Built and run by the orchestrator (`nice -n 10 swift test -j 4 --skip-build --filter "LostReplyStructuralActTests"`):
+
+- **Red on the old behaviour:** "Test run with 2 tests in 1 suite failed after 0.512 seconds with 128 issues." B1's pin, `aCutMadeAgainAfterItsUndoWentUnheardKeepsBothHalves`, 8 cases, 86 issues; M1's pin, `anActTakenBackAfterItsUploadWentUnheardIsTakenBackWhole`, 6 cases, 42 issues. The builder's own numbers, to the count.
+- **Restored** with `git restore --staged --worktree`; `git diff -- Sources Tests App` empty.
+- **Green on the committed code**, the lost-reply suites by the orchestrator (`--filter "LostReply"`): "Test run with 26 tests in 4 suites passed after 1.760 seconds with 50 known issues."

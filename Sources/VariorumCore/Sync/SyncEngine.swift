@@ -11,11 +11,11 @@ import GRDB
 /// bookkeeping write re-enqueues the row it just pushed and the engine
 /// pushes forever. (A write that touches only a local-only table with no
 /// outbox trigger, such as the pull stage or the record of what was sent,
-/// needs no such cover.) The deliberate exceptions are repair writes and rescue/
-/// conflict variants, which run inside the apply transaction where the
-/// triggers are muted and therefore enqueue their outbox rows **explicitly**
-/// (SyncSpec §7) — without that, repairs apply locally but never push and
-/// the devices silently diverge.
+/// needs no such cover.) The deliberate exceptions are repair writes and
+/// rescue/conflict variants, which run inside the apply transaction where
+/// the triggers are muted and therefore enqueue their outbox rows
+/// **explicitly** (SyncSpec §7) — without that, repairs apply locally but
+/// never push and the devices silently diverge.
 
 /// VX-314's injected facts (the `keyProvider` pattern): who the library
 /// belongs to, and who is signed in — both app-side truths this module
@@ -210,9 +210,10 @@ public struct SyncEngine: Sendable {
         /// Rejects merged locally this call (each re-pushes next iteration
         /// or next call).
         public var rejected = 0
-        /// Rejects whose merged row references rows this store has not seen
-        /// yet (a straggler, SyncSpec §5) — left enqueued untouched; a pull
-        /// brings the referent, then the next push retries.
+        /// Rejects put off — left enqueued untouched until a pull brings what
+        /// they wait for, then the next push retries: rows this store has not
+        /// seen yet (a straggler, SyncSpec §5), or a delete in its own place
+        /// in the feed (`refusalMustWait`).
         public var deferred = 0
         /// Phase 13j: rows the server refused as PURGED (the ledger fence)
         /// — outbox entry dropped, local family removed. Never retried.
@@ -254,6 +255,9 @@ public struct SyncEngine: Sendable {
         // made once at the round's start.
         let signer = try await roundSigner(crypto, context: context)
         var report = PushReport()
+        // Whether a note's, a book's or a tag's own row has been put off in
+        // THIS push (`refusalMustWait`), across its chunks and iterations.
+        var parentPutOff = false
         for _ in 0..<maxPushIterations {
             // The tag fold's pre-pass (`settleOutboxFiledUnderRetiredTags`):
             // an outbox row still filed under a retired copy is filed under
@@ -307,8 +311,10 @@ public struct SyncEngine: Sendable {
                     }
                     return .rejected(current: try crypto.decryptFromWire(current))
                 }
+                let parentPutOffBefore = parentPutOff
                 let processed: ChunkResult = try await applyingRemoteWithDeferredFKs { db in
                     var result = ChunkResult()
+                    result.parentPutOff = parentPutOffBefore
                     var touched = TouchedRows()
                     for (pushed, outcome) in zip(chunk, outcomes) {
                         // THE DRAIN GUARD: a deleted-Journal tombstone
@@ -379,10 +385,21 @@ public struct SyncEngine: Sendable {
                                 result.deferred += 1
                                 continue
                             }
+                            if try refusalMustWait(
+                                db, local: local, current: current.row, parentPutOff: result.parentPutOff) {
+                                result.deferred += 1
+                                if Self.deathTakesAFamily(pushed.table) { result.parentPutOff = true }
+                                continue
+                            }
+                            // A row that is news and names rows this store
+                            // has never seen (a straggler, SyncSpec §5) is
+                            // put off too: a download brings them.
                             let met = try meetServerRow(
                                 db, local: local, server: current.row, serverSeq: current.serverSeq,
                                 touched: &touched,
-                                deferringWhen: { try refusalMustWait(db, local: local, current: current.row) })
+                                deferringWhen: {
+                                    try !foreignKeysSatisfiable(db, row: current.row, arriving: [:])
+                                })
                             switch met {
                             case .ownUploadKept:
                                 result.rejected += 1
@@ -404,6 +421,7 @@ public struct SyncEngine: Sendable {
                 report.deferred += processed.deferred
                 report.purged += processed.purged
                 report.ownUploadsKept += processed.ownUploadsKept
+                parentPutOff = processed.parentPutOff
                 madeProgress = madeProgress || processed.accepted > 0 || processed.rejected > 0
                     || processed.purged > 0
                 // The drain guard ends THIS iteration here: the merged
@@ -417,28 +435,48 @@ public struct SyncEngine: Sendable {
         return report
     }
 
-    /// A refused row that must not land here: it is left enqueued and
-    /// untouched, and a download brings what it waits for.
+    /// A refused row whose current state is TOMBSTONED while the local row is
+    /// LIVE at base 0: "my never-acked row was killed before I learned",
+    /// reachable only through a drain whose answers never came (rows travel
+    /// nowhere but by push). It is left enqueued and untouched, what was sent
+    /// of it still remembered, and a download brings the death.
     ///
-    /// - Its current state is TOMBSTONED while the local row is LIVE at base
-    ///   0: "my never-acked row was killed before I learned", reachable only
-    ///   through a drain whose answers never came (rows travel nowhere but by
-    ///   push). Landing that tombstone here delivers a death outside SyncSpec
-    ///   §9's ordering authority, ahead of any context: the local cascade
-    ///   would take the stranded children (tag applications, Journal
-    ///   memberships) that §7 promises to the keeper, and no repair leg could
-    ///   fire on either device. The refusal itself proves the current state
-    ///   sits on the feed beyond our cursor, so a later download delivers the
-    ///   death IN seq order, where the repairs adjudicate with full context: a
-    ///   tag retirement lands with its fold pointer, cascades nothing, and the
-    ///   settle files its stranded children under the survivor. This device's
-    ///   own delete met by a put-back is this shape too, when the delete was
-    ///   the row's first upload.
-    /// - It references rows this store has never seen (a straggler, SyncSpec
-    ///   §5).
-    private func refusalMustWait(_ db: Database, local: SyncRow, current: SyncRow) throws -> Bool {
-        if current.isTombstoned, !local.isTombstoned, local.syncVersion == 0 { return true }
-        return try !foreignKeysSatisfiable(db, row: current, arriving: [:])
+    /// Landing that tombstone here delivers a death outside SyncSpec §9's
+    /// ordering authority, ahead of any context: the local cascade would take
+    /// the stranded children (tag applications, Journal memberships) that §7
+    /// promises to the keeper, and no repair leg could fire on either device.
+    /// The refusal itself proves the current state sits on the feed beyond our
+    /// cursor, so a later download delivers the death IN seq order, where the
+    /// repairs adjudicate with full context: a tag retirement lands with its
+    /// fold pointer, cascades nothing, and the settle files its stranded
+    /// children under the survivor.
+    ///
+    /// ASKED FIRST, for every table, ahead of whether the row is this device's
+    /// own upload (`meetServerRow`). Her own delete met by a put-back is this
+    /// shape too, when the delete was the row's first upload: a paragraph of a
+    /// note made, filled and deleted before any sync would be known for this
+    /// device's own and go up live, ahead of the note's delete that has yet to
+    /// land here and take it down. The download brings the note's row first.
+    ///
+    /// ONCE A PARENT IS PUT OFF (`parentPutOff`; `deathTakesAFamily` says which
+    /// rows are parents, and each drains ahead of its children), so is every
+    /// later row of the same push whose current state is this device's own
+    /// delete, one step up, while the local row is live, whatever its version:
+    /// a synced paragraph moved into that note before it was deleted stands
+    /// above version 0 and would go up live the same way. The download then
+    /// decides the family, the parent first. With no parent put off nothing
+    /// more waits, so the rows of a divide or a merge she turned round go up
+    /// together (P-1334-B2-1).
+    private func refusalMustWait(
+        _ db: Database, local: SyncRow, current: SyncRow, parentPutOff: Bool
+    ) throws -> Bool {
+        guard current.isTombstoned, !local.isTombstoned else { return false }
+        if local.syncVersion == 0 { return true }
+        guard parentPutOff, !Self.deathTakesAFamily(current.table),
+              current.syncVersion == local.syncVersion + 1
+        else { return false }
+        return try SentRows.holds(
+            db, table: current.table, rowID: current.rowID, digest: current.contentDigest)
     }
 
     private struct ChunkResult: Sendable {
@@ -447,6 +485,9 @@ public struct SyncEngine: Sendable {
         var deferred = 0
         var purged = 0
         var ownUploadsKept = 0
+        /// A note's, a book's or a tag's own row was put off, in this chunk or
+        /// earlier in the push (`refusalMustWait`).
+        var parentPutOff = false
         /// A held row in this chunk — a deleted-Journal tombstone or a tag
         /// delete a same-path tag follows — was rejected or deferred: the
         /// drain guard ends the iteration.
