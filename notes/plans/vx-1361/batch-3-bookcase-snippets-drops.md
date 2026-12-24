@@ -16,14 +16,14 @@
 | 3 | The pins | WRITTEN (`adbe72af0`). `BookcaseDropLightTests`, the guard added since included, compiled with no fix; `DropPicture`, `SnippetsDropTests`, `DragPayloadTests` and `ImportFacesTests` were not reached before the pause |
 | 4 | The fixes: the Bookcase (`2bbd5da37`) · Snippets (`ae10151c9`) · read back once (the commit after) · the board's own target (`94c471ac5`) | WRITTEN, COMPILED: the app compiled and linked with no fix and no new warning in a touched file |
 | 5 | The continuation's read of the product diff, before any build | DONE — two edits: the import pin's words (`8fba2177b`), the board's own target (`94c471ac5`) |
-| 5b | The fixed tree, `DerivedData/vx1361-b3` | **PAUSED, WAITING FOR BUILDS FREE.** `bft-b3-fixed-1`, started 02:43 at `8113aaf4f` plus the two edits of row 5: the app compiled and linked, 643 of about 921 test files compiled, no error so far |
-| 5c | The early check for a DEBUG-only name · the counts by declaration · the checklist against batch 2's | DONE (this commit); the sweep is run again if a product line changes after it |
-| 5d | One print-only probe the strip's pins rest on (does a picture of a hosting view draw what stands under a mask; what does AppKit hear when a drop's action answers no): `probes/drop-answers.swift.txt`, written, not compiled or run. If a picture draws nothing under the mask, the three strip pins read `DropPicture` wrongly on both trees; if a "no" is not heard, `aShelfDraggedAlongTheStripShowsTheLineItLandsAt` asks too much of the release and P-1361-B3-8's "slides back" is not shown | WAITING FOR BUILDS FREE |
-| 5e | The old tree, `DerivedData/vx1361-b3-old`; the WINDOW PLAN's SHAs | NOT STARTED |
+| 5b | The fixed tree, `DerivedData/vx1361-b3` | BUILT at the code of `94c471ac5`: `bft-b3-fixed-2`, "** TEST BUILD SUCCEEDED **", exit 0 at 05:35:11, no compile fix. **It is NOT the tree for the window:** row 5d found two faults in it |
+| 5c | The early check for a DEBUG-only name · the counts by declaration · the checklist against batch 2's | DONE; the sweep is run again after the next product line |
+| 5d | Two print-only probes (`probes/drop-answers.swift.txt`, `probes/light-after-a-drop.swift.txt`) | RUN: one pin and one phrase of P-1361-B3-8 falsified, and one product fault found. **STOPPED FOR THE ORCHESTRATOR'S CALL** (WHAT THE PROBES ANSWERED) |
+| 5e | The old tree, `DerivedData/vx1361-b3-old`; the WINDOW PLAN's SHAs | NOT STARTED: it takes the same test files, so it waits for the call |
 | 6 | The window: O1, F1, F2 | PENDING the orchestrator's GO |
 | 7 | The walk (the checklist below, batches 2 and 3) | PENDING its driver |
 
-**Machinery.** On 2026-12-24 at about 04:21:56 the orchestrator stopped the first build itself (`kill -INT 75393`, the build's own pid), because the stage holder needed the machine quiet at once for another effort's timed tests; it exited at 04:22:01 ("** TEST BUILD INTERRUPTED **", exit 75). The continuation session sent no signal: it found both pids gone and no compiler of this tree left. `DerivedData/vx1361-b3` stands as it was, and the next build goes on from it.
+**Machinery.** On 2026-12-24 at about 04:21:56 the orchestrator stopped the first build itself (`kill -INT 75393`, the build's own pid), because the stage holder needed the machine quiet at once for another effort's timed tests; it exited at 04:22:01 ("** TEST BUILD INTERRUPTED **", exit 75). The continuation session sent no signal: it found both pids gone and no compiler of this tree left. `DerivedData/vx1361-b3` stands as it was, and the next build went on from it at 04:48 on BUILDS FREE.
 
 **What a fresh session does next:** the first row above that is not DONE.
 
@@ -56,11 +56,23 @@
 ## THE CONTINUATION'S READ (the product diff read once as its reviewer, before the old tree)
 
 1. **A pin still asked for the old words.** `ImportFacesTests.droppedTextLandsInThePoolAsScraps` wanted "Added to the pool.", which P-1361-B3-5 changed; the fixed tree would have failed there. It asks for "Added to Snippets." now (a group its door did not name takes the page's name). `8fba2177b`.
-2. **The board's own target did not share the light it lends.** One outline is set by the board's target and by everything standing on it. A row or a header sets it again as the file moves, so another target's late farewell cannot put it out; the board's own did not, so a file carried off a row onto bare board could go dark there and stay dark, if AppKit tells the row second. The board wears the same target now (`OnBoardDrop` with no drags of its own), and `theOutlineStandsAsAFileCrossesFromARowToTheBareBoard` drives the crossing both ways round. `94c471ac5`. Which of the two AppKit tells first cannot be read off screen; walk row D3 shows it.
+2. **The board's own target did not share the light it lends.** One outline is set by the board's target and by everything standing on it. A row or a header sets it again as the file moves, so another target's late farewell cannot put it out; the board's own did not, so a file carried off a row onto bare board could go dark there and stay dark, if AppKit tells the row second. The board wears the same target now (`OnBoardDrop` with no drags of its own), and `theOutlineStandsAsAFileCrossesFromARowToTheBareBoard` drives the crossing both ways round. `94c471ac5`. Which of the two AppKit tells first cannot be read off screen; walk row D3 shows it. **This edit was wrong as made:** it spread a fault of the row's delegate to the board (WHAT THE PROBES ANSWERED, 3).
 
 3. **Every lit face against the rule, read beside the operations.** A book's row lights on the facts `addPostToReading` and `collectPostIntoSmartReading` refuse on (another wing, finished, already in, the note cap); the ownership choice opens a sheet, so it lights; an archived note joins a book and is refused by a gathering, and the rule says the same. A shelf's name and its drop ask one function. No drop's act changed but P-1361-B3-8's (a shelf dropped where it stands is not taken) and a file on a row or a header. The strip's height and every chip's place come out unchanged by arithmetic: 10 + (chip + 2) + 8 before, 4 + (chip + 14) + 2 now, the same middle.
 4. **New words, sentence case, all PROVISIONAL:** "Added to ‹group›.", "There is no group to add it to yet — make one first."; the Bookcase's 'Added to “X”.' is the chip's own. **No DEBUG symbol is added or used** by the batch's product files.
 5. **The early check for a DEBUG-only name** (the text sweep over this tip and over `origin/main` at `4950031a5`): four entries are new by name and file, all of them the word `_`, an argument without a label (`NoteDragToken.swift`, `BookcaseDropLight.swift`, `NoteRowDrop.swift`, `OnBoardDrop.swift`); three files hold more of the same `_` than on main and one holds fewer. None is a DEBUG name. The compiler stays the authority.
+
+## WHAT THE PROBES ANSWERED (05:35 to 05:44; print-only, the window made deferred and never ordered in, private pasteboards; macOS 27.0.1)
+
+1. **A picture of a hosting view draws what stands under a mask**, and the light 7 pt past a chip's edge. The three strip pins read what they mean to. A token loads from the drop, and a drag of the wrong type is refused during the hold.
+2. **AppKit never hears a `dropDestination` say no.** `performDragOperation` answers true before SwiftUI runs the action; the action runs later and its Bool goes nowhere. So on the fixed tree a shelf dropped where it already stands writes nothing (right), but its image does NOT slide back: it goes as a landed drop's does. This falsifies:
+   - the pin `aShelfDraggedAlongTheStripShowsTheLineItLandsAt`, one line of it (the release answers false): **it would be RED on the fixed tree**, so F1's prediction was wrong;
+   - the words "slides back" in P-1361-B3-8, in walk row B2 and in the doc of `ShelfViewModel.drop(_:onShelfName:)`.
+3. **A PRODUCT FAULT OF THIS BATCH: after a file is dropped on the Bookcase, the board's outline stays lit.** SwiftUI sends the delegate one more `dropUpdated` as AppKit concludes the drop, after `performDrop` has put the light out, and no exit follows. `OnBoardDrop.dropUpdated` sets the shared light again whenever it finds it out, so it lights it for good, until another file is dragged over and away. It came with `2bbd5da37` for a row and a header; the continuation's `94c471ac5` spread it to the bare board, which was right before. No pin of the batch looks at the outline after a drop; walk row D1 would have shown it.
+
+**The mends proposed, neither built:**
+- *For 3 (a mechanical one):* the light remembers WHICH target set it, and a target puts out only its own, the rule the shelf names already use (`BookcaseDropLight.after`). Nothing is set from an update, so the last one changes nothing. The second probe ran both rules side by side: as written, lit after a drop on the row and on the board; by the new one, dark after both, and still lit through a crossing from row to board whichever is told first. It touches `ShelfView` and `OnBoardDrop` only, never `DocumentImporter.swift`. Its pin: `aFileOverWhatStandsOnTheBoardIsTheBoardsImport` also asks that the outline is out after the drop, on a row, a header and the bare board.
+- *For 2 (a choice):* (a) keep what is built and say it truly: the pin drops that one line and keeps "nothing is written", and the three texts lose "slides back"; or (b) make the image slide back, by refusing the drag while it is held over a slot where it would not move (the pointer then loses its "+" there too), which is new behaviour. Recommended: (a).
 
 ## THE PINS
 
@@ -91,7 +103,7 @@ Edited, nothing loosened: `DragPayloadTests` names the rows' new call, the one d
 - **P-1361-B3-5 — the words on Snippets:** "Added to ‹group›." (the import's own "Added to the pool." was never shown, and "pool" is not a word this page says). It names the group because with "all snippets" picked the drop lands in the first one. Its refusals keep the import's words ("Skipped: Photo.png (not plain text).", "nothing to import").
 - **P-1361-B3-6 — which of the two lights.** Built: the one under the pointer; the listing by the import outline, the dashed zone by its own edge closing into a line and its words darkening. Alternative: either one lights both, since both do the same thing.
 - **P-1361-B3-7 — a drop with no group at all.** Built: dark, and "There is no group to add it to yet — make one first." (before: silence). Alternative: make the group, as typing a snippet there does.
-- **P-1361-B3-8 — a shelf dropped where it already stands** slides back and writes nothing. Before, it was taken and its place rewritten for the same order. Alternative: none worth building.
+- **P-1361-B3-8 — a shelf dropped where it already stands** writes nothing. *(Its image does not slide back, as this first said: WHAT THE PROBES ANSWERED, 2; the choice is open.)* Before, it was taken and its place rewritten for the same order. Alternative: none worth building.
 
 ## FOR THE ORCHESTRATOR
 
@@ -106,6 +118,8 @@ Edited, nothing loosened: `DragPayloadTests` names the rows' new call, the one d
 8. **The copy list** (`notes/copy-pass/all-user-facing-strings.md`) still quotes "Added to the pool."; batch 5 brings its tail level.
 
 ## WINDOW PLAN (every leg `test-without-building` on prebuilt trees)
+
+**NOT TO BE RUN YET.** The fixed tree as built carries the outline fault, and one pin would be red on it (WHAT THE PROBES ANSWERED). The readings below hold once both mends are in; the counts do not change.
 
 **1. The products.** *(SHAs PENDING the builds.)*
 - **FIXED** — `App/Variorum/DerivedData/vx1361-b3`, the last commit that touches `App/`.

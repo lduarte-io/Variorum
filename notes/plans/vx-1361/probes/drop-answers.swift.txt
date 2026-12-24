@@ -55,7 +55,7 @@ struct Page: View {
         VStack(spacing: 0) {
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 6) {
-                    chip("yes"); chip("no")
+                    chip("yes"); chip("no"); words("words-yes"); words("words-no")
                 }
                 .padding(.vertical, 7).padding(.horizontal, 4)
                 .fixedSize()
@@ -75,6 +75,11 @@ struct Page: View {
         .frame(width: 300, height: 300)
         .background(Color.white)
     }
+    func words(_ n: String) -> some View {
+        Text(n).frame(width: 60, height: 22)
+            .dropDestination(for: String.self) { t, _ in log.say("\(n) action \(t)"); return n == "words-yes" }
+                isTargeted: { log.say("\(n) targeted \($0)") }
+    }
     func chip(_ n: String) -> some View {
         Text(n).frame(width: 60, height: 22).background(Color.gray.opacity(0.2))
             .overlay { if log.lit == n { RoundedRectangle(cornerRadius: 8).strokeBorder(Color.blue, lineWidth: 2).padding(.vertical, -7).padding(.horizontal, -4) } }
@@ -91,8 +96,12 @@ struct Page: View {
     let win = NSWindow(contentRect: host.frame, styleMask: [.borderless], backing: .buffered, defer: true)
     win.isReleasedWhenClosed = false
     win.contentView = host
-    func pump(_ s: TimeInterval = 0.15) { RunLoop.main.run(until: Date().addingTimeInterval(s)) }
-    host.layoutSubtreeIfNeeded(); pump(0.4)
+    // The run loop AND the main actor both turn (a run loop alone never runs the main actor's jobs here).
+    func pump(_ s: TimeInterval = 0.15) async {
+        let end = Date().addingTimeInterval(s)
+        while Date() < end { RunLoop.main.run(until: Date().addingTimeInterval(0.01)); await Task.yield(); try? await Task.sleep(for: .milliseconds(3)) }
+    }
+    host.layoutSubtreeIfNeeded(); await pump(0.4)
     func picture() -> NSBitmapImageRep { host.layoutSubtreeIfNeeded(); let r = host.bitmapImageRepForCachingDisplay(in: host.bounds)!; host.cacheDisplay(in: host.bounds, to: r); return r }
     func changed(_ a: NSBitmapImageRep, _ b: NSBitmapImageRep) -> String {
         let s = CGFloat(a.pixelsWide) / 300; var x0 = Int.max, x1 = -1, y0 = Int.max, y1 = -1, n = 0
@@ -107,21 +116,23 @@ struct Page: View {
     let file = NSPasteboard(name: .init("vx1361-f-\(UUID().uuidString)")); file.clearContents()
     file.writeObjects([URL(fileURLWithPath: "/tmp/x.md") as NSURL])
     let rest = picture()
-    print("at rest, not blank:", (0..<rest.pixelsWide).contains { x in (0..<Int(50 * CGFloat(rest.pixelsHigh) / 300)).contains { y in (rest.colorAt(x: x, y: y)?.brightnessComponent ?? 1) < 0.5 } })
-    for (name, pb) in [("token", tok), ("file", file)] {
+    print("at rest, not blank:", (0..<rest.pixelsWide).contains { x in (0..<Int(50 * CGFloat(rest.pixelsHigh) / 300)).contains { y in (rest.colorAt(x: x, y: y)?.usingColorSpace(.sRGB)?.brightnessComponent ?? 1) < 0.5 } })
+    let plain = NSPasteboard(name: .init("vx1361-w-\(UUID().uuidString)")); plain.clearContents(); plain.setString("hello", forType: .string)
+    for (name, pb) in [("token", tok), ("words", plain), ("file", file)] {
         for t in all {
             log.lines = []
             let box = t.convert(t.bounds, to: host)
             let info = Info(pb, win, t.convert(NSPoint(x: t.bounds.midX, y: t.bounds.midY), to: nil))
-            let e = t.draggingEntered(info); info._lastDragDestinationOperation = e.rawValue; pump()
-            let u = t.draggingUpdated(info); info._lastDragDestinationOperation = u.rawValue; pump()
+            let e = t.draggingEntered(info); info._lastDragDestinationOperation = e.rawValue; await pump()
+            let u = t.draggingUpdated(info); info._lastDragDestinationOperation = u.rawValue; await pump()
             let held = changed(rest, picture())
             let pr = t.prepareForDragOperation(info)
             let pe = pr && u != [] ? t.performDragOperation(info) : false
             if pe { t.concludeDragOperation(info) } else { t.draggingExited(info) }
-            pump(0.3)
+            log.say("| perform had answered \(pe) |")
+            await pump(0.5)
             print("== \(name) over \(box): entered \(e.rawValue) updated \(u.rawValue) prepare \(pr) perform \(pe); held it changes \(held); after: \(changed(rest, picture())) | \(log.lines)")
         }
     }
-    tok.releaseGlobally(); file.releaseGlobally()
+    tok.releaseGlobally(); file.releaseGlobally(); plain.releaseGlobally()
 } }
