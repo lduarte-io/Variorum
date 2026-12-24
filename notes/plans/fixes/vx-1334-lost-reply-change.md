@@ -901,7 +901,7 @@ One fresh Opus reviewer (xhigh), `notes/REVIEW_PROMPT.md` verbatim. Its file is 
 
 #### BATCH 3 RECORD
 
-**BATCH 3 IS CLOSED (2026-12-24, 11:57 to 12:16). Not done by it, and owed: both app test builds, every hosted suite and the real round (below). Held by it, by design, 20 known issues: 12 for VX-1436 (M1 (b) and S-1), 4 for VX-1437 (m3), 4 for VX-1334 under P-1334-1 (m2).** Every pin was seen on the tree as it stood before any line under `Sources` changed, and every one came out as the round expected. No revert is applied, no throwaway file is left and nothing is running.
+**BATCH 3 IS CLOSED (2026-12-24, 11:57 to 12:15). Not done by it, and owed: both app test builds, every hosted suite and the real round (below). Held by it, by design, 20 known issues: 12 for VX-1436 (M1 (b) and S-1), 4 for VX-1437 (m3), 4 for VX-1334 under P-1334-1 (m2).** Every pin was seen on the tree as it stood before any line under `Sources` changed, and every one came out as the round expected. No revert is applied, no throwaway file is left and nothing is running.
 
 ##### LIVE STATUS
 
@@ -915,9 +915,9 @@ One fresh Opus reviewer (xhigh), `notes/REVIEW_PROMPT.md` verbatim. Its file is 
 | 1e | m1: a redone merge and a redone divide, the minted half never synced, B uploads only | DONE: RED on the old tree, GREEN with deliverable 2, plain: `LostReplyStructuralActTests/anActMadeAgainReachesAnotherDeviceWholeInOneUpload` |
 | 1f | m2: a redone book's own copy | DONE: RED on both roads; held, 4 known issues naming VX-1334 and P-1334-1: `LostReplyStructuralActTests/aBooksOwnCopyMadeAgainAfterItsUndoWentUnheard` |
 | 1g | m3: a new paragraph typed after the put-back | DONE: RED; held, 4 known issues naming VX-1437: `LostReplyStandingRuleTests/aParagraphTypedInAPutBackNoteBeforeItsDeleteHasLanded` |
-| 2 | m1's rule in `refusalMustWait` | DONE (this commit), green; its revert is row 5 |
-| 3 | m5: the list renamed for what it decides, with its doc | DONE (this commit): `ownDeleteStandsOverAPutBack`, no behaviour change, green |
-| 4 | The comment pass: m2, m3, S-2, the sentence m1 falsified | DONE (this commit), comments only: m2 in `isOwnDeleteMeetingAPutBack`'s doc and the structural suite's header; m3 and S-2 in `refusalMustWait`'s doc. The falsified sentence ("…go up together") left with m1's rule, whose doc was rewritten there; two comments beside earlier pins said a version-0 row is put off by itself, and are corrected |
+| 2 | m1's rule in `refusalMustWait` | DONE (`8a41d6e36`), green; its revert is row 5 |
+| 3 | m5: the list renamed for what it decides, with its doc | DONE (`ffd4719a6`): `ownDeleteStandsOverAPutBack`, no behaviour change, green |
+| 4 | The comment pass: m2, m3, S-2, the sentence m1 falsified | DONE (`a82444fab`), comments only: m2 in `isOwnDeleteMeetingAPutBack`'s doc and the structural suite's header; m3 and S-2 in `refusalMustWait`'s doc. The falsified sentence ("…go up together") left with m1's rule, whose doc was rewritten there; two comments beside earlier pins said a version-0 row is put off by itself, and are corrected |
 | 5 | Red-on-old for deliverable 2, by revert | DONE: run and restored (12:07 to 12:08), the tree clean; m1's two cells red and nothing else |
 | 6 | The runs | DONE on the final sources: the whole core 4871 tests with 77 known issues, all expected; the MCP tests 956; `PurgeSweepTeardownTests` 4 of 4; the engine suites; the randomized test's default seeds |
 | 7 | What is OWED to the orchestrator, listed | DONE: listed below |
