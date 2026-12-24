@@ -9,13 +9,16 @@ import Testing
 /// `withOperations`' counting ids would hide two things here: every library
 /// would hand out the same ids, so an id carried across in a file could not be
 /// told from a fresh one, and rows of one date would keep their order by luck.
+///
+/// `standingClock` lets about half the clock's reads answer the moment before,
+/// so rows of one date are ordinary.
 func withLibrary<T>(
-    seed: UInt64, _ body: (Operations, AppDatabase, UndoStack) throws -> T
+    seed: UInt64, standingClock: Bool = false, _ body: (Operations, AppDatabase, UndoStack) throws -> T
 ) throws -> T {
     let db = try AppDatabase.inMemory()
     let stack = UndoStack()
     let ids = LockIsolated(SeededGenerator(seed: seed &* 0x1234_5678_9ABC_DEF1))
-    let tick = LockIsolated(Double(seed % 7) * 86_400)
+    let tick = LockIsolated((now: Double(seed % 7) * 86_400, rng: SeededGenerator(seed: ~seed)))
     return try withDependencies {
         $0.database = db
         $0.uuid = UUIDGenerator {
@@ -27,9 +30,9 @@ func withLibrary<T>(
             }
         }
         $0.date = DateGenerator {
-            tick.withValue { value in
-                value += 1.237
-                return Date(timeIntervalSince1970: 1_782_864_000 + value)
+            tick.withValue { clock in
+                if !standingClock || Bool.random(using: &clock.rng) { clock.now += 1.237 }
+                return Date(timeIntervalSince1970: 1_782_864_000 + clock.now)
             }
         }
         $0.withRandomNumberGenerator = WithRandomNumberGenerator(SeededGenerator(seed: seed))
