@@ -101,7 +101,7 @@ final class BookViewModel {
             }
         } catch is CancellationError {
         } catch {
-            lastError = String(describing: error)
+            lastError = OpsRefusalCopy.macReadWords(for: error)
         }
     }
 

@@ -481,7 +481,7 @@ struct MembershipChip: View {
                         for: error, bookName: book.name, sealed: book.sealedAt != nil)
                 }
             } catch {
-                status = String(describing: error)
+                status = OpsRefusalCopy.macPlainWords(for: error)
             }
             await refresh()
         }

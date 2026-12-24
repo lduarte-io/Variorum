@@ -199,7 +199,7 @@ final class BookSearchModel {
             question = parsed.query
             words = parsed.words
             clearAnswer()
-            lastError = String(describing: error)
+            lastError = OpsRefusalCopy.macReadWords(for: error)
         }
     }
 
