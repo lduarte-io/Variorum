@@ -152,7 +152,7 @@ U1 and U2 are the two phase-sized units; U3 is small. The shape of U1 and U2 is 
 
 | # | Item | Owner | Status |
 |---|---|---|---|
-| 1 | B0: reproduce, measure, pin red, trace, propose | implementer B0 | written and compiled; waits for its first stage window |
+| 1 | B0: reproduce, measure, pin red, trace, propose | implementer B0 | run once; the record being filled; a short second window to come |
 | 2 | The architecture ruling on B0's proposal | orchestrator | waits on 1 |
 | 3 | Her product question: what a surface too wide for its pane should do (asked from B0's floor table) | her, asked in the run's tab | to be put once the table is measured |
 | 3a | The active pane's sign, and a click on a word in the waiting pane | orchestrator | to be ruled PROVISIONAL at the gate from what is already settled (requirement Q-3; the 13f design's caret-at-the-click) and shown to her on the Debug app |
@@ -241,16 +241,16 @@ Do every headless piece first: the reading, the trace, the suite compiling under
 
 **LIVE STATUS**
 
-*Not done in this batch so far: nothing has RUN. Every "red", every number and every claim about how today's app behaves under the pins is PENDING the first stage window.*
+*Not done in this batch: the mode suite's corrected Write case, the waiting-pane pin (Q-5) and the book suite have been written and NOT RUN; they need a short second window. No timing has been taken on a quiet machine.*
 
 | Piece | State |
 |---|---|
-| Required reading | DONE (2026-12-23): this file, `vx-1397-orchestrator-look.md`, the canon, the resiliency protocol, TEXTKIT2_NOTES in full, SurfaceContracts (The app, The Library, The note), the 13f batch-4 proposal and ruling, the split's code and its two pin files |
-| A. The instrument and the red pins | WRITTEN, COMPILES, NOT RUN |
-| B. The trace | WRITTEN from the code; the amounts PENDING |
-| C. VX-328 and its class | The pins WRITTEN, COMPILE, NOT RUN; the mechanism read; the floor table PENDING |
-| D. The proposal | DRAFTED; its measured cells PENDING |
-| E. The run | Three builds are ready under `App/Variorum/DerivedData/vx1397-variants/` (`clean`, `p1`, `r350`: products only, run with `test-without-building -xctestrun`). Results go to `notes/plans/vx-1397-screens/runs/` (gitignored). NEXT: the GO, then `clean` with all six types, `p1` with `SplitFocusStabilityTests`, `SplitSwitchMeasurements` and `PaneSplitDoorTests`, `r350` with `SplitLibraryOverdrawTests` |
+| Required reading | DONE (2026-12-23) |
+| A. The instrument and the red pins | RUN once (2026-12-24, 00:14 to 00:35). The table is below. Header, first visible line, the scrolled waiting pane, selection, Find and undo are RED on today's code at both sizes; the column RED at the large one |
+| B. The trace | the measured amounts: IN PROGRESS |
+| C. VX-328 and its class | RUN; the floor table IN PROGRESS |
+| D. The proposal | the measured cells IN PROGRESS |
+| E. The second window | IN PROGRESS: suites edited; no build before 00:55 (a quiet window for another effort) |
 
 **Two throwaway builds, never committed (named here before either starts).** Each is one local edit to product code, built, its built products set aside, and the edit undone with `git checkout -- <file>` on a file this batch does not otherwise touch. A fresh session that finds either edit in `git diff` undoes it.
 
@@ -272,11 +272,62 @@ Three files in `App/Variorum/VariorumTests/`. No product code was needed: every 
 - `SplitShellHarness.swift` mounts the real shell with two 120-block notes side by side and reads a pane the same way whichever surface it mounts: the pane's own rectangle (its `PaneFocusCatcherView`), where the page starts, where the first line of prose stands with the page at its start, the column's left edge and measure, the first line whose letters are on screen with its height in the pane, the selection, the find bar.
 - `SplitFocusStabilityTests` (the five properties of the done line, the column, and the place she scrolls the waiting pane to) and `SplitModeStabilityTests` (each mode comes back on its page) are the PINS. They state what is wanted and know nothing about how it is built.
 - `SplitFocusMeasurements` and `SplitSwitchMeasurements` print and assert nothing about the split.
-- `SplitPaneOverdrawTests` and `SplitLibraryOverdrawTests` are part C.
+- `SplitPaneOverdrawTests`, `SplitLibraryOverdrawTests` and `SplitBookTests` are part C.
 
 **The two widths.** Laptop: 1270 × 840, the app's own fresh window (`ShellSplit.defaultWindowSize`), which fits every current Mac laptop's default display; an even split gives each pane about 514 pt, where both text tiers sit at their smallest gutters. Large: 2560 × 1340, a 27-inch desktop display; an even split gives each pane about 1159 pt, past the 736 pt at which Write's column stops growing. The floor is a share of the row and not a number of points: `PaneLayout.minimumFraction` is 0.15, which is about 154 pt in the laptop window. It is measured as well.
 
-**THE MEASURED TABLE: PENDING the run.**
+**THE MEASURED TABLE (the first stage window, 2026-12-24, 00:14 to 00:35).** Part 1 is today's code (`clean`), part 2 the throwaway build P-1 with both panes mounted (`p1`). Quoted words are the tests' own printed lines. Logs, load samples and result bundles: `notes/plans/vx-1397-screens/runs/part1|part2|part3` (local). Each result line:
+
+- part 1: `✘ Test run with 19 tests in 6 suites failed after 981.181 seconds with 33 issues.`
+- part 2: `✘ Test run with 12 tests in 3 suites failed after 169.547 seconds with 3 issues.`
+- part 3: `✘ Test run with 1 test in 1 suite failed after 79.041 seconds with 4 issues.`
+
+*The done line's five properties, and the column. RED and GREEN are the pins' verdicts, the same at both sizes unless said.*
+
+| Property | Today (`clean`) | Both mounted (`p1`) |
+|---|---|---|
+| The header: where the first line stands from the pane's top | **RED.** Terminal: 119.0 active, 72.0 waiting, a 47.0-pt move on every switch, five trips alike. Study: 125.0 and 72.0, 53.0 pt (the look's "about 53"). The page itself starts at 95.0 (Terminal) or 101.0 (Study) active and 50.0 waiting. | GREEN |
+| The first visible line | **RED.** Leaving: always "block 1 line 1 (offset 0) at y 72.0", whatever she was reading. Coming back: exact, all five trips ("block 23 line 4 (offset 5371) at y 92.0" each time, laptop; "block 32 line 5 (offset 7538) at y 94.0", large). | GREEN |
+| The place she scrolled the waiting pane to | **RED.** Laptop: "waiting, pane B showed block 19 line 5 (offset 4494) at y 36.0; made active, it shows block 1 line 1 (offset 0) at y 119.0". Large: from block 37 to block 1. | GREEN |
+| The column: left edge and measure | Laptop **GREEN**: 28.0 + 463.0 in both states. Large **RED**: 242.0 + 680.0 active, 28.0 + 1108.0 waiting, so every line breaks elsewhere. | GREEN |
+| The selection | **RED.** "she had selected {276, 24} in A and {281, 31} in B. Coming back to each: B {281, 0} \| A {276, 0}", every time: the caret's start kept, the length gone. | GREEN |
+| Find | **RED.** "she left A with Find: bar up, on match 3 of 30. Coming back: bar gone, on no match". | GREEN |
+| Text undo | **RED.** "back in A, ⌘Z had nothing to undo"; the typed word was kept in the text. | GREEN |
+
+*During a switch* (`SplitSwitchMeasurements.theSwitchItself`). The harness draws on its own schedule, so this shows the ORDER of what a pane holds, not which frames reached a display.
+
+| Moment | `clean`, six switches | `p1`, six switches |
+|---|---|---|
+| +59 to +71 ms | neither pane holds a view with its note's words | nothing changes: one state per pane from the first look to the last |
+| +104 to +138 ms | the pane she left holds the read text, at the top of its note | |
+| +144 to +168 ms | the pane she goes to holds its editor, at the TOP of its note ("block 1 line 1 (offset 0) at y 119.0") | |
+| 3 to 13 ms later | the same editor at her place | |
+
+*What a waiting pane shows, per mode* (`theWaitingPanesFace`, both sizes alike). Its line reads "The first note · takes" and so on in every case.
+
+| Left in | Waiting, it draws | Back, it is in |
+|---|---|---|
+| Write | plain read prose at the top of the note | Write, at her place |
+| Takes | the takes double, at the top (page 13469 long against the board's 9723, laptop) | Takes, at her place: the same pane "A8 begins here" at the same height, though the raw offset went from 900 of 9723 to 338 of 7768 |
+| Read | plain read prose at the top | Read, at the TOP |
+| Lenses | plain read prose at the top | Lenses, at the TOP |
+| Compare | plain read prose at the top | Compare, at the TOP |
+| Blocks | plain read prose at the top | Blocks, at the TOP |
+
+So the mode always comes back, and four modes of six lose their page for good, not only while waiting. `SplitModeStabilityTests` is RED for Read, Lenses, Compare and Blocks at both sizes and GREEN for Takes at both.
+
+**One case is unexplained, instrument suspected:** Write at the laptop size failed the same test ("left at offset 2400.0 of 11538.0; came back at offset 2407.0 of 11546.0"), while Write at the large size passed and the first-line pin shows Write's line coming back exactly. That case compared raw scroll offsets. The page had grown 8 pt and the offset 7, which is what a re-estimate of the text ABOVE the page would do (TEXTKIT2 §2) with the line standing still; the run does not prove it. The case now compares the line, as the first-line pin does. **It stays unexplained until it is run again.**
+
+*Everything else the brief asked to measure.*
+
+| Asked | Read |
+|---|---|
+| A side panel (the tray) open in the active pane | It CLOSES when the pane waits and is not there on return ("panel nil"). Laptop: opening it widens the pane's content to 572.0 in a 519.0 pane (part C) and wraps the masthead, moving the first line from 119.0 to 141.0. **Opening it also moves her page**: from block 23 line 4 to line 1 (laptop), from block 32 line 5 to block 33 line 2 (large, where the text did not even re-wrap: 680 before and after). The mechanism of that move is NOT traced. |
+| A click on a word in the waiting pane | The clicked place is lost: "clicked offset 4504 · now caret {0, 0}, page at block 1 line 1", both sizes (a note's first time active; later it is the remembered caret). |
+| The other WINDOW becoming key (one pane each) | The same fork, a bigger move: the first line goes from 119.0 to 47.0 (72 pt, no name line in a one-pane window), the page to the top, and the column from 680 to 983 (laptop) or 2273 (large). Coming back is exact. |
+| The divider at its floor (0.15; 155.5 pt of pane) | Active, the pane's content is 291.0 wide and spills 67.8 pt past each edge; its masthead wraps, so the first line stands at 141.0 against 72.0 waiting: a 69-pt move. |
+
+*Times, and what they can carry.* `clean`, milliseconds until both panes hold their words: 161, 157, 167, 159, 149, 158 at 120 blocks (28,115 characters); 338, 352, 318, 370, 351, 353 at 1,200 (282,332). The machine's load was sampled every five seconds: 11 when part 1 began, 37 when it ended, 45 to 56 at the end of part 2. Around these two cases it rose from about 20 (00:23:02) to 31 (00:23:22), so even the growth from 120 to 1,200 blocks is mixed with a rising load: it is consistent with a cost that grows with the note and does not prove one. No time is compared between `clean` and `p1`.
 
 #### B. The trace (read in the code; each amount PENDING the run)
 
