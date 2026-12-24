@@ -629,7 +629,7 @@ This answers the objection on the record: shape B should not be built without a 
 
 **LIVE STATUS**
 
-*Not done in this batch so far: no test has RUN. Every "red on the old code" is PENDING until a stage window.*
+*Not done in this batch so far: part 1 of the clean run is RED BY NAME and has to run again whole; two of the 38 new pins are red; none of the three reverts has run, so every "red on the old code" is PENDING.*
 
 | Piece | State |
 |---|---|
@@ -639,11 +639,11 @@ This answers the objection on the record: shape B should not be built without a 
 | 3. Every claim follows the verdict | COMMITTED (`3f4817c05`), the same build; the table below |
 | 4. A waiting surface takes no edit | COMMITTED (`ff285cd7a`), the same build |
 | 5. Going into waiting lands her pending typing | COMMITTED (`ff285cd7a`), the same build |
-| The pins | written: `StructuralFlightPerNoteTests`, `PaneVerdictTests`, `PaneAuthorityHoldTests`, `WaitingEditorTests`, `SplitPaneLivenessTests`, `SplitWindowsUnchangedTests`. They COMPILE with the app on the merged tree (`** TEST BUILD SUCCEEDED **`, 03:24). Run PENDING |
+| The pins | written: `StructuralFlightPerNoteTests`, `PaneVerdictTests`, `PaneAuthorityHoldTests`, `WaitingEditorTests`, `SplitPaneLivenessTests`, `SplitWindowsUnchangedTests`. 36 of 38 passed in the first window, and 2 are red (below). Red on the old code: PENDING |
 | `main` merged into the branch | DONE, `f36cc3cec` (`main` at `7c961d4c9`: `a5b970bd1` and one notes-only commit after it), no conflict |
 | The phone target still compiles | YES: `xcodebuild build -scheme VariorumMobile -destination 'generic/platform=iOS Simulator'`, no simulator booted: `** BUILD SUCCEEDED **`, 03:55. The phone's own suites are not run here |
 
-**Builds are free for this run since 05:05.** (The orchestrator stopped the first build of `v1` at 04:21 by its own process id, for another effort's timed tests: its log ends `** TEST BUILD INTERRUPTED **`, `EXIT 75`, which is that stop and not a build error.) **No revert is in flight; the tree is clean.** Builds pause at 07:45 for about an hour. **The first claim (the clean run) has all it needs.** The second needs `v2` and `v3`.
+**Builds are free for this run since 05:05.** (The orchestrator stopped the first build of `v1` at 04:21 by its own process id, for another effort's timed tests: its log ends `** TEST BUILD INTERRUPTED **`, `EXIT 75`, which is that stop and not a build error.) **No revert is in flight; the tree is clean.** (Builds were paused from 07:45 to 08:44.) Next: the two red pins traced and repaired, then all four products built again, since `clean` and `v1` below hold the pin that crashes its host.
 
 | Products, under `App/Variorum/DerivedData/vx1397-u1a-variants/` | State |
 |---|---|
@@ -652,7 +652,26 @@ This answers the objection on the record: shape B should not be built without a 
 | `v2` | NOT BUILT. It waited from 06:23 to 07:01 for a free slot (three builds at once on the machine; three to five ran all that time) and was not started: it could not have ended before the pause at 07:45 |
 | `v3` | NOT BUILT, after `v2` |
 
-**Then the stage, as two claims:** the clean run in three parts, then the three reverts. No walk is planned by this batch: with the flag off she can see nothing different.
+**The first window, 2026-12-24, 08:35 to 09:03** (tree `eed743627` in source, the `clean` products, the test app in front). Logs and bundles: `notes/plans/vx-1397-screens/runs/u1a/part-1|2|3` (local).
+
+| | Part 1, quiet | Part 2 | Part 3 |
+|---|---|---|---|
+| The run's own line | `✘ Test run with 139 tests in 20 suites failed after 188.927 seconds with 3 issues (including 1 known issue).` (the second host's alone) | `━ Test run with 1302 tests in 208 suites passed after 532.579 seconds with 13 known issues.` | `✔ Test run with 1216 tests in 192 suites passed after 530.312 seconds.` |
+| The whole part, from its bundle | 268 executed: 264 passed, 3 failed, 1 expected failure; 2 skipped | 1292 executed: 1289 passed, 3 expected failures; 10 skipped | 1215 executed, all passed; 1 skipped |
+| Verdict | **HOST CRASH: RED BY NAME** | GREEN | GREEN |
+| Types named, suites executed | 37, 39 | 204, 208 | 190, 192 |
+| The front | `CLOSE FAILED`: one host restart, at 08:40:30; what ran after it was not in front | held the front | held the front |
+| Load, start and end | 2.14, 2.22 | 4.31, 15.16 | 16.42, 21.76 |
+
+Parts 2 and 3 stand. Part 1 stays red until it runs again whole, in front, on a quiet Mac. One crash report, `Variorum-2026-12-24-084027.ips`, is part 1's: `Array._checkSubscript` under `SplitPaneLivenessTests.swift:237`. Four named types only skipped and so checked nothing here: `BlockHistoryCommitsCaptureTests`, `DebugOracleSingletonWindowTests`, `NoteExportMenuGateTests`, `TakesMarginGridCaptureTests`.
+
+**The reds:**
+
+- `SplitPaneLivenessTests.aWaitingPanesPagesListenToNoArrow`: "the instrument never saw: the page", then the crash, which is the pin's own read past the end of an array after that wait failed. Why the page never showed: PENDING, being traced. Until then nothing is known about a waiting pane's page-turn keys.
+- `WaitingEditorTests.herTypingLandsAsThePaneStartsToWait`: `Expectation failed: !h.model.hasOpenTail`, with the two blocks in the store. Whether the pin looks too early or the tail stays open: PENDING, being traced.
+- `ActiveHostCloseTests.aRunAskedToBeActiveWasActiveFromTheHoldToHere`: the crash's consequence.
+
+**Then the stage again, as two claims:** part 1 whole, then the three reverts. No walk is planned by this batch: with the flag off she can see nothing different.
 
 **The suites for the clean run** are `notes/plans/vx-1397/u1a-suites.txt`: 431 types, a test host for each part (one host does not hold half the target safely). Regrouped at the stage holder's word: part 1 runs on a quiet Mac, parts 2 and 3 may run beside other work.
 
