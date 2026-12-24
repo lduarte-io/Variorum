@@ -599,7 +599,11 @@ This answers the objection on the record: shape B should not be built without a 
 | `main` merged into the branch | DONE, `f36cc3cec` (`main` at `7c961d4c9`: `a5b970bd1` and one notes-only commit after it), no conflict |
 | The phone target still compiles | YES: `xcodebuild build -scheme VariorumMobile -destination 'generic/platform=iOS Simulator'`, no simulator booted: `** BUILD SUCCEEDED **`, 03:55. The phone's own suites are not run here |
 
-**Reverts `v1`, `v2`, `v3` (named below) are being BUILT, one at a time, headless; none has run.** A tree that differs from its commit under `App/Variorum/Variorum` is one of them: `git checkout -- App/Variorum/Variorum` puts it back. Then the READY.
+**No revert is in flight.** Builds are PAUSED by the stage holder since 04:21, for another effort's timed tests. The orchestrator stopped the build of `v1` then, by its own process id: its log ends `** TEST BUILD INTERRUPTED **`, `EXIT 75`, which is that stop and not a build error. `v1`'s edits are undone; the tree is clean.
+
+**What is left, in order:** (1) one clean `build-for-testing`: since the products set aside as `clean` only comments changed (three files); (2) the reverts' builds `v1`, `v2`, `v3` (below), one at a time; (3) the stage: the clean run, then the three reverts' runs. No walk is planned by this batch: with the flag off she can see nothing different.
+
+**The suites for the clean run** are `notes/plans/vx-1397/u1a-suites.txt`, 432 types in three parts, a test host each (one host does not hold half the target safely). By the last whole Mac run's own durations parts 2 and 3 take 627 and 625 seconds and the tour's eleven types 64; the new pins have never been timed and are put at 6 minutes from their own waits. With the hosts' launches: 32 minutes. The reverts run the new pins' types alone: 18 minutes more, red pins waiting out their bounds.
 
 #### The edit under `Shared/`
 
