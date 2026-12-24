@@ -114,11 +114,50 @@ I also checked the shared-helper moves (`wingsInOrder`, `noteIDs`, `archiveFence
 
 | # | Finding | Agree or dispute | The pin red on the tree before | The fix | Green after |
 |---|---|---|---|---|---|
-| 1 | MAJOR: an `owned_elsewhere` row beside a plain book says no `why` | PENDING | NOT STARTED | NOT STARTED | PENDING |
-| 3 | MINOR: an unknown `after` passed through | PENDING | NOT STARTED | NOT STARTED | PENDING |
-| 2 | MINOR: what a missing `why` can tell a client (text) | PENDING | none applies | NOT STARTED | none applies |
-| 5 | NIT: two comments | PENDING | none applies | NOT STARTED | none applies |
-| 6 | NIT: the description's order clause | PENDING | none applies | NOT STARTED | PENDING |
+| 1 | MAJOR: an `owned_elsewhere` row beside a plain book says no `why` | AGREE | NOT STARTED | NOT STARTED | PENDING |
+| 3 | MINOR: an unknown `after` passed through | AGREE | NOT STARTED | NOT STARTED | PENDING |
+| 2 | MINOR: what a missing `why` can tell a client (text) | AGREE, and the disposition's list is two readings short (F-L1-1) | none applies | NOT STARTED | none applies |
+| 5 | NIT: two comments | AGREE | none applies | NOT STARTED | none applies |
+| 6 | NIT: the description's order clause | AGREE | none applies | NOT STARTED | PENDING |
 | — | `notes/MCPSpec.md`'s THE READS brought level; the audit and the guide checked | — | — | NOT STARTED | — |
-| 4 | MINOR: the question to the author | PENDING | the orchestrator's | the orchestrator's | — |
+| 4 | MINOR: the question to the author | AGREE | the orchestrator's | the orchestrator's | — |
 | — | The comment pass; the touched suites with the two-store walk and the narrow-and-revoke suite, last | — | — | NOT STARTED | PENDING |
+
+### Step 1 — agree or dispute (each traced in the code; nothing run yet)
+
+**Finding 1 — AGREE.** The mechanism, traced:
+
+- `MCPArrivals.why` asks `anotherBook(.ownedElsewhere)`, gets `.owns`, and keeps the cause only where `Queries.noteMemberships(…, excluding: the asked book)` holds a row with `owned = 1` in a book the client reads.
+- `enforceOwnershipAfterRevival` ranks the note's live member rows by `created_at, id`, and demotes and stamps every LATER row whose own book is owned, whatever the first row's book is: the plain case is its own `else` arm ("a plain row beside a plain standing row" is what it skips), so the owned row beside a plain standing one is stamped too. `Repairs.repairOwnedExclusivity` has the two cases as two branches and stamps both.
+- In the plain case nothing but the asked book owns the note, so the filter is empty whatever the client reads, and `why` is always absent.
+
+*Every road that stamps the three kinds, and the arm of the amended rule that answers the state it leaves* (arm i: a readable book other than the asked one owns the note; arm ii: the asked book owns its notes and a readable other book holds the note):
+
+| Road | The state it leaves | Arm |
+|---|---|---|
+| `enforceOwnershipAfterRevival` → `owned_elsewhere`; its thirteen call sites (the restores, the undos and the redos) all end on it or write nothing after it that moves a membership or an owned flag | the asked book owned; the standing book owned | i, and ii |
+| the same | the asked book owned; the standing book plain | ii alone (the finding) |
+| `Repairs.repairOwnedExclusivity` → `owned_elsewhere` (read, not changed) | the same two | the same |
+| `bellAtDailyDoor` → `journal_filing`, reached only on the ownership consult's refusal | the Journal plain, another book owns the note (`noteOwnedElsewhere`) | i |
+| the same | the Journal itself owned, the note in any other book (`noteMemberedElsewhere`) | ii (with a plain holder, ii alone) |
+| `BookWingMend` → `wing_mend` | the note a member of the anchor book | unchanged: a readable other book holds it |
+
+The three rows of `owned_elsewhere` and `journal_filing` are the ownership consult's own table, `OwnershipDecision.verdict(targetOwned:note:)`: a plain target refuses a note owned elsewhere, an owned target a note membered elsewhere. So the amended rule is that one verdict, decided over only the books this client reads — which is what `add_note_to_book`'s refusal already does (`MCPHiddenCause`, A-809-4) — and it is built as that call, not as a second spelling of the two arms.
+
+*States neither arm explains with everything readable:* two, both reported below and neither built around — what stands after the reason has gone (F-L1-2), and one the sync repair can stamp beside a gathering's leftover row (F-L1-3, read in the code, not run).
+
+**Finding 2 — AGREE.** Every writer of a live arrival row stamps a cause today: `materializeIntake` (tagged, starred, rule_edit, backfill, catchup), `proposeNoteToBook`, `bellAtDailyDoor`, `enforceOwnershipAfterRevival`, the two repairs and the wing mend; the un-bind's flip and the frozen loser's are tombstones, never listed. So on a recent row the missing key is not "a row from before causes were stamped", and both sentences are false as they stand. The disposition's list of what it can mean is two readings short (F-L1-1).
+
+**Finding 3 — AGREE.** `ArrivalProvenance.after` is an open `String?`, `decode` takes any value, and `why` copies it. Her row reads it through `CatchUpCause(rawValue:)` and says "Caught up when the book resumed collecting" for a word it does not know.
+
+**Finding 4 — AGREE.** `propose_notes_to_book` takes a reason of up to 500 characters (`ArrivalProvenance.reasonCap`), stored as sent, and `why` answers it whatever client asks. Nothing on this door reads the words, so they can hold a title the reading client cannot see, as a comment's can. The orchestrator's edit; nothing changed here.
+
+**Finding 5 — AGREE, both.** `bookListing`'s doc puts a book's order in "the gathering listing's own class"; the measure (A-1169-12) showed a gathering's listing costs its assembly, the library's notes and not its own size, so the two are not one class. `ReadPlace`'s doc lists three callers; the code has eight call sites, `list_arrivals` among them, which refuses a gathering in words.
+
+**Finding 6 — AGREE.** `bookArrivalRowsSQL` orders by `rp.created_at, rp.id`; `waitingSince` reads a demotion's `at`. A demoted row's `created_at` is the day the note was filed in the book, so it stands among the arrivals of that day with a later since-when.
+
+### Findings of this session
+
+- **F-L1-1 (what a missing `why` can also mean; for finding 2's text).** Besides the two the disposition names: (a) the book that was the reason has let the note go since, or stopped owning its notes (F-L1-2), so nothing explains the row any longer whoever asks; (b) a row an older copy of the app wrote and sync brought here, unstamped. Neither can be told from the hidden book by the client. And one thing makes the inference stronger, not weaker: a row sent back to waiting keeps its old place in the list while its `waiting_since` is the later moment, so a client that compares neighbours can tell a sent-back row from a fresh one even where `why` is missing. It is the same one bit (something keeps this note waiting), never which book. The text says all of it.
+- **F-L1-2 (the reason gone; reported, not built around).** The stamp is a fact of a moment. Afterwards the standing book can let the note go, go to the Trash, or stop owning, and the asked book can stop owning; the row still waits with its stored word, and neither arm explains it even with everything readable. The rule as amended says the cause "only while" a readable book explains it, so the row then carries no `why`, while her own row goes on saying the stored cause. That is A-1169-9's letter and it was so before the amendment; it is recorded because nothing said it.
+- **F-L1-3 (a stamped state no book explains; read in the code, NOT run; `Sync/`, so nothing is changed here).** The local pass reads members of BOOKS only (`r.kind = 'book'`), and `repairOwnedExclusivity`'s query has no such clause. If one device un-binds a book into a gathering while another files a note into it, the merge leaves a live member row on a gathering, which holds nothing on every surface; a later claim by an owned book would then be demoted beside it, and the note would wait at that book's Arrivals as `owned_elsewhere` while no book holds it. For the orchestrator: a ticket, its first step a two-client test.
