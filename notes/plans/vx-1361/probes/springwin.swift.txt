@@ -1,0 +1,40 @@
+// Prints the members AppKit's window spring-loading controller declares, and every member of
+// NSWindow / NSApplication / NSThemeFrame / NSUserDefaults that names a spring. Reads only:
+// no window, no event, no pasteboard, no instance made.
+import AppKit
+import ObjectiveC
+
+func methods(_ cls: AnyClass, _ mark: String) -> [String] {
+    var n: UInt32 = 0
+    guard let list = class_copyMethodList(cls, &n) else { return [] }
+    defer { free(list) }
+    return (0..<Int(n)).map {
+        let enc = method_getTypeEncoding(list[$0]).map { String(cString: $0) } ?? "?"
+        return mark + NSStringFromSelector(method_getName(list[$0])) + "   " + enc
+    }
+}
+func ivars(_ cls: AnyClass) -> [String] {
+    var n: UInt32 = 0
+    guard let list = class_copyIvarList(cls, &n) else { return [] }
+    defer { free(list) }
+    return (0..<Int(n)).map {
+        "ivar " + (ivar_getName(list[$0]).map { String(cString: $0) } ?? "?") + " : "
+            + (ivar_getTypeEncoding(list[$0]).map { String(cString: $0) } ?? "?")
+    }
+}
+func members(_ name: String, _ keep: (String) -> Bool) {
+    guard let cls = NSClassFromString(name) else { print("-- \(name): no such class"); return }
+    var out = ivars(cls) + methods(cls, "-")
+    if let meta = object_getClass(cls) { out += methods(meta, "+") }
+    let hits = out.filter(keep).sorted()
+    print("== \(name): super \(class_getSuperclass(cls).map { String(cString: class_getName($0)) } ?? "none"), \(hits.count) shown")
+    hits.forEach { print("   \($0)") }
+}
+print(NSStringFromClass(NSWindow.self), ProcessInfo.processInfo.operatingSystemVersionString)
+members("_NSWindowSpringLoadingController") { _ in true }
+let spring: (String) -> Bool = { $0.lowercased().contains("spring") }
+for n in ["NSWindow", "NSApplication", "NSThemeFrame", "NSView", "NSTitlebarView", "NSWindowTab", "NSTabBarItem"] {
+    members(n, spring)
+}
+members("NSWindow") { let l = $0.lowercased(); return l.contains("drag") }
+members("NSApplication") { let l = $0.lowercased(); return l.contains("drag") || l.contains("springload") }

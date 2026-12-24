@@ -1,0 +1,32 @@
+// Prints the string constants, naming a spring or a drag hover, that the system frameworks
+// already loaded in THIS process carry. Reads this process's own memory; no window, no event.
+import AppKit
+import MachO
+
+print(NSStringFromClass(NSWindow.self), ProcessInfo.processInfo.operatingSystemVersionString)
+let want = ["AppKit", "HIServices", "SkyLight", "SwiftUI", "HIToolbox", "CoreDrag"]
+let words = ["spring", "draghover", "drag_hover", "dragactiv", "raisewindow", "dragenter"]
+for i in 0..<_dyld_image_count() {
+    guard let c = _dyld_get_image_name(i), let h = _dyld_get_image_header(i) else { continue }
+    let name = (String(cString: c) as NSString).lastPathComponent
+    guard want.contains(name) else { continue }
+    var seen = Set<String>()
+    h.withMemoryRebound(to: mach_header_64.self, capacity: 1) { header in
+        for (seg, sect) in [("__TEXT", "__cstring"), ("__TEXT", "__objc_methname"), ("__TEXT", "__oslogstring")] {
+            var size: UInt = 0
+            guard let p = getsectiondata(header, seg, sect, &size) else { continue }
+            var at = 0
+            p.withMemoryRebound(to: CChar.self, capacity: Int(size)) { base in
+                while at < Int(size) {
+                    let s = String(cString: base + at)
+                    at += strlen(base + at) + 1
+                    let l = s.lowercased()
+                    if words.contains(where: { l.contains($0) }) { seen.insert("[\(sect)] " + s) }
+                }
+            }
+        }
+    }
+    let hits = seen.filter { !$0.lowercased().contains("springanimation") }.sorted()
+    print("== \(name): \(hits.count)")
+    hits.prefix(120).forEach { print("   \($0.prefix(180))") }
+}
