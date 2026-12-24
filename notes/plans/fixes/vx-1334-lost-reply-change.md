@@ -1100,8 +1100,8 @@ One fresh Opus reviewer (xhigh), `notes/REVIEW_PROMPT.md` verbatim. Its file is 
 | 1d | m1: a book with a chapter and a member, deleted, the reply lost, put back, a member filed elsewhere in the gap, both roads | DONE: GREEN on the old tree, plain: `LostReplyStandingRuleTests/aBookPutBackAfterItsDeleteWentUnheardIsWholeInTheTrash` |
 | 2 | n1: one `isOwnUpload`, asked by `isOwnUploadWithAChangeToKeep` and by `refusalMustWait` | DONE (`0f1f6730f`), no behaviour change: the same 82 known issues, test by test |
 | 3 | The comments: `isOwnDeleteMeetingAPutBack`, `refusalMustWait` (if it claims it), `LocalMachineryRecreation.swift` (n2) | DONE (`4920cb736`), comments only. The half-sentence of `refusalMustWait`'s doc that rested on a trace is measured (16:39) |
-| 4 | Red-on-old by revert: `reading` out of the list; the own-upload question switched off | ANNOUNCED (16:44), not yet applied: `Sync/Merge.swift` alone, by a switch in the environment |
-| 5 | The runs | NOT STARTED |
+| 4 | Red-on-old by revert: `reading` out of the list; the own-upload question switched off | DONE: run and restored (16:45 to 16:47), the tree clean. `reading`: m1's pin red and nothing else; `own`: M1's two cells green in what they ask, the plain pin of what (b) protects red |
+| 5 | The runs | IN PROGRESS: the lost-reply suites are done; the engine suites, the randomized test, the whole core and `PurgeSweepTeardownTests` are to come, on the final sources |
 | 6 | What is OWED to the orchestrator, listed | NOT STARTED |
 
 ##### The pins, written before any run (what each asks, and what the code says it will show)
@@ -1162,3 +1162,20 @@ So m2 is confirmed as the reviewer traced it, and `refusalMustWait`'s doc says i
 
 - `reading`: `reading` out of `ownDeleteStandsOverAPutBack`'s list. Due red: m1's pin, and nothing else.
 - `own`: `isOwnUpload` always answers no, which is today's road on `main`. A control for what the record says of `main`: due, M1's two cells green in what they ask ("Known issue was not recorded"), and the plain pin of what (b) protects red.
+
+**Run and restored (16:45 to 16:47).** `git diff` and `git status --short` empty, and no trace of the switch or of a throwaway under `Sources`, `Tests` or `App`. The lost-reply filter, 50 tests in 7 suites without the throwaway file:
+
+| Run | Result line | Red |
+|---|---|---|
+| the control, nothing picked | "passed after 3.740 seconds with 82 known issues." | nothing |
+| `reading` | "failed after 3.698 seconds with 98 issues (including 82 known issues)." | **m1's pin alone,** 8 on each road: the book is kept over her delete (more than the chapter is kept), the book, its chapter and the first membership are alive on both devices while the membership the other device filed is dead, and there is nothing in the Trash to put back |
+| `own` | "failed after 3.249 seconds with 497 issues (including 66 known issues)." | the lost-reply pins, as due; read below |
+
+**`reading`, over every suite that drives the engine too** (112 types): "Test run with 648 tests in 112 suites failed after 30.512 seconds with 100 issues (including 84 known issues)." The 16 that are not known are m1's pin's. So before this batch nothing anywhere in the core noticed the book leaving the list, as the reviewer said.
+
+**What `main`'s road does with this batch's pins (`own`), each value as the record says of `main`:**
+
+- M1, both cells: "Known issue was not recorded", 12 times: at rest the other device's paragraph can be reached, and one Put back returns everything, the other device's paragraph and the note's own words. (The one other red in each cell is its proof of road, "B knew its first delete".)
+- What (b) protects: RED, 11 on each road. The family is on the first delete's stamp and the new paragraph on the second's, and one Put back leaves "Typed after the put-back." behind, on both devices. So on one device alone `main` loses from the note the paragraph she typed there last, and this branch does not.
+- m1: green in every value; its only red is its proof of road (nothing is known for an own upload, so the chapter is not kept).
+- The other 4 of the 16 "Known issue was not recorded" are batch 3's M1 (b) with the reply lost, as its record has them.
