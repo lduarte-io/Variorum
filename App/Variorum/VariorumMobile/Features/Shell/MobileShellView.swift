@@ -709,6 +709,7 @@ struct MobileShellView: View {
                 session: session, readingID: readingID, tokens: tokens,
                 onOpen: { push(.note($0, focus: false), in: owner) })
         case .note(let postID, let focus):
+            let _ = MobileTapProbe.ran(.noteScreen)
             MobileWriteScreen(
                 session: session, postID: postID, router: router,
                 beginEditing: focus, tab: owner,

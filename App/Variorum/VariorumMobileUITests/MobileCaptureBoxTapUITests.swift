@@ -19,7 +19,7 @@
 //  runs. The numbers come out as greppable lines, and each tap's record is kept
 //  as an attachment:
 //    `VM296-TAP|ui|<leg>|<series>|n=<taps>|median=…|min=…|max=…|<ms|count>`
-//    `VM296-TAP|ui|<leg>|timeline|tap=<n>|<moments>|<every run>`
+//    `VM296-TAP|ui|<leg>|timeline|tap=<n>|<moments>|<every run>|<the rest of the record>`
 //  **Every duration is a simulator's**, of a Debug build: it is compared with
 //  another run of this test, never with a phone.
 //
@@ -33,6 +33,9 @@
 //  simulator, never the shared suite device; it runs on the `TK2SpikeUITests`
 //  scheme's road, as `MobileKeyboardRevealUITests` does (whose header has the
 //  commands' shape). It is not part of the unit targets' whole-run gates.
+//
+//  `CaptureBoxTapCase` is shared with `MobileCaptureBoxOpenUITests` (the road out
+//  of the box, by its open door).
 //
 
 import XCTest
@@ -87,7 +90,7 @@ final class MobileCaptureBoxTapClipUITests: CaptureBoxTapCase {
 /// test of its own.
 @MainActor
 class CaptureBoxTapCase: XCTestCase {
-    private var app: XCUIApplication!
+    var app: XCUIApplication!
 
     // MARK: - A leg
 
@@ -123,7 +126,9 @@ class CaptureBoxTapCase: XCTestCase {
             return max(0, last - up)
         }
         // The app's own span exists for the box alone.
-        if records.contains(where: { $0.appSpanMS != nil }) { ms("the app's own box-to-keyboard span") { $0.appSpanMS } }
+        if records.contains(where: { $0.appSpans["boxTapToKeyboard"] != nil }) {
+            ms("the app's own box-to-keyboard span") { $0.appSpans["boxTapToKeyboard"] }
+        }
 
         for site in records[0].counts.keys.sorted() {
             let stages = ["caret", "rise", "settle"]
@@ -161,19 +166,33 @@ class CaptureBoxTapCase: XCTestCase {
     // MARK: - The readout
 
     /// `MobileTapSnapshot`'s shape, as the app encodes it.
-    fileprivate struct TapRecord: Decodable {
+    struct TapRecord: Decodable {
         struct Run: Decodable {
             var site: String
             var ms: Double
             var value: Double?
         }
 
+        struct KeyboardNotice: Decodable {
+            var name: String
+            var ms: Double
+            var top: Double?
+        }
+
+        struct Hold: Decodable {
+            var ms: Double
+            var length: Double
+        }
+
         var tap: Int
         var moments: [String: Double]
         var counts: [String: [String: Int]]
         var runs: [Run]
+        var keyboard: [KeyboardNotice]
+        var held: [Hold]
         var quietMS: Double
-        var appSpanMS: Double?
+        var appSpans: [String: Double]
+        var editorsBuilt: Int
         var totals: [String: Int]
 
         func gap(_ from: String, _ to: String) -> Double? {
@@ -182,7 +201,7 @@ class CaptureBoxTapCase: XCTestCase {
         }
     }
 
-    fileprivate func record() throws -> TapRecord {
+    func record() throws -> TapRecord {
         let readout = app.descendants(matching: .any).matching(identifier: "tap-probe").firstMatch
         XCTAssertTrue(readout.waitForExistence(timeout: 5),
                       "INCONCLUSIVE: no tap probe in the app — it needs a Debug build launched with VARIORUM_TAP_PROBE")
@@ -192,23 +211,41 @@ class CaptureBoxTapCase: XCTestCase {
 
     // MARK: - The lines
 
-    fileprivate func line(_ leg: String, _ series: String, _ samples: [Double], _ unit: String) {
+    func line(_ leg: String, _ series: String, _ samples: [Double], _ unit: String) {
+        guard !samples.isEmpty else {
+            print("VM296-TAP|ui|\(leg)|\(series)|n=0|none|\(unit)")
+            return
+        }
         let sorted = samples.sorted()
         let middle = sorted.count / 2
-        let median = sorted.isEmpty ? 0 : sorted.count % 2 == 1 ? sorted[middle] : (sorted[middle - 1] + sorted[middle]) / 2
+        let median = sorted.count % 2 == 1 ? sorted[middle] : (sorted[middle - 1] + sorted[middle]) / 2
         func form(_ value: Double) -> String { String(format: unit == "ms" ? "%.1f" : "%g", value) }
         print("VM296-TAP|ui|\(leg)|\(series)|n=\(samples.count)|median=\(form(median))"
-            + "|min=\(form(sorted.first ?? 0))|max=\(form(sorted.last ?? 0))|\(unit)")
+            + "|min=\(form(sorted[0]))|max=\(form(sorted[sorted.count - 1]))|\(unit)")
     }
 
-    fileprivate func report(_ leg: String, _ number: Int, _ tap: TapRecord) {
+    func report(_ leg: String, _ number: Int, _ tap: TapRecord) {
         let moments = tap.moments.sorted { $0.value < $1.value }
             .map { "\($0.key) \(String(format: "%.1f", $0.value))" }
         let runs = tap.runs.map { run in
             "\(String(format: "%.1f", run.ms)) \(run.site)" + (run.value.map { String(format: "(%.0f)", $0) } ?? "")
         }
-        let text = "VM296-TAP|ui|\(leg)|timeline|tap=\(number)|\(moments.joined(separator: ", "))"
-            + "|\(runs.joined(separator: ", "))"
+        let keyboard = tap.keyboard.map { notice in
+            let top = notice.top.map { String(format: "(top %.0f)", $0) } ?? ""
+            return "\(String(format: "%.1f", notice.ms)) \(notice.name)\(top)"
+        }
+        let held = tap.held.map { String(format: "%.1f+%.1f", $0.ms, $0.length) }
+        let spans = tap.appSpans.sorted { $0.key < $1.key }.map { "\($0.key) \(String(format: "%.1f", $0.value))" }
+        let parts: [String] = [
+            "VM296-TAP|ui|\(leg)|timeline|tap=\(number)",
+            moments.joined(separator: ", "),
+            runs.joined(separator: ", "),
+            "keyboard: " + keyboard.joined(separator: ", "),
+            "held, start+length: " + held.joined(separator: ", "),
+            "the app's own: " + spans.joined(separator: ", "),
+            "editors built \(tap.editorsBuilt)",
+        ]
+        let text = parts.joined(separator: "|")
         print(text)
         let kept = XCTAttachment(string: text)
         kept.name = "\(leg) tap \(number)"
@@ -220,7 +257,7 @@ class CaptureBoxTapCase: XCTestCase {
 
     /// The app up on the Bookcase, with a software keyboard to raise and nothing
     /// of the launch still under way.
-    fileprivate func launchSettled() throws {
+    func launchSettled() throws {
         MobileKeyboardRevealUITests.setHardwareKeyboard(attached: false)
         app = XCUIApplication()
         app.launchEnvironment["VARIORUM_TAP_PROBE"] = "1"
@@ -232,7 +269,7 @@ class CaptureBoxTapCase: XCTestCase {
         pause(10)
     }
 
-    fileprivate func captureBox() -> XCUIElement {
+    func captureBox() -> XCUIElement {
         let named = NSPredicate(format: "label ==[c] %@", "Quick note")
         // A wrapping SwiftUI field reads as a text view; a text field is the other thing it could read as.
         let asView = app.textViews.matching(named).firstMatch
@@ -241,11 +278,11 @@ class CaptureBoxTapCase: XCTestCase {
 
     fileprivate func librarySearch() -> XCUIElement { onScreen(app.textFields) }
 
-    private func door(_ label: String) -> XCUIElement {
+    func door(_ label: String) -> XCUIElement {
         onScreen(app.buttons.matching(NSPredicate(format: "label ==[c] %@", label)))
     }
 
-    fileprivate func goTab(_ label: String) {
+    func goTab(_ label: String) {
         let tab = door(label)
         XCTAssertTrue(tab.waitForExistence(timeout: 5), "the bar's \(label) door")
         tab.tap()
@@ -254,7 +291,7 @@ class CaptureBoxTapCase: XCTestCase {
 
     /// The first match a finger could reach: the shell keeps its three pages
     /// alive side by side, two of them off the screen.
-    private func onScreen(_ query: XCUIElementQuery) -> XCUIElement {
+    func onScreen(_ query: XCUIElementQuery) -> XCUIElement {
         let first = query.firstMatch
         _ = first.waitForExistence(timeout: 3)
         return query.allElementsBoundByIndex.first { $0.isHittable } ?? first
@@ -277,7 +314,7 @@ class CaptureBoxTapCase: XCTestCase {
     }
 
     /// iOS's first-use keyboard card, pressed through while its sentence shows.
-    private func passKeyboardCard() {
+    func passKeyboardCard() {
         let sentence = app.descendants(matching: .any).matching(NSPredicate(
             format: "label CONTAINS[c] 'sliding your finger' OR label CONTAINS[c] 'speed up your typing'")).firstMatch
         guard sentence.exists else { return }
@@ -285,5 +322,5 @@ class CaptureBoxTapCase: XCTestCase {
         if go.exists, go.isHittable { go.tap(); pause(1) }
     }
 
-    fileprivate func pause(_ seconds: Double) { Thread.sleep(forTimeInterval: seconds) }
+    func pause(_ seconds: Double) { Thread.sleep(forTimeInterval: seconds) }
 }

@@ -62,6 +62,9 @@ private let tapCountsAsked = ProcessInfo.processInfo.environment["VM296_TAP"] !=
              "posts keyboard notifications to the whole process — set TEST_RUNNER_VM296_TAP=1 and run it alone"))
 struct MobileCaptureBoxTapTests {
     private static let runs = 5
+    /// What a tap on the shelf can run: no note is open here, so the shell makes
+    /// no note's screen.
+    private static let sites = MobileTapSite.allCases.filter { $0 != .noteScreen }
 
     @Test(arguments: StandInKeyboard.Rise.allCases)
     func whatATapSetsOff(rise: StandInKeyboard.Rise) async throws {
@@ -77,7 +80,7 @@ struct MobileCaptureBoxTapTests {
             ) { surface in
                 await surface.settle(60)
                 let mounted = await atRest()
-                for site in MobileTapSite.allCases {
+                for site in Self.sites {
                     #expect((mounted.totals[site.rawValue] ?? 0) > 0,
                             "\(site.rawValue) never ran as the shell mounted — a dead counter")
                 }
@@ -124,7 +127,7 @@ struct MobileCaptureBoxTapTests {
                     these counts too
                     """)
                 #expect(taps.count == Self.runs, "gathered \(taps.count) of \(Self.runs) taps")
-                for site in MobileTapSite.allCases {
+                for site in Self.sites {
                     TapLines.series("hosted", rise.rawValue, "\(site.rawValue) caret-to-rest",
                                     taps.map { Double($0.fromCaret(site)) })
                     for stage in MobileTapSnapshot.Stage.allCases {

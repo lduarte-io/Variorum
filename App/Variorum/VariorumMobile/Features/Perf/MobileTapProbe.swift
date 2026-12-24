@@ -11,18 +11,23 @@
 //    (`shellPages` — the shell reads its keyboard and its size in there, so a
 //    size change runs it without the body), of each root page's body, of the
 //    shelf's split and of the capture box's body, each with its time, and the
-//    height it worked with where the site hands one;
+//    height it worked with where the site hands one; and every time the shell
+//    turned a route into a note's screen;
 //  · the finger's down and up by the touch's own timestamps, the moment a field
-//    took the caret, and the keyboard's will-show and did-show — all on one
-//    clock, so a tap that waited behind a busy main thread shows its wait.
+//    took the caret, and the keyboard announced, up, told to leave and gone — all
+//    on one clock, so a tap that waited behind a busy main thread shows its wait;
+//  · what the app's own recorder (`AppTiming`) took meanwhile: the box's spans, a
+//    note's last build to its words, the editors built;
+//  · for a UI test, every stretch in which the main thread did not come to rest.
 //
 //  In a Release build `ran` is empty, so a counted site costs nothing and
 //  nothing else here is compiled. The app's behaviour never depends on it.
 //
-//  Two readers: `MobileCaptureBoxTapTests` (in process, `snapshot()`), and
-//  `MobileCaptureBoxTapUITests`, which launches the app with `launchKey` in its
-//  environment and reads the same snapshot as the value of one accessibility
-//  element. The record: `notes/plans/fixes/vm-296-capture-box-lags.md` §10.
+//  Its readers: `MobileCaptureBoxTapTests` (in process, `snapshot()`), and
+//  `MobileCaptureBoxTapUITests` and `MobileCaptureBoxOpenUITests`, which launch
+//  the app with `launchKey` in its environment and read the same snapshot as the
+//  value of one accessibility element. The record:
+//  `notes/plans/fixes/vm-296-capture-box-lags.md` §10.
 //
 
 import QuartzCore
@@ -31,7 +36,9 @@ import UIKit.UIGestureRecognizerSubclass
 import VariorumCore
 
 /// A counted site. `shellPages` and `shelfSplit` are the closures of the two
-/// size readers; the rest are view bodies.
+/// size readers; `noteScreen` is the shell making a note's screen from its route,
+/// which the navigation stack asks for when it chooses, so `shellPages` does not
+/// say how often or when; the rest are view bodies.
 nonisolated enum MobileTapSite: String, CaseIterable, Sendable {
     case shellBody
     case shellPages
@@ -40,6 +47,7 @@ nonisolated enum MobileTapSite: String, CaseIterable, Sendable {
     case shelfSplit
     case boxBody
     case libraryBody
+    case noteScreen
 }
 
 @MainActor
@@ -67,6 +75,22 @@ nonisolated struct MobileTapSnapshot: Codable, Sendable {
         var value: Double?
     }
 
+    /// One keyboard notice, by `Moment`'s names, and where it leaves the
+    /// keyboard's top.
+    struct KeyboardNotice: Codable, Sendable {
+        var name: String
+        var ms: Double
+        var top: Double?
+    }
+
+    /// A stretch in which the main thread did not come to rest: nothing the app
+    /// draws by itself moves in it. One already under way when the finger came
+    /// down starts below zero.
+    struct Hold: Codable, Sendable {
+        var ms: Double
+        var length: Double
+    }
+
     /// Where in the tap a run fell.
     enum Stage: String, CaseIterable, Sendable {
         /// Before the field took the caret.
@@ -87,10 +111,17 @@ nonisolated struct MobileTapSnapshot: Codable, Sendable {
     var counts: [String: [String: Int]]
     /// The runs in order.
     var runs: [Run]
+    /// Every keyboard notice in order. A keyboard sent away and called back
+    /// posts each more than once; `moments` keeps the first.
+    var keyboard: [KeyboardNotice]
+    /// The holds of a frame or longer, in order.
+    var held: [Hold]
     /// How long ago the last run (or the record's start) was.
     var quietMS: Double
-    /// The app's own "tap the box → keyboard up", when this tap recorded one.
-    var appSpanMS: Double?
+    /// The app's own spans this record took, by the recorder's names, in ms.
+    var appSpans: [String: Double]
+    /// Editors the app counted built since the record began.
+    var editorsBuilt: Int
     /// Every run since the probe started, whichever record it fell in.
     var totals: [String: Int]
 
@@ -119,6 +150,8 @@ extension MobileTapProbe {
         case caret
         case keyboardWillShow
         case keyboardDidShow
+        case keyboardWillHide
+        case keyboardDidHide
     }
 
     /// The launch environment's switch (a UI test's).
@@ -128,20 +161,28 @@ extension MobileTapProbe {
     /// A record keeps this many runs and no more, so an app left running under
     /// the probe never grows without bound; `totals` still counts past it.
     private static let mostRuns = 4096
+    /// A hold shorter than a frame at 60 a second costs none, and is not kept.
+    private static let oneFrame: CFTimeInterval = 1.0 / 60
+    /// The app's own spans a record hands on.
+    private static let appSeries: [AppTimingSeries] =
+        [.boxTapToKeyboard, .boxFile, .boxOpenToNote, .boxOpenToKeyboard, .noteOpenToScreen]
 
     private struct Record {
         var number = 0
         var origin: CFTimeInterval = 0
         var moments: [Moment: CFTimeInterval] = [:]
         var runs: [(site: MobileTapSite, at: CFTimeInterval, value: CGFloat?)] = []
-        /// The app's own span series, as it stood when the record began.
-        var appSpansBefore = 0
+        var keyboard: [(moment: Moment, at: CFTimeInterval, top: CGFloat?)] = []
+        var held: [(from: CFTimeInterval, to: CFTimeInterval)] = []
+        /// The app's own recorder, as it stood when the record began.
+        var appBefore: TimingSnapshot<AppTimingSeries, AppTimingCounter>?
     }
 
     private(set) static var isOn = false
     private static var record = Record()
     private static var totals: [MobileTapSite: Int] = [:]
     private static var ears: TapEars?
+    private static var rest: RestWatch?
 
     /// Turns the probe on when the launch asked for it (a UI test's launch).
     static func startIfAsked(environment: [String: String] = ProcessInfo.processInfo.environment) {
@@ -150,7 +191,8 @@ extension MobileTapProbe {
     }
 
     /// Turns the probe on. `watchingTheScreen` adds the finger's watch and the
-    /// readout element to the app's window; an in-process test needs neither.
+    /// readout element to the app's window, and the main thread's watch; an
+    /// in-process test needs none of them.
     static func start(watchingTheScreen: Bool = false) {
         guard !isOn else { return }
         isOn = true
@@ -158,11 +200,13 @@ extension MobileTapProbe {
         record = Record()
         begin()
         ears = TapEars(watchingTheScreen: watchingTheScreen)
+        rest = watchingTheScreen ? RestWatch() : nil
     }
 
     static func stop() {
         isOn = false
         ears = nil
+        rest = nil
     }
 
     /// A new record, from `origin` (now when none is given).
@@ -171,7 +215,7 @@ extension MobileTapProbe {
         next.number = record.number + 1
         next.origin = origin
         next.runs.reserveCapacity(256)
-        next.appSpansBefore = appSpans?.count ?? 0
+        next.appBefore = AppTiming.recorder.snapshot()
         record = next
     }
 
@@ -186,8 +230,16 @@ extension MobileTapProbe {
         record.runs.append((site, CACurrentMediaTime(), value))
     }
 
-    private static var appSpans: TimingStats? {
-        AppTiming.recorder.snapshot().stats(.boxTapToKeyboard)
+    /// A keyboard notice, kept in order beside the first-of-each `moments`.
+    fileprivate static func keyboardSaid(_ moment: Moment, top: CGFloat?) {
+        guard isOn, record.keyboard.count < mostRuns else { return }
+        record.keyboard.append((moment, CACurrentMediaTime(), top))
+    }
+
+    /// The main thread worked from `from` to `to` without coming to rest.
+    fileprivate static func held(from: CFTimeInterval, to: CFTimeInterval) {
+        guard isOn, to - from >= oneFrame, record.held.count < mostRuns else { return }
+        record.held.append((from, to))
     }
 
     /// The current record, read whole. It changes nothing.
@@ -212,16 +264,25 @@ extension MobileTapProbe {
             counts[run.site.rawValue]?[stage.rawValue, default: 0] += 1
         }
 
-        var appSpan: Double?
-        if let spans = appSpans, spans.count > record.appSpansBefore { appSpan = spans.retained.last }
+        let app = AppTiming.recorder.snapshot()
+        var spans: [String: Double] = [:]
+        for series in appSeries {
+            let before = record.appBefore?.stats(series)?.count ?? 0
+            if let taken = app.stats(series), taken.count > before { spans[series.rawValue] = taken.last }
+        }
 
         return MobileTapSnapshot(
             tap: record.number,
             moments: Dictionary(uniqueKeysWithValues: record.moments.map { ($0.key.rawValue, ms($0.value)) }),
             counts: counts,
             runs: record.runs.map { .init(site: $0.site.rawValue, ms: ms($0.at), value: $0.value.map(Double.init)) },
+            keyboard: record.keyboard.map {
+                .init(name: $0.moment.rawValue, ms: ms($0.at), top: $0.top.map(Double.init))
+            },
+            held: record.held.map { .init(ms: ms($0.from), length: (($0.to - $0.from) * 1000 * 100).rounded() / 100) },
             quietMS: ((now - (record.runs.last?.at ?? record.origin)) * 1000).rounded(),
-            appSpanMS: appSpan,
+            appSpans: spans,
+            editorsBuilt: app.counter(.editorBuilt) - (record.appBefore?.counter(.editorBuilt) ?? 0),
             totals: Dictionary(uniqueKeysWithValues: MobileTapSite.allCases.map { ($0.rawValue, totals[$0] ?? 0) }))
     }
 
@@ -259,6 +320,12 @@ private final class TapEars: NSObject {
         center.addObserver(
             self, selector: #selector(keyboardDidShow(_:)),
             name: UIResponder.keyboardDidShowNotification, object: nil)
+        center.addObserver(
+            self, selector: #selector(keyboardWillHide(_:)),
+            name: UIResponder.keyboardWillHideNotification, object: nil)
+        center.addObserver(
+            self, selector: #selector(keyboardDidHide(_:)),
+            name: UIResponder.keyboardDidHideNotification, object: nil)
         if watchingTheScreen {
             center.addObserver(
                 self, selector: #selector(windowBecameKey(_:)),
@@ -268,19 +335,25 @@ private final class TapEars: NSObject {
 
     @objc private func tookTheCaret() { MobileTapProbe.mark(.caret) }
 
-    @objc private func keyboardWillShow(_ note: Notification) {
-        if Self.covers(note) { MobileTapProbe.mark(.keyboardWillShow) }
+    @objc private func keyboardWillShow(_ note: Notification) { hear(.keyboardWillShow, note, marks: Self.covers(note)) }
+    @objc private func keyboardDidShow(_ note: Notification) { hear(.keyboardDidShow, note, marks: Self.covers(note)) }
+    @objc private func keyboardWillHide(_ note: Notification) { hear(.keyboardWillHide, note, marks: true) }
+    @objc private func keyboardDidHide(_ note: Notification) { hear(.keyboardDidHide, note, marks: true) }
+
+    /// Every notice is kept in order; `marks`: it may be the record's moment too.
+    private func hear(_ moment: MobileTapProbe.Moment, _ note: Notification, marks: Bool) {
+        MobileTapProbe.keyboardSaid(moment, top: Self.end(of: note)?.minY)
+        if marks { MobileTapProbe.mark(moment) }
     }
 
-    @objc private func keyboardDidShow(_ note: Notification) {
-        if Self.covers(note) { MobileTapProbe.mark(.keyboardDidShow) }
+    private static func end(of note: Notification) -> CGRect? {
+        note.userInfo?[UIResponder.keyboardFrameEndUserInfoKey] as? CGRect
     }
 
     /// Whether a real part of the screen is under it: with a hardware keyboard
     /// attached iOS announces one that stays below the screen's foot.
     private static func covers(_ note: Notification) -> Bool {
-        guard let end = note.userInfo?[UIResponder.keyboardFrameEndUserInfoKey] as? CGRect,
-              let screen = note.object as? UIScreen
+        guard let end = end(of: note), let screen = note.object as? UIScreen
         else { return true }
         return end.minY < screen.bounds.maxY - 100
     }
@@ -292,6 +365,41 @@ private final class TapEars: NSObject {
         watched = window
         window.addGestureRecognizer(finger)
         window.addSubview(readout)
+    }
+}
+
+/// When the main run loop woke, and when it next went to sleep: what lies between
+/// is one hold — events, SwiftUI's update, layout, and the commit that shows them,
+/// which the loop runs just before it sleeps (hence the first and last places in
+/// its order). It wakes nothing: it only hears the loop's own turns.
+@MainActor
+private final class RestWatch {
+    private var wokeAt: CFTimeInterval?
+    private var observers: [CFRunLoopObserver] = []
+
+    init() {
+        listen(.afterWaiting, order: .min) { $0.wokeAt = CACurrentMediaTime() }
+        listen(.beforeWaiting, order: .max) { watch in
+            if let woke = watch.wokeAt { MobileTapProbe.held(from: woke, to: CACurrentMediaTime()) }
+            watch.wokeAt = nil
+        }
+    }
+
+    isolated deinit {
+        for observer in observers { CFRunLoopObserverInvalidate(observer) }
+    }
+
+    private func listen(
+        _ activity: CFRunLoopActivity, order: CFIndex, _ act: @escaping @MainActor (RestWatch) -> Void
+    ) {
+        let observer = CFRunLoopObserverCreateWithHandler(nil, activity.rawValue, true, order) { [weak self] _, _ in
+            MainActor.assumeIsolated {
+                if let self { act(self) }
+            }
+        }
+        guard let observer else { return }
+        CFRunLoopAddObserver(CFRunLoopGetMain(), observer, .commonModes)
+        observers.append(observer)
     }
 }
 
