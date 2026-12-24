@@ -275,25 +275,35 @@ struct SplitPaneLivenessTests {
 
     /// The same beside a second note, where she would meet it: the arrows of the
     /// active pane turn nothing in the waiting one, which goes on showing the
-    /// very leaves she left.
-    @Test(.disabled("paged Read freezes beside a second note (VX-1435); this case returns with that fix"))
-    func aWaitingPanesPagesListenToNoArrow() async throws {
-        try await withBothMounted { shell in
+    /// very leaves she left. Where a waiting pane does not keep its surface the
+    /// pages go with it, and she presses for them again when she is back.
+    @Test(arguments: [true, false])
+    func aWaitingPanesPagesListenToNoArrow(_ keepsWaiting: Bool) async throws {
+        try await withBothMounted(keepsWaiting: keepsWaiting) { shell in
             await shell.setMode(.read, in: 1)
             let monitors = { SplitShell.views(PageTurnKeyMonitor.MonitorView.self, in: shell.hosting).count }
             try shell.press(segment: 1, ofSwitch: 0, in: 1)
             try #require(await shell.wait("the page, with its own switch") { shell.segmented(in: 1).count == 2 })
             #expect(ReadModeView.rememberedFace(postID: shell.b.id) == .read, "the premise: `read` was pressed")
-            try shell.press(segment: 1, ofSwitch: 1, in: 1)
-            try #require(await shell.wait("the pages, drawn and listening") {
-                monitors() == 1 && !shell.leaves(in: 1).isEmpty
-            })
+            @MainActor func showPages() async throws {
+                try shell.press(segment: 1, ofSwitch: 1, in: 1)
+                try #require(await shell.wait("the pages, drawn and listening") {
+                    monitors() == 1 && !shell.leaves(in: 1).isEmpty
+                })
+            }
+            try await showPages()
             let left = shell.leaves(in: 1)
             for trip in 1...3 {
                 await shell.activate(0)
                 #expect(monitors() == 0, "trip \(trip): an arrow in the other pane turns nothing here")
-                #expect(shell.leaves(in: 1) == left, "trip \(trip): the waiting pane shows the leaves she left")
+                #expect(shell.leaves(in: 1) == (keepsWaiting ? left : []), "trip \(trip): the waiting pane shows the leaves she left")
                 await shell.activate(1)
+                guard keepsWaiting else {
+                    try #require(await shell.wait("the page again") { shell.segmented(in: 1).count == 2 })
+                    try await showPages()
+                    #expect(shell.leaves(in: 1).map(\.shows) == left.map(\.shows), "trip \(trip): the same words")
+                    continue
+                }
                 #expect(monitors() == 1, "trip \(trip): and they listen again")
                 #expect(shell.leaves(in: 1) == left, "trip \(trip)")
             }
@@ -336,9 +346,11 @@ struct SplitPaneLivenessTests {
 
     // MARK: - The rig
 
-    /// Two long notes side by side, B active, each pane keeping its own surface.
+    /// Two long notes side by side, B active, each pane keeping its own surface
+    /// unless told otherwise.
     private func withBothMounted(
-        blocks: Int = 24, fanned: Bool = false, registry: WindowRegistry = WindowRegistry(),
+        blocks: Int = 24, fanned: Bool = false, keepsWaiting: Bool = true,
+        registry: WindowRegistry = WindowRegistry(),
         _ body: @MainActor (SplitShell) async throws -> Void
     ) async throws {
         try await SplitWorld.withStore(voice: .terminal) { session in
@@ -346,7 +358,7 @@ struct SplitPaneLivenessTests {
             let b = try SplitWorld.seed(session, title: "The second note", mark: "B", count: blocks, fanned: fanned)
             defer { SplitWorld.forget([a, b], session) }
             let router = ShellRouter()
-            router.workspace.keepsWaitingSurfaces = true
+            router.workspace.keepsWaitingSurfaces = keepsWaiting
             let (window, hosting) = SplitWorld.mount(
                 session: session, router: router, registry: registry, size: SplitFit.laptop.size)
             defer {
