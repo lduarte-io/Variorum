@@ -270,7 +270,7 @@ struct RawErrorSweepTests {
                 unnamed.append(site)
             }
         }
-        let miscounted = entries.indices.filter { counts[$0] != entries[$0].count }.map { index in
+        let miscounted = entries.indices.filter { counts[$0] != entries[$0].count }.map { index -> String in
             let entry = entries[index]
             return "\(entry.file) has \(counts[index]) of \(entry.spelling.rawValue)"
                 + (entry.holding.map { " holding `\($0)`" } ?? "")

@@ -420,18 +420,86 @@ P-1361-B5-1 (the box keeps the tokens and says why) · P-1361-B5-2 (the pad clos
 
 | # | Piece | State |
 |---|---|---|
-| B1 | The pins, before the fix: `RawErrorSweepTests` (2), `RefusalFaceWordsTests` (11), the six for VX-1348 | WRITTEN (this commit). Not compiled. PENDING red on old |
-| B2 | The words: `Registry/OpsRefusalCopy.swift`, `ReadingsViewModel.plainWords` | WRITTEN (this commit). Not compiled |
-| B3 | The seventeen lines | WRITTEN, four commits (the Bookcase, the book page, one comment, the import). Not compiled |
-| B4 | VX-1348 at both capture doors | WRITTEN (this commit). Not compiled |
-| B5 | The copy list | WRITTEN (this commit): eight sentences added, the lines of the changed files at their places today, three bullets whose code is gone taken out |
+| B1 | The pins, before the fix: `RawErrorSweepTests` (2), `RefusalFaceWordsTests` (11), the six for VX-1348 | WRITTEN (`d715f5aeb`; three comments `22f296d1f`). Not compiled. PENDING red on old |
+| B2 | The words: `Registry/OpsRefusalCopy.swift`, `ReadingsViewModel.plainWords` | WRITTEN (`47c1f958d`). Not compiled |
+| B3 | The seventeen lines | WRITTEN (the Bookcase `8b69204ad`, the book page `e6f07106d`, one comment `972f7f051`, the import `f393137ce`). Not compiled |
+| B4 | VX-1348 at both capture doors | WRITTEN (`29c2367fe`). Not compiled |
+| B5 | The copy list | WRITTEN: seven bullets added, the lines of the changed files at their places today, three bullets whose code is gone taken out |
 | B6 | The left-windows scan, the other source pins read against the diff, the fixed state built, the DEBUG-only sweep, the exact WINDOW PLAN | WAITS for the orchestrator's BUILD FREE |
 | B7 | The window, the old state in place, O1, the way back; the walk | PENDING the orchestrator |
 
-**What a fresh session does next:** B2, from (b) and (c) above; the pins' own text says what each line must answer.
+**What a fresh session does next:** nothing is compiled before BUILD FREE. Then, in this order: the left-windows scan's own code in a print-only program over the tree (the way of `batch-4-grips.md`, THE FIX SESSION); one incremental build into `App/Variorum/DerivedData/vx1361-b3`; the DEBUG-only text sweep; the WINDOW PLAN made exact from the outline below.
 
 ## THE DESIGN AGAINST THE CODE, READ AGAIN
 
 - **The seventeen lines and the eight calls stand where (a) puts them,** to the line. The list, generated once more over the Mac app's folder by the same spellings: 283 sites, 26 of them this build's, 257 left, file by file as (e) has it.
 - **The unworded cases, read off the three source files:** 38 of 110, and 35 once the three chapter cases have their sentence, the same names.
 - **The Bookcase's face is the toast, and the pin must read the toast.** After a bind, a new book and a dropped note the board reads its totals again (`refreshAggregates`), and on a store that cannot be read that writes the raw error into the model's own `lastError`, one of the four undrawn lines on VX-1434's list. The status seam holds the toast.
+
+## WHAT WAS WRITTEN (one pointer per piece)
+
+- **The words** — `Registry/OpsRefusalCopy.swift`: `macPlainWords(for:plain:)`, `macReadWords(for:)`, and the three chapter sentences, private to them. `message(for:)` is untouched.
+- **The books' second reader** — `ReadingsViewModel.plainWords`, beside `message`, both over one lookup of the books' own sentences that answers nil. `message` keeps its tail.
+- **The Bookcase's four, the book page's six, the four other reads and the chip** — each ends in one of those three. Where both `catch`es would say the same they are one.
+- **The import** — its reasons moved to one home, `PlainImportCopy`, in `ImportModel.swift`: the line for dropped words, and the reason inside the brackets of "Skipped".
+- **Quick entry** — the band's empty branch and the quick note's `take` ask `Capture.carriesTokens`; the sentence is `CaptureWithoutWordsCopy`, beside `CaptureLanding`.
+- **The sentences are those of (c), word for word**, each hers: P-1361-B5-1 and -2 (a capture of tokens alone), -3 (a read), -5 (the chapter, the group, the brackets).
+- **No DEBUG symbol was added or used.** Nothing under `Features/MCP/`, `Features/Takes/`, `App/Variorum/Shared/` or `Sources/`, and none of the closed models.
+
+## WHAT THE CODE CHANGED IN THE DESIGN
+
+1. **Two of the Bookcase's doors keep two `catch`es** (Bind, a dropped note). Their typed one asks `bookRefusal`, which takes an operations refusal by type, and a standing pin (`VocabularySweepTests`) calls it with a bare case. Its last line now ends in `plainWords`; the second `catch` ends in `macPlainWords`. The words are the same either way.
+2. **A thirteenth product file, one comment line:** `BookView.swift` said the chapter door's refusal is `ReadingsViewModel.message`'s. No open wave branch on origin touches it, or any other file here (checked 2026-12-24, after a fetch).
+3. **The copy list had two more stale lines than the design named:** "Import finished." (its code is gone) and "Added to the pool." (batch 3 replaced it with "Added to ‹group›."). Both are corrected. The list still lacks the other new words of batches 2 and 3, "There is no group to add it to yet" among them: the orchestrator's, at the closeout.
+
+## THE STANDING SOURCE PINS AGAINST THE DIFF, BY READING
+
+| Pin | Why it cannot trip |
+|---|---|
+| `DeadVocabularyTests`, `CommitVocabularyTests`, `Phase13pCopySweepTests`, `SnippetsVocabularyTests` | No banned word or phrase in a new code line; the constants they read are unchanged; the group's sentence says "group" and stands outside `SnippetsCopy` |
+| `VocabularySweepTests` | It calls `bookRefusal(.lockedReading(…))`, whose signature and sealed or finished words are unchanged |
+| `StatusSeamVocabularyTests`, `VM61MacStatusSeamPinTests` | No door renamed or added; the words go through `refuse(_:)` as before |
+| `CopyRegisterPinTests` | None of its files is touched. The new sentences say neither "token" nor "box" |
+| `NoLiteralColourTests`, `ChromeLineLimitTests` | No colour and no `Text` is added |
+| `VM62MacRefusalWordsPinTests`, `VM63MacWingBrainsHoistPinTests`, `MCPWireRefusalSweepTests`, `RefusalTableConvergenceTests` | `message(for:)`, the shared table and the door's hook are unchanged; no phone road is named |
+| `OpsRefusalTableIntegrityTests` | It walks the shared file, untouched, and asks the Mac's file only that it still names a chord |
+| `RawErrorWordsTests` | `message` still says the table's words for a refusal and the plain sentence for any other failure |
+| `QuickEntryWingLabelTests`, `QuickNoteWingLandingTests`, `WingChordsAndLabelDoorTests`, `QuickEntryFileWithoutOpeningDeclarationTests` | They read phrases of the two capture files' faces; no face changed |
+| `AddToBookMintTests`, `BookRenameRepaintTests` | They read the chip's picker and the book's name; neither changed |
+| `LeftWindowsCoverageTests` | **PENDING its own scan, after BUILD FREE.** By reading: the two new files make no window and use no other file's rig, and the three changed suites gained tests that make none |
+
+## THE OLD STATE, FOR THE PUT-BACK (O-1361-10), AND O1
+
+**The state to go back to is `22f296d1f`** (the pins, before any product line). Twelve files, all under `App/Variorum/Variorum/`: `Registry/OpsRefusalCopy.swift` · `Core/Views/CaptureLanding.swift` · `Features/Readings/ReadingsViewModel.swift` · `Features/Shelf/ShelfViewModel.swift` · `Features/Shelf/QuickEntryBar.swift` · `Features/QuickNote/QuickNoteView.swift` · `Features/Import/ImportModel.swift` · `Features/BookView/BookStructureModel.swift` · `Features/BookView/BookViewModel.swift` · `Features/BookView/BookSearchModel.swift` · `Features/BookView/PagedReadModel.swift` · `Features/BookView/MembershipChip.swift`. (`Features/BookView/BookView.swift` changed by one comment and stays.) No pin names a symbol the fix adds, so the old state needs no declaration of its own.
+
+**Nothing shared with batch 4:** `git diff --stat 22f296d1f HEAD -- App Sources Package.swift` names these thirteen and the test file of the sweep, and none of `Features/Editor/BlockDecor.swift`, `Features/Canvas/CanvasView.swift`, `Features/Canvas/CanvasViewModel.swift`. Batch 4's own diff adds or removes no line the sweep looks for, so the sweep reads the same with its three files back.
+
+**O1: exactly these sixteen red, of the 42 in the five suites.** Each issue names a book, a tag, a file or a capture; none speaks of a card, a bar or a bank.
+
+| Test | What its issue prints on the old state |
+|---|---|
+| `RawErrorSweepTests.everyRawErrorSiteIsNamed` | 26 issues: 25 of "‹file›:‹line› can show an error's own text" (`ShelfViewModel` 7, `BookStructureModel` 11, `BookViewModel` 1, `BookSearchModel` 1, `PagedReadModel` 2, `MembershipChip` 1, `ImportModel` 2), and "ShelfViewModel.swift has 2 of OpsRefusalCopy.message, 1 named" |
+| `RefusalFaceWordsTests.aChapterGoneSinceTheAskIsSaidInWords` (6 cases) | "Refused: sectionNotFound(id: …)" |
+| `…aChapterRestoredTwiceIsSaidInWords` | "Refused: sectionNotDeleted(id: …)" |
+| `…wordsDroppedOnAGroupThatIsGoneCallItAGroup` | "containerNotFound(id: …)" |
+| `…aFileDroppedOnAGroupThatIsGoneIsSkippedInWords` | "Skipped: a.md (containerNotFound(id: …))." |
+| `…aFileTheStoreCannotTakeIsSkippedInWords` | "Skipped: a.md (SQLite error 1: no such table: container_block …)." |
+| `…aBookcaseActTheStoreCannotDoSaysThePlainSentence` (4 cases) | "SQLite error 1: no such table: reading …" (`shelf` for the shelf's name) |
+| `…aBookPagesActTheStoreCannotDoSaysThePlainSentence` (5 cases) | the same (`reading_section` for the chapter) |
+| `…aBookPageThatCannotBeReadSaysSo` (5 cases) | the same, for `reading_section`, `reading_post`, `search_doc`, `container_block`, `block_comment` |
+| `…theCasesWithNoSentenceAreNamed` | "a case with no sentence that nobody has looked at": the three chapter cases |
+| `CaptureMicrosyntaxDoorTests.aCaptureOfNothingButTokensKeepsTheBoxAndSaysWhy` (5 cases) | an empty box, the name choice and the picks gone, "nothing was said" |
+| `…wordsAddedToABoxOfTokensFileOneNote` | the title is nil and the tags are empty |
+| `…thePadsCaptureOfNothingButTokensIsKeptAndSaysWhy` (5 cases) | `.nothingToFile`, an empty pad, "nothing was said" |
+| `QuickEntryFileWithoutOpeningModelTests.tokensAloneKeepTheBoxAndTheStatusLineStaysQuiet` | an empty box, "nothing was said" |
+| `QuickNoteParkTests.aPadClosedWithOnlyTokensIsParkedAndComesBack` | "closing a pad of tokens alone is refused, not dropped" |
+| `QuickNoteParkTests.aQuitWithOnlyTokensInThePadIsHeldOnce` | "the first quit is held", an empty pad |
+
+**Green on both sides, three guards:** `RawErrorSweepTests.theFinderBites` · `RefusalFaceWordsTests.aRefusalThatHadWordsKeepsThem` · `RefusalFaceWordsTests.theSharedRoadsAnswerAsTheyDid`.
+
+## THE WINDOW, IN OUTLINE (made exact after the build)
+
+- **P0**, the five suites alone, 42 tests by reading: `RawErrorSweepTests` (2) · `RefusalFaceWordsTests` (11) · `CaptureMicrosyntaxDoorTests` (14) · `QuickEntryFileWithoutOpeningModelTests` (7) · `QuickNoteParkTests` (8).
+- **F1**, the pins of the table above, the seven wording suites among them, with `TagsRefusalWordsTests`, `ImportFacesTests`, `CRLFImportDoorTests`, `SidebarImportDropTests`, `SnippetsDropTests`, `CaptureTagDoorsTests`, `CaptureMicrosyntaxTests`, `LaneMoveFacesTests`, `NewNoteInBookTests`, `QuickNoteTests`.
+- **F2**, every suite that mounts a changed face. **O1**, P0's five on the old state, with batch 4's.
+- **The walk:** (g) above stands as written.
