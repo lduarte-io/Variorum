@@ -673,7 +673,7 @@ One fresh Opus reviewer (xhigh), `notes/REVIEW_PROMPT.md` verbatim, no framing. 
 
 **Deliverables, each its own commit, pushed; open `#### BATCH 2 RECORD
 
-**OPEN.** The build pause ended at 11:10 (2026-12-24). The two new pins are seen red on the tree as it stood (11:11); the amendment is built to D-4's letter and both pins are green on it. **One corner D-4 did not cover, found by a run, is ruled (P-1334-B2-1, below) and being built.**
+**OPEN.** The build pause ended at 11:10 (2026-12-24). The two new pins are seen red on the tree as it stood (11:11); the amendment is built to D-4's letter and both pins are green on it. **One corner D-4 did not cover, found by a run, is ruled (P-1334-B2-1, below) and built.** What is left: the closing runs.
 
 ##### LIVE STATUS
 
@@ -685,10 +685,10 @@ One fresh Opus reviewer (xhigh), `notes/REVIEW_PROMPT.md` verbatim, no framing. 
 | 2 | Condition 4 asked of `container`, `reading` and `tag` only; the first deferral ahead of case 1; the three doc comments | DONE (`368507d34`), green: `isOwnDeleteMeetingAPutBack` asks the three tables; `refusalMustWait` is the first deferral alone and `push` asks it before `meetServerRow`, which is handed the straggler's |
 | 3 | The pins that must stand unchanged | PENDING |
 | 4 | The version-0 order's pin | BUILT, green on the old tree (as it should be: condition 4 as first built holds these rows back too; its red is revert ii): `LostReplyStandingRuleTests/aPutBackNotesChildrenNeverReachTheServerAheadOfItsOwnDelete` |
-| 4b | P-1334-B2-1, as ruled: its pin red first, the rule, the revert | IN PROGRESS |
+| 4b | P-1334-B2-1, as ruled: its pin red first, the rule, the revert | DONE: red first (18 issues), the rule (`e246ecea5`), green, revert iii red and restored |
 | 5 | n2: pin 7e's text cell, read after both stores are reopened | BUILT, green on the old tree: `Detail.words` in `herLaterChangeStandsUnlessAnotherDeviceChangedTheRow`, 4 more cells |
 | 6 | n1: the four comments | DONE, comments only: the two test files, `LibraryClassifier.swift`'s two. A fifth of the same kind in `PlaintextExportImportTests.swift` (the doc of `forgetMigrations` named `v1_32` as the last migration) corrected with them |
-| 7 | The two reverts | DONE: the control green, both red where due, the two files restored, `git diff -- Sources Tests` empty |
+| 7 | The two reverts, and a third for P-1334-B2-1 | DONE: each control green, all three red where due, the files restored, `git diff -- Sources Tests` empty |
 | 8 | The runs (the lost-reply suites; every suite that drives the engine; the randomized test on its defaults and on 1 to 1000; the whole core; `PurgeSweepTeardownTests` alone) | PENDING |
 | 9 | What is OWED to the orchestrator, listed | PENDING |
 
@@ -730,7 +730,7 @@ The control, no revert picked, is the amendment as committed: "Test run with 38 
 | i | condition 4 asked of every table again | the B1 pin and the M1 pin | RED, 178 issues: B1's pin 86 and M1's 42, nothing else — the red run's own counts |
 | ii | the first deferral moved back behind case 1 | pin 4 (the version-0 order) | RED, 75 issues: pin 4 (19) and pin 7d's upload road (6). The server holds the children live under the note's delete; and at rest the blocks and takes are left alive outside the Trash, on both devices |
 
-**Announced (11:21), not yet run:** iii, on one throwaway build over the committed rule: `parentPutOff` never set (the one line in `push()`'s refused branch). P-1334-B2-1's pin has to go red, and nothing else. Never committed; restored with `git restore --staged --worktree Sources/VariorumCore/Sync/SyncEngine.swift`, `git diff` then empty.
+**iii, for P-1334-B2-1 (announced 11:21, run and restored 11:22).** One throwaway build over the committed rule: `parentPutOff` never set. RED, 68 issues: that pin's 18 (both cells, nine each, the red run's own counts) and nothing else; "Test run with 39 tests in 6 suites failed after 1.538 seconds with 68 issues (including 50 known issues)." Never committed; `SyncEngine.swift` restored with `git restore --staged --worktree`, `git diff -- Sources Tests App` empty, and the switch is nowhere in the three.
 
 ##### P-1334-B2-1 — a corner the version-0 order does not cover (found by a run, proposed, ruled)
 
@@ -761,7 +761,7 @@ So nothing is lost while the note is in the Trash, and one Put back mends it. If
 >
 > WHY NOT OPTION 2. Putting off every refused own delete met by a put-back would be simpler, but it would split every undone or redone structural act across two rounds: the source's take would go up while the revived piece waited for a download, and until that device's next round the other devices would read the note with words missing. Option 1 confines the wait to the one case that needs it. Option 3 is refused: the narrowing introduced the corner, so the narrowing closes it.
 
-Built as told: the throwaway script becomes a standing pin, seen red first; the flag is `push()`'s own state, read where `refusalMustWait` is asked; `Sync/Merge.swift` untouched; a revert of its own. PENDING: its green, the revert.
+Built as told: the throwaway script becomes a standing pin, seen red first; the flag is `push()`'s own state, read where `refusalMustWait` is asked; `Sync/Merge.swift` untouched; a revert of its own. **Green** with the rule (11:21, the control of revert iii, which is the rule as committed at `e246ecea5`): "Test run with 39 tests in 6 suites passed after 1.546 seconds with 50 known issues." The 50 are the put-back pin's 48 and pin 7c's 2; every other pin of the three batches is in that run, unchanged and green.
 
 **The rule as built** (`Sync/SyncEngine.swift` alone). `push()` holds `parentPutOff`, handed into each chunk and back out of it, so it lives across chunks and iterations and ends with the call. `refusalMustWait` reads it: a deleted server row over a live local one waits at version 0, as before; with a parent put off it also waits when it is this device's own delete one step up (`SentRows.holds`) and not itself a `container`, `reading` or `tag` row. Those three, above version 0, are judged as today: case 1 would not keep them, so the ruling's rule does not name them. The three names stand in two places now, here (`deathTakesAFamily`) and in `isOwnDeleteMeetingAPutBack`, since `Merge.swift` was to stay untouched; the doc of the one points at the other.
 
@@ -778,3 +778,5 @@ Nine in each cell: the three rows were kept and are not "all put off"; the block
 
 
 **A second thing the same probe measured, for the record, no change asked.** A cut made again whose second half was never synced, met by the upload first: the source's cut text goes up in that call and the half waits for the next download, as D-4 orders. Between the two, another device reads the note as "One." alone. After this device's next round both read "One." and "Two.".
+
+**The same wait where P-1334-B2-1's rule meets an unrelated act** (a throwaway run, never committed): a cut made again, its half synced before, in the same upload as a tag that is put off at version 0. Without the tag the whole cut goes up in one call and the other device reads both halves at once. With it, the source's text goes up and the half's placement waits one round, so the other device reads "One." alone until this device's next round; at rest both read both halves, and no conflict take is minted. That is the ruling's own scope ("for the rest of that call … every row"), measured; it needs a note, a book or a tag made, deleted and put back before its first sync, in the same unheard upload.
