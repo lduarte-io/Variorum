@@ -447,7 +447,9 @@ One implementer session per batch. One ladder over the run's whole diff.
 
 ### Batch 1c record
 
-**NOT DONE, and waiting on the architect:** two changes this brief does not allow, each traced under "Stopped on" below. (1) The Trash's search does not read the folded blocks (`Queries/TrashSearch.swift`, a third existing source file). (2) One test of batch 1b's own suite pins what the fix changes and is RED on this branch: `undoAndRedoStandAsideWhereTheWriterHasActedSince`.
+**NOT DONE, and waiting on the architect:** three things, each traced under "Stopped on" below. (1) The Trash's search does not read the folded blocks (`Queries/TrashSearch.swift`, a third existing source file). (2) One test of batch 1b's own suite pins what the fix changes and is RED on this branch: `undoAndRedoStandAsideWhereTheWriterHasActedSince`. (3) Two devices can already make the state this fix speaks of, so the fix changes something in today's app. That was found after the two edits were pushed (`110ca62ca`); they stand until ruled on.
+
+**PAUSED at the builds hold (2026-12-24, 04:20).** The whole-package run was already going and was let end. Nothing of this batch is building. The next build act is the two-device test of (3).
 
 **LIVE STATUS** (flipped in the same commit as each piece)
 
@@ -456,8 +458,8 @@ One implementer session per batch. One ladder over the run's whole diff.
 | the mechanism re-traced | DONE (below) |
 | the Trash's block arm | DONE: `Queries.trash`, one condition and its doc comment |
 | the note's restore | DONE: `restoreContainerRows` (`departedIDs`) |
-| the pins, each red on old | WRITTEN: `Tests/VariorumCoreTests/WorkingCopyTrashTests.swift` (11 tests, green with the fix), and `whatAnUndoTookBackIsInTheTrash` pins the one row (brief item 4). Seen red on the unfixed code. TEETH CHECK STARTING from `110ca62ca`: deliberate breaks of `Trash.swift` and `Operations+Container.swift`, one at a time, each restored from the commit before the next; the tree is mid-revert only if `git diff` shows either file |
-| the whole core package and the MCP target | NOT-STARTED |
+| the pins, each red on old | WRITTEN: `Tests/VariorumCoreTests/WorkingCopyTrashTests.swift` (11 tests, green with the fix), and `whatAnUndoTookBackIsInTheTrash` pins the one row (brief item 4). Six of the first nine were seen red on the unfixed code; the other three hold behavior that must not change. Teeth check done and restored (`git diff` empty after each): seven deliberate breaks, each failing a pin that guards it (the listing as it was, the restore as it was, a block that died in another note, a block dead on another day in the restore and in the listing, no intent voided, a hand delete that takes what had left) |
+| the whole core package and the MCP target | RUN on `eed5f854c`, NOT GREEN: "Test run with 4891 tests in 680 suites failed after 222.069 seconds with 24 issues (including 15 known issues)." All 9 others are the one test of "Stopped on" 2. "Test run with 956 tests in 166 suites passed after 27.868 seconds." (the MCP door). Every existing Trash, restore, purge and MCP restore suite passed unmodified |
 
 **The mechanism, re-traced in the code** (each step read, none taken from batch 1b's record)
 
@@ -469,13 +471,29 @@ One implementer session per batch. One ladder over the run's whole diff.
 
 **The condition, one for both edits.** A dead block belongs to its home note's row when the home died on the block's exact stamp. The restore adds the half the listing already has in its first condition: no slot of the block died on that stamp together with that slot's container. Without it, a block whose home is one note and whose place is another, both deleted with their book on one stamp, would come back with the wrong note. That state is reachable in today's app (set a block aside, put it back, move it to another note of the same owned book, delete the book with its notes), so it gets a pin.
 
-**Stopped on** (nothing built; each needs a word)
+**Who else can make that state** (a block dead on its home note's stamp, with no slot dead beside it). No single device's act does: every act that deletes a block by name writes its own instant while the note is live, and a note's cascade always leaves the slot on its stamp. Sync does; see 3.
+
+**Stopped on** (each needs a word)
 
 1. **The Trash's search misses the folded blocks.** `Queries.trashSearch` finds a deleted note by "the texts a Put back would bring back" (its own doc comment, and SurfaceContracts: "every take that went into the Trash with it on its exact stamp"). Its statement for a note, `trashContainerTextsSQL`, reads them through slots that died on the stamp, as the restore did before this batch. Before the fold these blocks were found by their own rows; now they have none. Probed on the undone poem: "moth rests" finds the note; "tannoy", "cold bench" and "humming" find nothing, and Put back would return all three.
    - *Proposed:* a second arm in `trashContainerTextsSQL`, the blocks whose home is the row's container and which died on its stamp, with the restore's own `NOT EXISTS`. Run as a probe beside the shipped statement: it returned the eleven takes of the eight blocks and nothing else, and its plan seeks every store table by index (`idx_block_last_container`, `idx_cblock_dead_block`, `idx_variant_block`). No table is read that `trashTables` does not already name. The pin is the probe's three searches.
    - *The alternative:* leave it. The words are then unfindable in the Trash until the note is put back.
 2. **`undoAndRedoStandAsideWhereTheWriterHasActedSince`** (batch 1b's `WorkingCopyHistoryTests.swift`) says that Put back does NOT return the blocks that had left the note, and that the redo then brings them. Brief item 3 asks for the opposite, so its lines 549 and 566 fail (9 issues). The brief names one test to change and this is not it, so it is left as it was.
    - *Proposed:* its second and third parts go; the first part (deleted by hand first) stays. What they guarded is pinned in the new suite, staged as it can still happen: `afterPutBackTheRedoFindsNothingLeftToDo`, and `theRedoBringsWhatAnotherDevicesPutBackLeft` in two cases (the note live, and the note deleted there since).
+3. **An offline race makes the same state in today's app.** Read in the code, NOT yet run (the builds hold).
+   - *How.* One device deletes the note at S. Another, offline, has set one of its blocks aside (or joined it) at T, and syncs first. On the deleting device `SyncEngine.merge` lands the block with the other device's columns and its own tombstone: home = the note, dead at S. The slot is dead on both sides, and the overlay only covers a live server row, so the server's slot lands whole: dead at T. In the other order the slot lands dead at S and the block is folded today.
+   - *Today:* the block is a row of its own beside its note's. Put back on the note leaves it there; Put back on its own row places it at the note's end, still marked set aside (VX-1409).
+   - *With the fix:* it is in the note's row, and Put back returns it set aside or left behind, as the second device left it.
+   - *Recommended:* accept it. It is the rule already ruled ("whether or not it still had a slot"), and no column tells the two cases apart. Owed first: the race as a two-device test on the fake server, in both orders.
+   - *The alternative:* revert `110ca62ca`'s two source edits and mark the import's blocks some other way, which batch 1b's rejected ways round cover.
+
+**Noticed** (nothing built)
+
+- `reapplyWorkingCopy`'s block loop now has work only where another device's build put the note back without these blocks. Harmless, and pinned for that case.
+- A wire Put back followed by its undo leaves the blocks that had left the note live behind the deleted note, as deleting it by hand does. The Trash shows the same rows, and Put back is still whole.
+- By reading `PurgeFamily`, not run: a set-aside block never goes with its note's purge, and loses its home then. So 30 days after a note is deleted, or at Delete Now, a paragraph she had set aside in it stays in the library with no screen that lists it.
+
+**For the closeout's canon** (not applied here): the `restoreContainer` line in `notes/OperationContracts.md` gains the blocks whose home the note is and which died on its stamp with no slot; they come back unplaced. No sentence of the memo's §5 changed.
 
 ## 6f. Batch 3 — the published file in core
 
