@@ -383,7 +383,7 @@ One implementer session per batch. One ladder over the run's whole diff.
 | P-24-B1b-2 | A Version hangs on a block of its note. Where that block was deleted, the file hangs it on the note's first block; where the note has no block left at all, the file gives the note one empty block, as marking a blank note as a version does today (`markPostsAsVersions`) | Leave such a Version out of the file, or refuse the export |
 | P-24-B1b-4 | "Left behind" is what the note's own tray keeps (`Queries.preservedOriginals`). Where a joined block was moved to another note, the blocks it was joined from stay with the first note's working copy, and the other note's has neither them nor the link | Follow the links from every block of the note, whichever note's tray holds the original |
 | P-24-B1b-5 | A Version carries what `mintNoteVersion` gives one, and no tags: the app gives a Version none | Carry a tag someone put on a Version, and land it without telling the living books |
-| P-24-B1b-6 | Undo of the import also takes a Version that was promoted to a note of its own since: the import made it | Leave a promoted Version standing |
+| P-24-B1b-6 | Undo of the import also takes a Version that was promoted to a note of its own since: the import made it. *Batch 1c turned this round: the alternative is what is built (§6e)* | Leave a promoted Version standing |
 | P-24-B1b-3 | Undo tombstones the blocks that had left the note on the one stamp, as briefed. The Trash then lists each of them as a row of its own under the note, because it folds a block into its note's row only by a placement that died with both | **For the architect:** see "Proposed" below |
 
 **Proposed, not built (it edits two existing files): the Trash after an import is undone** (P-24-B1b-3)
@@ -447,19 +447,34 @@ One implementer session per batch. One ladder over the run's whole diff.
 
 ### Batch 1c record
 
-**NOT DONE, and waiting on the architect:** three things, each traced under "Stopped on" below. (1) The Trash's search does not read the folded blocks (`Queries/TrashSearch.swift`, a third existing source file). (2) One test of batch 1b's own suite pins what the fix changes and is RED on this branch: `undoAndRedoStandAsideWhereTheWriterHasActedSince`. (3) Two devices can already make the state this fix speaks of, so the fix changes something in today's app. That was found after the two edits were pushed (`110ca62ca`); they stand until ruled on.
-
-**PAUSED at the builds hold (2026-12-24, 04:20).** The whole-package run was already going and was let end. Nothing of this batch is building. The next build act is the two-device test of (3).
+**VERIFICATION OWED.** The fold is withdrawn by the architect's ruling at the end of this section. The edits it asks for are made and pushed, and NOTHING in them has been compiled or run: all builds are paused on this machine. Every claim marked PENDING below waits for that.
 
 **LIVE STATUS** (flipped in the same commit as each piece)
 
 | Piece | Status |
 |---|---|
-| the mechanism re-traced | DONE (below) |
-| the Trash's block arm | DONE: `Queries.trash`, one condition and its doc comment |
-| the note's restore | DONE: `restoreContainerRows` (`departedIDs`) |
-| the pins, each red on old | WRITTEN: `Tests/VariorumCoreTests/WorkingCopyTrashTests.swift` (11 tests, green with the fix), and `whatAnUndoTookBackIsInTheTrash` pins the one row (brief item 4). Six of the first nine were seen red on the unfixed code; the other three hold behavior that must not change. Teeth check done and restored (`git diff` empty after each): seven deliberate breaks, each failing a pin that guards it (the listing as it was, the restore as it was, a block that died in another note, a block dead on another day in the restore and in the listing, no intent voided, a hand delete that takes what had left) |
-| the whole core package and the MCP target | RUN on `eed5f854c`, NOT GREEN: "Test run with 4891 tests in 680 suites failed after 222.069 seconds with 24 issues (including 15 known issues)." All 9 others are the one test of "Stopped on" 2. "Test run with 956 tests in 166 suites passed after 27.868 seconds." (the MCP door). Every existing Trash, restore, purge and MCP restore suite passed unmodified |
+| the two edits in existing files | REVERTED: `Queries/Trash.swift` and `Operations+Container.swift` are byte for byte what they were at `ca28591c3` (`git diff` against it is empty for both). `TrashSearch.swift` was never touched. The run edits no existing source file |
+| the import's undo as a hand delete | WRITTEN, PENDING a build: `Operations+WorkingCopyUndo.swift` is now one registration over the app's own pair, `redeleteNote` and `revertDeletedNote`; `importWorkingCopy` hands it the note alone |
+| the tests | WRITTEN, PENDING a build and a run (listed below) |
+| the pins seen red on the old undo | PENDING: the new expectations against batch 1b's undo, by revert |
+| the soak, the whole core package and the MCP target | PENDING. The last whole run was of the withdrawn code and says nothing about this |
+
+**What undoing the import does now**
+
+- The note and its saved Versions go to the Trash on one stamp, through `tombstoneNoteFamily`, the body a hand delete uses. The redo returns them, exact rows.
+- *It no longer takes the blocks that had already left the note.* They stay live behind it with their takes, commits, comments and the links between them, as behind any deleted note that had a history. So the Trash lists one row for the note with its Versions under it, and both Put back and the redo return the note with its tray whole.
+- **P-24-B1b-6 turns round.** A Version she has since made a note of its own is no longer the note's, so it STANDS when the import is undone, as it does when the note is deleted by hand. Batch 1b's undo took it.
+- A Version she saved of the note after the import goes with the note. A block she has moved to another note stays there. Both as with a hand delete.
+- `registerMintedContainerEntry`, the pair the text import uses, was looked at first and does not fit: it takes one container and would leave the Versions standing.
+
+**The tests** (all of them this run's own; the ruling named two, and three more pinned the old undo and had to follow)
+
+- `WorkingCopyTrashTests.swift` is three pins now: `anUndoneImportIsListedAsTheSameNoteDeletedByHandIs` (kept as it was), `anUndoLeavesWhatDeletingTheNoteByHandLeaves`, `putBackOnTheNotesRowReturnsTheNoteWithItsTrayAndItsVersions`. The nine others are gone: they guarded the withdrawn edits, or said what the pins below say.
+- `whatAnUndoTookBackIsInTheTrash`: the expectations of `110ca62ca` stand; the reason given for them is corrected.
+- `undoAndRedoStandAsideWhereTheWriterHasActedSince`: after a Put back the note is whole and the redo is quiet. A note put back and then deleted elsewhere is not revived.
+- *Not named by the ruling:* `undoTakesBackEveryRowAndRedoReturnsTheSameRows` is renamed `undoTakesTheNoteAndItsVersionsAndRedoReturnsTheSameRows` (twice round, exact rows) · `undoReachesWhatTheWriterHasMovedSinceAndLeavesWhatIsNoLongerTheNotes` now pins the promoted Version standing · the soak counts exactly what a hand delete leaves.
+
+**The withdrawn fold, kept for its ticket.** Everything from here to "Noticed" is the trace as it was written at `eab819b5e`, unchanged. Where it says "the fix" or "this batch" it means the withdrawn edits, and its test names are those of `110ca62ca`.
 
 **The mechanism, re-traced in the code** (each step read, none taken from batch 1b's record)
 
@@ -489,11 +504,9 @@ One implementer session per batch. One ladder over the run's whole diff.
 
 **Noticed** (nothing built)
 
-- `reapplyWorkingCopy`'s block loop now has work only where another device's build put the note back without these blocks. Harmless, and pinned for that case.
-- A wire Put back followed by its undo leaves the blocks that had left the note live behind the deleted note, as deleting it by hand does. The Trash shows the same rows, and Put back is still whole.
-- By reading `PurgeFamily`, not run: a set-aside block never goes with its note's purge, and loses its home then. So 30 days after a note is deleted, or at Delete Now, a paragraph she had set aside in it stays in the library with no screen that lists it.
+- By reading `PurgeFamily`, not run: a set-aside block never goes with its note's purge, and loses its home then. So 30 days after a note is deleted, or at Delete Now, a paragraph she had set aside in it stays in the library with no screen that lists it. An undone import now leaves its set-aside blocks in the same place. A block a merge or a divide left behind does go with the purge, once everything made from it is going too.
 
-**For the closeout's canon** (not applied here): the `restoreContainer` line in `notes/OperationContracts.md` gains the blocks whose home the note is and which died on its stamp with no slot; they come back unplaced. No sentence of the memo's §5 changed.
+**For the closeout's canon** (not applied here; it replaces batch 1b's sentence on the undo): the one contract line for `importWorkingCopy(_:wingId:)` says that its undo is a delete of the note by hand. No existing contract line changes. The memo's §5 is corrected in place.
 
 **The architect's ruling on batch 1c's three stops (2026-12-24): P-24-B1b-3 is RE-RULED. The fold is withdrawn from this run.**
 

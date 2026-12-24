@@ -435,7 +435,7 @@ struct WorkingCopyHistoryTests {
         try db.workingCopy(postID, .init(comments: false))
     }
 
-    @Test func undoTakesBackEveryRowAndRedoReturnsTheSameRows() throws {
+    @Test func undoTakesTheNoteAndItsVersionsAndRedoReturnsTheSameRows() throws {
         try withLibrary(seed: 40) { ops, db, stack in
             let worked = try WorkedPoem(ops)
             let data = try db.workingCopy(worked.post)
@@ -447,18 +447,26 @@ struct WorkingCopyHistoryTests {
             #expect(stack.depth == depth + 1)
             let ids = [copy.post.id] + copy.versionIDs
             let landed = try db.rows(ofFamily: ids)
+            // What hangs on the blocks that had left the note stays, as it does
+            // behind any note that is deleted.
+            let left = Set(copy.archivedBlockIDs + copy.leftBehindBlockIDs)
+            let staying = landed.live(hangingOnlyOn: left).ids
+            #expect(left.count == 8 && staying.isSuperset(of: left))
 
             for _ in 0..<2 {
                 #expect(try stack.undo(with: ops) == "Import")
                 let undone = try db.rows(ofFamily: ids)
                 #expect(undone.ids == landed.ids)
-                // One stamp on every row that was live. A slot released before
-                // the note was sent keeps the day it was released.
+                // One stamp on every other row that was live. A slot released
+                // before the note was sent keeps the day it was released.
                 let before = deletions(landed), after = deletions(undone)
-                let stamps = Set(after.filter { before[$0.key] == .null }.values)
+                let died = Set(before.filter { $0.value == .null }.keys).subtracting(staying)
+                let stamps = Set(died.compactMap { after[$0] })
                 #expect(stamps.count == 1 && stamps != [.null])
-                #expect(before.filter { $0.value != .null }.allSatisfy { after[$0.key] == $0.value })
-                #expect(try db.fetchInt("SELECT COUNT(*) FROM block WHERE deleted_at IS NULL") == everyBlock)
+                #expect(before.filter { !died.contains($0.key) }.allSatisfy { after[$0.key] == $0.value })
+                #expect(
+                    try db.fetchInt("SELECT COUNT(*) FROM block WHERE deleted_at IS NULL")
+                        == (everyBlock ?? 0) + left.count)
                 #expect(try db.rows(ofFamily: family) == source)
 
                 #expect(try stack.redo(with: ops) == "Import")
@@ -478,9 +486,8 @@ struct WorkingCopyHistoryTests {
             let before = Set(try trash().map(\.id))
             #expect(try stack.undo(with: ops) == "Import")
             let took = try trash().filter { !before.contains($0.id) }
-            // One row for the note, and its Versions under it, as deleting it by
-            // hand lists them. The eight blocks that had left it are in its row
-            // (`WorkingCopyTrashTests` has what Put back does with them).
+            // One row for the note, and its Versions under it. The eight blocks
+            // that had left it are not in the Trash: the undo does not take them.
             #expect(took.filter { !$0.isVersion }.map(\.id) == [copy.post.id])
             #expect(Set(took.filter(\.isVersion).map(\.id)) == Set(copy.versionIDs))
             #expect(took.allSatisfy { $0.kind == .note } && took.count == 3)
@@ -513,10 +520,19 @@ struct WorkingCopyHistoryTests {
             #expect(stack.topLabel == "Import")
             _ = try ops.placeBlock(bench, in: copy.post.id)
 
+            let (promoted, saved) = (copy.versionIDs[0], copy.versionIDs[1])
+            let own = try texts(db, promoted)
+
+            // The note goes with the Version it still has and the block put
+            // back into it. The Version she made a note of its own is not the
+            // note's any more, and stands (P-24-B1b-6).
             #expect(try stack.undo(with: ops) == "Import")
-            for id in [copy.post.id, since] + copy.versionIDs { #expect(try !isLive("container", id)) }
-            for id in copy.blockIDs + copy.archivedBlockIDs + copy.leftBehindBlockIDs {
-                #expect(try isLive("block", id) == (id == gull))
+            for id in [copy.post.id, since, saved] { #expect(try !isLive("container", id)) }
+            #expect(try isLive("container", promoted))
+            #expect(try texts(db, promoted) == own && !own.isEmpty)
+            for id in copy.blockIDs + [bench] { #expect(try !isLive("block", id)) }
+            for id in Set(copy.archivedBlockIDs + copy.leftBehindBlockIDs).subtracting([bench]) {
+                #expect(try isLive("block", id))
             }
             #expect(try texts(db, other) == ["A gull walks the edge."])
 
@@ -541,18 +557,17 @@ struct WorkingCopyHistoryTests {
             #expect(try db.rows(ofFamily: [deleted.post.id] + deleted.versionIDs) == gone)
 
             // Put back from the Trash between the undo and the redo: the note
-            // is hers, and the redo brings the rest of its history to it.
+            // is hers and whole, and the redo finds nothing left to do.
             let copy = try ops.importWorkingCopy(try File.workingCopy(from: data))
             #expect(try stack.undo(with: ops) == "Import")
             try ops.restoreContainer(copy.post.id)
-            #expect(try texts(db, copy.post.id) == texts(db, source))
-            #expect(try uncommented(db, copy.post.id) != uncommented(db, source))
-            #expect(try stack.redo(with: ops) == "Import")
+            #expect(try uncommented(db, copy.post.id) == uncommented(db, source))
+            #expect(try stack.redoReporting(with: ops) == .init(label: "Import", changed: false))
             #expect(try uncommented(db, copy.post.id) == uncommented(db, source))
 
             // Put back, then deleted on another device: a deletion that arrives
-            // clears no redo, and the redo revives neither that note, which did
-            // not die on the undo, nor blocks for a note that is not there.
+            // clears no redo, and the redo does not revive that note, which did
+            // not die on the undo.
             let last = try ops.importWorkingCopy(try File.workingCopy(from: data))
             #expect(try stack.undo(with: ops) == "Import")
             try ops.restoreContainer(last.post.id)
@@ -561,9 +576,9 @@ struct WorkingCopyHistoryTests {
                 try $0.execute(
                     sql: "UPDATE container SET deleted_at = ? WHERE id = ?", arguments: [elsewhere, last.post.id])
             }
-            _ = try stack.redo(with: ops)
+            #expect(try stack.redoReporting(with: ops) == .init(label: "Import", changed: false))
             #expect(try db.deletedAt("container", last.post.id) == elsewhere)
-            for id in last.archivedBlockIDs + last.leftBehindBlockIDs { #expect(try db.deletedAt("block", id) != nil) }
+            for id in last.blockIDs { #expect(try db.deletedAt("block", id) == elsewhere) }
         }
     }
 

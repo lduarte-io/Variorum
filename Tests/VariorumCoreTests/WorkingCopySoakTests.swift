@@ -15,8 +15,9 @@ import Testing
 ///   source's say;
 /// - its text export is the source's;
 /// - it shares no row with the source, whose rows do not move;
-/// - undoing the import takes the copy whole and nothing else, and redo
-///   returns the same rows.
+/// - undoing the import takes the note and its Versions and nothing else,
+///   leaving the blocks that had left the note as deleting it by hand leaves
+///   them, and redo returns the same rows.
 ///
 /// At the end every block set aside is put back in both, and they still read
 /// alike.
@@ -212,11 +213,14 @@ private struct Soak {
 
     // MARK: - The checks
 
-    /// How many live rows the library holds of the kinds an import mints.
+    /// The kinds an import mints that can be deleted.
+    private static let kinds = [
+        "container", "block", "variant", "edge", "lens", "lens_choice", "block_comment", "block_tag", "reference",
+    ]
+
+    /// How many live rows the library holds of each.
     private func living() throws -> [Int] {
-        try ["container", "block", "variant", "edge", "lens", "lens_choice", "block_comment", "reference"].map {
-            try db.fetchInt("SELECT COUNT(*) FROM \($0) WHERE deleted_at IS NULL") ?? 0
-        }
+        try Self.kinds.map { try db.fetchInt("SELECT COUNT(*) FROM \($0) WHERE deleted_at IS NULL") ?? 0 }
     }
 
     mutating func check(_ step: Int) throws {
@@ -258,14 +262,20 @@ private struct Soak {
             while ops.date.now == sent {}
             #expect(try stack.undo(with: ops) == "Import")
             #expect(try db.deletedAt("container", copy.post.id) != nil, "\(at): the undo")
-            #expect(try self.living() == living, "\(at): the undo left something")
+            let left = Set(copy.archivedBlockIDs + copy.leftBehindBlockIDs)
+            let staying = landed.live(hangingOnlyOn: left)
+            let undone = zip(living, Self.kinds).map { $0 + (staying[$1]?.count ?? 0) }
+            #expect(try self.living() == undone, "\(at): the undo left something else, or took too much")
+            #expect(
+                try db.rows(ofFamily: ids).live(hangingOnlyOn: left).ids == staying.ids,
+                "\(at): what had left the note")
             if comments, history {
                 #expect(try stack.redo(with: ops) == "Import")
                 #expect(
                     try db.rows(ofFamily: ids).dropping(["updated_at"]) == landed.dropping(["updated_at"]),
                     "\(at): the redo")
                 #expect(try stack.undo(with: ops) == "Import")
-                #expect(try self.living() == living, "\(at): the second undo left something")
+                #expect(try self.living() == undone, "\(at): the second undo")
             }
             #expect(try db.rows(ofFamily: family) == source, "\(at): the undo reached the source")
         }

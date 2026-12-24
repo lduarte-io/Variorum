@@ -82,7 +82,7 @@ A take's text is the stored text, verbatim: the app's Markdown as it is saved, w
 
 ## 5. Importing a working copy (D-4)
 
-One operation, one transaction, one structural-undo entry, in the shape `importDocument` already has: the inverse tombstones exactly what the import minted on one stamp — the note, its Versions, the blocks that had left it — and the redo revives those rows. A slot that was released before the note was sent keeps the day it was released.
+One operation, one transaction, one structural-undo entry, in the shape `importDocument` already has: the inverse does what deleting the note by hand does — the note and its Versions go to the Trash on one stamp — and the redo revives those rows. The blocks that had already left the note stay live behind it, as they do behind any deleted note, and are its tray again when it comes back.
 
 - The note lands bookless, in the standing wing, like any imported file.
 - Tags adopt or mint by path through the one application road, so a living book that hears a tag picks the note up exactly as it would from a file import today.

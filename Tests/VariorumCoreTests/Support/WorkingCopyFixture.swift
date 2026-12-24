@@ -283,6 +283,25 @@ extension AppDatabase {
 extension [String: [String: [String: DatabaseValue]]] {
     var ids: Set<String> { Set(values.flatMap(\.keys)) }
 
+    /// The live rows that hang on these blocks and on nothing else: the blocks,
+    /// their takes, comments and tags, and the links between two of them. Of a
+    /// note's rows, what deleting it leaves of the blocks that had left it.
+    func live(hangingOnlyOn blocks: Set<String>) -> Self {
+        let pointers = [
+            "block": ["id"], "variant": ["block_id"], "block_comment": ["block_id"], "block_tag": ["block_id"],
+            "edge": ["source_block_id", "target_block_id"],
+        ]
+        var found: Self = [:]
+        for (table, columns) in pointers {
+            for (id, row) in self[table] ?? [:] {
+                guard row["deleted_at"] == DatabaseValue.null else { continue }
+                let named = columns.compactMap { String.fromDatabaseValue(row[$0] ?? .null) }
+                if named.count == columns.count, blocks.isSuperset(of: named) { found[table, default: [:]][id] = row }
+            }
+        }
+        return found
+    }
+
     /// The same rows without the columns an undo is allowed to disturb.
     func dropping(_ columns: Set<String>) -> Self {
         mapValues { $0.mapValues { row in row.filter { !columns.contains($0.key) } } }

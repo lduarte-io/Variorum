@@ -131,12 +131,7 @@ extension Queries {
     /// · a CASCADE VICTIM — a block that died with its note, a take that died
     ///   with its block. A note deleted whole is ONE row, and its blocks come
     ///   back with it; the exact-stamp machinery is the discriminator, and
-    ///   listing them separately would offer a Put back that means nothing.
-    ///   A block died with a note when its slot there died on the same stamp,
-    ///   or when the note is its home (`last_container_id`) and died on it:
-    ///   the undo of a working copy's import takes back blocks that had
-    ///   already left the note, whose slots were released long before
-    ///   (`restoreContainerRows` returns both kinds);
+    ///   listing them separately would offer a Put back that means nothing;
     /// · a stranded original whose note is itself in the Trash — it rides the
     ///   note's ONE row, never listed twice;
     /// · a block that died while placed and remembers no home — its placement
@@ -308,7 +303,6 @@ extension Queries {
                         WHERE cb.block_id = b.id
                           AND cb.deleted_at = b.deleted_at
                           AND cc.deleted_at = b.deleted_at)
-                      AND (c.deleted_at IS NULL OR c.deleted_at <> b.deleted_at)
                       AND NOT (b.last_container_id IS NULL AND EXISTS (
                         SELECT 1 FROM container_block ub
                         WHERE ub.block_id = b.id AND ub.deleted_at = b.deleted_at))
