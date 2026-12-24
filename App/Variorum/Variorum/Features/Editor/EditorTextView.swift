@@ -616,12 +616,20 @@ final class EditorTextView: NSTextView, MarkdownFormattable, ProseGutterSurface 
         return String(data: data, encoding: .utf8)
     }
 
+    /// This editor's pane waits (`EditorPaneClaims`): the page is shown and
+    /// takes nothing, so a drag over it is refused where the pointer is and a
+    /// right-click offers what a page to read offers. (Not `isEditable`: a
+    /// SEALED note is not editable either, and its drop speaks its refusal.)
+    var isWaiting = false
+
     override func draggingEntered(_ sender: NSDraggingInfo) -> NSDragOperation {
+        guard !isWaiting else { return [] }
         if poolBlockID(on: sender.draggingPasteboard) != nil { return .copy }
         return super.draggingEntered(sender)
     }
 
     override func draggingUpdated(_ sender: NSDraggingInfo) -> NSDragOperation {
+        guard !isWaiting else { return [] }
         if poolBlockID(on: sender.draggingPasteboard) != nil { return .copy }
         return super.draggingUpdated(sender)
     }
@@ -641,6 +649,7 @@ final class EditorTextView: NSTextView, MarkdownFormattable, ProseGutterSurface 
     /// input must be driven through an input path, so this one's runs the
     /// whole four-step sequence.
     override func prepareForDragOperation(_ sender: NSDraggingInfo) -> Bool {
+        guard !isWaiting else { return false }
         if poolBlockID(on: sender.draggingPasteboard) != nil { return true }
         return super.prepareForDragOperation(sender)
     }
@@ -652,6 +661,7 @@ final class EditorTextView: NSTextView, MarkdownFormattable, ProseGutterSurface 
     /// insertion offset comes from the drop point; holding ⌥ carries the
     /// whole fan (`includeFan`).
     override func performDragOperation(_ sender: NSDraggingInfo) -> Bool {
+        guard !isWaiting else { return false }
         if let blockID = poolBlockID(on: sender.draggingPasteboard), let onPoolDrop {
             let point = convert(sender.draggingLocation, from: nil)
             let offset = characterIndexForInsertion(at: point)
@@ -680,6 +690,7 @@ final class EditorTextView: NSTextView, MarkdownFormattable, ProseGutterSurface 
 
     override func menu(for event: NSEvent) -> NSMenu? {
         let inherited = super.menu(for: event)
+        guard !isWaiting else { return inherited }
         let items = structuralMenuItems?() ?? []
         // The formatting door (L8), rendered only where the surface can be
         // edited (P-2). Built by `MarkdownActs` so this menu and the panes'

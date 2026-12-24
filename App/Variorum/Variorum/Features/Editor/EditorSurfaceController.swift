@@ -2922,7 +2922,7 @@ final class EditorSurfaceController {
     /// note flew (`StructuralFlight.land`): the same four things were held
     /// either way.
     func settleAfterFlight() {
-        model.textView?.isEditable = model.header.map { !$0.locked } ?? false
+        model.textView?.isEditable = model.surfaceIsEditable
         // Any surviving tail gets its clock back (arming is a no-op
         // when no non-blank tail exists).
         model.armTailIdleMint()

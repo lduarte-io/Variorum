@@ -210,16 +210,11 @@ struct EditorView: View {
                 model.saveCurrentChoicesAsLens(named: name)
             }
         }
-        .onAppear {
-            // 13b 1b (P-4): the routed-command channel — a registered
-            // handler by composition, not a notification observer.
-            commandToken = session.commandRouter.registerHandler { handleRouted($0) }
+        .followsPaneLiveness { live in
+            model.claims.follow(live: live)
+            live ? takeCommands() : letCommandsGo()
         }
-        .onDisappear {
-            if let commandToken {
-                session.commandRouter.unregisterHandler(commandToken)
-            }
-        }
+        .onDisappear { letCommandsGo() }
         .sheet(item: $model.trayRequest) { request in
             // 13j J2: this note's tray — what it has deleted, and what a
             // divide or merge preserved whole. One view, presented wherever
@@ -316,6 +311,20 @@ extension EditorView {
         var appearance = EditorAppearance(themeSettings, dark: scheme == .dark)
         appearance.hoverHandles = writeHoverHandles
         model.appearance = appearance
+    }
+
+    /// Write answers the app's routed commands while its pane is the live one.
+    fileprivate func takeCommands() {
+        guard commandToken == nil else { return }
+        // 13b 1b (P-4): the routed-command channel — a registered
+        // handler by composition, not a notification observer.
+        commandToken = session.commandRouter.registerHandler { handleRouted($0) }
+    }
+
+    fileprivate func letCommandsGo() {
+        guard let commandToken else { return }
+        session.commandRouter.unregisterHandler(commandToken)
+        self.commandToken = nil
     }
 
     /// Write's routed-command handler (13b 1b): the caret block is the
@@ -466,6 +475,7 @@ struct EditorSurface: NSViewRepresentable {
         let (scrollView, textView) = EditorTextView.makeEditor()
         context.coordinator.surfaceDelegate.wire(to: textView)
         context.coordinator.applyChrome(chrome, to: textView, scrollView: scrollView)
+        model.claims.follow(context.environment)
         model.attach(textView: textView, scrollView: scrollView)
         let model = model
         textView.onPoolDrop = { [weak model] blockID, offset, includeFan in
@@ -598,6 +608,7 @@ struct InlineEditorSurface: NSViewRepresentable {
         context.coordinator.onShowing = onShowing
         context.coordinator.surfaceDelegate.wire(to: textView)
         context.coordinator.applyChrome(chrome, to: textView)
+        model.claims.follow(context.environment)
         model.attach(textView: textView, scrollView: nil)
         let model = model
         textView.onPoolDrop = { [weak model] blockID, offset, includeFan in

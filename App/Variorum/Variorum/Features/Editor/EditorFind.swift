@@ -400,6 +400,8 @@ extension EditorViewModel {
         // must not fire on top of a refusal that already spoke.
         let takesScope = takesScopeArmed
         takesScopeArmed = false
+        // The bar stays up over a pane that waits, and replaces nothing there.
+        guard claims.paneIsLive else { return }
         guard header?.locked != true else {
             refuseFeedback(SealedNoteCopy.sentence(act: "edit", words: .mac))
             return

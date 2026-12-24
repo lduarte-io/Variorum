@@ -306,6 +306,10 @@ final class EditorViewModel {
     /// primitives below. Lazy so the composition can reference `self`.
     @ObservationIgnored private(set) lazy var structural = EditorSurfaceController(model: self)
 
+    /// What this editor claims because its pane is the live one, and lets go
+    /// of when it stops being.
+    @ObservationIgnored private(set) lazy var claims = EditorPaneClaims(model: self)
+
     /// One structural gesture lands at a time on this NOTE — the latch is the
     /// note's; forwarded so pins can stage mid-flight interleavings.
     var structuralInFlight: Bool { structural.structuralInFlight }
@@ -449,15 +453,6 @@ final class EditorViewModel {
         (scrollView as? TypewriterScrollView)?.onFindBarVisibilityChange = { [weak self] in
             self?.refreshFindReadout()
         }
-        // The DETAIL editor answers "where is the carried block on your
-        // screen?" when a mode switch asks. The inline book/pool
-        // editor does not — it scrolls inside its host's scroll view and owns
-        // no viewport of its own (the `revealLanding` rule, one door over).
-        if scrollView != nil, placeProbeToken == nil {
-            placeProbeToken = session.commandRouter.registerBlockPlaceProbe {
-                [weak self] in self?.carriedBlockPlace()
-            }
-        }
         // A fresh surface is a fresh geometry world — whatever the overlays
         // computed against the old one is stale until this view's first
         // layout pass delivers real frames.
@@ -478,7 +473,6 @@ final class EditorViewModel {
         }
         canary.onFire = { [weak self] message in self?.canaryMessage = message }
         canary.arm(for: textView)
-        textView.onCommitShortcut = { [weak self] in self?.commitCaretVariant() }
         // ⌘-click picks a block, ⌘⇧-click extends the run, an ordinary click
         // puts the selection down. Wired HERE rather than
         // in each `NSViewRepresentable` because the model owns the surface
@@ -532,28 +526,7 @@ final class EditorViewModel {
                 Task { await self.applyCallout(edit) }
             }
         }
-        session.editorRouter.active = self
-        // **AND AGAIN WHEN THIS VIEW REACHES THE SCREEN.** `active` means
-        // "the last text view to attach", and in the book's Outline that is
-        // the wrong object: SwiftUI realizes the focused note's
-        // `InlineEditorSurface` twice (~40 ms apart, two models, no
-        // `dismantleNSView`), and the SECOND is a projection-less orphan
-        // whose view never enters a window (measured —
-        // `EditorTextView.onWindowChange`). Holding `active`, it would be
-        // asked to `finalizeWork()` by the quit and lock doors; a shadow has
-        // no pending text, answers nil, and the note's OPEN TAIL — which only
-        // `finalizeWork()` crystallizes — could be lost to a quit inside the
-        // idle interval.
-        //
-        // The claim on window entry: the real view reaches the window a few
-        // milliseconds later and takes `active` back, and the orphan can
-        // never take it. A view leaving its window does NOT relinquish
-        // (teardown is the one door that clears `active`), so a re-parent or
-        // a window close cannot blank the router behind a live editor's back.
-        textView.onWindowChange = { [weak self, weak textView] in
-            guard let self, let textView, textView.window != nil else { return }
-            session.editorRouter.active = self
-        }
+        claims.surfaceAttached(textView)
         if let pending = pendingProjection {
             pendingProjection = nil
             applyProjection(pending)
@@ -665,22 +638,7 @@ final class EditorViewModel {
         if loaded, scrollView != nil {
             session.editorRouter.scrollPlaces[postID] = readingAnchor() ?? placeBelowTheLastLine()
         }
-        // The probe goes with the surface whose geometry it reads (a
-        // torn-down editor has no viewport to answer about).
-        if let placeProbeToken {
-            session.commandRouter.unregisterBlockPlaceProbe(placeProbeToken)
-            self.placeProbeToken = nil
-        }
-        if session.editorRouter.active === self {
-            session.editorRouter.active = nil
-        }
-        if session.editorRouter.editing === self {
-            session.editorRouter.editing = nil
-        }
-        // And the window-entry claim goes with the teardown — a model that
-        // has let go must not re-take `active` if its view is re-parented on
-        // the way out.
-        textView?.onWindowChange = nil
+        claims.surfaceLeft()
         // VX-656: the editor's typing history ends with the surface (the
         // dismantle's `EditorSurfaceDelegate.endUndoHistory` is the exact
         // road; this is the model's own belt). Only the editor's OWN manager
@@ -732,59 +690,7 @@ final class EditorViewModel {
             || pendingCrossBlockTask != nil || structuralInFlight
         else { return nil }
         return Task { // strong self, deliberately
-            // **AWAIT THE WHOLE CHAIN, not one link of it.** Under the
-            // deferred-keystroke seam a stashed ⏎ or seam ⌫ replayed by the
-            // awaited task's TAIL schedules a NEW compound and re-populates
-            // the handle, so capturing the handle ONCE would return with
-            // ⏎ x ⏎ y ⌘Q's second act unstarted and `y` still in
-            // `deferredKeyEvents` — keys ending with the process, against the
-            // doctrine that nothing typed can be permanently lost (the
-            // harness's `flush()` loops for the same reason).
-            //
-            // All four doors — quit, lock, seal, teardown — inherit the
-            // await through the one call.
-            //
-            // **THE MENU FLIGHT.** A keystroke-born compound has a Task
-            // handle to await; a menu-born one has only the one-flight
-            // latch, so this waits on the latch the way the mint loop below
-            // waits on `mintInFlight` — the same shape, for the same reason,
-            // in the same method. What is unknown without it is not the
-            // OPERATION (one transaction through the runner; the store is
-            // truth and a half-written structural op is not a state the
-            // operations layer can commit) but the flight's own post-landing
-            // bookkeeping: the caret landing, the deferred projection, the
-            // stash drain. It yields rather than spinning, and it converges
-            // because `runStructural`'s `defer` clears the latch on every
-            // road, throw included.
-            //
-            // **AND THE TWO WAITS ARE ONE LOOP.** Waiting the chain and
-            // THEN the latch leaves a back-edge: a menu-born flight's
-            // `defer` clears the latch and then DRAINS the stash in the same
-            // main-actor slice, and a replayed ⏎ schedules a compound —
-            // re-populating a handle the chain check already found nil. The
-            // door would then proceed, and its own `flushNow` would RACE the
-            // forged act's flight: the act's dirty-guard refuses ("Unsaved
-            // changes couldn't be written…") and the typed ⏎ is swallowed —
-            // measured, y ⏎ z during a menu flight read "yz" in one block.
-            // At quit the same race ends the process over an unstarted act;
-            // at teardown the forged body's `[weak self]` makes it a no-op
-            // outright. So each wait re-asks the other until BOTH are quiet.
-            // `awaited` remembers a completed handle nothing cleared (a
-            // torn-down controller) rather than re-awaiting it, so the loop
-            // can never spin on it.
-            var awaited: Task<Void, Never>?
-            while true {
-                if let pending = self.pendingCrossBlockTask, pending != awaited {
-                    await pending.value
-                    awaited = pending
-                    continue
-                }
-                if self.structuralInFlight {
-                    await Task.yield()
-                    continue
-                }
-                break
-            }
+            await self.awaitActsAtRest()
             await self.autosave.flushNow()
             // Let the in-flight mint (and any round it chains) reconcile.
             while self.mintInFlight {
@@ -825,6 +731,100 @@ final class EditorViewModel {
         }
     }
 
+    /// An act of hers is still landing: a compound waiting its turn, a
+    /// structural flight, an approved Find replacement.
+    var hasActsUnderWay: Bool {
+        pendingCrossBlockTask != nil || structuralInFlight || findReplaceTask != nil
+    }
+
+    /// Returns once every act she has made has landed, the ones its own keys
+    /// started included.
+    func awaitActsAtRest() async {
+        // **AWAIT THE WHOLE CHAIN, not one link of it.** Under the
+        // deferred-keystroke seam a stashed ⏎ or seam ⌫ replayed by the
+        // awaited task's TAIL schedules a NEW compound and re-populates
+        // the handle, so capturing the handle ONCE would return with
+        // ⏎ x ⏎ y ⌘Q's second act unstarted and `y` still in
+        // `deferredKeyEvents` — keys ending with the process, against the
+        // doctrine that nothing typed can be permanently lost (the
+        // harness's `flush()` loops for the same reason).
+        //
+        // Every door that must not leave her words behind — quit, lock,
+        // seal, teardown (`finalizeWork`), a pane that stops being the live
+        // one (`EditorPaneClaims`) — inherits the await through this one call.
+        //
+        // **THE MENU FLIGHT.** A keystroke-born compound has a Task
+        // handle to await; a menu-born one has only the one-flight
+        // latch, so this waits on the latch the way `finalizeWork`'s mint
+        // loop waits on `mintInFlight` — the same shape, for the same
+        // reason. What is unknown without it is not the
+        // OPERATION (one transaction through the runner; the store is
+        // truth and a half-written structural op is not a state the
+        // operations layer can commit) but the flight's own post-landing
+        // bookkeeping: the caret landing, the deferred projection, the
+        // stash drain. It yields rather than spinning, and it converges
+        // because `runStructural`'s `defer` clears the latch on every
+        // road, throw included.
+        //
+        // **AND THE TWO WAITS ARE ONE LOOP.** Waiting the chain and
+        // THEN the latch leaves a back-edge: a menu-born flight's
+        // `defer` clears the latch and then DRAINS the stash in the same
+        // main-actor slice, and a replayed ⏎ schedules a compound —
+        // re-populating a handle the chain check already found nil. The
+        // door would then proceed, and its own `flushNow` would RACE the
+        // forged act's flight: the act's dirty-guard refuses ("Unsaved
+        // changes couldn't be written…") and the typed ⏎ is swallowed —
+        // measured, y ⏎ z during a menu flight read "yz" in one block.
+        // At quit the same race ends the process over an unstarted act;
+        // at teardown the forged body's `[weak self]` makes it a no-op
+        // outright. So each wait re-asks the other until BOTH are quiet.
+        // `awaited` remembers a completed handle nothing cleared (a
+        // torn-down controller) rather than re-awaiting it, so the loop
+        // can never spin on it.
+        var awaited: Task<Void, Never>?
+        while true {
+            if let pending = pendingCrossBlockTask, pending != awaited {
+                await pending.value
+                awaited = pending
+                continue
+            }
+            if structuralInFlight {
+                await Task.yield()
+                continue
+            }
+            break
+        }
+    }
+
+    /// Her typing, landed on a surface that STAYS: the buffer, then the open
+    /// tail's block. The tail goes through the idle mint's own flight, which
+    /// holds a second mint off and reconciles what is typed meanwhile —
+    /// `finalizeWork`'s inline mint is for a surface nothing will type in again.
+    func landTyping() async {
+        await autosave.flushNow()
+        await awaitMintSettle()
+        idleMintTail()
+        await awaitMintSettle()
+        await autosave.flushNow()
+    }
+
+    /// The sheets and fields this editor has up go with its pane's turn, as
+    /// they go with the editor when it leaves: each acts on this note, and an
+    /// act on a note whose pane waits is no act of hers. A ceremony touches no
+    /// row until it is confirmed; the commit field files, as every way of
+    /// leaving it but ⎋ does.
+    func closeWhatStandsOverThePage() {
+        fanPanel = nil
+        commentsPanel = nil
+        trayRequest = nil
+        blockHistoryRequest = nil
+        versionsRequested = false
+        savepointAsk = nil
+        divideWCeremony = nil
+        mergeCeremony = nil
+        crossBlockMakeConfirm = nil
+    }
+
     private func observeHeader() async {
         do {
             for try await value in session.database.observeContainerHeader(postID) {
@@ -846,7 +846,7 @@ final class EditorViewModel {
         // window the fence exists to close. The flight's defer re-derives
         // editability from the freshest header at flight end.
         if !structuralInFlight {
-            textView?.isEditable = noteIsEditable
+            textView?.isEditable = surfaceIsEditable
         }
         // VX-282: the caret's honour follows the NOTE's
         // editability — a note SEALED while her caret sits at a rescue point
@@ -865,6 +865,10 @@ final class EditorViewModel {
     /// or none loaded, is not editable) — what `isEditable` reads outside a
     /// structural flight, and what it will read again when the flight ends.
     private var noteIsEditable: Bool { header.map { !$0.locked } ?? false }
+
+    /// What `isEditable` reads outside a structural flight: the note's own
+    /// editability, in a pane that takes edits (`EditorPaneClaims`).
+    var surfaceIsEditable: Bool { noteIsEditable && claims.takesEdits }
 
     private func observeSlots() async {
         do {
@@ -909,7 +913,11 @@ final class EditorViewModel {
             // point at the document's end and reports THAT as the caret's
             // block, so a landing that read the fact afterwards would honor
             // its own fill's side effect and land at the last block's start.
-            let arrivalFact = session.commandRouter.focusedBlock
+            // In a pane that waits the note is not the registered one: its
+            // place is this run's memory of it.
+            let arrivalFact = claims.paneIsLive
+                ? session.commandRouter.focusedBlock
+                : session.commandRouter.placeThisRun(in: postID)
             // VX-303 (R-U1a-1's guard): the fill's END and the focus seeds are
             // the MOUNT placing the caret, not her — bracketed so a note that
             // is not the mounted detail's (a book's inline editor) never takes
@@ -1125,6 +1133,8 @@ final class EditorViewModel {
 
     func shouldChangeText(in range: NSRange, replacement: String?) -> Bool {
         guard !suppressEditProcessing else { return true }
+        // A pane that waits takes no characters by any road.
+        if replacement != nil, !claims.takesEdits { return false }
         if header?.locked == true {
             refuseFeedback(SealedNoteCopy.sentence(act: "edit", words: .mac))
             return false
@@ -2081,7 +2091,7 @@ final class EditorViewModel {
             pendingCaretSeedIsHers = false
             let clamped = min(max(0, seed), max(0, index.documentLength))
             textView.setSelectedRange(NSRange(location: clamped, length: 0))
-            textView.window?.makeFirstResponder(textView)
+            claims.takeKeyboard(textView)
             updateCaretContext()
             // This arm — the Blocks workbench's Open in Write, the Index
             // column's "Jump to block in Write", Read's `onJump`, the canvas
@@ -2177,7 +2187,10 @@ final class EditorViewModel {
             // MODE ROUND TRIP is not an opening (the router ends it at the
             // switch), and neither is a place someone chose since the note
             // arrived — #98(a)'s reveal stands for both.
-            let isOpeningLanding = session.commandRouter
+            //
+            // An arrival in a pane that WAITS is a page put back, never a
+            // landing: no reveal and no flash either.
+            let isOpeningLanding = !claims.paneIsLive || session.commandRouter
                 .openingLanding(postID: postID, fact: arrivalFact) != nil
             if remembered != nil, !isOpeningLanding {
                 revealLanding(landing, textView: textView)
@@ -2203,9 +2216,8 @@ final class EditorViewModel {
             }
             updateCaretContext()
             let claim = { [weak textView, weak self] in
-                guard let textView, let window = textView.window else { return false }
-                window.makeFirstResponder(textView)
-                self?.updateCaretContext()
+                guard let self, let textView, claims.takeKeyboard(textView) else { return false }
+                updateCaretContext()
                 return true
             }
             if !claim() {
@@ -2238,7 +2250,7 @@ final class EditorViewModel {
             textView.setSelectedRange(match)
             performFind(.useSelection)
             performFind(.show)
-            textView.window?.makeFirstResponder(textView)
+            claims.takeKeyboard(textView)
             updateCaretContext()
             // VX-85: the match rests in the COMFORT BAND below the bar this
             // landing just showed — never flush at the clip's top, the strip
@@ -2249,7 +2261,7 @@ final class EditorViewModel {
             board.clearContents()
             board.setString(seed.needle, forType: .string)
             performFind(.show)
-            textView.window?.makeFirstResponder(textView)
+            claims.takeKeyboard(textView)
             // VX-85: no reveal of this arm's own (nothing is selected) — but
             // the caret seed's reveal, parked a step ago, lands the block under
             // the bar this arm shows too; it rests banded, the same rule.
@@ -2471,9 +2483,6 @@ final class EditorViewModel {
 
     // MARK: - The mode switch's viewport carry
 
-    /// The registration behind the probe below; nil for the inline editors.
-    @ObservationIgnored private var placeProbeToken: UUID?
-
     /// **Where the carried block sits on THIS editor's screen** — the CAPTURE
     /// half, asked by `CommandRouter.carryPlaceAcrossModeSwitch` at the moment
     /// a mode switch is made, while this surface is still mounted.
@@ -2485,7 +2494,9 @@ final class EditorViewModel {
     /// because a block may hold internal newlines (I4) and is then several TK2
     /// fragments. Two bounded single-fragment layouts, the `JumpPrimitive`
     /// pattern — never a document-wide `ensureLayout` (P1; TEXTKIT2 §2).
-    private func carriedBlockPlace() -> ViewportCarry.Place? {
+    ///
+    /// Registered while this editor's pane is the live one (`EditorPaneClaims`).
+    func carriedBlockPlace() -> ViewportCarry.Place? {
         guard let textView, let scrollView, let blockID = caretBlockID,
               let i = index.entries.firstIndex(where: { $0.blockID == blockID })
         else { return nil }
@@ -2797,7 +2808,7 @@ final class EditorViewModel {
             location = 0
         }
         textView.setSelectedRange(NSRange(location: location, length: length))
-        textView.window?.makeFirstResponder(textView)
+        claims.takeKeyboard(textView)
         updateCaretContext()
         // The fire-and-DO landing reveals its caret too — a follow-up gesture
         // that runs off-screen is a gesture she cannot see happen.
@@ -2867,7 +2878,7 @@ final class EditorViewModel {
         let end = index.documentLength
         textView.setSelectedRange(NSRange(location: end, length: 0))
         textView.scrollRangeToVisible(NSRange(location: end, length: 0))
-        textView.window?.makeFirstResponder(textView)
+        claims.takeKeyboard(textView)
         updateCaretContext()
         // A DIRECTION: the jump LANDED; this says what typing here will do.
         direct("Caret at the end — typing here starts a new block.")
@@ -3270,6 +3281,7 @@ final class EditorViewModel {
     /// gesture; P stays in its pool). Returns whether the drop was
     /// consumed (a sealed post refuses visibly).
     func poolDrop(blockID: String, atOffset offset: Int, includeFan: Bool) -> Bool {
+        guard claims.paneIsLive else { return false }
         guard header?.locked != true else {
             refuseFeedback(SealedNoteCopy.sentence(act: "add to it", words: .mac))
             return true  // consumed: never fall through to a text insert
@@ -3714,21 +3726,16 @@ final class EditorViewModel {
     /// fence lifts after it with no selection change of its own, so during a
     /// flight the NOTE decides (a seal adopted mid-flight makes the landing
     /// honour nothing; an unsealed note's landing at a rescue point is
-    /// honoured).
+    /// honoured). Nor is a pane that WAITS: her caret is still where she left
+    /// it, and un-honouring its line would re-wrap the page under a change of
+    /// pane.
     private func holdsCaret(_ textView: NSTextView) -> Bool {
-        structuralInFlight ? noteIsEditable : textView.isEditable
+        structuralInFlight || !claims.paneIsLive ? noteIsEditable : textView.isEditable
     }
 
     func updateCaretContext() {
         guard let textView else { return }
-        // THIS is the editor under the caret — the fact the
-        // sidebar's note box builds its bar from (`EditorRouter.editing`,
-        // whose comment has the measured reason it is not `active`).
-        // Assigned only on a change, so a caret walking inside one block
-        // writes nothing and wakes nobody.
-        if session.editorRouter.editing !== self {
-            session.editorRouter.editing = self
-        }
+        claims.sayTheCaretIsHere()
         let previousCaretBlock = caretBlockID
         let selection = textView.selectedRange()
         let caret = selection.location
@@ -3829,7 +3836,10 @@ final class EditorViewModel {
         // VX-303 (R-U1a-1): this editor brackets its mount's own placements
         // (`applyProjection`'s initialRender arm), so a report for a note no
         // detail shows — the book's inline editor — may feed that note's
-        // memory ("edit here" reads it).
+        // memory ("edit here" reads it). A caret in a pane that WAITS moves
+        // only under somebody else's write, and the same note may be live in
+        // the pane she is in: its place is said again when the pane is live.
+        guard claims.paneIsLive else { return }
         session.commandRouter.noteFocusedBlock(
             caretBlockID, variantID: caretVariantID, postID: postID,
             utf16Offset: caretOffsetInBlock, remembersOtherNotes: true)
