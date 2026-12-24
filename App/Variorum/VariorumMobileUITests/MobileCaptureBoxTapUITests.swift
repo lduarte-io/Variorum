@@ -59,9 +59,19 @@ final class MobileCaptureBoxTapUITests: CaptureBoxTapCase {
 
         try legs("first", field: captureBox, taps: 1, restingOn: "Bookcase", leavingTo: "Library")
         try legs("box", field: captureBox, taps: Self.taps, restingOn: "Bookcase", leavingTo: "Library")
-        goTab("Library")
-        try legs("search", field: librarySearch, taps: Self.taps, restingOn: "Library", leavingTo: "Bookcase")
-        goTab("Bookcase")
+        try searchLeg(taps: Self.taps)
+    }
+}
+
+/// The control alone, after the launch's first keyboard: a class of its own, so a
+/// run can take it again without the box's taps.
+@MainActor
+final class MobileLibrarySearchTapUITests: CaptureBoxTapCase {
+    func testWhatATapOnTheSearchSetsOff() throws {
+        continueAfterFailure = false
+        try launchSettled()
+        try legs("search-first", field: captureBox, taps: 1, restingOn: "Bookcase", leavingTo: "Library")
+        try searchLeg(taps: 7)
     }
 }
 
@@ -94,8 +104,20 @@ class CaptureBoxTapCase: XCTestCase {
 
     // MARK: - A leg
 
+    fileprivate func searchLeg(taps: Int) throws {
+        goTab("Library")
+        try legs("search", field: librarySearch, taps: taps, restingOn: "Library", leavingTo: "Bookcase",
+                 returnKeyFirst: true)
+        goTab("Bookcase")
+    }
+
+    /// `returnKeyFirst`: the keyboard put down by the field's own return key before
+    /// the page is left. The Library's search needs it: left by a page change alone
+    /// it stands with the keyboard up again when its page is back. Never for the
+    /// box, whose return key is an Open.
     fileprivate func legs(
-        _ leg: String, field: () -> XCUIElement, taps: Int, restingOn page: String, leavingTo other: String
+        _ leg: String, field: () -> XCUIElement, taps: Int, restingOn page: String, leavingTo other: String,
+        returnKeyFirst: Bool = false
     ) throws {
         var records: [TapRecord] = []
         for number in 1...taps {
@@ -107,6 +129,10 @@ class CaptureBoxTapCase: XCTestCase {
                 print("VM296-TAP|ui|\(leg)|the keyboard|\(keyboard.exists ? "\(keyboard.frame)" : "none")")
             }
             passKeyboardCard()
+            if returnKeyFirst {
+                field().typeText("\n")
+                pause(1)
+            }
             goTab(other)
             goTab(page)
             XCTAssertTrue(app.keyboards.firstMatch.waitForNonExistence(timeout: 4),
