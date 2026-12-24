@@ -51,7 +51,7 @@ A take's text is the stored text, verbatim: the app's Markdown as it is saved, w
 
 **With the "history" tick (on to start):** every take's commits (text, kind, name, when made); archived takes; archived blocks; the earlier blocks a merge or a divide left behind, with their takes, and the lineage links between blocks that are both in the file; the note's saved Versions, each a whole note of the same shape, with the links that tie a Version's blocks to the note's.
 
-**Never:** anything deleted; links to other notes; the book and wing it sits in; stars; AI sharing and Private marks; sync state; which Mac it came from.
+**Never:** anything deleted; links to other notes; the book and wing it sits in; whether the note is archived (it lands in view); stars; AI sharing and Private marks; sync state; which Mac it came from.
 
 **When a tick is off,** the things it covers are simply absent. A Lens pick that names an absent archived take is dropped, which reads the same: such a pick already falls back to the note's own choice.
 
@@ -62,8 +62,9 @@ One operation, one transaction, one structural-undo entry, in the shape `importD
 - The note lands bookless, in the standing wing, like any imported file.
 - Tags adopt or mint by path through the one application road, so a living book that hears a tag picks the note up exactly as it would from a file import today.
 - Order is kept everywhere: blocks, takes within a block, Lenses, comments, commits.
-- Dates that ARE the content are kept: a commit's, a comment's, a Lens's, a saved Version's. The note's own creation stamp is the import's, never forged; an undated, untitled note takes its source's creation day as its date, by the rule the duplicate doors already use (`Domain/DuplicateDay`).
-- A sealed note arrives sealed; a locked take arrives locked. **PROVISIONAL (P-24-1):** the alternative is to land everything open.
+- Dates that ARE the content are kept: a commit's, a comment's, a Lens's, a lineage link's, a saved Version's. The note's own creation stamp is the import's, never forged; an undated, untitled note takes its source's creation day as its date, by the rule the duplicate doors already use (`Domain/DuplicateDay`).
+- A sealed note arrives sealed; a locked take arrives locked. **PROVISIONAL (P-24-1):** the alternative is to land everything open. Words that land sealed or locked with no commit of their own get one quiet savepoint, as any seal or lock gives them.
+- A journal entry's working copy lands with its journal profile and its day, as a duplicate does. **PROVISIONAL (P-24-3):** the alternative is to land it as an ordinary note that keeps its date.
 - The file is checked whole before anything is written: a block with no live take, an id named twice, a pick or a choice that names nothing in the file, an unknown `variorum` number or kind. A refusal names what it found. Nothing is ever half-imported.
 - The source note and the text export are never touched: export writes no row.
 

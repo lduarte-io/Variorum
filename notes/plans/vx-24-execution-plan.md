@@ -309,6 +309,59 @@ One implementer session per batch. One ladder over the run's whole diff.
 
 **For the closeout's canon** (not applied here): one contract line for `importWorkingCopy(_:wingId:)` beside `importDocument` in `notes/OperationContracts.md` and AppSpec §9.
 
+**The orchestrator's check of batch 1a (2026-12-24).** The six commits are on the branch and pushed; the diff adds seven files and edits only this record. The three suites re-run by the orchestrator: "Test run with 39 tests in 3 suites passed after 11.249 seconds." The import operation read line by line against the brief: one write, fresh ids throughout, the lock and the seal through their own bodies, tags last so a living book hears a whole note, one undo entry. The whole-package line above is the implementer's run and is not repeated here. Owed before batch 2: the app targets compiled against this core.
+
+**Rulings on its calls (the architect's).**
+
+- P-24-B1a-1 and P-24-B1a-2 stand as PROVISIONAL until the reader's lead and the independent read have weighed in (the memo's §7).
+- P-24-B1a-3 is accepted: it is AppSpec §9's insurance applied to a landing, no new behavior.
+- A working copy of an archived note lands in view: accepted. The file is for going on working.
+- **P-24-3 (PROVISIONAL, told to her):** a working copy of a journal entry lands with its journal profile and its day, as every copy road inside one library already does. The edge: when the receiving library's Journal has no entry for that day, ⌘J opens the imported note as the day's entry. The alternative is to land it as an ordinary note that keeps its date.
+
+## 6d. Batch 1b — the working copy in core, the rest of history
+
+**Brief (self-contained; a fresh implementer works from this section, §6b, batch 1a's record above, and the files it names).**
+
+**Required reading, in full, before any code:** `CLAUDE.md` and its loaded canon · this plan's §1, §3, §6 (R-24-2 above all), §6b (binding), §6c with batch 1a's whole record (its "What batch 1b needs to know" is your starting list) and this brief · `notes/plans/vx-24/format-memo.md` §1–§5 · `notes/SessionResiliencyProtocol.md` · `notes/OperationContracts.md` · the three source files batch 1a added and their tests · `Sources/VariorumCore/Operations/Operations+NoteVersions.swift` (what a saved Version is and how restore and promote find one) · `Operations+BlockArchive.swift` (an archived block and its Put back) · the merge and divide bodies that release a block to lineage, and `Queries.preservedOriginals`, `Queries.splitDates` and the lineage reads beside them · `Operations+DocumentImport.swift`'s `revertImportedBook` and `reapplyImportedBook` (the undo pair to follow).
+
+**What to build**, all inside the three files batch 1a added (and new files beside them where one grows too long), never in an existing source file:
+
+1. **Archived blocks** (history tick): each with everything a placed block carries, and where it stood, so that Put back returns it to its old place in the imported note as it would in the source.
+2. **The blocks a merge or a divide left behind** (history tick): each with its takes, commits and comments, and the lineage links between two blocks that are both in the file, with each link's origin and its DATE (the "this commit is from before the split" warning compares a commit's date with the link's). A link to a block outside the file does not travel.
+3. **Saved Versions** (history tick): each a whole note of the same shape, with the date it was saved and the links that tie its blocks to the note's. In the receiving library each lands as a saved Version of the imported note: listed under Note ▸ Versions with its saved date, out of the Library and Archived, sealed; Restore and Promote work on it as on any Version.
+4. **Link references** (always): name, address, place in the list. A reference to a file on her Mac is left behind.
+5. **Undo and redo** of an import now reach every row it minted, on one stamp, exact rows both ways.
+6. **The validation** covers every new id and every new pointer; the export numbers file ids as before, after the options are applied.
+7. **The memo** (`notes/plans/vx-24/format-memo.md` §4–§5) is corrected in place wherever what you build differs from it or it was silent, in the same commit as the piece.
+
+**Design forks reserved for the architect:** if Put back's old place, a Version's links or the undo pair cannot be built without editing an existing source file, or a Version cannot be made to land as one without forging a stamp the store reads as something else, STOP, write the trace in your record and return with your proposal before building that half.
+
+**Tests owed** (extending batch 1a's suites and fixture; the poem grows the cases it needs through operations):
+
+- export → import → export gives the SAME BYTES with every new thing in the file, under each of the four choices;
+- the separate, empty library: from the imported rows alone — a left-behind block is reachable from its successor (bring a take back from it through `bringBackFromLineage`), the split warning says what it said in the source for a commit from before a divide and one from after, an archived block is listed archived and Put back returns it to its old place, each Version is listed with its saved date and Restore and Promote each work, references are listed in order;
+- two copies beside their source still share no row and do not move each other, the Versions and left-behind blocks included;
+- history off: none of 1–3 is in the file, references are;
+- undo takes back every row the import minted and redo returns the same rows;
+- nothing deleted is in the file (a deleted block in the note's tray, a deleted Version);
+- the soak covers merges, divides in each form, archived blocks, saved Versions and references, and still ends on the same bytes.
+
+**End state:** as batch 1a's — the whole core package green in the foreground with its result line quoted, the record below current, every PROVISIONAL with its alternative (ids `P-24-B1b-<k>`), and what batch 2 (the doors) needs to know. No `xcodebuild` of any kind runs until the orchestrator says app builds are free; list any compile you wanted as OWED.
+
+### Batch 1b record
+
+**LIVE STATUS** (the implementer writes this at its first commit and flips it with each piece)
+
+| Piece | Status |
+|---|---|
+| archived blocks, with Put back's place | NOT-STARTED |
+| left-behind blocks and lineage links | NOT-STARTED |
+| saved Versions | NOT-STARTED |
+| link references | NOT-STARTED |
+| undo and redo over every minted row | NOT-STARTED |
+| the tests and the soak | NOT-STARTED |
+| the whole core package | NOT-STARTED |
+
 ## 7. Ledger
 
 | # | Item | Owner | Status |
@@ -320,6 +373,9 @@ One implementer session per batch. One ladder over the run's whole diff.
 | 5 | The import's doors: try a working copy, an edition and an unsupported file at each of the four places a drop imports today (the sidebar column, the Snippets listing and its dashed zone, the Bookcase board) — the intended act or a clear refusal, one import, the right destination, undo. The drags run is changing how those drops light and refuse; say when near | the import's batch | open |
 | 6 | Every builder's and reviewer's brief carries: no debugger (lldb among them) and no tool that makes macOS ask for a password or a permission; if such a prompt appears nobody types a password and the stage holder is told at once | orchestrator | standing |
 | 7 | A whole book as a working copy (R-24-3): a second run right behind this one; its ticket is minted when this run's working copy is proven | orchestrator | open |
+| 9 | The app targets compiled against the new core (owed from batch 1a; no app build while the 1.7 release compiles) | orchestrator | open |
+| 10 | The export sheet's history tick says in plain words that history holds earlier wordings, deleted sentences included; and that the receiving library tidies old quiet commits by its own setting | batch 2, her wording | open |
+| 11 | Canon at closeout: one contract line for the working copy's import beside `importDocument` in `notes/OperationContracts.md` and AppSpec §9 | closeout | open |
 | 8 | Queries added by this run go in files of their own (another run is adding reads in `Queries/` at the same time) | the batches | standing |
 
 ## 8. LIVE STATUS
@@ -327,6 +383,7 @@ One implementer session per batch. One ladder over the run's whole diff.
 | When | What |
 |---|---|
 | 2026-12-24 | Batch 1a built and green in core: the model and codec, the export read, the import operation, their suites and soak (§6c's record). The app targets' compile is owed. |
+| 2026-12-24 | Batch 1a DONE and checked by the orchestrator (the working copy of a note in core; its record in §6c); batch 1b briefed (§6d). No app build runs while the 1.7 release compiles. |
 | 2026-12-24 | The provisional format memo written; the units named (§6a), the environment traps (§6b) and batch 1a's brief (§6c) written; the Debug app built for the look. Preflight for batch 1a: `notes/OperationContracts.md` read whole; `notes/QUESTIONS.md` read by search for import, export, the format and Lenses, not whole. |
 | 2026-12-24 | Round 1 answered (R-24-1…3); three calls made for her inside R-24-1 and told to her; round 2 put to her in plain chat and on her questions page. Main at `18ed1f540` merged in. The riders offer put to her. |
 | 2026-12-23 | Round 1 of the opening conversation put to her (three questions, §6); the page committed. |
