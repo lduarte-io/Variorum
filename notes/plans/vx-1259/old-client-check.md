@@ -37,7 +37,7 @@
 | The branch brought level with main | DONE (`a47e6e212`) |
 | The cold review, round 1 | 0 blocker, 5 major, 5 minor, 1 nit; all eleven agreed and fixed (THE LADDER) |
 | The cold review, round 2 | 0 blocker, 2 major, 7 minor, 3 nit; all twelve agreed and fixed (THE LADDER) |
-| The cold review, round 3 | 0 blocker, 1 major, 3 minor, 1 nit; all five agreed. IN PROGRESS: the driver and its pins (1, 3; `181e79983`), what the window waits for (2), the deploy checklist's line (4) and B10 (5) are done. Next: the ladder's table |
+| The cold review, round 3 | 0 blocker, 1 major, 3 minor, 1 nit; all five agreed and fixed (THE LADDER). The major earns a fourth round: a fresh reviewer reads these fixes next |
 | The 1.6 checkout (`1e2e7a2c4`, detached, `~/dev/variorum-vx-1259-old16`) | DONE; clean after the build |
 | The 1.6 Debug build | DONE — "** BUILD SUCCEEDED **"; 1.6 (14057), bundle `io.lduarte.Variorum.debug`, at `~/Library/Developer/Xcode/DerivedData/variorum-16-oldclient/Build/Products/Debug/Variorum.app`. The published 1.6 is build 14054 (`91812f834`); the three commits between it and `1e2e7a2c4` change files under `notes/` only. Signed by the same team as the 1.7 product, so both reach the same keychain items |
 | The 1.7 Debug product | FOUND, not rebuilt — 1.7 (17125), `~/Library/Developer/Xcode/DerivedData/variorum-17-look-vx1259/Build/Products/Debug/Variorum.app`; main's code is identical to its tree outside `notes/` until VX-1405 merges. From then on it is SUPERSEDED (A-1259-3) |
@@ -403,6 +403,20 @@ Each entry is a place where the design needed a decision. The rulings are the or
 | 12 | NIT | VX-1400 was "a ticket" here and missing from the run's record. | Name it. | Named in both places here, and listed in the record. | `189391c66`, `3dbe7dfc9` |
 
 **What only a live run can show.** The pins stand on stand-ins for the screen. Three things about the real app are read here for the first time, all in Window A: that a sheet answers to System Events as `sheet 1` of its window, that a field which hides its text answers "AXSecureTextField" while it holds the keyboard, and that a wheel turn moves the Data Safety pane. If one is not so, the step stops with nothing typed: at A4 for the sign-in, at A6 for the set-up sheet (the join's sheet is the same view), at A8 for the pane.
+
+### Round 3 — Opus, cold, a fresh reviewer, on tip `faf3bf3d2`
+
+0 blocker · 1 major · 3 minor · 1 nit. All five agreed by the orchestrator. The pins, with the stand-ins mended first: "PINS: 15 red" on the edition the review read, "PINS: 0 red" on the one that answers it.
+
+| # | Severity | Finding | Ruling | What changed | Commit |
+|---|---|---|---|---|---|
+| 1 | MAJOR | The sign-in stopped every time, at A4 and B3. A control with no subrole answers `missing value`; as text that is two words and no error, so the reading of the Email field had seven words where six were counted. The pins hid it, because their stand-in answered "none". | Numbers first, then role and subrole, read by position; an honest stand-in; a sweep for the same coercion elsewhere. | `oc_keyboard` puts the four numbers first and turns a missing subrole into "none" by name; `oc_secret` reads by position. The stand-in no longer guesses: AppleScript itself runs the driver's own reading over a record whose subrole is missing. "PIN secret: the sign-in, both fields found: RED (exit 1, …) - STOP (PIN): the keyboard is not in the field clicked for 'email' (it is in: AXTextField missing value 300 240 100 20) - nothing was typed". The sweep: every other AppleScript answer that is counted by words is a position or a size, which a window always has, and a row's texts are matched by their words, not counted. | `181e79983` |
+| 2 | MINOR | The procedure said it could start, and the run's record said it could not. Entry 9 was open in three places and ruled in a fourth. | Name the waits as they stand; the lines the runner changes and how it reads them; entry 9 level. | The reader section, LIVE STATUS and WINDOW A name VX-1405 as the wait and the server's token as no longer one. Entry 9 is ruled in all four places. | `0e1e5b19c` |
+| 3 | MINOR | `oc_whats_new` and `oc_words` ended in `; return 0`, so a press the author guard refused still counted as done and the chain went on. | Fix both; sweep the rest. | Both fixed. The sweep found the same thing wherever Settings is closed before a step: `oc_count`, `oc_export`, `oc_sign_out` and `oc_join` went on after a refused close, and the export ended well after a refused last press. All of them end there now. "PIN guard: What's New is on screen and its press is refused: RED (exit 0, …)"; "PIN guard: the export, closing Settings is refused: RED (exit 0, …) - … G1 written". | `181e79983` |
+| 4 | MINOR | The deploy checklist went from the grant sweep to the publish with no word of the first-run walk or Window B. | One line before the publish in step 4. | Added. | `7035f1943` |
+| 5 | NIT | B10 missed the folder an earlier Window A leaves. | List `Variorum-dev-oldclient-A-*`. | Listed, and A17 names the folder that way. | `0e1e5b19c` |
+
+**Two other stand-ins were too kind, found while mending these.** After "Written:" the app shows "Close", and the pins' screen never did, so the export's swallowed STOP was green in every earlier run. And two pins that say a secret was not typed also passed when nothing had been typed at all; they now ask for the field before it as well.
 
 ## THE DRIVER
 
