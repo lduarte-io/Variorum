@@ -44,15 +44,12 @@ import Testing
 /// - **I5, the colour.** For each path with no delete and no clear, where her
 ///   acts coloured exactly one copy (each path has one fixed token, so every
 ///   colour act at it sets the same value): the live tag wears that token.
-///   Red is her colour lost with the copy the fold retired. A colour act
-///   counts unless it is laid on a row whose upload landed but whose reply
-///   was lost: a half-landed push landed the row, and the colouring device's
-///   own row of it is still at local `sync_version` 0 (no pull and no later
-///   push has given it the server's version yet). Such a change is dropped
-///   by the standing metadata rule when that row next meets the server's,
-///   with no fold in it (VX-1334), so I5 does not ask for it — a path whose
-///   only colour acts are of that kind is a path with no colour act. The
-///   coverage line counts the acts set aside.
+///   Red is her colour lost with the copy the fold retired, or with an
+///   upload whose reply was lost: EVERY colour act counts, the ones laid on a
+///   row a half-landed push landed unheard included. The device knows that
+///   row for its own when it comes back and keeps the colour over it
+///   (`SyncEngine.meetServerRow`); the coverage line counts the colours laid
+///   on such rows and the own uploads known, so a green I5 says it was asked.
 /// - **I6, a retired copy reads as its survivor.** For each path her acts
 ///   never deleted a tag of: every tag id her acts minted there resolves
 ///   (`Queries.resolveTag`), on every device, to the one live tag of the
@@ -61,6 +58,10 @@ import Testing
 /// - **I7, nothing filed under a dead tag.** No live application on any
 ///   device is filed under a dead tag. Red is a wearing that reads as worn
 ///   nowhere though no one removed it.
+/// - **I8, what was sent is remembered no longer than it is in doubt.** After
+///   every sync step on every device, each entry of `sync_sent` names a row
+///   still in that device's outbox; at quiescence the table is empty. Red is
+///   an entry no road will clear, which a later row could match.
 ///
 /// NO RED IS HELD: a red on any invariant and any seed fails.
 ///
@@ -95,8 +96,10 @@ struct TagPathFoldSoakTests {
             #expect(coverage.remints > 0, "no delete-then-remint ran")
             #expect(coverage.rejects > 0, "no push met a reject")
             #expect(coverage.assertedI3 > 0 && coverage.assertedI4 > 0 && coverage.assertedI5 > 0
-                        && coverage.assertedI6 > 0 && coverage.assertedI7 > 0,
+                        && coverage.assertedI6 > 0 && coverage.assertedI7 > 0 && coverage.assertedI8 > 0,
                     "an invariant was never asked: \(coverage.summary)")
+            #expect(coverage.coloursOnUnheardRows > 0, "no colour was laid on a row that landed unheard")
+            #expect(coverage.ownUploadsKept > 0, "no device met its own upload with a change to keep")
         }
     }
 }
@@ -145,6 +148,7 @@ enum TagFoldInvariant: String, CaseIterable, Hashable, Sendable {
     case i5 = "I5 the colour"
     case i6 = "I6 a retired copy reads as its survivor"
     case i7 = "I7 nothing filed under a dead tag"
+    case i8 = "I8 nothing remembered past its upload"
 }
 
 /// One seed's verdict, its script and what it reached.
@@ -199,7 +203,9 @@ struct TagFoldSoakCoverage: Sendable {
     var assertedI5 = 0
     var assertedI6 = 0
     var assertedI7 = 0
-    var colourActsSetAside = 0
+    var assertedI8 = 0
+    var coloursOnUnheardRows = 0
+    var ownUploadsKept = 0
 
     mutating func add(_ other: TagFoldSoakCoverage) {
         folds += other.folds
@@ -211,13 +217,16 @@ struct TagFoldSoakCoverage: Sendable {
         assertedI5 += other.assertedI5
         assertedI6 += other.assertedI6
         assertedI7 += other.assertedI7
-        colourActsSetAside += other.colourActsSetAside
+        assertedI8 += other.assertedI8
+        coloursOnUnheardRows += other.coloursOnUnheardRows
+        ownUploadsKept += other.ownUploadsKept
     }
 
     var summary: String {
         "coverage: folds \(folds) · stranding splits \(strandingSplits) · delete-then-remints \(remints)"
             + " · rejects \(rejects) · asked I3 \(assertedI3) · I4 \(assertedI4) · I5 \(assertedI5)"
-            + " · I6 \(assertedI6) · I7 \(assertedI7) · colour acts set aside \(colourActsSetAside)"
+            + " · I6 \(assertedI6) · I7 \(assertedI7) · I8 \(assertedI8)"
+            + " · colours on unheard rows \(coloursOnUnheardRows) · own uploads kept \(ownUploadsKept)"
     }
 }
 
@@ -260,11 +269,9 @@ final class TagFoldSoak {
     private var cleared: Set<String> = []
     private var knows: [Set<Int>] = []
     private var serverKnows: Set<Int> = []
-    /// Per device, the tags whose row a half-landed push landed without its
-    /// reply (I5's exclusion). A mark clears the moment that device's own row
-    /// of the tag leaves local `sync_version` 0 (`replyStillLost`), and at its
-    /// next pull that reaches the head.
-    private var unacknowledged: [Set<String>] = []
+    /// I8's first red, per sync step: what a device still remembered sending
+    /// for a row that had left its outbox.
+    private var strayed: String?
 
     /// `TAG_FOLD_SOAK_TRACE=2`: every device's live tags and wearings after
     /// each step, for reading one seed's weave.
@@ -299,7 +306,6 @@ final class TagFoldSoak {
             clients.append(client)
             transports.append(transport)
             knows.append([])
-            unacknowledged.append([])
             script.append("\(client.name): clock +\(Int(offset))s")
         }
         notes = try clients[0].with { ops, _ in
@@ -382,15 +388,12 @@ final class TagFoldSoak {
                 try wear(device, path, live, note)
             case 36..<56:
                 guard let token = Self.token[path] else { return }
-                let replyLost = try replyStillLost(device, live)
+                let unheard = try client.sentRows().contains { $0[0] == "tag" && $0[1] == live }
                 try client.with { ops, _ in try ops.setTagColor(live, .token(token)) }
-                if replyLost {
-                    coverage.colourActsSetAside += 1
-                    say(device, "colour \(path) (\(short(live))) \(token.rawValue) — set aside: its upload's reply was lost")
-                } else {
-                    coloured[path, default: []].insert(live)
-                    say(device, "colour \(path) (\(short(live))) \(token.rawValue)")
-                }
+                coloured[path, default: []].insert(live)
+                if unheard { coverage.coloursOnUnheardRows += 1 }
+                say(device, "colour \(path) (\(short(live))) \(token.rawValue)"
+                    + (unheard ? " — its last upload went unanswered" : ""))
             case 56..<62:
                 try delete(device, path, live)
             case 62..<74:
@@ -414,21 +417,6 @@ final class TagFoldSoak {
         } catch is OperationError {
             // A typed refusal is a guard working; the ledger recorded nothing.
         }
-    }
-
-    /// I5's exclusion at a colour act: the tag is marked (a half-landed push
-    /// landed its row without the reply) AND this device's own row of it is
-    /// still at local `sync_version` 0. A marked row that has left 0 — a pull
-    /// or a later push's reject merge gave it the server's version — is no
-    /// longer the VX-1334 shape, so its mark clears here.
-    private func replyStillLost(_ device: Int, _ tag: String) throws -> Bool {
-        guard unacknowledged[device].contains(tag) else { return false }
-        let version = try clients[device].db.fetchInt("SELECT sync_version FROM tag WHERE id = ?", [tag]) ?? 0
-        guard version == 0 else {
-            unacknowledged[device].remove(tag)
-            return false
-        }
-        return true
     }
 
     private func mint(_ device: Int, _ path: String, thenWear note: String?) throws {
@@ -473,10 +461,9 @@ final class TagFoldSoak {
 
     private func pull(_ device: Int) async throws {
         let report = try await clients[device].pull()
-        if !report.stalled {
-            knows[device].formUnion(serverKnows)
-            unacknowledged[device] = []
-        }
+        if !report.stalled { knows[device].formUnion(serverKnows) }
+        coverage.ownUploadsKept += report.ownUploadsKept
+        try noteWhatStrayed(device, after: "pull")
         say(device, "pull (\(report.applied) applied · \(report.merged) merged · \(report.repairs) repairs"
             + (report.stalled ? " · STALLED" : "") + ")")
     }
@@ -484,6 +471,8 @@ final class TagFoldSoak {
     private func push(_ device: Int) async throws {
         let report = try await clients[device].push()
         coverage.rejects += report.rejected
+        coverage.ownUploadsKept += report.ownUploadsKept
+        try noteWhatStrayed(device, after: "push")
         if try clients[device].outboxCount() == 0 { serverKnows.formUnion(knows[device]) }
         say(device, "push (\(report.accepted) accepted · \(report.rejected) rejected · \(report.deferred) deferred)")
     }
@@ -497,11 +486,6 @@ final class TagFoldSoak {
         let stranding = try client.db.fetchInt(
             "SELECT COUNT(*) FROM sync_outbox WHERE table_name = 'post_tag'") ?? 0
         if ahead > 0, stranding > 0 { coverage.strandingSplits += 1 }
-        let queuedTags = try await client.db.read { db in
-            try String.fetchAll(db, sql: "SELECT row_id FROM sync_outbox WHERE table_name = 'tag'")
-        }
-        var seqBefore: [String: Int64] = [:]
-        for tag in queuedTags { seqBefore[tag] = await server.currentSeq(table: "tag", rowID: tag) }
         await transports[device].armFailNextPush(afterRows: ahead)
         do {
             _ = try await client.push()
@@ -509,11 +493,14 @@ final class TagFoldSoak {
         } catch is InjectedNetworkFault {
             say(device, "push dies at post_tag (\(ahead) rows landed, \(stranding) applications stranded)")
         }
-        // A tag row this push landed is one whose server seq moved: its reply
-        // never came.
-        for tag in queuedTags {
-            let seqAfter = await server.currentSeq(table: "tag", rowID: tag)
-            if seqAfter != seqBefore[tag] { unacknowledged[device].insert(tag) }
+        try noteWhatStrayed(device, after: "push dying at post_tag")
+    }
+
+    /// I8 at one sync step.
+    private func noteWhatStrayed(_ device: Int, after step: String) throws {
+        let strays = try clients[device].sendsNoLongerQueued()
+        if strayed == nil, !strays.isEmpty {
+            strayed = "\(clients[device].name), after its \(step): \(strays.joined(separator: ", "))"
         }
     }
 
@@ -549,6 +536,7 @@ final class TagFoldSoak {
         var i5: [String] = []
         var i6: [String] = []
         var i7: [String] = []
+        var i8: [String] = strayed.map { [$0] } ?? []
         for (index, client) in clients.enumerated() {
             let twins = try client.db.fetchInt(
                 """
@@ -566,6 +554,10 @@ final class TagFoldSoak {
                         WHERE a.deleted_at IS NULL AND t.deleted_at IS NOT NULL)
                 """) ?? 0
             if underDead > 0 { i7.append("\(client.name): \(underDead) live application(s) under a dead tag") }
+
+            if index == 0 { coverage.assertedI8 += 1 }
+            let remembered = try client.sentRows().count
+            if remembered > 0 { i8.append("\(client.name): \(remembered) sending(s) remembered at rest") }
 
             for path in Self.paths {
                 let live = try liveTag(index, path)
@@ -608,6 +600,7 @@ final class TagFoldSoak {
         if !i5.isEmpty { red[.i5] = i5.joined(separator: "; ") }
         if !i6.isEmpty { red[.i6] = i6.joined(separator: "; ") }
         if !i7.isEmpty { red[.i7] = i7.joined(separator: "; ") }
+        if !i8.isEmpty { red[.i8] = i8.joined(separator: "; ") }
         if !red.isEmpty { script.append(try finalState()) }
         return red
     }
