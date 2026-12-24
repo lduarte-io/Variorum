@@ -37,7 +37,8 @@
 | The branch brought level with main | DONE (`a47e6e212`) |
 | The cold review, round 1 | 0 blocker, 5 major, 5 minor, 1 nit; all eleven agreed and fixed (THE LADDER) |
 | The cold review, round 2 | 0 blocker, 2 major, 7 minor, 3 nit; all twelve agreed and fixed (THE LADDER) |
-| The cold review, round 3 | 0 blocker, 1 major, 3 minor, 1 nit; all five agreed and fixed (THE LADDER). The major earns a fourth round: a fresh reviewer reads these fixes next |
+| The cold review, round 3 | 0 blocker, 1 major, 3 minor, 1 nit; all five agreed and fixed (THE LADDER). The major earned a fourth round |
+| The cold review, round 4 | 0 blocker, 0 major, 6 minor, 3 nit; all nine agreed. IN PROGRESS: the driver, its pins and the words that go with them (1, 2, 3, 4, 5, 8) are done. Next: trace 5's line (7), the run's record (6), the checklist (9), the ladder's table |
 | The 1.6 checkout (`1e2e7a2c4`, detached, `~/dev/variorum-vx-1259-old16`) | DONE; clean after the build |
 | The 1.6 Debug build | DONE — "** BUILD SUCCEEDED **"; 1.6 (14057), bundle `io.lduarte.Variorum.debug`, at `~/Library/Developer/Xcode/DerivedData/variorum-16-oldclient/Build/Products/Debug/Variorum.app`. The published 1.6 is build 14054 (`91812f834`); the three commits between it and `1e2e7a2c4` change files under `notes/` only. Signed by the same team as the 1.7 product, so both reach the same keychain items |
 | The 1.7 Debug product | FOUND, not rebuilt — 1.7 (17125), `~/Library/Developer/Xcode/DerivedData/variorum-17-look-vx1259/Build/Products/Debug/Variorum.app`; main's code is identical to its tree outside `notes/` until VX-1405 merges. From then on it is SUPERSEDED (A-1259-3) |
@@ -47,7 +48,7 @@
 | Trace 3, the pause; trace 4, the migrations | TRACED, and their core tests run here: "✔ Test run with 16 tests in 3 suites passed after 0.127 seconds." |
 | Trace 5, the first round | TRACED; no test in the repo covers the whole road. The reviewer's scratch test does, "✔ Test run with 17 tests in 4 suites passed after 0.196 seconds."; kept as text under `probes/`, not landed. The orchestrator's own run of it: PENDING |
 | Trace 7, which account | TRACED from the records; the accounts' state today is not, production being out of this batch's reach |
-| The procedure, Window A and Window B | WRITTEN — what can be tried without the screen is pinned: "PINS: 0 red" on this edition, "PINS: 15 red" on `faf3bf3d2`, the edition the third review read. Its on-screen parts PENDING their first live use |
+| The procedure, Window A and Window B | WRITTEN — what can be tried without the screen is pinned: "PINS: 0 red" on this edition, "PINS: 21 red" on `6609459de`, the edition the fourth review read. Its on-screen parts PENDING their first live use |
 | The author's decisions (FOR THE ORCHESTRATOR, 1 and 2) | BOTH ANSWERED on 2026-12-24, in the run's record: the check may reset its test account (R-1259-10); it goes as designed, and if Window B fails the publish waits until the cause is understood (R-1259-11). It runs on test builds only (R-1259-9) |
 | Window A | NOT RUN. It waits for VX-1405's merge and for the Debug build of main's tip after it; nothing of the author's is waited for — a runner session, under a stage claim. Its run folder: ‹written here when it opens› |
 | Window B | NOT RUN — inside the release window |
@@ -89,7 +90,7 @@ So "launch without the switch" is a sound way to make edits that stay unsent. It
 | The server ahead of the app (1.6 after the deploy) | "Sync paused — Variorum needs an update", then "Your account syncs in a newer format than this version reads. Nothing is lost while sync is paused." | none in a Debug build |
 | The keys missing | "Sync locked — this Mac hasn't unlocked your account's sync keys" | "Protection…" |
 
-The engine's sentence, the same at both commits (`SyncSchema.swift:644`; 1.6 `:762`), with 1.7's numbers: "Sync paused: the app and the server are on different schema versions (app 16, server 15). Finish the schema update on the lagging side; nothing is lost while paused (SyncSpec §12)."
+The engine's sentence, the same at both commits (`Sources/VariorumCore/Sync/SyncSchema.swift:644-647` at main `18ed1f540`; 1.6 `:762`), with 1.7's numbers. A14 reads its first sentence word for word, both numbers included, from the row itself (`OC_PAUSED`): "Sync paused: the app and the server are on different schema versions (app 16, server 15). Finish the schema update on the lagging side; nothing is lost while paused (SyncSpec §12)."
 
 The "Sync error" face shows no count, so the row alone cannot prove the outbox is intact.
 
@@ -161,7 +162,7 @@ So both legs are done by hand with the walk kit's own functions. The driver belo
 - `castle` is the other standing lifecycle account (R-510-23). It was last recorded holding a Castle vault and notes from earlier walks, which a reset would erase.
 - `del` is "the fresh-account / deletion vehicle, re-minted per drill" (R-510-23). Its last recorded state is "`del` = standard rev 1 (fresh, synced once)" (`vx-510-first-run-sync.md:3136`, 2026-10-24), so it existed then with a Standard vault. Nothing standing is lost by resetting it. A0 reads what it is today.
 
-**The check uses `del`.** `castle` is the stand-in if `del` turns out not to exist; the driver takes it as `OC_ACCOUNT=castle`. The allowlist file exists, mode 600; its values were not read.
+**The check uses `del`.** `castle` is the stand-in if `del` turns out not to exist; the run folder's `products.env` holds the account (`OC_ACCOUNT`), and `castle` is written there before any window opens, never in a shell. The allowlist file exists, mode 600; its values were not read.
 
 **No collision with step 0.** The walk's session is one keychain item, so the two may not run at once, but one after the other is safe: its set-up and join acts file the keys of the account they name and forget no other account's (`AccountActs.swift`; the steps that forget run only when a library leaves or moves account, or when a crashed act is finished). What WOULD take the check's sync keys away between the windows is a dev library entering Castle (`CommonSteps.swift:232`), or any act that leaves, moves or deletes the check's account.
 
@@ -184,7 +185,7 @@ Two windows, one run folder, one runner. Every command runs from a terminal on t
 
 ### Rules for both windows
 
-- **The words look.** Between "Record your twelve words…" and "I've written them down" take no capture and read no text from the screen.
+- **The words look.** Between "Record your twelve words…" and "I've written them down" take no capture and read no text from the screen. (The picture a stop begins with is withheld there by the words guard.)
 - **Secrets** are typed by `oc_into` only, never printed, never typed any other way. It scrolls the field into its window, clicks it, and then reads what holds the keyboard. Unless that is the very field it clicked, and a field that hides what is typed (for the address, a text field), it stops, and nothing has been typed.
 - **Every launch** goes through `oc_launch_road`, `oc_launch_held` or `oc_launch_notice`. Each takes the main window's saved frame out of the preferences first and checks after that the window lies whole on a display, because the driver clicks by coordinates. The dev store's own frame comes back with `oc_prefs_back`.
 - **The unencrypted copies** hold only this check's test sentences. They stay in the run folder, which git ignores, and are deleted at the end.
@@ -195,11 +196,11 @@ Two windows, one run folder, one runner. Every command runs from a terminal on t
 
 ### When a step stops
 
-**Two words, two meanings.** A line beginning **STOP** is the instrument's: the driver could not press, type or read, or a guard held it back. It says nothing about 1.7. A line beginning **FAIL** is about what is being tested: the app, the library, the copies or the server are not as the step requires. A lobby, a failure face, or a "Sync error", "Sync paused", "Sync locked" or "Sync incomplete" row where the table expects another is also a FAIL, whoever notices it. So is the app's own error on screen, which the driver prints with its line: an export that fails ("StorePlaintextExport …", "SQLite error …"), a sheet that says "Sync hasn't run yet: …" or "Variorum couldn't …". The app's answer that a typed secret does not open the library is a STOP that quotes it, because a dropped key looks the same; the same answer after a clean second try is a FAIL. **Neither word is ever read as a pass**, and a step that was not reached is reported as "not shown". False stops happen: the 1.6 release's own walk stopped at its join step because one key or trackpad event reached the Pro two seconds before a check, and it passed on the next run (`notes/plans/vx-1110/step0-walk.md`).
+**Two words, two meanings.** A line beginning **STOP** is the instrument's: the driver could not press, type or read, or a guard held it back. It says nothing about 1.7. A line beginning **FAIL** is about what is being tested: the app, the library, the copies or the server are not as the step requires. A lobby, a failure face, or a "Sync error", "Sync paused", "Sync locked" or "Sync incomplete" row where the table expects another is also a FAIL, whoever notices it. At A14 and at B3 so is a row that reads "Signed out" or "Sync isn't on for this library yet": 1.7 lost the session, or the library no longer names its account. At A4 the same row is a STOP, because a mistyped password looks the same. So is the app's own error on screen, which the driver prints with its line: an export that fails ("StorePlaintextExport …", "SQLite error …"), a sheet that says "Sync hasn't run yet: …" or "Variorum couldn't …". The app's answer that a typed secret does not open the library is a STOP that quotes it, because a dropped key looks the same; the same answer after a clean second try is a FAIL. **Neither word is ever read as a pass**, and a step that was not reached is reported as "not shown". False stops happen: the 1.6 release's own walk stopped at its join step because one key or trackpad event reached the Pro two seconds before a check, and it passed on the next run (`notes/plans/vx-1110/step0-walk.md`).
 
 **After either, in this order:**
 
-1. Press nothing and close nothing. Run `oc_where`, which only reads, and keep the driver's line.
+1. Press nothing and close nothing. Run `oc_where`, and keep the driver's line. Its first act is `wk_capture stop`, a picture of the app's own windows into the run folder: a lobby or a failure face is a FAIL, and the close-down removes it. It posts nothing. The words guard withholds it when it must, and always while the Bookcase's quick entry is on screen (VX-1333); then the log says WITHHELD, the report says so too, and the rest of `oc_where` runs all the same.
 2. Tell the orchestrator both, and wait for its word. The runner never decides alone to go on. After "the author check failed" this matters most: someone may be at the Pro.
 3. **On a STOP, and the orchestrator's word to go on:** `oc_stage` with the step's minutes, then the last column of the table, which says for that step whether it is run again as it stands or where to come back in. A sheet or a pane left open is closed by its own "Cancel" or "Close" first. An export whose "‹name› written" line stands above the STOP did take its copy: go on from the command after it.
 4. **On a FAIL, or when the word is to end the window:** close down, in this order. The open sheet's "Cancel". `oc_sign_out`. `wk_quit`. `oc_aside stop-‹step›`, unless the slot is already empty (the driver puts the time after that name, so a second stop at one step has a folder of its own). `oc_return cmpA` in Window A, `oc_return cmpB` in Window B. `oc_prefs_back` for that window. Then the report, with the walk log's last lines. If the app cannot be signed out, quit it all the same and say so, because the next session's sign-in face will differ.
@@ -227,15 +228,15 @@ for f in oc-driver.zsh oc-compare.py ax-read.swift products.env; do
 done
 ```
 
-**Which two apps.** `products.env` names them, the version and build number each must carry, and the commit the new one was built from. Its three NEW lines (`OC_NEW`, `OC_NEW_IS`, `OC_TREE`) name the build her look ran on, which VX-1405 supersedes: change them here, before any window opens, as WINDOW A says. Every later shell reads it, so a value set in a shell changes nothing, and `oc_use` stops when an app carries another number.
+**Which two apps.** `products.env` names them, the version and build number each must carry, and the commit the new one was built from. It also holds the commit the release is built from (`OC_RELEASE`, the orchestrator's line) and the test account (`OC_ACCOUNT`). Its three NEW lines (`OC_NEW`, `OC_NEW_IS`, `OC_TREE`) name the build her look ran on, which VX-1405 supersedes: change them here, before any window opens, as WINDOW A says. Every later shell reads it, so a value set in a shell changes nothing; a shell that names another account is stopped, and `oc_use` stops when an app carries another number.
 
-**Whether main is still that app's code.** A0 and B0 compare main's checkout with `OC_TREE`, leaving out `notes/` and `.claude/`. Every path that differs is printed, and the step stops, unless each one is a line of `tree-allow.txt` in the run folder. Only the orchestrator writes that file, for a difference that changes nothing this check exercises, such as the release notes' Markdown file. Any other difference is A-1259-3's case: a new build, and Window A again.
+**Whether main, and the release, are still that app's code.** A0 and B0 compare `OC_TREE` with two commits, leaving out `notes/` and `.claude/`: the one the release is built from (`OC_RELEASE`, what its own checkout `~/dev/variorum-release-17` stands at) and main's HEAD. If those two are not the same code themselves, the step stops and says so, and no allowance covers that. Every path that differs is printed, and the step stops, unless each one is a line of `tree-allow.txt` in the run folder. Only the orchestrator writes that file, for a difference that changes nothing this check exercises, such as the release notes' Markdown file. Any other difference is A-1259-3's case: a new build, and Window A again.
 
 Every later shell begins with `export OC_RUN=‹that path› OC_CLAIM=‹the claim's name›; source $OC_RUN/oc-driver.zsh`. The claim's name has no default: it is the one in the claim line the stage holder gives at its GO. The same run folder serves both windows; write its path in this file's LIVE STATUS when Window A opens.
 
 ### WINDOW A — before the server moves
 
-**What this window waits for: VX-1405, and a new Debug build.** Main's code does not compile in the Release configuration, so what ships is main's tip after that fix (branch `vx-1405-release-build-compiles`, record `notes/plans/fixes/vx-1405-release-build-compiles.md`). It is app code, so A-1259-3 applies: a Debug build of that same tip, and both windows on it. The runner starts when the orchestrator says that VX-1405 has merged and names two things: the product, and the checkout it was built from. The tree check cannot say "too early": until the merge, main still equals the old build's tree and it passes. After the merge it stops a run whose three lines were left alone, naming `BookPanelView.swift`.
+**What this window waits for: VX-1405, and a new Debug build.** Main's code does not compile in the Release configuration, so what ships is main's tip after that fix (branch `vx-1405-release-build-compiles`, record `notes/plans/fixes/vx-1405-release-build-compiles.md`). It is app code, so A-1259-3 applies: a Debug build of that same tip, and both windows on it. The runner starts when the orchestrator says that VX-1405 has merged and names two things: the product, and the checkout it was built from. It also sets `OC_RELEASE`, and until it has, A0 stops. After the merge the tree check stops a run whose three lines were left alone, naming `BookPanelView.swift`.
 
 1. Read the tree in the checkout the product was built from. The first command prints nothing, the second prints the tree, the third the build number the product must carry.
    ```sh
@@ -254,7 +255,8 @@ Every later shell begins with `export OC_RUN=‹that path› OC_CLAIM=‹the cla
    OC_NEW_IS='1.7 (‹the build number›)'
    OC_TREE=‹the tree›
    ```
-5. A0 then checks all of it: the bundle and both numbers (`oc_setup`), and the main checkout against the tree (`oc_tree`), so `~/dev/variorum` has to stand at the merge or later.
+   `OC_RELEASE` is the orchestrator's: the commit `release.sh` builds, read by `git -C ~/dev/variorum-release-17 rev-parse --short=9 HEAD`.
+5. A0 then checks all of it: the bundle and both numbers (`oc_setup`), and the release's commit and the main checkout against the tree (`oc_tree`), so `~/dev/variorum` has to stand at the merge or later.
 
 **What it no longer waits for: the server's access token.** Every server read and both resets use it, and it was dead at 01:15 on 2026-12-24. The author replaced it at 01:33, and the read-only marker probe answers `[{"marker":15}]` again.
 
@@ -264,7 +266,7 @@ Every later shell begins with `export OC_RUN=‹that path› OC_CLAIM=‹the cla
 
 | # | Do | Read | PASS | If the driver stops here |
 |---|---|---|---|---|
-| A0 | `wk_leg A0 && oc_stage && oc_setup && oc_tree && wk_zero && oc_marker 15 && oc_uid && oc_prefs_keep A` · `$OC_REPO/Tools/prod-reset-test-account.sh $OC_ACCOUNT --dry-run` | the setup line; main against the product; zero instances; the marker; the helper's BEFORE line | "setup ok"; "main's code is the product's (‹`OC_TREE`›)"; `[{"marker":15}]`; "the preferences kept"; BEFORE shows `auth user 1` and `entitlement 1` | Again as it is. The tree check's paths wait for the orchestrator |
+| A0 | `wk_leg A0 && oc_stage && oc_setup && oc_tree && wk_zero && oc_marker 15 && oc_uid && oc_prefs_keep A` · `$OC_REPO/Tools/prod-reset-test-account.sh $OC_ACCOUNT --dry-run` | the setup line; main and the release against the product; zero instances; the marker; the helper's BEFORE line | "setup ok"; "main's code is the product's (‹`OC_TREE`›), and so is the release's (‹`OC_RELEASE`›)"; `[{"marker":15}]`; "the preferences kept"; BEFORE shows `auth user 1` and `entitlement 1` | Again as it is. The tree check's paths wait for the orchestrator |
 | A1 | The reset, allowed by R-1259-10. `$OC_REPO/Tools/prod-reset-test-account.sh $OC_ACCOUNT --log $OC_RUN/reset-before.log` | its last line | "AT REST" | Again as it is: at rest already, it writes nothing |
 | A2 | `oc_aside cmpA` | the log line | "set aside whole", the number of files, the inode | Again as it is while the slot still holds the dev store. After a line that says the rename failed or did not prove out, nothing moves until the orchestrator has looked |
 | A3 | `wk_leg A3 && oc_use old && oc_launch_road && oc_whats_new && oc_row_is "Signed out"` | the driver's lines; `grep 'road: created' $WK_APPLOG` | "the next launch opens 1.6 (14057)"; "PROD TEST ROAD ARMED"; "the main window (…) lies whole inside a display's visible frame"; "road: created — library ‹id›"; the row "Signed out" | `wk_quit`, then again. The library is made by then, so the log says "road: opened" |
@@ -278,7 +280,7 @@ Every later shell begins with `export OC_RUN=‹that path› OC_CLAIM=‹the cla
 | A11 | `oc_edit_change` — edit 2: ⌘K, "OC one", ⏎; the end of the note; the sentence pasted; ⌘S | nothing here | A13 decides | As A10, with `tryA11` |
 | A12 | `oc_edit_tag` — edit 3: ⌘K, "OC two", ⏎; ⌘⇧I (Tag Note); "ocheld"; ⏎; ⎋ · then `oc_close_note` twice · `wk_quit` | the driver's line | "zero instances"; A13 decides the edit | As A10, with `tryA12` |
 | A13 | A second held launch, which edits nothing: `wk_leg A13 && oc_launch_held && oc_count && oc_export X1 && oc_server A13 && oc_compare pending X0 X1 && oc_compare edits X1 && oc_same A8 A13 && wk_quit` | the count, N; the two verdicts; the server | "‹N› changes would go up when it does." Write N down; PASS pending; PASS edits, which is what says that A10 to A12 landed; "the server is as it was at A8" | `wk_quit`, then again; if X1 was written, from `oc_server` on. A FAIL of `edits` here is the driver's typing, not 1.7: mend the edit in a held launch and take the copy again as `X1b`, which then stands for X1 below |
-| A14 | THE UPGRADE: `wk_leg A14 && oc_stage 25 && oc_use new && oc_launch_road && oc_whats_new && oc_row_is "Sync error" && oc_says 'schema versions' && oc_count` · then `wk_press Retry AXButton && sleep 5 && oc_count` | the row; the sentence; Data Safety, twice | "the next launch opens 1.7 (‹n›)", with the build number `products.env` names; the library opens with no lobby and no notice; "Sync error"; the sentence with "(app 16, server 15)"; "N changes are still waiting to go up." with A13's N; the same N and the same "through change #" after "Retry" | `wk_quit`, then again. The upgrade itself ran at the first opening, so write down what THAT opening showed: a lobby or a failure face then is a FAIL even if the second is clean |
+| A14 | THE UPGRADE: `wk_leg A14 && oc_stage 25 && oc_use new && oc_launch_road && oc_whats_new && oc_row_is "Sync error" 30 "$OC_LOST" && oc_row_is "$OC_PAUSED" && oc_count` · then `wk_press Retry AXButton && sleep 5 && oc_count` | the row; the sentence; Data Safety, twice | "the next launch opens 1.7 (‹n›)", with the build number `products.env` names; the library opens with no lobby and no notice; "Sync error"; the sentence with "(app 16, server 15)"; "N changes are still waiting to go up." with A13's N; the same N and the same "through change #" after "Retry" | `wk_quit`, then again. The upgrade itself ran at the first opening, so write down what THAT opening showed: a lobby or a failure face then is a FAIL even if the second is clean |
 | A15 | `oc_export X2 && oc_compare upgrade X1 X2 && oc_compare edits X2 && oc_server A15 && oc_same A13 A15` | the verdicts; the server | PASS upgrade; PASS edits; "the server is as it was at A13" | Again from the part that stopped |
 | A16 | `oc_sign_out && wk_quit` (Settings ▸ Protection ▸ "Sign out…" ▸ "Sign Out") | the row | "Signed out"; "zero instances" | Again as it is; if the row already says "Signed out", only `wk_quit` |
 | A17 | `oc_aside A && oc_return cmpA && oc_prefs_back A` · release the claim, telling the stage holder: "the next launch of the dev store shows 'This is a different library than the one this Mac last had open' once; press OK" | the md5 comparison; the preferences | "returned whole … every md5 the same"; "the Open list holds ‹n› note(s), as before"; "the main window frame is as before". Of the other keys that differ, `appearanceChoice` may not be one; the Settings window's frame, the backup log, the idle mark and `variorum.calmAsks.*` for the new library may | From the part that stopped. If the name A is taken by an earlier run of this window, `mv -n` that folder to `Variorum-dev-oldclient-A-‹the day›` first. A FAIL of the md5 comparison: launch nothing, and ask |
@@ -293,10 +295,10 @@ Every later shell begins with `export OC_RUN=‹that path› OC_CLAIM=‹the cla
 
 | # | Do | Read | PASS | If the driver stops here |
 |---|---|---|---|---|
-| B0 | `wk_leg B0 && oc_stage && oc_setup && oc_tree && wk_zero && oc_marker 16 && oc_server B0 && oc_same A15 B0 && oc_prefs_keep B` | main against the product; the marker; the server | "main's code is the product's (…)", or "… only where it is allowed to"; `[{"marker":16}]`; "the server is as it was at A15"; "the preferences kept" | Again as it is. The tree check's paths wait for the orchestrator |
+| B0 | `wk_leg B0 && oc_stage && oc_setup && oc_tree && wk_zero && oc_marker 16 && oc_server B0 && oc_same A15 B0 && oc_prefs_keep B` | main and the release against the product; the marker; the server | "main's code is the product's (…), and so is the release's (…)", or "… only where it is allowed"; `[{"marker":16}]`; "the server is as it was at A15"; "the preferences kept" | Again as it is. The tree check's paths wait for the orchestrator |
 | B1 | `oc_aside cmpB && oc_return A` | both lines | library A "returned whole … every md5 the same": nobody touched it | If the dev store is aside already, only `oc_return A`. Otherwise as A2 |
 | B2 | `wk_leg B2 && oc_use new && oc_launch_notice && oc_whats_new && oc_row_is "Signed out" && oc_count` | the driver's line; the row; Data Safety | "the next launch opens 1.7 (‹n›)", the number A14 read; "PROD TEST ROAD ARMED". If another library was opened since A14, "This is a different library than the one this Mac last had open" showed once and was answered with "OK"; if none was, it did not show. Both are right, and the driver says which. "Signed out"; "‹N› changes would go up when it does." with A14's N. One or two more is the quiet savepoint of trace 4, and B4's tool says exactly which rows | `wk_quit`, then again; the notice will not show a second time |
-| B3 | `oc_sign_in && oc_row_is Synced 120 && oc_count` — no passphrase is asked, and the round starts by itself | the row; Data Safety | "Synced ‹time›" with no "pending"; "Everything written on this Mac has reached your account." | "Close" on the sheet. If the row still says "Signed out", again as it is; if not, only the reading |
+| B3 | `oc_sign_in && oc_row_is Synced 120 "$OC_LOST" && oc_count` — no passphrase is asked, and the round starts by itself | the row; Data Safety | "Synced ‹time›" with no "pending"; "Everything written on this Mac has reached your account." | "Close" on the sheet. If the row still says "Signed out", again as it is; if not, only the reading |
 | B4 | `wk_leg B4 && oc_stage 30 && oc_export X3 && oc_compare sent X0 X2 X3 && oc_compare edits X3 && oc_server B4 && wk_quit` | the verdicts; the server | PASS sent; PASS edits; `n_container` 3, `n_tag` 1, `n_post_tag` 1, `labelled_takes` 0, `deleted_notes` 0; `n_device_cursor` 1 if B2's notice did not show, 2 if it did (trace 8: A came back under a new device id) | Again from the part that stopped |
 | B5 | `oc_aside A2 && wk_leg B5 && oc_launch_road && oc_whats_new && oc_row_is "Sync isn't on for this library yet"` — the sign-in outlives the library | `grep 'road: created' $WK_APPLOG`; the row | "road: created — library ‹another id›"; that row | If A is aside already: `wk_quit` if the app runs, then from `wk_leg B5` |
 | B6 | `oc_join && oc_row_is Synced && oc_count` ("Sync this library…", "Your account's passphrase", "Sync this library", the notice's "OK", "Done") | the sheet; the row; Data Safety | "Synced. Your account's writing is in this library now."; "Synced ‹time›"; "Everything written on this Mac has reached your account." | Before the "Sync this library" button is pressed: "Cancel", then again as it is. After it: read the sheet, press "OK" or "Done", then only the reading. If neither is clear, `wk_quit`, `oc_aside stop-B6`, and B5 from `wk_leg B5`: a third library joins as well as a second |
@@ -355,7 +357,7 @@ Each entry is a place where the design needed a decision. The rulings are the or
 2. **The reset of the test account.** The check resets `del` before it starts and after its verdict. Her standing ruling names the first-run walk; this is another walk on the same accounts. **Ruled A-1259-6: asked of her first. Answered: yes, R-1259-10**, 2026-12-24, for every reset the check may need: one before, one after, and one more each time Window A is started again.
 3. **How sync is held off.** (a) A launch without the switch; (b) the switch with a list that names nobody; (c) signing out on the road. (a) is sound but shows no count and allows no unencrypted copy. (c) shows both, but the rows would be made with no owner and stamped later, which is less like a real 1.6. **Ruled A-1259-1: (b).** It can only ever admit nobody, it is the app's own pinned refusal, and it shows the count of what waits.
 4. **Which account.** `del`, with `castle` as the stand-in. **Ruled A-1259-2: `del`.** If A0 finds no such account, it has to be signed up in the app and confirmed with `Tools/prod-confirm-test-user.sh`, or `castle` used and its standing Castle vault lost: a question for the orchestrator then.
-5. **Which 1.7 opens the library in Window B.** The product on disk is 1.7 (17125), from `4906e40d7`. **Ruled A-1259-3: the product on disk, while main's code is identical to its tree.** Any app code that lands before the release means a Debug build of the release commit (the three NEW lines of `products.env`) and Window A again on it. **VX-1405 is that case:** both windows run on the Debug build of main's tip after its merge (WINDOW A). A0 and B0 check it ("Whether main is still that app's code").
+5. **Which 1.7 opens the library in Window B.** The product on disk is 1.7 (17125), from `4906e40d7`. **Ruled A-1259-3: the product on disk, while main's code is identical to its tree.** Any app code that lands before the release means a Debug build of the release commit (the three NEW lines of `products.env`) and Window A again on it. **VX-1405 is that case:** both windows run on the Debug build of main's tip after its merge (WINDOW A). A0 and B0 check it ("Whether main, and the release, are still that app's code").
 6. **Giving the dev store back.** (a) Files compared, no launch; (b) one launch to see the other effort's notes and press "OK" on the notice. (b) changes the store's sidecar files and spends the notice. **Ruled A-1259-4: (a)**, with the notice told to the stage holder at each window's release.
 7. **The two launches of 1.6 with sync held** (A9 and A13). The second only settles the savepoints written on leaving a note, so that N is the same number before and after the upgrade. **Ruled A-1259-5: both stay.**
 8. **What these batches noticed beside their own work.** (i) The deploy checklist said the prod test road "refuses too until the window". The road arms; the round refuses, and with 1.7 before the deploy the walk script would write the account's vault before it stopped. Corrected in the checklist on this branch, after the second review. (ii) `castle-walk-lib.zsh` builds its own older words guard when none is in its folder, and that one does not fail closed. The driver puts the current one there first. (iii) `vx-510-first-run-sync.md` and `vx-623-walk-self-reset.md` have no FOR A LATER READER section, though records are pointed at by that name.
@@ -430,6 +432,10 @@ OC_OLD_IS='1.6 (14057)'
 OC_NEW=$HOME/Library/Developer/Xcode/DerivedData/variorum-17-look-vx1259/Build/Products/Debug/Variorum.app
 OC_NEW_IS='1.7 (17125)'
 OC_TREE=4906e40d7
+# The commit the release is built from. Only the orchestrator sets it; while it is empty, A0 stops.
+OC_RELEASE=
+# The test account, the same in every shell of the run: del, or castle as its stand-in.
+OC_ACCOUNT=del
 ```
 
 ```zsh oc-driver.zsh
@@ -441,9 +447,11 @@ OC_TREE=4906e40d7
 export OC_RUN=${OC_RUN:?set OC_RUN to the run folder first}
 export OC_CLAIM=${OC_CLAIM:?set OC_CLAIM to the name in the claim line the stage holder gave}
 OC_REPO=${OC_REPO:-$HOME/dev/variorum}
-OC_ACCOUNT=${OC_ACCOUNT:-del}                      # std belongs to the release's own first-run walk - never used here
-# Which two apps, their numbers and the product's tree: the run folder's file, never this shell's own values. app.env says which is next.
+# Which two apps, their numbers, the product's tree, the release's commit and the account: the run folder's file, never this shell's own
+# values. A shell that names another account is stopped. app.env says which app is next.
+OC_OWN=${OC_ACCOUNT:-}; unset OC_ACCOUNT           # std belongs to the release's own first-run walk - never used here (oc_setup)
 [[ -s $OC_RUN/products.env ]] && source $OC_RUN/products.env || { print -u2 "STOP: no products.env in the run folder (see Setting up the run folder)"; return 1 }
+[[ -n $OC_ACCOUNT && ${OC_OWN:-$OC_ACCOUNT} == $OC_ACCOUNT ]] || { print -u2 "STOP: this shell's account is '$OC_OWN' and the run folder's is '$OC_ACCOUNT' (products.env)"; return 1 }
 OC_USE=old; [[ -f $OC_RUN/app.env ]] && source $OC_RUN/app.env
 [[ $OC_USE == new ]] && OC_APP=$OC_NEW || OC_APP=$OC_OLD
 WK_REPO=$OC_REPO WK_EV=$OC_RUN WK_APP=$OC_APP
@@ -464,17 +472,23 @@ oc_use() {  # old | new - which app the next launch opens
   oc_number $OC_APP "$is" || return 1
   OC_USE=$1 WK_APP=$OC_APP; print -r -- "OC_USE=$1" > $OC_RUN/app.env; wk_log "the next launch opens $is"
 }
-oc_tree() {  # main's code is the product's, outside notes/ and .claude/ - or every path that differs is one the orchestrator wrote into tree-allow.txt
-  local p all; local -a bad
-  all=$(git -C $OC_REPO -c core.quotepath=off diff --no-renames --name-only $OC_TREE HEAD -- . ':(exclude)notes' ':(exclude).claude') \
-    || { wk_stop "$OC_REPO's HEAD could not be compared with the product's tree '$OC_TREE'"; return 1 }
-  [[ -n $all ]] || { wk_log "main's code is the product's ($OC_TREE)"; return 0 }
-  for p in ${(f)all}; do
-    if [[ -f $OC_RUN/tree-allow.txt ]] && grep -qxF -- "$p" $OC_RUN/tree-allow.txt; then wk_log "differs from the product, allowed: $p"
-    else wk_log "differs from the product: $p"; bad+=("$p"); fi
+oc_code() { git -C $OC_REPO -c core.quotepath=off diff --no-renames --name-only $1 $2 -- . ':(exclude)notes' ':(exclude).claude' }   # <commit> <commit> - the code paths that differ
+oc_tree() {  # outside notes/ and .claude/: the release's commit is main's code, and the product is the code of both - or every path that
+  # differs from the product is one the orchestrator wrote into tree-allow.txt
+  local at p all; local -a bad
+  [[ -n $OC_RELEASE ]] || { wk_stop "products.env names no release commit (OC_RELEASE, the orchestrator's line)"; return 1 }
+  all=$(oc_code $OC_RELEASE HEAD) || { wk_stop "$OC_REPO's HEAD could not be compared with the release's commit '$OC_RELEASE'"; return 1 }
+  [[ -z $all ]] || { wk_stop "the release's commit ($OC_RELEASE) is not main's code: ${(j:, :)${(f)all}} differ"; return 1 }
+  for at in $OC_RELEASE HEAD; do
+    all=$(oc_code $OC_TREE $at) || { wk_stop "$OC_REPO's $at could not be compared with the product's tree '$OC_TREE'"; return 1 }
+    for p in ${(f)all}; do
+      if [[ -f $OC_RUN/tree-allow.txt ]] && grep -qxF -- "$p" $OC_RUN/tree-allow.txt; then wk_log "$at differs from the product, allowed: $p"
+      else wk_log "$at differs from the product: $p"; bad+=("$p"); fi
+    done
   done
-  (( ${#bad} == 0 )) || { wk_stop "${#bad} path(s) of main differ from the product and are not in tree-allow.txt: ${(j:, :)bad}"; return 1 }
-  wk_log "main's code differs from the product ($OC_TREE) only where it is allowed to"
+  (( ${#bad} == 0 )) || { wk_stop "${#${(u)bad}} path(s) of the release and of main differ from the product and are not in tree-allow.txt: ${(j:, :)${(u)bad}}"; return 1 }
+  [[ -z $all ]] && wk_log "main's code is the product's ($OC_TREE), and so is the release's ($OC_RELEASE)" \
+    || wk_log "main's code and the release's ($OC_RELEASE) differ from the product ($OC_TREE) only where it is allowed"
 }
 oc_setup() {  # the fail-closed words guard first (the library keeps a guard already built), then its own setup, then the text reader
   [[ $OC_ACCOUNT == (castle|del) ]] || { wk_stop "the account is castle or del, never std"; return 1 }
@@ -495,7 +509,9 @@ oc_stage() {  # [<minutes>] - the claim is OC_CLAIM's and has at least that many
   (( left >= ${1:-1} )) || { wk_stop "the claim has $left minutes left and this step needs $1 - ask the stage holder for more"; return 1 }
   wk_log "$s"
 }
-oc_where() {  # where the run stands - reads only, presses nothing: the first thing after any stop
+oc_where() {  # where the run stands - presses nothing: the first thing after any stop, and its own first act is a picture of the app's
+  # windows, which the words guard may withhold; the rest is told either way
+  wk_capture stop
   wk_log "where: leg $WK_LEG; the app ${OC_APP:h:h:h:h:t}; instances: $(wk_instances | awk '{print $1}' | tr '\n' ' ')"
   wk_log "where: the slot holds $( [[ -d $OC_SLOT ]] && wk_keyfile_id $OC_SLOT/variorum-library-keys.json || print -r -- nothing ); set aside: $(print -rl -- $OC_SUPPORT/Variorum-dev-oldclient-*(N:t) | tr '\n' ' ')"
   [[ -n $WK_PID ]] && kill -0 $WK_PID 2>/dev/null && wk_log "where: the row reads: $(oc_row | tr '\n' '|')"
@@ -703,9 +719,13 @@ oc_row() {  # the sync row's own texts, from the main window's sidebar (System E
     -e "tell application \"System Events\" to tell (first application process whose unix id is $WK_PID) to set v to value of every static text of group 1 of window \"Variorum Dev\"" \
     -e 'v as text' 2>/dev/null | grep -iE '^(sync|signed|waiting to sync|another change|not synced|· )' | tee -a $WK_EV/rows.log
 }
-oc_row_is() {  # <the row's first words> <seconds> - an error face where another was due is a FAIL; a row not read is a STOP
+# At A14 and B3 these two rows are the app's doing: 1.7 lost the session, or the library no longer names its account.
+OC_LOST='Signed out|Sync isn.t on for this library yet'
+# The refusal's own sentence, word for word SyncSchema.swift:644-647, with 1.7's marker and the server's before the deploy.
+OC_PAUSED="Sync paused: the app and the server are on different schema versions (app 16, server 15)."
+oc_row_is() {  # <the row's first words> <seconds> [<rows that are a FAIL at this step>] - an error face where another was due is a FAIL; a row not read is a STOP
   local i row; for i in $(seq 1 ${2:-30}); do row=$(oc_row); print -r -- "$row" | grep -qF -- "$1" && { wk_log "the row reads '$1…'"; return 0 }; sleep 1; done
-  if print -r -- "$row" | grep -qE '^(Sync error|Sync paused|Sync locked|Sync incomplete)'; then oc_fail "the row reads '$(print -r -- "$row" | tr '\n' '|')' where '$1' was due"; return 1; fi
+  if print -r -- "$row" | grep -qE "^(Sync error|Sync paused|Sync locked|Sync incomplete${3:+|$3})"; then oc_fail "the row reads '$(print -r -- "$row" | tr '\n' '|')' where '$1' was due"; return 1; fi
   wk_stop "the row was not read as '$1' (it reads: '$(print -r -- "$row" | tr '\n' '|')')"
 }
 oc_says() { $WK_BIN/ax-read $WK_PID texts "$1" | tee -a $WK_EV/walk.log | grep . || { wk_stop "no text on screen matches '$1'"; return 1 } }
@@ -731,11 +751,13 @@ oc_settings() {  # <pane> - Settings through the app menu, then the pane by name
   osascript -e "tell application \"System Events\" to tell (first application process whose unix id is $WK_PID) to click menu item \"Settings…\" of menu 1 of menu bar item 2 of menu bar 1" >/dev/null || { wk_stop "Settings did not open"; return 1 }
   sleep $WK_GAP; wk_press "$1" AXButton
 }
-oc_close_settings() {
-  wk_author || return 1
+oc_close_settings() {  # proved by the window being gone: a pane that stayed open would show its old numbers
+  local still; wk_author || return 1
   osascript -e 'tell application "System Events"' -e "tell (first application process whose unix id is $WK_PID)" \
     -e 'if exists window "Variorum Dev Settings" then click (first button whose subrole is "AXCloseButton") of window "Variorum Dev Settings"' \
     -e 'end tell' -e 'end tell' >/dev/null 2>&1; sleep $WK_GAP
+  still=$(osascript -e "tell application \"System Events\" to tell (first application process whose unix id is $WK_PID) to exists window \"$OC_SETTINGS\"" 2>/dev/null)
+  [[ $still == false ]] || { wk_stop "Settings did not close (is its window still there? ${still:-no answer})"; return 1 }
 }
 oc_scroll() {  # <lines, positive is down> - over the Settings window
   local b; b=($(osascript -e "tell application \"System Events\" to tell (first application process whose unix id is $WK_PID) to tell window \"Variorum Dev Settings\" to get (item 1 of (get position) as text) & \" \" & (item 2 of (get position) as text) & \" \" & (item 1 of (get size) as text) & \" \" & (item 2 of (get size) as text)" 2>/dev/null))

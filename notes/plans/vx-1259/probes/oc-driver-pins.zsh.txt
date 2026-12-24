@@ -23,7 +23,7 @@ bundle() {  # <folder> <version> <build> - a stand-in app: its Info.plist and no
     "<key>CFBundleShortVersionString</key><string>$2</string><key>CFBundleVersion</key><string>$3</string></dict></plist>" > $1/Contents/Info.plist
 }
 OLDAPP=$T/apps/old/Debug/Variorum.app NEWAPP=$T/apps/new/Debug/Variorum.app; bundle $OLDAPP 1.6 14057; bundle $NEWAPP 1.7 17125
-print -r -- "OC_OLD=$OLDAPP OC_OLD_IS='1.6 (14057)' OC_NEW=$NEWAPP OC_NEW_IS='1.7 (17125)' OC_TREE=product" > $OC_RUN/products.env
+print -r -- "OC_OLD=$OLDAPP OC_OLD_IS='1.6 (14057)' OC_NEW=$NEWAPP OC_NEW_IS='1.7 (17125)' OC_TREE=product OC_RELEASE=HEAD OC_ACCOUNT=del" > $OC_RUN/products.env
 cp $REPO/Tools/WalkKit/castle-walk-lib.zsh $OC_REPO/Tools/WalkKit/
 # The author guard's stand-in passes, unless `refuse-on` holds a number: then that one call is refused, as when a hand touches the Mac once.
 stub $OC_REPO/Tools/WalkKit/guard.sh 'print x >> $STUB/guarded; [[ -s $STUB/refuse-on && $(wc -l < $STUB/guarded) -eq $(<$STUB/refuse-on) ]] && exit 4; exit 0'
@@ -41,6 +41,8 @@ case $2 in OK) print "PROD TEST ROAD (VX-510): ARMED for this launch" >> $(<$STU
   "Choose Where…") print "Enter your passphrase." >> $STUB/shown; print Passphrase >> $STUB/shown ;; esac; exit 0'
 stub $OC_RUN/bin/ax-read '[[ $2 == texts ]] && grep -iE -- "$3" $STUB/texts 2>/dev/null'
 stub $OC_RUN/bin/vis-foreign 'exit 0'
+stub $OC_RUN/bin/words-guard '[[ -e $STUB/withhold ]] && { print "withheld (a stand-in)"; exit 1 }; print "ok (1 elements read)"'
+stub $OC_RUN/bin/walk-cap 'print -r -- $1 > $STUB/captured; print "captured 1"'
 stub $OC_RUN/bin/vis-win '[[ -s $STUB/win ]] && print "7 $(<$STUB/win)" || print "7 244 155 1240 840"'
 # A wheel turn moves what `place` names, a hundred points a line, unless the pane is `stuck`.
 stub $OC_RUN/bin/walk-scroll 'print -r -- "$3" >> $STUB/scrolled; [[ -e $STUB/stuck || ! -s $STUB/place ]] && exit 0
@@ -63,6 +65,9 @@ keyboard() {  # the driver's own AppleScript over a record for the element that 
 }
 osascript() { case "$*" in   # the Settings window stands at 200,120 and is 720 by 552
   *NSScreen*) print "0 33 1728 1084" ;;
+  *AXCloseButton*) [[ -e $STUB/wontclose ]] && return 1; rm -f $STUB/settings ;;
+  *"Settings…"*) : > $STUB/settings ;;
+  *"exists window"*) [[ -e $STUB/settings ]] && print true || print false ;;
   *AXFocusedUIElement*) keyboard "$@" ;;
   *"sheet 1 of window"*) [[ -s $STUB/box ]] && cat $STUB/box || print "window 200 120 720 552" ;;
   *"(get position)"*) print "200 120 720 552" ;; esac; return 0 }
@@ -81,7 +86,7 @@ open() { print -r -- $WK_APPLOG > $STUB/log; : > $WK_APPLOG; defaults export $D 
   [[ -e $STUB/held ]] && print "PROD TEST ROAD (VX-510): the signed-in account is not a listed test account - no sync chain composed" >> $WK_APPLOG; return 0 }
 WK_ALLOW=$STUB/allow WK_PRODHELP=$STUB/type WK_LEG=PIN WK_PID=$$ OC_DOMAIN=$D
 MAINFRAME="NSWindow Frame variorum-main-AppWindow-1"
-fails=0; fresh() { rm -f $STUB/{shown,pressed,keys,texts,armed,held,refuse,export,log,place,box,win,stuck,scrolled,dead,plain,typed,guarded,refuse-on,frames-at-open}; print "AXTextArea|missing value|260|700|900|60" > $STUB/focus; : > $STUB/shown }
+fails=0; fresh() { rm -f $STUB/{shown,pressed,keys,texts,armed,held,refuse,export,log,place,box,win,stuck,scrolled,dead,plain,typed,guarded,refuse-on,settings,wontclose,withhold,captured,frames-at-open}; print "AXTextArea|missing value|260|700|900|60" > $STUB/focus; : > $STUB/shown }
 pin() {  # <name> <expected rc> <text the output must carry, or -> <command...>
   local name=$1 want=$2 text=$3 out rc; shift 3; "$@" > $T/out 2>&1; rc=$?; out=$(<$T/out); LAST=$out
   if [[ $rc == $want && ( $text == - || $out == *"$text"* ) ]]; then print -r -- "PIN $name: ok"
@@ -211,6 +216,33 @@ ROW="Synced 1:02 AM"; pin "row: the row that was due" 0 "the row reads" oc_row_i
 ROW="Sync error"; pin "row: an error face where Synced was due" 1 "FAIL" oc_row_is Synced 2
 ROW="Sync error"; pin "row: the error face A14 waits for" 0 "the row reads" oc_row_is "Sync error" 2
 ROW=""; pin "row: a row that cannot be read" 1 "STOP" oc_row_is Synced 2
+# round 4, 1 - a row that says 1.7 lost the session or the account is a FAIL where 1.7 is on trial, and nowhere else
+ROW="Signed out"; pin "lost: A14, 1.7 comes up signed out" 1 "FAIL (PIN)" oc_row_is "Sync error" 2 "$OC_LOST"
+ROW="Sync isn't on for this library yet"; pin "lost: A14, the library names no account" 1 "FAIL (PIN)" oc_row_is "Sync error" 2 "$OC_LOST"
+ROW="Signed out"; pin "lost: B3, still signed out" 1 "FAIL (PIN)" oc_row_is Synced 2 "$OC_LOST"
+ROW="Sync isn't on for this library yet"; pin "lost: B3, the library names no account" 1 "FAIL (PIN)" oc_row_is Synced 2 "$OC_LOST"
+ROW="Signed out"; pin "lost: A4, the same row is a STOP" 1 "STOP (PIN)" oc_row_is "Sync isn't on for this library yet" 2
+step() { grep "^| $1 |" $DOC }
+is "lost: the document's A14 and B3 pass the two rows, and A4 does not" '[[ $(step A14) == *"\$OC_LOST"* && $(step B3) == *"\$OC_LOST"* && $(step A4) != *"\$OC_LOST"* ]]'
+# round 4, 2 - Settings that would not close
+fresh; : > $STUB/settings; : > $STUB/wontclose; pin "settings: the window would not close" 1 "STOP (PIN)" oc_close_settings
+fresh; : > $STUB/settings; pin "settings: the window closed" 0 - oc_close_settings
+fresh; : > $STUB/settings; : > $STUB/wontclose; print "Data Safety" > $STUB/shown; print "9 changes are still waiting to go up." > $STUB/texts
+pin "settings: the count, over a pane that would not close" 1 "STOP (PIN)" oc_count
+is "settings: that count, and the old number was not told" '[[ $LAST != *"9 changes"* ]]'
+# round 4, 3 - A14's own command for the refusal's sentence, taken out of the document
+sentence=$(step A14 | sed -E 's/.*oc_row_is "Sync error"[^&]*&& (.*) && oc_count` · then .*/\1/'); code=$REPO/Sources/VariorumCore/Sync/SyncSchema.swift
+paused() { print -r -- $'Sync error\nSync paused: the app and the server are on different schema versions (app '$1', server '$2'). Finish the schema update on the lagging side; nothing is lost while paused (SyncSpec §12).' }
+fresh; ROW=$(paused 16 15); pin "sentence: it stands in the row, and the accessibility walk does not reach it" 0 "app 16, server 15" eval "$sentence"
+fresh; ROW=$(paused 17 15); print -r -- "$ROW" > $STUB/texts; pin "sentence: another app number" 1 "FAIL (PIN)" eval "$sentence"
+fresh; ROW=$(paused 16 14); print -r -- "$ROW" > $STUB/texts; pin "sentence: another server number" 1 "FAIL (PIN)" eval "$sentence"
+is "sentence: word for word the code's" '[[ -n $OC_PAUSED && $(grep -A3 "case .schemaLockstepMismatch(let client, let server):" $code | grep -oE "\"[^\"]*\"" | tr -d "\"\n" | sed -e "s/.(client)/16/" -e "s/.(server)/15/") == "$OC_PAUSED"* ]]'
+# round 4, 4 - what was on the window when a step stopped
+fresh; ROW="Sync error"; pin "picture: the stop's first act takes one" 0 "captured 'stop'" oc_where
+is "picture: of the app's own windows, and before anything is told" '[[ $(cat $STUB/captured 2>/dev/null) == $WK_PID && ${${(f)LAST}[1]} == *captured* ]]'
+fresh; : > $STUB/withhold; pin "picture: withheld by the words guard" 0 "WITHHELD" oc_where
+is "picture: withheld, and the rest is told all the same" '[[ $LAST == *"the slot holds"* && $LAST == *"the row reads: Sync error"* ]]'
+
 print '[{"n":1}]' > $OC_RUN/server-a.json; print '[{"n":1}]' > $OC_RUN/server-b.json; print '[{"n":2}]' > $OC_RUN/server-c.json
 pin "server: two readings the same" 0 "as it was" oc_same a b
 pin "server: two readings that differ" 1 "FAIL" oc_same a c
@@ -227,20 +259,34 @@ print "STAGE FREE" > $STUB/stage; pin "claim: none" 1 "STOP" oc_stage 1
 # round 2, 5 - which two apps, and whether main is still the product's code
 is "product: the document's own file names two apps, their numbers and a tree" \
   '( source $T/products-of-the-document.env; [[ $OC_OLD == */Debug/Variorum.app && $OC_NEW == */Debug/Variorum.app && $OC_OLD != $OC_NEW && $OC_OLD_IS == "1.6 (14057)" && $OC_NEW_IS == "1.7 (17125)" && $OC_TREE == 4906e40d7 ]] )'
+is "product: the document's own file names the account, and leaves the release's commit to the orchestrator" \
+  '( unset OC_ACCOUNT OC_RELEASE; source $T/products-of-the-document.env; [[ $OC_ACCOUNT == del && -v OC_RELEASE && -z $OC_RELEASE ]] )'
 OC_NEW=$NEWAPP; pin "product: 1.7 with its own number" 0 "the next launch opens 1.7 (17125)" oc_use new
 pin "product: a later shell opens the run folder's 1.7, whatever its own OC_NEW says" 0 "opens $NEWAPP and $NEWAPP" \
   env OC_NEW=/another/Variorum.app zsh -f -c 'source $OC_RUN/oc-driver.zsh && print -r -- "opens $WK_APP and $OC_NEW"'
+# round 4, 8 - the account is the run folder's
+sed -i '' 's/OC_ACCOUNT=del/OC_ACCOUNT=castle/' $OC_RUN/products.env
+pin "account: a later shell takes the run folder's" 0 "acts on castle" env -u OC_ACCOUNT zsh -f -c 'source $OC_RUN/oc-driver.zsh && print -r -- "acts on $OC_ACCOUNT"'
+pin "account: a shell that names another one" 1 "STOP" env OC_ACCOUNT=del zsh -f -c 'source $OC_RUN/oc-driver.zsh'
+sed -i '' 's/OC_ACCOUNT=castle/OC_ACCOUNT=del/' $OC_RUN/products.env
 bundle $NEWAPP 1.7 17126; pin "product: a 1.7 with another build number" 1 "STOP" oc_use new; bundle $NEWAPP 1.7 17125
 G=(git -C $OC_REPO -c user.name=pins -c user.email=pins@example.invalid -c commit.gpgsign=false)
 { git init -q $OC_REPO; print a > $OC_REPO/App.swift; print n > $OC_REPO/b.txt; $G add App.swift b.txt; $G commit -qm product; $G tag product } >/dev/null 2>&1
 OC_TREE=product; pin "tree: main is the product's code" 0 "main's code is the product's" oc_tree
 mkdir -p $OC_REPO/notes $OC_REPO/.claude; print x > $OC_REPO/notes/x.md; print y > $OC_REPO/.claude/y.md; { $G add notes .claude; $G commit -qm notes } >/dev/null 2>&1
 pin "tree: only notes/ and .claude/ moved" 0 "main's code is the product's" oc_tree
+# round 4, 5 - the release's own commit
+OC_RELEASE=product; pin "release: main moved on in notes/ and .claude/ only" 0 "main's code is the product's" oc_tree
+OC_RELEASE=; pin "release: no commit is named" 1 "names no release commit" oc_tree
+OC_RELEASE=nowhere; pin "release: a commit that cannot be read" 1 "STOP (PIN)" oc_tree; OC_RELEASE=HEAD
 print b > $OC_REPO/App.swift; print m > $OC_REPO/b.txt; { $G add App.swift b.txt; $G commit -qm code } >/dev/null 2>&1
 pin "tree: two paths differ and none is allowed" 1 "STOP" oc_tree
 is "tree: those two, and both are named" '[[ $LAST == *App.swift* && $LAST == *b.txt* ]]'
 print b.txt > $OC_RUN/tree-allow.txt; pin "tree: one of the two is allowed" 1 "STOP" oc_tree
 print App.swift >> $OC_RUN/tree-allow.txt; pin "tree: both are allowed" 0 "allowed" oc_tree
+OC_TREE=HEAD OC_RELEASE=product; pin "release: main's code moved on after the release's commit" 1 "the release's commit" oc_tree
+is "release: that STOP names what moved" '[[ $LAST == *STOP*App.swift*b.txt* ]]'
+rm $OC_RUN/tree-allow.txt; OC_TREE=product OC_RELEASE=HEAD; pin "release: the product is older than the release's commit" 1 "STOP (PIN)" oc_tree
 OC_TREE=nowhere; pin "tree: a tree that cannot be read" 1 "STOP" oc_tree
 
 # the folder and the preferences
