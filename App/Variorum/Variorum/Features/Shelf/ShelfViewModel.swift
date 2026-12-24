@@ -686,6 +686,16 @@ final class ShelfViewModel {
         return nil
     }
 
+    /// **What a book's row does with the notes dropped on it**: each joins the
+    /// book through the one add road below. Answers whether the drop carried a
+    /// note at all; the add's own outcome is spoken, never returned.
+    func acceptNotes(_ tokens: [NoteDragToken], onto readingID: String) -> Bool {
+        for token in tokens {
+            Task { await addPost(token.noteID, to: readingID) }
+        }
+        return !tokens.isEmpty
+    }
+
     /// Drag a NOTE onto a book row (sitting 1). Tolerant of the already-in
     /// case — a drop is a gesture, not a form. R98: a GATHERING accepts the
     /// drop BY TAGGING (apply-and-report).
