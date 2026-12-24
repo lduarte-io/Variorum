@@ -139,7 +139,7 @@ struct MobileCaptureBoxTapTests {
                     these counts too
                     """)
                 var short: [String] = []
-                func series(_ name: String, _ samples: [Double]) {
+                @MainActor func series(_ name: String, _ samples: [Double]) {
                     TapLines.series("hosted", rise.rawValue, name, samples)
                     if samples.count < Self.runs { short.append("\(name): \(samples.count) of \(Self.runs)") }
                 }

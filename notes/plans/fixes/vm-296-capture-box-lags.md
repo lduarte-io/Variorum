@@ -995,18 +995,18 @@ later session: the mark reads right and the keyboard goes away as built (checks 
 
 #### LIVE STATUS (part four, implementer; opened 2026-12-24)
 
-**Not done yet:** nothing of this part is compiled and nothing has run. Builds are paused on this machine; a row that says
-WRITTEN has not been through the compiler.
+**Not done yet:** nothing of this part has run. That the new class reads what it is meant to read is PENDING the third turn, and so is every
+claim here about how a launch behaves. The phone app was not compiled in Release again: its own code has not moved (row P).
 
 | Piece | State |
 |---|---|
-| L · The proposal for the launch's first keyboard | WRITTEN and committed before the piece was built ("Part four: the launch's first keyboard, proposed", below); PROVISIONAL |
-| M · The launch's first keyboard, for the box and for the Library's search (a UI test class of its own) | WRITTEN as proposed, not compiled: `MobileLaunchFirstKeyboardUITests`, in a file of its own beside the other two. The shared case gained the doors a launch presses, the record read just before a tap, and the holds between two moments, which the Open's test had for itself. No line in the app |
+| L · The proposal for the launch's first keyboard | WRITTEN and committed before the piece was built ("Part four: the launch's first keyboard, proposed", below); ACCEPTED with both launches beside the six (§10.8's rulings), PROVISIONAL until the third turn |
+| M · The launch's first keyboard, for the box and for the Library's search (a UI test class of its own) | BUILT as proposed (`9cd3f471a`; compiled in Q): `MobileLaunchFirstKeyboardUITests`, in a file of its own beside the other two. The shared case gained the doors a launch presses, the record read just before a tap, and the holds between two moments, which the Open's test had for itself. No line in the app. Never run |
 | N · The hosted test's comments, true to what the run showed | DONE, comments only: the header says first that a real keyboard rises beside the stand-in in every tap, that the test fails itself on it each time it is run and that its counts are not to be used; `attachTheHardwareKeyboard()` says it does not keep that keyboard down. Its mend stays with ledger row 11 |
-| O · The three "gathered its runs" checks | WRITTEN, not compiled. Each compared a loop's count with itself. Now `line(…, of:)` (the UI tests) and `series` (the hosted test) hold each printed series against the taps or Opens it stands for, and the run fails at its end on the short ones, by name, when every line is out. Two more could have hidden behind the old check: a record without a counted site read as 0, and the app's own span for the box, whose line was dropped when no tap had one. By the lines on file, one series of the first turn would have failed its run (the app's own span for the box, 6 of 7) and none of the second turn's would |
+| O · The three "gathered its runs" checks | BUILT (`67dbd4fd6`, and one word in this row's commit: the hosted test's helper needed its actor named; compiled in Q). Each compared a loop's count with itself. Now `line(…, of:)` (the UI tests) and `series` (the hosted test) hold each printed series against the taps or Opens it stands for, and the run fails at its end on the short ones, by name, when every line is out. Two more could have hidden behind the old check: a record without a counted site read as 0, and the app's own span for the box, whose line was dropped when no tap had one. By the lines on file, one series of the first turn would have failed its run (the app's own span for the box, 6 of 7) and none of the second turn's would |
 | P · The probe's header | DONE (`349563b8e`), a comment and nothing else: it says that a Release build compiles the sites' names and an empty `ran`, that a counted site is one empty call there and that coverage counters still count it; the list of readers is gone. `Tools/comment-only --base 804a3673c -- App/Variorum/VariorumMobile` answers `comment-only: YES — 1 changed Swift file(s), each identical with comments stripped`, so the Release compile made from `804a3673c` still stands for the app's code |
-| Q · `build-for-testing`, the UI scheme and then the hosted one, Debug | HELD: waits for "builds free" |
-| R · The third turn's commands | WRITTEN below, "The third turn, in order"; nothing of them tried yet |
+| Q · `build-for-testing`, the UI scheme and then the hosted one, Debug | BUILT 2026-12-24. `TK2SpikeUITests`, 10:05:11 to 10:07:58, with nothing to fix: `** TEST BUILD SUCCEEDED **`, exit 0. `VariorumMobile`, first at 10:08:09: `** TEST BUILD FAILED **`, exit 65 (`MobileCaptureBoxTapTests.swift:144`, "main actor-isolated static property 'runs' can not be referenced from a nonisolated context"); mended, then 10:08:56 to 10:09:45: `** TEST BUILD SUCCEEDED **`, exit 0. No warning in this run's files. The UI product holds this run's six test classes, the new one among them; the probe is in the Debug app and the hosted tests are back in it. The quiet run file was made again from the new UI product. The device is still shut down |
+| R · The third turn's commands | WRITTEN below, "The third turn, in order". Its builds are done (Q); its sorting of the lines was tried on made-up ones; nothing else of it has run |
 | S · The third turn | NOT RUN: waits for a claim |
 
 #### The two proposals (PROVISIONAL)
@@ -1833,8 +1833,8 @@ One timed stretch, `quiet-3`, for one class. The rules of §10.7 stand: the ask,
 when it is newer than its ask; no shell call is cut off with the suite inside it.
 
 ```sh
-# Before the claim, when builds are free, one at a time: the UI scheme, its quiet run file, then the hosted scheme.
-bft() { taskpolicy -b xcodebuild build-for-testing -project Variorum.xcodeproj -scheme $1 -configuration Debug \
+# Before the claim (done for this product, row Q), one at a time: the UI scheme, its quiet run file, then the hosted scheme.
+bft() { nice -n 10 xcodebuild build-for-testing -project Variorum.xcodeproj -scheme $1 -configuration Debug \
   -destination "generic/platform=iOS Simulator" -derivedDataPath DerivedData/vm-296-s ARCHS=arm64 -jobs 4 \
   > DerivedData/vm-296-s/bft-$1.log 2>&1; echo "exit $?"; grep -E "error:|\*\* TEST BUILD" DerivedData/vm-296-s/bft-$1.log; }
 bft TK2SpikeUITests
