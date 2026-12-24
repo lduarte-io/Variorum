@@ -421,6 +421,20 @@ The last one was first tried on `isLive` alone and came out green: `Queries.mcpG
 - **Recorded as it happened:** between about 00:59 and 01:02, while the author was using the Mac, one of the session's polling commands wrote its own output back into itself and grew a file in the session's temporary folder to 2.6 GB. The implementer stopped it by its task id and emptied the file. Nothing in the repo was touched. Told to `dec23-stage`.
 - **The app bundle** for the window is `App/Variorum/DerivedData/vx1169-2b/`, built at `79c87e54a`; only this file changed after it.
 
+### Batch 3, session 3a — the gathering count and two descriptions
+
+**LIVE STATUS** (a line is flipped in the commit that lands its piece; a claim not yet verified says PENDING)
+
+| # | Piece | Contract | Status |
+|---|---|---|---|
+| B3a-1 | Measure what one `list_books` call spends to count its gatherings' notes, over a scale fixture, in a gated suite | A-1169-7 step 1 | IN PROGRESS. The measure's file: `Tests/VariorumMCPTests/MCPGatheringCountMeasurementTests.swift`, off in every ordinary run |
+| B3a-2 | Return with the numbers; the orchestrator rules whether the form is built | A-1169-7 step 2 | NOT STARTED |
+| B3a-3 | If ruled: the member-ids form on the one order home, the count reading it, the drift pin, the count's arms in `MCPNarrowAndRevokeServerTests` | A-1169-7 step 3, §13 O-1 | NOT STARTED, waits for the ruling |
+| B3a-4 | If ruled: the same measures again, both lines here | A-1169-7 step 4 | NOT STARTED, waits for the ruling |
+| B3a-5 | `list_wings`' description names no closed list of tools; the catalog-walk pin | A-1169-8 | NOT STARTED |
+| B3a-6 | `list_arrivals`' description names `journal_filing` beside the other kinds | ledger 22 | NOT STARTED |
+| B3a-7 | The MCP module and the touched core suites, headless; the comment pass; this record closed; the Mac suites owed, by type name | — | NOT STARTED |
+
 ## 11. Waiting on her (asked in the L-mcp tab, 2026-12-23, late evening MST)
 
 1. **VX-146's write half.** Her Nov 24 ruling widened VX-146 to URL references written on the wire (attach at write new; remove and reorder at edit; a file reference stays hers). This umbrella is the reads. Build the write half here as a fourth batch, or seat it as its own ticket for a later run? Until answered: the read is built, VX-146 stays open.
