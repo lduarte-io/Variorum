@@ -11,9 +11,9 @@ Written at closeout. Until then LIVE STATUS is the truth.
 | Piece | State |
 |---|---|
 | The mechanism, traced | DONE (below) |
-| The fix: the two call sites | DONE (its own commit, this row's) — compiled so far only as a standalone snippet of the shape; the app's Debug compile PENDING (the next row) |
-| The proof that the Debug build's code is unchanged | NOT STARTED — the implementer |
-| The sweep for the same shape elsewhere | NOT STARTED — the implementer |
+| The fix: the two call sites | DONE (`008147ae4`); the Debug app and its tests compile on it |
+| The proof that the Debug build's code is unchanged | DONE — by construction and by measurement (below) |
+| The sweep for the same shape elsewhere | DONE by text: no other break found; the compilers' half is the phone's Release compile (next row, PENDING) and the release script's archive |
 | A Release compile of the phone app (headless) | NOT STARTED — the implementer |
 | The full Release compile of the Mac app: the release script's own archive step | NOT STARTED — the orchestrator, under a stage claim (it needs zero Variorum instances) |
 | `BookPanelDropLineTests` and the suites that read the changed file, hosted on the tip | NOT STARTED — the orchestrator, under a stage claim |
@@ -62,11 +62,53 @@ The shape was first checked on a standalone snippet of the same two chains, `swi
 
 ## THE PROOF THAT DEBUG IS UNCHANGED
 
-(the implementer writes this)
+**By construction.** `git diff 952e8b6a0 008147ae4 -- App` is four added lines in one file, each of them `#if DEBUG` or `#endif`; no other line is added, removed or changed. The Debug configuration defines `DEBUG` for every target: the project-level Debug settings carry `SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)"` (`App/Variorum/Variorum.xcodeproj/project.pbxproj`, the one place that setting appears; the project-level Release settings have none), and the build log's own compile of the app module carries `-DDEBUG`. With it defined, the compiler sees the same tokens in the same order as before.
+
+**By measurement.** This one file was compiled before (`952e8b6a0`) and after (`008147ae4`) with the app module's own flags, read from the Debug build's log, to SIL and to an object. Left out were `-g` and the coverage flags, which only record source positions. The script and its method are `notes/plans/vx-1405/probes/debug-code-before-and-after.py.txt`. Its lines (Swift 6.4, Xcode 27.1):
+
+- "padded vs new: SIL 19632 and 19632 lines, 0 differ". "Padded" is the old file with a blank line where each new condition line stands, so the two files' line numbers agree. The compiler's random per-run ids are numbered in order before the compare.
+- The objects of those two are the same size (1,392,232 bytes) and differ in one 16-byte block, the same block in which two compiles of the SAME file differ.
+- "old vs new: … 5 differ": without the padding, five integer literals move: 621 → 623, 674 → 678, 678 → 682, 687 → 691, 690 → 694. They are source line numbers, passed with the file's name to the compiler's own main-actor check, for calls that stand below the added lines.
+- The control, the old file without its first marker call, is seen: the SIL is 15 lines shorter and the object's size changes.
+
+So a Debug build runs the same code; the one trace of the fix is the line number a failed main-actor check would print for five closures in this file.
+
+**The Debug compile of the whole Mac app with its tests**, headless, on `008147ae4`: `xcodebuild build-for-testing -scheme Variorum -destination 'platform=macOS' -configuration Debug -derivedDataPath "$HOME/Library/Developer/Xcode/DerivedData/variorum-vx1405" -disableAutomaticPackageResolution`, exit 0, its own last line "** TEST BUILD SUCCEEDED **". The product, for the hosted leg:
+
+- The app: `~/Library/Developer/Xcode/DerivedData/variorum-vx1405/Build/Products/Debug/Variorum.app`, version 1.7, build 17135 (the commit count at `008147ae4`), bundle id `io.lduarte.Variorum.debug`.
+- The test-run file: `Variorum_Variorum_macosx27.0-arm64.xctestrun`, in the `Products` folder above it.
 
 ## THE SWEEP
 
-(the implementer writes this)
+**No other break of this shape was found.** The script is `notes/plans/vx-1405/probes/debug-only-names.py.txt` (run it from the repo root; `--members` adds the last group below, `--selftest` its own check).
+
+**It is red on the old tree.** On `952e8b6a0` it names exactly the two known sites, `BookPanelDropProbe` and its `lineName`, at `BookPanelView.swift:618,624`. On the fix those are gone and nothing else moved.
+
+**What it can see.** It reads the text of every Swift file in the Mac app, the shared code, the phone app, the command-line shim and `Sources/`, one module at a time, so a name the phone declares never hides one the Mac app lacks. It leaves out comments and string text but keeps code inside an interpolation, and follows the conditions' nesting. It reports a word used by Release code when the module declares it only under `#if DEBUG`: types, members, functions, cases, locals, argument labels, imports.
+
+**What it cannot see.** Types. A DEBUG-only member read off a value (`model.thing`) is not a hit when another type declares the same word for Release; the last group lists every such word for a reader instead. An overload picked by type, a conformance needed by inference and a macro's expansion are outside it altogether. The compiler is the authority.
+
+**Every hit, judged.** All are fine: each word is declared by the system, by the package, or by the Release code that uses it, and only happens to share its spelling with something a probe declares.
+
+| Word | Where Release uses it | Why it is fine |
+|---|---|---|
+| `Reader` | `Shared/Protection/LookInsideModel.swift:87,171`, `ProtectionCopyDoors.swift:88` | the package's `ProtectionCopyPeek.Reader` |
+| `Shown` | `BookView.swift:1886` | the package's `BookMintPlacement.Shown` |
+| `negations` | `RuleEditor.swift:916,925,1044` | the package's `RuleEditing.Row.negations` |
+| `hideOwned`, `gatheringName` | `MCPPaneCopy.swift:2043,2100,2249`, `BookSettingsSheet.swift:793,873`; `MembershipChip.swift:475`, `CollectReceiptCopy.swift:95` | the package's `Reading.hideOwned` and cases in `Operations+MCPWrites.swift`; the last two are one shared function's own argument |
+| `noteIDs` | 18 lines in 12 Mac files | an argument label of the package's queries and of `SidebarRowLeads` / `WingFollow` |
+| `Settings`, `identifier`, `flipped`, `toScreen` | `VariorumApp.swift:458`; 18 lines in 11 files; `WingDot.swift:42`, `CalloutMenu.swift:131`; `CaretPress.swift:102` | SwiftUI, Foundation, AppKit and UniformTypeIdentifiers names |
+| `until` | `TakesViewModel.swift:1404,1443`, `EditorViewModel.swift:2667,2703` | a tuple's own label, declared on the first line of each pair |
+| `anchors` | `ReadTierClickPlace.swift:206` | an AppKit layout call's argument |
+| `real:` | `StoreLocation.swift:38` | the `.real : .dev` of a conditional expression, misread as a label |
+| `starred`, `open`, `hit`, `layout` | `SidebarView.swift:1295`, `BookFoldDisclosure.swift:147` | the enum's own cases, declared for both builds on that line |
+| `import Synchronization`, `import OSLog` (DEBUG-only imports) | `TakesRailGlide.swift`, `PaneSurface.swift` | their one use each (`Mutex`, `Logger`) is itself under `#if DEBUG` |
+| `max`, `Result`, `Run`, `lo`, `runs` (the phone's spike files) | the phone app and the shared code | the standard library's names, `MarkdownRendering.Run` and its `runs`, and a local declared on its own line |
+| `anchors`, `noteIDs`, `journalTrait`, `regions`, `rng`, `hasher`, `c`, `frag`, `confirmReplace` | listed apart by the script | a parameter or closure argument of the Release code that uses it |
+
+The last group is 135 DEBUG-only members in the Mac app and 1 in the phone app that share a word with a Release declaration; 72 of them have no Release use that could be them. The rest were read by receiver, and each reads off another value. The three nearest misses, opened: `BookFoldDisclosure.probeKey` (the bare uses are an initialiser's parameter and the style's own field), `PaneTextView.notePublishedHeight` (the caller is the coordinator's own function of that name, whose body is under `#if DEBUG`), and `AppServices.allowsSync` (a value of the sync session's; the one call of the function stands under `#if DEBUG`).
+
+**Which compiler covers what.** The Mac app's own sources (`App/Variorum/Variorum`) and the shared code as the Mac app builds it have no Release compile here; only the release script's archive gives that, and it is the orchestrator's. The phone's Release compile covers the phone app, the shared code as the phone builds it and `VariorumCore`.
 
 ## EVIDENCE
 

@@ -1,0 +1,415 @@
+#!/usr/bin/env python3
+"""VX-1405 probe: a name declared ONLY under #if DEBUG and referenced outside any #if DEBUG.
+
+Run from the repo root:  python3 notes/plans/vx-1405/probes/debug-only-names.py.txt [--selftest] [dirs...]
+
+A TEXT heuristic; the compiler is the authority. It blanks comments and string text (code inside an
+interpolation is kept), follows the #if / #elseif / #else / #endif nesting, and tracks braces, so each
+word is known to be in DEBUG-only code or not, and inside which type and function it stands.
+
+It reports, for words that Release compiles:
+  A  the word is declared only in DEBUG-only code, anywhere in the scope (any kind of declaration:
+     type, member, function, case, alias, local). A word that Release code of the same file binds as a
+     parameter, a closure's argument or a loop's variable is that binding, and is listed apart (A*).
+  B  `Type.member` (or `Self.member` / `self.member` in the type) where that type's member is declared
+     only in DEBUG-only code, though the member's word is declared elsewhere too
+  C  inside one function, a local declared only in DEBUG-only code and used by Release code there
+  D  an argument label that only DEBUG-only functions or initialisers declare
+  E  an import that only DEBUG-only code makes in a file that has Release code
+  G  the word is declared in this FILE only in DEBUG-only code (the case of a private name whose twin
+     stands in another file), and the use has no dot before it
+It lists, for the reader's eye (no judgement of its own):
+  F  (--list) extensions, functions and initialisers that stand only in DEBUG-only code
+
+  H  (--members) a member that a type Release has declares only in DEBUG-only code, whose word is also declared
+     elsewhere for Release, with every Release use of the word that could be it: a bare use inside a type
+     of that name, or a use after a dot in a file that names the type
+
+It cannot see: types. So `value.member` or a bare `member` is not checked when another type declares the
+same member name for Release (B sees only the spelled-out type; H lists the rest for a reader), nor an overload chosen by type,
+nor a conformance needed by inference, nor a macro's expansion.
+"""
+import os, re, sys
+
+MAC, SHARED, PHONE = "App/Variorum/Variorum", "App/Variorum/Shared", "App/Variorum/VariorumMobile"
+# Each module by itself (one app never sees the other's names), then each app with the package it links.
+SCOPES = [("the Mac app", [MAC, SHARED]), ("the phone app", [PHONE, SHARED]),
+          ("the shim", ["App/Variorum/VariorumMCPShim"]),
+          ("VariorumCore", ["Sources/VariorumCore"]), ("VariorumMCP", ["Sources/VariorumMCP"]),
+          ("VariorumMCPSocket", ["Sources/VariorumMCPSocket"]),
+          ("the Mac app + the package", [MAC, SHARED, "App/Variorum/VariorumMCPShim", "Sources"]),
+          ("the phone app + the package", [PHONE, SHARED, "Sources"])]
+WORD = re.compile(r"[A-Za-z_][A-Za-z0-9_]*")
+DECL = re.compile(r"\b(class|struct|enum|actor|protocol|typealias|associatedtype|func|macro|var|let|precedencegroup)\s+`?([A-Za-z_]\w*)`?")
+TYPE = re.compile(r"\b(class|struct|enum|actor|protocol|extension)\s+`?([A-Za-z_][\w.]*)`?")
+
+
+def blank(src):
+    """Same length and line count as src; comments and string text become spaces, interpolations stay."""
+    out, i, n = list(src), 0, len(src)
+
+    def wipe(a, b):
+        for k in range(a, min(b, n)):
+            if out[k] != "\n":
+                out[k] = " "
+
+    def string(i):
+        h = 0
+        while src[i] == "#":
+            h, i = h + 1, i + 1
+        triple = src.startswith('"""', i)
+        q = '"""' if triple else '"'
+        start = i
+        i += len(q)
+        close, esc = q + "#" * h, "\\" + "#" * h
+        wipe(start - h, i)
+        while i < n:
+            if src.startswith(close, i):
+                wipe(i, i + len(close))
+                return i + len(close)
+            if src.startswith(esc, i):
+                j = i + len(esc)
+                if j < n and src[j] == "(":
+                    wipe(i, j)
+                    i = code(j + 1, True)
+                    continue
+                wipe(i, j + 1)
+                i = j + 1
+                continue
+            if not triple and src[i] == "\n":
+                return i
+            wipe(i, i + 1)
+            i += 1
+        return i
+
+    def code(i, nested):
+        depth = 0
+        while i < n:
+            c = src[i]
+            if src.startswith("//", i):
+                e = src.find("\n", i)
+                e = n if e < 0 else e
+                wipe(i, e)
+                i = e
+            elif src.startswith("/*", i):
+                d, j = 1, i + 2
+                while j < n and d:
+                    if src.startswith("/*", j): d, j = d + 1, j + 2
+                    elif src.startswith("*/", j): d, j = d - 1, j + 2
+                    else: j += 1
+                wipe(i, j)
+                i = j
+            elif c == '"' or (c == "#" and re.match(r'#+"', src[i:i + 8])):
+                i = string(i)
+            elif nested and c == "(":
+                depth, i = depth + 1, i + 1
+            elif nested and c == ")":
+                if depth == 0:
+                    return i + 1
+                depth, i = depth - 1, i + 1
+            else:
+                i += 1
+        return i
+
+    code(0, False)
+    return "".join(out)
+
+
+def debug_value(cond):
+    """What `cond` says of DEBUG: True (needs it), False (excludes it), None (says nothing)."""
+    parts = [p.strip(" ()") for p in cond.split("&&")]
+    if "||" in cond:
+        return None
+    if "DEBUG" in parts: return True
+    if "!DEBUG" in parts: return False
+    return None
+
+
+class File:
+    def __init__(self, path, src):
+        self.path, text = path, blank(src)
+        self.lines, self.status, stack = [], [], []      # status: 'D' DEBUG only, 'R' Release only, '' both
+        for raw in text.split("\n"):
+            m = re.match(r"\s*#(if|elseif|else|endif)\b(.*)", raw)
+            if m:
+                kind, cond = m.group(1), m.group(2)
+                if kind == "if": stack.append([debug_value(cond)])
+                elif kind == "elseif": stack[-1].append(debug_value(cond))
+                elif kind == "else":
+                    seen = stack[-1]
+                    stack[-1] = seen + [False if True in seen else True if False in seen else None]
+                else: stack.pop()
+                self.lines.append(""); self.status.append("#")
+                continue
+            now = [s[-1] for s in stack]
+            self.lines.append(raw)
+            self.status.append("D" if True in now else "R" if False in now else "")
+        assert not stack, path
+        # the enclosing scopes per line start: a list of (kind, name, id)
+        self.scopes, cur, paren, uid, pending = [], [], 0, 0, ""
+        for ln, raw in enumerate(self.lines):
+            self.scopes.append(list(cur))
+            for ch in raw + "\n":
+                if ch == "{":
+                    uid += 1
+                    t = TYPE.search(pending)
+                    f = re.search(r"\b(func\s+`?\w+|init|deinit|subscript|var\s+\w+)\b", pending)
+                    if t and not re.search(r"\bfunc\b", pending): cur.append(("type", t.group(2), uid))
+                    elif f and paren == 0: cur.append(("func", f.group(1), uid))
+                    else: cur.append(("block", "", uid))
+                    pending = ""
+                elif ch == "}":
+                    if cur: cur.pop()
+                    pending = ""
+                elif ch == ";": pending = ""
+                else:
+                    if ch == "(": paren += 1
+                    elif ch == ")": paren = max(0, paren - 1)
+                    pending += ch
+                    if ch == "\n" and paren == 0 and re.match(r"\s*(let|var|case|import)\b[^{]*$", pending) \
+                       and not re.search(r"[=:,(]\s*$", pending): pending = ""
+
+    def type_at(self, ln):
+        for k in reversed(self.scopes[ln]):
+            if k[0] == "type": return k[1].split(".")[-1]
+        return None
+
+    def func_at(self, ln):
+        for k in self.scopes[ln]:
+            if k[0] == "func": return k[2]
+        return None
+
+
+def declared(line):
+    names = [(m.group(1), m.group(2)) for m in DECL.finditer(line)]
+    m = re.match(r"\s*(?:indirect\s+)?case\s+(?!\.|let\b|var\b)([^:=]*)", line)
+    if m and not re.search(r":\s*$", line.rstrip()):
+        for part in re.sub(r"\([^()]*\)", "", m.group(1)).split(","):
+            w = WORD.match(part.strip())
+            if w: names.append(("case", w.group(0)))
+    m = re.match(r"\s*(?:\w+\s+)*?(?:let|var)\s*\(([^)]*)\)", line)
+    if m: names += [("let", w) for w in WORD.findall(m.group(1))]
+    return names
+
+
+def labels(f, ln):
+    """The argument labels of a func / init that opens on this line."""
+    text, depth, started, buf = "\n".join(f.lines[ln:ln + 25]), 0, False, ""
+    m = re.search(r"\b(func\s+\S+?|init[?!]?)\s*(<[^(]*>)?\(", text.split("\n")[0])
+    if not m: return []
+    for ch in text[m.end() - 1:]:
+        if ch in "([{": depth += 1
+        if ch in ")]}": depth -= 1
+        buf += ch
+        if depth == 0: break
+    out, depth, item = [], 0, ""
+    for ch in buf[1:-1] + ",":
+        if ch in "([{<": depth += 1
+        if ch in ")]}>": depth -= 1
+        if ch == "," and depth <= 0:
+            w = re.match(r"\s*(?:@\w+\s+)*`?(\w+)`?", item)
+            if w and ":" in item: out.append(w.group(1))
+            item, depth = "", 0
+        else: item += ch
+    return [x for x in out if x != "_"]
+
+
+def bound(f):
+    """The words Release code of this file binds as parameters, closure arguments or loop variables."""
+    if hasattr(f, "bound"): return f.bound
+    names = set()
+    text = "\n".join("" if s == "D" else l for l, s in zip(f.lines, f.status))
+    for m in re.finditer(r"\{\s*(?:@\w+\s*)*(?:\[[^\]]*\]\s*)?\(?([\w ,:.?<>\[\]&]{1,200}?)\)?(?: *-> *[^{}=\n]{1,80})? +in\b", text):
+        names |= set(WORD.findall(m.group(1)))
+    names |= set(re.findall(r"\bfor\s+(?:await\s+)?(\w+)\s+in\b", text))
+    for m in re.finditer(r"\bfor\s+\(([^)]*)\)\s+in\b", text): names |= set(WORD.findall(m.group(1)))
+    for m in re.finditer(r"\b(?:func\s+[^\s(<]+|init[?!]?|subscript)\s*(?:<[^(]*>)?\(", text):
+        depth, i = 0, m.end() - 1
+        while i < len(text):
+            depth += (text[i] in "([{") - (text[i] in ")]}")
+            i += 1
+            if depth == 0: break
+        for w in re.finditer(r"(?:[(,]\s*(?:@\w+\s+)*(?:\w+\s+)?)`?(\w+)`?\s*:", text[m.end() - 1:i]): names.add(w.group(1))
+    f.bound = names
+    return names
+
+
+def scan(files):
+    dbg, rel = {}, {}              # name -> sites, declared in DEBUG-only / in Release code
+    dmem, rmem = {}, {}            # (type, member) -> sites
+    dlab, rlab = {}, set()
+    hits, listing = [], []
+    for f in files:
+        for ln, line in enumerate(f.lines):
+            st = f.status[ln]
+            for kind, name in declared(line):
+                (dbg if st == "D" else rel).setdefault(name, []).append((f, ln, kind))
+                if f.func_at(ln) is None and f.type_at(ln):
+                    (dmem if st == "D" else rmem).setdefault((f.type_at(ln), name), []).append((f, ln, kind))
+            if re.search(r"\b(func|init)\b", line):
+                for l in labels(f, ln):
+                    if st == "D": dlab.setdefault(l, []).append((f, ln))
+                    else: rlab.add(l)
+            if st == "D":
+                m = re.search(r"\bextension\s+([\w.]+)(\s*:\s*[\w., &]+)?", line)
+                if m: listing.append((f, ln, "extension " + m.group(1) + (m.group(2) or "")))
+                m = re.search(r"\b(struct|class|enum|actor)\s+(\w+)\s*:\s*([^{]*)", line)
+                m = re.search(r"\bfunc\s+(\w+)", line)
+                if m and f.func_at(ln) is None: listing.append((f, ln, "func " + m.group(1)))
+                if re.search(r"^\s*(\w+\s+)*init[?!]?\s*[(<]", line): listing.append((f, ln, "init in " + str(f.type_at(ln))))
+    only = {n for n in dbg if n not in rel}
+    memonly = {k for k in dmem if k not in rmem}
+    paramish = re.compile(r"^\s*:")
+    in_dbg, in_rel = {}, {}
+    for table, by_file in ((dbg, in_dbg), (rel, in_rel)):
+        for n, sites in table.items():
+            for a, _, _ in sites: by_file.setdefault(a.path, set()).add(n)
+    for f in files:
+        names = bound(f)
+        here_d, here_r = in_dbg.get(f.path, set()), in_rel.get(f.path, set())
+        release_code = any(l.strip() for l, s in zip(f.lines, f.status) if s in ("", "R"))
+        dimp = {re.sub(r"^.*import\s+", "", l).strip() for l, s in zip(f.lines, f.status) if s == "D" and re.match(r"\s*(@\w+(\([^)]*\))?\s+)*import\b", l)}
+        rimp = {re.sub(r"^.*import\s+", "", l).strip() for l, s in zip(f.lines, f.status) if s != "D" and re.match(r"\s*(@\w+(\([^)]*\))?\s+)*import\b", l)}
+        for i in sorted(dimp - rimp) if release_code else []: hits.append(("E", f, 0, "import " + i, []))
+        locald, localr = {}, {}
+        for ln, line in enumerate(f.lines):
+            fn = f.func_at(ln)
+            if fn:
+                for kind, name in declared(line):
+                    (locald if f.status[ln] == "D" else localr).setdefault((fn, name), []).append(ln)
+        for ln, line in enumerate(f.lines):
+            if f.status[ln] in ("D", "#"): continue
+            for m in WORD.finditer(line):
+                w, before, after = m.group(0), line[:m.start()], line[m.end():]
+                if w in only:
+                    hits.append(("A*" if w in names else "A", f, ln, w, dbg[w]))
+                    continue
+                q = re.search(r"([A-Za-z_]\w*)\s*\.\s*$", before)
+                if q:
+                    t = f.type_at(ln) if q.group(1) in ("Self", "self") else q.group(1)
+                    if (t, w) in memonly: hits.append(("B", f, ln, f"{t}.{w}", dmem[(t, w)]))
+                fn = f.func_at(ln)
+                if fn and (fn, w) in locald and (fn, w) not in localr and w not in names and w != "_" and not re.search(r"\.\s*$", before) \
+                   and not paramish.match(after):
+                    hits.append(("C", f, ln, w, [(f, x, "local") for x in locald[(fn, w)]]))
+                if w in here_d and w not in here_r and w not in names and not paramish.match(after) \
+                   and w != "_" and not re.search(r"\.\s*$", before):
+                    hits.append(("G", f, ln, w, [x for x in dbg[w] if x[0] is f]))
+                if paramish.match(after) and w in dlab and w not in rlab and w not in rel:
+                    hits.append(("D", f, ln, w + ":", [(a, b, "label") for a, b in dlab[w]]))
+    return hits, listing, dbg, only, memonly
+
+
+def members(files):
+    _, _, _, only, memonly = scan(files)
+    text = {f.path: "\n".join(f.lines) for f in files}
+    release = {m.group(2).split(".")[-1] for f in files for l, s in zip(f.lines, f.status) if s != "D" for m in [TYPE.search(l)] if m}
+    pairs = {}
+    for f in files:
+        for ln, line in enumerate(f.lines):
+            if f.status[ln] == "D" and f.func_at(ln) is None:
+                for _, n in declared(line):
+                    if (f.type_at(ln), n) in memonly and f.type_at(ln) in release and n not in only:
+                        pairs.setdefault((f.type_at(ln), n), []).append(f"{os.path.basename(f.path)}:{ln + 1}")
+    print(f"H: {len(pairs)}")
+    for (t, n), at in sorted(pairs.items()):
+        uses = []
+        for f in files:
+            if not re.search(r"\b" + t + r"\b", text[f.path]): continue
+            for ln, line in enumerate(f.lines):
+                if f.status[ln] in ("D", "#"): continue
+                for m in re.finditer(r"\b" + n + r"\b", line):
+                    dot = re.search(r"([\w)\]?!]+)\s*\.\s*$", line[:m.start()])
+                    if dot: uses.append(f"{os.path.basename(f.path)}:{ln + 1} {dot.group(1)}.{n}")
+                    elif f.type_at(ln) == t: uses.append(f"{os.path.basename(f.path)}:{ln + 1} {n}")
+        print(f"  {t}.{n} [{', '.join(at)}]  {len(uses)} uses" + (": " + " · ".join(uses) if uses else ""))
+
+
+def load(dirs):
+    out = []
+    for d in dirs:
+        for r, _, fs in os.walk(d):
+            for x in sorted(fs):
+                if x.endswith(".swift"):
+                    p = os.path.join(r, x)
+                    out.append(File(p, open(p, encoding="utf-8").read()))
+    return out
+
+
+def report(title, files, listing_too, told):
+    hits, listing, dbg, only, memonly = scan(files)
+    d = sum(s == "D" for f in files for s in f.status)
+    print(f"\n=== {title}: {len(files)} files · {d} DEBUG-only lines in {sum('D' in f.status for f in files)} files · "
+          f"{len(dbg)} names declared in DEBUG-only code, {len(only)} of them declared nowhere else · "
+          f"{len(memonly)} type members declared only there")
+    for g in ("A", "B", "C", "D", "E", "G", "A*"):
+        rows = [h for h in hits if h[0] == g]
+        fresh = [h for h in rows if (g, h[1].path, h[2], h[3]) not in told]
+        told |= {(g, h[1].path, h[2], h[3]) for h in rows}
+        print(f"{g}: {len(rows)}" + (f" ({len(rows) - len(fresh)} already listed above)" if len(fresh) < len(rows) else ""))
+        if g in ("A", "A*"):                             # by word: its declarations, then every use
+            words = {}
+            for h in fresh: words.setdefault(h[3], []).append(h)
+            for w, hs in sorted(words.items()):
+                print(f"  {w}   [declared {'; '.join(f'{a.path}:{b + 1}' for a, b, _ in hs[0][4][:4])}]")
+                for path in dict.fromkeys(h[1].path for h in hs):
+                    at = [h for h in hs if h[1].path == path]
+                    print(f"      {path}:{','.join(str(h[2] + 1) for h in at)}   | {at[0][1].lines[at[0][2]].strip()[:100]}")
+            continue
+        rows = fresh
+        for _, f, ln, w, sites in rows:
+            at = "; ".join(f"{a.path}:{b + 1}" for a, b, _ in sites[:3])
+            print(f"  {f.path}:{ln + 1}  {w}   | {f.lines[ln].strip()[:110]}   [declared {at}]")
+    if listing_too:
+        print(f"F: {len(listing)}")
+        for f, ln, what in listing: print(f"  {f.path}:{ln + 1}  {what}")
+    return hits
+
+
+SELF = '''
+import SwiftUI
+#if DEBUG
+import OSLog
+enum OnlyProbe { static func name(_ s: String) -> String { s } }
+#endif
+struct Host {
+    static func shared() {}
+    #if DEBUG
+    static var seen: Int = 0
+    init(pinSeam: Int) {}
+    #endif
+    // OnlyProbe in a comment, "OnlyProbe" in a string: neither counts
+    func one() { print("OnlyProbe", "\\(OnlyProbe.name("x"))") }
+    func two() { Host.seen += 1 }
+    func three() {
+        #if DEBUG
+        let heard = 1
+        #endif
+        print(heard)
+        #if DEBUG
+        print(OnlyProbe.name("y"), Host.seen, heard)
+        #else
+        print(Host.seen)
+        #endif
+    }
+    func four() { _ = Host(pinSeam: 1) }
+}
+struct Other { var seen = 1 }
+'''
+
+if __name__ == "__main__":
+    args = sys.argv[1:]
+    if "--selftest" in args:
+        got = sorted((g, w, ln + 1) for g, _, ln, w, _ in scan([File("self", SELF)])[0])
+        print(got)
+        want = [("A", "OnlyProbe", 14), ("B", "Host.seen", 15), ("A", "heard", 20), ("B", "Host.seen", 24),
+                ("D", "pinSeam:", 27), ("E", "import OSLog", 1)]
+        missing = {l for _, _, l in want} - {l for _, _, l in got}
+        extra = {l for _, _, l in got} - {l for _, _, l in want}
+        print("selftest", "OK" if not missing and not extra else f"FAILED missing {missing} extra {extra}")
+        sys.exit(bool(missing or extra))
+    dirs, told, cache = [a for a in args if not a.startswith("-")], set(), {}
+    for title, group in [("the named folders", dirs)] if dirs else SCOPES:
+        files = [f for d in group for f in cache.setdefault(d, None) or cache.update({d: load([d])}) or cache[d]]
+        report(title, files, "--list" in args, told)
+        if "--members" in args: members(files)
