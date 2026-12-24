@@ -249,7 +249,7 @@ Do every headless piece first: the reading, the trace, the suite compiling under
 | A. The instrument and the red pins | RUN once (2026-12-24, 00:14 to 00:35). The table is below. Header, first visible line, the scrolled waiting pane, selection, Find and undo are RED on today's code at both sizes; the column RED at the large one |
 | B. The trace | DONE: every amount measured, and what the run contradicted is listed under the table. One reading has no trace yet: opening a side panel moves the page |
 | C. VX-328 and its class | DONE but for a book's List, Index, Book and Read in Study and Book's exact floor (an instrument error, corrected, waiting for the second window). VX-328 is green today; its class is red |
-| D. The proposal | the measured cells IN PROGRESS |
+| D. The proposal | DONE: measured, re-read, the recommendation stands (shape B) and rests on no time; two of its own conditions stay open |
 | E. The second window | IN PROGRESS: suites edited; no build before 00:55 (a quiet window for another effort) |
 
 **Two throwaway builds, never committed (named here before either starts).** Each is one local edit to product code, built, its built products set aside, and the edit undone with `git checkout -- <file>` on a file this batch does not otherwise touch. A fresh session that finds either edit in `git diff` undoes it.
@@ -393,7 +393,7 @@ The one cause under all of it: `RootView.paneDetail` (`RootView.swift:1478`) for
 
 \* Measured in a pane of the shell's shape and not in the shell (514.0 even, 154.2 at the floor). **The instrument was wrong for Study there:** it never started the voice, so its "study" rows were drawn in Terminal and are thrown away (its Outline read 405.5 in both, where the shell's Study Outline read 362.0). Its floor for Book was also not found: it asked once, at 649.5, and the surface then took 678.0. Both are corrected in `SplitBookTests`, not yet run. "Not run" at the large size is arithmetic for the even split (1164 is above every floor) and unmeasured at the divider's floor.
 
-**So at the split's default, even, three things a pane can hold draw outside it in a laptop window: Blocks, Write (or any mode) with a side panel open, and a book's Book mode.** In a large window nothing does at the even split. Past that it is the divider: it lets a pane go to 15% of the row, about 155 pt, and thirteen of the surfaces above need more than that.
+**So at the split's default, even, three of the things measured draw outside their pane in a laptop window: Blocks, Write with a side panel open, and a book's Book mode.** By the same sum, not measured, a side panel beside Takes (about 633) or Read (about 590) would too, and beside Lenses or Compare (about 495 and 510) would just fit. In a large window nothing does at the even split. Past that it is the divider: it lets a pane go to 15% of the row, about 155 pt, and only five of the table's rows fit there.
 
 **Where the widest floors come from:**
 
@@ -409,7 +409,7 @@ The one cause under all of it: `RootView.paneDetail` (`RootView.swift:1478`) for
 
 #### D. THE PROPOSAL (the gate)
 
-*Drafted before the run. Every number marked PENDING is filled from it, and the recommendation is re-read against it.*
+*Drafted before the run and re-read against it. What the run changed is said in section 4.*
 
 ##### 1. What each shape can deliver, property by property
 
@@ -418,13 +418,17 @@ This answers the objection on the record: shape B should not be built without a 
 | Property | Shape A: the mount rule kept | Shape B: each pane keeps its surface |
 |---|---|---|
 | **The header's height** | EXACT. Draw the same masthead and the same bottom bar in both states, lifted out of the live detail. | EXACT. They are the same views, never replaced. |
-| **The first visible line** | EXACT once settled, not in between. It needs three things: the read tier on Write's column and top air (QUESTIONS #117), the place handed over both ways, and a landing. Landing is the fragile part of TextKit 2 (TEXTKIT2 §2: heights below the viewport are estimates). `JumpPrimitive` lands within a point, but only after the arriving text has been laid out once, so the arriving page is drawn first where it is not. PENDING: for how long. | EXACT, with no landing at all: nothing re-lays the page out, because neither the view, its width nor its text changed. |
+| **The first visible line** | EXACT once settled, not in between. It needs three things: the read tier on Write's column and top air (QUESTIONS #117), the place handed over both ways, and a landing. Landing is the fragile part of TextKit 2 (TEXTKIT2 §2: heights below the viewport are estimates). `JumpPrimitive` lands within a point, but only after the arriving text has been laid out once, so the arriving view first holds the top of the note: 3 to 13 ms in the harness, after some 70 to 100 ms in which the pane holds no words at all. That gap CAN be hidden, by holding the outgoing view on screen until the arriving one is in place; the book's Outline already does it (VX-75, VX-82). | EXACT, with no landing at all: nothing re-lays the page out, because neither the view, its width nor its text changed. |
 | **The selection** | EXACT in value. The range can be handed over and set. | EXACT. macOS draws a waiting selection in its quieter grey by itself. |
 | **Find** | ON RETURN ONLY. The bar belongs to the editor's own scroll view, which the read tier does not have, so the bar leaves with the active state and is shown again on return. The match can be found again from the selection. | EXACT. The bar stays where it is. |
 | **Text undo** | **NOT DELIVERED.** The recorded steps live inside the text system of the editor that is destroyed; a new editor cannot run them, and trying to keep them is the crash VX-656 fixed. Delivering it means either writing a text undo of our own for the live editor, or keeping that editor alive, which is shape C or B. | EXACT. The editor and its own history are never taken down. |
 | **"You can't have anything but write open"** | Each mode needs a read-only double: Takes has one, which does not match the board, and Read, Lenses, Compare and Blocks would each need one written and kept in step for good. The other choice is to say no for them. | Every mode waits as itself. |
 
-**So the need, in one line:** undo is in the done line and shape A cannot deliver it; Find it delivers only on return; and the first visible line holds only after a visible landing. If the author did not need undo, Find while waiting, or modes other than Write side by side, shape A would be enough and would be my recommendation, because it leaves the liveness machinery alone.
+**Column B is no longer only an argument.** With both panes mounted and nothing else changed (P-1), all seven pins are GREEN at both sizes, and no pane showed more than one state from the first look after a switch to the last.
+
+**So the need, in one line:** undo is in the done line and shape A cannot deliver it, and Find it delivers only on return. The first visible line is NOT part of the need: shape A can hold it, with more work. If the author did not need undo, Find while waiting, or modes other than Write side by side, shape A would be enough and would be my recommendation, because it leaves the liveness machinery alone.
+
+**One more thing the run put on shape A's side of the scales:** Read, Lenses, Compare and Blocks lose their page even on RETURN, because a re-mount forgets it. Under the mount rule each would also need a page memory of its own, as Write and Takes have.
 
 **The objection's other half, that B buys focus and undo problems of its own.** Undo: no longer true. Since VX-656 each editor answers with its own history, so two mounted editors cannot undo each other's typing. Focus: true, and it is most of B's work; section 3 lists every place that claims the keyboard or a global slot when it arrives, and each one must ask "is my pane the live one" first.
 
@@ -471,36 +475,69 @@ This answers the objection on the record: shape B should not be built without a 
 
 **A click in the waiting pane.** The click catcher sees the press before the text view does and moves the focus; the press then goes on to the text view, which puts the caret where she clicked. That is the Mac's usual behaviour and it changes today's (the caret returns to the remembered place), so it is on the author's list below.
 
-**Windows.** Left exactly as they are by this shape: a window that is not key goes to the read tier. PENDING: the numbers. The same rule could later answer `.waiting` for every window; the one new thing that brings is the SAME note mounted in two windows (allowed, her round 13), which is why the latch must be per note first. I would not do it in this run: a ticket, once the split has been lived in.
+**Windows.** Left exactly as they are by this shape: a window that is not key goes to the read tier, which today means the first line up 72.0 pt, the page to the top of the note, and the column from 680 to 983 (laptop) or 2273 (large) wide, with everything back in place on return but the selection, Find and undo (read in the code for windows; measured for the split). The same rule could later answer `.waiting` for every window; the one new thing that brings is the SAME note mounted in two windows (allowed, her round 13), which is why the latch must be per note first. I would not do it in this run: a ticket, once the split has been lived in.
 
 **A note that changes under a waiting pane** (another window, an AI client, sync). The waiting editor takes the change by the road it has today for any outside write: at once when nothing of hers is pending, changed words only, the reading line kept (`keepUntouchedReadingLine`). Nothing of hers can be pending, because going into waiting flushes.
 
-**Cost, against P1 and P3.** The read tier is not the cheap one. It is sized to its whole content, so it lays out the ENTIRE note on every switch, a cost that grows with the note (TEXTKIT2 §2: seconds on large documents); a waiting editor keeps its viewport's layout and lays out nothing. PENDING: ms per switch at 120 and at 1,200 blocks, today and with both mounted. Memory: one more text view and its models, and there are at most two panes (`WorkspaceModel.maximumPanes`). Standing reads: the waiting detail keeps about ten small per-note observations where the read tier keeps two; every one is bounded by its own note, but some re-run on each autosave in the other pane. That is this shape's real price, and U1 measures it. **P3's letter** says everything but the focused unit is "lightweight read-only text". A waiting editor is read-only and is not live, but it is the full editor's view. Whether that reads as P3 kept or P3 relaxed is for the architect to say, and if relaxed it is the author's call.
+**Cost, against P1 and P3.** From the code: the read tier is sized to its whole content, so it lays out the ENTIRE note on every switch (`ReadPostViewModel.remeasure`), where a waiting editor keeps its viewport's layout and lays out nothing. What was measured cannot carry that claim: today's switch took 149 to 167 ms at 120 blocks and 318 to 370 at 1,200, but the machine's load rose from about 20 to 31 between the two, so the growth is only consistent with it. The two builds' times are not compared at all. Memory: one more text view and its models, and there are at most two panes (`WorkspaceModel.maximumPanes`). Standing reads: the waiting detail keeps about ten small per-note observations where the read tier keeps two; every one is bounded by its own note, but some re-run on each autosave in the other pane. That is this shape's real price, it is NOT measured, and U1 measures it on a quiet machine: the time of a keystroke in the active pane with a 1,200-block note waiting beside it, against the same keystroke with no split. **P3's letter** says everything but the focused unit is "lightweight read-only text". A waiting editor is read-only and is not live, but it is the full editor's view. Whether that reads as P3 kept or P3 relaxed is for the architect to say, and if relaxed it is the author's call.
 
 **Her standing rulings.** Free tiling: nothing here knows "left" or "right" or two; the rule is per pane. Never the same note twice in a split: untouched (`WorkspaceModel.select`). One live editor across all windows: invariant 1.
 
-**The overdraw, in each shape.** Neither fixes it. Both need the same small change: the pane row clips each pane and lays its content from its leading edge, so nothing draws outside a pane whatever it holds. Under B it matters more, because a surface too wide for its pane stays on screen while waiting. What a surface should DO below its floor is a separate question: be cut, fold (as the Library's controls do), stop the divider, or say it needs more room.
+**The overdraw, in each shape.** Neither fixes it. Both need the same small change: the pane row clips each pane and lays its content from its leading edge, so nothing draws outside a pane whatever it holds. Under B it matters more, because a surface too wide for its pane stays on screen while waiting: at a laptop's even split that is Blocks, Write with a side panel open, and a book's Book mode, and at a narrow divider most surfaces (part C's table). What a surface should DO below its floor is a separate question: be cut, fold (as the Library's controls do), stop the divider, or say it needs more room.
 
-**Size.** Three batches, inside the two units planned. U1a: the third kind, registration that follows liveness, the per-note latch; nothing visible changes; evidence is the existing pins word for word plus invariants 3 to 5. U1b: Write waits, and the masthead stays in both panes; evidence is the pins of this batch turned green and the walk at both widths. U2: the boards wait as themselves, `ReadTakesView` and the name line are retired, and the active pane's sign is built as the author chooses. U3: the clip.
+**Size.** Three batches, inside the two units planned. U1a: the third kind, registration that follows liveness, the per-note latch; nothing visible changes; evidence is the existing pins word for word plus invariants 3 to 5. U1b: Write waits, and the masthead stays in both panes; evidence is the pins of this batch turned green and the walk at both widths. U2: the boards wait as themselves (evidence: `SplitModeStabilityTests`, its waiting-pane pin above all), `ReadTakesView` and the name line are retired, and the active pane's sign is built as the author chooses. U3: the clip.
 
 **Editor-seam files:** `EditorView`, `EditorViewModel` (attach, the claims, the caret report, editability), `EditorSurfaceController` (the latch only), `PaneSurface` (the attach claim), `PaneTextAuthority`. Not touched: `BlockRangeIndex`, `EditorEditRouting`, crystallization, `EditorDocument`.
 
-##### 4. The recommendation
+##### 4. The recommendation, re-read against the numbers
 
-**Shape B, for the split, in the key window; windows left as they are and pinned so.** It is the only one of the three that delivers all five properties of the done line, it answers "you can't have anything but write open" instead of explaining it, and the invariants that protect the app from two live surfaces keep their pins unchanged, because the rule moves from "mounted" to "live" and stays one.
+**Shape B, for the split, in the key window; windows left as they are and pinned so.** It is the only one of the three that delivers all five properties of the done line; it answers "you can't have anything but write open" instead of explaining it; and the invariants that protect the app from two live surfaces keep their pins unchanged, because the rule moves from "mounted" to "live" and stays one.
 
-**What would change my mind:**
+**What the run changed:**
 
-- the build P-1 showing that a mounted pane does NOT hold its place, selection, Find or undo across a switch;
-- a typing cost in the active pane that grows with the waiting note;
-- the author saying that undo and Find need not survive a switch, and that Write (and Takes) are all she wants side by side. Then shape A, for less.
+- *Stronger.* For Write, B's column was an argument and is now a measurement (P-1, seven pins of seven). And what B saves is larger than I had read: four modes of six also lose their page on return, and a side panel closes.
+- *Weaker.* I had counted the first visible line as part of the need. It is not: shape A can hold it, by holding the outgoing view until the arriving one has landed. The need rests on undo, on Find while waiting, and on the modes.
+- *Confirmed as a real cost.* P-1 broke exactly what the 13f gate said it would: `aSplitWindowMountsExactlyOneDetailAndOneCommandHandler` went red on the handler count and on the registered note not following the active pane. Section 3's work is that.
+
+**The list of what would change my mind, taken in turn:**
+
+| Condition | Where it stands |
+|---|---|
+| A mounted pane does NOT hold its place, selection, Find or undo across a switch | SETTLED for Write: it holds. OPEN for the other modes: P-1 ran only the Write pins. The second window runs the mode suite on P-1, and if a mounted board does not hold still, U2 is a different size |
+| The active pane's typing slows with the waiting note's length | OPEN. Nothing here measured it |
+| The author says undo and Find need not survive a switch, and Write (and Takes) are all she wants side by side | HERS. Then shape A, for less |
+
+**The recommendation rests on no time.** The times taken tonight support no comparison between the builds, and only weakly the growth inside one. The one time that could overturn it is the second row above; it belongs to U1, on a quiet machine, before U1 closes. If the gate wants it first, P-1 can give a rough bound in a quiet window of about ten minutes.
+
+**What P-1 does not show:** that ⌘S, ⌘F or a menu act reaches the right pane (it does not, by design), that the keyboard follows the active pane, that a waiting pane refuses edits, or anything about windows. Those are U1's.
 
 ##### 5. What only the author can decide (for the orchestrator to put to her)
 
 1. **How the active pane is shown.** With both headers the same height, what marks it: full ink against muted ink in the header, the accent on one edge, or both.
 2. **A click on a word in the waiting pane:** the caret goes where she clicked (the Mac's habit), or the click only wakes the pane and her old place is kept.
-3. **A surface too narrow to fit:** the four choices above, asked from part C's table.
+3. **A surface whose pane is too narrow for it:** the four choices above, asked from part C's table. The everyday case is a laptop's even split with Blocks, a side panel, or a book's Book mode; everything else fits there.
 4. **The wide pane's column** (QUESTIONS #117): under shape B a waiting note keeps Write's 680-pt centred column, where today it runs the pane's full width.
+
+##### 6. The pin plan beyond what is written
+
+| Pin | Its assertion | State |
+|---|---|---|
+| `SplitModeStabilityTests.aWaitingPaneShowsItsOwnModeWhereSheLeftIt`, six modes at two sizes (Q-5) | After the other pane is made active, the waiting pane's page fills the same rectangle of the pane, its words stand in the same column (left edge and measure), its length is within a twentieth, and the same line, text pane or offset is at the top, each to 1 pt. Geometry only: a perfect double would pass | WRITTEN, not compiled, not run. Expected RED in all twelve cases today |
+| `SplitModeStabilityTests.aPaneComesBackInItsModeOnItsPage` | the same place on return | corrected to compare Write's line; not run since |
+| The surface is never rebuilt (invariant 3) | the pane's text view and scroll view are the same objects (`===`) before and after five round trips | U1a; it names shape B's build, so it is not written here |
+| A waiting pane takes no edit (invariant 4) | with a pane waiting: its text views answer `isEditable == false`; a routed act, a drop and the find bar's Replace leave its text unchanged; its undo is not reachable by ⌘Z | U1a |
+| The latch is per note (invariant 5) | a structural flight begun from one surface refuses a second one on the same note from another | U1a |
+| Windows as they are | the readings of `theOtherWindowBecomingKey`, asserted | U1a |
+| The keyboard follows the active pane | after a switch the window's first responder is the active pane's text view, and typing lands there | U1b |
+| Typing cost | the keystroke measurement above, bounded | U1b, quiet window |
+
+#### E. Findings to ticket, or to pull in at the gate
+
+- **F-1, a book's live note loses its state when its pane waits.** `BookViewModel.liveFocusedPostID` answers nil while the pane is not the active one, so the Outline's live editor is swapped for the read tier and a new one is made on return: from the code its selection and text undo go with it, while the page stays (one scrolling page holds the whole book). READ, NOT MEASURED. `SplitBookTests.aBooksLiveNoteAcrossASwitch` is written to measure it.
+- **F-2, a book's modes overflow a narrow pane.** At a laptop's even split only Book does: 649.0 pt of surface in a 514.0-pt pane, 67.5 past each edge. At the divider's floor all five do: Outline +125, List +66, Index +96, Book +247, Read +94 (Terminal). Study PENDING.
+- **F-3, Read, Lenses, Compare and Blocks forget their page** whenever they are mounted again: 2,400 pt to 0 in each, both sizes. In a split it happens on every click across. From the code it happens on a mode switch in one pane too, which was not measured.
+- **F-4, opening a side panel moves the page she is reading**: three lines at the laptop size, about as much at the large one, where the text does not even re-wrap. Measured, not traced; nothing to do with the split.
+- **F-5, summoning the quick note or clicking another window takes the first window's editor down** (part B's windows row): 72 pt of header, the page to the top, undo and Find gone. The windows half of this run's complaint, left out of it by the proposal.
 
 ## LIVE STATUS (the orchestrator's)
 
