@@ -164,3 +164,11 @@ So: **2 of 2 in a split, once in each pane; 0 of 1 with one note; not by narrowi
 | 7, short notes | Two notes of three paragraphs side by side; Read, "read", "pages" (11:56:38) | **FROZEN** (99–100% CPU in four readings, no answer). Plain kill, clean restart |
 
 So on the released code: **4 of 4 in a split** (two long, once per pane; one long with typing; one short), 0 of 1 with one note. A note's length does not matter, and typing is not lost beyond its last second. The four notes of these tries were deleted through the app. VX-1435 carries both results.
+
+**One more try on the released code, asked for by the orchestrator after a reading of the code (14:57 to 15:00, the claim `vx-1397`).** The reading: Read's index column sizes itself from the width its row took (`Core/Views/SideColumn.swift`), so the freeze might be the pane's width alone, and one note in a narrow window might freeze too. **The try says no.**
+
+| Try | What was done | What the app did |
+|---|---|---|
+| 8, one note, narrow | One sixty-paragraph note, no split; Read, "read", "pages" at 1270 wide (14:58:29); the window narrowed straight to 700 while in pages (14:58:41; it accepted 700); then "continuous" and "pages" pressed again at 700 (14:59:19) | No freeze at any step: CPU 0 to 0.7, the window answers. At 700 the surface is drawn wider than its room (the index column over the sidebar's edge, the page cut at the right): it overflows, it does not loop |
+
+A pane in a 700-wide window is about 470 pt, narrower than a split's 519, so **width alone is not the cause; the split is.** What in the split does it is not traced. A correction to this file's earlier sentence about the samples: the frames named there (`NotePagesView.body` and `flipBar`; `MastheadRowTwo` and `TrailingFlow`) are what the main thread was re-doing in each turn of the loop — the pages view's body evaluated again, and the note's masthead row laid out again — and they are not one nested call; the bar itself holds neither of those two layouts. The app opened in another study's wing (MNU); Home was chosen and read back before the note was made, and the app was left on Home's Bookcase.
