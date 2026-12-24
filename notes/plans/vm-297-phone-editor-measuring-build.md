@@ -739,9 +739,38 @@ B1 needs a build place and turns for hosted tests; B2 to B4 need the simulator. 
 
 - Piece 1, the compile stop (R-A6, `Measuring/MeasuringOnly.swift`): WRITTEN, UNCOMPILED. Read from `project.pbxproj`: the folder group `VariorumMobile` (`E1D2175D…`) is listed by one target, `VariorumMobile`, under `fileSystemSynchronizedGroups`; it has no exception set; and no file of it is listed by name anywhere. So the phone app's target alone compiles `Measuring/`, and the Mac app, the test targets and the command-line tool never meet the stop. The flag is set on one line of the project file, the phone target's Debug configuration. PENDING: the proof agreed for R-A6 (the target's Release settings, read).
 - Piece 2, the no-request fence (R-A2): WRITTEN, UNCOMPILED. `Measuring/MeasuringFence.swift`, put up by the first line of `MeasuringStart.bootstrap()`, ahead of everything else in it; `Measuring/MeasuringLog.swift` is the one place this build's own lines are written. The launch's check asks for `https://127.0.0.1:9/measuring-self-check` through `URLSession.shared.data(for:)`, the clients' own call; the fence notes the check when it meets it, so a refusal by anything else is not taken for the fence's. The door for later code is one number, `MeasuringFence.refusedRequests`, which leaves the check out. In a test runner's host the fence is up and the check is not made. PENDING: that it compiles, and all of A8.
-- Piece 3, the trace the fence rests on: NOT STARTED.
+- Piece 3, the trace the fence rests on: WRITTEN below (T6), read from the code and from Apple's header. Every client consults the fence. PENDING: the launch's own check, which proves it in a run.
 - Piece 4, the script of the first simulator turn: IN PROGRESS. Its code is WRITTEN, UNCOMPILED: `Measuring/MeasuringRehearsal.swift`, compiled for a simulator only, so a phone's build holds none of it. It says what the app's root shows by name ("words card", "shell"), which is how a run knows when to end the first launch and when a picture may be taken; `-MeasuringNote` makes or finds one made-up note (A3); `-MeasuringKeyboard` and `-MeasuringSheet` raise a keyboard over the home page and a plain sheet, and say how the mark stands (A6). The script itself: NOT STARTED.
 - Piece 5, the script of the stand-in turn: NOT STARTED.
+
+#### T6 — what the fence rests on (for A8; read from the code and from Apple's own header, not run)
+
+**Every network client of the phone build sends through the shared session, and the shared session consults the fence. None would pass it.** Two facts carry that:
+
+- *Apple's header, in the iOS 27 simulator SDK on this Mac.* `NSURLSession.h`, on `sharedSession`: it "uses a shared custom networking protocol list (configured with `+[NSURLProtocol registerClass:]` and `+[NSURLProtocol unregisterClass:]`)". The same header, on `protocolClasses`: a class registered that way goes to that default session and not to a session made from a configuration of its own. `NSURLProtocol.h`, on `registerClass:`: the class registered last is asked first, and the first to say yes takes the request. Nothing else in the phone's sources registers one.
+- *The clients.* Each was read at its initializer and at the one place the app makes it:
+
+| Client | Its session, in its own file | Made in the app at | Session handed in there | Asks the fence |
+|---|---|---|---|---|
+| `AuthSession` (the sign-in, `Shared/AuthSession.swift`) | `URLSession.shared`, by name, unless a test hands an `http` closure | `AppBootstrap.authority` | none; no `http` closure | Yes |
+| `SupabaseTransport` (the sync rounds, `Sources/VariorumCore/Sync/`) | the initializer's default, `.shared` | `AppServices.init` | none | Yes |
+| `AccountLifecycleClient` (`Sources/VariorumCore/Auth/`) | the initializer's default, `.shared` | `AppServices.init` | none | Yes |
+| `AccountVaultClient` (`Sources/VariorumCore/Protection/Wire/`) | the initializer's default, `.shared` | `WireVaultLeaf.live`, which this build never calls (the start hands `UnreachableVaultLeaf`) | none | Yes, and it is never made |
+| `KeyVaultClient` (`Sources/VariorumCore/Crypto/`) | the initializer's default, `.shared` | nowhere in the app | | Yes, and it is never made |
+
+*What else was looked for, over `Sources/VariorumCore`, `Shared` and `VariorumMobile`:* `URLSessionConfiguration`, a web view, `NWConnection`, streams, sockets, `AsyncImage`, link previews, CloudKit, and a remote address given to `Data(contentsOf:)` or `String(contentsOf:)`. There is none; every `contentsOf:` read is of a file. The packages the phone links hold one mention between them, swift-dependencies' `\.urlSession` value, whose live value is again `URLSession.shared` and which nothing here reads. The prebuilt SQLCipher binary imports no network function.
+
+*Outside the fence, and outside this app:* a link in a note, which is handed to the system and opens in the browser; and `NWPathMonitor`, which reads whether there is a network, sends nothing, and starts only with a sync chain. The rule that no link is pressed in a run is therefore still a rule and not something the fence does.
+
+*Nothing more is needed, so nothing is proposed.* What would break this is a session made from a configuration of its own. Unit B must not add one; the check is `grep -rn URLSessionConfiguration` over the three folders, which finds nothing today.
+
+*How a run shows it.* The launch's check goes through `URLSession.shared.data(for:)`, the same call the five clients make, and is noted by the fence itself when it arrives there. So "fence: up; it refused the launch's own check" can be printed only if that road consults the fence in the running app.
+
+*If the fence were down,* the check would go to this device's own loopback, by number, on a port nothing listens on, with no cookies and no body. On a simulator "this device" is the Mac itself. One thing could carry it further, a web proxy set for the machine: the first turn's script reads that none is set before it launches anything.
+
+*For unit B.* `MeasuringFence.refusedRequests` reading 0 says "nothing asked" only in a process whose own check was refused by the fence. A record's header should carry both, and the second is a line of code more in `MeasuringFence`. Not built: the ruling asked for the count alone.
+
+*One more difference from today's app, for T5's list:* at each launch, one request made and refused off the main actor, and so one early use of the shared session.
 
 ## 5. Ledger
 
