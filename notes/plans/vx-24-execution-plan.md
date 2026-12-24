@@ -263,15 +263,24 @@ One implementer session per batch. One ladder over the run's whole diff.
 
 ### Batch 1a record
 
-**LIVE STATUS** (the implementer writes this at its first commit and flips it with each piece)
+**NOT DONE in this batch, by the brief:** archived blocks, the blocks a merge or divide left behind with their lineage links, saved Versions, references (batch 1b); the published kind (batch 3); any file on disk, any door, any app-target file (batch 2). No existing source file was edited.
+
+**LIVE STATUS** (flipped in the same commit as each piece)
 
 | Piece | Status |
 |---|---|
-| the model and codec | NOT-STARTED |
-| the export read | NOT-STARTED |
-| the import operation | NOT-STARTED |
-| the tests and the soak | NOT-STARTED |
-| the whole core package | NOT-STARTED |
+| the model and codec | DONE — `Sources/VariorumCore/Domain/VariorumFile.swift`, `Tests/VariorumCoreTests/VariorumFileCodecTests.swift` (16 tests green) |
+| the export read | NOT-STARTED — settled design: `Queries.workingCopy(_:postID:contents:)` in a new `Queries/WorkingCopyExport.swift`, answering nil for a note that is not a live post. It walks the note's live placements and reuses `blockFan`, `commitHistory` (reversed), `blockComments`, `blockTags`, `postTags`, `lenses` and `lensChoices`, so the file holds what the app shows. File ids are numbered after the options are applied, so a gap never tells a reader that something was left out |
+| the import operation | NOT-STARTED — settled design: `Operations.importWorkingCopy(_:wingId:)` in a new `Operations/Operations+WorkingCopyImport.swift`. It validates again, then in one write: `insertPost`, a block per block through `copyFan` (the one fan-copy machine: fresh ids, statuses, order-free parents), locks, commits, comments, block tags (`adoptPath`), Lenses and their picks, the note's own fields, then `applyDocumentTags`. One entry through `registerMintedContainerEntry`. Rows the store orders by `(created_at, id)` get ids that ascend within one stamp, so equal dates keep their order |
+| the tests and the soak | IN-PROGRESS — the codec's are done; the round trip, the two-copies, the separate-library, the options, tags, undo and soak suites follow their pieces |
+| the whole core package | NOT-STARTED — PENDING |
+
+**PROVISIONAL calls** (each with its alternative)
+
+| Id | Built | The alternative |
+|---|---|---|
+| P-24-B1a-1 | The JSON is indented with its keys in alphabetical order, and a field that says nothing (no name, not locked, no comments) is left out | One compact line, or a hand-written field order with the header first |
+| P-24-B1a-2 | A field this build does not know is passed over. An unknown `variorum` number or `kind` is refused | Refuse any unknown field, so nothing is ever dropped unsaid. It waits on the reader's lead with the memo's §7 |
 
 ## 7. Ledger
 
