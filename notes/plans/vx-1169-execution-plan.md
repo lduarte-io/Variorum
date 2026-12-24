@@ -202,6 +202,20 @@ One fresh `opus-implementer` per batch; each batch is one unit, none phase-sized
 
 *(Each implementer writes its LIVE STATUS table here at the start of its batch and flips it per commit.)*
 
+### Batch 1 — what read_note and the listings carry
+
+**LIVE STATUS** (a line is flipped in the commit that lands its piece; a claim not yet verified says PENDING)
+
+| # | Piece | Contract | Status |
+|---|---|---|---|
+| B1-1 | `starred: true` on `list_notes` rows (every listing shape) and `list_books` rows (books and gatherings) | A-1169-1 | NOT STARTED |
+| B1-2 | `locked: true` per take, `sealed: true` per note on `read_note`'s JSON forms, live reads only | A-1169-2 | NOT STARTED |
+| B1-3 | `with_references`: first what a saved version holds, then the read | A-1169-3 | NOT STARTED |
+| B1-4 | `with_deleted_comments`, and the `restore_comment` pointer both ways | A-1169-4 | NOT STARTED |
+| B1-5 | The two-store arms and the page-budget suites grown for the new carriage | G-2, G-6 | NOT STARTED |
+| B1-6 | The whole MCP module and the touched core suites, headless | — | NOT STARTED (PENDING) |
+| B1-7 | The comment pass over the touched files; this record brought current | — | NOT STARTED |
+
 ## 11. Waiting on her (asked in the L-mcp tab, 2026-12-23, late evening MST)
 
 1. **VX-146's write half.** Her Nov 24 ruling widened VX-146 to URL references written on the wire (attach at write new; remove and reorder at edit; a file reference stays hers). This umbrella is the reads. Build the write half here as a fourth batch, or seat it as its own ticket for a later run? Until answered: the read is built, VX-146 stays open.
