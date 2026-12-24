@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!-- The measuring build of the phone app (VM-297), and no other build.
+	     Its keychain is its OWN group alone. The shared group both released
+	     apps list is absent on purpose, so nothing this build writes, reads
+	     or deletes can reach an item of theirs, and no item it writes can
+	     travel by iCloud Keychain. Its Apple key is kept in memory instead
+	     (`MeasuringAppleKeysLeaf`). -->
+	<key>keychain-access-groups</key>
+	<array>
+		<string>$(AppIdentifierPrefix)$(PRODUCT_BUNDLE_IDENTIFIER)</string>
+	</array>
+</dict>
+</plist>
