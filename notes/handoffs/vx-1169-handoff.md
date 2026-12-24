@@ -21,8 +21,9 @@ An AI client you share with can now ask for things it could only guess at before
 3. **One paragraph that is yours to word.** `notes/mcp-invisibility-residuals.md` holds a paste-ready public paragraph saying hiding fails "in only one kind of moment: when something hidden is in the way of what the AI asked to do". Since this run that is one case short: a listing can show a note waiting at a book because of something hidden. The paragraph was left as you had it, with a line under it. (VX-1254, already waiting on you, is about the same public claim.)
 4. **A wording pass over the new words:** the two new tools' descriptions and the changed ones, the Activity lines ("listed a book’s Arrivals", "listed the tags on its shared notes", and their refused forms), and the field guide's one new sentence on the Read card: "It can also see what is starred, locked or sealed, read a note's deleted comments and the names and links of its references (never a file itself), and list the tags on your shared notes and which of those notes wait at a book's Arrivals."
 5. **Two tickets that need your call:** VX-1422 (undoing an AI's added take sends it to the note's tray even after you have locked it: should that undo refuse?) and a home for VX-1425 (item 1's last question; no umbrella fits it).
-6. **Your real library's field guide** keeps the old Read card until you re-seed it (Help ▸ Restore Field Guide…), behind the safety copy.
-7. **The site's public MCP guide page** does not name these reads. Its update is already ticketed (VX-1201); say if it should cover them.
+6. **One thing seen on the walk that you may want to look at:** a locked take looks like any other take until you open its menu, where it says "Unlock this take". Nothing is ticketed for it; say if a locked take should show a lock.
+7. **Your real library's field guide** keeps the old Read card until you re-seed it (Help ▸ Restore Field Guide…), behind the safety copy.
+8. **The site's public MCP guide page** does not name these reads. Its update is already ticketed (VX-1201); say if it should cover them.
 
 ## What the run did
 
@@ -56,3 +57,4 @@ Tickets filed:
 - [ ] VX-1426 (Low, Bug, Backlog): a book's Arrivals row says another book owns a waiting note when the book it waits at is the one that owns its notes.
 - [ ] VX-1427 (Low, Bug, Backlog): a sync repair treats a gathering's leftover row as a book's, so a book's row can be sent to waiting while no book holds the note (read in the code).
 - [ ] VX-1428 (Low, Debt, Backlog): the AI door's list of known leaks gives a count of its test cases that is out of date, and nothing checks the number.
+- [ ] VX-1432 (Low, Bug, Backlog): an AI's ask to read a note stayed on the note after a wider share already let that AI read it (seen once on the walk).
