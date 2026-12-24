@@ -17,7 +17,9 @@
 | 4 | The fixes: the Bookcase (`2bbd5da37`) · Snippets (`ae10151c9`) · read back once (the commit after) | WRITTEN, NOT YET COMPILED |
 | 5 | The continuation's read of the product diff, before any build | DONE — two edits: the import pin's words (`8fba2177b`), the board's own target (`94c471ac5`) |
 | 5b | The fixed tree, `DerivedData/vx1361-b3` | **PAUSED, WAITING FOR BUILDS FREE.** `bft-b3-fixed-1`, started 02:43 at `8113aaf4f` plus the two edits of row 5: the app compiled and linked, 643 of about 921 test files compiled, no error so far |
-| 5c | The early check for a DEBUG-only name; the old tree, `DerivedData/vx1361-b3-old`; the WINDOW PLAN's SHAs | NOT STARTED |
+| 5c | The early check for a DEBUG-only name · the counts by declaration · the checklist against batch 2's | DONE (this commit); the sweep is run again if a product line changes after it |
+| 5d | One print-only probe the strip's pins rest on (does a picture of a hosting view draw what stands under a mask; what does AppKit hear when a drop's action answers no), written, not compiled | WAITING FOR BUILDS FREE |
+| 5e | The old tree, `DerivedData/vx1361-b3-old`; the WINDOW PLAN's SHAs | NOT STARTED |
 | 6 | The window: O1, F1, F2 | PENDING the orchestrator's GO |
 | 7 | The walk (the checklist below, batches 2 and 3) | PENDING its driver |
 
@@ -56,9 +58,13 @@
 1. **A pin still asked for the old words.** `ImportFacesTests.droppedTextLandsInThePoolAsScraps` wanted "Added to the pool.", which P-1361-B3-5 changed; the fixed tree would have failed there. It asks for "Added to Snippets." now (a group its door did not name takes the page's name). `8fba2177b`.
 2. **The board's own target did not share the light it lends.** One outline is set by the board's target and by everything standing on it. A row or a header sets it again as the file moves, so another target's late farewell cannot put it out; the board's own did not, so a file carried off a row onto bare board could go dark there and stay dark, if AppKit tells the row second. The board wears the same target now (`OnBoardDrop` with no drags of its own), and `theOutlineStandsAsAFileCrossesFromARowToTheBareBoard` drives the crossing both ways round. `94c471ac5`. Which of the two AppKit tells first cannot be read off screen; walk row D3 shows it.
 
+3. **Every lit face against the rule, read beside the operations.** A book's row lights on the facts `addPostToReading` and `collectPostIntoSmartReading` refuse on, in their order (the wing, finished, already in, the note cap, then the ownership choice, which opens a sheet and so lights); an archived note joins a book and is refused by a gathering, and the rule says the same. A shelf's name and its drop ask one function. No drop's act changed but P-1361-B3-8's (a shelf dropped where it stands is not taken) and a file on a row or a header. The strip's height and every chip's place come out unchanged by arithmetic: 10 + (chip + 2) + 8 before, 4 + (chip + 14) + 2 now, the same middle.
+4. **New words, sentence case, all PROVISIONAL:** "Added to ‹group›.", "There is no group to add it to yet — make one first."; the Bookcase's 'Added to “X”.' is the chip's own. **No DEBUG symbol is added or used** by the batch's product files.
+5. **The early check for a DEBUG-only name** (the text sweep over this tip and over `origin/main` at `4950031a5`): four entries are new by name and file, all of them the word `_`, an argument without a label (`NoteDragToken.swift`, `BookcaseDropLight.swift`, `NoteRowDrop.swift`, `OnBoardDrop.swift`); three files hold more of the same `_` than on main and one holds fewer. None is a DEBUG name. The compiler stays the authority.
+
 ## THE PINS
 
-Read as drawn: `VariorumTests/DropPicture.swift` compares two pictures of the mounted face, so a light in the ground's own ink fails (a light counts at 3 to 1). `BookcaseDropLightTests` (8 tests) and `SnippetsDropTests` (5) drive the real targets through AppKit's four steps.
+Read as drawn: `VariorumTests/DropPicture.swift` compares two pictures of the mounted face, so a light in the ground's own ink fails (a light counts at 3 to 1). `BookcaseDropLightTests` (9 tests) and `SnippetsDropTests` (5) drive the real targets through AppKit's four steps.
 
 | Test | On the OLD tree | On the fixed tree |
 |---|---|---|
@@ -69,18 +75,19 @@ Read as drawn: `VariorumTests/DropPicture.swift` compares two pictures of the mo
 | `aNoteThatJoinsABookIsSaid` | RED: nothing said | GREEN |
 | `aFileOverWhatStandsOnTheBoardIsTheBoardsImport` (×2: a row, a header) | RED: the target refuses it | GREEN |
 | `aNoteOverARowThatWouldOnlyRefuseIsDark` (holds it, finished, full, shows it, a deleted tag's rule), `whatTheRuleReadsOfAHeldNote` | GREEN (guards) | GREEN |
+| `theOutlineStandsAsAFileCrossesFromARowToTheBareBoard` (×2: either target told first) | GREEN (a guard of the shared light) | GREEN |
 | `theTargetUnderTheDragLights` (×2: words, a file; the listing, the zone) | RED | GREEN |
 | `whatLandedIsSaidOnThePagesOwnLine`, `whatDidNotLandIsSaidToo`, `withNoGroupTheDropIsDarkAndSaysWhy` | RED: silence | GREEN |
 | `aSnippetsOwnDragLightsNothing` | GREEN (a guard) | GREEN |
 
-Edited, nothing loosened: `DragPayloadTests` names the rows' new call, the one delegate that stands on the board, and holds what it takes to declared tokens; `BookcasePlacingGripTests`' header names the row's drop where it is now.
+Edited, nothing loosened: `DragPayloadTests` names the rows' new call, the one delegate the board and what stands on it wear, and holds what it takes to declared tokens (its three source pins re-read headless over this tree by a script of the same walk: no unnamed source or target, every count as named); `ImportFacesTests` asks for the drop's new words; `BookcasePlacingGripTests`' header names the row's drop where it is now.
 
 ## PROVISIONALS
 
 - **P-1361-B3-1 — how a shelf's name lights.** Built: a 2-pt outline in the drop ink, reaching 7 pt above and below the name. The strip's sitting (§7) ruled a hairline there; the hairline cannot be seen, and her later rule wants every drag to show where it lands. Alternatives: the outline on the name's own edge (seen only where the book's title is narrower than the name); or the title hangs below the pointer over the strip (it touches her "where your cursor is").
 - **P-1361-B3-2 — which books light under a note.** Lit: a plain book, an owned one that will ask copy or move, a gathering that will tag it. Dark: a book that has it, a gathering that shows it, a finished or sealed book, one at its note cap, an archived note over a gathering, a gathering whose rule can take no note. The refusing ones still take the drop and say why, as a finished book's page does. Lit and then refused, because the hold cannot tell: a gathering whose rule this one note cannot meet (a date, a kind, a "not" it wears). Alternative: light every row whose drop says something.
 - **P-1361-B3-3 — the landing's words:** 'Added to “X”.', the note's own Add to Book's, as a receipt under her receipt style. There is no ⌥⌘Z for it, as before; the road back is Remove from This Book. A note dropped on a book that has it still says nothing. Alternative: the receipt carries an "Open ›".
-- **P-1361-B3-4 — where Snippets says it.** Built: the page's own line above the dashed zone, where its other acts speak; like theirs it stands until the next act or until she leaves the page. Alternative: the status seam, whose quiet line this page does not draw, so under the quiet style she would see nothing.
+- **P-1361-B3-4 — where Snippets says it.** Built: the page's own line above the dashed zone, where its other acts speak; like theirs it stands until the next act that speaks there or until she leaves the page (typing a snippet says nothing, so it leaves the line alone). Alternative: the status seam, whose quiet line this page does not draw, so under the quiet style she would see nothing.
 - **P-1361-B3-5 — the words on Snippets:** "Added to ‹group›." (the import's own "Added to the pool." was never shown, and "pool" is not a word this page says). It names the group because with "all snippets" picked the drop lands in the first one. Its refusals keep the import's words ("Skipped: Photo.png (not plain text).", "nothing to import").
 - **P-1361-B3-6 — which of the two lights.** Built: the one under the pointer; the listing by the import outline, the dashed zone by its own edge closing into a line and its words darkening. Alternative: either one lights both, since both do the same thing.
 - **P-1361-B3-7 — a drop with no group at all.** Built: dark, and "There is no group to add it to yet — make one first." (before: silence). Alternative: make the group, as typing a snippet there does.
@@ -102,7 +109,7 @@ Edited, nothing loosened: `DragPayloadTests` names the rows' new call, the one d
 
 **1. The products.** *(SHAs PENDING the builds.)*
 - **FIXED** — `App/Variorum/DerivedData/vx1361-b3`, the last commit that touches `App/`.
-- **OLD** — `~/dev/variorum-vx-1361-b3-old`, a throwaway worktree detached at that commit with the fix commits' PRODUCT files put back to the pins commit's (`git diff adbe72af0 HEAD -- App/Variorum/Variorum | git apply -R`; keep the seam `62be09aee` and every test file). Its DerivedData is `App/Variorum/DerivedData/vx1361-b3-old` in THIS worktree. After the window: `git worktree remove --force ~/dev/variorum-vx-1361-b3-old`; not before, since the source pins read their own tree.
+- **OLD** — `~/dev/variorum-vx-1361-b3-old`, a throwaway worktree detached at that commit with the fix commits' PRODUCT files put back to the pins commit's (`git diff adbe72af0 HEAD -- App/Variorum/Variorum ':(exclude)App/Variorum/Variorum/Features/BookView/BookPanelView.swift' | git apply -R`; the file left out is main's Release fix, no part of this batch; keep the seam `62be09aee` and every test file). Its DerivedData is `App/Variorum/DerivedData/vx1361-b3-old` in THIS worktree. After the window: `git worktree remove --force ~/dev/variorum-vx-1361-b3-old`; not before, since the source pins read their own tree.
 
 **2. The commands** (zsh, from `~/dev/variorum-vx-1361/App/Variorum`):
 
@@ -113,7 +120,7 @@ old=(BookcaseDropLightTests SnippetsDropTests BookcaseDragFaceTests)
 pins=($old DragPayloadTests DragTypeDeclarationTests MembershipChoiceTests ImportFacesTests SidebarImportDropTests)
 old=(${old/#/-only-testing:VariorumTests/}); pins=(${pins/#/-only-testing:VariorumTests/})
 reg=(
-  AddToBookMintTests AllWingsLibraryTests AllWingsSwitchedOutTests ArchivedBooksGroupTests ArchivedMarkTests
+  AddToBookMintTests AlertCancelSweepTests AllWingsLibraryTests AllWingsSwitchedOutTests ArchivedBooksGroupTests ArchivedMarkTests
   ArrivalsDoorPlacementTests AscentDoorTests AscentRoutingTests BindDoorTests BlockHistoryPaneTests
   BlockTagSheetVoiceTests BookAnchorTests BookArchiveDeclarationTests BookArchiveDoorActTests
   BookAscentDeclarationTests BookCarryTests BookChooserOrderTests BookCollectingDoorsTests
@@ -123,7 +130,8 @@ reg=(
   BookcaseGatheringCountTests BookcaseHintYieldsTests BookcaseMastheadPopoverTests BookcaseOutsideWriteTests
   BookcasePlacingGripTests BookcaseQuickEntryPlacementTests BookcaseRowFreezeTests BookcaseStarredShelfBrainTests
   BookcaseStarredShelfDropTests BookcaseStripChipTests BookcaseViewModelTests CRLFImportDoorTests
-  CalloutEmojiPickerTests CalloutSwatchTests CalmPageHoverTests CapabilityRegistryTests ComesBackReceiptTests
+  CalloutEmojiPickerTests CalloutSwatchTests CalmPageHoverTests CapabilityRegistryTests ChromeLineLimitTests
+  ComesBackReceiptTests
   CommitVocabularyTests ConfirmationsSettingTests ContextBarTests CopyInFlushFirstTests CopyRegisterPinTests
   DeadVocabularyTests DebugOracleTeardownTests DivergeDoorTests DocumentImportDoorTests DuplicateBookNameDoorTests
   DuplicateDoorsTests GatheringCollectReceiptTests GatheringCollectStarReceiptTests GatheringKindWordTests
@@ -146,7 +154,7 @@ reg=(
   TutorialCurrencyTests TutorialDeletionActsTests TutorialDoorTests TutorialFannedMatrixTests
   TutorialLibraryActsTests TutorialLookingActsTests TutorialMCPChapterTests TutorialPrivacyChapterTests
   TutorialStructureActsTests TutorialTakesActsTests TutorialWherePlacesActsTests TutorialWritingActsTests
-  VM61MacStatusSeamPinTests VX1134TagNameInkTests VX176LibraryTintTests VX349ListHeaderRestTests
+  UnfiledWordTests VM61MacStatusSeamPinTests VM62MacRefusalWordsPinTests VX1134TagNameInkTests VX176LibraryTintTests VX349ListHeaderRestTests
   VX350NarrowLibraryTests VX350SearchToggleMountTests VX384LibraryFollowsMintsTests VX385PoolQuietReceiptTests
   VX895SearchFacetHeaderTests VocabularySweepTests WingBookMoveDoorTests WingChordsAndLabelDoorTests
   WingContentsArchivedWordsTests WingDeliberateLandingTests WingSwitcherChordTests WordsBandSurfaceTests
@@ -156,15 +164,15 @@ reg=(${reg/#/-only-testing:VariorumTests/})
 #   -- xcodebuild test-without-building -xctestrun "$X|$XO" -destination 'platform=macOS' "${sel[@]}"
 ```
 
-`reg` is every top-level suite of a test file that names a changed type, plus the status seam's and the vocabulary suites, the literal-colour pin and the window-teardown suites, minus `pins`. **The counts are of tests that execute**, read from the suites' declarations with comments and string literals taken out; the same count gives batch 2's list 812, which is what its window ran. **Left out, each skipping whole by its own knob:** `DebugOracleSingletonWindowTests` (7), `LibraryListFaceRigTests` (5), `LibraryControlsU3cProbe` (3), `MCPAsksWaitCaptureTests` (1), `MCPShareFacesCaptureTests` (1). No suite in the list holds a test that skips.
+`reg` is every top-level suite of a test file that names a changed type, plus the status seam's and the vocabulary suites, the literal-colour pin, the window-teardown suites and four quick walks of the whole app's sources (alerts, line limits, two word lists), minus `pins`. **The counts are of tests that execute**, counted twice, by each session's own reader, from the suites' declarations with comments and string literals taken out; the same count gives batch 2's list 812, which is what its window ran. Checked by name: every suite of every test file that names a changed type or a changed source file is in `pins` or `reg`, but for the five below. **Left out, each skipping whole by its own knob:** `DebugOracleSingletonWindowTests` (7), `LibraryListFaceRigTests` (5), `LibraryControlsU3cProbe` (3), `MCPAsksWaitCaptureTests` (1), `MCPShareFacesCaptureTests` (1). No suite in the list holds a test that skips.
 
 **3. The legs** (normal host; none takes the front; no knobs):
 
 | Leg | Products · selection · `--expect-at-least` | Predicted, before it runs | Min |
 |---|---|---|---|
-| **O1** — the pins RED ON OLD | `XO` · `old` · 22 | 22 tests in 3 suites. **Exactly these 10 fail:** in `BookcaseDropLightTests` `aBookHeldOverAShelfsNameLightsItWhereItCanBeSeen` · `aBookLiftedInAnotherWindowLightsHereToo` · `aShelfDraggedAlongTheStripShowsTheLineItLandsAt` · `aNoteHeldOverABooksRowLightsWhereItWouldAct` · `aNoteThatJoinsABookIsSaid` · `aFileOverWhatStandsOnTheBoardIsTheBoardsImport`; in `SnippetsDropTests` `theTargetUnderTheDragLights` · `whatLandedIsSaidOnThePagesOwnLine` · `whatDidNotLandIsSaidToo` · `withNoGroupTheDropIsDarkAndSaysWhy`. The other 12 pass. `DragPayloadTests` is not in this leg: it names the new calls. **A pin green here is HOLLOW: recorded, never "fixed"** | ≈ 2 |
-| **F1** — the pins GREEN ON FIXED | `X` · `pins` · 66 | "✔ Test run with 66 tests in 8 suites passed" | ≈ 2.5 |
-| **F2** — every suite that mounts or reads a changed face | `X` · `reg` · 966 | "✔ Test run with 966 tests in 159 suites passed", none skipped. Watched in it: `BookcaseRowFreezeTests` (the row's drop left the button's label; that pin rests on the row's geometry observer), `BookcaseCensusOverlayTests` and `BookcaseMastheadPopoverTests` (the strip's padding moved inside its scroll view; nothing may move) | ≈ 8 |
+| **O1** — the pins RED ON OLD | `XO` · `old` · 23 | 23 tests in 3 suites. **Exactly these 10 fail:** in `BookcaseDropLightTests` `aBookHeldOverAShelfsNameLightsItWhereItCanBeSeen` · `aBookLiftedInAnotherWindowLightsHereToo` · `aShelfDraggedAlongTheStripShowsTheLineItLandsAt` · `aNoteHeldOverABooksRowLightsWhereItWouldAct` · `aNoteThatJoinsABookIsSaid` · `aFileOverWhatStandsOnTheBoardIsTheBoardsImport`; in `SnippetsDropTests` `theTargetUnderTheDragLights` · `whatLandedIsSaidOnThePagesOwnLine` · `whatDidNotLandIsSaidToo` · `withNoGroupTheDropIsDarkAndSaysWhy`. The other 13 pass. `DragPayloadTests` is not in this leg: it names the new calls. **A pin green here is HOLLOW: recorded, never "fixed"** | ≈ 2 |
+| **F1** — the pins GREEN ON FIXED | `X` · `pins` · 67 | "✔ Test run with 67 tests in 8 suites passed" | ≈ 2.5 |
+| **F2** — every suite that mounts or reads a changed face | `X` · `reg` · 976 | "✔ Test run with 976 tests in 163 suites passed", none skipped. Watched in it: `BookcaseRowFreezeTests` (the row's drop left the button's label; that pin rests on the row's geometry observer), `BookcaseCensusOverlayTests` and `BookcaseMastheadPopoverTests` (the strip's padding moved inside its scroll view; nothing may move) | ≈ 8 |
 
 **≈ 12.5 minutes of legs, ≈ 16 with the checks.** After each leg: zero instances by path, new `Variorum-*.ips` (and under `Retired/`), `pgrep -fl "Problem Reporter"`. Two windows must not share the screen with a pin that reads pictures; a load under 30 is better. If a pin fails on BOTH trees in the same place, suspect the picture or the driver first (`DropPicture`, `SwiftUIDropDrive`), and say so.
 
@@ -172,7 +180,7 @@ reg=(${reg/#/-only-testing:VariorumTests/})
 
 **Rows marked B2 are batch 2's own, never walked: its record's checklist, folded in here with its row names kept.** Seeing a light needs a real drag; no pin proves the system offers one. For every row: a still while HELD (the light is the evidence), one 0.3 s after the release, one settled; where a message shows, one more 8 s after. Hold at the target's middle unless the row says otherwise.
 
-**Dressing.** Two windows side by side, as batch 1's walk stood them (window 1 at 0,33 and window 2 at 864,33, each 864 × 1084). Shelves "B3 one" and "B3 two" made with "+ shelf" (the strip then reads All · starred · Welcome · B3 one · B3 two). Books, through New Book: "B3 plain", "B3 a book with a long title" (put on "B3 one"), "B3 finished" (one note in it, then Finished), "B3 full" (note cap 1, one note in it), "B3 owned" (Own Its Notes). Notes in the Pool: "B3 loose", "B3 loose two", and "B3 elsewhere" in "B3 plain". In Snippets a group "B3 group". In Finder a folder of throwaway files: `b2-import.md`, `b2-import.txt`, `b3-import.md` (one line each), `b2-photo.png`, a folder `b2-folder` holding one `.md`. A TextEdit document holding "words from TextEdit". **Finder's windows are read by their bounds only, never by an accessibility listing of their contents.** Notes titled "CMP …" are never touched.
+**Dressing.** Two windows side by side, as batch 1's walk stood them (window 1 at 0,33 and window 2 at 864,33, each 864 × 1084). Shelves "B3 one" and "B3 two" made with "+ shelf" (they join the strip's end; the rows below read Welcome · B3 one · B3 two as neighbours, so if another shelf stands between them, use the chip right before "B3 one" wherever a row says "Welcome"). Books, through New Book: "B3 plain", "B3 a book with a long title" (put on "B3 one"), "B3 finished" (one note in it, then Finished), "B3 full" (note cap 1, one note in it), "B3 owned" (Own Its Notes), and a gathering "B3 collects" whose rule is one throwaway tag, `b3-walk`. Notes in the Pool: "B3 loose", "B3 loose two", and "B3 elsewhere" in "B3 plain". In Snippets a group "B3 group". In Finder a folder of throwaway files: `b2-import.md`, `b2-import.txt`, `b3-import.md` (one line each), `b2-photo.png`, a folder `b2-folder` holding one `.md`. A TextEdit document holding "words from TextEdit". **Finder's windows are read by their bounds only, never by an accessibility listing of their contents.** Notes titled "CMP …" are never touched.
 
 **Voices.** Rows marked ◐ in BOTH voices (⌘K "use terminal voice", "use study voice"); the rest in the store's own.
 
@@ -209,7 +217,7 @@ reg=(${reg/#/-only-testing:VariorumTests/})
 | C2 | the book it is in | the same drag again | dark; nothing said; nothing changed |
 | C3 | asks | "B3 elsewhere" over "B3 owned" → dropped | outlined; the choice sheet; Cancel; nothing moved and nothing said |
 | C4 | refused | "B3 loose two" over "B3 finished", then over "B3 full" → dropped on each | dark over both; each refuses in words |
-| C5 | a gathering | "B3 loose two" over "K6g lanes" → dropped | outlined; its receipt names the tag. ⌥⌘Z or take the tag off after |
+| C5 | a gathering | "B3 loose two" over "B3 collects" → dropped | outlined; its receipt names the tag. ⌥⌘Z or take the tag off after |
 | C6 | from the Pool | "B3 loose two" over "B3 plain" → dropped | as C1; it leaves the Pool |
 | C7 | self, cancel | the row over its own list; held over "B3 plain" (lit), Esc; released over the gutter | nothing lit in the list; the light goes; nothing joined |
 | C8 | undo | does not exist: the road back is Remove from This Book, used to put C1 and C6 back | — |
