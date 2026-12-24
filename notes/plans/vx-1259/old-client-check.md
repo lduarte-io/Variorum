@@ -611,9 +611,15 @@ oc_prefs_keep() {  # <A|B> - the whole domain as it was before this window's fir
   defaults export $OC_DOMAIN $OC_RUN/prefs-before-$1.plist && [[ -s $OC_RUN/prefs-before-$1.plist ]] || { wk_stop "the preferences could not be exported"; return 1 }
   wk_log "the preferences kept (window $1)"
 }
-oc_prefs_back() {  # <A|B> - the dev store's Open list and its main window's frame put back, then the names of every other key that differs
-  # A library that does not hold the notes in the Open list empties it, and neither those two keys nor the frame, which every
-  # launch here deletes, are kept per library (notes/plans/vx-1110/step0-walk.md, step 6). Nothing else is written. The kept
+oc_news_back() {  # <the kept preferences> - the last version whose What's New was seen: a sheet either build answers moves it, for every library
+  local key=variorum.whatsNew.lastVersion was now
+  was=$(plutil -extract "${key//./\\.}" raw -o - $1 2>/dev/null) || return 0      # none was kept: there is nothing to give back
+  now=$(defaults read $OC_DOMAIN $key 2>/dev/null); [[ $now != $was ]] || return 0
+  defaults write $OC_DOMAIN $key -string "$was" && wk_log "What's New's last version is given back: '$now' -> '$was'"
+}
+oc_prefs_back() {  # <A|B> - the dev store's Open list, its main window's frame and What's New's last version put back, then the names of every other key that differs
+  # A library that does not hold the notes in the Open list empties it, every launch here deletes the frame, and a What's New sheet moves
+  # the version; none of them is kept per library (notes/plans/vx-1110/step0-walk.md, step 6). Nothing else is written. The kept
   # file is then renamed: a window run again keeps the preferences as they are by then, never these.
   wk_zero || return 1
   local before=$OC_RUN/prefs-before-$1.plist after=$OC_RUN/prefs-after-$1.plist spent=$OC_RUN/prefs-spent-$1-$(date -u +%Y%m%dT%H%M%SZ).plist
@@ -623,7 +629,8 @@ d = plistlib.load(open(sys.argv[1], "rb"))
 back = {k: d.get(k, []) for k in ("openNotes.remembered.ids", "openNotes.remembered.recency")}
 back.update({k: v for k, v in d.items() if re.fullmatch(sys.argv[3], k)})
 plistlib.dump(back, open(sys.argv[2], "wb"))' $before $OC_RUN/put-back-$1.plist "$FRAME_KEY" && oc_frames_drop \
-    && defaults import $OC_DOMAIN $OC_RUN/put-back-$1.plist && defaults export $OC_DOMAIN $after || { wk_stop "the Open list and the window's frame could not be put back"; return 1 }
+    && defaults import $OC_DOMAIN $OC_RUN/put-back-$1.plist && oc_news_back $before && defaults export $OC_DOMAIN $after \
+    || { wk_stop "the Open list, the window's frame or What's New's last version could not be put back"; return 1 }
   python3 -I -c 'import plistlib, re, sys
 a, b = (plistlib.load(open(p, "rb")) for p in sys.argv[1:3])
 lists = ("openNotes.remembered.ids", "openNotes.remembered.recency")

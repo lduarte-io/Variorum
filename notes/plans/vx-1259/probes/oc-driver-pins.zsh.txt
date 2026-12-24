@@ -362,6 +362,16 @@ defaults write $D openNotes.remembered.ids -array n4 n5; defaults write $D openN
 pin "preferences: the same window again keeps a fresh list" 0 "the preferences kept" oc_prefs_keep A
 empty; pin "preferences: the second run gives that list back" 0 "holds 2 note(s), as before" oc_prefs_back A
 is "preferences: it is the later list, not the first run's" '[[ $(recency) == "[\"n5\",\"n4\"]" ]]'
+# the last version whose What's New was seen: each build's sheet moves it, and it is shared by every library
+NEWS=variorum.whatsNew.lastVersion; news() { defaults read $D $NEWS 2>/dev/null }
+defaults write $D $NEWS 1.7; command sleep 1.1; oc_prefs_keep A >/dev/null; defaults write $D $NEWS 1.6
+pin "What's New: the version a sheet moved is given back" 0 "What's New's last version is given back: '1.6' -> '1.7'" oc_prefs_back A
+is "What's New: it is the kept one, and no longer among the keys that differ" '[[ $(news) == 1.7 && $LAST == *"other keys that differ: "* && ${LAST##*other keys that differ: } != *whatsNew* ]]'
+defaults write $D $NEWS 1.7; command sleep 1.1; oc_prefs_keep A >/dev/null; defaults write $D variorum.backup.log later-still
+pin "What's New: a version that did not move" 0 "variorum.backup.log" oc_prefs_back A
+is "What's New: that version is left alone, and nothing is said of it" '[[ $(news) == 1.7 && $LAST != *"What"*"New"* ]]'
+defaults delete $D $NEWS; command sleep 1.1; oc_prefs_keep A >/dev/null; defaults write $D $NEWS 1.6
+pin "What's New: no version was kept, so none is given back and the key is named" 0 "$NEWS" oc_prefs_back A
 
 # the small ones
 pin "marker: 16 where 16 is due" 0 - oc_marker 16; pin "marker: 16 where 15 is due" 1 "STOP" oc_marker 15
