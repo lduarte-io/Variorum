@@ -713,10 +713,10 @@ behaviour below is PENDING until the second turn.
 
 | Piece | State |
 |---|---|
-| F · The mark where the note's words are in the page (`MobileTiming.noteRendered()`, one Debug-only line), printed with the Open's other moments | WRITTEN; not compiled yet |
-| G · The keyboard put away with the words still in the box (`TapKeyboardAway` in `Features/Perf/MobileTapProbe.swift`), and the Open suite's leg that uses it | WRITTEN; not compiled yet. An element of the probe's in the app's window, there only under the UI test's launch; pressed, it asks the window's field to end its editing. The leg goes on only when the keyboard is seen gone and the box folded with its words and its open door; else it prints what it saw and is left out |
-| H · `build-for-testing` of the UI scheme (Debug), then the phone app once in Release | IN PROGRESS: the UI scheme first |
-| I · The second turn's commands | NOT STARTED |
+| F · The mark where the note's words are in the page (`MobileTiming.noteRendered()`, one Debug-only line), printed with the Open's other moments | BUILT (`096cc94ab`; compiled in H). That it reads right is PENDING |
+| G · The keyboard put away with the words still in the box (`TapKeyboardAway` in `Features/Perf/MobileTapProbe.swift`), and the Open suite's leg that uses it | BUILT (`804a3673c`; compiled in H). Expected to work, and why, is under "Part three" below; that it does is PENDING |
+| H · `build-for-testing` of the UI scheme (Debug), then the phone app once in Release | The UI scheme BUILT 2026-12-24, 05:18:55, on that code with nothing to fix: `** TEST BUILD SUCCEEDED **`, exit 0, no warning in this run's files; the five UI classes are in the test product and both additions are in the Debug app. The Release compile: RUNNING since 05:19 (a pause on all builds begins about 07:15) |
+| I · The second turn's commands | WRITTEN below, "The second turn, in order". Tried without the stage: the run file with no screen recording, made from the new product; the wait for a go file; the two frame commands, on the first turn's clip |
 | J · The second turn (the control alone, the Open suite, one recorded Open) | NOT STARTED: waits on the stage |
 
 #### The two proposals (PROVISIONAL)
@@ -1201,6 +1201,125 @@ VM296-TAP|ui|open-keyboard-up|shellPages press-to-rest|n=5|median=6|min=6|max=6|
 VM296-TAP|ui|open-keyboard-up|starredBody press-to-rest|n=5|median=6|min=6|max=6|count
 VM296-TAP|ui|open-keyboard-up|timeline|tap=1|touchDown 0.0, touchDownHandled 2.1, touchUp 66.7, keyboardWillHide 119.0, keyboardDidHide 783.9, keyboardWillShow 824.3, caret 825.7, keyboardDidShow 1342.5|78.8 shelfSplit(84), 79.0 boxBody, 88.4 boxBody, 88.8 shellBody, 89.1 shellPages(484), 89.4 libraryBody, 90.2 shelfBody, 90.5 shelfSplit(84), 90.6 boxBody, 91.3 starredBody, 108.8 shellPages(778), 109.2 libraryBody, 110.0 shelfBody, 110.3 shelfSplit(84), 110.4 boxBody, 110.9 starredBody, 123.4 noteScreen, 136.8 shellBody, 137.0 shellPages(778), 137.4 libraryBody, 138.2 shelfBody, 138.6 shelfSplit(84), 138.6 boxBody, 139.4 starredBody, 143.8 shellBody, 144.0 shellPages(778), 144.3 libraryBody, 145.2 shelfBody, 145.5 shelfSplit(84), 145.6 boxBody, 146.3 starredBody, 150.7 noteScreen, 163.2 boxBody, 770.3 shellPages(484), 771.0 libraryBody, 771.9 shelfBody, 772.2 shelfSplit(84), 772.2 boxBody, 772.9 starredBody, 777.5 noteScreen, 786.1 shellPages(432), 786.5 libraryBody, 787.3 shelfBody, 787.6 shelfSplit(84), 787.6 boxBody, 788.1 starredBody, 791.9 noteScreen, 865.1 shelfSplit(84)|keyboard: 119.0 keyboardWillHide(top 874), 783.9 keyboardDidHide(top 546), 824.3 keyboardWillShow(top 494), 825.5 keyboardWillShow(top 494), 1342.5 keyboardDidShow(top 494), 1356.3 keyboardDidShow(top 494)|held, start+length: 78.6+54.4, 133.1+19.0, 152.1+705.1, 1328.5+28.8|the app's own: boxFile 3.0, boxOpenToKeyboard 1267.4, boxOpenToNote 757.5, noteOpenToScreen 40.7|editors built 4
 ```
+
+#### Part three: the two additions
+
+- **The mark** (`MobileTiming.noteRendered()`, `Features/Perf/MobileTiming.swift`; `Moment.noteWordsInPage` in the probe).
+  The note calls it when its words are in its text view. By the code nothing waits between that call and
+  `becomeFirstResponder()`: both are in the one turn of `loadLive` and `arrive`. So "the words in the page to the note's
+  caret" is the caret call, as near as this instrument sees it. The test prints it in each Open's `placed` line and as three
+  more series: press to the words in the page; the words in the page to the note's caret; the main thread's holds on
+  either side of the mark.
+- **The keyboard put away** (`TapKeyboardAway`, `Features/Perf/MobileTapProbe.swift`). An element that draws nothing, in the
+  page's left margin above any keyboard, in the app's window only when the launch has `VARIORUM_TAP_PROBE`. Pressed, it calls
+  the window's `endEditing(false)`. It does not touch the box, its model or the shell. The press is a touch, so it begins a
+  record of its own; the Open's record begins at the open door's press, as before.
+- **The leg** (`open-keyboard-away` in `MobileCaptureBoxOpenUITests`). The drag on the books and the visit to Settings are
+  gone: the first turn showed that neither puts the keyboard away. The box is looked at before the press and after it. The leg
+  goes on only when the keyboard is gone, the room the shelf gives the box is smaller than it was (the app's own split), the
+  words are the same and the open door can be pressed. Otherwise it prints `NOT REACHED, left out` with what it saw, a page
+  change files the box, and the leg is not tried again. The first one keeps a picture of the folded box in the result bundle.
+
+**Is the leg expected to work? Yes, on two grounds.** (1) `MobileShelfLayoutTests` mounts the real shelf, gives the box's
+field the caret, takes it away with `resignFirstResponder()`, and asserts that the model lets go and the box is back at its
+resting height, within a point. Ending the window's editing asks the same of the same field. (2) By the code losing the caret
+files nothing: the filing is called by a page change, a push off the shelf, a wing change, the app leaving, and the open press
+itself. **What could still differ** (the leg would print it): that test has no words in the box and no keyboard on screen, and
+it was not run again here. Settings most likely failed in the first turn because the system gives the caret back when a sheet
+closes; there is no sheet here.
+
+**Not built again:** the hosted scheme, which was not touched. The UI scheme's build takes the hosted tests out of the app, so
+a hosted run needs `VariorumMobile` built last before it.
+
+#### The second turn, in order
+
+From `App/Variorum/` in this worktree. No build is needed unless the tree moves. The orchestrator holds the claim
+(`vm-296-capture`) and gives its end time. **The go files of the first turn are still in the folder,** so a go counts only when
+it is newer than its ask: the go must be written after the ask appears.
+
+```sh
+# Each step's shell begins with these.
+UDID=$(xcrun simctl list devices | sed -n 's/.*vm-296-capture (\([0-9A-F-]*\)).*/\1/p')
+XU=DerivedData/vm-296-s/Build/Products/TK2SpikeUITests_TK2SpikeUITests_iphonesimulator27.1-arm64.xctestrun
+XQ=${XU%.xctestrun}-quiet.xctestrun
+E=DerivedData/vm-296-s-evidence;  SCREENS=../../notes/plans/vm-296-screens;  DEST="platform=iOS Simulator,id=$UDID"
+ask()  { : > $E/$1.ask; }
+wait_go() {   # up to two and a half minutes. "no go yet": call wait_go again, start nothing, and do not ask again
+  for i in $(seq 75); do [ $E/$1.go -nt $E/$1.ask ] && { cat $E/$1.go; return 0; }; sleep 2; done; echo "no go yet"; return 1; }
+
+# 0 — no stage needed, already done for this product; again after any build: XCTest's own screen recording off
+cp "$XU" "$XQ"; plutil -replace TestConfigurations.0.TestTargets.0.SystemAttachmentLifetime -string keepNever "$XQ"
+
+# 1 — under the claim: boot, quiet the crash-looping daemon, arm accessibility, settle five minutes
+xcrun simctl boot "$UDID" && xcrun simctl bootstatus "$UDID" -b
+xcrun simctl spawn "$UDID" launchctl disable system/com.apple.intelligencetasksd
+xcrun simctl spawn "$UDID" launchctl bootout system/com.apple.intelligencetasksd
+xcrun simctl spawn "$UDID" defaults write com.apple.Accessibility ApplicationAccessibilityEnabled -bool true
+sleep 150                  # twice, each in a call of its own if the shell cuts long ones short
+sleep 150; uptime
+
+# 2 — the control alone (TIMED: quiet-1)
+ask quiet-1
+wait_go quiet-1 && { date; uptime; } | tee $E/control-load.txt && \
+../../Tools/hosted-run --targeted --evidence $E/control --expect-at-least 1 \
+  -- xcodebuild test-without-building -xctestrun "$XQ" -destination "$DEST" \
+     -only-testing:VariorumMobileUITests/MobileLibrarySearchTapUITests
+{ date; uptime; } | tee -a $E/control-load.txt
+
+# 3 — the Open suite, the keyboard up and put away, turn about (TIMED: quiet-2)
+ask quiet-2
+wait_go quiet-2 && { date; uptime; } | tee $E/open-2-load.txt && \
+../../Tools/hosted-run --targeted --evidence $E/open-2 --expect-at-least 1 \
+  -- xcodebuild test-without-building -xctestrun "$XQ" -destination "$DEST" \
+     -only-testing:VariorumMobileUITests/MobileCaptureBoxOpenUITests
+{ date; uptime; } | tee -a $E/open-2-load.txt
+
+# 4 — one Open, recorded (after step 3, so no first-launch card is in the clip)
+xcrun simctl io "$UDID" recordVideo --codec=h264 --force $SCREENS/open.mp4 & REC=$!
+sleep 2
+../../Tools/hosted-run --targeted --evidence $E/open-clip --expect-at-least 1 \
+  -- xcodebuild test-without-building -xctestrun "$XQ" -destination "$DEST" \
+     -only-testing:VariorumMobileUITests/MobileCaptureBoxOpenClipUITests
+kill -INT $REC; wait $REC
+
+# 5 — down
+xcrun simctl shutdown "$UDID"
+
+# 6 — the claim released, by whoever the orchestrator says releases it
+../../Tools/stage release --who vm-296-capture
+
+# 7 — no stage needed: the lines, the folded box's picture, and the frames of the last Open in the clip
+grep -h 'VM296-TAP|' $E/control/console.log $E/open-2/console.log $E/open-clip/console.log
+xcrun xcresulttool export attachments --path $E/open-2/result.xcresult --output-path $E/open-2/attachments
+F="mpdecimate=hi=256:lo=128:frac=0.001,showinfo"
+ffmpeg -v info -y -i $SCREENS/open.mp4 -vf "$F" -f null - 2> $SCREENS/open-frames.log
+grep -o 'pts_time:[0-9.]*' $SCREENS/open-frames.log | cut -d: -f2 | \
+  awk 'NR==1{s=p=$1;n=1;next}{if($1-p>1){printf "%.2f to %.2f, %d frames\n",s,p,n;s=$1;n=0}p=$1;n++}END{printf "%.2f to %.2f, %d frames\n",s,p,n}'
+FROM=0; LONG=3      # FROM: just before the last Open's stretch in that list
+mkdir -p $SCREENS/open
+ffmpeg -v info -y -ss $FROM -t $LONG -copyts -i $SCREENS/open.mp4 -vf "$F" -fps_mode passthrough \
+  $SCREENS/open/%04d.png 2> $SCREENS/open/frames.log      # one picture a line, times on the recording's own clock
+```
+
+- **The size of the claim.** Boot and settle about six and a half minutes. Step 2 about three and a half (eight taps at 20 s, as
+  the first turn ran, and the launch). Step 3 about seven (six Opens at 31 s, as the first turn ran; five more at about 40 with
+  the keyboard put away; and the launch). Step 4 about two. **About twenty minutes in all, with no room in it** for the waits
+  for a go or for a retry; a fresh boot, its settle and one run again is seven to fourteen more.
+- **If the time runs short:** step 4 goes first, then step 3 whole. Shut down and release at a whole step, never past the end.
+- **A launch that executes 0 tests** is one fresh boot, its settle and one retry, into a new evidence folder (`control-b`,
+  `open-2b`): `hosted-run` refuses a folder that already holds a run.
+- **If the Open suite is RED,** its `VM296-TAP|` lines up to that point still stand; read them before running it again.
+- **The control is read beside another boot's box.** The box's four clean taps are the first turn's, on a build without these
+  two additions, which add nothing to a tap but one more still element in the window. `MobileCaptureBoxTapUITests` in step
+  2's place reads both in one stretch, needs no build, and takes about two and a quarter minutes more. The architect's to choose.
+
+**What this turn has to settle before its numbers are believed** (each PENDING):
+
+1. Every Open has the mark, and the mark falls before the note's caret.
+2. The leg's `put away` line: the keyboard gone, the box's room smaller (292 to 84 by the first turn's splits), its words
+   kept, its open door there; and the picture agrees.
+3. In that leg's `placed` lines the box's keyboard is told to leave `none` times, since it had already gone.
+4. The two clocks' check reads near 0 in both legs, as it did in the first turn.
 
 ## 11. Ledger
 
