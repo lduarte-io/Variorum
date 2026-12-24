@@ -350,16 +350,16 @@ One fresh `opus-implementer` per batch; each batch is one unit, none phase-sized
 | B2b-0 | `list_arrivals`: a kind this build does not know carries no `why` (the pin red first) | A-1169-10 | DONE. `aCauseThisBuildDoesNotKnowIsNotSaid` red on the tree before (2 issues: the word, the client and the reason said; the description's "others may appear"), green after; the suite's 13 green |
 | B2b-1 | `list_tags`: the catalog entry, the core read driven from the notes, the reach, its wire suite written first | A-1169-6 | DONE. `MCPListTagsServerTests` red on the tree before (30 issues in 12 tests, the tool unknown), green after; the core read `Queries.tagsWorn(_:byNotes:)` with its drift, plan and cost pins (`TagsWornByNotesTests`). One constraint the contract did not foresee, put to the orchestrator: a block can wear another wing's tag. Ruled A-1169-11: it is not said (PROVISIONAL, P-1169-5 in her bundle) |
 | B2b-2 | Its Activity words in both tenses (`MCPPaneCopy`), its rows on `list_my_activity`, its two-store arms | A-1169-6, G-2, G-7 | DONE. "listed the tags on its shared notes" · "listing the tags on its shared notes", its pin `listTagsSpeaksItsOwnWords` in `MCPWingFacesTests`; 10 two-store arms (`tagsArms`), the walk green; `list_my_activity` pinned in the wire suite. That Mac pin's run: PENDING, the window |
-| B2b-3 | Its arms in `MCPNarrowAndRevokeServerTests`: a count, a tag only the departed note wears, a tag on one of its blocks | §13 O-1, headless | DONE. Five arms (`tagsArms`), every one green at once in all four transcripts on the tree that had `list_tags`: the property held, nothing was fixed. That each can go red: PENDING |
-| B2b-4 | The MCP module and the touched core suites, headless; the app target compiled | — | NOT STARTED |
-| B2b-5 | The comment pass; this record brought current; the Mac suites this session adds, by type name | — | NOT STARTED |
+| B2b-3 | Its arms in `MCPNarrowAndRevokeServerTests`: a count, a tag only the departed note wears, a tag on one of its blocks | §13 O-1, headless | DONE. Five arms (`tagsArms`), every one green at once in all four transcripts on the tree that had `list_tags`: the property held, nothing was fixed. Each arm shown able to go red (the reverts below) |
+| B2b-4 | The MCP module and the touched core suites, headless; the app target compiled | — | DONE. The result lines are below |
+| B2b-5 | The comment pass; this record brought current; the Mac suites this session adds, by type name | — | DONE |
 
 **NOT DONE in this session, by its brief:** no Mac suite run (the new Activity pin is compiled, never run) and no read on the Debug door. Nothing is written in `notes/MCPSpec.md`, the guide's MCP chapter, `notes/mcp-invisibility-residuals.md` or the audit (batch 3's closing piece), and nothing in `notes/QUESTIONS.md`.
 
 **What shipped**
 
 - **A-1169-10, a kind this build does not know** (`62a09273e`). `MCPArrivals.why` gives none for it: not the word, nor the client and the reason stored beside it. The row is still listed and counted with its since-when. The description no longer says "others may appear".
-- **A-1169-6, `list_tags`** (`059c85423`, `e873a9708`). Declared in `MCPToolCatalog+Tags.swift`, read by `MCPReadTools.listTags`, the wearers by `Queries.tagsWorn(_:byNotes:)`.
+- **A-1169-6, `list_tags`** (`059c85423`, `e873a9708`, `79c87e54a`). Declared in `MCPToolCatalog+Tags.swift`, read by `MCPReadTools.listTags`, the wearers by `Queries.tagsWorn(_:byNotes:)`.
   - **The reach is the existing listings'.** The candidates are the shared listing's own: the notes, books and gatherings the client's narrower grants name (`narrowCandidates`, taken out of `list_notes`' shared listing so both read one text) and every note of a wing its wing grant or the open book reads. Each wearer then passes the one per-note rule, non-consuming. A pin holds eleven standings (a book, a note, a journal entry's per-ask grant, a gathering, a wing, Home, several, once grants, nothing, the open book, the open book beside a fenced note) to exactly what `list_notes` lists for that client under each tag.
   - **The wearer rule is the tag filter's, from the notes' side.** `tagWearersSQL` starts from the tags and would read every application in the library; `tagsWorn` starts from the notes asked. A core pin holds the two equal over every state an application, a block, a note, a tag and a wing can be in; two more hold its plan (every table sought by an index) and its cost (flat as the library grows fifteen times).
   - **`wing_id` narrows and is never decided.** A wing the client reaches nothing in, one where nothing wears a tag, a gone one and an id naming nothing answer the same bytes, under the open book too. A wing reached through a note's or a book's own grant alone gives that note's tags, where `list_notes` with that `wing_id` refuses.
@@ -370,14 +370,25 @@ One fresh `opus-implementer` per batch; each batch is one unit, none phase-sized
 - **Activity** says "‹client› listed the tags on its shared notes" and "‹client› was refused listing the tags on its shared notes", the same whether a wing was named or not. `list_my_activity` lists it with the reads, on the wing the client sent or on nothing.
 - **O-1's headless retest for `list_tags`** (`f0fb65cb4`): five arms in `MCPNarrowAndRevokeServerTests` (`tagsArms`), asked in all four transcripts, before and after. The subject now wears `#idea` on itself (three wearers, then two), `#margin` on its block (two, then one), a tag nothing else wears on itself and another on its block: both rows go with it. Also a page, a cursor on a tag still worn (it resumes, with what is left) and one on the tag that left (stale). **Every arm was green at once: the property held and nothing was fixed.**
 
-**Shown able to fail** (each revert on a committed tree, restored, the tree clean after): IN PROGRESS from the commit that says this. Four reverts, one at a time: every wearer counts, the per-note rule skipped (`MCPReadTools.swift`); a cursor on a tag no longer listed starts again (`MCPReadTools.swift`); a tag of another wing counts (`TagUsageQueries.swift`); a tag on a block is not read (`TagUsageQueries.swift`). `git diff` against this commit says what is reverted.
+**Shown able to fail** (each revert on the committed tree `79c87e54a`, restored, the tree clean after)
+
+| Revert | Red |
+|---|---|
+| every wearer counts, the per-note rule skipped | 28 issues in 3 suites: the wire suite's exact answer, its standings and its cursor; four two-store arms (everything, paged, Studio, Home); all five narrow-and-revoke arms once the note is made Private |
+| a cursor on a tag no longer listed starts again | 10 issues: six of the wire suite's stale cursors; the narrow-and-revoke cursor arm in all four ways out |
+| a tag of another wing counts | 5 issues: the wire suite's pin on it, the core drift pin |
+| a tag on a block is not read | 39 issues: the wire suite's exact answer and standings, the narrow-and-revoke arms' "shown before" check in all four ways out, the core drift and plan pins |
+| a revoked grant still read (the grants query and the rule's `isLive`, both) | 219 issues: all five `list_tags` arms in each of the three ways out that revoke, and every other arm |
+
+The last one was first tried on `isLive` alone and came out green: `Queries.mcpGrants` already leaves a revoked grant out, so the revoke holds twice, and only the two together show the arms can fail.
 
 **Result lines** (the runs after 00:43 MST were held to low priority and four jobs while the author used this Mac: their verdicts count, their seconds are no measurement)
 
 - Piece 0's pin red on the tree before, `swift test --filter MCPListArrivalsServerTests`: `Test run with 13 tests in 1 suite failed after 2.998 seconds with 2 issues.` After: `Test run with 13 tests in 1 suite passed after 2.820 seconds.`
 - Red before the tool was built, `swift test --filter MCPListTagsServerTests`: `Test run with 12 tests in 1 suite failed after 1.404 seconds with 30 issues.`
-- The MCP module and the touched core suites: PENDING.
-- `xcodebuild … build-for-testing`: `** TEST BUILD SUCCEEDED **` on the tree of `e873a9708`. The build after the comment pass: PENDING.
+- `swift test --filter VariorumMCPTests`, on `79c87e54a`: `Test run with 1012 tests in 173 suites passed after 211.709 seconds.` No test skipped.
+- `swift test --filter` over the core suites on the tag reads (`TagsWornByNotesTests`, `TagWearersListingTests`, `TagUsageQueriesTests`, `UnusedTagsTests`, `UnusedTagsNamedTests`, `UntagStillInBooksTests`, `TagUseCountsP1Tests`, `TagWingScopeTests`), on `79c87e54a`: `Test run with 45 tests in 8 suites passed after 17.863 seconds.` No test skipped.
+- `xcodebuild … build-for-testing`: `** TEST BUILD SUCCEEDED **`, built at `79c87e54a` into `App/Variorum/DerivedData/vx1169-2b/`. No compiled file has changed since (only this file), so the window can run from that folder. It is left in place.
 
 **Mac suites this session adds to session 2a's list, by type name** (none run here): **none new.** The new pin, `listTagsSpeaksItsOwnWords`, is in `MCPWingFacesTests`, already first on that list, and has never run. Every other suite that reads what changed is on it: the three that walk the tool list, `TutorialMCPChapterTests`, `DataSafetySearchIndexTests` (scans `Sources/VariorumMCP`), the readers of `MCPPaneCopy`, and the wording sweeps (`DeadVocabularyTests` scans `Sources/VariorumCore` as well). The two Activity phrases were read by hand against its list and hold none of it.
 
