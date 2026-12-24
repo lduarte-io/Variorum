@@ -6,7 +6,7 @@
 
 **What it is.** The last notes change before 1.7, and then 1.7 itself. Markdown only: the 1.7 release notes as reviewed, the phase skills' gate block brought level with the whole Mac run in four parts, the flake list, and her answers of 2026-12-23 written into QUESTIONS #298, #301 and #303. No Swift, no schema, no script.
 
-**What was found.** The branch's first two commits were read by an independent reviewer before this run began: no blocker, six findings (THE SIX FINDINGS below), all six fixed in one commit, each to the fix the review named. The run's own cold review then found ten more (THE LADDER below): four release-note lines that claimed more than was fixed, a rule of hers rewritten where one clause was offered, and this record saying more than her ruling did.
+**What was found.** The branch's first two commits were read by an independent reviewer before this run began: no blocker, six findings (THE SIX FINDINGS below), all six fixed in one commit, each to the fix the review named. The run's own cold review then found ten more in round 1 and six in round 2 (THE LADDER below): release-note lines that said something other than what the app does, a rule of hers rewritten where one clause was offered, and this record saying more than her ruling did.
 
 **Her rulings, by id** (HER RULINGS below has her words):
 
@@ -28,7 +28,8 @@
 | main merged into the branch | DONE (`1fee1ded9`) |
 | The six findings fixed, her answers in QUESTIONS, this record | DONE (`a6d561fde`) |
 | The ladder, round 1 (Opus, `notes/REVIEW_PROMPT.md` verbatim) | DONE — 0 blocker, 1 major, 6 minor, 3 nit; every one agreed and fixed (THE LADDER) |
-| The ladder, round 2 (a fresh reviewer re-reads the fixes; the major earns it) | NOT STARTED |
+| The ladder, round 2 (a fresh reviewer; round 1's major earned it) | DONE — 0 blocker, 1 major, 1 minor, 4 nit; five agreed and fixed, one put to her (THE LADDER) |
+| The ladder, round 3 (a fresh reviewer; round 2's major earns it) | NOT STARTED |
 | The hosted leg: `WhatsNewTests`, `VersionSchemeTests` on the final tip | NOT STARTED — a stage GO from the window's holder |
 | The product read of the final wording against the review | NOT STARTED — the wave coordinator's reader, asked for with the merge |
 | The PR and the merge | NOT STARTED — after the three lines above, on the stage holder's GO |
@@ -76,9 +77,24 @@ The review's clean bill, kept short: the gate block was byte-identical across th
 
 Its clean bill, kept short: the gate block the same in all three skills; both guards clean; the notes' format as `WhatsNewTests` pins it; the six earlier fixes in the text; every AI-tool act but finding 2 matched to the tool catalog with the permission stated; the Timeline, All wings and new-gathering lanes lines read in code; the other lines read against their runs' records only.
 
-### Round 2
+### Round 2 — Opus, cold, a fresh reviewer, on tip `2dcc4e7c6`
 
-NOT STARTED. A fresh reviewer re-reads round 1's fixes and what they touched.
+0 blocker · 1 major · 1 minor · 4 nit. Round 1's ten fixes were re-read and stand; finding 3 below sharpens one of them. Again no finding has a red-on-old pin, and each was traced here before it was fixed.
+
+| # | Severity | Finding | Traced against | Disposition |
+|---|---|---|---|---|
+| 1 | MAJOR | The notes said of All wings "Search and ⌘K follow it." The Library's search does. ⌘K opens in the standing wing every time, and its last row widens it. | `CommandPalette.prepare()` (`widened = false` on every open) and its search's span; `PaletteAllWingsTests` ("a new open starts in her wing") | AGREED, fixed: "Search there covers every wing, and ⌘K's last row, "Search all wings for…", widens ⌘K the same way." |
+| 2 | MINOR | The Settings ▸ Tags line was backwards: it said a new tag "could land in the wing you had just left". The old fault put it in the wing just switched to, while the list still showed the one before; the fix puts it where the list is. | `VX960CreateTagWingTests.aRootTagIsBornInTheWingThePaneLists` | AGREED, fixed: "…could land in a different wing from the one the list showed. Fixed." |
+| 3 | NIT | "With Write new on a wing, it can duplicate a book it can read" allowed any wing. The grant must be on the book's own wing. | `MCPWriteTools+DuplicateBook.swift` (decided on the book's `wingID`) | AGREED, fixed: "With Write new on a book's wing, …". |
+| 4 | NIT | The Wings pane line said "rename, move or delete one". Beside the reorder it already names, nothing moves a wing; the door is Move Everything…. | `WingsPaneCopy` | AGREED, fixed: "Rename a wing, move everything in it to another wing, or delete it." The bullet is now three short sentences. |
+| 5 | NIT | "One Undo Delete Tag puts all of it back." The app's own confirm adds "while the app stays open", since that undo lasts one session. | `TagDeletionCopy.undoAllLine` | AGREED, fixed: the same four words added. |
+| 6 | NIT | An omission, and her call: nothing in the notes says that a device still on 1.6 pauses syncing once the server moves, until it updates. The app says so itself when it happens; no earlier notes file has carried such a line. | `notes/plans/vx-1085-deploy-checklist.md`; `SyncSchema`'s pause sentence | PUT TO HER, not added: a new line in public copy is hers. The option offered: "If you use Variorum on more than one device, update each one: a device on an older version pauses syncing until it is updated." |
+
+Its clean bill, kept short: round 1's ten fixes each match their evidence; exactly the listed sentences differ from the draft she approved; the gate block the same in all three skills, her claim sentence whole again; no live rule still carries the replaced background clause; the rulings agree with the four QUESTIONS addenda; both guards clean. Read against their runs' records only, not code: Codex, the find bar, typing saved first, the take panel, the margin-grid glide, the callout emoji, blank takes, the "block" Trash row, the drag lines, the new-note jump, the wing-name cost, the gathering count, the renamed wing in the Open list, the deleted book's page.
+
+### Round 3
+
+NOT STARTED. A fresh reviewer; round 2's major earns it.
 
 ## FOR HER — the sentences changed since she approved the notes
 
@@ -89,8 +105,13 @@ Shown to her in chat; her answer is written here. Each "was" is the draft she ap
 | Fixed, Takes | "Coming back to Takes could flash an empty page for a moment. Fixed." | "Coming back to Takes could show "Nothing here yet" for a moment on a note full of text. Fixed." | The page is still bare for a moment; the false sentence is what went. |
 | Fixed, tags in sync | "…the merged tag could lose its colour, and a gathering, lane or book that used the other copy could stop matching. Fixed: everything that named either copy keeps working, and a chosen colour is kept." | "…a gathering or book that used the other copy could stop matching. Fixed: from now on, everything that named either copy keeps working." | Colours and lanes are new in 1.7, so no one lost one. A merge that already happened under 1.6 is not mended. |
 | Fixed, the tag field | "The list of matching tags under a tag field could be hidden behind the page, and in dark mode its tags showed light-mode colours. Fixed." | "The list of matching tags under a tag field showed light-mode colours in dark mode, and on a book's card it could be cut off at the card's edge. Fixed." | Hidden behind the page happened only in test builds. |
-| New, deleting a tag | "What a deleted tag leaves behind says so, with its own Remove." | "What a deleted tag leaves behind says so, and says what you can do about it." | Not every leftover has a Remove. |
-| AI tools, books | "…give one book its own copy of a note, duplicate a book, and put a note, a book or a chapter back from the Trash." | "…give one book its own copy of a note, put a note or a book back from the Trash, and restore a deleted chapter. With Write new on a wing, it can duplicate a book it can read." | A chapter is never in the Trash. Duplicating a book needs Write new on the wing, not Edit. |
+| Fixed, Settings ▸ Tags | "…right after switching wings could land in the wing you had just left. Fixed." | "…right after switching wings could land in a different wing from the one the list showed. Fixed." | The old line had it backwards. |
+| New, All wings | "Search and ⌘K follow it." | "Search there covers every wing, and ⌘K's last row, "Search all wings for…", widens ⌘K the same way." | ⌘K opens in the wing she stands in; its last row is what widens it. |
+| New, the Wings pane | "Put your wings in order (the order ⌘1–⌘9 follow), give each a colour, rename, move or delete one, and choose which wings take part in All wings and in Starred." | "Put your wings in order (the order ⌘1–⌘9 follow) and give each a colour. Rename a wing, move everything in it to another wing, or delete it. Choose which wings take part in All wings and in Starred." | Nothing moves a wing; the door moves everything in it. |
+| New, deleting a tag | "One Undo Delete Tag puts all of it back. What a deleted tag leaves behind says so, with its own Remove." | "One Undo Delete Tag puts all of it back while the app stays open. What a deleted tag leaves behind says so, and says what you can do about it." | The undo lasts one session, as the app's own confirm says. Not every leftover has a Remove. |
+| AI tools, books | "…give one book its own copy of a note, duplicate a book, and put a note, a book or a chapter back from the Trash." | "…give one book its own copy of a note, put a note or a book back from the Trash, and restore a deleted chapter. With Write new on a book's wing, it can duplicate a book it can read." | A chapter is never in the Trash. Duplicating a book needs Write new on the book's wing, not Edit. |
+
+Offered to her and not added: one line telling people with more than one device to update each (round 2, finding 6).
 
 In the three skills, beside the sentence she chose: the citation "(R-1321-3; R-1259-1 replaces its clause for when she is at the Pro, QUESTIONS #303 (b))", and one new sentence under "A long run releases its own claim": "A refusal before the run starts releases nothing."
 
@@ -112,7 +133,7 @@ Her words, each with its date. Where a ruling answers a question put to her outs
 - **The notes file's shape:** headings, one-line bullets and one paragraph; no line continues a bullet.
 - **The gate block:** from "Five more gate rules" to the end of "Crash reports are counted by time", the same text in `run-phase`, `architect-phase` and `stage-coordinator`.
 - **The hosted leg:** PENDING.
-- **The ladder:** round 1 closed as THE LADDER says; round 2 PENDING.
+- **The ladder:** rounds 1 and 2 closed as THE LADDER says; round 3 PENDING.
 - **The product read:** PENDING.
 
 ## HER LOOK (VX-1286)
@@ -122,3 +143,9 @@ NOT STARTED. The list is on the ticket. The build she looks at is a Debug build 
 ## THE RELEASE
 
 NOT STARTED. It waits for her explicit go, after the notes merge and her look. In order: the server deploy as prepared (`notes/plans/vx-1085-deploy-checklist.md`), the signed and notarized Mac release, the site, both Macs, the phone. What ran, with each run's own line, is written here.
+
+Three things to keep to, raised by the wave's scope challenge and relayed by its coordinator:
+
+- **The upgrade of a 1.6 install that holds unsent changes, by the public path, has never been tried.** It was left out of the lineup she accepted, so adding it to this release is hers to decide.
+- **The phone's Debug and Release builds share one bundle identifier.** Another effort's measuring build must not displace the 1.7 installed on her phone; the order is agreed with that effort's lead before any install. The staged phone build is matched to the release by its build inputs, not by its folder's name: its own version line reads 1.0 (1).
+- **The release, the wiki and the reader share one public site.** The release's site work runs in a checkout of its own, and each deploy's diff is read before it goes.
