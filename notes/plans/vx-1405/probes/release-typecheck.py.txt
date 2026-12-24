@@ -1,0 +1,48 @@
+# release-typecheck.py — kept as text. VX-1405's cold reviewer wrote it to type-check the whole Mac app module WITHOUT the DEBUG
+# condition, from the compile command of an existing Debug build's log. It makes no app bundle. It is tied to that night's scratch
+# paths (the R folder, a saved build log named dbg.log, a Release build of the packages) and is a starting point for VX-1406, not a tool.
+# Its readings on 2026-12-24: the tree before the fix, 2 errors (BookPanelView.swift:618:45 and :624:45); the fix, 0 errors, 612 files.
+
+import sys, shlex, subprocess, os, re
+R="/private/tmp/claude-501/s/835658360121/scratchpad/r1"
+module, mode, prods, debug = sys.argv[1:5]   # Variorum typecheck|sil debug|release 0|1
+repl = sys.argv[5:]                          # path=replacement pairs
+XC="/Applications/Xcode.app/Contents/Developer"; TC=XC+"/Toolchains/XcodeDefault.xctoolchain/usr"
+line=next(l for l in open(R+"/dbg.log",errors="replace") if "builtin-SwiftDriver -- " in l and f"swiftc -module-name {module} " in l)
+args=[a.replace("\\=","=") for a in shlex.split(line)[2:]]
+keep=[];i=1
+DB=os.path.expanduser("~/Library/Developer/Xcode/DerivedData/variorum-vx1405/Build/Products/Debug")
+RL=R+"/spm/out/Products/Release"
+while i<len(args):
+    a=args[i]
+    if a.startswith("@"): listing=a[1:]
+    elif a.startswith("-default-isolation"): keep.append(a)
+    elif a in("-module-name","-enable-upcoming-feature","-enable-experimental-feature","-sdk","-target","-swift-version"): keep+=[a,args[i+1]]; i+=1
+    elif a in("-I","-F"):
+        v=args[i+1]
+        if prods=="release":
+            keep+=[a,v.replace(DB,RL)]
+            if a=="-F": keep+=[a,v]            # Sparkle lives only in the app's own products
+        else: keep+=[a,v]
+        i+=1
+    elif a=="-Xcc":
+        if args[i+1]=="-ivfsstatcache": i+=4; continue
+        if not args[i+1].startswith("-DDEBUG"): keep+=[a,args[i+1]]
+        i+=1
+    i+=1
+if debug=="1": keep+=["-DDEBUG"]
+for d in("usr/lib","usr/local/lib"):
+    keep+=["-external-plugin-path",f"{XC}/Platforms/MacOSX.platform/Developer/{d}/swift/host/plugins#{TC}/bin/swift-plugin-server"]
+keep+=["-plugin-path",TC+"/lib/swift/host/plugins","-plugin-path",TC+"/local/lib/swift/host/plugins"]
+files=[shlex.split(l)[0] for l in open(listing) if l.strip()]
+m=dict(r.split("=",1) for r in repl)
+files=[m.get(f.split("/variorum-vx-1405/")[-1],f) for f in files]
+assert all(v in files for v in m.values())
+cmd=[args[0],"-frontend"]+(["-typecheck"] if mode=="typecheck" else ["-emit-sil","-O","-o",R+f"/{module}.sil"])+keep+["-module-cache-path",R+"/cache-"+prods]+files
+r=subprocess.run(cmd,capture_output=True,text=True,stdin=subprocess.DEVNULL)
+errs=sorted({l for l in r.stderr.split("\n") if re.search(r": error:|^error:|<unknown>:0: error",l)})
+warn=sorted({l for l in r.stderr.split("\n") if ": warning:" in l})
+print(f"{module} {mode} prods={prods} DEBUG={debug} repl={list(m)}: {len(files)} files, exit {r.returncode}, {len(errs)} errors, {len(warn)} warnings")
+for l in errs[:40]: print("  ",l)
+for l in warn[:15]: print("  W",l)
+if r.returncode and not errs: print(r.stderr[-3000:])
