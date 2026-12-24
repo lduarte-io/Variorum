@@ -650,8 +650,8 @@ This answers the objection on the record: shape B should not be built without a 
 | Products, under `App/Variorum/DerivedData/vx1397-u1a-variants/` | State |
 |---|---|
 | `clean` | SET ASIDE again with the repaired pins, source `00519f181`, `** TEST BUILD SUCCEEDED **`, 09:56 |
-| `v1` | BUILDING since 10:12, in place of the 06:22 one, which holds the pin that crashes |
-| `v2` | next |
+| `v1` | SET ASIDE with the repaired pins, `** TEST BUILD SUCCEEDED **`, 10:13; its app differs from `clean`'s |
+| `v2` | BUILDING |
 | `v3` | after `v2` |
 
 **The first window, 2026-12-24, 08:35 to 09:03** (tree `eed743627` in source, the `clean` products, the test app in front). Logs and bundles: `notes/plans/vx-1397-screens/runs/u1a/part-1|2|3` (local).
