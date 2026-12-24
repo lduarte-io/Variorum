@@ -181,21 +181,73 @@ struct CaptureMicrosyntaxDoorTests {
         }
     }
 
-    /// A capture of NOTHING BUT TOKENS has no note for a tag to go on, so
-    /// the door takes its standing empty branch (PROVISIONAL #127(f)).
-    @Test func aCaptureOfNothingButTokensFilesNothing() async throws {
+    /// A capture that is only tokens, and what its line calls it.
+    struct TokensAlone: Sendable, CustomTestStringConvertible {
+        let typed: String
+        let held: String
+        var testDescription: String { typed }
+        var line: String {
+            "Nothing was filed \u{2014} that's only \(held), and a note needs some words."
+        }
+
+        static let all = [
+            TokensAlone(typed: "{#dream}", held: "a tag"),
+            TokensAlone(typed: " {#dream}\n{#sea} ", held: "tags"),
+            TokensAlone(typed: "{t:\"Title\"}", held: "a title"),
+            TokensAlone(typed: "{t:\"Title\"} {#dream}", held: "a title and a tag"),
+            TokensAlone(typed: "{t:\"Title\"} {#dream} {#sea}", held: "a title and tags"),
+        ]
+    }
+
+    /// **A capture of nothing but tokens has no note for a tag to go on, and it
+    /// is still hers**: ⏎ keeps the box, the name choice and the picked tags as
+    /// they were, and one line says why nothing was filed (PROVISIONAL, QUESTIONS
+    /// #127(f)). An empty box is another thing, and still clears in silence
+    /// (`anEmptyBoxFilesNothingAndSaysNothing`).
+    ///
+    /// RED ON OLD: the box was emptied and no line was set.
+    @Test(arguments: TokensAlone.all)
+    func aCaptureOfNothingButTokensKeepsTheBoxAndSaysWhy(_ capture: TokensAlone) async throws {
         try await withWorld { session, db in
             let box = QuickEntryModel(session: session)
-            box.text = "{t:\"Title\"} {#dream}"
+            box.text = capture.typed
+            box.titleFromFirstWords = true
+            box.tagPicks.add("garden")
 
             #expect(await box.submit() == nil)
-            #expect(box.text.isEmpty)
-            #expect(box.lastError == nil)
+            #expect(box.text == capture.typed, "what she typed is still in the box")
+            #expect(box.titleFromFirstWords, "and so is her choice of its name")
+            #expect(box.tagPicks.paths == ["garden"], "and the tags she picked")
+            #expect(box.lastError == capture.line, "\(box.lastError ?? "nothing was said")")
             let notes = try await db.read {
                 try Int.fetchOne($0, sql: "SELECT COUNT(*) FROM container") ?? -1
             }
             #expect(notes == 0, "nothing was minted")
             #expect(try await db.read { try Queries.allTags($0) }.isEmpty)
+        }
+    }
+
+    /// The way on: words added to the kept tokens file one note, titled and
+    /// tagged, and the line goes.
+    ///
+    /// RED ON OLD: the tokens were gone, so the note had no title and no tag.
+    @Test func wordsAddedToABoxOfTokensFileOneNote() async throws {
+        try await withWorld { session, db in
+            let box = QuickEntryModel(session: session)
+            box.text = "{t:\"Ocean dream\"} {#dream}"
+            #expect(await box.submit() == nil)
+            box.text += " Had a weird dream"
+
+            let noteID = try #require(await box.submit())
+            let (title, tags, text) = try await facts(db, noteID)
+            #expect(title == "Ocean dream")
+            #expect(tags == ["dream"])
+            #expect(text == ["Had a weird dream"])
+            #expect(box.text.isEmpty && box.lastError == nil)
+            let notes = try await db.read {
+                try Int.fetchOne($0, sql: "SELECT COUNT(*) FROM container") ?? -1
+            }
+            #expect(notes == 1)
         }
     }
 
@@ -243,12 +295,23 @@ struct CaptureMicrosyntaxDoorTests {
         }
     }
 
-    @Test func thePadsCaptureOfNothingButTokensFilesNothing() async throws {
+    /// The same at the pad, which stays open on a refusal (only a filing
+    /// dismisses it) and draws the line in itself.
+    ///
+    /// RED ON OLD: nothing to file, an emptied pad and no line.
+    @Test(arguments: TokensAlone.all)
+    func thePadsCaptureOfNothingButTokensIsKeptAndSaysWhy(_ capture: TokensAlone) async throws {
         try await withWorld { session, db in
             let pad = QuickNotePad(session: session)
-            pad.text = "{#dream}"
+            pad.text = capture.typed
+            pad.titleFromFirstWords = true
+            pad.tagPicks.add("garden")
 
-            #expect(await pad.fileExplicitly() == .nothingToFile)
+            #expect(await pad.fileExplicitly() == .refused(capture.line))
+            #expect(pad.text == capture.typed)
+            #expect(pad.titleFromFirstWords)
+            #expect(pad.tagPicks.paths == ["garden"])
+            #expect(pad.lastError == capture.line, "\(pad.lastError ?? "nothing was said")")
             let notes = try await db.read {
                 try Int.fetchOne($0, sql: "SELECT COUNT(*) FROM container") ?? -1
             }

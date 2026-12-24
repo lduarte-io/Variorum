@@ -409,3 +409,29 @@ P-1361-B5-1 (the box keeps the tokens and says why) · P-1361-B5-2 (the pad clos
 5. **The three faults of the first session are still only listed:** the Snippets entry bar empties before the snippet is made; a row's export fails in silence; the note menu's acts on a Snippets group.
 6. **A comment in `Shared/AppSession.swift`** (the park's `park(…)`) gives as its reason that the arm runs only after the pad's own test passed. After VX-1348 that is not the reason; its conclusion, that a blank capture never arrives, still holds. A comment line only; the folder needs your word.
 7. **The copy list (N5), narrowed:** the new sentences under their surfaces; 1906 gains the second reader; the two sweep notes (3930, 3948) say which roads remain. The other lines the first session named belong to VX-1434 and stay, but for 2214 and 2453, whose code is long gone.
+
+---
+
+# THE BUILD (a third session, from THE NARROWED BUILD; 2026-12-24)
+
+**Not done (said first):** nothing is compiled and nothing has run. Everything below is written by reading; every RED and GREEN is still a prediction.
+
+## LIVE STATUS — THE BUILD
+
+| # | Piece | State |
+|---|---|---|
+| B1 | The pins, before the fix: `RawErrorSweepTests` (2), `RefusalFaceWordsTests` (11), the six for VX-1348 | WRITTEN (this commit). Not compiled. PENDING red on old |
+| B2 | The words: `Registry/OpsRefusalCopy.swift`, `ReadingsViewModel.plainWords` | NOT STARTED |
+| B3 | The seventeen lines | NOT STARTED |
+| B4 | VX-1348 at both capture doors | NOT STARTED |
+| B5 | The copy list | NOT STARTED |
+| B6 | The left-windows scan, the other source pins read against the diff, the fixed state built, the DEBUG-only sweep, the exact WINDOW PLAN | WAITS for the orchestrator's BUILD FREE |
+| B7 | The window, the old state in place, O1, the way back; the walk | PENDING the orchestrator |
+
+**What a fresh session does next:** B2, from (b) and (c) above; the pins' own text says what each line must answer.
+
+## THE DESIGN AGAINST THE CODE, READ AGAIN
+
+- **The seventeen lines and the eight calls stand where (a) puts them,** to the line. The list, generated once more over the Mac app's folder by the same spellings: 283 sites, 26 of them this build's, 257 left, file by file as (e) has it.
+- **The unworded cases, read off the three source files:** 38 of 110, and 35 once the three chapter cases have their sentence, the same names.
+- **The Bookcase's face is the toast, and the pin must read the toast.** After a bind, a new book and a dropped note the board reads its totals again (`refreshAggregates`), and on a store that cannot be read that writes the raw error into the model's own `lastError`, one of the four undrawn lines on VX-1434's list. The status seam holds the toast.

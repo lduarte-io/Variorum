@@ -192,9 +192,9 @@ struct CaptureMicrosyntaxTests {
 
     // MARK: - The degenerate capture
 
-    /// A capture that is ONLY tokens leaves nothing to file. The doors take
-    /// their standing empty-capture branch from here (PROVISIONAL #127(f));
-    /// the brain's job is only to say the text is empty.
+    /// A capture that is ONLY tokens leaves nothing to file, and says it
+    /// carries them. What a door does with it is the door's
+    /// (`CaptureMicrosyntaxDoorTests`); the brain's job is only to say so.
     @Test func aCaptureOfNothingButTokensLeavesNoText() {
         let parsed = CaptureMicrosyntax.parse("{t:\"Title\"} {#dream}")
         #expect(parsed.title == "Title")

@@ -277,6 +277,60 @@ struct QuickNoteParkTests {
         }
     }
 
+    /// **The pad closed with nothing but tokens in it**: a capture of tokens
+    /// alone is refused, never dropped, so closing parks it and the next summon
+    /// opens with it, its picked tags beside it. Words added then file one note
+    /// and leave nothing parked (PROVISIONAL, QUESTIONS #127(f)).
+    ///
+    /// RED ON OLD: the close took it for an empty pad and nothing was parked.
+    @Test func aPadClosedWithOnlyTokensIsParkedAndComesBack() async throws {
+        try await withParkWorld { session in
+            let pad = QuickNotePad(session: session)  // a healthy store
+            pad.text = "{#draft}"
+            pad.tagPicks.add("garden")
+            guard case .refused = await pad.close() else {
+                Issue.record("closing a pad of tokens alone is refused, not dropped")
+                return
+            }
+            #expect(session.quickNotePark.held?.text == "{#draft}")
+
+            let next = QuickNotePad(session: session)
+            next.restoreParkedCapture()
+            #expect(next.text == "{#draft}", "the next pad opens with it")
+            #expect(next.tagPicks.paths == ["garden"], "and with the tags she picked")
+            #expect(next.restoredNote == QuickNoteCopy.restoredCapture)
+
+            next.text += " the first line"
+            #expect(await next.close().postID != nil, "words added, closing files it")
+            #expect(session.quickNotePark.held == nil)
+        }
+    }
+
+    /// **A quit with nothing but tokens in the pad** is held once, as for any
+    /// refused capture, and the pad on screen says why; the next quit goes.
+    ///
+    /// RED ON OLD: the first quit was not held and the pad was empty.
+    @Test func aQuitWithOnlyTokensInThePadIsHeldOnce() async throws {
+        try await withParkWorld { session in
+            let delegate = VariorumAppDelegate()
+            delegate.session = session
+            let pad = QuickNotePad(session: session)  // a healthy store
+            pad.text = "{#draft}"
+            session.quickNotePark.isPadShowing = true
+
+            _ = await pad.finalizeAtQuit()
+            #expect(delegate.declineQuitIfACaptureStands(), "the first quit is held")
+            #expect(pad.text == "{#draft}")
+            #expect(pad.lastError
+                    == "Nothing was filed \u{2014} that's only a tag, and a note needs some words.",
+                    "\(pad.lastError ?? "nothing was said")")
+            #expect(session.status.current == nil, "the pad carries it, so the status line does not")
+
+            _ = await pad.finalizeAtQuit()
+            #expect(!delegate.declineQuitIfACaptureStands(), "the second quit goes")
+        }
+    }
+
     /// **PIN (iv) — THE GUARD.** The park holds REFUSED captures only
     /// (binding 1). Her deliberate-abandon grammar is untouched: a close
     /// with nothing refused FILES, exactly as her round-14.2 ruling says,
