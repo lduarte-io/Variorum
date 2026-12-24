@@ -17,7 +17,7 @@ Agreed on 2026-12-24 between this run and the lead building the browser reader i
 
 a. A passage with one take needs no pick. A reading that has no pick for a passage with several takes is refused; nothing falls back. A pick given for a one-take passage is allowed when it names that take; the Mac's exporter writes none.
 b. `title` may be absent (a note she never named). The Mac never writes an empty one; a file that holds an empty title reads as having none, on both sides.
-c. A reading's `name` is a non-empty string. `opening` is present and names a reading. `readings` is never empty.
+c. A reading's `name` is a string that is not empty after its surrounding whitespace is trimmed; a name of only spaces is refused on both sides. (The app already refuses a blank Lens name and stores names trimmed.) `opening` is present and names a reading. `readings` is never empty.
 d. No id is named twice anywhere in the file: passages, takes and readings share one namespace. Nothing reads a pattern in an id.
 e. A passage has at least one take. A take's `text` is always a string; empty is allowed and means a take published empty on purpose.
 f. A pick that names a passage or a take not in the file, or a take of another passage, is refused.
@@ -28,6 +28,12 @@ g. A passage may carry `callout`: a kind, a colour as a token NAME (never a colo
 - A field neither side knows is passed over. A known field of the wrong type is refused. The `variorum` number changes when a file comes to mean something new.
 - **The belt.** In a file whose kind is `published`, these names are refused wherever they appear, because only a working copy uses them: `blocks`, `archivedBlocks`, `leftBehindBlocks`, `lineage`, `lenses`, `versions`, `references`, `comments`, `commits`, `floatingNotes`, `tagPaths`, `entryDate`, `profile`, `segmentation`, `wordTarget`, `sealed`, `locked`, `archived`, `parent`, `chosen`, `default`. Left off on purpose: `label` (whether take labels are published is with her) and `name` (a reading's).
 - **The belt is held against field names only**, wherever a field name can stand: the top level, a passage, a take, a reading. It is never held against the keys of `picks`, which are ids: nothing limits how an id is spelled, so a passage whose id is the word `default` is a legal file. The reader's lead keeps a test file whose passage ids are `default` and `chosen`; it must open on both sides.
+
+## 3a. Known differences between the two sides, recorded and not closed in this run
+
+- **A key written twice in one JSON object.** Neither exporter ever writes one; it can only be a hand-made or damaged file. Measured on 2026-12-24: the Mac's decoder (Foundation's, on macOS 27.0.1) keeps the FIRST value and reports nothing; a browser's parser keeps the LAST and reports nothing. So the two sides can read such a file's `kind` differently. The belt of §3 is what keeps that harmless in the one case that matters: a file the browser reads as `published` that carries a working copy's fields is refused. Closing the difference would take a hand-written JSON scan on one side or both; it is left for the independent read of the format to weigh.
+- **The piece's language.** A published file cannot say what language it is in, and the app does not know a note's language. A browser page has to declare one, and a screen reader pronounces by it. Recorded as a thing the file cannot say today.
+- **The download's name.** The bytes carried inside a page bring no file name, so a page with the reader built in offers its download under one fixed name. On the blog the download keeps the data file's own name.
 
 ## 4. What the reader draws (provisional until she answers)
 
