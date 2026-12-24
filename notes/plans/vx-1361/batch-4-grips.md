@@ -68,7 +68,7 @@
 
 **Left as it is:** the nit the builder held for this rebuild (`BlockGripDropLineTests` line 46, a requirement the compiler calls redundant). The fix brief keeps Write's pins as they are.
 
-**Machinery.** One build (12:01:30 to 12:02:31, none other running), five small compiles of print-only programs after it, at `nice -n 10`, one at a time. The programs' preference files were removed. No debugger, sampler or tracer; no stage claim; no instance of the app started.
+**Machinery.** One build (12:01:30 to 12:02:31, none other running), four small compiles of print-only programs after it, at `nice -n 10`, one at a time. The programs' preference files were removed. No debugger, sampler or tracer; no stage claim; no instance of the app started.
 
 ### The window plan, corrected (it replaces the numbers and the SHA of WINDOW PLAN parts 1 and 3; the commands and the lists of part 2 stand as written)
 
