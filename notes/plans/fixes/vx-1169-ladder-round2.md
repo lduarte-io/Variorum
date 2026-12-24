@@ -103,7 +103,27 @@ No commit carries a trailer, and the worktree is clean.
 
 ## The implementer's agree or dispute, and what landed
 
-*(Written by the fix session.)*
+**LIVE STATUS** (a line is flipped in the commit that lands its piece; a claim not yet verified says PENDING)
+
+| # | Finding | Agree or dispute | The pin red on the tree before | The fix | Green after |
+|---|---|---|---|---|---|
+| 1 | MINOR: a tagged cause names a tag the note has lost (A-1169-13) | AGREE | PENDING | NOT STARTED | PENDING |
+| 2 | MINOR: the residual ledger against itself (text) | AGREE | none applies | NOT STARTED | none applies |
+| 5 | NIT: THE READS counts the cases (text) | AGREE | none applies | NOT STARTED | none applies |
+| 3 | MINOR: ledger 31's second sentence | AGREE | none applies | the orchestrator's, in the plan | — |
+| 4 | NIT: P-1169-B3b-2's line | AGREE | none applies | the orchestrator's, in the plan | — |
+
+### Step 1 — agree or dispute (each traced in the code, before anything was run)
+
+**Finding 1 — AGREE.** `materializeIntake` stamps the applied tag's id. `removePostTagApplication` tombstones the one `post_tag` row and touches no `reading_post` row. `bookArrivals` then resolves every tagged row's id through `arrivalTagPaths` (a live class, by its path now) or `storedTagNames` (a deleted one, by the path it had) and asks neither the note nor the rule, so `why` says whatever the tag is called today. Under the amended rule the name has two roads, and each has a read already: what the note wears is `Queries.tagsWorn(_:byNotes:)`, the read `list_tags` counts by; what the asked book's rule names is `RuleGrammar.tagIDs(of:)` over its stored rule, the set `list_books` names by path (`MCPBookFacts.facts`), each id read through its fold class by `Queries.resolveTags`. No second spelling of either is needed.
+
+**Finding 2 — AGREE.** `restoreReadingRows` runs `enforceOwnershipAfterRevival` on its own `now`; the pass stamps that moment as `at`; `waitingSince` answers `at` whether or not `why` is said. So where the restored book is beyond reach, `waiting_since` is the moment that book came back from the Trash. A mend's `at` is a sync's moment in the same way. Line 7's "dates" is false for that one case.
+
+**Finding 3 — AGREE.** `ArrivalsReviewCopy.why` says "Filed for today — another book owns it" for every `journal_filing`, and `bellAtDailyDoor` is reached on `noteMemberedElsewhere` too, where the Journal is the one that owns. `BookArrivalsReviewTests` pins the sentence. The plan's ledger 31 names both now; nothing changed here.
+
+**Finding 4 — AGREE.** Entry 7 no longer says that a missing `why` marks nothing. The plan's line is marked superseded; nothing changed here.
+
+**Finding 5 — AGREE.** `ArrivalProvenance.decode` answers nil for a value it can't read, `why`'s first guard then gives none, and `whySaysTheStoredCause` rings such a row ("not json"). THE READS counted three cases and left it out.
 
 ## The orchestrator's line-by-line check of this round's fixes
 
