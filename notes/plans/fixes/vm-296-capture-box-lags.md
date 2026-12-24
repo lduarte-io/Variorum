@@ -208,6 +208,15 @@ or Unit M gives one; written onto VM-77, which stays open.
   need its GO; `swift build`, `swift test`, `xcodebuild build` and `build-for-testing` do not. Claim name
   `vm-296-capture`. This run touches no `Sync/`, custody, keychain or schema line and does not touch the editor
   seam.
+- **The stage holder's terms for this run** (its message of 2026-12-23): this run's own simulator may be created
+  at any time and is booted only under a claim; a turn is planned as boot, `intelligencetasksd` disabled inside the
+  device, the five-minute settle, the run, and room for one fresh boot if the first launch executes 0 tests (a
+  retry, never a verdict); the device is addressed by id and shut down before release. **A run that measures how
+  long something takes says so in its REQUEST**, because it needs a quiet window the stage holder arranges with
+  every session first (about ten sessions are building); a run that only counts or checks needs none. **The merge
+  gate:** a change under `Shared/` compiles into both apps and would need the whole Mac run as well as the phone
+  suites, so this run's counts live outside `Shared/` unless that proves impossible, and the stage holder is told
+  which way it went.
 - **The sitting with her phone** is asked for once, by the phone editor's study (the session P-phone), with the
   requests pooled. This run's request is §5's Unit M, sent through the wave coordinator.
 - **A product read** of this run's choices by a fresh reader comes before it is called complete.
@@ -236,10 +245,10 @@ or Unit M gives one; written onto VM-77, which stays open.
 | Run ticket VM-296 minted; VM-79 and VM-77 seated as its sub-issues, In Progress | DONE |
 | Worktree, branch pushed, in-flight row on main (`33eb0eb17`) | DONE |
 | This record | DONE at kickoff; kept current |
-| Announce to `dec23-stage`; kickoff line and the sitting request to the wave coordinator | PENDING (this turn) |
+| Announced to `dec23-stage` (received; no overlap seen); the kickoff line and the sitting request sent to the wave coordinator for P-phone | DONE 2026-12-23 |
 | Her kickoff answers (§8) | PENDING |
 | Unit M (her phone, the pooled sitting) | NOT STARTED: waits on the sitting |
-| Unit S (the simulator harness and the "before" counts) | NOT STARTED: brief owed (§10), then a stage turn |
+| Unit S (the simulator harness and the "before" counts) | BRIEFED (§10.1); part one is "built", then a stage turn |
 | Unit F (the fix) | NOT STARTED: waits on Unit S, and on her word if the cause is not VM-79's |
 | Unit T (the Open trace) | NOT STARTED: the reading can begin; its numbers wait on Unit M |
 
@@ -247,13 +256,95 @@ or Unit M gives one; written onto VM-77, which stays open.
 
 *(Each implementer is briefed only from this file's named sections. Written before the spawn.)*
 
+### 10.1 Unit S — the tap reproduced and counted (measuring code only)
+
+**You are the implementer of Unit S of the run VM-296.** One session, one unit. Work only in
+`~/dev/variorum-vm-296` on the branch `vm-296-capture-box-lags`.
+
+**Read first, yourself, in this order:** `CLAUDE.md`; this file's §1 to §7 and this brief;
+`notes/SessionResiliencyProtocol.md` (the checkpoint protocol binds you from the first commit);
+`notes/SurfaceContracts.md`, "The app" (the bullets on the phone's bottom bar, its sizes, and the phone's timing
+readout); `notes/plans/vm-44/audit/F-performance-trace.md` §1 and §10; the first section (FOR A LATER READER) of
+`notes/plans/fixes/vm-64-timing-and-lags.md`; then the code: `App/Variorum/VariorumMobile/Features/Shell/`
+`MobileQuickNote.swift` (the face, `MobileQuickNoteBox`, and `setFocused`), `MobileShelfView.swift`,
+`MobileShelfLayout.swift`, `MobileShellView.swift` (the body and the band), `MobileKeyboardFloor.swift`,
+`Features/Perf/MobileTiming.swift`, `Shared/AppTiming.swift` (read only), and the headers of
+`VariorumMobileTests/MobileHerPathsPerfTests.swift` and `VariorumMobileUITests/MobileKeyboardRevealUITests.swift`
+(how a test mounts the real shell; how a UI test gets a real software keyboard).
+
+**The goal.** Nobody has measured what one tap into the phone's capture box sets off. §3.4 lists it as traced by
+reading: the shelf's split run twice, the box re-made while it takes the keyboard, all three pages laid out again,
+and the shell's body run again for each of the keyboard floor's two state writes. Build the instrument that counts
+and times this on today's tree, and take the "before" readings. **You change no behaviour and you fix nothing.**
+What you find decides whether a fix exists in today's layout; the fix is a later unit.
+
+**What to build.**
+1. **Counts of what a tap sets off**, readable by a test: how many times, between the box taking focus and the
+   layout coming to rest with the keyboard up, the shell's body runs, each root page's body runs (Starred, the
+   Bookcase's `MobileShelfView`, the Library), the shelf's split is computed, and the box's body runs. Debug builds
+   only, a no-op in Release. Their home is `App/Variorum/VariorumMobile/Features/Perf/`. One line at each counted
+   site and nothing else there.
+2. **A hosted test** (`VariorumMobileTests`) that mounts the real shell, gives the box focus through the road the
+   face uses, stands a keyboard in (the shell's `heldKeyboard` seam is one half; the layout's own shrink under a
+   keyboard is the other, and how to stand it in is yours to propose), and RECORDS the counts per tap as greppable
+   lines. It asserts only that the probe is alive (every count gathered its runs). The fix's unit will turn a
+   recorded count into an assertion that is red on today's tree; you do not assert a count now.
+3. **A UI test** (`VariorumMobileUITests`, the `TK2SpikeUITests` scheme's road, as `MobileKeyboardRevealUITests`
+   does it) on a real software keyboard that taps the capture box with the app settled, several times, and the
+   Library's search field as the control, and reports for each: the counts of item 1 as the real sequence produces
+   them, and the time from the tap to the focus and from the focus to the keyboard's arrival. How the test reads
+   the app's counts and spans from outside the app is yours to propose (the app's signposts, a Debug readout the
+   test reads as text, the simulator's log). The UI test writes nothing but what a tap and an emptied field write.
+4. **One frame-by-frame look at a tap** on the simulator: a screen recording across one tap, its frames kept in a
+   gitignored folder, and a short table in your closeout of what the box, the books and the bar do in each stretch
+   (for example: whether the box first grows against the whole screen and then shrinks when the keyboard arrives).
+   Say what you see; do not explain it away.
+
+**The fork reserved for the architect.** Before you build items 2 and 3, write your proposal for how the keyboard is
+stood in (item 2) and how the UI test reads the app (item 3) into your closeout section, commit it, and go on with
+the choice you can best defend; mark it PROVISIONAL. If either choice would need a line under `Shared/`, under
+`Features/Write/`, or any change to what the app does in Release, stop and report before writing it.
+
+**The edge. Not one line** under `App/Variorum/VariorumMobile/Features/Write/` or `App/Variorum/Shared/EditorBrain/`.
+Nothing under `Shared/` (a change there puts the whole Mac run on this run's merge gate). No behaviour change
+anywhere: every counted site gains one Debug-only line. No `Sync/`, custody, keychain or schema line.
+
+**The stage. You do not hold it.** `xcodebuild build` and `build-for-testing` are free. **Every `xcodebuild test`
+or `test-without-building`, every simulator boot and every launch of the app waits for a GO that the orchestrator
+relays to you.** You may create this run's own simulator now and must not boot it: an iPhone 17 Pro on the newest
+installed iOS runtime, named `vm-296-capture`; record its id. Never use the shared suite device and never
+`p-phone-baseline`.
+
+**This session ends at "built".** Your part one is done when: the counts, the hosted test and the UI test are
+written; `xcodebuild build-for-testing` is green for the schemes that carry them (from `App/Variorum/`, your own
+`-derivedDataPath DerivedData/vm-296-<tag>`, the configuration named exactly Debug); the device exists and is not
+booted; and your closeout section in this file gives the exact commands for the run, in order, with the settle
+steps. Then stop and report. The orchestrator gets the stage turn and resumes you to run, read and record.
+
+**The checkpoint rules, restated.** Commit per coherent piece and push after every commit (`git push`; the pre-push
+guard runs and is never bypassed). No commit trailer. Open your closeout section under §10.2 with a LIVE STATUS
+table at your first commit and flip it in the same commit as each piece; every unverified claim is marked PENDING.
+Wait in the foreground only: never end your turn waiting on a background build. Never `git add -A`; add by path.
+Never `git checkout` over uncommitted work. You may run at most one Sonnet subagent, read-only, for external facts
+only (an Apple API's documented behaviour); never for repo reading.
+
+**Comments in code** follow CLAUDE.md's rule: what is true now and why, one pointer at most
+(`notes/plans/fixes/vm-296-capture-box-lags.md`); no dates, no quotes of her, no round or batch ids.
+
+**Report back with:** what you built (one pointer per piece), your two proposals and what you chose, the build
+result line quoted, the device id, the run commands, and anything you saw in the code that §3.4 has wrong.
+
+### 10.2 Unit S — the implementer's closeout
+
+*(The implementer's: LIVE STATUS first.)*
+
 ## 11. Ledger
 
 | # | Item | Status | Owner |
 |---|---|---|---|
 | 1 | The exception recorded as her ruling of 2026-12-23 (R-296-1) | DONE (§1) | orchestrator |
 | 2 | The baseline's build and conditions checked | DONE (§3.2): not today's build; does not separate first and later taps | orchestrator |
-| 3 | The sitting request to P-phone through the coordinator | PENDING | orchestrator |
+| 3 | The sitting request to P-phone through the coordinator (it leads with: Copy the readout before any Reset, since her phone has collected on today's build since 2026-11-28) | SENT 2026-12-23; what P-phone keeps is owed back | orchestrator |
 | 4 | Her meaning of "going anywhere" | ASKED (Q-1) | her |
 | 5 | First tap after unlock and a later tap, measured apart on her phone | NOT STARTED (Unit M) | the sitting |
 | 6 | A like baseline where it can be run | NOT STARTED (Unit S) | implementer |
