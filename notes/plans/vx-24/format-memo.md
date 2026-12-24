@@ -64,6 +64,8 @@ A take's text is the stored text, verbatim: the app's Markdown as it is saved, w
 - "Where it stood" is a count: how many of the note's blocks came before it. An archived block that had no place of its own (it was set aside after it had already left the note) takes the note's end, which is where Put back lands it.
 - `lineage` is one list for the whole file. A link is `derived` (this block was made from that one) or `version` (the same passage in the note and in a Version, or in two Versions). A Version must be tied to a block of the note by a `version` link: that link is what makes it a Version of this note.
 - A Version is sealed by nature, wears no tags and has no day, so the file says none of those.
+- The blocks left behind are the ones the note's own tray keeps. Where a joined block was given to another note, what it was joined from stays with the first note, and its link does not travel.
+- History is earlier wording: a commit can hold a sentence deleted since, and a saved Version a whole paragraph. The export sheet says so beside the tick.
 
 ```json
 "archivedBlocks": [ { "id": "b4", "left": "2026-12-05T08:00:00.000Z", "place": 1, "chosen": "t7", "default": "t7",
@@ -76,7 +78,7 @@ A take's text is the stored text, verbatim: the app's Markdown as it is saved, w
 
 **Never:** anything deleted, nor what is leaving with it (a merged block's originals leave with the merged block, on the tray's own clock: **PROVISIONAL (P-24-B1b-1)**, the alternative is to carry them until that clock runs out); links to other notes; the book and wing it sits in; whether the note is archived (it lands in view); stars; AI sharing and Private marks; sync state; which Mac it came from.
 
-**When a tick is off,** the things it covers are simply absent. A Lens pick that names an absent archived take is dropped, which reads the same: such a pick already falls back to the note's own choice.
+**When a tick is off,** the things it covers are simply absent. A Lens pick that names an absent archived take, or a block that is out of the note, is dropped, which reads the same: neither shows anything while it is archived.
 
 ## 5. Importing a working copy (D-4)
 
@@ -84,7 +86,7 @@ One operation, one transaction, one structural-undo entry, in the shape `importD
 
 - The note lands bookless, in the standing wing, like any imported file.
 - Tags adopt or mint by path through the one application road, so a living book that hears a tag picks the note up exactly as it would from a file import today.
-- Order is kept everywhere: blocks, takes within a block, Lenses, comments, commits.
+- Order is kept everywhere: blocks, takes within a block, Lenses, comments, commits, links to the web, Versions.
 - Dates that ARE the content are kept: a commit's, a comment's, a Lens's, a lineage link's (the "this commit is from before the split" warning compares the two), the day a block left the note, a saved Version's. The note's own creation stamp is the import's, never forged; an undated, untitled note takes its source's creation day as its date, by the rule the duplicate doors already use (`Domain/DuplicateDay`).
 - An archived block lands archived, listed in the note's tray, and Put back returns it to where it stood. A block a merge or a divide left behind lands behind the note, reached from what was made of it and from the tray. A Lens's pick on either waits with it.
 - A saved Version lands as a saved Version of the imported note: listed under Note ▸ Versions with the date it was saved, out of the Library and Archived, sealed, with Restore and Promote working on it as on any other. Its record is made on the day it was saved, not the day of the import: that is how a library tells a Version from a note that was set aside.

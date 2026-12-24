@@ -51,6 +51,48 @@ struct WorkingCopyHistoryTests {
         }
     }
 
+    @Test func twoCopiesWithTheirHistoriesShareNothingWithTheSourceOrEachOther() throws {
+        try withLibrary(seed: 15) { ops, db, _ in
+            let worked = try WorkedPoem(ops)
+            let family = [worked.post, worked.early, worked.late]
+            let source = try db.rows(ofFamily: family)
+            let data = try db.workingCopy(worked.post)
+            let bytes = String(decoding: data, as: UTF8.self)
+            #expect(!source.ids.contains { bytes.localizedCaseInsensitiveContains($0) }, "a library id is in the file")
+
+            let one = try ops.importWorkingCopy(try File.workingCopy(from: data))
+            let two = try ops.importWorkingCopy(try File.workingCopy(from: data))
+            let ones = [one.post.id] + one.versionIDs, twos = [two.post.id] + two.versionIDs
+            let first = try db.rows(ofFamily: ones), second = try db.rows(ofFamily: twos)
+            #expect(first.ids.isDisjoint(with: source.ids) && second.ids.isDisjoint(with: source.ids))
+            #expect(first.ids.isDisjoint(with: second.ids))
+            // Every link of a copy joins two blocks of that copy.
+            for rows in [first, second] {
+                let blocks = Set(try #require(rows["block"]).keys)
+                for edge in try #require(rows["edge"]).values {
+                    #expect(blocks.contains(try #require(String.fromDatabaseValue(edge["source_block_id"] ?? .null))))
+                    #expect(blocks.contains(try #require(String.fromDatabaseValue(edge["target_block_id"] ?? .null))))
+                }
+            }
+
+            // The first copy's past is worked on: a block put back, an original
+            // brought into the line made of it, a Version restored, another
+            // deleted, a link to the web removed.
+            try ops.unarchiveBlock(one.archivedBlockIDs[0])
+            try ops.placeBlock(one.leftBehindBlockIDs[0], in: one.post.id)
+            try ops.restoreNoteVersion(one.post.id, from: one.versionIDs[0])
+            try ops.deleteContainer(one.versionIDs[1])
+            let link = try #require(try db.read { try Queries.references($0, containerID: one.post.id) }.first)
+            try ops.removeReference(link.id)
+
+            #expect(try db.rows(ofFamily: ones) != first)
+            #expect(try db.rows(ofFamily: twos) == second)
+            #expect(try db.rows(ofFamily: family) == source)
+            #expect(try db.workingCopy(two.post.id) == data)
+            #expect(try db.workingCopy(worked.post) == data)
+        }
+    }
+
     // MARK: - The blocks set aside
 
     @Test func anArchivedBlockIsListedArchivedAndPutBackReturnsItToItsOldPlace() throws {
@@ -511,13 +553,19 @@ struct WorkingCopyHistoryTests {
             #expect(try stack.redo(with: ops) == "Import")
             #expect(try uncommented(db, copy.post.id) == uncommented(db, source))
 
-            // Deleted again after that Put back: the redo brings nothing to a
-            // note that is not there.
+            // Put back, then deleted on another device: a deletion that arrives
+            // clears no redo, and the redo revives neither that note, which did
+            // not die on the undo, nor blocks for a note that is not there.
             let last = try ops.importWorkingCopy(try File.workingCopy(from: data))
             #expect(try stack.undo(with: ops) == "Import")
             try ops.restoreContainer(last.post.id)
-            try ops.deleteContainer(last.post.id)
+            let elsewhere = "2026-07-20T08:00:00.000Z"
+            try db.write {
+                try $0.execute(
+                    sql: "UPDATE container SET deleted_at = ? WHERE id = ?", arguments: [elsewhere, last.post.id])
+            }
             _ = try stack.redo(with: ops)
+            #expect(try db.deletedAt("container", last.post.id) == elsewhere)
             for id in last.archivedBlockIDs + last.leftBehindBlockIDs { #expect(try db.deletedAt("block", id) != nil) }
         }
     }
@@ -537,6 +585,15 @@ struct WorkingCopyHistoryTests {
         #expect(note.lenses.map(\.picks.count) == [1, 1])
         // The numbering does not say that anything is missing.
         #expect(note.blocks.map(\.id) == (1...note.blocks.count).map { "b\($0)" })
+    }
+
+    @Test func commentsOffLeavesThemOutOfTheVersionsAndOfWhatLeftToo() throws {
+        let bytes = String(decoding: try sentPoem(seed: 14, .init(comments: false)), as: UTF8.self)
+        for note in [PlatformPoem.comment, "A second thought.", "Keep the hum.", "Read it aloud."] {
+            #expect(!bytes.contains(note), "\(note) is in the file")
+        }
+        let note = try File.workingCopy(from: Data(bytes.utf8))
+        #expect(note.versions.count == 2 && note.leftBehindBlocks.count == 5)
     }
 
     @Test func nothingDeletedIsInTheFileNorWhatIsLeavingWithIt() throws {
@@ -561,6 +618,15 @@ struct WorkingCopyHistoryTests {
             let after = try #require(try db.read { try Queries.workingCopy($0, postID: worked.post) })
             #expect(after.blocks.count == before.blocks.count + 1)
             #expect(after.lineage.count == before.lineage.count)
+            // The second half of a block cut in place, given to another note.
+            func isCut(_ note: File.Note) -> Bool {
+                note.lineage.contains { $0.act == "divide" && $0.from == note.blocks[3].id }
+            }
+            #expect(isCut(after))
+            try ops.moveBlock(worked.minds, to: try ops.createPost(title: "Elsewhere").id)
+            let parted = try #require(try db.read { try Queries.workingCopy($0, postID: worked.post) })
+            #expect(!isCut(parted))
+            #expect(parted.blocks[3].takes[0].text == "The clock is slow tonight.")
         }
     }
 }
