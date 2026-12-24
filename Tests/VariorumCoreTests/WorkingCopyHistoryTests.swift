@@ -1,0 +1,235 @@
+import Foundation
+import GRDB
+import Testing
+@testable import VariorumCore
+
+/// A working copy with the note's whole history in it: the blocks set aside,
+/// the ones a merge or a divide left behind and the links that say so, and the
+/// links to the web. `WorkedPoem` is the note; `WorkingCopyTests` holds what a
+/// working copy does without a history.
+@Suite("A working copy: the note's history")
+struct WorkingCopyHistoryTests {
+    private typealias File = VariorumFile
+
+    private func texts(_ db: AppDatabase, _ postID: String, through lens: String? = nil) throws -> [String?] {
+        try db.read { try Queries.renderPost($0, containerID: postID, throughLens: lens).map(\.text) }
+    }
+
+    /// The text a block shows by itself: its default take's.
+    private func text(_ db: AppDatabase, _ blockID: String) throws -> String? {
+        try db.fetchString(
+            "SELECT v.working_text FROM block b JOIN variant v ON v.id = b.default_variant_id WHERE b.id = ?",
+            [blockID])
+    }
+
+    private func bytes(_ note: File.Note) throws -> String {
+        String(decoding: try File.data(for: note), as: UTF8.self)
+    }
+
+    /// The poem worked on in one library, as the file another library gets.
+    private func sentPoem(
+        seed: UInt64, _ contents: File.Contents = .everything
+    ) throws -> Data {
+        try withLibrary(seed: seed) { ops, db, _ in try db.workingCopy(try WorkedPoem(ops).post, contents) }
+    }
+
+    // MARK: - The round trip
+
+    @Test(arguments: [
+        File.Contents(), File.Contents(comments: false), File.Contents(history: false),
+        File.Contents(comments: false, history: false),
+    ])
+    func exportImportExportGivesTheSameBytes(contents: VariorumFile.Contents) throws {
+        try withLibrary(seed: 1) { ops, db, _ in
+            let worked = try WorkedPoem(ops)
+            let data = try db.workingCopy(worked.post, contents)
+            let copy = try ops.importWorkingCopy(try File.workingCopy(from: data))
+            #expect(try db.workingCopy(copy.post.id, contents) == data)
+            if contents.history { #expect(try db.workingCopy(copy.post.id) == data) }
+            #expect(try db.workingCopy(worked.post, contents) == data)
+            #expect(try texts(db, copy.post.id) == texts(db, worked.post))
+        }
+    }
+
+    // MARK: - The blocks set aside
+
+    @Test func anArchivedBlockIsListedArchivedAndPutBackReturnsItToItsOldPlace() throws {
+        let sent = try withLibrary(seed: 2) { ops, db, _ in
+            let worked = try WorkedPoem(ops)
+            let kept = try db.read { try Queries.archivedBlocks($0, postID: worked.post) }
+            return (data: try db.workingCopy(worked.post), kept: kept.map { [$0.text, $0.deletedAt] })
+        }
+        try withLibrary(seed: 3) { ops, db, _ in
+            let copy = try ops.importWorkingCopy(try File.workingCopy(from: sent.data))
+            let id = copy.post.id
+            // The tray lists them as it did, each with the day it was set
+            // aside, and the note does not show them.
+            #expect(try db.read { try Queries.archivedBlocks($0, postID: id) }.map { [$0.text, $0.deletedAt] } == sent.kept)
+            #expect(try copy.archivedBlockIDs.map { try text(db, $0) } == ["Mind the step.", "A bench.", "The tannoy coughs."])
+            let before = try texts(db, id)
+            #expect(before.prefix(2) == ["A moth rests on the timetable.", "The porter has gone home.\n\nOne blue lamp remains."])
+
+            // One by one, back to where each stood, showing what it showed.
+            let (sign, bench, tannoy) = (copy.archivedBlockIDs[0], copy.archivedBlockIDs[1], copy.archivedBlockIDs[2])
+            #expect(try ops.unarchiveBlock(tannoy) == .itsOldPlace(home: .post))
+            #expect(try texts(db, id) == [before[0], "The tannoy coughs."] + before.dropFirst())
+            #expect(try ops.unarchiveBlock(bench) == .itsOldPlace(home: .post))
+            #expect(try texts(db, id) == [before[0], "A cold bench.", "The tannoy coughs."] + before.dropFirst())
+            #expect(try ops.unarchiveBlock(sign) == .itsOldPlace(home: .post))
+            #expect(try texts(db, id) == ["Mind the step.", before[0], "A cold bench.", "The tannoy coughs."] + before.dropFirst())
+            // The Lens's pick on the bench waited with it.
+            #expect(try texts(db, id, through: copy.lensIDs[0])[2] == "A bench.")
+            #expect(try db.read { try Queries.archivedBlocks($0, postID: id) }.isEmpty)
+        }
+    }
+
+    @Test func aBlockSetAsideAfterItHadLeftReturnsToTheEnd() throws {
+        try withLibrary(seed: 4) { ops, db, _ in
+            let worked = try WorkedPoem(ops)
+            // Its slot was released by the merge, not by the archive.
+            try ops.archiveBlock(worked.gull)
+            let data = try db.workingCopy(worked.post)
+            let copy = try ops.importWorkingCopy(try File.workingCopy(from: data))
+            #expect(try db.workingCopy(copy.post.id) == data)
+            #expect(try text(db, copy.archivedBlockIDs[3]) == "A gull walks the edge.")
+            let landing = try ops.unarchiveBlock(copy.archivedBlockIDs[3])
+            #expect(landing.home == .post)
+            #expect(try texts(db, copy.post.id).last == "A gull walks the edge.")
+            try ops.unarchiveBlock(worked.gull)
+            #expect(try texts(db, worked.post) == texts(db, copy.post.id))
+        }
+    }
+
+    // MARK: - The blocks a merge or a divide left behind
+
+    @Test func aBlockLeftBehindIsReachedFromWhatWasMadeOfIt() throws {
+        let sent = try withLibrary(seed: 5) { ops, db, _ in
+            let worked = try WorkedPoem(ops)
+            let kept = try db.read { try Queries.preservedOriginals($0, postID: worked.post) }
+            return (data: try db.workingCopy(worked.post), kept: Set(kept.map { [$0.text, $0.releasedAt] }))
+        }
+        try withLibrary(seed: 6) { ops, db, _ in
+            let copy = try ops.importWorkingCopy(try File.workingCopy(from: sent.data))
+            let id = copy.post.id
+            let behind = Dictionary(uniqueKeysWithValues: try copy.leftBehindBlockIDs.map { (try text(db, $0), $0) })
+            let joined = "A gull walks the edge.\nThe rails shine."
+            #expect(Set(behind.keys) == [
+                "The lamp hums. It always has.", "It always has.", "A gull walks the edge.", "The rails shine.", joined,
+            ])
+            // The tray lists them with the days they left, except what is
+            // leaving with a deleted block.
+            let kept = try db.read { try Queries.preservedOriginals($0, postID: id) }
+            #expect(Set(kept.map { [$0.text, $0.releasedAt] })
+                == sent.kept.filter { $0[0] != WorkedPoem.leavingAsh && $0[0] != WorkedPoem.leavingSoot })
+
+            // The joined line names both blocks it came from, by a merge.
+            let line = try #require(copy.blockIDs.last)
+            #expect(try text(db, line) == "It always has.\n" + joined)
+            let origins = try db.read { try Queries.unplacedOrigins($0, ofBlock: line) }
+            #expect(Set(origins.map(\.blockID)) == [try #require(behind["It always has."]), try #require(behind[joined])])
+            #expect(origins.allSatisfy { $0.originOp == "merge" })
+            // And through them, everything further back.
+            let family = try db.read { try Queries.ancestors($0, of: line) }
+            #expect(Set(try family.map { try text(db, $0.blockID) }) == Set(behind.keys))
+
+            // Their words come back as takes of what was made from them.
+            let gull = try #require(behind["A gull walks the edge."])
+            let gullTake = try #require(try db.read { try Queries.blockFan($0, blockID: gull) }.first)
+            let brought = try ops.bringBackFromLineage(.take(gullTake.id), onto: line)
+            #expect(brought.workingText == "A gull walks the edge.")
+            let draft = try #require(try db.read { try Queries.commitHistory($0, variantID: gullTake.id) }.first)
+            #expect(try ops.bringBackFromLineage(.commit(draft.id), onto: line).workingText == "A gull.")
+
+            // The fanned block is whole behind its halves: takes, name, comment.
+            let lamp = try #require(behind["The lamp hums. It always has."])
+            #expect(try db.read { try Queries.blockFan($0, blockID: lamp) }.map(\.workingText)
+                == ["The lamp hums. It always has.", "A lamp. Humming."])
+            #expect(try db.read { try Queries.blockFan($0, blockID: lamp) }.map(\.label) == [nil, "short"])
+            #expect(try db.fetchString("SELECT name FROM block WHERE id = ?", [lamp]) == "the lamp")
+            #expect(try db.read { try Queries.blockComments($0, blockID: lamp) }.map(\.text) == ["Keep the hum."])
+        }
+    }
+
+    @Test func aCommitIsOlderThanTheSplitHereExactlyWhereItWasThere() throws {
+        /// Each block's commits with what the split warning says of them.
+        func warnings(_ db: AppDatabase, _ blockIDs: [String]) throws -> [[String: Bool]] {
+            try db.read { db in
+                try blockIDs.map { blockID in
+                    let splits = try Queries.splitDates(db, blockID: blockID)
+                    return Dictionary(uniqueKeysWithValues: try Queries.blockFan(db, blockID: blockID)
+                        .flatMap { try Queries.commitHistory(db, variantID: $0.id) }
+                        .map { ($0.text, Queries.commitPredatesSplit(commitDate: $0.createdAt, splitDates: splits)) })
+                }
+            }
+        }
+        let sent = try withLibrary(seed: 7) { ops, db, _ in
+            let worked = try WorkedPoem(ops)
+            #expect(try warnings(db, [worked.clock]) == [
+                ["The clock is slow. Nobody minds.": true, "The clock is slow tonight.": false],
+            ])
+            let shown = try db.read { try Queries.renderPost($0, containerID: worked.post).map(\.blockID) }
+            return (data: try db.workingCopy(worked.post), warnings: try warnings(db, shown))
+        }
+        try withLibrary(seed: 8) { ops, db, _ in
+            let copy = try ops.importWorkingCopy(try File.workingCopy(from: sent.data))
+            #expect(try warnings(db, copy.blockIDs) == sent.warnings)
+        }
+    }
+
+    // MARK: - Links to the web
+
+    @Test func linksToTheWebAreListedInOrderAndAFileOnTheMacStaysBehind() throws {
+        for contents in [File.Contents(), .init(comments: false, history: false)] {
+            let data = try sentPoem(seed: 9, contents)
+            #expect(!String(decoding: data, as: UTF8.self).contains("timetable.pdf"))
+            try withLibrary(seed: 10) { ops, db, _ in
+                let copy = try ops.importWorkingCopy(try File.workingCopy(from: data))
+                let listed = try db.read { try Queries.references($0, containerID: copy.post.id) }
+                #expect(listed.map(\.name) == [nil, "The line"])
+                #expect(listed.map(\.url) == ["https://example.org", "https://example.com/line?a=1&b=2"])
+                #expect(listed.allSatisfy { $0.kind == .url && $0.fileBookmark == nil })
+            }
+        }
+    }
+
+    // MARK: - What is not in the file
+
+    @Test func historyOffLeavesOutEverythingThatLeftTheNote() throws {
+        let note = try File.workingCopy(from: try sentPoem(seed: 11, .init(history: false)))
+        #expect(note.archivedBlocks.isEmpty && note.leftBehindBlocks.isEmpty)
+        #expect(note.lineage.isEmpty && note.versions.isEmpty)
+        #expect(note.references.count == 2)
+        let bytes = try bytes(note)
+        for left in ["Mind the step.", "A cold bench.", "The tannoy coughs.", "Humming."] {
+            #expect(!bytes.contains(left), "\(left) is in the file")
+        }
+        // Night's pick on the bench went with the bench.
+        #expect(note.lenses.map(\.picks.count) == [1, 1])
+        // The numbering does not say that anything is missing.
+        #expect(note.blocks.map(\.id) == (1...note.blocks.count).map { "b\($0)" })
+    }
+
+    @Test func nothingDeletedIsInTheFileNorWhatIsLeavingWithIt() throws {
+        let bytes = String(decoding: try sentPoem(seed: 12), as: UTF8.self)
+        for gone in [
+            WorkedPoem.leavingAsh, WorkedPoem.leavingSoot, WorkedPoem.deletedAside, WorkedPoem.removedLink,
+            PlatformPoem.deletedTake, PlatformPoem.deletedComment, PlatformPoem.deletedBlock, PlatformPoem.deletedLens,
+        ] { #expect(!bytes.contains(gone), "\(gone) is in the file") }
+    }
+
+    @Test func aLinkToABlockOfAnotherNoteDoesNotTravel() throws {
+        try withLibrary(seed: 13) { ops, db, _ in
+            let worked = try WorkedPoem(ops)
+            let before = try #require(try db.read { try Queries.workingCopy($0, postID: worked.post) })
+            // A copy of the note, linked block by block; and a scrap dragged in.
+            _ = try ops.duplicateAsVersion(worked.post)
+            #expect(try db.read { try Queries.workingCopy($0, postID: worked.post) } == before)
+            let pool = try ops.createPool(title: "Snippets")
+            let scrap = try ops.newBlock(in: pool.id, text: "A scrap.").block.id
+            _ = try ops.poolDragCopy(scrap, to: worked.post)
+            let after = try #require(try db.read { try Queries.workingCopy($0, postID: worked.post) })
+            #expect(after.blocks.count == before.blocks.count + 1)
+            #expect(after.lineage.count == before.lineage.count)
+        }
+    }
+}

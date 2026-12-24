@@ -134,6 +134,98 @@ struct PlatformPoem {
     }
 }
 
+/// The same poem, worked on: everything a note's history can hold, made by the
+/// app's own operations, with what is deleted among it. It reads, in order, the
+/// poem's opening, middle and ending, then the cut and joined lines.
+struct WorkedPoem {
+    static let leavingAsh = "LEAVING-ASH-61"
+    static let leavingSoot = "LEAVING-SOOT-62"
+    static let deletedAside = "DELETED-ASIDE-63"
+    static let deletedVersion = "DELETED-VERSION-64"
+    static let removedLink = "removed.example.com"
+
+    let poem: PlatformPoem
+    var post: String { poem.post }
+    /// Cut in place: `clock` keeps its first half, `minds` is the second.
+    let clock, clockTake, minds: String
+    /// A fanned block cut take by take: left behind whole, its halves in the
+    /// note as `lampTop` and `lampFoot`.
+    let lamp, lampTop, lampFoot: String
+    /// Joined, and the join joined again onto `lampFoot`: all four are left
+    /// behind, and `line` stands for them.
+    let gull, rails, joined, line: String
+    /// Set aside: `sign` from before everything, `bench` then `tannoy` from
+    /// between the opening and the middle. `bench` shows its second take, and
+    /// Night picks its first.
+    let sign, bench, benchFirst, tannoy: String
+    /// Saved while the poem was three blocks, and after all the above.
+    let early, late: String
+
+    init(_ ops: Operations) throws {
+        poem = try PlatformPoem(ops)
+        let post = poem.post
+        early = try ops.saveNoteVersion(post).post.id
+
+        let slow = try ops.newBlock(in: post, text: "The clock is slow. Nobody minds.")
+        clock = slow.block.id
+        clockTake = slow.variant.id
+        try ops.commit(clockTake, message: "before the cut")
+        minds = try ops.divide(clock, cut: 18).block.id
+        try ops.autosave(clockTake, text: "The clock is slow tonight.", charDelta: 8)
+        try ops.commit(clockTake, message: "after the cut")
+
+        let hum = try ops.newBlock(in: post, text: "The lamp hums. It always has.")
+        lamp = hum.block.id
+        let other = try ops.branchVariant(lamp, from: hum.variant.id).id
+        try ops.autosave(other, text: "A lamp. Humming.", charDelta: 10)
+        try ops.setTakeLabel(other, label: "short")
+        try ops.addBlockComment(to: lamp, text: "Keep the hum.")
+        try ops.setBlockName(lamp, name: "the lamp")
+        let halves = try ops.divideW(lamp, cuts: [hum.variant.id: 14, other: 7])
+        lampTop = halves.first.block.id
+        lampFoot = halves.second.block.id
+
+        let bird = try ops.newBlock(in: post, text: "A gull.")
+        gull = bird.block.id
+        try ops.commit(bird.variant.id, message: "only a gull")
+        try ops.autosave(bird.variant.id, text: "A gull walks the edge.", charDelta: 15)
+        rails = try ops.newBlock(in: post, text: "The rails shine.").block.id
+        joined = try ops.merge(gull, rails).block.id
+        line = try ops.merge(lampFoot, joined).block.id
+
+        sign = try ops.newBlock(in: post, text: "Mind the step.", at: .start).block.id
+        let seat = try ops.newBlock(in: post, text: "A bench.", at: .after(poem.opening))
+        bench = seat.block.id
+        benchFirst = seat.variant.id
+        let cold = try ops.branchVariant(bench, from: benchFirst).id
+        try ops.autosave(cold, text: "A cold bench.", charDelta: 5)
+        try ops.chooseVariant(bench, variantID: cold)
+        try ops.setLensChoice(lens: poem.night, block: bench, variant: benchFirst)
+        tannoy = try ops.newBlock(in: post, text: "The tannoy coughs.", at: .after(bench)).block.id
+        for block in [tannoy, sign, bench] { try ops.archiveBlock(block) }
+
+        // Deleted, or leaving with what was deleted.
+        let ash = try ops.newBlock(in: post, text: Self.leavingAsh).block.id
+        let soot = try ops.newBlock(in: post, text: Self.leavingSoot).block.id
+        try ops.deleteBlock(try ops.merge(ash, soot).block.id)
+        let aside = try ops.newBlock(in: post, text: Self.deletedAside).block.id
+        try ops.archiveBlock(aside)
+        try ops.deleteBlock(aside)
+        let gone = try ops.newBlock(in: post, text: Self.deletedVersion).block.id
+        let version = try ops.saveNoteVersion(post).post.id
+        try ops.deleteBlock(gone)
+        try ops.deleteContainer(version)
+
+        try ops.addReference(to: post, kind: .url, name: "The line", url: "https://example.com/line?a=1&b=2")
+        try ops.addReference(to: post, kind: .file, name: "timetable.pdf", fileBookmark: Data([1, 2, 3]))
+        try ops.addReference(to: post, kind: .url, url: "https://example.org", at: .start)
+        try ops.removeReference(
+            try ops.addReference(to: post, kind: .url, url: "https://" + Self.removedLink).id)
+
+        late = try ops.saveNoteVersion(post).post.id
+    }
+}
+
 extension AppDatabase {
     /// The note's working copy as bytes, whole unless told otherwise.
     func workingCopy(
@@ -175,6 +267,15 @@ extension AppDatabase {
                 found[table] = byID
             }
             return found
+        }
+    }
+}
+
+extension AppDatabase {
+    /// `rows(ofNote:)` over a note and its saved Versions together.
+    func rows(ofFamily ids: [String]) throws -> [String: [String: [String: DatabaseValue]]] {
+        try ids.map { try rows(ofNote: $0) }.reduce(into: [:]) { family, rows in
+            family.merge(rows) { $0.merging($1) { mine, _ in mine } }
         }
     }
 }

@@ -9,14 +9,17 @@ import GRDB
 //
 // Every row but an adopted tag is fresh, and no note here is read or changed, so
 // the same file imported twice makes two notes that share nothing. The dates that are
-// part of the writing (a commit's, a comment's, a Lens's) are the file's; every
-// other date is the import's.
+// part of the writing (a commit's, a comment's, a Lens's, a link's, the day a
+// block left the note) are the file's; every other date is the import's.
 extension Operations {
     /// What importing one working copy minted.
     public struct WorkingCopyImport: Equatable, Sendable {
         public let post: Container
-        /// In note order.
+        /// What the note reads, in note order.
         public let blockIDs: [String]
+        /// In the file's order.
+        public let archivedBlockIDs: [String]
+        public let leftBehindBlockIDs: [String]
         public let lensIDs: [String]
         /// The note's own tags, adopted or minted, in the file's order.
         public let tagIDs: [String]
@@ -49,22 +52,36 @@ extension Operations {
             db, title: VariorumFile.name(note.title), profile: note.profile, entryDate: note.entryDate,
             wingId: wingId)
 
-        var tags = TagAdoption(wing: wingId)
-        /// File ids → the rows they became.
-        var blockIDs: [String: String] = [:]
-        var takeIDs: [String: String] = [:]
-        var renderedLength = 0
+        var landing = Landing(tags: TagAdoption(wing: wingId), now: now)
+        let formers = zip(idsInOrder(of: note.archivedBlocks.map(\.left)), note.archivedBlocks)
+            .map { (id: $0, block: $1, archived: true) }
+            + zip(idsInOrder(of: note.leftBehindBlocks.map(\.left)), note.leftBehindBlocks)
+            .map { (id: $0, block: $1, archived: false) }
+        // One run of positions for the blocks in the note and the ones that
+        // left it, so Put back lands an archived block where it stood.
+        let formersByPlace = Dictionary(grouping: formers, by: \.block.place)
         var position: String?
-        for block in note.blocks {
+        func nextPosition() -> String {
             let slot = FractionalIndex.between(position, nil)
             position = slot
-            let minted = try mintFileBlock(db, block, tags: &tags, now: now)
-            blockIDs[block.id] = minted.blockID
-            takeIDs.merge(minted.takeIDs) { _, new in new }
-            try ContainerBlock(
-                id: newID(), containerId: post.id, blockId: minted.blockID, position: slot,
-                chosenVariantId: block.chosenTake.flatMap { minted.takeIDs[$0] }, createdAt: now, updatedAt: now
-            ).insert(db)
+            return slot
+        }
+        var renderedLength = 0
+        for place in 0...note.blocks.count {
+            for former in formersByPlace[place] ?? [] {
+                try mintFileBlock(
+                    db, former.block.block, id: former.id, &landing,
+                    leaving: (note: post.id, archived: former.archived ? former.block.left : nil))
+                // The placement released when the block left. Its stamp is what
+                // Put back finds it by (`unarchiveBlock`) and the day the
+                // note's tray shows; the row itself is what says the block was
+                // this note's (`Queries.versionHistoryPredicate`).
+                try insertSlot(db, former.block.block, in: post.id, at: nextPosition(), landing, left: former.block.left)
+            }
+            guard place < note.blocks.count else { continue }
+            let block = note.blocks[place]
+            try mintFileBlock(db, block, id: newID(), &landing)
+            try insertSlot(db, block, in: post.id, at: nextPosition(), landing)
             renderedLength += StoredText.stripped(block.shownTake?.text ?? "").count
         }
 
@@ -75,12 +92,15 @@ extension Operations {
                 createdAt: lens.made, updatedAt: now
             ).insert(db)
             for (block, take) in lens.picks.sorted(by: { $0.key < $1.key }) {
-                guard let blockID = blockIDs[block], let takeID = takeIDs[take] else { continue }
+                guard let blockID = landing.blocks[block], let takeID = landing.takes[take] else { continue }
                 try LensChoice(
                     id: newID(), lensId: id, blockId: blockID, variantId: takeID, createdAt: now, updatedAt: now
                 ).insert(db)
             }
         }
+
+        try insertReferences(db, note.references, on: post.id, now: now)
+        try insertLinks(db, note.lineage, landing)
 
         post.segmentationDefault = note.segmentation
         post.wordTarget = note.wordTarget
@@ -97,19 +117,34 @@ extension Operations {
 
         // Last, so a living book hears a whole note.
         let worn = try applyDocumentTags(db, note.tagPaths, to: post.id, wingId: wingId, now: now)
+        func landed(_ blocks: [VariorumFile.Block]) -> [String] { blocks.compactMap { landing.blocks[$0.id] } }
         return WorkingCopyImport(
-            post: post, blockIDs: note.blocks.compactMap { blockIDs[$0.id] }, lensIDs: lensIDs,
+            post: post, blockIDs: landed(note.blocks), archivedBlockIDs: landed(note.archivedBlocks.map(\.block)),
+            leftBehindBlockIDs: landed(note.leftBehindBlocks.map(\.block)), lensIDs: lensIDs,
             tagIDs: worn.map(\.id), tagPaths: worn.map(\.path))
     }
 
+    /// What one import has minted so far: file ids → the rows they became.
+    private struct Landing {
+        var tags: TagAdoption
+        let now: Date
+        var blocks: [String: String] = [:]
+        var takes: [String: String] = [:]
+    }
+
     /// One block with its takes, commits, comments and tags. It is not placed:
-    /// the caller owns where it stands.
+    /// the caller owns where it stands. `leaving` is for a block that has left
+    /// `note`: the note stays its home, which is what lists it in that note's
+    /// tray, and `archived` is the day it was set aside, if it was.
     private func mintFileBlock(
-        _ db: Database, _ block: VariorumFile.Block, tags: inout TagAdoption, now: Date
-    ) throws -> (blockID: String, takeIDs: [String: String]) {
+        _ db: Database, _ block: VariorumFile.Block, id: String, _ landing: inout Landing,
+        leaving: (note: String, archived: Date?)? = nil
+    ) throws {
+        let now = landing.now
         var row = Block(
-            id: newID(), ownerId: currentOwnerID(), name: VariorumFile.name(block.name),
-            presentation: try block.callout?.encodedJSON(), createdAt: now, updatedAt: now)
+            id: id, ownerId: currentOwnerID(), lastContainerId: leaving?.note, name: VariorumFile.name(block.name),
+            presentation: try block.callout?.encodedJSON(), createdAt: now, updatedAt: now,
+            archivedAt: leaving?.archived)
         try row.insert(db)
 
         // The one fan-copy machine takes the file's ids as the source's: fresh
@@ -143,13 +178,64 @@ extension Operations {
             ).insert(db)
         }
         for path in block.tagPaths {
-            guard let tag = try adoptPath(db, TagPath.segments(path).joined(separator: "/"), &tags),
+            guard let tag = try adoptPath(db, TagPath.segments(path).joined(separator: "/"), &landing.tags),
                   try liveApplication(
                     db, table: "block_tag", tagID: tag.id, targetColumn: "block_id", targetID: row.id) == nil
             else { continue }
             try BlockTag(id: newID(), tagId: tag.id, blockId: row.id, createdAt: now).insert(db)
         }
-        return (row.id, takeIDs)
+        landing.blocks[block.id] = row.id
+        landing.takes.merge(takeIDs) { _, new in new }
+    }
+
+    /// A landed block's slot, with the take it shows there. `left` makes it the
+    /// released slot of a block that is out of the note.
+    private func insertSlot(
+        _ db: Database, _ block: VariorumFile.Block, in containerID: String, at position: String,
+        _ landing: Landing, left: Date? = nil
+    ) throws {
+        guard let blockID = landing.blocks[block.id] else { return }
+        try ContainerBlock(
+            id: newID(), containerId: containerID, blockId: blockID, position: position,
+            chosenVariantId: block.chosenTake.flatMap { landing.takes[$0] },
+            createdAt: landing.now, updatedAt: landing.now, deletedAt: left
+        ).insert(db)
+    }
+
+    private func insertReferences(
+        _ db: Database, _ references: [VariorumFile.Reference], on postID: String, now: Date
+    ) throws {
+        var position: String?
+        for reference in references {
+            let slot = FractionalIndex.between(position, nil)
+            position = slot
+            try Reference(
+                id: newID(), ownerId: currentOwnerID(), containerId: postID, kind: .url,
+                name: VariorumFile.name(reference.name), url: VariorumFile.address(reference.address),
+                position: slot, createdAt: now, updatedAt: now
+            ).insert(db)
+        }
+    }
+
+    /// The links between landed blocks, each with its own date. An undirected
+    /// one is stored by its smaller id, as every device stores it (AppSpec §7).
+    private func insertLinks(_ db: Database, _ links: [VariorumFile.Link], _ landing: Landing) throws {
+        for link in links {
+            guard let block = landing.blocks[link.block], let from = landing.blocks[link.from] else { continue }
+            let act = VariorumFile.name(link.act)
+            switch link.kind {
+            case .derived:
+                try Edge(
+                    id: newID(), sourceBlockId: block, targetBlockId: from, type: .derivedFrom, originOp: act,
+                    createdAt: link.made
+                ).insert(db)
+            case .version:
+                try Edge(
+                    id: newID(), sourceBlockId: min(block, from), targetBlockId: max(block, from),
+                    type: .versionOf, originOp: act, createdAt: link.made
+                ).insert(db)
+            }
+        }
     }
 
     /// Fresh ids for rows the store reads back by `(created_at, id)`: among

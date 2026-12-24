@@ -3,8 +3,9 @@ import GRDB
 
 // The export half of a working copy (`Domain/VariorumFile.swift`). Reads only:
 // no export path writes a row. It asks the app's own reads for the fan, the
-// commits, the comments, the tags and the Lenses, so a file holds what the note
-// shows and nothing deleted. Cost ∝ the note.
+// commits, the comments, the tags, the Lenses, the tray's kept blocks, the
+// saved Versions and the references, so a file holds what the note shows and
+// nothing deleted. Cost ∝ the note with its own history.
 extension Queries {
     /// **A note as the value a working copy holds**, with the writer's two
     /// choices about what else goes along. Nil when `postID` names no live note.
@@ -17,51 +18,40 @@ extension Queries {
         guard let post = try Container.fetchOne(db, key: postID),
               post.deletedAt == nil, post.kind == .post
         else { return nil }
+        var reader = WorkingCopyReader(db: db, contents: contents)
+        return try reader.note(post)
+    }
+}
 
-        var ids = FileIDs()
-        var blocks: [VariorumFile.Block] = []
-        /// Library block id → its file id, and its takes' library ids → theirs.
-        var written: [String: (block: String, takes: [String: String])] = [:]
-        let placements = try ContainerBlock
-            .filter(Column("container_id") == postID && Column("deleted_at") == nil)
-            .order(Column("position"), Column("id"))
-            .fetchAll(db)
-        for placement in placements {
-            guard let block = try Block.fetchOne(db, key: placement.blockId), block.deletedAt == nil
-            else { continue }
-            let takes = travellingTakes(
-                try blockFan(db, blockID: block.id), default: block.defaultVariantId, history: contents.history)
-            let living = takes.filter { $0.status == .active }
-            // `standIn` is the default when the stored one is not in the file.
-            // A slot with no take at all is a gap (SyncSpec §5): it shows
-            // nothing and writes nothing.
-            guard let standIn = living.first(where: { $0.id == placement.chosenVariantId }) ?? living.first
-            else { continue }
+/// One export: what is in the file so far, under the ids the file gives it.
+private struct WorkingCopyReader {
+    let db: Database
+    let contents: VariorumFile.Contents
+    /// `b1`, `b2`, `t1` …: one count per kind of thing, in document order.
+    private var counts: [String: Int] = [:]
+    /// Library block id → its file id, its takes' library ids → theirs, and
+    /// its place among every block in the file.
+    private var written: [String: (id: String, takes: [String: String], order: Int)] = [:]
 
-            let blockID = ids.next("b")
-            let takeIDs = Dictionary(uniqueKeysWithValues: takes.map { ($0.id, ids.next("t")) })
-            func fileID(_ takeID: String?) -> String? { takeID.flatMap { takeIDs[$0] } }
-            written[block.id] = (blockID, takeIDs)
-            blocks.append(VariorumFile.Block(
-                id: blockID, name: VariorumFile.name(block.name), callout: block.blockPresentation,
-                tagPaths: distinctPaths(try blockTags(db, blockID: block.id)),
-                chosenTake: fileID(placement.chosenVariantId),
-                defaultTake: fileID(block.defaultVariantId) ?? takeIDs[standIn.id]!,
-                takes: try takes.map { take in
-                    VariorumFile.Take(
-                        id: takeIDs[take.id]!, text: take.workingText, label: VariorumFile.name(take.label),
-                        locked: take.locked, archived: take.status == .archived,
-                        parent: fileID(take.parentVariantId),
-                        commits: contents.history ? try commits(db, of: take.id, &ids) : [])
-                },
-                comments: contents.comments ? try comments(db, on: block.id, &ids) : []))
-        }
+    init(db: Database, contents: VariorumFile.Contents) {
+        self.db = db
+        self.contents = contents
+    }
 
+    private mutating func nextID(_ prefix: String) -> String {
+        counts[prefix, default: 0] += 1
+        return prefix + String(counts[prefix, default: 0])
+    }
+
+    // MARK: - The note
+
+    mutating func note(_ post: Container) throws -> VariorumFile.Note {
         // A stored date no day answers to is no date, as every day reader has it.
         let storedDate = post.entryDate.flatMap { JournalDay.isValid($0) ? $0 : nil }
-        return VariorumFile.Note(
+        let (blocks, slots) = try placedBlocks(of: post.id)
+        var note = VariorumFile.Note(
             title: VariorumFile.name(post.title),
-            tagPaths: distinctPaths(try postTags(db, postID: postID)),
+            tagPaths: distinctPaths(try Queries.postTags(db, postID: post.id)),
             entryDate: DuplicateDay.entryDate(
                 title: post.title, entryDate: storedDate, profile: post.profile, createdAt: post.createdAt),
             profile: post.profile,
@@ -70,69 +60,209 @@ extension Queries {
             sealed: post.locked,
             floatingNotes: contents.comments ? VariorumFile.name(post.floatingNotes) : nil,
             blocks: blocks,
-            lenses: try lenses(db, post: postID).map { lens in
-                // Picks as stored, an archived take's included. A pick of a
-                // take or a block that is not in the file reads as no pick.
-                var picks: [String: String] = [:]
-                for (blockID, takeID) in try lensChoices(db, lens: lens.id) {
-                    guard let block = written[blockID], let take = block.takes[takeID] else { continue }
-                    picks[block.block] = take
-                }
-                return VariorumFile.Lens(id: ids.next("l"), name: lens.name, made: lens.createdAt, picks: picks)
-            })
+            references: try references(of: post.id))
+        if contents.history {
+            note.archivedBlocks = try formerBlocks(try archived(from: post.id), of: post.id, among: slots)
+            note.leftBehindBlocks = try formerBlocks(try leftBehind(by: post.id), of: post.id, among: slots)
+        }
+        note.lenses = try lenses(of: post.id)
+        if contents.history { note.lineage = try lineage() }
+        return note
     }
 
-    private static func commits(
-        _ db: Database, of takeID: String, _ ids: inout FileIDs
-    ) throws -> [VariorumFile.Commit] {
-        try commitHistory(db, variantID: takeID).reversed().map {
-            VariorumFile.Commit(
-                id: ids.next("c"), text: $0.text, kind: $0.kind, name: VariorumFile.name($0.message),
-                made: $0.createdAt)
+    /// The blocks a note or a Version reads, in order, and the slot of each.
+    private mutating func placedBlocks(
+        of containerID: String
+    ) throws -> (blocks: [VariorumFile.Block], slots: [(position: String, id: String)]) {
+        var blocks: [VariorumFile.Block] = []
+        var slots: [(position: String, id: String)] = []
+        for placement in try ContainerBlock
+            .filter(Column("container_id") == containerID && Column("deleted_at") == nil)
+            .order(Column("position"), Column("id"))
+            .fetchAll(db) {
+            guard let block = try block(placement.blockId, chosen: placement.chosenVariantId) else { continue }
+            blocks.append(block)
+            slots.append((placement.position, placement.id))
         }
+        return (blocks, slots)
     }
 
-    private static func comments(
-        _ db: Database, on blockID: String, _ ids: inout FileIDs
-    ) throws -> [VariorumFile.Comment] {
-        try blockComments(db, blockID: blockID).map {
-            VariorumFile.Comment(
-                id: ids.next("m"), text: $0.text, written: $0.createdAt,
-                edited: $0.updatedAt == $0.createdAt ? nil : $0.updatedAt)
-        }
+    /// One block with everything it carries. Nil for a block that is gone, and
+    /// for one with no take at all: that slot is a gap (SyncSpec §5), which
+    /// shows nothing and writes nothing.
+    private mutating func block(_ blockID: String, chosen: String?) throws -> VariorumFile.Block? {
+        guard let block = try Block.fetchOne(db, key: blockID), block.deletedAt == nil else { return nil }
+        let takes = travellingTakes(try Queries.blockFan(db, blockID: block.id), default: block.defaultVariantId)
+        let living = takes.filter { $0.status == .active }
+        // `standIn` is the default when the stored one is not in the file.
+        guard let standIn = living.first(where: { $0.id == chosen }) ?? living.first else { return nil }
+
+        let id = nextID("b")
+        let takeIDs = Dictionary(uniqueKeysWithValues: takes.map { ($0.id, nextID("t")) })
+        func fileID(_ takeID: String?) -> String? { takeID.flatMap { takeIDs[$0] } }
+        written[block.id] = (id, takeIDs, written.count)
+        return VariorumFile.Block(
+            id: id, name: VariorumFile.name(block.name), callout: block.blockPresentation,
+            tagPaths: distinctPaths(try Queries.blockTags(db, blockID: block.id)),
+            chosenTake: fileID(chosen),
+            defaultTake: fileID(block.defaultVariantId) ?? takeIDs[standIn.id]!,
+            takes: try takes.map { take in
+                VariorumFile.Take(
+                    id: takeIDs[take.id]!, text: take.workingText, label: VariorumFile.name(take.label),
+                    locked: take.locked, archived: take.status == .archived,
+                    parent: fileID(take.parentVariantId),
+                    commits: contents.history ? try commits(of: take.id) : [])
+            },
+            comments: contents.comments ? try comments(on: block.id) : [])
     }
 
     /// The takes of a block that go in the file, in fan order.
-    private static func travellingTakes(
-        _ fan: [Variant], default defaultID: String?, history: Bool
-    ) -> [Variant] {
+    private func travellingTakes(_ fan: [Variant], default defaultID: String?) -> [Variant] {
         if fan.contains(where: { $0.status == .active }) {
-            return history ? fan : fan.filter { $0.status == .active }
+            return contents.history ? fan : fan.filter { $0.status == .active }
         }
         // Every take archived is a state sync repairs (SyncSpec §7). The take
         // the block shows goes as a live one, as the repair would have it, so
         // the words the note reads are never the part left behind.
         guard let shown = fan.first(where: { $0.id == defaultID }) ?? fan.first else { return [] }
-        return (history ? fan : [shown]).map { take in
+        return (contents.history ? fan : [shown]).map { take in
             var take = take
             if take.id == shown.id { take.status = .active }
             return take
         }
     }
 
+    private mutating func commits(of takeID: String) throws -> [VariorumFile.Commit] {
+        try Queries.commitHistory(db, variantID: takeID).reversed().map {
+            VariorumFile.Commit(
+                id: nextID("c"), text: $0.text, kind: $0.kind, name: VariorumFile.name($0.message),
+                made: $0.createdAt)
+        }
+    }
+
+    private mutating func comments(on blockID: String) throws -> [VariorumFile.Comment] {
+        try Queries.blockComments(db, blockID: blockID).map {
+            VariorumFile.Comment(
+                id: nextID("m"), text: $0.text, written: $0.createdAt,
+                edited: $0.updatedAt == $0.createdAt ? nil : $0.updatedAt)
+        }
+    }
+
     /// The tags' paths, each once, in the order given (by path).
-    private static func distinctPaths(_ tags: [Tag]) -> [String] {
+    private func distinctPaths(_ tags: [Tag]) -> [String] {
         var seen: Set<String> = []
         return tags.map(\.path).filter { seen.insert($0).inserted }
     }
-}
 
-/// `b1`, `b2`, `t1` …: one count per kind of thing, in document order.
-private struct FileIDs {
-    private var counts: [String: Int] = [:]
+    private func references(of postID: String) throws -> [VariorumFile.Reference] {
+        try Queries.references(db, containerID: postID).compactMap { reference in
+            guard reference.kind == .url, let address = VariorumFile.address(reference.url) else { return nil }
+            return VariorumFile.Reference(name: VariorumFile.name(reference.name), address: address)
+        }
+    }
 
-    mutating func next(_ prefix: String) -> String {
-        counts[prefix, default: 0] += 1
-        return prefix + String(counts[prefix, default: 0])
+    private mutating func lenses(of postID: String) throws -> [VariorumFile.Lens] {
+        try Queries.lenses(db, post: postID).map { lens in
+            // Picks as stored: an archived take's, and those on a block that
+            // has left the note, which read again once it is put back. A pick
+            // of a take or a block that is not in the file reads as no pick.
+            var picks: [String: String] = [:]
+            for (blockID, takeID) in try Queries.lensChoices(db, lens: lens.id) {
+                guard let block = written[blockID], let take = block.takes[takeID] else { continue }
+                picks[block.id] = take
+            }
+            return VariorumFile.Lens(id: nextID("l"), name: lens.name, made: lens.createdAt, picks: picks)
+        }
+    }
+
+    // MARK: - What has left the note
+
+    /// The blocks set aside from this note, with when.
+    private func archived(from postID: String) throws -> [(blockID: String, left: String?)] {
+        try Queries.archivedBlocks(db, postID: postID).map { ($0.blockID, $0.deletedAt) }
+    }
+
+    /// The blocks a merge or a divide released from this note, as its tray
+    /// keeps them, with when.
+    ///
+    /// One whose every descendant is deleted is not among them. The tray moves
+    /// it to what is leaving, on its family's clock, so to the writer it went
+    /// with the block she deleted, and nothing deleted is in a file. The
+    /// answer is the same at any hour, so which `now` is asked does not matter.
+    private func leftBehind(by postID: String) throws -> [(blockID: String, left: String?)] {
+        let leaving = try Queries.originFamilyClocks(db, postID: postID, now: Date(timeIntervalSince1970: 0))
+        return try Queries.preservedOriginals(db, postID: postID)
+            .filter { leaving[$0.blockID] == nil }
+            .map { ($0.blockID, $0.releasedAt) }
+    }
+
+    /// Blocks that have left the note, in the order they stood. The row that
+    /// says where is the placement released at the moment the block left; Put
+    /// back revives that same row (`unarchiveBlock`). A block with none (it was
+    /// set aside when it had already left) stands at the end, where Put back
+    /// lands it.
+    private mutating func formerBlocks(
+        _ blocks: [(blockID: String, left: String?)], of postID: String,
+        among slots: [(position: String, id: String)]
+    ) throws -> [VariorumFile.FormerBlock] {
+        let released = try blocks.map { block in
+            (block.blockID, left: block.left, row: try ContainerBlock.fetchOne(
+                db,
+                sql: """
+                    SELECT * FROM container_block
+                    WHERE block_id = ? AND container_id = ? AND deleted_at = ?
+                    ORDER BY id LIMIT 1
+                    """,
+                arguments: [block.blockID, postID, block.left]))
+        }.sorted { one, other in
+            switch (one.row, other.row) {
+            case (let one?, let other?): (one.position, one.id) < (other.position, other.id)
+            case (nil, nil): (one.left ?? "", one.0) < (other.left ?? "", other.0)
+            case (let row, nil): row != nil
+            case (nil, _): false
+            }
+        }
+        var formers: [VariorumFile.FormerBlock] = []
+        for (blockID, left, row) in released {
+            guard let block = try block(blockID, chosen: row?.chosenVariantId) else { continue }
+            formers.append(VariorumFile.FormerBlock(
+                block: block, left: try leftDate(left, of: blockID),
+                place: row.map { row in slots.count { $0 < (row.position, row.id) } } ?? slots.count))
+        }
+        return formers
+    }
+
+    /// The stamp as a date. A released block with no released row in this note
+    /// is on record as leaving when its row last changed.
+    private func leftDate(_ stamp: String?, of blockID: String) throws -> Date {
+        if let stamp, let date = DateFormatter.variorumISO8601.date(from: stamp) { return date }
+        return try Block.fetchOne(db, key: blockID)?.updatedAt ?? Date(timeIntervalSince1970: 0)
+    }
+
+    /// Every live link between two blocks in the file, by date and then by
+    /// where its ends stand in the file, so the order says nothing of the
+    /// library's ids.
+    private func lineage() throws -> [VariorumFile.Link] {
+        var links: [(link: VariorumFile.Link, order: (Int, Int))] = []
+        for blockID in written.keys {
+            for edge in try Edge
+                .filter(Column("source_block_id") == blockID && Column("deleted_at") == nil)
+                .fetchAll(db) {
+                guard var block = written[edge.sourceBlockId], var from = written[edge.targetBlockId],
+                      block.id != from.id
+                else { continue }
+                // The store keeps an undirected link by its smaller id.
+                if edge.type == .versionOf, block.order < from.order { swap(&block, &from) }
+                links.append((
+                    VariorumFile.Link(
+                        block: block.id, from: from.id, kind: edge.type == .versionOf ? .version : .derived,
+                        act: VariorumFile.name(edge.originOp), made: edge.createdAt),
+                    (block.order, from.order)))
+            }
+        }
+        return links.sorted {
+            ($0.link.made, $0.order.0, $0.order.1, $0.link.kind.rawValue)
+                < ($1.link.made, $1.order.0, $1.order.1, $1.link.kind.rawValue)
+        }.map(\.link)
     }
 }

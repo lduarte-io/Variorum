@@ -74,7 +74,7 @@ A take's text is the stored text, verbatim: the app's Markdown as it is saved, w
 "references": [ { "name": "The line", "address": "https://example.com/line" } ]
 ```
 
-**Never:** anything deleted; links to other notes; the book and wing it sits in; whether the note is archived (it lands in view); stars; AI sharing and Private marks; sync state; which Mac it came from.
+**Never:** anything deleted, nor what is leaving with it (a merged block's originals leave with the merged block, on the tray's own clock: **PROVISIONAL (P-24-B1b-1)**, the alternative is to carry them until that clock runs out); links to other notes; the book and wing it sits in; whether the note is archived (it lands in view); stars; AI sharing and Private marks; sync state; which Mac it came from.
 
 **When a tick is off,** the things it covers are simply absent. A Lens pick that names an absent archived take is dropped, which reads the same: such a pick already falls back to the note's own choice.
 
@@ -85,7 +85,8 @@ One operation, one transaction, one structural-undo entry, in the shape `importD
 - The note lands bookless, in the standing wing, like any imported file.
 - Tags adopt or mint by path through the one application road, so a living book that hears a tag picks the note up exactly as it would from a file import today.
 - Order is kept everywhere: blocks, takes within a block, Lenses, comments, commits.
-- Dates that ARE the content are kept: a commit's, a comment's, a Lens's, a lineage link's, a saved Version's. The note's own creation stamp is the import's, never forged; an undated, untitled note takes its source's creation day as its date, by the rule the duplicate doors already use (`Domain/DuplicateDay`).
+- Dates that ARE the content are kept: a commit's, a comment's, a Lens's, a lineage link's (the "this commit is from before the split" warning compares the two), the day a block left the note, a saved Version's. The note's own creation stamp is the import's, never forged; an undated, untitled note takes its source's creation day as its date, by the rule the duplicate doors already use (`Domain/DuplicateDay`).
+- An archived block lands archived, listed in the note's tray, and Put back returns it to where it stood. A block a merge or a divide left behind lands behind the note, reached from what was made of it and from the tray. A Lens's pick on either waits with it.
 - A sealed note arrives sealed; a locked take arrives locked. **PROVISIONAL (P-24-1):** the alternative is to land everything open. Words that land sealed or locked with no commit of their own get one quiet savepoint, as any seal or lock gives them.
 - A journal entry's working copy lands with its journal profile and its day, as a duplicate does. **PROVISIONAL (P-24-3):** the alternative is to land it as an ordinary note that keeps its date.
 - The file is checked whole before anything is written: a block with no live take, an id named twice, a pick, a choice or a link that names nothing in the file, the same link twice, a Version tied to no block of the note, a place outside the note, an address nothing can load, an unknown `variorum` number or kind. A refusal names what it found. Nothing is ever half-imported.
