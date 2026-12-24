@@ -598,6 +598,8 @@ The implementer built the two named edits, then found what the brief's stop rule
 
 **How the gate reads now.** On this branch the test failed once beside seven other builds at background priority and passed alone on a quiet machine. It is not on `notes/KnownFlakes.md`, so the earlier run stays a red and is not called a flake; whether the test gets a line on that list is the list's keeper's to say, and it was asked. The sighting and this line are on VX-1210. Both logs are kept in the main checkout's ignored `App/Variorum/DerivedData/vx-24-evidence/` until the ticket closes. The run's merge gate is a whole run of its own, read by the gate rule then.
 
+**The list's keeper's decision (the stage holder, 2026-12-24, provisional until she has seen it):** one line under VX-1210, no ticket of its own, for both tests that make this check (`aStopThatLetsGoOfItsHostStillSaysEachConnectionsEnd` and `aDoorStopThatLetsGoOfItsHostEndsTheClientsUntilDisconnectGrants`): each reads once, with no wait, whether the host has been let go; each failed once beside heavy load; each passed alone right after. It writes the line into `notes/KnownFlakes.md` with its own closing PR and reads gates by it until then. What the line does not cover: a failure of either test anywhere but at that one check, or a failure alone, is a red; and two gates in a row stop the line. The likely cure is on the ticket: wait for the reference to go, with a bound.
+
 ## 6f. Batch 3 — the published file in core
 
 **Brief (self-contained; a fresh implementer works from this section, §6b, the memo's §6 and §8, and the files it names).** It runs after batch 1c.
