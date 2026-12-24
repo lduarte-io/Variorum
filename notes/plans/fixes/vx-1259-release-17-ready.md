@@ -6,7 +6,7 @@
 
 **What it is.** The last notes change before 1.7, and then 1.7 itself. Markdown only: the 1.7 release notes as reviewed, the phase skills' gate block brought level with the whole Mac run in four parts, the flake list, and her answers of 2026-12-23 written into QUESTIONS #298, #301 and #303. No Swift, no schema, no script.
 
-**What was found.** The branch's first two commits were read by an independent reviewer before this run began: no blocker, six findings (THE SIX FINDINGS below), all six fixed in one commit, each to the fix the review named. The run's own cold review then found ten more in round 1 and six in round 2 (THE LADDER below): release-note lines that said something other than what the app does, a rule of hers rewritten where one clause was offered, and this record saying more than her ruling did.
+**What was found.** The branch's first two commits were read by an independent reviewer before this run began: no blocker, six findings (THE SIX FINDINGS below), all six fixed in one commit, each to the fix the review named. The run's own cold review then found ten more in round 1, six in round 2 and six in round 3, where it closed with no blocker or major (THE LADDER below): release-note lines that said something other than what the app does, a rule of hers rewritten where one clause was offered, and this record saying more than her ruling did.
 
 **Her rulings, by id** (HER RULINGS below has her words):
 
@@ -16,10 +16,11 @@
 - R-1259-4 — VX-1363 is parked and its measuring checkout removed.
 - R-1259-5 — the find bar's cure (VX-1293) is kept.
 - R-1259-6 — the server deploy runs as prepared, marker 16, with 1.7 on every device right after.
+- R-1259-7 — before the public release, an upgrade from 1.6 with unsent changes is tried on a disposable old client.
 
 **The evidence lines that matter.** PENDING until the run's own lines exist: the hosted leg over `WhatsNewTests` and `VersionSchemeTests`, the ladder's close, the product read of the final wording. Headless, done: the release-notes guard reads clean, the version guard passes at 1.7, and the gate block is the same text in all three skills.
 
-**Open.** Her read of the sentences changed since she approved the notes (FOR HER below). Her wording review of the Delete Wing confirm's sentence, which she placed in the session that releases 1.7 (R-1321-8). Her look (VX-1286). The release, at her explicit go. LIVE STATUS below is the truth about each.
+**Open.** Her read of the release notes, whole, with the sentences changed since the draft she read listed for her (FOR HER below); it gates the release, not the merge. Her wording review of the Delete Wing confirm's sentence, which she placed in the session that releases 1.7 (R-1321-8). Her look (VX-1286). The old-client upgrade check she added (R-1259-7). The release, at her explicit go. LIVE STATUS below is the truth about each.
 
 ## LIVE STATUS
 
@@ -29,14 +30,16 @@
 | The six findings fixed, her answers in QUESTIONS, this record | DONE (`a6d561fde`) |
 | The ladder, round 1 (Opus, `notes/REVIEW_PROMPT.md` verbatim) | DONE — 0 blocker, 1 major, 6 minor, 3 nit; every one agreed and fixed (THE LADDER) |
 | The ladder, round 2 (a fresh reviewer; round 1's major earned it) | DONE — 0 blocker, 1 major, 1 minor, 4 nit; five agreed and fixed, one put to her (THE LADDER) |
-| The ladder, round 3 (a fresh reviewer; round 2's major earns it) | NOT STARTED |
+| The ladder, round 3 (a fresh reviewer; round 2's major earned it) | DONE — 0 blocker, 0 major, 2 minor, 4 nit; all six agreed and fixed. THE LADDER IS CLOSED AT ROUND 3 |
 | The hosted leg: `WhatsNewTests`, `VersionSchemeTests` on the final tip | NOT STARTED — a stage GO from the window's holder |
 | The product read of the final wording against the review | NOT STARTED — the wave coordinator's reader, asked for with the merge |
 | The PR and the merge | NOT STARTED — after the three lines above, on the stage holder's GO |
 | The look build, rebuilt from the final tip | IN PROGRESS — `~/Library/Developer/Xcode/DerivedData/variorum-17-look-vx1259`, a Debug build with its tests; rebuilt once more when the ladder closes |
-| Her read of the changed sentences (FOR HER) | WAITS FOR HER — shown to her in chat |
+| Her read of the release notes, whole (FOR HER) | WAITS FOR HER — shown to her in chat; it gates the release, and a change she asks for after the merge lands as a further notes commit with its own short leg |
+| Her answer on the offered line for people with more than one device (round 2, finding 6) | WAITS FOR HER — before the release |
 | Her wording review of the Delete Wing confirm's sentence (VX-1331, R-1321-8) | WAITS FOR HER — before the release; a change is app code and needs its own pin and test leg |
 | Her look (VX-1286) | WAITS FOR HER |
+| The old-client upgrade check (R-1259-7) | NOT STARTED — its design is put to her in chat: what counts as a disposable old client |
 | The release | WAITS FOR HER EXPLICIT GO |
 
 ## THE SIX FINDINGS
@@ -92,13 +95,24 @@ Its clean bill, kept short: the gate block the same in all three skills; both gu
 
 Its clean bill, kept short: round 1's ten fixes each match their evidence; exactly the listed sentences differ from the draft she approved; the gate block the same in all three skills, her claim sentence whole again; no live rule still carries the replaced background clause; the rulings agree with the four QUESTIONS addenda; both guards clean. Read against their runs' records only, not code: Codex, the find bar, typing saved first, the take panel, the margin-grid glide, the callout emoji, blank takes, the "block" Trash row, the drag lines, the new-note jump, the wing-name cost, the gathering count, the renamed wing in the Open list, the deleted book's page.
 
-### Round 3
+### Round 3 — Opus, cold, a fresh reviewer, on tip `cfcbe9b28`
 
-NOT STARTED. A fresh reviewer; round 2's major earns it.
+0 blocker · 0 major · 2 minor · 4 nit. Round 2's fixes were re-read against code and stand. With no new blocker or major, **the ladder closes at round 3.** No later round reads these six fixes, so the wave's product read of the final wording is asked to read them by name.
 
-## FOR HER — the sentences changed since she approved the notes
+| # | Severity | Finding | Traced against | Disposition |
+|---|---|---|---|---|
+| 1 | MINOR | The lane-move line for AI clients read as a stop: "it is refused, with the reason, before it would remove a tag beyond the lane's own". The client lifts the refusal itself by asking again with the tag named. | `MCPWriteTools+Lanes.swift` (`removesTagsWords`: "To move it and take it off, call again with allow_removing…") | AGREED, fixed: "a move that would take off a tag beyond the lane's own is refused the first time, naming the tag, and goes ahead only when the client asks again and says so". |
+| 2 | MINOR | This record said "the draft she approved on 2026-12-23" and quoted no word of hers for it. | Her words of that day, below | AGREED. What she said, 2026-12-23, after her five decisions: "I read the prepared list of changes and I'm fine". The sentence does not name the notes file. The record now says "the draft she read", and the whole notes file waits for her read before the release, as her standing rule for release notes has it. |
+| 3 | NIT | "Selection rings in Settings" was one ring, around the chosen palette. | Commit `53a5d71db` ("the sweep of every Settings face found that one site") | AGREED, fixed: "The ring around the chosen palette in Settings showed in system blue instead of the app's accent. Fixed." |
+| 4 | NIT | "The wing menu's last entry, All wings" — it is the last of the list of wings, with the Snippets line and the wing's own acts under it, and it is drawn only while a second wing exists. | `WingSwitcherMenu` | AGREED, fixed: "With more than one wing, All wings, at the end of the wing menu's list of wings, shows every wing's notes in the Library, …". |
+| 5 | NIT | A deleted tag's leftover "says what you can do about it": the sentences say why; the way out is a button beside each. | `TagNameWords` (the three sentences); `notes/plans/vx-1323/design.md` §8 | AGREED, fixed: "says so, with a button beside it to remove or edit it." This replaces the fix to the first review's finding 6. |
+| 6 | NIT | THE RELEASE named two of the things the release waits for and left out her read of the changed sentences, her wording review of the Delete Wing sentence and the offered line. | This record | AGREED, fixed: THE RELEASE lists every wait, and LIVE STATUS says her read gates the release and not the merge. |
 
-Shown to her in chat; her answer is written here. Each "was" is the draft she approved on 2026-12-23.
+Its clean bill, kept short: round 2's five fixes each re-read in code; the FOR HER table matched the lines that differed from the draft; eight lines the earlier rounds had read only in records now read in code (Codex's handshake, the callout's one emoji, blank takes, the "block" Trash row, the drop lines, the margin-grid glide, typing saved first, the take panel); six more confirmed from run records and commits only (the gathering count, the scrolling wing name's cost, the renamed wing in the Open list, the new-note jump, the deleted book's page, the find bar); the gate block the same in all three skills; the flake list's numbers; the QUESTIONS addenda against the rulings. It ran no test: the machine was under another session's load.
+
+## FOR HER — the release notes, and the sentences changed since the draft she read
+
+The whole file is shown to her in chat for her yes; her answer is written here. Her words of 2026-12-23 on the draft as it then stood: "I read the prepared list of changes and I'm fine". Each "was" below is that draft (`2aeb76186`).
 
 | Where | Was | Now | Why |
 |---|---|---|---|
@@ -106,9 +120,11 @@ Shown to her in chat; her answer is written here. Each "was" is the draft she ap
 | Fixed, tags in sync | "…the merged tag could lose its colour, and a gathering, lane or book that used the other copy could stop matching. Fixed: everything that named either copy keeps working, and a chosen colour is kept." | "…a gathering or book that used the other copy could stop matching. Fixed: from now on, everything that named either copy keeps working." | Colours and lanes are new in 1.7, so no one lost one. A merge that already happened under 1.6 is not mended. |
 | Fixed, the tag field | "The list of matching tags under a tag field could be hidden behind the page, and in dark mode its tags showed light-mode colours. Fixed." | "The list of matching tags under a tag field showed light-mode colours in dark mode, and on a book's card it could be cut off at the card's edge. Fixed." | Hidden behind the page happened only in test builds. |
 | Fixed, Settings ▸ Tags | "…right after switching wings could land in the wing you had just left. Fixed." | "…right after switching wings could land in a different wing from the one the list showed. Fixed." | The old line had it backwards. |
-| New, All wings | "Search and ⌘K follow it." | "Search there covers every wing, and ⌘K's last row, "Search all wings for…", widens ⌘K the same way." | ⌘K opens in the wing she stands in; its last row is what widens it. |
+| Fixed, Settings | "Selection rings in Settings showed in system blue instead of the app's accent. Fixed." | "The ring around the chosen palette in Settings showed in system blue instead of the app's accent. Fixed." | It was one ring. |
+| New, All wings | "The wing menu's last entry, All wings, lists every wing's notes in the Library, each row marked with its wing's colour. Search and ⌘K follow it." | "With more than one wing, All wings, at the end of the wing menu's list of wings, shows every wing's notes in the Library, each row marked with its wing's colour. Search there covers every wing, and ⌘K's last row, "Search all wings for…", widens ⌘K the same way." | It is the last of the wings, not of the menu, and only with a second wing. ⌘K opens in the wing she stands in; its last row is what widens it. |
 | New, the Wings pane | "Put your wings in order (the order ⌘1–⌘9 follow), give each a colour, rename, move or delete one, and choose which wings take part in All wings and in Starred." | "Put your wings in order (the order ⌘1–⌘9 follow) and give each a colour. Rename a wing, move everything in it to another wing, or delete it. Choose which wings take part in All wings and in Starred." | Nothing moves a wing; the door moves everything in it. |
-| New, deleting a tag | "One Undo Delete Tag puts all of it back. What a deleted tag leaves behind says so, with its own Remove." | "One Undo Delete Tag puts all of it back while the app stays open. What a deleted tag leaves behind says so, and says what you can do about it." | The undo lasts one session, as the app's own confirm says. Not every leftover has a Remove. |
+| New, deleting a tag | "One Undo Delete Tag puts all of it back. What a deleted tag leaves behind says so, with its own Remove." | "One Undo Delete Tag puts all of it back while the app stays open. What a deleted tag leaves behind says so, with a button beside it to remove or edit it." | The undo lasts one session, as the app's own confirm says. Not every leftover has a Remove. |
+| AI tools, lanes | "…move notes between lanes (it is refused, with the reason, before it would remove a tag beyond the lane's own)…" | "…move notes between lanes (a move that would take off a tag beyond the lane's own is refused the first time, naming the tag, and goes ahead only when the client asks again and says so)…" | The refusal is not a stop: the client can repeat the move with the tag named. |
 | AI tools, books | "…give one book its own copy of a note, duplicate a book, and put a note, a book or a chapter back from the Trash." | "…give one book its own copy of a note, put a note or a book back from the Trash, and restore a deleted chapter. With Write new on a book's wing, it can duplicate a book it can read." | A chapter is never in the Trash. Duplicating a book needs Write new on the book's wing, not Edit. |
 
 Offered to her and not added: one line telling people with more than one device to update each (round 2, finding 6).
@@ -125,6 +141,7 @@ Her words, each with its date. Where a ruling answers a question put to her outs
 - **R-1259-4 — VX-1363 parked, the checkout removed (2026-12-23).** On closing or keeping VX-1363 and its measuring checkout (QUESTIONS #303 (c)): "park the ticket & delete the folder is fine I think - the tools are probably re-creatable, correct?" Both were done that day, before this run: the ticket is Parked, and the checkout `~/dev/variorum-vx-1324-pin4` is gone. The tools can be made again: the checkout's commit `1f212f43e` is in main's history, and its four probe files are kept under `notes/plans/vx-1324/probes/`.
 - **R-1259-5 — the find bar's cure is kept (2026-12-23).** On VX-1293, keep or reverse (QUESTIONS #301 (c) and (f)): "keep the fix."
 - **R-1259-6 — the deploy as prepared (2026-12-23).** On the deploy that goes with 1.7, marker 16 as built or 17 (QUESTIONS #298): "I'm good with running as prepared and installing 1.7 on every device of mine right after." Marker 16; the checklist is `notes/plans/vx-1085-deploy-checklist.md`. This is her answer to which deploy; the deploy, the release and every install still wait for her explicit go.
+- **R-1259-7 — the old-client upgrade is tried first (2026-12-23).** Asked whether this release should also try what had never been tried, an existing 1.6 install that holds unsent changes being upgraded by the public path: "yes, R-17 should add it on a disposable old client before the public release." What counts as a disposable old client, and what counts as the unsent changes surviving, is this run's to design and hers to accept: the design as put to her is under THE RELEASE.
 
 ## EVIDENCE
 
@@ -133,7 +150,7 @@ Her words, each with its date. Where a ruling answers a question put to her outs
 - **The notes file's shape:** headings, one-line bullets and one paragraph; no line continues a bullet.
 - **The gate block:** from "Five more gate rules" to the end of "Crash reports are counted by time", the same text in `run-phase`, `architect-phase` and `stage-coordinator`.
 - **The hosted leg:** PENDING.
-- **The ladder:** rounds 1 and 2 closed as THE LADDER says; round 3 PENDING.
+- **The ladder:** closed at round 3, 0 blocker and 0 major in its last round (THE LADDER).
 - **The product read:** PENDING.
 
 ## HER LOOK (VX-1286)
@@ -142,7 +159,17 @@ NOT STARTED. The list is on the ticket. The build she looks at is a Debug build 
 
 ## THE RELEASE
 
-NOT STARTED. It waits for her explicit go, after the notes merge and her look. In order: the server deploy as prepared (`notes/plans/vx-1085-deploy-checklist.md`), the signed and notarized Mac release, the site, both Macs, the phone. What ran, with each run's own line, is written here.
+NOT STARTED. It waits for her explicit go, and before that for each of these:
+
+- the notes merged;
+- her read of the release notes, whole (FOR HER), and her answer on the offered line for people with more than one device;
+- her wording review of the Delete Wing confirm's sentence (R-1321-8). As built: "It's empty. Its shelves go with it. Anything deleted from it that is still in the Trash stays there, and comes back to Home if you put it back." A change is app code: its own pin, a short test leg and a merge before the release;
+- her look (VX-1286);
+- the old-client upgrade check (R-1259-7), the half of it that can run before the server moves.
+
+In order once she says go: the server deploy as prepared (`notes/plans/vx-1085-deploy-checklist.md`), the first-run gate the release script's handoff names, the rest of the old-client check, the signed and notarized Mac release published by the site's runbook, both Macs, the phone. What ran, with each run's own line, is written here.
+
+**The old-client check as put to her (her answer is written here).** The disposable client is the test library on the Pro with one of the first-run walk's own test accounts, never her library or account. A Debug build of the 1.6 release commit (`1e2e7a2c4`) signs in on the production test road and syncs a few notes; with its sync held off it gets three edits that stay unsent (a new note, a change to a synced note, a new tag on a note); a Debug build of the release commit opens that library; once the server is at marker 16 its first round must send the three; a second, fresh library joins the same account and must show all three, word for word, with no conflict take, no error and nothing in the Trash that was not put there. The first three steps run before the server moves, so a failure is found first; the last two can only run inside the window, between the server update and the publish. What it leaves out, said to her as a narrowing: the real apps and the installer step (Sparkle's update, or the DMG), because on her user account on the Pro any real-id build opens her real library; that path would need a second macOS user on the Pro and her hands. Not yet confirmed: that a launch without the road's switch holds sync off while the edits are made.
 
 Three things to keep to, raised by the wave's scope challenge and relayed by its coordinator:
 
