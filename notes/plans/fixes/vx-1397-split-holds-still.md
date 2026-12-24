@@ -649,8 +649,8 @@ This answers the objection on the record: shape B should not be built without a 
 
 | Products, under `App/Variorum/DerivedData/vx1397-u1a-variants/` | State |
 |---|---|
-| `clean` | BUILDING again with the rewritten pages pin |
-| `v1` | to be built again after `clean` |
+| `clean` | SET ASIDE with the rewritten pages pin, `** TEST BUILD SUCCEEDED **`, 11:38 |
+| `v1` | BUILDING |
 | `v2` | after `v1` |
 | `v3` | after `v2` |
 
