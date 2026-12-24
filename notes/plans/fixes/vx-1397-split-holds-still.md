@@ -274,6 +274,39 @@ Do every headless piece first: the reading, the trace, the suite compiling under
 
 **Your record:** `### Batch U1a` under "Batch records", opened with a LIVE STATUS from your first commit.
 
+## Batch U1b brief — the flip: a pane keeps its surface while the other is active (a fresh `opus-implementer`; DRAFTED 2026-12-24 before U1a's run — it is final only when U1a's record says its pins ran green and its reverts red)
+
+**Read first:** the "Required reading" list near the top of this file (all of it, `notes/TEXTKIT2_NOTES.md` in full), then in this file: batch 0's record (the measured table, part D sections 3 and 6), "THE ARCHITECT'S RULING on Batch 0's proposal" whole, batch U1a's record whole (its sweep table and its "Observed and left alone" line above all), and `vx-1397-orchestrator-look.md` (sections 1 and 7). The ruling's conditions (a) to (g), the checkpoint rules and the environment traps bind you.
+
+**The goal.** U1a made every claim follow the pane's verdict and left the verdict's new answer unused. This batch uses it: in a split, the pane that is not the active one KEEPS the surface it holds, in whatever mode she left it. After this batch a change of pane moves nothing: not the header, not the first visible line, not the column, not the selection, not Find, not text undo, not the mode's own page.
+
+**The work:**
+
+1. **The flip.** `WorkspaceModel.keepsWaitingSurfaces` is true for a window's workspace, so a note pane (`.post`, and a snippet group, `.pool`) that is not the active one mounts its own detail and answers `.waiting`. A window that is not key stays exactly as it is today (the ruling's condition c): `SplitWindowsUnchangedTests` holds. A book pane and every list surface are unchanged in this batch.
+2. **One header, both states.** A waiting note pane shows the same masthead and the same bottom bar as the active one: nothing in the pane changes size when focus moves. The name line ("… · write — click to edit") is no longer drawn over a pane that keeps its surface; it stays only where a pane still shows the read tier.
+3. **The active pane's sign (P-1397-1, PROVISIONAL):** the waiting pane's masthead is drawn in the voice's muted ink, the active one in full ink. Token roles only, no literal colour, no border, no change of size. The existing token pins hold.
+4. **A click in the waiting pane (P-1397-2, PROVISIONAL):** one click makes the pane active and puts the caret where she clicked, in a text surface; anywhere else in the pane it makes the pane active and does only what that click does there. The click catcher never consumes the event (its existing pins hold).
+5. **The place she scrolls a waiting pane to** is the place it has when it becomes active (it follows from 1; batch 0's pin says so).
+6. **What stands over a waiting page — RESERVED FOR THE ARCHITECT. Return with a table before building this half.** U1a closes, as a pane starts to wait, everything that could act on the note she left: the take panel, the comments panel, the ceremonies, the commit field, the boards' own sheets. And it observed that a sheet a view holds in its own state (a lens name, a diff, a picker, the tray over Read and Blocks) does not close. The rule this run wants is: **a standing panel that is part of the pane's layout STAYS, shown and taking nothing (the side panel, the find bar, the comments panel read-only); an act in progress ENDS exactly as it ends today when its pane is left (the commit field files by its own leave rule; a sheet of a ceremony cannot be up while she clicks elsewhere).** List every panel, sheet, popover and field a note pane can hold: how it is presented (in the pane's layout, a popover, a window sheet), what it claims, what U1a does with it now, and your proposal under that rule. The architect rules the table; the product-flavoured rows go to the author.
+
+**The pins:**
+
+- Batch 0's `SplitFocusStabilityTests` (seven) and `SplitModeStabilityTests` (two, twelve cases each) GREEN at both sizes, each revert-verified: red again with the flag put back to false.
+- Every pin of U1a's still green, unedited. `PaneSplitDoorTests`, `PaneMountTests`, `PaneMountWindowTests` unedited.
+- The name line's pins (`PaneSplitTests`, "The unfocused pane's line"): they state today's line. Where the line is no longer drawn they cannot stay as they are — bring each to the architect with what replaces it, before editing one (the ruling's condition a).
+- New: the header's ink follows the verdict and its geometry does not (both voices); a click on a word in a waiting pane lands the caret on that word (batch 0 measured "clicked offset 4504 · now caret {0, 0}" on today's code); a waiting pane scrolled by her opens where she scrolled it.
+- `TutorialWalkTests.swift`'s eleven types ride every run.
+
+**The measurement that can stop this batch (the ruling's P3 condition ii).** On a quiet machine — the orchestrator asks the stage holder for the window — the time of a keystroke in the active pane: with no split, with a 120-block note waiting beside it, and with a 1,200-block note waiting beside it; and the work a waiting pane does when focus moves (it should lay out nothing). Write the instrument as a measuring test that prints and asserts only that it could read. If typing slows with the waiting note's length, STOP and report: the ruling reopens.
+
+**Fences.** As U1a's: no edit to `BlockRangeIndex`, `EditorEditRouting`, crystallization or `EditorDocument`; nothing under `Sync/`, custody or a schema; nothing more under `App/Variorum/Shared/` without telling the orchestrator first; the neighbouring run's four files (`LibraryCatalogView`, `BlockDecor`, `PoolPostsView`, `SidebarView`) not touched without saying so first. `ReadTakesView` is NOT retired in this batch (a pane in a window that is not key still shows it); U2 decides its end. New user-facing words: none are expected; if one is needed, it is sentence case, and `DeadVocabularyTests` and the wording sweeps join your suite list.
+
+**A book's live note (finding F-1)** is not in this batch: a book pane keeps today's behaviour.
+
+**Builds and the stage:** as in U1a's brief, with whatever limit the orchestrator relays. Your suite list is made the same way (every type whose code names a changed type, your new pins, batch 0's nine pins, the tour's eleven). END YOUR TURN with `READY: …` when it compiles and your record is pushed; with your table when item 6 is reached; with a STOP if the measurement says so.
+
+**Your record:** `### Batch U1b` under "Batch records", opened with a LIVE STATUS from your first commit.
+
 ## Sitting records
 
 *(Her rulings land here the turn she gives them, in her words.)*
