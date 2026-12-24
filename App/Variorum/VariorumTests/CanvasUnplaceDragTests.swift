@@ -15,7 +15,15 @@
 //  and two pictures of the canvas compared (`DropPicture`): what is asked is
 //  what is drawn. The bank reports its frame in the canvas's own named space,
 //  and the picture is the hosting view's; the canvas fills that view, which
-//  `withBoard` requires before anything is read.
+//  `withBoard` requires before anything is read. `held` requires the card in
+//  hand before it hands a picture over: a press that took hold of nothing is
+//  the rig's miss, and must never read as a card nobody can see.
+//
+//  WHAT A FAILURE PRINTS: a failed expectation prints the values its call was
+//  made with, and a picture is ten million numbers (a minute, and 200 MB of
+//  log). So no picture, and no board, stands in a call an expectation makes:
+//  the answer is taken first and expected by its name, and what changed is
+//  asked for as the box it covers.
 //
 
 import AppKit
@@ -107,10 +115,11 @@ struct CanvasUnplaceDragTests {
                 "the bank stands at the foot of the picture's own space: \(strip) in \(whole)")
             try #require(strip.width > 800 && strip.height > 60, "room to hold a card over the bank: \(strip)")
             let card = rig.cardOrigin(blockID: placed)
+            let header = rig.windowPoint(boardX: card.x + 120, boardY: card.y + 17)
             let board = Board(
                 rig: rig, placed: placed, strip: strip,
                 overTheBank: CGPoint(x: strip.minX + 700, y: strip.midY),
-                placedGrip: try #require(rig.windowPoint(boardX: card.x + 120, boardY: card.y + 17)),
+                placedGrip: try #require(header, "the placed card's header is where the board shows it"),
                 bankedGrip: rig.windowPointFromSurface(CGPoint(x: strip.minX + 81, y: strip.minY + 52)),
                 rest: try DropPicture(rig.hosting))
             try await body(board)
@@ -119,9 +128,12 @@ struct CanvasUnplaceDragTests {
 
     /// One drag held at `point` (the canvas's own space), then at `next` if there
     /// is one, as drawn at each; let go at `point`.
+    ///
+    /// `inHand` says the drag has taken hold; the pictures are given only if it
+    /// did.
     private func held(
         _ board: Board, from grip: CGPoint, at point: CGPoint, then next: CGPoint? = nil,
-        started: (DropPicture) -> Bool
+        inHand: (DropPicture) -> Bool
     ) async throws -> [DropPicture] {
         let rig = board.rig
         let end = rig.windowPointFromSurface(point)
@@ -130,18 +142,32 @@ struct CanvasUnplaceDragTests {
             return try? DropPicture(rig.hosting)
         }
         var seen: [DropPicture?] = []
+        var taken = false
         await rig.drag(
             from: grip, dx: end.x - grip.x, dy: grip.y - end.y, steps: 4,
-            started: { picture().map(started) ?? false },
+            started: { picture().map(inHand) ?? false },
             midDrag: {
-                seen.append(picture())
+                let here = picture()
+                taken = here.map(inHand) ?? false
+                seen.append(here)
                 guard let next else { return }
                 rig.send(.leftMouseDragged, rig.windowPointFromSurface(next))
                 seen.append(picture())
+                // Back where it is let go, as a hand gets there.
+                rig.send(.leftMouseDragged, end)
+                rig.pump(0.1)
             })
         let drawn = seen.compactMap { $0 }
-        try #require(drawn.count == (next == nil ? 1 : 2), "the canvas was drawn at each hold")
+        let holds = next == nil ? 1 : 2
+        try #require(drawn.count == holds, "the canvas was drawn at each hold")
+        try #require(taken, "the drag took hold of the card: pressed at \(grip) of the window, \(rig.window.frame.size)")
         return drawn
+    }
+
+    /// The placed card is in hand: its drag has moved it, and it has not been
+    /// let go (a release over the bank puts the move back to none).
+    private func placedCardInHand(_ board: Board) -> Bool {
+        (board.rig.model.dragOffsets[board.placed] ?? .zero) != .zero
     }
 
     /// RED ON OLD: over the bank there was neither a card nor a light.
@@ -151,12 +177,14 @@ struct CanvasUnplaceDragTests {
             let point = board.overTheBank
             #expect(board.rig.model.dropTarget(atSurface: point) == .bank, "premise: a release here unplaces")
             let picture = try #require(try await held(board, from: board.placedGrip, at: point) { _ in
-                board.rig.model.dragOffsets[board.placed] != nil
+                placedCardInHand(board)
             }.first)
 
-            #expect(board.chipStands(at: point, in: picture), "the card hangs at the pointer")
+            let hangs = board.chipStands(at: point, in: picture)
+            #expect(hangs, "the card hangs at the pointer")
             let words = CGRect(x: point.x - 70, y: point.y - 22, width: 140, height: 20)
-            #expect(!picture.changes(since: board.rest, in: words, contrast: 3).isEmpty, "wearing its words")
+            let worded = picture.changes(since: board.rest, in: words, contrast: 3).box
+            #expect(worded != nil, "wearing its words")
 
             let light = board.edge(of: picture, contrast: 3).box
             #expect(light.map {
@@ -177,13 +205,15 @@ struct CanvasUnplaceDragTests {
             let target = board.rig.model.dropTarget(atSurface: point)
             #expect(target != .bank && target != .nowhere, "premise: this is the board")
             let picture = try #require(try await held(board, from: board.placedGrip, at: point) { _ in
-                board.rig.model.dragOffsets[board.placed] != nil
+                placedCardInHand(board)
             }.first)
             let card = CGRect(x: point.x - 110, y: point.y - 10, width: 220, height: 100)
-            #expect(!picture.changes(since: board.rest, in: card, contrast: 1.01).isEmpty,
-                    "premise: the card itself is at the pointer")
-            #expect(!board.chipStands(at: point, in: picture), "no second image beside it")
-            #expect(board.edge(of: picture, contrast: 1.01).isEmpty, "the bank is dark")
+            let moved = picture.changes(since: board.rest, in: card, contrast: 1.01).box
+            #expect(moved != nil, "premise: the card itself is at the pointer")
+            let second = board.chipStands(at: point, in: picture)
+            #expect(!second, "no second image beside it")
+            let light = board.edge(of: picture, contrast: 1.01).box
+            #expect(light == nil, "the bank is dark")
         }
     }
 
@@ -195,8 +225,10 @@ struct CanvasUnplaceDragTests {
             let picture = try #require(try await held(board, from: board.bankedGrip, at: point) {
                 board.chipStands(at: point, in: $0)
             }.first)
-            #expect(board.chipStands(at: point, in: picture), "premise: the chip is in the air")
-            #expect(board.edge(of: picture, contrast: 1.01).isEmpty, "the bank is dark")
+            let hangs = board.chipStands(at: point, in: picture)
+            #expect(hangs, "premise: the chip is in the air")
+            let light = board.edge(of: picture, contrast: 1.01).box
+            #expect(light == nil, "the bank is dark")
             #expect(board.rig.model.bankCards.count == 1, "and the release changed nothing")
         }
     }
@@ -208,22 +240,26 @@ struct CanvasUnplaceDragTests {
         try await withBoard { board in
             let (bank, back) = (board.overTheBank, board.overTheBoard)
             let drawn = try await held(board, from: board.placedGrip, at: bank, then: back) { _ in
-                board.rig.model.dragOffsets[board.placed] != nil
+                placedCardInHand(board)
             }
             try #require(drawn.count == 2)
-            #expect(!board.edge(of: drawn[0], contrast: 3).isEmpty, "premise: over the bank it is lit")
-            #expect(board.chipStands(at: bank, in: drawn[0]), "premise: and the card is seen")
-            #expect(board.edge(of: drawn[1], contrast: 1.01).isEmpty, "back over the board: dark")
-            #expect(drawn[1].changes(since: board.rest, in: board.aboveTheCard(at: bank), contrast: 1.01).isEmpty,
-                    "back over the board: no chip left over the bank")
+            let lit = board.edge(of: drawn[0], contrast: 3).box
+            #expect(lit != nil, "premise: over the bank it is lit")
+            let hangs = board.chipStands(at: bank, in: drawn[0])
+            #expect(hangs, "premise: and the card is seen")
+            let stillLit = board.edge(of: drawn[1], contrast: 1.01).box
+            #expect(stillLit == nil, "back over the board: dark")
+            let stillHangs = drawn[1].changes(since: board.rest, in: board.aboveTheCard(at: bank), contrast: 1.01).box
+            #expect(stillHangs == nil, "back over the board: no chip left over the bank")
 
             await board.rig.poll(until: { board.rig.model.bankCards.count == 2 })
             try #require(board.rig.model.bankCards.count == 2, "let go over the bank, the card is in it")
             await board.rig.settle()
             let after = try DropPicture(board.rig.hosting)
-            #expect(board.edge(of: after, contrast: 1.01).isEmpty, "the light is out")
-            #expect(after.changes(since: board.rest, in: board.aboveTheCard(at: bank), contrast: 1.01).isEmpty,
-                    "nothing hangs where it was let go")
+            let left = board.edge(of: after, contrast: 1.01).box
+            #expect(left == nil, "the light is out")
+            let hanging = after.changes(since: board.rest, in: board.aboveTheCard(at: bank), contrast: 1.01).box
+            #expect(hanging == nil, "nothing hangs where it was let go")
         }
     }
 }
