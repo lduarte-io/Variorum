@@ -32,14 +32,42 @@ extension Queries {
             db,
             sql: """
                 SELECT * FROM block_comment
-                WHERE block_id = ? AND deleted_at IS NOT NULL
-                  AND NOT EXISTS (SELECT 1 FROM purge_intent pi
-                    WHERE pi.table_name = 'block_comment' AND pi.row_id = block_comment.id
-                      AND (pi.deleted_at IS NULL OR pi.deleted_at >= block_comment.deleted_at))
+                WHERE block_id = ? AND \(deletedCommentFold)
                 ORDER BY deleted_at DESC, id
                 """,
             arguments: [blockID])
     }
+
+    /// **`deletedBlockComments` for many blocks in one statement** — each
+    /// block's rows exactly as the single-block read lists them (the one
+    /// predicate, the one order); a block with none is absent. The given ids
+    /// drive (`CROSS JOIN` holds the order), each seeking its own comments
+    /// through `idx_block_comment_block` — ∝ the given blocks' comments.
+    public static func deletedBlockComments(
+        _ db: Database, blockIDs: [String]
+    ) throws -> [String: [BlockComment]] {
+        guard !blockIDs.isEmpty else { return [:] }
+        let rows = try BlockComment.fetchAll(
+            db, sql: deletedCommentsOfBlocksSQL,
+            arguments: [String(decoding: try JSONEncoder().encode(blockIDs), as: UTF8.self)])
+        return Dictionary(grouping: rows, by: \.blockId)
+    }
+
+    static let deletedCommentsOfBlocksSQL = """
+        SELECT block_comment.* FROM json_each(?) j
+        CROSS JOIN block_comment ON block_comment.block_id = j.value
+        WHERE \(deletedCommentFold)
+        ORDER BY block_comment.deleted_at DESC, block_comment.id
+        """
+
+    /// The deleted-comments fold's one predicate over a `block_comment` row:
+    /// deleted, and not covered by a purge intent (the fence above).
+    private static let deletedCommentFold = """
+        block_comment.deleted_at IS NOT NULL
+          AND NOT EXISTS (SELECT 1 FROM purge_intent pi
+            WHERE pi.table_name = 'block_comment' AND pi.row_id = block_comment.id
+              AND (pi.deleted_at IS NULL OR pi.deleted_at >= block_comment.deleted_at))
+        """
 
     /// The container's live comments per block, display order — the C1
     /// margin/inline surfaces' feed (one indexed pass over the container's
