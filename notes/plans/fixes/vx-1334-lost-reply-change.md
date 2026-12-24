@@ -1036,7 +1036,7 @@ The builder's record is accepted. Checked, not trusted: the tree clean and pushe
 - **The pins came out as round 2 expected,** each seen before any production line changed: M1 (a) and (c) green and plain; M1 (b) red with the reply lost AND heard, held for VX-1436; S-1 confirmed red, held for VX-1436; m1 red then green; m2 red, held under P-1334-1; m3 red, held for VX-1437.
 - **The builder's lines:** the whole core at width 8, "Test run with 4871 tests in 683 suites passed after 145.035 seconds with 77 known issues." (57 as batch 2 closed, and this batch's 20: VX-1436's 12, VX-1437's 4, P-1334-1's 4); the lost-reply suites "Test run with 46 tests in 7 suites passed after 2.004 seconds with 70 known issues."
 - **ACCEPTED from "found outside":** the second road to VX-1437's end state. It is in D-4's cost sentence now and goes on the ticket.
-- **Still owed by the orchestrator before round 3 closes (PENDING, each waits for the stage coordinator's word after the restart):** m1's pin seen red by its own run; both app test builds on the tip; the held pins for VX-1436 and VX-1437 run by it before those tickets' evidence labels move.
+- **Done by the orchestrator since, at the stage coordinator's word:** m1's pin seen red by its own run, and the held pins for VX-1436 and VX-1437 seen by it (the section after this one; both tickets are Confirmed on the board); both app test builds on the final sources (`a82444fab`; only notes since), at `nice -n 10`, one after the other: `Variorum` "** TEST BUILD SUCCEEDED **" (14:55:45 to 14:56:34) and `VariorumMobile` "** TEST BUILD SUCCEEDED **" (14:56:34 to 14:57:05).
 
 #### The orchestrator's own red-on-old check of round 2's one code change (2026-12-24)
 
