@@ -9,7 +9,7 @@ Ticket VM-297 (under VM-271) · Branch `vm-297-phone-editor-measuring-build`, fr
 Kept current; everything below it is the working record.
 
 - **What this is.** One Debug build of the phone app that measures today's phone editor for the design work on VM-271. It records what the keyboard asks the editor and what the text storage receives, on made-up notes only, and carries three probes, each behind its own switch and off by default. It changes none of the editor's rules and repairs nothing.
-- **Where it stands (2026-12-24 16:06).** Unit A is written and UNCOMPILED (section 9, turn 1; rulings D-9). Unit B is PROPOSED, not built (section 9, the proposal; rulings D-10). Nothing has been built or run. One decision is held and not the orchestrator's to make alone: what the build does at a Debug-only stop (D-10, B-2). Owed next, after the quiet stretch: unit A's build, the compile stop (R-A6), the no-request fence (R-A2) and evidence lines A1 to A8 on a simulator, by a fresh builder on a narrow brief.
+- **Where it stands (2026-12-24 16:24).** Unit A is written and UNCOMPILED at `5470695ce`: the identity and entitlements, the icon, the mark, the start, the compile stop, the no-request fence, a simulator-only rehearsal file, and the scripts of record for the two simulator turns (section 9, S1 and S2; rulings D-9 and D-13). Unit B is PROPOSED, not built (rulings D-10; the sitting's shape and its owner's answers D-7, D-11, D-12). The profile check is done: nothing is registered with Apple. Nothing has been built or run. Held: what the build does at a Debug-only stop (D-10 B-2 and D-11): a road that changes no shared file is tried first on a simulator. Owed next: the first build at a place the stage coordinator opens, then the first simulator turn.
 - **Its limits** are section 1. The three conditions there bind every commit on this branch.
 
 ## 1. What this build is, and its limits
@@ -1129,6 +1129,52 @@ Each block's `zsh` was checked to parse, and the small helpers (`begin`, `seen`,
 5. *The Terminal pictures.* The voice is given as a launch argument, which `UserDefaults` reads ahead of what is stored. If the picture is in Study's face, that road does not reach it, and the two pictures are Study's.
 6. *The system's own writes in an app's container.* What they are on iOS 27 is what `before-1` against `before-2` is there to find.
 
+### D-11 — the sitting's owner on unit B's proposal (2026-12-24 16:10; final except where marked)
+
+- **The Debug stop (D-10, B-2): the readings are to be taken under record-and-go-on,** for every assertion on the editor's seam (the identity audit's among them): each recorded loudly, with which one and where, counted per pass, and the build goes on as an optimized build does. Reasons given: the app on her phone goes on at that point; the count of unasked crossings cannot pass one if the first ends the app; an app that closes itself in her hands is a cost to her.
+  - **A smaller road to try first, not yet checked by anyone:** the seam is a task-local (`EditorAssertionSeam.handler`). If the build's own start can bind the handler around the app's whole run, the build goes on with no line of the shared editor file changed. The check: on a simulator, fire the seam once from the Measuring screen and see the build go on and the record say so, from a UIKit callback and from inside a task. If it holds, that road is taken and `EditorEditRouting.swift` stays untouched. If it does not, the changed default of D-10 is the road, on the stage coordinator's three conditions, and only once the scope question is answered yes.
+  - If record-and-go-on is refused altogether, the sitting runs under stop-and-report and she is told beforehand that the app may close itself during a row.
+- **Item 13 (the rows read fresh at four moments): accepted.** On the long note: the blocks the pass touched, their neighbours and the row counts, not every row.
+- **Item 1's keyboard settings:** filled by hand from a screenshot of the phone's keyboard settings page that she sends with the export.
+- **Item 4 (marked text):** the overrides are shown harmless first (the same typed script with and without them, the app's own trace identical); if they are not, they are dropped. What cannot be dropped is the marked RANGE read at every report, which is a read and needs no override.
+- **The listening storage (B-1):** the three-way run first. The test for calling any of the three an observer: on the same typed script and the same constructed passes, the stock view's own reports (first and final, range and change) and the app's own trace counters are identical with and without it; the fallback canary stays quiet; and at the end of every pass it is still the storage the view and the content storage hold. A listener that changes a report is not an observer, and then the page's true difference alone is used.
+- **The hold: the plain hold, 4.0 seconds,** entered before the thing that must queue (1.5 s after the latest key for row 1c; 0.3 s before the cue for row 1h), stamped from the writer's own connection. Every held reading is labelled "a held writer, not sync".
+- **Row 1c, rebalanced (not final until confirmed):** the same five notes.
+  - 1c·1: the bare Return, Takes at once, Done if it opened, Back, reopen.
+  - 1c·2 and 1c·3, at rest: Return, `Dog`, wait for the cue, Takes, Done if it opened, Back, reopen.
+  - 1c·4, held, with a second tap: Return, `Dog`, cue, Takes, then a SECOND CUE when the writer is released (the mark changes again), Takes again at once, Done if it opened, Back, reopen. The stamps run from release to commit to the editor's copy to the card.
+  - 1c·5, held, leaving inside the hold: an 8.0-second hold; Return, `Dog`, cue, Takes, then Back at once and reopen at once, both inside the hold. The build reads the rows again once the writer is released.
+  - So the build needs a second cue at the writer's release in 1c·4 only, and an 8-second hold in 1c·5 only.
+- **The cue:** the idle clock firing, shown by the mark, the same held and at rest. For row 1h: her selection standing still across a boundary for 1.3 seconds, the hold entered 0.3 s before. A spare copy of 1h is seeded, used only if the first is spoiled.
+- **The rows:** S gains "if the keyboard is down, tap once at the end of the page and then type", the tap recorded as a step of its own. The long note carries C's three paragraphs second from its end (the last paragraph an ordinary one), not at paragraph 60. Row 1c's notes say that the first save of `Dog` is the making of its block, so on today's editor the word is saved nowhere until the block is made. 1e's caret at Bravo's end. 1f on fixture P tests a refusal and nothing more.
+- **Grey completions on a simulator:** earlier runs on iOS 27.0 simulators did show them when typing slowly with the software keyboard; whether this build's own simulator does is for its run to show.
+- **Confirmed right for the sitting:** the switches kept across a relaunch; the mark saying "Recording"; the start tap setting off the starter work, waiting and showing Ready; a button beside Ready that opens the sitting's book.
+
+### D-2, settled by a file read on the Pro (2026-12-24 16:11, by the orchestrator; her phone was not touched)
+
+- The build that was put on her phone on 2026-12-24 (`notes/plans/fixes/vx-1259-release-17-ready.md`) is still on the Pro as a built product: `~/Library/Developer/Xcode/DerivedData/variorum-17-device-157caa289/Build/Products/Release-iphoneos/VariorumMobile.app`. Read from that product: identifier `io.lduarte.VariorumMobile`, name "Variorum", version 1.0 (1); it sits in a **Release** products folder, so the app on her phone is an optimized build (the editor's Debug-only stops do nothing in it).
+- Its embedded signing profile is the team's iOS wildcard profile (`<team>.*`, one device, valid into July 2027), **the same profile, by its own id, as the wildcard installed on the Pro, with the same one device** (compared by a hash; the device's id is written nowhere). That build runs on her phone, so that device is her phone.
+- **So a new identifier is covered by a profile already installed, for her phone: nothing is registered with Apple, `-allowProvisioningUpdates` is never needed, and the question to her about her developer account is not owed.** Still to be shown at the signed device build: that automatic signing picks that profile for the new identifier without provisioning updates, and that the built product's signed entitlements list the app's own keychain group alone.
+- Read from the same product, for the comparison at A5 and at the signed build: her app's signed keychain groups are its own group and the shared one, in that order.
+
+### D-12 — additions to what unit B records and checks (2026-12-24 16:15; from the design work, after row 1c as rebalanced in D-11 became final)
+
+- **The stop.** Two kinds are counted apart: the desync recovery, which an optimized build runs too, and the identity audit, which exists only in a Debug build and repairs nothing: the audit is a witness, not the app's behaviour, and if its walk runs on every edit it is timed apart on the long note. Actual boundary crossings are counted separately from assertions: one assertion need not mean one crossing. A caution on D-11's smaller road: a task-local bound at launch may not reach calls that arrive from UIKit; the simulator check (fired from a UIKit callback and from inside a task) settles it.
+- **Row 1c and the hold.** At each Takes tap the status line's item is recorded, new or the same one still standing. For 1c·4: where her second tap fell against the block reaching the editor's copy, since the stamps and not the tap give the silent window's width when her hand lands after delivery. One read stamped inside the hold, to show that only the writer was held. For 1c·5: the first frame of the reopened note against the writer's actual release; if Back or the reopen waits the hold out, the wait is reported. A held pass in which a key landed after the hold was entered is marked and done again: one spare note each is seeded for 1c·4 and 1c·5, used only then.
+- **Row 1h.** The cue fires only when the still selection starts in Alpha and ends in Gamma, and is reset if the selection changes; the exact range she held is kept; the pass counts only if the writer was held when the act needed it. The long note stays at rest. If it costs little, a type-over at the TOP of the same long note is read on a simulator, for a cost that grows with the text below the edit; it is no step of hers.
+- **The listener's second test, beside "harmless".** The candidate must hear the two replacements of one pass apart and in order on the two-history fixture: text `ax\npB\ncy`; history U: (4,3) to `Z`, then (1,1) to `X`; history V: (6,1) to `pZ`, then (1,4) to `X`. A listener on the delegate or the notifications is harmless and reports only the union. Beside that: still attached after every pass, in agreement with the page's true difference, its cost measured.
+- **Marked text.** A mark transition that was not seen is reported as unknown, never as absent. If the overrides are dropped, the listener records, for each replacement, the NAMES of the attributes set on the inserted text in that pass (names only, no characters).
+
+### D-13 — rulings on unit A's second writing part (the orchestrator, 2026-12-24 16:24, at `5470695ce`)
+
+Verified from git: no protected path touched; outside `notes/` the branch holds the project file's five settings, the new entitlements file, the icon set, six files under `VariorumMobile/Measuring/` and five added lines in `VariorumMobileApp.swift`.
+
+- **R-A7 — the fence stands in a test host too.** It is registered before the test-host guard, so a hosted run of this branch can send nothing either. A hosted red traced to it is named as caused by the measuring code.
+- **R-A8 — a count of 0 means "nothing asked" only if that launch's own check passed.** The fence keeps both, and every record header carries both. One more line in the fence, built in the closer's next part.
+- **R-A9 — the rehearsal file is for simulators only.** `MeasuringRehearsal.swift` compiles only for a simulator (`targetEnvironment(simulator)`): three launch arguments and one private call that puts the simulated hardware keyboard away, as the repository's UI tests already do. None of it is in a device build; that is checked on the signed product.
+- **A6's limit without a driver:** the sheet shown is the build's own plain one and no touch lands under the mark. Both are shown later with unit B's driver, on a device whose library is already made, so that driver never meets the words card (R-A5).
+- **A trace left outside the worktree, reported to the stage coordinator:** while checking how a simulator keeps its keychain, the builder made a read-only query of a shut-down stock simulator's keychain file and SQLite rewrote the small index file beside it. The database and its log are unchanged. The scripts read a copy from now on.
+
 ## 5. Ledger
 
 | # | Item | Status |
@@ -1136,13 +1182,13 @@ Each block's `zsh` was checked to parse, and the small helpers (`begin`, `seen`,
 | 1 | Ticket, worktree, in-flight row | done 2026-12-24 |
 | 2 | Preflight reading | in progress |
 | 3 | The stage coordinator's acknowledgement of the entitlements lines and of the start (D-1, Road A) | done 2026-12-24 (before 15:29:34): acknowledged exactly as section 4, D-3 lists them; any other line or value goes to it again first |
-| 4 | The start (D-1, Road A) built and shown on a simulator | written, UNCOMPILED (`19d119a5a`); the build and evidence lines A1 to A8 owed after the quiet stretch |
+| 4 | The start (D-1, Road A) built and shown on a simulator | written, UNCOMPILED (`5470695ce`), with the compile stop (R-A6) and the no-request fence (R-A2); the script of record for the first simulator turn is section 9, S1. The build and evidence lines A1 to A8 are owed |
 | 5 | Identity, name, icon, on-screen mark; shown beside a stand-in | written, UNCOMPILED; the stand-in's worktree exists (`~/dev/variorum-vm-297-standin`, detached at `a5b970bd1`), its one Release simulator build granted by the stage coordinator, to run after the measuring build |
 | 6 | The recording | not started |
 | 7 | The three probes | not started |
 | 8 | Each row run once on a simulator, its record exported and read | not started |
 | 9 | Cold review | not started |
-| 10 | The profile check against her phone (D-2) | found a wildcard profile; the device still to confirm |
+| 10 | The profile check against her phone (D-2) | done 2026-12-24 by a file read on the Pro ("D-2, settled"): the installed wildcard profile is the one her phone's build carries; nothing to register; no question owed to her |
 | 11 | The signed device build, installed nowhere, its entitlements read | not started |
 
 ## LIVE STATUS
@@ -1153,3 +1199,4 @@ Each block's `zsh` was checked to parse, and the small helpers (`begin`, `seen`,
 - 2026-12-24 15:48 — unit A's writing turn verified by the orchestrator (D-9); D-7 (the sitting's shape) and D-8 (the base checked) recorded. The stage coordinator has granted: one build place for the measuring build after the quiet, the one Release simulator stand-in after it, a simulator device `b-phone-measure` to be created after the quiet, and two turns by READY.
 - 2026-12-24 16:06 — unit B's proposal ruled on (D-10); R-A6 and D-7's Ready sign recorded. B-2 held for the stage coordinator and the scope question.
 - 2026-12-24 16:07 — the stage coordinator read the B-2 line as inside the announced editor surface, on three conditions (D-10); still held for the two other answers.
+- 2026-12-24 16:24 — unit A's second writing part verified and ruled on (D-13); D-11, D-12 and the settled profile check recorded.
