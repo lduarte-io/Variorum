@@ -578,6 +578,7 @@ The implementer built the two named edits, then found what the brief's stop rule
 | 10 | The export sheet's history tick says in plain words that history holds earlier wordings, deleted sentences included; and that the receiving library tidies old quiet commits by its own setting | batch 2, her wording | open |
 | 11 | Canon at closeout: one contract line for the working copy's import beside `importDocument` in `notes/OperationContracts.md` and AppSpec §9 | closeout | open |
 | 12 | Two existing bugs batch 1b noticed | orchestrator | filed: VX-1409 (a set-aside block that is deleted and then put back returns still marked set aside) and VX-1410 (putting a deleted block back revives its links to blocks that are still deleted), both Low, Backlog |
+| 14 | Filed from batch 1c, both Low, Backlog, under the umbrella for what a purge takes: VX-1412 (a block that had left its note and died with it is its own Trash row; the withdrawn fold's trace is its record) and VX-1413 (a paragraph set aside in a note is not purged with the deleted note and is left with no screen that lists it) | orchestrator | filed |
 | 13 | The export sheet shows what the history tick adds, by count (saved Versions, earlier blocks), since each saved Version is the whole note again and nothing limits the file's size | batch 2 | open |
 | 8 | Queries added by this run go in files of their own (another run is adding reads in `Queries/` at the same time) | the batches | standing |
 
