@@ -1,6 +1,7 @@
 import Dependencies
 import Foundation
 import GRDB
+import Testing
 @testable import VariorumCore
 
 /// One simulated device: its own in-memory store, its own deterministic
@@ -164,7 +165,8 @@ final class SyncClient {
 
     @discardableResult
     func push(batchSize: Int = 200, maxIterations: Int = 5) async throws -> SyncEngine.PushReport {
-        try await withDependencies { deps in
+        defer { checkWhatWasSentIsStillQueued(after: "push") }
+        return try await withDependencies { deps in
             bind(&deps)
         } operation: {
             try await engine(batchSize: batchSize, maxPushIterations: maxIterations).push()
@@ -173,7 +175,8 @@ final class SyncClient {
 
     @discardableResult
     func pull(batchSize: Int = 200) async throws -> SyncEngine.PullReport {
-        try await withDependencies { deps in
+        defer { checkWhatWasSentIsStillQueued(after: "pull") }
+        return try await withDependencies { deps in
             bind(&deps)
         } operation: {
             try await engine(batchSize: batchSize).pull()
@@ -183,7 +186,8 @@ final class SyncClient {
     /// pre-13x 2b: the engine's named primitive (§4 step 1).
     @discardableResult
     func pullToHead(batchSize: Int = 200, maxAttempts: Int = 6) async throws -> SyncEngine.PullReport {
-        try await withDependencies { deps in
+        defer { checkWhatWasSentIsStillQueued(after: "pull to head") }
+        return try await withDependencies { deps in
             bind(&deps)
         } operation: {
             try await engine(batchSize: batchSize).pullToHead(maxAttempts: maxAttempts)
@@ -196,6 +200,26 @@ final class SyncClient {
             bind(&deps)
         } operation: {
             try await engine().outboxCount()
+        }
+    }
+
+    /// `SentRows`' invariant, checked after EVERY call of every suite, thrown
+    /// or not: what this device remembers sending names a row still in its
+    /// outbox. A store the scenario has closed or dismantled is not read.
+    private func checkWhatWasSentIsStillQueued(after call: String) {
+        guard let strays = try? sendsNoLongerQueued(), !strays.isEmpty else { return }
+        Issue.record("\(name), after a \(call): remembered as sent, yet no longer queued — \(strays.joined(separator: ", "))")
+    }
+
+    /// Rows this device remembers sending that are no longer in its outbox.
+    func sendsNoLongerQueued() throws -> [String] {
+        try db.read { db in
+            try String.fetchAll(db, sql: """
+                SELECT DISTINCT s.table_name || ' ' || s.row_id FROM sync_sent s
+                WHERE NOT EXISTS (SELECT 1 FROM sync_outbox o
+                                  WHERE o.table_name = s.table_name AND o.row_id = s.row_id)
+                ORDER BY 1
+                """)
         }
     }
 

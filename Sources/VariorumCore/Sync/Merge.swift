@@ -2,11 +2,91 @@ import Foundation
 import GRDB
 
 /// The merge matrix (SyncSpec §6) — client-side, deterministic, and shared
-/// by both paths that meet newer server truth: a push reject (CAS rebase)
-/// and a pull over a locally-dirty row. Callers guarantee the surrounding
+/// by both paths on which a dirty local row meets a newer server row: a push
+/// reject (CAS rebase) and a pull. Both enter by `meetServerRow`, which first
+/// asks whether that row is news at all. Callers guarantee the surrounding
 /// transaction is in apply mode; anything the merge creates (rescue/conflict
 /// variants) is enqueued explicitly past the muted triggers.
 extension SyncEngine {
+    /// What a dirty local row came to when a server row met it.
+    enum ServerRowOutcome: Equatable {
+        /// The server's row is one this device sent, and the local row has
+        /// changed since: the local row stands, still queued.
+        case ownUploadKept
+        /// Merged by the matrix below.
+        case merged
+        /// The caller put it off: nothing was written and what was sent of
+        /// the row stands, its outcome still unknown.
+        case deferred
+    }
+
+    /// **THE ONE MEETING of a dirty local row and a server row** — the
+    /// download's row loop and the refused upload both come through here, so
+    /// the question "is this news, or my own upload coming back?" has one
+    /// answer (`notes/plans/fixes/vx-1334-lost-reply-change.md` §3.6).
+    ///
+    /// This device's own upload, with a change made since
+    /// (`isOwnUploadWithAChangeToKeep`): the reply was lost, so the row comes
+    /// back looking like the server's newer truth, and it is not. The local
+    /// row is left exactly as it is and takes the server's version, so its
+    /// next upload lands on top; the outbox entry stays. No row is written,
+    /// no conflict take is minted and no repair runs: the row lands, for
+    /// every repair whose occasion is a landing, when its own next accepted
+    /// upload echoes.
+    ///
+    /// Anything else: `merge`, unless `mustDefer` puts the row off first.
+    /// Either answer that settles the row clears what was sent of it.
+    /// Callers guarantee apply mode, so the version write re-enqueues nothing.
+    func meetServerRow(
+        _ db: Database, local: SyncRow, server: SyncRow, serverSeq: Int64,
+        touched: inout TouchedRows, deferringWhen mustDefer: () throws -> Bool = { false }
+    ) throws -> ServerRowOutcome {
+        if try isOwnUploadWithAChangeToKeep(db, local: local, server: server) {
+            try setLocalSyncVersion(db, table: local.table, rowID: local.rowID, to: server.syncVersion)
+            try recordSeq(db, table: local.table, rowID: local.rowID, seq: serverSeq)
+            try SentRows.clear(db, table: local.table, rowID: local.rowID)
+            return .ownUploadKept
+        }
+        if try mustDefer() { return .deferred }
+        try merge(db, local: local, server: server, serverSeq: serverSeq, touched: &touched)
+        try SentRows.clear(db, table: local.table, rowID: local.rowID)
+        return .merged
+    }
+
+    /// Whether the server's row is this device's own upload and the local row
+    /// holds something it does not. ALL of:
+    /// - **One step up.** A sending can land only one version above its base,
+    ///   and the local version has not moved while the record stands (every
+    ///   road that moves it clears the record). Content that matches at any
+    ///   other step is another device's writing: a change made and unmade
+    ///   elsewhere leaves the same bytes two steps up.
+    /// - **Identical to a row this device sent** (`SentRows`).
+    /// - **Changed since.** A row still as it was sent has nothing to protect,
+    ///   and its landing is an occasion: `merge` lands it, clears its outbox
+    ///   entry, and the tag fold spends a retired copy's colour on exactly
+    ///   that (`settleClassColour`).
+    /// - **Not her own delete meeting a put-back** (`isOwnDeleteMeetingAPutBack`).
+    private func isOwnUploadWithAChangeToKeep(
+        _ db: Database, local: SyncRow, server: SyncRow
+    ) throws -> Bool {
+        guard server.syncVersion == local.syncVersion + 1 else { return false }
+        guard !Self.isOwnDeleteMeetingAPutBack(local: local, server: server) else { return false }
+        let returned = server.contentDigest
+        guard try SentRows.holds(db, table: server.table, rowID: server.rowID, digest: returned)
+        else { return false }
+        return local.contentDigest != returned
+    }
+
+    /// PROVISIONAL (P-1334-1): a delete this device uploaded, its reply lost,
+    /// comes back to a row put back since. It takes the merge, so the delete
+    /// wins and the whole family returns to the Trash on one stamp, where one
+    /// Put back returns all of it. Another device may already have honoured
+    /// the delete, and what its cascade took does not come back with the
+    /// parent alone; a rule about one row cannot answer for the family.
+    private static func isOwnDeleteMeetingAPutBack(local: SyncRow, server: SyncRow) -> Bool {
+        server.isTombstoned && !local.isTombstoned
+    }
+
     /// Merges the authoritative server row into the dirty local row.
     ///
     /// | Class                | Rule                                                      |

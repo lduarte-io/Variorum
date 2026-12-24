@@ -9,7 +9,9 @@ import GRDB
 /// The standing discipline (the Phase 1 trap, SyncSpec §4): **every write
 /// the engine makes on its own behalf runs in apply mode** — a bare
 /// bookkeeping write re-enqueues the row it just pushed and the engine
-/// pushes forever. The deliberate exceptions are repair writes and rescue/
+/// pushes forever. (A write that touches only a local-only table with no
+/// outbox trigger, such as the pull stage or the record of what was sent,
+/// needs no such cover.) The deliberate exceptions are repair writes and rescue/
 /// conflict variants, which run inside the apply transaction where the
 /// triggers are muted and therefore enqueue their outbox rows **explicitly**
 /// (SyncSpec §7) — without that, repairs apply locally but never push and
@@ -209,6 +211,10 @@ public struct SyncEngine: Sendable {
         /// Phase 13j: rows the server refused as PURGED (the ledger fence)
         /// — outbox entry dropped, local family removed. Never retried.
         public var purged = 0
+        /// Of `rejected`: refusals whose current row was this device's own
+        /// earlier upload, its reply lost, met by a change made since. The
+        /// change stands and re-pushes (`meetServerRow`).
+        public var ownUploadsKept = 0
         public var iterations = 0
         public init() {}
     }
@@ -216,8 +222,10 @@ public struct SyncEngine: Sendable {
     /// Drains the outbox: snapshot dirty rows → load current payloads (a
     /// tombstone is a push like any other) → CAS batch → accepted rows get
     /// their server-granted `sync_version` recorded in apply mode and leave
-    /// the outbox **only if not re-dirtied since the snapshot**; rejected
-    /// rows merge per SyncSpec §6 and re-push on the next iteration.
+    /// the outbox **only if not re-dirtied since the snapshot**; a rejected
+    /// row meets the server's current one (`meetServerRow`: merged per
+    /// SyncSpec §6, or kept over this device's own earlier upload) and
+    /// re-pushes on the next iteration.
     @discardableResult
     public func push() async throws -> PushReport {
         try await push(context: nil)
@@ -365,47 +373,60 @@ public struct SyncEngine: Sendable {
                                 result.deferred += 1
                                 continue
                             }
-                            // RUN B B5 (ledger row 17, finding F-3 — the
-                            // ruled Shape A, shape-scoped): a reject whose
-                            // current row is TOMBSTONED while the local row
-                            // is LIVE at base 0 means "my never-acked row
-                            // was killed before I learned" — reachable only
-                            // through the half-landed-drain class (rows
-                            // travel nowhere but by push). Landing that
-                            // tombstone HERE delivers a death outside §9's
-                            // ordering authority, ahead of any context: the
-                            // local cascade killed the stranded children
-                            // (tag applications, Journal memberships) that
-                            // §7 promises to the keeper, and no repair leg
-                            // could fire on either device. DEFER instead —
-                            // the standing straggler idiom below: the reject
-                            // itself proves the current state sits on the
-                            // feed beyond our cursor, so the next post-band
-                            // pull delivers the death IN seq order, where the
-                            // shipped legs adjudicate with full context — a
-                            // tag retirement lands with its fold pointer,
-                            // cascades nothing, and the settle files its
-                            // stranded children under the survivor.
-                            // Every other reject shape is byte-unchanged
-                            // (restore-vs-redelete and F-1's ride carry
-                            // base ≥ 1; a lost-ack echo's current is live;
-                            // a mirror reset's is nil; metadata CAS is
-                            // live-vs-live).
-                            if current.row.isTombstoned, !local.isTombstoned,
-                               local.syncVersion == 0 {
-                                result.deferred += 1
-                                continue
-                            }
-                            if try foreignKeysSatisfiable(db, row: current.row, arriving: [:]) {
-                                try merge(
-                                    db, local: local, server: current.row,
-                                    serverSeq: current.serverSeq, touched: &touched)
-                                try SentRows.clear(db, table: pushed.table, rowID: pushed.rowID)
+                            let met = try meetServerRow(
+                                db, local: local, server: current.row, serverSeq: current.serverSeq,
+                                touched: &touched,
+                                deferringWhen: {
+                                    // RUN B B5 (ledger row 17, finding F-3 —
+                                    // the ruled Shape A, shape-scoped): a
+                                    // reject whose current row is TOMBSTONED
+                                    // while the local row is LIVE at base 0
+                                    // means "my never-acked row was killed
+                                    // before I learned" — reachable only
+                                    // through a drain whose answers never
+                                    // came (rows travel nowhere but by push).
+                                    // Landing that tombstone HERE delivers a
+                                    // death outside §9's ordering authority,
+                                    // ahead of any context: the local cascade
+                                    // killed the stranded children (tag
+                                    // applications, Journal memberships) that
+                                    // §7 promises to the keeper, and no
+                                    // repair leg could fire on either device.
+                                    // DEFER instead — the standing straggler
+                                    // idiom below: the reject itself proves
+                                    // the current state sits on the feed
+                                    // beyond our cursor, so the next post-band
+                                    // pull delivers the death IN seq order,
+                                    // where the shipped legs adjudicate with
+                                    // full context — a tag retirement lands
+                                    // with its fold pointer, cascades
+                                    // nothing, and the settle files its
+                                    // stranded children under the survivor.
+                                    // This device's own delete, met by a
+                                    // put-back, is this shape too when the
+                                    // delete was the row's first upload.
+                                    // Every other reject shape goes on:
+                                    // restore-vs-redelete and F-1's ride
+                                    // carry base ≥ 1; a mirror reset's
+                                    // current is nil; metadata CAS is
+                                    // live-vs-live.
+                                    if current.row.isTombstoned, !local.isTombstoned,
+                                       local.syncVersion == 0 {
+                                        return true
+                                    }
+                                    // Merged row would reference rows this
+                                    // store has never seen (straggler): leave
+                                    // the row enqueued and untouched; pull
+                                    // first.
+                                    return try !foreignKeysSatisfiable(db, row: current.row, arriving: [:])
+                                })
+                            switch met {
+                            case .ownUploadKept:
                                 result.rejected += 1
-                            } else {
-                                // Merged row would reference rows this store
-                                // has never seen (straggler): leave the row
-                                // enqueued and untouched; pull first.
+                                result.ownUploadsKept += 1
+                            case .merged:
+                                result.rejected += 1
+                            case .deferred:
                                 result.deferred += 1
                             }
                         }
@@ -419,6 +440,7 @@ public struct SyncEngine: Sendable {
                 report.rejected += processed.rejected
                 report.deferred += processed.deferred
                 report.purged += processed.purged
+                report.ownUploadsKept += processed.ownUploadsKept
                 madeProgress = madeProgress || processed.accepted > 0 || processed.rejected > 0
                     || processed.purged > 0
                 // The drain guard ends THIS iteration here: the merged
@@ -437,6 +459,7 @@ public struct SyncEngine: Sendable {
         var rejected = 0
         var deferred = 0
         var purged = 0
+        var ownUploadsKept = 0
         /// A held row in this chunk — a deleted-Journal tombstone or a tag
         /// delete a same-path tag follows — was rejected or deferred: the
         /// drain guard ends the iteration.
@@ -561,8 +584,13 @@ public struct SyncEngine: Sendable {
         /// Locally-clean rows written verbatim (echoes of our own pushes
         /// included).
         public var applied = 0
-        /// Locally-dirty rows merged per §6.
+        /// Locally-dirty rows that met a newer server row: merged per §6, or
+        /// kept over this device's own returning upload.
         public var merged = 0
+        /// Of `merged`: rows whose arriving copy was this device's own
+        /// earlier upload, its reply lost, met by a change made since. The
+        /// local row stands, still queued (`meetServerRow`).
+        public var ownUploadsKept = 0
         /// Repair writes (SyncSpec §7) made inside the apply transaction.
         public var repairs = 0
         public var newCursor: Int64 = 0
@@ -952,14 +980,18 @@ public struct SyncEngine: Sendable {
                     // author's cursor and demote her newer text to a
                     // spurious 'conflict' card. Same version ⇒ same
                     // server state we already integrated; nothing to merge.
+                    // This covers an upload whose reply CAME (it raised the
+                    // local version). One whose reply was lost arrives above
+                    // the local version; `meetServerRow` knows it by what was
+                    // sent.
                     guard item.row.syncVersion > local.syncVersion else {
                         try recordSeq(db, table: item.row.table, rowID: item.row.rowID, seq: item.serverSeq)
                         continue  // stays enqueued; push ships the local intent
                     }
-                    try merge(db, local: local, server: item.row,
-                              serverSeq: item.serverSeq, touched: &touched)
-                    try SentRows.clear(db, table: item.row.table, rowID: item.row.rowID)
+                    let met = try meetServerRow(
+                        db, local: local, server: item.row, serverSeq: item.serverSeq, touched: &touched)
                     report.merged += 1
+                    if met == .ownUploadKept { report.ownUploadsKept += 1 }
                 } else {
                     // Locally clean (or an outbox entry with no local row,
                     // impossible in production): write verbatim.
@@ -1113,7 +1145,7 @@ public struct SyncEngine: Sendable {
         try clearOutboxEntry(db, table: pushed.table, rowID: pushed.rowID)
     }
 
-    private func setLocalSyncVersion(
+    func setLocalSyncVersion(
         _ db: Database, table: String, rowID: String, to version: Int
     ) throws {
         guard let table = SyncSchema.table(named: table) else { return }

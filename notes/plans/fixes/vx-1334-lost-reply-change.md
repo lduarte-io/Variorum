@@ -496,6 +496,8 @@ The record is accepted. Checked, not trusted: the eight commits `aee855c32`…`e
 
 **BATCH 1 IS OPEN (2026-12-24).** Not done yet: everything marked NOT STARTED or PENDING below. A fresh session finishes the batch from this record and the brief above alone. No revert is in flight.
 
+**BUILDS ARE PAUSED (2026-12-24, about 04:20), at the orchestrator's word, for another effort's timed tests.** The build of pieces 4 to 8 was stopped partway: that is a pause, not a failure. The core library had compiled with pieces 4 and 5 in it; the TEST target had not, so nothing in pieces 4 to 8 has been run. After "BUILDS FREE": `swift build --product VariorumCoreTests` builds the core tests without the MCP tests, then `swift test --skip-build --filter …` runs them (PENDING that the second half works).
+
 ##### LIVE STATUS
 
 | # | Piece | Status |
@@ -504,11 +506,11 @@ The record is accepted. Checked, not trusted: the eight commits `aee855c32`…`e
 | 1 | The schema commit: `sync_sent`, `v1_41_sync_sent`, the local-only registration, the recreation map | DONE (this commit): `SyncSentSchema`, `v1_41_sync_sent`, `SyncSchema.localOnlyTables`, `LocalMachineryRecreation.ddl`; `SyncSentSchemaTests` 3 of 3; the walk, the recreation, the export, import and classifier suites green unmodified (102 tests in 13 suites) |
 | 2 | The digest (D-2) and its unit tests | DONE (this commit): `Sync/SyncRowDigest.swift` (`SyncRow.contentDigest`, `differingColumns`); `SyncRowDigestTests` 12 of 12, a row of every synced table through the wire with a whole REAL, a fraction and the negative zero |
 | 3 | Written before the call (D-3) and its pins | DONE (this commit): `Sync/SentRows.swift`; the write before the call in `push`; the clears at every site D-4 names; `SentRowsTests` 8 of 8 (a thrown upload, the set, a chunk whose record cannot be written, a reopened store, the purged family's second chunk, a ledger purge, the reload, a refusal with no row) |
-| 4 | The one function, its two call sites, the clears, the harness invariant, the counters (D-4, D-6, D-7) | NOT STARTED |
-| 5 | The echo check (D-10): the hook, the harness, the Debug app's wiring | NOT STARTED |
-| 6 | The pins flip (all but the put-back pin) | NOT STARTED |
-| 7 | New pins a to h | NOT STARTED |
-| 8 | The randomized test without its set-aside: the default seeds, then 1 to 1000 | NOT STARTED |
+| 4 | The one function, its two call sites, the clears, the harness invariant, the counters (D-4, D-6, D-7) | WRITTEN, NOT RUN (its commit is marked WIP): `meetServerRow` with its two call sites, the counters, the harness invariant; the core library compiled with it. PENDING: every run, and P-1334-B1-1 below |
+| 5 | The echo check (D-10): the hook, the harness, the Debug app's wiring | WRITTEN, NOT RUN (WIP commit): `EchoCheck.swift`, the harness's failing check, the Debug wiring in `SyncSession`. The wiring's lines were typechecked alone against the built core, in the app's language mode, with and without `DEBUG`. PENDING: every run |
+| 6 | The pins flip (all but the put-back pin) | WRITTEN, NOT RUN (WIP commit): every known issue but the put-back pin's is a plain expectation. PENDING its run |
+| 7 | New pins a to h | WRITTEN, NOT RUN (WIP commit): `LostReplyEdgeTests.swift`, pins a to h and the pin of P-1334-B1-1; `EchoCheckTests.swift`. PENDING their run |
+| 8 | The randomized test without its set-aside: the default seeds, then 1 to 1000 | WRITTEN, NOT RUN (WIP commit): the set-aside removed, I5 asks for every colour act, I8 is D-6's invariant. PENDING the default seeds, then 1 to 1000 |
 | 9 | The seven reverts | NOT STARTED |
 | 10 | Existing suites green unmodified; every outside file that had to change, listed first | NOT STARTED |
 | 11 | The whole core run, then `PurgeSweepTeardownTests` alone | NOT STARTED |
@@ -520,3 +522,23 @@ The record is accepted. Checked, not trusted: the eight commits `aee855c32`…`e
 | File | Change | Reason |
 |---|---|---|
 | `MigrationTests.swift` (`expectedTables`) | one name added, `sync_sent` | The pin is the exact list of a migrated store's tables; every new table joins it in the commit that creates it (the file's own standing ritual) |
+
+##### What was built, and where
+
+- **The table (D-1).** `Persistence/SyncSentSchema.swift`, migration `v1_41_sync_sent`, `SyncSchema.localOnlyTables`, `LocalMachineryRecreation.ddl`. The plaintext export, the library classifier and the completeness walk read the registry and needed no line.
+- **The digest (D-2).** `Sync/SyncRowDigest.swift`: `SyncRow.contentDigest` and `differingColumns`, one private canonical form under both. Marks: `T` table, `K` row id, `C` column name, `i` whole number, `r` any other REAL, `t` text; every string length-prefixed.
+- **Written before the call (D-3).** `Sync/SentRows.swift` (`remember`, `holds`, `clear`, `clearAll`) and one write in `push` between the chunk's cut and the server call.
+- **The rule (D-4).** `SyncEngine.meetServerRow` in `Sync/Merge.swift`, called by the download's row loop and the refused upload. Its case 1 is `isOwnUploadWithAChangeToKeep` (conditions 1 to 3) with condition 4 alone in `isOwnDeleteMeetingAPutBack`, so a later ruling lifts one guard line and one function. The refused upload hands its two standing deferrals in as `deferringWhen`, asked only when case 1 says no; `merge`'s body is untouched.
+- **The clears.** `meetServerRow` (either answer), `recordAccepted`, a refusal with no current row, the "row is gone" branch, `PurgeFamily.deleteLocal`, `resyncReinitialize`.
+- **The counters (D-7).** `PullReport.ownUploadsKept`, `PushReport.ownUploadsKept`.
+- **The harness (D-6).** `SyncClient`'s `pull`, `push` and `pullToHead` check the invariant after every call, thrown or not, and record an issue naming the rows.
+- **The echo check (D-10).** `Sync/EchoCheck.swift` (`EchoCheckHook`, `checkEchoes`), nil by default; wired on every `SyncClient`, where a difference is an issue naming the table and the columns; wired in `SyncSession.configure` under `#if DEBUG`, one `notice` line per download saved: `N echoes compared, M differed`, and for a difference the table and the column names (subsystem `io.lduarte.Variorum`, category `sync`).
+
+##### Two things traced while building (read in the code; each PENDING its run)
+
+**P-1334-B1-1 — "the local row is live" in condition 4, when the fold has just retired it provisionally.** Condition 4 reads the local row as it stands when its own delete arrives. One road makes that row dead a moment earlier, inside the same download. Script: B makes the tag `ideas` and uploads it; A, which never saw it, makes its own `ideas` and uploads; B deletes its tag, the reply is lost, and she undoes the delete. B's download brings A's tag first and B's own delete after it. The fold sees in the batch that B's tag is dead (`arrivingDeadTagVersions`) and retires it provisionally into A's (B1). B's own delete then meets a row that is already dead, so condition 4 read literally does not hold it back, case 1 fires, and the PROVISIONAL retirement is kept and uploaded, pointer and all. Today the delete's own row overwrites it. `merge` has a standing reading for exactly this ("a rival B1 retired provisionally in this transaction counts as the live row it was", its `localIsLive`).
+- Built, PROVISIONAL: condition 4 uses that same reading, still inside its one function. Pin: `herOwnDeleteOverwritesTheProvisionalRetirementOfAPutBackTag`. The tree holds the LITERAL condition until the pin has been seen red on it.
+- The alternatives: (a) the literal reading, whose outcome is that B's tag ends retired into A's instead of deleted (nothing is lost, rules naming it read A's tag, but a state B1 calls provisional is pushed); (b) D-5 in its narrowed form, which comes back with P-1334-1 if she rules that the put-back stands.
+- A corner this does not cover, recorded and not built for: a stall between A's tag and B's delete puts the two in different downloads, and the second one no longer knows the retirement was provisional. The outcome is (a)'s.
+
+**A put-back family's children go by case 1, the note itself by case 2.** The note's own dead row lands by `merge` (condition 4), and that landing's local cascade takes the block, the take and the placement down again on the delete's stamp before their own rows arrive. Those rows then meet local rows that are dead on the same stamp and differ from them only in `updated_at` (the put-back moved it) and in anything she changed after the put-back. That is case 1 by the four conditions as written: the local rows stand and upload once more. The outcome is the one condition 4 is there for: the family is whole in the Trash on the one stamp, one Put back returns it, and words she typed after the put-back ride down with it rather than being dropped. It costs one more upload per child.
