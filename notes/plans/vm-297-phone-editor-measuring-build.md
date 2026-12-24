@@ -746,11 +746,15 @@ B1 needs a build place and turns for hosted tests; B2 to B4 need the simulator. 
 - One trace left outside the worktree: while checking how a simulator keeps its keychain, a read-only query was made of the file of a stock simulator that was shut down, and SQLite rewrote the small index file beside it (`…-shm`). The database and its log are as they were. The scripts read a copy instead.
 - To clean up at the end of the unit: the device `b-phone-measure`, and both worktrees' `DerivedData`.
 
-**Part 2, the first build** (opened 2026-12-24 16:39; a build place only: no boot, no install, no launch, no test)
+**Part 2, the first build** (opened 2026-12-24 16:39, last written 2026-12-24 16:47; a build place only: no boot, no install, no launch, no test)
 
-- R-A8, the launch check's result beside the count: WRITTEN, UNCOMPILED. `MeasuringFence.launchCheckPassed`, false until the fence has met this launch's own check and refused it.
-- The build: NOT STARTED.
-- The product, read: NOT STARTED.
+- **IT COMPILES, at the first build and with no fix.** `** BUILD SUCCEEDED **`, exit 0, one build, of the tree at `9ba69f285`, started 16:39:48 and ended 16:43:18. No error, and no warning in any file of `Measuring/`; the warnings printed are today's own files'. All six measuring files are on the log's compile lines. The tree was clean after it, the package lockfile included. The line, run from `App/Variorum/` with nothing changed in it:
+  `nice -n 10 xcodebuild build -project Variorum.xcodeproj -scheme VariorumMobile -configuration Debug -destination 'generic/platform=iOS Simulator' -jobs 4 -derivedDataPath <the worktree>/App/Variorum/DerivedData/vm297-measure`
+- R-A8, the launch check's result beside the count: BUILT (`9ba69f285`). `MeasuringFence.launchCheckPassed`, false until the fence has met this launch's own check and refused it.
+- The product, read: DONE, in "P1" below. R-A6's agreed proof: DONE, there too.
+- So pieces 1 to 4 above are no longer uncompiled. What each still owes is what only a run can show: A1 to A6 and A8. A7 holds (the check below).
+- A limit given with this part and kept from here on: under a simulator device's data folder nothing is opened, queried or copied except on `b-phone-measure`, and there only a copy is opened. S1 and S2 are changed to it.
+- Next: the turn (S1, from Block 3), when it is given.
 
 **The D-3 check, over everything this branch changes, the working tree included** (run before every commit of this turn; this is the last):
 
@@ -800,9 +804,55 @@ protected files named: none
 
 *One more difference from today's app, for T5's list:* at each launch, one request made and refused off the main actor, and so one early use of the shared session.
 
+#### P1 — the built product, read (rule 13; from the product itself, installed nowhere)
+
+`B` is `App/Variorum/DerivedData/vm297-measure/Build/Products/Debug-iphonesimulator/VariorumMobile.app`; the log is `App/Variorum/DerivedData/vm-297-evidence/build-1.log`.
+
+| What | As read | Read with |
+|---|---|---|
+| `CFBundleIdentifier` | `io.lduarte.VariorumMeasuring` | `plutil -extract CFBundleIdentifier raw $B/Info.plist` |
+| Display name | `Measuring` | the same, `CFBundleDisplayName` |
+| Version and build | `1.0` and `1`, the same two numbers as the author's own app's | `CFBundleShortVersionString`, `CFBundleVersion` |
+| Bundle name and program name | both still `VariorumMobile`, as in her app: D-3 changes neither | `CFBundleName`, `CFBundleExecutable` |
+| Icon | `CFBundleIconName` is `MeasuringIcon`; `MeasuringIcon60x60@2x.png` stands in the product; its asset file holds `MeasuringIcon` and no other icon | `plutil -extract CFBundleIcons json -o - …`; `xcrun assetutil --info $B/Assets.car` |
+| Architectures | `x86_64 arm64` | `lipo -archs` |
+
+*The icon set beside the app's own icon document.* Both went to the asset compiler in one call, `Assets.xcassets` and `Shared/AppIcon.icon`, with `--app-icon MeasuringIcon`; it printed no error and no warning, and only the chosen icon is in the product (from the log's `actool` lines).
+
+*The two flags.* Every compile line of the app's own module carries `-DMEASURING_BUILD` and `-DDEBUG` (six lines, two architectures, language mode 6), and no other module carries `-DMEASURING_BUILD`: `grep -E 'swiftc? .*-module-name VariorumMobile ' <log>`, then `grep -oE -- '-DMEASURING_BUILD|-DDEBUG'`.
+
+*The entitlements, and what a simulator product can say of them.* Read with `lipo $B/VariorumMobile -thin arm64 -output <file>`, `segedit <file> -extract __TEXT __entitlements <plist>`, `plutil -p <plist>`; both architectures hold the same bytes:
+
+```
+"application-identifier" => "384925MZJ6.io.lduarte.VariorumMeasuring"
+"keychain-access-groups" => [ 0 => "384925MZJ6.io.lduarte.VariorumMeasuring" ]
+```
+
+One group, this app's own; the shared one is absent. A simulator product carries its entitlements in that section of the program, which is what the simulator reads. It CAN show what the project gives the app at build time: the identifier, the group, the absence of the shared one. It CANNOT show what a signature carries: its signature is ad hoc, names no team, and prints an empty entitlements list (`codesign -d --entitlements - $B`). Nor can it show which profile signs the app or what a device then allows. Those are ledger row 11's, on the signed product.
+
+*The rehearsal file is in this product,* as it should be in a simulator's. The command, for this product and later for a device's:
+
+```zsh
+# holds <app>: what of the measuring code each program file of a built app carries
+holds() {
+  local f w
+  for f in $1/VariorumMobile $1/VariorumMobile.debug.dylib; do
+    [[ -e $f ]] || { print "$f:t is not in this product"; continue }
+    for w in MeasuringRehearsal MeasuringFence; do print "$f:t  symbols  $w  $(nm -a $f 2>/dev/null | grep -c -- $w)"; done
+    for w in -MeasuringNote -MeasuringKeyboard -MeasuringSheet GSEventSetHardwareKeyboardAttached measuring-self-check; do
+      print "$f:t  text  $w  $(strings -a $f | grep -cF -- $w)"; done
+  done
+}
+holds <the .app>
+```
+
+Here all of it is in `VariorumMobile.debug.dylib`, where a Debug build keeps its code: `MeasuringRehearsal` 340 symbol lines, `MeasuringFence` 204, and each of the five texts found twice, once for each architecture; the small program file beside it holds none. In a device product the rehearsal's symbols and its first four texts must read 0 in every file, WHILE `MeasuringFence` and `measuring-self-check` still read above 0. Those two are the control: with them at 0 as well, the command has looked in the wrong place and shows nothing.
+
+*R-A6's agreed proof, both halves.* The target's settings, read with `-showBuildSettings`: Debug has `SWIFT_ACTIVE_COMPILATION_CONDITIONS = MEASURING_BUILD DEBUG` and D-3's other four values; Release has no such setting at all, and `io.lduarte.VariorumMobile`, `Variorum`, `VariorumMobile.entitlements` and `AppIcon`, untouched. And of the one file: `xcrun swiftc -typecheck VariorumMobile/Measuring/MeasuringOnly.swift` fails, exit 1, with "error: This branch builds only the measuring app: use -configuration Debug"; with `-D MEASURING_BUILD` it passes, exit 0, in silence. No Release build was made.
+
 #### S1 — the script of the first simulator turn (A1 to A4, A6 to A8; commands only, none of it run)
 
-Blocks 1 and 2 are the build and need a place, not a turn. Blocks 3 to 10 are the turn. Every block is one `zsh` command that begins with `source` of the names file, because nothing else carries over between commands. Everything it writes goes under `App/Variorum/DerivedData/`, which git ignores. No simulator id is written in this record.
+Blocks 1 and 2 are DONE (Part 2 and P1). Blocks 3 to 10 are the turn. Every block is one `zsh` command that begins with `source` of the names file, because nothing else carries over between commands. Everything it writes goes under `App/Variorum/DerivedData/`, which git ignores. No simulator id is written in this record.
 
 **The one rule of the script: no picture before the shell.** `picture` refuses unless that launch's own lines say "root: shell" and never "words card". Nothing calls `simctl io` any other way, and nothing records.
 
@@ -812,12 +862,15 @@ Blocks 1 and 2 are the build and need a place, not a turn. Blocks 3 to 10 are th
 cd ~/dev/variorum-vm-297/App/Variorum && mkdir -p DerivedData/vm-297-evidence/turn-1
 cat > DerivedData/vm-297-evidence/names.zsh <<'NAMES'
 cd ~/dev/variorum-vm-297/App/Variorum
-DD=$PWD/DerivedData/vm-297-measure
-E=$PWD/DerivedData/vm-297-evidence/turn-1
+DD=$PWD/DerivedData/vm297-measure
+E=$PWD/DerivedData/vm-297-evidence/turn-1; mkdir -p $E
 BUILT=$DD/Build/Products/Debug-iphonesimulator/VariorumMobile.app
 APP=io.lduarte.VariorumMeasuring
 U=$(xcrun simctl list devices | sed -n 's/.*b-phone-measure (\([0-9A-F-]*\)).*/\1/p')
+[[ -n $U ]] || print "b-phone-measure is not there: STOP"
 KC=~/Library/Developer/CoreSimulator/Devices/$U/data/Library/Keychains
+# take <path> <name>: a COPY, dates kept. Nothing opens a file in the device's own folder; what is read is read here.
+take() { mkdir -p $E/copies; rm -rf $E/copies/$2; cp -Rp $1 $E/copies/$2 }
 # begin <launch> [arguments]: launches the app; its lines go to <launch>.err, its process id to <launch>.pid
 begin() {
   date; rm -f $E/$1.err $E/$1.out $E/$1.pid
@@ -843,41 +896,13 @@ finish() { xcrun simctl terminate $U $APP; date }
 NAMES
 ```
 
-**Block 1 — the build** (a place; Debug by name)
-
-```zsh
-source ~/dev/variorum-vm-297/App/Variorum/DerivedData/vm-297-evidence/names.zsh
-git rev-parse HEAD; git status --short; date
-nice -n 10 xcodebuild build -project Variorum.xcodeproj -scheme VariorumMobile -configuration Debug \
-  -destination 'generic/platform=iOS Simulator' -derivedDataPath $DD -jobs 4 ARCHS=arm64 > $E/build.log 2>&1
-echo "exit $?"; grep -E 'error:|\*\* BUILD' $E/build.log; date; git status --short
-```
-
-Shows: `** BUILD SUCCEEDED **`, exit 0, and a clean tree after it.
-
-**Block 2 — the product is read before it is installed** (rule 13), and R-A6's agreed proof
-
-```zsh
-source ~/dev/variorum-vm-297/App/Variorum/DerivedData/vm-297-evidence/names.zsh
-plutil -extract CFBundleIdentifier raw $BUILT/Info.plist; plutil -extract CFBundleDisplayName raw $BUILT/Info.plist
-plutil -p $BUILT/Info.plist | grep -A8 CFBundleIcons; ls $BUILT | grep -i icon; lipo -archs $BUILT/VariorumMobile
-segedit $BUILT/VariorumMobile -extract __TEXT __entitlements $E/entitlements.plist && plutil -p $E/entitlements.plist
-for c in Debug Release; do echo "== $c"; xcodebuild -project Variorum.xcodeproj -scheme VariorumMobile -configuration $c \
-  -destination 'generic/platform=iOS Simulator' -derivedDataPath $DD -showBuildSettings 2>/dev/null \
-  | grep -E ' (PRODUCT_BUNDLE_IDENTIFIER|SWIFT_ACTIVE_COMPILATION_CONDITIONS|CODE_SIGN_ENTITLEMENTS) ='; done
-xcrun swiftc -typecheck VariorumMobile/Measuring/MeasuringOnly.swift; echo "without the flag: exit $?"
-xcrun swiftc -typecheck -D MEASURING_BUILD VariorumMobile/Measuring/MeasuringOnly.swift; echo "with it: exit $?"
-```
-
-Shows, and nothing is installed unless it does: `io.lduarte.VariorumMeasuring`; `Measuring`; an icon named `MeasuringIcon`; `arm64`; entitlements with ONE keychain group, the team's prefix and `io.lduarte.VariorumMeasuring`, and no line ending in `.shared`. Debug's settings hold both `MEASURING_BUILD` and `DEBUG`; Release's hold neither. The type check without the flag fails with the sentence, and with it passes in silence. A simulator app carries its entitlements in that section of the program and not in its signature (seen on another built simulator app on this Mac); `codesign -d --entitlements` prints an empty list for it, which is not a finding.
+**Blocks 1 and 2 — the build, and the product read before it is installed:** DONE. The build line, its result and what was read are in Part 2 and P1. A rebuild uses that line unchanged, after counting what is running, and P1's readings are taken again before that product is installed.
 
 **Block 3 — the device, with no window** (the turn starts here)
 
 ```zsh
 source ~/dev/variorum-vm-297/App/Variorum/DerivedData/vm-297-evidence/names.zsh; date
-[[ -n $U ]] || xcrun simctl create b-phone-measure com.apple.CoreSimulator.SimDeviceType.iPhone-17-Pro \
-  com.apple.CoreSimulator.SimRuntime.iOS-27-0        # prints the new device's id
-source $E/../names.zsh; echo "device $U"
+echo "device $U"; xcrun simctl list devices | grep -c b-phone-measure      # the device stands already: one line
 xcrun simctl list devices booted; pgrep -lf 'DeviceHub.app|Simulator.app'; echo "windows' app running above, if any"
 scutil --proxy
 xcrun simctl boot $U && xcrun simctl bootstatus $U -b
@@ -921,10 +946,10 @@ source ~/dev/variorum-vm-297/App/Variorum/DerivedData/vm-297-evidence/names.zsh
 DATA=$(xcrun simctl get_app_container $U $APP data); L="$DATA/Library/Application Support"
 lines two | grep -E 'root: |start: |note: '
 grep -inE 'accessed or prepared|unimplemented|no live implementation|has no .*value|STOP: ' $E/one.err $E/two.err
-ls $L; ls -la $L/Variorum-dev
+ls $L; ls -la $L/Variorum-dev; take $L/Variorum-dev/variorum.sqlite store.sqlite
 find $DATA \( -name '*.sqlite*' -o -name '*.db' -o -name '*.db-*' \) | sed "s|$DATA/||"
-head -c 16 $L/Variorum-dev/variorum.sqlite | xxd
-mkdir -p $E/copy && cp $L/Variorum-dev/variorum.sqlite $E/copy/ && sqlite3 $E/copy/variorum.sqlite 'select count(*) from sqlite_master'; rm -r $E/copy
+head -c 16 $E/copies/store.sqlite | xxd
+sqlite3 $E/copies/store.sqlite 'select count(*) from sqlite_master'; rm -r $E/copies
 ```
 
 | Line | Shown by |
@@ -956,13 +981,14 @@ for t in inet cert keys; do sqlite3 $E/kc/keychain-2-debug.db "select '$t', coun
 rm -r $E/kc
 for s in library-key memory sync-keys apple-key auth sync fragments-auth; do
   printf '%-15s %s\n' $s $(printf "io.lduarte.Variorum.$s" | shasum | cut -c1-40 | tr a-f A-F); done
-K="$(xcrun simctl get_app_container $U $APP data)/Library/Application Support/Variorum-dev/variorum-library-keys.json"
-python3 -I - $K <<'PY'
+take "$(xcrun simctl get_app_container $U $APP data)/Library/Application Support/Variorum-dev/variorum-library-keys.json" keys.json
+python3 -I - $E/copies/keys.json <<'PY'
 import hashlib, json, sys
 d = {k.lower().replace("_", ""): v for k, v in json.load(open(sys.argv[1])).items()}
 for name, account in (("library-key", f"Variorum-dev-{d['fingerprint']}-silent"), ("memory", f"Variorum-dev-{d['libraryid']}")):
     print("account of", name, hashlib.sha1(account.encode()).hexdigest().upper())
 PY
+rm -r $E/copies
 ```
 
 The file is `keychain-2-debug.db` in the device's own data folder, read from a copy so that nothing of the simulator's is touched. It keeps a service and an account as the SHA-1 of the name, so the names T1 expects are hashed and matched (the services' form was checked on another simulator's file; the accounts' was not). The stored secret is in another column, which no command reads. Shows: exactly two rows, both under the group ending `io.lduarte.VariorumMeasuring`, with the services of `library-key` and `memory` and the two accounts above; `sync` 0 and `tomb` 0 in both; `pdmn` `aku` (when unlocked, this device only); no row under the group ending `.shared`; no row in the other three tables.
@@ -1040,7 +1066,7 @@ The build line is the one that begins `nice -n 10`. Shows: the head is `a5b970bd
 
 **Stand-in block 2 — a clean device, the stand-in, its library**
 
-The device is this build's own, so it is emptied first: `xcrun simctl shutdown $U; xcrun simctl erase $U`, then Block 3 of S1 again, its five minutes included.
+The device is emptied first, at the orchestrator's word (it made the device): `xcrun simctl shutdown $U; xcrun simctl erase $U`, then Block 3 of S1 again, its five minutes included.
 
 ```zsh
 cat > ~/dev/variorum-vm-297/App/Variorum/DerivedData/vm-297-evidence/standin.zsh <<'NAMES'
@@ -1054,9 +1080,11 @@ stop-stand() { xcrun simctl terminate $U $SAPP; date }
 snap() {
   local D=$(xcrun simctl get_app_container $U $SAPP data) B=$(xcrun simctl get_app_container $U $SAPP app)
   date > $E/$1.when; print -rl -- $D $B > $E/$1.where
-  ( cd $D && find . -type f -print0 | sort -z | xargs -0 shasum -a 256 ) > $E/$1.files
   ( cd $D && find . -print0 | sort -z | xargs -0 stat -f '%N|%HT|%z|%Fm|%i|%Sp' ) > $E/$1.stat
-  ( cd $B && find . -type f -print0 | sort -z | xargs -0 shasum -a 256 ) > $E/$1.program
+  take $D data; take $B program
+  ( cd $E/copies/data && find . -type f -print0 | sort -z | xargs -0 shasum -a 256 ) > $E/$1.files
+  ( cd $E/copies/program && find . -type f -print0 | sort -z | xargs -0 shasum -a 256 ) > $E/$1.program
+  rm -rf $E/copies
   rm -rf $E/kc; mkdir $E/kc; cp -p $KC/keychain-2-debug.db* $E/kc/
   sqlite3 $E/kc/keychain-2-debug.db "select rowid, agrp, sync, tomb, pdmn, cdat, mdat, hex(svce), hex(acct), hex(labl), hex(sha1), UUID, hex(persistref), hex(data) from genp where agrp in ('384925MZJ6.io.lduarte.VariorumMobile', '384925MZJ6.io.lduarte.Variorum.shared') order by rowid" \
     | while IFS= read -r row; do
