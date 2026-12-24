@@ -229,6 +229,48 @@ Then recommend one, and say what finding would change your mind. **Build neither
 
 Do every headless piece first: the reading, the trace, the suite compiling under `xcodebuild build-for-testing` (no stage needed; build into `App/Variorum/DerivedData/vx1397`, which the orchestrator has already built once on this branch's base — check that no other `xcodebuild` is writing that folder before you start one). **Before any `xcodebuild` at all, run `Tools/stage status`: while it shows a claim by `vx-1397`, the orchestrator is using the built app for its own look — wait and check again every minute, in the foreground.** When your suites compile and everything that does not need a run is written, END YOUR TURN with one line: `READY: <type names>, <minutes>`. The orchestrator gets the GO from the stage holder, claims the stage as `vx-1397`, and resumes you with the claim line. Run only then; quote each run's own result line; say when you are done with the screen so the claim can be released. Do not claim or release the stage yourself.
 
+## Tickets this run has filed (triaged at the closeout)
+
+- VX-1401 (Medium, Improvement, Needs Lillian): another window or the quick note taking the keyboard rebuilds the first window's note (finding F-5). Her scope call.
+- VX-1402 (Medium, Improvement, Backlog): Read, Lenses, Compare and Blocks forget their page when mounted again (finding F-3).
+- VX-1403 (Medium, Bug, Backlog): opening a side panel moves the page being read by about three lines (finding F-4).
+
+## Batch U1a brief — the plumbing: liveness follows the pane's verdict, not mounting (a fresh `opus-implementer`; nothing she can see changes)
+
+**Read first:** the "Required reading" list near the top of this file (all of it, `notes/TEXTKIT2_NOTES.md` in full), then in this file: batch 0's record (part B, the trace; part D section 3, "Shape B in full"; section 6, the pin plan) and "THE ARCHITECT'S RULING on Batch 0's proposal" whole. The ruling's conditions (a) to (g) bind you. The checkpoint rules and the environment traps above bind you.
+
+**The goal.** After this batch the app behaves exactly as it does today. What changes is WHY things happen: every place that registers itself, claims the keyboard or a global slot, or owns a liveness authority does so because its pane's verdict is `.live` — no longer because its view appeared. That is what lets U1b leave a surface mounted while it waits.
+
+**The seam, ruled here so you do not need to come back for it:** `PaneMount.Kind` gains `.waiting` (mounted, not live). Whether a pane that is not the focused one of the key window answers `.waiting` or `.readCheap` is ONE input of the one pure rule, carried on `WorkspaceModel` (a stored flag, false by default in this batch; the name is yours). With it false, mounted and live are the same thing and every existing pin reads unchanged. Your new pins set it true. U1b turns it on for note panes. It is not a DEBUG switch and not a global: it is per workspace, so it is per window.
+
+**The work, in this order:**
+
+1. **FIRST COMMIT — the structural flight's latch is per note** (the ruling's condition b). Today `EditorSurfaceController` and `TakesViewModel` each own one. It joins the per-note object that already exists (`AppSession.autosave(forPost:)`'s registry). Its pin, red on today's code: a structural flight begun from one surface refuses a second on the same note from another surface.
+2. **The verdict is delivered once.** `PaneHost` gets its pane's `PaneMount.Kind` from the shell and hands it to its subtree once (the environment). Nothing below re-derives liveness from focus, key-ness or mounting.
+3. **Every claim follows the verdict.** The sites are batch 0's table in part D section 3 ("Every surface: what it registers, and what waiting means for it") and its paragraph "The keyboard": the one detail registration; the five routed-command handlers; `EditorRouter.active` and `.editing`; the place probe; every arrival that claims the keyboard (the editor's focus, find and write-intent landings, its jump to the note's end, `PaneSurface`'s attach and re-attach); the authority owners, through a held state ON `PaneTextAuthority`; the takes-board attachment and the find key hold; Read's edit attachment and its window-wide page-turn monitor. Each registers on becoming live and lets go on ceasing to be, whether or not it stays mounted. Sweep for sites that table missed (grep the claims, not the views) and list each in your record: FIXED with its pin, or provably not a claim.
+4. **A waiting surface takes no edit** (condition (i) of the P3 reading): its text views are not editable; a drop, Find's replace and a routed act leave its text unchanged; ⌘Z in the active pane never reaches its history.
+5. **Going into waiting lands her pending typing** and turns an open tail into its block, as leaving does today (condition f). No leaving-savepoint is written by it.
+
+**The pins (red-on-old where there is an old; each revert-verified):**
+
+- Every existing pin passes UNEDITED. If one must change, stop and bring it to the architect with the reason before changing it.
+- With the flag true: exactly one detail is registered and it is the focused pane's; the handler count is 1; both follow the focus across five round trips (the assertions of `aSplitWindowMountsExactlyOneDetailAndOneCommandHandler`, which went red on the throwaway build P-1, now green with both panes mounted).
+- With the flag true: a pane's text view and scroll view are the same objects (`===`) before and after five round trips.
+- With the flag true: a waiting pane takes no edit by any road (item 4), and the keyboard is the active pane's after every switch.
+- The latch pin (item 1).
+- Windows as they are: the readings of `SplitFocusMeasurements.theOtherWindowBecomingKey`, asserted, with the flag true and false.
+- `TutorialWalkTests` rides every run (a broken tutorial step is a regression by definition).
+
+**Fences.** No edit to `BlockRangeIndex`, `EditorEditRouting`, crystallization or `EditorDocument`. Nothing under `Sources/VariorumCore/Sync/`, custody or a schema. No change under `App/Variorum/Shared/` without telling the orchestrator first (it adds the phone's suites to the gate). `Features/Library/LibraryCatalogView.swift`, `Features/Editor/BlockDecor.swift`, `Features/Pool/PoolPostsView.swift` and `Features/Library/SidebarView.swift` belong to a neighbouring run tonight: if you must touch one, stop and say so first. No new user-facing words in this batch. P-9 binds: a file that gains a concern here is split by concern.
+
+**Reserved for the architect — return with a proposal before building it:** any existing pin that would have to change; any site whose liveness cannot be expressed by the one verdict; anything that seems to need one of the fenced files.
+
+**Builds, until the orchestrator says the limit is lifted:** one at a time, at background priority with four jobs (`taskpolicy -b xcodebuild … -jobs 4`), into `App/Variorum/DerivedData/vx1397`. Leave `App/Variorum/DerivedData/vx1397-variants/` exactly as it is: its products are waiting for a stage window. Check `Tools/stage status` before any build: while it shows a claim by `vx-1397`, the orchestrator is running tests from those products — wait, checking once a minute.
+
+**The stage.** As in batch 0: do every headless piece first; when the batch compiles and its record is pushed, END YOUR TURN with `READY: <test TYPE names>, <minutes>`. The type list is your new pins' types, plus every suite that exercises a source file you changed (grep the tests for the changed types; not only the suites whose files you edited), plus `TutorialWalkTests`. The orchestrator gets the GO and resumes you with the claim line.
+
+**Your record:** `### Batch U1a` under "Batch records", opened with a LIVE STATUS from your first commit.
+
 ## Sitting records
 
 *(Her rulings land here the turn she gives them, in her words.)*
