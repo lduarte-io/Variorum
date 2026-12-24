@@ -5,7 +5,7 @@
 //  **The sidebar's import lights while a drop there would act, and says what
 //  it did on the one status seam** (VX-1337, VX-1338).
 //
-//  The mechanisms. The column's `onDrop` was handed no `isTargeted`, so it
+//  The mechanisms. Nothing heard whether the column's target held a drag, so it
 //  took a file or words with nothing lit. And its words were the import
 //  model's `lastReport`, drawn by the column's own foot: a property the next
 //  import overwrites and nothing ever clears, on no clock, so "Imported 1
@@ -424,7 +424,7 @@ struct SidebarImportDropTests {
             .appendingPathComponent("Variorum/Features/Library/SidebarView.swift")
         let code = try String(contentsOf: file, encoding: .utf8).components(separatedBy: "\n")
             .filter { !$0.trimmingCharacters(in: .whitespaces).hasPrefix("//") }
-        #expect(code.contains { $0.contains(".onDrop(of: [.fileURL, .plainText]") }, "the column still takes the import")
+        #expect(code.contains { $0.contains(".handleDrop(providers, into: .library)") }, "the column still takes the import")
         let reads = code.filter { $0.contains("importer?.last") }
         #expect(reads.isEmpty, "the import's words are the status seam's to draw: \(reads)")
     }

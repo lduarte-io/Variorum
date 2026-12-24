@@ -254,9 +254,9 @@ struct SidebarView: View {
     @Environment(\.colorScheme) private var scheme
     /// Phase 11b (B2): the drop-in import model, created on first drop.
     @State private var importer: ImportModel?
-    /// The column's own drop target says a drag the import takes is held over
-    /// it: the outline stands exactly then (VX-1337).
-    @State private var importTargeted = false
+    /// A drag that would import something is held over the column's own drop
+    /// target: the outline stands exactly then (VX-1337).
+    @State private var importLit = false
     /// The column's height, as laid out — the fit test's input
     /// (`SidebarLayout`). Zero on the first pass, which never compresses.
     @State private var columnHeight: CGFloat = 0
@@ -497,23 +497,23 @@ struct SidebarView: View {
         }
         // The library import door (Phase 11b, B2): a `.md`/plain-text file, or
         // words from another app, dropped on the column → new post(s). The
-        // column is lit while its own target takes the drag, and only then
-        // (§12's false-offer rule): a row dragged in the app carries its own
-        // declared type, which this target refuses, and a target that stands
-        // over it (an Open row's) is asked before it is. What landed, or why
-        // nothing did, is said once on the status seam — a receipt or a
+        // column is lit while its own target holds a drag that would import,
+        // and only then (`PlainImportDrop`): a row dragged in the app carries
+        // its own declared type, which this target refuses, and a target that
+        // stands over it (an Open row's) is asked before it is. What landed,
+        // or why nothing did, is said once on the status seam — a receipt or a
         // refusal, with the seam's lifetime (VX-1338; P-1361-B2-1,
         // `notes/plans/vx-1361/batch-2-sidebar-drops.md`).
-        .onDrop(of: [.fileURL, .plainText], isTargeted: $importTargeted) { providers in
+        .onDrop(of: PlainImportDrop.types, delegate: PlainImportDrop(lit: $importLit) { providers in
             let model = importer ?? ImportModel(session: session)
             importer = model
             let status = session.status
             return model.handleDrop(providers, into: .library) { outcome in
                 status.say(outcome.words, refusing: outcome.refusing)
             }
-        }
+        })
         .overlay {
-            if importTargeted { importOutline }
+            if importLit { importOutline }
         }
         // VX-425: the note rows' asks, hosted on the column (an alert cannot
         // hang off a menu item) — the ONE rename ask, the ONE delete confirm,

@@ -237,7 +237,7 @@ struct DragPayloadTests {
     }
 
     private static let takers: [Taker] = [
-        Taker(file: "SidebarView.swift", takes: "of: [.fileURL, .plainText]", count: 1,
+        Taker(file: "SidebarView.swift", takes: "of: PlainImportDrop.types", count: 1,
               why: "a foreign-text door: words or a file from another app become a note"),
         Taker(file: "BlocksAreaView.swift", takes: "of: [.fileURL, .plainText]", count: 2,
               why: "a foreign-text door: words or a file from another app become snippets"),
