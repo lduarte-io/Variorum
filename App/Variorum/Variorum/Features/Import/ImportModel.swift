@@ -108,7 +108,7 @@ final class ImportModel {
                                     count += 1
                                 } catch {
                                     skips.append(
-                                        "\(file.name) (\(Self.describeImportError(error)))")
+                                        "\(file.name) (\(PlainImportCopy.skipped(by: error)))")
                                 }
                             }
                         }
@@ -117,7 +117,7 @@ final class ImportModel {
                 imported = outcome.imported
                 skipped.append(contentsOf: outcome.skipped)
             } catch {
-                lastError = String(describing: error)
+                lastError = OpsRefusalCopy.macPlainWords(for: error)
             }
         }
         report(imported: imported, skipped: skipped, into: destination)
@@ -192,7 +192,7 @@ final class ImportModel {
                 said = await importText(text, into: destination)
             }
             saying?(said ?? Outcome(
-                words: Self.describeImportError(OperationError.emptyImport), refusing: true))
+                words: PlainImportCopy.nothingToImport, refusing: true))
         }
         return true
     }
@@ -282,22 +282,8 @@ final class ImportModel {
             lastError = nil
             return true
         } catch {
-            lastError = Self.describeImportError(error)
+            lastError = PlainImportCopy.refusal(for: error)
             return false
-        }
-    }
-
-    /// Speaking refusal copy (round 2 — fire-and-speak wants words, not
-    /// enum cases): the two refusals a drop can actually hit get prose;
-    /// anything else falls back to the raw description (diagnosable).
-    nonisolated private static func describeImportError(_ error: any Error) -> String {
-        switch error {
-        case OperationError.emptyImport:
-            return "nothing to import"
-        case OperationError.lockedPost:
-            return "the destination is sealed — unseal it first"
-        default:
-            return String(describing: error)
         }
     }
 
@@ -317,6 +303,39 @@ final class ImportModel {
         lastReport = parts.isEmpty ? nil : parts.joined(separator: " ")
         // J29: nothing arrived, so nothing landed — whatever the skips say.
         lastReportIsRefusal = imported == 0
+    }
+}
+
+/// **Why a drop did not land, in words** — the drop's own refusals first, then
+/// the Mac's words for any other failure (`OpsRefusalCopy.macPlainWords`), never
+/// the error's own text. The one thing a drop names that can go while it is in
+/// the air is a snippets group, so a missing container is called a group.
+nonisolated enum PlainImportCopy {
+    static let nothingToImport = "nothing to import"
+    static let sealed = "the destination is sealed — unseal it first"
+
+    /// Dropped words that did not land: the whole line.
+    static func refusal(for error: Error) -> String {
+        switch error {
+        case OperationError.emptyImport: nothingToImport
+        case OperationError.lockedPost: sealed
+        case OperationError.containerNotFound:
+            "That group isn't there any more \u{2014} nothing changed."
+        default: OpsRefusalCopy.macPlainWords(for: error)
+        }
+    }
+
+    /// One file's reason, inside "Skipped: a.md (…)." — a sentence of the
+    /// table's gives up its full stop there.
+    static func skipped(by error: Error) -> String {
+        switch error {
+        case OperationError.emptyImport: return nothingToImport
+        case OperationError.lockedPost: return sealed
+        case OperationError.containerNotFound: return "its group isn't there any more"
+        default:
+            let words = OpsRefusalCopy.macPlainWords(for: error, plain: "couldn't be imported")
+            return words.hasSuffix(".") ? String(words.dropLast()) : words
+        }
     }
 }
 
