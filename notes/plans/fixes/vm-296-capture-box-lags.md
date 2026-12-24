@@ -362,6 +362,11 @@ or Unit M gives one; written onto VM-77, which stays open.
   to `main`. Before the merge request the tip is compiled once in Release for the phone only (the simulator SDK,
   unsigned, nothing booted) and the result line quoted. Never a Release build of the Mac app. Main moved to
   `6955d643c` (the 1.7 notes, no compiled code): merged in before the merge request.
+- **The stage holder's terms at the takeover** (2026-12-24): no build of any kind while the phone turns are timed,
+  from 07:45 until it writes "builds free"; otherwise at most three builds on the machine at once, counted first.
+  The Release compile of the phone app that part three ran stands with the stage holder after the fact (it was
+  started without asking) and counts for the merge only while no phone or shared code changes after it. **Any
+  further Release compile is asked of the stage holder first.**
 - **The sitting with her phone** is asked for once, by the phone editor's study (the session P-phone), with the
   requests pooled. This run's request is §5's Unit M, sent through the wave coordinator.
 - **A product read** of this run's choices by a fresh reader comes before it is called complete.
@@ -710,6 +715,32 @@ this run's.
 
 **Report back with:** the release (the stage's line), each run's own result line, the four checks, the readings as
 recorded, and what you could not settle.
+
+**The architect's rulings on the runner's asks (2026-12-24, before the turn).** The runner read in and asked
+fourteen things; each is answered here and binds the turn.
+1. `claim-end.txt` is written by the orchestrator when it takes the claim; nothing boots before it exists.
+2. Step 2 starts only with seven minutes or more left. With less: shut down, release, and say so.
+3. A step 2 that executes 0 tests: say so in the note file at once and wait up to two minutes for
+   `claim-end.txt` to move (the orchestrator asks the stage holder for the time a fresh boot needs). If it has
+   not moved to give thirteen minutes or more, shut down and release; the turn is then asked for again.
+4. A RED tap suite or a RED Open suite: write its own result line in the note file and go on to the next step if
+   the time allows. Its printed lines up to the failure still stand.
+5. The load: the orchestrator writes a go only on the stage holder's answer with a load below ten. The runner
+   writes the load down before and after each timed step and starts on the go alone.
+6. A suite that hangs after its verdict: when "Executed 1 test" is in the log and no `result.txt` follows within
+   two minutes, send TERM to your own `hosted-run` and nothing else.
+7. The recorder: wait at most fifteen seconds for it to stop, then shut the device down.
+8. The library's note count is taken from the record (seven, by the first turn's `placed` lines) and is said as
+   taken from the record, not counted.
+9. The first turn's box taps were made on a library with no notes and this turn's on one with seven. Say so
+   beside any line that sets the two turns' box times side by side. The box against the control inside this turn
+   is on one library and one boot, which is the comparison that counts.
+10. The brief's shell-call plan wins over §10.2's one-command form: the wait for the go and the suite are apart.
+11. Only `turn2-*.done` files are polled; the first turn's `.done` files are left where they are.
+12. The runner releases the claim, the device shut down first.
+13. `FROM` in step 7 is set by hand from the stretch list.
+14. The orchestrator holds no uncommitted edit in this file from the claim until the runner has committed "The
+    second readings".
 
 ### 10.5 The architect's rulings on Unit S's forks (2026-12-24)
 
