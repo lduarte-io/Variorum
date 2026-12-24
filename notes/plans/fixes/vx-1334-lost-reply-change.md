@@ -239,3 +239,28 @@ SyncSpec §3 (the new local-only table), §4 (the check values written before th
 **If a pin you expect red is green,** do not bend the test until it fails: record the script, the values and your trace of why, and report it. That is information about the mechanism.
 
 **The record:** LIVE STATUS first; for each pin its script in one line, what the tree shows and how it is held; deliverable 1's findings about the wire; the CONFIRM pin's verdict; the two result lines; anything found outside. Your final message is a short summary pointing at the record. **The environment traps: this file's section 6, binding verbatim.**
+
+#### BATCH 0 RECORD
+
+**NOT DONE / OUTSTANDING: the whole batch (this record has just opened; no code yet).**
+
+##### LIVE STATUS
+
+| # | Piece | Status |
+|---|---|---|
+| R | Required reading | IN PROGRESS |
+| 1 | The wire-shaped road (what the real transport and the pull stage do to a row, read and recorded; the wrapper; its own small test) | NOT STARTED |
+| 2a | A note synced long ago, two retitles, the download road | NOT STARTED |
+| 2b | The same, the upload road | NOT STARTED |
+| 2c | Typing, then a retitle; both roads | NOT STARTED |
+| 2d | Text; both roads | NOT STARTED |
+| 2e | One whole production round; a metadata case and the text case | NOT STARTED |
+| 2f | Two replies lost in a row, a change after each | NOT STARTED |
+| 2g | An upload that dies mid-chunk | NOT STARTED |
+| 2h | A lock after a lost upload | NOT STARTED |
+| 3 | CONFIRM: a delete whose reply was lost, then a put-back | NOT STARTED |
+| 4i | Two devices, one row (must not move) | NOT STARTED |
+| 4j | The reload (must not move) | NOT STARTED |
+| 4k | The server emptied and re-filled (must not move) | NOT STARTED |
+| 4l | The pointer to the existing pin | NOT STARTED |
+| 5 | The runs: the file alone; the whole core package | NOT STARTED |
