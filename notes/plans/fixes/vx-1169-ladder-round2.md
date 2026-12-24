@@ -135,7 +135,35 @@ No commit carries a trailer, and the worktree is clean.
 
 ### Shown able to fail
 
-**A REVERT IS IN FLIGHT when this line stands alone:** `notesNamingTheirTag` answers nothing, so no tag is ever named; restored with `git restore`.
+One behavioural revert on the committed tree `9a274f48e`, restored with `git restore`, the tree clean after. No revert is in flight.
+
+- **No tag is ever named** (`notesNamingTheirTag` answers nothing): `Test run with 18 tests in 1 suite failed after 20.253 seconds with 7 issues.` Five are the halves that keep the name, each road alone in its own expectation: the note wears it; only a block of it does; only the rule names it; the rule names the survivor of a fold; the rule still names it once deleted. The other two are the suite's standing pins on a tagged row. The other direction, always naming it, is the old tree: the red run above.
+
+### The last run
+
+On the committed code, `swift test --filter 'MCPListArrivalsServerTests|MCPNarrowAndRevokeServerTests|MCPTwoStoreCatalogServerTests'`: `Test run with 22 tests in 3 suites passed after 152.894 seconds.` No test skipped. It ended at 07:08:28 MST. Every run was at background priority with four jobs, so its verdict counts and its seconds do not.
+
+**FINAL CODE COMMIT: `e28d93fcc`** (finding 1). Only this file changed after it.
+
+### What was built, and what is said about it
+
+- **The rule** is `MCPArrivals.notesNamingTheirTag`, asked once a page. The note's half is `Queries.tagsWorn(_:byNotes:)`; the rule's half is `RuleGrammar.tagIDs(of:)` over the asked book's stored rule; both sides are compared through `Queries.resolveTags`. No core file changed. It costs the page's tagged rows, with the tags their notes wear and the blocks they place, and the rule's tag ids.
+- **A tag the stored rule only covers is not named by it.** A rule naming `walk` rings a note tagged `walk/alps`; once that tag leaves the note, the rule names `walk` and not it, so the row says the kind alone. That is the ruling's letter ("names that tag by id").
+- **The narrow-and-revoke suite gains no arm.** None of its ways out of reach changes this answer: what the note wears and what the asked book's rule names are both in reach whenever the row is listed at all, and the row goes whole when the note or the book does. The property belongs to the two-store walk, whose arm was red on the old tree.
+- **`whySaysTheStoredCause`** rang a tagged cause on a note that did not wear the tag, at a book with no rule. The note wears it now, so the row keeps its name by a road.
+
+### Findings of this session
+
+- **F-L2-1 (two further roads the ruling does not name; nothing built).** A client can also read a tag's name from the asked book's `outflow` on `list_books`, or because another note in its reach wears it. A row whose tag is in reach by one of those alone says the kind alone. It leaves a fact out and lets nothing through; A-1169-13 names two roads and those two are built.
+
+### PROVISIONAL wording (her wording pass)
+
+- **P-1169-L2-1**, the description's clause on `tag`: "the tag's path, given while the note still wears the tag or the book's rule names it; with tag_deleted: true, the path it had before the author deleted it".
+- **P-1169-L2-2**, the residual ledger's new sentences: line 7's qualification on dates, entry 7's on a hidden book's moment, and the line under the public paragraph, which is itself untouched.
+
+### Mac suites, and what is NOT done
+
+No Mac suite is newly owed; the description changed again, so ledger 29's bundle is to be built at `e28d93fcc`'s code or later. No whole run of the MCP module (ledger 30), no Mac build or suite, no read on the Debug door.
 
 ## The orchestrator's line-by-line check of this round's fixes
 
