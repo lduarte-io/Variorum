@@ -259,6 +259,18 @@ One fresh `opus-implementer` per batch; each batch is one unit, none phase-sized
 - **The Mac suites owed** (`TutorialMCPChapterTests`, `DataSafetySearchIndexTests`, `DeadVocabularyTests`, `NoteTrayTests`, `CommentPanelDoorsTests`) ride batch 2's window, which builds the app anyway.
 - **O-1's pins for this batch's answers** (§13) go to batch 2's session, which writes the narrow-and-revoke suite once for every new answer of the run.
 
+### Batch 2, session 2a — list_arrivals and the narrow-and-revoke suite
+
+**LIVE STATUS** (a line is flipped in the commit that lands its piece; a claim not yet verified says PENDING)
+
+| # | Piece | Contract | Status |
+|---|---|---|---|
+| B2a-1 | `list_arrivals`: the catalog entry, the read, its wire suite written first | A-1169-5 | NOT STARTED |
+| B2a-2 | Its Activity words in both tenses (`MCPPaneCopy`), its rows on `list_my_activity`, its two-store arms | A-1169-5, G-2, G-7 | NOT STARTED |
+| B2a-3 | The narrow-and-revoke suite: batch 1's four answers and `list_arrivals`, three ways out of reach | §13 O-1, headless | NOT STARTED |
+| B2a-4 | The MCP module and the touched core suites, headless; the app target compiled | — | PENDING |
+| B2a-5 | The comment pass; this record brought current; the Mac suites owed, by type name | — | PENDING |
+
 ## 11. Waiting on her (asked in the L-mcp tab, 2026-12-23, late evening MST)
 
 1. **VX-146's write half.** Her Nov 24 ruling widened VX-146 to URL references written on the wire (attach at write new; remove and reorder at edit; a file reference stays hers). This umbrella is the reads. Build the write half here as a fourth batch, or seat it as its own ticket for a later run? Until answered: the read is built, VX-146 stays open.
