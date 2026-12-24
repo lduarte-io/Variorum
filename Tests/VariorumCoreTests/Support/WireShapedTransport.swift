@@ -8,10 +8,10 @@ import Foundation
 /// does.
 ///
 /// What it changes is a number's shape, never its value: `SyncValue` decodes
-/// a whole number as `.integer`, so a whole-valued REAL column (the note's
-/// `churn_accumulator`, the canvas's `x` and `y`) leaves the device as
-/// `.real(5)` and comes back as `.integer(5)`. A rule that compares a row the
-/// server hands back with a row this device holds meets the two spellings.
+/// a whole number as `.integer`, so a whole-valued REAL column (such as the
+/// note's `churn_accumulator`) leaves the device as `.real(5)` and comes back
+/// as `.integer(5)`. A rule that compares a row the server hands back with a
+/// row this device holds meets the two spellings.
 ///
 /// `FakeSyncServer` stores every row through the same value coding, so its
 /// own answers already carry the wire's numbers; this wrapper makes a pin's

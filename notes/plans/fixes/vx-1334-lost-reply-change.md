@@ -242,7 +242,7 @@ SyncSpec §3 (the new local-only table), §4 (the check values written before th
 
 #### BATCH 0 RECORD
 
-**NOT DONE / OUTSTANDING: deliverables 3, 4 and 5.**
+**NOT DONE / OUTSTANDING: deliverables 4 and 5.**
 
 ##### LIVE STATUS
 
@@ -258,7 +258,7 @@ SyncSpec §3 (the new local-only table), §4 (the check values written before th
 | 2f | Two replies lost in a row, a change after each | DONE (the red-pins commit): RED, held — `changesMadeAfterTwoLostRepliesInARowSurviveTheNextRound` |
 | 2g | An upload that dies mid-chunk | DONE (the red-pins commit): RED, held — `afterAHalfLandedUploadTheLandedRowKeepsHerChangeAndTheOtherUploadsAgain` |
 | 2h | A lock after a lost upload | DONE (the red-pins commit): RED, held — `aLockPutOnATakeWhoseUploadReplyWasLostSurvivesTheNextSync`, both halves |
-| 3 | CONFIRM: a delete whose reply was lost, then a put-back | NOT STARTED |
+| 3 | CONFIRM: a delete whose reply was lost, then a put-back | DONE (the confirm-pin commit): RED, confirmed and held — `aNotePutBackAfterADeleteWhoseReplyWasLostStaysPutBack`, all four roads |
 | 4i | Two devices, one row (must not move) | NOT STARTED |
 | 4j | The reload (must not move) | NOT STARTED |
 | 4k | The server emptied and re-filled (must not move) | NOT STARTED |

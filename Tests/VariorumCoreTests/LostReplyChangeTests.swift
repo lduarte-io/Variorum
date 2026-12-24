@@ -280,6 +280,49 @@ struct LostReplyChangeTests {
             #expect(try world.value("title", of: stranded, on: client) == .text("two, first"), "\(client.name)")
         }
     }
+
+    // MARK: - A delete whose reply was lost, then a put-back
+
+    /// She deletes a note, that upload lands and its reply is lost, and she
+    /// puts the note back before the next sync. The note, its block, its take
+    /// and its placement each went up dead and come back to a device where
+    /// they live again: the server's delete wins each row, and the note is
+    /// back in the Trash on both devices.
+    @Test(arguments: NextSync.allCases)
+    func aNotePutBackAfterADeleteWhoseReplyWasLostStaysPutBack(next: NextSync) async throws {
+        let world = try LostReplyWorld(next)
+        let (note, family) = try world.b.with { ops, _ in
+            let post = try ops.createPost(title: "kept", profile: .generic)
+            let minted = try ops.newBlock(in: post.id, text: "Its words.", at: .end)
+            let note = RowRef.note(post.id)
+            return (note, [
+                note, RowRef(table: "block", id: minted.block.id), RowRef.take(minted.variant.id),
+                RowRef(table: "container_block", id: minted.placement.id),
+            ])
+        }
+        try await world.settle()
+        try world.b.with { ops, _ in try ops.deleteContainer(note.id) }
+        try await world.upload(landing: family)
+        for row in family {
+            #expect(await world.server.currentRow(table: row.table, rowID: row.id)?.isTombstoned == true,
+                    "\(row.table): it went up dead")
+        }
+        try world.b.with { ops, _ in try ops.restoreContainer(note.id) }
+        for row in family {
+            #expect(try world.value("deleted_at", of: row, on: world.b) == .null, "\(row.table): put back")
+        }
+
+        try await world.sync(next, meeting: note)
+        for row in family {
+            held(try world.value("deleted_at", of: row, on: world.b), is: .null, "\(row.table) after B's next sync")
+        }
+        try await world.settle()
+        for client in world.both {
+            for row in family {
+                held(try world.value("deleted_at", of: row, on: client), is: .null, "\(client.name): \(row.table)")
+            }
+        }
+    }
 }
 
 // MARK: - The world the pins above play in
