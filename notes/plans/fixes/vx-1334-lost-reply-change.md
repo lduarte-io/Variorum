@@ -509,7 +509,7 @@ The record is accepted. Checked, not trusted: the eight commits `aee855c32`…`e
 
 **BATCH 1 IS OPEN (2026-12-24).** Not done yet: everything marked NOT STARTED or PENDING below. A fresh session finishes the batch from this record and the brief above alone. No revert is in flight.
 
-**Builds were paused from about 04:20 to 05:05, at the orchestrator's word, for another effort's timed tests; the batch resumed at 05:05 in the same session.** The build of pieces 4 to 8 was stopped partway: a pause, not a failure. `swift build --product VariorumCoreTests` builds the core tests without the MCP tests.
+**From 06:02 a run starts only while under three builds run on the machine, and nothing of this batch runs from 07:35 until the orchestrator says builds are free (both the stage holder's rules).** Builds were paused from about 04:20 to 05:05, at the orchestrator's word, for another effort's timed tests; the batch resumed at 05:05 in the same session. The build of pieces 4 to 8 was stopped partway: a pause, not a failure. `swift build --product VariorumCoreTests` builds the core tests without the MCP tests.
 
 ##### LIVE STATUS
 
@@ -547,10 +547,11 @@ The record is accepted. Checked, not trusted: the eight commits `aee855c32`…`e
 - **The harness (D-6).** `SyncClient`'s `pull`, `push` and `pullToHead` check the invariant after every call, thrown or not, and record an issue naming the rows.
 - **The echo check (D-10).** `Sync/EchoCheck.swift` (`EchoCheckHook`, `checkEchoes`), nil by default; wired on every `SyncClient`, where a difference is an issue naming the table and the columns; wired in `SyncSession.configure` under `#if DEBUG`, one `notice` line per download saved: `N echoes compared, M differed`, and for a difference the table and the column names (subsystem `io.lduarte.Variorum`, category `sync`).
 
-##### Two things traced while building (read in the code; each PENDING its run)
+##### Two things traced while building (read in the code first, then run)
 
 **P-1334-B1-1 — "the local row is live" in condition 4, when the fold has just retired it provisionally.** Condition 4 reads the local row as it stands when its own delete arrives. One road makes that row dead a moment earlier, inside the same download. Script: B makes the tag `ideas` and uploads it; A, which never saw it, makes its own `ideas` and uploads; B deletes its tag, the reply is lost, and she undoes the delete. B's download brings A's tag first and B's own delete after it. The fold sees in the batch that B's tag is dead (`arrivingDeadTagVersions`) and retires it provisionally into A's (B1). B's own delete then meets a row that is already dead, so condition 4 read literally does not hold it back, case 1 fires, and the PROVISIONAL retirement is kept and uploaded, pointer and all. Today the delete's own row overwrites it. `merge` has a standing reading for exactly this ("a rival B1 retired provisionally in this transaction counts as the live row it was", its `localIsLive`).
-- To build (SUSTAINED by the architect, below): condition 4 uses that same reading, still inside its one function. Pin: `herOwnDeleteOverwritesTheProvisionalRetirementOfAPutBackTag`. The tree holds the LITERAL condition until the pin has been seen red on it.
+- Built (SUSTAINED by the architect, below): condition 4 uses that same reading, still inside its one function (`isOwnDeleteMeetingAPutBack`). Pin: `herOwnDeleteOverwritesTheProvisionalRetirementOfAPutBackTag`.
+- Seen red on the literal condition first (05:48, `d1d517473`'s sources): "Test run with 49 tests in 7 suites failed after 20.466 seconds with 56 issues (including 50 known issues)" — six issues, all this pin's: B kept its row over its own delete, and on BOTH devices the tag ended with a fold pointer and not on the delete's stamp. Every other new and flipped pin was green in that run. Its green run on the changed reading: PENDING (built 06:07; the machine's build slots are full).
 - The alternatives: (a) the literal reading, whose outcome is that B's tag ends retired into A's instead of deleted (nothing is lost, rules naming it read A's tag, but a state B1 calls provisional is pushed); (b) D-5 in its narrowed form, which comes back with P-1334-1 if she rules that the put-back stands.
 - A corner this does not cover, recorded and not built for: a stall between A's tag and B's delete puts the two in different downloads, and the second one no longer knows the retirement was provisional. The outcome is (a)'s.
 

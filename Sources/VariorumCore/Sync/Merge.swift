@@ -41,7 +41,7 @@ extension SyncEngine {
         _ db: Database, local: SyncRow, server: SyncRow, serverSeq: Int64,
         touched: inout TouchedRows, deferringWhen mustDefer: () throws -> Bool = { false }
     ) throws -> ServerRowOutcome {
-        if try isOwnUploadWithAChangeToKeep(db, local: local, server: server) {
+        if try isOwnUploadWithAChangeToKeep(db, local: local, server: server, touched: touched) {
             try setLocalSyncVersion(db, table: local.table, rowID: local.rowID, to: server.syncVersion)
             try recordSeq(db, table: local.table, rowID: local.rowID, seq: serverSeq)
             try SentRows.clear(db, table: local.table, rowID: local.rowID)
@@ -67,10 +67,11 @@ extension SyncEngine {
     ///   that (`settleClassColour`).
     /// - **Not her own delete meeting a put-back** (`isOwnDeleteMeetingAPutBack`).
     private func isOwnUploadWithAChangeToKeep(
-        _ db: Database, local: SyncRow, server: SyncRow
+        _ db: Database, local: SyncRow, server: SyncRow, touched: TouchedRows
     ) throws -> Bool {
         guard server.syncVersion == local.syncVersion + 1 else { return false }
-        guard !Self.isOwnDeleteMeetingAPutBack(local: local, server: server) else { return false }
+        guard !Self.isOwnDeleteMeetingAPutBack(local: local, server: server, touched: touched)
+        else { return false }
         let returned = server.contentDigest
         guard try SentRows.holds(db, table: server.table, rowID: server.rowID, digest: returned)
         else { return false }
@@ -83,8 +84,15 @@ extension SyncEngine {
     /// Put back returns all of it. Another device may already have honoured
     /// the delete, and what its cascade took does not come back with the
     /// parent alone; a rule about one row cannot answer for the family.
-    private static func isOwnDeleteMeetingAPutBack(local: SyncRow, server: SyncRow) -> Bool {
-        server.isTombstoned && !local.isTombstoned
+    ///
+    /// "Put back" is read as `merge` reads live: a tag the fold retired
+    /// PROVISIONALLY in this transaction (B1) counts as the live row it was,
+    /// so this delete still lands over that state and no provisional pointer
+    /// is ever uploaded.
+    private static func isOwnDeleteMeetingAPutBack(
+        local: SyncRow, server: SyncRow, touched: TouchedRows
+    ) -> Bool {
+        server.isTombstoned && (!local.isTombstoned || touched.provisionalTagIDs.contains(local.rowID))
     }
 
     /// Merges the authoritative server row into the dirty local row.
