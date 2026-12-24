@@ -461,7 +461,7 @@ Every statement below was read from the code at this branch's tip, unless it say
 
 **LIVE STATUS** (opened 2026-12-24 16:00)
 
-- P1 to P12: see the list at the end of this subsection for what is written so far.
+- P1 to P12 and the decisions list: WRITTEN, 2026-12-24 16:03. Read from the code; nothing built or run.
 - Nothing of unit B is built. Next: the architect's rulings on the decisions list (B-1 to B-8, at the end), then session B1 (P11).
 
 **Words used here.** *Visit*: one note, from opening to leaving (a reopening is a second visit of the same note). *Change*: one editing pass of the text storage that altered characters. Section 6 says "pass" for both; see P12.
@@ -561,7 +561,7 @@ The lengths are constants in one place. Four seconds is chosen so that a tap one
 
 **The event (1h and 1f's C).** Her selection still for 1.3 seconds across a block boundary, seen in `textViewDidChangeSelection`; in the held pass the hold is asked for at 1.0 second. The at-rest pass keeps the same 1.3 seconds with nothing in between.
 
-**The change on screen.** The mark (`Measuring/MeasuringMark.swift`) gets a second plate, built when the window is built and hidden, with the word **"Now"** in the accent's ink; the cue shows it and hides the first by two `isHidden` writes, on the main thread's NEXT turn. So the hook itself only schedules, the editor's own work of that moment runs first in the same turn, and no SwiftUI pass or layout happens at the moment being timed. The window is the mark's own: it can never be key and is hit by nothing, so the keyboard, the selection and the page are not touched. The plate goes back at the next question, at Takes, or when the note is left. The recorder stamps the event and the frame that carried it.
+**The change on screen.** The mark (`Measuring/MeasuringMark.swift`) gets a second plate, built when the window is built and hidden, with the word **"Now"** on the accent instead of the ink; the cue shows it and hides the first by two `isHidden` writes, on the main thread's NEXT turn. So the hook itself only schedules, the editor's own work of that moment runs first in the same turn, and no SwiftUI pass or layout happens at the moment being timed. The window is the mark's own: it can never be key and is hit by nothing, so the keyboard, the selection and the page are not touched. The plate goes back at the next question, at Takes, or when the note is left. The recorder stamps the event and the frame that carried it.
 
 **The same in both kinds of pass.** The line that shows it does not know whether a hold stands, and nothing it reads differs between them.
 
@@ -579,7 +579,7 @@ The lengths are constants in one place. Four seconds is chosen so that a tap one
 
 **The long note without freezing the app.** Its words come from `MobilePerfFixtureSeeder.megaProse(targetWords: 100_000)`, a pure function that gives the same text every time, called off the main thread; C's three short paragraphs are put in at paragraph 60. It is stored by `importBlocks`, 50 paragraphs to a turn, one transaction each, about 28 turns, with a pause between turns so that nothing else waits long for the runner. The screen says how far it has come. It is made last.
 
-**The furniture comes first.** One correction to T5's trap, from the code: the starter Journal and the sample book are not set off by any write. Five creation doors announce the first write (`noteFirstWrite` in the capture box, a new book, a snippet, and twice in Today); typing in an existing note does not, and neither would a seed that writes through the runner. So nothing would run by itself in the sitting, but one stray tap on New Note would start thirteen or more imports under a timed row. The seed therefore spends it on purpose: Start calls the furniture's own `run()`, which does the work once, joins it if it is already going, and returns when it is done. That needs one line in `VariorumMobileApp.swift`, after `furniture.prime()` has returned (before it, the occasion would be spent on an unread fact and would seed nothing): it hands the session and the furniture to the measuring code. The record then says when it began, when it finished and what it did. The book is made after it, because the starter Journal declines to be made in a library that already has a book.
+**The furniture comes first.** One correction to T5's trap, from the code: the starter Journal and the sample book are not set off by any write. Five creation doors announce the first write (`noteFirstWrite` in the capture box, a new book, a snippet, and twice in Today); typing in an existing note does not, and neither would a seed that writes through the runner. So nothing would run by itself in the sitting, but one stray tap on New Note would start the sample book's imports, one runner turn for each part, under a timed row. The seed therefore spends it on purpose: Start calls the furniture's own `run()`, which does the work once, joins it if it is already going, and returns when it is done. That needs one line in `VariorumMobileApp.swift`, after `furniture.prime()` has returned (before it, the occasion would be spent on an unread fact and would seed nothing): it hands the session and the furniture to the measuring code. The record then says when it began, when it finished and what it did. The book is made after it, because the starter Journal declines to be made in a library that already has a book.
 
 **Reset,** one tap: `deleteReadingWithNotes(_:)` takes the book and its notes to the Trash in one act; the table is emptied; the record file is renamed with a number and kept, not deleted, so that a wrong tap after the sitting cannot lose it. A new Start then makes new notes.
 
@@ -612,13 +612,13 @@ RECORD format 1 · instrument 1 · build 1.7 (1) Debug · 4C1D22A0 · iPhone18,1
 == visit 14 · row 1c, copy 3 of 5 · marker ochre · armed: probe 3 · opened 14:31:07.220 ==
       0.0 open       first time · blocks a91f04 c30b7e 77d2aa · tail none · slots 3 · keyboard down
          page        "Alpha first paragraph\n- Bravo second item\nCharlie last paragraph ochre grove"
-   2140.3 selection  (74,0)
-   3011.8 asked 1    (74,0) "\n" by the keyboard · marked none · yes
-   3012.6 change 1   1 part: (74,0) "" -> "\n" · first (74,1) +1 · final (74,1) +1 · routed: opens the tail · page matches · own cost 0.09
-   3013.4 selection  (75,0)
+   2140.3 selection  (76,0)
+   3011.8 asked 1    (76,0) "\n" by the keyboard · marked none · yes
+   3012.6 change 1   1 part: (76,0) "" -> "\n" · first (76,1) +1 · final (76,1) +1 · routed: opens the tail · page matches · own cost 0.09
+   3013.4 selection  (77,0)
    3021.0 frame      after change 1
-   3390.2 asked 2    (75,0) "D" by the keyboard · marked none · yes
-   3390.9 change 2   1 part: (75,0) "" -> "D" · first (75,1) +1 · final (75,1) +1 · routed: tail · page matches · audit 0.04 · own cost 0.10
+   3390.2 asked 2    (77,0) "D" by the keyboard · marked none · yes
+   3390.9 change 2   1 part: (77,0) "" -> "D" · first (77,1) +1 · final (77,1) +1 · routed: tail · page matches · audit 0.04 · own cost 0.10
    ...
    5312.7 hold       asked (1.5 s after the last key)
    5313.5 hold       entered
@@ -626,7 +626,7 @@ RECORD format 1 · instrument 1 · build 1.7 (1) Debug · 4C1D22A0 · iPhone18,1
    5813.4 writer 9   asked · making a block
    5813.9 writer 9   runner entered
    5829.0 cue        shown
-   6702.5 takes      asked at 78 · no block there · says "Tap into a block first — takes live on blocks."
+   6702.5 takes      asked at 80 · no block there · says "Tap into a block first — takes live on blocks."
    9313.8 hold       letting go · committed 9314.1
    9314.6 writer 9   entered
    9318.2 writer 9   committed · 21 statements
@@ -634,8 +634,8 @@ RECORD format 1 · instrument 1 · build 1.7 (1) Debug · 4C1D22A0 · iPhone18,1
    9321.3 made       e4470b · in the index: a91f04 c30b7e 77d2aa e4470b · slots 3
    9334.0 drawn      nothing to change · slots a91f04 c30b7e 77d2aa e4470b
    9334.2 behind the hold: yes
-   9402.0 leaving    · page as left, 4 blocks
-   9440.7 rows       a91f04 "Alpha first paragraph" | c30b7e "- Bravo second item" | 77d2aa "Charlie last paragraph ochre grove" | e4470b "Dog"
+  11402.0 leaving    page as left, 4 blocks
+  11440.7 rows       a91f04 "Alpha first paragraph" | c30b7e "- Bravo second item" | 77d2aa "Charlie last paragraph ochre grove" | e4470b "Dog"
 == end of visit 14 · 4 changes, 0 crossed a block without asking (0 like hers, 0 not, 0 cannot tell) · missed 0 of 4 · storage still ours 4 of 4 ==
 ```
 
@@ -652,6 +652,65 @@ RECORD format 1 · instrument 1 · build 1.7 (1) Debug · 4C1D22A0 · iPhone18,1
 Not Debug-only, though they look like it: the fallback check after every change, the edit trace's one read, the timing layer's marks. They run in the released app too.
 
 **How it is measured and said.** Two clock reads around the audit's one call in `storageDidEdit`, written on the change's own line ("audit 0.04"). The same line carries the whole change's time on the main thread (from the question to the end of `storageDidEdit`) and the recorder's own time. Each visit's summary gives the median and the largest of the three. So a reading of the long note can be given with the audit taken away and named as such, and with "unoptimised code" said beside it, never subtracted.
+
+#### P10 — hosted tests that could go red here
+
+The phone's source scans walk `VariorumMobile/` and leave out only `Spike/` and one named file, so every new file in `Measuring/` is scanned. None needs weakening; the measuring code is written to pass them. No scan reads comments for style.
+
+| Suite and test | What would trip it | How it stays green |
+|---|---|---|
+| `MobileLookSourceTests.noPhoneViewPaintsALiteralColour` | A colour by name or number | The screen, the cue and probe 1's button read tokens only |
+| `MobilePhoneTypeSourceTests` (three tests) | A size under 13, a caption style, a type slot of the Mac's | Roles of the phone's type layer only |
+| `MobilePhoneControlsSourceTests.noPrivateButtonFieldHeaderOrWordRowBuildIsBack` | An own "Done", an own button shape | `PhoneSheetHeader`, `PhoneMenuRow`, `PhoneCalmButtonStyle` |
+| `MobileBookFixesTests.noPhoneStringLiteralSaysSmart` | The header naming the "smart" typing traits as a word of their own | Trait names written as one word, or "curly quotes" |
+| `MobileNoRedirectSweepTests.nothingUserFacingNamesTheMac` | "Mac" in any text of ours | Not said |
+| `MobileNoRawErrorPinTests`, `MobileErrorLogPrivacyPinTests` | `String(describing:)`, `.localizedDescription`, an error put into a string | The record writes its own names for outcomes, by switch, and the shared refusal sentence for an error |
+| `MobileFaintOnDoorsSourceTests`, `MobileFaintCarriesNoWordsSourceTests` | A faint ink on words | The muted ink |
+| `MobileMembershipTests` (the `header` date scan) | Reading the model's unobserved `header` for a date | Not read |
+| `MobileSettingsListTests` | A row that breaks the list at the largest text size | One ordinary row in the group |
+| `MobileEditTraceTests`, `MobileUnarmedEditRoutingTests`, `MobilePerfWalkTests.theEditTraceIsInert…` | A change to the edit trace, or cost on the keystroke road | The trace is not edited; in a test host no recorder exists, so each hook is one read of a nil |
+| `MobileFirstWriteFurnitureTests`, `MobileNoteOpenOnceTests`, `MobileLeavingSavesOnceTests`, `MobileSavepointOnLeavingTests` | An extra read or save per opening or leaving | The recorder's own reads happen only while it records |
+| The editor suites that bind `EditorAssertionSeam.handler` or rely on its default | B-2, if the default stopped nowhere | The changed default applies only when the process is the app (`AppBootstrap.Launch.thisProcess`); in a test host a broken identity still stops the run |
+
+*The Mac's suite (not part of unit B's gate):* `OneSyncKeysLeafCompositionTests` is the expected red of D-9. `DeadVocabularyTests.noLabelOrHeaderSaysSavepoint` walks the phone too: the record's short words say "commit". `OneInputPathTests` looks for the Mac's own gate call and finds none. The three shared files the hooks touch compile to today's text there, because the flag does not exist for the Mac.
+
+*New tests of our own,* in `VariorumMobileTests`: the three-rig comparison; the same edits with the recorder on and off give the same block map, saves and stored texts (the shape of `MobileEditTraceTests.armingTheTraceChangesNothingTheEditorDoes`); the crossing count's table (pure); a note outside the table records nothing; a hold is entered before and let go after a made block; the format's round of one visit.
+
+#### P11 — the sessions, in order
+
+| Session | What it builds | What closes it |
+|---|---|---|
+| **B1 — the record** | First the three-rig run, reported before anything rests on it. Then the listening, items 1 to 13, the file, B-2, the hosted tests | The three checks with their numbers; the on-and-off test green; one visit's file from a hosted editor over a made-up library, read against 6.2 item by item |
+| **B2 — the sitting's notes and screen** | The table, Start, the furniture wait, the 25 or 26 notes, the long note, Reset, the export, the launch environment | On a simulator: Start on a fresh library, the book in order with its titles, the locked block refusing a key; a kill and a relaunch with the notes and the record still there; a note of its own not recorded; the file through the share sheet |
+| **B3 — the probes** | Probe 1's button, probe 2, the hold, the two cues, "a probe acts only in its note" | On a simulator: one held visit that says "behind the hold: yes" and one at rest with the same cue; the button's three changes; the keyboard back after Takes; row S with every probe on and none acting |
+| **B4 — every row once** | Nothing new. Fixes only | Each row of 6.6 run once on a simulator with its exported record; the recording's cost on the long note; the phone's hosted suites once, every red named |
+
+Probe 1's button sits over the empty trailing end of the note's row of icon doors (`MobileWriteView.doorRow`), as an overlay that adds nothing to the row's layout, and is drawn only in a note made for it while its switch is on. It cannot go in the status bar's strip: a tap there also scrolls the page to its top.
+
+B1 needs a build place and turns for hosted tests; B2 to B4 need the simulator. A key typed by a test goes through the gate and then to the storage or to `insertText`; only the simulator's own software keyboard, driven from outside, shows what a keyboard does. Whether it can show grey completions is not known (P3, 1a).
+
+#### P12 — what is unclear, contradicts the code, or does not fit
+
+1. **"Pass" means two things.** 6.2 opens a record per step or per editing pass; D-7 cuts by the open note. Proposed words: *visit* and *change*, as used here.
+2. **The Debug stops cut the measurement short.** In a Debug build an edit that crosses a block without asking runs `desyncRecovery`, whose assertion ends the app. The released app does not stop: it repairs from the library and goes on. So the event 6.2's item 8 counts would end the app at the first count, item 6's "repair" could never be seen, and a sitting could lose its row. The same holds for a failed identity audit and for the fallback canary. Proposed (B-2): in the app only, this build writes the stop into the record, loudly, and then does what the released app does. It is one changed default in `EditorEditRouting.swift` behind the flag, and for the canary a handler the class already lets a caller set. Against it: those stops exist to be noticed. The record's summary and the Measuring screen would both show the count, so one cannot pass unseen.
+3. **6.1 and D-7 disagree about the switches after a relaunch.** 6.1: off at every launch. D-7: off at install, then they stay. If iOS ends the app halfway (row 1a++ puts it away on purpose), 6.1's rule would leave the rest of the sitting unrecorded with nothing on screen to say so. Proposed (B-6): D-7's reading; and the mark says "Recording" while it does.
+4. **Two lines of 6.2 pull apart.** Item 10 writes each save's text, which is the take's whole text; the closing paragraph allows changed characters and a small window only. On the short notes they are the same few words. On the long note: the take's length, a checksum and the changed part.
+5. **Item 1 cannot have the phone's keyboard settings** (P1). They are read once by eye and written into this record.
+6. **6.4 and 6.5 describe a hold started by hand and seeding by row;** D-7 replaces both.
+7. **6.4's C has no surviving place for a marker,** and 1h, long names paragraphs the long note does not have (P3, P6).
+8. **T5's trap is narrower than written** (P6): only the creation doors set the furniture off.
+9. **Section 1's limits hold for all of the above:** no protected file, no schema, no operation, no editor rule. The nearest to the line is B-2, which changes what this build does after a fault, never what the editor accepts.
+
+#### The decisions that need a ruling
+
+- **B-1. Listen on the storage that is already there** (way 1), put on only in a seeded note while Record is on, with way 2 and then the page's difference alone behind it. Amends 6.1 (no exception) and 6.3. Recommended.
+- **B-2. A Debug stop is recorded and the app goes on as the released one does,** in the app only, never in a test host. Recommended. The other choice: leave the stops, and accept that such a row ends the app.
+- **B-3. The hold:** entered half a second before the idle moment (1c) or 0.3 seconds before the cue (1h), 4.0 seconds long, proved in each record. The cue is the idle clock firing, or for C the selection standing still across a boundary for 1.3 seconds, shown in 1f's C as well. A spare copy of 1h. Recommended.
+- **B-4. Road 1 stays out of this build.** Recommended.
+- **B-5. The rows as amended in P3:** S's step when no keyboard is left; 1e's caret at Bravo's end and its three changes; the three short paragraphs at paragraph 60 of the long note; the markers' places.
+- **B-6. The switches stay as she left them across a relaunch,** off at install and after Reset, and the mark says "Recording". Recommended.
+- **B-7. Start runs the first-write furniture on purpose and waits for it,** by one line in the app entry. Recommended. The other choice: never set it off, and hope no creation door is touched.
+- **B-8. Fresh reads of the rows at four moments** and not after every key (item 13); on the long note, shortened texts (item 10).
 
 ## 5. Ledger
 
