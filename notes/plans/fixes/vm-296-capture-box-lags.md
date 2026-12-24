@@ -27,7 +27,7 @@ her, always, and worse right after opening the app. Her phone's own table on tod
 it suggests: the tap's time is mostly the keyboard's own rise, and Open's is one keyboard down and one up. The instrument that counts what a tap sets off is built and not
 yet run (§10.2). What is settled at kickoff is §3: the code on both paths is the same as the build her phone
 carries, the timing baseline of 2026-11-24 was taken before the keyboard-floor change and cannot stand as today's
-number, and the app's own timer starts at focus, so it cannot see a wait between her finger and the focus.
+number, and the app's own timer starts at focus, so it cannot see a wait between her finger and the focus. The first simulator readings (§3.11) bear both out: the tap's wait is the system's rise and what the app adds is a rise that looks wrong; Open's main thread is held for about 700 ms, most likely in the note's call for the keyboard while the box's is still leaving. Two questions are with her (§8, Q-5 and Q-6).
 
 **Open with her.** §8.
 
@@ -223,6 +223,41 @@ leaves, in its own labels:
 - The readings that would settle it are that file's §7.2: seven small groups at her phone, the deciding one an Open
   made with the keyboard already put away, and one video of a slow Open.
 
+**3.11 The first simulator readings, as the architect reads them (2026-12-24).** The readings are §10.2's "The
+first readings" (a simulator of her phone's model, a Debug build; no time is her phone's). The orchestrator looked
+at the recorded tap's frames itself; they show what the frame table says.
+
+*The tap.*
+- **The wait for the keyboard is the keyboard's.** From the caret to the keyboard up: 468 ms on the simulator (the
+  app's own span 456.5 ms; her phone's median is 456 ms). Of it 396 ms is the system's rise, from the keyboard
+  announced to up. Everything the tap sets off in the app is over 187 ms after the finger comes down, and nothing
+  counted runs in the last 380 ms of the rise. The Library's plain search field reads the same order. So VM-79's
+  re-layout does not lengthen the wait: H2 is not what the number is, H4 is. Owed for the last word: the control's
+  times in a clean stretch (all seven fell in a spoiled one).
+- **What the app adds is on screen.** In the first 300 ms the box's dashed frame vanishes, an empty band jumps in
+  where the bar will end, the bar is drawn over the box's hint, the hint and the caret are gone for a frame, and a
+  flat frame appears and grows up over the book rows. H3, as "it looks wrong while it rises", is shown.
+- **The first keyboard of a launch is slower:** about 80 ms more from the finger to the caret and 75 ms more from
+  the caret to the keyboard announced, with a 300 ms hold of the main thread (one reading). A tap right after a
+  re-lock is not measured.
+- **Three builds of all three pages for one rise are the shell's, not the box's:** the Library's search sets off
+  the same three. The box adds one more split and two more runs of its own body.
+
+*So, for the tap fix:* one exists in today's layout and needs neither VM-73 nor VM-74: make the rise one motion.
+**It would make the tap look right; it would not make the keyboard come sooner.** Its pieces: (i) in the box and the
+shelf, the frame must not vanish and regrow, and the split must not be made against the whole screen and then again;
+(ii) the page's foot jumps while the bar rides the keyboard, which is the shell's band for every root keyboard, and a
+change there is asked of her first. Her word is asked before anything is built (Q-5).
+
+*Open.* On the simulator her words are on screen 755 ms after the press and the note's keyboard is up at 1267 ms
+(her phone: 682 and 1169). The main thread is held, not idle, from about 67 ms to about 770 ms; the rebuilds of the
+note's screen do not fill the hold; the box's keyboard is reported gone just before it ends. By inference the note's
+caret call (`becomeFirstResponder` in `arrive(focus:)`), made while the box's keyboard is still leaving, is where
+the thread waits, and her words, in the page at about 80 ms, cannot be drawn until it returns. One Debug line where
+the note says its words are in the page would show it. If it is so, the cure is the one VM-77 names: the keyboard
+is not sent away before the note takes it. Half of that is in the box's files and half is the note's taking over,
+the editor's edge. It is outside her ruling (trace only): brought to her as a question (Q-6), not built.
+
 ## 4. Which lag is it? (the question the measuring answers)
 
 Her words are "clicking into the quicknote box and going anywhere". Candidates, and what would tell them apart:
@@ -338,6 +373,8 @@ or Unit M gives one; written onto VM-77, which stays open.
 | Q-3 | 2026-12-23 | Riders: none offered as work (the nearby tickets sit behind her hold); hers to add | ANSWERED 2026-12-24: none (§12) |
 | A-1 | 2026-12-23 | Hers to do, not a question: copy the phone's timing table (Settings, Diagnostics, Timing…, Copy; no Reset) before a new build reaches the phone | DONE 2026-12-24: she copied it before 1.7 reached the phone (§3.9) |
 | Q-4 | later | Which way a fix reaches her phone (§6) | waits until a fix exists |
+| Q-5 | 2026-12-24 | The tap: the wait is the keyboard's own and a fix would make the rise look right, not shorter (§3.11). Make it now, in the box and the shelf, or leave it for the box's rebuild | ASKED 2026-12-24, in the tab and on her questions page |
+| Q-6 | 2026-12-24 | Open: the likely cause is the keyboard sent away before the note takes it (§3.11). Her ruling is trace only. Does she want the cure brought to her as a proposal now, or left with VM-77 for wave 2 | ASKED 2026-12-24, the same way |
 
 ## 9. LIVE STATUS
 
@@ -351,8 +388,8 @@ or Unit M gives one; written onto VM-77, which stays open.
 | Her kickoff answers (§8) | DONE 2026-12-24 (§12) |
 | Her phone's timing table, copied before any new build (A-1) | DONE 2026-12-24 (§3.9): it is this run's "before" on the build she carries |
 | Unit M (her phone, the pooled sitting) | NOT STARTED: waits on the sitting |
-| Unit S (the simulator harness and the "before" counts) | PART ONE BUILT (§10.2; spot-checked by the orchestrator: five commits, no line under `Shared/`, `Features/Write/` or `Sources/`, one Debug-only line at each of seven counted sites). Nothing run yet: every count and time is PENDING. Part two (§10.3): the Open arm is BUILT (`d686ec854`; both phone schemes, `** TEST BUILD SUCCEEDED **`, checked by the orchestrator in the build logs; spot-checked: one Debug-only line outside `Features/Perf/`, nothing under `Shared/`, `Features/Write/` or `Sources/`). Nothing run. Main (`a5b970bd1`: one Mac-only fix and notes) merged in after the build; no phone source moved, so the products stand. Next: the run under the stage's GO, planned by the stage holder for about 05:45 on 2026-12-24 |
-| Unit F (the fix) | NOT STARTED: waits on Unit S, and on her word if the cause is not VM-79's |
+| Unit S (the simulator harness and the "before" counts) | FIRST READINGS RECORDED 2026-12-24 (§10.2 "The first readings"; every printed line in `notes/plans/fixes/vm-296-first-readings.txt`; the architect's reading §3.11). The stage turn ran 04:21 to 04:47 and was released early. What stands: the box's counts and times, an Open with the keyboard up, the recorded tap. What does not: the control's times (a spoiled stretch), the hosted counts (a real keyboard rose beside the stand-in), an Open with the keyboard down (not reachable yet). Owed: one more stage turn (§10.5) |
+| Unit F (the fix) | NOT STARTED: waits on her word (Q-5). A fix exists in today's layout; it would change how the rise looks, not how long it takes |
 | Unit T (the road out of the box, traced: Open, and leaving another way) | DONE by reading 2026-12-24 (§3.10; `notes/plans/fixes/vm-296-open-trace.md`, `19cf2f968`): the cause of the even wait is SUSPECTED, ranked, with the readings that would settle it. Owed: those readings (Unit M, and the Open arm of Unit S), then the diagnosis written onto VM-77 |
 
 ## 10. Briefs
@@ -575,6 +612,14 @@ commit of the finished file.
   KEPT: it would run beside what is timed, and a failed run would keep the fresh library's once-shown words.
 - **One counted site added under the shell** (`noteScreen`, where a route becomes the note's screen): within the
   edge, since `MobileShellView` is the shell's own file and the line is Debug-only.
+- **After the first readings, the builder's three asks:** (1) one Debug line in `MobileTiming.noteRendered()`
+  (`Features/Perf`), to cut the Open's hold in two just before the note's caret call: APPROVED for the next turn.
+  (2) Putting the keyboard away with text in the box, for an Open with the keyboard down (neither a drag on the
+  books nor Settings does it): a Debug-only act in the probe, there only under the UI test's launch, APPROVED; the
+  hardware-keyboard road is refused, since the note's keyboard would not rise either. (3) Mending the hosted
+  stand-in: DEFERRED until the fix is decided, when it becomes the fix's pin.
+- **The next stage turn, when one is asked for:** the control alone in a clean stretch, the Open suite with the new
+  mark and the keyboard-down Open, and the Open's recording. About twenty minutes with the boot and the settle.
 - **Who runs the stage turn:** part two's builder is resumed for the compile and again for the run. If it stops
   short, a fresh builder finishes from §10.2 alone.
 
@@ -1107,8 +1152,8 @@ VM296-TAP|ui|open-keyboard-up|timeline|tap=1|touchDown 0.0, touchDownHandled 2.1
 | 4a | Leaving the box another way: measured at the sitting, traced with Open, not fixed (§2); a ticket at close if it has a cause of its own | OPEN | orchestrator |
 | 4b | The coverage counters in the phone's Release builds (§3.8) sent on for the 1.7 run | SENT 2026-12-24 | orchestrator |
 | 5 | First tap after unlock and a later tap, measured apart on her phone | NOT STARTED (Unit M) | the sitting |
-| 6 | A like baseline where it can be run | NOT STARTED (Unit S) | implementer |
-| 7 | A tap fix in today's layout that does not need VM-73 or VM-74, or the dependency recorded | NOT STARTED (Unit F) | architect, then implementer |
+| 6 | A like baseline where it can be run | DONE for the box (§10.2's first readings): the simulator's own span is 456.5 ms against her phone's 456 | implementer |
+| 7 | A tap fix in today's layout that does not need VM-73 or VM-74, or the dependency recorded | SHOWN TO EXIST (§3.11): one motion for the rise, in the box and the shelf; it does not shorten the wait. Her word asked (Q-5) before a brief | architect, then implementer |
 | 8 | The Open lag diagnosed, on VM-77, which stays open | TRACED BY READING (§3.10), an interim note on VM-77; the cause SUSPECTED until the Open arm and the sitting read it | orchestrator |
 | 8a | The trace's side findings (two presses in one slow filing open the note twice; each thrown-away editor leaves two listeners on the save coordinator until the note is left; an Open pressed twice leaves no reading) | to be ticketed at close, the editor's ones for the editor's study | orchestrator |
 | 9 | Which way a fix reaches her phone | waits (Q-4) | her |
