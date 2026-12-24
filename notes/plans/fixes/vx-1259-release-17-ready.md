@@ -31,10 +31,10 @@
 | The ladder, round 1 (Opus, `notes/REVIEW_PROMPT.md` verbatim) | DONE — 0 blocker, 1 major, 6 minor, 3 nit; every one agreed and fixed (THE LADDER) |
 | The ladder, round 2 (a fresh reviewer; round 1's major earned it) | DONE — 0 blocker, 1 major, 1 minor, 4 nit; five agreed and fixed, one put to her (THE LADDER) |
 | The ladder, round 3 (a fresh reviewer; round 2's major earned it) | DONE — 0 blocker, 0 major, 2 minor, 4 nit; all six agreed and fixed. THE LADDER IS CLOSED AT ROUND 3 |
-| The hosted leg: `WhatsNewTests`, `VersionSchemeTests` on the final tip | NOT STARTED — a stage GO from the window's holder |
-| The product read of the final wording against the review | NOT STARTED — the wave coordinator's reader, asked for with the merge |
+| The hosted leg: `WhatsNewTests`, `VersionSchemeTests` on the final tip | DONE on `bd31ced4b` — "✔ Test run with 15 tests in 2 suites passed after 0.051 seconds." (executed 15, skipped 0) |
+| The product read of the final wording against the review | RUNNING — the wave coordinator's fresh reader, on `bd31ced4b`; also the second eyes on round 3's six fixes |
 | The PR and the merge | NOT STARTED — after the three lines above, on the stage holder's GO |
-| The look build, rebuilt from the final tip | IN PROGRESS — `~/Library/Developer/Xcode/DerivedData/variorum-17-look-vx1259`, a Debug build with its tests; rebuilt once more when the ladder closes |
+| The look build, rebuilt from the final tip | DONE — `~/Library/Developer/Xcode/DerivedData/variorum-17-look-vx1259/Build/Products/Debug/Variorum.app`, Debug, 1.7 (17123), tree `bd31ced4b`; its bundled notes compared byte for byte with the branch's file |
 | Her read of the release notes, whole (FOR HER) | WAITS FOR HER — shown to her in chat; it gates the release, and a change she asks for after the merge lands as a further notes commit with its own short leg |
 | Her answer on the offered line for people with more than one device (round 2, finding 6) | WAITS FOR HER — before the release |
 | Her wording review of the Delete Wing confirm's sentence (VX-1331, R-1321-8) | WAITS FOR HER — before the release; a change is app code and needs its own pin and test leg |
@@ -149,7 +149,7 @@ Her words, each with its date. Where a ruling answers a question put to her outs
 - **The version guard** (`Tools/Release/version-guard.sh`, `mac_marketing_version_mismatch` at 1.7): passes.
 - **The notes file's shape:** headings, one-line bullets and one paragraph; no line continues a bullet.
 - **The gate block:** from "Five more gate rules" to the end of "Crash reports are counted by time", the same text in `run-phase`, `architect-phase` and `stage-coordinator`.
-- **The hosted leg:** PENDING.
+- **The hosted leg** (`Tools/hosted-run --targeted`, tree `bd31ced4b`, the product above, 2026-12-23 23:44): "✔ Test run with 15 tests in 2 suites passed after 0.051 seconds." Executed 15 (passed 15, failed 0), skipped 0, from the result bundle; the two suites named, both started; "VERDICT: GREEN (0) - 15 test(s) executed over 1 run(s)"; the driver released the claim. No whole Mac run is owed: nothing outside `notes/`, the three skills and this one bundled Markdown file differs from the tree the wave's gate ran on (`13220346c`).
 - **The ladder:** closed at round 3, 0 blocker and 0 major in its last round (THE LADDER).
 - **The product read:** PENDING.
 
@@ -176,3 +176,4 @@ Three things to keep to, raised by the wave's scope challenge and relayed by its
 - **The upgrade of a 1.6 install that holds unsent changes, by the public path, has never been tried.** It was left out of the lineup she accepted, so adding it to this release is hers to decide.
 - **The phone's Debug and Release builds share one bundle identifier.** Another effort's measuring build must not displace the 1.7 installed on her phone; the order is agreed with that effort's lead before any install. The staged phone build is matched to the release by its build inputs, not by its folder's name: its own version line reads 1.0 (1).
 - **The release, the wiki and the reader share one public site.** The release's site work runs in a checkout of its own, and each deploy's diff is read before it goes.
+- **Before the phone install, she copies the phone's timing table** (Settings ▸ Diagnostics ▸ Timing…, Copy) for the capture-lag effort. An install in place keeps the present build's table as "the previous build's" (`MobileTiming`), one generation only.
