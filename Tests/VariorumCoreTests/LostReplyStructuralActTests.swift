@@ -199,4 +199,128 @@ struct LostReplyStructuralActTests {
             try expectAtRest(client)
         }
     }
+
+    // MARK: An act made again, its piece never synced
+
+    /// The acts whose minted piece this pin leaves unsynced: its first upload
+    /// is the undo's delete.
+    enum Remade: CaseIterable, Sendable { case merge, divide }
+
+    /// She makes the act and takes it back before any sync; that upload's
+    /// reply is lost; she makes the act again and this device UPLOADS, no
+    /// download first. The act goes up whole, the minted piece with the rows
+    /// it replaces, so another device that downloads next reads it whole.
+    /// Held back alone, the piece would leave that device a note with both
+    /// merged paragraphs gone, or the cut paragraph's first half by itself,
+    /// until this device's next round.
+    @Test(arguments: Remade.allCases)
+    func anActMadeAgainReachesAnotherDeviceWholeInOneUpload(act: Remade) async throws {
+        let world = try LostReplyWorld(.upload)
+        let undo = UndoStack()
+        let (note, first, second) = try world.b.with { ops, _ in
+            let post = try ops.createPost(title: "n", profile: .generic).id
+            return (post, try ops.newBlock(in: post, text: "One. Two.", at: .end),
+                    try ops.newBlock(in: post, text: "Three.", at: .end))
+        }
+        try await world.settle()
+        let (piece, synced) = try world.b.with { _, _ -> ([RowRef], RowRef) in
+            let ops = Operations(undoStack: undo)
+            switch act {
+            case .merge:
+                let made = try ops.merge(first.block.id, second.block.id)
+                return ([RowRef(table: "block", id: made.block.id), RowRef.take(made.variant.id),
+                         RowRef(table: "container_block", id: made.placement.id)],
+                        RowRef(table: "container_block", id: made.releasedFirstPlacementID))
+            case .divide:
+                let made = try ops.divide(first.block.id, cut: 5)
+                return ([RowRef(table: "block", id: made.block.id), RowRef.take(made.variant.id),
+                         RowRef(table: "container_block", id: made.placement.id)],
+                        RowRef.take(first.variant.id))
+            }
+        }
+        let made = switch act {
+        case .merge: ["One. Two.\nThree."]
+        case .divide: ["One.", "Two.", "Three."]
+        }
+        #expect(try paragraphs(of: note, on: world.b) == made)
+        #expect(try world.b.with { ops, _ in try undo.undoReporting(with: ops)?.changed } == true)
+        try await world.upload(landing: piece + [synced])
+        for row in piece {
+            let held = await world.server.currentRow(table: row.table, rowID: row.id)
+            #expect(held?.isTombstoned == true && held?.syncVersion == 1, "\(row.table): its first upload is its delete")
+        }
+        #expect(try world.b.with { ops, _ in try undo.redoReporting(with: ops)?.changed } == true)
+        #expect(try paragraphs(of: note, on: world.b) == made, "made again")
+
+        #expect(try await world.sync(.upload, meeting: synced) > 0, "B knew its own upload")
+        let waiting = try world.b.outboxCount()
+        #expect(waiting == 0, "all of the act went up in that one upload")
+        _ = try await world.a.pull()
+        let between = try paragraphs(of: note, on: world.a)
+        #expect(between == made, "A, before B's next round")
+        try await world.settle()
+        for client in world.both {
+            #expect(try paragraphs(of: note, on: client) == made, "\(client.name)")
+            #expect(try world.conflictTakes(on: client) == 0, "\(client.name): conflict takes")
+            try expectAtRest(client)
+        }
+    }
+
+    // MARK: An act that made a note, undone, then redone
+
+    /// The notes a book shows, by the book's own read.
+    private func notes(in book: String, on client: SyncClient) throws -> [String] {
+        try client.db.read { db in try Queries.assembleReading(db, readingID: book).map(\.postID) }
+    }
+
+    /// "Diverge for This Book" made and synced, taken back with that upload's
+    /// reply lost, and made again. The copy's own row is a note's, so her
+    /// delete of it (the undo) wins over her redo and the copy goes back to
+    /// the Trash (`isOwnDeleteMeetingAPutBack`), while the original's
+    /// membership stays out as the redo left it: the book holds neither. HELD
+    /// under P-1334-1, which decides whether a note's own delete should win.
+    /// One Put back of the copy returns it to the slot it had.
+    @Test(arguments: [NextSync.download, .upload])
+    func aBooksOwnCopyMadeAgainAfterItsUndoWentUnheard(next: NextSync) async throws {
+        let world = try LostReplyWorld(next)
+        let undo = UndoStack()
+        let (book, original) = try world.b.with { ops, _ in
+            let post = try ops.createPost(title: "n", profile: .generic).id
+            _ = try ops.newBlock(in: post, text: "One.", at: .end)
+            let book = try ops.createReading(name: "book", kind: .book).id
+            _ = try ops.addPostToReading(post, to: book)
+            return (book, post)
+        }
+        try await world.settle()
+        let made = try world.b.with { _, _ in
+            try Operations(undoStack: undo).divergePostForReading(original, in: book)
+        }
+        let copy = made.copy.post.id
+        try await world.settle()
+        #expect(try notes(in: book, on: world.a) == [copy], "both devices hold the copy in the book")
+        #expect(try world.b.with { ops, _ in try undo.undoReporting(with: ops)?.changed } == true)
+        #expect(try notes(in: book, on: world.b) == [original], "taken back")
+        try await world.upload(landing: [
+            RowRef.note(copy), RowRef(table: "reading_post", id: made.copyMembershipID),
+            RowRef(table: "reading_post", id: made.originalMembershipID),
+        ])
+        #expect(try world.b.with { ops, _ in try undo.redoReporting(with: ops)?.changed } == true)
+        #expect(try notes(in: book, on: world.b) == [copy], "made again")
+
+        try await world.sync(next, meeting: RowRef.note(copy))
+        try await world.settle()
+        for client in world.both {
+            let held = try notes(in: book, on: client)
+            withKnownIssue("VX-1334, P-1334-1: a note's own delete wins over the redo that brought the note back") {
+                #expect(held == [copy], "\(client.name): the book holds the copy")
+            }
+        }
+        try world.b.with { ops, _ in try ops.restoreContainer(copy) }
+        try await world.settle()
+        for client in world.both {
+            #expect(try notes(in: book, on: client) == [copy], "\(client.name): one Put back")
+            #expect(try paragraphs(of: copy, on: client) == ["One."], "\(client.name): with its words")
+            try expectAtRest(client)
+        }
+    }
 }

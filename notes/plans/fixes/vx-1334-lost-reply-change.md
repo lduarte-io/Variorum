@@ -901,23 +901,51 @@ One fresh Opus reviewer (xhigh), `notes/REVIEW_PROMPT.md` verbatim. Its file is 
 
 #### BATCH 3 RECORD
 
-**BATCH 3 IS OPEN (2026-12-24, opened 12:05). Nothing under `Sources` has changed yet and no run has been made; every row below that is not marked DONE is PENDING.**
+**BATCH 3 IS OPEN (2026-12-24, opened 11:57). The pins are written and their lines on the old tree recorded; nothing under `Sources` has changed yet. Every row below that is not marked DONE is PENDING.**
 
 ##### LIVE STATUS
 
 | # | Piece | Status |
 |---|---|---|
 | R | Required reading | DONE |
-| 1a | M1 (a): a paragraph deleted, the reply lost, put back, both roads | NOT STARTED |
-| 1b | M1 (b): the other device's unsent words, the delete's reply lost and heard | NOT STARTED |
-| 1c | M1 (c): the same with the other device's whole round | NOT STARTED |
-| 1d | S-1, the confirm: the delete cut after the block's own row | NOT STARTED |
-| 1e | m1: a redone merge and a redone divide, the minted half never synced, B uploads only | NOT STARTED |
-| 1f | m2: a redone book's own copy | NOT STARTED |
-| 1g | m3: a new paragraph typed after the put-back | NOT STARTED |
-| 2 | m1's rule in `refusalMustWait` | NOT STARTED (after every pin's line on the old tree is recorded) |
+| 1a | M1 (a): a paragraph deleted, the reply lost, put back, both roads | DONE: GREEN on the old tree, plain: `LostReplyParagraphTests/aParagraphPutBackAfterItsDeleteWentUnheardStands` |
+| 1b | M1 (b): the other device's unsent words, the delete's reply lost and heard | DONE: RED in all four cells, the heard ones too; held, 8 known issues naming VX-1436: `LostReplyParagraphTests/wordsTypedElsewhereInAParagraphDeletedAndPutBack` |
+| 1c | M1 (c): the same with the other device's whole round | DONE: GREEN on the old tree, plain: `LostReplyParagraphTests/wordsUploadedElsewhereFromAParagraphDeletedAndPutBack` |
+| 1d | S-1, the confirm: the delete cut after the block's own row | DONE: CONFIRMED, RED on both roads; held, 4 known issues naming VX-1436: `LostReplyParagraphTests/aParagraphWhoseDeleteWasCutBetweenTwoUploadCallsAndPutBack` |
+| 1e | m1: a redone merge and a redone divide, the minted half never synced, B uploads only | RED on the old tree, not held (deliverable 2 turns it green): `LostReplyStructuralActTests/anActMadeAgainReachesAnotherDeviceWholeInOneUpload` |
+| 1f | m2: a redone book's own copy | DONE: RED on both roads; held, 4 known issues naming VX-1334 and P-1334-1: `LostReplyStructuralActTests/aBooksOwnCopyMadeAgainAfterItsUndoWentUnheard` |
+| 1g | m3: a new paragraph typed after the put-back | DONE: RED; held, 4 known issues naming VX-1437: `LostReplyStandingRuleTests/aParagraphTypedInAPutBackNoteBeforeItsDeleteHasLanded` |
+| 2 | m1's rule in `refusalMustWait` | NEXT |
 | 3 | m5: the list renamed for what it decides, with its doc | NOT STARTED |
 | 4 | The comment pass: m2, m3, S-2, the sentence m1 falsified | NOT STARTED |
 | 5 | Red-on-old for deliverable 2, by revert | NOT STARTED; no revert is applied |
 | 6 | The runs | NOT STARTED |
 | 7 | What is OWED to the orchestrator, listed | NOT STARTED |
+
+##### The pins on the tree as it stands (before any production line changed)
+
+Two runs, `git diff --stat -- Sources` empty at both, `nice -n 10 swift test -j 4 --skip-build --filter 'LostReply|SentRowsTests|EchoCheckTests'`. The first with every new assertion plain (12:01):
+
+> Test run with 46 tests in 7 suites failed after 2.348 seconds with 74 issues (including 50 known issues).
+
+The 50 known are the earlier batches' (the put-back pin's 48, pin 7c's 2) and every pin of batches 0 to 2 is green in it. The 24 new issues are these and no others:
+
+| Pin | Script | What the old tree shows | Issues |
+|---|---|---|---|
+| M1 (a) | One of two synced paragraphs deleted, the reply lost, ⌥⌘Z, by download and by upload | GREEN: B knows its three deletes, and the paragraph stands in its place on both devices | 0 |
+| M1 (b), the reply LOST | A types "One. A's." and has not uploaded; B deletes the paragraph; A downloads only; B's ⌥⌘Z and next sync (its round, and its upload alone); then both settle | RED: "One. A's." is on no surface of either device (the note, its takes, its deleted takes and blocks, its preserved originals, the Trash). The paragraph stands, reading "One." | 4 |
+| M1 (b), the reply HEARD | The same, B hearing its delete accepted | **RED, the same reading in every cell.** As the review says: the loss is the merge's, and older than this branch | 4 |
+| M1 (c) | As (b), the reply lost, A's WHOLE round before the put-back | GREEN: the paragraph stands on both, and A's words are on the note's deleted takes (the tray) and in the Trash, on both | 0 |
+| S-1 | One of two synced paragraphs deleted; the upload cut after the block's own row, the take's and the placement's deletes never sent; A's round; ⌥⌘Z; both roads | **CONFIRMED, RED:** the note reads "Two." alone on both devices. The words "One." are in exactly one place on each device: the note's PRESERVED ORIGINALS. The block is alive, its take brought back (`rescued`), its placement dead by A's hand | 4 |
+| m1, a merge | Two synced paragraphs merged and unmerged before any sync, the reply lost, ⇧⌥⌘Z, B uploads only, A downloads | RED: A's note reads NOTHING (both paragraphs gone), and 5 rows still wait on B (the merged block, its take, its two edges, its placement) | 2 |
+| m1, a divide | The same with a cut | RED: A reads "One." without its second half, and 4 rows wait on B | 2 |
+| m2 | A book's own copy made and synced, ⌥⌘Z, the reply lost, ⇧⌥⌘Z, both roads | RED: the book holds NEITHER note on either device. One Put back of the copy returns it to the book with its words, on both (plain, green) | 4 |
+| m3 | A note made, filled and deleted before any sync, the reply lost, put back, a NEW paragraph typed, B uploads only, then both settle | RED: the new block and its take are alive on both devices under a note in the Trash; its placement and the whole old family are on the note's stamp (plain, green). One Put back of the note shows both paragraphs (plain, green) | 4 |
+
+The second (12:02), with M1 (b), S-1, m2 and m3 held, one assertion to a known issue, the values read outside it:
+
+> Test run with 46 tests in 7 suites failed after 2.320 seconds with 74 issues (including 70 known issues).
+
+The 4 that are not known are m1's.
+
+**How S-1's cut is made, because it decides the outcome.** `sync_push` applies one call whole or not at all, so a delete can be cut only between two CALLS; the pin sends one row a call and loses the first call's reply. The rows of a call never made are not remembered as sent. (The fake's other fault, a connection that dies inside a call, would leave all three remembered: PENDING, a throwaway run to say what that shows.)
