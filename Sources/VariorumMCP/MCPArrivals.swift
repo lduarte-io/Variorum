@@ -13,8 +13,11 @@ import VariorumCore
 /// read explains it** (R-825): "another book owns it" on a note whose owner is
 /// beyond reach would tell the client that a book it cannot see holds a claim on
 /// the note — the fact A-809-4 keeps unsaid in `add_note_to_book`'s refusal. Such a
-/// row then carries no `why`, the shape a row older than the stamp has, so the
-/// absence says nothing (A-1169-9). The rulings: `notes/plans/vx-1169-execution-plan.md`.
+/// row then carries no `why` (A-1169-9), the bytes a row older than the stamp has. What
+/// the absence can still tell a client — on a row that began waiting since, that a book
+/// beyond its reach may be the reason, never which — is
+/// `notes/mcp-invisibility-residuals.md`'s entry 7. The rulings:
+/// `notes/plans/vx-1169-execution-plan.md`.
 enum MCPArrivals {
     /// The row's `why`, nil when there is none to give. `readsBook` is the one rule's
     /// answer for a book, never spending. ∝ the note's memberships, and only for a
