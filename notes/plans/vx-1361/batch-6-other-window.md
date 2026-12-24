@@ -11,9 +11,10 @@
 | 0 | Reading: the plan's named sections, the resiliency protocol, SurfaceContracts (The app, The note), the VX-1232 walk rows, VX-1397's record and diff | DONE |
 | 1 | The kept stills found and read | DONE |
 | 2 | The trace, the ranked candidates, what is ruled out | DONE |
-| 3 | The walk rows | NEXT |
-| 4 | The trace and pin designs; where a fix would land | NEXT |
-| 5 | The walk itself | PENDING its driver, on `DerivedData/vx1361-b1` |
+| 3 | The walk rows | DONE |
+| 4 | The trace and pin designs; where a fix would land | DONE — **TRACE READY** |
+| 5 | The walk itself (six rows, about 12 minutes) | PENDING its driver, on `DerivedData/vx1361-b1` |
+| 6 | Phase B, a fix | NOT STARTED; it waits for the walk, for the home of each piece (below) and for two calls that are hers |
 
 ## THE ANSWER, IN SHORT
 
@@ -117,3 +118,80 @@ The note's own remembered mode is untouched: `postMode.<id>` is written only by 
 Print-only programs, kept as text under `notes/plans/vx-1361/probes/`: `springwin.swift.txt` (the members AppKit's window classes declare about springs and drags), `springstrings.swift.txt` (the frameworks' string constants about springs), `springcontext.swift.txt` (what stands beside the timer's name, the two settings, and who answers for a press on SwiftUI's host: `NSHostingView` answers both `acceptsFirstMouse:` and `shouldDelayWindowOrderingForEvent:` itself, so whether a press on a card makes its window key cannot be read from outside). Each opens no window, posts no event and touches no pasteboard. Compiled one at a time at background priority.
 
 **Said plainly: the first draft of one of them aborted** (00:48:34, 2026-12-24). It walked every registered Objective-C class and one refused to be touched. macOS wrote a crash report for the probe, `draghover-….ips`; it has nothing to do with Variorum. The window list was read at once: no prompt, no dialog, nothing on screen. The kept versions list classes by name and cannot do that.
+
+## THE WALK ROWS (for `App/Variorum/DerivedData/vx1361-b1/Build/Products/Debug/Variorum.app`; captures under the ignored `App/Variorum/DerivedData/vx1361-b1-screens/`, named for the row)
+
+**The build** is this branch at `4539799e3`. A card dragged out of a book carries its own type there, and no page of window 2 takes it, so nothing should be typed or minted by these rows. **A Lenses grip still carries plain text** (VX-1354): never release one over a sidebar or over text.
+
+**Dressing.** Window 1 at 0,33 and window 2 at 864,33, each 864 × 1084, as leg E stood them. Window 1: a book with cards, Outline ("Shared name" served last time). Window 2: a throwaway note of two blocks (batch 1's "B1 sink"), put in Lenses with ⌘4. A second throwaway note for R3 (batch 1's "B1 loose one").
+
+**What to watch, in every row.** Points are leg E's and are read again from the first still.
+
+| Name | Where | What it says |
+|---|---|---|
+| LIGHTS | each window's three buttons: window 1 about 18–65,53; window 2 about 882–929,53 | coloured: that window is key |
+| RAIL | window 2, x 876–1080: Write 440, Takes 470, Read 500, Lenses 530 | which mode is lit |
+| HEAD | window 2, 1110–1720 by 95–170 | the note's date and "in no book · edited …", or "Untitled", or no masthead at all |
+| PAGE | window 2, 1100–1720 by 175–1020 | the two blocks, or "Nothing here yet…" |
+| FOOT | window 2, 1100–1720 by 1025–1075 | "6w note", or "0w note", or no bar |
+
+**How to capture.** ONE screen recording per row, of both windows: `screencapture -v -x -k -V<seconds> -R0,33,1728,1084`. The moment that matters can be a few frames long, so **the recording is the evidence and a still is not**; frames are cut from it afterwards with `ffmpeg`. Beside it a region still before, at the end of the hold, and about 2 s after the release. Write the load average at each row: it decides how long the empty page stands.
+
+**What the app can say about itself.** Launch with `open -n --env VARIORUM_VISUAL_WALK=1 --env VARIORUM_TRACE_DROPS=1 --env VARIORUM_TRACE_PANE_COMMITS=1 --env OS_ACTIVITY_DT_MODE=YES --stderr <the screens folder>/vx1339-run.log <the app>`.
+
+| Switch | What it prints | Where | What it does not say |
+|---|---|---|---|
+| `VARIORUM_VISUAL_WALK=1` | An answer each time it is asked (`Tools/VisualWalk`'s `vis-probe <id>`): `mode=` the app's ONE active mode, or `none`; `post=` the note it belongs to; `win=` and `key=`, the front window's frame and whether it is key. **`mode=none` while window 2 shows a note is fault 1's step 7a, seen** | The helper's own output | It may not answer while a drag is held (an app in AppKit's drag loop left a quit event unanswered). A timeout is no reading. Ask before the press and after the release |
+| `VARIORUM_TRACE_DROPS=1` | The mouse button down and up, a book's drag beginning, a book's targets lit and unlit, each with its time | category `drops` | Nothing about windows or notes |
+| `VARIORUM_TRACE_PANE_COMMITS=1` | A line with `new=` when a Takes, Lenses or Compare pane appears: in R2, the moment window 2's Lenses has read its note again | category `panecommits` | Nothing for Write, for a page leaving, or for a key change |
+
+The kit's README says the unified log shows none of the Debug app's lines and names the standard-error road used here; the two traces' own headers name `log show`. If the file stays empty, try `/usr/bin/log show` by its full path once, then go on without them: every row stands on its recording. **No switch today logs which window is key or which page is mounted.**
+
+**The rows, by worth.**
+
+| Row | Before | Gesture | Seen | Not seen |
+|---|---|---|---|---|
+| **R1 — no drag at all** (the control) | Window 2 key, Lenses. Record 12 s | (a) One click on window 1's empty toolbar band (about 740,55). Wait 3 s. (b) One click on window 2's empty toolbar band (about 1500,55). Wait 3 s | (a) LIGHTS move to window 1, and RAIL goes Lenses → **Takes**, HEAD and FOOT go. (b) LIGHTS move back, and for some frames HEAD says **Untitled**, PAGE **Nothing here yet**, FOOT **0w note**; then the note, RAIL Lenses. **Both faults are then the key window's and not a drag's** | (a) RAIL stays Lenses while window 1's lights are lit: candidate 1's account of the rail is wrong. (b) No frame says Untitled: the reads land too fast to see at this load; write the load, and R2 decides |
+| **R2 — the ticket's own case, held long** | Window 2 key, Lenses (its last click there). Record 14 s | Press window 1's first card, cross in the usual steps to window 2's PAGE (about 1187,359), **hold still for 5 s**, release over PAGE's empty lower half | On arrival window 2's LIGHTS are grey and RAIL says Takes. About half a second later its lights come on, then Untitled and the rest, then the note, **still held**. That is candidate 1. **If the empty page stands until the release, that is candidate 2** | Lights come on and no frame is empty: write the load and the count of frames between the lights and the note. **Lights never come on in 5 s, or the empty page comes with no change of lights: the spring step is wrong**, and this record is to be re-read before any fix |
+| **R3 — a note in the key window** | Window 1 shows "B1 loose one", in Read (⌘3). Window 2 in Lenses, not key | No drag. Look at window 2's RAIL. Then ⌘1 in window 1, and look again | RAIL says **Read**, then **Write**: window 2 is wearing window 1's mode. Fault 1 is then not only a word for "nothing" | RAIL says Lenses, or Takes both times: step 9a's second half is wrong |
+| **R4 — which act makes window 1 key** | Window 2 key, Lenses. Window 1 back on its book. Record 8 s | Press window 1's first card, move 40 pt inside window 1, **hold still for 3 s** over the same card, release there (its own slot: nothing moves) | Read off the frames: how long after the press window 1's lights come on and RAIL flips. At once: the press does it. About half a second: the resting drag does it | Window 1's lights stay grey for the whole hold: only a crossing moves the key, and step 1 is to be written again |
+| **R5 — the other way, and what "settles back" means** | Window 2 key, Lenses. Record 12 s | Press the ⠿ of window 2's first block (about 1110,305), hold 3 s over window 1's page, release on **the page's left gutter** (about 444,600: no target). Wait 3 s. Then click window 2's toolbar band | RAIL flips about half a second after the pointer enters window 1, **stays Takes after the release**, and comes back only with the click | RAIL comes back by itself after the release: something other than the key settles it |
+| **R6 — across and straight back** | Window 2 key, Lenses. Record 8 s | Press window 1's card, go about 60 pt into window 2 and come straight back (under 0.3 s inside it), release over window 1's gutter | Window 2's lights never come on and no frame is empty; RAIL says Takes throughout. Passing over is harmless; resting is what does it | An empty page with no rest: the change comes on entering, not after a delay |
+
+**Order of worth if the time is short:** R1, R2, R3, R4, R5, R6. R1 to R3 settle the two faults; R4 to R6 settle the system's half. About 12 minutes. If a minute is left, R2 once more with window 2 in Write (⌘1): "Untitled", a page with no words, and "open tail" in FOOT.
+
+## THE DESIGN: A TRACE, AND THE PINS (nothing written)
+
+**The pins do not need the drag, because the faults do not.** `WindowsTests.swift` already holds the machine: `TwoWindowMountTests.withTwoWindows` stands two real shells over one registry, and `becomeKey` posts AppKit's own notification for a hosted window. A new suite (suggested `OtherWindowFaceTests`) beside it, that harness made shared:
+
+1. **The rail names the mode the window's own note is holding.** Window B shows a two-block note remembered in Lenses; window A shows the Bookcase; A becomes key; read what B's rail lights. Second arm: A shows a note in Read. The rail draws a word and mounts nothing, so it needs an oracle: the lit mode recorded per window in `SidebarGeometry`, by the key its neighbours use (`bodyKey(for: workspace)`). That is a commit of its own, kept on the old tree. PREDICTED red on old: "Takes" in the first arm, "Read" in the second.
+2. **A page that has not read its note says nothing of it.** B's note has two blocks and is in Lenses. `TakesEmptyStateDoors.reset()`; A becomes key, then B; wait for B's page. PREDICTED red on old: `TakesEmptyStateDoors.rendered` holds both doors of the empty note's face; it should be empty. The precedent is `TakesPreProjectionFaceTests`, word for word, on the other board. A control keeps the honest case: a note with no blocks still gets its face once it has been read.
+3. **The masthead likewise.** The title's words are recorded only when a read lands (`PostDetailOracle.recordTitleShown`), so the first drawing is not seen today; the oracle would record it. PREDICTED red on old: "Untitled" for a note that has a date.
+
+What no pin here can cover is AppKit springing the window; that stays with the walk.
+
+**The trace, only if the walk contradicts the account** (R2's or R4's "not seen" column). DEBUG only, behind `VARIORUM_TRACE_WINDOW_KEY=1`, category `windowkey`, content-free, in a file of its own under `Core/Views/`, one line each at four places: `WindowRegistry.noteKey` (`key window=<n>`, with the mouse button held or not), the fork in `RootView.paneHost` (`pane window=<n> live|read`), `CommandRouter.registerDetail` and `unregisterDetail` (`detail on|off post=<8> mode=<word>`), and the first value of the title's and the board's reads (`read title|slots post=<8> +<ms>` since the page appeared). Read in order they are candidate 1's table with times on it, and the last pair measures the empty page. The first two places are in VX-1397's files.
+
+## WHERE A FIX WOULD LAND
+
+| Fault | The change | File | Whose |
+|---|---|---|---|
+| 1. The rail | What a window's rail lights becomes a rule: the router's mode when the mounted page is this window's note and this window is key, else the mode that note is holding (`PostDetailView.rememberedMode`, what a split's name line already reads). A pure function, pinned | the rule: beside `PostMode` in `Registry/`, or in `Features/Library/SidebarView.swift` | this run could |
+| | …and the one line that passes it | `RootView.swift` (the sidebar's `postMode:`) | **VX-1397's** |
+| 2. The empty page, its words | Lenses' empty face waits for `model.loaded`, as Takes' does; the bar's count and Write's "open tail" wait too | `Features/Takes/LensesBoardView.swift`, `TakesBottomBar.swift`; `Features/Editor/CommitBar.swift` | no open effort has changed them; `Features/Takes/` is a STOP in this run's traps, so it needs the orchestrator's word, and VX-1397's proposal would touch these boards if she approves it |
+| | The title and the membership chip draw nothing until they have read | `Features/Takes/PostDetailView.swift` (`PostTitleLabel`), `Features/BookView/MembershipChip.swift` with `Core/Views/NoteMembershipModel.swift` | the same |
+| 2. The empty page, its cause | A window that is not key keeps its page mounted and only stops being live, so there is nothing to put back. This would also keep her undo, selection and Find | `Workspace/WorkspaceNavigation.swift`, `RootView.swift`, `Workspace/PaneHost.swift`, and every surface that registers | **VX-1397's**, whole |
+| The spring | Nothing. It is the system's (INFERRED, step 3), and it is right: the window she rests over is the one she means. Freezing our idea of the key window during a drag would leave ⌘S acting on a window that is no longer in front | none | none |
+
+**What VX-1397 is doing to this code** (its branch at `origin/vx-1397-split-holds-still`, read 2026-12-24): **no app code yet.** Its diff against main is three test files, its records and two ignore lines. Its proposal gives `PaneMount` a third answer, `.waiting`: another pane of the KEY window keeps its page mounted. It leaves windows out by name ("a window that is not key: exactly today's behaviour") and means to pin that, with a ticket for windows later. So as proposed **it fixes neither fault here**, and a later ticket for windows would remove fault 2's cause. Fault 1 needs its own fix under any shape, because the rail reads one app-wide mode; if that proposal ever reaches windows, the rail must still ask per window. Their pin of today's window behaviour (72 pt, no masthead) would not be broken by the changes above.
+
+**Not proposed as fixes, and said so:** nothing here is built or decided. Fault 1's chain is READ from end to end once a window has stopped being key; fault 2's is READ once it is key again. Both still owe a red pin.
+
+## FOR THE ORCHESTRATOR
+
+1. **R1 needs no drag and settles most of the ticket.** If the walk is cut short, it is the row to keep.
+2. **Two calls that are hers, if phase B goes ahead.** (a) What a window at rest shows in its mode row: the mode its note is holding (the split's own precedent, and my reading of "per-note mode memory"); or no mode lit. (b) What stands in the masthead for the few hundred milliseconds before it has read: nothing (Takes' precedent, P-1170-1, itself still provisional for her); or the last name shown.
+3. **The larger complaint under this ticket is VX-1397's F-5:** clicking between two windows takes a note's page down each time, and her undo, selection and Find with it. If windows get their ticket, VX-1339 belongs beside it.
+4. **A sibling, not traced further:** with the other window key, a press on window 2's rail asks the router for a mode while no page of window 2 is mounted. From `CommandRouter.requestMode` it could speak a refusal ("The open note changed — that request no longer applies.") if the press arrives before the page is back. READ in the code, never seen.
+5. **VX-1339's title** could say what it takes: "A window that is not in front shows Takes in its mode row, and its note reads Untitled for a moment when it comes back".
+6. `notes/plans/vx-1232/batch-4-look-b.md` reports the empty page in E4 only; `E2-held` shows it too. That file is another run's record and is left as it is.
