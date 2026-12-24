@@ -1098,9 +1098,9 @@ One fresh Opus reviewer (xhigh), `notes/REVIEW_PROMPT.md` verbatim. Its file is 
 | 1b | M1, second cell: the first delete cut after the note's own row, then put back and deleted again, both roads | DONE: RED on both roads, as expected; held, 4 known issues naming VX-1407: `LostReplyStandingRuleTests/aNoteDeletedAgainAfterOnlyItsOwnRowsDeleteWentUp` |
 | 1c | What (b) protects: one device, a new paragraph typed between the put-back and the second delete, both roads | DONE: GREEN on the old tree, plain: `LostReplyStandingRuleTests/aParagraphTypedBetweenThePutBackAndASecondDeleteComesBackWithTheNote` |
 | 1d | m1: a book with a chapter and a member, deleted, the reply lost, put back, a member filed elsewhere in the gap, both roads | DONE: GREEN on the old tree, plain: `LostReplyStandingRuleTests/aBookPutBackAfterItsDeleteWentUnheardIsWholeInTheTrash` |
-| 2 | n1: one `isOwnUpload`, asked by `isOwnUploadWithAChangeToKeep` and by `refusalMustWait` | DONE (this commit), no behaviour change: the same 82 known issues, test by test |
+| 2 | n1: one `isOwnUpload`, asked by `isOwnUploadWithAChangeToKeep` and by `refusalMustWait` | DONE (`0f1f6730f`), no behaviour change: the same 82 known issues, test by test |
 | 3 | The comments: `isOwnDeleteMeetingAPutBack`, `refusalMustWait` (if it claims it), `LocalMachineryRecreation.swift` (n2) | DONE (`4920cb736`), comments only. The half-sentence of `refusalMustWait`'s doc that rested on a trace is measured (16:39) |
-| 4 | Red-on-old by revert: `reading` out of the list; the own-upload question switched off | NOT STARTED |
+| 4 | Red-on-old by revert: `reading` out of the list; the own-upload question switched off | ANNOUNCED (16:44), not yet applied: `Sync/Merge.swift` alone, by a switch in the environment |
 | 5 | The runs | NOT STARTED |
 | 6 | What is OWED to the orchestrator, listed | NOT STARTED |
 
@@ -1155,3 +1155,10 @@ So m2 is confirmed as the reviewer traced it, and `refusalMustWait`'s doc says i
 `isOwnUpload(_:local:server:)` in `Sync/Merge.swift`, beside `meetServerRow`: one step up, and the digest held. `isOwnUploadWithAChangeToKeep` asks it with its other two conditions (condition 4, and the local row changed since); `refusalMustWait` asks it for a row that is not a parent's. The two conditions' reasons moved with it, words unchanged; its doc says why there is one answer. Nothing else changed: each asks what it asked, in a pure "and" whose order cannot show. One cost, on a returning own upload only: the server's row is digested once more, when the changed-since question compares it.
 
 **The same filter on the refactor** (16:42, the throwaway test in the count): "Test run with 51 tests in 8 suites passed after 6.458 seconds with 82 known issues." Compared with the run before it, issue by issue and test by test: the same, and the throwaway's readings the same.
+
+##### The reverts
+
+**ANNOUNCED (16:44), from the committed state `0f1f6730f`.** One throwaway build: `Sources/VariorumCore/Sync/Merge.swift` changed so that `VX1334_REVERT=<id>` in the environment picks one behaviour and unset is the committed one. Never committed; restored with `git restore --staged --worktree Sources/VariorumCore/Sync/Merge.swift`, then `git diff` empty. (If a later session finds that file changed and uncommitted, this is what it is.) The throwaway test file of the two runs above is already removed.
+
+- `reading`: `reading` out of `ownDeleteStandsOverAPutBack`'s list. Due red: m1's pin, and nothing else.
+- `own`: `isOwnUpload` always answers no, which is today's road on `main`. A control for what the record says of `main`: due, M1's two cells green in what they ask ("Known issue was not recorded"), and the plain pin of what (b) protects red.
