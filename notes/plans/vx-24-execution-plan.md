@@ -350,10 +350,13 @@ One implementer session per batch. One ladder over the run's whole diff.
 
 ### Batch 1b record
 
-**LIVE STATUS** (the implementer writes this at its first commit and flips it with each piece)
+**NOT DONE in this batch, by the brief:** any app-target file, any file on disk, any door (batch 2); the published kind (batch 3). **OWED:** a compile of the app targets against this core (no app build runs while the 1.7 release compiles).
+
+**LIVE STATUS** (flipped in the same commit as each piece)
 
 | Piece | Status |
 |---|---|
+| the model, the codec and the check for all of it | IN PROGRESS |
 | archived blocks, with Put back's place | NOT-STARTED |
 | left-behind blocks and lineage links | NOT-STARTED |
 | saved Versions | NOT-STARTED |
@@ -361,6 +364,14 @@ One implementer session per batch. One ladder over the run's whole diff.
 | undo and redo over every minted row | NOT-STARTED |
 | the tests and the soak | NOT-STARTED |
 | the whole core package | NOT-STARTED |
+
+**The design, settled before the first line of code** (traced in the files the brief names; a fresh session builds from this)
+
+- `Note.blocks` stays exactly what the note reads, so nothing that walks it can publish or count a block that is out of the note. Archived blocks and left-behind blocks are two lists of their own, `archivedBlocks` and `leftBehindBlocks`, of one shape: a block, the date it left the note, and its place, counted as how many of the note's blocks stood before it.
+- Put back (`unarchiveBlock`) revives the released placement row whose `deleted_at` is the block's `archived_at`. So the import writes that row, in the block's old place among the fresh positions. A left-behind block gets the same row, dead on the date it was released: the note's tray reads its date from it, and the Versions classifier reads "was this block this note's?" from it.
+- Lineage is one flat list on the note, `lineage`: this block, from that block, `derived` or `version`, by which act, made when. It covers every pair of blocks in the file, a Version's blocks included. Only live links; only when both ends are in the file.
+- A saved Version is a value of its own, holding what `mintNoteVersion` gives one (title, profile, segmentation, floating notes, blocks) and the date it was saved. It lands with `created_at` = `archived_at` = `locked_at` = that date, which is the birth fact the store classifies by. It must be tied to a block of the note by a `version` link: the check refuses a file where it is not, and the export supplies the link where the store only has a dead one (the block it hung on was deleted).
+- Undo is a pair of its own, in `revertImportedBook`'s shape: the note's family through `tombstoneNoteFamily`, then every block the import minted that has no live placement, on the one stamp; the redo revives what is dead on that stamp.
 
 ## 7. Ledger
 
