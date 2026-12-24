@@ -11,11 +11,11 @@ import GRDB
 /// bookkeeping write re-enqueues the row it just pushed and the engine
 /// pushes forever. (A write that touches only a local-only table with no
 /// outbox trigger, such as the pull stage or the record of what was sent,
-/// needs no such cover.) The deliberate exceptions are repair writes and rescue/
-/// conflict variants, which run inside the apply transaction where the
-/// triggers are muted and therefore enqueue their outbox rows **explicitly**
-/// (SyncSpec §7) — without that, repairs apply locally but never push and
-/// the devices silently diverge.
+/// needs no such cover.) The deliberate exceptions are repair writes and
+/// rescue/conflict variants, which run inside the apply transaction where
+/// the triggers are muted and therefore enqueue their outbox rows
+/// **explicitly** (SyncSpec §7) — without that, repairs apply locally but
+/// never push and the devices silently diverge.
 
 /// VX-314's injected facts (the `keyProvider` pattern): who the library
 /// belongs to, and who is signed in — both app-side truths this module

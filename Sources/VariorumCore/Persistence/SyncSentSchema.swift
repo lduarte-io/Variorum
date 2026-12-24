@@ -7,7 +7,9 @@ import Foundation
 /// news (`notes/plans/fixes/vx-1334-lost-reply-change.md` §3.6).
 ///
 /// A SET per row, never one value: after a lost reply the row's base is
-/// stale, so the server can be holding an earlier sending than the last one.
+/// stale, so the server can be holding an earlier sending than the last one,
+/// and an upload it refuses has written down its own sending before the
+/// refusal answers with the earlier one.
 /// Every entry names a row in `sync_outbox`, so the table is empty at rest;
 /// while uploads keep failing it grows by one entry per changed row per
 /// upload, and a row's entries leave together.
