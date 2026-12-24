@@ -629,7 +629,7 @@ This answers the objection on the record: shape B should not be built without a 
 
 **LIVE STATUS**
 
-**Repair written at 09:07; the clean build started at 09:29.**
+**READY for part 1 again: the repaired pins are built (09:56) and set aside; nothing has run on them yet.** After part 1 the reverts are built, each only when the stage holder's word gives this run the place.
 
 *Not done in this batch so far: part 1 of the clean run is RED BY NAME and has to run again whole; two of the 38 new pins are red; none of the three reverts has run, so every "red on the old code" is PENDING.*
 
@@ -645,11 +645,11 @@ This answers the objection on the record: shape B should not be built without a 
 | `main` merged into the branch | DONE, `f36cc3cec` (`main` at `7c961d4c9`: `a5b970bd1` and one notes-only commit after it), no conflict |
 | The phone target still compiles | YES: `xcodebuild build -scheme VariorumMobile -destination 'generic/platform=iOS Simulator'`, no simulator booted: `** BUILD SUCCEEDED **`, 03:55. The phone's own suites are not run here |
 
-**Builds are free for this run since 05:05.** (The orchestrator stopped the first build of `v1` at 04:21 by its own process id, for another effort's timed tests: its log ends `** TEST BUILD INTERRUPTED **`, `EXIT 75`, which is that stop and not a build error.) **No revert is in flight; the tree is clean.** (Builds were paused from 07:45 to 08:44.) Next: `clean` built again with the repaired pins, then part 1 whole on a quiet Mac; the three reverts are built after it.
+**Builds are free for this run since 05:05.** (The orchestrator stopped the first build of `v1` at 04:21 by its own process id, for another effort's timed tests: its log ends `** TEST BUILD INTERRUPTED **`, `EXIT 75`, which is that stop and not a build error.) **No revert is in flight; the tree is clean.** (Builds were paused from 07:45 to 08:44.) Next: part 1 whole on a quiet Mac; the three reverts are built after it.
 
 | Products, under `App/Variorum/DerivedData/vx1397-u1a-variants/` | State |
 |---|---|
-| `clean` | the first window's, 05:45; being replaced (it holds the pin that crashes) |
+| `clean` | SET ASIDE again with the repaired pins, source `00519f181`, `** TEST BUILD SUCCEEDED **`, 09:56 |
 | `v1` | built at 06:22 with the pin that crashes; to be built again after part 1 |
 | `v2` | NOT BUILT. It waited from 06:23 to 07:01 for a free slot (three builds at once on the machine; three to five ran all that time) and was not started: it could not have ended before the pause at 07:45 |
 | `v3` | NOT BUILT, after `v2` |
