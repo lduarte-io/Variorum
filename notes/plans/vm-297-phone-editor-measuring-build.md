@@ -128,13 +128,31 @@ What Road A costs in likeness to today's app, beyond the key in memory, because 
 
 An iOS team wildcard profile is installed on the Pro (application identifier `<team>.*`, keychain groups `<team>.*`, one provisioned device, valid into July 2027). No profile for the phone app's own identifier is installed, so the wildcard is what signs today's phone builds. A new identifier is therefore covered with nothing new registered, provided that one device is her phone: to be confirmed against the Mac's own list of known devices before any signed build. The profile allows the shared group; what the measuring build claims is read from its own signed entitlements.
 
+### D-3 — the identity and the entitlements: the exact lines (acknowledged by the stage coordinator, 2026-12-24 15:31)
+
+- `App/Variorum/VariorumMobile.entitlements`: **unchanged, byte for byte.**
+- A new file, `App/Variorum/VariorumMeasuring.entitlements`, whose `keychain-access-groups` array holds the app's own group only: `$(AppIdentifierPrefix)$(PRODUCT_BUNDLE_IDENTIFIER)`. The shared group's line is absent.
+- `App/Variorum/Variorum.xcodeproj/project.pbxproj`, target `VariorumMobile`, configuration **Debug only** (the Release configuration is untouched):
+
+| Setting | Before (at `6408d89d6`) | After |
+|---|---|---|
+| `CODE_SIGN_ENTITLEMENTS` | `VariorumMobile.entitlements` | `VariorumMeasuring.entitlements` |
+| `PRODUCT_BUNDLE_IDENTIFIER` | `io.lduarte.VariorumMobile` | `io.lduarte.VariorumMeasuring` |
+| `INFOPLIST_KEY_CFBundleDisplayName` | `Variorum` | `Measuring` |
+| `ASSETCATALOG_COMPILER_APPICON_NAME` | `AppIcon` | `MeasuringIcon` |
+| the compile flag | (none of its own) | `MEASURING_BUILD` added. If it goes in through `SWIFT_ACTIVE_COMPILATION_CONDITIONS`, the value keeps `$(inherited)`, or the target loses `DEBUG` and with it the dev store's fence |
+
+- **The check both the builder and the reviewer run, every batch:** `git diff --name-only 6408d89d6 <tip>` names no file under `App/Variorum/Shared/Protection/`, `Sources/VariorumCore/Protection/` or `Sources/VariorumCore/Sync/`, and neither `App/Variorum/Shared/AppBootstrap.swift` nor `App/Variorum/VariorumMobile.entitlements`.
+- No custom build configuration is added (CLAUDE.md, Commands): the measuring build IS this branch's Debug configuration of the phone target.
+- Nothing is registered with Apple and nothing goes on her phone without her own go for that act.
+
 ## 5. Ledger
 
 | # | Item | Status |
 |---|---|---|
 | 1 | Ticket, worktree, in-flight row | done 2026-12-24 |
 | 2 | Preflight reading | in progress |
-| 3 | The stage coordinator's acknowledgement of the entitlements lines | owed: the exact lines go to it first |
+| 3 | The stage coordinator's acknowledgement of the entitlements lines and of the start (D-1, Road A) | done 2026-12-24 15:31: acknowledged exactly as section 4, D-3 lists them; any other line or value goes to it again first |
 | 4 | The start (D-1, Road A) built and shown on a simulator | not started |
 | 5 | Identity, name, icon, on-screen mark; shown beside a stand-in | not started |
 | 6 | The recording | not started |
@@ -147,3 +165,4 @@ An iOS team wildcard profile is installed on the Pro (application identifier `<t
 ## LIVE STATUS
 
 - 2026-12-24 15:27 — record opened. No code. The machine is in a quiet stretch (no builds, tests or simulator boots) until the stage coordinator lifts it.
+- 2026-12-24 15:31 — the stage coordinator acknowledged the entitlements lines and the start as D-1 (Road A) and D-3 have them. Still no code; the quiet stretch holds.
