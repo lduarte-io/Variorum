@@ -10,8 +10,8 @@
 //
 //  A book's drag shows its title at the pointer, on opaque paper about 32 pt
 //  tall and often wider than a shelf's name (`DragTitleChip`). So a name's
-//  outline stands clear of the name above and below, where the title does not
-//  reach while the pointer is on the name.
+//  outline stands clear of the name above and below: wherever on the name the
+//  pointer is, the title does not cover both of its edges.
 //
 
 import SwiftUI

@@ -2,18 +2,22 @@
 
 *The implementer's record. The brief is `notes/plans/fixes/vx-1361-drags-and-doors.md`, "BATCH 3 BRIEF", with the orchestrator's notes for this batch (LIFT given; no app build until BUILDS FREE; one walk serves batches 2 and 3). Nothing here is canon; what canon or another batch should take from it is under FOR THE ORCHESTRATOR.*
 
-**Not done (said first):** NO app build of any kind yet (the 1.7 release is building on this Mac). Nothing below is compiled, run or walked until this line says otherwise.
+**Not done (said first):** NO app build of any kind yet: the 1.7 release is building on this Mac. Every line of code and every pin below is WRITTEN, NOT YET COMPILED. No hosted run, no stage claim, no app launch by this session. Every RED and GREEN is PREDICTED; nothing is walked, and batch 2 was never walked either (its rows ride this walk).
 
 ## LIVE STATUS
 
 | # | Piece | State |
 |---|---|---|
 | 0 | Reading: the brief's records, SurfaceContracts (The app, The Library, The Bookcase and books, Doors: Import), VX-1232's legs H and I with their kept stills, batch 1's walk stills | DONE |
-| 1 | The traces | DONE (below) |
-| 2 | The seam, kept on the old tree | NOT STARTED |
-| 3 | The pins | NOT STARTED |
-| 4 | The fixes: 1 the shelf chips and headers · 2 a note over a book's row · 3 a file over what stands on the board · 4 Snippets | NOT STARTED |
-| 5 | Both trees built; the WINDOW PLAN; the walk checklist | WAITING FOR BUILDS FREE |
+| 1 | The traces | DONE (`4988ae5cb`; below) |
+| 2 | The seam, kept on the old tree | WRITTEN, NOT YET COMPILED (`62be09aee`) |
+| 3 | The pins | WRITTEN, NOT YET COMPILED (`adbe72af0`) |
+| 4 | The fixes: the Bookcase (`2bbd5da37`) · Snippets (`ae10151c9`) · read back once (the commit after) | WRITTEN, NOT YET COMPILED |
+| 5 | Both trees built, one at a time at background priority; the source pins run headless; the WINDOW PLAN's SHAs | WAITING FOR BUILDS FREE |
+| 6 | The window: O1, F1, F2 | PENDING the orchestrator's GO |
+| 7 | The walk (the checklist below, batches 2 and 3) | PENDING its driver |
+
+**What a fresh session does next:** build the fixed tree into `DerivedData/vx1361-b3` (compile fixes each their own commit); make the old tree (THE WINDOW PLAN says how); fill the SHAs; READY.
 
 ## THE TRACES
 
@@ -29,3 +33,211 @@
 **3. A file over a book's row.** Batch 1's walk (row C6b) answered it: the row's own target stands in front of the board's, takes no file, and AppKit does not ask the board behind it. By the same reading All's section headers do the same: each is a target of its own over the board.
 
 **4. Snippets' two drops (VX-1358).** Both are handed `isTargeted: nil`, and the import's outcome goes nowhere: the area draws its own models' words and never the import's. With no group at all the drop answers false and says nothing. (That a text file landed nothing at all was batch 2's trace 3, mended there.)
+
+## WHAT WAS BUILT (one pointer per piece)
+
+- **A shelf's name lights where it can be seen** — `Features/Shelf/BookcaseDropLight.swift`: the app's drop ink (`ring`, 2 pt: what every reorder line already wears), an outline that stands out 7 pt above and below the name, so that the title at the pointer never covers both of its edges; a dragged shelf shows a line in the gap it lands in. The strip's own height and every chip's place are unchanged (the names' scroll view took the strip's padding as its own air). The starred word, the ⋯ panel's rows and All's section headers wear the same ink.
+- **One rule for the light and the drop** — `ShelfViewModel.shelfNameDropLights` reads `ReorderDropRule` for a dragged shelf, and `drop(_:onShelfName:)` acts on the same answer: a shelf dropped where it already stands is not taken and writes nothing.
+- **Every window hears what is in flight** — a book's or a shelf's drag, and a note's, say so as they begin (`variorumBookcaseDragBegan`, `variorumNoteDragBegan`), since a target cannot read a payload while it is held.
+- **A book's row under a note** — `Features/Shelf/NoteRowDrop.swift`: what the note already is, read once per drag, and the pure rule of which rows light. The landing is a receipt in the words the note's own Add to Book says (`AddToBookCopy.added`, one home now).
+- **What stands on the board hands a file to the board's import** — `Features/Shelf/OnBoardDrop.swift`, one delegate for a book's row and a section's header: their own tokens first, else `BookcaseImportDrop` itself, which lights the board's outline and lands the file as beside the rows. No second import road.
+- **Snippets** — `BlocksAreaView.importDrop`: batch 2's `PlainImportDrop` on both targets, each lighting itself; the outcome said on the page's own line (`SnippetsAreaModel.say`).
+- **Met on the way:** the page's line drew a refusal in the receipt's ink when a card's older receipt stood behind it, and a page's older words hid a card's newer ones; both would have shown at once with the import speaking there, so the line now knows which it is drawing and a card's act clears the page's words.
+- **Not touched:** what a note's drop does, which books accept a note, the choice sheet, any order rule, `DocumentImporter.swift`'s import, `Shared/`, `Sources/`, the editor. **No DEBUG oracle, probe or trace was added.**
+
+## THE PINS
+
+Read as drawn: `VariorumTests/DropPicture.swift` compares two pictures of the mounted face, so a light in the ground's own ink fails (a light counts at 3 to 1). `BookcaseDropLightTests` (8 tests) and `SnippetsDropTests` (5) drive the real targets through AppKit's four steps.
+
+| Test | On the OLD tree | On the fixed tree |
+|---|---|---|
+| `aBookHeldOverAShelfsNameLightsItWhereItCanBeSeen` (starred, another shelf, its own shelf, a header) | RED: nothing at 3 to 1 | GREEN |
+| `aBookLiftedInAnotherWindowLightsHereToo` | RED: the board never heard of the drag | GREEN |
+| `aShelfDraggedAlongTheStripShowsTheLineItLandsAt` (the gap, the name right after it, itself, the drop) | RED: no line | GREEN |
+| `aNoteHeldOverABooksRowLightsWhereItWouldAct` (a plain book, an owned one, a gathering) | RED: nothing lights | GREEN |
+| `aNoteThatJoinsABookIsSaid` | RED: nothing said | GREEN |
+| `aFileOverWhatStandsOnTheBoardIsTheBoardsImport` (×2: a row, a header) | RED: the target refuses it | GREEN |
+| `aNoteOverARowThatWouldOnlyRefuseIsDark` (holds it, finished, full, shows it, a deleted tag's rule), `whatTheRuleReadsOfAHeldNote` | GREEN (guards) | GREEN |
+| `theTargetUnderTheDragLights` (×2: words, a file; the listing, the zone) | RED | GREEN |
+| `whatLandedIsSaidOnThePagesOwnLine`, `whatDidNotLandIsSaidToo`, `withNoGroupTheDropIsDarkAndSaysWhy` | RED: silence | GREEN |
+| `aSnippetsOwnDragLightsNothing` | GREEN (a guard) | GREEN |
+
+Edited, nothing loosened: `DragPayloadTests` names the rows' new call, the one delegate that stands on the board, and holds what it takes to declared tokens; `BookcasePlacingGripTests`' header names the row's drop where it is now.
+
+## PROVISIONALS
+
+- **P-1361-B3-1 — how a shelf's name lights.** Built: a 2-pt outline in the drop ink, reaching 7 pt above and below the name. The strip's sitting (§7) ruled a hairline there; the hairline cannot be seen, and her later rule wants every drag to show where it lands. Alternatives: the outline on the name's own edge (seen only where the book's title is narrower than the name); or the title hangs below the pointer over the strip (it touches her "where your cursor is").
+- **P-1361-B3-2 — which books light under a note.** Lit: a plain book, an owned one that will ask copy or move, a gathering that will tag it. Dark: a book that has it, a gathering that shows it, a finished or sealed book, one at its note cap, an archived note over a gathering, a gathering whose rule can take no note. The refusing ones still take the drop and say why, as a finished book's page does. Lit and then refused, because the hold cannot tell: a gathering whose rule this one note cannot meet (a date, a kind, a "not" it wears). Alternative: light every row whose drop says something.
+- **P-1361-B3-3 — the landing's words:** 'Added to “X”.', the note's own Add to Book's, as a receipt under her receipt style. There is no ⌥⌘Z for it, as before; the road back is Remove from This Book. A note dropped on a book that has it still says nothing. Alternative: the receipt carries an "Open ›".
+- **P-1361-B3-4 — where Snippets says it.** Built: the page's own line above the dashed zone, where its other acts speak; like theirs it stands until the next act or until she leaves the page. Alternative: the status seam, whose quiet line this page does not draw, so under the quiet style she would see nothing.
+- **P-1361-B3-5 — the words on Snippets:** "Added to ‹group›." (the import's own "Added to the pool." was never shown, and "pool" is not a word this page says). It names the group because with "all snippets" picked the drop lands in the first one. Its refusals keep the import's words ("Skipped: Photo.png (not plain text).", "nothing to import").
+- **P-1361-B3-6 — which of the two lights.** Built: the one under the pointer; the listing by the import outline, the dashed zone by its own edge closing into a line and its words darkening. Alternative: either one lights both, since both do the same thing.
+- **P-1361-B3-7 — a drop with no group at all.** Built: dark, and "There is no group to add it to yet — make one first." (before: silence). Alternative: make the group, as typing a snippet there does.
+- **P-1361-B3-8 — a shelf dropped where it already stands** slides back and writes nothing. Before, it was taken and its place rewritten for the same order. Alternative: none worth building.
+
+## FOR THE ORCHESTRATOR
+
+1. **P-1361-B1-1 changes with this batch:** a file on a book's row now becomes a note in the Pool (a folder a book on the shelf shown), as beside the rows: HER QUESTIONS 3's default (a), as built. Words from another app on a row are still taken by nothing.
+2. **The same swallow stands in the sidebar, unfixed:** an Open list row and an AI section row are targets in front of the column's import, so a file dropped on one is, by the same reading, swallowed in silence. That is batch 2's surface; walk row S7 reads it. The mend would be this batch's shape (the row hands the file to the column's door), a small one.
+3. **A shelf cannot be dragged to the strip's end:** a drop lands BEFORE a name, and nothing stands after the last one. The road is Move to End. A missing target, not a false light; an order rule, so not built.
+4. **For batch 5 (VX-1362):** `ShelfViewModel` and `SnippetsAreaModel` have raw-error arms (`String(describing: error)`), and the import's now reach the Snippets line.
+5. **A gathering that hides owned notes** and would otherwise match an owned note lights, and its drop answers "Already showing", as it does today. Rare; not mended.
+6. **Canon, for the closeout.** SurfaceContracts, The Bookcase: the drop outline's ink and stand-off, the reorder line, the row's light and receipt, a file over a row or a header; it still says "a drop outline lights only where the drop would act", which now holds for a shelf over the name after it too. The app: Snippets' two drops light and speak on the page's line.
+
+## WINDOW PLAN (every leg `test-without-building` on prebuilt trees)
+
+**1. The products.** *(SHAs PENDING the builds.)*
+- **FIXED** — `App/Variorum/DerivedData/vx1361-b3`, the last commit that touches `App/`.
+- **OLD** — `~/dev/variorum-vx-1361-b3-old`, a throwaway worktree detached at that commit with the fix commits' PRODUCT files put back to the pins commit's (`git diff adbe72af0 HEAD -- App/Variorum/Variorum | git apply -R`; keep the seam `62be09aee` and every test file). Its DerivedData is `App/Variorum/DerivedData/vx1361-b3-old` in THIS worktree. After the window: `git worktree remove --force ~/dev/variorum-vx-1361-b3-old`; not before, since the source pins read their own tree.
+
+**2. The commands** (zsh, from `~/dev/variorum-vx-1361/App/Variorum`):
+
+```zsh
+X=DerivedData/vx1361-b3/Build/Products/Variorum_Variorum_macosx27.0-arm64.xctestrun
+XO=DerivedData/vx1361-b3-old/Build/Products/Variorum_Variorum_macosx27.0-arm64.xctestrun
+old=(BookcaseDropLightTests SnippetsDropTests BookcaseDragFaceTests)
+pins=($old DragPayloadTests DragTypeDeclarationTests MembershipChoiceTests ImportFacesTests SidebarImportDropTests)
+old=(${old/#/-only-testing:VariorumTests/}); pins=(${pins/#/-only-testing:VariorumTests/})
+reg=(
+  AddToBookMintTests AllWingsLibraryTests AllWingsSwitchedOutTests ArchivedBooksGroupTests ArchivedMarkTests
+  ArrivalsDoorPlacementTests AscentDoorTests AscentRoutingTests BindDoorTests BlockHistoryPaneTests
+  BlockTagSheetVoiceTests BookAnchorTests BookArchiveDeclarationTests BookArchiveDoorActTests
+  BookAscentDeclarationTests BookCarryTests BookChooserOrderTests BookCollectingDoorsTests
+  BookDeleteAndDuplicateTests BookDoorsEverywhereTests BookFootDoorsTests BookNamePerWingDoorTests
+  BookOrderConversionTests BookPanelActingTests BookPanelBrainTests BookPanelDeclarationTests BookRowMenuTests
+  BookSettingsArchiveRowTests BookcaseBoardBrainTests BookcaseCensusMenuTests BookcaseCensusOverlayTests
+  BookcaseGatheringCountTests BookcaseHintYieldsTests BookcaseMastheadPopoverTests BookcaseOutsideWriteTests
+  BookcasePlacingGripTests BookcaseQuickEntryPlacementTests BookcaseRowFreezeTests BookcaseStarredShelfBrainTests
+  BookcaseStarredShelfDropTests BookcaseStripChipTests BookcaseViewModelTests CRLFImportDoorTests
+  CalloutEmojiPickerTests CalloutSwatchTests CalmPageHoverTests CapabilityRegistryTests ComesBackReceiptTests
+  CommitVocabularyTests ConfirmationsSettingTests ContextBarTests CopyInFlushFirstTests CopyRegisterPinTests
+  DeadVocabularyTests DebugOracleTeardownTests DivergeDoorTests DocumentImportDoorTests DuplicateBookNameDoorTests
+  DuplicateDoorsTests GatheringCollectReceiptTests GatheringCollectStarReceiptTests GatheringKindWordTests
+  IAAndTrashShapeTests LeftWindowsCoverageTests LeftWindowsLetGoTests LibraryCardsWordTests
+  LibraryControlsFlowRuleTests LibraryControlsGeometryTests LibraryControlsStableWidthsTests
+  LibraryInfiniteScrollTests LibraryListFaceTests LibraryPanelHostTests LibraryPreviewBrainTests
+  LibraryReturnPlaceMountTests LibrarySortMenuTests LibraryTagFaceTests LibraryViewScopeSwitchTests
+  MCPGatheringIconTests MCPSharedIconClickTests MCPSharedRowsRulesTests MCPSharedRowsTests MarginHoverCommentTests
+  MembershipChipGatheringRowsTests MoveToShelfGateTests MultiBookEditNoteRuleTests MultiBookEditNoteTriggerTests
+  NewBookSheetTests NoLiteralColourTests NoteDeleteConfirmEdgeTests NoteDeletionActTests
+  NoteDeletionDeclarationTests NoteDeletionNavigateAwayTests NoteTagDeclarationTests OpenListDragFaceTests
+  OpenListDragMountTests OpenListDropDoorTests OpenListDropRuleTests PagedAnchorReportTests Phase13pCopySweepTests
+  PoolTuckFaceTests PrivateMarkFaceTests PromoteAndPaletteTests QuickEntryWingLabelTests RemoveReleaseDoorTests
+  SearchBandQuoteBesideATagTests SearchChapterRowsTests SearchEmptyAnswerSentenceTests ShelfModelTests
+  SidebarNoteRowMenuTests SidebarSearchFieldPlaceTests SidebarSearchFieldRuleTests SidebarSearchFieldShellTests
+  SnippetFilterTests SnippetOpenTargetTests SnippetTagDoorTests SnippetsGroupDoorsTests SnippetsLandingTests
+  SnippetsVocabularyTests SpawnAndBindLimbTests StarActingTests StarDeclarationTests StarTargetingTests
+  StatusCenterTests StatusSeamVocabularyTests StatusToastCardsBandTests StatusToastEmptyBandRuleTests
+  TakeCardDoorTests TourOfferCardTests TutorialBookShapeTests TutorialBooksLessonTests TutorialBooksRitualTests
+  TutorialCurrencyTests TutorialDeletionActsTests TutorialDoorTests TutorialFannedMatrixTests
+  TutorialLibraryActsTests TutorialLookingActsTests TutorialMCPChapterTests TutorialPrivacyChapterTests
+  TutorialStructureActsTests TutorialTakesActsTests TutorialWherePlacesActsTests TutorialWritingActsTests
+  VM61MacStatusSeamPinTests VX1134TagNameInkTests VX176LibraryTintTests VX349ListHeaderRestTests
+  VX350NarrowLibraryTests VX350SearchToggleMountTests VX384LibraryFollowsMintsTests VX385PoolQuietReceiptTests
+  VX895SearchFacetHeaderTests VocabularySweepTests WingBookMoveDoorTests WingChordsAndLabelDoorTests
+  WingContentsArchivedWordsTests WingDeliberateLandingTests WingSwitcherChordTests WordsBandSurfaceTests
+)
+reg=(${reg/#/-only-testing:VariorumTests/})
+# ../../Tools/hosted-run --targeted --evidence DerivedData/vx1361-b3-w/<leg> --expect-at-least <N> \
+#   -- xcodebuild test-without-building -xctestrun "$X|$XO" -destination 'platform=macOS' "${sel[@]}"
+```
+
+`reg` is every top-level suite of a test file that names a changed type, plus the status seam's and the vocabulary suites, the literal-colour pin and the window-teardown suites, minus `pins`. **The counts are of tests that execute**, read from the suites' declarations with comments and string literals taken out; the same count gives batch 2's list 812, which is what its window ran. **Left out, each skipping whole by its own knob:** `DebugOracleSingletonWindowTests` (7), `LibraryListFaceRigTests` (5), `LibraryControlsU3cProbe` (3), `MCPAsksWaitCaptureTests` (1), `MCPShareFacesCaptureTests` (1). No suite in the list holds a test that skips.
+
+**3. The legs** (normal host; none takes the front; no knobs):
+
+| Leg | Products · selection · `--expect-at-least` | Predicted, before it runs | Min |
+|---|---|---|---|
+| **O1** — the pins RED ON OLD | `XO` · `old` · 22 | 22 tests in 3 suites. **Exactly these 10 fail:** in `BookcaseDropLightTests` `aBookHeldOverAShelfsNameLightsItWhereItCanBeSeen` · `aBookLiftedInAnotherWindowLightsHereToo` · `aShelfDraggedAlongTheStripShowsTheLineItLandsAt` · `aNoteHeldOverABooksRowLightsWhereItWouldAct` · `aNoteThatJoinsABookIsSaid` · `aFileOverWhatStandsOnTheBoardIsTheBoardsImport`; in `SnippetsDropTests` `theTargetUnderTheDragLights` · `whatLandedIsSaidOnThePagesOwnLine` · `whatDidNotLandIsSaidToo` · `withNoGroupTheDropIsDarkAndSaysWhy`. The other 12 pass. `DragPayloadTests` is not in this leg: it names the new calls. **A pin green here is HOLLOW: recorded, never "fixed"** | ≈ 2 |
+| **F1** — the pins GREEN ON FIXED | `X` · `pins` · 66 | "✔ Test run with 66 tests in 8 suites passed" | ≈ 2.5 |
+| **F2** — every suite that mounts or reads a changed face | `X` · `reg` · 966 | "✔ Test run with 966 tests in 159 suites passed", none skipped. Watched in it: `BookcaseRowFreezeTests` (the row's drop left the button's label; that pin rests on the row's geometry observer), `BookcaseCensusOverlayTests` and `BookcaseMastheadPopoverTests` (the strip's padding moved inside its scroll view; nothing may move) | ≈ 8 |
+
+**≈ 12.5 minutes of legs, ≈ 16 with the checks.** After each leg: zero instances by path, new `Variorum-*.ips` (and under `Retired/`), `pgrep -fl "Problem Reporter"`. Two windows must not share the screen with a pin that reads pictures; a load under 30 is better. If a pin fails on BOTH trees in the same place, suspect the picture or the driver first (`DropPicture`, `SwiftUIDropDrive`), and say so.
+
+## THE WALK CHECKLIST — BATCHES 2 AND 3, ONE SESSION (THE LOOK's rules; the app is `App/Variorum/DerivedData/vx1361-b3/Build/Products/Debug/Variorum.app`; captures under `App/Variorum/DerivedData/vx1361-b3-screens/`, named for the row)
+
+**Rows marked B2 are batch 2's own, never walked: its record's checklist, folded in here with its row names kept.** Seeing a light needs a real drag; no pin proves the system offers one. For every row: a still while HELD (the light is the evidence), one 0.3 s after the release, one settled; where a message shows, one more 8 s after. Hold at the target's middle unless the row says otherwise.
+
+**Dressing.** Two windows side by side, as batch 1's walk stood them (window 1 at 0,33 and window 2 at 864,33, each 864 × 1084). Shelves "B3 one" and "B3 two" made with "+ shelf" (the strip then reads All · starred · Welcome · B3 one · B3 two). Books, through New Book: "B3 plain", "B3 a book with a long title" (put on "B3 one"), "B3 finished" (one note in it, then Finished), "B3 full" (note cap 1, one note in it), "B3 owned" (Own Its Notes). Notes in the Pool: "B3 loose", "B3 loose two", and "B3 elsewhere" in "B3 plain". In Snippets a group "B3 group". In Finder a folder of throwaway files: `b2-import.md`, `b2-import.txt`, `b3-import.md` (one line each), `b2-photo.png`, a folder `b2-folder` holding one `.md`. A TextEdit document holding "words from TextEdit". **Finder's windows are read by their bounds only, never by an accessibility listing of their contents.** Notes titled "CMP …" are never touched.
+
+**Voices.** Rows marked ◐ in BOTH voices (⌘K "use terminal voice", "use study voice"); the rest in the store's own.
+
+**A — a book over a shelf's name** (window 1, All)
+
+| Row | Case | The gesture | What the captures must show |
+|---|---|---|---|
+| A1 ◐ | eligible | "B3 a book with a long title" held over "B3 two"'s chip: at its middle, then near its top edge, then near its bottom edge → dropped at the middle | an outline around the name in the drop's ink, some of it showing past the title at each of the three places; "Moved … to B3 two." Put back by the same drag onto "B3 one" (the light again) |
+| A2 | eligible | the same book over "starred" → dropped; over the "Welcome" header in All → held, then released over the gutter | "starred" outlined; a ★ on the row (unstar it after). The header: a line in the drop's ink under its name, told apart from the dividers |
+| A3 | refused, self | over its OWN shelf's name and its own shelf's header → released over the gutter | nothing lit; nothing moved |
+| A4 | cancel | held over "B3 two" (lit), Esc; again, released over the gutter | the light goes; nothing moved; a click and a key work after |
+| A5 | undo | does not exist: re-shelving registers no ⌥⌘Z entry. The road back is A1's | — |
+| A6 | text from another app | the TextEdit line over a chip → released | nothing lit, nothing done |
+| A7 | unrelated | a Pool row from window 2 over a chip → released | nothing lit |
+| A8 | the other window | both windows on the Bookcase: the book lifted in window 2, held over "B3 two" in window 1 → dropped | lit, and filed. Put back |
+
+**B — a shelf along the strip** (window 1)
+
+| Row | Case | The gesture | What the captures must show |
+|---|---|---|---|
+| B1 ◐ | eligible | the "Welcome" chip over "B3 two" → dropped | a line in the gap before "B3 two", none around it; the strip then B3 one · Welcome · B3 two. Put back: Welcome over "B3 one" |
+| B2 | self | "Welcome" over the chip right after it, then over itself → dropped on the one after it | nothing lit over either; nothing moved; the image slides back |
+| B3 | refused | "Welcome" over "starred", over "All", over a header | nothing lit, nothing done |
+| B4 | cancel | held over "B3 two" (lit), Esc | the line goes; the strip as it was |
+| B5 | undo | does not exist, as A5 | — |
+| B6 | the ⋯ panel | the window narrowed until ⋯ shows; its panel opened; one row over another, then over the row right after it | a line along the target row's top; nothing over the one after it. Put back, the window's width too. If the panel does not show, say so |
+
+**C — a note's row over a book's row** (dragged from window 2: the Library for C1–C5, the Pool for C6)
+
+| Row | Case | The gesture | What the captures must show |
+|---|---|---|---|
+| C1 ◐ | eligible | "B3 loose" over "B3 plain" → dropped | the whole row outlined; 'Added to “B3 plain”.' on the bottom bar, gone at 8 s; the note in the book |
+| C2 | the book it is in | the same drag again | dark; nothing said; nothing changed |
+| C3 | asks | "B3 elsewhere" over "B3 owned" → dropped | outlined; the choice sheet; Cancel; nothing moved and nothing said |
+| C4 | refused | "B3 loose two" over "B3 finished", then over "B3 full" → dropped on each | dark over both; each refuses in words |
+| C5 | a gathering | "B3 loose two" over "K6g lanes" → dropped | outlined; its receipt names the tag. ⌥⌘Z or take the tag off after |
+| C6 | from the Pool | "B3 loose two" over "B3 plain" → dropped | as C1; it leaves the Pool |
+| C7 | self, cancel | the row over its own list; held over "B3 plain" (lit), Esc; released over the gutter | nothing lit in the list; the light goes; nothing joined |
+| C8 | undo | does not exist: the road back is Remove from This Book, used to put C1 and C6 back | — |
+| C9 | text from another app | the TextEdit line over "B3 plain" → dropped | nothing lit, nothing said |
+
+**D — a file over the Bookcase** (window 1, a Finder window beside it)
+
+| Row | Case | The gesture | What the captures must show |
+|---|---|---|---|
+| D1 ◐ | on a row | `b3-import.md` over "B3 plain"'s row → dropped | the board's outline and the "+", as beside the rows; a note in the Pool, NOT in the book; the import's receipt. ⌥⌘Z |
+| D2 | on a header | the same over "Welcome"'s header → dropped | as D1. ⌥⌘Z |
+| D3 | across them | the file moved slowly down over a header, three rows and the room beside them, held a moment in each | the outline stands throughout, never blinking out and staying out |
+| D4 | a folder | `b2-folder` on a row → dropped | the outline; a book on the shelf shown. ⌥⌘Z |
+| D5 | cancel | held over a row (lit), Esc; again, released back over Finder | the outline goes; nothing landed |
+| D6 | off the board | the file over the strip and over the quick-entry box → released back over Finder | say what shows; the import is the board's alone |
+| S11 (B2) | beside the rows | `b2-import.md` over bare board → Esc | its outline as before |
+
+**E — Snippets** (window 2, "B3 group" picked)
+
+| Row | Case | The gesture | What the captures must show |
+|---|---|---|---|
+| E1 ◐, with S10 (B2) | eligible, the zone | `b2-import.md` over the dashed zone → dropped; then the TextEdit line, the same | the zone's edge closes into a line and its words darken, the listing dark; one snippet each; "Added to B3 group." above the zone |
+| E2 ◐, with S10 (B2) | eligible, the listing | the same two over the listing → dropped | the listing outlined, the zone as at rest; one snippet each; the same words |
+| E3 | refused | `b2-photo.png` over the zone → dropped | nothing lit; "Skipped: b2-photo.png (not plain text)." in the alarm's ink; no snippet |
+| E4 | self | a snippet's own card over the listing and over the zone → released | nothing lit, nothing made |
+| E5 | cancel | the file over the zone (lit), Esc; released over the groups rail | the light goes; no snippet |
+| E6 | undo | after E1's drop, ⌥⌘Z | the snippet goes |
+| E7 | unrelated | a Library note's row and a book's row over both → released | nothing lit, nothing made |
+| E8 | the line gives way | after E1, a snippet's card right-clicked ▸ Delete Snippet | the line now says the delete's words, not the drop's |
+| E9 | all snippets picked | the TextEdit line on the zone | the words name the group it went to (the first) |
+
+**S — the sidebar, batch 2's rows** (one window on the Library, List)
+
+| Row | Case | The gesture | What the captures must show |
+|---|---|---|---|
+| S1 (B2) ◐ | eligible: a file | `b2-import.md` over the sidebar's empty area → dropped; then `b2-import.txt` | an accent outline around the whole column; ONE note named for the file, holding its line; "Imported 1 note." on the page's own message line, never in the sidebar's foot; gone at 8 s |
+| S2 (B2) ◐ | eligible: words | the TextEdit line, the same | as S1; the note's text is the line |
+| S3 (B2) | refused | `b2-photo.png`, then `b2-folder` → dropped | nothing lit (the "+" stays); a toast "Skipped: … (not plain text)."; no note |
+| S4 (B2) | cancelled | `b2-import.md` held (lit), Esc; again, released over Finder | the outline goes; no note; a click and a key work |
+| S5 (B2) | self and unrelated | a Library row, a Pool row, a book's row and an Open row, each over the sidebar's empty area → released | nothing lit, no "+", nothing made |
+| S6 (B2) | undo | after S1's drop, ⌥⌘Z | the note goes; "Undid…" |
+| S7 (B2) | over a row | `b2-import.md` over an Open row, then over the AI section if it shows → dropped on the Open row | predicted since batch 1's C6b: nothing lights and nothing lands (FOR THE ORCHESTRATOR 2). Say what does |
+| S8 (B2) | the receipt's place | S2's drop with Snippets showing, then with a note in Read | say whether any line shows (P-1361-B2-1: predicted none, and the note is made) |
+| S9 (B2) | the Open list | an Open row dragged down one slot, then up one | DRIVEN or NOT DRIVABLE, never a pass; the hand check is hers |
+
+**Put back:** every note, snippet, book, shelf, group and tag made, through the app's own doors; the voice; the window sizes; TextEdit quit without saving. **Minutes:** setup 8 · A 9 · B 6 · C 11 · D 8 · E 11 · S 16 ≈ **69**, plus 6 for the second voice. **Order of worth if the window is shorter:** A1, C1, D1, B1, E1, S1, S2, S3, C4, C3, D3, B2, E2, E3, S4, S7, S5, A3, C2, A2, E5, E8, D2, C6, A8, then the rest; the report names every row not driven.
