@@ -38,7 +38,10 @@ enum MCPArrivals {
             why["tag"] = path
             why["tag_deleted"] = true
         }
-        if kind == .catchup, let after = provenance.after { why["after"] = after }
+        // Which resume, where this build knows the word: an open string, as `kind` is.
+        if kind == .catchup, let after = provenance.after.flatMap(ArrivalProvenance.CatchUpCause.init(rawValue:)) {
+            why["after"] = after.rawValue
+        }
         return why
     }
 

@@ -243,6 +243,27 @@ struct MCPListArrivalsServerTests {
         }
     }
 
+    /// **Nor is a resume this build does not know** (A-1169-10): `after` is an open string
+    /// too, and her own row then says only that the book resumed collecting. The row says
+    /// `catchup` and no more.
+    @Test func aResumeThisBuildDoesNotKnowIsNotSaid() async throws {
+        let h = try ServerHarness()
+        defer { h.tearDown() }
+        try await h.within {
+            let book = try h.operations.createReading(name: "Lisbon", kind: .book).id
+            var newer = ArrivalProvenance(kind: .catchup)
+            newer.after = "moved_in"
+            let waiter = try note(h, "caught up")
+            try ring(h, waiter, at: book, newer)
+            try #require(try arrival(h, waiter, book).provenance?.after == "moved_in", "premise: stored as it came")
+            let connection = try await h.connect(as: "claude-code")
+            try grant(h, spec(.read, .book, book), spec(.read, .note, waiter))
+            let answer = try await call(connection, ["book_id": .string(book)])
+            #expect(try why(answer, waiter) as? [String: String] == ["kind": "catchup"], "\(text(answer))")
+            await h.hangUp(connection)
+        }
+    }
+
     /// **A cause that speaks of ANOTHER book is said only where the client can read a
     /// book that explains it** (R-825): a note that came back to an owned book while
     /// another owned book held it reads `owned_elsewhere` to a client that reads the owner,
