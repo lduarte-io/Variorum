@@ -341,6 +341,19 @@ One fresh `opus-implementer` per batch; each batch is one unit, none phase-sized
 - **P-1169-B2a-2 sustained, PROVISIONAL:** the tool is listed for book and wing grants and the open book, as `propose_notes_to_book` is. **P-1169-B2a-3 sustained, PROVISIONAL:** a readable gathering's sentence is a refusal, as its siblings' are.
 - **The Mac suites owed** by sessions 1 and 2a ride the one window after 2b; the pin on the new Activity words is compiled and not yet run.
 
+### Batch 2, session 2b — list_tags
+
+**LIVE STATUS** (a line is flipped in the commit that lands its piece; a claim not yet verified says PENDING)
+
+| # | Piece | Contract | Status |
+|---|---|---|---|
+| B2b-0 | `list_arrivals`: a kind this build does not know carries no `why` (the pin red first) | A-1169-10 | NOT STARTED |
+| B2b-1 | `list_tags`: the catalog entry, the core read driven from the notes, the reach, its wire suite written first | A-1169-6 | NOT STARTED |
+| B2b-2 | Its Activity words in both tenses (`MCPPaneCopy`), its rows on `list_my_activity`, its two-store arms | A-1169-6, G-2, G-7 | NOT STARTED |
+| B2b-3 | Its arms in `MCPNarrowAndRevokeServerTests`: a count, a tag only the departed note wears, a tag on one of its blocks | §13 O-1, headless | NOT STARTED |
+| B2b-4 | The MCP module and the touched core suites, headless; the app target compiled | — | NOT STARTED |
+| B2b-5 | The comment pass; this record brought current; the Mac suites this session adds, by type name | — | NOT STARTED |
+
 ## 11. Waiting on her (asked in the L-mcp tab, 2026-12-23, late evening MST)
 
 1. **VX-146's write half.** Her Nov 24 ruling widened VX-146 to URL references written on the wire (attach at write new; remove and reorder at edit; a file reference stays hers). This umbrella is the reads. Build the write half here as a fourth batch, or seat it as its own ticket for a later run? Until answered: the read is built, VX-146 stays open.
