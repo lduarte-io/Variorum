@@ -31,7 +31,7 @@
 
 **Tickets.** VX-1259 closes at the merge. Born: VX-1398 (the find bar's dead-key accent, left without a ticket when VX-1293 closed on R-1259-5), VX-1399 (AppSpec's line about where All wings sits in the wing menu; round 3, finding 4) and VX-1400 (the upgrade-and-send test, to land after the release).
 
-**Open.** The release itself, which she cleared on 2026-12-24 (R-1259-15, R-1259-16) and which then stopped at its first build: main did not compile in the Release configuration (VX-1405, its own record `notes/plans/fixes/vx-1405-release-build-compiles.md`). The old-client upgrade check she added (R-1259-7), not yet run. The server's access token, dead and hers to replace. Done and no longer open: her read of the release notes (R-1259-8), her look (HER LOOK below), her wording review of the Delete Wing sentence (R-1259-14). LIVE STATUS below is the truth about each.
+**Open.** The release itself, which she cleared on 2026-12-24 (R-1259-15, R-1259-16) and which then stopped at its first build: main did not compile in the Release configuration (VX-1405, its own record `notes/plans/fixes/vx-1405-release-build-compiles.md`). The old-client upgrade check she added (R-1259-7), not yet run. The server's access token was dead and she replaced it (THE RELEASE). Done and no longer open: her read of the release notes (R-1259-8), her look (HER LOOK below), her wording review of the Delete Wing sentence (R-1259-14). LIVE STATUS below is the truth about each.
 
 ## LIVE STATUS
 
@@ -50,8 +50,8 @@
 | Her answer on the offered line for people with more than one device (round 2, finding 6) | DONE — not added (R-1259-13) |
 | Her wording review of the Delete Wing confirm's sentence (VX-1331, R-1321-8) | DONE — kept as built (R-1259-14) |
 | Her look (VX-1286) | DONE — 2026-12-24, 00:45 to 01:08, all twelve items answered (HER LOOK) |
-| The old-client upgrade check (R-1259-7) | THE PROCEDURE IS WRITTEN AND THE 1.6 BUILD MADE (`notes/plans/vx-1259/old-client-check.md`); its ladder's round 1 found 5 majors and round 2 found 2, every finding fixed and pinned offline; round 3 is next; NOTHING RUN. Hers, all answered: test builds only (R-1259-9), the reset (R-1259-10), go as designed (R-1259-11) |
-| The release | CLEARED BY HER 2026-12-24 (R-1259-15, R-1259-16). THE FIRST BUILD STOPPED: main does not compile in the Release configuration (VX-1405). Nothing was notarized, published or installed. It resumes when VX-1405 has merged; the server's access token is dead and hers to replace before the old-client check or the server update can run |
+| The old-client upgrade check (R-1259-7) | THE PROCEDURE IS WRITTEN AND THE 1.6 BUILD MADE (`notes/plans/vx-1259/old-client-check.md`); its ladder's round 1 found 5 majors, round 2 found 2 and round 3 found 1, every finding fixed and pinned offline; round 4 is next; NOTHING RUN. Hers, all answered: test builds only (R-1259-9), the reset (R-1259-10), go as designed (R-1259-11) |
+| The release | CLEARED BY HER 2026-12-24 (R-1259-15, R-1259-16). THE FIRST BUILD STOPPED: main does not compile in the Release configuration (VX-1405). Nothing was notarized, published or installed. It resumes when VX-1405 has merged. The server's access token, found dead at 01:15, was replaced by her at 01:33; the marker reads 15 and the grant sweep's baseline is taken |
 
 ## THE SIX FINDINGS
 
@@ -214,7 +214,9 @@ CLEARED BY HER on 2026-12-24 (R-1259-15, R-1259-16), and stopped at its first bu
 
 **The first build, 2026-12-24 01:12 to 01:16.** `Tools/Release/release.sh --version 1.7` from a clean checkout of main's tip `952e8b6a0` (`~/dev/variorum-release-17`, used so that no other session's commit could move the tree under the script), under the stage claim `vx-1259`. Its preflight passed whole ("zero Variorum instances", "notary credential 'VariorumNotary' answers", "this host may script Finder", "Variorum-1.7.dmg is unpublished (the DMG host answers 404) and unbuilt here", build number 17133). Its archive failed: "** ARCHIVE FAILED **", "BookPanelView.swift:618:45: error: cannot find 'BookPanelDropProbe' in scope" (and at 624), "release.sh exit 5". Two lines of the Book Panel name a Debug-only type, so main had not compiled in the Release configuration since 2026-12-14, and no gate builds that configuration. Nothing was notarized, published or installed, and no `Releases/1.7` folder was made. The fix is VX-1405; the build number 17133 is dead, since the fix's merge moves the count. The console log is kept at `~/dev/variorum-builds/1.7-release-console.log` on the Pro.
 
-**The server's access token is dead.** The read-only marker probe through `Tools/prod-read.sh` answered `{"message":"Invalid access token"}` at 01:15. Every server tool reads that token: the probes, the test account's reset, the deploy. Replacing it is hers; neither the old-client check nor the server update can run before.
+**The server's access token was dead, and she replaced it.** The read-only marker probe through `Tools/prod-read.sh` answered `{"message":"Invalid access token"}` at 01:15. Every server tool reads that token: the probes, the test account's reset, the deploy. She replaced it in the credentials file at 01:33 (its value never passed through this session or a chat). Read right after, both read-only: the marker, `[{"marker":15}]`; and the grant sweep's BASELINE, 70 rows, 65 OK · 5 INFO, none mismatched, unexpected or missing, kept at `~/dev/variorum-builds/1.7-window/grant-sweep-before.json` on the Pro. The sweep after the deploy must read the same.
+
+**The phone's builds carry code-coverage instrumentation** (found by the capture-lag effort, confirmed here on the staged build's binary: its `__llvm_prf_*` and `__llvm_cov*` sections). It is in the November build on her phone too, so it is not new. A settings read resolves it for the build action of both schemes and not for the Mac's archive action, which is the release's road; the exported Mac app's binary is read before anything is notarized. Whether 1.7's phone build goes on as built or rebuilt without it is put to her.
 
 The waits as they stood before her go, each now settled or named above:
 
