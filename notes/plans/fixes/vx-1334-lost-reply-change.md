@@ -207,6 +207,8 @@ Both were put to her by the question tool in this effort's tab on 2026-12-23 at 
 
 **VX-1407 — her word, relayed by the coordinator of the window's efforts (2026-12-24, 02:37).** Of the bug the cold read uncovered: "I agree with this being made high priority and being the next sync slot". So VX-1407 is the next sync effort, on its own, with its own design read; it is not a rider here and R-1334-2 stands. The third choice first put to her under P-1334-1 (build the family-aware repair in this effort) is therefore that effort's: her choice here is whether the put-back stands, or stays as today until that repair exists. Its design reads this branch where it differs from main, and says whether it lifts D-4's condition 4.
 
+**What VX-1407's design says about condition 4 (from that effort's lead after its first cold read, 2026-12-24; its record is `notes/plans/fixes/vx-1407-put-back-keeps-words.md` §3.8 on branch `vx-1407-put-back-keeps-words`).** With its repair built, `isOwnDeleteMeetingAPutBack` can be lifted for a note's own row only, as a table test inside that function and never by removing it: the repair follows a note's deletes, not a block's, a book's or a tag's, and those still need today's road. That lift is built in VX-1407's diff, after its repair, and only at her answer to P-1334-1. Even lifted, a tag, a place in a book or a reference added on the other device in the gap would be lost where today's road returns it; no words would be. **This branch ships the condition as it is.** Her questions page says so.
+
 **How questions reach her from here on:** in plain chat in this tab and in the effort's file on her questions page, never by the question tool. The dialog held this session for two hours twenty minutes; it read no message and no builder result while it waited.
 
 ## 5. Acceptance — one unit, and its evidence
@@ -327,7 +329,7 @@ The phone's suites run on a simulator of this effort's own, addressed by id. A b
 | 0d | The call and the riders put to her | DONE — R-1334-1 (remember what was sent), R-1334-2 (no riders); section 4 |
 | 0e | The build design (section 3.6) and its cold read | DONE — 0 BLOCKER · 4 MAJOR · 4 MINOR · 3 NIT, every one dispositioned in 3.6; the design amended in place; VX-1407 minted; P-1334-1 asked of her |
 | 1 | Batch 0 — the failing replays (pins only; no production line) | DONE — BATCH 0 RECORD in section 9: 120 new red assertions held, the put-back confirmed, the pins that must not move green |
-| 2 | Batch 1 — the fix, to her ruling | IN PROGRESS — pieces 1 to 3 built and green; 4 to 8 written, not run; PAUSED at 04:22 with every build on the machine, for another effort's timed tests; the builder's record is current at `16be93f9a`. P-1334-B1-1 ruled (under BATCH 1's record). `main` merged in again between agents |
+| 2 | Batch 1 — the fix, to her ruling | IN PROGRESS — the rule, the echo check, the flipped pins, the new pins, the eight reverts and the comment pass are DONE and green by the builder's record at `1cdefe788` (50 known issues: the put-back pin's 48 for P-1334-1, pin 7c's 2 for VX-1407). LEFT, core-only: the engine suites, the randomized test (default seeds with 131, then 1 to 1000), the whole core run. Held twice by machine-wide build pauses (04:22 to 05:05; 07:33 to the stage coordinator's word). `main` merged in between agents each time |
 | 3 | The review ladder | NOT STARTED |
 | 4 | The hosted suites at a stage window; the gate | NOT STARTED |
 | 5 | The real round on the test accounts | WAITS on the 1.7 release's server update |
@@ -509,7 +511,9 @@ The record is accepted. Checked, not trusted: the eight commits `aee855c32`…`e
 
 **BATCH 1 IS OPEN (2026-12-24).** Not done yet: everything marked NOT STARTED or PENDING below. A fresh session finishes the batch from this record and the brief above alone. No revert is in flight.
 
-**From 06:02 a run starts only while under three builds run on the machine, and nothing of this batch runs from 07:35 until the orchestrator says builds are free (both the stage holder's rules).** Builds were paused from about 04:20 to 05:05, at the orchestrator's word, for another effort's timed tests; the batch resumed at 05:05 in the same session. The build of pieces 4 to 8 was stopped partway: a pause, not a failure. `swift build --product VariorumCoreTests` builds the core tests without the MCP tests.
+**HELD from 07:33 (2026-12-24) until the orchestrator says "BUILDS FREE" (the stage holder's second pause). Nothing of this batch is building or running, and no revert is applied.** From 06:02 a run starts only while fewer than three builds run on the machine. The earlier pause was from about 04:20 to 05:05. The core tests stand built from the committed sources (07:22, `swift build --product VariorumCoreTests`), so the first three steps below need no build, only `swift test --skip-build`.
+
+**What is left, in order:** (1) every suite that drives the engine, which is also D-7's check that no refused row moved from `deferred` to `rejected`; (2) the randomized test's default run with seed 131; (3) the randomized test on 1 to 1000 (about six seconds a seed at low priority under load, so about 100 minutes; it may run in ranges); (4) a full build with the MCP tests, the whole core run, then `PurgeSweepTeardownTests` alone; (5) the record closed.
 
 ##### LIVE STATUS
 
@@ -519,16 +523,16 @@ The record is accepted. Checked, not trusted: the eight commits `aee855c32`…`e
 | 1 | The schema commit: `sync_sent`, `v1_41_sync_sent`, the local-only registration, the recreation map | DONE (this commit): `SyncSentSchema`, `v1_41_sync_sent`, `SyncSchema.localOnlyTables`, `LocalMachineryRecreation.ddl`; `SyncSentSchemaTests` 3 of 3; the walk, the recreation, the export, import and classifier suites green unmodified (102 tests in 13 suites) |
 | 2 | The digest (D-2) and its unit tests | DONE (this commit): `Sync/SyncRowDigest.swift` (`SyncRow.contentDigest`, `differingColumns`); `SyncRowDigestTests` 12 of 12, a row of every synced table through the wire with a whole REAL, a fraction and the negative zero |
 | 3 | Written before the call (D-3) and its pins | DONE (this commit): `Sync/SentRows.swift`; the write before the call in `push`; the clears at every site D-4 names; `SentRowsTests` 8 of 8 (a thrown upload, the set, a chunk whose record cannot be written, a reopened store, the purged family's second chunk, a ledger purge, the reload, a refusal with no row) |
-| 4 | The one function, its two call sites, the clears, the harness invariant, the counters (D-4, D-6, D-7) | DONE: `meetServerRow` with its two call sites, the counters, the harness invariant; P-1334-B1-1 seen red, then green. The wait-for-a-download conditions were then named as one function (`refusalMustWait`, conditions unchanged): PENDING its run |
+| 4 | The one function, its two call sites, the clears, the harness invariant, the counters (D-4, D-6, D-7) | DONE: `meetServerRow` with its two call sites, the counters, the harness invariant; P-1334-B1-1 seen red, then green; the wait-for-a-download conditions named as one function (`refusalMustWait`, conditions unchanged), green in the reverts' control run. PENDING: D-7's check, a run of the suites that read `deferred` |
 | 5 | The echo check (D-10): the hook, the harness, the Debug app's wiring | DONE in the core: `EchoCheckTests` 5 of 5, and no echo differed on any suite run so far. PENDING: the whole run; the app's block is UNVERIFIED since it was moved (owed) |
 | 6 | The pins flip (all but the put-back pin) | DONE: green; the put-back pin still holds its 48 |
 | 7 | New pins a to h | DONE: green, both roads and every cell; 7c with the reply heard is red and held for VX-1407 (2 known issues) |
 | 8 | The randomized test without its set-aside: the default seeds, then 1 to 1000 | IN PROGRESS: every invariant green on the first 27 default seeds; seed 131 then added to the default run (none of the 27 laid a colour on a row landed unheard). PENDING: the default run with 131, then 1 to 1000 |
-| 9 | The seven reverts | IN PROGRESS: one throwaway build with the eight switches (see the reverts); the tree is MID-REVERT until this row says restored |
+| 9 | The seven reverts | DONE: the control green, all eight red where they should be, the three files restored and the diff empty |
 | 10 | Existing suites green unmodified; every outside file that had to change, listed first | NOT STARTED |
 | 11 | The whole core run, then `PurgeSweepTeardownTests` alone | NOT STARTED |
-| 12 | The final comment pass | NOT STARTED |
-| 13 | What is OWED to the orchestrator, listed | NOT STARTED |
+| 12 | The final comment pass | DONE over every file touched: the engine header, `push`'s doc, the refused upload's "a lost-ack echo's current is live" (gone with the sentence), the echo guard, both reports' counters, `Merge.swift`'s header. `merge`'s own table stands: it is still true of `merge`, which is now entered only when the row is news. To be looked over once more at the end |
+| 13 | What is OWED to the orchestrator, listed | DONE: listed below |
 
 ##### Tests outside this batch's own files that have to change (each listed before the change)
 
@@ -579,20 +583,22 @@ The record is accepted. Checked, not trusted: the eight commits `aee855c32`…`e
 
 ##### The reverts
 
-**ANNOUNCED: the reverts run from ONE throwaway build.** `Merge.swift`, `SentRows.swift` and `SyncRowDigest.swift` are changed so that `VX1334_REVERT=<id>` in the environment picks one of the eight reverted behaviours, and unset is the committed one, which is run first as the control. A rebuild takes 14 minutes under the machine's load, so eight of them would not fit; one behaviour is live per run all the same. The three files are NEVER committed in that state: they are restored with `git restore --staged --worktree` and checked by an empty `git diff -- Sources`. If this record says so and the tree shows `vx1334Revert`, the tree is mid-revert: restore those three files.
+**Run and restored (06:53 to 07:04).** One throwaway build held all eight: `Merge.swift`, `SentRows.swift` and `SyncRowDigest.swift` changed so that `VX1334_REVERT=<id>` in the environment picked one reverted behaviour and unset was the committed one. A rebuild takes 14 to 22 minutes under the machine's load, so eight of them did not fit; one behaviour was live per run all the same. The three files were never committed in that state; they were restored with `git restore --staged --worktree`, and `git diff -- Sources Tests` was empty. Each run is `--filter 'LostReply|SentRowsTests|EchoCheckTests'`, 35 tests in 5 suites.
 
-| # | The revert | What must go red | Result |
+The control, no revert picked: "Test run with 35 tests in 5 suites passed after 12.058 seconds with 50 known issues."
+
+| # | The revert | What had to go red | The run (issues, the 50 known ones included) |
 |---|---|---|---|
-| i | case 1 switched off | every lost-reply pin | PENDING |
-| ii | the digest compares raw values (a whole REAL stays a REAL) | the note pins; the take's lock and text pins on the take stay green | PENDING |
-| iii | one value per row in place of the set | the two-lost-replies pin | PENDING |
-| iv | the ticket's version rule (0 against 1) in place of the digest | the emptied-server standing pin | PENDING |
-| v | condition 2 dropped | pin 7b, both | PENDING |
-| vi | condition 3 dropped | pin 7a | PENDING |
-| vii | condition 4 dropped | pin 7c, the reply lost | PENDING |
-| viii | the record written for rows no longer queued (D-3's clause; not in the brief's list) | the purged family's second chunk | PENDING |
+| i | case 1 switched off | every lost-reply pin | RED, 198 issues: 148 new, in 11 tests — both new-row pins, every pin of rows long held, the half-landed one, 7e's cells without another device, 7g, 7h. The two cells of a tag put on and then taken off are red only in the count of own uploads known: her taking it off already stood, because a local delete mark rides over the server's row today (E5) |
+| ii | the digest compares raw values (a whole REAL stays a REAL) | the note pins; the pins on a take stay green | RED, 203 issues: every note pin's expectations. The take's text and lock pins and the tag-colour pin are green in every expectation of their own; in them only the harness's echo check fires, on the note's row beside them. That check reported 71 times and named one thing: `container`, `churn_accumulator` |
+| iii | one value per row in place of the set | the two-lost-replies pin | RED, 114 issues: that pin and the set's own test, AND every upload-first road: an upload writes down what it sends before its refusal comes back, so one value per row has already forgotten the sending the refusal answers with. The set is needed on every refused upload, not only after two lost replies |
+| iv | the ticket's version rule (0 against 1) in place of the digest | the emptied-server standing pin | RED, 189 issues: that standing pin (3), and every pin of a row synced long ago |
+| v | condition 2 dropped | pin 7b, both | RED, 66 issues: the setting (8) and the pin (8), nothing else |
+| vi | condition 3 dropped | pin 7a | RED, 56 issues: that pin (5), and one count in the thrown-upload test (rows still as sent upload once more) |
+| vii | condition 4 dropped | pin 7c, the reply lost | RED, 79 issues: that half (4), pin 7d (19), P-1334-B1-1's pin (6), and the put-back pin's 48 known issues no longer recorded: with the condition lifted the put-back stands, which is the other answer to P-1334-1 |
+| viii | the record written for rows no longer queued (D-3's clause; not in the brief's list) | the purged family's second chunk | RED, 52 issues, both that test's: the entry stands ("remembered as sent, yet no longer queued — variant …", the harness's own check), and the table is not empty |
 
-P-1334-B1-1's pin is seen red on the literal condition before the condition is changed, so it needs no revert of its own.
+P-1334-B1-1's pin was seen red on the literal condition before the condition was changed, so it needed no revert of its own.
 
 ##### OWED to the orchestrator (nothing here was run by this batch)
 
