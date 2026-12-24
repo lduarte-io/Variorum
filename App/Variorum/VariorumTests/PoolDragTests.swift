@@ -220,7 +220,7 @@ struct PoolDragTests {
 /// an NSTextView destination and can never drive a `.dropDestination`. That
 /// asymmetry is why this pin exists here and why the chapter-drag half of the
 /// same class stays honestly unpinnable.
-private final class FakePoolDraggingInfo: NSObject, NSDraggingInfo {
+final class FakePoolDraggingInfo: NSObject, NSDraggingInfo {
     private let pasteboard: NSPasteboard
     init(pasteboard: NSPasteboard) { self.pasteboard = pasteboard }
     var draggingDestinationWindow: NSWindow? { nil }

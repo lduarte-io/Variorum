@@ -117,8 +117,8 @@ struct BookStructureModelTests {
         #expect(Drag.decode(Drag.post("p1").payload) == .post("p1"))
         #expect(Drag.chapter("x").payload != Drag.post("x").payload,
                 "the same id means two different things — the prefix is why")
-        // Every other drag in the app is a bare id or a differently-prefixed
-        // one; none of them may act on a book's structure.
+        // Words that are no book drag's — a bare id, another board's prefix —
+        // name nothing; none of them may act on a book's structure.
         for foreign in ["s1", "p1", "lens-move:b1", "", "book-chapterish:s1"] {
             #expect(Drag.decode(foreign) == nil, "\(foreign)")
         }
