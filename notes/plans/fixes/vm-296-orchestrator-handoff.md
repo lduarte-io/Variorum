@@ -1,8 +1,8 @@
 # VM-296 — the orchestrator's handoff (drafted early, kept current)
 
-**STATUS: DRAFT. No cutover has happened.** The first orchestrator (tab `L-capture`) still holds the run. This file
-is written before it is needed, so that a successor can start from the repo alone. Slots marked PENDING are filled
-at the seam. The run's record is `notes/plans/fixes/vm-296-capture-box-lags.md`; this file never repeats it.
+**STATUS: READY FOR A SUCCESSOR, 2026-12-24 05:00.** The first orchestrator (tab `L-capture`) has reached the seam it
+named: the first simulator readings are recorded and read, and two questions are with her. Its context is near its
+limit. A successor starts from this file; until one announces itself the first tab still answers messages. The run's record is `notes/plans/fixes/vm-296-capture-box-lags.md`; this file never repeats it.
 
 ## The role, as it stands
 
@@ -39,10 +39,14 @@ with Open and not fixed (the record's §2). Nothing under `Features/Write/` or `
 | Her phone's table on today's build | quoted in the record's §3.9; the whole of it is in the wave's private records | read §3.9 |
 | Unit T (the road out of the box) | done by reading: `notes/plans/fixes/vm-296-open-trace.md`; an interim note on VM-77 | read its summary and §7 |
 | Unit S, part one | built: the probe, the hosted test, the tap UI test | the record's §10.2 |
-| Unit S, part two | the Open arm written and NOT compiled; the compile waits for the stage holder's "app builds free"; the run waits for its GO | §10.2's LIVE STATUS; `git log` |
-| The first readings | PENDING | §10.2 "The first readings" |
-| Is a tap fix worth making, and does today's layout allow one | PENDING: the architect's judgment after the first readings, told to her before any fix | the record's §4 and §5 |
-| Unit F (the fix) | not started | the record's §9 |
+| Unit S, part two | built and RUN once (the stage turn of 04:21 to 04:47, released early) | §10.2's LIVE STATUS; `git log` |
+| The first readings | RECORDED: §10.2 "The first readings", every line in `notes/plans/fixes/vm-296-first-readings.txt`. Not standing: the control's times (a spoiled stretch), the hosted counts, an Open with the keyboard down | read them |
+| Is a tap fix worth making, and does today's layout allow one | JUDGED (the record's §3.11): the wait is the keyboard's own rise; a fix exists in today's layout and makes the rise look right, not shorter. **Her word is asked (Q-5) and nothing is built before it** | the record's §3.11 and §8 |
+| Open | traced and read (§3.10, §3.11): the main thread is held about 700 ms, most likely in the note's call for the keyboard while the box's is leaving. **Q-6 asks her whether she wants the cure as a proposal**; her ruling stays trace only | §3.11, §8; VM-77's interim comment |
+| The next stage turn | owed: the control alone in a clean stretch, the Open suite with one Debug mark in `MobileTiming.noteRendered()` and a Debug-only act that puts the keyboard away, the Open's recording (the rulings are §10.5). About twenty minutes; REQUEST it from `dec23-stage` with a FRESH builder briefed from §10.3, §10.5 and §10.2 | §10.5 |
+| Unit F (the fix) | not started; waits on Q-5. If she says yes: the builder proposes the design first (one motion for the rise, in the box and the shelf), the architect rules, a count or a frame check red on today's tree, then the ladder. The hosted stand-in is mended then, as the pin | the record's §9, §10.5 |
+| Her phone's build | she chose to install 1.7 as built, with the coverage counters (her words in the release run's tab, 2026-12-24). Every phone reading before and after is on an instrumented build; a build without them is what would make a clean comparison possible | the record's §3.8 |
+| Her questions page for this tab | `waves/dec23-wave/questions/L-capture.md` in the business repo; rewrite and commit it by path when a question opens, changes or is answered | read it |
 | Unit M (her phone, the pooled sitting) | requested through the coordinator; what P-phone keeps is owed back | the record's ledger rows 3 and 5 |
 | The product read by a fresh reader | owed before the run is called complete (the coordinator arranges it) | the wave's accepted lineup |
 
@@ -87,7 +91,10 @@ round, findings repo-first).
 
 ## Open with her
 
-- Nothing waits on her now. Later: which way a fix reaches her phone (the next released phone build, or a second
+- **Q-5** (the tap fix: now, in the box and the shelf, or left for the rebuild) and **Q-6** (the Open cure as a
+  proposal, or left on VM-77), both asked 2026-12-24 in the tab and on her questions page. Record her answers in the
+  record's §12 as she gives them.
+- Later: which way a fix reaches her phone (the next released phone build, or a second
   short sitting she grants), asked only once a fix exists.
 
 ## At close (owed, beyond the skill's closeout)
