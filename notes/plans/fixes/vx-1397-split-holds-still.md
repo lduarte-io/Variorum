@@ -635,14 +635,14 @@ This answers the objection on the record: shape B should not be built without a 
 | `main` merged into the branch | DONE, `f36cc3cec` (`main` at `7c961d4c9`: `a5b970bd1` and one notes-only commit after it), no conflict |
 | The phone target still compiles | YES: `xcodebuild build -scheme VariorumMobile -destination 'generic/platform=iOS Simulator'`, no simulator booted: `** BUILD SUCCEEDED **`, 03:55. The phone's own suites are not run here |
 
-**Builds are free for this run since 05:05.** (The orchestrator stopped the first build of `v1` at 04:21 by its own process id, for another effort's timed tests: its log ends `** TEST BUILD INTERRUPTED **`, `EXIT 75`, which is that stop and not a build error.) A tree that differs from its commit under `App/Variorum/Variorum` is one of the three reverts being built: `git checkout -- App/Variorum/Variorum` puts it back.
+**Builds are free for this run since 05:05.** (The orchestrator stopped the first build of `v1` at 04:21 by its own process id, for another effort's timed tests: its log ends `** TEST BUILD INTERRUPTED **`, `EXIT 75`, which is that stop and not a build error.) **No revert is in flight; the tree is clean.** Builds pause at 07:45 for about an hour. **The first claim (the clean run) has all it needs.** The second needs `v2` and `v3`.
 
 | Products, under `App/Variorum/DerivedData/vx1397-u1a-variants/` | State |
 |---|---|
 | `clean`, built again from the tip | SET ASIDE, `** TEST BUILD SUCCEEDED **`, 05:45 |
 | `v1` | SET ASIDE, `** TEST BUILD SUCCEEDED **`, 06:22 |
-| `v2` | next: it starts when no more than two other builds run on the machine, and not after 07:00 (a pause holds every build from 07:45 to about 08:45) |
-| `v3` | after it |
+| `v2` | NOT BUILT. It waited from 06:23 to 07:01 for a free slot (three builds at once on the machine; three to five ran all that time) and was not started: it could not have ended before the pause at 07:45 |
+| `v3` | NOT BUILT, after `v2` |
 
 **Then the stage, as two claims:** the clean run in three parts, then the three reverts. No walk is planned by this batch: with the flag off she can see nothing different.
 
