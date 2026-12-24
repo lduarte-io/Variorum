@@ -601,16 +601,16 @@ time below is PENDING until the stage turn; so is every claim that a stand-in or
 
 #### LIVE STATUS (part two, implementer; opened 2026-12-24)
 
-**Not done in this half, by the brief:** no test run, no simulator booted, no app launched. The stage turn is the
-second half's.
+**Not done:** the Open's recording (4b, dropped this turn); an Open with the keyboard away (no way to it was found); a clean
+reading of the control; hosted counts that can be believed; the Release compile owed before the merge request.
 
 | Piece | State |
 |---|---|
-| A · The probe hears an Open: the keyboard told to leave and gone, every keyboard notice in order, the app's own Open spans, the note's screen each time the shell makes it | BUILT (`5feb24bda`; compiled in C). That it reads right is PENDING the run |
-| B · The Open's UI test, and one recorded Open | BUILT (`d97348ea8`; compiled in C). Never run. A class of its own in a file of its own; the keyboard up at the press and put away before it, turn about in one launch, the launch's first Open apart |
+| A · The probe hears an Open: the keyboard told to leave and gone, every keyboard notice in order, the app's own Open spans, the note's screen each time the shell makes it | BUILT (`5feb24bda`; compiled in C) and it reads right: the two clocks agree to 0.1 ms, and its count of the note's screens is the app's own |
+| B · The Open's UI test, and one recorded Open | BUILT (`d97348ea8`; compiled in C) and RUN in E; the keyboard-away leg was NOT REACHED. A class of its own in a file of its own; the keyboard up at the press and put away before it, turn about in one launch, the launch's first Open apart |
 | C · `build-for-testing`, both schemes, Debug | **BUILT** 2026-12-24, on that code with nothing to fix: `VariorumMobile` answered `** TEST BUILD SUCCEEDED **` and `TK2SpikeUITests` answered `** TEST BUILD SUCCEEDED **`, each exit 0, no warning in this run's files. The four UI classes are in the test product and the new probe is in the Debug app. Not compiled in Release since these edits: owed before the merge request |
 | D · The Open arm's run commands | WRITTEN below, after part one's; the run-file edit tried on part one's products, nothing else run |
-| E · The stage turn: the tap whole (steps 1 to 4), then the Open arm, the five checks, the readings | NOT STARTED: waits on the claim line |
+| E · The stage turn, 2026-12-24, 04:22 to 04:47:55 | RUN: steps 1 to 4 and 4a; the device shut down, the claim released with nine minutes of it left. The five checks, the readings, the frame table and what does not stand are under "The first readings" |
 
 #### The two proposals (PROVISIONAL)
 
@@ -812,7 +812,7 @@ Settings; if it still stays, the leg prints `NOT REACHED` and is left out. Which
 The build, when builds are free (one at a time, from `App/Variorum/`):
 
 ```sh
-for scheme in VariorumMobile TK2SpikeUITests; do
+for scheme in TK2SpikeUITests VariorumMobile; do   # the hosted scheme last: the other takes its tests out of the app
   taskpolicy -b xcodebuild build-for-testing -project Variorum.xcodeproj -scheme $scheme -configuration Debug \
     -destination "generic/platform=iOS Simulator" -derivedDataPath DerivedData/vm-296-s ARCHS=arm64 -jobs 4 \
     > DerivedData/vm-296-s/bft-$scheme.log 2>&1
@@ -857,6 +857,243 @@ ffmpeg -v info -y -i $SCREENS/open.mp4 -vf "mpdecimate=hi=256:lo=128:frac=0.001,
 - **What the first Open reading has to settle before its numbers are believed** (each PENDING): the check line reads near
   0; `noteScreen` and the editors the app counted agree; the box's keyboard is told to leave once and the note's is up
   after it; which way put the keyboard away, or that none did.
+
+#### The first readings (2026-12-24)
+
+**Not done, or not settled, first.** The hosted counts are not believed (check 5). The box has no clean control to stand
+beside. No Open was made with the keyboard away. The Open was not recorded (dropped this turn at the orchestrator's word),
+so there is no Open frame table. What the main thread does in the Open's long hold is not seen by this instrument.
+
+**The conditions.** A simulator of an iPhone 17 Pro on iOS 27.0, a Debug build, a fresh library that gained seven notes. One
+boot, clean. **No time below is her phone's.** The instrument's own cost (the counts, and the run-loop watch) is in every
+time.
+
+| Run | From, to | Load, one minute, before and after | Its own result |
+|---|---|---|---|
+| Step 2, hosted | 04:29:05, 04:29:46 | not timed | `Test run with 1 test in 1 suite failed after 25.715 seconds with 2 issues.` RED by its own check |
+| Step 3, first time | 04:30:35, 04:34:20 | 5.39 (6.31 by the stage holder at 04:30:01), 12.25 | `Executed 1 test, with 1 failure (0 unexpected) in 215.761 (215.808) seconds` RED at the control's first tap |
+| Step 4, the recorded tap | 04:35:10, 04:36:23 | not timed | `Executed 1 test, with 0 failures (0 unexpected) in 64.966 (64.972) seconds` GREEN |
+| Step 3, whole | 04:37:49, 04:43:32 | 4.79 (7.38 by the orchestrator at 04:37:14), 7.86 | `Executed 1 test, with 0 failures (0 unexpected) in 337.609 (337.615) seconds` GREEN |
+| Step 4a, the Open | 04:43:32, 04:47:47 | 7.86, 2.59 | `Executed 1 test, with 0 failures (0 unexpected) in 248.007 (248.012) seconds` GREEN |
+
+**Which times are spoiled** (the stage holder's samples, every five seconds; another session's tests ran in the stretch).
+Spoiled: 04:30:27 to about 04:34; 04:40:08 to about 04:44; 04:45:23 to 04:46:33. Clean: 04:38 to 04:40:08; about 04:44 to
+04:45:23; 04:46:33 to 04:47:45. Each reading's own clock time, taken from the test's step times:
+
+- First keyboard 04:38:26 clean. Box taps 04:38:46, 04:39:06, 04:39:26, 04:39:47 clean; 04:40:07 on the edge, counted
+  spoiled; 04:40:27, 04:40:47 spoiled. Control taps 04:41:09 to 04:43:12, **all seven spoiled**.
+- First Open 04:44:15 clean. Opens with the keyboard up: 04:44:46 clean, 04:45:58 and 04:46:29 spoiled, 04:47:00 and
+  04:47:31 clean. The one where the keyboard would not go: 04:45:27 spoiled.
+
+Counts and behaviour stand in every window. Every time is given twice: over all readings, then over the clean ones.
+
+**The five checks**
+
+| # | Asked | Seen |
+|---|---|---|
+| 1 | The probe is found and decodes | YES, in every reading |
+| 2 | The finger's clock is the app's | YES: down to handled 1.8 to 6.1 ms in all 22 records |
+| 3 | The untouched lines are 0 | YES: 0 at all eight sites in 3 s; 0 in 1 s in both hosted arms |
+| 4 | The stand-in reached the layout, the bar's foot at its top | YES (538 and 538), **but not alone**: a real keyboard rose with it in all ten taps, and the test failed itself on that |
+| 5 | The hosted counts and the UI counts agree | **NO.** Shell body, page building, each page, split, box: UI 2, 3, 3, 4, 5; hosted 3, 4, 4, 6, 6 at once and 2, 4, 4, 6, 6 animated. The extra pass is the second keyboard's (the pages are built first at 484, the real one's, then at 476, the stand-in's). **The hosted counts are not used.** Attaching the hardware keyboard from inside the test's app did not keep the real one down. When that is mended the stand-in's constants move too: 20 ms to about 70, and 250 ms to about 396 |
+
+**The tap: what it sets off.** The same in every one of 18 taps on the box (both runs' first and seven, and the clip's
+two), and in all eight on the control, from the caret to rest:
+
+| | Shell body | Page building | Starred, Bookcase, Library bodies | Shelf's split | Box body | Runs over by (after the finger's down) |
+|---|---|---|---|---|---|---|
+| The box | 2 | 3 | 3, 3, 3 | 4 | 5 | 187 ms, 178 to 194 (clean 187, 178 to 193) |
+| The control (Library's search) | 2 | 3 | 3, 3, 4 | 3 | 3 | 168 ms, 163 to 217 (none clean) |
+
+All three pages are built three times for one tap: once when the keyboard's room is taken away, twice for the floor's two
+state writes, as §10.2 read it in the code. The control sets off the same three. The box adds one split and two runs of
+its own body. All of it falls before the keyboard has begun to show much: nothing counted runs during the last 380 ms of
+the rise.
+
+**The tap: the times** (ms, median and range; simulator)
+
+| | Box, all 7 | Box, the 4 clean | Control, all 7 | Control, clean | The launch's first (1, clean) |
+|---|---|---|---|---|---|
+| Finger down to caret | 101.0 (94.3 to 104.4) | 97.4 (94.3 to 101.1) | 79.7 (75.1 to 96.4) | none | 177.1 |
+| Finger up to caret | 34.3 (27.6 to 37.7) | 30.7 (27.6 to 34.4) | 13.0 (8.4 to 29.7) | none | 110.4 |
+| Caret to keyboard announced | 70.0 (63.1 to 72.6) | 70.8 (68.1 to 72.6) | 79.7 (75.4 to 96.2) | none | 144.1 |
+| Announced to up | 396.3 (0.3 to 403.7) | 396.2 (395.3 to 400.3) | 400.3 (392.8 to 410.1) | none | 401.5 |
+| Caret to keyboard up | 468.4 (63.4 to 471.3) | 468.0 (465.3 to 468.9) | 483.1 (468.2 to 496.5) | none | 545.6 |
+| The app's own span for it | 457.4 (455.1 to 461.3), n 6 | 456.5 (455.1 to 458.0) | it has none | none | 520.0 |
+| The main thread's longest hold in the tap | 113.5 (106.9 to 124.5) | 113.2 (109.7 to 124.5) | 109.2 (72.7 to 142.9) | none | 300.4 |
+
+- XCTest's finger is down for 66.7 ms in every tap; that is inside the first row.
+- **Tap 5 is odd:** its keyboard was announced and up in the same moment, twice over, and the app's own span took nothing.
+  The app starts no span when it believes a keyboard is already up. Not looked into. It is in the "all 7" columns.
+
+**The Open, the keyboard up at the press** (ms from the press; simulator)
+
+| | All 5 | The 3 clean | The launch's first (1, clean) |
+|---|---|---|---|
+| The box's keyboard told to leave | 41.0 (38.0 to 43.9) | 42.1 (41.0 to 43.9) | 52.6 |
+| The note's screen first built | 44.9 (42.0 to 48.3) | 45.8 (44.9 to 48.3) | 71.9 |
+| …built the second time | 75.6 (65.6 to 81.1) | 66.1 (65.6 to 75.6) | 226.6 |
+| **Nothing counted runs, for** | 606.7 (592.8 to 610.3) | 607.1 (606.7 to 610.3) | 636.1 |
+| …built the third time | 693.3 (680.4 to 702.4) | 697.8 (693.3 to 702.4) | 947.1 |
+| The box's keyboard gone | 701.9 (685.4 to 708.8) | 706.2 (701.9 to 708.8) | 956.2 |
+| …built the fourth time, the last | 710.6 (691.4 to 716.8) | 714.7 (710.6 to 716.8) | 964.4 |
+| The note's caret; its keyboard announced with it | 746.4 (717.7 to 750.9) | 750.6 (746.4 to 750.9) | 1074.6 |
+| Her words on screen (the app's own mark) | 750.2 (733.5 to 757.5) | 754.9 (750.2 to 757.5) | 1078.0 |
+| The note's keyboard up (the app's own mark) | 1266.2 (1225.4 to 1270.2) | 1267.4 (1266.2 to 1270.2) | 1592.0 |
+| **The main thread's long hold: it begins** | 77.0 (66.7 to 87.3) | 67.4 (66.7 to 77.0) | 207.2 |
+| **…and lasts** | 699.7 (646.5 to 706.2) | 705.1 (699.7 to 706.2) | 886.9 |
+| The filing (the app's own) | 3.0 (2.5 to 3.8) | 3.4 (3.0 to 3.8) | 7.4 |
+
+The two clocks' check read 0.0 in all five and 0.1 in the first. `noteScreen` and the editors the app counted agree: **four
+an Open, every time.** From the press to rest: shell body 3, page building 6, split 8, box 9.
+
+**What these readings say about the trace's candidates** (`vm-296-open-trace.md` §7.1; the simulator only)
+- **The main thread is not idle in the wait.** It comes to rest for a moment once or twice soon after the press, then not
+  again until after her words show. So the wait is not an idle main thread that an animation will wake.
+- **The hold does not begin in the turn that drops the caret and asks for the note** (candidate 2 as written): that turn is
+  over, and the note's screen has been built, before it starts. It ends 16 to 25 ms after her words (the clean three), and
+  the box's keyboard is reported gone inside it, about 50 ms before the words.
+- **The rebuilds do not fill it** (candidate 3): the second is made just before it begins, the third and fourth in its last 80 ms, none in the 600 between.
+- **Candidate 4 is open again.** The trace set the note's caret call aside because the app's short span, last build to
+  words, is at most 83 ms on her phone. Here the third and fourth builds come at the hold's end, and the fourth is at a
+  height (432) that only the note's own keyboard makes, the one with the 52 pt bar. The note asks for that keyboard only
+  after its words are in the page. So, by inference, the caret call had begun before the last build, and the short span
+  starts inside that call and cannot bound it. When the call began is not seen.
+- **The shell is resized once for each movement of a keyboard here, not once a frame:** four editors an Open. Her phone's
+  38 a note are not explained by this reading.
+
+**What stands and what does not**
+- *The box alone:* stands, four clean taps within 4 ms of each other from the caret on.
+- *The box against the control:* **does not stand as times.** The control has no clean reading. (Over all readings the box
+  is no slower from the caret to the keyboard, and about 21 ms slower from the finger's lift to the caret.) As counts it
+  stands. The repeat that would settle it is the whole tap suite, `MobileCaptureBoxTapUITests`, 5 min 43 s as run, so that
+  both are read in one stretch.
+- *An Open with the keyboard up:* stands alone, three clean Opens within 8 ms of each other at the words.
+- *An Open with the keyboard up against one with it away:* **does not exist, and a repeat of this suite would not make it.**
+  A drag on the book list left the keyboard up; so did Settings, opened and closed. The trace's group F needs another way,
+  on the simulator, and her phone's sitting should not count on the gear.
+
+**The recorded tap, frame by frame** (04:36; times from the first frame that shows the caret; 29 frames changed in 457 ms)
+
+| Stretch | The box | The books | The bar |
+|---|---|---|---|
+| Before | One line in its dashed frame, just over the bar | The two lines of the empty shelf, + New Book, today's entry | At the screen's foot |
+| 0 ms | The caret appears in the one line | Unchanged | Unchanged |
+| 68 ms | **The dashed frame is gone at once.** The hint and the caret stay where they were, with nothing round them | A band of the bar's colour, empty, jumps in across the middle of the page, where the bar will end | Starts up, the keyboard under it |
+| 73 to 93 ms | The hint stands still | Unchanged, the empty band with them | Rising toward the hint |
+| 112 to 132 ms | **The bar runs over the hint:** its words and the hint's are drawn on top of each other; the hint moves up in steps and is caught again | Unchanged | Rising with the keyboard |
+| 153 ms | The hint is above the bar, in the white below the band | Unchanged | Rising |
+| 167 ms | **The hint and the caret are nowhere** | Unchanged | Rising |
+| 185 ms | A flat dashed frame, less than a line high, appears above the band with the hint falling out of its foot | Unchanged | Nearly at the band |
+| 202 to 285 ms | The frame grows upward, the hint at its top | **Covered as it grows:** today's entry first, then + New Book, cut through as it passes | Meets the band |
+| 303 ms | Full size | Only the two lines are left | Closing on its place |
+| 318 to 457 ms | Still | Still | The bar and the keyboard settle the last few points |
+
+After that only the caret blinks. The frames are local (`notes/plans/vm-296-screens/tap-rise/`). Step 6's first command
+wrote fewer pictures than it logged, so a picture's number was not its frame's; the rise was taken again with
+`-fps_mode passthrough`.
+
+**Seen on the way, not this unit's.** In the first run the Library's search, left by the Bookcase door with its keyboard up
+and come back to by the Library door, had the keyboard up again and kept it for the four seconds the test waited. The
+search's own code gives its caret up when its page is hidden. Whether the keyboard stood over the Bookcase in between was
+not read.
+
+**Mended in the turn:** the hosted scheme is built last (the UI scheme's build takes the hosted tests out of the app; found
+as "missing test product", relinked in 38 s, nothing recompiled); the control's taps end with the search's own return key
+(`9cc0922b7`), and the control can be run alone as `MobileLibrarySearchTapUITests`.
+
+**What would settle the hold, on the simulator.** One Debug line in `MobileTiming.noteRendered()` (`Features/Perf`, inside
+the edge): the note calls it when its words are in the page, just before it asks for the caret, so it would cut the hold
+in two. Not added: it is not in the brief.
+
+**The lines, verbatim.** The times, the caret-to-rest and press-to-rest counts, one tap and one Open whole; every other
+line, all five runs, is in `notes/plans/fixes/vm-296-first-readings.txt`.
+
+```
+VM296-TAP|ui|first|finger down to handled|n=1|median=6.1|min=6.1|max=6.1|ms
+VM296-TAP|ui|first|finger down to caret|n=1|median=177.1|min=177.1|max=177.1|ms
+VM296-TAP|ui|first|finger up to caret|n=1|median=110.4|min=110.4|max=110.4|ms
+VM296-TAP|ui|first|caret to keyboard announced|n=1|median=144.1|min=144.1|max=144.1|ms
+VM296-TAP|ui|first|caret to keyboard up|n=1|median=545.6|min=545.6|max=545.6|ms
+VM296-TAP|ui|first|keyboard up to the last run|n=1|median=0.0|min=0.0|max=0.0|ms
+VM296-TAP|ui|first|the app's own box-to-keyboard span|n=1|median=520.0|min=520.0|max=520.0|ms
+VM296-TAP|ui|first|boxBody caret-to-rest|n=1|median=5|min=5|max=5|count
+VM296-TAP|ui|first|libraryBody caret-to-rest|n=1|median=3|min=3|max=3|count
+VM296-TAP|ui|first|noteScreen caret-to-rest|n=1|median=0|min=0|max=0|count
+VM296-TAP|ui|first|shelfBody caret-to-rest|n=1|median=3|min=3|max=3|count
+VM296-TAP|ui|first|shelfSplit caret-to-rest|n=1|median=4|min=4|max=4|count
+VM296-TAP|ui|first|shellBody caret-to-rest|n=1|median=2|min=2|max=2|count
+VM296-TAP|ui|first|shellPages caret-to-rest|n=1|median=3|min=3|max=3|count
+VM296-TAP|ui|first|starredBody caret-to-rest|n=1|median=3|min=3|max=3|count
+VM296-TAP|ui|box|finger down to handled|n=7|median=2.1|min=1.9|max=3.8|ms
+VM296-TAP|ui|box|finger down to caret|n=7|median=101.0|min=94.3|max=104.4|ms
+VM296-TAP|ui|box|finger up to caret|n=7|median=34.3|min=27.7|max=37.7|ms
+VM296-TAP|ui|box|caret to keyboard announced|n=7|median=70.0|min=63.2|max=72.6|ms
+VM296-TAP|ui|box|caret to keyboard up|n=7|median=468.3|min=63.5|max=471.3|ms
+VM296-TAP|ui|box|keyboard up to the last run|n=7|median=0.0|min=0.0|max=19.2|ms
+VM296-TAP|ui|box|the app's own box-to-keyboard span|n=6|median=457.4|min=455.1|max=461.3|ms
+VM296-TAP|ui|box|boxBody caret-to-rest|n=7|median=5|min=5|max=5|count
+VM296-TAP|ui|box|libraryBody caret-to-rest|n=7|median=3|min=3|max=3|count
+VM296-TAP|ui|box|noteScreen caret-to-rest|n=7|median=0|min=0|max=0|count
+VM296-TAP|ui|box|shelfBody caret-to-rest|n=7|median=3|min=3|max=3|count
+VM296-TAP|ui|box|shelfSplit caret-to-rest|n=7|median=4|min=4|max=4|count
+VM296-TAP|ui|box|shellBody caret-to-rest|n=7|median=2|min=2|max=2|count
+VM296-TAP|ui|box|shellPages caret-to-rest|n=7|median=3|min=3|max=3|count
+VM296-TAP|ui|box|starredBody caret-to-rest|n=7|median=3|min=3|max=3|count
+VM296-TAP|ui|search|finger down to handled|n=7|median=2.0|min=1.9|max=2.3|ms
+VM296-TAP|ui|search|finger down to caret|n=7|median=79.7|min=75.1|max=96.4|ms
+VM296-TAP|ui|search|finger up to caret|n=7|median=13.0|min=8.4|max=29.7|ms
+VM296-TAP|ui|search|caret to keyboard announced|n=7|median=79.7|min=75.4|max=96.2|ms
+VM296-TAP|ui|search|caret to keyboard up|n=7|median=483.0|min=468.2|max=496.5|ms
+VM296-TAP|ui|search|keyboard up to the last run|n=7|median=0.0|min=0.0|max=0.0|ms
+VM296-TAP|ui|search|boxBody caret-to-rest|n=7|median=3|min=3|max=3|count
+VM296-TAP|ui|search|libraryBody caret-to-rest|n=7|median=4|min=4|max=4|count
+VM296-TAP|ui|search|noteScreen caret-to-rest|n=7|median=0|min=0|max=0|count
+VM296-TAP|ui|search|shelfBody caret-to-rest|n=7|median=3|min=3|max=3|count
+VM296-TAP|ui|search|shelfSplit caret-to-rest|n=7|median=3|min=3|max=3|count
+VM296-TAP|ui|search|shellBody caret-to-rest|n=7|median=2|min=2|max=2|count
+VM296-TAP|ui|search|shellPages caret-to-rest|n=7|median=3|min=3|max=3|count
+VM296-TAP|ui|search|starredBody caret-to-rest|n=7|median=3|min=3|max=3|count
+VM296-TAP|ui|box|timeline|tap=1|touchDown 0.0, touchDownHandled 2.2, touchUp 66.7, caret 101.1, keyboardWillShow 171.1, keyboardDidShow 566.4|111.1 boxBody, 111.4 shelfSplit(586), 111.5 boxBody, 158.7 shellPages(484), 159.2 libraryBody, 160.1 shelfBody, 160.4 shelfSplit(292), 160.5 boxBody, 161.6 starredBody, 180.8 shellBody, 181.1 shellPages(484), 181.5 libraryBody, 182.4 shelfBody, 182.8 shelfSplit(292), 182.8 boxBody, 183.3 starredBody, 186.1 shellBody, 186.3 shellPages(484), 186.7 libraryBody, 187.4 shelfBody, 187.7 shelfSplit(292), 187.7 boxBody, 188.3 starredBody|keyboard: 171.1 keyboardWillShow(top 546), 566.4 keyboardDidShow(top 546)|held, start+length: 83.8+111.9, 560.8+21.7, 4146.9+17.7|the app's own: boxTapToKeyboard 455.1|editors built 0
+VM296-TAP|ui|open-first|placed|open=1|ms from the press|the box's keyboard told to leave 52.6|gone 956.2|words 1078.0|the note's caret 1074.6|its keyboard announced 1074.4|up 1592.0|the note's screen built at 71.9 226.6 947.1 964.4
+VM296-TAP|ui|open-keyboard-up|placed|open=1|ms from the press|the box's keyboard told to leave 44.0|gone 708.8|words 757.5|the note's caret 750.7|its keyboard announced 750.5|up 1267.4|the note's screen built at 48.3 75.6 702.4 716.8
+VM296-TAP|ui|open-keyboard-away|put away|open=1|NOT REACHED: the keyboard stayed up
+VM296-TAP|ui|open-keyboard-away-NOT-REACHED|placed|open=1|ms from the press|the box's keyboard told to leave 42.2|gone 702.7|words 744.3|the note's caret 740.6|its keyboard announced 740.4|up 1257.5|the note's screen built at 46.5 68.6 697.1 709.9
+VM296-TAP|ui|open-keyboard-up|placed|open=2|ms from the press|the box's keyboard told to leave 39.7|gone 692.9|words 733.5|the note's caret 730.4|its keyboard announced 730.2|up 1248.1|the note's screen built at 44.1 80.5 687.9 699.3
+VM296-TAP|ui|open-keyboard-up|placed|open=3|ms from the press|the box's keyboard told to leave 38.0|gone 685.4|words 734.6|the note's caret 717.7|its keyboard announced 717.5|up 1225.4|the note's screen built at 42.0 81.0 680.4 691.3
+VM296-TAP|ui|open-keyboard-up|placed|open=4|ms from the press|the box's keyboard told to leave 41.0|gone 706.3|words 754.9|the note's caret 751.0|its keyboard announced 750.8|up 1270.2|the note's screen built at 45.0 66.1 697.9 714.7
+VM296-TAP|ui|open-keyboard-up|placed|open=5|ms from the press|the box's keyboard told to leave 42.2|gone 701.9|words 750.2|the note's caret 746.5|its keyboard announced 746.3|up 1266.2|the note's screen built at 45.9 65.7 693.4 710.7
+VM296-TAP|ui|open-keyboard-up|finger up to the press taken|n=5|median=8.4|min=5.6|max=17.2|ms
+VM296-TAP|ui|open-keyboard-up|press to the box's keyboard told to leave|n=5|median=41.0|min=38.0|max=44.0|ms
+VM296-TAP|ui|open-keyboard-up|press to the box's keyboard gone|n=5|median=701.9|min=685.4|max=708.8|ms
+VM296-TAP|ui|open-keyboard-up|press to the note's screen first built|n=5|median=45.0|min=42.0|max=48.3|ms
+VM296-TAP|ui|open-keyboard-up|press to the note's screen last built before the words|n=5|median=710.7|min=691.3|max=716.8|ms
+VM296-TAP|ui|open-keyboard-up|press to the words|n=5|median=750.2|min=733.5|max=757.5|ms
+VM296-TAP|ui|open-keyboard-up|press to the note's caret|n=5|median=746.5|min=717.7|max=751.0|ms
+VM296-TAP|ui|open-keyboard-up|press to the note's keyboard announced|n=5|median=746.3|min=717.5|max=750.8|ms
+VM296-TAP|ui|open-keyboard-up|press to the note's keyboard up|n=5|median=1266.2|min=1225.4|max=1270.2|ms
+VM296-TAP|ui|open-keyboard-up|the app's own filing|n=5|median=3.0|min=2.5|max=3.8|ms
+VM296-TAP|ui|open-keyboard-up|the app's own last build to the words|n=5|median=40.1|min=34.1|max=43.3|ms
+VM296-TAP|ui|open-keyboard-up|CHECK that span less the probe's|n=5|median=-0.0|min=-0.0|max=-0.0|ms
+VM296-TAP|ui|open-keyboard-up|the main thread's longest hold, press to words|n=5|median=680.5|min=646.5|max=687.5|ms
+VM296-TAP|ui|open-keyboard-up|the main thread's holds together, press to words|n=5|median=731.8|min=726.1|max=753.9|ms
+VM296-TAP|ui|open-keyboard-up|the main thread's longest hold, words to keyboard up|n=5|median=16.5|min=5.1|max=24.6|ms
+VM296-TAP|ui|open-keyboard-up|editors the app counted built|n=5|median=4|min=4|max=4|count
+VM296-TAP|ui|open-keyboard-up|boxBody press-to-rest|n=5|median=9|min=9|max=9|count
+VM296-TAP|ui|open-keyboard-up|libraryBody press-to-rest|n=5|median=6|min=6|max=6|count
+VM296-TAP|ui|open-keyboard-up|noteScreen press-to-rest|n=5|median=4|min=4|max=4|count
+VM296-TAP|ui|open-keyboard-up|noteScreen press-to-words|n=5|median=4|min=4|max=4|count
+VM296-TAP|ui|open-keyboard-up|noteScreen words-to-keyboard-up|n=5|median=0|min=0|max=0|count
+VM296-TAP|ui|open-keyboard-up|noteScreen after|n=5|median=0|min=0|max=0|count
+VM296-TAP|ui|open-keyboard-up|noteScreen while the box's keyboard leaves|n=5|median=3|min=3|max=3|count
+VM296-TAP|ui|open-keyboard-up|noteScreen while the note's keyboard rises|n=5|median=0|min=0|max=0|count
+VM296-TAP|ui|open-keyboard-up|shelfBody press-to-rest|n=5|median=6|min=6|max=6|count
+VM296-TAP|ui|open-keyboard-up|shelfSplit press-to-rest|n=5|median=8|min=8|max=8|count
+VM296-TAP|ui|open-keyboard-up|shellBody press-to-rest|n=5|median=3|min=3|max=3|count
+VM296-TAP|ui|open-keyboard-up|shellPages press-to-rest|n=5|median=6|min=6|max=6|count
+VM296-TAP|ui|open-keyboard-up|starredBody press-to-rest|n=5|median=6|min=6|max=6|count
+VM296-TAP|ui|open-keyboard-up|timeline|tap=1|touchDown 0.0, touchDownHandled 2.1, touchUp 66.7, keyboardWillHide 119.0, keyboardDidHide 783.9, keyboardWillShow 824.3, caret 825.7, keyboardDidShow 1342.5|78.8 shelfSplit(84), 79.0 boxBody, 88.4 boxBody, 88.8 shellBody, 89.1 shellPages(484), 89.4 libraryBody, 90.2 shelfBody, 90.5 shelfSplit(84), 90.6 boxBody, 91.3 starredBody, 108.8 shellPages(778), 109.2 libraryBody, 110.0 shelfBody, 110.3 shelfSplit(84), 110.4 boxBody, 110.9 starredBody, 123.4 noteScreen, 136.8 shellBody, 137.0 shellPages(778), 137.4 libraryBody, 138.2 shelfBody, 138.6 shelfSplit(84), 138.6 boxBody, 139.4 starredBody, 143.8 shellBody, 144.0 shellPages(778), 144.3 libraryBody, 145.2 shelfBody, 145.5 shelfSplit(84), 145.6 boxBody, 146.3 starredBody, 150.7 noteScreen, 163.2 boxBody, 770.3 shellPages(484), 771.0 libraryBody, 771.9 shelfBody, 772.2 shelfSplit(84), 772.2 boxBody, 772.9 starredBody, 777.5 noteScreen, 786.1 shellPages(432), 786.5 libraryBody, 787.3 shelfBody, 787.6 shelfSplit(84), 787.6 boxBody, 788.1 starredBody, 791.9 noteScreen, 865.1 shelfSplit(84)|keyboard: 119.0 keyboardWillHide(top 874), 783.9 keyboardDidHide(top 546), 824.3 keyboardWillShow(top 494), 825.5 keyboardWillShow(top 494), 1342.5 keyboardDidShow(top 494), 1356.3 keyboardDidShow(top 494)|held, start+length: 78.6+54.4, 133.1+19.0, 152.1+705.1, 1328.5+28.8|the app's own: boxFile 3.0, boxOpenToKeyboard 1267.4, boxOpenToNote 757.5, noteOpenToScreen 40.7|editors built 4
+```
 
 ## 11. Ledger
 
