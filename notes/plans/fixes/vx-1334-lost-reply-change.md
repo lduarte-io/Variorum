@@ -918,8 +918,8 @@ One fresh Opus reviewer (xhigh), `notes/REVIEW_PROMPT.md` verbatim. Its file is 
 | 2 | m1's rule in `refusalMustWait` | DONE (this commit), green; its revert is row 5 |
 | 3 | m5: the list renamed for what it decides, with its doc | DONE (this commit): `ownDeleteStandsOverAPutBack`, no behaviour change, green |
 | 4 | The comment pass: m2, m3, S-2, the sentence m1 falsified | DONE (this commit), comments only: m2 in `isOwnDeleteMeetingAPutBack`'s doc and the structural suite's header; m3 and S-2 in `refusalMustWait`'s doc. The falsified sentence ("…go up together") left with m1's rule, whose doc was rewritten there; two comments beside earlier pins said a version-0 row is put off by itself, and are corrected |
-| 5 | Red-on-old for deliverable 2, by revert | ANNOUNCED (below), about to run; if the tree shows a change in `Merge.swift`, `SyncEngine.swift` or a file `ThrowawayTests.swift`, it is this |
-| 6 | The runs | NOT STARTED |
+| 5 | Red-on-old for deliverable 2, by revert | DONE: run and restored (12:07 to 12:08), the tree clean; m1's two cells red and nothing else |
+| 6 | The runs | IN PROGRESS: the lost-reply suites green after every piece; the engine suites, the randomized test and the whole core run PENDING |
 | 7 | What is OWED to the orchestrator, listed | NOT STARTED |
 
 ##### The pins on the tree as it stands (before any production line changed)
@@ -948,7 +948,7 @@ The second (12:02), with M1 (b), S-1, m2 and m3 held, one assertion to a known i
 
 The 4 that are not known are m1's.
 
-**How S-1's cut is made, because it decides the outcome.** `sync_push` applies one call whole or not at all, so a delete can be cut only between two CALLS; the pin sends one row a call and loses the first call's reply. The rows of a call never made are not remembered as sent. (The fake's other fault, a connection that dies inside a call, would leave all three remembered: PENDING, a throwaway run to say what that shows.)
+**How S-1's cut is made, because it decides the outcome.** `sync_push` applies one call whole or not at all, so a delete can be cut only between two CALLS; the pin sends one row a call and loses the first call's reply. The rows of a call never made are not remembered as sent. (The fake's other fault, a connection that dies inside a call, leaves all three remembered, and there the paragraph STANDS, whole, on both devices and both roads: A's cascade writes the very bytes B sent, one step up, so B knows them for its own. A throwaway run; no shape of the real server's, so it is not pinned.)
 
 ##### m1's rule, as built
 
@@ -958,8 +958,25 @@ The 4 that are not known are m1's.
 
 ##### The reverts
 
-**Announced (12:08), to start from the commit that carries this line.** One throwaway build over the committed tree: `SyncEngine.swift` and `Merge.swift` changed so that `VX1334_REVERT=<id>` in the environment picks one behaviour and unset is the committed one, and one uncommitted test file, `Tests/VariorumCoreTests/ThrowawayTests.swift`, for the two shapes the record still owes a run. None of the three is ever committed; restored with `git restore --staged --worktree` on the two sources and the test file removed; then `git status --short` and `git diff` empty.
+**Announced (12:06), run and restored (12:07 to 12:08).** One throwaway build over the committed tree: `SyncEngine.swift` and `Merge.swift` changed so that `VX1334_REVERT=<id>` in the environment picks one behaviour and unset is the committed one, and one uncommitted test file, `Tests/VariorumCoreTests/ThrowawayTests.swift`, for the two shapes the record still owes a run. None of the three is ever committed; restored with `git restore --staged --worktree` on the two sources and the test file removed; then `git status --short` and `git diff` empty.
 
 - `old`: `refusalMustWait` as it stood before deliverable 2 (any deleted row at version 0 waits). Due red: m1's two cells, and nothing else.
 - `ii`: clause (ii) removed literally (this device's own delete judged by clause (iii)). Due red: m1's two cells, and P-1334-B2-1's pin, whose rule is the other half of (ii).
 - `case1`: the own-upload question always answered no, which is today's road on `main`. A control for what M1 (b), S-1, m2 and m3 say of `main`.
+
+| Run (48 tests in 8 suites, the two throwaway ones included) | Result line | Red |
+|---|---|---|
+| the control, nothing picked | "passed after 3.091 seconds with 70 known issues." | nothing |
+| `old` | "failed after 3.187 seconds with 74 issues (including 70 known issues)." | m1's two cells, 4 issues, the old tree's own count; **nothing else moves** |
+| `ii` | "failed after 3.414 seconds with 92 issues (including 70 known issues)." | m1's two cells, 4, and P-1334-B2-1's pin, 18, its own first red's count |
+| `case1` | "failed after 3.007 seconds with 443 issues (including 66 known issues)." | the lost-reply pins, as due; read below for the four held ones |
+
+**What `main`'s road does with the held ones (`case1`):**
+
+- M1 (b), the reply lost: A's words CAN be read ("Known issue was not recorded", 4 times). The reply heard: red there too. So a lost reply is a road this branch opened to a loss `main` has.
+- S-1, the reply lost: the paragraph is out of the note there too, but whole: it is among the note's deleted blocks and in the Trash. With the block's reply HEARD and the second call never made (a throwaway run) it ends exactly as S-1 does here, on `main`'s road and on this branch: the block and the take alive, the placement dead, the note without it.
+- m2 and m3: the same on `main`'s road, to the count.
+
+##### Found outside the batch (nothing done)
+
+- **A second road to VX-1437's end state, measured by a throwaway run.** A SYNCED paragraph is deleted, the reply lost, and put back, while the other device deletes the whole NOTE; this device UPLOADS first. The block, the take and the placement go up live (a deleted and restored paragraph does not stamp its note's row, so nothing leads them). The next download lands the note's delete, whose cascade takes them, and their own live echoes behind it bring the block and the take back alive under a note in the Trash, on both devices. One Put back of the note shows both paragraphs. By the download first, all of it is dead on the note's stamp, as it should be. On `main`'s road all of it is dead whichever half runs first, and one Put back of the note then shows only the other paragraph. The mechanism and the cure are VX-1437's own (an echo at the version already held brings back a row this same save's cascade took); what is new is that a paragraph she put back reaches it, not only one she typed. m1's rule does not add to it: a paragraph never synced had its making stamp the note's row, which leads the upload, meets the other device's delete and takes the paragraph down before its own rows are asked (the same run, both halves, the old rule and the new).
