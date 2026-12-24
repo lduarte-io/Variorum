@@ -112,16 +112,30 @@ final class ShelfViewModel {
 
     /// The Bookcase drag in flight, recorded where its payload is made — the
     /// payload is an `@autoclosure` SwiftUI evaluates when the drag BEGINS
-    /// (pinned: mounting a board evaluates none). A drop target's hover cannot
-    /// read a payload, so this is how a target knows whether its drop would
-    /// act. Never observed (nothing draws from it); a cancelled drag leaves a
-    /// stale value that only the NEXT drag — which overwrites it — could read.
+    /// (pinned: mounting a board evaluates none) — and heard by every other
+    /// window's board (`dragBegan`). A drop target's hover cannot read a
+    /// payload, so this is how a target knows whether its drop would act.
+    /// Never observed (nothing draws from it); a cancelled drag leaves a stale
+    /// value that only the NEXT drag — which overwrites it — could read.
     @ObservationIgnored private(set) var dragInFlight: BookcaseDrag?
 
     /// The payload for a Bookcase drag, and the record of it.
     func beginDrag(_ drag: BookcaseDrag) -> BookcaseDragToken {
         dragInFlight = drag
-        return BookcaseDragToken(drag)
+        let token = BookcaseDragToken(drag)
+        NotificationCenter.default.post(
+            name: .variorumBookcaseDragBegan, object: nil, userInfo: ["drag": token])
+        return token
+    }
+
+    /// A Bookcase drag began, here or in another window.
+    func dragBegan(_ token: BookcaseDragToken) {
+        dragInFlight = token.drag
+    }
+
+    /// A shelf's name is being dragged, not a book.
+    var shelfInFlight: Bool {
+        if case .shelf? = dragInFlight { true } else { false }
     }
 
     /// **W-5 (her "remove the useless line"):** a section header's drop
@@ -130,22 +144,40 @@ final class ShelfViewModel {
     /// silent nothing — a door that does nothing must not offer, §12), and
     /// never for a dragged shelf name (a header takes no shelf).
     func headerDropLights(sectionShelfID: String?) -> Bool {
-        guard case .book(let readingID)? = dragInFlight else { return false }
-        return shelfKey(of: readingID) != (sectionShelfID ?? BookcaseBoard.unshelvedKey)
+        guard case .book(let readingID)? = dragInFlight, let here = shelfKey(of: readingID) else { return false }
+        return here != (sectionShelfID ?? BookcaseBoard.unshelvedKey)
     }
 
-    /// **W-5's class, completed (librarywalkpolish round 1's NIT-3):** a
-    /// shelf NAME (the strip's chip, the ⋯ panel's row) outlines only where
-    /// its drop acts — a book from ANOTHER shelf (it re-shelves here), or
-    /// ANOTHER shelf's name (it moves before this one). A book over its own
-    /// shelf's name (`reshelve`'s same-shelf guard) and a name over itself
-    /// (the drop's own guard) release into nothing, so they light nothing.
+    /// A shelf NAME (the strip's chip, the ⋯ panel's row) lights only where
+    /// its drop acts — a book from ANOTHER shelf (it re-shelves here), or a
+    /// shelf that would move (it lands right before this one). A book over its
+    /// own shelf's name, a shelf over its own and over the name right after it
+    /// release into nothing (`drop(_:onShelfName:)`), so they light nothing.
     func shelfNameDropLights(shelfID: String) -> Bool {
         switch dragInFlight {
-        case .book(let readingID)?: shelfKey(of: readingID) != shelfID
-        case .shelf(let draggedID)?: draggedID != shelfID
+        case .book(let readingID)?: shelfKey(of: readingID).map { $0 != shelfID } ?? false
+        case .shelf(let draggedID)?: shelfMoves(draggedID, before: shelfID)
         case nil: false
         }
+    }
+
+    private func shelfMoves(_ draggedID: String, before shelfID: String) -> Bool {
+        ReorderDropRule.moves(draggedID, before: shelfID, in: shelves.map(\.id))
+    }
+
+    /// **A drop on a shelf's name**, the strip's and the ⋯ panel's: a book
+    /// files on the shelf; a dragged shelf lands right before it. One that
+    /// already stands there is not taken: nothing is written, and its image
+    /// slides back.
+    func drop(_ drag: BookcaseDrag, onShelfName shelfID: String) -> Bool {
+        switch drag {
+        case .book(let readingID):
+            Task { await reshelve(readingID, to: shelfID) }
+        case .shelf(let draggedID):
+            guard shelfMoves(draggedID, before: shelfID) else { return false }
+            Task { await moveShelf(draggedID, to: .before(shelfID)) }
+        }
+        return true
     }
 
     /// The strip's "starred" word outlines only for a book its drop would
@@ -157,6 +189,33 @@ final class ShelfViewModel {
               let book = books.first(where: { $0.reading.id == readingID })
         else { return false }
         return !book.starred
+    }
+
+    // MARK: A note's row held over the board
+
+    /// The note a row's drag is carrying, in any window, as it stood when the
+    /// drag began (`NoteDragToken.began`); nil until the read answers, and
+    /// where the id names no live note. Observed: the row under the pointer
+    /// lights when it arrives. The next note's drag replaces it.
+    private(set) var noteInFlight: NoteStanding?
+    @ObservationIgnored private var noteFlight = 0
+
+    /// A drag of a note's row began: one read of what the note already is.
+    func noteDragBegan(_ noteID: String) async {
+        noteFlight += 1
+        let flight = noteFlight
+        if noteInFlight != nil { noteInFlight = nil }
+        let wing = wingID
+        let standing = try? await session.database.read { db in
+            try NoteStanding.read(db, noteID: noteID, boardWing: wing)
+        }
+        guard flight == noteFlight else { return }
+        noteInFlight = standing
+    }
+
+    /// Whether the note in flight would act on this book's row.
+    func noteDropLights(_ book: Queries.ShelfBook) -> Bool {
+        NoteRowDropRule.lights(book, boardWing: wingID, note: noteInFlight)
     }
 
     // MARK: The two droppers (librarywalkpolish VR-115 — one popover idiom)
@@ -698,11 +757,12 @@ final class ShelfViewModel {
 
     /// Drag a NOTE onto a book row (sitting 1). Tolerant of the already-in
     /// case — a drop is a gesture, not a form. R98: a GATHERING accepts the
-    /// drop BY TAGGING (apply-and-report).
+    /// drop BY TAGGING (apply-and-report). A note that joins a book says so in
+    /// the words the note's own Add to Book says it in.
     func addPost(_ postID: String, to readingID: String) async {
         do {
-            let kind = books.first { $0.reading.id == readingID }?.reading.kind
-            if kind == .gathering {
+            let reading = books.first { $0.reading.id == readingID }?.reading
+            if reading?.kind == .gathering {
                 let result = try await session.runner.run { ops in
                     try ops.collectPostIntoSmartReading(postID, into: readingID)
                 }
@@ -713,8 +773,12 @@ final class ShelfViewModel {
             } else {
                 // 13i-c U4 (§4 row 17): the one membership road — an
                 // ownership refusal OPENS the choice sheet (P-2).
-                try await membershipDoors.addOrOffer(postID, to: readingID)
-                lastError = nil
+                let joined = try await membershipDoors.addOrOffer(postID, to: readingID)
+                if joined, let name = reading?.name {
+                    receipt(AddToBookCopy.added(to: name))
+                } else {
+                    lastError = nil
+                }
             }
         } catch let error as OperationError {
             if case .alreadyInReading = error { return }

@@ -124,6 +124,9 @@ struct ShelfView: View {
     /// hairline), and the section header a book hovers over (re-shelve).
     @State private var rowDropTarget: String?
     @State private var headerDropTarget: String?
+    /// The book row a NOTE's row is held over; it lights while the drop there
+    /// would act (`ShelfViewModel.noteDropLights`).
+    @State private var noteDropTarget: String?
     /// 13n-a: a FILE drag is over the board (the import drop's outline).
     @State private var importDropTargeted = false
     // (13s-b U1a, R-13s-3: the `listContentHeight` hug that seated the
@@ -196,21 +199,13 @@ struct ShelfView: View {
             // the Pool; one ⌥⌘Z undoes it. It takes FILE drags only, so a book
             // row or a note dragged across the board never lights it, and the
             // outline draws only while a file drag is over it — light only
-            // where a drop acts (§12's false-offer rule). The board stays put:
+            // where a drop acts (§12's false-offer rule). What stands on the
+            // board — a row, a header — is asked before the board is, and hands
+            // it the file (`OnBoardDrop`). The board stays put:
             // the new book appears on it — the drop is a CONTEXT MINT (ladder
             // F2; §12), landing on the shelf the board is solo'd on, unshelved
             // from All — and the receipt names what landed.
-            .onDrop(
-                of: BookcaseImportDrop.types,
-                delegate: BookcaseImportDrop(
-                    session: session, shelfID: model.mintShelfID, targeted: $importDropTargeted,
-                    deliver: { speech in
-                        switch speech.kind {
-                        case .receipt: session.status.receipt(speech.text)
-                        case .refusal: session.status.refuse(speech.text)
-                        }
-                        Task { await model.refreshAggregates() }
-                    }))
+            .onDrop(of: BookcaseImportDrop.types, delegate: importDrop)
             .overlay {
                 if importDropTargeted { ImportDropOutline(tokens: tokens) }
             }
@@ -305,6 +300,16 @@ struct ShelfView: View {
         .closesOnEscape(while: model.orderOpen) { model.orderMenuLifeEnded() }
         .task { await model.start() }
         .task { await model.refreshAggregates() }
+        // What a drag carries is known only where it began, in whichever
+        // window that is: a book's or a shelf's from any Bookcase, a note's
+        // from any Library or Pool.
+        .onReceive(NotificationCenter.default.publisher(for: .variorumBookcaseDragBegan)) { note in
+            if let token = note.userInfo?["drag"] as? BookcaseDragToken { model.dragBegan(token) }
+        }
+        .onReceive(NotificationCenter.default.publisher(for: .variorumNoteDragBegan)) { note in
+            guard let noteID = note.userInfo?["noteID"] as? String else { return }
+            Task { await model.noteDragBegan(noteID) }
+        }
         // 13n-c U3 (VX-271): the shared icons' held half.
         .task { await model.watchSharing() }
         // VX-831: the board's books' Private marks, held over its rows.
@@ -391,6 +396,20 @@ struct ShelfView: View {
         .membershipChoices(model.membershipDoors) { _ in
             Task { await model.refreshAggregates() }
         }
+    }
+
+    /// The board's import — the board's own drop, and what a row or a header
+    /// standing on it hands a file to.
+    private var importDrop: BookcaseImportDrop {
+        BookcaseImportDrop(
+            session: session, shelfID: model.mintShelfID, targeted: $importDropTargeted,
+            deliver: { speech in
+                switch speech.kind {
+                case .receipt: session.status.receipt(speech.text)
+                case .refusal: session.status.refuse(speech.text)
+                }
+                Task { await model.refreshAggregates() }
+            })
     }
 
     /// A popover row's words start this far in from its edge (the outer 4 +
@@ -576,25 +595,28 @@ struct ShelfView: View {
         .contentShape(Rectangle())
         .onTapGesture { model.toggleCollapsed(section.id) }
         .overlay(alignment: .bottom) {
+            // In the drop's ink, never the dividers': the header's line lies
+            // among them.
             if headerDropTarget == section.id {
-                Rectangle().fill(tokens.line).frame(height: 1)
+                Rectangle().fill(tokens.ring).frame(height: BookcaseDropLightMetrics.line)
+                    .allowsHitTesting(false)
             }
         }
-        // librarywalkpolish VR-116 (W-5): the hairline lights only where a
+        // librarywalkpolish VR-116 (W-5): the line lights only where a
         // drop would ACT — a book from another shelf (never the book's own
         // shelf, never a shelf name) — so a drag inside a shelf in A–Z shows
         // no line that releases into nothing.
-        .bookcaseDropSite(
-            onHover: { hovering in
+        .onBoardDrop(OnBoardDrop(takes: [
+            .token(BookcaseDragToken.self, hover: { hovering in
                 let lights = hovering && model.headerDropLights(sectionShelfID: section.shelfID)
                 headerDropTarget = lights ? section.id
                     : (headerDropTarget == section.id ? nil : headerDropTarget)
-            }
-        ) { payload in
-            if case .book(let readingID) = payload {
-                Task { await model.reshelve(readingID, to: section.shelfID) }
-            }
-        }
+            }) { tokens in
+                if case .book(let readingID)? = tokens.first?.drag {
+                    Task { await model.reshelve(readingID, to: section.shelfID) }
+                }
+            },
+        ], board: importDrop))
         .help(collapsed ? "Show this shelf's books" : "Fold this shelf away")
         if case .shelf(let shelf) = section.kind {
             label.contextMenu { ShelfMenu(shelf: shelf, model: model, actions: shelfMenuActions) }
@@ -689,18 +711,6 @@ struct ShelfView: View {
                 }
                 .padding(.vertical, 8)
                 .contentShape(Rectangle())
-                // A BOOK dropped here (the Bookcase's own token — my order only,
-                // the placing mode, §24) lands right ABOVE this row. On the inner
-                // content so the row's NOTE drop below keeps its own road.
-                .bookcaseDropSite(
-                    enabled: placing,
-                    onHover: { rowDropTarget = $0 ? reading.id
-                        : (rowDropTarget == reading.id ? nil : rowDropTarget) }
-                ) { payload in
-                    if case .book(let dragged) = payload {
-                        Task { await model.dropBook(dragged, before: reading.id) }
-                    }
-                }
             }
             .buttonStyle(.plain)
             // 13s-b U2: step 2 points at the seeded book's row, the leg's end
@@ -719,12 +729,15 @@ struct ShelfView: View {
         // on the row and SHOWS the book's title chip at the cursor — never the
         // row's scattered full-width snapshot.
         .modifier(BookDragSource(book: book, tokens: tokens) { model.beginDrag(.book(reading.id)) })
-        // A NOTE's row (the Library's, the Pool's) dropped here joins the
-        // book. The target takes that row's own token alone, never text:
-        // words from anywhere are not a note's id.
-        .dropDestination(for: NoteDragToken.self) { tokens, _ in
-            model.acceptNotes(tokens, onto: reading.id)
+        .overlay {
+            // The whole row: the note goes into this book.
+            if noteDropTarget == reading.id, model.noteDropLights(book) {
+                BookRowDropLight(tokens: tokens).padding(.horizontal, -8)
+            }
         }
+        // The row's one target, since AppKit asks only the front one: a book in
+        // my order, a note anywhere, and a file for the board behind it.
+        .onBoardDrop(OnBoardDrop(takes: rowTakes(reading.id, placing: placing), board: importDrop))
         .contextMenu { bookMenu(book) }
         #if DEBUG
         // F-B2-5's oracle: what this row last DREW. A row view that froze
@@ -746,6 +759,26 @@ struct ShelfView: View {
             BookcaseRowOracle.recordFrame(reading.id, frame, owner: oracleOwner)
         }
         #endif
+    }
+
+    /// What a book's row takes. A NOTE's row (the Library's, the Pool's) joins
+    /// the book: that row's own token alone, never text — words from anywhere
+    /// are not a note's id. A BOOK (the Bookcase's own token — my order only,
+    /// the placing mode, §24) lands right ABOVE this row.
+    private func rowTakes(_ readingID: String, placing: Bool) -> [OnBoardDrop.Take] {
+        let note = OnBoardDrop.Take.token(NoteDragToken.self, hover: { hovering in
+            noteDropTarget = hovering ? readingID : (noteDropTarget == readingID ? nil : noteDropTarget)
+        }) { tokens in
+            _ = model.acceptNotes(tokens, onto: readingID)
+        }
+        guard placing else { return [note] }
+        return [note, .token(BookcaseDragToken.self, hover: { hovering in
+            rowDropTarget = hovering ? readingID : (rowDropTarget == readingID ? nil : rowDropTarget)
+        }) { tokens in
+            if case .book(let dragged)? = tokens.first?.drag {
+                Task { await model.dropBook(dragged, before: readingID) }
+            }
+        }]
     }
 
     /// The row meta: the accent arrival count first (§4 — a book asking

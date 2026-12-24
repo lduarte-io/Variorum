@@ -499,7 +499,7 @@ struct MembershipChip: View {
                     popoverShown = false
                     await membershipDoors.offer(choice, postID: postID, readingID: book.id)
                 } else {
-                    status = "Added to “\(book.name)”."
+                    status = AddToBookCopy.added(to: book.name)
                 }
             } catch {
                 status = ChipRefusals.message(

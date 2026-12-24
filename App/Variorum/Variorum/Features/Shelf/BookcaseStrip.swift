@@ -17,9 +17,9 @@
 //    hover. The line never wraps; past the room it has it scrolls
 //    horizontally under a trailing edge fade, and a pinned ⋯ opens the
 //    type-to-filter shelf panel (§24).
-//  - Every name is a DROP TARGET (a book re-shelves onto it; a dragged name
-//    reorders before it) and the only rectangle the strip ever draws is the
-//    hairline outline while something hovers over a name (§7).
+//  - Every name is a DROP TARGET: a book re-shelves onto it, which outlines
+//    it; a dragged name lands right before it, which lights the line in that
+//    gap (`BookcaseDropLight`). The strip draws nothing else over its names.
 //  - Right-click a name: Rename · Set Glyph · Make Default · Move to Start ·
 //    Move to End · Delete (§7, §24) — `ShelfMenu`, ONE builder the strip, the
 //    ⋯ panel and All's section headers all render.
@@ -75,40 +75,30 @@ nonisolated struct BookcaseDragToken: Codable, Transferable, Sendable {
         }
     }
 
+    static let contentType = UTType(exportedAs: "io.lduarte.variorum.bookcase-item")
+
     static var transferRepresentation: some TransferRepresentation {
-        CodableRepresentation(contentType: UTType(exportedAs: "io.lduarte.variorum.bookcase-item"))
+        CodableRepresentation(contentType: contentType)
     }
 }
 
-/// The one drop-site modifier every Bookcase target wears (strip names, the
-/// ⋯ panel's rows, All's section headers, the book rows in my order): it
-/// decodes the token and reports hover for the hairline.
-private struct BookcaseDropSite: ViewModifier {
-    let enabled: Bool
-    let onHover: (Bool) -> Void
-    let onDrop: @MainActor (BookcaseDrag) -> Void
-
-    func body(content: Content) -> some View {
-        if enabled {
-            content.dropDestination(for: BookcaseDragToken.self) { tokens, _ in
-                guard let drag = tokens.first?.drag else { return false }
-                onDrop(drag)
-                return true
-            } isTargeted: { onHover($0) }
-        } else {
-            content
-        }
-    }
+extension Notification.Name {
+    /// A Bookcase drag began in some window (`userInfo["drag"]`, a
+    /// `BookcaseDragToken`): each window's board has its own model, and a drag
+    /// lifted from one may be dropped on another.
+    static let variorumBookcaseDragBegan = Notification.Name("variorumBookcaseDragBegan")
 }
 
 extension View {
-    /// A Bookcase drop target (a no-op when `enabled` is false — the book
-    /// rows outside my order, P-2).
+    /// A shelf name's drop target (the strip's chips and the starred word, the
+    /// ⋯ panel's rows): it decodes the token and reports its hover. What stands
+    /// on the board takes the same token through `OnBoardDrop`.
     func bookcaseDropSite(
-        enabled: Bool = true, onHover: @escaping (Bool) -> Void,
-        onDrop: @escaping @MainActor (BookcaseDrag) -> Void
+        onHover: @escaping (Bool) -> Void, onDrop: @escaping @MainActor (BookcaseDrag) -> Bool
     ) -> some View {
-        modifier(BookcaseDropSite(enabled: enabled, onHover: onHover, onDrop: onDrop))
+        dropDestination(for: BookcaseDragToken.self) { tokens, _ in
+            tokens.first?.drag.map(onDrop) ?? false
+        } isTargeted: { onHover($0) }
     }
 }
 
@@ -174,7 +164,7 @@ struct BookcaseStrip: View {
 
     @State private var contentWidth: CGFloat = 0
     @State private var visibleWidth: CGFloat = 0
-    @State private var dropTarget: String?
+    @State private var dropLight: BookcaseDropLight?
     @State private var panelShown = false
     @State private var orderHovering = false
 
@@ -222,9 +212,15 @@ struct BookcaseStrip: View {
             utilityRun
         }
         .padding(.horizontal, 28)
-        .padding(.top, 10)
-        .padding(.bottom, 8)
+        // The names carry the rest of the strip's own 10 above and 8 below
+        // (`lightRoom`): a name's light stands in it, inside their scroll view.
+        .padding(.top, 10 - Self.lightRoom)
+        .padding(.bottom, 8 - Self.lightRoom)
     }
+
+    /// The room a chip's light takes above and below the line of names, beyond
+    /// the hair of air the line had.
+    private static let lightRoom = BookcaseDropLightMetrics.aboveChip - 1
 
     // MARK: The names (one line; scrolls; fades at the trailing edge)
 
@@ -240,10 +236,10 @@ struct BookcaseStrip: View {
                     shelfName(shelf)
                 }
             }
-            // VR-119: the chips carry their own room — the line keeps a hair
-            // of air so a hover outline is never clipped.
-            .padding(.vertical, 1)
-            .padding(.horizontal, 1)
+            // VR-119: the chips carry their own room. The line keeps air
+            // around them so that a chip's drop light is never clipped.
+            .padding(.vertical, BookcaseDropLightMetrics.aboveChip)
+            .padding(.horizontal, BookcaseDropLightMetrics.besideChip)
             .lineLimit(1)  // 19g: the strip is one line by contract (P-8)
             .fixedSize()
             .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { contentWidth = $0 }
@@ -262,6 +258,9 @@ struct BookcaseStrip: View {
                 Rectangle()
             }
         }
+        // The air beside the first and the last chip is the light's, not the
+        // strip's: every chip stands where it stood with a point of it.
+        .padding(.horizontal, 1 - BookcaseDropLightMetrics.besideChip)
         .layoutPriority(-1)
     }
 
@@ -272,27 +271,20 @@ struct BookcaseStrip: View {
             ShelfFace.label(shelf), active: model.effectiveScope == .shelf(shelf.id),
             help: "\(count) \(count == 1 ? "book" : "books")" + (isDefault ? " · opens here" : "")
         ) { model.scope = .shelf(shelf.id) }
-        // §7: a hairline while a book or a name hovers over this one — since
-        // VR-119 the chip's own edge — and (round 1's NIT-3, W-5's class
-        // completed) only where the drop would act.
-        .overlay { chipOutline(dropTarget == shelf.id) }
+        // Lit only where the drop would act (`shelfNameDropLights`).
+        .overlay { ChipDropLight(light: dropLight, key: shelf.id, tokens: tokens) }
         .draggable(model.beginDrag(.shelf(shelf.id)))
         // 17y B-WALK W-3: a name's right-click menu dismisses the № float
         // (its plain click solos the shelf and leaves the float alone).
         .reportsPress(secondaryOnly: true) { model.mastheadDoorOpened() }
         .bookcaseDropSite(
             onHover: { hovering in
-                let lights = hovering && model.shelfNameDropLights(shelfID: shelf.id)
-                dropTarget = lights ? shelf.id : (dropTarget == shelf.id ? nil : dropTarget)
+                dropLight = .after(
+                    dropLight, over: shelf.id, hovering: hovering,
+                    lights: model.shelfNameDropLights(shelfID: shelf.id), shelfInFlight: model.shelfInFlight)
             }
         ) { payload in
-            switch payload {
-            case .book(let readingID):
-                Task { await model.reshelve(readingID, to: shelf.id) }
-            case .shelf(let draggedID):
-                guard draggedID != shelf.id else { return }
-                Task { await model.moveShelf(draggedID, to: .before(shelf.id)) }
-            }
+            model.drop(payload, onShelfName: shelf.id)
         }
         .contextMenu { ShelfMenu(shelf: shelf, model: model, actions: menuActions) }
     }
@@ -312,20 +304,19 @@ struct BookcaseStrip: View {
             BookcaseCopy.starredShelfName, active: model.effectiveScope == .starred,
             help: BookcaseCopy.starredShelfHelp
         ) { model.scope = .starred }
-        .overlay { chipOutline(dropTarget == BookcaseBoard.starredSectionID) }
-        // Round 1's NIT-3: the outline lights only for a book its drop would
-        // star — an already-starred book or a shelf name releases into
-        // nothing, so it is offered nothing.
+        .overlay { ChipDropLight(light: dropLight, key: BookcaseBoard.starredSectionID, tokens: tokens) }
+        // It lights only for a book its drop would star: an already-starred
+        // book or a shelf name releases into nothing, so it is offered nothing.
         .bookcaseDropSite(
             onHover: { hovering in
-                let key = BookcaseBoard.starredSectionID
-                let lights = hovering && model.starredDropLights()
-                dropTarget = lights ? key : (dropTarget == key ? nil : dropTarget)
+                dropLight = .after(
+                    dropLight, over: BookcaseBoard.starredSectionID, hovering: hovering,
+                    lights: model.starredDropLights(), shelfInFlight: false)
             }
         ) { payload in
-            if case .book(let readingID) = payload {
-                Task { await model.starBook(readingID) }
-            }
+            guard case .book(let readingID) = payload else { return false }
+            Task { await model.starBook(readingID) }
+            return true
         }
     }
 
@@ -368,13 +359,6 @@ struct BookcaseStrip: View {
     static let chipInsets = EdgeInsets(top: 3, leading: 9, bottom: 3, trailing: 9)
     /// The air between two chips (the reference's 4 px, a touch more).
     static let chipSpacing: CGFloat = 6
-
-    /// A drag's hover outline on a chip — the chip's own square, never a
-    /// rectangle drawn around it (§7's only rectangle, now the chip's edge).
-    private func chipOutline(_ shown: Bool) -> some View {
-        RoundedRectangle(cornerRadius: QuietFill.corner)
-            .stroke(shown ? tokens.line : Color.clear, lineWidth: 1)
-    }
 
     // MARK: The utility run — № · order ▾ · details
 
@@ -512,7 +496,7 @@ struct ShelfOverflowPanel: View {
     let close: () -> Void
 
     @State private var filter = ""
-    @State private var dropTarget: String?
+    @State private var dropLight: BookcaseDropLight?
     @FocusState private var focused: Bool
 
     private var matches: [Shelf] {
@@ -582,28 +566,19 @@ struct ShelfOverflowPanel: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .overlay {
-            if dropTarget == shelf.id {
-                RoundedRectangle(cornerRadius: 3).stroke(tokens.line, lineWidth: 1)
-            }
-        }
+        .overlay { ShelfRowDropLight(light: dropLight, key: shelf.id, tokens: tokens) }
         // Reorder by dragging the panel's rows (§7, ruled) — and a book
-        // dropped here re-shelves, exactly as on a strip name (and outlines
-        // exactly as one does: only where the drop acts — round 1's NIT-3).
+        // dropped here re-shelves, exactly as on a strip name, lit by the
+        // strip's own rule.
         .draggable(model.beginDrag(.shelf(shelf.id)))
         .bookcaseDropSite(
             onHover: { hovering in
-                let lights = hovering && model.shelfNameDropLights(shelfID: shelf.id)
-                dropTarget = lights ? shelf.id : (dropTarget == shelf.id ? nil : dropTarget)
+                dropLight = .after(
+                    dropLight, over: shelf.id, hovering: hovering,
+                    lights: model.shelfNameDropLights(shelfID: shelf.id), shelfInFlight: model.shelfInFlight)
             }
         ) { payload in
-            switch payload {
-            case .book(let readingID):
-                Task { await model.reshelve(readingID, to: shelf.id) }
-            case .shelf(let draggedID):
-                guard draggedID != shelf.id else { return }
-                Task { await model.moveShelf(draggedID, to: .before(shelf.id)) }
-            }
+            model.drop(payload, onShelfName: shelf.id)
         }
         .contextMenu { ShelfMenu(shelf: shelf, model: model, actions: menuActions) }
     }

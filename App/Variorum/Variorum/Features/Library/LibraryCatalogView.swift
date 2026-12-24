@@ -1511,7 +1511,7 @@ struct LibraryCatalogView: View {
         // VX-1041: the note's wing, in the All Wings Library (the List row and
         // a search group's head alike).
         .wingRowDot(hit.wingID, wings: wings)
-        .draggable(NoteDragToken(noteID: hit.id))
+        .draggable(NoteDragToken.began(hit.id))
         .contextMenu { postRowMenu(hit) }
     }
 
