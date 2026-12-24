@@ -190,11 +190,17 @@ extension LostReplyStandingRuleTests {
     }
 
     /// A note made and deleted before it was ever synced: its FIRST upload is
-    /// its delete, so B holds it at version 0. The reply is lost and she puts
-    /// the note back. The download lands the delete; the upload alone is
-    /// refused and put off, what was sent still remembered, until a download
-    /// lands it. Either way the delete wins, the family is whole in the Trash
-    /// on both devices, and one Put back returns it (P-1334-1).
+    /// its delete, so B holds it at version 0. The reply is lost, she puts the
+    /// note back and types on. The download lands the delete; the upload alone
+    /// is refused and put off, what was sent still remembered, until a
+    /// download lands it. Either way the delete wins, the family is whole in
+    /// the Trash on both devices, and one Put back returns it (P-1334-1).
+    ///
+    /// Only the note's own row takes the merge. Its landing takes the block,
+    /// the take and the placement down again on the delete's stamp, so their
+    /// own rows then meet local ones that are dead alike and changed since:
+    /// those stand, and the words she typed after the put-back go down with
+    /// the family and come back with it.
     @Test(arguments: [NextSync.download, .upload])
     func aPutBackOfANoteWhoseFirstUploadWasItsDelete(next: NextSync) async throws {
         let world = try LostReplyWorld(next)
@@ -210,9 +216,14 @@ extension LostReplyStandingRuleTests {
         }
         try await world.upload(landing: family)
         let stamp = try #require(try world.b.db.deletedAt("container", note.id))
-        try world.b.with { ops, _ in try ops.restoreContainer(note.id) }
+        let take = family[2]
+        try world.b.with { ops, _ in
+            try ops.restoreContainer(note.id)
+            try ops.autosave(take.id, text: "Its words, and more.", charDelta: 10)
+        }
 
-        try await world.sync(next, meeting: note)
+        let kept = try await world.sync(next, meeting: note)
+        #expect(kept == (next == .upload ? 0 : 3), "the block, the take and the placement; never the note")
         if next == .upload {
             #expect(try world.b.db.deletedAt("container", note.id) == nil, "put off: nothing landed")
             #expect(try Set(world.b.sentRows().map { $0[1] }) == Set(family.map(\.id)),
@@ -230,6 +241,9 @@ extension LostReplyStandingRuleTests {
             for row in family {
                 #expect(try client.db.deletedAt(row.table, row.id) == nil, "\(client.name): one Put back, \(row.table)")
             }
+            #expect(try world.value("working_text", of: take, on: client) == .text("Its words, and more."),
+                    "\(client.name): the words typed after the put-back")
+            #expect(try world.conflictTakes(on: client) == 0, "\(client.name)")
         }
     }
 
