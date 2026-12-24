@@ -43,7 +43,7 @@ On the docs pass's handoff: "I'm not sure how to handle some of these issues (th
   - VX-953 (the Takes landing jump): seated under Takes & Compare, relabelled a confirmed bug, the bisect first; whether the jump shows in the app is still unwatched.
   - VX-949 (the restore runbook's lost-Mac advice): fixed for 1.7; the words are hers and come to her as a before and after.
   - The Mac test run is not split into two processes for 1.7; VX-1266's cheaper levers come first.
-  - A merge gate runs with the test app in front when she is away and in the background when she is at the Pro; one in-front run on main at the wave's end.
+  - A merge gate runs with the test app in front when she is away and in the background when she is at the Pro; one in-front run on main at the wave's end. *(Its clause for when she is at the Pro is replaced by R-1259-1: `notes/plans/fixes/vx-1259-release-17-ready.md`.)*
   - The written list of known flakes is written before the kickoff, with VX-499 and VX-1287; VX-953 is not on it.
   - VX-1315: `-collect-test-diagnostics never` for targeted runs, not for gates. VX-1316: after Takes & Compare merges. VX-1317: parked until the fold merges.
   - The coordinator's overnight calls stand (the phone leg accepted on the run's own line; the two phone waivers; the conditions for a known-issue mark; the two-host measurement's shape), and VX-1260's other three calls: the popover test runs in the background only; the unrun Fable review is dropped.
