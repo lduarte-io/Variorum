@@ -34,6 +34,11 @@ enum SwiftUIDropDrive {
         return found
     }
 
+    /// Every drop target under `root`, wherever it stands.
+    static func targets(in root: NSView) -> [NSView] {
+        root.subviews.flatMap { targets(in: $0) } + (root.registeredDraggedTypes.isEmpty ? [] : [root])
+    }
+
     /// Holds the drag over `target`: entered, then updated. Answers the last
     /// operation, once SwiftUI has redrawn for it.
     static func hold(_ info: DrivenDraggingInfo, over target: NSView) async -> NSDragOperation {

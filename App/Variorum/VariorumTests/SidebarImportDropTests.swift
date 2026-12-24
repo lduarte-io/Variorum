@@ -11,6 +11,13 @@
 //  import overwrites and nothing ever clears, on no clock, so "Imported 1
 //  note." stood until the window closed.
 //
+//  And the file door imported no text file. A target that takes plain text is
+//  handed a `.md` or a `.txt` as its CONTENT type, never as `public.file-url`,
+//  and that item loads as an `NSURL` (measured:
+//  `notes/plans/vx-1361/probes/dropped-file-provider.swift.txt`); the import
+//  read it as words, knew only data and strings, and dropped it in silence.
+//  The Snippets area's two drops share that read.
+//
 //  THE ORACLES. The real column is mounted and its own drop target driven
 //  through AppKit's destination steps (`SwiftUIDropDrive`, which says what
 //  that does not show). The light is the outline as drawn
@@ -19,8 +26,11 @@
 //
 //  RED ON OLD: `theColumnLightsWhileADropThereWouldImport`,
 //  `whatLandedIsAReceiptOnTheSeamAndNothingStaysInTheFoot`,
-//  `whatDidNotLandIsARefusalOnTheSeam`, `theColumnReadsNoneOfTheImportsWords`.
-//  `noDragThatBeginsInTheAppLightsTheColumn` is a guard, green on both sides.
+//  `whatDidNotLandIsARefusalOnTheSeam`, `theColumnReadsNoneOfTheImportsWords`,
+//  `aTextFileDroppedOnTheColumnBecomesANote`,
+//  `aTextFileDroppedInSnippetsBecomesASnippet`. The two that hold the column
+//  dark (`noDragThatBeginsInTheAppLightsTheColumn`,
+//  `aFileTheDoorOnlySkipsLightsNothing`) are guards, green on both sides.
 //
 
 import AppKit
@@ -161,7 +171,7 @@ struct SidebarImportDropTests {
 
     /// **RED ON OLD** (the target took the drag and drew nothing). The outline
     /// stands while the drag is held, around exactly the target that takes the
-    /// drop, and goes when the drag leaves.
+    /// drop, and goes when the drag leaves. The file is only held: none exists.
     @Test(arguments: Foreign.allCases)
     func theColumnLightsWhileADropThereWouldImport(_ foreign: Foreign) async throws {
         try await withColumn { column in
@@ -203,6 +213,122 @@ struct SidebarImportDropTests {
                 #expect(await SwiftUIDropDrive.hold(info, over: target) == [], "\(drag.name): the import takes no such drag")
                 #expect(column.outline == nil, "\(drag.name): and the column stays dark")
                 await SwiftUIDropDrive.leave(info, target)
+            }
+        }
+    }
+
+    /// A file the door takes only to refuse it by name.
+    enum Skipped: String, CaseIterable, Sendable, CustomTestStringConvertible {
+        case picture = "Photo.png"
+        case folder = "a folder"
+        var testDescription: String { rawValue }
+    }
+
+    /// The guard: a picture and a folder are still taken (the refusal is the
+    /// drop's own answer), and nothing lights, for nothing would be imported.
+    @Test(arguments: Skipped.allCases)
+    func aFileTheDoorOnlySkipsLightsNothing(_ skipped: Skipped) async throws {
+        try await withColumn { column in
+            let url = FileManager.default.temporaryDirectory
+                .appendingPathComponent(UUID().uuidString + (skipped == .picture ? ".png" : ""))
+            switch skipped {
+            case .picture: try Data("not really a picture".utf8).write(to: url)
+            case .folder: try FileManager.default.createDirectory(at: url, withIntermediateDirectories: true)
+            }
+            defer { try? FileManager.default.removeItem(at: url) }
+            let board = SwiftUIDropDrive.board("sidebar-skipped") { $0.writeObjects([url as NSURL]) }
+            defer { board.releaseGlobally() }
+            let target = try column.target()
+            let info = column.info(board)
+            #expect(await SwiftUIDropDrive.hold(info, over: target) == .copy, "the door takes it, to refuse it by name")
+            #expect(column.outline == nil, "and lights nothing: the drop would import nothing")
+            await SwiftUIDropDrive.leave(info, target)
+        }
+    }
+
+    /// A text file on disk, on a pasteboard as Finder puts it there.
+    private static func withTextFile(
+        _ name: String, _ words: String, _ body: (NSPasteboard) async throws -> Void
+    ) async throws {
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let url = folder.appendingPathComponent(name)
+        try Data(words.utf8).write(to: url)
+        let board = SwiftUIDropDrive.board("text-file") { $0.writeObjects([url as NSURL]) }
+        defer { board.releaseGlobally() }
+        try await body(board)
+    }
+
+    /// **RED ON OLD** (no note: the file reached the import as its content
+    /// type and was read as words it did not hold). The file becomes one note,
+    /// named for it, and the receipt says so.
+    @Test(arguments: ["harbour.md", "harbour.txt"])
+    func aTextFileDroppedOnTheColumnBecomesANote(_ name: String) async throws {
+        try await withColumn { column in
+            try await Self.withTextFile(name, "The lamp is lit.") { board in
+                let target = try column.target()
+                let info = column.info(board)
+                _ = await SwiftUIDropDrive.hold(info, over: target)
+                #expect(await SwiftUIDropDrive.drop(info, on: target))
+                _ = await SwiftUIDropDrive.wait(upTo: 3) { ((try? await column.notes()) ?? 0) > 0 }
+                let (titles, texts) = try await column.session.database.read { db in
+                    (try String.fetchAll(db, sql: "SELECT COALESCE(title, '') FROM container WHERE kind = 'post'"),
+                     try String.fetchAll(db, sql: "SELECT working_text FROM variant"))
+                }
+                #expect(titles == ["harbour"], "one note, named for the file: \(titles)")
+                #expect(texts == ["The lamp is lit."], "holding its words: \(texts)")
+                _ = await SwiftUIDropDrive.wait(upTo: 1) { column.session.status.spoken != nil }
+                #expect(column.session.status.quietLine?.text == "Imported 1 note.")
+            }
+        }
+    }
+
+    /// **RED ON OLD** (nothing landed on either). The Snippets area's listing
+    /// and its dashed zone take the same file through the same read.
+    @Test func aTextFileDroppedInSnippetsBecomesASnippet() async throws {
+        let db = try AppDatabase.inMemory()
+        try await withDependencies {
+            $0.database = db
+            $0.uuid = UUIDGenerator { UUID() }
+            $0.date = .constant(Date(timeIntervalSince1970: 1_782_864_000))
+            $0.withRandomNumberGenerator = WithRandomNumberGenerator(SeededGenerator(seed: 1358))
+        } operation: { @MainActor in
+            let session = AppSession(database: db)
+            _ = try session.operations.createPool(title: "scraps")
+            let window = NSWindow(
+                contentRect: NSRect(x: 80, y: 80, width: 760, height: 640),
+                styleMask: [.titled], backing: .buffered, defer: false)
+            window.isReleasedWhenClosed = false
+            defer {
+                window.orderOut(nil)
+                window.close()
+            }
+            let hosting = NSHostingView(rootView:
+                BlocksAreaView(session: session, model: PoolViewModel(session: session)) { _ in }
+                    .environment(ThemeStore(session: session)))
+            window.contentView = hosting
+            window.orderFront(nil)
+            await SwiftUIDropDrive.turn(1)
+
+            try await Self.withTextFile("scrap.md", "A loose line.") { board in
+                let targets = SwiftUIDropDrive.targets(in: hosting)
+                #expect(targets.count == 2, "the listing and the dashed zone (\(targets.count))")
+                for (landed, target) in targets.enumerated() {
+                    let middle = target.convert(NSPoint(x: target.bounds.midX, y: target.bounds.midY), to: nil)
+                    let info = DrivenDraggingInfo(board, in: window, at: middle)
+                    #expect(await SwiftUIDropDrive.hold(info, over: target) == .copy)
+                    #expect(await SwiftUIDropDrive.drop(info, on: target))
+                    var texts: [String] = []
+                    _ = await SwiftUIDropDrive.wait(upTo: 3) {
+                        texts = (try? await session.database.read {
+                            try String.fetchAll($0, sql: "SELECT working_text FROM variant")
+                        }) ?? []
+                        return texts.count > landed
+                    }
+                    #expect(texts == Array(repeating: "A loose line.", count: landed + 1),
+                            "a snippet from drop \(landed + 1): \(texts)")
+                }
             }
         }
     }
