@@ -370,7 +370,7 @@ One fresh `opus-implementer` per batch; each batch is one unit, none phase-sized
 - **Activity** says "‹client› listed the tags on its shared notes" and "‹client› was refused listing the tags on its shared notes", the same whether a wing was named or not. `list_my_activity` lists it with the reads, on the wing the client sent or on nothing.
 - **O-1's headless retest for `list_tags`** (`f0fb65cb4`): five arms in `MCPNarrowAndRevokeServerTests` (`tagsArms`), asked in all four transcripts, before and after. The subject now wears `#idea` on itself (three wearers, then two), `#margin` on its block (two, then one), a tag nothing else wears on itself and another on its block: both rows go with it. Also a page, a cursor on a tag still worn (it resumes, with what is left) and one on the tag that left (stale). **Every arm was green at once: the property held and nothing was fixed.**
 
-**Shown able to fail** (each revert on a committed tree, restored, the tree clean after): PENDING.
+**Shown able to fail** (each revert on a committed tree, restored, the tree clean after): IN PROGRESS from the commit that says this. Four reverts, one at a time: every wearer counts, the per-note rule skipped (`MCPReadTools.swift`); a cursor on a tag no longer listed starts again (`MCPReadTools.swift`); a tag of another wing counts (`TagUsageQueries.swift`); a tag on a block is not read (`TagUsageQueries.swift`). `git diff` against this commit says what is reverted.
 
 **Result lines** (the runs after 00:43 MST were held to low priority and four jobs while the author used this Mac: their verdicts count, their seconds are no measurement)
 

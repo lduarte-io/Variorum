@@ -592,9 +592,8 @@ struct MCPReadTools: Sendable {
         return outcome
     }
 
-    /// **The order an answer gives wings in** (`list_wings`, `list_tags`): Home first
-    /// (virtual — never gone), then the others by their position; a deleted one is
-    /// absent.
+    /// **The order an answer gives wings in**: Home first (virtual — never gone), then
+    /// the others by their position; a deleted one is absent.
     private func wingsInOrder(_ db: Database, _ wingIDs: Set<String>) throws -> [String] {
         (wingIDs.contains("") ? [""] : []) + (try String.fetchAll(
             db,
@@ -846,9 +845,10 @@ struct MCPReadTools: Sendable {
     /// One read snapshot, then the activity line in its own short write. ∝ the notes in
     /// the client's reach within the asked scope, with the blocks they place — the class
     /// `list_wings`' note counts sit in, each page reading the whole scope again — never
-    /// the corpus beyond it. One statement for each reached wing's notes (one in all under
-    /// the open book), one for the tags they wear, one for those tags' paths, and only
-    /// the wearers' facts, a batch at a time.
+    /// the corpus beyond it. (A wing asked for without a grant on it reads the narrower
+    /// grants' notes, whatever their wing, and keeps that wing's.) One statement for each
+    /// reached wing's notes, one in all under the open book; one for the tags they wear;
+    /// one for those tags' paths; and the facts of the wearers alone, a batch at a time.
     private func listTags(_ args: [String: Value], clientName: String) throws -> Outcome {
         let wingID = try optionalString(args, "wing_id")
         let limit = min(max(try optionalInt(args, "limit") ?? Self.maxPageSize, 1), Self.maxPageSize)
@@ -1433,9 +1433,9 @@ struct MCPReadTools: Sendable {
             .map { $0 }
     }
 
-    /// The notes the client's note, book and gathering grants name — with the reached
-    /// wings' own notes, every note the rule could read for it (`list_notes`' shared
-    /// listing, `list_tags`). Candidates only: each still passes the per-note rule.
+    /// The notes the client's note, book and gathering grants name: with the reached
+    /// wings' own notes, every note the rule could read for it. Candidates only — each
+    /// still passes the per-note rule.
     private func narrowCandidates(_ db: Database, standing: MCPGrantAuthority.Standing) throws -> Set<String> {
         let live = standing.liveGrants
         let bookIDs = live.filter { $0.scopeKind == .book }.map(\.scopeID)

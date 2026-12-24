@@ -238,10 +238,11 @@ struct MCPListTagsServerTests {
         }
     }
 
-    /// **A tag of another wing is not said.** Her Blocks mode can put any wing's tag on a
-    /// block, and the tag's wing can be one this client reaches nothing in: its id would
-    /// name that wing (R-825). A tag counts where it belongs to the wearing note's own
-    /// wing, which is also where `list_notes` with that wing_id and path finds it.
+    /// **A tag of another wing is not said** (A-1169-11). Her Blocks mode can put any
+    /// wing's tag on a block, and the tag's wing can be one this client reaches nothing
+    /// in: its id would name that wing (R-825). A tag counts where it belongs to the
+    /// wearing note's own wing, which is also where `list_notes` with that wing_id and
+    /// path finds it.
     @Test func aTagOfAnotherWingIsNotSaid() async throws {
         let h = try ServerHarness()
         defer { h.tearDown() }
@@ -516,7 +517,7 @@ struct MCPListTagsServerTests {
         #expect(schema["additionalProperties"] == false && schema["required"] == nil)
         #expect(Set(schema["properties"]?.objectValue?.keys.map { $0 } ?? []) == ["wing_id", "limit", "cursor"])
         for said in ["list_wings", "list_notes", "tag_id", "wing_id", "notes", "next_cursor", "beyond_reach", "include_archived",
-                     "never the wing's whole vocabulary", "the tags under it too"] {
+                     "never the wing's whole vocabulary", "the tags under it too", "only on notes of its own wing"] {
             #expect(declaration.description.contains(said), "\(said)")
         }
 

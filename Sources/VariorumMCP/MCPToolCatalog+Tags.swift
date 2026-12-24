@@ -13,9 +13,10 @@ extension MCPToolCatalog {
             The tags worn by the notes you can read, on the note itself or on one of its blocks — \
             never the wing's whole vocabulary: a tag no note you can read wears is not here. With \
             wing_id (list_wings gives them; list_notes gives each note's): that wing's tags; without \
-            it, those of every wing you can read a note in. Returns JSON: tags — each with its tag_id, \
-            tag (its path, e.g. "percy/pt-en"), wing_id and notes, how many notes you can read wear \
-            exactly this tag — wing by wing in the order list_wings gives them, then by path. \
+            it, those of every wing you can read a note in. A tag counts only on notes of its own \
+            wing. Returns JSON: tags — each with its tag_id, tag (its path, e.g. "percy/pt-en"), \
+            wing_id and notes, how many notes you can read wear exactly this tag — wing by wing in \
+            the order list_wings gives them, then by path. \
             list_notes takes a path as tag and matches the tags under it too, so its listing can be \
             longer than notes; archived notes count here, and list_notes lists them with \
             include_archived: true. search takes a path as #path, and apply_tag, remove_tag, \

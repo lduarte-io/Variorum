@@ -162,9 +162,10 @@ extension Queries {
     /// from the notes asked, and a pin holds the two equal over every state.
     ///
     /// A tag counts only where it belongs to the note's OWN wing, each read as surfaces
-    /// read it (`effectiveWingSQL`): `applyTag(_:toBlock:)` takes any wing's tag, and a
-    /// tag of another wing does not exist in this note's library
-    /// (`applyTag(_:toPost:)`). Reach-blind; a retired or deleted tag is worn by nothing.
+    /// read it (`effectiveWingSQL`): `applyTag(_:toBlock:)` takes any wing's tag, and
+    /// saying one here would name its wing to a client that reaches nothing there
+    /// (A-1169-11, `notes/plans/vx-1169-execution-plan.md`). Reach-blind; a retired or
+    /// deleted tag is worn by nothing.
     ///
     /// P1: ∝ the notes asked, their applications and the blocks they place — each note
     /// a primary-key seek, then `idx_post_tag_post`, `idx_cblock_order` and
