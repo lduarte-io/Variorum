@@ -359,9 +359,9 @@ One implementer session per batch. One ladder over the run's whole diff.
 | the model, the codec and the check for all of it | DONE — `Sources/VariorumCore/Domain/VariorumFile.swift` (`FormerBlock`, `Link`, `Version`, `Reference`), `VariorumFileCodecTests.swift` (21 tests green) |
 | archived blocks, with Put back's place | DONE — export `formerBlocks`, import `mintWorkingCopy` in the files batch 1a added; `WorkingCopyHistoryTests.swift` over `WorkedPoem` (`Support/WorkingCopyFixture.swift`) |
 | left-behind blocks and lineage links | DONE — export `leftBehind`, `lineage`; import `insertLinks`; the same suite |
-| saved Versions | IN PROGRESS |
+| saved Versions | DONE — export `addVersions`, `lineage`; import `landVersion`; the same suite (listing, Restore, Promote, a Version whose block was joined, set aside or deleted, a journal entry's Version) |
 | link references | DONE — export `references`, import `insertReferences`; the same suite |
-| undo and redo over every minted row | NOT-STARTED |
+| undo and redo over every minted row | IN PROGRESS |
 | the tests and the soak | NOT-STARTED |
 | the whole core package | NOT-STARTED |
 

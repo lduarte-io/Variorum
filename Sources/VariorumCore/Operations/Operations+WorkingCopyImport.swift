@@ -10,7 +10,8 @@ import GRDB
 // Every row but an adopted tag is fresh, and no note here is read or changed, so
 // the same file imported twice makes two notes that share nothing. The dates that are
 // part of the writing (a commit's, a comment's, a Lens's, a link's, the day a
-// block left the note) are the file's; every other date is the import's.
+// block left the note, the day a Version was saved) are the file's; every other
+// date is the import's.
 extension Operations {
     /// What importing one working copy minted.
     public struct WorkingCopyImport: Equatable, Sendable {
@@ -21,6 +22,7 @@ extension Operations {
         public let archivedBlockIDs: [String]
         public let leftBehindBlockIDs: [String]
         public let lensIDs: [String]
+        public let versionIDs: [String]
         /// The note's own tags, adopted or minted, in the file's order.
         public let tagIDs: [String]
         public let tagPaths: [String]
@@ -54,35 +56,13 @@ extension Operations {
 
         var landing = Landing(tags: TagAdoption(wing: wingId), now: now)
         let formers = zip(idsInOrder(of: note.archivedBlocks.map(\.left)), note.archivedBlocks)
-            .map { (id: $0, block: $1, archived: true) }
+            .map { Former(id: $0, former: $1, archived: true) }
             + zip(idsInOrder(of: note.leftBehindBlocks.map(\.left)), note.leftBehindBlocks)
-            .map { (id: $0, block: $1, archived: false) }
-        // One run of positions for the blocks in the note and the ones that
-        // left it, so Put back lands an archived block where it stood.
-        let formersByPlace = Dictionary(grouping: formers, by: \.block.place)
-        var position: String?
-        func nextPosition() -> String {
-            let slot = FractionalIndex.between(position, nil)
-            position = slot
-            return slot
-        }
-        var renderedLength = 0
-        for place in 0...note.blocks.count {
-            for former in formersByPlace[place] ?? [] {
-                try mintFileBlock(
-                    db, former.block.block, id: former.id, &landing,
-                    leaving: (note: post.id, archived: former.archived ? former.block.left : nil))
-                // The placement released when the block left. Its stamp is what
-                // Put back finds it by (`unarchiveBlock`) and the day the
-                // note's tray shows; the row itself is what says the block was
-                // this note's (`Queries.versionHistoryPredicate`).
-                try insertSlot(db, former.block.block, in: post.id, at: nextPosition(), landing, left: former.block.left)
-            }
-            guard place < note.blocks.count else { continue }
-            let block = note.blocks[place]
-            try mintFileBlock(db, block, id: newID(), &landing)
-            try insertSlot(db, block, in: post.id, at: nextPosition(), landing)
-            renderedLength += StoredText.stripped(block.shownTake?.text ?? "").count
+            .map { Former(id: $0, former: $1, archived: false) }
+        let renderedLength = try landBlocks(db, note.blocks, leaving: formers, in: post.id, &landing)
+        let versionIDs = idsInOrder(of: note.versions.map(\.saved))
+        for (id, version) in zip(versionIDs, note.versions) {
+            try landVersion(db, version, id: id, wingId: wingId, &landing)
         }
 
         let lensIDs = idsInOrder(of: note.lenses.map(\.made))
@@ -121,7 +101,7 @@ extension Operations {
         return WorkingCopyImport(
             post: post, blockIDs: landed(note.blocks), archivedBlockIDs: landed(note.archivedBlocks.map(\.block)),
             leftBehindBlockIDs: landed(note.leftBehindBlocks.map(\.block)), lensIDs: lensIDs,
-            tagIDs: worn.map(\.id), tagPaths: worn.map(\.path))
+            versionIDs: versionIDs, tagIDs: worn.map(\.id), tagPaths: worn.map(\.path))
     }
 
     /// What one import has minted so far: file ids → the rows they became.
@@ -130,6 +110,67 @@ extension Operations {
         let now: Date
         var blocks: [String: String] = [:]
         var takes: [String: String] = [:]
+    }
+
+    /// A block that has left the note, under the id it lands with.
+    private struct Former {
+        let id: String
+        let former: VariorumFile.FormerBlock
+        let archived: Bool
+    }
+
+    /// The blocks of a note or a Version, in order, and among them the ones
+    /// that left it. Returns the length of what it reads.
+    private func landBlocks(
+        _ db: Database, _ blocks: [VariorumFile.Block], leaving formers: [Former] = [], in containerID: String,
+        _ landing: inout Landing
+    ) throws -> Int {
+        // One run of positions for both, so Put back lands an archived block
+        // where it stood.
+        let formersByPlace = Dictionary(grouping: formers, by: \.former.place)
+        var position: String?
+        func nextPosition() -> String {
+            let slot = FractionalIndex.between(position, nil)
+            position = slot
+            return slot
+        }
+        var renderedLength = 0
+        for place in 0...blocks.count {
+            for leaver in formersByPlace[place] ?? [] {
+                let block = leaver.former.block, left = leaver.former.left
+                try mintFileBlock(
+                    db, block, id: leaver.id, &landing,
+                    leaving: (note: containerID, archived: leaver.archived ? left : nil))
+                // The slot released when the block left. Its stamp is what Put
+                // back finds it by (`unarchiveBlock`) and the day the note's
+                // tray shows; the row itself is what says the block was this
+                // note's (`Queries.versionHistoryPredicate`).
+                try insertSlot(db, block, in: containerID, at: nextPosition(), landing, left: left)
+            }
+            guard place < blocks.count else { continue }
+            try mintFileBlock(db, blocks[place], id: newID(), &landing)
+            try insertSlot(db, blocks[place], in: containerID, at: nextPosition(), landing)
+            renderedLength += StoredText.stripped(blocks[place].shownTake?.text ?? "").count
+        }
+        return renderedLength
+    }
+
+    /// A saved Version, as `mintNoteVersion` leaves one: archived the instant
+    /// it was made, which is how the store tells a Version from a note that
+    /// was set aside, and sealed on that same instant. The instant is the one
+    /// it was saved at. It carries no day, so it claims none in the Journal.
+    private func landVersion(
+        _ db: Database, _ version: VariorumFile.Version, id: String, wingId: String, _ landing: inout Landing
+    ) throws {
+        var row = Container(
+            id: id, ownerId: currentOwnerID(), kind: .post, title: VariorumFile.name(version.title),
+            profile: version.profile, floatingNotes: VariorumFile.name(version.floatingNotes),
+            segmentationDefault: version.segmentation, lastTouchedAt: version.saved, wingId: wingId,
+            createdAt: version.saved, updatedAt: version.saved, archivedAt: version.saved)
+        try row.insert(db)
+        row.baselineLength = try landBlocks(db, version.blocks, in: id, &landing)
+        try row.update(db)
+        try sealPost(db, id: id, now: version.saved)
     }
 
     /// One block with its takes, commits, comments and tags. It is not placed:

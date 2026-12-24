@@ -4,8 +4,8 @@ import Testing
 @testable import VariorumCore
 
 /// A working copy with the note's whole history in it: the blocks set aside,
-/// the ones a merge or a divide left behind and the links that say so, and the
-/// links to the web. `WorkedPoem` is the note; `WorkingCopyTests` holds what a
+/// the ones a merge or a divide left behind and the links that say so, the
+/// saved Versions, and the links to the web. `WorkedPoem` is the note; `WorkingCopyTests` holds what a
 /// working copy does without a history.
 @Suite("A working copy: the note's history")
 struct WorkingCopyHistoryTests {
@@ -176,6 +176,174 @@ struct WorkingCopyHistoryTests {
         }
     }
 
+    // MARK: - The saved Versions
+
+    /// What Note ▸ Versions lists, as text.
+    private func listed(_ db: AppDatabase, _ postID: String) throws -> [[String]] {
+        try db.read { try Queries.noteVersions($0, of: postID) }.map {
+            [DateFormatter.variorumISO8601.string(from: $0.savedAt), String($0.blockCount), $0.preview ?? ""]
+        }
+    }
+
+    @Test func eachVersionIsListedWithTheDateItWasSavedAndNowhereElse() throws {
+        let sent = try withLibrary(seed: 20) { ops, db, _ in
+            let worked = try WorkedPoem(ops)
+            return (data: try db.workingCopy(worked.post), listed: try listed(db, worked.post),
+                    early: try texts(db, worked.early), late: try texts(db, worked.late))
+        }
+        #expect(sent.listed.count == 2)
+        try withLibrary(seed: 21) { ops, db, _ in
+            let copy = try ops.importWorkingCopy(try File.workingCopy(from: sent.data))
+            let id = copy.post.id
+            #expect(try listed(db, id) == sent.listed)
+            #expect(try copy.versionIDs.map { try texts(db, $0) } == [sent.early, sent.late])
+            // Oldest first in the file, newest first in the pane.
+            #expect(try db.read { try Queries.noteVersions($0, of: id) }.map(\.postID) == copy.versionIDs.reversed())
+
+            for version in copy.versionIDs {
+                let row = try #require(try db.read { try Container.fetchOne($0, key: version) })
+                #expect(row.archivedAt == row.createdAt && row.lockedAt == row.createdAt && row.locked)
+                #expect(row.entryDate == nil && row.title == "Platform" && row.profile == .blog)
+                #expect(row.floatingNotes == "Read it aloud.")
+                #expect(try db.read { try Queries.isVersionOfAnyLiveNote($0, version) })
+                #expect(try db.read { try Queries.postTags($0, postID: version) }.isEmpty)
+                let block = try #require(try db.read { try Queries.renderPost($0, containerID: version).first })
+                #expect(throws: OperationError.lockedPost(id: version)) {
+                    try ops.autosave(try #require(block.variantID), text: "x", charDelta: 1)
+                }
+            }
+            // The Library and Archived hold the note, and none of its Versions.
+            #expect(try db.read { try Queries.timelinePage($0, order: .lastTouched).map(\.postID) } == [id])
+            #expect(try db.read { try Queries.archivedPosts($0) }.isEmpty)
+
+            // Its blocks are tied to the note's, one to one, as Save a Version ties them.
+            let peers = try db.read { try Queries.versionPeerPosts($0, of: id) }
+            #expect(Set(peers) == Set(copy.versionIDs))
+            let opening = try db.read { try Queries.descendants($0, of: copy.blockIDs[0]) }
+            #expect(opening.count == 2)
+        }
+    }
+
+    @Test func restoreAndPromoteWorkOnAVersionThatCameInAFile() throws {
+        try withLibrary(seed: 22) { ops, db, _ in
+            let worked = try WorkedPoem(ops)
+            let copy = try ops.importWorkingCopy(try File.workingCopy(from: try db.workingCopy(worked.post)))
+            let id = copy.post.id, (early, late) = (copy.versionIDs[0], copy.versionIDs[1])
+            let now = try texts(db, id), then = try texts(db, early)
+            #expect(now != then)
+
+            // Restore: the note reads as it did, and nothing is lost by it.
+            let restored = try ops.restoreNoteVersion(id, from: early)
+            #expect(try texts(db, id) == then)
+            let saved = try #require(restored.savedVersionID)
+            #expect(try texts(db, saved) == now)
+            #expect(try db.read { try Queries.noteVersions($0, of: id) }.map(\.postID) == [saved, late, early])
+            try ops.restoreNoteVersion(id, from: saved)
+            #expect(try texts(db, id) == now)
+
+            // Promote: the Version becomes a note of its own, tagged as the note is.
+            try ops.promoteNoteVersion(late, of: id)
+            let note = try #require(try db.read { try Container.fetchOne($0, key: late) })
+            #expect(note.archivedAt == nil && !note.locked)
+            #expect(try !db.read { try Queries.noteVersions($0, of: id) }.map(\.postID).contains(late))
+            #expect(try db.read { try Queries.postTags($0, postID: late).map(\.path) } == copy.tagPaths)
+            let first = try #require(try db.read { try Queries.renderPost($0, containerID: late).first?.variantID })
+            try ops.autosave(first, text: "A moth sleeps.", charDelta: 4)
+            #expect(try texts(db, late).first == "A moth sleeps.")
+            // The source and its Versions are where they were.
+            #expect(try texts(db, worked.post) == now)
+            #expect(try listed(db, worked.post).count == 2)
+        }
+    }
+
+    @Test func aNoteRestoredFromAVersionRoundTrips() throws {
+        try withLibrary(seed: 23) { ops, db, _ in
+            let worked = try WorkedPoem(ops)
+            try ops.restoreNoteVersion(worked.post, from: worked.early)
+            let data = try db.workingCopy(worked.post)
+            let copy = try ops.importWorkingCopy(try File.workingCopy(from: data))
+            #expect(try db.workingCopy(copy.post.id) == data)
+            #expect(try listed(db, copy.post.id) == listed(db, worked.post))
+            #expect(copy.versionIDs.count == 3)
+            // What the restore replaced went the Delete Now road, and what it
+            // had left behind went with it. What was set aside did not.
+            #expect(try File.workingCopy(from: data).archivedBlocks.count == 3)
+        }
+    }
+
+    @Test(arguments: ["joined into another", "set aside", "deleted", "deleted with every other"])
+    func aVersionStaysTheNotesWhateverBecameOfTheBlockItHungOn(fate: String) throws {
+        try withLibrary(seed: 24) { ops, db, _ in
+            let post = try ops.createPost(title: "Hung").id
+            let first = try ops.newBlock(in: post, text: "First.").block.id
+            let second = try ops.newBlock(in: post, text: "Second.").block.id
+            try ops.saveNoteVersion(post)
+            switch fate {
+            case "joined into another": try ops.merge(first, second)
+            case "set aside": try ops.archiveBlock(first)
+            case "deleted": try ops.deleteBlock(first)
+            default: for block in [first, second] { try ops.deleteBlock(block) }
+            }
+            #expect(try listed(db, post).count == 1)
+            let data = try db.workingCopy(post)
+            let note = try File.workingCopy(from: data)
+            #expect(note.lineage.filter { $0.kind == .version }.count == 1)
+            let copy = try ops.importWorkingCopy(note)
+            #expect(try db.workingCopy(copy.post.id) == data)
+            #expect(try listed(db, copy.post.id) == listed(db, post))
+            // A note with nothing left in it holds the Version by an empty
+            // block, the one its first Return would have made.
+            let shown = try texts(db, post)
+            #expect(try texts(db, copy.post.id) == (shown.isEmpty ? [""] : shown))
+            try ops.restoreNoteVersion(copy.post.id, from: copy.versionIDs[0])
+            #expect(try texts(db, copy.post.id) == ["First.", "Second."])
+        }
+    }
+
+    @Test func aVersionOfAJournalEntryClaimsNoDay() throws {
+        try withLibrary(seed: 25) { ops, db, _ in
+            let entry = try ops.createPost(title: nil, profile: .journal, entryDate: "2026-06-20")
+            try ops.newBlock(in: entry.id, text: "Rain.")
+            try ops.saveNoteVersion(entry.id)
+            let data = try db.workingCopy(entry.id)
+            try ops.deleteContainer(entry.id)
+            let copy = try ops.importWorkingCopy(try File.workingCopy(from: data))
+            let version = try #require(try db.read { try Container.fetchOne($0, key: copy.versionIDs[0]) })
+            #expect(version.profile == .journal && version.entryDate == nil)
+            #expect(try db.read { try Queries.canonicalJournalEntry($0, day: "2026-06-20") }?.id == copy.post.id)
+        }
+    }
+
+    @Test func versionsSavedInOneInstantKeepTheirOrder() throws {
+        let day = try #require(DateFormatter.variorumISO8601.date(from: "2026-06-01T08:00:00.250Z"))
+        func block(_ n: Int) -> File.Block {
+            File.Block(id: "b\(n)", chosenTake: "t\(n)", defaultTake: "t\(n)", takes: [
+                File.Take(id: "t\(n)", text: "\(n)", commits: [
+                    File.Commit(id: "c\(n)", text: "\(n)", kind: .auto, made: day),
+                ]),
+            ])
+        }
+        func former(_ n: Int) -> File.FormerBlock { File.FormerBlock(block: block(n), left: day, place: n % 2) }
+        let note = File.Note(
+            title: "Ties", blocks: [block(1)],
+            archivedBlocks: [former(2), former(4), former(3), former(5)],
+            leftBehindBlocks: [former(6), former(8), former(7), former(9)],
+            lineage: (10...15).map { File.Link(block: "b\($0)", from: "b1", kind: .version, made: day) },
+            versions: (10...15).map { File.Version(id: "v\($0 - 9)", saved: day, blocks: [block($0)]) })
+        for seed in 30...34 {
+            try withLibrary(seed: UInt64(seed)) { ops, db, _ in
+                let copy = try ops.importWorkingCopy(note)
+                let again = try #require(try db.read { try Queries.workingCopy($0, postID: copy.post.id) })
+                #expect(again.versions.map { $0.blocks[0].takes[0].text } == (10...15).map(String.init))
+                #expect(again.archivedBlocks.map { $0.block.takes[0].text } == ["2", "4", "3", "5"])
+                #expect(again.leftBehindBlocks.map { $0.block.takes[0].text } == ["6", "8", "7", "9"])
+                #expect(again.archivedBlocks.map(\.place) == [0, 0, 1, 1])
+                let kept = try db.read { try Queries.archivedBlocks($0, postID: copy.post.id) }
+                #expect(kept.map(\.text) == ["2", "4", "3", "5"])
+            }
+        }
+    }
+
     // MARK: - Links to the web
 
     @Test func linksToTheWebAreListedInOrderAndAFileOnTheMacStaysBehind() throws {
@@ -213,7 +381,8 @@ struct WorkingCopyHistoryTests {
         let bytes = String(decoding: try sentPoem(seed: 12), as: UTF8.self)
         for gone in [
             WorkedPoem.leavingAsh, WorkedPoem.leavingSoot, WorkedPoem.deletedAside, WorkedPoem.removedLink,
-            PlatformPoem.deletedTake, PlatformPoem.deletedComment, PlatformPoem.deletedBlock, PlatformPoem.deletedLens,
+            WorkedPoem.deletedVersion, PlatformPoem.deletedTake, PlatformPoem.deletedComment,
+            PlatformPoem.deletedBlock, PlatformPoem.deletedLens,
         ] { #expect(!bytes.contains(gone), "\(gone) is in the file") }
     }
 

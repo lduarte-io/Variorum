@@ -29,9 +29,8 @@ private struct WorkingCopyReader {
     let contents: VariorumFile.Contents
     /// `b1`, `b2`, `t1` …: one count per kind of thing, in document order.
     private var counts: [String: Int] = [:]
-    /// Library block id → its file id, its takes' library ids → theirs, and
-    /// its place among every block in the file.
-    private var written: [String: (id: String, takes: [String: String], order: Int)] = [:]
+    /// Library block id → its file id, and its takes' library ids → theirs.
+    private var written: [String: (id: String, takes: [String: String])] = [:]
 
     init(db: Database, contents: VariorumFile.Contents) {
         self.db = db
@@ -66,7 +65,10 @@ private struct WorkingCopyReader {
             note.leftBehindBlocks = try formerBlocks(try leftBehind(by: post.id), of: post.id, among: slots)
         }
         note.lenses = try lenses(of: post.id)
-        if contents.history { note.lineage = try lineage() }
+        if contents.history {
+            try addVersions(of: post.id, to: &note)
+            note.lineage = try lineage(of: note)
+        }
         return note
     }
 
@@ -100,7 +102,7 @@ private struct WorkingCopyReader {
         let id = nextID("b")
         let takeIDs = Dictionary(uniqueKeysWithValues: takes.map { ($0.id, nextID("t")) })
         func fileID(_ takeID: String?) -> String? { takeID.flatMap { takeIDs[$0] } }
-        written[block.id] = (id, takeIDs, written.count)
+        written[block.id] = (id, takeIDs)
         return VariorumFile.Block(
             id: id, name: VariorumFile.name(block.name), callout: block.blockPresentation,
             tagPaths: distinctPaths(try Queries.blockTags(db, blockID: block.id)),
@@ -239,30 +241,72 @@ private struct WorkingCopyReader {
         return try Block.fetchOne(db, key: blockID)?.updatedAt ?? Date(timeIntervalSince1970: 0)
     }
 
+    // MARK: - The Versions and the links
+
+    /// The note's saved Versions, oldest first, each with the blocks it holds.
+    ///
+    /// A Version hangs on a block of its note (I8). When the note has none left
+    /// it gains the block a note's first Return would make, as marking a blank
+    /// note as a version does (`markPostsAsVersions`).
+    private mutating func addVersions(of postID: String, to note: inout VariorumFile.Note) throws {
+        let saved = try Queries.noteVersionStamps(db, of: postID).reversed()
+        if !saved.isEmpty, note.ownBlocks.isEmpty {
+            let take = VariorumFile.Take(id: nextID("t"), text: "")
+            note.blocks = [VariorumFile.Block(
+                id: nextID("b"), chosenTake: take.id, defaultTake: take.id, takes: [take])]
+        }
+        for stamp in saved {
+            guard let version = try Container.fetchOne(db, key: stamp.postID) else { continue }
+            let blocks = try placedBlocks(of: version.id).blocks
+            guard !blocks.isEmpty else { continue }
+            note.versions.append(VariorumFile.Version(
+                id: nextID("v"), saved: stamp.savedAt, title: VariorumFile.name(version.title),
+                profile: version.profile, segmentation: version.segmentationDefault,
+                floatingNotes: contents.comments ? VariorumFile.name(version.floatingNotes) : nil,
+                blocks: blocks))
+        }
+    }
+
     /// Every live link between two blocks in the file, by date and then by
     /// where its ends stand in the file, so the order says nothing of the
     /// library's ids.
-    private func lineage() throws -> [VariorumFile.Link] {
-        var links: [(link: VariorumFile.Link, order: (Int, Int))] = []
+    private func lineage(of note: VariorumFile.Note) throws -> [VariorumFile.Link] {
+        let blocks = note.ownBlocks.map(\.id) + note.versions.flatMap { $0.blocks.map(\.id) }
+        let order = Dictionary(uniqueKeysWithValues: blocks.enumerated().map { ($1, $0) })
+        var links: [VariorumFile.Link] = []
         for blockID in written.keys {
             for edge in try Edge
                 .filter(Column("source_block_id") == blockID && Column("deleted_at") == nil)
                 .fetchAll(db) {
-                guard var block = written[edge.sourceBlockId], var from = written[edge.targetBlockId],
-                      block.id != from.id
+                guard var block = written[edge.sourceBlockId]?.id, var from = written[edge.targetBlockId]?.id,
+                      block != from
                 else { continue }
                 // The store keeps an undirected link by its smaller id.
-                if edge.type == .versionOf, block.order < from.order { swap(&block, &from) }
-                links.append((
-                    VariorumFile.Link(
-                        block: block.id, from: from.id, kind: edge.type == .versionOf ? .version : .derived,
-                        act: VariorumFile.name(edge.originOp), made: edge.createdAt),
-                    (block.order, from.order)))
+                if edge.type == .versionOf, order[block]! < order[from]! { swap(&block, &from) }
+                links.append(VariorumFile.Link(
+                    block: block, from: from, kind: edge.type == .versionOf ? .version : .derived,
+                    act: VariorumFile.name(edge.originOp), made: edge.createdAt))
+            }
+        }
+
+        // The block a Version hung on may be deleted. The store still knows
+        // the Version by the link that died with it; a file holds nothing
+        // deleted, so the Version hangs on the note's first block instead.
+        let own = Set(note.ownBlocks.map(\.id))
+        for version in note.versions {
+            let its = Set(version.blocks.map(\.id))
+            let tied = links.contains {
+                $0.kind == .version && its.contains($0.block) && own.contains($0.from)
+            }
+            if !tied {
+                links.append(VariorumFile.Link(
+                    block: version.blocks[0].id, from: note.ownBlocks[0].id, kind: .version, act: "manual",
+                    made: version.saved))
             }
         }
         return links.sorted {
-            ($0.link.made, $0.order.0, $0.order.1, $0.link.kind.rawValue)
-                < ($1.link.made, $1.order.0, $1.order.1, $1.link.kind.rawValue)
-        }.map(\.link)
+            ($0.made, order[$0.block]!, order[$0.from]!, $0.kind.rawValue)
+                < ($1.made, order[$1.block]!, order[$1.from]!, $1.kind.rawValue)
+        }
     }
 }
