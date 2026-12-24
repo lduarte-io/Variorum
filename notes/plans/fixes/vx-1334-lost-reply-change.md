@@ -197,7 +197,7 @@ SyncSpec §3 (the new local-only table), §4 (the check values written before th
 | 0b | The trace and the probe (section 2) | DONE |
 | 0c | The design memo (section 3) and this record | DONE (this commit) |
 | 0d | The call and the riders put to her | ASKED 2026-12-23; waiting |
-| 1 | Batch 0 — the failing replays (pins only; no production line) | NOT STARTED — brief in section 9 |
+| 1 | Batch 0 — the failing replays (pins only; no production line) | DONE — BATCH 0 RECORD in section 9: 120 new red assertions held, the put-back confirmed, the pins that must not move green |
 | 2 | Batch 1 — the fix, to her ruling | NOT STARTED — waits on section 4 |
 | 3 | The review ladder | NOT STARTED |
 | 4 | The hosted suites at a stage window; the gate | NOT STARTED |
@@ -242,7 +242,7 @@ SyncSpec §3 (the new local-only table), §4 (the check values written before th
 
 #### BATCH 0 RECORD
 
-**NOT DONE / OUTSTANDING: the final whole-package run (PENDING; the first one, before 2f was tightened, was green).** No production line changed. No hosted run is owed by this batch: it is core tests and test support only.
+**BATCH 0 IS CLOSED (2026-12-23). Not done: no teeth run for the pins that must not move (it would need a changed production line; deliverable 4 says what stands in for it), and nothing on a real server.** No production line changed. No hosted run is owed by this batch: it is core tests and test support only.
 
 ##### LIVE STATUS
 
@@ -263,7 +263,7 @@ SyncSpec §3 (the new local-only table), §4 (the check values written before th
 | 4j | The reload (must not move) | DONE: green — `aReloadingDeviceTakesTheOtherDevicesNewerRows` |
 | 4k | The server emptied and re-filled (must not move) | DONE: green — `afterTheServerIsEmptiedTheDeviceThatRefillsItFirstStands` |
 | 4l | The pointer to the existing pin | DONE: the suite's doc comment names both `FaultInjectionSyncTests` pins |
-| 5 | The runs: the file alone; the whole core package | IN PROGRESS — the files alone green; the whole package green once; its final run PENDING |
+| 5 | The runs: the file alone; the whole core package | DONE: both green; the result lines are under Deliverable 5 |
 
 ##### Deliverable 1 — what the wire does to a row (read in the code; the last line of each is what the fix's comparison meets)
 
@@ -293,7 +293,7 @@ Four roads (`NextSync`): the download alone, the upload alone, the scheduler's r
 
 **How they are held.** One assertion to one known issue (`held`), the value read before the issue opens. 120 new, with the two older tests' 8 that makes **128 known issues for this ticket, where the last closes counted 8**. When a road is mended, or part of one, the run fails with "Known issue was not recorded" at the exact line.
 
-**The control (thrown away, never committed).** The same scripts with the replies arriving: every one of the 72 assertions held at that point (all but the confirm pin, written after) reported "Known issue was not recorded", and the only plain expectation that failed was the one that says the second upload was refused. So each expectation can be met, and each red comes from the lost reply alone.
+**The control (thrown away, never committed).** The same scripts with every reply arriving: all 120 held assertions of the new pins reported "Known issue was not recorded", both devices settled byte-identical, and the only plain expectation that failed was pin f's reading of what the server holds after a refusal, which cannot happen when the replies arrive. So each expectation can be met, and each red comes from the lost reply alone.
 
 ##### Deliverable 4 — the pins that must not move
 
@@ -321,7 +321,7 @@ Their teeth are by reading, not by a run, since a run would need a changed produ
 - **The files alone** (`swift test --filter "LostReply|WireShaped"`): `Test run with 14 tests in 3 suites passed after 0.484 seconds with 128 known issues.`
 - **The whole core package, first run** (at `a27354510`, before pin f was tightened; width 24, `--skip PurgeSweepTeardownTests`): `Test run with 4822 tests in 676 suites passed after 513.703 seconds with 135 known issues.` No issue outside the known ones: this ticket's 128, the Castle pair's 5 (`theGuardBitesOnALockOffTheVaultsDescriptorAndAStaleCopy` 4, `theResidualCastleAlwaysAskWithOnlyAPassphraseAtTheLobbyHealsAtTheWords` 1), VX-1187's 2 (`twoDevicesPrinceSeedsMeetingAtSignIn`). The count includes gated suites that were skipped (the measurement probes, and `basicOfflineEditsConvergeOverTheRealServer`, which needs a real server and was not run).
 - **`PurgeSweepTeardownTests` alone:** `Test run with 4 tests in 1 suite passed after 3.727 seconds.`
-- **The whole core package, final run:** PENDING.
+- **The whole core package, final run** (at `41985ee70`, the same command): `Test run with 4822 tests in 676 suites passed after 171.410 seconds with 135 known issues.` The same three sets: 128, 5 and 2; no other issue.
 
 ##### Found outside the batch
 
