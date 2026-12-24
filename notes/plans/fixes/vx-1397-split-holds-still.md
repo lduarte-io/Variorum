@@ -597,9 +597,9 @@ This answers the objection on the record: shape B should not be built without a 
 | 5. Going into waiting lands her pending typing | COMMITTED (`ff285cd7a`), the same build |
 | The pins | written: `StructuralFlightPerNoteTests`, `PaneVerdictTests`, `PaneAuthorityHoldTests`, `WaitingEditorTests`, `SplitPaneLivenessTests`, `SplitWindowsUnchangedTests`. They COMPILE with the app on the merged tree (`** TEST BUILD SUCCEEDED **`, 03:24). Run PENDING |
 | `main` merged into the branch | DONE, `f36cc3cec` (`main` at `7c961d4c9`: `a5b970bd1` and one notes-only commit after it), no conflict |
-| The phone target still compiles | PENDING (after the Mac build) |
+| The phone target still compiles | YES: `xcodebuild build -scheme VariorumMobile -destination 'generic/platform=iOS Simulator'`, no simulator booted: `** BUILD SUCCEEDED **`, 03:55. The phone's own suites are not run here |
 
-**No revert is in flight.** Next: the phone's build, the three reverts' products (below), then the READY.
+**Reverts `v1`, `v2`, `v3` (named below) are being BUILT, one at a time, headless; none has run.** A tree that differs from its commit under `App/Variorum/Variorum` is one of them: `git checkout -- App/Variorum/Variorum` puts it back. Then the READY.
 
 #### The edit under `Shared/`
 
