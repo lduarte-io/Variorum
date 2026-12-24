@@ -447,15 +447,25 @@ One implementer session per batch. One ladder over the run's whole diff.
 
 ### Batch 1c record
 
-**LIVE STATUS** (the implementer writes this at its first commit and flips it with each piece)
+**LIVE STATUS** (flipped in the same commit as each piece)
 
 | Piece | Status |
 |---|---|
-| the mechanism re-traced | NOT-STARTED |
-| the Trash's block arm | NOT-STARTED |
-| the note's restore | NOT-STARTED |
-| the pins, each red on old | NOT-STARTED |
+| the mechanism re-traced | DONE (below) |
+| the Trash's block arm | IN-PROGRESS: the condition is settled (below), not written |
+| the note's restore | IN-PROGRESS: the same condition, not written |
+| the pins, each red on old | NOT-STARTED: they go in a new suite, `Tests/VariorumCoreTests/WorkingCopyTrashTests.swift`, beside the one brief item 4 changes |
 | the whole core package and the MCP target | NOT-STARTED |
+
+**The mechanism, re-traced in the code** (each step read, none taken from batch 1b's record)
+
+1. The import gives a block that has left the note its home (`block.last_container_id` = the note) and a slot already released on the day it left (`insertSlot(left:)`). It has no live slot.
+2. The undo (`revertWorkingCopy`) tombstones the note. The cascade follows live slots only (`cascade_container_tombstone`), so it reaches the placed blocks, and each of those has a slot that died on the stamp. The undo then tombstones the blocks that had left, by name, on the same stamp. Their slots keep the day they were released.
+3. `Queries.trash`'s block arm folds a block into a container's row only where a slot of the block and that slot's container both died on the block's stamp. These blocks have no such slot, so each is listed.
+4. `restoreContainerRows` collects the blocks to revive through slots of this container that died on the stamp, so it never collects them.
+5. A purge of the note already takes them. `PurgeFamily.expandContainer` takes the blocks that died on the note's stamp through ANY slot of the note, whatever that slot's own date. So Delete Now on the note's one row leaves nothing behind it, and the janitor's 30-day arm takes the rest by their own stamp.
+
+**The condition, one for both edits.** A dead block belongs to its home note's row when the home died on the block's exact stamp. The restore adds the half the listing already has in its first condition: no slot of the block died on that stamp together with that slot's container. Without it, a block whose home is one note and whose place is another, both deleted with their book on one stamp, would come back with the wrong note. That state is reachable in today's app (set a block aside, put it back, move it to another note of the same owned book, delete the book with its notes), so it gets a pin.
 
 ## 6f. Batch 3 — the published file in core
 
