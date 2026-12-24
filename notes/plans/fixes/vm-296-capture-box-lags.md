@@ -1,0 +1,327 @@
+# VM-296 — Run: the capture box's two lags on the phone, measured
+
+**STATUS: OPEN — kickoff 2026-12-23.** `/architect-phase`; Fable orchestrates, Opus implements and cold-reviews.
+Branch `vm-296-capture-box-lags`, worktree `~/dev/variorum-vm-296` (the Pro). Members by the sub-issue listing:
+**VM-79** (the tap into the box) and **VM-77** (Open from the box into a note). No app code merges into `main`
+until 1.7 is released; this run builds to ready-to-merge and queues.
+
+---
+
+## FOR A LATER READER
+
+*(Kept current; rewritten whole at closeout.)*
+
+**What the run is.** Her report of 2026-12-23: "there's still awful lag on the phone when clicking into the
+quicknote box and going anywhere". The board calls that box the capture box. Two tickets match: VM-79 (tapping into
+the box re-lays out all three pages) and VM-77 (Open drops the keyboard and puts the caret at the start). Both sit in
+the phone's wave 2, which her word of 2026-11-24 holds behind the editor's design (VM-271). She ruled a narrow
+exception on 2026-12-23, for these two tickets only (§1).
+
+**Scope, as she chose it.** Measure both lags on her phone as it is. Fix the tap lag now only if today's layout
+allows it without touching the editor. Only trace the Open lag. The capture box's rebuild (VM-73, VM-74) is not this
+run's.
+
+**Where it stands.** §9 LIVE STATUS is the current state. Nothing is fixed yet and nothing has been measured on her
+phone in this run. What is settled at kickoff is §3: the code on both paths is the same as the build her phone
+carries, the timing baseline of 2026-11-24 was taken before the keyboard-floor change and cannot stand as today's
+number, and the app's own timer starts at focus, so it cannot see a wait between her finger and the focus.
+
+**Open with her.** §8.
+
+---
+
+## 1. Her words and her ruling
+
+- **Her report, 2026-12-23:** "there's still awful lag on the phone when clicking into the quicknote box and going
+  anywhere".
+- **Her earlier words on the same two roads** (the VM-44 audit's source, `notes/plans/vm-44/her-words.md`): "There's
+  significant lag when going to the quick entry box, when going from the quick entry box into a note."
+- **The hold this run is an exception to.** Her words of 2026-11-22 (`notes/plans/vx-1033-nov-22-sitting.md`):
+  "i'll probably just wait and only run wave2 once this is done. I'd rather the core of the app be stable before
+  making more changes." The master plan's in-flight row for VM-271 records the wait as her word of 2026-11-24: the
+  phone's wave 2 waits on VM-271. Both tickets are wave 2's (umbrella VM-72).
+- **R-296-1 — her ruling of 2026-12-23, the narrow exception.** The choice was put to her as: (a) a narrow
+  exception: measure both at the phone sitting, fix the tap lag now if today's layout allows it without touching the
+  editor, and only trace the Open lag; (b) keep the hold. Her answer: "let's go with a for both." (the same message
+  answered one other question, not this run's).
+  **For VM-79 and VM-77 only.** The rest of the hold stands: no other wave 2 ticket moves, and today's phone editor
+  is not patched (VM-250 and VM-252 stay as they are).
+- **What her answer did not grant:** installing a build on her phone. The "before" readings come from the build she
+  already has. A fix reaches her phone by a way she chooses (§6).
+
+## 2. Scope and the edge
+
+**In scope.**
+1. Both lags measured on her phone as it is: the first tap after unlock and a later tap, apart; Open to the note
+   visible; Open to a keyboard she can type on with the caret where it belongs; her own verdict beside each number.
+2. The tap fix, if today's layout allows one: shown not to need the box's rebuild, proven against a baseline taken
+   under the same conditions.
+3. The Open lag traced to its causes with their sizes, written onto VM-77. No fix.
+
+**The edge ("without touching the editor").** Nothing under `App/Variorum/VariorumMobile/Features/Write/` and
+nothing in the shared editor code (`App/Variorum/Shared/EditorBrain/`). This run's files are the capture box's own
+(`Features/Shell/MobileQuickNote.swift`) and the shelf it sits on (`MobileShelfView.swift`,
+`MobileShelfLayout.swift`), with the timing catalog where a count is needed (`Shared/AppTiming.swift`,
+`Features/Perf/`). **A fix that would change how the shell hosts an open note or its keyboard is the editor's edge:
+stop and ask her.** In `MobileShellView.swift` that means the note's push, the liveness hand-off and the keyboard
+floor's rule as it meets a note (`MobileKeyboardFloor`, `noteShowing`).
+
+**Not this run's.** VM-73 (the box rebuilt: several paragraphs, File and Open buttons, putting the keyboard away) and
+VM-74 (the Bookcase gets the home screen). The umbrella's plan (`notes/plans/vm-44/plans/minted/umbrella-05.md`)
+puts VM-79 behind VM-74 behind VM-73, and VM-77 behind VM-73. So the tap fix must be shown to stand without them, or
+the run stops at the measurement and records that the fix waits for the rebuild.
+
+**Stops.** If the fix needs the rebuild. If the fix crosses the edge above. If VM-79's re-layout is not the main
+cause of what she feels: she is told before anything is fixed.
+
+## 3. What is known at kickoff (each checked this session, with its pointer)
+
+**3.1 The code on both paths is the code on her phone.** Her phone carries the build of commit `a8c0a49ad`.
+`Tools/comment-only --base a8c0a49ad --tip 2d1cc8957` says: `MobileQuickNote.swift` and `MobileShelfView.swift`
+changed in comments only; `MobileShelfLayout.swift`, `MobileKeyboardFloor.swift` and `MobileShellBand.swift` did not
+change; everything changed under `Features/Write/` is comment-only; `Features/Perf/` and `Shared/AppTiming.swift` did
+not change. One code change in `MobileShellView.swift` (a book's page leaving when its book is gone), off both
+paths. So the 1.7 build changes neither lag, and what is measured on her phone is what today's tree does.
+
+**3.2 The 2026-11-24 baseline cannot stand as today's number.** It is the comment on VM-176: build "1.0 (1) Release
+· 10EE37CF", collecting since Nov 22. Tap the box → keyboard up: n 14, median 440 ms, 424–1674 ms. Open → note on
+screen: n 7, median 659 ms, 641–706 ms. Open → keyboard up in the note: n 7, median 1151 ms. An ordinary note open
+from a list: median 32 ms. Two things about it:
+- It was taken on a build from before `dae368b4e` (2026-11-25), which added the keyboard floor: a probe that writes
+  the shell's state, inside an animation, every time a keyboard rises (`MobileShellView.swift`, the
+  `MobileKeyboardFloorProbe` background; `MobileKeyboardFloor.swift`). Her phone's build has it; the baseline's
+  build did not. The tap's road gained work on the shell after the baseline.
+- The one series mixes every tap. Nothing in it separates the first tap after unlock from a later one.
+
+**3.3 What the app's own timer sees.** "Tap the box → keyboard up" begins when the box's focus flips
+(`MobileQuickNote.swift`, the face's `.onChange(of: focused)` → `AppTiming.boxFocused`) and ends at
+`keyboardDidShow` (`MobileTiming.start`). So:
+- A wait between her finger and the focus is outside it. If the main thread is busy when she taps (the shell being
+  rebuilt after an unlock, a sync round's deliveries), the tap waits in the queue and the timer has not started.
+- The keyboard's own rise is inside it. The baseline's spread is narrow (424 to 440 ms for most of 14 taps), which
+  is what a fixed system animation looks like. How much of the 440 ms is the keyboard alone is not known: no
+  reading exists for a plain field on her phone. A control is needed (§5, M3).
+- Dropped frames are invisible to it. A rise that stutters and a rise that is smooth take the same time.
+
+**3.4 The tap, as built today** (the audit's §1, `notes/plans/vm-44/audit/F-performance-trace.md`, read again
+against today's tree; pointers by symbol):
+1. The tap moves focus to the box's `TextField(axis: .vertical)` (`MobileQuickNoteBox.field`).
+2. The focus is reported to the model (`setFocused(true)`), which the shelf reads inside its `GeometryReader`
+   (`MobileShelfView.body`).
+3. The shelf re-splits from collapsed to expanded (`MobileShelfLayout.split`), animated over 0.18 s; the box is
+   re-made with a new height, its line limit goes from 1 to several and its field gains a minimum height while it
+   is taking the keyboard.
+4. The keyboard's rise shrinks the shell's root reader, which holds all three pages (Starred, Bookcase, Library);
+   none opts out of the keyboard's safe area, so all three are laid out again at the smaller height, the two hidden
+   ones included.
+5. The shelf's own reader shrinks too, so the split and the line limit are computed a second time.
+6. **Since 2026-11-25:** the keyboard floor's probe hands the shell a reading (`keyboardReading`, written inside
+   `withAnimation`), and the shell then writes `avoidanceSawKeyboard` from `.onChange(of: sighting)`. Each is a
+   change of the shell's own state, so the shell's body, which builds all three pages, runs again for each.
+7. No store work runs on a tap.
+
+This is traced by reading. **How much any of it costs on her phone is not known.** Whether it adds time, drops
+frames, or neither is what the measuring is for.
+
+**3.5 The speed suite cannot reach a keyboard.** `MobileHerPathsPerfTests` says so in its header: under
+`xcodebuild test` the simulator stays in hardware-keyboard mode and the two "→ keyboard up" spans never fill. A real
+software keyboard exists only on the UI-test road (`VariorumMobileUITests/MobileKeyboardRevealUITests.swift`, a
+dedicated simulator, a held stage claim).
+
+**3.6 Her phone.** An iPhone 17 Pro, paired to the Pro (`xcrun devicectl list devices`).
+
+**3.7 Nearby, and not this run's.** VM-107 (after the library locks and opens again, the box keeps using the closed
+library; High; the lock's umbrella): under Castle the box is on a stale session from the first app switch of each
+launch, which is the state most of her taps are made in. It is named here because it is a condition of the
+measurement, not as work. VM-233 (filing a quick note reads the Keychain; Medium; the second speed pass) sits on the
+Open road: its share belongs in the Open trace.
+
+## 4. Which lag is it? (the question the measuring answers)
+
+Her words are "clicking into the quicknote box and going anywhere". Candidates, and what would tell them apart:
+
+| # | What she may be feeling | Where it comes from | What separates it |
+|---|---|---|---|
+| H1 | A wait right after opening or unlocking the app, before the box answers at all | The shell rebuilt on a reopened library; the tap queued behind it (audit §10, lag 1 rank 1) | The first tap after unlock is slower than a later one; the wait is before anything moves; the app's timer does not show it |
+| H2 | The keyboard takes long to come up, every time | The focus choreography of §3.4 (VM-79; audit rank 2) | A later tap is as slow as the first; the box's rise is slower than a plain field's on the same phone |
+| H3 | The rise stutters or jumps, every time | The same choreography, costing frames and not time | Times match a plain field's; dropped frames or a visible jump on video |
+| H4 | The keyboard itself is that slow on this phone | iOS | The box matches a plain field in another app |
+| H5 | "Going anywhere" is Open into the note | VM-77's road: the filing before any move, the keyboard down then up, the caret at the start | Her own answer; the Open readings |
+| H6 | "Going anywhere" is leaving the box another way (a tab, a book, Today) | The filing on leaving, the page's return to its root | Her own answer; a reading per road |
+
+**If VM-79 is not the main cause (H1 or H4), she is told before anything is fixed.**
+
+## 5. Acceptance units, and the evidence each closes on
+
+Planned by `notes/PhaseSizingGuidance.md`: one unit per implementer session, the evidence named first. Four small
+units; none is phase-sized.
+
+**Unit M — the measurement on her phone (hers and the pooled sitting's; no code).** Evidence: readings from her
+phone as it is, with her verdict.
+- **M1, the readout, in groups.** Settings ▸ Diagnostics ▸ Timing…, Reset before each group and Copy after it, so
+  the groups do not mix: (A) later taps, the app open and settled for ten seconds, five taps; (B) the first tap
+  after an unlock, five times (leave the app, come back, Face ID, tap at once); (C) the first tap after a cold
+  launch, twice; (D) Open with a long capture in the box, three times, by the open door and by Return.
+- **M2, her verdict** for each group in her own words: instant, slight or awful, and where the wait is (before
+  anything moves, while the keyboard rises, a stutter).
+- **M3, what the timer cannot see.** Her finger to the first movement, and the rise itself, frame by frame: a
+  slow-motion video of the phone from a second camera, or a trace of the installed app taken over the cable if she
+  allows it at the sitting. With a control on the same phone: the same tap in the Library's search field, and in a
+  plain field of a system app.
+- **M4, Open:** the note visible; a keyboard she can type on; the caret's place; whether the keyboard goes down and
+  comes back.
+- A cost to tell her: measuring Open makes real notes in her library, three or so; they go to the Trash after.
+
+**Unit S — the tap reproduced and counted where it can be run (one implementer session; measuring code only, no
+behaviour change).** A dedicated simulator of her phone's model with a real software keyboard, on the UI-test road.
+Evidence: per tap, how many times the shell's body, each page's body and the shelf's split run, and the two spans
+the readout names, as medians over runs; the same harness is the "before" a fix is proven against. Simulator
+durations are never quoted as her phone's.
+
+**Unit F — the tap fix (one implementer session; only after Unit S, and after her word if the cause is not
+VM-79's).** Evidence: a count red on today's tree and green on the fix; the box's text and the caret's place
+unchanged; the shelf's ruled shapes unchanged (one line at rest, the ruled room on focus, the bar riding the
+keyboard); a walk on the simulator; then the "after" on her phone by the way she chooses (§6). If no fix exists in
+today's layout without the rebuild or without crossing the edge, this unit is not built and the dependency is
+recorded on VM-79.
+
+**Unit T — the Open lag traced (reading, and the sitting's numbers; no code).** Evidence: the road from the press to
+a keyboard she can type on, step by step against today's tree, each step with its measured share where the readout
+or Unit M gives one; written onto VM-77, which stays open.
+
+## 6. What goes on her phone
+
+- The "before" readings come from the build she has, at the pooled sitting, with nothing installed.
+- The phone's Debug and Release builds share one bundle identifier and her library is off limits. So a fix reaches
+  her phone one of two ways, and which is hers to choose: with the next released phone build that carries it, or in
+  a second short sitting she grants.
+- For the second: shown first on a disposable target that the build cannot open her normal data and that her
+  released app works afterward; agreed with the 1.7 release run and the phone editor's study; at her explicit go;
+  nothing uninstalled.
+- She is asked which she wants once it is known whether a fix exists.
+
+## 7. The cast, the stage, the wave
+
+- **Cast:** the standing one. Fable orchestrates and never implements; one Opus implementer per unit; one fresh Opus
+  cold reviewer per ladder round (`notes/REVIEW_PROMPT.md` verbatim); strictly one at a time.
+- **The stage** is `dec23-stage`'s: every `xcodebuild test`, any simulator boot, launching the Debug app and walks
+  need its GO; `swift build`, `swift test`, `xcodebuild build` and `build-for-testing` do not. Claim name
+  `vm-296-capture`. This run touches no `Sync/`, custody, keychain or schema line and does not touch the editor
+  seam.
+- **The sitting with her phone** is asked for once, by the phone editor's study (the session P-phone), with the
+  requests pooled. This run's request is §5's Unit M, sent through the wave coordinator.
+- **A product read** of this run's choices by a fresh reader comes before it is called complete.
+- **Environment traps** for every brief: instance checks by `pgrep -fl 'Variorum.app/Contents/MacOS'` and by path;
+  never quit or kill a real-store instance; `xcodebuild build-for-testing` compiles without the runner; suite-level
+  `-only-testing` only, and confirm the "Test run with N tests" line; never a custom build configuration; a UI test
+  runs on a dedicated simulator, never the shared suite device; the iOS 27 simulator needs its settle (disable
+  `intelligencetasksd` in the device, wait five minutes; "0 executed" means one fresh boot and a retry);
+  screenshots and logs in gitignored folders; never `git checkout` over uncommitted work; commit per piece and push
+  after each; no commit trailer.
+
+## 8. Open with her
+
+| # | Since | The question | State |
+|---|---|---|---|
+| Q-1 | 2026-12-23 | What "going anywhere" means: which moves out of the box feel slow | asked at kickoff |
+| Q-2 | 2026-12-23 | Whether the lag is worst right after opening or unlocking the app, or the same every time | asked at kickoff |
+| Q-3 | 2026-12-23 | Riders: none offered as work (the nearby tickets sit behind her hold); hers to add | asked at kickoff |
+| Q-4 | later | Which way a fix reaches her phone (§6) | waits until a fix exists |
+
+## 9. LIVE STATUS
+
+| Piece | State |
+|---|---|
+| Preflight (the wave's accepted lineup, CLAUDE.md and its canon, the master plan and in-flight table, the board snapshot, QUESTIONS #280 and its addenda, SurfaceContracts "The app", the resiliency protocol, umbrella 5's plan, audit F whole, the VM-64 record's first section, the tickets and their comments, the capture box's and the shelf's code) | DONE. `notes/QUESTIONS.md` was searched for this run's surfaces and read at #280, not read whole (it is over a megabyte). |
+| Run ticket VM-296 minted; VM-79 and VM-77 seated as its sub-issues, In Progress | DONE |
+| Worktree, branch pushed, in-flight row on main (`33eb0eb17`) | DONE |
+| This record | DONE at kickoff; kept current |
+| Announce to `dec23-stage`; kickoff line and the sitting request to the wave coordinator | PENDING (this turn) |
+| Her kickoff answers (§8) | PENDING |
+| Unit M (her phone, the pooled sitting) | NOT STARTED: waits on the sitting |
+| Unit S (the simulator harness and the "before" counts) | NOT STARTED: brief owed (§10), then a stage turn |
+| Unit F (the fix) | NOT STARTED: waits on Unit S, and on her word if the cause is not VM-79's |
+| Unit T (the Open trace) | NOT STARTED: the reading can begin; its numbers wait on Unit M |
+
+## 10. Briefs
+
+*(Each implementer is briefed only from this file's named sections. Written before the spawn.)*
+
+## 11. Ledger
+
+| # | Item | Status | Owner |
+|---|---|---|---|
+| 1 | The exception recorded as her ruling of 2026-12-23 (R-296-1) | DONE (§1) | orchestrator |
+| 2 | The baseline's build and conditions checked | DONE (§3.2): not today's build; does not separate first and later taps | orchestrator |
+| 3 | The sitting request to P-phone through the coordinator | PENDING | orchestrator |
+| 4 | Her meaning of "going anywhere" | ASKED (Q-1) | her |
+| 5 | First tap after unlock and a later tap, measured apart on her phone | NOT STARTED (Unit M) | the sitting |
+| 6 | A like baseline where it can be run | NOT STARTED (Unit S) | implementer |
+| 7 | A tap fix in today's layout that does not need VM-73 or VM-74, or the dependency recorded | NOT STARTED (Unit F) | architect, then implementer |
+| 8 | The Open lag diagnosed, on VM-77, which stays open | NOT STARTED (Unit T) | orchestrator |
+| 9 | Which way a fix reaches her phone | waits (Q-4) | her |
+| 10 | At close: VM-77 returned to its umbrella (VM-72), and VM-79 too if it is not fixed | owed at close | orchestrator |
+
+## 12. Her answers and sittings (her words, as she said them)
+
+*(None yet.)*
+
+## 13. Binding principles (the architect shape's constitution, carried verbatim)
+
+P-1 to P-9 below are copied byte for byte from `.claude/skills/architect-phase/SKILL.md`; the names inside them are
+the rules' provenance. This run adds one of its own, by her ruling: **the scope is exactly what she chose, and no
+wider** (§2).
+
+- **P-1 — One capability registry.** Every user-facing act is declared
+  exactly once: verb, scope (block/take/post/book), per-mode availability
+  rule, its doors (menu / context / bar / shortcut / palette), and its
+  refusal copy. Surfaces render their doors FROM the registry; gating is
+  data, never per-view if-statements. A registry-walk test asserts every
+  declared door exists and every rendered door is declared. This kills the
+  D3/D4 class structurally — the capability matrix stays green by
+  construction instead of by audit.
+- **P-2 — Fire-and-DO (R115).** A rendered door either performs the act —
+  including any mode-switch choreography, done visibly for the user — or
+  delivers the operations layer's real refusal. A door that can never act in
+  its context isn't rendered. Lecture-and-redirect is retired.
+- **P-3 — One text surface, one liveness authority.** ONE TK2 surface
+  component (live + read modes; one measurement brain — the width-gated
+  remeasure; the shared canary) that every pane composes; the live editor
+  core's identity machinery (`BlockRangeIndex`, crystallization) becomes its
+  live mode, not a sibling implementation. "What text does this pane show,
+  and is it live" is answered by ONE pure, unit-tested authority
+  (`PaneTextAuthority`); views never re-derive it. Its invariants stated as
+  code: exactly one live pane; the live pane is buffer-authoritative; read
+  panes are projection-authoritative once caught up.
+- **P-4 — Broadcasts carry signals, never decisions.** NotificationCenter
+  may announce that something happened (mode changed, post opened); no
+  listener derives business state or availability from a broadcast, and no
+  flow's correctness depends on broadcast ordering. Cross-feature flows
+  route through composition. (Stage 0's survey enumerates today's
+  notification bus; Stage 1 disciplines it.)
+- **P-5 — The friction doctrine (R116).** Repeated pushback against a rule
+  marks an under-architected feature. The response is never another patch:
+  write the feature's DESIGN MEMO — intended behavior whole, edge cases
+  enumerated on paper, refusal wordings, undo story — get the author's
+  rulings on the product-flavored edges, then build to the memo. Happy path
+  ships first, but the edges are *decided at design time*, not discovered by
+  the author. First two memos owed: **merge** and **the W ceremony**.
+- **P-6 — The tutorial is the executable spec (R113).** The guided tutorial
+  flow is the contract for every happy path. It stays green — automated
+  where the harness allows, screenshot-walked otherwise — and any change
+  that breaks a tutorial step is a regression by definition.
+- **P-7 — Find bugs before she does.** Every layer keeps a proactive
+  harness: the ops-layer soaks (exist), the board/view-model invariant soak
+  (Stage 1), the registry walk (P-1), the per-batch scripted screenshot
+  walkthrough. Red-on-old stays absolute: no bug-class fix without a pin
+  that fails on the pre-fix code.
+- **P-8 — Standing law, consolidated.** P1–P3 performance invariants bind
+  the rebuilt layer exactly as they bind the substrate (invalidation ∝
+  realized rows; one live editor; virtualized long views). Overlays, never
+  rendering attributes. Chrome `fixedSize` texts always carry a `lineLimit`
+  (the b6dae25 class). `Theme/VoiceControls.swift` is THE chrome vocabulary.
+  Complexity lives in the store; restraint lives in the UI.
+- **P-9 — No god objects in the frontend either.** A view model mixing
+  board layout, text authority, and gesture routing splits by concern
+  (`TakesViewModel` at 890 lines is the standing counterexample). Same
+  hygiene rule as the substrate, applied where it was being waived.
