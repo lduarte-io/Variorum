@@ -895,6 +895,8 @@ A pin that stays green under its revert is hollow for that row, and is recorded 
 | The gate | DRAFTED below; not brought: the mechanism is not measured yet |
 | Builds | None started. Builds are held on this Mac from 15:21 until the orchestrator says "builds free"; no process of this batch was running when that word came |
 
+**Next, on "builds free", in this order:** (1) compile the off-screen probe and run it for a split and for one note, both voices, today's column and the two candidates, and with `break=defaults` (no stage: its window is never shown); (2) `build-for-testing` of the clean tree, so the two new suites compile; (3) the trace build T-1, its products set aside, the edit undone; (4) READY for one stage turn on T-1's products, EXPECTS A FREEZE, `SideColumnRestsTests` and `PagedReadBesideANoteTests`; (5) the gate, with the measured widths.
+
 **One throwaway build, never committed (named here before it starts; not started).** T-1, the trace: `notes/plans/vx-1397/v1435-trace.patch.txt`, applied with `git apply`, prints each width the row reports and the column drawn when it reported, and changes nothing else. Its products are set aside under `App/Variorum/DerivedData/vx1397-v1435-variants/trace` and the edit is undone with `git checkout -- App/Variorum/Variorum/Core/Views/SideColumn.swift`. A fresh session that finds that edit in `git diff` undoes it.
 
 #### The candidate mechanism
