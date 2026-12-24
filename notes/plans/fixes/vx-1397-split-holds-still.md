@@ -651,8 +651,8 @@ This answers the objection on the record: shape B should not be built without a 
 |---|---|
 | `clean` | SET ASIDE with the rewritten pages pin, `** TEST BUILD SUCCEEDED **`, 11:38 |
 | `v1` | SET ASIDE with the repaired pins, `** TEST BUILD SUCCEEDED **`, 11:40; its app differs from `clean`'s |
-| `v2` | BUILDING |
-| `v3` | after `v2` |
+| `v2` | SET ASIDE with the repaired pins, `** TEST BUILD SUCCEEDED **`, 11:42; its app differs from `clean`'s |
+| `v3` | BUILDING |
 
 **The first window, 2026-12-24, 08:35 to 09:03** (tree `eed743627` in source, the `clean` products, the test app in front). Logs and bundles: `notes/plans/vx-1397-screens/runs/u1a/part-1|2|3` (local).
 
