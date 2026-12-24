@@ -2,6 +2,44 @@
 
 **WHERE IT STANDS (kept current by the successor tab, `L-capture-2`, which took over 2026-12-24 06:45).**
 
+**READY FOR A SUCCESSOR, 2026-12-24 14:55.** This seat stands at about 515 thousand tokens by its own log, past the
+guideline, at a clean seam: the measuring stage is closed (three simulator turns read, the ladder closed after two
+rounds) and the run waits on her three answers and on nothing else. Nothing is running, the worktree is clean and
+level with origin at the tip the record's §9 names, and no claim, build, builder or timer is open.
+
+**What a successor reads** (her ruling of 2026-12-24: "when a successor is taking over the same effort, it should
+read first the "read for a later reader" section."). In the record `vm-296-capture-box-lags.md`, in this order:
+1. FOR A LATER READER.
+2. §1 (her words and R-296-1), §2 (the scope and the edge), §8 (open with her), §9 (LIVE STATUS), §11 (the ledger),
+   §12 (her answers), §14 (the ladder, both rounds).
+3. §3.9 (her phone's own table), §3.11, §3.12 and §3.13 (the three simulator readings as the architect reads them;
+   where an earlier one and a later one differ, the later wins).
+4. §5 (the units; F and M are the open ones), §6 (what goes on her phone), §7 (the cast, the stage holder's terms).
+5. Only when a builder is briefed: §10.1 (the edge and the checkpoint rules every brief restates), §10.5 and the two
+   rulings blocks of §10.7 and §10.8 as the form. Only when a simulator turn is run: §10.2's "The third turn, in
+   order" and the turn's steps in §10.7.
+Not read unless the measuring itself is reopened: §3.1 to §3.8, §3.10, §4, the builders' closeouts and raw readings
+in §10.2, §13 (the constitution, which the skill carries). Of the trace file: its status lines and its §9. Of the
+two review files: round 2's findings 5 and 6, for ledger row 14.
+
+**What each of her answers sets off.**
+- *The tap (Q-5), "fix it now" in the box and the shelf:* the orchestrator first reads, itself, umbrella 5's plan
+  (`notes/plans/vm-44/plans/minted/umbrella-05.md`), audit F §1 and §10, the first section of the VM-64 record,
+  and the box's and the shelf's code; then briefs Unit F for a fresh Opus builder, who proposes the design before
+  building (one motion for the rise; her ruled shapes kept: one line at rest, the ruled room on focus, the bar
+  riding the keyboard); the hosted stand-in is mended as the fix's pin (ledger row 11) and row 14's two nits ride
+  the same builder; a walk on the simulator under a stage turn; then a ladder of its own. If she adds the shell's
+  band, that is asked of her again before a line of it is touched.
+- *The tap, "leave it":* the hosted suite comes off the branch (row 11) and row 14's nits are made, by one small
+  builder; VM-79 gets the line that its fix belongs to the box's rebuild.
+- *Open (Q-6), "bring the proposal":* a written proposal for her and no code: what would change and where, with the
+  second half named as the phone editor's ground. *"Leave it":* nothing more; the diagnosis is on VM-77.
+- *The earlier commits that name her private folders (ledger row 13):* left, or the branch's history rewritten at
+  her word before the merge, the record's cited commits corrected after.
+- *Then, either way:* main merged in while no builder is live; the phone's test gate under a stage turn; one line
+  to the stage holder and the wave coordinator that the run is ready to merge; the product read; the stage
+  holder's GO; the close (tickets for ledger rows 8a to 8e; VM-77 and VM-79 back to their umbrella).
+
 - **The second simulator turn ran** (2026-12-24, 07:51 to 08:12, three runs green, released early, nothing built)
   and is recorded and read: the record's §10.2 "The second readings" and §3.12. The tap: the box takes the same
   time as a plain field in the app. Open: the wait is the note's call for the caret while the box's keyboard
@@ -197,10 +235,10 @@ asked for a simulator turn that has since run.)*
 > the wave Lillian accepted on 2026-12-23. Run it under `/architect-phase`; the run ticket and its two members
 > exist, so mint nothing. Before anything else read, in this order and yourself: the wave's accepted lineup (the
 > coordinator gives its path; its rules for every tab and this tab's section); CLAUDE.md; the memory note
-> `vm-296-run-state.md`, its top block first; `notes/plans/fixes/vm-296-orchestrator-handoff.md`, its first block;
-> the record `notes/plans/fixes/vm-296-capture-box-lags.md` whole (you are continuing an open effort), with §9,
-> §3.11, §3.12, §11 and §14 as the current state; `notes/plans/fixes/vm-296-review-round-1.md`. Verify the record's
-> LIVE STATUS against git before you rely on it. Then tell the stage holder and the wave coordinator in two lines
+> `vm-296-run-state.md`, its top block first; `notes/plans/fixes/vm-296-orchestrator-handoff.md`, its first two
+> blocks; then the record `notes/plans/fixes/vm-296-capture-box-lags.md` by the sections that handoff lists under
+> "What a successor reads", FOR A LATER READER first. Verify the record's LIVE STATUS against git before you rely
+> on it. Then tell the stage holder and the wave coordinator in two lines
 > that you have taken over, under the name the coordinator gives you; the claim name stays `vm-296-capture`.
 > What is open is in the record's §9 and its ledger, and nowhere else: take it from there. Her answers are
 > recorded in §12 as she gives them; they decide between the fix and the close. Build no fix
