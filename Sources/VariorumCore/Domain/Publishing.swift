@@ -33,7 +33,8 @@ public enum Publishing {
 
     /// What the author has ticked.
     public struct Choices: Equatable, Sendable {
-        /// The name the note's own reading goes out under.
+        /// The name the note's own reading goes out under, its ends trimmed as
+        /// a Lens's name is.
         public var noteReadingName: String
         public var readings: Set<Source>
         public var takes: Set<String>
@@ -137,6 +138,8 @@ public enum Publishing {
         // Ids are counted over what is published, so nothing in the numbering
         // says that something was left out.
         let sources = ([.note] + note.lenses.map { Source.lens($0.id) }).filter(choices.readings.contains)
+        let noteReadingName = StoredText.stripped(choices.noteReadingName)
+            .trimmingCharacters(in: .whitespacesAndNewlines)
         var read: [(source: Source, takes: [String])] = []
         var readings: [VariorumFile.Published.Reading] = []
         for (index, source) in sources.enumerated() {
@@ -159,7 +162,7 @@ public enum Publishing {
             }
             read.append((source, takes))
             readings.append(VariorumFile.Published.Reading(
-                id: readingID(index), name: lens?.name ?? choices.noteReadingName, picks: picks))
+                id: readingID(index), name: lens?.name ?? noteReadingName, picks: picks))
         }
 
         return Publication(

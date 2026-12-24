@@ -652,11 +652,11 @@ The implementer built the two named edits, then found what the brief's stop rule
 
 | Piece | Status |
 |---|---|
-| the published value, its codec and its check | WRITTEN with its tests, not compiled: `Domain/PublishedFile.swift`, what the two kinds share in `Domain/VariorumFile.swift`, `PublishedFileCodecTests.swift` |
-| the author's choices and the defaults | WRITTEN with its tests, not compiled: `Domain/Publishing.swift`, `PublishingTests.swift` |
-| the rules where a choice leaves a gap, with their notices | WRITTEN with its tests, not compiled: the same two files |
-| the list of what is in and what is left out | WRITTEN with its tests, not compiled: the same two files (`inventory(of:from:)`) |
-| the published file's import, through the working copy's import and its one undo | WRITTEN with its tests, not compiled: `Operations/Operations+PublishedImport.swift` over `VariorumFile.Published.workingCopy(made:)`, `PublishedImportTests.swift` |
+| the published value, its codec and its check | the core file COMPILES, its tests do not yet: `Domain/PublishedFile.swift`, what the two kinds share in `Domain/VariorumFile.swift`, `PublishedFileCodecTests.swift` |
+| the author's choices and the defaults | the core file COMPILES, its tests do not yet: `Domain/Publishing.swift`, `PublishingTests.swift` |
+| the rules where a choice leaves a gap, with their notices | the core file COMPILES, its tests do not yet: the same two files |
+| the list of what is in and what is left out | the core file COMPILES, its tests do not yet: the same two files (`inventory(of:from:)`) |
+| the published file's import, through the working copy's import and its one undo | the core file COMPILES, its tests do not yet: `Operations/Operations+PublishedImport.swift` over `VariorumFile.Published.workingCopy(made:)`, `PublishedImportTests.swift` |
 | the lines agreed with the reader's lead, and its two files and its refused files run through the Mac's check | WRITTEN, not run: the lines a to g and the belt in `PublishedFileCodecTests.swift`; the two pinned files in `PublishedImportTests.swift`; every file of the folder by `VX24_READER_FIXTURES=<folder>`, the same suite |
 | the tests and the byte searches | WRITTEN, not run: `Support/PublishingFixture.swift` (the four examples, and a page that reads a file as a browser does), `Support/PublishingTicks.swift` (the ticks in words, and a file held against them, both worked out apart from the code under test) |
 | the refusals with marks, the library searched | WRITTEN, not run: `Domain/VariorumFileRefusal.swift`, `PublishedImportTests.swift` |
@@ -670,6 +670,26 @@ The implementer built the two named edits, then found what the brief's stop rule
 - *The choices name the working copy's own ids* (`t3`, `l1`), so a choice belongs to the working-copy value it was made on. A choice that names something that value does not offer is refused, never passed over.
 - *A reading's take on a passage* is asked the same way for every reading: the take it names there, else the note's own; if that take is not published, the take the passage opens on, with a notice.
 - *The list is made from the decoded file and the note*, matched by order and words, never from the choices, so it says what the bytes hold.
+
+**The place for builds** was passed on at 09:00 on 2026-12-24. From 09:30 the count of running builds stood at three, so this batch's third build waited; what is below was written meanwhile.
+
+**PROVISIONAL calls** (each with its alternative)
+
+| Id | Built | The alternative |
+|---|---|---|
+| P-24-B3-1 | A note with no words at all has nothing to publish, and the choices are refused | Write a file with no passage. The agreed lines do not refuse one, so the check accepts it if another writer makes it |
+| P-24-B3-2 | A notice for every ticked reading that reads something else than it does in the note, a Lens that only follows the note there included | A notice for the note's own reading and for a Lens's own picks only. With the note's reading unticked, nothing would then say that a published Lens moved |
+| P-24-B3-3 | A known field that holds `null` is of the wrong type and is refused (the agreed line: "a known field of the wrong type is refused") | Read `null` as absent, as the working copy's check does |
+| P-24-B3-4 | `picks` is always there, and a reading without it is refused | Read a reading without `picks` as one with none, which only a piece with no choices could be |
+| P-24-B3-5 | What is left out is counted over the blocks the note reads; a comment inside an earlier block is left out with that block and counted as that block | Count every comment and commit anywhere in the note's history |
+| P-24-B3-6 | The refusals' words, one sentence for each thing the check can find, in core (`Domain/VariorumFileRefusal.swift`), after the two the screens page draws | The same table in the app target, where the other import sentences are |
+
+**Where the memo or the brief was silent, and what was built**
+
+- The published note's block default is the take it reads, as for any imported text.
+- The opening reading's name has no place in a note, so an imported piece does not keep it. Published again, that reading is "Original" until it is named.
+- A Lens landed from a published file is made on the day of the import: the file holds no date.
+- Of two takes of one block with the same words, one ticked and one not, the words are in the file. The list names the earlier one as in it.
 
 ## 6g. Batch 2a — the working copy's sheet and the menu door (DRAFT: it runs after batch 3 and is brought level with batch 3's record before it is spawned)
 

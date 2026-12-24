@@ -149,7 +149,7 @@ struct PublishedImportTests {
                     case .published(let file): try ops.importPublished(file).post.id
                     }
                 }
-                ids.append(try ops.importDocument(try VariorumDocumentFolder.note(named: "Platform.md", contents: text ?? "")).post.id)
+                ids.append(try ops.importDocument(try VariorumDocumentFolder.note(named: "Platform.md", contents: text)).post.id)
                 return ids
             }
             #expect(stack.depth == depth + 1)
@@ -282,7 +282,8 @@ struct PublishedImportTests {
             choices.noteReadingName = "Shore"
             choices.takes = Set(note.blocks.flatMap(\.takes).map(\.id))
             let again = try readings(try File.data(for: try Publishing.publish(note, choices).file))
-            #expect(again.sorted { $0.name < $1.name } == readings(Self.crossing.data).sorted { $0.name < $1.name })
+            let there = try readings(Self.crossing.data)
+            #expect(again.sorted { $0.name < $1.name } == there.sorted { $0.name < $1.name })
             #expect(again.first?.name == "Shore")
 
             let words = try ops.importPublished(try File.published(from: Self.fieldNames.data))

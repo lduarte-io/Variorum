@@ -182,6 +182,8 @@ struct PublishingTests {
         let file = try Publishing.publish(note, choices).file
         #expect(file.opening == "r2")
         #expect(try ReaderPage(try VariorumFile.data(for: file)).reads == ["Two."])
+        choices.noteReadingName = "  Morning\n"
+        #expect(try Publishing.publish(note, choices).file.readings.map(\.name) == ["Morning", "Night"])
         choices.readings.remove(.note)
         #expect(try Publishing.publish(note, choices).file.opening == "r1", "numbered over what is published")
     }
