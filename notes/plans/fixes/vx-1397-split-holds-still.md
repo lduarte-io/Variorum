@@ -629,7 +629,7 @@ This answers the objection on the record: shape B should not be built without a 
 
 **LIVE STATUS**
 
-**READY: part 1 again, then the three reverts.** All four products are built with the repaired pins and set aside; nothing has run on any of them. No revert's edit is in the tree. **Known remainder, not this batch's to fix (the architect's word): a waiting Compare board still takes a drop** (row 30 of the last table; the next batch's first item).
+**Part 1's second attempt met a freeze of the released app (VX-1435), not a failure of a new pin** (below). The pages pin is being rewritten so that it does not go there; then all four products are built again. No revert's edit is in the tree. **Known remainder, not this batch's to fix (the architect's word): a waiting Compare board still takes a drop** (row 30 of the last table; the next batch's first item).
 
 *Not done in this batch so far: part 1 of the clean run is RED BY NAME and has to run again whole; two of the 38 new pins are red; none of the three reverts has run, so every "red on the old code" is PENDING.*
 
@@ -672,6 +672,13 @@ Parts 2 and 3 stand. Part 1 stays red until it runs again whole, in front, on a 
 - `SplitPaneLivenessTests.aWaitingPanesPagesListenToNoArrow`: "the instrument never saw: the page", then the crash, which is the pin's own read past the end of an array after that wait failed. TRACED, below: the pin's fault. Until it runs again nothing is known about a waiting pane's page-turn keys.
 - `WaitingEditorTests.herTypingLandsAsThePaneStartsToWait`: `Expectation failed: !h.model.hasOpenTail`, with the two blocks in the store. TRACED, below: the pin's fault.
 - `ActiveHostCloseTests.aRunAskedToBeActiveWasActiveFromTheHoldToHere`: the crash's consequence.
+
+**Part 1 again, 2026-12-24, 10:57 to 11:07: STOPPED, and not by a new pin's failure.** The repaired pages pin pressed Read's switch as it should, chose `pages`, and the app froze: its main thread never came back. The orchestrator then reproduced the freeze by hand on a Debug build of the released 1.7 code, 2 of 2, once in each pane of a split at 1270 × 840 (Read, then `read`, then `pages`). It is the released app's own fault and older than this batch: **VX-1435**, not fixed in this run unless the author says so. One note with no split did not freeze, at that size or narrowed to 760.
+
+- What ran before it: 127 passed, 0 failed, 1 skipped; 20 suites started of the 37 types named. No result line and no close line, so the part is red by name and has to run again whole. The new pins that ran, all in front: the verdict's and the authority's nine, and nine of `SplitPaneLivenessTests`' eleven. `herTypingLandsAsThePaneStartsToWait` was not reached: its repair is still PENDING.
+- The app was in front from 10:57:37; no restart; no crash report. The run was stopped through its own runner, by its process id.
+- What the freeze is, as far as it was read: `[Invalid Configuration] Geometry action is cycling between duplicate values`, then one SwiftUI update that never ends. macOS's own report of the spent processor time has the main thread in `NotePagesView`'s bottom bar; the orchestrator's samples put it in `NotePagesView.flipBar` → `MastheadRowTwo` → `TrailingFlow`. This batch's one change to that view (the page-turn monitor mounted by the verdict) is cleared.
+- Logs: `notes/plans/vx-1397-screens/runs/u1a/part-1-again` (local), the system's report beside them.
 
 **The two traces.** Each was taken as the app's fault until the trace said otherwise. Neither is; the repaired pins' run is PENDING.
 
