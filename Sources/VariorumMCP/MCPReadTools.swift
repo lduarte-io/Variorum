@@ -714,8 +714,8 @@ struct MCPReadTools: Sendable {
     /// The book is decided by `list_notes(book_id:)`'s own functions (`readPlace`,
     /// `decide(_:reading:)`): non-consuming, no ask raised, the one not-shared shape
     /// for a hidden book and an id naming nothing alike. A waiting note is no member,
-    /// so a book grant alone reaches none of them; each passes the one rule on its
-    /// own. One the client cannot read is absent whole — its row, its tag, its
+    /// so a grant on this book alone reaches none of them; each passes the one rule on
+    /// its own. One the client cannot read is absent whole — its row, its tag, its
     /// proposer — and never counted: `waiting_count` is the readable rows', and
     /// `beyond_reach` is always said (R-825). No arrival row's id crosses: adding
     /// and dismissing are hers (QUESTIONS #278).

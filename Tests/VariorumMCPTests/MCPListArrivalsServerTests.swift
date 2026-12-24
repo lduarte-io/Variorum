@@ -174,6 +174,10 @@ struct MCPListArrivalsServerTests {
                 case .tagged:
                     try ring(h, id, at: book, .init(kind: .tagged, client: "claude-code", tag: walk))
                     expected.append((id, ["kind": "tagged", "client": "claude-code", "tag": "walk"]))
+                    // A tag no row names any more: her row's bare word.
+                    let nameless = try note(h, "nameless", wing: wing)
+                    try ring(h, nameless, at: book, .init(kind: .tagged, tag: "no-such-tag"))
+                    expected.append((nameless, ["kind": "tagged"]))
                 case .catchup:
                     for after in ArrivalProvenance.CatchUpCause.allCases {
                         let one = try note(h, after.rawValue, wing: wing)
