@@ -111,6 +111,11 @@ round, findings repo-first).
 
 ## At close (owed, beyond the skill's closeout)
 
+- **1.7 was released on 2026-12-24 at 05:19, so the hold on merging app code is over.** When something of this run
+  is ready to merge: one line to `dec23-stage` and to the wave coordinator with the branch, its tip and this file's
+  path; the coordinator starts a fresh Opus reader before the merge; `dec23-stage` gives the GO only after the
+  coordinator's line on that read. Today the branch holds measuring code and records only, and no fix.
+
 - VM-77 returns to its umbrella VM-72, with the diagnosis on it; VM-79 too if it is not fixed.
 - The trace's side findings are ticketed (the record's ledger row 8a), the editor's ones seated for the editor's
   study.
