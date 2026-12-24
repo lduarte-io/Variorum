@@ -1082,3 +1082,22 @@ One fresh Opus reviewer (xhigh), `notes/REVIEW_PROMPT.md` verbatim. Its file is 
 **Not in this batch:** the reviewer's road (a); any change in `merge`'s body, the repairs or the download's clean road; VX-1407, VX-1436, VX-1437, VX-1279.
 
 **The record:** LIVE STATUS first; each pin's line before and after; the reverts; the runs; every existing test that had to change and why; anything found outside. Your final message is a short summary pointing at the record. **The environment traps: this file's section 6, binding verbatim.**
+
+#### BATCH 4 RECORD
+
+**BATCH 4 IS OPEN (2026-12-24, 15:20).** Started from `f9765308b`, the tree clean. A machine-wide quiet stretch is on from 15:15, so nothing is built or run until the orchestrator says "BUILDS FREE"; every claim about a run is PENDING until its line stands here. In the quiet stretch only pins and comments are written. The refactor (deliverable 2) is written AFTER the pins have been run on the tree as it stands. No revert is applied and nothing is running.
+
+##### LIVE STATUS
+
+| # | Piece | Status |
+|---|---|---|
+| R | Required reading | DONE |
+| 1a | M1, first cell: another device's paragraph, the note deleted, put back and deleted again, the reply lost, both roads | NOT STARTED. To be held under VX-1407 if red |
+| 1b | M1, second cell: the first delete cut after the note's own row, then put back and deleted again, both roads | NOT STARTED. To be held under VX-1407 if red |
+| 1c | What (b) protects: one device, a new paragraph typed between the put-back and the second delete, both roads | NOT STARTED. Plain |
+| 1d | m1: a book with a chapter and a member, deleted, the reply lost, put back, a member filed elsewhere in the gap, both roads | NOT STARTED. Plain |
+| 2 | n1: one `isOwnUpload`, asked by `isOwnUploadWithAChangeToKeep` and by `refusalMustWait` | NOT STARTED: after the pins' first run |
+| 3 | The comments: `isOwnDeleteMeetingAPutBack`, `refusalMustWait` (if it claims it), `LocalMachineryRecreation.swift` (n2) | NOT STARTED |
+| 4 | Red-on-old by revert: `reading` out of the list; the own-upload question switched off | NOT STARTED |
+| 5 | The runs | NOT STARTED |
+| 6 | What is OWED to the orchestrator, listed | NOT STARTED |
