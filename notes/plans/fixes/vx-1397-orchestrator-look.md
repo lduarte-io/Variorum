@@ -36,3 +36,36 @@ An independent read of this wave's scope raised two things about this run. Both 
 ## 4. A neighbour's test owed before either run is called done
 
 The drags run (VX-1361) shares focus and selection with this one. Before either is called done, one drag beside the divider after a pane switch (then cancel, type, Find, undo) is tried on the other's branch. The wave coordinator is told when this run has a build worth trying that on.
+
+## 5. The results predicted before the first run (written 2026-12-23, before any of batch 0's tests ran; asked for by the stage holder so the run is read against it)
+
+The predictions are the orchestrator's, from the look in section 1, the batch's trace, and a reading of the pins. "Fit" is the window size: laptop (1270 × 840) or large (2560 × 1340).
+
+**Part 1 — today's code (`clean`).**
+
+| Test | Predicted | Why |
+|---|---|---|
+| `SplitFocusStabilityTests.theHeaderKeepsItsHeight` | RED, both fits | the masthead and the name line differ; the look read about 53 pt |
+| `….theFirstVisibleLineStaysWhereItIs` | RED, both fits | the pane she leaves shows the top of its note |
+| `….thePlaceSheScrolledTheWaitingPaneToIsWhereItOpens` | RED, both fits | nobody reads the read view's scroll place |
+| `….theProseColumnKeepsItsEdgeAndItsMeasure` | laptop GREEN or red by a point or two; large RED | under about 736 pt of pane the two columns agree (the look saw the same line breaks at 520 pt); past it the read view runs the pane's full width |
+| `….theSelectionIsThereWhenSheComesBack` | RED, both fits | the look: the selected word was not selected on return |
+| `….findIsThereWhenSheComesBack` | RED, both fits | the bar lives in the editor's own scroll view, which is destroyed |
+| `….commandZStillTakesOutWhatSheTypedBeforeSheLeft` | RED, both fits | the undo history is emptied when the editor is taken down |
+| `SplitModeStabilityTests.aPaneComesBackInItsModeOnItsPage` | the mode GREEN in all twelve cases; the page GREEN for Write and Takes; Read, Lenses, Compare and Blocks NOT PREDICTED | the mode is remembered per note; the look saw Write's and Takes's place return; the other four were not looked at, so their first reading is the finding |
+| `SplitPaneOverdrawTests.nothingAPaneHoldsDrawsOutsideItsPane` | RED for Blocks at the laptop fit at least; the other surfaces NOT PREDICTED | the look saw Blocks about 60 pt outside its pane on each side |
+| `SplitPaneOverdrawTests.aBooksModesStayInsideAPaneOfTheSameShape` | NOT PREDICTED | not looked at |
+| `SplitLibraryOverdrawTests.theLibraryStaysInsideItsPane` | GREEN | the trace's belief: VX-350's clip stopped the October sighting |
+| `SplitFocusMeasurements.*`, `SplitSwitchMeasurements.*` | no verdict | they print and assert nothing about the split |
+
+**Part 2 — the throwaway build `p1` (both panes kept mounted; nothing else changed).**
+
+| Test | Predicted | Why |
+|---|---|---|
+| all seven of `SplitFocusStabilityTests`, both fits | GREEN | nothing is taken down, so nothing can move or be lost. Any red here is a finding against the second build shape and is read first |
+| `PaneSplitDoorTests.aSplitWindowMountsExactlyOneDetailAndOneCommandHandler` | RED, by design | two details mount; this pin is what the real build must keep green by moving registration from "mounted" to "live" |
+| the other tests of `PaneSplitDoorTests` | GREEN | they ask the doors, not the mount |
+
+**Part 3 — the throwaway build `r350` (the Library's clip taken out).** `SplitLibraryOverdrawTests.theLibraryStaysInsideItsPane`: RED. Green here would mean VX-350's clip is not what stopped VX-328, and the trace is wrong.
+
+**Times.** Two tests of `SplitSwitchMeasurements` print milliseconds (`theSwitchItself`, `whatASwitchCosts` at 120 and 1,200 blocks). They assert nothing. The machine was loaded tonight, so they are read as comparisons inside one run (how the cost grows from 120 to 1,200 blocks, today against `p1`), never as absolute numbers. If the gate's ruling turns on a time, that one type is run again in a quiet window first.
