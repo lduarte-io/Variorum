@@ -751,7 +751,7 @@ B1 needs a build place and turns for hosted tests; B2 to B4 need the simulator. 
 - **IT COMPILES, at the first build and with no fix.** `** BUILD SUCCEEDED **`, exit 0, one build, of the tree at `9ba69f285`, started 16:39:48 and ended 16:43:18. No error, and no warning in any file of `Measuring/`; the warnings printed are today's own files'. All six measuring files are on the log's compile lines. The tree was clean after it, the package lockfile included. The line, run from `App/Variorum/` with nothing changed in it:
   `nice -n 10 xcodebuild build -project Variorum.xcodeproj -scheme VariorumMobile -configuration Debug -destination 'generic/platform=iOS Simulator' -jobs 4 -derivedDataPath <the worktree>/App/Variorum/DerivedData/vm297-measure`
 - R-A8, the launch check's result beside the count: BUILT (`9ba69f285`). `MeasuringFence.launchCheckPassed`, false until the fence has met this launch's own check and refused it.
-- The product, read: DONE, in "P1" below. R-A6's agreed proof: DONE, there too.
+- The product, read: DONE, in "S0" below. R-A6's agreed proof: DONE, there too.
 - So pieces 1 to 4 above are no longer uncompiled. What each still owes is what only a run can show: A1 to A6 and A8. A7 holds (the check below).
 - A limit given with this part and kept from here on: under a simulator device's data folder nothing is opened, queried or copied except on `b-phone-measure`, and there only a copy is opened. S1 and S2 are changed to it.
 - Next: the turn (S1, from Block 3), when it is given.
@@ -804,7 +804,7 @@ protected files named: none
 
 *One more difference from today's app, for T5's list:* at each launch, one request made and refused off the main actor, and so one early use of the shared session.
 
-#### P1 — the built product, read (rule 13; from the product itself, installed nowhere)
+#### S0 — the built product, read (rule 13; from the product itself, installed nowhere)
 
 `B` is `App/Variorum/DerivedData/vm297-measure/Build/Products/Debug-iphonesimulator/VariorumMobile.app`; the log is `App/Variorum/DerivedData/vm-297-evidence/build-1.log`.
 
@@ -852,7 +852,7 @@ Here all of it is in `VariorumMobile.debug.dylib`, where a Debug build keeps its
 
 #### S1 — the script of the first simulator turn (A1 to A4, A6 to A8; commands only, none of it run)
 
-Blocks 1 and 2 are DONE (Part 2 and P1). Blocks 3 to 10 are the turn. Every block is one `zsh` command that begins with `source` of the names file, because nothing else carries over between commands. Everything it writes goes under `App/Variorum/DerivedData/`, which git ignores. No simulator id is written in this record.
+Blocks 1 and 2 are DONE (Part 2 and S0). Blocks 3 to 10 are the turn. Every block is one `zsh` command that begins with `source` of the names file, because nothing else carries over between commands. Everything it writes goes under `App/Variorum/DerivedData/`, which git ignores. No simulator id is written in this record.
 
 **The one rule of the script: no picture before the shell.** `picture` refuses unless that launch's own lines say "root: shell" and never "words card". Nothing calls `simctl io` any other way, and nothing records.
 
@@ -896,7 +896,7 @@ finish() { xcrun simctl terminate $U $APP; date }
 NAMES
 ```
 
-**Blocks 1 and 2 — the build, and the product read before it is installed:** DONE. The build line, its result and what was read are in Part 2 and P1. A rebuild uses that line unchanged, after counting what is running, and P1's readings are taken again before that product is installed.
+**Blocks 1 and 2 — the build, and the product read before it is installed:** DONE. The build line, its result and what was read are in Part 2 and S0. A rebuild uses that line unchanged, after counting what is running, and S0's readings are taken again before that product is installed.
 
 **Block 3 — the device, with no window** (the turn starts here)
 
