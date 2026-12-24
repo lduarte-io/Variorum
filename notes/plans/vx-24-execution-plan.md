@@ -447,7 +447,7 @@ One implementer session per batch. One ladder over the run's whole diff.
 
 ### Batch 1c record
 
-**VERIFICATION UNDER WAY (the closer, 2026-12-24).** The fold is withdrawn by the architect's ruling at the end of this section, and the edits it asks for are in `202e1401d`, which its author could not compile or run. The closer is a fresh session working the six steps at the end of this section, in order. Every claim still marked PENDING below waits for it. **No deliberate break is in the tree:** step 3's was restored and `git diff` is empty.
+**OWED: one green run of the MCP target.** Its last run was red by one test this batch does not reach ("The MCP target", below), and a machine-wide hold on builds began before it could be run again. **PAUSED AT THE BUILDS HOLD (2026-12-24, 07:39); nothing of this batch is running.** Everything else is verified. The fold is withdrawn by the architect's ruling at the end of this section; the edits it asks for are in `202e1401d`, which its author could not compile or run; a fresh session, the closer, compiled and ran them as they stand and changed no source or test file. **No deliberate break is in the tree:** step 3's was restored and `git diff` is empty.
 
 **LIVE STATUS** (flipped in the same commit as each piece)
 
@@ -457,8 +457,9 @@ One implementer session per batch. One ladder over the run's whole diff.
 | the import's undo as a hand delete | DONE (`202e1401d`), compiled as written: `Operations+WorkingCopyUndo.swift` is now one registration over the app's own pair, `redeleteNote` and `revertDeletedNote`; `importWorkingCopy` hands it the note alone |
 | the tests | DONE (`202e1401d`), compiled and green as written (listed below) |
 | the pins seen red on the old undo | DONE: every one of them fails on batch 1b's undo ("Seen red", below); restored, `git diff` empty |
-| the soak, the whole core package and the MCP target | PENDING. The last whole run was of the withdrawn code and says nothing about this |
-| the closer's six steps | 1 the compile DONE: `swift build --build-tests`, "Build complete! (3,567.71 sec)", no error, nothing to fix, no warning in this run's files · 2 the working-copy suites and the soak DONE: "Suite "The Variorum file: codec" passed after 55.377 seconds.", "Suite "A working copy: export and import" passed after 55.706 seconds.", "Suite "A working copy: the note's history" passed after 61.123 seconds.", "Suite "A working copy: the Trash after its import is undone" passed after 68.275 seconds.", "Suite "A working copy: the soak" passed after 632.301 seconds." and together "Test run with 69 tests in 5 suites passed after 632.315 seconds." (the machine shared, at background priority) · 3 the pins seen red on the old undo DONE · 4 only added source files DONE (below) · 5 the whole core package and the MCP target NOT STARTED · 6 the record NOT STARTED |
+| the soak and the whole core package | DONE, on `70a610695`: "Test run with 4883 tests in 680 suites passed after 894.672 seconds with 15 known issues." (the same 15 in number as before this batch, none of them in this run's suites; the soak among them, "Suite "A working copy: the soak" passed after 576.449 seconds.") |
+| the MCP target | RED, OWED A RUN. The same `swift test`: "Test run with 956 tests in 166 suites failed after 209.350 seconds with 1 issue." See "The MCP target", below |
+| the closer's six steps | 1 the compile DONE: `swift build --build-tests`, "Build complete! (3,567.71 sec)", no error, nothing to fix, no warning in this run's files · 2 the working-copy suites and the soak DONE: "Suite "The Variorum file: codec" passed after 55.377 seconds.", "Suite "A working copy: export and import" passed after 55.706 seconds.", "Suite "A working copy: the note's history" passed after 61.123 seconds.", "Suite "A working copy: the Trash after its import is undone" passed after 68.275 seconds.", "Suite "A working copy: the soak" passed after 632.301 seconds." and together "Test run with 69 tests in 5 suites passed after 632.315 seconds." (the machine shared, at background priority) · 3 the pins seen red on the old undo DONE · 4 only added source files DONE (below) · 5 the whole core package DONE, the MCP target OWED · 6 the record current; it closes with the MCP target's green run |
 
 **What undoing the import does now**
 
@@ -492,6 +493,14 @@ One implementer session per batch. One ladder over the run's whole diff.
 
 **Only added source files.** `git diff main...HEAD --name-status -- Sources App` gives four lines, all `A`: `Domain/VariorumFile.swift`, `Operations/Operations+WorkingCopyImport.swift`, `Operations/Operations+WorkingCopyUndo.swift`, `Queries/WorkingCopyExport.swift`, all under `Sources/VariorumCore/`. `Queries/Trash.swift`, `Queries/TrashSearch.swift` and `Operations/Operations+Container.swift` are the same files as `main`'s.
 
+**The MCP target.** One issue in 956 tests: `aDoorStopThatLetsGoOfItsHostEndsTheClientsUntilDisconnectGrants`, its `appQuits` case, `MCPStopEndsConnectionGrantsServerTests.swift` line 105, `hostGone`: the server's host was still held by someone at the instant the test let go of it.
+
+- *Not this batch's by what it touches:* the run changes no file under `Sources/VariorumMCP`, `Sources/VariorumMCPSocket` or `Tests/VariorumMCPTests`, and the test calls nothing this run added. The target was green on batch 1b's code (956 tests), and the withdrawn fold it was last run on is out.
+- *What the line asks.* It reads a weak reference once, with no wait. Two holders can outlast the stop by a moment on a loaded machine: the grants observer, which holds the host while it announces the grants the test has just made (`startObservingGrants`), and the accept loop, for which the stop waits two seconds at most (`halt`). Read in the code, NOT proven to be what happened.
+- *What the test is for held:* in the same case the connection ended, the until-disconnect grant was revoked before any restart, and the other two grants stood.
+- *Seen before:* this test is in the set recorded as failing under load in `notes/plans/fixes/vx-849-typed-over-rescue.md`, where it passed on its own. This run was at background priority beside other sessions' builds. No open ticket on the board's snapshot names it.
+- *Owed:* `swift test --filter VariorumMCPTests` when builds are free. If the same line is red again it wants a ticket under VX-1216, whichever way the run ends.
+
 **The withdrawn fold, kept for its ticket.** Everything from here to "Noticed" is the trace as it was written at `eab819b5e`, unchanged. Where it says "the fix" or "this batch" it means the withdrawn edits, and its test names are those of `110ca62ca`.
 
 **The mechanism, re-traced in the code** (each step read, none taken from batch 1b's record)
@@ -523,6 +532,7 @@ One implementer session per batch. One ladder over the run's whole diff.
 **Noticed** (nothing built)
 
 - By reading `PurgeFamily`, not run: a set-aside block never goes with its note's purge, and loses its home then. So 30 days after a note is deleted, or at Delete Now, a paragraph she had set aside in it stays in the library with no screen that lists it. An undone import now leaves its set-aside blocks in the same place. A block a merge or a divide left behind does go with the purge, once everything made from it is going too.
+- For VX-1413, also by reading and not run: such a paragraph keeps its tags. A tag counts as worn by any live block, placed or not (`Queries.tagSubtreeIsWorn`), so after the note is purged Settings ▸ Tags never lists that tag as unused, and nothing she can open shows what wears it.
 
 **For the closeout's canon** (not applied here; it replaces batch 1b's sentence on the undo): the one contract line for `importWorkingCopy(_:wingId:)` says that its undo is a delete of the note by hand. No existing contract line changes. The memo's §5 is corrected in place.
 
@@ -613,6 +623,7 @@ The implementer built the two named edits, then found what the brief's stop rule
 
 | When | What |
 |---|---|
+| 2026-12-24 | Batch 1c verified but for one run: the import's undo is a hand delete (compiled as written; its five suites, the soak and the whole core package green; every new pin red on the undo it replaced). Owed when builds are free: the MCP target, red by one load-sensitive test outside this run (§6e). |
 | 2026-12-24 | Batch 1b built and green in core: archived and left-behind blocks, lineage links, saved Versions, link references, and an undo that reaches all of it (§6d's record). One proposal for the architect: what the Trash shows after an import is undone (P-24-B1b-3). |
 | 2026-12-24 | Batch 1a built and green in core: the model and codec, the export read, the import operation, their suites and soak (§6c's record). The app targets' compile is owed. |
 | 2026-12-24 | Batch 1c came back with three stops; the fold is withdrawn (P-24-B1b-3 re-ruled, §6e): the two edits in existing files are reverted and the import's undo does what a hand delete does. All builds paused on this machine at the stage holder's word; the Mac compile was stopped after the app target had linked and gives no verdict. The orchestrator's handoff written (`notes/plans/vx-24-orchestrator-handoff.md`). |
