@@ -705,10 +705,17 @@ oc_keyboard() {  # "<x> <y> <w> <h> <role> <subrole>" of the element that holds 
     -e 'end tell' -e 'end tell' 2>/dev/null
 }
 OC_AT=()                                           # the centre of the field last clicked for a secret; oc_secret types nowhere else
+# The export's passphrase field stands in a grouped form, which gives the field no name of its own: "Passphrase" is a static text beside
+# it, and the field names that text as its title element. vis-ax reads a control's own names only, so this one field is ax-read's to find.
+oc_unnamed() { [[ $1 == Passphrase && $2 == $OC_SETTINGS ]] }      # <label> <window>
 oc_in_view() {  # <label> <window> - the field's centre inside the sheet or the window that holds it; the Settings pane is scrolled until it is
   local i n x y top=60 foot=20; local -a f b
   for i in {1..14}; do
-    f=($($WK_BIN/vis-ax $WK_PID "$1" AXTextField 2>/dev/null)); (( ${#f} >= 4 )) || { wk_stop "no field labelled '$1' on screen - nothing was typed"; return 1 }
+    if oc_unnamed "$1" "$2"; then
+      f=($($WK_BIN/ax-read $WK_PID field "$2" "$1" 2>/dev/null)); (( ${#f} >= 4 )) || { wk_stop "'$2' does not hold exactly one hidden field titled '$1' - nothing was typed"; return 1 }
+    else
+      f=($($WK_BIN/vis-ax $WK_PID "$1" AXTextField 2>/dev/null)); (( ${#f} >= 4 )) || { wk_stop "no field labelled '$1' on screen - nothing was typed"; return 1 }
+    fi
     b=($(oc_box "$2")); (( ${#b} == 5 )) || { wk_stop "the window '$2' could not be measured - nothing was typed"; return 1 }
     [[ $b[1] == sheet ]] && top=0 foot=0           # a window's own edges: its title bar above, a field cut off below
     x=$(( f[1] + f[3] / 2 )) y=$(( f[2] + f[4] / 2 ))
@@ -730,8 +737,14 @@ oc_secret() {  # email | password | passphrase | words - typed by the helper, ne
   $WK_PRODHELP $OC_ACCOUNT "$1" >/dev/null || { wk_stop "the typing helper refused '$1'"; return 1 }
   wk_log "typed $OC_ACCOUNT's $1 (never printed)"; sleep $WK_GAP
 }
+oc_focus() {  # <label> <window> - the click: the walk kit's own, but for the field it cannot find, clicked where oc_in_view proved it, behind the same guards
+  oc_unnamed "$1" "$2" || { wk_focus "$1"; return }
+  wk_author || return 1; wk_activate
+  $WK_BIN/vis-foreign $WK_PID $OC_AT >/dev/null || { wk_stop "a foreign window covers the field '$1' - the author's to answer; nothing was typed"; return 1 }
+  cliclick c:$OC_AT[1],$OC_AT[2]; sleep $WK_GAP; wk_log "focused '$1' (found by its title element)"
+}
 oc_into() {  # <label> <secret> <window> - the one way a secret is typed
-  OC_AT=(); oc_in_view "$1" "$3" && wk_focus "$1" && oc_secret "$2"
+  OC_AT=(); oc_in_view "$1" "$3" && oc_focus "$1" "$3" && oc_secret "$2"
 }
 
 # --- reading the screen ---------------------------------------------------------------------------------------------------
@@ -1025,6 +1038,9 @@ sys.exit(print("usage: pending|upgrade|sent|second|edits <copies>") or 2)
 ```swift ax-read.swift
 // ax-read <pid> texts <regex>   - the on-screen static texts of the pid that match, one a line (nothing else is printed)
 // ax-read <pid> editor          - "<x> <y>": the centre of the pid's largest text area (the quick entry box, or a note's editor)
+// ax-read <pid> field <window> <label>  - "<x> <y> <w> <h> AXTextField": where the field stands that hides its text, in the window of exactly
+//                                 that name, and whose title element is a static text equal to the label. Only when the window was read whole
+//                                 and holds exactly one; else nothing, and exit 1. What a field holds is never read.
 import ApplicationServices
 import Foundation
 let args = CommandLine.arguments
@@ -1032,6 +1048,33 @@ guard args.count >= 3, let pid = pid_t(args[1]) else { exit(2) }
 func attr(_ e: AXUIElement, _ n: String) -> AnyObject? { var v: AnyObject?; return AXUIElementCopyAttributeValue(e, n as CFString, &v) == .success ? v : nil }
 var queue: [AXUIElement] = (attr(AXUIElementCreateApplication(pid), kAXWindowsAttribute) as? [AXUIElement]) ?? []
 var seen = 0, hits = 0, best = CGRect.zero
+if args[2] == "field" {
+    guard args.count == 5 else { exit(2) }
+    queue = queue.filter { attr($0, kAXTitleAttribute) as? String == args[3] }
+    guard queue.count == 1 else { exit(1) }
+    var found: [CGRect] = []
+    while !queue.isEmpty {
+        let e = queue.removeFirst(); seen += 1
+        guard seen <= 30000 else { exit(1) }
+        if attr(e, kAXSubroleAttribute) as? String == "AXSecureTextField", let t = attr(e, kAXTitleUIElementAttribute), CFGetTypeID(t) == AXUIElementGetTypeID() {
+            let text = t as! AXUIElement
+            if attr(text, kAXRoleAttribute) as? String == "AXStaticText", attr(text, kAXValueAttribute) as? String == args[4] {
+                guard let pv = attr(e, kAXPositionAttribute), let sv = attr(e, kAXSizeAttribute) else { exit(1) }
+                var p = CGPoint.zero, s = CGSize.zero
+                AXValueGetValue(pv as! AXValue, .cgPoint, &p); AXValueGetValue(sv as! AXValue, .cgSize, &s)
+                found.append(CGRect(origin: p, size: s))
+            }
+        }
+        var children: AnyObject?
+        switch AXUIElementCopyAttributeValue(e, kAXChildrenAttribute as CFString, &children) {
+        case .success: queue += (children as? [AXUIElement]) ?? []
+        case .noValue, .attributeUnsupported: break
+        default: exit(1)
+        }
+    }
+    guard found.count == 1, found[0].width > 0, found[0].height > 0 else { exit(1) }
+    print("\(Int(found[0].minX)) \(Int(found[0].minY)) \(Int(found[0].width)) \(Int(found[0].height)) AXTextField"); exit(0)
+}
 let rule = args[2] == "texts" && args.count > 3 ? try! NSRegularExpression(pattern: args[3], options: [.caseInsensitive]) : nil
 while !queue.isEmpty, seen < 30000 {
     let e = queue.removeFirst(); seen += 1
