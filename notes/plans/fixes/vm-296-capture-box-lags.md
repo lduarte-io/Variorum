@@ -793,6 +793,16 @@ fourteen things; each is answered here and binds the turn.
 14. The orchestrator holds no uncommitted edit in this file from the claim until the runner has committed "The
     second readings".
 
+**Row K, after the turn (the same runner, one small commit; ruled 2026-12-24).** The comment on `keyboardAway` in
+`Features/Perf/MobileTapProbe.swift` ("no door of the app's is under it") is false, and so is row K's own premise
+that the turn's library has no books (§10.2, "The second readings"). Correct the comment in place, to what is true
+now and why it matters to a test: where the element sits, that it is in the window only under the UI test's launch,
+and that a row of the page lying at its height has its first points under it. Correct row K's text in the same
+commit and flip it. A comment and the record only: not one token of code, nothing built, nothing run. Then prove it:
+`Tools/comment-only --base 804a3673c -- App/Variorum` from the repo's root must answer that the change is
+comment-only, and its answer is quoted in row K. (`804a3673c` is the tree the 05:18 products and the Release
+compile were built from, so a comment-only answer means both still stand for today's code.)
+
 ### 10.5 The architect's rulings on Unit S's forks (2026-12-24)
 
 - **How the hosted test stands a keyboard in** (part one's proposal 1: a bottom safe-area inset on the hosting
