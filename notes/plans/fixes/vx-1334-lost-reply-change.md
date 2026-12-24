@@ -242,7 +242,7 @@ SyncSpec §3 (the new local-only table), §4 (the check values written before th
 
 #### BATCH 0 RECORD
 
-**NOT DONE / OUTSTANDING: deliverable 5's whole-package run, and the written half of this record.**
+**NOT DONE / OUTSTANDING: the final whole-package run (PENDING; the first one, before 2f was tightened, was green).** No production line changed. No hosted run is owed by this batch: it is core tests and test support only.
 
 ##### LIVE STATUS
 
@@ -255,7 +255,7 @@ SyncSpec §3 (the new local-only table), §4 (the check values written before th
 | 2c | Typing, then a retitle; both roads | DONE (the red-pins commit): RED, held — `aTitleSetAfterTypingInALongSyncedNoteSurvivesTheNextSync`, both halves |
 | 2d | Text; both roads | DONE (the red-pins commit): RED, held — `wordsTypedOnInALongSyncedTakeSurviveTheNextSync`, both halves |
 | 2e | One whole production round; a metadata case and the text case | DONE (the red-pins commit): RED, held — the 2a and 2d tests, `.round` and `.roundInsideTheHiddenWindow` |
-| 2f | Two replies lost in a row, a change after each | DONE (the red-pins commit): RED, held — `changesMadeAfterTwoLostRepliesInARowSurviveTheNextRound` |
+| 2f | Two replies lost in a row, a change after each | DONE (the red-pins commit; tightened in this commit so each note's server copy is a different sending): RED, held — `changesMadeAfterTwoLostRepliesInARowSurviveTheNextRound` |
 | 2g | An upload that dies mid-chunk | DONE (the red-pins commit): RED, held — `afterAHalfLandedUploadTheLandedRowKeepsHerChangeAndTheOtherUploadsAgain` |
 | 2h | A lock after a lost upload | DONE (the red-pins commit): RED, held — `aLockPutOnATakeWhoseUploadReplyWasLostSurvivesTheNextSync`, both halves |
 | 3 | CONFIRM: a delete whose reply was lost, then a put-back | DONE (the confirm-pin commit): RED, confirmed and held — `aNotePutBackAfterADeleteWhoseReplyWasLostStaysPutBack`, all four roads |
@@ -263,7 +263,7 @@ SyncSpec §3 (the new local-only table), §4 (the check values written before th
 | 4j | The reload (must not move) | DONE: green — `aReloadingDeviceTakesTheOtherDevicesNewerRows` |
 | 4k | The server emptied and re-filled (must not move) | DONE: green — `afterTheServerIsEmptiedTheDeviceThatRefillsItFirstStands` |
 | 4l | The pointer to the existing pin | DONE: the suite's doc comment names both `FaultInjectionSyncTests` pins |
-| 5 | The runs: the file alone; the whole core package | IN PROGRESS — the file alone is green (14 tests in 3 suites, 128 known issues); the whole package PENDING |
+| 5 | The runs: the file alone; the whole core package | IN PROGRESS — the files alone green; the whole package green once; its final run PENDING |
 
 ##### Deliverable 1 — what the wire does to a row (read in the code; the last line of each is what the fix's comparison meets)
 
@@ -274,3 +274,55 @@ SyncSpec §3 (the new local-only table), §4 (the check values written before th
 - **On the device** the column's REAL affinity turns the integer back into a REAL on write, so the same row reads `.real(5)` locally and `.integer(5)` from the server: `local.columns == server.columns` is false for EVERY note's row, always (`churn_accumulator` is there at 0 too), and for every canvas position that is whole. Churn is a sum of whole character counts, so in practice it is always whole. The comparison by value is needed for the first case, not only for the typing one.
 - **The fake server already does this on both roads.** `FakeSyncServer.push` stores `normalized(accepted)`, the row through JSON with the same `SyncValue` coding, and both the refused row and the pulled window are that stored row. The brief's premise (the reject road hands back in-memory rows) holds for the object but not for the numbers. The gap the wrapper covers is therefore narrow: the pins rest on the real transport's own wire types (`PushItem`, `PushResult`, `PulledItem`) and not on that detail of the fake. `WireShapedTransportTests` shows both: the wrapper alone, over a transport that hands rows back untouched; and the fake alone.
 - **Not covered by any in-process test:** Postgres' own text for a `double precision` value. It prints the shortest digits that read back to the same number, so the value should hold; the real round of section 5 is the evidence (E15).
+
+##### Deliverables 2 and 3 — the red pins
+
+All in `Tests/VariorumCoreTests/LostReplyChangeTests.swift`, suite `LostReplyChangeTests`, on the wire-shaped road, B being the device that loses the reply. Each lost upload asserts first that the server's version of the row rose, that B's did not, and that the row is still queued (`LostReplyWorld.upload`); each next sync asserts that it met the row by the road it names (`LostReplyWorld.sync`). Then every pin settles (`productionQuiescence`, `convergedByteIdentical`, both green everywhere) and reads both devices. The two devices agree in every case; they agree on the older change.
+
+Four roads (`NextSync`): the download alone, the upload alone, the scheduler's round, and the scheduler's round inside the two seconds in which a download does not serve a new row (the fake server's horizon). The last one is how the upload road happens in production: the round's download brings nothing and its upload is refused.
+
+| Pin | Script | What the tree shows (every road run) | Held |
+|---|---|---|---|
+| a, b, e | A synced note is retitled "first", the reply is lost, retitled "second"; all four roads | B reads "first" after its next sync, nothing queued, the server not holding "second"; both devices end on "first" | 16 |
+| c | Typing (+5 characters) queues the note's row, the reply is lost, the note is retitled "final"; download, upload | Both end on "draft". The typed words stand and no conflict take is minted (plain). `churn_accumulator` reads `.real(5)` on B and `.integer(5)` from the server (plain) | 8 |
+| d, e | "One. Two." uploads, the reply is lost, she types on to "One. Two. Three."; all four roads | The take goes back to "One. Two." on both devices, and each holds one conflict take | 28 |
+| f | Two uploads in a row go unanswered, a change after each; the round. Note one: the first lands and the second is refused. Note two: the first never reaches it and the second lands | Note one ends on "one, first", note two on "two, second"; both should be on the third title | 8 |
+| g | Two retitled notes; the upload dies after one row; the landed one is retitled again; the round | The landed note ends on its first title. The other uploads again and reaches both devices (plain) | 4 |
+| h | Typing in a take, the reply is lost, the take is locked; download, upload | Unlocked on both. The words stand, no conflict take (plain) | 8 |
+| 3, CONFIRM | A note is deleted, the reply is lost, the note is put back; all four roads | **CONFIRMED, red.** The delete wins: the note's row, its block, its take and its placement are each back on the delete's stamp after B's next sync, and on both devices at the end. The note is in the Trash; its words are intact there and can be put back again | 48 |
+
+**How they are held.** One assertion to one known issue (`held`), the value read before the issue opens. 120 new, with the two older tests' 8 that makes **128 known issues for this ticket, where the last closes counted 8**. When a road is mended, or part of one, the run fails with "Known issue was not recorded" at the exact line.
+
+**The control (thrown away, never committed).** The same scripts with the replies arriving: every one of the 72 assertions held at that point (all but the confirm pin, written after) reported "Known issue was not recorded", and the only plain expectation that failed was the one that says the second upload was refused. So each expectation can be met, and each red comes from the lost reply alone.
+
+##### Deliverable 4 — the pins that must not move
+
+Suite `LostReplyStandingRuleTests`, same file, all plain, all green on the tree as it stands. None is red, so there is nothing to stop for.
+
+| Pin | Script | Today's outcome, written as the expectation |
+|---|---|---|
+| i | B's retitle "first" lands unheard; A downloads it, dates the note, uploads; B retitles "second"; B's round | The server's row wins whole: "first", with A's date, on both; B's "second" is dropped with nothing left queued. The comment names VX-1279 |
+| j | B's retitle and take label land unheard; A downloads, changes both, uploads; B runs `resyncReinitialize` | A's title and label on both, no conflict take |
+| k | A holds a newer title; the server is wiped and both devices reinitialize (the existing wipe tests' shape); A uploads first, so the row is at the server's version 1 while B's older one is at 0; B's round | A's title on both |
+| l | Pointer only, in the suite's doc comment | `FaultInjectionSyncTests`' two pins for a lost reply with no later change |
+
+Their teeth are by reading, not by a run, since a run would need a changed production line: k's versions (0 against 1) are exactly a new row's lost first upload, so option B's rule by version numbers would keep B's older title and turn it red. Batch 1's reverts can show it.
+
+##### What the pins say about the fix (facts for batch 1; no decision taken here)
+
+1. **One check value per row is not enough.** Pin f shows both halves. After a lost reply the row's base is stale, so every later upload of that row is refused until B learns the version; the server then holds an EARLIER sending than B's last. And when the first upload never arrived, it holds the last. The device cannot tell which, so what it wrote down has to survive a second upload of the same row, until the row's version is learned. Section 3.2's text ("for every row in the call, a short check value") does not say this, and E7 depends on it.
+2. **Every note's row needs the comparison by value**, not only one she typed in: `churn_accumulator` is a REAL at 0 as well. A comparison of raw `SyncValue`s would pass the text and lock pins and fail every note pin.
+3. **A put-back of a row B never heard was accepted meets an earlier guard.** `push` defers a refused row whose current state is a tombstone while the local row is live at version 0, before any merge. By reading, that is safe (the row stays queued and the next download meets it), but the own-row question then has to be answered on the download. Not pinned: the confirm pin's note was synced before, so its version is not 0.
+4. **The two standing "only this column differs" checks** (`textIsTheOnlyDivergence`, `colourIsTheOnlyDivergence`) compare raw values across the wire too. Neither `variant` nor `tag` has a REAL column, so neither is affected.
+5. **A candidate for batch 1's standing pins,** not built because the brief did not name it: pin i's shape with text (A types over B's landed words, B types on), where today's outcome is a real two-device conflict take that must keep being minted.
+
+##### Deliverable 5 — the runs
+
+- **The files alone** (`swift test --filter "LostReply|WireShaped"`): `Test run with 14 tests in 3 suites passed after 0.484 seconds with 128 known issues.`
+- **The whole core package, first run** (at `a27354510`, before pin f was tightened; width 24, `--skip PurgeSweepTeardownTests`): `Test run with 4822 tests in 676 suites passed after 513.703 seconds with 135 known issues.` No issue outside the known ones: this ticket's 128, the Castle pair's 5 (`theGuardBitesOnALockOffTheVaultsDescriptorAndAStaleCopy` 4, `theResidualCastleAlwaysAskWithOnlyAPassphraseAtTheLobbyHealsAtTheWords` 1), VX-1187's 2 (`twoDevicesPrinceSeedsMeetingAtSignIn`). The count includes gated suites that were skipped (the measurement probes, and `basicOfflineEditsConvergeOverTheRealServer`, which needs a real server and was not run).
+- **`PurgeSweepTeardownTests` alone:** `Test run with 4 tests in 1 suite passed after 3.727 seconds.`
+- **The whole core package, final run:** PENDING.
+
+##### Found outside the batch
+
+Nothing that needs a ticket. The one correction is to this file's own text: the brief said the fake server hands back in-memory rows on the reject road; it does, but it stores them already passed through JSON (deliverable 1).

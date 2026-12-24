@@ -213,41 +213,49 @@ struct LostReplyChangeTests {
 
     // MARK: - More than one lost upload, and a half-landed one
 
-    /// Two uploads in a row lose their replies, with a change after each. The
-    /// second one carries the first note at a version the server has moved
-    /// past, so the server refuses that row, and B hears neither answer: what
-    /// the server holds of the first note is still the FIRST upload's row,
-    /// though the last thing B sent of it is the second's. The second note
-    /// goes out for the first time in the second upload, and lands.
+    /// Two uploads in a row go unanswered, with a change after each, and the
+    /// server ends up holding a different one of the two for each note.
+    ///
+    /// Note one: the first upload lands, so the second carries it at a version
+    /// the server has moved past and the server refuses it, unheard. What the
+    /// server holds is the FIRST row B sent, not the last. Note two: the first
+    /// upload dies before reaching it and the second lands it, so what the
+    /// server holds is the LAST row B sent. A mend that remembers only one of
+    /// the two sendings loses one of these notes.
     @Test func changesMadeAfterTwoLostRepliesInARowSurviveTheNextRound() async throws {
         let world = try LostReplyWorld(.round)
         let (one, two) = try world.b.with { ops, _ in
             (RowRef.note(try ops.createPost(title: "one", profile: .generic).id),
              RowRef.note(try ops.createPost(title: "two", profile: .generic).id))
         }
+        #expect(one.id < two.id, "one table's rows go up in id order")
         try await world.settle()
-        try world.b.with { ops, _ in try ops.renameContainer(one.id, title: "one, first") }
-        try await world.upload(landing: [one])
         try world.b.with { ops, _ in
-            try ops.renameContainer(one.id, title: "one, second")
+            try ops.renameContainer(one.id, title: "one, first")
             try ops.renameContainer(two.id, title: "two, first")
         }
+        try await world.upload(dyingAfterRows: 1, landing: [one], leaving: [two])
+        try world.b.with { ops, _ in
+            try ops.renameContainer(one.id, title: "one, second")
+            try ops.renameContainer(two.id, title: "two, second")
+        }
         try await world.upload(landing: [two], leaving: [one])
-        #expect(try await world.serverText(of: one, "title") == "one, first", "the refused row changed nothing")
+        #expect(try await world.serverText(of: one, "title") == "one, first", "the first row sent")
+        #expect(try await world.serverText(of: two, "title") == "two, second", "the last row sent")
         try world.b.with { ops, _ in
             try ops.renameContainer(one.id, title: "one, third")
-            try ops.renameContainer(two.id, title: "two, second")
+            try ops.renameContainer(two.id, title: "two, third")
         }
 
         try await world.sync(.round, meeting: two)
-        for (note, newest) in [(one, SyncValue.text("one, third")), (two, .text("two, second"))] {
+        for (note, newest) in [(one, SyncValue.text("one, third")), (two, .text("two, third"))] {
             held(try world.value("title", of: note, on: world.b), is: newest, "her title after B's next round")
             held(try await world.isOnItsWay(note, "title", newest), is: true, "her title waits or has uploaded")
         }
         try await world.settle()
         for client in world.both {
             held(try world.value("title", of: one, on: client), is: .text("one, third"), "\(client.name): note one")
-            held(try world.value("title", of: two, on: client), is: .text("two, second"), "\(client.name): note two")
+            held(try world.value("title", of: two, on: client), is: .text("two, third"), "\(client.name): note two")
         }
     }
 
