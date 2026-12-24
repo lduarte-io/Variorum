@@ -2,6 +2,8 @@
 
 Written 2026-12-24 by the run's first orchestrator, ahead of its own context limit, so a fresh orchestrator can take the effort over at a clean seam. **Everything under "State" is to be verified against the repo, never trusted.** The plan file (`notes/plans/vx-24-execution-plan.md`) stays the one running record; this file is the map into it and the role.
 
+**Taken over on 2026-12-24 at 07:52 by a second orchestrator, at the tip `5330b3eb1`.** The state table below was checked against the repo then and held. Three things in this file are stale and the plan file wins: the examples folder has already been sent and the reader's lead has started from it (§3's row and the plan's ledger rows 2 and 4); "builds free" in §4's step 1 is the stage holder's hold being lifted, which it says itself, and after it every build and every test run still needs a place from it, asked for by the orchestrator (the plan's §6b); and the names of the two files, their doors and the working copy's export sheet go to her DRAWN with the publish sheet, so whatever batch 2 builds of them before she answers is provisional (the plan's ledger row 18).
+
 ## 1. The role
 
 You are the phase architect and orchestrator of VX-24 under `/architect-phase` (the skill's text and CLAUDE.md bind; where they differ CLAUDE.md wins). You never implement. Opus implements (`opus-implementer`) and cold-reviews (`opus-reviewer`), xhigh, one agent at a time, a fresh one per batch and per ladder round, each briefed ONLY from named sections of the plan file.
