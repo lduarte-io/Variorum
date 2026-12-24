@@ -48,18 +48,19 @@ struct PublishedExchangeFilesTests {
         let findings = try ticks.held(against: data, around: PublishingExample.aroundTheNote)
         for finding in findings { #expect(finding.holds, "\(example.name): \(finding.says)") }
         #expect(ticks.readings.filter(\.ticked).map { .init(name: $0.name, texts: $0.texts) } == example.reads)
-        try folder.write(
-            [
-                "# \(example.name): the file held against the author's ticks", "",
-                "The file `\(example.name).json`, \(data.count) bytes, SHA-256 `\(data.sha256)`, read back from disk, "
-                    + "decoded as a browser decodes it, and held against `\(example.name).ticks.md` item by item. "
-                    + "The words searched for were looked for in the bytes and in every string of the decoded file.",
-                "",
-            ] + findings.map { "- \($0.holds ? "holds" : "DOES NOT HOLD"): \($0.says)" } + [
-                "", findings.allSatisfy(\.holds) ? "All \(findings.count) items hold." : "NOT ALL ITEMS HOLD.", "",
-                "the preview: not checked, it does not exist yet",
-            ],
-            "\(example.name).check.md")
+        var lines = [
+            "# \(example.name): the file held against the author's ticks", "",
+            """
+            The file `\(example.name).json`, \(data.count) bytes, SHA-256 `\(data.sha256)`, read back from disk, \
+            decoded as a browser decodes it, and held against `\(example.name).ticks.md` item by item. The words \
+            searched for were looked for in the bytes and in every string of the decoded file.
+            """, "",
+        ]
+        for finding in findings { lines.append("- \(finding.holds ? "holds" : "DOES NOT HOLD"): \(finding.says)") }
+        let whole = findings.allSatisfy(\.holds)
+        lines += ["", whole ? "All \(findings.count) items hold." : "NOT ALL ITEMS HOLD.", ""]
+        lines.append("the preview: not checked, it does not exist yet")
+        try folder.write(lines, "\(example.name).check.md")
     }
 
     @Test func eachExampleIsWrittenWithItsTicksItsCheckAndItsHash() throws {
@@ -144,40 +145,49 @@ struct PublishedExchangeFilesTests {
                     return .init(name: $0.name, texts: page.reads)
                 }
             }
-            let (then, now) = (try reads(after), try reads(again))
-            #expect(then == first.reads && now == edited.reads)
+            let (firstReads, secondReads) = (try reads(after), try reads(again))
+            #expect(firstReads == first.reads && secondReads == edited.reads)
             func line(_ read: PublishingExample.Read) -> String {
                 "- \(PublishingTicks.quoted(read.name)): " + read.texts.map(PublishingTicks.quoted).joined(separator: " · ")
             }
             let (old, new) = (try ReaderPage(after), try ReaderPage(again))
-            var takes: [String] = []
-            for (place, (one, two)) in zip(old.passages, new.passages).enumerated() where one.takes.map(\.text) != two.takes.map(\.text) {
-                takes.append("- passage \(place + 1) held " + one.takes.map { PublishingTicks.quoted($0.text) }.joined(separator: " · ")
-                    + "; it holds " + two.takes.map { PublishingTicks.quoted($0.text) }.joined(separator: " · "))
+            func quoted(_ takes: [(id: String, text: String)]) -> String {
+                takes.map { PublishingTicks.quoted($0.text) }.joined(separator: " · ")
             }
-            try folder.write(
-                [
-                    "# Example 2, edited and published again", "",
-                    "`\(first.name).json` was published first. Then three things were changed in the note, and it was published again as `\(edited.name).json`, "
-                        + "with everything ticked as it is when a note is first published.",
-                    "", "## What was edited in the note", "",
-                    "- the opening the note reads: it was \(PublishingTicks.quoted(PublishingExample.a)), and is now \(PublishingTicks.quoted(PublishingExample.b))",
-                    "- the opening the Lens “Night” picks: it was \(PublishingTicks.quoted(PublishingExample.b)), and is now the first take",
-                    "- the first take's words: \(PublishingTicks.quoted(PublishingExample.a)) became \(PublishingTicks.quoted("A moth sleeps on the timetable."))",
-                    "", "## What was ticked differently", "",
-                    "The first time, the line set aside as a take and the Lens “Old” were unticked. The second time nothing was, so both are in the second file. "
-                        + "The blank take is in neither, since it starts unticked.",
-                    "", "## Where the two files differ", "", "The readings, as the first file has them:", "",
-                ] + then.map(line) + ["", "The readings, as the second file has them:", ""] + now.map(line)
-                    + ["", "The takes a reader can choose:", ""] + takes + [
-                        "", "## The first file, after the edit", "",
-                        "Its SHA-256 when it was published: `\(published.sha256)`",
-                        "",
-                        "Its SHA-256 read again from disk after the edit and the second publication: `\(after.sha256)`",
-                        "",
-                        "The second file's SHA-256: `\(again.sha256)`",
-                    ],
-                "\(edited.name).what-changed.md")
+            typealias P = PublishingExample
+            let (was, became) = (PublishingTicks.quoted(P.a), PublishingTicks.quoted("A moth sleeps on the timetable."))
+            var lines = [
+                "# Example 2, edited and published again", "",
+                """
+                `\(first.name).json` was published first. Then three things were changed in the note, and it was \
+                published again as `\(edited.name).json`, with everything ticked as it is when a note is first published.
+                """,
+                "", "## What was edited in the note", "",
+                "- the opening the note reads: it was \(was), and is now \(PublishingTicks.quoted(P.b))",
+                "- the opening the Lens “Night” picks: it was \(PublishingTicks.quoted(P.b)), and is now the first take",
+                "- the first take's words: \(was) became \(became)",
+                "", "## What was ticked differently", "",
+                """
+                The first time, the line set aside as a take and the Lens “Old” were unticked. The second time nothing \
+                was, so both are in the second file. The blank take is in neither, since it starts unticked.
+                """,
+                "", "## Where the two files differ", "", "The readings, as the first file has them:", "",
+            ]
+            for read in firstReads { lines.append(line(read)) }
+            lines += ["", "The readings, as the second file has them:", ""]
+            for read in secondReads { lines.append(line(read)) }
+            lines += ["", "The takes a reader can choose:", ""]
+            for place in old.passages.indices {
+                let (one, two) = (quoted(old.passages[place].takes), quoted(new.passages[place].takes))
+                if one != two { lines.append("- passage \(place + 1) held \(one); it holds \(two)") }
+            }
+            lines += [
+                "", "## The first file, after the edit", "",
+                "Its SHA-256 when it was published: `\(published.sha256)`", "",
+                "Its SHA-256 read again from disk after the edit and the second publication: `\(after.sha256)`", "",
+                "The second file's SHA-256: `\(again.sha256)`",
+            ]
+            try folder.write(lines, "\(edited.name).what-changed.md")
         }
     }
 
@@ -192,7 +202,7 @@ struct PublishedExchangeFilesTests {
             for file in RefusedFile.all + [.working] {
                 try folder.write(file.data, "refusals/\(file.name).json")
                 let data = try folder.read("refusals/\(file.name).json"), before = try db.fetchInt("SELECT total_changes()")
-                let did: String
+                var did = ""
                 do {
                     switch try VariorumFile.open(data) {
                     case .working(let note):
