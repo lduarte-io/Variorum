@@ -117,6 +117,9 @@ struct CatalogWorld: Sendable {
     var guarded = ""
     // VX-1064: (A only) the hidden note that rang first at Traveler's Arrivals.
     var hiddenWaiter = ""
+    // VX-1064: a Home book that owns its notes and a note waiting there (every
+    // store); in A the note stands in a hidden plain book.
+    var claimBook = "", claimWaiter = ""
 }
 
 /// One call of the walk.
@@ -275,6 +278,13 @@ struct MCPTwoStoreCatalogServerTests {
         _ = try ops.newBlock(in: duplicableMember.id, text: "A page to duplicate.", registeringUndo: false)
         _ = try ops.addPostToReading(duplicableMember.id, to: duplicable.id)
         w.duplicableMember = duplicableMember.id
+        // VX-1064: the owned book and the note that will wait there — minted before
+        // the hidden half, which files the note in a hidden plain book in A.
+        w.claimBook = try ops.createReading(name: "Claim book", kind: .book).id
+        _ = try ops.setReadingOwned(w.claimBook, owned: true)
+        let claimWaiter = try ops.createPost(title: "claim waiter")
+        _ = try ops.newBlock(in: claimWaiter.id, text: "Claimed, then sent back.", registeringUndo: false)
+        w.claimWaiter = claimWaiter.id
         if hidden { try buildHidden(h, &w, board: board.id, idea: idea.id) }
 
         // VX-859 (red on old): the interleaved book's READABLE members, minted
@@ -346,6 +356,11 @@ struct MCPTwoStoreCatalogServerTests {
         for waiter in [w.loose, w.capMember] { _ = try ops.applyTag(travel.id, toPost: waiter) }
         _ = try ops.proposeNoteToBook(
             w.ownedNote, book: w.traveler, provenance: .init(kind: .ownedElsewhere), undoLabel: "rung")
+        // And one sent back to waiting at a book that owns its notes, for standing
+        // in another book (in A a hidden plain one; in B and C none).
+        _ = try ops.proposeNoteToBook(
+            w.claimWaiter, book: w.claimBook,
+            provenance: .init(kind: .ownedElsewhere, at: Date(timeIntervalSince1970: 1_782_870_000)), undoLabel: "rung")
         // VX-1065: the note the read's own facts are read from — minted last,
         // its seal set last (a seal refuses every write above it).
         let guarded = try ops.createPost(title: "guarded")
@@ -461,6 +476,9 @@ struct MCPTwoStoreCatalogServerTests {
             let waiter = try ops.createPost(title: "hidden waiter")
             _ = try ops.applyTag(travelTag, toPost: waiter.id)
             w.hiddenWaiter = waiter.id
+            // VX-1064: a hidden PLAIN book holds the note that waits at the owned book.
+            let plainHolder = try ops.createReading(name: "Plain holder", kind: .book)
+            _ = try ops.addPostToReading(w.claimWaiter, to: plainHolder.id)
             let twin = try ops.createReading(name: "Traveler", kind: .book, wingId: w.studio)
             _ = try ops.setBookPrivate(twin.id, true)
             // A hidden note in the Fenced book, fenced by a hidden PRIVATE book
@@ -620,6 +638,9 @@ struct MCPTwoStoreCatalogServerTests {
         _ = try h.operations.grantMCPAccess(client, spec(.read, .note, w.loose))
         _ = try h.operations.grantMCPAccess(client, spec(.read, .note, w.empty))
         _ = try h.operations.grantMCPAccess(client, spec(.read, .note, w.guarded))
+        // VX-1064: read on the owned book, and on the note that waits there.
+        _ = try h.operations.grantMCPAccess(client, spec(.read, .book, w.claimBook))
+        _ = try h.operations.grantMCPAccess(client, spec(.read, .note, w.claimWaiter))
         // VX-977: write new — and only write new — on the pair.
         for note in [w.rungOne, w.rungTwo] { _ = try h.operations.grantMCPAccess(client, spec(.writeNew, .note, note)) }
         return connection

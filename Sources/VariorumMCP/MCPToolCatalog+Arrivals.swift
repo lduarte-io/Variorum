@@ -22,14 +22,15 @@ extension MCPToolCatalog {
             none to give): kind — "proposed"; "tagged" or "starred" (the act matched the book's rule); \
             "rule_edit" (it matched when the rule changed); "backfill" (it matched when the book was \
             made); "catchup" (it matched while the book was not collecting — after says what the book \
-            came back from: "restore", "reopen", "unarchive" or "unseal"); "owned_elsewhere" (another \
-            book you can read owns it); "journal_filing" (a day's entry was filed here, but another \
-            book you can read owns it); "wing_mend" (it moved to another wing with another book you \
-            can read) — client (the AI client whose act it was), reason (that \
-            client's own words) and tag (the tag's path; with tag_deleted: true, the path it had \
-            before the author deleted it). waiting_count is how many of the waiting notes you can \
-            read, on every page, and beyond_reach says the list holds only those. Paged — pass \
-            next_cursor back as cursor; once its note no longer waits, list again from the start. \
+            came back from: "restore", "reopen", "unarchive" or "unseal"); "owned_elsewhere" (it is in \
+            another book you can read, and one of the two books owns its notes, so it can't be in \
+            both); "journal_filing" (a day's entry filed here that waits for that same reason); \
+            "wing_mend" (it moved to another wing with another book you can read) — client (the AI \
+            client whose act it was), reason (that client's own words) and tag (the tag's path; with \
+            tag_deleted: true, the path it had before the author deleted it). waiting_count is how \
+            many of the waiting notes you can read, on every page, and beyond_reach says the list \
+            holds only those. Paged — pass next_cursor back as cursor; once its note no longer waits, \
+            list again from the start. \
             Only the author adds a waiting note to the book or dismisses it; propose_notes_to_book \
             is how a client suggests one. A gathering has no Arrivals.
             """,

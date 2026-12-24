@@ -157,9 +157,11 @@ struct MCPListArrivalsServerTests {
             let wing = try ops.createWing(name: "Studio").id
             let book = try ops.createReading(name: "Lisbon", kind: .book, wingId: wing).id
             let walk = try ops.createTag(name: "walk", wingID: wing).id
-            // A book the client reads, owning every note rung for another book's sake.
+            // A book the client reads, owning every note rung for another book's sake. The
+            // asked book owns its notes too: only such a book's row is ever sent back to
+            // waiting as `owned_elsewhere`.
             let owner = try ops.createReading(name: "Owner", kind: .book, wingId: wing).id
-            _ = try ops.setReadingOwned(owner, owned: true)
+            for one in [book, owner] { _ = try ops.setReadingOwned(one, owned: true) }
             let connection = try await h.connect(as: "claude-code")
             try grant(h, spec(.read, .wing, wing))
 
@@ -285,6 +287,79 @@ struct MCPListArrivalsServerTests {
             let said = try await call(connection, ["book_id": .string(claim)])
             #expect(try why(said, contested) as? [String: String] == ["kind": "owned_elsewhere"])
             #expect(!text(said).contains(owner) && !text(said).contains("Owner"), "the book itself is not named")
+            await h.hangUp(connection)
+        }
+    }
+
+    /// **The same cause beside a PLAIN book** (R-825): the asked book owns its notes, and the
+    /// note stands in a book that does not, so nothing but the asked book owns it. A client
+    /// that reads the plain book hears `owned_elsewhere`; one that does not hears no `why`;
+    /// and once the asked book owns its notes no longer, nothing explains the row to anyone.
+    @Test func aNoteThatStandsInAPlainBookSaysWhyItWaitsAtABookThatOwnsItsNotes() async throws {
+        let h = try ServerHarness()
+        defer { h.tearDown() }
+        try await h.within {
+            let ops = h.operations
+            let plain = try ops.createReading(name: "Plain", kind: .book).id
+            let claim = try ops.createReading(name: "Claim", kind: .book).id
+            _ = try ops.setReadingOwned(claim, owned: true)
+            let returned = try note(h, "returned")
+            _ = try ops.addPostToReading(returned, to: plain)
+            try ops.deleteReading(plain)
+            _ = try ops.addPostToReading(returned, to: claim)
+            try ops.restoreReading(plain)
+            let row = try arrival(h, returned, claim)
+            try #require(row.status == .arrival && row.provenance?.kind == "owned_elsewhere",
+                         "premise: sent back to waiting beside a plain book")
+
+            let connection = try await h.connect(as: "claude-code")
+            try grant(h, spec(.read, .book, claim), spec(.read, .note, returned))
+            func asked() async throws -> Answer { try await call(connection, ["book_id": .string(claim)]) }
+            let hidden = try await asked()
+            #expect(try listed(hidden) == [returned])
+            #expect(try why(hidden, returned) == nil, "the plain book is beyond reach: \(text(hidden))")
+
+            _ = try ops.grantMCPAccess(try h.client("claude-code").id, spec(.read, .wing, ""))
+            let said = try await asked()
+            #expect(try why(said, returned) as? [String: String] == ["kind": "owned_elsewhere"], "\(text(said))")
+            #expect(!text(said).contains(plain) && !text(said).contains("Plain"), "the book itself is not named")
+
+            _ = try ops.setReadingOwned(claim, owned: false)
+            let since = try await asked()
+            #expect(try listed(since) == [returned])
+            #expect(try why(since, returned) == nil, "neither book owns it now: \(text(since))")
+            await h.hangUp(connection)
+        }
+    }
+
+    /// **`journal_filing` by its own road, by the same rule**: the daily door rings where
+    /// ownership keeps the day's entry out — a Journal that owns its notes meets an entry
+    /// that stands in a plain book, a plain Journal one that another book owns. Asked once
+    /// the mark has moved on, when the wire reads the former Journal as any book.
+    @Test(arguments: [true, false])
+    func aDaysEntryTheJournalCouldNotTakeSaysWhyByTheSameRule(_ journalOwns: Bool) async throws {
+        let h = try ServerHarness()
+        defer { h.tearDown() }
+        try await h.within {
+            let ops = h.operations
+            let journal = try ops.createReading(name: "Days", kind: .book).id
+            let holder = try ops.createReading(name: "Holder", kind: .book).id
+            _ = try ops.setReadingOwned(journalOwns ? journal : holder, owned: true)
+            try ops.setDailyJournalBook(journal)
+            let entry = try ops.createPost(title: "a day", profile: .journal, entryDate: "2026-07-01").id
+            _ = try ops.addPostToReading(entry, to: holder)
+            try #require(ops.shelveInDailyJournalBook(entry) == .waitingAtDoor(readingID: journal), "premise: rung")
+            try #require(try arrival(h, entry, journal).provenance?.kind == "journal_filing")
+            try ops.setDailyJournalBook(try ops.createReading(name: "New days", kind: .book).id)
+
+            let connection = try await h.connect(as: "claude-code")
+            // A day's entry answers only a per-ask grant of its own.
+            try grant(h, spec(.read, .book, journal), spec(.read, .note, entry, .once))
+            let hidden = try await call(connection, ["book_id": .string(journal)])
+            #expect(try listed(hidden) == [entry] && why(hidden, entry) == nil, "\(text(hidden))")
+            _ = try ops.grantMCPAccess(try h.client("claude-code").id, spec(.read, .book, holder))
+            let said = try await call(connection, ["book_id": .string(journal)])
+            #expect(try why(said, entry) as? [String: String] == ["kind": "journal_filing"], "\(text(said))")
             await h.hangUp(connection)
         }
     }

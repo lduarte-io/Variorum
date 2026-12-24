@@ -28,13 +28,22 @@ import Testing
 // - an arm that then refuses speaks the one not-shared shape, and an id naming nothing in
 //   the SAME store hears the same bytes.
 //
+// One arm's subject is a BOOK, not a note (`explainingBookArms`): a note that stays in reach
+// waits at an owned book's Arrivals because it stands in another book, and that other book
+// leaves. The row is there in both stores, sent back to waiting at the same moment, so what
+// the pin holds is that the book leaves nothing more behind it: not the cause, not its
+// name. THAT the note waits, and since when, does depend on the book — had it never been,
+// the note would be in the owned book — and is `notes/mcp-invisibility-residuals.md`'s
+// entry 7.
+//
 // A new answer joins by adding its arms (`arms`, or an extension's list summed into it)
 // and, where it reads a fact the subject does not wear yet, that fact in `mintSubject`.
 
 private func spec(
-    _ rung: MCPGrantRule.Rung, _ kind: MCPGrantRule.ScopeKind, _ id: String
+    _ rung: MCPGrantRule.Rung, _ kind: MCPGrantRule.ScopeKind, _ id: String,
+    _ duration: MCPGrantRule.Duration = .always
 ) -> Operations.MCPGrantSpec {
-    .init(rung: rung, scopeKind: kind, scopeID: id, duration: .always)
+    .init(rung: rung, scopeKind: kind, scopeID: id, duration: duration)
 }
 
 private func s(_ string: String) -> Value { .string(string) }
@@ -58,8 +67,12 @@ enum OutOfReach: String, CaseIterable, Sendable {
 /// other.
 struct ReachWorld: Sendable {
     var studio = "", idea = "", margin = "", lisbon = "", ideas = "", kept = "", waiter = ""
+    // A book that owns its notes, and the note that waits there for standing in another.
+    var claim = "", contested = ""
     // The subject, and a tag nothing else wears.
     var gone = "", itsBook = "", itsTag = ""
+    // The other book `contested` stands in: a plain one, minted with the subject.
+    var holder = ""
 
     /// The Arrivals cursor a page ending on the subject gives: it rang first.
     var cursorOnGone: String { PageCursor(shape: .waiting, key: "0", id: gone).encoded }
@@ -94,7 +107,8 @@ struct ReachArm: Sendable {
 
 @Suite("VX-1169 — a note taken out of reach stops showing through", .serialized)
 struct MCPNarrowAndRevokeServerTests {
-    static let arms: [ReachArm] = starArms + readFactsArms + arrivalsArms + tagsArms + gatheringCountArms
+    static let arms: [ReachArm] = starArms + readFactsArms + arrivalsArms + explainingBookArms + tagsArms
+        + gatheringCountArms
 
     // MARK: - The arms
 
@@ -143,6 +157,14 @@ struct MCPNarrowAndRevokeServerTests {
         }, after: .stale) { w in ["book_id": s(w.lisbon), "cursor": s(w.cursorOnGone)] },
         ReachArm(label: "list_arrivals · its own book", tool: "list_arrivals", shows: { _ in [#""arrivals":[]"#] },
                  after: .refuses(.book, missing: ["book_id": s("no-such-book")])) { w in ["book_id": s(w.itsBook)] },
+    ]
+
+    /// `list_arrivals`' `why` where the cause speaks of another book and that book leaves: the
+    /// note stays listed and counted, and no cause is said.
+    static let explainingBookArms: [ReachArm] = [
+        ReachArm(label: "list_arrivals · a note that waits because another book holds it", tool: "list_arrivals", shows: { w in
+            [w.contested, #""why":{"kind":"owned_elsewhere"}"#, #""waiting_count":1"#]
+        }) { w in ["book_id": s(w.claim)] },
     ]
 
     /// `list_tags`: a count it raised by its own tag and one it raised by its block's, a
@@ -194,7 +216,8 @@ struct MCPNarrowAndRevokeServerTests {
 
     /// What both stores hold: Studio, its starred book "Lisbon" (one starred member, one
     /// note waiting at its Arrivals, both wearing #idea, the member's block #margin), a
-    /// gathering of #idea and one of the starred.
+    /// gathering of #idea and one of the starred, and an owned book with a note sent back to
+    /// waiting at its Arrivals.
     private func build(_ h: ServerHarness) throws -> ReachWorld {
         let ops = h.operations
         var w = ReachWorld()
@@ -221,11 +244,18 @@ struct MCPNarrowAndRevokeServerTests {
         _ = try ops.proposeNoteToBook(
             w.waiter, book: w.lisbon, provenance: .proposed(client: "claude-code", reason: "Stays."), undoLabel: "rung")
         for target in [StarTarget.post(w.kept), .reading(w.lisbon)] { try ops.setStarred(target, starred: true) }
+        w.claim = try ops.createReading(name: "Claim", kind: .book, wingId: w.studio).id
+        _ = try ops.setReadingOwned(w.claim, owned: true)
+        w.contested = try ops.createPost(title: "contested", wingId: w.studio).id
+        _ = try ops.proposeNoteToBook(
+            w.contested, book: w.claim,
+            provenance: .init(kind: .ownedElsewhere, at: Date(timeIntervalSince1970: 1_782_870_000)), undoLabel: "rung")
         return w
     }
 
     /// THE SUBJECT, wearing every fact an arm reads — on `hidden`'s ids and clock (a day
-    /// behind, so it leads the Arrivals and the gathering, and so their first pages).
+    /// behind, so it leads the Arrivals and the gathering, and so their first pages) — and the
+    /// plain book `contested` stands in, which leaves with it.
     private func mintSubject(_ hidden: Operations, _ w: inout ReachWorld) throws {
         let note = try hidden.createPost(title: "gone", wingId: w.studio)
         let block = try hidden.newBlock(in: note.id, text: "zebra words.", registeringUndo: false)
@@ -248,6 +278,8 @@ struct MCPNarrowAndRevokeServerTests {
         try hidden.lockPost(note.id)
         w.gone = note.id
         w.itsBook = book.id
+        w.holder = try hidden.createReading(name: "Its holder", kind: .book, wingId: w.studio).id
+        _ = try hidden.addPostToReading(w.contested, to: w.holder)
     }
 
     private struct Said: Equatable {
@@ -270,6 +302,7 @@ struct MCPNarrowAndRevokeServerTests {
                 w.gone = subject.gone
                 w.itsBook = subject.itsBook
                 w.itsTag = subject.itsTag
+                w.holder = subject.holder
             } else {
                 try mintSubject(hidden, &w)
             }
@@ -278,12 +311,18 @@ struct MCPNarrowAndRevokeServerTests {
             // Lisbon's Arrivals is still there to be counted.
             _ = try h.approve("claude-code", spec(.read, .note, w.waiter))
             let client = try h.client("claude-code").id
+            // And the owned book with the note waiting there — the note by a per-ask grant,
+            // which a listing never spends and which still reads it under the fence its other
+            // book's Private mark puts on it.
+            _ = try h.operations.grantMCPAccess(client, spec(.read, .book, w.claim))
+            _ = try h.operations.grantMCPAccess(client, spec(.read, .note, w.contested, .once))
             var reaching: [String] = []
             if way.startsFromTheWing {
                 reaching = [try h.operations.grantMCPAccess(client, spec(.read, .wing, w.studio))]
             } else if subject == nil {
                 reaching = [try hidden.grantMCPAccess(client, spec(.read, .note, w.gone)),
-                            try hidden.grantMCPAccess(client, spec(.read, .book, w.itsBook))]
+                            try hidden.grantMCPAccess(client, spec(.read, .book, w.itsBook)),
+                            try hidden.grantMCPAccess(client, spec(.read, .book, w.holder))]
             }
             if way != .theWingGrantNarrowedToABook {
                 _ = try h.operations.grantMCPAccess(client, spec(.read, .book, w.lisbon))
@@ -303,7 +342,7 @@ struct MCPNarrowAndRevokeServerTests {
             case .madePrivate:
                 if subject == nil {
                     _ = try hidden.setNotePrivate(w.gone, true)
-                    _ = try hidden.setBookPrivate(w.itsBook, true)
+                    for book in [w.itsBook, w.holder] { _ = try hidden.setBookPrivate(book, true) }
                 }
             }
             for arm in arms {

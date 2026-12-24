@@ -9,14 +9,13 @@ import VariorumCore
 /// open string, a later version's word may speak of a book beyond reach, and her own
 /// row says nothing for it either.
 ///
-/// **A cause that speaks of ANOTHER book is said only when a book this client can
-/// read explains it** (R-825): "another book owns it" on a note whose owner is
-/// beyond reach would tell the client that a book it cannot see holds a claim on
-/// the note — the fact A-809-4 keeps unsaid in `add_note_to_book`'s refusal. Such a
-/// row then carries no `why` (A-1169-9), the bytes a row older than the stamp has. What
-/// the absence can still tell a client — on a row that began waiting since, that a book
-/// beyond its reach may be the reason, never which — is
-/// `notes/mcp-invisibility-residuals.md`'s entry 7. The rulings:
+/// **A cause that speaks of ANOTHER book is said only while a book this client can
+/// read explains it** (R-825, A-1169-9): said of a note whose other book is beyond
+/// reach, it would tell the client that a book it cannot see has the note — the fact
+/// A-809-4 keeps unsaid in `add_note_to_book`'s refusal. Such a row then carries no
+/// `why`, the bytes a row older than the stamp has. What the absence can still tell a
+/// client — on a row that began waiting since, that a book beyond its reach may be the
+/// reason, never which — is `notes/mcp-invisibility-residuals.md`'s entry 7. The rulings:
 /// `notes/plans/vx-1169-execution-plan.md`.
 enum MCPArrivals {
     /// The row's `why`, nil when there is none to give. `readsBook` is the one rule's
@@ -25,13 +24,9 @@ enum MCPArrivals {
     static func why(
         _ db: Database, _ arrival: Queries.BookArrival, bookID: String, readsBook: (String) throws -> Bool
     ) throws -> [String: Any]? {
-        guard let provenance = arrival.provenance, let kind = provenance.knownKind else { return nil }
-        if let claim = anotherBook(kind) {
-            let explained = try Queries.noteMemberships(db, postID: arrival.postID, excluding: bookID).contains {
-                try (claim == .holds || $0.owned) && readsBook($0.book.id)
-            }
-            guard explained else { return nil }
-        }
+        guard let provenance = arrival.provenance, let kind = provenance.knownKind,
+              try isExplained(db, kind, postID: arrival.postID, bookID: bookID, readsBook: readsBook)
+        else { return nil }
         var why: [String: Any] = ["kind": kind.rawValue]
         if let client = provenance.client, !client.isEmpty { why["client"] = client }
         if let reason = provenance.reason, !reason.isEmpty { why["reason"] = reason }
@@ -47,14 +42,32 @@ enum MCPArrivals {
         return why
     }
 
-    /// What a cause says of a book other than the one it waits at.
-    private enum AnotherBook { case owns, holds }
-
-    private static func anotherBook(_ kind: ArrivalProvenance.Kind) -> AnotherBook? {
+    /// Whether this client may hear the cause: always, but for the three that speak of
+    /// another book.
+    ///
+    /// Ownership (`owned_elsewhere`, `journal_filing`) keeps a note out of a book in two
+    /// ways: another book owns the note, or the book asked about owns its notes and the
+    /// note stands in another. That is the ownership consult's one table, so it is asked
+    /// again over the readable books alone, as `add_note_to_book`'s refusal asks it
+    /// (`ownershipRefusalWithinReach`). `wing_mend` says the note lives with another book
+    /// now: a readable one must hold it.
+    private static func isExplained(
+        _ db: Database, _ kind: ArrivalProvenance.Kind, postID: String, bookID: String,
+        readsBook: (String) throws -> Bool
+    ) throws -> Bool {
+        func readable() throws -> [Queries.NoteMembership] {
+            try Queries.noteMemberships(db, postID: postID, excluding: bookID).filter { try readsBook($0.book.id) }
+        }
         switch kind {
-        case .ownedElsewhere, .journalFiling: .owns
-        case .wingMend: .holds
-        case .proposed, .ruleEdit, .backfill, .catchup, .tagged, .starred: nil
+        case .proposed, .ruleEdit, .backfill, .catchup, .tagged, .starred:
+            return true
+        case .wingMend:
+            return try !readable().isEmpty
+        case .ownedElsewhere, .journalFiling:
+            let others = try readable()
+            return OwnershipDecision.verdict(
+                targetOwned: try Queries.reading(db, id: bookID)?.owned ?? false,
+                note: .init(memberedElsewhere: !others.isEmpty, ownedElsewhere: others.contains { $0.owned })) != .add
         }
     }
 }
