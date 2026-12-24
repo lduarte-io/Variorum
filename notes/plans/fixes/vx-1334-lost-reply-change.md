@@ -916,8 +916,8 @@ One fresh Opus reviewer (xhigh), `notes/REVIEW_PROMPT.md` verbatim. Its file is 
 | 1f | m2: a redone book's own copy | DONE: RED on both roads; held, 4 known issues naming VX-1334 and P-1334-1: `LostReplyStructuralActTests/aBooksOwnCopyMadeAgainAfterItsUndoWentUnheard` |
 | 1g | m3: a new paragraph typed after the put-back | DONE: RED; held, 4 known issues naming VX-1437: `LostReplyStandingRuleTests/aParagraphTypedInAPutBackNoteBeforeItsDeleteHasLanded` |
 | 2 | m1's rule in `refusalMustWait` | DONE (this commit), green; its revert is row 5 |
-| 3 | m5: the list renamed for what it decides, with its doc | NEXT |
-| 4 | The comment pass: m2, m3, S-2, the sentence m1 falsified | NOT STARTED |
+| 3 | m5: the list renamed for what it decides, with its doc | DONE (this commit): `ownDeleteStandsOverAPutBack`, no behaviour change, green |
+| 4 | The comment pass: m2, m3, S-2, the sentence m1 falsified | NEXT (the falsified sentence left with m1's rule, whose doc was rewritten there) |
 | 5 | Red-on-old for deliverable 2, by revert | NOT STARTED; no revert is applied |
 | 6 | The runs | NOT STARTED |
 | 7 | What is OWED to the orchestrator, listed | NOT STARTED |

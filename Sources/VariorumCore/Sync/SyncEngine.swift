@@ -388,7 +388,9 @@ public struct SyncEngine: Sendable {
                             if try refusalMustWait(
                                 db, local: local, current: current.row, parentPutOff: result.parentPutOff) {
                                 result.deferred += 1
-                                if Self.deathTakesAFamily(pushed.table) { result.parentPutOff = true }
+                                if Self.ownDeleteStandsOverAPutBack(pushed.table) {
+                                    result.parentPutOff = true
+                                }
                                 continue
                             }
                             // A row that is news and names rows this store
@@ -441,8 +443,8 @@ public struct SyncEngine: Sendable {
     /// (`meetServerRow`), and only of a row whose current state is TOMBSTONED
     /// while the local row is LIVE:
     ///
-    /// - A PARENT's own row (`deathTakesAFamily`: a note, a book, a tag)
-    ///   waits at base 0.
+    /// - A PARENT's own row (`ownDeleteStandsOverAPutBack`: a note, a book, a
+    ///   tag) waits at base 0.
     /// - THIS DEVICE'S OWN DELETE of any other row (its digest held, one step
     ///   up) waits only while a parent is put off, and then whatever its base.
     /// - ANOTHER DEVICE'S DELETE of any other row waits at base 0.
@@ -478,7 +480,7 @@ public struct SyncEngine: Sendable {
     ) throws -> Bool {
         guard current.isTombstoned, !local.isTombstoned else { return false }
         let neverAccepted = local.syncVersion == 0
-        if Self.deathTakesAFamily(current.table) { return neverAccepted }
+        if Self.ownDeleteStandsOverAPutBack(current.table) { return neverAccepted }
         let isOwnDelete = try current.syncVersion == local.syncVersion + 1
             && SentRows.holds(
                 db, table: current.table, rowID: current.rowID, digest: current.contentDigest)
