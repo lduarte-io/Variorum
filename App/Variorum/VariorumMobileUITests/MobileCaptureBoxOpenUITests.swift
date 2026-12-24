@@ -20,9 +20,11 @@
 //  app than the other: `open-first`, the launch's first Open, kept apart;
 //  `open-keyboard-up`, the box's keyboard standing at the press;
 //  `open-keyboard-away`, the same with the keyboard put away first and the words
-//  still in the box. The app has no door for that: a drag on the book list is
-//  tried, then Settings opened and closed; if neither does it the leg says so and
-//  is left out, never failed.
+//  still in the box. The app has no door for that, so the probe has one
+//  (`TapKeyboardAway`), which takes the caret from the field and does nothing else.
+//  The leg goes on only when the keyboard is seen gone and the box folded to its one
+//  line with its words and its open door; otherwise it prints what it saw and is
+//  left out, never failed.
 //
 //  IT JUDGES NO NUMBER. It fails only when the instrument did: no readout, no Open
 //  the app recorded, a keyboard where the leg needs none or none where it needs
@@ -139,8 +141,8 @@ extension CaptureBoxTapCase {
 
     /// The box tapped, the sentence typed and left to save, the keyboard put away
     /// when the leg asks, the open door pressed, the record read, and Back. nil
-    /// when the keyboard was to be put away and would not go: that Open is still
-    /// made, so the box is empty for the next, and its lines say so in their name.
+    /// when the keyboard was to be put away and the box did not stand as it should
+    /// after: no Open is made then, and a page change files the box for the next.
     fileprivate func anOpen(_ leg: String, _ number: Int, keyboardAway: Bool) throws -> OpenRead? {
         XCTAssertEqual(app.keyboards.count, 0,
                        "PREMISE: no keyboard is up before the box is tapped (\(leg), \(number))")
@@ -154,17 +156,14 @@ extension CaptureBoxTapCase {
         // The note is made a second after the first letter, its words written half a second after the last.
         pause(2)
 
-        var leg = leg
-        var reached = true
-        if keyboardAway {
-            let way = putTheKeyboardAway(from: box)
-            reached = way != nil
-            print("VM296-TAP|ui|\(leg)|put away|open=\(number)|\(way ?? "NOT REACHED: the keyboard stayed up")")
-            if !reached { leg += "-NOT-REACHED" }
+        if keyboardAway, try !putTheKeyboardAway(from: box, leg, number) {
+            goTab("Library")
+            goTab("Bookcase")
+            return nil
         }
-        let read = try pressAndRead(leg, number, keyboardUp: !keyboardAway || !reached)
+        let read = try pressAndRead(leg, number, keyboardUp: !keyboardAway)
         backToTheBookcase()
-        return reached ? read : nil
+        return read
     }
 
     private func pressAndRead(_ leg: String, _ number: Int, keyboardUp: Bool) throws -> OpenRead {
@@ -194,26 +193,60 @@ extension CaptureBoxTapCase {
         return read
     }
 
-    /// The box's keyboard gone with the words still in the box, by what the app
-    /// offers a finger. Returns the way that did it.
-    private func putTheKeyboardAway(from box: XCUIElement) -> String? {
-        // From the book list's foot, just over the box, down into the keyboard: a
-        // list lets a drag put a keyboard away, at once or as the finger reaches it.
-        let start = CGVector(dx: box.frame.midX, dy: box.frame.minY - 40)
-        let origin = app.coordinate(withNormalizedOffset: .zero)
-        origin.withOffset(start).press(
-            forDuration: 0.05, thenDragTo: origin.withOffset(CGVector(dx: start.dx, dy: app.frame.maxY - 120)))
-        pause(1.5)
-        if app.keyboards.count == 0 { return "a drag on the book list" }
+    /// How the box stands.
+    private struct BoxLook {
+        var keyboardUp: Bool
+        var words: String
+        /// The room the shelf last gave the box, by the app's own split: one line of
+        /// it at rest, the writing region while the box has the caret.
+        var room: Double?
+        var openDoor: Bool
+    }
 
-        let gear = door("Settings")
-        guard gear.exists, gear.isHittable else { return nil }
-        gear.tap()
+    private func look(at box: XCUIElement) throws -> BoxLook {
+        let box = box.exists ? box : captureBox()
+        let open = door("Open this note in the editor")
+        return BoxLook(
+            keyboardUp: app.keyboards.count > 0,
+            words: box.value as? String ?? "",
+            room: try record().runs.last { $0.site == "shelfSplit" }?.value,
+            openDoor: open.exists && open.isHittable)
+    }
+
+    /// The probe's own door pressed. True when the keyboard is gone and the box is
+    /// folded with its words and its open door; what was seen is printed either way.
+    private func putTheKeyboardAway(from box: XCUIElement, _ leg: String, _ number: Int) throws -> Bool {
+        let away = app.descendants(matching: .any).matching(identifier: "tap-probe-keyboard-away").firstMatch
+        guard away.waitForExistence(timeout: 5) else {
+            print("VM296-TAP|ui|\(leg)|put away|open=\(number)|NOT REACHED: the probe's door is not in the app")
+            return false
+        }
+        let before = try look(at: box)
+        away.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
         pause(1.5)
-        let done = door("Done")
-        if done.exists, done.isHittable { done.tap() }
-        pause(1.5)
-        return app.keyboards.count == 0 ? "Settings, opened and closed" : nil
+        let after = try look(at: box)
+
+        // The room is read from the two touches' own records, so a fold shows as a smaller one in the second.
+        let folded = if let was = before.room, let now = after.room { now < was } else { false }
+        let kept = !after.words.isEmpty && after.words == before.words
+        let reached = !after.keyboardUp && folded && kept && after.openDoor
+        func room(_ value: Double?) -> String { value.map { String(format: "%.0f", $0) } ?? "unread" }
+        let parts: [String] = [
+            "VM296-TAP|ui|\(leg)|put away|open=\(number)",
+            reached ? "the box folded, the keyboard gone" : "NOT REACHED, left out",
+            "keyboard \(after.keyboardUp ? "still up" : "gone")",
+            "the box's room \(room(before.room)) to \(room(after.room))",
+            "its words \(kept ? "kept" : "changed: \"\(before.words)\" to \"\(after.words)\"")",
+            "its open door \(after.openDoor ? "there" : "not there")",
+        ]
+        print(parts.joined(separator: "|"))
+        if number == 1 {
+            let picture = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+            picture.name = "\(leg) \(number), after the keyboard was put away"
+            picture.lifetime = .keepAlways
+            add(picture)
+        }
+        return reached
     }
 
     private func backToTheBookcase() {

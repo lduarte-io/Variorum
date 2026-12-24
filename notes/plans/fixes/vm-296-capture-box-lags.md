@@ -714,8 +714,8 @@ behaviour below is PENDING until the second turn.
 | Piece | State |
 |---|---|
 | F · The mark where the note's words are in the page (`MobileTiming.noteRendered()`, one Debug-only line), printed with the Open's other moments | WRITTEN; not compiled yet |
-| G · The keyboard put away with the words still in the box, and the Open suite's leg that uses it | NOT STARTED. Settled: a pressable element of the probe's, in the app's window only under the UI test's launch, that asks the window's field to end its editing |
-| H · `build-for-testing` of the UI scheme (Debug), then the phone app once in Release | NOT STARTED |
+| G · The keyboard put away with the words still in the box (`TapKeyboardAway` in `Features/Perf/MobileTapProbe.swift`), and the Open suite's leg that uses it | WRITTEN; not compiled yet. An element of the probe's in the app's window, there only under the UI test's launch; pressed, it asks the window's field to end its editing. The leg goes on only when the keyboard is seen gone and the box folded with its words and its open door; else it prints what it saw and is left out |
+| H · `build-for-testing` of the UI scheme (Debug), then the phone app once in Release | IN PROGRESS: the UI scheme first |
 | I · The second turn's commands | NOT STARTED |
 | J · The second turn (the control alone, the Open suite, one recorded Open) | NOT STARTED: waits on the stage |
 

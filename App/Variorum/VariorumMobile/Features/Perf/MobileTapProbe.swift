@@ -24,6 +24,10 @@
 //  In a Release build `ran` is empty, so a counted site costs nothing and
 //  nothing else here is compiled. The app's behaviour never depends on it.
 //
+//  It ACTS in one place, and only when a UI test presses it: the app has no door
+//  that puts a keyboard away while the capture box keeps its words, so the probe
+//  has one (`TapKeyboardAway`), there only under the UI test's launch.
+//
 //  Its readers: `MobileCaptureBoxTapTests` (in process, `snapshot()`), and
 //  `MobileCaptureBoxTapUITests` and `MobileCaptureBoxOpenUITests`, which launch
 //  the app with `launchKey` in its environment and read the same snapshot as the
@@ -164,6 +168,8 @@ extension MobileTapProbe {
     static let launchKey = "VARIORUM_TAP_PROBE"
     /// The readout element's identifier.
     static let readoutID = "tap-probe"
+    /// The identifier of the element that puts the keyboard away.
+    static let keyboardAwayID = "tap-probe-keyboard-away"
     /// A record keeps this many runs and no more, so an app left running under
     /// the probe never grows without bound; `totals` still counts past it.
     private static let mostRuns = 4096
@@ -302,14 +308,17 @@ extension MobileTapProbe {
 }
 
 /// What the probe hears: a field taking the caret, the keyboard, and — for a UI
-/// test — the app's window arriving, which gets the finger's watch and the
-/// readout. Selector observation: the system removes it with this object.
+/// test — the app's window arriving, which gets the finger's watch, the readout
+/// and the element that puts the keyboard away. Selector observation: the system
+/// removes it with this object.
 @MainActor
 private final class TapEars: NSObject {
     private let watchingTheScreen: Bool
     private weak var watched: UIWindow?
     private let readout = TapReadout(frame: CGRect(x: 0, y: 0, width: 8, height: 8))
     private let finger = TapFingerWatch()
+    // In the page's side margin, above any keyboard: no door of the app's is under it.
+    private let keyboardAway = TapKeyboardAway(frame: CGRect(x: 2, y: 300, width: 16, height: 16))
 
     init(watchingTheScreen: Bool) {
         self.watchingTheScreen = watchingTheScreen
@@ -371,6 +380,7 @@ private final class TapEars: NSObject {
         watched = window
         window.addGestureRecognizer(finger)
         window.addSubview(readout)
+        window.addSubview(keyboardAway)
     }
 }
 
@@ -428,6 +438,25 @@ private final class TapReadout: UIView {
         get { MobileTapProbe.snapshotText() }
         set {}
     }
+}
+
+/// Pressed, it asks whatever field in the app's window holds the caret to give it
+/// up, and nothing else: it files nothing and goes nowhere, so the capture box is
+/// left as it would be by any keyboard put away with words in it. It draws nothing.
+private final class TapKeyboardAway: UIControl {
+    override init(frame: CGRect) {
+        super.init(frame: frame)
+        isAccessibilityElement = true
+        accessibilityIdentifier = MobileTapProbe.keyboardAwayID
+        accessibilityLabel = "Tap probe: put the keyboard away"
+        accessibilityTraits = .button
+        addTarget(self, action: #selector(pressed), for: .touchUpInside)
+    }
+
+    @available(*, unavailable)
+    required init?(coder: NSCoder) { fatalError("init(coder:) is not used") }
+
+    @objc private func pressed() { window?.endEditing(false) }
 }
 
 /// Sees the finger and does nothing else: it never recognizes, delays, cancels
