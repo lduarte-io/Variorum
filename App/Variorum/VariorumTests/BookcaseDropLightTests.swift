@@ -41,12 +41,28 @@ private struct Board {
     let window: NSWindow
     let hosting: NSView
 
+    /// Everything here is in ONE space, the hosting view's: the targets, the
+    /// pictures and the points a drag is held at.
     func frame(_ target: NSView) -> CGRect { hosting.convert(target.bounds, from: target) }
+
+    /// A frame the board reports of itself, in that space. SwiftUI's `.global`
+    /// runs down from the WINDOW's top, title bar included
+    /// (`IndexClickCaretTests` measured it), so a frame read as the hosting
+    /// view's own stands a title bar low: a row's middle is then the next row.
+    private func reported(_ frame: CGRect?, _ what: String) throws -> CGRect {
+        let global = try #require(frame, "\(what) is drawn")
+        let corner = hosting.convert(NSPoint(x: global.minX, y: window.frame.height - global.minY), from: nil)
+        return CGRect(origin: corner, size: global.size)
+    }
+
+    func strip() throws -> CGRect {
+        try reported(BookcaseRowOracle.frame(BookcaseRowOracle.stripKey, in: session), "the strip")
+    }
 
     /// The strip's names that take a drop, left to right: the starred word,
     /// then each shelf.
     func names() throws -> [NSView] {
-        let strip = try #require(BookcaseRowOracle.frame(BookcaseRowOracle.stripKey, in: session))
+        let strip = try strip()
         return SwiftUIDropDrive.targets(in: hosting)
             .filter { strip.contains(CGPoint(x: frame($0).midX, y: frame($0).midY)) }
             .sorted { frame($0).minX < frame($1).minX }
@@ -60,12 +76,23 @@ private struct Board {
     }
 
     func row(_ book: Reading) throws -> CGRect {
-        try #require(BookcaseRowOracle.frame(book.id), "\(book.name)'s row is drawn")
+        try reported(BookcaseRowOracle.frame(book.id), "\(book.name)'s row")
+    }
+
+    /// The row's own target, and never a neighbour's: a drag held over the
+    /// wrong thing can pass a pin that asks for darkness.
+    func target(of book: Reading) throws -> NSView {
+        let row = try row(book)
+        let target = try front(at: CGPoint(x: row.midX, y: row.midY))
+        let box = frame(target)
+        try #require(abs(box.minY - row.minY) <= 1 && abs(box.maxY - row.maxY) <= 1,
+                     "\(book.name)'s own target: \(box), its row \(row)")
+        return target
     }
 
     /// The band a board's import outline draws in, under the strip.
     func boardEdge() throws -> CGRect {
-        let strip = try #require(BookcaseRowOracle.frame(BookcaseRowOracle.stripKey, in: session))
+        let strip = try strip()
         return CGRect(x: 0, y: strip.maxY + 40, width: 12, height: 80)
     }
 
@@ -232,7 +259,7 @@ struct BookcaseDropLightTests {
             try #require(names.count == 4, "starred and the three shelves (\(names.count))")
             let pasteboard = try await Board.pasteboard(board.model.beginDrag(.shelf(shelves[0].id)))
             defer { pasteboard.releaseGlobally() }
-            let strip = try #require(BookcaseRowOracle.frame(BookcaseRowOracle.stripKey, in: board.session))
+            let strip = try board.strip()
 
             let later = board.frame(names[3])
             let line = try await held(pasteboard, over: names[3], on: board, in: strip, contrast: Self.seen)
@@ -308,7 +335,7 @@ struct BookcaseDropLightTests {
             defer { pasteboard.releaseGlobally() }
             for book in world.lit {
                 let row = try board.row(book)
-                let target = try board.front(at: CGPoint(x: row.midX, y: row.midY))
+                let target = try board.target(of: book)
                 let light = try await held(
                     pasteboard, over: target, on: board, in: row.insetBy(dx: -12, dy: -1), contrast: Self.seen, wait: true)
                 #expect(light.operation == .copy)
@@ -328,15 +355,14 @@ struct BookcaseDropLightTests {
             defer { pasteboard.releaseGlobally() }
             for book in world.dark {
                 let row = try board.row(book)
-                let target = try board.front(at: CGPoint(x: row.midX, y: row.midY))
+                let target = try board.target(of: book)
                 let dark = try await held(
                     pasteboard, over: target, on: board, in: row.insetBy(dx: -12, dy: -1), contrast: Self.atAll, wait: true)
                 #expect(dark.changed.isEmpty, "\(book.name) stays dark")
                 #expect(dark.operation == .copy, "\(book.name) still takes the drop")
             }
             let finished = try #require(world.dark.first { $0.name == "d finished" })
-            let row = try board.row(finished)
-            let target = try board.front(at: CGPoint(x: row.midX, y: row.midY))
+            let target = try board.target(of: finished)
             let info = board.info(pasteboard, over: target)
             _ = await SwiftUIDropDrive.hold(info, over: target)
             _ = await SwiftUIDropDrive.drop(info, on: target)
@@ -374,8 +400,7 @@ struct BookcaseDropLightTests {
         try await withBoard { world = try Self.dress($0) } _: { board in
             let pasteboard = try await Board.pasteboard(NoteDragToken.began(world.note.id))
             defer { pasteboard.releaseGlobally() }
-            let row = try board.row(world.lit[0])
-            let target = try board.front(at: CGPoint(x: row.midX, y: row.midY))
+            let target = try board.target(of: world.lit[0])
             let info = board.info(pasteboard, over: target)
             _ = await SwiftUIDropDrive.hold(info, over: target)
             #expect(await SwiftUIDropDrive.drop(info, on: target))
@@ -416,6 +441,13 @@ struct BookcaseDropLightTests {
             let row = try board.row(book)
             let y = place == "a book's row" ? row.midY : place == "a section's header" ? row.minY - 10 : row.maxY + 80
             let target = try board.front(at: CGPoint(x: row.midX, y: y))
+            let box = board.frame(target)
+            let itself = switch place {
+            case "a book's row": abs(box.minY - row.minY) <= 1 && abs(box.maxY - row.maxY) <= 1
+            case "a section's header": box.maxY <= row.minY + 1 && box.height < 60
+            default: box.minY < row.minY && box.maxY > row.maxY + 80
+            }
+            try #require(itself, "\(place) is what the file is held over: \(box), the row \(row)")
             let edge = try board.boardEdge()
             let before = try DropPicture(board.hosting)
             let light = try await held(pasteboard, over: target, on: board, in: edge, contrast: 1.5)
@@ -456,7 +488,7 @@ struct BookcaseDropLightTests {
             }
             defer { pasteboard.releaseGlobally() }
             let row = try board.row(book)
-            let onRow = try board.front(at: CGPoint(x: row.midX, y: row.midY))
+            let onRow = try board.target(of: book)
             let bare = CGPoint(x: row.midX, y: row.maxY + 80)
             let onBoard = try board.front(at: bare)
             #expect(onRow !== onBoard, "the row's target and the board's are two")

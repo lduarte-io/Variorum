@@ -21,7 +21,7 @@
 | 5d | The fixed tree, `DerivedData/vx1361-b3` | **BUILT at `419fdaa84`** (`bft-b3-fixed-3`: "** TEST BUILD SUCCEEDED **", exit 0 at 06:29:37; no compile fix in any of the batch's builds). An earlier build at `94c471ac5` was never run |
 | 5e | The early check for a DEBUG-only name · the counts by declaration · the checklist against batch 2's | DONE at `419fdaa84` |
 | 5f | The old tree: its checkout `~/dev/variorum-vx-1361-b3-old`; its build, `DerivedData/vx1361-b3-old` | CHECKOUT DONE at `419fdaa84`, the product files reversed, the resolved packages cloned from the fixed tree and repointed. **BUILD NOT STARTED, WAITING FOR BUILDS FREE:** at 06:30 three builds were running (the Mac's cap), and by this batch's own builds a whole tree takes about an hour and a half at background priority with the Mac to itself, so it could not have ended by the 07:40 stop. Disk was not the reason (91 GiB free) |
-| 5g | The red first leg (F1, 2026-12-24 06:32): **the third session, THE FIX SESSION** (its own section below) | IN PROGRESS — the traps stopped (this commit, not compiled yet); then the seven traces, each fix, both trees, the window plan |
+| 5g | The red first leg (F1, 2026-12-24 06:32): **the third session, THE FIX SESSION** (its own section below) | IN PROGRESS — the traps stopped (`c0e54caa4`); **the seven failures traced to one cause in the RIG, shown off screen, and mended (this commit)**: the product is right and unchanged. Next: both trees rebuilt, the window plan made exact |
 | 6 | The window: P0 (the batch's own pins alone), F1, O1, F2 | F1's first run RED at `419fdaa84`; PENDING the rebuilt trees and the orchestrator's GO |
 | 7 | The walk (the checklist below, batches 2 and 3) | PENDING its driver |
 
@@ -67,6 +67,28 @@
 ## THE FIX SESSION (the third session, 2026-12-24 from 06:40: the red first leg traced and mended)
 
 **1. The traps, stopped first.** Both strip pins read past an array their own count had just found short; the two counts are `try #require` now, so a short strip fails the pin and the host lives. The same kind of trap stood unmet in the picture's own reading: a region wholly off the picture made an upside-down range, which also kills the host, and two pictures of different sizes answered "no change". Either now records an issue of its own, so a dark guard cannot pass on it (`DropPicture.changes`). Nothing a pin asks has changed. Read and left alone, each fixed by its own dressing or already required: `shelves[0]`, `world.lit[0]`, the two Snippets targets (`#require`d at two), the `Reading!` and `Container!` a pin's dressing fills before its body runs.
+
+**2. The trace, from the leg's own log (06:45).** One cause explains all seven, and it is in the rig: **the pins held the drag one title bar too low.** The board says where it drew a row or the strip in SwiftUI's `.global` space, which runs down from the WINDOW's top, title bar included; the targets, the points and the pictures are read in the hosting view's, which starts under it. `IndexClickCaretTests` measured that fact long ago and five other rigs convert for it; this one compared the two as they stood. The two sessions that wrote the pins probed in a BORDERLESS window, where the two spaces are one, so nothing they saw could show it. The size, read off the leg's own numbers: held "over b holds it", what lit was a box from y 188 to 221, the outline of the NEXT row (that book's own row, by the pin's region, ends at 219 in `.global`, which is 187 in the picture's space): the two stand 32 pt apart, and a row is 34.
+
+| The pin | What it was really held over | So |
+|---|---|---|
+| `aBookHeldOverAShelfsNameLightsItWhereItCanBeSeen` | the strip's box, 32 pt low, holds All's first header and no name: 1 found | short of 3, then the trap (twice) |
+| `aShelfDraggedAlongTheStripShowsTheLineItLandsAt` | the same box over a board with no books: 0 found | short of 4, then the trap |
+| `aBookLiftedInAnotherWindowLightsHereToo` | "Ideas" was Work's own header, the book's own shelf | takes the drag, rightly dark |
+| `aNoteHeldOverABooksRowLightsWhereItWouldAct` | "a plain" was "b holds it" | rightly dark |
+| `aNoteOverARowThatWouldOnlyRefuseIsDark` | "b" was "c owned", "e full" was "f collects" (both rightly lit), "h dead" was the bare board (rightly no) | three issues |
+| `aNoteThatJoinsABookIsSaid` | dropped on "b holds it", which has the note | rightly silent |
+| `theOutlineStandsAsAFileCrossesFromARowToTheBareBoard` (BOTH cases failed at the premise; the first also at the outline) | "the row" was the bare board, so row and board were one target | the premise fails |
+
+**And one pin was green for nothing:** `aFileOverWhatStandsOnTheBoardIsTheBoardsImport` held its file over the bare board for "a book's row" and over the row for "a section's header"; no header was driven at all. The mended rig asks, for a row, a header and the board, that the target it found IS that thing. AppKit's "Invalid view geometry: width is infinity." is no part of it: the same words stand in batch 1's legs, green, on the board as it was before this batch.
+
+**3. The trace, shown (07:02 and 07:06; `probes/bookcase-pins-offscreen.txt`).** A print-only program mounts the real `ShelfView`, out of the app library built at `419fdaa84`, in a TITLED window made deferred and never ordered in, and runs the pins' own bodies with each expectation printed:
+- *as they ran:* the window is 892 tall and its view 860, so the title bar is 32; the strip reads at y 76 while its names stand at 55 to 77; and every failure of F1 comes back, line for line and count for count (1 name, 0 names, 216, 315, 334 twice, 335, 387, 389, 390, the crossing's premise);
+- *with the frames put into the hosting view's space, and nothing else changed:* **every pin reads as it asks**, all nine tests, every case. The chip's light stands from y 48 to 84 round a name at 55 to 77; the reorder line in the gap before "Later"; the note's outline round the whole row; the file's outline up over a row, a header and the board, and out after each drop.
+
+**So the PRODUCT IS RIGHT in all seven, as built at `419fdaa84`, and not one line of it changes.** Only the rig was wrong. That is an off-screen reading of the mounted board, not a hosted run: the window plan's first leg is the proof.
+
+**4. The mend, in the rig alone.** `Board.reported` turns a frame the board says of itself into the hosting view's space, for a row, the strip and the board's edge; every row pin now takes its target from `Board.target(of:)`, which requires that the target it found is that row's own; and the file pin requires the same of a row, a header and the board. **No pin asks less than it did, and three ask more.** No provisional call moves.
 
 ## WHAT THE PROBES ANSWERED (05:35 to 05:44; print-only, the window made deferred and never ordered in, private pasteboards; macOS 27.0.1)
 
