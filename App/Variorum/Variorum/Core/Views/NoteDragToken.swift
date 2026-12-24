@@ -12,6 +12,7 @@
 //  every drag in the app to the same rule.
 //
 
+import Foundation
 import SwiftUI
 import UniformTypeIdentifiers
 
@@ -23,4 +24,22 @@ nonisolated struct NoteDragToken: Codable, Transferable, Sendable, Equatable {
     static var transferRepresentation: some TransferRepresentation {
         CodableRepresentation(contentType: contentType)
     }
+}
+
+extension NoteDragToken {
+    /// **The token of a drag that begins now.** `draggable` makes its payload
+    /// when the drag BEGINS, never while a row draws, so this is the one moment
+    /// anyone can learn which note is in flight: a target cannot read a payload
+    /// while it is held. Every window hears it, since the row and the book it
+    /// is dropped on stand in two of them.
+    @MainActor static func began(_ noteID: String) -> NoteDragToken {
+        NotificationCenter.default.post(
+            name: .variorumNoteDragBegan, object: nil, userInfo: ["noteID": noteID])
+        return NoteDragToken(noteID: noteID)
+    }
+}
+
+extension Notification.Name {
+    /// A drag of a note's row began (`userInfo["noteID"]`).
+    static let variorumNoteDragBegan = Notification.Name("variorumNoteDragBegan")
 }

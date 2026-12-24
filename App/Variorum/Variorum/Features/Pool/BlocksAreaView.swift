@@ -55,14 +55,16 @@ struct BlocksAreaView: View {
     @State private var area: SnippetsAreaModel
     @State private var importer: ImportModel?
 
+    /// `area` hands in the page's model (a mounted pin reads what the page
+    /// says there); nil makes the page its own.
     init(
-        session: AppSession, model: PoolViewModel,
+        session: AppSession, model: PoolViewModel, area: SnippetsAreaModel? = nil,
         openSnippet: @escaping (SnippetOpenTarget) -> Void
     ) {
         self.session = session
         self.model = model
         self.openSnippet = openSnippet
-        _area = State(initialValue: SnippetsAreaModel(session: session))
+        _area = State(initialValue: area ?? SnippetsAreaModel(session: session))
     }
     @State private var entryText = ""
     @State private var cursorOn = true
