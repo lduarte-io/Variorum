@@ -661,7 +661,7 @@ The implementer built the two named edits, then found what the brief's stop rule
 | the tests and the byte searches | WRITTEN, not run: `Support/PublishingFixture.swift` (the four examples, and a page that reads a file as a browser does), `Support/PublishingTicks.swift` (the ticks in words, and a file held against them, both worked out apart from the code under test) |
 | the refusals with marks, the library searched | WRITTEN, not run: `Domain/VariorumFileRefusal.swift`, `PublishedImportTests.swift` |
 | the exchange files: four examples, each with its ticks, its check and its SHA-256; the pair for an edit after publishing | WRITTEN, not run: `PublishedExchangeFilesTests.swift`; `VX24_EXAMPLES_OUT=<folder>` keeps them |
-| the whole core package | OWED, a place of its own: `SWT_EXPERIMENTAL_MAXIMUM_PARALLELIZATION_WIDTH=24 taskpolicy -b swift test -j 4` |
+| the whole core package | OWED, a place of its own: `SWT_EXPERIMENTAL_MAXIMUM_PARALLELIZATION_WIDTH=24 nice -n 10 swift test -j 4` |
 
 **The design, settled before the first line of code** (a fresh session builds from this)
 
@@ -671,7 +671,7 @@ The implementer built the two named edits, then found what the brief's stop rule
 - *A reading's take on a passage* is asked the same way for every reading: the take it names there, else the note's own; if that take is not published, the take the passage opens on, with a notice.
 - *The list is made from the decoded file and the note*, matched by order and words, never from the choices, so it says what the bytes hold.
 
-**The place for builds** was passed on at 09:00 on 2026-12-24. From 09:30 the count of running builds stood at three, so this batch's third build waited; what is below was written meanwhile.
+**The place for builds** was passed on at 09:00 on 2026-12-24. From 09:30 to 09:56 the count of running builds stood at three, so this batch's third build waited. At 09:56 it was started twice by mistake (the second start counted before the first had shown up); the second was stopped by its own pid within ten seconds. **Changed at the stage holder's word, passed on at 10:05** (it stands over §6b for this batch; the plan's text there is the orchestrator's to change): every run from the next one on is `nice -n 10 swift … -j 4` in place of `taskpolicy -b`; no new run before 10:50; nothing runs from 11:00 until the orchestrator says the pause is over.
 
 **PROVISIONAL calls** (each with its alternative)
 
