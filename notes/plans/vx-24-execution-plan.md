@@ -203,14 +203,84 @@ What a reader sees about the piece (title, author line, take labels) · whether 
 
 The publish sheet's screen comes to her separately, drawn over screenshots of today's app (ledger row 4).
 
+## 6a. Units and their evidence (named before the first spawn)
+
+Two phase-sized units under one theme, which is inside the sizing guidance; the book's working copy is the split (R-24-3).
+
+| Batch | Acceptance unit | Kind | Its evidence |
+|---|---|---|---|
+| 1a | The working copy in core, the note itself: the file's model and codec, the export read, the import operation | operations / domain | the state-transition suite, a seeded soak, the whole core package |
+| 1b | The working copy in core, the rest of history: archived blocks, the blocks a merge or divide left behind with their lineage links, saved Versions, link references | operations / domain | the same |
+| 2 | The working copy's doors on the Mac: the export sheet with its two ticks; File ▸ Import… and the four drop doors reading the new file | UI | hands-on use of the Debug build on the dev store, and the same file opened in a separate, empty library |
+| 3 | The published file in core: the choosing rules of R-24-1, the file, the list of what is in and what is left out | operations / domain | the suite, with the bytes of examples 1 to 4 searched for everything excluded |
+| 4 | The publish sheet with its preview | UI | hands-on use; the screen comes to her first, drawn over screenshots of today's app |
+| 5 | The two sides together | — | the Mac's own exports read by the browser reader, from disk and on the blog route |
+
+One implementer session per batch. One ladder over the run's whole diff.
+
+## 6b. Environment traps (binding; every batch brief carries this section verbatim)
+
+- Work ONLY in `~/dev/variorum-vx-24` on branch `vx-24-13m-variorum-edition`. Never switch `~/dev/variorum` off `main`; never commit from it. Nothing merges to `main` in this run: it builds to ready-to-merge.
+- Headless `swift build` / `swift test` on the core package never needs the stage. EVERY `xcodebuild test` run, every launch of the Debug app and anything on screen needs a HELD stage claim: the ORCHESTRATOR requests it from the stage holder (claim `vx-24`). An implementer never claims the stage itself; it ends its turn with the hosted runs listed as OWED and the exact `-only-testing` type list. `xcodebuild build` and `build-for-testing` compile without the runner and need no stage; run them under `nice -n 15` with `-derivedDataPath App/Variorum/DerivedData/vx-24`.
+- **Nothing that raises a system prompt on the shared screen: no debugger (lldb among them) and no tool that makes macOS ask for a password or a permission.** If such a prompt ever appears, nobody types a password; say so at once in your record and stop.
+- Instance checks use the bracket form so the pattern cannot match itself: `pgrep -fl '[V]ariorum.app/Contents/MacOS'`, and discriminate by PATH. A real-store instance (`/Applications/Variorum.app`) is never quit, killed or opened. No Release build and no `/Applications` act in this run. `mcp__variorum__*` tools reach her REAL app and are never called.
+- A whole-package core run is prefixed `SWT_EXPERIMENTAL_MAXIMUM_PARALLELIZATION_WIDTH=24`. Mac tests run from `App/Variorum/` with suite-level `-only-testing` (TYPE names, as a zsh ARRAY); confirm the "Test run with N tests" line; "Executed 0" is no verdict. Never add a custom build configuration. zsh `pipestatus`.
+- A build or test is stopped only by the PID your own command started; never `pkill` or `killall` by pattern.
+- The resiliency protocol binds (`notes/SessionResiliencyProtocol.md`): commit per coherent piece and push after every commit (the pre-push guard runs; a refusal is fixed in the commits, never bypassed); the batch record's LIVE STATUS written at the START and flipped in the same commit as each piece; unverified claims marked PENDING; synchronous foreground waits only (poll a log with a `grep -q … && break; sleep 5` loop; never end a turn waiting on a background run); never spawn subagents except ONE Sonnet at a time for external facts, read-only; commit before any behavioural revert, announce the revert in the record first, restore with `git restore --staged --worktree <file>` and verify by `git diff`.
+- Commits carry no attribution trailer of any kind. The repo is PUBLIC: every commit message, note and test name is public copy. `git add` names paths; never `git add -A`.
+- The server is untouched in this run. No schema change, no `Sync/` line, no custody or keychain line, no editor-seam line. If the work seems to need one, STOP and report: it is not this run's to take.
+- Another run is adding reads under `Sources/VariorumCore/Queries/` at the same time: this run's reads go in NEW files of their own and edit no existing `Queries/` file. The text format (`Domain/VariorumDocument.swift`), `Queries/Export.swift` and every door that writes the text format stay byte for byte.
+- A fix needs a self-traced concrete mechanism; every bug-class fix lands with a red-on-old pin verified by behavioural revert; a pin green on both sides exposes the finding as hollow (record it, do not fix it). Ambiguity that does not gate the core: build the most spec-defensible option, mark it PROVISIONAL (ids `P-24-B<batch>-<k>`) with the alternatives beside it. Ambiguity that gates the core: STOP and report.
+- Comments in code follow CLAUDE.md's comment rule (what is true now and why, at most one pointer; no dates, none of her words, no round ids, no tombstones). The format is PROVISIONAL: say so once, in the model's doc comment, with the pointer `notes/plans/vx-24/format-memo.md`.
+
+## 6c. Batch 1a — the working copy in core, the note itself
+
+**Brief (self-contained; a fresh implementer works from this section, §6b, and the files it names).**
+
+**Required reading, in full, before any code:** `CLAUDE.md` and its loaded canon · this plan's §1, §3, §6 (R-24-1…3 and the three calls), §6b (binding) and this brief · `notes/plans/vx-24/format-memo.md` (§1–§5 are this batch's design; §6 is batch 3's) · `notes/SessionResiliencyProtocol.md` · `notes/OperationContracts.md` · `Sources/VariorumCore/Domain/VariorumDocument.swift` (the text format; it does not change) · `Sources/VariorumCore/Operations/Operations+DocumentImport.swift` (the import this one is shaped like: one transaction, one undo entry, tags by path through the one application road) · `Sources/VariorumCore/Operations/Operations+Versions.swift`'s `copyPost` and `copyPlacements` (how a whole note is copied inside one library today) · `Sources/VariorumCore/Models/Lens.swift` and `Queries/LensQueries.swift`.
+
+**What to build** (all names provisional):
+
+1. **The model and codec**, pure, in `Sources/VariorumCore/Domain/VariorumFile.swift`: one value for a working copy of a note per the memo's §1–§4 (this batch's rows: the note's own fields; blocks in order with name, callout frame and block tags; takes in fan order, active and archived, with text, label, lock, parent; the chosen take and the default take named separately; Lenses in order with their stored sparse picks; comments and the floating notes; commits). File-local ids only. Encoding is deterministic: the same value gives the same bytes. Decoding validates the whole file and fails with a typed reason that names what it found (the memo's §5 list). An undated, untitled note's date is settled AT EXPORT by `Domain/DuplicateDay`, so the file needs no creation stamp of the note.
+2. **The export read**, in a NEW file under `Sources/VariorumCore/Queries/`: a note → that value, with the two options of R-24-2 (comments; history). With history off this batch leaves out commits and archived takes, and drops a Lens pick that names an absent take. Reads only: no export path writes a row.
+3. **The import operation**, in a NEW file under `Sources/VariorumCore/Operations/`: the value → a fresh note, in ONE transaction and ONE structural-undo entry in `importDocument`'s shape (the inverse tombstones exactly what was minted on one stamp; the redo revives those exact rows). Fresh ids for every row; order kept for blocks, takes, Lenses, comments and commits; the dates that are content kept (a commit's, a comment's, a Lens's); the note bookless in the given wing; tags adopted or minted by path through the one application road; touch without churn, the baseline set as `importDocument` sets it; a sealed note arrives sealed and a locked take locked (P-24-1).
+
+**Not in this batch:** archived blocks, the blocks a merge or divide left behind and lineage links, saved Versions, references (batch 1b) · the published kind (batch 3) · any file reading or writing on disk, any door, any app-target file (batch 2).
+
+**Tests owed (Swift Testing, in new files under `Tests/VariorumCoreTests/`; the example poem of the memo's §8 is the fixture, built through operations):**
+
+- the codec: a value round-trips; encoding is deterministic; every validation failure, each by name;
+- export → import → export gives the SAME BYTES (the strongest round-trip pin: ids are file-local and assigned in document order);
+- the same file imported TWICE beside its source: no row id shared among the three notes; one copy edited (a take's text, a Lens pick, a new take); the other copy and the source row-identical to before; the source's text export (`Queries.variorumDocumentText`) byte-identical before and after;
+- the file imported into a SEPARATE, EMPTY database that never held the source: every relationship read back from the imported rows alone — block order, the block of two paragraphs intact as one block, a blank take present and distinct from an absent one, labels, the chosen take differing from the default, a Lens's sparse pick and its fallback where it names nothing, a pick at an archived take dangling as it did in the source, locks, names, callouts, comments with their dates, commits with their dates and kinds;
+- each option off: comments absent; history absent, with the pick at an archived take dropped;
+- tags: adopted by path where the destination has the tag, minted where it has not, and a living book whose rule hears the tag hears the import;
+- undo and redo: exact rows, both directions;
+- no export writes a row (the existing export pin's shape);
+- a seeded soak: generated notes of varied shape round-trip to the same bytes.
+
+**End state:** the whole core package green, run to completion in the foreground and its result line quoted; the batch record below written and current; every PROVISIONAL listed with its alternative; what batch 1b needs to know.
+
+### Batch 1a record
+
+**LIVE STATUS** (the implementer writes this at its first commit and flips it with each piece)
+
+| Piece | Status |
+|---|---|
+| the model and codec | NOT-STARTED |
+| the export read | NOT-STARTED |
+| the import operation | NOT-STARTED |
+| the tests and the soak | NOT-STARTED |
+| the whole core package | NOT-STARTED |
+
 ## 7. Ledger
 
 | # | Item | Owner | Status |
 |---|---|---|---|
 | 1 | The opening conversation with her | orchestrator | open |
-| 2 | The shared provisional example and its expected readings, named for the reader's lead | orchestrator | waits on 1 |
-| 3 | The plan of batches (acceptance units, each with its evidence) | orchestrator | waits on 1 |
-| 4 | A look at today's export doors and Lenses in the running Debug app before any screen is designed | orchestrator | requested of the stage holder; READY owed with the Debug build's path and commit |
+| 2 | The shared provisional example and its expected readings, named for the reader's lead | orchestrator | drafted (`notes/plans/vx-24/format-memo.md` §8); sent when round 2 is answered |
+| 3 | The plan of batches (acceptance units, each with its evidence) | orchestrator | done (§6a) |
+| 4 | A look at today's export doors and Lenses in the running Debug app before any screen is designed | orchestrator | READY sent (the Debug build at `b5141062c`); queued behind two other turns |
 | 5 | The import's doors: try a working copy, an edition and an unsupported file at each of the four places a drop imports today (the sidebar column, the Snippets listing and its dashed zone, the Bookcase board) — the intended act or a clear refusal, one import, the right destination, undo. The drags run is changing how those drops light and refuse; say when near | the import's batch | open |
 | 6 | Every builder's and reviewer's brief carries: no debugger (lldb among them) and no tool that makes macOS ask for a password or a permission; if such a prompt appears nobody types a password and the stage holder is told at once | orchestrator | standing |
 | 7 | A whole book as a working copy (R-24-3): a second run right behind this one; its ticket is minted when this run's working copy is proven | orchestrator | open |
@@ -220,6 +290,7 @@ The publish sheet's screen comes to her separately, drawn over screenshots of to
 
 | When | What |
 |---|---|
+| 2026-12-24 | The provisional format memo written; the units named (§6a), the environment traps (§6b) and batch 1a's brief (§6c) written; the Debug app built for the look. Preflight for batch 1a: `notes/OperationContracts.md` read whole; `notes/QUESTIONS.md` read by search for import, export, the format and Lenses, not whole. |
 | 2026-12-24 | Round 1 answered (R-24-1…3); three calls made for her inside R-24-1 and told to her; round 2 put to her in plain chat and on her questions page. Main at `18ed1f540` merged in. The riders offer put to her. |
 | 2026-12-23 | Round 1 of the opening conversation put to her (three questions, §6); the page committed. |
 | 2026-12-23 | Kickoff: branch and worktree made, the in-flight row on `main` (`a2e6faddb`), VX-24 and VX-47 In Progress, the record opened. Read in: the accepted lineup, her Dec 21 and Dec 23 words, the text format, the export and import code, Lenses, the reader's prototype and its closeout, the two example files. Today's exports of the example poem were produced by the real export code, with a throwaway test that is not committed. |
