@@ -1087,7 +1087,7 @@ One fresh Opus reviewer (xhigh), `notes/REVIEW_PROMPT.md` verbatim. Its file is 
 
 #### BATCH 4 RECORD
 
-**BATCH 4 IS OPEN (2026-12-24, 15:11).** Started from `f9765308b`, the tree clean. A machine-wide quiet stretch ran from 15:15 to 16:38, when the orchestrator said "BUILDS FREE"; nothing was built or run in it, only pins and comments written. The refactor (deliverable 2) is written AFTER the pins have been run on the tree as it stands. No revert is applied and nothing is running.
+**BATCH 4 IS CLOSED (2026-12-24, 15:11 to 17:00). Not done by it, and owed: both app test builds, every hosted suite and the real round (below). Held by it, by design, 12 known issues, all for VX-1407 (M1's two cells).** Started from `f9765308b`. A machine-wide quiet stretch ran from 15:15 to 16:38, when the orchestrator said "BUILDS FREE"; nothing was built or run in it, only pins and comments written. The pins were run before the refactor was written, and every one came out as the round expected. No revert is applied, no throwaway file is left and nothing is running. (Against `f9765308b` this file also shows one changed line and one new paragraph in the first and fourth sections: the orchestrator's own commit `952094167`, made between two of this batch's.)
 
 ##### LIVE STATUS
 
@@ -1101,8 +1101,8 @@ One fresh Opus reviewer (xhigh), `notes/REVIEW_PROMPT.md` verbatim. Its file is 
 | 2 | n1: one `isOwnUpload`, asked by `isOwnUploadWithAChangeToKeep` and by `refusalMustWait` | DONE (`0f1f6730f`), no behaviour change: the same 82 known issues, test by test |
 | 3 | The comments: `isOwnDeleteMeetingAPutBack`, `refusalMustWait` (if it claims it), `LocalMachineryRecreation.swift` (n2) | DONE (`4920cb736`), comments only. The half-sentence of `refusalMustWait`'s doc that rested on a trace is measured (16:39) |
 | 4 | Red-on-old by revert: `reading` out of the list; the own-upload question switched off | DONE: run and restored (16:45 to 16:47), the tree clean. `reading`: m1's pin red and nothing else; `own`: M1's two cells green in what they ask, the plain pin of what (b) protects red |
-| 5 | The runs | IN PROGRESS: the lost-reply suites are done; the engine suites, the randomized test, the whole core and `PurgeSweepTeardownTests` are to come, on the final sources |
-| 6 | What is OWED to the orchestrator, listed | NOT STARTED |
+| 5 | The runs | DONE on the final sources: the whole core 4875 tests with 89 known issues, all expected; the MCP tests 956; `PurgeSweepTeardownTests` 4 of 4; the engine suites; the randomized test's default seeds |
+| 6 | What is OWED to the orchestrator, listed | DONE: listed below |
 
 ##### The pins, written before any run (what each asks, and what the code says it will show)
 
@@ -1163,7 +1163,7 @@ So m2 is confirmed as the reviewer traced it, and `refusalMustWait`'s doc says i
 - `reading`: `reading` out of `ownDeleteStandsOverAPutBack`'s list. Due red: m1's pin, and nothing else.
 - `own`: `isOwnUpload` always answers no, which is today's road on `main`. A control for what the record says of `main`: due, M1's two cells green in what they ask ("Known issue was not recorded"), and the plain pin of what (b) protects red.
 
-**Run and restored (16:45 to 16:47).** `git diff` and `git status --short` empty, and no trace of the switch or of a throwaway under `Sources`, `Tests` or `App`. The lost-reply filter, 50 tests in 7 suites without the throwaway file:
+**Run and restored (16:45 to 16:47).** `git diff` and `git status --short` empty, no trace of the switch under `Sources`, `Tests` or `App`, and the throwaway test file gone. The lost-reply filter, 50 tests in 7 suites without the throwaway file:
 
 | Run | Result line | Red |
 |---|---|---|
@@ -1179,3 +1179,32 @@ So m2 is confirmed as the reviewer traced it, and `refusalMustWait`'s doc says i
 - What (b) protects: RED, 11 on each road. The family is on the first delete's stamp and the new paragraph on the second's, and one Put back leaves "Typed after the put-back." behind, on both devices. So on one device alone `main` loses from the note the paragraph she typed there last, and this branch does not.
 - m1: green in every value; its only red is its proof of road (nothing is known for an own upload, so the chapter is not kept).
 - The other 4 of the 16 "Known issue was not recorded" are batch 3's M1 (b) with the reply lost, as its record has them.
+
+##### The runs
+
+All on the final sources and tests (`0f1f6730f`; only this record since), `nice -n 10`, the machine's count of builds under 3 before each (it read 1 or 2).
+
+- **The lost-reply suites** (`LostReply|SentRowsTests|EchoCheckTests`, 16:51): "Test run with 50 tests in 7 suites passed after 4.050 seconds with 82 known issues."
+- **The suites that drive the engine** (16:51 to 16:52; 112 types by name, matched whole): "Test run with 648 tests in 112 suites passed after 34.210 seconds with 84 known issues." The 82 above and VX-1187's 2. The count includes gated suites that were skipped: the cost and apply-profile measurements, the Trash's roads measured, and `basicOfflineEditsConvergeOverTheRealServer`.
+- **The randomized test, the default seeds** (16:52), every invariant green: "Test run with 1 test in 1 suite passed after 6.218 seconds." `coverage: folds 32 · stranding splits 35 · delete-then-remints 22 · rejects 17 · asked I3 50 · I4 42 · I5 11 · I6 29 · I7 28 · I8 28 · colours on unheard rows 2 · own uploads kept 3`. Batch 3's coverage to the count. It has no put-back and no second delete, so it says nothing about M1 or m1.
+- **The whole core run** (16:52 to 16:58; `SWT_EXPERIMENTAL_MAXIMUM_PARALLELIZATION_WIDTH=8`, `--skip PurgeSweepTeardownTests`): "Test run with 4875 tests in 683 suites passed after 293.270 seconds with 89 known issues." and, the MCP tests, "Test run with 956 tests in 166 suites passed after 40.012 seconds." 4 tests more than batch 3's, this batch's four pins. The 89, by test:
+  - as before, 77: `aNotePutBackAfterADeleteWhoseReplyWasLostStaysPutBack` 48 and `aBooksOwnCopyMadeAgainAfterItsUndoWentUnheard` 4 (P-1334-1) · `wordsTypedElsewhereInAParagraphDeletedAndPutBack` 8 and `aParagraphWhoseDeleteWasCutBetweenTwoUploadCallsAndPutBack` 4 (VX-1436) · `aParagraphTypedInAPutBackNoteBeforeItsDeleteHasLanded` 4 (VX-1437) · `aParagraphTypedElsewhereWhileTheNoteWasDeletedAndPutBack` 2 (VX-1407) · `theGuardBitesOnALockOffTheVaultsDescriptorAndAStaleCopy` 4 and `theResidualCastleAlwaysAskWithOnlyAPassphraseAtTheLobbyHealsAtTheWords` 1 (the Castle pair) · `twoDevicesPrinceSeedsMeetingAtSignIn` 2 (VX-1187);
+  - this batch's, 12: `aParagraphTypedElsewhereWhileTheNoteWasDeletedPutBackAndDeletedAgain` 8 and `aNoteDeletedAgainAfterOnlyItsOwnRowsDeleteWentUp` 4 (VX-1407).
+  No other issue, no differing echo and no stray entry on any device of any suite. The count includes gated suites that were skipped, the real-server one among them.
+- **`PurgeSweepTeardownTests` alone** (16:52, the same build): "Test run with 4 tests in 1 suite passed after 3.827 seconds."
+
+##### Tests outside this batch's own that had to change
+
+None, and no assertion or helper of any earlier pin. In `LostReplyEdgeTests.swift` the standing-rule extension's own comment gained the book and the second delete.
+
+##### OWED to the orchestrator
+
+1. `xcodebuild build-for-testing` for `Variorum` and for `VariorumMobile`, on the tip. Under `Sources` this batch changed `Sync/Merge.swift` and `Sync/SyncEngine.swift` (n1, and comments) and comments in `Persistence/LocalMachineryRecreation.swift`; nothing under `App`.
+2. The hosted suites, by TYPE name: batch 1's list as it stands (the Mac's, the phone's) and the real round. This batch adds none.
+3. For VX-1407: its two new pins, by the names above; both are green on `main`'s road, so their known issues come off with that ticket's repair and not before. For VX-1437: the never-synced road is measured (above), and its reading when this device downloads first.
+
+##### Found outside the batch (nothing done)
+
+- **The same claim as n2, in a second file.** `Persistence/StorePlaintextExport.swift`'s doc still says "13x's open door can reconcile a re-opened export" and calls recreating the local tables "the open door's reconciliation step". No road opens an export as a store. For the closeout's comment list.
+- **M1's third form is not run.** The review names it beside the two pinned here: words typed in a paragraph both devices hold leave, after one Put back, a live block with no live take until a later download rescues it, and a single paragraph deleted, put back and deleted again (⇧⌥⌘Z) the same. It is a trace by reading, the brief did not ask for its pin, and VX-1407's design should have it.
+- A compiler warning in an earlier pin, `herOwnDeleteOverwritesTheProvisionalRetirementOfAPutBackTag`: the result of its `deleteTag` is unused. Older than this batch; left as it is.
