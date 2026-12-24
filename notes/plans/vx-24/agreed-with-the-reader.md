@@ -1,0 +1,40 @@
+# VX-24 — agreed with the browser reader's lead
+
+Agreed on 2026-12-24 between this run and the lead building the browser reader in the site repo. **PROVISIONAL, like the format itself** (`format-memo.md`): two of these lines change what a reader can open or see and stay provisional until she has answered them or said they are the leads' to settle. The Mac's decoder and the reader are built to exactly these lines, so the two cannot drift.
+
+## 1. How a file rides inside the reader's page
+
+- The reader is ONE HTML file. It holds exactly one element, `<script type="application/octet-stream" id="variorum-edition"></script>`.
+- Empty, the page opens on its file chooser. To carry a file, the base64 of the file's exact bytes (RFC 4648 §4: the standard alphabet, padding, no line breaks) is inserted between that opening tag and its closing tag, and nothing else in the page changes.
+- The opening tag occurs exactly once in the page. If it does not, the Mac stops and writes nothing.
+- The page sets its own tab title from the piece. It carries its own version in `<meta name="variorum-reader" content="…">`.
+- Carrying a file, the page opens straight on the piece. It works loaded from a string with no base address and from disk, with no network, and fetches nothing.
+- The reader's lead hands this run the built page with its version, its SHA-256 and the instructions. The Mac carries the page unchanged and pins two things: the opening tag occurs exactly once in the page it carries, and that page's hash is the one handed over.
+
+## 2. The published file's lines
+
+a. A passage with one take needs no pick. A reading that has no pick for a passage with several takes is refused; nothing falls back. A pick given for a one-take passage is allowed when it names that take; the Mac's exporter writes none.
+b. `title` may be absent (a note she never named) and is never an empty string.
+c. A reading's `name` is a non-empty string. `opening` is present and names a reading. `readings` is never empty.
+d. No id is named twice anywhere in the file: passages, takes and readings share one namespace. Nothing reads a pattern in an id.
+e. A passage has at least one take. A take's `text` is always a string; empty is allowed and means a take published empty on purpose.
+f. A pick that names a passage or a take not in the file, or a take of another passage, is refused.
+g. A passage may carry `callout`: a kind, a colour as a token NAME (never a colour value), one emoji. A reader may draw it as a quiet frame in its own colours or pass over it.
+
+## 3. Unknown and misplaced fields (provisional until she answers)
+
+- A field neither side knows is passed over. A known field of the wrong type is refused. The `variorum` number changes when a file comes to mean something new.
+- **The belt.** In a file whose kind is `published`, these names are refused wherever they appear, because only a working copy uses them: `blocks`, `archivedBlocks`, `leftBehindBlocks`, `lineage`, `lenses`, `versions`, `references`, `comments`, `commits`, `floatingNotes`, `tagPaths`, `entryDate`, `profile`, `segmentation`, `wordTarget`, `sealed`, `locked`, `archived`, `parent`, `chosen`, `default`. Left off on purpose: `label` (whether take labels are published is with her) and `name` (a reading's).
+
+## 4. What the reader draws (provisional until she answers)
+
+The app's own Markdown as `Domain/MarkdownSyntax.swift` and `Domain/MarkdownRendering.swift` define it: bold, italic, strikethrough, code, links, headings, bullets, checkboxes shown and never toggled. A single newline is a line break; a blank line is a paragraph break inside the one passage. Everything else, raw HTML included, is text. Links go only to `http` and `https`, and nothing is ever fetched. The reader's lead ports the app's tokenizer test cases so the two cannot drift, and brings both this section and §3 to her with a working page, once.
+
+## 5. A fifth test file
+
+The reader's lead makes one more file in the site's tests, "Crossing": an opening that is the second reading listed, ids out of order and following no pattern, one take of two paragraphs, one take published empty and a named reading that picks it. Its final bytes come to this run: the Mac's decoder and the published file's import are tested on the same file.
+
+## 6. Who asks her what
+
+- The reader's lead asks her §3 and §4, and what a friend who receives only the data file is to do with it.
+- This run brings her the names of the two files and their doors with the drawn screens, and uses whatever she answers the reader's lead about the file's name.
