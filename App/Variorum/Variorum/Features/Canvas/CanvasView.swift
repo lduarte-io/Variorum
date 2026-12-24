@@ -127,9 +127,9 @@ struct CanvasView: View {
     /// `MastheadStamp.oracleOwner` shape). DEBUG-only.
     @State private var oracleOwner = UUID()
     #endif
-    /// The chip under the pointer while dragging out of the bank (the
-    /// ghost's whole state — nothing model-side moves until the drop).
-    @State private var bankDrag: BankDrag?
+    /// The chip under the pointer while dragging out of the bank (its image's
+    /// whole state — nothing model-side moves until the drop).
+    @State private var bankDrag: CanvasViewModel.CardDrag?
     /// The voice reaches the canvas (optional environment, terminal
     /// fallback — the established pattern).
     @Environment(ThemeStore.self) private var themeStore: ThemeStore?
@@ -147,13 +147,6 @@ struct CanvasView: View {
     struct TagSheetBlock: Identifiable {
         let id: String
         let preview: String?
-    }
-
-    /// A bank chip mid-drag: which card, and where the pointer is in the
-    /// surface space.
-    struct BankDrag: Equatable {
-        let blockID: String
-        let point: CGPoint
     }
 
     var body: some View {
@@ -198,7 +191,7 @@ struct CanvasView: View {
             }
         }
         .coordinateSpace(.named(Self.surfaceSpace))
-        .overlay(alignment: .topLeading) { bankGhost }
+        .overlay(alignment: .topLeading) { cardInTheAir }
         .background(tokens.room)
         .task { await model.start() }
         .task { await model.startTags() }
@@ -437,6 +430,16 @@ struct CanvasView: View {
         .padding(6)
         .background(tokens.wash)
         .overlay(alignment: .top) { Rectangle().fill(tokens.line).frame(height: 1) }
+        .overlay {
+            // Every drag's drop ink, round the whole strip: it stands in the
+            // strip's own margin, so no chip moves for it.
+            if model.bankTakesTheDrag {
+                Rectangle()
+                    .strokeBorder(tokens.ring, lineWidth: 2)
+                    .allowsHitTesting(false)
+                    .accessibilityHidden(true)
+            }
+        }
         .contentShape(Rectangle())
         .onGeometryChange(for: CGRect.self) {
             $0.frame(in: .named(Self.surfaceSpace))
@@ -485,7 +488,7 @@ struct CanvasView: View {
             // move — and the SAME space carries the drop test below.
             DragGesture(coordinateSpace: .named(Self.surfaceSpace))
                 .onChanged { value in
-                    bankDrag = BankDrag(blockID: blockID, point: value.location)
+                    bankDrag = CanvasViewModel.CardDrag(blockID: blockID, point: value.location)
                 }
                 .onEnded { value in
                     bankDrag = nil
@@ -517,12 +520,14 @@ struct CanvasView: View {
         return text.isEmpty ? "· · ·" : String(text.prefix(90))
     }
 
-    /// The dragged chip under the pointer — view-local, hit-testing off, so
-    /// it can never intercept its own drop.
+    /// The dragged card under the pointer, as the bank's chip — a chip on its
+    /// way out, or a card of the board that the board has cut away
+    /// (`CanvasViewModel.boardDragCutAway`). Hit-testing off, so it can
+    /// never intercept its own drop.
     @ViewBuilder
-    private var bankGhost: some View {
-        if let bankDrag,
-           let item = model.bankCards.first(where: { $0.block.blockID == bankDrag.blockID }) {
+    private var cardInTheAir: some View {
+        if let drag = bankDrag ?? model.boardDragCutAway,
+           let item = model.visibleCards.first(where: { $0.block.blockID == drag.blockID }) {
             Text(bankPreview(item))
                 .font(tokens.small)
                 .foregroundStyle(tokens.ink)
@@ -533,7 +538,7 @@ struct CanvasView: View {
                 .clipShape(RoundedRectangle(cornerRadius: 5))
                 .overlay(RoundedRectangle(cornerRadius: 5).stroke(tokens.accent, lineWidth: 1))
                 .shadow(color: .black.opacity(0.18), radius: 3, y: 2)
-                .offset(x: bankDrag.point.x - 75, y: bankDrag.point.y - 26)
+                .offset(x: drag.point.x - 75, y: drag.point.y - 26)
                 .allowsHitTesting(false)
         }
     }
@@ -813,7 +818,8 @@ private struct CanvasCardView: View {
             // translation and made the card stutter.
             DragGesture(coordinateSpace: .named(CanvasView.surfaceSpace))
                 .onChanged { value in
-                    model.dragOffsets[blockID] = value.translation
+                    model.boardDragMoved(
+                        blockID: blockID, translation: value.translation, to: value.location)
                 }
                 .onEnded { value in
                     // 13e E7: dropped ON the open bank ⇒ the card unplaces
@@ -821,7 +827,7 @@ private struct CanvasCardView: View {
                     // coordinate under the strip. The test is possible at
                     // all because the drag and the strip's frame are read in
                     // the SAME space (E12's fix, composing).
-                    if model.dropTarget(atSurface: value.location) == .bank {
+                    if model.boardDragReleased(at: value.location) == .bank {
                         Task { await model.returnToBank(blockID: blockID) }
                         return
                     }

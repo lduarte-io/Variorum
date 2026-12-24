@@ -175,6 +175,7 @@ final class CanvasViewModel {
 
     func teardown() {
         authority.blur()
+        boardDrag = nil
         if let coordinatorToken {
             coordinator.stopObserving(coordinatorToken)
             self.coordinatorToken = nil
@@ -474,6 +475,45 @@ final class CanvasViewModel {
         return .board(CGPoint(
             x: origin.x + (point.x - boardViewportRect.minX),
             y: origin.y + (point.y - boardViewportRect.minY)))
+    }
+
+    // MARK: The board's card in flight (what its drag shows)
+
+    /// A card in flight, and where the pointer holds it in the canvas SURFACE
+    /// space.
+    struct CardDrag: Equatable {
+        let blockID: String
+        let point: CGPoint
+    }
+
+    /// The board's card being dragged, nil with none in flight.
+    private(set) var boardDrag: CardDrag?
+
+    func boardDragMoved(blockID: String, translation: CGSize, to point: CGPoint) {
+        dragOffsets[blockID] = translation
+        boardDrag = CardDrag(blockID: blockID, point: point)
+    }
+
+    /// The release: what it means, its light and its image gone.
+    func boardDragReleased(at point: CGPoint) -> DropTarget {
+        boardDrag = nil
+        return dropTarget(atSurface: point)
+    }
+
+    /// The bank lights: a release now would unplace the card in flight. The
+    /// same question the release asks, of a card with a place to give up.
+    var bankTakesTheDrag: Bool {
+        guard let drag = boardDrag, projection.positions[drag.blockID] != nil else { return false }
+        return dropTarget(atSurface: drag.point) == .bank
+    }
+
+    /// The card in flight once the pointer is off the board's viewport: the
+    /// board's scroll view cuts a card away at its own edge, so from there its
+    /// image is drawn over the whole canvas. Over the board the card itself is
+    /// the image.
+    var boardDragCutAway: CardDrag? {
+        guard let drag = boardDrag, !boardViewportRect.contains(drag.point) else { return nil }
+        return drag
     }
 
     /// Drag OUT of the bank: the card's FIRST stored position, at the board
