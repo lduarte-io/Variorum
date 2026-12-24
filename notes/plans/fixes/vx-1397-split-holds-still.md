@@ -629,7 +629,7 @@ This answers the objection on the record: shape B should not be built without a 
 
 **LIVE STATUS**
 
-**READY for part 1 again** (the `clean` products of 09:56; about 11:05). Meanwhile the three reverts are being BUILT, one after the other, headless; none has run. A tree that differs from its commit under `App/Variorum/Variorum` is one of them: `git checkout -- App/Variorum/Variorum` puts it back. **Known remainder, not this batch's to fix (the architect's word): a waiting Compare board still takes a drop** (row 30 of the last table; the next batch's first item).
+**READY: part 1 again, then the three reverts.** All four products are built with the repaired pins and set aside; nothing has run on any of them. No revert's edit is in the tree. **Known remainder, not this batch's to fix (the architect's word): a waiting Compare board still takes a drop** (row 30 of the last table; the next batch's first item).
 
 *Not done in this batch so far: part 1 of the clean run is RED BY NAME and has to run again whole; two of the 38 new pins are red; none of the three reverts has run, so every "red on the old code" is PENDING.*
 
