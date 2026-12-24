@@ -986,9 +986,9 @@ WRITTEN has not been through the compiler.
 | M · The launch's first keyboard, for the box and for the Library's search (a UI test class of its own) | WRITTEN as proposed, not compiled: `MobileLaunchFirstKeyboardUITests`, in a file of its own beside the other two. The shared case gained the doors a launch presses, the record read just before a tap, and the holds between two moments, which the Open's test had for itself. No line in the app |
 | N · The hosted test's comments, true to what the run showed | DONE, comments only: the header says first that a real keyboard rises beside the stand-in in every tap, that the test fails itself on it each time it is run and that its counts are not to be used; `attachTheHardwareKeyboard()` says it does not keep that keyboard down. Its mend stays with ledger row 11 |
 | O · The three "gathered its runs" checks | WRITTEN, not compiled. Each compared a loop's count with itself. Now `line(…, of:)` (the UI tests) and `series` (the hosted test) hold each printed series against the taps or Opens it stands for, and the run fails at its end on the short ones, by name, when every line is out. Two more could have hidden behind the old check: a record without a counted site read as 0, and the app's own span for the box, whose line was dropped when no tap had one. By the lines on file, one series of the first turn would have failed its run (the app's own span for the box, 6 of 7) and none of the second turn's would |
-| P · The probe's header | NOT STARTED |
+| P · The probe's header | DONE (`349563b8e`), a comment and nothing else: it says that a Release build compiles the sites' names and an empty `ran`, that a counted site is one empty call there and that coverage counters still count it; the list of readers is gone. `Tools/comment-only --base 804a3673c -- App/Variorum/VariorumMobile` answers `comment-only: YES — 1 changed Swift file(s), each identical with comments stripped`, so the Release compile made from `804a3673c` still stands for the app's code |
 | Q · `build-for-testing`, the UI scheme and then the hosted one, Debug | HELD: waits for "builds free" |
-| R · The third turn's commands | NOT STARTED |
+| R · The third turn's commands | WRITTEN below, "The third turn, in order"; nothing of them tried yet |
 | S · The third turn | NOT RUN: waits for a claim |
 
 #### The two proposals (PROVISIONAL)
@@ -1807,6 +1807,80 @@ search's: touch to caret, caret to announced, touch to announced, announced to u
 touch to up, its holds together from the touch to the announcement, and the counts.
 
 **Its size:** about forty seconds a launch, eight launches: five to six minutes.
+
+#### The third turn, in order
+
+From `App/Variorum/` in this worktree. The orchestrator holds the claim (`vm-296-capture`) and writes its end into `claim-end.txt`.
+One timed stretch, `quiet-3`, for one class. The rules of §10.7 stand: the ask, the go and the suite are three calls; a go counts only
+when it is newer than its ask; no shell call is cut off with the suite inside it.
+
+```sh
+# Before the claim, when builds are free, one at a time: the UI scheme, its quiet run file, then the hosted scheme.
+bft() { taskpolicy -b xcodebuild build-for-testing -project Variorum.xcodeproj -scheme $1 -configuration Debug \
+  -destination "generic/platform=iOS Simulator" -derivedDataPath DerivedData/vm-296-s ARCHS=arm64 -jobs 4 \
+  > DerivedData/vm-296-s/bft-$1.log 2>&1; echo "exit $?"; grep -E "error:|\*\* TEST BUILD" DerivedData/vm-296-s/bft-$1.log; }
+bft TK2SpikeUITests
+XU=DerivedData/vm-296-s/Build/Products/TK2SpikeUITests_TK2SpikeUITests_iphonesimulator27.1-arm64.xctestrun
+cp "$XU" "${XU%.xctestrun}-quiet.xctestrun"      # XCTest's own screen recording off
+plutil -replace TestConfigurations.0.TestTargets.0.SystemAttachmentLifetime -string keepNever "${XU%.xctestrun}-quiet.xctestrun"
+bft VariorumMobile
+
+# Each step's shell begins with these.
+UDID=$(xcrun simctl list devices | sed -n 's/.*vm-296-capture (\([0-9A-F-]*\)).*/\1/p')
+XQ=DerivedData/vm-296-s/Build/Products/TK2SpikeUITests_TK2SpikeUITests_iphonesimulator27.1-arm64-quiet.xctestrun
+E=DerivedData/vm-296-s-evidence;  DEST="platform=iOS Simulator,id=$UDID"
+ask()  { : > $E/$1.ask; }
+wait_go() {   # up to two and a half minutes. "no go yet": call wait_go again, start nothing, and do not ask again
+  for i in $(seq 75); do [ $E/$1.go -nt $E/$1.ask ] && { cat $E/$1.go; return 0; }; sleep 2; done; echo "no go yet"; return 1; }
+
+# 1 — under the claim: boot, quiet the crash-looping daemon, arm accessibility, settle five minutes
+xcrun simctl boot "$UDID" && xcrun simctl bootstatus "$UDID" -b
+xcrun simctl spawn "$UDID" launchctl disable system/com.apple.intelligencetasksd
+xcrun simctl spawn "$UDID" launchctl bootout system/com.apple.intelligencetasksd
+xcrun simctl spawn "$UDID" defaults write com.apple.Accessibility ApplicationAccessibilityEnabled -bool true
+sleep 150                  # twice, each in a call of its own if the shell cuts long ones short
+sleep 150; uptime
+
+# 2a — the ask; then, in a call of its own, the go
+ask quiet-3
+wait_go quiet-3
+
+# 2b — a launch's first keyboard, the box and the search turn about (TIMED: quiet-3). A call of its own, with the shell's
+#      timeout at its ten-minute most
+{ date; uptime; } | tee $E/turn3-launch-load.txt
+../../Tools/hosted-run --targeted --evidence $E/turn3-launch --expect-at-least 1 \
+  -- xcodebuild test-without-building -xctestrun "$XQ" -destination "$DEST" \
+     -only-testing:VariorumMobileUITests/MobileLaunchFirstKeyboardUITests
+{ date; uptime; } | tee -a $E/turn3-launch-load.txt
+
+# 3 — down, then the claim released by the runner
+xcrun simctl shutdown "$UDID"
+../../Tools/stage release --who vm-296-capture
+
+# 4 — no stage needed: each launch in one line, then the two series, the search's under the box's
+grep -h 'VM296-TAP|ui|launch.*|launch=' $E/turn3-launch/console.log
+grep -hE 'VM296-TAP\|ui\|launch-(box|search)\|.*\|n=' $E/turn3-launch/console.log
+grep -hE 'INCONCLUSIVE|PREMISE|NOT SETTLED|NOT AT REST|no reading' $E/turn3-launch/console.log
+grep -h 'VM296-TAP|' $E/turn3-launch/console.log > ../../notes/plans/fixes/vm-296-third-readings.txt
+```
+
+- **The size of the claim.** Boot and settle about six and a half minutes; the wait for the go about one; the suite about six (eight
+  launches at about forty seconds by the second turn's step times, the first a quarter of a minute longer, and the runner's own
+  launch); shutdown and release under one. **About fifteen minutes in all, with no room in it for a retry;** a fresh boot, its settle
+  and one run again is about thirteen more.
+- **The suite is run whole or not at all.** Start 2b only with nine minutes or more of the claim left. With less: shut down, release and say so.
+- **A launch that executes 0 tests** is one fresh boot, its settle and one retry, into `turn3-launch-b`, if the claim has the time.
+- **If the suite is RED** it has still gone through every launch it could (only a failure in the launch before the series ends it at
+  once). Its failure names the launches and the short series; the lines of the other launches stand.
+
+**What this turn has to settle before its numbers are believed** (each PENDING):
+
+1. Every launch was a fresh process with its doors pressed and nothing else, its field its own, and no keyboard before its tap. GREEN says so.
+2. The box's launches carry the app's own box span in their timelines and the search's do not.
+3. No launch says NOT SETTLED, and the box and the search had been still for about as long.
+4. Launches 1 to 6 in their order show no steady climb or fall that would stand in for a difference between the fields.
+5. The box's reading by way of the Library lies among the box's three. If it does not, the page change moves the reading, and the
+   search's three cannot be laid against the box's without saying so.
 
 ## 11. Ledger
 
