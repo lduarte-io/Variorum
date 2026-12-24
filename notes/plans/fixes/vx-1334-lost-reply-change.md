@@ -271,16 +271,15 @@ Both were put to her by the question tool in this effort's tab on 2026-12-23 at 
 - Comments in code follow CLAUDE.md's comment rule (what is true now and why, at most one pointer; no dates, no her-words, no round ids, no tombstones). Test ORACLE explanations are always kept.
 - Out of this effort's hands, STOP if reached: custody or keychain code; an editor-seam file; anything under `Server/`; any §7 repair's rule or rank; a merge rule for two devices changing one row (VX-1279); any face or wording the app shows.
 
-### 6a. The hosted window — the orchestrator's procedure (the stage coordinator's rule for this branch, 2026-12-24)
+### 6a. The hosted turns — the orchestrator's procedure (the stage coordinator's rules for this branch, as corrected 2026-12-24)
 
-This branch carries local migration `v1_41`, and an app without it refuses a library written with it. So every run of this branch that starts the Mac app, hosted tests included, runs on a fresh dev slot, all of it inside the held claim:
+This branch carries local migration `v1_41`, and an app without it refuses a library written with it. So this branch's app never opens the shared dev library. What that means for each turn:
 
-1. At zero instances: an md5 of every file in the Debug container's `Variorum-dev/` and an export of the Debug prefs. Then the slot goes aside WHOLE, by ONE rename of that folder, never by moving its files (`Tools/WalkKit/README.md`, the step-0 traps). The real container holds a relic of the same name: never touch it.
-2. The run gets a fresh slot, and everything it writes stays there. A case that needs content makes its own.
-3. Afterwards, at zero instances: this effort's slot moved out to its own scratch folder, the original renamed back, every md5 compared, the prefs restored and compared key by key. The release line says "dev slot returned, N files equal". If one differs: stop and tell the stage coordinator before anyone launches.
-4. The request asks for ten minutes more than the tests need, and names the suites by TYPE, the export and machinery-rebuild ones included.
+- **Turn 1, the Mac suites: the shared slot is NOT moved.** A test runner's host is inert (`AppBootstrap`'s `hostingTests`: no road, no store, no session, no services), so it makes no library, opens none and runs no migration. None of the turn's 35 types names the real store's folder. The stage coordinator makes the md5 list and a copy of the database and key files before its GO and compares after the release; a difference is a finding about this build. An empty slot would not work under a test host in any case: a fresh library's birth writes its key to the keychain, and a test process refuses that for a real scope.
+- **Turn 3, the real round: the slot goes aside WHOLE, by ONE rename,** never by moving its files (`Tools/WalkKit/README.md`, the step-0 traps), because the first-run walk launches the app plainly and its guard wants the slot empty. At zero instances before: an md5 of every file, the inode, an export of the Debug prefs. Afterwards, at zero instances: the walk's own library moved OUT to this effort's scratch folder before the rename back, the original renamed back, every md5 and the inode compared, the prefs compared key by key. The release line says "dev slot returned, N files equal". If one differs: stop and tell the stage coordinator before anyone launches. The real container holds a relic of the same name: never touch it. (`cp -Rc` on that folder fails with "Operation not permitted"; nothing here copies it.)
+- **Turn 2, the phone suites:** a simulator of this effort's own, addressed by id; the simulator's intelligence daemon disabled, five minutes' settle; no shared library is touched.
 
-The phone's suites run on a simulator of this effort's own, addressed by id. A built Mac app of this branch is never started outside such a window. At the merge, main's Debug app upgrades the shared dev store for everyone: the stage coordinator settles the other open branches first, and is told early when the merge request is near.
+Each request names its suites by TYPE and their exact count. A built Mac app of this branch is never started plainly outside turn 3. At the merge, main's Debug app upgrades the shared dev store for everyone: the stage coordinator settles the other open branches first, and is told early when the merge request is near.
 
 ## 7. Binding principles — the 13b constitution, P-1…P-9 (copied byte-verbatim from the `/architect-phase` skill; binding in every batch, with the skill's applying notes)
 
