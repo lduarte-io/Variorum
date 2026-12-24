@@ -1,0 +1,241 @@
+# VX-1334 — a change made right after an upload whose reply was lost is kept
+
+**STATUS: OPEN (2026-12-23).** `/architect-phase`, one ticket. Branch `vx-1334-lost-reply-change`, worktree `~/dev/variorum-vx-1334` (the Pro). Cast: Fable orchestrates; `opus-implementer` builds, `opus-reviewer` cold-reviews, both at xhigh, one at a time. The window's one `Sync/` slot was granted by the stage coordinator on 2026-12-23. Nothing of this effort merges into `main` before the 1.7 release; it builds to ready-to-merge and queues.
+
+## FOR A LATER READER
+
+*Written at the closeout. Until then: section 8 (LIVE STATUS) is the state, sections 2 to 4 are the mechanism, the design and her rulings as they stand.*
+
+## 1. Kickoff, for a fresh session
+
+Read, in this order: `CLAUDE.md` and its loaded canon; `notes/SyncSpec.md` whole; `notes/sync-postmortem-fragments.md`; `notes/SessionResiliencyProtocol.md`; this file whole (the effort is open, so whole, not only the first section). Then `git -C ~/dev/variorum-vx-1334 status` and `git log --oneline -8`, and section 8 here. The ticket is VX-1334 on the Linear board; the sibling it must not swallow is VX-1279. Nothing is built before section 4 holds her ruling.
+
+## 2. The mechanism (traced in the code, then confirmed by a probe)
+
+**The state.** A device sends a row to the server. The server accepts it and stores it at the next version. The reply never reaches the device: the connection drops, or the app is suspended or quit while the request is out. The device's copy keeps its old version number and stays in the outbox. She then changes that row again.
+
+**Road 1, the next download.** `SyncEngine.pullRound`'s row loop finds the row in the outbox and the arriving row's version above the local one, so it calls `merge` (`Sync/Merge.swift`). The merge starts from the server's row (`var merged = server`) and lets nothing of the local row ride except a delete mark, the Journal's delete mark, a fold pointer, and the text rescue. The row that lands equals the server's, so the outbox entry is cleared. Her later change is gone from this device and will never upload.
+
+**Road 2, the next upload, when it runs before a download sees the row.** `push` sends the changed row at the stale version. The server refuses it and answers with its current row, which is this device's own earlier upload. The same `merge` runs, with the same result. The scheduler's round downloads before it uploads, but the server hides rows written in the last two seconds from a download (SyncSpec §5, the visibility horizon), so a quick retry takes this road.
+
+**Why the standing guard does not catch it.** The download path already refuses to merge a row that is "not newer than local state" (SyncSpec §5, the echo guard: `item.row.syncVersion > local.syncVersion`). That protects a row whose reply arrived, because the reply raised the local version. With the reply lost the local version is still behind, so the device's own upload comes in looking like the server's newer truth.
+
+**Text.** For `variant.working_text` nothing is deleted: `rescueLosingText` gives the row to the server's text, which is her older text, and moves her newer text into a `conflict` take. She sees her words go back and a conflict take appear, with no second device involved.
+
+**What the ticket says, and what is true.** The ticket describes a new row's first upload (found by the tag fold's randomized test, seed 131; pinned for a tag's colour and a note's title in `LostReplyChangeTests`). The same thing happens to a row that was synced long ago. Typing in a note stamps the note's own row, so the note's row rides nearly every upload: lose one such reply, retitle the note, and the title is dropped.
+
+**The probe** (the orchestrator's throwaway test on `1dd1a0d53`: two clients, the fake server, the fault-injecting transport, the production engine; never committed). Its lines:
+
+```
+P1 acked=1 server=2 local=1 pull(applied=0 merged=1) title=first queued=false      final A=first B=first
+P2 push(accepted=0 rejected=1) title=first queued=false                             final A=first B=first
+P5 typingQueuedTheNoteRow=true titleAfterPull=draft                                 final A=draft B=draft
+P3 pull(applied=0 merged=2) text=[One. Two.] conflicts=1     final A=[One. Two.] B=[One. Two.] conflictsA=1 conflictsB=1
+P4 push(accepted=1 rejected=2) text=[One. Two.] conflicts=1  final A=[One. Two.] B=[One. Two.] conflictsA=1 conflictsB=1
+```
+
+- P1: a note already synced; a retitle to "first" uploads and its reply is lost; a second retitle to "second"; the next download drops "second" and both devices end on "first".
+- P2: the same, with the upload running first: the refused upload drops "second".
+- P5: she types in a synced note (the note's row is queued by the typing), that upload's reply is lost, she retitles the note "final": both devices end on the old title "draft".
+- P3, P4: she types "One. Two.", the reply is lost, she types on to "One. Two. Three.": on both roads the take goes back to "One. Two." and a conflict take holds the longer text, on both devices.
+
+Batch 0 turns each of these into a pin (section 9).
+
+**Where this was already known in part.** `notes/sync-postmortem-fragments.md`, lesson 2 ("lost-ack echo"), covered the retry of an UNCHANGED row: the refused row comes back byte-equal and nothing is minted. `FaultInjectionSyncTests` pins that. A row changed between the lost reply and the retry was never covered.
+
+## 3. The design memo — what the rule should be
+
+### 3.1 What she should get
+
+After an upload whose reply was lost, whatever she changes next on that row stays on the device, uploads at the next sync, and reaches her other devices. Her text is not moved into a conflict take against herself. Nothing is shown, because nothing went wrong from where she sits. Done means both devices end on her later change.
+
+### 3.2 The options
+
+**A. The device remembers what it sent (recommended).** Before each upload call the device writes down, for every row in the call, a short check value of the row as sent (a digest of its synced columns in a canonical form). When a row with a change waiting meets a server row, on the download or on a refused upload, the device first compares the server's row with what it wrote down. If they are identical, the server's row is this device's own upload: the local row stands whole, takes the server's version number, stays in the outbox, and uploads. If they are not identical, everything runs exactly as today.
+
+The rule in one sentence: **a row arriving from the server that is identical to a row this device itself sent is not news.**
+
+- Covers new rows and rows synced long ago, both roads, every table, text included.
+- Fires only on identity. A wrong "this is mine" would need the server's row to equal what this device sent, and then the server holds nothing the device did not already have. When the comparison is unsure, the device does what it does today.
+- Needs one small local-only table on each device (the class of `sync_row_seq` and `sync_pull_stage`): a local migration, no column on the server, no lockstep event, the marker stays 16, nothing to deploy.
+- Cost: one small local write per upload call, and one indexed read per arriving row that has a change waiting. Nothing grows with the library (P1).
+
+**B. The ticket's proposal: judge by version numbers.** A row this device has never had acknowledged (local version 0) meeting the server's first version (1) keeps the local row whole.
+
+- Fixes only a new row's first upload. P1, P2, P5 and the text cases stay broken, and those are the everyday ones.
+- Has the corner the ticket named, and a second one. Version 0 against version 1 does not prove the server's row is this device's upload: after the server's tables are emptied and re-filled by another device, and on a left-behind device's reload (`resyncReinitialize` sets every local row to version 0), the server's first version is another device's copy. Under B this device's older copy would then be kept and uploaded over the other device's newer one. She would have to rule what happens there.
+- Needs no table.
+
+**C. Leave the rule and say something when a change is dropped.** Recorded for completeness. It keeps the loss.
+
+### 3.3 The edges under A, enumerated
+
+| # | Case | What happens under A |
+|---|---|---|
+| E1 | A new row; its first upload's reply is lost; she changes it (the ticket's shape; the two pinned tests) | Her change stays, uploads, both devices end on it |
+| E2 | A row synced long ago; an upload's reply is lost; she changes it (P1, P2) | The same |
+| E3 | She types, that upload's reply is lost, she retitles the note (P5) | The same. The note's row carries a number the wire writes two ways (5.0 and 5), so the comparison reads numbers by value |
+| E4 | Text (P3, P4) | The take keeps her newer text. No conflict take is minted |
+| E5 | She deletes the row after the lost upload | It stays deleted (as today) |
+| E6 | She uploaded a delete, its reply was lost, she put the thing back | It stays put back, and the put-back uploads. Today the delete wins and her put-back is undone |
+| E7 | Two uploads' replies lost in a row, then a change | Each returning copy is one she sent: her newest row stands |
+| E8 | An upload that only half landed (the randomized test's shape) | Rows that landed are recognized when they return. Rows that did not land upload again as before |
+| E9 | Another device changed the same row in the gap | The server's row is not identical to anything this device sent, so today's rule runs: the server's row wins whole (a delete mark and the text rescue aside). This effort does not change it. It is VX-1279 |
+| E10 | The server emptied and re-filled; a left-behind device reloading | What was written down is cleared by the reload, and another device's rows match nothing this device sent: today's rule runs. The corner the ticket named does not arise |
+| E11 | The app quits, or the phone suspends it, while the upload is out | The check value was written before the call, so it is there at the next launch |
+| E12 | A library restored from a backup or opened as a copy on another Mac | The copy carries what was written down, like the outbox it already carries. A match still means the server holds only what that store once sent |
+| E13 | A purge | The purged family's check values leave with it |
+| E14 | The apply-time repairs (SyncSpec §7) | A recognized own upload changes no local row, so no repair has anything new to do. An unrecognized row lands through `merge` and every repair runs as today |
+| E15 | A check value that fails to match because of how the server wrote a value back | That row falls back to today's behaviour: the bug remains for it and nothing new breaks. Guarded by comparing numbers by value, by pins that pass rows through the wire's JSON coding, and by one real round at the gate |
+
+### 3.4 What stays exactly as today
+
+- Two devices changing one row (E9): VX-1279. A's record of what was sent is not a record of which fields changed, and this effort makes no rule for two devices.
+- Every repair in SyncSpec §7, the tombstone rules, conflict-as-variant between two devices, the round's order, the wire, the server.
+- What the app says: no new message, receipt or status.
+
+### 3.5 Canon lines that change if she rules A (applied at the closeout, exactly as ruled)
+
+SyncSpec §3 (the new local-only table), §4 (the check values written before the call; a refused upload whose current row is this device's own), §5 (the echo guard's second half), §6 (the metadata row's sentence and the text row's); AppSpec §7's local-only list. The dated narrative goes to `notes/AppSpecRecord.md`.
+
+## 4. Her rulings
+
+*None yet. The call (section 3.2) and the riders were put to her on 2026-12-23 in this effort's tab. Her words land here the turn she gives them, as R-1334-1 onward.*
+
+## 5. Acceptance — one unit, and its evidence
+
+**The unit:** a change made right after an upload whose reply was lost is kept, and both devices end on it.
+
+**The evidence, each of a kind that is not the fix checking itself:**
+
+1. **The failing replays first** (batch 0): the pins of section 9, red on the tree as it stands, each held as a known issue naming this ticket. After the fix the same pins pass as plain expectations, each ending with both devices byte-identical AND on her later change.
+2. **The randomized tag-fold test** (`TagPathFoldSoakTests`) with its set-aside for this class removed (the ORACLE's I5 exclusion and its `unacknowledged` ledger), green on the default seeds and on seeds 1 to 1000. That oracle was written before this fix and by another run.
+3. **The pins that must not move** (section 9, the documenting pins): two devices changing one row; the reload; the server emptied and re-filled. Green before and after.
+4. **The whole core package**, then the hosted suites that drive real rounds on the Mac and the phone, at a stage window.
+5. **One real round on the real server**, on the dev store's test accounts (`Tools/WalkKit/first-run-walk.sh`). Main's builds speak marker 16 and production is at 15 until the 1.7 release's server update, so this can run only after that update. The merge waits for the release anyway.
+
+## 6. Environment traps (binding; every batch brief carries this section verbatim)
+
+- Work ONLY in `~/dev/variorum-vx-1334` on branch `vx-1334-lost-reply-change`. Never switch `~/dev/variorum` off `main`; never commit from it.
+- Instance checks use the bracket form so the pattern cannot match itself: `pgrep -fl '[V]ariorum.app/Contents/MacOS'`, and discriminate by PATH (the test host matches mid-run). A real-store instance (`/Applications/Variorum.app`) is never opened, quit or killed. No Release build and no `/Applications` act in this effort.
+- Headless `swift build` / `swift test` on the core package never needs the stage; a whole-package run is prefixed `SWT_EXPERIMENTAL_MAXIMUM_PARALLELIZATION_WIDTH=24`. EVERY `xcodebuild test` run, every simulator boot and anything on screen needs a HELD stage claim: the ORCHESTRATOR requests it from the stage coordinator (claim `vx-1334`). An implementer never claims the stage itself; it ends its turn with the hosted runs listed as OWED and the exact `-only-testing` TYPE names. `xcodebuild build-for-testing` compiles without the runner and needs no stage.
+- Mac tests from `App/Variorum/`: `xcodebuild -scheme Variorum -destination 'platform=macOS'` with suite-level `-only-testing` (TYPE names, as a zsh ARRAY); confirm the "Test run with N tests" line; "Executed 0" is no verdict; "Restarting after unexpected exit" means a missing verdict. Never add a custom build configuration. zsh `pipestatus`.
+- Swift Testing's "Test run with N tests" counts skipped tests: read the `skipped` lines before claiming a gated suite ran.
+- A build is stopped only by the PID your own command started. Never `pkill` or `killall` by pattern.
+- The resiliency protocol binds (`notes/SessionResiliencyProtocol.md`): commit per coherent piece and push after every commit (the pre-push guard runs; a refusal is fixed in the commits, never bypassed); the batch record's LIVE STATUS written at the START and flipped in the same commit as each piece; unverified claims marked PENDING; synchronous foreground waits only (poll a log with a `grep -q … && break; sleep 5` loop; never end a turn waiting on a background run); never spawn subagents except ONE Sonnet at a time for external facts, read-only; commit before any behavioural revert, announce the revert in the record first, restore with `git restore --staged --worktree <file>` and verify by `git diff`.
+- Other sessions share this machine and other worktrees share this repository: stage and commit by explicit path only, never `git add -A` or `git commit -a`.
+- Commits: no attribution trailer of any kind. The repo is PUBLIC: every commit message and note is public copy; placeholder vocabulary for identifiers.
+- **The server is UNTOUCHED.** No PAT use, no Supabase act, no deploy, no production read. The integration suite (`SupabaseIntegrationTests`) stays env-gated and is not run.
+- The dev store (`io.lduarte.Variorum.debug`) is the only store any walk or hosted test touches. The `mcp__variorum__*` tools reach her REAL app and are never called.
+- A fix needs a self-traced concrete mechanism; every bug-class fix lands with a red-on-old pin verified by behavioural revert; a pin green on both sides exposes the finding as hollow: record it, do not fix it. Ambiguity that does not gate the core: build the most spec-defensible option, mark it PROVISIONAL (ids `P-1334-B<n>-<k>`) with the alternatives beside it. Ambiguity that gates the core: STOP and report.
+- Comments in code follow CLAUDE.md's comment rule (what is true now and why, at most one pointer; no dates, no her-words, no round ids, no tombstones). Test ORACLE explanations are always kept.
+- Out of this effort's hands, STOP if reached: custody or keychain code; an editor-seam file; anything under `Server/`; any §7 repair's rule or rank; a merge rule for two devices changing one row (VX-1279); any face or wording the app shows.
+
+## 7. Binding principles — the 13b constitution, P-1…P-9 (copied byte-verbatim from the `/architect-phase` skill; binding in every batch, with the skill's applying notes)
+
+- **P-1 — One capability registry.** Every user-facing act is declared
+  exactly once: verb, scope (block/take/post/book), per-mode availability
+  rule, its doors (menu / context / bar / shortcut / palette), and its
+  refusal copy. Surfaces render their doors FROM the registry; gating is
+  data, never per-view if-statements. A registry-walk test asserts every
+  declared door exists and every rendered door is declared. This kills the
+  D3/D4 class structurally — the capability matrix stays green by
+  construction instead of by audit.
+- **P-2 — Fire-and-DO (R115).** A rendered door either performs the act —
+  including any mode-switch choreography, done visibly for the user — or
+  delivers the operations layer's real refusal. A door that can never act in
+  its context isn't rendered. Lecture-and-redirect is retired.
+- **P-3 — One text surface, one liveness authority.** ONE TK2 surface
+  component (live + read modes; one measurement brain — the width-gated
+  remeasure; the shared canary) that every pane composes; the live editor
+  core's identity machinery (`BlockRangeIndex`, crystallization) becomes its
+  live mode, not a sibling implementation. "What text does this pane show,
+  and is it live" is answered by ONE pure, unit-tested authority
+  (`PaneTextAuthority`); views never re-derive it. Its invariants stated as
+  code: exactly one live pane; the live pane is buffer-authoritative; read
+  panes are projection-authoritative once caught up.
+- **P-4 — Broadcasts carry signals, never decisions.** NotificationCenter
+  may announce that something happened (mode changed, post opened); no
+  listener derives business state or availability from a broadcast, and no
+  flow's correctness depends on broadcast ordering. Cross-feature flows
+  route through composition. (Stage 0's survey enumerates today's
+  notification bus; Stage 1 disciplines it.)
+- **P-5 — The friction doctrine (R116).** Repeated pushback against a rule
+  marks an under-architected feature. The response is never another patch:
+  write the feature's DESIGN MEMO — intended behavior whole, edge cases
+  enumerated on paper, refusal wordings, undo story — get the author's
+  rulings on the product-flavored edges, then build to the memo. Happy path
+  ships first, but the edges are *decided at design time*, not discovered by
+  the author. First two memos owed: **merge** and **the W ceremony**.
+- **P-6 — The tutorial is the executable spec (R113).** The guided tutorial
+  flow is the contract for every happy path. It stays green — automated
+  where the harness allows, screenshot-walked otherwise — and any change
+  that breaks a tutorial step is a regression by definition.
+- **P-7 — Find bugs before she does.** Every layer keeps a proactive
+  harness: the ops-layer soaks (exist), the board/view-model invariant soak
+  (Stage 1), the registry walk (P-1), the per-batch scripted screenshot
+  walkthrough. Red-on-old stays absolute: no bug-class fix without a pin
+  that fails on the pre-fix code.
+- **P-8 — Standing law, consolidated.** P1–P3 performance invariants bind
+  the rebuilt layer exactly as they bind the substrate (invalidation ∝
+  realized rows; one live editor; virtualized long views). Overlays, never
+  rendering attributes. Chrome `fixedSize` texts always carry a `lineLimit`
+  (the b6dae25 class). `Theme/VoiceControls.swift` is THE chrome vocabulary.
+  Complexity lives in the store; restraint lives in the UI.
+- **P-9 — No god objects in the frontend either.** A view model mixing
+  board layout, text authority, and gesture routing splits by concern
+  (`TakesViewModel` at 890 lines is the standing counterexample). Same
+  hygiene rule as the substrate, applied where it was being waived.
+
+**This effort adds:** the fix changes no door and adds none, so P-1, P-2, P-3, P-6 and P-9 bind only by exclusion: nothing user-facing is touched. P-4 has no purchase: the engine reads rows, never a broadcast. **P-7 is this effort's spine:** the failing replays come first, the randomized test is the independent oracle, and red-on-old is absolute. **P-5 is why section 3 exists:** the rule was written down whole, with its edges, before any line of it is built, and the build follows her ruling on it. P-8: cost stays with the rows of one upload call and one download, never the library.
+
+## 8. LIVE STATUS and ledger
+
+| # | Item | Status |
+|---|---|---|
+| 0a | Preflight; the worktree and branch; the in-flight row (on `main` inside `e5661b292`, carried by another effort's kickoff commit made in the same minute); the announce to the stage coordinator; the `Sync/` slot's grant; the ticket In Progress | DONE |
+| 0b | The trace and the probe (section 2) | DONE |
+| 0c | The design memo (section 3) and this record | DONE (this commit) |
+| 0d | The call and the riders put to her | ASKED 2026-12-23; waiting |
+| 1 | Batch 0 — the failing replays (pins only; no production line) | NOT STARTED — brief in section 9 |
+| 2 | Batch 1 — the fix, to her ruling | NOT STARTED — waits on section 4 |
+| 3 | The review ladder | NOT STARTED |
+| 4 | The hosted suites at a stage window; the gate | NOT STARTED |
+| 5 | The real round on the test accounts | WAITS on the 1.7 release's server update |
+| 6 | Closeout (canon lines as ruled, the record's first section, the handoff, the PR queued with the stage coordinator) | NOT STARTED |
+
+**Riders offered at kickoff** (open Castle & sync tickets near this code; hers to add): VX-969 (three apply-time repairs still rank by each device's own server sequence; the measure to move them to is already ratified), VX-1121 (a device's own pushed rows come back in its next download and cost a second download call), VX-1279 (two devices changing different details of one row; needs a design of its own). Her answer lands in section 4.
+
+## 9. Batch briefs and records
+
+### BATCH 0 — the failing replays (a fresh `opus-implementer`)
+
+**Why this batch exists.** Her done-means for this effort is "the failing replay first". Section 2's probe showed the loss on five roads; this batch makes each a pin in the repo, red on the tree as it stands, before anything is fixed. **No production line changes in this batch.** It does not depend on her ruling.
+
+**Required reading, in full:** `CLAUDE.md` and its loaded canon · `notes/SyncSpec.md` (whole) · `notes/sync-postmortem-fragments.md` · `notes/SessionResiliencyProtocol.md` · this file's sections 2, 3, 5 and 6. Code: `Sync/SyncEngine.swift` (the push's reject branch, the pull's row loop and its echo guard, `recordAccepted`, `resyncReinitialize`), `Sync/Merge.swift`, `Sync/SyncSchema.swift` (`SyncRow`, `SyncValue` and its Codable), `Sync/PullStage.swift` (how staged rows are coded), `Sync/SupabaseTransport.swift` (how the real wire decodes a pushed outcome and a pulled row). Tests: `LostReplyChangeTests.swift`, `FaultInjectionSyncTests.swift`, `Support/FaultInjectingTransport.swift`, `Support/SyncTestHarness.swift`, `Support/ProductionRound.swift`, and `TagPathFoldSoakTests.swift`'s ORACLE doc (I5's exclusion and the `unacknowledged` ledger).
+
+**Deliverables, each its own commit, pushed; open `#### BATCH 0 RECORD` under this brief FIRST with a LIVE STATUS table.**
+
+1. **A wire-shaped road for the pins (test support only).** In production a refused upload's current row and every downloaded row have passed through JSON: a whole-valued REAL comes back as an integer (`SyncValue`'s decoder tries `Int64` first), and the note's row carries one (`churn_accumulator`). The fake server hands back its in-memory rows on the reject road. First READ and RECORD what the real transport does to a row in each direction (`SupabaseTransport`'s encode and decode; the server answers `to_jsonb(row)`), and what the pull stage does. Then give the pins a transport wrapper under `Tests/VariorumCoreTests/Support/` that passes pushed outcomes' current rows and pulled windows through the same JSON coding the real transport applies, composed with `FaultInjectingTransport`. Show with one small test that a whole-valued REAL reaches the engine as an integer through it on BOTH roads. If the fake already does this on some road, say so and cover only the gap.
+2. **The red pins**, in `LostReplyChangeTests.swift` (the two existing tests stay as they are), every one on the wire-shaped road, every one asserting positive activity first (the upload landed: the server's version rose; the device never heard: its local version did not), then the state after the next round half, then `productionQuiescence` + `convergedByteIdentical` + BOTH devices on her later change. Read values outside the `withKnownIssue` closure, as the file does. Each red assertion is held as a known issue naming VX-1334.
+   - a. A note synced long ago: a retitle uploads, its reply is lost, a second retitle; the next DOWNLOAD (probe P1).
+   - b. The same; the next UPLOAD runs first (probe P2).
+   - c. She types in a synced note, that upload's reply is lost, she retitles the note; both roads (probe P5). Arrange the typing so the note's `churn_accumulator` is a whole number at the lost upload, and say in the test why.
+   - d. Text: she types, the reply is lost, she types on; both roads. Her newer text is the take's text on both devices and NO conflict take exists on either (probes P3, P4).
+   - e. One whole production round (`productionRound`, the scheduler's order) after the lost reply, for one metadata case and the text case.
+   - f. Two uploads' replies lost in a row, a change after each; then the round.
+   - g. An upload that dies mid-chunk (`armFailNextPush(afterRows:)`): a row that landed keeps her later change; a row that did not land uploads again.
+   - h. A lock: she locks a take right after a lost upload that carried that take (a second kind of metadata on a third table).
+3. **One CONFIRM pin** (red confirms, green means record-only and the pin is kept as a plain expectation): she deletes a note, that upload lands and its reply is lost, she puts the note back before the next sync. Asked: the note is live on both devices at the end. Record what the tree shows, for the note's row and for its blocks, takes and placements.
+4. **The pins that must NOT move** (plain expectations, green now; they hold what the fix may not change). A red one here is a finding: STOP and report it.
+   - i. Another device changed the same row in the gap (A pulls B's landed row, changes a different detail, pushes; B changes its own detail; B's next round): today's outcome, whatever it is, written as the expectation, with a comment naming VX-1279 as the ticket that changes it.
+   - j. The reload: device B holds older details of rows that device A has since changed and pushed; B runs `resyncReinitialize`; after quiescence both devices hold A's rows.
+   - k. The server emptied and re-filled: both devices reinitialized against an emptied fake server (find how the existing wipe-and-repush tests model it), A drains first, B holds an older detail of one row: after quiescence both devices hold A's detail.
+   - l. Point at, do not duplicate: `FaultInjectionSyncTests`' lost reply with no later change (empty outbox, no conflict take).
+5. **Runs.** The file alone: the result line, and for each test what is red and what is held. Then the whole core package (`SWT_EXPERIMENTAL_MAXIMUM_PARALLELIZATION_WIDTH=24 swift test --skip PurgeSweepTeardownTests`, then that suite alone — the earlier closes' shape): counts and every known issue by test name. Expected before this batch, by the last close on `main`: the Castle pair's 5, this ticket's 8, VX-1187's 2.
+
+**Out of scope, STOP if reached:** any production line; any change to `TagPathFoldSoakTests`; the fix; a new migration; anything in section 6's last bullet.
+
+**If a pin you expect red is green,** do not bend the test until it fails: record the script, the values and your trace of why, and report it. That is information about the mechanism.
+
+**The record:** LIVE STATUS first; for each pin its script in one line, what the tree shows and how it is held; deliverable 1's findings about the wire; the CONFIRM pin's verdict; the two result lines; anything found outside. Your final message is a short summary pointing at the record. **The environment traps: this file's section 6, binding verbatim.**
