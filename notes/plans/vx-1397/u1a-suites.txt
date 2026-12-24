@@ -2,6 +2,7 @@
 # How it was made: every type in App/Variorum/VariorumTests whose own code (comments and strings left out) names a type
 # declared in a source file this batch changed, or the editor harness built on one. Batch 0's own suites are left out:
 # they read the app as it ships and are red until the panes keep their surfaces.
+# CommentPanelHostSuites stands for the two suites nested in it: a nested name on its own runs nothing.
 
 # Part 1: the new pins, then the eleven types of TutorialWalkTests.swift (that name is a file, not a type)
 StructuralFlightPerNoteTests
@@ -103,8 +104,7 @@ BlockTOCStatusTests
 TakesWordCountTests
 BlockHistoryPaletteDoorTests
 CommentPanelDoorsTests
-CommentPanelReleaseTests
-CommentPanelHostLeavingTests
+CommentPanelHostSuites
 CommentPanelLeaveTests
 CommentPanelWordsTests
 CommentPanelFixLeg2Tests

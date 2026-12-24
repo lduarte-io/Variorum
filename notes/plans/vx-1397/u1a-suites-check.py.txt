@@ -1,0 +1,72 @@
+# Every name in u1a-suites.txt must be a test type declared at FILE scope in the test target, holding tests of its own
+# (or in a nested suite). Braces are tracked, comments and strings blanked, so indentation proves nothing here.
+import re,glob,os,sys,collections
+root=os.getcwd()+'/'  # run from the repo root: python3 -I notes/plans/vx-1397/u1a-suites-check.py.txt
+T=root+'App/Variorum/VariorumTests/'
+def blank(s):
+    out=[];i=0;n=len(s);mode=[]
+    while i<n:
+        if s.startswith('//',i):
+            j=s.find('\n',i); j=n if j<0 else j; out.append(' '*(j-i)); i=j; continue
+        if s.startswith('/*',i):
+            d=1;j=i+2
+            while j<n and d:
+                if s.startswith('/*',j): d+=1;j+=2
+                elif s.startswith('*/',j): d-=1;j+=2
+                else: j+=1
+            out.append(re.sub(r'[^\n]',' ',s[i:j])); i=j; continue
+        m=re.match(r'(#*)("""|")',s[i:i+12])
+        if m:
+            h,q=m.group(1),m.group(2); end=q+h; j=i+len(h)+len(q); esc='\\'+h; depth=0
+            while j<n:
+                if s.startswith(esc+'(',j):  # interpolation: skip to its matching paren
+                    k=j+len(esc)+1;d=1
+                    while k<n and d:
+                        if s[k]=='"':
+                            k+=1
+                            while k<n and s[k]!='"': k+= 2 if s[k]=='\\' else 1
+                        elif s[k]=='(': d+=1
+                        elif s[k]==')': d-=1
+                        k+=1
+                    j=k; continue
+                if s.startswith(esc,j): j+=len(esc)+1; continue
+                if s.startswith(end,j): j+=len(end); break
+                j+=1
+            out.append(re.sub(r'[^\n]','_',s[i:j])); i=j; continue
+        out.append(s[i]); i+=1
+    return ''.join(out)
+D=re.compile(r'\b(struct|class|enum|actor|extension)\s+(\w+)')
+top=collections.defaultdict(list); nested=collections.defaultdict(list); tests=collections.Counter(); exts=collections.Counter(); bad=[]
+for p in sorted(glob.glob(T+'**/*.swift',recursive=True)):
+    s=blank(open(p,errors='replace').read()); f=os.path.basename(p)
+    depth=0; stack=[]  # (name, depth it opened at)
+    pend=None
+    toks=re.compile(r'[{}]|\b(?:struct|class|enum|actor|extension)\s+(?!func\b|var\b|let\b)\w+|@Test\b|func\s+test\w*\s*\(')
+    for m in toks.finditer(s):
+        t=m.group(0)
+        if t=='{':
+            depth+=1
+            if pend: stack.append((pend[1],depth)); pend=None
+        elif t=='}':
+            if stack and stack[-1][1]==depth: stack.pop()
+            depth-=1
+        elif t[0]=='@' or t.startswith('func'):
+            if stack and (t[0]=='@' or 'XCTestCase' in s): tests[stack[0][0]]+=1
+        else:
+            k,name=t.split(None,1)
+            pend=(k,name)
+            if k!='extension': (nested if depth else top)[name].append(f)
+    if depth!=0: bad.append((f,depth))
+parts=[];cur=None
+for l in open(root+'notes/plans/vx-1397/u1a-suites.txt'):
+    l=l.strip()
+    if re.match(r'# Part \d',l): cur=[];parts.append((l,cur))
+    elif l and not l.startswith('#'): cur.append(l)
+print('files whose braces did not balance:',bad)
+alln=[n for _,p in parts for n in p]
+print('names',len(alln),'distinct',len(set(alln)))
+for t,p in parts: print(t,'|',len(p),'types |',sum(tests[n] for n in p),'@Test')
+print('not declared at file scope:',[(n,'nested in' if n in nested else 'absent',nested.get(n)) for n in alln if n not in top])
+print('declared twice at file scope:',[(n,top[n]) for n in alln if len(top[n])>1])
+print('no test inside:',[n for n in alln if tests[n]==0])
+print('a FILE of this name exists but the type is elsewhere:',[(n,top[n]) for n in alln if os.path.exists(T+n+'.swift') and n+'.swift' not in top[n]])
