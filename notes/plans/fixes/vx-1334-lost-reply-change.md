@@ -673,20 +673,20 @@ One fresh Opus reviewer (xhigh), `notes/REVIEW_PROMPT.md` verbatim, no framing. 
 
 **Deliverables, each its own commit, pushed; open `#### BATCH 2 RECORD
 
-**OPEN (2026-12-24, 11:10).** A machine-wide build pause is on: nothing is built or run until the orchestrator says builds are free. Until then: the reading, the tests written, this record. Nothing under `Sources` changes before the two new pins are seen red.
+**OPEN.** The build pause ended at 11:10 (2026-12-24). The two new pins are seen red on the tree as it stood (11:11); the amendment comes next.
 
 ##### LIVE STATUS
 
 | # | Piece | Status |
 |---|---|---|
 | R | Required reading | DONE (also `Repairs.swift` whole, for what reads the "arriving dead" set once an own delete can be kept over a live row) |
-| 1a | The B1 pin (a cut made again after its undo went unheard), red first | WRITTEN, not yet built: `LostReplyStructuralActTests/aCutMadeAgainAfterItsUndoWentUnheardKeepsBothHalves`, 8 cells. Its red line PENDING |
-| 1b | The M1 pin (an act taken back after its upload went unheard), red first | WRITTEN, not yet built: `LostReplyStructuralActTests/anActTakenBackAfterItsUploadWentUnheardIsTakenBackWhole`, 6 cells. Its red line PENDING |
+| 1a | The B1 pin (a cut made again after its undo went unheard), red first | RED on the old tree (11:11, below): `LostReplyStructuralActTests/aCutMadeAgainAfterItsUndoWentUnheardKeepsBothHalves`, 8 cells. Its green PENDING |
+| 1b | The M1 pin (an act taken back after its upload went unheard), red first | RED on the old tree (11:11, below): `LostReplyStructuralActTests/anActTakenBackAfterItsUploadWentUnheardIsTakenBackWhole`, 6 cells. Its green PENDING |
 | 2 | Condition 4 asked of `container`, `reading` and `tag` only; the first deferral ahead of case 1; the three doc comments | NOT STARTED in the tree, on purpose; settled, below |
 | 3 | The pins that must stand unchanged | PENDING |
-| 4 | The version-0 order's pin | WRITTEN, not yet built: `LostReplyStandingRuleTests/aPutBackNotesChildrenNeverReachTheServerAheadOfItsOwnDelete` |
-| 5 | n2: pin 7e's text cell, read after both stores are reopened | WRITTEN, not yet built: `Detail.words` in `herLaterChangeStandsUnlessAnotherDeviceChangedTheRow`, 4 more cells |
-| 6 | n1: the four comments | The two test files DONE (not yet built); `LibraryClassifier.swift`'s two wait for the red run |
+| 4 | The version-0 order's pin | BUILT, green on the old tree (as it should be: condition 4 as first built holds these rows back too; its red is revert ii): `LostReplyStandingRuleTests/aPutBackNotesChildrenNeverReachTheServerAheadOfItsOwnDelete` |
+| 5 | n2: pin 7e's text cell, read after both stores are reopened | BUILT, green on the old tree: `Detail.words` in `herLaterChangeStandsUnlessAnotherDeviceChangedTheRow`, 4 more cells |
+| 6 | n1: the four comments | The two test files DONE; `LibraryClassifier.swift`'s two wait for the red run |
 | 7 | The two reverts | PENDING |
 | 8 | The runs (the lost-reply suites; every suite that drives the engine; the randomized test on its defaults and on 1 to 1000; the whole core; `PurgeSweepTeardownTests` alone) | PENDING |
 | 9 | What is OWED to the orchestrator, listed | PENDING |
@@ -702,3 +702,18 @@ One fresh Opus reviewer (xhigh), `notes/REVIEW_PROMPT.md` verbatim, no framing. 
 - **The "arriving dead" set.** Until now no own delete was ever kept over a live row, so a row in `arrivingDeadIDs` was always dead here after the batch. With the narrowing it can be alive. Its readers: the orphan repair's direction 1 reads it only to skip an explicit enqueue, and a row case 1 keeps is in the outbox already; the sample book's retirement reads its `reading` rows alone, which condition 4 still holds. `arrivingDeadTagVersions` is tags, unchanged. So neither set has to change, as D-4 says.
 - **The live-unique indexes.** Case 1 writes no row, so it can violate none. A rival another device made after it saw the row dead arrives later in the feed and meets the standing repair as any two live rows do.
 - **The pins resting on a note's or a tag's own row** (the put-back pin, 7c, 7d, P-1334-B1-1's) keep their road: the note's row comes first in the feed and in the drain, its landing takes the children down on its stamp, and by then their own rows meet dead ones.
+
+##### The two pins, red first
+
+On `1e06bdf04`, no line under `Sources` changed since batch 1 closed (11:11, `nice -n 10 swift test -j 4 --skip-build --filter 'LostReply|SentRowsTests|EchoCheckTests'`):
+
+> Test run with 38 tests in 6 suites failed after 3.504 seconds with 178 issues (including 50 known issues).
+
+The 50 known are batch 1's (the put-back pin's 48, pin 7c's 2). The other 128 are the two new pins' alone, and every other test in the run is green:
+
+> Test aCutMadeAgainAfterItsUndoWentUnheardKeepsBothHalves(cell:) with 8 test cases failed after 3.400 seconds with 86 issues.
+>
+> Test anActTakenBackAfterItsUploadWentUnheardIsTakenBackWhole(act:next:) with 6 test cases failed after 3.416 seconds with 42 issues.
+
+- **B1, all 8 cells red** (divide and extract · download and upload first · the half synced before the undo or never): the note does not read "One." then "Two." on either device at rest, and the half's four rows (`block`, `variant`, `container_block`, `edge`) are dead on both. Seven of a cell's assertions hold beside it, the conflict take's and the empty queue's among them, so the loss is silent. In the two cells of a half never synced, met by the upload first, B still reads both halves after that sync (the half's rows were put off) and loses them at the next download.
+- **M1, all 6 cells red:** after a merge or a fanned divide taken back, the note does not read as before on either device, B included as soon as its next sync ends, and every released placement is dead; after a book's own copy taken back, the book does not hold the note. What the act minted is dead as it should be, so neither state stands.
