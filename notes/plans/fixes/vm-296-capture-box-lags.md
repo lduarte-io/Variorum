@@ -720,9 +720,10 @@ behaviour below is PENDING until the second turn.
 |---|---|
 | F · The mark where the note's words are in the page (`MobileTiming.noteRendered()`, one Debug-only line), printed with the Open's other moments | BUILT (`096cc94ab`; compiled in H). That it reads right is PENDING |
 | G · The keyboard put away with the words still in the box (`TapKeyboardAway` in `Features/Perf/MobileTapProbe.swift`), and the Open suite's leg that uses it | BUILT (`804a3673c`; compiled in H). Expected to work, and why, is under "Part three" below; that it does is PENDING |
-| H · `build-for-testing` of the UI scheme (Debug), then the phone app once in Release | The UI scheme BUILT 2026-12-24, 05:18:55, on that code with nothing to fix: `** TEST BUILD SUCCEEDED **`, exit 0, no warning in this run's files; the five UI classes are in the test product and both additions are in the Debug app. The Release compile: RUNNING since 05:19 (a pause on all builds begins about 07:15) |
+| H · `build-for-testing` of the UI scheme (Debug), then the phone app once in Release | The UI scheme BUILT 2026-12-24, 05:18:55, on that code with nothing to fix: `** TEST BUILD SUCCEEDED **`, exit 0, no warning in this run's files; the five UI classes are in the test product and both additions are in the Debug app. **Built; Release compile running** (started 05:19 on the same code; at 06:05 GRDB was done, VariorumCore was compiling and the app was still to come). Its result line is OWED here, from `DerivedData/vm-296-rel/build-release.log` |
 | I · The second turn's commands | WRITTEN below, "The second turn, in order". Tried without the stage: the run file with no screen recording, made from the new product; the wait for a go file; the two frame commands, on the first turn's clip |
-| J · The second turn (the control alone, the Open suite, one recorded Open) | NOT STARTED: waits on the stage |
+| J · The second turn (the control alone, the Open suite, one recorded Open) | NOT STARTED: planned for about 08:05, inside the pause on all builds (07:45 to about 08:45) |
+| K · One comment to correct at the next build | OWED. `TapKeyboardAway`'s place in the probe says no door of the app's is under it. That holds for the turn's library, which has no books; on a shelf with books a row starts 8 pt from the edge and the element covers its first few points. Left alone while the Release compile runs and the UI products are ready |
 
 #### The two proposals (PROVISIONAL)
 
@@ -1215,8 +1216,8 @@ VM296-TAP|ui|open-keyboard-up|timeline|tap=1|touchDown 0.0, touchDownHandled 2.1
   caret" is the caret call, as near as this instrument sees it. The test prints it in each Open's `placed` line and as three
   more series: press to the words in the page; the words in the page to the note's caret; the main thread's holds on
   either side of the mark.
-- **The keyboard put away** (`TapKeyboardAway`, `Features/Perf/MobileTapProbe.swift`). An element that draws nothing, in the
-  page's left margin above any keyboard, in the app's window only when the launch has `VARIORUM_TAP_PROBE`. Pressed, it calls
+- **The keyboard put away** (`TapKeyboardAway`, `Features/Perf/MobileTapProbe.swift`). An element that draws nothing, at the
+  page's left edge above any keyboard, in the app's window only when the launch has `VARIORUM_TAP_PROBE`. Pressed, it calls
   the window's `endEditing(false)`. It does not touch the box, its model or the shell. The press is a touch, so it begins a
   record of its own; the Open's record begins at the open door's press, as before.
 - **The leg** (`open-keyboard-away` in `MobileCaptureBoxOpenUITests`). The drag on the books and the visit to Settings are
@@ -1239,8 +1240,8 @@ a hosted run needs `VariorumMobile` built last before it.
 #### The second turn, in order
 
 From `App/Variorum/` in this worktree. No build is needed unless the tree moves. The orchestrator holds the claim
-(`vm-296-capture`) and gives its end time. **The go files of the first turn are still in the folder,** so a go counts only when
-it is newer than its ask: the go must be written after the ask appears.
+(`vm-296-capture`) and gives its end time. The first turn's handshake files are out of the way, in `first-turn-handshake/` in
+the evidence folder. As a second guard a go counts only when it is newer than its ask: write the go after the ask appears.
 
 ```sh
 # Each step's shell begins with these.
@@ -1265,24 +1266,24 @@ sleep 150; uptime
 
 # 2 — the control alone (TIMED: quiet-1)
 ask quiet-1
-wait_go quiet-1 && { date; uptime; } | tee $E/control-load.txt && \
-../../Tools/hosted-run --targeted --evidence $E/control --expect-at-least 1 \
+wait_go quiet-1 && { date; uptime; } | tee $E/turn2-control-load.txt && \
+../../Tools/hosted-run --targeted --evidence $E/turn2-control --expect-at-least 1 \
   -- xcodebuild test-without-building -xctestrun "$XQ" -destination "$DEST" \
      -only-testing:VariorumMobileUITests/MobileLibrarySearchTapUITests
-{ date; uptime; } | tee -a $E/control-load.txt
+{ date; uptime; } | tee -a $E/turn2-control-load.txt
 
 # 3 — the Open suite, the keyboard up and put away, turn about (TIMED: quiet-2)
 ask quiet-2
-wait_go quiet-2 && { date; uptime; } | tee $E/open-2-load.txt && \
-../../Tools/hosted-run --targeted --evidence $E/open-2 --expect-at-least 1 \
+wait_go quiet-2 && { date; uptime; } | tee $E/turn2-open-load.txt && \
+../../Tools/hosted-run --targeted --evidence $E/turn2-open --expect-at-least 1 \
   -- xcodebuild test-without-building -xctestrun "$XQ" -destination "$DEST" \
      -only-testing:VariorumMobileUITests/MobileCaptureBoxOpenUITests
-{ date; uptime; } | tee -a $E/open-2-load.txt
+{ date; uptime; } | tee -a $E/turn2-open-load.txt
 
 # 4 — one Open, recorded (after step 3, so no first-launch card is in the clip)
 xcrun simctl io "$UDID" recordVideo --codec=h264 --force $SCREENS/open.mp4 & REC=$!
 sleep 2
-../../Tools/hosted-run --targeted --evidence $E/open-clip --expect-at-least 1 \
+../../Tools/hosted-run --targeted --evidence $E/turn2-clip --expect-at-least 1 \
   -- xcodebuild test-without-building -xctestrun "$XQ" -destination "$DEST" \
      -only-testing:VariorumMobileUITests/MobileCaptureBoxOpenClipUITests
 kill -INT $REC; wait $REC
@@ -1294,8 +1295,8 @@ xcrun simctl shutdown "$UDID"
 ../../Tools/stage release --who vm-296-capture
 
 # 7 — no stage needed: the lines, the folded box's picture, and the frames of the last Open in the clip
-grep -h 'VM296-TAP|' $E/control/console.log $E/open-2/console.log $E/open-clip/console.log
-xcrun xcresulttool export attachments --path $E/open-2/result.xcresult --output-path $E/open-2/attachments
+grep -h 'VM296-TAP|' $E/turn2-control/console.log $E/turn2-open/console.log $E/turn2-clip/console.log
+xcrun xcresulttool export attachments --path $E/turn2-open/result.xcresult --output-path $E/turn2-open/attachments
 F="mpdecimate=hi=256:lo=128:frac=0.001,showinfo"
 ffmpeg -v info -y -i $SCREENS/open.mp4 -vf "$F" -f null - 2> $SCREENS/open-frames.log
 grep -o 'pts_time:[0-9.]*' $SCREENS/open-frames.log | cut -d: -f2 | \
@@ -1311,8 +1312,8 @@ ffmpeg -v info -y -ss $FROM -t $LONG -copyts -i $SCREENS/open.mp4 -vf "$F" -fps_
   the keyboard put away; and the launch). Step 4 about two. **About twenty minutes in all, with no room in it** for the waits
   for a go or for a retry; a fresh boot, its settle and one run again is seven to fourteen more.
 - **If the time runs short:** step 4 goes first, then step 3 whole. Shut down and release at a whole step, never past the end.
-- **A launch that executes 0 tests** is one fresh boot, its settle and one retry, into a new evidence folder (`control-b`,
-  `open-2b`): `hosted-run` refuses a folder that already holds a run.
+- **A launch that executes 0 tests** is one fresh boot, its settle and one retry, into a new evidence folder (`turn2-control-b`,
+  `turn2-open-b`): `hosted-run` refuses a folder that already holds a run.
 - **If the Open suite is RED,** its `VM296-TAP|` lines up to that point still stand; read them before running it again.
 - **The control is read beside another boot's box.** The box's four clean taps are the first turn's, on a build without these
   two additions, which add nothing to a tap but one more still element in the window. `MobileCaptureBoxTapUITests` in step
