@@ -26,7 +26,8 @@ final class ImportModel {
     /// appends scraps to itself.
     enum Destination: Equatable, Sendable {
         case library
-        case pool(String)
+        /// A snippets group, and its name as the page says it.
+        case pool(String, named: String? = nil)
     }
 
     @ObservationIgnored private let session: AppSession
@@ -101,7 +102,7 @@ final class ImportModel {
                                         // 13i-d U5: the current wing's library.
                                         _ = try ops.importPost(
                                             title: file.title, text: file.text, wingId: wing)
-                                    case .pool(let poolID):
+                                    case .pool(let poolID, _):
                                         _ = try ops.importBlocks(into: poolID, text: file.text)
                                     }
                                     count += 1
@@ -273,7 +274,7 @@ final class ImportModel {
                 _ = try await session.runner.run { ops in
                     try ops.importPost(title: title, text: text, wingId: wing)
                 }
-            case .pool(let poolID):
+            case .pool(let poolID, _):
                 _ = try await session.runner.run { ops in
                     try ops.importBlocks(into: poolID, text: text)
                 }
@@ -306,8 +307,8 @@ final class ImportModel {
             switch destination {
             case .library:
                 parts.append("Imported \(imported) note\(imported == 1 ? "" : "s").")
-            case .pool:
-                parts.append("Added to the pool.")
+            case .pool(_, let name):
+                parts.append(SnippetsCopy.added(to: name ?? SnippetsCopy.pageTitle))
             }
         }
         if !skipped.isEmpty {

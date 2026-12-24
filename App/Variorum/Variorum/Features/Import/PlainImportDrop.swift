@@ -17,6 +17,9 @@ import UniformTypeIdentifiers
 
 struct PlainImportDrop: DropDelegate {
     @Binding var lit: Bool
+    /// Whether the door has anywhere to put what it reads; where it has not,
+    /// nothing lights and the drop says so.
+    var offers = true
     /// The door: what the drop does with what it carried, and whether it took it.
     let take: @MainActor ([NSItemProvider]) -> Bool
 
@@ -27,7 +30,7 @@ struct PlainImportDrop: DropDelegate {
     }
 
     func dropEntered(info: DropInfo) {
-        lit = info.hasItemsConforming(to: [.plainText])
+        lit = offers && info.hasItemsConforming(to: [.plainText])
     }
 
     func dropUpdated(info: DropInfo) -> DropProposal? {

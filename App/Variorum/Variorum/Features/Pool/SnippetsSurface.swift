@@ -112,6 +112,11 @@ nonisolated enum SnippetsCopy {
         (count == 1 ? "Snippet moved" : "\(count) snippets moved") + " to \(group)."
     }
     static func groupCreated(_ name: String) -> String { "Group \(name) created." }
+    /// A drop that landed. It names the group, which with none picked is the
+    /// first one.
+    static func added(to group: String) -> String { "Added to \(group)." }
+    /// A drop with no group to land in.
+    static let noGroupToAddTo = "There is no group to add it to yet \u{2014} make one first."
 
     /// The pin's sweep set: every string above, enumerated so the
     /// vocabulary test cannot miss one added later without being extended
@@ -126,7 +131,7 @@ nonisolated enum SnippetsCopy {
             bulkArchive, bulkDelete, bulkClear, tagAny, tagFilter("x"),
             sortLabel(.recent), takesBadge(2), words(2), edited("today"),
             movedSnippets(2, to: "x"), groupCreated("x"), tagChipHelp,
-            tagNoneYet,
+            tagNoneYet, added(to: "x"), noGroupToAddTo,
         ]
     }
 }
@@ -463,7 +468,15 @@ final class SnippetsAreaModel {
         (try? await session.database.read { try Queries.allTags($0) }) ?? []
     }
 
-    private func clear() {
+    /// What was dropped on the page came to, said where its other acts are.
+    func say(_ outcome: ImportModel.Outcome) {
+        clear()
+        if outcome.refusing { lastError = outcome.words } else { receipt = outcome.words }
+    }
+
+    /// The last act's words go: another act begins, here or on a card (whose
+    /// own words the line draws after these).
+    func clear() {
         lastError = nil
         receipt = nil
     }
