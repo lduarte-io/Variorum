@@ -242,9 +242,9 @@ Do every headless piece first: the reading, the trace, the suite compiling under
 | Piece | State |
 |---|---|
 | Required reading | DONE (2026-12-23): this file, the canon, the resiliency protocol, TEXTKIT2_NOTES in full, SurfaceContracts (The app, The Library, The note), the 13f batch-4 proposal and ruling, the split's code and its two pin files |
-| A. The instrument and the red pins (`SplitFocusStabilityTests`) | NOT STARTED |
+| A. The instrument and the red pins | WRITTEN, COMPILES, NOT RUN: `SplitShellHarness.swift` (the instrument), `SplitFocusStabilityTests` (the pins), `SplitFocusMeasurements` (prints, asserts nothing about the split). Every red claim is PENDING the first run |
 | B. The trace | IN PROGRESS: read, not yet written down |
-| C. VX-328 (the Library in the right pane) | NOT STARTED |
+| C. VX-328, widened by the orchestrator's look (`vx-1397-orchestrator-look.md`, its section 2) to every surface a pane can hold | IN PROGRESS: `SplitPaneOverdrawTests` compiles for the six places; the note modes, the Library's modes, the book's modes and the floor table are being added |
 | D. The proposal | NOT STARTED |
 | E. The run on the stage | NOT STARTED: needs a GO |
 
