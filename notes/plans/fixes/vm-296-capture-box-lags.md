@@ -1771,7 +1771,7 @@ Every printed line, all three runs, is in `notes/plans/fixes/vm-296-second-readi
   the app.
 
 **Chosen: (a).** The box's launches press the Bookcase door, as the tap suite's launch does. On the Bookcase that press does nothing
-(`selectPage` returns at once). So both launches have one press on the bar behind them, and one difference is left besides the field:
+(`tabSelected`: the page's stack is already at its root). So both launches have one press on the bar behind them, and one difference is left besides the field:
 the search's launch has changed its page.
 
 **How long "settled" is.** The tap suite's own waits for its first tap, for both fields: one second after the door, ten more, three
