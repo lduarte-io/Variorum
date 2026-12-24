@@ -29,6 +29,8 @@
 
 **Not a member, same fault: VX-1354** (Low) — the reorder grips in Lenses and Compare carry plain text (`lens-move:` and `compare-move:`), so a grip dragged into a note can put a raw token into her writing. Offered to her as a rider at kickoff (HER QUESTIONS, 1). **Until she adds it, this run fixes the ten members and that one known id-paste remains**; batch 1's pin names it on its allow-list with the ticket number, so it cannot be forgotten.
 
+**On the board under this umbrella, and NOT a member until her yes: VX-1404** (Medium; filed 2026-12-24 from her look at the 1.7 build, and seated as a sub-issue by the session that filed it): in a book's Outline, dragging a note below the last note does not work, while dragging it above another note does. She said it does not hold 1.7. Whether it joins this run is hers to say, so a re-listing of the sub-issues before the ladder reads it as an OFFERED RIDER unless her yes is recorded here. Not traced. It matches a residual VX-1232 wrote down and did not build (its P-1232-B4-3: a note cannot be dropped at the end of a chapter or of a flat book — a missing target, not a false light). It is on the book page (`Features/BookView/`), which this run does not otherwise open: if she adds it, it is a batch of its own.
+
 **Riders offered at kickoff** (the open Low and Medium tickets in the code this run opens): VX-1354 (recommended), VX-118 (recommended: the sidebar's and Snippets' file drops go through the document importer, the same two drops VX-1337 and VX-1358 open), VX-38 (not recommended: untraced, Debug-only). VX-375 (a driven drag never reaches a sidebar drop target) is not a rider; it is a risk to this run's evidence (THE LOOK).
 
 ## THE BATCHES (acceptance units, strictly sequential; a fresh `opus-implementer` each; the evidence named before the first spawn)
@@ -63,7 +65,7 @@ Read in full by the orchestrator: CLAUDE.md and its loaded canon (CoreDescriptio
 
 ## HER QUESTIONS (asked in the run's own tab 2026-12-23 at kickoff; each has a default the run builds to until she answers)
 
-1. **Riders:** VX-1354, VX-118, VX-38 (above). OPEN. Default: none added.
+1. **Riders:** VX-1354, VX-118, VX-38 (above), and since 2026-12-24 VX-1404 (recommended, as a batch of its own). OPEN. Default: none added.
 2. **Quick entry holding only tag tokens (VX-1348).** Traced at kickoff: `QuickEntryBar.fileTypedText` clears the box and returns when the capture's text is empty after its tokens are taken out — a provisional call (QUESTIONS #127(f)), never ruled. Options: (a) keep what she typed and say why nothing was filed; (b) file an empty note wearing the tags (and the title, if a title token was there); (c) as it is. OPEN. Default: (a), marked PROVISIONAL.
 3. **A file dropped on a book's row in the Bookcase (VX-1357).** Options: (a) the row takes no file, and the drop does what it does anywhere else on the Bookcase; (b) the file is imported as a note into that book (new behaviour). OPEN. Default: (a).
 
