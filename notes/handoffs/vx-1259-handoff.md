@@ -1,6 +1,6 @@
 # VX-1259 handoff — the 1.7 release notes and the gate block
 
-*2026-12-24. PR [PR], merge `[MERGE]`. The record is `notes/plans/fixes/vx-1259-release-17-ready.md`; its first section is the short version. The session that ran this stays open as the release session: nothing below needs a fresh session to pick it up.*
+*2026-12-24. PR #88, merge `c16adaaa2`. The record is `notes/plans/fixes/vx-1259-release-17-ready.md`; its first section is the short version. The session that ran this stays open as the release session: nothing below needs a fresh session to pick it up.*
 
 ## Your checklist
 
