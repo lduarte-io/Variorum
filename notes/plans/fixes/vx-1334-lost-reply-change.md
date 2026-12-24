@@ -416,7 +416,7 @@ Nothing that needs a ticket. The one correction is to this file's own text: the 
 
 #### BATCH 0 — the orchestrator's verification (2026-12-24)
 
-The record is accepted. Checked, not trusted: the eight commits `aee855c32`…`eb3ad8e75`, the tree clean; no `Sources/` line changed; the record read whole. The files re-run alone by the orchestrator at `3538ced94` (`taskpolicy -b swift test -j 4 --filter "LostReply|WireShaped"`): PENDING.
+The record is accepted. Checked, not trusted: the eight commits `aee855c32`…`eb3ad8e75`, the tree clean; no `Sources/` line changed; the record read whole. The files re-run alone by the orchestrator at `3538ced94` (`taskpolicy -b swift test -j 4 --filter "LostReply|WireShaped"`): "Test run with 14 tests in 3 suites passed after 3.316 seconds with 128 known issues." — the builder's own line, to the count.
 
 **Rulings on what the batch reported:**
 
