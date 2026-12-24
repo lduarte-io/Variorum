@@ -2,10 +2,10 @@
 //  MobileTapProbe.swift
 //  VariorumMobile
 //
-//  WHAT ONE TAP SETS OFF, COUNTED — Debug builds only, and off until a test
-//  turns it on. `MobileTiming` times the capture box from the caret to the
-//  keyboard; it cannot say what the app did in between, nor see the finger. This
-//  can, for a test: one record per tap, holding
+//  WHAT ONE TAP SETS OFF, COUNTED — it counts in Debug builds only, and is off
+//  there until a test turns it on. `MobileTiming` times the capture box from the
+//  caret to the keyboard; it cannot say what the app did in between, nor see the
+//  finger. This can, for a test: one record per tap, holding
 //
 //  · every run of the shell's body, of the closure that builds the three pages
 //    (`shellPages` — the shell reads its keyboard and its size in there, so a
@@ -21,18 +21,19 @@
 //    note's last build to its words, the editors built;
 //  · for a UI test, every stretch in which the main thread did not come to rest.
 //
-//  In a Release build `ran` is empty, so a counted site costs nothing and
-//  nothing else here is compiled. The app's behaviour never depends on it.
+//  In a Release build what is compiled of this file is the sites' names
+//  (`MobileTapSite`) and `MobileTapProbe` with `ran`, whose body is empty: a
+//  counted site is one empty call there, which a build made with coverage
+//  counters still counts. The app's behaviour never depends on it.
 //
 //  It ACTS in one place, and only when a UI test presses it: the app has no door
 //  that puts a keyboard away while the capture box keeps its words, so the probe
 //  has one (`TapKeyboardAway`), there only under the UI test's launch.
 //
-//  Its readers: `MobileCaptureBoxTapTests` (in process, `snapshot()`), and
-//  `MobileCaptureBoxTapUITests` and `MobileCaptureBoxOpenUITests`, which launch
-//  the app with `launchKey` in its environment and read the same snapshot as the
-//  value of one accessibility element. The record:
-//  `notes/plans/fixes/vm-296-capture-box-lags.md` §10.
+//  A test in the app's own process turns it on with `start()` and reads
+//  `snapshot()`. A UI test launches the app with `launchKey` in its environment
+//  and reads the same snapshot as the value of one accessibility element. The
+//  record: `notes/plans/fixes/vm-296-capture-box-lags.md` §10.
 //
 
 import QuartzCore
