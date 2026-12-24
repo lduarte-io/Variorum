@@ -307,7 +307,7 @@ struct RefusalFaceWordsTests {
             let empty = try ops.createReading(name: "empty", kind: .book)
             let gathering = try Self.gathering(ops)
 
-            func page(_ reading: Reading) -> BookStructureModel {
+            @MainActor func page(_ reading: Reading) -> BookStructureModel {
                 BookStructureModel(session: session, readingID: reading.id)
             }
             let atItsLimit = page(full)
