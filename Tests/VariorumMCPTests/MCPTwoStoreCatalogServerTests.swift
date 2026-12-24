@@ -111,8 +111,9 @@ struct CatalogWorld: Sendable {
     // book's rule names, deleted, and the hidden wing's live tag.
     var deadWalk = "", studioGarden = "", walkBook = "", goneBook = "", walkLanes = ""
     var hiddenDeadTag = "", atticTopic = ""
-    // VX-1065, VX-146: a Home note under its own READ grant, sealed, one of its
-    // takes locked, a link and a file kept beside it (every store).
+    // VX-1065, VX-146, VX-148: a Home note under its own READ grant, sealed, one
+    // of its takes locked, a link and a file kept beside it, a comment deleted
+    // (every store).
     var guarded = ""
 }
 
@@ -345,6 +346,8 @@ struct MCPTwoStoreCatalogServerTests {
         try ops.lockVariant(guardedTake.id)
         _ = try ops.addReference(to: guarded.id, kind: .url, name: "example.com", url: "https://example.com/source")
         _ = try ops.addReference(to: guarded.id, kind: .file, name: "Paper.pdf", fileBookmark: Data("bookmark".utf8))
+        let guardedComment = try ops.addBlockComment(to: guardedBlock.block.id, text: "Taken back.")
+        try ops.deleteBlockComment(guardedComment.id)
         try ops.lockPost(guarded.id)
         w.guarded = guarded.id
         return w
@@ -577,6 +580,9 @@ struct MCPTwoStoreCatalogServerTests {
             for note in [w.secretNote, w.privateShared] {
                 _ = try ops.addReference(to: note, kind: .url, name: "zebra.example", url: "https://zebra.example")
             }
+            // VX-148: a deleted comment on the secret note.
+            let secretGone = try ops.addBlockComment(to: w.secretBlock, text: "zebra, taken back")
+            try ops.deleteBlockComment(secretGone.id)
             // VX-1065: a hidden note's take locked, and a hidden note sealed.
             try ops.lockVariant(w.secretTake)
             try ops.lockPost(w.atticNote)

@@ -107,6 +107,7 @@ struct MCPReadTools: Sendable {
             options.withLenses = try optionalBool(args, "with_lenses") ?? false
             options.withVersions = try optionalBool(args, "with_versions") ?? false
             options.withReferences = try optionalBool(args, "with_references") ?? false
+            options.withDeletedComments = try optionalBool(args, "with_deleted_comments") ?? false
             options.now = hooks.now()
             versionID = try optionalString(args, "version_id")
             // VX-172: read THROUGH a lens of this note — either
@@ -135,7 +136,7 @@ struct MCPReadTools: Sendable {
             }
         }
         let carriage = options.includeArchived || options.withTray || options.withLineage
-            || options.withLenses || options.withVersions || options.withReferences
+            || options.withLenses || options.withVersions || options.withReferences || options.withDeletedComments
         let withIDs = plain ? false
             : (try optionalBool(args, "with_ids") ?? false) || options.withCommits || !options.commitIDs.isEmpty
                 || carriage || options.page != nil || options.idsOnly
@@ -211,7 +212,7 @@ struct MCPReadTools: Sendable {
                         options: MCPNoteStructure.Options(
                             withCommits: options.withCommits, commitIDs: options.commitIDs,
                             includeArchived: options.includeArchived, withLineage: options.withLineage,
-                            now: options.now, idsOnly: options.idsOnly, page: options.page),
+                            withDeletedComments: options.withDeletedComments, now: options.now, idsOnly: options.idsOnly, page: options.page),
                         versionOf: noteID, echo: echo))
                 } else {
                     text = try Queries.variorumDocumentText(db, postID: versionID)

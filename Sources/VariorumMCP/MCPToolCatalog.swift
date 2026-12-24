@@ -398,7 +398,9 @@ enum MCPToolCatalog {
             version's read says neither locked nor sealed); with_references: true (the sources kept \
             beside the note, in the author's order: reference_id, kind — "url" or "file" — its name \
             when it has one, and a link's url; a file is only named, never opened or sent, and a \
-            saved version has none). \
+            saved version has none); with_deleted_comments: true (on each block that has any, \
+            deleted_comments: comment_id, text and deleted_at, newest first — restore_comment takes the \
+            comment_id and brings one back). \
             lens_id reads the note through one of its lenses, in either form: each block shows the \
             take the lens shows there, else its chosen take; with with_ids each block's \
             shown_take_id is that take and via says which ("lens" or "chosen"), and chosen still \
@@ -435,6 +437,8 @@ enum MCPToolCatalog {
                                           "description": "Add the note's saved versions (implies with_ids)."]),
                 "with_references": .object(["type": "boolean",
                                             "description": "Add the note's references (implies with_ids)."]),
+                "with_deleted_comments": .object(["type": "boolean",
+                                                  "description": "Add each block's deleted comments (implies with_ids)."]),
                 "version_id": .object(["type": "string",
                                        "description": "Read this saved version of the note instead."]),
                 "lens_id": .object(["type": "string",
@@ -1850,8 +1854,9 @@ enum MCPToolCatalog {
     static let restoreComment = MCPToolDeclaration(
         name: "restore_comment", rung: .edit, title: "Bring back a deleted comment",
         description: """
-            Bring a deleted comment back to its block, as the author's own restore does. Use the id \
-            from a read before it was deleted, or of one you deleted (delete_comment). A comment the \
+            Bring a deleted comment back to its block, as the author's own restore does. read_note with \
+            with_deleted_comments: true gives the comment_id; the id of one you deleted \
+            (delete_comment), or read before it was deleted, works too. A comment the \
             author chose to delete for good can't come back. One undo for the author deletes it \
             again. Returns JSON.
             """,

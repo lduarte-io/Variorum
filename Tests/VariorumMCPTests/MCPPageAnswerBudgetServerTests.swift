@@ -517,6 +517,42 @@ struct MCPPageAnswerBudgetServerTests {
         }
     }
 
+    /// Deleted comments (`with_deleted_comments`, VX-148) weigh with their block: a note of
+    /// twelve short blocks, each with a deleted 6,000-character comment, reads whole without
+    /// them and in full pages of at most 32,000 with them, tiling the note; a block whose
+    /// deleted comment is larger than the budget comes alone, whole.
+    @Test func deletedCommentsCountTowardThePage() async throws {
+        let h = try ServerHarness()
+        defer { h.tearDown() }
+        try await h.within {
+            let book = try h.operations.createReading(name: "drafts", kind: .book)
+            let note = try h.operations.createPost(title: "discussed")
+            _ = try h.operations.addPostToReading(note.id, to: book.id)
+            for index in 0..<12 {
+                let block = try h.operations.newBlock(in: note.id, text: "block \(index)", registeringUndo: false).block
+                let comment = try h.operations.addBlockComment(
+                    to: block.id, text: String(repeating: "c", count: index == 7 ? 40_000 : 6_000))
+                try h.operations.deleteBlockComment(comment.id)
+            }
+            let connection = try await h.connect(as: "claude-code")
+            _ = try h.approve("claude-code", spec(.book, book.id))
+
+            let unasked = try await pages(connection, ["note_id": .string(note.id), "limit": 50])
+            #expect(unasked.map(\.blocks.count) == [12], "without the ask, one page")
+            let asks: [String: Value] = ["note_id": .string(note.id), "with_deleted_comments": true]
+            let whole = try json(try await readNote(connection, asks))
+            for extra in [[:], ["ids_only": true]] as [[String: Value]] {
+                let read = try await pages(connection, asks.merging(["limit": 50]) { $1 }.merging(extra) { $1 })
+                print("VX-148 the deleted comments: \(sizes(read))")
+                try expectTheBudgetRule(read, limit: 50) { try cursor(h, container: note.id, block: $0) }
+                #expect(read.map(\.blocks.count) == [4, 3, 1, 4], "the 40,000-character one alone")
+                #expect(read.flatMap(\.blocks).map { canonical($0["deleted_comments"] ?? "none") }
+                        == blocksOf(whole).map { canonical($0["deleted_comments"] ?? "none") }, "tiled whole")
+            }
+            await h.hangUp(connection)
+        }
+    }
+
     // MARK: - A version page weighs its echoes
 
     /// A saved version's answer carries `version_id`, `version_of` and `saved_at` beside its

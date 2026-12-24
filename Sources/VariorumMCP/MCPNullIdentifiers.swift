@@ -120,7 +120,7 @@ struct MCPNullIdentifier: Error, Equatable, Sendable {
         // A book's duplicate: a flag.
         "with_copies",
         // `read_note`'s own asks: flags.
-        "with_references",
+        "with_references", "with_deleted_comments",
     ]
 
     // MARK: - The walk (the published schema, read back — VX-606's road)

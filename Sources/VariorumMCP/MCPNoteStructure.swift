@@ -38,7 +38,9 @@ import VariorumCore
 ///   `text_omitted: true` and is fetched by id (`commit_ids`, ≤20 per call,
 ///   always with text) — a bounded answer with complete reach (AF-10 (d));
 /// - **`with_references`** (VX-146): her reference panel's rows (`references`),
-///   the live read's alone — a saved version holds none.
+///   the live read's alone — a saved version holds none;
+/// - **`with_deleted_comments`** (VX-148): on each block that has some, the fold
+///   her comments panel shows under the live ones (`deleted_comments`).
 ///
 /// **Paging (VX-256):** with `page` the read is ONE keyset page of the note's
 /// placements in its own order (`(position, placement id)` on
@@ -77,6 +79,8 @@ enum MCPNoteStructure {
         var withVersions = false
         /// The note's REFERENCES (her reference panel's listing).
         var withReferences = false
+        /// Each block's DELETED comments (her comments panel's fold).
+        var withDeletedComments = false
         /// The tray's clock (the 30-day window is "now"-relative).
         var now = Date()
         /// VX-172: read the note THROUGH this lens — each block's
@@ -266,6 +270,11 @@ enum MCPNoteStructure {
             arguments: [json]) {
             comments[row["block_id"], default: []].append(["comment_id": row["id"] as String, "text": row["text"] as String])
         }
+        // VX-148: her comments panel's fold — deleted, never deleted forever,
+        // newest deletion first (the panel's own predicate) — for these blocks
+        // only; a block with none is absent.
+        let deletedComments = options.withDeletedComments
+            ? try Queries.deletedBlockComments(db, blockIDs: blockIDs) : [:]
         // The unpaged read's commits, under the note-wide budget; a PAGE reads
         // its commits once its blocks are weighed (`fitPage`).
         let commitLists = page == nil && (options.withCommits || !options.commitIDs.isEmpty)
@@ -334,6 +343,15 @@ enum MCPNoteStructure {
             var entry: [String: Any] = [
                 "block_id": blockID, "takes": entries, "comments": comments[blockID] ?? [],
             ]
+            if let deleted = deletedComments[blockID] {
+                entry["deleted_comments"] = deleted.map { comment -> [String: Any] in
+                    var said: [String: Any] = ["comment_id": comment.id, "text": comment.text]
+                    if let at = comment.deletedAt {
+                        said["deleted_at"] = DateFormatter.variorumISO8601.string(from: at)
+                    }
+                    return said
+                }
+            }
             if let shownTakeID { entry["shown_take_id"] = shownTakeID }
             if let via { entry["via"] = via }
             if let name: String = placement["name"], !name.isEmpty { entry["name"] = name }

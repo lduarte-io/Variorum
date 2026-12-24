@@ -211,8 +211,8 @@ One fresh `opus-implementer` per batch; each batch is one unit, none phase-sized
 | B1-1 | `starred: true` on `list_notes` rows (every listing shape) and `list_books` rows (books and gatherings) | A-1169-1 | DONE. `MCPListingStarsServerTests` red on the tree before (22 issues in 5 tests, its resting-bytes half green there), green after; stars on reachable and hidden things joined the two-store fixture, the walk green |
 | B1-2 | `locked: true` per take, `sealed: true` per note on `read_note`'s JSON forms, live reads only | A-1169-2 | DONE. `MCPReadLocksServerTests` red on the tree before (22 issues in 6 tests), green after; four two-store arms (`readFactsArms`), the walk green |
 | B1-3 | `with_references`: first what a saved version holds, then the read | A-1169-3 | DONE. A saved version holds no reference rows (FINDING F-B1-1). `MCPReadReferencesServerTests` red on the tree before (21 issues in 8 tests), green after; a references pin in the page-budget suite; five two-store arms, the walk green |
-| B1-4 | `with_deleted_comments`, and the `restore_comment` pointer both ways | A-1169-4 | NOT STARTED |
-| B1-5 | The two-store arms and the page-budget suites grown for the new carriage | G-2, G-6 | NOT STARTED |
+| B1-4 | `with_deleted_comments`, and the `restore_comment` pointer both ways | A-1169-4 | DONE. The fold for many blocks in one core read (`DeletedCommentsOfBlocksTests`: equal to the single read over every state, and its plan); `MCPReadDeletedCommentsServerTests` red on the tree before (16 issues in 7 tests), green after; five two-store arms, the walk green |
+| B1-5 | The two-store arms and the page-budget suites grown for the new carriage | G-2, G-6 | DONE. 14 arms in `readFactsArms` beside the listings' own (stars on reachable and hidden things); two pins in `MCPPageAnswerBudgetServerTests` |
 | B1-6 | The whole MCP module and the touched core suites, headless | — | NOT STARTED (PENDING) |
 | B1-7 | The comment pass over the touched files; this record brought current | — | NOT STARTED |
 
