@@ -502,7 +502,7 @@ The record is accepted. Checked, not trusted: the eight commits `aee855c32`…`e
 |---|---|---|
 | R | Required reading | DONE |
 | 1 | The schema commit: `sync_sent`, `v1_41_sync_sent`, the local-only registration, the recreation map | DONE (this commit): `SyncSentSchema`, `v1_41_sync_sent`, `SyncSchema.localOnlyTables`, `LocalMachineryRecreation.ddl`; `SyncSentSchemaTests` 3 of 3; the walk, the recreation, the export, import and classifier suites green unmodified (102 tests in 13 suites) |
-| 2 | The digest (D-2) and its unit tests | NOT STARTED |
+| 2 | The digest (D-2) and its unit tests | DONE (this commit): `Sync/SyncRowDigest.swift` (`SyncRow.contentDigest`, `differingColumns`); `SyncRowDigestTests` 12 of 12, a row of every synced table through the wire with a whole REAL, a fraction and the negative zero |
 | 3 | Written before the call (D-3) and its pins | NOT STARTED |
 | 4 | The one function, its two call sites, the clears, the harness invariant, the counters (D-4, D-6, D-7) | NOT STARTED |
 | 5 | The echo check (D-10): the hook, the harness, the Debug app's wiring | NOT STARTED |
