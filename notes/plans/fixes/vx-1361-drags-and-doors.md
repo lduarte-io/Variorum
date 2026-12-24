@@ -137,8 +137,8 @@ Open beside this run: VX-1259 (the 1.7 release notes and skills), VX-1334 (`Sour
 | # | Item | State |
 |---|---|---|
 | 0 | Kickoff: worktree, branch, the in-flight row on main (`577748a99`), VX-1361 In Progress, announced to the stage holder, this plan | DONE 2026-12-23 |
-| 1 | Batch 1 — a note row's drag carries a declared type (VX-1336) | **BUILT, READY** (the record `notes/plans/vx-1361/batch-1-note-row-token.md`; the fix `4539799e3`, the pins `e62378be7`, the seam `805435a7f`; both trees built). The three source pins were seen red before the fix and green after it, headless; the hosted legs (O1, F1, F2) and the walk are REQUESTED of the stage holder and PENDING. Nothing hosted has run and nothing is walked |
-| 2 | Batch 2 — the sidebar's drops (VX-1337's import and Open-list halves · VX-1338) | BRIEFED 2026-12-24; its implementer reads and traces, and writes nothing under `App/` before LIFT |
+| 1 | Batch 1 — a note row's drag carries a declared type (VX-1336) | **BUILT; THE HOSTED WINDOW RUN 2026-12-23 23:45–23:54** ("BATCH 1 — THE WINDOW, RUN" below): the old tree red in exactly the five predicted tests, the fixed tree green on the pins, 619 of 619 runnable regression tests passed. The record `notes/plans/vx-1361/batch-1-note-row-token.md`; the fix `4539799e3`, the pins `e62378be7`, the seam `805435a7f`. **NOT WALKED YET** — the walk is queued with the stage holder; the batch stays open until it is read |
+| 2 | Batch 2 — the sidebar's drops (VX-1337's import and Open-list halves · VX-1338) | BRIEFED; LIFT given (batch 1's hosted window has run); its implementer spawned 2026-12-23 23:58 |
 | 3 | Batch 3 — the Bookcase's and Snippets' drops (VX-1357 · VX-1358) | NOT STARTED |
 | 4 | Batch 4 — the grips (VX-1391 · VX-1359) | NOT STARTED |
 | 5 | Batch 5 — words where a door fails or does nothing (VX-1362 · VX-1348) | NOT STARTED |
@@ -196,6 +196,16 @@ The three kickoff questions (HER QUESTIONS). Every PROVISIONAL a batch makes is 
 **The walk checklist you leave in your WINDOW PLAN** covers at least: a Library row and a Pool row, each held over and dropped on (a) the sidebar's empty area, (b) Write's text in a second window, (c) the Snippets area's dashed zone — nothing minted, nothing typed, no "Imported" line; (d) a Library row dropped on a Bookcase book row in a second window — the note joins; (e) the same onto the sidebar row of leg E6. Say for each whether the pointer shows the copy badge during the hold.
 
 **Reserved (STOP-AND-RETURN, beyond the traps' list):** any wish to change what a drop does; any source whose honest payload is unclear (is this text, or an id?); the Snippets rows' `PoolViewModel.dragProvider(blockID:)` if it publishes anything but its own declared type — write down what it publishes and stop before changing it, because the editor's pool branch reads it.
+
+### BATCH 1 — THE WINDOW, RUN (2026-12-23 23:45:27–23:53:57, claim `vx-1361` on the stage holder's GO, the orchestrator's hands; every leg `test-without-building` through `Tools/hosted-run --targeted` on the prebuilt trees of the batch record's WINDOW PLAN; normal host; load 34 at the claim, 19 at F2's start; evidence in the ignored `App/Variorum/DerivedData/vx1361-b1-w/`)
+
+| Leg | The run's own line | Read |
+|---|---|---|
+| O1 — the pins on the OLD tree | "✘ Test run with 36 tests in 4 suites failed after 23.323 seconds with 27 issues." | 36 executed, 4 suites named and 4 executed; 5 failed, 31 passed. **Exactly the five predicted:** `DragPayloadTests.everyDragHandsADeclaredToken` (4 issues) · `.everyTargetThatTakesTextIsNamed` (1) · `.aBooksRowTakesANotesTokenThroughItsOneHandler` (2) · `.aNotesRowDroppedInANotesTextLeavesItsWordsAlone`, both rows (8) · `.aNotesRowDroppedOnAnImportDoorMintsNothing`, both rows (12). Each red for its traced reason (the old rows hand a `String`; the editor's four steps accept it and the id stands in the text and the store; each import door takes it), none for a compile error. No pin is hollow |
+| F1 — the pins on the FIXED tree | "✔ Test run with 36 tests in 4 suites passed after 22.810 seconds." | 36 executed, 4 of 4 suites |
+| F2 — the 103 regression suites, FIXED | "✔ Test run with 631 tests in 103 suites passed after 379.355 seconds." | **Not as predicted in one number:** 619 executed against the plan's floor of 620, so the runner's own verdict reads "ZERO EXECUTED (2)" and the leg is not called green by that verdict. From the result bundle: all 103 named suites are in it; 101 executed, 619 passed, 0 failed; 2 are opt-in suites skipped whole by their own knobs — `DebugOracleSingletonWindowTests` (7 tests) and `LibraryListFaceRigTests` (5). 631 − 12 = 619: the plan's floor was miscounted by one (the two gated suites were left in the mechanically derived list). Nothing failed and nothing ran zero by a wrong name |
+
+After each leg: zero Variorum instances by path, 0 new `Variorum-*.ips` since 23:45, no Problem Reporter. The throwaway old worktree is removed. The result lines went to the stage holder with the miscount said; a re-run at a floor of 619 is its call.
 
 ### BATCH 2 BRIEF — the sidebar's drops light where they act and say what they did (VX-1337's import and Open-list halves · VX-1338)
 
