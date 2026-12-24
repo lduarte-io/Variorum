@@ -8,9 +8,7 @@
 //  behind it: a target that refused a file would swallow it, with nothing lit
 //  and nothing said, where the board an inch away imports it. So whatever
 //  stands on the board takes its own drags and hands a file to the board's own
-//  import, which lights the board and lands it exactly as beside the rows. The
-//  board's own target is this one too, with no drags of its own: a file crosses
-//  between it and what stands on it, and all of them share one light.
+//  import, which lights the board and lands it exactly as beside the rows.
 //
 
 import CoreTransferable
@@ -60,11 +58,10 @@ struct OnBoardDrop: DropDelegate {
     }
 
     func dropUpdated(info: DropInfo) -> DropProposal? {
-        if take(info) != nil { return DropProposal(operation: .copy) }
-        // One light for the whole board, set by every target on it: the next
-        // one's arrival may come before this one's departure puts it out.
-        if !board.targeted { board.dropEntered(info: info) }
-        return board.dropUpdated(info: info)
+        // Never a light set here: SwiftUI sends one more update as AppKit
+        // concludes a drop, after `performDrop` and with no exit to follow
+        // (`notes/plans/vx-1361/probes/light-after-a-drop.swift.txt`).
+        take(info) != nil ? DropProposal(operation: .copy) : board.dropUpdated(info: info)
     }
 
     func dropExited(info: DropInfo) {

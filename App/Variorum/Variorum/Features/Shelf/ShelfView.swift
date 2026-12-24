@@ -127,8 +127,12 @@ struct ShelfView: View {
     /// The book row a NOTE's row is held over; it lights while the drop there
     /// would act (`ShelfViewModel.noteDropLights`).
     @State private var noteDropTarget: String?
-    /// 13n-a: a FILE drag is over the board (the import drop's outline).
-    @State private var importDropTargeted = false
+    /// 13n-a: what a FILE is held over — the board, a row or a header standing
+    /// on it. Any of them outlines the board, and each puts out only the light
+    /// it set: the next one's arrival may come before this one's departure.
+    @State private var importDropPlace: String?
+    /// The board itself, among those places (the others go by their ids).
+    private static let boardPlace = "board"
     // (13s-b U1a, R-13s-3: the `listContentHeight` hug that seated the
     // quick-entry box right under the rows — batch 9's R102 — is retired;
     // the box is back at the board's foot. See `body`.)
@@ -201,13 +205,13 @@ struct ShelfView: View {
             // outline draws only while a file drag is over it — light only
             // where a drop acts (§12's false-offer rule). What stands on the
             // board — a row, a header — is asked before the board is, and hands
-            // it the file (`OnBoardDrop`, the board's own target too). The
-            // board stays put: the new book appears on it — the drop is a
-            // CONTEXT MINT (ladder F2; §12), landing on the shelf the board is
-            // solo'd on, unshelved from All — and the receipt names what landed.
-            .onBoardDrop(OnBoardDrop(takes: [], board: importDrop))
+            // it the file (`OnBoardDrop`). The board stays put:
+            // the new book appears on it — the drop is a CONTEXT MINT (ladder
+            // F2; §12), landing on the shelf the board is solo'd on, unshelved
+            // from All — and the receipt names what landed.
+            .onDrop(of: BookcaseImportDrop.types, delegate: importDrop(over: Self.boardPlace))
             .overlay {
-                if importDropTargeted { ImportDropOutline(tokens: tokens) }
+                if importDropPlace != nil { ImportDropOutline(tokens: tokens) }
             }
             // THE BAND (her drawing, VX-307 U2b; VX-292 U4): the cards between the listing and the entry line, the
             // main column's full width. The tour offer's card on top (PROVISIONAL P-292-13 — the band's top card is
@@ -399,10 +403,13 @@ struct ShelfView: View {
     }
 
     /// The board's import — the board's own drop, and what a row or a header
-    /// standing on it hands a file to.
-    private var importDrop: BookcaseImportDrop {
+    /// standing on it hands a file to; `place` says which of them this is.
+    private func importDrop(over place: String) -> BookcaseImportDrop {
         BookcaseImportDrop(
-            session: session, shelfID: model.mintShelfID, targeted: $importDropTargeted,
+            session: session, shelfID: model.mintShelfID,
+            targeted: Binding(
+                get: { importDropPlace == place },
+                set: { importDropPlace = $0 ? place : (importDropPlace == place ? nil : importDropPlace) }),
             deliver: { speech in
                 switch speech.kind {
                 case .receipt: session.status.receipt(speech.text)
@@ -616,7 +623,7 @@ struct ShelfView: View {
                     Task { await model.reshelve(readingID, to: section.shelfID) }
                 }
             },
-        ], board: importDrop))
+        ], board: importDrop(over: section.id)))
         .help(collapsed ? "Show this shelf's books" : "Fold this shelf away")
         if case .shelf(let shelf) = section.kind {
             label.contextMenu { ShelfMenu(shelf: shelf, model: model, actions: shelfMenuActions) }
@@ -737,7 +744,7 @@ struct ShelfView: View {
         }
         // The row's one target, since AppKit asks only the front one: a book in
         // my order, a note anywhere, and a file for the board behind it.
-        .onBoardDrop(OnBoardDrop(takes: rowTakes(reading.id, placing: placing), board: importDrop))
+        .onBoardDrop(OnBoardDrop(takes: rowTakes(reading.id, placing: placing), board: importDrop(over: reading.id)))
         .contextMenu { bookMenu(book) }
         #if DEBUG
         // F-B2-5's oracle: what this row last DREW. A row view that froze

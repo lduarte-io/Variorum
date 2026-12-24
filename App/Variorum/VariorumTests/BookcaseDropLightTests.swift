@@ -395,8 +395,11 @@ struct BookcaseDropLightTests {
 
     /// **RED ON OLD** (the row and the header refused the file, and nothing
     /// behind them was asked). The board lights whole, as it does beside them,
-    /// and the file becomes the note it becomes there.
-    @Test(arguments: ["a book's row", "a section's header"])
+    /// and the file becomes the note it becomes there. Dropped, the outline is
+    /// out, on the bare board too: SwiftUI sends a target one more update after
+    /// its drop, and a light set on an update would stand from then on. That
+    /// line guards the lit target's own rule and is not red on old.
+    @Test(arguments: ["a book's row", "a section's header", "the bare board"])
     func aFileOverWhatStandsOnTheBoardIsTheBoardsImport(_ place: String) async throws {
         var book: Reading!
         try await withBoard { ops in
@@ -411,15 +414,19 @@ struct BookcaseDropLightTests {
             defer { pasteboard.releaseGlobally() }
 
             let row = try board.row(book)
-            let point = place == "a book's row" ? CGPoint(x: row.midX, y: row.midY) : CGPoint(x: row.midX, y: row.minY - 10)
-            let target = try board.front(at: point)
-            let light = try await held(pasteboard, over: target, on: board, in: try board.boardEdge(), contrast: 1.5)
+            let y = place == "a book's row" ? row.midY : place == "a section's header" ? row.minY - 10 : row.maxY + 80
+            let target = try board.front(at: CGPoint(x: row.midX, y: y))
+            let edge = try board.boardEdge()
+            let before = try DropPicture(board.hosting)
+            let light = try await held(pasteboard, over: target, on: board, in: edge, contrast: 1.5)
             #expect(light.operation == .copy, "\(place) takes the file")
             #expect(!light.changed.isEmpty, "the board's own outline lights over \(place)")
 
             let info = board.info(pasteboard, over: target)
             _ = await SwiftUIDropDrive.hold(info, over: target)
             #expect(await SwiftUIDropDrive.drop(info, on: target))
+            #expect(try DropPicture(board.hosting).changes(since: before, in: edge, contrast: Self.atAll).isEmpty,
+                    "dropped on \(place): the outline is out")
             let landed = await SwiftUIDropDrive.wait(upTo: 4) {
                 ((try? await board.session.database.read {
                     try Int.fetchOne($0, sql: "SELECT COUNT(*) FROM container WHERE kind = 'post'")
