@@ -280,7 +280,7 @@ struct QuickNoteParkTests {
     /// **The pad closed with nothing but tokens in it**: a capture of tokens
     /// alone is refused, never dropped, so closing parks it and the next summon
     /// opens with it, its picked tags beside it. Words added then file one note
-    /// and leave nothing parked (PROVISIONAL, QUESTIONS #127(f)).
+    /// and leave nothing parked (QUESTIONS #127(f)).
     ///
     /// RED ON OLD: the close took it for an empty pad and nothing was parked.
     @Test func aPadClosedWithOnlyTokensIsParkedAndComesBack() async throws {

@@ -201,8 +201,8 @@ struct CaptureMicrosyntaxDoorTests {
 
     /// **A capture of nothing but tokens has no note for a tag to go on, and it
     /// is still hers**: ⏎ keeps the box, the name choice and the picked tags as
-    /// they were, and one line says why nothing was filed (PROVISIONAL, QUESTIONS
-    /// #127(f)). An empty box is another thing, and still clears in silence
+    /// they were, and one line says why nothing was filed (QUESTIONS #127(f)). An
+    /// empty box is another thing, and still clears in silence
     /// (`anEmptyBoxFilesNothingAndSaysNothing`).
     ///
     /// RED ON OLD: the box was emptied and no line was set.

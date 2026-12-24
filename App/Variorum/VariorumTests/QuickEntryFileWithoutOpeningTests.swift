@@ -332,7 +332,7 @@ struct QuickEntryFileWithoutOpeningModelTests {
 
     /// Nothing but tokens is no empty box: ⌘⏎ keeps it as ⏎ does, with the line
     /// under it, and the status line stays quiet because nothing was filed. The
-    /// button is grey, so only the key gets here (PROVISIONAL, QUESTIONS #127(f)).
+    /// button is grey, so only the key gets here (QUESTIONS #127(f)).
     ///
     /// RED ON OLD: the box was emptied and no line was set.
     @Test func tokensAloneKeepTheBoxAndTheStatusLineStaysQuiet() async throws {
