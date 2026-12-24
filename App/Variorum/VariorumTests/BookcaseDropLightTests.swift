@@ -283,8 +283,10 @@ struct BookcaseDropLightTests {
 
             let moving = board.info(pasteboard, over: names[3])
             _ = await SwiftUIDropDrive.hold(moving, over: names[3])
-            #expect(await SwiftUIDropDrive.drop(moving, on: names[3]))
-            _ = await SwiftUIDropDrive.wait(upTo: 3) { board.model.shelves.map(\.name) == ["Ideas", "Work", "Later"] }
+            await SwiftUIDropDrive.withRandomSource(outsideTheTest: {
+                #expect(await SwiftUIDropDrive.drop(moving, on: names[3]))
+                _ = await SwiftUIDropDrive.wait(upTo: 3) { board.model.shelves.map(\.name) == ["Ideas", "Work", "Later"] }
+            })
             #expect(board.model.shelves.map(\.name) == ["Ideas", "Work", "Later"], "it landed at the line")
         }
     }
