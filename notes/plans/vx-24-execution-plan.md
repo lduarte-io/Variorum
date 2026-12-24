@@ -988,7 +988,7 @@ The first is new. The second to the sixth are the import's and export's existing
 
 | Piece | Status |
 |---|---|
-| 3. the reader's two rows in the folder test | OPEN. Checked first: all eighteen files' SHA-256 are the ones recorded (sixteen in batch 3's table, two in `from-the-reader.md`). The run is PENDING |
+| 3. the reader's two rows in the folder test | DONE, the commit that flips this row: `callouts` opens and `refused-callout` is refused, by the table and by the Mac. All eighteen files' SHA-256 were checked before the run and are the ones recorded (sixteen in batch 3's table, two in `from-the-reader.md`). With the reader's folder named, 15:01 on 2026-12-24: "✔ Test theCheckAnswersEveryFileOfTheReadersAsTheReaderDoes() passed after 0.679 seconds.", each file answered as the reader answers it, `refused-callout` by `malformed(at: "passages[0].callout.kind")`. (Red without the two rows: §6g's record.) |
 | 1. the undo hint on the two new receipts | NOT-STARTED |
 | 2. a file cut short refused as damaged | NOT-STARTED |
 | the rehearsal, red and then green | NOT-STARTED |

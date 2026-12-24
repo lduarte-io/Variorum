@@ -299,10 +299,10 @@ struct PublishedImportTests {
     /// settle, never for this test.
     private static let readersOutcomes: [String: Bool] = [
         "refused-working": false, "refused-kind": false, "refused-number": false, "refused-belt-top": false,
-        "refused-belt-passage": false, "refused-belt-take": false, "refused-belt-reading": false,
+        "refused-belt-passage": false, "refused-belt-take": false, "refused-belt-reading": false, "refused-callout": false,
         "1-second-opening-private": true, "2-both-openings-both-endings": true,
         "3-a-third-ending-no-reading-picks": true, "4-the-same-sentence-twice": true, "5-out-of-order": true,
-        "ids-that-are-field-names": true, "unknown-fields": true, "markup": true, "formatted-poem": true,
+        "ids-that-are-field-names": true, "unknown-fields": true, "markup": true, "formatted-poem": true, "callouts": true,
     ]
 
     /// Runs where `VX24_READER_FIXTURES` names the folder, which is in the
