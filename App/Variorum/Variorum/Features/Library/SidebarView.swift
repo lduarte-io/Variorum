@@ -1698,6 +1698,14 @@ enum SidebarGeometry {
         openListEndZones[bodyKey(for: workspace)] = frame
     }
 
+    /// **The import's lit outline, as drawn** (global; absent while the column
+    /// is dark), keyed by the column's workspace.
+    static var importOutlines: [String: CGRect] = [:]
+
+    static func recordImportOutline(_ frame: CGRect?, for workspace: WorkspaceModel) {
+        importOutlines[bodyKey(for: workspace)] = frame
+    }
+
     /// **VX-424 — the FIRST Open row's two drop halves, as laid out** (global;
     /// upper, lower), keyed like every oracle here.
     static var openListFirstRowHalves: [String: (upper: CGRect, lower: CGRect)] = [:]
@@ -1736,6 +1744,7 @@ enum SidebarGeometry {
         openListDrags[key] = nil
         openListLines[key] = nil
         openListEndZones[key] = nil
+        importOutlines[key] = nil
         openListFirstRowHalves[key] = nil
         openListFirstRowCloses[key] = nil
         openRowLabels[key] = nil
