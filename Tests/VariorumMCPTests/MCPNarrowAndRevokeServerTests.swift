@@ -18,9 +18,9 @@ import Testing
 // a locked take, a reference, a deleted comment and tags on itself and on its block, in a
 // starred book of its own, waiting at another book's Arrivals — is minted in the first
 // alone, by its own operations value with its own ids and clock (`hiddenOperations`), so
-// every other row aligns. The second
-// store is the one where it never existed; it is asked with the same strings, which name
-// nothing there. For every way out of reach and every arm:
+// every other row aligns. The second store is the one where it never existed; it is asked
+// with the same strings, which name nothing there. For every way out of reach and every
+// arm:
 //
 // - BEFORE, the first store's answer shows the subject and differs from the second's (an
 //   arm that never showed it proves nothing);

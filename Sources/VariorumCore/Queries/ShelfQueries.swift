@@ -246,15 +246,13 @@ extension Queries {
     /// to its own `created_at` (PROVISIONAL P-13id-U1-5), so a brand-new
     /// empty book sorts by its birth rather than last.
     ///
-    /// Cost, said exactly (true since ladder A round 1's MINOR 2 — before it
-    /// the member-stamp GROUP BY aggregated the whole store): one GROUP BY
+    /// Cost, said exactly: one GROUP BY
     /// over the wing's book memberships, the wing's readings driving
     /// (`wingMemberStampsSQL` — each note a primary-key seek into
     /// `container`), plus one assembly per GATHERING (∝ the library's
     /// notes, not what it gathers — `assembleReading`; the `bookWordCounts`
-    /// smart arm's class, minus the text), plus
-    /// (13i-d U4) the archived-member GROUP BY (the wing's books drive; the
-    /// same seeks). Never per render; never held.
+    /// smart arm's class, minus the text), plus the archived-member GROUP BY
+    /// (the wing's books drive; the same seeks). Never per render; never held.
     public static func bookcaseAggregates(
         _ db: Database, wingID: String
     ) throws -> BookcaseAggregates {

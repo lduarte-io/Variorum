@@ -1,9 +1,10 @@
 import Foundation
 import GRDB
 
-// **IS A TAG STILL WORN? — THE ONE BRAIN** (VX-825, the VX-809 run, batch 1 —
-// A-809-9; shared with VX-840's Settings ▸ Tags unused-tag sweep, built in
-// VX-828's run: both doors consume THIS predicate, never a twin).
+// **IS A TAG STILL WORN? — THE ONE BRAIN** (A-809-9), shared by the wire's
+// `remove_tag` and Settings ▸ Tags' unused-tag sweep: both doors consume THIS
+// predicate, never a twin. `tagsWorn` below reads the same rule from the notes'
+// side.
 //
 // A tag is WORN while it — or any live tag under it (its subtree, by the
 // materialized path: `deleteTag` deletes the subtree, so a tag whose child is
@@ -16,12 +17,11 @@ import GRDB
 //
 // The SCOPE decides which wearers count:
 // - `.library` — her own surface: every live wearer in the library, snippets
-//   included. `countingTrashRevivable` (VX-840's Trash judgment — A-809-1's
-//   lean, TRANSFERRED with VX-840 to VX-828, theirs to pass): also count an
+//   included. `countingTrashRevivable` (VX-840): also count an
 //   application a restore would bring back — a tombstoned row on the exact
 //   stamp of its tombstoned (not purged) wearer, the cascade victims
 //   `restoreContainer` / `restoreBlock` revive;
-// - `.reach` — the MCP door (her R-825: an answer is a pure function of the
+// - `.reach` — the MCP door (R-825: an answer is a pure function of the
 //   client's reachable state): only wearers whose NOTE `readable` admits. The
 //   closure takes candidate note ids in batches and answers the ones the
 //   client can read; nothing else about the library enters the answer, so a

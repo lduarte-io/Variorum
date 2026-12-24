@@ -777,7 +777,7 @@ struct MCPReadTools: Sendable {
     /// answers the stale sentence, a hidden waiter's id exactly as one naming nothing.
     ///
     /// One read snapshot, then the activity line in its own short write. ∝ the book's
-    /// waiting rows (`bookArrivals`' own bound), then the page.
+    /// own rows, members and arrivals alike (`bookArrivals`' own bound), then the page.
     private func listArrivals(_ args: [String: Value], clientName: String) throws -> Outcome {
         let bookID = try requiredString(args, "book_id")
         let limit = min(max(try optionalInt(args, "limit") ?? Self.defaultPageSize, 1), Self.maxPageSize)
@@ -863,9 +863,10 @@ struct MCPReadTools: Sendable {
     ///
     /// One read snapshot, then the activity line in its own short write. ∝ the notes in
     /// the client's reach within the asked scope, with the blocks they place — the class
-    /// `list_wings`' note counts sit in, each page reading the whole scope again — never
-    /// the corpus beyond it. (A wing asked for without a grant on it reads the narrower
-    /// grants' notes, whatever their wing, and keeps that wing's.) One statement for each
+    /// `list_wings`' note counts sit in, each page reading the whole scope again; a
+    /// granted gathering costs its assembly (`gatheringListedNoteIDs`). (A wing asked for
+    /// without a grant on it reads the narrower grants' notes, whatever their wing, and
+    /// keeps that wing's.) One statement for each
     /// reached wing's notes, one in all under the open book; one for the tags they wear;
     /// one for those tags' paths; and the facts of the wearers alone, a batch at a time.
     private func listTags(_ args: [String: Value], clientName: String) throws -> Outcome {

@@ -261,12 +261,11 @@ extension Queries {
     /// Assembles a reading: curated memberships by `(position, id)` or the
     /// smart predicate, ordered by `sort_field`/`sort_dir`, capped by
     /// `max_posts`, sectioned by the book's live CHAPTERS where they exist
-    /// (curated only — Phase 13b 3B, N13; the book view's grouped order:
-    /// chapters by position, unfiled entries trailing) else by the
-    /// grouping tag. A missing or tombstoned
-    /// reading assembles empty (tolerant read). Tombstoned posts are
+    /// (curated only; the book view's grouped order: chapters by position,
+    /// unfiled entries trailing) else by the grouping tag. A missing or
+    /// tombstoned reading assembles empty (tolerant read). Tombstoned posts are
     /// excluded; archived posts are excluded too (domain archive =
-    /// kept-but-out-of-view, AppSpec §6 — PROVISIONAL, see phase closeout).
+    /// kept-but-out-of-view, AppSpec §6).
     /// A BOOK's cost is ∝ its own extent, never the corpus (P1): membership
     /// and grouping resolve through indexed per-post probes. A GATHERING's is
     /// NOT ∝ what it gathers: a rule of tags is evaluated for every note row
@@ -274,19 +273,17 @@ extension Queries {
     /// each of them (`ruleSQL`) — ∝ the library's notes × the rule's terms ×
     /// the wing's tags, the plan `notePoolListing`'s doc states.
     ///
-    /// `limit` (Phase 10, additive): a caller-side window over the ordered
+    /// `limit`: a caller-side window over the ordered
     /// assembly — a HELD observation must bound its standing fetch (the
     /// `observeLibrary` discipline; the book view passes its window). The
     /// effective cap is the smaller of `limit` and the reading's own
     /// `max_posts`. One-shot callers omit it.
     ///
-    /// `order` (13c 2D, additive — A31): read this assembly in a DIFFERENT
+    /// `order`: read this assembly in a DIFFERENT
     /// order than the book's own, without writing anything. See
-    /// `ReadingOrder`. nil = the book's stored order, exactly as before.
+    /// `ReadingOrder`. nil = the book's stored order.
     ///
-    /// `filter` (13i-b U4 — the sitting record §18.1, her ORIGINAL sitting
-    /// ask: "being able to filter a book within itself for a subset of the
-    /// tags"; mechanics here, the filter bar's FACE 13i-d's): a VIEW-LOCAL
+    /// `filter`: a VIEW-LOCAL
     /// tag/star rule over this reading's ASSEMBLY — a read, never membership
     /// (nothing is written; a member the filter hides is still a member). The
     /// grammar is the gathering rule's own (`RuleTerm`, the ★ context read
@@ -295,25 +292,21 @@ extension Queries {
     /// predicate she was looking through. It filters what the reader SEES:
     /// after the reading's own cap (`max_posts` — a capped book's filtered
     /// view never reaches past its cap), before the caller's `limit` window.
-    /// nil = unfiltered, byte-identical to before.
+    /// nil = unfiltered.
     ///
-    /// **THE PIN FLOAT (VX-803 — her ruling, the run record
-    /// `notes/plans/fixes/vx-808-arrivals-books.md` §3: "SEVERAL pins allowed;
-    /// the pinned group floats on top and orders among itself by the book's own
-    /// sort"; "pins hold EVERYWHERE — Outline, Index, Book, Read and the ⌘↑/⌘↓
-    /// stepper alike").** A BOOK's pinned memberships (`rp.pinned_at` non-NULL)
+    /// **THE PIN FLOAT** (`notes/plans/fixes/vx-808-arrivals-books.md` §3): a
+    /// book takes several pins, and they hold everywhere its order renders. Its
+    /// pinned memberships (`rp.pinned_at` non-NULL)
     /// sort ahead of the rest, and the pinned group orders among itself by the
-    /// very sort term below — the stored pair or the A31 override, `(position,
+    /// very sort term below — the stored pair or `order`'s override, `(position,
     /// id)` under manual. It lives HERE, in the one ORDER BY every book mode
     /// reads, and nowhere else: a view re-deriving it is the smell. In a
     /// CHAPTERED book the float is WITHIN each chapter (and within the unfiled
     /// group) — chapters stay the frame, so `BookStructureModel.grouped`, which
     /// re-buckets by chapter keeping this order, needs no second rule
-    /// (PROVISIONAL P-808-B4-2, the B4 fork's (e), A-808-12). A gathering has no
-    /// membership rows and never floats.
+    /// (P-808-B4-2). A gathering has no membership rows and never floats.
     ///
-    /// `ignoringCap` (VX-1026 — the VX-1085 run, batch 6; additive, default
-    /// false = byte-identical): the same order with `max_posts` NOT applied —
+    /// `ignoringCap`: the same order with `max_posts` NOT applied —
     /// every member, in the order the book shows them. The MCP door's book
     /// listing reads it so a member the client cannot reach never takes a cap
     /// slot from one it can (R-825: no answer may vary with what the client

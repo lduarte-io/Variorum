@@ -51,8 +51,8 @@ import VariorumCore
 /// block and always holding one, so a block larger than its page has left comes
 /// alone; every carriage ask reads for THAT page's blocks only (∝ the page,
 /// P1), the note-wide lists (`with_tray`, `with_versions`, `with_references`,
-/// `dangling_picks`) riding the first page, which also says `block_count`; `next_cursor` comes
-/// back only while blocks remain. Pages are NOT a snapshot (each its own
+/// `dangling_picks`) riding the first page, which also says `block_count`;
+/// `next_cursor` comes back only while blocks remain. Pages are NOT a snapshot (each its own
 /// transaction — P-VX256-2). `idsOnly` answers every take's `sha256`
 /// (`MCPTextDigest`) in place of its text. With neither, the read is the whole
 /// note, each take with its text.

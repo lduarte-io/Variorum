@@ -9,8 +9,8 @@ import Testing
 /// VX-1137 — `list_books` counts what each place holds that the client can read, and asks
 /// the grant facts behind every count ONCE a call (A-1169-12,
 /// `notes/plans/vx-1169-execution-plan.md`). The facts ask each gathering any live grant
-/// names about the notes they are given, so asking them place by place ran one membership
-/// statement for each place times each granted gathering.
+/// names about the notes they are given, so asking them place by place would run one
+/// membership statement for each place times each granted gathering.
 @Suite("VX-1137 — list_books asks the grant facts once a call")
 struct MCPListBooksFactsOnceTests {
     private static let client = "claude-code"

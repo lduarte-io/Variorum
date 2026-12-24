@@ -371,19 +371,15 @@ extension Queries {
 
     /// **One deleted take of THIS note**, for the tray's leaving section.
     ///
-    /// Her third-sitting ruling: *"the tray of a note should have an honest
-    /// trash section with everything being deleted, so it's never a surprise
-    /// — and takes can be shown in that per note trash, albeit maybe not
-    /// shown by default, so you can always see a list of what will be
-    /// deleted."* Takes left the GLOBAL Trash by her D1 ruling (a take alone
-    /// is too small to make sense of); this is the note-scoped AUDIT lens
-    /// that replaces nothing and hides nothing.
+    /// The tray says everything that is being deleted, so a deletion is never a
+    /// surprise. The GLOBAL Trash lists no takes (a take alone is too small to
+    /// make sense of); this is the note-scoped AUDIT lens, which replaces
+    /// nothing and hides nothing.
     ///
     /// It carries its BLOCK's identity because a take row that does not name
-    /// its block is the uselessness her A3 ruling named — `name` and the
-    /// block's default text are both here so the face can run them through
-    /// `tocHandle`, the one block-naming rule, rather than inventing a
-    /// second one.
+    /// its block says nothing useful — `name` and the block's default text are
+    /// both here so the face can run them through `tocHandle`, the one
+    /// block-naming rule, rather than inventing a second one.
     public struct TrayTake: Equatable, Sendable, Identifiable {
         /// The variant row — the id `restoreVariant` and `requestPurge` take.
         public let variantID: String

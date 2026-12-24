@@ -1,10 +1,8 @@
 import Foundation
 import GRDB
 
-// 13i-b U2 — THE ARRIVALS FACE's read side (the 13i-b plan §3; the sitting
-// record §4, her clutter mandate: *"it's important to me that the UI of a book
-// not start to feel excessively cluttered"* — so the face is INVISIBLE when
-// this answers zero, and one muted line expanding inline when it does not).
+// THE ARRIVALS' read side: what waits at a book's door, for its face and for the
+// MCP door's `list_arrivals`. The face is INVISIBLE when this answers zero.
 //
 // ONE fetch answers both halves the face needs: the COUNT the line says, and
 // the first `limit` pending rows the expansion lists (`limit: 0` = the count
@@ -19,9 +17,9 @@ import GRDB
 // drive from `container` and scan every note in the corpus). So the work is ∝
 // the BOOK's live pair rows (its members and its arrivals), never the corpus,
 // and the listing joins at most `limit` notes. Strictly "∝ the pending set"
-// would need an index on `(reading_id, status)` — a SCHEMA change, which this
-// phase forbids; the book-scoped class is the shelf count's own, and the
-// statement is pinned on its PLAN (`ArrivalQueriesTests`).
+// would need an index on `(reading_id, status)`; the book-scoped class is the
+// shelf count's own, and the statement is pinned on its PLAN
+// (`ArrivalQueriesTests`).
 //
 // A held observation of this re-fetches whenever `container` is written (the
 // note join reads it, and an autosave rewrites the row), so the re-fetch rides
@@ -29,7 +27,7 @@ import GRDB
 // above; `removeDuplicates` keeps the face from invalidating on an unchanged
 // answer (the `AppDatabase.observe` contract).
 extension Queries {
-    /// One note waiting at a book's door (13i-a's `status='arrival'` row).
+    /// One note waiting at a book's door (its live `status='arrival'` row).
     public struct BookArrival: Equatable, Sendable, Identifiable {
         /// The ARRIVAL ROW's id (`reading_post.id`) — what `seatArrival` /
         /// `dismissArrival` take. Deliberately not the note's id: a note
@@ -45,13 +43,12 @@ extension Queries {
         /// ISO-8601 text, carried RAW — the words are the face's
         /// (`TimeStampFace`), asked per rendered row.
         public let arrivedAt: String
-        /// 13i-d U4 (her #169(a)(2) — P-13ib-U2-2 REVERSED): the waiting note
-        /// is ARCHIVED. It stays at the door, counted and listed, and the face
-        /// MARKS it; the judgment doors are the same (archive changes nothing
-        /// the ownership table reads). Defaulted so a hand-built row reads as
-        /// an ordinary waiter.
+        /// The waiting note is ARCHIVED (QUESTIONS #169). It stays at the door,
+        /// counted and listed, and the face MARKS it; the judgment doors are the
+        /// same (archive changes nothing the ownership table reads). Defaulted so
+        /// a hand-built row reads as an ordinary waiter.
         public let archived: Bool
-        /// **VX-821 (the VX-808 run, Unit B3) — WHY it waits**: the row's
+        /// **WHY it waits** (VX-821): the row's
         /// `arrival_provenance`, decoded (`ArrivalProvenance.decode` —
         /// malformed or absent reads as nil). Read on LIVE ARRIVAL rows only,
         /// which is this listing's own predicate, so a member row's carried
@@ -100,7 +97,7 @@ extension Queries {
         /// Every pending arrival the face may name — independent of `limit`.
         public let count: Int
         /// The first `limit` pending arrivals, oldest first (`created_at`,
-        /// then id — the plan §3's order: they list in the order they rang).
+        /// then id: they list in the order they rang).
         public let rows: [BookArrival]
 
         public init(count: Int, rows: [BookArrival]) {
@@ -118,20 +115,17 @@ extension Queries {
     /// expansion's rows can never disagree):
     /// - a LIVE `status='arrival'` row of THIS book — dismissed arrivals are
     ///   tombstones and seated ones are members, so neither counts;
-    /// - whose note is a live post — ARCHIVED OR NOT. 13i-d U4 REVERSED
-    ///   13i-b's P-13ib-U2-2 (which hid an archived waiter while archived)
-    ///   at her #169(a) ruling: *"archived notes don't lose their books … the
-    ///   admission door should still show them … someone might want to add
-    ///   an archived note to their book"*. So an archived waiter is counted
-    ///   and listed (each row says `archived`, the face marks it), and the
-    ///   line's count is the finish confirm's N (`pendingArrivalCount` — the
-    ///   dismissal's own set) and the Bookcase row's arrival count — one
-    ///   number everywhere, "all visible and counted" (#169(a)(3)). Intake
-    ///   still never seats or bells an archived note (`matchesRule`); an
-    ///   archived waiter is a note archived AFTER it rang;
-    /// - of a live BOOK. A gathering holds nothing (the sitting record §1),
-    ///   so its door is always empty here, even if a stray row stood on it
-    ///   (the reverted-bind class, U1's F-4) — the face is a book's face.
+    /// - whose note is a live post — ARCHIVED OR NOT (QUESTIONS #169): an
+    ///   archived note keeps its books, so an archived waiter is counted and
+    ///   listed (each row says `archived`, the face marks it), and the line's
+    ///   count is the finish confirm's N (`pendingArrivalCount` — the
+    ///   dismissal's own set) and the Bookcase row's arrival count, one number
+    ///   everywhere. Intake never seats or bells an archived note
+    ///   (`matchesRule`), so an archived waiter was archived after it rang, or
+    ///   was proposed (`proposeNoteToBook` takes an archived note);
+    /// - of a live BOOK. A gathering holds nothing, so its door is always empty
+    ///   here, even if a stray row stood on it (a reverted bind's) — the face is
+    ///   a book's face.
     ///
     /// `calendar` words an untitled, undated note's day; the MCP door passes its
     /// own, so a note has one title in every listing it answers.
@@ -149,7 +143,7 @@ extension Queries {
         ).map { row in
             (row: row, provenance: ArrivalProvenance.decode(row["provenance"]))
         }
-        // VX-821: the `tagged` causes' tags, by path — ONE statement over the
+        // The `tagged` causes' tags, by path — ONE statement over the
         // listed rows' tag ids (∝ the listing, never the vocabulary).
         let tagIDs = Set(fetched.compactMap { entry -> String? in
             guard entry.provenance?.knownKind == .tagged else { return nil }
@@ -235,7 +229,7 @@ extension Queries {
 }
 
 extension AppDatabase {
-    /// A book's door, live (13i-b U2 — the Arrivals face). `limit` is
+    /// A book's door, live (the Arrivals face's feed). `limit` is
     /// REQUIRED (the `observeLibrary` discipline): the face passes 0 while
     /// the line is collapsed — the count alone — and its window while the
     /// line is open. The cost note is `Queries.bookArrivals`'.

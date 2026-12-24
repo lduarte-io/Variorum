@@ -1,8 +1,8 @@
 import Foundation
 import GRDB
 
-// Block comments, read side (Phase 13, Step A1). Display order is
-// `(created_at, id)` — comments have no position column by design.
+// Block comments, read side. Display order is `(created_at, id)` — comments
+// have no position column by design.
 extension Queries {
     /// The block's live comments, oldest first.
     public static func blockComments(_ db: Database, blockID: String) throws -> [BlockComment] {
@@ -13,15 +13,14 @@ extension Queries {
     }
 
     /// The block's DELETED comments — the recovery surface behind
-    /// `restoreBlockComment` ("deleted comments must be visible somewhere
-    /// and resurrectable"). Newest deletion first: the accident you want to
+    /// `restoreBlockComment`. Newest deletion first: the accident you want to
     /// undo is the most recent one.
     ///
     /// **The purge FENCE (VX-179 — "Delete forever…", R-VX179-3):** a
     /// comment named by a purge intent leaves this listing the moment the
     /// intent is written, on every device, long before the janitor takes
-    /// the bytes. It is the standing STAMP-AWARE arm, copied from the Trash's
-    /// (13j ladder B, B1): a LIVE intent fences, and a completed one fences
+    /// the bytes. It is the standing STAMP-AWARE arm, the Trash's own: a LIVE
+    /// intent fences, and a completed one fences
     /// only the tombstone it actually covered (completed at-or-after the
     /// row's own `deleted_at` — purged stays purged). A VOIDED intent from
     /// before a restore-then-re-delete never hides the fresh tombstone: an
@@ -69,7 +68,7 @@ extension Queries {
               AND (pi.deleted_at IS NULL OR pi.deleted_at >= block_comment.deleted_at))
         """
 
-    /// The container's live comments per block, display order — the C1
+    /// The container's live comments per block, display order — the
     /// margin/inline surfaces' feed (one indexed pass over the container's
     /// placements; cost ∝ the post's own comments, P1). Blocks with no
     /// comments are absent.
@@ -90,8 +89,8 @@ extension Queries {
         return Dictionary(grouping: rows, by: \.blockId)
     }
 
-    /// The container's callout frames per block (Phase 13 C1 — the R16/R27
-    /// rendering feed): live blocks' decoded presentations; plain blocks
+    /// The container's callout frames per block (the rendering feed): live
+    /// blocks' decoded presentations; plain blocks
     /// and malformed JSON are absent (fail-open, the BlockPresentation
     /// doctrine). Cost ∝ the post (one placement join).
     public static func blockPresentations(
