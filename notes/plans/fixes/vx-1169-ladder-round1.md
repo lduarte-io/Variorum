@@ -114,13 +114,13 @@ I also checked the shared-helper moves (`wingsInOrder`, `noteIDs`, `archiveFence
 
 | # | Finding | Agree or dispute | The pin red on the tree before | The fix | Green after |
 |---|---|---|---|---|---|
-| 1 | MAJOR: an `owned_elsewhere` row beside a plain book says no `why` | AGREE | NOT STARTED | NOT STARTED | PENDING |
-| 3 | MINOR: an unknown `after` passed through | AGREE | NOT STARTED | NOT STARTED | PENDING |
-| 2 | MINOR: what a missing `why` can tell a client (text) | AGREE, and the disposition's list is two readings short (F-L1-1) | none applies | NOT STARTED | none applies |
-| 5 | NIT: two comments | AGREE | none applies | NOT STARTED | none applies |
-| 6 | NIT: the description's order clause | AGREE | none applies | NOT STARTED | PENDING |
-| — | `notes/MCPSpec.md`'s THE READS brought level; the audit and the guide checked | — | — | NOT STARTED | — |
-| 4 | MINOR: the question to the author | AGREE | the orchestrator's | the orchestrator's | — |
+| 1 | MAJOR: an `owned_elsewhere` row beside a plain book says no `why` | AGREE | TYPED in the four test files, uncompiled and uncommitted; red run PENDING | DRAFTED (`.build/vx1169-l1/fix1.py`, gitignored), not applied | PENDING |
+| 3 | MINOR: an unknown `after` passed through | AGREE | DRAFTED (`.build/vx1169-l1/pin3.py`); red run PENDING | DRAFTED (`.build/vx1169-l1/fix3.py`), not applied | PENDING |
+| 2 | MINOR: what a missing `why` can tell a client (text) | AGREE, and the disposition's list is two readings short (F-L1-1) | none applies | DONE (`00bbeeb0e`) | none applies |
+| 5 | NIT: two comments | AGREE | none applies | DONE (`4d418250d`; with finding 2's doc, `Tools/comment-only`: YES, 3 files) | none applies |
+| 6 | NIT: the description's order clause | AGREE | none applies | WRITTEN (`ab2a640d6`); compiled: PENDING | PENDING |
+| — | `notes/MCPSpec.md`'s THE READS brought level; the audit and the guide checked | — | — | WRITTEN (`1a9b61abd`), ahead of the code of findings 1 and 3. The audit and the guide were read: no sentence there is made false, and the guide's pin on this description's words is untouched by the new clause (read by hand) | — |
+| 4 | MINOR: the question to the author | AGREE | none applies | the orchestrator's | — |
 | — | The comment pass; the touched suites with the two-store walk and the narrow-and-revoke suite, last | — | — | NOT STARTED | PENDING |
 
 ### Step 1 — agree or dispute (each traced in the code; nothing run yet)
