@@ -69,3 +69,23 @@ The predictions are the orchestrator's, from the look in section 1, the batch's 
 **Part 3 — the throwaway build `r350` (the Library's clip taken out).** `SplitLibraryOverdrawTests.theLibraryStaysInsideItsPane`: RED. Green here would mean VX-350's clip is not what stopped VX-328, and the trace is wrong.
 
 **Times.** Two tests of `SplitSwitchMeasurements` print milliseconds (`theSwitchItself`, `whatASwitchCosts` at 120 and 1,200 blocks). They assert nothing. The machine was loaded tonight, so they are read as comparisons inside one run (how the cost grows from 120 to 1,200 blocks, today against `p1`), never as absolute numbers. If the gate's ruling turns on a time, that one type is run again in a quiet window first.
+
+## 6. The results predicted before batch 0's second window (written 2026-12-24, before it ran)
+
+The second window re-runs the corrected mode pins, runs the new waiting-pane pin for the first time, and reads a book's modes again (the first run's Study rows for a book were drawn in Terminal and were thrown away).
+
+**Today's code (`clean`).**
+
+| Test | Predicted | Why |
+|---|---|---|
+| `SplitModeStabilityTests.aPaneComesBackInItsModeOnItsPage` (now comparing the line she was reading) | Write GREEN at both sizes; Takes GREEN at both; Read, Lenses, Compare and Blocks RED at both | the first run: Write's own line came back exactly under the first-line pin, and the laptop case went red only on a raw scroll offset (2400.0 of 11538.0 against 2407.0 of 11546.0); the four other modes came back at the top of the note |
+| `SplitModeStabilityTests.aWaitingPaneShowsItsOwnModeWhereSheLeftIt` (new: requirement Q-5) | RED in all twelve cases | a waiting pane shows the read view at the top of the note, or `ReadTakesView`, never the mode's own page |
+| `SplitBookTests.aBooksModesStayInsideTheirPane` | RED in both voices | the first run: a book's Book mode spilled 67.5 pt at the laptop's even split |
+| the book's live note (a measurement) | no verdict | it prints; read in the code: a book's live note loses its selection and undo when its pane waits |
+
+**The throwaway build `p1` (both panes kept mounted).**
+
+| Test | Predicted | Why |
+|---|---|---|
+| `aPaneComesBackInItsModeOnItsPage` | GREEN in all twelve cases | nothing is taken down. A red here is the finding that matters most: it would mean a mode does not hold still even when mounted, and unit U2 would be a different size |
+| `aWaitingPaneShowsItsOwnModeWhereSheLeftIt` | GREEN in all twelve cases, with one caution | the same reason. The caution: in this build BOTH panes register as the one detail, so the instrument's mode door may reach the wrong pane; a red is first checked against that before it is read as the app's |
