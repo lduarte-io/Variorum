@@ -16,10 +16,12 @@
 | 3 | The pins | WRITTEN, NOT YET COMPILED (`adbe72af0`) |
 | 4 | The fixes: the Bookcase (`2bbd5da37`) · Snippets (`ae10151c9`) · read back once (the commit after) | WRITTEN, NOT YET COMPILED |
 | 5 | The continuation's read of the product diff, before any build | DONE — two edits: the import pin's words (`8fba2177b`), the board's own target (`94c471ac5`) |
-| 5b | The fixed tree, `DerivedData/vx1361-b3` | IN PROGRESS — first build started 02:43 |
+| 5b | The fixed tree, `DerivedData/vx1361-b3` | **PAUSED, WAITING FOR BUILDS FREE.** `bft-b3-fixed-1`, started 02:43 at `8113aaf4f` plus the two edits of row 5: the app compiled and linked, 643 of about 921 test files compiled, no error so far |
 | 5c | The early check for a DEBUG-only name; the old tree, `DerivedData/vx1361-b3-old`; the WINDOW PLAN's SHAs | NOT STARTED |
 | 6 | The window: O1, F1, F2 | PENDING the orchestrator's GO |
 | 7 | The walk (the checklist below, batches 2 and 3) | PENDING its driver |
+
+**Machinery.** On 2026-12-24 at about 04:21:56 the orchestrator stopped the first build itself (`kill -INT 75393`, the build's own pid), because the stage holder needed the machine quiet at once for another effort's timed tests; it exited at 04:22:01 ("** TEST BUILD INTERRUPTED **", exit 75). The continuation session sent no signal: it found both pids gone and no compiler of this tree left. `DerivedData/vx1361-b3` stands as it was, and the next build goes on from it.
 
 **What a fresh session does next:** the first row above that is not DONE.
 
