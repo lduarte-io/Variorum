@@ -248,8 +248,8 @@ SyncSpec §3 (the new local-only table), §4 (the check values written before th
 
 | # | Piece | Status |
 |---|---|---|
-| R | Required reading | IN PROGRESS |
-| 1 | The wire-shaped road (what the real transport and the pull stage do to a row, read and recorded; the wrapper; its own small test) | NOT STARTED |
+| R | Required reading | DONE |
+| 1 | The wire-shaped road (what the real transport and the pull stage do to a row, read and recorded; the wrapper; its own small test) | DONE (this commit): `Support/WireShapedTransport.swift`, `WireShapedTransportTests` 2 of 2 green |
 | 2a | A note synced long ago, two retitles, the download road | NOT STARTED |
 | 2b | The same, the upload road | NOT STARTED |
 | 2c | Typing, then a retitle; both roads | NOT STARTED |
@@ -264,3 +264,13 @@ SyncSpec §3 (the new local-only table), §4 (the check values written before th
 | 4k | The server emptied and re-filled (must not move) | NOT STARTED |
 | 4l | The pointer to the existing pin | NOT STARTED |
 | 5 | The runs: the file alone; the whole core package | NOT STARTED |
+
+##### Deliverable 1 — what the wire does to a row (read in the code; the last line of each is what the fix's comparison meets)
+
+- **Out.** The engine seals the encrypted columns (`SyncPayloadCrypto.encryptForWire`; a fresh nonce each time, so the same words sealed twice are different bytes on the wire), then `SupabaseTransport.push` writes each row as a `PushItem`: `columns` is bare JSON scalars, `sync_version` rides as `base_version`. Foundation's encoder writes a whole-valued REAL without its fraction: `.real(5)` leaves as `5`, `.real(-0.0)` as `-0`.
+- **At the server.** `jsonb_populate_record` types the row, and both answers are `to_jsonb(t)` less `sync_version`, `server_seq`, `server_written_at` (and `owner_id` on the tables whose client row has none): `13_phase13i_wings.sql` for the push, `maintenance/vx495-pull-keyset.sql` for the pull. Three columns in the whole mirror are not text or whole numbers: `container.churn_accumulator`, `canvas_layout.x`, `canvas_layout.y` (`double precision`). A column by column read of the numbered SQL chain against the registry (a throwaway script) found every table's column set equal, so an answered row carries exactly the keys the device sent.
+- **Back, both roads.** `PushResult.current` and `[PulledItem]` decode through `SyncValue`, which tries `Int64` first: `5` arrives as `.integer(5)`, `-0` as `.integer(0)`, a fraction as `.real`. The rows are opened after that (`decryptFromWire`).
+- **The pull stage** (`PullStage.encode`, `rows`) passes every downloaded row through JSON once more, with the same `SyncValue` coding, before the apply reads it. So on the download road a whole REAL is an integer at the apply whatever the transport did.
+- **On the device** the column's REAL affinity turns the integer back into a REAL on write, so the same row reads `.real(5)` locally and `.integer(5)` from the server: `local.columns == server.columns` is false for EVERY note's row, always (`churn_accumulator` is there at 0 too), and for every canvas position that is whole. Churn is a sum of whole character counts, so in practice it is always whole. The comparison by value is needed for the first case, not only for the typing one.
+- **The fake server already does this on both roads.** `FakeSyncServer.push` stores `normalized(accepted)`, the row through JSON with the same `SyncValue` coding, and both the refused row and the pulled window are that stored row. The brief's premise (the reject road hands back in-memory rows) holds for the object but not for the numbers. The gap the wrapper covers is therefore narrow: the pins rest on the real transport's own wire types (`PushItem`, `PushResult`, `PulledItem`) and not on that detail of the fake. `WireShapedTransportTests` shows both: the wrapper alone, over a transport that hands rows back untouched; and the fake alone.
+- **Not covered by any in-process test:** Postgres' own text for a `double precision` value. It prints the shortest digits that read back to the same number, so the value should hold; the real round of section 5 is the evidence (E15).
