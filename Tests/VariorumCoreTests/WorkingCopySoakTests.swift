@@ -148,12 +148,13 @@ private struct Soak {
         let sourceText = try db.read { try Queries.variorumDocumentText($0, postID: post) }
         for (comments, history) in [(true, true), (false, true), (true, false), (false, false)] {
             let at = "seed \(seed), step \(step), comments \(comments), history \(history)"
-            let data = try db.workingCopy(post, .init(comments: comments, history: history))
+            let contents = VariorumFile.Contents(comments: comments, history: history)
+            let data = try db.workingCopy(post, contents)
             let note = try VariorumFile.workingCopy(from: data)
             tally(note)
             let copy = try ops.importWorkingCopy(note)
 
-            #expect(try db.workingCopy(copy.post.id) == data, "\(at): the bytes")
+            #expect(try db.workingCopy(copy.post.id, contents) == data, "\(at): the bytes")
             #expect(try readings(copy.post.id) == readings(post), "\(at): the readings")
             #expect(
                 try db.read { try Queries.variorumDocumentText($0, postID: copy.post.id) } == sourceText,

@@ -29,7 +29,9 @@ struct WorkingCopyTests {
             let poem = try PlatformPoem(ops)
             let data = try db.workingCopy(poem.post, contents)
             let copy = try ops.importWorkingCopy(try File.workingCopy(from: data))
-            #expect(try db.workingCopy(copy.post.id) == data)
+            #expect(try db.workingCopy(copy.post.id, contents) == data)
+            // What was left out did not come back as something else.
+            if contents.history { #expect(try db.workingCopy(copy.post.id) == data) }
             #expect(try db.workingCopy(poem.post, contents) == data)
         }
     }
@@ -46,6 +48,33 @@ struct WorkingCopyTests {
             let shown = try #require(try db.read { try Queries.renderedVariantID($0, blockID: copy.blockIDs[0]) })
             #expect(throws: OperationError.lockedPost(id: copy.post.id)) {
                 try ops.autosave(shown, text: "x", charDelta: 1)
+            }
+        }
+    }
+
+    @Test func wordsThatLandUnderASealOrALockHaveASavepointToReturnTo() throws {
+        // A file without history brings no commits. Unsealed and typed over,
+        // words with no savepoint would have no road back.
+        try withLibrary(seed: 24) { ops, db, _ in
+            let poem = try PlatformPoem(ops)
+            func land(sealed: Bool) throws -> [(text: String, commits: [CommitPoint])] {
+                if sealed { try ops.lockPost(poem.post) }
+                let data = try db.workingCopy(poem.post, .init(history: false))
+                let copy = try ops.importWorkingCopy(try File.workingCopy(from: data))
+                #expect(copy.post.locked == sealed)
+                #expect(try db.workingCopy(copy.post.id, .init(history: false)) == data)
+                return try db.read { db in
+                    try copy.blockIDs.flatMap { try Queries.blockFan(db, blockID: $0) }
+                        .map { ($0.workingText, try Queries.commitHistory(db, variantID: $0.id)) }
+                }
+            }
+            // Open: only the locked take is insured.
+            let open = try land(sealed: false)
+            #expect(open.filter { !$0.commits.isEmpty }.map(\.text) == ["I am late."])
+            // Sealed: every take with words, once, quietly; the blank has none to lose.
+            for take in try land(sealed: true) {
+                #expect(take.commits.map(\.text) == (take.text.isEmpty ? [] : [take.text]))
+                #expect(take.commits.allSatisfy { $0.kind == .auto })
             }
         }
     }
@@ -254,7 +283,11 @@ struct WorkingCopyTests {
 
             let copy = try ops.importWorkingCopy(note)
             let rows = try db.rows(ofNote: copy.post.id)
-            #expect(rows["commit_point"]?.isEmpty == true)
+            // The one savepoint is the landing's own, for the locked take.
+            let savepoints = try #require(rows["commit_point"])
+            #expect(savepoints.count == 1)
+            #expect(savepoints.values.first?["text"] == "I am late.".databaseValue)
+            #expect(savepoints.values.first?["kind"] == "auto".databaseValue)
             #expect(rows["variant"]?.count == 7)
             let old = copy.lensIDs[1]
             #expect(try db.read { try Queries.lensChoices($0, lens: old) }.count == 1)

@@ -7,8 +7,8 @@ import GRDB
 // `importDocument`'s shape: one transaction, one undo entry, tags adopted or
 // minted by path through the one application road, a touch and no churn.
 //
-// Every row is fresh and nothing in the store is read to merge with, so the same
-// file imported twice makes two notes that share nothing. The dates that are
+// Every row but an adopted tag is fresh, and no note here is read or changed, so
+// the same file imported twice makes two notes that share nothing. The dates that are
 // part of the writing (a commit's, a comment's, a Lens's) are the file's; every
 // other date is the import's.
 extension Operations {
@@ -28,8 +28,9 @@ extension Operations {
     /// so a caller that built it by hand is refused as a bad file is.
     ///
     /// A sealed note lands sealed and a locked take lands locked (PROVISIONAL
-    /// P-24-1), and neither act takes a savepoint: the file's commits are the
-    /// history the note comes with.
+    /// P-24-1), through the seal's and the lock's own bodies: words that arrive
+    /// with no commit of their own are insured by one quiet savepoint, as any
+    /// seal or lock insures them (AppSpec §9).
     @discardableResult
     public func importWorkingCopy(_ note: VariorumFile.Note, wingId: String = "") throws -> WorkingCopyImport {
         try note.validate()
@@ -84,13 +85,15 @@ extension Operations {
         post.segmentationDefault = note.segmentation
         post.wordTarget = note.wordTarget
         post.floatingNotes = VariorumFile.name(note.floatingNotes)
-        post.locked = note.sealed
-        post.lockedAt = note.sealed ? now : nil
         // Touch, never churn; the note starts clean, its baseline what it reads.
         post.lastTouchedAt = now
         post.baselineLength = renderedLength
         post.updatedAt = now
         try post.update(db)
+        if note.sealed {
+            try sealPost(db, id: post.id, now: now)
+            post = try livePost(db, post.id)
+        }
 
         // Last, so a living book hears a whole note.
         let worn = try applyDocumentTags(db, note.tagPaths, to: post.id, wingId: wingId, now: now)
@@ -121,17 +124,14 @@ extension Operations {
                 label: VariorumFile.name(take.label), fanPosition: slot, createdAt: now, updatedAt: now)
         }
         let (variants, takeIDs) = try copyFan(db, takes: fan, toBlock: row.id, now: now)
-        for (var variant, take) in zip(variants, block.takes) {
-            if take.locked {
-                variant.locked = true
-                try variant.update(db)
-            }
+        for (variant, take) in zip(variants, block.takes) {
             for (id, commit) in zip(idsInOrder(of: take.commits.map(\.made)), take.commits) {
                 try CommitPoint(
                     id: id, variantId: variant.id, text: StoredText.stripped(commit.text), kind: commit.kind,
                     message: VariorumFile.name(commit.name), createdAt: commit.made
                 ).insert(db)
             }
+            if take.locked { _ = try setVariantLockRows(db, variant.id, locked: true) }
         }
         row.defaultVariantId = takeIDs[block.defaultTake]
         try row.update(db)
