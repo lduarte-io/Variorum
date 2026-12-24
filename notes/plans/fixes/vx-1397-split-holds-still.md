@@ -585,7 +585,7 @@ This answers the objection on the record: shape B should not be built without a 
 
 **LIVE STATUS**
 
-*Not done in this batch so far: no test has RUN. Every "red on the old code" is PENDING until a stage window, and the new pin files are written and not yet compiled.*
+*Not done in this batch so far: no test has RUN. Every "red on the old code" is PENDING until a stage window.*
 
 | Piece | State |
 |---|---|
@@ -595,11 +595,11 @@ This answers the objection on the record: shape B should not be built without a 
 | 3. Every claim follows the verdict | COMMITTED (`3f4817c05`), the same build; the table below |
 | 4. A waiting surface takes no edit | COMMITTED (`ff285cd7a`), the same build |
 | 5. Going into waiting lands her pending typing | COMMITTED (`ff285cd7a`), the same build |
-| The pins | written: `StructuralFlightPerNoteTests`, `PaneVerdictTests`, `PaneAuthorityHoldTests`, `WaitingEditorTests`, `SplitPaneLivenessTests`, `SplitWindowsUnchangedTests`. Compile and run PENDING |
+| The pins | written: `StructuralFlightPerNoteTests`, `PaneVerdictTests`, `PaneAuthorityHoldTests`, `WaitingEditorTests`, `SplitPaneLivenessTests`, `SplitWindowsUnchangedTests`. They COMPILE with the app on the merged tree (`** TEST BUILD SUCCEEDED **`, 03:24). Run PENDING |
 | `main` merged into the branch | DONE, `f36cc3cec` (`main` at `7c961d4c9`: `a5b970bd1` and one notes-only commit after it), no conflict |
 | The phone target still compiles | PENDING (after the Mac build) |
 
-**No revert is in flight.** App builds are free again since 02:43. Next: the `build-for-testing` with the new pins (running), then the phone's build, then the READY.
+**No revert is in flight.** Next: the phone's build, the three reverts' products (below), then the READY.
 
 #### The edit under `Shared/`
 
@@ -661,6 +661,21 @@ Swept by the claim and not by the view: every registration, keyboard claim, loca
 | A surface that ARRIVES in a pane that waits | the arrival read "the note's current block" from the router, which speaks for the registered note alone | FIXED: it lands on this run's place in its own note, with no reveal and no flash. `aSurfaceBornInAWaitingPaneClaimsNothing` |
 
 **Observed and left alone, for U1b or U2:** a sheet a VIEW holds in its own state (a lens name, a diff, a picker, the tray over Read and Blocks) does not close when its pane starts to wait; a waiting board's panes keep their own right-click menu; Blocks, Compare and Canvas run structural acts that take no latch at all, today as before.
+
+#### The behavioural reverts, named before any of them starts
+
+Each is built once from the committed tree, its products set aside under `App/Variorum/DerivedData/vx1397-u1a-variants/<name>` (local), and undone with `git checkout -- App/Variorum/Variorum` before the next. No test source changes between them. The clean tree's products are set aside the same way, as `clean`.
+
+| Revert | What it puts back | What must go RED |
+|---|---|---|
+| `v1`, mounted means live | The rule the app had: `PaneHost` says `.live` to every pane that holds a surface, an editor ignores the verdict, a window that is not key may keep a waiting surface, and Write's latch is its own again | `StructuralFlightPerNoteTests` (4 of 5: the fifth is about one surface); in `SplitPaneLivenessTests` everything but the views' identity and the board's ring; in `WaitingEditorTests` everything but the caret, selection and history; `SplitWindowsUnchangedTests` with the flag true, and not with it false; `PaneVerdictTests.aWindowThatIsNotKeyMountsNothingWhateverItKeeps` and `whetherPanesWaitIsEachWorkspacesOwn` |
+| `v2`, each guard off by itself, the verdict still delivered | the pane keeps its keyboard as it starts to wait · a hand-over clears every parked request · the two facts are not said again · a drag and a right-click are answered while waiting · Find's gate and `shouldChangeText` do not ask · a waiting caret reports its place · a waiting arrival reads the active note's place · an act in flight does not hold the page open · the open tail is not minted · ⌘S stays wired and the typing history ends with the claims · a held ring can still be ended from outside · the ring comes back as a caret · the page-turn keys follow mounting | `aPaneThatWaitsKeepsNoKeyboardEvenWhenNobodyTakesIt`, `aTrayAskedForFromTheWaitingPanesBarOpensOnItsNote`, `whatTheMenusKnowOfTheNoteComesBackWithItsPane`, `aDropIsRefusedWhereThePointerIs`, `itsRightClickOffersNoActOnTheNote`, `findReplacesNothingInIt`, `noCharacterReachesItByAnyRoad`, `itTakesWhatIsWrittenElsewhereAndSpeaksForNobody`, `aSurfaceBornInAWaitingPaneClaimsNothing`, `anActStillLandingLandsWithTheKeysTypedBehindIt`, `herTypingLandsAsThePaneStartsToWait`, `commandSPassesItByForTheLiveOne`, `theCaretTheSelectionAndTheTypingHistoryAreThereWhenItIsLiveAgain`, two of `PaneAuthorityHoldTests`, `aBoardsRingIsWhereSheLeftIt`, `aWaitingPanesPagesListenToNoArrow` |
+| `v3`, the input unread | today's app: every pane beside the live one draws the read tier | `aPaneKeepsTheVeryViewsItHad`; `PaneVerdictTests.exactlyOnePaneIsLiveAndTheOthersWait`, `whetherPanesWaitIsEachWorkspacesOwn` |
+
+A pin that stays green under its revert is hollow for that row, and is recorded as such.
+
+**Batch 0's own pins** (`SplitFocusStabilityTests`, `SplitModeStabilityTests`, `SplitBookTests`) read the app as it ships, with the flag off, and are RED on today's behaviour until the flag is turned on. They are not in this batch's list; the measuring suites assert nothing.
+
 
 ## THE ARCHITECT'S RULING on Batch 0's proposal (2026-12-24 — the gate closes; build shape B)
 
