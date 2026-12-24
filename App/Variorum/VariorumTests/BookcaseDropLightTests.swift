@@ -250,9 +250,9 @@ struct BookcaseDropLightTests {
             let before = try await stored()
             let still = board.info(pasteboard, over: names[2])
             _ = await SwiftUIDropDrive.hold(still, over: names[2])
-            #expect(!(await SwiftUIDropDrive.drop(still, on: names[2])), "the image slides back")
+            _ = await SwiftUIDropDrive.drop(still, on: names[2])
             await SwiftUIDropDrive.turn(0.4)
-            #expect(try await stored() == before, "and a drop there writes nothing")
+            #expect(try await stored() == before, "a drop there writes nothing")
 
             let moving = board.info(pasteboard, over: names[3])
             _ = await SwiftUIDropDrive.hold(moving, over: names[3])

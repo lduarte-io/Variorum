@@ -166,9 +166,10 @@ final class ShelfViewModel {
     }
 
     /// **A drop on a shelf's name**, the strip's and the ⋯ panel's: a book
-    /// files on the shelf; a dragged shelf lands right before it. One that
-    /// already stands there is not taken: nothing is written, and its image
-    /// slides back.
+    /// files on the shelf; a dragged shelf lands right before it, and one that
+    /// already stands there writes nothing. The answer is the drop action's, and
+    /// AppKit never hears it: it has its own before SwiftUI runs the action
+    /// (`notes/plans/vx-1361/probes/drop-answers.swift.txt`).
     func drop(_ drag: BookcaseDrag, onShelfName shelfID: String) -> Bool {
         switch drag {
         case .book(let readingID):
