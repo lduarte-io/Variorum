@@ -15,9 +15,10 @@ import Testing
 // note, the note is taken out of its reach, and everything is asked again.
 //
 // Two stores are built through the same calls. The SUBJECT — a starred, sealed note with
-// a locked take, a reference and a deleted comment, in a starred book of its own, waiting
-// at another book's Arrivals — is minted in the first alone, by its own operations value
-// with its own ids and clock (`hiddenOperations`), so every other row aligns. The second
+// a locked take, a reference, a deleted comment and tags on itself and on its block, in a
+// starred book of its own, waiting at another book's Arrivals — is minted in the first
+// alone, by its own operations value with its own ids and clock (`hiddenOperations`), so
+// every other row aligns. The second
 // store is the one where it never existed; it is asked with the same strings, which name
 // nothing there. For every way out of reach and every arm:
 //
@@ -56,12 +57,14 @@ enum OutOfReach: String, CaseIterable, Sendable {
 /// The ids the arms name. The subject's are minted in one store and name nothing in the
 /// other.
 struct ReachWorld: Sendable {
-    var studio = "", idea = "", lisbon = "", ideas = "", kept = "", waiter = ""
-    // The subject.
-    var gone = "", itsBook = ""
+    var studio = "", idea = "", margin = "", lisbon = "", ideas = "", kept = "", waiter = ""
+    // The subject, and a tag nothing else wears.
+    var gone = "", itsBook = "", itsTag = ""
 
     /// The Arrivals cursor a page ending on the subject gives: it rang first.
     var cursorOnGone: String { PageCursor(shape: .waiting, key: "0", id: gone).encoded }
+    /// The tag listing's cursor on that tag, third by path.
+    var cursorOnItsTag: String { PageCursor(shape: .tag, key: "2", id: itsTag).encoded }
 }
 
 /// One call, asked before and after.
@@ -91,7 +94,7 @@ struct ReachArm: Sendable {
 
 @Suite("VX-1169 — a note taken out of reach stops showing through", .serialized)
 struct MCPNarrowAndRevokeServerTests {
-    static let arms: [ReachArm] = starArms + readFactsArms + arrivalsArms
+    static let arms: [ReachArm] = starArms + readFactsArms + arrivalsArms + tagsArms
 
     // MARK: - The arms
 
@@ -142,6 +145,27 @@ struct MCPNarrowAndRevokeServerTests {
                  after: .refuses(.book, missing: ["book_id": s("no-such-book")])) { w in ["book_id": s(w.itsBook)] },
     ]
 
+    /// `list_tags`: a count it raised by its own tag and one it raised by its block's, a
+    /// tag only it wore and one only its block wore, over everything and in the wing, a
+    /// page, a cursor on a tag still worn and one on the tag that left with it.
+    static let tagsArms: [ReachArm] = [
+        ReachArm(label: "list_tags · everything shared", tool: "list_tags", shows: itsTags) { _ in [:] },
+        // Never refused, whatever reaches the wing: what is left there is listed.
+        ReachArm(label: "list_tags · the wing", tool: "list_tags", shows: itsTags) { w in ["wing_id": s(w.studio)] },
+        ReachArm(label: "list_tags · paged", tool: "list_tags", shows: { _ in [#""notes":3,"tag":"idea""#, "next_cursor"] }) { _ in
+            ["limit": .int(1)] },
+        ReachArm(label: "list_tags · resumed after a tag still worn", tool: "list_tags", shows: { _ in
+            [#""notes":2,"tag":"margin""#, "zebra-alone", "zebra-line"]
+        }) { w in ["cursor": s(PageCursor(shape: .tag, key: "0", id: w.idea).encoded)] },
+        ReachArm(label: "list_tags · resumed after the tag only it wore", tool: "list_tags", shows: { _ in ["zebra-line"] },
+                 after: .stale) { w in ["cursor": s(w.cursorOnItsTag)] },
+    ]
+
+    private static let itsTags: @Sendable (ReachWorld) -> [String] = { w in
+        [#""notes":3,"tag":"idea""#, #""notes":2,"tag":"margin""#, #""notes":1,"tag":"zebra-alone","tag_id":"\#(w.itsTag)""#,
+         #""notes":1,"tag":"zebra-line""#]
+    }
+
     private static let starredNote: @Sendable (ReachWorld) -> [String] = { w in
         [#""id":"\#(w.gone)","starred":true"#]
     }
@@ -156,20 +180,27 @@ struct MCPNarrowAndRevokeServerTests {
     // MARK: - The world
 
     /// What both stores hold: Studio, its starred book "Lisbon" (one starred member, one
-    /// note waiting at its Arrivals) and a gathering of #idea.
+    /// note waiting at its Arrivals, both wearing #idea, the member's block #margin) and a
+    /// gathering of #idea.
     private func build(_ h: ServerHarness) throws -> ReachWorld {
         let ops = h.operations
         var w = ReachWorld()
         w.studio = try ops.createWing(name: "Studio").id
         w.idea = try ops.createTag(name: "idea", wingID: w.studio).id
+        w.margin = try ops.createTag(name: "margin", wingID: w.studio).id
         w.lisbon = try ops.createReading(name: "Lisbon", kind: .book, wingId: w.studio).id
         w.ideas = try ops.createReading(
             name: "Ideas", kind: .gathering, querySpec: try RuleGrammar.encode(.tag(w.idea)), wingId: w.studio).id
         for title in ["kept", "waiter"] {
             let note = try ops.createPost(title: title, wingId: w.studio)
-            _ = try ops.newBlock(in: note.id, text: "\(title) words.", registeringUndo: false)
+            let block = try ops.newBlock(in: note.id, text: "\(title) words.", registeringUndo: false).block.id
             _ = try ops.applyTag(w.idea, toPost: note.id)
-            if title == "kept" { w.kept = note.id } else { w.waiter = note.id }
+            if title == "kept" {
+                w.kept = note.id
+                _ = try ops.applyTag(w.margin, toBlock: block)
+            } else {
+                w.waiter = note.id
+            }
         }
         _ = try ops.addPostToReading(w.kept, to: w.lisbon)
         _ = try ops.proposeNoteToBook(
@@ -191,6 +222,10 @@ struct MCPNarrowAndRevokeServerTests {
         let book = try hidden.createReading(name: "Its own book", kind: .book, wingId: w.studio)
         _ = try hidden.addPostToReading(note.id, to: book.id)
         _ = try hidden.applyTag(w.idea, toPost: note.id)
+        _ = try hidden.applyTag(w.margin, toBlock: block.block.id)
+        w.itsTag = try hidden.createTag(name: "zebra-alone", wingID: w.studio).id
+        _ = try hidden.applyTag(w.itsTag, toPost: note.id)
+        _ = try hidden.applyTag(try hidden.createTag(name: "zebra-line", wingID: w.studio).id, toBlock: block.block.id)
         _ = try hidden.proposeNoteToBook(
             note.id, book: w.lisbon, provenance: .proposed(client: "another-client", reason: "Zebra reasons."),
             undoLabel: "rung")
@@ -219,6 +254,7 @@ struct MCPNarrowAndRevokeServerTests {
             if let subject {
                 w.gone = subject.gone
                 w.itsBook = subject.itsBook
+                w.itsTag = subject.itsTag
             } else {
                 try mintSubject(hidden, &w)
             }
