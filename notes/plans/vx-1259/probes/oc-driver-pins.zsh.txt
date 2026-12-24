@@ -27,20 +27,33 @@ print -r -- "OC_OLD=$OLDAPP OC_OLD_IS='1.6 (14057)' OC_NEW=$NEWAPP OC_NEW_IS='1.
 cp $REPO/Tools/WalkKit/castle-walk-lib.zsh $OC_REPO/Tools/WalkKit/
 # The author guard's stand-in passes, unless `refuse-on` holds a number: then that one call is refused, as when a hand touches the Mac once.
 stub $OC_REPO/Tools/WalkKit/guard.sh 'print x >> $STUB/guarded; [[ -s $STUB/refuse-on && $(wc -l < $STUB/guarded) -eq $(<$STUB/refuse-on) ]] && exit 4; exit 0'
-stub $OC_REPO/Tools/WalkKit/click.sh 'exit 0'
+# The guarded click in a text area: it gives the keyboard to what `textclick` holds; without that file the click does not take.
+stub $OC_REPO/Tools/WalkKit/click.sh '[[ -s $STUB/textclick ]] && cp $STUB/textclick $STUB/focus; exit 0'
 stub $OC_REPO/Tools/stage 'cat $STUB/stage'
-stub $OC_REPO/Tools/WalkKit/keys.sh 'print -r -- "$*" >> $STUB/keys
+# The keys: what was sent (`keys`), and the same with what held the keyboard then (`keyed`). A Return gives it to what `returned` holds.
+stub $OC_REPO/Tools/WalkKit/keys.sh 'print -r -- "$*" >> $STUB/keys; print -r -- "$* into $(cat $STUB/focus 2>/dev/null)" >> $STUB/keyed
+[[ "$*" == *"key code 36"* && -s $STUB/returned ]] && cp $STUB/returned $STUB/focus
 [[ "$*" == *"key code 36"* && -s $STUB/export && $(grep -c "key code 36" $STUB/keys) == 2 ]] || exit 0
 f=$(<$STUB/export)/Variorum-unencrypted.sqlite; [[ -e $f ]] && exit 0; sqlite3 $f "create table container(id); insert into container values(1)"; print -r -- "Written: $f" > $STUB/texts; print Close >> $STUB/shown'
 # What is on screen: the labels in `shown`, each at 300,300 unless `place` says "<label>|<x> <y> <w> <h>". A control out of view is still answered.
-stub $OC_RUN/bin/vis-ax 'grep -qxF -- "$2" $STUB/shown 2>/dev/null || exit 1
+# With VIS_AX_PREFIX=1 the first label that begins with the words asked for is the one answered, whatever their case, as the real one does.
+# The export's passphrase field has no name of its own: "Passphrase" is a static text, and the field names that text as its title
+# element. So vis-ax answers for the text (`statics`) and never for a field. `linked` holds one line, "<window>|<label>", for each such field.
+stub $OC_RUN/bin/vis-ax 'if [[ $VIS_AX_PREFIX == 1 ]]; then label=$(awk -v p="$2" "index(tolower(\$0), tolower(p)) == 1 { print; exit }" $STUB/shown 2>/dev/null)
+else label=$(grep -m1 -xF -- "$2" $STUB/shown 2>/dev/null); fi; [[ -n $label ]] || exit 1; set -- "$1" "$label" "${@:3}"
+[[ $3 == AXTextField ]] && grep -qxF -- "$2" $STUB/statics 2>/dev/null && exit 1
 [[ $4 == press ]] || { at=$(awk -F"|" -v l="$2" "\$1 == l { print \$2 }" $STUB/place 2>/dev/null); print "${at:-300 300 100 20} ${3:-AXStaticText}"; exit 0 }
 print -r -- "$2" >> $STUB/pressed
 case $2 in OK) print "PROD TEST ROAD (VX-510): ARMED for this launch" >> $(<$STUB/log) ;;
   Cancel|Close) grep -vxF -- "$2" $STUB/shown > $STUB/shown2; mv $STUB/shown2 $STUB/shown ;;
-  "Choose Where…") print "Enter your passphrase." >> $STUB/shown; print Passphrase >> $STUB/shown ;; esac; exit 0'
-stub $OC_RUN/bin/ax-read '[[ $2 == texts ]] && grep -iE -- "$3" $STUB/texts 2>/dev/null'
-stub $OC_RUN/bin/vis-foreign 'exit 0'
+  "Choose Where…") print "Enter your passphrase." >> $STUB/shown; print Passphrase >> $STUB/shown; print Passphrase > $STUB/statics; : > $STUB/linked
+    asks=1; [[ -s $STUB/asks ]] && asks=$(<$STUB/asks); repeat $asks print "Variorum Dev Settings|Passphrase" >> $STUB/linked ;; esac; exit 0'
+stub $OC_RUN/bin/ax-read 'case $2 in texts) grep -iE -- "$3" $STUB/texts 2>/dev/null ;;
+  field) [[ $(grep -cxF -- "$3|$4" $STUB/linked 2>/dev/null) == 1 ]] || exit 1
+    at=$(awk -F"|" -v l="$4" "\$1 == l { print \$2 }" $STUB/place 2>/dev/null); print "${at:-300 300 100 20} AXTextField" ;;
+  editor) [[ -s $STUB/editor ]] && cat $STUB/editor || exit 1 ;;
+  *) exit 1 ;; esac'
+stub $OC_RUN/bin/vis-foreign '[[ ! -e $STUB/covered ]]'
 stub $OC_RUN/bin/words-guard '[[ -e $STUB/withhold ]] && { print "withheld (a stand-in)"; exit 1 }; print "ok (1 elements read)"'
 stub $OC_RUN/bin/walk-cap 'print -r -- $1 > $STUB/captured; print "captured 1"'
 stub $OC_RUN/bin/vis-win '[[ -s $STUB/win ]] && print "7 $(<$STUB/win)" || print "7 244 155 1240 840"'
@@ -63,18 +76,22 @@ keyboard() {  # the driver's own AppleScript over a record for the element that 
   [[ "$script" != *(tell|System Events|application)* ]] || { print -u2 "FENCE: that script addresses an app"; return 97 }
   /usr/bin/osascript $script
 }
-osascript() { case "$*" in   # the Settings window stands at 200,120 and is 720 by 552
+settings_box() { [[ $(cat $STUB/box 2>/dev/null) == window* ]] && print -r -- "${$(<$STUB/box)#window }" || print "200 120 720 552" }
+osascript() { case "$*" in   # the Settings window stands at 200,120 and is 720 by 552, unless `box` holds another window
   *NSScreen*) print "0 33 1728 1084" ;;
-  *AXCloseButton*) [[ -e $STUB/wontclose ]] && return 1; rm -f $STUB/settings ;;
+  *AXCloseButton*) [[ -e $STUB/settings ]] || return 0; print x >> $STUB/closes      # `wontclose`: never; `closes-on`: only from that click on
+    [[ -e $STUB/wontclose || ( -s $STUB/closes-on && $(grep -c . $STUB/closes) -lt $(cat $STUB/closes-on 2>/dev/null || print 0) ) ]] && return 1; rm -f $STUB/settings ;;
   *"Settings…"*) : > $STUB/settings ;;
   *"exists window"*) [[ -e $STUB/settings ]] && print true || print false ;;
   *AXFocusedUIElement*) keyboard "$@" ;;
   *"sheet 1 of window"*) [[ -s $STUB/box ]] && cat $STUB/box || print "window 200 120 720 552" ;;
-  *"(get position)"*) print "200 120 720 552" ;; esac; return 0 }
-cliclick() {  # a click gives the keyboard to the field at the point; outside Settings to the quick entry behind it; a `dead` point changes nothing
-  local at=${1#c:} x y; x=${at%,*} y=${at#*,}
+  *"(get position)"*) settings_box ;; esac; return 0 }
+cliclick() {  # a click gives the keyboard to the field at the point; outside Settings to the quick entry behind it; a `dead` point changes nothing.
+  # Where `becomes` holds an element, that is what a click that takes gives it to.
+  local at=${1#c:} x y; local -a w; x=${at%,*} y=${at#*,} w=($(settings_box)); print -r -- "$at" >> $STUB/clicked
   grep -qx -- "$at" $STUB/dead 2>/dev/null && return 0
-  if (( y <= 120 || y >= 672 )); then print "AXTextArea|missing value|260|700|900|60" > $STUB/focus
+  [[ -s $STUB/becomes ]] && { cp $STUB/becomes $STUB/focus; return 0 }
+  if (( y <= w[2] || y >= w[2] + w[4] )); then print "AXTextArea|missing value|260|700|900|60" > $STUB/focus
   elif grep -qx -- "$at" $STUB/plain 2>/dev/null; then print "AXTextField|missing value|$((x - 50))|$((y - 10))|100|20" > $STUB/focus
   else print "AXTextField|AXSecureTextField|$((x - 50))|$((y - 10))|100|20" > $STUB/focus; fi
 }
@@ -85,8 +102,9 @@ open() { print -r -- $WK_APPLOG > $STUB/log; : > $WK_APPLOG; defaults export $D 
   [[ -e $STUB/armed ]] && print "PROD TEST ROAD (VX-510): ARMED for this launch" >> $WK_APPLOG
   [[ -e $STUB/held ]] && print "PROD TEST ROAD (VX-510): the signed-in account is not a listed test account - no sync chain composed" >> $WK_APPLOG; return 0 }
 WK_ALLOW=$STUB/allow WK_PRODHELP=$STUB/type WK_LEG=PIN WK_PID=$$ OC_DOMAIN=$D
+functions[kit_focus]=$functions[wk_focus]; wk_focus() { print -r -- "$1" >> $STUB/kit-focused; kit_focus "$@" }      # the kit's own, and which labels it was asked for
 MAINFRAME="NSWindow Frame variorum-main-AppWindow-1"
-fails=0; fresh() { rm -f $STUB/{shown,pressed,keys,texts,armed,held,refuse,export,log,place,box,win,stuck,scrolled,dead,plain,typed,guarded,refuse-on,settings,wontclose,withhold,captured,frames-at-open}; print "AXTextArea|missing value|260|700|900|60" > $STUB/focus; : > $STUB/shown }
+fails=0; fresh() { rm -f $STUB/{statics,linked,asks,clicked,kit-focused,covered,shown,pressed,keys,texts,armed,held,refuse,export,log,place,box,win,stuck,scrolled,dead,plain,typed,guarded,refuse-on,settings,wontclose,withhold,captured,frames-at-open,keyed,returned,textclick,editor,closes,closes-on,becomes}; print "AXTextArea|missing value|260|700|900|60" > $STUB/focus; : > $STUB/shown }
 pin() {  # <name> <expected rc> <text the output must carry, or -> <command...>
   local name=$1 want=$2 text=$3 out rc; shift 3; "$@" > $T/out 2>&1; rc=$?; out=$(<$T/out); LAST=$out
   if [[ $rc == $want && ( $text == - || $out == *"$text"* ) ]]; then print -r -- "PIN $name: ok"
@@ -173,6 +191,56 @@ pin "secret: the join sheet, a field outside the sheet" 1 "nothing was typed" oc
 is "secret: that field, and the typing helper was never called (the join)" unasked
 fresh; pin "secret: nothing is typed when no field was clicked" 1 "nothing was typed" oc_secret passphrase
 
+# the export's field, which has no name of its own and is found by its title element
+unclicked() { [[ ! -e $STUB/clicked ]] }
+data_safety N1; pin "unnamed: the export's field has no name of its own" 0 "N1 written" oc_export N1
+is "unnamed: that field was clicked once, where it stands, and the passphrase went into it" '[[ $(cat $STUB/clicked 2>/dev/null) == 350,310 ]] && hidden'
+data_safety N2; print 0 > $STUB/asks; pin "unnamed: no such field" 1 "nothing was typed" oc_export N2
+is "unnamed: no such field, nothing was clicked and the typing helper was never called" 'unclicked && unasked'
+data_safety N3; print 2 > $STUB/asks; pin "unnamed: two such fields" 1 "nothing was typed" oc_export N3
+is "unnamed: two such fields, nothing was clicked and the typing helper was never called" 'unclicked && unasked'
+data_safety N4; : > $STUB/covered; pin "unnamed: another window covers the field" 1 "a foreign window covers" oc_export N4
+is "unnamed: that window, nothing was clicked and the typing helper was never called" 'unclicked && unasked'
+# The live pane's numbers: the window, the field's place when the pane opens, and a hundred points a scroll unit, six hundred a turn.
+live_pane() { data_safety $1; print "window 760 250 748 552" > $STUB/box; print "Passphrase|1211 $2 240 24" > $STUB/place }
+live_pane N5 6246; pin "far below: the live pane's field, carried into view" 0 "N5 written" oc_export N5
+is "far below: ten turns of the wheel, one click inside the window, and only then the passphrase" \
+  '[[ $(grep -c . $STUB/scrolled) == 10 && $(cat $STUB/clicked) == 1331,558 && $(cat $STUB/typed) == "passphrase into AXTextField|AXSecureTextField|1281|548|100|20" ]]'
+live_pane N6 8646; pin "far below: a pane too long for the fourteen looks" 1 "it was not clicked and nothing was typed" oc_export N6
+is "far below: fourteen looks, nothing was clicked and the typing helper was never called" '[[ $(grep -c . $STUB/scrolled) == 14 ]] && unclicked && unasked'
+# Every other field is still the walk kit's own to find and click.
+kit() { [[ $(tr "\n" "|" < $STUB/kit-focused 2>/dev/null) == "$1" ]] }
+data_safety N7; oc_export N7 >/dev/null 2>&1; is "the kit's click: the export's field does not go through it" '[[ -s $STUB/typed ]] && kit ""'
+account; oc_sign_in >/dev/null 2>&1; is "the kit's click: the sign-in's two fields" 'kit "Email|Password|"'
+set_up; print "Synced. Your library is on your account now." >> $STUB/shown; oc_turn_on >/dev/null 2>&1
+is "the kit's click: the set-up's three fields" 'kit "New passphrase|Again|Your twelve words|"'
+join; print "Synced. Your account's writing is in this library now." >> $STUB/shown; oc_join >/dev/null 2>&1
+is "the kit's click: the join's field" 'kit "Your account'"'"'s passphrase|"'
+fresh; print Passphrase > $STUB/shown; oc_into Passphrase passphrase "$OC_MAIN" >/dev/null 2>&1; is "the kit's click: the same label in another window" 'kit "Passphrase|" && hidden'
+
+# what is typed and is no secret - only once the keyboard is in the element that road types into. The places are the live app's.
+PALETTE="AXTextField|missing value|596|433|536|22" SEARCH="AXTextField|missing value|484|261|273|21" QUICK="AXTextArea|missing value|502|949|890|26"
+NOTE="AXTextArea|missing value|460|296|1039|692" WINDOW="AXWindow|AXStandardWindow|229|155|1270|840"
+TAGFIELD="AXTextField|missing value|956|265|191|20" TALLER="AXTextField|missing value|956|265|191|49"      # the tag field once clicked: as it was found, and with matches under it
+sent() { [[ $(grep -cF -- "keystroke \"$1\"" $STUB/keyed 2>/dev/null) == 1 && $(grep -F -- "keystroke \"$1\"" $STUB/keyed) == *" into $2" ]] }      # once, and into that
+unsent() { ! grep -qF -- "$1" $STUB/keys 2>/dev/null }
+palette() { fresh; print "Find anything — notes, books, commands…" > $STUB/shown; print "Find anything — notes, books, commands…|596 433 536 22" > $STUB/place; print -r -- "$PALETTE" > $STUB/focus }
+palette; pin "palette: the keyboard is in it" 0 "opened 'OC one'" oc_open "OC one"; is "palette: that road, and the title went into it" 'sent "OC one" "$PALETTE"'
+palette; print -r -- "$NOTE" > $STUB/focus; pin "palette: the keyboard is still in the note" 1 "nothing was typed" oc_open "OC one"; is "palette: that road, and the title was never sent" 'unsent "OC one"'
+palette; print -r -- "$SEARCH" > $STUB/focus; pin "palette: the keyboard is in another text field" 1 "nothing was typed" oc_open "OC one"; is "palette: that field, and the title was never sent" 'unsent "OC one"'
+quick() { fresh; print "947 962" > $STUB/editor; print -r -- "$WINDOW" > $STUB/focus }
+quick; print -r -- "$QUICK" > $STUB/textclick; pin "quick entry: the click gave it the keyboard" 0 "filed from the quick entry" oc_quick "A line."; is "quick entry: that click, and the line went into it" 'sent "A line." "$QUICK"'
+quick; pin "quick entry: the click did not take" 1 "nothing was typed" oc_quick "A line."; is "quick entry: that click, and neither the line nor the key that files it was sent" 'unsent "A line." && unsent "key code 36"'
+change() { palette; print "979 642" > $STUB/editor }
+change; print -r -- "$NOTE" > $STUB/returned; print -r -- "$NOTE" > $STUB/textclick; pin "paste: the click gave the note the keyboard" 0 - oc_edit_change; is "paste: that click, and the sentence was pasted into the note" 'sent v "$NOTE"'
+change; pin "paste: the click did not take, the keyboard is still in the palette" 1 "nothing was typed" oc_edit_change; is "paste: that click, and neither the paste nor the save was sent" 'unsent "keystroke \"v\"" && unsent "keystroke \"s\""'
+# Tag Note's chord opens the field and leaves the keyboard in the note: nothing but a click gives it to the field.
+tag_step() { palette; print "tag — ⏎ applies · / nests" >> $STUB/shown; print "tag — ⏎ applies · / nests|956 265 191 20" >> $STUB/place; print -r -- "$NOTE" > $STUB/returned; print -r -- "$TAGFIELD" > $STUB/becomes }
+tag_step; print 1051,275 > $STUB/dead; pin "tag, dead: the click on the field does not take" 1 "nothing was typed" oc_edit_tag; is "tag, dead: the tag was never sent" 'unsent ocheld'
+tag_step; pin "tag, plain: the click takes" 0 - oc_edit_tag; is "tag, plain: one click at the field's centre, and the tag went into the field" '[[ $(cat $STUB/clicked 2>/dev/null) == 1051,275 ]] && sent ocheld "$TAGFIELD"'
+tag_step; : > $STUB/covered; pin "tag, covered: another window covers the field" 1 "a foreign window covers" oc_edit_tag; is "tag, covered: nothing was clicked and the tag was never sent" 'unclicked && unsent ocheld'
+tag_step; print -r -- "$TALLER" > $STUB/becomes; pin "tag, grown: the field with the keyboard is taller than the one found" 0 - oc_edit_tag; is "tag, grown: the tag went into it" 'sent ocheld "$TALLER"'
+
 # round 2, 3 - the app's own failure is a FAIL, never a STOP
 own() { pin "$1" 1 "FAIL (PIN)" "${@:3}"; is "$1: the app's line is told, and no STOP" '[[ $LAST == *"'$2'"* && $LAST != *STOP* ]]' }
 data_safety F1; rm $STUB/export; print "SQLite error 1: disk I/O error" > $STUB/texts; own "own words: the export fails" "SQLite error 1" oc_export F1
@@ -226,6 +294,13 @@ step() { grep "^| $1 |" $DOC }
 is "lost: the document's A14 and B3 pass the two rows, and A4 does not" '[[ $(step A14) == *"\$OC_LOST"* && $(step B3) == *"\$OC_LOST"* && $(step A4) != *"\$OC_LOST"* ]]'
 # round 4, 2 - Settings that would not close
 fresh; : > $STUB/settings; : > $STUB/wontclose; pin "settings: the window would not close" 1 "STOP (PIN)" oc_close_settings
+tries() { [[ $(grep -c . $STUB/closes) == $1 && $(grep -c . $STUB/guarded) == ${2:-$1} ]] }      # that many clicks, and that many author checks
+is "settings: that window, tried four times, each behind its own author check" 'tries 4'
+fresh; : > $STUB/settings; print 2 > $STUB/closes-on; pin "settings: the window goes on the second try" 0 - oc_close_settings; is "settings: that window, two tries and no more" 'tries 2'
+fresh; : > $STUB/settings; print 3 > $STUB/closes-on; print 2 > $STUB/refuse-on; pin "settings: the second try is refused by the author check" 1 "the author check failed" oc_close_settings
+is "settings: that refusal, and nothing was clicked after it" 'tries 1 2'
+fresh; print Protection$'\n'"Sign out…"$'\n'"Sign Out" > $STUB/shown; print 2 > $STUB/closes-on; ROW="Signed out"
+pin "settings: signing out, the confirm still holds the window at the first try" 0 "the row reads 'Signed out" oc_sign_out
 fresh; : > $STUB/settings; pin "settings: the window closed" 0 - oc_close_settings
 fresh; : > $STUB/settings; : > $STUB/wontclose; print "Data Safety" > $STUB/shown; print "9 changes are still waiting to go up." > $STUB/texts
 pin "settings: the count, over a pane that would not close" 1 "STOP (PIN)" oc_count
@@ -326,6 +401,16 @@ defaults write $D openNotes.remembered.ids -array n4 n5; defaults write $D openN
 pin "preferences: the same window again keeps a fresh list" 0 "the preferences kept" oc_prefs_keep A
 empty; pin "preferences: the second run gives that list back" 0 "holds 2 note(s), as before" oc_prefs_back A
 is "preferences: it is the later list, not the first run's" '[[ $(recency) == "[\"n5\",\"n4\"]" ]]'
+# the last version whose What's New was seen: each build's sheet moves it, and it is shared by every library
+NEWS=variorum.whatsNew.lastVersion; news() { defaults read $D $NEWS 2>/dev/null }
+defaults write $D $NEWS 1.7; command sleep 1.1; oc_prefs_keep A >/dev/null; defaults write $D $NEWS 1.6
+pin "What's New: the version a sheet moved is given back" 0 "What's New's last version is given back: '1.6' -> '1.7'" oc_prefs_back A
+is "What's New: it is the kept one, and no longer among the keys that differ" '[[ $(news) == 1.7 && $LAST == *"other keys that differ: "* && ${LAST##*other keys that differ: } != *whatsNew* ]]'
+defaults write $D $NEWS 1.7; command sleep 1.1; oc_prefs_keep A >/dev/null; defaults write $D variorum.backup.log later-still
+pin "What's New: a version that did not move" 0 "variorum.backup.log" oc_prefs_back A
+is "What's New: that version is left alone, and nothing is said of it" '[[ $(news) == 1.7 && $LAST != *"What"*"New"* ]]'
+defaults delete $D $NEWS; command sleep 1.1; oc_prefs_keep A >/dev/null; defaults write $D $NEWS 1.6
+pin "What's New: no version was kept, so none is given back and the key is named" 0 "$NEWS" oc_prefs_back A
 
 # the small ones
 pin "marker: 16 where 16 is due" 0 - oc_marker 16; pin "marker: 16 where 15 is due" 1 "STOP" oc_marker 15
