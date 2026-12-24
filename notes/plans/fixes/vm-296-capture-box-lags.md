@@ -193,6 +193,29 @@ Also on the build she carries: "Notes opened 119", "Editors built 4577", "Restar
 5. **Two spans above twenty seconds** (one filing at 31 s, one leaving at 23 s) are read as marks that stayed open
    across the app's suspension until shown otherwise; Unit T is asked.
 
+**3.10 The road out of the box, traced (Unit T, reading only).** The trace is its own file,
+`notes/plans/fixes/vm-296-open-trace.md` (spot-checked: one file, no code touched). What it settles and what it
+leaves, in its own labels:
+- TRACED: the box drops the caret and asks for the note in the same turn (`reset()`, then `pendingOpen`), so on this
+  road the keyboard is always sent away first and called back later, by the note's `arrive(focus:)` after its words
+  are read and drawn. The caret lands at the start because nothing carries over that she was typing at the end. No
+  sleep, debounce or awaited animation of the app's own lies between the press and her words.
+- By arithmetic on her table: the filing is about 10 ms; about 600 ms pass between the filing's end and the last
+  time the note's screen is built; her words follow within 83 ms; the keyboard is up about 490 ms after that, which
+  is about one rise.
+- SUSPECTED, ranked: (1) her words wait on the box's keyboard leaving, or on the page's slide; (2) the main thread
+  is held in the one turn that drops the caret and pushes; (3) the rebuilds of the note's screen while the keyboard
+  leaves keep the main thread busy. The same road with no keyboard reads about 60 ms on the simulator, and her
+  fastest Opens (69 and 86 ms) look like it.
+- Where a cure would live: the first half in the box's own files (when the caret is dropped, against when the note
+  is asked for); the second half, the arriving note taking the keyboard over, in the shell and `Features/Write/`,
+  which is the editor's edge.
+- Leaving the box another way has no cause of its own; three points are its own (the box's keyboard stays up over
+  the next page until the filing ends; a swipe rebuilds all three pages as the finger moves; Today and New Note wait
+  for a store write before anything moves).
+- The readings that would settle it are that file's §7.2: seven small groups at her phone, the deciding one an Open
+  made with the keyboard already put away, and one video of a slow Open.
+
 ## 4. Which lag is it? (the question the measuring answers)
 
 Her words are "clicking into the quicknote box and going anywhere". Candidates, and what would tell them apart:
@@ -321,9 +344,9 @@ or Unit M gives one; written onto VM-77, which stays open.
 | Her kickoff answers (§8) | DONE 2026-12-24 (§12) |
 | Her phone's timing table, copied before any new build (A-1) | DONE 2026-12-24 (§3.9): it is this run's "before" on the build she carries |
 | Unit M (her phone, the pooled sitting) | NOT STARTED: waits on the sitting |
-| Unit S (the simulator harness and the "before" counts) | PART ONE BUILT (§10.2; spot-checked by the orchestrator: five commits, no line under `Shared/`, `Features/Write/` or `Sources/`, one Debug-only line at each of seven counted sites). Nothing run yet: every count and time is PENDING. Part two (the run, §10.3) waits for the stage's GO; READY sent 2026-12-24, and the turn is placed after two turns already promised |
+| Unit S (the simulator harness and the "before" counts) | PART ONE BUILT (§10.2; spot-checked by the orchestrator: five commits, no line under `Shared/`, `Features/Write/` or `Sources/`, one Debug-only line at each of seven counted sites). Nothing run yet: every count and time is PENDING. Part two (§10.3): a fresh builder adds the Open arm while the turn is queued, then runs under the stage's GO; READY sent 2026-12-24, the turn placed after two turns already promised |
 | Unit F (the fix) | NOT STARTED: waits on Unit S, and on her word if the cause is not VM-79's |
-| Unit T (the road out of the box, traced: Open, and leaving another way) | BRIEFED (§10.4), the tracer started 2026-12-24; its file is `notes/plans/fixes/vm-296-open-trace.md`; its numbers wait on Unit M |
+| Unit T (the road out of the box, traced: Open, and leaving another way) | DONE by reading 2026-12-24 (§3.10; `notes/plans/fixes/vm-296-open-trace.md`, `19cf2f968`): the cause of the even wait is SUSPECTED, ranked, with the readings that would settle it. Owed: those readings (Unit M, and the Open arm of Unit S), then the diagnosis written onto VM-77 |
 
 ## 10. Briefs
 
@@ -416,6 +439,27 @@ what it reads. Work only in `~/dev/variorum-vm-296` on `vm-296-capture-box-lags`
 **Read first, yourself:** `CLAUDE.md`; this file's §1 to §7; §10.1 and §10.2 whole; the three files part one wrote
 (`Features/Perf/MobileTapProbe.swift`, `VariorumMobileTests/MobileCaptureBoxTapTests.swift`,
 `VariorumMobileUITests/MobileCaptureBoxTapUITests.swift`) and the seven counted sites; `Tools/hosted-run --help`.
+
+**Before the claim (no stage needed): the Open arm.** Read `notes/plans/fixes/vm-296-open-trace.md` §3, §6 and §7
+first. Its ranked candidates turn on things this instrument can see without her phone: how many times an Open
+rebuilds the shell's pages and the note's screen and when those rebuilds fall, when the box's keyboard is told to
+leave and has left, when the page's words are drawn, and when the note's keyboard is announced and up. Add that,
+measuring code only, under the same edge as §10.1:
+- the moments the probe lacks (the keyboard's will-hide and did-hide; the note's words on screen, read from the
+  app's own recorder as the probe already reads the tap's span, never by a line under `Features/Write/`); a counted
+  site where the shell turns a route into the note's screen, if `shellPages` does not already say it
+  (`MobileShellView`, the shell's own file);
+- one UI test class of its own that types a sentence into the box, waits two seconds, presses the open door with
+  the keyboard up, waits for the note's keyboard, and reads the record; and, if the app offers a way that needs no
+  new app code, the same with the keyboard put away first (the trace's group F), each printed as greppable lines;
+- one recorded Open for the frame table: when the keyboard starts down, when the page starts to slide, whether the
+  page comes in with her words or empty, when the keyboard starts up.
+It writes one note per Open into the simulator's throwaway library and nothing else. Build with
+`taskpolicy -b xcodebuild build-for-testing … -jobs 4`, one build at a time, and commit per piece. **Then stop and
+report "built":** you do not hold the stage yet, and the orchestrator resumes you with the claim line.
+
+**The order under the claim:** the tap comes first and whole (steps 1 to 4 of §10.2's run); the Open arm runs after
+it, and is dropped for this turn, not hurried, if the time is short.
 
 **The claim.** The orchestrator gives you the stage holder's exact claim line and the time it allows. Take the claim
 with that line before the first boot, and release it at the end however the run ends, the device shut down first.
@@ -709,7 +753,8 @@ ffmpeg -v info -y -i $SCREENS/tap.mp4 -vf "mpdecimate=hi=256:lo=128:frac=0.001,s
 | 5 | First tap after unlock and a later tap, measured apart on her phone | NOT STARTED (Unit M) | the sitting |
 | 6 | A like baseline where it can be run | NOT STARTED (Unit S) | implementer |
 | 7 | A tap fix in today's layout that does not need VM-73 or VM-74, or the dependency recorded | NOT STARTED (Unit F) | architect, then implementer |
-| 8 | The Open lag diagnosed, on VM-77, which stays open | NOT STARTED (Unit T) | orchestrator |
+| 8 | The Open lag diagnosed, on VM-77, which stays open | TRACED BY READING (§3.10), an interim note on VM-77; the cause SUSPECTED until the Open arm and the sitting read it | orchestrator |
+| 8a | The trace's side findings (two presses in one slow filing open the note twice; each thrown-away editor leaves two listeners on the save coordinator until the note is left; an Open pressed twice leaves no reading) | to be ticketed at close, the editor's ones for the editor's study | orchestrator |
 | 9 | Which way a fix reaches her phone | waits (Q-4) | her |
 | 10 | At close: VM-77 returned to its umbrella (VM-72), and VM-79 too if it is not fixed | owed at close | orchestrator |
 
