@@ -1,6 +1,6 @@
 # VX-24 — the variorum edition: a working copy to share, a published edition, the reader's file
 
-**STATUS: OPEN (2026-12-23). Kickoff is done. The effort waits for its opening conversation with her. No format is fixed and no batch has started.**
+**STATUS: OPEN (2026-12-23). The opening conversation with her is under way: round 1 answered, round 2 with her. No format is fixed and no batch has started.**
 
 Flagship ticket VX-24 (project "13m — The variorum edition") · member VX-47 (the full-fidelity export) · branch `vx-24-13m-variorum-edition` · worktree `~/dev/variorum-vx-24` on the Pro · shape `/architect-phase`. The browser reader (VX-1394) is built in the site repo by its own lead. Nothing here merges into `main` until 1.7 is released; the run builds to ready-to-merge.
 
@@ -9,8 +9,9 @@ Flagship ticket VX-24 (project "13m — The variorum edition") · member VX-47 (
 *Kept current. Read this section; read the rest only when reopening the effort.*
 
 - **What the run gives a writer.** Three things: (1) a working copy of a note that someone else can open in their own library and go on working with; (2) a way to prepare a publication, with a preview of exactly what a reader receives, written to a file that holds only what the author chose; (3) the file the browser reader opens, on her blog and from disk without an upload. The reader itself is the site repo's.
-- **Where it stands.** Kickoff only. The opening conversation with her comes before any format, any plan of batches and any implementer. §6 holds the questions put to her and, as they arrive, her answers in her words.
+- **Where it stands.** The opening conversation is under way: round 1 is answered (R-24-1…3, §6), round 2 is with her, round 3 follows. No format is fixed and no implementer has started. §6 holds every question put to her and her answers in her words.
 - **Settled by her before kickoff** (§1): a reader may change any take in a published story; named Lenses are published; publishing produces a file to download.
+- **Her rulings in this run** (§6). R-24-1: publishing starts with everything ticked and she unticks what stays private; nothing deleted goes. R-24-2: a working copy is the whole note, with two switches (comments; history). R-24-3: notes in this run; a whole book as a working copy is the next run.
 - **Unchanged by this run.** The text format (`Sources/VariorumCore/Domain/VariorumDocument.swift`) and every export door that writes it stay as they are, byte for byte.
 - **Outside this run unless she adds it.** A typographic PDF; the published description of the format (VX-747); a hosting service; a contest's intake.
 - **Two things are reported apart at the end.** The Mac side ready to merge, and the Mac and the reader proven together on the same files.
@@ -151,15 +152,48 @@ The page shown to her: `notes/plans/vx-24/sitting-1-the-poem.html` — the examp
 - (b) Notes only for now.
 - (c) Books in all three, a published book in the reader included.
 
+**Her answers (2026-12-24, in the dialog; her words):**
+
+- **Q1 → (b), R-24-1.** "everything unless unticked - I think it's annoying to have to add everything to a lens just to publish. people should work with the idea that sending out a "variorum format" DOES include the takes (though not the deleted stuff)"
+- **Q2 → (a), R-24-2.** "Whole, with two switches (Recommended)"
+- **Q3 → (a), R-24-3.** "Book working copy next (Recommended)"
+
+**What is built from them.**
+
+- **R-24-1.** The publish sheet opens with every live take ticked and every Lens ticked; she unticks what stays private. Nothing deleted is ever offered or written. The preview and its list of what is in the file and what is left out are the guard against a forgotten untick.
+- **R-24-2.** A working copy holds the whole note. The export sheet has two ticks, both on to start: comments, and history (commits, archived takes, the earlier blocks a merge or divide left behind, saved Versions). Always inside: the blocks in order, every take (blank ones too) with its label and place, which take is chosen, locks, Lenses, block names, callouts, the title, tags and date. Always left behind: links to other notes, the book the note sits in, files on her Mac that it refers to, stars, AI sharing and Private marks.
+- **R-24-3.** This run is notes, all three pieces. A whole book as a working copy is a second run started right behind this one. A published book for readers waits until she has used a published note.
+
+**Three calls made for her inside R-24-1, each told to her the same turn (hers to reverse):**
+
+1. *An archived take is not offered in the publish sheet.* It is out of view in the note, and her "not the deleted stuff" does not name it either way; a working copy carries it with history. To publish one she brings it back first. Archiving is also the lasting, synced way to keep a draft out of every publication.
+2. *A blank take starts unticked,* the one exception to "everything": a reader would meet an empty choice. She ticks it when leaving the passage out is a reading she means to offer.
+3. *A published file never holds comments or history in this run.* Only a working copy does. Notes written for readers would be their own later piece.
+
+**The wave's rule since 2026-12-24:** a question for her is asked in plain chat and written to her questions page, never put in a dialog (a tab at a dialog reads nothing; this tab sat at round 1's for two hours). Round 2 was asked that way.
+
+### Round 2 — the reader's side (put to her 2026-12-24, in plain chat and on her questions page)
+
+**Q4. A reader's own mix: kept, shared, or neither.** Example: a visitor opens the poem on the reading she chose, changes the ending to D and the opening to B. Named Lenses stay as published under every option.
+- (a) *Recommended — the page's address carries the mix.* Reloading keeps it, and a copied link sends that exact mix. Nothing is saved on the reader's device. From a file on disk the mix lasts while the page is open.
+- (b) Also remembered on the reader's device between visits.
+- (c) Neither: a mix lasts until the page closes; only named Lenses can be linked.
+
+**Q5. What Publish hands the author.** Example: she publishes the poem to put it on her blog and to send it to someone without a Mac.
+- (a) *Recommended — two files from one press:* the edition (a small data file that her blog and the reader page open) and a web page holding the same poem with the reader built in, which anyone opens by double-clicking, offline, nothing uploaded.
+- (b) The edition file only; a person opens it through the reader page.
+- (c) The web page only; her blog would embed that page.
+
+**Q6. Which file opens where.** Example: a reader of the poem on her blog has Variorum and wants to try an ending of their own.
+- (a) *Recommended — an edition opens in both.* The browser reader shows it; File ▸ Import… in Variorum makes an ordinary new note holding exactly what was published. Her blog page offers "Download this edition". A working copy opens only in Variorum, and the browser reader refuses it in a plain sentence, so a file holding comments cannot be put on a blog by mistake.
+- (b) Reading only: no download link, and an edition never imports into Variorum.
+- (c) Everything opens everywhere: the browser reader also opens working copies, showing takes and Lenses and ignoring comments and history.
+
 **Her answers:** (pending)
-
-### Round 2 — the reader's side (not yet put to her)
-
-Whether a reader's own mix is kept or can be shared · what Publish hands the author and what a reader can download · which file opens where (an edition opened in Variorum; a working copy handed to the reader).
 
 ### Round 3 — the details (not yet put to her)
 
-What a reader sees about the piece (title, author line, take labels) · whether Publish remembers what was included last time · what the two files and their doors are called.
+What a reader sees about the piece (title, author line, take labels) · whether an untick is remembered the next time she publishes the same note, and on her other Mac (it matters more under R-24-1: a remembered untick is what keeps a draft out of a republication) · what the two files and their doors are called.
 
 The publish sheet's screen comes to her separately, drawn over screenshots of today's app (ledger row 4).
 
@@ -170,11 +204,16 @@ The publish sheet's screen comes to her separately, drawn over screenshots of to
 | 1 | The opening conversation with her | orchestrator | open |
 | 2 | The shared provisional example and its expected readings, named for the reader's lead | orchestrator | waits on 1 |
 | 3 | The plan of batches (acceptance units, each with its evidence) | orchestrator | waits on 1 |
-| 4 | A look at today's export doors and Lenses in the running Debug app before any screen is designed | orchestrator | waits on a stage turn |
+| 4 | A look at today's export doors and Lenses in the running Debug app before any screen is designed | orchestrator | requested of the stage holder; READY owed with the Debug build's path and commit |
+| 5 | The import's doors: try a working copy, an edition and an unsupported file at each of the four places a drop imports today (the sidebar column, the Snippets listing and its dashed zone, the Bookcase board) — the intended act or a clear refusal, one import, the right destination, undo. The drags run is changing how those drops light and refuse; say when near | the import's batch | open |
+| 6 | Every builder's and reviewer's brief carries: no debugger (lldb among them) and no tool that makes macOS ask for a password or a permission; if such a prompt appears nobody types a password and the stage holder is told at once | orchestrator | standing |
+| 7 | A whole book as a working copy (R-24-3): a second run right behind this one; its ticket is minted when this run's working copy is proven | orchestrator | open |
+| 8 | Queries added by this run go in files of their own (another run is adding reads in `Queries/` at the same time) | the batches | standing |
 
 ## 8. LIVE STATUS
 
 | When | What |
 |---|---|
+| 2026-12-24 | Round 1 answered (R-24-1…3); three calls made for her inside R-24-1 and told to her; round 2 put to her in plain chat and on her questions page. Main at `6955d643c` merged in. |
 | 2026-12-23 | Round 1 of the opening conversation put to her (three questions, §6); the page committed. |
 | 2026-12-23 | Kickoff: branch and worktree made, the in-flight row on `main` (`a2e6faddb`), VX-24 and VX-47 In Progress, the record opened. Read in: the accepted lineup, her Dec 21 and Dec 23 words, the text format, the export and import code, Lenses, the reader's prototype and its closeout, the two example files. Today's exports of the example poem were produced by the real export code, with a throwaway test that is not committed. |
