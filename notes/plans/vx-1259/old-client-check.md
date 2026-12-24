@@ -36,7 +36,7 @@
 |---|---|
 | The branch brought level with main | DONE (`a47e6e212`) |
 | The cold review, round 1 | 0 blocker, 5 major, 5 minor, 1 nit; all eleven agreed and fixed (THE LADDER) |
-| The cold review, round 2 | 0 blocker, 2 major, 7 minor, 3 nit; all twelve agreed. IN PROGRESS: the driver and the steps that call it (1, 3, 4, 5, 7, 9, 10, 11; `95cbb3352`) and the words of this document (2, 6, 12) are done. Next: the deploy checklist's sentence (8), the run's record (6, 12), the ladder's table |
+| The cold review, round 2 | 0 blocker, 2 major, 7 minor, 3 nit; all twelve agreed. IN PROGRESS: the driver and the steps that call it (1, 3, 4, 5, 7, 9, 10, 11; `95cbb3352`), the words of this document (2, 6, 7, 12; `189391c66`), the deploy checklist's sentence (8) and the run's record (6, 12) are done. Next: the ladder's table |
 | The 1.6 checkout (`1e2e7a2c4`, detached, `~/dev/variorum-vx-1259-old16`) | DONE; clean after the build |
 | The 1.6 Debug build | DONE — "** BUILD SUCCEEDED **"; 1.6 (14057), bundle `io.lduarte.Variorum.debug`, at `~/Library/Developer/Xcode/DerivedData/variorum-16-oldclient/Build/Products/Debug/Variorum.app`. The published 1.6 is build 14054 (`91812f834`); the three commits between it and `1e2e7a2c4` change files under `notes/` only. Signed by the same team as the 1.7 product, so both reach the same keychain items |
 | The 1.7 Debug product | FOUND, not rebuilt — 1.7 (17125), `~/Library/Developer/Xcode/DerivedData/variorum-17-look-vx1259/Build/Products/Debug/Variorum.app`; main's code is identical to its tree outside `notes/` |
