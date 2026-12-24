@@ -22,7 +22,9 @@ allows it without touching the editor. Only trace the Open lag. The capture box'
 run's.
 
 **Where it stands.** §9 LIVE STATUS is the current state. Nothing is fixed yet and nothing has been measured on her
-phone in this run. What is settled at kickoff is §3: the code on both paths is the same as the build her phone
+phone in this run. Her kickoff answers are in §12: the tap, Open and leaving the box another way all feel slow to
+her, always, and worse right after opening the app. The instrument that counts what a tap sets off is built and not
+yet run (§10.2). What is settled at kickoff is §3: the code on both paths is the same as the build her phone
 carries, the timing baseline of 2026-11-24 was taken before the keyboard-floor change and cannot stand as today's
 number, and the app's own timer starts at focus, so it cannot see a wait between her finger and the focus.
 
@@ -65,6 +67,12 @@ nothing in the shared editor code (`App/Variorum/Shared/EditorBrain/`). This run
 `Features/Perf/`). **A fix that would change how the shell hosts an open note or its keyboard is the editor's edge:
 stop and ask her.** In `MobileShellView.swift` that means the note's push, the liveness hand-off and the keyboard
 floor's rule as it meets a note (`MobileKeyboardFloor`, `noteShowing`).
+
+**A third road, by her kickoff answer (§12): leaving the box another way** (a tab, a book, Today, New Note while the
+box holds the keyboard). No ticket names it and her exception names two. The call made for her, told to her the same
+hour: it is measured at the sitting and traced with Open, since both run the box's one filing road
+(`MobileQuickNoteModel.file`), and it is not fixed here. If the trace finds a cause of its own, it gets a ticket at
+close.
 
 **Not this run's.** VM-73 (the box rebuilt: several paragraphs, File and Open buttons, putting the keyboard away) and
 VM-74 (the Bookcase gets the home screen). The umbrella's plan (`notes/plans/vm-44/plans/minted/umbrella-05.md`)
@@ -136,6 +144,15 @@ launch, which is the state most of her taps are made in. It is named here becaus
 measurement, not as work. VM-233 (filing a quick note reads the Keychain; Medium; the second speed pass) sits on the
 Open road: its share belongs in the Open trace.
 
+**3.8 The phone's Release builds carry code-coverage counters** (found by Unit S's implementer; checked again by
+the orchestrator with `otool -l`). The build her phone carries (kept at `~/dev/variorum-builds/vm-260-a8c0a49ad`)
+and the 1.7 phone build kept beside it both hold the `__llvm_prf_cnts`, `__llvm_prf_data` and `__llvm_covmap`
+sections: the app counts every function and branch it runs. What that costs on her phone is not measured, and it is
+not named as the cause of either lag. It is a condition of every number taken on her phone, and a control taken in
+another app does not share it. Why the builds are made that way is not established here (the implementer read
+`CLANG_COVERAGE_MAPPING = YES` from the Release build settings and suspects the scheme's test plan). Not this run's
+to change: it went to the wave coordinator for the 1.7 release run the hour it was confirmed.
+
 ## 4. Which lag is it? (the question the measuring answers)
 
 Her words are "clicking into the quicknote box and going anywhere". Candidates, and what would tell them apart:
@@ -150,6 +167,10 @@ Her words are "clicking into the quicknote box and going anywhere". Candidates, 
 | H6 | "Going anywhere" is leaving the box another way (a tab, a book, Today) | The filing on leaving, the page's return to its root | Her own answer; a reading per road |
 
 **If VM-79 is not the main cause (H1 or H4), she is told before anything is fixed.**
+
+**After her kickoff answers (§12):** she feels the tap, Open and leaving another way, so H5 and H6 are both hers;
+"always slow, worse at first" keeps H1 beside H2 and H3. Nothing is ruled out yet. The harness's first tap after a
+launch is kept apart for H1; a tap right after a re-lock is not reproduced yet.
 
 ## 5. Acceptance units, and the evidence each closes on
 
@@ -217,6 +238,16 @@ or Unit M gives one; written onto VM-77, which stays open.
   gate:** a change under `Shared/` compiles into both apps and would need the whole Mac run as well as the phone
   suites, so this run's counts live outside `Shared/` unless that proves impossible, and the stage holder is told
   which way it went.
+- **No debugger and no tool that makes macOS ask for a password or a permission** (the wave's rule of 2026-12-24,
+  after a debugger's prompt covered another session's turn on the screen): no `lldb`, no Instruments or `xctrace`
+  from any session. If such a prompt appears, nobody types a password and `dec23-stage` is told at once. A trace of
+  her installed app over the cable stays a request for her to allow at the sitting, never something a session
+  starts.
+- **Builds while the wave runs** (the stage holder, 2026-12-24): one app build at a time, as
+  `taskpolicy -b xcodebuild … -jobs 4`; none while the stage holder has announced a release build; nothing is pushed
+  to `main`. Before the merge request the tip is compiled once in Release for the phone only (the simulator SDK,
+  unsigned, nothing booted) and the result line quoted. Never a Release build of the Mac app. Main moved to
+  `6955d643c` (the 1.7 notes, no compiled code): merged in before the merge request.
 - **The sitting with her phone** is asked for once, by the phone editor's study (the session P-phone), with the
   requests pooled. This run's request is §5's Unit M, sent through the wave coordinator.
 - **A product read** of this run's choices by a fresh reader comes before it is called complete.
@@ -232,9 +263,10 @@ or Unit M gives one; written onto VM-77, which stays open.
 
 | # | Since | The question | State |
 |---|---|---|---|
-| Q-1 | 2026-12-23 | What "going anywhere" means: which moves out of the box feel slow | asked at kickoff |
-| Q-2 | 2026-12-23 | Whether the lag is worst right after opening or unlocking the app, or the same every time | asked at kickoff |
-| Q-3 | 2026-12-23 | Riders: none offered as work (the nearby tickets sit behind her hold); hers to add | asked at kickoff |
+| Q-1 | 2026-12-23 | What "going anywhere" means: which moves out of the box feel slow | ANSWERED 2026-12-24 (§12) |
+| Q-2 | 2026-12-23 | Whether the lag is worst right after opening or unlocking the app, or the same every time | ANSWERED 2026-12-24 (§12) |
+| Q-3 | 2026-12-23 | Riders: none offered as work (the nearby tickets sit behind her hold); hers to add | ANSWERED 2026-12-24: none (§12) |
+| A-1 | 2026-12-23 | Hers to do, not a question: copy the phone's timing table (Settings, Diagnostics, Timing…, Copy; no Reset) before a new build reaches the phone, and paste it into this run's tab | OPEN: asked by the wave coordinator; the 1.7 run checks it before its phone install |
 | Q-4 | later | Which way a fix reaches her phone (§6) | waits until a fix exists |
 
 ## 9. LIVE STATUS
@@ -246,9 +278,10 @@ or Unit M gives one; written onto VM-77, which stays open.
 | Worktree, branch pushed, in-flight row on main (`33eb0eb17`) | DONE |
 | This record | DONE at kickoff; kept current |
 | Announced to `dec23-stage` (received; no overlap seen); the kickoff line and the sitting request sent to the wave coordinator for P-phone | DONE 2026-12-23 |
-| Her kickoff answers (§8) | PENDING |
+| Her kickoff answers (§8) | DONE 2026-12-24 (§12) |
+| Her phone's timing table, copied before any new build (A-1) | PENDING: hers |
 | Unit M (her phone, the pooled sitting) | NOT STARTED: waits on the sitting |
-| Unit S (the simulator harness and the "before" counts) | BRIEFED (§10.1); part one is "built", then a stage turn |
+| Unit S (the simulator harness and the "before" counts) | PART ONE BUILT (§10.2; spot-checked by the orchestrator: five commits, no line under `Shared/`, `Features/Write/` or `Sources/`, one Debug-only line at each of seven counted sites). Nothing run yet: every count and time is PENDING. Part two (the run, §10.3) waits for the stage's GO; READY sent 2026-12-24 |
 | Unit F (the fix) | NOT STARTED: waits on Unit S, and on her word if the cause is not VM-79's |
 | Unit T (the Open trace) | NOT STARTED: the reading can begin; its numbers wait on Unit M |
 
@@ -333,6 +366,46 @@ only (an Apple API's documented behaviour); never for repo reading.
 
 **Report back with:** what you built (one pointer per piece), your two proposals and what you chose, the build
 result line quoted, the device id, the run commands, and anything you saw in the code that §3.4 has wrong.
+
+### 10.3 Unit S, part two — the run (a fresh session; briefed from §10.1 and §10.2)
+
+**You are the implementer of part two of Unit S.** Part one built the instrument and ran nothing; its author's
+closeout is §10.2. You run it under the stage claim the orchestrator hands you, make it tell the truth, and record
+what it reads. Work only in `~/dev/variorum-vm-296` on `vm-296-capture-box-lags`.
+
+**Read first, yourself:** `CLAUDE.md`; this file's §1 to §7; §10.1 and §10.2 whole; the three files part one wrote
+(`Features/Perf/MobileTapProbe.swift`, `VariorumMobileTests/MobileCaptureBoxTapTests.swift`,
+`VariorumMobileUITests/MobileCaptureBoxTapUITests.swift`) and the seven counted sites; `Tools/hosted-run --help`.
+
+**The claim.** The orchestrator gives you the stage holder's exact claim line and the time it allows. Take the claim
+with that line before the first boot, and release it at the end however the run ends, the device shut down first.
+If the time runs short, stop at a whole step, shut the device down, release, and report; never run past the claim.
+
+**The run** is §10.2's "The run, in order", steps 1 to 6. A launch that executes 0 tests is one fresh boot, its
+settle and one retry: a retry, never a verdict.
+
+**Before any number is believed,** settle §10.2's five checks and say for each what you saw. Where the instrument is
+wrong, fix the instrument (measuring code only; the edge of §10.1 binds you unchanged) with a commit per fix, and
+run again while the claim lasts. A rebuild is `taskpolicy -b xcodebuild build-for-testing … -jobs 4`, one at a time.
+
+**Record in §10.2,** under a new heading "The first readings": the machine's load beside every time (`uptime` before
+and after step 3); per tap site the counts as median and range over the taps, the box beside the control; the spans
+(finger to caret, caret to the keyboard announced, announced to up), the box beside the control, the launch's first
+tap apart; the hosted counts beside the UI counts; the frame table of the one recorded tap, saying what the box, the
+books and the bar do in each stretch; and the lines themselves, verbatim, in a fenced block. Simulator times are
+never written as her phone's.
+
+**Not yours:** a fix, an opinion on what to fix, or any change to what the app does.
+
+**No debugger and nothing that makes macOS ask for a password or a permission** (no `lldb`, no Instruments, no
+`xctrace`). If such a prompt appears, type nothing and report at once.
+
+**The checkpoint rules of §10.1 bind you:** commit per piece and push after each, add by path, no trailer, foreground
+waits only (poll a log with a loop; never end your turn on a background run), flip §10.2's LIVE STATUS in the same
+commit as each piece.
+
+**Report back with:** the claim released (the stage's result line, quoting the run's own), the five checks, the
+readings as recorded, every fix to the instrument with its commit, and what you could not settle.
 
 ### 10.2 Unit S — the implementer's closeout
 
@@ -527,7 +600,9 @@ ffmpeg -v info -y -i $SCREENS/tap.mp4 -vf "mpdecimate=hi=256:lo=128:frac=0.001,s
 | 1 | The exception recorded as her ruling of 2026-12-23 (R-296-1) | DONE (§1) | orchestrator |
 | 2 | The baseline's build and conditions checked | DONE (§3.2): not today's build; does not separate first and later taps | orchestrator |
 | 3 | The sitting request to P-phone through the coordinator (it leads with: Copy the readout before any Reset, since her phone has collected on today's build since 2026-11-28) | SENT 2026-12-23; what P-phone keeps is owed back | orchestrator |
-| 4 | Her meaning of "going anywhere" | ASKED (Q-1) | her |
+| 4 | Her meaning of "going anywhere" | ANSWERED (§12): the tap, Open, and leaving the box another way | her |
+| 4a | Leaving the box another way: measured at the sitting, traced with Open, not fixed (§2); a ticket at close if it has a cause of its own | OPEN | orchestrator |
+| 4b | The coverage counters in the phone's Release builds (§3.8) sent on for the 1.7 run | SENT 2026-12-24 | orchestrator |
 | 5 | First tap after unlock and a later tap, measured apart on her phone | NOT STARTED (Unit M) | the sitting |
 | 6 | A like baseline where it can be run | NOT STARTED (Unit S) | implementer |
 | 7 | A tap fix in today's layout that does not need VM-73 or VM-74, or the dependency recorded | NOT STARTED (Unit F) | architect, then implementer |
@@ -537,7 +612,15 @@ ffmpeg -v info -y -i $SCREENS/tap.mp4 -vf "mpdecimate=hi=256:lo=128:frac=0.001,s
 
 ## 12. Her answers and sittings (her words, as she said them)
 
-*(None yet.)*
+**2026-12-24, the kickoff questions, answered in this run's tab.** These are her picks among the choices offered,
+not sentences of her own.
+
+- *Which of these waits do you mean? Pick every one that feels slow.* Offered: tapping into the box · Open, into the
+  note · leaving the box another way · typing in the box. **She picked three: "Tapping into the box", "Open, into
+  the note", "Leaving the box another way".** She did not pick typing in the box.
+- *When is the tap into the quick note box at its worst?* Offered: right after opening or unlocking · every time ·
+  always slow, worse at first · not sure. **She picked: "Always slow, worse at first".**
+- *Riders: add any?* (VM-107 and VM-233 named as the nearest.) **She picked: "Add none (Recommended)".**
 
 ## 13. Binding principles (the architect shape's constitution, carried verbatim)
 
