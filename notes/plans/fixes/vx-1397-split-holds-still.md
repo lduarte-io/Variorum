@@ -244,11 +244,16 @@ Do every headless piece first: the reading, the trace, the suite compiling under
 | Required reading | DONE (2026-12-23): this file, the canon, the resiliency protocol, TEXTKIT2_NOTES in full, SurfaceContracts (The app, The Library, The note), the 13f batch-4 proposal and ruling, the split's code and its two pin files |
 | A. The instrument and the red pins | WRITTEN, COMPILES, NOT RUN: `SplitShellHarness.swift` (the instrument), `SplitFocusStabilityTests` (the pins), `SplitFocusMeasurements` (prints, asserts nothing about the split). Every red claim is PENDING the first run |
 | B. The trace | IN PROGRESS: read, not yet written down |
-| C. VX-328, widened by the orchestrator's look (`vx-1397-orchestrator-look.md`, its section 2) to every surface a pane can hold | IN PROGRESS: `SplitPaneOverdrawTests` compiles for the six places; the note modes, the Library's modes, the book's modes and the floor table are being added |
+| C. VX-328, widened by the orchestrator's look (`vx-1397-orchestrator-look.md`, its section 2) to every surface a pane can hold | IN PROGRESS: `SplitPaneOverdrawTests` now covers the seven note modes, the Library in five states, the Bookcase, the Pool, Snippets, a snippet group, Archived, the Trash, a tag's notes, a saved version and a book's five modes; written, not run |
 | D. The proposal | NOT STARTED |
 | E. The run on the stage | NOT STARTED: needs a GO |
 
-No product code changes in this batch. No revert is in flight.
+No product code changes in this batch.
+
+**Two throwaway builds, never committed (named here before either starts).** Each is one local edit to product code, built, its built products set aside, and the edit undone with `git checkout -- <file>` on a file this batch does not otherwise touch. A fresh session that finds either edit in `git diff` undoes it.
+
+- **P-1, both panes mounted:** `PaneMount.kind(of:focused:windowIsKey:)` in `Workspace/WorkspaceNavigation.swift` answers by window alone (`windowIsKey ? .live : .readCheap`). It is not the second build shape; it is the cheapest way to MEASURE what a pane keeps when its surface is not taken down, and what breaks when nothing else changes.
+- **R-350, the Library's clip taken out:** the two lines VX-350 added to `LibraryCatalogView`'s list column (`.frame(minWidth: 0, …)`, `.clipped()`), to test the belief that they are what stopped the Library drawing past the divider.
 
 ## LIVE STATUS (the orchestrator's)
 
