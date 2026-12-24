@@ -242,7 +242,7 @@ SyncSpec §3 (the new local-only table), §4 (the check values written before th
 
 #### BATCH 0 RECORD
 
-**NOT DONE / OUTSTANDING: deliverables 4 and 5.**
+**NOT DONE / OUTSTANDING: deliverable 5's whole-package run, and the written half of this record.**
 
 ##### LIVE STATUS
 
@@ -259,11 +259,11 @@ SyncSpec §3 (the new local-only table), §4 (the check values written before th
 | 2g | An upload that dies mid-chunk | DONE (the red-pins commit): RED, held — `afterAHalfLandedUploadTheLandedRowKeepsHerChangeAndTheOtherUploadsAgain` |
 | 2h | A lock after a lost upload | DONE (the red-pins commit): RED, held — `aLockPutOnATakeWhoseUploadReplyWasLostSurvivesTheNextSync`, both halves |
 | 3 | CONFIRM: a delete whose reply was lost, then a put-back | DONE (the confirm-pin commit): RED, confirmed and held — `aNotePutBackAfterADeleteWhoseReplyWasLostStaysPutBack`, all four roads |
-| 4i | Two devices, one row (must not move) | NOT STARTED |
-| 4j | The reload (must not move) | NOT STARTED |
-| 4k | The server emptied and re-filled (must not move) | NOT STARTED |
-| 4l | The pointer to the existing pin | NOT STARTED |
-| 5 | The runs: the file alone; the whole core package | NOT STARTED |
+| 4i | Two devices, one row (must not move) | DONE (the standing-rules commit): green — `LostReplyStandingRuleTests/anotherDevicesChangeInTheGapStillWinsTheRowWhole` |
+| 4j | The reload (must not move) | DONE: green — `aReloadingDeviceTakesTheOtherDevicesNewerRows` |
+| 4k | The server emptied and re-filled (must not move) | DONE: green — `afterTheServerIsEmptiedTheDeviceThatRefillsItFirstStands` |
+| 4l | The pointer to the existing pin | DONE: the suite's doc comment names both `FaultInjectionSyncTests` pins |
+| 5 | The runs: the file alone; the whole core package | IN PROGRESS — the file alone is green (14 tests in 3 suites, 128 known issues); the whole package PENDING |
 
 ##### Deliverable 1 — what the wire does to a row (read in the code; the last line of each is what the fix's comparison meets)
 

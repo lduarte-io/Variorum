@@ -325,6 +325,111 @@ struct LostReplyChangeTests {
     }
 }
 
+/// What the standing rules decide beside VX-1334's road, each written as the
+/// tree decides it: a server row that is NOT one this device sent keeps
+/// winning, whatever mends the lost reply. An upload whose reply was lost
+/// with no change after it is `FaultInjectionSyncTests`'
+/// (`aLostAckReconvergesWithNoDuplicateApplicationAndNoTextLoss`,
+/// `theLostAckEchoMintsNoSpuriousConflictVariant`): an empty outbox and no
+/// conflict take.
+@Suite("VX-1334 — what a lost reply does not change")
+struct LostReplyStandingRuleTests {
+    /// Another device changed the same row in the gap: A downloads the row B
+    /// landed and never heard about, dates the note and uploads; B retitles
+    /// it. The row B meets is A's, so the server's row wins whole and B's
+    /// title is dropped. That is the standing rule for two devices changing
+    /// one row, and the ticket that changes it is VX-1279.
+    @Test func anotherDevicesChangeInTheGapStillWinsTheRowWhole() async throws {
+        let world = try LostReplyWorld()
+        let note = try world.b.with { ops, _ in RowRef.note(try ops.createPost(title: "draft", profile: .generic).id) }
+        try await world.settle()
+        try world.b.with { ops, _ in try ops.renameContainer(note.id, title: "first") }
+        try await world.upload(landing: [note])
+        _ = try await world.a.pull()
+        #expect(try world.value("title", of: note, on: world.a) == .text("first"), "A holds the row B landed")
+        try world.a.with { ops, _ in try ops.setEntryDate(note.id, entryDate: "2026-07-04") }
+        _ = try await world.a.push()
+        #expect(try world.a.outboxCount() == 0, "A's date landed")
+        try world.b.with { ops, _ in try ops.renameContainer(note.id, title: "second") }
+
+        try await world.sync(.round, meeting: note)
+        #expect(try world.value("title", of: note, on: world.b) == .text("first"))
+        #expect(try world.value("entry_date", of: note, on: world.b) == .text("2026-07-04"))
+        #expect(try !world.b.outboxContains(note.table, note.id), "nothing of B's change is left to upload")
+        try await world.settle()
+        for client in world.both {
+            #expect(try world.value("title", of: note, on: client) == .text("first"), "\(client.name)")
+            #expect(try world.value("entry_date", of: note, on: client) == .text("2026-07-04"), "\(client.name)")
+        }
+    }
+
+    /// The reload (`resyncReinitialize`): B's last upload of a note and its
+    /// take landed with its reply lost, A changed both since, and B reloads.
+    /// B then holds older details of both rows at version 0, all queued, and
+    /// A's rows stand on both devices.
+    @Test func aReloadingDeviceTakesTheOtherDevicesNewerRows() async throws {
+        let world = try LostReplyWorld()
+        let (note, take) = try world.b.with { ops, _ in
+            let post = try ops.createPost(title: "draft", profile: .generic)
+            return (RowRef.note(post.id),
+                    RowRef.take(try ops.newBlock(in: post.id, text: "One.", at: .end).variant.id))
+        }
+        try await world.settle()
+        try world.b.with { ops, _ in
+            try ops.renameContainer(note.id, title: "B's title")
+            try ops.setTakeLabel(take.id, label: "B's label")
+        }
+        try await world.upload(landing: [note, take])
+        _ = try await world.a.pull()
+        try world.a.with { ops, _ in
+            try ops.renameContainer(note.id, title: "A's title")
+            try ops.setTakeLabel(take.id, label: "A's label")
+        }
+        _ = try await world.a.push()
+        #expect(try world.a.outboxCount() == 0, "A's changes landed")
+
+        try await world.b.withAsync { _ in try await world.b.engine().resyncReinitialize() }
+        #expect(try world.value("title", of: note, on: world.b) == .text("B's title"), "B still holds its older title")
+        #expect(try world.b.syncRow(note.table, note.id)?.syncVersion == 0)
+        #expect(try world.b.outboxContains(note.table, note.id))
+        try await world.settle()
+        for client in world.both {
+            #expect(try world.value("title", of: note, on: client) == .text("A's title"), "\(client.name)")
+            #expect(try world.value("label", of: take, on: client) == .text("A's label"), "\(client.name)")
+            #expect(try world.conflictTakes(on: client) == 0, "\(client.name)")
+        }
+    }
+
+    /// The server emptied and filled again: both devices start over against
+    /// it, A uploads first, and B holds an older title. The server's row is
+    /// then at its FIRST version while B's is at 0 — the versions a new row
+    /// has when its first upload's reply is lost — and the row is A's, not
+    /// one B sent. A's title stands on both devices.
+    @Test func afterTheServerIsEmptiedTheDeviceThatRefillsItFirstStands() async throws {
+        let world = try LostReplyWorld()
+        let note = try world.b.with { ops, _ in RowRef.note(try ops.createPost(title: "older", profile: .generic).id) }
+        try await world.settle()
+        try world.a.with { ops, _ in try ops.renameContainer(note.id, title: "newer") }
+
+        await world.server.wipe()
+        for client in world.both {
+            try await client.withAsync { _ in try await client.engine().resyncReinitialize() }
+        }
+        _ = try await world.a.push()
+        #expect(try world.a.outboxCount() == 0, "A refilled the server")
+        #expect(await world.server.currentRow(table: note.table, rowID: note.id)?.syncVersion == 1)
+        let held = try #require(try world.b.syncRow(note.table, note.id))
+        #expect(held.syncVersion == 0 && held.columns["title"] == .text("older"), "B holds the older title at 0")
+
+        try await world.sync(.round, meeting: note)
+        #expect(try world.value("title", of: note, on: world.b) == .text("newer"))
+        try await world.settle()
+        for client in world.both {
+            #expect(try world.value("title", of: note, on: client) == .text("newer"), "\(client.name)")
+        }
+    }
+}
+
 // MARK: - The world the pins above play in
 
 /// How B's next sync meets the row its lost upload landed.
