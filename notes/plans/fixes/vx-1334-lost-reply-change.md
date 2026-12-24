@@ -329,8 +329,8 @@ The phone's suites run on a simulator of this effort's own, addressed by id. A b
 | 0d | The call and the riders put to her | DONE — R-1334-1 (remember what was sent), R-1334-2 (no riders); section 4 |
 | 0e | The build design (section 3.6) and its cold read | DONE — 0 BLOCKER · 4 MAJOR · 4 MINOR · 3 NIT, every one dispositioned in 3.6; the design amended in place; VX-1407 minted; P-1334-1 asked of her |
 | 1 | Batch 0 — the failing replays (pins only; no production line) | DONE — BATCH 0 RECORD in section 9: 120 new red assertions held, the put-back confirmed, the pins that must not move green |
-| 2 | Batch 1 — the fix, to her ruling | IN PROGRESS — the rule, the echo check, the flipped pins, the new pins, the eight reverts and the comment pass are DONE and green by the builder's record at `1cdefe788` (50 known issues: the put-back pin's 48 for P-1334-1, pin 7c's 2 for VX-1407). LEFT, core-only: the engine suites, the randomized test (default seeds with 131, then 1 to 1000), the whole core run. Held twice by machine-wide build pauses (04:22 to 05:05; 07:33 to the stage coordinator's word). `main` merged in between agents each time |
-| 3 | The review ladder | NOT STARTED |
+| 2 | Batch 1 — the fix, to her ruling | DONE (`24dcd3ee4`), verified by the orchestrator under BATCH 1's record. The builder's lines: the whole core "Test run with 4860 tests in 681 suites passed after 289.887 seconds with 57 known issues." (the put-back pin's 48 for P-1334-1, pin 7c's 2 for VX-1407, the Castle pair's 5, VX-1187's 2); the randomized test green on its default seeds with 131 and on 1 to 1000 with its set-aside removed; all eight reverts red where due |
+| 3 | The review ladder | ROUND 1 RUNNING (a fresh `opus-reviewer`, `notes/REVIEW_PROMPT.md` verbatim); its file `notes/plans/vx-1334/ladder-r1-opus.md` |
 | 4 | The hosted suites at a stage window; the gate | NOT STARTED |
 | 5 | The real round on the test accounts | WAITS on the 1.7 release's server update |
 | 6 | Closeout (canon lines as ruled, the record's first section, the handoff, the PR queued with the stage coordinator) | NOT STARTED |
@@ -636,3 +636,17 @@ The record as it stands at `16be93f9a` is read and accepted as a pause, not a cl
 - **The three stale comments found outside:** left alone, as the builder left them; they go to the closeout's ticket list.
 
 **`main` was merged into the branch by the orchestrator during the pause** (the merge commit after `16be93f9a`): the 1.7 notes and VX-1405's four lines in the book panel. No file of this batch is in it. The resumed builder reads `git log` before its first build.
+
+#### BATCH 1 — the orchestrator's verification (2026-12-24)
+
+The builder's record is accepted as closed, with the runs below still to be repeated by the orchestrator. Checked, not trusted:
+
+- **The tree:** clean and pushed at `24dcd3ee4`; the revert switch (`VX1334_REVERT`) is nowhere in `Sources`, `Tests` or `App`; the change after the randomized runs (`c459f7a61`) alters comment lines only under `Sources` (read as a diff).
+- **The diff against the design:** `meetServerRow`, `isOwnUploadWithAChangeToKeep` and `isOwnDeleteMeetingAPutBack` in `Sync/Merge.swift`; `SentRows`; `SyncRow.contentDigest`; the write before the call in `push`; both call sites; every clear D-4 names; `refusalMustWait` holding the two standing deferrals with their conditions as they were. Read line by line against section 3.6: the four conditions, the set, "still queued", the clears and the order at the refused upload are as ruled. `merge`'s body is untouched; no file under `Repairs.swift` or `TagFold.swift` is in the diff.
+- **Pin 7c, run by the orchestrator** (the core tests as the builder built them): "Test run with 1 test in 1 suite passed after 0.409 seconds with 2 known issues." Both known issues are the reply-heard case, one per device, naming VX-1407, whose evidence label is Confirmed since.
+- **Both app test builds, by the orchestrator, at `nice -n 10`** (on the tree before the builder's last four commits; to be repeated on the tip before the hosted window): `Variorum`, "** TEST BUILD SUCCEEDED **" (10:14:09); `VariorumMobile`, "** TEST BUILD SUCCEEDED **" (10:19:48). So the Debug wiring in `App/Variorum/Shared/SyncSession.swift` compiles on both platforms.
+- **To repeat after the machine's pause (PENDING):** the lost-reply suites alone; the randomized test's default run; both app test builds on the tip.
+
+**What the builder's reverts showed beyond what was asked,** kept here because the ladder should know it: one value per row (iii) fails on every upload-first road, since an upload writes down what it sends before its refusal comes back; and the digest over raw values (ii) set the echo check off 71 times on `container.churn_accumulator`, which is the check doing on the harness what it is there to do on a real round.
+
+**Owed, in order:** the review ladder; the three hosted turns asked of the stage coordinator (the Mac suites on a fresh dev slot, the real round on the test accounts, the phone suites); objection O-1's closing by a fresh reader; the closeout.
