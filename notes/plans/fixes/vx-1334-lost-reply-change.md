@@ -242,7 +242,7 @@ SyncSpec §3 (the new local-only table), §4 (the check values written before th
 
 #### BATCH 0 RECORD
 
-**NOT DONE / OUTSTANDING: the whole batch (this record has just opened; no code yet).**
+**NOT DONE / OUTSTANDING: deliverables 3, 4 and 5.**
 
 ##### LIVE STATUS
 
@@ -250,14 +250,14 @@ SyncSpec §3 (the new local-only table), §4 (the check values written before th
 |---|---|---|
 | R | Required reading | DONE |
 | 1 | The wire-shaped road (what the real transport and the pull stage do to a row, read and recorded; the wrapper; its own small test) | DONE (this commit): `Support/WireShapedTransport.swift`, `WireShapedTransportTests` 2 of 2 green |
-| 2a | A note synced long ago, two retitles, the download road | NOT STARTED |
-| 2b | The same, the upload road | NOT STARTED |
-| 2c | Typing, then a retitle; both roads | NOT STARTED |
-| 2d | Text; both roads | NOT STARTED |
-| 2e | One whole production round; a metadata case and the text case | NOT STARTED |
-| 2f | Two replies lost in a row, a change after each | NOT STARTED |
-| 2g | An upload that dies mid-chunk | NOT STARTED |
-| 2h | A lock after a lost upload | NOT STARTED |
+| 2a | A note synced long ago, two retitles, the download road | DONE (the red-pins commit): RED, held — `aSecondTitleOnALongSyncedNoteSurvivesTheNextSync`, `.download` |
+| 2b | The same, the upload road | DONE (the red-pins commit): RED, held — the same test, `.upload` |
+| 2c | Typing, then a retitle; both roads | DONE (the red-pins commit): RED, held — `aTitleSetAfterTypingInALongSyncedNoteSurvivesTheNextSync`, both halves |
+| 2d | Text; both roads | DONE (the red-pins commit): RED, held — `wordsTypedOnInALongSyncedTakeSurviveTheNextSync`, both halves |
+| 2e | One whole production round; a metadata case and the text case | DONE (the red-pins commit): RED, held — the 2a and 2d tests, `.round` and `.roundInsideTheHiddenWindow` |
+| 2f | Two replies lost in a row, a change after each | DONE (the red-pins commit): RED, held — `changesMadeAfterTwoLostRepliesInARowSurviveTheNextRound` |
+| 2g | An upload that dies mid-chunk | DONE (the red-pins commit): RED, held — `afterAHalfLandedUploadTheLandedRowKeepsHerChangeAndTheOtherUploadsAgain` |
+| 2h | A lock after a lost upload | DONE (the red-pins commit): RED, held — `aLockPutOnATakeWhoseUploadReplyWasLostSurvivesTheNextSync`, both halves |
 | 3 | CONFIRM: a delete whose reply was lost, then a put-back | NOT STARTED |
 | 4i | Two devices, one row (must not move) | NOT STARTED |
 | 4j | The reload (must not move) | NOT STARTED |
