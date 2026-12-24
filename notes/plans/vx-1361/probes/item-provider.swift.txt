@@ -1,0 +1,20 @@
+// VX-1361 batch 1, a throwaway probe kept as text (compiled with swiftc -parse-as-library).
+// What an item provider made of a String and of a token offers the import doors' reads.
+import AppKit
+import CoreTransferable
+import UniformTypeIdentifiers
+struct Tok: Codable, Transferable, Sendable { let noteID: String
+  static let contentType = UTType(exportedAs: "io.lduarte.variorum.note-item")
+  static var transferRepresentation: some TransferRepresentation { CodableRepresentation(contentType: contentType) } }
+@main struct P { static func main() async throws {
+  let id = "00000000-0000-4000-8000-000000000001"
+  let a = NSItemProvider(); a.register(id)
+  let b = NSItemProvider(); b.register(Tok(noteID: id))
+  for p in [a, b] {
+    print(p.registeredTypeIdentifiers, p.hasItemConformingToTypeIdentifier(UTType.fileURL.identifier), p.hasItemConformingToTypeIdentifier(UTType.plainText.identifier), p.canLoadObject(ofClass: NSString.self))
+    let t: String = await withCheckedContinuation { c in p.loadItem(forTypeIdentifier: UTType.plainText.identifier) { item, e in c.resume(returning: "\(type(of: item)) \(String(describing: (item as? Data).map { String(decoding: $0, as: UTF8.self) } ?? (item as? String)))") } }
+    print("  plainText item:", t)
+  }
+  let back = try await Tok(importing: try await Tok(noteID: id).exported(as: Tok.contentType), contentType: Tok.contentType)
+  print("round trip", back.noteID == id)
+} }
