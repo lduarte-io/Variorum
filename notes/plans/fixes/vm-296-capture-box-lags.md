@@ -674,6 +674,14 @@ expected to work and why, the build result lines and the Release line quoted, an
   stand-in: DEFERRED until the fix is decided, when it becomes the fix's pin.
 - **The next stage turn, when one is asked for:** the control alone in a clean stretch, the Open suite with the new
   mark and the keyboard-down Open, and the Open's recording. About twenty minutes with the boot and the settle.
+- **The second turn's step 2 is the whole tap suite, not the control alone** (ruled 2026-12-24 at the builder's
+  ask): `MobileCaptureBoxTapUITests` reads the box and the plain field in one stretch, on one boot and one build,
+  which is the only comparison that can stand; the control alone would be laid against box taps from another boot
+  and an earlier build. It costs about two more quiet minutes. If the turn runs short, the recorded Open is dropped
+  first, then the Open suite; never this.
+- **Owed at the next build of the measuring code:** `TapKeyboardAway`'s comment says no door of the app's lies
+  under it; on a shelf with books it would cover the first points of a row. The comment is corrected then (the
+  turn's library has no books, so the run is not affected).
 - **Who runs the stage turn:** part two's builder is resumed for the compile and again for the run. If it stops
   short, a fresh builder finishes from §10.2 alone.
 
