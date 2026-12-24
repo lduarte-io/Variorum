@@ -4,14 +4,19 @@
 
 ## Your checklist
 
-Everything here was asked in the release session's tab. None of it held the notes merge; each holds the release.
+*Brought level on 2026-12-24 at 02:32, while the release was under way. The release session's tab has the live state; this is where it stood.*
 
-- [ ] **The 1.7 release notes, whole: your yes, or your changes.** Ten lines differ from the draft you read on Dec 23, each because a review found it said something other than what the app does. The record's FOR HER table has every "was" and "now".
-- [ ] **One line offered and not added:** "If you use Variorum on more than one device, update each one: a device on an older version pauses syncing until it is updated."
-- [ ] **The Delete Wing confirm's sentence, which you placed in the session that releases 1.7** (R-1321-8). As built: "It's empty. Its shelves go with it. Anything deleted from it that is still in the Trash stays there, and comes back to Home if you put it back." Keep it, or change it; a change is app code and needs its own test and a short test run first.
-- [ ] **The old-client check you added (R-1259-7):** is the test-library version what you meant by a disposable old client, or do you also want the real installer path on a second Mac user? The design is in the record, THE RELEASE.
-- [ ] **Your look (VX-1286)** on the Debug build at `~/Library/Developer/Xcode/DerivedData/variorum-17-look-vx1259/Build/Products/Debug/Variorum.app`.
-- [ ] **Your go for the release.** Before the phone install you copy the phone's timing table for the capture-lag effort (Settings ▸ Diagnostics ▸ Timing…, Copy).
+- [x] **The 1.7 release notes, whole:** "yes on release notes".
+- [x] **The line for people with more than one device:** not added, at your word.
+- [x] **The Delete Wing confirm's sentence:** kept as built ("9. good").
+- [x] **The old-client check you added:** on test builds only, its test account may be reset, and it goes as planned; if its second half fails, the publish waits until the cause is understood.
+- [x] **Your look (VX-1286):** done, all twelve items answered. From it: VX-1404 filed, VX-1270 made Low, VX-216 added to, VX-1219 and VX-789 closed.
+- [x] **Your go for the release,** and your yes to the four steps that cannot be undone (the server update, the publish, the Pro's install, the phone's).
+- [ ] **The phone build tonight:** install 1.7 as built, with the test-coverage instrumentation every phone build has carried, or rebuild without it first. Recommended: as built, and the uninstrumented build as its own piece of work.
+- [ ] **One press, when you next have a take panel open in Write:** the panel's own history button, with the palette closed. VX-687 stays open until you have seen it open History & Lineage.
+- [ ] **After 1.7 is installed:** Codex with your own setup, and the two phone checks still on VX-1286 (the tag-delete confirm, and the gathering page after a tag delete).
+
+**What you should know happened on the way.** The release's first build stopped: main did not compile in the Release configuration, because of two lines merged on Dec 14 that only test builds could compile. Nothing was notarized, published or installed. The fix is VX-1405 (four added lines, merged as PR #89), and VX-1406 is the gap behind it: no gate builds Release. You were told at the time that your yes had been given to a build thought ready.
 
 ## What merged
 
