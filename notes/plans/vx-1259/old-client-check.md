@@ -842,11 +842,26 @@ oc_count() {  # Settings > Data Safety > "Your account": how many changes wait, 
 }
 
 # --- typing test words (never a secret) -----------------------------------------------------------------------------------
+# An element on screen need not hold the keyboard, and keys go to what does. So each road looks its element up, and types only once
+# oc_ready has read that the keyboard is there.
+# The save panel's path (oc_export) goes without: the panel is another process's, and oc_keyboard reads this app's.
+OC_POINT=()                                        # the centre of the element the road looked up last
+oc_field() {  # <the first words of its label> - looks a text field up
+  local -a f; OC_POINT=(); f=($(VIS_AX_PREFIX=1 $WK_BIN/vis-ax $WK_PID "$1" AXTextField 2>/dev/null)); (( ${#f} >= 4 )) || { wk_stop "no text field labelled '$1…' on screen - nothing was typed"; return 1 }
+  OC_POINT=($(( f[1] + f[3] / 2 )) $(( f[2] + f[4] / 2 )))
+}
+oc_ready() {  # <where> <role> - the keyboard is in an element of that role, and OC_POINT lies inside it, or a STOP
+  # The frame is not compared with the one looked up: a field can grow once it has the keyboard (the tag field, by its matches).
+  local -a k; k=($(oc_keyboard))
+  [[ ${#OC_POINT} == 2 && "${k[1,4]}" =~ '^-?[0-9]+ -?[0-9]+ [0-9]+ [0-9]+$' && $k[5] == $2 ]] \
+    && (( OC_POINT[1] >= k[1] && OC_POINT[1] <= k[1] + k[3] && OC_POINT[2] >= k[2] && OC_POINT[2] <= k[2] + k[4] )) \
+    || { wk_stop "the keyboard is not in $1 (it is in: ${k:-nothing that could be read}) - nothing was typed"; return 1 }
+}
 oc_type() { local t=${1//\\/\\\\}; t=${t//\"/\\\"}; wk_keys "keystroke \"$t\"" }
 oc_editor() { local c; c=($($WK_BIN/ax-read $WK_PID editor)) && (( ${#c} == 2 )) || { wk_stop "no text area on screen"; return 1 }
-  $OC_REPO/Tools/WalkKit/click.sh $WK_PID $c[1] $c[2] >/dev/null || { wk_stop "the guarded click refused"; return 1 }; sleep $WK_GAP }
-oc_quick() { oc_editor && oc_type "$1" && wk_keys 'key code 36 using command down' && wk_log "filed from the quick entry: $1" }   # Command-Return files
-oc_open() { wk_keys 'keystroke "k" using command down' && wk_waitfor_prefix "Find anything" 10 && oc_type "$1" && sleep 2 && wk_enter && wk_log "opened '$1' from the palette" }
+  $OC_REPO/Tools/WalkKit/click.sh $WK_PID $c[1] $c[2] >/dev/null || { wk_stop "the guarded click refused"; return 1 }; OC_POINT=($c); sleep $WK_GAP }
+oc_quick() { oc_editor && oc_ready "the quick entry" AXTextArea && oc_type "$1" && wk_keys 'key code 36 using command down' && wk_log "filed from the quick entry: $1" }   # Command-Return files
+oc_open() { wk_keys 'keystroke "k" using command down' && wk_waitfor_prefix "Find anything" 10 && oc_field "Find anything" && oc_ready "the palette" AXTextField && oc_type "$1" && sleep 2 && wk_enter && wk_log "opened '$1' from the palette" }
 
 # --- the unencrypted copy: the one reader that shows rows and words from outside ----------------------------------------
 oc_export() {  # <X0..X4, or any new name> - Settings > Data Safety > "Export an unencrypted copy of your library." into its own folder
@@ -924,8 +939,13 @@ oc_join() {  # "Sync this library…" -> "Your account's passphrase" -> "Sync th
 }
 oc_paste() { print -rn -- "$1" | pbcopy && wk_keys 'keystroke "v" using command down' }
 oc_edit_new()    { oc_quick 'This whole note was written while sync was held. {t:"OC three"}' }
-oc_edit_change() { oc_open "OC one" && oc_editor && wk_keys 'key code 125 using command down' && oc_paste ' This sentence was added while sync was held.' && wk_keys 'keystroke "s" using command down' }   # to the end, paste, commit
-oc_edit_tag()    { oc_open "OC two" && wk_keys 'keystroke "i" using {command down, shift down}' && wk_waitfor_prefix "tag —" 10 && oc_type ocheld && wk_enter && wk_keys 'key code 53' }   # Tag Note, the path, Return, Escape
+oc_edit_change() { oc_open "OC one" && oc_editor && wk_keys 'key code 125 using command down' && oc_ready "the note's editor" AXTextArea && oc_paste ' This sentence was added while sync was held.' && wk_keys 'keystroke "s" using command down' }   # to the end, paste, commit
+oc_tag_field() {  # Tag Note's chord opens the field and leaves the keyboard in the note's text, on 1.6 and on 1.7: one click gives it to the field
+  oc_field "tag —" && wk_author || return 1; wk_activate
+  $WK_BIN/vis-foreign $WK_PID $OC_POINT >/dev/null || { wk_stop "a foreign window covers the tag field - the author's to answer; nothing was typed"; return 1 }
+  cliclick c:$OC_POINT[1],$OC_POINT[2]; sleep $WK_GAP; oc_ready "the tag field" AXTextField && wk_log "the tag field was clicked and holds the keyboard"
+}
+oc_edit_tag()    { oc_open "OC two" && wk_keys 'keystroke "i" using {command down, shift down}' && wk_waitfor_prefix "tag —" 10 && oc_tag_field && oc_type ocheld && wk_enter && wk_keys 'key code 53' }   # Tag Note, the click, the path, Return, Escape
 oc_close_note()  { wk_keys 'keystroke "w" using {command down, shift down}' }
 oc_same() {  # <label> <label> - two of oc_server's readings; a reading that is missing is a STOP, a difference is a FAIL
   [[ -s $OC_RUN/server-$1.json && -s $OC_RUN/server-$2.json ]] || { wk_stop "there is no server reading '$1' or '$2'"; return 1 }
