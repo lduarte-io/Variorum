@@ -42,7 +42,7 @@
 | Trace 5, the first round | TRACED; no test in the repo covers the whole road. The reviewer's scratch test does, "✔ Test run with 17 tests in 4 suites passed after 0.196 seconds."; kept as text under `probes/`, not landed. The orchestrator's own run of it: PENDING |
 | Trace 7, which account | TRACED from the records; the accounts' state today is not, production being out of this batch's reach |
 | The procedure, Window A and Window B | WRITTEN — what can be tried without the screen is pinned: "PINS: 0 red" on this edition, "PINS: 14 red" on the one before it. Its on-screen parts PENDING their first live use |
-| The two decisions that are the author's (FOR THE ORCHESTRATOR, 1 and 2) | WAITING |
+| The two decisions that are the author's (FOR THE ORCHESTRATOR, 1 and 2) | 2 IS ANSWERED: the check may reset its test account (R-1259-10 in the run's record, her words of 2026-12-24), and it runs on test builds only (R-1259-9). 1 IS WAITING: go as designed, or rehearse on a throwaway server first |
 | Window A | NOT RUN, and not to open before her answer on the reset is recorded — a runner session, under a stage claim. Its run folder: ‹written here when it opens› |
 | Window B | NOT RUN — inside the release window |
 
@@ -135,7 +135,7 @@ One thing may add rows on a later day. The quiet savepoint of a note left with u
 - Its result, with the three suites above in the same run: "✔ Test run with 17 tests in 4 suites passed after 0.196 seconds."
 - It can fail: with one waiting row deliberately lost inside `v1_40`, "✘ Test run with 1 test in 1 suite failed after 0.234 seconds with 4 issues."
 - **Its limits.** It proves the sync engine, not the app and not the real server, which is a stand-in in memory. The three edits are SQL written through the store's own triggers, not 1.6's operations. The 1.6 library is made by copying rows into an empty store at 1.6's schema, not by running 1.6.
-- **It is not in the repo's suite.** It needs two small changes outside itself, one of them in the app's own code, and no code lands before the release. The test and those two changes are kept as text: `probes/ReviewOldClientSendTests.swift.txt` and `probes/old-client-send-seams.diff.txt`. A ticket is to land them after 1.7 is out.
+- **It is not in the repo's suite.** It needs two small changes outside itself, one of them in the app's own code, and no code lands before the release. The test and those two changes are kept as text: `probes/ReviewOldClientSendTests.swift.txt` and `probes/old-client-send-seams.diff.txt`. VX-1400 lands them after 1.7 is out.
 
 ### 6. The second device — TRACED: the script cannot be used for either leg, its steps by hand can
 

@@ -17,6 +17,9 @@
 - R-1259-5 — the find bar's cure (VX-1293) is kept.
 - R-1259-6 — the server deploy runs as prepared, marker 16, with 1.7 on every device right after.
 - R-1259-7 — before the public release, an upgrade from 1.6 with unsent changes is tried on a disposable old client.
+- R-1259-8 — her yes to the 1.7 release notes, whole.
+- R-1259-9 — the old-client check runs on test builds only; the real installer path is not done separately.
+- R-1259-10 — the old-client check may reset its test account.
 
 **The evidence lines that matter.** The ladder closed at round 3 with no blocker or major. The wave's product read of the final wording found no false statement about a fix and cleared the merge; its six points are in THE PRODUCT READ. The hosted leg over `WhatsNewTests` and `VersionSchemeTests` on the final tip is quoted under EVIDENCE. Headless: the release-notes guard reads clean, the version guard passes at 1.7, and the gate block is the same text in all three skills.
 
@@ -37,11 +40,11 @@
 | The product read of the final wording against the review | DONE — clear to merge, six points, all agreed and fixed (THE PRODUCT READ) |
 | The PR and the merge | PR #88, merged `c16adaaa2` on the stage holder's GO |
 | The look build, rebuilt from the final tip | DONE — `~/Library/Developer/Xcode/DerivedData/variorum-17-look-vx1259/Build/Products/Debug/Variorum.app`, Debug, 1.7 (17125), tree `4906e40d7`; its bundled notes compared byte for byte with the branch's file |
-| Her read of the release notes, whole (FOR HER) | WAITS FOR HER — shown to her in chat; it gates the release, and a change she asks for after the merge lands as a further notes commit with its own short leg |
+| Her read of the release notes, whole (FOR HER) | DONE — "yes on release notes" (R-1259-8, 2026-12-24) |
 | Her answer on the offered line for people with more than one device (round 2, finding 6) | WAITS FOR HER — before the release |
 | Her wording review of the Delete Wing confirm's sentence (VX-1331, R-1321-8) | WAITS FOR HER — before the release; a change is app code and needs its own pin and test leg |
-| Her look (VX-1286) | WAITS FOR HER |
-| The old-client upgrade check (R-1259-7) | THE PROCEDURE IS WRITTEN AND THE 1.6 BUILD MADE (`notes/plans/vx-1259/old-client-check.md`); its cold review is next; NOTHING RUN. Waits for her on three things: the design's narrowing (test builds, not the real apps), the reset of the test account, and whether to rehearse on a throwaway project first |
+| Her look (VX-1286) | RUNNING — she is at the Pro; the Debug look build launched plain on the dev store at 00:45 on 2026-12-24 under the stage claim `vx-1259` |
+| The old-client upgrade check (R-1259-7) | THE PROCEDURE IS WRITTEN AND THE 1.6 BUILD MADE (`notes/plans/vx-1259/old-client-check.md`); its cold review's round 1 found 5 majors, all fixed; round 2 is next; NOTHING RUN. Hers, answered: test builds only (R-1259-9), the reset (R-1259-10). Hers, open: go as designed, or rehearse on a throwaway server first |
 | The release | WAITS FOR HER EXPLICIT GO |
 
 ## THE SIX FINDINGS
@@ -160,6 +163,9 @@ Her words, each with its date. Where a ruling answers a question put to her outs
 - **R-1259-5 — the find bar's cure is kept (2026-12-23).** On VX-1293, keep or reverse (QUESTIONS #301 (c) and (f)): "keep the fix."
 - **R-1259-6 — the deploy as prepared (2026-12-23).** On the deploy that goes with 1.7, marker 16 as built or 17 (QUESTIONS #298): "I'm good with running as prepared and installing 1.7 on every device of mine right after." Marker 16; the checklist is `notes/plans/vx-1085-deploy-checklist.md`. This is her answer to which deploy; the deploy, the release and every install still wait for her explicit go.
 - **R-1259-7 — the old-client upgrade is tried first (2026-12-23).** Asked whether this release should also try what had never been tried, an existing 1.6 install that holds unsent changes being upgraded by the public path: "yes, R-17 should add it on a disposable old client before the public release." What counts as a disposable old client, and what counts as the unsent changes surviving, is this run's to design and hers to accept: the design as put to her is under THE RELEASE.
+- **R-1259-8 — her yes to the 1.7 release notes, whole (2026-12-24).** Shown the file as it stood after the ladder, with the lines that differed from the draft she had read marked, and then the two lines the product read changed: "yes on release notes".
+- **R-1259-9 — the old-client check runs on test builds only (2026-12-24).** Told that test builds on the test library leave out the real apps and the installer step, and that the real path would need a second macOS user and her hands: "i know that the real update mechanism works because i've been using it on my air this whoel time - I don't see why the real installer path needs to be done separately."
+- **R-1259-10 — the check may reset its test account (2026-12-24).** Asked because her standing ruling names the first-run walk: "the check can rest its test account, test accounts are always session domains and i don't care what's done in the test accounts." It covers every reset the procedure makes of `del`: before Window A, after the verdict, and once more each time Window A is started again.
 
 ## EVIDENCE
 
@@ -199,7 +205,7 @@ In order once she says go: the server deploy as prepared (`notes/plans/vx-1085-d
 - **A-1259-4 (its 6) — giving the dev store back:** every file's md5 compared, no proving launch. The one notice the next launch will show ("This is a different library than the one this Mac last had open") is told to the stage holder at each window's release.
 - **A-1259-5 (its 7) — the two held launches:** both stay, so the count before and after the upgrade is the same number.
 - **A-1259-6 (its 2) — resetting the test account:** asked of her first. Her standing ruling names the first-run walk; this is another walk on the same accounts. Nothing is reset until she says.
-- **Its 1 is hers:** whether the unsent edits are SENT can be seen only after the server moves, which cannot be undone. The choices put to her: go as designed, with what a failure in the second window means for the publish settled beforehand; or rehearse the whole check first on a throwaway project taken from 15 to 16 with the same file, which needs a new project made by her.
+- **Its 1 is hers:** whether the unsent edits are SENT by the app against the real server can be seen only after the server moves, which cannot be undone. Two things the procedure's cold review changed in how this was first put to her. **The send has been shown headless**, for the engine: the reviewer wrote a test in a scratch clone in which a store at the 1.6 schema with synced rows and the three held edits migrates, is refused at marker 15 with its outbox unchanged, sends at marker 16, and a fresh second client ends equal row for row with no conflict take; it passed there, and failed with one waiting row deliberately lost in a migration. Its limits: the edits are raw SQL through the store's triggers, not 1.6's own operations; it needed two test seams outside the test file, so it is kept as text under `notes/plans/vx-1259/probes/` and lands after the release (VX-1400); it proves the engine, not the app or the real server. **And the rehearsal on a throwaway server costs far more than making a project:** with such a project the launch that holds sync off cannot exist, the tools that read and reset the server are pinned to production, the typing helper refuses the launch, and the project has to be built up to marker 15 first. So her choices are: go as designed, with what a failure in the second window means for the publish settled beforehand; or the rehearsal at that cost.
 - **Its 8 (i):** the deploy checklist says the test road "refuses too until the window". The road arms and the round refuses, and a first-run walk started with a 1.7 build before the deploy would write the account's vault before it stopped. So the release's first-run walk runs only after the deploy's verify, and the checklist's sentence is corrected when its status is flipped.
 
 Three more things the release keeps to:
