@@ -344,7 +344,7 @@ or Unit M gives one; written onto VM-77, which stays open.
 | Her kickoff answers (§8) | DONE 2026-12-24 (§12) |
 | Her phone's timing table, copied before any new build (A-1) | DONE 2026-12-24 (§3.9): it is this run's "before" on the build she carries |
 | Unit M (her phone, the pooled sitting) | NOT STARTED: waits on the sitting |
-| Unit S (the simulator harness and the "before" counts) | PART ONE BUILT (§10.2; spot-checked by the orchestrator: five commits, no line under `Shared/`, `Features/Write/` or `Sources/`, one Debug-only line at each of seven counted sites). Nothing run yet: every count and time is PENDING. Part two (§10.3): a fresh builder adds the Open arm while the turn is queued, then runs under the stage's GO; READY sent 2026-12-24, the turn placed after two turns already promised |
+| Unit S (the simulator harness and the "before" counts) | PART ONE BUILT (§10.2; spot-checked by the orchestrator: five commits, no line under `Shared/`, `Features/Write/` or `Sources/`, one Debug-only line at each of seven counted sites). Nothing run yet: every count and time is PENDING. Part two (§10.3): the Open arm is WRITTEN and NOT COMPILED (`4c32e6373`; the stage holder is holding every `xcodebuild` for the 1.7 release compile); spot-checked: one Debug-only line outside `Features/Perf/`, nothing under `Shared/`, `Features/Write/` or `Sources/`. Next: the compile when builds are free, then the run under the stage's GO (READY sent; the turn placed after two promised turns) |
 | Unit F (the fix) | NOT STARTED: waits on Unit S, and on her word if the cause is not VM-79's |
 | Unit T (the road out of the box, traced: Open, and leaving another way) | DONE by reading 2026-12-24 (§3.10; `notes/plans/fixes/vm-296-open-trace.md`, `19cf2f968`): the cause of the even wait is SUSPECTED, ranked, with the readings that would settle it. Owed: those readings (Unit M, and the Open arm of Unit S), then the diagnosis written onto VM-77 |
 
@@ -552,6 +552,24 @@ after each commit; add by path; no trailer; never `git add -A`.
 
 **Report back with:** the ranked candidates in three lines each, what you could not settle by reading, and the
 commit of the finished file.
+
+### 10.5 The architect's rulings on Unit S's forks (2026-12-24)
+
+- **How the hosted test stands a keyboard in** (part one's proposal 1: a bottom safe-area inset on the hosting
+  controller with the keyboard's own notifications posted): ACCEPTED as built, PROVISIONAL until the first reading
+  shows the stand-in reached the layout and its counts agree with the UI test's, site by site (§10.2's checks 4 and
+  5). No count from it is asserted before that.
+- **How the UI test reads the app** (part one's proposal 2: one accessibility element, present only under the launch
+  environment, whose value is written when asked for): ACCEPTED as built, PROVISIONAL on the same reading.
+- **Part two's two additions beyond its brief:** the main-thread watch (a run-loop observer, on only under the UI
+  test's launch) is KEPT, because without it "no rebuild for 600 ms" cannot tell an idle main thread from a held
+  one, which is the difference between the trace's first two candidates; its own cost is part of every time it
+  stands beside, and that is said with the times. Turning off XCTest's own screen recording for the UI runs is
+  KEPT: it would run beside what is timed, and a failed run would keep the fresh library's once-shown words.
+- **One counted site added under the shell** (`noteScreen`, where a route becomes the note's screen): within the
+  edge, since `MobileShellView` is the shell's own file and the line is Debug-only.
+- **Who runs the stage turn:** part two's builder is resumed for the compile and again for the run. If it stops
+  short, a fresh builder finishes from §10.2 alone.
 
 ### 10.2 Unit S — the implementer's closeout
 
