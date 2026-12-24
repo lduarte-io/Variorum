@@ -105,6 +105,18 @@ The fix session (from 06:40) ran two small compiles and two print-only programs 
 - *Every other pin of the batch, looked at again on the fixed tree.* The only `dropDestination`s are the shelf names' (`bookcaseDropSite`: the chips, the starred word, the panel's rows). The pins hold a book over the starred word and over names, and drop only the two above. The other drops (a note on a row, twice; a file on a row, a header and the board; words, a picture and words with no group on Snippets) go to delegates. **None other mints outside the test's task.**
 - **What no hosted pin shows any more:** that a real drop of a moving shelf lands it. The walk's row B1 is its evidence, and B6 the panel's. **NOT COMPILED** (no build before BUILDS FREE).
 
+**6. The read for traps, over every test file this run added or changed** (at the stage holder's ask, 08:45; the thirteen files of `git diff --name-only origin/main...HEAD -- App/Variorum/VariorumTests`; what the run added was read whole, the older parts of the files it edited for every subscript, force-unwrap and cast). **What the run itself added has none left**, once item 1 is counted. **Older lines in four files it touched had**, and are mended here; each asks what it asked.
+
+| File | Found | Now |
+|---|---|---|
+| `BookStructureTests` (one comment changed by the run) | three groups read at `[0]`…`[2]` after an `#expect` on the count; one at `[0]` the same way; three chapter ids read after an `#expect` on the names; the post after a landed one read at `landed + 1` with nothing asked, twice; two `firstIndex(of:)!` | `#require` on each count and on the names; the next post by a read that may find none; both places required |
+| `ImportFacesTests` (one line changed) | the imported post read after an `#expect` on the count | `#require` |
+| `PoolDragTests` (one type changed) | the copied block, the edge and the landed copy read after an `#expect` on their counts; two slots read with nothing asked | `#require` on each count; the first slot before by an optional read |
+| `OpenListDragTests` (batch 2's guard added) | four `firstIndex(of:)!` on the drop rule's answer; two `range(of:)!` in a source read, after an `#expect` that they are there | all six required |
+| `BookcaseDropLightTests`, `DropPicture`, `SnippetsDropTests`, `SwiftUIDropDrive` (batches 2 and 3) | nothing beyond item 1. Left as they are: reads of what the pin itself made (`shelves[0]`, `shelves[2]`, `world.lit[0]`), the names behind their required counts, the picture's own pixels inside its own bounds, one system colour space by its constant name | |
+| `DragPayloadTests` (batch 1), `SidebarImportDropTests` (batch 2) | none: every index is into the suite's own lists or a pattern's own match; the two targets are walked, not indexed; the pictures' bytes are required | |
+| `MembershipChoiceTests`, `DragTypeDeclarationTests`, `BookcasePlacingGripTests` | none: the one index is behind its count in the same condition | |
+
 ## WHAT THE PROBES ANSWERED (05:35 to 05:44; print-only, the window made deferred and never ordered in, private pasteboards; macOS 27.0.1)
 
 1. **A picture of a hosting view draws what stands under a mask**, and the light 7 pt past a chip's edge. The three strip pins read what they mean to. A token loads from the drop, and a drag of the wrong type is refused during the hold.

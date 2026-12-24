@@ -64,7 +64,7 @@ struct ImportFacesTests {
             #expect(importer.lastReport == "Imported 1 note.")
 
             let posts = try await session.database.read { try Queries.library($0) }
-            #expect(posts.count == 1)
+            try #require(posts.count == 1)
             // Title from the filename (extension stripped); contents
             // segmented by the effective default and re-exportable.
             #expect(posts[0].title?.hasSuffix("My Note") == true)

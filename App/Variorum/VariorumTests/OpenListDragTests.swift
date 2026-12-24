@@ -177,7 +177,7 @@ struct OpenListDropRuleTests {
     /// when it is already last — nothing moves.
     ///
     /// **VX-424 — edited in place** (was `everyDropLandsBeforeTheTargetedRow`).
-    @Test func everyDropLandsOnTheSideOfTheRowItsHalfNames() {
+    @Test func everyDropLandsOnTheSideOfTheRowItsHalfNames() throws {
         for count in 1...6 {
             let ids = (0..<count).map { "r\($0)" }
             for (from, dragged) in ids.enumerated() {
@@ -187,7 +187,9 @@ struct OpenListDropRuleTests {
                     if row == from || row == from + 1 {
                         #expect(above == ids, "\(dragged) onto \(target)'s upper half (its own place, \(count) rows): nothing moves")
                     } else {
-                        #expect(above.firstIndex(of: dragged)! == above.firstIndex(of: target)! - 1,
+                        let (landed, onto) = (try #require(above.firstIndex(of: dragged)),
+                                              try #require(above.firstIndex(of: target)))
+                        #expect(landed == onto - 1,
                                 "\(dragged) onto \(target)'s upper half (\(count) rows) lands right before it: \(above)")
                     }
                     let below = dropping(dragged, onto: .after(row), in: ids)
@@ -195,7 +197,9 @@ struct OpenListDropRuleTests {
                     if row == from || row == from - 1 {
                         #expect(below == ids, "\(dragged) onto \(target)'s lower half (its own place, \(count) rows): nothing moves")
                     } else {
-                        #expect(below.firstIndex(of: dragged)! == below.firstIndex(of: target)! + 1,
+                        let (landed, onto) = (try #require(below.firstIndex(of: dragged)),
+                                              try #require(below.firstIndex(of: target)))
+                        #expect(landed == onto + 1,
                                 "\(dragged) onto \(target)'s lower half (\(count) rows) lands right after it: \(below)")
                     }
                 }
@@ -962,7 +966,9 @@ struct OpenListDragFaceTests {
         #expect(helper.contains("reach: Self.scrollingSectionMargin"), "the halves reach the list's side margins")
         #expect(halves.contains("half(.before(noteID))") && halves.contains("half(.after(noteID))"),
                 "an upper half before the row, a lower half after it")
-        #expect(halves.range(of: "half(.before(noteID))")!.lowerBound < halves.range(of: "half(.after(noteID))")!.lowerBound,
+        let (upper, lower) = (try #require(halves.range(of: "half(.before(noteID))")),
+                              try #require(halves.range(of: "half(.after(noteID))")))
+        #expect(upper.lowerBound < lower.lowerBound,
                 "the upper half first")
         #expect(halves.contains("VStack(spacing: 0) {"), "the two halves stack with no gap between them")
         #expect(halves.contains(".dropDestination(for: SidebarView.OpenNoteDragToken.self) {")
