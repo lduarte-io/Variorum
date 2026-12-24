@@ -881,6 +881,26 @@ A pin that stays green under its revert is hollow for that row, and is recorded 
 
 **What I could not settle by reading:** row 10's shared search words; and that a press in the other pane both closes a popover and wakes that pane in one go (the catcher hears the press first and AppKit closes the popover on the same press; the closing is measured for the comments and commit popovers, the two together are not).
 
+### Batch V1435 — the freeze in Read's pages beside a second note (implementer: Opus)
+
+**LIVE STATUS**
+
+*Nothing has been built or run in this batch: everything below is read from the code, from the kept samples and one kept screenshot, and from a paper calculation. No product code is changed. The gate is not reached: the mechanism still has to be measured in the running view.*
+
+| Piece | State |
+|---|---|
+| Required reading | DONE (2026-12-24, 15:20) |
+| The mechanism | A CANDIDATE, below: read, and calculated on paper; it agrees with every try on record. Not measured: PENDING a build |
+| The instrument | NOT STARTED |
+| The gate | not reached |
+| Builds | None started. Builds are held on this Mac from 15:21 until the orchestrator says "builds free"; no process of this batch was running when that word came |
+
+#### The candidate mechanism
+
+**In two sentences.** Read's contents column takes its width from the width its row TOOK (`SideColumn`: `totalWidth`, `Core/Views/SideColumn.swift:217`, read by `panelWidth`, `:182`), and once that row is wider than 560 pt the rule gives the column every further point (`SideColumnLayout.width`, `:76`: the row's width less 320), so the row can only come to rest where the page beside it is exactly 319 pt wide. The page's bottom bar never is: its page label is cut to whole characters to fit what the bar is offered (`NotePagesView.swift:155`), so the bar's width moves in steps of about seven points, and each new column width gives a new bar width, which gives a new row width, for ever.
+
+**What the samples show in each turn, now with its owner.** `SideColumn.body` runs again (46 samples) beside `NotePagesView.body` (55), and the action that stores the row's width (`SideColumn.swift:217`) is in the same tree. `NotePagesView` is redone because `SideColumn` hands it a new closure each time, and the masthead is laid out again because the note's whole column changes width with the row. So the report that flips is Read's own side column's. *(Read from `sample-2.txt`; the two values are not in it.)*
+
 ## THE ARCHITECT'S RULING on Batch 0's proposal (2026-12-24 — the gate closes; build shape B)
 
 **Ruled: shape B, for the split, in the key window.** Each pane keeps the surface it holds; what moves when she changes panes is which one is live. Batch 0 is ACCEPTED: its pins state the wanted behaviour, its trace was confirmed by its own run except where it says otherwise, and it answered the objection on the record property by property.
