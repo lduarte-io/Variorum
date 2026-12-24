@@ -205,7 +205,7 @@ One fresh `opus-implementer` per batch; each batch is one unit, none phase-sized
 | 6 | VX-1066 `list_tags` (A-1169-6) | batch 2, session 2b | BUILT (§10, session 2b); its Mac window and its read on the Debug door are owed |
 | 7 | VX-1137 the gathering count: measure, return, build if ruled, measure (A-1169-7) | batch 3 | MEASURED, RULED A-1169-12 (the form not built), the once-a-call facts BUILT (§10, session 3a) |
 | 8 | VX-1067 `list_wings`' description and its pin (A-1169-8) | batch 3 | BUILT (§10, session 3a); its read on the Debug door is owed |
-| 9 | MCPSpec's new bullet; the guide's chapter; the audit rows closed; the comment pass | batch 3 | NOT STARTED |
+| 9 | MCPSpec's new bullet; the guide's chapter; the audit rows closed; the comment pass | batch 3 | WRITTEN (§10, session 3b); the guide's sentence and its pin are not compiled yet |
 | 10 | The ladder (`opus-reviewer`) | orchestrator | NOT STARTED |
 | 11 | The Debug door walk | a fresh Opus walker under the orchestrator's claim | NOT STARTED |
 | 12 | Ready-to-merge told to the coordinator and queued with `dec23-stage` | orchestrator | NOT STARTED |
@@ -216,7 +216,7 @@ One fresh `opus-implementer` per batch; each batch is one unit, none phase-sized
 | 17 | O-1's narrow-and-revoke pins for every new answer of the run (§13) | batch 2's session for batches 1 and 2; batch 3's for its own | BUILT for batch 1's answers, `list_arrivals` (`MCPNarrowAndRevokeServerTests`, §10, session 2a) and `list_tags` (session 2b); the gathering count's arms are batch 3's |
 | 18 | Batch 1's five Mac suites | batch 2's window | DONE (in ledger 24's window) |
 | 19 | A-1169-10: an unknown kind's row carries no `why` (pin red on 2a's tree, then the change) | session 2b, first piece | BUILT (§10, session 2b) |
-| 20 | A-1169-9's residue written into `notes/mcp-invisibility-residuals.md`; MCPSpec's `waiting_count` sentence corrected in place | batch 3's closing piece | NOT STARTED |
+| 20 | A-1169-9's residue written into `notes/mcp-invisibility-residuals.md`; MCPSpec's `waiting_count` sentence corrected in place | batch 3's closing piece | DONE (§10, session 3b) |
 | 21 | FOUND, session 2b (F-B2b-2; read in the code, not run): her Blocks bulk tag menu offers every wing's tags and `applyTag(_:toBlock:)` has no wing guard, so a block can wear another wing's tag, and `list_notes(tag:)` without a wing can find a note by a tag `list_tags` does not list | orchestrator, at closeout | TO TICKET |
 | 22 | `list_arrivals`' description names `journal_filing`, which can still be said (F-B2b-3) | batch 3 | BUILT (§10, session 3a) |
 | 23 | FOUND, session 2b (F-B2b-4; read in the code, not run; existing behaviour): under the open book, `list_notes(wing_id:)` with a deleted wing's id lists notes that read as Home's everywhere else | orchestrator, at closeout | TO TICKET |
@@ -615,18 +615,18 @@ A gathering's cap is not a cost: an extent is refused on a gathering, and only a
 | B3b-1 | `notes/MCPSpec.md`: THE READS at the file's end; in-place corrections where a standing sentence is false today | 9, 20 | DONE. The bullet, and one correction (the first bullet's `waiting_count` clause); every other sentence there about `list_wings`, `list_notes`, `list_books`, `read_note`, comments and the tray was read against the code and stands |
 | B3b-2 | `notes/mcp-invisibility-residuals.md`: A-1169-9's residue | 20 | DONE. Entry 7, under the standing residuals outside the refusal class |
 | B3b-3 | The parity audit: reads rows 2, 3, 4, 9, 10, 14 and the description nit closed in place; act row 15's write half left open | 9 | DONE. Reads rows 11 and 13 untouched |
-| B3b-4 | The guide's MCP chapter: what Read gained; its pins; MCPSpec's sentence on the chapter | 9 | DONE, written; its pin compiled at the bundle (PENDING) and run in the Mac window (PENDING) |
+| B3b-4 | The guide's MCP chapter: what Read gained; its pins; MCPSpec's sentence on the chapter | 9 | WRITTEN. Neither the sentence nor its pin has been compiled: the only build that takes them is the app's (row B3b-6). Compiled: PENDING. Run in the Mac window: PENDING |
 | B3b-5 | The comment pass over every file the run touched | 9 | DONE. `Tools/comment-only`: YES, twelve Swift files; the package builds; the suites below green |
-| B3b-6 | The bundle for the next Mac window, built at the last code commit | 29 | BUILDING at `94af30790` into `App/Variorum/DerivedData/vx1169-3b/` — its result line PENDING |
+| B3b-6 | The bundle for the next Mac window, built at the last code commit | 29 | NOT DONE, handed to the orchestrator. Started at `94af30790`, stopped at the orchestrator's word (every build on this Mac paused for another effort's timed tests) before it compiled anything. **The bundle is to be built at `94af30790`'s code, the final code commit**; only this file changed after it |
 
-**NOT DONE in this session, by its brief:** no Mac suite run (the guide's new pin has never run), no read on the Debug door, and no whole run of the MCP module (ledger 28 stays owed). Nothing written in the shared ledgers. The older comment markers in the touched files are left and counted (below).
+**NOT DONE in this session:** the bundle for the next Mac window. Its build was stopped before it compiled anything, so **the two app files this session changed (`TutorialSeeder.swift`, `TutorialMCPChapterTests.swift`) have never been compiled**, by any build. By its brief: no Mac suite run, no read on the Debug door, and no whole run of the MCP module (ledger 28 stays owed). Nothing written in the shared ledgers. The older comment markers in the touched files are left and counted (below).
 
 **What was written where**
 
 - **`notes/MCPSpec.md`** (`9a31634f7`, `1fc59648a`): the bullet THE READS at the file's end; one in-place correction (below); one clause in the standing sentence on the guide's chapter ("…and through VX-1169 (at Read: …)").
 - **`notes/mcp-invisibility-residuals.md`** (`5c617bff2`): entry 7, a waiting row at a book's Arrivals.
 - **`notes/plans/vx-981/mcp-parity-audit.md`** (`c5d5c394a`): reads rows 2, 3, 4, 9, 10 and 14 and the description nit CLOSED in place; act row 15 says its read is built and its write half is open, waiting on the author's seating. Reads rows 11 and 13 untouched.
-- **The guide's MCP chapter** (`1fc59648a`), lesson 3, the Read card, one sentence after the proposing: "It can also see what is starred, locked or sealed, read a note's deleted comments and the names and links of its references (never a file itself), and list the tags on your shared notes and which of those notes wait at a book's Arrivals." **Pins:** none had to move — the card's standing sentence is a pin of its own and stands. One was added beside it in `TutorialMCPChapterTests.lessonThreeHowMuchWhereHowLong`: the sentence, and each clause's truth read from the tool that answers it (its rung and its description's own words). It is compiled by the bundle and has not run.
+- **The guide's MCP chapter** (`1fc59648a`), lesson 3, the Read card, one sentence after the proposing: "It can also see what is starred, locked or sealed, read a note's deleted comments and the names and links of its references (never a file itself), and list the tags on your shared notes and which of those notes wait at a book's Arrivals." **Pins:** none had to move — the card's standing sentence is a pin of its own and stands. One was added beside it in `TutorialMCPChapterTests.lessonThreeHowMuchWhereHowLong`: the sentence, and each clause's truth read from the tool that answers it (its rung and its description's own words). The phrases it asks for were found in the descriptions' source by a script; the pin itself has not been compiled or run.
 - **The comment pass** (`94af30790`).
 
 **The in-place correction in MCPSpec** (the first bullet, on `propose_notes_to_book`; the only one)
@@ -648,7 +648,9 @@ A gathering's cap is not a cost: an extent is refused on a gathering, and only a
 - `swift build -j 4`: `Build complete! (142.41 sec)` · `swift build --build-tests -j 4`: `Build complete! (173.33 sec)`, both on `94af30790`.
 - `swift test --filter` over the twenty-three MCP suites that read the descriptions, the catalog and this run's answers, at a width of four (`MCPServerTests`, `MCPListWingsServerTests`, `MCPListArrivalsServerTests`, `MCPListTagsServerTests`, `MCPListingStarsServerTests`, `MCPReadLocksServerTests`, `MCPReadReferencesServerTests`, `MCPReadDeletedCommentsServerTests`, `MCPListBooksFactsOnceTests`, `MCPNarrowAndRevokeServerTests`, `MCPTwoStoreCatalogServerTests`, `MCPDocsTailTests`, `MCPAdviceServerTests`, `MCPArgumentSchemaTests`, `MCPNullIdentifierTests`, `MCPTagDeletionHersAloneTests`, `MCPWireNeutralityTests`, `MCPProviderNeutralityTests`, `MCPWriteServerTests`, `MCPPageAnswerBudgetServerTests`, `MCPShowOfferServerTests`, `MCPUndeclaredArgumentsServerTests`, `MCPProposeServerTests`): `Test run with 160 tests in 23 suites passed after 472.374 seconds.` No test skipped.
 - `swift test --filter` over the core suites on the reads whose docs changed and five suites that scan source text (`ArrivalQueriesTests`, `DeletedCommentsOfBlocksTests`, `TagsWornByNotesTests`, `TagUsageQueriesTests`, `PinBeltTests`, `LetterDriftTests`, `UndoLabelVocabularyTests`, `NoteMemorySeamSourcePinTests`, `SQLiteMemoryStatisticsSourcePinTests`): `Test run with 41 tests in 9 suites passed after 90.759 seconds.` No test skipped.
-- `xcodebuild … build-for-testing`: PENDING.
+- **Not run:** `xcodebuild … build-for-testing`. No result line exists. It was started from `App/Variorum/` on a clean tree at `94af30790`, and stopped by its own process id (15920) while it was still fetching packages: no compile step in its log, which ends `EXIT 143`. A `git` clone of GRDB's `SQLiteCustom` submodule outlived it and was stopped by process id too; that clone had been running for over eight minutes.
+- **Left as they stand, by the orchestrator's word:** `DerivedData/vx1169-3b/` (partial, 350 MB, that submodule not checked out in it) and `DerivedData/vx1169-2b/` (the last window's bundle, built at `79c87e54a`, which this session was to delete once the new one stood).
+- Every headless check this session meant to run did run; the lines above are all of them.
 
 **Mac suites owed for ledger 29's window, by type name** (none run here)
 
