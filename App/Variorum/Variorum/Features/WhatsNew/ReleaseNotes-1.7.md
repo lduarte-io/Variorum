@@ -10,18 +10,18 @@ Lanes in gatherings, a colour for each tag, all your wings in one Library, clear
 - Words typed in the last half-second before an undo, a lock, an archive, a delete or a seal could be missed, or saved as a "conflict" take. Fixed: your typing is saved first.
 - With a take panel open in Write, ⌘K did nothing and there was no way to open History & Lineage. Fixed: the palette opens over the panel, and the panel has its own history button.
 - In the margin grid, the text column jumped when a note's first takes appeared. Fixed: it glides.
-- Coming back to Takes could flash an empty page for a moment. Fixed.
+- Coming back to Takes could show "Nothing here yet" for a moment on a note full of text. Fixed.
 - A callout in Takes could show more than one emoji. Fixed: it shows one, as in Write.
 - Turning takes into blocks made a block out of a take that held only spaces or line breaks. Fixed: such a take counts as empty.
 - Undoing Move Take into a Block Below left a "block" row in the Trash. Fixed.
 - In Lenses and Compare, a drag could show a drop line where nothing would move. Fixed.
-- If two devices each made a tag with the same name before syncing, the merged tag could lose its colour, and a gathering, lane or book that used the other copy could stop matching. Fixed: everything that named either copy keeps working, and a chosen colour is kept.
+- If two devices each made a tag with the same name before syncing, a gathering or book that used the other copy could stop matching. Fixed: from now on, everything that named either copy keeps working.
 - A book whose wing was deleted could vanish from the Bookcase and refuse new tags. Fixed: it shows in Home.
 - The Timeline's Entry date, Last touched and Major revision views listed notes from every wing. Fixed: they list the wing you are in.
 - After a wing was renamed, the sidebar's Open list kept its old name. Fixed.
 - Pressing "+ new note" inside a book could jump the page so the new note sat at the very top, and the page could flash before the note appeared. Fixed: the page stays still when the new note is already in view, and otherwise scrolls only as far as needed.
 - Dragging a note or a chapter in a book could show its drop line in the wrong place, or show none. Fixed: one line shows where the drop will land, and nothing shows where a drop would do nothing.
-- The list of matching tags under a tag field could be hidden behind the page, and in dark mode its tags showed light-mode colours. Fixed.
+- The list of matching tags under a tag field showed light-mode colours in dark mode, and on a book's card it could be cut off at the card's edge. Fixed.
 - In a book's outline, changing which tags the book shows could make the row you were reading flash out of place for a moment. Fixed.
 - A gathering's count on the Bookcase could lag one note behind after an AI client added a note to it. Fixed.
 - An AI client's listing of a book showed the stored hand order instead of the order you see. Fixed.
@@ -43,5 +43,5 @@ Lanes in gatherings, a colour for each tag, all your wings in one Library, clear
 
 - **Lanes and tags.** An AI client can create a gathering with lanes, change a gathering's lanes, move notes between lanes (it is refused, with the reason, before it would remove a tag beyond the lane's own), and rename a tag.
 - **Splitting and joining blocks.** With Edit, an AI client can pull the start or end of a block out as its own block, move a passage into a new take, turn takes into blocks, and divide or merge blocks with each of the choices in the divide and merge sheets.
-- **Books, shelves and wings.** With Edit, an AI client can set a word target on a note or a book and a book's note cap, pin a note to the top of a book, turn date-stamped entries on or off, put a book on a shelf, give one book its own copy of a note, duplicate a book, put a note or a book back from the Trash, and restore a deleted chapter. With Edit on a whole wing it can rename the wing and manage its shelves.
+- **Books, shelves and wings.** With Edit, an AI client can set a word target on a note or a book and a book's note cap, pin a note to the top of a book, turn date-stamped entries on or off, put a book on a shelf, give one book its own copy of a note, put a note or a book back from the Trash, and restore a deleted chapter. With Write new on a wing, it can duplicate a book it can read. With Edit on a whole wing it can rename the wing and manage its shelves.
 - Each change is a single undo named for the client. Deleting a tag stays yours: no AI tool can delete one.
