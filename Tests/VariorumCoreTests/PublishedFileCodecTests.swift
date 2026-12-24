@@ -294,9 +294,10 @@ struct PublishedFileCodecTests {
     /// A reading whose `picks` names ONE passage twice, its id spelled once with
     /// a composed é and once with an e and a combining accent: one id by
     /// canonical equivalence, two keys in the bytes. Neither exporter can write
-    /// such a file, and the browser reader refuses it. This says what the check
-    /// here does with it (`agreed-with-the-reader.md` §3a), and does not say it
-    /// is right.
+    /// such a file, and the browser reader refuses it. The check here opens it
+    /// and keeps the pick written first, as it does with one key written twice.
+    /// This records what happens (`agreed-with-the-reader.md` §3a) and does not
+    /// say it is right.
     @Test func aPassagePickedTwiceInTwoCompositionsOfItsId() throws {
         let composed = "caf\u{E9}", decomposed = "cafe\u{301}"
         #expect(composed == decomposed && Array(composed.utf8) != Array(decomposed.utf8))

@@ -100,10 +100,15 @@ extension VariorumFile {
     /// read out of a file that was meant for readers. It is held against field
     /// names at the four places one can stand (the file, a passage, a take, a
     /// reading) and never against ids: a passage may be called `default`.
+    ///
+    /// Each name is the one a working copy's JSON spells, which is not always
+    /// the model's (`tags`, never `tagPaths`): a name no file carries refuses
+    /// nothing. `label`, `name` and `date` are left off on purpose
+    /// (`notes/plans/vx-24/agreed-with-the-reader.md` §3).
     static let workingCopyFields: Set<String> = [
         "blocks", "archivedBlocks", "leftBehindBlocks", "lineage", "lenses", "versions", "references",
-        "comments", "commits", "floatingNotes", "tagPaths", "entryDate", "profile", "segmentation",
-        "wordTarget", "sealed", "locked", "archived", "parent", "chosen", "default",
+        "comments", "commits", "floatingNotes", "tags", "profile", "segmentation", "wordTarget",
+        "sealed", "locked", "archived", "parent", "chosen", "default",
     ]
 }
 

@@ -848,12 +848,14 @@ Neither builds any part of the other's half; a need that crosses the line is a S
 
 | Piece | Whose | Status |
 |---|---|---|
-| the belt's corrected list in core, with its pins | A | IN-PROGRESS: the pins are written and NOT RUN (`PublishedFileCodecTests.swift`: `theBeltIsTheAgreedList`, `aPublishedFileThatCarriesTagsIsRefused`, `aNameNoFileCarriesIsOnlyAnUnknownField`; `VariorumFileCodecTests.swift`: `everyFieldAPublishedFileRefusesIsOneThisFileSpells`). What remains: see them red, then the one edit to `workingCopyFields` in `Domain/PublishedFile.swift`, then green. Item 0a's test is written beside them (`aPassagePickedTwiceInTwoCompositionsOfItsId`); what it expects is a guess until it has run: PENDING |
+| the belt's corrected list in core, with its pins | A | DONE, the commit that flips this row: `workingCopyFields` in `Domain/PublishedFile.swift` holds the agreed twenty names. Red before it, on `bc08b3426`: "Test run with 44 tests in 2 suites failed after 0.041 seconds with 8 issues." (`theBeltIsTheAgreedList`; `aPublishedFileThatCarriesTagsIsRefused` at each of the four places; `aNameNoFileCarriesIsOnlyAnUnknownField`; `everyFieldAPublishedFileRefusesIsOneThisFileSpells`, both ways round). Green after it, the published file's suites and both codecs: "Test run with 86 tests in 6 suites passed after 3.798 seconds." (one of the 86 skipped: the run over the reader's own folder, which needs that folder named) |
 | the capability and its doors | B | NOT-STARTED |
 | the act and the sheet, with its counts | B | NOT-STARTED |
 | File ▸ Import… reading both new kinds; a Variorum file inside a folder | A | NOT-STARTED, the design settled below |
 | the receipts and the refusal sentences | A (the import's) · B (the export's) | NOT-STARTED, the import's design settled below |
 | the tests; the app targets compiled | A and B, each its own | NOT-STARTED |
+
+**Item 0a, shown by a run: the Mac OPENS a reading that picks one passage twice.** `aPassagePickedTwiceInTwoCompositionsOfItsId`, green on the first run and before any change: the passage's id written once composed and once decomposed as two keys of one `picks`, each naming another take of that passage. The check refuses nothing and keeps the pick written FIRST in the file, whichever spelling it has and whichever spelling the passage has. One key written twice byte for byte does the same. The browser reader refuses such a file, so this is a real difference between the two sides, for the format's independent read. No source changed for it.
 
 **Session A's design, settled before the first line of code** (a fresh session builds from this)
 
