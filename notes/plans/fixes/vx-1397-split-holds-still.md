@@ -247,7 +247,7 @@ Do every headless piece first: the reading, the trace, the suite compiling under
 |---|---|
 | Required reading | DONE (2026-12-23) |
 | A. The instrument and the red pins | RUN once (2026-12-24, 00:14 to 00:35). The table is below. Header, first visible line, the scrolled waiting pane, selection, Find and undo are RED on today's code at both sizes; the column RED at the large one |
-| B. The trace | the measured amounts: IN PROGRESS |
+| B. The trace | DONE: every amount measured, and what the run contradicted is listed under the table. One reading has no trace yet: opening a side panel moves the page |
 | C. VX-328 and its class | RUN; the floor table IN PROGRESS |
 | D. The proposal | the measured cells IN PROGRESS |
 | E. The second window | IN PROGRESS: suites edited; no build before 00:55 (a quiet window for another effort) |
@@ -329,24 +329,34 @@ So the mode always comes back, and four modes of six lose their page for good, n
 
 *Times, and what they can carry.* `clean`, milliseconds until both panes hold their words: 161, 157, 167, 159, 149, 158 at 120 blocks (28,115 characters); 338, 352, 318, 370, 351, 353 at 1,200 (282,332). The machine's load was sampled every five seconds: 11 when part 1 began, 37 when it ended, 45 to 56 at the end of part 2. Around these two cases it rose from about 20 (00:23:02) to 31 (00:23:22), so even the growth from 120 to 1,200 blocks is mixed with a rising load: it is consistent with a cost that grows with the note and does not prove one. No time is compared between `clean` and `p1`.
 
-#### B. The trace (read in the code; each amount PENDING the run)
+#### B. The trace (the mechanisms read in the code; the amounts measured in the first window)
 
 The one cause under all of it: `RootView.paneDetail` (`RootView.swift:1478`) forks on `PaneMount.kind`, so a switch takes down the active pane's `PostDetailView` and builds a read view there, and takes down the other pane's read view and builds a `PostDetailView` there. Nothing is moved from one to the other.
 
-| Symptom | Mechanism | Where |
-|---|---|---|
-| The header changes height | The active pane's chrome is the context bar and `PostDetailView`'s masthead (two rows, 12 pt above and 8 below). The waiting pane's is the context bar and a one-line name line, drawn only when `split && !focused`. The first line then adds its own top air: 24 pt in the editor, 14 + 8 in the read tier. | `PaneHost.swift:126–129`, `PostDetailView.swift:304–420`; `EditorTextView.swift:875`; `RootView.swift:1664` with `PaneSurface.makeReadSurface` |
-| The page's foot changes | Write's bottom bar belongs to `EditorView`; the read tier has none. | `EditorView.swift:183` |
-| Leaving a pane throws its page to the top | `readCheapProse` builds a new SwiftUI `ScrollView` (`.id("pane-read-…")`). Nothing gives it a place, and nothing reads the place the editor just recorded. The amount is the whole of whatever she had scrolled, so it is different every time. | `RootView.swift:1651–1669` |
-| Coming back restores the page | The editor's teardown records the reading line with its place (`EditorRouter.scrollPlaces`), and the next mount puts it back on the first layout after the text arrives, one step after the text is first drawn. | `EditorViewModel.swift:659`, `EditorSurfaceController.swift:187–208` |
-| The place she scrolled the waiting pane to is lost | The arriving editor restores ITS last place. The read tier's scroll position is read by nobody. The first time a note is made active it starts at the top (R-18l-1's first open). | the same two sites; `CommandRouter.registerDetail` |
-| A click in the waiting pane does not put the caret there | The read tier reports the clicked character; the shell drops it (`onFocusRequest: { _ in … }`). The caret goes to the remembered one. | `RootView.swift:1660` |
-| The column moves | The read tier's gutter (`ProseGutter.pane`) has no cap; Write's column stops at 680 and centres. Under about 736 pt of pane the two agree; past it the whole note re-wraps. This is QUESTIONS #117, still open, whose recommended answer is to cap it. | `ProseGutter.swift:127–162` |
-| The selection is lost | The editor is destroyed. What survives is one number per note, the caret's offset in its block; the arrival sets a caret of length 0. | `EditorViewModel.swift:2133–2135`, `CommandRouter.noteFocusedBlock` |
-| Find is lost | The bar is AppKit's, and it lives in the editor's own scroll view. It goes with the view. The words survive only because macOS keeps them on the shared find pasteboard. Nothing in Write remembers that the bar was up. | `EditorTextView.swift:919` |
-| Text undo is lost | Each editor owns its undo history, emptied on purpose when the editor is taken down: the recorded steps point into that editor's text system, and running one afterwards crashed (VX-656). | `EditorView.swift:901–909` and `:550`; `EditorViewModel.swift:684` |
-| What a waiting pane shows, per mode | Takes: `ReadTakesView`, a different drawing of the takes (its own padding, no 680 measure, no tool row or bottom bar, at the top of the note). Every other mode: plain read prose, whatever she had open. The mode survives as one word in the name line. | `RootView.swift:1642–1649`, `PaneHost.swift:196–235` |
-| The other window becoming the key one | The same fork through its other input: `windowIsKey` is false, so EVERY pane of the first window goes to the read tier, with no name line in a one-pane window. Summoning the quick note does it too: the pad registers as a window. | `RootView.swift:1384`, `WindowRegistry.activeWindowID` |
+| Symptom | Mechanism | Measured | Where |
+|---|---|---|---|
+| The header changes height | The active pane's chrome is the context bar and `PostDetailView`'s masthead (two rows, 12 pt above and 8 below). The waiting pane's is the context bar and a one-line name line, drawn only when `split && !focused`. The first line then adds its own top air: 24 pt in the editor, 14 + 8 in the read tier. | 47.0 pt Terminal (45.0 of chrome, 2.0 of top air), 53.0 Study (51.0 and 2.0), both sizes; 69.0 where a narrow masthead wraps | `PaneHost.swift:126–129`, `PostDetailView.swift:304–420`; `EditorTextView.swift:875`; `RootView.swift:1664` with `PaneSurface.makeReadSurface` |
+| The page's foot changes | Write's bottom bar belongs to `EditorView`; the read tier has none. | seen in the pictures, not read as a number | `EditorView.swift:183` |
+| Leaving a pane throws its page to the top | `readCheapProse` builds a new SwiftUI `ScrollView` (`.id("pane-read-…")`). Nothing gives it a place, and nothing reads the place the editor just recorded. The amount is the whole of whatever she had scrolled, so it is different every time. | always to block 1, line 1: 2,113 pt in one pane and 1,507 in the other, the amounts the test had scrolled | `RootView.swift:1651–1669` |
+| Coming back restores the page | The editor's teardown records the reading line with its place (`EditorRouter.scrollPlaces`), and the next mount puts it back on the first layout after the text arrives, one step after the text is first in the view. | exact to the tenth of a point, ten returns of ten in Write; the top of the note is in the view for 3 to 13 ms first | `EditorViewModel.swift:659`, `EditorSurfaceController.swift:187–208` |
+| The place she scrolled the waiting pane to is lost | The arriving editor restores ITS last place. The read tier's scroll position is read by nobody. The first time a note is made active it starts at the top (R-18l-1's first open). | block 19 to block 1 (laptop), 37 to 1 (large) | the same two sites; `CommandRouter.registerDetail` |
+| A click in the waiting pane does not put the caret there | The read tier reports the clicked character; the shell drops it (`onFocusRequest: { _ in … }`). The caret goes to the remembered one. | clicked at 4504, the caret at 0 | `RootView.swift:1660` |
+| The column moves | The read tier's gutter (`ProseGutter.pane`) has no cap; Write's column stops at 680 and centres. Under about 736 pt of pane the two agree; past it the whole note re-wraps. This is QUESTIONS #117, still open, whose recommended answer is to cap it. | 519-pt pane: 28.0 + 463.0 both ways. 1164-pt pane: 242.0 + 680.0 against 28.0 + 1108.0. 882.5-pt pane: 101.0 + 680.0 against 28.0 + 826.5 | `ProseGutter.swift:127–162` |
+| The selection is lost | The editor is destroyed. What survives is one number per note, the caret's offset in its block; the arrival sets a caret of length 0. | {276, 24} came back as {276, 0} | `EditorViewModel.swift:2133–2135`, `CommandRouter.noteFocusedBlock` |
+| Find is lost | The bar is AppKit's, and it lives in the editor's own scroll view. It goes with the view. The words survive only because macOS keeps them on the shared find pasteboard. Nothing in Write remembers that the bar was up. | match 3 of 30 to no bar | `EditorTextView.swift:919` |
+| Text undo is lost | Each editor owns its undo history, emptied on purpose when the editor is taken down: the recorded steps point into that editor's text system, and running one afterwards crashed (VX-656). | nothing to undo on return | `EditorView.swift:901–909` and `:550`; `EditorViewModel.swift:684` |
+| What a waiting pane shows, per mode | Takes: `ReadTakesView`, a different drawing of the takes (its own padding, no 680 measure, no tool row or bottom bar, at the top of the note). Every other mode: plain read prose, whatever she had open. The mode survives as one word in the name line. | the table in A | `RootView.swift:1642–1649`, `PaneHost.swift:196–235` |
+| The other window becoming the key one | The same fork through its other input: `windowIsKey` is false, so EVERY pane of the first window goes to the read tier, with no name line in a one-pane window. Summoning the quick note does it too: the pad registers as a window. | 72.0 pt of header, the page to the top; the pad itself not measured | `RootView.swift:1384`, `WindowRegistry.activeWindowID` |
+| Read, Lenses, Compare and Blocks lose their page on RETURN | Only Write (`scrollPlaces`) and Takes (`takesArticlePlaces`) remember a page. Read arrives at the note's current block, so a page she only scrolled is not remembered (the test scrolls and clicks nothing; a clicked block would be landed on). I found no page memory in Lenses, Compare or Blocks. From the code this is every re-mount's behaviour, a mode switch in one pane included; the split only makes it happen on every click across. | 2,400 pt to 0 in each, both sizes | `ReadModeView.swift` (the seed, "Read keeps no page of its own"); `EditorRouter.swift:76–113` |
+| A side panel closes | Its state is the detail's own `@State`, so it goes with the detail. | open, then nil, then nil | `PostDetailView.swift:191` |
+
+**Where the run contradicted this trace, or went past it:**
+
+- It had not seen that four modes lose their page on return. That is new, and it is the largest thing the first draft missed.
+- It had not mentioned the side panel closing.
+- It called the arriving page "drawn first where it is not". The run shows the view HOLDS that page for 3 to 13 ms; whether a frame of it is ever displayed is not shown.
+- The first draft did not know that opening a side panel moves the page she is reading. That is measured and not traced.
+- Everything else in the table was confirmed as written.
 
 #### C. VX-328 and its class (read; the table PENDING the run)
 
