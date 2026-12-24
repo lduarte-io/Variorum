@@ -109,6 +109,8 @@ Tool names, argument names, key names and decisions below are ruled. Sentences a
 - **Not built, hers:** the wing's whole vocabulary (P-809-9's remainder).
 - **P-1169-2 (PROVISIONAL):** `notes` counts exact wearers, not the subtree. The alternative: count what `list_notes(tag:)` would list.
 
+**A-1169-11 — a block that wears a tag of another wing (ruled while session 2b was building; its finding F-B2b-1).** Her Blocks mode's bulk tag menu lists every wing's tags and `applyTag(_:toBlock:)` has no wing guard, while `applyTag(_:toPost:)` refuses a tag of another wing; so a note the client reads can wear, on a block, a tag of a wing the client reaches nothing in, and a row's `wing_id` would name a wing beyond reach. A wearing counts only where the tag belongs to the wearing note's own wing. No hidden wing's id is said, and every row can be asked again as `list_notes(wing_id:, tag:)`. The reasons: R-825; the vocabulary is per wing (AppSpec §7), and the operation's own doc says a tag of another wing does not exist in the note's library. **P-1169-5 (PROVISIONAL, her bundle):** the alternatives were to list it under the wearing note's wing (two rows for one tag, naming nothing another tool takes), or under the tag's own wing (which can name a hidden wing).
+
 Both tools: catalog entries with closed schemas, `scopes` as their nearest sibling's, Activity words in both tenses (G-7), listed by `list_my_activity` as other reads are, two-store arms (G-2).
 
 ### Batch 3 — the count, the description, the closing piece
@@ -210,6 +212,10 @@ One fresh `opus-implementer` per batch; each batch is one unit, none phase-sized
 | 18 | Batch 1's five Mac suites | batch 2's window | OWED |
 | 19 | A-1169-10: an unknown kind's row carries no `why` (pin red on 2a's tree, then the change) | session 2b, first piece | BUILT (§10, session 2b) |
 | 20 | A-1169-9's residue written into `notes/mcp-invisibility-residuals.md`; MCPSpec's `waiting_count` sentence corrected in place | batch 3's closing piece | NOT STARTED |
+| 21 | FOUND, session 2b (F-B2b-2; read in the code, not run): her Blocks bulk tag menu offers every wing's tags and `applyTag(_:toBlock:)` has no wing guard, so a block can wear another wing's tag, and `list_notes(tag:)` without a wing can find a note by a tag `list_tags` does not list | orchestrator, at closeout | TO TICKET |
+| 22 | `list_arrivals`' description names `journal_filing`, which can still be said (F-B2b-3) | batch 3 | NOT STARTED |
+| 23 | FOUND, session 2b (F-B2b-4; read in the code, not run; existing behaviour): under the open book, `list_notes(wing_id:)` with a deleted wing's id lists notes that read as Home's everywhere else | orchestrator, at closeout | TO TICKET |
+| 24 | The Mac window for batches 1 and 2: 51 suites by type name, from the bundle built at `79c87e54a` | orchestrator, at `dec23-stage`'s GO | REQUESTED |
 
 ## 10. Batch records
 
@@ -404,6 +410,16 @@ The last one was first tried on `isLive` alone and came out green: `Queries.mcpG
 - **P-1169-B2b-1 — do archived notes count?** The contract says "notes the client can read now", and it can read an archived note. Options: (a) count them, and say so; (b) leave them out, so `notes` agrees with `list_notes`' resting listing and `list_wings`' counts; (c) leave them out unless asked by an `include_archived` argument the contract does not name. Built: (a), the contract's letter. It also agrees with `remove_tag`'s `tag_unused_in_reach`, which counts them; under (b) the two could contradict each other about one tag. The description says archived notes count and how to list them.
 - **P-1169-B2b-2 — a tag of another wing** (ruled A-1169-11; P-1169-5 in her bundle). Options: (a) a wearing counts only where the tag belongs to the note's own wing; (b) list it under the wing of the notes that wear it, so one tag can have two rows and a row's `wing_id` and path name nothing to the tools that take them; (c) list it with its own `wing_id`, which can name a hidden wing. Built: (a). The description says a tag counts only on notes of its own wing.
 - **P-1169-B2b-3 — the new sentences.** The description, the `beyond_reach` sentence (the contract's own wording) and the two Activity phrases, provisional by §5's standing rule.
+
+**The orchestrator's check and rulings at session 2b's close (2026-12-24, 01:16 MST)**
+
+- Checked from the report and the tree, without re-running green suites: the branch head `7826fea26` pushed, the tree clean; the result lines in the record are the runs' own. The whole-module line (1012 tests in 173 suites) was taken at background priority while the Mac was in use, so it counts for pass or fail and not for time. The session ended at about 539k tokens and is not resumed.
+- **`list_tags`' arms in the narrow-and-revoke suite were green at once**, and the record says so; five reverts show each can fail. O-1 stays OPEN for the walk.
+- **F-B2b-1 is A-1169-11** (§5), PROVISIONAL P-1169-5. **F-B2b-2** and **F-B2b-4** are tickets at the closeout (ledger 21, 23). **F-B2b-3** is one clause for batch 3 (ledger 22).
+- **P-1169-B2b-1 sustained, PROVISIONAL:** an archived note the client can read counts in `notes`, and the description says so; the count is the tag filter's own wearer set, held equal by a core pin.
+- **Three private pieces of `list_wings` and `list_notes` were moved into shared helpers** so `list_tags` reads the same code. No shared symbol was renamed; their own suites are green. The ladder reads this move.
+- **Recorded as it happened:** between about 00:59 and 01:02, while the author was using the Mac, one of the session's polling commands wrote its own output back into itself and grew a file in the session's temporary folder to 2.6 GB. The implementer stopped it by its task id and emptied the file. Nothing in the repo was touched. Told to `dec23-stage`.
+- **The app bundle** for the window is `App/Variorum/DerivedData/vx1169-2b/`, built at `79c87e54a`; only this file changed after it.
 
 ## 11. Waiting on her (asked in the L-mcp tab, 2026-12-23, late evening MST)
 
