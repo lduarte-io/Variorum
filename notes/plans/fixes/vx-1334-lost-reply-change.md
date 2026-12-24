@@ -901,7 +901,7 @@ One fresh Opus reviewer (xhigh), `notes/REVIEW_PROMPT.md` verbatim. Its file is 
 
 #### BATCH 3 RECORD
 
-**BATCH 3 IS OPEN (2026-12-24, opened 11:57). The pins are written, their lines on the old tree recorded, and m1's rule is in. Every row below that is not marked DONE is PENDING.**
+**BATCH 3 IS CLOSED (2026-12-24, 11:57 to 12:16). Not done by it, and owed: both app test builds, every hosted suite and the real round (below). Held by it, by design, 20 known issues: 12 for VX-1436 (M1 (b) and S-1), 4 for VX-1437 (m3), 4 for VX-1334 under P-1334-1 (m2).** Every pin was seen on the tree as it stood before any line under `Sources` changed, and every one came out as the round expected. No revert is applied, no throwaway file is left and nothing is running.
 
 ##### LIVE STATUS
 
@@ -919,8 +919,8 @@ One fresh Opus reviewer (xhigh), `notes/REVIEW_PROMPT.md` verbatim. Its file is 
 | 3 | m5: the list renamed for what it decides, with its doc | DONE (this commit): `ownDeleteStandsOverAPutBack`, no behaviour change, green |
 | 4 | The comment pass: m2, m3, S-2, the sentence m1 falsified | DONE (this commit), comments only: m2 in `isOwnDeleteMeetingAPutBack`'s doc and the structural suite's header; m3 and S-2 in `refusalMustWait`'s doc. The falsified sentence ("…go up together") left with m1's rule, whose doc was rewritten there; two comments beside earlier pins said a version-0 row is put off by itself, and are corrected |
 | 5 | Red-on-old for deliverable 2, by revert | DONE: run and restored (12:07 to 12:08), the tree clean; m1's two cells red and nothing else |
-| 6 | The runs | IN PROGRESS: the lost-reply suites green after every piece; the engine suites, the randomized test and the whole core run PENDING |
-| 7 | What is OWED to the orchestrator, listed | NOT STARTED |
+| 6 | The runs | DONE on the final sources: the whole core 4871 tests with 77 known issues, all expected; the MCP tests 956; `PurgeSweepTeardownTests` 4 of 4; the engine suites; the randomized test's default seeds |
+| 7 | What is OWED to the orchestrator, listed | DONE: listed below |
 
 ##### The pins on the tree as it stands (before any production line changed)
 
@@ -976,6 +976,29 @@ The 4 that are not known are m1's.
 - M1 (b), the reply lost: A's words CAN be read ("Known issue was not recorded", 4 times). The reply heard: red there too. So a lost reply is a road this branch opened to a loss `main` has.
 - S-1, the reply lost: the paragraph is out of the note there too, but whole: it is among the note's deleted blocks and in the Trash. With the block's reply HEARD and the second call never made (a throwaway run) it ends exactly as S-1 does here, on `main`'s road and on this branch: the block and the take alive, the placement dead, the note without it.
 - m2 and m3: the same on `main`'s road, to the count.
+
+##### The runs
+
+All on the final sources and tests (`a82444fab`; only this record since), `nice -n 10`, the machine's count of builds at 0 before each.
+
+- **The lost-reply suites** (`LostReply|SentRowsTests|EchoCheckTests`), the last after the comment pass (12:06): "Test run with 46 tests in 7 suites passed after 2.004 seconds with 70 known issues."
+- **The suites that drive the engine** (12:08 to 12:10; every test file that makes a `SyncClient`, a `SyncEngine`, a scheduler, a janitor or the fake server, 112 types by name): "Test run with 617 tests in 105 suites passed after 18.258 seconds with 72 known issues." The 70 above and VX-1187's 2. The count includes gated suites that were skipped: the cost and apply-profile measurements, and `basicOfflineEditsConvergeOverTheRealServer`.
+- **The randomized test, the default seeds** (12:10), every invariant green: "Test run with 1 test in 1 suite passed after 3.837 seconds." `coverage: folds 32 · stranding splits 35 · delete-then-remints 22 · rejects 17 · asked I3 50 · I4 42 · I5 11 · I6 29 · I7 28 · I8 28 · colours on unheard rows 2 · own uploads kept 3`. Batch 2's coverage to the count; it has no undo, redo or put-back, so it says nothing about this batch's findings.
+- **The whole core run** (12:11 to 12:14; `SWT_EXPERIMENTAL_MAXIMUM_PARALLELIZATION_WIDTH=8`, `--skip PurgeSweepTeardownTests`): "Test run with 4871 tests in 683 suites passed after 145.035 seconds with 77 known issues." and, the MCP tests, "Test run with 956 tests in 166 suites passed after 28.764 seconds." 7 tests and 1 suite more than batch 2's last run, all this batch's. The 77, by test:
+  - as before, 57: `aNotePutBackAfterADeleteWhoseReplyWasLostStaysPutBack` 48 (P-1334-1) · `aParagraphTypedElsewhereWhileTheNoteWasDeletedAndPutBack` 2 (VX-1407) · `theGuardBitesOnALockOffTheVaultsDescriptorAndAStaleCopy` 4 and `theResidualCastleAlwaysAskWithOnlyAPassphraseAtTheLobbyHealsAtTheWords` 1 (the Castle pair) · `twoDevicesPrinceSeedsMeetingAtSignIn` 2 (VX-1187);
+  - this batch's, 20: `wordsTypedElsewhereInAParagraphDeletedAndPutBack` 8 and `aParagraphWhoseDeleteWasCutBetweenTwoUploadCallsAndPutBack` 4 (VX-1436) · `aParagraphTypedInAPutBackNoteBeforeItsDeleteHasLanded` 4 (VX-1437) · `aBooksOwnCopyMadeAgainAfterItsUndoWentUnheard` 4 (P-1334-1).
+  No other issue, no differing echo and no stray entry on any device of any suite. The count includes gated suites that were skipped, the real-server one among them.
+- **`PurgeSweepTeardownTests` alone** (12:14, the same build): "Test run with 4 tests in 1 suite passed after 3.684 seconds."
+
+##### Tests outside this batch's own that had to change
+
+None, and no assertion of any earlier pin. Three comments beside earlier pins were corrected in place: `LostReplyStructuralActTests`' header (m2) and its `mintedBlockWasSynced` (it said a never-synced row is put off), and the opening of `aSyncedParagraphNeverReachesTheServerAheadOfItsNewHomesOwnDelete` in `LostReplyEdgeTests.swift` (the same).
+
+##### OWED to the orchestrator
+
+1. `xcodebuild build-for-testing` for `Variorum` and for `VariorumMobile`, on the tip. Under `Sources` this batch changed `Sync/SyncEngine.swift` and `Sync/Merge.swift`, nothing else, and nothing under `App`.
+2. The hosted suites, by TYPE name: batch 1's list as it stands (the Mac's, the phone's) and the real round. This batch adds none.
+3. For the two tickets, from the readings here: VX-1436's loss was measured with the reply heard as well as lost, so its pin has both; VX-1437's end state has a second road (the next section).
 
 ##### Found outside the batch (nothing done)
 
