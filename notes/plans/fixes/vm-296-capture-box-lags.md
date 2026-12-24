@@ -27,7 +27,7 @@ her, always, and worse right after opening the app. Her phone's own table on tod
 it suggests: the tap's time is mostly the keyboard's own rise, and Open's is one keyboard down and one up. The instrument that counts what a tap sets off is built and has
 run in two simulator turns (§10.2). What is settled at kickoff is §3: the code on both paths is the same as the build her phone
 carries, the timing baseline of 2026-11-24 was taken before the keyboard-floor change and cannot stand as today's
-number, and the app's own timer starts at focus, so it cannot see a wait between her finger and the focus. The first simulator readings (§3.11) bear both out: the tap's wait is the system's rise and what the app adds is a rise that looks wrong; Open's main thread is held for about 700 ms, most likely in the note's call for the keyboard while the box's is still leaving. The second readings (§3.12) settle both on the simulator: on a later tap the box takes the same time as a plain field in the app (469 ms against 481 from the caret to the keyboard up), while the launch's first keyboard waits 155 to 490 ms longer before its rise, which is not attributed yet; and an Open made with the keyboard already put away shows her words 0.7 s sooner, so Open's wait is the note's call for the caret while the box's keyboard leaves. The diagnosis is on VM-77 and the finding on VM-79. Two questions are with her (§8, Q-5 and Q-6), unanswered; nothing is fixed, briefed or built before her own words.
+number, and the app's own timer starts at focus, so it cannot see a wait between her finger and the focus. The first simulator readings (§3.11) bear both out: the tap's wait is the system's rise and what the app adds is a rise that looks wrong; Open's main thread is held for about 700 ms, most likely in the note's call for the keyboard while the box's is still leaving. The second readings (§3.12) settle both on the simulator: on a later tap the box takes the same time as a plain field in the app (469 ms against 481 from the caret to the keyboard up), while a launch's first keyboard waits about 220 ms longer before its rise for the box and for a plain field alike (§3.13), so that extra is not the box's own; and an Open made with the keyboard already put away shows her words 0.7 s sooner, so Open's wait is the note's call for the caret while the box's keyboard leaves. The diagnosis is on VM-77 and the finding on VM-79. Two questions are with her (§8, Q-5 and Q-6), unanswered; nothing is fixed, briefed or built before her own words.
 
 **Open with her.** §8.
 
@@ -300,12 +300,11 @@ is her phone's). The orchestrator checked the tables against the printed lines.
   with the main thread held: the very stretch a change to the app could reach. Whose time it is is not known. Every
   launch so far spent its first keyboard on the box, so no plain field has been read as a launch's first keyboard;
   it may be the box, the shell, or the system loading its keyboard for the first time. It fits her "Always slow,
-  worse at first". A tap right after a re-lock is still not measured. **Owed before the tap fix is briefed or
-  declined:** one turn that reads a launch whose first keyboard is the Library's search beside one whose first is
-  the box (§10.8).
+  worse at first". A tap right after a re-lock is still not measured. That reading was owed before the tap fix could be briefed or
+  declined, and the third turn took it: §3.13.
 - So §3.11's reading stands for a later tap, now on a measured control: **on a later tap a fix in the box and the
-  shelf would make the rise look right and would not make the keyboard come sooner.** For the launch's first tap
-  nothing is shown either way.
+  shelf would make the rise look right and would not make the keyboard come sooner.** For a launch's first tap the
+  third turn shows the same (§3.13).
 
 *Open.*
 - **The cause of the even wait is shown on the simulator.** With the box's keyboard up at the press, her words are
@@ -337,6 +336,33 @@ K's premise is wrong (§10.2, "The second readings").
 
 *What the readings do not change.* Her word is asked before anything is fixed (Q-5, Q-6), and no fix is briefed or
 built until she has answered in her own words.
+
+**3.13 The third simulator readings, as the architect reads them (2026-12-24).** The readings are §10.2's "The
+third readings" (the same simulator and build; eight fresh launches in one quiet stretch, 10:51 to 10:57, with the
+stage holder's load record every fifteen seconds; no time is her phone's). The orchestrator read the printed lines
+itself before the write-up came, and they agree.
+
+- **As a launch's first keyboard a plain field waits about as long as the box.** From the touch to the keyboard up
+  the box takes 820 ms (769 to 832) and the Library's search 801 (770 to 809), three launches each, turn about; to
+  the keyboard's announcement, 391 and 379. The medians are 11 to 18 ms apart and the ranges overlap. A later tap
+  reads 565 and 561 (from another boot; it shows the size of the extra and no more).
+- **So a launch's extra wait, about 215 to 225 ms before the rise, is not the box's own.** A plain field of the
+  same pages pays it too. Whether it is the shell's or the system's (a process's first keyboard) cannot be told
+  here: no field outside the shell was read, and 89 to 112 ms of the hold has nothing counted in it. Three launches
+  a side cannot show a difference of a few tens of milliseconds either way.
+- **The two fields spend the wait differently:** the box gets its caret about 100 ms later, and its keyboard is
+  then announced about 75 ms sooner. Not looked into.
+- **A boot's first keyboard is slower again:** 1040 ms from the touch, one reading, beside the stretch's highest
+  load. Of the earlier first readings the 07:57 one (887) was a boot's first. The 04:30 one (1091) was not (the
+  hosted test had already raised keyboards in that boot) and fell in a spoiled window.
+- **There is a fall across the stretch,** on both fields alike since they alternate: to the announcement the box
+  reads 410, 391, 351 and the search 379, 381, 347. The system's own processes were busiest beside the first
+  launches. The box is the earlier of each pair, so the fall counts slightly against it.
+- **For the tap fix (Q-5):** nothing measured gives the box a wait of its own, on a later tap or as a launch's
+  first. A fix in the box and the shelf would make the rise look right and would shorten neither. A change that
+  could reach a launch's extra, if any can, would lie in the shell or beyond it, outside this run's edge; none is
+  proposed. This reading answers the ladder's finding 1, and her page says so.
+- Still not measured: a tap right after a re-lock; a Release build; her phone.
 
 ## 4. Which lag is it? (the question the measuring answers)
 
@@ -458,7 +484,7 @@ or Unit M gives one; written onto VM-77, which stays open.
 | Q-3 | 2026-12-23 | Riders: none offered as work (the nearby tickets sit behind her hold); hers to add | ANSWERED 2026-12-24: none (§12) |
 | A-1 | 2026-12-23 | Hers to do, not a question: copy the phone's timing table (Settings, Diagnostics, Timing…, Copy; no Reset) before a new build reaches the phone | DONE 2026-12-24: she copied it before 1.7 reached the phone (§3.9) |
 | Q-4 | later | Which way a fix reaches her phone (§6) | waits until a fix exists |
-| Q-5 | 2026-12-24 | The tap: on a later tap the wait is the keyboard's own and a fix would make the rise look right, not shorter (§3.11, §3.12); the launch's first tap has an extra wait not yet attributed. Make it now, in the box and the shelf, or leave it for the box's rebuild | ASKED 2026-12-24, in the tab and on her questions page; its facts brought up to date after the second turn (§3.12: the plain field now measured); UNANSWERED |
+| Q-5 | 2026-12-24 | The tap: on a later tap the wait is the keyboard's own and a fix would make the rise look right, not shorter (§3.11, §3.12); a launch's first tap waits about 220 ms longer, for a plain field alike, so that extra is not the box's own either (§3.13). Make it now, in the box and the shelf, or leave it for the box's rebuild | ASKED 2026-12-24, in the tab and on her questions page; its facts brought up to date after the second and third turns (§3.12, §3.13); UNANSWERED |
 | Q-6 | 2026-12-24 | Open: the likely cause is the keyboard sent away before the note takes it (§3.11). Her ruling is trace only. Does she want the cure brought to her as a proposal now, or left with VM-77 for wave 2 | ASKED 2026-12-24, the same way; its facts brought up to date after the second turn (§3.12: the cause shown on the simulator); UNANSWERED |
 
 ## 9. LIVE STATUS
@@ -475,7 +501,7 @@ or Unit M gives one; written onto VM-77, which stays open.
 | Unit M (her phone, the pooled sitting) | NOT STARTED: waits on the sitting |
 | Unit S (the simulator harness and the "before" counts) | BOTH TURNS RUN AND RECORDED 2026-12-24 (§10.2 "The first readings" and "The second readings"; every printed line in `notes/plans/fixes/vm-296-first-readings.txt` and `vm-296-second-readings.txt`; the architect's readings §3.11 and §3.12). The second turn ran 07:51 to 08:12, three runs green, released early; no window was declared spoiled. What stands: the box's counts and times; the box against the plain field; an Open with the keyboard up against one with it put away; both recorded clips' frame tables. Not standing or not done: the hosted counts (the stand-in is mended when it becomes a fix's pin, §10.5); a tap right after a re-lock; a Release build; her phone |
 | The ladder, stage 1 (the measuring code and its records) | ROUND 1 DONE 2026-12-24 (§14.1; the findings whole in `notes/plans/fixes/vm-296-review-round-1.md`): no blocker, one major, five minor, four nits, each with its disposition. The record's and her page's wording are corrected; the code's share and the owed control are part four's (§10.8). Round 2, a fresh reviewer, follows the fixes |
-| Unit S, part four (the review's fixes in the measuring code, and the launch's first keyboard read for a plain field) | BRIEFED (§10.8); NOT STARTED |
+| Unit S, part four (the review's fixes in the measuring code, and the launch's first keyboard read for a plain field) | DONE 2026-12-24: written and built (`9ef3f4c30`; both test schemes `** TEST BUILD SUCCEEDED **`; the app's own code comment-only against `804a3673c`), the third turn run 10:45 to 10:57, green, released early, and recorded (`412a20ee7`; §10.2 "The third readings", every printed line in `notes/plans/fixes/vm-296-third-readings.txt`; the architect's reading §3.13) |
 | Unit F (the fix) | NOT STARTED: waits on her word (Q-5). A fix exists in today's layout; it would change how the rise looks, not how long it takes |
 | The orchestrator's seat | A SUCCESSOR TAB TOOK OVER 2026-12-24 06:45, before the second simulator turn (her word of 2026-12-24 allows successor tabs for a lead at its context limit). The state table of `vm-296-orchestrator-handoff.md` was checked against git: the worktree clean and level with origin at `48e3bd62e`; no Swift moved since the 05:18 build; no claim open; the device shut down. Messages go to `L-capture-2`; the queue place and the claim name `vm-296-capture` are unchanged. The second turn was run by a fresh builder briefed from §10.7. The successor's own preflight, finished after the turn: the resiliency protocol whole; the master plan's in-flight table and latest closeout (no overlap with this run's surfaces); the board snapshot's head and this run's rows, and the run's sub-issue listing read from the board itself (VM-77 and VM-79); `notes/QUESTIONS.md` at #280 and its addenda; SurfaceContracts "The app", the phone's bullets. Owed before any fix is briefed, and read by the orchestrator itself: umbrella 5's plan, audit F §1 and §10, the first section of the VM-64 record, and the box's and the shelf's code |
 | Unit T (the road out of the box, traced: Open, and leaving another way) | TRACED by reading 2026-12-24 (§3.10; `notes/plans/fixes/vm-296-open-trace.md`, `19cf2f968`), and the cause of the even wait SHOWN ON THE SIMULATOR the same day (§3.12): the note's call for the caret while the box's keyboard leaves. The diagnosis is written onto VM-77 (its comment of 2026-12-24), which stays open. Owed: her phone's own reading of an Open with the keyboard already away (Unit M) |
@@ -900,8 +926,8 @@ four: the launch's first keyboard, proposed".
   launch was a fresh process.
 - **The two launches beside the six:** ACCEPTED, both outside the series. The one before the six takes the boot's
   first keyboard, so that cost does not fall on the box's first launch; it also says, as one reading, what a
-  boot's first keyboard costs, which the earlier turns' first readings may have carried (the 04:30 and 07:57
-  launches were each the first after a boot). The one after the six reads the box by way of the Library and back,
+  boot's first keyboard costs, which the earlier turns' first readings may have carried (the 07:57 launch was a
+  boot's first keyboard; the 04:30 one was not, since the hosted test had raised keyboards in that boot before it). The one after the six reads the box by way of the Library and back,
   so a difference between the two series can be laid against the page change the search's launches make.
 - **The checks of item 3 going beyond the brief** (a missing count read as 0; the box's own span line vanishing
   when no tap had it): ACCEPTED as part of making the checks able to fail.
@@ -2027,7 +2053,7 @@ Every printed line is in `notes/plans/fixes/vm-296-third-readings.txt`.
 | 9 | Which way a fix reaches her phone | waits (Q-4) | her |
 | 10 | At close: VM-77 returned to its umbrella (VM-72), and VM-79 too if it is not fixed | owed at close | orchestrator |
 | 11 | The hosted test (`MobileCaptureBoxTapTests`) fails itself whenever it is run: a real keyboard rises beside its stand-in. Its comments are corrected now (part four). Its mend does not hang on Q-5: if a fix is built the stand-in is mended as the fix's pin; if none is, the suite is taken off the branch before a merge is asked for | OPEN | orchestrator, then an implementer |
-| 12 | The launch's first keyboard read for a plain field beside the box (the ladder's finding 1) | OWED: part four (§10.8) and one short stage turn, before the tap fix is briefed or declined | implementer |
+| 12 | The launch's first keyboard read for a plain field beside the box (the ladder's finding 1) | DONE 2026-12-24 (the third turn; §3.13): the plain field waits about as long, so the extra is not the box's own | implementer |
 | 13 | Earlier commits of this pushed branch name the business repo's planning folders in two records; the text is reworded going forward and history is not rewritten. Whether that matters at the merge is hers | asked of her (a line on her questions page) | her |
 
 ## 12. Her answers and sittings (her words, as she said them)
@@ -2115,7 +2141,7 @@ before ruling. No finding is a product bug this diff causes, so none has a red-o
 
 | # | Severity | The finding, in short | Disposition | Who fixes, and where |
 |---|---|---|---|---|
-| 1 | MAJOR | "The wait is the keyboard's own and a fix would not shorten it" is shown for a later tap and was told to her for every tap; the launch's first keyboard waits 155 to 490 ms longer before its rise, unattributed; "one reading a turn" is wrong | CONFIRMED against the raw lines | The orchestrator: §3.11, §3.12 (with the four readings), FOR A LATER READER, §8 Q-5 and §10.2's line limited to a later tap, in the commit that lands this table; her questions page corrected the same hour, with a dated correction line. The control (a launch whose first keyboard is the Library's search): part four, §10.8, and one short stage turn, before Unit F is briefed or declined |
+| 1 | MAJOR | "The wait is the keyboard's own and a fix would not shorten it" is shown for a later tap and was told to her for every tap; the launch's first keyboard waits 155 to 490 ms longer before its rise, unattributed; "one reading a turn" is wrong | CONFIRMED against the raw lines | The orchestrator: §3.11, §3.12 (with the four readings), FOR A LATER READER, §8 Q-5 and §10.2's line limited to a later tap, in the commit that lands this table; her questions page corrected the same hour, with a dated correction line. The control (a launch whose first keyboard is the Library's search): part four, §10.8, and one short stage turn, before Unit F is briefed or declined. **Read 2026-12-24 in the third turn (§3.13):** as a launch's first keyboard the plain field waits about as long as the box, so the extra is not the box's own |
 | 2 | MINOR | §3.12 gave the 100 ms before the rise to the shell's three page builds; two of the three come after it | CONFIRMED (box tap 1: announced at 166.5; the builds at 149.7, 176.8, 186.2) | The orchestrator: §3.12's sentence corrected in the same commit; a correcting comment on VM-79 |
 | 3 | MINOR | The hosted test fails itself whenever it runs, and its comments say what the run disproved; its mend hung on Q-5 | CONFIRMED | Part four corrects the comments in place; ledger row 11 gives the mend an owner whatever she answers |
 | 4 | MINOR | Things seen on the way had no ledger row: the Library's search keeping its keyboard over a page change (SUSPECTED as an app bug, one sighting), and the trace's §9 items 3, 4 and 5 | CONFIRMED as the record's gap; the app-bug half stays SUSPECTED and is outside this run's two tickets, so no pin and no fix here | The orchestrator: ledger rows 8b to 8e, each a ticket at close |
