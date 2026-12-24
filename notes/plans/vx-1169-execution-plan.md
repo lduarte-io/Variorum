@@ -743,6 +743,8 @@ A gathering's cap is not a cost: an extent is refused on a gathering, and only a
 
 **For O-2, in your report:** for each read (stars · locks and seals · references · deleted comments · `list_arrivals` · `list_tags`), one line: the calls it took and the narrowest grant that answered it in this walk.
 
+**A by-hand setup step that cannot be driven** (the file reference's open panel, Seal, the Private row) after a bounded try is written as "NOT WALKED: ‹why›" and the walk goes on with every line that does not depend on it, each of those lines saying what it could not show; this is never used for an ANSWER that differs.
+
 **STOP rules:** an answer or a face that differs from the line's expectation (capture it, write it, stop — never retry around it, never adjust the expectation); an unexpected dialog or sheet; the screen locked; the guard refusing; anything that would cross a rail. Report the line, the evidence path, and the store's posture as you leave it.
 
 **Your report:** per line GREEN or RED with the evidence file names; the posture lines (found and left); the O-2 lines; anything the walk taught.
