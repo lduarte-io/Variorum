@@ -80,7 +80,7 @@ Tool names, argument names, key names and decisions below are ruled. Sentences a
 
 **A-1169-2 — locks and seals (VX-1065).** In `read_note`'s JSON forms, each take object that carries a `take_id` also carries `locked: true` while the take is locked (the `ids_only` form included), and the note carries `sealed: true` while it is sealed (`container.locked`, however it came to be sealed — her own seal or a sealed book's). Live reads only: a saved version is born sealed by construction, so a version's read carries neither. The plain-text form is byte-unchanged. A book's `finished` and `sealed` are on `list_books` already; nothing is added there.
 
-**A-1169-3 — references (VX-146, the read).** `read_note` takes `with_references` (boolean; JSON forms). The answer then carries `references`, in her panel's order: each `{reference_id, kind, name?, url?}` — `kind` is `"file"` or `"url"`, `url` only on a URL reference, `name` only when it has one. Never the bookmark, a path, file bytes or her remembered page (G-10). Present only when asked for; an asked-for note with none answers `[]`. It rides the first page as the tray and the versions do and counts toward the page bound. Live reads only (a saved version's read refuses nothing and carries none — the implementer first reads what a saved version holds, and reports if a version turns out to carry its own reference rows). Decided as the read itself; no further rung.
+**A-1169-3 — references (VX-146, the read).** `read_note` takes `with_references` (boolean; JSON forms). The answer then carries `references`, in her panel's order: each `{reference_id, kind, name?, url?}` — `kind` is `"file"` or `"url"`, `url` only on a URL reference, `name` only when it has one. Never the bookmark, a path, file bytes or her remembered page (G-10). Present only when asked for; an asked-for note with none answers `[]`. At most 200 rows, with `references_truncated: true` past that (P-1169-B1-2). It rides the first page as the tray and the versions do and counts toward the page bound. Live reads only (a saved version's read refuses nothing and carries none — the implementer first reads what a saved version holds, and reports if a version turns out to carry its own reference rows). Decided as the read itself; no further rung.
 
 **A-1169-4 — deleted comments (VX-148).** `read_note` takes `with_deleted_comments` (boolean; the forms that carry comments). Each block with any then carries `deleted_comments`: each `{comment_id, text, deleted_at}`, her panel's fold exactly (`Queries.deletedBlockComments` — deleted, not deleted forever). Present only on blocks that have some. They count toward the page bound. `read_note`'s description says `restore_comment` takes the `comment_id`, and `restore_comment`'s says where the id comes from. Read rung, the read's own decision.
 
@@ -134,7 +134,7 @@ One fresh `opus-implementer` per batch; each batch is one unit, none phase-sized
 | 2 | `list_arrivals`, `list_tags`: A-1169-5, -6 | the same kinds, plus the cursor rules, the gathering sentence, and a Mac window over `MCPPaneCopy`'s readers and the wording sweeps |
 | 3 | the count, the description, the closing piece: A-1169-7, -8 | the two measured lines and the drift pin; the catalog-walk pin; the guide's suites in a Mac window |
 
-**The use-shaped round (the Debug door walk)** runs once, after the ladder, under a stage claim granted by `dec23-stage`: the dev-store Debug app with its MCP server on, and a scripted test client through that build's own `variorum-mcp` shim by its full path. Every read of this run is called against real dev-store rows and its answer read: a book with a waiting note (proposed through the wire's own `propose_notes_to_book`), a starred note and book, a locked take, a sealed note, a note with a URL reference and a file reference, a block with a deleted comment, tagged notes with one beyond the fence, and `tools/list` for `list_wings`' corrected description. The MCP switch, client rows, grants and Debug defaults are recorded before and after, and left as found. This is each read member's closing evidence.
+**The use-shaped round (the Debug door walk)** runs once, after the ladder, under a stage claim granted by `dec23-stage`: the dev-store Debug app with its MCP server on, and a scripted test client through that build's own `variorum-mcp` shim by its full path. Every read of this run is called against real dev-store rows and its answer read: a book with a waiting note (proposed through the wire's own `propose_notes_to_book`), a starred note and book, a locked take, a sealed note, a note with a URL reference and a file reference, a block with a deleted comment, tagged notes with one beyond the fence, and `tools/list` for `list_wings`' corrected description. The MCP switch, client rows, grants and Debug defaults are recorded before and after, and left as found. This is each read member's closing evidence. The walk is run to §13's retests: its client holds a narrow grant from the start, never a fully shared library, and every read is asked again after the grant is narrowed and after it is revoked.
 
 **The ladder:** `opus-reviewer` over the combined diff after batch 3, `notes/REVIEW_PROMPT.md` verbatim with `{PHASE}` = `vx-1169`, zero framing; findings and dispositions recorded in `notes/plans/fixes/vx-1169-ladder-round<N>.md` before the next round; fixes by the implementer with red-on-old pins; a fresh reviewer per round; each round that finds a new BLOCKER or MAJOR earns the next; cap five.
 
@@ -197,6 +197,9 @@ One fresh `opus-implementer` per batch; each batch is one unit, none phase-sized
 | 13 | At the merge moment, after 1.7: main merged in, the gate, canon lines, `notes/AppSpecRecord.md`, QUESTIONS bundle, `Tools/canon-size`, MOBILE PARITY line, the handoff, the PR | orchestrator | WAITS for the 1.7 release |
 | 14 | VX-146's write half (URL references written on the wire) | her answer to §11 question 1 | WAITS ON HER |
 | 15 | Riders VX-1347 with VX-1356, VX-1301 | her answer to §11 question 2 | OFFERED |
+| 16 | FOUND, batch 1 (F-B1-2): undoing a client's `add_take` asks no lock, so a suggestion she locked and then undid goes to the tray locked, while deleting a locked take refuses | orchestrator, at closeout | TO TICKET |
+| 17 | O-1's narrow-and-revoke pins for every new answer of the run (§13) | batch 2's session for batches 1 and 2; batch 3's for its own | NOT STARTED |
+| 18 | Batch 1's five Mac suites | batch 2's window | OWED |
 
 ## 10. Batch records
 
@@ -244,6 +247,16 @@ One fresh `opus-implementer` per batch; each batch is one unit, none phase-sized
 - **P-1169-B1-2 — a cap on `references`.** The contract names none. Options: (a) every row, whatever the count; (b) the read's standing cap for its note-wide lists (200, with a truncated flag, as the tray, the lenses and the versions have). Built: (b), the flag being `references_truncated: true`, absent otherwise.
 - **P-1169-B1-3 — the new sentences.** The words added to the descriptions of `list_books`, `list_notes`, `read_note` and `restore_comment` are the implementer's, provisional by §5's standing rule.
 
+**The orchestrator's check and rulings at batch 1's close (2026-12-24, 23:52 MST)**
+
+- Checked from the report and the tree, without re-running green suites: nine commits `6cc5e9d33`…`266c18377` pushed, the tree clean; the two result lines above are the runs' own; every wire suite recorded red on the tree before its fix. The session ended at about 535k tokens and is not resumed.
+- **F-B1-1 sustained:** a version's read carries no `references`, as A-1169-3 ruled.
+- **F-B1-2 sustained as built** (a tray take says `locked: true`; one additive field on `Queries.TrayTake`). Whether undoing a client's `add_take` should refuse a take she has since locked is a ticket at the closeout (ledger 16), not this run's change.
+- **P-1169-B1-1 sustained, PROVISIONAL, for her bundle.** Read by the orchestrator at `MCPNoteStructure.references`: an address whose scheme is `file:` in any letter case is left out. Her add-a-link door trims the address and names the link by its host, so neither a leading space nor the name carries the path.
+- **P-1169-B1-2 sustained, PROVISIONAL.** A-1169-3 now reads: at most 200 references, `references_truncated: true` past that.
+- **The Mac suites owed** (`TutorialMCPChapterTests`, `DataSafetySearchIndexTests`, `DeadVocabularyTests`, `NoteTrayTests`, `CommentPanelDoorsTests`) ride batch 2's window, which builds the app anyway.
+- **O-1's pins for this batch's answers** (§13) go to batch 2's session, which writes the narrow-and-revoke suite once for every new answer of the run.
+
 ## 11. Waiting on her (asked in the L-mcp tab, 2026-12-23, late evening MST)
 
 1. **VX-146's write half.** Her Nov 24 ruling widened VX-146 to URL references written on the wire (attach at write new; remove and reorder at edit; a file reference stays hers). This umbrella is the reads. Build the write half here as a fourth batch, or seat it as its own ticket for a later run? Until answered: the read is built, VX-146 stays open.
@@ -253,3 +266,13 @@ One fresh `opus-implementer` per batch; each batch is one unit, none phase-sized
 ## 12. The rulings reconciled
 
 *(Written at the closeout: each ruling this run built, re-read against what shipped.)*
+
+## 13. Objections (each with an owner and the retest that would settle it; closed only by the one who raised it or a fresh reader)
+
+**O-1 — every read can pass on a fully shared test library while a note that is no longer shared still shows through.** Raised 2026-12-23 by an independent read of this run's done-line, before any batch closed. The failure it names: a read, a description and a cost all pass where everything is shared, and a note whose grant was narrowed or revoked still adds to a tag's count, or still gives up a reference or a deleted comment. Owner: the orchestrator. Status: OPEN.
+
+The retest, in two places:
+- **Headless, a pin that is red if the leak exists.** For each new answer — `list_tags`' rows and `notes` counts, `list_arrivals`' rows and `waiting_count`, `starred`, `locked`, `sealed`, `with_references`, `with_deleted_comments`, the gathering count — start from a client that reads the note, take the note out of its reach three ways (the grant revoked; a wing grant narrowed to a book the note is not in; the note made Private), ask again, and require the answer to be byte-identical to a store where the note never existed. A refusal must be the one not-shared shape, byte-identical for the hidden note and for an id naming nothing.
+- **On the Debug door (the walk).** The walk never runs on a fully shared library. Its client holds a narrow grant from the start; each read's answer is compared with what the Debug app shows for the permitted notes only; then the grant is narrowed and revoked from the app's own Settings ▸ MCP and every count, reference and deleted-comment read is asked again; a hidden id and a made-up id are asked side by side and their answers compared byte for byte.
+
+**O-2 — the reason to build these reads now should be shown, not assumed.** Raised the same way. Owner: the orchestrator. Status: OPEN. The retest: the walk's report says, for each read member, the question a client could not answer before (the audit's row), the calls and the grant it takes now, and what the one new call replaces.
