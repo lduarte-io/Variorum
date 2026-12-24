@@ -441,7 +441,7 @@ The last one was first tried on `isLive` alone and came out green: `Queries.mcpG
 | B3a-2 | Return with the numbers; the orchestrator rules whether the form is built | A-1169-7 step 2 | DONE. Ruled A-1169-12: the member-ids form is not built |
 | B3a-3 | `list_books` asks the grant facts once a call; its statement pin; the cost docs corrected | A-1169-12 (2), (3) | DONE. `MCPListBooksFactsOnceTests` red on the tree before (4 issues: 6 and 30 asks where 2 and 5 do), green after; 32 `list_books` answers byte-identical before and after |
 | B3a-3b | The gathering count's arms in `MCPNarrowAndRevokeServerTests` | §13 O-1 | DONE. Two arms, green at once on the tree before and after the change: the property held. Shown able to fail: PENDING, the revert below |
-| B3a-4 | The same measures again, both lines here | A-1169-12 (2) | IN PROGRESS |
+| B3a-4 | The same measures again, both lines here | A-1169-12 (2) | DONE, all five shapes and one more; the tables are below |
 | B3a-5 | `list_wings`' description names no closed list of tools; the catalog-walk pin | A-1169-8 | DONE. The walk (`MCPListWingsServerTests.everyToolThatTakesAWingIDSaysWhereItComesFrom`) red on the tree before (2 issues), green after; `show_in_app` did not say it and now does (F-B3a-3) |
 | B3a-6 | `list_arrivals`' description names `journal_filing` beside the other kinds | ledger 22 | DONE. Its declaration pin now walks every kind this build knows: red on the tree before (1 issue), green after |
 | B3a-7 | The MCP module and the touched core suites, headless; the comment pass; this record closed; the Mac suites owed, by type name | — | IN PROGRESS. The whole module's green line: PENDING (one run red on the harness's time limits, the affected suites green after; below) |
@@ -457,6 +457,42 @@ The last one was first tried on `isLive` alone and came out green: `Queries.mcpG
 - `swift test --filter VariorumMCPTests`, while other sessions were building (load average over 40): `Test run with 1013 tests in 174 suites failed after 421.725 seconds with 13 issues.` Twelve are the harness's 30-second limit on one call or connect; the thirteenth is `MCPReaderAfterCloseTests`' own premise, one session's opening unanswered in its bound. Not one is an answer that was wrong. The skipped ones are the gated measure's.
 - The thirteen suites those fell in, and three that read what changed, on the same build at a width of four: `Test run with 190 tests in 17 suites passed after 126.417 seconds.` No test skipped.
 - The whole module once more, the machine busier still (load average up to 245, other sessions' builds and a simulator): `Test run with 1013 tests in 174 suites failed after 522.159 seconds with 32 issues.` All thirty-two are the 30-second limit. The code did not change between these runs, and every test that failed in one of them passed in another. **A whole green line is still owed: PENDING, a quieter machine.**
+
+**What shipped in phase 2 (A-1169-12)**
+
+- **`list_books` asks the grant facts once a call** (`45ab1191b` and the commit after it). The listing decides which books and gatherings the client reaches and gathers each one's listed notes; `MCPReadTools.readableCounts` then reads the facts of the distinct notes in one `mcpNoteFacts` and counts each place from them; the entries are built last, in the order they were. Books are counted from the same one read: they asked the facts once each too, and a call that lists both would otherwise still ask more than once. Nothing in core changed but two comments; `mcpNoteFacts` means what it did.
+- **`create_gathering`'s `notes` is the same count:** `readableGatheringNoteCount` is `readableCounts` over the one gathering, from the same ids (`gatheringListedNoteIDs`).
+- **Byte-identical answers.** A throwaway wrote 32 `list_books` answers over one seeded store before the change and after: two wings of books and gatherings (owned, Private, archived, empty, laned, hide-owned, star, exclusion, an old cap, no rule), eight clients (a wing, both, every place on its own grant, one gathering, a once grant, a mix, pending, unknown), the open book off and on, archived places left out and in. The two files are equal, byte for byte.
+- **The pin,** `MCPListBooksFactsOnceTests`: the facts read once and each granted gathering asked once, at two and at five gatherings beside a book. Red on the tree before: 6 and 30 asks, 3 and 6 facts reads. A second test holds each number to what `list_notes(book_id:)` lists, a note in two places and a Private one among them; it was green before, as it should be.
+- **The narrow-and-revoke arms** (`gatheringCountArms`): `notes` on a gathering that assembles the subject by its tag and on one that assembles it by its star, archived places left out and in. **Green at once, on the tree before the change and after it: the property held and nothing was fixed.** They are asked in the three ways that start from the wing. The fourth, the note's own grant revoked, cannot move a gathering's count: a gathering is listed only under its own grant or its wing's, and either reads every member the fence lets through.
+- **The docs corrected:** `gatheringListedNoteIDs` and the head of `MCPReadTools`, `assembleReading`, and `bookcaseAggregates` (the Bookcase's gathering counts said the same) now say that assembling a gathering costs the library's notes, not what it gathers.
+
+**Shown able to fail** (each revert on the committed tree, restored, the tree clean after): PENDING. Named here before they start: (1) the count skips the per-note rule; (2) a revoked grant is still read (the grants query and the rule's `isLive`, both).
+
+**The measures, before and after** (before: `e3a516237`'s sources; after: the once-a-call facts; the sixth shape was measured on both for this, its notes each in four gatherings). Only parts the change touches are listed; the assembly and membership alone ran the same statements and the same VM instructions to the last one, and their retired instructions, the same work both times, differed by up to 1%, which is what this measure cannot tell apart.
+
+| Shape | Part | Statements | VM instructions | Rows | Retired instructions |
+|---|---|---|---|---|---|
+| 20 × 200, 4,000 notes | the whole call | 278 → 221 | 29,087,123 → 29,086,097 | 8,182 → 8,182 | 5,886M → 5,861M |
+| | the counts | 148 → 91 | 29,082,672 → 29,081,646 | 8,040 → 8,040 | 5,611M → 5,613M |
+| | …the facts | 68 → 11 | 233,142 → 232,116 | 4,000 → 4,000 | 356M → 308M |
+| the same, 300 more tags | the whole call | 278 → 221 | 348,287,123 → 348,286,097 | 8,182 → 8,182 | 52,694M → 52,991M |
+| | the counts | 148 → 91 | 348,282,672 → 348,281,646 | 8,040 → 8,040 | 52,402M → 52,706M |
+| | …the facts | 68 → 11 | 233,142 → 232,116 | 4,000 → 4,000 | 356M → 307M |
+| the first, three lanes each | the whole call | 578 → 521 | 36,039,510 → 36,038,484 | 8,602 → 8,602 | 7,559M → 7,536M |
+| | the counts | 288 → 231 | 36,031,579 → 36,030,553 | 8,220 → 8,220 | 7,263M → 7,184M |
+| | …the facts | 68 → 11 | 233,142 → 232,116 | 4,000 → 4,000 | 361M → 308M |
+| the first, each on its own grant | the whole call | 2,278 → 321 | 58,244,704 → 58,189,319 | 13,801 → 12,281 | 15,086M → 11,475M |
+| | the counts | 2,148 → 191 | 58,239,892 → 58,184,507 | 13,640 → 12,120 | 14,786M → 11,173M |
+| | …the facts | 2,068 → 111 | 29,390,362 → 29,334,977 | 9,600 → 8,080 | 9,190M → 5,559M |
+| 20 × 200, 1,000 notes, each in four, each on its own grant | the whole call | 2,278 → 321 | 33,884,704 → 13,495,319 | 25,801 → 9,281 | 11,276M → 3,539M |
+| | the counts | 2,148 → 191 | 33,879,892 → 13,490,507 | 25,640 → 9,120 | 10,992M → 3,255M |
+| | …the facts | 2,068 → 111 | 27,170,362 → 6,780,977 | 21,600 → 5,080 | 8,930M → 1,494M |
+| 50 × 1,000, 10,000 notes, each in five | the whole call | 668 → 521 | 378,517,473 → 376,194,827 | 100,452 → 60,452 | 69,535M → 66,877M |
+| | the counts | 358 → 211 | 378,506,572 → 376,183,926 | 100,100 → 60,100 | 68,829M → 65,724M |
+| | …the facts | 158 → 11 | 2,902,762 → 580,116 | 50,000 → 10,000 | 3,697M → 946M |
+
+**What it saves, said plainly.** Gatherings on their own grants: the 400 membership statements are 20, and the call's retired instructions fall by 24%, or by 69% where notes sit in several gatherings. **The first figure is not the VM instructions':** where no note is in two gatherings those stay the same, because each granted gathering must still be asked about every note, in one statement instead of twenty; what goes is the cost of running 1,957 statements. My phase-1 line that asking once "would remove most" of that work was wrong for that shape and is corrected below. Under a wing grant the facts were 6% of the counts, so the call changes by less than this measure can tell where notes sit in one gathering (−0.4%, +0.6%, −0.3%) and by 4% where they sit in five. No shape got dearer beyond that 1%. The rest of the cost is membership, as before (F-B3a-1).
 
 **The measure before (A-1169-7, step 1), taken on `e3a516237`'s sources**
 
@@ -512,9 +548,9 @@ A gathering's cap is not a cost: an extent is refused on a gathering, and only a
 | 20 × 200, 324 tags | 347,981,522 | 9,425,503 | 51,687M · 2,793M |
 | 50 × 1,000, 54 tags | 374,753,712 | 113,903,667 | 59,686M · 29,836M |
 
-**The form, if it is built.** `Queries.gatheringMemberIDs(_:readingID:)` in `Queries/ReadingAssembly.swift`, beside the arm it stands for: the live gathering's row, `gatheringMembership` (its nil answering no ids), `SELECT c.id FROM container c WHERE` those conditions, no order, no lanes read. A row that still carries an old cap answers `assembleReading`'s ids, because the cap keeps the first ones in order. `readableGatheringNoteCount` reads it and decides note by note as now. It saves the two columns of percentages above and nothing else: the walk over every living note, the tag term, the facts and the per-note decision stay.
+**The form, had it been built (ruled out, A-1169-12).** `Queries.gatheringMemberIDs(_:readingID:)` in `Queries/ReadingAssembly.swift`, beside the arm it stands for: the live gathering's row, `gatheringMembership` (its nil answering no ids), `SELECT c.id FROM container c WHERE` those conditions, no order, no lanes read. A row that still carries an old cap answers `assembleReading`'s ids, because the cap keeps the first ones in order. `readableGatheringNoteCount` reads it and decides note by note as now. It saves the two columns of percentages above and nothing else: the walk over every living note, the tag term, the facts and the per-note decision stay.
 
-**The recommendation: do not build the form for its own sake; rule on the tag term instead.**
+**What was recommended at the stop: do not build the form for its own sake; rule on the tag term instead.**
 - Without lanes the form takes 6% off at 24 tags and under 1% at 324, and adds a second road out of the order home that a drift pin must hold. With three lanes it takes a quarter off, its one real case.
 - The tag term is one join's order inside the one predicate, with no second derivation and no new road. Put in place of the present one it would take 44% off the counts at 24 tags and 93% at 324 (reckoned from the two parts, not measured as a whole), and every reader of `ruleSQL` would gain: opening a gathering, the Bookcase's gathering counts, the Pool, the search scope, the facts under a gathering grant, the lane flags, intake.
 - What argues against doing it here: it is outside A-1169-7's letter; her own surfaces and intake read that predicate; and its present cost is a stated one (`notePoolListing`'s doc: "∝ the taxonomy"), its plan held by `PoolTuckTests` (`uq_post_tag_live`), so a pin and a doc would move with it. It would need its own pins: the same ids over a matrix of rules, and the plan. Nothing was changed; it is the orchestrator's to rule here or ticket.
@@ -527,8 +563,9 @@ A gathering's cap is not a cost: an extent is refused on a gathering, and only a
 **Findings**
 
 - **F-B3a-3 (`show_in_app` did not say where a `wing_id` comes from).** Its description took a `wing_id` and only the argument's own words named `list_wings`; the old walk accepted either. The description says it now. The other fourteen tools that take a `wing_id` already did.
-- **F-B3a-1 (the tag term walks the wing's vocabulary, above).** Existing behaviour, on every surface that evaluates a rule; the class was known and stated for the Pool, and what is new is what it weighs. The docs that say an assembly costs "the reading's own extent, never the corpus" (`assembleReading`, `gatheringEntry`) are not true of a gathering: its cost is the living notes of the library × what the term costs.
-- **F-B3a-2 (gathering grants multiply the counts).** `mcpNoteFacts` asks every gathering any live grant names about the notes it is given, and `list_books` calls it once per gathering: twenty gatherings on their own grants ran 400 membership statements to count twenty, 62% of the counts' retired instructions. Existing behaviour, any listing that reads facts in several calls. Those statements hold the same tag term, so F-B3a-1's change would lighten each; asking them once a call would remove most. For a ticket.
+- **F-B3a-1 (the tag term walks the wing's vocabulary, above).** Existing behaviour, on every surface that evaluates a rule; the class was known and stated for the Pool, and what is new is what it weighs. The docs that said an assembly costs "the reading's own extent, never the corpus" were not true of a gathering: its cost is the notes of the library × what the term costs. They are corrected; the term is not changed (A-1169-12).
+- **F-B3a-2 (gathering grants multiply the counts).** `mcpNoteFacts` asks every gathering any live grant names about the notes it is given, and `list_books` calls it once per gathering: twenty gatherings on their own grants ran 400 membership statements to count twenty, 62% of the counts' retired instructions. Built for `list_books` (A-1169-12): the statements are twenty. This finding first said that asking once a call "would remove most" of the work. It removes most of it only where notes sit in several gatherings; where each sits in one, the same VM instructions run in fewer statements. The rest of that cost is each granted gathering's rule asked about every note, the tag term again (F-B3a-1).
+- **F-B3a-4 (the Bookcase pays the same assembly).** `bookcaseAggregates` assembles every gathering of the wing to count it, so her Bookcase meets F-B3a-1's cost at each load of its counts. Read in the code, not measured on a face; it belongs with that ticket.
 
 ### The Mac window for batches 1 and 2 (2026-12-24, claim `vx-1169` 01:26:50–01:27:55 MST by `dec23-stage`'s GO; run by the orchestrator)
 

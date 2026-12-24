@@ -190,7 +190,7 @@ struct MCPGatheringCountMeasurementTests {
         }
         _ = try measure(shape, "…the facts", db) {
             try db.read { database in
-                let ids = Set(assembled.values.joined()).sorted()
+                let ids = Array(Set(assembled.values.joined()))
                 let facts = try Queries.mcpNoteFacts(database, noteIDs: ids)
                 #expect(facts.count == ids.count)
             }

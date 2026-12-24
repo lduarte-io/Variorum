@@ -524,7 +524,7 @@ struct MCPReadTools: Sendable {
     static func readableCounts(
         _ db: Database, of listed: [String: [String]], standing: MCPGrantAuthority.Standing
     ) throws -> [String: Int] {
-        let facts = try Queries.mcpNoteFacts(db, noteIDs: Set(listed.values.joined()).sorted())
+        let facts = try Queries.mcpNoteFacts(db, noteIDs: Array(Set(listed.values.joined())))
         let readable = Set(facts.values.lazy.filter {
             MCPGrantAuthority.decide(standing, note: $0, rung: .read, consumes: false).isAllowed
         }.map(\.id))
