@@ -731,6 +731,18 @@ B1 needs a build place and turns for hosted tests; B2 to B4 need the simulator. 
 - **R-A2, amended:** the count of refused requests leaves the launch self-check out, so that it reads 0 when nothing asked.
 - **Not known until a run:** whether a simulator's keyboard shows grey completions. If it does not, rows 1a, 1a+, 1a++ and part of S cannot be run on a simulator and are reported so.
 
+### Unit A, turn 2 (the closer)
+
+**Part 1 is a writing part: nothing in it is built, compiled, run or booted.** The machine is in a quiet stretch. Every line of Swift it commits is uncompiled, and every script in it is commands only. NOT DONE: the first build and evidence lines A1 to A8.
+
+**LIVE STATUS** (one line per piece; opened 2026-12-24 16:15)
+
+- Piece 1, the compile stop (R-A6, `Measuring/MeasuringOnly.swift`): WRITTEN, UNCOMPILED. Read from `project.pbxproj`: the folder group `VariorumMobile` (`E1D2175D…`) is listed by one target, `VariorumMobile`, under `fileSystemSynchronizedGroups`; it has no exception set; and no file of it is listed by name anywhere. So the phone app's target alone compiles `Measuring/`, and the Mac app, the test targets and the command-line tool never meet the stop. The flag is set on one line of the project file, the phone target's Debug configuration. PENDING: the proof agreed for R-A6 (the target's Release settings, read).
+- Piece 2, the no-request fence (R-A2): NOT STARTED.
+- Piece 3, the trace the fence rests on: NOT STARTED.
+- Piece 4, the script of the first simulator turn: NOT STARTED.
+- Piece 5, the script of the stand-in turn: NOT STARTED.
+
 ## 5. Ledger
 
 | # | Item | Status |
