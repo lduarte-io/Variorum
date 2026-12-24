@@ -728,6 +728,28 @@ final class CanvasViewModel {
         Task { await coordinator.flushNow() }
     }
 
+    /// This canvas's pane is the live one, or has stopped being
+    /// (`TakesViewModel.followPane`'s rule on this surface).
+    func followPane(live: Bool) {
+        guard authority.isHeld == live else { return }
+        guard live else {
+            authority.hold()
+            savepointAsk = nil
+            let coordinator = coordinator
+            Task { await coordinator.flushNow() }
+            return
+        }
+        guard let ring = authority.livePane else {
+            authority.release()
+            return
+        }
+        authority.release(showing: storeText(blockID: ring.blockID, variantID: ring.variantID).map {
+            authority.text(variantID: ring.variantID, storeText: $0)
+        })
+        session.commandRouter.noteFocusedBlock(
+            ring.blockID, variantID: ring.variantID, postID: containerID)
+    }
+
     /// **VX-664 — the ring's own take was written from OUTSIDE** (A-677-1):
     /// confirmed on a fresh read, the ring ends by this board's own `blur()` —
     /// VX-222/VX-440's shape (the card's pane goes read and adopts the stored

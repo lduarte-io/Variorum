@@ -659,6 +659,29 @@ final class CompareViewModel {
         }
     }
 
+    /// This board's pane is the live one, or has stopped being
+    /// (`TakesViewModel.followPane`'s rule on this surface): its ring is held,
+    /// in whichever note's column it stands, and every note this board shows
+    /// has its typing landed.
+    func followPane(live: Bool) {
+        guard authority.isHeld == live else { return }
+        guard live else {
+            authority.hold()
+            commentsRequest = nil
+            savepointAsk = nil
+            for postID in mountedPostIDs {
+                let coordinator = coordinator(for: postID)
+                Task { await coordinator.flushNow() }
+            }
+            return
+        }
+        authority.release(showing: authority.livePane.flatMap { ring in
+            storeText(postID: ring.context, variantID: ring.variantID).map {
+                authority.text(variantID: ring.variantID, storeText: $0)
+            }
+        })
+    }
+
     /// A live pane's keystroke: buffer-authoritative while dirty; the edit
     /// lands in exactly that take's working_text, through exactly that
     /// POST's autosave pipeline.
@@ -1373,43 +1396,17 @@ struct CompareBoardView: View {
             // VX-298 (D-298-5): a parked wire landing (show_in_app's compare
             // target / link_versions' Open ›) — the Lenses board's pattern.
             model.consumePendingCompareLanding()
-            // 13b 4D (the 4C handoff): ⌘S acts where it's advertised — the
-            // one routed command this board consumes; the rest return
-            // false and keep falling through (compare's editing is direct
-            // manipulation — the recorded 4C reading stands).
-            commandToken = session.commandRouter.registerHandler { command in
-                switch command {
-                case .commit:
-                    // 13u3 UNIT D: ⌘S summons the optional name (the header
-                    // hosts the field — this board renders no commit door).
-                    model.askSavepointName()
-                    return true
-                case .callout(let edit):
-                    // 13c R2-2 (A13(a) named Compare): the focused pane's
-                    // block takes the frame. Everything else keeps falling
-                    // through — compare's editing is direct manipulation
-                    // (the recorded 4C reading stands).
-                    Task { await model.applyCallout(edit) }
-                    return true
-                case .comments:
-                    // VX-793 (PROVISIONAL P-915-B2-2): Comments… and ⌘⇧' open
-                    // the focused pane's block's comments panel on its gutter
-                    // face — an uncommented block's first comment included.
-                    model.requestComments()
-                    return true
-                default:
-                    return false
-                }
-            }
+        }
+        .followsPaneLiveness { live in
+            model.followPane(live: live)
+            live ? takeCommands() : letCommandsGo()
         }
         // VX-298: a landing parked while this board is already mounted.
         .onChange(of: session.commandRouter.pendingCompareLanding) { _, _ in
             model.consumePendingCompareLanding()
         }
         .onDisappear {
-            if let commandToken {
-                session.commandRouter.unregisterHandler(commandToken)
-            }
+            letCommandsGo()
             model.teardown()
         }
         .sheet(item: $diffPresentation) { diff in
@@ -1450,6 +1447,46 @@ struct CompareBoardView: View {
         } message: { _ in
             Text(VersionsPath.stopCountingDetail)
         }
+    }
+
+    /// The board answers the app's routed commands while its pane is the live
+    /// one.
+    private func takeCommands() {
+        guard commandToken == nil else { return }
+        // 13b 4D (the 4C handoff): ⌘S acts where it's advertised — the
+        // one routed command this board consumes; the rest return
+        // false and keep falling through (compare's editing is direct
+        // manipulation — the recorded 4C reading stands).
+        commandToken = session.commandRouter.registerHandler { command in
+            switch command {
+            case .commit:
+                // 13u3 UNIT D: ⌘S summons the optional name (the header
+                // hosts the field — this board renders no commit door).
+                model.askSavepointName()
+                return true
+            case .callout(let edit):
+                // 13c R2-2 (A13(a) named Compare): the focused pane's
+                // block takes the frame. Everything else keeps falling
+                // through — compare's editing is direct manipulation
+                // (the recorded 4C reading stands).
+                Task { await model.applyCallout(edit) }
+                return true
+            case .comments:
+                // VX-793 (PROVISIONAL P-915-B2-2): Comments… and ⌘⇧' open
+                // the focused pane's block's comments panel on its gutter
+                // face — an uncommented block's first comment included.
+                model.requestComments()
+                return true
+            default:
+                return false
+            }
+        }
+    }
+
+    private func letCommandsGo() {
+        guard let commandToken else { return }
+        session.commandRouter.unregisterHandler(commandToken)
+        self.commandToken = nil
     }
 
     // MARK: Header (board-level)

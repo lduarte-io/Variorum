@@ -158,10 +158,12 @@ struct LensesBoardView: View {
         .task { await model.start() }
         .onAppear {
             model.host = .lenses
-            // 13b 1b (P-4): registered handler, not a notification.
-            commandToken = session.commandRouter.registerHandler { handleRouted($0) }
             // 13n-b U4: a parked lens landing (show_in_app / "Open ›").
             model.consumePendingLensLanding()
+        }
+        .followsPaneLiveness { live in
+            model.followPane(live: live)
+            live ? takeCommands() : letCommandsGo()
         }
         .onChange(of: session.commandRouter.pendingLensLanding) { _, _ in
             model.consumePendingLensLanding()
@@ -169,8 +171,10 @@ struct LensesBoardView: View {
         // VX-292 U3: the board says how many columns it shows (the tour's
         // step 9 fact — a second column beside the note's own); it takes the
         // report with it when it leaves.
-        .onChange(of: model.columns.count, initial: true) { _, count in
-            session.commandRouter.reportLensBoard(postID: postID, columns: count)
+        .onChange(of: model.columns.count) { _, count in
+            if commandToken != nil {
+                session.commandRouter.reportLensBoard(postID: postID, columns: count)
+            }
         }
         // VX-431 W-1 (the VX-440 walk): a Block History restore beside this
         // board ends a ring that was typing over the restored take's old
@@ -180,10 +184,7 @@ struct LensesBoardView: View {
             model.consumeRestoreLanding()
         }
         .onDisappear {
-            if let commandToken {
-                session.commandRouter.unregisterHandler(commandToken)
-            }
-            session.commandRouter.reportLensBoard(postID: postID, columns: nil)
+            letCommandsGo()
             model.teardown()
         }
         .sheet(item: $diffPresentation) { diff in
@@ -207,6 +208,23 @@ struct LensesBoardView: View {
             // than Divide is a cancel; no rows are touched by opening.
             DivideWSheet(ceremony: model.ceremony, presented: state)
         }
+    }
+
+    /// The board answers the app's routed commands, and says how many columns
+    /// it shows, while its pane is the live one.
+    private func takeCommands() {
+        if commandToken == nil {
+            // 13b 1b (P-4): registered handler, not a notification.
+            commandToken = session.commandRouter.registerHandler { handleRouted($0) }
+        }
+        session.commandRouter.reportLensBoard(postID: postID, columns: model.columns.count)
+    }
+
+    private func letCommandsGo() {
+        guard let commandToken else { return }
+        session.commandRouter.unregisterHandler(commandToken)
+        self.commandToken = nil
+        session.commandRouter.reportLensBoard(postID: postID, columns: nil)
     }
 
     /// The Lenses routed-command handler (13b 1b): the take family as

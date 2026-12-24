@@ -29,6 +29,10 @@ final class CommandRouter {
 
     /// The mounted post detail's post + mode — observable truth the sidebar
     /// rail reads directly (the broadcast-derived shadow is retired).
+    ///
+    /// Throughout this file "the mounted detail" is the REGISTERED one: the
+    /// detail whose pane is the live one (`PaneMount.kind`). Another may be on
+    /// screen beside it, and registers nothing.
     private(set) var activePostID: String?
     private(set) var activeMode: PostMode?
 
@@ -143,6 +147,23 @@ final class CommandRouter {
 
     func unregisterDetail(_ token: UUID) {
         guard token == detailToken else { return }  // a stale teardown after the next mount
+        // A genuine teardown (no successor mounted yet): any parked
+        // choreography intent's round is over, whichever note it named.
+        letGoOfDetail { _ in true }
+    }
+
+    /// **The registered detail's pane stops being the live one, and the detail
+    /// stays mounted.** Everything `unregisterDetail` lets go of, except a
+    /// request parked for ANOTHER note: a tray asked for from a waiting pane's
+    /// own bar is parked for the detail about to register, and which of the two
+    /// panes hears its verdict first is SwiftUI's. (When the arriving detail
+    /// went first, the token has moved on and this is nothing.)
+    func handOverDetail(_ token: UUID) {
+        guard token == detailToken, let leaving = activePostID else { return }
+        letGoOfDetail { $0 == leaving }
+    }
+
+    private func letGoOfDetail(droppingParkedFor dropping: (_ postID: String) -> Bool) {
         detailToken = nil
         applyMode = nil
         openTagField = nil
@@ -157,14 +178,7 @@ final class CommandRouter {
         activeMode = nil
         activeNoteLatestVersionID = nil  // VX-440 batch 1: the fact left with its note
         activeNoteEntryDate = nil  // VX-587: so did its date
-        // A genuine teardown (no successor mounted yet): any parked
-        // choreography intent's round is over (round-1 MAJOR, half b).
-        pendingWriteIntent = nil
-        pendingTakesLanding = nil
-        pendingLensLanding = nil
-        pendingCompareLanding = nil
-        pendingRestoreLanding = nil
-        pendingTrayRequest = nil
+        dropParkedRequests(for: dropping)
         focusedBlockIdentity = nil
         focusedOffset = nil
         // 13u2b UNIT 3: the detail is gone, so any place captured for a mode
@@ -172,6 +186,15 @@ final class CommandRouter {
         carriedPlace = nil
         // 18l U0c: …and its opening is over.
         opening = nil
+    }
+
+    private func dropParkedRequests(for dropping: (_ postID: String) -> Bool) {
+        if let parked = pendingWriteIntent, dropping(parked.postID) { pendingWriteIntent = nil }
+        if let parked = pendingTakesLanding, dropping(parked.postID) { pendingTakesLanding = nil }
+        if let parked = pendingLensLanding, dropping(parked.postID) { pendingLensLanding = nil }
+        if let parked = pendingCompareLanding, dropping(parked.postID) { pendingCompareLanding = nil }
+        if let parked = pendingRestoreLanding, dropping(parked.postID) { pendingRestoreLanding = nil }
+        if let parked = pendingTrayRequest, dropping(parked.postID) { pendingTrayRequest = nil }
     }
 
     // MARK: - The note's OPENING (18l U0c — her R-18l-1)
@@ -348,6 +371,14 @@ final class CommandRouter {
     func currentBlock(for postID: String) -> FocusedBlock? {
         if let fact = focusedBlock, fact.postID == postID { return fact }
         return currentBlocks.current(for: postID)
+    }
+
+    /// **What a surface arriving in a pane that WAITS lands on**: this run's
+    /// place in its note, read from the memory because the note is not the
+    /// registered one (`focusedBlock` speaks for that one alone). Never an
+    /// earlier run's place — the note-open rule's own bound (R-18l-1).
+    func placeThisRun(in postID: String) -> FocusedBlock? {
+        currentBlocks.sessionFact(for: postID)
     }
 
     /// **The leaving door the app itself walks through** (17o batch b's

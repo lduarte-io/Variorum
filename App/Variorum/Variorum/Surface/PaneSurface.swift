@@ -716,7 +716,9 @@ final class PaneTextView: NSTextView, MarkdownFormattable, ProseGutterSurface {
         if claimsKeyboardOnAttach, let window {
             claimsKeyboardOnAttach = false
             heldKeyboardWhenDetached = false
-            window.makeFirstResponder(self)
+            // Asked for by a pane that was live and had no window yet; one that
+            // has stopped being live meanwhile claims nothing.
+            if isEditable { window.makeFirstResponder(self) }
         } else if heldKeyboardWhenDetached, let window {
             heldKeyboardWhenDetached = false
             if isEditable, window.firstResponder === window || window.firstResponder == nil {
@@ -1085,6 +1087,12 @@ nonisolated enum PaneCaretLanding: Equatable, Sendable {
     /// match SELECTED"*, find's native semantics). Clamped to the text like
     /// `.offset`. Only the Takes board's find controller asks for it.
     case select(NSRange)
+    /// **The ring taken up again where it was** (`PaneTextAuthority.release`):
+    /// a pane that held it before the board was held keeps the selection it was
+    /// left with; one made since — its row scrolled out and back, or its words
+    /// were rewritten meanwhile — lands at the note's remembered place, else at
+    /// its start.
+    case resume(Int?)
 
     /// **The note's ENTRY rule, pure — ONE copy for both models** (the
     /// ladder's round 2, R2-4; it was duplicated verbatim in
@@ -1544,6 +1552,7 @@ private struct PaneSurfaceRepresentable: NSViewRepresentable {
         // its matches from the first frame. Before the liveness note, which
         // reads the face's keyboard rule.
         context.coordinator.find = findFace
+        context.coordinator.paneKeyboard = context.environment.paneKeyboard
         context.coordinator.adoptFindBaseline()
         context.coordinator.paintFind(live: isLive, in: view)
         view.isEditable = isLive
@@ -1789,6 +1798,9 @@ private struct PaneSurfaceRepresentable: NSViewRepresentable {
         private var publisher: PanePublisher?
         private let canary = FallbackCanary()
         private var wasLive = false
+        /// This pane has been live, and still holds the words and the selection
+        /// it held then — what `PaneCaretLanding.resume` keeps.
+        private var keepsItsPlace = false
 
         /// **TRACE 1a (13u2 UNIT D):** the text this pane last ADOPTED —
         /// a native Swift string, so asking "has the projection changed?"
@@ -1821,6 +1833,7 @@ private struct PaneSurfaceRepresentable: NSViewRepresentable {
         /// render's completion below (A-677-2).
         func adoptProjectionText(_ text: String, in view: PaneTextView) {
             view.string = text
+            keepsItsPlace = false
             // VX-421: the words this pane's typing history described have
             // left it — the history ends with them (VX-179 U3-g's rule).
             endUndoHistory(in: view)
@@ -1897,6 +1910,7 @@ private struct PaneSurfaceRepresentable: NSViewRepresentable {
             // TRACE 1a's record answers for a read pane; a live one is asked
             // directly (rare — once per re-bind, never per update pass).
             let holds = adoptedText.map { $0 == text } ?? (view.string == text)
+            keepsItsPlace = false
             if !holds {
                 view.string = text
                 // A fresh string carries only typing attributes — the face is
@@ -1993,12 +2007,22 @@ private struct PaneSurfaceRepresentable: NSViewRepresentable {
                 case .select(let range):
                     // 18l-c U7: a find step's landing — the match, selected.
                     view.setSelectedRange(Self.clamped(range, to: length))
+                case .resume(let remembered):
+                    if !keepsItsPlace {
+                        view.setSelectedRange(
+                            NSRange(location: min(max(0, remembered ?? 0), length), length: 0))
+                    }
                 }
             }
+            keepsItsPlace = true
             // 18l-c U7: a step driven FROM the find field leaves the keyboard
             // in the field (the Write bar's convention — ⏎ keeps stepping; Esc
             // hands it back). The pane is live all the same: ring, selection.
             if find?.fieldHoldsKeyboard == true { return }
+            // A pane woken by a click on its title, a comment or a field: that
+            // is where she is typing, and the ring takes nothing from it.
+            if case .resume = caretOnGoingLive, !clickBroughtPlace,
+               paneKeyboard?.isHeldHere == true { return }
             if let window = view.window {
                 window.makeFirstResponder(view)
             } else {
@@ -2010,6 +2034,8 @@ private struct PaneSurfaceRepresentable: NSViewRepresentable {
 
         /// The host's find face, refreshed on every render (nil = no find).
         var find: PaneFindFace?
+        /// The app pane's own word on who holds its keyboard (nil: no pane host).
+        weak var paneKeyboard: PaneKeyboard?
         /// What the storage CARRIES now — the change gate's other half. Reset
         /// by every road that rewrites the storage's attributes.
         private var paintedFind: PaneFindFace.Paint?

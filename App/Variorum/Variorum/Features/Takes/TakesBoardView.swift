@@ -328,14 +328,10 @@ struct TakesBoardView: View {
             // the Write panel's embedded model.
             model.landingEnabled = true
             pushDensity()
-            // The routed-command channel (P-4): a registered handler by
-            // composition, not a notification observer.
-            commandToken = session.commandRouter.registerHandler { handleRouted($0) }
-            // …and the AVAILABILITY half (13c 2B, Stage 4 lesson 2): the
-            // board says it is here, so the take family is live wherever it
-            // mounts — including the book spread's takes page, where there
-            // is no post detail to carry `mode == .takes`.
-            attachToken = session.commandRouter.attachTakesBoard()
+        }
+        .followsPaneLiveness { live in
+            model.followPane(live: live)
+            live ? takeCommands() : letCommandsGo()
         }
         .onChange(of: themeSettings.followTheScroll) { _, new in
             model.followTheScroll = new
@@ -353,12 +349,7 @@ struct TakesBoardView: View {
         .onChange(of: gridRows) { _, _ in pushDensity() }
         .onChange(of: gridColsChoice) { _, _ in pushDensity() }
         .onDisappear {
-            if let commandToken {
-                session.commandRouter.unregisterHandler(commandToken)
-            }
-            if let attachToken {
-                session.commandRouter.detachTakesBoard(attachToken)
-            }
+            letCommandsGo()
             model.lensFilter.closeMenu()
             model.teardown()
         }
@@ -386,6 +377,34 @@ struct TakesBoardView: View {
             // block's divide never leaves this view. Any dismissal other
             // than Divide is a cancel; no rows are touched by opening.
             DivideWSheet(ceremony: model.ceremony, presented: state)
+        }
+    }
+
+    /// The board answers the app's routed commands while its pane is the live
+    /// one, and says it is here.
+    private func takeCommands() {
+        if commandToken == nil {
+            // The routed-command channel (P-4): a registered handler by
+            // composition, not a notification observer.
+            commandToken = session.commandRouter.registerHandler { handleRouted($0) }
+        }
+        if attachToken == nil {
+            // …and the AVAILABILITY half (13c 2B, Stage 4 lesson 2): the
+            // board says it is here, so the take family is live wherever it
+            // mounts — including the book spread's takes page, where there
+            // is no post detail to carry `mode == .takes`.
+            attachToken = session.commandRouter.attachTakesBoard()
+        }
+    }
+
+    private func letCommandsGo() {
+        if let commandToken {
+            session.commandRouter.unregisterHandler(commandToken)
+            self.commandToken = nil
+        }
+        if let attachToken {
+            session.commandRouter.detachTakesBoard(attachToken)
+            self.attachToken = nil
         }
     }
 

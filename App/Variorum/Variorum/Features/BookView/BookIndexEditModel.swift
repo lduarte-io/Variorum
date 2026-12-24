@@ -167,7 +167,7 @@ final class BookIndexEditModel {
         guard let arrival = arrivalPlacement, arrival.variantID == variantID else { return true }
         let placed: Int?
         switch arrival.landing {
-        case .leave: placed = nil
+        case .leave, .resume: placed = nil
         case .start: placed = 0
         case .end: placed = textLength
         case .offset(let landing): placed = min(max(0, landing), textLength)

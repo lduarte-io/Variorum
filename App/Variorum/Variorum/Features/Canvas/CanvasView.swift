@@ -237,47 +237,59 @@ struct CanvasView: View {
                 Task { await model.saveViewPicksAsLens(name: name) }
             }
         }
-        .onAppear {
-            // 13b 1b (P-4): registered handler, not a notification. The
-            // canvas handles the switcher's step/choose (speaking with no
-            // switcher open) and — 4E, the ruling's (c)(2) — ⌘S commits
-            // the live pane's take (the 4D compare precedent, third
-            // surface). Everything else falls through to the router's
-            // honest note.
-            commandToken = session.commandRouter.registerHandler { command in
-                switch command {
-                case .commit:
-                    // 13u3 UNIT D: ⌘S summons the optional name (the strip
-                    // hosts the field — this board renders no commit door).
-                    model.askSavepointName()
-                    return true
-                case .takes(.stepPrev), .takes(.stepNext), .takes(.choose):
-                    guard let open = switcherBlockID else {
-                        model.refuse(
-                            "Open a card's ‹ › switcher first — stepping and choosing act on it.")
-                        return true
-                    }
-                    switch command {
-                    case .takes(.stepPrev): model.switchTake(blockID: open, delta: -1)
-                    case .takes(.stepNext): model.switchTake(blockID: open, delta: 1)
-                    default: Task { await model.chooseViewedTake(blockID: open) }
-                    }
-                    return true
-                default:
-                    return false
-                }
-            }
+        .followsPaneLiveness { live in
+            model.followPane(live: live)
+            live ? takeCommands() : letCommandsGo()
         }
         .onDisappear {
-            if let commandToken {
-                session.commandRouter.unregisterHandler(commandToken)
-            }
+            letCommandsGo()
             model.teardown()
             #if DEBUG
             // 18k C4: this canvas's arrival, and no other window's.
             CanvasArrivalOracle.release(owner: oracleOwner)
             #endif
         }
+    }
+
+    /// The canvas answers the app's routed commands while its pane is the live
+    /// one.
+    private func takeCommands() {
+        guard commandToken == nil else { return }
+        // 13b 1b (P-4): registered handler, not a notification. The
+        // canvas handles the switcher's step/choose (speaking with no
+        // switcher open) and — 4E, the ruling's (c)(2) — ⌘S commits
+        // the live pane's take (the 4D compare precedent, third
+        // surface). Everything else falls through to the router's
+        // honest note.
+        commandToken = session.commandRouter.registerHandler { command in
+            switch command {
+            case .commit:
+                // 13u3 UNIT D: ⌘S summons the optional name (the strip
+                // hosts the field — this board renders no commit door).
+                model.askSavepointName()
+                return true
+            case .takes(.stepPrev), .takes(.stepNext), .takes(.choose):
+                guard let open = switcherBlockID else {
+                    model.refuse(
+                        "Open a card's ‹ › switcher first — stepping and choosing act on it.")
+                    return true
+                }
+                switch command {
+                case .takes(.stepPrev): model.switchTake(blockID: open, delta: -1)
+                case .takes(.stepNext): model.switchTake(blockID: open, delta: 1)
+                default: Task { await model.chooseViewedTake(blockID: open) }
+                }
+                return true
+            default:
+                return false
+            }
+        }
+    }
+
+    private func letCommandsGo() {
+        guard let commandToken else { return }
+        session.commandRouter.unregisterHandler(commandToken)
+        self.commandToken = nil
     }
 
     // MARK: - The top strip

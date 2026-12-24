@@ -144,7 +144,8 @@ struct TakesFindBar: View {
         defer { clicks.stop() }
         for look in 1...Self.looks {
             try? await Task.sleep(for: Self.lookInterval)
-            if Task.isCancelled || fieldFocused || clicks.arrived { return }
+            // A board whose pane has stopped being the live one asks for nothing.
+            if Task.isCancelled || fieldFocused || clicks.arrived || find.model.authority.isHeld { return }
             if look == Self.looks {
                 fieldFocused = true
                 return

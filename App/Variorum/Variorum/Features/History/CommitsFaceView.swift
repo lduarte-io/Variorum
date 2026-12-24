@@ -93,7 +93,8 @@ struct CommitsFaceView: View {
             model.step(by: 1)
             return .handled
         }
-        .onAppear { keysHeld = true }
+        // The arrow keys are the live pane's.
+        .followsPaneLiveness { live in keysHeld = live }
         .task { await readCrumb() }
         #if DEBUG
         .onAppear { CommitsFaceOracle.publish(model, owner: oracleOwner) }

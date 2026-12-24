@@ -143,9 +143,22 @@ struct PostDetailView: View {
     }
 
     @State private var mode: Mode = .write
-    /// 13b 1b: the mode-router registration's lifecycle token (composed
-    /// routing — the notification channels are retired).
+    /// The mode-router registration's token (composed routing — the
+    /// notification channels are retired). Held while this detail's pane is
+    /// the live one, and only then: the app has one registered detail.
     @State private var routerToken: UUID?
+    /// The pane's verdict, from the pane host.
+    @Environment(\.paneMount) private var paneMount
+    /// The two facts the router keeps about the REGISTERED note. Their
+    /// observations speak on a change alone, and the router drops both when the
+    /// detail hands over, so this detail remembers them and says them again
+    /// when its pane is live. A box and not state: nothing here is drawn.
+    @State private var routerFacts = RouterFacts()
+
+    private final class RouterFacts {
+        var latestVersionID: String?
+        var entryDate: String?
+    }
     /// A TOC jump's landing: the Write editor re-seeds at this caret (the
     /// hybrid primitive fires in the editor — TK2 §3: no folding here).
     @State private var pendingCaret: Int?
@@ -560,77 +573,17 @@ struct PostDetailView: View {
             if let initialBlockID {
                 jump(to: initialBlockID, offsetInBlock: initialOffsetInBlock, find: initialFind)
             }
-            let binding = $mode
-            let panel = $inspectorPanel
-            let face = $historyFace
-            let caret = $pendingCaret
-            let find = $pendingFind
-            let tagField = $tagFieldOpen
-            let router = session.commandRouter
-            routerToken = session.commandRouter.registerDetail(
-                postID: postID, mode: mode,
-                // 13u2b UNIT 3: every routed mode switch (⌘1–⌘7, the sidebar
-                // rail, ⌘K, the bars' "write" doors) comes through here, so
-                // the carry is captured HERE — before the mode changes, while
-                // the outgoing surface is still mounted and still knows where
-                // the carried block sits. A request for the mode already
-                // showing captures nothing: it is not a switch.
-                // (`[weak router]`: the router STORES this closure, so a strong
-                // capture would be a cycle for as long as the detail is
-                // registered — broken at `unregisterDetail`, but a cycle a
-                // reader has to reason about is one worth not making.)
-                applyMode: { [weak router] m in
-                    // VX-801 (U3a): a mode request while the Commits face
-                    // stands closes it — the asked mode's surface arrives
-                    // (the CURRENT mode included: "go to Write" from the face
-                    // is Write, shown), carrying the place the face's open
-                    // captured. No re-capture here: no surface is mounted to
-                    // ask, and asking would only clear that place.
-                    if face.wrappedValue != nil {
-                        face.wrappedValue = nil
-                        binding.wrappedValue = m
-                        return
-                    }
-                    if binding.wrappedValue != m { router?.carryPlaceAcrossModeSwitch() }
-                    binding.wrappedValue = m
-                },
-                // Row 15: ⌘⇧I and the ⌘K row reach THIS masthead's tag field
-                // by composition — the same seam the tray uses (P-4).
-                openTagField: { tagField.wrappedValue = true },
-                // Ledger row 9: the badge and any other door onto the tray
-                // reach THIS inspector by composition — the same seam the
-                // mode router uses, never a broadcast (P-4).
-                showTray: { request in
-                    withAnimation(Self.panelAnimation) {
-                        panel.wrappedValue = .tray(revealBlockID: request.revealBlockID)
-                    }
-                },
-                // VX-801 (VX-827 U3a/U3b): every HISTORY door — the bars'
-                // word, block ▾'s History and Lineage, ⌘K, Blocks' rows, and
-                // the ORIGIN door ("See original from…", which opens the
-                // Lineage face on the original) — opens the History & Lineage
-                // surface in this detail's full pane (it was the inspector's
-                // Block History panel, retired whole at U3b). The open is a surface swap, so it
-                // captures the place exactly as a mode switch does, and the
-                // one-shot caret/find seeds go with the surface they seeded
-                // (17o batch b's R1-1: a seed left standing would re-land a
-                // remounted Write at an old jump's block start).
-                showBlockHistory: { [weak router] request in
-                    if face.wrappedValue == nil { router?.carryPlaceAcrossModeSwitch() }
-                    caret.wrappedValue = nil
-                    find.wrappedValue = nil
-                    face.wrappedValue = request
-                },
-                // Ledger rows 16/23: the same seam again for the Versions
-                // listing — the bars' door and ⌘K reach THIS inspector by
-                // composition, never a broadcast (P-4).
-                showVersions: {
-                    withAnimation(Self.panelAnimation) { panel.wrappedValue = .versions }
-                })
+            if paneMount.isLive { register() }
+        }
+        // The registration is the live pane's, and follows it: a detail whose
+        // pane waits is still on screen and answers nothing.
+        .onChange(of: paneMount.isLive) { _, live in
+            live ? register() : handOver()
         }
         .onDisappear {
             if let routerToken {
                 session.commandRouter.unregisterDetail(routerToken)
+                self.routerToken = nil
             }
             #if DEBUG
             // 18k C4: THIS detail's panel and divider, and no other window's.
@@ -667,6 +620,7 @@ struct PostDetailView: View {
         .task(id: postID) {
             do {
                 for try await latest in session.database.observeLatestNoteVersion(postID) {
+                    routerFacts.latestVersionID = latest
                     session.commandRouter.noteLatestVersion(latest, postID: postID)
                 }
             } catch {}
@@ -678,6 +632,7 @@ struct PostDetailView: View {
         .task(id: postID) {
             do {
                 for try await header in session.database.observeContainerHeader(postID) {
+                    routerFacts.entryDate = header?.entryDate
                     session.commandRouter.noteEntryDate(header?.entryDate, postID: postID)
                 }
             } catch {}
@@ -689,7 +644,9 @@ struct PostDetailView: View {
         }
         .onChange(of: mode) { _, new in
             NoteMemoryDefaults.store.set(new.rawValue, forKey: "postMode.\(postID)")
-            session.commandRouter.noteMode(new)
+            // The router keeps ONE mode, the registered detail's: a detail that
+            // waits says nothing (its mode goes in with its registration).
+            if routerToken != nil { session.commandRouter.noteMode(new) }
             // 17o batch b's ladder, R1-1 (BLOCKER): the caret seed is
             // ONE-SHOT. `jump(to:)` set `pendingCaret` and nothing cleared
             // it, so every later mount of Write in the same note visit
@@ -724,6 +681,92 @@ struct PostDetailView: View {
             PostDetailOracle.recordHistoryFace(face, owner: oracleOwner)
             #endif
         }
+    }
+
+    /// This detail becomes the app's one registered detail.
+    private func register() {
+        guard routerToken == nil else { return }
+        let binding = $mode
+        let panel = $inspectorPanel
+        let face = $historyFace
+        let caret = $pendingCaret
+        let find = $pendingFind
+        let tagField = $tagFieldOpen
+        let router = session.commandRouter
+        routerToken = session.commandRouter.registerDetail(
+            postID: postID, mode: mode,
+            // 13u2b UNIT 3: every routed mode switch (⌘1–⌘7, the sidebar
+            // rail, ⌘K, the bars' "write" doors) comes through here, so
+            // the carry is captured HERE — before the mode changes, while
+            // the outgoing surface is still mounted and still knows where
+            // the carried block sits. A request for the mode already
+            // showing captures nothing: it is not a switch.
+            // (`[weak router]`: the router STORES this closure, so a strong
+            // capture would be a cycle for as long as the detail is
+            // registered — broken at `unregisterDetail`, but a cycle a
+            // reader has to reason about is one worth not making.)
+            applyMode: { [weak router] m in
+                // VX-801 (U3a): a mode request while the Commits face
+                // stands closes it — the asked mode's surface arrives
+                // (the CURRENT mode included: "go to Write" from the face
+                // is Write, shown), carrying the place the face's open
+                // captured. No re-capture here: no surface is mounted to
+                // ask, and asking would only clear that place.
+                if face.wrappedValue != nil {
+                    face.wrappedValue = nil
+                    binding.wrappedValue = m
+                    return
+                }
+                if binding.wrappedValue != m { router?.carryPlaceAcrossModeSwitch() }
+                binding.wrappedValue = m
+            },
+            // Row 15: ⌘⇧I and the ⌘K row reach THIS masthead's tag field
+            // by composition — the same seam the tray uses (P-4).
+            openTagField: { tagField.wrappedValue = true },
+            // Ledger row 9: the badge and any other door onto the tray
+            // reach THIS inspector by composition — the same seam the
+            // mode router uses, never a broadcast (P-4).
+            showTray: { request in
+                withAnimation(Self.panelAnimation) {
+                    panel.wrappedValue = .tray(revealBlockID: request.revealBlockID)
+                }
+            },
+            // VX-801 (VX-827 U3a/U3b): every HISTORY door — the bars'
+            // word, block ▾'s History and Lineage, ⌘K, Blocks' rows, and
+            // the ORIGIN door ("See original from…", which opens the
+            // Lineage face on the original) — opens the History & Lineage
+            // surface in this detail's full pane (it was the inspector's
+            // Block History panel, retired whole at U3b). The open is a surface swap, so it
+            // captures the place exactly as a mode switch does, and the
+            // one-shot caret/find seeds go with the surface they seeded
+            // (17o batch b's R1-1: a seed left standing would re-land a
+            // remounted Write at an old jump's block start).
+            showBlockHistory: { [weak router] request in
+                if face.wrappedValue == nil { router?.carryPlaceAcrossModeSwitch() }
+                caret.wrappedValue = nil
+                find.wrappedValue = nil
+                face.wrappedValue = request
+            },
+            // Ledger rows 16/23: the same seam again for the Versions
+            // listing — the bars' door and ⌘K reach THIS inspector by
+            // composition, never a broadcast (P-4).
+            showVersions: {
+                withAnimation(Self.panelAnimation) { panel.wrappedValue = .versions }
+            })
+        if let latest = routerFacts.latestVersionID {
+            session.commandRouter.noteLatestVersion(latest, postID: postID)
+        }
+        if let day = routerFacts.entryDate {
+            session.commandRouter.noteEntryDate(day, postID: postID)
+        }
+    }
+
+    /// …and stops being it, staying on screen with its mode, its side panel and
+    /// its place.
+    private func handOver() {
+        guard let routerToken else { return }
+        session.commandRouter.handOverDetail(routerToken)
+        self.routerToken = nil
     }
 
     /// ‹ back from the Commits face: the mode's surface returns and lands the

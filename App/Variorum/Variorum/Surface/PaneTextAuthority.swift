@@ -45,6 +45,12 @@
 //    of hers pending, names the pane (`settle(isPending:liveIncoming:)`); the
 //    owner confirms on a fresh read (`confirmsOutsideWrite`) and runs its own
 //    ring-end. The live pane never adopts — it stops being live.
+//  - A HELD authority has no live pane (`hold`): the app's live pane is
+//    elsewhere (`PaneMount.kind`), and this board stays on screen beside it.
+//    `livePane` is remembered, `isLive` answers no for every pane, and the pane
+//    it names is a read pane like the rest until `release`. One more reason for
+//    the ONE answer to be no, beside the seal and the structural flight — never
+//    a second place that answers.
 //
 //  Pure Swift: no AppKit, no store, no observation machinery — the owning
 //  @Observable view model stores one authority value, so every mutation
@@ -78,6 +84,15 @@ nonisolated struct PaneTextAuthority: Equatable, Sendable {
     /// panes cannot exist, in one post context or across the union of all
     /// mounted contexts (13b 4C).
     private(set) var livePane: PaneKey?
+
+    /// The board's pane is not the live one (`PaneMount.kind`): the ring is
+    /// remembered and nothing here is live.
+    private(set) var isHeld = false
+
+    /// The remembered live pane while it IS live — nil when the board is held.
+    /// What a host asks when it draws a pane only where one is live; an act on
+    /// "the block she is in" reads `livePane`.
+    var ring: PaneKey? { isHeld ? nil : livePane }
 
     /// Per-variant buffer while a pane is live and unsettled — the
     /// buffer-authoritative rule in miniature (the editor's discipline).
@@ -132,6 +147,19 @@ nonisolated struct PaneTextAuthority: Equatable, Sendable {
         liveHeld = nil
     }
 
+    /// The pane this board stands in stops being the live one. The caller
+    /// flushes, as at a `blur`; the ring keeps its place.
+    mutating func hold() { isHeld = true }
+
+    /// …and is the live one again. `showing` — what the ring's pane shows now
+    /// (`focus`'s own argument): a held pane reads, so it may have adopted words
+    /// written meanwhile, and what the pane HOLDS starts from those.
+    mutating func release(showing: String? = nil) {
+        guard isHeld else { return }
+        isHeld = false
+        if livePane != nil { liveHeld = showing }
+    }
+
     /// The surface's liveness answer — and its adopt guard: a live pane's
     /// surface is buffer-authoritative and must never be clobbered with
     /// projection text.
@@ -147,8 +175,11 @@ nonisolated struct PaneTextAuthority: Equatable, Sendable {
     /// seal; `TakesViewModel.isPaneLive` is the worked example. The
     /// parameter keeps its name deliberately — renaming it would churn a
     /// heavily-pinned surface for a comment's worth of clarity.
+    ///
+    /// A HELD board has no live pane either, and that reason is the
+    /// authority's own (`hold`), so no caller composes it.
     func isLive(_ pane: PaneKey, sealed: Bool = false) -> Bool {
-        livePane == pane && !sealed
+        livePane == pane && !sealed && !isHeld
     }
 
     // MARK: - The buffer overlay
@@ -225,6 +256,9 @@ nonisolated struct PaneTextAuthority: Equatable, Sendable {
     private mutating func suspectsOutsideWrite(
         liveIncoming incoming: String?, isPending: (String) -> Bool
     ) -> PaneKey? {
+        // A held ring's pane reads: it adopts this delivery, so there is no
+        // typing under it to end (`release` starts it from what it shows).
+        guard !isHeld else { return nil }
         guard let live = livePane, let incoming, !isPending(live.variantID) else { return nil }
         guard let held = liveHeld else {
             // Not known what the pane holds (a focus that passed nothing):
@@ -249,7 +283,7 @@ nonisolated struct PaneTextAuthority: Equatable, Sendable {
         _ suspect: PaneKey, storedText: String, isPending: (String) -> Bool,
         editsAtSuspicion: Int? = nil
     ) -> Bool {
-        guard livePane == suspect, !isPending(suspect.variantID), let held = liveHeld
+        guard !isHeld, livePane == suspect, !isPending(suspect.variantID), let held = liveHeld
         else { return false }
         if let editsAtSuspicion, editsAtSuspicion != liveEdits { return false }
         return StoredText.stripped(held) != storedText

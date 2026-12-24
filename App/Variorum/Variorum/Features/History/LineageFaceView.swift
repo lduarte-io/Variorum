@@ -104,7 +104,8 @@ struct LineageFaceView: View {
             node.step(by: 1)
             return .handled
         }
-        .onAppear { keysHeld = true }
+        // The arrow keys are the live pane's.
+        .followsPaneLiveness { live in keysHeld = live }
         .task { await model.start() }
         .task { await readCrumb() }
         #if DEBUG

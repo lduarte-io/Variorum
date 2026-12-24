@@ -93,8 +93,9 @@ final class BlockTOCViewModel {
     /// retires it: rows resolve through the buffer overlay like every pane.
     private(set) var authority = PaneTextAuthority()
     /// The ONE live block (P3's split: expanded rows are read-cheap; one
-    /// upgrades on click) — the authority's, forwarded.
-    var liveBlockID: String? { authority.livePane?.blockID }
+    /// upgrades on click) — the authority's, forwarded; nil while this
+    /// surface's pane waits, so its rows rest.
+    var liveBlockID: String? { authority.ring?.blockID }
     /// The TOC's transient outcome line. PRESENTATION is the shell's
     /// StatusCenter (round-1 MINOR-2 — the AD-14 forward this VM alone
     /// lacked; Blocks is a full mode surface, and its own red caption
@@ -295,6 +296,27 @@ final class BlockTOCViewModel {
         guard authority.livePane != nil else { return }
         authority.blur()
         Task { await autosave.flushNow() }
+    }
+
+    /// This surface's pane is the live one, or has stopped being
+    /// (`TakesViewModel.followPane`'s rule on this surface). The reported
+    /// place is the host's to repeat: each keeps its own current block.
+    func followPane(live: Bool) {
+        guard authority.isHeld == live else { return }
+        guard live else {
+            authority.hold()
+            Task { await autosave.flushNow() }
+            return
+        }
+        guard let ring = authority.livePane else {
+            authority.release()
+            return
+        }
+        let remembered = session.commandRouter.placeThisRun(in: postID)
+        paneCaretLanding = (
+            variantID: ring.variantID,
+            landing: .resume(remembered?.blockID == ring.blockID ? remembered?.utf16Offset : nil))
+        authority.release(showing: shownText(of: ring.variantID))
     }
 
     func makeLive(_ blockID: String, variantID: String, clickOffset: Int? = nil) {

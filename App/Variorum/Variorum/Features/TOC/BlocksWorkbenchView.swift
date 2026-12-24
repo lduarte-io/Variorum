@@ -279,6 +279,16 @@ struct BlocksWorkbenchView: View {
             await model.awaitPrimed()
             allTags = (try? await session.database.read { try Queries.allTags($0) }) ?? []
         }
+        // The one live block is the live pane's; and a row clicked to wake this
+        // pane was reported before the note was the registered one, and dropped.
+        .followsPaneLiveness { live in
+            model.followPane(live: live)
+            if live, let focusedBlockID {
+                session.commandRouter.noteFocusedBlock(
+                    focusedBlockID, variantID: tocRow(focusedBlockID)?.variantID, postID: postID,
+                    remembersOtherNotes: true)
+            }
+        }
         .onDisappear {
             model.teardown()
             #if DEBUG
@@ -312,8 +322,11 @@ struct BlocksWorkbenchView: View {
                 return
             }
             seeded = true
-            // Arrive where she was (row 39: the ONE current block).
-            let fact = session.commandRouter.focusedBlock
+            // Arrive where she was (row 39: the ONE current block) — in a pane
+            // that waits, this run's place in the note, which is not the
+            // registered one.
+            let fact = model.authority.isHeld
+                ? session.commandRouter.placeThisRun(in: postID) : session.commandRouter.focusedBlock
             if fact?.postID == postID,
                let id = fact?.blockID, rows.contains(where: { $0.blockID == id }) {
                 focusedBlockID = id

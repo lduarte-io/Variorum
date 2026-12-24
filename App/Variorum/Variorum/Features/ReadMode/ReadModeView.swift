@@ -119,8 +119,11 @@ struct ReadModeView: View {
     @State private var placeProbeToken: UUID?
     /// A `read` click's landing, consumed by the `edit` face as it arrives.
     @State private var pendingLanding: LandingTarget?
-    /// The registry's `readEditAttached` token while `edit` is on screen.
+    /// The registry's `readEditAttached` token while `edit` is on screen in the
+    /// live pane.
     @State private var editToken: UUID?
+    /// The pane's verdict, from the pane host.
+    @Environment(\.paneMount) private var paneMount
     /// 18l U1: each face's block manifest (`ReadNoteHeights`) — held HERE,
     /// for as long as the note is in Read, so a face switch keeps what an
     /// earlier visit to that face measured. Unobserved reference boxes.
@@ -230,31 +233,13 @@ struct ReadModeView: View {
         .task { await model.awaitPrimed(); await model.startPools() }
         .onAppear {
             face = Self.rememberedFace(postID: postID)
-            syncAttachment()
-            // 13u2b UNIT 3: this surface can answer "where is the carried
-            // block on your screen?" while it is mounted. The closure reads
-            // the BOX, never this view's `@State` — an escaping closure holds
-            // a snapshot of a struct's state, and a snapshot of where the page
-            // was when Read mounted is exactly the wrong answer.
-            if placeProbeToken == nil {
-                let geometry = carryGeometry
-                let id = postID
-                placeProbeToken = session.commandRouter.registerBlockPlaceProbe {
-                    geometry.place(postID: id)
-                }
-            }
+            follow(live: paneMount.isLive)
             report()
         }
+        .onChange(of: paneMount.isLive) { _, live in follow(live: live) }
         .onDisappear {
             model.teardown()
-            if let editToken {
-                session.commandRouter.detachReadEdit(editToken)
-                self.editToken = nil
-            }
-            if let placeProbeToken {
-                session.commandRouter.unregisterBlockPlaceProbe(placeProbeToken)
-                self.placeProbeToken = nil
-            }
+            letGo()
         }
         .onChange(of: model.rows) { _, rows in
             guard !seeded, !rows.isEmpty else { return }
@@ -276,8 +261,11 @@ struct ReadModeView: View {
                 }
             // Arrive where she was (row 39: the ONE current block — Write's
             // caret, Takes' live pane, Blocks' focused row) when nothing was
-            // carried.
-            let fact = session.commandRouter.focusedBlock
+            // carried. In a pane that waits the note is not the registered one,
+            // so its place is this run's memory of it.
+            let waits = !paneMount.isLive
+            let fact = waits
+                ? session.commandRouter.placeThisRun(in: postID) : session.commandRouter.focusedBlock
             let landing = (fact?.postID == postID ? fact?.blockID : nil)
                 .flatMap { id in rows.contains { $0.blockID == id } ? id : nil }
             let target = carried?.blockID ?? landing ?? rows[0].blockID
@@ -305,13 +293,13 @@ struct ReadModeView: View {
             // place and every non-opening seed land as ruled.
             let opening = carried == nil
                 ? session.commandRouter.openingLanding(postID: postID, fact: fact) : nil
-            let scrolls = opening.map { $0.seeded != nil } ?? true
+            let scrolls = waits ? fact != nil : opening.map { $0.seeded != nil } ?? true
             // 18l-c U8: a seed that is NOT the note's opening is a MODE
             // SWITCH's landing — Read's page-continuity carry STANDS (R-18l-13:
             // "read carries the page"), banded (b) and flashed (a).
             select(target, scrollFace: scrolls, report: carried != nil,
                    anchor: carried.map { ViewportCarry.anchor($0.fraction) },
-                   modeSwitch: opening == nil)
+                   modeSwitch: opening == nil && !waits)
         }
         .onChange(of: face) { _, new in
             Self.remember(new, postID: postID)
@@ -500,8 +488,53 @@ struct ReadModeView: View {
         }
     }
 
-    /// The registry hears which face is on screen (`readEditAttached`).
+    // MARK: - What only the live pane's Read holds
+
+    /// The place probe, the registry's word for the editable face, and the one
+    /// live block: held while this pane is the live one.
+    private func follow(live: Bool) {
+        model.followPane(live: live)
+        guard live else {
+            letGo()
+            return
+        }
+        syncAttachment()
+        // 13u2b UNIT 3: this surface can answer "where is the carried
+        // block on your screen?" while it is mounted. The closure reads
+        // the BOX, never this view's `@State` — an escaping closure holds
+        // a snapshot of a struct's state, and a snapshot of where the page
+        // was when Read mounted is exactly the wrong answer.
+        if placeProbeToken == nil {
+            let geometry = carryGeometry
+            let id = postID
+            placeProbeToken = session.commandRouter.registerBlockPlaceProbe {
+                geometry.place(postID: id)
+            }
+        }
+        // The block she clicked to wake this pane was reported before the note
+        // was the registered one, and dropped.
+        if let selectedBlockID {
+            session.commandRouter.noteFocusedBlock(
+                selectedBlockID, variantID: rowsByID[selectedBlockID]?.variantID, postID: postID,
+                remembersOtherNotes: true)
+        }
+    }
+
+    private func letGo() {
+        if let editToken {
+            session.commandRouter.detachReadEdit(editToken)
+            self.editToken = nil
+        }
+        if let placeProbeToken {
+            session.commandRouter.unregisterBlockPlaceProbe(placeProbeToken)
+            self.placeProbeToken = nil
+        }
+    }
+
+    /// The registry hears which face is on screen (`readEditAttached`) — the
+    /// live pane's.
     private func syncAttachment() {
+        guard paneMount.isLive else { return }
         switch face {
         case .edit:
             if editToken == nil { editToken = session.commandRouter.attachReadEdit() }

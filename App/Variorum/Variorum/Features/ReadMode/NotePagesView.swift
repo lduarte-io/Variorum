@@ -33,6 +33,8 @@ struct NotePagesView: View {
     var onOpenInEdit: ((String) -> Void)? = nil
 
     @State private var pages: PagedReadModel
+    /// The pane's verdict, from the pane host.
+    @Environment(\.paneMount) private var paneMount
     @Environment(ThemeStore.self) private var themeStore: ThemeStore?
     @Environment(\.colorScheme) private var scheme
 
@@ -68,14 +70,20 @@ struct NotePagesView: View {
         // 13u2 UNIT B (her item 19): the leaves' room is the voice's own,
         // never a palette's.
         .background(ReadingPageTokens.room(voice: tokens.voice, dark: scheme == .dark))
-        .background(PageTurnKeyMonitor(onTurn: { turn in
-            let leaves = turn == .back ? -2 : 2
-            guard pages.canTurn(by: leaves) else { return }
-            #if DEBUG
-            ReadModeOracle.pageTurns += 1
-            #endif
-            pages.turn(by: leaves)
-        }))
+        // The keys are the WINDOW's (a local monitor), so they turn the live
+        // pane's pages and no other's.
+        .background {
+            if paneMount.isLive {
+                PageTurnKeyMonitor(onTurn: { turn in
+                    let leaves = turn == .back ? -2 : 2
+                    guard pages.canTurn(by: leaves) else { return }
+                    #if DEBUG
+                    ReadModeOracle.pageTurns += 1
+                    #endif
+                    pages.turn(by: leaves)
+                })
+            }
+        }
         .safeAreaInset(edge: .bottom) { flipBar }
         .task(id: postID) {
             pages.appearance = appearance

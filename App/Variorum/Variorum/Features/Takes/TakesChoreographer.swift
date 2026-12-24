@@ -194,7 +194,12 @@ final class TakesChoreographer {
         // fact every mode enters on — Write's caret block, Read's
         // selection, Blocks' row), else the first block's.
         if !landingFocusDone, model.focusedPane == nil {
-            let fact = model.session.commandRouter.focusedBlock
+            // A board arriving in a pane that waits is not the registered
+            // note's: it lands on this run's place in its own note.
+            let waits = model.authority.isHeld
+            let fact = waits
+                ? model.session.commandRouter.placeThisRun(in: model.postID)
+                : model.session.commandRouter.focusedBlock
             let current = fact?.postID == model.postID
                 ? new.slots.first { $0.blockID == fact?.blockID } : nil
             if let slot = current ?? new.slots.first, let variantID = slot.variantID {
@@ -219,7 +224,9 @@ final class TakesChoreographer {
                 // the opening, so every other entry reveals exactly as ruled.
                 let opening = model.session.commandRouter
                     .openingLanding(postID: model.postID, fact: fact)
-                if current != nil, opening == nil {
+                // An arrival in a waiting pane is a page put back, never a
+                // landing she asked for: no reveal either.
+                if current != nil, opening == nil, !waits {
                     model.board.landArticle(on: slot.placementID)
                 }
             }

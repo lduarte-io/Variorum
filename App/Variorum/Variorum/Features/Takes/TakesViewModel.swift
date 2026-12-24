@@ -840,6 +840,52 @@ final class TakesViewModel {
         Task { await autosave.flushNow() }
     }
 
+    /// **This board's pane is the live one, or has stopped being**
+    /// (`PaneMount.kind`, handed down by the pane host). A board that waits
+    /// stays on screen with its page, its open fans and its find as they were;
+    /// what it lets go of is what only the live pane may hold: the ring (the
+    /// authority's `hold`, so no pane is live and none claims the keyboard) and
+    /// the keys its find was still collecting. Her typing lands first, and what
+    /// stands over the board closes, as both do when the board leaves.
+    ///
+    /// Taking the ring up again reports where it is: a click that wakes the
+    /// pane moves the ring BEFORE the note is the registered one, and that
+    /// report was dropped. The memory takes this one whichever order the pane's
+    /// surfaces hear the verdict in.
+    func followPane(live: Bool) {
+        guard authority.isHeld == live else { return }
+        guard live else {
+            authority.hold()
+            find.keyHold.end()
+            closeWhatStandsOverTheBoard()
+            Task { await autosave.flushNow() }
+            return
+        }
+        guard let ring = authority.livePane else {
+            authority.release()
+            return
+        }
+        let remembered = session.commandRouter.placeThisRun(in: postID)
+        let offset = paneSelection.flatMap { $0.variantID == ring.variantID ? $0.range.location : nil }
+            ?? (remembered?.blockID == ring.blockID ? remembered?.utf16Offset : nil)
+        paneCaretLanding = (variantID: ring.variantID, landing: .resume(offset))
+        authority.release(showing: shownText(of: ring.variantID))
+        session.commandRouter.noteFocusedBlock(
+            ring.blockID, variantID: ring.variantID, postID: postID, utf16Offset: offset,
+            remembersOtherNotes: true)
+    }
+
+    private func closeWhatStandsOverTheBoard() {
+        lensFilter.closeMenu()
+        divideWCeremony = nil
+        commentsRequest = nil
+        blockHistoryRequest = nil
+        trayRequest = nil
+        versionsRequested = false
+        takeLabelRequest = nil
+        savepointAsk = nil
+    }
+
     /// **VX-154 — the ONE block this model serves when it is Write's take
     /// panel's** (set only by `WriteTakesPanel`; nil on the boards, where
     /// nothing here changes). The consequences of "the panel shows one block":
