@@ -3,14 +3,43 @@
 # declared in a source file this batch changed, or the editor harness built on one. Batch 0's own suites are left out:
 # they read the app as it ships and are red until the panes keep their surfaces.
 # CommentPanelHostSuites stands for the two suites nested in it: a nested name on its own runs nothing.
+#
+# 431 types in three parts, one test host each: 37 + 204 + 190.
+# The rule for part 1, which runs on a quiet Mac: (a) every type that asserts a measured time against a bound, or judges
+# by the clock what it samples, with the types that carry a cost or an arrival in their name; (b) this batch's new pins;
+# (c) the eleven types of TutorialWalkTests.swift (that name is a file, not a type). A wait with a ceiling ("until it
+# lands, or give up") is not a time bound: those stay in parts 2 and 3, which may run beside other work.
 
-# Part 1: the new pins, then the eleven types of TutorialWalkTests.swift (that name is a file, not a type)
+# Part 1 (quiet)
+# (a) measured time
+BlocksArrivalMeasureTests
+BlocksWorkbenchFaceTests
+BookMintLandingTests
+BookOutlineLandingTests
+BookViewTests
+DivideCeremonyCostTests
+EditorChurnCostTests
+EditorSeamMountedCostTests
+EditorWindowSmokeTests
+InlineEditorWindowTests
+MastheadLayoutTests
+NoteIndexColumnScrollCostTests
+PagedReadViewTests
+PhantomSpaceTests
+ReadArrivalMeasureTests
+SidebarSectionWindowMountTests
+SurfaceSizeMemoryTests
+TakesSeededEntryLandingTests
+TakesExpansionCostTests
+TakesFindBoardTests
+# (b) the new pins
 StructuralFlightPerNoteTests
 PaneVerdictTests
 PaneAuthorityHoldTests
 WaitingEditorTests
 SplitPaneLivenessTests
 SplitWindowsUnchangedTests
+# (c) the tour
 TutorialBookShapeTests
 TutorialDoorTests
 TutorialWritingActsTests
@@ -41,8 +70,6 @@ WriteBlockSelectionTests
 BlockHighlightTests
 BlockSelectionRegistryTests
 BlockTOCTests
-BlocksArrivalMeasureTests
-BlocksWorkbenchFaceTests
 BlocksWorkbenchTests
 TakesCommentGutterTests
 CompareCommentGutterTests
@@ -54,7 +81,6 @@ BookIndexEditingTests
 BookLeavingSavepointTests
 CompareLeavingSavepointTests
 BookLeavingRegistryTests
-BookMintLandingTests
 BookNoteBoxOpenDoorTests
 SidebarNoteBoxDoorFacesTests
 BookIndexTakesTests
@@ -67,12 +93,10 @@ BookPlaceMemoryTests
 BookOpenDoorMountTests
 BookOpenDoorShellTests
 BookEditHereRiderTests
-BookOutlineLandingTests
 BookOwnFlushFirstTests
 BookPanelDeclarationTests
 BookPanelActingTests
 BookSealFlushFirstTests
-BookViewTests
 OutlineWritingSurfaceTests
 SpreadBookViewTests
 BoundaryClampTests
@@ -135,25 +159,21 @@ DebugOracleTwoWindowTests
 DeferredProjectionRetryTests
 DestructiveUndoWarningTests
 DivideArrangementTests
-DivideCeremonyCostTests
 DivideCeremonyRowTapTests
 DivideKeyMonitorTests
 CalloutSwatchTests
 DuplicateDoorsTests
 MacEditRoutingCrashTests
 MacEditRoutingTests
-EditorChurnCostTests
 EditorDecorTransactionTests
 EditorEditRouteTableTests
 EditorProjectionEngineTests
 EditorRouterActiveTests
-EditorSeamMountedCostTests
 EditorSessionTests
 ReviewRoundFixTests
 CommitFlowTests
 FanFlowTests
 EditorUndoLifecycleTests
-EditorWindowSmokeTests
 ExternalBlockRemovalCaretTests
 FanBadgePlacementTests
 FanReorderDoorTests
@@ -176,7 +196,6 @@ IndexProseColumnTests
 IndexTierMetricsTests
 PaneLineMetricsScopeTests
 InlineEditorWidthReflowTests
-InlineEditorWindowTests
 InlineHeightReportTests
 JumpViewportLayoutTests
 LandingOffsetTests
@@ -196,7 +215,6 @@ MarkdownCaretFaceTests
 PaneMarkdownCaretFaceTests
 SettleRewrapOverlayTests
 MarkdownFaceTests
-MastheadLayoutTests
 MastheadStampTests
 MergeArrangementTests
 MergeCeremonyDoorAuthorityTests
@@ -215,7 +233,6 @@ NoteDeletionActTests
 NoteDeletionNavigateAwayTests
 NoteDeleteConfirmEdgeTests
 NoteExportMenuGateTests
-NoteIndexColumnScrollCostTests
 NoteMemoryDefaultsTests
 NoteOpenLandingTests
 NoteTrayTests
@@ -236,13 +253,12 @@ OutsideWriteConfirmationRaceTests
 OutsideWriteLivePaneTests
 OutsideWriteRescueCompositionTests
 OutsideWriteRingEndTests
-
-# Part 3
-PagedReadViewTests
 PagesArrowKeysHostTests
 PaletteReachTests
 PaneEditsSinceSuspicionTests
 PaneFindFaceTests
+
+# Part 3
 PaneFirstWidthTests
 PaneUndoLifecycleTests
 CanvasSwitcherRebindTests
@@ -257,7 +273,6 @@ PaneHeldModeTests
 PaneSurfaceTests
 PaneTextAuthorityTests
 PaneTextCompareTests
-PhantomSpaceTests
 CommentsAndReorderTests
 PlainPasteDoorTests
 PoolDragTests
@@ -270,7 +285,6 @@ ProgrammaticReplaceFaceTests
 ProseGutterTests
 QuickNoteWindowTests
 QuitDoorTests
-ReadArrivalMeasureTests
 ReadLandingTests
 ReadModeTests
 ReadNoteHeightsCalibrationTests
@@ -307,7 +321,6 @@ SidebarRowLeadsTests
 SidebarSearchFieldShellTests
 SidebarSearchFieldPlaceTests
 SidebarTransitionBeatTests
-SidebarSectionWindowMountTests
 SnippetsLandingTests
 SpaceEaterTests
 SpanToTakeDoorTests
@@ -327,7 +340,6 @@ DifferentialApplyTests
 ReviewRound1FixTests
 ReviewRound2FixTests
 ReviewRound3FixTests
-SurfaceSizeMemoryTests
 TagMatchListOverPageTests
 TakeCardDoorTests
 TakeChoiceBadgeTests
@@ -356,10 +368,7 @@ TakesEmptyStateTests
 TakesEntryBandTests
 TakesExpansionMemoryTests
 TakesExpansionRemountTests
-TakesSeededEntryLandingTests
 TakesSlotSplitExpandAllTests
-TakesExpansionCostTests
-TakesFindBoardTests
 TakesFindPlanTests
 TakesFindReplaceTests
 TakesLensFilterTests

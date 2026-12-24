@@ -654,15 +654,17 @@ This answers the objection on the record: shape B should not be built without a 
 
 **Then the stage, as two claims:** the clean run in three parts, then the three reverts. No walk is planned by this batch: with the flag off she can see nothing different.
 
-**The suites for the clean run** are `notes/plans/vx-1397/u1a-suites.txt`: 431 types, a test host for each part (one host does not hold half the target safely).
+**The suites for the clean run** are `notes/plans/vx-1397/u1a-suites.txt`: 431 types, a test host for each part (one host does not hold half the target safely). Regrouped at the stage holder's word: part 1 runs on a quiet Mac, parts 2 and 3 may run beside other work.
 
-| Part | Types named | `@Test` in them | Seconds, from the last whole Mac run |
-|---|---|---|---|
-| 1. The new pins (6) and the eleven types of `TutorialWalkTests.swift` | 17 | 119 | the tour 64; the pins never timed, put at 6 minutes from their own waits |
-| 2 | 212 | 1358 | about 627 |
-| 3 | 202 | 1299 | about 625 |
+| Part | Types named | `@Test` in them | Seconds, from the last whole Mac run | Minutes expected |
+|---|---|---|---|---|
+| 1. Quiet: measured time (20), the new pins (6), the eleven types of `TutorialWalkTests.swift` | 37 | 266 | 218 and 64; the pins never timed, put at 6 minutes from their own waits | 12 |
+| 2 | 204 | 1298 | about 517 | 10 |
+| 3 | 190 | 1212 | about 516 | 10 |
 
-With the hosts' launches: 32 minutes. A parameterized test counts once here and once per case in a result line.
+**The rule for part 1's first group:** every type that asserts a measured time against a bound, or judges by the clock what it samples, with the types that carry a cost or an arrival in their name. A wait with a ceiling ("until it lands, or give up") is not a time bound, and stays in parts 2 and 3. The sweep read every `#expect` and `#require` of the listed types whole. To the orchestrator's fourteen it added six: `EditorWindowSmokeTests` and `InlineEditorWindowTests` (a keystroke under 16.7 ms), `PhantomSpaceTests` (6 ms per thousand words), `BookOutlineLandingTests` (a landing under 2,500 ms), `SidebarSectionWindowMountTests` (samples 100 to 150 ms after a beat) and `TakesSeededEntryLandingTests` (a rest of 250 ms). Four of the fourteen assert no time by this reading and are kept there as asked: `EditorChurnCostTests` counts characters, `NoteIndexColumnScrollCostTests` counts lookups, `MastheadLayoutTests` and `BookMintLandingTests` wait under a ceiling.
+
+A parameterized test counts once here and once per case in a result line. `CommentPanelHostSuites` (part 2) runs as three suites, itself and the two nested in it, and the active-host runner adds its own two (`ActiveHostHoldTests`, `ActiveHostCloseTests`) to every part, so a part executes more suites than it names.
 
 **The list was checked two ways**, because a nested or misnamed type runs nothing and says nothing. By the sources (`notes/plans/vx-1397/u1a-suites-check.py.txt`: braces tracked, comments and strings blanked): every name is declared at file scope and holds tests. By the last whole run's enumeration: every name but this batch's six new types is a top-level type there. It caught three: `TutorialWalkTests` is a file and not a type; `CommentPanelReleaseTests` and `CommentPanelHostLeavingTests` are nested in `CommentPanelHostSuites`, which now stands for both.
 
