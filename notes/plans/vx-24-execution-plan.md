@@ -652,15 +652,15 @@ The implementer built the two named edits, then found what the brief's stop rule
 
 | Piece | Status |
 |---|---|
-| the published value, its codec and its check | WRITTEN, not compiled: `Domain/PublishedFile.swift`, and what the two kinds share in `Domain/VariorumFile.swift`. Tests next |
-| the author's choices and the defaults | WRITTEN, not compiled: `Domain/Publishing.swift`. Tests next |
-| the rules where a choice leaves a gap, with their notices | WRITTEN, not compiled: the same file. Tests next |
-| the list of what is in and what is left out | WRITTEN, not compiled: the same file (`inventory(of:from:)`). Tests next |
-| the published file's import, through the working copy's import and its one undo | WRITTEN, not compiled: `Operations/Operations+PublishedImport.swift` over `VariorumFile.Published.workingCopy(made:)`. Tests next |
-| the lines agreed with the reader's lead, and its two files and its refused files run through the Mac's check | NOT-STARTED |
-| the tests and the byte searches | NOT-STARTED |
-| the refusals with marks, the library searched | the sentences WRITTEN, not compiled: `Domain/VariorumFileRefusal.swift`. Tests not started |
-| the exchange files: four examples, each with its ticks, its check and its SHA-256; the pair for an edit after publishing | NOT-STARTED |
+| the published value, its codec and its check | WRITTEN with its tests, not compiled: `Domain/PublishedFile.swift`, what the two kinds share in `Domain/VariorumFile.swift`, `PublishedFileCodecTests.swift` |
+| the author's choices and the defaults | WRITTEN with its tests, not compiled: `Domain/Publishing.swift`, `PublishingTests.swift` |
+| the rules where a choice leaves a gap, with their notices | WRITTEN with its tests, not compiled: the same two files |
+| the list of what is in and what is left out | WRITTEN with its tests, not compiled: the same two files (`inventory(of:from:)`) |
+| the published file's import, through the working copy's import and its one undo | WRITTEN with its tests, not compiled: `Operations/Operations+PublishedImport.swift` over `VariorumFile.Published.workingCopy(made:)`, `PublishedImportTests.swift` |
+| the lines agreed with the reader's lead, and its two files and its refused files run through the Mac's check | WRITTEN, not run: the lines a to g and the belt in `PublishedFileCodecTests.swift`; the two pinned files in `PublishedImportTests.swift`; every file of the folder by `VX24_READER_FIXTURES=<folder>`, the same suite |
+| the tests and the byte searches | WRITTEN, not run: `Support/PublishingFixture.swift` (the four examples, and a page that reads a file as a browser does), `Support/PublishingTicks.swift` (the ticks in words, and a file held against them, both worked out apart from the code under test) |
+| the refusals with marks, the library searched | WRITTEN, not run: `Domain/VariorumFileRefusal.swift`, `PublishedImportTests.swift` |
+| the exchange files: four examples, each with its ticks, its check and its SHA-256; the pair for an edit after publishing | WRITTEN, not run: `PublishedExchangeFilesTests.swift`; `VX24_EXAMPLES_OUT=<folder>` keeps them |
 | the whole core package | OWED, a place of its own: `SWT_EXPERIMENTAL_MAXIMUM_PARALLELIZATION_WIDTH=24 taskpolicy -b swift test -j 4` |
 
 **The design, settled before the first line of code** (a fresh session builds from this)
