@@ -478,15 +478,12 @@ struct WorkingCopyHistoryTests {
             let before = Set(try trash().map(\.id))
             #expect(try stack.undo(with: ops) == "Import")
             let took = try trash().filter { !before.contains($0.id) }
-            // The note and its Versions, as deleting it by hand lists them, and
-            // a row for each block that had left it (PROVISIONAL P-24-B1b-3):
-            // the Trash folds a block into its note's row by a slot that died
-            // with them, and these blocks' slots were released long before.
-            #expect(Set(took.filter { $0.kind == .note }.map(\.id)) == Set([copy.post.id] + copy.versionIDs))
-            let blocks = took.filter { $0.kind == .block }
-            #expect(Set(blocks.map(\.id)) == Set(copy.archivedBlockIDs + copy.leftBehindBlockIDs))
-            #expect(blocks.allSatisfy { $0.noteID == copy.post.id && $0.noteIsDeleted })
-            #expect(took.count == 3 + 8)
+            // One row for the note, and its Versions under it, as deleting it by
+            // hand lists them. The eight blocks that had left it are in its row
+            // (`WorkingCopyTrashTests` has what Put back does with them).
+            #expect(took.filter { !$0.isVersion }.map(\.id) == [copy.post.id])
+            #expect(Set(took.filter(\.isVersion).map(\.id)) == Set(copy.versionIDs))
+            #expect(took.allSatisfy { $0.kind == .note } && took.count == 3)
             // The redo takes them all out of it again.
             #expect(try stack.redo(with: ops) == "Import")
             #expect(Set(try trash().map(\.id)) == before)

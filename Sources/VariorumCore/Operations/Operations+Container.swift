@@ -677,7 +677,9 @@ extension Operations {
     /// container's tombstone and every
     /// cascade victim stamped with its exact `deleted_at` — placements,
     /// their singly-owned blocks (and those blocks' variants/edges/tags via
-    /// the shared flip helper), reading memberships, post tags, references.
+    /// the shared flip helper), reading memberships, post tags, references —
+    /// and the blocks that had already left the note when it went, which come
+    /// back out of it, as they were.
     /// Independently-deleted rows carry different stamps and stay dead, as
     /// do memberships/applications whose reading or tag died in the
     /// meantime (a live pointer under a dead parent helps nobody).
@@ -742,6 +744,25 @@ extension Operations {
                     WHERE cb.container_id = ? AND cb.deleted_at = ? AND b.deleted_at = ?
                     """,
                 arguments: [id, stamp, stamp])
+            // And the ones that had left this note before it died and were
+            // taken back with it (the undo of a working copy's import): this
+            // note is their home, they died on its stamp, and no slot died
+            // with them. A block whose slot died in another note is that
+            // note's. They come back unplaced: the slots they released keep
+            // their own days, so nothing below revives one.
+            let departedIDs = try String.fetchAll(
+                db,
+                sql: """
+                    SELECT b.id FROM block b
+                    WHERE b.last_container_id = ? AND b.deleted_at = ?
+                      AND NOT EXISTS (
+                        SELECT 1 FROM container_block cb
+                        JOIN container cc ON cc.id = cb.container_id
+                        WHERE cb.block_id = b.id
+                          AND cb.deleted_at = b.deleted_at
+                          AND cc.deleted_at = b.deleted_at)
+                    """,
+                arguments: [id, stamp])
 
             container.deletedAt = nil
             container.updatedAt = now
@@ -759,6 +780,11 @@ extension Operations {
             // intent is minted per TRASH ROW, and a cascade victim never
             // lists there), so voiding the container's is the whole job.
             try voidPurgeIntents(db, table: "container", rowID: id)
+            // A departed block can carry one: a build that does not fold it
+            // under this note's row lists it on its own, Delete Now and all.
+            for blockID in departedIDs {
+                try voidPurgeIntents(db, table: "block", rowID: blockID)
+            }
 
             // The container's LENSES revive by the exact-stamp contract —
             // BEFORE the block flips
@@ -790,7 +816,7 @@ extension Operations {
                           (SELECT block_id FROM container_block WHERE deleted_at IS NULL)
                     """,
                 arguments: [nowStamp, id, stamp, stamp])
-            for blockID in blockIDs {
+            for blockID in blockIDs + departedIDs {
                 try db.execute(
                     sql: "UPDATE block SET deleted_at = NULL, updated_at = ? WHERE id = ?",
                     arguments: [nowStamp, blockID])

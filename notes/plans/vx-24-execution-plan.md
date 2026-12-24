@@ -447,14 +447,16 @@ One implementer session per batch. One ladder over the run's whole diff.
 
 ### Batch 1c record
 
+**NOT DONE, and waiting on the architect:** two changes this brief does not allow, each traced under "Stopped on" below. (1) The Trash's search does not read the folded blocks (`Queries/TrashSearch.swift`, a third existing source file). (2) One test of batch 1b's own suite pins what the fix changes and is RED on this branch: `undoAndRedoStandAsideWhereTheWriterHasActedSince`.
+
 **LIVE STATUS** (flipped in the same commit as each piece)
 
 | Piece | Status |
 |---|---|
 | the mechanism re-traced | DONE (below) |
-| the Trash's block arm | IN-PROGRESS: the condition is settled (below), not written |
-| the note's restore | IN-PROGRESS: the same condition, not written |
-| the pins, each red on old | NOT-STARTED: they go in a new suite, `Tests/VariorumCoreTests/WorkingCopyTrashTests.swift`, beside the one brief item 4 changes |
+| the Trash's block arm | DONE: `Queries.trash`, one condition and its doc comment |
+| the note's restore | DONE: `restoreContainerRows` (`departedIDs`) |
+| the pins, each red on old | WRITTEN: `Tests/VariorumCoreTests/WorkingCopyTrashTests.swift` (11 tests, green with the fix), and `whatAnUndoTookBackIsInTheTrash` pins the one row (brief item 4). Seen red on the unfixed code; the check by revert is PENDING |
 | the whole core package and the MCP target | NOT-STARTED |
 
 **The mechanism, re-traced in the code** (each step read, none taken from batch 1b's record)
@@ -466,6 +468,14 @@ One implementer session per batch. One ladder over the run's whole diff.
 5. A purge of the note already takes them. `PurgeFamily.expandContainer` takes the blocks that died on the note's stamp through ANY slot of the note, whatever that slot's own date. So Delete Now on the note's one row leaves nothing behind it, and the janitor's 30-day arm takes the rest by their own stamp.
 
 **The condition, one for both edits.** A dead block belongs to its home note's row when the home died on the block's exact stamp. The restore adds the half the listing already has in its first condition: no slot of the block died on that stamp together with that slot's container. Without it, a block whose home is one note and whose place is another, both deleted with their book on one stamp, would come back with the wrong note. That state is reachable in today's app (set a block aside, put it back, move it to another note of the same owned book, delete the book with its notes), so it gets a pin.
+
+**Stopped on** (nothing built; each needs a word)
+
+1. **The Trash's search misses the folded blocks.** `Queries.trashSearch` finds a deleted note by "the texts a Put back would bring back" (its own doc comment, and SurfaceContracts: "every take that went into the Trash with it on its exact stamp"). Its statement for a note, `trashContainerTextsSQL`, reads them through slots that died on the stamp, as the restore did before this batch. Before the fold these blocks were found by their own rows; now they have none. Probed on the undone poem: "moth rests" finds the note; "tannoy", "cold bench" and "humming" find nothing, and Put back would return all three.
+   - *Proposed:* a second arm in `trashContainerTextsSQL`, the blocks whose home is the row's container and which died on its stamp, with the restore's own `NOT EXISTS`. Run as a probe beside the shipped statement: it returned the eleven takes of the eight blocks and nothing else, and its plan seeks every store table by index (`idx_block_last_container`, `idx_cblock_dead_block`, `idx_variant_block`). No table is read that `trashTables` does not already name. The pin is the probe's three searches.
+   - *The alternative:* leave it. The words are then unfindable in the Trash until the note is put back.
+2. **`undoAndRedoStandAsideWhereTheWriterHasActedSince`** (batch 1b's `WorkingCopyHistoryTests.swift`) says that Put back does NOT return the blocks that had left the note, and that the redo then brings them. Brief item 3 asks for the opposite, so its lines 549 and 566 fail (9 issues). The brief names one test to change and this is not it, so it is left as it was.
+   - *Proposed:* its second and third parts go; the first part (deleted by hand first) stays. What they guarded is pinned in the new suite, staged as it can still happen: `afterPutBackTheRedoFindsNothingLeftToDo`, and `theRedoBringsWhatAnotherDevicesPutBackLeft` in two cases (the note live, and the note deleted there since).
 
 ## 6f. Batch 3 — the published file in core
 
