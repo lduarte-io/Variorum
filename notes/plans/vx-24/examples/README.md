@@ -53,6 +53,20 @@ The first and third passages hold the same two sentences.
 - The file is never changed by reading it.
 - A file of a kind or a `variorum` number the reader does not know is refused in a plain sentence, and the page shows nothing from it.
 
+## Settled by her on 2026-12-24 (her words are in `../round-2-answers.md`)
+
+- **A reader's own mix lasts until the page closes.** Nothing carries it in the page's address and nothing is stored on the reader's device. Only a named reading can be linked. Carrying a mix in a link is "something we can add later": do not build it, and do not design it out. A file's ids are explicit and stable within that file for that reason.
+- **Publish hands the author the data file. A web page with the reader built in is an option at the same press.** So the reader exists as ONE self-contained page (no network, no storage, nothing uploaded) into which a file's bytes can be embedded. The Mac carries that same page for two uses: the publish sheet's preview, and the optional web page. The reader's lead proposes how the bytes are embedded.
+- **A published file opens in the reader and also imports into Variorum. A working copy opens only in Variorum:** the reader refuses a file whose `kind` is `working` in a plain sentence and shows nothing from it.
+- **The blog page offers "Download this edition":** the same bytes the page reads.
+
+## What the reader's lead should also know
+
+- The text of a take is the app's stored text: its own small Markdown, with a blank line inside one passage meaning two paragraphs of that one passage. What the app itself draws is in `Sources/VariorumCore/Domain/MarkdownRendering.swift`. The poem needs plain text and paragraphs only.
+- The Mac's decoder passes over a field it does not know and refuses an unknown `variorum` number or `kind`. Whether the reader should refuse unknown fields instead is the reader's lead's to say, back to this run: it decides one line of the format.
+- A blank take can be published on purpose ("leave this passage out"). It arrives as a take whose text is empty.
+- The kept prototype switches whole readings and accepts lists of plain passages. This shape replaces that stand-in.
+
 ## Not settled yet
 
-Whether the page's address carries a reader's mix; whether a published file also comes as one web page with the reader built in; whether the reader refuses a working copy; what a reader sees about the piece beyond its title (an author line, a date, take labels). Each is with the author.
+What a reader sees about the piece beyond its title (an author line, a date, the name of the note's own reading, take labels), and whether an untick is remembered between publications. Each is with the author; none changes the readings above.
