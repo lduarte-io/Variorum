@@ -31,6 +31,7 @@ import VariorumCore
 @MainActor
 struct CanvasUnplaceDragTests {
     /// A canvas with one card placed and one waiting, the bank open.
+    @MainActor
     private struct Board {
         let rig: CanvasDragRig
         let placed: String
