@@ -606,9 +606,9 @@ second half's.
 
 | Piece | State |
 |---|---|
-| A · The probe hears an Open: the keyboard told to leave and gone, every keyboard notice in order, the app's own Open spans, the note's screen each time the shell makes it | WRITTEN (`5feb24bda`), syntax checked only; NOT COMPILED: PENDING C |
-| B · The Open's UI test, and one recorded Open | WRITTEN (`d97348ea8`), syntax checked only; NOT COMPILED: PENDING C. A class of its own in a file of its own; the keyboard up at the press and put away before it, turn about in one launch, the launch's first Open apart |
-| C · `build-for-testing`, both schemes, Debug | **WRITTEN, BUILD HELD:** the stage holder asked for no app build while the 1.7 release compiles. Next, at "app builds free": the two build lines under "The Open arm's run", one at a time |
+| A · The probe hears an Open: the keyboard told to leave and gone, every keyboard notice in order, the app's own Open spans, the note's screen each time the shell makes it | BUILT (`5feb24bda`; compiled in C). That it reads right is PENDING the run |
+| B · The Open's UI test, and one recorded Open | BUILT (`d97348ea8`; compiled in C). Never run. A class of its own in a file of its own; the keyboard up at the press and put away before it, turn about in one launch, the launch's first Open apart |
+| C · `build-for-testing`, both schemes, Debug | **BUILT** 2026-12-24, on that code with nothing to fix: `VariorumMobile` answered `** TEST BUILD SUCCEEDED **` and `TK2SpikeUITests` answered `** TEST BUILD SUCCEEDED **`, each exit 0, no warning in this run's files. The four UI classes are in the test product and the new probe is in the Debug app. Not compiled in Release since these edits: owed before the merge request |
 | D · The Open arm's run commands | WRITTEN below, after part one's; the run-file edit tried on part one's products, nothing else run |
 | E · The stage turn: the tap whole (steps 1 to 4), then the Open arm, the five checks, the readings | NOT STARTED: waits on the claim line |
 
