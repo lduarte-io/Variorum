@@ -4,6 +4,44 @@
 
 **Not done (said first):** no hosted run. The fixes and the pins are written and the fixed state is BUILT; the old state is not. Every RED and GREEN of the hosted legs is PREDICTED. Two print-only programs read the built app off screen (THE OFF-SCREEN READING): that is evidence, not a hosted run. Nothing is walked. Three faults met beside the two tickets are not built (FOR THE ORCHESTRATOR 1 to 3).
 
+## THE FIX SESSION (2026-12-24, a fresh session; P0 came back red twice, the same three Canvas pins)
+
+**LIVE STATUS**
+
+| # | Piece | State |
+|---|---|---|
+| F0 | Reading, the two logs, the two bundles | DONE |
+| F1 | The trace | **DONE, before a line was changed: the RIG is at fault, not the product.** Below |
+| F2 | The diagnostic leg D1 (the orchestrator's, 11:58:22 to 11:58:37) | READ: 7 of 7 green, as this trace expects |
+| F3 | The rig finds the board, not the bank | NOT STARTED |
+| F4 | The pins require the card in hand; a failure prints its question, not the picture | NOT STARTED |
+| F5 | The off-screen check of the mended rig | NOT STARTED |
+| F6 | The fixed state rebuilt | NOT STARTED |
+
+**The mechanism.** The pins never touched the card: they pressed the mouse 11 points BELOW the window.
+- A pin asks the rig where the card's header is with `CanvasDragRig.windowPoint(boardX:boardY:)`, which converts a point of the board through the document of **the first scroll view found under the hosting view**. The rig took the canvas to hold one scroll view.
+- With the bank open and a card waiting in it, the canvas holds two: the board, and the bank's row of chips (`CanvasView.bankStrip`, a horizontal `ScrollView` that stands only while `bankCards` is not empty). In this run the first one found was the bank's.
+- The run's own words say it. The failed expectation printed the board it was asked of: `placedGrip: (186.0, -11.0)`, the window being 900 by 700 with y up. The header asked for is at (180, 77) of the board. The bank's row stands at (6, 634) of the canvas (the bank at 610, its margin 6, its line of words 14, a gap of 4). Then 6 + 180 = 186, and 700 - (634 + 77) = -11: both numbers, exactly. Through the board (its viewport at 0, 34) the same point is (180, 589).
+- A press outside the window meets no view, so no gesture began, `dragOffsets` stayed empty, and the release at the end unplaced nothing. The printed model says the same: `_dragOffsets` empty, `_boardDrag` nil, one card in the bank. The printed pictures, put back together from the log, are the same to the last byte at rest and at the "hold", in all three; the card's header is drawn at (180, 111) of the canvas.
+- Why the passing pin passed: `aWaitingCardHeldOverItsOwnBankLightsNothing` finds its chip through `windowPointFromSurface`, which converts through the hosting view itself.
+- Why no suite met it before: the three older pins that call `windowPoint` have the bank closed (`CanvasDragTrackingTests`, both) or open and empty (`droppingACardOnTheStripReturnsItToTheBank`), and an empty bank is a line of words, no scroll view. This suite is the first to take hold of a board card while another waits.
+- NOT TRACED: why the bank's scroll view comes first of the two. The mend does not lean on an order.
+
+**What this does and does not say of the fix.** The two red legs say nothing about the Canvas fix, for it or against it: no pin reached it. That a placed card is still picked up, and unplaced by a release over the bank, is D1's to show, and it does.
+
+**The two candidates against D1** (`CanvasBankHostedTests` 3, `CanvasDragTrackingTests` 2, `CanvasBankDropTests` 2). *Said as it is: this table was worked out from the trace before D1's reading reached this session, but D1 had already run, and no commit stands before it. Read it as a check of the trace, not as a prediction on record.*
+
+| If | Then | D1 |
+|---|---|---|
+| the rig is at fault (this trace) | all 7 green: none of the seven asks `windowPoint` for a point while a card waits in the bank | **7 green** |
+| the fix broke the pick-up | exactly 2 red: `aCardFollowsThePointerOneToOneInsteadOfHalfOfIt` and `droppingACardOnTheStripReturnsItToTheBank`. The other 5 green: a resize, a chip and the pure rule go by code the fix did not change | both green, so this one is out |
+
+**The other differences between the new suite and the old one, read and put aside:** the appearance set after the mount, the picture at rest, the picture inside the start poll, the grip computed once. None of them moves a point: the grip was already below the window when it was computed, before the drag began, in light and in dark alike. The chip's pin goes through every one of them and passes.
+
+**Two readings of the red legs this trace corrects.**
+1. *The long durations are not the gesture's poll.* That poll gives up after 3 s, and the guard, which printed no picture, took 5 s in all. The minute in each of the others is one failed expectation, `board.chipStands(at:in:)`, printing its arguments: two pictures of 10,080,000 numbers each, five lines of 37 to 50 MB. Three such failures are the 692 MB of each `console.log`, and each result bundle is 2.9 GB. The pins are mended so that a red costs seconds.
+2. *The result bundles* were read for screenshots, attachments, run-time warnings and per-case times (`xcresulttool`): no screenshot, no warning; the five attachments are the issues' own long texts. They hold nothing the console does not.
+
 ## LIVE STATUS
 
 | # | Piece | State |
