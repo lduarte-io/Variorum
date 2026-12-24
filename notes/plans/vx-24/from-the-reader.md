@@ -34,6 +34,25 @@ Kept current. Each handover of the reader's page is listed with what was checked
 
 Unchanged since their hashes were sent: `5-out-of-order.json` `f81bbcc9a442ced59edd453e80122f469c0771313897a2498b811848710dd18f` and `ids-that-are-field-names.json` `dc664368f20e96415a53af4a09ca3b02e02c92ba21147e4f43112741b02a54a7` (batch 3 tests the Mac's check and the published file's import on both).
 
+## Two more files in its folder (its outcome for each, given 2026-12-24 at 12:01 and again at 14:53)
+
+| File | SHA-256 | The reader | The Mac (batch 2a's first session, the same day) |
+|---|---|---|---|
+| `callouts.json` | `aca1f290724d69e99982fb625f41a009b236d236622557c3def3c38190198aca` | OPENS, on the reading "Once" ("The bell rings once." / "Somebody answers." / "Nobody comes."); the reading "Still" reads "The bell is still." in the first passage | opens |
+| `refused-callout.json` | `5a7800496f3ea67f602292c6c5d02b98112154e54602b6ef83d8450bed3f53f6` | REFUSED: its passage's callout has no `kind`; its mark is REFUSED-CALLOUT-2257 | refused, `malformed(at: "passages[0].callout.kind")` |
+
+In `callouts.json` each callout is well formed (a made-up non-blank kind, an empty colour and emoji; inside one callout the keys `default`, `comments` and an unknown one, passed over because the belt is not held inside a callout), and a `callout` key at the top level, on a take and on a reading is an unknown field there and passed over. None of the sixteen earlier files changed. The Mac's folder test gains the two rows in the plan's §6h.
+
+## Page 0.1.1: announced, NOT current (2026-12-24, 14:53)
+
+Built on the reader's side: the belt's twenty names, ids by canonical equivalence, the callout checked and not drawn. Version line 0.1.1, SHA-256 `5250ebca6820af5b857c8016db262b8556973d536eaf5286d4827d19eb038c8a`. Its lead names it current only after its own gate run has passed on it; until then 0.1.0 above stays the pinned page.
+
+## From its run on the Mac's own files (its builder's run, 2026-12-24; its own gate run and its lines are still to come)
+
+As its lead gave it, in short: all five files read through the controls on both routes with every line of the examples holding; the bytes in the page and the saved download equal the Mac's files; nothing on any ticks file's "not in the file" list was found in what a reader receives; the first edition unchanged after the edit; the three marked files refused at both its doors and at the chooser with no mark in any output. No fault found on either side.
+
+**One thing for the Mac side.** The ticks files never mention the callout, though examples 1 to 3 carry one on the middle passage (a kind, the colour "blue", an emoji). Owed by the batch that next touches the exchange files: each ticks file names the callout frame among what is in the file. And one question for her: a published file carries the passage's callout frame today, and she has not been asked whether it should (the plan's §6, "Noted for her").
+
 ## Owed to the reader's lead
 
 The Mac's own files with the author's ticks, the written check and a SHA-256 beside each (batch 3), and everything else `proof-with-the-reader.md` lists.
