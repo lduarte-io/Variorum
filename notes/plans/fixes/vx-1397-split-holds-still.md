@@ -629,7 +629,7 @@ This answers the objection on the record: shape B should not be built without a 
 
 **LIVE STATUS**
 
-**Part 1's second attempt met a freeze of the released app (VX-1435), not a failure of a new pin** (below). The pages pin is rewritten so that it does not go there; all four products are being built again, `clean` first. No revert's edit is in the tree. **Known remainder, not this batch's to fix (the architect's word): a waiting Compare board still takes a drop** (row 30 of the last table; the next batch's first item).
+**Part 1's second attempt met a freeze of the released app (VX-1435), not a failure of a new pin** (below). The pages pin is rewritten so that it does not go there. **READY: all four products are built with it and set aside (11:38 to 11:44); nothing has run on them. Part 1 whole comes first, then the three reverts.** No revert's edit is in the tree. **Known remainder, not this batch's to fix (the architect's word): a waiting Compare board still takes a drop** (row 30 of the last table; the next batch's first item).
 
 *Not done in this batch so far: part 1 of the clean run is RED BY NAME and has to run again whole; two of the 38 new pins are red; none of the three reverts has run, so every "red on the old code" is PENDING.*
 
