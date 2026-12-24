@@ -317,7 +317,10 @@ private final class TapEars: NSObject {
     private weak var watched: UIWindow?
     private let readout = TapReadout(frame: CGRect(x: 0, y: 0, width: 8, height: 8))
     private let finger = TapFingerWatch()
-    // In the page's side margin, above any keyboard: no door of the app's is under it.
+    // 2 to 18 pt from the left edge and 300 to 316 pt down: above any keyboard, and in
+    // the window only under the UI test's launch. The pages' rows start 8 pt in, so a
+    // row lying at that height has its first points under this: a test that presses it
+    // there puts the keyboard away and never reaches the row.
     private let keyboardAway = TapKeyboardAway(frame: CGRect(x: 2, y: 300, width: 16, height: 16))
 
     init(watchingTheScreen: Bool) {
