@@ -215,6 +215,24 @@ struct MCPWingFacesTests {
         #expect(MCPToolFacts.scopes(of: "list_arrivals") == [.book, .wing], "a note or a gathering reaches no book")
     }
 
+    /// **VX-1066:** `list_tags` — a client listing the tags the notes it can read wear,
+    /// logged on the wing it sent or on nothing — says so in the same words either way
+    /// (the table's fallback would say "used list tags", which the walk above lets pass).
+    @Test func listTagsSpeaksItsOwnWords() {
+        func said(allowed: Bool, count: Int, wing: String? = nil) -> String {
+            MCPPaneCopy.activityLine(MCPActivityFace.Line(
+                id: 1, clientName: "claude-code", act: "list_tags", targetKind: wing == nil ? nil : "wing",
+                targetID: wing, targetTitle: nil, allowed: allowed, count: count, at: "2026-10-14T00:00:00.000Z"))
+        }
+        for wing in [nil, "", "x"] as [String?] {
+            #expect(said(allowed: true, count: 1, wing: wing) == "claude-code listed the tags on its shared notes")
+            #expect(said(allowed: true, count: 3, wing: wing) == "claude-code listed the tags on its shared notes (3 times)")
+            #expect(said(allowed: false, count: 1, wing: wing) == "claude-code was refused listing the tags on its shared notes")
+        }
+        #expect(MCPToolFacts.rung(of: "list_tags") == .read)
+        #expect(MCPToolFacts.scopes(of: "list_tags") == [.note, .book, .gathering, .wing], "any grant reaches a note")
+    }
+
     /// **VX-261:** `list_my_activity` — a client reading its OWN
     /// recent acts, logged target-less like every read — says so in words.
     /// Red on the tree before it: the walk above stays green there (the
