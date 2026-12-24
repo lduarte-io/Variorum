@@ -111,6 +111,9 @@ struct CatalogWorld: Sendable {
     // book's rule names, deleted, and the hidden wing's live tag.
     var deadWalk = "", studioGarden = "", walkBook = "", goneBook = "", walkLanes = ""
     var hiddenDeadTag = "", atticTopic = ""
+    // VX-1065: a Home note under its own READ grant, sealed, one of its takes
+    // locked (every store).
+    var guarded = ""
 }
 
 /// One call of the walk.
@@ -334,6 +337,14 @@ struct MCPTwoStoreCatalogServerTests {
         for target in [StarTarget.post(w.second), .reading(w.traveler), .reading(w.interleavedGathering)] {
             try ops.setStarred(target, starred: true)
         }
+        // VX-1065: the note the read's own facts are read from — minted last,
+        // its seal set last (a seal refuses every write above it).
+        let guarded = try ops.createPost(title: "guarded")
+        let guardedBlock = try ops.newBlock(in: guarded.id, text: "Guarded words.", registeringUndo: false)
+        let guardedTake = try ops.branchVariant(guardedBlock.block.id, from: guardedBlock.variant.id)
+        try ops.lockVariant(guardedTake.id)
+        try ops.lockPost(guarded.id)
+        w.guarded = guarded.id
         return w
     }
 
@@ -559,6 +570,9 @@ struct MCPTwoStoreCatalogServerTests {
             ] {
                 try ops.setStarred(target, starred: true)
             }
+            // VX-1065: a hidden note's take locked, and a hidden note sealed.
+            try ops.lockVariant(w.secretTake)
+            try ops.lockPost(w.atticNote)
         }
     }
 
@@ -583,6 +597,7 @@ struct MCPTwoStoreCatalogServerTests {
         }
         _ = try h.operations.grantMCPAccess(client, spec(.read, .note, w.loose))
         _ = try h.operations.grantMCPAccess(client, spec(.read, .note, w.empty))
+        _ = try h.operations.grantMCPAccess(client, spec(.read, .note, w.guarded))
         // VX-977: write new — and only write new — on the pair.
         for note in [w.rungOne, w.rungTwo] { _ = try h.operations.grantMCPAccess(client, spec(.writeNew, .note, note)) }
         return connection

@@ -20,6 +20,8 @@ import VariorumCore
 /// **What it carries besides (R-13nb-11):**
 /// - `entry_date` where the note carries one (read-only here; set at create —
 ///   R-13nb-26 (b));
+/// - `locked: true` on a take whose guard is on and `sealed: true` on a sealed
+///   note, on a live read only (a saved version is born sealed);
 /// - `books`: the BOOKS holding the note that THIS CLIENT MAY READ, each with
 ///   the chapter it is filed under (AF-10 (f): a book the grant does not reach
 ///   keeps its name — names stay with grants; a dangling chapter pointer reads
@@ -202,7 +204,7 @@ enum MCPNoteStructure {
         for row in try Row.fetchAll(
             db,
             sql: """
-                SELECT v.id, v.block_id, v.label, v.working_text, v.status, v.parent_variant_id
+                SELECT v.id, v.block_id, v.label, v.working_text, v.status, v.locked, v.parent_variant_id
                 FROM json_each(?) j
                 JOIN variant v ON v.block_id = j.value
                 WHERE v.deleted_at IS NULL AND (v.status = 'active' OR ?)
@@ -297,6 +299,9 @@ enum MCPNoteStructure {
                 if options.idsOnly { entry["sha256"] = MCPTextDigest.sha256(text) } else { entry["text"] = text }
                 if let label: String = take["label"] { entry["label"] = label }
                 if (take["status"] as String) == "archived" { entry["archived"] = true }
+                // The take's guard, while it is on (the live read's alone, as
+                // the note's `sealed` is).
+                if liveNoteID == nil, take["locked"] as Bool { entry["locked"] = true }
                 if let commitLists { entry["commits"] = commitLists[id] ?? [] }
                 if options.withLineage, let parent: String = take["parent_variant_id"] {
                     for (key, value) in parents[parent] ?? Self.beyondGrantParent { entry[key] = value }
@@ -350,10 +355,14 @@ enum MCPNoteStructure {
             let tags = try Queries.wornTags(db, noteIDs: [noteID])[noteID] ?? []
             answer["tag_ids"] = tags.map(\.id)
             answer["tags"] = tags.map(\.path)
-            // The note's word target, present only when it has one.
-            if let target = try Int.fetchOne(
-                db, sql: "SELECT word_target FROM container WHERE id = ?", arguments: [noteID]) {
-                answer["word_target"] = target
+            // The note's word target, present only when it has one, and its
+            // seal, present only while it is on — whoever sealed it, her own
+            // seal or a sealed book's. The live read's alone: a saved version
+            // is born sealed by construction, so there it would say nothing.
+            if let note = try Row.fetchOne(
+                db, sql: "SELECT word_target, locked FROM container WHERE id = ?", arguments: [noteID]) {
+                if let target: Int = note["word_target"] { answer["word_target"] = target }
+                if note["locked"] as Bool { answer["sealed"] = true }
             }
         }
         if let trayAnswer { answer["tray"] = trayAnswer }

@@ -375,10 +375,13 @@ enum MCPToolCatalog {
             sentence saying it is empty, naming it, in place of empty text. With with_ids: true it returns \
             JSON instead — the note's blocks in order, each with its block_id, its name if the \
             author named it, shown_take_id (the take the block shows), every take (take_id, label, \
-            chosen, text — each text once, on its take) and its comments — the ids add_take, \
+            chosen, text — each text once, on its take — and locked: true while it is locked, so its \
+            text can't change: lock_take and unlock_take) and its comments — the ids add_take, \
             add_comment and save_lens address — plus the note's \
             entry_date, its tag_ids and tags (the paths of the tags the note itself wears, as the \
-            header lists them), its word_target when it has one (set_word_target sets it) and the \
+            header lists them), its word_target when it has one (set_word_target sets it), sealed: \
+            true while the author keeps it sealed (nothing written in it can change until they \
+            unseal it) and the \
             books (and chapters) holding it that you can read. Ids are live: the \
             author's own merges and divides make new blocks, so an id can go stale between calls \
             (a write with a stale id is refused) — read again to get current ids. with_commits: true \
@@ -391,7 +394,8 @@ enum MCPToolCatalog {
             take's parent_take_id; a relative outside what you can read is left out, and \
             beyond_reach says so — a take's parent you can't read shows only \
             parent_beyond_grant); with_lenses: true (its saved lenses and the take each shows per block); \
-            with_versions: true (its saved versions — version_id reads one, in either form). \
+            with_versions: true (its saved versions — version_id reads one, in either form, and a \
+            version's read says neither locked nor sealed). \
             lens_id reads the note through one of its lenses, in either form: each block shows the \
             take the lens shows there, else its chosen take; with with_ids each block's \
             shown_take_id is that take and via says which ("lens" or "chosen"), and chosen still \

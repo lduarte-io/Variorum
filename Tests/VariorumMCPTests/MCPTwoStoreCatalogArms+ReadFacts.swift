@@ -1,0 +1,24 @@
+import Foundation
+import MCP
+
+@testable import VariorumMCP
+
+// THE CATALOG'S ARMS for the facts `read_note` carries by asking and by its
+// locks and seals (VX-1065; `notes/plans/vx-1169-execution-plan.md`): a readable
+// note wearing each fact, and the same asks on hidden notes that wear them too —
+// one shape, whatever is asked.
+
+private func s(_ string: String) -> Value { .string(string) }
+
+extension MCPTwoStoreCatalogServerTests {
+    static let readFactsArms: [CatalogArm] = [
+        CatalogArm(label: "read_note · a sealed note with a locked take, with ids", tool: "read_note") { w, _ in
+            ["note_id": s(w.guarded), "with_ids": .bool(true)] },
+        CatalogArm(label: "read_note · a sealed note with a locked take, ids_only", tool: "read_note") { w, _ in
+            ["note_id": s(w.guarded), "ids_only": .bool(true)] },
+        CatalogArm(label: "read_note · a hidden note whose take is locked, with ids", tool: "read_note") { w, _ in
+            ["note_id": s(w.secretNote), "with_ids": .bool(true)] },
+        CatalogArm(label: "read_note · a hidden sealed note, with ids", tool: "read_note") { w, _ in
+            ["note_id": s(w.atticNote), "with_ids": .bool(true)] },
+    ]
+}
