@@ -491,3 +491,32 @@ The record is accepted. Checked, not trusted: the eight commits `aee855c32`…`e
 **Not in this batch:** the canon lines in SyncSpec and AppSpec (the closeout's); any change inside `merge`'s body; any §7 repair; either "arriving dead" set; VX-1279; VX-1407's fix; any face or wording.
 
 **The record:** LIVE STATUS first; per deliverable what was built and where, the pins and their evidence, the seven reverts' result lines, the randomized test's two runs, the whole run's line and known issues, every existing test that had to change and why, anything found outside. Your final message is a short summary pointing at the record. **The environment traps: this file's section 6, binding verbatim.**
+
+#### BATCH 1 RECORD
+
+**BATCH 1 IS OPEN (2026-12-24).** Not done yet: everything marked NOT STARTED or PENDING below. A fresh session finishes the batch from this record and the brief above alone. No revert is in flight.
+
+##### LIVE STATUS
+
+| # | Piece | Status |
+|---|---|---|
+| R | Required reading | DONE |
+| 1 | The schema commit: `sync_sent`, `v1_41_sync_sent`, the local-only registration, the recreation map | NOT STARTED |
+| 2 | The digest (D-2) and its unit tests | NOT STARTED |
+| 3 | Written before the call (D-3) and its pins | NOT STARTED |
+| 4 | The one function, its two call sites, the clears, the harness invariant, the counters (D-4, D-6, D-7) | NOT STARTED |
+| 5 | The echo check (D-10): the hook, the harness, the Debug app's wiring | NOT STARTED |
+| 6 | The pins flip (all but the put-back pin) | NOT STARTED |
+| 7 | New pins a to h | NOT STARTED |
+| 8 | The randomized test without its set-aside: the default seeds, then 1 to 1000 | NOT STARTED |
+| 9 | The seven reverts | NOT STARTED |
+| 10 | Existing suites green unmodified; every outside file that had to change, listed first | NOT STARTED |
+| 11 | The whole core run, then `PurgeSweepTeardownTests` alone | NOT STARTED |
+| 12 | The final comment pass | NOT STARTED |
+| 13 | What is OWED to the orchestrator, listed | NOT STARTED |
+
+##### Tests outside this batch's own files that have to change (each listed before the change)
+
+| File | Change | Reason |
+|---|---|---|
+| `MigrationTests.swift` (`expectedTables`) | one name added, `sync_sent` | The pin is the exact list of a migrated store's tables; every new table joins it in the commit that creates it (the file's own standing ritual) |
