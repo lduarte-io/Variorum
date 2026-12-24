@@ -2,7 +2,7 @@
 
 ## FOR A LATER READER
 
-**Not done here:** the procedure has not been run. Nothing in it waits for the author any more: the check may reset its test account (R-1259-10) and goes as designed (R-1259-11). This file is the design made executable: eight traces, a build, and the steps a runner follows under a stage claim. The functions that touch the screen have never run live.
+**Not done here:** the procedure has not been run. Nothing waits for the author before it can start: the check may reset its test account (R-1259-10) and goes as designed (R-1259-11). This file is the design made executable: eight traces, a build, and the steps a runner follows under a stage claim. The functions that touch the screen have never run live.
 
 **What it is.** Her ruling of 2026-12-23: before 1.7 is public, an upgrade from 1.6 that holds unsent changes is tried on a disposable old client. The client is the dev store on the Pro with the test account `del`, a Debug build of 1.6 (`1e2e7a2c4`, whose code is the published 1.6's), and a Debug build of 1.7.
 
@@ -36,7 +36,7 @@
 |---|---|
 | The branch brought level with main | DONE (`a47e6e212`) |
 | The cold review, round 1 | 0 blocker, 5 major, 5 minor, 1 nit; all eleven agreed and fixed (THE LADDER) |
-| The cold review, round 2 | 0 blocker, 2 major, 7 minor, 3 nit; all twelve agreed. IN PROGRESS: the driver and the steps that call it (1, 3, 4, 5, 7, 9, 10, 11; `95cbb3352`), the words of this document (2, 6, 7, 12; `189391c66`), the deploy checklist's sentence (8) and the run's record (6, 12) are done. Next: the ladder's table |
+| The cold review, round 2 | 0 blocker, 2 major, 7 minor, 3 nit; all twelve agreed and fixed (THE LADDER). A fresh reviewer reads the fixes next |
 | The 1.6 checkout (`1e2e7a2c4`, detached, `~/dev/variorum-vx-1259-old16`) | DONE; clean after the build |
 | The 1.6 Debug build | DONE — "** BUILD SUCCEEDED **"; 1.6 (14057), bundle `io.lduarte.Variorum.debug`, at `~/Library/Developer/Xcode/DerivedData/variorum-16-oldclient/Build/Products/Debug/Variorum.app`. The published 1.6 is build 14054 (`91812f834`); the three commits between it and `1e2e7a2c4` change files under `notes/` only. Signed by the same team as the 1.7 product, so both reach the same keychain items |
 | The 1.7 Debug product | FOUND, not rebuilt — 1.7 (17125), `~/Library/Developer/Xcode/DerivedData/variorum-17-look-vx1259/Build/Products/Debug/Variorum.app`; main's code is identical to its tree outside `notes/` |
@@ -356,6 +356,27 @@ Each entry is a place where the design needed a decision. The rulings are the or
 | 11 | NIT | `del`'s last recorded state is known. | Quote it. | Trace 7 quotes it; A0 still reads today's. | `bbe45eee6` |
 
 **Found while applying, not the reviewer's.** The check would have emptied the other effort's Open list. That list is a preference shared by every library, not in the folder, and a library that does not hold its notes clears it; the 1.6 release's walk met this twice (`notes/plans/vx-1110/step0-walk.md`). `oc_prefs_keep` and `oc_prefs_back` keep the preferences before each window and put the two list keys back after it, and name every other key that differs. Pinned over a preferences domain of the pins' own (`cb4772b8b`; trace 8, A17 and B9).
+
+### Round 2 — Opus, cold, a fresh reviewer, on tip `dcf59d347`
+
+0 blocker · 2 major · 7 minor · 3 nit. All twelve agreed by the orchestrator. Each was traced here before it was changed. The pins were written first and run on the edition the review read: "PINS: 56 red"; on the edition that answers it, "PINS: 0 red". All fifty pins of round 1 are green on both. The old edition's own line is quoted below where a finding is about behaviour. Every one of those pins reads "ok" now.
+
+| # | Severity | Finding | Ruling | What changed | Commit |
+|---|---|---|---|---|---|
+| 1 | MAJOR | The library's passphrase was typed without knowing where the keyboard is. A field out of view would send it, in the clear, into the quick entry behind Settings. | Two checks at every place a secret is typed: the field's centre inside its window, scrolled there; the keyboard in a field that hides what is typed. Otherwise STOP before the helper runs. | One way to type a secret, `oc_into`, used by the export, the sign-in, the set-up and the join. The keyboard must also be in the very field that was clicked. "PIN secret: the field lies below the Settings window and the pane will not scroll: RED (exit 0, …) - … S1 written", and "PIN secret: that field, and the typing helper was never called: RED"; the same pair for a click that did not take, in all four places. | `95cbb3352` |
+| 2 | MAJOR | What Window B's end means for the publish was wrong for a FAIL and missing for a STOP. | Write in R-1259-11, and A-1259-7 for a stop with the send not shown. Nothing may read a STOP as a pass. | The end of WINDOW B, "When a step stops", the reader section and entry 1. What a stop AFTER the send means was found unruled: entry 9, PROVISIONAL. | `189391c66` |
+| 3 | MINOR | The app's own failures were printed as STOP. | FAIL when the app's own error line is on screen, in the export, the set-up and the join. | `oc_app_well` and `oc_round`. "PIN own words: the export fails: RED … STOP (PIN): the export never said 'Written: …' (SQLite error 1: disk I/O error)"; "PIN own words: the join's first round is refused: RED … STOP (PIN): the join never confirmed its first round". Because the word now comes at once, the rule that reads "Sync error" twice at B3 and B6 covers the sheet's own line too. | `95cbb3352`, `189391c66` |
+| 4 | MINOR | A window run again put back the first run's Open list. | Mark the kept file as spent once it is put back. | `oc_prefs_back` renames it. "PIN preferences: the same window again keeps a fresh list: RED … the preferences of window A were kept already". | `95cbb3352` |
+| 5 | MINOR | Nothing checked which 1.7 is opened. | A tree check at A0 and B0 with an allow list only the orchestrator writes; both apps' numbers asserted; the two paths kept in the run folder. | `oc_tree`, `products.env`, `oc_number`. "PIN product: a 1.7 with another build number: RED (exit 0, …) - … the next launch opens 1.7 (17126)"; "PIN product: a later shell opens the run folder's 1.7, whatever its own OC_NEW says: RED". Run once on the real files, read only: "main's code is the product's (4906e40d7)". | `95cbb3352` |
+| 6 | MINOR | Text her answers have overtaken. | Bring it level, and name R-1259-10 and R-1259-11 where the runner looks. | The reader section, LIVE STATUS, WINDOW A, A1, B10, entries 1 and 2; in the run's record only the lines the review names. | `189391c66`, `3dbe7dfc9` |
+| 7 | MINOR | The driver's launches lacked the walk script's window-frame guard. | Add it to all three, with the saved frame under the same keep and put-back as the Open list. | `oc_frame_reset` and `oc_frame_check`, their four pure parts letter for letter the script's (pinned). "PIN frame: the notice launch, the window partly off the display: RED (exit 0, …)", and the same for the held and the road launch. No launch runs while the preferences are not kept. | `95cbb3352`, `189391c66` |
+| 8 | MINOR | The deploy checklist's sentence about the test road was known to be wrong. | Correct that one sentence now. | Corrected; it ends with when the first-run walk may start. | `3dbe7dfc9` |
+| 9 | MINOR | A second stop at one step jammed, and some copies were never deleted. | The time in both names; B10 lists `copies-*`. | `oc_aside` puts the time after a stop's name, `oc_copies_aside` does the copies. "PIN stop: the slot aside at A8 a second time: RED … Variorum-dev-oldclient-stop-A8 already exists - never merge into a folder". | `95cbb3352` |
+| 10 | NIT | B2 and B5 skipped `oc_whats_new`. | Add it. | Added. | `95cbb3352` |
+| 11 | NIT | A missing copy gave a Python traceback. | Check that the file exists; print STOP. | A copy also needs the mark that the app said it was written. "PIN compare: a copy that was never taken: RED … sqlite3.OperationalError: unable to open database file". | `95cbb3352` |
+| 12 | NIT | VX-1400 was "a ticket" here and missing from the run's record. | Name it. | Named in both places here, and listed in the record. | `189391c66`, `3dbe7dfc9` |
+
+**What only a live run can show.** The pins stand on stand-ins for the screen. Three things about the real app are read here for the first time, all in Window A: that a sheet answers to System Events as `sheet 1` of its window, that a field which hides its text answers "AXSecureTextField" while it holds the keyboard, and that a wheel turn moves the Data Safety pane. If one is not so, the step stops with nothing typed: at A4 for the sign-in, at A6 for the set-up sheet (the join's sheet is the same view), at A8 for the pane.
 
 ## THE DRIVER
 
