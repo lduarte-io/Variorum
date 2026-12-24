@@ -982,7 +982,19 @@ The first is new. The second to the sixth are the import's and export's existing
 
 ### The closer's record
 
-*(The implementer writes here, LIVE STATUS first.)*
+**No revert is in flight.** Before a deliberate break goes in, this line says so and names the file.
+
+**LIVE STATUS** (flipped in the same commit as each piece)
+
+| Piece | Status |
+|---|---|
+| 3. the reader's two rows in the folder test | OPEN. Checked first: all eighteen files' SHA-256 are the ones recorded (sixteen in batch 3's table, two in `from-the-reader.md`). The run is PENDING |
+| 1. the undo hint on the two new receipts | NOT-STARTED |
+| 2. a file cut short refused as damaged | NOT-STARTED |
+| the rehearsal, red and then green | NOT-STARTED |
+| the app targets compiled | NOT-STARTED |
+
+**The check for a file cut short, settled before its first line of code.** It is one pure question about bytes in `DocumentImporter.swift`, asked where `notJSON` is answered today, inside `variorumFile(in:)`, which both a picked file and each file of a folder already go through: a byte-order mark passed over, then whitespace, then `{`, then whitespace, then `"`. Yes: a new failure of the door's own, never one of core's, so `VariorumFile.open` and its `Failure` stay as they are. In a folder the existing answer covers it, since anything that check finds there is a Variorum file.
 
 ## 7. Ledger
 
