@@ -295,13 +295,131 @@ Then one review ladder over the whole diff (`notes/REVIEW_PROMPT.md` verbatim; t
 
 Reading, writing and git only: the machine is in a quiet stretch, so nothing in this turn was built or run. Every line of Swift committed here is uncompiled until the first build says otherwise.
 
-**LIVE STATUS** (one line per piece; opened 2026-12-24 15:41)
+**LIVE STATUS** (one line per piece; opened 2026-12-24 15:41, last written 2026-12-24 15:45)
 
-- Piece 1, the icon (`MeasuringIcon`): NOT STARTED.
-- Piece 2, the entitlements and the identity (D-3's lines): NOT STARTED.
-- Piece 3, the mark: NOT STARTED.
-- Piece 4, the start and the app entry (D-1, Road A): NOT STARTED.
-- Piece 5, the five traces (T1 to T5): the reading is done; the writing is NOT STARTED.
+- Piece 1, the icon (`MeasuringIcon`): WRITTEN (`aab01635c`). Drawn by a standard-library script kept outside the repo; the picture was looked at. PENDING on the first build: that the asset compiler takes it while the app's own `Shared/AppIcon.icon` is still among the target's files.
+- Piece 2, the entitlements and the identity: WRITTEN (`d098e3d6e`), D-3's lines and no other line of the project file. PENDING: the built product's identifier, name, entitlements, and both `DEBUG` and `MEASURING_BUILD` in its compile flags.
+- Piece 3, the mark (`Measuring/MeasuringMark.swift`): WRITTEN, UNCOMPILED (`b8799917d`). PENDING: that it compiles, and all of A6.
+- Piece 4, the start and the app entry (`Measuring/MeasuringStart.swift`, `VariorumMobileApp.swift`): WRITTEN, UNCOMPILED (`d7ec57be8`). PENDING: that it compiles, and all of A1 to A3.
+- Piece 5, the five traces: WRITTEN below, all read from the code, none of it run.
+- NOT DONE this turn, by its brief: any build, run, test or simulator boot; evidence lines A1 to A6 and A8. A7 holds at every commit so far (the check's output is below).
+- Next: the first build, Debug by name (see P-A2), then A1 to A8.
+
+**What was found on the way to the pieces** (read from the code)
+
+- *New files join the target by themselves.* In `project.pbxproj` the target `VariorumMobile` lists `VariorumMobile` and `Shared` under `fileSystemSynchronizedGroups` and has no exception set for either, so the files under `VariorumMobile/Measuring/` and the icon set need no project line. `VariorumMeasuring.entitlements` stands beside those folders and is in no target.
+- *How the target gets `DEBUG` today.* From the PROJECT's Debug configuration alone: `SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)"`. The phone target had no value of its own. Its new value is `"MEASURING_BUILD $(inherited)"`, which inherits the project's and so keeps `DEBUG`.
+- *Without the flag the app entry is today's file.* With the `MEASURING_BUILD` arm taken out, `VariorumMobileApp.swift` is byte-identical to `6408d89d6` (checked by a script over the text). The whole edit is the bootstrap's one line in `init()`; the root's switch, services, scene phase and relock are untouched.
+- *D-4 (b), stronger than the design asked.* `AppBootstrap` builds its `AppSession`, and with it `Operations`, inside `finish`, before the root ever sees `.ready`; and `AppDatabase.install` must come before anything constructs `Operations`. An install made by the root at `.ready` would therefore be late by that contract. So the two installs are made by the opener itself, off the main actor, before it hands the library to the bootstrap. This works with no protected line because wrapping a rebindable view a second time returns the same view and the same binding (`AppDatabase.asRebindable`). The `.ready` arm needs no guard and no edit: the bootstrap cannot reach `.ready` without the value the opener returns after installing. The dependency library's `prepareDependencies` writes one lock-guarded shared table, so the thread it is called from does not matter (read in the pinned 1.14.1's source). A line in the log's `measuring` category says when it happened.
+- *If the install were ever late,* the sign would be a second store at `Application Support/Variorum/variorum.sqlite` beside `Variorum-dev/`, or a "has already been accessed or prepared" warning in the log. A1 looks for both.
+- *One group of pins will go red for a measuring-only reason,* in the Mac's suite and not the phone's: `OneSyncKeysLeafCompositionTests` counts the places the product constructs `KeychainSyncKeysLeaf` and `ProtectionSystem`, over all three source folders. The start is a second place for each. Nothing was bent to hide it.
+
+**The D-3 check, over the tip `d7ec57be8`** (`git diff --name-only 6408d89d6 HEAD`):
+
+```
+App/Variorum/Variorum.xcodeproj/project.pbxproj
+App/Variorum/VariorumMeasuring.entitlements
+App/Variorum/VariorumMobile/Assets.xcassets/MeasuringIcon.appiconset/Contents.json
+App/Variorum/VariorumMobile/Assets.xcassets/MeasuringIcon.appiconset/MeasuringIcon.png
+App/Variorum/VariorumMobile/Measuring/MeasuringMark.swift
+App/Variorum/VariorumMobile/Measuring/MeasuringStart.swift
+App/Variorum/VariorumMobile/VariorumMobileApp.swift
+notes/plans/vm-297-phone-editor-measuring-build.md
+```
+
+#### T1 — what a first run writes to the keychain (for A4; read from the code, not run)
+
+Every `SecItemAdd`, `SecItemUpdate` and `SecItemDelete` in the phone build's sources is in three files: `Shared/Protection/ProtectionKeychain.swift`, `Shared/Protection/ICloudAppleKeysLeaf.swift`, `Shared/AuthSession.swift`. The core has none. The scope below is `Variorum-dev`.
+
+| Call site | Item (service · account) | In this build, signed out, first run | Synchronizable | Group |
+|---|---|---|---|---|
+| `ProtectionKeychain.upsert`, from `KeychainCustodyLeaf.writeCustody(.silent)` | `io.lduarte.Variorum.library-key` · `Variorum-dev-<16 of the key's fingerprint>-silent`, labelled with the library's id | ONE item added, at the creation | No (this device only, when unlocked) | none named, so the app's first and only group |
+| the same, from `KeychainMemoryLeaf.writeMemory` | `io.lduarte.Variorum.memory` · `Variorum-dev-<library id>` | ONE item added at the creation, UPDATED at each later write (every relaunch after a kill writes it: T5) | No (the same class) | the same |
+| `ProtectionKeychain.delete`, from `KeychainMemoryLeaf.deleteMemory` | the memory items of OTHER libraries of this scope | none on a fresh install; after the app is removed and put back, the earlier library's memory item (iOS keeps an app's keychain items when the app is removed) | No | only what this app can see |
+| `ProtectionKeychain.upsert` / `addGated` / `delete`, from `KeychainSyncKeysLeaf` | `io.lduarte.Variorum.sync-keys` · `Variorum-dev-<account>-silent` or `-touchid` | none: only an account act writes it, and no account is signed in | No | the same |
+| `ProtectionKeychain.addGated` / `delete`, from `KeychainCustodyLeaf` (Face ID item) | `library-key` · `…-touchid` | none: only Use Castle, chosen in Settings, makes one | No | the same |
+| `ICloudAppleKeysLeaf.addAppleKey`, and `delete` with the synchronizable flag | `io.lduarte.Variorum.apple-key` · `Variorum-dev-apple-key-<id>`, in the SHARED group by name | NOT REACHABLE: the leaf is constructed only as `ProtectionSystem.init`'s default, and the start passes its own | (Yes) | (the shared group) |
+| `KeychainAuthStorage.add` / `deleteItem` (the sign-in's storage) | `io.lduarte.Variorum.auth` · `Variorum-dev-session-bound` | none: this bootstrap's sign-in store is in memory, so not even a sign-in would write it | No | the same |
+| `LegacyPasteInCleanup.clear` (two deletes) | `io.lduarte.Variorum.sync` · `supabase`, `io.lduarte.Variorum.fragments-auth` · `session` | NOT REACHED: `AppServices.runRetiredCredentialSweep` returns at once unless the store is the real one | No flag, no group | (only what this app can see) |
+
+**Plainly:** a first run adds two items, both for this device only, neither synchronizable. No call names a group except the iCloud leaf's, which this build never constructs. A keychain call that names no group adds to the app's first group and searches or deletes only in the groups the app is entitled to; under D-3 that is one group, this app's own. So nothing on the list can land in, be read from or be deleted from a group another app of the team can reach. That last step rests on the SIGNED build carrying D-3's entitlements, which is ledger row 11's reading and is PENDING.
+
+Two things to know: removing the app leaves its two items behind in its own group; and the library's files sit in the app's container, which iOS includes in a device backup as it does today's app's.
+
+#### T2 — every way this build could reach a network (for A8; read from the code, not run)
+
+There are no custom URL sessions and no raw connections: every client uses `URLSession.shared`.
+
+| Client | Constructed by | Signed out, on the dev store |
+|---|---|---|
+| `AuthSession` (sign in, create an account, refresh, sign out, re-authenticate) | `AppBootstrap.authority`, once | **CAN RUN, and no fence covers it.** The door: Settings ▸ Protection ▸ *Sign in…*, then *Sign In* or *Create Account* in the Account sheet (also Return in its password field). Refresh and sign-out need a session first |
+| `SupabaseTransport` (the sync rounds) | `AppServices.connectSyncIfAllowed`, after `guard sync.allowsSync` | No. The A4 fence: a dev store never configures a chain, signed in or not |
+| `AccountLifecycleClient` (the hosted-sync reading, account deletion) | `AppServices.refreshHostedSyncStatus`, `deleteAccount` | No request while signed out (it asks for the session first and is refused). It would run by itself the moment someone signed in: the Account sheet's hosted-sync section asks on appearing |
+| `AccountVaultClient` (the key vault) | `WireVaultLeaf.live`, `ProtectionSystem.init`'s default | Never constructed: the start passes `UnreachableVaultLeaf` |
+| `KeyVaultClient` | nothing in the app | Never constructed |
+
+- *What lifts the A4 fence.* Two launch environments, each a walk's: a walk project's URL and key, or the production test road with its list of accounts. A launch from the home screen carries neither, and rule 3 forbids setting them.
+- *The sync row has no door here:* on a dev store it reads "Sync off (dev store)" and offers none. The Protection screen's *Sign in…* is the one door on screen.
+- *Not requests of the app's own:* a link in a note's References or on a book's Read page is handed to the system, which opens Safari. `NWPathMonitor` sends nothing and starts only with a sync chain. The system's own services (the keyboard, dictation, a universal clipboard after a Copy) are outside the app.
+
+**PROPOSED, P-A1, not built: a refusal under the shared session.** One file in `VariorumMobile/Measuring/`, about 25 lines: a `URLProtocol` subclass that claims every request, fails it at once with `URLError(.notConnectedToInternet)`, and writes one log line saying a request was refused (no address, no body). The start registers it with `URLProtocol.registerClass` before it makes the bootstrap. The shared session is the one that takes classes registered this way (known from Apple's documentation, not checked here; the log line in A8 is its proof), and every client above uses the shared session. Nothing could then leave, whatever door was pressed or whatever environment was set, and the sign-in door would say the app's own offline sentence. It touches no protected file. A8 then has a positive proof: press *Sign in…* with made-up words and read the refusal line. Left out on purpose: hiding the door, which would need a line in a protection face.
+
+#### T3 — the made-up catch-up through the unchanged pull (for D-5; read from the code, not run)
+
+**It is reachable.** An in-process `SyncTransport` and a made-up `SyncKeyProviding`, both in the measuring build's own files, can feed made-up rows through `SyncEngine.pull()` and its one apply transaction. Everything needed is public in the core. No server, no line of `Sync/` or protection. Each gate, in the order the round meets them:
+
+1. *The A4 fence* is `SyncSession`'s, not the engine's. The probe makes a `SyncEngine` directly, as a value, and never touches `SyncSession`.
+2. *The database.* The engine reads the ambient `\.database`, which is the library the start installed. Met.
+3. *The account binding.* `accountBinding` is nil by default and then says nothing. Met by leaving it out.
+4. *The keys.* `currentKeys()` returns `SyncEncryptionKeys`, whose initializer is public: a random key, a made-up id, and `KeyProofMaterial(master:)` from another random key. Met.
+5. *The device's identity.* `deviceIdentity()` may return any string. Met.
+6. *The lockstep check.* The transport's `schemaVersion()` answers `SyncSchema.lockstepVersion`, which is public. Met.
+7. *The challenge and the proof.* The transport's `fetchChallenges` answers any strings; the proof the engine computes is handed back to the same made-up transport, which need not check it. The enrolment road is never taken. Met.
+8. *The seal.* Arriving values in the encrypted columns must open under the key in 4: the transport seals them with the public `PayloadCipher.seal` over `SyncTable.encryptedColumns`. Met.
+9. *The order.* `serverSeq` must rise and must pass the stored cursor, which the transport is handed as `since`; the second window is empty. A row must come after the rows it points at (container, block, variant, placement). Met. `SyncRow.fetchAll` can lift a seeded note's rows as the pattern, with fresh ids.
+10. *The stage and the one-writer belt* hold as long as one probe runs at a time.
+
+*Marking the writer.* `SyncEngine.init` takes a public `ApplyProfileHook`, off by default, that reports each phase as it ends: `belt` ends just after the writer is entered, `commitPrep` just before the commit, `applyTransaction` once the whole apply is back. That gives the record the entry and the release with nothing changed.
+
+*What to watch.* How long the writer is held is set by how many rows are sent, so it is measured, not chosen. The app's own round first lands pending typing (`AppSession.flushPendingTypingBeforeRound`); the probe should call it first to be like one. Rows for a note that exists here would meet it as locally changed, since nothing in this library was ever accepted by a server, and a differing text would then land as a second take: a fair test of a catch-up reaching the open note, but it must be chosen, not stumbled on. The repairs that follow every apply run too. The library's stored cursor moves, which harms nothing in a library that never syncs. Not built.
+
+#### T4 — the screens before the shell (read from the code, not run)
+
+*First launch.* The system's launch screen; then `.opening`, a plain empty ground (`MobileStoreOpeningView`, no button); then the words card, `.newLibraryWords`, titled "Your twelve words", with ONE button, **"I've written them down"** (that exact text is also its accessibility label); then `.opening` again while the store opens and migrates; then the shell. Nothing on this path raises a system prompt.
+
+*After a kill and a relaunch.* The launch screen, `.opening`, the shell. No button.
+
+*A road past the card without pressing it.* The library is already whole when the card shows: its file, its key file, its custody item and its memory item are written before the state changes. A kill while the card is up and a second launch therefore go straight to the shell, and the card does not come back. On a simulator this needs no driver, no label and no press: launch the app, terminate that app on that simulator, launch it again. PENDING a run.
+
+*Off the ordinary path,* each with its buttons: the lobby (`.roadLobby`, "Open your library": "Open", "Use your twelve words instead", "Open with the words", "Unlock with Face ID", or "Start a New Library" when no key file is left); the missing library (`.libraryMissing`: "Start a New Library"); the interlude (`.roadInterlude`: "OK", or "Not now" and "Use it", or "Always ask instead" and "Set it up again"); a failed open (`.failed`: "Retry"). None is expected here. In the Terminal voice the same words are drawn in lower case; the accessibility labels keep their case.
+
+#### T5 — what differs from today's app outside the measuring code (read from the code, not run)
+
+Against the same phone app built in Debug at `6408d89d6`. Corrections to D-1's first list are marked.
+
+1. *Identity:* bundle identifier, name, icon, container, defaults, one keychain group (D-3).
+2. *The Apple key is in memory.* At every launch after a kill the open finds the Apple road lost and makes a new one, so it writes: one new Apple key id into the library's protection record (the list grows by one each such launch), the key file, the memory item. Today's app writes none of that at an ordinary relaunch. **Launch timings of this build are therefore not today's.** The passphrase reminder also counts a failed quiet road at each such open; the phone draws no reminder, so it is only a log line.
+3. *The two installs* are made in the opener, off the main actor, a moment earlier than today's (CORRECTED: D-1 expected them later than today's).
+4. *One protection system for the process,* where today's composes one at each open.
+5. *The sign-in* is in memory and starts empty; the protection road is told "signed out" as a constant, where today's reads the keychain at each open and each act. So a sign-in would leave the Protection screen still saying signed out, and would not survive a relaunch.
+6. *The vault is unreachable* (T2).
+7. *The passphrase reminder's ledger and the plain-text export's switch* live in two test-named defaults domains, inside this app's container.
+8. *The protection walk switches read at an open* (forget a quiet road, fail one Face ID press) do nothing here. ADDED.
+9. *No far folder* is looked up. The phone has no way to pick one, so the answer is the same. ADDED.
+10. *The real-store opt-in is never read.* In a launch without it, today's Debug app opens the same dev store.
+11. *One more window over the scene,* the mark's, on every screen; today's app has such a window only once the shell is up (the message line's). ADDED.
+
+*The same as today's, by reading:* the store's address inside the container, the folder's protection class, `AppDatabase.openStore(at:custody:)` with the road's key, migrations, the pool and its rebindable view, the operations and their runner, the autosave coordinator, the scene-phase flush, the leaving savepoint, the services, the first-write furniture, the timing layer, the message line, the whole shell. Standard never locks, so the build does not lock its library on backgrounding unless it is put into Castle.
+
+*Against the app on her phone* there is more: it is a Release build on the real store and signed in. This one is Debug, on a dev store that never syncs, with the editor's Debug audits running.
+
+*A trap for the rows that time the writer (1c, 1h).* The first write in a fresh library sets off the phone's first-write furniture (the starter Journal and the sample books), whose imports take whole turns of the same runner an autosave waits on. That is today's behaviour on a fresh install, but a row timed on a library's first write would measure it. Unit B should seed, let the furniture finish, and time after that.
+
+#### Proposals and flags that need a ruling
+
+- **P-A1, the refusal under the shared session** (T2). Recommended: without it, section 1's "reaches no server" rests on nobody pressing one door.
+- **P-A2, the scheme builds Release unless told otherwise.** `VariorumMobile.xcscheme`'s run, profile and archive actions name the Release configuration, and D-3 leaves Release untouched. So a Run pressed in Xcode on this branch, and a command-line build of the scheme without `-configuration Debug` (which follows the run action; not checked here), makes an app with the RELEASED identifier, name and entitlements: an install of that would land on her own app. Nothing was changed. The least road is a rule: every build names `-configuration Debug`, and the built product's identifier is read before any install. The other is one word in the scheme file on this branch (its run action to Debug), which is outside D-3's lines and needs the stage coordinator.
+- **P-A3, the mark's place.** Built, not yet seen: a small plate in the status bar's strip, at the trailing edge, its foot on the safe area's top, in the ink with the room's colour as its words, 13 pt, never growing with the text size. It was put at the top because iOS keeps the keyboard above every app window, so a mark at the foot would be covered while she types. If it crowds the battery on a real device's strip, the leading edge under the clock is the other place, which the "back to the last app" label sometimes uses.
 
 ## 5. Ledger
 
