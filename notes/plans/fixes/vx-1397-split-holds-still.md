@@ -1,0 +1,183 @@
+# VX-1397 — Run: two notes side by side hold still
+
+**STATUS: OPEN — kicked off 2026-12-23 under /architect-phase. Nothing is built yet. The run is in batch 0 (reproduce, measure, pin red, trace, propose).**
+Run ticket: VX-1397 · Members (its sub-issues): VX-582, VX-328 · Branch: `vx-1397-split-holds-still` · Worktree: `~/dev/variorum-vx-1397` (the Pro) · PR: one, titled `VX-1397: …` · Stage: the wave's stage holder is the session `dec23-stage`; this run's claim name is `vx-1397` · Merge: not before 1.7 is released (the wave's rule); the run builds to ready-to-merge and queues.
+
+## FOR A LATER READER
+
+*(Written at the closeout. Until then the run is open and a successor reads this file whole.)*
+
+## Resume (for a fresh orchestrator session)
+
+Start in `~/dev/variorum` with `/architect-phase vx-1397`. Read this file whole, then `LIVE STATUS` at its end. The cast is the standing one: Fable orchestrates, Opus implements (`opus-implementer`) and cold-reviews (`opus-reviewer`), one at a time. The effort belongs to a wave with a stage holder (`dec23-stage`: every `xcodebuild test`, every Debug-app launch and every merge goes through it) and a wave coordinator (told at kickoff, at a waiting question, at a block, at a merge ask and at a stop). Her real library and `/Applications/Variorum.app` are never touched, and the Variorum MCP tools are never used.
+
+## Members
+
+- **VX-582** (Improvement, App shell, Medium): two notes side by side jump when the active side changes.
+- **VX-328** (Bug, Library & sidebar, Medium): with a split open, the Library in the right pane draws past the divider and clips the left pane's header. Seen at VX-246's live round on the dev store, in both voices; never traced.
+
+## Her words (dated; the run is built to these)
+
+- 2026-10-21, her improvements note (on VX-582): "i really hate how the two notes side by side are such a mess right now... like the whole screen jerks because the chrome moves, not sure if it even remembers where you were, etc."
+- 2026-12-21: "being able to have two notes open side by side better is also important (right now it jumps around, the top bar changes height as you switch active editors, you can't have anything but write open but that's not clear, it's a mess.)"
+- 2026-12-21, of a list of requirements for the two-note experience: "I like the design requirements on the two-note experience."
+- 2026-12-23: "I also don't get why the two notes side by side in write and takes is a design question".
+
+Her complaint has three parts, and all three are in scope: (1) it jumps; (2) the top bar changes height; (3) "you can't have anything but write open but that's not clear".
+
+## The requirements she approved (2026-12-21)
+
+The list she liked is approved direction. Its wording was not hers, and the source wording stays in her private planning record; these are the same seven requirements in this run's words.
+
+- **Q-1** Changing which pane is active never changes the geometry of either pane.
+- **Q-2** Each pane keeps its own scroll place, selection and mode.
+- **Q-3** The active pane is shown by colour, contrast or a quiet accent, never by a change of size.
+- **Q-4** She can always tell what the inactive pane is showing.
+- **Q-5** A mode that works side by side looks the same when its pane is not the active one.
+- **Q-6** A combination that does not work side by side says so.
+- **Q-7** Opening a side panel (an outline, an inspector) has predictable effects on the workspace.
+
+## Done means
+
+Repeated focus switches leave **the header's height, the first visible line, the selection, Find and undo** as they were, at both widths. And it is clear what the other pane is showing: she can tell which modes work side by side and which do not. The run is walked in the Debug app.
+
+- "Both widths" is read here as a narrow window (each pane near its minimum) and a wide one. The reading is this run's; the coordinator was asked at kickoff whether it meant something else.
+- Q-7 is direction, and is outside the done line above. Batch 0 measures what a side panel does to a split today. A jump of the same class is fixed here; anything else is ticketed, and she is told which.
+
+## What is in the app today (read at kickoff, 2026-12-23; code pointers, not yet measured)
+
+The split was built at Phase 13f, batch 4 (`notes/plans/phase-13f-workspace.md`: the proposal, and "THE ARCHITECT'S RULING on the Batch 4 proposal").
+
+- **The mount rule** (`Workspace/WorkspaceNavigation.swift`, `PaneMount`): exactly one pane, in exactly one window, mounts a live surface. Every other pane renders read-cheap. `RootView.paneDetail` is the fork: a live note pane is a `PostDetailView` (masthead, mode row, editor); an unfocused one is `readCheapNote` — `ReadPostView` in a fresh `ScrollView` keyed `pane-read-<id>`, or `ReadTakesView` when the note's remembered mode is Takes. Lenses, Compare, Canvas and Blocks keep "the mode LABEL and plain read text".
+- **The header** (`Workspace/PaneHost.swift`): the context bar, then — only when split and not focused — a one-line name line ("click to edit"). The focused pane brings its own masthead inside `PostDetailView`. The file's own header says the difference between a full masthead and a thin name line IS the focus signal. That sentence is the 13f architect's, approved at that gate; it is not a ruling of hers.
+- **So a focus switch re-creates both panes**: the pane she leaves loses its `PostDetailView` (and with it the text view, its selection, its Find state and its text undo stack) and gets a read view in a new scroll view; the pane she enters gets a fresh `PostDetailView`. The expected mechanism of each part of her complaint, to be MEASURED in batch 0 and not assumed: the header height (masthead and mode row ⇄ name line), the place (a new scroll view; the read tier's own padding and measure), the selection, Find and undo (the editor is destroyed).
+- **Why it was built so:** three app-scoped singletons assume one mounted detail — `CommandRouter`'s single detail registration, its LIFO handler stack, `EditorRouter.active`. The alternative (both panes mounted, liveness suppressed in the unfocused one) was named and rejected at that gate as multiplying mechanisms, with the recorded cost "an unfocused pane whose remembered mode is Takes shows read prose until focused" sent to her walk's visual list. The gate also ruled that if that alternative is ever adopted, the flight latch moves to a post-keyed shared authority FIRST (condition c, pinned by `PaneMount.liveCount`).
+- **Rulings of hers that bind this run** (13f sittings, rounds 2 and 7): two panes in v1 and the architecture must not foreclose free tiling; one live editor across all windows; the split never shows the same note twice ("definitely not two live side by sides - we already offer that for one note").
+- **Existing pins:** `VariorumTests/PaneSplitTests.swift` (the mount rule, the layout, the split's doors, click-to-focus, the unfocused pane's line) and `WindowsTests.swift` (`PaneMountWindowTests`).
+
+## Binding principles (the 13b constitution, P-1…P-9 — copied byte-verbatim from the architect-phase skill at kickoff)
+
+- **P-1 — One capability registry.** Every user-facing act is declared
+  exactly once: verb, scope (block/take/post/book), per-mode availability
+  rule, its doors (menu / context / bar / shortcut / palette), and its
+  refusal copy. Surfaces render their doors FROM the registry; gating is
+  data, never per-view if-statements. A registry-walk test asserts every
+  declared door exists and every rendered door is declared. This kills the
+  D3/D4 class structurally — the capability matrix stays green by
+  construction instead of by audit.
+- **P-2 — Fire-and-DO (R115).** A rendered door either performs the act —
+  including any mode-switch choreography, done visibly for the user — or
+  delivers the operations layer's real refusal. A door that can never act in
+  its context isn't rendered. Lecture-and-redirect is retired.
+- **P-3 — One text surface, one liveness authority.** ONE TK2 surface
+  component (live + read modes; one measurement brain — the width-gated
+  remeasure; the shared canary) that every pane composes; the live editor
+  core's identity machinery (`BlockRangeIndex`, crystallization) becomes its
+  live mode, not a sibling implementation. "What text does this pane show,
+  and is it live" is answered by ONE pure, unit-tested authority
+  (`PaneTextAuthority`); views never re-derive it. Its invariants stated as
+  code: exactly one live pane; the live pane is buffer-authoritative; read
+  panes are projection-authoritative once caught up.
+- **P-4 — Broadcasts carry signals, never decisions.** NotificationCenter
+  may announce that something happened (mode changed, post opened); no
+  listener derives business state or availability from a broadcast, and no
+  flow's correctness depends on broadcast ordering. Cross-feature flows
+  route through composition. (Stage 0's survey enumerates today's
+  notification bus; Stage 1 disciplines it.)
+- **P-5 — The friction doctrine (R116).** Repeated pushback against a rule
+  marks an under-architected feature. The response is never another patch:
+  write the feature's DESIGN MEMO — intended behavior whole, edge cases
+  enumerated on paper, refusal wordings, undo story — get the author's
+  rulings on the product-flavored edges, then build to the memo. Happy path
+  ships first, but the edges are *decided at design time*, not discovered by
+  the author. First two memos owed: **merge** and **the W ceremony**.
+- **P-6 — The tutorial is the executable spec (R113).** The guided tutorial
+  flow is the contract for every happy path. It stays green — automated
+  where the harness allows, screenshot-walked otherwise — and any change
+  that breaks a tutorial step is a regression by definition.
+- **P-7 — Find bugs before she does.** Every layer keeps a proactive
+  harness: the ops-layer soaks (exist), the board/view-model invariant soak
+  (Stage 1), the registry walk (P-1), the per-batch scripted screenshot
+  walkthrough. Red-on-old stays absolute: no bug-class fix without a pin
+  that fails on the pre-fix code.
+- **P-8 — Standing law, consolidated.** P1–P3 performance invariants bind
+  the rebuilt layer exactly as they bind the substrate (invalidation ∝
+  realized rows; one live editor; virtualized long views). Overlays, never
+  rendering attributes. Chrome `fixedSize` texts always carry a `lineLimit`
+  (the b6dae25 class). `Theme/VoiceControls.swift` is THE chrome vocabulary.
+  Complexity lives in the store; restraint lives in the UI.
+- **P-9 — No god objects in the frontend either.** A view model mixing
+  board layout, text authority, and gesture routing splits by concern
+  (`TakesViewModel` at 890 lines is the standing counterexample). Same
+  hygiene rule as the substrate, applied where it was being waived.
+
+The skill's application notes bind too (`.claude/skills/architect-phase/SKILL.md`, "Applying the constitution"). The two that matter most here: **P-3 keeps two deliberate surface kinds** — the full-document editor (`EditorTextView` + `BlockRangeIndex` + crystallization) is never absorbed into the pane surface, and any liveness extension extends the authority's one-live-ring contract ON the authority, never a second mechanism beside it; and **the overlay/sink delivery law** — an equality-gated sink delivers its stored state at wire time, and geometry refreshes trigger on every input axis.
+
+## Cast and reading
+
+- Orchestrator: Fable (this session). Never implements.
+- Implementer: `opus-implementer`, a fresh one per batch, one at a time. Reviewer: `opus-reviewer`, a fresh one per ladder round, running `notes/REVIEW_PROMPT.md` verbatim.
+- **Required reading for every implementer and reviewer of this run:** this file whole; CLAUDE.md and its loaded canon; `notes/SessionResiliencyProtocol.md`; `notes/TEXTKIT2_NOTES.md` in full (the run touches or borders the editor seam); `notes/SurfaceContracts.md`, the sections "The app", "The Library" and "The note"; the 13f record's batch-4 proposal and ruling (`notes/plans/phase-13f-workspace.md`, "THE PROPOSAL (the gate)" through "THE ARCHITECT'S RULING on the Batch 4 proposal").
+
+## Checkpoint rules (restated for every brief)
+
+Commit per coherent piece and push after every commit. Keep the batch record's LIVE STATUS current in the same commit as each piece; mark unverified claims PENDING. Foreground waits only: never end a turn waiting on a background build or test. If a message moves a running build or test to the background, poll its output in the foreground until its result line prints. No subagents except one read-only Sonnet for external facts. Commit before any revert, and name the revert in the record before it starts. A build is stopped only by the PID your own command started; never `pkill` or `killall` by pattern. Commits carry no attribution trailer. Beside a live implementer the orchestrator writes nothing in the worktree.
+
+## Environment traps (carried verbatim into every brief)
+
+- Instance checks use `pgrep -fl 'Variorum.app/Contents/MacOS'` AND discriminate by PATH (the test host matches mid-run). Treat real-store instances by STORE, not path — NEVER quit or kill one. No Release builds and no `/Applications` installs.
+- The stage: every `xcodebuild test`, any simulator boot, launching the Debug app, walks and dev-store resets need a HELD claim, and in this wave the GO comes from the session `dec23-stage` through the orchestrator. `swift build`, `swift test`, `xcodebuild build` and `build-for-testing` never need it. An implementer never claims the stage itself: it builds to ready, says READY in its return, and runs only after the orchestrator hands it the GO and the claim name.
+- Mac tests run from `App/Variorum/`, with suite-level `-only-testing` only (TYPE names, never file names: a wrong name runs 0 tests silently); confirm the "Test run with N tests" line, and read the `skipped:` lines before claiming a gated suite ran. `-collect-test-diagnostics never` goes on targeted runs only.
+- A whole-package `swift test` is prefixed `SWT_EXPERIMENTAL_MAXIMUM_PARALLELIZATION_WIDTH=24` (core runs only).
+- zsh `pipestatus`. NEVER add a custom build configuration (anything not named exactly "Debug" builds the packages Release and strips the DEBUG oracles).
+- Suites flash the test host's windows on screen; the test host IS the dev-store app. A test that posts keys to "the key window" can type into the app's own front surface: guard key-posting cells so an unexpected key window fails the premise by name.
+- Walks: `cliclick` clicks and drags, keys through `Tools/WalkKit/keys.sh` (never cliclick `kp:`/`t:`), on the DEV-STORE Debug build only (`io.lduarte.Variorum.debug`), acts spaced ≥ 2.2 s, the guard's stderr never discarded, region captures (`screencapture -x -R`), screens in a gitignored `*-screens` folder. The Debug app never signs into her account. Dismiss the What's-New sheet before walking.
+- Each worktree builds into its own `App/Variorum/DerivedData/<tag>/`; never delete another effort's folder.
+- Never `git checkout` over uncommitted work; push after every commit; never force-push, never rewrite history.
+- The repo is public: commit messages, records and ticket titles are public copy. Nothing from her private planning folder goes into the repo except a ruling's own sentence and its date.
+
+## Acceptance units (planned at kickoff; evidence named before the first spawn)
+
+| Unit | What | Evidence of its kind |
+|---|---|---|
+| **B0** | Reproduce and measure the jumping; red pins on today's code; the mechanism traced per symptom; VX-328 reproduced and traced; the approach proposed with its alternatives. No product code. | The measured table at both widths; each pin red on today's code; the orchestrator's own look at the Debug app. |
+| **U1** | Focus switches hold still (VX-582, parts 1 and 2 of her complaint): header height, first visible line, selection, Find, undo. | The B0 pins green, revert-verified; the orchestrator's walk in the Debug app at both widths with the measurement repeated. |
+| **U2** | What the other pane is showing is clear, and which modes work side by side is clear (part 3 of her complaint; Q-3 to Q-6). | A walk through every mode pair in the Debug app; her look. |
+| **U3** | VX-328: the Library in the right pane stays inside its pane. | A red-on-old pin; the walk in both voices. |
+
+U1 and U2 are the two phase-sized units; U3 is small. The shape of U1 and U2 is settled only after B0's proposal is ruled.
+
+## Ledger (running; every row owned)
+
+| # | Item | Owner | Status |
+|---|---|---|---|
+| 1 | B0: reproduce, measure, pin red, trace, propose | implementer B0 | NOT STARTED |
+| 2 | The architecture ruling on B0's proposal | orchestrator | waits on 1 |
+| 3 | Her product questions (the focus signal; which modes are offered side by side) | her, asked in the run's tab | to be put once B0's facts are in hand |
+| 4 | U1 | implementer | waits on 2 |
+| 5 | U2 | implementer | waits on 2 and 3 |
+| 6 | U3 (VX-328) | implementer | waits on 1's trace |
+| 7 | The review ladder over the whole diff | reviewer | — |
+| 8 | Riders offered to her at kickoff | her | offered 2026-12-23; see "Riders" |
+
+## Riders (offered to her at kickoff, hers to decide)
+
+- VX-37: the pane stability family (two old debt rows).
+- Not offered: VX-1339 (a drag hovering over another window redraws that window's note as an empty page and flips its mode row). It sits on this run's fork (which window's pane is live) but is a member of the drags run (VX-1361), whose lead traces it; the two leads tell each other before either touches `Workspace/` for it.
+
+## Neighbours (other efforts of the wave near these surfaces)
+
+- **VX-1361, the drags run** (branch `vx-1361-drags-and-doors`), as its lead said at kickoff: `Features/Editor/BlockDecor.swift` (Write's block grip), one line each in `Features/Library/LibraryCatalogView.swift` and `Features/Pool/PoolPostsView.swift` (a row's drag payload), `Features/Library/SidebarView.swift` (drops), `VariorumInfo.plist`. No change planned to a pane's scroll place, selection or undo. VX-328's fix may touch `LibraryCatalogView`'s layout: keep that commit small and separate, and tell that lead first.
+
+## Sitting records
+
+*(Her rulings land here the turn she gives them, in her words.)*
+
+## Batch records
+
+*(One section per batch, written by its implementer, opened with its LIVE STATUS.)*
+
+## LIVE STATUS (the orchestrator's)
+
+- 2026-12-23 kickoff: run ticket VX-1397 minted, members seated as sub-issues and moved to In Progress; branch and worktree made; the in-flight row is on main (`e5661b292`). Preflight read: the loaded canon, the wave's accepted lineup (this run's section and the rules for every tab), both tickets, the 13f split record's proposal and ruling, the resiliency protocol, the split's code (`PaneHost`, `PaneMount`, `RootView.paneDetail`), the board snapshot of 23:04.
+- Next: B0's brief, the stage request, the implementer.
