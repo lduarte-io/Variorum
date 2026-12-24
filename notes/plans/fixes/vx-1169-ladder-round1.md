@@ -110,16 +110,16 @@ I also checked the shared-helper moves (`wingsInOrder`, `noteIDs`, `archiveFence
 
 ## The implementer's agree or dispute, and what landed
 
-**LIVE STATUS** (a line is flipped in the commit that lands its piece; a claim not yet verified says PENDING). Builds and tests were paused on this Mac when the session began: until the orchestrator's word, nothing here has been compiled or run.
+**LIVE STATUS** (a line is flipped in the commit that lands its piece; a claim not yet verified says PENDING). Builds and tests were paused on this Mac until 05:05 MST; the text fixes landed before that, the code after.
 
 | # | Finding | Agree or dispute | The pin red on the tree before | The fix | Green after |
 |---|---|---|---|---|---|
-| 1 | MAJOR: an `owned_elsewhere` row beside a plain book says no `why` | AGREE | TYPED in the four test files, uncompiled and uncommitted; red run PENDING | DRAFTED (`.build/vx1169-l1/fix1.py`, gitignored), not applied | PENDING |
-| 3 | MINOR: an unknown `after` passed through | AGREE | DRAFTED (`.build/vx1169-l1/pin3.py`); red run PENDING | DRAFTED (`.build/vx1169-l1/fix3.py`), not applied | PENDING |
+| 1 | MAJOR: an `owned_elsewhere` row beside a plain book says no `why` | AGREE | RED (below) | DONE (`53f8cd002`) | GREEN (below) |
+| 3 | MINOR: an unknown `after` passed through | AGREE | RED (below) | DONE (`9979a45ee`) | GREEN (below) |
 | 2 | MINOR: what a missing `why` can tell a client (text) | AGREE, and the disposition's list is two readings short (F-L1-1) | none applies | DONE (`00bbeeb0e`) | none applies |
 | 5 | NIT: two comments | AGREE | none applies | DONE (`4d418250d`; with finding 2's doc, `Tools/comment-only`: YES, 3 files) | none applies |
-| 6 | NIT: the description's order clause | AGREE | none applies | WRITTEN (`ab2a640d6`); compiled: PENDING | PENDING |
-| — | `notes/MCPSpec.md`'s THE READS brought level; the audit and the guide checked | — | — | WRITTEN (`1a9b61abd`), ahead of the code of findings 1 and 3. The audit and the guide were read: no sentence there is made false, and the guide's pin on this description's words is untouched by the new clause (read by hand) | — |
+| 6 | NIT: the description's order clause | AGREE | none applies | DONE (`ab2a640d6`), compiled and read by the suites | GREEN, with finding 1's run |
+| — | `notes/MCPSpec.md`'s THE READS brought level; the audit and the guide checked | — | — | DONE (`1a9b61abd`), level with the code since findings 1 and 3 landed. The audit and the guide were read: no sentence there is made false, and the guide's pin on this description's words is untouched by the new clause (read by hand) | — |
 | 4 | MINOR: the question to the author | AGREE | none applies | the orchestrator's | — |
 | — | The comment pass; the touched suites with the two-store walk and the narrow-and-revoke suite, last | — | — | NOT STARTED | PENDING |
 
@@ -161,3 +161,17 @@ The three rows of `owned_elsewhere` and `journal_filing` are the ownership consu
 - **F-L1-1 (what a missing `why` can also mean; for finding 2's text).** Besides the two the disposition names: (a) the book that was the reason has let the note go since, or stopped owning its notes (F-L1-2), so nothing explains the row any longer whoever asks; (b) a row an older copy of the app wrote and sync brought here, unstamped. Neither can be told from the hidden book by the client. And one thing makes the inference stronger, not weaker: a row sent back to waiting keeps its old place in the list while its `waiting_since` is the later moment, so a client that compares neighbours can tell a sent-back row from a fresh one even where `why` is missing. It is the same one bit (something keeps this note waiting), never which book. The text says all of it.
 - **F-L1-2 (the reason gone; reported, not built around).** The stamp is a fact of a moment. Afterwards the standing book can let the note go, go to the Trash, or stop owning, and the asked book can stop owning; the row still waits with its stored word, and neither arm explains it even with everything readable. The rule as amended says the cause "only while" a readable book explains it, so the row then carries no `why`, while her own row goes on saying the stored cause. That is A-1169-9's letter and it was so before the amendment; it is recorded because nothing said it.
 - **F-L1-3 (a stamped state no book explains; read in the code, NOT run; `Sync/`, so nothing is changed here).** The local pass reads members of BOOKS only (`r.kind = 'book'`), and `repairOwnedExclusivity`'s query has no such clause. If one device un-binds a book into a gathering while another files a note into it, the merge leaves a live member row on a gathering, which holds nothing on every surface; a later claim by an owned book would then be demoted beside it, and the note would wait at that book's Arrivals as `owned_elsewhere` while no book holds it. For the orchestrator: a ticket, its first step a two-client test.
+
+### The pins, before and after
+
+- **Red on the unfixed source** (the pins of findings 1 and 3 in the worktree, `Sources/` as committed at `517456de6`), `swift test --filter 'MCPListArrivalsServerTests|MCPNarrowAndRevokeServerTests'`: `Test run with 18 tests in 2 suites failed after 75.773 seconds with 11 issues.`
+
+  - Finding 1: `aNoteThatStandsInAPlainBookSaysWhyItWaitsAtABookThatOwnsItsNotes` (one issue: no `why` with the plain book readable), `aDaysEntryTheJournalCouldNotTakeSaysWhyByTheSameRule` for a Journal that owns its notes (one issue; its other half, a plain Journal beside an owned book, was green, as arm i always was), and the new arm of the narrow-and-revoke suite in all four ways out of reach (eight issues, all of them the "shown before" half).
+  - Finding 3: `aResumeThisBuildDoesNotKnowIsNotSaid` (one issue).
+- **After finding 1's fix**, the same command: `Test run with 18 tests in 2 suites failed after 71.298 seconds with 1 issue.` The one issue is finding 3's pin, still red. (Two long lines were re-wrapped after this run, with no word changed.)
+- **After finding 3's fix**, `swift test --filter MCPListArrivalsServerTests`: `Test run with 16 tests in 1 suite passed after 23.857 seconds.`
+- The two-store walk's new arm (an owned book whose waiter a hidden plain book holds) is no red-on-old pin: the old rule said nothing there either. The reverts below show it can fail.
+
+### Shown able to fail
+
+**REVERTS IN FLIGHT when this line stands alone:** two behavioural reverts of `Sources/VariorumMCP/MCPArrivals.swift`, one after the other, each restored with `git restore` before the next. R1: a cause is explained by any other book, read or not. R2: the asked book is always taken to own its notes.
