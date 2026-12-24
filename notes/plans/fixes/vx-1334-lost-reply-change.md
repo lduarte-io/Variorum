@@ -673,7 +673,7 @@ One fresh Opus reviewer (xhigh), `notes/REVIEW_PROMPT.md` verbatim, no framing. 
 
 **Deliverables, each its own commit, pushed; open `#### BATCH 2 RECORD
 
-**OPEN.** The build pause ended at 11:10 (2026-12-24). The two new pins are seen red on the tree as it stood (11:11); the amendment is built to D-4's letter and both pins are green on it. **One corner D-4 does not cover is found by a run and PROPOSED to the architect, not built: P-1334-B2-1, below.**
+**OPEN.** The build pause ended at 11:10 (2026-12-24). The two new pins are seen red on the tree as it stood (11:11); the amendment is built to D-4's letter and both pins are green on it. **One corner D-4 did not cover, found by a run, is ruled (P-1334-B2-1, below) and being built.**
 
 ##### LIVE STATUS
 
@@ -685,6 +685,7 @@ One fresh Opus reviewer (xhigh), `notes/REVIEW_PROMPT.md` verbatim, no framing. 
 | 2 | Condition 4 asked of `container`, `reading` and `tag` only; the first deferral ahead of case 1; the three doc comments | DONE (`368507d34`), green: `isOwnDeleteMeetingAPutBack` asks the three tables; `refusalMustWait` is the first deferral alone and `push` asks it before `meetServerRow`, which is handed the straggler's |
 | 3 | The pins that must stand unchanged | PENDING |
 | 4 | The version-0 order's pin | BUILT, green on the old tree (as it should be: condition 4 as first built holds these rows back too; its red is revert ii): `LostReplyStandingRuleTests/aPutBackNotesChildrenNeverReachTheServerAheadOfItsOwnDelete` |
+| 4b | P-1334-B2-1, as ruled: its pin red first, the rule, the revert | IN PROGRESS |
 | 5 | n2: pin 7e's text cell, read after both stores are reopened | BUILT, green on the old tree: `Detail.words` in `herLaterChangeStandsUnlessAnotherDeviceChangedTheRow`, 4 more cells |
 | 6 | n1: the four comments | DONE, comments only: the two test files, `LibraryClassifier.swift`'s two. A fifth of the same kind in `PlaintextExportImportTests.swift` (the doc of `forgetMigrations` named `v1_32` as the last migration) corrected with them |
 | 7 | The two reverts | DONE: the control green, both red where due, the two files restored, `git diff -- Sources Tests` empty |
@@ -729,7 +730,7 @@ The control, no revert picked, is the amendment as committed: "Test run with 38 
 | i | condition 4 asked of every table again | the B1 pin and the M1 pin | RED, 178 issues: B1's pin 86 and M1's 42, nothing else — the red run's own counts |
 | ii | the first deferral moved back behind case 1 | pin 4 (the version-0 order) | RED, 75 issues: pin 4 (19) and pin 7d's upload road (6). The server holds the children live under the note's delete; and at rest the blocks and takes are left alive outside the Trash, on both devices |
 
-##### P-1334-B2-1 — a corner the version-0 order does not cover (found by a run; PROPOSED, not built)
+##### P-1334-B2-1 — a corner the version-0 order does not cover (found by a run, proposed, ruled)
 
 **The shape.** D-4 keeps a put-back note's children back on a refused upload by THEIR version 0. A child that was synced before is at version 1 or more, and a synced paragraph can stand under a note that never was: she makes a note (or a snippets group), moves a paragraph into it, and deletes it, all before a sync; the upload lands and its reply is lost; she puts it back; the next sync is an UPLOAD.
 
@@ -751,5 +752,13 @@ So nothing is lost while the note is in the Trash, and one Put back mends it. If
 1. **(recommended)** On a refused upload, once a note's, a book's or a tag's own row has been put off, every other own delete met by a put-back in the rest of that push is put off with it, whatever its version. The parents come first in the drain, so the flag is always set before a child is asked. A few lines in `push` and in `refusalMustWait`; `Merge.swift` untouched; the cost is that those rows wait for the next download, which is what the first deferral costs already. Its pin is the script above, red first on `368507d34`.
 2. Every refused own delete met by a put-back waits for the download, with or without a note put off. Simpler to say; but then the everyday undo of a merge, met by the upload first, also waits a round for its released rows.
 3. As built, and the corner recorded.
+
+**RULED: option 1** (the architect, 2026-12-24, 11:16). The text:
+
+> THE RULE. Within one `push()` call: once a note's, a book's or a tag's own row (`container`, `reading`, `tag`) has been PUT OFF by the first standing deferral (its server copy deleted, its local copy live, its local version 0), then for the rest of that call (later rows of the chunk, later chunks, later iterations) every row whose server copy is THIS DEVICE'S OWN delete (the row case 1 would otherwise keep: digest held, one step up) and whose local copy is live is put off too, and keeps its `sync_sent` entries. The download then decides the family in server order, the parent first. Nothing else changes: a row whose server copy is another device's delete is judged as today; with no parent put off, case 1 fires as built, so the rows of an undone or redone divide or merge still go up together in the same call.
+>
+> WHY NOT OPTION 2. Putting off every refused own delete met by a put-back would be simpler, but it would split every undone or redone structural act across two rounds: the source's take would go up while the revived piece waited for a download, and until that device's next round the other devices would read the note with words missing. Option 1 confines the wait to the one case that needs it. Option 3 is refused: the narrowing introduced the corner, so the narrowing closes it.
+
+Built as told: the throwaway script becomes a standing pin, seen red first; the flag is `push()`'s own state, read where `refusalMustWait` is asked; `Sync/Merge.swift` untouched; a revert of its own. PENDING: the pin's red, the build, its green, the revert.
 
 **A second thing the same probe measured, for the record, no change asked.** A cut made again whose second half was never synced, met by the upload first: the source's cut text goes up in that call and the half waits for the next download, as D-4 orders. Between the two, another device reads the note as "One." alone. After this device's next round both read "One." and "Two.".

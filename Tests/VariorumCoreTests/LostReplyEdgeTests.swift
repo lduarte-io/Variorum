@@ -302,6 +302,66 @@ extension LostReplyStandingRuleTests {
         }
     }
 
+    /// The same order for a paragraph synced long ago: she makes a note, or a
+    /// snippets group, moves the paragraph into it and deletes it, all before
+    /// a sync; the reply is lost; she puts it back; the UPLOAD comes first.
+    /// The new home's own row is put off at version 0, but the paragraph's
+    /// rows stand at version 1, so it is the home put off ahead of them that
+    /// holds them back (`refusalMustWait`): known for B's own, they would go
+    /// up live ahead of the delete, and at rest the block and the take would
+    /// be alive on no surface under a home in the Trash.
+    @Test(arguments: [ContainerKind.post, .pool])
+    func aSyncedParagraphNeverReachesTheServerAheadOfItsNewHomesOwnDelete(kind: ContainerKind) async throws {
+        let world = try LostReplyWorld(.upload)
+        let (block, paragraph) = try world.b.with { ops, _ in
+            let post = try ops.createPost(title: "old", profile: .generic).id
+            let minted = try ops.newBlock(in: post, text: "Moved words.", at: .end)
+            return (minted.block.id, [
+                RowRef(table: "block", id: minted.block.id), RowRef.take(minted.variant.id),
+                RowRef(table: "container_block", id: minted.placement.id),
+            ])
+        }
+        try await world.settle()
+        let home = try world.b.with { ops, _ in
+            let home = switch kind {
+            case .post: try ops.createPost(title: "new", profile: .generic).id
+            case .pool: try ops.createPool(title: "new").id
+            }
+            try ops.moveBlock(block, to: home)
+            try ops.deleteContainer(home)
+            return RowRef.note(home)
+        }
+        let family = [home] + paragraph
+        try await world.upload(landing: family)
+        let stamp = try #require(try world.b.db.deletedAt("container", home.id))
+        try world.b.with { ops, _ in try ops.restoreContainer(home.id) }
+
+        #expect(try await world.sync(.upload, meeting: home) == 0, "nothing kept, nothing landed: all put off")
+        for row in family {
+            let held = await world.server.currentRow(table: row.table, rowID: row.id)
+            #expect(held?.isTombstoned == true && held?.syncVersion == (row == home ? 1 : 2),
+                    "\(row.table): the server holds what the unheard upload landed, and nothing since")
+            #expect(try world.b.db.deletedAt(row.table, row.id) == nil, "\(row.table): B has it put back")
+        }
+        #expect(try Set(world.b.sentRows().map { $0[1] }) == Set(family.map(\.id)), "what was sent still stands")
+
+        try await world.settle()
+        for client in world.both {
+            for row in family {
+                #expect(try client.db.deletedAt(row.table, row.id) == stamp,
+                        "\(client.name): \(row.table), in the Trash with its home")
+            }
+            #expect(try client.outboxCount() == 0, "\(client.name)")
+            #expect(try client.sentRows().isEmpty, "\(client.name)")
+        }
+        try world.b.with { ops, _ in try ops.restoreContainer(home.id) }
+        try await world.settle()
+        for client in world.both {
+            #expect(try client.db.read { try Queries.renderPost($0, containerID: home.id).map(\.text) }
+                == ["Moved words."], "\(client.name): one Put back")
+        }
+    }
+
     /// Her delete of a tag, unheard, then undone, while A makes its own tag at
     /// the path. B's download brings A's tag ahead of B's own delete: the fold
     /// sees in the batch that B's tag is dead and retires it PROVISIONALLY
