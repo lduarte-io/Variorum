@@ -418,6 +418,45 @@ One implementer session per batch. One ladder over the run's whole diff.
 
 **For the closeout's canon** (not applied here): the one contract line for `importWorkingCopy(_:wingId:)` (ledger row 11) says that the saved Versions and the blocks that left the note land with it, on their own dates, and that its undo reaches them.
 
+**The orchestrator's check of batch 1b (2026-12-24).** Nine commits on the branch and pushed; the diff touches only this run's own files, the memo and this record. The four suites re-run by the orchestrator: "Test run with 66 tests in 4 suites passed after 27.303 seconds." The whole-package lines above are the implementer's run. Owed: the app targets compiled against this core.
+
+**Rulings on its calls (the architect's).**
+
+- P-24-B1b-1, -2, -4, -5 and -6 stand as built, PROVISIONAL, each with its alternative in the table above.
+- **P-24-B1b-3 is ruled: build the proposed fix (batch 1c below).** A block that died on the exact stamp of its home note is that note's cascade victim whether or not it still had a slot; the Trash's fold and the note's exact-stamp restore already rest on that idea, and the fix extends both to the one case they miss. The ways round it stay rejected for the reasons given. The cost is accepted and said out loud: two existing files are edited, one of them a restore body the MCP door also runs.
+
+## 6e. Batch 1c — the Trash after an import is undone
+
+**Brief (self-contained; a fresh implementer works from this section, §6b, the "Proposed" trace in batch 1b's record, and the files it names).** This batch is a narrow exception to §6b's line "edit no existing `Queries/` file": it edits exactly two existing files, named below, and nothing else that exists.
+
+**Required reading, in full, before any code:** `CLAUDE.md` and its loaded canon · this plan's §6b (binding), batch 1b's record in §6d (its design, P-24-B1b-3 and "Proposed") and this brief · `notes/SessionResiliencyProtocol.md` · `notes/OperationContracts.md` · **`notes/MCPSpec.md` IN FULL** (the note restore this batch changes is also the body of the wire's `restore_note`) · `notes/SurfaceContracts.md`'s Library section where it speaks of the Trash · `Sources/VariorumCore/Queries/Trash.swift` · `Sources/VariorumCore/Operations/Operations+Container.swift` (`restoreContainerRows`, `tombstoneNoteFamily`, `restoreNoteFamily`) · `Sources/VariorumCore/Operations/Operations+WorkingCopyUndo.swift` and `WorkingCopyHistoryTests.swift`.
+
+**The mechanism, as traced by batch 1b (re-trace it yourself before you fix it).** Undoing the import of a working copy that carried history tombstones, on one stamp, blocks that have no live slot in the note (archived blocks, blocks a merge or divide left behind). The Trash folds a dead block into its note's row only through a slot that died with both, so each such block is listed as a row of its own; and Put back on the note's row does not return them, because the note's restore finds blocks through the same slots.
+
+**What to build:**
+
+1. In `Queries/Trash.swift`'s block arm: a block that died on the exact stamp of the note its `last_container_id` names is left out of the listing, as a block that died with its slot already is.
+2. In `Operations+Container.swift`'s `restoreContainerRows`: the blocks whose home is this note and which died on its stamp without a slot come back with it, unplaced, exactly as they were (their takes, commits, comments and links by the same exact-stamp rule).
+3. Pins, red on the old code and verified by behavioural revert: after an undone import of the worked poem the Trash lists ONE row for the note; Put back on that row returns everything the import minted, row for row, the archived and left-behind blocks and the Versions included; a block deleted on its own, on another stamp, is still its own row and is not revived by the note's Put back; a note deleted by hand behaves as before (its blocks that had left it were never dead: unchanged).
+4. `whatAnUndoTookBackIsInTheTrash` changes with the fix: it now pins the one row.
+5. The existing Trash, restore, purge and MCP restore suites pass UNMODIFIED. If one must change, STOP and report why before changing it.
+
+**Not in this batch:** the two existing bugs batch 1b noticed (a set-aside block that is deleted and put back; a restored block reviving links to blocks still deleted). They are ticketed apart.
+
+**End state:** the whole core package and the MCP target green in the foreground with their result lines quoted; the record below current; the memo's §5 corrected in place if a sentence of it changed.
+
+### Batch 1c record
+
+**LIVE STATUS** (the implementer writes this at its first commit and flips it with each piece)
+
+| Piece | Status |
+|---|---|
+| the mechanism re-traced | NOT-STARTED |
+| the Trash's block arm | NOT-STARTED |
+| the note's restore | NOT-STARTED |
+| the pins, each red on old | NOT-STARTED |
+| the whole core package and the MCP target | NOT-STARTED |
+
 ## 7. Ledger
 
 | # | Item | Owner | Status |
@@ -432,6 +471,8 @@ One implementer session per batch. One ladder over the run's whole diff.
 | 9 | The app targets compiled against the new core (owed from batch 1a; no app build while the 1.7 release compiles) | orchestrator | open |
 | 10 | The export sheet's history tick says in plain words that history holds earlier wordings, deleted sentences included; and that the receiving library tidies old quiet commits by its own setting | batch 2, her wording | open |
 | 11 | Canon at closeout: one contract line for the working copy's import beside `importDocument` in `notes/OperationContracts.md` and AppSpec §9 | closeout | open |
+| 12 | Two existing bugs batch 1b noticed, to ticket: a set-aside block that is deleted and then put back returns still marked set aside; putting a deleted block back revives its links to blocks that are still deleted | orchestrator | open |
+| 13 | The export sheet shows what the history tick adds, by count (saved Versions, earlier blocks), since each saved Version is the whole note again and nothing limits the file's size | batch 2 | open |
 | 8 | Queries added by this run go in files of their own (another run is adding reads in `Queries/` at the same time) | the batches | standing |
 
 ## 8. LIVE STATUS
@@ -440,6 +481,7 @@ One implementer session per batch. One ladder over the run's whole diff.
 |---|---|
 | 2026-12-24 | Batch 1b built and green in core: archived and left-behind blocks, lineage links, saved Versions, link references, and an undo that reaches all of it (§6d's record). One proposal for the architect: what the Trash shows after an import is undone (P-24-B1b-3). |
 | 2026-12-24 | Batch 1a built and green in core: the model and codec, the export read, the import operation, their suites and soak (§6c's record). The app targets' compile is owed. |
+| 2026-12-24 | Batch 1b DONE and checked (the rest of history in core; its record in §6d). P-24-B1b-3 ruled: batch 1c briefed (§6e), a narrow fix in two existing files. The look at today's app done under a five-minute stage claim (`notes/plans/vx-24/todays-app.md`). |
 | 2026-12-24 | Batch 1a DONE and checked by the orchestrator (the working copy of a note in core; its record in §6c); batch 1b briefed (§6d). No app build runs while the 1.7 release compiles. |
 | 2026-12-24 | The provisional format memo written; the units named (§6a), the environment traps (§6b) and batch 1a's brief (§6c) written; the Debug app built for the look. Preflight for batch 1a: `notes/OperationContracts.md` read whole; `notes/QUESTIONS.md` read by search for import, export, the format and Lenses, not whole. |
 | 2026-12-24 | Round 1 answered (R-24-1…3); three calls made for her inside R-24-1 and told to her; round 2 put to her in plain chat and on her questions page. Main at `18ed1f540` merged in. The riders offer put to her. |
