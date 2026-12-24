@@ -596,6 +596,16 @@ A gathering's cap is not a cost: an extent is refused on a gathering, and only a
 - **The ruling is A-1169-12 (§5):** no member-ids form; the door's own once-a-call fix instead (F-B3a-2); the tag term to a ticket and to her.
 - **The whole MCP module is NOT green at this tip and is not called green.** Two whole runs were red, both while the machine was under heavy load from other sessions' builds: "Test run with 1013 tests in 174 suites failed after 421.725 seconds with 13 issues." and "Test run with 1013 tests in 174 suites failed after 522.159 seconds with 32 issues." Forty-four of the forty-five are the harness's 30-second limit on a call or a connect; one is `MCPReaderAfterCloseTests`, a session's opening unanswered in its bound. The first run's failing suites, run again on the same code at width 4: "Test run with 190 tests in 17 suites passed after 126.417 seconds." A whole green line is owed (ledger 28). The `MCPReaderAfterCloseTests` sighting goes on its open ticket (VX-1018) the same day.
 
+**The orchestrator's check at session 3a's close (2026-12-24, 03:46 MST)**
+
+- Checked from the report and the tree, without re-running green suites: three more commits `45ab1191b`…`02d61bd94` pushed, the tree clean. The session ended at about 561k tokens and is not resumed. Main (`a5b970bd1`: VX-1405's four lines in the Book Panel's view, and the 1.7 notes) was merged in after it (`2956103ba`).
+- **Books ask the facts once a call too, and that is sustained:** it is inside `list_books`, the answers are byte-identical (32 answers over a varied store, compared before and after), and without it "once for the call" would be false.
+- **What the fix is worth, said as measured:** statements fall wherever a client holds its own grants on many gatherings (2,278 to 321 in the shape measured). The work itself falls only where notes sit in several gatherings (24% and 69% of retired instructions in the two such shapes) and is unchanged elsewhere. The large cost is the tag term, unchanged (ledger 26).
+- **The gathering count's narrow-and-revoke arms were green at once on the old tree;** nothing was fixed there, and reverts show they can fail.
+- **F-B3a-4** (the Bookcase assembles every gathering of the wing to count it, so it pays the tag term too; read in the code, not measured) joins ledger 26.
+- **The whole MCP module's green line is still owed (ledger 28).** The final code's touched suites, the two-store walk and the narrow-and-revoke suite at width 4: "Test run with 70 tests in 12 suites passed after 160.785 seconds." (the gated measure's one test skipped and counted in the 70).
+- **Mac suites owed** for ledger 29's window: `TutorialMCPChapterTests`, `DataSafetySearchIndexTests`, with the wording sweeps and whatever session 3b's guide change adds; the window needs a new bundle built at the final tip.
+
 ## 11. Waiting on her (asked in the L-mcp tab, 2026-12-23, late evening MST)
 
 1. **VX-146's write half.** Her Nov 24 ruling widened VX-146 to URL references written on the wire (attach at write new; remove and reorder at edit; a file reference stays hers). This umbrella is the reads. Build the write half here as a fourth batch, or seat it as its own ticket for a later run? Until answered: the read is built, VX-146 stays open.
