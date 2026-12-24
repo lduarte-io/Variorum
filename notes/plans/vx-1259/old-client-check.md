@@ -133,7 +133,7 @@ One thing may add rows on a later day. The quiet savepoint of a note left with u
 - The pull comes first. It brings back rows this library itself sent before. For a row that also waits in the outbox, a server version no newer than the local one is not merged (`:946`; 1.6 `:874`), so the held change is kept and then accepted on top of the version it was made from. No conflict take can come of it unless another device changed the same take, and none exists.
 - A half-finished download left by 1.6 is thrown away and fetched again, because the stage is keyed to the marker (`PullStage.swift:79`). Nothing queued is lost by that.
 - 1.7 adds one step before a push, which re-files rows filed under a tag that sync retired (`TagFold.swift:316`). A store from 1.6 has no such tag, so it does nothing here.
-- Nothing drops a queued row except the server's "purged" answer, which needs a permanent delete.
+- Nothing drops a queued row here. The protocol does it in three cases: the server's "purged" answer, which needs a permanent delete; a merge that ends equal to the server's row (SyncSpec §5); and a change to a row's metadata that the server rejects for a newer version (§6). The last two need another device to have written the same row, and no other device writes to the account while the edits wait.
 
 **Tests in the repo.** None takes a store at the 1.6 schema with waiting rows through the upgrade and the send. What the suite has is the two halves: the migration tests of trace 4, and the marker tests of trace 3, whose client is born at the 1.7 schema, holds waiting rows, is refused at 15, and then sends them at 16. Run here on main's code, `swift test --filter "LanesTagColorMigrationTests|TagFoldPointerSchema|LanesTagColorMarkerTests"`, its own line: "✔ Test run with 16 tests in 3 suites passed after 0.127 seconds."
 
@@ -236,7 +236,7 @@ Every later shell begins with `export OC_RUN=‹that path› OC_CLAIM=‹the cla
 
 ### WINDOW A — before the server moves
 
-**What this window waits for: VX-1405, and a new Debug build.** Main's code does not compile in the Release configuration, so what ships is main's tip after that fix (branch `vx-1405-release-build-compiles`, record `notes/plans/fixes/vx-1405-release-build-compiles.md`). It is app code, so A-1259-3 applies: a Debug build of that same tip, and both windows on it. The runner starts when the orchestrator says that VX-1405 has merged and names two things: the product, and the checkout it was built from. It also sets `OC_RELEASE`, and until it has, A0 stops. After the merge the tree check stops a run whose three lines were left alone, naming `BookPanelView.swift`.
+**What this window waits for: VX-1405, and a new Debug build.** Main's code does not compile in the Release configuration, so what ships is main's tip after that fix (branch `vx-1405-release-build-compiles`, record `notes/plans/fixes/vx-1405-release-build-compiles.md`). It is app code, so A-1259-3 applies: a Debug build of that same tip, and both windows on it. The runner starts when the orchestrator says that VX-1405 has merged and names two things: the product, and the checkout it was built from. The orchestrator also sets `OC_RELEASE`, and until it has, A0 stops. After the merge the tree check stops a run whose three lines were left alone, naming `BookPanelView.swift`.
 
 1. Read the tree in the checkout the product was built from. The first command prints nothing, the second prints the tree, the third the build number the product must carry.
    ```sh
