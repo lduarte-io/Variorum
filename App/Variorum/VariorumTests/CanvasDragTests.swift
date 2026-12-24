@@ -65,7 +65,7 @@ private func withCanvasWorld<T>(
 
 /// The hosted drag rig: a non-activating panel, a synthesized mouse, and a
 /// board-point → window-point converter through the real `NSScrollView`
-/// SwiftUI builds the board's ScrollView on.
+/// SwiftUI builds the board's ScrollView on (`boardDocument`).
 @MainActor
 struct CanvasDragRig {
     let window: NSPanel
@@ -175,20 +175,34 @@ struct CanvasDragRig {
         return condition()
     }
 
-    private var documentView: NSView? {
+    /// The document of the scroll view that stands in the viewport the canvas
+    /// reports for its board, the outermost there (each card holds one of its
+    /// own, inside it). Never simply the first one found: the open bank's row
+    /// of chips is a scroll view too as soon as a card waits in it, and it can
+    /// come before the board's. A board point read through the bank's row lands
+    /// under the window, where a press takes hold of nothing, and a drag pin
+    /// then fails for no fault of the canvas.
+    private var boardDocument: NSView? {
         func scrolls(_ view: NSView) -> [NSScrollView] {
             var found: [NSScrollView] = []
             if let scroll = view as? NSScrollView { found.append(scroll) }
             for sub in view.subviews { found.append(contentsOf: scrolls(sub)) }
             return found
         }
-        return scrolls(hosting).first?.documentView
+        return scrolls(hosting).first { scroll in
+            let middle = NSPoint(x: scroll.bounds.midX, y: scroll.bounds.midY)
+            return model.boardViewportRect.contains(surfacePointFromWindow(scroll.convert(middle, to: nil)))
+        }?.documentView
     }
 
     /// A point in BOARD coordinates (SwiftUI, y-down, origin-shifted like
-    /// the view draws) → window coordinates (AppKit, y-up).
+    /// the view draws) → window coordinates (AppKit, y-up). Nil for a point
+    /// the board does not show: nothing there can be taken hold of, so a pin
+    /// that requires the point stops here, by name.
     func windowPoint(boardX: CGFloat, boardY: CGFloat) -> CGPoint? {
-        documentView?.convert(NSPoint(x: boardX, y: boardY), to: nil)
+        guard let point = boardDocument?.convert(NSPoint(x: boardX, y: boardY), to: nil),
+              model.boardViewportRect.contains(surfacePointFromWindow(point)) else { return nil }
+        return point
     }
 
     /// A point in the canvas SURFACE space (what the bank strip and the
