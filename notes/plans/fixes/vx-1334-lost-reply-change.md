@@ -205,6 +205,8 @@ Both were put to her by the question tool in this effort's tab on 2026-12-23 at 
 
 **P-1334-1 — asked, not yet ruled (put to her 2026-12-24 at 02:10 MST, in plain chat in this tab and on her questions page).** When she deletes a note, that upload's reply is lost, and she puts the note back before the next sync: does the put-back stand, or does the note go back to the Trash as it does today? Built meanwhile: as today (D-4 condition 4), because that outcome is recoverable and the other is not. Changing it later is one condition and D-5's return. This narrows the notice she was given on 2026-12-24 ("a put-back after a lost delete will stay put back once the fix lands"), and she has been told so.
 
+**VX-1407 — her word, relayed by the coordinator of the window's efforts (2026-12-24, 02:37).** Of the bug the cold read uncovered: "I agree with this being made high priority and being the next sync slot". So VX-1407 is the next sync effort, on its own, with its own design read; it is not a rider here and R-1334-2 stands. The third choice first put to her under P-1334-1 (build the family-aware repair in this effort) is therefore that effort's: her choice here is whether the put-back stands, or stays as today until that repair exists. Its design reads this branch where it differs from main, and says whether it lifts D-4's condition 4.
+
 **How questions reach her from here on:** in plain chat in this tab and in the effort's file on her questions page, never by the question tool. The dialog held this session for two hours twenty minutes; it read no message and no builder result while it waited.
 
 ## 5. Acceptance — one unit, and its evidence
@@ -245,6 +247,17 @@ Both were put to her by the question tool in this effort's tab on 2026-12-23 at 
 - A fix needs a self-traced concrete mechanism; every bug-class fix lands with a red-on-old pin verified by behavioural revert; a pin green on both sides exposes the finding as hollow: record it, do not fix it. Ambiguity that does not gate the core: build the most spec-defensible option, mark it PROVISIONAL (ids `P-1334-B<n>-<k>`) with the alternatives beside it. Ambiguity that gates the core: STOP and report.
 - Comments in code follow CLAUDE.md's comment rule (what is true now and why, at most one pointer; no dates, no her-words, no round ids, no tombstones). Test ORACLE explanations are always kept.
 - Out of this effort's hands, STOP if reached: custody or keychain code; an editor-seam file; anything under `Server/`; any §7 repair's rule or rank; a merge rule for two devices changing one row (VX-1279); any face or wording the app shows.
+
+### 6a. The hosted window — the orchestrator's procedure (the stage coordinator's rule for this branch, 2026-12-24)
+
+This branch carries local migration `v1_41`, and an app without it refuses a library written with it. So every run of this branch that starts the Mac app, hosted tests included, runs on a fresh dev slot, all of it inside the held claim:
+
+1. At zero instances: an md5 of every file in the Debug container's `Variorum-dev/` and an export of the Debug prefs. Then the slot goes aside WHOLE, by ONE rename of that folder, never by moving its files (`Tools/WalkKit/README.md`, the step-0 traps). The real container holds a relic of the same name: never touch it.
+2. The run gets a fresh slot, and everything it writes stays there. A case that needs content makes its own.
+3. Afterwards, at zero instances: this effort's slot moved out to its own scratch folder, the original renamed back, every md5 compared, the prefs restored and compared key by key. The release line says "dev slot returned, N files equal". If one differs: stop and tell the stage coordinator before anyone launches.
+4. The request asks for ten minutes more than the tests need, and names the suites by TYPE, the export and machinery-rebuild ones included.
+
+The phone's suites run on a simulator of this effort's own, addressed by id. A built Mac app of this branch is never started outside such a window. At the merge, main's Debug app upgrades the shared dev store for everyone: the stage coordinator settles the other open branches first, and is told early when the merge request is near.
 
 ## 7. Binding principles — the 13b constitution, P-1…P-9 (copied byte-verbatim from the `/architect-phase` skill; binding in every batch, with the skill's applying notes)
 
@@ -314,7 +327,7 @@ Both were put to her by the question tool in this effort's tab on 2026-12-23 at 
 | 0d | The call and the riders put to her | DONE — R-1334-1 (remember what was sent), R-1334-2 (no riders); section 4 |
 | 0e | The build design (section 3.6) and its cold read | DONE — 0 BLOCKER · 4 MAJOR · 4 MINOR · 3 NIT, every one dispositioned in 3.6; the design amended in place; VX-1407 minted; P-1334-1 asked of her |
 | 1 | Batch 0 — the failing replays (pins only; no production line) | DONE — BATCH 0 RECORD in section 9: 120 new red assertions held, the put-back confirmed, the pins that must not move green |
-| 2 | Batch 1 — the fix, to her ruling | NOT STARTED — waits on 0e. Migration number `v1_41` granted by the stage coordinator (2026-12-24 01:41), a name of its own |
+| 2 | Batch 1 — the fix, to her ruling | IN PROGRESS — pieces 1 to 3 built and green; 4 to 8 written, not run; PAUSED at 04:22 with every build on the machine, for another effort's timed tests; the builder's record is current at `16be93f9a`. P-1334-B1-1 ruled (under BATCH 1's record). `main` merged in again between agents |
 | 3 | The review ladder | NOT STARTED |
 | 4 | The hosted suites at a stage window; the gate | NOT STARTED |
 | 5 | The real round on the test accounts | WAITS on the 1.7 release's server update |
@@ -570,3 +583,16 @@ P-1334-B1-1's pin is seen red on the literal condition before the condition is c
 ##### Found outside the batch (nothing done)
 
 - Three comments still count the local-only tables or name the last migration as it once was: `LibraryClassifier.swift:48` ("the four local-only tables"), `LocalMachineryRecreationTests.swift:7` (the same) and `PlaintextExportImportTests.swift:226` ("today `v1_32_sync_pull_stage`"). They were stale before this batch and the files are not in it.
+
+#### BATCH 1 — THE ARCHITECT'S RULING ON P-1334-B1-1 (2026-12-24, during the pause; binding on the resumed builder)
+
+The record as it stands at `16be93f9a` is read and accepted as a pause, not a close. Checked, not trusted: the tree clean and pushed; the three DONE pieces' commits present; nothing running.
+
+- **P-1334-B1-1 is SUSTAINED as the builder proposes.** Condition 4 reads "the local row is live" the way `merge` reads it: a rival the tag fold retired provisionally in this same transaction counts as the live row it was. Why: condition 4 exists to keep her own delete, meeting her put-back, on today's road; on today's road `merge` is what decides that row, and `merge` already says what "live" means inside this transaction. One reading, one place. It stays inside condition 4's own function, so lifting condition 4 later lifts this with it.
+- **The order stands:** the pin is seen red on the literal condition first, its red line recorded, and only then is the reading changed.
+- **The corner is ACCEPTED as recorded, not built for:** a stall that puts the other device's tag and her own delete in two downloads leaves her tag retired into the other device's instead of deleted. Nothing is lost by it; its applications end as they do today. The ladder is pointed at it.
+- **The second trace (a put-back family's children go by case 1, the note by case 2) needs no ruling.** It is what condition 4 is for; the held put-back pin and pin 7d show it once they run. One more upload per child is accepted.
+- **The eighth revert** (D-3's "still queued" clause) is welcome and joins the list.
+- **The three stale comments found outside:** left alone, as the builder left them; they go to the closeout's ticket list.
+
+**`main` was merged into the branch by the orchestrator during the pause** (the merge commit after `16be93f9a`): the 1.7 notes and VX-1405's four lines in the book panel. No file of this batch is in it. The resumed builder reads `git log` before its first build.
