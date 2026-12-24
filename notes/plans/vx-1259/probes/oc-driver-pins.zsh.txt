@@ -7,6 +7,9 @@
 # here, so the real typing helpers and the allowlist do not exist; open, osascript, cliclick, screencapture and curl are
 # shims that only fail; and a preferences call that names the dev app's domain is refused. Exit: the number of pins that
 # failed. Pointed at an older edition of the document it shows which pins that edition fails.
+# One AppleScript is run for real, by /usr/bin/osascript: the driver's reading of what holds the keyboard, with its lines that
+# address System Events taken out and the element replaced by a record. It addresses no app, and it lets AppleScript itself say
+# what a missing subrole turns into.
 DOC=${1:?the document}; DOC=${DOC:A}; REPO=${2:-$HOME/dev/variorum}; HERE=${0:A:h}; REALHOME=$HOME
 T=$(mktemp -d); D=io.lduarte.oldclient-pins; trap 'rm -rf $T; command defaults delete $D >/dev/null 2>&1; rm -f $REALHOME/Library/Preferences/$D.plist' EXIT
 export OC_RUN=$T/run OC_CLAIM=pins OC_REPO=$T/repo STUB=$T/stub HOME=$T/home; mkdir -p $OC_RUN/bin $OC_REPO/Tools/WalkKit $STUB $HOME $T/shim
@@ -22,12 +25,13 @@ bundle() {  # <folder> <version> <build> - a stand-in app: its Info.plist and no
 OLDAPP=$T/apps/old/Debug/Variorum.app NEWAPP=$T/apps/new/Debug/Variorum.app; bundle $OLDAPP 1.6 14057; bundle $NEWAPP 1.7 17125
 print -r -- "OC_OLD=$OLDAPP OC_OLD_IS='1.6 (14057)' OC_NEW=$NEWAPP OC_NEW_IS='1.7 (17125)' OC_TREE=product" > $OC_RUN/products.env
 cp $REPO/Tools/WalkKit/castle-walk-lib.zsh $OC_REPO/Tools/WalkKit/
-stub $OC_REPO/Tools/WalkKit/guard.sh 'exit 0'
+# The author guard's stand-in passes, unless `refuse-on` holds a number: then that one call is refused, as when a hand touches the Mac once.
+stub $OC_REPO/Tools/WalkKit/guard.sh 'print x >> $STUB/guarded; [[ -s $STUB/refuse-on && $(wc -l < $STUB/guarded) -eq $(<$STUB/refuse-on) ]] && exit 4; exit 0'
 stub $OC_REPO/Tools/WalkKit/click.sh 'exit 0'
 stub $OC_REPO/Tools/stage 'cat $STUB/stage'
 stub $OC_REPO/Tools/WalkKit/keys.sh 'print -r -- "$*" >> $STUB/keys
 [[ "$*" == *"key code 36"* && -s $STUB/export && $(grep -c "key code 36" $STUB/keys) == 2 ]] || exit 0
-f=$(<$STUB/export)/Variorum-unencrypted.sqlite; [[ -e $f ]] && exit 0; sqlite3 $f "create table container(id); insert into container values(1)"; print -r -- "Written: $f" > $STUB/texts'
+f=$(<$STUB/export)/Variorum-unencrypted.sqlite; [[ -e $f ]] && exit 0; sqlite3 $f "create table container(id); insert into container values(1)"; print -r -- "Written: $f" > $STUB/texts; print Close >> $STUB/shown'
 # What is on screen: the labels in `shown`, each at 300,300 unless `place` says "<label>|<x> <y> <w> <h>". A control out of view is still answered.
 stub $OC_RUN/bin/vis-ax 'grep -qxF -- "$2" $STUB/shown 2>/dev/null || exit 1
 [[ $4 == press ]] || { at=$(awk -F"|" -v l="$2" "\$1 == l { print \$2 }" $STUB/place 2>/dev/null); print "${at:-300 300 100 20} ${3:-AXStaticText}"; exit 0 }
@@ -47,17 +51,27 @@ print 'VARIORUM_PRODTEST_EMAILS="someone-vxtest@example.invalid"' > $STUB/allow;
 source $OC_RUN/oc-driver.zsh || { print "the driver did not source"; exit 99 }
 defaults() { [[ " $* " != *" io.lduarte.Variorum"* ]] || { print -u2 "FENCE: the dev app's own domain"; return 97 }; command defaults "$@" }
 sleep() { return 0 }; pbcopy() { cat >/dev/null }; swiftc() { return 0 }
+keyboard() {  # the driver's own AppleScript over a record for the element that holds the keyboard (`focus`: role|subrole|x|y|w|h)
+  local line role subrole x y w h; local -a script; IFS="|" read -r role subrole x y w h < $STUB/focus || return 1
+  [[ $subrole == "missing value" ]] || subrole="\"$subrole\""      # a control with no subrole answers missing value, and no error
+  for line in "$@"; do case $line in
+    -e|"tell "*|"end tell") ;;
+    "set theField to "*) script+=(-e "set theField to {role:\"$role\", subrole:$subrole, position:{$x, $y}, size:{$w, $h}}") ;;
+    *) script+=(-e "$line") ;; esac; done
+  [[ "$script" != *(tell|System Events|application)* ]] || { print -u2 "FENCE: that script addresses an app"; return 97 }
+  /usr/bin/osascript $script
+}
 osascript() { case "$*" in   # the Settings window stands at 200,120 and is 720 by 552
   *NSScreen*) print "0 33 1728 1084" ;;
-  *AXFocusedUIElement*) cat $STUB/focus 2>/dev/null ;;
+  *AXFocusedUIElement*) keyboard "$@" ;;
   *"sheet 1 of window"*) [[ -s $STUB/box ]] && cat $STUB/box || print "window 200 120 720 552" ;;
   *"(get position)"*) print "200 120 720 552" ;; esac; return 0 }
 cliclick() {  # a click gives the keyboard to the field at the point; outside Settings to the quick entry behind it; a `dead` point changes nothing
   local at=${1#c:} x y; x=${at%,*} y=${at#*,}
   grep -qx -- "$at" $STUB/dead 2>/dev/null && return 0
-  if (( y <= 120 || y >= 672 )); then print "AXTextArea none 260 700 900 60" > $STUB/focus
-  elif grep -qx -- "$at" $STUB/plain 2>/dev/null; then print "AXTextField none $((x - 50)) $((y - 10)) 100 20" > $STUB/focus
-  else print "AXTextField AXSecureTextField $((x - 50)) $((y - 10)) 100 20" > $STUB/focus; fi
+  if (( y <= 120 || y >= 672 )); then print "AXTextArea|missing value|260|700|900|60" > $STUB/focus
+  elif grep -qx -- "$at" $STUB/plain 2>/dev/null; then print "AXTextField|missing value|$((x - 50))|$((y - 10))|100|20" > $STUB/focus
+  else print "AXTextField|AXSecureTextField|$((x - 50))|$((y - 10))|100|20" > $STUB/focus; fi
 }
 wk_zero() { return 0 }; wk_instances() { return 0 }; ps() { print "VARIORUM_PROD_TEST_ROAD=1 VARIORUM_PRODTEST_EMAILS=nobody-vxtest@example.invalid" }
 wk_prodread() { print -r -- "$1" > $T/q; print -r -- '[{"marker":16}]' }
@@ -67,7 +81,7 @@ open() { print -r -- $WK_APPLOG > $STUB/log; : > $WK_APPLOG; defaults export $D 
   [[ -e $STUB/held ]] && print "PROD TEST ROAD (VX-510): the signed-in account is not a listed test account - no sync chain composed" >> $WK_APPLOG; return 0 }
 WK_ALLOW=$STUB/allow WK_PRODHELP=$STUB/type WK_LEG=PIN WK_PID=$$ OC_DOMAIN=$D
 MAINFRAME="NSWindow Frame variorum-main-AppWindow-1"
-fails=0; fresh() { rm -f $STUB/{shown,pressed,keys,texts,armed,held,refuse,export,log,place,box,win,stuck,scrolled,dead,plain,typed,frames-at-open}; print "AXTextArea none 260 700 900 60" > $STUB/focus; : > $STUB/shown }
+fails=0; fresh() { rm -f $STUB/{shown,pressed,keys,texts,armed,held,refuse,export,log,place,box,win,stuck,scrolled,dead,plain,typed,guarded,refuse-on,frames-at-open}; print "AXTextArea|missing value|260|700|900|60" > $STUB/focus; : > $STUB/shown }
 pin() {  # <name> <expected rc> <text the output must carry, or -> <command...>
   local name=$1 want=$2 text=$3 out rc; shift 3; "$@" > $T/out 2>&1; rc=$?; out=$(<$T/out); LAST=$out
   if [[ $rc == $want && ( $text == - || $out == *"$text"* ) ]]; then print -r -- "PIN $name: ok"
@@ -113,7 +127,7 @@ is "export: the unfinished file is still there" '[[ $(cat $OC_RUN/copies/X2/unfi
 
 # round 2, 1 - a secret is typed only into the field that was clicked, seen inside its window and hiding what it holds
 unasked() { [[ ! -e $STUB/typed ]] }   # the typing helper was never called
-hidden() { [[ $(cat $STUB/typed 2>/dev/null) == "passphrase into AXTextField AXSecureTextField "* ]] }
+hidden() { [[ $(cat $STUB/typed 2>/dev/null) == "passphrase into AXTextField|AXSecureTextField|"* ]] }
 data_safety S1; print "Passphrase|300 900 100 20" > $STUB/place; : > $STUB/stuck
 pin "secret: the field lies below the Settings window and the pane will not scroll" 1 "nothing was typed" oc_export S1
 is "secret: that field, and the typing helper was never called" unasked
@@ -130,7 +144,7 @@ account() { fresh; print "Sign in…"$'\n'Email$'\n'Password$'\n'"Sign In"$'\n'"
 account; pin "secret: the sign-in, both fields found" 0 "typed del's password" oc_sign_in
 account; print 350,310 > $STUB/dead
 pin "secret: the sign-in, the click on Password did not take (the keyboard is still in Email)" 1 "nothing was typed" oc_sign_in
-is "secret: that click, and the password was not typed" '! grep -q ^password $STUB/typed'
+is "secret: that click, and the password was not typed" 'grep -q ^email $STUB/typed 2>/dev/null && ! grep -q ^password $STUB/typed'
 account; print 350,250 > $STUB/dead; oc_sign_in >/dev/null 2>&1
 is "secret: the sign-in, the click on Email did not take, and the address was not typed" unasked
 set_up() { fresh; print "Turn on sync…"$'\n'"New passphrase"$'\n'Again$'\n'"Your twelve words"$'\n'"Turn on sync"$'\n'Done > $STUB/shown; print "sheet 330 150 460 420" > $STUB/box
@@ -142,7 +156,7 @@ pin "secret: the set-up sheet, the click on New passphrase did not take" 1 "noth
 is "secret: that click, and the typing helper was never called (the set-up)" unasked
 set_up; print 350,370 > $STUB/dead
 pin "secret: the set-up sheet, the click on the words' field did not take (the keyboard is still in Again)" 1 "nothing was typed" oc_turn_on
-is "secret: that click, and the words were not typed" '! grep -q ^words $STUB/typed'
+is "secret: that click, and the words were not typed" 'grep -q ^passphrase $STUB/typed 2>/dev/null && ! grep -q ^words $STUB/typed'
 join() { fresh; print Protection$'\n'"Sync this library…"$'\n'"Your account's passphrase"$'\n'"Sync this library"$'\n'Done > $STUB/shown; print "sheet 330 150 460 420" > $STUB/box }
 join; print "Synced. Your account's writing is in this library now." >> $STUB/shown
 pin "secret: the join sheet" 0 "typed del's passphrase" oc_join
@@ -165,6 +179,31 @@ pin "own words: a typed passphrase that does not fit is a STOP that says so" 1 "
 is "own words: that refusal, and no folder was typed after it" '! grep -q keystroke $STUB/keys 2>/dev/null'
 data_safety F4; rm $STUB/export; pin "own words: an export that says nothing is a STOP" 1 "STOP" oc_export F4
 set_up; pin "own words: a set-up that says nothing is a STOP" 1 "STOP" oc_turn_on
+
+# round 3, 1 - what the keyboard's reading answers, whatever the element
+says() { print -r -- "$1" > $STUB/focus; print -r -- "$(oc_keyboard)" }
+fresh; pin "keyboard: a field with no subrole reads as six words" 0 - eval '[[ ${#${=$(says "AXTextField|missing value|300|240|100|20")}} == 6 ]]'
+pin "keyboard: a field that hides its text reads as six words" 0 - eval '[[ ${#${=$(says "AXTextField|AXSecureTextField|300|240|100|20")}} == 6 ]]'
+pin "keyboard: an element on a display to the left reads as six words" 0 - eval '[[ ${#${=$(says "AXTextArea|missing value|-1500|40|900|60")}} == 6 ]]'
+account; pin "keyboard: the address goes into its text field" 0 "typed del's email" oc_sign_in
+
+# round 3, 3 - the author guard refuses one act, once: the step ends there, whatever comes after it
+refused() { pin "$1" 1 "the author check failed" "${@:3}"; is "$1: once, and nothing was asked of the app after it" "[[ \$(wc -l < \$STUB/guarded) -eq $2 ]]" }
+fresh; print Continue > $STUB/shown; print 1 > $STUB/refuse-on; refused "guard: What's New is on screen and its press is refused" 1 oc_whats_new
+fresh; pin "guard: no What's New, nothing to press" 0 - oc_whats_new
+fresh; print Continue > $STUB/shown; pin "guard: What's New is pressed away" 0 "pressed 'Continue'" oc_whats_new
+mkdir -p $HOME/.variorum/bin; stub $HOME/.variorum/bin/stash-prod-test-words 'exit 0'      # in the fence's empty HOME
+look() { fresh; print Protection$'\n'"Record your twelve words…"$'\n'Copy$'\n'"I've written them down"$'\n'$1 > $STUB/shown }
+look Close; print 6 > $STUB/refuse-on; refused "guard: the words' look, the last press is refused" 6 oc_words
+look Close; pin "guard: the words' look, closed" 0 "pressed 'Close'" oc_words
+look ""; pin "guard: the words' look, nothing left to close" 0 "the words stashed" oc_words
+fresh; print Protection$'\n'"Sign out…"$'\n'"Sign Out" > $STUB/shown; print 1 > $STUB/refuse-on; refused "guard: signing out, closing Settings is refused" 1 oc_sign_out
+fresh; print "Data Safety" > $STUB/shown; print "9 changes would go up when it does." > $STUB/texts; print 1 > $STUB/refuse-on; refused "guard: the count, closing Settings is refused" 1 oc_count
+join; print 1 > $STUB/refuse-on; refused "guard: the join, closing Settings is refused" 1 oc_join
+data_safety G1; print 1 > $STUB/refuse-on; refused "guard: the export, closing Settings is refused" 1 oc_export G1
+data_safety G3; oc_export G3 >/dev/null 2>&1; last=$(( $(wc -l < $STUB/guarded) - 1 ))      # the press of "Close", counted on an export that went well
+data_safety G4; print $last > $STUB/refuse-on; refused "guard: the export is written, its last press is refused" $last oc_export G4
+is "guard: that export, and the copy counts as taken" '[[ -e $OC_RUN/copies/G4/written && $LAST == *"G4 written"* ]]'
 
 # 4 - STOP and FAIL are two words
 oc_row() { print -r -- "$ROW" }

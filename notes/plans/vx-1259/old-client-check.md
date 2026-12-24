@@ -36,7 +36,8 @@
 |---|---|
 | The branch brought level with main | DONE (`a47e6e212`) |
 | The cold review, round 1 | 0 blocker, 5 major, 5 minor, 1 nit; all eleven agreed and fixed (THE LADDER) |
-| The cold review, round 2 | 0 blocker, 2 major, 7 minor, 3 nit; all twelve agreed and fixed (THE LADDER). A fresh reviewer reads the fixes next |
+| The cold review, round 2 | 0 blocker, 2 major, 7 minor, 3 nit; all twelve agreed and fixed (THE LADDER) |
+| The cold review, round 3 | 0 blocker, 1 major, 3 minor, 1 nit; all five agreed. IN PROGRESS: the driver and its pins (1, 3) are done. Next: what the window waits for (2), the deploy checklist's line (4), B10 (5), the ladder's table |
 | The 1.6 checkout (`1e2e7a2c4`, detached, `~/dev/variorum-vx-1259-old16`) | DONE; clean after the build |
 | The 1.6 Debug build | DONE — "** BUILD SUCCEEDED **"; 1.6 (14057), bundle `io.lduarte.Variorum.debug`, at `~/Library/Developer/Xcode/DerivedData/variorum-16-oldclient/Build/Products/Debug/Variorum.app`. The published 1.6 is build 14054 (`91812f834`); the three commits between it and `1e2e7a2c4` change files under `notes/` only. Signed by the same team as the 1.7 product, so both reach the same keychain items |
 | The 1.7 Debug product | FOUND, not rebuilt — 1.7 (17125), `~/Library/Developer/Xcode/DerivedData/variorum-17-look-vx1259/Build/Products/Debug/Variorum.app`; main's code is identical to its tree outside `notes/` |
@@ -44,7 +45,7 @@
 | Trace 3, the pause; trace 4, the migrations | TRACED, and their core tests run here: "✔ Test run with 16 tests in 3 suites passed after 0.127 seconds." |
 | Trace 5, the first round | TRACED; no test in the repo covers the whole road. The reviewer's scratch test does, "✔ Test run with 17 tests in 4 suites passed after 0.196 seconds."; kept as text under `probes/`, not landed. The orchestrator's own run of it: PENDING |
 | Trace 7, which account | TRACED from the records; the accounts' state today is not, production being out of this batch's reach |
-| The procedure, Window A and Window B | WRITTEN — what can be tried without the screen is pinned: "PINS: 0 red" on this edition, "PINS: 56 red" on `dcf59d347`, the edition the second review read. Its on-screen parts PENDING their first live use |
+| The procedure, Window A and Window B | WRITTEN — what can be tried without the screen is pinned: "PINS: 0 red" on this edition, "PINS: 15 red" on `faf3bf3d2`, the edition the third review read. Its on-screen parts PENDING their first live use |
 | The author's decisions (FOR THE ORCHESTRATOR, 1 and 2) | BOTH ANSWERED on 2026-12-24, in the run's record: the check may reset its test account (R-1259-10); it goes as designed, and if Window B fails the publish waits until the cause is understood (R-1259-11). It runs on test builds only (R-1259-9) |
 | Window A | NOT RUN. Nothing of hers is waited for — a runner session, under a stage claim. Its run folder: ‹written here when it opens› |
 | Window B | NOT RUN — inside the release window |
@@ -177,7 +178,7 @@ The slot is one folder, `~/Library/Containers/io.lduarte.Variorum.debug/Data/Lib
 
 Two windows, one run folder, one runner. Every command runs from a terminal on the Pro that holds Accessibility, Screen Recording and Automation for System Events (the driver checks and refuses without them). Nothing here is run with `first-run-walk.sh`.
 
-**State.** What can be tried without the screen is pinned: `zsh -f notes/plans/vx-1259/probes/oc-driver-pins.zsh.txt ‹this file›` takes the driver out of this document and runs it over a stand-in repo, screen, keyboard and helpers in a temporary folder. It covers the three launches with the window's place on the display, the export asked for twice, where the keyboard is before a secret is typed, the two words STOP and FAIL, the stage claim, the two apps and main's code against the product's, the renames with their md5 comparison, a second stop at one step, the preferences, the marker, the server query's words against `prod-read.sh`'s fence, and fifteen cases of the comparison tool. Its last line reads "PINS: 0 red". The parts that press, type and read the real screen have never run, and neither have the two new readings (which window or sheet holds a field, and what holds the keyboard): their AppleScript was compiled here, not run. Their first live use is Window A, on a library that holds only this check's test notes.
+**State.** What can be tried without the screen is pinned: `zsh -f notes/plans/vx-1259/probes/oc-driver-pins.zsh.txt ‹this file›` takes the driver out of this document and runs it over a stand-in repo, screen, keyboard and helpers in a temporary folder. It covers the three launches with the window's place on the display, the export asked for twice, where the keyboard is before a secret is typed, the two words STOP and FAIL, the stage claim, the two apps and main's code against the product's, the renames with their md5 comparison, a second stop at one step, the preferences, the marker, the server query's words against `prod-read.sh`'s fence, and fifteen cases of the comparison tool. Its last line reads "PINS: 0 red". The parts that press, type and read the real screen have never run, and neither have the two readings before a secret: which window or sheet holds a field, and what holds the keyboard. The first one's AppleScript was compiled here, not run. The second one's was run by AppleScript itself, over a record that stands for the element, so what a missing subrole turns into is not a guess. Their first live use is Window A, on a library that holds only this check's test notes.
 
 ### Rules for both windows
 
@@ -198,7 +199,7 @@ Two windows, one run folder, one runner. Every command runs from a terminal on t
 
 1. Press nothing and close nothing. Run `oc_where`, which only reads, and keep the driver's line.
 2. Tell the orchestrator both, and wait for its word. The runner never decides alone to go on. After "the author check failed" this matters most: someone may be at the Pro.
-3. **On a STOP, and the orchestrator's word to go on:** `oc_stage` with the step's minutes, then the last column of the table, which says for that step whether it is run again as it stands or where to come back in. A sheet or a pane left open is closed by its own "Cancel" or "Close" first.
+3. **On a STOP, and the orchestrator's word to go on:** `oc_stage` with the step's minutes, then the last column of the table, which says for that step whether it is run again as it stands or where to come back in. A sheet or a pane left open is closed by its own "Cancel" or "Close" first. An export whose "‹name› written" line stands above the STOP did take its copy: go on from the command after it.
 4. **On a FAIL, or when the word is to end the window:** close down, in this order. The open sheet's "Cancel". `oc_sign_out`. `wk_quit`. `oc_aside stop-‹step›`, unless the slot is already empty (the driver puts the time after that name, so a second stop at one step has a folder of its own). `oc_return cmpA` in Window A, `oc_return cmpB` in Window B. `oc_prefs_back` for that window. Then the report, with the walk log's last lines. If the app cannot be signed out, quit it all the same and say so, because the next session's sign-in face will differ.
 
 **A server that answered badly for a moment is not the upgrade**, so these are read twice before they count as the FAIL, though the driver prints the word at the first. Write the sentence down each time.
@@ -618,10 +619,12 @@ oc_box() {  # <window> - "sheet <x> <y> <w> <h>" of the sheet that stands on it,
     -e 'return theBox & " " & ((item 1 of thePlace) as integer) & " " & ((item 2 of thePlace) as integer) & " " & ((item 1 of theSize) as integer) & " " & ((item 2 of theSize) as integer)' \
     -e 'end tell' -e 'end tell' 2>/dev/null
 }
-oc_keyboard() {  # "<role> <subrole> <x> <y> <w> <h>" of the element that holds the app's keyboard - what it is and where, never what it holds
+oc_keyboard() {  # "<x> <y> <w> <h> <role> <subrole>" of the element that holds the app's keyboard - where it is and what, never what it holds
+  # A control with no subrole answers `missing value` and no error, and as text that would be two words: it is turned into "none" by name.
   osascript -e 'tell application "System Events"' -e "tell (first application process whose unix id is $WK_PID)" -e 'set theField to value of attribute "AXFocusedUIElement"' \
-    -e 'set thePlace to position of theField' -e 'set theSize to size of theField' -e 'set theSubrole to "none"' -e 'try' -e 'set theSubrole to (subrole of theField) as text' -e 'end try' \
-    -e 'return (role of theField) & " " & theSubrole & " " & ((item 1 of thePlace) as integer) & " " & ((item 2 of thePlace) as integer) & " " & ((item 1 of theSize) as integer) & " " & ((item 2 of theSize) as integer)' \
+    -e 'set thePlace to position of theField' -e 'set theSize to size of theField' -e 'set theSubrole to missing value' -e 'try' -e 'set theSubrole to subrole of theField' -e 'end try' \
+    -e 'if theSubrole is missing value then set theSubrole to "none"' \
+    -e 'return ((item 1 of thePlace) as integer) & " " & ((item 2 of thePlace) as integer) & " " & ((item 1 of theSize) as integer) & " " & ((item 2 of theSize) as integer) & " " & (role of theField) & " " & theSubrole as text' \
     -e 'end tell' -e 'end tell' 2>/dev/null
 }
 OC_AT=()                                           # the centre of the field last clicked for a secret; oc_secret types nowhere else
@@ -643,8 +646,8 @@ oc_secret() {  # email | password | passphrase | words - typed by the helper, ne
   local -a k; (( ${#OC_AT} == 2 )) || { wk_stop "no field was clicked for '$1' (oc_into) - nothing was typed"; return 1 }
   wk_author || return 1; wk_activate
   k=($(oc_keyboard))
-  (( ${#k} == 6 )) && [[ $k[2] == AXSecureTextField || ( $1 == email && $k[1] == AXTextField ) ]] \
-    && (( OC_AT[1] >= k[3] && OC_AT[1] <= k[3] + k[5] && OC_AT[2] >= k[4] && OC_AT[2] <= k[4] + k[6] )) \
+  [[ "${k[1,4]}" =~ '^-?[0-9]+ -?[0-9]+ [0-9]+ [0-9]+$' ]] && [[ $k[6] == AXSecureTextField || ( $1 == email && $k[5] == AXTextField ) ]] \
+    && (( OC_AT[1] >= k[1] && OC_AT[1] <= k[1] + k[3] && OC_AT[2] >= k[2] && OC_AT[2] <= k[2] + k[4] )) \
     || { wk_stop "the keyboard is not in the field clicked for '$1' (it is in: ${k:-nothing that could be read}) - nothing was typed"; return 1 }
   OC_AT=()
   $WK_PRODHELP $OC_ACCOUNT "$1" >/dev/null || { wk_stop "the typing helper refused '$1'"; return 1 }
@@ -702,7 +705,7 @@ oc_scroll() {  # <lines, positive is down> - over the Settings window
 }
 OC_COUNT='(changes? (is|are) still waiting to go up|would go up when it does|has reached your account|through change #|isn.t syncing right now|keeps your library to itself|hasn.t received anything|No sync round has finished|Last completed round|Sync is off in this build)'
 oc_count() {  # Settings > Data Safety > "Your account": how many changes wait, and the last change received
-  oc_close_settings; oc_settings "Data Safety" || return 1
+  oc_close_settings && oc_settings "Data Safety" || return 1
   local i; for i in {1..14}; do $WK_BIN/ax-read $WK_PID texts "$OC_COUNT" > $WK_EV/count.tmp && break; oc_scroll 6 || return 1; done
   [[ -s $WK_EV/count.tmp ]] || { wk_stop "Data Safety never showed its 'Your account' lines"; return 1 }
   while read -r i; do wk_log "Data Safety: $i"; done < $WK_EV/count.tmp; oc_close_settings
@@ -723,7 +726,7 @@ oc_export() {  # <X0..X4, or any new name> - Settings > Data Safety > "Export an
   [[ ! -e $dir/written ]] || { wk_stop "$1 was taken already"; return 1 }
   mkdir -p $dir && chmod 700 $dir || return 1
   [[ ! -e $file ]] || mv -n $file $dir/unfinished-$(date -u +%H%M%S).sqlite || return 1
-  oc_close_settings; oc_settings "Data Safety" || return 1
+  oc_close_settings && oc_settings "Data Safety" || return 1
   for i in {1..14}; do $WK_BIN/vis-ax $WK_PID "Choose Where…" AXButton >/dev/null && break; oc_scroll 6 || return 1; done
   for label in Cancel Cancel Close; do $WK_BIN/vis-ax $WK_PID $label AXButton >/dev/null && { wk_press $label AXButton || return 1 }; done   # what a failed attempt left open
   wk_press "Choose Where…" AXButton && wk_waitfor "Enter your passphrase." 10 || { wk_stop "the export did not ask for the passphrase"; return 1 }
@@ -732,8 +735,9 @@ oc_export() {  # <X0..X4, or any new name> - Settings > Data Safety > "Export an
   wk_keys 'keystroke "g" using {command down, shift down}' && oc_type "$dir" && wk_enter && sleep 1 && wk_enter || return 1
   for i in {1..30}; do [[ -s $file ]] && $WK_BIN/ax-read $WK_PID texts '^Written: ' >/dev/null && break; oc_app_well "the export" || return 1; sleep 1; done
   $WK_BIN/ax-read $WK_PID texts '^Written: ' >/dev/null && [[ -s $file ]] || { wk_stop "the export never said 'Written: …'"; return 1 }
-  chmod 600 $file; print -r -- "$(date -u +%Y-%m-%dT%H:%M:%SZ)" > $dir/written; wk_press "Close" AXButton; oc_close_settings
+  chmod 600 $file; print -r -- "$(date -u +%Y-%m-%dT%H:%M:%SZ)" > $dir/written
   wk_log "$1 written: $(stat -f %z $file) bytes, $(sqlite3 -readonly $file 'select count(*) from container') note(s)"
+  wk_press "Close" AXButton && oc_close_settings   # a STOP here comes after the copy was taken: go on from the command after the export
 }
 oc_compare() {  # pending X0 X1 | upgrade X1 X2 | sent X0 X1 X3 | second X3 X4 | edits X1
   local mode=$1 c args=(); shift
@@ -763,20 +767,20 @@ oc_server() {  # <label> - what the server holds for the account: counts and the
 }
 
 # --- the steps, each with the faces' exact words -------------------------------------------------------------------------
-oc_whats_new() { wk_waitfor Continue 6 && wk_press Continue AXButton; return 0 }      # the sheet "What’s new in Variorum ‹version›", if it shows
+oc_whats_new() { wk_waitfor Continue 6 || return 0; wk_press Continue AXButton }      # the sheet "What’s new in Variorum ‹version›", if it shows
 oc_sign_in() {  # the row's "Sign in…" -> the Account sheet: Email, Password, "Sign In"; its "Sign out" is the proof; "Close"
   wk_press "Sign in…" AXButton && wk_waitfor Email 20 && oc_into Email email "$OC_MAIN" && oc_into Password password "$OC_MAIN" \
     && wk_press "Sign In" AXButton && { wk_waitfor "Sign out" 60 || { wk_stop "the sign-in did not land"; return 1 } } && wk_press Close AXButton
 }
 oc_sign_out() {  # Settings > Protection > "Sign out…" -> "Sign Out"
-  oc_close_settings; oc_settings Protection && wk_press "Sign out…" AXButton && wk_waitfor "Sign Out" 15 && wk_press "Sign Out" AXButton \
+  oc_close_settings && oc_settings Protection && wk_press "Sign out…" AXButton && wk_waitfor "Sign Out" 15 && wk_press "Sign Out" AXButton \
     && oc_close_settings && oc_row_is "Signed out" 30
 }
 oc_words() {  # Settings > Protection > "Record your twelve words…" -> "Copy" -> stashed unread -> "I've written them down" -> "Close"
   oc_settings Protection && wk_press "Record your twelve words…" AXButton && wk_waitfor Copy 20 && wk_press Copy AXButton || return 1
   $HOME/.variorum/bin/stash-prod-test-words $OC_ACCOUNT >/dev/null || { wk_stop "the stash refused the words"; return 1 }
   wk_log "the words stashed (never printed)"; wk_press "I've written them down" AXButton || return 1
-  wk_waitfor Close 5 && wk_press Close AXButton; return 0
+  wk_waitfor Close 5 || return 0; wk_press Close AXButton
 }
 oc_turn_on() {  # "Turn on sync…" -> "New passphrase", "Again", "Your twelve words" -> "Turn on sync" -> the sheet's line -> "Done"
   wk_press "Turn on sync…" AXButton && wk_waitfor "New passphrase" 20 && oc_into "New passphrase" passphrase "$OC_SETTINGS" \
@@ -784,7 +788,7 @@ oc_turn_on() {  # "Turn on sync…" -> "New passphrase", "Again", "Your twelve w
     && oc_round "Synced. Your library is on your account now." && wk_press Done AXButton && oc_close_settings
 }
 oc_join() {  # "Sync this library…" -> "Your account's passphrase" -> "Sync this library" -> the notice's "OK" if it shows -> the sheet's line -> "Done"
-  oc_close_settings; oc_settings Protection && wk_press "Sync this library…" AXButton && wk_waitfor "Your account's passphrase" 20 \
+  oc_close_settings && oc_settings Protection && wk_press "Sync this library…" AXButton && wk_waitfor "Your account's passphrase" 20 \
     && oc_into "Your account's passphrase" passphrase "$OC_SETTINGS" && wk_press "Sync this library" AXButton \
     && oc_round "Synced. Your account's writing is in this library now." && wk_press Done AXButton && oc_close_settings
 }
