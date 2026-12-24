@@ -691,6 +691,38 @@ The implementer built the two named edits, then found what the brief's stop rule
 - A Lens landed from a published file is made on the day of the import: the file holds no date.
 - Of two takes of one block with the same words, one ticked and one not, the words are in the file. The list names the earlier one as in it.
 
+**For the reader's lead, through the orchestrator** (`agreed-with-the-reader.md` is not edited here)
+
+1. *Two names on the belt are the Mac's inner names, not the file's.* The belt lists `tagPaths` and `entryDate`; a working copy's JSON spells those fields `tags` and `date`. So no file ever carries the two names on the list, and a file that says it is published and carries `tags` or `date` is passed over on both sides, not refused. The Mac's check holds exactly the agreed list. Changing it is one line on each side, on one word from both.
+2. *Cases the agreed lines do not settle, and what the Mac does.* Whether the reader answers the same is not known here:
+   - refused: `null` in a known field, `title` and `callout` included; a reading without `picks`; a callout that is no object, has no kind, a blank kind, or a colour or emoji that is not a string;
+   - accepted: `passages` empty; a callout colour spelled as a colour value (the Mac never writes one, and a reader draws in its own colours); two readings of one name;
+   - a name of only spaces: the Mac's "blank" is Foundation's whitespace and line breaks with U+0000 removed, and a browser's `trim()` is not the same set at its edges (U+FEFF, U+0085, U+0000).
+3. *Text the two parsers read differently before any check of ours is asked,* beside the doubled key already recorded in §3a: two ids that differ only in how an accented letter is composed are one id to Swift and two to a browser. Neither exporter can write one.
+
+**What batch 4 (the publish sheet) needs to know**
+
+1. *The calls.* Land the note's pending typing; `Queries.workingCopy(_:postID:)` with everything in it (the counts of what is left out are read from it); `Publishing.defaults(for:)` when the sheet opens; `Publishing.publish(note, choices)` at every change; `VariorumFile.data(for: publication.file)` for the bytes; `VariorumFile.published(from: bytes)`, then `Publishing.inventory(of:from:)`, for the list. All pure but the read.
+2. *What it can show before anything is saved.* `publication.notices`: `blankBlock`, `readsAnotherTake` (with the take the reading reads in the note and the one it reads when published; look the first up in the working copy to say whether it is unticked or archived), `readsTheSame`. `Inventory`: the title, each passage's takes in and out, the readings' names, the blocks that are no passage, and `leftOut`, every count the page draws and more.
+3. *Its failure cases.* `Publishing.Refusal`, six: `noTakeTicked(blocks:)`, `noReadingTicked`, `openingNotTicked`, `noteReadingWithoutName`, `nothingToPublish`, `notOffered`. The opening does not move by itself: unticking the reading that opens is refused until the sheet names another.
+4. *Choices name the working copy's ids, which are numbered at each read.* Keep the value the sheet opened on, and publish that value. A remembered untick (round 3's Q9) cannot be kept by these ids.
+5. *Which readings show a take* ("Original · Night" on a card): `Inventory.Passage.takesIn` runs beside the published passage's `takes`, and a reading's `picks` names the published id. A take in no reading's picks is the one the page marks "no reading picks it".
+6. *Two readings may go out under one name.* Nothing refuses it or says so.
+7. *Publishing writes no row and has no undo.*
+8. *The page road's half of the refusals.* `VariorumFile.published(from:)` is the check to run again on the bytes that go into a page. `RefusedFile` (`PublishedImportTests.swift`) holds the three marked files. `importRefusal(fileNamed:)` ends "Nothing was imported.", so the page road wants its own ending.
+9. *The preview's check* that every `.check.md` says is not made yet: `PublishingTicks.held(against:around:)` holds bytes against the ticks; the preview's own bytes go through the same call.
+
+**What batch 2a (the working copy's door and File ▸ Import…) needs to know**
+
+1. *One call says what a file is:* `VariorumFile.open(data)` answers `.working(note)` or `.published(piece)`, checked whole, off the main thread, by bytes alone.
+2. *`notJSON` and `notAVariorumFile` go to the text road.* Every other `VariorumFile.Failure` refuses the gesture.
+3. *Landing.* `Operations.importWorkingCopy(_:wingId:)` and `Operations.importPublished(_:wingId:)`. Both check the value again, both return `WorkingCopyImport`, both can also throw `OperationError.wingNotFound`.
+4. *One undo.* Each registers one "Import" entry, which `UndoStack.withCompound` folds like any import's: a gesture of a working copy, a published file and a text file is one entry, undone and redone whole (`aGestureOfAWorkingCopyAPublishedFileAndATextFileIsOneEntry`). The design fork the brief reserves for this does not arise.
+5. *The receipt's counts for a published file:* `blockIDs.count`, `piece.passages.flatMap(\.takes).count`, `lensIDs.count`; the title is `post.title`, nil for a piece that was never named.
+6. *The one table of refusals exists in core:* `VariorumFile.Failure.importRefusal(fileNamed:)`, a sentence for every case of both kinds, PROVISIONAL words, naming the file and quoting nothing out of it. If the door shows anything else of a `Failure`, that is the file's own text: an id, a kind, a field's place.
+
+**For the closeout's canon** (not applied here): one contract line for `importPublished(_:wingId:)` beside `importWorkingCopy`'s: the published piece as an ordinary note, the opening reading as what it reads, each other reading a sparse Lens, by the working copy's import and its one undo.
+
 ## 6g. Batch 2a — the working copy's sheet and the menu door (DRAFT: it runs after batch 3 and is brought level with batch 3's record before it is spawned)
 
 **Brief (self-contained; a fresh implementer works from this section, §6b, the records it names and the files it names).** Everything this batch draws or names is **PROVISIONAL until she has answered round 4** (§6): the file's name and extension, the door's words, every sentence on the sheet. Build them as drawn, keep each in ONE place so that her answer is a one-line change, and list them at the end as provisional.
