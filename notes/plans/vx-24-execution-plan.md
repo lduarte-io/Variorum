@@ -1,6 +1,6 @@
 # VX-24 — the variorum edition: a working copy to share, a published edition, the reader's file
 
-**STATUS: OPEN (2026-12-23). The opening conversation with her is under way: round 1 answered, round 2 with her. No format is fixed and no batch has started.**
+**STATUS: OPEN (2026-12-23). Rounds 1 and 2 of her conversation are answered (R-24-1…7); round 3 is with her and holds nothing up. The working copy is built in core (batches 1a, 1b, 1c); the published file's core (batch 3) is next. No format is frozen. No screen is built.**
 
 Flagship ticket VX-24 (project "13m — The variorum edition") · member VX-47 (the full-fidelity export) · branch `vx-24-13m-variorum-edition` · worktree `~/dev/variorum-vx-24` on the Pro · shape `/architect-phase`. The browser reader (VX-1394) is built in the site repo by its own lead. Nothing here merges into `main` until 1.7 is released; the run builds to ready-to-merge.
 
@@ -9,9 +9,9 @@ Flagship ticket VX-24 (project "13m — The variorum edition") · member VX-47 (
 *Kept current. Read this section; read the rest only when reopening the effort.*
 
 - **What the run gives a writer.** Three things: (1) a working copy of a note that someone else can open in their own library and go on working with; (2) a way to prepare a publication, with a preview of exactly what a reader receives, written to a file that holds only what the author chose; (3) the file the browser reader opens, on her blog and from disk without an upload. The reader itself is the site repo's.
-- **Where it stands.** The opening conversation is under way: round 1 is answered (R-24-1…3, §6), round 2 is with her, round 3 follows. No format is fixed and no implementer has started. §6 holds every question put to her and her answers in her words.
+- **Where it stands.** Rounds 1 and 2 are answered and round 3 is with her (§6). In core, a whole note leaves as a working copy and lands in another library as its own note (batches 1a to 1c, §6c to §6e). The published file's core is briefed (§6f). The browser reader's lead is building in the site repo to lines agreed with this run (`notes/plans/vx-24/agreed-with-the-reader.md`), and what the joint proof asks of the Mac side is `notes/plans/vx-24/proof-with-the-reader.md`. No screen is built; the format is provisional.
 - **Settled by her before kickoff** (§1): a reader may change any take in a published story; named Lenses are published; publishing produces a file to download.
-- **Her rulings in this run** (§6). R-24-1: publishing starts with everything ticked and she unticks what stays private; nothing deleted goes. R-24-2: a working copy is the whole note, with two switches (comments; history). R-24-3: notes in this run; a whole book as a working copy is the next run.
+- **Her rulings in this run** (§6). R-24-4: a reader's mix lasts until the page closes. R-24-5: Publish hands her the data file, the web page is an option. R-24-6: a published file opens in the reader and imports into Variorum; a working copy opens only in Variorum. R-24-7: VX-118 joins the run. R-24-1: publishing starts with everything ticked and she unticks what stays private; nothing deleted goes. R-24-2: a working copy is the whole note, with two switches (comments; history). R-24-3: notes in this run; a whole book as a working copy is the next run.
 - **Unchanged by this run.** The text format (`Sources/VariorumCore/Domain/VariorumDocument.swift`) and every export door that writes it stay as they are, byte for byte.
 - **Outside this run unless she adds it.** A typographic PDF; the published description of the format (VX-747); a hosting service; a contest's intake.
 - **Two things are reported apart at the end.** The Mac side ready to merge, and the Mac and the reader proven together on the same files.
@@ -189,15 +189,31 @@ The page shown to her: `notes/plans/vx-24/sitting-1-the-poem.html` — the examp
 - (b) Reading only: no download link, and an edition never imports into Variorum.
 - (c) Everything opens everywhere: the browser reader also opens working copies, showing takes and Lenses and ignoring comments and history.
 
-**Her answers:** (pending)
+**Her answers (2026-12-24 at 06:09, given to the wave coordinator in chat and relayed word for word; the record of the relay is `notes/plans/vx-24/round-2-answers.md`):** "for #1 on L-publish, let's do C. it's something we can add later as an extra feature but 'ets keep it simple for now. 2 - default to B, A as an option. 3. A. I'll take the recommended rider."
+
+- **Q4 → (c), R-24-4.** A reader's own mix lasts until the page closes; nothing in the link, nothing stored; only named Lenses can be linked. A mix in the link is left possible for later and is not built.
+- **Q5 → "default to B, A as an option", R-24-5.** Publish hands her the data file; a web page with the reader built in is an option at the same press.
+- **Q6 → (a), R-24-6.** A published file opens in the browser reader and also imports into Variorum as an ordinary note holding exactly what was published. Her blog page offers "Download this edition". A working copy opens only in Variorum; the reader refuses it in a plain sentence.
 
 ### The riders offer (put to her 2026-12-24)
 
 Three open tickets in the import and export area, offered at kickoff as the run rules ask: VX-118 (Medium, a bug: a Variorum text file dropped on the sidebar or on Snippets lands with its markers as text; route those drops through the one importer), VX-120 (Low, a bug: a bundle handed straight to Import walks in as a book), VX-581 (Low: export save dialogs remember a folder per wing). Recommended: add VX-118 only, since the new files are tried at those same drop doors anyway. VX-1000 (a book as a folder of notes that Import reads back) is left for the next run, the book's working copy. VX-262 stays parked at her earlier word.
 
-**Her answer:** (pending)
+**Her answer (the same message):** "I'll take the recommended rider." **R-24-7:** VX-118 joins this run; VX-120 and VX-581 stay out. The drags run is told what this run touches before VX-118 is built.
 
-### Round 3 — the details (not yet put to her)
+### Round 3 — the details (put to her 2026-12-24 on her questions page; she was away, so nothing in the build waits on it)
+
+**Q7. What a reader is told about a piece.** (a) *Recommended:* the title and an author line she types once at Publish (remembered on this Mac); no date unless she ticks it; the note's own reading is called "Original" until she renames it on the sheet. (b) Title only. (c) Title, author line and date always.
+
+**Q8. Whether readers see take labels.** (a) *Recommended:* one tick on the publish sheet, off to start. (b) Always. (c) Never. Block names stay out of a published file in this run.
+
+**Q9. Whether an untick is remembered.** (a) *Recommended:* remembered with the note on this Mac; a take added since starts ticked and the sheet points it out. (b) Remembered on all her devices: new synced data and a server change at her go, a later run of its own. (c) Not remembered.
+
+The names of the two files and their doors come to her with the drawn screens. Two format choices that change what a reader can open or see (unknown fields; which Markdown is drawn) are brought to her once by the reader's lead, with a working page (`notes/plans/vx-24/agreed-with-the-reader.md`).
+
+**Her answers:** (pending)
+
+*Earlier note on this round:*
 
 What a reader sees about the piece (title, author line, take labels) · whether an untick is remembered the next time she publishes the same note, and on her other Mac (it matters more under R-24-1: a remembered untick is what keeps a draft out of a republication) · what the two files and their doors are called.
 
@@ -230,6 +246,8 @@ One implementer session per batch. One ladder over the run's whole diff.
 - Commits carry no attribution trailer of any kind. The repo is PUBLIC: every commit message, note and test name is public copy. `git add` names paths; never `git add -A`.
 - The server is untouched in this run. No schema change, no `Sync/` line, no custody or keychain line, no editor-seam line. If the work seems to need one, STOP and report: it is not this run's to take.
 - Another run is adding reads under `Sources/VariorumCore/Queries/` at the same time: this run's reads go in NEW files of their own and edit no existing `Queries/` file. The text format (`Domain/VariorumDocument.swift`), `Queries/Export.swift` and every door that writes the text format stay byte for byte.
+- **Her own Variorum may be open on this Mac.** Nobody quits it, brings it forward or calls an `mcp__variorum__*` tool; those tools would reach her real library. Anything that opens or clicks in the Debug app waits while it is open.
+- **Builds are rationed on this Mac.** Every `swift build`, `swift test` and `xcodebuild` runs as `taskpolicy -b … -j 4` (`-jobs 4` for `xcodebuild`), one at a time from this effort, and only when `pgrep -f 'usr/bin/(xcodebuild build|swift-build|swift-test)' | wc -l` says fewer than 3. When the orchestrator passes on a build pause, what is running ends or is stopped by its own pid by the time given, and nothing starts until "builds free".
 - A fix needs a self-traced concrete mechanism; every bug-class fix lands with a red-on-old pin verified by behavioural revert; a pin green on both sides exposes the finding as hollow (record it, do not fix it). Ambiguity that does not gate the core: build the most spec-defensible option, mark it PROVISIONAL (ids `P-24-B<batch>-<k>`) with the alternatives beside it. Ambiguity that gates the core: STOP and report.
 - Comments in code follow CLAUDE.md's comment rule (what is true now and why, at most one pointer; no dates, none of her words, no round ids, no tombstones). The format is PROVISIONAL: say so once, in the model's doc comment, with the pointer `notes/plans/vx-24/format-memo.md`.
 
@@ -554,6 +572,10 @@ The implementer built the two named edits, then found what the brief's stop rule
 5. Run the whole core package (prefixed `SWT_EXPERIMENTAL_MAXIMUM_PARALLELIZATION_WIDTH=24`) and the MCP target; quote both result lines.
 6. Close batch 1c's record: LIVE STATUS flipped, PENDING claims settled either way, anything still open named.
 
+**The orchestrator's check of batch 1c as closed (2026-12-24).** Against the repo: `git diff main...HEAD --name-status -- Sources App` lists four files, all ADDED by this run; `Queries/Trash.swift`, `Queries/TrashSearch.swift` and `Operations+Container.swift` are identical to `main`'s. The closer's lines, its own runs at background priority on a loaded machine: the working-copy suites with the soak "Test run with 69 tests in 5 suites passed after 632.315 seconds."; the whole core package "Test run with 4883 tests in 680 suites passed after 894.672 seconds with 15 known issues."; the new pins each red on the undo they replaced. The orchestrator has not re-run these itself: a build pause began as they ended.
+
+**The gate as it stands: the MCP target is RED, by one test outside this run.** "Test run with 956 tests in 166 suites failed after 209.350 seconds with 1 issue.": `MCPStopEndsConnectionGrantsServerTests`, `aDoorStopThatLetsGoOfItsHostEndsTheClientsUntilDisconnectGrants`, the `appQuits` case, line 105. The test is not on `notes/KnownFlakes.md`, so by the gate rule this is a red and is not called a flake. The branch changes no MCP source or test file. The sighting is on VX-1210 (the same check failing once in a sibling suite) the same day. Owed: the MCP target re-run when builds are free, its result line quoted here and on the ticket, and the stage holder told.
+
 ## 6f. Batch 3 — the published file in core
 
 **Brief (self-contained; a fresh implementer works from this section, §6b, the memo's §6 and §8, and the files it names).** It runs after batch 1c.
@@ -571,7 +593,10 @@ The implementer built the two named edits, then found what the brief's stop rule
 5. **The list of what is in the file and what is left out**, computed from the published value and the working copy it came from: per passage the takes in and the takes left out, and by count the comments, commits, archived takes, archived and left-behind blocks, saved Versions, tags, block names and take labels that are not in the file.
 6. **Nothing else rides.** No comment, commit, archived or left-behind block, lineage link, saved Version, tag, reference, block name, take label, lock, date or library id is in a published value. (Whether take labels, block names, an author line and a date may be published is hers to say in the third round; build none.)
 
-**Not in this batch:** importing a published file into a library (waits on her second round) · a web page with the reader built in (the same) · any door, sheet or file on disk · any change to the working copy's shape or to an existing file outside this run's own.
+7. **Importing a published file (R-24-6).** A published value becomes an ordinary note through the working copy's import and its one undo, by a pure step from the published value to a working copy's value: its passages as blocks in order, its takes as takes in order, the opening reading as each block's chosen take, every other named reading as a Lens holding picks only where it differs from the opening reading, the title as the title. Nothing else is invented. Exporting that note as a working copy and publishing it again with everything ticked gives the same readings.
+8. **The lines agreed with the reader's lead** (`notes/plans/vx-24/agreed-with-the-reader.md`, required reading in full): the published file's lines a to g, the belt held against field names only and never against the keys of `picks`, a name of only spaces refused, an empty title read as none. The Mac's check and the reader refuse the same files.
+
+**Not in this batch:** a web page with the reader built in (batch 4, with the page the reader's lead hands over) · any door, sheet or file on disk · any change to the working copy's shape or to an existing file outside this run's own.
 
 **Tests owed** (new suites; the four examples of the memo's §8 are built from the poem through operations, then published through the choices):
 
@@ -583,7 +608,9 @@ The implementer built the two named edits, then found what the brief's stop rule
 - every rule in 4, each by name, with its notice; every refusal of the whole-file check, each by name;
 - the defaults: a blank take unticked, an archived take not offered, every Lens ticked, the note's own reading opening.
 
-**The exchange files.** A test that, when `VX24_EXAMPLES_OUT` names a folder, writes the four examples' bytes there under the names in the memo's §8, so the reader's lead tests the Mac's own output and never a hand-written stand-in.
+**The exchange files.** A test that, when `VX24_EXAMPLES_OUT` names a folder, writes the four examples' bytes there under the names in the memo's §8, so the reader's lead tests the Mac's own output and never a hand-written stand-in. Beside each file it writes two more (`notes/plans/vx-24/proof-with-the-reader.md` §1 says why): `<name>.ticks.md`, the author's choices as they stood BEFORE anything was encoded, in plain words — each block's takes with ticked or unticked beside each (a blank take and an archived take named as such), each reading ticked or not, which opens — written from the choices and the note and never read back from the bytes; and `<name>.sha256`. The tests that say what is in and what is out assert it from the choices and the note, independently of the bytes, and then compare the decoded bytes with it, the blank take the author left out included. No comparison goes by a library id.
+
+**More tests owed for 7 and 8:** a published file imported lands as a note that reads each named reading as the file did, with its Lenses sparse; its undo is one entry; a working copy and a published file each import as what they are, and a file of an unknown kind or an unknown `variorum` number is refused in a plain sentence with nothing imported; a file of kind `published` carrying any name on the belt's list as a field is refused, while passage ids spelled `default` and `chosen` are accepted; each of the lines a to g, by name.
 
 **End state:** as the earlier batches' — the whole core package green in the foreground with its result line quoted, the record below current, every PROVISIONAL with its alternative (ids `P-24-B3-<k>`), the memo's §6 corrected in place where what you built differs, and what batch 4 (the publish sheet) needs to know.
 
@@ -611,7 +638,10 @@ The implementer built the two named edits, then found what the brief's stop rule
 | 5 | The import's doors: try a working copy, an edition and an unsupported file at each of the four places a drop imports today (the sidebar column, the Snippets listing and its dashed zone, the Bookcase board) — the intended act or a clear refusal, one import, the right destination, undo. The drags run is changing how those drops light and refuse; say when near | the import's batch | open |
 | 6 | Every builder's and reviewer's brief carries: no debugger (lldb among them) and no tool that makes macOS ask for a password or a permission; if such a prompt appears nobody types a password and the stage holder is told at once | orchestrator | standing |
 | 7 | A whole book as a working copy (R-24-3): a second run right behind this one; its ticket is minted when this run's working copy is proven | orchestrator | open |
-| 9 | The app targets compiled against the new core (owed from batch 1a; no app build while the 1.7 release compiles) | orchestrator | open |
+| 9 | The app targets compiled against the new core | orchestrator | open: one compile was stopped for a build pause after the app target had linked and before the test target compiled, so it gives no verdict; it is run after batch 3 so that it covers that code too |
+| 15 | The MCP target re-run on a quiet machine (one red test outside this run, sighted on VX-1210) | orchestrator | open |
+| 16 | The Mac's own four published files, each with the author's ticks and its SHA-256 beside it, sent to the reader's lead; the built reader page, its version, hash and instructions received from it | orchestrator | waits on batch 3 |
+| 17 | Astra's read of the format, arranged by the wave coordinator, against the exchanged files and the built page, before anything is frozen | wave coordinator | open |
 | 10 | The export sheet's history tick says in plain words that history holds earlier wordings, deleted sentences included; and that the receiving library tidies old quiet commits by its own setting | batch 2, her wording | open |
 | 11 | Canon at closeout: one contract line for the working copy's import beside `importDocument` in `notes/OperationContracts.md` and AppSpec §9 | closeout | open |
 | 12 | Two existing bugs batch 1b noticed | orchestrator | filed: VX-1409 (a set-aside block that is deleted and then put back returns still marked set aside) and VX-1410 (putting a deleted block back revives its links to blocks that are still deleted), both Low, Backlog |
@@ -626,6 +656,7 @@ The implementer built the two named edits, then found what the brief's stop rule
 | 2026-12-24 | Batch 1c verified but for one run: the import's undo is a hand delete (compiled as written; its five suites, the soak and the whole core package green; every new pin red on the undo it replaced). Owed when builds are free: the MCP target, red by one load-sensitive test outside this run (§6e). |
 | 2026-12-24 | Batch 1b built and green in core: archived and left-behind blocks, lineage links, saved Versions, link references, and an undo that reaches all of it (§6d's record). One proposal for the architect: what the Trash shows after an import is undone (P-24-B1b-3). |
 | 2026-12-24 | Batch 1a built and green in core: the model and codec, the export read, the import operation, their suites and soak (§6c's record). The app targets' compile is owed. |
+| 2026-12-24 | Her round 2 answers and the riders answer recorded (R-24-4…7); round 3 on her questions page. 1.7 was released and the hold on merges is over. The browser reader's lead started; the lines agreed with it and what the joint proof asks of the Mac side are in two files under `notes/plans/vx-24/`. Batch 1c closed by a fresh closer: the core green, the MCP target red by one test outside this run (§6e). Batch 3's brief extended with the published file's import and the agreed lines. |
 | 2026-12-24 | Batch 1c came back with three stops; the fold is withdrawn (P-24-B1b-3 re-ruled, §6e): the two edits in existing files are reverted and the import's undo does what a hand delete does. All builds paused on this machine at the stage holder's word; the Mac compile was stopped after the app target had linked and gives no verdict. The orchestrator's handoff written (`notes/plans/vx-24-orchestrator-handoff.md`). |
 | 2026-12-24 | Batch 1b DONE and checked (the rest of history in core; its record in §6d). P-24-B1b-3 ruled: batch 1c briefed (§6e), a narrow fix in two existing files. The look at today's app done under a five-minute stage claim (`notes/plans/vx-24/todays-app.md`). |
 | 2026-12-24 | Batch 1a DONE and checked by the orchestrator (the working copy of a note in core; its record in §6c); batch 1b briefed (§6d). No app build runs while the 1.7 release compiles. |

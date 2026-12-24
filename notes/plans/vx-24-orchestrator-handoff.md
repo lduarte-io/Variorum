@@ -10,7 +10,7 @@ This effort is one tab ("L-publish") in a wave of parallel efforts she accepted.
 
 - **Your permission is the wave's accepted-lineup file, your tab's section and its rules for every tab.** Its path, and the path of the questions page file below, are in the memory note `vx-24-run-state`. Read both sections before you act. That file is private: its text never enters this repo. Her product rulings do, in her words, with their date.
 - **A question for her is asked in plain chat in your tab AND written to your tab's questions page file, committed by its path. Never a question dialog:** a tab at a dialog reads nothing, and this one sat at round 1's for two hours. Keep working on whatever does not depend on the answer. After a round of three, record her answers in the plan's §6 in her words the same turn.
-- **The stage and the merge are another session's to grant.** Every `xcodebuild test`, app launch, walk or dev-store act needs that session's GO with its exact claim line (claim name `vx-24`); request early, send READY separately, release with one result line that quotes the run's own. App builds: one per session, `taskpolicy -b`, `-jobs 4`, Debug only, and held whenever that session says so. No debugger and nothing that raises a system prompt. Nothing of this run merges into `main` until 1.7 is released: build to ready-to-merge, tell the wave coordinator, queue the merge with the stage holder.
+- **The stage and the merge are another session's to grant.** Every `xcodebuild test`, app launch, walk or dev-store act needs that session's GO with its exact claim line (claim name `vx-24`); request early, send READY separately, release with one result line that quotes the run's own. App builds: one per session, `taskpolicy -b`, `-jobs 4`, Debug only, and held whenever that session says so. No debugger and nothing that raises a system prompt. 1.7 is released, so merges are open, one at a time: a ready line to the stage holder and the wave coordinator with the branch, its tip and the handoff's path; the independent read the coordinator arranges; then the stage holder's GO.
 
 Tell the wave coordinator in one or two lines when: a question is waiting on her; you are blocked; you ask for a merge; you stop for any reason. At the close also send what you noticed that would make the app better for a writer.
 
@@ -32,15 +32,17 @@ The format is PROVISIONAL (`notes/plans/vx-24/format-memo.md`). It is frozen onl
 |---|---|---|
 | Batch 1a, the working copy of a note in core | done, checked by the orchestrator | plan §6c |
 | Batch 1b, the rest of history in core | done, checked | plan §6d |
-| Batch 1c, the Trash after an undone import (two narrow edits in existing files) | briefed and RUNNING at the time of writing | plan §6e |
+| Batch 1c, undoing an import (the Trash fold was built, then WITHDRAWN: undoing an import now does what deleting the note by hand does; VX-1412 carries the fold) | closed by a fresh closer; the core green; the MCP target red by one test outside this run, a re-run owed | plan §6e |
 | Batch 3, the published file in core | briefed, not started; runs after 1c | plan §6f |
 | Batch 2, the working copy's doors · batch 4, the publish sheet · batch 5, the two sides together | not briefed | plan §6a |
 | The Mac app compiled against the new core | a `build-for-testing` was running at the time of writing; its log line decides | plan ledger row 9 |
 | The look at today's app | done | `notes/plans/vx-24/todays-app.md` |
-| Her round 2 (the reader's side, three questions) and the riders offer | asked, unanswered at the time of writing | plan §6 |
-| Her round 3 (what a reader sees; whether an untick is remembered; names) | held back until round 2 is answered | plan §6 |
+| Her round 2 and the riders offer | ANSWERED (R-24-4…7) | plan §6, `notes/plans/vx-24/round-2-answers.md` |
+| Her round 3 (what a reader is told; take labels; whether an untick is remembered) | on her questions page, unanswered; nothing waits on it but the publish sheet's screen | plan §6 |
+| The browser reader's lead | started in the site repo; lines agreed with it and the joint proof's asks are recorded | `notes/plans/vx-24/agreed-with-the-reader.md`, `proof-with-the-reader.md` |
+| Merges | open since 1.7 was released: a ready line to the stage holder and the wave coordinator, the independent read, then the stage holder's GO | — |
 | The shared examples for the reader's lead | four hand-written files and their expected readings are in `notes/plans/vx-24/examples/` (provisional, hand-written); batch 3 writes the Mac's own. Send that folder's path to the wave coordinator the moment round 2 is answered: the reader's lead starts then | `notes/plans/vx-24/examples/README.md` |
-| The review ladder | not started; one ladder over the run's whole diff. The reviewer reads `notes/MCPSpec.md` whole first, because batch 1c changes a restore body the MCP door also runs | — |
+| The review ladder | not started; one ladder over the run's whole diff. The run edits no existing source file (the Trash fold was withdrawn), so no operation the MCP door runs is changed | — |
 
 **On taking over:** `git -C ~/dev/variorum-vx-24 status -sb` and `log --oneline -12`; read the plan's FOR A LATER READER, §6 and the LIVE STATUS of the newest batch record; if an implementer's batch shows IN-PROGRESS with no live agent, follow the recovery protocol (`notes/SessionResiliencyProtocol.md`): adopt what is in the tree, never discard it.
 
