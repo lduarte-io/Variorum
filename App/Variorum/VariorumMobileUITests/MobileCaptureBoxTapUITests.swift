@@ -35,8 +35,8 @@
 //  scheme's road, as `MobileKeyboardRevealUITests` does (whose header has the
 //  commands' shape). It is not part of the unit targets' whole-run gates.
 //
-//  `CaptureBoxTapCase` is shared with `MobileCaptureBoxOpenUITests` (the road out
-//  of the box, by its open door).
+//  `CaptureBoxTapCase` holds what any test of these taps needs (the launch, a tap
+//  and its record, the lines), for this file and for the others that build on it.
 //
 
 import XCTest
@@ -161,38 +161,50 @@ class CaptureBoxTapCase: XCTestCase {
             ms("the app's own box-to-keyboard span") { $0.appSpans["boxTapToKeyboard"] }
         }
 
-        counts(leg, records, of: taps)
+        counts([(leg, records)], of: taps)
     }
 
     /// How many times each counted site ran, from the caret to rest and stage by
-    /// stage, over the taps of a leg.
-    func counts(_ leg: String, _ records: [TapRecord], of taps: Int) {
+    /// stage: a leg's taps in a line, and each leg's under the one before it.
+    func counts(_ legs: [(leg: String, records: [TapRecord])], of taps: Int) {
         let stages = ["caret", "rise", "settle"]
-        for site in Set(records.flatMap(\.counts.keys)).sorted() {
+        for site in Set(legs.flatMap { $0.records.flatMap(\.counts.keys) }).sorted() {
             // A record without the site or the stage gives no sample: never a 0 that nothing counted.
             func ran(_ record: TapRecord, _ stages: [String]) -> Double? {
                 let counted = stages.compactMap { record.counts[site]?[$0] }
                 return counted.count == stages.count ? Double(counted.reduce(0, +)) : nil
             }
-            line(leg, "\(site) caret-to-rest", records.compactMap { ran($0, stages) }, "count", of: taps)
-            for stage in ["beforeCaret"] + stages {
-                line(leg, "\(site) \(stage)", records.compactMap { ran($0, [stage]) }, "count", of: taps)
+            var asks: [(String, [String])] = [("caret-to-rest", stages)]
+            for stage in ["beforeCaret"] + stages { asks.append((stage, [stage])) }
+            for (name, asked) in asks {
+                for (leg, records) in legs {
+                    line(leg, "\(site) \(name)", records.compactMap { ran($0, asked) }, "count", of: taps)
+                }
             }
         }
     }
 
+    /// The record read just before the last tap: what there had been since the touch
+    /// before it, and for how long nothing counted had run.
+    private(set) var beforeTheTap: TapRecord?
+    /// When the last tap was made.
+    private(set) var tappedAt = Date.distantPast
+
     /// A tap with the app at rest before it and unwatched after it, then its
     /// record.
-    fileprivate func tapAndRead(_ field: XCUIElement, leg: String, number: Int) throws -> TapRecord {
+    func tapAndRead(_ field: XCUIElement, leg: String, number: Int) throws -> TapRecord {
         XCTAssertTrue(field.waitForExistence(timeout: 5), "the field is on the screen (\(leg), tap \(number))")
         XCTAssertEqual(app.keyboards.count, 0, "PREMISE: no keyboard is up before the tap (\(leg), tap \(number))")
-        let last = try record().tap
+        let before = try record()
+        beforeTheTap = before
         pause(2)
+        tappedAt = Date()
         field.tap()
         // No query in here: each one walks the app's whole tree on its main thread.
         pause(2.5)
         let tap = try record()
-        XCTAssertEqual(tap.tap, last + 1, "INCONCLUSIVE: the record is not this one tap's (\(leg), tap \(number))")
+        XCTAssertEqual(tap.tap, before.tap + 1,
+                       "INCONCLUSIVE: the record is not this one tap's (\(leg), tap \(number))")
         XCTAssertNotNil(tap.moments["caret"], "INCONCLUSIVE: the tap gave no field the caret (\(leg), tap \(number))")
         XCTAssertNotNil(tap.moments["keyboardDidShow"], """
             INCONCLUSIVE: no software keyboard rose (\(leg), tap \(number)) — this test needs one
@@ -238,6 +250,11 @@ class CaptureBoxTapCase: XCTestCase {
         func gap(_ from: String, _ to: String) -> Double? {
             guard let start = moments[from], let end = moments[to] else { return nil }
             return end - start
+        }
+
+        /// The parts of the main thread's holds that fall between two moments.
+        func held(from start: Double, to end: Double) -> [Double] {
+            held.map { min($0.ms + $0.length, end) - max($0.ms, start) }.filter { $0 > 0 }
         }
     }
 
@@ -308,9 +325,9 @@ class CaptureBoxTapCase: XCTestCase {
 
     // MARK: - The app and its doors
 
-    /// The app up on the Bookcase, with a software keyboard to raise and nothing
-    /// of the launch still under way.
-    func launchSettled() throws {
+    /// The app up with a software keyboard to raise, the bar's `doors` pressed in
+    /// turn, and nothing of the launch still under way.
+    func launchSettled(pressing doors: [String] = ["Bookcase"]) throws {
         MobileKeyboardRevealUITests.setHardwareKeyboard(attached: false)
         app = XCUIApplication()
         app.launchEnvironment["VARIORUM_TAP_PROBE"] = "1"
@@ -318,7 +335,7 @@ class CaptureBoxTapCase: XCTestCase {
         XCTAssertTrue(app.wait(for: .runningForeground, timeout: 20), "the app came up")
         passLobby()
         XCTAssertTrue(door("Bookcase").waitForExistence(timeout: 10), "the shell is up (its bar's Bookcase door)")
-        goTab("Bookcase")
+        for name in doors { goTab(name) }
         pause(10)
     }
 

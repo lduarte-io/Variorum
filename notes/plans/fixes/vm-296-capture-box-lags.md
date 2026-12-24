@@ -983,7 +983,7 @@ WRITTEN has not been through the compiler.
 | Piece | State |
 |---|---|
 | L · The proposal for the launch's first keyboard | WRITTEN and committed before the piece was built ("Part four: the launch's first keyboard, proposed", below); PROVISIONAL |
-| M · The launch's first keyboard, for the box and for the Library's search (a UI test class of its own) | NOT STARTED: the design is the proposal |
+| M · The launch's first keyboard, for the box and for the Library's search (a UI test class of its own) | WRITTEN as proposed, not compiled: `MobileLaunchFirstKeyboardUITests`, in a file of its own beside the other two. The shared case gained the doors a launch presses, the record read just before a tap, and the holds between two moments, which the Open's test had for itself. No line in the app |
 | N · The hosted test's comments, true to what the run showed | NOT STARTED |
 | O · The three "gathered its runs" checks | WRITTEN, not compiled. Each compared a loop's count with itself. Now `line(…, of:)` (the UI tests) and `series` (the hosted test) hold each printed series against the taps or Opens it stands for, and the run fails at its end on the short ones, by name, when every line is out. Two more could have hidden behind the old check: a record without a counted site read as 0, and the app's own span for the box, whose line was dropped when no tap had one. By the lines on file, one series of the first turn would have failed its run (the app's own span for the box, 6 of 7) and none of the second turn's would |
 | P · The probe's header | NOT STARTED |
@@ -1774,10 +1774,10 @@ Every printed line, all three runs, is in `notes/plans/fixes/vm-296-second-readi
 (`selectPage` returns at once). So both launches have one press on the bar behind them, and one difference is left besides the field:
 the search's launch has changed its page.
 
-**How long "settled" is.** The tap suite's own waits for its first tap, for both fields: one second after the door, ten more, the
-record read, three more, the record read again, two more, the tap. That is sixteen seconds in which the test does nothing, about
-twenty with its reads. What is left of the launch by then is not assumed either: each launch prints how long before the tap a counted
-body last ran, and says so when it is under a second.
+**How long "settled" is.** The tap suite's own waits for its first tap, for both fields: one second after the door, ten more, three
+more, the field found, the record read, two more, the tap. That is sixteen seconds in which the test does nothing, about twenty with its
+look-ups. What is left of the launch by then is not assumed either: each launch prints for how long nothing counted had run when the
+record was read, two seconds before the tap, and says NOT SETTLED when that is under a second.
 
 **The same look-up for both.** A test's look-up walks the app's tree on its main thread. The tap suite looks for the box three times
 over about three seconds, by a kind it is not, and finds the search at once. Here one look-up finds either: the one text field a finger could

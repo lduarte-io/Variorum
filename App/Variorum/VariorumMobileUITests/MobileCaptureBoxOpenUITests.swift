@@ -130,10 +130,7 @@ private struct OpenRead {
         record.runs.count { $0.site == site && $0.ms >= start && $0.ms < end }
     }
 
-    /// The parts of the main thread's holds that fall between two moments.
-    func held(from start: Double, to end: Double) -> [Double] {
-        record.held.map { min($0.ms + $0.length, end) - max($0.ms, start) }.filter { $0 > 0 }
-    }
+    func held(from start: Double, to end: Double) -> [Double] { record.held(from: start, to: end) }
 }
 
 extension CaptureBoxTapCase {
