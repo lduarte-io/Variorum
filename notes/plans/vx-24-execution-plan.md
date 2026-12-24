@@ -840,16 +840,28 @@ Neither builds any part of the other's half; a need that crosses the line is a S
 
 ### Batch 2a record
 
-**LIVE STATUS** (the implementer writes this at its first commit and flips it with each piece)
+**Two sessions, one record.** Session A (coming back in: items 0, 0a, 4, 5, the import's words of item 6, the importer's tests) writes here first. Session B's rows stay NOT-STARTED until it opens them; session A builds no part of them.
 
-| Piece | Status |
-|---|---|
-| the belt's corrected list in core, with its pins | NOT-STARTED |
-| the capability and its doors | NOT-STARTED |
-| the act and the sheet, with its counts | NOT-STARTED |
-| File ▸ Import… reading both new kinds; a Variorum file inside a folder | NOT-STARTED |
-| the receipts and the refusal sentences | NOT-STARTED |
-| the tests; the app targets compiled | NOT-STARTED |
+**No revert is in flight.** Before a deliberate break goes in, this line says so and names the file.
+
+**LIVE STATUS** (flipped in the same commit as each piece)
+
+| Piece | Whose | Status |
+|---|---|---|
+| the belt's corrected list in core, with its pins | A | IN-PROGRESS: the pins are written and NOT RUN (`PublishedFileCodecTests.swift`: `theBeltIsTheAgreedList`, `aPublishedFileThatCarriesTagsIsRefused`, `aNameNoFileCarriesIsOnlyAnUnknownField`; `VariorumFileCodecTests.swift`: `everyFieldAPublishedFileRefusesIsOneThisFileSpells`). What remains: see them red, then the one edit to `workingCopyFields` in `Domain/PublishedFile.swift`, then green. Item 0a's test is written beside them (`aPassagePickedTwiceInTwoCompositionsOfItsId`); what it expects is a guess until it has run: PENDING |
+| the capability and its doors | B | NOT-STARTED |
+| the act and the sheet, with its counts | B | NOT-STARTED |
+| File ▸ Import… reading both new kinds; a Variorum file inside a folder | A | NOT-STARTED, the design settled below |
+| the receipts and the refusal sentences | A (the import's) · B (the export's) | NOT-STARTED, the import's design settled below |
+| the tests; the app targets compiled | A and B, each its own | NOT-STARTED |
+
+**Session A's design, settled before the first line of code** (a fresh session builds from this)
+
+- *Files edited:* `App/Variorum/Variorum/Features/Import/DocumentImporter.swift` and `DocumentImportCopy.swift`, nothing else in the app target; a new suite, `VariorumTests/VariorumFileImportTests.swift`. No drop site is edited. The Bookcase's drop calls `DocumentImporter.importURLs`, so it reads both new kinds the moment the importer does; batch 2b's evidence at that site is still batch 2b's.
+- *One question decides a picked file:* its bytes go to `VariorumFile.open(_:)`. It opens: an item of its own kind. `notJSON` or `notAVariorumFile`: today's text road, its extension rule first, unchanged. Any other failure: the whole gesture refuses with `Failure.importRefusal(fileNamed:)` and nothing else of the failure. So the extension is asked only of a file that is not a Variorum file.
+- *A folder:* each file the folder rule reads is asked the same question before its text is taken. A Variorum file there, whole or damaged, refuses the gesture and is named by its path in the folder. A `.json` in a folder is passed over, as the folder rule passes over every other file it does not read.
+- *Landing:* inside the one runner turn and the one compound the text items use, through `importWorkingCopy` and `importPublished`. The importer's second check can throw a `Failure` too; it is said by the same sentence with the file's name, never described.
+- *The receipt* of one item is the drawn sentence. In a gesture of several, a working copy and an edition each count as the note they became, in today's sentence.
 
 ## 7. Ledger
 

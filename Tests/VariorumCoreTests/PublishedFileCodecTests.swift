@@ -239,8 +239,36 @@ struct PublishedFileCodecTests {
         #expect(try read(changed(#"{ "id": "p1","#, #"{ "name": "a block's", "id": "p1","#)) == plain)
     }
 
+    /// The list both sides hold (`agreed-with-the-reader.md` §3), as agreed. That
+    /// each is a name a working copy's file spells is
+    /// `VariorumFileCodecTests.everyFieldAPublishedFileRefusesIsOneThisFileSpells`.
+    @Test func theBeltIsTheAgreedList() {
+        #expect(VariorumFile.workingCopyFields == [
+            "blocks", "archivedBlocks", "leftBehindBlocks", "lineage", "lenses", "versions", "references",
+            "comments", "commits", "floatingNotes", "tags", "profile", "segmentation", "wordTarget",
+            "sealed", "locked", "archived", "parent", "chosen", "default",
+        ])
+    }
+
+    /// A working copy's JSON spells its tags `tags`, on the note and on a block.
+    @Test func aPublishedFileThatCarriesTagsIsRefused() {
+        for (text, at) in placing(#""tags": ["poems/night"]"#) {
+            expect(.workingCopyField(at: at + "tags"), reading: text)
+        }
+    }
+
+    /// The model's own names for a note's tags and its day, which no file
+    /// carries: `tags` and `date` are what is written. `date` is off the belt.
+    @Test func aNameNoFileCarriesIsOnlyAnUnknownField() throws {
+        let plain = try read(Self.small)
+        for field in [#""tagPaths": ["poems/night"]"#, #""entryDate": "2026-12-20""#, #""date": "2026-12-20""#] {
+            for (text, at) in placing(field) {
+                #expect(try read(text) == plain, "\(field) at \(at)")
+            }
+        }
+    }
+
     @Test func aFieldOnlyAWorkingCopyHasIsRefusedWhereverItStands() {
-        #expect(VariorumFile.workingCopyFields.count == 21)
         for name in VariorumFile.workingCopyFields.sorted() {
             // Whatever it holds: a value of its own shape, or nothing at all.
             for value in ["[]", "true", "null"] {
@@ -259,6 +287,38 @@ struct PublishedFileCodecTests {
             passages: names.map { .init(id: $0, takes: [.init(id: "\($0) one", text: "1"), .init(id: "\($0) two", text: "2")]) },
             readings: [.init(id: "opening", name: "comments", picks: Dictionary(uniqueKeysWithValues: names.map { ($0, "\($0) two") }))])
         #expect(try VariorumFile.published(from: try VariorumFile.data(for: file)) == file)
+    }
+
+    // MARK: - One passage picked twice
+
+    /// A reading whose `picks` names ONE passage twice, its id spelled once with
+    /// a composed é and once with an e and a combining accent: one id by
+    /// canonical equivalence, two keys in the bytes. Neither exporter can write
+    /// such a file, and the browser reader refuses it. This says what the check
+    /// here does with it (`agreed-with-the-reader.md` §3a), and does not say it
+    /// is right.
+    @Test func aPassagePickedTwiceInTwoCompositionsOfItsId() throws {
+        let composed = "caf\u{E9}", decomposed = "cafe\u{301}"
+        #expect(composed == decomposed && Array(composed.utf8) != Array(decomposed.utf8))
+        func file(passage: String, picks: [(String, String)]) -> String {
+            """
+            { "variorum": 1, "kind": "published", "opening": "r1",
+              "passages": [ { "id": "\(passage)", "takes": [ { "id": "a", "text": "One." }, { "id": "b", "text": "Two." } ] } ],
+              "readings": [ { "id": "r1", "name": "First",
+                              "picks": { \(picks.map { "\"\($0)\": \"\($1)\"" }.joined(separator: ", ")) } } ] }
+            """
+        }
+        func reads(_ passage: String, _ picks: [(String, String)]) throws -> [String] {
+            let piece = try read(file(passage: passage, picks: picks))
+            #expect(piece.readings[0].picks.count == 1)
+            return piece.takes(in: piece.readings[0]).map(\.id)
+        }
+        for passage in [composed, decomposed] {
+            #expect(try reads(passage, [(composed, "a"), (decomposed, "b")]) == ["a"])
+            #expect(try reads(passage, [(decomposed, "b"), (composed, "a")]) == ["b"])
+        }
+        // The same key written twice, byte for byte.
+        #expect(try reads(composed, [(composed, "a"), (composed, "b")]) == ["a"])
     }
 
     @Test func aKnownFieldOfTheWrongTypeIsNamedByItsPlace() {

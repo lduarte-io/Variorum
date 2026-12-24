@@ -190,6 +190,38 @@ struct VariorumFileCodecTests {
 
     // MARK: - Refusals, each by name
 
+    // MARK: - The names a published file is refused for
+
+    /// Every field name a file spells, wherever it stands. A Lens's `picks` are
+    /// keyed by block ids, which are nobody's field names.
+    private static func fieldNames(in data: Data) throws -> Set<String> {
+        func names(_ value: Any) -> Set<String> {
+            if let list = value as? [Any] { return list.reduce(into: []) { $0.formUnion(names($1)) } }
+            guard let fields = value as? [String: Any] else { return [] }
+            return fields.reduce(into: []) { all, field in
+                all.insert(field.key)
+                if field.key != "picks" { all.formUnion(names(field.value)) }
+            }
+        }
+        return names(try JSONSerialization.jsonObject(with: data))
+    }
+
+    /// The belt (`VariorumFile.workingCopyFields`) names what only a working copy
+    /// has. A name this file does not spell would guard nothing, so each is
+    /// looked for in a real file that uses every field.
+    @Test func everyFieldAPublishedFileRefusesIsOneThisFileSpells() throws {
+        let spelled = try Self.fieldNames(in: File.data(for: Self.whole))
+        #expect(File.workingCopyFields.subtracting(spelled).sorted() == [])
+        // A field added to a working copy lands here until someone says whether a
+        // published file may carry it. The first line is what a published file
+        // has or may come to have; the second stands only inside a field the belt
+        // already refuses.
+        #expect(spelled.subtracting(File.workingCopyFields) == Set([
+            "variorum", "kind", "title", "id", "takes", "text", "name", "callout", "color", "emoji", "picks", "label", "date",
+            "act", "address", "block", "edited", "from", "left", "made", "place", "saved", "written",
+        ]))
+    }
+
     private func expect(
         _ failure: File.Failure, reading text: String, _ location: SourceLocation = #_sourceLocation
     ) {
