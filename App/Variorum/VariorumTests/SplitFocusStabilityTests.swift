@@ -253,67 +253,138 @@ struct SplitFocusStabilityTests {
 // MARK: - The mode
 
 /// A pane keeps its mode and its page too. A type of its own because these ask
-/// the app's mode door, where the pins above ask only the panes.
+/// the app's mode door, where the pins above ask only the panes. The pane under
+/// test is B, the one `Open Beside` made last: the mode door answers for it
+/// whether one pane is mounted or both are.
 @MainActor
 @Suite("A pane keeps its mode and its page while the other is active (VX-582)", .serialized, .leftWindowsLetGo)
 struct SplitModeStabilityTests {
     private static let tolerance: CGFloat = 1
+    private static let pane = 1
+
+    /// Pane B in `mode`, scrolled well into its page, and what it shows.
+    private func leaveScrolled(_ shell: SplitShell, in mode: PostMode) async throws -> Page {
+        if mode != .write { await shell.setMode(mode, in: Self.pane) }
+        let page = try #require(shell.mainPage(in: Self.pane), "the mode's page scrolls")
+        let range = max(0, (page.documentView?.frame.height ?? 0) - page.contentView.bounds.height)
+        SplitShell.scroll(page, by: (min(range * 0.4, 2_400)).rounded())
+        await shell.rest(1.2)
+        let shown = Page(shell, Self.pane)
+        #expect(shown.offset > 100, "the instrument scrolled \(mode.rawValue): \(shown)")
+        return shown
+    }
 
     /// A pane left in a mode comes back in it, on the page it was left on.
     @Test(arguments: SplitFit.allCases, [PostMode.write, .takes, .read, .lenses, .compare, .blocks])
     func aPaneComesBackInItsModeOnItsPage(_ fit: SplitFit, _ mode: PostMode) async throws {
         try await SplitWorld.withSplit(fit, fanned: true) { shell in
+            let left = try await leaveScrolled(shell, in: mode)
             await shell.activate(0)
-            if mode != .write { await shell.setMode(mode, in: 0) }
-            let page = try #require(shell.mainPage(in: 0), "the mode's page scrolls")
-            let range = max(0, (page.documentView?.frame.height ?? 0) - page.contentView.bounds.height)
-            SplitShell.scroll(page, by: (min(range * 0.4, 2_400)).rounded())
-            await shell.rest(1.2)
-            let left = Page(shell)
-            await shell.activate(1)
-            await shell.activate(0)
+            await shell.activate(Self.pane)
             await shell.rest(1)
-            let back = Page(shell)
+            let back = Page(shell, Self.pane)
             #expect(shell.commands.activeMode == mode,
-                    "\(fit): A was left in \(mode.rawValue) and came back in \(shell.commands.activeMode?.rawValue ?? "nothing")")
-            #expect(back.agrees(with: left, within: Self.tolerance),
+                    "\(fit): the pane was left in \(mode.rawValue) and came back in \(shell.commands.activeMode?.rawValue ?? "nothing")")
+            #expect(back.stands(where: left, within: Self.tolerance),
                     "\(fit), \(mode.rawValue): left at \(left); came back at \(back)")
         }
     }
 
-    /// Where a mode's page stands: its scroll offset, and the topmost text pane
-    /// on it by name where the mode draws its words in panes (a lazy page's
-    /// offset is an estimate; the pane and its height are what she sees).
+    /// **A WAITING pane shows its own mode's page, where she left it** (the
+    /// requirement Q-5): the page is the same rectangle of the pane, as long as
+    /// it was, in the same column, at the same place. Geometry only, never which
+    /// view draws it, so a perfect double of the mode would pass; the length is
+    /// what tells one mode's page from another's where neither draws its words
+    /// in text views. What marks the pane as not the active one is a colour's
+    /// business and is not read here.
+    @Test(arguments: SplitFit.allCases, [PostMode.write, .takes, .read, .lenses, .compare, .blocks])
+    func aWaitingPaneShowsItsOwnModeWhereSheLeftIt(_ fit: SplitFit, _ mode: PostMode) async throws {
+        try await SplitWorld.withSplit(fit, fanned: true) { shell in
+            let active = try await leaveScrolled(shell, in: mode)
+            await shell.activate(0)
+            await shell.rest(0.6)
+            let waiting = Page(shell, Self.pane)
+            print("[VX-1397] waiting \(mode.rawValue) \(fit) · active: \(active) · waiting: \(waiting)")
+            #expect(waiting.fills(sameRectangleAs: active, within: Self.tolerance),
+                    "\(fit), \(mode.rawValue): active, its page filled \(active.rectangle); waiting, \(waiting.rectangle)")
+            #expect(abs(waiting.height - active.height) <= active.height / 20,
+                    "\(fit), \(mode.rawValue): active, its page was \(pt(active.height)) pt long; waiting, \(pt(waiting.height))")
+            #expect(waiting.stands(where: active, within: Self.tolerance),
+                    "\(fit), \(mode.rawValue): active, it stood at \(active); waiting, at \(waiting)")
+        }
+    }
+
+    /// Where a mode's page stands in its pane. The place is read off what she
+    /// sees, never off the scroll offset where something better exists: the
+    /// first line of prose on screen where one text view holds the whole note
+    /// (Write), the topmost text pane where the mode draws its words in panes
+    /// (Takes, Lenses, Compare). TextKit and a lazy column both re-estimate the
+    /// text above the page, so an offset can move with the page standing still.
+    /// Read and Blocks draw their words in neither, and there the offset is all
+    /// this can read.
     struct Page: CustomStringConvertible {
         var offset: CGFloat = .nan
         var height: CGFloat = .nan
-        var top: (name: String, y: CGFloat)?
+        /// The page's frame, from the pane's top left.
+        var frame: CGRect = .null
+        var line: SplitLine?
+        var top: (name: String, y: CGFloat, x: CGFloat, width: CGFloat)?
 
-        @MainActor init(_ shell: SplitShell) {
-            guard let page = shell.mainPage(in: 0) else { return }
+        @MainActor init(_ shell: SplitShell, _ index: Int) {
+            guard let page = shell.mainPage(in: index) else { return }
+            let pane = shell.paneRect(index)
             offset = page.contentView.bounds.minY
             height = page.documentView?.frame.height ?? .nan
-            let frame = page.convert(page.bounds, to: shell.hosting)
+            let shown = page.convert(page.bounds, to: shell.hosting)
+            frame = shown.offsetBy(dx: -pane.minX, dy: -pane.minY)
+            let whole = shell.read(index)
+            if whole.surface != .other {
+                line = whole.line
+                top = (name: "the note's own column", y: 0, x: whole.columnLeft, width: whole.columnWidth)
+                return
+            }
             top = SplitShell.views(PaneTextView.self, in: page)
-                .compactMap { pane -> (String, CGFloat)? in
-                    let r = pane.convert(pane.bounds, to: shell.hosting)
-                    guard pane.window != nil, r.maxY > frame.minY + 1, r.minY < frame.maxY, !pane.string.isEmpty
+                .compactMap { view -> (name: String, y: CGFloat, x: CGFloat, width: CGFloat)? in
+                    let r = view.convert(view.bounds, to: shell.hosting)
+                    guard view.window != nil, r.maxY > shown.minY + 1, r.minY < shown.maxY, !view.string.isEmpty
                     else { return nil }
-                    return (String(pane.string.prefix(24)), r.minY - frame.minY)
+                    return (name: String(view.string.prefix(24)), y: r.minY - pane.minY,
+                            x: r.minX - pane.minX, width: r.width)
                 }
-                .min { $0.1 < $1.1 }
-                .map { (name: $0.0, y: $0.1) }
+                .min { ($0.y, $0.x) < ($1.y, $1.x) }
         }
 
-        func agrees(with other: Page, within tolerance: CGFloat) -> Bool {
-            if let top, let theirs = other.top {
+        /// The same thing at the top of the page, at the same height in the pane.
+        func stands(where other: Page, within tolerance: CGFloat) -> Bool {
+            if line != nil || other.line != nil {
+                guard let line, let theirs = other.line else { return false }
+                return line.offset == theirs.offset && abs(line.y - theirs.y) <= tolerance
+            }
+            if top != nil || other.top != nil {
+                guard let top, let theirs = other.top else { return false }
                 return top.name == theirs.name && abs(top.y - theirs.y) <= tolerance
             }
             return abs(offset - other.offset) <= tolerance
         }
 
+        /// The same rectangle of the pane, and the words in the same column.
+        func fills(sameRectangleAs other: Page, within tolerance: CGFloat) -> Bool {
+            func near(_ a: CGFloat, _ b: CGFloat) -> Bool { abs(a - b) <= tolerance }
+            guard near(frame.minX, other.frame.minX), near(frame.minY, other.frame.minY),
+                  near(frame.width, other.frame.width), near(frame.height, other.frame.height)
+            else { return false }
+            guard let top, let theirs = other.top else { return top == nil && other.top == nil }
+            return near(top.x, theirs.x) && near(top.width, theirs.width)
+        }
+
+        var rectangle: String {
+            "\(pt(frame.width)) x \(pt(frame.height)) at \(pt(frame.minX)), \(pt(frame.minY))"
+                + (top.map { ", words from \(pt($0.x)) for \(pt($0.width))" } ?? "")
+        }
+
         var description: String {
-            "offset \(pt(offset)) of \(pt(height))" + (top.map { ", top pane \"\($0.name)\" at \(pt($0.y))" } ?? "")
+            "offset \(pt(offset)) of \(pt(height))" + (line.map { ", \($0)" } ?? "")
+                + (line == nil ? top.map { ", top pane \"\($0.name)\" at \(pt($0.y))" } ?? "" : "")
         }
     }
 }
@@ -389,7 +460,7 @@ struct SplitFocusMeasurements {
                         return $0.window != nil && r.midX > pane.minX && r.midX < pane.maxX
                     }.count
                 }
-                let page = SplitModeStabilityTests.Page(shell)
+                let page = SplitModeStabilityTests.Page(shell, 0)
                 return "whole-note view: \(shell.read(0).surface.rawValue) · editors \(count(EditorTextView.self)) · text panes \(count(PaneTextView.self)) · page \(page)"
             }
             say("mode \(mode.rawValue) \(fit) · active: \(face())")

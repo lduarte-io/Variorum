@@ -250,14 +250,14 @@ Do every headless piece first: the reading, the trace, the suite compiling under
 | B. The trace | DONE: every amount measured, and what the run contradicted is listed under the table. One reading has no trace yet: opening a side panel moves the page |
 | C. VX-328 and its class | DONE but for a book's List, Index, Book and Read in Study and Book's exact floor (an instrument error, corrected, waiting for the second window). VX-328 is green today; its class is red |
 | D. The proposal | DONE: measured, re-read, the recommendation stands (shape B) and rests on no time; two of its own conditions stay open |
-| E. The second window | IN PROGRESS: suites edited; no build before 00:55 (a quiet window for another effort) |
+| E. The second window | IN PROGRESS: the corrected mode suite, the waiting-pane pin and the book suite typecheck; being built, `clean` and `p1`, one at a time at background priority |
 
 **Two throwaway builds, never committed (named here before either starts).** Each is one local edit to product code, built, its built products set aside, and the edit undone with `git checkout -- <file>` on a file this batch does not otherwise touch. A fresh session that finds either edit in `git diff` undoes it.
 
 - **P-1, both panes mounted:** `PaneMount.kind(of:focused:windowIsKey:)` in `Workspace/WorkspaceNavigation.swift` answers by window alone (`windowIsKey ? .live : .readCheap`). It is not the second build shape; it is the cheapest way to MEASURE what a pane keeps when its surface is not taken down, and what breaks when nothing else changes.
 - **R-350, the Library's clip taken out:** the two lines VX-350 added to `LibraryCatalogView`'s list column (`.frame(minWidth: 0, …)`, `.clipped()`), to test the belief that they are what stopped the Library drawing past the divider.
 
-Both were built on 2026-12-23 and undone; `git diff` against the last commit is empty, and `DerivedData/vx1397` holds the clean tree's build.
+Both were built on 2026-12-23 and undone. P-1 is built once more on 2026-12-24 (from 00:46) for the second window, with the same one-line edit undone the same way; R-350 is not needed again.
 
 #### Words used below
 

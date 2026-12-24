@@ -266,8 +266,8 @@ struct SplitPaneOverdrawTests {
             catalog.clickNoteRow(first, modifiers: .none)
         }
 
-        /// Every surface a pane can hold. A book's five modes share one entry's
-        /// road except for how each is reached; see `SplitBookOverdraw` below.
+        /// Every surface a pane can hold. A book is here in its
+        /// Outline; its other modes are `SplitBookTests`'.
         var surfaces: [Surface] {
             var all = PostMode.allCases.map { mode in
                 Surface(name: mode.rawValue, settling: 1.4) { rig in await rig.mode(mode) }
@@ -406,61 +406,138 @@ struct SplitPaneOverdrawTests {
             return (count, CGFloat(reach) / scale)
         }
     }
+}
 
-    // MARK: - A book's other modes
+// MARK: - A book beside a note
 
-    /// The shell reaches a book's List, Index, Book and Read only by a press on
-    /// its mode row, so these four are measured in a pane of the shell's own
-    /// shape (a fixed width, never clipped, beside a sibling) rather than in
-    /// the shell itself.
+/// A book in a pane. The shell reaches a book's List, Index, Book and Read only
+/// by a press on its mode row, so a book is read here in a pane of the shell's
+/// own shape (a fixed width, never clipped, beside a sibling, told whether it is
+/// the active pane) rather than in the shell itself.
+@MainActor
+@Suite("A book in a pane (VX-1397)", .serialized, .leftWindowsLetGo)
+struct SplitBookTests {
+    @MainActor
+    private final class Rig {
+        let model: BookViewModel
+        let structure: BookStructureModel
+        let share = PaneShare()
+        let theme: ThemeStore
+        let window: NSWindow
+        let hosting: NSView
+
+        init(_ session: AppSession, _ book: String, _ mode: BookViewMode, expanding: Set<String> = []) {
+            let model = BookViewModel(session: session, readingID: book)
+            let structure = BookStructureModel(session: session, readingID: book)
+            structure.nameModeBeforeTheSeed(mode)
+            self.model = model
+            self.structure = structure
+            let share = share
+            let theme = ThemeStore(session: session)
+            self.theme = theme
+            let size = SplitFit.laptop.size
+            hosting = NSHostingView(rootView: PaneOfThisWidth(share: share) {
+                BookView(
+                    session: session, readingID: book, model: model, structure: structure,
+                    initiallyExpanded: expanding, paneFocused: share.focused)
+            }.environment(theme).task { await theme.start() })
+            hosting.frame = NSRect(origin: .zero, size: size)
+            window = UnconstrainedWindow(
+                contentRect: NSRect(origin: .zero, size: size), styleMask: [.titled],
+                backing: .buffered, defer: false)
+            window.isReleasedWhenClosed = false
+            window.contentView = hosting
+            window.makeKeyAndOrderFront(nil)
+        }
+
+        func rest(_ seconds: TimeInterval) async {
+            let deadline = Date().addingTimeInterval(seconds)
+            repeat { await HostedEventWait.turn(window, hosting) } while Date() < deadline
+        }
+
+        func close() { window.orderOut(nil); window.close() }
+
+        /// The width the book took in the pane it was given.
+        var took: CGFloat {
+            SplitShell.views(PaneFocusCatcherView.self, in: hosting).first?.bounds.width ?? .nan
+        }
+    }
+
+    /// A book's five modes, even and at each end of the divider's travel.
     @Test(arguments: [ThemeVoice.terminal, .study])
-    func aBooksModesStayInsideAPaneOfTheSameShape(_ voice: ThemeVoice) async throws {
+    func aBooksModesStayInsideTheirPane(_ voice: ThemeVoice) async throws {
         var faults: [String] = []
         try await SplitWorld.withStore(voice: voice) { session in
-            let library = try Library(session)
+            let library = try SplitPaneOverdrawTests.Library(session)
             defer { SplitWorld.forget([library.waiting], session) }
-            let size = SplitFit.laptop.size
-            let row = size.width - CGFloat(ShellSplit<EmptyView, EmptyView>.idealWidth) - 2
+            let row = SplitFit.laptop.size.width - CGFloat(ShellSplit<EmptyView, EmptyView>.idealWidth) - 2
             for mode in BookModeTabs.order {
-                let model = BookViewModel(session: session, readingID: library.book)
-                let structure = BookStructureModel(session: session, readingID: library.book)
-                structure.nameModeBeforeTheSeed(mode)
-                let share = PaneShare()
-                let hosting = NSHostingView(rootView: PaneOfThisWidth(share: share) {
-                    BookView(session: session, readingID: library.book, model: model, structure: structure)
-                }.environment(ThemeStore(session: session)))
-                hosting.frame = NSRect(origin: .zero, size: size)
-                let window = UnconstrainedWindow(
-                    contentRect: NSRect(origin: .zero, size: size), styleMask: [.titled],
-                    backing: .buffered, defer: false)
-                window.isReleasedWhenClosed = false
-                window.contentView = hosting
-                window.makeKeyAndOrderFront(nil)
-                defer { window.orderOut(nil); window.close() }
-                @MainActor func rest(_ seconds: TimeInterval) async {
-                    let deadline = Date().addingTimeInterval(seconds)
-                    repeat { await HostedEventWait.turn(window, hosting) } while Date() < deadline
-                }
-                @MainActor func took() -> CGFloat {
-                    SplitShell.views(PaneFocusCatcherView.self, in: hosting).first?.bounds.width ?? .nan
-                }
-                await rest(1.2)
+                let rig = Rig(session, library.book, mode)
+                defer { rig.close() }
+                await rig.rest(1.2)
+                let name = "a book, \(BookModeTabs.label(mode))"
                 var narrow: CGFloat = 0
-                for (name, width) in [("even", row * 0.5), ("narrowest", row * 0.15), ("widest", row * 0.85)] {
-                    share.width = width
-                    await rest(0.5)
-                    print("[VX-1397 pane] right pane, laptop window, \(voice.rawValue) · a book, \(BookModeTabs.label(mode)) · \(name) · pane \(pt(width)) wide, surface \(pt(took())), past each edge \(pt(max(0, (took() - width) / 2)))")
-                    if name == "narrowest" { narrow = took() }
-                    if took() > width + 0.5 {
-                        faults.append("a book, \(BookModeTabs.label(mode)), \(name): \(pt(took())) pt of surface in a \(pt(width))-pt pane")
+                for (share, width) in [("even", row * 0.5), ("narrowest", row * 0.15), ("widest", row * 0.85)] {
+                    rig.share.width = width
+                    await rig.rest(0.5)
+                    let took = rig.took
+                    print("[VX-1397 pane] book rig, \(voice.rawValue) (wearing \(rig.theme.settings.voice.rawValue)) · \(name) · \(share) · pane \(pt(width)) wide, surface \(pt(took)), past each edge \(pt(max(0, (took - width) / 2)))")
+                    if share == "narrowest" { narrow = took }
+                    if took > width + 0.5 {
+                        faults.append("\(name), \(share): \(pt(took)) pt of surface in a \(pt(width))-pt pane")
                     }
                 }
-                share.width = narrow + 0.5
-                await rest(0.5)
-                print("[VX-1397 floor] \(voice.rawValue) · a book, \(BookModeTabs.label(mode)) · in the narrowest pane it took \(pt(narrow)); in a pane of that width it takes \(pt(took()))")
+                // Its floor: the pane it asks for, until a pane of that width fits it.
+                var asked = narrow, fits = false
+                for _ in 0..<8 where !fits {
+                    rig.share.width = asked + 0.5
+                    await rig.rest(0.4)
+                    fits = rig.took <= rig.share.width + 0.5
+                    if !fits { asked = rig.took }
+                }
+                print("[VX-1397 floor] book rig, \(voice.rawValue) · \(name) · \(fits ? "floor \(pt(rig.took)) pt" : "no pane up to \(pt(asked)) pt fits it") (in the narrowest pane it took \(pt(narrow)))")
             }
         }
         #expect(faults.isEmpty, "\(voice.rawValue): \(faults.joined(separator: " | "))")
+    }
+
+    /// MEASURED ONLY: a note live inside a book's Outline, while the book's pane
+    /// waits and when it is active again.
+    @Test func aBooksLiveNoteAcrossASwitch() async throws {
+        try await SplitWorld.withStore(voice: .terminal) { session in
+            let library = try SplitPaneOverdrawTests.Library(session)
+            defer { SplitWorld.forget([library.waiting], session) }
+            let rig = Rig(session, library.book, .outline, expanding: [library.note])
+            defer { rig.close() }
+            rig.share.width = 700
+            await rig.rest(1.2)
+            rig.model.focus(library.note)
+            #expect(await HostedEventWait.until(rig.window, rig.hosting) {
+                SplitShell.views(EditorTextView.self, in: rig.hosting).contains { $0.window != nil && $0.string.count > 100 }
+            }, "the instrument made the book's note live")
+            await rig.rest(1)
+            @MainActor func editor() -> EditorTextView? {
+                SplitShell.views(EditorTextView.self, in: rig.hosting).first { $0.window != nil && $0.string.count > 100 }
+            }
+            @MainActor func place() -> String {
+                let page = SplitShell.views(NSScrollView.self, in: rig.hosting)
+                    .max { ($0.documentView?.frame.height ?? 0) < ($1.documentView?.frame.height ?? 0) }
+                return "page offset \(pt(page?.contentView.bounds.minY ?? .nan)) of \(pt(page?.documentView?.frame.height ?? .nan))"
+            }
+            let live = try #require(editor())
+            live.setSelectedRange(NSRange(location: 40, length: 0))
+            live.insertText("zebra ", replacementRange: live.selectedRange())
+            live.setSelectedRange(NSRange(location: 60, length: 24))
+            await rig.rest(0.6)
+            print("[VX-1397] book · active: live editor yes · selection \(live.selectedRange()) · undo \(live.undoManager?.canUndo ?? false) · \(place())")
+            rig.share.focused = false
+            await rig.rest(1.2)
+            print("[VX-1397] book · waiting: live editor \(editor() == nil ? "no" : "yes") · \(place())")
+            rig.share.focused = true
+            await rig.rest(1.6)
+            let back = editor()
+            print("[VX-1397] book · active again: live editor \(back == nil ? "no" : "yes") · the same one \(back === live) · selection \(back.map { "\($0.selectedRange())" } ?? "-") · undo \(back?.undoManager?.canUndo ?? false) · \(place())")
+        }
     }
 }
 
@@ -477,7 +554,11 @@ struct SplitLibraryOverdrawTests {
 }
 
 @MainActor @Observable
-private final class PaneShare { var width: CGFloat = 400 }
+private final class PaneShare {
+    var width: CGFloat = 400
+    /// Whether the pane is the active one, as the shell tells a book.
+    var focused = true
+}
 
 /// The shell's own arrangement of one pane: a sibling, then the surface in a
 /// column of a fixed width, its background reporting the width it took.
