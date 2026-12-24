@@ -13,14 +13,14 @@
 | 0 | Reading: the brief's records, SurfaceContracts (The app, The Library, The Bookcase and books, Doors: Import), VX-1232's legs H and I with their kept stills, batch 1's walk stills | DONE |
 | 1 | The traces | DONE (`4988ae5cb`; below) |
 | 2 | The seam, kept on the old tree | WRITTEN, COMPILED on the fixed tree with no fix (`62be09aee`) |
-| 3 | The pins | WRITTEN (`adbe72af0`). `BookcaseDropLightTests`, the guard added since included, compiled with no fix; `DropPicture`, `SnippetsDropTests`, `DragPayloadTests` and `ImportFacesTests` were not reached before the pause |
+| 3 | The pins | WRITTEN (`adbe72af0`, edited since by `8fba2177b`, `079e817fb` and `419fdaa84`), all COMPILED on the fixed tree with no fix |
 | 4 | The fixes: the Bookcase (`2bbd5da37`) · Snippets (`ae10151c9`) · read back once (the commit after) · the board's own target (`94c471ac5`, replaced by `079e817fb`) | WRITTEN, COMPILED: the app compiled and linked with no fix and no new warning in a touched file |
 | 5 | The continuation's read of the product diff, before any build | DONE — two edits: the import pin's words (`8fba2177b`), the board's own target (`94c471ac5`) |
 | 5b | Two print-only probes (`probes/drop-answers.swift.txt`, `probes/light-after-a-drop.swift.txt`) | RUN: one pin and one phrase of P-1361-B3-8 falsified, one product fault of this batch found (WHAT THE PROBES ANSWERED) |
 | 5c | The two mends, on the orchestrator's call O-1361-4 | DONE: the outline goes out after a drop (`079e817fb`); a shelf dropped where it stands, said truly (`419fdaa84`) |
-| 5d | The fixed tree, `DerivedData/vx1361-b3` | IN PROGRESS at `419fdaa84` (`bft-b3-fixed-3`, started 05:46). An earlier build at `94c471ac5` succeeded with no compile fix (`bft-b3-fixed-2`, exit 0 at 05:35:11) and was never run |
+| 5d | The fixed tree, `DerivedData/vx1361-b3` | **BUILT at `419fdaa84`** (`bft-b3-fixed-3`: "** TEST BUILD SUCCEEDED **", exit 0 at 06:29:37; no compile fix in any of the batch's builds). An earlier build at `94c471ac5` was never run |
 | 5e | The early check for a DEBUG-only name · the counts by declaration · the checklist against batch 2's | DONE at `419fdaa84` |
-| 5f | The old tree: its checkout `~/dev/variorum-vx-1361-b3-old` made at `419fdaa84`; its build, `DerivedData/vx1361-b3-old` | CHECKOUT DONE; BUILD NOT STARTED |
+| 5f | The old tree: its checkout `~/dev/variorum-vx-1361-b3-old`; its build, `DerivedData/vx1361-b3-old` | CHECKOUT DONE at `419fdaa84`, the product files reversed, the resolved packages cloned from the fixed tree and repointed. **BUILD NOT STARTED, WAITING FOR BUILDS FREE:** at 06:30 three builds were running (the Mac's cap), and by this batch's own builds a whole tree takes about an hour and a half at background priority with the Mac to itself, so it could not have ended by the 07:40 stop. Disk was not the reason (91 GiB free) |
 | 6 | The window: O1, F1, F2 | PENDING the orchestrator's GO |
 | 7 | The walk (the checklist below, batches 2 and 3) | PENDING its driver |
 
@@ -118,11 +118,13 @@ Edited, nothing loosened: `DragPayloadTests` names the rows' new call, the one d
 7. **The Bookcase's outline lights for ANY file, a picture included, which the import then refuses by name.** That is the board's own rule from before this run (`BookcaseImportDrop`, in `DocumentImporter.swift`, reserved); it now holds over the rows too. Batch 2 made the sidebar dark for the same picture. If the two should agree, it is one line in that delegate. Walk row D7 shows it.
 8. **The copy list** (`notes/copy-pass/all-user-facing-strings.md`) still quotes "Added to the pool."; batch 5 brings its tail level.
 
+9. **"The image slides back" is written elsewhere too, for drops whose action answers no** (comments of `OpenListDragTests` and `LaneReorderTests`, and whatever doc says it beside them). By the probe that answer is never heard, so the writing part of those claims stands and the sliding part does not. Others' ground: not touched, no pin rests on it that this session has seen.
+
 ## WINDOW PLAN (every leg `test-without-building` on prebuilt trees)
 
-**1. The products.** *(SHAs PENDING the builds.)*
-- **FIXED** — `App/Variorum/DerivedData/vx1361-b3`, the last commit that touches `App/`.
-- **OLD** — `~/dev/variorum-vx-1361-b3-old`, a throwaway worktree detached at that commit with the fix commits' PRODUCT files put back to the pins commit's (`git diff adbe72af0 419fdaa84 -- App/Variorum/Variorum ':(exclude)App/Variorum/Variorum/Features/BookView/BookPanelView.swift' | git apply -R`; the file left out is main's Release fix, no part of this batch; keep the seam `62be09aee` and every test file). Its DerivedData is `App/Variorum/DerivedData/vx1361-b3-old` in THIS worktree. After the window: `git worktree remove --force ~/dev/variorum-vx-1361-b3-old`; not before, since the source pins read their own tree.
+**1. The products.**
+- **FIXED, BUILT** — the code of `419fdaa84` (every later commit is `notes/` only: `git diff --stat 419fdaa84 HEAD -- App Sources Package.swift` prints nothing), in `App/Variorum/DerivedData/vx1361-b3`. The app is `io.lduarte.Variorum.debug`, its signature and the test bundle's verify, and the test binary holds the new pins' words.
+- **OLD** — `~/dev/variorum-vx-1361-b3-old`, **CHECKED OUT, NOT YET BUILT:** a throwaway worktree detached at `419fdaa84` with the fix commits' PRODUCT files put back to the pins commit's (`git diff adbe72af0 419fdaa84 -- App/Variorum/Variorum ':(exclude)App/Variorum/Variorum/Features/BookView/BookPanelView.swift' | git apply -R`; the file left out is main's Release fix, no part of this batch; keep the seam `62be09aee` and every test file). Checked: against the pins commit its product files differ by main's fix alone, and its test files equal this tree's. To build it, from its own `App/Variorum`: `taskpolicy -b xcodebuild build-for-testing -scheme Variorum -destination 'platform=macOS' -configuration Debug -derivedDataPath ~/dev/variorum-vx-1361/App/Variorum/DerivedData/vx1361-b3-old -jobs 4`. Its DerivedData is `App/Variorum/DerivedData/vx1361-b3-old` in THIS worktree. After the window: `git worktree remove --force ~/dev/variorum-vx-1361-b3-old`; not before, since the source pins read their own tree.
 
 **2. The commands** (zsh, from `~/dev/variorum-vx-1361/App/Variorum`):
 
