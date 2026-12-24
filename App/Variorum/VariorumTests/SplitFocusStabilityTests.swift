@@ -248,8 +248,16 @@ struct SplitFocusStabilityTests {
                     "\(fit): back in A, ⌘Z had \(canUndo ? "something" : "nothing") to undo and left \"\((back.string as NSString).substring(with: NSRange(location: max(0, at - 6), length: 24)))\"")
         }
     }
+}
 
-    // MARK: - 6. The mode
+// MARK: - The mode
+
+/// A pane keeps its mode and its page too. A type of its own because these ask
+/// the app's mode door, where the pins above ask only the panes.
+@MainActor
+@Suite("A pane keeps its mode and its page while the other is active (VX-582)", .serialized, .leftWindowsLetGo)
+struct SplitModeStabilityTests {
+    private static let tolerance: CGFloat = 1
 
     /// A pane left in a mode comes back in it, on the page it was left on.
     @Test(arguments: SplitFit.allCases, [PostMode.write, .takes, .read, .lenses, .compare, .blocks])
@@ -347,35 +355,6 @@ struct SplitFocusMeasurements {
         }
     }
 
-    /// What both panes show between the switch and the settled page: every
-    /// distinct state a turn could see, with its time.
-    @Test(arguments: SplitFit.allCases)
-    func theSwitchItself(_ fit: SplitFit) async throws {
-        try await SplitWorld.withSplit(fit) { shell in
-            await shell.scroll(1, by: 1_507)
-            await shell.activate(0)
-            await shell.scroll(0, by: 2_113)
-            await shell.activate(1)
-            for target in [0, 1, 0] {
-                let start = Date()
-                shell.router.workspace.focus(shell.pane(target))
-                var last = ["", ""]
-                _ = await HostedEventWait.poll(shell.window, shell.hosting, within: 1.5) {
-                    for i in 0...1 {
-                        let r = shell.read(i)
-                        let now = "\(r.surface.rawValue), first line \(pt(r.firstLineTop)), \(r.line?.description ?? "no line")"
-                        if now != last[i] {
-                            last[i] = now
-                            say("switch to \(shell.name(target)) \(fit) · +\(HostedEventWait.ms(since: start)) ms · pane \(shell.name(i)): \(now)")
-                        }
-                    }
-                    return false
-                }
-                say("switch to \(shell.name(target)) \(fit) · the keyboard is with \(shell.window.firstResponder.map { String(describing: type(of: $0)) } ?? "nothing")")
-            }
-        }
-    }
-
     /// With the divider at its floor, each pane in turn: about 154 pt of a
     /// laptop window's row.
     @Test(arguments: [0.15, 0.85])
@@ -410,7 +389,7 @@ struct SplitFocusMeasurements {
                         return $0.window != nil && r.midX > pane.minX && r.midX < pane.maxX
                     }.count
                 }
-                let page = SplitFocusStabilityTests.Page(shell)
+                let page = SplitModeStabilityTests.Page(shell)
                 return "whole-note view: \(shell.read(0).surface.rawValue) · editors \(count(EditorTextView.self)) · text panes \(count(PaneTextView.self)) · page \(page)"
             }
             say("mode \(mode.rawValue) \(fit) · active: \(face())")
@@ -470,25 +449,6 @@ struct SplitFocusMeasurements {
         }
     }
 
-    /// How long a switch takes to put both panes' words up, by note length.
-    @Test(arguments: [120, 1_200])
-    func whatASwitchCosts(_ blocks: Int) async throws {
-        try await SplitWorld.withSplit(.large, blocks: blocks) { shell in
-            var times: [String] = []
-            for target in [0, 1, 0, 1, 0, 1] {
-                let start = Date()
-                shell.router.workspace.focus(shell.pane(target))
-                let came = await HostedEventWait.poll(shell.window, shell.hosting, within: 20) {
-                    (shell.editor(in: target)?.string.utf16.count ?? 0) >= shell.note(in: target).length
-                        && shell.wholeNoteView(in: 1 - target) != nil
-                }
-                times.append(came ? "\(HostedEventWait.ms(since: start))" : "never")
-                await shell.rest(0.8)
-            }
-            say("cost · \(blocks) blocks, \(shell.a.length) characters · ms per switch until both panes hold their words: \(times.joined(separator: ", "))")
-        }
-    }
-
     /// The same readings when the other WINDOW becomes the key one: one pane
     /// each, two notes.
     @Test(arguments: SplitFit.allCases)
@@ -536,6 +496,61 @@ struct SplitFocusMeasurements {
                 await rest(1.6)
                 tell(when)
             }
+        }
+    }
+}
+
+/// The switch between its two settled pages, and what it costs.
+@MainActor
+@Suite("The switch itself, measured (VX-1397)", .serialized, .leftWindowsLetGo)
+struct SplitSwitchMeasurements {
+    private func say(_ words: String) { print("[VX-1397] \(words)") }
+
+    /// What both panes show between the switch and the settled page: every
+    /// distinct state a turn could see, with its time.
+    @Test(arguments: SplitFit.allCases)
+    func theSwitchItself(_ fit: SplitFit) async throws {
+        try await SplitWorld.withSplit(fit) { shell in
+            await shell.scroll(1, by: 1_507)
+            await shell.activate(0)
+            await shell.scroll(0, by: 2_113)
+            await shell.activate(1)
+            for target in [0, 1, 0] {
+                let start = Date()
+                shell.router.workspace.focus(shell.pane(target))
+                var last = ["", ""]
+                _ = await HostedEventWait.poll(shell.window, shell.hosting, within: 1.5) {
+                    for i in 0...1 {
+                        let r = shell.read(i)
+                        let now = "\(r.surface.rawValue), first line \(pt(r.firstLineTop)), \(r.line?.description ?? "no line")"
+                        if now != last[i] {
+                            last[i] = now
+                            say("switch to \(shell.name(target)) \(fit) · +\(HostedEventWait.ms(since: start)) ms · pane \(shell.name(i)): \(now)")
+                        }
+                    }
+                    return false
+                }
+                say("switch to \(shell.name(target)) \(fit) · the keyboard is with \(shell.window.firstResponder.map { String(describing: type(of: $0)) } ?? "nothing")")
+            }
+        }
+    }
+
+    /// How long a switch takes to put both panes' words up, by note length.
+    @Test(arguments: [120, 1_200])
+    func whatASwitchCosts(_ blocks: Int) async throws {
+        try await SplitWorld.withSplit(.large, blocks: blocks) { shell in
+            var times: [String] = []
+            for target in [0, 1, 0, 1, 0, 1] {
+                let start = Date()
+                shell.router.workspace.focus(shell.pane(target))
+                let came = await HostedEventWait.poll(shell.window, shell.hosting, within: 20) {
+                    (shell.editor(in: target)?.string.utf16.count ?? 0) >= shell.note(in: target).length
+                        && shell.wholeNoteView(in: 1 - target) != nil
+                }
+                times.append(came ? "\(HostedEventWait.ms(since: start))" : "never")
+                await shell.rest(0.8)
+            }
+            say("cost · \(blocks) blocks, \(shell.a.length) characters · ms per switch until both panes hold their words: \(times.joined(separator: ", "))")
         }
     }
 }

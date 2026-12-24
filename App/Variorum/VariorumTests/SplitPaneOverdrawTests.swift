@@ -68,6 +68,12 @@ struct SplitPaneOverdrawTests {
     /// Every surface, in one pane of a split beside a waiting note.
     @Test(arguments: settings)
     func nothingAPaneHoldsDrawsOutsideItsPane(_ setting: Setting) async throws {
+        let faults = try await Self.faults(setting) { _ in true }
+        #expect(faults.isEmpty, "\(setting): \(faults.count) faults. \(faults.joined(separator: " | "))")
+    }
+
+    /// What draws outside its pane, among the surfaces `wanted` names.
+    static func faults(_ setting: Setting, _ wanted: (String) -> Bool) async throws -> [String] {
         var faults: [String] = []
         try await SplitWorld.withStore(voice: setting.voice) { session in
             let library = try Library(session)
@@ -85,7 +91,7 @@ struct SplitPaneOverdrawTests {
                 library: library, setting: setting)
             try await rig.open()
             var strips: [Share: [(surface: String, strip: Strip)]] = [:]
-            for surface in rig.surfaces {
+            for surface in rig.surfaces where wanted(surface.name) {
                 try await surface.show(rig)
                 await rig.rest(surface.settling)
                 var floor: CGFloat?
@@ -108,7 +114,7 @@ struct SplitPaneOverdrawTests {
             }
             faults += Self.drawnOver(strips, setting)
         }
-        #expect(faults.isEmpty, "\(setting): \(faults.count) faults. \(faults.joined(separator: " | "))")
+        return faults
     }
 
     /// The other pane's strip beside each surface against the strip most of
@@ -357,7 +363,7 @@ struct SplitPaneOverdrawTests {
         let pixels: [UInt32]
         let scale: CGFloat
 
-        init?(_ rep: NSBitmapImageRep, of view: NSView, _ rect: CGRect) {
+        @MainActor init?(_ rep: NSBitmapImageRep, of view: NSView, _ rect: CGRect) {
             let scale = CGFloat(rep.pixelsWide) / view.bounds.width
             let crop = CGRect(
                 x: (rect.minX * scale).rounded(.up), y: 0,
@@ -455,6 +461,18 @@ struct SplitPaneOverdrawTests {
             }
         }
         #expect(faults.isEmpty, "\(voice.rawValue): \(faults.joined(separator: " | "))")
+    }
+}
+
+/// VX-328's own case, apart from the class's so it can be asked by itself: the
+/// Library, in each state it is used in, beside a waiting note.
+@MainActor
+@Suite("The Library stays inside its pane (VX-328)", .serialized, .leftWindowsLetGo)
+struct SplitLibraryOverdrawTests {
+    @Test(arguments: SplitPaneOverdrawTests.settings)
+    func theLibraryStaysInsideItsPane(_ setting: SplitPaneOverdrawTests.Setting) async throws {
+        let faults = try await SplitPaneOverdrawTests.faults(setting) { $0.hasPrefix("Library") }
+        #expect(faults.isEmpty, "\(setting): \(faults.joined(separator: " | "))")
     }
 }
 
