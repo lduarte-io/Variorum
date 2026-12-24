@@ -139,10 +139,10 @@ struct DragPayloadTests {
 
     private static let sources: [Source] = [
         // A note's rows.
-        Source(file: "LibraryCatalogView.swift", hands: "NoteDragToken(noteID: hit.id)",
-               typedBy: ("NoteDragToken.swift", "struct NoteDragToken: Codable, Transferable")),
-        Source(file: "PoolPostsView.swift", hands: "NoteDragToken(noteID: item.postID)",
-               typedBy: ("NoteDragToken.swift", "struct NoteDragToken: Codable, Transferable")),
+        Source(file: "LibraryCatalogView.swift", hands: "NoteDragToken.began(hit.id)",
+               typedBy: ("NoteDragToken.swift", "static func began(_ noteID: String) -> NoteDragToken")),
+        Source(file: "PoolPostsView.swift", hands: "NoteDragToken.began(item.postID)",
+               typedBy: ("NoteDragToken.swift", "static func began(_ noteID: String) -> NoteDragToken")),
         // The chip source, and what its three callers hand it.
         Source(file: "DragChipCanvas.swift", hands: "payload()",
                typedBy: ("DragChipCanvas.swift", "struct ChipDragSource<Payload: Transferable, Chip: View>")),
@@ -239,12 +239,14 @@ struct DragPayloadTests {
     private static let takers: [Taker] = [
         Taker(file: "SidebarView.swift", takes: "of: PlainImportDrop.types", count: 1,
               why: "a foreign-text door: words or a file from another app become a note"),
-        Taker(file: "BlocksAreaView.swift", takes: "of: [.fileURL, .plainText]", count: 2,
+        Taker(file: "BlocksAreaView.swift", takes: "of: PlainImportDrop.types", count: 2,
               why: "a foreign-text door: words or a file from another app become snippets"),
         Taker(file: "EditorTextView.swift", takes: "textView.registeredDraggedTypes + [poolBlockType]", count: 2,
               why: "an editor's own text drop, and a snippet's own type"),
         Taker(file: "ShelfView.swift", takes: "of: BookcaseImportDrop.types", count: 1,
               why: "files only: the Bookcase's import"),
+        Taker(file: "OnBoardDrop.swift", takes: "of: drop.types", count: 1,
+              why: "what stands on the Bookcase's board: the declared tokens it names, and a file for the board's import"),
         Taker(file: "LensesBoardView.swift", takes: "for: String.self", count: 3,
               why: "VX-1354: the board's grips still carry plain text"),
         Taker(file: "CompareBoardView.swift", takes: "for: String.self", count: 2,
@@ -279,12 +281,18 @@ struct DragPayloadTests {
     }
 
     /// **RED ON OLD.** The Bookcase's book row takes a note's token and hands
-    /// it to its one handler, `ShelfViewModel.acceptNotes`.
+    /// it to its one handler, `ShelfViewModel.acceptNotes`. What stands on the
+    /// board names what it takes as `.token(…)` (`OnBoardDrop`), each a declared
+    /// token.
     @Test func aBooksRowTakesANotesTokenThroughItsOneHandler() throws {
-        let takers = try Self.sites(#"\bdropDestination\s*\("#)
-            .filter { $0.argument == "for: NoteDragToken.self" }
+        let onBoard = try Self.sites(#"\.token\s*\("#).filter { $0.file == "ShelfView.swift" }
+        #expect(!onBoard.isEmpty && onBoard.allSatisfy { site in
+            Self.tokens.contains { site.argument.hasPrefix("\($0.name).self,") }
+        }, "what stands on the board takes declared tokens (\(onBoard.map(\.argument)))")
+        let takers = try Self.sites(#"\bdropDestination\s*\("#).filter { $0.argument == "for: NoteDragToken.self" }
+            + onBoard.filter { $0.argument.hasPrefix("NoteDragToken.self") }
         #expect(takers.map(\.file) == ["ShelfView.swift"], "one target takes a note's row (\(takers.map(\.place)))")
-        #expect(takers.first?.after.contains("model.acceptNotes(tokens, onto: reading.id)") == true,
+        #expect(takers.first?.after.contains("model.acceptNotes(tokens, onto: readingID)") == true,
                 "the row's drop is its handler: \(takers.first?.after ?? "no such target")")
     }
 
@@ -322,7 +330,7 @@ struct DragPayloadTests {
     private static func payload(of row: NoteRow) throws -> any Transferable & Sendable {
         let site = try #require(try sites(#"\bdraggable\s*\("#).first { $0.file == row.rawValue },
                                 "\(row.testDescription) is a drag source")
-        return site.argument.hasPrefix("NoteDragToken(") ? NoteDragToken(noteID: noteID) : noteID
+        return site.argument.hasPrefix("NoteDragToken") ? NoteDragToken(noteID: noteID) : noteID
     }
 
     /// The pasteboard a drag of `payload` offers: its own exported types.

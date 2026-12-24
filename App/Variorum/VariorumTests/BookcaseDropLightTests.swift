@@ -1,0 +1,436 @@
+//
+//  BookcaseDropLightTests.swift
+//  VariorumTests
+//
+//  **On the Bookcase a drag lights where its drop will land, in ink that can be
+//  seen, and the landing is said** (VX-1357, VX-1337).
+//
+//  The mechanisms. A shelf's name, the starred word and All's section headers
+//  lit in the hairline token, about 1.1 to 1 on the chip under it and the same
+//  line as the row dividers; and the outline stood on the chip's edge, under
+//  the title a dragged book carries at the pointer. A dragged shelf lit the
+//  whole of the name it would land before, the one right after it included,
+//  where the drop moves nothing. A book's row heard no hover, and no window
+//  learned which note a drag carries. And a target standing on the board took
+//  no file and left the board's import behind it unasked.
+//
+//  THE ORACLES. The real board, its drop targets driven through AppKit's steps
+//  (`SwiftUIDropDrive`, which says what that does not show) and read as drawn
+//  (`DropPicture`): a light counts at 3 to 1 over what it replaces.
+//
+//  RED ON OLD: every test here but `aNoteOverARowThatWouldOnlyRefuseIsDark` and
+//  `whatTheRuleReadsOfAHeldNote`, the guards.
+//
+
+import AppKit
+import Dependencies
+import Foundation
+import GRDB
+import SwiftUI
+import Testing
+import UniformTypeIdentifiers
+import VariorumCore
+@testable import Variorum
+
+@MainActor
+private struct Board {
+    let session: AppSession
+    let model: ShelfViewModel
+    let window: NSWindow
+    let hosting: NSView
+
+    func frame(_ target: NSView) -> CGRect { hosting.convert(target.bounds, from: target) }
+
+    /// The strip's names that take a drop, left to right: the starred word,
+    /// then each shelf.
+    func names() throws -> [NSView] {
+        let strip = try #require(BookcaseRowOracle.frame(BookcaseRowOracle.stripKey, in: session))
+        return SwiftUIDropDrive.targets(in: hosting)
+            .filter { strip.contains(CGPoint(x: frame($0).midX, y: frame($0).midY)) }
+            .sorted { frame($0).minX < frame($1).minX }
+    }
+
+    func windowPoint(_ point: CGPoint) -> NSPoint { hosting.convert(point, to: nil) }
+
+    /// The target AppKit asks at `point` of the board: the front one.
+    func front(at point: CGPoint) throws -> NSView {
+        try #require(SwiftUIDropDrive.targets(in: hosting, at: windowPoint(point)).first, "a target stands at \(point)")
+    }
+
+    func row(_ book: Reading) throws -> CGRect {
+        try #require(BookcaseRowOracle.frame(book.id), "\(book.name)'s row is drawn")
+    }
+
+    /// The band a board's import outline draws in, under the strip.
+    func boardEdge() throws -> CGRect {
+        let strip = try #require(BookcaseRowOracle.frame(BookcaseRowOracle.stripKey, in: session))
+        return CGRect(x: 0, y: strip.maxY + 40, width: 12, height: 80)
+    }
+
+    func info(_ board: NSPasteboard, over target: NSView) -> DrivenDraggingInfo {
+        let box = frame(target)
+        return DrivenDraggingInfo(board, in: window, at: windowPoint(CGPoint(x: box.midX, y: box.midY)))
+    }
+
+    /// The pasteboard a drag of `token` fills.
+    static func pasteboard<T: Transferable>(_ token: T) async throws -> NSPasteboard {
+        let type = try #require(T.exportedContentTypes().first)
+        let data = try await token.exported(as: type)
+        return SwiftUIDropDrive.board("bookcase") { $0.setData(data, forType: .init(type.identifier)) }
+    }
+}
+
+@MainActor
+@Suite("VX-1357, VX-1337 — a drag on the Bookcase lights where it lands, and says what landed", .serialized, .leftWindowsLetGo)
+struct BookcaseDropLightTests {
+    /// What a light must reach over the ground it is drawn on.
+    private static let seen = 3.0
+    private static let atAll = 1.01
+
+    private func withBoard(
+        _ dress: (Operations) throws -> Void, _ body: @MainActor (Board) async throws -> Void
+    ) async throws {
+        let db = try AppDatabase.inMemory()
+        let suite = "bookcase-drop-light-\(UUID().uuidString)"
+        let defaults = try #require(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        try await withDependencies {
+            $0.database = db
+            $0.uuid = UUIDGenerator { UUID() }
+            $0.date = .constant(Date(timeIntervalSince1970: 1_782_864_000))
+            $0.withRandomNumberGenerator = WithRandomNumberGenerator(SeededGenerator(seed: 1357))
+        } operation: { @MainActor in
+            let session = AppSession(database: db)
+            session.status.receiptStyle = .quiet
+            try dress(session.operations)
+            let model = ShelfViewModel(session: session, defaults: defaults)
+            model.censusOpen = false
+            model.scope = .all
+            let window = NSWindow(
+                contentRect: NSRect(x: 60, y: 60, width: 900, height: 860),
+                styleMask: [.titled], backing: .buffered, defer: false)
+            window.isReleasedWhenClosed = false
+            defer {
+                window.orderOut(nil)
+                window.close()
+            }
+            let hosting = NSHostingView(rootView: ShelfView(
+                session: session, model: model, readings: ReadingsViewModel(session: session),
+                onOpen: { _ in }, onTodaysEntry: {}, tourRunning: true)
+                .environment(ThemeStore(session: session)))
+            window.contentView = hosting
+            window.orderFront(nil)
+            let wanted = try await db.read { try Queries.bookcase($0, wingID: "").books.count }
+            _ = await SwiftUIDropDrive.wait(upTo: 5) {
+                model.books.count == wanted && model.books.allSatisfy { BookcaseRowOracle.frame($0.reading.id) != nil }
+            }
+            await SwiftUIDropDrive.turn(0.4)
+            try await body(Board(session: session, model: model, window: window, hosting: hosting))
+        }
+    }
+
+    /// What changes on the board while `board` is held over `target`.
+    private func held(
+        _ pasteboard: NSPasteboard, over target: NSView, on board: Board, in region: CGRect,
+        contrast: Double, wait: Bool = false
+    ) async throws -> (operation: NSDragOperation, changed: [CGPoint]) {
+        let before = try DropPicture(board.hosting)
+        let info = board.info(pasteboard, over: target)
+        let operation = await SwiftUIDropDrive.hold(info, over: target)
+        if wait { await SwiftUIDropDrive.turn(0.4) }
+        let changed = try DropPicture(board.hosting).changes(since: before, in: region, contrast: contrast)
+        await SwiftUIDropDrive.leave(info, target)
+        #expect(try DropPicture(board.hosting).changes(since: before, in: region, contrast: Self.atAll).isEmpty,
+                "the drag left without a drop: as it was")
+        return (operation, changed)
+    }
+
+    // MARK: A book over a shelf's name
+
+    /// **RED ON OLD** (the outline was the hairline's ink, and all of it stood
+    /// under the dragged book's title). Another shelf's name, the starred word
+    /// and another shelf's header light for a book, and the name's light
+    /// reaches past the title held at its middle.
+    @Test func aBookHeldOverAShelfsNameLightsItWhereItCanBeSeen() async throws {
+        var book: Reading!
+        try await withBoard { ops in
+            let work = try ops.createShelf(name: "Work")
+            _ = try ops.createShelf(name: "Ideas")
+            book = try ops.createReading(name: "a book with a long title", kind: .book, shelfId: work.id)
+        } _: { board in
+            let names = try board.names()
+            #expect(names.count == 3, "starred, Work, Ideas (\(names.count))")
+            let pasteboard = try await Board.pasteboard(board.model.beginDrag(.book(book.id)))
+            defer { pasteboard.releaseGlobally() }
+
+            let row = try #require(board.model.books.first)
+            let title = try BookcaseDragFaceTests.inkBox(BookDragChip(book: row, tokens: .studyLight)).size
+            for (word, target) in [("starred", names[0]), ("Ideas", names[2])] {
+                let chip = board.frame(target)
+                let reach = chip.insetBy(dx: -8, dy: -9)
+                let light = try await held(pasteboard, over: target, on: board, in: reach, contrast: Self.seen)
+                #expect(light.operation == .copy, "\(word) takes the book")
+                #expect(!light.changed.isEmpty, "\(word) lights in ink that can be seen")
+                let under = CGRect(x: chip.midX - title.width / 2, y: chip.midY - title.height / 2,
+                                   width: title.width, height: title.height)
+                #expect(title.width > chip.width, "the premise: the title is wider than the name")
+                #expect(light.changed.contains { !under.contains($0) },
+                        "\(word)'s light reaches past the title at the pointer: \(String(describing: light.changed.box)) under \(under)")
+            }
+            let own = try await held(
+                pasteboard, over: names[1], on: board, in: board.frame(names[1]).insetBy(dx: -8, dy: -9),
+                contrast: Self.atAll)
+            #expect(own.changed.isEmpty, "its own shelf's name: the drop would do nothing")
+
+            // All's headers: Unshelved, then each shelf in strip order.
+            let first = try board.row(book)
+            let headers = SwiftUIDropDrive.targets(in: board.hosting).map(board.frame)
+                .filter { $0.minY > first.maxY && $0.width > 400 && $0.height < 60 }
+                .sorted { $0.minY < $1.minY }
+            let ideas = try #require(headers.first, "Ideas' header stands under Work's one book")
+            let header = try board.front(at: CGPoint(x: ideas.midX, y: ideas.midY))
+            let line = try await held(pasteboard, over: header, on: board, in: ideas.insetBy(dx: 0, dy: -3), contrast: Self.seen)
+            #expect(!line.changed.isEmpty, "a header's line can be told from the dividers")
+        }
+    }
+
+    /// **RED ON OLD** (the board had never heard of the drag, so its rule said
+    /// no). A book lifted from another window's Bookcase files here too, so it
+    /// lights here too.
+    @Test func aBookLiftedInAnotherWindowLightsHereToo() async throws {
+        var book: Reading!
+        try await withBoard { ops in
+            let work = try ops.createShelf(name: "Work")
+            _ = try ops.createShelf(name: "Ideas")
+            book = try ops.createReading(name: "essays", kind: .book, shelfId: work.id)
+        } _: { board in
+            let other = ShelfViewModel(session: board.session)
+            let pasteboard = try await Board.pasteboard(other.beginDrag(.book(book.id)))
+            defer { pasteboard.releaseGlobally() }
+            await SwiftUIDropDrive.turn(0.1)
+            let ideas = try #require(try board.names().last)
+            let light = try await held(
+                pasteboard, over: ideas, on: board, in: board.frame(ideas).insetBy(dx: -8, dy: -9), contrast: Self.seen)
+            #expect(light.operation == .copy && !light.changed.isEmpty, "the drop files it, and the name says so")
+        }
+    }
+
+    // MARK: A shelf along the strip
+
+    /// **RED ON OLD** (the whole name was outlined, in the hairline's ink, and
+    /// the one right after the dragged shelf lit too; a drop there rewrote the
+    /// shelf's place for the same order). The line stands in the gap the shelf
+    /// lands in.
+    @Test func aShelfDraggedAlongTheStripShowsTheLineItLandsAt() async throws {
+        var shelves: [Shelf] = []
+        try await withBoard { ops in
+            shelves = try ["Work", "Ideas", "Later"].map { try ops.createShelf(name: $0) }
+        } _: { board in
+            let names = try board.names()
+            #expect(names.count == 4, "starred and the three shelves (\(names.count))")
+            let pasteboard = try await Board.pasteboard(board.model.beginDrag(.shelf(shelves[0].id)))
+            defer { pasteboard.releaseGlobally() }
+            let strip = try #require(BookcaseRowOracle.frame(BookcaseRowOracle.stripKey, in: board.session))
+
+            let later = board.frame(names[3])
+            let line = try await held(pasteboard, over: names[3], on: board, in: strip, contrast: Self.seen)
+            let box = try #require(line.changed.box, "a line stands where the shelf will land")
+            #expect(box.maxX <= later.minX && box.minX >= board.frame(names[2]).maxX,
+                    "in the gap before the name it lands before: \(box), \(later)")
+            #expect(box.height > later.height, "taller than the name, so the dragged one does not cover it")
+
+            for (word, target) in [("the name right after it", names[2]), ("its own name", names[1])] {
+                let dark = try await held(pasteboard, over: target, on: board, in: strip, contrast: Self.atAll)
+                #expect(dark.changed.isEmpty, "\(word): the drop would move nothing, so nothing lights")
+            }
+
+            func stored() async throws -> [Shelf] { try await board.session.database.read { try Queries.shelves($0, wingID: "") } }
+            let before = try await stored()
+            let still = board.info(pasteboard, over: names[2])
+            _ = await SwiftUIDropDrive.hold(still, over: names[2])
+            #expect(!(await SwiftUIDropDrive.drop(still, on: names[2])), "the image slides back")
+            await SwiftUIDropDrive.turn(0.4)
+            #expect(try await stored() == before, "and a drop there writes nothing")
+
+            let moving = board.info(pasteboard, over: names[3])
+            _ = await SwiftUIDropDrive.hold(moving, over: names[3])
+            #expect(await SwiftUIDropDrive.drop(moving, on: names[3]))
+            _ = await SwiftUIDropDrive.wait(upTo: 3) { board.model.shelves.map(\.name) == ["Ideas", "Work", "Later"] }
+            #expect(board.model.shelves.map(\.name) == ["Ideas", "Work", "Later"], "it landed at the line")
+        }
+    }
+
+    // MARK: A note over a book's row
+
+    /// The books a note is held over, by what a drop there does.
+    private struct Notes {
+        var note: Container!
+        var lit: [Reading] = []
+        var dark: [Reading] = []
+    }
+
+    private static func dress(_ ops: Operations) throws -> Notes {
+        var world = Notes()
+        let garden = try ops.createTag(name: "garden")
+        let gone = try ops.createTag(name: "gone")
+        world.note = try ops.createPost(title: "floating")
+        let other = try ops.createPost(title: "another")
+        let home = try ops.createReading(name: "b holds it", kind: .book)
+        _ = try ops.addPostToReading(world.note.id, to: home.id)
+        let owned = try ops.createReading(name: "c owned", kind: .book)
+        _ = try ops.setReadingOwned(owned.id, owned: true)
+        let finished = try ops.createReading(name: "d finished", kind: .book)
+        try ops.lockReading(finished.id)
+        let full = try ops.createReading(name: "e full", kind: .book, maxPosts: 1)
+        _ = try ops.addPostToReading(other.id, to: full.id)
+        let collects = try ops.createReading(
+            name: "f collects", kind: .gathering, querySpec: try RuleGrammar.encode(.tag(garden.id)))
+        let shows = try ops.createReading(
+            name: "g shows it", kind: .gathering, querySpec: try RuleGrammar.encode(.star))
+        try ops.setStarred(.post(world.note.id), starred: true)
+        let dead = try ops.createReading(
+            name: "h dead", kind: .gathering, querySpec: try RuleGrammar.encode(.tag(gone.id)))
+        try ops.deleteTag(gone.id, removing: .empty)
+        world.lit = [try ops.createReading(name: "a plain", kind: .book), owned, collects]
+        world.dark = [home, finished, full, shows, dead]
+        return world
+    }
+
+    /// **RED ON OLD** (the row heard no hover, and nothing told the board which
+    /// note was in flight). A plain book, an owned one that will ask, and a
+    /// gathering that will tag it.
+    @Test func aNoteHeldOverABooksRowLightsWhereItWouldAct() async throws {
+        var world = Notes()
+        try await withBoard { world = try Self.dress($0) } _: { board in
+            let pasteboard = try await Board.pasteboard(NoteDragToken.began(world.note.id))
+            defer { pasteboard.releaseGlobally() }
+            for book in world.lit {
+                let row = try board.row(book)
+                let target = try board.front(at: CGPoint(x: row.midX, y: row.midY))
+                let light = try await held(
+                    pasteboard, over: target, on: board, in: row.insetBy(dx: -12, dy: -1), contrast: Self.seen, wait: true)
+                #expect(light.operation == .copy)
+                let box = try #require(light.changed.box, "\(book.name) lights: the drop acts")
+                #expect(box.width > row.width * 0.9 && box.height > row.height * 0.8, "the whole row: \(box) in \(row)")
+            }
+        }
+    }
+
+    /// The guard: the same note over a book that holds it, a finished one, a
+    /// full one, a gathering that shows it and one whose tag was deleted.
+    /// Nothing lights, and the drop still runs, so the refusal is said.
+    @Test func aNoteOverARowThatWouldOnlyRefuseIsDark() async throws {
+        var world = Notes()
+        try await withBoard { world = try Self.dress($0) } _: { board in
+            let pasteboard = try await Board.pasteboard(NoteDragToken.began(world.note.id))
+            defer { pasteboard.releaseGlobally() }
+            for book in world.dark {
+                let row = try board.row(book)
+                let target = try board.front(at: CGPoint(x: row.midX, y: row.midY))
+                let dark = try await held(
+                    pasteboard, over: target, on: board, in: row.insetBy(dx: -12, dy: -1), contrast: Self.atAll, wait: true)
+                #expect(dark.changed.isEmpty, "\(book.name) stays dark")
+                #expect(dark.operation == .copy, "\(book.name) still takes the drop")
+            }
+            let finished = try #require(world.dark.first { $0.name == "d finished" })
+            let row = try board.row(finished)
+            let target = try board.front(at: CGPoint(x: row.midX, y: row.midY))
+            let info = board.info(pasteboard, over: target)
+            _ = await SwiftUIDropDrive.hold(info, over: target)
+            _ = await SwiftUIDropDrive.drop(info, on: target)
+            _ = await SwiftUIDropDrive.wait(upTo: 3) { board.session.status.current != nil }
+            #expect(board.session.status.current?.kind == .refusal, "the finished book refuses in words")
+        }
+    }
+
+    /// The guard: what the rule reads of a note, straight from the store.
+    @Test func whatTheRuleReadsOfAHeldNote() async throws {
+        var world = Notes()
+        try await withBoard { world = try Self.dress($0) } _: { board in
+            let id = world.note.id
+            let standing = try await board.session.database.read { try NoteStanding.read($0, noteID: id, boardWing: "") }
+            for book in board.model.books {
+                let lights = NoteRowDropRule.lights(book, boardWing: "", note: standing)
+                #expect(lights == world.lit.contains { $0.id == book.reading.id }, "\(book.reading.name): \(lights)")
+                #expect(!NoteRowDropRule.lights(book, boardWing: "elsewhere", note: standing), "a book never spans wings")
+                #expect(!NoteRowDropRule.lights(book, boardWing: "", note: nil), "nothing in flight lights nothing")
+            }
+            let missing = try await board.session.database.read { try NoteStanding.read($0, noteID: "no-such-note", boardWing: "") }
+            #expect(missing == nil, "an id that names no live note")
+            try board.session.operations.archiveContainer(id)
+            let archived = try await board.session.database.read { try NoteStanding.read($0, noteID: id, boardWing: "") }
+            for book in board.model.books where world.lit.contains(where: { $0.id == book.reading.id }) {
+                #expect(NoteRowDropRule.lights(book, boardWing: "", note: archived) == (book.reading.kind == .book),
+                        "\(book.reading.name): a book takes an archived note, a gathering refuses it")
+            }
+        }
+    }
+
+    /// **RED ON OLD** (the plain add cleared the last error and said nothing).
+    @Test func aNoteThatJoinsABookIsSaid() async throws {
+        var world = Notes()
+        try await withBoard { world = try Self.dress($0) } _: { board in
+            let pasteboard = try await Board.pasteboard(NoteDragToken.began(world.note.id))
+            defer { pasteboard.releaseGlobally() }
+            let row = try board.row(world.lit[0])
+            let target = try board.front(at: CGPoint(x: row.midX, y: row.midY))
+            let info = board.info(pasteboard, over: target)
+            _ = await SwiftUIDropDrive.hold(info, over: target)
+            #expect(await SwiftUIDropDrive.drop(info, on: target))
+            let (note, book) = (world.note.id, world.lit[0].id)
+            let joined = await SwiftUIDropDrive.wait(upTo: 3) {
+                ((try? await board.session.database.read { try Queries.noteMemberships($0, postID: note) }) ?? [])
+                    .contains { $0.book.id == book }
+            }
+            #expect(joined, "the note joined the book")
+            _ = await SwiftUIDropDrive.wait(upTo: 2) { board.session.status.spoken != nil }
+            #expect(board.session.status.quietLine?.text == "Added to \u{201C}a plain\u{201D}.")
+            #expect(board.session.status.quietLine?.kind == .receipt)
+        }
+    }
+
+    // MARK: A file over what stands on the board
+
+    /// **RED ON OLD** (the row and the header refused the file, and nothing
+    /// behind them was asked). The board lights whole, as it does beside them,
+    /// and the file becomes the note it becomes there.
+    @Test(arguments: ["a book's row", "a section's header"])
+    func aFileOverWhatStandsOnTheBoardIsTheBoardsImport(_ place: String) async throws {
+        var book: Reading!
+        try await withBoard { ops in
+            book = try ops.createReading(name: "essays", kind: .book)
+        } _: { board in
+            let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+            try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+            defer { try? FileManager.default.removeItem(at: folder) }
+            let file = folder.appendingPathComponent("harbour.md")
+            try Data("The lamp is lit.".utf8).write(to: file)
+            let pasteboard = SwiftUIDropDrive.board("bookcase-file") { $0.writeObjects([file as NSURL]) }
+            defer { pasteboard.releaseGlobally() }
+
+            let row = try board.row(book)
+            let point = place == "a book's row" ? CGPoint(x: row.midX, y: row.midY) : CGPoint(x: row.midX, y: row.minY - 10)
+            let target = try board.front(at: point)
+            let light = try await held(pasteboard, over: target, on: board, in: try board.boardEdge(), contrast: 1.5)
+            #expect(light.operation == .copy, "\(place) takes the file")
+            #expect(!light.changed.isEmpty, "the board's own outline lights over \(place)")
+
+            let info = board.info(pasteboard, over: target)
+            _ = await SwiftUIDropDrive.hold(info, over: target)
+            #expect(await SwiftUIDropDrive.drop(info, on: target))
+            let landed = await SwiftUIDropDrive.wait(upTo: 4) {
+                ((try? await board.session.database.read {
+                    try Int.fetchOne($0, sql: "SELECT COUNT(*) FROM container WHERE kind = 'post'")
+                }) ?? 0) == 1
+            }
+            #expect(landed, "one note, from the file")
+            let id = book.id
+            let members = try await board.session.database.read {
+                try Int.fetchOne($0, sql: "SELECT COUNT(*) FROM reading_post WHERE reading_id = ?", arguments: [id])
+            }
+            #expect(members == 0, "in the Pool, never in the book under the pointer")
+            _ = await SwiftUIDropDrive.wait(upTo: 2) { board.session.status.spoken != nil }
+            #expect(board.session.status.quietLine?.kind == .receipt, "\(String(describing: board.session.status.spoken))")
+        }
+    }
+}
