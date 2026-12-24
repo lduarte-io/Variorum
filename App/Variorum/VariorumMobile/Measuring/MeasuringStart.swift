@@ -7,6 +7,8 @@
 //  configuration on the measuring branch). It hands the app's entry a bootstrap
 //  over a made-up library of this app's own, with nothing that leaves the
 //  device: `notes/plans/vm-297-phone-editor-measuring-build.md`, D-1 (Road A).
+//  The first thing it does is put up the fence that refuses every request
+//  (`MeasuringFence`), before any client of the app's is made.
 //
 //  IT CHANGES NO PROTECTION CODE. Everything here goes through doors the
 //  protection code already has:
@@ -32,7 +34,6 @@
 #if MEASURING_BUILD
 
 import Foundation
-import os
 import Synchronization
 import VariorumCore
 
@@ -40,10 +41,13 @@ import VariorumCore
 
 @MainActor
 enum MeasuringStart {
-    /// The app entry's bootstrap. In a test runner's host it is the app's own inert one (`AppBootstrap.Launch`), and
-    /// nothing else here runs: the hosted suites meet the host they meet in every other build.
+    /// The app entry's bootstrap. In a test runner's host it is the app's own inert one (`AppBootstrap.Launch`) with the
+    /// fence up and nothing else of this build's running: the hosted suites send no request through the shared session, so
+    /// they meet the host they meet in every other build.
     static func bootstrap() -> AppBootstrap {
+        MeasuringFence.putUp()
         guard AppBootstrap.Launch.thisProcess == .app else { return AppBootstrap() }
+        MeasuringFence.checkItself()
         MeasuringMark.putUp()
         let storeURL: URL
         do {
@@ -58,9 +62,10 @@ enum MeasuringStart {
             scope: scope, places: ProtectionPlaces(slot: storeURL), syncKeys: KeychainSyncKeysLeaf(scope: scope),
             apple: MeasuringAppleKeysLeaf(), vault: UnreachableVaultLeaf())
         let opener = MeasuringLibraryOpener(storeURL: storeURL, scope: scope)
-        return AppBootstrap(
+        let bootstrap = AppBootstrap(
             testStoreURL: storeURL,
             protectionRoad: ProtectionRoadTestHarness(system: system, open: { key in opener.open(key) }))
+        return bootstrap
     }
 }
 
@@ -106,8 +111,6 @@ nonisolated final class MeasuringAppleKeysLeaf: AppleKeysLeaf, @unchecked Sendab
 /// **The store's open, and the two installs.** The bootstrap's road runs it off the main actor with the key in hand, at
 /// the first open and again after a lock or a re-keying act.
 nonisolated final class MeasuringLibraryOpener: Sendable {
-    private static let log = Logger(subsystem: "io.lduarte.Variorum", category: "measuring")
-
     private let storeURL: URL
     private let scope: String
     private let installed = Mutex(false)
@@ -149,7 +152,7 @@ nonisolated final class MeasuringLibraryOpener: Sendable {
                 KeychainAuthStorage.load(service: KeychainAuthStorage.variorumService, scope: scope)?.userID
             })
             done = true
-            Self.log.notice("the database and the owner identity are installed; the library is handed on")
+            MeasuringLog.say("start: the database and the owner identity are installed; the library is handed on")
             return view
         }
     }

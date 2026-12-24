@@ -738,7 +738,7 @@ B1 needs a build place and turns for hosted tests; B2 to B4 need the simulator. 
 **LIVE STATUS** (one line per piece; opened 2026-12-24 16:15)
 
 - Piece 1, the compile stop (R-A6, `Measuring/MeasuringOnly.swift`): WRITTEN, UNCOMPILED. Read from `project.pbxproj`: the folder group `VariorumMobile` (`E1D2175D…`) is listed by one target, `VariorumMobile`, under `fileSystemSynchronizedGroups`; it has no exception set; and no file of it is listed by name anywhere. So the phone app's target alone compiles `Measuring/`, and the Mac app, the test targets and the command-line tool never meet the stop. The flag is set on one line of the project file, the phone target's Debug configuration. PENDING: the proof agreed for R-A6 (the target's Release settings, read).
-- Piece 2, the no-request fence (R-A2): NOT STARTED.
+- Piece 2, the no-request fence (R-A2): WRITTEN, UNCOMPILED. `Measuring/MeasuringFence.swift`, put up by the first line of `MeasuringStart.bootstrap()`, ahead of everything else in it; `Measuring/MeasuringLog.swift` is the one place this build's own lines are written. The launch's check asks for `https://127.0.0.1:9/measuring-self-check` through `URLSession.shared.data(for:)`, the clients' own call; the fence notes the check when it meets it, so a refusal by anything else is not taken for the fence's. The door for later code is one number, `MeasuringFence.refusedRequests`, which leaves the check out. In a test runner's host the fence is up and the check is not made. PENDING: that it compiles, and all of A8.
 - Piece 3, the trace the fence rests on: NOT STARTED.
 - Piece 4, the script of the first simulator turn: NOT STARTED.
 - Piece 5, the script of the stand-in turn: NOT STARTED.
