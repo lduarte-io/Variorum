@@ -84,13 +84,10 @@ struct MCPGrantAuthority: Sendable {
             rung: rung, consumes: consumes)
     }
 
-    /// **A book id READ** (VX-273): the tools that read a place by its
-    /// book id — `list_notes`, `search`, `show_in_app` — take a BOOK (its own
-    /// grant's road) or a GATHERING (`decideGathering` — its own grant too).
-    /// The write tools read `mcpBookFacts` alone,
-    /// except the two that write a NEW note INTO a place (`create_note`,
-    /// `import_document`'s one document — `MCPWriteTools.into`'s
-    /// `admitsGathering`), which may name a gathering.
+    /// **A book id READ** (VX-273): the id names a BOOK (its own grant's road) or a
+    /// GATHERING (`decideGathering` — its own grant too), and either is decided at
+    /// READ (`decide(_:reading:)`). What a tool then answers for a gathering is the
+    /// tool's own; an act on a place decides that place's kind at its own rung.
     enum ReadPlace {
         case book(MCPGrantRule.BookFacts?)
         case gathering(MCPGrantRule.BookFacts)

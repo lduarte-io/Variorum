@@ -1243,8 +1243,9 @@ struct MCPReadTools: Sendable {
     /// note from a book's index and outline and keeps it a member). VX-810's
     /// `tagged` keeps only the tag's wearers, still in that order. `list_books`
     /// counts the same ids (`bookListedNoteIDs` — the count IS what
-    /// this lists). The ORDER is ∝ the book (the gathering listing's own class);
-    /// each page's details are read for that page alone (`bookPage`).
+    /// this lists). The ORDER is ∝ the book's own rows (a gathering's listing costs
+    /// its assembly instead, `Queries.assembleReading`); each page's details are read
+    /// for that page alone (`bookPage`).
     private func bookListing(
         _ db: Database, bookID: String, includeArchived: Bool, tagged: [String]?
     ) throws -> [String] {
