@@ -8,13 +8,15 @@ Agreed on 2026-12-24 between this run and the lead building the browser reader i
 - Empty, the page opens on its file chooser. To carry a file, the base64 of the file's exact bytes (RFC 4648 §4: the standard alphabet, padding, no line breaks) is inserted between that opening tag and its closing tag, and nothing else in the page changes.
 - The opening tag occurs exactly once in the page. If it does not, the Mac stops and writes nothing.
 - The page sets its own tab title from the piece. It carries its own version in `<meta name="variorum-reader" content="…">`.
+- The one thing the page reads from its address is an optional `#reading=<id>`, which is how a named reading is linked. With no fragment it opens on the file's opening reading.
+- Loaded with no address of its own (the publish sheet's preview), the page shows no "Download this edition" control; a saved page and the blog page show it. The sheet says in words that the saved page offers the download.
 - Carrying a file, the page opens straight on the piece. It works loaded from a string with no base address and from disk, with no network, and fetches nothing.
 - The reader's lead hands this run the built page with its version, its SHA-256 and the instructions. The Mac carries the page unchanged and pins two things: the opening tag occurs exactly once in the page it carries, and that page's hash is the one handed over.
 
 ## 2. The published file's lines
 
 a. A passage with one take needs no pick. A reading that has no pick for a passage with several takes is refused; nothing falls back. A pick given for a one-take passage is allowed when it names that take; the Mac's exporter writes none.
-b. `title` may be absent (a note she never named) and is never an empty string.
+b. `title` may be absent (a note she never named). The Mac never writes an empty one; a file that holds an empty title reads as having none, on both sides.
 c. A reading's `name` is a non-empty string. `opening` is present and names a reading. `readings` is never empty.
 d. No id is named twice anywhere in the file: passages, takes and readings share one namespace. Nothing reads a pattern in an id.
 e. A passage has at least one take. A take's `text` is always a string; empty is allowed and means a take published empty on purpose.
@@ -25,6 +27,7 @@ g. A passage may carry `callout`: a kind, a colour as a token NAME (never a colo
 
 - A field neither side knows is passed over. A known field of the wrong type is refused. The `variorum` number changes when a file comes to mean something new.
 - **The belt.** In a file whose kind is `published`, these names are refused wherever they appear, because only a working copy uses them: `blocks`, `archivedBlocks`, `leftBehindBlocks`, `lineage`, `lenses`, `versions`, `references`, `comments`, `commits`, `floatingNotes`, `tagPaths`, `entryDate`, `profile`, `segmentation`, `wordTarget`, `sealed`, `locked`, `archived`, `parent`, `chosen`, `default`. Left off on purpose: `label` (whether take labels are published is with her) and `name` (a reading's).
+- **The belt is held against field names only**, wherever a field name can stand: the top level, a passage, a take, a reading. It is never held against the keys of `picks`, which are ids: nothing limits how an id is spelled, so a passage whose id is the word `default` is a legal file. The reader's lead keeps a test file whose passage ids are `default` and `chosen`; it must open on both sides.
 
 ## 4. What the reader draws (provisional until she answers)
 
