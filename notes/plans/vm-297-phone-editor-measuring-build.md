@@ -291,6 +291,18 @@ Then one review ladder over the whole diff (`notes/REVIEW_PROMPT.md` verbatim; t
 
 (Each builder writes its LIVE STATUS and evidence here.)
 
+### Unit A, turn 1 (the writing turn)
+
+Reading, writing and git only: the machine is in a quiet stretch, so nothing in this turn was built or run. Every line of Swift committed here is uncompiled until the first build says otherwise.
+
+**LIVE STATUS** (one line per piece; opened 2026-12-24 15:41)
+
+- Piece 1, the icon (`MeasuringIcon`): NOT STARTED.
+- Piece 2, the entitlements and the identity (D-3's lines): NOT STARTED.
+- Piece 3, the mark: NOT STARTED.
+- Piece 4, the start and the app entry (D-1, Road A): NOT STARTED.
+- Piece 5, the five traces (T1 to T5): the reading is done; the writing is NOT STARTED.
+
 ## 5. Ledger
 
 | # | Item | Status |
