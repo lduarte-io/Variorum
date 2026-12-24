@@ -503,7 +503,7 @@ The record is accepted. Checked, not trusted: the eight commits `aee855c32`…`e
 | R | Required reading | DONE |
 | 1 | The schema commit: `sync_sent`, `v1_41_sync_sent`, the local-only registration, the recreation map | DONE (this commit): `SyncSentSchema`, `v1_41_sync_sent`, `SyncSchema.localOnlyTables`, `LocalMachineryRecreation.ddl`; `SyncSentSchemaTests` 3 of 3; the walk, the recreation, the export, import and classifier suites green unmodified (102 tests in 13 suites) |
 | 2 | The digest (D-2) and its unit tests | DONE (this commit): `Sync/SyncRowDigest.swift` (`SyncRow.contentDigest`, `differingColumns`); `SyncRowDigestTests` 12 of 12, a row of every synced table through the wire with a whole REAL, a fraction and the negative zero |
-| 3 | Written before the call (D-3) and its pins | NOT STARTED |
+| 3 | Written before the call (D-3) and its pins | DONE (this commit): `Sync/SentRows.swift`; the write before the call in `push`; the clears at every site D-4 names; `SentRowsTests` 8 of 8 (a thrown upload, the set, a chunk whose record cannot be written, a reopened store, the purged family's second chunk, a ledger purge, the reload, a refusal with no row) |
 | 4 | The one function, its two call sites, the clears, the harness invariant, the counters (D-4, D-6, D-7) | NOT STARTED |
 | 5 | The echo check (D-10): the hook, the harness, the Debug app's wiring | NOT STARTED |
 | 6 | The pins flip (all but the put-back pin) | NOT STARTED |

@@ -274,6 +274,12 @@ public struct SyncEngine: Sendable {
                 // turns the material into one single-use bound proof per
                 // call (the stale-retry-once and enroll roads live there).
                 let keyID = crypto.keys.corpusKeyID
+                // WRITTEN BEFORE THE CALL (`SentRows`): what this chunk
+                // sends, so a reply that never comes (a dropped connection, a
+                // quit, a suspension) leaves the record in place. If the
+                // write fails, the chunk is not sent.
+                let sending = chunk.map(SentRows.Entry.init(sending:))
+                try await database.write { db in try SentRows.remember(db, sending) }
                 let rawOutcomes = try await signer.call(rpc: "sync_push") { proof in
                     try await self.transport.push(
                         wireChunk, activeKeyID: keyID, keyProof: proof)
@@ -333,6 +339,7 @@ public struct SyncEngine: Sendable {
                                 // (mirror reset): rebase to 0; the next
                                 // iteration re-pushes it as an insert.
                                 try setLocalSyncVersion(db, table: pushed.table, rowID: pushed.rowID, to: 0)
+                                try SentRows.clear(db, table: pushed.table, rowID: pushed.rowID)
                                 result.rejected += 1
                                 continue
                             }
@@ -354,6 +361,7 @@ public struct SyncEngine: Sendable {
                                 // row — the purge is the one physical delete
                                 // of a synced row and clears the outbox with
                                 // it.
+                                try SentRows.clear(db, table: pushed.table, rowID: pushed.rowID)
                                 result.deferred += 1
                                 continue
                             }
@@ -392,6 +400,7 @@ public struct SyncEngine: Sendable {
                                 try merge(
                                     db, local: local, server: current.row,
                                     serverSeq: current.serverSeq, touched: &touched)
+                                try SentRows.clear(db, table: pushed.table, rowID: pushed.rowID)
                                 result.rejected += 1
                             } else {
                                 // Merged row would reference rows this store
@@ -949,6 +958,7 @@ public struct SyncEngine: Sendable {
                     }
                     try merge(db, local: local, server: item.row,
                               serverSeq: item.serverSeq, touched: &touched)
+                    try SentRows.clear(db, table: item.row.table, rowID: item.row.rowID)
                     report.merged += 1
                 } else {
                     // Locally clean (or an outbox entry with no local row,
@@ -1036,6 +1046,8 @@ public struct SyncEngine: Sendable {
     ///    ranking starts over, SyncSpec §3);
     ///  - the pull cursor cleared (the next pull reads from 0; the account's
     ///    `server_seq` itself is NEVER reset — SyncSpec §9);
+    ///  - `sync_sent` cleared (a row met after this is judged afresh, never
+    ///    against an upload from before it);
     ///  - EVERY row enqueued into the outbox.
     ///
     /// The device identity is untouched: it lives in the protection record
@@ -1057,6 +1069,8 @@ public struct SyncEngine: Sendable {
             try db.execute(sql: "DELETE FROM sync_state WHERE key = 'last_server_seq'")
             // VX-494 (D2): a stage extends the cursor just cleared — gone with it.
             try PullStage.clear(db)
+            // What was sent was sent at versions this just set back.
+            try SentRows.clearAll(db)
         }
     }
 
@@ -1091,6 +1105,7 @@ public struct SyncEngine: Sendable {
     ) throws {
         try setLocalSyncVersion(db, table: pushed.table, rowID: pushed.rowID, to: newVersion)
         try recordSeq(db, table: pushed.table, rowID: pushed.rowID, seq: serverSeq)
+        try SentRows.clear(db, table: pushed.table, rowID: pushed.rowID)
         guard let table = SyncSchema.table(named: pushed.table),
               let current = try SyncRow.fetch(db, table: table, rowID: pushed.rowID),
               current.columns == pushed.columns

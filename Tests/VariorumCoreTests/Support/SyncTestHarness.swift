@@ -209,6 +209,15 @@ final class SyncClient {
         try db.outboxContains(table, rowID)
     }
 
+    /// What this device sent and has not heard back about: `[table, row id,
+    /// digest]` per sending (`sync_sent`).
+    func sentRows() throws -> Set<[String]> {
+        try db.read { db in
+            Set(try Row.fetchAll(db, sql: "SELECT table_name, row_id, digest FROM sync_sent")
+                .map { [$0["table_name"], $0["row_id"], $0["digest"]] })
+        }
+    }
+
     /// A canonical dump of every synced table — the byte-equality surface
     /// two converged devices are compared on. Local-only tables (outbox,
     /// cursors, seq bookkeeping) AND local-only columns
