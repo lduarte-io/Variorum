@@ -399,6 +399,7 @@ or Unit M gives one; written onto VM-77, which stays open.
 | Unit M (her phone, the pooled sitting) | NOT STARTED: waits on the sitting |
 | Unit S (the simulator harness and the "before" counts) | FIRST READINGS RECORDED 2026-12-24 (§10.2 "The first readings"; every printed line in `notes/plans/fixes/vm-296-first-readings.txt`; the architect's reading §3.11). The stage turn ran 04:21 to 04:47 and was released early. What stands: the box's counts and times, an Open with the keyboard up, the recorded tap. What does not: the control's times (a spoiled stretch), the hosted counts (a real keyboard rose beside the stand-in), an Open with the keyboard down (not reachable yet). Owed: one more stage turn (§10.5) |
 | Unit F (the fix) | NOT STARTED: waits on her word (Q-5). A fix exists in today's layout; it would change how the rise looks, not how long it takes |
+| The orchestrator's seat | A SUCCESSOR TAB TOOK OVER 2026-12-24 06:45, before the second simulator turn (her word of 2026-12-24 allows successor tabs for a lead at its context limit). The state table of `vm-296-orchestrator-handoff.md` was checked against git: the worktree clean and level with origin at `48e3bd62e`; no Swift moved since the 05:18 build; no claim open; the device shut down. Messages go to `L-capture-2`; the queue place and the claim name `vm-296-capture` are unchanged. The second turn is run by a fresh builder briefed from §10.7 |
 | Unit T (the road out of the box, traced: Open, and leaving another way) | DONE by reading 2026-12-24 (§3.10; `notes/plans/fixes/vm-296-open-trace.md`, `19cf2f968`): the cause of the even wait is SUSPECTED, ranked, with the readings that would settle it. Owed: those readings (Unit M, and the Open arm of Unit S), then the diagnosis written onto VM-77 |
 
 ## 10. Briefs
@@ -650,6 +651,65 @@ stay out of every clip and every committed file.
 
 **Report back (the first half) with:** the two additions (one pointer each), whether the keyboard-down leg is
 expected to work and why, the build result lines and the Release line quoted, and the turn's commands.
+
+### 10.7 Unit S — the second turn's runner (a fresh session; it runs and records, and builds nothing)
+
+**You are the runner of Unit S's second simulator turn.** Part three's builder built everything the turn needs
+(§10.2's part-three LIVE STATUS, rows F to I) and cannot be resumed. You run its turn and record it. **You build
+nothing, change no code, and fix nothing.** Work only in `~/dev/variorum-vm-296` on `vm-296-capture-box-lags`.
+
+**Read first, yourself:** `CLAUDE.md`; this file's §1 to §7, §3.11, §10.1, §10.3, §10.5, §10.6, this brief, and all
+of §10.2; `Features/Perf/MobileTapProbe.swift` and the two UI test files (so you can read what they print);
+`Tools/hosted-run --help`. **Then stop and report "read in, ready for the claim line".** Until you are resumed you
+boot nothing, launch nothing and run nothing.
+
+**Which text wins.** Where §10.6 and §10.5 differ, §10.5 and §10.2's "The second turn, in order" win: the first
+timed stretch (`quiet-1`) is the whole tap suite, `MobileCaptureBoxTapUITests`, not the control alone.
+
+**No build of any kind.** The stage holder allows none on this machine while the phone turns are timed, and the
+turn has no room for one. The products are the 05:18 build (`DerivedData/vm-296-s`) and the quiet run file made
+from it; no Swift has moved since. If a product is missing or will not launch, write what you saw in the note file,
+shut the device down, release and report. A launch that executes 0 tests is still one fresh boot, its settle and
+one retry into a new evidence folder, but only if the claim has the time for it.
+
+**Under the claim (when you are resumed).** The orchestrator takes the claim itself and you never claim. The
+claim's end is the clock time in `DerivedData/vm-296-s-evidence/claim-end.txt`; read it again before each step,
+since the orchestrator rewrites it if the stage holder gives more time. Run §10.2's "The second turn, in order":
+step 1 at once, then steps 2 to 5, then step 6 (the release) with the device shut down first, however the turn ends
+and never past the end.
+
+- **Before each step, lay `date` against the end.** Start step 3 only with nine minutes or more left, and step 4
+  only with three or more. Otherwise leave the step out, say so in the note file, shut down and release. Step 4 is
+  never run without step 3 before it. Step 2 is never left out.
+- **The go files.** `ask quiet-1`, then `wait_go quiet-1`; the same with `quiet-2`. The orchestrator writes the go
+  after the ask appears. "no go yet" means call `wait_go` again; nothing timed starts without its go.
+- **One shell call must never be cut off with a suite inside it:** that kills the suite. Wait for the go in one
+  call and run the suite in the next with the shell's timeout at its ten-minute most; or start the suite in the
+  background with a `.done` file touched at its end and poll for that file in the foreground. Never end your turn
+  while a step runs.
+- **The note file.** Append to `note-to-orchestrator.txt` in the evidence folder, under a line that says the second
+  turn begins (the lines above it are the first turn's): one line with its clock time when the boot is clean and the
+  settle begins; at each step's start and end, the end with the run's own result line; at anything odd; at the
+  shutdown; at the release. You never end your turn to tell the orchestrator something.
+- **The device.** Only this run's device, by its id. It still holds the first turn's library (the notes its Opens
+  made): say in the readings how many notes it held when the tap suite began. No debugger, no Instruments, no
+  `xctrace`, nothing that makes macOS ask for a password. Nothing of a once-shown words card is kept: if one is in
+  the clip, delete the clip and say so. Screens and clips stay in the gitignored `notes/plans/vm-296-screens/`.
+
+**After the release (no stage needed).** Step 7's lines and frames. Then record under "The second readings" in
+§10.2, as §10.6 lists: the control beside the box on the same rows; the Open's moments with the new mark; the
+keyboard-down Open beside the keyboard-up one; the Open's frame table; and the four checks of "What this turn has
+to settle", each with what you saw. Give every reading its own clock time, so it can be laid against the stage
+holder's clean and spoiled windows; the orchestrator brings you those windows afterwards and you then give every
+time twice (all readings; the clean ones). The printed lines go whole into
+`notes/plans/fixes/vm-296-second-readings.txt`. Flip row J of the part-three LIVE STATUS in the same commit.
+Simulator times are never written as her phone's. Commit by path, push after each commit, no trailer.
+
+**Not yours:** a fix, or an opinion on what to fix; row K's comment; any build; anything on a device that is not
+this run's.
+
+**Report back with:** the release (the stage's line), each run's own result line, the four checks, the readings as
+recorded, and what you could not settle.
 
 ### 10.5 The architect's rulings on Unit S's forks (2026-12-24)
 

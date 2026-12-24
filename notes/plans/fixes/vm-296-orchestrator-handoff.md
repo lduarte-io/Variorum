@@ -1,5 +1,10 @@
 # VM-296 — the orchestrator's handoff (drafted early, kept current)
 
+**TAKEN OVER 2026-12-24 06:45 by the successor tab.** Its name for messages is `L-capture-2`; the place in
+`dec23-stage`'s queue and the claim name `vm-296-capture` are unchanged. The state table below was checked against
+git at the takeover and held. The second turn's runner is briefed from the record's §10.7. What follows is the
+outgoing lead's text, kept as written.
+
 **STATUS: HANDING OVER TO A SUCCESSOR TAB, 2026-12-24 about 06:40, BEFORE the second simulator turn.** She agreed to
 successor tabs for a lead at its context limit (her word to the wave coordinator, 2026-12-24 06:19). The successor
 answers to the name `L-capture` toward `dec23-stage` (the same place in its queue, the same claim name
