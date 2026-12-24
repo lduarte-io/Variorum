@@ -671,9 +671,27 @@ One fresh Opus reviewer (xhigh), `notes/REVIEW_PROMPT.md` verbatim, no framing. 
 
 **Required reading, in full:** `CLAUDE.md` and its loaded canon · `notes/SyncSpec.md` (whole) · `notes/SessionResiliencyProtocol.md` · this file's sections 3.6, 4, 5a and 6, the BATCH 1 RECORD and its verification, and LADDER ROUND 1 above · `notes/plans/vx-1334/ladder-r1-opus.md` (whole: each finding gives its script). Code: `Sync/Merge.swift` (`meetServerRow` and its two helpers), `Sync/SyncEngine.swift` (the refused-upload branch, `refusalMustWait`, the download's row loop), `Operations+Structural.swift` (divide, extract, merge), `Operations+UndoInverses.swift`, `Operations+Diverge.swift`. Tests: `LostReplyChangeTests.swift`, `LostReplyEdgeTests.swift`, `Support/`.
 
-**Deliverables, each its own commit, pushed; open `#### BATCH 2 RECORD
+**Deliverables, each its own commit, pushed; open `#### BATCH 2 RECORD` under this brief FIRST with a LIVE STATUS table.**
 
-**BATCH 2 IS CLOSED (2026-12-24, 11:37). Not done by it, and owed: both app test builds, every hosted suite and the real round (below), and section 3.6's D-4 for P-1334-B2-1, which the architect amends.** B1 and M1 were seen red first and are green; one corner the narrowing introduced was found by a run, ruled (P-1334-B2-1, option 1) and built. Still held, by design: the put-back pin's 48 known issues (P-1334-1) and pin 7c's 2 (VX-1407). No revert is applied, no throwaway file is left and nothing is running.
+1. **The two pins, RED FIRST on the tree as it stands** (their red lines recorded before any production line changes), on the wire-shaped road, by download and by upload:
+   - B1: a single-take block divided, ⌥⌘Z, the upload lands and its reply is lost, ⇧⌥⌘Z, the next sync: both halves are live in the note on both devices, no conflict take, an empty outbox and an empty `sync_sent`. Also the extract shape, if it is the same road.
+   - M1: two paragraphs merged, the upload lands and its reply is lost, ⌥⌘Z, the next sync: both placements live and the merged block dead on both devices. And its two siblings the review names: ⌥⌘Z of a fanned divide, and of a book's own copy of a note (`revertDiverge`).
+2. **The amendment:** condition 4 asked of `container`, `reading` and `tag` only (the tag's provisional reading unchanged), still alone in its own function; on a refused upload the first standing deferral runs ahead of case 1 for every table, then case 1, then the straggler deferral, then `merge`. The doc comments of `meetServerRow`, `isOwnDeleteMeetingAPutBack` and `refusalMustWait` corrected in place to say what is now true.
+3. **The pins that must stand UNCHANGED:** the held put-back pin (48), 7c both halves, 7d both roads, P-1334-B1-1's pin, 7a, 7b, and every other test of batches 0 and 1. A pin that has to change is a finding: say why before changing it.
+4. **One more pin for the version-0 order:** a note made and filled, deleted before any sync, the reply lost, put back, the UPLOAD road first: no child of the note reaches the server live ahead of the note's own delete (assert it on the fake server between the refused upload and the download), and the family ends whole in the Trash.
+5. **n2:** pin 7e gains a text cell (she types on after a lost reply; with and without another device's typing in the gap), read after both stores are closed and reopened.
+6. **n1:** the four comments that count the local-only tables or name the last migration (`LibraryClassifier.swift`, two places; `LocalMachineryRecreationTests.swift`; `PlaintextExportImportTests.swift`) corrected in place, with no count and no migration named.
+7. **Red-on-old by behavioural revert** for deliverable 2, announced first, from a committed state: with the table test removed (condition 4 asked of every table again), the B1 and M1 pins are red; with the first deferral moved back behind case 1, pin 4 is red. Restore; `git diff` empty.
+8. **Runs:** the lost-reply suites and every suite that drives the engine as you go; the randomized test's default run and seeds 1 to 1000 (they took 9 and 198 seconds at `nice -n 10`); at the END the whole core run and `PurgeSweepTeardownTests` alone: counts and every known issue by test name (expected as batch 1 closed: the put-back pin's 48, pin 7c's 2, the Castle pair's 5, VX-1187's 2).
+9. **OWED to the orchestrator; run none:** both app test builds; the hosted suites.
+
+**Not in this batch:** anything else in `merge`, the repairs or the two "arriving dead" sets; `m1`'s wording in SyncSpec (the closeout's); VX-1407; VX-1279.
+
+**The record:** LIVE STATUS first; each pin's red line and then its green one; the reverts; the runs; every existing test that had to change and why; anything found outside. Your final message is a short summary pointing at the record. **The environment traps: this file's section 6, binding verbatim.**
+
+#### BATCH 2 RECORD
+
+**BATCH 2 IS CLOSED (2026-12-24, 11:40). Not done by it, and owed: both app test builds, every hosted suite and the real round (below), and section 3.6's D-4 for P-1334-B2-1, which the architect amends.** B1 and M1 were seen red first and are green; one corner the narrowing introduced was found by a run, ruled (P-1334-B2-1, option 1) and built. Still held, by design: the put-back pin's 48 known issues (P-1334-1) and pin 7c's 2 (VX-1407). No revert is applied, no throwaway file is left and nothing is running.
 
 ##### LIVE STATUS
 
@@ -767,7 +785,6 @@ Built as told: the throwaway script becomes a standing pin, seen red first; the 
 
 **Who reads `deferred`.** `PushReport.deferred` has one reader in production, `SyncScheduler` (`status.pushDeferredCount = pushReport.deferred`). `Status.pushDeferredCount` has none: no face, row, state or wording under `App/` or `Tools/` names it (the one mention there is a comment in `SyncStalledRowTests`), and in the core only `SyncSchedulerTests` reads it. The scheduler asks for no follow-up round by it. A row put off by this rule adds one to it, stays in the outbox and so in `pendingPushCount`, and makes no progress in the drain, exactly as a row put off at version 0 does. No face or wording differs.
 
-
 **The pin, red first.** `LostReplyStandingRuleTests/aSyncedParagraphNeverReachesTheServerAheadOfItsNewHomesOwnDelete`, two cells: a note, and a snippets group (the same road: both are `container` rows, and `moveBlock`, `deleteContainer` and `restoreContainer` are one set of operations). On `368507d34`'s sources (11:19):
 
 > Test run with 39 tests in 6 suites failed after 2.735 seconds with 68 issues (including 50 known issues).
@@ -775,7 +792,6 @@ Built as told: the throwaway script becomes a standing pin, seen red first; the 
 > Test aSyncedParagraphNeverReachesTheServerAheadOfItsNewHomesOwnDelete(kind:) with 2 test cases failed after 2.670 seconds with 18 issues.
 
 Nine in each cell: the three rows were kept and are not "all put off"; the block, the take and the placement stand live on the server; what was sent of them is forgotten; and at rest the block and the take are not in the Trash with their home, on either device. The empty queue and the one Put back hold already.
-
 
 **A second thing the same probe measured, for the record, no change asked.** A cut made again whose second half was never synced, met by the upload first: the source's cut text goes up in that call and the half waits for the next download, as D-4 orders. Between the two, another device reads the note as "One." alone. After this device's next round both read "One." and "Two.".
 
@@ -804,3 +820,4 @@ None. `LostReplyEdgeTests.swift`'s 7e gained a cell, as briefed; `LocalMachinery
 
 - `Status.pushDeferredCount`'s comment in `SyncScheduler.swift` names one of the count's two reasons ("because their referents never arrived"). It was incomplete before this effort (the version-0 deferral counts there too). The count's own doc in `SyncEngine.swift` is corrected; this one is in a file outside the batch.
 - By reading: a `lens` row's death takes its picks with it, so D-4's reason for the three tables would fit a fourth. She has no door that puts back a lens she deleted herself; an undo or a redo of an AI client's saved or deleted lens does (`reviveSavedLens`). With its upload unheard, the lens and each of its picks are now kept as she left them, row by row; a pick another device added in the gap would stay dead. That is the state she has today when the reply is heard, and no words are in it.
+- A slip of this batch's own, mended: its record script cut the brief above from its deliverables line on (`1e06bdf04` to `4a5019404`). The brief is restored from `2c58f2cab` byte for byte; nothing else of the file was touched.
