@@ -15,10 +15,11 @@ extension MCPToolCatalog {
             What waits at a book's Arrivals: notes that matched its rule, were proposed to it or came \
             back to it, and are not in the book until the author adds them. book_id (list_books gives \
             ids). Returns JSON: arrivals — the waiting notes you can read (sharing the book alone does \
-            not share a note that only waits there), in the order they arrived — each with its note_id \
-            (read_note reads it), title, waiting_since, archived: true when the note is archived \
-            (absent otherwise) and why, what brought it (absent when there is none to give): kind — \
-            "proposed"; "tagged" or "starred" (the act matched the book's rule); \
+            not share a note that only waits there), in the order they came to the book — each with \
+            its note_id (read_note reads it), title, waiting_since (a note that was in the book and was \
+            sent back to waiting keeps its place, and this says when it was sent back), archived: true \
+            when the note is archived (absent otherwise) and why, what brought it (absent when there is \
+            none to give): kind — "proposed"; "tagged" or "starred" (the act matched the book's rule); \
             "rule_edit" (it matched when the rule changed); "backfill" (it matched when the book was \
             made); "catchup" (it matched while the book was not collecting — after says what the book \
             came back from: "restore", "reopen", "unarchive" or "unseal"); "owned_elsewhere" (another \
