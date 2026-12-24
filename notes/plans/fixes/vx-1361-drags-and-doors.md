@@ -168,6 +168,7 @@ The three kickoff questions (HER QUESTIONS). Every PROVISIONAL a batch makes is 
 - `notes/QUESTIONS.md`: ONE bundle entry for this run's PROVISIONALs, at the merge moment.
 - A residual umbrella for whatever this run files (search for an existing one first).
 - If VX-1354 is not added: the handoff says so in its first lines, in the words of THE ROSTER.
+- **Main moved to `6955d643c` (PR #88, the 1.7 notes; no compiled code) on 2026-12-23.** Merge it into this branch at a seam where no implementer is live, and before the merge request. With it the phase skills' "Reading a gate" changed: a whole-Mac gate always takes the screen, waits while she is using the Pro, and runs in parts through `Tools/hosted-run-parts`. The orchestrator re-reads that section from the merged skill file before the gate.
 
 ## THE LADDER
 
