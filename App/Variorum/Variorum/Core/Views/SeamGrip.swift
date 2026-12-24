@@ -151,7 +151,14 @@ enum SeamGeometry {
 
     static func recordLine(_ key: String, _ frame: CGRect, owner: UUID) {
         lineStore.publish(frame, for: key, owner: owner)
+        onLine?(key, frame)
     }
+
+    /// A pin's ear on every line, called as it is drawn at a new place, inside
+    /// the layout that moved it. A row that never comes to rest calls it without
+    /// end and keeps the main thread, so only a listener in here can count the
+    /// turns and stop them. nil outside a pin.
+    static var onLine: ((_ key: String, _ frame: CGRect) -> Void)?
 
     static func recordGrip(_ key: String, _ frame: CGRect, owner: UUID) {
         gripStore.publish(frame, for: key, owner: owner)

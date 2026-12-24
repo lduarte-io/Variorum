@@ -15,6 +15,9 @@
 //                 never takes more than it is offered
 // break=defaults  after two seconds without an answer the watchdog writes the
 //                 remembered width 240 from its own thread (does that end it?)
+// break=count     the 500th report of the LINE's place writes that width, on the
+//                 main thread, from inside the loop (does that end it?)
+// silence=N       how long the watchdog waits before it calls it (6 s)
 
 import AppKit
 import SwiftUI
@@ -34,6 +37,14 @@ final class Log: @unchecked Sendable {
     var all: [Double] { lock.lock(); defer { lock.unlock() }; return widths }
 }
 let log = Log()
+nonisolated(unsafe) var countBreaks = false
+@MainActor var lineReports = 0
+@MainActor func lineMoved(_ x: CGFloat) {
+    lineReports += 1
+    guard countBreaks, lineReports == 500 else { return }
+    print("the line moved 500 times; writing the remembered width 240 from inside the loop")
+    UserDefaults.standard.set(240.0, forKey: rememberedName)
+}
 
 func column(remembered: Double, total: CGFloat) -> CGFloat {
     let wanted = remembered > 0 ? CGFloat(remembered) : 340
@@ -94,12 +105,14 @@ struct Column<Page: View>: View {
             HStack(spacing: 0) {
                 side.frame(width: column(remembered: remembered, total: totalWidth))
                 Rectangle().fill(.gray).frame(width: 1)
+                    .onGeometryChange(for: CGFloat.self) { $0.frame(in: .named("row")).minX } action: { lineMoved($0) }
                 if kind == .yields {
                     page().frame(minWidth: 0, maxWidth: .infinity)
                 } else {
                     page().frame(maxWidth: .infinity)
                 }
             }
+            .coordinateSpace(name: "row")
             .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { w in
                 log.report(w)
                 totalWidth = w
@@ -203,6 +216,8 @@ enum Probe {
         }
         let kind = option("column").flatMap(Kind.init(rawValue:)) ?? .today
         let breaks = option("break") == "defaults"
+        countBreaks = option("break") == "count"
+        let patience = Double(option("silence") ?? "6") ?? 6
         let line = option("line") ?? (mono ? "pages 1–2 of ~7 — the second note" : "pages 1–2 of ~12 — SPLIT n")
         UserDefaults.standard.set(Double(option("remembered") ?? "0") ?? 0, forKey: rememberedName)
 
@@ -215,8 +230,8 @@ enum Probe {
                     print("NO ANSWER for 2 s after \(log.all.count) reports; writing the remembered width 240 from here")
                     UserDefaults.standard.set(240.0, forKey: rememberedName)
                 }
-                if log.silence > 6 {
-                    say("NEVER RESTS (the main thread gave no answer for 6 s)")
+                if log.silence > patience {
+                    say("NEVER RESTS (the main thread gave no answer for \(patience) s)")
                     UserDefaults.standard.removeObject(forKey: rememberedName)
                     exit(3)
                 }

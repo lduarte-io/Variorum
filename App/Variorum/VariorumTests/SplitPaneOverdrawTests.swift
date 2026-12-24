@@ -554,7 +554,7 @@ struct SplitLibraryOverdrawTests {
 }
 
 @MainActor @Observable
-private final class PaneShare {
+final class PaneShare {
     var width: CGFloat = 400
     /// Whether the pane is the active one, as the shell tells a book.
     var focused = true
@@ -562,7 +562,7 @@ private final class PaneShare {
 
 /// The shell's own arrangement of one pane: a sibling, then the surface in a
 /// column of a fixed width, its background reporting the width it took.
-private struct PaneOfThisWidth<Surface: View>: View {
+struct PaneOfThisWidth<Surface: View>: View {
     let share: PaneShare
     @ViewBuilder let surface: () -> Surface
 
