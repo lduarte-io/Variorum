@@ -117,6 +117,13 @@ extension SyncEngine {
     /// them, so a book given its own copy holds neither the original nor the
     /// copy until the copy is put back (P-1334-1).
     ///
+    /// NOT SEEN BY IT: a row she has put back and then deleted AGAIN. Both
+    /// sides are dead then, on two stamps, and her second delete stands as any
+    /// later change does, on every table; so what she typed between the
+    /// put-back and that delete goes down with its note and comes back with
+    /// it. What another device's cascade took on the first delete stays on the
+    /// first stamp, where one Put back of the note does not reach it (VX-1407).
+    ///
     /// "Put back" is read as `merge` reads live: a tag the fold retired
     /// PROVISIONALLY in this transaction (B1) counts as the live row it was,
     /// so this delete still lands over that state and no provisional pointer

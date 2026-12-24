@@ -478,10 +478,15 @@ public struct SyncEngine: Sendable {
     /// order) and has not been written since, so the feed serves it ahead of
     /// the family's.
     ///
-    /// NOT DECIDED BY IT: a paragraph typed after the put-back. The server
-    /// never held it, so nothing refuses it; it goes up live beside the family
-    /// put off, and once the delete lands its block and its take live on under
+    /// NOT DECIDED BY IT, two ways to one end: a block and its take alive under
     /// a note in the Trash, on no surface until the note is put back (VX-1437).
+    /// A paragraph typed after the put-back: the server never held it, so
+    /// nothing refuses it, and it goes up live beside the family put off. And a
+    /// paragraph she deleted by itself and put back, ever synced or not, whose
+    /// note another device has deleted meanwhile: when the note's own row is
+    /// not in this push there is no parent to put off, so nothing here knows of
+    /// that delete, and the paragraph goes up live ahead of the download that
+    /// brings it.
     private func refusalMustWait(
         _ db: Database, local: SyncRow, current: SyncRow, parentPutOff: Bool
     ) throws -> Bool {
