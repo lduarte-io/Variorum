@@ -1,0 +1,480 @@
+import Foundation
+import GRDB
+import Testing
+@testable import VariorumCore
+
+// The edges of VX-1334's rule (`SyncEngine.meetServerRow`;
+// `notes/plans/fixes/vx-1334-lost-reply-change.md` §3.6), on the wire-shaped
+// road: what each of its conditions holds back, and what the rule gives
+// across another device's edit, a closed store and a copied library.
+
+/// The rows the rule does NOT keep over: content that came back by another
+/// device's hand, a row still as it was sent, a delete, and every edit
+/// another device made in the gap.
+extension LostReplyStandingRuleTests {
+    /// Content identical to a sending is not proof: another device changed the
+    /// setting B set and changed it back, so the row stands two versions past
+    /// where B's upload could have landed. Its value wins on both devices, as
+    /// for any two devices changing one row (VX-1279).
+    @Test(arguments: [NextSync.download, .upload])
+    func aSettingChangedAndChangedBackElsewhereStillWins(next: NextSync) async throws {
+        let world = try LostReplyWorld(next)
+        let setting = RowRef(table: "setting", id: "receipt_style")
+        try world.b.with { ops, _ in try ops.setReceiptStyle(.quiet) }
+        try await world.settle()
+        try world.b.with { ops, _ in try ops.setReceiptStyle(.toast) }
+        try await world.upload(landing: [setting])
+        let sent = try #require(try world.b.syncRow(setting.table, setting.id))
+
+        _ = try await world.a.pull()
+        for style in [ReceiptStyle.off, .toast] {
+            try world.a.with { ops, _ in try ops.setReceiptStyle(style) }
+            _ = try await world.a.push()
+        }
+        #expect(await world.server.currentRow(table: setting.table, rowID: setting.id)?.contentDigest
+            == sent.contentDigest, "the server holds the very bytes B sent, by A's hand")
+        try world.b.with { ops, _ in try ops.setReceiptStyle(.quiet) }
+
+        #expect(try await world.sync(next, meeting: setting) == 0, "two steps past B's version: not B's upload")
+        #expect(try world.value("value", of: setting, on: world.b) == .text("toast"))
+        try await world.settle()
+        for client in world.both {
+            #expect(try world.value("value", of: setting, on: client) == .text("toast"), "\(client.name)")
+        }
+    }
+
+    /// The same for a pin: B unpins a note in a book, unheard; A pins it and
+    /// unpins it again; B pins it. A's unpinned row stands.
+    @Test(arguments: [NextSync.download, .upload])
+    func aPinPutOnAndTakenOffElsewhereStillWins(next: NextSync) async throws {
+        let world = try LostReplyWorld(next)
+        let (note, book, membership) = try world.b.with { ops, _ in
+            let note = try ops.createPost(title: "n", profile: .generic).id
+            let book = try ops.createReading(name: "book", kind: .book).id
+            let membership = try ops.addPostToReading(note, to: book).id
+            try ops.setMembershipPinned(note, in: book, pinned: true)
+            return (note, book, RowRef(table: "reading_post", id: membership))
+        }
+        try await world.settle()
+        try world.b.with { ops, _ in try ops.setMembershipPinned(note, in: book, pinned: false) }
+        try await world.upload(landing: [membership])
+        let sent = try #require(try world.b.syncRow(membership.table, membership.id))
+
+        _ = try await world.a.pull()
+        for pinned in [true, false] {
+            try world.a.with { ops, _ in try ops.setMembershipPinned(note, in: book, pinned: pinned) }
+            _ = try await world.a.push()
+        }
+        #expect(await world.server.currentRow(table: membership.table, rowID: membership.id)?.contentDigest
+            == sent.contentDigest, "the server holds the very bytes B sent, by A's hand")
+        try world.b.with { ops, _ in try ops.setMembershipPinned(note, in: book, pinned: true) }
+
+        #expect(try await world.sync(next, meeting: membership) == 0, "two steps past B's version: not B's upload")
+        #expect(try world.value("pinned_at", of: membership, on: world.b) == .null)
+        try await world.settle()
+        for client in world.both {
+            #expect(try world.value("pinned_at", of: membership, on: client) == .null, "\(client.name)")
+        }
+    }
+
+    /// A fold's survivor and its retired copy go up together and the reply is
+    /// lost; B changes neither. Each comes back as B still holds it, and that
+    /// landing is what the fold's colour rule waits for: with the survivor
+    /// out of the outbox, the retired copy's colour is spent, so when she
+    /// clears the survivor's colour nothing carries it back. Only B's rounds
+    /// run in between; the other device is asleep.
+    @Test func aFoldWhoseUploadWentUnheardStillSpendsTheRetiredCopysColour() async throws {
+        let world = try LostReplyWorld(clocksAheadBy: (a: 1000, b: 0))
+        try await world.settle()
+        let copy = try world.a.with { ops, _ in
+            let tag = try ops.createTag(name: "ideas")
+            try ops.setTagColor(tag.id, .token(.moss))
+            return RowRef(table: "tag", id: tag.id)
+        }
+        _ = try await world.a.push()
+        let survivor = RowRef(
+            table: "tag", id: try world.b.with { ops, _ in try ops.createTag(name: "ideas").id })
+        _ = try await world.b.pull()
+        #expect(try foldPointer(world.b, copy.id) == survivor.id, "B's copy is the earlier-created: it keeps")
+        #expect(try tagColour(world.b, survivor.id) == "moss", "and took the colour")
+        try await world.upload(landing: [survivor, copy])
+
+        let round = try await productionRound(world.b)
+        #expect(round.pull.merged >= 2, "both came back")
+        #expect(round.pull.ownUploadsKept + round.push.ownUploadsKept == 0, "with nothing to keep over them")
+        #expect(try tagColour(world.b, copy.id) == nil, "the retired copy's colour is spent")
+        try world.b.with { ops, _ in try ops.setTagColor(survivor.id, nil) }
+        for _ in 0..<2 { _ = try await productionRound(world.b) }
+        #expect(try tagColour(world.b, survivor.id) == nil, "her clearing stands on B's own rounds")
+        try await world.settle()
+        for client in world.both {
+            #expect(try tagColour(client, survivor.id) == nil, "\(client.name): her clearing stands")
+            #expect(try tagColour(client, copy.id) == nil, "\(client.name)")
+        }
+    }
+
+    // MARK: Her delete
+
+    /// Whether a paragraph typed into a note can still be reached: live in the
+    /// note, a row of its own in the Trash or the note's tray, or dead
+    /// together with the note on one stamp, where the note's Put back
+    /// returns it.
+    private func canBeReached(_ block: String, in note: String, on client: SyncClient) throws -> Bool {
+        let now = Date(timeIntervalSince1970: 1_782_864_000 + 10_000)
+        return try client.db.read { db in
+            let live = try Bool.fetchOne(db, sql: """
+                SELECT EXISTS (SELECT 1 FROM container_block cb
+                JOIN block b ON b.id = cb.block_id AND b.deleted_at IS NULL
+                JOIN container c ON c.id = cb.container_id AND c.deleted_at IS NULL
+                WHERE cb.block_id = ? AND cb.container_id = ? AND cb.deleted_at IS NULL)
+                """, arguments: [block, note]) ?? false
+            let deadWithTheNote = try Bool.fetchOne(db, sql: """
+                SELECT EXISTS (SELECT 1 FROM container_block cb
+                JOIN block b ON b.id = cb.block_id
+                JOIN container c ON c.id = cb.container_id AND c.deleted_at IS NOT NULL
+                WHERE cb.block_id = ? AND cb.container_id = ?
+                  AND b.deleted_at = c.deleted_at AND cb.deleted_at = c.deleted_at)
+                """, arguments: [block, note]) ?? false
+            let ownRow = try Queries.trash(db, now: now).contains { $0.id == block }
+            let inTheTray = try Queries.trayBlocks(db, postID: note, now: now).contains { $0.blockID == block }
+            return live || deadWithTheNote || ownRow || inTheTray
+        }
+    }
+
+    /// A types a paragraph into a note, unsynced, while B deletes the note and
+    /// puts it back before its next sync; A's round in between honours the
+    /// delete, and its cascade takes the paragraph. With the delete's reply
+    /// LOST the delete wins on B too (P-1334-1), so the note lies whole in
+    /// the Trash with the paragraph in it. With the reply HEARD the put-back
+    /// stands and the paragraph is left dead under a live note, on no
+    /// surface: that hole is VX-1407's, held here.
+    @Test(arguments: [true, false])
+    func aParagraphTypedElsewhereWhileTheNoteWasDeletedAndPutBack(replyHeard: Bool) async throws {
+        let world = try LostReplyWorld()
+        let (note, family) = try world.b.with { ops, _ in
+            let post = try ops.createPost(title: "kept", profile: .generic)
+            let minted = try ops.newBlock(in: post.id, text: "Its words.", at: .end)
+            return (RowRef.note(post.id), [
+                RowRef.note(post.id), RowRef(table: "block", id: minted.block.id),
+                RowRef.take(minted.variant.id), RowRef(table: "container_block", id: minted.placement.id),
+            ])
+        }
+        try await world.settle()
+        let typed = try world.a.with { ops, _ in
+            try ops.newBlock(in: note.id, text: "Typed on the other device.", at: .end).block.id
+        }
+        try world.b.with { ops, _ in try ops.deleteContainer(note.id) }
+        if replyHeard {
+            #expect(try await world.b.push().accepted == family.count)
+        } else {
+            try await world.upload(landing: family)
+        }
+        _ = try await productionRound(world.a)
+        #expect(try world.a.db.deletedAt("block", typed) == world.a.db.deletedAt("container", note.id),
+                "A honoured the delete, the paragraph with it")
+        try world.b.with { ops, _ in try ops.restoreContainer(note.id) }
+
+        try await world.settle()
+        for client in world.both {
+            #expect(try (client.db.deletedAt("container", note.id) == nil) == replyHeard,
+                    "\(client.name): the put-back stands only over a delete whose reply came")
+            let reached = try canBeReached(typed, in: note.id, on: client)
+            if replyHeard {
+                withKnownIssue("VX-1407: a paragraph typed elsewhere is on no surface after a delete and a put-back") {
+                    #expect(reached, "\(client.name): the paragraph can be reached")
+                }
+            } else {
+                #expect(reached, "\(client.name): the paragraph can be reached")
+            }
+        }
+    }
+
+    /// A note made and deleted before it was ever synced: its FIRST upload is
+    /// its delete, so B holds it at version 0. The reply is lost and she puts
+    /// the note back. The download lands the delete; the upload alone is
+    /// refused and put off, what was sent still remembered, until a download
+    /// lands it. Either way the delete wins, the family is whole in the Trash
+    /// on both devices, and one Put back returns it (P-1334-1).
+    @Test(arguments: [NextSync.download, .upload])
+    func aPutBackOfANoteWhoseFirstUploadWasItsDelete(next: NextSync) async throws {
+        let world = try LostReplyWorld(next)
+        try await world.settle()
+        let (note, family) = try world.b.with { ops, _ in
+            let post = try ops.createPost(title: "brief", profile: .generic)
+            let minted = try ops.newBlock(in: post.id, text: "Its words.", at: .end)
+            try ops.deleteContainer(post.id)
+            return (RowRef.note(post.id), [
+                RowRef.note(post.id), RowRef(table: "block", id: minted.block.id),
+                RowRef.take(minted.variant.id), RowRef(table: "container_block", id: minted.placement.id),
+            ])
+        }
+        try await world.upload(landing: family)
+        let stamp = try #require(try world.b.db.deletedAt("container", note.id))
+        try world.b.with { ops, _ in try ops.restoreContainer(note.id) }
+
+        try await world.sync(next, meeting: note)
+        if next == .upload {
+            #expect(try world.b.db.deletedAt("container", note.id) == nil, "put off: nothing landed")
+            #expect(try Set(world.b.sentRows().map { $0[1] }) == Set(family.map(\.id)),
+                    "and its outcome is still unknown")
+        }
+        try await world.settle()
+        for client in world.both {
+            for row in family {
+                #expect(try client.db.deletedAt(row.table, row.id) == stamp, "\(client.name): \(row.table)")
+            }
+        }
+        try world.b.with { ops, _ in try ops.restoreContainer(note.id) }
+        try await world.settle()
+        for client in world.both {
+            for row in family {
+                #expect(try client.db.deletedAt(row.table, row.id) == nil, "\(client.name): one Put back, \(row.table)")
+            }
+        }
+    }
+
+    /// Her delete of a tag, unheard, then undone, while A makes its own tag at
+    /// the path. B's download brings A's tag ahead of B's own delete: the fold
+    /// sees in the batch that B's tag is dead and retires it PROVISIONALLY
+    /// into A's (B1), a state its own arriving row overwrites. By the time
+    /// that row arrives the local one is therefore dead, but it is the
+    /// put-back tag it was, and her delete meets it as one (P-1334-1): the
+    /// tag is deleted on both devices, no pointer pushed, and A's stands.
+    @Test func herOwnDeleteOverwritesTheProvisionalRetirementOfAPutBackTag() async throws {
+        let world = try LostReplyWorld()
+        try await world.settle()
+        let hers = RowRef(table: "tag", id: try world.b.with { ops, _ in try ops.createTag(name: "ideas").id })
+        _ = try await world.b.push()
+        let theirs = try world.a.with { ops, _ in try ops.createTag(name: "ideas").id }
+        _ = try await world.a.push()
+        try world.b.with { ops, _ in try ops.deleteTag(hers.id, removing: .empty) }
+        try await world.upload(landing: [hers])
+        let stamp = try #require(try world.b.db.deletedAt("tag", hers.id))
+        _ = try world.b.with { ops, _ in
+            try ops.revertTagDeletion(Operations.TagDeletionPass(tagIDs: [hers.id], stamp: stamp))
+        }
+        #expect(try world.b.db.deletedAt("tag", hers.id) == nil, "put back")
+        let arrivesFirst = try #require(await world.server.currentSeq(table: "tag", rowID: theirs))
+        #expect(arrivesFirst < (try #require(await world.server.currentSeq(table: "tag", rowID: hers.id))))
+
+        #expect(try await world.sync(.download, meeting: hers) == 0, "her delete is not kept over")
+        #expect(try foldPointer(world.b, hers.id) == nil, "the provisional pointer is gone")
+        try await world.settle()
+        for client in world.both {
+            #expect(try client.db.deletedAt("tag", hers.id) == stamp, "\(client.name): her delete stands")
+            #expect(try foldPointer(client, hers.id) == nil, "\(client.name): as a delete, not a fold")
+            #expect(try client.db.deletedAt("tag", theirs) == nil, "\(client.name)")
+        }
+    }
+
+    // MARK: Text
+
+    /// Another device typed over B's landed words and B typed on: two devices'
+    /// texts, so the conflict take is minted and both texts stand on both
+    /// devices. The server's row is A's, not one B sent.
+    @Test(arguments: [NextSync.download, .upload])
+    func twoDevicesTextsStillMintAConflictTake(next: NextSync) async throws {
+        let world = try LostReplyWorld(next)
+        let take = try world.b.with { ops, _ in
+            let post = try ops.createPost(title: "journal", profile: .journal)
+            return RowRef.take(try ops.newBlock(in: post.id, text: "One.", at: .end).variant.id)
+        }
+        try await world.settle()
+        try world.b.with { ops, _ in try ops.autosave(take.id, text: "One. Two.", charDelta: 5) }
+        try await world.upload(landing: [take])
+        _ = try await world.a.pull()
+        try world.a.with { ops, _ in try ops.autosave(take.id, text: "One. Two. A's.", charDelta: 5) }
+        _ = try await world.a.push()
+        #expect(try world.a.outboxCount() == 0, "A's words landed")
+        try world.b.with { ops, _ in try ops.autosave(take.id, text: "One. Two. B's.", charDelta: 5) }
+
+        #expect(try await world.sync(next, meeting: take) == 0, "A's row, not one B sent")
+        try await world.settle()
+        for client in world.both {
+            #expect(try world.value("working_text", of: take, on: client) == .text("One. Two. A's."), "\(client.name)")
+            #expect(try world.conflictTakes(on: client) == 1, "\(client.name)")
+            #expect(try client.db.fetchString(
+                "SELECT working_text FROM variant WHERE label = 'conflict' AND deleted_at IS NULL")
+                == "One. Two. B's.", "\(client.name)")
+        }
+    }
+}
+
+/// One detail, two roads, with and without another device's edit of the same
+/// row in the gap; then a store closed in the gap, and a library copied in it.
+@Suite("VX-1334 — the lost reply across two devices, a closed store and a copied library")
+struct LostReplyAcrossDevicesTests {
+    enum Detail: CaseIterable, Sendable { case noteTitle, tagColour, wearing }
+
+    struct Cell: Sendable, CustomTestStringConvertible {
+        let detail: Detail
+        let next: NextSync
+        /// Another device changes the same row between the lost upload and
+        /// B's next change.
+        let otherDevice: Bool
+        var testDescription: String {
+            "\(detail), \(next) first, \(otherDevice ? "another device's edit in the gap" : "no other device")"
+        }
+    }
+
+    static let cells: [Cell] = Detail.allCases.flatMap { detail in
+        [NextSync.download, .upload].flatMap { next in
+            [false, true].map { Cell(detail: detail, next: next, otherDevice: $0) }
+        }
+    }
+
+    /// Lose the reply, change the detail again, sync; then read BOTH devices,
+    /// and read them again after both stores have been closed and reopened.
+    /// Without another device both end on her later change. With one, the
+    /// server's row is that device's and wins whole, her later change dropped:
+    /// the standing rule for two devices changing one row, which VX-1279
+    /// changes.
+    @Test(arguments: cells)
+    func herLaterChangeStandsUnlessAnotherDeviceChangedTheRow(cell: Cell) async throws {
+        let scratch = try RestoreScratch()
+        defer { scratch.cleanUp() }
+        let world = try LostReplyWorld(cell.next, storesIn: scratch)
+        let (note, tag) = try world.b.with { ops, _ in
+            (RowRef.note(try ops.createPost(title: "draft", profile: .generic).id),
+             RowRef(table: "tag", id: try ops.createTag(name: "ideas").id))
+        }
+        try await world.settle()
+
+        // B's first change, landed unheard.
+        let row = try world.b.with { ops, _ -> RowRef in
+            switch cell.detail {
+            case .noteTitle:
+                try ops.renameContainer(note.id, title: "first")
+                return note
+            case .tagColour:
+                try ops.setTagColor(tag.id, .token(.sea))
+                return tag
+            case .wearing:
+                return RowRef(table: "post_tag", id: try ops.applyTag(tag.id, toPost: note.id).id)
+            }
+        }
+        try await world.upload(landing: [row])
+
+        // Another device's change of the same row.
+        if cell.otherDevice {
+            _ = try await world.a.pull()
+            try world.a.with { ops, _ in
+                switch cell.detail {
+                case .noteTitle: try ops.setEntryDate(note.id, entryDate: "2026-07-04")
+                case .tagColour: try ops.renameTag(tag.id, newName: "thoughts")
+                case .wearing: try ops.removeTag(tag.id, fromPost: note.id)
+                }
+            }
+            _ = try await world.a.push()
+            #expect(try world.a.outboxCount() == 0, "its change landed")
+        }
+
+        // B's later change.
+        try world.b.with { ops, _ in
+            switch cell.detail {
+            case .noteTitle: try ops.renameContainer(note.id, title: "second")
+            case .tagColour: try ops.setTagColor(tag.id, .token(.clay))
+            case .wearing: try ops.removeTag(tag.id, fromPost: note.id)
+            }
+        }
+        let hers = try #require(try world.b.syncRow(row.table, row.id))
+
+        #expect(try await world.sync(cell.next, meeting: row) == (cell.otherDevice ? 0 : 1),
+                "B knows its own upload, and only its own")
+        try await world.settle()
+
+        let expected = try cell.otherDevice
+            ? #require(try world.a.syncRow(row.table, row.id)) : hers
+        func check(_ clients: [SyncClient], _ when: String) throws {
+            for client in clients {
+                let held = try #require(try client.syncRow(row.table, row.id))
+                #expect(SyncRow.differingColumns(held, expected) == [], "\(client.name), \(when)")
+                switch (cell.detail, cell.otherDevice) {
+                case (.noteTitle, false): #expect(held.columns["title"] == .text("second"), "\(client.name), \(when)")
+                case (.noteTitle, true):
+                    #expect(held.columns["title"] == .text("first"), "\(client.name), \(when)")
+                    #expect(held.columns["entry_date"] == .text("2026-07-04"), "\(client.name), \(when)")
+                case (.tagColour, false): #expect(held.columns["color"] == .text("clay"), "\(client.name), \(when)")
+                case (.tagColour, true):
+                    #expect(held.columns["color"] == .text("sea"), "\(client.name), \(when)")
+                    #expect(held.columns["name"] == .text("thoughts"), "\(client.name), \(when)")
+                case (.wearing, _):
+                    #expect(held.isTombstoned, "\(client.name), \(when)")
+                    #expect(try liveWearings(client, note: note.id) == [], "\(client.name), \(when)")
+                }
+                #expect(try client.outboxCount() == 0, "\(client.name), \(when)")
+                #expect(try client.sentRows().isEmpty, "\(client.name), \(when)")
+            }
+        }
+        if cell.detail == .wearing, cell.otherDevice {
+            #expect(expected.columns["deleted_at"] != hers.columns["deleted_at"], "the other device's stamp stands")
+        }
+        try check(world.both, "at rest")
+        try check(try world.reopenBoth(in: scratch), "closed and reopened")
+    }
+
+    /// The store closes with the reply still out. What was sent is on disk, so
+    /// the reopened store still knows its own upload.
+    @Test(arguments: [NextSync.download, .upload])
+    func aChangeMadeAfterTheStoreWasClosedAndReopenedStands(next: NextSync) async throws {
+        let scratch = try RestoreScratch()
+        defer { scratch.cleanUp() }
+        let world = try LostReplyWorld(next, storesIn: scratch)
+        let note = try world.b.with { ops, _ in RowRef.note(try ops.createPost(title: "draft", profile: .generic).id) }
+        try await world.settle()
+        try world.b.with { ops, _ in try ops.renameContainer(note.id, title: "first") }
+        try await world.upload(landing: [note])
+
+        let reopened = try world.reopenB(in: scratch)
+        try reopened.with { ops, _ in try ops.renameContainer(note.id, title: "second") }
+        let kept = switch next {
+        case .upload: try await reopened.push().ownUploadsKept
+        default: try await reopened.pull().ownUploadsKept
+        }
+        #expect(kept == 1, "the reopened store knows its own upload")
+        try await productionQuiescence([world.a, reopened], server: world.server)
+        for client in [world.a, reopened] {
+            #expect(try world.value("title", of: note, on: client) == .text("second"), "\(client.name)")
+            #expect(try client.sentRows().isEmpty, "\(client.name)")
+        }
+    }
+
+    /// The library is copied while the reply is out, and the copy opens as
+    /// another device: it carries the queue and what was sent, like the
+    /// original. Each then changes the note. Whichever syncs FIRST knows the
+    /// upload for its own and lands its change on top; the other then meets a
+    /// row two versions up, which it did not send, and takes it. The devices
+    /// end alike, on the first one's title: two devices changing one row.
+    @Test(arguments: [true, false])
+    func aLibraryCopiedWhileTheReplyWasOut(theCopySyncsFirst: Bool) async throws {
+        let scratch = try RestoreScratch()
+        defer { scratch.cleanUp() }
+        let world = try LostReplyWorld(storesIn: scratch)
+        let note = try world.b.with { ops, _ in RowRef.note(try ops.createPost(title: "draft", profile: .generic).id) }
+        try await world.settle()
+        try world.b.with { ops, _ in try ops.renameContainer(note.id, title: "first") }
+        try await world.upload(landing: [note])
+        let copy = try scratch.restore(
+            scratch.snapshot(world.b, as: "copy-source.sqlite"), as: "COPY", prefix: "CC",
+            transport: WireShapedTransport(world.server), clockOffset: 2000)
+        #expect(try copy.sentRows() == world.b.sentRows() && !copy.sentRows().isEmpty)
+        #expect(try copy.outboxContains(note.table, note.id), "the copy carries the queue")
+
+        try world.b.with { ops, _ in try ops.renameContainer(note.id, title: "the original's") }
+        try copy.with { ops, _ in try ops.renameContainer(note.id, title: "the copy's") }
+        let order = theCopySyncsFirst ? [copy, world.b] : [world.b, copy]
+        let first = try await productionRound(order[0])
+        #expect(first.pull.ownUploadsKept == 1, "the first knows the upload for its own")
+        let second = try await productionRound(order[1])
+        #expect(second.pull.ownUploadsKept == 0 && second.pull.merged >= 1, "the second meets a row it did not send")
+
+        let all = [world.a, world.b, copy]
+        try await productionQuiescence(all, server: world.server)
+        try convergedByteIdentical(all)
+        for client in all {
+            #expect(try world.value("title", of: note, on: client)
+                == .text(theCopySyncsFirst ? "the copy's" : "the original's"), "\(client.name)")
+            #expect(try client.sentRows().isEmpty, "\(client.name)")
+        }
+    }
+}
