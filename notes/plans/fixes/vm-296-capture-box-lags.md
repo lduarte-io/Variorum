@@ -728,9 +728,9 @@ behaviour below is PENDING until the second turn.
 |---|---|
 | F · The mark where the note's words are in the page (`MobileTiming.noteRendered()`, one Debug-only line), printed with the Open's other moments | BUILT (`096cc94ab`; compiled in H). That it reads right is PENDING |
 | G · The keyboard put away with the words still in the box (`TapKeyboardAway` in `Features/Perf/MobileTapProbe.swift`), and the Open suite's leg that uses it | BUILT (`804a3673c`; compiled in H). Expected to work, and why, is under "Part three" below; that it does is PENDING |
-| H · `build-for-testing` of the UI scheme (Debug), then the phone app once in Release | The UI scheme BUILT 2026-12-24, 05:18:55, on that code with nothing to fix: `** TEST BUILD SUCCEEDED **`, exit 0, no warning in this run's files; the five UI classes are in the test product and both additions are in the Debug app. **Built; Release compile running** (started 05:19 on the same code; at 06:05 GRDB was done, VariorumCore was compiling and the app was still to come). Its result line is OWED here, from `DerivedData/vm-296-rel/build-release.log` |
+| H · `build-for-testing` of the UI scheme (Debug), then the phone app once in Release | The UI scheme BUILT 2026-12-24, 05:18:55, on that code with nothing to fix: `** TEST BUILD SUCCEEDED **`, exit 0, no warning in this run's files; the five UI classes are in the test product and both additions are in the Debug app. The phone app in Release BUILT 06:30:38 on the same code (the simulator SDK, unsigned, nothing booted): `** BUILD SUCCEEDED **`, exit 0; no string of the probe or of either addition is in it |
 | I · The second turn's commands | WRITTEN below, "The second turn, in order". Tried without the stage: the run file with no screen recording, made from the new product; the wait for a go file; the two frame commands, on the first turn's clip |
-| J · The second turn (the control alone, the Open suite, one recorded Open) | NOT STARTED: planned for about 08:05, inside the pause on all builds (07:45 to about 08:45) |
+| J · The second turn (the whole tap suite, the Open suite, one recorded Open) | NOT STARTED: planned for about 08:05, inside the pause on all builds (07:45 to about 08:45) |
 | K · One comment to correct at the next build | OWED. `TapKeyboardAway`'s place in the probe says no door of the app's is under it. That holds for the turn's library, which has no books; on a shelf with books a row starts 8 pt from the edge and the element covers its first few points. Left alone while the Release compile runs and the UI products are ready |
 
 #### The two proposals (PROVISIONAL)
@@ -1272,13 +1272,13 @@ xcrun simctl spawn "$UDID" defaults write com.apple.Accessibility ApplicationAcc
 sleep 150                  # twice, each in a call of its own if the shell cuts long ones short
 sleep 150; uptime
 
-# 2 — the control alone (TIMED: quiet-1)
+# 2 — the whole tap suite: the box and the control in one stretch (TIMED: quiet-1; ruled, §10.5)
 ask quiet-1
-wait_go quiet-1 && { date; uptime; } | tee $E/turn2-control-load.txt && \
-../../Tools/hosted-run --targeted --evidence $E/turn2-control --expect-at-least 1 \
+wait_go quiet-1 && { date; uptime; } | tee $E/turn2-tap-load.txt && \
+../../Tools/hosted-run --targeted --evidence $E/turn2-tap --expect-at-least 1 \
   -- xcodebuild test-without-building -xctestrun "$XQ" -destination "$DEST" \
-     -only-testing:VariorumMobileUITests/MobileLibrarySearchTapUITests
-{ date; uptime; } | tee -a $E/turn2-control-load.txt
+     -only-testing:VariorumMobileUITests/MobileCaptureBoxTapUITests
+{ date; uptime; } | tee -a $E/turn2-tap-load.txt
 
 # 3 — the Open suite, the keyboard up and put away, turn about (TIMED: quiet-2)
 ask quiet-2
@@ -1303,7 +1303,7 @@ xcrun simctl shutdown "$UDID"
 ../../Tools/stage release --who vm-296-capture
 
 # 7 — no stage needed: the lines, the folded box's picture, and the frames of the last Open in the clip
-grep -h 'VM296-TAP|' $E/turn2-control/console.log $E/turn2-open/console.log $E/turn2-clip/console.log
+grep -h 'VM296-TAP|' $E/turn2-tap/console.log $E/turn2-open/console.log $E/turn2-clip/console.log
 xcrun xcresulttool export attachments --path $E/turn2-open/result.xcresult --output-path $E/turn2-open/attachments
 F="mpdecimate=hi=256:lo=128:frac=0.001,showinfo"
 ffmpeg -v info -y -i $SCREENS/open.mp4 -vf "$F" -f null - 2> $SCREENS/open-frames.log
@@ -1315,17 +1315,14 @@ ffmpeg -v info -y -ss $FROM -t $LONG -copyts -i $SCREENS/open.mp4 -vf "$F" -fps_
   $SCREENS/open/%04d.png 2> $SCREENS/open/frames.log      # one picture a line, times on the recording's own clock
 ```
 
-- **The size of the claim.** Boot and settle about six and a half minutes. Step 2 about three and a half (eight taps at 20 s, as
-  the first turn ran, and the launch). Step 3 about seven (six Opens at 31 s, as the first turn ran; five more at about 40 with
-  the keyboard put away; and the launch). Step 4 about two. **About twenty minutes in all, with no room in it** for the waits
-  for a go or for a retry; a fresh boot, its settle and one run again is seven to fourteen more.
-- **If the time runs short:** step 4 goes first, then step 3 whole. Shut down and release at a whole step, never past the end.
-- **A launch that executes 0 tests** is one fresh boot, its settle and one retry, into a new evidence folder (`turn2-control-b`,
+- **The size of the claim.** Boot and settle about six and a half minutes. Step 2 about six (5 min 43 s as the first turn ran
+  it). Step 3 about seven (six Opens at 31 s, as the first turn ran; five more at about 40 with the keyboard put away; and the
+  launch). Step 4 about two. **About twenty-two minutes in all, with no room in it** for the waits for a go or for a retry; a
+  fresh boot, its settle and one run again is twelve to fourteen more.
+- **If the time runs short:** step 4 goes first, then step 3 whole; never step 2. Shut down and release at a whole step, never past the end.
+- **A launch that executes 0 tests** is one fresh boot, its settle and one retry, into a new evidence folder (`turn2-tap-b`,
   `turn2-open-b`): `hosted-run` refuses a folder that already holds a run.
 - **If the Open suite is RED,** its `VM296-TAP|` lines up to that point still stand; read them before running it again.
-- **The control is read beside another boot's box.** The box's four clean taps are the first turn's, on a build without these
-  two additions, which add nothing to a tap but one more still element in the window. `MobileCaptureBoxTapUITests` in step
-  2's place reads both in one stretch, needs no build, and takes about two and a quarter minutes more. The architect's to choose.
 
 **What this turn has to settle before its numbers are believed** (each PENDING):
 
