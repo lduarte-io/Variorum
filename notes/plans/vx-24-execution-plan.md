@@ -447,7 +447,7 @@ One implementer session per batch. One ladder over the run's whole diff.
 
 ### Batch 1c record
 
-**VERIFICATION OWED.** The fold is withdrawn by the architect's ruling at the end of this section. The edits it asks for are made and pushed, and NOTHING in them has been compiled or run: all builds are paused on this machine. Every claim marked PENDING below waits for that.
+**VERIFICATION UNDER WAY (the closer, 2026-12-24).** The fold is withdrawn by the architect's ruling at the end of this section, and the edits it asks for are in `202e1401d`, which its author could not compile or run. The closer is a fresh session working the six steps at the end of this section, in order. Every claim still marked PENDING below waits for it. **No deliberate break is in the tree.**
 
 **LIVE STATUS** (flipped in the same commit as each piece)
 
@@ -458,6 +458,7 @@ One implementer session per batch. One ladder over the run's whole diff.
 | the tests | WRITTEN, PENDING a build and a run (listed below) |
 | the pins seen red on the old undo | PENDING: the new expectations against batch 1b's undo, by revert |
 | the soak, the whole core package and the MCP target | PENDING. The last whole run was of the withdrawn code and says nothing about this |
+| the closer's six steps | 1 the compile IN PROGRESS · 2 the working-copy suites and the soak NOT STARTED · 3 the pins seen red on the old undo NOT STARTED · 4 only added source files NOT STARTED · 5 the whole core package and the MCP target NOT STARTED · 6 the record NOT STARTED |
 
 **What undoing the import does now**
 
