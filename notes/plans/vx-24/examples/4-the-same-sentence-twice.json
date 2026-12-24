@@ -1,0 +1,53 @@
+{
+  "variorum": 1,
+  "kind": "published",
+  "title": "Refrain",
+  "opening": "r1",
+  "passages": [
+    {
+      "id": "p1",
+      "takes": [
+        {
+          "id": "p1a",
+          "text": "Hold the door."
+        },
+        {
+          "id": "p1b",
+          "text": "Let it close."
+        }
+      ]
+    },
+    {
+      "id": "p2",
+      "takes": [
+        {
+          "id": "p2a",
+          "text": "A slow train passes."
+        }
+      ]
+    },
+    {
+      "id": "p3",
+      "takes": [
+        {
+          "id": "p3a",
+          "text": "Hold the door."
+        },
+        {
+          "id": "p3b",
+          "text": "Let it close."
+        }
+      ]
+    }
+  ],
+  "readings": [
+    {
+      "id": "r1",
+      "name": "First",
+      "picks": {
+        "p1": "p1a",
+        "p3": "p3a"
+      }
+    }
+  ]
+}

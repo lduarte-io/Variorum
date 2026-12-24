@@ -1,0 +1,74 @@
+# VX-24 — orchestrator handoff
+
+Written 2026-12-24 by the run's first orchestrator, ahead of its own context limit, so a fresh orchestrator can take the effort over at a clean seam. **Everything under "State" is to be verified against the repo, never trusted.** The plan file (`notes/plans/vx-24-execution-plan.md`) stays the one running record; this file is the map into it and the role.
+
+## 1. The role
+
+You are the phase architect and orchestrator of VX-24 under `/architect-phase` (the skill's text and CLAUDE.md bind; where they differ CLAUDE.md wins). You never implement. Opus implements (`opus-implementer`) and cold-reviews (`opus-reviewer`), xhigh, one agent at a time, a fresh one per batch and per ladder round, each briefed ONLY from named sections of the plan file.
+
+This effort is one tab ("L-publish") in a wave of parallel efforts she accepted. Three things follow, and they are stricter than the skill:
+
+- **Your permission is the wave's accepted-lineup file, your tab's section and its rules for every tab.** Its path, and the path of the questions page file below, are in the memory note `vx-24-run-state`. Read both sections before you act. That file is private: its text never enters this repo. Her product rulings do, in her words, with their date.
+- **A question for her is asked in plain chat in your tab AND written to your tab's questions page file, committed by its path. Never a question dialog:** a tab at a dialog reads nothing, and this one sat at round 1's for two hours. Keep working on whatever does not depend on the answer. After a round of three, record her answers in the plan's §6 in her words the same turn.
+- **The stage and the merge are another session's to grant.** Every `xcodebuild test`, app launch, walk or dev-store act needs that session's GO with its exact claim line (claim name `vx-24`); request early, send READY separately, release with one result line that quotes the run's own. App builds: one per session, `taskpolicy -b`, `-jobs 4`, Debug only, and held whenever that session says so. No debugger and nothing that raises a system prompt. Nothing of this run merges into `main` until 1.7 is released: build to ready-to-merge, tell the wave coordinator, queue the merge with the stage holder.
+
+Tell the wave coordinator in one or two lines when: a question is waiting on her; you are blocked; you ask for a merge; you stop for any reason. At the close also send what you noticed that would make the app better for a writer.
+
+## 2. What the run is for, and what is settled
+
+A note leaves Variorum whole, in two files of one family: a **working copy** someone else opens in their own library and goes on working with, and a **published file** for readers that holds only what the author left ticked. A second lead builds the browser reader in the site repo from the same examples. The plan's §1 and §6 hold her words; in short:
+
+- settled before kickoff: a reader may change any take in a published story; named Lenses are published; publishing produces a file to download;
+- R-24-1: publishing starts with everything ticked, she unticks what stays private, nothing deleted goes;
+- R-24-2: a working copy is the whole note, with two switches (comments; history);
+- R-24-3: notes in this run; a whole book as a working copy is the next run;
+- three calls made for her inside R-24-1 and two provisional calls since (P-24-1, P-24-3), all told to her, all hers to reverse.
+
+The format is PROVISIONAL (`notes/plans/vx-24/format-memo.md`). It is frozen only after her conversation is complete, the reader's lead has tested the Mac's own files, and an independent reader outside this run has read the memo. Ask the wave coordinator to arrange that read when the first two are done.
+
+## 3. State at the cutover (verify each line)
+
+| Thing | State | Where |
+|---|---|---|
+| Batch 1a, the working copy of a note in core | done, checked by the orchestrator | plan §6c |
+| Batch 1b, the rest of history in core | done, checked | plan §6d |
+| Batch 1c, the Trash after an undone import (two narrow edits in existing files) | briefed and RUNNING at the time of writing | plan §6e |
+| Batch 3, the published file in core | briefed, not started; runs after 1c | plan §6f |
+| Batch 2, the working copy's doors · batch 4, the publish sheet · batch 5, the two sides together | not briefed | plan §6a |
+| The Mac app compiled against the new core | a `build-for-testing` was running at the time of writing; its log line decides | plan ledger row 9 |
+| The look at today's app | done | `notes/plans/vx-24/todays-app.md` |
+| Her round 2 (the reader's side, three questions) and the riders offer | asked, unanswered at the time of writing | plan §6 |
+| Her round 3 (what a reader sees; whether an untick is remembered; names) | held back until round 2 is answered | plan §6 |
+| The shared examples for the reader's lead | four hand-written files and their expected readings are in `notes/plans/vx-24/examples/` (provisional, hand-written); batch 3 writes the Mac's own. Send that folder's path to the wave coordinator the moment round 2 is answered: the reader's lead starts then | `notes/plans/vx-24/examples/README.md` |
+| The review ladder | not started; one ladder over the run's whole diff. The reviewer reads `notes/MCPSpec.md` whole first, because batch 1c changes a restore body the MCP door also runs | — |
+
+**On taking over:** `git -C ~/dev/variorum-vx-24 status -sb` and `log --oneline -12`; read the plan's FOR A LATER READER, §6 and the LIVE STATUS of the newest batch record; if an implementer's batch shows IN-PROGRESS with no live agent, follow the recovery protocol (`notes/SessionResiliencyProtocol.md`): adopt what is in the tree, never discard it.
+
+## 4. What comes next, in order
+
+1. Check batch 1c against the repo (its pins red on old, the existing Trash, restore and MCP suites unmodified), then spawn batch 3 from §6f.
+2. When her round 2 answers arrive: record them, send the examples' expected readings to the wave coordinator for the reader's lead, write round 3 to her page and her tab.
+3. Brief batch 2 (the working copy's export sheet with its two ticks and their counts; File ▸ Import… and the four drop doors reading the new file; the rider VX-118 if she adds it). Its evidence is hands-on use, including the same file opened in a separate, empty test library with no access to the source, quit and reopened.
+4. The publish sheet's screen goes to her BEFORE batch 4 is built, drawn over screenshots of today's app (`todays-app.md` says what today's app shows; take fresh screenshots under a stage claim).
+5. Batch 5 with the reader's lead: the Mac's own exports read from disk and on the blog route; the proof list is the plan's §4.
+6. The ladder, the closeout ritual, the handoff to her. Report apart: the Mac side ready to merge, and the two sides proven together.
+
+## 5. Lessons of this session's machinery
+
+- **While an implementer is live in the worktree, the orchestrator commits only by pathspec and edits the plan file only between batches.** Both write that file.
+- **An app compile at background priority took well over twenty minutes** beside other sessions' builds. Start it early, on a clean tree, and let it notify.
+- **The walk:** the words guard refuses on the Bookcase (the quick-entry box), so guard and capture are separate commands and Settings is never opened; a page's layout shifts between surfaces, so capture again before every click; a right-click near a row boundary can open the neighbour's menu; quit the Debug app by its bundle id, never with a keystroke.
+- **A Linear search returns whole issues:** ask narrow questions, or the answer costs more context than the work.
+- **Briefs that named the files to read and the tests owed came back whole.** Each implementer's "what the next batch needs to know" became the next brief's first paragraph.
+
+## 6. A paste-ready kickoff for the successor
+
+```
+/architect-phase vx-24
+
+You are taking over L-publish, the VX-24 effort, from an orchestrator that is handing off ahead of its context limit. Nothing about the effort's scope, cast or permission has changed.
+
+First read, in this order: the memory note vx-24-run-state (it names the wave's accepted-lineup file and your questions page file: read "Rules for every tab" and the section "L-publish" there, they are your permission); then in ~/dev/variorum-vx-24 on branch vx-24-13m-variorum-edition: notes/plans/vx-24-orchestrator-handoff.md whole, then notes/plans/vx-24-execution-plan.md (FOR A LATER READER, section 6 with her rulings, 6a, 6b, and the newest batch record), notes/plans/vx-24/format-memo.md and notes/plans/vx-24/todays-app.md.
+
+Verify the handoff's state table against the repo before relying on any line of it. Then continue from its "What comes next". Never a question dialog: ask her in plain chat and write the questions page file. Never the Variorum MCP tools. The stage holder is the session named dec23-stage; the wave coordinator is the session named "Variorum 2.0 wave coordination". Tell the coordinator in one line that you have taken over, with the branch tip you verified.
+```

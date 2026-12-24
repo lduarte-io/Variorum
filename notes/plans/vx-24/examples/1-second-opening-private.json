@@ -1,0 +1,55 @@
+{
+  "variorum": 1,
+  "kind": "published",
+  "title": "Platform",
+  "opening": "r1",
+  "passages": [
+    {
+      "id": "p1",
+      "takes": [
+        {
+          "id": "p1a",
+          "text": "A moth rests on the timetable."
+        }
+      ]
+    },
+    {
+      "id": "p2",
+      "takes": [
+        {
+          "id": "p2a",
+          "text": "The porter has gone home.\n\nOne blue lamp remains."
+        }
+      ]
+    },
+    {
+      "id": "p3",
+      "takes": [
+        {
+          "id": "p3a",
+          "text": "Your train is early."
+        },
+        {
+          "id": "p3b",
+          "text": "I am late."
+        }
+      ]
+    }
+  ],
+  "readings": [
+    {
+      "id": "r1",
+      "name": "Default",
+      "picks": {
+        "p3": "p3a"
+      }
+    },
+    {
+      "id": "r2",
+      "name": "Night",
+      "picks": {
+        "p3": "p3b"
+      }
+    }
+  ]
+}
