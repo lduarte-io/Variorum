@@ -294,6 +294,13 @@ step() { grep "^| $1 |" $DOC }
 is "lost: the document's A14 and B3 pass the two rows, and A4 does not" '[[ $(step A14) == *"\$OC_LOST"* && $(step B3) == *"\$OC_LOST"* && $(step A4) != *"\$OC_LOST"* ]]'
 # round 4, 2 - Settings that would not close
 fresh; : > $STUB/settings; : > $STUB/wontclose; pin "settings: the window would not close" 1 "STOP (PIN)" oc_close_settings
+tries() { [[ $(grep -c . $STUB/closes) == $1 && $(grep -c . $STUB/guarded) == ${2:-$1} ]] }      # that many clicks, and that many author checks
+is "settings: that window, tried four times, each behind its own author check" 'tries 4'
+fresh; : > $STUB/settings; print 2 > $STUB/closes-on; pin "settings: the window goes on the second try" 0 - oc_close_settings; is "settings: that window, two tries and no more" 'tries 2'
+fresh; : > $STUB/settings; print 3 > $STUB/closes-on; print 2 > $STUB/refuse-on; pin "settings: the second try is refused by the author check" 1 "the author check failed" oc_close_settings
+is "settings: that refusal, and nothing was clicked after it" 'tries 1 2'
+fresh; print Protection$'\n'"Sign out…"$'\n'"Sign Out" > $STUB/shown; print 2 > $STUB/closes-on; ROW="Signed out"
+pin "settings: signing out, the confirm still holds the window at the first try" 0 "the row reads 'Signed out" oc_sign_out
 fresh; : > $STUB/settings; pin "settings: the window closed" 0 - oc_close_settings
 fresh; : > $STUB/settings; : > $STUB/wontclose; print "Data Safety" > $STUB/shown; print "9 changes are still waiting to go up." > $STUB/texts
 pin "settings: the count, over a pane that would not close" 1 "STOP (PIN)" oc_count

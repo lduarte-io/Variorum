@@ -820,12 +820,17 @@ oc_settings() {  # <pane> - Settings through the app menu, then the pane by name
   sleep $WK_GAP; wk_press "$1" AXButton
 }
 oc_close_settings() {  # proved by the window being gone: a pane that stayed open would show its old numbers
-  local still; wk_author || return 1
-  osascript -e 'tell application "System Events"' -e "tell (first application process whose unix id is $WK_PID)" \
-    -e 'if exists window "Variorum Dev Settings" then click (first button whose subrole is "AXCloseButton") of window "Variorum Dev Settings"' \
-    -e 'end tell' -e 'end tell' >/dev/null 2>&1; sleep $WK_GAP
-  still=$(osascript -e "tell application \"System Events\" to tell (first application process whose unix id is $WK_PID) to exists window \"$OC_SETTINGS\"" 2>/dev/null)
-  [[ $still == false ]] || { wk_stop "Settings did not close (is its window still there? ${still:-no answer})"; return 1 }
+  # A click made right after a confirm or a sheet was answered can leave the window standing, so it is made again, each time behind the
+  # author check: four tries, about ten seconds.
+  local i still; for i in {1..4}; do
+    wk_author || return 1
+    osascript -e 'tell application "System Events"' -e "tell (first application process whose unix id is $WK_PID)" \
+      -e 'if exists window "Variorum Dev Settings" then click (first button whose subrole is "AXCloseButton") of window "Variorum Dev Settings"' \
+      -e 'end tell' -e 'end tell' >/dev/null 2>&1; sleep $WK_GAP
+    still=$(osascript -e "tell application \"System Events\" to tell (first application process whose unix id is $WK_PID) to exists window \"$OC_SETTINGS\"" 2>/dev/null)
+    [[ $still == false ]] && return 0
+  done
+  wk_stop "Settings did not close (is its window still there? ${still:-no answer})"
 }
 oc_scroll() {  # <lines, positive is down> - over the Settings window
   local b; b=($(osascript -e "tell application \"System Events\" to tell (first application process whose unix id is $WK_PID) to tell window \"Variorum Dev Settings\" to get (item 1 of (get position) as text) & \" \" & (item 2 of (get position) as text) & \" \" & (item 1 of (get size) as text) & \" \" & (item 2 of (get size) as text)" 2>/dev/null))
