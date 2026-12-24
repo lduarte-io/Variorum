@@ -842,4 +842,8 @@ The builder's record is accepted. Checked, not trusted: the tree clean and pushe
 
 #### The orchestrator's own red-on-old check of round 1's two pins (2026-12-24)
 
-**A THROWAWAY REVERT IS IN FLIGHT from 11:43, uncommitted:** in `Sources/VariorumCore/Sync/Merge.swift`, the guard line of `isOwnDeleteMeetingAPutBack` (`guard deathTakesAFamily(server.table) else { return false }`) is switched off, so condition 4 is asked of every table again, as before the fixes. Nothing else is changed. It is restored with `git restore --staged --worktree Sources/VariorumCore/Sync/Merge.swift` and an empty `git diff -- Sources Tests App`. Result: PENDING.
+**Run and restored.** In `Sources/VariorumCore/Sync/Merge.swift`, the guard line of `isOwnDeleteMeetingAPutBack` (`guard deathTakesAFamily(server.table) else { return false }`) was switched off, uncommitted, so condition 4 was asked of every table again, as before the fixes; nothing else was changed. Built and run by the orchestrator (`nice -n 10 swift test -j 4 --skip-build --filter "LostReplyStructuralActTests"`):
+
+- **Red on the old behaviour:** "Test run with 2 tests in 1 suite failed after 0.512 seconds with 128 issues." B1's pin, `aCutMadeAgainAfterItsUndoWentUnheardKeepsBothHalves`, 8 cases, 86 issues; M1's pin, `anActTakenBackAfterItsUploadWentUnheardIsTakenBackWhole`, 6 cases, 42 issues. The builder's own numbers, to the count.
+- **Restored** with `git restore --staged --worktree`; `git diff -- Sources Tests App` empty.
+- **Green on the committed code**, the lost-reply suites by the orchestrator (`--filter "LostReply"`): "Test run with 26 tests in 4 suites passed after 1.760 seconds with 50 known issues."
