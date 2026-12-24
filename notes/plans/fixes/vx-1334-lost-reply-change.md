@@ -673,7 +673,7 @@ One fresh Opus reviewer (xhigh), `notes/REVIEW_PROMPT.md` verbatim, no framing. 
 
 **Deliverables, each its own commit, pushed; open `#### BATCH 2 RECORD
 
-**OPEN.** The build pause ended at 11:10 (2026-12-24). The two new pins are seen red on the tree as it stood (11:11); the amendment is built to D-4's letter and both pins are green on it. **One corner D-4 did not cover, found by a run, is ruled (P-1334-B2-1, below) and built.** What is left: the closing runs.
+**BATCH 2 IS CLOSED (2026-12-24, 11:37). Not done by it, and owed: both app test builds, every hosted suite and the real round (below), and section 3.6's D-4 for P-1334-B2-1, which the architect amends.** B1 and M1 were seen red first and are green; one corner the narrowing introduced was found by a run, ruled (P-1334-B2-1, option 1) and built. Still held, by design: the put-back pin's 48 known issues (P-1334-1) and pin 7c's 2 (VX-1407). No revert is applied, no throwaway file is left and nothing is running.
 
 ##### LIVE STATUS
 
@@ -689,7 +689,7 @@ One fresh Opus reviewer (xhigh), `notes/REVIEW_PROMPT.md` verbatim, no framing. 
 | 5 | n2: pin 7e's text cell, read after both stores are reopened | DONE, green: `Detail.words` in `herLaterChangeStandsUnlessAnotherDeviceChangedTheRow`, 4 more cells |
 | 6 | n1: the four comments | DONE, comments only: the two test files, `LibraryClassifier.swift`'s two. A fifth of the same kind in `PlaintextExportImportTests.swift` (the doc of `forgetMigrations` named `v1_32` as the last migration) corrected with them |
 | 7 | The two reverts, and a third for P-1334-B2-1 | DONE: each control green, all three red where due, the files restored, `git diff -- Sources Tests` empty |
-| 8 | The runs | The engine's suites and the randomized test DONE; the whole core and `PurgeSweepTeardownTests` alone PENDING (running) |
+| 8 | The runs | DONE on the final sources: the whole core 4864 tests with 57 known issues, all expected; the MCP tests 956; `PurgeSweepTeardownTests` 4 of 4; the randomized test on its defaults and on 1 to 1000 |
 | 9 | What is OWED to the orchestrator, listed | DONE: listed below |
 
 ##### The two pins' mechanisms, traced in the code before any run
@@ -787,8 +787,8 @@ Nine in each cell: the three rows were kept and are not "all put off"; the block
 - **Suites that drive the engine** (11:25, the sources as committed at `ccca04c50`; 103 suite types by name, a filter written afresh for this batch, narrower than batch 1's 116; the whole run below has the rest): "Test run with 604 tests in 104 suites passed after 30.695 seconds with 52 known issues." The put-back pin's 48, VX-1407's 2, VX-1187's 2 (`twoDevicesPrinceSeedsMeetingAtSignIn`). The count includes gated suites that were skipped: the apply-profile measurements, and `basicOfflineEditsConvergeOverTheRealServer`.
 - **The randomized test, the default seeds** (11:25), every invariant green: "Test run with 1 test in 1 suite passed after 6.218 seconds." `coverage: folds 32 · stranding splits 35 · delete-then-remints 22 · rejects 17 · asked I3 50 · I4 42 · I5 11 · I6 29 · I7 28 · I8 28 · colours on unheard rows 2 · own uploads kept 3`
 - **The randomized test, seeds 1 to 1000** (11:26 to 11:29), every invariant green: "tag.path fold soak over 1000 seed(s): a step threw green · I1 byte-identical and quiet green · I2 one live tag per path green · I3 no lost tag green · I4 no lost wearing green · I5 the colour green · I6 a retired copy reads as its survivor green · I7 nothing filed under a dead tag green · I8 nothing remembered past its upload green". "Test run with 1 test in 1 suite passed after 187.671 seconds." `coverage: folds 1272 · stranding splits 1286 · delete-then-remints 708 · rejects 384 · asked I3 1742 · I4 1704 · I5 418 · I6 1135 · I7 1000 · I8 1000 · colours on unheard rows 51 · own uploads kept 61`. Batch 1's coverage to the count: this test has no undo, no redo and no put-back, so it says nothing about B1, M1 or P-1334-B2-1; their pins do.
-- **The whole core run, on the final tree** (`71c038c1d`, from 11:30; comments only since the runs above): PENDING.
-- **`PurgeSweepTeardownTests` alone:** PENDING.
+- **The whole core run, on the final sources** (`71c038c1d`, 11:30 to 11:36; comments only since the runs above, and only this record since; width 24, `--skip PurgeSweepTeardownTests`): "Test run with 4864 tests in 682 suites passed after 309.240 seconds with 57 known issues." and, the MCP tests, "Test run with 956 tests in 166 suites passed after 39.536 seconds." The 57, by test: `aNotePutBackAfterADeleteWhoseReplyWasLostStaysPutBack` 48 (P-1334-1) · `aParagraphTypedElsewhereWhileTheNoteWasDeletedAndPutBack` 2 (VX-1407) · `theGuardBitesOnALockOffTheVaultsDescriptorAndAStaleCopy` 4 and `theResidualCastleAlwaysAskWithOnlyAPassphraseAtTheLobbyHealsAtTheWords` 1 (the Castle pair) · `twoDevicesPrinceSeedsMeetingAtSignIn` 2 (VX-1187). As batch 1 closed, to the count. No other issue, so no differing echo and no stray entry on any device of any suite. 4 tests and 1 suite more than batch 1's last run, all this batch's. The count includes gated suites that were skipped, the real-server one among them.
+- **`PurgeSweepTeardownTests` alone** (11:36, the same build): "Test run with 4 tests in 1 suite passed after 3.831 seconds."
 
 ##### Tests outside this batch's own that had to change
 
@@ -803,4 +803,4 @@ None. `LostReplyEdgeTests.swift`'s 7e gained a cell, as briefed; `LocalMachinery
 ##### Found outside the batch (nothing done)
 
 - `Status.pushDeferredCount`'s comment in `SyncScheduler.swift` names one of the count's two reasons ("because their referents never arrived"). It was incomplete before this effort (the version-0 deferral counts there too). The count's own doc in `SyncEngine.swift` is corrected; this one is in a file outside the batch.
-- `deleteLens` takes a lens and its picks together, so a `lens` row's death takes a family as well. No door puts a deleted lens back except its note's own put-back, so condition 4 does not need it. Said because D-4 names three tables and the reason would fit a fourth.
+- By reading: a `lens` row's death takes its picks with it, so D-4's reason for the three tables would fit a fourth. She has no door that puts back a lens she deleted herself; an undo or a redo of an AI client's saved or deleted lens does (`reviveSavedLens`). With its upload unheard, the lens and each of its picks are now kept as she left them, row by row; a pick another device added in the gap would stay dead. That is the state she has today when the reply is heard, and no words are in it.
