@@ -606,6 +606,19 @@ A gathering's cap is not a cost: an extent is refused on a gathering, and only a
 - **The whole MCP module's green line is still owed (ledger 28).** The final code's touched suites, the two-store walk and the narrow-and-revoke suite at width 4: "Test run with 70 tests in 12 suites passed after 160.785 seconds." (the gated measure's one test skipped and counted in the 70).
 - **Mac suites owed** for ledger 29's window: `TutorialMCPChapterTests`, `DataSafetySearchIndexTests`, with the wording sweeps and whatever session 3b's guide change adds; the window needs a new bundle built at the final tip.
 
+### Batch 3, session 3b — the closing piece
+
+**LIVE STATUS** (a line is flipped in the commit that lands its piece; a claim not yet verified says PENDING)
+
+| # | Piece | Ledger | Status |
+|---|---|---|---|
+| B3b-1 | `notes/MCPSpec.md`: THE READS at the file's end; in-place corrections where a standing sentence is false today | 9, 20 | NOT STARTED |
+| B3b-2 | `notes/mcp-invisibility-residuals.md`: A-1169-9's residue | 20 | NOT STARTED |
+| B3b-3 | The parity audit: reads rows 2, 3, 4, 9, 10, 14 and the description nit closed in place; act row 15's write half left open | 9 | NOT STARTED |
+| B3b-4 | The guide's MCP chapter: what Read gained; its pins; MCPSpec's sentence on the chapter | 9 | NOT STARTED |
+| B3b-5 | The comment pass over every file the run touched | 9 | NOT STARTED |
+| B3b-6 | The bundle for the next Mac window, built at the last code commit | 29 | NOT STARTED |
+
 ## 11. Waiting on her (asked in the L-mcp tab, 2026-12-23, late evening MST)
 
 1. **VX-146's write half.** Her Nov 24 ruling widened VX-146 to URL references written on the wire (attach at write new; remove and reorder at edit; a file reference stays hers). This umbrella is the reads. Build the write half here as a fourth batch, or seat it as its own ticket for a later run? Until answered: the read is built, VX-146 stays open.
