@@ -34,7 +34,9 @@ extension SyncEngine {
     /// every repair whose occasion is a landing, when its own next accepted
     /// upload echoes.
     ///
-    /// Anything else: `merge`, unless `mustDefer` puts the row off first.
+    /// Anything else: `merge`, unless `mustDefer` puts the row off first. A
+    /// refused upload has one deferral that comes before this whole question
+    /// (`refusalMustWait`), and hands in only the other.
     /// Either answer that settles the row clears what was sent of it.
     /// Callers guarantee apply mode, so the version write re-enqueues nothing.
     func meetServerRow(
@@ -65,7 +67,8 @@ extension SyncEngine {
     ///   and its landing is an occasion: `merge` lands it, clears its outbox
     ///   entry, and the tag fold spends a retired copy's colour on exactly
     ///   that (`settleClassColour`).
-    /// - **Not her own delete meeting a put-back** (`isOwnDeleteMeetingAPutBack`).
+    /// - **Not her own delete of a note, a book or a tag she has put back**
+    ///   (`isOwnDeleteMeetingAPutBack`).
     private func isOwnUploadWithAChangeToKeep(
         _ db: Database, local: SyncRow, server: SyncRow, touched: TouchedRows
     ) throws -> Bool {
@@ -78,12 +81,22 @@ extension SyncEngine {
         return local.contentDigest != returned
     }
 
-    /// A delete this device uploaded, its reply lost, comes back to a row put
-    /// back since (P-1334-1). It takes the merge, so the delete wins and the
-    /// whole family returns to the Trash on one stamp, where one Put back
-    /// returns all of it. Another device may already have honoured the delete,
-    /// and what its cascade took does not come back with the parent alone; a
-    /// rule about one row cannot answer for the family.
+    /// Her delete of a NOTE, a BOOK or a TAG, uploaded with its reply lost,
+    /// comes back to a row put back since (P-1334-1). It takes the merge, so
+    /// the delete wins: a note or a book is whole in the Trash on one stamp,
+    /// where one Put back returns all of it, and a tag, which has no Trash, is
+    /// deleted.
+    ///
+    /// Those three because each one's own death takes a family that only its
+    /// own put-back returns. Another device may already have honoured the
+    /// delete, and what its cascade took does not come back with the parent
+    /// alone; a rule about one row cannot answer for the family.
+    ///
+    /// No other table's: there a dead row is one row of an act (a placement a
+    /// merge released, a half a divide's undo took back, a membership a swap
+    /// replaced, a tag taken off a note), and she has turned the whole act
+    /// round. Its other rows are kept as she left them, so this one is too, or
+    /// the act would stand in half with words on no surface.
     ///
     /// "Put back" is read as `merge` reads live: a tag the fold retired
     /// PROVISIONALLY in this transaction (B1) counts as the live row it was,
@@ -92,7 +105,9 @@ extension SyncEngine {
     private static func isOwnDeleteMeetingAPutBack(
         local: SyncRow, server: SyncRow, touched: TouchedRows
     ) -> Bool {
-        server.isTombstoned && (!local.isTombstoned || touched.provisionalTagIDs.contains(local.rowID))
+        guard ["container", "reading", "tag"].contains(server.table) else { return false }
+        return server.isTombstoned
+            && (!local.isTombstoned || touched.provisionalTagIDs.contains(local.rowID))
     }
 
     /// Merges the authoritative server row into the dirty local row.

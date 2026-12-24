@@ -682,12 +682,12 @@ One fresh Opus reviewer (xhigh), `notes/REVIEW_PROMPT.md` verbatim, no framing. 
 | R | Required reading | DONE (also `Repairs.swift` whole, for what reads the "arriving dead" set once an own delete can be kept over a live row) |
 | 1a | The B1 pin (a cut made again after its undo went unheard), red first | RED on the old tree (11:11, below): `LostReplyStructuralActTests/aCutMadeAgainAfterItsUndoWentUnheardKeepsBothHalves`, 8 cells. Its green PENDING |
 | 1b | The M1 pin (an act taken back after its upload went unheard), red first | RED on the old tree (11:11, below): `LostReplyStructuralActTests/anActTakenBackAfterItsUploadWentUnheardIsTakenBackWhole`, 6 cells. Its green PENDING |
-| 2 | Condition 4 asked of `container`, `reading` and `tag` only; the first deferral ahead of case 1; the three doc comments | NOT STARTED in the tree, on purpose; settled, below |
+| 2 | Condition 4 asked of `container`, `reading` and `tag` only; the first deferral ahead of case 1; the three doc comments | WRITTEN (this commit), not yet built: `isOwnDeleteMeetingAPutBack` asks the three tables; `refusalMustWait` is the first deferral alone and `push` asks it before `meetServerRow`, which is handed the straggler's |
 | 3 | The pins that must stand unchanged | PENDING |
 | 4 | The version-0 order's pin | BUILT, green on the old tree (as it should be: condition 4 as first built holds these rows back too; its red is revert ii): `LostReplyStandingRuleTests/aPutBackNotesChildrenNeverReachTheServerAheadOfItsOwnDelete` |
 | 5 | n2: pin 7e's text cell, read after both stores are reopened | BUILT, green on the old tree: `Detail.words` in `herLaterChangeStandsUnlessAnotherDeviceChangedTheRow`, 4 more cells |
-| 6 | n1: the four comments | The two test files DONE; `LibraryClassifier.swift`'s two wait for the red run |
-| 7 | The two reverts | PENDING |
+| 6 | n1: the four comments | DONE, comments only: the two test files, `LibraryClassifier.swift`'s two. A fifth of the same kind in `PlaintextExportImportTests.swift` (the doc of `forgetMigrations` named `v1_32` as the last migration) corrected with them |
+| 7 | The two reverts | ANNOUNCED (below), not yet run |
 | 8 | The runs (the lost-reply suites; every suite that drives the engine; the randomized test on its defaults and on 1 to 1000; the whole core; `PurgeSweepTeardownTests` alone) | PENDING |
 | 9 | What is OWED to the orchestrator, listed | PENDING |
 
@@ -715,5 +715,14 @@ The 50 known are batch 1's (the put-back pin's 48, pin 7c's 2). The other 128 ar
 >
 > Test anActTakenBackAfterItsUploadWentUnheardIsTakenBackWhole(act:next:) with 6 test cases failed after 3.416 seconds with 42 issues.
 
-- **B1, all 8 cells red** (divide and extract · download and upload first · the half synced before the undo or never): the note does not read "One." then "Two." on either device at rest, and the half's four rows (`block`, `variant`, `container_block`, `edge`) are dead on both. Seven of a cell's assertions hold beside it, the conflict take's and the empty queue's among them, so the loss is silent. In the two cells of a half never synced, met by the upload first, B still reads both halves after that sync (the half's rows were put off) and loses them at the next download.
+- **B1, all 8 cells red** (divide and extract · download and upload first · the half synced before the undo or never): the note does not read "One." then "Two." on either device at rest, and the half's four rows (`block`, `variant`, `container_block`, `edge`) are dead on both. Nothing else in a cell fails: no conflict take, an empty queue, both devices alike. The loss is silent. In the two cells of a half never synced, met by the upload first, B still reads both halves after that sync (the half's rows were put off) and loses them at the next download.
 - **M1, all 6 cells red:** after a merge or a fanned divide taken back, the note does not read as before on either device, B included as soon as its next sync ends, and every released placement is dead; after a book's own copy taken back, the book does not hold the note. What the act minted is dead as it should be, so neither state stands.
+
+##### The reverts
+
+**Announced (11:20).** One throwaway build over the committed amendment: `Merge.swift` and `SyncEngine.swift` changed so that `VX1334_REVERT=i` or `ii` in the environment picks one reverted behaviour, and unset is the committed one. Never committed in that state; restored with `git restore --staged --worktree` on those two files, and `git diff -- Sources` must then be empty.
+
+| # | The revert | What has to go red |
+|---|---|---|
+| i | condition 4 asked of every table again | the B1 pin and the M1 pin |
+| ii | the first deferral moved back behind case 1 | pin 4 (the version-0 order) |

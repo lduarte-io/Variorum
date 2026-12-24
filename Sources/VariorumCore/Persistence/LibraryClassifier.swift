@@ -44,9 +44,9 @@ public enum LibraryClassifier {
         /// A picked folder holding SEVERAL stores: the door offers them;
         /// the classifier never guesses (PROVISIONAL P-U1-3).
         case folderHoldingStores([URL])
-        /// A plaintext export (decision 15): Variorum-shaped, every one of
-        /// the four local-only tables ABSENT (`SyncSchema.localOnlyTables`
-        /// — §14.13's reconciliation subject).
+        /// A plaintext export (decision 15): Variorum-shaped, every
+        /// local-only table ABSENT (`SyncSchema.localOnlyTables` — §14.13's
+        /// reconciliation subject).
         case plaintextExport(store: URL)
         /// A plaintext FULL library (local tables present — a pre-13p
         /// store). PROVISIONAL P-U1-1.
@@ -183,8 +183,8 @@ public enum LibraryClassifier {
             if !unknown.isEmpty {
                 return .newerSchema(store: store, unknownMigrations: unknown)
             }
-            // Export vs full library: the export drops ALL FOUR local-only
-            // tables (`StorePlaintextExport`); any one present means local
+            // Export vs full library: the export drops every local-only
+            // table (`StorePlaintextExport`); any one present means local
             // machinery, which no export carries.
             for table in SyncSchema.localOnlyTables {
                 if try db.tableExists(table) { return .plaintextLibrary(store: store) }
