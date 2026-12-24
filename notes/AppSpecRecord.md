@@ -2121,3 +2121,18 @@ Born tickets: VX-1314–VX-1320. Reopened with sightings: VX-953, VX-499.
 **The cast.** Fable orchestrated. No implementer session was spawned: every fix was a line or two fully specified by a review's own fix line, typed by the orchestrator after the round that asked for it and read by the next round, and the last round's by the wave's product read. Opus cold-reviewed, three fresh rounds. A stage coordinator held the screen and a wave coordinator the lineup.
 
 **Tickets.** VX-1259 closed at the merge. Born: VX-1398 (the find bar's dead-key accent, left when VX-1293 closed), VX-1399 (a contract line about All wings). Open with her, each before the release: her yes to the notes whole, one offered line for people with more than one device, the Delete Wing confirm's sentence (R-1321-8), the shape of the old-client check, her look (VX-1286). Mobile parity: nothing mobile-visible.
+
+## VX-1405 — the Release build compiles again (2026-12-24, /run-phase, inside the 1.7 release run VX-1259; branch `vx-1405-release-build-compiles`; PR [PR], merge `[MERGE]`; the record `notes/plans/fixes/vx-1405-release-build-compiles.md`, FOR A LATER READER at its top)
+
+**What happened.** The author cleared 1.7 for release on 2026-12-24 and the release script's first build stopped at its archive: "** ARCHIVE FAILED **", "BookPanelView.swift:618:45: error: cannot find 'BookPanelDropProbe' in scope". Two lines of the Book Panel, merged on 2026-12-14 with its drop lines, built the argument of a Debug-only recorder from a Debug-only type outside any `#if DEBUG`. Debug builds compiled and every test ran; three more efforts merged and a whole-Mac gate passed on top of it. Nothing builds the Release configuration but the release script, so "merged and tested" was true and the app could not be built. She was told at once that her yes had been given to a build thought ready.
+
+**The fix.** Four added lines in one file: each of the two calls stands inside a postfix `#if DEBUG … #endif`. A Debug build compiles the statements it compiled before, shown by construction and by the compiler's intermediate output for that file before and after (19,632 lines, none different with line numbers matched). On that proof the stage holder ruled that the wave's whole-Mac gate on `13220346c` stands for the merge; the author was told she could ask for the whole run regardless.
+
+**The evidence.** The release script's archive step, alone, on the fix: "VERDICT: PASS — 57 of 57 checks". The forty suites that mount the Book Panel or read the changed file: "✔ Test run with 258 tests in 40 suites passed after 98.230 seconds." (258 of 258, none skipped). The phone app and the core package compiled in Release. A text sweep and, in the review, a type-check of the whole Mac app module without `DEBUG` found the same shape nowhere else.
+
+**The ladder.** One round (Opus, the review prompt verbatim, the record's foci written before any fix): 0 BLOCKER · 0 MAJOR · 3 MINOR · 3 NIT, all about the record; no code change.
+
+**The cast.** Fable orchestrated; one opus-implementer; one opus-reviewer. The orchestrator ran the archive and the hosted leg under the stage holder's windows.
+
+**Tickets.** VX-1405 closes at the merge. Born: VX-1406 (no gate builds the Release configuration; High, under the test-harness umbrella by her own rule that harness work opens on a blocked gate) and VX-1408 (the marker's two Debug guards, a tidy-up for the next touch). Mobile parity: nothing mobile-visible.
+
