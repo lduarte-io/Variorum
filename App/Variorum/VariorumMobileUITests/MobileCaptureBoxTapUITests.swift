@@ -37,9 +37,9 @@
 
 import XCTest
 
+/// The counts and the times.
 @MainActor
-final class MobileCaptureBoxTapUITests: XCTestCase {
-    private var app: XCUIApplication!
+final class MobileCaptureBoxTapUITests: CaptureBoxTapCase {
     private static let taps = 7
 
     func testWhatATapSetsOff() throws {
@@ -60,10 +60,14 @@ final class MobileCaptureBoxTapUITests: XCTestCase {
         try legs("search", field: librarySearch, taps: Self.taps, restingOn: "Library", leavingTo: "Bookcase")
         goTab("Bookcase")
     }
+}
 
-    /// One tap on the box after a still stretch, for a screen recording taken
-    /// from outside (`simctl io … recordVideo`): the launch's first keyboard is
-    /// spent before it, so the LAST rise in the recording is the one to look at.
+/// One tap on the box after a still stretch, for a screen recording taken from
+/// outside (`simctl io … recordVideo`): the launch's first keyboard is spent
+/// before it, so the LAST rise in the recording is the one to look at. A class of
+/// its own, so a run names it without naming a method.
+@MainActor
+final class MobileCaptureBoxTapClipUITests: CaptureBoxTapCase {
     func testOneTapForTheRecording() throws {
         continueAfterFailure = false
         try launchSettled()
@@ -77,10 +81,17 @@ final class MobileCaptureBoxTapUITests: XCTestCase {
         goTab("Library")
         goTab("Bookcase")
     }
+}
+
+/// What the two share: the launch, a tap and its record, the lines. It holds no
+/// test of its own.
+@MainActor
+class CaptureBoxTapCase: XCTestCase {
+    private var app: XCUIApplication!
 
     // MARK: - A leg
 
-    private func legs(
+    fileprivate func legs(
         _ leg: String, field: () -> XCUIElement, taps: Int, restingOn page: String, leavingTo other: String
     ) throws {
         var records: [TapRecord] = []
@@ -127,7 +138,7 @@ final class MobileCaptureBoxTapUITests: XCTestCase {
 
     /// A tap with the app at rest before it and unwatched after it, then its
     /// record.
-    private func tapAndRead(_ field: XCUIElement, leg: String, number: Int) throws -> TapRecord {
+    fileprivate func tapAndRead(_ field: XCUIElement, leg: String, number: Int) throws -> TapRecord {
         XCTAssertTrue(field.waitForExistence(timeout: 5), "the field is on the screen (\(leg), tap \(number))")
         XCTAssertEqual(app.keyboards.count, 0, "PREMISE: no keyboard is up before the tap (\(leg), tap \(number))")
         let last = try record().tap
@@ -150,7 +161,7 @@ final class MobileCaptureBoxTapUITests: XCTestCase {
     // MARK: - The readout
 
     /// `MobileTapSnapshot`'s shape, as the app encodes it.
-    private struct TapRecord: Decodable {
+    fileprivate struct TapRecord: Decodable {
         struct Run: Decodable {
             var site: String
             var ms: Double
@@ -171,7 +182,7 @@ final class MobileCaptureBoxTapUITests: XCTestCase {
         }
     }
 
-    private func record() throws -> TapRecord {
+    fileprivate func record() throws -> TapRecord {
         let readout = app.descendants(matching: .any).matching(identifier: "tap-probe").firstMatch
         XCTAssertTrue(readout.waitForExistence(timeout: 5),
                       "INCONCLUSIVE: no tap probe in the app — it needs a Debug build launched with VARIORUM_TAP_PROBE")
@@ -181,7 +192,7 @@ final class MobileCaptureBoxTapUITests: XCTestCase {
 
     // MARK: - The lines
 
-    private func line(_ leg: String, _ series: String, _ samples: [Double], _ unit: String) {
+    fileprivate func line(_ leg: String, _ series: String, _ samples: [Double], _ unit: String) {
         let sorted = samples.sorted()
         let middle = sorted.count / 2
         let median = sorted.isEmpty ? 0 : sorted.count % 2 == 1 ? sorted[middle] : (sorted[middle - 1] + sorted[middle]) / 2
@@ -190,7 +201,7 @@ final class MobileCaptureBoxTapUITests: XCTestCase {
             + "|min=\(form(sorted.first ?? 0))|max=\(form(sorted.last ?? 0))|\(unit)")
     }
 
-    private func report(_ leg: String, _ number: Int, _ tap: TapRecord) {
+    fileprivate func report(_ leg: String, _ number: Int, _ tap: TapRecord) {
         let moments = tap.moments.sorted { $0.value < $1.value }
             .map { "\($0.key) \(String(format: "%.1f", $0.value))" }
         let runs = tap.runs.map { run in
@@ -209,7 +220,7 @@ final class MobileCaptureBoxTapUITests: XCTestCase {
 
     /// The app up on the Bookcase, with a software keyboard to raise and nothing
     /// of the launch still under way.
-    private func launchSettled() throws {
+    fileprivate func launchSettled() throws {
         MobileKeyboardRevealUITests.setHardwareKeyboard(attached: false)
         app = XCUIApplication()
         app.launchEnvironment["VARIORUM_TAP_PROBE"] = "1"
@@ -221,20 +232,20 @@ final class MobileCaptureBoxTapUITests: XCTestCase {
         pause(10)
     }
 
-    private func captureBox() -> XCUIElement {
+    fileprivate func captureBox() -> XCUIElement {
         let named = NSPredicate(format: "label ==[c] %@", "Quick note")
         // A wrapping SwiftUI field reads as a text view; a text field is the other thing it could read as.
         let asView = app.textViews.matching(named).firstMatch
         return asView.waitForExistence(timeout: 3) ? asView : app.textFields.matching(named).firstMatch
     }
 
-    private func librarySearch() -> XCUIElement { onScreen(app.textFields) }
+    fileprivate func librarySearch() -> XCUIElement { onScreen(app.textFields) }
 
     private func door(_ label: String) -> XCUIElement {
         onScreen(app.buttons.matching(NSPredicate(format: "label ==[c] %@", label)))
     }
 
-    private func goTab(_ label: String) {
+    fileprivate func goTab(_ label: String) {
         let tab = door(label)
         XCTAssertTrue(tab.waitForExistence(timeout: 5), "the bar's \(label) door")
         tab.tap()
@@ -274,5 +285,5 @@ final class MobileCaptureBoxTapUITests: XCTestCase {
         if go.exists, go.isHittable { go.tap(); pause(1) }
     }
 
-    private func pause(_ seconds: Double) { Thread.sleep(forTimeInterval: seconds) }
+    fileprivate func pause(_ seconds: Double) { Thread.sleep(forTimeInterval: seconds) }
 }

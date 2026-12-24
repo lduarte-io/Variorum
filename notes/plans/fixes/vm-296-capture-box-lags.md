@@ -345,14 +345,15 @@ time below is PENDING until the stage turn; so is every claim that a stand-in or
 
 | Piece | State |
 |---|---|
-| The two proposals (the fork reserved for the architect) | WRITTEN below, both PROVISIONAL |
+| The two proposals (the fork reserved for the architect) | WRITTEN and committed before either piece was built (`83afc4352`); built as chosen, both PROVISIONAL |
 | The run's own simulator: `vm-296-capture`, an iPhone 17 Pro on iOS 27.0 | CREATED, not booted. Its id is not written here (this repo writes no simulator id); `xcrun simctl list devices \| grep vm-296-capture` gives it |
-| 1 · The counts (`Features/Perf/MobileTapProbe.swift`, one line at each counted site) | DONE, this commit: seven sites — the shell's body, the shell's page-building closure, the three root pages' bodies, the shelf's split, the box's body — the finger, the caret and the keyboard on the same clock. The Debug app builds; that the counts are right is PENDING (the stage turn). A Release build is PENDING |
-| 2 · The hosted test (`VariorumMobileTests/MobileCaptureBoxTapTests.swift`, gated: `TEST_RUNNER_VM296_TAP=1`) | BUILT, this commit: one test, two arms (the stand-in at once, and animated), five taps an arm, an untouched second as the control; it asserts no count. Never run: whether the stand-in reaches the shell's probe and the layout as designed is PENDING |
-| 3 · The UI test (`VariorumMobileUITests/MobileCaptureBoxTapUITests.swift`) | BUILT, this commit: `testWhatATapSetsOff` (an untouched stretch, the launch's first keyboard apart, seven taps on the box, seven on the Library's search) and `testOneTapForTheRecording`. It writes nothing. Never run: that the readout is reachable, and that the finger's times are believable, is PENDING |
-| 4 · The frame-by-frame look | NOT STARTED: a one-tap test and the recording commands in part one, the frames and the table in the stage turn |
-| `build-for-testing`, both schemes; a Release build of the phone app | NOT STARTED |
-| The run commands, in order | NOT STARTED |
+| 1 · The counts (`Features/Perf/MobileTapProbe.swift`, one line at each counted site) | DONE (`61304086a`): seven sites — the shell's body, the shell's page-building closure, the three root pages' bodies, the shelf's split, the box's body — the finger, the caret and the keyboard on the same clock. The Debug app builds; that the counts are right is PENDING (the stage turn). In the Release build the probe is gone: no string of it, and only the empty `ran` left |
+| 2 · The hosted test (`VariorumMobileTests/MobileCaptureBoxTapTests.swift`, gated: `TEST_RUNNER_VM296_TAP=1`) | BUILT (`9f2088606`): one test, two arms (the stand-in at once, and animated), five taps an arm, an untouched second as the control; it asserts no count. Never run: whether the stand-in reaches the shell's probe and the layout as designed is PENDING |
+| 3 · The UI test (`VariorumMobileUITests/MobileCaptureBoxTapUITests.swift`) | BUILT (`155a8e3eb`, and this commit: the recording's tap in a class of its own): `MobileCaptureBoxTapUITests` (an untouched stretch, the launch's first keyboard apart, seven taps on the box, seven on the Library's search) and `MobileCaptureBoxTapClipUITests` (one clean tap). It writes nothing. Never run: that the readout is reachable, and that the finger's times are believable, is PENDING |
+| 4 · The frame-by-frame look | The one-tap test and the recording commands are ready; the frames and the table are the stage turn's |
+| `build-for-testing`, both schemes; a Release build of the phone app | GREEN on this commit's code: `** TEST BUILD SUCCEEDED **` for `TK2SpikeUITests` and for `VariorumMobile` (Debug), `** BUILD SUCCEEDED **` for the Release app; no warning in the new files |
+| The run commands, in order | WRITTEN below; the frame extractor tried on a made-up clip, nothing else run |
+| Next | The stage turn: steps 1 to 6 below, then the counts, the times and the frame table recorded here |
 
 #### The two proposals (PROVISIONAL)
 
@@ -402,6 +403,122 @@ caret and the keyboard's will-show and did-show by UIKit's own notifications, an
 The finger is seen by a recognizer that recognizes nothing, blocks nothing and is there only under the same launch
 environment. The control (the Library's search) is read by the same marks, so box and control are compared on one
 clock. **Neither proposal needs a line under `Shared/`, `Features/Write/` or any Release behaviour.**
+
+#### What was built
+
+- **The counts** — `App/Variorum/VariorumMobile/Features/Perf/MobileTapProbe.swift`. `MobileTapProbe.ran(_:_:)` is the
+  one line at a counted site; `snapshot()` is what a test reads. Seven sites: the shell's body and the closure that
+  builds its three pages (`MobileShellView`), the three root pages' bodies (`MobileStarredView`, `MobileShelfView`,
+  `MobileLibraryView`), the shelf's split (`MobileShelfView`, with the writing height it gave) and the box's body
+  (`MobileQuickNoteBox`). Each run is filed by where in the tap it fell: before the caret · caret (→ the keyboard
+  announced) · rise (→ up) · settle. The only other line in the app is the launch hook in `MobileTiming.start()`,
+  inside `#if DEBUG`, and it does nothing without `VARIORUM_TAP_PROBE` in the environment.
+- **The hosted test** — `VariorumMobileTests/MobileCaptureBoxTapTests.swift` (proposal 1).
+- **The UI tests** — `VariorumMobileUITests/MobileCaptureBoxTapUITests.swift` (proposal 2):
+  `MobileCaptureBoxTapUITests` (the counts and the times) and `MobileCaptureBoxTapClipUITests` (one clean tap for the
+  recording), each a class of its own so a run names a class and never a method.
+- **Nothing under `Shared/`, `Features/Write/` or `Sources/`**, so this unit adds no Mac run to the merge gate.
+
+#### What the code says that §3.4 does not (by reading; the counts settle it)
+
+1. **Step 4 is a rebuild, not only a layout.** The three pages are built inside the shell's `GeometryReader` closure.
+   A change of its size runs that closure again without the shell's body, so the keyboard's shrink builds all three
+   pages again before the floor's two state writes do. The two writes are read only inside the same closure. So the
+   pages may be built up to three times for one rise (the shrink, the reading, the memory), fewer if SwiftUI joins
+   them. The probe counts the closure (`shellPages`) apart from the body (`shellBody`) for this reason.
+2. **Step 6's second write is one, not one per sighting.** `.onChange(of: sighting)` runs for every change of the
+   band's foot, but it changes `avoidanceSawKeyboard` only when the answer flips: once on the way up, once on the way
+   down.
+3. **Step 3 leaves out the box's own reads.** The box reads the caret twice: its own `@FocusState` flips first, then
+   the model's `isFocused` (its height, its line limit, its `onChange`), which it writes itself from the first. So its
+   body may run before the shelf hears anything. It is evaluated again with a new height, not re-made: its state
+   stands.
+4. **Two roads take the caret.** A tap on the words goes to the field itself; a tap on the dashed box's margin goes
+   through the box's own tap gesture (`focused = true`). The UI test taps the field's centre, the first road.
+5. **One more listener.** The message line's overlay window hears the keyboard's frame and writes its own model
+   (`MobileMessageLineController.adoptKeyboard`), so its small view runs again too. It is not counted.
+
+#### Seen on the way, not this unit's
+
+**The phone's Release builds carry code-coverage counters.** For a device, `xcodebuild … -scheme VariorumMobile
+-configuration Release -showBuildSettings` answers `CLANG_COVERAGE_MAPPING = YES`; this unit's own Release build for
+the simulator was compiled with `-profile-generate`. The build kept for her phone (`~/dev/variorum-builds/vm-260-a8c0a49ad`) has the counters in it (18,266 of them, a
+`__llvm_prf_cnts` section), and so has the phone build kept under `1.7-157caa289`. Every Swift function in such a
+build adds to a counter each time it runs. What that costs is not measured, and it is not a cause named for either
+lag; it is a condition of every number taken on her phone, the 2026-11-24 baseline perhaps included (its build was
+not looked at). Likely cause, not proven: the scheme makes its own test plan, whose coverage is on. The Mac's archive
+was not checked. Nothing was changed.
+
+#### The run, in order (for the stage turn)
+
+From `App/Variorum/` in this worktree. The products are built (`DerivedData/vm-296-s`); no build is needed unless the
+tree moves. Suites are named by type.
+
+```sh
+UDID=$(xcrun simctl list devices | sed -n 's/.*vm-296-capture (\([0-9A-F-]*\)).*/\1/p'); echo "$UDID"
+P=DerivedData/vm-296-s/Build/Products
+XM=$P/VariorumMobile_VariorumMobile_iphonesimulator27.1-arm64.xctestrun
+XU=$P/TK2SpikeUITests_TK2SpikeUITests_iphonesimulator27.1-arm64.xctestrun
+E=DerivedData/vm-296-s-evidence;  SCREENS=../../notes/plans/vm-296-screens;  DEST="platform=iOS Simulator,id=$UDID"
+
+# 1 — boot, quiet the crash-looping daemon, arm accessibility, settle five minutes (under the claim)
+xcrun simctl boot "$UDID" && xcrun simctl bootstatus "$UDID" -b
+xcrun simctl spawn "$UDID" launchctl disable system/com.apple.intelligencetasksd
+xcrun simctl spawn "$UDID" launchctl bootout system/com.apple.intelligencetasksd
+xcrun simctl spawn "$UDID" defaults write com.apple.Accessibility ApplicationAccessibilityEnabled -bool true
+sleep 300; uptime          # a load in double figures: wait, do not start step 3
+
+# 2 — the hosted counts (counts only: no quiet window needed)
+TEST_RUNNER_VM296_TAP=1 ../../Tools/hosted-run --targeted --evidence $E/hosted --expect-at-least 1 \
+  -- xcodebuild test-without-building -xctestrun "$XM" -destination "$DEST" \
+     -only-testing:VariorumMobileTests/MobileCaptureBoxTapTests
+
+# 3 — the real keyboard: counts AND TIMES (THIS ONE NEEDS THE QUIET WINDOW)
+../../Tools/hosted-run --targeted --evidence $E/ui --expect-at-least 1 \
+  -- xcodebuild test-without-building -xctestrun "$XU" -destination "$DEST" \
+     -only-testing:VariorumMobileUITests/MobileCaptureBoxTapUITests
+
+# 4 — one tap, recorded (after step 3, whose launch has passed the fresh library's once-shown cards)
+mkdir -p $SCREENS/tap
+xcrun simctl io "$UDID" recordVideo --codec=h264 --force $SCREENS/tap.mp4 & REC=$!
+sleep 2
+../../Tools/hosted-run --targeted --evidence $E/clip --expect-at-least 1 \
+  -- xcodebuild test-without-building -xctestrun "$XU" -destination "$DEST" \
+     -only-testing:VariorumMobileUITests/MobileCaptureBoxTapClipUITests
+kill -INT $REC; wait $REC
+
+# 5 — down, before the release
+xcrun simctl shutdown "$UDID"
+
+# 6 — no stage needed: the lines, and the frames that changed, each with its time in the recording
+grep -h 'VM296-TAP|' $E/hosted/console.log $E/ui/console.log $E/clip/console.log
+ffmpeg -v info -y -i $SCREENS/tap.mp4 -vf "mpdecimate=hi=256:lo=128:frac=0.001,showinfo" -fps_mode vfr \
+  $SCREENS/tap/%04d.png 2> $SCREENS/tap/frames.log
+```
+
+- **Order matters twice.** The hosted test attaches the simulator's hardware keyboard and the UI tests detach it, so
+  2 comes before 3. A fresh library shows its once-only words card at the first launch, so 4 never goes first: the
+  recording would hold it.
+- **For the size of the claim:** the five-minute settle, then the tests' own fixed waits (about half a minute in step
+  2, about two minutes in step 3, about half a minute in step 4) plus each launch; and room for one fresh boot, its
+  settle and one retry if a launch executes 0 tests.
+- If a UI run's lines are not in its `console.log`, each tap's line is an attachment in its bundle:
+  `xcrun xcresulttool export attachments --path $E/ui/result.xcresult --output-path $E/ui/attachments`.
+- **The library is a fresh, empty one** (no books, no notes), because the UI test writes nothing. The counts should
+  not depend on it; the times may. For a shelf with a book on it, run
+  `VariorumMobileUITests/MobileKeyboardRevealUITests` first on this device (it makes the pocket guide).
+
+**What the first reading has to settle before any number is believed** (each PENDING):
+
+1. The probe's element is found and decodes (else step 3 stops at its first reading and says so).
+2. The finger's clock is the app's: `touchDownHandled` is a small positive number of milliseconds.
+3. The untouched lines are 0. If something counts by itself, it is in every tap's count too.
+4. The stand-in reached the layout, and the bar's foot stands at its keyboard's top.
+5. The hosted counts and the UI counts agree, site by site. Where they differ the UI test is right, and the
+   stand-in's two constants (`announcedAfter`, `length`) move to the gaps the UI test reads before anything is
+   asserted on it.
+
+**The frame table** (item 4) is written here in the stage turn, from the last rise in the recording.
 
 ## 11. Ledger
 
