@@ -63,10 +63,14 @@ enum SwiftUIDropDrive {
     static func turn(_ seconds: TimeInterval = 0.15) async {
         let end = Date().addingTimeInterval(seconds)
         while Date() < end {
-            RunLoop.main.run(until: Date().addingTimeInterval(0.01))
+            pump()
             await Task.yield()
             try? await Task.sleep(for: .milliseconds(3))
         }
+    }
+
+    private static func pump() {
+        RunLoop.main.run(until: Date().addingTimeInterval(0.01))
     }
 
     /// Turns until `done`, at most `seconds`. Answers whether it came.

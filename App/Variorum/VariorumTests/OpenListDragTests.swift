@@ -77,6 +77,7 @@ import Dependencies
 import Foundation
 import SwiftUI
 import Testing
+import UniformTypeIdentifiers
 import VariorumCore
 @testable import Variorum
 
