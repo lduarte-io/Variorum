@@ -56,10 +56,14 @@ final class EditorSurfaceController {
 
     var crossBlockMakeConfirm: CrossBlockMakeState?
 
-    /// One structural gesture lands at a time (Phase 9): the door is busy
-    /// from invoke to rewrite, and a second invoke refuses visibly.
-    /// Readable so the review-round pins can stage mid-flight interleavings.
-    @ObservationIgnored private(set) var structuralInFlight = false
+    /// One structural gesture lands at a time on a NOTE: the door is busy
+    /// from invoke to rewrite, and a second invoke refuses visibly — from this
+    /// editor or from any other surface on the note (`StructuralFlight`).
+    /// Readable so pins can stage mid-flight interleavings.
+    var structuralInFlight: Bool { flight.isUp }
+
+    /// The note's latch, on the coordinator every surface of the note shares.
+    private var flight: StructuralFlight { model.autosave.structuralFlight }
 
     /// Times the differential-apply DEBUG oracle found the surface diverged
     /// from the store projection — the soak asserts ZERO (the author-
@@ -2858,18 +2862,17 @@ final class EditorSurfaceController {
     /// SELF-guarding: one flight at a time is
     /// enforced HERE, at the door itself, so every entrance — gestures via
     /// `applyStructural` AND the W ceremony's confirm — refuses while a
-    /// flight is up. Overlapping flights would share the one
-    /// `structuralInFlight` flag: the first finisher's defer would clear it
+    /// flight is up on the note. Overlapping flights would share the one
+    /// latch: the first finisher's defer would clear it
     /// and re-enable editing while the other was still between its op and
     /// its rewrite — reopening the keystroke window this fence closes.
     private func runStructural(
         _ body: @escaping @Sendable (Operations) throws -> StructuralOutcome
     ) async -> Bool {
-        guard !structuralInFlight else {
+        guard flight.begin() else {
             model.refuseFeedback("Another structural change is still landing.")
             return false
         }
-        structuralInFlight = true
         // The idle-mint clock is held for the flight: a mint must never be
         // born between the pre-op mint wait and the rewrite. idleMintTail's
         // own guard is the second door.
@@ -2879,23 +2882,7 @@ final class EditorSurfaceController {
         // discards typed input to the disabled surface, and with ⏎ a
         // structural act this window sits on the hottest key in the app.
         model.textView?.beginDeferringKeystrokes()
-        defer {
-            structuralInFlight = false
-            model.textView?.isEditable = model.header.map { !$0.locked } ?? false
-            // Any surviving tail gets its clock back (arming is a no-op
-            // when no non-blank tail exists).
-            model.armTailIdleMint()
-            // A projection deferred during the flight applies now
-            // (deliveries defer while a flight is up).
-            model.applyPendingIfClean()
-            // …and the keys she typed meanwhile land now, at the landed
-            // caret — LAST, once the surface is settled, and ONLY if nothing
-            // is still queued behind this flight (a queued act's keys are
-            // its own; the chain's tail drains them).
-            // A replayed ⏎ that re-arms for a chained act keeps what
-            // follows it.
-            replayDeferredKeystrokesIfIdle()
-        }
+        defer { flight.land(from: model.flightToken, settling: settleAfterFlight) }
         await model.autosave.flushNow()
         guard !model.autosave.isDirty else {
             // A refused flush keeps its text pending; a
@@ -2928,6 +2915,27 @@ final class EditorSurfaceController {
             model.showOperationError(error)
             return false
         }
+    }
+
+    /// What this editor held back while an act landed on its note, let go.
+    /// Its own flight's end, and the end of a flight another surface on the
+    /// note flew (`StructuralFlight.land`): the same four things were held
+    /// either way.
+    func settleAfterFlight() {
+        model.textView?.isEditable = model.header.map { !$0.locked } ?? false
+        // Any surviving tail gets its clock back (arming is a no-op
+        // when no non-blank tail exists).
+        model.armTailIdleMint()
+        // A projection deferred during the flight applies now
+        // (deliveries defer while a flight is up).
+        model.applyPendingIfClean()
+        // …and the keys she typed meanwhile land now, at the landed
+        // caret — LAST, once the surface is settled, and ONLY if nothing
+        // is still queued behind this flight (a queued act's keys are
+        // its own; the chain's tail drains them).
+        // A replayed ⏎ that re-arms for a chained act keeps what
+        // follows it.
+        replayDeferredKeystrokesIfIdle()
     }
 
     /// The single structural rewrite path — TWO strategies behind the ONE

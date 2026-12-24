@@ -361,14 +361,15 @@ final class TakesViewModel {
     /// The buffer overlay, forwarded (pins and cells read it).
     var liveBuffers: [String: String] { authority.buffers }
 
-    /// ONE structural act lands at a time on this surface (13d Batch 3 —
-    /// Write's `structuralInFlight` shape, its board twin). Taken
-    /// synchronously at the door BEFORE any await; released in a `defer`.
+    /// ONE structural act lands at a time on this NOTE (`StructuralFlight` —
+    /// the latch every surface on the note shares). Taken at the door by
+    /// `beginStructuralFlight`, before the act's own awaits; released in a
+    /// `defer`.
     ///
     /// It does two jobs, and the second is a correctness job, not tidiness:
     /// a second divide refuses visibly (including ⌘⇧D under the open
     /// ceremony sheet, since key equivalents stay live under a
-    /// window-modal sheet — the Phase 9 round-3 MINOR), AND the panes
+    /// window-modal sheet), AND the panes
     /// FREEZE for the flight. Without the freeze, a keystroke landing
     /// between the flush and the op records the block's PRE-divide text
     /// into autosave, whose debounce then writes that whole text back over
@@ -376,13 +377,38 @@ final class TakesViewModel {
     /// the source block AND the new one. That is the forbidden
     /// text-duplication class `runStructural` names, and Write closes it
     /// with `textView.isEditable = false`; this is the same close.
-    /// Settable internally, deliberately: in production only
-    /// `divideFocused` and `runDivideW` write it (both immediately around
-    /// their awaits), but the freeze is a rule about what a pane may do
-    /// DURING a flight, and a pin that cannot stage a flight cannot check
-    /// it — the `adopt`/`divideWorld` precedent (internal so tests drive
-    /// the state deterministically rather than racing it).
-    var structuralInFlight = false
+    ///
+    /// Settable internally, deliberately: the freeze is a rule about what a
+    /// pane may do DURING a flight, and a pin that cannot stage a flight
+    /// cannot check it — the `adopt`/`divideWorld` precedent (internal so
+    /// tests drive the state deterministically rather than racing it). The
+    /// acts take it through `beginStructuralFlight`, never through this.
+    var structuralInFlight: Bool {
+        get { autosave.structuralFlight.isUp }
+        set {
+            if newValue {
+                _ = autosave.structuralFlight.begin()
+            } else {
+                autosave.structuralFlight.land()
+            }
+        }
+    }
+
+    /// The board's one way into a flight: takes the note's latch, or says that
+    /// an act is still landing and answers `false`. Asked where the act starts
+    /// even after a door has already looked — the doors flush and read in
+    /// between, and another surface on the note may have begun one meanwhile.
+    func beginStructuralFlight() -> Bool {
+        guard autosave.structuralFlight.begin() else {
+            refuse("Another structural change is still landing.")
+            return false
+        }
+        return true
+    }
+
+    func endStructuralFlight() {
+        autosave.structuralFlight.land()
+    }
 
     /// The take ceremony, mounted on THIS board (13d Batch 3, A9): a
     /// fanned block's divide opens the same sheet Write opens, in place.
@@ -3772,8 +3798,8 @@ extension TakesViewModel: DivideWCeremonyHost {
     func runDivideW(
         blockID: String, cuts: [String: Int], displayedVariantID: String?
     ) async -> Bool {
-        structuralInFlight = true
-        defer { structuralInFlight = false }
+        guard beginStructuralFlight() else { return false }
+        defer { endStructuralFlight() }
         clearStatus()
         do {
             let result: Operations.DivideWResult = try await session.runner.run { ops in
@@ -3819,8 +3845,8 @@ extension TakesViewModel: DivideWCeremonyHost {
     func runDivideDuplicating(
         blockID: String, displayedVariantID: String, cut: Int
     ) async -> Bool {
-        structuralInFlight = true
-        defer { structuralInFlight = false }
+        guard beginStructuralFlight() else { return false }
+        defer { endStructuralFlight() }
         clearStatus()
         do {
             let result: Operations.DivideDuplicatingResult

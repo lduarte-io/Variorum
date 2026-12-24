@@ -40,6 +40,12 @@ final class AutosaveCoordinator {
     /// Injectable for deterministic tests (the default is the real clock).
     private let sleep: @Sendable (Duration) async throws -> Void
 
+    #if os(macOS)
+    /// The note's one structural-act latch (`StructuralFlight`): every Mac
+    /// surface on a note holds this coordinator, so they all meet it here.
+    let structuralFlight = StructuralFlight()
+    #endif
+
     private(set) var pending: [String: Pending] = [:]
     private var flushTask: Task<Void, Never>?
     /// VX-402: true while ONE flush's batch is being written. Writes are

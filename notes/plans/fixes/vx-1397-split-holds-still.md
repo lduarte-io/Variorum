@@ -581,6 +581,52 @@ This answers the objection on the record: shape B should not be built without a 
 - **F-4, opening a side panel moves the page she is reading**: three lines at the laptop size, about as much at the large one, where the text does not even re-wrap. Measured, not traced; nothing to do with the split.
 - **F-5, summoning the quick note or clicking another window takes the first window's editor down** (part B's windows row): 72 pt of header, the page to the top, undo and Find gone. The windows half of this run's complaint, left out of it by the proposal.
 
+### Batch U1a — the plumbing: liveness follows the pane's verdict, not mounting (implementer: Opus)
+
+**LIVE STATUS**
+
+*Not done in this batch so far: nothing below has RUN. Every "red on the old code" is PENDING until a stage window.*
+
+| Piece | State |
+|---|---|
+| Required reading | DONE (2026-12-24) |
+| 1. The latch is per note | COMMITTED (the batch's first commit); the app compiles with it, its pins' build and run PENDING |
+| 2. The verdict delivered once (`.waiting`, the workspace's flag, the environment) | NOT STARTED — design settled, below |
+| 3. Every claim follows the verdict | NOT STARTED — the sweep is done, below |
+| 4. A waiting surface takes no edit | NOT STARTED |
+| 5. Going into waiting lands her pending typing | NOT STARTED |
+| The pins | the latch's five are written, not run |
+| The phone target still compiles | PENDING |
+
+**No revert is in flight.**
+
+#### The edit under `Shared/`
+
+Told to the orchestrator before it was made, and approved with one condition: it is the only edit under `App/Variorum/Shared/` in this batch. It is six lines in `AutosaveCoordinator.swift`: a stored `structuralFlight` with its comment, inside `#if os(macOS)`. The latch's type is a new Mac-only file (`Variorum/Surface/StructuralFlight.swift`), so the phone compiles the code it compiled before. The phone's own latch (`MobileStructural`) is untouched.
+
+#### 1. The latch
+
+`EditorSurfaceController` and `TakesViewModel` each held a flag of their own. Both already hold the note's one `AutosaveCoordinator`, so the latch lives there and exists exactly as long as the typing pipeline it protects.
+
+Two things the move brought with it, neither in the brief:
+
+- **The latch is asked and taken in one step.** Five of the board's doors look at the flag, then flush and read the store, then set it; the two ceremony roads set it without looking. On one surface that window was narrow. Shared between surfaces it would let one act start inside another's and then end the other's latch. The act itself takes it now, and one that finds it taken refuses in the standing sentence and leaves it alone.
+- **A surface hears the end of an act it did not fly.** During a flight Write holds back a delivery, the header's editability, the idle clock and stashed keys, and lets them go at its own flight's end. For another surface's act it had no such end, so a change that arrived meanwhile would have stood undelivered until some later write.
+
+#### The sweep: every claim, and what batch 0's table missed
+
+Swept by the claim and not by the view: every registration, keyboard claim, local event monitor, key equivalent, authority owner and app-wide slot in the Mac target. The sites the table in part D section 3 does not name:
+
+| Site | What it claims | What it needs |
+|---|---|---|
+| ⌘S in the editor's own text view (`EditorTextView.performKeyEquivalent`) | AppKit offers a key equivalent to every view in the window, and this one has no first-responder test. With two editors mounted, ⌘S commits whichever stands first in the view tree | let go while waiting |
+| Write's take panel (`WriteTakesPanel`) | a sixth routed-command handler, the panel attachment that greys the menus, and an authority of its own | the same as a board |
+| The Takes find bar's second ask for its field | asks for the keyboard again 80 ms after it opens | asks for a live pane first |
+| The Commits and Lineage faces (`keysHeld`) | the arrow keys, on appearing | the pane lets the keyboard go when it waits |
+| The newest-version and entry-date facts | the router drops them at a hand-over, and the held observation speaks only on a CHANGE, so they would stay gone | said again on becoming live |
+| The current block | a click that wakes a waiting pane reports its block before the note is the registered one, and the report is dropped | said again on becoming live |
+| A tray asked for from a waiting pane's own bar | the leaving detail clears parked requests, and in a hand-over the leaving pane may go first | a hand-over keeps a request parked for the arriving note |
+
 ## THE ARCHITECT'S RULING on Batch 0's proposal (2026-12-24 — the gate closes; build shape B)
 
 **Ruled: shape B, for the split, in the key window.** Each pane keeps the surface it holds; what moves when she changes panes is which one is live. Batch 0 is ACCEPTED: its pins state the wanted behaviour, its trace was confirmed by its own run except where it says otherwise, and it answered the objection on the record property by property.

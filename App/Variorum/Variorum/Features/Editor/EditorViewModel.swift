@@ -44,9 +44,15 @@ final class EditorViewModel {
                 self?.storeWriteGeneration &+= 1
                 self?.applyPendingIfClean()
             })
+        flightToken = autosave.structuralFlight.onLanding { [weak self] in
+            self?.structural.settleAfterFlight()
+        }
     }
 
     @ObservationIgnored private var autosaveToken: UUID?
+    /// This editor's place among the note's surfaces (`StructuralFlight`): an
+    /// act another surface flew ends here too.
+    @ObservationIgnored private(set) var flightToken: UUID?
 
     /// **The ONE release for the ONE acquisition in `init`.** The
     /// instance's death is the only point that runs exactly once per
@@ -59,6 +65,7 @@ final class EditorViewModel {
     /// release is flush-then-release by construction. What the session does
     /// with the last release is `AppSession.releaseAutosave(forPost:)`'s.
     isolated deinit {
+        if let flightToken { autosave.structuralFlight.stopListening(flightToken) }
         session.releaseAutosave(forPost: postID)
     }
     /// The store-write freshness generation: bumped whenever OUR writes
@@ -299,8 +306,8 @@ final class EditorViewModel {
     /// primitives below. Lazy so the composition can reference `self`.
     @ObservationIgnored private(set) lazy var structural = EditorSurfaceController(model: self)
 
-    /// One structural gesture lands at a time — the flight flag is the
-    /// controller's; forwarded so pins can stage mid-flight interleavings.
+    /// One structural gesture lands at a time on this NOTE — the latch is the
+    /// note's; forwarded so pins can stage mid-flight interleavings.
     var structuralInFlight: Bool { structural.structuralInFlight }
     /// Times `desyncRecovery` has fired this session — the soak asserts
     /// ZERO (store == index == surface through every interleaving).
@@ -692,6 +699,10 @@ final class EditorViewModel {
         if let autosaveToken {
             autosave.stopObserving(autosaveToken)
             self.autosaveToken = nil
+        }
+        if let flightToken {
+            autosave.structuralFlight.stopListening(flightToken)
+            self.flightToken = nil
         }
         return finalizeWork()
     }

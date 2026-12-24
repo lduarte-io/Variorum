@@ -25,12 +25,14 @@
 //    as a forwarder, so every call site and every pin reads UNCHANGED —
 //    zero test edits is the parity proof (the 3C pattern).
 //  - The controller reaches the model only through named internal members:
-//    `setReceipt`, `run`, `refuse`, `flushPendingText`, `structuralInFlight`,
+//    `setReceipt`, `run`, `refuse`, `flushPendingText`, `structuralInFlight`
+//    with `beginStructuralFlight`/`endStructuralFlight`,
 //    `commandTargetSlot`, `clearMergeSelection`, and its read surface
 //    (`projection`, `board`, `choreography`, `authority`, `session`).
-//  - What deliberately did NOT move: the `DivideWCeremonyHost` conformance
-//    and the `structuralInFlight` latch. The latch is a fact about the
-//    SURFACE (its panes freeze for a flight), not about this band, and the
+//  - What deliberately is NOT here: the `DivideWCeremonyHost` conformance
+//    and the structural-act latch. The latch is the NOTE's (`StructuralFlight`,
+//    on the coordinator every surface of the note shares); the model asks it
+//    for the panes' freeze as well as for these doors. The
 //    ceremony conformance is a protocol face the board wears as a whole —
 //    `DivideWCeremony(host:)` is constructed with the model, both hosts'
 //    sheets bind through it, and moving it would change a type rather than
@@ -264,8 +266,8 @@ final class TakesStructureController {
     private func runSplit(
         over blockIDs: [String], whenNothingSplit: String, clearingSelection: Bool = false
     ) async {
-        model.structuralInFlight = true
-        defer { model.structuralInFlight = false }
+        guard model.beginStructuralFlight() else { return }
+        defer { model.endStructuralFlight() }
         model.clearStatus()
         // Her hand (the 17p batch-a ladder, R2-1): the split multiplies rows
         // ABOVE a landed one through a bare runner with no focus migration
@@ -410,9 +412,9 @@ final class TakesStructureController {
             model.refuse("This block has no renderable take to divide.")
             return
         }
-        model.structuralInFlight = true
+        guard model.beginStructuralFlight() else { return }
         guard let prepared = await prepareDivide(slot: slot, seed: seed) else {
-            model.structuralInFlight = false  // it already spoke
+            model.endStructuralFlight()  // it already spoke
             return
         }
         switch prepared.plan {
@@ -421,14 +423,14 @@ final class TakesStructureController {
                 // The ceremony door on an unfanned block — Write's own
                 // answer, word for word (P-2: the ceremony genuinely cannot
                 // act, so the door says why and names the one that can).
-                model.structuralInFlight = false
+                model.endStructuralFlight()
                 model.refuse(FannedDefaultsCopy.divideCeremonyNeedsAFan)
                 return
             }
             // The act runs with the panes still FROZEN — that window is
             // exactly what the latch exists for.
             await runDivide(blockID: blockID, cut: cut)
-            model.structuralInFlight = false
+            model.endStructuralFlight()
         case .divideW(_, let blockID, let activeCut):
             guard ceremony else {
                 // **THE DEFAULT — KEEP ON TOP (her ruling U-2), superseding
@@ -439,7 +441,7 @@ final class TakesStructureController {
                 await runKeepOnTopDivide(
                     blockID: blockID, displayedVariantID: prepared.seedTakeID,
                     fan: prepared.liveActiveFan, activeCut: activeCut)
-                model.structuralInFlight = false
+                model.endStructuralFlight()
                 return
             }
             // The ceremony opens IN PLACE — no mode switch (A9's whole
@@ -448,16 +450,16 @@ final class TakesStructureController {
             // (Write's arrangement exactly — opening the ceremony has
             // never been a flight there either). Holding it across the
             // sheet would drop the live ring for as long as she reads.
-            model.structuralInFlight = false
+            model.endStructuralFlight()
             await model.ceremony.open(
                 blockID: blockID, seedVariantID: prepared.seedTakeID, seedCut: activeCut)
         case .refusal(let refusal):
-            model.structuralInFlight = false
+            model.endStructuralFlight()
             model.refuse(RefusalCopy.message(for: refusal))
         default:
             // The remaining plans are span gestures the divide command
             // never returns; nothing here can act on them.
-            model.structuralInFlight = false
+            model.endStructuralFlight()
             model.refuse(RefusalCopy.message(for: .nothingToDo))
         }
     }
@@ -717,8 +719,8 @@ final class TakesStructureController {
             return
         }
         guard await model.flushPendingText() else { return }
-        model.structuralInFlight = true
-        defer { model.structuralInFlight = false }
+        guard model.beginStructuralFlight() else { return }
+        defer { model.endStructuralFlight() }
         model.clearStatus()
         do {
             let result: Operations.TakeToBlockResult = try await model.session.runner.run { ops in
@@ -747,8 +749,8 @@ final class TakesStructureController {
             return
         }
         guard await model.flushPendingText() else { return }
-        model.structuralInFlight = true
-        defer { model.structuralInFlight = false }
+        guard model.beginStructuralFlight() else { return }
+        defer { model.endStructuralFlight() }
         model.clearStatus()
         // Her hand: rows are minted BELOW the target, which a card's own menu
         // names on any row — above a landed one, the landed row is pushed down
@@ -907,8 +909,8 @@ final class TakesStructureController {
             model.refuse(FannedDefaultsCopy.takesChangedMerge)
             return
         }
-        model.structuralInFlight = true
-        defer { model.structuralInFlight = false }
+        guard model.beginStructuralFlight() else { return }
+        defer { model.endStructuralFlight() }
         model.clearStatus()
         do {
             let stack = model.session.undoStack
@@ -1004,8 +1006,8 @@ final class TakesStructureController {
         // BETWEEN this read and the write, which no ordering can detect.
         let chain = picked.subtracting(order).sorted()
             + order.filter { picked.contains($0) }
-        model.structuralInFlight = true
-        defer { model.structuralInFlight = false }
+        guard model.beginStructuralFlight() else { return }
+        defer { model.endStructuralFlight() }
         model.clearStatus()
         // Her hand (the 17p batch-a ladder, R3-1): rows are REMOVED above a
         // landed one through a bare runner with no `parkFocus` — and a
