@@ -7,7 +7,8 @@ import MCP
 // book where a hidden note rang first and readable ones after it — listed, paged,
 // resumed, and resumed from a cursor naming the hidden waiter —, a readable waiter whose
 // cause speaks of a hidden owned book, one at an owned book whose cause speaks of a hidden
-// plain one, and the books that answer the one shape.
+// plain one, beside one rung by a tag it has lost and only a hidden note wears, and the books
+// that answer the one shape.
 
 private func s(_ string: String) -> Value { .string(string) }
 
@@ -28,8 +29,8 @@ extension MCPTwoStoreCatalogServerTests {
             ["book_id": s(w.traveler), "cursor": s(waitingCursor(w.hiddenWaiter))] },
         CatalogArm(label: "list_arrivals · Traveler, from a cursor naming no note", tool: "list_arrivals") { w, _ in
             ["book_id": s(w.traveler), "cursor": s(waitingCursor("ffffffff-ffff-4fff-bfff-ffffffffffff"))] },
-        CatalogArm(label: "list_arrivals · an owned book (a hidden plain book holds its waiter)", tool: "list_arrivals") { w, _ in
-            ["book_id": s(w.claimBook)] },
+        CatalogArm(label: "list_arrivals · an owned book (a hidden plain book holds one waiter, a hidden note wears another's lost tag)",
+                   tool: "list_arrivals") { w, _ in ["book_id": s(w.claimBook)] },
         CatalogArm(label: "list_arrivals · the shared book (nothing waits)", tool: "list_arrivals") { w, _ in
             ["book_id": s(w.shared)] },
         CatalogArm(label: "list_arrivals · a readable gathering", tool: "list_arrivals") { w, _ in

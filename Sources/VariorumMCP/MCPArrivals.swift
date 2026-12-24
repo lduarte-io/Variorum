@@ -18,11 +18,13 @@ import VariorumCore
 /// reason, never which — is `notes/mcp-invisibility-residuals.md`'s entry 7. The rulings:
 /// `notes/plans/vx-1169-execution-plan.md`.
 enum MCPArrivals {
-    /// The row's `why`, nil when there is none to give. `readsBook` is the one rule's
+    /// The row's `why`, nil when there is none to give. `namesTag`: whether a tagged
+    /// cause may name its tag (`notesNamingTheirTag`). `readsBook` is the one rule's
     /// answer for a book, never spending. ∝ the note's memberships, and only for a
     /// cause that speaks of another book.
     static func why(
-        _ db: Database, _ arrival: Queries.BookArrival, bookID: String, readsBook: (String) throws -> Bool
+        _ db: Database, _ arrival: Queries.BookArrival, bookID: String, namesTag: Bool,
+        readsBook: (String) throws -> Bool
     ) throws -> [String: Any]? {
         guard let provenance = arrival.provenance, let kind = provenance.knownKind,
               try isExplained(db, kind, postID: arrival.postID, bookID: bookID, readsBook: readsBook)
@@ -32,9 +34,9 @@ enum MCPArrivals {
         if let reason = provenance.reason, !reason.isEmpty { why["reason"] = reason }
         // A tagged cause's tag by its path now, else the path it had (`bookArrivals`
         // resolves both, for that cause alone); one no row names is left out.
-        if let path = arrival.tagPath {
+        if namesTag, let path = arrival.tagPath {
             why["tag"] = path
-        } else if let path = arrival.deletedTagPath {
+        } else if namesTag, let path = arrival.deletedTagPath {
             why["tag"] = path
             why["tag_deleted"] = true
         }
@@ -43,6 +45,39 @@ enum MCPArrivals {
             why["after"] = after.rawValue
         }
         return why
+    }
+
+    /// **The notes among these whose `tagged` cause may name its tag** (A-1169-13).
+    /// Taking a tag off a note does not end its wait, so a stamp can hold a tag the note
+    /// has lost, and what that tag is called now is then nothing in reach. It is named
+    /// while the client can read it by another road: the note still wears it, itself or on
+    /// a block it places (`Queries.tagsWorn`, the read `list_tags` counts by), or this
+    /// book's stored rule names it (`list_books` says every tag of the rule, a deleted one
+    /// by the name it had). Ids are compared through their fold class, so a retired copy
+    /// reads as its survivor. ∝ the rows given, with the tags their notes wear and the
+    /// blocks they place, and the rule's tag ids.
+    static func notesNamingTheirTag(
+        _ db: Database, _ arrivals: some Sequence<Queries.BookArrival>, bookID: String
+    ) throws -> Set<String> {
+        var rungBy: [String: String] = [:]
+        for arrival in arrivals where arrival.provenance?.knownKind == .tagged {
+            rungBy[arrival.postID] = arrival.provenance?.tag
+        }
+        guard !rungBy.isEmpty else { return [] }
+        let ruleIDs = RuleGrammar.tagIDs(of: RuleGrammar.decode(try Queries.reading(db, id: bookID)?.querySpec))
+        let classes = try Queries.resolveTags(db, ids: ruleIDs.union(rungBy.values))
+        func root(of id: String) -> String? {
+            switch classes[id] {
+            case .live(let rootID)?, .deleted(let rootID)?: rootID
+            case .unresolved?, nil: nil
+            }
+        }
+        let named = Set(ruleIDs.compactMap(root(of:)))
+        let worn = Dictionary(grouping: try Queries.tagsWorn(db, byNotes: rungBy.keys.sorted()), by: \.noteID)
+        return Set(rungBy.compactMap { note, stored -> String? in
+            guard let tag = root(of: stored) else { return nil }
+            return named.contains(tag) || worn[note]?.contains { $0.tagID == tag } == true ? note : nil
+        })
     }
 
     /// Whether this client may hear the cause: always, but for the three that speak of

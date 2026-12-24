@@ -173,6 +173,7 @@ struct MCPListArrivalsServerTests {
                     try ring(h, id, at: book, .proposed(client: "another-client", reason: "Its own words."))
                     expected.append((id, ["kind": "proposed", "client": "another-client", "reason": "Its own words."]))
                 case .tagged:
+                    _ = try ops.applyTag(walk, toPost: id)  // a note wearing it: the name is in reach
                     try ring(h, id, at: book, .init(kind: .tagged, client: "claude-code", tag: walk))
                     expected.append((id, ["kind": "tagged", "client": "claude-code", "tag": "walk"]))
                     // A tag no row names any more: her row's bare word.
@@ -215,6 +216,103 @@ struct MCPListArrivalsServerTests {
             #expect(!text(answer).contains(walk), "a tag is its path, never its id")
             await h.hangUp(connection)
         }
+    }
+
+    /// **A tagged cause names its tag only while the tag is in reach by another road**
+    /// (A-1169-13): taking a tag off a note does not end its wait, so the row can outlive
+    /// both the note's wearing and the book's rule. She renames the tag after that, and the
+    /// new name is nowhere in the answer: the row says `tagged` and no more.
+    @Test func aTagTheNoteHasLostAndTheRuleHasDroppedIsNotNamed() async throws {
+        let h = try ServerHarness()
+        defer { h.tearDown() }
+        try await h.within {
+            let ops = h.operations
+            let walk = try ops.createTag(name: "walk").id
+            let (book, tram) = try tagged(h, walk)
+            try ops.removeTag(walk, fromPost: tram)
+            try ops.setReadingQuerySpec(book, querySpec: nil)
+            try ops.renameTag(walk, newName: "zebra")
+            let connection = try await h.connect(as: "claude-code")
+            try grant(h, spec(.read, .book, book), spec(.read, .note, tram))
+            let answer = try await call(connection, ["book_id": .string(book)])
+            #expect(!text(answer).contains("zebra"), "a name nothing in reach wears: \(text(answer))")
+            #expect(try why(answer, tram) as? [String: String] == ["kind": "tagged"], "\(text(answer))")
+
+            // The same tag deleted: not by the name it had either.
+            try ops.deleteTag(walk, removing: .empty)
+            let since = try await call(connection, ["book_id": .string(book)])
+            #expect(try why(since, tram)?.keys.sorted() == ["kind"], "\(text(since))")
+            #expect(!text(since).contains("zebra"), "\(text(since))")
+            await h.hangUp(connection)
+        }
+    }
+
+    /// The two roads that keep the name, each alone: the note still wears the tag, on
+    /// itself or on a block it places; and the book's rule still names it — by a copy a
+    /// sync fold retired too, and after the tag is deleted, by the name it had.
+    @Test func aTagTheNoteWearsOrTheRuleNamesIsNamedAsItIsNow() async throws {
+        let h = try ServerHarness()
+        defer { h.tearDown() }
+        try await h.within {
+            let ops = h.operations
+            // By the note.
+            let worn = try ops.createTag(name: "worn").id
+            let (plain, wearer) = try tagged(h, worn)
+            try ops.setReadingQuerySpec(plain, querySpec: nil)
+            try ops.renameTag(worn, newName: "worn-now")
+            // By a block of it alone.
+            let onBlock = try ops.createTag(name: "line").id
+            let (other, placing) = try tagged(h, onBlock)
+            try ops.setReadingQuerySpec(other, querySpec: nil)
+            try ops.removeTag(onBlock, fromPost: placing)
+            let block = try #require(try await h.database.read {
+                try String.fetchOne($0, sql: "SELECT block_id FROM container_block WHERE container_id = ?", arguments: [placing])
+            })
+            _ = try ops.applyTag(onBlock, toBlock: block)
+            try ops.renameTag(onBlock, newName: "line-now")
+            // By the rule.
+            let ruled = try ops.createTag(name: "ruled").id
+            let (collecting, untagged) = try tagged(h, ruled)
+            try ops.removeTag(ruled, fromPost: untagged)
+            try ops.renameTag(ruled, newName: "ruled-now")
+
+            let connection = try await h.connect(as: "claude-code")
+            try grant(h, spec(.read, .book, plain), spec(.read, .note, wearer), spec(.read, .book, other),
+                      spec(.read, .note, placing), spec(.read, .book, collecting), spec(.read, .note, untagged))
+            func said(_ book: String, _ note: String) async throws -> [String: String]? {
+                try why(try await call(connection, ["book_id": .string(book)]), note)?.mapValues { "\($0)" }
+            }
+            #expect(try await said(plain, wearer) == ["kind": "tagged", "tag": "worn-now"])
+            #expect(try await said(other, placing) == ["kind": "tagged", "tag": "line-now"])
+            #expect(try await said(collecting, untagged) == ["kind": "tagged", "tag": "ruled-now"])
+
+            // A fold on another device: the row keeps the retired copy's id, the rule names
+            // the survivor.
+            let survivor = try ops.createTag(name: "ruled-survivor").id
+            try await h.database.write {
+                try $0.execute(sql: "UPDATE tag SET deleted_at = updated_at, folded_into = ? WHERE id = ?",
+                               arguments: [survivor, ruled])
+                try $0.execute(sql: "UPDATE reading SET query_spec = ? WHERE id = ?",
+                               arguments: [try RuleGrammar.encode(.tag(survivor)), collecting])
+            }
+            #expect(try await said(collecting, untagged) == ["kind": "tagged", "tag": "ruled-survivor"])
+            // Deleted, its term still in the rule.
+            try ops.deleteTag(survivor, removing: .empty)
+            #expect(try await said(collecting, untagged)
+                    == ["kind": "tagged", "tag": "ruled-survivor", "tag_deleted": "1"])
+            await h.hangUp(connection)
+        }
+    }
+
+    /// A book collecting the tag at its Arrivals, and a note tagged into it — rung by the
+    /// tagging act itself.
+    private func tagged(_ h: ServerHarness, _ tag: String) throws -> (book: String, note: String) {
+        let book = try h.operations.createReading(
+            name: "Book of \(tag)", kind: .book, querySpec: try RuleGrammar.encode(.tag(tag)), intakeSeating: .arrivals).id
+        let id = try note(h, "tram \(tag)")
+        _ = try h.operations.applyTag(tag, toPost: id)
+        try #require(try arrival(h, id, book).provenance?.knownKind == .tagged, "premise: rung by the tag")
+        return (book, id)
     }
 
     /// **A cause this build does not know is not said** (A-1169-10): a later version's word

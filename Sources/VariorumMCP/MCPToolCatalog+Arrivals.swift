@@ -26,11 +26,11 @@ extension MCPToolCatalog {
             another book you can read, and one of the two books owns its notes, so it can't be in \
             both); "journal_filing" (a day's entry filed here that waits for that same reason); \
             "wing_mend" (it moved to another wing with another book you can read) — client (the AI \
-            client whose act it was), reason (that client's own words) and tag (the tag's path; with \
-            tag_deleted: true, the path it had before the author deleted it). waiting_count is how \
-            many of the waiting notes you can read, on every page, and beyond_reach says the list \
-            holds only those. Paged — pass next_cursor back as cursor; once its note no longer waits, \
-            list again from the start. \
+            client whose act it was), reason (that client's own words) and tag (the tag's path, given \
+            while the note still wears the tag or the book's rule names it; with tag_deleted: true, the \
+            path it had before the author deleted it). waiting_count is how many of the waiting notes \
+            you can read, on every page, and beyond_reach says the list holds only those. Paged — pass \
+            next_cursor back as cursor; once its note no longer waits, list again from the start. \
             Only the author adds a waiting note to the book or dismisses it; propose_notes_to_book \
             is how a client suggests one. A gathering has no Arrivals.
             """,

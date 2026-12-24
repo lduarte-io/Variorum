@@ -815,12 +815,14 @@ struct MCPReadTools: Sendable {
                 MCPGrantAuthority.decide(
                     standing, book: try Queries.mcpBookFacts(db, readingID: id), rung: .read).isAllowed
             }
+            let namingTheirTag = try MCPArrivals.notesNamingTheirTag(db, page, bookID: bookID)
             let arrivals = try page.map { arrival in
                 var entry: [String: Any] = [
                     "note_id": arrival.postID, "title": arrival.title, "waiting_since": arrival.waitingSince,
                 ]
                 if arrival.archived { entry["archived"] = true }
-                if let why = try MCPArrivals.why(db, arrival, bookID: bookID, readsBook: readsBook) {
+                if let why = try MCPArrivals.why(
+                    db, arrival, bookID: bookID, namesTag: namingTheirTag.contains(arrival.postID), readsBook: readsBook) {
                     entry["why"] = why
                 }
                 return entry
