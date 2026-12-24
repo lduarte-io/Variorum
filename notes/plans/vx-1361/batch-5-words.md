@@ -424,7 +424,7 @@ P-1361-B5-1 (the box keeps the tokens and says why) · P-1361-B5-2 (the pad clos
 | B2 | The words: `Registry/OpsRefusalCopy.swift`, `ReadingsViewModel.plainWords` | WRITTEN (this commit). Not compiled |
 | B3 | The seventeen lines | WRITTEN, four commits (the Bookcase, the book page, one comment, the import). Not compiled |
 | B4 | VX-1348 at both capture doors | WRITTEN (this commit). Not compiled |
-| B5 | The copy list | NOT STARTED |
+| B5 | The copy list | WRITTEN (this commit): eight sentences added, the lines of the changed files at their places today, three bullets whose code is gone taken out |
 | B6 | The left-windows scan, the other source pins read against the diff, the fixed state built, the DEBUG-only sweep, the exact WINDOW PLAN | WAITS for the orchestrator's BUILD FREE |
 | B7 | The window, the old state in place, O1, the way back; the walk | PENDING the orchestrator |
 

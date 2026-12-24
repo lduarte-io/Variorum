@@ -404,8 +404,9 @@ Scope: the Mac app — `App/Variorum/Variorum/` (Features, Core/Views, Registry,
 - `"the quicknotes shelf could not be reached"` — `Sources/VariorumCore/Operations/Operations+Quicknote.swift:173`, `Sources/VariorumCore/Operations/Operations+Quicknote.swift:181`
 - `"the note is no longer there"` — `Sources/VariorumCore/Operations/Operations+Quicknote.swift:177`
 - `"the quicknote tag is no longer there"` — `Sources/VariorumCore/Operations/Operations+Quicknote.swift:179`
+- `"Nothing was filed \u{2014} that's only \(held), and a note needs some words."` — `App/Variorum/Variorum/Core/Views/CaptureLanding.swift:53` (templated): under the quick-entry box on the Bookcase and in the Library, and in the quick note, for a capture that holds only `{#tag}` or `{t:"…"}` tokens; `held` is "a tag", "tags", "a title", "a title and a tag" or "a title and tags"
 
-— 17 strings
+— 18 strings
 
 
 ## Note chrome — masthead, mode row, tags, context bar, panes
@@ -1896,14 +1897,17 @@ Scope: the Mac app — `App/Variorum/Variorum/` (Features, Core/Views, Registry,
 - `"Ordered by the book's sort — manual reorder applies in Manual order."` — `App/Variorum/Variorum/Features/Readings/ReadingViews.swift:55`
 - `"Add Note…"` — `App/Variorum/Variorum/Features/Readings/ReadingViews.swift:88`
 - `"Done"` — `App/Variorum/Variorum/Features/Readings/ReadingViews.swift:122`
-- `"That couldn't be done."` — `App/Variorum/Variorum/Registry/OpsRefusalCopy.swift:461` (`macPlainFailure`): what every face speaking `ReadingsViewModel.message` (`App/Variorum/Variorum/Features/Readings/ReadingsViewModel.swift:163`, through `OpsRefusalCopy.macPlainWords(for:)`) says for a failure that is no operations refusal and that neither the Mac's own arms nor the shared table words; one they word speaks their words. The error's text never reaches the face (VX-1196)
-- `"This book is finished \u{2014} reopen it first; if it\u{2019}s sealed, unseal it."` — `App/Variorum/Variorum/Features/Readings/ReadingsViewModel.swift:172`
-- `"That note is already in this book."` — `App/Variorum/Variorum/Features/Readings/ReadingsViewModel.swift:174`
-- `"This book is at its note limit."` — `App/Variorum/Variorum/Features/Readings/ReadingsViewModel.swift:176`
-- `"That's already a book — only a gathering binds into one."` — `App/Variorum/Variorum/Features/Readings/ReadingsViewModel.swift:184`
-- `"Only hand-shaped (curated) books hold a note list you pick by hand."` — `App/Variorum/Variorum/Features/Readings/ReadingsViewModel.swift:185`
-- `"That note isn't in this book."` — `App/Variorum/Variorum/Features/Readings/ReadingsViewModel.swift:187`
-- (no literal of its own) — `App/Variorum/Variorum/Features/Readings/ReadingsViewModel.swift:197`, `ReadingsViewModel.message`'s last arm: every other operations refusal speaks the Mac's own words (`OpsRefusalCopy.macWords(for:)`), else the shared table's on the Mac's roads (`OpsRefusalTable`); a case the table does not word falls to the table's pinned last resort, `"Refused: \(error)"` — the case's name and its values (listed under the status seam; `VM62MacRefusalWordsPinTests`)
+- `"That couldn't be done."` — `App/Variorum/Variorum/Registry/OpsRefusalCopy.swift:461` (`macPlainFailure`): what every face speaking `ReadingsViewModel.message` or `ReadingsViewModel.plainWords` (`App/Variorum/Variorum/Features/Readings/ReadingsViewModel.swift:167`, `:178`, through `OpsRefusalCopy.macPlainWords(for:)`) says for a failure that is no operations refusal and that neither the Mac's own arms nor the shared table words; one they word speaks their words. The error's text never reaches the face (VX-1196)
+- `"This book is finished \u{2014} reopen it first; if it\u{2019}s sealed, unseal it."` — `App/Variorum/Variorum/Features/Readings/ReadingsViewModel.swift:189`
+- `"That note is already in this book."` — `App/Variorum/Variorum/Features/Readings/ReadingsViewModel.swift:191`
+- `"This book is at its note limit."` — `App/Variorum/Variorum/Features/Readings/ReadingsViewModel.swift:193`
+- `"That's already a book — only a gathering binds into one."` — `App/Variorum/Variorum/Features/Readings/ReadingsViewModel.swift:199`
+- `"Only hand-shaped (curated) books hold a note list you pick by hand."` — `App/Variorum/Variorum/Features/Readings/ReadingsViewModel.swift:200`
+- `"That note isn't in this book."` — `App/Variorum/Variorum/Features/Readings/ReadingsViewModel.swift:202`
+- (no literal of its own) — `App/Variorum/Variorum/Features/Readings/ReadingsViewModel.swift:170`, `ReadingsViewModel.message`'s last arm: every other operations refusal speaks the Mac's own words (`OpsRefusalCopy.macWords(for:)`), else the shared table's on the Mac's roads (`OpsRefusalTable`); a case the table does not word falls to the table's pinned last resort, `"Refused: \(error)"` — the case's name and its values (listed under the status seam; `VM62MacRefusalWordsPinTests`). `ReadingsViewModel.plainWords` (`:176`), which the Bookcase's and the book page's own acts speak, says the same words and ends in "That couldn't be done." instead (VX-1362)
+- `"That chapter isn't in this book any more \u{2014} nothing changed."` — `App/Variorum/Variorum/Registry/OpsRefusalCopy.swift:495`: the book page's foot, for a chapter that has gone since the page showed it (its rename, delete or move, a note filed under it, a new note or entry in it)
+- `"That chapter is already back."` — `App/Variorum/Variorum/Registry/OpsRefusalCopy.swift:497`: the same foot, Restore Last Deleted Chapter pressed twice
+- `"This couldn't be read just now."` — `App/Variorum/Variorum/Registry/OpsRefusalCopy.swift:465` (`macReadFailure`): a page's own read that failed, on a book's page, in its search and under Read's pages
 - `"Edit Rule…"` — `App/Variorum/Variorum/Features/Readings/RuleEditor.swift:44`
 - `"A rule belongs to a book or a gathering \u{2014} right-click one on the Bookcase to edit it."` — `App/Variorum/Variorum/Features/Readings/RuleEditor.swift:47`
 - `"Rule \u{2014} \u{201C}\(name)\u{201D}"` — `App/Variorum/Variorum/Features/Readings/RuleEditor.swift:49` (templated)
@@ -1944,7 +1948,7 @@ Scope: the Mac app — `App/Variorum/Variorum/` (Features, Core/Views, Registry,
 - `"sealed book"` — `Sources/VariorumCore/Queries/ShelfQueries.swift:918`
 - `"finished book"` — `Sources/VariorumCore/Queries/ShelfQueries.swift:919`
 
-— 479 strings
+— 482 strings
 
 
 ## Menus, command palette & structural-undo labels
@@ -2211,7 +2215,6 @@ Scope: the Mac app — `App/Variorum/Variorum/` (Features, Core/Views, Registry,
 - `"This note is sealed — order stays frozen until it's unsealed."` — `App/Variorum/Variorum/Features/Canvas/CanvasViewModel.swift:803`
 - `"Ordered — \(count) card\(count == 1 ? "" : "s") lead the note now (⌥⌘Z undoes)."` — `App/Variorum/Variorum/Features/Canvas/CanvasViewModel.swift:868` (templated)
 - `"Nothing to fit — this canvas has no cards."` — `App/Variorum/Variorum/Features/Canvas/CanvasViewModel.swift:900`
-- `"Comments observation failed: \(error)"` — `App/Variorum/Variorum/Features/Editor/CommentsPanel.swift:140` (templated)
 - `"This block's takes changed — try the divide again."` — `App/Variorum/Variorum/Features/Editor/DivideWCeremony.swift:325`, `App/Variorum/Variorum/Features/Editor/DivideWCeremony.swift:675`, `App/Variorum/Variorum/Features/Editor/FannedDefaults.swift:268`, `App/Variorum/Variorum/Features/Takes/TakesStructureController.swift:477`
 - `"This block's takes changed while the sheet was open — the cuts were re-proposed; review before dividing."` — `App/Variorum/Variorum/Features/Editor/DivideWCeremony.swift:715`
 - `"edit"` — `App/Variorum/Variorum/Features/Editor/EditorFind.swift:373`, `App/Variorum/Variorum/Features/Editor/EditorFind.swift:398`, `App/Variorum/Variorum/Features/Editor/EditorSurfaceController.swift:2527`, `App/Variorum/Variorum/Features/Editor/EditorSurfaceController.swift:2747`, `App/Variorum/Variorum/Features/Editor/EditorViewModel.swift:1042`
@@ -2450,8 +2453,6 @@ Scope: the Mac app — `App/Variorum/Variorum/` (Features, Core/Views, Registry,
 - `". \u{2325}\u{2318}Z undoes it."` — `App/Variorum/Variorum/Registry/OpsRefusalCopy.swift:620`
 - `"New note failed: \(error)"` — `App/Variorum/Variorum/Registry/ShellActions.swift:239` (templated)
 - `"Today's entry failed: \(error)"` — `App/Variorum/Variorum/Registry/ShellActions.swift:259` (templated)
-- `"Import failed: \(failure)"` — `App/Variorum/Variorum/Registry/ShellActions.swift:273` (templated)
-- `"Import finished."` — `App/Variorum/Variorum/Registry/ShellActions.swift:278`
 - `"Export Library"` — `App/Variorum/Variorum/Registry/ShellActions.swift:285`
 - `"Export failed: \(failure)"` — `App/Variorum/Variorum/Registry/ShellActions.swift:291`, `App/Variorum/Variorum/Registry/ShellActions.swift:332` (templated)
 - `"Export finished."` — `App/Variorum/Variorum/Registry/ShellActions.swift:295`, `App/Variorum/Variorum/Registry/ShellActions.swift:336`
@@ -2487,7 +2488,7 @@ Scope: the Mac app — `App/Variorum/Variorum/` (Features, Core/Views, Registry,
 - `"its filter needs \(name), which doesn't exist right now — recreate it (Settings → Tags) first"` — `Sources/VariorumCore/Operations/Operations+SmartCollect.swift:158` (templated)
 - `"tagging alone can't satisfy its filter"` — `Sources/VariorumCore/Operations/Operations+SmartCollect.swift:184`
 
-— 377 strings
+— 374 strings
 
 
 ## Dialogs, sheets & ceremonies (Divide/Merge choosing takes, confirms, pickers)
@@ -3800,12 +3801,15 @@ The Protection pane itself renders the copy listed under **Protection, encryptio
 - `"\(base.isEmpty ? "Block" : base).md"` — `App/Variorum/Variorum/Features/Export/ExportModel.swift:113` (templated)
 - `"Exported \(what) to \(url.lastPathComponent)."` — `App/Variorum/Variorum/Features/Export/ExportModel.swift:134` (templated)
 - `"Variorum"` — `App/Variorum/Variorum/Features/Export/PDFExporter.swift:94`
-- `"\(url.lastPathComponent) (not plain text)"` — `App/Variorum/Variorum/Features/Import/ImportModel.swift:174` (templated)
-- `"nothing to import"` — `App/Variorum/Variorum/Features/Import/ImportModel.swift:247`
-- `"the destination is sealed — unseal it first"` — `App/Variorum/Variorum/Features/Import/ImportModel.swift:249`
-- `"Imported \(imported) note\(imported == 1 ? "" : "s")."` — `App/Variorum/Variorum/Features/Import/ImportModel.swift:260` (templated)
-- `"Added to the pool."` — `App/Variorum/Variorum/Features/Import/ImportModel.swift:262`
-- `"Skipped: \(skipped.joined(separator: ", "))."` — `App/Variorum/Variorum/Features/Import/ImportModel.swift:266` (templated)
+- `"\(url.lastPathComponent) (not plain text)"` — `App/Variorum/Variorum/Features/Import/ImportModel.swift:210` (templated)
+- `"nothing to import"` — `App/Variorum/Variorum/Features/Import/ImportModel.swift:314`
+- `"the destination is sealed — unseal it first"` — `App/Variorum/Variorum/Features/Import/ImportModel.swift:315`
+- `"That group isn't there any more \u{2014} nothing changed."` — `App/Variorum/Variorum/Features/Import/ImportModel.swift:323`: words dropped on a Snippets group that has gone
+- `"its group isn't there any more"` — `App/Variorum/Variorum/Features/Import/ImportModel.swift:334`: a file's reason, inside "Skipped: a.md (…)."
+- `"couldn't be imported"` — `App/Variorum/Variorum/Features/Import/ImportModel.swift:336`: the same, for a failure with no sentence of its own
+- `"Imported \(imported) note\(imported == 1 ? "" : "s")."` — `App/Variorum/Variorum/Features/Import/ImportModel.swift:295` (templated)
+- `"Added to \(group)."` — `App/Variorum/Variorum/Features/Pool/SnippetsSurface.swift:117` (templated): a drop that landed in a Snippets group
+- `"Skipped: \(skipped.joined(separator: ", "))."` — `App/Variorum/Variorum/Features/Import/ImportModel.swift:301` (templated)
 - `"Import"` — `App/Variorum/Variorum/Features/Import/ImportModel.swift:286`
 - `"--- Alternates for this block ---"` — `Sources/VariorumCore/Queries/Export.swift:22`
 - `"take: \"\(label)\""` — `Sources/VariorumCore/Queries/Export.swift:25` (templated)
@@ -3818,7 +3822,7 @@ The Protection pane itself renders the copy listed under **Protection, encryptio
 - `"Pools/\(base.isEmpty ? DisplayTitle.placeholder : base)"` — `Sources/VariorumCore/Queries/Export.swift:342` (templated)
 - `"Readings/\(base.isEmpty ? "Untitled" : base)"` — `Sources/VariorumCore/Queries/Export.swift:353` (templated)
 
-— 23 strings
+— 26 strings
 
 
 ## Seeded content
@@ -3885,7 +3889,7 @@ Whole seeded documents are not inlined; each entry gives the source, the title s
 | Sidebar & Library chrome (Library, Timeline, Folder, Starred, the Open list, back/forward) | 122 |
 | Archived & Deleted (the Trash) and putting things back | 124 |
 | Pool & Snippets (the scraps area) | 88 |
-| Quick note & capture | 17 |
+| Quick note & capture | 18 |
 | Note chrome — masthead, mode row, tags, context bar, panes | 33 |
 | Note mode row — Write (the editor, bottom bar, comments, find, formatting, references, word targets) | 206 |
 | Note mode row — Takes | 160 |
@@ -3897,9 +3901,9 @@ Whole seeded documents are not inlined; each entry gives the source, the title s
 | This Note's Tray & Block History | 102 |
 | Note Versions | 50 |
 | Book surfaces — the Bookcase, shelves & wings | 168 |
-| Book surfaces — books & gatherings (Outline · Index · Book · Read, book settings and states, membership, rules, arrivals) | 479 |
+| Book surfaces — books & gatherings (Outline · Index · Book · Read, book settings and states, membership, rules, arrivals) | 482 |
 | Menus, command palette & structural-undo labels | 154 |
-| Refusals, offers & receipts (the status seam) | 377 |
+| Refusals, offers & receipts (the status seam) | 374 |
 | Dialogs, sheets & ceremonies (Divide/Merge choosing takes, confirms, pickers) | 161 |
 | Settings — window chrome, pane list & search | 24 |
 | Settings — General | 52 |
@@ -3914,11 +3918,11 @@ Whole seeded documents are not inlined; each entry gives the source, the title s
 | Protection, encryption, account & sync surfaces | 561 |
 | Empty states & placeholders | 75 |
 | Tooltips & help text — the Shortcuts & Dictionary window | 159 |
-| Import & export (templates, file names, reports) | 23 |
+| Import & export (templates, file names, reports) | 26 |
 | Seeded content | 7 |
 | Accessibility-only labels | 11 |
 | Anything else user-visible | 7 |
-| **All groups** | **3630** |
+| **All groups** | **3634** |
 
 Counts are bullets (distinct literals per group, every code site on one bullet); the seeded-content row counts documents, not words.
 
@@ -3927,7 +3931,7 @@ Counts are bullets (distinct literals per group, every code site on one bullet);
 **How the sweep was done.** Every `.swift` file under `App/Variorum/Variorum/`, `App/Variorum/Shared/` and `Sources/VariorumCore/` was tokenized for string literals (including multi-line `"""` literals and `"…" + "…"` chains); `#if DEBUG` and `#if os(iOS)` regions were dropped; each remaining literal was judged user-facing or internal by reading its line in context, file by file. Every bullet's `path:line` was machine-checked against the source (the literal's opening text is on that line).
 
 **Deliberately included (judgment calls).**
-- Developer-flavoured text that CAN render: `"Project keys not configured (ProjectConfig.swift)"` and `"Project keys are not filled in yet (ProjectConfig.swift) — sign-in is dormant."` (`AppServices.swift`, `AuthViews.swift`), `"Sync off (dev store)"` (`SyncStatusViews.swift:277`), `"Sync is off in this build (development store)."` (`SyncSafetyWords.swift:45`), the `"… observation failed: \(error)"` status lines (Editor/Read/Compare/Takes view models), and the encryption-migration failure reasons in `Sources/VariorumCore/Persistence/StoreEncryptionMigration.swift` (they can reach the store-failure screen as an error's text). All under their surface groups.
+- Developer-flavoured text that CAN render: `"Project keys not configured (ProjectConfig.swift)"` and `"Project keys are not filled in yet (ProjectConfig.swift) — sign-in is dormant."` (`AppServices.swift`, `AuthViews.swift`), `"Sync off (dev store)"` (`SyncStatusViews.swift:277`), `"Sync is off in this build (development store)."` (`SyncSafetyWords.swift:45`), the `"… observation failed: \(error)"` status lines (Editor/Read/Compare/Takes view models) — every such line of the Mac app's own folder is named in `RawErrorSweepTests` (VX-1434 closes them), and the encryption-migration failure reasons in `Sources/VariorumCore/Persistence/StoreEncryptionMigration.swift` (they can reach the store-failure screen as an error's text). All under their surface groups.
 - Internal references that leak into visible copy — worth a look in the pass: `"(SyncSpec §12)"` inside the schema-skew sync pause (`Sources/VariorumCore/Sync/SyncSchema.swift:698`); `"(R13 — the transient marker)"` in a Takes tooltip (`TakesBoardView.swift:472`); `"(Sitting 9, R60)"` in a Compare tooltip (`CompareBoardView.swift:1239`); `"(windowing arrives with Phase 12)"` (`BookView.swift:1523`); the runbook's pointer to `notes/DataSafetyRunbook.md` (`DataSafetyCopy.swift:83`).
 - Words the ruled vocabulary bans from user copy (`pre-13x-copy.md`: never *box, vault, escrow, KDF, token, session, RLS*) that still render: `"escrow"` in the Settings ▸ Protection catalog blurb (`SettingsShape.swift:258`); `"vault"` in `EncryptionSession.swift:661/672/674/679` (these four are §11's documented REGISTER exemptions), `PassphraseSetModel.swift:78/241`, `SecretCheck.swift:57/131/209` (not in §11's exemption list).
 - `TextField`/`SecureField` labels and the save/open panel button titles (`"Use This Folder"`, `"Import"`, `"Add Reference"`, `"Export Library"`) — they render as placeholder or button text.
@@ -3945,7 +3949,7 @@ Counts are bullets (distinct literals per group, every code site on one bullet);
 - **Enum raw values shown as labels**: `PostMode` (`Write`…`Canvas`, `PostMode.swift:40`–`:46`), `TimelineView` lenses, `BlocksWorkbenchView` filters/sorts (`:184`–`:206`), `SnippetSort` (`recent`/`oldest`/`longest`, `SnippetsSurface.swift:134`, case names with no literal), `TimeStampFace.Subject` (`edited`/`created`/`dated`, `Sources/VariorumCore/Domain/TimeStampFace.swift:67`–`:71`, also capitalised for tooltips), `BookSettingsSheet` field names. A rename of the case changes the label.
 - **A database enum turned into words at runtime**: `BookOrderAndConversion.swift:60` renders a reading's `sort_field` raw value with `_` → space (e.g. *last major revision ↓*) for any order not in the fixed list at `:45`–`:51`.
 - **Composed menu titles**: `Capability.swift:406` appends the shortcut as `"\(base) (\(shortcutLabel))"`; `CapabilityRegistry` verbs are reused by toolbars, context menus and the ⌘K palette (`CommandPalette.swift` lists the registry, books and notes — its entries are the verbs above plus user content).
-- **Error text from below**: any `\(error)`, `String(describing: error)` or `localizedDescription` interpolation (`"Refused: \(error)"`, `"Operation failed: \(error)"`, `"Import failed: \(failure)"`, `"Sign-in failed: \(…)"`, the sync `"Sync refused: '\(table)' row …"` lines) can show system, GRDB, URLSession or server wording the app does not own.
+- **Error text from below**: any `\(error)`, `String(describing: error)` or `localizedDescription` interpolation (`"Refused: \(error)"`, `"That couldn't be done — \(error)."`, `"Export failed: \(failure)"`, `"Sign-in failed: \(…)"`, the sync `"Sync refused: '\(table)' row …"` lines) can show system, GRDB, URLSession or server wording the app does not own. In the Mac app's own folder each such line, and each call of a home that can end so, is named in `App/Variorum/VariorumTests/RawErrorSweepTests.swift`; a line not on that list fails it. The shared sources are not on it.
 - **Pieces joined at runtime**: plural/variant switches inside interpolations, `joined(separator:)` lists (" · ", ", ", " and "), and copy enums that assemble sentences from fragments (`RecoveryCopy`, `WingBookMoves`, `MembershipChoiceCopy`, `OpsRefusalCopy`, `BookStateDoors`). Each fragment is listed; the assembled sentences are not.
 - **System-owned chrome**: the standard macOS App/Edit/View/Window/Help menu items, NSOpenPanel/NSSavePanel chrome, the Touch ID sheet (only the reason `"Unlock your Variorum library"` is ours), the Emoji & Symbols picker, the spelling panel, date/number formatting (`.formatted(…)`, `DateFormatter` templates — the locale owns the words, e.g. *at* in *Sep 9, 2026 at 4:02 PM*).
 - **User and seeded content** shown in chrome (note titles, book names, tag paths, take labels) — not inventoried except the seeded names above.
