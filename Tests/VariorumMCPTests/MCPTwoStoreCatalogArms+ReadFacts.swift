@@ -4,7 +4,7 @@ import MCP
 @testable import VariorumMCP
 
 // THE CATALOG'S ARMS for the facts `read_note` carries by asking and by its
-// locks and seals (VX-1065; `notes/plans/vx-1169-execution-plan.md`): a readable
+// locks and seals (VX-1065, VX-146; `notes/plans/vx-1169-execution-plan.md`): a readable
 // note wearing each fact, and the same asks on hidden notes that wear them too —
 // one shape, whatever is asked.
 
@@ -20,5 +20,15 @@ extension MCPTwoStoreCatalogServerTests {
             ["note_id": s(w.secretNote), "with_ids": .bool(true)] },
         CatalogArm(label: "read_note · a hidden sealed note, with ids", tool: "read_note") { w, _ in
             ["note_id": s(w.atticNote), "with_ids": .bool(true)] },
+        CatalogArm(label: "read_note · a note with references, asked for", tool: "read_note") { w, _ in
+            ["note_id": s(w.guarded), "with_references": .bool(true)] },
+        CatalogArm(label: "read_note · a note with references, paged", tool: "read_note") { w, _ in
+            ["note_id": s(w.guarded), "with_references": .bool(true), "limit": .int(1)] },
+        CatalogArm(label: "read_note · a note without references, asked for", tool: "read_note") { w, _ in
+            ["note_id": s(w.loose), "with_references": .bool(true)] },
+        CatalogArm(label: "read_note · a hidden note with references, asked for", tool: "read_note") { w, _ in
+            ["note_id": s(w.secretNote), "with_references": .bool(true)] },
+        CatalogArm(label: "read_note · a Private member with references, asked for", tool: "read_note") { w, _ in
+            ["note_id": s(w.privateShared), "with_references": .bool(true)] },
     ]
 }

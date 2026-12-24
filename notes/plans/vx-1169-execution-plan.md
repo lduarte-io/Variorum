@@ -210,11 +210,20 @@ One fresh `opus-implementer` per batch; each batch is one unit, none phase-sized
 |---|---|---|---|
 | B1-1 | `starred: true` on `list_notes` rows (every listing shape) and `list_books` rows (books and gatherings) | A-1169-1 | DONE. `MCPListingStarsServerTests` red on the tree before (22 issues in 5 tests, its resting-bytes half green there), green after; stars on reachable and hidden things joined the two-store fixture, the walk green |
 | B1-2 | `locked: true` per take, `sealed: true` per note on `read_note`'s JSON forms, live reads only | A-1169-2 | DONE. `MCPReadLocksServerTests` red on the tree before (22 issues in 6 tests), green after; four two-store arms (`readFactsArms`), the walk green |
-| B1-3 | `with_references`: first what a saved version holds, then the read | A-1169-3 | NOT STARTED |
+| B1-3 | `with_references`: first what a saved version holds, then the read | A-1169-3 | DONE. A saved version holds no reference rows (FINDING F-B1-1). `MCPReadReferencesServerTests` red on the tree before (21 issues in 8 tests), green after; a references pin in the page-budget suite; five two-store arms, the walk green |
 | B1-4 | `with_deleted_comments`, and the `restore_comment` pointer both ways | A-1169-4 | NOT STARTED |
 | B1-5 | The two-store arms and the page-budget suites grown for the new carriage | G-2, G-6 | NOT STARTED |
 | B1-6 | The whole MCP module and the touched core suites, headless | — | NOT STARTED (PENDING) |
 | B1-7 | The comment pass over the touched files; this record brought current | — | NOT STARTED |
+
+**Findings**
+
+- **F-B1-1 (what a saved version holds; A-1169-3 asked).** A saved version holds no reference rows. The save (`mintNoteVersion` over `copyPost` and `copyPlacements`) copies the container, the blocks, their takes and live comments, and never a `reference` row; a restore copies placements back and moves none either. `addReference` itself would accept a version's container id (it checks only that the post is live), but no face opens the reference panel on a version: the Mac's panel and the phone's sheet hang off a note's own surface. So the ruled answer stands: a version's read refuses nothing and carries no `references` key, asked or not.
+
+**PROVISIONAL calls**
+
+- **P-1169-B1-1 — a link whose address is a file on her Mac.** Her add-a-link door accepts `file://localhost/…`, so a URL reference's address can be a path. Options: (a) say it as stored, since `url` rides on a URL reference; (b) leave the address out and still list the row by id, kind and name; (c) leave the whole row out. Built: (b), since G-10 and A-1169-3 both say never a path, and the row itself is hers and in reach.
+- **P-1169-B1-2 — a cap on `references`.** The contract names none. Options: (a) every row, whatever the count; (b) the read's standing cap for its note-wide lists (200, with a truncated flag, as the tray, the lenses and the versions have). Built: (b), the flag being `references_truncated: true`, absent otherwise.
 
 ## 11. Waiting on her (asked in the L-mcp tab, 2026-12-23, late evening MST)
 

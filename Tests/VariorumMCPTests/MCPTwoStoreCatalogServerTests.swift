@@ -111,8 +111,8 @@ struct CatalogWorld: Sendable {
     // book's rule names, deleted, and the hidden wing's live tag.
     var deadWalk = "", studioGarden = "", walkBook = "", goneBook = "", walkLanes = ""
     var hiddenDeadTag = "", atticTopic = ""
-    // VX-1065: a Home note under its own READ grant, sealed, one of its takes
-    // locked (every store).
+    // VX-1065, VX-146: a Home note under its own READ grant, sealed, one of its
+    // takes locked, a link and a file kept beside it (every store).
     var guarded = ""
 }
 
@@ -343,6 +343,8 @@ struct MCPTwoStoreCatalogServerTests {
         let guardedBlock = try ops.newBlock(in: guarded.id, text: "Guarded words.", registeringUndo: false)
         let guardedTake = try ops.branchVariant(guardedBlock.block.id, from: guardedBlock.variant.id)
         try ops.lockVariant(guardedTake.id)
+        _ = try ops.addReference(to: guarded.id, kind: .url, name: "example.com", url: "https://example.com/source")
+        _ = try ops.addReference(to: guarded.id, kind: .file, name: "Paper.pdf", fileBookmark: Data("bookmark".utf8))
         try ops.lockPost(guarded.id)
         w.guarded = guarded.id
         return w
@@ -569,6 +571,11 @@ struct MCPTwoStoreCatalogServerTests {
                 StarTarget.post(w.privateShared), .post(w.secretNote), .reading(w.vault), .reading(w.diary),
             ] {
                 try ops.setStarred(target, starred: true)
+            }
+            // VX-146: references beside hidden notes — the secret note, and a
+            // Private member of the shared book.
+            for note in [w.secretNote, w.privateShared] {
+                _ = try ops.addReference(to: note, kind: .url, name: "zebra.example", url: "https://zebra.example")
             }
             // VX-1065: a hidden note's take locked, and a hidden note sealed.
             try ops.lockVariant(w.secretTake)

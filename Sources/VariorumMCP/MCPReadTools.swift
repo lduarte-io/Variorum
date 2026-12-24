@@ -106,6 +106,7 @@ struct MCPReadTools: Sendable {
             options.withLineage = try optionalBool(args, "with_lineage") ?? false
             options.withLenses = try optionalBool(args, "with_lenses") ?? false
             options.withVersions = try optionalBool(args, "with_versions") ?? false
+            options.withReferences = try optionalBool(args, "with_references") ?? false
             options.now = hooks.now()
             versionID = try optionalString(args, "version_id")
             // VX-172: read THROUGH a lens of this note — either
@@ -134,7 +135,7 @@ struct MCPReadTools: Sendable {
             }
         }
         let carriage = options.includeArchived || options.withTray || options.withLineage
-            || options.withLenses || options.withVersions
+            || options.withLenses || options.withVersions || options.withReferences
         let withIDs = plain ? false
             : (try optionalBool(args, "with_ids") ?? false) || options.withCommits || !options.commitIDs.isEmpty
                 || carriage || options.page != nil || options.idsOnly
@@ -197,6 +198,9 @@ struct MCPReadTools: Sendable {
                     // is membered nowhere, and the key is the live read's).
                     // The version's echoes ride INTO the read, so a page's
                     // answer budget weighs them as the wire sends them.
+                    // The asks a version has no answer for are not passed: its
+                    // tray, lenses and versions, and its references (a save
+                    // copies the blocks, never the reference panel).
                     var echo = ["version_id": versionID, "version_of": noteID, "note_id": noteID]
                     if let savedAt = try String.fetchOne(
                         db, sql: "SELECT created_at FROM container WHERE id = ?", arguments: [versionID]) {

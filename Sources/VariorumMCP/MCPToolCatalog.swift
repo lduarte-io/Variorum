@@ -395,7 +395,10 @@ enum MCPToolCatalog {
             beyond_reach says so — a take's parent you can't read shows only \
             parent_beyond_grant); with_lenses: true (its saved lenses and the take each shows per block); \
             with_versions: true (its saved versions — version_id reads one, in either form, and a \
-            version's read says neither locked nor sealed). \
+            version's read says neither locked nor sealed); with_references: true (the sources kept \
+            beside the note, in the author's order: reference_id, kind — "url" or "file" — its name \
+            when it has one, and a link's url; a file is only named, never opened or sent, and a \
+            saved version has none). \
             lens_id reads the note through one of its lenses, in either form: each block shows the \
             take the lens shows there, else its chosen take; with with_ids each block's \
             shown_take_id is that take and via says which ("lens" or "chosen"), and chosen still \
@@ -403,8 +406,8 @@ enum MCPToolCatalog {
             1–200), then each answer's next_cursor as cursor until none comes back (a cursor alone \
             reads 50). A page also ends once the answer reaches about 32,000 characters (a block is \
             never split; a single larger block comes alone), and commit text rides in what is left \
-            of that; the first page says block_count. Pages imply with_ids; with_tray and \
-            with_versions ride the first page, and each page's lenses pick only among its own \
+            of that; the first page says block_count. Pages imply with_ids; with_tray, \
+            with_versions and with_references ride the first page, and each page's lenses pick only among its own \
             blocks. Pages are read one at a time, \
             not as a snapshot — if the note may have changed, read it again. A note shared once is \
             read in one call. ids_only: true gives each take without its text, with its sha256 \
@@ -430,6 +433,8 @@ enum MCPToolCatalog {
                                         "description": "Add the note's saved lenses (implies with_ids)."]),
                 "with_versions": .object(["type": "boolean",
                                           "description": "Add the note's saved versions (implies with_ids)."]),
+                "with_references": .object(["type": "boolean",
+                                            "description": "Add the note's references (implies with_ids)."]),
                 "version_id": .object(["type": "string",
                                        "description": "Read this saved version of the note instead."]),
                 "lens_id": .object(["type": "string",

@@ -36,7 +36,9 @@ import VariorumCore
 ///   Texts ride newest-first ACROSS the note until the answer carries
 ///   `commitTextBudget` characters of them; a commit past that says
 ///   `text_omitted: true` and is fetched by id (`commit_ids`, ≤20 per call,
-///   always with text) — a bounded answer with complete reach (AF-10 (d)).
+///   always with text) — a bounded answer with complete reach (AF-10 (d));
+/// - **`with_references`** (VX-146): her reference panel's rows (`references`),
+///   the live read's alone — a saved version holds none.
 ///
 /// **Paging (VX-256):** with `page` the read is ONE keyset page of the note's
 /// placements in its own order (`(position, placement id)` on
@@ -45,8 +47,8 @@ import VariorumCore
 /// characters (the first page's carriage counted; `fitPage`), never splitting a
 /// block and always holding one, so a block larger than its page has left comes
 /// alone; every carriage ask reads for THAT page's blocks only (∝ the page,
-/// P1), the note-wide lists (`with_tray`, `with_versions`, `dangling_picks`)
-/// riding the first page, which also says `block_count`; `next_cursor` comes
+/// P1), the note-wide lists (`with_tray`, `with_versions`, `with_references`,
+/// `dangling_picks`) riding the first page, which also says `block_count`; `next_cursor` comes
 /// back only while blocks remain. Pages are NOT a snapshot (each its own
 /// transaction — P-VX256-2). `idsOnly` answers every take's `sha256`
 /// (`MCPTextDigest`) in place of its text. With neither, the read is the whole
@@ -73,6 +75,8 @@ enum MCPNoteStructure {
         var withLenses = false
         /// The note's saved VERSIONS (Note ▸ Versions' listing).
         var withVersions = false
+        /// The note's REFERENCES (her reference panel's listing).
+        var withReferences = false
         /// The tray's clock (the 30-day window is "now"-relative).
         var now = Date()
         /// VX-172: read the note THROUGH this lens — each block's
@@ -148,8 +152,8 @@ enum MCPNoteStructure {
         WHERE cb.container_id = ? AND cb.deleted_at IS NULL
         """
 
-    /// The most deleted blocks, deleted takes, versions and lenses one answer
-    /// carries (each list says `truncated` past it) — ∝ the note, bounded.
+    /// The most deleted blocks, deleted takes, versions, lenses and references
+    /// one answer carries (each list says `truncated` past it) — ∝ the note, bounded.
     static let carriageCap = 200
 
     /// The characters of commit text one answer carries before later
@@ -380,6 +384,11 @@ enum MCPNoteStructure {
             let versions = try versions(db, noteID: noteID)
             answer["versions"] = versions.entries
             if versions.truncated { answer["versions_truncated"] = true }
+        }
+        if options.withReferences, firstPage {
+            let references = try references(db, noteID: noteID)
+            answer["references"] = references.entries
+            if references.truncated { answer["references_truncated"] = true }
         }
         // F-U1-1 (R-825): a lineage far side beyond the client's reach is ABSENT,
         // and the answer says the lineage is scoped in ONE fixed sentence, ALWAYS
@@ -629,6 +638,27 @@ enum MCPNoteStructure {
                 "block_count": item.blockCount,
             ]
             if let preview = item.preview { entry["preview"] = String(preview.prefix(280)) }
+            return entry
+        }
+        return (entries, all.count > carriageCap)
+    }
+
+    /// **The note's REFERENCES** (VX-146) — her reference panel's listing
+    /// (`Queries.references`: the live rows, in the panel's order), each as its
+    /// id, its kind, its name when it has one and, on a URL reference, its
+    /// address. A file reference is a permission this Mac holds, so nothing that
+    /// reaches the file crosses the wire: never the bookmark, a path or her
+    /// remembered page — and a URL reference whose address is a file's is a path
+    /// too, so its address is left out.
+    /// Capped at `carriageCap` with a truncated flag. ∝ the note's references.
+    static func references(_ db: Database, noteID: String) throws -> (entries: [[String: Any]], truncated: Bool) {
+        let all = try Queries.references(db, containerID: noteID)
+        let entries = all.prefix(carriageCap).map { reference -> [String: Any] in
+            var entry: [String: Any] = ["reference_id": reference.id, "kind": reference.kind.rawValue]
+            if let name = reference.name, !name.isEmpty { entry["name"] = name }
+            if reference.kind == .url, let url = reference.url, !url.isEmpty, !url.lowercased().hasPrefix("file:") {
+                entry["url"] = url
+            }
             return entry
         }
         return (entries, all.count > carriageCap)
