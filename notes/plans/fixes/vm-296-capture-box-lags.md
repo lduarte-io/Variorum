@@ -281,9 +281,9 @@ or Unit M gives one; written onto VM-77, which stays open.
 | Her kickoff answers (§8) | DONE 2026-12-24 (§12) |
 | Her phone's timing table, copied before any new build (A-1) | PENDING: hers |
 | Unit M (her phone, the pooled sitting) | NOT STARTED: waits on the sitting |
-| Unit S (the simulator harness and the "before" counts) | PART ONE BUILT (§10.2; spot-checked by the orchestrator: five commits, no line under `Shared/`, `Features/Write/` or `Sources/`, one Debug-only line at each of seven counted sites). Nothing run yet: every count and time is PENDING. Part two (the run, §10.3) waits for the stage's GO; READY sent 2026-12-24 |
+| Unit S (the simulator harness and the "before" counts) | PART ONE BUILT (§10.2; spot-checked by the orchestrator: five commits, no line under `Shared/`, `Features/Write/` or `Sources/`, one Debug-only line at each of seven counted sites). Nothing run yet: every count and time is PENDING. Part two (the run, §10.3) waits for the stage's GO; READY sent 2026-12-24, and the turn is placed after two turns already promised |
 | Unit F (the fix) | NOT STARTED: waits on Unit S, and on her word if the cause is not VM-79's |
-| Unit T (the Open trace) | NOT STARTED: the reading can begin; its numbers wait on Unit M |
+| Unit T (the road out of the box, traced: Open, and leaving another way) | BRIEFED (§10.4), the tracer started 2026-12-24; its file is `notes/plans/fixes/vm-296-open-trace.md`; its numbers wait on Unit M |
 
 ## 10. Briefs
 
@@ -395,6 +395,15 @@ tap apart; the hosted counts beside the UI counts; the frame table of the one re
 books and the bar do in each stretch; and the lines themselves, verbatim, in a fenced block. Simulator times are
 never written as her phone's.
 
+**A fresh library shows its twelve words once, at the first launch.** It is a throwaway library, but that screen
+stays out of the recorded clip and out of anything committed: the recording starts only after it is past (step 4
+after step 3), and no screenshot or attachment of it is kept. Screens and clips live only in the gitignored
+`notes/plans/vm-296-screens/`.
+
+**The quiet minutes.** The stage holder holds the other sessions' builds for this turn. Tell the orchestrator when
+the five-minute settle begins and again just before step 3 starts, in one line each, and go on without waiting for
+an answer.
+
 **Not yours:** a fix, an opinion on what to fix, or any change to what the app does.
 
 **No debugger and nothing that makes macOS ask for a password or a permission** (no `lldb`, no Instruments, no
@@ -406,6 +415,59 @@ commit as each piece.
 
 **Report back with:** the claim released (the stage's result line, quoting the run's own), the five checks, the
 readings as recorded, every fix to the instrument with its commit, and what you could not settle.
+
+### 10.4 Unit T — the road out of the box, traced (reading only; its own file)
+
+**You are the tracer of Unit T of the run VM-296.** One session. You read and you write one file:
+`notes/plans/fixes/vm-296-open-trace.md`. You change no code, run no build, no test, no simulator and no debugger.
+Work only in `~/dev/variorum-vm-296` on `vm-296-capture-box-lags`; another session may commit to this branch while
+you work, so add and commit by path only and never touch this record file.
+
+**Read first, yourself:** `CLAUDE.md`; this file's §1 to §5 and §12; `notes/plans/vm-44/audit/F-performance-trace.md`
+§2, §4, §6, §7, §10 and §12 (a trace of the same road at an older tree: your starting map, to be checked line by
+line, never copied); the first section of `notes/plans/fixes/vm-64-timing-and-lags.md` (what its fixes changed on
+this road); `App/Variorum/Shared/AppTiming.swift` and `VariorumMobile/Features/Perf/MobileTiming.swift` (what each
+timing series begins and ends on).
+
+**Her words and her picks.** "there's still awful lag on the phone when clicking into the quicknote box and going
+anywhere". Of the waits offered she picked the tap, Open into the note, and leaving the box another way (§12). The
+tap is another unit's. Yours are the other two.
+
+**What to trace, against today's tree, step by step with file and symbol:**
+1. **Open** (Return in the box, and the open door): from the press to the note's text on screen, and on to a
+   keyboard she can type on with the caret placed. For every step: what runs and where (the main thread, the store's
+   runner, a reader), what it waits on, how many store trips, what moves on screen. Where the keyboard goes down and
+   what brings it back. Where the caret is put, and why it lands at the start of her text.
+2. **Leaving the box another way**, while it holds the keyboard: a tab or a swipe to another page, a tap on a book,
+   Today, New Note. For each: what runs before the page moves, and what the box does to the keyboard and the shelf's
+   layout on the way.
+
+**The numbers to place.** The readout's series for this road are `boxFile`, `boxOpenToNote`, `boxOpenToKeyboard`
+and `noteOpenToScreen`. One reading exists, from an older build (§3.2): a filing's median 7.8 ms; Open → note on
+screen median 659 ms in a narrow band (641 to 706 ms); an ordinary open from a list 32 ms; Open → keyboard up in
+the note 1151 ms. So the filing is not where the time goes, and something between the press and the note's first
+paint costs about six tenths of a second nearly the same every time. **Find what in the code could wait that long
+and that evenly** (an animation that must finish, a keyboard that must leave, a sleep, a debounce, a task that
+yields to a transition), and say for each candidate what reading at the phone sitting would confirm or refute it.
+Say exactly which steps each series covers, so the sitting's numbers can be laid against the steps.
+
+**Label every claim** TRACED (the work is shown in code, with its pointer) or SUSPECTED (plausible from the code;
+its size or its runtime behaviour needs a measurement). No claim about how long anything takes is TRACED.
+
+**For each cause you name,** say where a cure would live (the box's own files, the shell, or under
+`Features/Write/` and `Shared/EditorBrain/`, which is the editor's and is not this run's to change). Name the place;
+do not design the cure.
+
+**The file's shape:** her words; the method (reading only, at which commit); the Open road as a numbered sequence
+with a table of steps; the leaving roads the same way; the series laid against the steps; the candidates for the
+even wait, ranked, each with its confirming reading; what the older trace says that is no longer true; side
+findings for other readers. Plain words, short sentences. It is public copy.
+
+**Checkpoint rules:** commit the file early with a status line at its top and again as each section lands; push
+after each commit; add by path; no trailer; never `git add -A`.
+
+**Report back with:** the ranked candidates in three lines each, what you could not settle by reading, and the
+commit of the finished file.
 
 ### 10.2 Unit S — the implementer's closeout
 
