@@ -182,10 +182,10 @@ One fresh `opus-implementer` per batch; each batch is one unit, none phase-sized
 
 | # | Item | Owner | Status |
 |---|---|---|---|
-| 1 | VX-1065 stars on `list_notes` and `list_books` rows (A-1169-1) | batch 1 | NOT STARTED |
-| 2 | VX-1065 `locked` per take, `sealed` per note on `read_note` (A-1169-2) | batch 1 | NOT STARTED |
-| 3 | VX-146 `with_references` (A-1169-3) | batch 1 | NOT STARTED |
-| 4 | VX-148 `with_deleted_comments` (A-1169-4) | batch 1 | NOT STARTED |
+| 1 | VX-1065 stars on `list_notes` and `list_books` rows (A-1169-1) | batch 1 | BUILT (§10, batch 1); its read on the Debug door is owed |
+| 2 | VX-1065 `locked` per take, `sealed` per note on `read_note` (A-1169-2) | batch 1 | BUILT (§10, batch 1); its read on the Debug door is owed |
+| 3 | VX-146 `with_references` (A-1169-3) | batch 1 | BUILT (§10, batch 1); its read on the Debug door is owed |
+| 4 | VX-148 `with_deleted_comments` (A-1169-4) | batch 1 | BUILT (§10, batch 1); its read on the Debug door is owed |
 | 5 | VX-1064 `list_arrivals` (A-1169-5) | batch 2 | NOT STARTED |
 | 6 | VX-1066 `list_tags` (A-1169-6) | batch 2 | NOT STARTED |
 | 7 | VX-1137 the gathering count: measure, return, build if ruled, measure (A-1169-7) | batch 3 | NOT STARTED |
@@ -204,6 +204,8 @@ One fresh `opus-implementer` per batch; each batch is one unit, none phase-sized
 
 ### Batch 1 — what read_note and the listings carry
 
+**NOT DONE in this batch, by its brief:** no read on the Debug door (the walk after the ladder closes each member), no Mac build and no Mac suite run, and nothing written in `notes/MCPSpec.md`, the guide's MCP chapter or the audit (batch 3's closing piece). VX-146's write half waits on her (§11, question 1).
+
 **LIVE STATUS** (a line is flipped in the commit that lands its piece; a claim not yet verified says PENDING)
 
 | # | Piece | Contract | Status |
@@ -213,8 +215,23 @@ One fresh `opus-implementer` per batch; each batch is one unit, none phase-sized
 | B1-3 | `with_references`: first what a saved version holds, then the read | A-1169-3 | DONE. A saved version holds no reference rows (FINDING F-B1-1). `MCPReadReferencesServerTests` red on the tree before (21 issues in 8 tests), green after; a references pin in the page-budget suite; five two-store arms, the walk green |
 | B1-4 | `with_deleted_comments`, and the `restore_comment` pointer both ways | A-1169-4 | DONE. The fold for many blocks in one core read (`DeletedCommentsOfBlocksTests`: equal to the single read over every state, and its plan); `MCPReadDeletedCommentsServerTests` red on the tree before (16 issues in 7 tests), green after; five two-store arms, the walk green |
 | B1-5 | The two-store arms and the page-budget suites grown for the new carriage | G-2, G-6 | DONE. 14 arms in `readFactsArms` beside the listings' own (stars on reachable and hidden things); two pins in `MCPPageAnswerBudgetServerTests` |
-| B1-6 | The whole MCP module and the touched core suites, headless | — | NOT STARTED (PENDING) |
-| B1-7 | The comment pass over the touched files; this record brought current | — | NOT STARTED |
+| B1-6 | The whole MCP module and the core module, headless, on `dbb8079ac` | — | DONE. The result lines are below |
+| B1-7 | The comment pass over the touched files; this record brought current | — | DONE |
+
+**What shipped, by contract**
+
+- **A-1169-1** (`a55a0411d`). `MCPReadTools.listNotes` and `listBooks` add `starred: true` to a starred row and no key otherwise. The facts are `Queries.starredNoteIDs` (∝ the stars she keeps) and `Queries.starredReadingIDs` (one pass over the live readings), each read once a call and only when there is a row to say it on; `set_starred` decides `changed` by the same union, and a pin walks the two against each other for a note, a book and a gathering. One place builds every `list_notes` row, so a book's, a wing's, a gathering's, the shared listing's and each of them by tag all say it.
+- **A-1169-2** (`5e316e2cc`, `dbb8079ac`). `MCPNoteStructure.read` adds `locked: true` on a locked take in every JSON form, archived takes and the tray's takes included (F-B1-2), and `sealed: true` on a sealed note on every page, whoever sealed it. Both are the live read's alone; a version's read says neither. The text form is unchanged.
+- **A-1169-3** (`744fb65d0`). `with_references` adds `references` from `Queries.references`, first page only, inside the page bound; `[]` when the note has none. Never the bookmark, a path, bytes or the remembered page. A version's read is not passed the ask.
+- **A-1169-4** (`922d20c59`, `d24c71f2e`). `with_deleted_comments` adds `deleted_comments` on each block that has some, from a new many-block form of `Queries.deletedBlockComments` that shares the single read's one predicate. The single read's SQL keeps its meaning (its fence moved into the shared text). `read_note` and `restore_comment` name each other.
+- Like the read's other asks, `with_references` and `with_deleted_comments` each imply the JSON form. Both are booleans in the closed schema and classified for the U+0000 parse as flags.
+
+**Result lines**
+
+- `swift test --filter VariorumMCPTests`: `Test run with 985 tests in 170 suites passed after 35.784 seconds.` No test skipped.
+- `swift test --filter VariorumCoreTests`: `Test run with 4816 tests in 676 suites passed after 149.937 seconds with 15 known issues.` The skipped ones are the gated measures and the live-server suite; the 15 known issues are recorded ones in the sync and key suites, none in a file this batch touched.
+
+**Mac suites owed: none.** No app source changed, no Activity word was added, and no Mac suite reads the catalog's descriptions. Two suites scan the changed folders for spellings (`DeadVocabularyTests` over `Sources/VariorumCore`, `DataSafetySearchIndexTests` over `Sources/VariorumMCP`); the diff was read against both by hand and holds none of them. If batch 2's window has room, those two with `NoteTrayTests` and `CommentPanelDoorsTests` (the faces over the two core reads touched here) are the ones worth adding.
 
 **Findings**
 
@@ -225,6 +242,7 @@ One fresh `opus-implementer` per batch; each batch is one unit, none phase-sized
 
 - **P-1169-B1-1 — a link whose address is a file on her Mac.** Her add-a-link door accepts `file://localhost/…`, so a URL reference's address can be a path. Options: (a) say it as stored, since `url` rides on a URL reference; (b) leave the address out and still list the row by id, kind and name; (c) leave the whole row out. Built: (b), since G-10 and A-1169-3 both say never a path, and the row itself is hers and in reach.
 - **P-1169-B1-2 — a cap on `references`.** The contract names none. Options: (a) every row, whatever the count; (b) the read's standing cap for its note-wide lists (200, with a truncated flag, as the tray, the lenses and the versions have). Built: (b), the flag being `references_truncated: true`, absent otherwise.
+- **P-1169-B1-3 — the new sentences.** The words added to the descriptions of `list_books`, `list_notes`, `read_note` and `restore_comment` are the implementer's, provisional by §5's standing rule.
 
 ## 11. Waiting on her (asked in the L-mcp tab, 2026-12-23, late evening MST)
 
