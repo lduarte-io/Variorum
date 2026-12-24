@@ -46,8 +46,9 @@ struct CanvasUnplaceDragTests {
         /// The canvas at rest.
         let rest: DropPicture
 
-        /// The band right above the pointer that only a chip's top reaches: a
-        /// chip stands 26 pt above the pointer, a card held by its header 17.
+        /// The band right above the pointer that only a chip's top edge reaches: a
+        /// chip stands 26 pt above the pointer, a card held by its header 17 (its
+        /// shadow, which is no mark at 3 to 1, reaches a little further).
         func aboveTheCard(at point: CGPoint) -> CGRect {
             CGRect(x: point.x - 75, y: point.y - 27, width: 150, height: 8)
         }
@@ -181,8 +182,7 @@ struct CanvasUnplaceDragTests {
             let card = CGRect(x: point.x - 110, y: point.y - 10, width: 220, height: 100)
             #expect(!picture.changes(since: board.rest, in: card, contrast: 1.01).isEmpty,
                     "premise: the card itself is at the pointer")
-            #expect(picture.changes(since: board.rest, in: board.aboveTheCard(at: point), contrast: 1.01).isEmpty,
-                    "no second image beside it")
+            #expect(!board.chipStands(at: point, in: picture), "no second image beside it")
             #expect(board.edge(of: picture, contrast: 1.01).isEmpty, "the bank is dark")
         }
     }
