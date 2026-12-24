@@ -1,6 +1,6 @@
 # VX-1259 — 1.7 release readiness: the notes, the gate block, her look, the release
 
-**STATUS: OPEN 2026-12-23.** `/run-phase vx-1259`. Branch `vx-1259-release-17-ready`, worktree `~/dev/variorum-vx-1259`, the Pro. The notes change merges first; her hands-on look (VX-1286) and the attended release each wait for her word. This session stays open as her release session after the notes merge.
+**STATUS: THE NOTES CHANGE CLOSED 2026-12-24 (PR [PR], merge `[MERGE]`). HER LOOK AND THE RELEASE ARE OPEN**, in the same session, each at her word. `/run-phase vx-1259`, the Pro. What her look finds and what the release ran are added to this file's last two sections when they happen.
 
 ## FOR A LATER READER
 
@@ -20,6 +20,8 @@
 
 **The evidence lines that matter.** The ladder closed at round 3 with no blocker or major. The wave's product read of the final wording found no false statement about a fix and cleared the merge; its six points are in THE PRODUCT READ. The hosted leg over `WhatsNewTests` and `VersionSchemeTests` on the final tip is quoted under EVIDENCE. Headless: the release-notes guard reads clean, the version guard passes at 1.7, and the gate block is the same text in all three skills.
 
+**Tickets.** VX-1259 closes at the merge. Born: VX-1398 (the find bar's dead-key accent, left without a ticket when VX-1293 closed on R-1259-5) and VX-1399 (AppSpec's line about where All wings sits in the wing menu; round 3, finding 4).
+
 **Open.** Her read of the release notes, whole, with the sentences changed since the draft she read listed for her (FOR HER below); it gates the release, not the merge. Her wording review of the Delete Wing confirm's sentence, which she placed in the session that releases 1.7 (R-1321-8). Her look (VX-1286). The old-client upgrade check she added (R-1259-7). The release, at her explicit go. LIVE STATUS below is the truth about each.
 
 ## LIVE STATUS
@@ -31,10 +33,10 @@
 | The ladder, round 1 (Opus, `notes/REVIEW_PROMPT.md` verbatim) | DONE — 0 blocker, 1 major, 6 minor, 3 nit; every one agreed and fixed (THE LADDER) |
 | The ladder, round 2 (a fresh reviewer; round 1's major earned it) | DONE — 0 blocker, 1 major, 1 minor, 4 nit; five agreed and fixed, one put to her (THE LADDER) |
 | The ladder, round 3 (a fresh reviewer; round 2's major earned it) | DONE — 0 blocker, 0 major, 2 minor, 4 nit; all six agreed and fixed. THE LADDER IS CLOSED AT ROUND 3 |
-| The hosted leg: `WhatsNewTests`, `VersionSchemeTests` on the final tip | DONE on `bd31ced4b` — "✔ Test run with 15 tests in 2 suites passed after 0.051 seconds." (executed 15, skipped 0). OWED AGAIN: the product read's points 1 and 2 changed two lines of the bundled notes |
+| The hosted leg: `WhatsNewTests`, `VersionSchemeTests` on the final tip | DONE on `bd31ced4b` — "✔ Test run with 15 tests in 2 suites passed after 0.051 seconds." (executed 15, skipped 0). Run again on the final code `4906e40d7`, after the product read's points 1 and 2 changed two lines of the bundled notes — "✔ Test run with 15 tests in 2 suites passed after 0.048 seconds." (executed 15, skipped 0) |
 | The product read of the final wording against the review | DONE — clear to merge, six points, all agreed and fixed (THE PRODUCT READ) |
-| The PR and the merge | NOT STARTED — after the three lines above, on the stage holder's GO |
-| The look build, rebuilt from the final tip | DONE — `~/Library/Developer/Xcode/DerivedData/variorum-17-look-vx1259/Build/Products/Debug/Variorum.app`, Debug, 1.7 (17123), tree `bd31ced4b`; its bundled notes compared byte for byte with the branch's file |
+| The PR and the merge | PR [PR], merged `[MERGE]` on the stage holder's GO |
+| The look build, rebuilt from the final tip | DONE — `~/Library/Developer/Xcode/DerivedData/variorum-17-look-vx1259/Build/Products/Debug/Variorum.app`, Debug, 1.7 (17125), tree `4906e40d7`; its bundled notes compared byte for byte with the branch's file |
 | Her read of the release notes, whole (FOR HER) | WAITS FOR HER — shown to her in chat; it gates the release, and a change she asks for after the merge lands as a further notes commit with its own short leg |
 | Her answer on the offered line for people with more than one device (round 2, finding 6) | WAITS FOR HER — before the release |
 | Her wording review of the Delete Wing confirm's sentence (VX-1331, R-1321-8) | WAITS FOR HER — before the release; a change is app code and needs its own pin and test leg |
@@ -165,7 +167,7 @@ Her words, each with its date. Where a ruling answers a question put to her outs
 - **The version guard** (`Tools/Release/version-guard.sh`, `mac_marketing_version_mismatch` at 1.7): passes.
 - **The notes file's shape:** headings, one-line bullets and one paragraph; no line continues a bullet.
 - **The gate block:** from "Five more gate rules" to the end of "Crash reports are counted by time", the same text in `run-phase`, `architect-phase` and `stage-coordinator`.
-- **The hosted leg** (`Tools/hosted-run --targeted`, tree `bd31ced4b`, the product above, 2026-12-23 23:44): "✔ Test run with 15 tests in 2 suites passed after 0.051 seconds." Executed 15 (passed 15, failed 0), skipped 0, from the result bundle; the two suites named, both started; "VERDICT: GREEN (0) - 15 test(s) executed over 1 run(s)"; the driver released the claim. No whole Mac run is owed: nothing outside `notes/`, the three skills and this one bundled Markdown file differs from the tree the wave's gate ran on (`13220346c`).
+- **The hosted leg** (`Tools/hosted-run --targeted`, tree `bd31ced4b`, the product above, 2026-12-23 23:44): "✔ Test run with 15 tests in 2 suites passed after 0.051 seconds." Executed 15 (passed 15, failed 0), skipped 0, from the result bundle; the two suites named, both started; "VERDICT: GREEN (0) - 15 test(s) executed over 1 run(s)"; the driver released the claim. **Again on the final code** (tree `4906e40d7`, the product rebuilt in place, 2026-12-23 23:54), after the product read changed two lines of the notes: "✔ Test run with 15 tests in 2 suites passed after 0.048 seconds." Executed 15, skipped 0; "VERDICT: GREEN (0) - 15 test(s) executed over 1 run(s)"; the claim released. No whole Mac run is owed: nothing outside `notes/`, the three skills and this one bundled Markdown file differs from the tree the wave's gate ran on (`13220346c`).
 - **The ladder:** closed at round 3, 0 blocker and 0 major in its last round (THE LADDER).
 - **The product read:** clear to merge (THE PRODUCT READ).
 
