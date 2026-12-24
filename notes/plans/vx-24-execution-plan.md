@@ -646,20 +646,30 @@ The implementer built the two named edits, then found what the brief's stop rule
 
 ### Batch 3 record
 
-**LIVE STATUS** (the implementer writes this at its first commit and flips it with each piece)
+**NOT DONE in this batch, by the brief:** any door, any sheet, any file on disk but the exchange files a test writes, the web page with the reader built in. **Nothing below has been compiled or run until its row says so:** the batch started with no place for a build (§6b), so its first pieces are written and pushed unbuilt.
+
+**LIVE STATUS** (flipped in the same commit as each piece)
 
 | Piece | Status |
 |---|---|
-| the published value, its codec and its check | NOT-STARTED |
-| the author's choices and the defaults | NOT-STARTED |
-| the rules where a choice leaves a gap, with their notices | NOT-STARTED |
-| the list of what is in and what is left out | NOT-STARTED |
-| the published file's import, through the working copy's import and its one undo | NOT-STARTED |
+| the published value, its codec and its check | WRITTEN, not compiled: `Domain/PublishedFile.swift`, and what the two kinds share in `Domain/VariorumFile.swift`. Tests next |
+| the author's choices and the defaults | WRITTEN, not compiled: `Domain/Publishing.swift`. Tests next |
+| the rules where a choice leaves a gap, with their notices | WRITTEN, not compiled: the same file. Tests next |
+| the list of what is in and what is left out | WRITTEN, not compiled: the same file (`inventory(of:from:)`). Tests next |
+| the published file's import, through the working copy's import and its one undo | WRITTEN, not compiled: `Operations/Operations+PublishedImport.swift` over `VariorumFile.Published.workingCopy(made:)`. Tests next |
 | the lines agreed with the reader's lead, and its two files and its refused files run through the Mac's check | NOT-STARTED |
 | the tests and the byte searches | NOT-STARTED |
-| the refusals with marks, the library searched | NOT-STARTED |
+| the refusals with marks, the library searched | the sentences WRITTEN, not compiled: `Domain/VariorumFileRefusal.swift`. Tests not started |
 | the exchange files: four examples, each with its ticks, its check and its SHA-256; the pair for an edit after publishing | NOT-STARTED |
-| the whole core package | NOT-STARTED |
+| the whole core package | OWED, a place of its own: `SWT_EXPERIMENTAL_MAXIMUM_PARALLELIZATION_WIDTH=24 taskpolicy -b swift test -j 4` |
+
+**The design, settled before the first line of code** (a fresh session builds from this)
+
+- *Files.* `Domain/PublishedFile.swift`: the value `VariorumFile.Published`, its check and its JSON, and the step from it to a working copy's value. `Domain/Publishing.swift`: the author's choices, the defaults, the function that publishes, its notices and refusals, and the list of what is in and what is left out. `Domain/VariorumFileRefusal.swift`: the plain sentence for each `VariorumFile.Failure`. `Operations/Operations+PublishedImport.swift`: the import. In `VariorumFile.swift` only what the two kinds share: the header, the encoder, the new `Failure` cases, and `open(_:)`, which answers which kind a file's bytes are.
+- *Ids.* `p1`, `p1a`, `p1b`, `r1`: counted over what is published, so nothing in the numbering says that something was left out, and none of a working copy's ids or a library's is in the file.
+- *The choices name the working copy's own ids* (`t3`, `l1`), so a choice belongs to the working-copy value it was made on. A choice that names something that value does not offer is refused, never passed over.
+- *A reading's take on a passage* is asked the same way for every reading: the take it names there, else the note's own; if that take is not published, the take the passage opens on, with a notice.
+- *The list is made from the decoded file and the note*, matched by order and words, never from the choices, so it says what the bytes hold.
 
 ## 6g. Batch 2a — the working copy's sheet and the menu door (DRAFT: it runs after batch 3 and is brought level with batch 3's record before it is spawned)
 

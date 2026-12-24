@@ -1,0 +1,329 @@
+import Foundation
+
+/// **Publishing a note.** What a reader gets is a pure function of two values:
+/// the note's working copy, whole (`Queries.workingCopy`), and the author's
+/// choices about it. It reads no store and writes none.
+///
+/// The road a sheet takes: `defaults(for:)` when it opens, `publish(_:_:)` on
+/// every change (its notices are what to say before anything is saved),
+/// `VariorumFile.data(for:)` for the bytes, and `inventory(of:from:)` over the
+/// piece decoded from those bytes for the list of what is in the file and what
+/// is left out.
+///
+/// The working copy's ids are what the choices name, and they are numbered at
+/// each read. So choices belong to the one value they were made on: a note read
+/// again needs its choices made again.
+///
+/// PROVISIONAL with the format (`notes/plans/vx-24/format-memo.md` §6).
+public enum Publishing {
+    /// What readers see the note's own reading called until the author gives it
+    /// another name.
+    public static let noteReadingName = "Original"
+
+    /// Where a published reading comes from: the note as it reads, or a Lens.
+    public enum Source: Hashable, Sendable {
+        case note
+        case lens(String)
+
+        /// The Lens's id, nil for the note's own reading.
+        var lens: String? {
+            if case .lens(let id) = self { id } else { nil }
+        }
+    }
+
+    /// What the author has ticked.
+    public struct Choices: Equatable, Sendable {
+        /// The name the note's own reading goes out under.
+        public var noteReadingName: String
+        public var readings: Set<Source>
+        public var takes: Set<String>
+        /// The reading the file opens on, one of the ticked ones.
+        public var opening: Source
+
+        public init(
+            noteReadingName: String = Publishing.noteReadingName, readings: Set<Source>, takes: Set<String>,
+            opening: Source = .note
+        ) {
+            self.noteReadingName = noteReadingName
+            self.readings = readings
+            self.takes = takes
+            self.opening = opening
+        }
+    }
+
+    /// **Everything unless unticked** (R-24-1): every live take that has words,
+    /// every Lens, and the note's own reading, which opens. A blank take starts
+    /// unticked, since a reader would meet an empty choice. An archived take is
+    /// not offered.
+    public static func defaults(for note: VariorumFile.Note) -> Choices {
+        Choices(
+            readings: Set([.note] + note.lenses.map { Source.lens($0.id) }),
+            takes: Set(note.blocks.flatMap(offered).filter(hasWords).map(\.id)))
+    }
+
+    // MARK: - The act
+
+    public struct Publication: Equatable, Sendable {
+        public let file: VariorumFile.Published
+        /// In note order, then reading by reading.
+        public let notices: [Notice]
+    }
+
+    /// Something the published piece does that the ticks alone do not say. None
+    /// of them stops the act.
+    public enum Notice: Equatable, Sendable {
+        /// Every live take of the block is blank, so the piece has no passage
+        /// for it, whatever is ticked there.
+        case blankBlock(block: String)
+        /// The reading's own take on this block is not in the file, so there it
+        /// reads another: `picked` is the take it names or follows in the note,
+        /// `reads` the one it reads when published.
+        case readsAnotherTake(reading: Source, block: String, picked: String, reads: String)
+        /// The reading reads exactly as another ticked one does. It is
+        /// published all the same, under its own name.
+        case readsTheSame(reading: Source, as: Source)
+    }
+
+    /// Why nothing can be published from these choices.
+    public enum Refusal: Error, Equatable, Sendable {
+        /// Blocks that have words and no take ticked. Every block keeps one
+        /// (PROVISIONAL P-24-2).
+        case noTakeTicked(blocks: [String])
+        case noReadingTicked
+        /// The reading to open on is not ticked.
+        case openingNotTicked
+        /// The note's own reading is ticked and has no name.
+        case noteReadingWithoutName
+        /// No block of the note has any words.
+        case nothingToPublish
+        /// A tick on something the note does not offer: an archived take, a
+        /// take or a Lens that is not there. The choices were made on another
+        /// reading of the note.
+        case notOffered(String)
+    }
+
+    /// The published piece the choices ask for, and what to say about it.
+    ///
+    /// Two rules fill the gaps an untick leaves. A passage opens on the note's
+    /// own take, or on the first ticked one in fan order where that take is not
+    /// published. A Lens whose take is not published reads what the passage
+    /// opens on.
+    public static func publish(
+        _ note: VariorumFile.Note, _ choices: Choices
+    ) throws(Refusal) -> Publication {
+        try check(choices, against: note)
+        var notices: [Notice] = []
+
+        var passages: [Passage] = []
+        var bare: [String] = []
+        for block in note.blocks {
+            let live = offered(block)
+            guard live.contains(where: hasWords) else {
+                notices.append(.blankBlock(block: block.id))
+                continue
+            }
+            let ticked = live.filter { choices.takes.contains($0.id) }
+            guard let first = ticked.first else {
+                bare.append(block.id)
+                continue
+            }
+            let own = block.shownTake?.id
+            passages.append(Passage(
+                block: block, takes: ticked, own: own, opens: ticked.first { $0.id == own } ?? first))
+        }
+        guard bare.isEmpty else { throw .noTakeTicked(blocks: bare) }
+        guard !passages.isEmpty else { throw .nothingToPublish }
+
+        // Ids are counted over what is published, so nothing in the numbering
+        // says that something was left out.
+        let sources = ([.note] + note.lenses.map { Source.lens($0.id) }).filter(choices.readings.contains)
+        var read: [(source: Source, takes: [String])] = []
+        var readings: [VariorumFile.Published.Reading] = []
+        for (index, source) in sources.enumerated() {
+            let lens = note.lenses.first { $0.id == source.lens }
+            var takes: [String] = []
+            var picks: [String: String] = [:]
+            for (place, passage) in passages.enumerated() {
+                let picked = lens?.picks[passage.block.id] ?? passage.own
+                let taken = passage.takes.firstIndex { $0.id == picked } ?? passage.openingIndex
+                let reads = passage.takes[taken].id
+                if let picked, picked != reads {
+                    notices.append(.readsAnotherTake(
+                        reading: source, block: passage.block.id, picked: picked, reads: reads))
+                }
+                takes.append(reads)
+                if passage.takes.count > 1 { picks[passageID(place)] = takeID(place, taken) }
+            }
+            if let same = read.first(where: { $0.takes == takes }) {
+                notices.append(.readsTheSame(reading: source, as: same.source))
+            }
+            read.append((source, takes))
+            readings.append(VariorumFile.Published.Reading(
+                id: readingID(index), name: lens?.name ?? choices.noteReadingName, picks: picks))
+        }
+
+        return Publication(
+            file: VariorumFile.Published(
+                title: VariorumFile.name(note.title),
+                // `check` has it that the opening is one of the ticked readings.
+                opening: readingID(sources.firstIndex(of: choices.opening) ?? 0),
+                passages: passages.enumerated().map { place, passage in
+                    VariorumFile.Published.Passage(
+                        id: passageID(place), callout: passage.block.callout,
+                        takes: passage.takes.enumerated().map {
+                            VariorumFile.Published.Take(id: takeID(place, $0), text: $1.text)
+                        })
+                },
+                readings: readings),
+            notices: notices)
+    }
+
+    /// A block that goes out, with its ticked takes in fan order.
+    private struct Passage {
+        let block: VariorumFile.Block
+        let takes: [VariorumFile.Take]
+        /// The take the note reads here, published or not.
+        let own: String?
+        /// The take the passage opens on.
+        let opens: VariorumFile.Take
+
+        var openingIndex: Int { takes.firstIndex { $0.id == opens.id } ?? 0 }
+    }
+
+    private static func check(_ choices: Choices, against note: VariorumFile.Note) throws(Refusal) {
+        let takes = Set(note.blocks.flatMap(offered).map(\.id))
+        if let stray = choices.takes.subtracting(takes).min() { throw .notOffered(stray) }
+        let named = Set(choices.readings.union([choices.opening]).compactMap(\.lens))
+        if let stray = named.subtracting(note.lenses.map(\.id)).min() { throw .notOffered(stray) }
+        guard !choices.readings.isEmpty else { throw .noReadingTicked }
+        guard choices.readings.contains(choices.opening) else { throw .openingNotTicked }
+        if choices.readings.contains(.note), StoredText.isBlank(choices.noteReadingName) {
+            throw .noteReadingWithoutName
+        }
+    }
+
+    /// The takes a block offers a reader: the live ones, in fan order.
+    private static func offered(_ block: VariorumFile.Block) -> [VariorumFile.Take] {
+        block.takes.filter { !$0.archived }
+    }
+
+    private static func hasWords(_ take: VariorumFile.Take) -> Bool { !StoredText.isBlank(take.text) }
+
+    private static func passageID(_ place: Int) -> String { "p\(place + 1)" }
+    private static func readingID(_ place: Int) -> String { "r\(place + 1)" }
+
+    /// The passage's id with its takes counted in letters: `p1a` … `p1z`,
+    /// `p1aa`. No take's id is ever a passage's.
+    private static func takeID(_ passage: Int, _ take: Int) -> String {
+        var letters = "", rest = take + 1
+        while rest > 0 {
+            letters = String(UnicodeScalar(UInt8(97 + (rest - 1) % 26))) + letters
+            rest = (rest - 1) / 26
+        }
+        return passageID(passage) + letters
+    }
+}
+
+// MARK: - What is in it and what is left out
+
+extension Publishing {
+    /// What a published piece holds of the note it was made from, and what of
+    /// the note is not in it.
+    public struct Inventory: Equatable, Sendable {
+        public struct Passage: Equatable, Sendable {
+            /// The passage's id in the file, and its block's in the working copy.
+            public let passage: String
+            public let block: String
+            /// The block's live takes that are in the file and those that are
+            /// not, by the working copy's ids, in fan order.
+            public let takesIn: [String]
+            public let takesOut: [String]
+        }
+
+        public let title: String?
+        public let passages: [Passage]
+        /// The readings' names, in the file's order.
+        public let readings: [String]
+        /// The blocks that are no passage, every live take of them being blank.
+        public let blankBlocks: [String]
+        public let leftOut: LeftOut
+    }
+
+    /// What of the note is not in the file, by count. Each is counted over the
+    /// blocks the note reads. What an earlier block or a saved Version holds is
+    /// left out with it and counted as that block or that Version.
+    public struct LeftOut: Equatable, Sendable {
+        /// Takes with words that were unticked.
+        public let takes: Int
+        /// Blank takes of a passage.
+        public let blankTakes: Int
+        /// The note's own reading and its Lenses, less the ones in the file.
+        public let readings: Int
+        public let comments: Int
+        public let commits: Int
+        public let archivedTakes: Int
+        public let archivedBlocks: Int
+        public let leftBehindBlocks: Int
+        public let versions: Int
+        /// The note's tags and its blocks', each once.
+        public let tags: Int
+        public let blockNames: Int
+        public let takeLabels: Int
+        public let references: Int
+        public let hasFloatingNotes: Bool
+    }
+
+    /// The list, made from the piece as it stands in the file (decode the bytes
+    /// first) and the working copy it came from. The two are matched by order
+    /// and words, for the file holds none of the working copy's ids. Of two
+    /// takes of a block with the same words, one of them published, the earlier
+    /// is the one named as in the file.
+    ///
+    /// Nil when the piece was not made from this note, as after an edit.
+    public static func inventory(
+        of file: VariorumFile.Published, from note: VariorumFile.Note
+    ) -> Inventory? {
+        var passages: [Inventory.Passage] = []
+        var blankBlocks: [String] = []
+        var takes = 0, blankTakes = 0
+        var rest = file.passages[...]
+        for block in note.blocks {
+            let live = offered(block)
+            guard live.contains(where: hasWords) else {
+                blankBlocks.append(block.id)
+                continue
+            }
+            guard let passage = rest.popFirst() else { return nil }
+            var unmatched = passage.takes[...]
+            var takesIn: [String] = [], takesOut: [String] = []
+            for take in live {
+                if let next = unmatched.first, next.text.utf8.elementsEqual(take.text.utf8) {
+                    unmatched.removeFirst()
+                    takesIn.append(take.id)
+                } else {
+                    takesOut.append(take.id)
+                    if hasWords(take) { takes += 1 } else { blankTakes += 1 }
+                }
+            }
+            guard unmatched.isEmpty else { return nil }
+            passages.append(Inventory.Passage(
+                passage: passage.id, block: block.id, takesIn: takesIn, takesOut: takesOut))
+        }
+        guard rest.isEmpty, file.readings.count <= note.lenses.count + 1 else { return nil }
+
+        let everyTake = note.blocks.flatMap(\.takes)
+        return Inventory(
+            title: file.title, passages: passages, readings: file.readings.map(\.name), blankBlocks: blankBlocks,
+            leftOut: LeftOut(
+                takes: takes, blankTakes: blankTakes, readings: note.lenses.count + 1 - file.readings.count,
+                comments: note.blocks.reduce(0) { $0 + $1.comments.count },
+                commits: everyTake.reduce(0) { $0 + $1.commits.count },
+                archivedTakes: everyTake.count(where: \.archived),
+                archivedBlocks: note.archivedBlocks.count, leftBehindBlocks: note.leftBehindBlocks.count,
+                versions: note.versions.count,
+                tags: Set(note.tagPaths + note.blocks.flatMap(\.tagPaths)).count,
+                blockNames: note.blocks.count { $0.name != nil },
+                takeLabels: everyTake.count { $0.label != nil },
+                references: note.references.count, hasFloatingNotes: note.floatingNotes != nil))
+    }
+}

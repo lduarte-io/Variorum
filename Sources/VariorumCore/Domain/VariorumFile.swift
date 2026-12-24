@@ -1,8 +1,10 @@
 import Foundation
 
-/// **The Variorum file**: a note as one JSON document that another library can
-/// open. This is the full-fidelity form; `VariorumDocument` is the light text
-/// form a person can type, and the two share nothing.
+/// **The Variorum file**: a note as one JSON document, of one of two kinds. A
+/// working copy is the whole note, for another library to open and go on with
+/// (this file). A published file is what a reader gets (`Published`).
+/// `VariorumDocument` is the light text form a person can type; it shares
+/// nothing with either.
 ///
 /// PROVISIONAL: every name, field and spelling here may still change
 /// (`notes/plans/vx-24/format-memo.md`).
@@ -16,14 +18,14 @@ import Foundation
 ///   empty text; a take that is not in the file is absent. The two differ.
 /// - **The same note gives the same bytes** (`data(for:)`).
 ///
-/// `decode` checks the whole file and answers a whole note or a `Failure`
-/// naming what it found, never part of a note.
+/// Reading a file checks all of it, and answers the whole of what it holds or
+/// a `Failure` naming what was found, never a part.
 public enum VariorumFile {
     /// The `variorum` number this build writes, and the only one it reads.
     public static let version = 1
 
-    /// The `kind` field. Only a working copy is written or read so far.
-    public enum Kind: String, Equatable, Sendable {
+    /// The `kind` field.
+    public enum Kind: String, Codable, Equatable, Sendable {
         case working, published
     }
 
@@ -322,6 +324,21 @@ public enum VariorumFile {
         /// No `version` link ties the Version to a block of the note. That
         /// link is what makes it a Version of this note (I8).
         case versionNotLinked(version: String)
+
+        // A published file's own.
+
+        /// A field only a working copy has, in a file that says it is
+        /// published: `passages[0].chosen`.
+        case workingCopyField(at: String)
+        case passageWithoutTake(passage: String)
+        case noReading
+        /// The reading the file opens on is not one of its readings.
+        case openingNotInFile(String)
+        /// A pick of a passage or a take that is not in the file, or of
+        /// another passage's take.
+        case pickNotInFile(reading: String, passage: String, take: String)
+        /// The passage has several takes and the reading names none of them.
+        case readingWithoutPick(reading: String, passage: String)
     }
 
     // MARK: - Bytes
@@ -330,16 +347,42 @@ public enum VariorumFile {
     /// written that `workingCopy(from:)` refuses.
     public static func data(for note: Note) throws -> Data {
         try note.validate()
-        let encoder = JSONEncoder()
-        encoder.outputFormatting = [.prettyPrinted, .sortedKeys, .withoutEscapingSlashes]
-        return try encoder.encode(WorkingCopy(note: note))
+        return try encoded(WorkingCopy(note: note))
     }
 
     /// The note in a working copy's bytes, checked whole.
     public static func workingCopy(from data: Data) throws(Failure) -> Note {
-        let note: Note
+        let note = try decoded(WorkingCopy.self, from: data).note
+        try note.validate()
+        return note
+    }
+
+    /// What a file holds, of whichever kind it is.
+    public enum Opened: Equatable, Sendable {
+        case working(Note)
+        case published(Published)
+    }
+
+    /// Reads a file by what its bytes say it is, checked whole. A file's name
+    /// is never asked.
+    public static func open(_ data: Data) throws(Failure) -> Opened {
+        switch try decoded(Header.self, from: data).kind {
+        case .working: .working(try workingCopy(from: data))
+        case .published: .published(try published(from: data))
+        }
+    }
+
+    /// The one spelling both kinds are written in: the same value gives the
+    /// same bytes.
+    static func encoded(_ file: some Encodable) throws -> Data {
+        let encoder = JSONEncoder()
+        encoder.outputFormatting = [.prettyPrinted, .sortedKeys, .withoutEscapingSlashes]
+        return try encoder.encode(file)
+    }
+
+    static func decoded<File: Decodable>(_ type: File.Type, from data: Data) throws(Failure) -> File {
         do {
-            note = try JSONDecoder().decode(WorkingCopy.self, from: data).note
+            return try JSONDecoder().decode(type, from: data)
         } catch let failure as Failure {
             throw failure
         } catch let error as DecodingError {
@@ -347,8 +390,39 @@ public enum VariorumFile {
         } catch {
             throw .notJSON
         }
-        try note.validate()
-        return note
+    }
+
+    /// The two fields every kind of file opens with.
+    struct Header: Codable {
+        let kind: Kind
+
+        private enum CodingKeys: String, CodingKey { case variorum, kind }
+
+        init(kind: Kind) { self.kind = kind }
+
+        /// The number is asked first: what a later number's file holds, its
+        /// kind included, is not this build's to judge.
+        init(from decoder: any Decoder) throws {
+            let fields = try decoder.container(keyedBy: CodingKeys.self)
+            guard fields.contains(.variorum) else { throw Failure.notAVariorumFile }
+            let version = try fields.decode(Int.self, forKey: .variorum)
+            guard version == VariorumFile.version else { throw Failure.unsupportedVersion(version) }
+            let raw = try fields.decode(String.self, forKey: .kind)
+            guard let kind = Kind(rawValue: raw) else { throw Failure.unsupportedKind(raw) }
+            self.kind = kind
+        }
+
+        /// The header of a file that has to be of `kind`.
+        init(from decoder: any Decoder, only kind: Kind) throws {
+            try self.init(from: decoder)
+            guard self.kind == kind else { throw Failure.unsupportedKind(self.kind.rawValue) }
+        }
+
+        func encode(to encoder: any Encoder) throws {
+            var fields = encoder.container(keyedBy: CodingKeys.self)
+            try fields.encode(VariorumFile.version, forKey: .variorum)
+            try fields.encode(kind, forKey: .kind)
+        }
     }
 
     /// A name as the file and the store both keep it: verbatim, and nil when
@@ -499,22 +573,13 @@ private struct WorkingCopy: Codable {
 
     init(note: VariorumFile.Note) { self.note = note }
 
-    private enum HeaderKeys: String, CodingKey { case variorum, kind }
-
     init(from decoder: any Decoder) throws {
-        let header = try decoder.container(keyedBy: HeaderKeys.self)
-        guard header.contains(.variorum) else { throw VariorumFile.Failure.notAVariorumFile }
-        let version = try header.decode(Int.self, forKey: .variorum)
-        guard version == VariorumFile.version else { throw VariorumFile.Failure.unsupportedVersion(version) }
-        let kind = try header.decode(String.self, forKey: .kind)
-        guard kind == VariorumFile.Kind.working.rawValue else { throw VariorumFile.Failure.unsupportedKind(kind) }
+        _ = try VariorumFile.Header(from: decoder, only: .working)
         note = try VariorumFile.Note(from: decoder)
     }
 
     func encode(to encoder: any Encoder) throws {
-        var header = encoder.container(keyedBy: HeaderKeys.self)
-        try header.encode(VariorumFile.version, forKey: .variorum)
-        try header.encode(VariorumFile.Kind.working.rawValue, forKey: .kind)
+        try VariorumFile.Header(kind: .working).encode(to: encoder)
         try note.encode(to: encoder)
     }
 }
@@ -806,7 +871,7 @@ extension KeyedEncodingContainer {
 
 extension VariorumFile.Failure {
     /// Foundation's answer in the format's words: the place, never the type.
-    fileprivate init(_ error: DecodingError) {
+    init(_ error: DecodingError) {
         let path: [any CodingKey] =
             switch error {
             case .keyNotFound(let key, let context): context.codingPath + [key]
@@ -820,12 +885,17 @@ extension VariorumFile.Failure {
             if case .dataCorrupted = error { self = .notJSON } else { self = .notAVariorumFile }
             return
         }
-        self = .malformed(at: path.reduce(into: "") { place, key in
+        self = .malformed(at: Self.place(path))
+    }
+
+    /// Where in a file: `blocks[2].takes[0].text`.
+    static func place(_ path: [any CodingKey]) -> String {
+        path.reduce(into: "") { place, key in
             if let index = key.intValue {
                 place += "[\(index)]"
             } else {
                 place += place.isEmpty ? key.stringValue : ".\(key.stringValue)"
             }
-        })
+        }
     }
 }
