@@ -12,8 +12,7 @@ import VariorumCore
 /// beyond reach would tell the client that a book it cannot see holds a claim on
 /// the note — the fact A-809-4 keeps unsaid in `add_note_to_book`'s refusal. Such a
 /// row then carries no `why`, the shape a row older than the stamp has, so the
-/// absence says nothing (PROVISIONAL, `notes/plans/vx-1169-execution-plan.md`
-/// P-1169-B2a-1).
+/// absence says nothing (A-1169-9, `notes/plans/vx-1169-execution-plan.md`).
 enum MCPArrivals {
     /// The row's `why`, nil when there is none to give. `readsBook` is the one rule's
     /// answer for a book, never spending. ∝ the note's memberships, and only for a

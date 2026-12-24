@@ -1,0 +1,303 @@
+import Dependencies
+import Foundation
+import GRDB
+import MCP
+import Testing
+
+@testable import VariorumCore
+@testable import VariorumMCP
+@testable import VariorumMCPSocket
+
+// **A NOTE TAKEN OUT OF REACH STOPS SHOWING THROUGH**
+// (`notes/plans/vx-1169-execution-plan.md` §13, O-1) — end to end over a real socket. The
+// two-store catalog asks a client that never reached the hidden things; this suite asks
+// one that DID, on the connection it read them on: everything is asked while it reads the
+// note, the note is taken out of its reach, and everything is asked again.
+//
+// Two stores are built through the same calls. The SUBJECT — a starred, sealed note with
+// a locked take, a reference and a deleted comment, in a starred book of its own, waiting
+// at another book's Arrivals — is minted in the first alone, by its own operations value
+// with its own ids and clock (`hiddenOperations`), so every other row aligns. The second
+// store is the one where it never existed; it is asked with the same strings, which name
+// nothing there. For every way out of reach and every arm:
+//
+// - BEFORE, the first store's answer shows the subject and differs from the second's (an
+//   arm that never showed it proves nothing);
+// - AFTER, the two answers are byte-identical and no id of the subject is in either;
+// - an arm that then refuses speaks the one not-shared shape, and an id naming nothing in
+//   the SAME store hears the same bytes.
+//
+// A new answer joins by adding its arms (`arms`, or an extension's list summed into it)
+// and, where it reads a fact the subject does not wear yet, that fact in `mintSubject`.
+
+private func spec(
+    _ rung: MCPGrantRule.Rung, _ kind: MCPGrantRule.ScopeKind, _ id: String
+) -> Operations.MCPGrantSpec {
+    .init(rung: rung, scopeKind: kind, scopeID: id, duration: .always)
+}
+
+private func s(_ string: String) -> Value { .string(string) }
+
+/// How the subject leaves the client's reach.
+enum OutOfReach: String, CaseIterable, Sendable {
+    /// The grants naming the note and its book, revoked.
+    case itsOwnGrantRevoked
+    /// The wing grant that reached both, revoked.
+    case theWingGrantRevoked
+    /// The wing grant changed to a grant on one book, which the note is not in — it only
+    /// waits at that book's Arrivals.
+    case theWingGrantNarrowedToABook
+    /// The note and its book marked Private, the wing grant standing.
+    case madePrivate
+
+    var startsFromTheWing: Bool { self != .itsOwnGrantRevoked }
+}
+
+/// The ids the arms name. The subject's are minted in one store and name nothing in the
+/// other.
+struct ReachWorld: Sendable {
+    var studio = "", idea = "", lisbon = "", ideas = "", kept = "", waiter = ""
+    // The subject.
+    var gone = "", itsBook = ""
+
+    /// The Arrivals cursor a page ending on the subject gives: it rang first.
+    var cursorOnGone: String { PageCursor(shape: .waiting, key: "0", id: gone).encoded }
+}
+
+/// One call, asked before and after.
+struct ReachArm: Sendable {
+    /// What the arm answers once the subject is out of reach.
+    enum After: Sendable {
+        /// The listing of what is left.
+        case lists
+        /// The one not-shared shape for a note or a book: the same as `missing` hears.
+        case refuses(MCPRefusalCopy.Target, missing: [String: Value])
+        /// The stale-cursor sentence.
+        case stale
+        /// Whatever the wing's own grant leaves: refused with it, listed while it stands.
+        case followsTheWing
+    }
+
+    let label: String
+    let tool: String
+    /// What A's answer holds while the client reads the subject.
+    let shows: @Sendable (ReachWorld) -> [String]
+    var after = After.lists
+    /// Only a wing grant reaches this arm's place, so it is not asked where the subject
+    /// is reached by its own grants.
+    var needsTheWing = false
+    let args: @Sendable (ReachWorld) -> [String: Value]
+}
+
+@Suite("VX-1169 — a note taken out of reach stops showing through", .serialized)
+struct MCPNarrowAndRevokeServerTests {
+    static let arms: [ReachArm] = starArms + readFactsArms + arrivalsArms
+
+    // MARK: - The arms
+
+    /// `starred` on `list_notes` and `list_books` rows, in every shape that lists the
+    /// subject.
+    static let starArms: [ReachArm] = [
+        ReachArm(label: "list_notes · everything shared", tool: "list_notes", shows: starredNote) { _ in [:] },
+        ReachArm(label: "list_notes · by its tag", tool: "list_notes", shows: starredNote) { _ in ["tag": s("idea")] },
+        ReachArm(label: "list_notes · the wing", tool: "list_notes", shows: starredNote, after: .followsTheWing,
+                 needsTheWing: true) { w in ["wing_id": s(w.studio)] },
+        ReachArm(label: "list_notes · a gathering that assembles it", tool: "list_notes", shows: starredNote,
+                 after: .followsTheWing, needsTheWing: true) { w in ["book_id": s(w.ideas)] },
+        ReachArm(label: "list_notes · that gathering, paged", tool: "list_notes", shows: starredNote,
+                 after: .followsTheWing, needsTheWing: true) { w in ["book_id": s(w.ideas), "limit": .int(1)] },
+        ReachArm(label: "list_notes · its own book", tool: "list_notes", shows: starredNote,
+                 after: .refuses(.book, missing: ["book_id": s("no-such-book")])) { w in ["book_id": s(w.itsBook)] },
+        ReachArm(label: "list_books", tool: "list_books", shows: { w in
+            [#""id":"\#(w.itsBook)""#, "Its own book", #""starred":true"#]
+        }) { _ in [:] },
+        ReachArm(label: "list_books · archived ones too", tool: "list_books", shows: { w in [w.itsBook] }) { _ in
+            ["include_archived": true] },
+    ]
+
+    /// What `read_note` carries: `locked`, `sealed`, `with_references`,
+    /// `with_deleted_comments`, alone, together and paged.
+    static let readFactsArms: [ReachArm] = [
+        reading("with ids (a locked take, a sealed note)", ["with_ids": true], [#""locked":true"#, #""sealed":true"#]),
+        reading("ids_only", ["ids_only": true], [#""locked":true"#, #""sealed":true"#]),
+        reading("its references", ["with_references": true], ["zebra.example"]),
+        reading("its deleted comments", ["with_deleted_comments": true], ["zebra, taken back"]),
+        reading("every ask, paged", ["with_references": true, "with_deleted_comments": true, "with_tray": true, "limit": 1],
+                ["zebra.example", "zebra, taken back", #""sealed":true"#]),
+    ]
+
+    /// `list_arrivals`: the rows, `waiting_count`, a page, a cursor given while the note
+    /// was read, and the note's own book.
+    static let arrivalsArms: [ReachArm] = [
+        ReachArm(label: "list_arrivals · the book it waits at", tool: "list_arrivals", shows: { w in
+            [w.gone, "another-client", "Zebra reasons.", #""waiting_count":2"#]
+        }) { w in ["book_id": s(w.lisbon)] },
+        ReachArm(label: "list_arrivals · that book, paged", tool: "list_arrivals", shows: { w in
+            [w.gone, #""next_cursor":"\#(w.cursorOnGone)""#, #""waiting_count":2"#]
+        }) { w in ["book_id": s(w.lisbon), "limit": .int(1)] },
+        ReachArm(label: "list_arrivals · resumed from the cursor that named it", tool: "list_arrivals", shows: { w in
+            [w.waiter, #""waiting_count":2"#]
+        }, after: .stale) { w in ["book_id": s(w.lisbon), "cursor": s(w.cursorOnGone)] },
+        ReachArm(label: "list_arrivals · its own book", tool: "list_arrivals", shows: { _ in [#""arrivals":[]"#] },
+                 after: .refuses(.book, missing: ["book_id": s("no-such-book")])) { w in ["book_id": s(w.itsBook)] },
+    ]
+
+    private static let starredNote: @Sendable (ReachWorld) -> [String] = { w in
+        [#""id":"\#(w.gone)","starred":true"#]
+    }
+
+    private static func reading(_ label: String, _ asks: [String: Value], _ shows: [String]) -> ReachArm {
+        ReachArm(
+            label: "read_note · \(label)", tool: "read_note", shows: { w in [w.gone] + shows },
+            after: .refuses(.note, missing: asks.merging(["note_id": s("no-such-note")]) { $1 })
+        ) { w in asks.merging(["note_id": s(w.gone)]) { $1 } }
+    }
+
+    // MARK: - The world
+
+    /// What both stores hold: Studio, its starred book "Lisbon" (one starred member, one
+    /// note waiting at its Arrivals) and a gathering of #idea.
+    private func build(_ h: ServerHarness) throws -> ReachWorld {
+        let ops = h.operations
+        var w = ReachWorld()
+        w.studio = try ops.createWing(name: "Studio").id
+        w.idea = try ops.createTag(name: "idea", wingID: w.studio).id
+        w.lisbon = try ops.createReading(name: "Lisbon", kind: .book, wingId: w.studio).id
+        w.ideas = try ops.createReading(
+            name: "Ideas", kind: .gathering, querySpec: try RuleGrammar.encode(.tag(w.idea)), wingId: w.studio).id
+        for title in ["kept", "waiter"] {
+            let note = try ops.createPost(title: title, wingId: w.studio)
+            _ = try ops.newBlock(in: note.id, text: "\(title) words.", registeringUndo: false)
+            _ = try ops.applyTag(w.idea, toPost: note.id)
+            if title == "kept" { w.kept = note.id } else { w.waiter = note.id }
+        }
+        _ = try ops.addPostToReading(w.kept, to: w.lisbon)
+        _ = try ops.proposeNoteToBook(
+            w.waiter, book: w.lisbon, provenance: .proposed(client: "claude-code", reason: "Stays."), undoLabel: "rung")
+        for target in [StarTarget.post(w.kept), .reading(w.lisbon)] { try ops.setStarred(target, starred: true) }
+        return w
+    }
+
+    /// THE SUBJECT, wearing every fact an arm reads — on `hidden`'s ids and clock (a day
+    /// behind, so it leads the Arrivals and the gathering, and so their first pages).
+    private func mintSubject(_ hidden: Operations, _ w: inout ReachWorld) throws {
+        let note = try hidden.createPost(title: "gone", wingId: w.studio)
+        let block = try hidden.newBlock(in: note.id, text: "zebra words.", registeringUndo: false)
+        let take = try hidden.branchVariant(block.block.id, from: block.variant.id)
+        try hidden.lockVariant(take.id)
+        let comment = try hidden.addBlockComment(to: block.block.id, text: "zebra, taken back")
+        try hidden.deleteBlockComment(comment.id)
+        _ = try hidden.addReference(to: note.id, kind: .url, name: "zebra.example", url: "https://zebra.example")
+        let book = try hidden.createReading(name: "Its own book", kind: .book, wingId: w.studio)
+        _ = try hidden.addPostToReading(note.id, to: book.id)
+        _ = try hidden.applyTag(w.idea, toPost: note.id)
+        _ = try hidden.proposeNoteToBook(
+            note.id, book: w.lisbon, provenance: .proposed(client: "another-client", reason: "Zebra reasons."),
+            undoLabel: "rung")
+        for target in [StarTarget.post(note.id), .reading(book.id)] { try hidden.setStarred(target, starred: true) }
+        try hidden.lockPost(note.id)
+        w.gone = note.id
+        w.itsBook = book.id
+    }
+
+    private struct Said: Equatable {
+        let text: String
+        let isError: Bool
+    }
+
+    /// One store's transcript: every arm asked, the subject taken out of reach, every arm
+    /// asked again on the same connection — and what an id naming nothing hears there.
+    /// `subject` nil mints it (the first store); else its ids are only passed as strings.
+    private func transcript(
+        _ way: OutOfReach, subject: ReachWorld?
+    ) async throws -> (world: ReachWorld, before: [String: Said], after: [String: Said], missing: [String: Said]) {
+        let h = try ServerHarness()
+        defer { h.tearDown() }
+        return try await h.within {
+            var w = try build(h)
+            let hidden = hiddenOperations(h)
+            if let subject {
+                w.gone = subject.gone
+                w.itsBook = subject.itsBook
+            } else {
+                try mintSubject(hidden, &w)
+            }
+            let connection = try await h.connect(as: "claude-code")
+            // Standing in every way: the waiting note's own grant, so what is left at
+            // Lisbon's Arrivals is still there to be counted.
+            _ = try h.approve("claude-code", spec(.read, .note, w.waiter))
+            let client = try h.client("claude-code").id
+            var reaching: [String] = []
+            if way.startsFromTheWing {
+                reaching = [try h.operations.grantMCPAccess(client, spec(.read, .wing, w.studio))]
+            } else if subject == nil {
+                reaching = [try hidden.grantMCPAccess(client, spec(.read, .note, w.gone)),
+                            try hidden.grantMCPAccess(client, spec(.read, .book, w.itsBook))]
+            }
+            if way != .theWingGrantNarrowedToABook {
+                _ = try h.operations.grantMCPAccess(client, spec(.read, .book, w.lisbon))
+            }
+            func ask(_ tool: String, _ arguments: [String: Value]) async throws -> Said {
+                let answer = try await connection.client.callTool(name: tool, arguments: arguments)
+                return Said(text: text(answer), isError: answer.isError == true)
+            }
+            var before: [String: Said] = [:], after: [String: Said] = [:], missing: [String: Said] = [:]
+            let arms = Self.arms.filter { way.startsFromTheWing || !$0.needsTheWing }
+            for arm in arms { before[arm.label] = try await ask(arm.tool, arm.args(w)) }
+            switch way {
+            case .itsOwnGrantRevoked, .theWingGrantRevoked:
+                try h.operations.revokeMCPGrants(reaching)
+            case .theWingGrantNarrowedToABook:
+                _ = try h.operations.grantMCPAccess(client, spec(.read, .book, w.lisbon), replacing: reaching)
+            case .madePrivate:
+                if subject == nil {
+                    _ = try hidden.setNotePrivate(w.gone, true)
+                    _ = try hidden.setBookPrivate(w.itsBook, true)
+                }
+            }
+            for arm in arms {
+                after[arm.label] = try await ask(arm.tool, arm.args(w))
+                if case .refuses(_, let arguments) = arm.after { missing[arm.label] = try await ask(arm.tool, arguments) }
+            }
+            await h.hangUp(connection)
+            return (w, before, after, missing)
+        }
+    }
+
+    // MARK: - The pin
+
+    @Test(arguments: OutOfReach.allCases)
+    func whatLeftTheClientsReachAnswersAsIfItHadNeverBeen(_ way: OutOfReach) async throws {
+        let with = try await transcript(way, subject: nil)
+        let without = try await transcript(way, subject: with.world)
+        let w = with.world
+        for arm in Self.arms where way.startsFromTheWing || !arm.needsTheWing {
+            let label = "\(way.rawValue) · \(arm.label)"
+            let read = try #require(with.before[arm.label]), never = try #require(without.before[arm.label])
+            #expect(!read.isError && read != never, "\(label): read before, and only there:\n\(read.text)\n\(never.text)")
+            for shown in arm.shows(w) { #expect(read.text.contains(shown), "\(label): \(shown) in \(read.text)") }
+
+            let left = try #require(with.after[arm.label]), none = try #require(without.after[arm.label])
+            #expect(left == none, "\(label) still shows what left the client's reach:\n\(left.text)\n\(none.text)")
+            #expect(MCPTwoStoreCatalogServerTests.hiddenIDs(in: left.text).isEmpty, "\(label): \(left.text)")
+            #expect(!left.text.lowercased().contains("zebra"), "\(label): \(left.text)")
+            switch arm.after {
+            case .lists:
+                #expect(!left.isError, "\(label): \(left.text)")
+            case .followsTheWing:
+                #expect(left.isError == (way != .madePrivate), "\(label): \(left.text)")
+            case .stale:
+                #expect(left == Said(text: MCPReadTools.staleCursorMessage, isError: true), "\(label): \(left.text)")
+            case .refuses(let target, _):
+                #expect(left == Said(text: MCPRefusalCopy.words(.notShared, target), isError: true), "\(label): \(left.text)")
+                #expect(with.missing[arm.label] == left, "\(label): an id naming nothing hears the same")
+            }
+        }
+    }
+
+    /// Every arm's label is its own, and names a tool the door declares.
+    @Test func everyArmIsItsOwnCall() {
+        #expect(Set(Self.arms.map(\.label)).count == Self.arms.count)
+        for arm in Self.arms { #expect(MCPToolCatalog.declaration(named: arm.tool) != nil, "\(arm.tool)") }
+    }
+}
