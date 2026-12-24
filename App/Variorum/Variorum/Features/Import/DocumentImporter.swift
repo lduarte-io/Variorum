@@ -60,6 +60,8 @@ nonisolated enum DocumentImportFailure: Error, Equatable, Sendable {
     /// operation's own check. The failure can carry the file's own text, so the
     /// door says its `importRefusal` and nothing else of it.
     case variorumFile(VariorumFile.Failure, fileName: String)
+    /// A Variorum file cut short, or no longer whole JSON for another reason.
+    case cutShort(String)
     /// A picked folder holds a Variorum file, whole or damaged: its path in the
     /// folder (P-24-4, `notes/plans/vx-24-execution-plan.md` §6g).
     case variorumFileInFolder(String, folder: String)
@@ -261,11 +263,7 @@ enum DocumentImporter {
     nonisolated private static func readFile(_ url: URL) throws -> DocumentImportItem {
         let name = url.lastPathComponent
         guard let data = bytes(of: url) else { throw DocumentImportFailure.unreadable(name) }
-        do throws(VariorumFile.Failure) {
-            if let file = try variorumFile(in: data) { return .variorumFile(file, fileName: name) }
-        } catch {
-            throw DocumentImportFailure.variorumFile(error, fileName: name)
-        }
+        if let file = try variorumFile(in: data, named: name) { return .variorumFile(file, fileName: name) }
         // The extension is asked only of a file that is not a Variorum file.
         guard VariorumDocumentFolder.isImportable(name) else {
             throw DocumentImportFailure.notADocument(name)
@@ -278,19 +276,31 @@ enum DocumentImporter {
     }
 
     /// The Variorum file these bytes are, or nil when they are none and the text
-    /// format reads them. Anything else the check finds is a Variorum file with
-    /// something wrong in it, and its bytes are never text.
+    /// format reads them. Anything else is a Variorum file with something wrong
+    /// in it, and its bytes are never text.
     nonisolated private static func variorumFile(
-        in data: Data
-    ) throws(VariorumFile.Failure) -> VariorumFile.Opened? {
+        in data: Data, named name: String
+    ) throws(DocumentImportFailure) -> VariorumFile.Opened? {
         do throws(VariorumFile.Failure) {
             return try VariorumFile.open(data)
         } catch {
             switch error {
+            case .notJSON where opensAsAnObject(data): throw .cutShort(name)
             case .notJSON, .notAVariorumFile: return nil
-            default: throw error
+            default: throw .variorumFile(error, fileName: name)
             }
         }
+    }
+
+    /// `{` and then `"`, whitespace and a byte-order mark passed over: how every
+    /// Variorum file opens, and how no header line of the text format does
+    /// (`{t:"…"}`, `{#…}`). Asked of bytes that are not JSON, it tells a file cut
+    /// short from text. No field is looked for: the cut may have taken it.
+    nonisolated private static func opensAsAnObject(_ data: Data) -> Bool {
+        let byteOrderMark: [UInt8] = [0xEF, 0xBB, 0xBF]
+        let text = data.starts(with: byteOrderMark) ? data.dropFirst(byteOrderMark.count) : data
+        var opening = text.lazy.filter { ![0x20, 0x09, 0x0A, 0x0D].contains($0) }.makeIterator()
+        return opening.next() == UInt8(ascii: "{") && opening.next() == UInt8(ascii: "\"")
     }
 
     nonisolated private static func readFolder(_ url: URL) throws -> DocumentImportItem {
@@ -322,7 +332,7 @@ enum DocumentImporter {
             guard let data = bytes(of: item) else {
                 throw DocumentImportFailure.unreadable("\(folderName)/\(relative)")
             }
-            if isVariorumFile(data) {
+            if isVariorumFile(data, named: relative) {
                 variorumFiles.append(relative)
             } else {
                 files.append(.init(relativePath: relative, contents: decoded(data)))
@@ -342,8 +352,8 @@ enum DocumentImporter {
     }
 
     /// Whole or damaged, bytes that are a Variorum file.
-    nonisolated private static func isVariorumFile(_ data: Data) -> Bool {
-        do { return try variorumFile(in: data) != nil } catch { return true }
+    nonisolated private static func isVariorumFile(_ data: Data, named name: String) -> Bool {
+        do { return try variorumFile(in: data, named: name) != nil } catch { return true }
     }
 
     /// Mapped: the panel offers every file, and one that is no Variorum file and

@@ -12,8 +12,8 @@
 //  fixed by opening it at that line.
 //
 //  A Variorum file (a working copy, a published file) has words of its own:
-//  its receipt and its place in a folder are here, and what is wrong inside one
-//  is `VariorumFile.Failure.importRefusal`, in core
+//  its receipt, its place in a folder and a file cut short are here, and what is
+//  wrong inside one is `VariorumFile.Failure.importRefusal`, in core
 //  (`notes/plans/vx-24/sitting-2-the-screens.html` §4).
 //
 
@@ -122,6 +122,9 @@ nonisolated enum DocumentImportCopy {
             return refusal(failure, folder: folder)
         case .variorumFile(let failure, let fileName):
             return failure.importRefusal(fileNamed: fileName)
+        case .cutShort(let name):
+            return "\u{201C}\(name)\u{201D} is damaged: it is cut short, or part of it cannot be read. "
+                + "Nothing was imported."
         case .variorumFileInFolder(let path, let folder):
             return "Couldn\u{2019}t import \u{201C}\(folder)\u{201D} \u{2014} \u{201C}\(path)\u{201D} is a Variorum "
                 + "file, and a folder brings in only text files. Import that file by itself, then the folder without it."

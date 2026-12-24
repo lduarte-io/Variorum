@@ -393,6 +393,66 @@ struct VariorumFileImportTests {
         }
     }
 
+    private static func cutShort(_ name: String) -> String {
+        "“\(name)” is damaged: it is cut short, or part of it cannot be read. Nothing was imported."
+    }
+
+    /// As a download that stopped leaves it. No name and no place of the cut
+    /// turns the file's own code into the text of a note.
+    @Test func aFileCutShortIsRefusedAsDamaged() async throws {
+        try await withDoorSession { session in
+            for whole in [try Self.bytes(Self.platform()), try Self.bytes(Self.edition)] {
+                let cut = whole.dropLast(40)
+                #expect(throws: VariorumFile.Failure.notJSON) { try VariorumFile.open(cut) }
+                for name in ["Platform.variorum", "Platform.json", "Platform.md"] {
+                    try await withFiles([name: cut]) { root in
+                        let says = try await refusal(session) {
+                            await DocumentImporter.importURLs([root.appendingPathComponent(name)], session: session)
+                        }
+                        #expect(says == Self.cutShort(name))
+                    }
+                }
+            }
+            #expect(try await notes(session) == [])
+        }
+    }
+
+    @Test func itIsRefusedWhereverTheCutFalls() async throws {
+        let whole = try Self.bytes(Self.platform())
+        var cuts = stride(from: 5, to: whole.count, by: 97).map { whole.prefix($0) } + [whole.dropLast()]
+        // Inside a letter; and saved again by a program that opens a file with
+        // a byte-order mark, or with blank lines.
+        cuts += [text(#"{ "title": "Caf"#) + [0xC3], [0xEF, 0xBB, 0xBF] + whole.dropLast(40), text(" \r\n\t") + whole.dropLast(40)]
+        let files = Dictionary(uniqueKeysWithValues: cuts.enumerated().map { ("\($0).md", $1) })
+        try await withFiles(files) { root in
+            for name in files.keys {
+                guard case .failure(let failure) = DocumentImporter.plan([root.appendingPathComponent(name)]) else {
+                    Issue.record("\(name), of \(files[name]?.count ?? 0) bytes, was read as text")
+                    continue
+                }
+                #expect(DocumentImportCopy.refusal(failure) == Self.cutShort(name))
+            }
+        }
+    }
+
+    /// `{` and then `"` is how a broken file is told. The text format's header
+    /// tokens never open so, nor does a brace before prose.
+    @Test func textThatOpensWithABraceIsStillText() async throws {
+        try await withDoorSession { session in
+            for (name, contents, title, landed) in [
+                ("a.md", "{t:\"Words\"}\n\nOne.", "Words", ["One."]), ("b.txt", "{#poems/night}\n\nOne.", "b", ["One."]),
+                ("c.variorum", "{ and so it began.", "c", ["{ and so it began."]), ("d.md", "{\n\nOne.", "d", ["{", "One."]),
+            ] {
+                try await withFiles([name: text(contents)]) { root in
+                    let speech = await DocumentImporter.importURLs([root.appendingPathComponent(name)], session: session)
+                    #expect(speech.text == "Imported “\(title)” to the Pool · ⌥⌘Z undoes")
+                    let note = try #require(try await self.contents(session, of: speech))
+                    #expect(note.blocks.map { $0.takes[0].text } == landed)
+                }
+            }
+        }
+    }
+
     /// The two refusals the screens page draws, word for word.
     @Test func theDrawnRefusalsAreWhatTheDoorSays() {
         #expect(DocumentImportCopy.refusal(.variorumFile(.unsupportedVersion(2), fileName: "Platform.variorum"))
@@ -459,6 +519,7 @@ struct VariorumFileImportTests {
             for (path, contents) in [
                 ("one/Platform.variorum", good), ("Platform.md", good), ("one/two/Platform.txt", try Self.bytes(Self.edition)),
                 ("one/Platform.variorum", text(#"{ "variorum": 1, "kind": "working" }"#)),
+                ("one/Platform.variorum", good.dropLast(40)), ("Platform.md", try Self.bytes(Self.edition).dropLast(40)),
             ] {
                 try await withFiles(["a.md": text("Fine."), "one/b.md": text("Fine."), path: contents]) { root in
                     let says = try await refusal(session) { await DocumentImporter.importURLs([root], session: session) }
