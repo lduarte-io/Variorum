@@ -4,10 +4,11 @@
 //
 //  **A LAUNCH'S FIRST KEYBOARD, IN THE CAPTURE BOX AND IN A PLAIN FIELD.** A
 //  launch's first keyboard waits longer before it rises than a later one does,
-//  with the main thread held. This reads whose wait that is: the app is launched
-//  again and again, each time a fresh process, and its first keyboard is the
-//  capture box's in one launch and the Library's search's in the next, turn about,
-//  so neither field is measured on an earlier or a later stretch than the other.
+//  with the main thread held. This reads whether that is the box's own: the app is
+//  launched again and again, each time a fresh process, and its first keyboard is
+//  the capture box's in one launch and the Library's search's in the next, turn
+//  about, so neither field is measured on an earlier or a later stretch than the
+//  other. A field outside this app's shell is not measured.
 //
 //  HOW IT READS THE APP, and what it needs to run: as `MobileCaptureBoxTapUITests`
 //  does, whose shared case it builds on. The clock starts at the finger's touch.

@@ -9,16 +9,24 @@
 //  box's body. The record is `notes/plans/fixes/vm-296-capture-box-lags.md`
 //  (§3.4 the road as traced by reading; §10.2 this instrument).
 //
+//  **ITS COUNTS ARE NOT TO BE USED, AND IT FAILS EVERY TIME IT IS RUN.** A real
+//  software keyboard rises beside the stand-in here, in every tap, and its layout
+//  passes are counted with the stand-in's. The test hears it (`RealKeyboardEar`)
+//  and fails itself on it. The counts that stand are `MobileCaptureBoxTapUITests`',
+//  taken with the real keyboard alone. This one is of use again once nothing but
+//  the stand-in rises in it.
+//
 //  **IT RECORDS; IT ASSERTS NO COUNT.** The only assertions keep the instrument
 //  honest: every site is alive, the box took the caret, the stand-in reached the
-//  layout, no real keyboard rose beside it, every series gathered its runs. The
-//  counts come out as greppable lines:
+//  layout, no real keyboard rose beside it, every series has a sample for each
+//  tap. The counts come out as greppable lines:
 //    `VM296-TAP|hosted|<arm>|<series>|n=<runs>|median=…|min=…|max=…|count`
 //  and one timeline a run (`VM296-TAP|hosted|<arm>|timeline|…`).
 //
 //  ## The keyboard is stood in, and what that does not reproduce
 //
-//  This host raises no software keyboard, and a finger cannot be driven in it.
+//  A finger cannot be driven in this host, and the keyboard is meant to be the
+//  stand-in alone.
 //  · The caret: `becomeFirstResponder()` on the field's own backing text view —
 //    UIKit's focus road, which the box's `@FocusState`, its report to the model
 //    and the shelf's split all follow (`accessibilityActivate()` answers false on
@@ -28,14 +36,18 @@
 //    notifications, which wake the shell's real `MobileKeyboardFloorProbe` — so
 //    the shell's two state writes come from where the app's come from, and the
 //    `heldKeyboard` seam is not used.
+//  · The real keyboard is NOT kept down by it: the simulator's hardware keyboard,
+//    attached from inside the test's own process (`attachTheHardwareKeyboard()`),
+//    does not stop a focused field from raising the software one.
 //  · NOT the keyboard's own region: a screen that ignores the keyboard (Write)
 //    would shrink here too, so this stands in for the three roots only. NOT the
 //    real gaps: the wait before the rise and its length are the constants below;
 //    `MobileCaptureBoxTapUITests` reads the real ones.
 //
-//  Two arms: the inset arriving AT ONCE, which has no frames in it and so gives
-//  the count a later test can hold; and ANIMATED over the keyboard's length,
-//  which shows whether a body runs once for the change or once for every frame.
+//  Two arms: the inset arriving AT ONCE, with no frames in it, the arm whose count
+//  could be asserted if the stand-in were alone; and ANIMATED over the keyboard's
+//  length, which shows whether a body runs once for the change or once for every
+//  frame.
 //
 //  ## Gated
 //
@@ -193,8 +205,8 @@ struct MobileCaptureBoxTapTests {
 
 // MARK: - The stand-in
 
-/// A software keyboard's two effects without one: the room it takes, and what
-/// it announces (the suite's header says what that leaves out).
+/// A software keyboard's two effects made by hand: the room it takes, and what it
+/// announces (the suite's header says what that leaves out).
 @MainActor
 struct StandInKeyboard {
     nonisolated enum Rise: String, CaseIterable, Sendable {
@@ -258,8 +270,9 @@ struct StandInKeyboard {
         ])
     }
 
-    /// The simulator's hardware keyboard attached, so a focused field raises no
-    /// software one (GraphicsServices' setter, the UI tests' road the other way).
+    /// The simulator's hardware keyboard attached (GraphicsServices' setter, the UI
+    /// tests' road the other way). Called from inside the test's own process it does
+    /// NOT keep the software keyboard down: one still rises for the focused field.
     static func attachTheHardwareKeyboard() {
         typealias Setter = @convention(c) (Bool, Int32) -> Void
         guard let handle = dlopen("/System/Library/PrivateFrameworks/GraphicsServices.framework/GraphicsServices", RTLD_NOW),
