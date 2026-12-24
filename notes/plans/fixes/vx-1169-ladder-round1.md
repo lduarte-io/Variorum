@@ -121,9 +121,9 @@ I also checked the shared-helper moves (`wingsInOrder`, `noteIDs`, `archiveFence
 | 6 | NIT: the description's order clause | AGREE | none applies | DONE (`ab2a640d6`), compiled and read by the suites | GREEN, with finding 1's run |
 | — | `notes/MCPSpec.md`'s THE READS brought level; the audit and the guide checked | — | — | DONE (`1a9b61abd`), level with the code since findings 1 and 3 landed. The audit and the guide were read: no sentence there is made false, and the guide's pin on this description's words is untouched by the new clause (read by hand) | — |
 | 4 | MINOR: the question to the author | AGREE | none applies | the orchestrator's | — |
-| — | The comment pass; the touched suites with the two-store walk and the narrow-and-revoke suite, last | — | — | NOT STARTED | PENDING |
+| — | The comment pass; the touched suites with the two-store walk and the narrow-and-revoke suite, last | — | — | DONE | GREEN (below) |
 
-### Step 1 — agree or dispute (each traced in the code; nothing run yet)
+### Step 1 — agree or dispute (each traced in the code, before anything was run)
 
 **Finding 1 — AGREE.** The mechanism, traced:
 
@@ -144,7 +144,7 @@ I also checked the shared-helper moves (`wingsInOrder`, `noteIDs`, `archiveFence
 
 The three rows of `owned_elsewhere` and `journal_filing` are the ownership consult's own table, `OwnershipDecision.verdict(targetOwned:note:)`: a plain target refuses a note owned elsewhere, an owned target a note membered elsewhere. So the amended rule is that one verdict, decided over only the books this client reads — which is what `add_note_to_book`'s refusal already does (`MCPHiddenCause`, A-809-4) — and it is built as that call, not as a second spelling of the two arms.
 
-*States neither arm explains with everything readable:* two, both reported below and neither built around — what stands after the reason has gone (F-L1-2), and one the sync repair can stamp beside a gathering's leftover row (F-L1-3, read in the code, not run).
+*States neither arm explains with everything readable:* two, both reported to the orchestrator and neither built around — what stands after the reason has gone (F-L1-2), and one the sync repair can stamp beside a gathering's leftover row (F-L1-3, read in the code, not run).
 
 **Finding 2 — AGREE.** Every writer of a live arrival row stamps a cause today: `materializeIntake` (tagged, starred, rule_edit, backfill, catchup), `proposeNoteToBook`, `bellAtDailyDoor`, `enforceOwnershipAfterRevival`, the two repairs and the wing mend; the un-bind's flip and the frozen loser's are tombstones, never listed. So on a recent row the missing key is not "a row from before causes were stamped", and both sentences are false as they stand. The disposition's list of what it can mean is two readings short (F-L1-1).
 
@@ -159,7 +159,7 @@ The three rows of `owned_elsewhere` and `journal_filing` are the ownership consu
 ### Findings of this session
 
 - **F-L1-1 (what a missing `why` can also mean; for finding 2's text).** Besides the two the disposition names: (a) the book that was the reason has let the note go since, or stopped owning its notes (F-L1-2), so nothing explains the row any longer whoever asks; (b) a row an older copy of the app wrote and sync brought here, unstamped. Neither can be told from the hidden book by the client. And one thing makes the inference stronger, not weaker: a row sent back to waiting keeps its old place in the list while its `waiting_since` is the later moment, so a client that compares neighbours can tell a sent-back row from a fresh one even where `why` is missing. It is the same one bit (something keeps this note waiting), never which book. The text says all of it.
-- **F-L1-2 (the reason gone; reported, not built around).** The stamp is a fact of a moment. Afterwards the standing book can let the note go, go to the Trash, or stop owning, and the asked book can stop owning; the row still waits with its stored word, and neither arm explains it even with everything readable. The rule as amended says the cause "only while" a readable book explains it, so the row then carries no `why`, while her own row goes on saying the stored cause. That is A-1169-9's letter and it was so before the amendment; it is recorded because nothing said it.
+- **F-L1-2 (the reason gone; reported, not built around).** The stamp is a fact of a moment. Afterwards the standing book can let the note go, go to the Trash, or stop owning, and the asked book can stop owning; the row still waits with its stored word, and neither arm explains it even with everything readable. The rule as amended says the cause "only while" a readable book explains it, so the row then carries no `why`, while her own row goes on saying the stored cause. That is A-1169-9's letter and it was so before the amendment; it is recorded because nothing said it. One such end is pinned: the asked book stops owning, and the row says no cause to a client that reads both books.
 - **F-L1-3 (a stamped state no book explains; read in the code, NOT run; `Sync/`, so nothing is changed here).** The local pass reads members of BOOKS only (`r.kind = 'book'`), and `repairOwnedExclusivity`'s query has no such clause. If one device un-binds a book into a gathering while another files a note into it, the merge leaves a live member row on a gathering, which holds nothing on every surface; a later claim by an owned book would then be demoted beside it, and the note would wait at that book's Arrivals as `owned_elsewhere` while no book holds it. For the orchestrator: a ticket, its first step a two-client test.
 
 ### The pins, before and after
@@ -174,4 +174,36 @@ The three rows of `owned_elsewhere` and `journal_filing` are the ownership consu
 
 ### Shown able to fail
 
-**REVERTS IN FLIGHT when this line stands alone:** two behavioural reverts of `Sources/VariorumMCP/MCPArrivals.swift`, one after the other, each restored with `git restore` before the next. R1: a cause is explained by any other book, read or not. R2: the asked book is always taken to own its notes.
+Two behavioural reverts of `Sources/VariorumMCP/MCPArrivals.swift` on the committed tree `a06ac029b`, one after the other, each restored with `git restore`; the tree clean after. No revert is in flight.
+
+| Revert | Red | The run's own line |
+|---|---|---|
+| any other book explains the cause, read or not | 11 issues: the "beyond reach" halves of the wire suite's three pins on such causes (5); the narrow-and-revoke suite's comparison after, once in each of the four ways out (4); two arms of the two-store walk, the hidden owned book's and the new one, a hidden plain book's (2) | `Test run with 20 tests in 3 suites failed after 269.713 seconds with 11 issues.` |
+| the asked book is always taken to own its notes | 1 issue: the plain-book pin's last half, once the asked book has stopped owning | `Test run with 16 tests in 1 suite failed after 59.987 seconds with 1 issue.` |
+
+### The last run
+
+`swift test --filter` over twelve suites on `a06ac029b` (`MCPListArrivalsServerTests`, `MCPNarrowAndRevokeServerTests`, `MCPTwoStoreCatalogServerTests`, `MCPHiddenCauseServerTests`, `MCPServerTests`, `MCPDocsTailTests`, `MCPListWingsServerTests`, `MCPTagDeletionHersAloneTests`, `MCPWireNeutralityTests`, `MCPProviderNeutralityTests`, `MCPArgumentSchemaTests`, `MCPNullIdentifierTests`): `Test run with 68 tests in 12 suites passed after 228.635 seconds.` No test skipped. Every run of this session was at background priority with four jobs, so its verdict counts and its seconds do not.
+
+**FINAL CODE COMMIT: `9979a45ee`** (finding 3). Only this file changed after it.
+
+### What was built, and what the arms can and cannot hold
+
+- **The rule** is one call, `OwnershipDecision.verdict` over the readable memberships alone, in `MCPArrivals.isExplained`. The whole of the amended A-1169-9 is that call; `wing_mend` keeps its own line.
+- **`whySaysTheStoredCause`** rang `owned_elsewhere` at a plain book, which no road stamps. Its asked book now owns its notes, as its owner does, so every kind it rings stands in a state a road leaves. The plain asked book beside an owned one, which the daily door does leave, is the `journal_filing` pin's second half.
+- **The narrow-and-revoke arm** (`explainingBookArms`): the explaining book leaves by its own grant revoked, by the wing grant revoked, by the wing grant narrowed, and by the Private mark. The waiting note is read by a per-ask grant, because a Private holder fences the note as well: with no such grant the note leaves with the book, which the suite's note arms already hold.
+- **What CAN differ, plainly.** Byte-identity holds against a store where the book never existed and the same row waits. It cannot hold against that store's natural history: had the book never been, the note would be IN the owned book and nothing would wait. So that the row stands there, and its since-when, do depend on the hidden book. That is entry 7's one bit; what the pin holds is that nothing more is left, no cause and no name.
+
+### PROVISIONAL wording (her wording pass)
+
+- **P-1169-L1-1**, the description's two ownership causes: `"owned_elsewhere" (it is in another book you can read, and one of the two books owns its notes, so it can't be in both); "journal_filing" (a day's entry filed here that waits for that same reason)`.
+- **P-1169-L1-2**, the description's order clause: "in the order they came to the book", and on `waiting_since`, "a note that was in the book and was sent back to waiting keeps its place, and this says when it was sent back". The disposition said "first arrived"; a note dismissed and rung again stands on a new row, so "first" would be false for it.
+- **P-1169-L1-3**, the residual ledger's entry 7: what a missing `why` can tell a client, and why the client can't be certain.
+
+### Mac suites
+
+None newly owed. The description changed, and the two suites that read it, `TutorialMCPChapterTests` and `DataSafetySearchIndexTests`, are on ledger 29's list already. That window's bundle is to be built at `9979a45ee`'s code or later, not at `94af30790`.
+
+### NOT DONE
+
+No whole run of the MCP module, no Mac build or suite, no read on the Debug door. F-L1-3 was read and not run. The plan's A-1169-9 text and the questions page are the orchestrator's.
