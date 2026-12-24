@@ -759,6 +759,15 @@ So nothing is lost while the note is in the Trash, and one Put back mends it. If
 >
 > WHY NOT OPTION 2. Putting off every refused own delete met by a put-back would be simpler, but it would split every undone or redone structural act across two rounds: the source's take would go up while the revived piece waited for a download, and until that device's next round the other devices would read the note with words missing. Option 1 confines the wait to the one case that needs it. Option 3 is refused: the narrowing introduced the corner, so the narrowing closes it.
 
-Built as told: the throwaway script becomes a standing pin, seen red first; the flag is `push()`'s own state, read where `refusalMustWait` is asked; `Sync/Merge.swift` untouched; a revert of its own. PENDING: the pin's red, the build, its green, the revert.
+Built as told: the throwaway script becomes a standing pin, seen red first; the flag is `push()`'s own state, read where `refusalMustWait` is asked; `Sync/Merge.swift` untouched; a revert of its own. PENDING: the build, its green, the revert.
+
+**The pin, red first.** `LostReplyStandingRuleTests/aSyncedParagraphNeverReachesTheServerAheadOfItsNewHomesOwnDelete`, two cells: a note, and a snippets group (the same road: both are `container` rows, and `moveBlock`, `deleteContainer` and `restoreContainer` are one set of operations). On `368507d34`'s sources (11:19):
+
+> Test run with 39 tests in 6 suites failed after 2.735 seconds with 68 issues (including 50 known issues).
+>
+> Test aSyncedParagraphNeverReachesTheServerAheadOfItsNewHomesOwnDelete(kind:) with 2 test cases failed after 2.670 seconds with 18 issues.
+
+Nine in each cell: the three rows were kept and are not "all put off"; the block, the take and the placement stand live on the server; what was sent of them is forgotten; and at rest the block and the take are not in the Trash with their home, on either device. The empty queue and the one Put back hold already.
+
 
 **A second thing the same probe measured, for the record, no change asked.** A cut made again whose second half was never synced, met by the upload first: the source's cut text goes up in that call and the half waits for the next download, as D-4 orders. Between the two, another device reads the note as "One." alone. After this device's next round both read "One." and "Two.".

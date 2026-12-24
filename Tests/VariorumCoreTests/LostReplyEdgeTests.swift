@@ -302,6 +302,11 @@ extension LostReplyStandingRuleTests {
         }
     }
 
+    /// The words a note or a snippets group shows, paragraph by paragraph.
+    private func paragraphs(of home: RowRef, on client: SyncClient) throws -> [String?] {
+        try client.db.read { db in try Queries.renderPost(db, containerID: home.id).map(\.text) }
+    }
+
     /// The same order for a paragraph synced long ago: she makes a note, or a
     /// snippets group, moves the paragraph into it and deletes it, all before
     /// a sync; the reply is lost; she puts it back; the UPLOAD comes first.
@@ -357,8 +362,7 @@ extension LostReplyStandingRuleTests {
         try world.b.with { ops, _ in try ops.restoreContainer(home.id) }
         try await world.settle()
         for client in world.both {
-            #expect(try client.db.read { try Queries.renderPost($0, containerID: home.id).map(\.text) }
-                == ["Moved words."], "\(client.name): one Put back")
+            #expect(try paragraphs(of: home, on: client) == ["Moved words."], "\(client.name): one Put back")
         }
     }
 
