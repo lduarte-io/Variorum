@@ -112,8 +112,8 @@ committed at the tick. One of them is wrong. At most about 13 ms of the 716, so 
 
 ### 10. [NIT, the author's call] record 162; handoff 33, 93, 126, 201: public copy names the private planning folders
 
-The repo is public. These lines give the business repo's folder path and the name "Variorum 2.0"; on `main` only the business
-repo itself is named. "Kept with the private records" would do. The branch is pushed, so this is about what merges.
+The repo is public. These lines give the business repo's folder path and the name of its planning effort; on `main` only the business
+repo itself is named. *(One name was taken out of this sentence by the orchestrator, for the reason the finding gives.)* "Kept with the private records" would do. The branch is pushed, so this is about what merges.
 
 ## Clean bill
 
