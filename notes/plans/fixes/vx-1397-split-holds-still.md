@@ -1,6 +1,6 @@
 # VX-1397 — Run: two notes side by side hold still
 
-**STATUS: OPEN — kicked off 2026-12-23 under /architect-phase. Nothing is built yet. The run is in batch 0 (reproduce, measure, pin red, trace, propose).**
+**STATUS: OPEN — kicked off 2026-12-23 under /architect-phase. Batch 0 (reproduce, measure, pin red, trace, propose) is accepted and the build shape is ruled (2026-12-24); no product code is built yet. Next: U1a.**
 Run ticket: VX-1397 · Members (its sub-issues): VX-582, VX-328 · Branch: `vx-1397-split-holds-still` · Worktree: `~/dev/variorum-vx-1397` (the Pro) · PR: one, titled `VX-1397: …` · Stage: the wave's stage holder is the session `dec23-stage`; this run's claim name is `vx-1397` · Merge: not before 1.7 is released (the wave's rule); the run builds to ready-to-merge and queues.
 
 ## FOR A LATER READER
@@ -153,7 +153,7 @@ U1 and U2 are the two phase-sized units; U3 is small. The shape of U1 and U2 is 
 | # | Item | Owner | Status |
 |---|---|---|---|
 | 1 | B0: reproduce, measure, pin red, trace, propose | implementer B0 | run once; the record being filled; a short second window to come |
-| 2 | The architecture ruling on B0's proposal | orchestrator | waits on 1 |
+| 2 | The architecture ruling on B0's proposal | orchestrator | RULED 2026-12-24: shape B, for the split, in the key window ("THE ARCHITECT'S RULING on Batch 0's proposal") |
 | 3 | Her product question: what a surface too wide for its pane should do (asked from B0's floor table) | her, asked in the run's tab | to be put once the table is measured |
 | 3a | The active pane's sign, and a click on a word in the waiting pane | orchestrator | to be ruled PROVISIONAL at the gate from what is already settled (requirement Q-3; the 13f design's caret-at-the-click) and shown to her on the Debug app |
 | 4 | U1 | implementer | waits on 2 |
@@ -539,6 +539,62 @@ This answers the objection on the record: shape B should not be built without a 
 - **F-4, opening a side panel moves the page she is reading**: three lines at the laptop size, about as much at the large one, where the text does not even re-wrap. Measured, not traced; nothing to do with the split.
 - **F-5, summoning the quick note or clicking another window takes the first window's editor down** (part B's windows row): 72 pt of header, the page to the top, undo and Find gone. The windows half of this run's complaint, left out of it by the proposal.
 
+## THE ARCHITECT'S RULING on Batch 0's proposal (2026-12-24 — the gate closes; build shape B)
+
+**Ruled: shape B, for the split, in the key window.** Each pane keeps the surface it holds; what moves when she changes panes is which one is live. Batch 0 is ACCEPTED: its pins state the wanted behaviour, its trace was confirmed by its own run except where it says otherwise, and it answered the objection on the record property by property.
+
+**The demonstrated need** (the objection asked for one; this is it, and it rests on no time):
+
+1. **The modes.** Her third complaint ("you can't have anything but write open but that's not clear") and the requirement she approved (a mode that works side by side looks the same when its pane is not the active one). Under the mount rule that is a read-only double per mode, written and kept in step for good: Takes has one today and it matches neither the board's page nor its column. That is a bespoke subsystem where the model wants a traversal (OverallModel §9). Under shape B every mode waits as itself.
+2. **Text undo.** It is in the done line, and the mount rule cannot deliver it: the steps live in the editor that is destroyed, and keeping them past it is the crash VX-656 fixed. Measured: "back in A, ⌘Z had nothing to undo" on today's code, green with both panes mounted.
+3. **Find, the side panel, and four modes' pages.** Find comes back only on return under the mount rule; a side panel closes; Read, Lenses, Compare and Blocks come back at the top of the note. All of it is one cause, a surface rebuilt.
+4. **Measured, not argued:** with both panes mounted and nothing else changed (P-1), seven pins of seven are green at both sizes.
+
+*Said plainly, against the ruling:* the first visible line is NOT part of the need — the mount rule could hold it, with a hand-over and a held outgoing view. If the done line asked only for the header, the place and the selection, and Write were the only mode wanted side by side, shape A would be enough and would be the ruling, because it leaves the liveness machinery alone.
+
+**P3 (only the focused unit is a live editor; everything else is lightweight read-only text): KEPT, on two pinned conditions.** The reading: a waiting pane's editor is not live — it takes no edit by any road — and it is read-only text drawn by the same kind of view the read tier already uses (the read tier is itself a text view). What P3 protects is cost, and a waiting surface keeps its viewport's layout where the read tier lays its whole note out again on every switch. The conditions: (i) exactly one surface in the app accepts edits, and a waiting one refuses every road (keys, drops, Find's replace, routed acts), pinned; (ii) nothing a waiting pane does grows with its note, and typing in the active pane does not slow with the waiting note's length, MEASURED on a quiet machine before U1b closes. If (ii) fails, the build stops and this ruling reopens. The author is told this reading as a decision made for her; the invariant is hers, and if she reads it otherwise it is her call.
+
+**Conditions of the build (binding on every batch):**
+
+- **(a) One source of liveness.** `PaneMount.kind` is the one verdict and gains `.waiting`; a pane's verdict is delivered to its subtree once; nothing below re-derives it. `PaneTextAuthority` gains its held state ON the authority. No second liveness mechanism beside either. The existing pins — `PaneMountTests`, `PaneMountWindowTests`, `PaneSplitDoorTests.aSplitWindowMountsExactlyOneDetailAndOneCommandHandler` — pass UNEDITED: zero edits to an existing pin is the parity proof. A pin that must change is brought to the architect first, with the reason.
+- **(b) The 13f precondition comes FIRST.** The structural flight's latch moves to the per-note object before any surface waits mounted: U1a's first commit, with its pin.
+- **(c) Windows stay exactly as they are in this run** (a window that is not key shows the read tier), pinned as a characterization. The windows half of the fault (finding F-5) goes to the author as a scope call.
+- **(d) Free tiling is not foreclosed:** nothing knows left, right, or two.
+- **(e) The editor seam's fences:** `BlockRangeIndex`, `EditorEditRouting`, crystallization and `EditorDocument` are not touched. Every reviewer of this run reads `notes/TEXTKIT2_NOTES.md` in full first.
+- **(f) Going into waiting lands her pending typing** and turns an open tail into its block, exactly as leaving does today. A pane that waits still SHOWS its note, so no leaving-savepoint is written by a change of pane (the occasion is "the note stops being shown anywhere", unchanged).
+- **(g) A note that changes under a waiting pane** (an AI client, sync, another window) reaches it by the road an outside write has today. No new road.
+
+**Ruled PROVISIONAL at this gate** (built as the most defensible reading of what is already settled; shown to her on the Debug app; logged in `notes/QUESTIONS.md` at the merge):
+
+- **P-1397-1, the active pane's sign:** contrast. The waiting pane's header is drawn in the muted ink; the active one in full ink. No size changes and no border. (Requirement Q-3; the voices' existing tokens, no new colour.)
+- **P-1397-2, a click on a word in the waiting pane** makes that pane active and puts the caret where she clicked. It is what the 13f gate described ("focuses-and-seeds-the-caret") and what the shell then dropped (`RootView.swift:1660`, measured: "clicked offset 4504 · now caret {0, 0}").
+- **P-1397-3, the waiting pane's column:** in a split it is Write's own, because the surface is never swapped (requirement Q-1). QUESTIONS #117's other half — the note window's read face, and a window that is not key — stays open and goes with F-5.
+
+**The units, as ruled:**
+
+| Unit | What | Evidence |
+|---|---|---|
+| **U1a** | The plumbing, nothing visible: the latch per note (first); registration, the keyboard and the global slots follow the pane's liveness verdict instead of mounting. | Every existing pin unedited; the three invariants pinned (a surface is never rebuilt by a change of pane; a waiting surface takes no edit; the latch is per note), exercised with both panes mounted through a test seam; windows characterized. |
+| **U1b** | Write waits: the split's other pane keeps its `PostDetailView`; the header is the same in both panes; P-1397-1 and -2. | Batch 0's seven pins green, revert-verified; the keyboard-follows pin; the typing-cost measurement in a quiet window; the orchestrator's walk at both widths. |
+| **U2** | The boards wait as themselves; `ReadTakesView` and the name line are retired. | `SplitModeStabilityTests` green, the waiting-pane pin above all; a walk through every mode pair; her look. |
+| **U3** | Nothing a pane holds draws outside it (the clip, laid from the leading edge), and what a surface does below its floor, as she answers. | `SplitPaneOverdrawTests` and `SplitBookTests` green; the walk in both voices with the divider dragged. |
+
+U1 and U2 are the run's two phase-sized units; U3 is small. Windows would be a third phase-sized unit, so they are not in this run without the author's word (the sizing guidance).
+
+**The second stage window** (the corrected mode pins, the new waiting-pane pin and a book's modes, on today's code and on P-1) is run by the orchestrator itself from the products already set aside — an environment act, no code — so batch 0 closes here and its implementer is released. Its results are recorded below against the predictions pushed before the run (`vx-1397-orchestrator-look.md`, section 6). If a mounted board does not hold still on P-1, U2 is re-sized before its brief is written.
+
+**The objection on the record** (do not build a second mounted editor without a demonstrated need): ANSWERED here by the measured table and by part D, section 1. It is closed only by the reader who raised it or by a fresh reader; the wave's independent product read of this effort is asked to check this ruling against it.
+
+**Findings and where each goes:**
+
+| Finding | Goes to |
+|---|---|
+| F-1, a book's live note loses its selection and undo when its pane waits (read, to be measured in the second window) | decided at U2's brief, on the measurement |
+| F-2, a book's modes overflow a narrow pane | U3 |
+| F-3, Read, Lenses, Compare and Blocks forget their page whenever they are mounted again | in a split, cured by shape B if the second window confirms it; a mode switch inside one pane is a ticket |
+| F-4, opening a side panel moves the page she is reading by about three lines (measured, not traced) | a ticket; told to the author as the answer on requirement Q-7 |
+| F-5, another window or the quick note taking the keyboard takes the first window's note down (72 pt of header, the page to the top; the quick note itself read, not measured) | the author's scope call; a ticket either way |
+
 ## LIVE STATUS (the orchestrator's)
 
 - 2026-12-23 kickoff: run ticket VX-1397 minted, members seated as sub-issues and moved to In Progress; branch and worktree made; the in-flight row is on main (`e5661b292`). Preflight read: the loaded canon, the wave's accepted lineup (this run's section and the rules for every tab), both tickets, the 13f split record's proposal and ruling, the resiliency protocol, the split's code (`PaneHost`, `PaneMount`, `RootView.paneDetail`), the board snapshot of 23:04.
@@ -546,3 +602,4 @@ This answers the objection on the record: shape B should not be built without a 
 - 2026-12-23: also read `notes/TEXTKIT2_NOTES.md` in full and `notes/SurfaceContracts.md`'s section "The note". Finding for the closeout: `SurfaceContracts.md` holds no contract line for the split at all (two panes, the active pane's sign, what an inactive pane shows) — this run writes it. The stage holder queued one 15-minute look and three test windows. Batch 0's brief is written above. A base `build-for-testing` of the branch runs into `App/Variorum/DerivedData/vx1397`.
 - 2026-12-23, late: the orchestrator's look at the Debug app is recorded in `vx-1397-orchestrator-look.md` (sections 1–4), with the results predicted before the run (section 5). Batch 0's instrument, pins, trace and proposal are written and compile; nothing has run. The implementer built two throwaway variants beyond the brief (P-1, both panes mounted; R-350, the Library's clip taken out), named in its record before starting and undone; the working tree was checked clean and no product file is in any commit. They are accepted as instruments: neither enters the PR. Noted for the gate: no pin yet says a WAITING pane shows its own mode's surface (requirement Q-5) — `SplitModeStabilityTests` asks only about the return; U2's pin plan owes it. The test window (three parts in one claim, 40 minutes) is queued with the stage holder behind two other efforts.
 - 2026-12-24, 00:10: two notices taken in. Main moved to `6955d643c` (the 1.7 notes; no compiled code): merge it in before the merge request, and re-read the phase skill's "Reading a gate" then, since its whole-Mac rule changed (a whole run always takes the screen and goes in parts). And the wave added a rule after an incident in another tab: no debugger and no tool that raises a system prompt; it is in "Environment traps" above and goes to the implementer with its GO.
+- 2026-12-24, about 01:00: batch 0's first window ran (three parts) and its record is filled; the build shape is RULED (the section above this one). One second window is queued with the stage holder (15 minutes, after her look at 1.7 and one other effort's turn); the orchestrator runs it itself. To the author: the ruling and its P3 reading, one question (what a surface too wide for its pane should do), and one scope call (windows and the quick note).
