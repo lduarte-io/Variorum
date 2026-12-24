@@ -2,7 +2,15 @@
 
 ## FOR A LATER READER
 
-**Not done here:** the procedure has not been run, and it cannot start yet. It waits for VX-1405: main does not compile in the Release configuration, so that fix merges first, and Window A runs on a Debug build of main's tip after the merge (WINDOW A, "What this window waits for"). Nothing is waited for from the author. The check may reset its test account (R-1259-10) and goes as designed (R-1259-11), and she replaced the server's dead access token at 01:33 on 2026-12-24: the read-only marker probe answers `[{"marker":15}]` again. This file is the design made executable: eight traces, a build, and the steps a runner follows under a stage claim. The functions that touch the screen have never run live. Its cold review closed at round 4 with no blocker and no major.
+**DONE, AND PASSED WHOLE.** Window A passed on its third run and Window B on its first, both on 2026-12-24, on test builds of 1.6 (14057) and of the 1.7 release commit (17175). 1.7 opens a 1.6 library that holds unsent edits, keeps every row and word, and says why it is not syncing. Once the server has moved, its first round sends those edits word for word, and a second library shows them.
+
+**Not done here:** nobody looked at the second library's pages (B8: not read). A few of the driver's roads were never used live (THE PROCEDURE, State).
+
+**The three runs and the two fixes.**
+- Run 1 stopped at A8: the export's passphrase field has no name of its own. Fixed in `3a5e45589`; `6ed2bc3d0` gives What's New's last version back at the end.
+- Run 2 failed at A13: A12's tag was typed into the note. Fixed in `1a94ec9e5`; `e91ff0986` is for Settings, slow to close in the rehearsal that followed.
+- Run 3 passed from A0 to A17, and Window B followed it. No run stopped on a fault of the app.
+- The cold review closed at round 4, before both fixes. They were pinned offline and read by the orchestrator, not by a cold reviewer.
 
 **What it is.** Her ruling of 2026-12-23: before 1.7 is public, an upgrade from 1.6 that holds unsent changes is tried on a disposable old client. The client is the dev store on the Pro with the test account `del`, a Debug build of 1.6 (`1e2e7a2c4`, whose code is the published 1.6's), and a Debug build of 1.7.
 
@@ -22,13 +30,20 @@
 
 **What it does not prove.** The real apps and the installer; an upgrade made while signed in and offline; a large library; two devices changing the same thing. The whole list is below.
 
-**What is already shown, headless.** The sync engine does carry waiting changes from a 1.6 library through the upgrade, through the refusal at 15, and out at 16, word for word: a cold reviewer wrote that test and ran it in a scratch clone (trace 5). It proves the engine, not the app or the real server, and its edits are SQL, not 1.6's own acts. It is NOT in the repo's suite. Its text is under `probes/`, and VX-1400 lands it after the release.
+**What is shown headless.** The sync engine does carry waiting changes from a 1.6 library through the upgrade, through the refusal at 15, and out at 16, word for word: a cold reviewer wrote that test and ran it in a scratch clone (trace 5). It proves the engine, not the app or the real server, and its edits are SQL, not 1.6's own acts. It is NOT in the repo's suite. Its text is under `probes/`, and VX-1400 lands it after the release.
 
 **If a step stops.** STOP is the instrument's word and the step can be taken up again; FAIL is about what is being tested. A STOP is never a pass. The rules and one way back for every step are under "When a step stops".
 
-**What it means for the release.** A FAIL in Window A holds the release, and the server is not moved. If Window B fails, the publish waits until the cause is understood (R-1259-11). If Window B ends on a STOP before the send is shown, the publish waits too, and the author decides (A-1259-7). If it ends on a STOP after the send is shown, the publish waits for her word (A-1259-8). That last one does not hold Window A.
+**What it meant for the release.** A FAIL in Window A would have held the release. A Window B that failed, or that ended on a STOP, would have held the publish (R-1259-11, A-1259-7, A-1259-8, and A-1259-9, which narrows A-1259-7). Neither happened, and 1.7 was published at 05:19:09 that day.
 
-**Open.** (1) VX-1405's merge, and the Debug build of main's tip after it. (2) `del`'s present state, read at A0.
+**What the next user of this driver should know.**
+- **The run folder holds the account's id.** `walk.log` has its first eight characters; `session.env`, `reset-before.log` and `reset-after.log` have it whole; two of the third run's app logs have the first eight. The reset helper prints it whole, too. Mask it before quoting.
+- **A line's leg name is the last `wk_leg` called**, and the table does not call it on every row. B5's set-aside is logged under B4.
+- **Text that strayed into a note cannot be mended.** The mend A13 offers is for an edit that is missing. Undoing stray text leaves a deleted row, and `edits` fails on any.
+- **The save panel writes keys of its own** into the app's preferences, and `oc_prefs_back` only names them (A17).
+- **B10's list does not name every folder.** It leaves out what `first-run-walk.sh` sets aside, the walk's last library, and `rehB`.
+
+**Open.** Nothing of the check. VX-1400 lands the headless test. The 1.6 checkout and its build folder are still on the Pro, and B10 says how they go.
 
 ## LIVE STATUS
 
@@ -38,20 +53,157 @@
 | The cold review, round 1 | 0 blocker, 5 major, 5 minor, 1 nit; all eleven agreed and fixed (THE LADDER) |
 | The cold review, round 2 | 0 blocker, 2 major, 7 minor, 3 nit; all twelve agreed and fixed (THE LADDER) |
 | The cold review, round 3 | 0 blocker, 1 major, 3 minor, 1 nit; all five agreed and fixed (THE LADDER). The major earned a fourth round |
-| The cold review, round 4 | 0 blocker, 0 major, 6 minor, 3 nit; all nine agreed and fixed. THE LADDER IS CLOSED AT ROUND 4. No later round reads these fixes; the orchestrator checks them line by line |
+| The cold review, round 4 | 0 blocker, 0 major, 6 minor, 3 nit; all nine agreed and fixed. THE LADDER IS CLOSED AT ROUND 4. No later round read these fixes; the orchestrator read them line by line. The driver's fixes after the two live runs had no cold reader either: pinned offline, and read by the orchestrator |
 | The 1.6 checkout (`1e2e7a2c4`, detached, `~/dev/variorum-vx-1259-old16`) | DONE; clean after the build |
 | The 1.6 Debug build | DONE — "** BUILD SUCCEEDED **"; 1.6 (14057), bundle `io.lduarte.Variorum.debug`, at `~/Library/Developer/Xcode/DerivedData/variorum-16-oldclient/Build/Products/Debug/Variorum.app`. The published 1.6 is build 14054 (`91812f834`); the three commits between it and `1e2e7a2c4` change files under `notes/` only. Signed by the same team as the 1.7 product, so both reach the same keychain items |
-| The 1.7 Debug product | FOUND, not rebuilt — 1.7 (17125), `~/Library/Developer/Xcode/DerivedData/variorum-17-look-vx1259/Build/Products/Debug/Variorum.app`; main's code is identical to its tree outside `notes/` until VX-1405 merges. From then on it is SUPERSEDED (A-1259-3) |
-| The Debug build of main's tip after VX-1405 | NOT BUILT; it waits for that merge (branch `vx-1405-release-build-compiles`, `notes/plans/fixes/vx-1405-release-build-compiles.md`). Window A and Window B run on it |
+| The 1.7 Debug build her look ran on | SUPERSEDED (A-1259-3) — 1.7 (17125), `~/Library/Developer/Xcode/DerivedData/variorum-17-look-vx1259/Build/Products/Debug/Variorum.app`, no longer on the Pro. VX-1405 changed the code after it |
+| The Debug build of the release's commit | DONE — 1.7 (17175) from `a5b970bd1`, `~/Library/Developer/Xcode/DerivedData/variorum-17-release-debug/Build/Products/Debug/Variorum.app`. VX-1405 merged before it (PR #89). Window A's third run and Window B ran on it |
 | The server's access token | REPLACED by the author at 01:33 on 2026-12-24. It was dead at 01:15; the read-only marker probe answers `[{"marker":15}]` again. No longer a wait |
 | Traces 1, 2, 6 and 8 | TRACED |
 | Trace 3, the pause; trace 4, the migrations | TRACED, and their core tests run here: "✔ Test run with 16 tests in 3 suites passed after 0.127 seconds." |
-| Trace 5, the first round | TRACED; no test in the repo covers the whole road. The reviewer's scratch test does, "✔ Test run with 17 tests in 4 suites passed after 0.196 seconds."; kept as text under `probes/`, not landed. The orchestrator's own run of it: PENDING |
-| Trace 7, which account | TRACED from the records; the accounts' state today is not, production being out of this batch's reach |
-| The procedure, Window A and Window B | WRITTEN — what can be tried without the screen is pinned: "PINS: 0 red" on this edition, "PINS: 21 red" on `6609459de`, the edition the fourth review read. Its on-screen parts PENDING their first live use |
+| Trace 5, the first round | TRACED; no test in the repo covers the whole road. The reviewer's scratch test does, "✔ Test run with 17 tests in 4 suites passed after 0.196 seconds."; kept as text under `probes/`, not landed. The orchestrator ran it again at 02:50 on 2026-12-24: "✔ Test run with 1 test in 1 suite passed after 0.160 seconds." |
+| Trace 7, which account | TRACED from the records. A0 then read the account: it existed, confirmed, with its entitlement |
+| The procedure, Window A and Window B | WRITTEN — what can be tried without the screen is pinned: "PINS: 0 red" on this edition, "PINS: 20 red" on `545544a0c`, the edition the second run was driven by. What has met the screen, and what has not, stands under THE PROCEDURE, State |
+| The run folders | On the Pro, under `~/dev/variorum/App/Variorum/DerivedData/vx1259-oldclient/`: `run-20261224T094831Z` for the first run, `run-20261224T103801Z` for the second and its rehearsal, `run-20261224T113300Z` for the third and Window B. The logs are kept; the readable copies are deleted |
 | The author's decisions (FOR THE ORCHESTRATOR, 1 and 2) | BOTH ANSWERED on 2026-12-24, in the run's record: the check may reset its test account (R-1259-10); it goes as designed, and if Window B fails the publish waits until the cause is understood (R-1259-11). It runs on test builds only (R-1259-9) |
-| Window A | NOT RUN. It waits for VX-1405's merge and for the Debug build of main's tip after it; nothing of the author's is waited for — a runner session, under a stage claim. Its run folder: ‹written here when it opens› |
-| Window B | NOT RUN — inside the release window |
+| Window A | PASSED WHOLE on its third run, 2026-12-24, 04:48 to 05:01. The first two closed down on the first live use of a driver step: at A8, on the lookup of the export's passphrase field; at A13, because A12's tag was typed into the note |
+| Window B | PASSED WHOLE on its first run, 2026-12-24, 05:06 to 05:16. B8 was not read |
+| B10 | DONE by the orchestrator: `del` at rest at 05:23:40, the copies and the set-aside folders removed |
+
+## THE FIRST RUN OF WINDOW A (2026-12-24, 03:06 to 03:16)
+
+A0 to A7 passed. A8 stopped before anything was typed into the export, and the window was closed down on the orchestrator's word. The stop was the instrument's. No unencrypted copy was taken and 1.7 was never opened, so this run says nothing about the upgrade. The lines below are the driver's, as printed, without their times. The account's id is left out, its first eight characters included: the driver prints those, and nothing published carries them.
+
+- **A0.** "setup ok — helpers compiled, grants AX/SCREEN/System Events held, both typing helpers mode 700, the walk build present"; "main's code is the product's (a5b970bd1), and so is the release's (a5b970bd1)"; "the server's marker: [{"marker":15}]"; "account id read (‹left out here›…)"; "the preferences kept (window A)". The helper's dry run: "BEFORE: vault 1 (mode standard, rev 1) · kp 1 · cursors 1 · purged 0 · seq 1 · challenges 35 · budget 1 · data 3 (setting 3) · entitlement 1 · auth user 1".
+- **A1.** "RESET — one atomic statement over 43 family row(s)"; "AT REST — the account exists, confirmed as it was, vaultless and rowless; its entitlement kept".
+- **A2.** Read just before it: 259 files, inode 198725396, no instance running. "set aside whole -> Variorum-dev-oldclient-cmpA: 259 files, inode 198725396".
+- **A3.** "the next launch opens 1.6 (14057)"; "PROD TEST ROAD ARMED"; "the main window (229 155 1270 840) lies whole inside a display's visible frame"; "pressed 'Continue'"; "road: created — library 1ad8b163"; "the row reads 'Signed out…'".
+- **A4.** "typed del's email (never printed)"; "typed del's password (never printed)"; "the row reads 'Sync isn't on for this library yet…'".
+- **A5.** "the words stashed (never printed)".
+- **A6.** "the sheet: Synced. Your library is on your account now."; "the row reads 'Synced…'".
+- **A7.** Both notes filed; "Data Safety: Everything written on this Mac has reached your account."; "Data Safety: Received everything your account had through change #11."
+- **A8, the STOP.** "pressed 'Choose Where…'", then "STOP: no field labelled 'Passphrase' on screen - nothing was typed". `oc_where`'s picture was "WITHHELD — withheld (the pid stopped answering mid-scan — AXError -25200)", as it is known to be while the Bookcase's quick entry is on screen (VX-1333).
+- **The look at the open pane,** read only, by `probes/ax-fields.swift.txt`:
+  - "FIELD 1: role AXTextField · subrole none · title not offered · description not offered · placeholder 'search settings' · identifier no value · at 800,299 size 164x13 · enabled 1 · focused 1"
+  - "FIELD 2: role AXTextField · subrole AXSecureTextField · title not offered · description not offered · placeholder error -25200 · identifier no value · at 1211,6246 size 240x24 · enabled 1 · focused 0"
+  - under field 2, "its title element: role AXStaticText · text 'Passphrase' · at 1015,6250 size 70x16"
+- **What that says.** The field stands in a grouped form, which draws the label as a text beside it and gives the field itself no name. `vis-ax` reads only a control's own title, description and placeholder. The sign-in's and the set-up's fields stand in plain stacks and answered to their labels.
+- **The scroll, measured.** The Settings window: "window 760 250 748 552". Field 2's y was 6246, then 5646 after one `oc_scroll 6`, then 5046 after a second: 600 points a turn, 100 a unit. By those numbers the fourteen looks reach the field at the eleventh; both ends of that are pinned.
+- **The close-down.** "pressed 'Cancel'"; "pressed 'Sign out…'"; "pressed 'Sign Out'"; "the row reads 'Signed out…'"; "quit requested — accepted"; "zero instances"; "set aside whole -> Variorum-dev-oldclient-stop-A8-20261224T101625Z: 10 files, inode 257784445"; "returned whole <- Variorum-dev-oldclient-cmpA: 259 files, every md5 the same"; "the Open list holds 20 note(s), as before"; "the main window frame is as before".
+- **The other keys that differed:** `IdleCommitSweepMark.Variorum-dev`, `variorum.backup.log`, `variorum.calmAsks.passphrase.‹the library›.launches`, `variorum.calmAsks.words.‹the library›.recorded` and `variorum.whatsNew.lastVersion`. The last had gone from "1.7" to "1.6" at A3's sheet; the orchestrator put it back by hand, and `oc_prefs_back` does it now.
+- **What is kept.** The stop folder named above; the backups 1.6 made of its library, `~/Documents/Variorum/Backups/1ad8b163`, 2 files; the run folder with its walk log.
+- **What stands on the server.** The account `del` holds what 1.6 sent for library 1ad8b163: the vault A6 made, and the two notes by the app's own line in A7. The server itself was not read after them. The next run's A1 erases all of it.
+
+## THE SECOND RUN OF WINDOW A (2026-12-24, 03:47 to 04:19)
+
+A0 to A12 ran, and A13 ended in a FAIL of `edits`. The fault was the driver's typing at A12 and not the app's, and 1.7 had not been opened by then. So this run says nothing about the upgrade either. The library was spoiled for the check, and before the close-down it served as a rehearsal. The lines below are the driver's, as printed, without their times. The account's id is left out.
+
+- **A0.** The five lines of the first run again, the tree and the marker included. The helper's dry run: "auth user 1", "entitlement 1".
+- **A1.** "RESET — one atomic statement over 33 family row(s)"; "AT REST — the account exists, confirmed as it was, vaultless and rowless; its entitlement kept".
+- **A2.** Read just before it, at zero instances: 261 files, inode 198725396, and the md5 of the list of md5s, all three as the stage holder had read them. "set aside whole -> Variorum-dev-oldclient-cmpA: 261 files, inode 198725396".
+- **A3 to A6.** As in the first run; "road: created — library 42858158".
+- **A7.** "Data Safety: Everything written on this Mac has reached your account."; "Data Safety: Received everything your account had through change #11."
+- **A8.** "focused 'Passphrase' (found by its title element)"; "typed del's passphrase (never printed)"; "X0 written: 622592 bytes, 2 note(s)"; the server's `n_container` 2, `labelled_takes` 0; "zero instances".
+- **A9.** "signed in, no sync chain composed"; "the row reads 'Sync off (dev store) — this account isn't a listed test account…'"; "Data Safety: Signed in, but this Mac isn't syncing right now.", and no line with a count.
+- **A10 to A12.** "filed from the quick entry: …"; "opened 'OC one' from the palette"; "opened 'OC two' from the palette"; "zero instances". Nothing at A12 showed the miss.
+- **A13.** "Data Safety: 13 changes would go up when it does."; "X1 written: 622592 bytes, 3 note(s)"; "PASS pending: the held edits are in the library and none was sent"; "OC two: '\nocheldThe second note keeps its words and gains a tag.'"; "notes wearing ocheld: []"; "FAIL edits: the three edits stand word for word, one take a block, nothing deleted". The other two edits stood word for word. `oc_same` and the quit were not reached.
+
+**Why `edits` failed.** The tag's name and the Return went into the text of "OC two". Nothing of the note's own words was lost.
+
+- **What the driver did.** It waited until the tag field was on screen, and typed.
+- **What holds the keyboard after the chord.** With a note open and the caret in its text, ⌘⇧I puts the field on screen at once and leaves the keyboard in the text. Eleven readings over five seconds, on 1.6 and again on 1.7, all say the same: "460 296 1039 692 AXTextArea none", with the field standing at 956,265, 191 by 20, not focused.
+- **What gives it to the field.** One click at its centre: "956 265 191 20 AXTextField none" on 1.6, and "956 265 191 49 AXTextField none" on 1.7, where a tag already existed; the taller frame fits the list of matches the code draws under the field. So the driver asks for the role and for the clicked point inside the frame, never for an equal frame.
+- **What is not told.** The keys were synthetic. Both builds' code asks for the keyboard when the field appears (`TagInlineField.swift`). Whether a person's ⌘⇧I does the same was not tried, and this check does not settle it. That the chord leaves the keyboard in the note, on 1.6 and on 1.7, is ticket VX-1411.
+
+**A spoiled edit cannot be mended for the comparison.** The empty block that the Return left has to be deleted, and `edits` fails on any deleted row.
+
+### The rehearsal on the spoiled library
+
+**Nothing here is evidence for the upgrade.** The library was not the one the check asks for, and its copies and server readings carry names of their own. What it shows is that the driver's steps work on the real screen.
+
+- **Met the screen for the first time and held:** 1.7's launch on the road with its What's New sheet; the "Sync error" row, the refusal's sentence and "Retry"; the export on 1.7; `oc_compare upgrade`; the sign-in on 1.7; the join; the notice launch; the return of the check's own library. Before it, in A8 to A13: the export whole, both held launches, the palette, the paste, `oc_compare pending` and `edits`.
+- **1.7 on the 1.6 library:** "the next launch opens 1.7 (17175)"; "PROD TEST ROAD ARMED"; the row "Sync error" and "(app 16, server 15)"; "15 changes are still waiting to go up." before and after "Retry", the same 15 that 1.6 had counted.
+- **`oc_compare upgrade`:** "new columns: reading.lanes, tag.color, tag.folded_into"; "new rows: commit_point 1", the quiet savepoint of a note opened and closed there; "PASS upgrade: every row and every word is as 1.6 left it, the three new columns empty".
+- **The join, by 1.6 with a second library** ("road: created — library 9ac7c3d8"): "pressed 'Sync this library…'"; "pressed 'OK'"; "the sheet: Synced. Your account's writing is in this library now."; "the row reads 'Synced…'". Its copy held the two synced notes. The words the driver looks for there are the same in both builds' code.
+- **The notice, on 1.7, with the first library put back:** "PROD TEST ROAD ARMED; the different-library notice showed and was answered"; "16 changes would go up when it does.", the 15 and the savepoint. After the sign-in the row was "Sync error" again, and the server's answer had not changed.
+- **Two STOPs, both in `oc_sign_out`:** "STOP: Settings did not close (is its window still there? true)", once on 1.7 and once on 1.6; a third sign-out went through. Each time the row already read "Signed out". The driver had clicked the close button once, right after it answered the confirm; the same click a little later closed the window. `oc_close_settings` tries again now.
+- **Not met by then:** the tag step in its new form; the second try at closing Settings; `oc_compare sent` and `second`; `oc_copies_aside`; a "Synced" row and a join on 1.7; B8.
+
+### What it left
+
+- **The close-down.** "set aside whole -> Variorum-dev-oldclient-stop-A13-20261224T111921Z: 12 files, inode 258064758"; "returned whole <- Variorum-dev-oldclient-cmpA: 261 files, every md5 the same"; "the Open list holds 20 note(s), as before"; "the main window frame is as before"; "zero instances". The What's New version did not move.
+- **The other keys that differed.** `IdleCommitSweepMark.Variorum-dev`, `variorum.backup.log`, `variorum.calmAsks.*` for the two new libraries, the save panel's `NSOSPLastRootDirectory` and `NSWindow Frame GoToSheet`, and `currentBlock.‹the note's id›` for the three test notes. The orchestrator's ruling: the save panel's two and the test notes' keys may stay.
+- **Beside the slot.** `Variorum-dev-oldclient-stop-A13-20261224T111921Z` holds library 42858158 and `Variorum-dev-oldclient-rehB` holds 9ac7c3d8; the first run's folder is still there. B10's list does not name `rehB`; it goes with the others.
+- **Backups the dev app made.** `~/Documents/Variorum/Backups/42858158` and `~/Documents/Variorum/Backups/9ac7c3d8`.
+- **On the server.** `del` holds a vault, the two synced notes and two device cursors. The next A1 erases them.
+
+## THE THIRD RUN OF WINDOW A (2026-12-24, 04:48 to 05:01): PASSED WHOLE
+
+A0 to A17 passed, each on the first try, with no line that says STOP or FAIL. The lines are the driver's, as printed, without their times; the account's id is left out.
+
+- **A0.** "setup ok", the tree and the release's commit the same code, `[{"marker":15}]`, "the preferences kept (window A)"; the helper's dry run: "entitlement 1", "auth user 1".
+- **A1.** "RESET — one atomic statement over 21 family row(s)"; "AT REST".
+- **A2.** Read just before it, at zero instances: 261 files, inode 198725396, md5 of the list 93da541e2f227a640bbf692a15f18867, all three as the stage holder had read them. "set aside whole -> Variorum-dev-oldclient-cmpA: 261 files, inode 198725396".
+- **A3 to A6.** "the next launch opens 1.6 (14057)"; "PROD TEST ROAD ARMED"; "road: created — library ee0aef32"; "the row reads 'Signed out…'"; "the row reads 'Sync isn't on for this library yet…'"; "the words stashed (never printed)"; "the sheet: Synced. Your library is on your account now."
+- **A7.** "Data Safety: Everything written on this Mac has reached your account."; "Data Safety: Received everything your account had through change #11."
+- **A8.** "X0 written: 622592 bytes, 2 note(s)"; "zero instances".
+- **A9.** "signed in, no sync chain composed"; "Data Safety: Signed in, but this Mac isn't syncing right now.", and no line with a count.
+- **A10 to A12.** The new note filed; "opened 'OC one' from the palette"; "opened 'OC two' from the palette"; "the tag field was clicked and holds the keyboard"; "zero instances".
+- **A13, N = 10.** "Data Safety: 10 changes would go up when it does."; "X1 written: 622592 bytes, 3 note(s)"; "new rows: block 1, commit_point 2, container 1, container_block 1, post_tag 1, tag 1, variant 1"; "changed rows: container 1, variant 1"; "PASS pending: the held edits are in the library and none was sent"; "notes wearing ocheld: ['OC two']"; "PASS edits: the three edits stand word for word, one take a block, nothing deleted"; "the server is as it was at A8".
+- **A14, the upgrade.** "the next launch opens 1.7 (17175)"; "PROD TEST ROAD ARMED"; "road: opened — library ee0aef32"; "the row reads 'Sync error…'"; "the row reads 'Sync paused: the app and the server are on different schema versions (app 16, server 15).…'". Before "Retry" and after it, the same: "10 changes are still waiting to go up." and "Received everything your account had through change #11."
+- **A15.** "X2 written: 626688 bytes, 3 note(s)"; "new columns: reading.lanes, tag.color, tag.folded_into"; "new rows: none"; "PASS upgrade: every row and every word is as 1.6 left it, the three new columns empty"; "PASS edits" again; "the server is as it was at A13".
+- **The server at A8, A13 and A15,** one answer three times: `last_seq` 11, two notes, no tag, no savepoint, one device cursor, no labelled take, no deleted note.
+- **A16.** "the row reads 'Signed out…'"; "zero instances".
+- **A17.** "set aside whole -> Variorum-dev-oldclient-A: 10 files, inode 258332659"; "returned whole <- Variorum-dev-oldclient-cmpA: 261 files, every md5 the same"; "the Open list holds 20 note(s), as before"; "the main window frame is as before".
+- **The other keys that differed,** all of kinds A17 allows: `IdleCommitSweepMark.Variorum-dev`, `NSOSPLastRootDirectory`, `variorum.backup.log`, `currentBlock.‹the note's id›` for "OC one" and "OC two", and `variorum.calmAsks.passphrase.‹the library›.launches` and `variorum.calmAsks.words.‹the library›.recorded` for the new library. What's New's version ended where it began.
+- **Inferred, not seen.** That A14 showed no lobby and no notice: the ARMED line comes only once the library is open. Nobody saw the tag go on: X1 and X2 show it. No picture was taken.
+
+## THE SERVER UPDATE, THE FIRST-RUN WALK AND WINDOW B (2026-12-24, 05:04 to 05:16): PASSED WHOLE
+
+One set-aside of the dev library, between B0 and B9, served both the release's first-run walk and Window B.
+
+**The server update,** run by the orchestrator:
+
+- the probe, 05:02:55: `[{"marker":15}]`
+- the deploy, 05:04:01: `[]`
+- the verify line, 05:04:10: `[{"marker":16,"column_rows":3,"laned_readings":0,"coloured_tags":0,"folded_tags":0}]`
+- the grant sweep: 70 rows, byte-identical to the baseline
+
+**The first-run walk,** account `std`, the Debug build of 1.7 (17175), exit 0, after B0 and the set-aside:
+
+- "PASSED — 'std', arm 'both'; signed out, quit, and the account at rest (exists, confirmed, vaultless, rowless)"
+- "the set-up arm PASSED — the sheet confirmed, the row Synced, the server holds the vault, the proof, a cursor and rows"
+- "the join arm PASSED — the sheet confirmed, the row Synced, one device cursor more, the account's lock unmoved"
+- The words guard withheld all of its captures (VX-1333).
+
+**Window B.** No line says STOP or FAIL.
+
+- **B0.** `[{"marker":16}]`; "the server is as it was at A15"; "the preferences kept (window B)".
+- **B1.** The same three numbers as at A2, then "set aside whole -> Variorum-dev-oldclient-cmpB: 261 files, inode 198725396". After the walk: "returned whole <- Variorum-dev-oldclient-A: 10 files, every md5 the same".
+- **B2.** "PROD TEST ROAD ARMED; the different-library notice showed and was answered"; "the row reads 'Signed out…'"; "Data Safety: 10 changes would go up when it does."
+- **B3.** "the row reads 'Synced…'", its text "Synced 5:10 AM" with nothing pending; "Data Safety: Everything written on this Mac has reached your account."; "Data Safety: Received everything your account had through change #21."
+- **B4, the send.**
+  - "X3 written: 626688 bytes, 3 note(s)"
+  - "pending before: 10; accepted since: 10; new rows: none"
+  - "PASS sent: every pending row was accepted by the server and no word moved"
+  - "OC one: 'The kettle went on at six. This sentence was added while sync was held.'"
+  - "OC two: 'The second note keeps its words and gains a tag.'"
+  - "OC three: 'This whole note was written while sync was held.'"
+  - "notes wearing ocheld: ['OC two']"
+  - "PASS edits: the three edits stand word for word, one take a block, nothing deleted"
+  - `[{"last_seq":21,"n_container":3,"n_block":3,"n_variant":3,"n_commit_point":2,"n_container_block":3,"n_tag":1,"n_post_tag":1,"n_setting":3,"n_device_cursor":2,"labelled_takes":0,"deleted_notes":0}]`
+- **B5.** "set aside whole -> Variorum-dev-oldclient-A2: 12 files, inode 258332659"; "road: created — library 641a3da9"; "the row reads 'Sync isn't on for this library yet…'".
+- **B6.** "the sheet: Synced. Your account's writing is in this library now."; "the row reads 'Synced…'"; "Data Safety: Everything written on this Mac has reached your account."; "Data Safety: Received everything your account had through change #21."
+- **B7, the second library.**
+  - "X4 written: 626688 bytes, 3 note(s)"
+  - "rows in the first: 19; in the second: 19"
+  - "PASS second: the second library holds the same rows, column for column"
+  - the three notes and the tag as at B4, word for word
+  - "PASS edits: the three edits stand word for word, one take a block, nothing deleted"
+  - `[{"last_seq":21,"n_container":3,"n_block":3,"n_variant":3,"n_commit_point":2,"n_container_block":3,"n_tag":1,"n_post_tag":1,"n_setting":3,"n_device_cursor":3,"labelled_takes":0,"deleted_notes":0}]`
+- **B8.** Not read.
+- **B9.** "the row reads 'Signed out…'"; "zero instances"; "set aside whole -> Variorum-dev-oldclient-B: 10 files, inode 258414762"; "returned whole <- Variorum-dev-oldclient-cmpB: 261 files, every md5 the same"; "the Open list holds 20 note(s), as before"; "the main window frame is as before". The keys that differed were of the kinds A17 names, here for four libraries: A, the second one, and the walk's two.
+- **B10, by the orchestrator.** `del` was reset, "AT REST", at 05:23:40. The readable copies and every set-aside folder beside the slot were removed, the two earlier runs' folders and `rehB` with them. The test libraries' backups folders stay in the dev app's picked folder, as the procedure says.
 
 ## THE TRACES
 
@@ -141,6 +293,7 @@ One thing may add rows on a later day. The quiet savepoint of a note left with u
 
 - Its result, with the three suites above in the same run: "✔ Test run with 17 tests in 4 suites passed after 0.196 seconds."
 - It can fail: with one waiting row deliberately lost inside `v1_40`, "✘ Test run with 1 test in 1 suite failed after 0.234 seconds with 4 issues."
+- The orchestrator ran it again at 02:50 on 2026-12-24: "✔ Test run with 1 test in 1 suite passed after 0.160 seconds."
 - **Its limits.** It proves the sync engine, not the app and not the real server, which is a stand-in in memory. The three edits are SQL written through the store's own triggers, not 1.6's operations. The 1.6 library is made by copying rows into an empty store at 1.6's schema, not by running 1.6.
 - **It is not in the repo's suite.** It needs two small changes outside itself, one of them in the app's own code, and no code lands before the release. The test and those two changes are kept as text: `probes/ReviewOldClientSendTests.swift.txt` and `probes/old-client-send-seams.diff.txt`. VX-1400 lands them after 1.7 is out.
 
@@ -156,7 +309,7 @@ One thing may add rows on a later day. The quiet savepoint of a note left with u
 
 So both legs are done by hand with the walk kit's own functions. The driver below stands on `Tools/WalkKit/castle-walk-lib.zsh`, which has the same presses and captures and no end leg. Its launches are not the script's: they lack the window-frame guard (VX-622) that the script runs before and after each of its own. The driver clicks by coordinates, so it puts that guard on all three of its launches.
 
-### 7. Which account — TRACED from the records; the accounts' state today is NOT TRACED (production is not read in this batch)
+### 7. Which account — TRACED from the records
 
 - `std` is the release's own: `Tools/Release/release.sh`'s step 0 runs `first-run-walk.sh std`, which resets it before and after. This check must never use it.
 - `castle` is the other standing lifecycle account (R-510-23). It was last recorded holding a Castle vault and notes from earlier walks, which a reset would erase.
@@ -181,10 +334,15 @@ The slot is one folder, `~/Library/Containers/io.lduarte.Variorum.debug/Data/Lib
 
 Two windows, one run folder, one runner. Every command runs from a terminal on the Pro that holds Accessibility, Screen Recording and Automation for System Events (the driver checks and refuses without them). Nothing here is run with `first-run-walk.sh`.
 
-**State.** What can be tried without the screen is pinned: `zsh -f notes/plans/vx-1259/probes/oc-driver-pins.zsh.txt ‹this file›` takes the driver out of this document and runs it over a stand-in repo, screen, keyboard and helpers in a temporary folder. It covers the three launches with the window's place on the display, the export asked for twice, where the keyboard is before a secret is typed, the two words STOP and FAIL, the stage claim, the two apps and main's code against the product's, the renames with their md5 comparison, a second stop at one step, the preferences, the marker, the server query's words against `prod-read.sh`'s fence, and fifteen cases of the comparison tool. Its last line reads "PINS: 0 red". The parts that press, type and read the real screen have never run, and neither have the two readings before a secret: which window or sheet holds a field, and what holds the keyboard. The first one's AppleScript was compiled here, not run. The second one's was run by AppleScript itself, over a record that stands for the element, so what a missing subrole turns into is not a guess. Their first live use is Window A, on a library that holds only this check's test notes.
+**State.** What can be tried without the screen is pinned: `zsh -f notes/plans/vx-1259/probes/oc-driver-pins.zsh.txt ‹this file›` takes the driver out of this document and runs it over a stand-in repo, screen, keyboard and helpers in a temporary folder. It covers the three launches with the window's place on the display, the export asked for twice, the export's field that has no name of its own and stands far down its pane, where the keyboard is before a secret or a test word is typed, a Settings window that is slow to close, the two words STOP and FAIL, the stage claim, the two apps and main's code against the product's, the renames with their md5 comparison, a second stop at one step, the preferences, the marker, the server query's words against `prod-read.sh`'s fence, and fifteen cases of the comparison tool. Its last line reads "PINS: 0 red".
+
+**The check is done, and both windows passed.** What follows is the procedure as it was run; its present tense is that of the days before the release.
+
+Run live: every row of both windows but B8. Not used live: `oc_copies_aside`; the launch of a returned library when no notice shows; and, by the log's times, a second try at closing Settings.
 
 ### Rules for both windows
 
+- **The shell.** Every driver call runs inside `/bin/zsh -f`, and begins there with the `export … ; source …` line given under "Setting up the run folder". An agent's own tool shell may replace `find` and `grep` with functions that skip the apps' container folder unless it is named and that read files by rules of their own. Sourcing the driver does not take those functions away, and the driver's md5 lists, its log lines and its row all come through the two. The pins proved the driver in `zsh -f`.
 - **The words look.** Between "Record your twelve words…" and "I've written them down" take no capture and read no text from the screen. (The picture a stop begins with is withheld there by the words guard.)
 - **Secrets** are typed by `oc_into` only, never printed, never typed any other way. It scrolls the field into its window, clicks it, and then reads what holds the keyboard. Unless that is the very field it clicked, and a field that hides what is typed (for the address, a text field), it stops, and nothing has been typed.
 - **Every launch** goes through `oc_launch_road`, `oc_launch_held` or `oc_launch_notice`. Each takes the main window's saved frame out of the preferences first and checks after that the window lies whole on a display, because the driver clicks by coordinates. The dev store's own frame comes back with `oc_prefs_back`.
@@ -203,7 +361,7 @@ Two windows, one run folder, one runner. Every command runs from a terminal on t
 1. Press nothing and close nothing. Run `oc_where`, and keep the driver's line. Its first act is `wk_capture stop`, a picture of the app's own windows into the run folder: a lobby or a failure face is a FAIL, and the close-down removes it. It posts nothing. The words guard withholds it when it must, and always while the Bookcase's quick entry is on screen (VX-1333); then the log says WITHHELD, the report says so too, and the rest of `oc_where` runs all the same.
 2. Tell the orchestrator both, and wait for its word. The runner never decides alone to go on. After "the author check failed" this matters most: someone may be at the Pro.
 3. **On a STOP, and the orchestrator's word to go on:** `oc_stage` with the step's minutes, then the last column of the table, which says for that step whether it is run again as it stands or where to come back in. A sheet or a pane left open is closed by its own "Cancel" or "Close" first. An export whose "‹name› written" line stands above the STOP did take its copy: go on from the command after it.
-4. **On a FAIL, or when the word is to end the window:** close down, in this order. The open sheet's "Cancel". `oc_sign_out`. `wk_quit`. `oc_aside stop-‹step›`, unless the slot is already empty (the driver puts the time after that name, so a second stop at one step has a folder of its own). `oc_return cmpA` in Window A, `oc_return cmpB` in Window B. `oc_prefs_back` for that window. Then the report, with the walk log's last lines. If the app cannot be signed out, quit it all the same and say so, because the next session's sign-in face will differ.
+4. **On a FAIL, or when the word is to end the window:** close down, in this order. The open sheet's "Cancel". `oc_sign_out`. `wk_quit`. `oc_aside stop-‹step›`, unless the slot is already empty (the driver puts the time after that name, so a second stop at one step has a folder of its own). `oc_return cmpA` in Window A, `oc_return cmpB` in Window B. `oc_prefs_back` for that window, which gives back the Open list, the main window's frame and the last version whose What's New was seen. Then the report, with the walk log's last lines. If the app cannot be signed out, quit it all the same and say so, because the next session's sign-in face will differ.
 
 **A server that answered badly for a moment is not the upgrade**, so these are read twice before they count as the FAIL, though the driver prints the word at the first. Write the sentence down each time.
 
@@ -236,7 +394,7 @@ Every later shell begins with `export OC_RUN=‹that path› OC_CLAIM=‹the cla
 
 ### WINDOW A — before the server moves
 
-**What this window waits for: VX-1405, and a new Debug build.** Main's code does not compile in the Release configuration, so what ships is main's tip after that fix (branch `vx-1405-release-build-compiles`, record `notes/plans/fixes/vx-1405-release-build-compiles.md`). It is app code, so A-1259-3 applies: a Debug build of that same tip, and both windows on it. The runner starts when the orchestrator says that VX-1405 has merged and names two things: the product, and the checkout it was built from. The orchestrator also sets `OC_RELEASE`, and until it has, A0 stops. After the merge the tree check stops a run whose three lines were left alone, naming `BookPanelView.swift`.
+**What this window waits for: nothing.** VX-1405 is merged (PR #89), and it is app code, so A-1259-3 applied: both windows run on a Debug build of the release's commit, `a5b970bd1`, and that build is made. The `products.env` below still names the build her look ran on. So its three NEW lines are changed in each new run folder before the window opens, and the orchestrator sets `OC_RELEASE`; A0 stops when either was left alone. The runner starts at the orchestrator's word.
 
 1. Read the tree in the checkout the product was built from. The first command prints nothing, the second prints the tree, the third the build number the product must carry.
    ```sh
@@ -251,11 +409,11 @@ Every later shell begins with `export OC_RUN=‹that path› OC_CLAIM=‹the cla
 3. The two build numbers must be the same, because the number is the count of commits at the tree (17125 at `4906e40d7`, 14057 at `1e2e7a2c4`). If they differ, the product is not that tree's: stop, and ask.
 4. In `$OC_RUN/products.env` change exactly these three lines, and no other:
    ```sh
-   OC_NEW=‹the product: a full path that ends in /Debug/Variorum.app›
-   OC_NEW_IS='1.7 (‹the build number›)'
-   OC_TREE=‹the tree›
+   OC_NEW=$HOME/Library/Developer/Xcode/DerivedData/variorum-17-release-debug/Build/Products/Debug/Variorum.app
+   OC_NEW_IS='1.7 (17175)'
+   OC_TREE=a5b970bd1
    ```
-   `OC_RELEASE` is the orchestrator's: the commit `release.sh` builds, read by `git -C ~/dev/variorum-release-17 rev-parse --short=9 HEAD`.
+   `OC_RELEASE` is the orchestrator's: the commit `release.sh` built, `a5b970bd1`, read by `git -C ~/dev/variorum-release-17 rev-parse --short=9 HEAD`.
 5. A0 then checks all of it: the bundle and both numbers (`oc_setup`), and the release's commit and the main checkout against the tree (`oc_tree`), so `~/dev/variorum` has to stand at the merge or later.
 
 **What it no longer waits for: the server's access token.** Every server read and both resets use it, and it was dead at 01:15 on 2026-12-24. The author replaced it at 01:33, and the read-only marker probe answers `[{"marker":15}]` again.
@@ -278,12 +436,12 @@ Every later shell begins with `export OC_RUN=‹that path› OC_CLAIM=‹the cla
 | A9 | `wk_leg A9 && oc_stage 40 && oc_launch_held && oc_row_is "Sync off (dev store) — this account isn't a listed test account" && oc_count` | the driver's line; the row; Data Safety | "held launch …"; that row; "Signed in, but this Mac isn't syncing right now." with NO "would go up" line. Make no edit until all three are read | `wk_quit`, then again |
 | A10 | `oc_edit_new` — edit 1, a new note from the quick entry | nothing here | A13 decides | See what landed before typing again: `oc_export tryA10 && oc_compare edits tryA10` prints the three notes and the tag as they stand (its verdict does not count here). Make only what is missing. Half a sentence, or a note twice: start Window A again |
 | A11 | `oc_edit_change` — edit 2: ⌘K, "OC one", ⏎; the end of the note; the sentence pasted; ⌘S | nothing here | A13 decides | As A10, with `tryA11` |
-| A12 | `oc_edit_tag` — edit 3: ⌘K, "OC two", ⏎; ⌘⇧I (Tag Note); "ocheld"; ⏎; ⎋ · then `oc_close_note` twice · `wk_quit` | the driver's line | "zero instances"; A13 decides the edit | As A10, with `tryA12` |
-| A13 | A second held launch, which edits nothing: `wk_leg A13 && oc_launch_held && oc_count && oc_export X1 && oc_server A13 && oc_compare pending X0 X1 && oc_compare edits X1 && oc_same A8 A13 && wk_quit` | the count, N; the two verdicts; the server | "‹N› changes would go up when it does." Write N down; PASS pending; PASS edits, which is what says that A10 to A12 landed; "the server is as it was at A8" | `wk_quit`, then again; if X1 was written, from `oc_server` on. A FAIL of `edits` here is the driver's typing, not 1.7: mend the edit in a held launch and take the copy again as `X1b`, which then stands for X1 below |
+| A12 | `oc_edit_tag` — edit 3: ⌘K, "OC two", ⏎; ⌘⇧I (Tag Note); one click on the tag field, which the chord leaves without the keyboard; "ocheld"; ⏎; ⎋ · then `oc_close_note` twice · `wk_quit` | the driver's line | "zero instances"; A13 decides the edit | As A10, with `tryA12` |
+| A13 | A second held launch, which edits nothing: `wk_leg A13 && oc_launch_held && oc_count && oc_export X1 && oc_server A13 && oc_compare pending X0 X1 && oc_compare edits X1 && oc_same A8 A13 && wk_quit` | the count, N; the two verdicts; the server | "‹N› changes would go up when it does." Write N down; PASS pending; PASS edits, which is what says that A10 to A12 landed; "the server is as it was at A8" | `wk_quit`, then again; if X1 was written, from `oc_server` on. A FAIL of `edits` here is the driver's typing, not 1.7: mend an edit that is missing in a held launch and take the copy again as `X1b`, which then stands for X1 below. Text that strayed into a note cannot be mended: start Window A again |
 | A14 | THE UPGRADE: `wk_leg A14 && oc_stage 25 && oc_use new && oc_launch_road && oc_whats_new && oc_row_is "Sync error" 30 "$OC_LOST" && oc_row_is "$OC_PAUSED" && oc_count` · then `wk_press Retry AXButton && sleep 5 && oc_count` | the row; the sentence; Data Safety, twice | "the next launch opens 1.7 (‹n›)", with the build number `products.env` names; the library opens with no lobby and no notice; "Sync error"; the sentence with "(app 16, server 15)"; "N changes are still waiting to go up." with A13's N; the same N and the same "through change #" after "Retry" | `wk_quit`, then again. The upgrade itself ran at the first opening, so write down what THAT opening showed: a lobby or a failure face then is a FAIL even if the second is clean |
 | A15 | `oc_export X2 && oc_compare upgrade X1 X2 && oc_compare edits X2 && oc_server A15 && oc_same A13 A15` | the verdicts; the server | PASS upgrade; PASS edits; "the server is as it was at A13" | Again from the part that stopped |
 | A16 | `oc_sign_out && wk_quit` (Settings ▸ Protection ▸ "Sign out…" ▸ "Sign Out") | the row | "Signed out"; "zero instances" | Again as it is; if the row already says "Signed out", only `wk_quit` |
-| A17 | `oc_aside A && oc_return cmpA && oc_prefs_back A` · release the claim, telling the stage holder: "the next launch of the dev store shows 'This is a different library than the one this Mac last had open' once; press OK" | the md5 comparison; the preferences | "returned whole … every md5 the same"; "the Open list holds ‹n› note(s), as before"; "the main window frame is as before". Of the other keys that differ, `appearanceChoice` may not be one; the Settings window's frame, the backup log, the idle mark and `variorum.calmAsks.*` for the new library may | From the part that stopped. If the name A is taken by an earlier run of this window, `mv -n` that folder to `Variorum-dev-oldclient-A-‹the day›` first. A FAIL of the md5 comparison: launch nothing, and ask |
+| A17 | `oc_aside A && oc_return cmpA && oc_prefs_back A` · release the claim, telling the stage holder: "the next launch of the dev store shows 'This is a different library than the one this Mac last had open' once; press OK" | the md5 comparison; the preferences | "returned whole … every md5 the same"; "the Open list holds ‹n› note(s), as before"; "the main window frame is as before". When a What's New sheet moved the last version seen, "What's New's last version is given back: '‹1.6›' -> '‹1.7›'", and that key is not among the others. Of the other keys that differ, `appearanceChoice` may not be one; the Settings window's frame, the backup log, the idle mark, `variorum.calmAsks.*` for the new library, the save panel's `NSOSPLastRootDirectory` and `NSWindow Frame GoToSheet`, and `currentBlock.‹id›` for the test notes may | From the part that stopped. If the name A is taken by an earlier run of this window, `mv -n` that folder to `Variorum-dev-oldclient-A-‹the day›` first. A FAIL of the md5 comparison: launch nothing, and ask |
 
 **Between the windows.** Library A waits in `Variorum-dev-oldclient-A`; the account waits with A's rows on the server. Until Window B ends nobody runs `first-run-walk.sh del` or the reset helper on `del`, signs that account in, deletes that folder, or puts a dev library into Castle.
 
@@ -342,6 +500,8 @@ Every later shell begins with `export OC_RUN=‹that path› OC_CLAIM=‹the cla
 - **Castle.** The library and the account are in Standard.
 - **The phone.** Its upgrade from marker 15 is not touched.
 - **That sync is off because the network is.** The hold is the app's own refusal, not a lost connection.
+
+**Of the run on 2026-12-24 in particular.** Nobody looked at the second library's pages: its words, takes and tag were read from its copy, not from the screen. And A sent its changes under a new device id, because the first-run walk had opened other libraries in between.
 
 ## FOR THE ORCHESTRATOR
 
@@ -610,9 +770,15 @@ oc_prefs_keep() {  # <A|B> - the whole domain as it was before this window's fir
   defaults export $OC_DOMAIN $OC_RUN/prefs-before-$1.plist && [[ -s $OC_RUN/prefs-before-$1.plist ]] || { wk_stop "the preferences could not be exported"; return 1 }
   wk_log "the preferences kept (window $1)"
 }
-oc_prefs_back() {  # <A|B> - the dev store's Open list and its main window's frame put back, then the names of every other key that differs
-  # A library that does not hold the notes in the Open list empties it, and neither those two keys nor the frame, which every
-  # launch here deletes, are kept per library (notes/plans/vx-1110/step0-walk.md, step 6). Nothing else is written. The kept
+oc_news_back() {  # <the kept preferences> - the last version whose What's New was seen: a sheet either build answers moves it, for every library
+  local key=variorum.whatsNew.lastVersion was now
+  was=$(plutil -extract "${key//./\\.}" raw -o - $1 2>/dev/null) || return 0      # none was kept: there is nothing to give back
+  now=$(defaults read $OC_DOMAIN $key 2>/dev/null); [[ $now != $was ]] || return 0
+  defaults write $OC_DOMAIN $key -string "$was" && wk_log "What's New's last version is given back: '$now' -> '$was'"
+}
+oc_prefs_back() {  # <A|B> - the dev store's Open list, its main window's frame and What's New's last version put back, then the names of every other key that differs
+  # A library that does not hold the notes in the Open list empties it, every launch here deletes the frame, and a What's New sheet moves
+  # the version; none of them is kept per library (notes/plans/vx-1110/step0-walk.md, step 6). Nothing else is written. The kept
   # file is then renamed: a window run again keeps the preferences as they are by then, never these.
   wk_zero || return 1
   local before=$OC_RUN/prefs-before-$1.plist after=$OC_RUN/prefs-after-$1.plist spent=$OC_RUN/prefs-spent-$1-$(date -u +%Y%m%dT%H%M%SZ).plist
@@ -622,7 +788,8 @@ d = plistlib.load(open(sys.argv[1], "rb"))
 back = {k: d.get(k, []) for k in ("openNotes.remembered.ids", "openNotes.remembered.recency")}
 back.update({k: v for k, v in d.items() if re.fullmatch(sys.argv[3], k)})
 plistlib.dump(back, open(sys.argv[2], "wb"))' $before $OC_RUN/put-back-$1.plist "$FRAME_KEY" && oc_frames_drop \
-    && defaults import $OC_DOMAIN $OC_RUN/put-back-$1.plist && defaults export $OC_DOMAIN $after || { wk_stop "the Open list and the window's frame could not be put back"; return 1 }
+    && defaults import $OC_DOMAIN $OC_RUN/put-back-$1.plist && oc_news_back $before && defaults export $OC_DOMAIN $after \
+    || { wk_stop "the Open list, the window's frame or What's New's last version could not be put back"; return 1 }
   python3 -I -c 'import plistlib, re, sys
 a, b = (plistlib.load(open(p, "rb")) for p in sys.argv[1:3])
 lists = ("openNotes.remembered.ids", "openNotes.remembered.recency")
@@ -704,10 +871,17 @@ oc_keyboard() {  # "<x> <y> <w> <h> <role> <subrole>" of the element that holds 
     -e 'end tell' -e 'end tell' 2>/dev/null
 }
 OC_AT=()                                           # the centre of the field last clicked for a secret; oc_secret types nowhere else
+# The export's passphrase field stands in a grouped form, which gives the field no name of its own: "Passphrase" is a static text beside
+# it, and the field names that text as its title element. vis-ax reads a control's own names only, so this one field is ax-read's to find.
+oc_unnamed() { [[ $1 == Passphrase && $2 == $OC_SETTINGS ]] }      # <label> <window>
 oc_in_view() {  # <label> <window> - the field's centre inside the sheet or the window that holds it; the Settings pane is scrolled until it is
   local i n x y top=60 foot=20; local -a f b
   for i in {1..14}; do
-    f=($($WK_BIN/vis-ax $WK_PID "$1" AXTextField 2>/dev/null)); (( ${#f} >= 4 )) || { wk_stop "no field labelled '$1' on screen - nothing was typed"; return 1 }
+    if oc_unnamed "$1" "$2"; then
+      f=($($WK_BIN/ax-read $WK_PID field "$2" "$1" 2>/dev/null)); (( ${#f} >= 4 )) || { wk_stop "'$2' does not hold exactly one hidden field titled '$1' - nothing was typed"; return 1 }
+    else
+      f=($($WK_BIN/vis-ax $WK_PID "$1" AXTextField 2>/dev/null)); (( ${#f} >= 4 )) || { wk_stop "no field labelled '$1' on screen - nothing was typed"; return 1 }
+    fi
     b=($(oc_box "$2")); (( ${#b} == 5 )) || { wk_stop "the window '$2' could not be measured - nothing was typed"; return 1 }
     [[ $b[1] == sheet ]] && top=0 foot=0           # a window's own edges: its title bar above, a field cut off below
     x=$(( f[1] + f[3] / 2 )) y=$(( f[2] + f[4] / 2 ))
@@ -729,8 +903,14 @@ oc_secret() {  # email | password | passphrase | words - typed by the helper, ne
   $WK_PRODHELP $OC_ACCOUNT "$1" >/dev/null || { wk_stop "the typing helper refused '$1'"; return 1 }
   wk_log "typed $OC_ACCOUNT's $1 (never printed)"; sleep $WK_GAP
 }
+oc_focus() {  # <label> <window> - the click: the walk kit's own, but for the field it cannot find, clicked where oc_in_view proved it, behind the same guards
+  oc_unnamed "$1" "$2" || { wk_focus "$1"; return }
+  wk_author || return 1; wk_activate
+  $WK_BIN/vis-foreign $WK_PID $OC_AT >/dev/null || { wk_stop "a foreign window covers the field '$1' - the author's to answer; nothing was typed"; return 1 }
+  cliclick c:$OC_AT[1],$OC_AT[2]; sleep $WK_GAP; wk_log "focused '$1' (found by its title element)"
+}
 oc_into() {  # <label> <secret> <window> - the one way a secret is typed
-  OC_AT=(); oc_in_view "$1" "$3" && wk_focus "$1" && oc_secret "$2"
+  OC_AT=(); oc_in_view "$1" "$3" && oc_focus "$1" "$3" && oc_secret "$2"
 }
 
 # --- reading the screen ---------------------------------------------------------------------------------------------------
@@ -772,12 +952,17 @@ oc_settings() {  # <pane> - Settings through the app menu, then the pane by name
   sleep $WK_GAP; wk_press "$1" AXButton
 }
 oc_close_settings() {  # proved by the window being gone: a pane that stayed open would show its old numbers
-  local still; wk_author || return 1
-  osascript -e 'tell application "System Events"' -e "tell (first application process whose unix id is $WK_PID)" \
-    -e 'if exists window "Variorum Dev Settings" then click (first button whose subrole is "AXCloseButton") of window "Variorum Dev Settings"' \
-    -e 'end tell' -e 'end tell' >/dev/null 2>&1; sleep $WK_GAP
-  still=$(osascript -e "tell application \"System Events\" to tell (first application process whose unix id is $WK_PID) to exists window \"$OC_SETTINGS\"" 2>/dev/null)
-  [[ $still == false ]] || { wk_stop "Settings did not close (is its window still there? ${still:-no answer})"; return 1 }
+  # A click made right after a confirm or a sheet was answered can leave the window standing, so it is made again, each time behind the
+  # author check: four tries, about ten seconds.
+  local i still; for i in {1..4}; do
+    wk_author || return 1
+    osascript -e 'tell application "System Events"' -e "tell (first application process whose unix id is $WK_PID)" \
+      -e 'if exists window "Variorum Dev Settings" then click (first button whose subrole is "AXCloseButton") of window "Variorum Dev Settings"' \
+      -e 'end tell' -e 'end tell' >/dev/null 2>&1; sleep $WK_GAP
+    still=$(osascript -e "tell application \"System Events\" to tell (first application process whose unix id is $WK_PID) to exists window \"$OC_SETTINGS\"" 2>/dev/null)
+    [[ $still == false ]] && return 0
+  done
+  wk_stop "Settings did not close (is its window still there? ${still:-no answer})"
 }
 oc_scroll() {  # <lines, positive is down> - over the Settings window
   local b; b=($(osascript -e "tell application \"System Events\" to tell (first application process whose unix id is $WK_PID) to tell window \"Variorum Dev Settings\" to get (item 1 of (get position) as text) & \" \" & (item 2 of (get position) as text) & \" \" & (item 1 of (get size) as text) & \" \" & (item 2 of (get size) as text)" 2>/dev/null))
@@ -794,11 +979,26 @@ oc_count() {  # Settings > Data Safety > "Your account": how many changes wait, 
 }
 
 # --- typing test words (never a secret) -----------------------------------------------------------------------------------
+# An element on screen need not hold the keyboard, and keys go to what does. So each road looks its element up, and types only once
+# oc_ready has read that the keyboard is there.
+# The save panel's path (oc_export) goes without: the panel is another process's, and oc_keyboard reads this app's.
+OC_POINT=()                                        # the centre of the element the road looked up last
+oc_field() {  # <the first words of its label> - looks a text field up
+  local -a f; OC_POINT=(); f=($(VIS_AX_PREFIX=1 $WK_BIN/vis-ax $WK_PID "$1" AXTextField 2>/dev/null)); (( ${#f} >= 4 )) || { wk_stop "no text field labelled '$1…' on screen - nothing was typed"; return 1 }
+  OC_POINT=($(( f[1] + f[3] / 2 )) $(( f[2] + f[4] / 2 )))
+}
+oc_ready() {  # <where> <role> - the keyboard is in an element of that role, and OC_POINT lies inside it, or a STOP
+  # The frame is not compared with the one looked up: a field can grow once it has the keyboard, as the tag field did where there was a tag to match.
+  local -a k; k=($(oc_keyboard))
+  [[ ${#OC_POINT} == 2 && "${k[1,4]}" =~ '^-?[0-9]+ -?[0-9]+ [0-9]+ [0-9]+$' && $k[5] == $2 ]] \
+    && (( OC_POINT[1] >= k[1] && OC_POINT[1] <= k[1] + k[3] && OC_POINT[2] >= k[2] && OC_POINT[2] <= k[2] + k[4] )) \
+    || { wk_stop "the keyboard is not in $1 (it is in: ${k:-nothing that could be read}) - nothing was typed"; return 1 }
+}
 oc_type() { local t=${1//\\/\\\\}; t=${t//\"/\\\"}; wk_keys "keystroke \"$t\"" }
 oc_editor() { local c; c=($($WK_BIN/ax-read $WK_PID editor)) && (( ${#c} == 2 )) || { wk_stop "no text area on screen"; return 1 }
-  $OC_REPO/Tools/WalkKit/click.sh $WK_PID $c[1] $c[2] >/dev/null || { wk_stop "the guarded click refused"; return 1 }; sleep $WK_GAP }
-oc_quick() { oc_editor && oc_type "$1" && wk_keys 'key code 36 using command down' && wk_log "filed from the quick entry: $1" }   # Command-Return files
-oc_open() { wk_keys 'keystroke "k" using command down' && wk_waitfor_prefix "Find anything" 10 && oc_type "$1" && sleep 2 && wk_enter && wk_log "opened '$1' from the palette" }
+  $OC_REPO/Tools/WalkKit/click.sh $WK_PID $c[1] $c[2] >/dev/null || { wk_stop "the guarded click refused"; return 1 }; OC_POINT=($c); sleep $WK_GAP }
+oc_quick() { oc_editor && oc_ready "the quick entry" AXTextArea && oc_type "$1" && wk_keys 'key code 36 using command down' && wk_log "filed from the quick entry: $1" }   # Command-Return files
+oc_open() { wk_keys 'keystroke "k" using command down' && wk_waitfor_prefix "Find anything" 10 && oc_field "Find anything" && oc_ready "the palette" AXTextField && oc_type "$1" && sleep 2 && wk_enter && wk_log "opened '$1' from the palette" }
 
 # --- the unencrypted copy: the one reader that shows rows and words from outside ----------------------------------------
 oc_export() {  # <X0..X4, or any new name> - Settings > Data Safety > "Export an unencrypted copy of your library." into its own folder
@@ -876,8 +1076,13 @@ oc_join() {  # "Sync this library…" -> "Your account's passphrase" -> "Sync th
 }
 oc_paste() { print -rn -- "$1" | pbcopy && wk_keys 'keystroke "v" using command down' }
 oc_edit_new()    { oc_quick 'This whole note was written while sync was held. {t:"OC three"}' }
-oc_edit_change() { oc_open "OC one" && oc_editor && wk_keys 'key code 125 using command down' && oc_paste ' This sentence was added while sync was held.' && wk_keys 'keystroke "s" using command down' }   # to the end, paste, commit
-oc_edit_tag()    { oc_open "OC two" && wk_keys 'keystroke "i" using {command down, shift down}' && wk_waitfor_prefix "tag —" 10 && oc_type ocheld && wk_enter && wk_keys 'key code 53' }   # Tag Note, the path, Return, Escape
+oc_edit_change() { oc_open "OC one" && oc_editor && wk_keys 'key code 125 using command down' && oc_ready "the note's editor" AXTextArea && oc_paste ' This sentence was added while sync was held.' && wk_keys 'keystroke "s" using command down' }   # to the end, paste, commit
+oc_tag_field() {  # Tag Note's chord opens the field and leaves the keyboard in the note's text, on 1.6 and on 1.7: one click gives it to the field
+  oc_field "tag —" && wk_author || return 1; wk_activate
+  $WK_BIN/vis-foreign $WK_PID $OC_POINT >/dev/null || { wk_stop "a foreign window covers the tag field - the author's to answer; nothing was typed"; return 1 }
+  cliclick c:$OC_POINT[1],$OC_POINT[2]; sleep $WK_GAP; oc_ready "the tag field" AXTextField && wk_log "the tag field was clicked and holds the keyboard"
+}
+oc_edit_tag()    { oc_open "OC two" && wk_keys 'keystroke "i" using {command down, shift down}' && wk_waitfor_prefix "tag —" 10 && oc_tag_field && oc_type ocheld && wk_enter && wk_keys 'key code 53' }   # Tag Note, the click, the path, Return, Escape
 oc_close_note()  { wk_keys 'keystroke "w" using {command down, shift down}' }
 oc_same() {  # <label> <label> - two of oc_server's readings; a reading that is missing is a STOP, a difference is a FAIL
   [[ -s $OC_RUN/server-$1.json && -s $OC_RUN/server-$2.json ]] || { wk_stop "there is no server reading '$1' or '$2'"; return 1 }
@@ -1024,6 +1229,9 @@ sys.exit(print("usage: pending|upgrade|sent|second|edits <copies>") or 2)
 ```swift ax-read.swift
 // ax-read <pid> texts <regex>   - the on-screen static texts of the pid that match, one a line (nothing else is printed)
 // ax-read <pid> editor          - "<x> <y>": the centre of the pid's largest text area (the quick entry box, or a note's editor)
+// ax-read <pid> field <window> <label>  - "<x> <y> <w> <h> AXTextField": where the field stands that hides its text, in the window of exactly
+//                                 that name, and whose title element is a static text equal to the label. Only when the window was read whole
+//                                 and holds exactly one; else nothing, and exit 1. What a field holds is never read.
 import ApplicationServices
 import Foundation
 let args = CommandLine.arguments
@@ -1031,6 +1239,33 @@ guard args.count >= 3, let pid = pid_t(args[1]) else { exit(2) }
 func attr(_ e: AXUIElement, _ n: String) -> AnyObject? { var v: AnyObject?; return AXUIElementCopyAttributeValue(e, n as CFString, &v) == .success ? v : nil }
 var queue: [AXUIElement] = (attr(AXUIElementCreateApplication(pid), kAXWindowsAttribute) as? [AXUIElement]) ?? []
 var seen = 0, hits = 0, best = CGRect.zero
+if args[2] == "field" {
+    guard args.count == 5 else { exit(2) }
+    queue = queue.filter { attr($0, kAXTitleAttribute) as? String == args[3] }
+    guard queue.count == 1 else { exit(1) }
+    var found: [CGRect] = []
+    while !queue.isEmpty {
+        let e = queue.removeFirst(); seen += 1
+        guard seen <= 30000 else { exit(1) }
+        if attr(e, kAXSubroleAttribute) as? String == "AXSecureTextField", let t = attr(e, kAXTitleUIElementAttribute), CFGetTypeID(t) == AXUIElementGetTypeID() {
+            let text = t as! AXUIElement
+            if attr(text, kAXRoleAttribute) as? String == "AXStaticText", attr(text, kAXValueAttribute) as? String == args[4] {
+                guard let pv = attr(e, kAXPositionAttribute), let sv = attr(e, kAXSizeAttribute) else { exit(1) }
+                var p = CGPoint.zero, s = CGSize.zero
+                AXValueGetValue(pv as! AXValue, .cgPoint, &p); AXValueGetValue(sv as! AXValue, .cgSize, &s)
+                found.append(CGRect(origin: p, size: s))
+            }
+        }
+        var children: AnyObject?
+        switch AXUIElementCopyAttributeValue(e, kAXChildrenAttribute as CFString, &children) {
+        case .success: queue += (children as? [AXUIElement]) ?? []
+        case .noValue, .attributeUnsupported: break
+        default: exit(1)
+        }
+    }
+    guard found.count == 1, found[0].width > 0, found[0].height > 0 else { exit(1) }
+    print("\(Int(found[0].minX)) \(Int(found[0].minY)) \(Int(found[0].width)) \(Int(found[0].height)) AXTextField"); exit(0)
+}
 let rule = args[2] == "texts" && args.count > 3 ? try! NSRegularExpression(pattern: args[3], options: [.caseInsensitive]) : nil
 while !queue.isEmpty, seen < 30000 {
     let e = queue.removeFirst(); seen += 1

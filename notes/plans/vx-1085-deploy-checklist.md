@@ -1,6 +1,14 @@
 # VX-1085 — THE DEPLOY CHECKLIST (marker 15 → 16; HER window — mirror → release → both Macs → the phone at her convenience)
 
-**Status: PREPARED, NOT RUN.** Written for you to run alone (your R-1085-2, verbatim: "I want you to wait for me to
+**Status: RUN 2026-12-24, at your word, by the session's hand (R-1259-16). THE WINDOW'S NUMBERS:** the probe at
+05:02:55 `[{"marker":15}]`; the deploy at 05:04:01 `[]`, on its first run; the verify line at 05:04:10
+`[{"marker":16,"column_rows":3,"laned_readings":0,"coloured_tags":0,"folded_tags":0}]`; the grant sweep 70 rows,
+byte-identical to the baseline. 1.7 (17175) published at 05:19:09; installed on the Pro at 05:22 behind the safety copy
+`A1-20261224T122124Z-pre-1.7-install`, and not opened by the session. Still yours: opening it on the Pro, the Air, an edit
+each way and the phone. The record is `notes/plans/fixes/vx-1259-release-17-ready.md`. Everything below stands as it was
+written before the window.
+
+Written for you to run alone (your R-1085-2, verbatim: "I want you to wait for me to
 deploy / change what sync is like on the server. things should be left ready and in a place where I can take over
 from a handoff if you get to that point and I haven't come back."). No session has executed anything on the
 production mirror; the artifact is `Server/supabase/19_vx1085_lanes.sql`, written in VX-1085's batch 2 and held

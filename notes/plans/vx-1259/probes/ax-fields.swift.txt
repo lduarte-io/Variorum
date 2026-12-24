@@ -1,0 +1,70 @@
+// The read-only look at the export's passphrase field, kept as text: what every text field of the Settings window says of itself.
+// It found that the field has no name of its own, only a title element. The driver's `ax-read field` reads the same two facts.
+// Below this line it stands as it ran, byte for byte: `swiftc -O -o ax-fields ax-fields.swift && ./ax-fields <pid>`.
+// ax-fields <pid> - read only, one use (the STOP at A8). In the pid's window named "Variorum Dev Settings" alone: what every
+// text field says about itself, and where the two static texts of the export's ask stand. It NEVER reads a text field's
+// AXValue, and it performs no action: no press, no focus, no scroll, no activation.
+import ApplicationServices
+import Foundation
+let pid = pid_t(Int32(CommandLine.arguments[1])!)
+let windowName = "Variorum Dev Settings"
+let asked: Set<String> = ["Passphrase", "Enter your passphrase."]
+
+func read(_ e: AXUIElement, _ name: String) -> (AXError, AnyObject?) {
+    var v: AnyObject?
+    let answer = AXUIElementCopyAttributeValue(e, name as CFString, &v)
+    return (answer, answer == .success ? v : nil)
+}
+func said(_ e: AXUIElement, _ name: String) -> String {
+    let (answer, v) = read(e, name)
+    switch answer {
+    case .success:
+        if let s = v as? String { return "'\(s)'" }
+        if let n = v as? NSNumber { return n.stringValue }
+        return "(neither text nor number)"
+    case .noValue: return "no value"
+    case .attributeUnsupported: return "not offered"
+    default: return "error \(answer.rawValue)"
+    }
+}
+func place(_ e: AXUIElement) -> String {
+    var p = CGPoint.zero, s = CGSize.zero
+    guard let pv = read(e, "AXPosition").1, let sv = read(e, "AXSize").1 else { return "place not answered" }
+    AXValueGetValue(pv as! AXValue, .cgPoint, &p); AXValueGetValue(sv as! AXValue, .cgSize, &s)
+    return "at \(Int(p.x)),\(Int(p.y)) size \(Int(s.width))x\(Int(s.height))"
+}
+func stop(_ why: String) -> Never { print("CANNOT READ: \(why)"); exit(3) }
+
+let (answer, found) = read(AXUIElementCreateApplication(pid), "AXWindows")
+guard answer == .success, let windows = found as? [AXUIElement] else { stop("the app's windows (AXError \(answer.rawValue))") }
+let settings = windows.filter { read($0, "AXTitle").1 as? String == windowName }
+guard settings.count == 1 else { stop("\(settings.count) windows are named '\(windowName)'") }
+
+var queue = settings, seen = 0, fields = 0, secure = 0, texts = 0
+while !queue.isEmpty {
+    let e = queue.removeFirst(); seen += 1
+    if seen > 30000 { stop("more than 30000 elements") }
+    let (roleAnswer, roleValue) = read(e, "AXRole")
+    guard roleAnswer == .success, let role = roleValue as? String else { stop("an element's role (AXError \(roleAnswer.rawValue)), after \(seen) elements") }
+    let subrole = read(e, "AXSubrole").1 as? String
+    if role == "AXTextField" || subrole == "AXSecureTextField" {
+        fields += 1; if subrole == "AXSecureTextField" { secure += 1 }
+        print("FIELD \(fields): role \(role) · subrole \(subrole ?? "none") · title \(said(e, "AXTitle")) · description \(said(e, "AXDescription")) · placeholder \(said(e, "AXPlaceholderValue")) · identifier \(said(e, "AXIdentifier")) · \(place(e)) · enabled \(said(e, "AXEnabled")) · focused \(said(e, "AXFocused"))")
+        let (titleAnswer, titleValue) = read(e, "AXTitleUIElement")
+        if titleAnswer == .success, let titleValue {
+            let t = titleValue as! AXUIElement, r = read(t, "AXRole").1 as? String ?? "?"
+            print("  its title element: role \(r) · text \(r == "AXStaticText" ? said(t, "AXValue") : said(t, "AXTitle")) · \(place(t))")
+        } else { print("  its title element: none (AXError \(titleAnswer.rawValue))") }
+    }
+    if role == "AXStaticText" {
+        let own = ["AXValue", "AXTitle", "AXDescription"].compactMap { read(e, $0).1 as? String }
+        if let text = own.first(where: { asked.contains($0) }) { texts += 1; print("TEXT: '\(text)' · \(place(e))") }
+    }
+    let (childAnswer, childValue) = read(e, "AXChildren")
+    switch childAnswer {
+    case .success: queue += childValue as? [AXUIElement] ?? []
+    case .noValue, .attributeUnsupported: break
+    default: stop("the children of a \(role) (AXError \(childAnswer.rawValue)), after \(seen) elements")
+    }
+}
+print("read whole: \(seen) elements, \(fields) text field(s), \(secure) of them secure, \(texts) of the two static texts found")
