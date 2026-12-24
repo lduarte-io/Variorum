@@ -195,3 +195,15 @@ Every leg closed "0 resign(s), 0 other app(s) took the front … verdict: held t
 - **The table's own misses** (three predictions wrong, none against the batch): the board's ring under `v1`, the routed-act pin under `v1` and `v2`, and the four premise reds under `v3`. The weakness named before the run held: `v2` takes thirteen guards out at once, so a red there shows a pin guards something in that set; the two that stayed green are exactly what a one-guard-at-a-time revert would have shown.
 
 **U1a is ACCEPTED on this evidence** (the architect, 2026-12-24): nothing she can see changes; every existing pin passed unedited and in front; the new invariants are pinned and shown red on the old code. Its remainders, each owned: the two unpinned guards (U1b); a block dropped on a waiting Compare board (U1b's first item, the ruling on what stands over a waiting page, row 30); the in-split pages case, disabled by name until VX-1435's fix (batch V1435).
+
+## 12. The results predicted before batch V1435's stage turn (written 2026-12-24, 16:52, before it ran; the turn ENTERS THE LOOP ON PURPOSE, on today's code)
+
+The batch has a cause for VX-1435's freeze that is read, worked out on paper and measured in a small off-screen program of the same nesting — not yet in the running shell. This turn measures it there. Both suites run on the branch's own code, which has today's side column, so **red is the expected result and is also the pins' red on the old code.**
+
+| Suite | Predicted | By what |
+|---|---|---|
+| `SideColumnRestsTests` (the real side column beside a test page that stops asking after 600 questions) | RED by name: today's column does not come to rest for panes of about 461 to 552 (a leading column) and 496 to 629 (a trailing one); it rests outside those | the paper calculation; off screen the range measured 488 to 580 (Study) and 498 to 590 (Terminal) for Read's own nesting |
+| `PagedReadBesideANoteTests` (the three presses in the real shell; at the column's 400th place the pin writes the column's least width from inside the loop, which ends it) | RED by name wherever the pane is in the range: a laptop window's even split, either pane, both voices, 3 and 60 blocks; a large window with its divider set to a laptop pane's width; the contents column dragged to 500. GREEN where the row should rest: the contents column folded away; the column at its least width (240); a large window's even split | the same |
+| The same suite's book cases (a book's Read ▸ Pages in a pane of the shell's shape) | GREEN with the navigator at its first width; RED at 250, 300 and 360 | the paper calculation only. **If these go red, a second surface has the fault and the author is told** |
+
+Also predicted: no host crash and no restart; no core spinning longer than about a second in a case (the inside stop), and never past five seconds (the host then ends itself and that one test is lost — which would show as a restart and be reported as one). A case that goes the other way is named in the result, and the gate is not brought on a mechanism the shell contradicts.
