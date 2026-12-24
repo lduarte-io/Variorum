@@ -581,10 +581,10 @@ second half's.
 
 | Piece | State |
 |---|---|
-| A · The probe hears an Open: the keyboard told to leave and gone, every keyboard notice in order, the app's own Open spans, the note's screen each time the shell makes it | IN PROGRESS |
-| B · The Open's UI test, and one recorded Open | NOT STARTED. Settled: a class of its own in a file of its own; the keyboard up at the press and put away before it, turn about in one launch, the launch's first Open apart |
-| C · `build-for-testing`, both schemes, Debug | HELD: the stage holder asked for no app build while the 1.7 release compiles; it waits for "app builds free" |
-| D · The Open arm's run commands | NOT STARTED |
+| A · The probe hears an Open: the keyboard told to leave and gone, every keyboard notice in order, the app's own Open spans, the note's screen each time the shell makes it | WRITTEN (`5feb24bda`), syntax checked only; NOT COMPILED: PENDING C |
+| B · The Open's UI test, and one recorded Open | WRITTEN (`d97348ea8`), syntax checked only; NOT COMPILED: PENDING C. A class of its own in a file of its own; the keyboard up at the press and put away before it, turn about in one launch, the launch's first Open apart |
+| C · `build-for-testing`, both schemes, Debug | **WRITTEN, BUILD HELD:** the stage holder asked for no app build while the 1.7 release compiles. Next, at "app builds free": the two build lines under "The Open arm's run", one at a time |
+| D · The Open arm's run commands | WRITTEN below, after part one's; the run-file edit tried on part one's products, nothing else run |
 | E · The stage turn: the tap whole (steps 1 to 4), then the Open arm, the five checks, the readings | NOT STARTED: waits on the claim line |
 
 #### The two proposals (PROVISIONAL)
@@ -751,6 +751,87 @@ ffmpeg -v info -y -i $SCREENS/tap.mp4 -vf "mpdecimate=hi=256:lo=128:frac=0.001,s
    asserted on it.
 
 **The frame table** (item 4) is written here in the stage turn, from the last rise in the recording.
+
+#### The Open arm: what was added
+
+- **The probe** (`Features/Perf/MobileTapProbe.swift`). A record now also holds the keyboard told to leave and gone;
+  every keyboard notice in order (one sent away and called back posts each more than once); the app's own spans for
+  the box, the filing, Open to the words, Open to the keyboard, and last build to the words, read from its recorder;
+  and the editors the app counted built.
+- **One counted site, `noteScreen`,** one line in `MobileShellView.destination(_:in:)`. `shellPages` does not say it:
+  the navigation stack asks for a note's screen when it chooses, so the shell's closure running is not the screen being
+  made. The editors the app counts itself are the check: the two numbers should be the same.
+- **The main thread's holds,** for the UI tests only. This is not in the brief's list; it is added because two of the
+  trace's candidates look the same without it. "No rebuild until about 600 ms" fits a main thread that is held
+  (candidate 2) and one that is idle while the system animates (candidate 1), and a keyboard can go on moving on screen
+  in both. A run-loop observer notes each stretch of a frame or more in which the main thread did not come to rest. It
+  wakes nothing.
+- **The UI tests** (`VariorumMobileUITests/MobileCaptureBoxOpenUITests.swift`): `MobileCaptureBoxOpenUITests` (eleven
+  Opens: the launch's first apart, then five with the keyboard up and five with it put away, turn about) and
+  `MobileCaptureBoxOpenClipUITests` (two Opens; the last one in the recording is the one to read). One note an Open,
+  nothing else written.
+- **The press and the words are the app's own marks, placed by arithmetic.** The app's "Open → keyboard up" ends at the
+  same notice the probe hears, so the press is that long before it, and the words are "Open → note on screen" after the
+  press. A line per leg checks this against a third span and should read near 0.
+- **Shared with the tap's tests:** `CaptureBoxTapCase` opened to the second file; the tap's `appSpanMS` became one entry
+  of `appSpans`; an empty series now prints `none`, never a 0; a tap's timeline line also carries the notices, the holds
+  and the app's spans. What the tap test does to the app is unchanged.
+
+**The keyboard put away first (the trace's group F) needs no new app code, by reading.** Nothing in the app sets how a
+scroll treats the keyboard, so the book list has the system's default, and on losing the caret the box folds to one line
+with its words and its open door still there. The test drags on the book list; if the keyboard stays it opens and closes
+Settings; if it still stays, the leg prints `NOT REACHED` and is left out. Which one works is PENDING the run.
+
+#### The Open arm's run, in order (after part one's step 4, before its step 5)
+
+The build, when builds are free (one at a time, from `App/Variorum/`):
+
+```sh
+for scheme in VariorumMobile TK2SpikeUITests; do
+  taskpolicy -b xcodebuild build-for-testing -project Variorum.xcodeproj -scheme $scheme -configuration Debug \
+    -destination "generic/platform=iOS Simulator" -derivedDataPath DerivedData/vm-296-s ARCHS=arm64 -jobs 4 \
+    > DerivedData/vm-296-s/bft-$scheme.log 2>&1
+  grep -E "error:|\*\* TEST BUILD" DerivedData/vm-296-s/bft-$scheme.log
+done
+```
+
+Then, under the claim, with part one's variables:
+
+```sh
+# 0 — once, before step 3: XCTest's own screen recording off for every UI run. It is on by default, so it would run
+#     beside what is timed, and a run that fails would keep the launch, words card included.
+XQ=${XU%.xctestrun}-quiet.xctestrun; cp "$XU" "$XQ"
+plutil -replace TestConfigurations.0.TestTargets.0.SystemAttachmentLifetime -string keepNever "$XQ"; XU=$XQ
+
+# 4a — the Open: counts AND TIMES (THE QUIET WINDOW)
+uptime
+../../Tools/hosted-run --targeted --evidence $E/open --expect-at-least 1 \
+  -- xcodebuild test-without-building -xctestrun "$XU" -destination "$DEST" \
+     -only-testing:VariorumMobileUITests/MobileCaptureBoxOpenUITests
+uptime
+
+# 4b — one Open, recorded
+mkdir -p $SCREENS/open
+xcrun simctl io "$UDID" recordVideo --codec=h264 --force $SCREENS/open.mp4 & REC=$!
+sleep 2
+../../Tools/hosted-run --targeted --evidence $E/open-clip --expect-at-least 1 \
+  -- xcodebuild test-without-building -xctestrun "$XU" -destination "$DEST" \
+     -only-testing:VariorumMobileUITests/MobileCaptureBoxOpenClipUITests
+kill -INT $REC; wait $REC
+
+# then part one's step 5: down, before the release
+
+# 6a — no stage needed: the lines, and the frames that changed (the last Open in the recording is the one to read)
+grep -h 'VM296-TAP|' $E/open/console.log $E/open-clip/console.log
+ffmpeg -v info -y -i $SCREENS/open.mp4 -vf "mpdecimate=hi=256:lo=128:frac=0.001,showinfo" -fps_mode vfr \
+  $SCREENS/open/%04d.png 2> $SCREENS/open/frames.log
+```
+
+- **For the size of the claim:** step 4a is eleven Opens with about 13 s of fixed waits each, so four to six minutes with
+  its launch; step 4b about a minute and a half. If the time is short the Open arm is dropped whole.
+- **What the first Open reading has to settle before its numbers are believed** (each PENDING): the check line reads near
+  0; `noteScreen` and the editors the app counted agree; the box's keyboard is told to leave once and the note's is up
+  after it; which way put the keyboard away, or that none did.
 
 ## 11. Ledger
 
