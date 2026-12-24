@@ -116,8 +116,10 @@ master plan's "In flight" table and latest closeout; the board snapshot, main's 
 - **The stage holder's terms** are in the record's §7. The runner of the second turn is this tab's own Opus agent
   and can be resumed from this tab only.
 
-The steps for the second turn, the corrections and the state table below are the outgoing lead's text, kept as
-written; the turn they prepare is done.
+**Nothing below this line is an instruction to a successor**, down to the paste-ready kickoff at the file's end.
+It is the first lead's text for the second turn, kept as written; the turn it prepares is done. It names files a
+successor does not read (an earlier tab's kickoff and its corrections; the wave's accepted lineup whole): a
+successor's permission is the one command in its own kickoff file, and that file alone binds it.
 
 **STATUS: HANDING OVER TO A SUCCESSOR TAB, 2026-12-24 about 06:40, BEFORE the second simulator turn.** She agreed to
 successor tabs for a lead at its context limit (her word to the wave coordinator, 2026-12-24 06:19). The successor
@@ -289,8 +291,8 @@ asked for a simulator turn that has since run.)*
 
 > You are the successor orchestrator of the run VM-296: the phone's capture box lags, VM-79 and VM-77, a lead in
 > the wave Lillian accepted on 2026-12-23. Run it under `/architect-phase`; the run ticket and its two members
-> exist, so mint nothing. Before anything else read, in this order and yourself: the wave's accepted lineup (the
-> coordinator gives its path; its rules for every tab and this tab's section); CLAUDE.md; the memory note
+> exist, so mint nothing. Your permission is the one command in the kickoff file the coordinator gives you, and
+> that file alone binds you. Then read, in this order and yourself: CLAUDE.md; the memory note
 > `vm-296-run-state.md`, its top block first; `notes/plans/fixes/vm-296-orchestrator-handoff.md`, its first two
 > blocks; then the record `notes/plans/fixes/vm-296-capture-box-lags.md` by the sections that handoff lists under
 > "What a successor reads", FOR A LATER READER first. Verify the record's LIVE STATUS against git before you rely
