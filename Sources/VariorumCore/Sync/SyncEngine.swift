@@ -125,6 +125,10 @@ public struct SyncEngine: Sendable {
     /// production and on every unwired engine — no clock is read, nothing is called; only the gated bench
     /// (`ApplyProfileMeasurementTests`) wires one. The engine reports; it never decides anything from the numbers.
     public let applyProfile: ApplyProfileHook?
+    /// THE ECHO CHECK SEAM (`EchoCheck.swift`; the same pattern, nil = INERT): where a download reports whether each
+    /// of this device's own accepted rows came back the row it holds. The Debug app and the test harness wire one; the
+    /// engine decides nothing from it.
+    public let echoCheck: EchoCheckHook?
 
     public init(
         transport: any SyncTransport, batchSize: Int = 200, pullWindowSize: Int = 2_000,
@@ -133,7 +137,8 @@ public struct SyncEngine: Sendable {
         sampleLibraryFacts: [SampleLibraryDedupeFacts] = [],
         furnitureFacts: SeededFurnitureDedupeFacts? = nil,
         accountBinding: SyncAccountBinding? = nil,
-        applyProfile: ApplyProfileHook? = nil
+        applyProfile: ApplyProfileHook? = nil,
+        echoCheck: EchoCheckHook? = nil
     ) {
         self.transport = transport
         self.batchSize = batchSize
@@ -144,6 +149,7 @@ public struct SyncEngine: Sendable {
         self.furnitureFacts = furnitureFacts
         self.accountBinding = accountBinding
         self.applyProfile = applyProfile
+        self.echoCheck = echoCheck
     }
 
     /// VX-314's gate, FIRST in the round-entry refusal cascade (before
@@ -945,6 +951,9 @@ public struct SyncEngine: Sendable {
                 stopIndex = shrunk
             }
             inner.lap(.fixpoint)
+            // Before any row lands (`checkEchoes`): the rows held are still
+            // the ones their echoes answer.
+            checkEchoes(db, in: batch[..<stopIndex])
 
             // A pull's apply: the sample-library dedupe's one firing road
             // (the ladder's R2-1 — the push path's per-chunk pass never

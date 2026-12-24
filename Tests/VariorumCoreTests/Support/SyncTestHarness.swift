@@ -67,6 +67,17 @@ final class SyncClient {
     /// like production (inert). The gated bench wires one; the next engine
     /// call carries it.
     var applyProfile: ApplyProfileHook?
+    /// The echo check (`EchoCheckHook`), wired on EVERY client: a row this
+    /// device sent that comes back different from the row it holds fails the
+    /// test, naming the table and the columns. A scenario whose subject is
+    /// the check itself hands its own recorder in; the next engine call
+    /// binds it.
+    var echoCheck: EchoCheckHook?
+    /// Echoes compared on this device so far — the positive-activity count.
+    let echoesCompared = LockIsolated(0)
+    /// The test this device was made in, so a difference found on the
+    /// store's own queue still says whose it is.
+    private let testName = Test.current.map { "\($0.id)" } ?? "outside a test"
 
     /// `prefix` must be exactly two hex characters (e.g. "AA", "BB") — it
     /// leads every UUID the device mints, so two devices can never collide.
@@ -160,7 +171,20 @@ final class SyncClient {
             sampleLibraryFacts: (sampleLibraryFacts.map { [$0] } ?? []) + additionalSampleLibraryFacts,
             furnitureFacts: furnitureFacts,
             accountBinding: accountBinding,
-            applyProfile: applyProfile)
+            applyProfile: applyProfile,
+            echoCheck: echoCheck ?? failingEchoCheck())
+    }
+
+    private func failingEchoCheck() -> EchoCheckHook {
+        EchoCheckHook { [name, testName, echoesCompared] echoes in
+            echoesCompared.withValue { $0 += echoes.count }
+            for echo in echoes where !echo.differingColumns.isEmpty {
+                Issue.record("""
+                    \(name): a `\(echo.table)` row came back different from the one held, in \
+                    \(echo.differingColumns.joined(separator: ", ")) — in \(testName)
+                    """)
+            }
+        }
     }
 
     @discardableResult
