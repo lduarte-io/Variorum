@@ -1,0 +1,109 @@
+#!/bin/zsh
+# oc-driver-pins - the offline pins of the old-client check's driver (notes/plans/vx-1259/old-client-check.md).
+#   zsh -f oc-driver-pins.zsh.txt <old-client-check.md> [<a repo checkout>]
+# It takes the driver out of the document it is given, sources it over a stand-in repo and stand-in screen, keyboard and
+# helpers, and works in one temporary folder. It launches no app, posts no event, reads no secret and no server, and touches
+# one preferences domain of its own, which it deletes. Exit: the number of pins that failed. Pointed at an older edition of
+# the document it shows which pins that edition fails.
+DOC=${1:?the document}; DOC=${DOC:A}; REPO=${2:-$HOME/dev/variorum}; HERE=${0:A:h}
+T=$(mktemp -d); D=io.lduarte.oldclient-pins; trap 'rm -rf $T; defaults delete $D >/dev/null 2>&1; rm -f $HOME/Library/Preferences/$D.plist' EXIT
+export OC_RUN=$T/run OC_CLAIM=pins OC_REPO=$T/repo STUB=$T/stub; mkdir -p $OC_RUN/bin $OC_REPO/Tools/WalkKit $STUB
+for f in oc-driver.zsh oc-compare.py ax-read.swift; do awk -v f="$f" '/^```/ { if (on) exit; on = ($2 == f); next } on' $DOC > $OC_RUN/$f; done
+cp $REPO/Tools/WalkKit/castle-walk-lib.zsh $OC_REPO/Tools/WalkKit/
+stub() { print -r -- "#!/bin/zsh -f"$'\n'"$2" > $1; chmod +x $1 }
+stub $OC_REPO/Tools/WalkKit/guard.sh 'exit 0'
+stub $OC_REPO/Tools/WalkKit/click.sh 'exit 0'
+stub $OC_REPO/Tools/stage 'cat $STUB/stage'
+stub $OC_REPO/Tools/WalkKit/keys.sh 'print -r -- "$*" >> $STUB/keys
+[[ "$*" == *"key code 36"* && -s $STUB/export && $(grep -c "key code 36" $STUB/keys) == 2 ]] || exit 0
+f=$(<$STUB/export)/Variorum-unencrypted.sqlite; [[ -e $f ]] && exit 0; sqlite3 $f "create table container(id); insert into container values(1)"; print -r -- "Written: $f" > $STUB/texts'
+stub $OC_RUN/bin/vis-ax 'grep -qxF -- "$2" $STUB/shown 2>/dev/null || exit 1
+[[ $4 == press ]] || { print "10 10 100 20 ${3:-AXStaticText}"; exit 0 }
+print -r -- "$2" >> $STUB/pressed
+case $2 in OK) print "PROD TEST ROAD (VX-510): ARMED for this launch" >> $(<$STUB/log) ;;
+  Cancel|Close) grep -vxF -- "$2" $STUB/shown > $STUB/shown2; mv $STUB/shown2 $STUB/shown ;;
+  "Choose Where…") print "Enter your passphrase." >> $STUB/shown; print Passphrase >> $STUB/shown ;; esac; exit 0'
+stub $OC_RUN/bin/ax-read '[[ $2 == texts ]] && grep -iE -- "$3" $STUB/texts 2>/dev/null'
+stub $OC_RUN/bin/vis-foreign 'exit 0'; stub $OC_RUN/bin/walk-scroll 'exit 0'
+stub $STUB/type '[[ -e $STUB/refuse ]] && { rm $STUB/refuse; exit 1 }; exit 0'
+print 'VARIORUM_PRODTEST_EMAILS="someone-vxtest@example.invalid"' > $STUB/allow; chmod 600 $STUB/allow
+source $OC_RUN/oc-driver.zsh || { print "the driver did not source"; exit 99 }
+osascript() { return 0 }; sleep() { return 0 }; cliclick() { return 0 }; pbcopy() { cat >/dev/null }; swiftc() { return 0 }
+wk_zero() { return 0 }; wk_instances() { return 0 }; ps() { print "VARIORUM_PROD_TEST_ROAD=1 VARIORUM_PRODTEST_EMAILS=" }
+wk_find_pid() { WK_PID=$$; return 0 }
+open() { print -r -- $WK_APPLOG > $STUB/log; : > $WK_APPLOG; [[ -e $STUB/armed ]] && print "PROD TEST ROAD (VX-510): ARMED for this launch" >> $WK_APPLOG; return 0 }
+WK_ALLOW=$STUB/allow WK_PRODHELP=$STUB/type WK_LEG=PIN WK_PID=$$ OC_DOMAIN=$D
+fails=0; fresh() { rm -f $STUB/{shown,pressed,keys,texts,armed,refuse,export,log} }
+pin() {  # <name> <expected rc> <text the output must carry, or -> <command...>
+  local name=$1 want=$2 text=$3 out rc; shift 3; out=$("$@" 2>&1); rc=$?
+  if [[ $rc == $want && ( $text == - || $out == *"$text"* ) ]]; then print -r -- "PIN $name: ok"
+  else print -r -- "PIN $name: RED (exit $rc, wanted $want${${text:#-}:+ and '$text'}) - ${${(@f)out}[-1]}"; (( fails++ )); fi
+}
+is() { if eval "$2"; then print -r -- "PIN $1: ok"; else print -r -- "PIN $1: RED"; (( fails++ )); fi }
+
+# 1 - the launch of a library put back
+fresh; : > $STUB/armed; : > $STUB/shown
+pin "launch: no notice, the log says ARMED" 0 "ARMED" oc_launch_notice
+fresh; print "This is a different library than the one this Mac last had open"$'\n'OK > $STUB/shown
+pin "launch: the notice shows, OK, then ARMED" 0 "ARMED" oc_launch_notice
+is "launch: the notice's OK was pressed once" '[[ $(grep -cx OK $STUB/pressed) == 1 ]]'
+fresh; : > $STUB/shown; pin "launch: neither comes" 1 "STOP" oc_launch_notice
+
+# 4 - an export asked for again
+fresh; print "Choose Where…"$'\n'"Data Safety" > $STUB/shown; print -r -- $OC_RUN/copies/X1 > $STUB/export; : > $STUB/refuse
+pin "export: the passphrase is refused" 1 "STOP" oc_export X1
+print Cancel >> $STUB/shown; rm -f $STUB/keys
+pin "export: the same name again after that failure" 0 "X1 written" oc_export X1
+is "export: what the failed attempt left open was cancelled" 'grep -qx Cancel $STUB/pressed'
+pin "export: a copy that was taken is not taken twice" 1 "X1 was taken already" oc_export X1
+fresh; print "Choose Where…"$'\n'"Data Safety" > $STUB/shown; print -r -- $OC_RUN/copies/X2 > $STUB/export
+mkdir -p $OC_RUN/copies/X2; print half > $OC_RUN/copies/X2/Variorum-unencrypted.sqlite
+pin "export: an unfinished file is kept aside and the copy taken" 0 "X2 written" oc_export X2
+is "export: the unfinished file is still there" '[[ $(cat $OC_RUN/copies/X2/unfinished-*.sqlite) == half ]]'
+
+# 4 - STOP and FAIL are two words
+oc_row() { print -r -- "$ROW" }
+ROW="Synced 1:02 AM"; pin "row: the row that was due" 0 "the row reads" oc_row_is Synced 2
+ROW="Sync error"; pin "row: an error face where Synced was due" 1 "FAIL" oc_row_is Synced 2
+ROW="Sync error"; pin "row: the error face A14 waits for" 0 "the row reads" oc_row_is "Sync error" 2
+ROW=""; pin "row: a row that cannot be read" 1 "STOP" oc_row_is Synced 2
+print '[{"n":1}]' > $OC_RUN/server-a.json; print '[{"n":1}]' > $OC_RUN/server-b.json; print '[{"n":2}]' > $OC_RUN/server-c.json
+pin "server: two readings the same" 0 "as it was" oc_same a b
+pin "server: two readings that differ" 1 "FAIL" oc_same a c
+pin "server: a reading that is missing" 1 "STOP" oc_same a z
+
+# 8 - the claim
+print "STAGE HELD by 'pins' — the pins (claimed 2026-12-24 01:00:00, ~41 min left)" > $STUB/stage
+pin "claim: ours, enough minutes" 0 "41 min left" oc_stage 40
+pin "claim: ours, too few minutes" 1 "ask the stage holder" oc_stage 42
+print "STAGE HELD by 'pins-two' — another (claimed 2026-12-24 01:00:00, ~41 min left)" > $STUB/stage
+pin "claim: another holder's" 1 "not held by 'pins'" oc_stage 1
+print "STAGE FREE" > $STUB/stage; pin "claim: none" 1 "STOP" oc_stage 1
+
+# the folder and the preferences
+OC_SUPPORT=$T/Support; OC_SLOT=$OC_SUPPORT/Variorum-dev; mkdir -p "$OC_SLOT/Backups/a b"; print x > $OC_SLOT/variorum.sqlite; print y > "$OC_SLOT/Backups/a b/c.txt"
+pin "slot: aside whole" 0 "2 files" oc_aside cmp
+pin "slot: aside again, nothing there" 1 "STOP" oc_aside cmp
+mkdir $OC_SLOT; print z > $OC_SLOT/variorum.sqlite
+pin "slot: a return onto an occupied slot" 1 "STOP" oc_return cmp
+pin "slot: the check's own library aside" 0 "1 files" oc_aside A
+pin "slot: returned, every md5 the same" 0 "every md5 the same" oc_return cmp
+mv $OC_SLOT $OC_SUPPORT/Variorum-dev-oldclient-cmp; print q >> $OC_SUPPORT/Variorum-dev-oldclient-cmp/variorum.sqlite
+pin "slot: a changed file is a FAIL" 1 "FAIL" oc_return cmp
+defaults write $D openNotes.remembered.ids -array n1 n2 n3; defaults write $D openNotes.remembered.recency -array n3 n1 n2; defaults write $D appearanceChoice dark
+pin "preferences: kept" 0 "kept" oc_prefs_keep A
+defaults write $D openNotes.remembered.ids -array; defaults write $D openNotes.remembered.recency -array; defaults write $D variorum.backup.log later
+pin "preferences: the emptied Open list put back" 0 "holds 3 note(s), as before" oc_prefs_back A
+is "preferences: the two lists as they were, the rest untouched" '[[ $(defaults export $D - | plutil -extract "openNotes\.remembered\.recency" json -o - -) == "[\"n3\",\"n1\",\"n2\"]" && $(defaults read $D variorum.backup.log) == later ]]'
+
+# the small ones
+wk_prodread() { print -r -- "$1" > $T/q; print -r -- '[{"marker":16}]' }
+pin "marker: 16 where 16 is due" 0 - oc_marker 16; pin "marker: 16 where 15 is due" 1 "STOP" oc_marker 15
+WK_UID=11111111-2222-4333-8444-555555555555; oc_server t >/dev/null
+is "server: the query carries no word prod-read.sh refuses" '! grep -Eiq "\\b(insert|update|delete|truncate|drop|alter|grant|revoke|create|copy|call|do|vacuum|merge|set|lock)\\b|;" $T/q'
+wk_keys() { print -r -- "$1" }; pin "typing: quotes and backslashes" 0 'keystroke "a {t:\"OC one\"} b\\c"' oc_type 'a {t:"OC one"} b\c'
+OC_ACCOUNT=std; pin "account: std is refused" 1 "never std" oc_setup
+if [[ -f $HERE/oc-compare-cases.py.txt ]]; then
+  python3 -I $HERE/oc-compare-cases.py.txt $T/cases $OC_RUN/oc-compare.py; (( fails += $? ))
+fi
+print -r -- "PINS: $fails red"; exit $fails

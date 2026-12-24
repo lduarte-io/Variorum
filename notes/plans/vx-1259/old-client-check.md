@@ -270,13 +270,16 @@ Each entry is a place where the design needed a decision. "Written to" is what t
 
 ## THE DRIVER
 
-Three files, taken out of this document by the loop under "Setting up the run folder". They live here, not in `Tools/`, because they serve one check.
+Three files, taken out of this document by the loop under "Setting up the run folder". They live here, not in `Tools/`, because they serve one check. `probes/oc-driver-pins.zsh.txt` takes them out the same way and pins what can be tried without the screen; run it again after any change to them.
 
 ```zsh oc-driver.zsh
 # oc-driver.zsh - SOURCED by the runner in every shell of the check (`source $OC_RUN/oc-driver.zsh`), never executed.
 # It stands on Tools/WalkKit/castle-walk-lib.zsh (launches, presses, keys, captures, the quit) and adds what this check
-# needs. Every function prints "STOP: ..." and returns non-zero when its guard fails; the runner then stops.
+# needs. Two words end a step, and they mean different things (the rules are in the document):
+#   "STOP: ..."  the driver could not act or could not read. It says nothing about the app under test.
+#   "FAIL ..."   the app, the library or the server is not as the step requires.
 export OC_RUN=${OC_RUN:?set OC_RUN to the run folder first}
+export OC_CLAIM=${OC_CLAIM:?set OC_CLAIM to the name in the claim line the stage holder gave}
 OC_REPO=${OC_REPO:-$HOME/dev/variorum}
 OC_ACCOUNT=${OC_ACCOUNT:-del}                      # std belongs to the release's own first-run walk - never used here
 OC_DD=$HOME/Library/Developer/Xcode/DerivedData
@@ -287,25 +290,39 @@ WK_REPO=$OC_REPO WK_EV=$OC_RUN WK_APP=$OC_APP
 source $OC_REPO/Tools/WalkKit/castle-walk-lib.zsh
 OC_SUPPORT="$HOME/Library/Containers/$WK_DEBUG_ID/Data/Library/Application Support"
 OC_SLOT="$OC_SUPPORT/Variorum-dev"
+OC_DOMAIN=$WK_DEBUG_ID                             # the dev app's preferences: one domain, shared by every library
 OC_NOBODY="nobody-vxtest@example.invalid"          # carries the marker, names no account: the held launch's whole list
 
+oc_fail() { wk_log "FAIL $*"; print -u2 -r -- "FAIL ($WK_LEG): $*"; return 1 }
 oc_use() {  # old | new - which app the next launch opens
   case $1 in old) OC_APP=$OC_OLD ;; new) OC_APP=$OC_NEW ;; *) wk_stop "oc_use old|new"; return 1 ;; esac
   WK_APP=$OC_APP; print -r -- "OC_APP=${(q)OC_APP}" > $OC_RUN/app.env
   wk_log "the next launch opens $(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' $OC_APP/Contents/Info.plist) ($(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' $OC_APP/Contents/Info.plist))"
 }
 oc_setup() {  # the fail-closed words guard first (the library keeps a guard already built), then its own setup, then the text reader
+  [[ $OC_ACCOUNT == (castle|del) ]] || { wk_stop "the account is castle or del, never std"; return 1 }
   mkdir -p $WK_BIN || return 1
   swiftc -O -o $WK_BIN/words-guard $OC_REPO/Tools/WalkKit/words-guard.swift || { wk_stop "cannot compile the words guard"; return 1 }
   swiftc -O -o $WK_BIN/ax-read $OC_RUN/ax-read.swift || { wk_stop "cannot compile ax-read"; return 1 }
-  [[ $OC_ACCOUNT == (castle|del) ]] || { wk_stop "the account is castle or del, never std"; return 1 }
   local app; for app in $OC_OLD $OC_NEW; do
     [[ -d $app && $(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' $app/Contents/Info.plist) == $WK_DEBUG_ID ]] || { wk_stop "no Debug build at $app"; return 1 }
   done
   [[ $(stat -f %Lp $WK_ALLOW) == 600 && ! -L $WK_ALLOW ]] || { wk_stop "the allowlist is not a regular mode-600 file"; return 1 }
   wk_setup
 }
-oc_stage() { local s; s=$($OC_REPO/Tools/stage status 2>/dev/null); [[ $s == "STAGE HELD by '$1'"* ]] || { wk_stop "the stage is not held by '$1' (${s:-no answer})"; return 1 }; wk_log "$s" }
+oc_stage() {  # [<minutes>] - the claim is OC_CLAIM's and has at least that many minutes left. It never claims, renews or forces.
+  local s left; s=$($OC_REPO/Tools/stage status 2>/dev/null | head -1)
+  [[ $s == "STAGE HELD by '$OC_CLAIM' "* ]] || { wk_stop "the stage is not held by '$OC_CLAIM' (${s:-no answer})"; return 1 }
+  [[ $s =~ '~([0-9]+) min left' ]] && left=$match[1] || { wk_stop "the claim's remaining minutes could not be read ($s)"; return 1 }
+  (( left >= ${1:-1} )) || { wk_stop "the claim has $left minutes left and this step needs $1 - ask the stage holder for more"; return 1 }
+  wk_log "$s"
+}
+oc_where() {  # where the run stands - reads only, presses nothing: the first thing after any stop
+  wk_log "where: leg $WK_LEG; the app ${OC_APP:h:h:h:h:t}; instances: $(wk_instances | awk '{print $1}' | tr '\n' ' ')"
+  wk_log "where: the slot holds $( [[ -d $OC_SLOT ]] && wk_keyfile_id $OC_SLOT/variorum-library-keys.json || print -r -- nothing ); set aside: $(print -rl -- $OC_SUPPORT/Variorum-dev-oldclient-*(N:t) | tr '\n' ' ')"
+  [[ -n $WK_PID ]] && kill -0 $WK_PID 2>/dev/null && wk_log "where: the row reads: $(oc_row | tr '\n' '|')"
+  wk_log "where: $($OC_REPO/Tools/stage status 2>/dev/null | head -1)"
+}
 
 # --- the slot: one whole-folder rename each way, with the md5 log before and the comparison after -----------------------
 oc_md5() {  # <folder> <log> - every regular file's md5 and path, relative and sorted
@@ -330,8 +347,34 @@ oc_return() {  # <name> - the folder set aside as <name> back into the slot, eve
   mv -n $src $OC_SLOT || { wk_stop "the rename back failed"; return 1 }
   [[ ! -e $src && $(stat -f %i $OC_SLOT) == $(<$OC_RUN/inode-$1.txt) ]] || { wk_stop "the rename back did not prove out"; return 1 }
   oc_md5 $OC_SLOT $OC_RUN/md5-$1-back.txt
-  cmp -s $OC_RUN/md5-$1.txt $OC_RUN/md5-$1-back.txt || { wk_stop "a file differs from the log taken before (diff $OC_RUN/md5-$1.txt $OC_RUN/md5-$1-back.txt) - launch nothing"; return 1 }
+  cmp -s $OC_RUN/md5-$1.txt $OC_RUN/md5-$1-back.txt || { oc_fail "a file differs from the log taken before (diff $OC_RUN/md5-$1.txt $OC_RUN/md5-$1-back.txt) - launch nothing"; return 1 }
   wk_log "returned whole <- ${src:t}: $(wc -l < $OC_RUN/md5-$1-back.txt | tr -d ' ') files, every md5 the same"
+}
+
+# --- the preferences: not in the folder, and shared by every library -----------------------------------------------------
+oc_prefs_keep() {  # <A|B> - the whole domain as it was before this window's first launch; never taken twice
+  wk_zero || return 1
+  [[ ! -e $OC_RUN/prefs-before-$1.plist ]] || { wk_log "the preferences of window $1 were kept already"; return 0 }
+  defaults export $OC_DOMAIN $OC_RUN/prefs-before-$1.plist && [[ -s $OC_RUN/prefs-before-$1.plist ]] || { wk_stop "the preferences could not be exported"; return 1 }
+  wk_log "the preferences kept (window $1)"
+}
+oc_prefs_back() {  # <A|B> - the dev store's Open list put back, then the names of every other key that differs
+  # A library that does not hold the notes in the Open list empties it, and the two keys are not kept per library
+  # (notes/plans/vx-1110/step0-walk.md, step 6). Only those two are written.
+  wk_zero || return 1
+  local before=$OC_RUN/prefs-before-$1.plist after=$OC_RUN/prefs-after-$1.plist
+  [[ -s $before ]] || { wk_stop "window $1's preferences were never kept"; return 1 }
+  python3 -I -c 'import plistlib, sys
+d = plistlib.load(open(sys.argv[1], "rb"))
+plistlib.dump({k: d.get(k, []) for k in ("openNotes.remembered.ids", "openNotes.remembered.recency")}, open(sys.argv[2], "wb"))' $before $OC_RUN/open-list-$1.plist \
+    && defaults import $OC_DOMAIN $OC_RUN/open-list-$1.plist && defaults export $OC_DOMAIN $after || { wk_stop "the Open list could not be put back"; return 1 }
+  python3 -I -c 'import plistlib, sys
+a, b = (plistlib.load(open(p, "rb")) for p in sys.argv[1:3])
+keys = ("openNotes.remembered.ids", "openNotes.remembered.recency")
+ok = all(a.get(k, []) == b.get(k, []) for k in keys)
+print("the Open list holds %d note(s), %s" % (len(b.get(keys[0], [])), "as before" if ok else "NOT as before"))
+print("other keys that differ: " + (", ".join(sorted(k for k in a.keys() | b.keys() if k not in keys and a.get(k) != b.get(k))) or "none"))
+sys.exit(0 if ok else 1)' $before $after | tee -a $WK_EV/walk.log; (( ${pipestatus[1]} == 0 )) || { oc_fail "the dev store's Open list is not as it was"; return 1 }
 }
 
 # --- launches -----------------------------------------------------------------------------------------------------------
@@ -349,21 +392,28 @@ oc_launch_held() {  # the road's switch with a list that names nobody: signed in
     || { wk_stop "the app never said it composed no sync chain - quit it before any edit"; return 1 }
   wk_save; wk_log "held launch pid $WK_PID - signed in, no sync chain composed"
 }
-oc_launch_notice() {  # the road's launch of a library put back after another one was open: the notice first, then the road.
-  # The app's ARMED line comes only once the library is open, which waits for the notice's OK, so wk_launch_road would stop here.
+oc_launch_notice() {  # the road's launch of a library PUT BACK into the slot. "This is a different library than the one this Mac
+  # last had open" shows only if another library was opened since; the app's ARMED line comes only once the library is open,
+  # which waits for the notice's OK. So one loop waits for either: the notice is answered if it comes, and ARMED ends it.
   wk_zero || return 1
   $OC_REPO/Tools/WalkKit/guard.sh --author >/dev/null || { wk_stop "the author check failed before the launch"; return 1 }
-  local list e i; list=$(set -a; source $WK_ALLOW 2>/dev/null; set +a; print -r -- "${VARIORUM_PRODTEST_EMAILS:-}")
+  local list e i seen; list=$(set -a; source $WK_ALLOW 2>/dev/null; set +a; print -r -- "${VARIORUM_PRODTEST_EMAILS:-}")
   [[ -n ${list// /} ]] || { wk_stop "the allowlist names no account"; return 1 }
   for e in ${=list}; do [[ $e == *vxtest* ]] || { unset list; wk_stop "an allowlist entry is unmarked"; return 1 }; done
   WK_APPLOG=$WK_EV/app-$WK_LEG-$(date -u +%H%M%S).log
   open -n --env VARIORUM_PROD_TEST_ROAD=1 --env VARIORUM_PRODTEST_EMAILS="$list" --env OS_ACTIVITY_DT_MODE=YES --stderr $WK_APPLOG $WK_APP
   unset list
   wk_find_pid || { wk_stop "the app did not start"; return 1 }; wk_save
-  wk_waitfor "This is a different library than the one this Mac last had open" 40 || { wk_stop "the notice never showed"; return 1 }
-  wk_press OK AXButton || return 1
-  for i in {1..60}; do grep -q "PROD TEST ROAD (VX-510): ARMED" $WK_APPLOG 2>/dev/null && { wk_log "road launch pid $WK_PID - the notice answered, PROD TEST ROAD ARMED"; return 0 }; sleep 1; done
-  wk_stop "the road did not arm after the notice"
+  for i in {1..120}; do
+    if grep -q "PROD TEST ROAD (VX-510): ARMED" $WK_APPLOG 2>/dev/null; then
+      wk_log "road launch pid $WK_PID - PROD TEST ROAD ARMED; the different-library notice ${seen:-did not show}"; return 0
+    fi
+    if [[ -z $seen ]] && $WK_BIN/vis-ax $WK_PID "This is a different library than the one this Mac last had open" >/dev/null 2>&1; then
+      wk_press OK AXButton || return 1; seen="showed and was answered"
+    fi
+    sleep 1
+  done
+  wk_stop "neither the notice nor the road's ARMED line came (the notice ${seen:-did not show}) - look at the window: a lobby or a failure face is a FAIL"
 }
 oc_secret() {  # email | password | passphrase | words - typed by the helper, never printed
   wk_author || return 1; wk_activate
@@ -377,10 +427,12 @@ oc_row() {  # the sync row's own texts, from the main window's sidebar (System E
     -e "tell application \"System Events\" to tell (first application process whose unix id is $WK_PID) to set v to value of every static text of group 1 of window \"Variorum Dev\"" \
     -e 'v as text' 2>/dev/null | grep -iE '^(sync|signed|waiting to sync|another change|not synced|· )' | tee -a $WK_EV/rows.log
 }
-oc_row_is() {  # <the row's first words> <seconds>
-  local i; for i in $(seq 1 ${2:-30}); do oc_row | grep -qF -- "$1" && { wk_log "the row reads '$1…'"; return 0 }; sleep 1; done
-  wk_stop "the row never read '$1' (it reads: $(oc_row | tr '\n' '|'))"
+oc_row_is() {  # <the row's first words> <seconds> - an error face where another was due is a FAIL; a row not read is a STOP
+  local i row; for i in $(seq 1 ${2:-30}); do row=$(oc_row); print -r -- "$row" | grep -qF -- "$1" && { wk_log "the row reads '$1…'"; return 0 }; sleep 1; done
+  if print -r -- "$row" | grep -qE '^(Sync error|Sync paused|Sync locked|Sync incomplete)'; then oc_fail "the row reads '$(print -r -- "$row" | tr '\n' '|')' where '$1' was due"; return 1; fi
+  wk_stop "the row was not read as '$1' (it reads: '$(print -r -- "$row" | tr '\n' '|')')"
 }
+oc_says() { $WK_BIN/ax-read $WK_PID texts "$1" | tee -a $WK_EV/walk.log | grep . || { wk_stop "no text on screen matches '$1'"; return 1 } }
 oc_settings() {  # <pane> - Settings through the app menu, then the pane by name
   wk_author || return 1; wk_activate
   osascript -e "tell application \"System Events\" to tell (first application process whose unix id is $WK_PID) to click menu item \"Settings…\" of menu 1 of menu bar item 2 of menu bar 1" >/dev/null || { wk_stop "Settings did not open"; return 1 }
@@ -414,18 +466,23 @@ oc_quick() { oc_editor && oc_type "$1" && wk_keys 'key code 36 using command dow
 oc_open() { wk_keys 'keystroke "k" using command down' && wk_waitfor_prefix "Find anything" 10 && oc_type "$1" && sleep 2 && wk_enter && wk_log "opened '$1' from the palette" }
 
 # --- the unencrypted copy: the one reader that shows rows and words from outside ----------------------------------------
-oc_export() {  # <X0..X4> - Settings > Data Safety > "Export an unencrypted copy of your library." into its own folder
-  local dir=$OC_RUN/copies/$1 i; [[ ! -e $dir ]] || { wk_stop "$1 was taken already"; return 1 }
+oc_export() {  # <X0..X4, or any new name> - Settings > Data Safety > "Export an unencrypted copy of your library." into its own folder
+  # A copy counts as taken when the app said "Written:", which the mark beside it records. A failed attempt leaves no mark, so
+  # the same name can be asked for again; a file such an attempt left is kept under another name, never written over.
+  local dir=$OC_RUN/copies/$1 file i label; file=$dir/Variorum-unencrypted.sqlite
+  [[ ! -e $dir/written ]] || { wk_stop "$1 was taken already"; return 1 }
   mkdir -p $dir && chmod 700 $dir || return 1
+  [[ ! -e $file ]] || mv -n $file $dir/unfinished-$(date -u +%H%M%S).sqlite || return 1
   oc_close_settings; oc_settings "Data Safety" || return 1
   for i in {1..14}; do $WK_BIN/vis-ax $WK_PID "Choose Where…" AXButton >/dev/null && break; oc_scroll 6 || return 1; done
+  for label in Cancel Cancel Close; do $WK_BIN/vis-ax $WK_PID $label AXButton >/dev/null && { wk_press $label AXButton || return 1 }; done   # what a failed attempt left open
   wk_press "Choose Where…" AXButton && wk_waitfor "Enter your passphrase." 10 || { wk_stop "the export did not ask for the passphrase"; return 1 }
   wk_focus "Passphrase" && oc_secret passphrase && wk_press "Choose Where…" AXButton || return 1
   sleep 2; wk_keys 'keystroke "g" using {command down, shift down}' && oc_type "$dir" && wk_enter && sleep 1 && wk_enter || return 1
-  for i in {1..30}; do [[ -s $dir/Variorum-unencrypted.sqlite ]] && $WK_BIN/ax-read $WK_PID texts '^Written: ' >/dev/null && break; sleep 1; done
-  $WK_BIN/ax-read $WK_PID texts '^Written: ' >/dev/null || { wk_stop "the export never said 'Written: …'"; return 1 }
-  chmod 600 $dir/Variorum-unencrypted.sqlite; wk_press "Close" AXButton; oc_close_settings
-  wk_log "$1 written: $(stat -f %z $dir/Variorum-unencrypted.sqlite) bytes, $(sqlite3 -readonly $dir/Variorum-unencrypted.sqlite 'select count(*) from container') note(s)"
+  for i in {1..30}; do [[ -s $file ]] && $WK_BIN/ax-read $WK_PID texts '^Written: ' >/dev/null && break; sleep 1; done
+  $WK_BIN/ax-read $WK_PID texts '^Written: ' >/dev/null && [[ -s $file ]] || { wk_stop "the export never said 'Written: …' ($($WK_BIN/ax-read $WK_PID texts 'StorePlaintextExport|SQLite error|Not into Variorum|Couldn.t verify' | head -1))"; return 1 }
+  chmod 600 $file; print -r -- "$(date -u +%Y-%m-%dT%H:%M:%SZ)" > $dir/written; wk_press "Close" AXButton; oc_close_settings
+  wk_log "$1 written: $(stat -f %z $file) bytes, $(sqlite3 -readonly $file 'select count(*) from container') note(s)"
 }
 oc_compare() {  # pending X0 X1 | upgrade X1 X2 | sent X0 X1 X3 | second X3 X4 | edits X1
   local mode=$1 c args=(); shift; for c in "$@"; do args+=($OC_RUN/copies/$c/Variorum-unencrypted.sqlite); done
@@ -488,7 +545,10 @@ oc_edit_new()    { oc_quick 'This whole note was written while sync was held. {t
 oc_edit_change() { oc_open "OC one" && oc_editor && wk_keys 'key code 125 using command down' && oc_paste ' This sentence was added while sync was held.' && wk_keys 'keystroke "s" using command down' }   # to the end, paste, commit
 oc_edit_tag()    { oc_open "OC two" && wk_keys 'keystroke "i" using {command down, shift down}' && wk_waitfor_prefix "tag —" 10 && oc_type ocheld && wk_enter && wk_keys 'key code 53' }   # Tag Note, the path, Return, Escape
 oc_close_note()  { wk_keys 'keystroke "w" using {command down, shift down}' }
-oc_same() { cmp -s $OC_RUN/server-$1.json $OC_RUN/server-$2.json && wk_log "the server is as it was at $1" || { wk_stop "the server's answer differs between $1 and $2"; return 1 } }
+oc_same() {  # <label> <label> - two of oc_server's readings; a reading that is missing is a STOP, a difference is a FAIL
+  [[ -s $OC_RUN/server-$1.json && -s $OC_RUN/server-$2.json ]] || { wk_stop "there is no server reading '$1' or '$2'"; return 1 }
+  cmp -s $OC_RUN/server-$1.json $OC_RUN/server-$2.json && wk_log "the server is as it was at $1" || { oc_fail "the server's answer differs between $1 and $2"; return 1 }
+}
 ```
 
 ```python oc-compare.py
