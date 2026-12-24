@@ -574,6 +574,19 @@ time below is PENDING until the stage turn; so is every claim that a stand-in or
 | The run commands, in order | WRITTEN below; the frame extractor tried on a made-up clip, nothing else run |
 | Next | The stage turn: steps 1 to 6 below, then the counts, the times and the frame table recorded here |
 
+#### LIVE STATUS (part two, implementer; opened 2026-12-24)
+
+**Not done in this half, by the brief:** no test run, no simulator booted, no app launched. The stage turn is the
+second half's.
+
+| Piece | State |
+|---|---|
+| A · The probe hears an Open: the keyboard told to leave and gone, every keyboard notice in order, the app's own Open spans, the note's screen each time the shell makes it | IN PROGRESS |
+| B · The Open's UI test, and one recorded Open | NOT STARTED. Settled: a class of its own in a file of its own; the keyboard up at the press and put away before it, turn about in one launch, the launch's first Open apart |
+| C · `build-for-testing`, both schemes, Debug | HELD: the stage holder asked for no app build while the 1.7 release compiles; it waits for "app builds free" |
+| D · The Open arm's run commands | NOT STARTED |
+| E · The stage turn: the tap whole (steps 1 to 4), then the Open arm, the five checks, the readings | NOT STARTED: waits on the claim line |
+
 #### The two proposals (PROVISIONAL)
 
 **Proposal 1 — how the hosted test stands a keyboard in.** Three roads were weighed:
