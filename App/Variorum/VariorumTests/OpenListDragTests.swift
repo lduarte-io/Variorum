@@ -72,6 +72,7 @@
 //
 
 import AppKit
+import CoreTransferable
 import Dependencies
 import Foundation
 import SwiftUI
@@ -1041,11 +1042,7 @@ private final class DragColumn {
     /// oracle's) and its window frame (AppKit's) name the same rectangle.)
     func click(at point: CGPoint) async {
         window.makeKeyAndOrderFront(nil)
-        guard let scroll = listScrollView(), let global = list?.scroll else { return }
-        let anchor = scroll.convert(scroll.bounds, to: nil)  // window space, y up
-        let inWindow = NSPoint(
-            x: anchor.minX + (point.x - global.minX),
-            y: anchor.maxY - (point.y - global.minY))
+        guard let inWindow = windowPoint(point) else { return }
         for type in [NSEvent.EventType.leftMouseDown, .leftMouseUp] {
             if let event = NSEvent.mouseEvent(
                 with: type, location: inWindow, modifierFlags: [],
@@ -1057,6 +1054,14 @@ private final class DragColumn {
             pump(0.03)
         }
         await settle(minimum: 0.2)
+    }
+
+    /// A point in SwiftUI's global space, in the window's: anchored on the
+    /// list's own AppKit scroll view (`click(at:)` says why).
+    func windowPoint(_ point: CGPoint) -> NSPoint? {
+        guard let scroll = listScrollView(), let global = list?.scroll else { return nil }
+        let anchor = scroll.convert(scroll.bounds, to: nil)  // window space, y up
+        return NSPoint(x: anchor.minX + (point.x - global.minX), y: anchor.maxY - (point.y - global.minY))
     }
 
     /// The pitch the list draws at NOW (its content over its rows).
@@ -1294,6 +1299,43 @@ struct OpenListDragMountTests {
             #expect((column.list?.window?.offset ?? -1) < 0.5,
                     "still at its top: \(String(describing: column.list?.window))")
             #expect(column.workspace.openNotes.shown.last == column.notes[3])
+        }
+    }
+
+    /// **A guard: a row dropped on another row's half lands, from AppKit's own
+    /// destination steps to the list's new order** (`SwiftUIDropDrive`, which
+    /// says what that does not show: that the system offers a real drag to the
+    /// row). The FRONT target under the pointer is the half — the one AppKit
+    /// names — it takes the row's token, the line lights in its gap, and the
+    /// release moves the row there.
+    @Test func aRowReleasedOnAnotherRowsHalfLandsThroughAppKitsSteps() async throws {
+        try await withColumn(height: 900, openNotes: 4, startOn: nil) { column in
+            let drag = try #require(column.drag)
+            let list = try #require(column.list?.scroll)
+            let token = SidebarView.OpenNoteDragToken(noteID: column.notes[0], listID: drag.listID)
+            let payload = try await token.exported(as: SidebarView.OpenNoteDragToken.contentType)
+            let board = SwiftUIDropDrive.board("open-row") {
+                $0.setData(payload, forType: .init(SidebarView.OpenNoteDragToken.contentType.identifier))
+            }
+            defer { board.releaseGlobally() }
+            // The third row's lower half: the gap after it.
+            let place = try #require(column.windowPoint(
+                CGPoint(x: list.midX, y: list.minY + 2.75 * column.pitch)))
+            drag.began(column.notes[0])
+            await column.settle()
+
+            let target = try #require(SwiftUIDropDrive.targets(in: column.hosting, at: place).first)
+            #expect(abs(target.bounds.height - column.pitch / 2) <= 1,
+                    "the front target is the row's half: \(target.bounds.size) at pitch \(column.pitch)")
+            let info = DrivenDraggingInfo(board, in: column.window, at: place)
+            #expect(await SwiftUIDropDrive.hold(info, over: target) == .copy, "it takes the row")
+            #expect(drag.target == .after(column.notes[2]), "\(String(describing: drag.target))")
+            #expect(column.line != nil, "the line is lit where the drop will land")
+
+            #expect(await SwiftUIDropDrive.drop(info, on: target))
+            let wanted = [1, 2, 0, 3].map { column.notes[$0] }
+            _ = await SwiftUIDropDrive.wait(upTo: 3) { column.workspace.openNotes.shown == wanted }
+            #expect(column.workspace.openNotes.shown == wanted, "the row landed after the third")
         }
     }
 

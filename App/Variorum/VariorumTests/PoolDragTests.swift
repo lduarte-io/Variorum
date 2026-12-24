@@ -214,12 +214,10 @@ struct PoolDragTests {
 }
 
 /// The minimum an `NSDraggingInfo` must be to drive an `NSView` destination's
-/// own four-step sequence (13f W12). Deliberately AppKit-only: SwiftUI's
-/// hosting drop path calls PRIVATE selectors on the dragging info
-/// (`_lastDragDestinationOperation` — measured), so a fake like this can drive
-/// an NSTextView destination and can never drive a `.dropDestination`. That
-/// asymmetry is why this pin exists here and why the chapter-drag half of the
-/// same class stays honestly unpinnable.
+/// own four-step sequence (13f W12). AppKit-only: SwiftUI's drop views ask the
+/// dragging info for a selector outside the protocol
+/// (`_lastDragDestinationOperation`), which this one does not answer;
+/// `DrivenDraggingInfo` (`SwiftUIDropDrive.swift`) does, and drives them.
 final class FakePoolDraggingInfo: NSObject, NSDraggingInfo {
     private let pasteboard: NSPasteboard
     init(pasteboard: NSPasteboard) { self.pasteboard = pasteboard }

@@ -12,8 +12,8 @@
 //  a field, a PDF, a web page) are text and are none of this suite's business:
 //  no code of ours starts them.
 //
-//  THE ORACLES. A SwiftUI drag cannot be started, nor a SwiftUI drop driven,
-//  by a synthetic event in this host, so:
+//  THE ORACLES. A SwiftUI drag cannot be started by a synthetic event in this
+//  host, so:
 //  · the SOURCES are walked — every spelling that starts a drag and every
 //    spelling that takes a drop, in the Mac app's and the shared sources, is
 //    on a named list with the declaration that fixes its type; a site no
@@ -212,7 +212,7 @@ struct DragPayloadTests {
     // MARK: - The targets
 
     /// The tokens a target may take by type (each measured by `noTokenIsText`).
-    private static let tokens: [(name: String, types: [UTType])] = [
+    static let tokens: [(name: String, types: [UTType])] = [
         ("NoteDragToken", NoteDragToken.exportedContentTypes()),
         ("BookcaseDragToken", BookcaseDragToken.exportedContentTypes()),
         ("BookPanelDragToken", BookPanelDragToken.exportedContentTypes()),
