@@ -2,24 +2,29 @@
 
 *The implementer's record. The brief is `notes/plans/fixes/vx-1361-drags-and-doors.md`, "BATCH 4 BRIEF", with its "Added …" paragraph over it, O-1361-5 and O-1361-6. Nothing here is canon; what canon or another batch should take from it is under FOR THE ORCHESTRATOR.*
 
-**Not done (said first):** nothing under `App/` is written and nothing is compiled: LIFT is not given. The two mechanisms are traced by reading; the fixes, the pins and the walk are DESIGNED below, in words. Every RED and GREEN is PREDICTED. **One question needs an answer with the LIFT: a sealed note's grip (FOR THE ORCHESTRATOR 1).**
+**Not done (said first):** no hosted run. The fixes and the pins are written and the fixed state is BUILT; the old state is not. Every RED and GREEN of the hosted legs is PREDICTED. Two print-only programs read the built app off screen (THE OFF-SCREEN READING): that is evidence, not a hosted run. Nothing is walked. Three faults met beside the two tickets are not built (FOR THE ORCHESTRATOR 1 to 3).
 
 ## LIVE STATUS
 
 | # | Piece | State |
 |---|---|---|
-| 0 | Reading: the run's plan, the resiliency protocol, SurfaceContracts (The app, The note), TEXTKIT2_NOTES whole, the VX-1170 records for VX-1351 and VX-1352, row R18, legs I4 and I5 with their two kept stills | DONE |
-| 1 | The traces of VX-1391 and VX-1359 | DONE, by reading (below) |
-| 2 | The seam, two commits: `ReorderDropRule.swift` moved unchanged; then the rule's second spelling, by place | NOT STARTED — designed below; waits for LIFT |
-| 3 | The pins: `BlockGripDropLineTests`, `ReorderDropRuleTests`, `CanvasUnplaceDragTests` | NOT STARTED — designed below; waits for LIFT |
-| 4 | The fixes: Write's bar; the Canvas's card and bank | NOT STARTED — designed below; waits for LIFT |
-| 5 | One print-only probe, off screen: does a picture of the mounted Canvas show a card its scroll view cuts off? (it decides how one pin reads) | NOT STARTED; after LIFT |
-| 6 | The fixed state built in `DerivedData/vx1361-b3`; the DEBUG-only sweep; the counts taken again | NOT STARTED |
-| 7 | The window (P0, F1, F2, then O1), the old state put back in place, the walk | PENDING |
+| 0 | Reading | DONE |
+| 1 | The traces | DONE, by reading (`26f4079dd`; below) |
+| 2 | The seam, kept on the old state: the rule's file moved unchanged (`b70d2a938`); its spelling by place (`30ef4618f`) | DONE, COMPILED |
+| 3 | The pins, before the fix (`5601efc94`); two edits since, both in the Canvas pins' file: the first compile's one error (`66e9f975f`) and one line that asked for too much (`a94c58ad3`) | DONE, COMPILED |
+| 4 | The fixes: Write's bar, the sealed note included (`880854a0b`) · the Canvas's card and bank (`1753ac8e3`) | DONE, COMPILED: the app's code compiled at the first try, with no new warning |
+| 5 | The off-screen reading, two print-only programs (`probes/grips-and-canvas-offscreen.txt`) | RUN 10:46: every Write pin as it asks; the Canvas as it should be, and one of the pins' own lines found wrong and mended |
+| 6 | The fixed state, `App/Variorum/DerivedData/vx1361-b3` | **BUILT at `a94c58ad3`** (`bft-b4-fixed-3`: "** TEST BUILD SUCCEEDED **", exit 0 at 10:48:27, 2026-12-24, 0 error lines). The app's and the test bundle's signatures verify; the test binary holds the new pins' words |
+| 7 | The DEBUG-only sweep · the counts | DONE (below) |
+| 8 | The window: P0, F1, F2 | PENDING the orchestrator |
+| 9 | The old state in place, O1, the way back | NOT STARTED: waits for the orchestrator's word and for BUILDS FREE |
+| 10 | The walk | PENDING its driver |
 
-**What a fresh session does next:** the first row that is not DONE, after the orchestrator's LIFT and its answer to question 1.
+**What a fresh session does next:** nothing under `App/` before the orchestrator's word. Then row 9, by the WINDOW PLAN's recipe.
 
-**Machinery.** While this was read (from 10:09), the worktree held batch 3's product files put back, uncommitted, by the orchestrator (O-1361-6). None is a file of this batch. Where one was wanted it was read from git, not from the working tree. No program was run and no session messaged.
+**One nit held for the next rebuild, so that the tree stays the one that was built:** `BlockGripDropLineTests` line 46, a `#require` the compiler calls redundant (it binds an optional where the view is not one). The count required right after it catches the same miss.
+
+**Machinery.** Three builds of this batch, each begun with two or fewer running (10:40:27 to 10:43:22, one error in a test file; 10:43:55 to 10:45:11; about 10:47 to 10:48:27), at `nice -n 10`. Two small compiles and two print-only programs between them. A build pause began at 10:48; nothing of this batch has run since the third build ended. The two programs left one small preference file each, named for them; both were removed.
 
 ## THE TRACES
 
@@ -35,65 +40,137 @@
 - *Why nothing lights.* What a release means (`dropTarget(atSurface:)`) is asked only in the gesture's end. While the card is held nobody asks, and the bank has no lit face to draw.
 - The drop itself is right and stays as it is: over the open bank, the card's stored place is removed.
 
-## THE DESIGN
+## WHAT WAS BUILT (one pointer per piece)
 
-**A. The rule's home, and its second spelling (the seam, kept on the old tree).**
-1. `Features/Takes/ReorderDropRule.swift` moves to `Core/Views/`, beside `ReorderLineList.swift`, unchanged. Its own commit; the one touch of `Features/Takes/`.
-2. A second commit gives the rule a spelling by PLACE: the entry dragged, the boundary it would land at, and how many there are. Write knows a block by its place among all the note's blocks, and it holds the ids of the visible ones only; the block under the fold is a real target it cannot name. Building the whole list of ids at every mouse move would cost by the note's length (P1). The spelling by id turns its two ids into places and asks the one by place, so there is one rule. No caller changes.
+- **One rule, two spellings** — `Core/Views/ReorderDropRule.swift` (from `Features/Takes/`): by PLACE (the entry dragged, the boundary it would land at, how many there are) and by id, which finds its two places and asks the first. Write counts its entries and holds the ids of the visible ones only; the block under the fold is a real target it cannot name, and building the whole list at every mouse move would cost by the note's length (P1). The spelling by id answers as it did over every order of up to six (168 cases, the two bodies side by side). No caller changed.
+- **Write** — `Features/Editor/BlockDecor.swift` alone. One private question, `landing(at:)`, says where a release would land the block, and nothing where it would move nothing. `dragMoved` draws the bar from it and takes the bar down when it is silent; `dragEnded` acts on the same answer. What a release does is unchanged: the model already refused the same two boundaries (`EditorViewModel.moveBlock`, closed to this batch), and a pin holds the two together. No TextKit call, no layout, no write to the storage, nothing new read from the text view.
+- **A sealed note's grip** (O-1361-7) — the live controller asks the model whether the note is sealed (`takesMoves`): no bar stands on it, and the drop still runs, so the refusal still speaks.
+- **The Canvas** — `CanvasViewModel`: the board's card in flight and the pointer's place in the canvas's own space (`boardDrag`), set by the gesture's moves and cleared at its end and when the canvas goes. `boardDragCutAway`: the card once the pointer is off the board. `bankTakesTheDrag`: a release now would unplace it, by the question the release itself asks. `CanvasView`: the overlay that drew a bank chip's image draws this card's too (`cardInTheAir`), and the bank wears a 2 pt outline in the drop ink. Both are worked out at each draw, so a card deleted elsewhere in mid-drag takes them with it. No size and no chip's place changes.
+- **Not touched:** what any drop does, `EditorTextView.swift`, `EditorViewModel.swift`, `Shared/`, `Sources/`, `Features/Takes/` but for the one move. **No DEBUG symbol was added or used.**
 
-**B. Write.** One private question in the controller, "where would a release here land the block", answers nothing where the rule says nothing moves. `dragMoved` draws the bar from it, and takes the bar down when it answers nothing. `dragEnded` acts on the same answer. What a release does is unchanged, since the model already refuses the same two boundaries. `BlockDecor.swift` only: no TextKit call, no layout, no storage write, nothing new read from the text view. The model's own copy of the guard stays (`EditorViewModel.swift` is closed to this batch); a pin holds the two together.
+## THE OFF-SCREEN READING (10:46; `probes/grips-and-canvas-offscreen.txt`)
 
-**C. The Canvas.**
-1. The model keeps the placed card in flight and the pointer's place in the canvas's space, set by the gesture's moves, cleared by its end and by leaving the canvas.
-2. **The image.** Once the pointer leaves the board's viewport, where the board cuts the card away, the overlay that draws a bank chip's image draws this card's in the same form. Over the board the card itself is the image, as now.
-3. **The light.** The bank wears an outline in the app's drop ink (`ring`, 2 pt: every drag's line) while the drop there would unplace the card. It asks `dropTarget(atSurface:)`, the question the release asks, and that the card has a stored place to give up. So a bank chip held over the bank it came from lights nothing.
-4. Both are worked out from the projection and the pointer at each draw, so a card deleted elsewhere in mid-drag takes them with it. The bank's size and every chip's place are unchanged.
-5. The ink on the bank's ground, computed: 3.5 and 5.2 to 1 in Terminal (light, dark), 3.2 and 7.4 in Study; under the sea-glass 4.0 and 5.2 in dark, and **2.9 to 3.0 in light**, a hair under the 3 to 1 a mark asks. The import's outline would stand at 1.9 there. The walk's light rows are to look at it.
+- **Write:** the five pins' own bodies, over the real editor in a window never ordered in: 183 things asked, none not as asked.
+- **The Canvas:** the real view, the card held by the call the gesture makes (the gesture itself needs a window on screen, so P0 is its proof). Over the bank, the chip at the pointer with the card's words and the outline round the whole bank; back over the board and after the release, neither. The bank stands at the foot of the hosting view, so the pins read the right space.
+- **What it caught:** the pin that asks for no second image over the board asked for no change at all above the held card, and the card's own shadow reaches there in light. It would have failed on the fixed state for nothing. It asks for a chip's edge now (`a94c58ad3`).
+- **The light sea-glass:** the outline is between 2.5 and 3 to 1 on the bank there, in both voices, and over 3 everywhere else read. In the picture it is plain.
 
-## THE PINS (designed)
+## THE PINS
 
-| Test | What it drives and asks | On the OLD state | Fixed |
+| Test | What it asks | On the OLD state | Fixed |
 |---|---|---|---|
-| `BlockGripDropLineTests.theBarIsDarkOverTheBlocksOwnSlot` | A four-block note in Write's real text view, in a window, with the real model and controller, seams on. The grips are driven by mouse events handed straight to them (nothing posted). Block two held at its middle, its upper and lower edges, just inside the middle of the block above and of the one below; block one above itself; block four below itself; and a bar that is lit, then brought home | RED: a bar in every case | GREEN |
-| `…theBarStandsExactlyWhereTheReleaseMovesTheBlock` | Every block over every boundary: a bar if and only if the store's order changed, the block landing where the bar stood, one ⌥⌘Z entry when it moved and none when it did not | RED where nothing moved | GREEN |
-| `…aReleaseAtTheOwnSlotWritesNothing` | The stored places and the undo depth, before and after | GREEN (a guard: the act was right) | GREEN |
-| `…aSealedNotesGripLightsNothing` *(only if question 1 says build)* | The bar is dark at every boundary, the release still refuses in words, nothing moves | RED: a bar | GREEN |
-| `ReorderDropRuleTests.theTwoSpellingsAreOneRule` | One to five entries, every pair: the two spellings agree with each other and with what the move really does to the order | GREEN (the seam) | GREEN |
-| `CanvasUnplaceDragTests.aPlacedCardOverTheOpenBankIsSeenAndTheBankLights` (light and dark) | The real gesture through `CanvasDragRig`, held over the bank, and two pictures of the canvas compared (`DropPicture`): the chip's top edge stands above the pointer, where the card itself never reaches, and the outline spans the bank, each at 3 to 1 | RED: neither | GREEN |
-| `…theBankIsDarkWhereTheReleaseUnplacesNothing` | The placed card held over the board, and a bank chip held over the bank: no outline; and no chip over the board, where the card is its own image | GREEN (a guard) | GREEN |
-| `…theLightAndTheImageGoWithTheRelease` | After the drop on the bank: no outline, no chip in the air, the card in the bank | GREEN (a guard) | GREEN |
+| `BlockGripDropLineTests.theBarIsDarkOverTheBlocksOwnSlot` | Block two held on its own line, at its two edges, and just inside the middles of the blocks above and below; the first block above itself, the last below itself: no bar. One slot further either way: the bar | RED: a bar at every place | GREEN |
+| `…aLitBarGoesOutWhenTheBlockIsBroughtHome` | Lit, home, lit, home, in one drag | RED: the bar moves to the block's own edge | GREEN |
+| `…theBarStandsExactlyWhereTheReleaseMovesTheBlock` | Every block over every boundary (20 drags): a bar if and only if the store's order changed; the block lands where the bar stood; one ⌥⌘Z entry for a move, none for none | RED where nothing moved | GREEN |
+| `…aReleaseAtTheOwnSlotWritesNothing` | The stored places, their stamps, the undo depth, the page's words | GREEN (a guard: the act was right) | GREEN |
+| `…aSealedNotesGripLightsNothingAndItsReleaseStillSaysWhy` | Sealed: no bar at any boundary, the seal's own words at the release, nothing moved; unsealed again, the bar again | RED: a bar | GREEN |
+| `ReorderDropRuleTests` (2) | The two spellings against what a move does to every order of up to five; what is not in the order moves nothing | GREEN (the seam) | GREEN |
+| `CanvasUnplaceDragTests.aPlacedCardOverTheOpenBankIsSeenAndTheBankLights` (light, dark) | The real gesture held over the bank, two pictures compared: the chip's top edge above the pointer where the card never reaches, its words, the outline round the whole bank, each at 3 to 1; the release then unplaces | RED, both cases | GREEN |
+| `…theLightAndTheImageGoWhenTheCardLeavesTheBankAndAtTheRelease` | Over the bank lit and seen; carried back over the board, neither; let go over the bank, neither | RED at its premise | GREEN |
+| `…overTheBoardTheCardIsItsOwnImageAndTheBankIsDark` | No chip beside the card, no light | GREEN (a guard) | GREEN |
+| `…aWaitingCardHeldOverItsOwnBankLightsNothing` | The chip in the air, the bank dark | GREEN (a guard) | GREEN |
 
-**The spaces, checked before a pin points at anything.** *Write:* the decor's frames, the grips' frames and the points the grips report are all in the text view's own space, from its top (`BlockTint.viewRect` adds the container's origin; the grip converts from the window to its superview). The pin turns a point into the window's space with the text view itself, and the grip turns it back. *The Canvas:* the bank and the board report their frames in the canvas's NAMED space, whose origin is the canvas's own top left, not the window's; the rig's canvas fills its hosting view, which is the space `DropPicture` reads. The pin first requires that the bank it was told of ends at the hosting view's foot and has its width, so a title bar's shift, batch 3's fault, fails there by name.
+**The spaces, checked before a pin points at anything.** *Write:* the decor's frames, the grips' frames and the points the grips report are all in the text view's own space, from its top (`BlockTint.viewRect` adds the container's origin; the grip converts from the window to its superview). The pin turns a point into the window's space with the text view itself, and the grip turns it back. *The Canvas:* the bank and the board report their frames in the canvas's NAMED space, whose origin is the canvas's own top left, not the window's; the rig's canvas fills its hosting view, which is the space `DropPicture` reads. Each Canvas pin first requires that the bank it was told of ends at the hosting view's foot and has its width, so a title bar's shift, batch 3's fault, fails there by name.
 
-**No pin names a symbol the fix adds**, so every one compiles on the old state. The files put back for O1 are three: `Features/Editor/BlockDecor.swift`, `Features/Canvas/CanvasView.swift`, `Features/Canvas/CanvasViewModel.swift`. Whatever a rig finds is required before it is read.
+**No pin names a symbol the two fixes add**, so every one compiles on the old state. Whatever a rig finds is required before it is read.
 
-## PROVISIONALS (each hers; built to the first form unless the orchestrator says otherwise)
+## PROVISIONALS (each hers; built to the first form)
 
 - **P-1361-B4-1 — the image of a card on its way out of the board.** The small chip the bank's own drags already show, at the pointer, from the moment the pointer leaves the board. It is what the card becomes in the bank. Alternatives: the whole card at its own size (it would cover the bank it is dropped on); or the chip from the start of every drag, over the board too.
-- **P-1361-B4-2 — how the bank lights.** An outline around the whole bank in the drop ink. Alternatives: the import's softer outline (1.9 to 1 on the light sea-glass, too faint); or the bank's own sentence changing.
-- **P-1361-B4-3 — a sealed note's grip in Write** (question 1). Dark, and the release still says why, as a finished book's row does under a note. Alternatives: as today, a line and then a refusal; or no grips on a sealed note.
+- **P-1361-B4-2 — how the bank lights.** An outline around the whole bank in the drop ink. On the light sea-glass that is just under 3 to 1. Alternatives: the import's softer outline (1.9 to 1 there, too faint); the palette's accent; or the bank's own sentence changing.
+- **P-1361-B4-3 — a sealed note's grip in Write** (allowed by O-1361-7). Dark, and the release still says why, as a finished book's row does under a note. Alternatives: as today, a line and then a refusal; or no grips on a sealed note.
 
 ## FOR THE ORCHESTRATOR
 
-1. **A question for the LIFT: a sealed note in Write.** Read, not seen in the app: a sealed note's page still shows its grips, a drag lights the bar at any other slot, and the release refuses in words (`reorder` refuses under a seal). That is a line where nothing will land. Your brief's sentence is "lights its bar only where the drop will move the block", and the false-offer rule asks the same; its method speaks only of the own slot. It is one closure in `BlockDecor.swift` (the live controller already holds the model) and one pin. **I would build it, as P-1361-B4-3; say no and it stays a line in this record.** Lenses' and Compare's grips do the same on a sealed note (`reorderDropLights` never asks): `Features/Takes/`, closed here, a ticket either way.
-2. **Esc does not cancel a grip's drag, in Write or on the Canvas.** By reading: both are mouse tracking, not system drags, so Esc goes to whatever holds the keyboard and the release still lands. The way out is to bring the block home and let go, which the fix makes plain, since the line goes out. Making Esc cancel is new behaviour, in Write beside the editor seam. Not built; a ticket, if the walk shows it.
-3. **A second fault read beside this one, not built: scrolling while a grip is held.** With the seams off, the dragged block's grip is the only one drawn. If the wheel carries that block off the page, the grip is taken down (`renderHandles` finds no frame for it), and a grip with no superview reports neither a move nor the release. The bar would then stand on the page, and no other grip would show, until that block's own grip is dragged again. A grip's drag never scrolls the page by itself, so scrolling by hand is the only way to carry a block past the fold. Walk row W13 looks. If it shows: a ticket, or this batch at your word.
-4. **The neighbouring run (VX-1397) has edits in `CanvasView.swift` and `CanvasViewModel.swift`** on its branch: the canvas's command registration and a function beside `blur()`. This batch's edits are in the gesture, the bank and the overlay; no hunk meets. `BlockDecor.swift`, the rule's file and the Canvas test files are untouched there.
-5. **Canon, for the closeout:** SurfaceContracts, The note (the editor language): a grip's line shows only where the block will land. The Canvas's line can say the bank lights while a drop there unplaces the card.
-6. **Neither placing nor unplacing a card takes a ⌥⌘Z entry** (`Operations+Canvas.swift` registers none). As today.
+**Three tickets for the closeout (O-1361-7: walked or read, not built):**
+1. **Lenses and Compare: a sealed note's grip lights a line where the drop is refused.** `reorderDropLights` never asks about the seal, on either board. Read, not seen; the cure is Write's, one question.
+2. **Esc does not cancel a grip's drag, in Write or on the Canvas.** By reading: both are mouse tracking, not system drags, so Esc goes to whatever holds the keyboard and the release still lands. The way out is to bring the block home, where the bar now goes out. Rows W6 and N8 look. New behaviour, in Write beside the editor seam.
+3. **Write: a held block scrolled off the page can leave the bar standing.** With the seams off, the dragged block's grip is the only one drawn. If the page is scrolled until that block leaves it, the grip is taken down (`renderHandles` finds no frame for it), and a grip with no superview reports neither a move nor the release. The bar then stands on the page and no other grip shows, until that block's own grip is dragged again. A grip's drag never scrolls the page by itself, so scrolling by hand is the only way to carry a block past the fold. Row W13 looks.
 
-## WINDOW PLAN (a draft; the SHA, the counts and the predictions are made exact once the fixed state is built)
+**The rest:**
+4. **The neighbouring run (VX-1397) has edits in `CanvasView.swift` and `CanvasViewModel.swift`** on its branch: the canvas's command registration and a function beside `blur()`. No hunk of this batch meets them by reading. `BlockDecor.swift`, the rule's file and the Canvas test files are untouched there. **It does edit `Features/Takes/`, so the moved file is worth a look at the trial merge.**
+5. **Canon, for the closeout:** SurfaceContracts, The note (the editor language): a grip's line shows only where the block will land, and never on a sealed note. The Canvas's line can say the bank lights while a drop there unplaces the card.
+6. **Neither placing nor unplacing a card takes a ⌥⌘Z entry** (`Operations+Canvas.swift` registers none). As before.
+7. **A known limit, as before this batch:** if SwiftUI ever cancels a Canvas drag without its end, the card stays displaced until its next drag, and the light and the chip now stay with it. Not seen; no road to it found by reading.
 
-Products: the fixed state in `App/Variorum/DerivedData/vx1361-b3`, then the old state in the same folder, in place (O-1361-6's road). Every leg `test-without-building` through `Tools/hosted-run --targeted`, normal host, no knobs.
+**The early check for a DEBUG-only name** (the text sweep, over `a94c58ad3` and over the batch's start `ac3f65581`; and over `origin/main` at `70c23e84f`): against the batch's start nothing is new but line numbers and the rule's file at its new path, both the word `_`, an argument without a label. Against main, the entries batches 1 to 3 already read. None is a DEBUG name.
 
-| Leg | Selection | Floor (tests that execute) | Predicted | Min |
-|---|---|---|---|---|
-| **P0** — the batch's own pins ALONE, fixed | `BlockGripDropLineTests ReorderDropRuleTests CanvasUnplaceDragTests` | 8 with the sealed pin, 7 without | all pass, no warning | ≈ 1 |
-| **F1** — the pins, fixed | P0's three and `LensesReorderDropLineTests CompareReorderDropLineTests BlockDecorGeometryTests CommentsAndReorderTests CalmPageHoverTests MarginHoverCommentTests CanvasBankMembershipTests CanvasBankDropTests CanvasBankHostedTests CanvasDragTrackingTests DragPayloadTests LeftWindowsCoverageTests NoLiteralColourTests` | P0's and 54 | all pass | ≈ 3 |
-| **F2** — every suite that mounts or reads a changed face | the suites of every test file that names a changed type (the decor, the comment cards, the Canvas, the rule and the boards and shelf names that read it), less F1's; `DebugOracleSingletonWindowTests` left out, it skips whole by its own knob | to be counted from the built tree | all pass | ≈ 8 |
-| **O1** — P0's three on the OLD state | as P0 | as P0 | **exactly these fail:** `theBarIsDarkOverTheBlocksOwnSlot` · `theBarStandsExactlyWhereTheReleaseMovesTheBlock` · `aPlacedCardOverTheOpenBankIsSeenAndTheBankLights`, and `aSealedNotesGripLightsNothing` if built; the rest pass | ≈ 1 |
+## WINDOW PLAN (every leg `test-without-building` through `Tools/hosted-run --targeted`; normal host, no knobs)
 
-After each leg: zero instances by path, new `Variorum-*.ips` (and under `Retired/`), `pgrep -fl "Problem Reporter"`.
+**1. The products.** FIXED, built at `a94c58ad3` in `App/Variorum/DerivedData/vx1361-b3` (every commit after it is `notes/` only: `git diff --stat a94c58ad3 HEAD -- App Sources Package.swift` prints nothing). OLD: the same folder, in place, only at the orchestrator's word (part 4).
+
+**2. The commands** (zsh, from `~/dev/variorum-vx-1361/App/Variorum`):
+
+```zsh
+X=DerivedData/vx1361-b3/Build/Products/Variorum_Variorum_macosx27.0-arm64.xctestrun
+own=(BlockGripDropLineTests ReorderDropRuleTests CanvasUnplaceDragTests)
+pins=($own LensesReorderDropLineTests CompareReorderDropLineTests BlockDecorGeometryTests CommentsAndReorderTests
+  CalmPageHoverTests MarginHoverCommentTests CanvasBankMembershipTests CanvasBankDropTests CanvasBankHostedTests
+  CanvasDragTrackingTests DragPayloadTests LeftWindowsCoverageTests NoLiteralColourTests)
+reg=(
+  AlertCancelSweepTests AutosaveRegistryLifecycleTests AutosaveRegistryReleaseGuardTests BlockHighlightTests
+  BlockSelectionRegistryTests BlockSelectionRuleTests BlockTagSheetVoiceTests BoardBlockSelectionTests
+  BoardCommentGutterRuleTests BookLeavingRegistryTests BookLeavingSavepointTests BookcaseDragFaceTests
+  BookcaseDropLightTests CanvasAndPoolTests CanvasArrivalTests CanvasBoardGeometryTests CanvasDebugOnlyTests
+  CanvasFocusedBlockFactTests CanvasHostedRealizationTests CanvasOrderAndOverviewTests CanvasRealizationTests
+  CanvasSwitcherRebindTests CanvasTakesSwitcherTests CapabilityRegistryTests ChromeLineLimitTests
+  CommentCardControllerTests CommentCardLayoutTests CommentCardViewTests CompareAnchorWholeTests
+  CompareCommentGutterTests CompareCompositionTests CompareLeavingSavepointTests CompareLensesAlignmentTests
+  CompareOnePlacementTests CompareOutlineMintColumnTests CompareOutlineMintOncePerFlightTests
+  CompareToggleIdentityTests CompareVersionsTests CompareViewModelTests CopyAllTakesDoorTests
+  DebugOracleOwnershipTests DecorRegistrationMappingTests DecorRegistrationWindowTests DuplicateDoorsTests
+  EditorDecorTransactionTests EditorTypographyTests FannedDefaultsBoardTests FannedDefaultsTests
+  FormattingSurfacesTests IndicatorGutterTests LeftWindowsLetGoTests LensesReorderTests LibraryTagFaceTests
+  LongBlockLayoutHostedTests LongBlockLayoutPlannerTests MCPCompareLandingTests NavigationDoorsTests
+  NavigationHistoryTests NoteTagDeclarationTests NoteTrayTests OpenNotesTests OutsideWriteLivePaneTests
+  OutsideWriteRescueCompositionTests OutsideWriteRingEndTests PaletteReachTests PaneGoLiveAdoptionTests
+  PanePublishDoorTests PaneRebindTests PaneSnapshotIfKnownTests PaneSurfaceTests PaneUndoLifecycleTests PoolDragTests
+  PoolSelectionTests ProseGutterTests QuitFinalizeSurfacesTests ReadTierTests RestoreLandingTests
+  SavepointCommitDoorTests SavepointNameAskTests SavepointNameCopyTests SavepointNameFaceTests
+  SavepointRenameDoorTests SavepointSealedDoorTests SavepointTakesDoorTests ScrubAndOutlineTests ShellLandingDoorTests
+  ShellLandingMountTests ShellLandingRuleTests ShowTakeDoorTests SnippetOpenTargetTests SnippetTagDoorTests
+  SnippetsLandingTests TakeToBlockDoorTests TakesBoardSoakTests TakesBoardTests TakesBufferConvergenceTests
+  TakesCalloutGlyphTests TakesCalloutOneLawTests TakesCardHeightTests TakesCollapsedFanRoadsTests
+  TakesCollapsedFanWashTests TakesCommentFeedLivenessTests TakesCommentGutterTests TakesEmptyStateTests
+  TakesOpenFanRuleTests TakesPresentationTests TakesSlotDragTests TakesStepFollowModelTests TakesStepFollowTests
+  TrayPanelMoveTests TutorialBookShapeTests TutorialCurrencyTests TutorialDeletionActsTests TutorialDoorTests
+  TutorialFannedMatrixTests TutorialLibraryActsTests TutorialLookingActsTests TutorialPrivacyChapterTests
+  TutorialStructureActsTests TutorialTakesActsTests TutorialWherePlacesActsTests TutorialWritingActsTests
+  VX347AskedTakeFilingTests VX347LeaveRuleTests VX347LeavingBoxTests VX347OneCommitPerFieldTests WorkspaceModelTests
+  WorkspaceNamingTests WriteBlockSelectionTests
+)
+own=(${own/#/-only-testing:VariorumTests/}); pins=(${pins/#/-only-testing:VariorumTests/}); reg=(${reg/#/-only-testing:VariorumTests/})
+# ../../Tools/hosted-run --targeted --evidence DerivedData/vx1361-b4-w/<leg> --expect-at-least <N> \
+#   -- xcodebuild test-without-building -xctestrun "$X" -destination 'platform=macOS' "${sel[@]}"
+```
+
+`reg` is every suite of every test file that names a changed type (the decor and the comment cards, the Canvas, the rule and the boards and shelf names that ask it), plus the shell-landing, tray, Snippets-door, pool-drag and window-teardown suites and two quick walks of the app's sources, minus `pins`. **Left out:** `DebugOracleSingletonWindowTests` (7), which skips whole by its own knob. The counts are of tests that execute, from the suites' declarations with comments and strings taken out (a parameterized test counts once); no other suite in either list carries a condition; all 129 names of `reg` are declared types.
+
+**3. The legs on the FIXED state, in this order. P0 comes first and alone: if it is not green, stop there.**
+
+| Leg | Selection · `--expect-at-least` | Predicted, before it runs | Min |
+|---|---|---|---|
+| **P0** — the batch's own suites ALONE | `own` · 11 | "✔ Test run with 11 tests in 3 suites passed", no restart, no warning. The Write pins and the rule read green off screen already; the real gesture on the Canvas is what only this leg shows | ≈ 1 |
+| **F1** — the pins | `pins` · 65 | "✔ Test run with 65 tests in 16 suites passed" | ≈ 2.5 |
+| **F2** — the regression list | `reg` · 825 | "✔ Test run with 825 tests in 129 suites passed", none skipped. Watched in it: `CanvasHostedRealizationTests` (the board still realizes a window only), `BookcaseDropLightTests` and the two boards' suites (they ask the rule by id) | ≈ 8 |
+
+After each leg: zero instances by path, new `Variorum-*.ips` (and under `Retired/`), `pgrep -fl "Problem Reporter"`. The Canvas pins take key in their own floating panel and read pictures: nothing else should be drawing over the screen. A Canvas pin that fails at "the canvas was drawn at each hold" or at a premise is the rig's; say so.
+
+**4. The OLD state, in place, at the orchestrator's word** (with everything committed, named here first). Three product files go back to the pins commit's, and nothing else; the seam and every test stay:
+
+```zsh
+for f in Features/Editor/BlockDecor.swift Features/Canvas/CanvasView.swift Features/Canvas/CanvasViewModel.swift; do
+  git show 5601efc94:App/Variorum/Variorum/$f > App/Variorum/Variorum/$f      # from the repo root
+done
+```
+
+Checked: `git diff --stat 5601efc94 a94c58ad3 -- App/Variorum/Variorum` names exactly those three. The way back: `git restore --worktree` of the same three, an empty `git diff`, a clean `git status`, one more incremental build.
+
+| Leg | Selection · `--expect-at-least` | Predicted, before it runs | Min |
+|---|---|---|---|
+| **O1** — the batch's own suites on the OLD state | `own` · 11 | 11 tests in 3 suites. **Exactly these 6 fail:** in `BlockGripDropLineTests` `theBarIsDarkOverTheBlocksOwnSlot` · `aLitBarGoesOutWhenTheBlockIsBroughtHome` · `theBarStandsExactlyWhereTheReleaseMovesTheBlock` · `aSealedNotesGripLightsNothingAndItsReleaseStillSaysWhy`; in `CanvasUnplaceDragTests` `aPlacedCardOverTheOpenBankIsSeenAndTheBankLights` (both cases) · `theLightAndTheImageGoWhenTheCardLeavesTheBankAndAtTheRelease`. The other 5 pass. A pin green here is HOLLOW: recorded, never "fixed" | ≈ 1 |
+
+**≈ 12.5 minutes of legs in all.**
 
 ## THE WALK CHECKLIST (THE LOOK's rules; the app is the copy the orchestrator makes of the fixed build)
 
@@ -110,7 +187,7 @@ After each leg: zero instances by path, new `Variorum-*.ips` (and under `Retired
 | W5 | undo | ⌥⌘Z after W2's drop, then ⇧⌥⌘Z | the order back, then again as dropped |
 | W6 | cancel, Esc | held where a line shows, Esc, held a second more, brought home and released | SAY what Esc did. Predicted: nothing, and the line stays; perhaps the word-completion list opens |
 | W7 | cancel, outside | carried left over the sidebar at its own height, released; again at another block's height, released | nothing lit, nothing moved; then, predicted as today: the line stays and the block moves (only the height counts). ⌥⌘Z |
-| W8 | refused | "B4 sealed": a grip held over another slot, released | the seal's words, nothing moved. The line: as question 1 is answered |
+| W8 | refused | "B4 sealed": a grip held over another slot, released | no line; the seal's words; nothing moved |
 | W9 | text from another app | the TextEdit line over "B4 grips"' words, released | the editor's own text drop, none of our bar. ⌘Z |
 | W10 | unrelated | a grip carried over the note's header and the bottom bar, released at its own height | nothing lit there, nothing moved |
 | W11 | seams off | the pointer on "three.", its grip shows; W1's first hold and W2's second | as W1 and W2 |
