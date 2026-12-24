@@ -1977,7 +1977,7 @@ Scope: the Mac app — `App/Variorum/Variorum/` (Features, Core/Views, Registry,
 - `"Heading 1"` — `App/Variorum/Variorum/Features/Formatting/MarkdownActs.swift:78`
 - `"Heading 2"` — `App/Variorum/Variorum/Features/Formatting/MarkdownActs.swift:79`
 - `"Heading 3"` — `App/Variorum/Variorum/Features/Formatting/MarkdownActs.swift:80`
-- `"Import"` — `App/Variorum/Variorum/Features/Import/ImportModel.swift:85`, `Sources/VariorumCore/Operations/Operations+Import.swift:62`, `Sources/VariorumCore/Operations/Operations+Import.swift:101`
+- `"Import"` — `App/Variorum/Variorum/Features/Import/ImportModel.swift:97`, `Sources/VariorumCore/Operations/Operations+Import.swift:62`, `Sources/VariorumCore/Operations/Operations+Import.swift:101`
 - `"Quick Note"` — `App/Variorum/Variorum/Features/QuickNote/QuickNoteView.swift:550`
 - `"Move Blocks"` — `App/Variorum/Variorum/Features/TOC/BlockTOCView.swift:440`
 - `"Split at Newlines"` — `App/Variorum/Variorum/Features/TOC/BlockTOCView.swift:608`, `App/Variorum/Variorum/Features/Takes/TakesStructureController.swift:290`, `App/Variorum/Variorum/Registry/CapabilityRegistry.swift:581`, `Sources/VariorumCore/Operations/Operations+Structural.swift:839`
@@ -3810,7 +3810,7 @@ The Protection pane itself renders the copy listed under **Protection, encryptio
 - `"Imported \(imported) note\(imported == 1 ? "" : "s")."` — `App/Variorum/Variorum/Features/Import/ImportModel.swift:295` (templated)
 - `"Added to \(group)."` — `App/Variorum/Variorum/Features/Pool/SnippetsSurface.swift:117` (templated): a drop that landed in a Snippets group
 - `"Skipped: \(skipped.joined(separator: ", "))."` — `App/Variorum/Variorum/Features/Import/ImportModel.swift:301` (templated)
-- `"Import"` — `App/Variorum/Variorum/Features/Import/ImportModel.swift:286`
+- `"Import"` — `App/Variorum/Variorum/Features/Import/DocumentImporter.swift:258`: the open panel's button
 - `"--- Alternates for this block ---"` — `Sources/VariorumCore/Queries/Export.swift:22`
 - `"take: \"\(label)\""` — `Sources/VariorumCore/Queries/Export.swift:25` (templated)
 - `"--- end alternates ---"` — `Sources/VariorumCore/Queries/Export.swift:31`
