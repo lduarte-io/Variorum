@@ -57,81 +57,103 @@ Both devices end with N live and K2, V2, P2 dead on `s`.
 | A book (`restoreReading`) | A note filed into it | The filing is dead: the note is not in the book. No words are lost |
 | A tag (Undo Delete Tag) | The tag put on a note | The note does not wear the tag |
 
-## 3. The design memo (amended in place after its cold read; the findings and their dispositions are in 3.11)
+## 3. The design memo (amended in place after each of its two cold reads; the findings and their dispositions are in 3.11 and 3.12)
 
 ### 3.1 What she should get
 
-When she puts a note back, every paragraph that was deleted along with it comes back with it, including one typed on another device that the device she is on had not received yet. Each returns where she typed it, with its takes and comments, on every device. If she deletes the note again instead, such a paragraph goes into the Trash with it and comes back with the next Put back. She does nothing more, and she is not asked to look anywhere.
+When she puts a note back, it comes back as it stood on the device she is on, and with every paragraph that was deleted along with it on another device: one typed there that this device had not received yet, and words typed there into a paragraph both devices already had. Each paragraph ends where she typed it, with its takes and comments, on every device. If she deletes the note again instead, such a paragraph goes into the Trash with it and comes back with the next Put back. She does nothing more, and she is not asked to look anywhere.
 
-This is about paragraphs, which is where words are lost. A tag, a place in a book, a reference or a lens added to the note on another device in the same gap is not brought back by this design (3.10 says why).
+Three things this does not promise, each said in 3.10: a tag, a place in a book, a reference or a lens that only the OTHER device had given the note; a paragraph moved out of the note on one device while the other deleted the note (VX-1420); and words typed into a shared paragraph may come back beside a conflict take.
 
 ### 3.2 The options
 
-**A. What a note's delete took follows the note (recommended).** The rule in one sentence: **when a delete of a note no longer stands, because the note was put back or because another delete's stamp replaced it, the paragraphs still dead on that delete's stamp are brought to where the note is now: live again if the note is live, onto the note's standing stamp if it is deleted on another.** Each device remembers the stamps of a note's deletes that no longer stand. It acts at two moments: when it learns that a delete no longer stands, for the paragraphs it holds; and when a paragraph arrives dead on such a stamp later.
+**A. A delete of a note that no longer stands deletes nothing more (recommended).** Each device remembers the stamps of a note's deletes that no longer stand on it, because the note was put back or because another delete's stamp replaced the first. Such a stamp is called past. The rule acts in two places:
+
+- **Where rows meet.** A past stamp is read as no stamp, on whichever side it sits, and the rows then meet by today's rules. So a row arriving deleted on a past stamp does not delete what is live here, a row she deleted here later keeps her own stamp, and a row this device holds dead on a past stamp meets the server's live row as the live row it was. Words riding on either row are kept by the rule for two texts.
+- **After the rows have landed.** A paragraph left dead on a past stamp, because it arrived that way or because this device was holding it when the stamp stopped standing, is brought to where its note is now: live again if the note is live, onto the note's standing stamp if the note is deleted on another.
+
+What it gives:
 
 - The paragraph returns into the note, in its place, on both devices, without her.
-- It covers all three roads of section 2, and the note deleted on both devices or deleted twice (3.3, E9 and E10).
-- Nothing is guessed. A paragraph is touched only when it is dead on exactly the stamp of a delete of its own note that this device knows no longer stands. Her own deletes carry their own stamps.
+- It covers all three roads of section 2. On the second road the note also keeps its own places in books, its tags, references and lenses, which it loses today.
+- Nothing is guessed. A row is only ever protected or brought back when it is dead on exactly a past stamp of its own note. Her own deletes carry their own stamps.
 - It needs one small local-only table on each device (the class of `sync_row_seq` and VX-1334's `sync_sent`): a local migration, no column on the server, no lockstep event, the marker stays 16, nothing to deploy.
-- It is a new rule in what sync does when rows arrive (a third direction of SyncSpec §7's orphan repair), so it is hers to rule.
 
-**A without the table.** The first moment alone needs no record: when a note lands live, or dead on another stamp, over a local row dead on `s`, the local row is the evidence. That heals the first two roads once the device that holds the paragraph syncs again. What the table adds is the second moment: the paragraph returns on the device she pressed Put back on in that device's own next sync, without waiting for the other device, and it returns at all if the other device never syncs again. On the second road the note would otherwise stand with its paragraphs missing until then. The table is recommended for that; it is the smaller part of the build.
+What it costs:
+
+- It is a new rule in what sync does, in two places canon names: how a deleted row meets a live one (SyncSpec §6, "Tombstone wins over edits") and the orphan repair (§7). So it is hers to rule.
+- **It is keyed on what one device remembers, and sync has refused that kind of rule before.** SyncSpec §7 says of the daily Journal that "a history-keyed rule would run unevenly", and that effort's record calls such a rule one "applied by some devices and not others". This rule differs in the one way that matters: a device that does not remember does not choose a different answer, it does what it does today, and the device that does remember uploads the result, so every device ends on one outcome. What stays true of the objection is 3.6's D-9: if no device that remembers ever syncs again, the outcome is today's.
+
+**A without the table.** A device that holds a paragraph dead on `s` needs no record at the moment its note lands live, or dead on another stamp: the local row is the evidence. That alone heals the first two roads once that device syncs again. The table adds everything that happens later or elsewhere: the paragraph returning on the device she pressed Put back on in its own next sync, the note keeping its books and tags on the second road, and words typed into a shared paragraph being kept. The table is recommended.
+
+**A with the record on the server.** The stamps could ride the note's own synced row, so that every device knew them alike and the objection above fell away. That is a lockstep event (a mirror column, the marker moved, a deploy at her window, every device updated first) and a new merge rule for that column, since two devices adding stamps would each drop the other's under today's rule. Not proposed: it buys the third device of E4, which the other two devices' uploads already serve.
 
 **B. The paragraph is filed where she can see it.** When a device's cascade takes a paragraph the deleting device never saw (directions 1 and 2 of the orphan repair), it also writes the note into that block's `last_container_id`. Nothing else changes. If the note is later put back without that paragraph, the paragraph lists in the note's tray and in the Trash as a deleted paragraph of that note, and Put back returns it to its place.
 
 - A few lines in `Sync/Repairs.swift`. No table, no new occasion.
 - She has to notice it and put it back by hand. Nothing in the app says today that something arrived in the Trash by sync, so without a new line of words she would not know to look, and the loss would only be delayed.
 - The Trash's clock runs from the note's delete, not from when the paragraph was filed.
-- On the second road the note comes back with most of its paragraphs sitting in the Trash, one row each.
+- On the second road the note comes back with most of its paragraphs sitting in the Trash, one row each, and without its books and tags.
+- Words typed into a shared paragraph are still destroyed in one order of events (E22).
 - It is also a change to a §7 repair, so it is hers to rule too.
 
-B's one write could also sit beneath A, as a surface for whatever A does not reach. It is not proposed: what A does not reach (3.6, D-9) needs both of her devices to stop syncing, and then nobody is left to read that tray.
+B's one write could also sit beneath A, as a surface for whatever A does not reach. It is not proposed: what A does not reach (D-9) needs both of her devices to stop syncing, and then nobody is left to read that tray.
 
 **C. Leave it.** Recorded for completeness. The words are lost without a word.
 
 ### 3.3 The edges under A, enumerated
 
-"Follows" below means: revived under a live note, moved onto the note's standing stamp under a dead one.
-
 | # | Case | What happens under A |
 |---|---|---|
 | E1 | Section 2's script | On B the paragraph is revived in the download that brings its dead rows; on A in the download that brings the put-back. Each uploads; both end with the paragraph live in the note |
 | E2 | The device she typed on never syncs again after uploading the paragraph dead | B has already revived it and uploaded it live. Nothing waits on that device |
-| E3 | The device she put the note back on never syncs again after uploading the put-back | The typing device revives the paragraph when the put-back arrives |
+| E3 | The device she put the note back on never syncs again after uploading the put-back | The typing device revives what it holds when the put-back arrives, a take or a comment it had added to a shared paragraph included |
 | E4 | A third device that was offline through all of it | It holds the paragraph dead only until either upload above reaches it. It never saw the delete stop standing, so it does nothing itself |
-| E5 | The family in several upload chunks (the second road) | Each download or refused upload that lands paragraphs dead on the stamp, under the live note, revives them in that same transaction |
-| E6 | A paragraph's own child whose tombstone arrives after the paragraph came back (a block's tag, comment, lens pick and canvas position follow the placement in the upload order) | Revived at its landing, under its guard. The I10 rescue never meets an empty fan here, because this runs first |
+| E5 | The family in several upload chunks (the second road) | The other device's tombstones arrive on a past stamp over rows that are live on the restoring device. The stamp is read as none, so those rows stay live: its paragraphs, and its filings, tags, references, lenses and picks. Each uploads again |
+| E6 | A paragraph's own child arriving dead on the past stamp after the paragraph came back | A row that is live here stays live. One that is not here yet lands dead and is revived after the batch, under its guard. The I10 rescue never meets an empty fan here, because this runs first |
 | E7 | She deleted that paragraph, or another one, on purpose | Its own stamp. It stays deleted and lists in the tray and the Trash as today |
 | E8 | A paragraph she undid (a structural undo of a mint) | Its own stamp. It stays gone |
-| E9 | She deletes the note on both devices before they sync (the cold read's M1) | The device whose stamp loses sees its note land dead on the other stamp. The paragraphs only it held move onto that stamp and upload, so the whole family lies in the Trash on one stamp and one Put back, on either device, returns all of it |
-| E10 | The note is put back and deleted again before the paragraph arrives | On a device that saw the put-back, the late paragraph moves onto the standing stamp at its landing. On a device that saw only the two deletes, it moves when the second stamp replaces the first. Either way it is in the Trash with the note |
-| E11 | An AI client's `restore_note` is undone (that undo deletes the family again on the original stamp) | The note is dead on that stamp again, so the stamp stands and nothing is done; the whole family lies in the Trash on one stamp. If that undo's rows reach a device out of order, it may revive some and take them down again when the note's row lands |
+| E9 | She deletes the note on both devices before they sync | The device whose stamp loses sees its note land dead on the other stamp. Every paragraph it holds dead on its own stamp, wholly or in part (a paragraph the other device already had, a take or comment only this device had), moves onto the standing stamp and uploads. One Put back, on either device, then returns every paragraph. If the standing stamp is already older than the Trash's window, the note has left the Trash, as today, and the paragraph leaves with it |
+| E10 | The note is put back and deleted again before the paragraph arrives | A late row on the first stamp does not replace a row already on the second; a paragraph not here yet lands and moves onto the standing stamp. A device that saw only the two deletes moves what it holds when the second stamp replaces the first. Either way every paragraph is in the Trash with the note |
+| E11 | An AI client's `restore_note` is undone (that undo deletes the family again on the original stamp) | The note is dead on that stamp again, so the stamp stands and nothing is done; the whole family lies in the Trash on one stamp. If that undo's rows reach a device out of order, it may keep some live and take them down again when the note's row lands |
 | E12 | Another device deletes the note while this one puts it back | A delete wins, as today. The family is in the Trash |
 | E13 | Her own delete whose reply was lost, then her put-back (VX-1334's P-1334-1) | Section 3.8 |
-| E14 | A returning paragraph's child would break a live-unique rule (the same tag put on that block again since; the block placed again) | The row whose place is taken stays dead. Of several dead on the stamp for one place, the smallest id returns. Nothing throws (the cold read's B1) |
+| E14 | A returning paragraph's child would break a live-unique rule (the same tag put on that block again since; the block placed again) | The row whose place is taken stays dead. Of several dead on the stamp for one place, the smallest id returns. Nothing throws |
 | E15 | A library copied, or restored from a backup | A copy carries the record, as it carries the upload queue. A backup older than the event does not have it: that device is E4's |
-| E16 | A new device, or a first download | No record: E4's |
-| E17 | A purge | The record leaves with the note's family. A paragraph purged before any device acted is gone; that needs both devices of E2 and E3 away for the Trash's window and the purge horizon |
-| E18 | Two devices revive the same rows | Both upload. One upload is refused and merges to the other's bytes; the texts are equal, so no conflict take. If she typed in the returned paragraph in between, the ordinary rule for two devices' texts applies and nothing is lost |
-| E19 | A paragraph she deleted on purpose AFTER the put-back, while an interrupted upload of the note's delete was still out (the cold read's m1) | The other device's older tombstone can replace hers, and the paragraph then returns. ACCEPTED AND NAMED, not built for: it needs an upload cut between chunks and a deliberate delete in that gap, and what she gets is a paragraph back that she can delete again |
-| E20 | A paragraph's child arriving dead on the old stamp after its paragraph was moved onto another stamp | It stays on the old stamp. A comment then shows among that paragraph's deleted comments after a put-back; a block's tag is not returned. NAMED, not built for (finding it would need a scan of every placement) |
-| E21 | An unrelated delete of a paragraph of the same note in the same millisecond as the note's delete, on another device | It would follow the note with the rest. Stamps are millisecond text |
+| E16 | A new device, or a first download | No record: E4's. A device with an empty record pays one read per download and nothing per row |
+| E17 | A purge | The record leaves with the note's family. A paragraph purged before any device acted is gone; that needs both devices of E2 and E3 away for the Trash's window and the purge horizon. A block that a live purge intent names is never revived |
+| E18 | Two devices revive the same rows | Both upload. One upload is refused and merges to the other's bytes; the texts are equal, so no conflict take. A change of position or label made in between can lose by the ordinary rule for two devices changing one row (VX-1279) |
+| E19 | After the put-back she removes a paragraph from the note on purpose (a delete, a merge, a divide, a version restore, Delete Now), and the other device's older tombstone of it arrives | The older stamp is read as none, so her row meets a live one and her delete wins, on her own stamp, as any delete does; the paragraph does not come back. One residue: where her act had written the note into the block's `last_container_id`, the server's row wins that column, and the deleted paragraph can fall out of the tray and the Trash. That is VX-1421's shape, which exists today without any put-back; its fix closes this too |
+| E20 | A paragraph's child arriving dead on the old stamp after its paragraph was moved onto another | It moves too: its block's placement is found by `idx_cblock_dead_block` |
+| E21 | An unrelated delete of a row of the same note in the same millisecond as the note's delete, on another device | It would be treated as that delete's. Stamps are millisecond text |
+| E22 | Words typed on A into a paragraph both devices hold, not yet sent; B deletes the note; A takes the delete (the words ride the dead take); B's put-back reaches the server before A's upload does (the second cold read's M3; today those words are in no row afterwards) | A's refused upload waits for the download. The download brings the note's row first, so the stamp is past by the time the take meets the server's live row, and A's take is read as the live row it was: the server's text keeps the row and A's words stand beside it in a conflict take. Nothing is destroyed |
+| E23 | The same, with A's upload landing first | On B the take arrives dead on the past stamp, with A's words, over a live take with the old ones. Read as live, it meets B's take by the rule for two texts: A's words take the row and the old ones stand beside them in a conflict take. So in E22 and E23 both texts are kept; which one ends as the conflict take depends on the order |
 
 ### 3.4 What stays exactly as today
 
-- A delete wins over edits; a paragraph typed into a note deleted elsewhere joins it in the Trash; directions 1 and 2 of the orphan repair; `merge`; every other §7 repair and its rank.
-- What a local Put back returns: the rows that device holds on the note's stamp, by today's guards. In particular a filing a put-back once left out (a sealed book, a book moved to another wing) is not returned by any later put-back (the cold read's M2).
+- A delete that stands wins over edits; a paragraph typed into a note deleted elsewhere joins it in the Trash; directions 1 and 2 of the orphan repair; every other §7 repair and its rank.
+- How the note's own row meets the server: today's rule and VX-1334's. This design never reads a stamp as past for the note's own row.
+- What a local Put back returns: the rows that device holds on the note's stamp, by today's guards, plus one thing it does not do today: the takes and children still dead on the stamp under a block that is already live. A filing a put-back once left out (a sealed book, a book moved to another wing) is not returned by any later put-back.
 - The Trash's and the tray's listings, the purge, the wire, the server.
 - What the app says, unless she asks for a line (section 4, P-1407-2).
-- The note's own filings, tags, references and lenses, and the other parents of section 2's table (3.10).
 
 ### 3.5 Canon lines that change if she rules A (applied at the closeout, exactly as ruled)
 
-SyncSpec §3 (the new local-only table) and §7 (the orphan repair's "two directions" become three; the repair order's sentence); AppSpec §7's local-only list and §9's one `restoreContainer` line; OperationContracts' `restoreContainer` and `restoreBlock` lines (the record; the twin rule for a paragraph's rows). Comments the change falsifies, corrected in the build's comment pass: the one on `isOwnDeleteMeetingAPutBack` ("what its cascade took does not come back with the parent alone") and the one in `LostReplyEdgeTests.swift` that calls the hole held. The dated narrative goes to `notes/AppSpecRecord.md`. If she rules B instead: SyncSpec §7's two directions gain the `last_container_id` write, and SurfaceContracts gains whatever line she words.
+- SyncSpec §3 (the new local-only table); §4 (one more refused row that waits for the download); §6's Tombstones row (a tombstone on a past stamp); §7's opening ("all deterministic except the three seq-ranked arms": this is a fourth exception of another kind, and says why it still ends on one outcome), the orphan repair's "two directions", the repair order's sentence, and the Journal bullet's "a history-keyed rule would run unevenly (P-805-B1)", which gains the distinction of 3.2.
+- AppSpec §7's local-only list and §9's one `restoreContainer` line.
+- OperationContracts' `restoreContainer` and `restoreBlock` lines (the record; the twin rule for a paragraph's rows; the takes of a live block).
+- Comments the change falsifies, corrected in the build's comment pass: the one on `isOwnDeleteMeetingAPutBack` ("what its cascade took does not come back with the parent alone"), the one in `LostReplyEdgeTests.swift` that calls the hole held, and `merge`'s paragraph on a live server row over a dirty local edit under a dead block.
+
+The dated narrative goes to `notes/AppSpecRecord.md`. If she rules B instead: SyncSpec §7's two directions gain the `last_container_id` write, and SurfaceContracts gains whatever line she words.
 
 ### 3.6 The build design under A (the architect's, to be built only inside her ruling)
 
-A paragraph's rows, below, are: the block, its placement in the note, its takes, and the block's own children (comments, block tags, lens picks, its canvas position, its lineage edges).
+**Words used below.**
+
+- **The note's family:** its placements, their blocks, those blocks' takes and children (comments, block tags, lens picks, canvas positions, lineage edges), and the note's own filings, tags, references and lenses. Never the note's own row.
+- **A row's note:** a placement, reference, lens or canvas position names its container; a filing or a tag application names its post; a block's notes are the containers of its placements that are live, dead on the stamp in question, or dead on that container's own standing stamp (`uq_cblock_ownership` and `idx_cblock_dead_block`, one seek each); a take, block tag, comment or lens pick goes through its block, an edge through either of its blocks.
+- **A past stamp:** `s` is past for a row when its note N has `(N, s)` in the record and N's own row does not carry `s`.
+- **A paragraph of N:** a block with a placement in N that is live, dead on `s`, or dead on N's standing stamp.
 
 **D-1 — the record.** Local-only, by a local migration whose number the stage coordinator grants at the build's kickoff (the next after VX-1334's `v1_41`):
 
@@ -144,70 +166,84 @@ CREATE TABLE sync_past_delete (
 ) WITHOUT ROWID;
 ```
 
-A set per note. It follows `SyncSentSchema`'s shape, joins `SyncSchema.localOnlyTables` (which the plaintext export, the library classifier and the completeness walk read) and `LocalMachineryRecreation`'s map. The schema commit goes in before the code that uses it. A row leaves with its note's purge (`PurgeFamily.deleteLocal`). `resyncReinitialize` keeps the table: it is this library's own history, not the server's state. It grows by one row each time a delete of a note stops standing and by nothing else. It is only ever read for a row that is landing dead on that very stamp, so an old row costs nothing and decides nothing by itself.
+A set per note. It follows `SyncSentSchema`'s shape, joins `SyncSchema.localOnlyTables` and `LocalMachineryRecreation`'s map. The schema commit goes in before the code that uses it. A row leaves with its note's purge (`PurgeFamily.deleteLocal`). `resyncReinitialize` keeps the table: it is this library's own history, not the server's state. It grows by one row each time a delete of a note stops standing. It is only ever read for a row that carries that very stamp.
 
 **D-2 — who writes it.**
 
-1. `restoreContainerRows`, the one body every local put-back of a container runs (the Trash's Put back, the delete toast's Undo, an AI client's `restore_note`, a book returning its notes, the redo roads that revive a container), inside its own transaction, for the note and for each saved version it brings back.
+1. `restoreContainerRows`, the one body every local put-back of a container runs, inside its own transaction, for the note and for each saved version it brings back.
 2. The apply, when a `container` row lands live over a local row dead on `s`.
 3. The apply, when a `container` row lands dead on another stamp over a local row dead on `s`.
 
-Writers 2 and 3 read the local row before the landing in `writeResolvedRow`, the mirror of the read direction 1 already makes for a row that was live. An operation writing a local-only table that only sync reads is new for `sync_`-named tables; the precedent for an operation recording a local-only fact in its own transaction is `mcp_comment_author`.
+Writers 2 and 3 write at the landing itself (`writeResolvedRow`), so the stamp is already past for the family rows that follow the note's row in the same batch (`container` leads the upload order). An operation writing a local-only table that only sync reads is new for `sync_`-named tables; the precedent for an operation recording a local-only fact in its own transaction is `mcp_comment_author`.
 
-**D-3 — the follow, one body, for one paragraph.** Given a note N, a stamp `s` that no longer stands on N, and a block K:
+**D-3 — where rows meet: a past stamp is read as no stamp.** One reading, applied wherever a server row meets a local row of the note's family: in `meetServerRow` after VX-1334's own-upload check and before anything is put off or merged, and on the download's road for a local row with no change waiting, which does not pass through `meetServerRow` today.
 
-- **N is live: revive.** K's placement in N that is dead on `s` (one row: the smallest id, if several), only if K is live or dead on `s` and has no live placement; K itself if it is dead on `s`; K's takes dead on `s`; each of K's children dead on `s` under its own guard: its other parent is live (the tag, or the tag's survivor after a fold; the lens; the container), and no live row already holds its place (the tag on that block; the pick of that lens for that block; the canvas position of that block in that container; the edge between those two blocks). Of several dead on the stamp for one place, the smallest id.
-- **N is dead on another stamp: move.** K's placement in N dead on `s`, K if dead on `s`, and K's takes and children dead on `s`, all take N's standing stamp. Only where K is dead on `s` or already on the standing stamp. `updated_at` is left alone, as the cascade leaves it.
+- **M-1. The server's row is dead on a stamp that is past for it, and a local row exists that is live, or dead on a stamp that is not past for it:** the server's stamp is left off, and the two rows meet by today's `merge`. A live local row stays live (a take's differing text is kept by S5; any other difference goes the server's way, as for two devices changing one row). A local row dead on its own stamp keeps that stamp by the tombstone overlay, as today. The row that lands differs from the server's, so it stays queued and uploads. No cascade fires. A local row with no change waiting is treated the same and then queued explicitly.
+- **M-2. Otherwise on the server's side** (no local row; or a local row dead on that same stamp or on another past one): the row lands by today's rules and is a candidate for D-4.
+- **M-3. The local row is dead on a stamp that is past for it, and the server's row is live:** `merge` reads the local row as the live row it was, the way it already reads a tag the fold retired provisionally (`localIsLive`). For a take whose text differs, S5 gives the row to the server's text and keeps the local text as a conflict take.
+- **M-4. A refused upload whose local row is dead on its note's STANDING stamp while the server's row is live** waits for the download (`refusalMustWait` gains the shape). The server's live row means a put-back may be on its way, and the download brings the note's row ahead of it; the row then meets by M-3. If no put-back comes, the download brings that same live row and the meeting is today's. It cannot wait for ever: the refusal proves the row's current state is on the feed past this device's cursor.
 
-Every statement is tied to the block or the note by an indexed column: no list of every live placement or every block is built (the cold read's M3). The paragraph half of the local Put back (`restoreContainerRows`' placement and block statements, and `flipBlockCascadeTombstones`, which `restoreBlock` shares) moves onto this same body, so there is one copy of the guards, the local Put back stops reading the whole library (VX-1419), and a paragraph's own twin rows can no longer make it throw. The builder proposes the factoring and the architect rules it before that half is built. The existing Put back pins pass unmodified: that is the parity proof. The note-level statements of `restoreContainerRows` (filings, tags, references, lenses) are not touched (VX-1418 is theirs).
+Each check is a read of whether the record is empty (once per batch), and for a tombstoned row of a family table, the seeks of "a row's note" and one primary-key read of the record.
 
-**D-4 — the two moments,** both post-batch, inside the apply transaction, on the download's pass and on a refused upload's pass alike (both run `runPostApplyRepairs`):
+**D-4 — after the batch: the follow, for paragraphs.** Post-batch, inside the apply transaction, on the download's pass and on a refused upload's pass alike:
 
-- **(1) A delete stopped standing in this batch** (D-2's writers 2 and 3): every paragraph of N still dead on `s` after the batch follows. The paragraphs are read through N's placements dead on `s` (the container prefix of `idx_cblock_order`). Once per event.
-- **(2) A paragraph's row landed dead in this batch on a stamp `s` that is in the record for its note N, and N's own stamp is not `s`:**
-  - a `container_block` row names N: its block's paragraph follows;
-  - a `block` row landing dead over a live local row is read with its live placement before it lands: that paragraph follows;
-  - a `variant`, `edge`, `block_tag`, `block_comment`, `lens_choice` or `canvas_layout` row whose block is live and placed in a live N after the batch: that one row is revived under its guard.
+- **F-1. A stamp `s` stopped standing on N in this batch** (D-2's writers 2 and 3): for every paragraph of N, whatever of it is dead on `s` is brought to N's state.
+- **F-2. A paragraph's row landed dead on a past stamp `s` in this batch** (M-2): for that paragraph, whatever of it is dead on `s` is brought to N's state.
 
-  A block inserted dead brings no candidate of its own: its placement's landing does.
+Brought to N's state, for one block K, under one gate in front of everything: K is live, dead on `s`, or (when N is dead) on N's standing stamp.
 
-The check in (2) is one primary-key read per distinct `(N, s)` of the batch, so an ordinary delete arriving under a note that was once put back costs that read and nothing more. The local put-back (writer 1) returns what it returns today and no more: it does not go back over earlier stamps.
+- **N is live: revive.** K's placement in N dead on `s` (one row: the smallest id, if several), only if K has no live placement. K itself, if dead on `s`, only together with a live or a revived placement in N, and never when a live purge intent names it. K's takes dead on `s`. Each of K's children dead on `s` under its own guard: its other parent is live (the tag, or the tag's survivor after a fold; the lens; the container; an edge's other block), and no live row already holds its place (the tag on that block; that lens's pick for that block; that block's canvas position in that container; the edge of that type between those two blocks). Of several dead on the stamp for one place, the smallest id.
+- **N is dead on another stamp: move.** K's placement in N dead on `s`, K if dead on `s`, and K's takes and children dead on `s`, all take N's standing stamp. `updated_at` is left alone, as the cascade leaves it.
 
-**D-5 — where it runs among the post-batch repairs.** After the tag fold's settle and direction 1's sweep; before the I10 rescue, the dangling-pointer repairs and everything after them. `runPostApplyRepairs` computes its candidate blocks before direction 1 today and takes `touched` as a constant, so the follow feeds a variable copy and the candidates are computed after it: the revived rows join `blocksWithVariantChanges`, `blockIDs` and `placementIDs`.
+Every statement is tied to the block or the note by an indexed column. The paragraph half of the local Put back (`restoreContainerRows`' placement and block statements, and `flipBlockCascadeTombstones`, which `restoreBlock` shares) moves onto this same body, so there is one copy of the guards, the local Put back stops reading the whole library (VX-1419), and a paragraph's own twin rows can no longer make it throw. The builder proposes the factoring and the architect rules it before that half is built. The existing Put back pins pass unmodified, with one stated difference: the takes and children still dead on the stamp under an already live block now return. The note-level statements of `restoreContainerRows` (filings, tags, references, lenses, and a departed block's canvas row and pick) are not touched (VX-1418 is theirs).
 
-**D-6 — every row it changes is uploaded.** Apply mode mutes the outbox triggers, so each changed row is enqueued explicitly. The pin is generic: after a follow, every synced row that differs from before it is in `sync_outbox`.
+The follow never revives or moves a filing, a tag, a reference or a lens of the note. Those are only ever kept, by M-1, where they are live or deliberately dead here.
 
-**D-7 — what it never does.** It never touches a row on a stamp that is not in the record for that row's own note. It never touches a note whose own stamp is `s`. It never writes the note's own row, its filings, tags, references or lenses, nor a purge intent. It changes nothing in `merge`, `meetServerRow`, directions 1 and 2, the purge, the Trash's or the tray's listing, the wire or the server, and it adds no face. Its two inexact edges are named: E19 and E21.
+**D-5 — where the follow runs among the post-batch repairs.** After the tag fold's settle and direction 1's sweep, which looks for rows on `s` and must see them before they move; before the I10 rescue, the dangling-pointer repairs and everything after them. `runPostApplyRepairs` computes its candidate blocks before direction 1 today and takes `touched` as a constant, so the follow feeds a variable copy and the candidates are computed after it: the changed rows join `blocksWithVariantChanges`, `blockIDs` and `placementIDs`.
 
-**D-8 — cost (P1).** Per batch: one indexed read per row landing dead in a paragraph's tables, one primary-key read per distinct `(N, s)`. Moment (1) reads the note's own placements once per event; moment (2) touches the batch's own blocks. A query-plan pin holds that no statement of the body scans a synced table. Nothing grows with the library.
+**D-6 — every row it changes or keeps is uploaded.** Apply mode mutes the outbox triggers, so each row the follow changes, and each row M-1 keeps, is enqueued explicitly. The pin is generic: after a pass, every synced row that differs from the server's last known row for it is in `sync_outbox`.
+
+**D-7 — what it never does.** It never acts on a stamp that is not past for the row in hand. It never reads a stamp as past for the note's own row, and never writes that row. It never revives a filing, a tag, a reference or a lens, nor a block a live purge intent names, and it writes no purge intent. It changes nothing in directions 1 and 2, the purge, the Trash's or the tray's listing, the wire or the server, and it adds no face. Where rows meet it changes one reading and nothing else: a past stamp is read as no stamp, on the server's side (M-1, in `meetServerRow` and the download's row loop) and on the local side (M-3, in `merge`); `refusalMustWait` gains one shape (M-4). Its one inexact edge is E21; E19's residue is VX-1421's.
+
+**D-8 — cost (P1).** Per batch: one read of whether the record is empty; then, only for tombstoned rows of the family's tables, a few indexed seeks and one primary-key read each. F-1 reads the note's own placements and their children's seeks once per event; F-2 touches the batch's own blocks. A query-plan pin holds that no statement of the body scans a synced table. Nothing grows with the library.
 
 **D-9 — what is not covered, said plainly.**
 
-- A device with no record and no rows to witness (E4, E15, E16) relies on another device's upload.
+- A device with no record and no rows to witness (E4, E15, E16) relies on another device's upload. If no device that holds the record ever syncs again, the outcome is today's.
 - Rows already in this state when the fix ships: no record exists of earlier events, and such a row cannot be told from a paragraph she undid. They are removed on the Trash's usual clock.
-- The note's own filings, tags, references and lenses, and the other parents (3.10).
-- E19, E20, E21.
+- A filing, a tag, a reference or a lens that only the other device had given the note; and under E9, one only the device whose stamp lost had given it (3.10).
+- A paragraph moved out of the note on one device while the other deletes the note (VX-1420).
+- A saved version made only on the device whose stamp lost (E9): it lists in the Trash as a row of its own.
+- The other parents (3.10). E21.
 
 **D-10 — the evidence, each of a kind that is not the fix checking itself.**
 
-1. **The failing replays first** (batch 0, each red on the tree as it stands and held as a known issue naming this ticket): the restoring device alone (the typing device never syncs again; the paragraph is live on the restoring device and on the server); the typing device alone; the second road with the reply heard; E6 (the take comes back plain, with no `rescued` label); E9 put back on each device (`aNoteDeletedOnBothDevicesKeepsTheParagraphOnlyOneOfThemHad`); E10; the record surviving a closed and reopened store.
-2. **The twin replays** (E14), one per place: a block's tag, an edge, a lens pick, a canvas position, and two placements of one block dead on one stamp. Each ends with the round succeeding, one live row, both devices byte-identical. Their local forms (two rows for one place dead on a paragraph's stamp, then Put back of the paragraph and of the note) are red on today's tree if they throw as read.
+1. **The failing replays first** (batch 0, each red on the tree as it stands and held as a known issue naming this ticket):
+   - the restoring device alone, and the typing device alone;
+   - the second road with the reply heard, the note filed in a book, tagged, with a reference and a lens that both devices know, the upload split before `reading_post`: the note keeps its paragraphs, its book and its tag on both devices;
+   - E6 (the take comes back plain, with no `rescued` label);
+   - E9 put back on each device, in three forms: a paragraph only one device had; a paragraph one device had already uploaded; a second take and a comment on a shared paragraph;
+   - E10 in the first two of those forms;
+   - E22, by the download alone and by the refused upload: the words typed are in a live take on both devices;
+   - E23: both texts stand;
+   - the record surviving a closed and reopened store.
+2. **The twin replays** (E14), one per place: a block's tag, an edge (two types between the same blocks), a lens pick, a canvas position, and two placements of one block dead on one stamp. Each ends with the round succeeding, one live row per place, both devices byte-identical. Their local forms are red on today's tree if they throw as read.
 3. **The existing pin** (`aParagraphTypedElsewhereWhileTheNoteWasDeletedAndPutBack`, the reply heard) becomes a plain expectation. A stricter expectation is added beside `canBeReached`, not in it: the paragraph is live in the note, at its position, with its text, on both devices. The helper itself is not rewritten.
-4. **The pins that must not move,** green before and after: E7, E8, E11, E12, `writingIntoAConcurrentlyDeletedPostConvergesAndStaysRestorable`, and the cold read's one-device script for M2 (a note filed in a book; deleted; the book sealed; put back; the book unsealed; deleted and undone again: the note is not in the book).
-5. **A randomized weave over one note,** written in batch 0 before the fix: on two devices, in any order, type a paragraph, delete a paragraph on its own, put one back from the tray, tag a paragraph and untag it, delete the note, put it back, sync either. Its oracle at rest looks both ways: both devices are byte-identical; if the note is live, every paragraph typed and never deleted on its own is live in it; if the note is dead, every such paragraph is dead with it on its one stamp; and a paragraph deleted on its own, with no delete of the note racing it, is dead. Red today on the seeds that cross a put-back or a second delete.
+4. **The pins that must not move,** green before and after: E7, E8, E11, E12, `writingIntoAConcurrentlyDeletedPostConvergesAndStaysRestorable`; the first cold read's one-device script (a note filed in a book; deleted; the book sealed; put back; the book unsealed; deleted and undone again: the note is not in the book); E19 (after the put-back she deletes a paragraph and presses Delete Now, and the other device's older tombstone arrives: the paragraph is not live); a late take under a block she deleted on purpose after the put-back (no live take under a dead block).
+5. **A randomized weave over one note,** written in batch 0 before the fix: on two devices, in any order, type a paragraph, type more into a paragraph, add a take, add a comment, delete a paragraph on its own, put one back from the tray, tag a paragraph and untag it, file the note in a book, delete the note, put it back, sync either. Its oracle at rest looks three ways: both devices are byte-identical; if the note is live, every paragraph typed and never deleted on its own is live in it, and if dead, dead with it on its one stamp; a paragraph deleted on its own, with no delete of the note racing it, is dead; and the last words typed on each device stand in a live take, or on a take dead with the note.
 6. **Every pin ends** with both devices byte-identical, an empty upload queue, and VX-1334's invariant on `sync_sent`.
 7. **The query-plan pin** of D-8, on the app's own SQLite.
 8. **The whole core package,** then the hosted suites that drive real rounds on the Mac and the phone, at a stage window.
 
-**D-11 — the batches, when the build starts.** Batch 0: the failing replays, the twins and the weave. Batch 1: the schema commit, the record's three writers, the body and the local Put back's move onto it, the two moments, the pins flipped. Batch 2, only if section 3.8's lift is ruled: lifting VX-1334's fourth condition for notes, with its pins. One implementer session each, then the review ladder over the whole diff by a reviewer who has read SyncSpec whole.
+**D-11 — the batches, when the build starts.** This is more than the ticket's sketch, and it is said to her as such. Batch 0: the failing replays, the twins and the weave. Batch 1: the schema commit, the record's three writers, the follow's body and the local Put back's move onto it. Batch 2: where rows meet (M-1 to M-4). Batch 3, only if section 3.8's lift is ruled: VX-1334's fourth condition for notes, with its pins. One implementer session each, then the review ladder over the whole diff by a reviewer who has read SyncSpec whole.
 
 ### 3.7 VX-1414, its cause as read, and what each option does to it
 
-`restoreNoteVersion` (`Operations+NoteVersions.swift`) is one transaction: it saves a version of now from what this device holds; it stamps `last_container_id` on each block placed in the note, tombstones it (the cascade takes its takes and its placement on that stamp) and mints a purge intent for it; then it copies the chosen version's family into the note. Words typed on another device into one of those blocks, not yet synced, meet the block's tombstone there: the take's text rides its dead row (`merge`'s ride), uploads, and both devices end with the row dead and the words in it. The purge intent hides that block from the Trash and the tray at once, and the sweep removes it at the horizon. The saved version of now was copied before those words arrived. (A new paragraph typed on the other device is a new block; it arrives live in the restored note and is not lost.) The phone plan's sync review reached the same reading (`notes/plans/vm-271-plan-sync-review.md` section 2.2, cell 7), and so did this design's cold reader. No note is deleted and nothing is put back.
+`restoreNoteVersion` (`Operations+NoteVersions.swift`) is one transaction: it saves a version of now from what this device holds; it stamps `last_container_id` on each block placed in the note, tombstones it (the cascade takes its takes and its placement on that stamp) and mints a purge intent for it; then it copies the chosen version's family into the note. Words typed on another device into one of those blocks, not yet synced, meet the block's tombstone there: the take's text rides its dead row (`merge`'s ride), uploads, and both devices end with the row dead and the words in it. The purge intent hides that block from the Trash and the tray at once, and the sweep removes it at the horizon. The saved version of now was copied before those words arrived. (A new paragraph typed on the other device is a new block; it arrives live in the restored note and is not lost.) The phone plan's sync review reached the same reading (`notes/plans/vm-271-plan-sync-review.md` section 2.2, cell 7), and so did both of this design's cold readers. No note is deleted and nothing is put back.
 
 | Option | What it does in VX-1414's case | Does it close off a repair there |
 |---|---|---|
-| A | Nothing. The note is never dead, so no stamp of it stops standing, nothing is recorded, and neither moment fires | No. A repair there has to act on the purge intent, on the saved version of now, or on where late words land; A reads and writes none of those (`PurgeJanitor`, purge intents, `restoreNoteVersion`). If such a repair wanted a device to remember a version restore, that would be its own record; A's table names its rows by table and cannot be mistaken for it |
+| A | Nothing. The note is never dead, so no stamp of it becomes past, nothing is recorded, and no part of the rule acts. Those blocks' stamp is the version restore's own | No. A repair there has to act on the purge intent, on the saved version of now, or on where late words land; A reads and writes none of those (`PurgeJanitor`, purge intents, `restoreNoteVersion`), and it never revives a block a live intent names. If such a repair wanted a device to remember a version restore, that would be its own record; A's table names its rows by table and cannot be mistaken for it. E22's destroyed words are a neighbour of VX-1414 (words lost on a take with no note dead at the end) but not the same cause |
 | B | Nothing. Those blocks already carry `last_container_id`, and the purge intent's fence hides them whatever it holds | No |
 | C | Nothing | No |
 
@@ -217,50 +253,57 @@ What would close off a repair there is a change to the purge's block arm or to t
 
 That question is VX-1334's and is with her; this effort does not ask it again. The fourth condition of `meetServerRow` (`isOwnDeleteMeetingAPutBack`) keeps one case on today's road: her own delete, its reply lost, coming back while she has put the thing back. It has no test of which table the row is in: it covers a note, a paragraph, a book and a tag alike.
 
-- **If she answers "as today":** the condition stays. Her returning delete lands, the note goes back to the Trash whole on its stamp, and A does nothing, because that stamp stands again. Her second Put back returns the family, and with A it also returns a paragraph another device's cascade took, whenever its rows arrive.
-- **If she answers "the put-back stands":** for a note, what the condition guards against is what A closes, as far as words go. On the first road the other device's paragraph arrives dead on the stamp and moment (2) revives it on the restoring device, whose own `restoreContainer` wrote the record. On the second road the paragraphs land dead by `merge` over the restored rows and moment (2) revives them in the same transaction. The typing device acts at moment (1). The cold reader traced both of VX-1334's M1 scripts under this and found no paragraph left behind.
+- **If she answers "as today":** the condition stays. Her returning delete lands, the note goes back to the Trash whole on its stamp, and A does nothing, because that stamp stands again and is not past. Her second Put back returns the family, and with A it also returns a paragraph another device's cascade took, whenever its rows arrive.
+- **If she answers "the put-back stands":** for a note, what the condition guards against is what A closes. The note's own row is kept by VX-1334's rule once the condition is lifted for it. Everything under the note is then protected by A's record, which her own `restoreContainer` wrote: a tombstone arriving on that stamp, her own or the other device's, leaves a live row live (M-1), and a paragraph the device does not have is revived after the batch (F-2). On the second road that includes the note's own filings, tags, references and lenses. The typing device acts at F-1.
 
-**So: under A the fourth condition can be lifted for `container` rows, and only for them** (the cold read's M4). It stays for a paragraph, a book and a tag put back, because A does not record or follow those: lifted there, a book put back after an unheard delete would lose a filing made elsewhere, a tag a wearing, and a paragraph whose upload was cut between chunks its placement, each of which today's road returns. Under B or C it cannot be lifted at all.
+**So: under A the fourth condition can be lifted for `container` rows, and only for them.** It stays for a paragraph, a book and a tag put back on their own, because A does not record those: lifted there, a book put back after an unheard delete would lose a filing made elsewhere, a tag a wearing, and a paragraph whose upload was cut between chunks its placement, each of which today's road returns. Under B or C it cannot be lifted at all.
 
-Two things VX-1334's lead should have before her answer is built on:
+What VX-1334's lead should have before her answer is built on:
 
-- The lift is a table test inside `isOwnDeleteMeetingAPutBack`, not its removal. VX-1334's pins 7c (the reply lost) and 7d flip; its tag pin (`herOwnDeleteOverwritesTheProvisionalRetirementOfAPutBackTag`) does not, and its D-5 need not come back.
-- With the condition lifted for a note, a tag, a place in a book or a reference added on the other device in the gap is lost where today's road, by sending the note back to the Trash, returns it. That is the same thing A leaves when the reply was heard (3.10). It is not a loss of words.
+- The lift is a table test inside `isOwnDeleteMeetingAPutBack`, not its removal. VX-1334's pins 7c (the reply lost) and 7d flip; its tag pin does not, and its D-5 need not come back.
+- With the condition lifted for a note, what is lost against today's road is only this: a tag, a place in a book, a reference or a lens that the OTHER device alone had given the note in the gap. Today's road, by sending the note back to the Trash, returns those at the second Put back. It is not a loss of words, and it is the same thing A leaves when the reply was heard.
+- The second cold reader's note: a test on the record in place of the table ("the server's delete is on a stamp that is past for this row's note") is what M-1 already is. So the children need no lift at all, only the note's own row does.
 
-The lift belongs after A is built, in this effort's diff, as batch 2, and only at her answer to P-1334-1. Until then the condition stays as VX-1334 ships it.
+The lift belongs after A is built, in this effort's diff, as its last batch, and only at her answer to P-1334-1. Until then the condition stays as VX-1334 ships it.
 
 ### 3.9 Review foci (written before any of it is built)
 
-1. **D-7's claim.** Find a state where the follow revives or moves something she deleted on purpose, something a §7 repair retired on purpose (the Journal keeper, the dedupes, the furniture fold, the wing mend, OWNED exclusivity), or something a purge intent names.
+1. **D-7's claim.** Find a state where the rule protects, revives or moves something she deleted on purpose, something a §7 repair retired on purpose (the Journal keeper, the dedupes, the furniture fold, the wing mend, OWNED exclusivity, the tag fold), or something a purge intent names.
 2. **The record's life (D-1, D-2).** A delete that stops standing and is never recorded; a record that later matches something it should not; a library copied, reloaded, restored from a backup, or exported.
-3. **The moments (D-4).** A road on which a paragraph is dead on a recorded stamp, under a note whose stamp is another or none, and neither moment ever fires: a row the local cascade took under a `merge`, a child arriving batches after its block, a stalled download, a refused upload's pass, a row deferred by VX-1334's rule.
-4. **Two devices against each other.** Any pair that alternately revives, moves and kills the same rows, with the orphan repair's two directions in play. And E18's double upload.
-5. **The order (D-5).** Each later repair that needs the changed rows in its scope and would not get them; each earlier one that should have run after.
-6. **The body (D-3).** Each guard under the partial states only an apply can show. The move onto a standing stamp: anything it should not carry. The local Put back's move onto the body: anything it returned before and would not now, or the reverse.
-7. **Uploading (D-6).** A row the follow changes that never reaches the queue.
-8. **VX-1334's fourth condition (3.8).** With A built and the condition lifted for notes, does either of M1's scripts still leave a paragraph behind? Does anything in A depend on the condition being there?
+3. **Where rows meet (D-3).** Each of M-1 to M-4 against every table of the family and both roads. A row kept live that should not be; a row that lands dead and should have been kept. What today's `merge` does once a stamp is left off, table by table: anything of the local row it drops that matters. M-3 for every table, not only a take. M-4: a refused row that then waits for ever.
+4. **The follow (D-4).** A road on which a paragraph is dead on a past stamp and neither F-1 nor F-2 ever fires. The gate. The move.
+5. **Two devices against each other.** A device that keeps a row live by M-1 against a device that kills it again by direction 2 or by its own cascade; any pair that alternately revives, moves and kills. And E18.
+6. **The order (D-5),** and the scopes the changed rows must join.
+7. **Uploading (D-6).** A row that stands or changes and never reaches the queue; a row queued for ever.
+8. **VX-1334's rule and its fourth condition (3.8).** D-3's place in `meetServerRow` beside the own-upload check; `sync_sent`'s invariant when a row stands by M-1. With A built and the condition lifted for notes, is anything left behind?
 9. **Cost (D-8).** Anything that grows with the library, or with the note on an ordinary sync.
 10. **VX-1414 (3.7).** Whether the cause is read correctly, and whether anything in A or B closes off a repair there.
-11. **The purge.** A paragraph purged between the event and the follow; a follow racing a sweep; the local-only purge road; the clock of a paragraph moved onto a later stamp.
-12. **The choice between A and B,** and whether a simpler design than A gives the same outcome.
+11. **The purge.** A paragraph purged between the event and the follow; a row kept live by M-1 whose family a sweep is collecting; the local-only purge road; the clock of a paragraph moved onto a standing stamp.
+12. **The choice between A and B, and the rule's two places.** Whether one of them could be dropped, and whether a simpler design gives the same outcome.
+13. **Canon (3.5).** P-805-B1's objection and whether 3.2's answer to it holds.
 
 ### 3.10 Outside this effort
 
-**Left out on purpose, and why.** A tag, a place in a book, a reference or a lens added to the note on another device in the gap is not brought back. Those rows are different from a paragraph in two ways the cold read made plain: a put-back leaves some of them out by rule (a sealed book, a book moved to another wing, a tag deleted since), so bringing one back later can undo a decision; and each sits under a live-unique rule with a row she may have made again. No words are lost with them. What should happen to them is a design of its own.
+**Left out on purpose, and why.** A tag, a place in a book, a reference or a lens that only the other device had given the note in the gap is not brought back (and under E9, one that only the device whose stamp lost had given it). Reviving such a row from dead is different from reviving a paragraph in two ways the first cold read made plain: a put-back leaves some of them out by rule (a sealed book, a book moved to another wing, a tag deleted since), so bringing one back later can undo a decision; and each sits under a live-unique rule with a row she may have made again. No words are lost with them. What should happen to them is a design of its own. (Where such a row is live on the device, the rule keeps it: E5.)
 
-**The other parents** of section 2's table: a take or a comment added to a paragraph that another device deletes and puts back; a note filed into a book that another device deletes and puts back; a tag put on a note while another device deletes the tag and undoes it. In none of them are words lost from every surface. The record of D-1 names its rows by table so that a later effort could use it for them without a second migration.
+**The other parents** of section 2's table: a take or a comment added to a paragraph that another device deletes and puts back on its own; a note filed into a book that another device deletes and puts back; a tag put on a note while another device deletes the tag and undoes it. In none of them are words lost from every surface. The record of D-1 names its rows by table so that a later effort could use it for them without a second migration.
 
 Both are ticketed at the closeout.
 
-**Found by the cold read outside the design, ticketed now:** VX-1418 (Put back of a note fails when two devices each gave it the same tag, or filed it in the same book, before it was deleted; by reading) and VX-1419 (Put back of a note reads every block and every live placement in the library; by reading). A's build fixes VX-1419's paragraph half and, for a paragraph's own rows, the class of VX-1418; the note's tags and filings stay VX-1418's.
+**Found by the cold reads outside the design, ticketed now** (each by reading, none run):
+
+- VX-1418: Put back of a note fails when two devices each gave it the same tag, or filed it in the same book, before it was deleted. A's build fixes that class for a paragraph's own rows; the note's tags and filings stay this ticket's.
+- VX-1419: Put back of a note reads every block and every live placement in the library. A's build fixes its paragraph half.
+- VX-1420: a paragraph moved out of a note on one device, while the other device deletes that note, ends on no surface. A does not reach it and closes off nothing for it.
+- VX-1421 (seen by the architect while tracing E19): a paragraph deleted on one device while another device changes that paragraph's own row loses its remembered note and falls out of the Trash and the tray.
 
 **Seen and left as it is:** after a put-back, a paragraph deleted on one device while another device's edited take of it is still dead on the note's old stamp comes back from the tray with that take dead until the I10 rescue returns it labelled `rescued`. It is today's behaviour too.
 
-### 3.11 The cold design read: findings and dispositions (the architect, 2026-12-24)
+### 3.11 The first cold read: findings and dispositions (the architect, 2026-12-24)
 
 One Opus reader (xhigh, no framing beyond the foci of the first draft) read sections 2 and 3 at `1dd5fcb2c` against SyncSpec in full and the code. Its file is `notes/plans/vx-1407/design-read-opus.md`, kept verbatim. **1 BLOCKER · 4 MAJOR · 4 MINOR · 2 NIT, none speculative.** It ran no build and no test (the machine's builds were rationed); it checked the live-unique index and the query plans on a plain SQLite session, not the app's. Nothing is built, so no finding has a red run behind it; each names its pin, and batch 0 builds those pins. All twelve foci were answered. Its clean bill: section 2's mechanism step by step and the three listings that miss the row; the second and third roads; that a container landing live over a local dead row is always a put-back; E6's upload order and running before the I10 rescue; that every local road that revives a note passes through `restoreContainerRows`; no lockstep event; VX-1414's cause; and that A is the right one of the three.
 
-The first draft had the apply run the Put back's own statements for the whole note, and had every put-back go back over every remembered stamp. Both are gone. What changed, finding by finding:
+The first draft had the apply run the Put back's own statements for the whole note, and had every put-back go back over every remembered stamp. Both are gone. What changed, finding by finding (where the second read moved a disposition further, 3.12 says so and the text above is the later one):
 
 | # | Finding | Disposition |
 |---|---|---|
@@ -279,6 +322,29 @@ The first draft had the apply run the Put back's own statements for the whole no
 
 **Runs the reader named as owed, for batch 0:** the existing pin seen red by this effort; the local twin case on today's tree; the both-devices script on today's tree; the query plans on the app's own SQLite.
 
+### 3.12 The second cold read: findings and dispositions (the architect, 2026-12-24)
+
+Another fresh Opus reader (xhigh, no framing beyond the foci) read the amended sections 2 and 3 at `df2fc6651` against SyncSpec in full and the code. Its file is `notes/plans/vx-1407/design-read-opus-2.md`, kept verbatim. **0 BLOCKER · 3 MAJOR · 4 MINOR · 2 NIT, none speculative.** It ran nothing. It checked each of the first read's dispositions against the text (honoured, except where its own findings below say the reach or the wording fell short). Its clean bill: section 2 at every step; the base cases of the edges for a paragraph the other device never received; the first read's blocker closed by the twin rule; that writing one stamp over another starts no cascade; the upload rule; the order among the repairs; VX-1414's cause and 3.7 option by option; and that A is the right option, with no simpler design found that covers the same roads.
+
+The architect traced M1's first script, M3's first order and m3 in the code before accepting them. What changed:
+
+| # | Finding | Disposition |
+|---|---|---|
+| M1 | The follow found a paragraph only by a placement still dead on the old stamp. A block, its take and its placement meet the server separately and can end on different stamps: a paragraph the other device already had, or a take or comment added to a shared paragraph, was missed under E9, E10 and E3. E20's stated reason (a scan) was wrong: `idx_cblock_dead_block` makes it a seek | **ACCEPTED.** "A paragraph of N" is defined once (D-3's words) and both F-1 and F-2 use it; F-2 takes any paragraph row landing dead on a past stamp; the move covers a live block with a dead placement; E20 is built. Its three scripts are in D-10 |
+| M2 | On the second road the note loses its OWN places in books, tags, references and lenses, not only ones "added elsewhere", and the design told her the smaller loss; 3.8 understated the lift's cost the same way | **ACCEPTED, and built for, by the reader's (a) in a more general form.** A past stamp is read as no stamp where rows meet (D-3, M-1), so every row of the note's family that is live on a device stays live, the note's own filings, tags, references and lenses included. Nothing of that kind is revived from dead, so the first read's M2 stays closed. 3.1, E5, 3.8 and 3.10 now say what is and is not kept |
+| M3 | Words typed into a paragraph both devices already hold: in one order they are destroyed at the meeting, before any follow could run (today's code, reached only through a put-back); in the other they return beside a conflict take | **ACCEPTED; it is inside this ticket's outcome and it changed the rule.** D-3's M-3 and M-4, and E22 and E23. It changes `merge`'s reading and SyncSpec §6, so it is in what is put to her. The architect found, tracing the first version of M-1 ("the local row stands whole"), that it would have dropped the other device's riding words in E23; M-1 was restated as a reading under which today's rule for two texts still runs |
+| m1 | E19 was wider than it said (a merge, a divide, a version restore, Delete Now after the put-back), and a live purge intent did not stop a revival | **ACCEPTED.** Under M-1 her later act keeps its stamp, so E19 is no longer an accepted loss of her intent; a block a live purge intent names is never revived (D-4). One residue is named in E19 and is VX-1421's |
+| m2 | Three canon lines A contradicts were missing, one of them a recorded position against rules keyed on local history (P-805-B1) | **ACCEPTED.** 3.5 lists them; 3.2 states the objection and the answer to it, and she is told in a clause |
+| m3 | A paragraph moved out of the note on one device, while the other deletes the note, is lost the same way, with no put-back | **ACCEPTED as outside this effort:** VX-1420 (High, by reading), D-9, and 3.1's narrower sentence |
+| m4 | The body's gate stood in front of one row where all need it; a block could be revived without a place; an edge's place and its other block were unstated | **ACCEPTED.** D-4 |
+| n1 | A standing stamp can already be older than the Trash's window | **ACCEPTED.** E9 |
+| n2 | "The whole family" in E9 should be "every paragraph" | **ACCEPTED.** E9, D-9 |
+| Focus 6 | The local Put back, moved onto the body, would also return the takes of an already live block | **ACCEPTED as the one stated difference** (3.4, D-4) |
+| Focus 4 | A position or label change made between two devices' revivals can lose by the ordinary rule | **RECORDED** in E18 |
+| Focus 9 | On a large first download each dead row would cost a seek for nothing | **ACCEPTED.** One read of whether the record is empty, once per batch (D-3, E16) |
+
+**Runs the readers named as owed, for batch 0:** the existing pin seen red by this effort; M1's three scripts; M2's second road with filings, a tag, a reference and a lens; M3's first order by the download and by the refused upload (this one matters beyond the design: by reading the words are in no row afterwards); the local twin case; the query plans on the app's own SQLite.
+
 ## 4. Her rulings
 
 **VX-1407 is the next sync effort (2026-12-24, 02:36).** Her words: "I agree with this being made high priority and being the next sync slot".
@@ -287,7 +353,7 @@ The first draft had the apply run the Put back's own statements for the whole no
 
 Nothing else is ruled. The repair itself is hers to rule: the ticket calls it "a new apply-time repair, so hers to rule".
 
-**P-1407-1 and P-1407-2 — to be asked once the amended design has been read cold again.** P-1407-1: which of A (with or without its table), B and C. P-1407-2: under A, whether the app says anything when a paragraph returns this way. Their wording as put to her is recorded here when they are asked.
+**P-1407-1 and P-1407-2 — to be asked once the design as amended has been read cold a third time.** P-1407-1: which of A (with or without its table), B and C. P-1407-2: under A, whether the app says anything when a paragraph returns this way. Their wording as put to her is recorded here when they are asked.
 
 ## 5. What starts the build
 
@@ -368,8 +434,9 @@ The design read builds nothing and runs nothing. If a filtered headless test is 
 | 0c | The mechanism written (section 2) | DONE — it matches the ticket; two further roads read |
 | 0d | The design memo (section 3) | DONE — first draft at `1dd5fcb2c`, amended in place after its cold read |
 | 0e | The cold read of the first draft by a fresh `opus-reviewer` that had read SyncSpec whole | DONE — 1 BLOCKER · 4 MAJOR · 4 MINOR · 2 NIT; its file kept verbatim (`notes/plans/vx-1407/design-read-opus.md`); every finding answered in 3.11; VX-1418 and VX-1419 filed from it |
-| 0f | A second cold read, by another fresh `opus-reviewer`, of the amended design (the first found a blocker and the design changed shape: a body of its own, a paragraph's rows only, and the move onto a standing stamp are things no reader has seen) | NOT STARTED |
-| 0g | Her questions put to her (P-1407-1, P-1407-2), in plain chat and on her questions page | NOT STARTED — after 0f, so that nothing has to be taken back |
-| 0h | The stop: two lines to the wave's coordinator with this file's path | NOT STARTED |
+| 0f | A second cold read, by another fresh `opus-reviewer`, of the amended design | DONE — 0 BLOCKER · 3 MAJOR · 4 MINOR · 2 NIT; its file kept verbatim (`notes/plans/vx-1407/design-read-opus-2.md`); every finding answered in 3.12; VX-1420 filed from it, VX-1421 from the architect's own trace |
+| 0g | A third cold read, by a third fresh `opus-reviewer`: the second found majors, and "where rows meet" (D-3) is new text no reader has seen | NOT STARTED |
+| 0h | Her questions put to her (P-1407-1, P-1407-2), in plain chat and on her questions page | NOT STARTED — after 0g, so that nothing has to be taken back |
+| 0i | The stop: two lines to the wave's coordinator with this file's path | NOT STARTED |
 
 **Merges taken from `vx-1334-lost-reply-change`:** the branch was made at `bd05f815d`; `e5be4c3e8` taken in on 2026-12-24 (that effort's record only; no source file changed).
