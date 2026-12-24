@@ -1,6 +1,6 @@
 # VX-1405 — the Release build compiles again: the Book Panel's drop-line marker named a Debug-only type
 
-**STATUS: BUILT, REVIEWED AND GREEN 2026-12-24; the merge waits for the stage holder's GO (PR [PR], merge `[MERGE]`).** `/run-phase`, inside the 1.7 release (the run VX-1259, whose record is `notes/plans/fixes/vx-1259-release-17-ready.md`). Branch `vx-1405-release-build-compiles`, worktree `~/dev/variorum-vx-1405`, the Pro. It is the one app-code change between the tree the wave's gate ran on and the 1.7 that ships.
+**STATUS: CLOSED 2026-12-24 (PR #89, merge `2b5fe4221`).** `/run-phase`, inside the 1.7 release (the run VX-1259, whose record is `notes/plans/fixes/vx-1259-release-17-ready.md`). Branch `vx-1405-release-build-compiles`, worktree `~/dev/variorum-vx-1405`, the Pro. It is the one app-code change between the tree the wave's gate ran on and the 1.7 that ships.
 
 ## FOR A LATER READER
 
@@ -34,7 +34,7 @@
 | The full Release compile of the Mac app: the release script's own archive step | DONE on `ca872d653` — "VERDICT: PASS — 57 of 57 checks", exit 0 (EVIDENCE) |
 | `BookPanelDropLineTests` and the suites that read the changed file, hosted on the tip | DONE — "✔ Test run with 258 tests in 40 suites passed after 98.230 seconds." (executed 258, skipped 0) |
 | The cold review (Opus, `notes/REVIEW_PROMPT.md` verbatim) | DONE — one round: 0 blocker, 0 major, 3 minor, 3 nit; the ladder closes at round 1 (THE LADDER) |
-| The PR and the merge | NOT STARTED — on the stage holder's GO |
+| The PR and the merge | DONE — PR #89, merged `2b5fe4221` on the stage holder's GO |
 
 ## THE MECHANISM
 

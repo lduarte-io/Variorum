@@ -2122,7 +2122,7 @@ Born tickets: VX-1314–VX-1320. Reopened with sightings: VX-953, VX-499.
 
 **Tickets.** VX-1259 closed at the merge. Born: VX-1398 (the find bar's dead-key accent, left when VX-1293 closed), VX-1399 (a contract line about All wings). Open with her, each before the release: her yes to the notes whole, one offered line for people with more than one device, the Delete Wing confirm's sentence (R-1321-8), the shape of the old-client check, her look (VX-1286). Mobile parity: nothing mobile-visible.
 
-## VX-1405 — the Release build compiles again (2026-12-24, /run-phase, inside the 1.7 release run VX-1259; branch `vx-1405-release-build-compiles`; PR [PR], merge `[MERGE]`; the record `notes/plans/fixes/vx-1405-release-build-compiles.md`, FOR A LATER READER at its top)
+## VX-1405 — the Release build compiles again (2026-12-24, /run-phase, inside the 1.7 release run VX-1259; branch `vx-1405-release-build-compiles`; PR #89, merge `2b5fe4221`; the record `notes/plans/fixes/vx-1405-release-build-compiles.md`, FOR A LATER READER at its top)
 
 **What happened.** The author cleared 1.7 for release on 2026-12-24 and the release script's first build stopped at its archive: "** ARCHIVE FAILED **", "BookPanelView.swift:618:45: error: cannot find 'BookPanelDropProbe' in scope". Two lines of the Book Panel, merged on 2026-12-14 with its drop lines, built the argument of a Debug-only recorder from a Debug-only type outside any `#if DEBUG`. Debug builds compiled and every test ran; three more efforts merged and a whole-Mac gate passed on top of it. Nothing builds the Release configuration but the release script, so "merged and tested" was true and the app could not be built. She was told at once that her yes had been given to a build thought ready.
 
