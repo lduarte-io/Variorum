@@ -447,7 +447,7 @@ One implementer session per batch. One ladder over the run's whole diff.
 
 ### Batch 1c record
 
-**VERIFICATION UNDER WAY (the closer, 2026-12-24).** The fold is withdrawn by the architect's ruling at the end of this section, and the edits it asks for are in `202e1401d`, which its author could not compile or run. The closer is a fresh session working the six steps at the end of this section, in order. Every claim still marked PENDING below waits for it. **A DELIBERATE BREAK IS ABOUT TO BE IN THE TREE (step 3).** Two files, `Operations+WorkingCopyUndo.swift` and `Operations+WorkingCopyImport.swift` under `Sources/VariorumCore/Operations/`, are put back to what they were before `202e1401d` (batch 1b's undo and its call), uncommitted, to see the new pins fail. A session that finds them modified restores both with `git restore --staged --worktree <file>` and checks that `git diff` is empty; nothing else in the tree is touched.
+**VERIFICATION UNDER WAY (the closer, 2026-12-24).** The fold is withdrawn by the architect's ruling at the end of this section, and the edits it asks for are in `202e1401d`, which its author could not compile or run. The closer is a fresh session working the six steps at the end of this section, in order. Every claim still marked PENDING below waits for it. **No deliberate break is in the tree:** step 3's was restored and `git diff` is empty.
 
 **LIVE STATUS** (flipped in the same commit as each piece)
 
@@ -456,9 +456,9 @@ One implementer session per batch. One ladder over the run's whole diff.
 | the two edits in existing files | REVERTED: `Queries/Trash.swift` and `Operations+Container.swift` are byte for byte what they were at `ca28591c3` (`git diff` against it is empty for both). `TrashSearch.swift` was never touched. The run edits no existing source file |
 | the import's undo as a hand delete | DONE (`202e1401d`), compiled as written: `Operations+WorkingCopyUndo.swift` is now one registration over the app's own pair, `redeleteNote` and `revertDeletedNote`; `importWorkingCopy` hands it the note alone |
 | the tests | DONE (`202e1401d`), compiled and green as written (listed below) |
-| the pins seen red on the old undo | PENDING: the new expectations against batch 1b's undo, by revert |
+| the pins seen red on the old undo | DONE: every one of them fails on batch 1b's undo ("Seen red", below); restored, `git diff` empty |
 | the soak, the whole core package and the MCP target | PENDING. The last whole run was of the withdrawn code and says nothing about this |
-| the closer's six steps | 1 the compile DONE: `swift build --build-tests`, "Build complete! (3,567.71 sec)", no error, nothing to fix, no warning in this run's files · 2 the working-copy suites and the soak DONE: "Suite "The Variorum file: codec" passed after 55.377 seconds.", "Suite "A working copy: export and import" passed after 55.706 seconds.", "Suite "A working copy: the note's history" passed after 61.123 seconds.", "Suite "A working copy: the Trash after its import is undone" passed after 68.275 seconds.", "Suite "A working copy: the soak" passed after 632.301 seconds." and together "Test run with 69 tests in 5 suites passed after 632.315 seconds." (the machine shared, at background priority) · 3 the pins seen red on the old undo IN PROGRESS · 4 only added source files NOT STARTED · 5 the whole core package and the MCP target NOT STARTED · 6 the record NOT STARTED |
+| the closer's six steps | 1 the compile DONE: `swift build --build-tests`, "Build complete! (3,567.71 sec)", no error, nothing to fix, no warning in this run's files · 2 the working-copy suites and the soak DONE: "Suite "The Variorum file: codec" passed after 55.377 seconds.", "Suite "A working copy: export and import" passed after 55.706 seconds.", "Suite "A working copy: the note's history" passed after 61.123 seconds.", "Suite "A working copy: the Trash after its import is undone" passed after 68.275 seconds.", "Suite "A working copy: the soak" passed after 632.301 seconds." and together "Test run with 69 tests in 5 suites passed after 632.315 seconds." (the machine shared, at background priority) · 3 the pins seen red on the old undo DONE · 4 only added source files DONE (below) · 5 the whole core package and the MCP target NOT STARTED · 6 the record NOT STARTED |
 
 **What undoing the import does now**
 
@@ -474,6 +474,23 @@ One implementer session per batch. One ladder over the run's whole diff.
 - `whatAnUndoTookBackIsInTheTrash`: the expectations of `110ca62ca` stand; the reason given for them is corrected.
 - `undoAndRedoStandAsideWhereTheWriterHasActedSince`: after a Put back the note is whole and the redo is quiet. A note put back and then deleted elsewhere is not revived.
 - *Not named by the ruling:* `undoTakesBackEveryRowAndRedoReturnsTheSameRows` is renamed `undoTakesTheNoteAndItsVersionsAndRedoReturnsTheSameRows` (twice round, exact rows) · `undoReachesWhatTheWriterHasMovedSinceAndLeavesWhatIsNoLongerTheNotes` now pins the promoted Version standing · the soak counts exactly what a hand delete leaves.
+
+**Seen red** (batch 1b's `Operations+WorkingCopyUndo.swift` and its call put back, the three suites that say anything of the undo run, both files restored): "Test run with 26 tests in 3 suites failed after 270.115 seconds with 145 issues."
+
+| Pin | Where it failed on the old undo |
+|---|---|
+| `anUndoneImportIsListedAsTheSameNoteDeletedByHandIs` | `WorkingCopyTrashTests.swift` 48 (one row and its two Versions), 49 (the same as by hand), 51 (nothing else in the Trash) |
+| `anUndoLeavesWhatDeletingTheNoteByHandLeaves` | 73 (the same rows stand as by hand), 74 (the eight blocks stand) |
+| `putBackOnTheNotesRowReturnsTheNoteWithItsTrayAndItsVersions` | 93 (the same rows), 94 (the tray, the Versions, where each block came from), 95 (the Trash as it was); then the Put back of a set-aside block threw `blockNotFound` |
+| `undoTakesTheNoteAndItsVersionsAndRedoReturnsTheSameRows` | `WorkingCopyHistoryTests.swift` 466 (nothing but what dies with the note is touched), 467 (the count of live blocks), on both rounds |
+| `whatAnUndoTookBackIsInTheTrash` | 491 (one row for the note), 493 (three rows in all) |
+| `undoReachesWhatTheWriterHasMovedSinceAndLeavesWhatIsNoLongerTheNotes` | 531 and 532 (the promoted Version stands and reads as it did), 535 for each of the six blocks that had left the note and stayed out of it |
+| `undoAndRedoStandAsideWhereTheWriterHasActedSince` | 564 (after Put back the note is whole), 565 (the redo is quiet) |
+| the soak, `randomNotesComeBackFromTheirFilesWhole` | `WorkingCopySoakTests.swift` 268 and 269 at every one of the 48 checks whose file holds the history, 278 (the second undo) at the 24 that also hold the comments; none at the 48 checks without the history, where the two undos do the same |
+
+*Green on both undos, so no evidence for this change:* the first and last parts of `undoAndRedoStandAsideWhereTheWriterHasActedSince` (deleted by hand first; put back and then deleted on another device). They are batch 1b's guards and still true.
+
+**Only added source files.** `git diff main...HEAD --name-status -- Sources App` gives four lines, all `A`: `Domain/VariorumFile.swift`, `Operations/Operations+WorkingCopyImport.swift`, `Operations/Operations+WorkingCopyUndo.swift`, `Queries/WorkingCopyExport.swift`, all under `Sources/VariorumCore/`. `Queries/Trash.swift`, `Queries/TrashSearch.swift` and `Operations/Operations+Container.swift` are the same files as `main`'s.
 
 **The withdrawn fold, kept for its ticket.** Everything from here to "Noticed" is the trace as it was written at `eab819b5e`, unchanged. Where it says "the fix" or "this batch" it means the withdrawn edits, and its test names are those of `110ca62ca`.
 
