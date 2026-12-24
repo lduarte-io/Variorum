@@ -20,8 +20,8 @@ Written at closeout. Until then LIVE STATUS is the truth.
 | A Release compile of the core package for the Mac (headless) | DONE — succeeded |
 | The list of suites for the hosted leg | DONE (below); none of them run |
 | The full Release compile of the Mac app: the release script's own archive step | DONE on `ca872d653` — "VERDICT: PASS — 57 of 57 checks", exit 0 (EVIDENCE) |
-| `BookPanelDropLineTests` and the suites that read the changed file, hosted on the tip | NOT STARTED — the orchestrator, under a stage claim |
-| The cold review (Opus, `notes/REVIEW_PROMPT.md` verbatim) | NOT STARTED |
+| `BookPanelDropLineTests` and the suites that read the changed file, hosted on the tip | DONE — "✔ Test run with 258 tests in 40 suites passed after 98.230 seconds." (executed 258, skipped 0) |
+| The cold review (Opus, `notes/REVIEW_PROMPT.md` verbatim) | RUNNING since 02:04 |
 | The PR and the merge | NOT STARTED — on the stage holder's GO |
 
 ## THE MECHANISM
@@ -144,4 +144,4 @@ By type name, all in the target `VariorumTests`. None was run by the implementer
 - The Debug compile of the Mac app with its tests, the phone's Release compile, the core package's Release compile and the core suites that read the app's sources: each quoted in its own section above.
 - **The Release compile of the Mac app on the tip** (`ca872d653`, 2026-12-24 02:06 to 02:17, the release script's archive step run alone: `Tools/Release/archive-and-export.sh --out … --version 1.7 --build 17137`, at a zero-instance window given by the stage holder): "VERDICT: PASS — 57 of 57 checks" and "archive-and-export.sh exit 0". The archive and the Developer ID export both built; the export read 1.7 (17137). This is the pin, green: on `952e8b6a0` the same step ended "** ARCHIVE FAILED **". The script warned that one registration of an archive-intermediates copy was left with the system; every app bundle it made was unregistered and its whole output folder deleted, and none whose path still exists was listed afterwards. Nothing was launched. Its `verify.txt` and `BUILD-INFO.txt` are kept beside the console logs in `~/dev/variorum-builds/` on the Pro.
 - **Read on that export, before anything is notarized:** the app's binary and its embedded `variorum-mcp` carry no coverage sections (`otool -l`: no `__llvm_prf` or `__llvm_cov` section). The phone's plain builds do carry them; that is another effort's finding and not this fix's.
-- The hosted leg on the tip: PENDING.
+- **The hosted leg** (`Tools/hosted-run --targeted`, tree `4fd39cb26`, the Debug product built at `008147ae4`, which the tip differs from only under `notes/`; 2026-12-24 02:19 to 02:21, the stage holder's claim): the forty suites that mount the Book Panel, read its declared acts, read the changed file by name or walk the Mac sources. "✔ Test run with 258 tests in 40 suites passed after 98.230 seconds." Executed 258 (passed 258, failed 0), skipped 0, from the result bundle; 40 suites named, 40 started; "VERDICT: GREEN (0) - 258 test(s) executed over 1 run(s)"; the driver released the claim. The floor of 258 is the wave gate's own enumeration of those suites (the same test code), none disabled. No crash report was filed in the run's minutes.
