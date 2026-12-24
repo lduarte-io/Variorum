@@ -5861,7 +5861,7 @@ enum BookReadMint {
 /// **The chapter door's words** (VX-1039, her R-1036-8): the registry's verb
 /// and refusal note (`.newNoteInChapter`, P-1) and the heading door's hover.
 /// Its refusals while drawn are the operations layer's own (a full book, a
-/// chapter deleted meanwhile — `ReadingsViewModel.message`, the book's line);
+/// chapter deleted meanwhile — `ReadingsViewModel.plainWords`, the book's line);
 /// a finished book draws no mint door at all.
 nonisolated enum ChapterMintDoorCopy {
     static let verb = "New Note in This Chapter"
