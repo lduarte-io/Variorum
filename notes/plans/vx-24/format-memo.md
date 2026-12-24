@@ -1,0 +1,120 @@
+# VX-24 — the Variorum file: design memo
+
+**STATUS: PROVISIONAL (2026-12-24). Nothing here is frozen.** A format is frozen only after (1) her conversation is complete, (2) the reader's lead has tested real files written by the Mac, and (3) an independent reader outside this run has read this memo. Until then every name, field and extension below may change, and code built to it says so.
+
+Rulings this memo builds: R-24-1, R-24-2, R-24-3 and the three settled sentences (the plan's §1 and §6). Where a decision below is the architect's and not hers it is marked **D-n**.
+
+## 1. One family, two kinds (D-1)
+
+A Variorum file is ONE JSON document. It comes in two kinds that share one shape:
+
+- **a working copy** — the whole note, for someone to open in their own library and go on working with (R-24-2);
+- **a published file** — what a reader gets: the takes the author left ticked and her named readings, and nothing else (R-24-1).
+
+A published file is the working copy's shape with fewer fields, never a second format. One JSON file, because the browser reader parses it natively, the whole file can be decoded and compared with the author's preview, it travels as one attachment, and it is not a folder (a folder handed to the import door reads as a book today).
+
+The existing text format (`Domain/VariorumDocument`) is untouched: it stays the light, human-typed form, and every door that writes it stays byte for byte.
+
+```json
+{ "variorum": 1, "kind": "working" }
+{ "variorum": 1, "kind": "published" }
+```
+
+A reader of either kind refuses a `variorum` number it does not know, in a plain sentence.
+
+## 2. Identity (D-2)
+
+A file never carries a library's ids. Every block, take, commit, comment and Lens gets a FILE-LOCAL id, assigned at export in document order (`b1`, `t1`, …). Import mints fresh library ids for everything, so importing one file twice gives two independent notes, and nothing in a file can be matched back to the library it came from.
+
+Identity inside a file is always the id, never the text and never the position: two blocks with identical prose stay two blocks.
+
+The same note, in the same state, with the same choices, exports to the same bytes.
+
+## 3. Text (D-3)
+
+A take's text is the stored text, verbatim: the app's Markdown as it is saved, with newlines inside a block kept as content. A blank take is present with `"text": ""`. A take that is absent is absent. The two are different.
+
+## 4. What a working copy holds (R-24-2)
+
+**Always:**
+
+| Level | Carried |
+|---|---|
+| note | title (absent when she never named it), tags by path, entry date, profile, the per-note segmentation override, the word target, whether it is sealed |
+| block (in order) | name, callout frame (kind, colour token, emoji), block tags by path |
+| take (in fan order) | text, label, lock, its parent take when that take is in the file |
+| block's choice | the chosen take and the block's default take, each named separately |
+| Lens (in order) | name, and its picks exactly as stored: sparse, only where the Lens differs |
+| reference | a link (name, address, place in the list); a file on her Mac is left behind |
+
+**With the "comments" tick (on to start):** each block's live comments (text, when written, when edited) and the note's floating notes. A deleted comment never travels. Which AI client wrote a comment does not travel: that fact is local to one Mac today.
+
+**With the "history" tick (on to start):** every take's commits (text, kind, name, when made); archived takes; archived blocks; the earlier blocks a merge or a divide left behind, with their takes, and the lineage links between blocks that are both in the file; the note's saved Versions, each a whole note of the same shape, with the links that tie a Version's blocks to the note's.
+
+**Never:** anything deleted; links to other notes; the book and wing it sits in; stars; AI sharing and Private marks; sync state; which Mac it came from.
+
+**When a tick is off,** the things it covers are simply absent. A Lens pick that names an absent archived take is dropped, which reads the same: such a pick already falls back to the note's own choice.
+
+## 5. Importing a working copy (D-4)
+
+One operation, one transaction, one structural-undo entry, in the shape `importDocument` already has: the inverse tombstones exactly what the import minted on one stamp, the redo revives those rows.
+
+- The note lands bookless, in the standing wing, like any imported file.
+- Tags adopt or mint by path through the one application road, so a living book that hears a tag picks the note up exactly as it would from a file import today.
+- Order is kept everywhere: blocks, takes within a block, Lenses, comments, commits.
+- Dates that ARE the content are kept: a commit's, a comment's, a Lens's, a saved Version's. The note's own creation stamp is the import's, never forged; an undated, untitled note takes its source's creation day as its date, by the rule the duplicate doors already use (`Domain/DuplicateDay`).
+- A sealed note arrives sealed; a locked take arrives locked. **PROVISIONAL (P-24-1):** the alternative is to land everything open.
+- The file is checked whole before anything is written: a block with no live take, an id named twice, a pick or a choice that names nothing in the file, an unknown `variorum` number or kind. A refusal names what it found. Nothing is ever half-imported.
+- The source note and the text export are never touched: export writes no row.
+
+## 6. What a published file holds (R-24-1)
+
+```json
+{
+  "variorum": 1, "kind": "published",
+  "title": "Platform",
+  "opening": "r1",
+  "passages": [
+    { "id": "p1", "takes": [ { "id": "p1a", "text": "A moth rests on the timetable." } ] },
+    { "id": "p2", "takes": [ { "id": "p2a", "text": "The porter has gone home.\n\nOne blue lamp remains." } ] },
+    { "id": "p3", "takes": [ { "id": "p3a", "text": "Your train is early." },
+                             { "id": "p3b", "text": "I am late." } ] }
+  ],
+  "readings": [
+    { "id": "r1", "name": "Default", "picks": { "p3": "p3a" } },
+    { "id": "r2", "name": "Night",   "picks": { "p3": "p3b" } }
+  ]
+}
+```
+
+- **Passages** are the note's blocks in order. Each holds the takes left ticked, in fan order. A passage with one take needs no pick.
+- **Readings** are the named ways through: the note as it reads when published, under a name the author gives it, and each ticked Lens. **Every reading is stored fully resolved (D-5):** it names its take for every passage that has more than one. Nothing in a published file falls back to anything, so no later change to the source can move a published reading, and the file never has to carry a take only so that a fallback can resolve.
+- **`opening`** is the reading a reader starts on.
+- A take that no reading picks is still in `takes`, and a reader can choose it. A reader builds its choices from `takes`, never from `readings` alone.
+- A reader's own mix is a set of picks that matches no named reading. It lives in the reader, never in the file.
+
+**The defaults in the publish sheet (R-24-1):** every live take with words is ticked; every Lens is ticked; the note's own reading is ticked and opens. A blank take starts unticked. An archived take is not offered. Each block keeps at least one take ticked. **PROVISIONAL (P-24-2):** the alternative is to let a whole passage be left out. Where the note's chosen take is unticked, that passage opens on the first ticked take in fan order; where a Lens picks an unticked take, that Lens reads the passage's opening take, and the sheet says so before anything is saved.
+
+**Never in a published file:** an unticked take; an archived or deleted take; comments; commits; lineage; saved Versions; tags; the book, the wing or any other note; stars and marks; any library id; any date but the one the author publishes under. Whether take labels, block names, an author line and a date are shown to readers is hers to say (the conversation's third round); until then none is written.
+
+**The preview is the file.** The sheet builds the bytes first, then shows them in the same reader a visitor gets, and lists what is in the file and what is left out from those same bytes.
+
+## 7. What waits
+
+| Waits on | What |
+|---|---|
+| her second round | whether the reader's address carries a mix; whether Publish also writes a web page with the reader built in; whether a published file imports into Variorum and whether the reader refuses a working copy |
+| her third round | what a reader sees about the piece (the name of the note's own reading, an author line, a date, take labels, block names); whether an untick is remembered; what the two files and their doors are called, and their extensions |
+| the reader's lead | whether unknown fields are refused or ignored; the Markdown the reader draws (the app's own subset is `Domain/MarkdownRendering.swift`); how a link names a mix |
+| an independent read | this memo, before anything is frozen |
+
+## 8. The shared examples (provisional)
+
+Four files, written by hand first and replaced by the Mac's own exports as soon as they exist. The text is the example poem.
+
+| # | The author did | Readings expected | Must be absent from the bytes |
+|---|---|---|---|
+| 1 | unticked the second opening, the blank take and the set-aside line | Default: A, middle, C (opens) · Night: A, middle, D | the second opening, the set-aside line, the comment, the earlier wording, the other note's name |
+| 2 | published both openings and both endings; the note's own reading named Morning; Night picks opening B and ending D | Morning: A, middle, C (opens) · Night: B, middle, D · a reader reaches A+D and B+C and returns to each named reading | the set-aside line, the comment, the earlier wording, the other note's name |
+| 3 | as 2, plus a third ending that no reading picks | as 2, and the third ending can be chosen with either opening | as 2 |
+| 4 | a piece with the same sentence in two separate passages, each with a second take | changing one passage changes only that passage | — |
