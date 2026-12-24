@@ -251,8 +251,8 @@ extension Queries {
     /// over the wing's book memberships, the wing's readings driving
     /// (`wingMemberStampsSQL` — each note a primary-key seek into
     /// `container`), plus one assembly per GATHERING (∝ the library's
-    /// notes, not what it gathers — `assembleReading`; the `bookWordCounts` smart
-    /// arm's class, minus the text), plus
+    /// notes, not what it gathers — `assembleReading`; the `bookWordCounts`
+    /// smart arm's class, minus the text), plus
     /// (13i-d U4) the archived-member GROUP BY (the wing's books drive; the
     /// same seeks). Never per render; never held.
     public static func bookcaseAggregates(

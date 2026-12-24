@@ -426,19 +426,13 @@ struct MCPReadTools: Sendable {
             // `set_starred` decides `changed` by, so a row and that act agree.
             // Read once a call — one pass over the live readings (shelf-scale).
             let starred = rows.isEmpty ? [] : try Queries.starredReadingIDs(db)
-            // The count IS what list_notes(book_id:) would
-            // emit — the same member rows, the same facts, the same rule
-            // (a fenced member never lists, so it never counts; counting
-            // it would disclose a hidden member's existence ambient and
-            // break honest counts both ways). Never a parallel SQL fence
-            // that could drift from mcpNoteFacts.
-            // VX-1026: a book's are the SAME ids the listing
-            // lists — every living member in the order she sees, the
-            // archived line with include_archived (`bookListedNoteIDs`, one
-            // rule for both).
-            //
-            // Every reached place's notes are gathered first, so the facts
-            // behind all the counts are asked once (`readableCounts`).
+            // A place's count IS what list_notes(book_id:) would emit — the same
+            // ids, the same facts, the same rule (a fenced member never lists, so
+            // it never counts; counting it would disclose a hidden member's
+            // existence and break honest counts both ways). Never a parallel SQL
+            // fence that could drift from mcpNoteFacts. Every reached place's
+            // listed notes are gathered first, so the facts behind all the counts
+            // are asked once (`readableCounts`).
             var listed: [String: [String]] = [:]
             for row in rows {
                 let id: String = row["id"]

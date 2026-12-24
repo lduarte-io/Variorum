@@ -203,8 +203,8 @@ One fresh `opus-implementer` per batch; each batch is one unit, none phase-sized
 | 4 | VX-148 `with_deleted_comments` (A-1169-4) | batch 1 | BUILT (§10, batch 1); its read on the Debug door is owed |
 | 5 | VX-1064 `list_arrivals` (A-1169-5) | batch 2, session 2a | BUILT (§10, session 2a); its Mac window and its read on the Debug door are owed |
 | 6 | VX-1066 `list_tags` (A-1169-6) | batch 2, session 2b | BUILT (§10, session 2b); its Mac window and its read on the Debug door are owed |
-| 7 | VX-1137 the gathering count: measure, return, build if ruled, measure (A-1169-7) | batch 3 | NOT STARTED |
-| 8 | VX-1067 `list_wings`' description and its pin (A-1169-8) | batch 3 | NOT STARTED |
+| 7 | VX-1137 the gathering count: measure, return, build if ruled, measure (A-1169-7) | batch 3 | MEASURED, RULED A-1169-12 (the form not built), the once-a-call facts BUILT (§10, session 3a) |
+| 8 | VX-1067 `list_wings`' description and its pin (A-1169-8) | batch 3 | BUILT (§10, session 3a); its read on the Debug door is owed |
 | 9 | MCPSpec's new bullet; the guide's chapter; the audit rows closed; the comment pass | batch 3 | NOT STARTED |
 | 10 | The ladder (`opus-reviewer`) | orchestrator | NOT STARTED |
 | 11 | The Debug door walk | a fresh Opus walker under the orchestrator's claim | NOT STARTED |
@@ -218,12 +218,12 @@ One fresh `opus-implementer` per batch; each batch is one unit, none phase-sized
 | 19 | A-1169-10: an unknown kind's row carries no `why` (pin red on 2a's tree, then the change) | session 2b, first piece | BUILT (§10, session 2b) |
 | 20 | A-1169-9's residue written into `notes/mcp-invisibility-residuals.md`; MCPSpec's `waiting_count` sentence corrected in place | batch 3's closing piece | NOT STARTED |
 | 21 | FOUND, session 2b (F-B2b-2; read in the code, not run): her Blocks bulk tag menu offers every wing's tags and `applyTag(_:toBlock:)` has no wing guard, so a block can wear another wing's tag, and `list_notes(tag:)` without a wing can find a note by a tag `list_tags` does not list | orchestrator, at closeout | TO TICKET |
-| 22 | `list_arrivals`' description names `journal_filing`, which can still be said (F-B2b-3) | batch 3 | NOT STARTED |
+| 22 | `list_arrivals`' description names `journal_filing`, which can still be said (F-B2b-3) | batch 3 | BUILT (§10, session 3a) |
 | 23 | FOUND, session 2b (F-B2b-4; read in the code, not run; existing behaviour): under the open book, `list_notes(wing_id:)` with a deleted wing's id lists notes that read as Home's everywhere else | orchestrator, at closeout | TO TICKET |
 | 24 | The Mac window for batches 1 and 2: 51 suites by type name, from the bundle built at `79c87e54a` | orchestrator, at `dec23-stage`'s GO | DONE — "✔ Test run with 441 tests in 51 suites passed after 43.495 seconds." (§10) |
 | 25 | Before the merge, the final tip compiled in Release, the result quoted: no gate builds Release, and the 1.7 release build stopped on a name defined under `#if DEBUG` and used outside it. The PACKAGE headless by the orchestrator (`swift build -c release`, which makes no app bundle); the MAC APP only by the release script's own archive step, in a window `dec23-stage` places at the merge request (a plain Release build of the app would leave a copy registered with the system under the real app's bundle id, so no session runs one) | orchestrator · `dec23-stage` | NOT STARTED |
 | 26 | FOUND, session 3a (F-B3a-1, measured): a gathering's tag rule walks every live tag of the wing for each living note; a probe with the note's own tags driving the join returned the same ids for a third of the work at 24 tags and a thirty-seventh at 324 | her answer to §11 question 4; else a ticket at closeout | ASKED |
-| 27 | A-1169-12 (2): `list_books` asks the grant facts once a call (F-B3a-2), its statement pin, the measures again | session 3a, phase 2 | NOT STARTED |
+| 27 | A-1169-12 (2): `list_books` asks the grant facts once a call (F-B3a-2), its statement pin, the measures again | session 3a, phase 2 | BUILT (§10, session 3a) |
 | 28 | The whole MCP module's green line at the batch 3 tip (two runs under heavy machine load were red on the harness's 30-second limits; every test that failed in one passed in another) | session 3a when the load allows, else a slot `dec23-stage` places | OWED |
 | 29 | A second Mac window: the suites that read the descriptions and the guide, with the wording sweeps | orchestrator, after session 3b | NOT STARTED |
 
@@ -440,11 +440,13 @@ The last one was first tried on `isLive` alone and came out green: `Queries.mcpG
 | B3a-1 | Measure what one `list_books` call spends to count its gatherings' notes, over a scale fixture, in a gated suite | A-1169-7 step 1 | DONE. `MCPGatheringCountMeasurementTests` (`VARIORUM_GATHERING_COUNT_MEASURE=1`; skipped in an ordinary run, checked); the numbers are below |
 | B3a-2 | Return with the numbers; the orchestrator rules whether the form is built | A-1169-7 step 2 | DONE. Ruled A-1169-12: the member-ids form is not built |
 | B3a-3 | `list_books` asks the grant facts once a call; its statement pin; the cost docs corrected | A-1169-12 (2), (3) | DONE. `MCPListBooksFactsOnceTests` red on the tree before (4 issues: 6 and 30 asks where 2 and 5 do), green after; 32 `list_books` answers byte-identical before and after |
-| B3a-3b | The gathering count's arms in `MCPNarrowAndRevokeServerTests` | §13 O-1 | DONE. Two arms, green at once on the tree before and after the change: the property held. Shown able to fail: PENDING, the revert below |
+| B3a-3b | The gathering count's arms in `MCPNarrowAndRevokeServerTests` | §13 O-1 | DONE. Two arms, green at once on the tree before and after the change: the property held. Shown able to fail by two reverts (below) |
 | B3a-4 | The same measures again, both lines here | A-1169-12 (2) | DONE, all five shapes and one more; the tables are below |
 | B3a-5 | `list_wings`' description names no closed list of tools; the catalog-walk pin | A-1169-8 | DONE. The walk (`MCPListWingsServerTests.everyToolThatTakesAWingIDSaysWhereItComesFrom`) red on the tree before (2 issues), green after; `show_in_app` did not say it and now does (F-B3a-3) |
 | B3a-6 | `list_arrivals`' description names `journal_filing` beside the other kinds | ledger 22 | DONE. Its declaration pin now walks every kind this build knows: red on the tree before (1 issue), green after |
-| B3a-7 | The MCP module and the touched core suites, headless; the comment pass; this record closed; the Mac suites owed, by type name | — | IN PROGRESS. The whole module's green line: PENDING (one run red on the harness's time limits, the affected suites green after; below) |
+| B3a-7 | The touched suites, headless; the comment pass; this record closed; the Mac suites owed, by type name | — | DONE, but for the whole MCP module's green line: not run a third time (load average 19 to 22 at the end), owed to the orchestrator (ledger 28) |
+
+**NOT DONE in this session:** no green line for the whole MCP module (two runs red on time limits under load, no third run by A-1169-12's message); no core suite run, since core changed in two comments only; no Mac build and no Mac suite; no read on the Debug door. The member-ids form and the tag term are not built, by ruling. The closing piece is session 3b's.
 
 **The two descriptions**
 
@@ -458,16 +460,28 @@ The last one was first tried on `isLive` alone and came out green: `Queries.mcpG
 - The thirteen suites those fell in, and three that read what changed, on the same build at a width of four: `Test run with 190 tests in 17 suites passed after 126.417 seconds.` No test skipped.
 - The whole module once more, the machine busier still (load average up to 245, other sessions' builds and a simulator): `Test run with 1013 tests in 174 suites failed after 522.159 seconds with 32 issues.` All thirty-two are the 30-second limit. The code did not change between these runs, and every test that failed in one of them passed in another. **A whole green line is still owed: PENDING, a quieter machine.**
 
+- Phase 2's pin red on the tree before, `swift test --filter MCPListBooksFactsOnceTests`: `Test run with 2 tests in 1 suite failed after 0.857 seconds with 4 issues.`
+- The new narrow-and-revoke arms on the tree before (with the throwaway that wrote the answers): `Test run with 3 tests in 2 suites passed after 82.437 seconds.`
+- The measures after: `Test run with 1 test in 1 suite passed after 1487.401 seconds.`
+- **At the end, on the closing commit's code, at a width of four** (`MCPListBooksFactsOnceTests`, `MCPNarrowAndRevokeServerTests`, `MCPTwoStoreCatalogServerTests`, `MCPListWingsServerTests`, `MCPListArrivalsServerTests`, `MCPListingStarsServerTests`, `MCPGatheringGrantServerTests`, `MCPWingReachServerTests`, `MCPCreateGatheringServerTests`, `MCPBookListingOrderServerTests`, `MCPShowOfferServerTests`, and the gated measure): `Test run with 70 tests in 12 suites passed after 160.785 seconds.` Skipped: the gated measure's one test, counted in the 70.
+
+**Mac suites owed, by type name** (none run here): `TutorialMCPChapterTests` (it reads the catalog's descriptions, `show_in_app`'s among them; the two phrases it pins there stand, read by hand) and `DataSafetySearchIndexTests` (it scans `Sources/VariorumMCP`). Both are in ledger 29's window. `DeadVocabularyTests` reads code lines alone, and core's changed only in comments. The bundle `App/Variorum/DerivedData/vx1169-2b/` predates all of this session.
+
 **What shipped in phase 2 (A-1169-12)**
 
 - **`list_books` asks the grant facts once a call** (`45ab1191b` and the commit after it). The listing decides which books and gatherings the client reaches and gathers each one's listed notes; `MCPReadTools.readableCounts` then reads the facts of the distinct notes in one `mcpNoteFacts` and counts each place from them; the entries are built last, in the order they were. Books are counted from the same one read: they asked the facts once each too, and a call that lists both would otherwise still ask more than once. Nothing in core changed but two comments; `mcpNoteFacts` means what it did.
 - **`create_gathering`'s `notes` is the same count:** `readableGatheringNoteCount` is `readableCounts` over the one gathering, from the same ids (`gatheringListedNoteIDs`).
-- **Byte-identical answers.** A throwaway wrote 32 `list_books` answers over one seeded store before the change and after: two wings of books and gatherings (owned, Private, archived, empty, laned, hide-owned, star, exclusion, an old cap, no rule), eight clients (a wing, both, every place on its own grant, one gathering, a once grant, a mix, pending, unknown), the open book off and on, archived places left out and in. The two files are equal, byte for byte.
+- **Byte-identical answers.** A throwaway wrote 32 `list_books` answers over one seeded store before the change and after: two wings of books and gatherings (owned, Private, archived, empty, laned, hide-owned, star, exclusion, an old cap, no rule), eight clients (a wing, both, every place on its own grant, one gathering, a once grant, a mix, pending, unknown), the open book off and on, archived places left out and in. The two files are equal, byte for byte. (Compared with the distinct ids handed to the facts in order; that sort was dropped after, and the facts answer by id.)
 - **The pin,** `MCPListBooksFactsOnceTests`: the facts read once and each granted gathering asked once, at two and at five gatherings beside a book. Red on the tree before: 6 and 30 asks, 3 and 6 facts reads. A second test holds each number to what `list_notes(book_id:)` lists, a note in two places and a Private one among them; it was green before, as it should be.
 - **The narrow-and-revoke arms** (`gatheringCountArms`): `notes` on a gathering that assembles the subject by its tag and on one that assembles it by its star, archived places left out and in. **Green at once, on the tree before the change and after it: the property held and nothing was fixed.** They are asked in the three ways that start from the wing. The fourth, the note's own grant revoked, cannot move a gathering's count: a gathering is listed only under its own grant or its wing's, and either reads every member the fence lets through.
 - **The docs corrected:** `gatheringListedNoteIDs` and the head of `MCPReadTools`, `assembleReading`, and `bookcaseAggregates` (the Bookcase's gathering counts said the same) now say that assembling a gathering costs the library's notes, not what it gathers.
 
-**Shown able to fail** (each revert on the committed tree, restored, the tree clean after): PENDING. Named here before they start: (1) the count skips the per-note rule; (2) a revoked grant is still read (the grants query and the rule's `isLive`, both).
+**Shown able to fail** (each revert on the committed tree `3c5a561b2`, restored, the tree clean after)
+
+| Revert | Red |
+|---|---|
+| the count skips the per-note rule | 12 issues in 3 suites: both new arms once the note is made Private (with `list_books`' two older arms), the once-a-call suite's counts, three two-store arms |
+| a revoked grant is still read (the grants query and the rule's `isLive`, both) | 227 issues in the narrow-and-revoke suite: both new arms in the two ways out that revoke, among every other arm |
 
 **The measures, before and after** (before: `e3a516237`'s sources; after: the once-a-call facts; the sixth shape was measured on both for this, its notes each in four gatherings). Only parts the change touches are listed; the assembly and membership alone ran the same statements and the same VM instructions to the last one, and their retired instructions, the same work both times, differed by up to 1%, which is what this measure cannot tell apart.
 
@@ -556,7 +570,7 @@ A gathering's cap is not a cost: an extent is refused on a gathering, and only a
 - What argues against doing it here: it is outside A-1169-7's letter; her own surfaces and intake read that predicate; and its present cost is a stated one (`notePoolListing`'s doc: "∝ the taxonomy"), its plan held by `PoolTuckTests` (`uq_post_tag_live`), so a pin and a doc would move with it. It would need its own pins: the same ids over a matrix of rules, and the plan. Nothing was changed; it is the orchestrator's to rule here or ticket.
 - With the term fixed the form's share would rise to about a tenth without lanes and at most two fifths with them, of a much smaller number. If both are wanted, the term comes first and the form is measured again after it.
 
-**PROVISIONAL calls**
+**PROVISIONAL calls** (none in phase 2: its shape was ruled)
 
 - **P-1169-B3a-1 — the new sentences** in the descriptions of `list_wings`, `list_arrivals` and `show_in_app`, provisional by §5's standing rule. P-1169-3 stands as ruled: naming no tool, held by the walk; the alternative is naming every one.
 
