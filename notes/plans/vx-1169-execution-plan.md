@@ -427,13 +427,80 @@ The last one was first tried on `isLive` alone and came out green: `Queries.mcpG
 
 | # | Piece | Contract | Status |
 |---|---|---|---|
-| B3a-1 | Measure what one `list_books` call spends to count its gatherings' notes, over a scale fixture, in a gated suite | A-1169-7 step 1 | IN PROGRESS. The measure's file: `Tests/VariorumMCPTests/MCPGatheringCountMeasurementTests.swift`, off in every ordinary run |
-| B3a-2 | Return with the numbers; the orchestrator rules whether the form is built | A-1169-7 step 2 | NOT STARTED |
+| B3a-1 | Measure what one `list_books` call spends to count its gatherings' notes, over a scale fixture, in a gated suite | A-1169-7 step 1 | DONE. `MCPGatheringCountMeasurementTests` (`VARIORUM_GATHERING_COUNT_MEASURE=1`; skipped in an ordinary run, checked); the numbers are below |
+| B3a-2 | Return with the numbers; the orchestrator rules whether the form is built | A-1169-7 step 2 | RETURNED, waits for the ruling. The recommendation is below the numbers |
 | B3a-3 | If ruled: the member-ids form on the one order home, the count reading it, the drift pin, the count's arms in `MCPNarrowAndRevokeServerTests` | A-1169-7 step 3, §13 O-1 | NOT STARTED, waits for the ruling |
 | B3a-4 | If ruled: the same measures again, both lines here | A-1169-7 step 4 | NOT STARTED, waits for the ruling |
 | B3a-5 | `list_wings`' description names no closed list of tools; the catalog-walk pin | A-1169-8 | NOT STARTED |
 | B3a-6 | `list_arrivals`' description names `journal_filing` beside the other kinds | ledger 22 | NOT STARTED |
 | B3a-7 | The MCP module and the touched core suites, headless; the comment pass; this record closed; the Mac suites owed, by type name | — | NOT STARTED |
+
+**The measure before (A-1169-7, step 1), taken on `e3a516237`'s sources**
+
+What is counted: SQLite's own counters over the statements each part ran (statements, VM instructions, rows, those rows' columns), which a loaded machine cannot move (an earlier run, stopped after its third shape, agreed to within 20 VM instructions), and the process's retired instructions (SQLite and Swift together, in millions; two timed runs per part, at most 1% apart). The build is Debug, so Swift's share, the row-building among it, is if anything overstated. **Wall times were printed and are indicative only; none is a result:** a release build was running and every command here ran at background priority.
+
+The fixture: living notes in Home, each titled and dated and wearing two tags no rule names; gatherings of one tag each; one approved client with a read grant on the wing, unless the row says otherwise.
+
+| Shape | Part | Statements | VM instructions | Rows | Columns read | Retired instructions |
+|---|---|---|---|---|---|---|
+| **20 gatherings × 200 members, 4,000 notes** (24 tags in the wing) | the whole call | 278 | 29,087,123 | 8,182 | 50,097 | 5,886M |
+| | the counts | 148 | 29,082,672 | 8,040 | 48,620 | 5,611M |
+| | …the assembly | 88 | 28,849,582 | 4,040 | 28,620 | 5,175M |
+| | …the facts | 68 | 233,142 | 4,000 | 20,000 | 356M |
+| | membership alone (ids, no order) | 88 | 28,781,522 | 4,040 | 4,620 | 4,823M |
+| **the same, 300 more tags in the wing** (worn by none of these notes) | the whole call | 278 | 348,287,123 | 8,182 | 50,097 | 52,694M |
+| | the counts | 148 | 348,282,672 | 8,040 | 48,620 | 52,402M |
+| | …the assembly | 88 | 348,049,582 | 4,040 | 28,620 | 51,986M |
+| | …the facts | 68 | 233,142 | 4,000 | 20,000 | 356M |
+| | membership alone | 88 | 347,981,522 | 4,040 | 4,620 | 51,687M |
+| **the first, three lanes on each gathering** | the whole call | 578 | 36,039,510 | 8,602 | 62,937 | 7,559M |
+| | the counts | 288 | 36,031,579 | 8,220 | 60,980 | 7,263M |
+| | …the assembly | 228 | 35,798,489 | 4,220 | 40,980 | 6,791M |
+| | …the facts | 68 | 233,142 | 4,000 | 20,000 | 361M |
+| | membership alone | 88 | 28,781,522 | 4,040 | 4,620 | 4,870M |
+| **the first, each gathering on its own grant** (no wing grant) | the whole call | 2,278 | 58,244,704 | 13,801 | 68,668 | 15,086M |
+| | the counts | 2,148 | 58,239,892 | 13,640 | 67,020 | 14,786M |
+| | …the assembly | 88 | 28,849,582 | 4,040 | 28,620 | 5,215M |
+| | …the facts | 2,068 | 29,390,362 | 9,600 | 38,400 | 9,190M |
+| | membership alone | 88 | 28,781,522 | 4,040 | 4,620 | 4,858M |
+| **50 gatherings × 1,000 members, 10,000 notes** (each note in five; 54 tags) | the whole call | 668 | 378,517,473 | 100,452 | 605,217 | 69,535M |
+| | the counts | 358 | 378,506,572 | 100,100 | 601,550 | 68,829M |
+| | …the assembly | 208 | 375,603,862 | 50,100 | 351,550 | 64,105M |
+| | …the facts | 158 | 2,902,762 | 50,000 | 250,000 | 3,697M |
+| | membership alone | 208 | 374,753,712 | 50,100 | 51,550 | 59,686M |
+
+**What the count never uses.** The count keeps one column of the seven each assembled row carries (ten with three lanes); the title, the entry date, the creation stamp, the section's name and id, the pin flag, the lane flags, the sort and the `ReadingEntry` built from them go unread. That part is the assembly less membership alone:
+
+| Shape | VM instructions of the counts' | Retired instructions of the counts' (of the whole call's) |
+|---|---|---|
+| 20 × 200 | 68,060 · 0.2% | 352M · 6% (6%) |
+| 20 × 200, 300 more tags | 68,060 · 0.02% | 299M · 0.6% (0.6%) |
+| 20 × 200, three lanes each | 7,016,967 · 19% | 1,921M · 26% (25%) |
+| 20 × 200, each on its own grant | 68,060 · 0.1% | 358M · 2% (2%) |
+| 50 × 1,000 | 850,150 · 0.2% | 4,420M · 6% (6%) |
+
+A gathering's cap is not a cost: an extent is refused on a gathering, and only a row from before that rule can carry one.
+
+**Where the cost is: deciding who is a member (F-B3a-1).** `gatheringMembership`'s conditions are 80% to 99.9% of the counts' VM instructions, except where each gathering has its own grant (49%, the facts asking the same conditions for the rest). SQLite walks every living note (`idx_container_kind`) for every gathering, and for each note the rule's tag term (`ruleSQL`) walks **every live tag of the wing** before it looks for one application: the plan is `SEARCH root … / SEARCH applied USING INDEX uq_tag_path_live (wing_id=?) / SEARCH pt USING INDEX uq_post_tag_live (tag_id=? AND post_id=?)`. So the term costs a wing its vocabulary per note per gathering: 300 tags that touch none of these notes made the same call run twelve times the VM instructions. The measure asks the same conditions once more with the term's joins held in their written order (`post_tag … CROSS JOIN tag applied`), the note's own tags driving; the ids are the same in every shape:
+
+| Shape | VM instructions, as it stands | The note's tags first | Retired instructions, both |
+|---|---|---|---|
+| 20 × 200, 24 tags | 28,781,522 | 9,425,503 | 4,823M · 2,334M |
+| 20 × 200, 324 tags | 347,981,522 | 9,425,503 | 51,687M · 2,793M |
+| 50 × 1,000, 54 tags | 374,753,712 | 113,903,667 | 59,686M · 29,836M |
+
+**The form, if it is built.** `Queries.gatheringMemberIDs(_:readingID:)` in `Queries/ReadingAssembly.swift`, beside the arm it stands for: the live gathering's row, `gatheringMembership` (its nil answering no ids), `SELECT c.id FROM container c WHERE` those conditions, no order, no lanes read. A row that still carries an old cap answers `assembleReading`'s ids, because the cap keeps the first ones in order. `readableGatheringNoteCount` reads it and decides note by note as now. It saves the two columns of percentages above and nothing else: the walk over every living note, the tag term, the facts and the per-note decision stay.
+
+**The recommendation: do not build the form for its own sake; rule on the tag term instead.**
+- Without lanes the form takes 6% off at 24 tags and under 1% at 324, and adds a second road out of the order home that a drift pin must hold. With three lanes it takes a quarter off, its one real case.
+- The tag term is one join's order inside the one predicate, with no second derivation and no new road. Put in place of the present one it would take 44% off the counts at 24 tags and 93% at 324 (reckoned from the two parts, not measured as a whole), and every reader of `ruleSQL` would gain: opening a gathering, the Bookcase's gathering counts, the Pool, the search scope, the facts under a gathering grant, the lane flags, intake.
+- What argues against doing it here: it is outside A-1169-7's letter; her own surfaces and intake read that predicate; and its present cost is a stated one (`notePoolListing`'s doc: "∝ the taxonomy"), its plan held by `PoolTuckTests` (`uq_post_tag_live`), so a pin and a doc would move with it. It would need its own pins: the same ids over a matrix of rules, and the plan. Nothing was changed; it is the orchestrator's to rule here or ticket.
+- With the term fixed the form's share would rise to about a tenth without lanes and at most two fifths with them, of a much smaller number. If both are wanted, the term comes first and the form is measured again after it.
+
+**Findings**
+
+- **F-B3a-1 (the tag term walks the wing's vocabulary, above).** Existing behaviour, on every surface that evaluates a rule; the class was known and stated for the Pool, and what is new is what it weighs. The docs that say an assembly costs "the reading's own extent, never the corpus" (`assembleReading`, `gatheringEntry`) are not true of a gathering: its cost is the living notes of the library × what the term costs.
+- **F-B3a-2 (gathering grants multiply the counts).** `mcpNoteFacts` asks every gathering any live grant names about the notes it is given, and `list_books` calls it once per gathering: twenty gatherings on their own grants ran 400 membership statements to count twenty, 62% of the counts' retired instructions. Existing behaviour, any listing that reads facts in several calls. Those statements hold the same tag term, so F-B3a-1's change would lighten each; asking them once a call would remove most. For a ticket.
 
 ## 11. Waiting on her (asked in the L-mcp tab, 2026-12-23, late evening MST)
 
