@@ -255,6 +255,7 @@ struct MobileShellView: View {
     }
 
     var body: some View {
+        let _ = MobileTapProbe.ran(.shellBody)
         // **THE BAND** (batch 10 — her *"we need a swipe gesture for between
         // shelf and library it's killing me"*). The reader supplies the ONE
         // number the arithmetic needs: a page's width. Everything else is
@@ -268,6 +269,7 @@ struct MobileShellView: View {
         // undocumented offscreen-page lifetime.
         GeometryReader { proxy in
             let width = proxy.size.width
+            let _ = MobileTapProbe.ran(.shellPages, proxy.size.height)
             // VM-260 F-1a-W1: how far the band rises so its foot meets the
             // keyboard — zero wherever SwiftUI's own avoidance already reaches
             // it (every case but the short ones: the walk's 52, and G-3's

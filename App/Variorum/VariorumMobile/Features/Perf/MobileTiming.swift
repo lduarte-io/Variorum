@@ -79,6 +79,9 @@ enum MobileTiming {
     static func start() {
         guard !started else { return }
         started = true
+        #if DEBUG
+        MobileTapProbe.startIfAsked()
+        #endif
         AppTiming.recorder.setEnabled(true)
         AppTiming.launched(processStart: AppTiming.processStartInstant())
         if persists {

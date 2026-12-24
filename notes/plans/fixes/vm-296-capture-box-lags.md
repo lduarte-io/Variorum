@@ -347,7 +347,7 @@ time below is PENDING until the stage turn; so is every claim that a stand-in or
 |---|---|
 | The two proposals (the fork reserved for the architect) | WRITTEN below, both PROVISIONAL |
 | The run's own simulator: `vm-296-capture`, an iPhone 17 Pro on iOS 27.0 | CREATED, not booted. Its id is not written here (this repo writes no simulator id); `xcrun simctl list devices \| grep vm-296-capture` gives it |
-| 1 · The counts (`Features/Perf/MobileTapProbe.swift`, one line at each counted site) | NOT STARTED |
+| 1 · The counts (`Features/Perf/MobileTapProbe.swift`, one line at each counted site) | DONE, this commit: seven sites — the shell's body, the shell's page-building closure, the three root pages' bodies, the shelf's split, the box's body — the finger, the caret and the keyboard on the same clock. The Debug app builds; that the counts are right is PENDING (the stage turn). A Release build is PENDING |
 | 2 · The hosted test (`VariorumMobileTests/MobileCaptureBoxTapTests.swift`) | NOT STARTED |
 | 3 · The UI test (`VariorumMobileUITests/MobileCaptureBoxTapUITests.swift`) | NOT STARTED |
 | 4 · The frame-by-frame look | NOT STARTED: a one-tap test and the recording commands in part one, the frames and the table in the stage turn |

@@ -98,6 +98,7 @@ struct MobileShelfView<TabBar: View>: View {
     @State private var deleteTitle = MobileShelfFaces.deleteConfirmTitle(for: .book)
 
     var body: some View {
+        let _ = MobileTapProbe.ran(.shelfBody)
         VStack(spacing: 0) {
             pathLine
             // R27: the books region and the writing region SHARE this
@@ -116,6 +117,7 @@ struct MobileShelfView<TabBar: View>: View {
                     // text, at the current text size.
                     lineHeight: MobileShelfLayout.quickEntryLineHeight(
                         voice: tokens.voice, typeSize: typeSize))
+                let _ = MobileTapProbe.ran(.shelfSplit, split.writingHeight)
                 VStack(spacing: 0) {
                     booksRegion
                         .frame(height: split.booksHeight)

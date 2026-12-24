@@ -91,6 +91,7 @@ struct MobileLibraryView<TabBar: View>: View {
     @State private var fullTopHeight: CGFloat = 0
 
     var body: some View {
+        let _ = MobileTapProbe.ran(.libraryBody)
         // VM-68: the listings' one task key (the shown question, and whether
         // the Library is on screen) and the scraps' — both stand down while
         // the Library is hidden.

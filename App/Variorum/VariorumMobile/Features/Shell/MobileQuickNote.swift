@@ -1094,6 +1094,7 @@ struct MobileQuickNoteBox: View {
     @FocusState private var focused: Bool
 
     var body: some View {
+        let _ = MobileTapProbe.ran(.boxBody)
         VStack(alignment: .leading, spacing: 6) {
             field
             // The row reads `visibleState`, not `saveState` — an emptied box
