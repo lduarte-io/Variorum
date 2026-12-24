@@ -542,3 +542,31 @@ The record is accepted. Checked, not trusted: the eight commits `aee855c32`…`e
 - A corner this does not cover, recorded and not built for: a stall between A's tag and B's delete puts the two in different downloads, and the second one no longer knows the retirement was provisional. The outcome is (a)'s.
 
 **A put-back family's children go by case 1, the note itself by case 2.** The note's own dead row lands by `merge` (condition 4), and that landing's local cascade takes the block, the take and the placement down again on the delete's stamp before their own rows arrive. Those rows then meet local rows that are dead on the same stamp and differ from them only in `updated_at` (the put-back moved it) and in anything she changed after the put-back. That is case 1 by the four conditions as written: the local rows stand and upload once more. The outcome is the one condition 4 is there for: the family is whole in the Trash on the one stamp, one Put back returns it, and words she typed after the put-back ride down with it rather than being dropped. It costs one more upload per child.
+
+##### The reverts (PENDING; none is applied now)
+
+Each runs from a committed state, is restored with `git restore --staged --worktree <file>` and checked by an empty `git diff`. The patches were tried on the committed tree and restored at once, with no build, so that each is known to apply.
+
+| # | The revert | What must go red | Result |
+|---|---|---|---|
+| i | case 1 switched off | every lost-reply pin | PENDING |
+| ii | the digest compares raw values (a whole REAL stays a REAL) | the note pins; the take's lock and text pins on the take stay green | PENDING |
+| iii | one value per row in place of the set | the two-lost-replies pin | PENDING |
+| iv | the ticket's version rule (0 against 1) in place of the digest | the emptied-server standing pin | PENDING |
+| v | condition 2 dropped | pin 7b, both | PENDING |
+| vi | condition 3 dropped | pin 7a | PENDING |
+| vii | condition 4 dropped | pin 7c, the reply lost | PENDING |
+| viii | the record written for rows no longer queued (D-3's clause; not in the brief's list) | the purged family's second chunk | PENDING |
+
+P-1334-B1-1's pin is seen red on the literal condition before the condition is changed, so it needs no revert of its own.
+
+##### OWED to the orchestrator (nothing here was run by this batch)
+
+1. `xcodebuild build-for-testing` for `Variorum` and for `VariorumMobile`: `App/Variorum/Shared/SyncSession.swift` changed (one `#if DEBUG` import, one `#if DEBUG` value, one argument).
+2. The Mac, by TYPE name. Rounds and the session's wiring: `SyncSessionFenceTests` `FirstRoundRoadTests` `FirstRoundAfterTheActTests` `FirstRoundAfterTheReopenTests` `SyncBeforeRoundTests` `SyncReachabilityTriggerTests` `OfflineTypedUnlockRetryRoadTests` `SyncWalkFenceTests` `ProdTestRoadTests` `TouchIDUnlockSyncKeysTests` `TutorialFurnitureFoldTests` `SampleLibraryDedupeFactsTests`. The purge's local half: `QuitPurgeQuiesceTests` `TrashPurgeDoorsTests`. A store opened through its migrations: `AppBootstrapOffMainTests` `LibraryHandOffTests` `ProtectionBackupHookTests` `RoadLockRouteTests`. The export and the picked copy: `PlaintextExportDoorTests` `PlaintextExportBringInRoadTests` `PlaintextExportBringInRouteTests` `PickedCopyRoadTests` `LibraryPortabilityDoorTests`.
+3. The phone, by TYPE name: `MobilePhoneStoreEncryptionTests` `MobileLockTeardownTests` `MobileLaunchPathTests` `MobileTypedUnlockSyncKeysTests` `MobileSettingsProtectionDoorTests` `MobileRoundOccasionTests` `MobileProtectionRoadTests`.
+4. The real round (section 5, evidence 5): its line in the unified log is `N echoes compared, 0 differed`, N over 0 (subsystem `io.lduarte.Variorum`, category `sync`, level `notice`). A first download on a fresh device compares nothing; the line to read is the one after a round that uploaded.
+
+##### Found outside the batch (nothing done)
+
+- Three comments still count the local-only tables or name the last migration as it once was: `LibraryClassifier.swift:48` ("the four local-only tables"), `LocalMachineryRecreationTests.swift:7` (the same) and `PlaintextExportImportTests.swift:226` ("today `v1_32_sync_pull_stage`"). They were stale before this batch and the files are not in it.
