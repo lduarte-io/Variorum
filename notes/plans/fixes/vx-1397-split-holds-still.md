@@ -235,6 +235,21 @@ Do every headless piece first: the reading, the trace, the suite compiling under
 
 *(One section per batch, written by its implementer, opened with its LIVE STATUS.)*
 
+### Batch 0 — reproduce, measure, pin red, trace, propose (implementer: Opus)
+
+**LIVE STATUS**
+
+| Piece | State |
+|---|---|
+| Required reading | DONE (2026-12-23): this file, the canon, the resiliency protocol, TEXTKIT2_NOTES in full, SurfaceContracts (The app, The Library, The note), the 13f batch-4 proposal and ruling, the split's code and its two pin files |
+| A. The instrument and the red pins (`SplitFocusStabilityTests`) | NOT STARTED |
+| B. The trace | IN PROGRESS: read, not yet written down |
+| C. VX-328 (the Library in the right pane) | NOT STARTED |
+| D. The proposal | NOT STARTED |
+| E. The run on the stage | NOT STARTED: needs a GO |
+
+No product code changes in this batch. No revert is in flight.
+
 ## LIVE STATUS (the orchestrator's)
 
 - 2026-12-23 kickoff: run ticket VX-1397 minted, members seated as sub-issues and moved to In Progress; branch and worktree made; the in-flight row is on main (`e5661b292`). Preflight read: the loaded canon, the wave's accepted lineup (this run's section and the rules for every tab), both tickets, the 13f split record's proposal and ruling, the resiliency protocol, the split's code (`PaneHost`, `PaneMount`, `RootView.paneDetail`), the board snapshot of 23:04.
