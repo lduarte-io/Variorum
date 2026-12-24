@@ -9,7 +9,7 @@ Ticket VM-297 (under VM-271) · Branch `vm-297-phone-editor-measuring-build`, fr
 Kept current; everything below it is the working record.
 
 - **What this is.** One Debug build of the phone app that measures today's phone editor for the design work on VM-271. It records what the keyboard asks the editor and what the text storage receives, on made-up notes only, and carries three probes, each behind its own switch and off by default. It changes none of the editor's rules and repairs nothing.
-- **Where it stands (2026-12-24 16:24).** Unit A is written and UNCOMPILED at `5470695ce`: the identity and entitlements, the icon, the mark, the start, the compile stop, the no-request fence, a simulator-only rehearsal file, and the scripts of record for the two simulator turns (section 9, S1 and S2; rulings D-9 and D-13). Unit B is PROPOSED, not built (rulings D-10; the sitting's shape and its owner's answers D-7, D-11, D-12). The profile check is done: nothing is registered with Apple. Nothing has been built or run. Held: what the build does at a Debug-only stop (D-10 B-2 and D-11): a road that changes no shared file is tried first on a simulator. Owed next: the first build at a place the stage coordinator opens, then the first simulator turn.
+- **Where it stands (2026-12-24 16:48).** Unit A is BUILT for the simulator at `4aee1ee72` and has NOT been run: the first simulator turn is held (D-14, R-A11). The scripts of record for the two turns are section 9, S1 and S2. Unit B is PROPOSED, not built (D-10 to D-12). The profile check is done: nothing is registered with Apple. Held: what the build does at a Debug-only stop (D-10 B-2, D-11). Owed next: the stand-in's one Release simulator build, then the two simulator turns, then unit B.
 - **Its limits** are section 1. The three conditions there bind every commit on this branch.
 
 ## 1. What this build is, and its limits
@@ -1209,6 +1209,13 @@ Verified from git: no protected path touched; outside `notes/` the branch holds 
 - **A6's limit without a driver:** the sheet shown is the build's own plain one and no touch lands under the mark. Both are shown later with unit B's driver, on a device whose library is already made, so that driver never meets the words card (R-A5).
 - **A trace left outside the worktree, reported to the stage coordinator:** while checking how a simulator keeps its keychain, the builder made a read-only query of a shut-down stock simulator's keychain file and SQLite rewrote the small index file beside it. The database and its log are unchanged. The scripts read a copy from now on.
 
+### D-14 — the first build, and two rulings (the orchestrator, 2026-12-24 16:48, at `4aee1ee72`)
+
+- **The measuring build compiles.** One build, no compile fix (section 9, S0, has the result line and the readings). Checked by the orchestrator from the built simulator product's own `Info.plist`: identifier `io.lduarte.VariorumMeasuring`, display name `Measuring`, version 1.0 (1). By the builder's reading of the same product: the icon `MeasuringIcon` alone; one keychain group, the app's own, in the program's embedded entitlements; both compile flags on the app's module and the measuring flag on no other. The compile stop (R-A6) is proved on its one file both ways, and the phone target's Release settings carry no measuring flag and the released identity.
+- **Known and accepted:** the bundle and program NAME is still `VariorumMobile`, and the version still reads 1.0 (1), as in the released app, because D-3 changes neither. Scripts find the app by identifier and process id, never by name. The identifier, the Home Screen name, the icon and the on-screen mark tell the two apart.
+- **R-A10 — the stand-in turn may erase `b-phone-measure` at its start,** that one device, by its id, inside the turn the stage coordinator opens. No other device is erased, booted or read.
+- **R-A11 — the first simulator turn uses no test framework.** Boot with no window; launch; end the app; launch again; nothing captured, pressed, printed or recorded until the build's own log line says the shell is up (R-A5). The turn is held until the open question about the words card is answered.
+
 ## 5. Ledger
 
 | # | Item | Status |
@@ -1216,7 +1223,7 @@ Verified from git: no protected path touched; outside `notes/` the branch holds 
 | 1 | Ticket, worktree, in-flight row | done 2026-12-24 |
 | 2 | Preflight reading | in progress |
 | 3 | The stage coordinator's acknowledgement of the entitlements lines and of the start (D-1, Road A) | done 2026-12-24 (before 15:29:34): acknowledged exactly as section 4, D-3 lists them; any other line or value goes to it again first |
-| 4 | The start (D-1, Road A) built and shown on a simulator | written, UNCOMPILED (`5470695ce`), with the compile stop (R-A6) and the no-request fence (R-A2); the script of record for the first simulator turn is section 9, S1. The build and evidence lines A1 to A8 are owed |
+| 4 | The start (D-1, Road A) built and shown on a simulator | BUILT 2026-12-24 (D-14; section 9, S0), one build, no fix. NOT yet run: evidence lines A1 to A6 and A8 wait on the first simulator turn, which is held; A7 holds |
 | 5 | Identity, name, icon, on-screen mark; shown beside a stand-in | written, UNCOMPILED; the stand-in's worktree exists (`~/dev/variorum-vm-297-standin`, detached at `a5b970bd1`), its one Release simulator build granted by the stage coordinator, to run after the measuring build |
 | 6 | The recording | not started |
 | 7 | The three probes | not started |
@@ -1234,3 +1241,4 @@ Verified from git: no protected path touched; outside `notes/` the branch holds 
 - 2026-12-24 16:06 — unit B's proposal ruled on (D-10); R-A6 and D-7's Ready sign recorded. B-2 held for the stage coordinator and the scope question.
 - 2026-12-24 16:07 — the stage coordinator read the B-2 line as inside the announced editor surface, on three conditions (D-10); still held for the two other answers.
 - 2026-12-24 16:24 — unit A's second writing part verified and ruled on (D-13); D-11, D-12 and the settled profile check recorded.
+- 2026-12-24 16:48 — the measuring build compiles (D-14); the build place released; the stand-in's build asked for; the first simulator turn still held.
