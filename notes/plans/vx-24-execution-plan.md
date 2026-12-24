@@ -517,6 +517,15 @@ The implementer built the two named edits, then found what the brief's stop rule
 3. **What this costs, said plainly:** the earlier contract sentence "the inverse tombstones exactly what the import minted" no longer holds for the blocks that had left the note: they stay as they stay behind any deleted note that had history. Whatever is wrong with that state (batch 1c's record names one thing: such a block is not purged with its note and loses its home) is wrong for every deleted note today and is ticketed apart, with the fold's trace, for the work that owns what a purge and the Trash take.
 4. **Tests:** the pin that an undone import is listed exactly as the same note deleted by hand stays, and now holds with no existing file changed; Put back on the one row returns everything the import minted that died, and the blocks that had left the note are where they were; redo and a second undo are exact; batch 1b's `undoAndRedoStandAsideWhereTheWriterHasActedSince` and `whatAnUndoTookBackIsInTheTrash` are re-read against the new undo and say what is now true; the pins that only guarded the withdrawn edits go.
 
+**Batch 1c, the closer (a fresh implementer; the first one's session grew past the size where its checks can be relied on).** The edits of `202e1401d` have never been compiled or run. Work from §6b, the ruling above and the whole of batch 1c's record, and do exactly this, in the foreground, one build at a time, every `swift build` and `swift test` as `taskpolicy -b swift … -j 4`:
+
+1. Compile. Fix only what does not compile or what a test shows to be wrong in THIS RUN'S OWN files; a fault that would need an existing source file edited is a STOP.
+2. Run the working-copy suites and the soak; quote their result lines.
+3. Show the new expectations have teeth: announce in the record, then put batch 1b's undo back (the pre-`202e1401d` content of `Operations+WorkingCopyUndo.swift` and its call), see the new pins fail by name, restore with `git restore --staged --worktree`, and verify `git diff` empty.
+4. Confirm with `git diff main...HEAD --name-status -- Sources App` that every changed source file is one this run ADDED.
+5. Run the whole core package (prefixed `SWT_EXPERIMENTAL_MAXIMUM_PARALLELIZATION_WIDTH=24`) and the MCP target; quote both result lines.
+6. Close batch 1c's record: LIVE STATUS flipped, PENDING claims settled either way, anything still open named.
+
 ## 6f. Batch 3 — the published file in core
 
 **Brief (self-contained; a fresh implementer works from this section, §6b, the memo's §6 and §8, and the files it names).** It runs after batch 1c.
