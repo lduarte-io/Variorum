@@ -995,19 +995,19 @@ later session: the mark reads right and the keyboard goes away as built (checks 
 
 #### LIVE STATUS (part four, implementer; opened 2026-12-24)
 
-**Not done yet:** nothing of this part has run. That the new class reads what it is meant to read is PENDING the third turn, and so is every
-claim here about how a launch behaves. The phone app was not compiled in Release again: its own code has not moved (row P).
+**Not done:** no field outside the app's shell was read, so the shell and the system stay unseparated. The phone app was not compiled in
+Release again: its own code has not moved (row P).
 
 | Piece | State |
 |---|---|
-| L · The proposal for the launch's first keyboard | WRITTEN and committed before the piece was built ("Part four: the launch's first keyboard, proposed", below); ACCEPTED with both launches beside the six (§10.8's rulings), PROVISIONAL until the third turn |
-| M · The launch's first keyboard, for the box and for the Library's search (a UI test class of its own) | BUILT as proposed (`9cd3f471a`; compiled in Q): `MobileLaunchFirstKeyboardUITests`, in a file of its own beside the other two. The shared case gained the doors a launch presses, the record read just before a tap, and the holds between two moments, which the Open's test had for itself. No line in the app. Never run |
+| L · The proposal for the launch's first keyboard | WRITTEN and committed before the piece was built ("Part four: the launch's first keyboard, proposed", below); ACCEPTED with both launches beside the six (§10.8's rulings), PROVISIONAL until the third turn, which showed both of its conditions: no keyboard rose on the way, and every launch was a fresh process |
+| M · The launch's first keyboard, for the box and for the Library's search (a UI test class of its own) | BUILT as proposed (`9cd3f471a`; compiled in Q): `MobileLaunchFirstKeyboardUITests`, in a file of its own beside the other two. The shared case gained the doors a launch presses, the record read just before a tap, and the holds between two moments, which the Open's test had for itself. No line in the app. RUN in S, and it reads right |
 | N · The hosted test's comments, true to what the run showed | DONE, comments only: the header says first that a real keyboard rises beside the stand-in in every tap, that the test fails itself on it each time it is run and that its counts are not to be used; `attachTheHardwareKeyboard()` says it does not keep that keyboard down. Its mend stays with ledger row 11 |
 | O · The three "gathered its runs" checks | BUILT (`67dbd4fd6`, and one word in this row's commit: the hosted test's helper needed its actor named; compiled in Q). Each compared a loop's count with itself. Now `line(…, of:)` (the UI tests) and `series` (the hosted test) hold each printed series against the taps or Opens it stands for, and the run fails at its end on the short ones, by name, when every line is out. Two more could have hidden behind the old check: a record without a counted site read as 0, and the app's own span for the box, whose line was dropped when no tap had one. By the lines on file, one series of the first turn would have failed its run (the app's own span for the box, 6 of 7) and none of the second turn's would |
 | P · The probe's header | DONE (`349563b8e`), a comment and nothing else: it says that a Release build compiles the sites' names and an empty `ran`, that a counted site is one empty call there and that coverage counters still count it; the list of readers is gone. `Tools/comment-only --base 804a3673c -- App/Variorum/VariorumMobile` answers `comment-only: YES — 1 changed Swift file(s), each identical with comments stripped`, so the Release compile made from `804a3673c` still stands for the app's code |
 | Q · `build-for-testing`, the UI scheme and then the hosted one, Debug | BUILT 2026-12-24. `TK2SpikeUITests`, 10:05:11 to 10:07:58, with nothing to fix: `** TEST BUILD SUCCEEDED **`, exit 0. `VariorumMobile`, first at 10:08:09: `** TEST BUILD FAILED **`, exit 65 (`MobileCaptureBoxTapTests.swift:144`, "main actor-isolated static property 'runs' can not be referenced from a nonisolated context"); mended, then 10:08:56 to 10:09:45: `** TEST BUILD SUCCEEDED **`, exit 0. No warning in this run's files. The UI product holds this run's six test classes, the new one among them; the probe is in the Debug app and the hosted tests are back in it. The quiet run file was made again from the new UI product. The device is still shut down |
-| R · The third turn's commands | WRITTEN below, "The third turn, in order". Its builds are done (Q); its sorting of the lines was tried on made-up ones; nothing else of it has run |
-| S · The third turn | NOT RUN: waits for a claim |
+| R · The third turn's commands | WRITTEN below, "The third turn, in order". Its builds are done (Q); its sorting of the lines was tried on made-up ones; it was run as written, once |
+| S · The third turn | RUN 2026-12-24, 10:45 to 10:56:57: the suite GREEN on its first run; the device shut down, the claim released sixteen minutes before its end. The five checks, the readings and what they cannot show are under "The third readings"; every printed line in `notes/plans/fixes/vm-296-third-readings.txt` |
 
 #### The two proposals (PROVISIONAL)
 
@@ -1891,7 +1891,7 @@ grep -h 'VM296-TAP|' $E/turn3-launch/console.log > ../../notes/plans/fixes/vm-29
 - **If the suite is RED** it has still gone through every launch it could (only a failure in the launch before the series ends it at
   once). Its failure names the launches and the short series; the lines of the other launches stand.
 
-**What this turn has to settle before its numbers are believed** (each PENDING):
+**What this turn has to settle before its numbers are believed** (each answered under "The third readings"):
 
 1. Every launch was a fresh process with its doors pressed and nothing else, its field its own, and no keyboard before its tap. GREEN says so.
 2. The box's launches carry the app's own box span in their timelines and the search's do not.
@@ -1899,6 +1899,110 @@ grep -h 'VM296-TAP|' $E/turn3-launch/console.log > ../../notes/plans/fixes/vm-29
 4. Launches 1 to 6 in their order show no steady climb or fall that would stand in for a difference between the fields.
 5. The box's reading by way of the Library lies among the box's three. If it does not, the page change moves the reading, and the
    search's three cannot be laid against the box's without saying so.
+
+#### The third readings (2026-12-24)
+
+**Not done, or not settled, first.** What fills the extra wait is not seen by this instrument. Whether it is the shell's or the system's is
+not separated: both fields sit in the app's shell. No tap right after a re-lock, no Release build and no phone was measured.
+
+**The conditions.** The same simulator (an iPhone 17 Pro, iOS 27.0), a Debug build, one boot, clean at 10:45:37, settled to 10:50:37. Other
+sessions' builds and tests ran beside the first three minutes of the settle (a load of up to 163) and were over before the suite. **No time
+below is her phone's.** The instrument's own cost is in every time. The library is the one the first two turns left: twenty notes from their
+Opens, taken from the record and not counted, and the app's two books.
+
+| Run | From, to | Load, one minute, before and after | Its own result |
+|---|---|---|---|
+| The launch suite | 10:51:14, 10:56:47 | 6.40, 2.39 | `Executed 1 test, with 0 failures (0 unexpected) in 319.033 (319.041) seconds` GREEN |
+
+The device was shut down and the claim released at 10:56:57. Two crash reports are newer than the boot, both of the simulator's own
+`AppIntentsLiveEntityService` (10:51:23, 10:51:32), both before the first tap. None is the app's.
+
+**What ran beside it,** by the stage holder's record, one line every 15 seconds: no build and no test. The load was highest at 10:52:05 (8.76)
+and under 6 from 10:53:20. The busiest thing each time was one of the system's own processes, named below beside each launch; the record
+names only the busiest, so something smaller may have run too. No reading is thrown out.
+
+**Each launch, in its order** (ms from the finger's touch, at the tap's own clock time)
+
+| Launch | At | Its first keyboard | Touch to caret | Caret to announced | Touch to announced | Announced to up | Touch to up | The main thread's longest hold | Load, and the busiest beside it |
+|---|---|---|---|---|---|---|---|---|---|
+| 0, apart | 10:51:57 | The box, the boot's first | 378.5 | 239.7 | 618.2 | 421.6 | 1039.8 | 631.0 | 8.2 to 8.8, `mediaanalysisd` |
+| 0, its second keyboard | 10:52:13 | The search | 119.6 | 125.1 | 244.7 | 405.2 | 649.9 | 209.4 | 8.8 to 7.6, `mediaanalysisd` |
+| 1 | 10:52:50 | **The box** | 225.4 | 184.4 | 409.9 | 422.0 | 831.9 | 420.5 | 7.0, `mediaanalysisd` |
+| 2 | 10:53:27 | **The search** | 123.6 | 255.5 | 379.1 | 429.5 | 808.7 | 380.6 | 5.3 to 4.6, `SourceKitService` |
+| 3 | 10:54:04 | **The box** | 224.6 | 166.1 | 390.6 | 428.9 | 819.5 | 393.3 | 3.9, `corespotlightd` |
+| 4 | 10:54:41 | **The search** | 139.6 | 241.1 | 380.6 | 420.5 | 801.2 | 372.7 | 3.1 to 3.7, `corespotlightd` |
+| 5 | 10:55:18 | **The box** | 193.4 | 157.6 | 351.0 | 418.1 | 769.1 | 351.8 | 3.0, `corespotlightd` |
+| 6 | 10:55:55 | **The search** | 123.4 | 223.8 | 347.2 | 422.7 | 769.9 | 334.0 | 2.9, `mobileassetd` |
+| 7, apart | 10:56:36 | The box, by way of the Library | 206.5 | 147.8 | 354.3 | 421.5 | 775.9 | 335.0 | 2.7, nothing of note |
+
+**The two series side by side** (ms, median and range of three. The last two columns are the second turn's seven later taps. They were made on
+another boot, with thirteen notes fewer, and stand here to show the size of the extra, not as one series with the rest)
+
+| | The box as the first keyboard | The search as the first keyboard | A later tap on the box | A later tap on the search |
+|---|---|---|---|---|
+| Touch to caret | 224.6 (193.4 to 225.4) | 123.6 (123.4 to 139.6) | 94.6 | 79.5 |
+| Caret to announced | 166.1 (157.6 to 184.4) | 241.1 (223.8 to 255.5) | 70.1 | 85.6 |
+| **Touch to announced** | **390.6 (351.0 to 409.9)** | **379.1 (347.2 to 380.6)** | 166.5 | 165.1 |
+| Announced to up | 422.0 (418.1 to 428.9) | 422.7 (420.5 to 429.5) | 399.5 | 394.6 |
+| **Touch to up** | **819.5 (769.1 to 831.9)** | **801.2 (769.9 to 808.7)** | 565.1 | 561.0 |
+| The main thread's longest hold, touch to up | 393.3 (351.8 to 420.5) | 372.7 (334.0 to 380.6) | 118.6 | 116.8 |
+| The main thread's holds together, touch to announced | 312.9 (271.4 to 354.1) | 303.7 (268.4 to 310.7) | 89.0 | 89.0 |
+| Runs over by (after the touch) | 448.3 (400.7 to 471.2) | 430.4 (396.4 to 433.6) | 187.1 | 184.1 |
+
+The counts are a later tap's, the same in every launch. The box: shell body 2, page building 3, each page 3, split 4, box body 5. The search: 2,
+3, then Starred 3, Bookcase 3, Library 4, split 3, box body 3.
+
+**The five checks**
+
+| # | Asked | Seen |
+|---|---|---|
+| 1 | Each launch a fresh process, its doors pressed and nothing else, its own field, no keyboard before the tap | YES: the test holds launches 1 to 7 to it and is GREEN. The eight launches also have eight process numbers in the log |
+| 2 | The app's own box span in the box's launches and not in the search's | YES: 578.9, 567.9 and 551.1 ms in launches 1, 3 and 5, 620.4 in launch 0, 547.7 in launch 7; none in a search |
+| 3 | Every launch settled, both fields alike | YES: nothing counted had run for 17.5 to 17.7 s in every launch, and none says NOT SETTLED |
+| 4 | No steady climb or fall across launches 1 to 6 | **NO, there is a fall** (below) |
+| 5 | The box by way of the Library among the box's three | YES in the times from the touch and in the rise. From the caret to the announcement it is 10 ms under the box's quickest, and its hold 17 ms under. It is also the last launch of a falling row. One reading: it shows no large effect of the page change and cannot rule out a small one |
+
+**The fall.** From the touch to the announcement the box reads 410, 391, 351 and the search 379, 381, 347.
+
+- *The launches up to about 10:53* are launch 0 and launch 1, and both stood beside the most load. Launch 1 is the slowest of the box's three, by 19 and 59 ms.
+  The load is the first thing to name for that, before the app.
+- *Launch 2,* a search at 10:53:27 with the load already falling, is no slower than launch 4.
+- *The load does not account for all of it by this record:* from launches 3 and 4 to launches 5 and 6 it moved by less than one, and both fields still came
+  down by 33 to 40 ms.
+- *It falls on both series alike,* since they alternate. The box is the earlier of each pair, so what it does to the comparison is count
+  against the box: pair by pair the box is 31, 10 and 4 ms slower to the announcement, the largest beside the most load.
+
+**What these readings say** (the simulator only)
+
+- **As a launch's first keyboard the plain field is about as slow as the box.** From the touch to the announcement the medians are 11 ms apart, and
+  from the touch to up 18. The ranges overlap. Laid against the box launch before it and the box launch after it, a search launch is anywhere from 31 ms
+  quicker to 30 slower.
+- **The extra is there for both, and is much larger than what lies between them.** Against the second turn's later taps, from the touch to
+  the announcement: about 224 ms more for the box and 214 for the search. To the keyboard up: about 254 and 240. So the launch's extra wait is
+  not the box's own.
+- **The two spend it in different places.** The box takes the caret about 100 ms later than the search does, and its keyboard is then announced
+  about 75 ms sooner. Only the sum is alike.
+- **The main thread is held in one stretch,** from about 70 to 85 ms after the touch until after the last counted run, for both fields. What the
+  app is counted doing does not fill it. Before the announcement the counted runs come in two short groups, one after the caret and one for the
+  three pages, and between them lie 89 to 112 ms with nothing counted in launches 1 to 7 (158 in launch 0). The first building of the pages takes 11 to
+  19 ms from its first mark to its last, against 2 to 3 on a later tap.
+- **The boot's first keyboard was this turn's slowest:** 618 ms to the announcement and 1040 to up. It is one reading, and it also stood beside the highest load,
+  so the two reasons cannot be parted. The second keyboard of that same launch, on the search, was announced at 245 and up at 650.
+- **The first keyboards already on file, by the same measure** (touch to announced): the second turn's 478 was its boot's first. The first
+  turn's 654 was its suites' first launch, in a spoiled window, and not its boot's first keyboard: the hosted test had raised some a minute before. Its next two were
+  412 and 321. The box's launches here are 351 to 410.
+
+**What three launches a side cannot show**
+
+- **A difference of a few tens of milliseconds, either way.** Each side's own spread is that large (59 ms for the box and 33 for the search, to the
+  announcement), and so is the fall.
+- **Whose the shared extra is.** The box and the search share the shell, its three pages and the system's keyboard. A field outside the
+  shell was not read.
+- **Why the two split it differently.** That the box reaches its caret later and has its keyboard announced sooner holds in all three
+  launches a side; the reason is not seen.
+- **Her phone,** a tap right after a re-lock, or a Release build.
+
+Every printed line is in `notes/plans/fixes/vm-296-third-readings.txt`.
 
 ## 11. Ledger
 
