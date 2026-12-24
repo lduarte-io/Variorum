@@ -1,0 +1,30 @@
+diff --git a/Sources/VariorumCore/Persistence/AppDatabase.swift b/Sources/VariorumCore/Persistence/AppDatabase.swift
+index 2a43e4087..67d43a483 100644
+--- a/Sources/VariorumCore/Persistence/AppDatabase.swift
++++ b/Sources/VariorumCore/Persistence/AppDatabase.swift
+@@ -28,7 +28,7 @@ public struct AppDatabase: Sendable {
+     /// own file — can take a directly-opened store's parts.
+     let storage: Storage
+ 
+-    private init(_ writer: any DatabaseWriter, key: StoreKey? = nil) throws {
++    init(_ writer: any DatabaseWriter, key: StoreKey? = nil) throws {
+         _ = SQLiteMemoryStatistics.checkedOnce
+         storage = .direct(writer, key)
+         try AppDatabase.migrator.migrate(writer)
+diff --git a/Tests/VariorumCoreTests/Support/SyncTestHarness.swift b/Tests/VariorumCoreTests/Support/SyncTestHarness.swift
+index 7c88f262b..bbec4bead 100644
+--- a/Tests/VariorumCoreTests/Support/SyncTestHarness.swift
++++ b/Tests/VariorumCoreTests/Support/SyncTestHarness.swift
+@@ -92,10 +92,10 @@ final class SyncClient {
+     init(
+         name: String, prefix: String, transport: any SyncTransport,
+         clockOffset: TimeInterval = 0, seed: UInt64 = 1, mintsRandomUUIDs: Bool = false,
+-        storeURL: URL? = nil, custody: StoreKeyCustody? = nil
++        storeURL: URL? = nil, custody: StoreKeyCustody? = nil, database: AppDatabase? = nil
+     ) throws {
+         precondition(prefix.count == 2 && prefix.allSatisfy(\.isHexDigit))
+-        self.db = try storeURL.map { try AppDatabase.openStore(at: $0, custody: custody) }
++        self.db = try database ?? storeURL.map { try AppDatabase.openStore(at: $0, custody: custody) }
+             ?? AppDatabase.inMemory()
+         self.name = name
+         self.devicePrefix = prefix

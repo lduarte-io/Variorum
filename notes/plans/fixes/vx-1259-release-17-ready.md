@@ -1,6 +1,6 @@
 # VX-1259 — 1.7 release readiness: the notes, the gate block, her look, the release
 
-**STATUS: THE NOTES CHANGE CLOSED 2026-12-24 (PR #88, merge `c16adaaa2`). HER LOOK AND THE RELEASE ARE OPEN**, in the same session, each at her word. `/run-phase vx-1259`, the Pro. What her look finds and what the release ran are added to this file's last two sections when they happen.
+**STATUS: THE NOTES CHANGE CLOSED 2026-12-24 (PR #88, merge `c16adaaa2`). HER LOOK IS DONE (2026-12-24). THE RELEASE IS OPEN**, in the same session, at her word. `/run-phase vx-1259`, the Pro. What her look found is in HER LOOK; what the release ran is added to THE RELEASE when it happens.
 
 ## FOR A LATER READER
 
@@ -17,12 +17,21 @@
 - R-1259-5 — the find bar's cure (VX-1293) is kept.
 - R-1259-6 — the server deploy runs as prepared, marker 16, with 1.7 on every device right after.
 - R-1259-7 — before the public release, an upgrade from 1.6 with unsent changes is tried on a disposable old client.
+- R-1259-8 — her yes to the 1.7 release notes, whole.
+- R-1259-9 — the old-client check runs on test builds only; the real installer path is not done separately.
+- R-1259-10 — the old-client check may reset its test account.
+- R-1259-11 — the old-client check goes as designed; if its second half fails, the publish waits until the cause is understood.
+- R-1259-12 — ⌘K under All wings stays as it is for 1.7.
+- R-1259-13 — the line for people with more than one device is not added to the notes.
+- R-1259-14 — the Delete Wing confirm's sentence is kept as built.
+- R-1259-15 — her go for the release.
+- R-1259-16 — her yes to the four steps that cannot be undone; the session runs the server commands.
 
 **The evidence lines that matter.** The ladder closed at round 3 with no blocker or major. The wave's product read of the final wording found no false statement about a fix and cleared the merge; its six points are in THE PRODUCT READ. The hosted leg over `WhatsNewTests` and `VersionSchemeTests` on the final tip is quoted under EVIDENCE. Headless: the release-notes guard reads clean, the version guard passes at 1.7, and the gate block is the same text in all three skills.
 
-**Tickets.** VX-1259 closes at the merge. Born: VX-1398 (the find bar's dead-key accent, left without a ticket when VX-1293 closed on R-1259-5) and VX-1399 (AppSpec's line about where All wings sits in the wing menu; round 3, finding 4).
+**Tickets.** VX-1259 closes at the merge. Born: VX-1398 (the find bar's dead-key accent, left without a ticket when VX-1293 closed on R-1259-5), VX-1399 (AppSpec's line about where All wings sits in the wing menu; round 3, finding 4), VX-1400 (the upgrade-and-send test, to land after the release), VX-1404 (dragging a note under another in a book's Outline does not work; from her look), VX-1405 (the Release build compiles again) and VX-1406 (no gate builds the Release configuration).
 
-**Open.** Her read of the release notes, whole, with the sentences changed since the draft she read listed for her (FOR HER below); it gates the release, not the merge. Her wording review of the Delete Wing confirm's sentence, which she placed in the session that releases 1.7 (R-1321-8). Her look (VX-1286). The old-client upgrade check she added (R-1259-7). The release, at her explicit go. LIVE STATUS below is the truth about each.
+**Open.** The release itself, which she cleared on 2026-12-24 (R-1259-15, R-1259-16) and which then stopped at its first build: main did not compile in the Release configuration (VX-1405, its own record `notes/plans/fixes/vx-1405-release-build-compiles.md`). The old-client upgrade check she added (R-1259-7), not yet run. The server's access token was dead and she replaced it (THE RELEASE). Done and no longer open: her read of the release notes (R-1259-8), her look (HER LOOK below), her wording review of the Delete Wing sentence (R-1259-14). LIVE STATUS below is the truth about each.
 
 ## LIVE STATUS
 
@@ -37,12 +46,12 @@
 | The product read of the final wording against the review | DONE — clear to merge, six points, all agreed and fixed (THE PRODUCT READ) |
 | The PR and the merge | PR #88, merged `c16adaaa2` on the stage holder's GO |
 | The look build, rebuilt from the final tip | DONE — `~/Library/Developer/Xcode/DerivedData/variorum-17-look-vx1259/Build/Products/Debug/Variorum.app`, Debug, 1.7 (17125), tree `4906e40d7`; its bundled notes compared byte for byte with the branch's file |
-| Her read of the release notes, whole (FOR HER) | WAITS FOR HER — shown to her in chat; it gates the release, and a change she asks for after the merge lands as a further notes commit with its own short leg |
-| Her answer on the offered line for people with more than one device (round 2, finding 6) | WAITS FOR HER — before the release |
-| Her wording review of the Delete Wing confirm's sentence (VX-1331, R-1321-8) | WAITS FOR HER — before the release; a change is app code and needs its own pin and test leg |
-| Her look (VX-1286) | WAITS FOR HER |
-| The old-client upgrade check (R-1259-7) | NOT STARTED — its design is put to her in chat: what counts as a disposable old client |
-| The release | WAITS FOR HER EXPLICIT GO |
+| Her read of the release notes, whole (FOR HER) | DONE — "yes on release notes" (R-1259-8, 2026-12-24) |
+| Her answer on the offered line for people with more than one device (round 2, finding 6) | DONE — not added (R-1259-13) |
+| Her wording review of the Delete Wing confirm's sentence (VX-1331, R-1321-8) | DONE — kept as built (R-1259-14) |
+| Her look (VX-1286) | DONE — 2026-12-24, 00:45 to 01:08, all twelve items answered (HER LOOK) |
+| The old-client upgrade check (R-1259-7) | THE PROCEDURE IS WRITTEN AND THE 1.6 BUILD MADE (`notes/plans/vx-1259/old-client-check.md`); its ladder CLOSED AT ROUND 4: round 1 found 5 majors, round 2 found 2, round 3 found 1 and round 4 none, every finding fixed and pinned offline (167 pins), the last round's fixes read line by line by the orchestrator; NOTHING RUN. Window A waits for VX-1405's merge and a Debug build of main's new tip. Hers, all answered: test builds only (R-1259-9), the reset (R-1259-10), go as designed (R-1259-11) |
+| The release | CLEARED BY HER 2026-12-24 (R-1259-15, R-1259-16). The first build stopped on a compile error; its fix VX-1405 IS MERGED (PR #89, `2b5fe4221`). Nothing notarized, published or installed yet. NEXT: this branch's second, notes-only merge; the release build from main's final tip; the first-run drill's hosted tests; the old-client check's Window A; then the four steps she approved, each told to the stage holder and the wave coordinator first |
 
 ## THE SIX FINDINGS
 
@@ -160,6 +169,15 @@ Her words, each with its date. Where a ruling answers a question put to her outs
 - **R-1259-5 — the find bar's cure is kept (2026-12-23).** On VX-1293, keep or reverse (QUESTIONS #301 (c) and (f)): "keep the fix."
 - **R-1259-6 — the deploy as prepared (2026-12-23).** On the deploy that goes with 1.7, marker 16 as built or 17 (QUESTIONS #298): "I'm good with running as prepared and installing 1.7 on every device of mine right after." Marker 16; the checklist is `notes/plans/vx-1085-deploy-checklist.md`. This is her answer to which deploy; the deploy, the release and every install still wait for her explicit go.
 - **R-1259-7 — the old-client upgrade is tried first (2026-12-23).** Asked whether this release should also try what had never been tried, an existing 1.6 install that holds unsent changes being upgraded by the public path: "yes, R-17 should add it on a disposable old client before the public release." What counts as a disposable old client, and what counts as the unsent changes surviving, is this run's to design and hers to accept: the design as put to her is under THE RELEASE.
+- **R-1259-8 — her yes to the 1.7 release notes, whole (2026-12-24).** Shown the file as it stood after the ladder, with the lines that differed from the draft she had read marked, and then the two lines the product read changed: "yes on release notes".
+- **R-1259-9 — the old-client check runs on test builds only (2026-12-24).** Told that test builds on the test library leave out the real apps and the installer step, and that the real path would need a second macOS user and her hands: "i know that the real update mechanism works because i've been using it on my air this whoel time - I don't see why the real installer path needs to be done separately."
+- **R-1259-10 — the check may reset its test account (2026-12-24).** Asked because her standing ruling names the first-run walk: "the check can rest its test account, test accounts are always session domains and i don't care what's done in the test accounts." It covers every reset the procedure makes of `del`: before Window A, after the verdict, and once more each time Window A is started again.
+- **R-1259-11 — the old-client check goes as designed (2026-12-24).** Told that the app's send against the real server can be seen only after the server update, which cannot be undone; that the engine's send had been shown headless; and that a rehearsal on a throwaway server would cost far more than making a project: "I agree that we can go ahead with it as planned, knowing that if the second half fails, the publish will wait until we understand."
+- **R-1259-12 — ⌘K under All wings stays as it is for 1.7 (2026-12-24).** Told that ⌘K opens in the wing she stands in and its last row widens it, and what the alternatives would be: "we'll leave the wing thing for 1.7 - if I find it's a problem, I'll ticket it and fix it later".
+- **R-1259-13 — the multi-device line is not added (2026-12-24).** On the one line offered for the notes, "If you use Variorum on more than one device, update each one: a device on an older version pauses syncing until it is updated.": "I don't think this is necessary, each device shows the note. maybe it can be added as a note in the future if we see one account has an updated and a non updated device".
+- **R-1259-14 — the Delete Wing confirm's sentence is kept (2026-12-24).** Her wording review, placed in this session by R-1321-8, done with the confirm on screen in her look (item 9 of the list she worked from: make a wing in Settings ▸ Wings, delete it, read the sentence): "9. good".
+- **R-1259-15 — her go for the release (2026-12-24, in this session's tab).** After her look: "ok 1.7 is cleared for release, my phone is available".
+- **R-1259-16 — the four steps that cannot be undone (2026-12-24).** Put to her as one list: the server update, from which every 1.6 pauses syncing until it updates; publishing the DMG and the update feed; installing 1.7 into /Applications on the Pro, with a safety copy first that is the only way back to 1.6; installing 1.7 on her phone. And whether she types the server commands or the session runs them. Her answer: "ok i'll tell you when my phone has that copied and sent. yes to all four, and you should run the commands". (What is "copied and sent" is her phone's timing table, which another effort needs from before the new build goes on.) The yes was given to a build thought ready; the build then failed to compile (VX-1405), and she was told so at once.
 
 ## EVIDENCE
 
@@ -173,21 +191,61 @@ Her words, each with its date. Where a ruling answers a question put to her outs
 
 ## HER LOOK (VX-1286)
 
-NOT STARTED. The list is on the ticket. The build she looks at is a Debug build of this branch's final tip on the dev store, under a stage claim. What she finds is written here.
+DONE: 2026-12-24, 00:45 to 01:08, on the Pro, the Debug build 1.7 (17125) of tree `4906e40d7` on the dev store, launched plain (no test road, no sign-in) under the stage claim `vx-1259`; the session posted no event. She worked down a list of twelve items given to her in this session's tab. Her words, item by item:
+
+1. Help ▸ What's New: "fine."
+2. ⌘F in Takes, typing at once: "fine".
+3. The margin grid's glide, 0.2 s: "it's good". VX-1219 closed.
+4. A take panel open in Write, ⌘K: the palette opened over the panel. "I can't click history while command k is open but that's fine." Whether the panel's own history button opens History & Lineage once the palette is closed she did not say; VX-687 stays open for that one press.
+5. "make outline note prsesed twice making two notes is fine." VX-789 closed with no change.
+6. Lanes: "there's a slight lag when dragging things between lanes - ticket it but make it low priority. it takes like half a second or maybe less to settle, but I feel like it could be a bit faster, but it's really a minor optimization issue in the course of things. pressing the new note is working fine, also a touch slow, but again, that's not really a serious issue." VX-1270 is Low with her words. The Pro had been under a load of about 200 from other sessions' builds until minutes before, so the feel wants one more look on a quiet machine.
+7. A book's Outline: "looks liek dragging a note under another note isn't working, even though dragging an ote on top of another note is working. ticket it but it should not hold 1.7". Filed VX-1404.
+8. Settings ▸ Wings, All wings, ⌘K: "good". (R-1259-12.)
+9. The Delete Wing confirm: "good". (R-1259-14.)
+10. The Delete Tag confirm: "it was readable, but i have a "make menus easier to read" ticket - add this to that, because I feel like it could be a bit clearer and is a lot of paragraphs to look through. so I think it could be clearer but it is all readable at the very least. I think that it could use better priortization like a bulleted list of what will be impacted though that's easier to skim." Added to VX-216.
+11. The gathering that can never show a note, and the book that stopped collecting: "works fine."
+12. The palette ring in Settings: "that's fine."
+
+"I didn't delete any notes." Her four screenshots were in a temporary folder that was gone before they could be saved; the tickets describe what they showed. Not looked at, and still on VX-1286: the phone's tag-delete confirm, the gathering page after a tag delete on the phone (VM-295), and Codex with her own setup once 1.7 is installed.
 
 ## THE RELEASE
 
-NOT STARTED. It waits for her explicit go, and before that for each of these:
+CLEARED BY HER on 2026-12-24 (R-1259-15, R-1259-16), and stopped at its first build.
 
-- the notes merged;
-- her read of the release notes, whole (FOR HER), and her answer on the offered line for people with more than one device;
-- her wording review of the Delete Wing confirm's sentence (R-1321-8). As built: "It's empty. Its shelves go with it. Anything deleted from it that is still in the Trash stays there, and comes back to Home if you put it back." A change is app code: its own pin, a short test leg and a merge before the release;
-- her look (VX-1286);
+**The first build, 2026-12-24 01:12 to 01:16.** `Tools/Release/release.sh --version 1.7` from a clean checkout of main's tip `952e8b6a0` (`~/dev/variorum-release-17`, used so that no other session's commit could move the tree under the script), under the stage claim `vx-1259`. Its preflight passed whole ("zero Variorum instances", "notary credential 'VariorumNotary' answers", "this host may script Finder", "Variorum-1.7.dmg is unpublished (the DMG host answers 404) and unbuilt here", build number 17133). Its archive failed: "** ARCHIVE FAILED **", "BookPanelView.swift:618:45: error: cannot find 'BookPanelDropProbe' in scope" (and at 624), "release.sh exit 5". Two lines of the Book Panel name a Debug-only type, so main had not compiled in the Release configuration since 2026-12-14, and no gate builds that configuration. Nothing was notarized, published or installed, and no `Releases/1.7` folder was made. The fix is VX-1405; the build number 17133 is dead, since the fix's merge moves the count. The console log is kept at `~/dev/variorum-builds/1.7-release-console.log` on the Pro.
+
+**The fix, VX-1405, merged 2026-12-24 02:29** (PR #89, merge `2b5fe4221`; its record `notes/plans/fixes/vx-1405-release-build-compiles.md`). Four added lines in the Book Panel's view: the two calls stand inside `#if DEBUG`. The release script's archive step alone on the fix: "VERDICT: PASS — 57 of 57 checks". The forty suites that mount the panel or read the file: "✔ Test run with 258 tests in 40 suites passed after 98.230 seconds." (258 of 258, none skipped). The Debug build's code is unchanged, measured, and on that proof the stage holder ruled that the wave's whole-Mac gate stands. One Opus review round: no blocker, no major, no code change. The exported Mac app carries no coverage sections. The Release compile of the merged tree is the release build that follows.
+
+**The server's access token was dead, and she replaced it.** The read-only marker probe through `Tools/prod-read.sh` answered `{"message":"Invalid access token"}` at 01:15. Every server tool reads that token: the probes, the test account's reset, the deploy. She replaced it in the credentials file at 01:33 (its value never passed through this session or a chat). Read right after, both read-only: the marker, `[{"marker":15}]`; and the grant sweep's BASELINE, 70 rows, 65 OK · 5 INFO, none mismatched, unexpected or missing, kept at `~/dev/variorum-builds/1.7-window/grant-sweep-before.json` on the Pro. The sweep after the deploy must read the same.
+
+**The phone's builds carry code-coverage instrumentation** (found by the capture-lag effort, confirmed here on the staged build's binary: its `__llvm_prf_*` and `__llvm_cov*` sections). It is in the November build on her phone too, so it is not new. A settings read resolves it for the build action of both schemes and not for the Mac's archive action, which is the release's road; the exported Mac app's binary is read before anything is notarized. Whether 1.7's phone build goes on as built or rebuilt without it is put to her.
+
+The waits as they stood before her go, each now settled or named above:
+
+- the notes merged: done (PR #88, `c16adaaa2`);
+- her read of the release notes, whole (FOR HER): done, "yes on release notes" (R-1259-8); the offered line for people with more than one device is not added (R-1259-13);
+- her wording review of the Delete Wing confirm's sentence (R-1321-8): done, kept as built (R-1259-14);
+- her look (VX-1286): done (HER LOOK);
 - the old-client upgrade check (R-1259-7), the half of it that can run before the server moves.
 
-In order once she says go: the server deploy as prepared (`notes/plans/vx-1085-deploy-checklist.md`), the first-run gate the release script's handoff names, the rest of the old-client check, the signed and notarized Mac release published by the site's runbook, both Macs, the phone. What ran, with each run's own line, is written here.
+The order from here: VX-1405 merged; the release build and its notarization from main's new tip; the first-run drill's hosted tests; the old-client check's Window A with a Debug build of that same tip (A-1259-3); then, each told to the stage holder and the wave coordinator before it starts, the server deploy as prepared (`notes/plans/vx-1085-deploy-checklist.md`, run by this session at her word, R-1259-16), the first-run walk, the old-client check's Window B, the publish by the site's runbook, the Pro's install behind a safety copy, her Air, an edit each way, and the phone once she has copied its timing table. What ran, with each run's own line, is written here.
 
-**The old-client check as put to her (her answer is written here).** The disposable client is the test library on the Pro with one of the first-run walk's own test accounts, never her library or account. A Debug build of the 1.6 release commit (`1e2e7a2c4`) signs in on the production test road and syncs a few notes; with its sync held off it gets three edits that stay unsent (a new note, a change to a synced note, a new tag on a note); a Debug build of the release commit opens that library; once the server is at marker 16 its first round must send the three; a second, fresh library joins the same account and must show all three, word for word, with no conflict take, no error and nothing in the Trash that was not put there. The first three steps run before the server moves, so a failure is found first; the last two can only run inside the window, between the server update and the publish. What it leaves out, said to her as a narrowing: the real apps and the installer step (Sparkle's update, or the DMG), because on her user account on the Pro any real-id build opens her real library; that path would need a second macOS user on the Pro and her hands. Not yet confirmed: that a launch without the road's switch holds sync off while the edits are made.
+**The old-client check as put to her.** Her answers: on test builds only (R-1259-9), its test account may be reset (R-1259-10), and it goes as designed, with the publish waiting if the second half fails (R-1259-11). The disposable client is the test library on the Pro with one of the first-run walk's own test accounts, never her library or account. A Debug build of the 1.6 release commit (`1e2e7a2c4`) signs in on the production test road and syncs a few notes; with its sync held off it gets three edits that stay unsent (a new note, a change to a synced note, a new tag on a note); a Debug build of the release commit opens that library; once the server is at marker 16 its first round must send the three; a second, fresh library joins the same account and must show all three, word for word, with no conflict take, no error and nothing in the Trash that was not put there. The first three steps run before the server moves, so a failure is found first; the last two can only run inside the window, between the server update and the publish. What it leaves out, said to her as a narrowing: the real apps and the installer step (Sparkle's update, or the DMG), because on her user account on the Pro any real-id build opens her real library; that path would need a second macOS user on the Pro and her hands. Not yet confirmed: that a launch without the road's switch holds sync off while the edits are made.
+
+**The procedure of record is `notes/plans/vx-1259/old-client-check.md`** (an Opus implementer's batch, headless: eight traces, the 1.6 Debug build, the steps in two windows with their pass lines and stop rules, and a driver tried over temporary folders). Nothing in it has run. What the traces changed in the design above: the launch without the switch does hold sync off, and the procedure uses a closer form of the same hold; the first-run walk script cannot drive either leg, because it ends by resetting the account; the account is `del`, never `std`, which is the release's own; what waits unsent is read from Settings ▸ Data Safety and from the unencrypted copy the app exports.
+
+**The orchestrator's rulings on it** (the numbers are its FOR THE ORCHESTRATOR list):
+
+- **A-1259-1 (its 3) — how sync is held off:** the road's switch with a list that names nobody. It can only ever admit nobody, it is the app's own pinned refusal ("this account isn't a listed test account"), and it shows the count of what waits.
+- **A-1259-2 (its 4) — the account:** `del`.
+- **A-1259-3 (its 5) — which 1.7:** the Debug product on disk, while main's code is identical to its tree. Any app code that lands before the release means a Debug build of the release commit and Window A again.
+- **A-1259-4 (its 6) — giving the dev store back:** every file's md5 compared, no proving launch. The one notice the next launch will show ("This is a different library than the one this Mac last had open") is told to the stage holder at each window's release.
+- **A-1259-5 (its 7) — the two held launches:** both stay, so the count before and after the upgrade is the same number.
+- **A-1259-6 (its 2) — resetting the test account:** asked of her first. Her standing ruling names the first-run walk; this is another walk on the same accounts. **Answered: yes, for every reset the check makes (R-1259-10).**
+- **Its 1 was hers, and is answered: as designed (R-1259-11).** Whether the unsent edits are SENT by the app against the real server can be seen only after the server moves, which cannot be undone. Two things the procedure's cold review changed in how this was first put to her. **The send has been shown headless**, for the engine: the reviewer wrote a test in a scratch clone in which a store at the 1.6 schema with synced rows and the three held edits migrates, is refused at marker 15 with its outbox unchanged, sends at marker 16, and a fresh second client ends equal row for row with no conflict take; it passed there, and failed with one waiting row deliberately lost in a migration. Its limits: the edits are raw SQL through the store's triggers, not 1.6's own operations; it needed two test seams outside the test file, so it is kept as text under `notes/plans/vx-1259/probes/` and lands after the release (VX-1400); it proves the engine, not the app or the real server. **And the rehearsal on a throwaway server costs far more than making a project:** with such a project the launch that holds sync off cannot exist, the tools that read and reset the server are pinned to production, the typing helper refuses the launch, and the project has to be built up to marker 15 first. The choices put to her were these: go as designed, with what a failure in the second window means for the publish settled beforehand; or the rehearsal at that cost. She chose the first, and if the second half fails the publish waits until the cause is understood.
+- **Its 8 (i):** the deploy checklist says the test road "refuses too until the window". The road arms and the round refuses, and a first-run walk started with a 1.7 build before the deploy would write the account's vault before it stopped. So the release's first-run walk runs only after the deploy's verify. The checklist's sentence is corrected on this branch (the procedure's ladder, round 2, finding 8).
+- **A-1259-7 — a Window B that ends on an instrument stop with the send not shown** is R-1259-11's case too: the runner reads where it stands, reports and waits; the orchestrator may order one re-entry at the step's documented point; if the send is still not shown, the publish waits and she decides with what was and was not shown put to her.
+- **A-1259-8 (its 9) — a stop after the send is shown** (the three edits accepted by the real server at B4, but no second library has read them back): the publish waits for her word, with exactly that put to her. It does not hold Window A.
 
 Three more things the release keeps to:
 
