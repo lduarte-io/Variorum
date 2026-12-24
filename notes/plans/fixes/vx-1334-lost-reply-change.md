@@ -730,6 +730,8 @@ The control, no revert picked, is the amendment as committed: "Test run with 38 
 | i | condition 4 asked of every table again | the B1 pin and the M1 pin | RED, 178 issues: B1's pin 86 and M1's 42, nothing else — the red run's own counts |
 | ii | the first deferral moved back behind case 1 | pin 4 (the version-0 order) | RED, 75 issues: pin 4 (19) and pin 7d's upload road (6). The server holds the children live under the note's delete; and at rest the blocks and takes are left alive outside the Trash, on both devices |
 
+**Announced (11:21), not yet run:** iii, on one throwaway build over the committed rule: `parentPutOff` never set (the one line in `push()`'s refused branch). P-1334-B2-1's pin has to go red, and nothing else. Never committed; restored with `git restore --staged --worktree Sources/VariorumCore/Sync/SyncEngine.swift`, `git diff` then empty.
+
 ##### P-1334-B2-1 — a corner the version-0 order does not cover (found by a run, proposed, ruled)
 
 **The shape.** D-4 keeps a put-back note's children back on a refused upload by THEIR version 0. A child that was synced before is at version 1 or more, and a synced paragraph can stand under a note that never was: she makes a note (or a snippets group), moves a paragraph into it, and deletes it, all before a sync; the upload lands and its reply is lost; she puts it back; the next sync is an UPLOAD.
@@ -759,7 +761,12 @@ So nothing is lost while the note is in the Trash, and one Put back mends it. If
 >
 > WHY NOT OPTION 2. Putting off every refused own delete met by a put-back would be simpler, but it would split every undone or redone structural act across two rounds: the source's take would go up while the revived piece waited for a download, and until that device's next round the other devices would read the note with words missing. Option 1 confines the wait to the one case that needs it. Option 3 is refused: the narrowing introduced the corner, so the narrowing closes it.
 
-Built as told: the throwaway script becomes a standing pin, seen red first; the flag is `push()`'s own state, read where `refusalMustWait` is asked; `Sync/Merge.swift` untouched; a revert of its own. PENDING: the build, its green, the revert.
+Built as told: the throwaway script becomes a standing pin, seen red first; the flag is `push()`'s own state, read where `refusalMustWait` is asked; `Sync/Merge.swift` untouched; a revert of its own. PENDING: its green, the revert.
+
+**The rule as built** (`Sync/SyncEngine.swift` alone). `push()` holds `parentPutOff`, handed into each chunk and back out of it, so it lives across chunks and iterations and ends with the call. `refusalMustWait` reads it: a deleted server row over a live local one waits at version 0, as before; with a parent put off it also waits when it is this device's own delete one step up (`SentRows.holds`) and not itself a `container`, `reading` or `tag` row. Those three, above version 0, are judged as today: case 1 would not keep them, so the ruling's rule does not name them. The three names stand in two places now, here (`deathTakesAFamily`) and in `isOwnDeleteMeetingAPutBack`, since `Merge.swift` was to stay untouched; the doc of the one points at the other.
+
+**Who reads `deferred`.** `PushReport.deferred` has one reader in production, `SyncScheduler` (`status.pushDeferredCount = pushReport.deferred`). `Status.pushDeferredCount` has none: no face, row, state or wording under `App/` or `Tools/` names it (the one mention there is a comment in `SyncStalledRowTests`), and in the core only `SyncSchedulerTests` reads it. The scheduler asks for no follow-up round by it. A row put off by this rule adds one to it, stays in the outbox and so in `pendingPushCount`, and makes no progress in the drain, exactly as a row put off at version 0 does. No face or wording differs.
+
 
 **The pin, red first.** `LostReplyStandingRuleTests/aSyncedParagraphNeverReachesTheServerAheadOfItsNewHomesOwnDelete`, two cells: a note, and a snippets group (the same road: both are `container` rows, and `moveBlock`, `deleteContainer` and `restoreContainer` are one set of operations). On `368507d34`'s sources (11:19):
 
