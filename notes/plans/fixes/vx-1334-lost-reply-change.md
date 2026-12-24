@@ -822,6 +822,12 @@ None. `LostReplyEdgeTests.swift`'s 7e gained a cell, as briefed; `LocalMachinery
 - By reading: a `lens` row's death takes its picks with it, so D-4's reason for the three tables would fit a fourth. She has no door that puts back a lens she deleted herself; an undo or a redo of an AI client's saved or deleted lens does (`reviveSavedLens`). With its upload unheard, the lens and each of its picks are now kept as she left them, row by row; a pick another device added in the gap would stay dead. That is the state she has today when the reply is heard, and no words are in it.
 - A slip of this batch's own, mended: its record script cut the brief above from its deliverables line on (`1e06bdf04` to `4a5019404`). The brief is restored from `2c58f2cab` byte for byte; nothing else of the file was touched.
 
+##### After the verification — one home for the three table names (as ruled below)
+
+- **What moved:** `deathTakesAFamily` from `SyncEngine.swift` to `Merge.swift`, beside `isOwnDeleteMeetingAPutBack`, with the list and the whole reason in its doc; `isOwnDeleteMeetingAPutBack` and `push`'s refused branch both ask it, and the literal stands once under `Sync/`. No behaviour changed. "The rule as built" above says two places: that was so until this.
+- **The lost-reply suites** (11:40): "Test run with 39 tests in 6 suites passed after 1.930 seconds with 50 known issues."
+- **The engine suites, by the same filter as above** (11:40): "Test run with 604 tests in 104 suites passed after 17.693 seconds with 52 known issues."
+
 #### BATCH 2 — the orchestrator's verification and rulings (2026-12-24)
 
 The builder's record is accepted. Checked, not trusted: the tree clean and pushed at `46b7afa10`; against `2c58f2cab` this file shows insertions only, so the brief the builder's script had cut is whole again; nothing running; the diff under `Sources` read line by line.

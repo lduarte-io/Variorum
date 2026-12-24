@@ -81,22 +81,26 @@ extension SyncEngine {
         return local.contentDigest != returned
     }
 
-    /// Her delete of a NOTE, a BOOK or a TAG, uploaded with its reply lost,
-    /// comes back to a row put back since (P-1334-1). It takes the merge, so
-    /// the delete wins: a note or a book is whole in the Trash on one stamp,
-    /// where one Put back returns all of it, and a tag, which has no Trash, is
-    /// deleted.
+    /// **THE PARENTS: a note, a book and a tag.** Each one's own death
+    /// takes a family that only its own put-back returns. Another device may
+    /// already have honoured the delete, and what its cascade took does not
+    /// come back with the parent alone; a rule about one row cannot answer for
+    /// the family.
     ///
-    /// Those three because each one's own death takes a family that only its
-    /// own put-back returns. Another device may already have honoured the
-    /// delete, and what its cascade took does not come back with the parent
-    /// alone; a rule about one row cannot answer for the family.
-    ///
-    /// No other table's: there a dead row is one row of an act (a placement a
-    /// merge released, a half a divide's undo took back, a membership a swap
-    /// replaced, a tag taken off a note), and she has turned the whole act
-    /// round. Its other rows are kept as she left them, so this one is too, or
-    /// the act would stand in half with words on no surface.
+    /// No other table is one: there a dead row is one row of an act (a
+    /// placement a merge released, a half a divide's undo took back, a
+    /// membership a swap replaced, a tag taken off a note). When she has turned
+    /// the act round, its other rows are kept as she left them, so this one is
+    /// too, or the act would stand in half with words on no surface.
+    static func deathTakesAFamily(_ table: String) -> Bool {
+        ["container", "reading", "tag"].contains(table)
+    }
+
+    /// Her delete of a note, a book or a tag (`deathTakesAFamily`), uploaded
+    /// with its reply lost, comes back to a row put back since (P-1334-1). It
+    /// takes the merge, so the delete wins: a note or a book is whole in the
+    /// Trash on one stamp, where one Put back returns all of it, and a tag,
+    /// which has no Trash, is deleted.
     ///
     /// "Put back" is read as `merge` reads live: a tag the fold retired
     /// PROVISIONALLY in this transaction (B1) counts as the live row it was,
@@ -105,7 +109,7 @@ extension SyncEngine {
     private static func isOwnDeleteMeetingAPutBack(
         local: SyncRow, server: SyncRow, touched: TouchedRows
     ) -> Bool {
-        guard ["container", "reading", "tag"].contains(server.table) else { return false }
+        guard deathTakesAFamily(server.table) else { return false }
         return server.isTombstoned
             && (!local.isTombstoned || touched.provisionalTagIDs.contains(local.rowID))
     }

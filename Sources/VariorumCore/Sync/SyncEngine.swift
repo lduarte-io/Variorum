@@ -458,14 +458,14 @@ public struct SyncEngine: Sendable {
     /// device's own and go up live, ahead of the note's delete that has yet to
     /// land here and take it down. The download brings the note's row first.
     ///
-    /// ONCE A PARENT IS PUT OFF (`parentPutOff`: a note's, a book's or a tag's
-    /// own row, which drains ahead of its children), so is every later row of
-    /// the same push whose current state is this device's own delete, one step
-    /// up, while the local row is live, whatever its version: a synced
-    /// paragraph moved into that note before it was deleted stands above
-    /// version 0 and would go up live the same way. The download then decides
-    /// the family, the parent first. With no parent put off nothing more
-    /// waits, so the rows of a divide or a merge she turned round go up
+    /// ONCE A PARENT IS PUT OFF (`parentPutOff`; `deathTakesAFamily` says which
+    /// rows are parents, and each drains ahead of its children), so is every
+    /// later row of the same push whose current state is this device's own
+    /// delete, one step up, while the local row is live, whatever its version:
+    /// a synced paragraph moved into that note before it was deleted stands
+    /// above version 0 and would go up live the same way. The download then
+    /// decides the family, the parent first. With no parent put off nothing
+    /// more waits, so the rows of a divide or a merge she turned round go up
     /// together (P-1334-B2-1).
     private func refusalMustWait(
         _ db: Database, local: SyncRow, current: SyncRow, parentPutOff: Bool
@@ -477,13 +477,6 @@ public struct SyncEngine: Sendable {
         else { return false }
         return try SentRows.holds(
             db, table: current.table, rowID: current.rowID, digest: current.contentDigest)
-    }
-
-    /// The rows whose own death takes a family that only their own put-back
-    /// returns: the three `isOwnDeleteMeetingAPutBack` asks about, for the
-    /// reason given there.
-    private static func deathTakesAFamily(_ table: String) -> Bool {
-        ["container", "reading", "tag"].contains(table)
     }
 
     private struct ChunkResult: Sendable {
