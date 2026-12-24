@@ -7,12 +7,14 @@
   time as a plain field in the app. Open: the wait is the note's call for the caret while the box's keyboard
   leaves, shown on the simulator. The diagnosis is on VM-77 and the finding on VM-79; both stay open.
 - **Her two questions (Q-5, Q-6) are unanswered.** Her page moved with the tab: `questions/L-capture-2.md` in the
-  wave's folder of the business repo, its facts brought up to date after the turn. **No fix is briefed or built
+  wave's private records in the business repo, its facts brought up to date after the turn. **No fix is briefed or built
   before her own words.** If she chooses the box and the shelf only, the shell's band and keyboard floor are asked
   of her again.
-- **Next, none of it waiting on her:** row K's comment (the record's §10.7, "Row K, after the turn"); then the cold
-  review of the measuring code, the first stage's ladder (Units S and T), a fresh Opus reviewer a round,
-  `notes/REVIEW_PROMPT.md` verbatim. Her answers then decide between the fix (Unit F, a second stage with its own
+- **Next, none of it waiting on her:** row K's comment is done. The first stage's ladder (Units S and T) has had
+  its first round (the record's §14.1: no blocker, one major, five minor, four nits, each ruled). Its major: the
+  tap's wait is shown to be the keyboard's own for a later tap only, and the launch's first keyboard is not
+  attributed. So part four of Unit S is owed (§10.8: the review's fixes in the measuring code, and a launch whose
+  first keyboard is a plain field, with one short stage turn), then round 2 with a fresh reviewer. Her answers then decide between the fix (Unit F, a second stage with its own
   ladder; the orchestrator reads umbrella 5's plan, audit F §1 and §10, the VM-64 record's first section and the
   box's and the shelf's code itself before it briefs anything) and the close.
 - **Owed before a merge is asked for:** main merged in while no builder is live; the phone's Release compile again
@@ -30,7 +32,7 @@ successor tabs for a lead at its context limit (her word to the wave coordinator
 answers to the name `L-capture` toward `dec23-stage` (the same place in its queue, the same claim name
 `vm-296-capture`, the same promises). The old tab holds no claim, runs no build and no builder, and leaves nothing
 uncommitted. **Read first:** the top block of the memory note `vm-296-run-state.md`, this file whole, and the
-coordinator's corrections (`waves/dec23-wave/assignments/L-capture-2.md` in the business repo; where its points 2, 5
+coordinator's corrections (kept with the wave's private records in the business repo; where its points 2, 5
 and 6 are overtaken, "What changed since the corrections" below says how).
 
 **What changed since the corrections were written (all verified by the old tab):**
@@ -90,7 +92,7 @@ wins where they differ). You never implement. One Opus builder or one Opus cold 
 - **The stage** (every `xcodebuild test`, every simulator boot, every app launch, the merge) is the session named
   `dec23-stage`'s. REQUEST, then READY, then its GO with the exact claim line, then release with the run's own result
   line. It also holds and frees app builds; a hold binds your builder too.
-- **The wave coordinator** is the session named "Variorum 2.0 wave coordination". One or two lines to it when a
+- **The wave coordinator** is its own session (the memory note names it). One or two lines to it when a
   question waits on her, when you are blocked, when you ask for a merge, when you stop.
 - **The phone editor's study** is the session `P-phone`. It asks her for the one sitting with her phone; this run's
   readings ride it. Reach it through the coordinator.
@@ -123,7 +125,7 @@ with Open and not fixed (the record's §2). Nothing under `Features/Write/` or `
 | The next stage turn | owed: the control alone in a clean stretch, the Open suite with one Debug mark in `MobileTiming.noteRendered()` and a Debug-only act that puts the keyboard away, the Open's recording (the rulings are §10.5). About twenty minutes; REQUEST it from `dec23-stage` with a FRESH builder briefed from §10.3, §10.5 and §10.2 | §10.5 |
 | Unit F (the fix) | not started; waits on Q-5. If she says yes: the builder proposes the design first (one motion for the rise, in the box and the shelf), the architect rules, a count or a frame check red on today's tree, then the ladder. The hosted stand-in is mended then, as the pin | the record's §9, §10.5 |
 | Her phone's build | she chose to install 1.7 as built, with the coverage counters (her words in the release run's tab, 2026-12-24). Every phone reading before and after is on an instrumented build; a build without them is what would make a clean comparison possible | the record's §3.8 |
-| Her questions page for this tab | `waves/dec23-wave/questions/L-capture.md` in the business repo; rewrite and commit it by path when a question opens, changes or is answered | read it |
+| Her questions page for this tab | in the business repo, among the wave's private records (the memory note has its path); rewrite and commit it by path when a question opens, changes or is answered | read it |
 | Unit M (her phone, the pooled sitting) | requested through the coordinator; what P-phone keeps is owed back | the record's ledger rows 3 and 5 |
 | The product read by a fresh reader | owed before the run is called complete (the coordinator arranges it) | the wave's accepted lineup |
 
@@ -185,22 +187,26 @@ round, findings repo-first).
 - The trace's side findings are ticketed (the record's ledger row 8a), the editor's ones seated for the editor's
   study.
 - The Release compile of the phone only (the simulator SDK, unsigned) at the tip, its result line quoted, before the
-  merge request. The merge waits for 1.7's release and for `dec23-stage`'s GO.
+  merge request. The merge waits for the product read and for `dec23-stage`'s GO (1.7 is released).
 - What was noticed that would make the app better for a writer goes to the coordinator.
 
 ## The paste-ready kickoff for a successor
 
-> You are the successor orchestrator of the run VM-296 (tab `L-capture`): the phone's capture box lags, VM-79 and
-> VM-77, a lead in the wave Lillian accepted on 2026-12-23. Run it under `/architect-phase`; the run ticket and its
-> two members exist, so mint nothing. Before anything else read, in this order and yourself: the wave's accepted
-> lineup (the coordinator gives its path; "Rules for every tab" and the section "L-capture"); CLAUDE.md;
-> `~/dev/variorum-vm-296/notes/plans/fixes/vm-296-orchestrator-handoff.md` whole; the record
-> `notes/plans/fixes/vm-296-capture-box-lags.md` whole (you are continuing an open effort); the summary and §7 of
-> `notes/plans/fixes/vm-296-open-trace.md`; the memory file `vm-296-run-state.md`. Verify the handoff's state table
-> line by line against git before you rely on it. Then announce yourself to `dec23-stage` and to the session
-> "Variorum 2.0 wave coordination" as the successor, in two lines; what is next is the one owed simulator turn (correct the queued request with
-> `dec23-stage`, do not send a new one) and recording her answers to the two open questions; build no fix before
-> she has answered in her own words. Never use the
-> Variorum MCP tools. Ask her in plain chat, never in a dialog. Her scope does not widen: measure both lags, fix
-> the tap only if today's layout allows it without touching the editor, only trace Open; and she has been promised
-> a word before anything is fixed.
+*(Rewritten 2026-12-24 by the successor tab, after the second turn and the ladder's first round; the earlier text
+asked for a simulator turn that has since run.)*
+
+> You are the successor orchestrator of the run VM-296: the phone's capture box lags, VM-79 and VM-77, a lead in
+> the wave Lillian accepted on 2026-12-23. Run it under `/architect-phase`; the run ticket and its two members
+> exist, so mint nothing. Before anything else read, in this order and yourself: the wave's accepted lineup (the
+> coordinator gives its path; its rules for every tab and this tab's section); CLAUDE.md; the memory note
+> `vm-296-run-state.md`, its top block first; `notes/plans/fixes/vm-296-orchestrator-handoff.md`, its first block;
+> the record `notes/plans/fixes/vm-296-capture-box-lags.md` whole (you are continuing an open effort), with §9,
+> §3.11, §3.12, §11 and §14 as the current state; `notes/plans/fixes/vm-296-review-round-1.md`. Verify the record's
+> LIVE STATUS against git before you rely on it. Then tell the stage holder and the wave coordinator in two lines
+> that you have taken over, under the name the coordinator gives you; the claim name stays `vm-296-capture`.
+> What is open is in the record's §9 and its ledger: part four of Unit S (§10.8: the review's fixes in the measuring
+> code and the launch's first keyboard read for a plain field, with one short stage turn) and round 2 of the
+> ladder; her answers to Q-5 and Q-6, recorded in §12 as she gives them; then the fix or the close. Build no fix
+> and brief none before she has answered in her own words. Never use the Variorum MCP tools. Ask her in plain
+> chat, never in a dialog. Her scope does not widen: measure both lags, fix the tap only if today's layout allows
+> it without touching the editor, only trace Open.

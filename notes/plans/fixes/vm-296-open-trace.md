@@ -3,6 +3,11 @@
 **STATUS: DONE — 2026-12-24. The two roads are traced, her phone's new readings are laid against the code, and the
 candidates are ranked with the reading that settles each. The cause of the even wait is SUSPECTED, not shown.**
 
+**Since this was written (the run's second simulator turn, 2026-12-24):** the deciding reading, group F, was made on the
+simulator. An Open with the keyboard already put away is fast, and the wait lies in the note's call for the caret while the
+box's keyboard leaves: candidate 1's condition and candidate 4's place. The record's §3.12 has the reading. The body below is
+kept as the reading it was, so where it calls the cause suspected or candidate 4 nearly ruled out, §3.12 wins.
+
 **In short.**
 - An Open that takes 682 ms spends about 10 in the filing, about 600 before the note's screen is built for the last time, and
   at most 83 from there to her words. The keyboard's rise is the 490 or so after that (§6.2).
