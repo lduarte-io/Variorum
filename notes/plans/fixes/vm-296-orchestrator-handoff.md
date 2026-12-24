@@ -1,8 +1,20 @@
 # VM-296 — the orchestrator's handoff (drafted early, kept current)
 
-**STATUS: READY FOR A SUCCESSOR, 2026-12-24 05:00.** The first orchestrator (tab `L-capture`) has reached the seam it
-named: the first simulator readings are recorded and read, and two questions are with her. Its context is near its
-limit. A successor starts from this file; until one announces itself the first tab still answers messages. The run's record is `notes/plans/fixes/vm-296-capture-box-lags.md`; this file never repeats it.
+**STATUS: THE SAME TAB GOES ON, 2026-12-24 05:02.** The first orchestrator (tab `L-capture`) reached the seam it
+named: the first simulator readings are recorded and read, and two questions are with her. The wave coordinator
+starts no successor tab; when this tab's conversation is summarized it continues from this file. **After any
+summary, before doing anything: re-read the top block of the memory note `vm-296-run-state.md`, this file whole,
+and the coordinator's corrections** (`waves/dec23-wave/assignments/L-capture-2.md` in the business repo), and tell
+the coordinator it is done.
+
+**Three corrections that bind, from a cold read of this file (2026-12-24):**
+1. The plain-field comparison is NOT established: every control reading was spoiled. Say only what is measured; the
+   clean control is taken in the owed turn.
+2. No row is marked PENDING. What is next is the ONE owed simulator turn; its request is corrected with
+   `dec23-stage`, never sent anew; ask it for the build state before anything that builds. Use a FRESH builder.
+3. "A word before anything is fixed" is not kept by having asked. No fix is briefed or built until she has answered
+   in her own words. If she chooses the box and the shelf only, the shell's keyboard floor is outside it and is
+   asked again. The section "Then the judgment" below is SUPERSEDED by the record's §3.11 wherever they differ. The run's record is `notes/plans/fixes/vm-296-capture-box-lags.md`; this file never repeats it.
 
 ## The role, as it stands
 
@@ -62,7 +74,7 @@ with Open and not fixed (the record's §2). Nothing under `Features/Write/` or `
 6. On one Open: when do the rebuilds fall, is the main thread held or idle in the wait, and does the page come in
    empty?
 
-**Then the judgment.** If the box matches the control in time and the frames show no jump, VM-79's re-layout is not
+**Then the judgment (SUPERSEDED by the record's §3.11 wherever they differ).** If the box matches the control in time and the frames show no jump, VM-79's re-layout is not
 what she feels: tell her so, record on VM-79 that its fix is the rebuild's, and build nothing. If the frames show
 the grow-then-shrink, or the counts show the pages built several times a rise, candidate cures in today's layout
 exist and none needs the box's rebuild; each is the architect's to weigh against the edge before a brief is written:
@@ -116,7 +128,9 @@ round, findings repo-first).
 > `notes/plans/fixes/vm-296-capture-box-lags.md` whole (you are continuing an open effort); the summary and §7 of
 > `notes/plans/fixes/vm-296-open-trace.md`; the memory file `vm-296-run-state.md`. Verify the handoff's state table
 > line by line against git before you rely on it. Then announce yourself to `dec23-stage` and to the session
-> "Variorum 2.0 wave coordination" as the successor, in two lines, and take up the first PENDING row. Never use the
+> "Variorum 2.0 wave coordination" as the successor, in two lines; what is next is the one owed simulator turn (correct the queued request with
+> `dec23-stage`, do not send a new one) and recording her answers to the two open questions; build no fix before
+> she has answered in her own words. Never use the
 > Variorum MCP tools. Ask her in plain chat, never in a dialog. Her scope does not widen: measure both lags, fix
 > the tap only if today's layout allows it without touching the editor, only trace Open; and she has been promised
 > a word before anything is fixed.

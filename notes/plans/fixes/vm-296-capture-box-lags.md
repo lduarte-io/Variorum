@@ -231,9 +231,11 @@ at the recorded tap's frames itself; they show what the frame table says.
 - **The wait for the keyboard is the keyboard's.** From the caret to the keyboard up: 468 ms on the simulator (the
   app's own span 456.5 ms; her phone's median is 456 ms). Of it 396 ms is the system's rise, from the keyboard
   announced to up. Everything the tap sets off in the app is over 187 ms after the finger comes down, and nothing
-  counted runs in the last 380 ms of the rise. The Library's plain search field reads the same order. So VM-79's
-  re-layout does not lengthen the wait: H2 is not what the number is, H4 is. Owed for the last word: the control's
-  times in a clean stretch (all seven fell in a spoiled one).
+  counted runs in the last 380 ms of the rise. So the system's rise is most of the number, and what the app is
+  counted doing ends before most of it: that much is measured. **Not measured: the box against a plain field.** All
+  seven readings of the Library's search fell in a spoiled stretch (they were of the same order, 483 ms from the
+  caret to up, and prove nothing). Until a clean control is read, "the box is no slower than a plain field" is not
+  established, and H2 is unlikely, not refuted. The clean control is owed in the next turn.
 - **What the app adds is on screen.** In the first 300 ms the box's dashed frame vanishes, an empty band jumps in
   where the bar will end, the bar is drawn over the box's hint, the hint and the caret are gone for a frame, and a
   flat frame appears and grows up over the book rows. H3, as "it looks wrong while it rises", is shown.
@@ -247,7 +249,9 @@ at the recorded tap's frames itself; they show what the frame table says.
 **It would make the tap look right; it would not make the keyboard come sooner.** Its pieces: (i) in the box and the
 shelf, the frame must not vanish and regrow, and the split must not be made against the whole screen and then again;
 (ii) the page's foot jumps while the bar rides the keyboard, which is the shell's band for every root keyboard, and a
-change there is asked of her first. Her word is asked before anything is built (Q-5).
+change there is asked of her first. Her word is asked before anything is built (Q-5). **Asking is not her word:** no fix is briefed or built until she
+has answered in her own words, and the orchestrator's recommendation is not her answer. If she chooses the box and
+the shelf only, the shell's band and its keyboard floor are outside it and are asked of her again.
 
 *Open.* On the simulator her words are on screen 755 ms after the press and the note's keyboard is up at 1267 ms
 (her phone: 682 and 1169). The main thread is held, not idle, from about 67 ms to about 770 ms; the rebuilds of the
