@@ -506,20 +506,24 @@ P-1361-B5-1 (the box keeps the tokens and says why) · P-1361-B5-2 (the pad clos
 
 ---
 
-# THE BUILD SESSION (a fourth session; Part 1, the reading, 2026-12-24)
+# THE BUILD SESSION (a fourth session, 2026-12-24)
 
-**Not done (said first):** nothing is compiled and nothing has run. This is a reading of `git diff 1593485f2 HEAD -- App` against the declarations it calls. Every RED and GREEN is still a prediction.
+**Not done (said first):** no hosted run, and nothing is walked. The fixed state is BUILT; the old state is not. Every RED and GREEN of the hosted legs is still a prediction.
 
 ## LIVE STATUS — THE BUILD SESSION
 
 | # | Piece | State |
 |---|---|---|
-| S1 | Every hunk read as a compiler would, product and tests | DONE 2026-12-24 15:37. No line found that will not compile |
+| S1 | Every hunk read as a compiler would, product and tests | DONE 2026-12-24 15:37. It found no line that will not compile, and the build found two, both in the tests (S5) |
 | S2 | The pins read as a reviewer would; the sweep's list against its own patterns | DONE. No pin found that cannot fail, or fails for another reason |
 | S3 | The mends | ONE, in the copy list (two places); no line under `App/` changed |
-| S4 | The left-windows scan as a program, the build, the DEBUG-only text sweep, the exact WINDOW PLAN, O1 | WAITS for BUILD FREE |
+| S4 | The left-windows scan as a print-only program over the tree | DONE 16:38: 925 files, 346 make a window, 0 tests uncovered, nothing unparsed. `RefusalFaceWordsTests` and `RawErrorSweepTests` make no window |
+| S5 | **The fixed state built** into `App/Variorum/DerivedData/vx1361-b3` | **"\*\* TEST BUILD SUCCEEDED \*\*", exit 0, ended 2026-12-24 16:55:47** (begun 16:48:19), from `c73df1045`. Two builds before it failed on one error each, test target only: 16:38:37 to 16:42:39 (mended `c69a23b45`), 16:43:21 to 16:47:58 (mended `c73df1045`). Logs `bft-b5-fixed-1.log` to `-3.log` |
+| S6 | The table renamed on a real in-memory store, headless (O-1361-11) | NEXT. If the store refuses it, the four pins' rig changes and one more small build follows |
+| S7 | The four core-package suites by filter | after S6 |
+| S8 | The DEBUG-only text sweep, the exact WINDOW PLAN, O1 | after S7 |
 
-**Next, at BUILD FREE:** S4 in that order, with the two additions under "For Part 2" below.
+**The two errors the reading missed.** (1) A local function inside a main-actor closure does not take the closure's isolation, so its call of the page model's initializer was refused; it says `@MainActor` now, as other suites' do. (2) A closure whose only `try` stands inside `#expect` is taken for one that does not throw; the read stands before the expectation now. Neither changes what a pin asks.
 
 ## WHAT THE READING CHECKED
 
