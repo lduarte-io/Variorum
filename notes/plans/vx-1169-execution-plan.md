@@ -616,8 +616,58 @@ A gathering's cap is not a cost: an extent is refused on a gathering, and only a
 | B3b-2 | `notes/mcp-invisibility-residuals.md`: A-1169-9's residue | 20 | DONE. Entry 7, under the standing residuals outside the refusal class |
 | B3b-3 | The parity audit: reads rows 2, 3, 4, 9, 10, 14 and the description nit closed in place; act row 15's write half left open | 9 | DONE. Reads rows 11 and 13 untouched |
 | B3b-4 | The guide's MCP chapter: what Read gained; its pins; MCPSpec's sentence on the chapter | 9 | DONE, written; its pin compiled at the bundle (PENDING) and run in the Mac window (PENDING) |
-| B3b-5 | The comment pass over every file the run touched | 9 | NOT STARTED |
-| B3b-6 | The bundle for the next Mac window, built at the last code commit | 29 | NOT STARTED |
+| B3b-5 | The comment pass over every file the run touched | 9 | DONE. `Tools/comment-only`: YES, twelve Swift files; the package builds; the suites below green |
+| B3b-6 | The bundle for the next Mac window, built at the last code commit | 29 | BUILDING at `94af30790` into `App/Variorum/DerivedData/vx1169-3b/` — its result line PENDING |
+
+**NOT DONE in this session, by its brief:** no Mac suite run (the guide's new pin has never run), no read on the Debug door, and no whole run of the MCP module (ledger 28 stays owed). Nothing written in the shared ledgers. The older comment markers in the touched files are left and counted (below).
+
+**What was written where**
+
+- **`notes/MCPSpec.md`** (`9a31634f7`, `1fc59648a`): the bullet THE READS at the file's end; one in-place correction (below); one clause in the standing sentence on the guide's chapter ("…and through VX-1169 (at Read: …)").
+- **`notes/mcp-invisibility-residuals.md`** (`5c617bff2`): entry 7, a waiting row at a book's Arrivals.
+- **`notes/plans/vx-981/mcp-parity-audit.md`** (`c5d5c394a`): reads rows 2, 3, 4, 9, 10 and 14 and the description nit CLOSED in place; act row 15 says its read is built and its write half is open, waiting on the author's seating. Reads rows 11 and 13 untouched.
+- **The guide's MCP chapter** (`1fc59648a`), lesson 3, the Read card, one sentence after the proposing: "It can also see what is starred, locked or sealed, read a note's deleted comments and the names and links of its references (never a file itself), and list the tags on your shared notes and which of those notes wait at a book's Arrivals." **Pins:** none had to move — the card's standing sentence is a pin of its own and stands. One was added beside it in `TutorialMCPChapterTests.lessonThreeHowMuchWhereHowLong`: the sentence, and each clause's truth read from the tool that answers it (its rung and its description's own words). It is compiled by the bundle and has not run.
+- **The comment pass** (`94af30790`).
+
+**The in-place correction in MCPSpec** (the first bullet, on `propose_notes_to_book`; the only one)
+
+- Before: "answering a verdict per note plus the always-present waits sentence and `waiting_count`; the once-grant's spend sits inside the guard with the writes"
+- After: "answering a verdict per note plus the always-present waits sentence (`waiting_count` is `set_book_rule`'s key, beside `matches_wait` — of the matches that write rang, those the client can read — and `list_arrivals`', THE READS below); the once-grant's spend sits inside the guard with the writes"
+- The first bullet's other sentences on `list_wings`, `list_notes`, `list_books`, `read_note`, comments and the tray were read against the code and stand. One that was not true when this run began is true now: "every tool that takes a `wing_id` says `list_wings` gives it" (`show_in_app` did not, F-B3a-3).
+
+**The comment pass**
+
+- **Read:** every comment line this run added in its Swift files, then the docs those lines stand in. `Tools/comment-only --base 1fc59648a --tip HEAD Sources Tests App`: "comment-only: YES — 12 changed Swift file(s), each identical with comments stripped".
+- **Made false or less than exact by this run, corrected:** `listArrivals`' cost (F-B3b-1) and `listTags`' (a granted gathering costs its assembly), `MCPBookFacts.waitingCountKey` (two answers' key now), `beyondReachNotesListedWords` (two answers' sentence now), `ArrivalQueries`' head (the door reads it too).
+- **Found false, not by this run, corrected because the run edited that doc:** `bookArrivals` said an archived waiter is always a note archived after it rang; `proposeNoteToBook` takes an archived note.
+- **Older markers taken out** of the docs this run edited and of three small files whole (`ArrivalQueries`, `CommentQueries`, `TagUsageQueries`): phase, unit and ladder ids, her quoted words, status words. The docs: `assembleReading`, `bookcaseAggregates`, `TrayTake`.
+- **Left and counted:** 159 older comment lines in eight touched files still carry such markers (`ShelfQueries` 67, `ReadingAssembly` 34, `PoolAndTray` 18, `TutorialMCPChapterTests` 16, `MCPPaneCopy` 16, `TutorialSeeder` 6, two with one each). None is this run's. They stand in docs this run never touched, in files VX-1167 will edit too; clearing them is a whole-file pass of its own, as VX-1166 left its own remainder.
+
+**Result lines** (every command at background priority, the machine loaded by other sessions: pass or fail counts, the seconds do not)
+
+- `swift build -j 4`: `Build complete! (142.41 sec)` · `swift build --build-tests -j 4`: `Build complete! (173.33 sec)`, both on `94af30790`.
+- `swift test --filter` over the twenty-three MCP suites that read the descriptions, the catalog and this run's answers, at a width of four (`MCPServerTests`, `MCPListWingsServerTests`, `MCPListArrivalsServerTests`, `MCPListTagsServerTests`, `MCPListingStarsServerTests`, `MCPReadLocksServerTests`, `MCPReadReferencesServerTests`, `MCPReadDeletedCommentsServerTests`, `MCPListBooksFactsOnceTests`, `MCPNarrowAndRevokeServerTests`, `MCPTwoStoreCatalogServerTests`, `MCPDocsTailTests`, `MCPAdviceServerTests`, `MCPArgumentSchemaTests`, `MCPNullIdentifierTests`, `MCPTagDeletionHersAloneTests`, `MCPWireNeutralityTests`, `MCPProviderNeutralityTests`, `MCPWriteServerTests`, `MCPPageAnswerBudgetServerTests`, `MCPShowOfferServerTests`, `MCPUndeclaredArgumentsServerTests`, `MCPProposeServerTests`): `Test run with 160 tests in 23 suites passed after 472.374 seconds.` No test skipped.
+- `swift test --filter` over the core suites on the reads whose docs changed and five suites that scan source text (`ArrivalQueriesTests`, `DeletedCommentsOfBlocksTests`, `TagsWornByNotesTests`, `TagUsageQueriesTests`, `PinBeltTests`, `LetterDriftTests`, `UndoLabelVocabularyTests`, `NoteMemorySeamSourcePinTests`, `SQLiteMemoryStatisticsSourcePinTests`): `Test run with 41 tests in 9 suites passed after 90.759 seconds.` No test skipped.
+- `xcodebuild … build-for-testing`: PENDING.
+
+**Mac suites owed for ledger 29's window, by type name** (none run here)
+
+- The guide and the descriptions: `TutorialMCPChapterTests` (the new sentence and its pin; it also reads the descriptions 3a changed), `DataSafetySearchIndexTests` (scans `Sources/VariorumMCP`).
+- The other suites that seed the guide and read its lessons: `TutorialCurrencyTests` (its search practice needs a word found in one lesson alone; the new sentence does not hold it), `TutorialBookShapeTests`, `TutorialDoorTests`, `TutorialBooksLessonTests`, `TutorialBuildFlavorTests`.
+- The Activity words and the catalog walk: `MCPWingFacesTests` (green in ledger 24's window; the descriptions changed since, its words did not).
+- The wording sweeps: `DeadVocabularyTests`, `VocabularySweepTests`, `CommitVocabularyTests`, `StatusSeamVocabularyTests`, `SnippetsVocabularyTests`, `CopyRegisterPinTests`, `Phase13pCopySweepTests`. The new sentence was read by hand against `DeadVocabularyTests`' list and holds none of it.
+
+**PROVISIONAL sentences** (her wording pass)
+
+- **P-1169-B3b-1 — the guide's sentence on Read**, quoted above. The alternatives: a card of its own for what Read reads; or naming fewer of them.
+- **P-1169-B3b-2 — the ledger's entry 7** and what it promises: that the row says nothing of why, and that the missing `why` marks nothing. It is the text her public copy is checked against.
+
+**Findings**
+
+- **F-B3b-1 (the record and the code disagreed).** A-1169-5, session 2a's record and `listArrivals`' own doc said the read costs "the book's waiting rows". It costs the book's own rows, members and arrivals alike: `Queries.bookArrivals` seeks `reading_post` by the book, and its head says a read of the waiting rows alone would need an index on `(reading_id, status)`. Still bounded by the book, never the corpus (P1), and it is what her own face pays. The spec and the doc now say it; nothing else changed.
+- **F-B3b-2 (the residual is a little wider than A-1169-9 says).** Its words name the three causes that speak of another book. A row rung by a tag or a star can also be waiting because a book beyond reach owns the note (`IntakeDecision`: a plain book bells a note owned elsewhere). That row says its tag or star, and nothing of the owner, so it leaks no more than the same one bit; entry 7 covers both.
+- **F-B3b-3 (false, left: outside this run).** `notes/mcp-invisibility-residuals.md`'s second paragraph says the two-store catalog holds "209 arms". It holds more than twice that. No pin derives the number, so the sentence would read true without it.
+- **F-B3b-4 (left: another ticket's).** MCPSpec's `list_wings` sentence still says "then the switcher's order": VX-1347 and VX-1356 are offered to her as riders.
 
 ## 11. Waiting on her (asked in the L-mcp tab, 2026-12-23, late evening MST)
 
