@@ -50,7 +50,7 @@
 | Her answer on the offered line for people with more than one device (round 2, finding 6) | DONE — not added (R-1259-13) |
 | Her wording review of the Delete Wing confirm's sentence (VX-1331, R-1321-8) | DONE — kept as built (R-1259-14) |
 | Her look (VX-1286) | DONE — 2026-12-24, 00:45 to 01:08, all twelve items answered (HER LOOK) |
-| The old-client upgrade check (R-1259-7) | THE PROCEDURE IS WRITTEN AND THE 1.6 BUILD MADE (`notes/plans/vx-1259/old-client-check.md`); its ladder's round 1 found 5 majors, round 2 found 2 and round 3 found 1, every finding fixed and pinned offline; round 4 is next; NOTHING RUN. Hers, all answered: test builds only (R-1259-9), the reset (R-1259-10), go as designed (R-1259-11) |
+| The old-client upgrade check (R-1259-7) | THE PROCEDURE IS WRITTEN AND THE 1.6 BUILD MADE (`notes/plans/vx-1259/old-client-check.md`); its ladder CLOSED AT ROUND 4: round 1 found 5 majors, round 2 found 2, round 3 found 1 and round 4 none, every finding fixed and pinned offline (167 pins), the last round's fixes read line by line by the orchestrator; NOTHING RUN. Window A waits for VX-1405's merge and a Debug build of main's new tip. Hers, all answered: test builds only (R-1259-9), the reset (R-1259-10), go as designed (R-1259-11) |
 | The release | CLEARED BY HER 2026-12-24 (R-1259-15, R-1259-16). THE FIRST BUILD STOPPED: main does not compile in the Release configuration (VX-1405). Nothing was notarized, published or installed. It resumes when VX-1405 has merged. The server's access token, found dead at 01:15, was replaced by her at 01:33; the marker reads 15 and the grant sweep's baseline is taken |
 
 ## THE SIX FINDINGS

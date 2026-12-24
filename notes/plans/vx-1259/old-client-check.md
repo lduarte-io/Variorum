@@ -438,6 +438,8 @@ Each entry is a place where the design needed a decision. The rulings are the or
 
 **THE LADDER IS CLOSED AT ROUND 4 (no blocker, no major).**
 
+**The orchestrator's check of round 4's fixes, which no later round reads:** each of the nine read line by line against its finding in the diff `6609459de..e32e95a45`, and each stands as ruled: the two lost rows are a FAIL only where A14 and B3 pass them; Settings must be gone before a count is read; A14 reads the refusal's sentence from the row with both numbers; a stop begins with a picture; the product is compared with the release's commit and with main; the account lives in the run folder.
+
 ## THE DRIVER
 
 Four files, taken out of this document by the loop under "Setting up the run folder". They live here, not in `Tools/`, because they serve one check. `probes/oc-driver-pins.zsh.txt` takes them out the same way and pins what can be tried without the screen; run it again after any change to them.
