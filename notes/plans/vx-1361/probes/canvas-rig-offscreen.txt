@@ -1,0 +1,311 @@
+VX-1361 batch 4, the fix session: throwaway probes kept as text. Why the Canvas pins pressed the mouse under the window, and the mended pins read off screen.
+
+Print-only programs, linked to the app library of the built tree. Each window is made deferred and never ordered in; nothing is
+posted, no event is sent to the app, no drag begins. They print and exit. "windows on screen: 0" after each. Each left one small
+preference file named for the program; all were removed.
+
+  python3 gen.py      then  build.sh rig                                   the rig's converter, as it was and as it is now
+  python3 genpins.py  then  build.sh pinsnew, pinsold                      the four pins of a placed card, their own bodies
+  pinsoldstate is pinsnew with the hand doing only what the old gesture did: it writes dragOffsets, and asks dropTarget at the release
+  (build.sh is the one in bookcase-pins-offscreen.txt, with "nice -n 10" for "taskpolicy -b")
+
+The hand in the pins' programs: a press takes the placed card only if there is a view at the point and the point is on the card's
+header; from there it makes the calls the card's gesture makes. So these read the pins and the pictures. They are not the real
+gesture: that is P0's.
+
+What they answered (2026-12-24, 12:03 to 12:05, macOS 27.0.1, the app library of the build made from 5e404f4d2's files):
+--- rig
+== one placed, one waiting, the bank open at the mount (the new pins)
+   the board (0.0, 34.0, 900.0, 576.0), the bank (0.0, 610.0, 900.0, 90.0), waiting 1
+   scroll view 0 (inside 0 others): from (6.0, 634.0), (888.0, 60.0)
+   scroll view 1 (inside 0 others): from (0.0, 34.0), (900.0, 576.0)
+   scroll view 2 (inside 1 others): from (68.0, 120.0), (224.0, 118.0)
+   the card's header, board (180.0, 77.0)
+      as the rig was:  window (186.0, -11.0), canvas (186.0, 711.0), a view there: false
+      as it is now:    window (180.0, 589.0), canvas (180.0, 111.0), a view there: true
+   its grip, board (293.0, 223.0)
+      as the rig was:  window (299.0, -157.0), canvas (299.0, 857.0), a view there: false
+      as it is now:    window (293.0, 443.0), canvas (293.0, 257.0), a view there: true
+   a point far off the board's window, board (5060.0, 60.0)
+      as the rig was:  window (5066.0, 6.0), canvas (5066.0, 694.0), a view there: false
+      as it is now:    nil
+   windows on screen: 0
+== one placed, one waiting, the bank opened after the mount
+   the board (0.0, 34.0, 900.0, 576.0), the bank (0.0, 610.0, 900.0, 90.0), waiting 1
+   scroll view 0 (inside 0 others): from (0.0, 34.0), (900.0, 576.0)
+   scroll view 1 (inside 1 others): from (68.0, 120.0), (224.0, 118.0)
+   scroll view 2 (inside 0 others): from (6.0, 634.0), (888.0, 60.0)
+   the card's header, board (180.0, 77.0)
+      as the rig was:  window (180.0, 589.0), canvas (180.0, 111.0), a view there: true
+      as it is now:    window (180.0, 589.0), canvas (180.0, 111.0), a view there: true
+   its grip, board (293.0, 223.0)
+      as the rig was:  window (293.0, 443.0), canvas (293.0, 257.0), a view there: true
+      as it is now:    window (293.0, 443.0), canvas (293.0, 257.0), a view there: true
+   a point far off the board's window, board (5060.0, 60.0)
+      as the rig was:  window (5060.0, 606.0), canvas (5060.0, 94.0), a view there: false
+      as it is now:    nil
+   windows on screen: 0
+== one placed, none waiting, the bank open (droppingACardOnTheStripReturnsItToTheBank)
+   the board (0.0, 34.0, 900.0, 584.0), the bank (0.0, 618.0, 900.0, 82.0), waiting 0
+   scroll view 0 (inside 0 others): from (0.0, 34.0), (900.0, 584.0)
+   scroll view 1 (inside 1 others): from (68.0, 120.0), (224.0, 118.0)
+   the card's header, board (180.0, 77.0)
+      as the rig was:  window (180.0, 589.0), canvas (180.0, 111.0), a view there: true
+      as it is now:    window (180.0, 589.0), canvas (180.0, 111.0), a view there: true
+   its grip, board (293.0, 223.0)
+      as the rig was:  window (293.0, 443.0), canvas (293.0, 257.0), a view there: true
+      as it is now:    window (293.0, 443.0), canvas (293.0, 257.0), a view there: true
+   a point far off the board's window, board (5060.0, 60.0)
+      as the rig was:  window (5060.0, 606.0), canvas (5060.0, 94.0), a view there: false
+      as it is now:    nil
+   windows on screen: 0
+== one never placed, the bank closed (CanvasDragTrackingTests)
+   the board (0.0, 34.0, 900.0, 666.0), the bank closed, waiting 1
+   scroll view 0 (inside 0 others): from (0.0, 34.0), (900.0, 666.0)
+   scroll view 1 (inside 1 others): from (48.0, 100.0), (224.0, 118.0)
+   the card's header, board (160.0, 57.0)
+      as the rig was:  window (160.0, 609.0), canvas (160.0, 91.0), a view there: true
+      as it is now:    window (160.0, 609.0), canvas (160.0, 91.0), a view there: true
+   its grip, board (273.0, 203.0)
+      as the rig was:  window (273.0, 463.0), canvas (273.0, 237.0), a view there: true
+      as it is now:    window (273.0, 463.0), canvas (273.0, 237.0), a view there: true
+   a point far off the board's window, board (5040.0, 40.0)
+      as the rig was:  window (5040.0, 626.0), canvas (5040.0, 74.0), a view there: false
+      as it is now:    nil
+   windows on screen: 0
+--- pinsnew (the mended rig, the fixed state)
+== aPlacedCardOverTheOpenBankIsSeenAndTheBankLights, light
+   yes 175 premise: a release here unplaces
+   yes 181 the card hangs at the pointer
+   yes 184 wearing its words
+   yes 187 the light runs round the whole bank: Optional((0.25, 610.25, 899.5, 89.5)) of (0.0, 610.0, 900.0, 90.0)
+   yes 193 the release did what the light said
+-> as the pin asks, 1.4 s, windows on screen: 0
+== aPlacedCardOverTheOpenBankIsSeenAndTheBankLights, dark
+   yes 175 premise: a release here unplaces
+   yes 181 the card hangs at the pointer
+   yes 184 wearing its words
+   yes 187 the light runs round the whole bank: Optional((0.25, 610.25, 899.5, 89.5)) of (0.0, 610.0, 900.0, 90.0)
+   yes 193 the release did what the light said
+-> as the pin asks, 1.4 s, windows on screen: 0
+== overTheBoardTheCardIsItsOwnImageAndTheBankIsDark
+   yes 203 premise: this is the board
+   yes 209 premise: the card itself is at the pointer
+   yes 211 no second image beside it
+   yes 213 the bank is dark
+-> as the pin asks, 1.4 s, windows on screen: 0
+== theLightAndTheImageGoWhenTheCardLeavesTheBankAndAtTheRelease
+   yes 244 premise: over the bank it is lit
+   yes 246 premise: and the card is seen
+   yes 248 back over the board: dark
+   yes 250 back over the board: no chip left over the bank
+   yes 257 the light is out
+   yes 259 nothing hangs where it was let go
+-> as the pin asks, 1.9 s, windows on screen: 0
+== done, 0 not as asked
+--- pinsold (the converter as it was; the 37 lines "pressed at (186.0, -11.0): no view there" left out)
+== aPlacedCardOverTheOpenBankIsSeenAndTheBankLights, light
+   yes 175 premise: a release here unplaces
+   NO  stopped: Missing(what: "the drag took hold of the card: pressed at (186.0, -11.0) of the window, (900.0, 732.0)")
+-> NOT as the pin asks (1), 5.0 s, windows on screen: 0
+== aPlacedCardOverTheOpenBankIsSeenAndTheBankLights, dark
+   yes 175 premise: a release here unplaces
+   NO  stopped: Missing(what: "the drag took hold of the card: pressed at (186.0, -11.0) of the window, (900.0, 732.0)")
+-> NOT as the pin asks (1), 4.6 s, windows on screen: 0
+== overTheBoardTheCardIsItsOwnImageAndTheBankIsDark
+   yes 203 premise: this is the board
+   NO  stopped: Missing(what: "the drag took hold of the card: pressed at (186.0, -11.0) of the window, (900.0, 732.0)")
+-> NOT as the pin asks (1), 4.5 s, windows on screen: 0
+== theLightAndTheImageGoWhenTheCardLeavesTheBankAndAtTheRelease
+   NO  stopped: Missing(what: "the drag took hold of the card: pressed at (186.0, -11.0) of the window, (900.0, 732.0)")
+-> NOT as the pin asks (1), 4.8 s, windows on screen: 0
+== done, 4 not as asked
+--- pinsoldstate (the mended rig, the old gesture's calls)
+== aPlacedCardOverTheOpenBankIsSeenAndTheBankLights, light
+   yes 175 premise: a release here unplaces
+   NO  181 the card hangs at the pointer
+   NO  184 wearing its words
+   NO  187 the light runs round the whole bank: nil of (0.0, 610.0, 900.0, 90.0)
+   yes 193 the release did what the light said
+-> NOT as the pin asks (3), 1.5 s, windows on screen: 0
+== aPlacedCardOverTheOpenBankIsSeenAndTheBankLights, dark
+   yes 175 premise: a release here unplaces
+   NO  181 the card hangs at the pointer
+   NO  184 wearing its words
+   NO  187 the light runs round the whole bank: nil of (0.0, 610.0, 900.0, 90.0)
+   yes 193 the release did what the light said
+-> NOT as the pin asks (3), 1.4 s, windows on screen: 0
+== overTheBoardTheCardIsItsOwnImageAndTheBankIsDark
+   yes 203 premise: this is the board
+   yes 209 premise: the card itself is at the pointer
+   yes 211 no second image beside it
+   yes 213 the bank is dark
+-> as the pin asks, 1.4 s, windows on screen: 0
+== theLightAndTheImageGoWhenTheCardLeavesTheBankAndAtTheRelease
+   NO  244 premise: over the bank it is lit
+   NO  246 premise: and the card is seen
+   yes 248 back over the board: dark
+   yes 250 back over the board: no chip left over the bank
+   yes 257 the light is out
+   yes 259 nothing hangs where it was let go
+-> NOT as the pin asks (2), 2.0 s, windows on screen: 0
+== done, 8 not as asked
+
+=== gen.py
+import subprocess,re
+R='<repo>/'
+F='App/Variorum/VariorumTests/CanvasDragTests.swift'
+old=subprocess.run(['git','-C',R,'show','a6200a165:'+F],capture_output=True,text=True,check=True).stdout
+new=open(R+F,encoding='utf-8').read()
+def part(s,a):
+    i=s.index(a); return s[i:s.index('    func send(_ type',i)]
+def rig(name,body): return '@MainActor struct '+name+' {\n    let window: NSWindow\n    let hosting: NSView\n    let model: CanvasViewModel\n'+body+'}\n'
+o=rig('OldRig',part(old,'    private var documentView: NSView? {'))
+n=rig('NewRig',part(new,'    private var boardDocument: NSView? {'))
+assert not re.search(r'orderFront|orderOut|makeKey|sendEvent|nextEvent',o+n)
+sup=open(R+'App/Variorum/VariorumTests/EditorTestSupport.swift').read()
+seed=sup[sup.index('struct SeededGenerator'):]; seed=seed[:seed.index('\n}\n')+3]
+open('rig/Rigs.swift','w').write('import AppKit\nimport Foundation\nimport SwiftUI\nimport VariorumCore\n@testable import Variorum\n'+o+n)
+open('rig/Main.swift','w').write('import AppKit\nimport Foundation\nimport SwiftUI\nimport Dependencies\nimport GRDB\nimport VariorumCore\n@testable import Variorum\n'+seed+'''
+@MainActor func pump(_ s: TimeInterval) { RunLoop.main.run(until: Date().addingTimeInterval(s)) }
+@MainActor func settle(_ v: NSView, _ turns: Int = 6) async { for _ in 0..<turns { v.layoutSubtreeIfNeeded(); pump(0.03); await Task.yield(); try? await Task.sleep(for: .milliseconds(15)) } }
+@MainActor func scrolls(_ v: NSView, _ depth: Int = 0) -> [(NSScrollView, Int)] { (v is NSScrollView ? [(v as! NSScrollView, depth)] : []) + v.subviews.flatMap { scrolls($0, depth + (v is NSScrollView ? 1 : 0)) } }
+/// `cards`: how many; `placed`: how many of them have a place; `bank`: open at the mount.
+@MainActor func look(_ name: String, cards: Int, placed: Int, bank: Bool, openLater: Bool = false) async throws {
+    print("== " + name)
+    let db = try AppDatabase.inMemory()
+    try await withDependencies {
+        $0.database = db; $0.uuid = .incrementing; $0.date = DateGenerator { Date(timeIntervalSince1970: 1_782_864_000) }
+        $0.withRandomNumberGenerator = WithRandomNumberGenerator(SeededGenerator(seed: 1359))
+    } operation: { @MainActor in
+        let session = AppSession(database: db)
+        let (pool, first) = try await session.runner.run { ops -> (String, String) in
+            let pool = try ops.createPool(title: "board")
+            var ids: [String] = []
+            for i in 0..<cards { ids.append(try ops.newBlock(in: pool.id, text: i == 0 ? "placed card" : "waiting card", at: .end).block.id) }
+            for i in 0..<placed { _ = try ops.setCanvasPosition(container: pool.id, block: ids[i], x: 40 + Double(i) * 280, y: 40) }
+            return (pool.id, ids[0])
+        }
+        NoteMemoryDefaults.store.set(bank, forKey: "canvasBankOpen.\\(pool)")
+        let model = CanvasViewModel(session: session, containerID: pool)
+        let window = NSWindow(contentRect: NSRect(x: 120, y: 120, width: 900, height: 700), styleMask: [.titled], backing: .buffered, defer: true)
+        window.isReleasedWhenClosed = false
+        let hosting = NSHostingView(rootView: CanvasView(session: session, containerID: pool, offersLensSave: false, model: model))
+        hosting.frame = NSRect(x: 0, y: 0, width: 900, height: 700)
+        window.contentView = hosting
+        for _ in 0..<60 where model.projection.cards.count < cards { await settle(hosting, 1) }
+        await settle(hosting)
+        if openLater { model.toggleBank(); await settle(hosting) }
+        let (old, new) = (OldRig(window: window, hosting: hosting, model: model), NewRig(window: window, hosting: hosting, model: model))
+        print("   the board \\(model.boardViewportRect), the bank \\(model.bankOpen ? String(describing: model.bankRect) : "closed"), waiting \\(model.bankCards.count)")
+        for (i, (scroll, depth)) in scrolls(hosting).enumerated() {
+            let a = new.surfacePointFromWindow(scroll.convert(NSPoint(x: scroll.bounds.minX, y: scroll.isFlipped ? scroll.bounds.minY : scroll.bounds.maxY), to: nil))
+            print("   scroll view \\(i) (inside \\(depth) others): from \\(a), \\(scroll.bounds.size)")
+        }
+        let card = new.cardOrigin(blockID: first)
+        for (what, x, y) in [("the card's header", card.x + 120, card.y + 17), ("its grip", card.x + CanvasBoardGeometry.defaultCardSize.width - 7, card.y + CanvasBoardGeometry.defaultCardSize.height - 7), ("a point far off the board's window", card.x + 5000, card.y)] {
+            @MainActor func say(_ p: CGPoint?) -> String {
+                guard let p else { return "nil" }
+                let hit = hosting.hitTest(hosting.superview!.convert(p, from: nil))
+                return "window \\(p), canvas \\(new.surfacePointFromWindow(p)), a view there: \\(hit != nil)"
+            }
+            print("   \\(what), board (\\(x), \\(y))")
+            print("      as the rig was:  " + say(old.windowPoint(boardX: x, boardY: y)))
+            print("      as it is now:    " + say(new.windowPoint(boardX: x, boardY: y)))
+        }
+        print("   windows on screen: " + String(NSApp.windows.filter(\\.isVisible).count))
+    }
+}
+@main struct P { @MainActor static func main() async {
+    setvbuf(stdout, nil, _IOLBF, 0)
+    NSApplication.shared.setActivationPolicy(.prohibited)
+    do {
+        try await look("one placed, one waiting, the bank open at the mount (the new pins)", cards: 2, placed: 1, bank: true)
+        try await look("one placed, one waiting, the bank opened after the mount", cards: 2, placed: 1, bank: false, openLater: true)
+        try await look("one placed, none waiting, the bank open (droppingACardOnTheStripReturnsItToTheBank)", cards: 1, placed: 1, bank: true)
+        try await look("one never placed, the bank closed (CanvasDragTrackingTests)", cards: 1, placed: 0, bank: false)
+    } catch { print("stopped: " + String(describing: error).prefix(300)) }
+    exit(0)
+} }
+''')
+
+=== genpins.py
+import subprocess,re,sys
+R='<repo>/'
+T=R+'App/Variorum/VariorumTests/'
+F='App/Variorum/VariorumTests/CanvasDragTests.swift'
+def plain(s):
+    s=s.replace('import Testing\n','')
+    s=re.sub(r'^@Suite\(.*\)\n','',s,flags=re.M)
+    s=re.sub(r'^    @Test\(arguments: .*\)\n','',s,flags=re.M)
+    s=s.replace('    @Test func','    func')
+    s=s.replace('try #require(','try need(').replace('#expect(','check(').replace('Issue.record(','note(')
+    s=re.sub(r'^ *window\.(?:orderOut|makeKeyAndOrderFront)\(nil\)\n','',s,flags=re.M)
+    s=s.replace('defer: false)','defer: true)')
+    code='\n'.join(l for l in s.split('\n') if not l.strip().startswith('//'))
+    assert not re.search(r'orderFront|orderOut|makeKeyAnd|#expect|#require|@Test|@Suite|Issue\.',code), re.findall(r'.*(?:orderFront|orderOut|makeKeyAnd|#expect|#require|@Test|@Suite|Issue\.).*',code)
+    return s
+new=open(R+F,encoding='utf-8').read()
+old=subprocess.run(['git','-C',R,'show','a6200a165:'+F],capture_output=True,text=True,check=True).stdout
+rig=new[new.index('@MainActor\nstruct CanvasDragRig'):new.index('@Suite("Canvas drag tracking')]
+def swap(s,a,b,body):
+    i=s.index(a); j=s.index(b,i); return s[:i]+body+s[j:]
+rig=swap(rig,'    func pump(_ seconds','    func settle(','    func pump(_ s: TimeInterval) { RunLoop.main.run(until: Date().addingTimeInterval(s)) }\n\n')
+# The card's own gesture, by the calls it makes: a press on the header takes the card, nothing else does.
+rig=swap(rig,'    func send(_ type','    /// A real drag: down','''    func send(_ type: NSEvent.EventType, _ p: CGPoint) {
+        let at = surfacePointFromWindow(p)
+        switch type {
+        case .leftMouseDown:
+            Hand.card = nil; Hand.down = p
+            guard hosting.hitTest(hosting.superview!.convert(p, from: nil)) != nil else { print("   (pressed at \\(p): no view there)"); return }
+            for item in model.boardCards {
+                let c = cardOrigin(blockID: item.block.blockID), v = model.boardViewportRect
+                if CGRect(x: v.minX + c.x + 8, y: v.minY + c.y + 8, width: 224, height: 14).contains(at) { Hand.card = item.block.blockID }
+            }
+        case .leftMouseDragged:
+            if let card = Hand.card { model.boardDragMoved(blockID: card, translation: CGSize(width: p.x - Hand.down.x, height: Hand.down.y - p.y), to: at) }
+        case .leftMouseUp:
+            guard let card = Hand.card else { return }
+            Hand.card = nil
+            let move = CGSize(width: p.x - Hand.down.x, height: Hand.down.y - p.y)
+            if model.boardDragReleased(at: at) == .bank { Task { await model.returnToBank(blockID: card) } } else { Task { await model.dragEnded(blockID: card, translation: move) } }
+        default: break
+        }
+    }
+
+''')
+def conv(s,a): i=s.index(a); return s[i:s.index('    /// A point in the canvas SURFACE space',i)]
+rigold=rig.replace(conv(rig,'    /// The document of the scroll view that stands'),conv(old,'    private var documentView: NSView? {'))
+assert rigold!=rig
+sup=open(T+'EditorTestSupport.swift').read()
+seed=sup[sup.index('struct SeededGenerator'):]; seed=seed[:seed.index('\n}\n')+3]
+pins=plain(open(T+'CanvasUnplaceDragTests.swift').read())
+pic=plain(open(T+'DropPicture.swift').read())
+main='import AppKit\nimport Foundation\n'+seed+'''
+@MainActor enum Hand { static var card: String?; static var down = CGPoint.zero }
+struct Missing: Error { let what: String }
+@MainActor var bad = 0
+@MainActor func note(_ s: String) { bad += 1; print("   NO  " + s) }
+@MainActor func check(_ ok: Bool, _ s: String = "", line: Int = #line) { if ok { print("   yes " + String(line) + " " + s.prefix(150)) } else { note(String(line) + " " + s.prefix(400)) } }
+func need(_ ok: Bool, _ s: String = "") throws { if !ok { throw Missing(what: s) } }
+func need<T>(_ value: T?, _ s: String = "") throws -> T { guard let value else { throw Missing(what: s) }; return value }
+@main struct P { @MainActor static func main() async {
+    setvbuf(stdout, nil, _IOLBF, 0)
+    NSApplication.shared.setActivationPolicy(.prohibited)
+    let pins = CanvasUnplaceDragTests()
+    func run(_ name: String, _ body: () async throws -> Void) async {
+        let was = bad; print("== " + name); let t = Date()
+        do { try await body() } catch { note("stopped: " + String(describing: error).prefix(400)) }
+        print((bad == was ? "-> as the pin asks" : "-> NOT as the pin asks (" + String(bad - was) + ")") + String(format: ", %.1f s", Date().timeIntervalSince(t)) + ", windows on screen: " + String(NSApp.windows.filter(\\.isVisible).count))
+    }
+    await run("aPlacedCardOverTheOpenBankIsSeenAndTheBankLights, light") { try await pins.aPlacedCardOverTheOpenBankIsSeenAndTheBankLights(dark: false) }
+    await run("aPlacedCardOverTheOpenBankIsSeenAndTheBankLights, dark") { try await pins.aPlacedCardOverTheOpenBankIsSeenAndTheBankLights(dark: true) }
+    await run("overTheBoardTheCardIsItsOwnImageAndTheBankIsDark") { try await pins.overTheBoardTheCardIsItsOwnImageAndTheBankIsDark() }
+    await run("theLightAndTheImageGoWhenTheCardLeavesTheBankAndAtTheRelease") { try await pins.theLightAndTheImageGoWhenTheCardLeavesTheBankAndAtTheRelease() }
+    print("== done, " + String(bad) + " not as asked")
+    exit(0)
+} }
+'''
+for d,r in (('pinsnew',rig),('pinsold',rigold)):
+    open(d+'/Rig.swift','w').write('import AppKit\nimport Foundation\nimport SwiftUI\nimport VariorumCore\n@testable import Variorum\n'+plain(r))
+    open(d+'/Pins.swift','w').write(pins); open(d+'/Picture.swift','w').write(pic); open(d+'/Main.swift','w').write(main)

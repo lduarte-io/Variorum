@@ -10,22 +10,26 @@
 
 | # | Piece | State |
 |---|---|---|
-| F0 | Reading, the two logs, the two bundles | DONE |
-| F1 | The trace | **DONE, before a line was changed: the RIG is at fault, not the product.** Below |
-| F2 | The diagnostic leg D1 (the orchestrator's, 11:58:22 to 11:58:37) | READ: 7 of 7 green, as this trace expects |
-| F3 | The rig finds the board, not the bank | NOT STARTED |
-| F4 | The pins require the card in hand; a failure prints its question, not the picture | NOT STARTED |
-| F5 | The off-screen check of the mended rig | NOT STARTED |
-| F6 | The fixed state rebuilt | NOT STARTED |
+| S0 | Reading, the two logs, the two bundles | DONE |
+| S1 | The trace | **DONE, before a line was changed: the RIG is at fault, not the product.** Below |
+| S2 | The diagnostic leg D1 (the orchestrator's, 11:58:22 to 11:58:37) | READ: 7 of 7 green, as this trace expects |
+| S3 | The rig finds the board, not the bank (`CanvasDragTests.swift`) | DONE, COMPILED (`04b932d0b`) |
+| S4 | The pins require the card in hand; a failure prints its question, not the picture (`CanvasUnplaceDragTests.swift`) | DONE, COMPILED (`5e404f4d2`) |
+| S5 | The off-screen check (`probes/canvas-rig-offscreen.txt`) | DONE: the fault reproduced to the point, the mended rig on the card, the four pins as asked |
+| S6 | The fixed state, `App/Variorum/DerivedData/vx1361-b3` | **BUILT** from `5e404f4d2`'s files (`bft-b4-fix-1`: "** TEST BUILD SUCCEEDED **", exit 0 at 12:02:31, no error, no new warning; both signatures verify; the test binary holds the new words) |
+| S7 | P0, F1, F2 on the mended state | **NOT RUN: the orchestrator's.** The plan is below |
+| S8 | The old state in place, O1, the way back | NOT STARTED: waits for the orchestrator's word |
+
+**Not done (said first):** no hosted run by this session, and nothing on screen. The app's code is unchanged since `a94c58ad3`: `git diff --stat a94c58ad3 HEAD -- App Sources Package.swift` names the two test files and nothing else. That the REAL gesture passes the mended pins is still a prediction; only P0 shows it.
 
 **The mechanism.** The pins never touched the card: they pressed the mouse 11 points BELOW the window.
 - A pin asks the rig where the card's header is with `CanvasDragRig.windowPoint(boardX:boardY:)`, which converts a point of the board through the document of **the first scroll view found under the hosting view**. The rig took the canvas to hold one scroll view.
 - With the bank open and a card waiting in it, the canvas holds two: the board, and the bank's row of chips (`CanvasView.bankStrip`, a horizontal `ScrollView` that stands only while `bankCards` is not empty). In this run the first one found was the bank's.
 - The run's own words say it. The failed expectation printed the board it was asked of: `placedGrip: (186.0, -11.0)`, the window being 900 by 700 with y up. The header asked for is at (180, 77) of the board. The bank's row stands at (6, 634) of the canvas (the bank at 610, its margin 6, its line of words 14, a gap of 4). Then 6 + 180 = 186, and 700 - (634 + 77) = -11: both numbers, exactly. Through the board (its viewport at 0, 34) the same point is (180, 589).
-- A press outside the window meets no view, so no gesture began, `dragOffsets` stayed empty, and the release at the end unplaced nothing. The printed model says the same: `_dragOffsets` empty, `_boardDrag` nil, one card in the bank. The printed pictures, put back together from the log, are the same to the last byte at rest and at the "hold", in all three; the card's header is drawn at (180, 111) of the canvas.
+- A press outside the window meets no view, so no gesture began, `dragOffsets` stayed empty, and the release at the end unplaced nothing. The printed model says the same: `_dragOffsets` empty, `_boardDrag` nil, one card in the bank. The printed pictures, put back together from the log, are the same to the last byte at rest and at the "hold", in the three cases that printed them; the card's header is drawn at (180, 111) of the canvas.
 - Why the passing pin passed: `aWaitingCardHeldOverItsOwnBankLightsNothing` finds its chip through `windowPointFromSurface`, which converts through the hosting view itself.
 - Why no suite met it before: the three older pins that call `windowPoint` have the bank closed (`CanvasDragTrackingTests`, both) or open and empty (`droppingACardOnTheStripReturnsItToTheBank`), and an empty bank is a line of words, no scroll view. This suite is the first to take hold of a board card while another waits.
-- NOT TRACED: why the bank's scroll view comes first of the two. The mend does not lean on an order.
+- When it bites (read off screen): the bank's row comes FIRST of the two when the bank is already open as the canvas mounts, which is how these pins open it, and LAST when it is opened afterwards. The earlier off-screen program opened it afterwards, and held the card by a model call, so it could not have met this. The mend leans on no order.
 
 **What this does and does not say of the fix.** The two red legs say nothing about the Canvas fix, for it or against it: no pin reached it. That a placed card is still picked up, and unplaced by a release over the bank, is D1's to show, and it does.
 
@@ -42,6 +46,44 @@
 1. *The long durations are not the gesture's poll.* That poll gives up after 3 s, and the guard, which printed no picture, took 5 s in all. The minute in each of the others is one failed expectation, `board.chipStands(at:in:)`, printing its arguments: two pictures of 10,080,000 numbers each, five lines of 37 to 50 MB. Three such failures are the 692 MB of each `console.log`, and each result bundle is 2.9 GB. The pins are mended so that a red costs seconds.
 2. *The result bundles* were read for screenshots, attachments, run-time warnings and per-case times (`xcresulttool`): no screenshot, no warning; the five attachments are the issues' own long texts. They hold nothing the console does not.
 
+### What was mended (test target only)
+
+1. **The rig** (`CanvasDragRig`, `CanvasDragTests.swift`). The board's document is that of the scroll view standing in the viewport the canvas reports for its board (`boardViewportRect`), whatever else is under the hosting view and in whatever order. `windowPoint` answers nil for a point the board does not show, so a pin that requires its point stops there by name.
+   *What the rig's other users gain or risk:* three pins call it (`CanvasDragTrackingTests`' two, `droppingACardOnTheStripReturnsItToTheBank`). Off screen, over their own canvases, each gets the very point it had. They gain the same named stop. The one new thing they rest on is that the canvas has reported its board's viewport by the end of the mount, which it has in every canvas read; if it ever had not, they would stop at their `#require`, not press in the wrong place. `CanvasBankHostedTests`' other two pins do not call it, and no other file uses the rig. All of them are in F1.
+2. **The pins** (`CanvasUnplaceDragTests.swift`). What each asks of the canvas is unchanged. Three things about how it asks:
+   - *The card is in hand, or nothing is judged.* `held` requires that the drag took hold, by the state the old code writes too (`dragOffsets`), before it gives a picture over. Without it a missed press read as "no card, no light", which is the very sentence these pins say of the OLD canvas: O1 would have shown the predicted names, red for the wrong reason, with only the line about the release to give it away. That was the worse half of this fault.
+   - *The pointer is brought back before it is let go* in the pin that visits the board and releases over the bank. A mouse cannot be let go where it has not been, and which place the gesture's end reports then is no longer a question.
+   - *A failure prints its question.* No picture and no board stands in a call an expectation makes.
+3. **No pin was loosened.** No expectation was dropped, no threshold moved; "is empty" is asked as "covers no box", which also says where a stray mark is.
+
+**Read off screen** (12:03 to 12:05; the pins' own bodies, the hand making the calls the card's gesture makes):
+
+| The rig | The hand | The four cases of the three pins |
+|---|---|---|
+| as it was | as now | each stops at "the drag took hold of the card: pressed at (186.0, -11.0) of the window", in about 5 s |
+| mended | as now (the fixed state) | all as asked, 1.4 to 1.9 s each |
+| mended | only what the old gesture did | the card IS in hand in every one; the three questions of the first pin and the two premises of the last fail, the guard and every other line hold |
+
+`aWaitingCardHeldOverItsOwnBankLightsNothing` is not in that table: a chip's drag lives in the view and cannot be held by a call. It passed in both red legs, and its grip does not go through what was mended.
+
+**Left as it is:** the nit the builder held for this rebuild (`BlockGripDropLineTests` line 46, a requirement the compiler calls redundant). The fix brief keeps Write's pins as they are.
+
+**Machinery.** One build (12:01:30 to 12:02:31, none other running), five small compiles of print-only programs after it, at `nice -n 10`, one at a time. The programs' preference files were removed. No debugger, sampler or tracer; no stage claim; no instance of the app started.
+
+### The window plan, corrected (it replaces the numbers and the SHA of WINDOW PLAN parts 1 and 3; the commands and the lists of part 2 stand as written)
+
+**The product:** `DerivedData/vx1361-b3`, from `5e404f4d2`'s files. The app's code in it is `a94c58ad3`'s. No test was added or taken away, so the counts stand.
+
+| Leg | Selection · `--expect-at-least` | Predicted, before it runs | Min |
+|---|---|---|---|
+| **P0** | `own` · 11 | "✔ Test run with 11 tests in 3 suites passed", no restart, no warning; the five Canvas cases 1 to 3 s each. If a Canvas pin is red, its first line says which it is: "the drag took hold of the card" is the rig or the pick-up, anything after it is the canvas | under 1 |
+| **F1** | `pins` · 65 | "✔ Test run with 65 tests in 16 suites passed" (every user of the mended rig is in it) | ≈ 2.5 |
+| **F2** | `reg` · 825 | "✔ Test run with 825 tests in 129 suites passed", none skipped (no suite in it uses the rig) | ≈ 8 |
+
+**O1, on the old state** (`own` · 11; the three product files and the recipe of part 4 stand; the mended tests name nothing the old canvas lacks). **Exactly these 6 fail:** in `BlockGripDropLineTests` `theBarIsDarkOverTheBlocksOwnSlot` · `aLitBarGoesOutWhenTheBlockIsBroughtHome` · `theBarStandsExactlyWhereTheReleaseMovesTheBlock` · `aSealedNotesGripLightsNothingAndItsReleaseStillSaysWhy`; in `CanvasUnplaceDragTests` `aPlacedCardOverTheOpenBankIsSeenAndTheBankLights` (both cases, 3 issues each: hangs, words, light) · `theLightAndTheImageGoWhenTheCardLeavesTheBankAndAtTheRelease` (2 issues, both premises). The other 5 pass. **Read the Canvas issues, not only the names:** a red that says "the drag took hold of the card" there is NOT red-on-old.
+
+**For the orchestrator:** the two red legs' folders (`vx1361-b4-w/P0`, `P0b`) hold about 3.6 GB each, nearly all of it the printed pictures. What they say is kept above, so they can go once this red is closed.
+
 ## LIVE STATUS
 
 | # | Piece | State |
@@ -54,7 +96,7 @@
 | 5 | The off-screen reading, two print-only programs (`probes/grips-and-canvas-offscreen.txt`) | RUN 10:46: every Write pin as it asks; the Canvas as it should be, and one of the pins' own lines found wrong and mended |
 | 6 | The fixed state, `App/Variorum/DerivedData/vx1361-b3` | **BUILT at `a94c58ad3`** (`bft-b4-fixed-3`: "** TEST BUILD SUCCEEDED **", exit 0 at 10:48:27, 2026-12-24, 0 error lines). The app's and the test bundle's signatures verify; the test binary holds the new pins' words |
 | 7 | The DEBUG-only sweep · the counts | DONE (below) |
-| 8 | The window: P0, F1, F2 | PENDING the orchestrator |
+| 8 | The window: P0, F1, F2 | P0 RED twice, by the pins' rig (THE FIX SESSION, above); mended and rebuilt; all three PENDING the orchestrator |
 | 9 | The old state in place, O1, the way back | NOT STARTED: waits for the orchestrator's word and for BUILDS FREE |
 | 10 | The walk | PENDING its driver |
 
@@ -108,7 +150,7 @@
 | `…overTheBoardTheCardIsItsOwnImageAndTheBankIsDark` | No chip beside the card, no light | GREEN (a guard) | GREEN |
 | `…aWaitingCardHeldOverItsOwnBankLightsNothing` | The chip in the air, the bank dark | GREEN (a guard) | GREEN |
 
-**The spaces, checked before a pin points at anything.** *Write:* the decor's frames, the grips' frames and the points the grips report are all in the text view's own space, from its top (`BlockTint.viewRect` adds the container's origin; the grip converts from the window to its superview). The pin turns a point into the window's space with the text view itself, and the grip turns it back. *The Canvas:* the bank and the board report their frames in the canvas's NAMED space, whose origin is the canvas's own top left, not the window's; the rig's canvas fills its hosting view, which is the space `DropPicture` reads. Each Canvas pin first requires that the bank it was told of ends at the hosting view's foot and has its width, so a title bar's shift, batch 3's fault, fails there by name.
+**The spaces, checked before a pin points at anything.** *Write:* the decor's frames, the grips' frames and the points the grips report are all in the text view's own space, from its top (`BlockTint.viewRect` adds the container's origin; the grip converts from the window to its superview). The pin turns a point into the window's space with the text view itself, and the grip turns it back. *The Canvas:* the bank and the board report their frames in the canvas's NAMED space, whose origin is the canvas's own top left, not the window's; the rig's canvas fills its hosting view, which is the space `DropPicture` reads. Each Canvas pin first requires that the bank it was told of ends at the hosting view's foot and has its width, so a title bar's shift, batch 3's fault, fails there by name. *A third space was not checked, and it was the one at fault: the placed card is taken hold of through the BOARD's own document, which the rig took from the wrong scroll view (THE FIX SESSION).*
 
 **No pin names a symbol the two fixes add**, so every one compiles on the old state. Whatever a rig finds is required before it is read.
 
@@ -135,7 +177,7 @@
 
 ## WINDOW PLAN (every leg `test-without-building` through `Tools/hosted-run --targeted`; normal host, no knobs)
 
-**1. The products.** FIXED, built at `a94c58ad3` in `App/Variorum/DerivedData/vx1361-b3` (every commit after it is `notes/` only: `git diff --stat a94c58ad3 HEAD -- App Sources Package.swift` prints nothing). OLD: the same folder, in place, only at the orchestrator's word (part 4).
+**1. The products.** *(The build and the predictions of part 3 are replaced by THE FIX SESSION's corrected plan.)* FIXED, built at `a94c58ad3` in `App/Variorum/DerivedData/vx1361-b3` (every commit after it is `notes/` only: `git diff --stat a94c58ad3 HEAD -- App Sources Package.swift` prints nothing). OLD: the same folder, in place, only at the orchestrator's word (part 4).
 
 **2. The commands** (zsh, from `~/dev/variorum-vx-1361/App/Variorum`):
 
