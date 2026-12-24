@@ -572,6 +572,11 @@ extension LostReplyStandingRuleTests {
         }
     }
 
+    /// What a book shows, by the book's own read.
+    private func entries(of book: RowRef, on client: SyncClient) throws -> [Queries.ReadingEntry] {
+        try client.db.read { db in try Queries.assembleReading(db, readingID: book.id) }
+    }
+
     /// Her delete of a BOOK, unheard, then a put-back, while A files one more
     /// note into it, not yet uploaded; A's round in between honours the delete
     /// and its cascade takes the new membership. Her delete of the book's own
@@ -623,9 +628,9 @@ extension LostReplyStandingRuleTests {
             for row in family {
                 #expect(try client.db.deletedAt(row.table, row.id) == nil, "\(client.name): one Put back, \(row.table)")
             }
-            let entries = try client.db.read { db in try Queries.assembleReading(db, readingID: book.id) }
-            #expect(entries.map(\.postID) == [first, second], "\(client.name): the book holds both notes")
-            #expect(entries.map(\.sectionID) == [chapter.id, nil], "\(client.name): the first in its chapter")
+            let shown = try entries(of: book, on: client)
+            #expect(shown.map(\.postID) == [first, second], "\(client.name): the book holds both notes")
+            #expect(shown.map(\.sectionID) == [chapter.id, nil], "\(client.name): the first in its chapter")
         }
     }
 

@@ -1087,19 +1087,19 @@ One fresh Opus reviewer (xhigh), `notes/REVIEW_PROMPT.md` verbatim. Its file is 
 
 #### BATCH 4 RECORD
 
-**BATCH 4 IS OPEN (2026-12-24, 15:11).** Started from `f9765308b`, the tree clean. A machine-wide quiet stretch is on from 15:15, so nothing is built or run until the orchestrator says "BUILDS FREE"; every claim about a run is PENDING until its line stands here. In the quiet stretch only pins and comments are written. The refactor (deliverable 2) is written AFTER the pins have been run on the tree as it stands. No revert is applied and nothing is running.
+**BATCH 4 IS OPEN (2026-12-24, 15:11).** Started from `f9765308b`, the tree clean. A machine-wide quiet stretch ran from 15:15 to 16:38, when the orchestrator said "BUILDS FREE"; nothing was built or run in it, only pins and comments written. The refactor (deliverable 2) is written AFTER the pins have been run on the tree as it stands. No revert is applied and nothing is running.
 
 ##### LIVE STATUS
 
 | # | Piece | Status |
 |---|---|---|
 | R | Required reading | DONE |
-| 1a | M1, first cell: another device's paragraph, the note deleted, put back and deleted again, the reply lost, both roads | WRITTEN, held under VX-1407 (8 known issues expected), run PENDING: `LostReplyStandingRuleTests/aParagraphTypedElsewhereWhileTheNoteWasDeletedPutBackAndDeletedAgain` |
-| 1b | M1, second cell: the first delete cut after the note's own row, then put back and deleted again, both roads | WRITTEN, held under VX-1407 (4 known issues expected), run PENDING: `LostReplyStandingRuleTests/aNoteDeletedAgainAfterOnlyItsOwnRowsDeleteWentUp` |
-| 1c | What (b) protects: one device, a new paragraph typed between the put-back and the second delete, both roads | WRITTEN, plain, run PENDING: `LostReplyStandingRuleTests/aParagraphTypedBetweenThePutBackAndASecondDeleteComesBackWithTheNote` |
-| 1d | m1: a book with a chapter and a member, deleted, the reply lost, put back, a member filed elsewhere in the gap, both roads | WRITTEN, plain, run PENDING: `LostReplyStandingRuleTests/aBookPutBackAfterItsDeleteWentUnheardIsWholeInTheTrash` |
+| 1a | M1, first cell: another device's paragraph, the note deleted, put back and deleted again, the reply lost, both roads | DONE: RED on both roads, as expected; held, 8 known issues naming VX-1407: `LostReplyStandingRuleTests/aParagraphTypedElsewhereWhileTheNoteWasDeletedPutBackAndDeletedAgain` |
+| 1b | M1, second cell: the first delete cut after the note's own row, then put back and deleted again, both roads | DONE: RED on both roads, as expected; held, 4 known issues naming VX-1407: `LostReplyStandingRuleTests/aNoteDeletedAgainAfterOnlyItsOwnRowsDeleteWentUp` |
+| 1c | What (b) protects: one device, a new paragraph typed between the put-back and the second delete, both roads | DONE: GREEN on the old tree, plain: `LostReplyStandingRuleTests/aParagraphTypedBetweenThePutBackAndASecondDeleteComesBackWithTheNote` |
+| 1d | m1: a book with a chapter and a member, deleted, the reply lost, put back, a member filed elsewhere in the gap, both roads | DONE: GREEN on the old tree, plain: `LostReplyStandingRuleTests/aBookPutBackAfterItsDeleteWentUnheardIsWholeInTheTrash` |
 | 2 | n1: one `isOwnUpload`, asked by `isOwnUploadWithAChangeToKeep` and by `refusalMustWait` | NOT STARTED: after the pins' first run |
-| 3 | The comments: `isOwnDeleteMeetingAPutBack`, `refusalMustWait` (if it claims it), `LocalMachineryRecreation.swift` (n2) | WRITTEN, comments only. One half-sentence of `refusalMustWait`'s doc is PENDING a throwaway run ("The comments" below) |
+| 3 | The comments: `isOwnDeleteMeetingAPutBack`, `refusalMustWait` (if it claims it), `LocalMachineryRecreation.swift` (n2) | DONE (`4920cb736`), comments only. The half-sentence of `refusalMustWait`'s doc that rested on a trace is measured (16:39) |
 | 4 | Red-on-old by revert: `reading` out of the list; the own-upload question switched off | NOT STARTED |
 | 5 | The runs | NOT STARTED |
 | 6 | What is OWED to the orchestrator, listed | NOT STARTED |
@@ -1116,7 +1116,7 @@ All four are in `Tests/VariorumCoreTests/LostReplyEdgeTests.swift`, beside the f
 ##### The comments
 
 - **`isOwnDeleteMeetingAPutBack` (`Sync/Merge.swift`):** gains what the condition does not see, a row put back and deleted again: her second delete stands on every table, what she typed in between goes with it, and what another device's cascade took on the first delete stays on the first stamp (VX-1407).
-- **`refusalMustWait` (`Sync/SyncEngine.swift`):** checked for the claim in m2. It does not say that only a synced paragraph can reach VX-1437's end state, but its "NOT DECIDED BY IT" named one case, a paragraph typed after the put-back, as if it were the only one. It now names the other too: a paragraph she deleted by itself and put back, ever synced or not, whose note another device deleted while the note's own row is not in this push. The synced half was measured by batch 3 (its "Found outside"); **the never-synced half is the reviewer's trace, PENDING a throwaway run here** when builds are free. If the run says otherwise, the sentence is corrected to what it shows.
+- **`refusalMustWait` (`Sync/SyncEngine.swift`):** checked for the claim in m2. It does not say that only a synced paragraph can reach VX-1437's end state, but its "NOT DECIDED BY IT" named one case, a paragraph typed after the put-back, as if it were the only one. It now names the other too: a paragraph she deleted by itself and put back, ever synced or not, whose note another device deleted while the note's own row is not in this push. The synced half was measured by batch 3 (its "Found outside"); **the never-synced half was the reviewer's trace, and is now measured by a throwaway run** (the next section); the sentence stands as written.
 - **`LocalMachineryRecreation.swift` (n2):** the header's "the adoption door's plaintext road runs this" is gone, and the same claim in the function's own doc ("the door runs this"). Read in the code: `ProtectionCopyDoors.landPlaintextExport` makes a new library and mints the export's content into it (`Operations.importPlaintextExport`); no road opens an export as a store. The comment now says what an opener would owe, and that the app does not open one.
 
 ##### The order once builds are free
@@ -1125,3 +1125,27 @@ All four are in `Tests/VariorumCoreTests/LostReplyEdgeTests.swift`, beside the f
 2. The refactor (n1): `isOwnUpload` beside `meetServerRow`, asked by `isOwnUploadWithAChangeToKeep` and `refusalMustWait`. The same filter, every pin's result unchanged; commit.
 3. The two reverts, announced here first, by one throwaway build with a switch; restore; `git diff` empty; the throwaway file removed.
 4. The suites that drive the engine (112 types by name), the randomized test's default run, the whole core at width 8, `PurgeSweepTeardownTests` alone.
+
+##### The pins on the tree as it stands (before any production line changed)
+
+16:39, `nice -n 10 swift test -j 4 --skip-build --filter 'LostReply|SentRowsTests|EchoCheckTests'`; under `Sources` nothing but comments differs from `f9765308b` (checked: no changed line that is not a comment). The throwaway file's 1 test and 1 suite are in the count:
+
+> Test run with 51 tests in 8 suites passed after 2.983 seconds with 82 known issues.
+
+The 82 are the 70 of batch 3's close, by test and to the count, and these 12:
+
+| Pin | What the tree shows | Issues |
+|---|---|---|
+| M1, first cell: `aParagraphTypedElsewhereWhileTheNoteWasDeletedPutBackAndDeletedAgain` | RED on both roads and both devices, at both asks. B kept all 4 rows on the second delete. At rest the other device's paragraph is on no surface; one Put back reads "Its words." alone | 8, held (VX-1407) |
+| M1, second cell: `aNoteDeletedAgainAfterOnlyItsOwnRowsDeleteWentUp` | RED on both roads and both devices. B kept the note's row alone. One Put back returns the note and it reads nothing | 4, held (VX-1407) |
+| What (b) protects: `aParagraphTypedBetweenThePutBackAndASecondDeleteComesBackWithTheNote` | GREEN: the family and the new paragraph on the second delete's stamp, on both devices; one Put back reads both | 0 |
+| m1: `aBookPutBackAfterItsDeleteWentUnheardIsWholeInTheTrash` | GREEN: 1 kept, the chapter; the book, the chapter and both memberships on one stamp on both devices; one Put back returns both notes, the first in its chapter | 0 |
+
+M1's trace by the reviewer holds in both forms, and in no value does the tree differ from what was written before the run. One line of the book pin was changed after its first build and before this run: its read moved into a helper (`entries(of:on:)`), because the closure picked the store's async read and did not compile.
+
+**m2's road, by a throwaway test in the same run** (never committed): two uploads, the note's own row heard in the first call, a never-synced paragraph's three deletes landed unheard in the second; the other device deletes the note; ⌥⌘Z.
+
+- This device UPLOADS first: 3 kept, none put off, the three rows go up live. At rest, on both devices, the block and the take are alive and the placement is on the note's stamp: VX-1437's end state. One Put back of the note reads both paragraphs.
+- It DOWNLOADS first: all of it is dead on the note's stamp on both devices, and one Put back reads both paragraphs.
+
+So m2 is confirmed as the reviewer traced it, and `refusalMustWait`'s doc says it: the paragraph goes up "ahead of the download that brings" the note's delete. It is VX-1437's; nothing is pinned here.
