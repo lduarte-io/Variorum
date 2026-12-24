@@ -42,7 +42,7 @@
 | Trace 5, the first round | TRACED; no test in the repo covers the whole road. The reviewer's scratch test does, "✔ Test run with 17 tests in 4 suites passed after 0.196 seconds."; kept as text under `probes/`, not landed. The orchestrator's own run of it: PENDING |
 | Trace 7, which account | TRACED from the records; the accounts' state today is not, production being out of this batch's reach |
 | The procedure, Window A and Window B | WRITTEN — what can be tried without the screen is pinned: "PINS: 0 red" on this edition, "PINS: 14 red" on the one before it. Its on-screen parts PENDING their first live use |
-| The two decisions that are the author's (FOR THE ORCHESTRATOR, 1 and 2) | 2 IS ANSWERED: the check may reset its test account (R-1259-10 in the run's record, her words of 2026-12-24), and it runs on test builds only (R-1259-9). 1 IS WAITING: go as designed, or rehearse on a throwaway server first |
+| The two decisions that are the author's (FOR THE ORCHESTRATOR, 1 and 2) | 2 IS ANSWERED: the check may reset its test account (R-1259-10 in the run's record, her words of 2026-12-24), and it runs on test builds only (R-1259-9). 1 IS ANSWERED: as designed, and if Window B fails the publish waits until the cause is understood (R-1259-11) |
 | Window A | NOT RUN, and not to open before her answer on the reset is recorded — a runner session, under a stage claim. Its run folder: ‹written here when it opens› |
 | Window B | NOT RUN — inside the release window |
 

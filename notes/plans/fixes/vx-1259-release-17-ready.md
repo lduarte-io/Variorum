@@ -20,6 +20,8 @@
 - R-1259-8 — her yes to the 1.7 release notes, whole.
 - R-1259-9 — the old-client check runs on test builds only; the real installer path is not done separately.
 - R-1259-10 — the old-client check may reset its test account.
+- R-1259-11 — the old-client check goes as designed; if its second half fails, the publish waits until the cause is understood.
+- R-1259-12 — ⌘K under All wings stays as it is for 1.7.
 
 **The evidence lines that matter.** The ladder closed at round 3 with no blocker or major. The wave's product read of the final wording found no false statement about a fix and cleared the merge; its six points are in THE PRODUCT READ. The hosted leg over `WhatsNewTests` and `VersionSchemeTests` on the final tip is quoted under EVIDENCE. Headless: the release-notes guard reads clean, the version guard passes at 1.7, and the gate block is the same text in all three skills.
 
@@ -44,7 +46,7 @@
 | Her answer on the offered line for people with more than one device (round 2, finding 6) | WAITS FOR HER — before the release |
 | Her wording review of the Delete Wing confirm's sentence (VX-1331, R-1321-8) | WAITS FOR HER — before the release; a change is app code and needs its own pin and test leg |
 | Her look (VX-1286) | RUNNING — she is at the Pro; the Debug look build launched plain on the dev store at 00:45 on 2026-12-24 under the stage claim `vx-1259` |
-| The old-client upgrade check (R-1259-7) | THE PROCEDURE IS WRITTEN AND THE 1.6 BUILD MADE (`notes/plans/vx-1259/old-client-check.md`); its cold review's round 1 found 5 majors, all fixed; round 2 is next; NOTHING RUN. Hers, answered: test builds only (R-1259-9), the reset (R-1259-10). Hers, open: go as designed, or rehearse on a throwaway server first |
+| The old-client upgrade check (R-1259-7) | THE PROCEDURE IS WRITTEN AND THE 1.6 BUILD MADE (`notes/plans/vx-1259/old-client-check.md`); its cold review's round 1 found 5 majors, all fixed; round 2 is next; NOTHING RUN. Hers, all answered: test builds only (R-1259-9), the reset (R-1259-10), go as designed (R-1259-11) |
 | The release | WAITS FOR HER EXPLICIT GO |
 
 ## THE SIX FINDINGS
@@ -166,6 +168,8 @@ Her words, each with its date. Where a ruling answers a question put to her outs
 - **R-1259-8 — her yes to the 1.7 release notes, whole (2026-12-24).** Shown the file as it stood after the ladder, with the lines that differed from the draft she had read marked, and then the two lines the product read changed: "yes on release notes".
 - **R-1259-9 — the old-client check runs on test builds only (2026-12-24).** Told that test builds on the test library leave out the real apps and the installer step, and that the real path would need a second macOS user and her hands: "i know that the real update mechanism works because i've been using it on my air this whoel time - I don't see why the real installer path needs to be done separately."
 - **R-1259-10 — the check may reset its test account (2026-12-24).** Asked because her standing ruling names the first-run walk: "the check can rest its test account, test accounts are always session domains and i don't care what's done in the test accounts." It covers every reset the procedure makes of `del`: before Window A, after the verdict, and once more each time Window A is started again.
+- **R-1259-11 — the old-client check goes as designed (2026-12-24).** Told that the app's send against the real server can be seen only after the server update, which cannot be undone; that the engine's send had been shown headless; and that a rehearsal on a throwaway server would cost far more than making a project: "I agree that we can go ahead with it as planned, knowing that if the second half fails, the publish will wait until we understand."
+- **R-1259-12 — ⌘K under All wings stays as it is for 1.7 (2026-12-24).** Told that ⌘K opens in the wing she stands in and its last row widens it, and what the alternatives would be: "we'll leave the wing thing for 1.7 - if I find it's a problem, I'll ticket it and fix it later".
 
 ## EVIDENCE
 
