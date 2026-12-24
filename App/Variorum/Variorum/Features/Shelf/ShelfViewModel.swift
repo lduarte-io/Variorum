@@ -709,7 +709,7 @@ final class ShelfViewModel {
         } catch let error as OperationError {
             refuse(bookRefusal(error, readingID: readingID))
         } catch {
-            refuse(String(describing: error))
+            refuse(OpsRefusalCopy.macPlainWords(for: error))
         }
         await refreshAggregates()
     }
@@ -738,10 +738,8 @@ final class ShelfViewModel {
             receipt(made.receipt)
             await refreshAggregates()
             return made.bookID
-        } catch let error as OperationError {
-            refuse(ReadingsViewModel.message(error))
         } catch {
-            refuse(String(describing: error))
+            refuse(ReadingsViewModel.plainWords(error))
         }
         return nil
     }
@@ -789,7 +787,7 @@ final class ShelfViewModel {
                 refuse(bookRefusal(error, readingID: readingID))
             }
         } catch {
-            refuse(String(describing: error))
+            refuse(OpsRefusalCopy.macPlainWords(for: error))
         }
         await refreshAggregates()
     }
@@ -810,15 +808,15 @@ final class ShelfViewModel {
     /// **A refusal about ONE book on the board** (13i-d U6 — KnownIssues row
     /// 106): the board holds the row, so a finished book names Reopen and a
     /// SEALED one Unseal (Reopen refuses there, R-13ic-3) — the book's own
-    /// words through `BookStateCopy.refusal`. Every other refusal keeps the
-    /// shelf's shipped words.
+    /// words through `BookStateCopy.refusal`. Every other refusal is said in the
+    /// books' words, never a case's name (`ReadingsViewModel.plainWords`).
     func bookRefusal(_ error: OperationError, readingID: String) -> String {
         if case .lockedReading = error,
            let row = books.first(where: { $0.reading.id == readingID }) {
             return BookStateCopy.refusal(
                 for: error, name: row.reading.name, sealed: row.reading.sealedAt != nil)
         }
-        return ReadingsViewModel.message(error)
+        return ReadingsViewModel.plainWords(error)
     }
 
     /// A receipt: the quiet slot under her default (18i), the toast under
@@ -833,17 +831,9 @@ final class ShelfViewModel {
         do {
             try await session.runner.run(body)
             lastError = nil
-        } catch let error as OperationError {
-            switch error {
-            // The shelf family's words live in the shared refusal table.
-            case .shelfNotFound, .invalidShelfName, .invalidShelfGlyph, .wingNotFound,
-                 .placementAnchorNotOnShelf:
-                refuse(OpsRefusalCopy.message(for: error))
-            default:
-                refuse(ReadingsViewModel.message(error))
-            }
         } catch {
-            refuse(String(describing: error))
+            // The shelf family's words come from the shared table behind these.
+            refuse(ReadingsViewModel.plainWords(error))
         }
     }
 }
