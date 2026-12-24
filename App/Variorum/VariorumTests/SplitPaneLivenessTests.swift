@@ -418,7 +418,7 @@ private final class QuietKeys: NSView {
 }
 
 @MainActor
-private extension SplitShell {
+extension SplitShell {
     func inPane<V: NSView>(_ type: V.Type, _ index: Int) -> [V] {
         let pane = paneRect(index)
         return Self.views(type, in: hosting).filter {

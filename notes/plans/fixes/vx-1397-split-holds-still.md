@@ -891,7 +891,7 @@ A pin that stays green under its revert is hollow for that row, and is recorded 
 |---|---|
 | Required reading | DONE (2026-12-24, 15:20) |
 | The mechanism | A CANDIDATE, below: read, and calculated on paper; it agrees with every try on record, and with one kept screenshot to the half point. Not yet measured in the running view: PENDING a build |
-| The instrument | NOT STARTED |
+| The instrument | WRITTEN, NOT COMPILED: the off-screen probe (`notes/plans/vx-1397/probes/v1435-side-column-probe.swift.txt`), `SideColumnRestsTests` (the column alone, beside a page of the test's own that ends the loop), `PagedReadBesideANoteTests` (the three presses in the real shell, a second thread ending the loop). `SplitPaneLivenessTests`' helpers lost the word `private` so the second can use them; no pin in it is changed |
 | The gate | not reached |
 | Builds | None started. Builds are held on this Mac from 15:21 until the orchestrator says "builds free"; no process of this batch was running when that word came |
 
@@ -932,6 +932,7 @@ A pin that stays green under its revert is hollow for that row, and is recorded 
 - The freeze belongs to a RANGE of pane widths, about 486 to 585 in Study and 495 to 594 in Terminal with the column at its first width. A column dragged wider widens the range upward: at 500, to 745; at 640, to 885.
 - So a large window's split is safe even (1164), and not safe with its divider dragged into the range.
 - With the note's side panel open at 420, the range moves to panes of about 907 to 1006.
+- **A book's Read ▸ Pages has the same shape**: the same bar beside the same column (`PagedReadView.swift`, `BookView.swift:349`). Its navigator starts at its least width, where nothing can move, so it rests. Dragged wider it does not: at 250, panes of 479 to 525 (Study) and 522 to 542 (Terminal); at 360, 479 to 635 and 522 to 652. One book with no split rests at every width.
 
 ## THE ARCHITECT'S RULING on Batch 0's proposal (2026-12-24 — the gate closes; build shape B)
 
