@@ -557,6 +557,26 @@ The record is accepted. Checked, not trusted: the eight commits `aee855c32`…`e
 
 **A put-back family's children go by case 1, the note itself by case 2.** The note's own dead row lands by `merge` (condition 4), and that landing's local cascade takes the block, the take and the placement down again on the delete's stamp before their own rows arrive. Those rows then meet local rows that are dead on the same stamp and differ from them only in `updated_at` (the put-back moved it) and in anything she changed after the put-back. That is case 1 by the four conditions as written: the local rows stand and upload once more. The outcome is the one condition 4 is there for: the family is whole in the Trash on the one stamp, one Put back returns it, and words she typed after the put-back ride down with it rather than being dropped. It costs one more upload per child.
 
+##### The pins
+
+`LostReplyChangeTests`: every known issue but the put-back pin's is a plain expectation, each after a count of the own uploads B knew (`LostReplyWorld.sync` returns it), so no pin passes without the rule having fired. The put-back pin keeps its 48. The three standing pins are untouched.
+
+`LostReplyEdgeTests.swift` holds the new ones, on the wire-shaped road; the first five extend the standing-rule suite, the last three are a suite of their own.
+
+| Pin | Test | What it holds |
+|---|---|---|
+| 7a | `aFoldWhoseUploadWentUnheardStillSpendsTheRetiredCopysColour` | A fold's two rows go up unheard and come back as B holds them: nothing is kept over them, the retired copy's colour is spent in B's next round, and her clearing of the survivor stands on both devices |
+| 7b | `aSettingChangedAndChangedBackElsewhereStillWins` · `aPinPutOnAndTakenOffElsewhereStillWins`, both roads | The server holds the very bytes B sent, by A's hand, two versions further on (asserted by digest). A's row stands |
+| 7c | `aParagraphTypedElsewhereWhileTheNoteWasDeletedAndPutBack` | The reply HEARD: the note is live and the paragraph is on no surface (not live in the note, no Trash row, not in the note's tray, not dead with the note) on either device: RED, held, 2 known issues naming VX-1407. The reply LOST: green, the note whole in the Trash with the paragraph in it |
+| 7d | `aPutBackOfANoteWhoseFirstUploadWasItsDelete`, both roads | The delete wins and the family is whole in the Trash on its one stamp; the upload alone is put off with what was sent still remembered; one Put back returns the family everywhere |
+| P-1334-B1-1 | `herOwnDeleteOverwritesTheProvisionalRetirementOfAPutBackTag` | Above |
+| 7e | `herLaterChangeStandsUnlessAnotherDeviceChangedTheRow`, 12 cells | O-1's retest: title, tag colour, a tag put on and taken off, by both roads, with and without another device's edit; both devices read at rest and again after both on-disk stores are closed and reopened: the value, an empty outbox, an empty `sync_sent` |
+| 7f | `twoDevicesTextsStillMintAConflictTake`, both roads | A typed over B's landed words: one conflict take on each device, both texts on both |
+| 7g | `aChangeMadeAfterTheStoreWasClosedAndReopenedStands`, both roads | E11 |
+| 7h | `aLibraryCopiedWhileTheReplyWasOut`, the copy first and the original first | **What E12 ends on:** the copy carries the queue and what was sent, as the original does. Whichever syncs FIRST knows the upload for its own and lands its change on top; the other then meets a row two versions up, which it did not send, and takes it. All three devices end byte-identical on the first one's title. That is two devices changing one row, today's rule, so nothing here is provisional |
+
+`EchoCheckTests` (5): nil on an unwired engine; every row sent echoes as the row held, one report for the save; only a clean row at the version held is compared; a row altered under its version is named by table and columns; a cascade in the same save is no difference. The last is why `checkEchoes` compares before any row of the batch lands: a parent's tombstone arriving ahead of a child's echo takes the local child in the same transaction, unqueued, and comparing inside the row loop would call that a difference.
+
 ##### The reverts
 
 **ANNOUNCED: the reverts run from ONE throwaway build.** `Merge.swift`, `SentRows.swift` and `SyncRowDigest.swift` are changed so that `VX1334_REVERT=<id>` in the environment picks one of the eight reverted behaviours, and unset is the committed one, which is run first as the control. A rebuild takes 14 minutes under the machine's load, so eight of them would not fit; one behaviour is live per run all the same. The three files are NEVER committed in that state: they are restored with `git restore --staged --worktree` and checked by an empty `git diff -- Sources`. If this record says so and the tree shows `vx1334Revert`, the tree is mid-revert: restore those three files.
