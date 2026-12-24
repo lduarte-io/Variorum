@@ -640,8 +640,8 @@ This answers the objection on the record: shape B should not be built without a 
 | Products, under `App/Variorum/DerivedData/vx1397-u1a-variants/` | State |
 |---|---|
 | `clean`, built again from the tip | SET ASIDE, `** TEST BUILD SUCCEEDED **`, 05:45 |
-| `v1` | BUILDING since 05:46 |
-| `v2` | after it |
+| `v1` | SET ASIDE, `** TEST BUILD SUCCEEDED **`, 06:22 |
+| `v2` | next: it starts when no more than two other builds run on the machine, and not after 07:00 (a pause holds every build from 07:45 to about 08:45) |
 | `v3` | after it |
 
 **Then the stage, as two claims:** the clean run in three parts, then the three reverts. No walk is planned by this batch: with the flag off she can see nothing different.
