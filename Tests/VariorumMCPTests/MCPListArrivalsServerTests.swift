@@ -400,10 +400,13 @@ struct MCPListArrivalsServerTests {
                 await h.hangUp(connection)
             }
             // A client she has not answered, and one she denied, hear their standing's own words.
-            let pending = try await h.connect(as: "pending")
-            #expect(text(try await call(pending, ["book_id": .string(book)]))
-                    == text(try await call(pending, ["book_id": .string(book)], tool: "list_notes")))
-            await h.hangUp(pending)
+            let unapproved = try await h.connect(as: "unapproved")
+            for words in [MCPRefusalCopy.words(.clientPending, .book), MCPRefusalCopy.words(.clientDenied, .book)] {
+                #expect(text(try await call(unapproved, ["book_id": .string(book)])) == words)
+                #expect(text(try await call(unapproved, ["book_id": .string(book)], tool: "list_notes")) == words)
+                try ops.denyMCPClient(try h.client("unapproved").id)
+            }
+            await h.hangUp(unapproved)
             #expect(h.asks.value.isEmpty, "a listing raises no ask")
         }
     }

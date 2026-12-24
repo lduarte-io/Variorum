@@ -188,7 +188,7 @@ One fresh `opus-implementer` per batch; each batch is one unit, none phase-sized
 | 2 | VX-1065 `locked` per take, `sealed` per note on `read_note` (A-1169-2) | batch 1 | BUILT (§10, batch 1); its read on the Debug door is owed |
 | 3 | VX-146 `with_references` (A-1169-3) | batch 1 | BUILT (§10, batch 1); its read on the Debug door is owed |
 | 4 | VX-148 `with_deleted_comments` (A-1169-4) | batch 1 | BUILT (§10, batch 1); its read on the Debug door is owed |
-| 5 | VX-1064 `list_arrivals` (A-1169-5) | batch 2 | NOT STARTED |
+| 5 | VX-1064 `list_arrivals` (A-1169-5) | batch 2, session 2a | BUILT (§10, session 2a); its Mac window and its read on the Debug door are owed |
 | 6 | VX-1066 `list_tags` (A-1169-6) | batch 2 | NOT STARTED |
 | 7 | VX-1137 the gathering count: measure, return, build if ruled, measure (A-1169-7) | batch 3 | NOT STARTED |
 | 8 | VX-1067 `list_wings`' description and its pin (A-1169-8) | batch 3 | NOT STARTED |
@@ -200,7 +200,7 @@ One fresh `opus-implementer` per batch; each batch is one unit, none phase-sized
 | 14 | VX-146's write half (URL references written on the wire) | her answer to §11 question 1 | WAITS ON HER |
 | 15 | Riders VX-1347 with VX-1356, VX-1301 | her answer to §11 question 2 | OFFERED |
 | 16 | FOUND, batch 1 (F-B1-2): undoing a client's `add_take` asks no lock, so a suggestion she locked and then undid goes to the tray locked, while deleting a locked take refuses | orchestrator, at closeout | TO TICKET |
-| 17 | O-1's narrow-and-revoke pins for every new answer of the run (§13) | batch 2's session for batches 1 and 2; batch 3's for its own | NOT STARTED |
+| 17 | O-1's narrow-and-revoke pins for every new answer of the run (§13) | batch 2's session for batches 1 and 2; batch 3's for its own | BUILT for batch 1's answers and `list_arrivals` (`MCPNarrowAndRevokeServerTests`, §10, session 2a); `list_tags`' arms are session 2b's, the gathering count's batch 3's |
 | 18 | Batch 1's five Mac suites | batch 2's window | OWED |
 
 ## 10. Batch records
@@ -267,9 +267,61 @@ One fresh `opus-implementer` per batch; each batch is one unit, none phase-sized
 |---|---|---|---|
 | B2a-1 | `list_arrivals`: the catalog entry, the read, its wire suite written first | A-1169-5 | DONE. `MCPListArrivalsServerTests` red on the tree before (38 issues in 12 tests, the tool unknown), green after; 14 two-store arms (`arrivalsArms`, `arrivalsAfterProposingArms`), the walk green. One constraint the contract did not foresee, put to the orchestrator and ruled A-1169-9 (PROVISIONAL, P-1169-4 in her bundle) |
 | B2a-2 | Its Activity words in both tenses (`MCPPaneCopy`), its rows on `list_my_activity`, its two-store arms | A-1169-5, G-2, G-7 | DONE. "listed a book’s Arrivals" · "listing a book’s Arrivals", its pin beside `list_wings`' in `MCPWingFacesTests`; the app and its test target compile (`build-for-testing`, `TEST BUILD SUCCEEDED`). That pin's run: PENDING, the Mac window |
-| B2a-3 | The narrow-and-revoke suite: batch 1's four answers and `list_arrivals`, three ways out of reach | §13 O-1, headless | DONE. `MCPNarrowAndRevokeServerTests`: 17 arms in four transcripts (the revoke asked twice, of the note's own grant and of the wing's). Every arm green at once on the current tree: the property held, nothing was fixed. That each arm can go red: PENDING — REVERTS STARTING on `MCPReadTools.swift`, `MCPGrantQueries.swift` (nothing else is changed while they run; restore with `git restore`) |
-| B2a-4 | The MCP module and the touched core suites, headless; the app target compiled | — | PENDING |
-| B2a-5 | The comment pass; this record brought current; the Mac suites owed, by type name | — | PENDING |
+| B2a-3 | The narrow-and-revoke suite: batch 1's four answers and `list_arrivals`, three ways out of reach | §13 O-1, headless | DONE. `MCPNarrowAndRevokeServerTests`: 17 arms in four transcripts (the revoke asked twice, of the note's own grant and of the wing's). Every arm green at once on the current tree: the property held, nothing was fixed. Each arm shown able to go red by four reverts, all restored (below) |
+| B2a-4 | The MCP module and the touched core suites, headless; the app target compiled | — | DONE. The result lines are below |
+| B2a-5 | The comment pass; this record brought current; the Mac suites owed, by type name | — | DONE |
+
+**NOT DONE in this session, by its brief:** no Mac suite run (the new Activity pin is compiled, never run) and no read on the Debug door. `list_tags` is session 2b's. Nothing is written in `notes/MCPSpec.md`, the guide's MCP chapter or the audit (batch 3's closing piece), and nothing in `notes/QUESTIONS.md`.
+
+**What shipped**
+
+- **A-1169-5, `list_arrivals`** (`a7a893c98`, `2b2041397`, `8431fd410`). Declared in `MCPToolCatalog+Arrivals.swift`, read by `MCPReadTools.listArrivals`, the `why` built in `MCPArrivals.swift`.
+  - The book is decided by `list_notes(book_id:)`'s own two functions (`MCPGrantAuthority.readPlace`, `decide(_:reading:)`): no once grant spent, no ask raised. A pin walks eight standings, a client not yet approved and a denied one against `list_notes` itself, every refusal the same bytes.
+  - The rows are `Queries.bookArrivals`' (her review's one predicate, order, since-when and tag names), read whole and kept where the one rule reads the note. `waiting_count` is the kept rows' count; `beyond_reach` is always said. Cost ∝ the book's waiting rows, `bookArrivals`' own bound.
+  - `bookArrivals` gained a defaulted `calendar` parameter, so an untitled, undated note has the title every other listing of the door gives it. Her faces' calls are unchanged.
+  - The cursor is a new `PageCursor` shape (`w`): a readable ordinal and a note id. It resumes only after a note that waits there now and that the client can read; a note since added, dismissed, deleted or made Private, a hidden waiter, an id naming nothing, another listing's cursor and noise all answer the stale sentence. `next_cursor` comes only while more remain.
+  - A gathering the client can read answers "“Ideas” is a gathering — it shows the notes its rule matches and holds none of its own, so it has no Arrivals: ask about a book instead."
+  - No arrival row's id is on the wire.
+- **Activity** says "‹client› listed a book’s Arrivals" and "‹client› was refused listing a book’s Arrivals" (`2b2041397`); `list_my_activity` lists the row with the reads, on the book id the client sent, untitled.
+- **O-1's headless retest** (`36dc3dc0b`), `MCPNarrowAndRevokeServerTests`. The subject is a starred, sealed note with a locked take, a reference and a deleted comment, in a starred book of its own, waiting at another book's Arrivals. It is minted in one store only, on ids and a clock of its own; the second store is the one where it never existed. The client asks everything, the subject leaves its reach, and the same connection asks everything again. The revoke is asked twice (the note's and its book's own grants; the wing grant that reached both), beside the wing grant narrowed to the book the note only waits at, and the note and its book made Private. 17 arms: `starred` in six `list_notes` shapes and on `list_books` twice, `read_note`'s facts five ways, `list_arrivals` four ways (a page, and a cursor given while the note was read, among them).
+  - Before, each arm's answer must show the subject and differ from the other store's; after, the two must be byte-identical with no id of the subject in them, and a refusal must be the one not-shared shape, the bytes an id naming nothing hears in the same store.
+  - **Every arm that showed the subject was green at once: the property held on the current tree and nothing was fixed.** The first run was red on one arm of the test's own (a page the subject was never on); the "shown before" check caught it, and a page of the gathering that does show it took its place.
+  - **To add an answer:** its arms go in a list summed into `MCPNarrowAndRevokeServerTests.arms`; a fact the subject does not wear yet goes in `mintSubject`. An arm says what it shows before and how it ends (lists · refuses · stale · follows the wing). The subject already wears `#idea` beside two readable notes, so `list_tags`' counts can be asked as they stand; a tag only the subject wears is one line there.
+
+**Shown able to fail** (each revert on a committed tree, restored, the tree clean after)
+
+| Revert | Red |
+|---|---|
+| `waiting_count` counts every waiting row; and `why` always says the stored word | 28 issues: both `list_arrivals` rows arms in all four ways out, four two-store arms, and the wire suite's count, empty-book, paging and another-book pins |
+| the cursor resumes after any waiting note | 11 issues: the cursor arm in all four ways out, the two-store arm naming the hidden waiter, the wire suite's hidden and Private cursors |
+| no Private leg, and a revoked grant still read | 212 issues: every arm, in every way out it is asked (17 · 17 · 17 · 14) |
+
+**Result lines**
+
+- Red before the tool was built, `swift test --filter MCPListArrivalsServerTests`: `Test run with 12 tests in 1 suite failed after 1.360 seconds with 38 issues.`
+- `swift test --filter VariorumMCPTests`: `Test run with 999 tests in 172 suites passed after 51.112 seconds.` No test skipped.
+- `swift test --filter` over the core suites that read `bookArrivals` and the arrival stamps (`ArrivalQueriesTests`, `PendingArrivalDismissalTests`, `ArchivedMembersTests`, `BookcaseShelfTests`, `TagPathFoldTermsTests`, `ArrivalProvenanceStampsTests`, `IntakeDecisionTests`): `Test run with 81 tests in 9 suites passed after 1.158 seconds.` No test skipped.
+- `xcodebuild … build-for-testing`: `** TEST BUILD SUCCEEDED **`, on the app sources of `2b2041397`. After it only comments and one sentence of the tool's description changed in what the app builds. Its build folder is deleted.
+
+**Mac suites owed, by type name** (none run here)
+
+- **Read what changed directly:** `MCPWingFacesTests` (the new pin, and the walk over every tool), `MCPShelvesFacesTests`, `MCPEditParityFacesTests`, `MCPLibraryParityFacesTests`, `TutorialMCPChapterTests` (the three walk the tool list; the chapter's reads descriptions too), `DataSafetySearchIndexTests` (scans `Sources/VariorumMCP`), `BookArrivalsTests`, `BookArrivalsReviewTests` (the faces over `bookArrivals`).
+- **Read `MCPPaneCopy` or the catalog's facts:** `MCPPlaceTwiceFacesTests`, `MCPTrailModelTests`, `MCPTrailDoorTests`, `MCPTrailHandModelTests`, `MCPTrailHandDoorTests`, `MCPTrailFoldTests`, `MCPDeliberateFacesTests`, `MCPGrantRoadsTests`, `MCPGrantSheetTests`, `MCPShowOfferFacesTests`, `MCPSetupMenuTests`, `MCPSetupKeyFacesTests`, `MCPConnectionEndDoorTests`, `MCPSharingFaceTests`, `MCPDoorErgonomicsFacesTests`, `MCPPaneTabsTests`, `MCPEditFacesTests`, `MCPGatheringBookActsFacesTests`, `MCPAskAndReceiptTests`, `PrivateMarkFaceTests`, `MCPServerStoppedByItselfDoorTests`, `MCPAsksWaitTests`, `MCPStarFacesTests`, `MCPShareFacesTests`, `MCPRestoreFacesTests`, `SettingsShapeTests`, `MCPRebindFaceTests`, `MCPDuplicateBookFacesTests`, `MCPPaneTests`, `MCPDivergeFacesTests`, `MCPGatheringGrantFacesTests`, `MCPConnectionNamingDoorTests`, `MCPDuplicateFilingFacesTests`, `MCPBookSettingsFacesTests`. (`MCPGrantSheetU2CaptureTests` and `TutorialMCPChapterCaptureTests` read it too, for captures; neither pins a word.)
+- **The wording sweeps:** `DeadVocabularyTests`, `VocabularySweepTests`, `CommitVocabularyTests`, `StatusSeamVocabularyTests`, `SnippetsVocabularyTests`, `CopyRegisterPinTests`, `Phase13pCopySweepTests`. The two Activity phrases were read by hand against `DeadVocabularyTests`' list and hold none of it.
+- **Still owed from batch 1:** `NoteTrayTests`, `CommentPanelDoorsTests` (its other three are above).
+
+**Findings**
+
+- **F-B2a-1 (`propose_notes_to_book` answers no `waiting_count`).** A-1169-5 asked what it counts: nothing, the key is not in its answer. It is `set_book_rule`'s alone (`MCPBookFacts.waitingCountKey`), where it counts, of the matches that write rang, the ones the client can read. So the two meanings align: both count readable waiting notes only, `set_book_rule`'s those one write rang, `list_arrivals`' all of them. The sentence in `notes/MCPSpec.md` that puts the key on the proposal is wrong; correcting it in place is batch 3's (the orchestrator's word). `propose_notes_to_book` is unchanged.
+- **F-B2a-2 (a constraint the contract did not foresee).** Three of the nine stored causes are facts about another book: `owned_elsewhere` and `journal_filing` (another book owns the note) and `wing_mend` (the note lives with another book now). The waiting note and the book asked about can both be in reach while that other book is not, and the stored word would then say that a hidden book holds the note, which R-825 forbids. Put to the orchestrator before it was built around, and ruled A-1169-9.
+- **F-B2a-3 (for the walk).** A waiting note is no member, so a grant on the book alone answers an empty `arrivals` however many notes wait. That is the ruled reach, and the description says it. The walk's client needs the waiting note itself in reach (its own grant, or the wing) to see a row, and its answer is compared with the review's rows for those notes only.
+
+**PROVISIONAL calls**
+
+- **P-1169-B2a-1 — a cause that speaks of another book** (ruled A-1169-9; P-1169-4 in her bundle). Options: (a) the stored word always; (b) only while a book the client can read explains it (it owns the note, or for `wing_mend` holds it), the row otherwise carrying no `why`, as a row older than the stamp; (c) never. Built: (b), a pin for each side (`aCauseThatNamesAnotherBookIsSaidOnlyWhenThatBookIsInReach`) and a two-store arm. What it leaves: a cause this build does not know passes through as the contract says, so a newer version's word about another book would be said by an older one.
+- **P-1169-B2a-2 — who is offered the tool.** The contract says the scopes of the nearest sibling, and there are two. Options: (a) `list_notes`' (every scope), which offers it to a client holding only a note or a gathering, where it could only refuse; (b) `propose_notes_to_book`'s (a book, a wing, or the open book). Built: (b), since the door lists no tool that can never act.
+- **P-1169-B2a-3 — how a gathering's sentence is answered.** Options: (a) as a refusal, logged refused, as `propose_notes_to_book` and `set_book_rule` answer theirs; (b) as a landed answer with an empty list and the sentence beside it. Built: (a).
+- **P-1169-B2a-4 — the new sentences.** The description, the gathering sentence and the two Activity phrases are the implementer's, provisional by §5's standing rule.
 
 ## 11. Waiting on her (asked in the L-mcp tab, 2026-12-23, late evening MST)
 
