@@ -56,7 +56,12 @@ struct VariorumMobileApp: App {
     /// must land (`MobileTiming.start`).
     init() {
         MobileTiming.start()
+        #if MEASURING_BUILD
+        // VM-297: the measuring build's own start — a made-up library, nothing that leaves the device, and the mark.
+        _bootstrap = State(initialValue: MeasuringStart.bootstrap())
+        #else
         _bootstrap = State(initialValue: AppBootstrap())
+        #endif
     }
 
     /// The lobby's look: THIS PHONE's own (VM-247 — the voice and palette are
