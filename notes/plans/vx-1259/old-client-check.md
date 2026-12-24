@@ -33,7 +33,8 @@
 | Piece | State |
 |---|---|
 | The branch brought level with main | DONE (`a47e6e212`) |
-| The cold review, round 1 | 0 blocker, 5 major, 5 minor, 1 nit; all eleven agreed and fixed (THE LADDER). A fresh reviewer reads the fixes next |
+| The cold review, round 1 | 0 blocker, 5 major, 5 minor, 1 nit; all eleven agreed and fixed (THE LADDER) |
+| The cold review, round 2 | 0 blocker, 2 major, 7 minor, 3 nit; all twelve agreed. IN PROGRESS: the driver and the steps that call it are done (1, 3, 4, 5, 7, 9, 10, 11). Next: the words of the document and the run's record (2, 6, 12), the deploy checklist's sentence (8), the ladder's table |
 | The 1.6 checkout (`1e2e7a2c4`, detached, `~/dev/variorum-vx-1259-old16`) | DONE; clean after the build |
 | The 1.6 Debug build | DONE — "** BUILD SUCCEEDED **"; 1.6 (14057), bundle `io.lduarte.Variorum.debug`, at `~/Library/Developer/Xcode/DerivedData/variorum-16-oldclient/Build/Products/Debug/Variorum.app`. The published 1.6 is build 14054 (`91812f834`); the three commits between it and `1e2e7a2c4` change files under `notes/` only. Signed by the same team as the 1.7 product, so both reach the same keychain items |
 | The 1.7 Debug product | FOUND, not rebuilt — 1.7 (17125), `~/Library/Developer/Xcode/DerivedData/variorum-17-look-vx1259/Build/Products/Debug/Variorum.app`; main's code is identical to its tree outside `notes/` |
@@ -41,7 +42,7 @@
 | Trace 3, the pause; trace 4, the migrations | TRACED, and their core tests run here: "✔ Test run with 16 tests in 3 suites passed after 0.127 seconds." |
 | Trace 5, the first round | TRACED; no test in the repo covers the whole road. The reviewer's scratch test does, "✔ Test run with 17 tests in 4 suites passed after 0.196 seconds."; kept as text under `probes/`, not landed. The orchestrator's own run of it: PENDING |
 | Trace 7, which account | TRACED from the records; the accounts' state today is not, production being out of this batch's reach |
-| The procedure, Window A and Window B | WRITTEN — what can be tried without the screen is pinned: "PINS: 0 red" on this edition, "PINS: 14 red" on the one before it. Its on-screen parts PENDING their first live use |
+| The procedure, Window A and Window B | WRITTEN — what can be tried without the screen is pinned: "PINS: 0 red" on this edition, "PINS: 56 red" on `dcf59d347`, the edition the second review read. Its on-screen parts PENDING their first live use |
 | The two decisions that are the author's (FOR THE ORCHESTRATOR, 1 and 2) | 2 IS ANSWERED: the check may reset its test account (R-1259-10 in the run's record, her words of 2026-12-24), and it runs on test builds only (R-1259-9). 1 IS ANSWERED: as designed, and if Window B fails the publish waits until the cause is understood (R-1259-11) |
 | Window A | NOT RUN, and not to open before her answer on the reset is recorded — a runner session, under a stage claim. Its run folder: ‹written here when it opens› |
 | Window B | NOT RUN — inside the release window |
@@ -168,18 +169,19 @@ The slot is one folder, `~/Library/Containers/io.lduarte.Variorum.debug/Data/Lib
 **What the files do not hold.** This Mac remembers one library at a time (`ExecutorRepairs.swift:175`), so whichever library is opened after a swap greets its first launch once with "This is a different library than the one this Mac last had open" and an "OK". The next session to open the dev store meets it. The notice shows only if another library was opened in between, so a folder put back with nothing opened since brings none.
 
 - **The device's identity goes with that memory.** Once another library has been opened, this Mac no longer remembers the first one, and the first reopens under a newly made device id (`DeviceSection.swift:191-197`). For the server it is then a device it has never seen.
-- **The app's preferences** are one set, shared by every library, and are not in the folder. One of them matters to the other effort: the Open list (`openNotes.remembered.ids` and `openNotes.remembered.recency`, `WorkspaceModel.swift:830`). A library that does not hold those notes empties it, as the 1.6 release's walk found twice (`notes/plans/vx-1110/step0-walk.md`). It holds 20 notes today. The procedure keeps the preferences before each window and puts those two lists back after it.
+- **The app's preferences** are one set, shared by every library, and are not in the folder. One of them matters to the other effort: the Open list (`openNotes.remembered.ids` and `openNotes.remembered.recency`, `WorkspaceModel.swift:830`). A library that does not hold those notes empties it, as the 1.6 release's walk found twice (`notes/plans/vx-1110/step0-walk.md`). It holds 20 notes today. The procedure keeps the preferences before each window and puts those two lists back after it. The main window's saved frame goes the same way: every launch here deletes it, so that the window comes up at its default size, and it is put back with the lists. A window run a second time keeps the preferences afresh.
 
 ## THE PROCEDURE
 
 Two windows, one run folder, one runner. Every command runs from a terminal on the Pro that holds Accessibility, Screen Recording and Automation for System Events (the driver checks and refuses without them). Nothing here is run with `first-run-walk.sh`.
 
-**State.** What can be tried without the screen is pinned: `zsh -f notes/plans/vx-1259/probes/oc-driver-pins.zsh.txt ‹this file›` takes the driver out of this document and runs it over a stand-in repo, screen, keyboard and helpers in a temporary folder. It covers the launch of a library put back, the export asked for twice, the two words STOP and FAIL, the stage claim, the renames with their md5 comparison, the preferences, the marker, the server query's words against `prod-read.sh`'s fence, and fifteen cases of the comparison tool. Its last line reads "PINS: 0 red". The parts that press, type and read the real screen have never run. Their first live use is Window A, on a library that holds only this check's test notes.
+**State.** What can be tried without the screen is pinned: `zsh -f notes/plans/vx-1259/probes/oc-driver-pins.zsh.txt ‹this file›` takes the driver out of this document and runs it over a stand-in repo, screen, keyboard and helpers in a temporary folder. It covers the three launches with the window's place on the display, the export asked for twice, where the keyboard is before a secret is typed, the two words STOP and FAIL, the stage claim, the two apps and main's code against the product's, the renames with their md5 comparison, a second stop at one step, the preferences, the marker, the server query's words against `prod-read.sh`'s fence, and fifteen cases of the comparison tool. Its last line reads "PINS: 0 red". The parts that press, type and read the real screen have never run, and neither have the two new readings (which window or sheet holds a field, and what holds the keyboard): their AppleScript was compiled here, not run. Their first live use is Window A, on a library that holds only this check's test notes.
 
 ### Rules for both windows
 
 - **The words look.** Between "Record your twelve words…" and "I've written them down" take no capture and read no text from the screen.
-- **Secrets** are typed by `oc_secret` only, never printed, never typed any other way.
+- **Secrets** are typed by `oc_into` only, never printed, never typed any other way. It scrolls the field into its window, clicks it, and then reads what holds the keyboard. Unless that is the very field it clicked, and a field that hides what is typed (for the address, a text field), it stops, and nothing has been typed.
+- **Every launch** goes through `oc_launch_road`, `oc_launch_held` or `oc_launch_notice`. Each takes the main window's saved frame out of the preferences first and checks after that the window lies whole on a display, because the driver clicks by coordinates. The dev store's own frame comes back with `oc_prefs_back`.
 - **The unencrypted copies** hold only this check's test sentences. They stay in the run folder, which git ignores, and are deleted at the end.
 - **Her app.** The guard stops everything while `/Applications/Variorum.app` runs or while someone is at the machine. It is never quit by a session.
 - **What's New.** Each build shows its sheet when the last version recorded differs. Press "Continue" before anything else on screen.
@@ -195,13 +197,13 @@ Two windows, one run folder, one runner. Every command runs from a terminal on t
 1. Press nothing and close nothing. Run `oc_where`, which only reads, and keep the driver's line.
 2. Tell the orchestrator both, and wait for its word. The runner never decides alone to go on. After "the author check failed" this matters most: someone may be at the Pro.
 3. **On a STOP, and the orchestrator's word to go on:** `oc_stage` with the step's minutes, then the last column of the table, which says for that step whether it is run again as it stands or where to come back in. A sheet or a pane left open is closed by its own "Cancel" or "Close" first.
-4. **On a FAIL, or when the word is to end the window:** close down, in this order. The open sheet's "Cancel". `oc_sign_out`. `wk_quit`. `oc_aside stop-‹step›`, unless the slot is already empty. `oc_return cmpA` in Window A, `oc_return cmpB` in Window B. `oc_prefs_back` for that window. Then the report, with the walk log's last lines. If the app cannot be signed out, quit it all the same and say so, because the next session's sign-in face will differ.
+4. **On a FAIL, or when the word is to end the window:** close down, in this order. The open sheet's "Cancel". `oc_sign_out`. `wk_quit`. `oc_aside stop-‹step›`, unless the slot is already empty (the driver puts the time after that name, so a second stop at one step has a folder of its own). `oc_return cmpA` in Window A, `oc_return cmpB` in Window B. `oc_prefs_back` for that window. Then the report, with the walk log's last lines. If the app cannot be signed out, quit it all the same and say so, because the next session's sign-in face will differ.
 
 **A row that reads "Sync error" at B3 or B6** is read twice before it is called a FAIL. Write down the sentence under it (`oc_row`), press the row's own "Retry" once, read again. If the second reading is clean, go on and put both in the report: a server that answered badly for a moment is not the upgrade. A second error is the FAIL.
 
 **Never, after a stop of either kind, until the orchestrator has read the evidence:** reset the account, run `first-run-walk.sh del`, or delete a library folder or an unencrypted copy. The server's rows, the libraries and the copies ARE the diagnosis. A library set aside is kept, not lost.
 
-**In Window A, starting again is always open.** Nothing there touches anyone else, so when a step leaves a muddle (half a sentence typed, a note filed twice), the way back is the close-down as far as `oc_aside stop-‹step›`, then `mv $OC_RUN/copies $OC_RUN/copies-‹step›` so that the names are free, then A1 again and on from A3 with a new library. In Window B the same holds from B5 on: another fresh library can always join.
+**In Window A, starting again is always open.** Nothing there touches anyone else, so when a step leaves a muddle (half a sentence typed, a note filed twice), the way back is the close-down as far as `oc_aside stop-‹step›`, then `oc_copies_aside ‹step›` so that the names are free, then A1 again and on from A3 with a new library. After a whole close-down, or after A17, it is A0 again: the preferences were given back, so they are kept afresh. In Window B the same holds from B5 on: another fresh library can always join.
 
 ### Setting up the run folder (once, before Window A)
 
@@ -209,10 +211,14 @@ Two windows, one run folder, one runner. Every command runs from a terminal on t
 export OC_RUN=$HOME/dev/variorum/App/Variorum/DerivedData/vx1259-oldclient/run-$(date -u +%Y%m%dT%H%M%SZ)
 mkdir -p $OC_RUN && chmod 700 $OC_RUN && print -r -- $OC_RUN
 DOC=‹the path of this file in the checkout you stand in›
-for f in oc-driver.zsh oc-compare.py ax-read.swift; do
+for f in oc-driver.zsh oc-compare.py ax-read.swift products.env; do
   awk -v f="$f" '/^```/ { if (on) exit; on = ($2 == f); next } on' "$DOC" > $OC_RUN/$f; [[ -s $OC_RUN/$f ]] || print "MISSING $f"
 done
 ```
+
+**Which two apps.** `products.env` names them, the version and build number each must carry, and the commit the new one was built from. For the products on disk leave it as it is. For a Debug build of the release commit, change its three NEW lines (`OC_NEW`, `OC_NEW_IS`, `OC_TREE`) here, before any window opens. Every later shell reads it, so a value set in a shell changes nothing, and `oc_use` stops when an app carries another number.
+
+**Whether main is still that app's code.** A0 and B0 compare main's checkout with `OC_TREE`, leaving out `notes/` and `.claude/`. Every path that differs is printed, and the step stops, unless each one is a line of `tree-allow.txt` in the run folder. Only the orchestrator writes that file, for a difference that changes nothing this check exercises, such as the release notes' Markdown file. Any other difference is A-1259-3's case: a new build, and Window A again.
 
 Every later shell begins with `export OC_RUN=‹that path› OC_CLAIM=‹the claim's name›; source $OC_RUN/oc-driver.zsh`. The claim's name has no default: it is the one in the claim line the stage holder gives at its GO. The same run folder serves both windows; write its path in this file's LIVE STATUS when Window A opens.
 
@@ -224,11 +230,11 @@ Every later shell begins with `export OC_RUN=‹that path› OC_CLAIM=‹the cla
 
 | # | Do | Read | PASS | If the driver stops here |
 |---|---|---|---|---|
-| A0 | `wk_leg A0 && oc_stage && oc_setup && wk_zero && oc_marker 15 && oc_uid && oc_prefs_keep A` · `$OC_REPO/Tools/prod-reset-test-account.sh $OC_ACCOUNT --dry-run` | the setup line; zero instances; the marker; the helper's BEFORE line | "setup ok"; `[{"marker":15}]`; "the preferences kept"; BEFORE shows `auth user 1` and `entitlement 1` | Again as it is |
+| A0 | `wk_leg A0 && oc_stage && oc_setup && oc_tree && wk_zero && oc_marker 15 && oc_uid && oc_prefs_keep A` · `$OC_REPO/Tools/prod-reset-test-account.sh $OC_ACCOUNT --dry-run` | the setup line; main against the product; zero instances; the marker; the helper's BEFORE line | "setup ok"; "main's code is the product's (4906e40d7)"; `[{"marker":15}]`; "the preferences kept"; BEFORE shows `auth user 1` and `entitlement 1` | Again as it is. The tree check's paths wait for the orchestrator |
 | A1 | **Only with her recorded answer.** `$OC_REPO/Tools/prod-reset-test-account.sh $OC_ACCOUNT --log $OC_RUN/reset-before.log` | its last line | "AT REST" | Again as it is: at rest already, it writes nothing |
 | A2 | `oc_aside cmpA` | the log line | "set aside whole", the number of files, the inode | Again as it is while the slot still holds the dev store. After a line that says the rename failed or did not prove out, nothing moves until the orchestrator has looked |
-| A3 | `wk_leg A3 && oc_use old && wk_launch_road && oc_whats_new && oc_row_is "Signed out"` | the driver's lines; `grep 'road: created' $WK_APPLOG` | "the next launch opens 1.6 (14057)"; "PROD TEST ROAD ARMED"; "road: created — library ‹id›"; the row "Signed out" | `wk_quit`, then again. The library is made by then, so the log says "road: opened" |
-| A4 | `oc_sign_in && oc_row_is "Sync isn't on for this library yet"` (presses "Sign in…", types Email and Password, presses "Sign In", waits for the sheet's "Sign out", presses "Close") | the row | that row | "Close" on the sheet. If the row still says "Signed out", again as it is; if not, only the reading |
+| A3 | `wk_leg A3 && oc_use old && oc_launch_road && oc_whats_new && oc_row_is "Signed out"` | the driver's lines; `grep 'road: created' $WK_APPLOG` | "the next launch opens 1.6 (14057)"; "PROD TEST ROAD ARMED"; "the main window (…) lies whole inside a display's visible frame"; "road: created — library ‹id›"; the row "Signed out" | `wk_quit`, then again. The library is made by then, so the log says "road: opened" |
+| A4 | `oc_sign_in && oc_row_is "Sync isn't on for this library yet"` (presses "Sign in…", types Email and Password, presses "Sign In", waits for the sheet's "Sign out", presses "Close"). The first live use of the two readings before a secret | the row | that row | "Close" on the sheet. If the row still says "Signed out", again as it is; if not, only the reading |
 | A5 | `oc_words` (Settings ▸ Protection ▸ "Record your twelve words…" ▸ "Copy", stashed unread, "I've written them down", "Close") | the driver's line | "the words stashed (never printed)" | Before that line: again from the start; a new look gives new words, and the last ones stashed are the ones that count. After it: press what is left, "I've written them down", then "Close" |
 | A6 | `oc_turn_on && oc_row_is Synced` ("Turn on sync…", "New passphrase", "Again", "Your twelve words", "Turn on sync", then "Done") | the sheet; the row | "Synced. Your library is on your account now."; "Synced ‹time›" | Before the "Turn on sync" button is pressed: "Cancel", then `oc_settings Protection && oc_turn_on`. After it: never press it again; read the sheet, press "Done", then only the reading |
 | A7 | On the Bookcase: `oc_quick 'The kettle went on at six. {t:"OC one"}'` and `oc_quick 'The second note keeps its words and gains a tag. {t:"OC two"}'` (each files with ⌘⏎) · wait ten seconds · `wk_press "Sync now" AXButton && sleep 5 && oc_row_is Synced && oc_count` | Data Safety | "Everything written on this Mac has reached your account."; write down the number in "through change #‹n›" | A note filed twice cannot be told from here. `oc_export tryA7`, then `sqlite3 -readonly $OC_RUN/copies/tryA7/Variorum-unencrypted.sqlite 'select title from container'`, and file only what is missing |
@@ -238,10 +244,10 @@ Every later shell begins with `export OC_RUN=‹that path› OC_CLAIM=‹the cla
 | A11 | `oc_edit_change` — edit 2: ⌘K, "OC one", ⏎; the end of the note; the sentence pasted; ⌘S | nothing here | A13 decides | As A10, with `tryA11` |
 | A12 | `oc_edit_tag` — edit 3: ⌘K, "OC two", ⏎; ⌘⇧I (Tag Note); "ocheld"; ⏎; ⎋ · then `oc_close_note` twice · `wk_quit` | the driver's line | "zero instances"; A13 decides the edit | As A10, with `tryA12` |
 | A13 | A second held launch, which edits nothing: `wk_leg A13 && oc_launch_held && oc_count && oc_export X1 && oc_server A13 && oc_compare pending X0 X1 && oc_compare edits X1 && oc_same A8 A13 && wk_quit` | the count, N; the two verdicts; the server | "‹N› changes would go up when it does." Write N down; PASS pending; PASS edits, which is what says that A10 to A12 landed; "the server is as it was at A8" | `wk_quit`, then again; if X1 was written, from `oc_server` on. A FAIL of `edits` here is the driver's typing, not 1.7: mend the edit in a held launch and take the copy again as `X1b`, which then stands for X1 below |
-| A14 | THE UPGRADE: `wk_leg A14 && oc_stage 25 && oc_use new && wk_launch_road && oc_whats_new && oc_row_is "Sync error" && oc_says 'schema versions' && oc_count` · then `wk_press Retry AXButton && sleep 5 && oc_count` | the row; the sentence; Data Safety, twice | "the next launch opens 1.7 (…)"; the library opens with no lobby and no notice; "Sync error"; the sentence with "(app 16, server 15)"; "N changes are still waiting to go up." with A13's N; the same N and the same "through change #" after "Retry" | `wk_quit`, then again. The upgrade itself ran at the first opening, so write down what THAT opening showed: a lobby or a failure face then is a FAIL even if the second is clean |
+| A14 | THE UPGRADE: `wk_leg A14 && oc_stage 25 && oc_use new && oc_launch_road && oc_whats_new && oc_row_is "Sync error" && oc_says 'schema versions' && oc_count` · then `wk_press Retry AXButton && sleep 5 && oc_count` | the row; the sentence; Data Safety, twice | "the next launch opens 1.7 (17125)", or the release commit's own number as `products.env` names it; the library opens with no lobby and no notice; "Sync error"; the sentence with "(app 16, server 15)"; "N changes are still waiting to go up." with A13's N; the same N and the same "through change #" after "Retry" | `wk_quit`, then again. The upgrade itself ran at the first opening, so write down what THAT opening showed: a lobby or a failure face then is a FAIL even if the second is clean |
 | A15 | `oc_export X2 && oc_compare upgrade X1 X2 && oc_compare edits X2 && oc_server A15 && oc_same A13 A15` | the verdicts; the server | PASS upgrade; PASS edits; "the server is as it was at A13" | Again from the part that stopped |
 | A16 | `oc_sign_out && wk_quit` (Settings ▸ Protection ▸ "Sign out…" ▸ "Sign Out") | the row | "Signed out"; "zero instances" | Again as it is; if the row already says "Signed out", only `wk_quit` |
-| A17 | `oc_aside A && oc_return cmpA && oc_prefs_back A` · release the claim, telling the stage holder: "the next launch of the dev store shows 'This is a different library than the one this Mac last had open' once; press OK" | the md5 comparison; the preferences | "returned whole … every md5 the same"; "the Open list holds ‹n› note(s), as before". Of the other keys that differ, `appearanceChoice` may not be one; the window frame, the backup log, the idle mark and `variorum.calmAsks.*` for the new library may | From the part that stopped. A FAIL of the md5 comparison: launch nothing, and ask |
+| A17 | `oc_aside A && oc_return cmpA && oc_prefs_back A` · release the claim, telling the stage holder: "the next launch of the dev store shows 'This is a different library than the one this Mac last had open' once; press OK" | the md5 comparison; the preferences | "returned whole … every md5 the same"; "the Open list holds ‹n› note(s), as before"; "the main window frame is as before". Of the other keys that differ, `appearanceChoice` may not be one; the Settings window's frame, the backup log, the idle mark and `variorum.calmAsks.*` for the new library may | From the part that stopped. If the name A is taken by an earlier run of this window, `mv -n` that folder to a name with the day after it first. A FAIL of the md5 comparison: launch nothing, and ask |
 
 **Between the windows.** Library A waits in `Variorum-dev-oldclient-A`; the account waits with A's rows on the server. Until Window B ends nobody runs `first-run-walk.sh del` or the reset helper on `del`, signs that account in, deletes that folder, or puts a dev library into Castle.
 
@@ -253,17 +259,17 @@ Every later shell begins with `export OC_RUN=‹that path› OC_CLAIM=‹the cla
 
 | # | Do | Read | PASS | If the driver stops here |
 |---|---|---|---|---|
-| B0 | `wk_leg B0 && oc_stage && oc_setup && wk_zero && oc_marker 16 && oc_server B0 && oc_same A15 B0 && oc_prefs_keep B` | the marker; the server | `[{"marker":16}]`; "the server is as it was at A15"; "the preferences kept" | Again as it is |
+| B0 | `wk_leg B0 && oc_stage && oc_setup && oc_tree && wk_zero && oc_marker 16 && oc_server B0 && oc_same A15 B0 && oc_prefs_keep B` | main against the product; the marker; the server | "main's code is the product's (…)", or "… only where it is allowed to"; `[{"marker":16}]`; "the server is as it was at A15"; "the preferences kept" | Again as it is. The tree check's paths wait for the orchestrator |
 | B1 | `oc_aside cmpB && oc_return A` | both lines | library A "returned whole … every md5 the same": nobody touched it | If the dev store is aside already, only `oc_return A`. Otherwise as A2 |
-| B2 | `wk_leg B2 && oc_use new && oc_launch_notice && oc_row_is "Signed out" && oc_count` | the driver's line; the row; Data Safety | "PROD TEST ROAD ARMED". If another library was opened since A14, "This is a different library than the one this Mac last had open" showed once and was answered with "OK"; if none was, it did not show. Both are right, and the driver says which. "Signed out"; "‹N› changes would go up when it does." with A14's N. One or two more is the quiet savepoint of trace 4, and B4's tool says exactly which rows | `wk_quit`, then again; the notice will not show a second time |
+| B2 | `wk_leg B2 && oc_use new && oc_launch_notice && oc_whats_new && oc_row_is "Signed out" && oc_count` | the driver's line; the row; Data Safety | "the next launch opens 1.7 (17125)", the number A14 read; "PROD TEST ROAD ARMED". If another library was opened since A14, "This is a different library than the one this Mac last had open" showed once and was answered with "OK"; if none was, it did not show. Both are right, and the driver says which. "Signed out"; "‹N› changes would go up when it does." with A14's N. One or two more is the quiet savepoint of trace 4, and B4's tool says exactly which rows | `wk_quit`, then again; the notice will not show a second time |
 | B3 | `oc_sign_in && oc_row_is Synced 120 && oc_count` — no passphrase is asked, and the round starts by itself | the row; Data Safety | "Synced ‹time›" with no "pending"; "Everything written on this Mac has reached your account." | "Close" on the sheet. If the row still says "Signed out", again as it is; if not, only the reading |
 | B4 | `wk_leg B4 && oc_stage 30 && oc_export X3 && oc_compare sent X0 X2 X3 && oc_compare edits X3 && oc_server B4 && wk_quit` | the verdicts; the server | PASS sent; PASS edits; `n_container` 3, `n_tag` 1, `n_post_tag` 1, `labelled_takes` 0, `deleted_notes` 0; `n_device_cursor` 1 if B2's notice did not show, 2 if it did (trace 8: A came back under a new device id) | Again from the part that stopped |
-| B5 | `oc_aside A2 && wk_leg B5 && wk_launch_road && oc_row_is "Sync isn't on for this library yet"` — the sign-in outlives the library | `grep 'road: created' $WK_APPLOG`; the row | "road: created — library ‹another id›"; that row | If A is aside already: `wk_quit` if the app runs, then from `wk_leg B5` |
+| B5 | `oc_aside A2 && wk_leg B5 && oc_launch_road && oc_whats_new && oc_row_is "Sync isn't on for this library yet"` — the sign-in outlives the library | `grep 'road: created' $WK_APPLOG`; the row | "road: created — library ‹another id›"; that row | If A is aside already: `wk_quit` if the app runs, then from `wk_leg B5` |
 | B6 | `oc_join && oc_row_is Synced && oc_count` ("Sync this library…", "Your account's passphrase", "Sync this library", the notice's "OK", "Done") | the sheet; the row; Data Safety | "Synced. Your account's writing is in this library now."; "Synced ‹time›"; "Everything written on this Mac has reached your account." | Before the "Sync this library" button is pressed: "Cancel", then again as it is. After it: read the sheet, press "OK" or "Done", then only the reading. If neither is clear, `wk_quit`, `oc_aside stop-B6`, and B5 from `wk_leg B5`: a third library joins as well as a second |
 | B7 | `oc_export X4 && oc_compare second X3 X4 && oc_compare edits X4 && oc_server B7` | the verdicts; the server | PASS second; PASS edits; `n_device_cursor` one more than in B4, or one more again for each extra library B6 used | Again from the part that stopped |
 | B8 | A look at the second library, by a person: `oc_open "OC one"`, then "OC two", then "OC three"; in each, ⌘2 (Takes) and ⌘1 (Write). Then Library in the sidebar and the Trash door on its masthead | the pages; `oc_says 'The Trash is empty'` | the words of WHAT COUNTS AS SURVIVING; one take on every block; "The Trash is empty." B7's `edits` has already settled words, takes and Trash from the copy. The driver has no reader for a note's page: what nobody read is reported as "not read", never as a pass | Skip it and report "not read" |
-| B9 | `oc_sign_out && wk_quit` · `oc_aside B && oc_return cmpB && oc_prefs_back B` · the sentence of A17 about the notice, to the stage holder | the md5 comparison; the preferences | "Signed out"; "zero instances"; "returned whole … every md5 the same"; the Open list "as before" | As A16 and A17 |
-| B10 | Report the verdict. ONLY after the orchestrator has read it, **and only with her recorded answer**: `$OC_REPO/Tools/prod-reset-test-account.sh $OC_ACCOUNT --log $OC_RUN/reset-after.log`; then delete `$OC_RUN/copies` and the folders `Variorum-dev-oldclient-A2`, `Variorum-dev-oldclient-B` and any `Variorum-dev-oldclient-stop-‹step›`; release the claim. The 1.6 checkout and its build folder go when the release is done: `git worktree remove ~/dev/variorum-vx-1259-old16` and `variorum-16-oldclient` | the helper's last line | "AT REST" | Again as it is |
+| B9 | `oc_sign_out && wk_quit` · `oc_aside B && oc_return cmpB && oc_prefs_back B` · the sentence of A17 about the notice, to the stage holder | the md5 comparison; the preferences | "Signed out"; "zero instances"; "returned whole … every md5 the same"; the Open list and the main window frame "as before" | As A16 and A17 |
+| B10 | Report the verdict. ONLY after the orchestrator has read it, **and only with her recorded answer**: `$OC_REPO/Tools/prod-reset-test-account.sh $OC_ACCOUNT --log $OC_RUN/reset-after.log`; then delete `$OC_RUN/copies`, every `$OC_RUN/copies-*`, and the folders `Variorum-dev-oldclient-A2`, `Variorum-dev-oldclient-B` and every `Variorum-dev-oldclient-stop-*`; release the claim. The 1.6 checkout and its build folder go when the release is done: `git worktree remove ~/dev/variorum-vx-1259-old16` and `variorum-16-oldclient` | the helper's last line | "AT REST" | Again as it is |
 
 **If Window B ends in a FAIL.** The server is already at 16 and does not go back: the event has no rollback, and a mirror put back to 15 with the new columns still there would stop a 1.6 client at the first tag or book it pulled (the deploy checklist says the same of the in-between builds). So a FAIL here means every 1.6 stays paused, losing nothing, while 1.7 is mended or the publish is decided anyway. Which of those, and at what kind of failure, should be settled before the deploy, not in the window (FOR THE ORCHESTRATOR, 1). A STOP is not this case: the step is taken up again, and if the window has to end on one, what it proved is what its verdicts say and the rest is "not shown".
 
@@ -336,7 +342,16 @@ Each entry is a place where the design needed a decision. The rulings are the or
 
 ## THE DRIVER
 
-Three files, taken out of this document by the loop under "Setting up the run folder". They live here, not in `Tools/`, because they serve one check. `probes/oc-driver-pins.zsh.txt` takes them out the same way and pins what can be tried without the screen; run it again after any change to them.
+Four files, taken out of this document by the loop under "Setting up the run folder". They live here, not in `Tools/`, because they serve one check. `probes/oc-driver-pins.zsh.txt` takes them out the same way and pins what can be tried without the screen; run it again after any change to them.
+
+```sh products.env
+# The two apps this run opens, their numbers, and the commit the new one was built from. Every shell of the run reads them here.
+OC_OLD=$HOME/Library/Developer/Xcode/DerivedData/variorum-16-oldclient/Build/Products/Debug/Variorum.app
+OC_OLD_IS='1.6 (14057)'
+OC_NEW=$HOME/Library/Developer/Xcode/DerivedData/variorum-17-look-vx1259/Build/Products/Debug/Variorum.app
+OC_NEW_IS='1.7 (17125)'
+OC_TREE=4906e40d7
+```
 
 ```zsh oc-driver.zsh
 # oc-driver.zsh - SOURCED by the runner in every shell of the check (`source $OC_RUN/oc-driver.zsh`), never executed.
@@ -348,22 +363,39 @@ export OC_RUN=${OC_RUN:?set OC_RUN to the run folder first}
 export OC_CLAIM=${OC_CLAIM:?set OC_CLAIM to the name in the claim line the stage holder gave}
 OC_REPO=${OC_REPO:-$HOME/dev/variorum}
 OC_ACCOUNT=${OC_ACCOUNT:-del}                      # std belongs to the release's own first-run walk - never used here
-OC_DD=$HOME/Library/Developer/Xcode/DerivedData
-OC_OLD=${OC_OLD:-$OC_DD/variorum-16-oldclient/Build/Products/Debug/Variorum.app}      # 1.6 (14057)
-OC_NEW=${OC_NEW:-$OC_DD/variorum-17-look-vx1259/Build/Products/Debug/Variorum.app}    # 1.7 (17125), or the release commit's own
-OC_APP=$OC_OLD; [[ -f $OC_RUN/app.env ]] && source $OC_RUN/app.env
+# Which two apps, their numbers and the product's tree: the run folder's file, never this shell's own values. app.env says which is next.
+[[ -s $OC_RUN/products.env ]] && source $OC_RUN/products.env || { print -u2 "STOP: no products.env in the run folder (see Setting up the run folder)"; return 1 }
+OC_USE=old; [[ -f $OC_RUN/app.env ]] && source $OC_RUN/app.env
+[[ $OC_USE == new ]] && OC_APP=$OC_NEW || OC_APP=$OC_OLD
 WK_REPO=$OC_REPO WK_EV=$OC_RUN WK_APP=$OC_APP
 source $OC_REPO/Tools/WalkKit/castle-walk-lib.zsh
 OC_SUPPORT="$HOME/Library/Containers/$WK_DEBUG_ID/Data/Library/Application Support"
 OC_SLOT="$OC_SUPPORT/Variorum-dev"
 OC_DOMAIN=$WK_DEBUG_ID                             # the dev app's preferences: one domain, shared by every library
 OC_NOBODY="nobody-vxtest@example.invalid"          # carries the marker, names no account: the held launch's whole list
+OC_MAIN="Variorum Dev" OC_SETTINGS="Variorum Dev Settings"      # the two windows, by name
 
 oc_fail() { wk_log "FAIL $*"; print -u2 -r -- "FAIL ($WK_LEG): $*"; return 1 }
+oc_number() {  # <app> <the number the run folder names for it> - the app carries exactly that version and build, or a STOP
+  local has; has="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' $1/Contents/Info.plist 2>/dev/null) ($(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' $1/Contents/Info.plist 2>/dev/null))"
+  [[ -n $2 && $has == $2 ]] || { wk_stop "the app at $1 is '$has', and the run folder names '$2'"; return 1 }
+}
 oc_use() {  # old | new - which app the next launch opens
-  case $1 in old) OC_APP=$OC_OLD ;; new) OC_APP=$OC_NEW ;; *) wk_stop "oc_use old|new"; return 1 ;; esac
-  WK_APP=$OC_APP; print -r -- "OC_APP=${(q)OC_APP}" > $OC_RUN/app.env
-  wk_log "the next launch opens $(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' $OC_APP/Contents/Info.plist) ($(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' $OC_APP/Contents/Info.plist))"
+  local is; case $1 in old) OC_APP=$OC_OLD is=$OC_OLD_IS ;; new) OC_APP=$OC_NEW is=$OC_NEW_IS ;; *) wk_stop "oc_use old|new"; return 1 ;; esac
+  oc_number $OC_APP "$is" || return 1
+  OC_USE=$1 WK_APP=$OC_APP; print -r -- "OC_USE=$1" > $OC_RUN/app.env; wk_log "the next launch opens $is"
+}
+oc_tree() {  # main's code is the product's, outside notes/ and .claude/ - or every path that differs is one the orchestrator wrote into tree-allow.txt
+  local p all; local -a bad
+  all=$(git -C $OC_REPO -c core.quotepath=off diff --no-renames --name-only $OC_TREE HEAD -- . ':(exclude)notes' ':(exclude).claude') \
+    || { wk_stop "$OC_REPO's HEAD could not be compared with the product's tree '$OC_TREE'"; return 1 }
+  [[ -n $all ]] || { wk_log "main's code is the product's ($OC_TREE)"; return 0 }
+  for p in ${(f)all}; do
+    if [[ -f $OC_RUN/tree-allow.txt ]] && grep -qxF -- "$p" $OC_RUN/tree-allow.txt; then wk_log "differs from the product, allowed: $p"
+    else wk_log "differs from the product: $p"; bad+=("$p"); fi
+  done
+  (( ${#bad} == 0 )) || { wk_stop "${#bad} path(s) of main differ from the product and are not in tree-allow.txt: ${(j:, :)bad}"; return 1 }
+  wk_log "main's code differs from the product ($OC_TREE) only where it is allowed to"
 }
 oc_setup() {  # the fail-closed words guard first (the library keeps a guard already built), then its own setup, then the text reader
   [[ $OC_ACCOUNT == (castle|del) ]] || { wk_stop "the account is castle or del, never std"; return 1 }
@@ -373,6 +405,7 @@ oc_setup() {  # the fail-closed words guard first (the library keeps a guard alr
   local app; for app in $OC_OLD $OC_NEW; do
     [[ -d $app && $(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' $app/Contents/Info.plist) == $WK_DEBUG_ID ]] || { wk_stop "no Debug build at $app"; return 1 }
   done
+  oc_number $OC_OLD "$OC_OLD_IS" && oc_number $OC_NEW "$OC_NEW_IS" || return 1
   [[ $(stat -f %Lp $WK_ALLOW) == 600 && ! -L $WK_ALLOW ]] || { wk_stop "the allowlist is not a regular mode-600 file"; return 1 }
   wk_setup
 }
@@ -395,6 +428,8 @@ oc_md5() {  # <folder> <log> - every regular file's md5 and path, relative and s
   ( cd "$1" && find . -type f -print0 | LC_ALL=C sort -z | xargs -0 md5 -r ) > "$2"
 }
 oc_aside() {  # <name> - the slot folder WHOLE -> Variorum-dev-oldclient-<name>, its md5 log and inode kept
+  # A name that begins stop- gets the time after it, so that a second stop at one step has a folder of its own.
+  [[ $1 != stop-* ]] || set -- "$1-$(date -u +%Y%m%dT%H%M%SZ)"
   local dest="$OC_SUPPORT/Variorum-dev-oldclient-$1" ino
   wk_zero || return 1
   [[ -d $OC_SLOT && ! -L $OC_SLOT ]] || { wk_stop "there is no slot folder to set aside"; return 1 }
@@ -417,35 +452,90 @@ oc_return() {  # <name> - the folder set aside as <name> back into the slot, eve
   wk_log "returned whole <- ${src:t}: $(wc -l < $OC_RUN/md5-$1-back.txt | tr -d ' ') files, every md5 the same"
 }
 
+oc_copies_aside() {  # <step> - before a window starts again: the copies so far -> copies-<step>-<time>, so that X0 to X4 are free
+  local dest="$OC_RUN/copies-$1-$(date -u +%Y%m%dT%H%M%SZ)"
+  [[ -d $OC_RUN/copies ]] || { wk_log "no copies to set aside"; return 0 }
+  [[ ! -e $dest ]] || { wk_stop "${dest:t} already exists - never merge into a folder"; return 1 }
+  mv -n $OC_RUN/copies $dest && [[ ! -e $OC_RUN/copies && -d $dest ]] || { wk_stop "the copies could not be set aside"; return 1 }
+  wk_log "the copies set aside -> ${dest:t}"
+}
+
 # --- the preferences: not in the folder, and shared by every library -----------------------------------------------------
-oc_prefs_keep() {  # <A|B> - the whole domain as it was before this window's first launch; never taken twice
+# The main window's saved frame, the check of a window against the displays, and the displays: VX-622's guard, the four
+# parts letter for letter as Tools/WalkKit/first-run-walk.sh has them (pinned).
+FRAME_KEY='NSWindow Frame variorum-main-AppWindow-[0-9]+'
+frame_keys() {  # <a plist on stdin> → the main window's frame-autosave keys, one per line (whole-key matches only)
+  python3 -I -c 'import plistlib, re, sys
+d = plistlib.loads(sys.stdin.buffer.read())
+[print(k) for k in sorted(d) if re.fullmatch(sys.argv[1], k)]' "$FRAME_KEY"
+}
+rect_inside() {
+  local -a r d; local line
+  r=(${=1})
+  (( ${#r} == 4 )) || { print -r -- "no window frame to check ('$1')"; return 1 }
+  (( r[3] >= 640 && r[4] >= 400 )) || { print -r -- "the main window is ${r[3]}×${r[4]} — too small to hold the footer row"; return 1 }
+  for line in ${(f)2}; do
+    d=(${=line}); (( ${#d} == 4 )) || continue
+    (( r[1] >= d[1] - 2 && r[2] >= d[2] - 2 && r[1] + r[3] <= d[1] + d[3] + 2 && r[2] + r[4] <= d[2] + d[4] + 2 )) && return 0
+  done
+  print -r -- "the main window (${r[*]}) lies outside every display's visible frame (${(j: · :)${(f)2}}) — its footer row may be off-screen"
+  return 1
+}
+displays() {  # each display's VISIBLE frame, Quartz global points ("x y w h" per line) — NSScreen read by JXA, no events
+  osascript -l JavaScript -e 'ObjC.import("AppKit"); var s = $.NSScreen.screens, H = s.objectAtIndex(0).frame.size.height, out = []; for (var i = 0; i < s.count; i++) { var v = s.objectAtIndex(i).visibleFrame; out.push([v.origin.x, H - (v.origin.y + v.size.height), v.size.width, v.size.height].map(Math.round).join(" ")); } out.join("\n")' 2>/dev/null
+}
+oc_frames_drop() {  # the main window's saved frame out of the preferences - only ever between oc_prefs_keep and oc_prefs_back
+  local k
+  for k in ${(f)"$(defaults export $OC_DOMAIN - 2>/dev/null | frame_keys)"}; do defaults delete $OC_DOMAIN "$k" 2>/dev/null || { wk_stop "the saved window frame '$k' could not be deleted"; return 1 }; done
+  [[ -z $(defaults export $OC_DOMAIN - 2>/dev/null | frame_keys) ]] || { wk_stop "a saved window frame is still in the preferences"; return 1 }
+}
+oc_prefs_keep() {  # <A|B> - the whole domain as it was before this window's first launch; not taken again until it was put back
   wk_zero || return 1
   [[ ! -e $OC_RUN/prefs-before-$1.plist ]] || { wk_log "the preferences of window $1 were kept already"; return 0 }
   defaults export $OC_DOMAIN $OC_RUN/prefs-before-$1.plist && [[ -s $OC_RUN/prefs-before-$1.plist ]] || { wk_stop "the preferences could not be exported"; return 1 }
   wk_log "the preferences kept (window $1)"
 }
-oc_prefs_back() {  # <A|B> - the dev store's Open list put back, then the names of every other key that differs
-  # A library that does not hold the notes in the Open list empties it, and the two keys are not kept per library
-  # (notes/plans/vx-1110/step0-walk.md, step 6). Only those two are written.
+oc_prefs_back() {  # <A|B> - the dev store's Open list and its main window's frame put back, then the names of every other key that differs
+  # A library that does not hold the notes in the Open list empties it, and neither those two keys nor the frame, which every
+  # launch here deletes, are kept per library (notes/plans/vx-1110/step0-walk.md, step 6). Nothing else is written. The kept
+  # file is then renamed: a window run again keeps the preferences as they are by then, never these.
   wk_zero || return 1
-  local before=$OC_RUN/prefs-before-$1.plist after=$OC_RUN/prefs-after-$1.plist
-  [[ -s $before ]] || { wk_stop "window $1's preferences were never kept"; return 1 }
-  python3 -I -c 'import plistlib, sys
+  local before=$OC_RUN/prefs-before-$1.plist after=$OC_RUN/prefs-after-$1.plist spent=$OC_RUN/prefs-spent-$1-$(date -u +%Y%m%dT%H%M%SZ).plist
+  [[ -s $before ]] || { wk_stop "window $1's preferences are not kept: they never were, or they were put back already"; return 1 }
+  python3 -I -c 'import plistlib, re, sys
 d = plistlib.load(open(sys.argv[1], "rb"))
-plistlib.dump({k: d.get(k, []) for k in ("openNotes.remembered.ids", "openNotes.remembered.recency")}, open(sys.argv[2], "wb"))' $before $OC_RUN/open-list-$1.plist \
-    && defaults import $OC_DOMAIN $OC_RUN/open-list-$1.plist && defaults export $OC_DOMAIN $after || { wk_stop "the Open list could not be put back"; return 1 }
-  python3 -I -c 'import plistlib, sys
+back = {k: d.get(k, []) for k in ("openNotes.remembered.ids", "openNotes.remembered.recency")}
+back.update({k: v for k, v in d.items() if re.fullmatch(sys.argv[3], k)})
+plistlib.dump(back, open(sys.argv[2], "wb"))' $before $OC_RUN/put-back-$1.plist "$FRAME_KEY" && oc_frames_drop \
+    && defaults import $OC_DOMAIN $OC_RUN/put-back-$1.plist && defaults export $OC_DOMAIN $after || { wk_stop "the Open list and the window's frame could not be put back"; return 1 }
+  python3 -I -c 'import plistlib, re, sys
 a, b = (plistlib.load(open(p, "rb")) for p in sys.argv[1:3])
-keys = ("openNotes.remembered.ids", "openNotes.remembered.recency")
-ok = all(a.get(k, []) == b.get(k, []) for k in keys)
-print("the Open list holds %d note(s), %s" % (len(b.get(keys[0], [])), "as before" if ok else "NOT as before"))
-print("other keys that differ: " + (", ".join(sorted(k for k in a.keys() | b.keys() if k not in keys and a.get(k) != b.get(k))) or "none"))
-sys.exit(0 if ok else 1)' $before $after | tee -a $WK_EV/walk.log; (( ${pipestatus[1]} == 0 )) || { oc_fail "the dev store's Open list is not as it was"; return 1 }
+lists = ("openNotes.remembered.ids", "openNotes.remembered.recency")
+frames = [{k: v for k, v in d.items() if re.fullmatch(sys.argv[3], k)} for d in (a, b)]
+same = all(a.get(k, []) == b.get(k, []) for k in lists), frames[0] == frames[1]
+print("the Open list holds %d note(s), %s" % (len(b.get(lists[0], [])), "as before" if same[0] else "NOT as before"))
+print("the main window frame is %s" % ("as before" if same[1] else "NOT as before"))
+print("other keys that differ: " + (", ".join(sorted(k for k in a.keys() | b.keys() if k not in lists and not re.fullmatch(sys.argv[3], k) and a.get(k) != b.get(k))) or "none"))
+sys.exit(0 if all(same) else 1)' $before $after "$FRAME_KEY" | tee -a $WK_EV/walk.log; (( ${pipestatus[1]} == 0 )) || { oc_fail "the dev store's Open list or window frame is not as it was"; return 1 }
+  mv -n $before $spent && [[ ! -e $before && -s $spent ]] || { wk_stop "the kept preferences could not be marked as put back - before this window runs again, rename $before"; return 1 }
 }
 
 # --- launches -----------------------------------------------------------------------------------------------------------
-oc_launch_held() {  # the road's switch with a list that names nobody: signed in, no sync chain, and the app says so
+oc_frame_reset() {  # before every launch: the saved frame of the main window goes, so that it comes up at its default size
   wk_zero || return 1
+  local -a kept; kept=($OC_RUN/prefs-before-*.plist(N)); (( ${#kept} )) || { wk_stop "the preferences were never kept (oc_prefs_keep) - a launch now would lose the dev store's own window frame"; return 1 }
+  oc_frames_drop
+}
+oc_frame_check() {  # after every launch and before any click: the main window lies whole inside a display's visible frame, or a STOP
+  local i why; local -a w
+  for i in {1..60}; do w=($($WK_BIN/vis-win $WK_PID 2>/dev/null)); (( ${#w} == 5 )) && break; sleep 1; done
+  sleep 3; w=($($WK_BIN/vis-win $WK_PID 2>/dev/null))
+  why=$(rect_inside "${w[2,5]}" "$(displays)") || { wk_stop "the window-frame guard: $why"; return 1 }
+  wk_log "the main window (${w[2,5]}) lies whole inside a display's visible frame"
+}
+oc_launch_road() { oc_frame_reset && wk_launch_road && oc_frame_check }      # the walk kit's road launch, with the guard on both sides
+oc_launch_held() {  # the road's switch with a list that names nobody: signed in, no sync chain, and the app says so
+  oc_frame_reset || return 1
   $OC_REPO/Tools/WalkKit/guard.sh --author >/dev/null || { wk_stop "the author check failed before the launch"; return 1 }
   WK_APPLOG=$WK_EV/app-$WK_LEG-$(date -u +%H%M%S).log
   open -n --env VARIORUM_PROD_TEST_ROAD=1 --env VARIORUM_PRODTEST_EMAILS=$OC_NOBODY --env OS_ACTIVITY_DT_MODE=YES --stderr $WK_APPLOG $WK_APP
@@ -456,12 +546,12 @@ oc_launch_held() {  # the road's switch with a list that names nobody: signed in
   for i in {1..60}; do grep -q "is not a listed test account" $WK_APPLOG 2>/dev/null && break; sleep 1; done
   grep -q "PROD TEST ROAD (VX-510): the signed-in account is not a listed test account" $WK_APPLOG \
     || { wk_stop "the app never said it composed no sync chain - quit it before any edit"; return 1 }
-  wk_save; wk_log "held launch pid $WK_PID - signed in, no sync chain composed"
+  wk_save; wk_log "held launch pid $WK_PID - signed in, no sync chain composed"; oc_frame_check
 }
 oc_launch_notice() {  # the road's launch of a library PUT BACK into the slot. "This is a different library than the one this Mac
   # last had open" shows only if another library was opened since; the app's ARMED line comes only once the library is open,
   # which waits for the notice's OK. So one loop waits for either: the notice is answered if it comes, and ARMED ends it.
-  wk_zero || return 1
+  oc_frame_reset || return 1
   $OC_REPO/Tools/WalkKit/guard.sh --author >/dev/null || { wk_stop "the author check failed before the launch"; return 1 }
   local list e i seen; list=$(set -a; source $WK_ALLOW 2>/dev/null; set +a; print -r -- "${VARIORUM_PRODTEST_EMAILS:-}")
   [[ -n ${list// /} ]] || { wk_stop "the allowlist names no account"; return 1 }
@@ -472,7 +562,7 @@ oc_launch_notice() {  # the road's launch of a library PUT BACK into the slot. "
   wk_find_pid || { wk_stop "the app did not start"; return 1 }; wk_save
   for i in {1..120}; do
     if grep -q "PROD TEST ROAD (VX-510): ARMED" $WK_APPLOG 2>/dev/null; then
-      wk_log "road launch pid $WK_PID - PROD TEST ROAD ARMED; the different-library notice ${seen:-did not show}"; return 0
+      wk_log "road launch pid $WK_PID - PROD TEST ROAD ARMED; the different-library notice ${seen:-did not show}"; oc_frame_check; return
     fi
     if [[ -z $seen ]] && $WK_BIN/vis-ax $WK_PID "This is a different library than the one this Mac last had open" >/dev/null 2>&1; then
       wk_press OK AXButton || return 1; seen="showed and was answered"
@@ -481,10 +571,49 @@ oc_launch_notice() {  # the road's launch of a library PUT BACK into the slot. "
   done
   wk_stop "neither the notice nor the road's ARMED line came (the notice ${seen:-did not show}) - look at the window: a lobby or a failure face is a FAIL"
 }
-oc_secret() {  # email | password | passphrase | words - typed by the helper, never printed
+
+# --- typing a secret: only into the field that was clicked, seen inside its window, and hiding what it holds ---------------
+oc_box() {  # <window> - "sheet <x> <y> <w> <h>" of the sheet that stands on it, else "window <x> <y> <w> <h>", in points
+  osascript -e 'tell application "System Events"' -e "tell (first application process whose unix id is $WK_PID)" -e 'set theBox to "window"' \
+    -e "set thePlace to position of window \"$1\"" -e "set theSize to size of window \"$1\"" -e "if exists sheet 1 of window \"$1\" then" -e 'set theBox to "sheet"' \
+    -e "set thePlace to position of sheet 1 of window \"$1\"" -e "set theSize to size of sheet 1 of window \"$1\"" -e 'end if' \
+    -e 'return theBox & " " & ((item 1 of thePlace) as integer) & " " & ((item 2 of thePlace) as integer) & " " & ((item 1 of theSize) as integer) & " " & ((item 2 of theSize) as integer)' \
+    -e 'end tell' -e 'end tell' 2>/dev/null
+}
+oc_keyboard() {  # "<role> <subrole> <x> <y> <w> <h>" of the element that holds the app's keyboard - what it is and where, never what it holds
+  osascript -e 'tell application "System Events"' -e "tell (first application process whose unix id is $WK_PID)" -e 'set theField to value of attribute "AXFocusedUIElement"' \
+    -e 'set thePlace to position of theField' -e 'set theSize to size of theField' -e 'set theSubrole to "none"' -e 'try' -e 'set theSubrole to (subrole of theField) as text' -e 'end try' \
+    -e 'return (role of theField) & " " & theSubrole & " " & ((item 1 of thePlace) as integer) & " " & ((item 2 of thePlace) as integer) & " " & ((item 1 of theSize) as integer) & " " & ((item 2 of theSize) as integer)' \
+    -e 'end tell' -e 'end tell' 2>/dev/null
+}
+OC_AT=()                                           # the centre of the field last clicked for a secret; oc_secret types nowhere else
+oc_in_view() {  # <label> <window> - the field's centre inside the sheet or the window that holds it; the Settings pane is scrolled until it is
+  local i n x y top=60 foot=20; local -a f b
+  for i in {1..14}; do
+    f=($($WK_BIN/vis-ax $WK_PID "$1" AXTextField 2>/dev/null)); (( ${#f} >= 4 )) || { wk_stop "no field labelled '$1' on screen - nothing was typed"; return 1 }
+    b=($(oc_box "$2")); (( ${#b} == 5 )) || { wk_stop "the window '$2' could not be measured - nothing was typed"; return 1 }
+    [[ $b[1] == sheet ]] && top=0 foot=0           # a window's own edges: its title bar above, a field cut off below
+    x=$(( f[1] + f[3] / 2 )) y=$(( f[2] + f[4] / 2 ))
+    (( x > b[2] && x < b[2] + b[4] && y > b[3] + top && y < b[3] + b[5] - foot )) && { OC_AT=($x $y); return 0 }
+    [[ $b[1] == window && $2 == $OC_SETTINGS ]] || break
+    n=$(( (y - b[3] - b[5] / 2) / 100 )); (( n > 6 )) && n=6; (( n < -6 )) && n=-6; (( n == 0 )) && n=$(( y > b[3] + b[5] / 2 ? 1 : -1 ))
+    oc_scroll $n || return 1                       # a line is ten wheel events; each turn measures again, so its size need not be known
+  done
+  wk_stop "the field '$1' (its centre at $x,$y) is not inside the $b[1] at ${b[2,5]} - it was not clicked and nothing was typed"
+}
+oc_secret() {  # email | password | passphrase | words - typed by the helper, never printed, and only once the keyboard is known to be in the field clicked
+  local -a k; (( ${#OC_AT} == 2 )) || { wk_stop "no field was clicked for '$1' (oc_into) - nothing was typed"; return 1 }
   wk_author || return 1; wk_activate
+  k=($(oc_keyboard))
+  (( ${#k} == 6 )) && [[ $k[2] == AXSecureTextField || ( $1 == email && $k[1] == AXTextField ) ]] \
+    && (( OC_AT[1] >= k[3] && OC_AT[1] <= k[3] + k[5] && OC_AT[2] >= k[4] && OC_AT[2] <= k[4] + k[6] )) \
+    || { wk_stop "the keyboard is not in the field clicked for '$1' (it is in: ${k:-nothing that could be read}) - nothing was typed"; return 1 }
+  OC_AT=()
   $WK_PRODHELP $OC_ACCOUNT "$1" >/dev/null || { wk_stop "the typing helper refused '$1'"; return 1 }
   wk_log "typed $OC_ACCOUNT's $1 (never printed)"; sleep $WK_GAP
+}
+oc_into() {  # <label> <secret> <window> - the one way a secret is typed
+  OC_AT=(); oc_in_view "$1" "$3" && wk_focus "$1" && oc_secret "$2"
 }
 
 # --- reading the screen ---------------------------------------------------------------------------------------------------
@@ -499,6 +628,23 @@ oc_row_is() {  # <the row's first words> <seconds> - an error face where another
   wk_stop "the row was not read as '$1' (it reads: '$(print -r -- "$row" | tr '\n' '|')')"
 }
 oc_says() { $WK_BIN/ax-read $WK_PID texts "$1" | tee -a $WK_EV/walk.log | grep . || { wk_stop "no text on screen matches '$1'"; return 1 } }
+OC_APP_ERROR='^(Sync hasn.t run yet: |Variorum couldn.t |Couldn.t verify the passphrase)|StorePlaintextExport|SQLite error'
+OC_APP_REFUSES='(doesn.t|don.t) (open|unlock) this|Not into Variorum|Enter your passphrase and your twelve words'
+oc_app_well() {  # <what was asked> - the app's own error line on screen is a FAIL; its answer that what was typed does not fit is a STOP
+  local all said; all=$($WK_BIN/ax-read $WK_PID texts "$OC_APP_ERROR|$OC_APP_REFUSES"); [[ -n $all ]] || return 0
+  said=$(print -r -- "$all" | grep -iE -- "$OC_APP_ERROR" | head -1); [[ -z $said ]] || { oc_fail "$1: the app says '$said'"; return 1 }
+  wk_stop "$1: the app says '${all%%$'\n'*}'"
+}
+oc_round() {  # <the sheet's line> - the first round as the sheet tells it: that line, the app's own error (a FAIL), or neither (a STOP).
+  # The join's notice that the words are the account's now is answered on the way; the set-up has none.
+  local i noticed; for i in {1..180}; do
+    $WK_BIN/vis-ax $WK_PID "$1" >/dev/null 2>&1 && { wk_log "the sheet: $1"; return 0 }
+    oc_app_well "the sheet" || return 1
+    [[ -z $noticed ]] && VIS_AX_PREFIX=1 $WK_BIN/vis-ax $WK_PID "Your twelve words are" AXStaticText >/dev/null 2>&1 && { wk_press OK AXButton || return 1; noticed=1 }
+    sleep 1
+  done
+  wk_stop "the sheet never said '$1'"
+}
 oc_settings() {  # <pane> - Settings through the app menu, then the pane by name
   wk_author || return 1; wk_activate
   osascript -e "tell application \"System Events\" to tell (first application process whose unix id is $WK_PID) to click menu item \"Settings…\" of menu 1 of menu bar item 2 of menu bar 1" >/dev/null || { wk_stop "Settings did not open"; return 1 }
@@ -543,15 +689,20 @@ oc_export() {  # <X0..X4, or any new name> - Settings > Data Safety > "Export an
   for i in {1..14}; do $WK_BIN/vis-ax $WK_PID "Choose Where…" AXButton >/dev/null && break; oc_scroll 6 || return 1; done
   for label in Cancel Cancel Close; do $WK_BIN/vis-ax $WK_PID $label AXButton >/dev/null && { wk_press $label AXButton || return 1 }; done   # what a failed attempt left open
   wk_press "Choose Where…" AXButton && wk_waitfor "Enter your passphrase." 10 || { wk_stop "the export did not ask for the passphrase"; return 1 }
-  wk_focus "Passphrase" && oc_secret passphrase && wk_press "Choose Where…" AXButton || return 1
-  sleep 2; wk_keys 'keystroke "g" using {command down, shift down}' && oc_type "$dir" && wk_enter && sleep 1 && wk_enter || return 1
-  for i in {1..30}; do [[ -s $file ]] && $WK_BIN/ax-read $WK_PID texts '^Written: ' >/dev/null && break; sleep 1; done
-  $WK_BIN/ax-read $WK_PID texts '^Written: ' >/dev/null && [[ -s $file ]] || { wk_stop "the export never said 'Written: …' ($($WK_BIN/ax-read $WK_PID texts 'StorePlaintextExport|SQLite error|Not into Variorum|Couldn.t verify' | head -1))"; return 1 }
+  oc_into Passphrase passphrase "$OC_SETTINGS" && wk_press "Choose Where…" AXButton || return 1
+  sleep 2; oc_app_well "the export" || return 1
+  wk_keys 'keystroke "g" using {command down, shift down}' && oc_type "$dir" && wk_enter && sleep 1 && wk_enter || return 1
+  for i in {1..30}; do [[ -s $file ]] && $WK_BIN/ax-read $WK_PID texts '^Written: ' >/dev/null && break; oc_app_well "the export" || return 1; sleep 1; done
+  $WK_BIN/ax-read $WK_PID texts '^Written: ' >/dev/null && [[ -s $file ]] || { wk_stop "the export never said 'Written: …'"; return 1 }
   chmod 600 $file; print -r -- "$(date -u +%Y-%m-%dT%H:%M:%SZ)" > $dir/written; wk_press "Close" AXButton; oc_close_settings
   wk_log "$1 written: $(stat -f %z $file) bytes, $(sqlite3 -readonly $file 'select count(*) from container') note(s)"
 }
 oc_compare() {  # pending X0 X1 | upgrade X1 X2 | sent X0 X1 X3 | second X3 X4 | edits X1
-  local mode=$1 c args=(); shift; for c in "$@"; do args+=($OC_RUN/copies/$c/Variorum-unencrypted.sqlite); done
+  local mode=$1 c args=(); shift
+  for c in "$@"; do
+    [[ -s $OC_RUN/copies/$c/Variorum-unencrypted.sqlite && -e $OC_RUN/copies/$c/written ]] || { wk_stop "there is no copy '$c' (the app never said it was written)"; return 1 }
+    args+=($OC_RUN/copies/$c/Variorum-unencrypted.sqlite)
+  done
   python3 -I $OC_RUN/oc-compare.py $mode $args | tee -a $WK_EV/walk.log; return ${pipestatus[1]}
 }
 
@@ -576,7 +727,7 @@ oc_server() {  # <label> - what the server holds for the account: counts and the
 # --- the steps, each with the faces' exact words -------------------------------------------------------------------------
 oc_whats_new() { wk_waitfor Continue 6 && wk_press Continue AXButton; return 0 }      # the sheet "What’s new in Variorum ‹version›", if it shows
 oc_sign_in() {  # the row's "Sign in…" -> the Account sheet: Email, Password, "Sign In"; its "Sign out" is the proof; "Close"
-  wk_press "Sign in…" AXButton && wk_waitfor Email 20 && wk_focus Email && oc_secret email && wk_focus Password && oc_secret password \
+  wk_press "Sign in…" AXButton && wk_waitfor Email 20 && oc_into Email email "$OC_MAIN" && oc_into Password password "$OC_MAIN" \
     && wk_press "Sign In" AXButton && { wk_waitfor "Sign out" 60 || { wk_stop "the sign-in did not land"; return 1 } } && wk_press Close AXButton
 }
 oc_sign_out() {  # Settings > Protection > "Sign out…" -> "Sign Out"
@@ -590,21 +741,14 @@ oc_words() {  # Settings > Protection > "Record your twelve words…" -> "Copy" 
   wk_waitfor Close 5 && wk_press Close AXButton; return 0
 }
 oc_turn_on() {  # "Turn on sync…" -> "New passphrase", "Again", "Your twelve words" -> "Turn on sync" -> the sheet's line -> "Done"
-  wk_press "Turn on sync…" AXButton && wk_waitfor "New passphrase" 20 && wk_focus "New passphrase" && oc_secret passphrase \
-    && wk_focus Again && oc_secret passphrase && wk_focus "Your twelve words" && oc_secret words && wk_press "Turn on sync" AXButton || return 1
-  wk_waitfor "Synced. Your library is on your account now." 180 || { wk_stop "the sheet never confirmed the first round"; return 1 }
-  wk_log "the sheet: Synced. Your library is on your account now."; wk_press Done AXButton && oc_close_settings
+  wk_press "Turn on sync…" AXButton && wk_waitfor "New passphrase" 20 && oc_into "New passphrase" passphrase "$OC_SETTINGS" \
+    && oc_into Again passphrase "$OC_SETTINGS" && oc_into "Your twelve words" words "$OC_SETTINGS" && wk_press "Turn on sync" AXButton \
+    && oc_round "Synced. Your library is on your account now." && wk_press Done AXButton && oc_close_settings
 }
 oc_join() {  # "Sync this library…" -> "Your account's passphrase" -> "Sync this library" -> the notice's "OK" if it shows -> the sheet's line -> "Done"
   oc_close_settings; oc_settings Protection && wk_press "Sync this library…" AXButton && wk_waitfor "Your account's passphrase" 20 \
-    && wk_focus "Your account's passphrase" && oc_secret passphrase && wk_press "Sync this library" AXButton || return 1
-  local i noticed landed; for i in {1..180}; do
-    $WK_BIN/vis-ax $WK_PID "Synced. Your account's writing is in this library now." >/dev/null 2>&1 && { landed=1; break }
-    [[ -z $noticed ]] && VIS_AX_PREFIX=1 $WK_BIN/vis-ax $WK_PID "Your twelve words are" AXStaticText >/dev/null 2>&1 && { wk_press OK AXButton; noticed=1 }
-    sleep 1
-  done
-  [[ -n $landed ]] || { wk_stop "the join never confirmed its first round"; return 1 }
-  wk_log "the sheet: Synced. Your account's writing is in this library now."; wk_press Done AXButton && oc_close_settings
+    && oc_into "Your account's passphrase" passphrase "$OC_SETTINGS" && wk_press "Sync this library" AXButton \
+    && oc_round "Synced. Your account's writing is in this library now." && wk_press Done AXButton && oc_close_settings
 }
 oc_paste() { print -rn -- "$1" | pbcopy && wk_keys 'keystroke "v" using command down' }
 oc_edit_new()    { oc_quick 'This whole note was written while sync was held. {t:"OC three"}' }

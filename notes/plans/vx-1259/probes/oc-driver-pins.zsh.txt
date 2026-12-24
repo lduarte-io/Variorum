@@ -3,51 +3,101 @@
 #   zsh -f oc-driver-pins.zsh.txt <old-client-check.md> [<a repo checkout>]
 # It takes the driver out of the document it is given, sources it over a stand-in repo and stand-in screen, keyboard and
 # helpers, and works in one temporary folder. It launches no app, posts no event, reads no secret and no server, and touches
-# one preferences domain of its own, which it deletes. Exit: the number of pins that failed. Pointed at an older edition of
-# the document it shows which pins that edition fails.
-DOC=${1:?the document}; DOC=${DOC:A}; REPO=${2:-$HOME/dev/variorum}; HERE=${0:A:h}
-T=$(mktemp -d); D=io.lduarte.oldclient-pins; trap 'rm -rf $T; defaults delete $D >/dev/null 2>&1; rm -f $HOME/Library/Preferences/$D.plist' EXIT
-export OC_RUN=$T/run OC_CLAIM=pins OC_REPO=$T/repo STUB=$T/stub; mkdir -p $OC_RUN/bin $OC_REPO/Tools/WalkKit $STUB
-for f in oc-driver.zsh oc-compare.py ax-read.swift; do awk -v f="$f" '/^```/ { if (on) exit; on = ($2 == f); next } on' $DOC > $OC_RUN/$f; done
-cp $REPO/Tools/WalkKit/castle-walk-lib.zsh $OC_REPO/Tools/WalkKit/
+# one preferences domain of its own, which it deletes. THE FENCE, should a stand-in ever be missed: HOME is an empty folder
+# here, so the real typing helpers and the allowlist do not exist; open, osascript, cliclick, screencapture and curl are
+# shims that only fail; and a preferences call that names the dev app's domain is refused. Exit: the number of pins that
+# failed. Pointed at an older edition of the document it shows which pins that edition fails.
+DOC=${1:?the document}; DOC=${DOC:A}; REPO=${2:-$HOME/dev/variorum}; HERE=${0:A:h}; REALHOME=$HOME
+T=$(mktemp -d); D=io.lduarte.oldclient-pins; trap 'rm -rf $T; command defaults delete $D >/dev/null 2>&1; rm -f $REALHOME/Library/Preferences/$D.plist' EXIT
+export OC_RUN=$T/run OC_CLAIM=pins OC_REPO=$T/repo STUB=$T/stub HOME=$T/home; mkdir -p $OC_RUN/bin $OC_REPO/Tools/WalkKit $STUB $HOME $T/shim
 stub() { print -r -- "#!/bin/zsh -f"$'\n'"$2" > $1; chmod +x $1 }
+for c in open osascript cliclick screencapture curl; do stub $T/shim/$c "print -u2 'FENCE: $c'; exit 99"; done; export PATH=$T/shim:$PATH
+[[ $(whence -p open) == $T/shim/open && $(whence -p osascript) == $T/shim/osascript && $(whence -p cliclick) == $T/shim/cliclick && ! -e $HOME/.variorum ]] || { print "the fence does not hold"; exit 98 }
+for f in oc-driver.zsh oc-compare.py ax-read.swift products.env; do awk -v f="$f" '/^```/ { if (on) exit; on = ($2 == f); next } on' $DOC > $OC_RUN/$f; done
+cp $OC_RUN/products.env $T/products-of-the-document.env
+bundle() {  # <folder> <version> <build> - a stand-in app: its Info.plist and nothing else
+  mkdir -p $1/Contents; print -r -- '<?xml version="1.0" encoding="UTF-8"?><plist version="1.0"><dict><key>CFBundleIdentifier</key><string>io.lduarte.Variorum.debug</string>' \
+    "<key>CFBundleShortVersionString</key><string>$2</string><key>CFBundleVersion</key><string>$3</string></dict></plist>" > $1/Contents/Info.plist
+}
+OLDAPP=$T/apps/old/Debug/Variorum.app NEWAPP=$T/apps/new/Debug/Variorum.app; bundle $OLDAPP 1.6 14057; bundle $NEWAPP 1.7 17125
+print -r -- "OC_OLD=$OLDAPP OC_OLD_IS='1.6 (14057)' OC_NEW=$NEWAPP OC_NEW_IS='1.7 (17125)' OC_TREE=product" > $OC_RUN/products.env
+cp $REPO/Tools/WalkKit/castle-walk-lib.zsh $OC_REPO/Tools/WalkKit/
 stub $OC_REPO/Tools/WalkKit/guard.sh 'exit 0'
 stub $OC_REPO/Tools/WalkKit/click.sh 'exit 0'
 stub $OC_REPO/Tools/stage 'cat $STUB/stage'
 stub $OC_REPO/Tools/WalkKit/keys.sh 'print -r -- "$*" >> $STUB/keys
 [[ "$*" == *"key code 36"* && -s $STUB/export && $(grep -c "key code 36" $STUB/keys) == 2 ]] || exit 0
 f=$(<$STUB/export)/Variorum-unencrypted.sqlite; [[ -e $f ]] && exit 0; sqlite3 $f "create table container(id); insert into container values(1)"; print -r -- "Written: $f" > $STUB/texts'
+# What is on screen: the labels in `shown`, each at 300,300 unless `place` says "<label>|<x> <y> <w> <h>". A control out of view is still answered.
 stub $OC_RUN/bin/vis-ax 'grep -qxF -- "$2" $STUB/shown 2>/dev/null || exit 1
-[[ $4 == press ]] || { print "10 10 100 20 ${3:-AXStaticText}"; exit 0 }
+[[ $4 == press ]] || { at=$(awk -F"|" -v l="$2" "\$1 == l { print \$2 }" $STUB/place 2>/dev/null); print "${at:-300 300 100 20} ${3:-AXStaticText}"; exit 0 }
 print -r -- "$2" >> $STUB/pressed
 case $2 in OK) print "PROD TEST ROAD (VX-510): ARMED for this launch" >> $(<$STUB/log) ;;
   Cancel|Close) grep -vxF -- "$2" $STUB/shown > $STUB/shown2; mv $STUB/shown2 $STUB/shown ;;
   "Choose Where…") print "Enter your passphrase." >> $STUB/shown; print Passphrase >> $STUB/shown ;; esac; exit 0'
 stub $OC_RUN/bin/ax-read '[[ $2 == texts ]] && grep -iE -- "$3" $STUB/texts 2>/dev/null'
-stub $OC_RUN/bin/vis-foreign 'exit 0'; stub $OC_RUN/bin/walk-scroll 'exit 0'
-stub $STUB/type '[[ -e $STUB/refuse ]] && { rm $STUB/refuse; exit 1 }; exit 0'
+stub $OC_RUN/bin/vis-foreign 'exit 0'
+stub $OC_RUN/bin/vis-win '[[ -s $STUB/win ]] && print "7 $(<$STUB/win)" || print "7 244 155 1240 840"'
+# A wheel turn moves what `place` names, a hundred points a line, unless the pane is `stuck`.
+stub $OC_RUN/bin/walk-scroll 'print -r -- "$3" >> $STUB/scrolled; [[ -e $STUB/stuck || ! -s $STUB/place ]] && exit 0
+awk -F"|" -v n="$3" "{ split(\$2, a, \" \"); print \$1 \"|\" a[1], a[2] - n * 100, a[3], a[4] }" $STUB/place > $STUB/place2; mv $STUB/place2 $STUB/place'
+# The typing helper's stand-in: it types nothing, and writes down what was asked for and what held the keyboard then.
+stub $STUB/type '[[ -e $STUB/refuse ]] && { rm $STUB/refuse; exit 1 }; print -r -- "$2 into $(cat $STUB/focus 2>/dev/null)" >> $STUB/typed; exit 0'
 print 'VARIORUM_PRODTEST_EMAILS="someone-vxtest@example.invalid"' > $STUB/allow; chmod 600 $STUB/allow
 source $OC_RUN/oc-driver.zsh || { print "the driver did not source"; exit 99 }
-osascript() { return 0 }; sleep() { return 0 }; cliclick() { return 0 }; pbcopy() { cat >/dev/null }; swiftc() { return 0 }
-wk_zero() { return 0 }; wk_instances() { return 0 }; ps() { print "VARIORUM_PROD_TEST_ROAD=1 VARIORUM_PRODTEST_EMAILS=" }
+defaults() { [[ " $* " != *" io.lduarte.Variorum"* ]] || { print -u2 "FENCE: the dev app's own domain"; return 97 }; command defaults "$@" }
+sleep() { return 0 }; pbcopy() { cat >/dev/null }; swiftc() { return 0 }
+osascript() { case "$*" in   # the Settings window stands at 200,120 and is 720 by 552
+  *NSScreen*) print "0 33 1728 1084" ;;
+  *AXFocusedUIElement*) cat $STUB/focus 2>/dev/null ;;
+  *"sheet 1 of window"*) [[ -s $STUB/box ]] && cat $STUB/box || print "window 200 120 720 552" ;;
+  *"(get position)"*) print "200 120 720 552" ;; esac; return 0 }
+cliclick() {  # a click gives the keyboard to the field at the point; outside Settings to the quick entry behind it; a `dead` point changes nothing
+  local at=${1#c:} x y; x=${at%,*} y=${at#*,}
+  grep -qx -- "$at" $STUB/dead 2>/dev/null && return 0
+  if (( y <= 120 || y >= 672 )); then print "AXTextArea none 260 700 900 60" > $STUB/focus
+  elif grep -qx -- "$at" $STUB/plain 2>/dev/null; then print "AXTextField none $((x - 50)) $((y - 10)) 100 20" > $STUB/focus
+  else print "AXTextField AXSecureTextField $((x - 50)) $((y - 10)) 100 20" > $STUB/focus; fi
+}
+wk_zero() { return 0 }; wk_instances() { return 0 }; ps() { print "VARIORUM_PROD_TEST_ROAD=1 VARIORUM_PRODTEST_EMAILS=nobody-vxtest@example.invalid" }
+wk_prodread() { print -r -- "$1" > $T/q; print -r -- '[{"marker":16}]' }
 wk_find_pid() { WK_PID=$$; return 0 }
-open() { print -r -- $WK_APPLOG > $STUB/log; : > $WK_APPLOG; [[ -e $STUB/armed ]] && print "PROD TEST ROAD (VX-510): ARMED for this launch" >> $WK_APPLOG; return 0 }
+open() { print -r -- $WK_APPLOG > $STUB/log; : > $WK_APPLOG; defaults export $D - | grep -c variorum-main-AppWindow > $STUB/frames-at-open
+  [[ -e $STUB/armed ]] && print "PROD TEST ROAD (VX-510): ARMED for this launch" >> $WK_APPLOG
+  [[ -e $STUB/held ]] && print "PROD TEST ROAD (VX-510): the signed-in account is not a listed test account - no sync chain composed" >> $WK_APPLOG; return 0 }
 WK_ALLOW=$STUB/allow WK_PRODHELP=$STUB/type WK_LEG=PIN WK_PID=$$ OC_DOMAIN=$D
-fails=0; fresh() { rm -f $STUB/{shown,pressed,keys,texts,armed,refuse,export,log} }
+MAINFRAME="NSWindow Frame variorum-main-AppWindow-1"
+fails=0; fresh() { rm -f $STUB/{shown,pressed,keys,texts,armed,held,refuse,export,log,place,box,win,stuck,scrolled,dead,plain,typed,frames-at-open}; print "AXTextArea none 260 700 900 60" > $STUB/focus; : > $STUB/shown }
 pin() {  # <name> <expected rc> <text the output must carry, or -> <command...>
-  local name=$1 want=$2 text=$3 out rc; shift 3; out=$("$@" 2>&1); rc=$?
+  local name=$1 want=$2 text=$3 out rc; shift 3; "$@" > $T/out 2>&1; rc=$?; out=$(<$T/out); LAST=$out
   if [[ $rc == $want && ( $text == - || $out == *"$text"* ) ]]; then print -r -- "PIN $name: ok"
-  else print -r -- "PIN $name: RED (exit $rc, wanted $want${${text:#-}:+ and '$text'}) - ${${(@f)out}[-1]}"; (( fails++ )); fi
+  else print -r -- "PIN $name: RED (exit $rc, wanted $want${${text:#-}:+ and '$text'}) - $(tail -1 $T/out)"; (( fails++ )); fi
 }
 is() { if eval "$2"; then print -r -- "PIN $1: ok"; else print -r -- "PIN $1: RED"; (( fails++ )); fi }
 
 # 1 - the launch of a library put back
-fresh; : > $STUB/armed; : > $STUB/shown
+print kept > $OC_RUN/prefs-before-A.plist
+fresh; : > $STUB/armed
 pin "launch: no notice, the log says ARMED" 0 "ARMED" oc_launch_notice
 fresh; print "This is a different library than the one this Mac last had open"$'\n'OK > $STUB/shown
 pin "launch: the notice shows, OK, then ARMED" 0 "ARMED" oc_launch_notice
 is "launch: the notice's OK was pressed once" '[[ $(grep -cx OK $STUB/pressed) == 1 ]]'
-fresh; : > $STUB/shown; pin "launch: neither comes" 1 "STOP" oc_launch_notice
+fresh; pin "launch: neither comes" 1 "STOP" oc_launch_notice
+
+# round 2, 7 - the window-frame guard on every launch
+road() { if (( $+functions[oc_launch_road] )); then oc_launch_road; else wk_launch_road; fi }   # the edition before launched by the kit's own
+for l in "notice oc_launch_notice armed" "held oc_launch_held held" "road road armed"; do l=(${=l})
+  fresh; : > $STUB/$l[3]; pin "frame: the $l[1] launch, the window whole on the display" 0 - $l[2]
+  fresh; : > $STUB/$l[3]; print "900 155 1240 840" > $STUB/win; pin "frame: the $l[1] launch, the window partly off the display" 1 "STOP" $l[2]
+done
+fresh; : > $STUB/armed; defaults write $D $MAINFRAME "900 144 1240 940 0 0 1728 1084"; road >/dev/null 2>&1
+is "frame: the saved frame is gone before the app opens" '[[ $(<$STUB/frames-at-open) == 0 ]]'
+rm $OC_RUN/prefs-before-A.plist; fresh; : > $STUB/armed
+pin "frame: no launch while the preferences are not kept" 1 "never kept" road
+defaults delete $D $MAINFRAME 2>/dev/null
+part() { awk -v n="$2" 'index($0, n) == 1 { on = 1 } on { print } on && (/^}/ || n ~ /=$/) { exit }' $1 }
+is "frame: the guard's four pure parts are the walk script's, letter for letter" \
+  'a= b=; for n in "FRAME_KEY=" "frame_keys() {" "rect_inside() {" "displays() {"; do a+=$(part $OC_RUN/oc-driver.zsh "$n") b+=$(part $REPO/Tools/WalkKit/first-run-walk.sh "$n"); done; [[ -n $a && $a == $b ]]'
 
 # 4 - an export asked for again
 fresh; print "Choose Where…"$'\n'"Data Safety" > $STUB/shown; print -r -- $OC_RUN/copies/X1 > $STUB/export; : > $STUB/refuse
@@ -56,10 +106,65 @@ print Cancel >> $STUB/shown; rm -f $STUB/keys
 pin "export: the same name again after that failure" 0 "X1 written" oc_export X1
 is "export: what the failed attempt left open was cancelled" 'grep -qx Cancel $STUB/pressed'
 pin "export: a copy that was taken is not taken twice" 1 "X1 was taken already" oc_export X1
-fresh; print "Choose Where…"$'\n'"Data Safety" > $STUB/shown; print -r -- $OC_RUN/copies/X2 > $STUB/export
-mkdir -p $OC_RUN/copies/X2; print half > $OC_RUN/copies/X2/Variorum-unencrypted.sqlite
+data_safety() { fresh; print "Choose Where…"$'\n'"Data Safety" > $STUB/shown; print -r -- $OC_RUN/copies/$1 > $STUB/export }
+data_safety X2; mkdir -p $OC_RUN/copies/X2; print half > $OC_RUN/copies/X2/Variorum-unencrypted.sqlite
 pin "export: an unfinished file is kept aside and the copy taken" 0 "X2 written" oc_export X2
 is "export: the unfinished file is still there" '[[ $(cat $OC_RUN/copies/X2/unfinished-*.sqlite) == half ]]'
+
+# round 2, 1 - a secret is typed only into the field that was clicked, seen inside its window and hiding what it holds
+unasked() { [[ ! -e $STUB/typed ]] }   # the typing helper was never called
+hidden() { [[ $(cat $STUB/typed 2>/dev/null) == "passphrase into AXTextField AXSecureTextField "* ]] }
+data_safety S1; print "Passphrase|300 900 100 20" > $STUB/place; : > $STUB/stuck
+pin "secret: the field lies below the Settings window and the pane will not scroll" 1 "nothing was typed" oc_export S1
+is "secret: that field, and the typing helper was never called" unasked
+data_safety S2; print "Passphrase|300 900 100 20" > $STUB/place
+pin "secret: the field lies below the Settings window and is scrolled into view" 0 "S2 written" oc_export S2
+is "secret: that field, and the passphrase went into it" hidden
+data_safety S3; print "Passphrase|300 -500 100 20" > $STUB/place; oc_export S3 >/dev/null 2>&1
+is "secret: a field above the visible part is scrolled to, and the passphrase went into it" hidden
+data_safety S4; print 350,310 > $STUB/dead
+pin "secret: the click on the passphrase field did not take" 1 "nothing was typed" oc_export S4
+is "secret: that click, and the typing helper was never called" unasked
+account() { fresh; print "Sign in…"$'\n'Email$'\n'Password$'\n'"Sign In"$'\n'"Sign out"$'\n'Close > $STUB/shown; print "sheet 330 150 460 420" > $STUB/box
+  print "Email|300 240 100 20" > $STUB/place; print 350,250 > $STUB/plain }
+account; pin "secret: the sign-in, both fields found" 0 "typed del's password" oc_sign_in
+account; print 350,310 > $STUB/dead
+pin "secret: the sign-in, the click on Password did not take (the keyboard is still in Email)" 1 "nothing was typed" oc_sign_in
+is "secret: that click, and the password was not typed" '! grep -q ^password $STUB/typed'
+account; print 350,250 > $STUB/dead; oc_sign_in >/dev/null 2>&1
+is "secret: the sign-in, the click on Email did not take, and the address was not typed" unasked
+set_up() { fresh; print "Turn on sync…"$'\n'"New passphrase"$'\n'Again$'\n'"Your twelve words"$'\n'"Turn on sync"$'\n'Done > $STUB/shown; print "sheet 330 150 460 420" > $STUB/box
+  print "New passphrase|300 240 100 20"$'\n'"Again|300 300 100 20"$'\n'"Your twelve words|300 360 100 20" > $STUB/place }
+set_up; print "Synced. Your library is on your account now." >> $STUB/shown
+pin "secret: the set-up sheet, all three fields" 0 "typed del's words" oc_turn_on
+set_up; print 350,250 > $STUB/dead
+pin "secret: the set-up sheet, the click on New passphrase did not take" 1 "nothing was typed" oc_turn_on
+is "secret: that click, and the typing helper was never called (the set-up)" unasked
+set_up; print 350,370 > $STUB/dead
+pin "secret: the set-up sheet, the click on the words' field did not take (the keyboard is still in Again)" 1 "nothing was typed" oc_turn_on
+is "secret: that click, and the words were not typed" '! grep -q ^words $STUB/typed'
+join() { fresh; print Protection$'\n'"Sync this library…"$'\n'"Your account's passphrase"$'\n'"Sync this library"$'\n'Done > $STUB/shown; print "sheet 330 150 460 420" > $STUB/box }
+join; print "Synced. Your account's writing is in this library now." >> $STUB/shown
+pin "secret: the join sheet" 0 "typed del's passphrase" oc_join
+join; print 350,310 > $STUB/dead
+pin "secret: the join sheet, the click did not take" 1 "nothing was typed" oc_join
+is "secret: that click, and the typing helper was never called (the join)" unasked
+join; print "Your account's passphrase|300 640 100 20" > $STUB/place
+pin "secret: the join sheet, a field outside the sheet" 1 "nothing was typed" oc_join
+is "secret: that field, and the typing helper was never called (the join)" unasked
+fresh; pin "secret: nothing is typed when no field was clicked" 1 "nothing was typed" oc_secret passphrase
+
+# round 2, 3 - the app's own failure is a FAIL, never a STOP
+own() { pin "$1" 1 "FAIL (PIN)" "${@:3}"; is "$1: the app's line is told, and no STOP" '[[ $LAST == *"'$2'"* && $LAST != *STOP* ]]' }
+data_safety F1; rm $STUB/export; print "SQLite error 1: disk I/O error" > $STUB/texts; own "own words: the export fails" "SQLite error 1" oc_export F1
+data_safety F2; rm $STUB/export; print "StorePlaintextExport: the destination could not be opened" > $STUB/texts; own "own words: the copy cannot be written" "StorePlaintextExport" oc_export F2
+set_up; print "Sync hasn't run yet: Sync error." > $STUB/texts; own "own words: the set-up's first round is refused" "Sync hasn't run yet" oc_turn_on
+join; print "Sync hasn't run yet: Sync error." > $STUB/texts; own "own words: the join's first round is refused" "Sync hasn't run yet" oc_join
+data_safety F3; print "That passphrase doesn't unlock this library." > $STUB/texts
+pin "own words: a typed passphrase that does not fit is a STOP that says so" 1 "doesn't unlock this library" oc_export F3
+is "own words: that refusal, and no folder was typed after it" '! grep -q keystroke $STUB/keys 2>/dev/null'
+data_safety F4; rm $STUB/export; pin "own words: an export that says nothing is a STOP" 1 "STOP" oc_export F4
+set_up; pin "own words: a set-up that says nothing is a STOP" 1 "STOP" oc_turn_on
 
 # 4 - STOP and FAIL are two words
 oc_row() { print -r -- "$ROW" }
@@ -80,6 +185,25 @@ print "STAGE HELD by 'pins-two' — another (claimed 2026-12-24 01:00:00, ~41 mi
 pin "claim: another holder's" 1 "not held by 'pins'" oc_stage 1
 print "STAGE FREE" > $STUB/stage; pin "claim: none" 1 "STOP" oc_stage 1
 
+# round 2, 5 - which two apps, and whether main is still the product's code
+is "product: the document's own file names two apps, their numbers and a tree" \
+  '( source $T/products-of-the-document.env; [[ $OC_OLD == */Debug/Variorum.app && $OC_NEW == */Debug/Variorum.app && $OC_OLD != $OC_NEW && $OC_OLD_IS == "1.6 (14057)" && $OC_NEW_IS == "1.7 (17125)" && $OC_TREE == 4906e40d7 ]] )'
+OC_NEW=$NEWAPP; pin "product: 1.7 with its own number" 0 "the next launch opens 1.7 (17125)" oc_use new
+pin "product: a later shell opens the run folder's 1.7, whatever its own OC_NEW says" 0 "opens $NEWAPP and $NEWAPP" \
+  env OC_NEW=/another/Variorum.app zsh -f -c 'source $OC_RUN/oc-driver.zsh && print -r -- "opens $WK_APP and $OC_NEW"'
+bundle $NEWAPP 1.7 17126; pin "product: a 1.7 with another build number" 1 "STOP" oc_use new; bundle $NEWAPP 1.7 17125
+G=(git -C $OC_REPO -c user.name=pins -c user.email=pins@example.invalid -c commit.gpgsign=false)
+{ git init -q $OC_REPO; print a > $OC_REPO/App.swift; print n > $OC_REPO/b.txt; $G add App.swift b.txt; $G commit -qm product; $G tag product } >/dev/null 2>&1
+OC_TREE=product; pin "tree: main is the product's code" 0 "main's code is the product's" oc_tree
+mkdir -p $OC_REPO/notes $OC_REPO/.claude; print x > $OC_REPO/notes/x.md; print y > $OC_REPO/.claude/y.md; { $G add notes .claude; $G commit -qm notes } >/dev/null 2>&1
+pin "tree: only notes/ and .claude/ moved" 0 "main's code is the product's" oc_tree
+print b > $OC_REPO/App.swift; print m > $OC_REPO/b.txt; { $G add App.swift b.txt; $G commit -qm code } >/dev/null 2>&1
+pin "tree: two paths differ and none is allowed" 1 "STOP" oc_tree
+is "tree: those two, and both are named" '[[ $LAST == *App.swift* && $LAST == *b.txt* ]]'
+print b.txt > $OC_RUN/tree-allow.txt; pin "tree: one of the two is allowed" 1 "STOP" oc_tree
+print App.swift >> $OC_RUN/tree-allow.txt; pin "tree: both are allowed" 0 "allowed" oc_tree
+OC_TREE=nowhere; pin "tree: a tree that cannot be read" 1 "STOP" oc_tree
+
 # the folder and the preferences
 OC_SUPPORT=$T/Support; OC_SLOT=$OC_SUPPORT/Variorum-dev; mkdir -p "$OC_SLOT/Backups/a b"; print x > $OC_SLOT/variorum.sqlite; print y > "$OC_SLOT/Backups/a b/c.txt"
 pin "slot: aside whole" 0 "2 files" oc_aside cmp
@@ -90,19 +214,43 @@ pin "slot: the check's own library aside" 0 "1 files" oc_aside A
 pin "slot: returned, every md5 the same" 0 "every md5 the same" oc_return cmp
 mv $OC_SLOT $OC_SUPPORT/Variorum-dev-oldclient-cmp; print q >> $OC_SUPPORT/Variorum-dev-oldclient-cmp/variorum.sqlite
 pin "slot: a changed file is a FAIL" 1 "FAIL" oc_return cmp
-defaults write $D openNotes.remembered.ids -array n1 n2 n3; defaults write $D openNotes.remembered.recency -array n3 n1 n2; defaults write $D appearanceChoice dark
+# round 2, 9 - a second stop at one step
+OC_SLOT=$OC_SUPPORT/Second; mkdir $OC_SLOT; print one > $OC_SLOT/variorum.sqlite
+pin "stop: the slot aside at A8" 0 "set aside whole" oc_aside stop-A8
+mkdir $OC_SLOT; print two > $OC_SLOT/variorum.sqlite; command sleep 1.1
+pin "stop: the slot aside at A8 a second time" 0 "set aside whole" oc_aside stop-A8
+is "stop: both libraries are kept" '[[ $(cat $OC_SUPPORT/Variorum-dev-oldclient-stop-A8*/variorum.sqlite | sort | tr "\n" " ") == "one two " ]]'
+mv $OC_RUN/copies $T/copies-of-the-pins; mkdir $OC_RUN/copies; print one > $OC_RUN/copies/f
+pin "stop: the copies aside at A8" 0 "set aside" oc_copies_aside A8
+[[ -d $OC_RUN/copies ]] || mkdir $OC_RUN/copies; print two > $OC_RUN/copies/f; command sleep 1.1
+pin "stop: the copies aside at A8 a second time" 0 "set aside" oc_copies_aside A8
+is "stop: both sets of copies are kept, side by side" '[[ $(cat /dev/null $OC_RUN/copies-A8*/f(N) | sort | tr "\n" " ") == "one two " && ! -e $OC_RUN/copies ]]'
+
+OC_SLOT=$OC_SUPPORT/Variorum-dev; defaults write $D openNotes.remembered.ids -array n1 n2 n3; defaults write $D openNotes.remembered.recency -array n3 n1 n2; defaults write $D appearanceChoice dark
+FRAME="60 144 1240 940 0 0 1728 1084"; defaults write $D $MAINFRAME $FRAME
+recency() { defaults export $D - | plutil -extract "openNotes\.remembered\.recency" json -o - - }
 pin "preferences: kept" 0 "kept" oc_prefs_keep A
-defaults write $D openNotes.remembered.ids -array; defaults write $D openNotes.remembered.recency -array; defaults write $D variorum.backup.log later
+empty() { defaults write $D openNotes.remembered.ids -array; defaults write $D openNotes.remembered.recency -array }
+empty; defaults write $D variorum.backup.log later; defaults write $D $MAINFRAME "244 155 1240 840 0 0 1728 1084"; defaults write $D "NSWindow Frame variorum-main-AppWindow-2" "1 2 3 4 0 0 1728 1084"
 pin "preferences: the emptied Open list put back" 0 "holds 3 note(s), as before" oc_prefs_back A
-is "preferences: the two lists as they were, the rest untouched" '[[ $(defaults export $D - | plutil -extract "openNotes\.remembered\.recency" json -o - -) == "[\"n3\",\"n1\",\"n2\"]" && $(defaults read $D variorum.backup.log) == later ]]'
+is "preferences: the two lists as they were, the rest untouched" '[[ $(recency) == "[\"n3\",\"n1\",\"n2\"]" && $(defaults read $D variorum.backup.log) == later ]]'
+is "preferences: the main window's frame as it was, and none it did not have" '[[ $(defaults read $D $MAINFRAME) == $FRAME && $(defaults export $D - | grep -c variorum-main-AppWindow) == 1 ]]'
+# round 2, 4 - a window run a second time keeps its own preferences
+pin "preferences: put back twice" 1 "STOP" oc_prefs_back A
+defaults write $D openNotes.remembered.ids -array n4 n5; defaults write $D openNotes.remembered.recency -array n5 n4; command sleep 1.1
+pin "preferences: the same window again keeps a fresh list" 0 "the preferences kept" oc_prefs_keep A
+empty; pin "preferences: the second run gives that list back" 0 "holds 2 note(s), as before" oc_prefs_back A
+is "preferences: it is the later list, not the first run's" '[[ $(recency) == "[\"n5\",\"n4\"]" ]]'
 
 # the small ones
-wk_prodread() { print -r -- "$1" > $T/q; print -r -- '[{"marker":16}]' }
 pin "marker: 16 where 16 is due" 0 - oc_marker 16; pin "marker: 16 where 15 is due" 1 "STOP" oc_marker 15
 WK_UID=11111111-2222-4333-8444-555555555555; oc_server t >/dev/null
 is "server: the query carries no word prod-read.sh refuses" '! grep -Eiq "\\b(insert|update|delete|truncate|drop|alter|grant|revoke|create|copy|call|do|vacuum|merge|set|lock)\\b|;" $T/q'
 wk_keys() { print -r -- "$1" }; pin "typing: quotes and backslashes" 0 'keystroke "a {t:\"OC one\"} b\\c"' oc_type 'a {t:"OC one"} b\c'
 OC_ACCOUNT=std; pin "account: std is refused" 1 "never std" oc_setup
+# round 2, 11 - a copy that is not there
+pin "compare: a copy that was never taken" 1 "STOP" oc_compare edits X9
+is "compare: that copy, and no traceback" '[[ $LAST != *Traceback* ]]'
 if [[ -f $HERE/oc-compare-cases.py.txt ]]; then
   python3 -I $HERE/oc-compare-cases.py.txt $T/cases $OC_RUN/oc-compare.py; (( fails += $? ))
 fi
