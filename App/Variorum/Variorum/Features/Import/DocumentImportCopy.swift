@@ -75,8 +75,8 @@ nonisolated enum DocumentImportCopy {
         return "Imported " + listed(parts) + undoHint
     }
 
-    /// Imported “Platform”: 3 blocks, 7 takes, 1 Lens. A count of nothing is
-    /// left out.
+    /// Imported “Platform”: 3 blocks, 7 takes, 1 Lens · ⌥⌘Z undoes. A count of
+    /// nothing is left out.
     static func receipt(_ file: ImportedVariorumFile) -> String {
         let what = file.kind == .published ? "Imported the edition" : "Imported"
         let counts = [
@@ -84,7 +84,7 @@ nonisolated enum DocumentImportCopy {
             (file.comments, "comment", "comments"), (file.versions, "saved Version", "saved Versions"),
         ].filter { $0.0 > 0 }.map { "\($0.0) \($0.0 == 1 ? $0.1 : $0.2)" }
         return "\(what) \u{201C}\(file.title)\u{201D}"
-            + (counts.isEmpty ? "." : ": " + counts.joined(separator: ", ") + ".")
+            + (counts.isEmpty ? "" : ": " + counts.joined(separator: ", ")) + undoHint
     }
 
     /// The books that collected one note: “a” · “a” and “b” · “a” and N

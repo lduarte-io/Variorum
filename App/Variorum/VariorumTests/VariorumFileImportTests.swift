@@ -169,7 +169,7 @@ struct VariorumFileImportTests {
                 let speech = await DocumentImporter.importURLs(
                     [root.appendingPathComponent("Platform.variorum")], session: session)
                 #expect(speech.kind == .receipt)
-                #expect(speech.text == "Imported “Platform”: 3 blocks, 7 takes, 1 Lens, 1 comment, 2 saved Versions.")
+                #expect(speech.text == "Imported “Platform”: 3 blocks, 7 takes, 1 Lens, 1 comment, 2 saved Versions · ⌥⌘Z undoes")
                 let sent = Self.platform(), landed = try #require(try await contents(session, of: speech))
                 #expect(landed.title == "Platform")
                 #expect(landed.blocks.map { $0.takes.map(\.text) } == sent.blocks.map { $0.takes.map(\.text) })
@@ -192,13 +192,29 @@ struct VariorumFileImportTests {
                 let speech = await DocumentImporter.importURLs(
                     [root.appendingPathComponent("Platform.edition.json")], session: session)
                 #expect(speech.kind == .receipt)
-                #expect(speech.text == "Imported the edition “Platform”: 3 blocks, 6 takes, 1 Lens.")
+                #expect(speech.text == "Imported the edition “Platform”: 3 blocks, 6 takes, 1 Lens · ⌥⌘Z undoes")
                 let landed = try #require(try await contents(session, of: speech))
                 #expect(landed.blocks.map { $0.shownTake?.text } == [
                     "A moth rests on the timetable.", "The porter has gone home.\n\nOne blue lamp remains.", "I am late.",
                 ])
                 #expect(landed.lenses.map(\.name) == ["Original"])
                 #expect(session.undoStack.depth == 1)
+            }
+        }
+    }
+
+    /// Every import's receipt ends the same way, and what it says is so.
+    @Test func eachReceiptSaysOnePressUndoesItAndOneDoes() async throws {
+        try await withDoorSession { session in
+            let stack = session.undoStack
+            for bytes in [try Self.bytes(Self.platform()), try Self.bytes(Self.edition)] {
+                try await withFiles(["Platform.variorum": bytes]) { root in
+                    let speech = await DocumentImporter.importURLs([root.appendingPathComponent("Platform.variorum")], session: session)
+                    #expect(speech.text.hasSuffix(DocumentImportCopy.undoHint), "\(speech.text)")
+                    #expect(try await notes(session) == ["Platform"])
+                    _ = try await session.runner.run { ops in try stack.undo(with: ops) }
+                    #expect(try await notes(session) == [])
+                }
             }
         }
     }
@@ -482,9 +498,10 @@ struct VariorumFileImportTests {
                 kind: kind, postID: "p", title: "Platform", blocks: blocks, takes: takes, lenses: lenses,
                 comments: comments, versions: versions, collectedBy: []))])
         }
-        #expect(says(.working, 1, 1, 0, 0, 0) == "Imported “Platform”: 1 block, 1 take.")
-        #expect(says(.working, 10, 20, 2, 3, 1) == "Imported “Platform”: 10 blocks, 20 takes, 2 Lenses, 3 comments, 1 saved Version.")
-        #expect(says(.working, 0, 0, 0, 0, 0) == "Imported “Platform”.")
-        #expect(says(.published, 2, 2, 0, 0, 0) == "Imported the edition “Platform”: 2 blocks, 2 takes.")
+        #expect(says(.working, 1, 1, 0, 0, 0) == "Imported “Platform”: 1 block, 1 take · ⌥⌘Z undoes")
+        #expect(says(.working, 10, 20, 2, 3, 1)
+            == "Imported “Platform”: 10 blocks, 20 takes, 2 Lenses, 3 comments, 1 saved Version · ⌥⌘Z undoes")
+        #expect(says(.working, 0, 0, 0, 0, 0) == "Imported “Platform” · ⌥⌘Z undoes")
+        #expect(says(.published, 2, 2, 0, 0, 0) == "Imported the edition “Platform”: 2 blocks, 2 takes · ⌥⌘Z undoes")
     }
 }

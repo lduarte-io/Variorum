@@ -989,7 +989,7 @@ The first is new. The second to the sixth are the import's and export's existing
 | Piece | Status |
 |---|---|
 | 3. the reader's two rows in the folder test | DONE, the commit that flips this row: `callouts` opens and `refused-callout` is refused, by the table and by the Mac. All eighteen files' SHA-256 were checked before the run and are the ones recorded (sixteen in batch 3's table, two in `from-the-reader.md`). With the reader's folder named, 15:01 on 2026-12-24: "✔ Test theCheckAnswersEveryFileOfTheReadersAsTheReaderDoes() passed after 0.679 seconds.", each file answered as the reader answers it, `refused-callout` by `malformed(at: "passages[0].callout.kind")`. (Red without the two rows: §6g's record.) |
-| 1. the undo hint on the two new receipts | NOT-STARTED |
+| 1. the undo hint on the two new receipts | DONE, the commit that flips this row: `DocumentImportCopy.receipt(_ file:)` ends with `undoHint`, and the drawn sentence's full stop gives way to it, since no import receipt has one there: "Imported “Platform”: 3 blocks, 7 takes, 1 Lens, 1 comment, 2 saved Versions · ⌥⌘Z undoes" (P-24-B2a-10 below). Rehearsed, red: "✘ Suite "Import… reads a Variorum file" failed after 1.050 seconds with 8 issues." (`aWorkingCopyLandsWholeAndOpens`, `aPublishedFileLandsAsAnOrdinaryNoteAndOpens`, `aReceiptLeavesOutWhatThereIsNoneOf`, and the new `eachReceiptSaysOnePressUndoesItAndOneDoes`); green, with the published import's suite beside it: "✔ Test run with 29 tests in 2 suites passed after 3.510 seconds." PENDING: the hosted suite |
 | 2. a file cut short refused as damaged | NOT-STARTED |
 | the rehearsal, red and then green | NOT-STARTED |
 | the app targets compiled | NOT-STARTED |
