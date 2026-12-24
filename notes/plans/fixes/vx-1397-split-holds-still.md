@@ -41,7 +41,7 @@ The list she liked is approved direction. Its wording was not hers, and the sour
 
 Repeated focus switches leave **the header's height, the first visible line, the selection, Find and undo** as they were, at both widths. And it is clear what the other pane is showing: she can tell which modes work side by side and which do not. The run is walked in the Debug app.
 
-- "Both widths" is read here as a narrow window (each pane near its minimum) and a wide one. The reading is this run's; the coordinator was asked at kickoff whether it meant something else.
+- "Both widths": a laptop-size window with each pane near its minimum, and a large-display window. The wave coordinator confirmed this reading at kickoff and said the line is its own; she has named no widths. If an answer turns on a width, she is asked.
 - Q-7 is direction, and is outside the done line above. Batch 0 measures what a side panel does to a split today. A jump of the same class is fixed here; anything else is ticketed, and she is told which.
 
 ## What is in the app today (read at kickoff, 2026-12-23; code pointers, not yet measured)
@@ -158,16 +158,74 @@ U1 and U2 are the two phase-sized units; U3 is small. The shape of U1 and U2 is 
 | 5 | U2 | implementer | waits on 2 and 3 |
 | 6 | U3 (VX-328) | implementer | waits on 1's trace |
 | 7 | The review ladder over the whole diff | reviewer | — |
-| 8 | Riders offered to her at kickoff | her | offered 2026-12-23; see "Riders" |
+| 8 | Riders | orchestrator | checked 2026-12-23: none nearby to offer; see "Riders" |
 
-## Riders (offered to her at kickoff, hers to decide)
+## Riders (checked at kickoff)
 
-- VX-37: the pane stability family (two old debt rows).
-- Not offered: VX-1339 (a drag hovering over another window redraws that window's note as an empty page and flips its mode row). It sits on this run's fork (which window's pane is live) but is a member of the drags run (VX-1361), whose lead traces it; the two leads tell each other before either touches `Workspace/` for it.
+None offered. The open tickets in this run's Areas were searched for the split, panes, headers, the mode row, focus and windows (the board snapshot of 2026-12-23 23:04). One sits on this run's fork and belongs to another run: VX-1339 (a drag hovering over another window redraws that window's note as an empty page and flips its mode row) is a member of the drags run (VX-1361), whose lead traces it; the two leads tell each other before either touches `Workspace/` for it. VX-37 (the pane stability family) is about a take pane's measuring, not the split. VX-123 (open panes left on dead notes) is Parked.
 
 ## Neighbours (other efforts of the wave near these surfaces)
 
 - **VX-1361, the drags run** (branch `vx-1361-drags-and-doors`), as its lead said at kickoff: `Features/Editor/BlockDecor.swift` (Write's block grip), one line each in `Features/Library/LibraryCatalogView.swift` and `Features/Pool/PoolPostsView.swift` (a row's drag payload), `Features/Library/SidebarView.swift` (drops), `VariorumInfo.plist`. No change planned to a pane's scroll place, selection or undo. VX-328's fix may touch `LibraryCatalogView`'s layout: keep that commit small and separate, and tell that lead first.
+
+## Batch 0 brief — reproduce, measure, pin red, trace, propose (a fresh `opus-implementer`; PROPOSAL GATE — no product behaviour changes in this batch)
+
+**Why this batch exists.** Her complaint is concrete and nobody has measured it. Before anything is built, the jumping is reproduced in today's code, each part of it is given a number, each number becomes a pin that is RED today, and each is traced to its mechanism. Then the ways to build the fix are argued against those facts, and the architect rules. Nothing here is assumed from the "What is in the app today" section above: that section is a reading of the code, and this batch checks it.
+
+**Read first** (the "Required reading" list above, whole), then `VariorumTests/PaneSplitTests.swift` and `WindowsTests.swift` for how the shell is mounted under test (`aSplitWindowMountsExactlyOneDetailAndOneCommandHandler` mounts a real split window).
+
+**Write your batch record** as a new section under "Batch records" in this file, named `### Batch 0`, opened with its LIVE STATUS, from your first commit. Commit per piece, push after each. The checkpoint rules and the environment traps above bind.
+
+### A. The instrument and the red pins
+
+A hosted suite in `App/Variorum/VariorumTests/` (suggested type name `SplitFocusStabilityTests`; one type, so `-only-testing` names it) that mounts the real shell with a split of two notes, each long enough to scroll well past one viewport (an in-memory store; stage prose through the store, never synthetic typing into the full-document editor, except where a typed edit is the thing measured — then drive it through the editor's own input road as the existing editor pins do). Two window sizes: a laptop-size window with each pane near its minimum, and a large-display window. Read the pane floor from `PaneLayout` and name the two sizes you chose and why.
+
+For each size, switch the active pane A → B → A, five times, and after every switch read, for BOTH panes:
+
+1. **The header's height**: where the first line of prose starts, measured from the pane's top (everything above the words: the context bar, the masthead and the mode row, or the name line). Also the prose column's left edge and its measure.
+2. **The first visible line**: which line it is (block id and the line within the block, or a character offset) and its y from the pane's top.
+3. **The selection**: the selected range.
+4. **Find**: whether the bar is up, its words, and which match is current.
+5. **Text undo**: type a few characters in pane A, go to B, come back: does ⌘Z still take them out.
+6. **The mode**: with pane A left in each of Write, Takes, Read, Lenses, Compare and Blocks in turn, what pane A renders while B is active (the view that is mounted, and what it says about itself), and whether A comes back in that mode at the place it was left.
+
+Each "as it was" in the run's done line becomes one pin, RED on today's code, whose failure message carries the measured numbers. They are the pins unit U1 turns green, so write them to state the wanted behaviour, not today's. Where a reading needs a seam that does not exist, prefer the oracles and probes the suites already use; a new DEBUG-only read seam in product code is allowed only if it changes no behaviour, and the record names it.
+
+Measure only, no pin yet, and record the numbers:
+
+7. **A side panel** (requirement Q-7): with a side panel open in the active pane (the inspector that holds References, Snippets and the tray; the comments panel), what a focus switch does to both panes.
+8. **Two windows**: the same readings when the other WINDOW becomes key. It is the same fork (`PaneMount`'s key-window gate), and the ruling needs to know whether a fix for the split leaves windows as they are, fixes them too, or breaks them.
+
+### B. The trace
+
+Per symptom, the mechanism with `file:line`: what makes the header's height change; what moves the first visible line (and by how much, and whether it is the same amount every time); what drops the selection, Find and the undo stack; what the inactive pane shows per mode and where that is decided. Say what you measured and what you only read.
+
+### C. VX-328
+
+Reproduce the Library in the right pane drawing past the divider and clipping the left pane's header, in both voices. It was seen in October and never traced; much has merged since. If it reproduces: the trace, and a red pin. If it does not reproduce on today's code: say so with the evidence (the readings of both panes' frames against the divider), name what you believe fixed it, and leave a characterization pin that would catch its return.
+
+### D. The proposal (the gate)
+
+Written into your batch record. Argue the build shapes against what you measured. Two are already on the record from the 13f gate, and you must treat both seriously; add any other you find.
+
+- **Keep the mount rule and make the swap exact**: one pane mounts a live surface, as today; the header keeps one height in both states; the read tier is typeset so the same first line stands at the same place; the scroll place, selection, Find and text undo are carried across the re-mount.
+- **Keep each pane's surface mounted and move liveness with focus instead of with mounting**: the alternative the 13f gate named and rejected. That gate also recorded its precondition (the flight latch to a post-keyed shared authority first) and what it costs (the three app-scoped singletons that assume one mounted detail).
+
+For each shape, say plainly:
+
+- which of the done line's five properties it delivers EXACTLY, which only approximately, and why — naming the TEXTKIT2_NOTES facts it rests on or fights (estimated heights, the first-measure drift, what a jump can and cannot land);
+- what it does to P-3's one-live-ring and to the existing mount-rule pins, and what the new invariant would be, stated so a pin can hold it;
+- every mode's surface (Write, Takes, Read, Lenses, Compare, Blocks, Canvas): what registers a handler or owns an authority, and what "not the active pane" would mean for it;
+- the windows case: the key-window gate, and one note showing in two windows;
+- what an inactive pane costs while it waits and what it must do when its note changes underneath it (another window, an AI client's edit, a sync apply) — against P1 and P3;
+- her standing rulings (free tiling not foreclosed; never the same note twice in a split; one live editor);
+- the editor-seam files it touches, its size in acceptance units, and its pin plan.
+
+Then recommend one, and say what finding would change your mind. **Build neither.** Stop at the gate.
+
+### E. The stage
+
+Do every headless piece first: the reading, the trace, the suite compiling under `xcodebuild build-for-testing` (no stage needed; build into `App/Variorum/DerivedData/vx1397`, which the orchestrator has already built once on this branch's base — check that no other `xcodebuild` is writing that folder before you start one). **Before any `xcodebuild` at all, run `Tools/stage status`: while it shows a claim by `vx-1397`, the orchestrator is using the built app for its own look — wait and check again every minute, in the foreground.** When your suites compile and everything that does not need a run is written, END YOUR TURN with one line: `READY: <type names>, <minutes>`. The orchestrator gets the GO from the stage holder, claims the stage as `vx-1397`, and resumes you with the claim line. Run only then; quote each run's own result line; say when you are done with the screen so the claim can be released. Do not claim or release the stage yourself.
 
 ## Sitting records
 
@@ -181,3 +239,4 @@ U1 and U2 are the two phase-sized units; U3 is small. The shape of U1 and U2 is 
 
 - 2026-12-23 kickoff: run ticket VX-1397 minted, members seated as sub-issues and moved to In Progress; branch and worktree made; the in-flight row is on main (`e5661b292`). Preflight read: the loaded canon, the wave's accepted lineup (this run's section and the rules for every tab), both tickets, the 13f split record's proposal and ruling, the resiliency protocol, the split's code (`PaneHost`, `PaneMount`, `RootView.paneDetail`), the board snapshot of 23:04.
 - Next: B0's brief, the stage request, the implementer.
+- 2026-12-23: also read `notes/TEXTKIT2_NOTES.md` in full and `notes/SurfaceContracts.md`'s section "The note". Finding for the closeout: `SurfaceContracts.md` holds no contract line for the split at all (two panes, the active pane's sign, what an inactive pane shows) — this run writes it. The stage holder queued one 15-minute look and three test windows. Batch 0's brief is written above. A base `build-for-testing` of the branch runs into `App/Variorum/DerivedData/vx1397`.
