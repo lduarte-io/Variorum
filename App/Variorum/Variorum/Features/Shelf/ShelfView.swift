@@ -724,16 +724,11 @@ struct ShelfView: View {
         // on the row and SHOWS the book's title chip at the cursor — never the
         // row's scattered full-width snapshot.
         .modifier(BookDragSource(book: book, tokens: tokens) { model.beginDrag(.book(reading.id)) })
-        // A NOTE (plain text — "drag posts onto a book", sitting 1) joins
-        // the book: the shipped road, unchanged.
-        .onDrop(of: [.plainText], isTargeted: nil) { providers in
-            for provider in providers where provider.canLoadObject(ofClass: NSString.self) {
-                _ = provider.loadObject(ofClass: NSString.self) { value, _ in
-                    guard let postID = value as? String else { return }
-                    Task { @MainActor in await model.addPost(postID, to: reading.id) }
-                }
-            }
-            return !providers.isEmpty
+        // A NOTE's row (the Library's, the Pool's) dropped here joins the
+        // book. The target takes that row's own token alone, never text:
+        // words from anywhere are not a note's id.
+        .dropDestination(for: NoteDragToken.self) { tokens, _ in
+            model.acceptNotes(tokens, onto: reading.id)
         }
         .contextMenu { bookMenu(book) }
         #if DEBUG

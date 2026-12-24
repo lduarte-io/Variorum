@@ -44,9 +44,9 @@ nonisolated enum BookcaseDrag: Equatable, Sendable {
 
 /// **The transport** — its own transfer type, the `OpenNoteDragToken`
 /// precedent exactly (SwiftUI's `Transferable` road, the one every drag in
-/// the app rides): deliberately not a plain String, so a dragged book can
-/// never be mistaken for a NOTE's id by the book rows' `.plainText` drop, and
-/// never imported as a note's text by the sidebar's file/text drop.
+/// the app rides): deliberately not a plain String, so a dragged book is
+/// never typed into an editor as words, and never imported as a note's text
+/// by the sidebar's file/text drop.
 ///
 /// *(The walk's finding, recorded so it is not re-met: a first build carried
 /// the payload on a hand-registered `NSItemProvider` + `onDrop(of:)`; the drag
