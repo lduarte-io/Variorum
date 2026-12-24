@@ -8,8 +8,8 @@ candidates are ranked with the reading that settles each. The cause of the even 
   at most 83 from there to her words. The keyboard's rise is the 490 or so after that (§6.2).
 - Nothing in the app's own code waits that long there. In that stretch the box sends its keyboard away and asks for the note
   in the same moment. The same code with no keyboard on screen takes about 60 ms on the simulator (§6.1).
-- While a keyboard moves, the shell changes size and builds the whole note screen again. That is where 4577 editors for 119
-  opens come from (§6.3).
+- When a keyboard changes the shell's size, the whole note screen is built again (TRACED). That is the likeliest source of
+  the 4577 editors for 119 opens; how many come from keyboards has not been counted (SUSPECTED, §6.3).
 - The reading that decides: the same Open with the keyboard already down (§7.2, group F).
 
 Reading only: no code was changed, nothing was built, run or measured. The run's record is
