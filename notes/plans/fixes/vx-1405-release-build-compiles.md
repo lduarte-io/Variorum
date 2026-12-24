@@ -8,13 +8,17 @@ Written at closeout. Until then LIVE STATUS is the truth.
 
 ## LIVE STATUS
 
+**Not done by the implementer:** no Release compile of the Mac app's own sources, in any form (the brief leaves it to the release script); no hosted test; nothing walked, since the fix changes nothing a person can see.
+
 | Piece | State |
 |---|---|
 | The mechanism, traced | DONE (below) |
 | The fix: the two call sites | DONE (`008147ae4`); the Debug app and its tests compile on it |
 | The proof that the Debug build's code is unchanged | DONE — by construction and by measurement (below) |
-| The sweep for the same shape elsewhere | DONE by text: no other break found; the compilers' half is the phone's Release compile (next row, PENDING) and the release script's archive |
-| A Release compile of the phone app (headless) | NOT STARTED — the implementer |
+| The sweep for the same shape elsewhere | DONE by text: no other break found; the compilers' half is the next rows |
+| A Release compile of the phone app (headless) | DONE — succeeded |
+| A Release compile of the core package for the Mac (headless) | DONE — succeeded |
+| The list of suites for the hosted leg | DONE (below); none of them run |
 | The full Release compile of the Mac app: the release script's own archive step | NOT STARTED — the orchestrator, under a stage claim (it needs zero Variorum instances) |
 | `BookPanelDropLineTests` and the suites that read the changed file, hosted on the tip | NOT STARTED — the orchestrator, under a stage claim |
 | The cold review (Opus, `notes/REVIEW_PROMPT.md` verbatim) | NOT STARTED |
@@ -108,10 +112,35 @@ So a Debug build runs the same code; the one trace of the fix is the line number
 
 The last group is 135 DEBUG-only members in the Mac app and 1 in the phone app that share a word with a Release declaration; 72 of them have no Release use that could be them. The rest were read by receiver, and each reads off another value. The three nearest misses, opened: `BookFoldDisclosure.probeKey` (the bare uses are an initialiser's parameter and the style's own field), `PaneTextView.notePublishedHeight` (the caller is the coordinator's own function of that name, whose body is under `#if DEBUG`), and `AppServices.allowsSync` (a value of the sync session's; the one call of the function stands under `#if DEBUG`).
 
-**Which compiler covers what.** The Mac app's own sources (`App/Variorum/Variorum`) and the shared code as the Mac app builds it have no Release compile here; only the release script's archive gives that, and it is the orchestrator's. The phone's Release compile covers the phone app, the shared code as the phone builds it and `VariorumCore`.
+**Which compiler covers what.** The Mac app's own sources (`App/Variorum/Variorum`), the shared code as the Mac app builds it and the command-line shim have no Release compile here; only the release script's archive gives that, and it is the orchestrator's. The phone's Release compile covers the phone app, the shared code as the phone builds it and `VariorumCore`. A Release compile of the whole core package for the Mac, `VariorumMCP` and `VariorumMCPSocket` included, was made headless with `swift build -c release --only-use-versions-from-resolved-file`: exit 0, "Build complete! (144.63 sec)".
+
+## THE PHONE'S RELEASE COMPILE
+
+From `App/Variorum`, on `990e93c6d` (its app code is the fix's): `xcodebuild build -scheme VariorumMobile -configuration Release -destination 'generic/platform=iOS Simulator' -derivedDataPath "$HOME/Library/Developer/Xcode/DerivedData/variorum-vx1405-phone-release" -disableAutomaticPackageResolution CODE_SIGNING_ALLOWED=NO`. Exit 0, its own last line "** BUILD SUCCEEDED **", no error line. It was a true Release compile: the module was built with `-O` and its flags carry no `-DDEBUG`. The folder is deleted.
+
+## THE HOSTED LEG: WHAT TO RUN
+
+By type name, all in the target `VariorumTests`. None was run by the implementer: hosted tests need the stage. Found by search: every test that names the panel's view, its probes or its file, and every test that walks a folder holding the file (each walker's root was read).
+
+**Mounts the Book Panel (5):** `BookPanelDropLineTests`, `BookPanelDragGateTests`, `BookPanelMCPMarksTests`, `BookPanelOpenNoteMarkTests`, `MCPSharedIconClickTests`. Only the first reads the drop-line marker. The note page also hosts the panel, but its open panel is private state that starts empty, and no suite opens this one there.
+
+**Reads the panel's declared acts (5):** `BookPanelDeclarationTests`, `BookPinRegistryTests`, `CapabilityRegistryTests`, `MCPSharedRowsRulesTests`, `TutorialMCPChapterTests`.
+
+**Reads the file's text by name (2):** `BookDragPayloadTests`, `PrivateMarkFaceTests`.
+
+**Walks the Mac app's sources, this file among them (28):** `AlertCancelSweepTests`, `BadgeFamilySplitTests`, `BecameActiveOneRoundTests`, `BookCopyFamilyTests`, `ChromeLineLimitTests`, `ChromeMenuRowSizeTests`, `DataSafetySearchIndexTests`, `DeadVocabularyTests`, `DragTypeDeclarationTests`, `DuplicateDoorsTests`, `FollowDoneNoticeTests`, `GlyphRainTests`, `MarkdownPaletteWritersTests`, `MCPAsksWaitTests`, `MCPIconTwinsTests`, `NoLiteralColourTests`, `OneInputPathTests`, `OneRefreshAuthorityCompositionTests`, `OneTimeCodeAutoFillTests`, `PaletteDerivationTests`, `PaneFindFaceTests`, `PaneLineMetricsScopeTests`, `StatusSeamVocabularyTests`, `TourScriptTests`, `UnfiledWordTests`, `VM61MacStatusSeamPinTests`, `VM62MacRefusalWordsPinTests`, `WordsFieldsConcealTests`.
+
+**Core suites that walk the same sources (5), run headless on the fix:** `MCPProviderNeutralityTests`, `OutflowRetirementTests`, `UndoLabelVocabularyTests`, `SQLiteMemoryStatisticsSourcePinTests`, `NoteMemorySeamSourcePinTests`. Their own line: "Test run with 22 tests in 5 suites passed after 3.840 seconds."
+
+## FOR THE ORCHESTRATOR
+
+- No product question came up, and nothing was marked PROVISIONAL.
+- If the archive stops again on another DEBUG-only name, a compile check of the Mac app's sources without `DEBUG` that makes no app would list every such error at once. It was not done because the brief forbids any Release build of the Mac app; whether a check with no product counts is the orchestrator's call.
+- The Debug product was built at `008147ae4`, so its build number is 17135. The later commits change only this record and the probes, but they raise the commit count, so a build made at the tip would carry a higher number.
 
 ## EVIDENCE
 
 - The red, on main `952e8b6a0`: quoted under THE MECHANISM; the console log is kept at `~/dev/variorum-builds/1.7-release-console.log` on the Pro until this ticket closes.
+- The Debug compile of the Mac app with its tests, the phone's Release compile, the core package's Release compile and the core suites that read the app's sources: each quoted in its own section above.
 - The Release compile of the Mac app on the tip: PENDING.
 - The hosted leg on the tip: PENDING.
