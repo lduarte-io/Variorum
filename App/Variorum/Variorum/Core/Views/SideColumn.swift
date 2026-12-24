@@ -14,10 +14,11 @@
 //  another — active, a faint line at the boundary; inactive, none.
 //
 //  So this is the Library's column, hoisted to the shared home (CLAUDE.md's
-//  hoist-at-next-touch rule — two hosts consume it now): an `HStack` of the
-//  host's content and, while `shown`, OUR 1-pt divider in the voice's
-//  `line` and the panel at a remembered, clamped width — both drawn by us,
-//  in every window state; `controlActiveState` cannot take them. The
+//  hoist-at-next-touch rule — two hosts consume it now): one row
+//  (`SideColumnRow`) of the host's content and, while `shown`, OUR 1-pt
+//  divider in the voice's `line` and the panel at a remembered, clamped
+//  width — both drawn by us, in every window state; `controlActiveState`
+//  cannot take them. The
 //  divider carries the app's ONE seam grammar (`SeamGrip`, `Core/Views`:
 //  a 14-pt grip centred on the line, `.pointerStyle(.columnResize)` —
 //  ledger row 9's shape; it was born as a copy of `WorkbenchSeam`'s 9-pt
@@ -37,7 +38,7 @@
 //  slabs until now. It is ONE component with an `edge`, not a second
 //  struct: everything that makes this column what it is (our own divider in
 //  every window state, `SeamGrip`'s 14-pt grip and resize pointer, the
-//  remembered width, the geometry read, the transition) is edge-independent, and a
+//  remembered width, the row, the transition) is edge-independent, and a
 //  copy of it would be two things to keep in step for the sake of one
 //  `if`. What DOES mirror is the DRAG ARITHMETIC, and it mirrors inside the
 //  one width brain (`SideColumnLayout.draggedWidthFromLeading`) where the
@@ -64,14 +65,10 @@ nonisolated enum SideColumnLayout {
         maximum: CGFloat = SideColumnLayout.maximum
     ) -> CGFloat {
         let wanted = remembered > 0 ? CGFloat(remembered) : ideal
-        // Unmeasured (the first pass): what was asked for — inside the
-        // host's own floor and ceiling. Only the ROOM is unknown before the
-        // first geometry read, and a column whose remembered width is wider
-        // than its host allows should not be that width even for one frame
-        // (the navigator's ceiling is 280 pt below the shared one, so the
-        // flash would be visible). The four measured cases are unchanged,
-        // and so are the two unmeasured ones the shipped pin asserts —
-        // 420 is inside [280, 640] whichever way it is clamped.
+        // No room named (the row is asked how wide it would like to be): what
+        // was asked for — inside the host's own floor and ceiling. Only the
+        // ROOM is unknown, and a column whose remembered width is wider than
+        // its host allows is never that width.
         guard total > 0 else { return min(max(wanted, minimum), maximum) }
         let room = max(minimum, total - contentMinimum)
         return min(max(wanted, minimum), min(maximum, room))
@@ -114,6 +111,82 @@ nonisolated enum SideColumnLayout {
     }
 }
 
+/// The panel, its line and the host's content, laid out in one pass.
+///
+/// **The panel's width comes from the width this row is OFFERED, and it is
+/// decided in here.** A width measured off the row and read back is fed by the
+/// row's own overflow: content too wide for its share widens the row, and a
+/// wider row widens the panel. Beside content that is only as wide as a cut
+/// label lets it be, every new panel then gives the content another width and
+/// no pass is the last: the main thread never comes back (VX-1435;
+/// `SideColumnRestsTests`). So nothing that is drawn reads a measured width.
+///
+/// The row is as wide as its parts, so content that will not fit still makes it
+/// wider than it was offered.
+private struct SideColumnRow: Layout {
+    let edge: HorizontalEdge
+    let remembered: Double
+    let ideal: CGFloat
+    let minimum: CGFloat
+    let maximum: CGFloat
+
+    enum Part { case content, line, panel }
+    struct PartKey: LayoutValueKey { static let defaultValue = Part.content }
+
+    private func part(_ part: Part, _ subviews: Subviews) -> LayoutSubview? {
+        subviews.first { $0[PartKey.self] == part }
+    }
+
+    /// What the panel and its line take of `offered`, and what is left for the
+    /// content. No offer (nil) is a question about the ideal: the panel at the
+    /// width it was asked for, the content at its own.
+    private func shares(
+        of offered: CGFloat?, _ subviews: Subviews
+    ) -> (panel: CGFloat, line: CGFloat, content: CGFloat?) {
+        let line = part(.line, subviews) == nil ? 0 : SeamGrip.lineWidth
+        let panel = part(.panel, subviews) == nil ? 0 : SideColumnLayout.width(
+            remembered: remembered, ideal: ideal, minimum: minimum,
+            // Offered nothing at all, the panel is at its least.
+            total: offered.map { max($0, 1) } ?? 0, maximum: maximum)
+        return (panel, line, offered.map { max(0, $0 - panel - line) })
+    }
+
+    func sizeThatFits(
+        proposal: ProposedViewSize, subviews: Subviews, cache: inout ()
+    ) -> CGSize {
+        let shares = shares(of: proposal.width, subviews)
+        let content = part(.content, subviews)?.sizeThatFits(
+            ProposedViewSize(width: shares.content, height: proposal.height)) ?? .zero
+        let panel = part(.panel, subviews)?.sizeThatFits(
+            ProposedViewSize(width: shares.panel, height: proposal.height)) ?? .zero
+        return CGSize(
+            width: shares.panel + shares.line + content.width,
+            height: max(content.height, panel.height))
+    }
+
+    func placeSubviews(
+        in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()
+    ) {
+        let shares = shares(of: proposal.width, subviews)
+        let content = max(0, bounds.width - shares.panel - shares.line)
+        func place(_ part: Part, at x: CGFloat, _ width: CGFloat?) {
+            self.part(part, subviews)?.place(
+                at: CGPoint(x: bounds.minX + x, y: bounds.midY), anchor: .leading,
+                proposal: ProposedViewSize(width: width, height: proposal.height))
+        }
+        switch edge {
+        case .leading:
+            place(.panel, at: 0, shares.panel)
+            place(.line, at: shares.panel, shares.line)
+            place(.content, at: shares.panel + shares.line, shares.content)
+        case .trailing:
+            place(.content, at: 0, shares.content)
+            place(.line, at: content, shares.line)
+            place(.panel, at: content + shares.line, shares.panel)
+        }
+    }
+}
+
 struct SideColumn<Content: View, Panel: View>: View {
     let tokens: VoiceTokens
     /// Whether the panel stands. The host changes this INSIDE an animated
@@ -147,7 +220,11 @@ struct SideColumn<Content: View, Panel: View>: View {
     @ViewBuilder let panel: () -> Panel
 
     @AppStorage private var remembered: Double
-    @State private var totalWidth: CGFloat = 0
+    /// The width the row took, for the DRAG alone (`SideColumnRow` says why
+    /// nothing drawn may read it): a box, so writing it redraws nothing.
+    @MainActor
+    private final class Taken { var width: CGFloat = 0 }
+    @State private var taken = Taken()
     #if DEBUG
     /// **This column's own name in the DEBUG seam oracle** (18k UNIT C4 —
     /// the `MastheadStamp.oracleOwner` shape): the same note or book open in
@@ -179,24 +256,20 @@ struct SideColumn<Content: View, Panel: View>: View {
         _remembered = AppStorage(wrappedValue: 0, widthKey)
     }
 
-    private var panelWidth: CGFloat {
-        SideColumnLayout.width(
-            remembered: remembered, ideal: ideal, minimum: minimum,
-            total: totalWidth, maximum: maximum)
-    }
-
     var body: some View {
-        HStack(spacing: 0) {
+        SideColumnRow(
+            edge: edge, remembered: remembered, ideal: ideal, minimum: minimum, maximum: maximum
+        ) {
             if edge == .leading, shown {
                 sidePanel
                 // Row 9's part (2), and it is not optional on this edge: in
-                // an HStack later siblings sit above earlier ones, so
+                // a row later siblings sit above earlier ones, so
                 // without this the CONTENT (the prose column in Outline, the
                 // page in Read) wins every point right of the line and the
                 // half of the grip that overhangs into it is dead — the
                 // exact half that made a press "miss the grip" in 18d batch
                 // 3's own walk.
-                divider.zIndex(1)
+                divider
             }
             // 18d batch 1's lesson, restated because the leading edge makes
             // it easy to lose: a host whose content claims a MEASURE by
@@ -209,12 +282,12 @@ struct SideColumn<Content: View, Panel: View>: View {
             if edge == .trailing, shown {
                 // The mirror: here it is the PANEL that is drawn after the
                 // seam and would take the grip's right half.
-                divider.zIndex(1)
+                divider
                 sidePanel
             }
         }
         .coordinateSpace(name: widthKey)
-        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { totalWidth = $0 }
+        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { taken.width = $0 }
         #if DEBUG
         .onDisappear { SeamGeometry.release(owner: oracleOwner) }
         #endif
@@ -223,11 +296,12 @@ struct SideColumn<Content: View, Panel: View>: View {
         }
     }
 
-    /// The panel at its remembered, clamped width — sliding in from its own
+    /// The panel, filling the width the row gives it — sliding in from its own
     /// side (E's precedent; the host animates the `shown` change).
     private var sidePanel: some View {
         panel()
-            .frame(width: panelWidth)
+            .frame(minWidth: 0, maxWidth: .infinity)
+            .layoutValue(key: SideColumnRow.PartKey.self, value: .panel)
             .transition(
                 .move(edge: edge == .leading ? .leading : .trailing)
                     .combined(with: .opacity))
@@ -250,15 +324,15 @@ struct SideColumn<Content: View, Panel: View>: View {
             tokens: tokens,
             space: widthKey,
             onDrag: { location in
-                guard totalWidth > 0 else { return }
+                guard taken.width > 0 else { return }
                 // The one width brain, either side (18d batch 3).
                 remembered = Double(
                     edge == .leading
                         ? SideColumnLayout.draggedWidthFromLeading(
-                            pointerX: location.x, total: totalWidth,
+                            pointerX: location.x, total: taken.width,
                             ideal: ideal, minimum: minimum, maximum: maximum)
                         : SideColumnLayout.draggedWidth(
-                            pointerX: location.x, total: totalWidth,
+                            pointerX: location.x, total: taken.width,
                             ideal: ideal, minimum: minimum, maximum: maximum))
             },
             help: "Drag to give the panel more or less room",
@@ -276,5 +350,7 @@ struct SideColumn<Content: View, Panel: View>: View {
                     SeamGeometry.key(widthKey, subject: subjectKey), frame, owner: oracleOwner)
                 #endif
             })
+            .zIndex(1)
+            .layoutValue(key: SideColumnRow.PartKey.self, value: .line)
     }
 }
