@@ -15,9 +15,10 @@
 //  once — so nothing the test does falls inside what it measures.
 //
 //  IT JUDGES NO NUMBER. It fails only when the instrument did: no readout, a tap
-//  that gave the field no caret, no software keyboard, a series short of its
-//  runs. The numbers come out as greppable lines, and each tap's record is kept
-//  as an attachment:
+//  that gave the field no caret, no software keyboard, a printed series with
+//  fewer samples than the taps it stands for (every line is out first; the
+//  failure names the short ones). The numbers come out as greppable lines, and
+//  each tap's record is kept as an attachment:
 //    `VM296-TAP|ui|<leg>|<series>|n=<taps>|median=…|min=…|max=…|<ms|count>`
 //    `VM296-TAP|ui|<leg>|timeline|tap=<n>|<moments>|<every run>|<the rest of the record>`
 //  **Every duration is a simulator's**, of a Debug build: it is compared with
@@ -54,12 +55,14 @@ final class MobileCaptureBoxTapUITests: CaptureBoxTapCase {
         pause(3)
         let after = try record()
         for site in after.totals.keys.sorted() {
-            line("untouched-3s", "\(site)", [Double((after.totals[site] ?? 0) - (before.totals[site] ?? 0))], "count")
+            let ran = (after.totals[site] ?? 0) - (before.totals[site] ?? 0)
+            line("untouched-3s", site, [Double(ran)], "count", of: 1)
         }
 
         try legs("first", field: captureBox, taps: 1, restingOn: "Bookcase", leavingTo: "Library")
         try legs("box", field: captureBox, taps: Self.taps, restingOn: "Bookcase", leavingTo: "Library")
         try searchLeg(taps: Self.taps)
+        noSeriesRanShort()
     }
 }
 
@@ -72,6 +75,7 @@ final class MobileLibrarySearchTapUITests: CaptureBoxTapCase {
         try launchSettled()
         try legs("search-first", field: captureBox, taps: 1, restingOn: "Bookcase", leavingTo: "Library")
         try searchLeg(taps: 7)
+        noSeriesRanShort()
     }
 }
 
@@ -93,6 +97,7 @@ final class MobileCaptureBoxTapClipUITests: CaptureBoxTapCase {
         pause(2)
         goTab("Library")
         goTab("Bookcase")
+        noSeriesRanShort()
     }
 }
 
@@ -140,7 +145,7 @@ class CaptureBoxTapCase: XCTestCase {
         }
 
         func ms(_ name: String, _ value: (TapRecord) -> Double?) {
-            line(leg, name, records.compactMap(value), "ms")
+            line(leg, name, records.compactMap(value), "ms", of: taps)
         }
         ms("finger down to handled") { $0.moments["touchDownHandled"] }
         ms("finger down to caret") { $0.moments["caret"] }
@@ -151,20 +156,29 @@ class CaptureBoxTapCase: XCTestCase {
             guard let up = record.moments["keyboardDidShow"], let last = record.runs.last?.ms else { return nil }
             return max(0, last - up)
         }
-        // The app's own span exists for the box alone.
-        if records.contains(where: { $0.appSpans["boxTapToKeyboard"] != nil }) {
+        // The app's own span exists for the box alone, which is the Bookcase's field.
+        if page == "Bookcase" {
             ms("the app's own box-to-keyboard span") { $0.appSpans["boxTapToKeyboard"] }
         }
 
-        for site in records[0].counts.keys.sorted() {
-            let stages = ["caret", "rise", "settle"]
-            line(leg, "\(site) caret-to-rest",
-                 records.map { record in Double(stages.reduce(0) { $0 + (record.counts[site]?[$1] ?? 0) }) }, "count")
+        counts(leg, records, of: taps)
+    }
+
+    /// How many times each counted site ran, from the caret to rest and stage by
+    /// stage, over the taps of a leg.
+    func counts(_ leg: String, _ records: [TapRecord], of taps: Int) {
+        let stages = ["caret", "rise", "settle"]
+        for site in Set(records.flatMap(\.counts.keys)).sorted() {
+            // A record without the site or the stage gives no sample: never a 0 that nothing counted.
+            func ran(_ record: TapRecord, _ stages: [String]) -> Double? {
+                let counted = stages.compactMap { record.counts[site]?[$0] }
+                return counted.count == stages.count ? Double(counted.reduce(0, +)) : nil
+            }
+            line(leg, "\(site) caret-to-rest", records.compactMap { ran($0, stages) }, "count", of: taps)
             for stage in ["beforeCaret"] + stages {
-                line(leg, "\(site) \(stage)", records.map { Double($0.counts[site]?[stage] ?? 0) }, "count")
+                line(leg, "\(site) \(stage)", records.compactMap { ran($0, [stage]) }, "count", of: taps)
             }
         }
-        XCTAssertEqual(records.count, taps, "\(leg): gathered \(records.count) of \(taps) taps")
     }
 
     /// A tap with the app at rest before it and unwatched after it, then its
@@ -237,7 +251,20 @@ class CaptureBoxTapCase: XCTestCase {
 
     // MARK: - The lines
 
-    func line(_ leg: String, _ series: String, _ samples: [Double], _ unit: String) {
+    /// The series printed with fewer samples than they stand for, by name.
+    private var ranShort: [String] = []
+
+    /// Fails the test on every series that ran short, by name. Called last, so a
+    /// short one costs none of the lines after it.
+    func noSeriesRanShort() {
+        XCTAssertTrue(ranShort.isEmpty, "INCONCLUSIVE: series short of their samples — "
+            + ranShort.joined(separator: " · "))
+    }
+
+    /// One series, printed. `expected` is how many samples it stands for: the leg's
+    /// taps, or 0 where the leg has nothing to sample.
+    func line(_ leg: String, _ series: String, _ samples: [Double], _ unit: String, of expected: Int) {
+        if samples.count < expected { ranShort.append("\(leg), \(series): \(samples.count) of \(expected)") }
         guard !samples.isEmpty else {
             print("VM296-TAP|ui|\(leg)|\(series)|n=0|none|\(unit)")
             return

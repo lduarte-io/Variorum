@@ -28,7 +28,8 @@
 //
 //  IT JUDGES NO NUMBER. It fails only when the instrument did: no readout, no Open
 //  the app recorded, a keyboard where the leg needs none or none where it needs
-//  one. The lines have the tap test's shape:
+//  one, a printed series with fewer samples than the Opens it stands for (said by
+//  name once every line is out). The lines have the tap test's shape:
 //    `VM296-TAP|ui|<leg>|<series>|n=<opens>|median=…|min=…|max=…|<ms|count>`
 //    `VM296-TAP|ui|<leg>|timeline|tap=<n>|…`, and `…|<leg>|placed|open=<n>|…`
 //  **Every duration is a simulator's**, of a Debug build, never a phone's.
@@ -48,7 +49,7 @@ final class MobileCaptureBoxOpenUITests: CaptureBoxTapCase {
         continueAfterFailure = false
         try launchSettled()
 
-        if let first = try anOpen("open-first", 1, keyboardAway: false) { series("open-first", [first]) }
+        if let first = try anOpen("open-first", 1, keyboardAway: false) { series("open-first", [first], of: 1) }
 
         var up: [OpenRead] = []
         var away: [OpenRead] = []
@@ -62,9 +63,10 @@ final class MobileCaptureBoxOpenUITests: CaptureBoxTapCase {
                 keyboardGoesAway = false
             }
         }
-        series("open-keyboard-up", up)
-        series("open-keyboard-away", away)
-        XCTAssertEqual(up.count, Self.opens, "gathered \(up.count) of \(Self.opens) Opens")
+        series("open-keyboard-up", up, of: Self.opens)
+        // Left out from the first Open whose keyboard would not go (the header), so it stands for those it made.
+        series("open-keyboard-away", away, of: away.count, keyboardAway: true)
+        noSeriesRanShort()
     }
 }
 
@@ -78,7 +80,8 @@ final class MobileCaptureBoxOpenClipUITests: CaptureBoxTapCase {
         try launchSettled()
         _ = try anOpen("open-clip-first", 1, keyboardAway: false)
         pause(3)
-        if let read = try anOpen("open-clip", 1, keyboardAway: false) { series("open-clip", [read]) }
+        if let read = try anOpen("open-clip", 1, keyboardAway: false) { series("open-clip", [read], of: 1) }
+        noSeriesRanShort()
     }
 }
 
@@ -282,19 +285,26 @@ extension CaptureBoxTapCase {
         print(parts.joined(separator: "|"))
     }
 
-    fileprivate func series(_ leg: String, _ reads: [OpenRead]) {
+    /// `opens`: how many Opens the leg stands for. `keyboardAway`: the box's
+    /// keyboard was gone before the press, so the series of its leaving stand for none.
+    fileprivate func series(_ leg: String, _ reads: [OpenRead], of opens: Int, keyboardAway: Bool = false) {
         guard !reads.isEmpty else {
-            print("VM296-TAP|ui|\(leg)|no Open to report")
+            line(leg, "Opens", [], "count", of: opens)
             return
         }
-        func ms(_ name: String, _ value: (OpenRead) -> Double?) { line(leg, name, reads.compactMap(value), "ms") }
-        func count(_ name: String, _ value: (OpenRead) -> Int?) {
-            line(leg, name, reads.compactMap(value).map(Double.init), "count")
+        let leavings = keyboardAway ? 0 : opens
+        func ms(_ name: String, of expected: Int? = nil, _ value: (OpenRead) -> Double?) {
+            line(leg, name, reads.compactMap(value), "ms", of: expected ?? opens)
+        }
+        func count(_ name: String, of expected: Int? = nil, _ value: (OpenRead) -> Int?) {
+            line(leg, name, reads.compactMap(value).map(Double.init), "count", of: expected ?? opens)
         }
 
         ms("finger up to the press taken") { read in read.record.moments["touchUp"].map { read.pressed - $0 } }
-        ms("press to the box's keyboard told to leave") { read in read.toldToLeave.map { $0 - read.pressed } }
-        ms("press to the box's keyboard gone") { read in read.gone.map { $0 - read.pressed } }
+        ms("press to the box's keyboard told to leave", of: leavings) { read in
+            read.toldToLeave.map { $0 - read.pressed }
+        }
+        ms("press to the box's keyboard gone", of: leavings) { read in read.gone.map { $0 - read.pressed } }
         ms("press to the note's screen first built") { read in read.builds.first.map { $0 - read.pressed } }
         ms("press to the note's screen last built before the words") { read in
             read.lastBuildBeforeTheWords.map { $0 - read.pressed }
@@ -334,7 +344,7 @@ extension CaptureBoxTapCase {
             count("\(site) words-to-keyboard-up") { $0.runs(site, from: $0.words, to: $0.up) }
             count("\(site) after") { $0.runs(site, from: $0.up, to: .infinity) }
             // Two stretches that may overlap those: the one keyboard leaving, the other rising.
-            count("\(site) while the box's keyboard leaves") { read in
+            count("\(site) while the box's keyboard leaves", of: leavings) { read in
                 guard let start = read.toldToLeave, let end = read.gone else { return nil }
                 return read.runs(site, from: start, to: end)
             }

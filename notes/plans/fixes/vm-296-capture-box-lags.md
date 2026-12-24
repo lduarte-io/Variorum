@@ -985,7 +985,7 @@ WRITTEN has not been through the compiler.
 | L · The proposal for the launch's first keyboard | WRITTEN and committed before the piece was built ("Part four: the launch's first keyboard, proposed", below); PROVISIONAL |
 | M · The launch's first keyboard, for the box and for the Library's search (a UI test class of its own) | NOT STARTED: the design is the proposal |
 | N · The hosted test's comments, true to what the run showed | NOT STARTED |
-| O · The three "gathered its runs" checks | NOT STARTED: each to check the samples of the series it prints and name the short one |
+| O · The three "gathered its runs" checks | WRITTEN, not compiled. Each compared a loop's count with itself. Now `line(…, of:)` (the UI tests) and `series` (the hosted test) hold each printed series against the taps or Opens it stands for, and the run fails at its end on the short ones, by name, when every line is out. Two more could have hidden behind the old check: a record without a counted site read as 0, and the app's own span for the box, whose line was dropped when no tap had one. By the lines on file, one series of the first turn would have failed its run (the app's own span for the box, 6 of 7) and none of the second turn's would |
 | P · The probe's header | NOT STARTED |
 | Q · `build-for-testing`, the UI scheme and then the hosted one, Debug | HELD: waits for "builds free" |
 | R · The third turn's commands | NOT STARTED |

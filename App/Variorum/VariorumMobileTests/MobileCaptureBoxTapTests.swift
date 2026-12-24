@@ -126,15 +126,23 @@ struct MobileCaptureBoxTapTests {
                     INCONCLUSIVE: a real keyboard rose \(real.rose) times beside the stand-in — its layout passes are in \
                     these counts too
                     """)
-                #expect(taps.count == Self.runs, "gathered \(taps.count) of \(Self.runs) taps")
+                var short: [String] = []
+                func series(_ name: String, _ samples: [Double]) {
+                    TapLines.series("hosted", rise.rawValue, name, samples)
+                    if samples.count < Self.runs { short.append("\(name): \(samples.count) of \(Self.runs)") }
+                }
                 for site in Self.sites {
-                    TapLines.series("hosted", rise.rawValue, "\(site.rawValue) caret-to-rest",
-                                    taps.map { Double($0.fromCaret(site)) })
+                    // A record without the site, or without one of its stages, gives no sample: never a 0
+                    // that nothing counted.
+                    let counted = taps.filter {
+                        $0.counts[site.rawValue]?.count == MobileTapSnapshot.Stage.allCases.count
+                    }
+                    series("\(site.rawValue) caret-to-rest", counted.map { Double($0.fromCaret(site)) })
                     for stage in MobileTapSnapshot.Stage.allCases {
-                        TapLines.series("hosted", rise.rawValue, "\(site.rawValue) \(stage.rawValue)",
-                                        taps.map { Double($0.count(site, stage)) })
+                        series("\(site.rawValue) \(stage.rawValue)", counted.map { Double($0.count(site, stage)) })
                     }
                 }
+                #expect(short.isEmpty, "INCONCLUSIVE: series short of their samples — \(short.joined(separator: " · "))")
             }
         }
     }
