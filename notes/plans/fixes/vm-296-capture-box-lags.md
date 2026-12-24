@@ -23,7 +23,8 @@ run's.
 
 **Where it stands.** §9 LIVE STATUS is the current state. Nothing is fixed yet and nothing has been measured on her
 phone in this run. Her kickoff answers are in §12: the tap, Open and leaving the box another way all feel slow to
-her, always, and worse right after opening the app. The instrument that counts what a tap sets off is built and not
+her, always, and worse right after opening the app. Her phone's own table on today's build is in §3.9, with what
+it suggests: the tap's time is mostly the keyboard's own rise, and Open's is one keyboard down and one up. The instrument that counts what a tap sets off is built and not
 yet run (§10.2). What is settled at kickoff is §3: the code on both paths is the same as the build her phone
 carries, the timing baseline of 2026-11-24 was taken before the keyboard-floor change and cannot stand as today's
 number, and the app's own timer starts at focus, so it cannot see a wait between her finger and the focus.
@@ -153,6 +154,45 @@ another app does not share it. Why the builds are made that way is not establish
 `CLANG_COVERAGE_MAPPING = YES` from the Release build settings and suspects the scheme's test plan). Not this run's
 to change: it went to the wave coordinator for the 1.7 release run the hour it was confirmed.
 
+**3.9 Her phone's own table, copied 2026-12-24 before 1.7 reached the phone.** She copied the readout (Settings ▸
+Diagnostics ▸ Timing… ▸ Copy) and it is kept word for word with the wave's private records
+(`~/dev/variorum-business/planning/variorum-2.0/waves/dec23-wave/phone-sitting/timing-before-1.7.md`); the lines
+this run leans on are quoted here exactly. It holds two builds: "1.0 (1) Release · 47E3D260, collecting since Nov
+28" (the build her phone carries) and the build before it, "3C7BCCDB, collecting since Nov 25".
+
+| Series | The build she carries (since Nov 28) | The build before it (since Nov 25) | The 2026-11-24 baseline (§3.2) |
+|---|---|---|---|
+| Tap the box → keyboard up | n 85 (last 64) · median 456 ms · 3.9–1613 ms · last 738 ms | n 11 · median 441 ms · 37–1477 ms | n 14 · median 440 ms · 424–1674 ms |
+| File → box clear | n 63 · median 9.6 ms · 3.4–31061 ms | n 8 · median 9.9 ms · 1.7–24 ms | n 7 · median 7.8 ms |
+| Open → note on screen | n 50 · median 682 ms · 69–4470 ms · last 691 ms | n 7 · median 669 ms · 86–993 ms | n 7 · median 659 ms · 641–706 ms |
+| Open → keyboard up in the note | n 51 · median 1169 ms · 716–3144 ms | n 7 · median 1162 ms · 761–1205 ms | n 7 · median 1151 ms |
+| Open a note → on screen (any road) | n 96 (last 64) · median 34 ms · 3.9–83 ms | n 12 · median 33 ms | n 20 · median 32 ms |
+| Unlock → home on screen | n 76 (last 64) · median 66 ms · 33–249 ms | n 8 · median 112 ms | n 9 · median 65 ms |
+| Unlock → Library ready | n 76 (last 64) · median 92 ms · 31–292 ms | n 8 · median 147 ms | n 9 · median 91 ms |
+
+Also on the build she carries: "Notes opened 119", "Editors built 4577", "Restarted before they ended: 4445".
+
+**What the orchestrator reads in it (inference, to be settled by Unit S, Unit T and the sitting):**
+1. **The tap's number did not move when the code did.** Three builds, 440, 441 and 456 ms, and the newest carries
+   the keyboard floor's extra passes over the shell that the oldest did not (§3.2). If VM-79's re-layout added
+   much time inside the timer's window, that change would show. So inside the window the time looks like mostly the
+   keyboard's own rise. What VM-79's passes cost may be frames (H3), or a wait before the window opens (the finger
+   to the focus), which no number here can see. Not settled: no plain-field control exists yet.
+2. **Open is slow by about one keyboard down and one keyboard up, not by the filing.** The filing is about 10 ms.
+   An ordinary open is 34 ms. Open from the box is 682 ms to the note and 1169 ms to a keyboard she can type on,
+   and those two have held on three builds. Some Opens took 69 and 86 ms: something differs between a fast Open and
+   a slow one, and Unit T is asked what (§10.4). SUSPECTED until traced: the slow ones are the ones made with the
+   keyboard up, which is VM-77's own description.
+3. **The rebuild after an unlock is short by these marks** (home on screen 66 ms, never over 249 ms in the last
+   64). That weakens H1 as the audit ranked it; it does not cover work that goes on after the home screen shows.
+4. **An editor is built about 38 times for each note opened** (4577 against 119), and the open span was restarted
+   4445 times, which is nearly the difference. TRACED in code: `MobileWriteScreen.init` restarts the span
+   (`AppTiming.noteRequested`) and builds a `MobileEditorViewModel` every time the screen's value is made, and the
+   editor's init counts itself (`AppTiming.editorBuilt`). This is the audit's suspect 2D, with her phone's number on
+   it. It lives under `Features/Write/`: the editor's, not this run's. Sent to the phone editor's study.
+5. **Two spans above twenty seconds** (one filing at 31 s, one leaving at 23 s) are read as marks that stayed open
+   across the app's suspension until shown otherwise; Unit T is asked.
+
 ## 4. Which lag is it? (the question the measuring answers)
 
 Her words are "clicking into the quicknote box and going anywhere". Candidates, and what would tell them apart:
@@ -266,7 +306,7 @@ or Unit M gives one; written onto VM-77, which stays open.
 | Q-1 | 2026-12-23 | What "going anywhere" means: which moves out of the box feel slow | ANSWERED 2026-12-24 (§12) |
 | Q-2 | 2026-12-23 | Whether the lag is worst right after opening or unlocking the app, or the same every time | ANSWERED 2026-12-24 (§12) |
 | Q-3 | 2026-12-23 | Riders: none offered as work (the nearby tickets sit behind her hold); hers to add | ANSWERED 2026-12-24: none (§12) |
-| A-1 | 2026-12-23 | Hers to do, not a question: copy the phone's timing table (Settings, Diagnostics, Timing…, Copy; no Reset) before a new build reaches the phone, and paste it into this run's tab | OPEN: asked by the wave coordinator; the 1.7 run checks it before its phone install |
+| A-1 | 2026-12-23 | Hers to do, not a question: copy the phone's timing table (Settings, Diagnostics, Timing…, Copy; no Reset) before a new build reaches the phone | DONE 2026-12-24: she copied it before 1.7 reached the phone (§3.9) |
 | Q-4 | later | Which way a fix reaches her phone (§6) | waits until a fix exists |
 
 ## 9. LIVE STATUS
@@ -279,7 +319,7 @@ or Unit M gives one; written onto VM-77, which stays open.
 | This record | DONE at kickoff; kept current |
 | Announced to `dec23-stage` (received; no overlap seen); the kickoff line and the sitting request sent to the wave coordinator for P-phone | DONE 2026-12-23 |
 | Her kickoff answers (§8) | DONE 2026-12-24 (§12) |
-| Her phone's timing table, copied before any new build (A-1) | PENDING: hers |
+| Her phone's timing table, copied before any new build (A-1) | DONE 2026-12-24 (§3.9): it is this run's "before" on the build she carries |
 | Unit M (her phone, the pooled sitting) | NOT STARTED: waits on the sitting |
 | Unit S (the simulator harness and the "before" counts) | PART ONE BUILT (§10.2; spot-checked by the orchestrator: five commits, no line under `Shared/`, `Features/Write/` or `Sources/`, one Debug-only line at each of seven counted sites). Nothing run yet: every count and time is PENDING. Part two (the run, §10.3) waits for the stage's GO; READY sent 2026-12-24, and the turn is placed after two turns already promised |
 | Unit F (the fix) | NOT STARTED: waits on Unit S, and on her word if the cause is not VM-79's |
@@ -660,7 +700,8 @@ ffmpeg -v info -y -i $SCREENS/tap.mp4 -vf "mpdecimate=hi=256:lo=128:frac=0.001,s
 | # | Item | Status | Owner |
 |---|---|---|---|
 | 1 | The exception recorded as her ruling of 2026-12-23 (R-296-1) | DONE (§1) | orchestrator |
-| 2 | The baseline's build and conditions checked | DONE (§3.2): not today's build; does not separate first and later taps | orchestrator |
+| 2 | The baseline's build and conditions checked | DONE (§3.2): not today's build; does not separate first and later taps. Superseded as the "before" by her phone's own table on today's build (§3.9) | orchestrator |
+| 2a | "Editors built 4577" against "Notes opened 119" (§3.9, 4): the editor's, sent to the phone editor's study | SENT 2026-12-24 | orchestrator |
 | 3 | The sitting request to P-phone through the coordinator (it leads with: Copy the readout before any Reset, since her phone has collected on today's build since 2026-11-28) | SENT 2026-12-23; what P-phone keeps is owed back | orchestrator |
 | 4 | Her meaning of "going anywhere" | ANSWERED (§12): the tap, Open, and leaving the box another way | her |
 | 4a | Leaving the box another way: measured at the sitting, traced with Open, not fixed (§2); a ticket at close if it has a cause of its own | OPEN | orchestrator |
