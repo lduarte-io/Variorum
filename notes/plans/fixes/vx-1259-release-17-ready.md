@@ -1,6 +1,6 @@
 # VX-1259 — 1.7 release readiness: the notes, the gate block, her look, the release
 
-**STATUS: THE NOTES CHANGE CLOSED 2026-12-24 (PR [PR], merge `[MERGE]`). HER LOOK AND THE RELEASE ARE OPEN**, in the same session, each at her word. `/run-phase vx-1259`, the Pro. What her look finds and what the release ran are added to this file's last two sections when they happen.
+**STATUS: THE NOTES CHANGE CLOSED 2026-12-24 (PR #88, merge `c16adaaa2`). HER LOOK AND THE RELEASE ARE OPEN**, in the same session, each at her word. `/run-phase vx-1259`, the Pro. What her look finds and what the release ran are added to this file's last two sections when they happen.
 
 ## FOR A LATER READER
 
@@ -35,7 +35,7 @@
 | The ladder, round 3 (a fresh reviewer; round 2's major earned it) | DONE — 0 blocker, 0 major, 2 minor, 4 nit; all six agreed and fixed. THE LADDER IS CLOSED AT ROUND 3 |
 | The hosted leg: `WhatsNewTests`, `VersionSchemeTests` on the final tip | DONE on `bd31ced4b` — "✔ Test run with 15 tests in 2 suites passed after 0.051 seconds." (executed 15, skipped 0). Run again on the final code `4906e40d7`, after the product read's points 1 and 2 changed two lines of the bundled notes — "✔ Test run with 15 tests in 2 suites passed after 0.048 seconds." (executed 15, skipped 0) |
 | The product read of the final wording against the review | DONE — clear to merge, six points, all agreed and fixed (THE PRODUCT READ) |
-| The PR and the merge | PR [PR], merged `[MERGE]` on the stage holder's GO |
+| The PR and the merge | PR #88, merged `c16adaaa2` on the stage holder's GO |
 | The look build, rebuilt from the final tip | DONE — `~/Library/Developer/Xcode/DerivedData/variorum-17-look-vx1259/Build/Products/Debug/Variorum.app`, Debug, 1.7 (17125), tree `4906e40d7`; its bundled notes compared byte for byte with the branch's file |
 | Her read of the release notes, whole (FOR HER) | WAITS FOR HER — shown to her in chat; it gates the release, and a change she asks for after the merge lands as a further notes commit with its own short leg |
 | Her answer on the offered line for people with more than one device (round 2, finding 6) | WAITS FOR HER — before the release |
