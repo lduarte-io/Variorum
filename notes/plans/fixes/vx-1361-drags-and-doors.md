@@ -148,7 +148,7 @@ Open beside this run: VX-1259 (the 1.7 release notes and skills), VX-1334 (`Sour
 | 3 | Batch 3 — the Bookcase's and Snippets' drops (VX-1357 · VX-1358) | NOT STARTED |
 | 4 | Batch 4 — the grips (VX-1391 · VX-1359) | NOT STARTED |
 | 5 | Batch 5 — words where a door fails or does nothing (VX-1362 · VX-1348) | NOT STARTED |
-| 6 | Batch 6 — the other window under a drag (VX-1339) | NOT STARTED |
+| 6 | Batch 6 — the other window under a drag (VX-1339) | PHASE A (the trace, by reading; no edit under `App/`) BRIEFED and spawned 2026-12-24, to use the wait for the stage. Its walk rows ride batch 1's walk, which already stands two windows side by side |
 | 7 | The ladder (REVIEW_PROMPT verbatim, a fresh `opus-reviewer` per round) | NOT STARTED |
 | 8 | The final comment pass and the closeout docs | NOT STARTED |
 | 9 | Ready to merge: told to the stage holder and queued; the merge waits for 1.7 | NOT STARTED |
@@ -156,6 +156,7 @@ Open beside this run: VX-1259 (the 1.7 release notes and skills), VX-1334 (`Sour
 ## INCIDENTS (said plainly; each in the handoff)
 
 - **I-1361-1 — a builder's debugger raised a system password prompt over another effort's walk (2026-12-24 00:01:06).** Batch 2's implementer ran `lldb` on a throwaway program of its own to read how AppKit routes a drag, taking it for a headless read. Developer mode is off on this Mac, so macOS raised the "Developer Tools Access" prompt (SecurityAgent, a 260 × 305 window at 734,212, above every window) while another effort held the stage for a walk on the Debug app, whose window it covered. The implementer stopped its own debugserver at once and reported; the prompt stayed. Nobody in this run clicked, typed or killed anything: the prompt is a system process, and dismissing it is a pointer or key act on a stage another effort held. The orchestrator confirmed it passively (a window list read) at 00:05:08, told the stage holder and the walking effort at once, and asked for Cancel, nothing approved, no password typed. **Settled:** the stage holder cancelled the prompt at 00:07:37 with the walk paused — nothing approved, no field opened — and the walking effort lost about two and a half minutes, taken out of the queue ahead of this run's own walk. The implementer accounted for what it launched: its debugserver by pid (ended, gone), and lldb and its short print-and-exit programs by name and path only, since it had not recorded their pids; the orchestrator's own process read agreed. It ran no build and no probe from 00:06 until the all-clear. For the rest of the wave no debugger, sampling or tracing tool runs (the stage holder's word). The rule is in ENVIRONMENT TRAPS.
+- **I-1361-2 — a walk driver ran the pointer tool's version flag outside a claim (2026-12-24, about 00:37).** Preparing batch 1's walk, told to execute no pointer or key tool at all, the driver ran `cliclick -V` once while another effort held the stage. That flag prints the tool's version and posts no pointer or key event; nothing on screen moved. It is still a breach of THE LOOK's first rule, said by the driver in its own report and told to the stage holder. The driver ran nothing else: no launch, click, key or capture.
 
 ## TICKETS FILED BY THIS RUN (triaged at the closeout; listed in the handoff)
 
@@ -264,4 +265,22 @@ After each leg: zero Variorum instances by path, 0 new `Variorum-*.ips` since 23
 **The walk checklist you leave** carries the seven cases (THE LOOK) for each of: a book over a shelf chip; a chip reorder; a note's row over a book's row (a plain book, an owned one with a note that lives elsewhere, a finished one, the book it is already in); a file over a book's row and beside it; a file and a line of text over the Snippets listing and the dashed zone — in both voices, since this batch draws new lights.
 
 **Reserved (STOP-AND-RETURN, beyond the traps' list):** importing a file into a book; any change to which books accept a note or to the choice sheet's rules; `Features/Import/DocumentImporter.swift` unless VX-118 was added; any change to a shelf's or a book's ordering rules.
+
+### BATCH 6 BRIEF, PHASE A — the other window under a drag: the trace (VX-1339)
+
+**This phase writes no line under `App/`** (batch 2's hosted window has not run, and its source pins read this worktree's files). It reads, reasons and writes a record: `notes/plans/vx-1361/batch-6-other-window.md`. A throwaway program that PRINTS a fact is allowed, compiled at background priority one at a time (`taskpolicy -b swiftc …`), its source kept as text under `notes/plans/vx-1361/probes/`. No debugger, sampler or tracer, ever (ENVIRONMENT TRAPS).
+
+**The fault, in her terms.** With two windows open, while she drags something across the OTHER window (she has not let go, and has not clicked there), that window can draw its note as an empty page ("Untitled · in no book · Nothing here yet") and its mode row can flip to Takes; it settles back after the drop. Nothing is lost, but her note looks empty mid-drag.
+
+**What is known.** The ticket VX-1339 with its comment (by title in `~/dev/variorum/notes/TICKETS.md`; the live body says: seen with a book card held over window 2's Lenses pane; twice the mode row read Takes where it had read Write or Lenses, no act on that window between; on VX-1232's final tree, where a book's drag no longer reaches that window's text, the mode-row flip was seen again and the empty page was not — so the payload's acceptance alone is not the trigger). The walked rows: `notes/plans/vx-1232/batch-4-look-b.md` (E4, and the note "Window 2's mode row") and `batch-4-look-d.md` (the RW8 rows). The stills named there were kept while the ticket is open: find them (the main checkout's ignored `App/Variorum/DerivedData/`, read-only) or say they are gone. A neighbouring run (VX-1397) names a likely home: the fork that decides which window's pane is live (`Workspace/WorkspaceNavigation.swift`'s `PaneMount`, with `WindowRegistry`'s sticky key window). That code is VX-1397's: read it, change nothing there.
+
+**What to deliver.**
+1. **The mechanism candidates, each as a concrete chain** (this input → this state change → this draw), from the code: what a drag ENTERING a window changes that a pane or its mode row reads (the key or main window, the app's active state, a focused value, the registry's notion of the live window, a hover or targeted state, a scene phase), which of those reads can make a note's pane draw its empty placeholder or its mode row choose Takes, and why it would settle back. Rank them. Mark each step you read as READ and each you infer as INFERRED.
+2. **The cheapest observations that tell the candidates apart**, as rows for a two-window walk on a build without any new code: where each window stands (which mode, which note), what is dragged from where to where, how long it is held, and exactly which part of the other window to capture before, during and after. Say which existing DEBUG traces the app can be launched with that would log the relevant state (for example `VARIORUM_TRACE_PANE_COMMITS=1`), what each prints and where it prints it. At most six rows, ordered by worth; the orchestrator adds them to batch 1's walk.
+3. **A design for the trace or pin that would settle it** if the walk reproduces it: a DEBUG-only, content-free trace line (what it logs, where it would go) or a hosted pin (what it mounts, what it drives). Design only; nothing is written under `App/` in this phase.
+4. **Where a fix would land for each candidate**, file by file, and which of those files are VX-1397's.
+
+**Honesty rule.** If reading does not yield a mechanism, say so and say what was ruled out. No fix is proposed on a guess; a finding that cannot be traced is recorded and goes back to her.
+
+**End your turn** with TRACE READY (or STOPPED with the reason), the ranked candidates in a sentence each, the walk rows, and anything for the author.
 
