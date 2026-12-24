@@ -175,6 +175,11 @@ this run leans on are quoted here exactly. It holds two builds: "1.0 (1) Release
 
 Also on the build she carries: "Notes opened 119", "Editors built 4577", "Restarted before they ended: 4445".
 
+**Her phone took 1.7 on 2026-12-24** (at her go, as built, with the coverage counters). The capture box's code in
+1.7 is the code this table was taken on (§3.1), and this run has fixed nothing. So a reading on 1.7 is a second
+"before" on the same code, a check that the numbers hold across builds; it is not the "after" of any fix. The app's
+table on the phone starts a new "This build" there. A fresh Copy is asked of her only after she has used it a while.
+
 **Every number in this table was taken on a build that carries coverage counters (§3.8).** So is every reading on
 her phone until a build without them is on it. A before and an after are comparable only when both builds are made
 the same way.
