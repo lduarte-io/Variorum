@@ -49,6 +49,10 @@ struct MigrationTests {
         // VX-494 (A JUSTIFIED EDIT, the ritual): v1_32's pull stage —
         // LOCAL-ONLY by registration, no index (its key is the row's PK).
         "sync_pull_stage",
+        // VX-1334 (A JUSTIFIED EDIT, the ritual): v1_41's record of what this
+        // device sent — LOCAL-ONLY by registration, no index (WITHOUT ROWID:
+        // the table is its key).
+        "sync_sent",
     ]
 
     static let expectedIndexes: Set<String> = Set<String>([
