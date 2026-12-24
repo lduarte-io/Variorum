@@ -639,8 +639,8 @@ This answers the objection on the record: shape B should not be built without a 
 
 | Products, under `App/Variorum/DerivedData/vx1397-u1a-variants/` | State |
 |---|---|
-| `clean`, built again from the tip | BUILDING |
-| `v1` | next |
+| `clean`, built again from the tip | SET ASIDE, `** TEST BUILD SUCCEEDED **`, 05:45 |
+| `v1` | BUILDING since 05:46 |
 | `v2` | after it |
 | `v3` | after it |
 
