@@ -2,9 +2,9 @@
 
 *The implementer's record. The brief is `notes/plans/fixes/vx-1361-drags-and-doors.md`, "BATCH 3 BRIEF", with the orchestrator's notes for this batch (LIFT given; no app build until BUILDS FREE; one walk serves batches 2 and 3). Nothing here is canon; what canon or another batch should take from it is under FOR THE ORCHESTRATOR.*
 
-**Not done (said first):** no hosted run, no stage claim, no app launch by either session of this batch. Every RED and GREEN is PREDICTED, PENDING the window; nothing is walked, and batch 2 was never walked either (its rows ride this walk).
+**Not done (said first):** no hosted run of this batch has been green. Its one hosted leg (F1, by the orchestrator, at `419fdaa84`) was RED, for a fault in the pins' rig that is traced and mended; no session of this batch claimed the stage or launched the app. **The old tree is checked out and NOT BUILT.** Every RED and GREEN below is PREDICTED, PENDING the window; nothing is walked, and batch 2 was never walked either (its rows ride this walk).
 
-*Two sessions wrote this. The first (to `6f7f6fc48`) wrote every piece without one compile. The continuation read that diff as its reviewer and carries the builds and the window plan; what it found is under THE CONTINUATION'S READ.*
+*Three sessions wrote this; the third's own section is THE FIX SESSION. The first (to `6f7f6fc48`) wrote every piece without one compile. The continuation read that diff as its reviewer and carries the builds and the window plan; what it found is under THE CONTINUATION'S READ.*
 
 ## LIVE STATUS
 
@@ -18,16 +18,19 @@
 | 5 | The continuation's read of the product diff, before any build | DONE — two edits: the import pin's words (`8fba2177b`), the board's own target (`94c471ac5`) |
 | 5b | Two print-only probes (`probes/drop-answers.swift.txt`, `probes/light-after-a-drop.swift.txt`) | RUN: one pin and one phrase of P-1361-B3-8 falsified, one product fault of this batch found (WHAT THE PROBES ANSWERED) |
 | 5c | The two mends, on the orchestrator's call O-1361-4 | DONE: the outline goes out after a drop (`079e817fb`); a shelf dropped where it stands, said truly (`419fdaa84`) |
-| 5d | The fixed tree, `DerivedData/vx1361-b3` | **BUILT at `419fdaa84`** (`bft-b3-fixed-3`: "** TEST BUILD SUCCEEDED **", exit 0 at 06:29:37; no compile fix in any of the batch's builds). An earlier build at `94c471ac5` was never run |
+| 5d | The fixed tree, `DerivedData/vx1361-b3` (replaced by row 5h) | BUILT at `419fdaa84` (`bft-b3-fixed-3`: "** TEST BUILD SUCCEEDED **", exit 0 at 06:29:37; no compile fix in any of the batch's builds). An earlier build at `94c471ac5` was never run |
 | 5e | The early check for a DEBUG-only name · the counts by declaration · the checklist against batch 2's | DONE at `419fdaa84` |
-| 5f | The old tree: its checkout `~/dev/variorum-vx-1361-b3-old`; its build, `DerivedData/vx1361-b3-old` | CHECKOUT DONE at `419fdaa84`, the product files reversed, the resolved packages cloned from the fixed tree and repointed. **BUILD NOT STARTED, WAITING FOR BUILDS FREE:** at 06:30 three builds were running (the Mac's cap), and by this batch's own builds a whole tree takes about an hour and a half at background priority with the Mac to itself, so it could not have ended by the 07:40 stop. Disk was not the reason (91 GiB free) |
-| 5g | The red first leg (F1, 2026-12-24 06:32): **the third session, THE FIX SESSION** (its own section below) | IN PROGRESS — the traps stopped (`c0e54caa4`); **the seven failures traced to one cause in the RIG, shown off screen, and mended (this commit)**: the product is right and unchanged. Next: both trees rebuilt, the window plan made exact |
+| 5f | The old tree's first checkout, at `419fdaa84` | Replaced by row 5i |
+| 5g | The red first leg (F1, 2026-12-24 06:32): **the third session, THE FIX SESSION** (its own section below) | IN PROGRESS — the traps stopped (`c0e54caa4`); **the seven failures traced to one cause in the RIG, shown off screen, and mended (`78f81b752`)**: the product is right and unchanged. **The mended pins are built (row 5h). Left: the old tree's build (row 5i), then READY** |
+| 5h | The fixed tree, rebuilt | **BUILT at `78f81b752`** (`bft-b3-fixed-4`: "** TEST BUILD SUCCEEDED **", exit 0 at 07:21:49, no compile fix, no new warning in a touched file; the app's own code did not recompile: only two test files changed). Signatures verify, the test binary holds the mended rig's words. The DEBUG-only sweep repeated against main at `70c23e84f`: the same four new entries, each the word `_`, none a DEBUG name |
+| 5i | The old tree, re-made at `78f81b752` | CHECKOUT DONE and checked (product files as the pins commit's but for main's Release fix; test files equal to this tree's). **BUILD NOT STARTED, WAITING FOR BUILDS FREE:** a whole tree takes about an hour and a half, and every build of ours had to end by 07:40 |
 | 6 | The window: P0 (the batch's own pins alone), F1, O1, F2 | F1's first run RED at `419fdaa84`; PENDING the rebuilt trees and the orchestrator's GO |
 | 7 | The walk (the checklist below, batches 2 and 3) | PENDING its driver |
 
 **Machinery.** On 2026-12-24 at about 04:21:56 the orchestrator stopped the first build itself (`kill -INT 75393`, the build's own pid), because the stage holder needed the machine quiet at once for another effort's timed tests; it exited at 04:22:01 ("** TEST BUILD INTERRUPTED **", exit 75). The continuation session sent no signal: it found both pids gone and no compiler of this tree left. `DerivedData/vx1361-b3` stands as it was, and the next build went on from it at 04:48 on BUILDS FREE.
+The fix session (06:40 to 07:25) ran two small compiles and two print-only programs of its own, each ended by itself, and one build (07:08:44 to 07:21:49), each begun with fewer than three builds running; nothing of it was running at 07:25.
 
-**What a fresh session does next:** the first row above that is not DONE.
+**What a fresh session does next:** the first row above that is not DONE: build the old tree by the WINDOW PLAN's command (count the builds first), check its product, and end with READY. Worth its two minutes before the window: the off-screen probe again (`probes/bookcase-pins-offscreen.txt`), linked to the OLD tree's app library, to read the six Bookcase reds O1 predicts with the mended rig.
 
 ## THE TRACES
 
@@ -150,17 +153,18 @@ Edited, nothing loosened: `DragPayloadTests` names the rows' new call, the one d
 ## WINDOW PLAN (every leg `test-without-building` on prebuilt trees)
 
 **1. The products.**
-- **FIXED, BUILT** — the code of `419fdaa84` (every later commit is `notes/` only: `git diff --stat 419fdaa84 HEAD -- App Sources Package.swift` prints nothing), in `App/Variorum/DerivedData/vx1361-b3`. The app is `io.lduarte.Variorum.debug`, its signature and the test bundle's verify, and the test binary holds the new pins' words.
-- **OLD** — `~/dev/variorum-vx-1361-b3-old`, **CHECKED OUT, NOT YET BUILT:** a throwaway worktree detached at `419fdaa84` with the fix commits' PRODUCT files put back to the pins commit's (`git diff adbe72af0 419fdaa84 -- App/Variorum/Variorum ':(exclude)App/Variorum/Variorum/Features/BookView/BookPanelView.swift' | git apply -R`; the file left out is main's Release fix, no part of this batch; keep the seam `62be09aee` and every test file). Checked: against the pins commit its product files differ by main's fix alone, and its test files equal this tree's. To build it, from its own `App/Variorum`: `taskpolicy -b xcodebuild build-for-testing -scheme Variorum -destination 'platform=macOS' -configuration Debug -derivedDataPath ~/dev/variorum-vx-1361/App/Variorum/DerivedData/vx1361-b3-old -jobs 4`. Its DerivedData is `App/Variorum/DerivedData/vx1361-b3-old` in THIS worktree. After the window: `git worktree remove --force ~/dev/variorum-vx-1361-b3-old`; not before, since the source pins read their own tree.
+- **FIXED, BUILT** — the code of `78f81b752` (every later commit is `notes/` only: `git diff --stat 78f81b752 HEAD -- App Sources Package.swift` prints nothing; the app's own code is `419fdaa84`'s, the two later commits touch two test files), in `App/Variorum/DerivedData/vx1361-b3`. The app is `io.lduarte.Variorum.debug`, its signature and the test bundle's verify, and the test binary holds the new pins' words.
+- **OLD** — `~/dev/variorum-vx-1361-b3-old`, **CHECKED OUT, NOT YET BUILT:** a throwaway worktree detached at `78f81b752` with the fix commits' PRODUCT files put back to the pins commit's (`git diff adbe72af0 419fdaa84 -- App/Variorum/Variorum ':(exclude)App/Variorum/Variorum/Features/BookView/BookPanelView.swift' | git apply -R`; the file left out is main's Release fix, no part of this batch; keep the seam `62be09aee` and every test file). Checked: against the pins commit its product files differ by main's fix alone, and its test files equal this tree's. To build it, from its own `App/Variorum`: `taskpolicy -b xcodebuild build-for-testing -scheme Variorum -destination 'platform=macOS' -configuration Debug -derivedDataPath ~/dev/variorum-vx-1361/App/Variorum/DerivedData/vx1361-b3-old -jobs 4`. Its DerivedData is `App/Variorum/DerivedData/vx1361-b3-old` in THIS worktree. After the window: `git worktree remove --force ~/dev/variorum-vx-1361-b3-old`; not before, since the source pins read their own tree.
 
 **2. The commands** (zsh, from `~/dev/variorum-vx-1361/App/Variorum`):
 
 ```zsh
 X=DerivedData/vx1361-b3/Build/Products/Variorum_Variorum_macosx27.0-arm64.xctestrun
 XO=DerivedData/vx1361-b3-old/Build/Products/Variorum_Variorum_macosx27.0-arm64.xctestrun
-old=(BookcaseDropLightTests SnippetsDropTests BookcaseDragFaceTests)
+own=(BookcaseDropLightTests SnippetsDropTests)
+old=($own BookcaseDragFaceTests)
 pins=($old DragPayloadTests DragTypeDeclarationTests MembershipChoiceTests ImportFacesTests SidebarImportDropTests)
-old=(${old/#/-only-testing:VariorumTests/}); pins=(${pins/#/-only-testing:VariorumTests/})
+own=(${own/#/-only-testing:VariorumTests/}); old=(${old/#/-only-testing:VariorumTests/}); pins=(${pins/#/-only-testing:VariorumTests/})
 reg=(
   AddToBookMintTests AlertCancelSweepTests AllWingsLibraryTests AllWingsSwitchedOutTests ArchivedBooksGroupTests ArchivedMarkTests
   ArrivalsDoorPlacementTests AscentDoorTests AscentRoutingTests BindDoorTests BlockHistoryPaneTests
@@ -208,15 +212,16 @@ reg=(${reg/#/-only-testing:VariorumTests/})
 
 `reg` is every top-level suite of a test file that names a changed type, plus the status seam's and the vocabulary suites, the literal-colour pin, the window-teardown suites and four quick walks of the whole app's sources (alerts, line limits, two word lists), minus `pins`. **The counts are of tests that execute**, counted twice, by each session's own reader, from the suites' declarations with comments and string literals taken out; the same count gives batch 2's list 812, which is what its window ran. Checked by name: every suite of every test file that names a changed type or a changed source file is in `pins` or `reg`, but for the five below. **Left out, each skipping whole by its own knob:** `DebugOracleSingletonWindowTests` (7), `LibraryListFaceRigTests` (5), `LibraryControlsU3cProbe` (3), `MCPAsksWaitCaptureTests` (1), `MCPShareFacesCaptureTests` (1). No suite in the list holds a test that skips.
 
-**3. The legs** (normal host; none takes the front; no knobs):
+**3. The legs, in this order** (normal host; none takes the front; no knobs). **P0 comes first and alone: if it is not green, stop there**, read its log, and run nothing else.
 
 | Leg | Products · selection · `--expect-at-least` | Predicted, before it runs | Min |
 |---|---|---|---|
+| **P0** — the batch's own pins ALONE, FIXED | `X` · `own` · 14 | "✔ Test run with 14 tests in 2 suites passed", no restart. The nine Bookcase pins read green off screen on this product (THE FIX SESSION, 3); the five Snippets pins passed in the first F1. What only this leg can add: the same in the app's own host, with a window really on screen | ≈ 1 |
+| **F1** — the pins GREEN ON FIXED | `X` · `pins` · 67 | "✔ Test run with 67 tests in 8 suites passed", no restart | ≈ 2.5 |
 | **O1** — the pins RED ON OLD | `XO` · `old` · 23 | 23 tests in 3 suites. **Exactly these 10 fail:** in `BookcaseDropLightTests` `aBookHeldOverAShelfsNameLightsItWhereItCanBeSeen` · `aBookLiftedInAnotherWindowLightsHereToo` · `aShelfDraggedAlongTheStripShowsTheLineItLandsAt` · `aNoteHeldOverABooksRowLightsWhereItWouldAct` · `aNoteThatJoinsABookIsSaid` · `aFileOverWhatStandsOnTheBoardIsTheBoardsImport`; in `SnippetsDropTests` `theTargetUnderTheDragLights` · `whatLandedIsSaidOnThePagesOwnLine` · `whatDidNotLandIsSaidToo` · `withNoGroupTheDropIsDarkAndSaysWhy`. The other 13 pass. `DragPayloadTests` is not in this leg: it names the new calls. **A pin green here is HOLLOW: recorded, never "fixed"** | ≈ 2 |
-| **F1** — the pins GREEN ON FIXED | `X` · `pins` · 67 | "✔ Test run with 67 tests in 8 suites passed" | ≈ 2.5 |
 | **F2** — every suite that mounts or reads a changed face | `X` · `reg` · 976 | "✔ Test run with 976 tests in 163 suites passed", none skipped. Watched in it: `BookcaseRowFreezeTests` (the row's drop left the button's label; that pin rests on the row's geometry observer), `BookcaseCensusOverlayTests` and `BookcaseMastheadPopoverTests` (the strip's padding moved inside its scroll view; nothing may move) | ≈ 8 |
 
-**≈ 12.5 minutes of legs, ≈ 16 with the checks.** After each leg: zero instances by path, new `Variorum-*.ips` (and under `Retired/`), `pgrep -fl "Problem Reporter"`. Two windows must not share the screen with a pin that reads pictures; a load under 30 is better. If a pin fails on BOTH trees in the same place, suspect the picture or the driver first (`DropPicture`, `SwiftUIDropDrive`), and say so.
+**≈ 13.5 minutes of legs, ≈ 18 with the checks.** After each leg: zero instances by path, new `Variorum-*.ips` (and under `Retired/`), `pgrep -fl "Problem Reporter"`. Two windows must not share the screen with a pin that reads pictures; a load under 30 is better. If a pin fails on BOTH trees in the same place, suspect the picture or the driver first (`DropPicture`, `SwiftUIDropDrive`), and say so. An issue that begins "nothing to compare" is the picture's own: a region that is not on the board.
 
 ## THE WALK CHECKLIST — BATCHES 2 AND 3, ONE SESSION (THE LOOK's rules; the app is `App/Variorum/DerivedData/vx1361-b3/Build/Products/Debug/Variorum.app`; captures under `App/Variorum/DerivedData/vx1361-b3-screens/`, named for the row)
 
