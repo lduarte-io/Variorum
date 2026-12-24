@@ -1,0 +1,214 @@
+VX-1361 batch 5, the build session: a throwaway program kept as text. Does the store let a table be renamed under the finished
+schema (the rig of four pins that need a store that cannot do what is asked), and what the batch's pins answer off screen.
+
+A print-only program, linked to the app library of the built tree (the build of 2026-12-24 16:55:47, from c73df1045). No window, no
+app, no test host; every store is in memory. It takes the pins' own bodies from four test files with the test library's words
+swapped for ones that print. These are readings, not the hosted run.
+
+  python3 gen.py <scratch>    then  build.sh    then  refusal-rig-probe
+  ROOT=<the old state's files> refusal-rig-probe      the sweep pin alone, over `git archive 22f296d1f App/Variorum/Variorum`
+  (for that second run the sweep's root is read from ROOT, and main.swift runs the one pin and exits)
+
+It left one small preference file named for the program; removed.
+
+What it answered (2026-12-24, 16:57 and 16:59, macOS 27.0.1):
+(eval):1: command not found: timeout
+== the rename itself, on an in-memory store with the finished schema
+renamed container_block: a read of it throws SQLite error 1: no such table: container_block - while executing `SELECT * FROM container_block`; rewritten: 4 of its views and triggers
+renamed reading: a read of it throws SQLite error 1: no such table: reading - while executing `SELECT * FROM reading`; rewritten: 8 of its views and triggers
+renamed shelf: a read of it throws SQLite error 1: no such table: shelf - while executing `SELECT * FROM shelf`; rewritten: 2 of its views and triggers
+renamed reading_section: a read of it throws SQLite error 1: no such table: reading_section - while executing `SELECT * FROM reading_section`; rewritten: 7 of its views and triggers
+renamed reading_post: a read of it throws SQLite error 1: no such table: reading_post - while executing `SELECT * FROM reading_post`; rewritten: 4 of its views and triggers
+renamed search_doc: a read of it throws SQLite error 1: no such table: search_doc - while executing `SELECT * FROM search_doc`; rewritten: 28 of its views and triggers
+renamed block_comment: a read of it throws SQLite error 1: no such table: block_comment - while executing `SELECT * FROM block_comment`; rewritten: 7 of its views and triggers
+== the pins' own bodies
+ok   faces.aChapterGoneSinceTheAskIsSaidInWords: rename
+ok   faces.aChapterGoneSinceTheAskIsSaidInWords: delete
+ok   faces.aChapterGoneSinceTheAskIsSaidInWords: move
+ok   faces.aChapterGoneSinceTheAskIsSaidInWords: fileANote
+ok   faces.aChapterGoneSinceTheAskIsSaidInWords: newNote
+ok   faces.aChapterGoneSinceTheAskIsSaidInWords: newEntry
+ok   faces.aChapterRestoredTwiceIsSaidInWords
+ok   faces.wordsDroppedOnAGroupThatIsGoneCallItAGroup
+ok   faces.aFileDroppedOnAGroupThatIsGoneIsSkippedInWords
+ok   faces.aFileTheStoreCannotTakeIsSkippedInWords
+ok   faces.aRefusalThatHadWordsKeepsThem
+ok   faces.aBookcaseActTheStoreCannotDoSaysThePlainSentence: bind
+ok   faces.aBookcaseActTheStoreCannotDoSaysThePlainSentence: makeABook
+ok   faces.aBookcaseActTheStoreCannotDoSaysThePlainSentence: dropANote
+ok   faces.aBookcaseActTheStoreCannotDoSaysThePlainSentence: renameAShelf
+ok   faces.aBookPagesActTheStoreCannotDoSaysThePlainSentence: bind
+ok   faces.aBookPagesActTheStoreCannotDoSaysThePlainSentence: newNote
+ok   faces.aBookPagesActTheStoreCannotDoSaysThePlainSentence: newEntry
+ok   faces.aBookPagesActTheStoreCannotDoSaysThePlainSentence: newNoteInAGathering
+ok   faces.aBookPagesActTheStoreCannotDoSaysThePlainSentence: renameAChapter
+ok   faces.aBookPageThatCannotBeReadSaysSo: theBook
+ok   faces.aBookPageThatCannotBeReadSaysSo: itsNotes
+ok   faces.aBookPageThatCannotBeReadSaysSo: aSearchInIt
+ok   faces.aBookPageThatCannotBeReadSaysSo: theReadersPages
+ok   faces.aBookPageThatCannotBeReadSaysSo: oneNoteInTheReader
+ok   faces.theCasesWithNoSentenceAreNamed
+ok   faces.theSharedRoadsAnswerAsTheyDid
+ok   sweep.everyRawErrorSiteIsNamed
+ok   sweep.theFinderBites
+ok   capture.theShelfBoxFilesATitledTaggedNoteWithTheTokensGone
+ok   capture.aSmartBookKeyedOnTheTagCollectsTheNoteByTheStandingRules
+ok   capture.aTokenMayNameATagThatDoesNotExistYet
+ok   capture.severalTokensAllApply
+ok   capture.aBareHashtagFilesAsTextAndTagsNothing
+ok   capture.aMalformedBraceFilesAsTypedText
+ok   capture.aTokenThatCannotApplyNeverCostsHerTheNote
+ok   capture.wordsAddedToABoxOfTokensFileOneNote
+ok   capture.aTitleTokenOutranksTheOfferedFirstWords
+ok   capture.thePadFilesATitledTaggedNoteWithTheTokensGone
+ok   capture.aRefusedPadKeepsTheWholeCaptureTokensIncluded
+ok   capture.theMintIsAskedForTheCleanedTextAndTheTokensTitle
+ok   capture.aCaptureOfNothingButTokensKeepsTheBoxAndSaysWhy: TokensAlone(typed: "{#dream}", held: "a tag")
+ok   capture.aCaptureOfNothingButTokensKeepsTheBoxAndSaysWhy: TokensAlone(typed: " {#dream}\n{#sea} ", held: "tags")
+ok   capture.aCaptureOfNothingButTokensKeepsTheBoxAndSaysWhy: TokensAlone(typed: "{t:\"Title\"}", held: "a title")
+ok   capture.aCaptureOfNothingButTokensKeepsTheBoxAndSaysWhy: TokensAlone(typed: "{t:\"Title\"} {#dream}", held: "a title and a tag")
+ok   capture.aCaptureOfNothingButTokensKeepsTheBoxAndSaysWhy: TokensAlone(typed: "{t:\"Title\"} {#dream} {#sea}", held: "a title and tags")
+ok   capture.thePadsCaptureOfNothingButTokensIsKeptAndSaysWhy: TokensAlone(typed: "{#dream}", held: "a tag")
+ok   capture.thePadsCaptureOfNothingButTokensIsKeptAndSaysWhy: TokensAlone(typed: " {#dream}\n{#sea} ", held: "tags")
+ok   capture.thePadsCaptureOfNothingButTokensIsKeptAndSaysWhy: TokensAlone(typed: "{t:\"Title\"}", held: "a title")
+ok   capture.thePadsCaptureOfNothingButTokensIsKeptAndSaysWhy: TokensAlone(typed: "{t:\"Title\"} {#dream}", held: "a title and a tag")
+ok   capture.thePadsCaptureOfNothingButTokensIsKeptAndSaysWhy: TokensAlone(typed: "{t:\"Title\"} {#dream} {#sea}", held: "a title and tags")
+ok   park.aRefusedCaptureComesBackAtTheNextSummon
+ok   park.filingOrEmptyingClearsThePark
+ok   park.aRefusedCaptureAtQuitDeclinesOnceAndThenProceeds
+ok   park.theSecondQuitsOwnReRefusalDoesNotReArmTheDecline
+ok   park.theQuitDoorsOwnDecisionDeclinesOnceAndSpeaks
+ok   park.aPadClosedWithOnlyTokensIsParkedAndComesBack
+ok   park.aQuitWithOnlyTokensInThePadIsHeldOnce
+ok   park.aCloseWithNothingRefusedKeepsNothing
+== done, 0 not as asked
+
+--- the sweep pin over the old state's files (the first words of each line)
+== the sweep over the old state's files
+NOT  sweep.everyRawErrorSiteIsNamed
+       line 288: ShelfViewModel.swift:712 can show an error's own text: `refuse(String(describing: error))`. A face says a sentence: `OpsRefusalCopy.macPlainWords(for:)` for an act, `Reading
+       line 288: ShelfViewModel.swift:744 can show an error's own text: `refuse(String(describing: error))`. A face says a sentence: `OpsRefusalCopy.macPlainWords(for:)` for an act, `Reading
+       line 288: ShelfViewModel.swift:792 can show an error's own text: `refuse(String(describing: error))`. A face says a sentence: `OpsRefusalCopy.macPlainWords(for:)` for an act, `Reading
+       line 288: ShelfViewModel.swift:846 can show an error's own text: `refuse(String(describing: error))`. A face says a sentence: `OpsRefusalCopy.macPlainWords(for:)` for an act, `Reading
+       line 288: ImportModel.swift:120 can show an error's own text: `lastError = String(describing: error)`. A face says a sentence: `OpsRefusalCopy.macPlainWords(for:)` for an act, `Readin
+       line 288: ImportModel.swift:300 can show an error's own text: `return String(describing: error)`. A face says a sentence: `OpsRefusalCopy.macPlainWords(for:)` for an act, `ReadingsVie
+       line 288: BookViewModel.swift:104 can show an error's own text: `lastError = String(describing: error)`. A face says a sentence: `OpsRefusalCopy.macPlainWords(for:)` for an act, `Read
+       line 288: BookStructureModel.swift:146 can show an error's own text: `lastError = String(describing: error)`. A face says a sentence: `OpsRefusalCopy.macPlainWords(for:)` for an act, 
+       line 288: BookStructureModel.swift:944 can show an error's own text: `lastError = String(describing: error)`. A face says a sentence: `OpsRefusalCopy.macPlainWords(for:)` for an act, 
+       line 288: BookStructureModel.swift:1056 can show an error's own text: `lastError = String(describing: error)`. A face says a sentence: `OpsRefusalCopy.macPlainWords(for:)` for an act,
+       line 288: BookStructureModel.swift:1080 can show an error's own text: `lastError = String(describing: error)`. A face says a sentence: `OpsRefusalCopy.macPlainWords(for:)` for an act,
+       line 288: BookStructureModel.swift:1115 can show an error's own text: `lastError = String(describing: error)`. A face says a sentence: `OpsRefusalCopy.macPlainWords(for:)` for an act,
+       line 288: BookStructureModel.swift:1127 can show an error's own text: `lastError = String(describing: error)`. A face says a sentence: `OpsRefusalCopy.macPlainWords(for:)` for an act,
+       line 288: MembershipChip.swift:484 can show an error's own text: `status = String(describing: error)`. A face says a sentence: `OpsRefusalCopy.macPlainWords(for:)` for an act, `Readin
+       line 288: BookSearchModel.swift:202 can show an error's own text: `lastError = String(describing: error)`. A face says a sentence: `OpsRefusalCopy.macPlainWords(for:)` for an act, `Re
+       line 288: PagedReadModel.swift:143 can show an error's own text: `lastError = String(describing: error)`. A face says a sentence: `OpsRefusalCopy.macPlainWords(for:)` for an act, `Rea
+       line 288: PagedReadModel.swift:243 can show an error's own text: `lastError = String(describing: error)`. A face says a sentence: `OpsRefusalCopy.macPlainWords(for:)` for an act, `Rea
+       line 288: ShelfViewModel.swift:742 can show an error's own text: `refuse(ReadingsViewModel.message(error)`. A face says a sentence: `OpsRefusalCopy.macPlainWords(for:)` for an act, `R
+       line 288: ShelfViewModel.swift:821 can show an error's own text: `return ReadingsViewModel.message(error)`. A face says a sentence: `OpsRefusalCopy.macPlainWords(for:)` for an act, `R
+       line 288: ShelfViewModel.swift:843 can show an error's own text: `refuse(ReadingsViewModel.message(error)`. A face says a sentence: `OpsRefusalCopy.macPlainWords(for:)` for an act, `R
+       line 288: BookStructureModel.swift:941 can show an error's own text: `lastError = ReadingsViewModel.message(error)`. A face says a sentence: `OpsRefusalCopy.macPlainWords(for:)` for a
+       line 288: BookStructureModel.swift:1053 can show an error's own text: `lastError = ReadingsViewModel.message(error)`. A face says a sentence: `OpsRefusalCopy.macPlainWords(for:)` for 
+       line 288: BookStructureModel.swift:1077 can show an error's own text: `lastError = ReadingsViewModel.message(error)`. A face says a sentence: `OpsRefusalCopy.macPlainWords(for:)` for 
+       line 288: BookStructureModel.swift:1111 can show an error's own text: `lastError = ReadingsViewModel.message(error)`. A face says a sentence: `OpsRefusalCopy.macPlainWords(for:)` for 
+       line 288: BookStructureModel.swift:1125 can show an error's own text: `lastError = ReadingsViewModel.message(error)`. A face says a sentence: `OpsRefusalCopy.macPlainWords(for:)` for 
+       line 295: ShelfViewModel.swift has 2 of OpsRefusalCopy.message, 1 named (calls a home that can end in the error's own text, VX-1434). One more is a new line that can show an error's o
+
+=== gen.py
+import re,sys
+V='~/dev/variorum-vx-1361/App/Variorum/'
+T=V+'VariorumTests/'
+O=sys.argv[1]+'/p/'
+def strip(s):
+    s=re.sub(r'^import Testing\n','',s,flags=re.M)
+    s=re.sub(r'^@Suite\(.*\)\n','',s,flags=re.M)
+    s=re.sub(r'@Test\(arguments: [^\n]*\)\n','\n',s)
+    s=re.sub(r'@Test ','',s)
+    s=s.replace('try #require(','try require(').replace('#expect(','expect(').replace('Issue.record(','record(')
+    s=s.replace('Comment(rawValue:','String(')
+    return s.replace('#filePath','"%sRawErrorSweepTests.swift"'%T)
+for f in ['RefusalFaceWordsTests','RawErrorSweepTests','CaptureMicrosyntaxDoorTests','QuickNoteParkTests']:
+    open(O+f+'.swift','w').write(strip(open(T+f+'.swift',encoding='utf8').read()))
+s=open(T+'MCPWireRefusalSweepTests.swift',encoding='utf8').read()
+m=re.search(r'    static let samples: \[OperationError\] = \[.*?\n    \]\n',s,re.S)
+open(O+'Samples.swift','w').write('import VariorumCore\nenum MCPWireRefusalSweepTests {\n'+m.group(0)+'}\n')
+e=open(T+'EditorTestSupport.swift',encoding='utf8').read()
+i=e.index('struct SeededGenerator'); j=e.index('\n}\n',i)
+open(O+'Seeded.swift','w').write('import Foundation\n'+e[i:j+3])
+open(O+'Shim.swift','w').write('''
+import Foundation
+protocol CustomTestStringConvertible { var testDescription: String { get } }
+nonisolated(unsafe) var bad = 0
+nonisolated(unsafe) var issues: [String] = []
+func expect(_ ok: Bool, _ words: @autoclosure () -> String = "", line: Int = #line) { if !ok { issues.append("line \\(line): not as asked. \\(words())") } }
+func record(_ words: String, line: Int = #line) { issues.append("line \\(line): \\(words)") }
+struct Stopped: Error, CustomStringConvertible { let description: String }
+func require(_ ok: Bool, _ words: String = "", line: Int = #line) throws { if !ok { throw Stopped(description: "line \\(line) required: \\(words)") } }
+func require<T>(_ value: T?, _ words: String = "", line: Int = #line) throws -> T {
+    guard let value else { throw Stopped(description: "line \\(line) required: \\(words)") }; return value }
+@MainActor func run(_ name: String, _ body: () async throws -> Void) async {
+    issues = []
+    do { try await body() } catch { issues.append("threw: \\(error)") }
+    print((issues.isEmpty ? "ok   " : "NOT  ") + name)
+    for i in issues { print("       " + i.prefix(700)) }
+    if !issues.isEmpty { bad += 1 }
+}
+''')
+cap=[n for n in re.findall(r'@Test func (\w+)\(',open(T+'CaptureMicrosyntaxDoorTests.swift',encoding='utf8').read())]
+park=[n for n in re.findall(r'@Test func (\w+)\(',open(T+'QuickNoteParkTests.swift',encoding='utf8').read())]
+def calls(o,ns): return '\n'.join('    await run("%s.%s") { try await %s.%s() }'%(o,n,o,n) for n in ns)
+def cases(o,n,l): return '    for c in %s { await run("%s.%s: \\(c)") { try await %s.%s(c) } }'%(l,o,n,o,n)
+open(O+'main.swift','w').write('''
+import Foundation
+import GRDB
+import VariorumCore
+setvbuf(stdout, nil, _IOLBF, 0)
+print("== the rename itself, on an in-memory store with the finished schema")
+for table in ["container_block", "reading", "shelf", "reading_section", "reading_post", "search_doc", "block_comment"] {
+    let db = try AppDatabase.inMemory()
+    do {
+        try db.write { try $0.execute(sql: "ALTER TABLE \\(table) RENAME TO \\(table)_gone") }
+        var words = "nothing thrown"
+        do { _ = try db.read { try Row.fetchAll($0, sql: "SELECT * FROM \\(table)") } } catch { words = "\\(error)" }
+        let named = try db.read { try String.fetchAll($0, sql: "SELECT type || ' ' || name FROM sqlite_schema WHERE type IN ('view', 'trigger') AND sql LIKE '%' || ? || '_gone%'", arguments: [table]) }
+        print("renamed \\(table): a read of it throws \\(words); rewritten: \\(named.count) of its views and triggers")
+    } catch { print("REFUSED \\(table): \\(error)") }
+}
+print("== the pins' own bodies")
+let faces = RefusalFaceWordsTests(), sweep = RawErrorSweepTests(), capture = CaptureMicrosyntaxDoorTests(), park = QuickNoteParkTests()
+'''+cases('faces','aChapterGoneSinceTheAskIsSaidInWords','RefusalFaceWordsTests.ChapterAsk.allCases')+'\n'
++calls('faces',['aChapterRestoredTwiceIsSaidInWords','wordsDroppedOnAGroupThatIsGoneCallItAGroup','aFileDroppedOnAGroupThatIsGoneIsSkippedInWords','aFileTheStoreCannotTakeIsSkippedInWords','aRefusalThatHadWordsKeepsThem'])+'\n'
++cases('faces','aBookcaseActTheStoreCannotDoSaysThePlainSentence','RefusalFaceWordsTests.BookcaseAct.allCases')+'\n'
++cases('faces','aBookPagesActTheStoreCannotDoSaysThePlainSentence','RefusalFaceWordsTests.BookPageAct.allCases')+'\n'
++cases('faces','aBookPageThatCannotBeReadSaysSo','RefusalFaceWordsTests.PageRead.allCases')+'''
+await run("faces.theCasesWithNoSentenceAreNamed") { faces.theCasesWithNoSentenceAreNamed() }
+await run("faces.theSharedRoadsAnswerAsTheyDid") { faces.theSharedRoadsAnswerAsTheyDid() }
+await run("sweep.everyRawErrorSiteIsNamed") { try sweep.everyRawErrorSiteIsNamed() }
+await run("sweep.theFinderBites") { try sweep.theFinderBites() }
+'''+calls('capture',cap)+'\n'+cases('capture','aCaptureOfNothingButTokensKeepsTheBoxAndSaysWhy','CaptureMicrosyntaxDoorTests.TokensAlone.all')+'\n'+cases('capture','thePadsCaptureOfNothingButTokensIsKeptAndSaysWhy','CaptureMicrosyntaxDoorTests.TokensAlone.all')+'\n'+calls('park',park)+'''
+print("== done, \\(bad) not as asked")
+exit(0)
+''')
+
+=== build.sh
+#!/bin/zsh
+D=<scratch>
+V=~/dev/variorum-vx-1361
+B=$V/App/Variorum/DerivedData/vx1361-b3
+X=/Applications/Xcode.app/Contents/Developer
+cd $D/p || exit 1
+nice -n 10 xcrun swiftc -module-name RefusalRigProbe -Onone -j 4 -DDEBUG -swift-version 6 \
+ -enable-upcoming-feature MemberImportVisibility -enable-upcoming-feature InferIsolatedConformances -enable-upcoming-feature NonisolatedNonsendingByDefault \
+ -sdk $X/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.0.sdk -target arm64-apple-macos26.0 \
+ -module-cache-path $D/modules \
+ -Xcc -fmodule-map-file=$B/SourcePackages/checkouts/GRDB.swift/Sources/GRDBSQLCipher/include/module.modulemap \
+ -Xcc -fmodule-map-file=$B/SourcePackages/checkouts/swift-system/Sources/CSystem/include/module.modulemap \
+ -Xcc -fmodule-map-file=$B/Build/Intermediates.noindex/GeneratedModuleMaps/CSQLiteMemoryStatistics.modulemap \
+ -Xcc -fmodule-map-file=$B/Build/Intermediates.noindex/GeneratedModuleMaps/CArgon2.modulemap \
+ -Xcc -I$B/SourcePackages/checkouts/GRDB.swift/Sources/GRDBSQLCipher/include -Xcc -I$V/Sources/CSQLiteMemoryStatistics/include -Xcc -I$V/Vendor/CArgon2/include \
+ -I $B/Build/Products/Debug -F $B/Build/Products/Debug/PackageFrameworks -F $B/Build/Products/Debug \
+ *.swift \
+ $B/Build/Products/Debug/Variorum.app/Contents/MacOS/Variorum.debug.dylib \
+ -Xlinker -rpath -Xlinker $B/Build/Products/Debug/Variorum.app/Contents/MacOS \
+ -Xlinker -rpath -Xlinker $B/Build/Products/Debug/Variorum.app/Contents/Frameworks \
+ -o $D/refusal-rig-probe
+echo "exit $?"
