@@ -298,38 +298,35 @@ struct PublishingTests {
         }
     }
 
-    @Test func theSecondExampleIsWalkedAsAReaderWould() throws {
+    @Test(arguments: [2, 3])
+    func theSecondExampleIsWalkedAsAReaderWould(number: Int) throws {
         typealias P = PublishingExample
-        try withLibrary(seed: 111) { ops, db, _ in
-            for number in [2, 3] {
-                var page = try ReaderPage(try PublishingExample(number, ops, db).data())
-                func shows(_ opening: String, _ ending: String, _ named: [String], _ step: Int) {
-                    #expect(page.reads == [opening, P.middle, ending], "example \(number), step \(step)")
-                    #expect(page.named == named, "example \(number), step \(step)")
-                }
-                shows(P.a, P.c, ["Morning"], 1)
-                try page.choose(P.d, at: 2)
-                shows(P.a, P.d, [], 2)
-                try page.choose(P.b, at: 0)
-                shows(P.b, P.d, ["Night"], 3)
-                try page.choose(P.c, at: 2)
-                shows(P.b, P.c, [], 4)
-                try page.go(to: "Night")
-                shows(P.b, P.d, ["Night"], 5)
-                try page.choose(P.a, at: 0)
-                shows(P.a, P.d, [], 6)
-                try page.go(to: "Morning")
-                shows(P.a, P.c, ["Morning"], 7)
-                try page.go(to: "Night")
-                shows(P.b, P.d, ["Night"], 8)
-                guard number == 3 else { continue }
-                // The third ending, which no reading picks, with either opening.
-                try page.choose(P.e, at: 2)
-                shows(P.b, P.e, [], 9)
-                try page.choose(P.a, at: 0)
-                shows(P.a, P.e, [], 10)
-            }
+        var page = try withLibrary(seed: 111) { ops, db, _ in try ReaderPage(try P(number, ops, db).data()) }
+        func shows(_ opening: String, _ ending: String, _ named: [String], _ step: Int) {
+            #expect(page.reads == [opening, P.middle, ending], "example \(number), step \(step)")
+            #expect(page.named == named, "example \(number), step \(step)")
         }
+        shows(P.a, P.c, ["Morning"], 1)
+        try page.choose(P.d, at: 2)
+        shows(P.a, P.d, [], 2)
+        try page.choose(P.b, at: 0)
+        shows(P.b, P.d, ["Night"], 3)
+        try page.choose(P.c, at: 2)
+        shows(P.b, P.c, [], 4)
+        try page.go(to: "Night")
+        shows(P.b, P.d, ["Night"], 5)
+        try page.choose(P.a, at: 0)
+        shows(P.a, P.d, [], 6)
+        try page.go(to: "Morning")
+        shows(P.a, P.c, ["Morning"], 7)
+        try page.go(to: "Night")
+        shows(P.b, P.d, ["Night"], 8)
+        guard number == 3 else { return }
+        // The third ending, which no reading picks, with either opening.
+        try page.choose(P.e, at: 2)
+        shows(P.b, P.e, [], 9)
+        try page.choose(P.a, at: 0)
+        shows(P.a, P.e, [], 10)
     }
 
     @Test func changingOnePassageLeavesTheOneWithTheSameWords() throws {

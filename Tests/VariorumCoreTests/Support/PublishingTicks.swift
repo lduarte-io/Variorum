@@ -89,7 +89,7 @@ struct PublishingTicks {
         kept = [
             Kept(what: "comments", words: everyBlock.flatMap(\.comments).map(\.text)),
             Kept(what: "floating notes", words: ([note.floatingNotes] + note.versions.map(\.floatingNotes)).compactMap(\.self)),
-            Kept(what: "commits", words: everyBlock.flatMap(\.takes).flatMap(\.commits).flatMap { [$0.text, $0.name ?? ""] }),
+            Kept(what: "commits, their words and names", words: everyBlock.flatMap(\.takes).flatMap(\.commits).flatMap { [$0.text, $0.name ?? ""] }),
             Kept(what: "takes of blocks set aside", words: note.archivedBlocks.flatMap(\.block.takes).map(\.text)),
             Kept(what: "takes of blocks a merge or a divide left behind", words: note.leftBehindBlocks.flatMap(\.block.takes).map(\.text)),
             Kept(what: "takes of saved Versions", words: versions.flatMap(\.takes).map(\.text)),
@@ -109,6 +109,9 @@ struct PublishingTicks {
         "“" + text.replacingOccurrences(of: "\n\n", with: " (blank line) ")
             .replacingOccurrences(of: "\n", with: " (new line) ") + "”"
     }
+
+    /// "1 take", "2 takes".
+    private static func counted(_ count: Int, _ thing: String) -> String { "\(count) \(thing)\(count == 1 ? "" : "s")" }
 
     // MARK: - The ticks, written
 
@@ -141,7 +144,10 @@ struct PublishingTicks {
         lines += [
             "", "## In the file, as these ticks say", "",
             "- the title" + (title == nil ? ": none" : ""),
-            "- \(out.count) passages, \(out.reduce(0) { $0 + $1.ticked.count }) takes, \(readings.count(where: \.ticked)) readings",
+            "- " + [
+                Self.counted(out.count, "passage"), Self.counted(out.reduce(0) { $0 + $1.ticked.count }, "take"),
+                Self.counted(readings.count(where: \.ticked), "reading"),
+            ].joined(separator: ", "),
         ]
         for reading in readings where reading.ticked {
             lines.append("- \(Self.quoted(reading.name)) reads: " + reading.texts.map(Self.quoted).joined(separator: " · "))
@@ -204,7 +210,7 @@ struct PublishingTicks {
 
         // In.
         find(title.map { "the title \(Self.quoted($0)): found" } ?? "no title: the file has none", page.title == title)
-        find("\(out.count) passages, one for each block that has words: found", page.passages.count == out.count)
+        find("\(Self.counted(out.count, "passage")), one for each block that has words: found", page.passages.count == out.count)
         for (place, block) in out.enumerated() where place < page.passages.count {
             let passage = page.passages[place]
             for (index, take) in block.ticked.enumerated() {
@@ -214,7 +220,7 @@ struct PublishingTicks {
                     index < passage.takes.count && passage.takes[index].text.utf8.elementsEqual(take.text.utf8))
             }
             find(
-                "passage \(place + 1) has \(block.ticked.count) takes and no more", passage.takes.count == block.ticked.count)
+                "passage \(place + 1) has \(Self.counted(block.ticked.count, "take")) and no more", passage.takes.count == block.ticked.count)
             let callout = block.callout.map { frame in
                 ["kind": frame.kind, "color": frame.color, "emoji": frame.emoji].compactMapValues(\.self)
             }
@@ -223,7 +229,7 @@ struct PublishingTicks {
             }
         }
         let ticked = readings.filter(\.ticked)
-        find("\(ticked.count) readings: found", page.readings.map(\.name) == ticked.map(\.name))
+        find("\(Self.counted(ticked.count, "reading")): found", page.readings.map(\.name) == ticked.map(\.name))
         for reading in ticked {
             var reader = page
             let isThere = page.readings.contains { $0.name == reading.name }
@@ -270,7 +276,7 @@ struct PublishingTicks {
             let own = kept.words.filter { words in !published.contains { $0.contains(words) } && title?.contains(words) != true }
             let shared = kept.words.count - own.count
             find(
-                "\(kept.what), \(kept.words.count) different: \(own.count) searched for, absent"
+                "\(kept.what): \(kept.words.count), \(own.count) searched for, absent"
                     + (shared == 0 ? "" : "; \(shared) with the words of a ticked take or the title, which stand in the file as that"),
                 own.allSatisfy(absent))
         }

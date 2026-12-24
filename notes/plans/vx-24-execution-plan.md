@@ -652,15 +652,16 @@ The implementer built the two named edits, then found what the brief's stop rule
 
 | Piece | Status |
 |---|---|
-| the published value, its codec and its check | the core file COMPILES, its tests do not yet: `Domain/PublishedFile.swift`, what the two kinds share in `Domain/VariorumFile.swift`, `PublishedFileCodecTests.swift` |
-| the author's choices and the defaults | the core file COMPILES, its tests do not yet: `Domain/Publishing.swift`, `PublishingTests.swift` |
-| the rules where a choice leaves a gap, with their notices | the core file COMPILES, its tests do not yet: the same two files |
-| the list of what is in and what is left out | the core file COMPILES, its tests do not yet: the same two files (`inventory(of:from:)`) |
-| the published file's import, through the working copy's import and its one undo | the core file COMPILES, its tests do not yet: `Operations/Operations+PublishedImport.swift` over `VariorumFile.Published.workingCopy(made:)`, `PublishedImportTests.swift` |
-| the lines agreed with the reader's lead, and its two files and its refused files run through the Mac's check | WRITTEN, not run: the lines a to g and the belt in `PublishedFileCodecTests.swift`; the two pinned files in `PublishedImportTests.swift`; every file of the folder by `VX24_READER_FIXTURES=<folder>`, the same suite |
-| the tests and the byte searches | WRITTEN, not run: `Support/PublishingFixture.swift` (the four examples, and a page that reads a file as a browser does), `Support/PublishingTicks.swift` (the ticks in words, and a file held against them, both worked out apart from the code under test) |
-| the refusals with marks, the library searched | WRITTEN, not run: `Domain/VariorumFileRefusal.swift`, `PublishedImportTests.swift` |
-| the exchange files: four examples, each with its ticks, its check and its SHA-256; the pair for an edit after publishing | WRITTEN, not run: `PublishedExchangeFilesTests.swift`; `VX24_EXAMPLES_OUT=<folder>` keeps them |
+| the published value, its codec and its check | DONE — `Domain/PublishedFile.swift`, what the two kinds share in `Domain/VariorumFile.swift`; `PublishedFileCodecTests.swift` green |
+| the author's choices and the defaults | DONE — `Domain/Publishing.swift`; `PublishingTests.swift` green but for one fault in a test (the walk of example 2 built the poem twice in one library), fixed and to be run again |
+| the rules where a choice leaves a gap, with their notices | DONE — the same two files, and `PublishingSoakTests.swift` (300 random notes and ticks; `PUBLISHING_SOAK_SEEDS=N` for more), green |
+| the list of what is in and what is left out | DONE — the same files (`inventory(of:from:)`), green |
+| the published file's import, through the working copy's import and its one undo | DONE — `Operations/Operations+PublishedImport.swift` over `VariorumFile.Published.workingCopy(made:)`; `PublishedImportTests.swift` green |
+| the lines agreed with the reader's lead, and its two files and its refused files run through the Mac's check | DONE — the lines a to g and the belt in `PublishedFileCodecTests.swift`; the two pinned files in `PublishedImportTests.swift`; every file of the folder, below |
+| the tests and the byte searches | DONE, but for the teeth check (next line). First run, 10:16: "Test run with 80 tests in 6 suites failed after 4.623 seconds with 1 issue.", the one fault above |
+| the refusals with marks, the library searched | DONE — `Domain/VariorumFileRefusal.swift`; `aRefusedFileLeavesNoneOfItselfInTheLibrary` searches every column of every table and view |
+| the exchange files: four examples, each with its ticks, its check and its SHA-256; the pair for an edit after publishing | DONE — `PublishedExchangeFilesTests.swift`, written to `App/Variorum/DerivedData/vx-24-examples/` in this worktree (ignored by git); to be written again from the committed code at the end |
+| the teeth check | **IN PROGRESS, A DELIBERATE BREAK IS IN THE TREE while this line says so.** 23 breaks behind one environment switch in `Domain/Publishing.swift`, `PublishedFile.swift` and `VariorumFileRefusal.swift`, so that one build serves all. Never committed. To restore: `git restore --staged --worktree Sources/VariorumCore/Domain`, then `git diff` must be empty |
 | the whole core package | OWED, a place of its own: `SWT_EXPERIMENTAL_MAXIMUM_PARALLELIZATION_WIDTH=24 nice -n 10 swift test -j 4` |
 
 **The design, settled before the first line of code** (a fresh session builds from this)
@@ -672,6 +673,27 @@ The implementer built the two named edits, then found what the brief's stop rule
 - *The list is made from the decoded file and the note*, matched by order and words, never from the choices, so it says what the bytes hold.
 
 **The place for builds** was passed on at 09:00 on 2026-12-24. From 09:30 to 09:56 the count of running builds stood at three, so this batch's third build waited. At 09:56 it was started twice by mistake (the second start counted before the first had shown up); the second was stopped by its own pid within ten seconds. **Changed at the stage holder's word, passed on at 10:05** (it stands over §6b for this batch; the plan's text there is the orchestrator's to change): every run from the next one on is `nice -n 10 swift … -j 4` in place of `taskpolicy -b`; no new run before 10:50; nothing runs from 11:00 until the orchestrator says the pause is over.
+
+**Every file in the reader's folder, by the Mac's published check** (read once, 2026-12-24 at 10:16; `VX24_READER_FIXTURES=<folder>`, `theCheckAnswersEveryFileOfTheReadersAsTheReaderDoes`). No difference: each is refused or opened on both sides, and each one that opens was also imported and read back reading by reading.
+
+| File | SHA-256 | The reader | The Mac |
+|---|---|---|---|
+| `1-second-opening-private` | `632575c9e6f1eda53f13846722b572d42e74d722faaf3df3afc04d263f9ec1b3` | opens | opens, and imports |
+| `2-both-openings-both-endings` | `72a878c0211ef78597d3d7bef75a84dc56e101d277cd918d73f85807307628eb` | opens | opens, and imports |
+| `3-a-third-ending-no-reading-picks` | `d19accd2bf23da62ec62a762afc4338225ba5d99ee77b609c91ae2b27840f47c` | opens | opens, and imports |
+| `4-the-same-sentence-twice` | `885a954d401ab8fd999763b1d437570ccdc05e18e9cf7793a87a007fd3e4c445` | opens | opens, and imports |
+| `5-out-of-order` | `f81bbcc9a442ced59edd453e80122f469c0771313897a2498b811848710dd18f` | opens | opens, and imports |
+| `formatted-poem` | `0214518e767052b01347f86f909a73685c34787690f952437d80d0ed8e2ab854` | opens | opens, and imports |
+| `ids-that-are-field-names` | `dc664368f20e96415a53af4a09ca3b02e02c92ba21147e4f43112741b02a54a7` | opens | opens, and imports |
+| `markup` | `d47702bdb6c50fe06c1f0f59b2b5e51a0e3055c93683dd9b32e1fb60b2bec119` | opens | opens, and imports |
+| `refused-belt-passage` | `25708c6c6ded45f1d52972ac083e84f8746cede205c1bbb6d7699096a24f9bbe` | refuses | refuses: `workingCopyField(at: "passages[0].chosen")` |
+| `refused-belt-reading` | `2917698a5257c10bc705370d5f00c8c00e037684c9f8dd562b5134f78f29dcd7` | refuses | refuses: `workingCopyField(at: "readings[0].default")` |
+| `refused-belt-take` | `20d29da7ab725a198bb57e22de476374b4fe5aebedb8202fbdad8d3768595386` | refuses | refuses: `workingCopyField(at: "passages[0].takes[0].commits")` |
+| `refused-belt-top` | `a16f98dd92c721f74d224e53b7195f1b0bee589cc876eddbcfe7fad19d94546c` | refuses | refuses: `workingCopyField(at: "comments")` |
+| `refused-kind` | `90ab6592370e2e209b12e3fc29ed33778186201e1516c39e8b88bac2d2a497bf` | refuses | refuses: `unsupportedKind("anthology")` |
+| `refused-number` | `be54080b11bbe211e6ab94744215bcd638c4c1d8dfba35064c8ad229afd9b9ff` | refuses | refuses: `unsupportedVersion(2)` |
+| `refused-working` | `d03af87a29daca67d55a2cb9b156a9d35a92e09abd12030b342c0150599ba813` | refuses | refuses: `unsupportedKind("working")` |
+| `unknown-fields` | `4978c9acc85286750ae3b9bfceaa1cd8dbef82ac9c59a1b35e16da5b8b03263c` | opens | opens, and imports |
 
 **PROVISIONAL calls** (each with its alternative)
 
