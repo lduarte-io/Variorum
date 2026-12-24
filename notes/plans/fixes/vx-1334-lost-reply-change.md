@@ -898,3 +898,26 @@ One fresh Opus reviewer (xhigh), `notes/REVIEW_PROMPT.md` verbatim. Its file is 
 **Not in this batch:** putting `block` back under condition 4; any change in `merge`'s body or the download's clean road (VX-1436 and VX-1437 are tickets, not this batch's fixes); the repairs; VX-1407; VX-1279.
 
 **The record:** LIVE STATUS first; each pin's line before and after; the revert; the runs; every existing test that had to change and why; anything found outside. Your final message is a short summary pointing at the record. **The environment traps: this file's section 6, binding verbatim.**
+
+#### BATCH 3 RECORD
+
+**BATCH 3 IS OPEN (2026-12-24, opened 12:05). Nothing under `Sources` has changed yet and no run has been made; every row below that is not marked DONE is PENDING.**
+
+##### LIVE STATUS
+
+| # | Piece | Status |
+|---|---|---|
+| R | Required reading | DONE |
+| 1a | M1 (a): a paragraph deleted, the reply lost, put back, both roads | NOT STARTED |
+| 1b | M1 (b): the other device's unsent words, the delete's reply lost and heard | NOT STARTED |
+| 1c | M1 (c): the same with the other device's whole round | NOT STARTED |
+| 1d | S-1, the confirm: the delete cut after the block's own row | NOT STARTED |
+| 1e | m1: a redone merge and a redone divide, the minted half never synced, B uploads only | NOT STARTED |
+| 1f | m2: a redone book's own copy | NOT STARTED |
+| 1g | m3: a new paragraph typed after the put-back | NOT STARTED |
+| 2 | m1's rule in `refusalMustWait` | NOT STARTED (after every pin's line on the old tree is recorded) |
+| 3 | m5: the list renamed for what it decides, with its doc | NOT STARTED |
+| 4 | The comment pass: m2, m3, S-2, the sentence m1 falsified | NOT STARTED |
+| 5 | Red-on-old for deliverable 2, by revert | NOT STARTED; no revert is applied |
+| 6 | The runs | NOT STARTED |
+| 7 | What is OWED to the orchestrator, listed | NOT STARTED |
