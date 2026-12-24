@@ -109,6 +109,8 @@ enum MCPToolCatalog {
         listShelves,
         // What waits at a book's Arrivals (`MCPToolCatalog+Arrivals`).
         listArrivals,
+        // The tags the notes in reach wear (`MCPToolCatalog+Tags`).
+        listTags,
     ]
     static let suggest: [MCPToolDeclaration] = [
         addTake, addComment, saveLens,

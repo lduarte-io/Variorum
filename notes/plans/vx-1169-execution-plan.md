@@ -348,8 +348,8 @@ One fresh `opus-implementer` per batch; each batch is one unit, none phase-sized
 | # | Piece | Contract | Status |
 |---|---|---|---|
 | B2b-0 | `list_arrivals`: a kind this build does not know carries no `why` (the pin red first) | A-1169-10 | DONE. `aCauseThisBuildDoesNotKnowIsNotSaid` red on the tree before (2 issues: the word, the client and the reason said; the description's "others may appear"), green after; the suite's 13 green |
-| B2b-1 | `list_tags`: the catalog entry, the core read driven from the notes, the reach, its wire suite written first | A-1169-6 | NOT STARTED |
-| B2b-2 | Its Activity words in both tenses (`MCPPaneCopy`), its rows on `list_my_activity`, its two-store arms | A-1169-6, G-2, G-7 | NOT STARTED |
+| B2b-1 | `list_tags`: the catalog entry, the core read driven from the notes, the reach, its wire suite written first | A-1169-6 | DONE. `MCPListTagsServerTests` red on the tree before (30 issues in 12 tests, the tool unknown), green after; the core read `Queries.tagsWorn(_:byNotes:)` with its drift, plan and cost pins (`TagsWornByNotesTests`). One constraint the contract did not foresee, put to the orchestrator: a block can wear another wing's tag (built: not said; the ruling PENDING) |
+| B2b-2 | Its Activity words in both tenses (`MCPPaneCopy`), its rows on `list_my_activity`, its two-store arms | A-1169-6, G-2, G-7 | IN PROGRESS. 10 two-store arms (`tagsArms`), the walk green; `list_my_activity` pinned in the wire suite. The Activity words remain |
 | B2b-3 | Its arms in `MCPNarrowAndRevokeServerTests`: a count, a tag only the departed note wears, a tag on one of its blocks | §13 O-1, headless | NOT STARTED |
 | B2b-4 | The MCP module and the touched core suites, headless; the app target compiled | — | NOT STARTED |
 | B2b-5 | The comment pass; this record brought current; the Mac suites this session adds, by type name | — | NOT STARTED |

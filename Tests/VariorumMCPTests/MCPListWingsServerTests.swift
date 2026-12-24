@@ -336,7 +336,9 @@ struct MCPListWingsServerTests {
                                 // VX-1168: rename_wing takes the wing it renames,
                                 // list_shelves the wing whose shelves it lists,
                                 // create_shelf the wing its shelf is made in.
-                                "rename_wing", "list_shelves", "create_shelf"],
+                                "rename_wing", "list_shelves", "create_shelf",
+                                // VX-1066: list_tags the wing whose tags it lists.
+                                "list_tags"],
                 "the tools that take a wing_id: \(taking)")
         #expect(MCPToolCatalog.listWings.rung == .read && MCPToolCatalog.listWings.scopes == [.wing])
         #expect(MCPToolCatalog.listWings.grantOnly && !MCPToolCatalog.listWings.listedWhenApproved)

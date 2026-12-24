@@ -23,7 +23,7 @@ private func gatheringCursor(_ noteID: String) -> String {
 extension MCPTwoStoreCatalogServerTests {
     typealias W = CatalogWorld
 
-    static let arms: [CatalogArm] = readArms + arrivalsArms + suggestArms + writeNewArms + editArms + proposeArms
+    static let arms: [CatalogArm] = readArms + arrivalsArms + tagsArms + suggestArms + writeNewArms + editArms + proposeArms
         + arrivalsAfterProposingArms + tailArms
         + cursorArms + lanesArms
         + bookSettingsArms
