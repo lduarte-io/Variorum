@@ -509,7 +509,7 @@ The record is accepted. Checked, not trusted: the eight commits `aee855c32`…`e
 
 **BATCH 1 IS OPEN (2026-12-24).** Not done yet: everything marked NOT STARTED or PENDING below. A fresh session finishes the batch from this record and the brief above alone. No revert is in flight.
 
-**BUILDS ARE PAUSED (2026-12-24, about 04:20), at the orchestrator's word, for another effort's timed tests.** The build of pieces 4 to 8 was stopped partway: that is a pause, not a failure. The core library had compiled with pieces 4 and 5 in it; the TEST target had not, so nothing in pieces 4 to 8 has been run. After "BUILDS FREE": `swift build --product VariorumCoreTests` builds the core tests without the MCP tests, then `swift test --skip-build --filter …` runs them (PENDING that the second half works).
+**Builds were paused from about 04:20 to 05:05, at the orchestrator's word, for another effort's timed tests; the batch resumed at 05:05 in the same session.** The build of pieces 4 to 8 was stopped partway: a pause, not a failure. `swift build --product VariorumCoreTests` builds the core tests without the MCP tests.
 
 ##### LIVE STATUS
 
@@ -550,7 +550,7 @@ The record is accepted. Checked, not trusted: the eight commits `aee855c32`…`e
 ##### Two things traced while building (read in the code; each PENDING its run)
 
 **P-1334-B1-1 — "the local row is live" in condition 4, when the fold has just retired it provisionally.** Condition 4 reads the local row as it stands when its own delete arrives. One road makes that row dead a moment earlier, inside the same download. Script: B makes the tag `ideas` and uploads it; A, which never saw it, makes its own `ideas` and uploads; B deletes its tag, the reply is lost, and she undoes the delete. B's download brings A's tag first and B's own delete after it. The fold sees in the batch that B's tag is dead (`arrivingDeadTagVersions`) and retires it provisionally into A's (B1). B's own delete then meets a row that is already dead, so condition 4 read literally does not hold it back, case 1 fires, and the PROVISIONAL retirement is kept and uploaded, pointer and all. Today the delete's own row overwrites it. `merge` has a standing reading for exactly this ("a rival B1 retired provisionally in this transaction counts as the live row it was", its `localIsLive`).
-- Built, PROVISIONAL: condition 4 uses that same reading, still inside its one function. Pin: `herOwnDeleteOverwritesTheProvisionalRetirementOfAPutBackTag`. The tree holds the LITERAL condition until the pin has been seen red on it.
+- To build (SUSTAINED by the architect, below): condition 4 uses that same reading, still inside its one function. Pin: `herOwnDeleteOverwritesTheProvisionalRetirementOfAPutBackTag`. The tree holds the LITERAL condition until the pin has been seen red on it.
 - The alternatives: (a) the literal reading, whose outcome is that B's tag ends retired into A's instead of deleted (nothing is lost, rules naming it read A's tag, but a state B1 calls provisional is pushed); (b) D-5 in its narrowed form, which comes back with P-1334-1 if she rules that the put-back stands.
 - A corner this does not cover, recorded and not built for: a stall between A's tag and B's delete puts the two in different downloads, and the second one no longer knows the retirement was provisional. The outcome is (a)'s.
 
@@ -575,7 +575,7 @@ P-1334-B1-1's pin is seen red on the literal condition before the condition is c
 
 ##### OWED to the orchestrator (nothing here was run by this batch)
 
-1. `xcodebuild build-for-testing` for `Variorum` and for `VariorumMobile`: `App/Variorum/Shared/SyncSession.swift` changed (one `#if DEBUG` import, one `#if DEBUG` value, one argument).
+1. `xcodebuild build-for-testing` for `Variorum` and for `VariorumMobile`: `App/Variorum/Shared/SyncSession.swift` changed (one `#if DEBUG` import, one `#if DEBUG` value, one argument). The value's lines were typechecked alone against the built core, with and without `DEBUG`, and then MOVED within `configure`; they are UNVERIFIED since the move.
 2. The Mac, by TYPE name. Rounds and the session's wiring: `SyncSessionFenceTests` `FirstRoundRoadTests` `FirstRoundAfterTheActTests` `FirstRoundAfterTheReopenTests` `SyncBeforeRoundTests` `SyncReachabilityTriggerTests` `OfflineTypedUnlockRetryRoadTests` `SyncWalkFenceTests` `ProdTestRoadTests` `TouchIDUnlockSyncKeysTests` `TutorialFurnitureFoldTests` `SampleLibraryDedupeFactsTests`. The purge's local half: `QuitPurgeQuiesceTests` `TrashPurgeDoorsTests`. A store opened through its migrations: `AppBootstrapOffMainTests` `LibraryHandOffTests` `ProtectionBackupHookTests` `RoadLockRouteTests`. The export and the picked copy: `PlaintextExportDoorTests` `PlaintextExportBringInRoadTests` `PlaintextExportBringInRouteTests` `PickedCopyRoadTests` `LibraryPortabilityDoorTests`.
 3. The phone, by TYPE name: `MobilePhoneStoreEncryptionTests` `MobileLockTeardownTests` `MobileLaunchPathTests` `MobileTypedUnlockSyncKeysTests` `MobileSettingsProtectionDoorTests` `MobileRoundOccasionTests` `MobileProtectionRoadTests`.
 4. The real round (section 5, evidence 5): its line in the unified log is `N echoes compared, 0 differed`, N over 0 (subsystem `io.lduarte.Variorum`, category `sync`, level `notice`). A first download on a fresh device compares nothing; the line to read is the one after a round that uploaded.
