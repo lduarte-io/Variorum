@@ -244,12 +244,13 @@ Two phase-sized units under one theme, which is inside the sizing guidance; the 
 |---|---|---|---|
 | 1a | The working copy in core, the note itself: the file's model and codec, the export read, the import operation | operations / domain | the state-transition suite, a seeded soak, the whole core package |
 | 1b | The working copy in core, the rest of history: archived blocks, the blocks a merge or divide left behind with their lineage links, saved Versions, link references | operations / domain | the same |
-| 2 | The working copy's doors on the Mac: the export sheet with its two ticks; File ▸ Import… and the four drop doors reading the new file | UI | hands-on use of the Debug build on the dev store, and the same file opened in a separate, empty library |
+| 2a | The working copy's sheet and the menu door: Export Working Copy… with its sheet, its two ticks and their counts; File ▸ Import… reading both new kinds | UI | hands-on use of the Debug build on the dev store, and the same file opened in a separate, empty library, quit and reopened |
+| 2b | The drops, with VX-118: the sidebar's and Snippets' file drops routed through the one importer; the Bookcase's file drop; both new kinds at each. Built on the drags run's merge or a named tip of its branch (`notes/plans/vx-24/with-the-drags-run.md`) | UI | hands-on drops at each of the four places with a working copy, a published file, a text file and a file the door refuses: the intended act or a clear refusal, one import, the right destination, one undo |
 | 3 | The published file in core: the choosing rules of R-24-1, the file, the list of what is in and what is left out | operations / domain | the suite, with the bytes of examples 1 to 4 searched for everything excluded |
 | 4 | The publish sheet with its preview | UI | hands-on use; the screen comes to her first, drawn over screenshots of today's app |
 | 5 | The two sides together | — | the Mac's own exports read by the browser reader, from disk and on the blog route |
 
-One implementer session per batch. One ladder over the run's whole diff.
+One implementer session per batch. One ladder over the run's whole diff. Batch 2 was one unit until 2026-12-24, when the drags run said which files it edits at the drop sites; it is two units now, so that the half that meets those files comes last. Whatever 2a and 2b build of a name, a door or a sheet before she has answered round 4 is PROVISIONAL (§6).
 
 ## 6b. Environment traps (binding; every batch brief carries this section verbatim)
 
@@ -662,7 +663,7 @@ The implementer built the two named edits, then found what the brief's stop rule
 | 2 | The shared provisional example and its expected readings, named for the reader's lead | orchestrator | done: the examples folder was sent on 2026-12-24 and the reader's lead started from it |
 | 3 | The plan of batches (acceptance units, each with its evidence) | orchestrator | done (§6a) |
 | 4 | A look at today's export doors and Lenses in the running Debug app before any screen is designed | orchestrator | done (`notes/plans/vx-24/todays-app.md`) |
-| 5 | The import's doors: try a working copy, an edition and an unsupported file at each of the four places a drop imports today (the sidebar column, the Snippets listing and its dashed zone, the Bookcase board) — the intended act or a clear refusal, one import, the right destination, undo. The drags run is changing how those drops light and refuse; say when near | the import's batch | open |
+| 5 | The import's doors: try a working copy, an edition and an unsupported file at each of the four places a drop imports today (the sidebar column, the Snippets listing and its dashed zone, the Bookcase board) — the intended act or a clear refusal, one import, the right destination, undo | batch 2b | open; the drags run was told on 2026-12-24 and the order is agreed (`notes/plans/vx-24/with-the-drags-run.md`) |
 | 6 | Every builder's and reviewer's brief carries: no debugger (lldb among them) and no tool that makes macOS ask for a password or a permission; if such a prompt appears nobody types a password and the stage holder is told at once | orchestrator | standing |
 | 7 | A whole book as a working copy (R-24-3): a second run right behind this one; its ticket is minted when this run's working copy is proven | orchestrator | open |
 | 9 | The app targets compiled against the new core | orchestrator | open: one compile was stopped for a build pause after the app target had linked and before the test target compiled, so it gives no verdict; it is run after batch 3 so that it covers that code too |
