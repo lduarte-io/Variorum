@@ -65,6 +65,9 @@ enum MeasuringStart {
         let bootstrap = AppBootstrap(
             testStoreURL: storeURL,
             protectionRoad: ProtectionRoadTestHarness(system: system, open: { key in opener.open(key) }))
+        #if targetEnvironment(simulator)
+        MeasuringRehearsal.follow(bootstrap)
+        #endif
         return bootstrap
     }
 }

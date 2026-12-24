@@ -47,6 +47,9 @@ enum MeasuringMark {
     private static var observers: [any NSObjectProtocol] = []
     private static var window: MeasuringMarkWindow?
 
+    /// The mark as it stands now, for a simulator run to describe (`MeasuringRehearsal`).
+    static var standing: UIWindow? { window }
+
     /// Listens for the app's scene and shows the mark over it. Called once, from the measuring start, before UIKit
     /// connects the scene. `willEnterForeground` comes ahead of `didActivate` at a launch as at a return, so the mark is
     /// up before the scene is active; `didActivate` is the belt.
