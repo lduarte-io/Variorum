@@ -585,20 +585,21 @@ This answers the objection on the record: shape B should not be built without a 
 
 **LIVE STATUS**
 
-*Not done in this batch so far: nothing below has RUN. Every "red on the old code" is PENDING until a stage window.*
+*Not done in this batch so far: no test has RUN. Every "red on the old code" is PENDING until a stage window, and the new pin files are written and not yet compiled.*
 
 | Piece | State |
 |---|---|
 | Required reading | DONE (2026-12-24) |
-| 1. The latch is per note | COMMITTED (the batch's first commit); the app compiles with it, its pins' build and run PENDING |
-| 2. The verdict delivered once (`.waiting`, the workspace's flag, the environment) | NOT STARTED — design settled, below |
-| 3. Every claim follows the verdict | NOT STARTED — the sweep is done, below |
-| 4. A waiting surface takes no edit | NOT STARTED |
-| 5. Going into waiting lands her pending typing | NOT STARTED |
-| The pins | the latch's five are written, not run |
-| The phone target still compiles | PENDING |
+| 1. The latch is per note | COMMITTED (`768751e77`) |
+| 2. The verdict delivered once (`.waiting`, the workspace's flag, the environment) | COMMITTED; `19be30c5e`. The app and every existing test compile with it unedited (`** TEST BUILD SUCCEEDED **`, 02:52, before the merge below) |
+| 3. Every claim follows the verdict | COMMITTED (`3f4817c05`), the same build; the table below |
+| 4. A waiting surface takes no edit | COMMITTED (`ff285cd7a`), the same build |
+| 5. Going into waiting lands her pending typing | COMMITTED (`ff285cd7a`), the same build |
+| The pins | written: `StructuralFlightPerNoteTests`, `PaneVerdictTests`, `PaneAuthorityHoldTests`, `WaitingEditorTests`, `SplitPaneLivenessTests`, `SplitWindowsUnchangedTests`. Compile and run PENDING |
+| `main` merged into the branch | DONE, `f36cc3cec` (`main` at `7c961d4c9`: `a5b970bd1` and one notes-only commit after it), no conflict |
+| The phone target still compiles | PENDING (after the Mac build) |
 
-**No revert is in flight.**
+**No revert is in flight.** App builds are free again since 02:43. Next: the `build-for-testing` with the new pins (running), then the phone's build, then the READY.
 
 #### The edit under `Shared/`
 
@@ -613,19 +614,53 @@ Two things the move brought with it, neither in the brief:
 - **The latch is asked and taken in one step.** Five of the board's doors look at the flag, then flush and read the store, then set it; the two ceremony roads set it without looking. On one surface that window was narrow. Shared between surfaces it would let one act start inside another's and then end the other's latch. The act itself takes it now, and one that finds it taken refuses in the standing sentence and leaves it alone.
 - **A surface hears the end of an act it did not fly.** During a flight Write holds back a delivery, the header's editability, the idle clock and stashed keys, and lets them go at its own flight's end. For another surface's act it had no such end, so a change that arrived meanwhile would have stood undelivered until some later write.
 
+#### 2. The verdict, delivered once
+
+- `PaneMount.Kind` has a third answer, `.waiting`: the pane holds its own surface and is not the live one. `PaneMount.kind` takes one more input, `othersWait`, false by default; `WorkspaceModel.keepsWaitingSurfaces` is that input, false in the app, and it belongs to one window's workspace. `WorkspaceModel.mount(of:windowIsKey:)` is the one call the two shells make.
+- `PaneHost` puts the verdict in the environment (`EnvironmentValues.paneMount`, `Workspace/PaneLiveness.swift`). Nothing below it asks about focus, key windows or mounting again. A surface with no pane host above it (a sheet's content, a pin's bare mount) is live.
+- `View.followsPaneLiveness` tells a surface when it appears and at every change while it stays.
+
+#### 3 and 4. What Write's editor does (`Features/Editor/EditorPaneClaims.swift`, a new file by P-9)
+
+One object holds everything an editor claims for being in the live pane, takes it when the verdict arrives and lets it go when it leaves. A waiting editor is not editable, refuses a drop at the first of AppKit's four steps, gives a right-click what a page to read gives, and is passed by for ⌘S; `shouldChangeText` and Find's replacement gate ask as well, so a road that never looks at `isEditable` is shut too. Nothing in the file touches the text, the layout or the undo stack.
+
+#### 5. Going into waiting
+
+What leaving a pane lands today is landed as it starts to wait: an act still in flight first, with the keys typed behind it, then the buffer, then the open tail's block. The tail goes through the idle clock's own mint and not `finalizeWork`'s: that one is written for a surface nothing will type in again. No savepoint is written, because the note is still shown.
+
 #### The sweep: every claim, and what batch 0's table missed
 
-Swept by the claim and not by the view: every registration, keyboard claim, local event monitor, key equivalent, authority owner and app-wide slot in the Mac target. The sites the table in part D section 3 does not name:
+Swept by the claim and not by the view: every registration, keyboard claim, local event monitor, key equivalent, authority owner and app-wide slot in the Mac target. The pins named are written and not yet run.
 
-| Site | What it claims | What it needs |
+**The table's own rows** (part D section 3):
+
+| Claim | How it follows the verdict | Pin |
 |---|---|---|
-| ⌘S in the editor's own text view (`EditorTextView.performKeyEquivalent`) | AppKit offers a key equivalent to every view in the window, and this one has no first-responder test. With two editors mounted, ⌘S commits whichever stands first in the view tree | let go while waiting |
-| Write's take panel (`WriteTakesPanel`) | a sixth routed-command handler, the panel attachment that greys the menus, and an authority of its own | the same as a board |
-| The Takes find bar's second ask for its field | asks for the keyboard again 80 ms after it opens | asks for a live pane first |
-| The Commits and Lineage faces (`keysHeld`) | the arrow keys, on appearing | the pane lets the keyboard go when it waits |
-| The newest-version and entry-date facts | the router drops them at a hand-over, and the held observation speaks only on a CHANGE, so they would stay gone | said again on becoming live |
-| The current block | a click that wakes a waiting pane reports its block before the note is the registered one, and the report is dropped | said again on becoming live |
-| A tray asked for from a waiting pane's own bar | the leaving detail clears parked requests, and in a hand-over the leaving pane may go first | a hand-over keeps a request parked for the arriving note |
+| The one detail registration (`PostDetailView`) | `register()` / `handOver()` on the verdict; `CommandRouter.handOverDetail` lets go without treating it as the note leaving | `SplitPaneLivenessTests.whatTheAppHasOneOfFollowsTheActivePane` |
+| The routed-command handlers (Write, Takes, Lenses, Compare, Canvas) | `takeCommands()` / `letCommandsGo()` on the verdict | the same, and `aBoardThatWaitsHoldsNothingAndTakesItUpAgain` for the other modes |
+| `takesBoardAttached`, `readEditAttached`, the lens report | with their handlers | `aBoardThatWaitsHoldsNothingAndTakesItUpAgain` |
+| `EditorRouter.active`, `.editing`, the place probe | `EditorPaneClaims` | `WaitingEditorTests.itsPlacesInTheAppGoWithTheVerdictAndComeBackWithIt`, `theOrderTheTwoPanesHearInDoesNotMatter`, `oneBornInAPaneThatWaitsClaimsNothing` |
+| The one live ring (Takes, Lenses, Compare, Read's `edit`, Blocks, Canvas) | `PaneTextAuthority.hold()` / `release(showing:)`: the ring keeps its place, no pane is live, and a write from elsewhere cannot end it meanwhile | `PaneAuthorityHoldTests`, `aBoardsRingIsWhereSheLeftIt` |
+| The keyboard | the pane that starts to wait lets it go (`PaneKeyboard`); the live surface takes it, unless something else in its own pane holds it | `theKeyboardIsTheActivePanesAndTypingLandsThere`, `aPaneThatWaitsKeepsNoKeyboardEvenWhenNobodyTakesIt` |
+| Read's page-turn keys | the monitor is mounted in the live pane only | `aWaitingPanesPagesListenToNoArrow` |
+
+**What the table does not name:**
+
+| Site | What it claims | What it does now |
+|---|---|---|
+| ⌘S in the editor's own text view (`EditorTextView.performKeyEquivalent`) | AppKit offers a key equivalent to every view in the window, and this one has no first-responder test. With two editors mounted, ⌘S commits whichever stands first in the view tree | FIXED: let go while waiting. `WaitingEditorTests.commandSPassesItByForTheLiveOne` |
+| The Takes find bar's second ask for its field | asks for the keyboard again 80 ms after it opens | FIXED: a held board asks for nothing. By reading; no pin of its own |
+| The Commits and Lineage faces' arrow keys | the keyboard, on appearing | FIXED: they follow the verdict. By reading; no pin of its own |
+| The newest-version and entry-date facts | the router drops them at a hand-over, and the held observation speaks only on a CHANGE, so they would stay gone | FIXED: said again on becoming live. `whatTheMenusKnowOfTheNoteComesBackWithItsPane` |
+| The current block | a click that wakes a waiting pane reports its block before the note is the registered one, and the report is dropped | FIXED: each surface says it again on becoming live |
+| The mode a waiting detail reports | `noteMode` has no note on it: a waiting detail changing mode would set the active note's | FIXED: only the registered detail speaks |
+| A tray asked for from a waiting pane's own bar | the leaving detail clears parked requests, and in a hand-over the leaving pane may go first | FIXED: a hand-over keeps a request parked for another note. `aTrayAskedForFromTheWaitingPanesBarOpensOnItsNote` |
+| Write's right-click menu | its acts run on the waiting note | FIXED: a page to read's menu. `itsRightClickOffersNoActOnTheNote` |
+| What stands over a waiting page (the take panel, comments, the ceremonies, the commit field, the board's own sheets held on its model) | each acts on the note she left | FIXED: they close as the pane starts to wait, as they do when it leaves |
+| Write's take panel (`WriteTakesPanel`) | a sixth routed-command handler, an attachment, an authority of its own | NOT A CLAIM of a waiting pane: Write closes it as the pane starts to wait, and it lets go as it goes |
+| A surface that ARRIVES in a pane that waits | the arrival read "the note's current block" from the router, which speaks for the registered note alone | FIXED: it lands on this run's place in its own note, with no reveal and no flash. `aSurfaceBornInAWaitingPaneClaimsNothing` |
+
+**Observed and left alone, for U1b or U2:** a sheet a VIEW holds in its own state (a lens name, a diff, a picker, the tray over Read and Blocks) does not close when its pane starts to wait; a waiting board's panes keep their own right-click menu; Blocks, Compare and Canvas run structural acts that take no latch at all, today as before.
 
 ## THE ARCHITECT'S RULING on Batch 0's proposal (2026-12-24 — the gate closes; build shape B)
 
