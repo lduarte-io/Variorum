@@ -595,10 +595,10 @@ final class CommandRouter {
     /// post, consumed by the arriving detail's registration.
     ///
     /// Why parking is needed at all: the ⌫ badge lives on the pane's context
-    /// bar, ABOVE the detail, and an UNFOCUSED pane renders read-cheap — no
-    /// `PostDetailView`, no inspector, nothing registered. So the badge
-    /// focuses its pane first and the request waits the one runloop the mount
-    /// takes.
+    /// bar, ABOVE the detail, and a pane that is not the live one has
+    /// registered nothing — its detail waits, or is not mounted at all. So the
+    /// badge focuses its pane first and the request waits the beat the
+    /// registration takes.
     var pendingTrayRequest: TrayRequest?
 
     /// **Routes a tray request to the mounted detail's inspector.**

@@ -18,12 +18,12 @@
 //     window, and its navigation doors (⌥⌘[, ⌥⌘], ⌘⇧1…9, Open Beside, the
 //     context-bar fold) act on *the key window's* workspace. It reads
 //     `activeRouter`.
-//  2. **The key-window mount gate.** `PaneMount` gained the window's
-//     key-ness as a second input (the architect's ruling (b)): exactly one
-//     pane, in exactly one window, mounts a live surface — which is what
+//  2. **The key-window mount gate.** The window's key-ness is an input of
+//     `PaneMount.kind`: exactly one pane, in exactly one window, is live, and
+//     a window that is not key mounts no surface at all — which is what
 //     keeps `CommandRouter`'s single detail registration, its LIFO handler
 //     stack and `EditorRouter.active` correct at app scale, exactly as the
-//     pane-level mount rule keeps them correct inside one window.
+//     pane's own verdict keeps them correct inside one window.
 //
 //  ── THE KEY IS STICKY, AND THAT IS A RULING ──────────────────────────────
 //  The architect's condition (3): the key-ness input is **LAST-KNOWN-KEY,

@@ -8,13 +8,12 @@
 //  potentially ever. takes is more of a main editing space so it's more
 //  important to see that rpeserved."*
 //
-//  WHY THIS FILE EXISTS AT ALL. An unfocused pane may not mount an authority
-//  owner or a routed-command handler (`PaneMount`'s whole rule), and every
-//  non-Write board is one or both — so batch 1's L5 could only give the
-//  un-live pane a mode LABEL, and a pane she left in Takes still rendered
-//  plain read text. This is the FIRST read-only twin P-3 has grown since
-//  `ReadPostView`, built to the same shape and for the same reason
-//  (`SpreadBookView`'s non-live takes page is the shipped precedent).
+//  WHY THIS FILE EXISTS AT ALL. A pane that draws the read tier
+//  (`PaneMount.Kind.readCheap`) mounts no authority owner and no
+//  routed-command handler, and the Takes board is both — so a note left in
+//  Takes needs a read-only twin there, or its pane shows plain read text
+//  under a label that says takes. Built to `ReadPostView`'s shape and for the
+//  same reason (`SpreadBookView`'s non-live takes page is the precedent).
 //
 //  WHAT IT DELIBERATELY IS NOT: it owns no `PaneTextAuthority`, registers no
 //  command handler, mounts no TK2 surface and offers no gesture — so the
