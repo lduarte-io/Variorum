@@ -3,25 +3,24 @@ import GRDB
 import Testing
 @testable import VariorumCore
 
-/// VX-1334 — a change made right after an upload whose reply was lost is
-/// dropped at the next sync. The upload lands on the server, whose version of
-/// the row rises; the device never hears so (its row keeps its old version,
-/// still queued); she then changes the row again. The device's next sync
-/// meets its own landed row above its local version — in the download, or as
-/// the current row that answers a refused upload — and merges it by SyncSpec
-/// §6: the server's row wins whole, so a changed detail is dropped with the
-/// queue entry and never uploads, and a take's newer words move into a
-/// conflict take while the older ones take the row back.
+/// VX-1334 — a change made right after an upload whose reply was lost stands.
+/// The upload lands on the server, whose version of the row rises; the device
+/// never hears so (its row keeps its old version, still queued); she then
+/// changes the row again. The device's next sync meets its own landed row
+/// above its local version — in the download, or as the current row that
+/// answers a refused upload — and knows it for its own by what it wrote down
+/// before the call (`SentRows`, `SyncEngine.meetServerRow`): her change
+/// stands, uploads, and both devices end on it. For a take's words, no
+/// conflict take is minted against herself.
 ///
-/// The first two pins are a NEW row's first upload (its local version is 0);
-/// the randomized tag-fold test sets that state aside from its colour check
-/// (`TagPathFoldSoakTests`, the ORACLE's I5). The pins after them are rows
-/// both devices have held for a while, on the wire-shaped road
-/// (`WireShapedTransport`), met by either half of a sync (`NextSync`).
+/// The first two pins are a NEW row's first upload (its local version is 0).
+/// The pins after them are rows both devices have held for a while, on the
+/// wire-shaped road (`WireShapedTransport`), met by either half of a sync
+/// (`NextSync`).
 ///
-/// Every red assertion is a known issue naming VX-1334, one assertion to an
-/// issue in the later pins, so the day a road is mended — or only part of one
-/// — this suite fails loud.
+/// One shape is HELD, each of its assertions a known issue: her delete's
+/// reply lost, then a put-back. The delete wins, by D-4's condition 4, which
+/// P-1334-1 decides.
 @Suite("VX-1334 — a change made right after an upload whose reply was lost")
 struct LostReplyChangeTests {
     /// The tag-colour road by hand (the randomized test's seed 131): B mints
@@ -46,27 +45,22 @@ struct LostReplyChangeTests {
                 "B never heard that it landed")
         try b.with { ops, _ in try ops.setTagColor(tag, .token(.clay)) }
 
-        _ = try await b.pull()
-        let (colour, queued) = (try tagColour(b, tag), try b.outboxContains("tag", tag))
-        withKnownIssue("VX-1334: B's pull merges its own landed row server-wins and drops the colour") {
-            #expect(colour == "clay", "her colour survives B's next pull")
-            #expect(queued, "and is still waiting to upload")
-        }
+        let pulled = try await b.pull()
+        #expect(pulled.ownUploadsKept == 1, "B met its own landed tag row and knew it")
+        #expect(try tagColour(b, tag) == "clay", "her colour survives B's next pull")
+        #expect(try b.outboxContains("tag", tag), "and is still waiting to upload")
         try await productionQuiescence([a, b], server: server)
         try convergedByteIdentical([a, b])
         for client in [a, b] {
             #expect(try liveWearings(client, note: note) == [tag], "\(client.name)")
-            let colour = try tagColour(client, tag)
-            withKnownIssue("VX-1334: the colour never uploaded") {
-                #expect(colour == "clay", "\(client.name): her colour")
-            }
+            #expect(try tagColour(client, tag) == "clay", "\(client.name): her colour")
         }
     }
 
-    /// The CONFIRM pin: the same road for one detail of another table, a
-    /// note's title. B makes a note; the whole upload lands but its reply is
-    /// lost; B retitles the note before its next sync. Red: the road is every
-    /// row's, not the tag colour's alone.
+    /// The same road for one detail of another table, a note's title: B makes
+    /// a note; the whole upload lands but its reply is lost; B retitles the
+    /// note before its next sync. The road is every row's, not the tag
+    /// colour's alone.
     @Test func aTitleSetOnANoteWhoseUploadReplyWasLostSurvivesTheNextSync() async throws {
         let server = FakeSyncServer()
         let a = try SyncClient(name: "A", prefix: "AA", transport: server)
@@ -81,21 +75,16 @@ struct LostReplyChangeTests {
                 "B never heard that it landed")
         try b.with { ops, _ in try ops.renameContainer(note, title: "final") }
 
-        _ = try await b.pull()
-        let (title, queued) = (
-            try b.db.fetchString("SELECT title FROM container WHERE id = ?", [note]),
-            try b.outboxContains("container", note))
-        withKnownIssue("VX-1334: B's pull merges its own landed row server-wins and drops the title") {
-            #expect(title == "final", "her title survives B's next pull")
-            #expect(queued, "and is still waiting to upload")
-        }
+        let pulled = try await b.pull()
+        #expect(pulled.ownUploadsKept == 1, "B met its own landed note row and knew it")
+        #expect(try b.db.fetchString("SELECT title FROM container WHERE id = ?", [note]) == "final",
+                "her title survives B's next pull")
+        #expect(try b.outboxContains("container", note), "and is still waiting to upload")
         try await productionQuiescence([a, b], server: server)
         try convergedByteIdentical([a, b])
         for client in [a, b] {
-            let title = try client.db.fetchString("SELECT title FROM container WHERE id = ?", [note])
-            withKnownIssue("VX-1334: the title never uploaded") {
-                #expect(title == "final", "\(client.name): her title")
-            }
+            #expect(try client.db.fetchString("SELECT title FROM container WHERE id = ?", [note]) == "final",
+                    "\(client.name): her title")
         }
     }
 
@@ -112,12 +101,12 @@ struct LostReplyChangeTests {
         try await world.upload(landing: [note])
         try world.b.with { ops, _ in try ops.renameContainer(note.id, title: "second") }
 
-        try await world.sync(next, meeting: note)
-        held(try world.value("title", of: note, on: world.b), is: .text("second"), "her title after B's next sync")
-        held(try await world.isOnItsWay(note, "title", .text("second")), is: true, "her title waits or has uploaded")
+        #expect(try await world.sync(next, meeting: note) > 0, "B knew its own upload")
+        #expect(try world.value("title", of: note, on: world.b) == .text("second"), "her title after B's next sync")
+        #expect(try await world.isOnItsWay(note, "title", .text("second")), "her title waits or has uploaded")
         try await world.settle()
         for client in world.both {
-            held(try world.value("title", of: note, on: client), is: .text("second"), "\(client.name): her title")
+            #expect(try world.value("title", of: note, on: client) == .text("second"), "\(client.name): her title")
         }
     }
 
@@ -147,12 +136,12 @@ struct LostReplyChangeTests {
             .columns["churn_accumulator"] == .integer(5), "one number, two spellings")
         try world.b.with { ops, _ in try ops.renameContainer(note.id, title: "final") }
 
-        try await world.sync(next, meeting: note)
-        held(try world.value("title", of: note, on: world.b), is: .text("final"), "her title after B's next sync")
-        held(try await world.isOnItsWay(note, "title", .text("final")), is: true, "her title waits or has uploaded")
+        #expect(try await world.sync(next, meeting: note) > 0, "B knew its own upload")
+        #expect(try world.value("title", of: note, on: world.b) == .text("final"), "her title after B's next sync")
+        #expect(try await world.isOnItsWay(note, "title", .text("final")), "her title waits or has uploaded")
         try await world.settle()
         for client in world.both {
-            held(try world.value("title", of: note, on: client), is: .text("final"), "\(client.name): her title")
+            #expect(try world.value("title", of: note, on: client) == .text("final"), "\(client.name): her title")
             #expect(try world.value("working_text", of: take, on: client) == .text("One two three four five. Six."),
                     "\(client.name): the words she typed, which nothing changed since")
             #expect(try world.conflictTakes(on: client) == 0, "\(client.name)")
@@ -175,14 +164,14 @@ struct LostReplyChangeTests {
         try world.b.with { ops, _ in try ops.autosave(take.id, text: "One. Two. Three.", charDelta: 7) }
 
         let newest = SyncValue.text("One. Two. Three.")
-        try await world.sync(next, meeting: take)
-        held(try world.value("working_text", of: take, on: world.b), is: newest, "her words after B's next sync")
-        held(try await world.isOnItsWay(take, "working_text", newest), is: true, "her words wait or have uploaded")
-        held(try world.conflictTakes(on: world.b), is: 0, "conflict takes after B's next sync")
+        #expect(try await world.sync(next, meeting: take) > 0, "B knew its own upload")
+        #expect(try world.value("working_text", of: take, on: world.b) == newest, "her words after B's next sync")
+        #expect(try await world.isOnItsWay(take, "working_text", newest), "her words wait or have uploaded")
+        #expect(try world.conflictTakes(on: world.b) == 0, "conflict takes after B's next sync")
         try await world.settle()
         for client in world.both {
-            held(try world.value("working_text", of: take, on: client), is: newest, "\(client.name): her words")
-            held(try world.conflictTakes(on: client), is: 0, "\(client.name): conflict takes")
+            #expect(try world.value("working_text", of: take, on: client) == newest, "\(client.name): her words")
+            #expect(try world.conflictTakes(on: client) == 0, "\(client.name): conflict takes")
         }
     }
 
@@ -200,12 +189,12 @@ struct LostReplyChangeTests {
         try await world.upload(landing: [take])
         try world.b.with { ops, _ in try ops.lockVariant(take.id) }
 
-        try await world.sync(next, meeting: take)
-        held(try world.value("locked", of: take, on: world.b), is: .integer(1), "her lock after B's next sync")
-        held(try await world.isOnItsWay(take, "locked", .integer(1)), is: true, "her lock waits or has uploaded")
+        #expect(try await world.sync(next, meeting: take) > 0, "B knew its own upload")
+        #expect(try world.value("locked", of: take, on: world.b) == .integer(1), "her lock after B's next sync")
+        #expect(try await world.isOnItsWay(take, "locked", .integer(1)), "her lock waits or has uploaded")
         try await world.settle()
         for client in world.both {
-            held(try world.value("locked", of: take, on: client), is: .integer(1), "\(client.name): her lock")
+            #expect(try world.value("locked", of: take, on: client) == .integer(1), "\(client.name): her lock")
             #expect(try world.value("working_text", of: take, on: client) == .text("One. Two."), "\(client.name)")
             #expect(try world.conflictTakes(on: client) == 0, "\(client.name)")
         }
@@ -247,15 +236,15 @@ struct LostReplyChangeTests {
             try ops.renameContainer(two.id, title: "two, third")
         }
 
-        try await world.sync(.round, meeting: two)
+        #expect(try await world.sync(.round, meeting: two) == 2, "B knew each note's upload, an earlier sending and the last")
         for (note, newest) in [(one, SyncValue.text("one, third")), (two, .text("two, third"))] {
-            held(try world.value("title", of: note, on: world.b), is: newest, "her title after B's next round")
-            held(try await world.isOnItsWay(note, "title", newest), is: true, "her title waits or has uploaded")
+            #expect(try world.value("title", of: note, on: world.b) == newest, "her title after B's next round")
+            #expect(try await world.isOnItsWay(note, "title", newest), "her title waits or has uploaded")
         }
         try await world.settle()
         for client in world.both {
-            held(try world.value("title", of: one, on: client), is: .text("one, third"), "\(client.name): note one")
-            held(try world.value("title", of: two, on: client), is: .text("two, third"), "\(client.name): note two")
+            #expect(try world.value("title", of: one, on: client) == .text("one, third"), "\(client.name): note one")
+            #expect(try world.value("title", of: two, on: client) == .text("two, third"), "\(client.name): note two")
         }
     }
 
@@ -277,14 +266,14 @@ struct LostReplyChangeTests {
         try await world.upload(dyingAfterRows: 1, landing: [landed], leaving: [stranded])
         try world.b.with { ops, _ in try ops.renameContainer(landed.id, title: "one, second") }
 
-        try await world.sync(.round, meeting: landed)
-        held(try world.value("title", of: landed, on: world.b), is: .text("one, second"), "her title after the round")
-        held(try await world.isOnItsWay(landed, "title", .text("one, second")), is: true,
-             "her title waits or has uploaded")
+        #expect(try await world.sync(.round, meeting: landed) == 1, "B knew the row that landed")
+        #expect(try world.value("title", of: landed, on: world.b) == .text("one, second"),
+                "her title after the round")
+        #expect(try await world.isOnItsWay(landed, "title", .text("one, second")), "her title waits or has uploaded")
         #expect(try await world.serverText(of: stranded, "title") == "two, first", "the stranded row uploaded")
         try await world.settle()
         for client in world.both {
-            held(try world.value("title", of: landed, on: client), is: .text("one, second"), "\(client.name)")
+            #expect(try world.value("title", of: landed, on: client) == .text("one, second"), "\(client.name)")
             #expect(try world.value("title", of: stranded, on: client) == .text("two, first"), "\(client.name)")
         }
     }
@@ -295,7 +284,9 @@ struct LostReplyChangeTests {
     /// puts the note back before the next sync. The note, its block, its take
     /// and its placement each went up dead and come back to a device where
     /// they live again: the server's delete wins each row, and the note is
-    /// back in the Trash on both devices.
+    /// back in the Trash on both devices, whole, where one Put back returns
+    /// it. HELD, one assertion to a known issue: P-1334-1 decides whether the
+    /// put-back should stand instead (`isOwnDeleteMeetingAPutBack`).
     @Test(arguments: NextSync.allCases)
     func aNotePutBackAfterADeleteWhoseReplyWasLostStaysPutBack(next: NextSync) async throws {
         let world = try LostReplyWorld(next)
@@ -473,13 +464,43 @@ struct LostReplyWorld {
 
     var both: [SyncClient] { [a, b] }
 
-    init(_ next: NextSync = .round) throws {
+    /// `clocksAheadBy`: how far each device's clock runs ahead, for a pin
+    /// that needs B's row the earlier-made. `storesIn`: on-disk stores in that
+    /// scratch folder instead of in-memory ones.
+    init(
+        _ next: NextSync = .round, clocksAheadBy: (a: TimeInterval, b: TimeInterval) = (0, 1000),
+        storesIn scratch: RestoreScratch? = nil
+    ) throws {
         hidesNewRows = next == .roundInsideTheHiddenWindow
         server = FakeSyncServer(visibilityHorizon: hidesNewRows ? 2 : 0)
         faults = FaultInjectingTransport(server: server)
-        a = try SyncClient(name: "A", prefix: "AA", transport: WireShapedTransport(server))
+        a = try SyncClient(
+            name: "A", prefix: "AA", transport: WireShapedTransport(server), clockOffset: clocksAheadBy.a,
+            storeURL: scratch.map(Self.storeOfA))
         b = try SyncClient(
-            name: "B", prefix: "BB", transport: WireShapedTransport(faults), clockOffset: 1000, seed: 2)
+            name: "B", prefix: "BB", transport: WireShapedTransport(faults), clockOffset: clocksAheadBy.b, seed: 2,
+            storeURL: scratch.map(Self.storeOfB))
+    }
+
+    private static func storeOfA(_ scratch: RestoreScratch) -> URL { scratch.url("a.sqlite") }
+    private static func storeOfB(_ scratch: RestoreScratch) -> URL { scratch.url("b.sqlite") }
+
+    /// Closes B's on-disk store and opens it again, on the same faulty road.
+    /// A prefix of its own: the id counter starts over with the client.
+    func reopenB(in scratch: RestoreScratch) throws -> SyncClient {
+        #expect(b.db.asRebindable().binding.lock().closedCleanly, "B's store closed")
+        return try SyncClient(
+            name: "B", prefix: "BC", transport: WireShapedTransport(faults), clockOffset: 5000, seed: 4,
+            storeURL: Self.storeOfB(scratch))
+    }
+
+    /// Closes both on-disk stores and opens them again.
+    func reopenBoth(in scratch: RestoreScratch) throws -> [SyncClient] {
+        #expect(a.db.asRebindable().binding.lock().closedCleanly, "A's store closed")
+        let reopenedA = try SyncClient(
+            name: "A", prefix: "AC", transport: WireShapedTransport(server), clockOffset: 5000, seed: 3,
+            storeURL: Self.storeOfA(scratch))
+        return [reopenedA, try reopenB(in: scratch)]
     }
 
     /// Production rounds until both devices are quiet, then one library on
@@ -518,25 +539,31 @@ struct LostReplyWorld {
     }
 
     /// B's next sync, and the proof that it met `row` by the road named.
-    func sync(_ next: NextSync, meeting row: RowRef) async throws {
+    /// Returns how many of its own uploads it knew and kept its rows over.
+    @discardableResult
+    func sync(_ next: NextSync, meeting row: RowRef) async throws -> Int {
         let landed = try #require(await server.currentSeq(table: row.table, rowID: row.id))
         let uploadsBefore = await faults.pushCalls
         switch next {
         case .download:
-            _ = try await b.pull()
+            let pulled = try await b.pull()
             #expect(try b.cursor() >= landed, "the download reached the row")
+            return pulled.ownUploadsKept
         case .round:
-            _ = try await productionRound(b)
+            let round = try await productionRound(b)
             #expect(try b.cursor() >= landed, "the round's download reached the row")
+            return round.pull.ownUploadsKept + round.push.ownUploadsKept
         case .upload:
-            _ = try await b.push()
+            let pushed = try await b.push()
             #expect(try b.cursor() < landed, "no download had met the row")
             #expect(await faults.pushCalls > uploadsBefore, "the upload ran")
+            return pushed.ownUploadsKept
         case .roundInsideTheHiddenWindow:
             let round = try await productionRound(b)
             #expect(round.pull.applied + round.pull.merged == 0, "the download brought nothing")
             #expect(try b.cursor() < landed, "no download had met the row")
             #expect(await faults.pushCalls > uploadsBefore, "the upload ran")
+            return round.pull.ownUploadsKept + round.push.ownUploadsKept
         }
     }
 
