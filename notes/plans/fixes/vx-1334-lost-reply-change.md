@@ -6,6 +6,8 @@
 
 *Written at the closeout. Until then: section 8 (LIVE STATUS) is the state, sections 2 to 4 are the mechanism, the design and her rulings as they stand.*
 
+**What "fixed" does not cover, to be said in the handoff's first lines too:** a change made on ANOTHER device in the gap still wins the row whole, and her second change is dropped, today and after this fix. That is VX-1279. Pin `LostReplyStandingRuleTests/anotherDevicesChangeInTheGapStillWinsTheRowWhole` holds it.
+
 ## 1. Kickoff, for a fresh session
 
 Read, in this order: `CLAUDE.md` and its loaded canon; `notes/SyncSpec.md` whole; `notes/sync-postmortem-fragments.md`; `notes/SessionResiliencyProtocol.md`; this file whole (the effort is open, so whole, not only the first section). Then `git -C ~/dev/variorum-vx-1334 status` and `git log --oneline -8`, and section 8 here. The ticket is VX-1334 on the Linear board; the sibling it must not swallow is VX-1279. Nothing is built before section 4 holds her ruling.
@@ -98,9 +100,81 @@ The rule in one sentence: **a row arriving from the server that is identical to 
 
 SyncSpec §3 (the new local-only table), §4 (the check values written before the call; a refused upload whose current row is this device's own), §5 (the echo guard's second half), §6 (the metadata row's sentence and the text row's); AppSpec §7's local-only list. The dated narrative goes to `notes/AppSpecRecord.md`.
 
+### 3.6 The build design (the architect's, inside R-1334-1; read cold before it is built)
+
+Section 3.2 says the rule as it was put to her. This section says how it is built. Where batch 0's record corrected section 3.2 (one check value per row is not enough), this section is the corrected text.
+
+**D-1 — the table.** Local-only, the class of `sync_row_seq` and `sync_pull_stage`, by local migration `v1_41` under a name of its own (`v1_41_sync_sent`):
+
+```sql
+CREATE TABLE sync_sent (
+  table_name TEXT NOT NULL,
+  row_id     TEXT NOT NULL,
+  digest     TEXT NOT NULL,
+  PRIMARY KEY (table_name, row_id, digest)
+) WITHOUT ROWID;
+```
+
+It is a SET per row: every sending of the row whose outcome this device has not learned. Not one value per row: after a lost reply the row's base is stale, so the server can be holding an earlier sending than the last one (batch 0, pin f). It follows `SyncPullStageSchema`'s shape (a schema type holding the name and the DDL), joins `SyncSchema.localOnlyTables` (so the plaintext export drops it and the completeness walk pins it) and `LocalMachineryRecreation`. The schema commit goes in before the code that uses it. If the table ever needed the wire, that would be a lockstep event and is outside this effort.
+
+**D-2 — the digest.** One pure function on `SyncRow` (unit-tested alone): SHA-256, in hex, over a canonical byte form of the table name, the row id and the row's columns.
+
+- Columns in name order. A column whose value is NULL is left out, so a missing column and a NULL one are the same row.
+- Text by its exact bytes, length-prefixed, so no two different rows share a byte form.
+- **Numbers by value:** an integer and a whole-valued REAL are one value, and -0 is 0. The device reads `churn_accumulator` as a REAL and the server answers it as an integer, on EVERY note's row (batch 0, deliverable 1). A fractional REAL is written as Swift's shortest round-trip text of the double.
+- `sync_version` is not in it (it rides outside `columns`).
+
+The digest is computed on rows as the engine holds them inland: before sealing on the way out, after opening on the way in.
+
+**D-3 — written before the call.** In `push`, for each chunk, after the chunk is cut and before the server is called, one write transaction inserts a digest for every row of the chunk (`INSERT OR IGNORE`). If that write fails the chunk is not sent. Written before, not after a failure, so a quit or a suspension while the request is out leaves it in place (E11).
+
+**D-4 — the rule has one home.** One function, in `Sync/Merge.swift`, that both seams call where they call `merge` today. Given the dirty local row and the server's row:
+
+1. **The server's row is one this device sent** (its digest is in `sync_sent` for that row): the local row is left exactly as it is. Its `sync_version` becomes the server's (in apply mode, so nothing re-enqueues), the server seq is recorded, and the row's `sync_sent` entries are deleted. The outbox entry is cleared only when the local row's own digest equals the server's (nothing left to send). No row is written, no conflict take is minted, no repair runs.
+2. **Otherwise:** `merge`, byte for byte as today, and then the row's `sync_sent` entries are deleted (the server's state has moved past anything this device sent).
+
+The two call sites:
+
+- **The download's row loop,** after the echo guard, in place of the direct `merge` call.
+- **A refused upload,** FIRST among the reject branch's checks: before the deferral of a server-deleted row against a live local row at version 0, and before the straggler check. Both of those guard the landing of a server row, and an own upload lands nothing. A row those guards then DEFER keeps its `sync_sent` entries: its fate is still unknown and the next download meets it.
+
+Where else `sync_sent` is cleared: `recordAccepted` (always, for the accepted row); a refusal with no current row (the server has no such row, so it holds nothing this device sent); a purge, with the family (`PurgeFamily.deleteLocal`, the place that already takes the outbox entries); `resyncReinitialize` (the whole table).
+
+**D-5 — the download's two "arriving dead" sets leave an own upload out.** Before its row loop the download collects the batch's tombstones (`arrivingDeadIDs`, and for tags `arrivingDeadTagVersions`, which the tag fold's B1 reads as "the batch already knows this rival is dead"). A tombstone that case 1 will recognize is not a death the batch delivers: if she put the thing back, the local row stays live. So a tombstoned arriving row that is in the outbox and matches `sync_sent` is left out of both sets. The cost is one indexed read per arriving tombstone that has a change waiting.
+
+**D-6 — the invariant.** After every engine transaction, every `sync_sent` row names a row that is in `sync_outbox`. So at quiescence the table is empty. The shared convergence helper (`convergedByteIdentical`) asserts the invariant for every client, so every convergence suite checks it, the randomized test included.
+
+**D-7 — counting.** A recognized own upload counts where it counts today (`PullReport.merged`, `PushReport.rejected`), so no existing expectation moves, and in one new additive counter on each report, which the pins read for positive activity.
+
+**D-8 — what the fix does not touch.** `merge`'s body and its helpers; every repair; the echo guard; the drain's order, chunks and holds; the pull stage; the wire; every existing field of both reports; every face.
+
+**D-9 — why a wrong "this is mine" cannot lose anything.** Case 1 fires only when the server's row is byte-for-byte, in canonical form, a row this device composed, and no merge of this row with another device's content has happened since (case 2 clears the set). Everything in the local row that differs from it was written on this device afterwards: her acts, or a repair or a cascade that the engine itself made and enqueued. So the server's row holds nothing the local row has not already replaced. A stale entry (a sending that never landed; a set carried in a restored copy) can match only a row with that same content, and the same holds. A digest that fails to match falls to case 2, which is today's behaviour.
+
+#### Review foci (written before any of it is built)
+
+1. **D-9's claim.** Find a state where case 1 fires and something another device wrote, or something this device should have taken from the server's row, is lost, resurrected or left unpushed. In particular: an entry that survives a path where the local row was overwritten by another device's content.
+2. **The set's life (D-4).** A path where entries are cleared too early (so a later own upload is taken as news) or are never cleared (D-6 broken): the drain's holds and deferrals, a purge outcome mid-chunk, a stalled download, a round cancelled between the digest write and the call, the fold's pre-pass.
+3. **The refused upload's order.** Case 1 running before the two deferrals: is there a refused row for which the deferral's reasoning still needs to hold even though the server's row is this device's own?
+4. **D-5.** With an own tombstone left out of the two sets: the orphan repair's two directions, B1 and the Journal keeper's legs. And the reverse: is leaving it IN ever needed?
+5. **Skipping the landing.** `writeResolvedRow` runs the inline repairs for an arriving row and feeds `touched` for the post-batch repairs. Case 1 skips both. Name any repair whose occasion is "this row arrived" that a recognized own upload must still trigger.
+6. **The digest (D-2).** Any synced column whose value the server can answer in a form the canonical form does not equate (the mirror's column types against the registry), and any two different rows the canonical form equates.
+7. **The randomized tag-fold test.** With its set-aside for this class removed, does any weave of its own acts now turn an invariant red under this design, by reading?
+8. **Cost.** Anything here that grows with the library and not with one upload call or one download.
+
 ## 4. Her rulings
 
-*None yet. The call (section 3.2) and the riders were put to her on 2026-12-23 in this effort's tab. Her words land here the turn she gives them, as R-1334-1 onward.*
+Both were put to her by the question tool in this effort's tab on 2026-12-23 at 23:20 MST, each with its context inside the question, and her answers were read by the session on 2026-12-24 at 01:40. She answered by choosing an option; she added no words of her own.
+
+**R-1334-1 — the rule.** Asked: "Sync fix VX-1334: what should a device do when its own earlier upload comes back? (This changes one sync rule for every kind of row. Nothing you see in the app changes.) … Which rule do you want?", with the three probe cases of section 2 in the question. She chose **"Remember what was sent (Recommended)"**. That option read, whole: "Before each upload the device notes a short check value for every row it sends. A row coming back from the server that is identical to one this device sent is its own upload and never replaces your later change. Anything else is handled exactly as today. Fixes new rows, old rows and text (no conflict take against yourself). Needs one small table on each device only: no server change, nothing to deploy. Limit: if ANOTHER device changed the same row in the gap, today's rule still applies. That is VX-1279 and is not fixed here." The options she did not choose: "Go by version numbers" (section 3.2's B, with its corner) and "Talk it through first".
+
+- This rules option A of section 3.2 and the one local-only table it needs.
+- It rules nothing for two devices changing one row. That stays VX-1279.
+
+**R-1334-2 — riders.** Offered: VX-969, VX-1121, and "VX-1279, design only". She chose **"None (Recommended)"**. The three tickets stay on the board as they are.
+
+**Shown to her afterwards, as notices that need no answer** (her questions page, 2026-12-24): the competing-edit case of pin i beside the lost-reply case, in an example; and that a put-back after a lost delete stays put back once the fix lands.
+
+**How questions reach her from here on:** in plain chat in this tab and in the effort's file on her questions page, never by the question tool. The dialog held this session for two hours twenty minutes; it read no message and no builder result while it waited.
 
 ## 5. Acceptance — one unit, and its evidence
 
@@ -114,6 +188,13 @@ SyncSpec §3 (the new local-only table), §4 (the check values written before th
 4. **The whole core package**, then the hosted suites that drive real rounds on the Mac and the phone, at a stage window.
 5. **One real round on the real server**, on the dev store's test accounts (`Tools/WalkKit/first-run-walk.sh`). Main's builds speak marker 16 and production is at 15 until the 1.7 release's server update, so this can run only after that update. The merge waits for the release anyway.
 
+### 5a. Objections — each with an owner and the retest that settles it; only the one who raised it, or a fresh reader, closes it
+
+| # | Raised by | The objection | Owner | The retest | State |
+|---|---|---|---|---|---|
+| O-1 | The scope challenge read before the effort started (a reader outside this effort), 2026-12-23 | Two devices that agree can still agree on the older value; and a fix can keep her later change and still overwrite another device's real edit made in the gap | The orchestrator | Lose the reply; change a title and a tag, separately; download-first and upload-first; with and without another device's edit in the gap. Check on BOTH devices: the values, the conflict take or the recovery where text is involved, an empty outbox, and the same after both stores are closed and reopened | OPEN. Batch 0 holds the title without a remote edit (pins a, b, e), the remote edit for a title (pin i) and "both devices on her later change" in every pin. Batch 1 owes: the tag; the remote edit on both roads and for text; the reopen. Closed by the fresh reader at ready-to-merge, never by this effort |
+| O-2 | The orchestrator, 2026-12-24 | How the real server writes a fractional number back is proven by no in-process test (E15) | The orchestrator | A real-server round that returns such a row. Only canvas positions carry fractions, and Canvas is a Debug-only mode, so no released build writes one | OPEN, and it stays open unless a throwaway server is made: no lost reply can be staged on the real server without one. Shown to her as a notice with the cost |
+
 ## 6. Environment traps (binding; every batch brief carries this section verbatim)
 
 - Work ONLY in `~/dev/variorum-vx-1334` on branch `vx-1334-lost-reply-change`. Never switch `~/dev/variorum` off `main`; never commit from it.
@@ -121,6 +202,9 @@ SyncSpec §3 (the new local-only table), §4 (the check values written before th
 - Headless `swift build` / `swift test` on the core package never needs the stage; a whole-package run is prefixed `SWT_EXPERIMENTAL_MAXIMUM_PARALLELIZATION_WIDTH=24`. EVERY `xcodebuild test` run, every simulator boot and anything on screen needs a HELD stage claim: the ORCHESTRATOR requests it from the stage coordinator (claim `vx-1334`). An implementer never claims the stage itself; it ends its turn with the hosted runs listed as OWED and the exact `-only-testing` TYPE names. `xcodebuild build-for-testing` compiles without the runner and needs no stage.
 - Mac tests from `App/Variorum/`: `xcodebuild -scheme Variorum -destination 'platform=macOS'` with suite-level `-only-testing` (TYPE names, as a zsh ARRAY); confirm the "Test run with N tests" line; "Executed 0" is no verdict; "Restarting after unexpected exit" means a missing verdict. Never add a custom build configuration. zsh `pipestatus`.
 - Swift Testing's "Test run with N tests" counts skipped tests: read the `skipped` lines before claiming a gated suite ran.
+- **Every build and test starts low-priority:** `taskpolicy -b swift build -j 4`, `taskpolicy -b swift test -j 4 …`. One at a time. A whole-package core run is allowed at a batch's END only, width 24, also under `taskpolicy -b`. An implementer and a reviewer run NO `xcodebuild` of any kind (other sessions and the release hold that road tonight): list `build-for-testing` and every hosted suite as OWED to the orchestrator.
+- **Never build the Mac app in Release.** A plain Release build registers a copy under the author's real bundle id. The stage coordinator places the one safe Release compile at the merge request.
+- **Nothing that raises a system prompt on the shared screen:** no debugger (`lldb` among them) and no tool that makes macOS ask for a password or a permission. If such a prompt appears, nobody types a password: stop and report it in your final message at once.
 - A build is stopped only by the PID your own command started. Never `pkill` or `killall` by pattern.
 - The resiliency protocol binds (`notes/SessionResiliencyProtocol.md`): commit per coherent piece and push after every commit (the pre-push guard runs; a refusal is fixed in the commits, never bypassed); the batch record's LIVE STATUS written at the START and flipped in the same commit as each piece; unverified claims marked PENDING; synchronous foreground waits only (poll a log with a `grep -q … && break; sleep 5` loop; never end a turn waiting on a background run); never spawn subagents except ONE Sonnet at a time for external facts, read-only; commit before any behavioural revert, announce the revert in the record first, restore with `git restore --staged --worktree <file>` and verify by `git diff`.
 - Other sessions share this machine and other worktrees share this repository: stage and commit by explicit path only, never `git add -A` or `git commit -a`.
@@ -196,15 +280,18 @@ SyncSpec §3 (the new local-only table), §4 (the check values written before th
 | 0a | Preflight; the worktree and branch; the in-flight row (on `main` inside `e5661b292`, carried by another effort's kickoff commit made in the same minute); the announce to the stage coordinator; the `Sync/` slot's grant; the ticket In Progress | DONE |
 | 0b | The trace and the probe (section 2) | DONE |
 | 0c | The design memo (section 3) and this record | DONE (this commit) |
-| 0d | The call and the riders put to her | ASKED 2026-12-23; waiting |
+| 0d | The call and the riders put to her | DONE — R-1334-1 (remember what was sent), R-1334-2 (no riders); section 4 |
+| 0e | The build design (section 3.6) and its cold read | IN PROGRESS |
 | 1 | Batch 0 — the failing replays (pins only; no production line) | DONE — BATCH 0 RECORD in section 9: 120 new red assertions held, the put-back confirmed, the pins that must not move green |
-| 2 | Batch 1 — the fix, to her ruling | NOT STARTED — waits on section 4 |
+| 2 | Batch 1 — the fix, to her ruling | NOT STARTED — waits on 0e. Migration number `v1_41` granted by the stage coordinator (2026-12-24 01:41), a name of its own |
 | 3 | The review ladder | NOT STARTED |
 | 4 | The hosted suites at a stage window; the gate | NOT STARTED |
 | 5 | The real round on the test accounts | WAITS on the 1.7 release's server update |
 | 6 | Closeout (canon lines as ruled, the record's first section, the handoff, the PR queued with the stage coordinator) | NOT STARTED |
 
-**Riders offered at kickoff** (open Castle & sync tickets near this code; hers to add): VX-969 (three apply-time repairs still rank by each device's own server sequence; the measure to move them to is already ratified), VX-1121 (a device's own pushed rows come back in its next download and cost a second download call), VX-1279 (two devices changing different details of one row; needs a design of its own). Her answer lands in section 4.
+**Riders offered at kickoff** (open Castle & sync tickets near this code; hers to add): VX-969 (three apply-time repairs still rank by each device's own server sequence; the measure to move them to is already ratified), VX-1121 (a device's own pushed rows come back in its next download and cost a second download call), VX-1279 (two devices changing different details of one row; needs a design of its own). **She added none (R-1334-2).**
+
+**Verified by the orchestrator, not trusted (2026-12-24):** batch 0's eight commits `aee855c32`…`eb3ad8e75` are on the branch and pushed, the tree clean; its record read whole; `Sources/` untouched (`git diff --stat 7b8fe2e50 eb3ad8e75 -- Sources` is empty); the files re-run alone under `taskpolicy -b` — the result line is under BATCH 0's verification below. `main` (the 1.7 notes, no compiled code) merged in at `3538ced94`.
 
 ## 9. Batch briefs and records
 
@@ -326,3 +413,16 @@ Their teeth are by reading, not by a run, since a run would need a changed produ
 ##### Found outside the batch
 
 Nothing that needs a ticket. The one correction is to this file's own text: the brief said the fake server hands back in-memory rows on the reject road; it does, but it stores them already passed through JSON (deliverable 1).
+
+#### BATCH 0 — the orchestrator's verification (2026-12-24)
+
+The record is accepted. Checked, not trusted: the eight commits `aee855c32`…`eb3ad8e75`, the tree clean; no `Sources/` line changed; the record read whole. The files re-run alone by the orchestrator at `3538ced94` (`taskpolicy -b swift test -j 4 --filter "LostReply|WireShaped"`): PENDING.
+
+**Rulings on what the batch reported:**
+
+- Fact 1 (one check value per row is not enough): ACCEPTED. Section 3.6 D-1 is the corrected text: a set per row.
+- Fact 2 (every note's row needs numbers by value): ACCEPTED, D-2.
+- Fact 3 (the deferral that runs first on a refused upload): RULED in D-4. The own-upload check runs before it; batch 1 pins the shape the confirm pin could not reach (a row whose FIRST upload is its delete).
+- Fact 5 (pin i's shape with text): ACCEPTED for batch 1's standing pins. It is also part of objection O-1's retest.
+- The brief's wrong premise about the fake server's reject road: noted; the wrapper stays, for the reason the record gives.
+- Not done, the teeth of the pins that must not move: batch 1 shows them by a revert (option B's version rule turns pin k red).
