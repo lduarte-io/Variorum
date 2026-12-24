@@ -79,7 +79,7 @@ The rule in one sentence: **a row arriving from the server that is identical to 
 | E3 | She types, that upload's reply is lost, she retitles the note (P5) | The same. The note's row carries a number the wire writes two ways (5.0 and 5), so the comparison reads numbers by value |
 | E4 | Text (P3, P4) | The take keeps her newer text. No conflict take is minted |
 | E5 | She deletes the row after the lost upload | It stays deleted (as today) |
-| E6 | She uploaded a delete, its reply was lost, she put the thing back | It stays put back, and the put-back uploads. Today the delete wins and her put-back is undone |
+| E6 | She uploaded a delete, its reply was lost, she put the thing back | **PROVISIONAL (P-1334-1), her call asked:** as today. The delete wins and the family returns to the Trash whole, where one Put back returns it. Letting the put-back stand can leave what another device's cascade took on no surface (D-4 condition 4; finding M1; VX-1407) |
 | E7 | Two uploads' replies lost in a row, then a change | Each returning copy is one she sent: her newest row stands |
 | E8 | An upload that only half landed (the randomized test's shape) | Rows that landed are recognized when they return. Rows that did not land upload again as before |
 | E9 | Another device changed the same row in the gap | The server's row is not identical to anything this device sent, so today's rule runs: the server's row wins whole (a delete mark and the text rescue aside). This effort does not change it. It is VX-1279 |
@@ -87,7 +87,7 @@ The rule in one sentence: **a row arriving from the server that is identical to 
 | E11 | The app quits, or the phone suspends it, while the upload is out | The check value was written before the call, so it is there at the next launch |
 | E12 | A library restored from a backup or opened as a copy on another Mac | The copy carries what was written down, like the outbox it already carries. A match still means the server holds only what that store once sent |
 | E13 | A purge | The purged family's check values leave with it |
-| E14 | The apply-time repairs (SyncSpec §7) | A recognized own upload changes no local row, so no repair has anything new to do. An unrecognized row lands through `merge` and every repair runs as today |
+| E14 | The apply-time repairs (SyncSpec §7) | A recognized own upload is a row that stays queued; its next accepted upload echoes and lands like any row, so every "this row landed" occasion still comes. An own upload the device holds unchanged lands through `merge` as today (D-4 condition 3). Every repair runs as today |
 | E15 | A check value that fails to match because of how the server wrote a value back | That row falls back to today's behaviour: the bug remains for it and nothing new breaks. Guarded by comparing numbers by value, by pins that pass rows through the wire's JSON coding, and by one real round at the gate |
 
 ### 3.4 What stays exactly as today
@@ -98,13 +98,13 @@ The rule in one sentence: **a row arriving from the server that is identical to 
 
 ### 3.5 Canon lines that change if she rules A (applied at the closeout, exactly as ruled)
 
-SyncSpec §3 (the new local-only table), §4 (the check values written before the call; a refused upload whose current row is this device's own), §5 (the echo guard's second half), §6 (the metadata row's sentence and the text row's); AppSpec §7's local-only list. The dated narrative goes to `notes/AppSpecRecord.md`.
+SyncSpec §3 (the new local-only table), §4 (the check values written before the call; a refused upload whose current row is this device's own; "rejects always carry the newer server state" no longer holds of an own row), §5 (the echo guard's second half), §6 (the metadata row's sentence and the text row's); AppSpec §7's local-only list. Only if she rules that a put-back stands: §6's Tombstones row and §7's B1 sentence as well. The dated narrative goes to `notes/AppSpecRecord.md`; P-1334-1 is logged in `notes/QUESTIONS.md` at the merge, by the merging session.
 
-### 3.6 The build design (the architect's, inside R-1334-1; read cold before it is built)
+### 3.6 The build design (the architect's, inside R-1334-1; amended in place after its cold read)
 
-Section 3.2 says the rule as it was put to her. This section says how it is built. Where batch 0's record corrected section 3.2 (one check value per row is not enough), this section is the corrected text.
+Section 3.2 says the rule as it was put to her. This section says how it is built, and it is the text batch 1 builds to. The cold read's findings and their dispositions are at the end of the section.
 
-**D-1 — the table.** Local-only, the class of `sync_row_seq` and `sync_pull_stage`, by local migration `v1_41` under a name of its own (`v1_41_sync_sent`):
+**D-1 — the table.** Local-only, the class of `sync_row_seq` and `sync_pull_stage`, by local migration `v1_41` under a name of its own (`v1_41_sync_sent`; the number granted by the stage coordinator):
 
 ```sql
 CREATE TABLE sync_sent (
@@ -115,42 +115,52 @@ CREATE TABLE sync_sent (
 ) WITHOUT ROWID;
 ```
 
-It is a SET per row: every sending of the row whose outcome this device has not learned. Not one value per row: after a lost reply the row's base is stale, so the server can be holding an earlier sending than the last one (batch 0, pin f). It follows `SyncPullStageSchema`'s shape (a schema type holding the name and the DDL), joins `SyncSchema.localOnlyTables` (so the plaintext export drops it and the completeness walk pins it) and `LocalMachineryRecreation`. The schema commit goes in before the code that uses it. If the table ever needed the wire, that would be a lockstep event and is outside this effort.
+It is a SET per row: every sending of the row whose outcome this device has not learned. Not one value per row: after a lost reply the row's base is stale, so the server can be holding an earlier sending than the last one (batch 0, pin f). It is empty at rest. While a server keeps refusing uploads and downloads still work, it grows by one entry per changed row per failed upload, and the row's entries leave together when its version is learned. It follows `SyncPullStageSchema`'s shape, joins `SyncSchema.localOnlyTables` (which the plaintext export, the library classifier and the completeness walk all read) and `LocalMachineryRecreation`'s DDL map. The schema commit goes in before the code that uses it. If the table ever needed the wire, that would be a lockstep event and is outside this effort.
 
 **D-2 — the digest.** One pure function on `SyncRow` (unit-tested alone): SHA-256, in hex, over a canonical byte form of the table name, the row id and the row's columns.
 
-- Columns in name order. A column whose value is NULL is left out, so a missing column and a NULL one are the same row.
-- Text by its exact bytes, length-prefixed, so no two different rows share a byte form.
-- **Numbers by value:** an integer and a whole-valued REAL are one value, and -0 is 0. The device reads `churn_accumulator` as a REAL and the server answers it as an integer, on EVERY note's row (batch 0, deliverable 1). A fractional REAL is written as Swift's shortest round-trip text of the double.
+- Columns in name order; each name and each value length-prefixed, and each value carrying a type mark, so text `5` and the number 5 never share a form and a name is never read as a value.
+- A column whose value is NULL is left out, so a missing column and a NULL one are the same row.
+- **Numbers by value:** an integer and a whole-valued REAL inside `Int64`'s range are one value, and -0 is 0. The device reads `churn_accumulator` as a REAL and the server answers it as an integer, on EVERY note's row (batch 0, deliverable 1). A whole REAL outside that range, and a fractional REAL, are written as a REAL on both sides, by Swift's shortest round-trip text of the double.
 - `sync_version` is not in it (it rides outside `columns`).
 
 The digest is computed on rows as the engine holds them inland: before sealing on the way out, after opening on the way in.
 
-**D-3 — written before the call.** In `push`, for each chunk, after the chunk is cut and before the server is called, one write transaction inserts a digest for every row of the chunk (`INSERT OR IGNORE`). If that write fails the chunk is not sent. Written before, not after a failure, so a quit or a suspension while the request is out leaves it in place (E11).
+**D-3 — written before the call.** In `push`, for each chunk, after the chunk is cut and before the server is called, one write transaction inserts a digest for every row of the chunk that is still in `sync_outbox` at that write (`INSERT OR IGNORE`). A row a purge removed earlier in the same drain gets none. If the write fails the chunk is not sent. Written before, not after a failure, so a quit or a suspension while the request is out leaves it in place (E11).
 
 **D-4 — the rule has one home.** One function, in `Sync/Merge.swift`, that both seams call where they call `merge` today. Given the dirty local row and the server's row:
 
-1. **The server's row is one this device sent** (its digest is in `sync_sent` for that row): the local row is left exactly as it is. Its `sync_version` becomes the server's (in apply mode, so nothing re-enqueues), the server seq is recorded, and the row's `sync_sent` entries are deleted. The outbox entry is cleared only when the local row's own digest equals the server's (nothing left to send). No row is written, no conflict take is minted, no repair runs.
-2. **Otherwise:** `merge`, byte for byte as today, and then the row's `sync_sent` entries are deleted (the server's state has moved past anything this device sent).
+**Case 1, this device's own upload, with something to keep.** ALL of:
+
+1. the server row's digest is in `sync_sent` for that row;
+2. the server's version is the local version plus one. A sending can land only one step above its base, and entries stand only while the local version has not moved, since every road that moves it clears them. So content that matches at any other step is another device's writing, and E9 holds without exception (a change made and unmade on another device leaves the same bytes two steps up);
+3. the local row's own digest differs from the server's. An own upload the device still holds unchanged takes case 2: `merge` lands it as today, so every repair whose occasion is "this row landed" still runs (the tag fold's settle spends a retired copy's colour on exactly that occasion), and the outbox entry clears as today;
+4. **not** (the server's row is deleted and the local row is live). **PROVISIONAL, P-1334-1, her call asked on 2026-12-24:** her own delete meeting her later put-back takes case 2, so the delete wins as today and the whole family returns to the Trash on one stamp, where one Put back returns all of it. Why: when a delete's reply is lost another device may already have honoured the delete, and what its cascade took does not come back with the parent (finding M1; VX-1407 is that hole as it stands today with the reply heard).
+
+Then: the local row is left exactly as it is; its `sync_version` becomes the server's (in apply mode, so nothing re-enqueues); the server seq is recorded; the row's `sync_sent` entries are deleted; the outbox entry stays. No row is written, no conflict take is minted, no repair runs.
+
+**Case 2, anything else:** `merge`, byte for byte as today, and then the row's `sync_sent` entries are deleted.
 
 The two call sites:
 
 - **The download's row loop,** after the echo guard, in place of the direct `merge` call.
-- **A refused upload,** FIRST among the reject branch's checks: before the deferral of a server-deleted row against a live local row at version 0, and before the straggler check. Both of those guard the landing of a server row, and an own upload lands nothing. A row those guards then DEFER keeps its `sync_sent` entries: its fate is still unknown and the next download meets it.
+- **A refused upload,** first among the reject branch's checks, so the rule has one place. With condition 4 the shape the first deferral guards (a server-deleted row against a live local row at version 0) is never case 1, so that deferral and the straggler check decide exactly the rows they decide today. A row they DEFER keeps its `sync_sent` entries: its fate is still unknown and the next download meets it.
 
-Where else `sync_sent` is cleared: `recordAccepted` (always, for the accepted row); a refusal with no current row (the server has no such row, so it holds nothing this device sent); a purge, with the family (`PurgeFamily.deleteLocal`, the place that already takes the outbox entries); `resyncReinitialize` (the whole table).
+Where else `sync_sent` is cleared: `recordAccepted` (always, for the accepted row); a refusal with no current row; the refused-upload branch that finds the local row gone; a purge, with the family (`PurgeFamily.deleteLocal`, the one function every purge road calls); `resyncReinitialize` (the whole table).
 
-**D-5 — the download's two "arriving dead" sets leave an own upload out.** Before its row loop the download collects the batch's tombstones (`arrivingDeadIDs`, and for tags `arrivingDeadTagVersions`, which the tag fold's B1 reads as "the batch already knows this rival is dead"). A tombstone that case 1 will recognize is not a death the batch delivers: if she put the thing back, the local row stays live. So a tombstoned arriving row that is in the outbox and matches `sync_sent` is left out of both sets. The cost is one indexed read per arriving tombstone that has a change waiting.
+**D-5 — withdrawn.** The first draft left a recognized own tombstone out of the download's two "arriving dead" sets. Under condition 4 no own tombstone is ever recognized against a live row, so both sets are right as they are and the tag fold's B1 reads what it reads today. If she rules that the put-back stands, D-5 returns in the cold read's narrowed form (m3: only `arrivingDeadTagVersions`, only where case 1 will really fire) with its pin.
 
-**D-6 — the invariant.** After every engine transaction, every `sync_sent` row names a row that is in `sync_outbox`. So at quiescence the table is empty. The shared convergence helper (`convergedByteIdentical`) asserts the invariant for every client, so every convergence suite checks it, the randomized test included.
+**D-6 — the invariant.** After every engine call, every `sync_sent` row names a row that is in `sync_outbox`. So at quiescence the table is empty. The harness checks it in `SyncClient`'s own `pull` and `push`, after each call, thrown or not, so every suite passes it; the randomized test names it in its judgement as an invariant of its own.
 
-**D-7 — counting.** A recognized own upload counts where it counts today (`PullReport.merged`, `PushReport.rejected`), so no existing expectation moves, and in one new additive counter on each report, which the pins read for positive activity.
+**D-7 — counting.** A recognized own upload counts where it counts today (`PullReport.merged`, `PushReport.rejected`) and in one new additive counter on each report, which the pins read for positive activity. Under condition 4 no refused row moves from `deferred` to `rejected`; the builder confirms that by a run of the suites that read `deferred`.
 
-**D-8 — what the fix does not touch.** `merge`'s body and its helpers; every repair; the echo guard; the drain's order, chunks and holds; the pull stage; the wire; every existing field of both reports; every face.
+**D-8 — what the fix does not touch.** `merge`'s body and its helpers; every repair and both "arriving dead" sets; the echo guard; the drain's order, chunks and holds; the pull stage; the wire; every existing field of both reports; every face.
 
-**D-9 — why a wrong "this is mine" cannot lose anything.** Case 1 fires only when the server's row is byte-for-byte, in canonical form, a row this device composed, and no merge of this row with another device's content has happened since (case 2 clears the set). Everything in the local row that differs from it was written on this device afterwards: her acts, or a repair or a cascade that the engine itself made and enqueued. So the server's row holds nothing the local row has not already replaced. A stale entry (a sending that never landed; a set carried in a restored copy) can match only a row with that same content, and the same holds. A digest that fails to match falls to case 2, which is today's behaviour.
+**D-9 — what recognizing an own upload gives, and why it loses nothing.** It gives exactly the state she would have had if the reply had been heard, and no better. Case 1 fires only when the server's row is, in canonical form, a row this device composed, landed at the one step where its sending could have landed. Everything in the local row that differs from it was written on this device afterwards: her acts, or a repair or a cascade the engine itself made and enqueued. So the server's ROW holds nothing the local row has not already replaced. That argument is about a row, not a family: for a delete, the state "as if the reply had been heard" can be worse than today's (M1), which is why condition 4 keeps deletes out. A digest that fails to match falls to case 2, which is today's behaviour.
 
-#### Review foci (written before any of it is built)
+**D-10 — the echo check (evidence, no behaviour).** A real round with no lost reply never reaches case 1, so nothing in the gate would show a digest that fails to match on the real server. The engine gains one injected hook, nil by default and then inert (the `applyProfile` pattern): when a CLEAN row arrives at the version the device already holds (the echo of an accepted upload), the engine compares the local row's digest with the arriving row's and hands the hook the table and, on a mismatch, the names of the differing columns, never a value. Nothing is computed when no hook is wired. The harness wires it in every `SyncClient` and fails on a mismatch. The Debug app wires it where the sync session is configured, under `#if DEBUG` at the wiring site only (the hook's type is declared unconditionally in the core), to log one line a round: echoes compared, echoes that differed, and for those the table and column names. The gate's real round then reads "N echoes compared, 0 differed", with N over 0.
+
+#### Review foci (written before any of it was built)
 
 1. **D-9's claim.** Find a state where case 1 fires and something another device wrote, or something this device should have taken from the server's row, is lost, resurrected or left unpushed. In particular: an entry that survives a path where the local row was overwritten by another device's content.
 2. **The set's life (D-4).** A path where entries are cleared too early (so a later own upload is taken as news) or are never cleared (D-6 broken): the drain's holds and deferrals, a purge outcome mid-chunk, a stalled download, a round cancelled between the digest write and the call, the fold's pre-pass.
@@ -160,6 +170,25 @@ Where else `sync_sent` is cleared: `recordAccepted` (always, for the accepted ro
 6. **The digest (D-2).** Any synced column whose value the server can answer in a form the canonical form does not equate (the mirror's column types against the registry), and any two different rows the canonical form equates.
 7. **The randomized tag-fold test.** With its set-aside for this class removed, does any weave of its own acts now turn an invariant red under this design, by reading?
 8. **Cost.** Anything here that grows with the library and not with one upload call or one download.
+
+#### The cold design read: findings and dispositions (the architect, 2026-12-24)
+
+One Opus reader (xhigh, no framing beyond the foci above) read the first draft of this section at `40368c9fa` against SyncSpec in full and the code. Its file is `notes/plans/vx-1334/design-read-opus.md`, kept verbatim. **0 BLOCKER · 4 MAJOR · 4 MINOR · 3 NIT.** Nothing was built, so no finding has a red run behind it; each names the pin that gives it one, and batch 1 builds those pins. All eight foci were answered. Its clean bill: the set, the write before the call, the echo guard staying first, text, the Journal belts and the drain's holds, the purge roads through one function, the reload, the schema.
+
+| # | Finding | Disposition |
+|---|---|---|
+| M1 | A put-back that stands can leave another device's words on no surface, and a purge then takes them. The first draft said a put-back after a lost delete "stays put back" with no condition | **ACCEPTED; it changes what the fix does for one case, so it went to her.** Condition 4 (P-1334-1): her own delete against a live local row takes today's road, which is recoverable. The hole as it exists today with the reply heard is VX-1407 (High, minted 2026-12-24). Batch 1 pins the reader's first script twice: the reply heard (expected red today; held as a known issue naming VX-1407) and the reply lost (green under condition 4; it must stay green). E6, D-9 and the notice to her are corrected |
+| M2 | An own upload identical to what the device still holds must take today's road; skipping its landing skips the tag fold's "spent" step, and a colour she cleared comes back | **ACCEPTED.** Condition 3. The pin is the reader's script; green today, red under the first draft |
+| M3 | Identical content is not proof the row is this device's upload: another device can change a setting or a pin and change it back | **ACCEPTED.** Condition 2. The pin (a setting changed and changed back on another device) joins the standing-rule suite; green today, red under the first draft |
+| M4 | No gate runs the comparison against the real server, so the fix could do nothing in production with everything green | **ACCEPTED, as D-10:** an injected hook, not a DEBUG block inside the engine. It adds one wiring line under `App/Variorum/Shared/`, which puts the phone's suites in this effort's gate |
+| m1 | D-6 is false for a chunk sent after a purge in the same drain | **ACCEPTED.** D-3 writes only for rows still queued; the "row is gone" branch clears. Pinned |
+| m2 | The helper the first draft named does not reach the randomized test or most convergence suites | **ACCEPTED.** D-6: the check lives in the harness's `pull` and `push` |
+| m3 | D-5 left out too much; half of it had no use; no pin | **MOOT under P-1334-1** (D-5 withdrawn). The reader's narrowed form and its pin are what returns if she rules the put-back in. Its note on `arrivingDeadIDs` and the sample dedupe stands recorded there |
+| m4 | Section 3.5's canon list was short; section 6's STOP rule collided with D-5; four comments become false | **ACCEPTED.** 3.5 extended; the collision is gone with D-5; the comments are named in batch 1's comment pass |
+| n1 | D-7's "no existing expectation moves" was untrue of refusals moved ahead of the deferrals | **ACCEPTED.** Under condition 4 none moves; D-7 says so and the builder confirms it |
+| n2 | The canonical form needs type marks and a rule for a whole REAL outside `Int64` | **ACCEPTED.** D-2 |
+| n3 | The set grows while uploads keep failing | **ACCEPTED.** D-1 names it |
+| Focus 7 | The randomized test does not reach text, a clear, or a put-back | **RECORDED.** Its green is not read as covering them; the pins above do |
 
 ## 4. Her rulings
 
@@ -173,6 +202,8 @@ Both were put to her by the question tool in this effort's tab on 2026-12-23 at 
 **R-1334-2 — riders.** Offered: VX-969, VX-1121, and "VX-1279, design only". She chose **"None (Recommended)"**. The three tickets stay on the board as they are.
 
 **Shown to her afterwards, as notices that need no answer** (her questions page, 2026-12-24): the competing-edit case of pin i beside the lost-reply case, in an example; and that a put-back after a lost delete stays put back once the fix lands.
+
+**P-1334-1 — asked, not yet ruled (put to her 2026-12-24 at 02:10 MST, in plain chat in this tab and on her questions page).** When she deletes a note, that upload's reply is lost, and she puts the note back before the next sync: does the put-back stand, or does the note go back to the Trash as it does today? Built meanwhile: as today (D-4 condition 4), because that outcome is recoverable and the other is not. Changing it later is one condition and D-5's return. This narrows the notice she was given on 2026-12-24 ("a put-back after a lost delete will stay put back once the fix lands"), and she has been told so.
 
 **How questions reach her from here on:** in plain chat in this tab and in the effort's file on her questions page, never by the question tool. The dialog held this session for two hours twenty minutes; it read no message and no builder result while it waited.
 
@@ -281,7 +312,7 @@ Both were put to her by the question tool in this effort's tab on 2026-12-23 at 
 | 0b | The trace and the probe (section 2) | DONE |
 | 0c | The design memo (section 3) and this record | DONE (this commit) |
 | 0d | The call and the riders put to her | DONE — R-1334-1 (remember what was sent), R-1334-2 (no riders); section 4 |
-| 0e | The build design (section 3.6) and its cold read | IN PROGRESS |
+| 0e | The build design (section 3.6) and its cold read | DONE — 0 BLOCKER · 4 MAJOR · 4 MINOR · 3 NIT, every one dispositioned in 3.6; the design amended in place; VX-1407 minted; P-1334-1 asked of her |
 | 1 | Batch 0 — the failing replays (pins only; no production line) | DONE — BATCH 0 RECORD in section 9: 120 new red assertions held, the put-back confirmed, the pins that must not move green |
 | 2 | Batch 1 — the fix, to her ruling | NOT STARTED — waits on 0e. Migration number `v1_41` granted by the stage coordinator (2026-12-24 01:41), a name of its own |
 | 3 | The review ladder | NOT STARTED |
@@ -426,3 +457,37 @@ The record is accepted. Checked, not trusted: the eight commits `aee855c32`…`e
 - Fact 5 (pin i's shape with text): ACCEPTED for batch 1's standing pins. It is also part of objection O-1's retest.
 - The brief's wrong premise about the fake server's reject road: noted; the wrapper stays, for the reason the record gives.
 - Not done, the teeth of the pins that must not move: batch 1 shows them by a revert (option B's version rule turns pin k red).
+
+### BATCH 1 — the fix (a fresh `opus-implementer`)
+
+**What it builds.** Section 3.6 as it stands (amended after its cold read), to her ruling R-1334-1, with condition 4 as PROVISIONAL P-1334-1. Nothing in 3.6 is the builder's to decide: where 3.6 and the code disagree, or a half cannot be built as written, **end your turn with a proposal before building that half** (the implementer proposes, the architect rules).
+
+**Required reading, in full:** `CLAUDE.md` and its loaded canon · `notes/SyncSpec.md` (whole) · `notes/sync-postmortem-fragments.md` · `notes/SessionResiliencyProtocol.md` · this file's sections 2 to 6 (3.6 above all, with its dispositions table), the BATCH 0 RECORD and its verification · `notes/plans/vx-1334/design-read-opus.md` (whole: each accepted finding names its pin). Code: `Sync/SyncEngine.swift`, `Sync/Merge.swift`, `Sync/Repairs.swift` (`writeResolvedRow`, `noteApplied`), `Sync/TagFold.swift` (`settleClassColour`, `settleBatchTags`), `Sync/PullStage.swift`, `Sync/PurgeFamily.swift` and the janitor paths that call it, `Sync/SyncSchema.swift` (`localOnlyTables`, `SyncRow`, `SyncValue`), `Sync/ApplyProfile.swift` (the injected-hook pattern), `Persistence/Migrations.swift` (v1_32's shape), `Persistence/SyncPullStageSchema.swift`, `Persistence/LocalMachineryRecreation.swift`, `Persistence/StorePlaintextExport.swift`, and where the app configures its sync session under `App/Variorum/Shared/`. Tests: `LostReplyChangeTests.swift`, `FaultInjectionSyncTests.swift`, `TagPathFoldSoakTests.swift` (whole), `TagFoldWriteSideTests.swift` (the colour pins), `SyncConvergenceTests.writingIntoAConcurrentlyDeletedPostConvergesAndStaysRestorable`, `Support/`, the completeness-walk tests and the export tests.
+
+**Deliverables, each its own commit, pushed; open `#### BATCH 1 RECORD` under this brief FIRST with a LIVE STATUS table.**
+
+1. **The schema commit, alone, before any code that uses it (D-1):** the schema type, migration `v1_41_sync_sent`, `SyncSchema.localOnlyTables`, `LocalMachineryRecreation`'s map, and whatever the completeness walk, the plaintext export and their pins need. Tests: the migration lands on a store that holds rows; the walk; the export drops the table.
+2. **The digest (D-2),** pure, with its unit tests: a whole REAL equals the integer; -0 equals 0; a fraction does not equal its floor; a whole REAL outside `Int64`; NULL equals missing; column order does not matter; text `5` is not the number 5; names and values that must not run together ("ab" then "c" against "a" then "bc"); and, table-driven over `SyncSchema.tables` so a future column joins by itself, a row of EVERY synced table carrying each column non-NULL digests the same as fetched and after `WireShapedTransport`'s coding.
+3. **Written before the call (D-3),** with its pins: an upload that throws leaves the digests in place; an on-disk store closed and reopened still holds them; the cold read's m1 script (a two-chunk upload at a small batch size, a family purged between the pre-pass and the upload, the second chunk's reply lost) ends with the table empty.
+4. **The one function with its four conditions, its two call sites, the clears, the invariant in the harness and the counters (D-4, D-6, D-7).** D-5 is withdrawn: neither "arriving dead" set changes and no repair is touched.
+5. **The echo check (D-10):** the injected hook on the engine (nil is inert and computes nothing); the harness wires it in every `SyncClient` and fails on a mismatch; the Debug app's one wiring line under `#if DEBUG`, logging counts and, for a mismatch, the table and column names only. **If any existing suite shows a differing echo, STOP and report it** with the table and the columns: either D-2 has a hole or two stores differ at one version.
+6. **The pins flip.** Every known issue naming VX-1334 in `LostReplyChangeTests` becomes a plain expectation and the file's comments are corrected in place (they describe the loss as standing) — **except the put-back pin** (`aNotePutBackAfterADeleteWhoseReplyWasLostStaysPutBack`): under condition 4 it stays as today, so it stays held, and its doc says that P-1334-1 decides it. The three standing pins stay green and untouched.
+7. **New pins,** all on the wire-shaped road, each asserting positive activity through the new counter where case 1 is expected to fire:
+   - a. **M2's script** (a fold's survivor and retired copy uploaded together, the reply lost, only that device's rounds, then she clears the survivor's colour): the retired copy's colour is spent and her clearing stands.
+   - b. **M3's script,** in the standing-rule suite: a setting changed here (the reply lost), changed and changed back on the other device, changed again here: the other device's value stands on both. And the same for a pin put on and taken off a book's note.
+   - c. **M1's first script, twice,** in the standing-rule suite: a paragraph typed on A while B deletes the note and then puts it back. Asked each time: the paragraph can still be reached (live in the note, a row of its own in the Trash, or dead together with the note). With the delete's reply HEARD: record what the tree shows; if red, hold it as a known issue naming **VX-1407**. With the reply LOST: green under condition 4, and it must stay green.
+   - d. A row whose FIRST upload is its delete (made and deleted before any sync), the reply lost, the thing put back; download-first and upload-first: today's outcome (the delete wins, the family whole in the Trash), as a standing pin.
+   - e. **Objection O-1's retest, as one table-driven test:** {a note's title · a tag's colour · a tag put on a note and then taken off} × {download-first · upload-first} × {no other device · another device changes the same row in the gap}. In every cell read BOTH devices after quiescence: the values; an empty outbox and an empty `sync_sent`; then close and reopen both stores (on-disk: `SyncClient(storeURL:)`) and read the values again. Cells without another device end on her later change. Cells with one end on today's outcome, written as the expectation, with VX-1279 named.
+   - f. Text with another device's edit in the gap: the real two-device conflict take is still minted, and both texts exist on both devices.
+   - g. She changes the row, the reply is lost, the store is closed before the next sync; reopen, change again, a round: her later change stands on both devices (E11).
+   - h. A copy of the library taken between the lost reply and the next sync, opened as another device (the restore matrix's harness): record what the original and the copy end on. PROVISIONAL if the outcome is not obvious: say what you found.
+8. **The randomized test.** Remove the set-aside for this class from `TagPathFoldSoakTests` (the `unacknowledged` ledger and I5's exclusion; the ORACLE doc rewritten in place to say what I5 asks now), and name D-6's invariant in its judgement. Run the default seeds, then `TAG_FOLD_SOAK_SEEDS=1-1000`: every invariant green. Record both result lines and coverage lines. A red seed is traced; if the design is at fault, STOP and report the seed and its script.
+9. **Red-on-old, by behavioural revert,** each announced in the record first, from a committed state, restored with `git restore` and checked by `git diff`: (i) case 1 switched off: the lost-reply pins go red (give the count); (ii) the digest comparing raw values: the note pins red, the text pins green; (iii) one value per row in place of the set: the two-lost-replies pin red; (iv) the ticket's version rule in place of the digest: the emptied-server standing pin red; (v) condition 2 dropped: pin 7b red; (vi) condition 3 dropped: pin 7a red; (vii) condition 4 dropped: pin 7c's lost-reply half red.
+10. **Every existing suite stays green UNMODIFIED.** A test outside this batch's own files that has to change is a finding: list it with the reason before changing it.
+11. **Runs.** Filtered suites as you go. At the END, one whole core run (`SWT_EXPERIMENTAL_MAXIMUM_PARALLELIZATION_WIDTH=24 taskpolicy -b swift test --skip PurgeSweepTeardownTests`, then that suite alone): counts and every known issue by test name. Expected: the Castle pair's 5, VX-1187's 2, the put-back pin's (naming VX-1334 until P-1334-1 is ruled) and whatever pin 7c holds for VX-1407.
+12. **The final comment pass** over every file touched (CLAUDE.md's comment rule), the sentences this fix falsifies corrected in place: `Merge.swift`'s header table; the echo guard's comment in the download loop; in `push`, the doc ("rejected rows merge per SyncSpec §6") and the reject branch's "a lost-ack echo's current is live"; the engine's header.
+13. **OWED to the orchestrator; list them, run none:** `xcodebuild build-for-testing` for `Variorum` and `VariorumMobile`; the hosted suites, by TYPE name, on the Mac and the phone that drive real rounds, open a store through its migrations, write the plaintext export, rebuild the local machinery or configure the sync session.
+
+**Not in this batch:** the canon lines in SyncSpec and AppSpec (the closeout's); any change inside `merge`'s body; any §7 repair; either "arriving dead" set; VX-1279; VX-1407's fix; any face or wording.
+
+**The record:** LIVE STATUS first; per deliverable what was built and where, the pins and their evidence, the seven reverts' result lines, the randomized test's two runs, the whole run's line and known issues, every existing test that had to change and why, anything found outside. Your final message is a short summary pointing at the record. **The environment traps: this file's section 6, binding verbatim.**
