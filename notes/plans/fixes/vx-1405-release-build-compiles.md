@@ -1,10 +1,22 @@
 # VX-1405 — the Release build compiles again: the Book Panel's drop-line marker named a Debug-only type
 
-**STATUS: OPEN 2026-12-24.** `/run-phase`, inside the 1.7 release (the run VX-1259, whose record is `notes/plans/fixes/vx-1259-release-17-ready.md`). Branch `vx-1405-release-build-compiles`, worktree `~/dev/variorum-vx-1405`, the Pro. It is the one app-code change between the tree the wave's gate ran on and the 1.7 that ships.
+**STATUS: BUILT, REVIEWED AND GREEN 2026-12-24; the merge waits for the stage holder's GO (PR [PR], merge `[MERGE]`).** `/run-phase`, inside the 1.7 release (the run VX-1259, whose record is `notes/plans/fixes/vx-1259-release-17-ready.md`). Branch `vx-1405-release-build-compiles`, worktree `~/dev/variorum-vx-1405`, the Pro. It is the one app-code change between the tree the wave's gate ran on and the 1.7 that ships.
 
 ## FOR A LATER READER
 
-Written at closeout. Until then LIVE STATUS is the truth.
+**What it was.** The 1.7 release build stopped at its archive step: main did not compile in the Release configuration. Two lines of the Book Panel built the argument of a Debug-only recorder from a Debug-only type, outside any `#if DEBUG`. Debug builds compiled, every test ran, and no gate builds Release, so the release script was the first to see it, ten days after it merged.
+
+**The fix as built.** One file, `App/Variorum/Variorum/Features/BookView/BookPanelView.swift`, four added lines: each of the two `.panelDropLineProbe(…)` calls stands inside a postfix `#if DEBUG … #endif`. Nothing was changed or removed (`008147ae4`; THE FIX).
+
+**Why the wave's gate still speaks for 1.7.** A Debug build compiles the same statements as before. Shown two ways (THE PROOF THAT DEBUG IS UNCHANGED): by construction, and by compiling the one file before and after with the app's Debug flags, 19,632 lines of the compiler's intermediate output, none different once line numbers are matched. The stage holder read that proof and ruled that the whole-Mac gate on the tree `13220346c` stands for this merge; the author was told she could ask for the whole run regardless.
+
+**The evidence lines.** The pin, red on main `952e8b6a0`: "** ARCHIVE FAILED **", "BookPanelView.swift:618:45: error: cannot find 'BookPanelDropProbe' in scope". Green on the fix, the same archive step run alone: "VERDICT: PASS — 57 of 57 checks". The hosted leg, forty suites: "✔ Test run with 258 tests in 40 suites passed after 98.230 seconds." (258 of 258, none skipped). The phone app in Release: "** BUILD SUCCEEDED **". The core package in Release: "Build complete!".
+
+**The search for the same shape elsewhere** found none, by a text sweep (THE SWEEP) and, in the cold review, by a type-check of the whole Mac app module without `DEBUG`: red on the old tree with exactly the two known errors, green on the fix.
+
+**The review.** One round, Opus, cold: no blocker, no major, three minor and three nits, all about the record; no code change asked (THE LADDER).
+
+**Open.** `OneSyncKeysLeafCompositionTests`, the one source-walking suite the hosted leg missed, runs with the release's next hosted leg; the fix cannot turn it red (THE LADDER, finding 2). The gap that let this through is VX-1406 (no gate builds Release). The tidy-up of the marker's two guards is VX-1408. The Release compile of the MERGED tree is the release build itself, recorded in `notes/plans/fixes/vx-1259-release-17-ready.md`.
 
 ## LIVE STATUS
 
@@ -18,10 +30,10 @@ Written at closeout. Until then LIVE STATUS is the truth.
 | The sweep for the same shape elsewhere | DONE by text: no other break found; the compilers' half is the next rows |
 | A Release compile of the phone app (headless) | DONE — succeeded |
 | A Release compile of the core package for the Mac (headless) | DONE — succeeded |
-| The list of suites for the hosted leg | DONE (below); none of them run |
+| The list of suites for the hosted leg | DONE (below): 40 named and run; one more walker found by the review and not yet run (THE LADDER, finding 2) |
 | The full Release compile of the Mac app: the release script's own archive step | DONE on `ca872d653` — "VERDICT: PASS — 57 of 57 checks", exit 0 (EVIDENCE) |
 | `BookPanelDropLineTests` and the suites that read the changed file, hosted on the tip | DONE — "✔ Test run with 258 tests in 40 suites passed after 98.230 seconds." (executed 258, skipped 0) |
-| The cold review (Opus, `notes/REVIEW_PROMPT.md` verbatim) | RUNNING since 02:04 |
+| The cold review (Opus, `notes/REVIEW_PROMPT.md` verbatim) | DONE — one round: 0 blocker, 0 major, 3 minor, 3 nit; the ladder closes at round 1 (THE LADDER) |
 | The PR and the merge | NOT STARTED — on the stage holder's GO |
 
 ## THE MECHANISM
@@ -34,7 +46,7 @@ Found by the 1.7 release build on 2026-12-24. `Tools/Release/release.sh --versio
 
 Read in `App/Variorum/Variorum/Features/BookView/BookPanelView.swift`: `panelDropLineProbe(_:)` is a private view modifier that applies a recorder under `#if DEBUG` and returns `self` otherwise. Its two call sites, in the row's two insertion-line overlays, build their argument with `BookPanelDropProbe.lineName(above:)` and `BookPanelDropProbe.lineName(below:)`. The enum `BookPanelDropProbe` is declared inside `#if DEBUG`. So the argument expression does not compile in a Release build, though the modifier it feeds does nothing there.
 
-It came in with the Book Panel's drop lines (`28fab62e9`, VX-1232's batch 4). The Debug build compiles it, so every hosted test ran. No gate builds the Release configuration: the release script was the first Release compile of the Mac app since 1.6.
+It came in with the Book Panel's drop lines (`28fab62e9`, VX-1232's batch 4). The Debug build compiles it, so every hosted test ran. No gate builds the Release configuration: the release script was the first Release compile of the Mac app since 1.6. That gap is VX-1406.
 
 The pin is the release script's archive step: red on `952e8b6a0` as quoted, green on the fix.
 
@@ -112,7 +124,7 @@ So a Debug build runs the same code; the one trace of the fix is the line number
 
 The last group is 135 DEBUG-only members in the Mac app and 1 in the phone app that share a word with a Release declaration; 72 of them have no Release use that could be them. The rest were read by receiver, and each reads off another value. The three nearest misses, opened: `BookFoldDisclosure.probeKey` (the bare uses are an initialiser's parameter and the style's own field), `PaneTextView.notePublishedHeight` (the caller is the coordinator's own function of that name, whose body is under `#if DEBUG`), and `AppServices.allowsSync` (a value of the sync session's; the one call of the function stands under `#if DEBUG`).
 
-**Which compiler covers what.** The Mac app's own sources (`App/Variorum/Variorum`), the shared code as the Mac app builds it and the command-line shim have no Release compile here; only the release script's archive gives that, and it is the orchestrator's. The phone's Release compile covers the phone app, the shared code as the phone builds it and `VariorumCore`. A Release compile of the whole core package for the Mac, `VariorumMCP` and `VariorumMCPSocket` included, was made headless with `swift build -c release --only-use-versions-from-resolved-file`: exit 0, "Build complete! (144.63 sec)".
+**Which compiler covers what.** The Mac app's own sources (`App/Variorum/Variorum`), the shared code as the Mac app builds it and the command-line shim got their Release compile from the release script's archive step, run alone by the orchestrator (EVIDENCE): the implementer made none, by its brief. The phone's Release compile covers the phone app, the shared code as the phone builds it and `VariorumCore`. A Release compile of the whole core package for the Mac, `VariorumMCP` and `VariorumMCPSocket` included, was made headless with `swift build -c release --only-use-versions-from-resolved-file`: exit 0, "Build complete! (144.63 sec)".
 
 ## THE PHONE'S RELEASE COMPILE
 
@@ -128,14 +140,31 @@ By type name, all in the target `VariorumTests`. None was run by the implementer
 
 **Reads the file's text by name (2):** `BookDragPayloadTests`, `PrivateMarkFaceTests`.
 
-**Walks the Mac app's sources, this file among them (28):** `AlertCancelSweepTests`, `BadgeFamilySplitTests`, `BecameActiveOneRoundTests`, `BookCopyFamilyTests`, `ChromeLineLimitTests`, `ChromeMenuRowSizeTests`, `DataSafetySearchIndexTests`, `DeadVocabularyTests`, `DragTypeDeclarationTests`, `DuplicateDoorsTests`, `FollowDoneNoticeTests`, `GlyphRainTests`, `MarkdownPaletteWritersTests`, `MCPAsksWaitTests`, `MCPIconTwinsTests`, `NoLiteralColourTests`, `OneInputPathTests`, `OneRefreshAuthorityCompositionTests`, `OneTimeCodeAutoFillTests`, `PaletteDerivationTests`, `PaneFindFaceTests`, `PaneLineMetricsScopeTests`, `StatusSeamVocabularyTests`, `TourScriptTests`, `UnfiledWordTests`, `VM61MacStatusSeamPinTests`, `VM62MacRefusalWordsPinTests`, `WordsFieldsConcealTests`.
+**Walks the Mac app's sources, this file among them (28 named here; the review found a 29th, `OneSyncKeysLeafCompositionTests`, which borrows another suite's walker through a typealias and so was missed by the search; THE LADDER, finding 2):** `AlertCancelSweepTests`, `BadgeFamilySplitTests`, `BecameActiveOneRoundTests`, `BookCopyFamilyTests`, `ChromeLineLimitTests`, `ChromeMenuRowSizeTests`, `DataSafetySearchIndexTests`, `DeadVocabularyTests`, `DragTypeDeclarationTests`, `DuplicateDoorsTests`, `FollowDoneNoticeTests`, `GlyphRainTests`, `MarkdownPaletteWritersTests`, `MCPAsksWaitTests`, `MCPIconTwinsTests`, `NoLiteralColourTests`, `OneInputPathTests`, `OneRefreshAuthorityCompositionTests`, `OneTimeCodeAutoFillTests`, `PaletteDerivationTests`, `PaneFindFaceTests`, `PaneLineMetricsScopeTests`, `StatusSeamVocabularyTests`, `TourScriptTests`, `UnfiledWordTests`, `VM61MacStatusSeamPinTests`, `VM62MacRefusalWordsPinTests`, `WordsFieldsConcealTests`.
 
-**Core suites that walk the same sources (5), run headless on the fix:** `MCPProviderNeutralityTests`, `OutflowRetirementTests`, `UndoLabelVocabularyTests`, `SQLiteMemoryStatisticsSourcePinTests`, `NoteMemorySeamSourcePinTests`. Their own line: "Test run with 22 tests in 5 suites passed after 3.840 seconds."
+**Core suites that walk the same sources (5), run headless on the fix:** `MCPProviderNeutralityTests`, `OutflowRetirementTests`, `UndoLabelVocabularyTests`, `SQLiteMemoryStatisticsSourcePinTests`, `NoteMemorySeamSourcePinTests`. The implementer quoted "Test run with 22 tests in 5 suites passed after 3.840 seconds.", which is not those five suites' own result: they hold 13 tests in two test bundles and print two lines. The cold reviewer ran the five on the fix and read "2 tests in 1 suite passed" and "11 tests in 4 suites passed" (THE LADDER, finding 3).
+
+## THE LADDER
+
+### Round 1 — Opus, cold, `notes/REVIEW_PROMPT.md` verbatim, on tip `ca872d653` (it also read the two record-only commits that landed while it worked)
+
+0 blocker · 0 major · 3 minor · 3 nit. None asks for a change to the fix or a rebuild. With no blocker or major, **the ladder closes at round 1.** Every fix below is to this record, made by the orchestrator, and changes no code.
+
+| # | Severity | Finding | Disposition |
+|---|---|---|---|
+| 1 | MINOR | The gap that let this through had no owner: the record said no gate builds Release and stopped there. The reviewer showed a cheap check: a type-check of the whole Mac app module without `DEBUG`, no product made, red on the old tree with exactly the two known errors and green on the fix. | AGREED. The gap is VX-1406 (filed during this run, before the review); its comment carries the reviewer's check and readings; the script is kept as text under `notes/plans/vx-1405/probes/`. Not built on this branch. |
+| 2 | MINOR | The list of source-walking suites missed one, `OneSyncKeysLeafCompositionTests`, so the hosted leg did not run it. The fix cannot turn it red: it counts constructions of two protection types and checks a few wiring lines in other files. | AGREED. The list says 29. The suite runs with the release's next hosted leg, on the merged tree; the merge does not wait for it, for the reason the reviewer traced. |
+| 3 | MINOR | The quoted line for the five core suites was not their own result. | AGREED. The record now says so and gives the reviewer's own two lines. All five pass on the fix. |
+| 4 | NIT | The marker's Release half is now dead, and its Debug guard stands in two places; a caller copying the lane's marker would repeat the break. | AGREED, NOT NOW: it would change code a Debug build compiles and void the proof and the leg. VX-1408. |
+| 5 | NIT | Two small flaws in the kept sweep script: a dead assignment in `scan()`, and a self-test that compares line numbers only (7 hits against 6 expected still prints OK). | RECORDED, not changed: the script is a kept probe, its hits were each judged by hand in THE SWEEP, and the reviewer's compiler check now stands beside it. |
+| 6 | NIT | Two sentences of this record were out of date after the archive and the leg. | AGREED, corrected. |
+
+Its clean bill, kept short: the four foci each solid. Debug unchanged: the kept probe re-run, every number the same. Release compiles whole: the app module compiled to optimised intermediate output without `DEBUG`, 612 files, 0 errors, no probe or recorder type in the output; the archive's kept files read (57 PASS, 0 FAIL). The same shape nowhere else, by text and now by compiler. Nothing else changed: no test, pin or other source in the diff, no comment made false. `BookPanelDropLineTests` does read the marker, so it was the right suite.
 
 ## FOR THE ORCHESTRATOR
 
 - No product question came up, and nothing was marked PROVISIONAL.
-- If the archive stops again on another DEBUG-only name, a compile check of the Mac app's sources without `DEBUG` that makes no app would list every such error at once. It was not done because the brief forbids any Release build of the Mac app; whether a check with no product counts is the orchestrator's call.
+- If the archive stops again on another DEBUG-only name, a compile check of the Mac app's sources without `DEBUG` that makes no app would list every such error at once. It was not done because the brief forbids any Release build of the Mac app; whether a check with no product counts is the orchestrator's call. **Answered:** the archive passed, and the cold reviewer made exactly that check (it makes no product, so the fence did not cover it): 612 files, 0 errors on the fix, the two known errors on the old tree. Its script is kept at `notes/plans/vx-1405/probes/release-typecheck.py.txt`, and a standing check of that kind is VX-1406.
 - The Debug product was built at `008147ae4`, so its build number is 17135. The later commits change only this record and the probes, but they raise the commit count, so a build made at the tip would carry a higher number.
 
 ## EVIDENCE
