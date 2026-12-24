@@ -524,7 +524,7 @@ The record is accepted. Checked, not trusted: the eight commits `aee855c32`…`e
 | 6 | The pins flip (all but the put-back pin) | DONE: green; the put-back pin still holds its 48 |
 | 7 | New pins a to h | DONE: green, both roads and every cell; 7c with the reply heard is red and held for VX-1407 (2 known issues) |
 | 8 | The randomized test without its set-aside: the default seeds, then 1 to 1000 | IN PROGRESS: every invariant green on the first 27 default seeds; seed 131 then added to the default run (none of the 27 laid a colour on a row landed unheard). PENDING: the default run with 131, then 1 to 1000 |
-| 9 | The seven reverts | IN PROGRESS: one throwaway build with the eight switches (see the reverts); the tree is MID-REVERT until this row says restored |
+| 9 | The seven reverts | DONE: the control green, all eight red where they should be, the three files restored and the diff empty |
 | 10 | Existing suites green unmodified; every outside file that had to change, listed first | NOT STARTED |
 | 11 | The whole core run, then `PurgeSweepTeardownTests` alone | NOT STARTED |
 | 12 | The final comment pass | NOT STARTED |
@@ -579,20 +579,22 @@ The record is accepted. Checked, not trusted: the eight commits `aee855c32`…`e
 
 ##### The reverts
 
-**ANNOUNCED: the reverts run from ONE throwaway build.** `Merge.swift`, `SentRows.swift` and `SyncRowDigest.swift` are changed so that `VX1334_REVERT=<id>` in the environment picks one of the eight reverted behaviours, and unset is the committed one, which is run first as the control. A rebuild takes 14 minutes under the machine's load, so eight of them would not fit; one behaviour is live per run all the same. The three files are NEVER committed in that state: they are restored with `git restore --staged --worktree` and checked by an empty `git diff -- Sources`. If this record says so and the tree shows `vx1334Revert`, the tree is mid-revert: restore those three files.
+**Run and restored (06:53 to 07:04).** One throwaway build held all eight: `Merge.swift`, `SentRows.swift` and `SyncRowDigest.swift` changed so that `VX1334_REVERT=<id>` in the environment picked one reverted behaviour and unset was the committed one. A rebuild takes 14 to 22 minutes under the machine's load, so eight of them did not fit; one behaviour was live per run all the same. The three files were never committed in that state; they were restored with `git restore --staged --worktree`, and `git diff -- Sources Tests` was empty. Each run is `--filter 'LostReply|SentRowsTests|EchoCheckTests'`, 35 tests in 5 suites.
 
-| # | The revert | What must go red | Result |
+The control, no revert picked: "Test run with 35 tests in 5 suites passed after 12.058 seconds with 50 known issues."
+
+| # | The revert | What had to go red | The run (issues, the 50 known ones included) |
 |---|---|---|---|
-| i | case 1 switched off | every lost-reply pin | PENDING |
-| ii | the digest compares raw values (a whole REAL stays a REAL) | the note pins; the take's lock and text pins on the take stay green | PENDING |
-| iii | one value per row in place of the set | the two-lost-replies pin | PENDING |
-| iv | the ticket's version rule (0 against 1) in place of the digest | the emptied-server standing pin | PENDING |
-| v | condition 2 dropped | pin 7b, both | PENDING |
-| vi | condition 3 dropped | pin 7a | PENDING |
-| vii | condition 4 dropped | pin 7c, the reply lost | PENDING |
-| viii | the record written for rows no longer queued (D-3's clause; not in the brief's list) | the purged family's second chunk | PENDING |
+| i | case 1 switched off | every lost-reply pin | RED, 198 issues: 148 new, in 11 tests — both new-row pins, every pin of rows long held, the half-landed one, 7e's cells without another device, 7g, 7h |
+| ii | the digest compares raw values (a whole REAL stays a REAL) | the note pins; the pins on a take stay green | RED, 203 issues: every note pin's expectations. The take's text and lock pins and the tag-colour pin are green in every expectation of their own; in them only the harness's echo check fires, on the note's row beside them. That check reported 71 times and named one thing: `container`, `churn_accumulator` |
+| iii | one value per row in place of the set | the two-lost-replies pin | RED, 114 issues: that pin and the set's own test, AND every upload-first road: an upload writes down what it sends before its refusal comes back, so one value per row has already forgotten the sending the refusal answers with. The set is needed on every refused upload, not only after two lost replies |
+| iv | the ticket's version rule (0 against 1) in place of the digest | the emptied-server standing pin | RED, 189 issues: that standing pin (3), and every pin of a row synced long ago |
+| v | condition 2 dropped | pin 7b, both | RED, 66 issues: the setting (8) and the pin (8), nothing else |
+| vi | condition 3 dropped | pin 7a | RED, 56 issues: that pin (5), and one count in the thrown-upload test (rows still as sent upload once more) |
+| vii | condition 4 dropped | pin 7c, the reply lost | RED, 79 issues: that half (4), pin 7d (19), P-1334-B1-1's pin (6), and the put-back pin's 48 known issues no longer recorded: with the condition lifted the put-back stands, which is the other answer to P-1334-1 |
+| viii | the record written for rows no longer queued (D-3's clause; not in the brief's list) | the purged family's second chunk | RED, 52 issues, both that test's: the entry stands ("remembered as sent, yet no longer queued — variant …", the harness's own check), and the table is not empty |
 
-P-1334-B1-1's pin is seen red on the literal condition before the condition is changed, so it needs no revert of its own.
+P-1334-B1-1's pin was seen red on the literal condition before the condition was changed, so it needed no revert of its own.
 
 ##### OWED to the orchestrator (nothing here was run by this batch)
 
