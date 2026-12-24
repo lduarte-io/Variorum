@@ -431,9 +431,20 @@ The last one was first tried on `isLive` alone and came out green: `Queries.mcpG
 | B3a-2 | Return with the numbers; the orchestrator rules whether the form is built | A-1169-7 step 2 | RETURNED, waits for the ruling. The recommendation is below the numbers |
 | B3a-3 | If ruled: the member-ids form on the one order home, the count reading it, the drift pin, the count's arms in `MCPNarrowAndRevokeServerTests` | A-1169-7 step 3, §13 O-1 | NOT STARTED, waits for the ruling |
 | B3a-4 | If ruled: the same measures again, both lines here | A-1169-7 step 4 | NOT STARTED, waits for the ruling |
-| B3a-5 | `list_wings`' description names no closed list of tools; the catalog-walk pin | A-1169-8 | NOT STARTED |
-| B3a-6 | `list_arrivals`' description names `journal_filing` beside the other kinds | ledger 22 | NOT STARTED |
-| B3a-7 | The MCP module and the touched core suites, headless; the comment pass; this record closed; the Mac suites owed, by type name | — | NOT STARTED |
+| B3a-5 | `list_wings`' description names no closed list of tools; the catalog-walk pin | A-1169-8 | DONE. The walk (`MCPListWingsServerTests.everyToolThatTakesAWingIDSaysWhereItComesFrom`) red on the tree before (2 issues), green after; `show_in_app` did not say it and now does (F-B3a-3) |
+| B3a-6 | `list_arrivals`' description names `journal_filing` beside the other kinds | ledger 22 | DONE. Its declaration pin now walks every kind this build knows: red on the tree before (1 issue), green after |
+| B3a-7 | The MCP module and the touched core suites, headless; the comment pass; this record closed; the Mac suites owed, by type name | — | IN PROGRESS. The whole module's green line: PENDING (one run red on the harness's time limits, the affected suites green after; below) |
+
+**The two descriptions**
+
+- **A-1169-8, `list_wings`.** Its `wing_id` is "what every tool that takes a wing_id expects"; it names no tool that takes one, so the counts and the wings it leaves out are said without `list_notes` ("how many of each you can list there now", "each book and note you can list says its own wing_id"). "Home first" stays. The walk now reads each tool's own description, never its argument's words, and holds `list_wings` to none of those tools or all of them.
+- **Ledger 22, `list_arrivals`.** "journal_filing" (a day's entry was filed here, but another book you can read owns it), beside `owned_elsewhere`, in the same register.
+
+**Result lines**
+
+- Both pins red on the tree before, `swift test --filter 'MCPListWingsServerTests|MCPListArrivalsServerTests'`: `Test run with 21 tests in 2 suites failed after 11.664 seconds with 3 issues.`
+- `swift test --filter VariorumMCPTests`, while other sessions were building (load average over 40): `Test run with 1013 tests in 174 suites failed after 421.725 seconds with 13 issues.` Twelve are the harness's 30-second limit on one call or connect; the thirteenth is `MCPReaderAfterCloseTests`' own premise, one session's opening unanswered in its bound. Not one is an answer that was wrong. The skipped ones are the gated measure's.
+- The thirteen suites those fell in, and three that read what changed, on the same build at a width of four: `Test run with 190 tests in 17 suites passed after 126.417 seconds.` No test skipped. A whole green line for the module is still owed: PENDING.
 
 **The measure before (A-1169-7, step 1), taken on `e3a516237`'s sources**
 
@@ -497,8 +508,13 @@ A gathering's cap is not a cost: an extent is refused on a gathering, and only a
 - What argues against doing it here: it is outside A-1169-7's letter; her own surfaces and intake read that predicate; and its present cost is a stated one (`notePoolListing`'s doc: "∝ the taxonomy"), its plan held by `PoolTuckTests` (`uq_post_tag_live`), so a pin and a doc would move with it. It would need its own pins: the same ids over a matrix of rules, and the plan. Nothing was changed; it is the orchestrator's to rule here or ticket.
 - With the term fixed the form's share would rise to about a tenth without lanes and at most two fifths with them, of a much smaller number. If both are wanted, the term comes first and the form is measured again after it.
 
+**PROVISIONAL calls**
+
+- **P-1169-B3a-1 — the new sentences** in the descriptions of `list_wings`, `list_arrivals` and `show_in_app`, provisional by §5's standing rule. P-1169-3 stands as ruled: naming no tool, held by the walk; the alternative is naming every one.
+
 **Findings**
 
+- **F-B3a-3 (`show_in_app` did not say where a `wing_id` comes from).** Its description took a `wing_id` and only the argument's own words named `list_wings`; the old walk accepted either. The description says it now. The other fourteen tools that take a `wing_id` already did.
 - **F-B3a-1 (the tag term walks the wing's vocabulary, above).** Existing behaviour, on every surface that evaluates a rule; the class was known and stated for the Pool, and what is new is what it weighs. The docs that say an assembly costs "the reading's own extent, never the corpus" (`assembleReading`, `gatheringEntry`) are not true of a gathering: its cost is the living notes of the library × what the term costs.
 - **F-B3a-2 (gathering grants multiply the counts).** `mcpNoteFacts` asks every gathering any live grant names about the notes it is given, and `list_books` calls it once per gathering: twenty gatherings on their own grants ran 400 membership statements to count twenty, 62% of the counts' retired instructions. Existing behaviour, any listing that reads facts in several calls. Those statements hold the same tag term, so F-B3a-1's change would lighten each; asking them once a call would remove most. For a ticket.
 

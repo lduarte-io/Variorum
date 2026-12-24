@@ -22,6 +22,7 @@ extension MCPToolCatalog {
             "rule_edit" (it matched when the rule changed); "backfill" (it matched when the book was \
             made); "catchup" (it matched while the book was not collecting — after says what the book \
             came back from: "restore", "reopen", "unarchive" or "unseal"); "owned_elsewhere" (another \
+            book you can read owns it); "journal_filing" (a day's entry was filed here, but another \
             book you can read owns it); "wing_mend" (it moved to another wing with another book you \
             can read) — client (the AI client whose act it was), reason (that \
             client's own words) and tag (the tag's path; with tag_deleted: true, the path it had \

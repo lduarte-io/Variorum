@@ -566,7 +566,7 @@ struct MCPListArrivalsServerTests {
                      "next_cursor", "beyond_reach", "Only the author", "gathering"] {
             #expect(declaration.description.contains(said), "\(said)")
         }
-        for kind in ArrivalProvenance.Kind.allCases where kind != .journalFiling {
+        for kind in ArrivalProvenance.Kind.allCases {
             #expect(declaration.description.contains(kind.rawValue), "\(kind.rawValue)")
         }
 

@@ -551,14 +551,13 @@ enum MCPToolCatalog {
         description: """
             The Variorum wings shared with this client — a wing is a separate library in Variorum; \
             this lists every wing you hold a grant on, empty ones too, Home first. Each has its \
-            wing_id ("" is Home) — what create_note, create_book, import_document, list_notes, \
-            move_note_to_wing and show_in_app take as wing_id — and its name; rungs (what you may do \
-            in it now: read, suggest, write_new, edit, each including those before it); duration \
-            (how long the grant giving those rungs lasts: "once", "until_disconnect" or "always"); \
-            grants (each grant you hold on it, strongest first: rung and duration); and notes, books \
-            and gatherings (how many list_notes and list_books would show there now, archived ones \
-            aside). A wing you reach only through a book or a note grant inside it is not listed — \
-            list_books and list_notes give those wing_ids. Returns JSON.
+            wing_id ("" is Home) — what every tool that takes a wing_id expects — and its name; \
+            rungs (what you may do in it now: read, suggest, write_new, edit, each including those \
+            before it); duration (how long the grant giving those rungs lasts: "once", \
+            "until_disconnect" or "always"); grants (each grant you hold on it, strongest first: \
+            rung and duration); and notes, books and gatherings (how many of each you can list there \
+            now, archived ones aside). A wing you reach only through a book or a note grant inside \
+            it is not listed — each book and note you can list says its own wing_id. Returns JSON.
             """,
         inputSchema: .object([
             "type": "object",
@@ -2720,11 +2719,12 @@ enum MCPToolCatalog {
             block, and select — words in that block's shown take — selects them with the find \
             bar ready), "takes" (note_id + block_id: the note's Takes, that block's takes open), \
             "lens" (note_id + lens_id: the Lenses board showing that lens), "book" (book_id, \
-            optionally section_id: that chapter), "wing" (wing_id; "" is Home: Variorum switches \
-            to that wing, as its own wing switcher does) or "compare" (note_id + peer_ids — one to \
-            three other notes in the same wing: Variorum's Compare with note_id first and each peer \
-            beside it, replacing the columns open; rows line up where the notes share history, as \
-            duplicate_note's copies do, and "related blocks only" opens off when they don't), or \
+            optionally section_id: that chapter), "wing" (wing_id — list_wings gives them; \
+            "" is Home: Variorum switches to that wing, as its own wing switcher does) or \
+            "compare" (note_id + peer_ids — one to three other notes in the same wing: Variorum's \
+            Compare with note_id first and each peer beside it, replacing the columns open; rows \
+            line up where the notes share history, as duplicate_note's copies do, and "related \
+            blocks only" opens off when they don't), or \
             "version" (note_id + version_id — one of the note's saved versions, as read_note's \
             with_versions lists them: that version full size, read-only). Returns JSON, or why \
             nothing was shown.
