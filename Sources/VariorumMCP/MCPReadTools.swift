@@ -409,11 +409,18 @@ struct MCPReadTools: Sendable {
                     """,
                 arguments: ["all": standing.openBook, "books": try json(bookIDs), "wings": try json(wingIDs),
                             "archived": includeArchived])
+            // Which of them are starred: the UNION her Starred list reads and
+            // `set_starred` decides `changed` by, so a row and that act agree.
+            // Read once a call — one pass over the live readings (shelf-scale).
+            let starred = rows.isEmpty ? [] : try Queries.starredReadingIDs(db)
             var books: [[String: Any]] = []
             for row in rows {
                 let id: String = row["id"]
                 if (row["kind"] as String) == ReadingKind.gathering.rawValue {
-                    if let entry = try gatheringEntry(db, row, standing: standing) { books.append(entry) }
+                    if var entry = try gatheringEntry(db, row, standing: standing) {
+                        if starred.contains(id) { entry["starred"] = true }
+                        books.append(entry)
+                    }
                     continue
                 }
                 let decision = MCPGrantAuthority.decide(
@@ -446,6 +453,7 @@ struct MCPReadTools: Sendable {
                 // R-13nb-26 f: what the book collects and how it stands —
                 // readable books only (this loop's own decision above).
                 for (key, value) in try MCPBookFacts.facts(db, readingID: id) { entry[key] = value }
+                if starred.contains(id) { entry["starred"] = true }
                 books.append(entry)
             }
             return Outcome(text: try encode(["books": books]), isError: false)
@@ -897,6 +905,10 @@ struct MCPReadTools: Sendable {
             // (`tag_ids` + `tags`, the header's — the mint answers' pairing) and
             // its `entry_date` (null when undated — the VX-758 rider). ∝ the page.
             let worn = try Queries.wornTags(db, noteIDs: kept.map(\.row.id))
+            // Which of them are starred: the notes her Starred list reads and
+            // `set_starred` decides `changed` by, so a row and that act agree.
+            // Read once a call, ∝ the stars she keeps — never the corpus.
+            let starred = kept.isEmpty ? [] : Set(try Queries.starredNoteIDs(db))
             var notes: [[String: Any]] = []
             for (row, noteFacts) in kept {
                 let tags = worn[row.id] ?? []
@@ -924,6 +936,7 @@ struct MCPReadTools: Sendable {
                 if row.archived { note["archived"] = true }
                 // A note pinned to the top of the listed book (absent: not pinned).
                 if row.pinned { note["pinned"] = true }
+                if starred.contains(row.id) { note["starred"] = true }
                 notes.append(note)
             }
             var answer: [String: Any] = ["notes": notes]

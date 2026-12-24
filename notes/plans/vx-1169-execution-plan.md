@@ -208,7 +208,7 @@ One fresh `opus-implementer` per batch; each batch is one unit, none phase-sized
 
 | # | Piece | Contract | Status |
 |---|---|---|---|
-| B1-1 | `starred: true` on `list_notes` rows (every listing shape) and `list_books` rows (books and gatherings) | A-1169-1 | NOT STARTED |
+| B1-1 | `starred: true` on `list_notes` rows (every listing shape) and `list_books` rows (books and gatherings) | A-1169-1 | DONE. `MCPListingStarsServerTests` red on the tree before (22 issues in 5 tests, its resting-bytes half green there), green after; stars on reachable and hidden things joined the two-store fixture, the walk green |
 | B1-2 | `locked: true` per take, `sealed: true` per note on `read_note`'s JSON forms, live reads only | A-1169-2 | NOT STARTED |
 | B1-3 | `with_references`: first what a saved version holds, then the read | A-1169-3 | NOT STARTED |
 | B1-4 | `with_deleted_comments`, and the `restore_comment` pointer both ways | A-1169-4 | NOT STARTED |

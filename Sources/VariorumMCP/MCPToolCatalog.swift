@@ -299,6 +299,7 @@ enum MCPToolCatalog {
             or false (absent: it follows the author's default; set_hide_owned sets it). \
             A book or gathering on a shelf says shelf_id and shelf, the shelf's name (absent when \
             it is unshelved; set_book_shelf sets it). \
+            A starred book or gathering says starred: true (absent otherwise; set_starred sets it). \
             Archived books appear only with include_archived: true. The daily \
             Journal and Private books are never listed. A gathering shared with you — its own grant, \
             its wing's, or the open book — lists too (kind "gathering"): a saved rule that gathers \
@@ -340,8 +341,9 @@ enum MCPToolCatalog {
             as cursor. Archived notes appear only with include_archived: true (marked archived). \
             Daily Journal entries and Private notes appear only when shared one ask at a time. Returns JSON: \
             each note's id, title, edited, wing_id, the book_ids you can read, entry_date (null when the \
-            note has none), and tag_ids and tags (the paths of the tags the note itself wears, as \
-            read_note's header lists them).
+            note has none), tag_ids and tags (the paths of the tags the note itself wears, as \
+            read_note's header lists them), and starred: true when it is starred (absent otherwise; \
+            set_starred sets it).
             """,
         inputSchema: .object([
             "type": "object",

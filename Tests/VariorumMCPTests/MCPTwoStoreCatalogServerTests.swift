@@ -328,6 +328,12 @@ struct MCPTwoStoreCatalogServerTests {
         try ops.setGatheringLanes(walkLanes.id, lanes: [.init(rule: .tag(walk)), .init(name: "Beds", rule: .tag(garden))])
         w.walkLanes = walkLanes.id
         try ops.deleteTag(walk, removing: .empty)
+        // VX-1065: a starred note of the shared book, a starred book and a
+        // starred gathering — every listing arm reads their stars (in A the
+        // hidden half stars hidden things beside them).
+        for target in [StarTarget.post(w.second), .reading(w.traveler), .reading(w.interleavedGathering)] {
+            try ops.setStarred(target, starred: true)
+        }
         return w
     }
 
@@ -546,6 +552,13 @@ struct MCPTwoStoreCatalogServerTests {
             try ops.deleteTag(hike.id, removing: .empty)
             w.hiddenDeadTag = hike.id
             w.atticTopic = atticTopic.id
+            // VX-1065: stars on hidden things — a Private member of the shared
+            // book, the secret note, an ungranted book and a Private one.
+            for target in [
+                StarTarget.post(w.privateShared), .post(w.secretNote), .reading(w.vault), .reading(w.diary),
+            ] {
+                try ops.setStarred(target, starred: true)
+            }
         }
     }
 
