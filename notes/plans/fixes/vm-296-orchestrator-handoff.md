@@ -5,7 +5,13 @@
 **READY FOR A SUCCESSOR, 2026-12-24 14:55.** This seat stands at about 515 thousand tokens by its own log, past the
 guideline, at a clean seam: the measuring stage is closed (three simulator turns read, the ladder closed after two
 rounds) and the run waits on her three answers and on nothing else. Nothing is running, the worktree is clean and
-level with origin at the tip the record's §9 names, and no claim, build, builder or timer is open.
+level with origin, and no claim, build, builder or timer is open.
+
+**This seat's context, by its own log's usage entries:** about 243,000 tokens after reading in, at the takeover
+(06:45); about 462,000 when the second turn's readings were read (08:24); about 594,000 at the ladder's close
+(11:10); about 538,000 at this hand-over (15:00; the count fell while every session stood stopped). So the
+read-in alone cost about a quarter of a million tokens, and the seat ran past the guideline for its last three
+hours.
 
 **What a successor reads** (her ruling of 2026-12-24: "when a successor is taking over the same effort, it should
 read first the "read for a later reader" section."). In the record `vm-296-capture-box-lags.md`, in this order:
@@ -21,6 +27,56 @@ read first the "read for a later reader" section."). In the record `vm-296-captu
 Not read unless the measuring itself is reopened: §3.1 to §3.8, §3.10, §4, the builders' closeouts and raw readings
 in §10.2, §13 (the constitution, which the skill carries). Of the trace file: its status lines and its §9. Of the
 two review files: round 2's findings 5 and 6, for ledger row 14.
+
+**The app's own rules and contracts are read as the rules have them.** Her ruling above shortens the reading of
+this PLAN only. Before the first spawn, as the skill's preflight lists them: `CLAUDE.md` and its loaded canon; the
+master plan's "In flight" table and latest closeout; the board snapshot, main's copy by its absolute path;
+`notes/plans/workflow-transition-2026-10-06.md`; `notes/SessionResiliencyProtocol.md`; `notes/PhaseSizingGuidance.md`;
+`notes/QUESTIONS.md` by search, at #280 with its two addenda, #286 and #222; `notes/REVIEW_PROMPT.md` and
+`notes/KnownFlakes.md` before a ladder or a gate. Then the contract files, by the piece her answers call for:
+
+*The tap fix (Unit F: the box and the shelf only).*
+- `notes/SurfaceContracts.md`, **"The app", in full:** the phone's capture box and its bottom bar are ruled there
+  (the one bar riding on a keyboard's top; every page change returning the page left to its root; the box's own
+  undo; the phone's sizes and inks; the timing readout).
+- `notes/SurfaceContracts.md`, **"The Bookcase and books", in full:** the shelf the box sits on is the phone's
+  Bookcase page, and the fix changes how that page gives the box its room while the keyboard rises.
+- Left out of that file: "The Library" (its search was the measuring's control and no piece changes it); "The
+  note" (her edge: nothing of a note changes in the tap fix); "Doors to the outside" (no import, export, MCP,
+  portability or protection face is touched).
+- `notes/OperationContracts.md`: **left out, because the piece touches no operation and no call to one.** A tap
+  runs no store work (the record's §3.4, item 7), and the fix is layout and motion in the box and the shelf. If
+  the builder's proposed design would move the box's filing, or anything the box writes, that is no longer this
+  piece: stop, and read that file whole before ruling on it.
+- **The editor seam: not touched, and by her edge it must not be** (nothing under `Features/Write/` or
+  `Shared/EditorBrain/`; the box's field is the shelf's own SwiftUI field, not the editor). A step that would
+  reach a note's screen, a note's keyboard or how the shell hosts a note is the stop of the record's §2, asked of
+  her; and `notes/TEXTKIT2_NOTES.md` is read in full before anything is said to her about such a step.
+- `notes/SyncSpec.md`, `notes/MCPSpec.md`, `notes/CastleRules.md`: left out; no `Sync/`, custody, keychain,
+  schema, MCP or protection line. (VM-107, the box on a closed library after a lock, lies near and is not this
+  run's.)
+- What the fix must leave as ruled, read by the orchestrator itself before the brief: umbrella 5's plan whole
+  (`notes/plans/vm-44/plans/minted/umbrella-05.md`); audit F §1 and §10
+  (`notes/plans/vm-44/audit/F-performance-trace.md`); the FOR A LATER READER sections of
+  `notes/plans/fixes/vm-260-phone-look.md` (the one bar, the keyboard floor, the bar riding the keyboard) and of
+  `notes/plans/fixes/vm-64-timing-and-lags.md`; `notes/plans/vm-47-sizes-and-look.md` by search for the box's and
+  the bar's ruled shapes; and the code: `Features/Shell/MobileQuickNote.swift`, `MobileShelfView.swift`,
+  `MobileShelfLayout.swift`, with `MobileShellView.swift`'s band and `MobileKeyboardFloor.swift` read and not
+  changed.
+
+*Open as a proposal (a written proposal for her; no code, no builder).*
+- `notes/SurfaceContracts.md`, **"The app", "The Bookcase and books" and "The note", each in full:** the box and
+  the bar's rule that a hidden page never holds the keyboard; the page the Open leaves; and the page it arrives
+  on, where the cure's second half lies. Left out: "The Library" and "Doors to the outside", for the reasons above.
+- `notes/OperationContracts.md`: **whole, before the proposal is written.** The Open road runs the box's filing,
+  which calls operations (the note's mint, the write of words not yet written, the quiet commit owed on leaving),
+  and the proposal has to say, operation by operation, that its change of order leaves each as it is.
+- **The editor seam: the proposal's second half names it.** How the arriving note takes the caret is under
+  `Features/Write/`, the phone editor's ground, which this run does not change and whose own study (VM-271) owns
+  it. `notes/TEXTKIT2_NOTES.md` is read in full before that half is written, and the proposal tells her plainly
+  that the half is the editor's.
+- `notes/SyncSpec.md`, `notes/MCPSpec.md`, `notes/CastleRules.md`: left out, as above.
+- The trace file whole (`notes/plans/fixes/vm-296-open-trace.md`), since the proposal stands on it.
 
 **What each of her answers sets off.**
 - *The tap (Q-5), "fix it now" in the box and the shelf:* the orchestrator first reads, itself, umbrella 5's plan
