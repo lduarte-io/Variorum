@@ -456,7 +456,7 @@ One implementer session per batch. One ladder over the run's whole diff.
 | the mechanism re-traced | DONE (below) |
 | the Trash's block arm | DONE: `Queries.trash`, one condition and its doc comment |
 | the note's restore | DONE: `restoreContainerRows` (`departedIDs`) |
-| the pins, each red on old | WRITTEN: `Tests/VariorumCoreTests/WorkingCopyTrashTests.swift` (11 tests, green with the fix), and `whatAnUndoTookBackIsInTheTrash` pins the one row (brief item 4). Seen red on the unfixed code; the check by revert is PENDING |
+| the pins, each red on old | WRITTEN: `Tests/VariorumCoreTests/WorkingCopyTrashTests.swift` (11 tests, green with the fix), and `whatAnUndoTookBackIsInTheTrash` pins the one row (brief item 4). Seen red on the unfixed code. TEETH CHECK STARTING from `110ca62ca`: deliberate breaks of `Trash.swift` and `Operations+Container.swift`, one at a time, each restored from the commit before the next; the tree is mid-revert only if `git diff` shows either file |
 | the whole core package and the MCP target | NOT-STARTED |
 
 **The mechanism, re-traced in the code** (each step read, none taken from batch 1b's record)
