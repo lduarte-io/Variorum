@@ -78,12 +78,12 @@ extension SyncEngine {
         return local.contentDigest != returned
     }
 
-    /// PROVISIONAL (P-1334-1): a delete this device uploaded, its reply lost,
-    /// comes back to a row put back since. It takes the merge, so the delete
-    /// wins and the whole family returns to the Trash on one stamp, where one
-    /// Put back returns all of it. Another device may already have honoured
-    /// the delete, and what its cascade took does not come back with the
-    /// parent alone; a rule about one row cannot answer for the family.
+    /// A delete this device uploaded, its reply lost, comes back to a row put
+    /// back since (P-1334-1). It takes the merge, so the delete wins and the
+    /// whole family returns to the Trash on one stamp, where one Put back
+    /// returns all of it. Another device may already have honoured the delete,
+    /// and what its cascade took does not come back with the parent alone; a
+    /// rule about one row cannot answer for the family.
     ///
     /// "Put back" is read as `merge` reads live: a tag the fold retired
     /// PROVISIONALLY in this transaction (B1) counts as the live row it was,

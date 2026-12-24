@@ -109,11 +109,12 @@ struct TagPathFoldSoakTests {
 /// Which seeds run: by default a short exploring range plus the seeds that
 /// reached a loss road (each found by a thousand-seed run of this soak — on
 /// the shipped fold, or with a keeper or drain change that reopens or exposes
-/// a road), so the default run keeps its teeth in a few seconds; or exactly
-/// the environment's list.
+/// a road; 131 lays a colour on a tag whose upload landed unheard), so the
+/// default run keeps its teeth in a few seconds; or exactly the environment's
+/// list.
 struct TagFoldSoakRun {
     static let exploring: ClosedRange<UInt64> = 1...20
-    static let reachedARoad: [UInt64] = [438, 482, 570, 581, 829, 862, 921]
+    static let reachedARoad: [UInt64] = [131, 438, 482, 570, 581, 829, 862, 921]
     static var defaultSeeds: [UInt64] { Array(exploring) + reachedARoad }
 
     var seeds: [UInt64]

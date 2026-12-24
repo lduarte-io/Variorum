@@ -19,8 +19,8 @@ import Testing
 /// (`NextSync`).
 ///
 /// One shape is HELD, each of its assertions a known issue: her delete's
-/// reply lost, then a put-back. The delete wins, by D-4's condition 4, which
-/// P-1334-1 decides.
+/// reply lost, then a put-back. The delete wins
+/// (`isOwnDeleteMeetingAPutBack`); P-1334-1 decides whether it should.
 @Suite("VX-1334 — a change made right after an upload whose reply was lost")
 struct LostReplyChangeTests {
     /// The tag-colour road by hand (the randomized test's seed 131): B mints
@@ -285,8 +285,7 @@ struct LostReplyChangeTests {
     /// and its placement each went up dead and come back to a device where
     /// they live again: the server's delete wins each row, and the note is
     /// back in the Trash on both devices, whole, where one Put back returns
-    /// it. HELD, one assertion to a known issue: P-1334-1 decides whether the
-    /// put-back should stand instead (`isOwnDeleteMeetingAPutBack`).
+    /// it. HELD, one assertion to a known issue (P-1334-1).
     @Test(arguments: NextSync.allCases)
     func aNotePutBackAfterADeleteWhoseReplyWasLostStaysPutBack(next: NextSync) async throws {
         let world = try LostReplyWorld(next)

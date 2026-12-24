@@ -382,50 +382,7 @@ public struct SyncEngine: Sendable {
                             let met = try meetServerRow(
                                 db, local: local, server: current.row, serverSeq: current.serverSeq,
                                 touched: &touched,
-                                deferringWhen: {
-                                    // RUN B B5 (ledger row 17, finding F-3 —
-                                    // the ruled Shape A, shape-scoped): a
-                                    // reject whose current row is TOMBSTONED
-                                    // while the local row is LIVE at base 0
-                                    // means "my never-acked row was killed
-                                    // before I learned" — reachable only
-                                    // through a drain whose answers never
-                                    // came (rows travel nowhere but by push).
-                                    // Landing that tombstone HERE delivers a
-                                    // death outside §9's ordering authority,
-                                    // ahead of any context: the local cascade
-                                    // killed the stranded children (tag
-                                    // applications, Journal memberships) that
-                                    // §7 promises to the keeper, and no
-                                    // repair leg could fire on either device.
-                                    // DEFER instead — the standing straggler
-                                    // idiom below: the reject itself proves
-                                    // the current state sits on the feed
-                                    // beyond our cursor, so the next post-band
-                                    // pull delivers the death IN seq order,
-                                    // where the shipped legs adjudicate with
-                                    // full context — a tag retirement lands
-                                    // with its fold pointer, cascades
-                                    // nothing, and the settle files its
-                                    // stranded children under the survivor.
-                                    // This device's own delete, met by a
-                                    // put-back, is this shape too when the
-                                    // delete was the row's first upload.
-                                    // Every other reject shape goes on:
-                                    // restore-vs-redelete and F-1's ride
-                                    // carry base ≥ 1; a mirror reset's
-                                    // current is nil; metadata CAS is
-                                    // live-vs-live.
-                                    if current.row.isTombstoned, !local.isTombstoned,
-                                       local.syncVersion == 0 {
-                                        return true
-                                    }
-                                    // Merged row would reference rows this
-                                    // store has never seen (straggler): leave
-                                    // the row enqueued and untouched; pull
-                                    // first.
-                                    return try !foreignKeysSatisfiable(db, row: current.row, arriving: [:])
-                                })
+                                deferringWhen: { try refusalMustWait(db, local: local, current: current.row) })
                             switch met {
                             case .ownUploadKept:
                                 result.rejected += 1
@@ -458,6 +415,30 @@ public struct SyncEngine: Sendable {
             guard madeProgress else { break }
         }
         return report
+    }
+
+    /// A refused row that must not land here: it is left enqueued and
+    /// untouched, and a download brings what it waits for.
+    ///
+    /// - Its current state is TOMBSTONED while the local row is LIVE at base
+    ///   0: "my never-acked row was killed before I learned", reachable only
+    ///   through a drain whose answers never came (rows travel nowhere but by
+    ///   push). Landing that tombstone here delivers a death outside SyncSpec
+    ///   §9's ordering authority, ahead of any context: the local cascade
+    ///   would take the stranded children (tag applications, Journal
+    ///   memberships) that §7 promises to the keeper, and no repair leg could
+    ///   fire on either device. The refusal itself proves the current state
+    ///   sits on the feed beyond our cursor, so a later download delivers the
+    ///   death IN seq order, where the repairs adjudicate with full context: a
+    ///   tag retirement lands with its fold pointer, cascades nothing, and the
+    ///   settle files its stranded children under the survivor. This device's
+    ///   own delete met by a put-back is this shape too, when the delete was
+    ///   the row's first upload.
+    /// - It references rows this store has never seen (a straggler, SyncSpec
+    ///   §5).
+    private func refusalMustWait(_ db: Database, local: SyncRow, current: SyncRow) throws -> Bool {
+        if current.isTombstoned, !local.isTombstoned, local.syncVersion == 0 { return true }
+        return try !foreignKeysSatisfiable(db, row: current, arriving: [:])
     }
 
     private struct ChunkResult: Sendable {
