@@ -67,8 +67,8 @@ extension SyncEngine {
     ///   and its landing is an occasion: `merge` lands it, clears its outbox
     ///   entry, and the tag fold spends a retired copy's colour on exactly
     ///   that (`settleClassColour`).
-    /// - **Not her own delete of a note, a book or a tag she has put back**
-    ///   (`isOwnDeleteMeetingAPutBack`).
+    /// - **Not her own delete of a note, a book or a tag she has put back**,
+    ///   by whatever door (`isOwnDeleteMeetingAPutBack`).
     private func isOwnUploadWithAChangeToKeep(
         _ db: Database, local: SyncRow, server: SyncRow, touched: TouchedRows
     ) throws -> Bool {
@@ -81,26 +81,41 @@ extension SyncEngine {
         return local.contentDigest != returned
     }
 
-    /// **THE PARENTS: a note, a book and a tag.** Each one's own death
+    /// **WHETHER HER OWN DELETE OF SUCH A ROW STANDS OVER HER LATER PUT-BACK:**
+    /// yes for a note, a book and a tag, the PARENTS (P-1334-1); no for a row
+    /// of any other table, where the put-back stands. Each parent's own death
     /// takes a family that only its own put-back returns. Another device may
     /// already have honoured the delete, and what its cascade took does not
     /// come back with the parent alone; a rule about one row cannot answer for
     /// the family.
     ///
-    /// No other table is one: there a dead row is one row of an act (a
-    /// placement a merge released, a half a divide's undo took back, a
-    /// membership a swap replaced, a tag taken off a note). When she has turned
-    /// the act round, its other rows are kept as she left them, so this one is
-    /// too, or the act would stand in half with words on no surface.
-    static func deathTakesAFamily(_ table: String) -> Bool {
+    /// This is NOT the list of every row whose death takes a family: a block's
+    /// death takes its fan and its placement, a lens's its picks, and both are
+    /// left out on purpose. A dead block is also one row of an act (the half a
+    /// divide's undo took back, the piece a merge minted), and when she has
+    /// turned the act round its other rows are kept as she left them: with the
+    /// block's own delete winning alone, the act would stand in half, words on
+    /// no surface. Leaving a block out has a cost, VX-1436's: putting back a
+    /// paragraph she deleted by itself can lose words another device typed in
+    /// it and had not uploaded, and one whose delete was cut between two
+    /// upload calls can end among its note's preserved originals. A lens holds
+    /// picks and no words, and comes back only as part of an act undone or
+    /// redone.
+    static func ownDeleteStandsOverAPutBack(_ table: String) -> Bool {
         ["container", "reading", "tag"].contains(table)
     }
 
-    /// Her delete of a note, a book or a tag (`deathTakesAFamily`), uploaded
-    /// with its reply lost, comes back to a row put back since (P-1334-1). It
+    /// Her delete of a note, a book or a tag (`ownDeleteStandsOverAPutBack`),
+    /// uploaded with its reply lost, comes back to a row put back since. It
     /// takes the merge, so the delete wins: a note or a book is whole in the
     /// Trash on one stamp, where one Put back returns all of it, and a tag,
     /// which has no Trash, is deleted.
+    ///
+    /// A note's row can be one row of an act too: one that made a note (a
+    /// book's own copy, a duplicate), undone and then made again. It ends with
+    /// that note in the Trash while the act's other rows stand as she left
+    /// them, so a book given its own copy holds neither the original nor the
+    /// copy until the copy is put back (P-1334-1).
     ///
     /// "Put back" is read as `merge` reads live: a tag the fold retired
     /// PROVISIONALLY in this transaction (B1) counts as the live row it was,
@@ -109,7 +124,7 @@ extension SyncEngine {
     private static func isOwnDeleteMeetingAPutBack(
         local: SyncRow, server: SyncRow, touched: TouchedRows
     ) -> Bool {
-        guard deathTakesAFamily(server.table) else { return false }
+        guard ownDeleteStandsOverAPutBack(server.table) else { return false }
         return server.isTombstoned
             && (!local.isTombstoned || touched.provisionalTagIDs.contains(local.rowID))
     }

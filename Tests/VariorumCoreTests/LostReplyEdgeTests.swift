@@ -303,6 +303,61 @@ extension LostReplyStandingRuleTests {
         }
     }
 
+    /// The same note once more, and after the put-back she types a NEW
+    /// paragraph in it. The note's own row is put off, but the paragraph's
+    /// rows were never on the server, so nothing refuses them: they go up live
+    /// and leave the queue. The next download lands the note's delete, whose
+    /// cascade takes them, and then brings their own live rows back, clean
+    /// here, and the block and the take live again on no surface; the
+    /// placement joins its note's stamp.
+    ///
+    /// HELD for VX-1437, on the two rows that end alive. One Put back of the
+    /// note shows the paragraph again.
+    @Test func aParagraphTypedInAPutBackNoteBeforeItsDeleteHasLanded() async throws {
+        let world = try LostReplyWorld(.upload)
+        try await world.settle()
+        let (note, family) = try world.b.with { ops, _ in
+            let note = RowRef.note(try ops.createPost(title: "brief", profile: .generic).id)
+            let minted = try ops.newBlock(in: note.id, text: "One.", at: .end)
+            try ops.deleteContainer(note.id)
+            return (note, [
+                note, RowRef(table: "block", id: minted.block.id), RowRef.take(minted.variant.id),
+                RowRef(table: "container_block", id: minted.placement.id),
+            ])
+        }
+        try await world.upload(landing: family)
+        let stamp = try #require(try world.b.db.deletedAt("container", note.id))
+        let (block, take, placement) = try world.b.with { ops, _ in
+            try ops.restoreContainer(note.id)
+            let minted = try ops.newBlock(in: note.id, text: "New words.", at: .end)
+            return (RowRef(table: "block", id: minted.block.id), RowRef.take(minted.variant.id),
+                    RowRef(table: "container_block", id: minted.placement.id))
+        }
+
+        #expect(try await world.sync(.upload, meeting: note) == 0, "the note and its old paragraph: all put off")
+        for row in [block, take, placement] {
+            #expect(await world.server.currentRow(table: row.table, rowID: row.id)?.isTombstoned == false,
+                    "\(row.table): the new paragraph's row went up live")
+        }
+        try await world.settle()
+        for client in world.both {
+            for row in family + [placement] {
+                #expect(try client.db.deletedAt(row.table, row.id) == stamp, "\(client.name): \(row.table), with its note")
+            }
+            for row in [block, take] {
+                let deletedAt = try client.db.deletedAt(row.table, row.id)
+                withKnownIssue("VX-1437: a paragraph typed after the put-back lives on no surface under a note in the Trash") {
+                    #expect(deletedAt == stamp, "\(client.name): the new paragraph's \(row.table), with its note")
+                }
+            }
+        }
+        try world.b.with { ops, _ in try ops.restoreContainer(note.id) }
+        try await world.settle()
+        for client in world.both {
+            #expect(try paragraphs(of: note, on: client) == ["One.", "New words."], "\(client.name): one Put back")
+        }
+    }
+
     /// The words a note or a snippets group shows, paragraph by paragraph.
     private func paragraphs(of home: RowRef, on client: SyncClient) throws -> [String?] {
         try client.db.read { db in try Queries.renderPost(db, containerID: home.id).map(\.text) }
@@ -311,11 +366,11 @@ extension LostReplyStandingRuleTests {
     /// The same order for a paragraph synced long ago: she makes a note, or a
     /// snippets group, moves the paragraph into it and deletes it, all before
     /// a sync; the reply is lost; she puts it back; the UPLOAD comes first.
-    /// The new home's own row is put off at version 0, but the paragraph's
-    /// rows stand at version 1, so it is the home put off ahead of them that
-    /// holds them back (`refusalMustWait`): known for B's own, they would go
-    /// up live ahead of the delete, and at rest the block and the take would
-    /// be alive on no surface under a home in the Trash.
+    /// The new home's own row is put off at version 0, and that alone holds
+    /// back the paragraph's rows, which stand at version 1
+    /// (`refusalMustWait`): known for B's own, they would go up live ahead of
+    /// the delete, and at rest the block and the take would be alive on no
+    /// surface under a home in the Trash.
     @Test(arguments: [ContainerKind.post, .pool])
     func aSyncedParagraphNeverReachesTheServerAheadOfItsNewHomesOwnDelete(kind: ContainerKind) async throws {
         let world = try LostReplyWorld(.upload)
