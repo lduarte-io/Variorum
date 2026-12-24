@@ -629,7 +629,7 @@ This answers the objection on the record: shape B should not be built without a 
 
 **LIVE STATUS**
 
-**READY for part 1 again: the repaired pins are built (09:56) and set aside; nothing has run on them yet.** After part 1 the reverts are built, each only when the stage holder's word gives this run the place.
+**READY for part 1 again** (the `clean` products of 09:56; about 11:05). Meanwhile the three reverts are being BUILT, one after the other, headless; none has run. A tree that differs from its commit under `App/Variorum/Variorum` is one of them: `git checkout -- App/Variorum/Variorum` puts it back. **Known remainder, not this batch's to fix (the architect's word): a waiting Compare board still takes a drop** (row 30 of the last table; the next batch's first item).
 
 *Not done in this batch so far: part 1 of the clean run is RED BY NAME and has to run again whole; two of the 38 new pins are red; none of the three reverts has run, so every "red on the old code" is PENDING.*
 
@@ -650,9 +650,9 @@ This answers the objection on the record: shape B should not be built without a 
 | Products, under `App/Variorum/DerivedData/vx1397-u1a-variants/` | State |
 |---|---|
 | `clean` | SET ASIDE again with the repaired pins, source `00519f181`, `** TEST BUILD SUCCEEDED **`, 09:56 |
-| `v1` | built at 06:22 with the pin that crashes; to be built again after part 1 |
-| `v2` | NOT BUILT. It waited from 06:23 to 07:01 for a free slot (three builds at once on the machine; three to five ran all that time) and was not started: it could not have ended before the pause at 07:45 |
-| `v3` | NOT BUILT, after `v2` |
+| `v1` | BUILDING since 10:12, in place of the 06:22 one, which holds the pin that crashes |
+| `v2` | next |
+| `v3` | after `v2` |
 
 **The first window, 2026-12-24, 08:35 to 09:03** (tree `eed743627` in source, the `clean` products, the test app in front). Logs and bundles: `notes/plans/vx-1397-screens/runs/u1a/part-1|2|3` (local).
 
