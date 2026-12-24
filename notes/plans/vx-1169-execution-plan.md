@@ -195,7 +195,7 @@ One fresh `opus-implementer` per batch; each batch is one unit, none phase-sized
 | 3 | VX-146 `with_references` (A-1169-3) | batch 1 | BUILT (§10, batch 1); its read on the Debug door is owed |
 | 4 | VX-148 `with_deleted_comments` (A-1169-4) | batch 1 | BUILT (§10, batch 1); its read on the Debug door is owed |
 | 5 | VX-1064 `list_arrivals` (A-1169-5) | batch 2, session 2a | BUILT (§10, session 2a); its Mac window and its read on the Debug door are owed |
-| 6 | VX-1066 `list_tags` (A-1169-6) | batch 2 | NOT STARTED |
+| 6 | VX-1066 `list_tags` (A-1169-6) | batch 2, session 2b | BUILT (§10, session 2b); its Mac window and its read on the Debug door are owed |
 | 7 | VX-1137 the gathering count: measure, return, build if ruled, measure (A-1169-7) | batch 3 | NOT STARTED |
 | 8 | VX-1067 `list_wings`' description and its pin (A-1169-8) | batch 3 | NOT STARTED |
 | 9 | MCPSpec's new bullet; the guide's chapter; the audit rows closed; the comment pass | batch 3 | NOT STARTED |
@@ -206,7 +206,7 @@ One fresh `opus-implementer` per batch; each batch is one unit, none phase-sized
 | 14 | VX-146's write half (URL references written on the wire) | her answer to §11 question 1 | WAITS ON HER |
 | 15 | Riders VX-1347 with VX-1356, VX-1301 | her answer to §11 question 2 | OFFERED |
 | 16 | FOUND, batch 1 (F-B1-2): undoing a client's `add_take` asks no lock, so a suggestion she locked and then undid goes to the tray locked, while deleting a locked take refuses | orchestrator, at closeout | TO TICKET |
-| 17 | O-1's narrow-and-revoke pins for every new answer of the run (§13) | batch 2's session for batches 1 and 2; batch 3's for its own | BUILT for batch 1's answers and `list_arrivals` (`MCPNarrowAndRevokeServerTests`, §10, session 2a); `list_tags`' arms are session 2b's, the gathering count's batch 3's |
+| 17 | O-1's narrow-and-revoke pins for every new answer of the run (§13) | batch 2's session for batches 1 and 2; batch 3's for its own | BUILT for batch 1's answers, `list_arrivals` (`MCPNarrowAndRevokeServerTests`, §10, session 2a) and `list_tags` (session 2b); the gathering count's arms are batch 3's |
 | 18 | Batch 1's five Mac suites | batch 2's window | OWED |
 | 19 | A-1169-10: an unknown kind's row carries no `why` (pin red on 2a's tree, then the change) | session 2b, first piece | BUILT (§10, session 2b) |
 | 20 | A-1169-9's residue written into `notes/mcp-invisibility-residuals.md`; MCPSpec's `waiting_count` sentence corrected in place | batch 3's closing piece | NOT STARTED |
@@ -353,6 +353,46 @@ One fresh `opus-implementer` per batch; each batch is one unit, none phase-sized
 | B2b-3 | Its arms in `MCPNarrowAndRevokeServerTests`: a count, a tag only the departed note wears, a tag on one of its blocks | §13 O-1, headless | DONE. Five arms (`tagsArms`), every one green at once in all four transcripts on the tree that had `list_tags`: the property held, nothing was fixed. That each can go red: PENDING |
 | B2b-4 | The MCP module and the touched core suites, headless; the app target compiled | — | NOT STARTED |
 | B2b-5 | The comment pass; this record brought current; the Mac suites this session adds, by type name | — | NOT STARTED |
+
+**NOT DONE in this session, by its brief:** no Mac suite run (the new Activity pin is compiled, never run) and no read on the Debug door. Nothing is written in `notes/MCPSpec.md`, the guide's MCP chapter, `notes/mcp-invisibility-residuals.md` or the audit (batch 3's closing piece), and nothing in `notes/QUESTIONS.md`.
+
+**What shipped**
+
+- **A-1169-10, a kind this build does not know** (`62a09273e`). `MCPArrivals.why` gives none for it: not the word, nor the client and the reason stored beside it. The row is still listed and counted with its since-when. The description no longer says "others may appear".
+- **A-1169-6, `list_tags`** (`059c85423`, `e873a9708`). Declared in `MCPToolCatalog+Tags.swift`, read by `MCPReadTools.listTags`, the wearers by `Queries.tagsWorn(_:byNotes:)`.
+  - **The reach is the existing listings'.** The candidates are the shared listing's own: the notes, books and gatherings the client's narrower grants name (`narrowCandidates`, taken out of `list_notes`' shared listing so both read one text) and every note of a wing its wing grant or the open book reads. Each wearer then passes the one per-note rule, non-consuming. A pin holds eleven standings (a book, a note, a journal entry's per-ask grant, a gathering, a wing, Home, several, once grants, nothing, the open book, the open book beside a fenced note) to exactly what `list_notes` lists for that client under each tag.
+  - **The wearer rule is the tag filter's, from the notes' side.** `tagWearersSQL` starts from the tags and would read every application in the library; `tagsWorn` starts from the notes asked. A core pin holds the two equal over every state an application, a block, a note, a tag and a wing can be in; two more hold its plan (every table sought by an index) and its cost (flat as the library grows fifteen times).
+  - **`wing_id` narrows and is never decided.** A wing the client reaches nothing in, one where nothing wears a tag, a gone one and an id naming nothing answer the same bytes, under the open book too. A wing reached through a note's or a book's own grant alone gives that note's tags, where `list_notes` with that `wing_id` refuses.
+  - **The order.** Wings a client reaches with no wing grant are ordered by `list_wings`' own rule: Home first, then by the wing's position. The two tools now read one function (`wingsInOrder`), so VX-1347's answer would change both in one place. Within a wing, by path, then id (a gone wing's tag reads as Home's and can share a path with Home's own).
+  - **The cursor** is a new `PageCursor` shape (`t`): the row's place and a tag id. It resumes only after a tag the listing still holds; a tag untagged, deleted or made hidden since, a hidden tag, another wing's, an id naming nothing, another listing's cursor and noise all answer the stale sentence. `next_cursor` comes only while more remain.
+  - **Cost** ∝ the notes in the client's reach within the asked scope, with the blocks they place, said in the code's doc. Statements: one for each reached wing's notes (one in all under the open book), one for the tags they wear, one for those tags' paths, and the facts of the wearers alone, 500 a batch. Each page reads the scope again, as a book's listing does.
+  - `list_wings`' count and the shared listing kept their answers while three pieces of their text became shared (`wingsInOrder`, `noteIDs`, `narrowCandidates`); their own suites and the two-store walk stand on it.
+- **Activity** says "‹client› listed the tags on its shared notes" and "‹client› was refused listing the tags on its shared notes", the same whether a wing was named or not. `list_my_activity` lists it with the reads, on the wing the client sent or on nothing.
+- **O-1's headless retest for `list_tags`** (`f0fb65cb4`): five arms in `MCPNarrowAndRevokeServerTests` (`tagsArms`), asked in all four transcripts, before and after. The subject now wears `#idea` on itself (three wearers, then two), `#margin` on its block (two, then one), a tag nothing else wears on itself and another on its block: both rows go with it. Also a page, a cursor on a tag still worn (it resumes, with what is left) and one on the tag that left (stale). **Every arm was green at once: the property held and nothing was fixed.**
+
+**Shown able to fail** (each revert on a committed tree, restored, the tree clean after): PENDING.
+
+**Result lines** (the runs after 00:43 MST were held to low priority and four jobs while the author used this Mac: their verdicts count, their seconds are no measurement)
+
+- Piece 0's pin red on the tree before, `swift test --filter MCPListArrivalsServerTests`: `Test run with 13 tests in 1 suite failed after 2.998 seconds with 2 issues.` After: `Test run with 13 tests in 1 suite passed after 2.820 seconds.`
+- Red before the tool was built, `swift test --filter MCPListTagsServerTests`: `Test run with 12 tests in 1 suite failed after 1.404 seconds with 30 issues.`
+- The MCP module and the touched core suites: PENDING.
+- `xcodebuild … build-for-testing`: `** TEST BUILD SUCCEEDED **` on the tree of `e873a9708`. The build after the comment pass: PENDING.
+
+**Mac suites this session adds to session 2a's list, by type name** (none run here): **none new.** The new pin, `listTagsSpeaksItsOwnWords`, is in `MCPWingFacesTests`, already first on that list, and has never run. Every other suite that reads what changed is on it: the three that walk the tool list, `TutorialMCPChapterTests`, `DataSafetySearchIndexTests` (scans `Sources/VariorumMCP`), the readers of `MCPPaneCopy`, and the wording sweeps (`DeadVocabularyTests` scans `Sources/VariorumCore` as well). The two Activity phrases were read by hand against its list and hold none of it.
+
+**Findings**
+
+- **F-B2b-1 (a constraint the contract did not foresee; ruled A-1169-11).** A block can wear a tag of a wing the client reaches nothing in. The Blocks mode's bulk "tag" menu lists every wing's tags (`BlocksWorkbenchView` calls `Queries.allTags` with no wing), and `Operations.applyTag(_:toBlock:)` has no wing guard, while `applyTag(_:toPost:)` refuses a tag of another wing. A row's `wing_id` would then name a hidden wing, which R-825 forbids. Put to the orchestrator before it was built around.
+- **F-B2b-2 (for a ticket; nothing changed).** The same menu and the missing guard, as a fault of their own: a tag of one wing lands on a block of another wing's note, though wings isolate wholly. Read in the code, not run. One effect on this door: `list_notes(tag:)` with no `wing_id` finds such a note by the other wing's path, though its description says the path is read "in each note's wing", and `list_tags` does not list that tag.
+- **F-B2b-3 (what A-1169-10's words leave).** `list_arrivals`' description names eight of the nine kinds this build knows. The ninth, `journal_filing`, can still be said: a book that was the daily Journal until the author moved the mark is an ordinary book the wire can read, and a day's note may still wait there. Rare, since such a note needs its own per-ask grant and a readable owner. "Others may appear" used to cover it. Left as ruled ("nothing else changes"); one clause would name it.
+- **F-B2b-4 (existing, read in the code, not run).** Under the open book, `list_notes(wing_id:)` with a gone wing's id lists the notes whose pointer still names it, while they read as Home's everywhere else. Only a sync race leaves such a note (a wing is deleted only when empty). No hidden thing crosses: the open book reads those notes anyway. `list_tags` answers nothing for that id, as its contract says.
+
+**PROVISIONAL calls**
+
+- **P-1169-B2b-1 — do archived notes count?** The contract says "notes the client can read now", and it can read an archived note. Options: (a) count them, and say so; (b) leave them out, so `notes` agrees with `list_notes`' resting listing and `list_wings`' counts; (c) leave them out unless asked by an `include_archived` argument the contract does not name. Built: (a), the contract's letter. It also agrees with `remove_tag`'s `tag_unused_in_reach`, which counts them; under (b) the two could contradict each other about one tag. The description says archived notes count and how to list them.
+- **P-1169-B2b-2 — a tag of another wing** (ruled A-1169-11; P-1169-5 in her bundle). Options: (a) a wearing counts only where the tag belongs to the note's own wing; (b) list it under the wing of the notes that wear it, so one tag can have two rows and a row's `wing_id` and path name nothing to the tools that take them; (c) list it with its own `wing_id`, which can name a hidden wing. Built: (a). The description says a tag counts only on notes of its own wing.
+- **P-1169-B2b-3 — the new sentences.** The description, the `beyond_reach` sentence (the contract's own wording) and the two Activity phrases, provisional by §5's standing rule.
 
 ## 11. Waiting on her (asked in the L-mcp tab, 2026-12-23, late evening MST)
 
