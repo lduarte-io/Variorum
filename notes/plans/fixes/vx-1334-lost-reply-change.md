@@ -839,3 +839,7 @@ The builder's record is accepted. Checked, not trusted: the tree clean and pushe
 - **ACCEPTED as a recorded corner, not built for:** a one-round gap in which another device can read a re-cut paragraph's first half alone, when the second half was never synced and the upload runs first, or when a parent is put off in the same push. Both devices end with both halves and no conflict take. It goes to the closeout's tickets.
 - **Found outside, to the closeout's tickets:** `pushDeferredCount`'s comment names one of the count's two reasons; a `lens` row's death takes its picks, revived only by an undo or redo of an AI client's lens act, no words involved.
 - **Still owed by the orchestrator before round 2 closes:** each of round 1's two pins seen red by its own run; both app test builds on the tip.
+
+#### The orchestrator's own red-on-old check of round 1's two pins (2026-12-24)
+
+**A THROWAWAY REVERT IS IN FLIGHT from 11:43, uncommitted:** in `Sources/VariorumCore/Sync/Merge.swift`, the guard line of `isOwnDeleteMeetingAPutBack` (`guard deathTakesAFamily(server.table) else { return false }`) is switched off, so condition 4 is asked of every table again, as before the fixes. Nothing else is changed. It is restored with `git restore --staged --worktree Sources/VariorumCore/Sync/Merge.swift` and an empty `git diff -- Sources Tests App`. Result: PENDING.
