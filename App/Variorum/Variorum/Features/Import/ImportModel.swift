@@ -176,13 +176,19 @@ final class ImportModel {
                     urls.append(url)
                 }
             }
+            var words: [String] = []
+            for provider in textProviders {
+                switch await Self.loadPlainText(provider) {
+                case .file(let url): urls.append(url)
+                case .words(let text): words.append(text)
+                case nil: break
+                }
+            }
             if !urls.isEmpty {
                 said = await importFiles(urls, into: destination)
             }
-            for provider in textProviders {
-                if let text = await Self.loadPlainText(provider) {
-                    said = await importText(text, into: destination)
-                }
+            for text in words {
+                said = await importText(text, into: destination)
             }
             saying?(said ?? Outcome(
                 words: Self.describeImportError(OperationError.emptyImport), refusing: true))
@@ -230,16 +236,29 @@ final class ImportModel {
         }
     }
 
-    nonisolated private static func loadPlainText(_ provider: NSItemProvider) async -> String? {
+    /// What an item of plain text turns out to be.
+    private enum PlainTextItem: Sendable {
+        case words(String)
+        case file(URL)
+    }
+
+    /// **A text FILE arrives here too.** A target that takes plain text beside
+    /// file URLs is handed a `.md` or a `.txt` as its content type, with no
+    /// `public.file-url`, and the item it loads is the file's URL (measured:
+    /// `notes/plans/vx-1361/probes/dropped-file-provider.swift.txt`). It goes
+    /// down the file road, for its name, its extension's check and its one
+    /// batch.
+    nonisolated private static func loadPlainText(_ provider: NSItemProvider) async -> PlainTextItem? {
         await withCheckedContinuation { continuation in
             provider.loadItem(forTypeIdentifier: UTType.plainText.identifier) { item, _ in
-                let text: String? = switch item {
-                case let data as Data: String(data: data, encoding: .utf8)
-                case let string as String: string
-                case let string as NSString: string as String
+                let loaded: PlainTextItem? = switch item {
+                case let data as Data: String(data: data, encoding: .utf8).map(PlainTextItem.words)
+                case let string as String: .words(string)
+                case let string as NSString: .words(string as String)
+                case let url as URL where url.isFileURL: .file(url)
                 default: nil
                 }
-                continuation.resume(returning: text)
+                continuation.resume(returning: loaded)
             }
         }
     }
