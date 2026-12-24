@@ -851,9 +851,9 @@ Neither builds any part of the other's half; a need that crosses the line is a S
 | the belt's corrected list in core, with its pins | A | DONE, the commit that flips this row: `workingCopyFields` in `Domain/PublishedFile.swift` holds the agreed twenty names. Red before it, on `bc08b3426`: "Test run with 44 tests in 2 suites failed after 0.041 seconds with 8 issues." (`theBeltIsTheAgreedList`; `aPublishedFileThatCarriesTagsIsRefused` at each of the four places; `aNameNoFileCarriesIsOnlyAnUnknownField`; `everyFieldAPublishedFileRefusesIsOneThisFileSpells`, both ways round). Green after it, the published file's suites and both codecs: "Test run with 86 tests in 6 suites passed after 3.798 seconds." (one of the 86 skipped: the run over the reader's own folder, which needs that folder named) |
 | the capability and its doors | B | NOT-STARTED |
 | the act and the sheet, with its counts | B | NOT-STARTED |
-| File ▸ Import… reading both new kinds; a Variorum file inside a folder | A | NOT-STARTED, the design settled below |
-| the receipts and the refusal sentences | A (the import's) · B (the export's) | NOT-STARTED, the import's design settled below |
-| the tests; the app targets compiled | A and B, each its own | NOT-STARTED |
+| File ▸ Import… reading both new kinds; a Variorum file inside a folder | A | BUILT (`Features/Import/DocumentImporter.swift`), compiled, and rehearsed headless ("The rehearsal", below). PENDING: its hosted suite, and the hands-on look, the open panel's above all |
+| the receipts and the refusal sentences | A (the import's) · B (the export's) | A's half BUILT (`Features/Import/DocumentImportCopy.swift`), the same evidence and the same PENDING. B's half NOT-STARTED |
+| the tests; the app targets compiled | A and B, each its own | A's half: `VariorumFileImportTests.swift` written, 16 tests; the app targets compiled on this tree at 11:49 on 2026-12-24, `build-for-testing`, Debug: "** TEST BUILD SUCCEEDED **", exit 0; the hosted suites OWED (below). B's half NOT-STARTED |
 
 **Item 0a, shown by a run: the Mac OPENS a reading that picks one passage twice.** `aPassagePickedTwiceInTwoCompositionsOfItsId`, green on the first run and before any change: the passage's id written once composed and once decomposed as two keys of one `picks`, each naming another take of that passage. The check refuses nothing and keeps the pick written FIRST in the file, whichever spelling it has and whichever spelling the passage has. One key written twice byte for byte does the same. The browser reader refuses such a file, so this is a real difference between the two sides, for the format's independent read. No source changed for it.
 
@@ -864,6 +864,83 @@ Neither builds any part of the other's half; a need that crosses the line is a S
 - *A folder:* each file the folder rule reads is asked the same question before its text is taken. A Variorum file there, whole or damaged, refuses the gesture and is named by its path in the folder. A `.json` in a folder is passed over, as the folder rule passes over every other file it does not read.
 - *Landing:* inside the one runner turn and the one compound the text items use, through `importWorkingCopy` and `importPublished`. The importer's second check can throw a `Failure` too; it is said by the same sentence with the file's name, never described.
 - *The receipt* of one item is the drawn sentence. In a gesture of several, a working copy and an edition each count as the note they became, in today's sentence.
+
+**The rehearsal** (evidence short of the hosted run, and not a replacement for it). `DocumentImporter.swift`, `DocumentImportCopy.swift` and the new suite were copied, with small stand-ins for the app's session, its wing and its refusal table, into a folder of the core test target that was never committed and is gone. There the whole suite ran: "Test run with 16 tests in 1 suite passed after 0.629 seconds." The part of `DocumentImportDoorTests` that needs no other piece of the app ran beside it, unmodified, and passed: 'Suite "Document import door + Copy for AI (13n-a)" passed after 0.994 seconds.' What this does not show: the app's own session, the status line, the landing on the note, and the panel.
+
+**The deliberate breaks** (in that copy only; the repo's two sources never held one). With none: 16 of 16. Each of these failed a test that guards it:
+
+| The break | What failed |
+|---|---|
+| the extension asked before the bytes | `aVariorumFileIsReadAsOneWhateverItIsNamed`, five more |
+| a damaged Variorum file handed to the text format | `aVariorumFileWithSomethingWrongInItIsRefusedByName`, two more |
+| no check inside a folder · a damaged one let through · another file named | `aFolderThatHoldsAVariorumFileIsRefusedAndNamesIt` each time |
+| an archived take counted · a comment on a block out of the note counted | `aWorkingCopyLandsWholeAndOpens` each time |
+| the operation's own refusal not given the file's name | `whatTheOperationsOwnCheckFindsIsSaidTheSameWay` |
+| the books that collected the note not read | `aCopyALivingBookCollectsIsCountedWhereItWent` |
+| the panel's old list of types | `thePanelOffersAFileOfAnyName` |
+| no sentence for a wing that is gone · an edition landing in Home instead | `aWingThatIsGoneTakesNothing` each time |
+| an untitled note named by its file | `aNoteWithNoTitleIsNamedByItsDay` |
+| an edition's receipt worded as a working copy's | `aPublishedFileLandsAsAnOrdinaryNoteAndOpens`, one more |
+| a refusal that describes the failure | `theDrawnRefusalsAreWhatTheDoorSays`, three more |
+| a count of nothing said | `aReceiptLeavesOutWhatThereIsNoneOf`, one more |
+
+**The reader's folder, asked again with the corrected list** (its lead's test files, read and never written; the run is `theCheckAnswersEveryFileOfTheReadersAsTheReaderDoes` with the folder named). All sixteen files of batch 3's table answer as they did. The folder holds two more now: `callouts` opens here (SHA-256 `aca1f290724d69e99982fb625f41a009b236d236622557c3def3c38190198aca`) and `refused-callout` is refused here, `malformed(at: "passages[0].callout.kind")` (SHA-256 `5a7800496f3ea67f602292c6c5d02b98112154e54602b6ef83d8450bed3f53f6`), which is what each file's name says. The test itself is red with the folder named, only because its table does not list those two; the table is left for the orchestrator's word.
+
+**OWED, hosted** (each needs the stage; run from `App/Variorum/`, on the products this session compiled):
+
+```zsh
+ONLY=(VariorumFileImportTests DocumentImportDoorTests BookNamePerWingDoorTests ImportFacesTests CRLFImportDoorTests
+      NoteExportTests CapabilityRegistryTests StatusSeamVocabularyTests DeadVocabularyTests VocabularySweepTests)
+xcodebuild -scheme Variorum -destination 'platform=macOS' -derivedDataPath DerivedData/vx-24 -jobs 4 \
+  test-without-building ${ONLY/#/-only-testing:VariorumTests/}
+```
+
+The first is new. The second to the sixth are the import's and export's existing suites, none of them edited. The rest walk the registry and the shipped words.
+
+**PROVISIONAL calls** (each in one place, with its alternative)
+
+| Id | Built | The alternative |
+|---|---|---|
+| P-24-4 | As the brief rules it: a folder that holds a Variorum file refuses whole and names the file (`DocumentImporter.readFolder`) | Land it as a note of that book |
+| P-24-B2a-1 | The two new receipts are the drawn sentences and do not end "· ⌥⌘Z undoes", as every other import receipt does. **`notes/SurfaceContracts.md` says "receipts carry the counts and ⌥⌘Z"**, so one of the two has to give (`DocumentImportCopy.receipt(_:)`) | Add `undoHint` to that one function |
+| P-24-B2a-2 | The receipt counts what the note reads: its blocks, their active takes and comments, its Lenses, its saved Versions. Commits, archived takes and blocks out of the note come too and are not counted (`ImportedVariorumFile`) | Count all that came |
+| P-24-B2a-3 | In a gesture of several, a working copy and an edition are each counted as a note, in today's sentence ("Imported 3 notes to the Pool · ⌥⌘Z undoes") | Name the kinds: "1 working copy, 1 edition and 1 note" |
+| P-24-B2a-4 | A note with no title is called by its day in the receipt, as the app calls it everywhere (`Queries.noteDisplayTitle`); an edition with no title is called by today | Call it by the file's name |
+| P-24-B2a-5 | The folder's words: "Couldn’t import “poems” — “one/Platform.variorum” is a Variorum file, and a folder brings in only text files. Import that file by itself, then the folder without it." | Any other wording |
+| P-24-B2a-6 | Inside a folder only the files the folder rule reads are asked. An edition named `.json` in a folder is passed over and nothing says so | Ask every file in the folder by its bytes, and refuse for that one too |
+| P-24-B2a-7 | A wing that has gone: "Couldn’t import — the wing you were in isn’t there any more. Nothing was imported." It is the door's sentence, so a text file and a folder say it too | The shared table's "That library isn't there any more — nothing changed.", which the text files said before |
+| P-24-B2a-8 | The open panel offers every file and every folder, and one the door cannot read is refused by name after the pick (`DocumentImportPanel.contentTypes`) | Today's types and `.json`. A working copy renamed to anything else would then be grey |
+
+**Where the brief was silent, and what was built.** A file that cannot be read off the disk now says so whatever its extension, since its bytes are asked first; before, a picture that could not be read said "only .md, .txt and .variorum files import".
+
+**What session B needs to know**
+
+1. *The words that wait on her names.* "the edition" is in `DocumentImportCopy.receipt(_:)`; "a working copy" and "a published file" are in core, in `Domain/VariorumFileRefusal.swift`. Session B's own words want one home of their own.
+2. *The sheet's counts and the receipt's are two sums over one value.* The receipt counts comments on the blocks the note reads. The Comments tick also governs comments on set-aside and left-behind blocks, so if the sheet counts `note.ownBlocks` a writer can read "2 comments" going out and "1 comment" coming in. Take one rule for both, or say which.
+3. *An untitled note's file name.* `NoteExport.defaultFileName` calls it by the same `noteDisplayTitle` the receipt here uses, so the two agree if session B keeps that function.
+4. *Run the app target's logic without the stage.* Copy the source and its suite into a folder under `Tests/VariorumCoreTests/`, leave out `@testable import Variorum`, stand in the app types it names, run `swift test --filter <the suite>`, delete the folder. It took under a minute a turn. The sheet's counts and the act's bytes can be run that way.
+5. *A trap in the tests:* `#expect(try await f() { … } == x)`, with a trailing closure, does not compile ("errors thrown from here are not handled"). Take the value first.
+6. *The clean-tree compile and this one* were into `App/Variorum/DerivedData/vx-24`, so an incremental `build-for-testing` is a few minutes.
+
+**What batch 2b (the drops) needs to know**
+
+1. **The Bookcase's drop already reads both new kinds**, and refuses a folder that holds one, because it calls `DocumentImporter.importURLs`. No drop site was edited. Its light and its types are as they were.
+2. `importURLs(_:session:shelfID:)` is the one call for a dropped file: it answers what to say, whether that is a receipt or a refusal, and what to open. A shelf is used only by a folder's book; a Variorum file dropped on a shelf lands in the Pool, as a text file does.
+3. On Snippets that call makes a NOTE in the Pool. Whether a working copy dropped there should do that, or refuse, is a destination nobody has ruled.
+4. The sidebar and Snippets still refuse `.variorum` by their own list (`ImportModel.importableExtensions`).
+
+**What batch 4 (the publish sheet) needs to know.** The receipt already calls the file "the edition". A published file inside a folder is passed over when it is named `.json` (P-24-B2a-6). A reading that picks one passage twice opens here and is refused by the reader (item 0a).
+
+**Noticed, for a writer** (nothing built)
+
+- **A Variorum file that was cut off comes in as a note full of its own code.** Shown in the rehearsal: a working copy missing its last forty bytes, named `Platform.variorum`, answered "Imported “…Platform” to the Pool · ⌥⌘Z undoes" and made a note beginning `{ "blocks" : [`. A half-finished download is the likeliest damage there is. The check calls such bytes `notJSON`, and the brief sends `notJSON` to the text format, so it is built that way and is the architect's to change. *Proposed:* bytes that do not parse, begin with `{` and name `"variorum"` as a field are a damaged Variorum file and are refused in the damaged sentence. It is a few lines in the door, or one more case in core.
+- The same cut-off file named `Platform.edition.json` answers "only .md, .txt and .variorum files import", which is not what is wrong with it. That sentence no longer names all the door reads; an existing suite pins it, so it is left.
+- The receipt does not say that a note arrived sealed, or that takes in it are locked, so a first press on a key can meet a refusal she did not expect.
+- "… was made by a newer Variorum. Update Variorum to open it." does not say, in a gesture of several, that the other files were not imported either.
+
+**For the closeout's canon** (not applied here). SurfaceContracts, "Import and Copy full text": File ▸ Import… and the Bookcase drop also read the two kinds of Variorum file, told by their bytes and never by their names; each lands as one note in the Pool of the standing wing; one with something wrong in it refuses the whole gesture and names the file; a folder that holds one refuses. `agreed-with-the-reader.md` §3's last sentence (the Mac's check still holds the first list) and §3a's "NOT run" are both out of date as of this batch; that file is the orchestrator's to change.
+
+**Read for this half, and not read.** Everything §6g lists was read, but for two files read in part: `Registry/CapabilityRegistry.swift` (lines 1 to 560 and 2300 to the end, `.importFiles` and `.exportNote` among them) and `CapabilityRegistryTests.swift` (its outline). This half declares no capability. Session B reads both whole.
 
 ## 7. Ledger
 

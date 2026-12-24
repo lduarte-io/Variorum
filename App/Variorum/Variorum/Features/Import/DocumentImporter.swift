@@ -8,13 +8,17 @@
 //  Bookcase. Both hand it URLs; it
 //
 //  1. READS them off the main thread under their security scope — a folder is
-//     walked whole (hidden entries skipped), a file read alone — decoding
-//     UTF-8, else lossily (one stray byte should not cost her the import);
-//  2. PLANS them through the pure core rule (`VariorumDocumentFolder` — a
-//     folder IS a book, subfolders its chapters; a file IS a note), so every
-//     document is parsed BEFORE anything is minted: the first malformed line
-//     anywhere refuses the WHOLE gesture, naming the file and the line —
-//     never a silent partial import;
+//     walked whole (hidden entries skipped), a file read alone. A file whose
+//     bytes are a Variorum file (`VariorumFile`: a working copy or a published
+//     file) is that, whatever it is named; any other is the text format's,
+//     decoded as UTF-8, else lossily (one stray byte should not cost her the
+//     import);
+//  2. PLANS them through the pure core rules (`VariorumFile.open` checks a
+//     Variorum file whole; `VariorumDocumentFolder` — a folder IS a book,
+//     subfolders its chapters; a file IS a note), so every file is read and
+//     checked BEFORE anything is minted: the first fault anywhere refuses the
+//     WHOLE gesture, naming the file and what is wrong in it — never a silent
+//     partial import;
 //  3. RUNS every item in ONE runner turn inside ONE compound undo entry
 //     (R-13n-6: "an imported book undoes in one press" — and a gesture that
 //     picked three things is one press too); an op refusing mid-gesture (a
@@ -37,6 +41,9 @@ import VariorumCore
 nonisolated enum DocumentImportItem: Equatable, Sendable {
     case note(VariorumDocument.NamedDocument)
     case book(VariorumDocument.Book)
+    /// A Variorum file, checked whole. `fileName` is the name it was picked
+    /// under, which is what a refusal calls it.
+    case variorumFile(VariorumFile.Opened, fileName: String)
 }
 
 /// Why a gesture imported nothing — before any op ran.
@@ -49,6 +56,13 @@ nonisolated enum DocumentImportFailure: Error, Equatable, Sendable {
     case notADocument(String)
     /// A file that could not be read off the disk.
     case unreadable(String)
+    /// A Variorum file with something wrong in it, found here or by the import
+    /// operation's own check. The failure can carry the file's own text, so the
+    /// door says its `importRefusal` and nothing else of it.
+    case variorumFile(VariorumFile.Failure, fileName: String)
+    /// A picked folder holds a Variorum file, whole or damaged: its path in the
+    /// folder (P-24-4, `notes/plans/vx-24-execution-plan.md` §6g).
+    case variorumFileInFolder(String, folder: String)
 }
 
 /// What the door says, and where it goes after.
@@ -68,13 +82,33 @@ nonisolated enum DocumentImportLanded: Equatable, Sendable {
     /// (ladder F3 — the receipt says "to the Pool" only then).
     case note(postID: String, title: String, collectedBy: [String])
     case book(readingID: String, name: String, notes: Int, chapters: Int)
+    case variorumFile(ImportedVariorumFile)
 
     var selection: SidebarSelection {
         switch self {
         case .note(let postID, _, _): .post(postID)
         case .book(let readingID, _, _, _): .reading(readingID)
+        case .variorumFile(let file): .post(file.postID)
         }
     }
+}
+
+/// The note a working copy or a published file became, and what the receipt
+/// counts of it: the blocks the note reads, the takes and comments on those,
+/// its Lenses and its saved Versions. What else a working copy brings (commits,
+/// archived takes, blocks that are out of the note) is not counted.
+nonisolated struct ImportedVariorumFile: Equatable, Sendable {
+    let kind: VariorumFile.Kind
+    let postID: String
+    /// What the app calls the note: its title, else its day.
+    let title: String
+    let blocks: Int
+    let takes: Int
+    let lenses: Int
+    let comments: Int
+    let versions: Int
+    /// `DocumentImportLanded.note`'s own.
+    let collectedBy: [String]
 }
 
 @MainActor
@@ -157,10 +191,52 @@ enum DocumentImporter {
                         return .book(
                             readingID: result.reading.id, name: result.reading.name,
                             notes: result.postIDs.count, chapters: result.sectionIDs.count)
+                    case .variorumFile(let file, let fileName):
+                        return .variorumFile(try land(
+                            file, fileName: fileName, wing: wing, with: ops, database: database))
                     }
                 }
             }
         }
+    }
+
+    /// One Variorum file, landed in the runner's turn.
+    nonisolated private static func land(
+        _ file: VariorumFile.Opened, fileName: String, wing: String, with ops: Operations,
+        database: AppDatabase
+    ) throws -> ImportedVariorumFile {
+        let kind: VariorumFile.Kind
+        let result: Operations.WorkingCopyImport
+        let takes: Int
+        let comments: Int
+        do {
+            switch file {
+            case .working(let note):
+                kind = .working
+                result = try ops.importWorkingCopy(note, wingId: wing)
+                takes = note.blocks.reduce(0) { $0 + $1.takes.count(where: { !$0.archived }) }
+                comments = note.blocks.reduce(0) { $0 + $1.comments.count }
+            case .published(let piece):
+                kind = .published
+                result = try ops.importPublished(piece, wingId: wing)
+                takes = piece.passages.reduce(0) { $0 + $1.takes.count }
+                comments = 0
+            }
+        } catch let failure as VariorumFile.Failure {
+            // The operation checks the value again. What that finds is said as
+            // the first check's is, never described.
+            throw DocumentImportFailure.variorumFile(failure, fileName: fileName)
+        }
+        let postID = result.post.id
+        // Where the note is, asked as a text note's is, once its tags have run.
+        let (title, books) = try database.read { db in
+            (try Queries.noteDisplayTitle(db, id: postID),
+             try Queries.noteMemberships(db, postID: postID).map(\.book.name))
+        }
+        return ImportedVariorumFile(
+            kind: kind, postID: postID, title: title ?? fileName, blocks: result.blockIDs.count,
+            takes: takes, lenses: result.lensIDs.count, comments: comments,
+            versions: result.versionIDs.count, collectedBy: books)
     }
 
     // MARK: - Read + plan (off the main thread; pure past the disk)
@@ -184,14 +260,36 @@ enum DocumentImporter {
 
     nonisolated private static func readFile(_ url: URL) throws -> DocumentImportItem {
         let name = url.lastPathComponent
+        guard let data = bytes(of: url) else { throw DocumentImportFailure.unreadable(name) }
+        do throws(VariorumFile.Failure) {
+            if let file = try variorumFile(in: data) { return .variorumFile(file, fileName: name) }
+        } catch {
+            throw DocumentImportFailure.variorumFile(error, fileName: name)
+        }
+        // The extension is asked only of a file that is not a Variorum file.
         guard VariorumDocumentFolder.isImportable(name) else {
             throw DocumentImportFailure.notADocument(name)
         }
-        guard let text = decoded(url) else { throw DocumentImportFailure.unreadable(name) }
         do throws(VariorumDocument.Failure) {
-            return .note(try VariorumDocumentFolder.note(named: name, contents: text))
+            return .note(try VariorumDocumentFolder.note(named: name, contents: decoded(data)))
         } catch {
             throw DocumentImportFailure.document(error, folder: nil)
+        }
+    }
+
+    /// The Variorum file these bytes are, or nil when they are none and the text
+    /// format reads them. Anything else the check finds is a Variorum file with
+    /// something wrong in it, and its bytes are never text.
+    nonisolated private static func variorumFile(
+        in data: Data
+    ) throws(VariorumFile.Failure) -> VariorumFile.Opened? {
+        do throws(VariorumFile.Failure) {
+            return try VariorumFile.open(data)
+        } catch {
+            switch error {
+            case .notJSON, .notAVariorumFile: return nil
+            default: throw error
+            }
         }
     }
 
@@ -200,6 +298,7 @@ enum DocumentImporter {
         let base = url.resolvingSymlinksInPath().standardizedFileURL.pathComponents
         var files: [VariorumDocumentFolder.File] = []
         var subfolders: [String] = []
+        var variorumFiles: [String] = []
         let walker = FileManager.default.enumerator(
             at: url, includingPropertiesForKeys: [.isDirectoryKey, .isPackageKey],
             options: [.skipsHiddenFiles, .skipsPackageDescendants])
@@ -220,10 +319,19 @@ enum DocumentImporter {
             }
             // Only what the door reads is read off the disk at all.
             guard VariorumDocumentFolder.isImportable(relative) else { continue }
-            guard let text = decoded(item) else {
+            guard let data = bytes(of: item) else {
                 throw DocumentImportFailure.unreadable("\(folderName)/\(relative)")
             }
-            files.append(.init(relativePath: relative, contents: text))
+            if isVariorumFile(data) {
+                variorumFiles.append(relative)
+            } else {
+                files.append(.init(relativePath: relative, contents: decoded(data)))
+            }
+        }
+        // The first in the order the folder's files would take in the book, so
+        // the same folder always names the same file.
+        if let first = variorumFiles.min(by: { $0.localizedStandardCompare($1) == .orderedAscending }) {
+            throw DocumentImportFailure.variorumFileInFolder(first, folder: folderName)
         }
         do throws(VariorumDocument.Failure) {
             return .book(try VariorumDocumentFolder.plan(
@@ -233,10 +341,20 @@ enum DocumentImporter {
         }
     }
 
+    /// Whole or damaged, bytes that are a Variorum file.
+    nonisolated private static func isVariorumFile(_ data: Data) -> Bool {
+        do { return try variorumFile(in: data) != nil } catch { return true }
+    }
+
+    /// Mapped: the panel offers every file, and one that is no Variorum file and
+    /// no text is told by its first bytes, whatever its size.
+    nonisolated private static func bytes(of url: URL) -> Data? {
+        try? Data(contentsOf: url, options: .mappedIfSafe)
+    }
+
     /// UTF-8, else lossy — the shipped import's forgiving decode.
-    nonisolated private static func decoded(_ url: URL) -> String? {
-        guard let data = try? Data(contentsOf: url) else { return nil }
-        return String(data: data, encoding: .utf8) ?? String(decoding: data, as: UTF8.self)
+    nonisolated private static func decoded(_ data: Data) -> String {
+        String(data: data, encoding: .utf8) ?? String(decoding: data, as: UTF8.self)
     }
 }
 
@@ -244,17 +362,18 @@ enum DocumentImporter {
 
 @MainActor
 enum DocumentImportPanel {
+    /// Every file, whatever it is called, and every folder. A Variorum file is
+    /// told by its bytes, so the panel cannot grey one out for its name; a file
+    /// the door does not read is refused by name after the pick.
+    nonisolated static let contentTypes: [UTType] = [.data, .folder]
+
     /// A file or a FOLDER (a folder is a book), several at once.
     static func choose() -> [URL] {
         let panel = NSOpenPanel()
         panel.canChooseFiles = true
         panel.canChooseDirectories = true
         panel.allowsMultipleSelection = true
-        var types: [UTType] = [.plainText, .folder]
-        for ext in VariorumDocumentFolder.importableExtensions {
-            if let type = UTType(filenameExtension: ext) { types.append(type) }
-        }
-        panel.allowedContentTypes = types
+        panel.allowedContentTypes = contentTypes
         panel.prompt = "Import"
         panel.message = DocumentImportCopy.panelMessage
         return panel.runModal() == .OK ? panel.urls : []

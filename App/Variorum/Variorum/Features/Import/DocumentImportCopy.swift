@@ -11,6 +11,11 @@
 //  refusals name the file AND the line, because a malformed document is
 //  fixed by opening it at that line.
 //
+//  A Variorum file (a working copy, a published file) has words of its own:
+//  its receipt and its place in a folder are here, and what is wrong inside one
+//  is `VariorumFile.Failure.importRefusal`, in core
+//  (`notes/plans/vx-24/sitting-2-the-screens.html` §4).
+//
 
 import Foundation
 import VariorumCore
@@ -40,21 +45,24 @@ nonisolated enum DocumentImportCopy {
             case .book(_, let name, let notes, let chapters):
                 return "Imported \u{201C}\(name)\u{201D} \u{2014} "
                     + bookCounts(notes: notes, chapters: chapters) + undoHint
+            case .variorumFile(let file):
+                return receipt(file)
             }
         }
         var books = 0
         var pooled = 0
         var collected = 0
         var collectors: [String] = []
+        func note(collectedBy names: [String]) {
+            if names.isEmpty { pooled += 1 } else { collected += 1 }
+            for name in names where !collectors.contains(name) { collectors.append(name) }
+        }
         for item in landed {
             switch item {
-            case .note(_, _, let by) where by.isEmpty:
-                pooled += 1
-            case .note(_, _, let by):
-                collected += 1
-                for name in by where !collectors.contains(name) { collectors.append(name) }
-            case .book:
-                books += 1
+            case .note(_, _, let by): note(collectedBy: by)
+            // Among several, a Variorum file is the note it became.
+            case .variorumFile(let file): note(collectedBy: file.collectedBy)
+            case .book: books += 1
             }
         }
         var parts: [String] = []
@@ -65,6 +73,18 @@ nonisolated enum DocumentImportCopy {
                 + (collectors.count == 1 ? "\u{201C}\(collectors[0])\u{201D}" : "your books"))
         }
         return "Imported " + listed(parts) + undoHint
+    }
+
+    /// Imported “Platform”: 3 blocks, 7 takes, 1 Lens. A count of nothing is
+    /// left out.
+    static func receipt(_ file: ImportedVariorumFile) -> String {
+        let what = file.kind == .published ? "Imported the edition" : "Imported"
+        let counts = [
+            (file.blocks, "block", "blocks"), (file.takes, "take", "takes"), (file.lenses, "Lens", "Lenses"),
+            (file.comments, "comment", "comments"), (file.versions, "saved Version", "saved Versions"),
+        ].filter { $0.0 > 0 }.map { "\($0.0) \($0.0 == 1 ? $0.1 : $0.2)" }
+        return "\(what) \u{201C}\(file.title)\u{201D}"
+            + (counts.isEmpty ? "." : ": " + counts.joined(separator: ", ") + ".")
     }
 
     /// The books that collected one note: “a” · “a” and “b” · “a” and N
@@ -100,6 +120,11 @@ nonisolated enum DocumentImportCopy {
             return "Couldn\u{2019}t import \u{201C}\(name)\u{201D} \u{2014} it couldn\u{2019}t be read."
         case .document(let failure, let folder):
             return refusal(failure, folder: folder)
+        case .variorumFile(let failure, let fileName):
+            return failure.importRefusal(fileNamed: fileName)
+        case .variorumFileInFolder(let path, let folder):
+            return "Couldn\u{2019}t import \u{201C}\(folder)\u{201D} \u{2014} \u{201C}\(path)\u{201D} is a Variorum "
+                + "file, and a folder brings in only text files. Import that file by itself, then the folder without it."
         }
     }
 
@@ -154,6 +179,10 @@ nonisolated enum DocumentImportCopy {
                 + "already on your Bookcase. Rename the folder or the book, then import again."
         case OperationError.emptyImport:
             return nothingToImport
+        case OperationError.wingNotFound:
+            return "Couldn\u{2019}t import \u{2014} the wing you were in isn\u{2019}t there any more. Nothing was imported."
+        case let failure as DocumentImportFailure:
+            return refusal(failure)
         default:
             return "Couldn\u{2019}t import \u{2014} " + OpsRefusalCopy.message(for: error)
         }
