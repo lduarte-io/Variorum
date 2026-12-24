@@ -1,9 +1,29 @@
 # VM-296 — the orchestrator's handoff (drafted early, kept current)
 
-**TAKEN OVER 2026-12-24 06:45 by the successor tab.** Its name for messages is `L-capture-2`; the place in
-`dec23-stage`'s queue and the claim name `vm-296-capture` are unchanged. The state table below was checked against
-git at the takeover and held. The second turn's runner is briefed from the record's §10.7. What follows is the
-outgoing lead's text, kept as written.
+**WHERE IT STANDS (kept current by the successor tab, `L-capture-2`, which took over 2026-12-24 06:45).**
+
+- **The second simulator turn ran** (2026-12-24, 07:51 to 08:12, three runs green, released early, nothing built)
+  and is recorded and read: the record's §10.2 "The second readings" and §3.12. The tap: the box takes the same
+  time as a plain field in the app. Open: the wait is the note's call for the caret while the box's keyboard
+  leaves, shown on the simulator. The diagnosis is on VM-77 and the finding on VM-79; both stay open.
+- **Her two questions (Q-5, Q-6) are unanswered.** Her page moved with the tab: `questions/L-capture-2.md` in the
+  wave's folder of the business repo, its facts brought up to date after the turn. **No fix is briefed or built
+  before her own words.** If she chooses the box and the shelf only, the shell's band and keyboard floor are asked
+  of her again.
+- **Next, none of it waiting on her:** row K's comment (the record's §10.7, "Row K, after the turn"); then the cold
+  review of the measuring code, the first stage's ladder (Units S and T), a fresh Opus reviewer a round,
+  `notes/REVIEW_PROMPT.md` verbatim. Her answers then decide between the fix (Unit F, a second stage with its own
+  ladder; the orchestrator reads umbrella 5's plan, audit F §1 and §10, the VM-64 record's first section and the
+  box's and the shelf's code itself before it briefs anything) and the close.
+- **Owed before a merge is asked for:** main merged in while no builder is live; the phone's Release compile again
+  only if code moves (ask `dec23-stage` first; a comment-only change is shown with `Tools/comment-only` against
+  `804a3673c`, the built tree); the phone's test gate under a stage turn; the product read the coordinator starts;
+  `dec23-stage`'s GO.
+- **The stage holder's terms** are in the record's §7. The runner of the second turn is this tab's own Opus agent
+  and can be resumed from this tab only.
+
+The steps for the second turn, the corrections and the state table below are the outgoing lead's text, kept as
+written; the turn they prepare is done.
 
 **STATUS: HANDING OVER TO A SUCCESSOR TAB, 2026-12-24 about 06:40, BEFORE the second simulator turn.** She agreed to
 successor tabs for a lead at its context limit (her word to the wave coordinator, 2026-12-24 06:19). The successor
