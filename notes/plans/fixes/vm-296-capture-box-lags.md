@@ -812,8 +812,8 @@ reading of the control; hosted counts that can be believed; the Release compile 
 
 #### LIVE STATUS (part three, implementer; opened 2026-12-24)
 
-**Not done:** nothing has been run. No simulator was booted, no test was run and no app was launched in this half; every
-behaviour below is PENDING until the second turn.
+**Not done by the builder:** nothing was run in this half, and rows F, G and I say so as it stood then. Row J is the run, by a
+later session: the mark reads right and the keyboard goes away as built (checks 1 to 3).
 
 | Piece | State |
 |---|---|
@@ -821,7 +821,7 @@ behaviour below is PENDING until the second turn.
 | G · The keyboard put away with the words still in the box (`TapKeyboardAway` in `Features/Perf/MobileTapProbe.swift`), and the Open suite's leg that uses it | BUILT (`804a3673c`; compiled in H). Expected to work, and why, is under "Part three" below; that it does is PENDING |
 | H · `build-for-testing` of the UI scheme (Debug), then the phone app once in Release | The UI scheme BUILT 2026-12-24, 05:18:55, on that code with nothing to fix: `** TEST BUILD SUCCEEDED **`, exit 0, no warning in this run's files; the five UI classes are in the test product and both additions are in the Debug app. The phone app in Release BUILT 06:30:38 on the same code (the simulator SDK, unsigned, nothing booted): `** BUILD SUCCEEDED **`, exit 0; no string of the probe or of either addition is in it |
 | I · The second turn's commands | WRITTEN below, "The second turn, in order". Tried without the stage: the run file with no screen recording, made from the new product; the wait for a go file; the two frame commands, on the first turn's clip |
-| J · The second turn (the whole tap suite, the Open suite, one recorded Open) | NOT STARTED: planned for about 08:05, inside the pause on all builds (07:45 to about 08:45) |
+| J · The second turn (the whole tap suite, the Open suite, one recorded Open) | RUN 2026-12-24, 07:51 to 08:12:00, whole: both suites and the recorded Open GREEN, each on its first run; the device shut down, the claim released seven minutes before its end. The four checks, the readings, the frame table and what stands are under "The second readings"; every printed line in `notes/plans/fixes/vm-296-second-readings.txt` |
 | K · One comment to correct at the next build | OWED. `TapKeyboardAway`'s place in the probe says no door of the app's is under it. That holds for the turn's library, which has no books; on a shelf with books a row starts 8 pt from the edge and the element covers its first few points. Left alone while the Release compile runs and the UI products are ready |
 
 #### The two proposals (PROVISIONAL)
@@ -1415,13 +1415,179 @@ ffmpeg -v info -y -ss $FROM -t $LONG -copyts -i $SCREENS/open.mp4 -vf "$F" -fps_
   `turn2-open-b`): `hosted-run` refuses a folder that already holds a run.
 - **If the Open suite is RED,** its `VM296-TAP|` lines up to that point still stand; read them before running it again.
 
-**What this turn has to settle before its numbers are believed** (each PENDING):
+**What this turn has to settle before its numbers are believed** (each answered under "The second readings"):
 
 1. Every Open has the mark, and the mark falls before the note's caret.
 2. The leg's `put away` line: the keyboard gone, the box's room smaller (292 to 84 by the first turn's splits), its words
    kept, its open door there; and the picture agrees.
 3. In that leg's `placed` lines the box's keyboard is told to leave `none` times, since it had already gone.
 4. The two clocks' check reads near 0 in both legs, as it did in the first turn.
+
+#### The second readings (2026-12-24)
+
+**Not done, or not settled, first.** What the system waits on inside the note's call for the caret is not seen by this
+instrument. No tap right after a re-lock, no Release build and no phone was measured. The two turns' libraries differ (below),
+so their box times are not one series. Every step of the turn ran, each once.
+
+**The conditions.** The same simulator (an iPhone 17 Pro, iOS 27.0), a Debug build, one boot, clean at 07:51:37, settled to
+07:56:37. **No time below is her phone's.** The instrument's own cost is in every time.
+
+| Run | From, to | Load, one minute, before and after | Its own result |
+|---|---|---|---|
+| Step 2, the whole tap suite | 07:57:02, 08:02:57 | 3.53, 2.41 | `Executed 1 test, with 0 failures (0 unexpected) in 342.242 (342.251) seconds` GREEN |
+| Step 3, the Open suite | 08:03:24, 08:10:12 | 1.88, 3.04 | `Executed 1 test, with 0 failures (0 unexpected) in 401.792 (401.797) seconds` GREEN |
+| Step 4, the recorded Open | 08:10:17, 08:11:53 | not timed | `Executed 1 test, with 0 failures (0 unexpected) in 86.197 (86.202) seconds` GREEN |
+
+The device was shut down and the claim released at 08:12:00, seven minutes before its end. Four crash reports are newer than
+the boot: three of the simulator's own `AppIntentsLiveEntityService` (07:51:52, 07:52:04, 07:57:10) and one of a macOS text
+helper another session called (08:00:05). None is the app's.
+
+**What ran beside it.** No window is declared spoiled, and no load sample was at 10 or over. No compile and no test ran in
+either stretch. Light work by another session (file edits, a polling wait, small git pushes) ran from about 08:02 to 08:12, so
+the Open stretch and the tap stretch's last minute were quiet by the load and not empty. The moments that can be named are
+07:58:29 and 08:06:26 (the stage holder's own git calls), 08:00:02 to 08:00:06 (another session's text conversion) and about
+08:05 (another session's checker, hashing small files). A reading within five seconds of one of them, or ten of 08:05, is
+**marked**. Every time is given twice, over all readings and over the unmarked ones, and none is thrown out.
+
+Each reading's own clock time (its press, from the test's step times):
+
+- First keyboard 07:57:46. Box taps 07:58:07, **07:58:27 marked**, 07:58:48, 07:59:08, 07:59:29, 07:59:49, **08:00:09 marked**.
+  Control taps 08:00:31, 08:00:52, 08:01:13, 08:01:34, 08:01:55, 08:02:15, 08:02:36.
+- First Open 08:04:06. The keyboard up: 08:04:37, 08:05:47, 08:06:57, 08:08:07, 08:09:17. The keyboard put away: 08:05:16,
+  **08:06:26 marked**, 08:07:36, 08:08:47, 08:09:57. None was pressed within ten seconds of 08:05. The recorded Open 08:11:38.
+
+**Do the marked ones stand out?**
+
+- Box tap 2: a little, before the caret only. Finger to caret 104.2 ms, the slowest of the seven (the others 89.9 to 97.5).
+  From the caret on it is among its neighbours.
+- Box tap 7: no, in any row.
+- The second Open with the keyboard away: yes, the slowest of its five at every moment (words at 71.5 ms, the others 57.1 to
+  61.6; keyboard up at 742.5, the others 695.7 to 719.2).
+- Two unmarked ones stand out as well, with no named thing beside them: the control's first tap (finger to caret 111.2, caret
+  to up 504.6), and the second Open with the keyboard up (words at 826.7, the others 767.9 to 792.3). The control's two taps
+  in the last minute, when the light work had begun, are among its fastest.
+
+**The library is not what this record says of it.** It was taken to hold seven notes and no book. The recording and the kept
+picture show two books on the shelf: a journal with one entry, and the app's own sample book with 28 notes. The app makes both
+at a library's first write (`MobileFirstWriteFurniture`), which was the first turn's first Open. So the first turn's tap suites
+ran on an empty shelf, and everything since that Open has not. The seven notes are still taken from the record, not counted.
+Two things follow:
+
+- The box's room is 44 points less in this turn (248 with the keyboard up, 542 before it; it was 292 and 586).
+- Row K's "the turn's library, which has no books" is wrong. The element that puts the keyboard away lay clear of the rows all
+  the same: it is 300 points down the page and the last row ends above 240.
+
+**The four checks**
+
+| # | Asked | Seen |
+|---|---|---|
+| 1 | Every Open has the mark, before the note's caret | YES, in all thirteen (the suite's eleven, the clip's two) |
+| 2 | The keyboard put away, the box folded | YES, five of five: the keyboard gone, the box's room 248 to 84, its words kept, its open door there. The picture agrees: one line of the words in the dashed frame, "saved" and "open" under it, no keyboard |
+| 3 | In that leg the box's keyboard is told to leave `none` times | YES, five of five |
+| 4 | The two clocks' check reads near 0 | YES: between -0.0 and 0.1 ms in both legs |
+
+The untouched lines are 0 at all eight sites, and `noteScreen` and the editors the app counted agree in every Open.
+
+**The tap: the box beside the control** (ms, median and range; one library, one boot, one build)
+
+| | Box, all 7 | Box, the 5 unmarked | Control, all 7 (none marked) | The launch's first (1) |
+|---|---|---|---|---|
+| Finger down to caret | 94.6 (89.9 to 104.2) | 92.7 (89.9 to 97.5) | 79.5 (72.4 to 111.2) | 284.3 |
+| Finger up to caret | 27.9 (23.5 to 37.5) | 26.3 (23.5 to 30.8) | 12.8 (6.6 to 44.5) | 217.6 |
+| Caret to keyboard announced | 70.1 (69.2 to 71.9) | 69.6 (69.2 to 71.9) | 85.6 (83.4 to 101.4) | 193.4 |
+| Announced to up | 399.5 (397.3 to 400.1) | 399.6 (397.3 to 400.1) | 394.6 (394.3 to 403.2) | 409.4 |
+| **Caret to keyboard up** | 468.8 (467.6 to 472.0) | 469.1 (467.6 to 472.0) | 480.6 (477.7 to 504.6) | 602.8 |
+| **Finger down to keyboard up** | 565.1 (559.0 to 572.4) | 562.0 (559.0 to 566.6) | 561.0 (550.1 to 615.8) | 887.1 |
+| The app's own span for it | 459.5 (458.2 to 462.2) | 459.9 (458.2 to 462.2) | it has none | 557.6 |
+| The main thread's longest hold in the tap | 118.6 (117.7 to 122.5) | 118.0 (117.7 to 122.5) | 116.8 (114.7 to 179.0) | 461.8 |
+| Runs over by (after the finger's down) | 187.1 (179.4 to 194.4) | 181.9 (179.4 to 189.2) | 184.1 (174.8 to 240.6) | 529.3 |
+
+- **From the caret to the keyboard up the box is no slower than the plain field:** 469 ms against 481, and the two ranges do
+  not meet. The box takes about 15 ms longer from the finger to the caret. From the finger to the keyboard up the two medians
+  are 4 ms apart.
+- **The counts are the first turn's,** the same in every tap. The box: shell body 2, page building 3, each page 3, split 4, box
+  body 5. The control: 2, 3, then Starred 3, Bookcase 3, Library 4, split 3, box body 3.
+- **The launch's first keyboard** was slower than in the first turn (caret to up 602.8 against 545.6; its hold 461.8 against
+  300.4). One reading each, on different libraries.
+- The first turn's box taps read 468.0 from the caret to up (its four clean), on an empty shelf; these read 468.8 on a shelf with
+  two books. They are not one series.
+- The first turn's odd tap 5, whose keyboard was announced and up in one moment, did not come back.
+
+**The Open: the keyboard up at the press, beside the keyboard put away first** (ms from the press, median and range)
+
+| | Keyboard up, all 5 (none marked) | Keyboard away, all 5 | Keyboard away, the 4 unmarked | The launch's first, keyboard up (1) |
+|---|---|---|---|---|
+| The box's keyboard told to leave | 49.4 (47.4 to 65.8) | none | none | 62.2 |
+| The note's screen first built | 53.7 (51.8 to 71.8) | 19.6 (18.6 to 21.6) | 19.2 (18.6 to 19.8) | 89.7 |
+| …the second time | 79.9 (77.1 to 101.0) | 159.8 (148.1 to 188.5) | 156.1 (148.1 to 162.0) | 229.3 |
+| **Her words in the page (the new mark)** | 96.9 (93.8 to 119.2) | 44.1 (41.6 to 48.2) | 43.6 (41.6 to 44.2) | 359.9 |
+| The note's screen built the third time | 717.9 (709.0 to 753.3) | 172.1 (160.9 to 202.2) | 168.8 (160.9 to 175.6) | 983.1 |
+| The box's keyboard gone | 725.5 (716.8 to 762.6) | none | none | 991.5 |
+| The note's screen built the fourth time | 737.0 (728.6 to 777.6) | not built | not built | 1003.0 |
+| The note's caret | 772.6 (764.0 to 821.9) | 59.1 (55.9 to 69.9) | 58.4 (55.9 to 59.3) | 1101.3 |
+| **From her words in the page to the caret** | **675.7 (670.2 to 702.7)** | **15.0 (14.3 to 21.7)** | **14.8 (14.3 to 15.1)** | 741.4 |
+| **Her words on screen (the app's own mark)** | **776.7 (767.9 to 826.7)** | **60.5 (57.1 to 71.5)** | **59.8 (57.1 to 61.6)** | 1105.0 |
+| The note's keyboard announced | 772.4 (763.8 to 821.7) | 198.4 (186.0 to 227.8) | 194.1 (186.0 to 203.6) | 1101.1 |
+| **The note's keyboard up (the app's own mark)** | **1294.0 (1280.8 to 1342.6)** | **704.5 (695.7 to 742.5)** | **701.5 (695.7 to 719.2)** | 1612.9 |
+| The main thread's longest hold, press to words | 695.6 (689.6 to 746.5) | 30.1 (22.3 to 39.4) | 29.8 (22.3 to 31.1) | 901.5 |
+| Its next hold, after the caret | none before the keyboard is nearly up | 137.6 (127.2 to 155.6) | 132.7 (127.2 to 141.5) | the same |
+| The filing (the app's own) | 3.2 (2.7 to 4.1) | 3.6 (3.5 to 4.6) | 3.5 (3.5 to 4.0) | 10.4 |
+
+Counts, the same in every Open of a leg, from the press to rest. The keyboard up: shell body 3, page building 6, split 8, box
+body 9, the note's screen 4. The keyboard away: 1, 3, 4, 5 and 3.
+
+**What these readings say** (the simulator only)
+
+- **With the keyboard put away first, her words are on screen 716 ms sooner and the note's keyboard is up 590 ms sooner.** The
+  two legs were made turn about in one launch, and their ranges are hundreds of milliseconds apart.
+- **The hold is the caret call, as near as this instrument sees it.** Her words are in the page 97 ms after the press. The note
+  has the caret 676 ms after that, and the main thread does not come to rest in between. By the code (`arrive(focus:)`) the
+  note goes from the one to the other in one turn. With no keyboard to send away the same stretch is 15 ms.
+- **The box's keyboard leaves inside that call.** It is told to leave about 49 ms before the mark. It is reported gone 678 ms
+  after it was told (669 to 697), and the caret comes 45 to 59 ms after that.
+- **The third and fourth builds of the note's screen fall between the mark and the caret,** in every Open with the keyboard up.
+  The first turn could only infer that the call had begun before them.
+- **What is left with the keyboard away:** about 140 ms from the caret to the keyboard announced, in which the main thread is
+  held once, and then the system's rise, about 510 ms (521 with the keyboard up at the press).
+- **The trace's candidates** (`vm-296-open-trace.md` §7.1). Its deciding reading, group F, was made here on the simulator: an
+  Open with the keyboard already down is fast, which it says confirms candidate 1's condition, the box's keyboard on its way
+  out. The wait itself is candidate 4's, the note's caret call holding back its own words, which the trace had nearly ruled
+  out: the call is long only when that keyboard is leaving. Candidates 2 and 3 do not fit, as in the first turn.
+
+**The recorded Open, frame by frame** (08:11:38, the keyboard up at the press; 49 frames changed. Times are the recorder's own,
+from the first frame that shows the box emptied. They are not laid on the probe's clock, by which this Open's words came 807 ms
+after the press and its keyboard was up at 1324)
+
+| Stretch | The old page | The note's page | The keyboard |
+|---|---|---|---|
+| 205 ms before | "open" dims under the finger. Then nothing changes until 0 | Not there | Up |
+| 0 ms | **The box is empty at once,** its frame still full size. The bar's three doors are gone and its band stays | Not there | Up |
+| 7 ms | Starts to slide left. The empty frame starts down | **Starts to slide in,** 15% of the way | **Starts down** |
+| 25 to 47 ms | Goes on | 30%, then 44% in. **It comes in without her words:** the first icons and the start of the date are drawn, and the place where her words will be is blank | About 140 points down |
+| 53 to 58 ms | **Steps back** to where it was at 25 ms | Back to 30% in, one icon in view, no words | Steps back too, about 100 points down |
+| 58 to 683 ms | **Still** | **Still, and blank but for the icon** | **Still, partly down** |
+| 683 ms | Still there | Still 30% in, still blank | **Gone, in one frame** |
+| 690 ms | Gone but for a hairline | **In its place, all at once, with her words whole** and its own bar | Not there |
+| 695 ms | | Its bar is gone for some frames, then comes in with the keyboard | **Starts in from the right edge,** not from below |
+| 705 ms | | The caret shows, before the first letter | Coming in from the right |
+| 717 ms | | The Back button appears | Coming in from the right |
+| 1167 ms | | Still | In its place |
+| 1223 ms | | Still | Its three suggestions appear; nothing after that but the caret's blink |
+
+- **For about 625 ms nothing on the screen moves,** with the old page about a third covered, the new one blank and the keyboard
+  partly down. (Two more pictures were kept in it, each differing by about twenty dots.)
+- The step back at 53 ms is in the recording. Whether it was on the glass or is the recorder's doing is not known.
+- No once-shown words card is in the clip. The clip, its frames and the picture of the folded box are local.
+
+**What stands and what does not**
+
+- *The box against the plain field:* **stands,** as times and as counts, on one library, one boot and one build.
+- *An Open with the keyboard up against one with it away:* **stands.** The marked reading changes no conclusion.
+- *That the caret call is where the thread is held:* stands on the simulator, by the mark, the hold and the code read together.
+- *Why the call takes that long:* **not settled.** It lasts about as long as the box's keyboard takes to leave.
+- *Her phone:* nothing here is its number. The Open made there with the keyboard already away is still the sitting's to read.
+
+Every printed line, all three runs, is in `notes/plans/fixes/vm-296-second-readings.txt`.
 
 ## 11. Ledger
 
