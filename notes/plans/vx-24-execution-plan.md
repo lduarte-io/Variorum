@@ -271,8 +271,8 @@ One implementer session per batch. One ladder over the run's whole diff.
 |---|---|
 | the model and codec | DONE — `Sources/VariorumCore/Domain/VariorumFile.swift`, `Tests/VariorumCoreTests/VariorumFileCodecTests.swift` (16 tests green) |
 | the export read | DONE — `Queries.workingCopy(_:postID:contents:)` in `Sources/VariorumCore/Queries/WorkingCopyExport.swift`, nil for a note that is not a live post. It reuses the app's own reads of a fan, its commits, comments, tags and Lenses. File ids are numbered after the options are applied, so the numbering never says that something was left out |
-| the import operation | NOT-STARTED — settled design: `Operations.importWorkingCopy(_:wingId:)` in a new `Operations/Operations+WorkingCopyImport.swift`. It validates again, then in one write: `insertPost`, a block per block through `copyFan` (the one fan-copy machine: fresh ids, statuses, order-free parents), locks, commits, comments, block tags (`adoptPath`), Lenses and their picks, the note's own fields, then `applyDocumentTags`. One entry through `registerMintedContainerEntry`. Rows the store orders by `(created_at, id)` get ids that ascend within one stamp, so equal dates keep their order |
-| the tests and the soak | IN-PROGRESS — the codec's are done; the round trip, the two-copies, the separate-library, the options, tags, undo and soak suites follow their pieces |
+| the import operation | DONE — `Operations.importWorkingCopy(_:wingId:)` in `Sources/VariorumCore/Operations/Operations+WorkingCopyImport.swift`. It checks the value again, then one write: `insertPost`, each block's fan through `copyFan`, locks, commits, comments, block tags, Lenses with their picks, the note's own fields, then its tags through `applyDocumentTags`. One "Import" entry through `registerMintedContainerEntry`. Rows the store orders by `(created_at, id)` get ids that ascend within one date, so equal dates keep their order |
+| the tests and the soak | IN-PROGRESS — `Tests/VariorumCoreTests/WorkingCopyTests.swift` (21 tests green) over the example poem in `Support/WorkingCopyFixture.swift`. What remains: the seeded soak, and a check that the pins fail when the code they guard is broken |
 | the whole core package | NOT-STARTED — PENDING |
 
 **PROVISIONAL calls** (each with its alternative)
@@ -281,6 +281,7 @@ One implementer session per batch. One ladder over the run's whole diff.
 |---|---|---|
 | P-24-B1a-1 | The JSON is indented with its keys in alphabetical order, and a field that says nothing (no name, not locked, no comments) is left out | One compact line, or a hand-written field order with the header first |
 | P-24-B1a-2 | A field this build does not know is passed over. An unknown `variorum` number or `kind` is refused | Refuse any unknown field, so nothing is ever dropped unsaid. It waits on the reader's lead with the memo's §7 |
+| P-24-B1a-3 | A note that lands sealed, or a take that lands locked, takes no savepoint at the landing. With history on, the source's own came with it; with history off there is none | One quiet savepoint per take at the landing, as sealing or locking by hand takes. It would put a commit the source never had into the copy's history |
 
 ## 7. Ledger
 
