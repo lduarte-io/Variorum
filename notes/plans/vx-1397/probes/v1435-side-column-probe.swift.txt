@@ -1,0 +1,246 @@
+// VX-1435, the off-screen probe. A small program of its own, never part of the
+// app: Read's side column, its page and the panes around them, reduced to the
+// layout alone and mounted in a window that is never shown. It prints every
+// width the row reports and the column it leads to, and it always ends: a
+// watchdog on another thread sees a main thread that stopped answering.
+//
+//   cp v1435-side-column-probe.swift.txt /tmp/p.swift && xcrun swiftc -parse-as-library /tmp/p.swift -o /tmp/p
+//   /tmp/p <split|one> <pane width> <study|terminal> [column=today|offered|yields] [remembered=N] [break=defaults]
+//
+// column=today    the column as the app draws it: its width read back from the
+//                 width its row took
+// column=offered  the column's width decided inside the layout, from the width
+//                 the row is offered; nothing is stored
+// column=yields   the column as today, its page given `minWidth: 0`, so the row
+//                 never takes more than it is offered
+// break=defaults  after two seconds without an answer the watchdog writes the
+//                 remembered width 240 from its own thread (does that end it?)
+
+import AppKit
+import SwiftUI
+
+let rememberedName = "the probe column"
+
+// MARK: - The record
+
+final class Log: @unchecked Sendable {
+    private let lock = NSLock()
+    private var widths: [Double] = []
+    private var beat = Date()
+    var layouts = 0
+    func report(_ w: Double) { lock.lock(); widths.append(w); lock.unlock() }
+    func alive() { lock.lock(); beat = Date(); lock.unlock() }
+    var silence: TimeInterval { lock.lock(); defer { lock.unlock() }; return Date().timeIntervalSince(beat) }
+    var all: [Double] { lock.lock(); defer { lock.unlock() }; return widths }
+}
+let log = Log()
+
+func column(remembered: Double, total: CGFloat) -> CGFloat {
+    let wanted = remembered > 0 ? CGFloat(remembered) : 340
+    guard total > 0 else { return min(max(wanted, 240), 640) }
+    return min(max(wanted, 240), min(640, max(240, total - 320)))
+}
+
+func say(_ what: String) {
+    let all = log.all
+    print("\(what): \(all.count) reports")
+    let shown = all.count <= 40 ? all : Array(all.prefix(20)) + Array(all.suffix(20))
+    print("  first and last widths: " + shown.map { String(format: "%.2f", $0) }.joined(separator: " "))
+    let last = all.suffix(400)
+    print("  distinct among the last \(last.count): "
+        + Set(last).sorted().map { String(format: "%.2f(column %.2f)", $0, column(remembered: 0, total: $0)) }.joined(separator: " "))
+    fflush(stdout)
+}
+
+// MARK: - The column
+
+enum Kind: String { case today, offered, yields }
+
+struct OfferedRow: Layout {
+    let remembered: Double
+    private func widths(_ proposal: ProposedViewSize) -> (column: CGFloat, page: CGFloat?) {
+        guard let w = proposal.width, w.isFinite else { return (column(remembered: remembered, total: 0), proposal.width) }
+        let c = column(remembered: remembered, total: max(w, 1))
+        return (c, max(0, w - c - 1))
+    }
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let w = widths(proposal)
+        let page = subviews[2].sizeThatFits(ProposedViewSize(width: w.page, height: proposal.height))
+        let side = subviews[0].sizeThatFits(ProposedViewSize(width: w.column, height: proposal.height))
+        return CGSize(width: w.column + 1 + page.width, height: max(page.height, side.height))
+    }
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        let w = widths(proposal)
+        subviews[0].place(at: CGPoint(x: bounds.minX, y: bounds.midY), anchor: .leading,
+                          proposal: ProposedViewSize(width: w.column, height: proposal.height))
+        subviews[1].place(at: CGPoint(x: bounds.minX + w.column, y: bounds.midY), anchor: .leading,
+                          proposal: ProposedViewSize(width: 1, height: proposal.height))
+        subviews[2].place(at: CGPoint(x: bounds.minX + w.column + 1, y: bounds.midY), anchor: .leading,
+                          proposal: ProposedViewSize(width: w.page, height: proposal.height))
+    }
+}
+
+struct Column<Page: View>: View {
+    let kind: Kind
+    @ViewBuilder let page: () -> Page
+    @AppStorage(rememberedName) private var remembered = 0.0
+    @State private var totalWidth: CGFloat = 0
+
+    private var side: some View { VStack { Text("the contents"); Spacer() } }
+
+    var body: some View {
+        switch kind {
+        case .today, .yields:
+            HStack(spacing: 0) {
+                side.frame(width: column(remembered: remembered, total: totalWidth))
+                Rectangle().fill(.gray).frame(width: 1)
+                if kind == .yields {
+                    page().frame(minWidth: 0, maxWidth: .infinity)
+                } else {
+                    page().frame(maxWidth: .infinity)
+                }
+            }
+            .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { w in
+                log.report(w)
+                totalWidth = w
+            }
+        case .offered:
+            OfferedRow(remembered: remembered) {
+                side.frame(minWidth: 0, maxWidth: .infinity)
+                Rectangle().fill(.gray).frame(width: 1)
+                page().frame(maxWidth: .infinity)
+            }
+            .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { w in log.report(w) }
+        }
+    }
+}
+
+// MARK: - The page
+
+struct Pages: View {
+    let line: String
+    let mono: Bool
+    var font: Font { mono ? .system(size: 11.5, design: .monospaced) : .system(size: 11.5) }
+    var body: some View {
+        VStack(spacing: 0) {
+            GeometryReader { _ in Color.clear }
+        }
+        .safeAreaInset(edge: .bottom) {
+            HStack(spacing: 10) {
+                quiet("◀")
+                Slider(value: .constant(0), in: 0...1).frame(minWidth: 120, maxWidth: 460)
+                quiet("▶")
+                Spacer(minLength: 12)
+                Text(line).font(font).lineLimit(1)
+            }
+            .padding(.horizontal, 12)
+            .padding(.vertical, 4)
+            .background(.bar)
+        }
+    }
+    private func quiet(_ s: String) -> some View {
+        Button(action: {}) { Text(s).font(font).lineLimit(1).padding(.horizontal, 5).padding(.vertical, 2) }
+            .buttonStyle(.plain)
+    }
+}
+
+// MARK: - The note and the panes
+
+struct Note: View {
+    let kind: Kind
+    let line: String
+    let mono: Bool
+    var body: some View {
+        VStack(spacing: 0) {
+            Text("the context bar").frame(maxWidth: .infinity)
+            HStack(spacing: 0) {
+                VStack(spacing: 0) {
+                    Text("the masthead").frame(maxWidth: .infinity).padding(.horizontal, 24)
+                    VStack(spacing: 0) {
+                        HStack { Text("outline"); Spacer(minLength: 8) }.padding(.horizontal, 16)
+                        Column(kind: kind) { Pages(line: line, mono: mono) }
+                    }
+                }
+                .frame(maxWidth: .infinity)
+            }
+        }
+    }
+}
+
+struct Panes: View {
+    let split: Bool
+    let kind: Kind
+    let line: String
+    let mono: Bool
+    var body: some View {
+        GeometryReader { geo in
+            HStack(spacing: 0) {
+                if split {
+                    Text("the other note").frame(width: (geo.size.width - 1) / 2)
+                    Rectangle().fill(.gray).frame(width: 1)
+                }
+                Note(kind: kind, line: line, mono: mono)
+                    .frame(width: split ? (geo.size.width - 1) / 2 : nil)
+                    .frame(maxWidth: split ? nil : .infinity)
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        }
+    }
+}
+
+// MARK: - The run
+
+@main
+@MainActor
+enum Probe {
+    static func main() {
+        let args = Array(CommandLine.arguments.dropFirst())
+        let split = args.first == "split"
+        let pane = args.count > 1 ? Double(args[1]) ?? 519 : 519
+        let mono = args.count > 2 && args[2] == "terminal"
+        func option(_ name: String) -> String? {
+            args.first { $0.hasPrefix(name + "=") }.map { String($0.dropFirst(name.count + 1)) }
+        }
+        let kind = option("column").flatMap(Kind.init(rawValue:)) ?? .today
+        let breaks = option("break") == "defaults"
+        let line = option("line") ?? (mono ? "pages 1–2 of ~7 — the second note" : "pages 1–2 of ~12 — SPLIT n")
+        UserDefaults.standard.set(Double(option("remembered") ?? "0") ?? 0, forKey: rememberedName)
+
+        let watchdog = Thread {
+            var wrote = false
+            while true {
+                Thread.sleep(forTimeInterval: 0.1)
+                if breaks, !wrote, log.silence > 2 {
+                    wrote = true
+                    print("NO ANSWER for 2 s after \(log.all.count) reports; writing the remembered width 240 from here")
+                    UserDefaults.standard.set(240.0, forKey: rememberedName)
+                }
+                if log.silence > 6 {
+                    say("NEVER RESTS (the main thread gave no answer for 6 s)")
+                    UserDefaults.standard.removeObject(forKey: rememberedName)
+                    exit(3)
+                }
+            }
+        }
+        watchdog.stackSize = 1 << 20
+        watchdog.start()
+
+        let app = NSApplication.shared
+        app.setActivationPolicy(.prohibited)
+        let size = CGSize(width: split ? pane * 2 + 1 : pane, height: 700)
+        let window = NSWindow(contentRect: CGRect(origin: .zero, size: size),
+                              styleMask: [.borderless], backing: .buffered, defer: false)
+        window.isReleasedWhenClosed = false
+        let hosting = NSHostingView(rootView: Panes(split: split, kind: kind, line: line, mono: mono))
+        hosting.frame = CGRect(origin: .zero, size: size)
+        window.contentView = hosting
+        for _ in 0..<30 {
+            log.alive()
+            hosting.layoutSubtreeIfNeeded()
+            RunLoop.main.run(until: Date().addingTimeInterval(0.02))
+        }
+        say("RESTS")
+        UserDefaults.standard.removeObject(forKey: rememberedName)
+        exit(0)
+    }
+}
