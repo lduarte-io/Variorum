@@ -671,40 +671,34 @@ One fresh Opus reviewer (xhigh), `notes/REVIEW_PROMPT.md` verbatim, no framing. 
 
 **Required reading, in full:** `CLAUDE.md` and its loaded canon · `notes/SyncSpec.md` (whole) · `notes/SessionResiliencyProtocol.md` · this file's sections 3.6, 4, 5a and 6, the BATCH 1 RECORD and its verification, and LADDER ROUND 1 above · `notes/plans/vx-1334/ladder-r1-opus.md` (whole: each finding gives its script). Code: `Sync/Merge.swift` (`meetServerRow` and its two helpers), `Sync/SyncEngine.swift` (the refused-upload branch, `refusalMustWait`, the download's row loop), `Operations+Structural.swift` (divide, extract, merge), `Operations+UndoInverses.swift`, `Operations+Diverge.swift`. Tests: `LostReplyChangeTests.swift`, `LostReplyEdgeTests.swift`, `Support/`.
 
-**Deliverables, each its own commit, pushed; open `#### BATCH 2 RECORD` under this brief FIRST with a LIVE STATUS table.**
+**Deliverables, each its own commit, pushed; open `#### BATCH 2 RECORD
 
-1. **The two pins, RED FIRST on the tree as it stands** (their red lines recorded before any production line changes), on the wire-shaped road, by download and by upload:
-   - B1: a single-take block divided, ⌥⌘Z, the upload lands and its reply is lost, ⇧⌥⌘Z, the next sync: both halves are live in the note on both devices, no conflict take, an empty outbox and an empty `sync_sent`. Also the extract shape, if it is the same road.
-   - M1: two paragraphs merged, the upload lands and its reply is lost, ⌥⌘Z, the next sync: both placements live and the merged block dead on both devices. And its two siblings the review names: ⌥⌘Z of a fanned divide, and of a book's own copy of a note (`revertDiverge`).
-2. **The amendment:** condition 4 asked of `container`, `reading` and `tag` only (the tag's provisional reading unchanged), still alone in its own function; on a refused upload the first standing deferral runs ahead of case 1 for every table, then case 1, then the straggler deferral, then `merge`. The doc comments of `meetServerRow`, `isOwnDeleteMeetingAPutBack` and `refusalMustWait` corrected in place to say what is now true.
-3. **The pins that must stand UNCHANGED:** the held put-back pin (48), 7c both halves, 7d both roads, P-1334-B1-1's pin, 7a, 7b, and every other test of batches 0 and 1. A pin that has to change is a finding: say why before changing it.
-4. **One more pin for the version-0 order:** a note made and filled, deleted before any sync, the reply lost, put back, the UPLOAD road first: no child of the note reaches the server live ahead of the note's own delete (assert it on the fake server between the refused upload and the download), and the family ends whole in the Trash.
-5. **n2:** pin 7e gains a text cell (she types on after a lost reply; with and without another device's typing in the gap), read after both stores are closed and reopened.
-6. **n1:** the four comments that count the local-only tables or name the last migration (`LibraryClassifier.swift`, two places; `LocalMachineryRecreationTests.swift`; `PlaintextExportImportTests.swift`) corrected in place, with no count and no migration named.
-7. **Red-on-old by behavioural revert** for deliverable 2, announced first, from a committed state: with the table test removed (condition 4 asked of every table again), the B1 and M1 pins are red; with the first deferral moved back behind case 1, pin 4 is red. Restore; `git diff` empty.
-8. **Runs:** the lost-reply suites and every suite that drives the engine as you go; the randomized test's default run and seeds 1 to 1000 (they took 9 and 198 seconds at `nice -n 10`); at the END the whole core run and `PurgeSweepTeardownTests` alone: counts and every known issue by test name (expected as batch 1 closed: the put-back pin's 48, pin 7c's 2, the Castle pair's 5, VX-1187's 2).
-9. **OWED to the orchestrator; run none:** both app test builds; the hosted suites.
-
-**Not in this batch:** anything else in `merge`, the repairs or the two "arriving dead" sets; `m1`'s wording in SyncSpec (the closeout's); VX-1407; VX-1279.
-
-**The record:** LIVE STATUS first; each pin's red line and then its green one; the reverts; the runs; every existing test that had to change and why; anything found outside. Your final message is a short summary pointing at the record. **The environment traps: this file's section 6, binding verbatim.**
-
-#### BATCH 2 RECORD
-
-**OPEN (2026-12-24, 11:05).** A machine-wide build pause is on: nothing is built or run until the orchestrator says builds are free. Until then: the reading, the tests written, this record.
+**OPEN (2026-12-24, 11:10).** A machine-wide build pause is on: nothing is built or run until the orchestrator says builds are free. Until then: the reading, the tests written, this record. Nothing under `Sources` changes before the two new pins are seen red.
 
 ##### LIVE STATUS
 
 | # | Piece | Status |
 |---|---|---|
-| R | Required reading | IN PROGRESS |
-| 1a | The B1 pin (divide, undo, lost reply, redo; the extract shape; both roads), red first | PENDING |
-| 1b | The M1 pin (merge, lost reply, undo; a fanned divide's undo; `revertDiverge`; both roads), red first | PENDING |
-| 2 | Condition 4 asked of `container`, `reading` and `tag` only; the first deferral ahead of case 1; the three doc comments | PENDING (nothing under `Sources` changes before 1a and 1b are seen red) |
+| R | Required reading | DONE (also `Repairs.swift` whole, for what reads the "arriving dead" set once an own delete can be kept over a live row) |
+| 1a | The B1 pin (a cut made again after its undo went unheard), red first | WRITTEN, not yet built: `LostReplyStructuralActTests/aCutMadeAgainAfterItsUndoWentUnheardKeepsBothHalves`, 8 cells. Its red line PENDING |
+| 1b | The M1 pin (an act taken back after its upload went unheard), red first | WRITTEN, not yet built: `LostReplyStructuralActTests/anActTakenBackAfterItsUploadWentUnheardIsTakenBackWhole`, 6 cells. Its red line PENDING |
+| 2 | Condition 4 asked of `container`, `reading` and `tag` only; the first deferral ahead of case 1; the three doc comments | NOT STARTED in the tree, on purpose; settled, below |
 | 3 | The pins that must stand unchanged | PENDING |
-| 4 | The version-0 order's pin (the upload road first; the fake server read between the refused upload and the download) | PENDING |
-| 5 | n2: pin 7e's text cell, read after both stores are reopened | PENDING |
-| 6 | n1: the four comments | PENDING |
+| 4 | The version-0 order's pin | WRITTEN, not yet built: `LostReplyStandingRuleTests/aPutBackNotesChildrenNeverReachTheServerAheadOfItsOwnDelete` |
+| 5 | n2: pin 7e's text cell, read after both stores are reopened | WRITTEN, not yet built: `Detail.words` in `herLaterChangeStandsUnlessAnotherDeviceChangedTheRow`, 4 more cells |
+| 6 | n1: the four comments | The two test files DONE (not yet built); `LibraryClassifier.swift`'s two wait for the red run |
 | 7 | The two reverts | PENDING |
 | 8 | The runs (the lost-reply suites; every suite that drives the engine; the randomized test on its defaults and on 1 to 1000; the whole core; `PurgeSweepTeardownTests` alone) | PENDING |
 | 9 | What is OWED to the orchestrator, listed | PENDING |
+
+##### The two pins' mechanisms, traced in the code before any run
+
+**B1.** The tables behind one cut are `variant` (the source's take, its text cut), and the minted half's `block`, `variant`, `container_block` and `edge`. Undo puts the source's text back and tombstones the minted block, whose cascade takes the other three (`revertStructural`); redo revives the four and cuts the text again (`reapplyStructural`). With the undo's upload unheard, the server holds the source whole and the half dead, both as this device sent them. On the tree as it stands `isOwnDeleteMeetingAPutBack` is true of the half's `block` row (dead there, live here), so it takes `merge` and its cascade takes the half; the source's `variant` row is live on both sides, so case 1 keeps the cut. The words that were only in the half leave the note. Extract is the same road: `extract` mints and registers exactly what `divide` does. Two shapes are pinned for each: the half synced before the undo (version 1 and up), and never synced, where its first upload IS the undo's delete.
+
+**M1.** The act releases a row (`container_block`, or the book's `reading_post`) and mints others. With its upload unheard and the act taken back, the server holds the released row dead and the minted ones live. On the tree as it stands the released row's own delete meets a live row and wins by condition 4, while the minted rows' own live copies meet local tombstones and are kept dead by case 1. So neither stands: the note holds neither the paragraphs nor the merged one, and the book holds neither the note nor its copy.
+
+##### What the narrowing changes in what already stands, checked by reading
+
+- **The "arriving dead" set.** Until now no own delete was ever kept over a live row, so a row in `arrivingDeadIDs` was always dead here after the batch. With the narrowing it can be alive. Its readers: the orphan repair's direction 1 reads it only to skip an explicit enqueue, and a row case 1 keeps is in the outbox already; the sample book's retirement reads its `reading` rows alone, which condition 4 still holds. `arrivingDeadTagVersions` is tags, unchanged. So neither set has to change, as D-4 says.
+- **The live-unique indexes.** Case 1 writes no row, so it can violate none. A rival another device made after it saw the row dead arrives later in the feed and meets the standing repair as any two live rows do.
+- **The pins resting on a note's or a tag's own row** (the put-back pin, 7c, 7d, P-1334-B1-1's) keep their road: the note's row comes first in the feed and in the drain, its landing takes the children down on its stamp, and by then their own rows meet dead ones.
