@@ -6,7 +6,7 @@
 
 ## FOR A LATER READER
 
-*Written when the round's fixes have landed and been checked.*
+**The mechanism as settled.** One finding was a bug: `list_arrivals` left out an ownership cause in a case where the client could read every book involved. `owned_elsewhere` is stamped on a waiting row whenever that row's own book owns its notes and the note stands in an earlier book, owned or plain; the first rule looked only for another book that OWNS the note. **The fix as built:** the cause is said while the ownership consult (`OwnershipDecision.verdict`), asked over the books the client can read, explains it — `Sources/VariorumMCP/MCPArrivals.swift` (`53f8cd002`); an unknown `after` is no longer passed through (`9979a45ee`); the residual ledger's entry 7 and the code's doc say what a missing `why` can tell a client (`00bbeeb0e`); two comments and one description clause. **The ruling:** A-1169-9 as amended, in the plan's §5. **The evidence:** both pins red on the unfixed source ("… failed after 75.773 seconds with 11 issues."), green after ("Test run with 68 tests in 12 suites passed after 228.635 seconds."); two reverts show the new arms can fail. **Open:** round 2 re-reads these fixes; finding 4 is a sentence added to a question that waits on the author; three things found on the way are tickets at the run's closeout (the plan's ledger 31–33).
 
 ## The findings, as the reviewer gave them
 
