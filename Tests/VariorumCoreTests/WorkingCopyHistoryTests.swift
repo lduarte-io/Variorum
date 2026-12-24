@@ -300,6 +300,21 @@ struct WorkingCopyHistoryTests {
         }
     }
 
+    @Test func aVersionHungOnAnotherBlockKeepsItsLinkInPlace() throws {
+        // The link the export supplies has the date of the links saved with
+        // it, to the millisecond, so it sorts among them and not beside them.
+        try withLibrary(seed: 26) { ops, db, _ in
+            let post = try ops.createPost(title: "Hung").id
+            let first = try ops.newBlock(in: post, text: "First.").block.id
+            try ops.newBlock(in: post, text: "Second.")
+            for _ in 1...40 { try ops.saveNoteVersion(post) }
+            try ops.deleteBlock(first)
+            let data = try db.workingCopy(post)
+            let copy = try ops.importWorkingCopy(try File.workingCopy(from: data))
+            #expect(try db.workingCopy(copy.post.id) == data)
+        }
+    }
+
     @Test func aVersionOfAJournalEntryClaimsNoDay() throws {
         try withLibrary(seed: 25) { ops, db, _ in
             let entry = try ops.createPost(title: nil, profile: .journal, entryDate: "2026-06-20")

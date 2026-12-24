@@ -256,11 +256,14 @@ private struct WorkingCopyReader {
                 id: nextID("b"), chosenTake: take.id, defaultTake: take.id, takes: [take])]
         }
         for stamp in saved {
+            // Its date is the row's own, read as every date in the file is: a
+            // date the listing hands over can differ within the millisecond,
+            // and links are put in order by theirs.
             guard let version = try Container.fetchOne(db, key: stamp.postID) else { continue }
             let blocks = try placedBlocks(of: version.id).blocks
             guard !blocks.isEmpty else { continue }
             note.versions.append(VariorumFile.Version(
-                id: nextID("v"), saved: stamp.savedAt, title: VariorumFile.name(version.title),
+                id: nextID("v"), saved: version.createdAt, title: VariorumFile.name(version.title),
                 profile: version.profile, segmentation: version.segmentationDefault,
                 floatingNotes: contents.comments ? VariorumFile.name(version.floatingNotes) : nil,
                 blocks: blocks))

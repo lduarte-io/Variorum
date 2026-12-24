@@ -362,7 +362,7 @@ One implementer session per batch. One ladder over the run's whole diff.
 | saved Versions | DONE — export `addVersions`, `lineage`; import `landVersion`; the same suite (listing, Restore, Promote, a Version whose block was joined, set aside or deleted, a journal entry's Version) |
 | link references | DONE — export `references`, import `insertReferences`; the same suite |
 | undo and redo over every minted row | DONE — `Sources/VariorumCore/Operations/Operations+WorkingCopyUndo.swift`; the same suite (exact rows both ways twice; after a promote, a Put back, a block moved to another note, a delete by hand). One consequence in the Trash, P-24-B1b-3 below |
-| the tests and the soak | IN PROGRESS — the suites are written with each piece; the soak is next |
+| the tests and the soak | the soak DONE — `WorkingCopySoakTests.swift` now runs merges and divides in each form, extract, archive and Put back, Versions with Restore, links to the web and the tray, compares the tray, the Versions pane and each block's splits and origins, checks redo, and ends by putting every archived block back in both notes. 6 seeds by default; 150 green ("Test run with 1 test in 1 suite passed after 594.568 seconds."); `WORKING_COPY_SOAK_SEED=N` runs one. The teeth check is PENDING |
 | the whole core package | NOT-STARTED |
 
 **The design, settled before the first line of code** (traced in the files the brief names; a fresh session builds from this)
@@ -372,6 +372,8 @@ One implementer session per batch. One ladder over the run's whole diff.
 - Lineage is one flat list on the note, `lineage`: this block, from that block, `derived` or `version`, by which act, made when. It covers every pair of blocks in the file, a Version's blocks included. Only live links; only when both ends are in the file.
 - A saved Version is a value of its own, holding what `mintNoteVersion` gives one (title, profile, segmentation, floating notes, blocks) and the date it was saved. It lands with `created_at` = `archived_at` = `locked_at` = that date, which is the birth fact the store classifies by. It must be tied to a block of the note by a `version` link: the check refuses a file where it is not, and the export supplies the link where the store only has a dead one (the block it hung on was deleted).
 - Undo is a pair of its own, in `revertImportedBook`'s shape: the note's family through `tombstoneNoteFamily`, then every block the import minted that has no live placement, on the one stamp; the redo revives what is dead on that stamp.
+
+**A bug the soak found, in this batch's own code, fixed with a pin.** The link the export supplies for a Version whose block was deleted took its date from the Versions listing. That read makes a `Date` by another road than the records do, and the two can differ inside the millisecond, so the link sorted beside the links of its own instant in the first file and among them in the second: different bytes. The date is now the row's own (`addVersions`); `aVersionHungOnAnotherBlockKeepsItsLinkInPlace` failed before the change and passes after it.
 
 **PROVISIONAL calls** (each with its alternative)
 
