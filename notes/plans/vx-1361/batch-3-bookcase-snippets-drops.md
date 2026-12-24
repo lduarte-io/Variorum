@@ -4,7 +4,7 @@
 
 **Not done (said first):** no hosted run, no stage claim, no app launch by either session of this batch. Every RED and GREEN is PREDICTED, PENDING the window; nothing is walked, and batch 2 was never walked either (its rows ride this walk).
 
-*Two sessions wrote this. The first (to `6f7f6fc48`) wrote every piece without one compile. The continuation read that diff as its reviewer, compiled it and made the window plan exact; what it found is under THE CONTINUATION'S READ.*
+*Two sessions wrote this. The first (to `6f7f6fc48`) wrote every piece without one compile. The continuation read that diff as its reviewer and carries the builds and the window plan; what it found is under THE CONTINUATION'S READ.*
 
 ## LIVE STATUS
 
@@ -12,13 +12,13 @@
 |---|---|---|
 | 0 | Reading: the brief's records, SurfaceContracts (The app, The Library, The Bookcase and books, Doors: Import), VX-1232's legs H and I with their kept stills, batch 1's walk stills | DONE |
 | 1 | The traces | DONE (`4988ae5cb`; below) |
-| 2 | The seam, kept on the old tree | WRITTEN, NOT YET COMPILED (`62be09aee`) |
-| 3 | The pins | WRITTEN, NOT YET COMPILED (`adbe72af0`) |
-| 4 | The fixes: the Bookcase (`2bbd5da37`) · Snippets (`ae10151c9`) · read back once (the commit after) | WRITTEN, NOT YET COMPILED |
+| 2 | The seam, kept on the old tree | WRITTEN, COMPILED on the fixed tree with no fix (`62be09aee`) |
+| 3 | The pins | WRITTEN (`adbe72af0`). `BookcaseDropLightTests`, the guard added since included, compiled with no fix; `DropPicture`, `SnippetsDropTests`, `DragPayloadTests` and `ImportFacesTests` were not reached before the pause |
+| 4 | The fixes: the Bookcase (`2bbd5da37`) · Snippets (`ae10151c9`) · read back once (the commit after) · the board's own target (`94c471ac5`) | WRITTEN, COMPILED: the app compiled and linked with no fix and no new warning in a touched file |
 | 5 | The continuation's read of the product diff, before any build | DONE — two edits: the import pin's words (`8fba2177b`), the board's own target (`94c471ac5`) |
 | 5b | The fixed tree, `DerivedData/vx1361-b3` | **PAUSED, WAITING FOR BUILDS FREE.** `bft-b3-fixed-1`, started 02:43 at `8113aaf4f` plus the two edits of row 5: the app compiled and linked, 643 of about 921 test files compiled, no error so far |
 | 5c | The early check for a DEBUG-only name · the counts by declaration · the checklist against batch 2's | DONE (this commit); the sweep is run again if a product line changes after it |
-| 5d | One print-only probe the strip's pins rest on (does a picture of a hosting view draw what stands under a mask; what does AppKit hear when a drop's action answers no), written, not compiled | WAITING FOR BUILDS FREE |
+| 5d | One print-only probe the strip's pins rest on (does a picture of a hosting view draw what stands under a mask; what does AppKit hear when a drop's action answers no): `probes/drop-answers.swift.txt`, written, not compiled or run. If a picture draws nothing under the mask, the three strip pins read `DropPicture` wrongly on both trees; if a "no" is not heard, `aShelfDraggedAlongTheStripShowsTheLineItLandsAt` asks too much of the release and P-1361-B3-8's "slides back" is not shown | WAITING FOR BUILDS FREE |
 | 5e | The old tree, `DerivedData/vx1361-b3-old`; the WINDOW PLAN's SHAs | NOT STARTED |
 | 6 | The window: O1, F1, F2 | PENDING the orchestrator's GO |
 | 7 | The walk (the checklist below, batches 2 and 3) | PENDING its driver |
@@ -58,7 +58,7 @@
 1. **A pin still asked for the old words.** `ImportFacesTests.droppedTextLandsInThePoolAsScraps` wanted "Added to the pool.", which P-1361-B3-5 changed; the fixed tree would have failed there. It asks for "Added to Snippets." now (a group its door did not name takes the page's name). `8fba2177b`.
 2. **The board's own target did not share the light it lends.** One outline is set by the board's target and by everything standing on it. A row or a header sets it again as the file moves, so another target's late farewell cannot put it out; the board's own did not, so a file carried off a row onto bare board could go dark there and stay dark, if AppKit tells the row second. The board wears the same target now (`OnBoardDrop` with no drags of its own), and `theOutlineStandsAsAFileCrossesFromARowToTheBareBoard` drives the crossing both ways round. `94c471ac5`. Which of the two AppKit tells first cannot be read off screen; walk row D3 shows it.
 
-3. **Every lit face against the rule, read beside the operations.** A book's row lights on the facts `addPostToReading` and `collectPostIntoSmartReading` refuse on, in their order (the wing, finished, already in, the note cap, then the ownership choice, which opens a sheet and so lights); an archived note joins a book and is refused by a gathering, and the rule says the same. A shelf's name and its drop ask one function. No drop's act changed but P-1361-B3-8's (a shelf dropped where it stands is not taken) and a file on a row or a header. The strip's height and every chip's place come out unchanged by arithmetic: 10 + (chip + 2) + 8 before, 4 + (chip + 14) + 2 now, the same middle.
+3. **Every lit face against the rule, read beside the operations.** A book's row lights on the facts `addPostToReading` and `collectPostIntoSmartReading` refuse on (another wing, finished, already in, the note cap); the ownership choice opens a sheet, so it lights; an archived note joins a book and is refused by a gathering, and the rule says the same. A shelf's name and its drop ask one function. No drop's act changed but P-1361-B3-8's (a shelf dropped where it stands is not taken) and a file on a row or a header. The strip's height and every chip's place come out unchanged by arithmetic: 10 + (chip + 2) + 8 before, 4 + (chip + 14) + 2 now, the same middle.
 4. **New words, sentence case, all PROVISIONAL:** "Added to ‹group›.", "There is no group to add it to yet — make one first."; the Bookcase's 'Added to “X”.' is the chip's own. **No DEBUG symbol is added or used** by the batch's product files.
 5. **The early check for a DEBUG-only name** (the text sweep over this tip and over `origin/main` at `4950031a5`): four entries are new by name and file, all of them the word `_`, an argument without a label (`NoteDragToken.swift`, `BookcaseDropLight.swift`, `NoteRowDrop.swift`, `OnBoardDrop.swift`); three files hold more of the same `_` than on main and one holds fewer. None is a DEBUG name. The compiler stays the authority.
 

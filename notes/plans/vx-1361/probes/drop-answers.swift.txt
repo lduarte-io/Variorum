@@ -1,0 +1,127 @@
+// VX-1361 batch 3, a throwaway probe kept as text (swiftc -parse-as-library -swift-version 5; the window is made deferred and
+// never ordered in, so none is opened; private pasteboards; synthetic ids; no event posted).
+// 1. Does a hosting view's `cacheDisplay` draw what stands inside a horizontal ScrollView under a `.mask`, and a light past a chip's edge?
+// 2. What does AppKit hear when a `dropDestination`'s action answers false, and when it answers true?
+// 3. A delegate standing on another target: which of the two hears a file, a token, and what `itemProviders` hands over.
+import AppKit
+import SwiftUI
+import CoreTransferable
+import UniformTypeIdentifiers
+
+struct Tok: Codable, Transferable { let id: String
+  static let contentType = UTType(exportedAs: "io.lduarte.variorum.bookcase-item")
+  static var transferRepresentation: some TransferRepresentation { CodableRepresentation(contentType: contentType) } }
+
+@MainActor @Observable final class Log { var lines: [String] = []; var lit: String?
+  func say(_ s: String) { lines.append(s) } }
+
+final class Info: NSObject, NSDraggingInfo {
+    let pb: NSPasteboard; weak var win: NSWindow?; var at: NSPoint
+    @objc var _lastDragDestinationOperation: UInt = 0
+    init(_ pb: NSPasteboard, _ win: NSWindow?, _ at: NSPoint) { self.pb = pb; self.win = win; self.at = at }
+    var draggingDestinationWindow: NSWindow? { win }
+    var draggingSourceOperationMask: NSDragOperation { [.copy, .generic] }
+    var draggingLocation: NSPoint { at }
+    var draggedImageLocation: NSPoint { .zero }
+    var draggedImage: NSImage? { nil }
+    var draggingPasteboard: NSPasteboard { pb }
+    var draggingSource: Any? { nil }
+    var draggingSequenceNumber: Int { 1 }
+    func slideDraggedImage(to screenPoint: NSPoint) {}
+    func enumerateDraggingItems(options: NSDraggingItemEnumerationOptions, for view: NSView?, classes classArray: [AnyClass], searchOptions: [NSPasteboard.ReadingOptionKey: Any], using block: @escaping (NSDraggingItem, Int, UnsafeMutablePointer<ObjCBool>) -> Void) {}
+    var numberOfValidItemsForDrop: Int { get { 1 } set {} }
+    var draggingFormation: NSDraggingFormation { get { .default } set {} }
+    var animatesToDestination: Bool { get { false } set {} }
+    var springLoadingHighlight: NSSpringLoadingHighlight { .none }
+    func resetSpringLoading() {}
+}
+
+struct D: DropDelegate {
+    let name: String; let types: [UTType]; let log: Log
+    func validateDrop(info: DropInfo) -> Bool { let v = info.hasItemsConforming(to: types); log.say("\(name) validate \(v)"); return v }
+    func dropEntered(info: DropInfo) { log.say("\(name) entered") }
+    func dropUpdated(info: DropInfo) -> DropProposal? { log.say("\(name) updated"); return DropProposal(operation: .copy) }
+    func dropExited(info: DropInfo) { log.say("\(name) exited") }
+    func performDrop(info: DropInfo) -> Bool {
+        let tokens = info.itemProviders(for: [Tok.contentType])
+        log.say("\(name) perform token=\(tokens.count) file=\(info.itemProviders(for: [.fileURL]).count)")
+        for p in tokens { _ = p.loadTransferable(type: Tok.self) { r in let id = (try? r.get().id) ?? "nothing"; Task { @MainActor in log.say("\(name) read the token: \(id)") } } }
+        return true }
+}
+
+struct Page: View {
+    let log: Log
+    var body: some View {
+        VStack(spacing: 0) {
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 6) {
+                    chip("yes"); chip("no")
+                }
+                .padding(.vertical, 7).padding(.horizontal, 4)
+                .fixedSize()
+            }
+            .mask { Rectangle() }
+            .padding(.horizontal, -3)
+            .frame(height: 50)
+            ScrollView {
+                LazyVStack(spacing: 0) {
+                    Text("row").frame(maxWidth: .infinity).frame(height: 40).contentShape(Rectangle())
+                        .overlay { if log.lit == "row" { RoundedRectangle(cornerRadius: 6).strokeBorder(Color.blue, lineWidth: 2) } }
+                        .onDrop(of: [Tok.contentType, .fileURL], delegate: D(name: "row", types: [Tok.contentType, .fileURL], log: log))
+                }
+            }
+            .onDrop(of: [.fileURL], delegate: D(name: "board", types: [.fileURL], log: log))
+        }
+        .frame(width: 300, height: 300)
+        .background(Color.white)
+    }
+    func chip(_ n: String) -> some View {
+        Text(n).frame(width: 60, height: 22).background(Color.gray.opacity(0.2))
+            .overlay { if log.lit == n { RoundedRectangle(cornerRadius: 8).strokeBorder(Color.blue, lineWidth: 2).padding(.vertical, -7).padding(.horizontal, -4) } }
+            .dropDestination(for: Tok.self) { t, _ in log.say("chip \(n) action \(t.map(\.id))"); return n == "yes" }
+                isTargeted: { log.say("chip \(n) targeted \($0)"); log.lit = $0 ? n : nil }
+    }
+}
+
+@main struct P { @MainActor static func main() async throws {
+    NSApplication.shared.setActivationPolicy(.prohibited)
+    let log = Log()
+    let host = NSHostingView(rootView: Page(log: log))
+    host.frame = NSRect(x: 0, y: 0, width: 300, height: 300)
+    let win = NSWindow(contentRect: host.frame, styleMask: [.borderless], backing: .buffered, defer: true)
+    win.isReleasedWhenClosed = false
+    win.contentView = host
+    func pump(_ s: TimeInterval = 0.15) { RunLoop.main.run(until: Date().addingTimeInterval(s)) }
+    host.layoutSubtreeIfNeeded(); pump(0.4)
+    func picture() -> NSBitmapImageRep { host.layoutSubtreeIfNeeded(); let r = host.bitmapImageRepForCachingDisplay(in: host.bounds)!; host.cacheDisplay(in: host.bounds, to: r); return r }
+    func changed(_ a: NSBitmapImageRep, _ b: NSBitmapImageRep) -> String {
+        let s = CGFloat(a.pixelsWide) / 300; var x0 = Int.max, x1 = -1, y0 = Int.max, y1 = -1, n = 0
+        for y in 0..<a.pixelsHigh { for x in 0..<a.pixelsWide where a.colorAt(x: x, y: y) != b.colorAt(x: x, y: y) { n += 1; x0 = min(x0, x); x1 = max(x1, x); y0 = min(y0, y); y1 = max(y1, y) } }
+        return n == 0 ? "nothing" : "\(n) pixels, x \(CGFloat(x0)/s)...\(CGFloat(x1+1)/s), y \(CGFloat(y0)/s)...\(CGFloat(y1+1)/s) at \(s)x"
+    }
+    func targets(_ v: NSView) -> [NSView] { v.subviews.flatMap { targets($0) } + (v.registeredDraggedTypes.isEmpty ? [] : [v]) }
+    let all = targets(host)
+    for t in all { print("target", t.convert(t.bounds, to: host)) }
+    let tok = NSPasteboard(name: .init("vx1361-t-\(UUID().uuidString)")); tok.clearContents()
+    tok.setData(try await Tok(id: "x").exported(as: Tok.contentType), forType: .init(Tok.contentType.identifier))
+    let file = NSPasteboard(name: .init("vx1361-f-\(UUID().uuidString)")); file.clearContents()
+    file.writeObjects([URL(fileURLWithPath: "/tmp/x.md") as NSURL])
+    let rest = picture()
+    print("at rest, not blank:", (0..<rest.pixelsWide).contains { x in (0..<Int(50 * CGFloat(rest.pixelsHigh) / 300)).contains { y in (rest.colorAt(x: x, y: y)?.brightnessComponent ?? 1) < 0.5 } })
+    for (name, pb) in [("token", tok), ("file", file)] {
+        for t in all {
+            log.lines = []
+            let box = t.convert(t.bounds, to: host)
+            let info = Info(pb, win, t.convert(NSPoint(x: t.bounds.midX, y: t.bounds.midY), to: nil))
+            let e = t.draggingEntered(info); info._lastDragDestinationOperation = e.rawValue; pump()
+            let u = t.draggingUpdated(info); info._lastDragDestinationOperation = u.rawValue; pump()
+            let held = changed(rest, picture())
+            let pr = t.prepareForDragOperation(info)
+            let pe = pr && u != [] ? t.performDragOperation(info) : false
+            if pe { t.concludeDragOperation(info) } else { t.draggingExited(info) }
+            pump(0.3)
+            print("== \(name) over \(box): entered \(e.rawValue) updated \(u.rawValue) prepare \(pr) perform \(pe); held it changes \(held); after: \(changed(rest, picture())) | \(log.lines)")
+        }
+    }
+    tok.releaseGlobally(); file.releaseGlobally()
+} }
