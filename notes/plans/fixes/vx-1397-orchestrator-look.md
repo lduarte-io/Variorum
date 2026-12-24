@@ -1,0 +1,38 @@
+# VX-1397 — the orchestrator's look at today's split, and two additions to batch 0
+
+*Written 2026-12-23 by the orchestrator while batch 0's implementer is live, as a file of its own so that nothing of the implementer's is touched. It folds into the run's record (`vx-1397-split-holds-still.md`) at the next seam.*
+
+## 1. The look (2026-12-23, 23:22–23:25, the Debug app on the dev store, under the stage claim `vx-1397`)
+
+The build: this branch's Debug app, whose app code is main's at `e5661b292`. The window: 1270 × 840 pt (a laptop-size window), dark, the sidebar shown, two panes of about 520 pt each. The notes: "vx1170 landing walk" (40 blocks) in the right pane, an untitled three-paragraph note dated 2026-11-06 in the left. Twelve captures, kept outside the repo. The machine was loaded by other builds, so these are shapes, never timings. Read by eye from the captures; every number below is approximate until batch 0 measures it.
+
+| # | What was done | What the app did |
+|---|---|---|
+| 1 | The right pane active in Write, scrolled so P13 stood near the top, one word selected in P14. Then the LEFT pane made active (by its name line). | The right pane **jumped to the top of its note** (P01 at the top). Its header went from the masthead (title, "in no book", the icon row) to the one name line "vx1170 landing walk · write … click to edit": **the first line of prose moved up by about 53 pt**. Its bottom bar ("block 14/40 · block ▾ · more ▾") went away, so the text also ran lower. No selection showed. |
+| 2 | The right pane made active again (by its name line, so no click landed in the text). | The place came back (P13 near the top, as left). **The selection did not**: no word was selected; the bar said block 14, so the caret's block was kept. |
+| 3 | The same with the right pane in Takes (⌘2), the page at P12–P15. | Away: again **the page jumped to the top of the note**; the header became the name line "· takes"; the Takes tool row and its two-row bottom bar went away; **the prose column's left edge and measure changed** (the lines broke differently). Back: the place returned. |
+| 4 | The left pane's note remembers Blocks. Made active, it mounts the Blocks workbench. | **The workbench is wider than its pane and draws outside it on both sides**: about 60 pt over the sidebar on its left (covering the Open list's shortcuts and the sidebar's title) and under the other pane on its right. Inactive, the same note is three paragraphs of plain prose, and the only sign of its mode is the word "blocks" in the name line. |
+
+So, seen in the app and not only read in the code: leaving a pane loses its place at once (it does not wait for the return); the header and the bottom bar both change the text's frame; the selection is lost; Takes does not keep its geometry either; and VX-328's fault is not the Library's alone — a surface wider than its pane overflows it, and Blocks does it in the left pane.
+
+Not looked at: Find, text undo, Read, Lenses, Compare, a side panel, two windows, the large-display width, the divider dragged. Those are batch 0's.
+
+## 2. Addition to batch 0, part C — the overdraw is a class, measure the class
+
+VX-328 named the Library in the right pane. The look found the Blocks workbench doing the same in the left pane. So part C widens:
+
+- For every surface a pane can hold — the seven note modes (Write, Takes, Read, Lenses, Compare, Blocks, Canvas), the Library (List, Cards, Timeline, with and without its info panel), the Bookcase, a book in each of its modes, the Pool, Snippets, Archived, the Trash — find **the narrowest pane width at which it still draws inside its pane**, and what it does below that (overflows left, right or both; by how much; what it covers).
+- Record it as one table: surface × its floor × what happens at the laptop-size split × at the large-display split, in both voices where the floor differs.
+- The red pin states the invariant once, for every surface: **nothing a pane holds draws outside that pane's frame**, at either window size and with the divider at its extremes (`PaneLayout.minimumFraction`).
+- Trace where the overflow comes from (a fixed or minimum width inside the surface that the pane does not enforce or clip), and in part D say what each build shape does about it. This table is what the question to the author about which modes are offered side by side will be asked from, so it must be complete.
+
+## 3. An objection on the record, with its owner and its retest
+
+An independent read of this wave's scope raised two things about this run. Both are recorded here with an owner and the retest that settles each; only that reader or a fresh reader closes them.
+
+- **The objection:** the second build shape (both panes keep their surfaces mounted) buys a second full editor, with focus and undo problems of its own, and should not be built without a demonstrated need. **Owner:** the orchestrator, at the gate. **What settles it:** batch 0's measurements. The gate's ruling must name, property by property, what the mount rule can and cannot deliver for the done line (the header's height, the first visible line, the selection, Find, undo), and may choose the second shape only where the first is shown not to deliver. Part D of the brief already asks for this; the implementer's recommendation must answer this objection in its own words.
+- **Where "done" could still fail:** the header, the place, Find and undo can all hold while a surface still draws over the other pane at a narrow divider. **Owner:** the orchestrator, at the acceptance walk. **The retest, added to the walk:** both tickets reproduced first; the divider dragged and the window resized; Write, Takes and the Library on either side; typing and undo in each pane; clipping, focus, each pane's own place, the inactive pane's read-only behaviour, and what happens when the note already showing is opened in the other pane (ruled: never the same note twice). Mode limits found are brought to the author.
+
+## 4. A neighbour's test owed before either run is called done
+
+The drags run (VX-1361) shares focus and selection with this one. Before either is called done, one drag beside the divider after a pane switch (then cancel, type, Find, undo) is tried on the other's branch. The wave coordinator is told when this run has a build worth trying that on.
