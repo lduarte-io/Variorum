@@ -52,7 +52,11 @@ Both devices end with N live and empty: its paragraphs are live blocks with no p
 
 **How she would meet it.** Deleting one note asks nothing and shows a toast with Undo, and that Undo is the Trash's own Put back. The first road: the phone is open with a paragraph typed and not yet sent; on the Mac she deletes that note and a few seconds later presses Undo; the phone synced in between. On the phone the note disappears and comes back without the paragraph she had just typed. The third road needs less: she deletes a note on the Mac, the phone syncs at some point while the note lies in the Trash, and later she puts the note back and goes on writing in it before the phone syncs again. The note then empties on the phone, and at the phone's next upload on the Mac too.
 
-**The evidence.** VX-1334's builder wrote and ran the pin named in section 1. Its line, from that effort's record at `e5be4c3e8`: "7c with the reply heard is red and held for VX-1407 (2 known issues)", inside "Test run with 49 tests in 7 suites passed after 14.534 seconds with 50 known issues." It shows the paragraph is on no surface on either device. That the sweep later removes it is from reading `PurgeJanitor.collect`, not from a run. VX-1334's lead has not yet run the pin itself, so the ticket's evidence label stays Suspected. This effort ran nothing.
+**The evidence.**
+
+- **The first road.** VX-1334's builder wrote the pin named in section 1, and VX-1334's lead ran it itself on 2026-12-24 at 08:45 on the committed sources of that branch: "Test run with 1 test in 1 suite passed after 0.409 seconds with 2 known issues." The two known issues are the pin's held expectation, one per device, with the reply heard; the case with the reply lost has none. So the paragraph can be reached on neither device after the put-back, and the ticket's evidence is Confirmed. That the sweep later removes it is from reading `PurgeJanitor.collect`, not from a run.
+- **The third road, probed by this effort** on 2026-12-24 (a throwaway test on the two-device harness, never committed; one place among the machine's builds, granted by the stage coordinator). Three cases in one test, each with a note of two paragraphs, filed in a book and tagged: B deletes it and A sees the delete; B puts it back and uploads; then B does nothing (the control), or renames the note, or types in it, and uploads; only then does A sync again. On this branch at `bd4c7bc7a`: "Test run with 1 test in 1 suite failed after 2.969 seconds with 16 issues." On the 1.7 release commit `a5b970bd1`, in the same worktree: "Test run with 1 test in 1 suite failed after 1.917 seconds with 16 issues." On both, the control recorded no issue and ends whole on both devices; the rename and the typing case recorded 8 each: after A's first sync, and at rest on both devices, the note is live, both paragraphs' places in it are deleted, the note's place in its book and its tag are deleted, and both paragraphs' blocks are live. So this is the released code's behaviour. It is VX-1431. That no surface lists those blocks, and that the sweep never removes them, are from reading the Trash's, the tray's and the sweep's queries, not from the run.
+- **The second road and the other forms** (words typed into a shared paragraph, a note deleted on both devices) are from reading, by this effort and its cold readers. None was run.
 
 **The same gap under other things that are put back** (read, not run; the right column is what a writer is left with today):
 
@@ -314,6 +318,8 @@ The lift belongs after A is built, in this effort's diff, as its last part, and 
 
 Both are ticketed at the closeout.
 
+**The third road has a ticket of its own:** VX-1431 (shown by this effort's probe on the release commit). D-11's part 1 is its fix.
+
 **Found by the cold reads outside the design, ticketed now** (each by reading, none run):
 
 - VX-1418: Put back of a note fails when two devices each gave it the same tag, or filed it in the same book, before it was deleted. A's build fixes that class for a paragraph's own rows; the note's tags and filings stay this ticket's.
@@ -403,7 +409,13 @@ The architect traced its blocker and each major in the code before accepting the
 
 Nothing else is ruled. The repair itself is hers to rule: the ticket calls it "a new apply-time repair, so hers to rule".
 
-**P-1407-1, P-1407-2 and P-1407-3 — to be asked once the probe of the third road has run.** P-1407-1: which of A, B and C. P-1407-2: whether A is built in the two parts of D-11, the first one first. P-1407-3: under A, whether the app says anything when a paragraph returns this way. Their wording as put to her is recorded here when they are asked.
+**Asked, not yet ruled (put to her on 2026-12-24 at 10:15 MST, in plain chat in this effort's tab and on her questions page), in this record's words:**
+
+- **P-1407-1 — the repair.** When a deleted note is put back, what should happen to what another device deleted along with it: (a) it comes back by itself, by the rule of 3.2's option A, with its two costs said to her (it changes "a delete wins over edits" for a delete that no longer stands, and its larger part is keyed on what one device remembers); (b) it is kept in the note's tray and the Trash for her to put back; (c) as today. Recommended: (a).
+- **P-1407-2 — the order.** Whether A is built in the two parts of D-11, the emptied note (VX-1431) first, or as one build. Recommended: two parts. VX-1431 was filed Urgent as the architect's proposal; the priority is hers.
+- **P-1407-3 — what the app says.** Under A, whether a line says so when a paragraph returns this way. Recommended: nothing. If the build starts before she answers, it is built saying nothing and marked PROVISIONAL.
+
+She was also shown, as notices that need no answer: that the fix does not by itself return paragraphs of notes that have already emptied (a recovery is its own work); what A leaves out on purpose (3.10); and the tickets VX-1418 to VX-1421.
 
 ## 5. What starts the build
 
@@ -486,9 +498,11 @@ The design read builds nothing and runs nothing. If a filtered headless test is 
 | 0e | The cold read of the first draft by a fresh `opus-reviewer` that had read SyncSpec whole | DONE — 1 BLOCKER · 4 MAJOR · 4 MINOR · 2 NIT; its file kept verbatim (`notes/plans/vx-1407/design-read-opus.md`); every finding answered in 3.11; VX-1418 and VX-1419 filed from it |
 | 0f | A second cold read, by another fresh `opus-reviewer`, of the amended design | DONE — 0 BLOCKER · 3 MAJOR · 4 MINOR · 2 NIT; its file kept verbatim (`notes/plans/vx-1407/design-read-opus-2.md`); every finding answered in 3.12; VX-1420 filed from it, VX-1421 from the architect's own trace |
 | 0g | A third cold read, by a third fresh `opus-reviewer` | DONE — 1 BLOCKER · 3 MAJOR · 4 MINOR · 4 NIT; its file kept verbatim (`notes/plans/vx-1407/design-read-opus-3.md`); every finding answered in 3.13; the design amended in place |
-| 0h | A throwaway probe of the third road on the two-device harness (three cases: a control with nothing done after the put-back, a rename, typing), run on this branch and on the release commit `a5b970bd1`, whose `Sync/Repairs.swift`, `Sync/PullStage.swift` and `Persistence/Triggers.swift` are byte-identical to this branch's. The probe file is never committed | WAITING — the stage coordinator granted a place among the builds, first in the order, when builds open again (about 09:15) |
-| 0i | Her questions put to her (P-1407-1 to P-1407-3), in plain chat and on her questions page | NOT STARTED — after 0h, which decides how the third road is told |
-| 0j | A fourth cold read of the text no reader has seen (3.13's last paragraph) | OWED before part 2 of D-11 is built; not owed for the stop |
-| 0k | The stop: two lines to the wave's coordinator with this file's path | NOT STARTED |
+| 0h | A throwaway probe of the third road on the two-device harness, on this branch and on the release commit `a5b970bd1` | DONE — red on both as the reading predicted, the control whole; the lines are in section 2; VX-1431 filed. The probe file is not in the repo |
+| 0i | Her questions put to her (P-1407-1 to P-1407-3), in plain chat and on her questions page | DONE (2026-12-24, 10:15) — section 4. NONE IS ANSWERED |
+| 0j | A fourth cold read of the text no reader has seen (3.13's last paragraph) | OWED before part 2 of D-11 is built; not owed for the stop. To be run by whoever starts the build, a successor of this session included: this session ran three reads and is near the length at which a lead hands over |
+| 0k | The stop: the wave's coordinator told, with this file's path | DONE (2026-12-24) |
 
-**Merges taken from `vx-1334-lost-reply-change`:** the branch was made at `bd05f815d`; `e5be4c3e8` taken in on 2026-12-24 (that effort's record only; no source file changed).
+**For a session that picks this up.** The effort is at its design-read stop. Nothing is built. Three things start the build (section 5), and none is met. When they are: read this file whole, then run the fourth cold read on D-2's "put-backs land first", M-0, M-1 and M-3 before part 2; part 1 can be briefed without it. Batch 0 of part 1 starts from the probe's three cases (the stage coordinator's wave folder keeps a copy outside this repo; the script is described in section 2) and from D-10. Take in `origin/vx-1334-lost-reply-change` by merge first, or `origin/main` once that branch has merged, and check `meetServerRow`, `isOwnDeleteMeetingAPutBack` and `refusalMustWait` against 3.6 and 3.8 again.
+
+**Merges taken from `vx-1334-lost-reply-change`:** the branch was made at `bd05f815d`; `e5be4c3e8` taken in on 2026-12-24 (that effort's record only; no source file changed); `d9e4a4329` taken in on 2026-12-24 (notes only, `main`'s among them; `Sync/Merge.swift` unchanged, so section 3 stands as written).
