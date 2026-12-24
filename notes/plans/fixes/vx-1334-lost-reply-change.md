@@ -557,9 +557,9 @@ The record is accepted. Checked, not trusted: the eight commits `aee855c32`…`e
 
 **A put-back family's children go by case 1, the note itself by case 2.** The note's own dead row lands by `merge` (condition 4), and that landing's local cascade takes the block, the take and the placement down again on the delete's stamp before their own rows arrive. Those rows then meet local rows that are dead on the same stamp and differ from them only in `updated_at` (the put-back moved it) and in anything she changed after the put-back. That is case 1 by the four conditions as written: the local rows stand and upload once more. The outcome is the one condition 4 is there for: the family is whole in the Trash on the one stamp, one Put back returns it, and words she typed after the put-back ride down with it rather than being dropped. It costs one more upload per child.
 
-##### The reverts (PENDING; none is applied now)
+##### The reverts
 
-Each runs from a committed state, is restored with `git restore --staged --worktree <file>` and checked by an empty `git diff`. The patches were tried on the committed tree and restored at once, with no build, so that each is known to apply.
+**ANNOUNCED: the reverts run from ONE throwaway build.** `Merge.swift`, `SentRows.swift` and `SyncRowDigest.swift` are changed so that `VX1334_REVERT=<id>` in the environment picks one of the eight reverted behaviours, and unset is the committed one, which is run first as the control. A rebuild takes 14 minutes under the machine's load, so eight of them would not fit; one behaviour is live per run all the same. The three files are NEVER committed in that state: they are restored with `git restore --staged --worktree` and checked by an empty `git diff -- Sources`. If this record says so and the tree shows `vx1334Revert`, the tree is mid-revert: restore those three files.
 
 | # | The revert | What must go red | Result |
 |---|---|---|---|
