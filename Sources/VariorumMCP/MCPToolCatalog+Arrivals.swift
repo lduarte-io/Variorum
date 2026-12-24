@@ -23,7 +23,7 @@ extension MCPToolCatalog {
             made); "catchup" (it matched while the book was not collecting — after says what the book \
             came back from: "restore", "reopen", "unarchive" or "unseal"); "owned_elsewhere" (another \
             book you can read owns it); "wing_mend" (it moved to another wing with another book you \
-            can read); others may appear — client (the AI client whose act it was), reason (that \
+            can read) — client (the AI client whose act it was), reason (that \
             client's own words) and tag (the tag's path; with tag_deleted: true, the path it had \
             before the author deleted it). waiting_count is how many of the waiting notes you can \
             read, on every page, and beyond_reach says the list holds only those. Paged — pass \

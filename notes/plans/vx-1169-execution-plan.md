@@ -208,7 +208,7 @@ One fresh `opus-implementer` per batch; each batch is one unit, none phase-sized
 | 16 | FOUND, batch 1 (F-B1-2): undoing a client's `add_take` asks no lock, so a suggestion she locked and then undid goes to the tray locked, while deleting a locked take refuses | orchestrator, at closeout | TO TICKET |
 | 17 | O-1's narrow-and-revoke pins for every new answer of the run (§13) | batch 2's session for batches 1 and 2; batch 3's for its own | BUILT for batch 1's answers and `list_arrivals` (`MCPNarrowAndRevokeServerTests`, §10, session 2a); `list_tags`' arms are session 2b's, the gathering count's batch 3's |
 | 18 | Batch 1's five Mac suites | batch 2's window | OWED |
-| 19 | A-1169-10: an unknown kind's row carries no `why` (pin red on 2a's tree, then the change) | session 2b, first piece | NOT STARTED |
+| 19 | A-1169-10: an unknown kind's row carries no `why` (pin red on 2a's tree, then the change) | session 2b, first piece | BUILT (§10, session 2b) |
 | 20 | A-1169-9's residue written into `notes/mcp-invisibility-residuals.md`; MCPSpec's `waiting_count` sentence corrected in place | batch 3's closing piece | NOT STARTED |
 
 ## 10. Batch records
@@ -347,7 +347,7 @@ One fresh `opus-implementer` per batch; each batch is one unit, none phase-sized
 
 | # | Piece | Contract | Status |
 |---|---|---|---|
-| B2b-0 | `list_arrivals`: a kind this build does not know carries no `why` (the pin red first) | A-1169-10 | NOT STARTED |
+| B2b-0 | `list_arrivals`: a kind this build does not know carries no `why` (the pin red first) | A-1169-10 | DONE. `aCauseThisBuildDoesNotKnowIsNotSaid` red on the tree before (2 issues: the word, the client and the reason said; the description's "others may appear"), green after; the suite's 13 green |
 | B2b-1 | `list_tags`: the catalog entry, the core read driven from the notes, the reach, its wire suite written first | A-1169-6 | NOT STARTED |
 | B2b-2 | Its Activity words in both tenses (`MCPPaneCopy`), its rows on `list_my_activity`, its two-store arms | A-1169-6, G-2, G-7 | NOT STARTED |
 | B2b-3 | Its arms in `MCPNarrowAndRevokeServerTests`: a count, a tag only the departed note wears, a tag on one of its blocks | §13 O-1, headless | NOT STARTED |

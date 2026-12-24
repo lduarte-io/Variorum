@@ -148,8 +148,7 @@ struct MCPListArrivalsServerTests {
     // MARK: - Why
 
     /// Every cause this build stamps, as stored, with the parts her row says and no other;
-    /// a cause this build does not know passes through as its word; a row older than the
-    /// stamp, and one that can't be read, carry no `why` at all.
+    /// a row older than the stamp, and one that can't be read, carry no `why` at all.
     @Test func whySaysTheStoredCause() async throws {
         let h = try ServerHarness()
         defer { h.tearDown() }
@@ -196,11 +195,6 @@ struct MCPListArrivalsServerTests {
                     expected.append((id, ["kind": kind.rawValue]))
                 }
             }
-            var newer = ArrivalProvenance(kind: .proposed)
-            newer.kind = "sent_by_post"
-            let unknown = try note(h, "unknown", wing: wing)
-            try ring(h, unknown, at: book, newer)
-            expected.append((unknown, ["kind": "sent_by_post"]))
             for stored in [nil, "not json"] as [String?] {
                 let id = try note(h, "unstamped", wing: wing)
                 try ring(h, id, at: book, .init(kind: .starred))
@@ -217,6 +211,32 @@ struct MCPListArrivalsServerTests {
                 #expect(try why(answer, id) as? [String: String] == cause, "\(cause ?? [:]): \(text(answer))")
             }
             #expect(!text(answer).contains(walk), "a tag is its path, never its id")
+            await h.hangUp(connection)
+        }
+    }
+
+    /// **A cause this build does not know is not said** (A-1169-10): a later version's word
+    /// may speak of a book beyond reach, and her own row says nothing for it either. The
+    /// row is listed and counted with its since-when and no `why`: not the word, nor the
+    /// client and the reason stored beside it.
+    @Test func aCauseThisBuildDoesNotKnowIsNotSaid() async throws {
+        let h = try ServerHarness()
+        defer { h.tearDown() }
+        try await h.within {
+            let book = try h.operations.createReading(name: "Lisbon", kind: .book).id
+            let moment = Date(timeIntervalSince1970: 1_782_870_000)
+            var newer = ArrivalProvenance(kind: .wingMend, client: "a-stranger", reason: "Its own words.", at: moment)
+            newer.kind = "sent_by_post"
+            let waiter = try note(h, "unknown")
+            try ring(h, waiter, at: book, newer)
+            try #require(try arrival(h, waiter, book).provenance?.kind == "sent_by_post", "premise: stored as it came")
+            let connection = try await h.connect(as: "claude-code")
+            try grant(h, spec(.read, .book, book), spec(.read, .note, waiter))
+            let answer = try await call(connection, ["book_id": .string(book)])
+            #expect(text(answer) == #"{"arrivals":[{"note_id":"\#(waiter)","title":"unknown","#
+                + #""waiting_since":"\#(iso(moment))"}],"beyond_reach":"\#(Self.beyond)","waiting_count":1}"#, "\(text(answer))")
+            let description = try #require(MCPToolCatalog.declaration(named: "list_arrivals")).description
+            #expect(!description.contains("others may appear"), "no kind is promised beyond the ones it names")
             await h.hangUp(connection)
         }
     }
