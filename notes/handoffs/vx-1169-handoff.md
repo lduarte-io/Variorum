@@ -1,6 +1,6 @@
 # VX-1169 handoff — what an AI client can ask for (2026-12-24)
 
-**State: built and reviewed; NOT merged.** Two things are still to come and are marked PENDING below: the walk on the Debug app's door, and the merge gate.
+**State: built and reviewed; NOT merged.** One thing is still to come and is marked PENDING below: the merge gate.
 
 ## Your checklist
 
@@ -34,7 +34,7 @@ The evidence, each line the run's own:
 - **The app's tests, second window** (56 suites, on the final code): "✔ Test run with 497 tests in 56 suites passed after 89.810 seconds." It is the first run of the field guide's new sentence and of every description changed late in the run.
 - **The review:** two rounds by a fresh reviewer each. Round 1 found one major problem (an Arrivals reason was left out in a case where the AI could see both books), three minor and two small ones; round 2 found none major, three minor and two small. Every finding was fixed; I checked the last round's fixes line by line. The reviewers read and did not run anything. Records: `notes/plans/fixes/vx-1169-ladder-round1.md`, `notes/plans/fixes/vx-1169-ladder-round2.md`.
 - **"A note taken out of an AI's reach stops showing":** a test suite takes a note away three ways (the share revoked, a wing share narrowed to a book the note is not in, the note made Private) and compares every new answer with a library where the note never existed. It passed at once for everything except the two things the review then found.
-- **The walk on the Debug app** (a real AI client through the app's own door, starting from one shared note and widening, then narrowing and revoking): PENDING(walk).
+- **The walk on the Debug app** (a real AI client through the app's own door, starting from one shared note and widening, then narrowing and revoking): every line passed. With one note shared, the AI read its locked take, its link and its file by name, and its deleted comment, and nothing else. With the book added, it saw the book's star and a sealed note, and an EMPTY Arrivals while your review showed two. With a waiting note added, it saw that one row of the two, with who proposed it and why. Each share was then revoked in Settings ▸ MCP and every read asked again: each answer went back to what it was, and a note no longer shared answered exactly like a made-up id. A note marked Private dropped out of Arrivals and out of its tag's count, and came back when unticked. I checked the machine and the app's settings myself afterwards and read the answers in the walk's record. Not walked: the Arrivals reasons about another book, and a tag's name on a tagged row; every waiting note in the walk was a proposal, so those rest on tests alone.
 - **The measure for VX-1137**, before and after, by the database's own counters: in the record's §10, session 3a. No timings: the machine was too busy for a time to mean anything.
 - **The merge gate:** PENDING(gate).
 
