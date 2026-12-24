@@ -1,0 +1,297 @@
+//
+//  MobileCaptureBoxOpenUITests.swift
+//  VariorumMobileUITests
+//
+//  **ONE OPEN, FROM THE CAPTURE BOX INTO ITS NOTE, WITH A REAL SOFTWARE KEYBOARD**
+//  — what the press sets off in the app and when: the box's keyboard told to leave
+//  and gone, every time the shell makes the note's screen, the note's words on
+//  screen, the note's keyboard announced and up, and the stretches in which the
+//  main thread did not come to rest. The road as traced by reading is
+//  `notes/plans/fixes/vm-296-open-trace.md` (its §7 has the candidates this can
+//  tell apart); the commands and the readings are in §10.2 of
+//  `notes/plans/fixes/vm-296-capture-box-lags.md`.
+//
+//  HOW IT READS THE APP: as `MobileCaptureBoxTapUITests` does, whose shared case it
+//  builds on. The probe's clock starts at the finger. The press and the words are
+//  the app's own marks (`AppTiming`), placed on that clock by the one moment both
+//  hear: the note's keyboard up ends the app's "Open → keyboard up".
+//
+//  THE LEGS, turn about in one launch so neither is measured on a longer-running
+//  app than the other: `open-first`, the launch's first Open, kept apart;
+//  `open-keyboard-up`, the box's keyboard standing at the press;
+//  `open-keyboard-away`, the same with the keyboard put away first and the words
+//  still in the box. The app has no door for that: a drag on the book list is
+//  tried, then Settings opened and closed; if neither does it the leg says so and
+//  is left out, never failed.
+//
+//  IT JUDGES NO NUMBER. It fails only when the instrument did: no readout, no Open
+//  the app recorded, a keyboard where the leg needs none or none where it needs
+//  one. The lines have the tap test's shape:
+//    `VM296-TAP|ui|<leg>|<series>|n=<opens>|median=…|min=…|max=…|<ms|count>`
+//    `VM296-TAP|ui|<leg>|timeline|tap=<n>|…`, and `…|<leg>|placed|open=<n>|…`
+//  **Every duration is a simulator's**, of a Debug build, never a phone's.
+//
+//  WHAT IT WRITES: one short note per Open, into the simulator's throwaway library.
+//  It needs what the tap test needs: a dedicated simulator, the software keyboard.
+//
+
+import XCTest
+
+/// The counts and the times.
+@MainActor
+final class MobileCaptureBoxOpenUITests: CaptureBoxTapCase {
+    private static let opens = 5
+
+    func testWhatAnOpenSetsOff() throws {
+        continueAfterFailure = false
+        try launchSettled()
+
+        if let first = try anOpen("open-first", 1, keyboardAway: false) { series("open-first", [first]) }
+
+        var up: [OpenRead] = []
+        var away: [OpenRead] = []
+        var keyboardGoesAway = true
+        for number in 1...Self.opens {
+            if let read = try anOpen("open-keyboard-up", number, keyboardAway: false) { up.append(read) }
+            guard keyboardGoesAway else { continue }
+            if let read = try anOpen("open-keyboard-away", number, keyboardAway: true) {
+                away.append(read)
+            } else {
+                keyboardGoesAway = false
+            }
+        }
+        series("open-keyboard-up", up)
+        series("open-keyboard-away", away)
+        XCTAssertEqual(up.count, Self.opens, "gathered \(up.count) of \(Self.opens) Opens")
+    }
+}
+
+/// One Open after a still stretch, for a screen recording taken from outside: the
+/// launch's first Open is spent before it, so the LAST Open in the recording is the
+/// one to look at. A class of its own, so a run names it without naming a method.
+@MainActor
+final class MobileCaptureBoxOpenClipUITests: CaptureBoxTapCase {
+    func testOneOpenForTheRecording() throws {
+        continueAfterFailure = false
+        try launchSettled()
+        _ = try anOpen("open-clip-first", 1, keyboardAway: false)
+        pause(3)
+        if let read = try anOpen("open-clip", 1, keyboardAway: false) { series("open-clip", [read]) }
+    }
+}
+
+/// One Open's moments on the finger's clock, in ms from its touch-down.
+private struct OpenRead {
+    let record: CaptureBoxTapCase.TapRecord
+    /// The press, as the app took it.
+    let pressed: Double
+    /// The note's words on screen.
+    let words: Double
+    /// The note's keyboard up.
+    let up: Double
+
+    /// nil when the app recorded no Open.
+    init?(_ record: CaptureBoxTapCase.TapRecord) {
+        let lifted = record.moments["touchUp"] ?? 0
+        guard let toWords = record.appSpans["boxOpenToNote"],
+              let toKeyboard = record.appSpans["boxOpenToKeyboard"],
+              let up = record.keyboard.first(where: { $0.name == "keyboardDidShow" && $0.ms > lifted })?.ms
+        else { return nil }
+        self.record = record
+        self.up = up
+        pressed = up - toKeyboard
+        words = up - toKeyboard + toWords
+    }
+
+    /// The box's keyboard told to leave, and gone.
+    var toldToLeave: Double? { record.keyboard.first { $0.name == "keyboardWillHide" && $0.ms >= pressed }?.ms }
+    var gone: Double? {
+        guard let toldToLeave else { return nil }
+        return record.keyboard.first { $0.name == "keyboardDidHide" && $0.ms >= toldToLeave }?.ms
+    }
+    /// The note's keyboard announced: the last announcement before it was up.
+    var announced: Double? { record.keyboard.last { $0.name == "keyboardWillShow" && $0.ms <= up }?.ms }
+    /// The note's text took the caret.
+    var caret: Double? { record.moments["caret"] }
+
+    /// When the shell made the note's screen, each time.
+    var builds: [Double] { record.runs.filter { $0.site == "noteScreen" }.map(\.ms) }
+    var lastBuildBeforeTheWords: Double? { builds.last { $0 <= words } }
+
+    func runs(_ site: String, from start: Double, to end: Double) -> Int {
+        record.runs.count { $0.site == site && $0.ms >= start && $0.ms < end }
+    }
+
+    /// The parts of the main thread's holds that fall between two moments.
+    func held(from start: Double, to end: Double) -> [Double] {
+        record.held.map { min($0.ms + $0.length, end) - max($0.ms, start) }.filter { $0 > 0 }
+    }
+}
+
+extension CaptureBoxTapCase {
+    /// Plain words with no ⏎, which would itself be an Open.
+    private static let sentence = "A line written in the capture box, then opened as a note."
+
+    // MARK: - One Open
+
+    /// The box tapped, the sentence typed and left to save, the keyboard put away
+    /// when the leg asks, the open door pressed, the record read, and Back. nil
+    /// when the keyboard was to be put away and would not go: that Open is still
+    /// made, so the box is empty for the next, and its lines say so in their name.
+    fileprivate func anOpen(_ leg: String, _ number: Int, keyboardAway: Bool) throws -> OpenRead? {
+        XCTAssertEqual(app.keyboards.count, 0,
+                       "PREMISE: no keyboard is up before the box is tapped (\(leg), \(number))")
+        let box = captureBox()
+        XCTAssertTrue(box.waitForExistence(timeout: 5), "the capture box is on the screen (\(leg), \(number))")
+        pause(2)
+        box.tap()
+        pause(1.5)
+        passKeyboardCard()
+        box.typeText(Self.sentence)
+        // The note is made a second after the first letter, its words written half a second after the last.
+        pause(2)
+
+        var leg = leg
+        var reached = true
+        if keyboardAway {
+            let way = putTheKeyboardAway(from: box)
+            reached = way != nil
+            print("VM296-TAP|ui|\(leg)|put away|open=\(number)|\(way ?? "NOT REACHED: the keyboard stayed up")")
+            if !reached { leg += "-NOT-REACHED" }
+        }
+        let read = try pressAndRead(leg, number, keyboardUp: !keyboardAway || !reached)
+        backToTheBookcase()
+        return reached ? read : nil
+    }
+
+    private func pressAndRead(_ leg: String, _ number: Int, keyboardUp: Bool) throws -> OpenRead {
+        let open = door("Open this note in the editor")
+        XCTAssertTrue(open.waitForExistence(timeout: 5), "the box's open door (\(leg), \(number))")
+        XCTAssertEqual(app.keyboards.count > 0, keyboardUp,
+                       "PREMISE: the keyboard is \(keyboardUp ? "up" : "away") at the press (\(leg), \(number))")
+        let last = try self.record().tap
+        pause(2)
+        open.tap()
+        // No query in here: each one walks the app's whole tree on its main thread.
+        pause(4)
+        var record = try self.record()
+        for _ in 0..<3 where record.appSpans["boxOpenToKeyboard"] == nil {
+            print("VM296-TAP|ui|\(leg)|open=\(number)|the note's keyboard was not up yet; read again")
+            pause(2)
+            record = try self.record()
+        }
+        report(leg, number, record)
+        XCTAssertEqual(record.tap, last + 1, "INCONCLUSIVE: the record is not this one press's (\(leg), \(number))")
+        let read = try XCTUnwrap(OpenRead(record), "INCONCLUSIVE: the app recorded no whole Open (\(leg), \(number))")
+        if record.quietMS < 500 {
+            let ago = Int(record.quietMS)
+            print("VM296-TAP|ui|\(leg)|open=\(number)|NOT AT REST: something ran \(ago) ms before the reading")
+        }
+        place(leg, number, read)
+        return read
+    }
+
+    /// The box's keyboard gone with the words still in the box, by what the app
+    /// offers a finger. Returns the way that did it.
+    private func putTheKeyboardAway(from box: XCUIElement) -> String? {
+        // From the book list's foot, just over the box, down into the keyboard: a
+        // list lets a drag put a keyboard away, at once or as the finger reaches it.
+        let start = CGVector(dx: box.frame.midX, dy: box.frame.minY - 40)
+        let origin = app.coordinate(withNormalizedOffset: .zero)
+        origin.withOffset(start).press(
+            forDuration: 0.05, thenDragTo: origin.withOffset(CGVector(dx: start.dx, dy: app.frame.maxY - 120)))
+        pause(1.5)
+        if app.keyboards.count == 0 { return "a drag on the book list" }
+
+        let gear = door("Settings")
+        guard gear.exists, gear.isHittable else { return nil }
+        gear.tap()
+        pause(1.5)
+        let done = door("Done")
+        if done.exists, done.isHittable { done.tap() }
+        pause(1.5)
+        return app.keyboards.count == 0 ? "Settings, opened and closed" : nil
+    }
+
+    private func backToTheBookcase() {
+        let back = onScreen(app.navigationBars.buttons)
+        XCTAssertTrue(back.waitForExistence(timeout: 5), "the note's Back")
+        back.tap()
+        pause(1.5)
+        XCTAssertTrue(door("Bookcase").waitForExistence(timeout: 5), "Back lands on the Bookcase, its bar standing")
+        if app.keyboards.count > 0 {
+            print("VM296-TAP|ui|back|a keyboard stood after Back; a page change took it down")
+            goTab("Library")
+            goTab("Bookcase")
+        }
+    }
+
+    // MARK: - The lines
+
+    /// One Open's moments in one line, in ms from the press.
+    private func place(_ leg: String, _ number: Int, _ read: OpenRead) {
+        func after(_ moment: Double?) -> String { moment.map { String(format: "%.1f", $0 - read.pressed) } ?? "none" }
+        let builds = read.builds.map { after($0) }.joined(separator: " ")
+        let parts: [String] = [
+            "VM296-TAP|ui|\(leg)|placed|open=\(number)|ms from the press",
+            "the box's keyboard told to leave \(after(read.toldToLeave))",
+            "gone \(after(read.gone))",
+            "words \(after(read.words))",
+            "the note's caret \(after(read.caret))",
+            "its keyboard announced \(after(read.announced))",
+            "up \(after(read.up))",
+            "the note's screen built at \(builds)",
+        ]
+        print(parts.joined(separator: "|"))
+    }
+
+    fileprivate func series(_ leg: String, _ reads: [OpenRead]) {
+        guard !reads.isEmpty else {
+            print("VM296-TAP|ui|\(leg)|no Open to report")
+            return
+        }
+        func ms(_ name: String, _ value: (OpenRead) -> Double?) { line(leg, name, reads.compactMap(value), "ms") }
+        func count(_ name: String, _ value: (OpenRead) -> Int?) {
+            line(leg, name, reads.compactMap(value).map(Double.init), "count")
+        }
+
+        ms("finger up to the press taken") { read in read.record.moments["touchUp"].map { read.pressed - $0 } }
+        ms("press to the box's keyboard told to leave") { read in read.toldToLeave.map { $0 - read.pressed } }
+        ms("press to the box's keyboard gone") { read in read.gone.map { $0 - read.pressed } }
+        ms("press to the note's screen first built") { read in read.builds.first.map { $0 - read.pressed } }
+        ms("press to the note's screen last built before the words") { read in
+            read.lastBuildBeforeTheWords.map { $0 - read.pressed }
+        }
+        ms("press to the words") { $0.words - $0.pressed }
+        ms("press to the note's caret") { read in read.caret.map { $0 - read.pressed } }
+        ms("press to the note's keyboard announced") { read in read.announced.map { $0 - read.pressed } }
+        ms("press to the note's keyboard up") { $0.up - $0.pressed }
+        ms("the app's own filing") { $0.record.appSpans["boxFile"] }
+        ms("the app's own last build to the words") { $0.record.appSpans["noteOpenToScreen"] }
+        // The two clocks' check: near 0 when the press and the words are placed right.
+        ms("CHECK that span less the probe's") { read in
+            guard let own = read.record.appSpans["noteOpenToScreen"], let last = read.lastBuildBeforeTheWords
+            else { return nil }
+            return own - (read.words - last)
+        }
+        ms("the main thread's longest hold, press to words") { $0.held(from: $0.pressed, to: $0.words).max() ?? 0 }
+        ms("the main thread's holds together, press to words") { $0.held(from: $0.pressed, to: $0.words).reduce(0, +) }
+        ms("the main thread's longest hold, words to keyboard up") { $0.held(from: $0.words, to: $0.up).max() ?? 0 }
+
+        count("editors the app counted built") { $0.record.editorsBuilt }
+        for site in reads[0].record.counts.keys.sorted() {
+            count("\(site) press-to-rest") { $0.runs(site, from: $0.pressed, to: .infinity) }
+            count("\(site) press-to-words") { $0.runs(site, from: $0.pressed, to: $0.words) }
+            count("\(site) words-to-keyboard-up") { $0.runs(site, from: $0.words, to: $0.up) }
+            count("\(site) after") { $0.runs(site, from: $0.up, to: .infinity) }
+            // Two stretches that may overlap those: the one keyboard leaving, the other rising.
+            count("\(site) while the box's keyboard leaves") { read in
+                guard let start = read.toldToLeave, let end = read.gone else { return nil }
+                return read.runs(site, from: start, to: end)
+            }
+            count("\(site) while the note's keyboard rises") { read in
+                read.announced.map { read.runs(site, from: $0, to: read.up) }
+            }
+        }
+    }
+}
