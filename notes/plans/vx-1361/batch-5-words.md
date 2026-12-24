@@ -222,3 +222,190 @@ Lines to correct to the landed words, by today's numbers: 317 · 426 · 1906 · 
 | T4 | Window 1: Rename Group… open. Window 2: delete the group. Window 1: rename | "That group isn't there any more — nothing changed." |
 
 **Reachable only by a fault, so by their pins and not by a walk:** every read that fails, New Post, Today's Entry, the seams toggle, Settings ▸ MCP's two. **By a race too quick to drive:** a second Put back, a second Archive, a snippet gone in mid-drag. Put back: the notes, the book, the tag, the group and the folder's permissions, through the app's own doors where it has one. Order of worth: Q1, Q4, W1, W2, T1, Q2, Q5, W3, T2, T4, T3, Q3. About 25 minutes.
+
+---
+
+# THE NARROWED BUILD (a second session; O-1361-8 narrows everything above)
+
+**Not done (said first):** nothing is built. No line under `App/` is written, product or test, and nothing was compiled or run: LIFT is not given and builds are paused. Every reading below is by the code of tip `d4ee1667d`, and by one script that only reads (kept out of the repo). Every RED is a prediction.
+
+## LIVE STATUS — THE NARROWED BUILD
+
+| # | Piece | State |
+|---|---|---|
+| N0 | The reading, the sites found, the design in words, the list generated and checked against the tree | DONE 2026-12-24 (this commit) |
+| N1 | The pins, red before the fix: `RawErrorSweepTests`, `RefusalFaceWordsTests`, the six for VX-1348 | NOT STARTED: waits for LIFT |
+| N2 | The words: `Registry/OpsRefusalCopy.swift` (the read variant, the three chapter sentences), `ReadingsViewModel.plainWords` | NOT STARTED: waits for LIFT |
+| N3 | The seventeen lines, a file at a time | NOT STARTED: waits for LIFT |
+| N4 | VX-1348 at both capture doors | NOT STARTED: waits for LIFT |
+| N5 | The copy list, its own commit | NOT STARTED: waits for LIFT |
+| N6 | The fixed state built; the DEBUG-only text sweep; the exact WINDOW PLAN | NOT STARTED: waits for LIFT and builds free |
+| N7 | The window, the old state in place, O1, the way back; the walk | PENDING the orchestrator |
+
+**What a fresh session does next:** nothing under `App/` before LIFT; then N1, from the sections below.
+
+## (a) THE NAMED SITES: 17 lines in 7 files
+
+*Act* = she pressed something. *Read* = a page's own read. **"Fault"** = only a failure of the store itself reaches the line: no refusal of an operation does, because a typed `catch` stands above it.
+
+| # | File and line | What it does | Where it shows | What can reach the line |
+|---|---|---|---|---|
+| 1 | `ShelfViewModel` 712 | Bind into a Book | a toast | fault |
+| 2 | 744 | Make a Book from this Gathering | a toast | fault |
+| 3 | 792 | a note dropped on a book's row | a toast | fault |
+| 4 | 846 (`run`) | a shelf's name, mark and place; a book's place, word target, note cap | a toast | fault |
+| 5 | `BookStructureModel` 146 | the book page's own read | the page's foot | fault (read) |
+| 6 | 944 | Bind, from the book page | the page's foot | fault |
+| 7 | 1056 | New Entry | the page's foot | fault |
+| 8 | 1080 | New Note | the page's foot | fault |
+| 9 | 1115 | a new note in a gathering or a lane | the page's foot | fault |
+| 10 | 1127 (`run`) | a chapter made, renamed, deleted, restored, moved; a note filed under one; the book's name, target, cap, order | the page's foot | fault |
+| 11 | `BookViewModel` 104 | the book's list of notes, read | the page's foot | fault (read) |
+| 12 | `BookSearchModel` 202 | the search inside a book | the page's foot | fault (read) |
+| 13 | `PagedReadModel` 143 | Read ▸ Pages, the book's extents | the line under the pages | fault (read) |
+| 14 | 243 | Read ▸ Pages, one note's text | the same | fault (read) |
+| 15 | `MembershipChip` 484 | a note added to a gathering, by tagging | the chip's own line | fault |
+| 16 | `ImportModel` 120 | the whole drop's own `catch` | the toast, or Snippets' line | **nothing today**: every file's error is caught inside the drop, and neither the compound nor the runner throws one of its own |
+| 17 | 300 | one file, or dropped words | inside "Skipped: a.md (…)", or the line itself | a group deleted while the drop is in the air (`containerNotFound`); a fault |
+
+**A correction the first session's table hides: what her hand can meet does not reach these lines.** The two-window chapter rename is raw through the typed `catch` one line ABOVE number 10, which hands `ReadingsViewModel.message`, whose own tail ends in "Refused: ‹case›". The same tail stands above numbers 1 to 10 (never 5). So closing the seventeen lines alone would leave the walk's row raw. At those doors both arms are closed: the pair of `catch`es becomes one, through one function (next section).
+
+**The unworded operation errors these doors can throw,** by a script over the core's own functions and then by hand: `sectionNotFound`, `sectionNotInReading`, `sectionNotDeleted` (the chapter doors; New Note and New Entry under a chapter that has gone). `postNotInReading` has its sentence already in `ReadingsViewModel`. `smartFilterUnsatisfiable` is worded at each of the three doors that can meet it. `invalidEntryDate`, `wrongContainerKind`, `versionLinkExists` and `cannotVersionLinkBlockToItself` are thrown only on input none of these doors can send.
+
+## (b) HOW A CALLER LEARNS THE TABLE HAS NO SENTENCE, AND THE ONE FUNCTION
+
+**The table says so itself:** `OpsRefusalCopy.words(for:roads:)` answers nil where it has none (`Shared/OpsRefusalTable.swift`, its head states it). Nothing reads the last resort's text back.
+
+**`OpsRefusalCopy.macPlainWords(for:)` already is the function piece 1 asks for** (P-1232-B5-4): the Mac's arms, else the table's sentence, else "That couldn't be done.", the detail logged as private text. It is USED, not written again. What is added to it:
+1. The plain words become a parameter with today's as its default, so its two callers do not change.
+2. `macReadWords(for:)`: the same function with "This couldn't be read just now." (P-1361-B5-3).
+3. The three chapter sentences, looked up by this function alone, after the table and before the plain words. **Not in `macWords`:** `message(for:)` reads that, so the Book Panel, its other faces and the door's hook would move. (The wire would in fact answer the same: it words all three itself first. The Book Panel's chapter acts would turn from raw to words.) Folding them in is VX-1434's.
+
+**One edit in a file that is not a named site: `ReadingsViewModel.swift`.** Its book sentences (a finished book, a full one, a note not in the book, "Only hand-shaped (curated) books …") must keep speaking at the named doors, and only then may the plain road follow. So its arms are lifted into one lookup that answers nil, `message(_:)` keeps its tail and its answers byte for byte, and `plainWords(_:)` beside it ends in `macPlainWords`. Doors 1 to 4 and 6 to 10 call that. *The other way,* one line in `message`'s own tail, also moves the book rows' menu, the state doors and the Pool, which O-1361-8 does not allow. If the orchestrator prefers it, it is the smaller diff.
+
+## (c) THE SENTENCES THESE SITES CAN SHOW (each PROVISIONAL, for her)
+
+| The sentence | Where | What it replaces |
+|---|---|---|
+| "That chapter isn't in this book any more — nothing changed." | the book page's foot: a chapter's rename, delete or move, a note filed under it, a new note or entry in it | "Refused: sectionNotFound(id: …)", "Refused: sectionNotInReading(…)" |
+| "That chapter is already back." | the same: Restore Last Deleted Chapter, pressed twice | "Refused: sectionNotDeleted(id: …)" |
+| "This couldn't be read just now." | numbers 5 and 11 to 14 | the store's own error, its SQL included |
+| "That group isn't there any more — nothing changed." | words dropped on a Snippets group that has gone | "containerNotFound(id: …)" |
+| "(its group isn't there any more)" | inside "Skipped: a.md (…)." | "(containerNotFound(id: …))" |
+| "(couldn't be imported)" | inside "Skipped: a.md (…)." | "(‹the store's error›)" |
+| "Nothing was filed — that's only a tag, and a note needs some words." · "… only tags …" · "… only a title …" · "… only a title and a tag …" · "… only a title and tags …" | under the quick-entry box on the Bookcase and the Library; in the quick note | silence, and an emptied box |
+
+**No new words, only reached now:** "That couldn't be done." (numbers 1 to 4, 6 to 10, 15, 16). A sentence the table already has, inside the brackets of "Skipped", drops its closing full stop. "nothing to import" and "the destination is sealed — unseal it first" stay as they are.
+
+## (d) THE PINS, AND WHAT EACH READS ON THE OLD STATE (none names a symbol the fix adds)
+
+**`RawErrorSweepTests`** (new; `DragPayloadTests`' shape)
+
+| Test | On the old state |
+|---|---|
+| `everyRawErrorSiteIsNamed` | **RED**: 26 sites no entry allows: the 17 lines, the 8 calls of `ReadingsViewModel.message` at doors 1 to 4 and 6 to 10, and one table call in `ShelfViewModel.run` over its named count |
+| `theFinderBites` (sample lines of each spelling, a comment, a log) | green, a guard |
+
+**`RefusalFaceWordsTests`** (new). Each drives the real model through a real refusal, or a store with one table taken away, and reads the line the view draws.
+
+| Test | On the old state |
+|---|---|
+| `aChapterGoneSinceTheAskIsSaidInWords` (rename, delete, move, file a note, new note, new entry) | **RED**: "Refused: sectionNotFound(id: …)" |
+| `aChapterRestoredTwiceIsSaidInWords` | **RED**: "Refused: sectionNotDeleted(id: …)" |
+| `wordsDroppedOnAGroupThatIsGoneCallItAGroup` | **RED**: "containerNotFound(id: …)" |
+| `aFileDroppedOnAGroupThatIsGoneIsSkippedInWords` | **RED**: "Skipped: a.md (containerNotFound(id: …))." |
+| `aFileTheStoreCannotTakeIsSkippedInWords` | **RED**: "Skipped: a.md (SQLite error 1: no such table …)." |
+| `aBookcaseActTheStoreCannotDoSaysThePlainSentence` (bind, make a book, a dropped note, a shelf's name) | **RED**: SQLite's text in the toast |
+| `aBookPagesActTheStoreCannotDoSaysThePlainSentence` (bind, new note, new entry, new in a gathering, a chapter act) | **RED**: the same, at the foot |
+| `aBookPageThatCannotBeReadSaysSo` (numbers 5, 11, 12, 13, 14) | **RED**: the same, with its SQL |
+| `theCasesWithNoSentenceAreNamed`: every operation error through `macPlainWords`; those that end in the plain sentence are exactly a list of 35 | **RED**: 38, the three chapter cases too |
+| `aRefusalThatHadWordsKeepsThem` (a finished book, a full one, a note not in it, a gathering asked for a hand order, at the named doors) | green, a guard |
+| `theSharedRoadsAnswerAsTheyDid`: `message(for:)` still ends raw for exactly the 38, so no other face and no wire answer moved | green, a guard |
+
+**VX-1348**
+
+| Test | On the old state |
+|---|---|
+| `CaptureMicrosyntaxDoorTests.aCaptureOfNothingButTokensKeepsTheBoxAndSaysWhy` (a tag, tags, a title, a title and a tag, a title and tags; the name choice and the picks kept; nothing minted). Takes the place of `aCaptureOfNothingButTokensFilesNothing` | **RED**: the box is empty and no line is set |
+| `…wordsAddedToABoxOfTokensFileOneNote` (one note, titled and tagged, the line gone) | **RED**: the note has no title and no tag |
+| `…thePadsCaptureOfNothingButTokensIsKeptAndSaysWhy`. Takes the place of `thePadsCaptureOfNothingButTokensFilesNothing` | **RED**: "nothing to file", an empty pad |
+| `QuickEntryFileWithoutOpeningModelTests.tokensAloneKeepTheBoxAndTheStatusLineStaysQuiet` (⌘⏎; the button grey) | **RED**: the box is empty |
+| `QuickNoteParkTests.aPadClosedWithOnlyTokensIsParkedAndComesBack` | **RED**: nothing is parked |
+| `QuickNoteParkTests.aQuitWithOnlyTokensInThePadIsHeldOnce` | **RED**: the first quit is not held |
+
+**Nineteen tests: 16 predicted red, 3 guards.** Standing pin changed on purpose: `anEmptyBoxFilesNothingAndSaysNothing` gives up its "{#draft}" line and the words "or nothing but tokens" (the first session missed it; it would stay green and say something false). `VM62MacRefusalWordsPinTests`, `MCPWireRefusalSweepTests` and `LaneMoveFacesTests` do NOT change: the narrowing keeps what they hold.
+
+**The chip (15) and the drop's own `catch` (16) have the sweep as their only pin:** the first is a view's private act with no seam, the second cannot run today. No DEBUG seam is added for either.
+
+**The window, in outline:** P0, `RawErrorSweepTests`, `RefusalFaceWordsTests`, `CaptureMicrosyntaxDoorTests`, `QuickEntryFileWithoutOpeningModelTests`, `QuickNoteParkTests`, alone · F1, `RawErrorWordsTests`, `VM62MacRefusalWordsPinTests`, `MCPWireRefusalSweepTests`, `OpsRefusalTableIntegrityTests`, `RefusalTableConvergenceTests`, `TagsRefusalWordsTests`, the import and capture suites, the seven vocabulary suites · F2, every suite that mounts a changed face · O1, P0's five on the old state.
+
+## (e) THE SWEEP'S LIST: 257 sites, in 113 pairs of file and spelling
+
+**What it looks for,** in every Swift file of `App/Variorum/Variorum`, comment lines blanked: `String(describing:`, `String(reflecting:`, `.localizedDescription`, an interpolated `error` or `failure`; and a call of a home whose last resort is the error's own text: `OpsRefusalCopy.message`, `DeletionRefusal.words` and `.fallback`, `VersionActs.words`, `ReadingsViewModel.message`, `TagsViewModel.message`.
+
+**How a closed line is told from a listed one:** a closed line no longer has any of those spellings, so it is not found. A listed one is found, and one entry must allow it: the file, the spelling, a phrase of the line where one file holds two kinds, HOW MANY, what it is, and `VX-1434` where that ticket will close it. A site no entry allows fails. A count that is off fails either way, so a new line beside a listed one fails, and so does an entry whose line has been closed.
+
+| What it is | Sites | On the list as |
+|---|---|---|
+| Shows on a face | 69 | VX-1434 |
+| Kept in a model, drawn by no view | 5 (`ShelfViewModel` 370, 408, 455, 499 · `StarsModel` 73) | VX-1434 |
+| Passes an export's own line on | 2 (`ShellActions` 459, 537) | VX-1434 |
+| Calls a home that can end raw | 143, the wire's hook among them | VX-1434 |
+| Calls such a home with a fixed case that has its sentence | 10 | allowed for good |
+| A system's reason | 5 | allowed for good |
+| A log line, or an outcome only a log reads | 16 | allowed for good |
+| Not an error (a task key, a type's name) | 7 | allowed for good |
+
+**The list, by spelling and file** (`×n` where more than one; today's lines are in the inventory above or found by the spelling):
+
+- **`String(describing:`** (80). *Faces:* `BookRowMenu` ×3 · `CanvasViewModel` ×3 · `ExportModel` ×3 · `FolderView` · `CommitsFaceModel` · `LineageFaceModel` · `LibraryCatalogModel` ×4 · `LibraryCatalogPaging` · `LibrarySearchRouting` · `LibraryViewModel` ×6 · `MCPDoor` · `BlockTagViews` ×2 · `PoolPostsView` ×3 · `PoolSection` ×3 · `SnippetsSurface` ×3 · `ReadingsViewModel` · `ReferencesViewModel` ×4 · `BlockTOCView` ×4 · `TagsViewModel` ×3 · `TimelineView` · `TrayPanel` ×4. *Undrawn:* `ShelfViewModel` ×4 · `StarsModel`. *Logs:* `CommentsPanel` ×2 · `ScaleFixture` · `BirthFurnitureSeeders` ×4 · `TutorialSeeder` ×2 · `JournalSegmentationClearing` ×2 · `ShellActions` ×4. *No error:* `BookSettingsSheet` ×5 · `PageMoveTrace` · `SidebarSectionWindow`.
+- **`String(reflecting:`** (1, a log): `OpsRefusalCopy`.
+- **`.localizedDescription`** (5, system reasons): `NoteExport` · `DataSafetyModel` ×2 · `ICloudDriveOffer` · `DiffView`.
+- **An interpolated error** (18). *Faces:* `EditorViewModel` ×5 · `MCPPaneCopy` · `BlocksAreaView` · `ReadPostViewModel` ×2 · `CompareBoardView` ×2 · `TakesViewModel` ×2 · `ShellActions` ×3. *Passing on:* `ShellActions` ×2.
+- **`OpsRefusalCopy.message`** (96): `BookRowMenu` · `CommentsPanel` · `CopyForAI` · `EntryDateShift` · `MembershipChoice` ×3 · `NoteDuplicate` · `NoteExport` · `PrivateMark` · `PrivateMarkView` ×2 · `WingDestinationSheet` · `WingsModel+Mac` · `BookArchived` ×2 · `BookArrivals` ×4 · `BookFilterBar` ×2 · `BookIndexEditModel` · `BookIndexView` · `BookLanes` ×2 · `BookNoteTitleMenu` ×2 · `BookSettingsSheet` ×2 · `MembershipChip` ×2 · `CanvasViewModel` ×10 · `EditorViewModel` ×2 · `DocumentImportCopy` · `MCPDoor` · `QuickNoteView` · `BookStateDoors` · `DuplicateBook` · `ReadingsViewModel` ×2 · `RuleEditor` ×5 · `AppSettingsView` ×4 · `PaletteSettingsRow` · `QuickEntryBar` · `ShelfViewModel` · `StarsModel` ×2 · `BlockTOCView` ×11 · `TagsViewModel` · `CompareBoardView` ×9 · `TakeClipboard` · `TakesViewModel` ×2 · `TrayPanel` · `ShellActions` ×6. *With a fixed case:* one each in `BookRowMenu`, `MembershipChoice`, `WingDestinationSheet`, `CompareBoardView`, `CanvasViewModel`, `TakesViewModel`, `EditorViewModel`, `ReadingsViewModel`.
+- **`DeletionRefusal`** (27): `CommitsFaceModel` ×6 · `LineageFaceModel` ×2 · `ArchivedView` · `LibraryViewModel` · `NoteDeletion` ×2 · `RecoveryView` ×6 · `PoolSection` ×2 · `SnippetsSurface` ×4 · `TrayPanel` ×2 · `NoteVersionsPane`.
+- **`VersionActs.words`** (5): `EditorViewModel` · `CompareBoardView` · `TakesViewModel` · `NoteVersionPage` · `NoteVersionsPane`.
+- **`ReadingsViewModel.message`** (8): `BookRowMenu` ×3 · `PoolPostsView` ×2 · `BookStateDoors` ×2 (one a fixed case) · `BookStructureModel` (a fixed case).
+- **`TagsViewModel.message`** (17): `RemoveFromBook` · `BookCardTags` ×2 · `LibraryCatalogTagActs` ×6 · `PoolPostsView` ×2 · `SnippetsSurface` · `QuickNoteView` · `QuickEntryBar` · `MastheadTagCluster` · `TagsViewModel` ×2.
+
+**Checked against the tree at `d4ee1667d`:** 283 sites found, 26 of them the narrowed build's, 257 left. The first session's 123 lines are all there (119, and the four comment lines the script skips); its count of calls differs only by what is counted (this one adds the two tables' own last arms, every call of the two tables, and the two lines that pass an export's line on). A pair that holds two kinds becomes two entries. None of the five wave branches pushed to origin (VX-1169, VX-1334, VX-1397, VX-1407, VX-24) adds or removes one today.
+
+## (f) VX-1348, THE FIRST SESSION'S DESIGN AGAINST THE CODE: CONFIRMED, WITH FOUR DETAILS
+
+- **The question is already in the capture:** `Capture.carriesTokens`. No line in `Shared/` is needed.
+- **The band** (`QuickEntryModel.fileTypedText`, ⏎ and ⌘⏎ both): inside the "no text left" branch, a capture that carries tokens sets the line and returns nil, and touches nothing else. ⌘⏎ then says nothing on the status line, because a nil filing never reaches the receipt. `canFile` is not changed: the button stays grey.
+- **The pad** (`QuickNotePad.take`, all three triggers): the same capture becomes a refusal carrying the same sentence and goes down the standing `.refused` arm, which already shows the line, keeps the text and parks it. The window stays open on ⏎, because only a filing dismisses it.
+- **Close and quit** follow with no line of their own: the close speaks "The quick note wasn't filed. Your words are kept — the next quick note opens with them.", and a quit is held once. **What it costs, for her eye (P-1361-B5-2):** a pad holding only a tag comes back at every summon until she adds words or clears it, and the parked words live in memory, so a second quit loses them, as for any refused capture.
+- **The sentence has one Mac home** beside `CaptureLanding` in `Core/Views/`, a pure function of the capture, so each of its five forms is pinned.
+- **Two comments near it are corrected with it:** the pad's and the band's "takes its standing empty branch", and the head of `QuickEntryModel`, whose aside about the pad ("clears before filing too … mints as you type") has not been true for some time.
+
+## PROVISIONALS OF THE NARROWED BUILD (each hers, built to the first form; the alternatives are in PROVISIONALS above)
+
+P-1361-B5-1 (the box keeps the tokens and says why) · P-1361-B5-2 (the pad closed or quit with only tokens) · P-1361-B5-3 ("This couldn't be read just now.", now at five lines) · P-1361-B5-5 (the case sentences, now those in (c)). **P-1361-B5-4 does not arise here:** the lines that lose their lead are VX-1434's.
+
+## (g) THE WALK CHECKLIST, NARROWED (THE LOOK's rules; captures in the ignored `App/Variorum/DerivedData/vx1361-b5-screens/`)
+
+**No drag case exists: this batch has no drag.** Dressing: a book "B5 book" with a chapter "B5 chapter", nothing else; the tags come from the rows. Rows Q1 and Q4 in both voices, the rest in the store's own.
+
+| Row | The steps | What the captures must show |
+|---|---|---|
+| Q1 | The Bookcase's box: `{#b5tag}`, ⏎ | The text still in the box, "Nothing was filed — that's only a tag, and a note needs some words." under it, the File button grey, no new note |
+| Q2 | The same box: `{t:"B5 name"} {#b5tag}`, ⌘⏎; then add a few words and ⏎ | First the line ("only a title and a tag") and nothing on the status line; then one note, "B5 name", wearing the tag, the line gone |
+| Q3 | The Library's box: `{#b5tag} {#b5other}`, ⏎, then ⌘⏎; then clear it by hand and ⏎ | The line ("only tags"), twice; then an empty box and no line |
+| Q4 | The quick note: `{#b5tag}`, ⏎; then ⌘⏎ | The pad stays, its text kept, the line in it, both times |
+| Q5 | Close that pad; summon it again | The status line says the words are kept; the new pad opens holding `{#b5tag}` |
+| T1 | Two windows on "B5 book". Window 1: the chapter's menu ▸ Rename…, left open. Window 2: Delete Chapter. Window 1: type a name, Rename | "That chapter isn't in this book any more — nothing changed." at the book's foot, and no id |
+| T2 | One window: "restore deleted chapter" at the book's foot; then the chapter's Rename… to spaces only | The chapter back; then "A chapter needs a name.", as before the change |
+| Q6 | LAST. The pad open holding only `{#b5tag}`: quit; then quit again | The first quit is held and the pad says the line; the second quits |
+
+**Reachable only by a fault or by a race too quick to drive, so by their pins:** the seventeen lines themselves, a chapter restored twice, words or a file dropped on a group that has just gone. Order of worth: Q1, Q4, T1, Q5, Q2, Q6, Q3, T2. Put back: "B5 book", the note and the two tags, through the app's own doors. The library is the dev store's; no drag, no import, no clipboard.
+
+## FOR THE ORCHESTRATOR, FROM THE SECOND SESSION (none built)
+
+1. **Your word on one edit:** `ReadingsViewModel.swift`, as (b) says. Without it the seventeen lines close and row T1 stays raw.
+2. **`ShelfViewModel` 807 stays listed.** It is the same Bookcase toast behind New Shelf, Delete Shelf, and a book put on a shelf or starred, one line from the four named ones, and O-1361-8 does not name it.
+3. **The Book Panel says the three chapter cases raw** (its own road, `BookStateCopy.refusal`). Same words, another face: VX-1434.
+4. **After every merge of main the sweep runs first.** An effort that adds a raw line will fail it by file and count. That is its job, and the merging session should expect it. VX-1434 takes its entries off as it closes them.
+5. **The three faults of the first session are still only listed:** the Snippets entry bar empties before the snippet is made; a row's export fails in silence; the note menu's acts on a Snippets group.
+6. **A comment in `Shared/AppSession.swift`** (the park's `park(…)`) gives as its reason that the arm runs only after the pad's own test passed. After VX-1348 that is not the reason; its conclusion, that a blank capture never arrives, still holds. A comment line only; the folder needs your word.
+7. **The copy list (N5), narrowed:** the new sentences under their surfaces; 1906 gains the second reader; the two sweep notes (3930, 3948) say which roads remain. The other lines the first session named belong to VX-1434 and stay, but for 2214 and 2453, whose code is long gone.
