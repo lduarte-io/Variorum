@@ -1,8 +1,16 @@
 # VM-296, Unit T — the road out of the capture box, traced
 
-**STATUS: OPEN — 2026-12-24. Landed: §1 to §7 (her words, the method, the Open road, the other ways out, the series
-laid against the steps, her phone's new readings, the ranked candidates). Coming: what the older trace has wrong, side
-findings, what reading could not settle.**
+**STATUS: DONE — 2026-12-24. The two roads are traced, her phone's new readings are laid against the code, and the
+candidates are ranked with the reading that settles each. The cause of the even wait is SUSPECTED, not shown.**
+
+**In short.**
+- An Open that takes 682 ms spends about 10 in the filing, about 600 before the note's screen is built for the last time, and
+  at most 83 from there to her words. The keyboard's rise is the 490 or so after that (§6.2).
+- Nothing in the app's own code waits that long there. In that stretch the box sends its keyboard away and asks for the note
+  in the same moment. The same code with no keyboard on screen takes about 60 ms on the simulator (§6.1).
+- While a keyboard moves, the shell changes size and builds the whole note screen again. That is where 4577 editors for 119
+  opens come from (§6.3).
+- The reading that decides: the same Open with the keyboard already down (§7.2, group F).
 
 Reading only: no code was changed, nothing was built, run or measured. The run's record is
 `vm-296-capture-box-lags.md` (this unit's brief is its §10.4; her phone's table is its §3.9).
@@ -233,10 +241,11 @@ would follow.** SUSPECTED: it rests on pairing readings the table does not pair.
   shell's size (the keyboard), the two keyboard-floor writes, the page or a path, a Settings or wing sheet, the look, light
   or dark, and the app going active or inactive. None of these happens per letter typed. TRACED.
 - **Does any of it fall on the Open road? Yes.** The box's keyboard leaves after the note is on the stack (step 8), and the
-  note's keyboard rises while it is there (step 16). Both resize the shell. TRACED. The count for one Open is SUSPECTED:
-  dozens per open is what a resize for every frame gives (a movement of about 0.45 s is about 27 frames at 60 a second, and
-  an Open has two such movements, with a third when the keyboard goes); a resize once per movement would give fewer than
-  ten.
+  note's keyboard rises while it is there (step 16). The first resizes the shell: the shell's size is what lifts the box
+  and the bar over a keyboard. TRACED. The second follows from the same code, but is SUSPECTED until someone counts it.
+  The count for one Open is SUSPECTED too. Dozens per open is what a resize for every frame gives: a movement of about
+  0.45 s is about 27 frames at 60 a second, and an Open has two such movements, with a third when the keyboard goes. A
+  resize once per movement would give fewer than ten.
 - The older record closed the "twin editor" suspicion as hollow, on runs with no keyboard. Her phone says otherwise with
   one. The guard that asserts one build per open cannot see this.
 
@@ -270,8 +279,9 @@ on a tab or a book, the box's keyboard stands over the next page for all that ti
 ## 7. What could wait so long and so evenly: the candidates, ranked
 
 What a candidate must explain: about 600 ms, nearly the same on three builds (659, 669 and 682 ms, the first of them older
-than the keyboard floor); in the stretch after the filing and before the screen's last build; missing from some Opens, from
-opens by a list, and from the simulator with no keyboard.
+than the keyboard floor); in the stretch after the filing and before the screen's last build; missing from her fastest Opens,
+from the simulator with no keyboard, and from opens by a list. (For the list, as far as its series can see: with no keyboard
+one open is one build, so that series runs from the push itself.)
 
 ### 7.1 The ranking
 
@@ -350,8 +360,70 @@ over groups A, D and F is worth more than all the numbers.
 page comes in with her words or empty; when the keyboard starts up. Page early and empty is candidate 1(a). Keyboard first,
 page after, words with it is 1(b). Nothing for half a second is candidate 2. A stuttering slide is candidate 3.
 
-**Without her phone,** Unit S's instrument can already do most of this. Its UI test raises a real software keyboard, and its
-probe times every run of the code that rebuilds the note's screen (`shellPages`). One Open pressed under it would show how
-many rebuilds an Open sets off and when they fall. Its counts and its order can be trusted; its times are never her phone's.
-The probe does not yet carry the Open spans.
+**Without her phone,** Unit S's instrument is built for most of this (not yet run when this was written). Its UI test is
+made to raise a real software keyboard, and its probe times every run of the code that rebuilds the note's screen
+(`shellPages`). One Open pressed under it would show how many rebuilds an Open sets off and when they fall. Its counts and
+its order can be trusted; its times are never her phone's. The probe does not yet carry the Open spans.
 
+## 8. What the older trace says that is no longer true
+
+The older trace is `notes/plans/vm-44/audit/F-performance-trace.md`, read at an earlier tree. Its line numbers have all
+moved. What changed on these roads:
+
+| It says | Today | By |
+|---|---|---|
+| §2 B: leaving's quiet commit is one write that reads every take | A read first, and a write only for the takes that owe one | `Shared/AppSession.savepointOnLeaving` (VM-71) |
+| §2 C: the note is appended to the shelf's path | Through the one push door, which opens nothing if she has moved to another page meanwhile, and says so | `Shell/MobileShellView.push(_:in:)` (VM-256) |
+| §2 D and suspect 2C: the note is read twice, its chrome laid out more than once, the chips read every book and every tag | One read, the chrome once, each door reads its own note's rows | `Write/MobileEditorViewModel.loadLive`, `ingest`; `refreshChip` (VM-69) |
+| §2: 8 to 11 store trips around one hand-off | Up to 3 before the push when the note exists (2 more when it does not), 3 to the words, 3 beside them | §3.1 |
+| Suspect 2D: a thrown-away editor's hold on the note is never given back | It is, when the model is freed, and at the leaving | `isolated deinit`, `releaseAutosaveHold` (VM-70) |
+| Suspect 2D: whether twins are built is open; the run after it closed it as hollow | On her phone about 38 are built per open; with no keyboard, one | §6.3 |
+| §10, lag 2, first cause: the store work before the push | Its median is 9.6 ms. It is not the even wait. It is still the only part with no limit | §6.2, §6.4 |
+| §10, lag 2, second cause: the keyboard down then up, four motions at once | Stands, and moves to first | §7 |
+| §7 and suspect 1E: typing in the box wakes the hidden Library twice for each save | The Library holds its lists only while it is on screen | `libraryOnScreen(width:)` (VM-68) |
+| §4: up to three editors open at once behind the pages | The page she leaves goes back to its root, which closes its note | `selectPage` (VM-256) |
+
+**Still true, checked again:** the caret at the start of her words (2F); the caret dropped before the note is asked for; the
+box staying with the first library session it was given, across a lock and an unlock (`bind(session:)` sets it only when it
+is empty; that is VM-107's). **Not checked again:** the note's redraw about three seconds after a filing, set off by a sync
+round (2E). It comes after the words and the keyboard, so it is not in either Open number.
+
+## 9. Side findings, for other readers
+
+1. **Two presses inside one filing would open the note twice.** `open()` and `file()` do not check for a filing already
+   running. A second Return while the first filing waits on the store files the same note again and asks for it again, so it
+   would be pushed twice. It needs a filing slow enough to press twice in, which her table shows can happen (31061 ms).
+   TRACED by reading; never seen or run. The box's own files.
+2. **Every thrown-away editor leaves two dead listeners behind.** `MobileEditorViewModel.init` registers with the note's save
+   coordinator (`autosave.observe`). When a spare editor is freed it gives back its hold but not that registration. The
+   coordinator keeps them until the note is left, and each save walks them all. With dozens built per open, the list grows by
+   dozens. TRACED for the growth; its cost SUSPECTED small. The editor's files.
+3. **A book's page has the same habit as the note's**: `MobileBookView.init` makes its model, inside the same rebuilt code.
+   TRACED. The shell and the book's files.
+4. **`MobileKeyboardFloorProbe`'s comment says a note's keyboard never re-renders the shell.** That holds for the probe's own
+   readings. The shell's change of size under the same keyboard is another road to the same rebuild (§6.3).
+5. **The readout's "Open a note → on screen" can look better than the open was**, since every rebuild starts it over. Its
+   3.9 ms floor is a sign of that: three store reads are not likely to fit in it. SUSPECTED.
+6. **An Open she presses twice, because nothing is moving, leaves no reading** (§5). So the Open series may leave out some of
+   the worst ones. TRACED for the mechanism.
+7. **The Keychain read on a filing (VM-233) sits in step 3.** Each new row made there is stamped with its owner, and the stamp
+   reads the Keychain each time (`Operations.currentOwnerID` → the closure `AppBootstrap` installs), inside the write. So it
+   falls on Open only when Return comes before the note exists; otherwise the box paid it a second after she began typing.
+   Either way it is inside "File → box clear", or before it, and not in the 600 ms. TRACED; its cost SUSPECTED.
+
+## 10. What reading could not settle
+
+1. **What the 600 ms is.** Reading shows where it is not: not the filing, not the store reads, not a timer of the app's, not
+   (nearly surely) the note's caret call. What is left happens inside SwiftUI and UIKit when one update both sends a keyboard
+   away and pushes a page over it. Group F, one video, or Unit S's probe on one Open would settle it (§7.2).
+2. **Whether the page comes in empty with the words after it,** or late with the words on it.
+3. **How many rebuilds one Open sets off, and what one costs on her phone.**
+4. **Whether her fast Opens were the keyboard-down ones.** The code says such a state exists and that it takes the short road.
+   The table does not say which state each Open was in.
+5. **Whether the two readings above twenty seconds were the phone asleep or a wait on the store** (§6.4 says how to tell).
+6. **Which of the other ways out feels slow to her, and in what way.** Three of the five have no number but the filing's; the
+   other two, Today and New Note, have none that starts at the press (§4).
+
+**No separate cause was found for leaving another way.** Each shares Open's: a keyboard leaving under a moving page, on a
+shell that rebuilds as it resizes. What is their own is in §4's three points: the keyboard stays until the filing ends, a
+swipe rebuilds for each movement of the finger, and Today and New Note write before they move.
