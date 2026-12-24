@@ -1,6 +1,31 @@
 # VM-296 — the orchestrator's handoff (drafted early, kept current)
 
-**WHERE IT STANDS (kept current by the successor tab, `L-capture-2`, which took over 2026-12-24 06:45).**
+**WHERE IT STANDS (kept current by the lead in the seat: the second from 2026-12-24 06:45, the third from 15:08).**
+
+**A THIRD LEAD HOLDS THE SEAT since 2026-12-24 15:08** (her word of 2026-12-24 allows a successor for a lead at its
+context limit). Before taking over it checked for itself: the worktree clean and level with origin at `24158aed3`;
+no build or test of this run running; this run's simulator shut down; no stage claim of this run open. The second
+lead's seat was closed at 15:17. Nothing changed in scope, cast or permission. The block "READY FOR A SUCCESSOR"
+below is the second lead's, kept as written: its reading list and "What each of her answers sets off" still bind.
+The stage holder's terms as sent at this takeover are in the record's §7, last bullet, and replace the older build
+lines where they differ.
+
+**The third lead's context, by its own log's usage entries:** about 111,000 tokens when the seat opened; about
+233,000 after reading in (15:08). This is the first read-in under her ruling of 2026-12-24 that a successor reads
+FOR A LATER READER first and the plan by the sections its handoff names; the second lead's read-in, on a smaller
+record, was about 243,000. At 450,000 this seat finishes the piece in hand to a clean seam and asks for a
+successor.
+
+**What the third lead read in, and what it left for her answer to choose.** Read: this file whole; the record's FOR
+A LATER READER, §1, §2, §3.4, §3.9 to §3.13, §4 to §9, §11, §12 and §14; her questions as they stand; the master
+plan's "In flight" table and latest closeout (no overlap with this run's surfaces); the board snapshot's head and
+this run's rows; the workflow transition's record, the resiliency protocol and the sizing guidance, each whole;
+`notes/QUESTIONS.md` by search, at #222, #280 with its two addenda and #286 with its addendum. Left for the piece
+her answers call for, as the list below has it, so that the seat keeps its room: the contract files, umbrella 5's
+plan, audit F, the first sections of the VM-260 and VM-64 records, `notes/MobileSoul.md`'s principle sections, the
+box's, the shelf's and the shell's code, and for Open the trace whole. The tap fix's reading is roughly 70,000
+tokens and Open's as a proposal roughly 55,000; both pieces and a fix's whole run do not fit in one seat, so
+whichever comes second is planned with a successor in mind.
 
 **READY FOR A SUCCESSOR, 2026-12-24 14:55.** This seat stands at about 515 thousand tokens by its own log, past the
 guideline, at a clean seam: the measuring stage is closed (three simulator turns read, the ladder closed after two
@@ -100,8 +125,9 @@ master plan's "In flight" table and latest closeout; the board snapshot, main's 
   and is recorded and read: the record's §10.2 "The second readings" and §3.12. The tap: the box takes the same
   time as a plain field in the app. Open: the wait is the note's call for the caret while the box's keyboard
   leaves, shown on the simulator. The diagnosis is on VM-77 and the finding on VM-79; both stay open.
-- **Her two questions (Q-5, Q-6) are unanswered.** Her page moved with the tab: `questions/L-capture-2.md` in the
-  wave's private records in the business repo, its facts brought up to date after the turn. **No fix is briefed or built
+- **Her two questions (Q-5, Q-6) are unanswered,** and so is the third, on the earlier commits (ledger row 13). Her
+  page moves with the seat and is kept with the wave's private records in the business repo (the memory note has
+  its path), its facts brought up to date after the turn. **No fix is briefed or built
   before her own words.** If she chooses the box and the shelf only, the shell's band and keyboard floor are asked
   of her again.
 - **Nothing is in hand that does not wait on her.** All three simulator turns have run and are read (the record's
