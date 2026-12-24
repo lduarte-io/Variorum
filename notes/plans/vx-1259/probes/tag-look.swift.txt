@@ -1,0 +1,40 @@
+// The read-only look at Tag Note's field, kept as text: what holds the app's keyboard, and where the tag field stands.
+// It found, on 1.6 and on 1.7, that the chord opens the field and leaves the keyboard in the note's editor; the driver's
+// `oc_tag_field` answers that with one click. It performs no action, and what a text field holds is never read.
+// Below this line it stands as it ran, byte for byte: `swiftc -O -o tag-look tag-look.swift && ./tag-look <pid>`.
+// tag-look <pid> - READ ONLY. Finds what vis-ax's prefix search finds for "tag —" (title, description, placeholder, a static text's value),
+// and prints role, subrole, place, size and focus of each, the text fields beside and inside it, and the app's focused element. Never a field's value.
+import ApplicationServices
+import Foundation
+let pid = pid_t(CommandLine.arguments[1])!
+func attr(_ e: AXUIElement, _ n: String) -> AnyObject? { var v: AnyObject?; return AXUIElementCopyAttributeValue(e, n as CFString, &v) == .success ? v : nil }
+func frame(_ e: AXUIElement) -> String {
+  guard let pv = attr(e, kAXPositionAttribute), let sv = attr(e, kAXSizeAttribute) else { return "no frame" }
+  var p = CGPoint.zero, s = CGSize.zero
+  AXValueGetValue(pv as! AXValue, .cgPoint, &p); AXValueGetValue(sv as! AXValue, .cgSize, &s)
+  return "\(Int(p.x)) \(Int(p.y)) \(Int(s.width)) \(Int(s.height))"
+}
+func facts(_ e: AXUIElement) -> String {
+  let role = attr(e, kAXRoleAttribute) as? String ?? "?", sub = attr(e, kAXSubroleAttribute) as? String ?? "none"
+  let f = (attr(e, kAXFocusedAttribute) as? Bool).map { $0 ? "yes" : "no" } ?? "not offered"
+  return "role \(role) · subrole \(sub) · at \(frame(e)) · focused \(f)"
+}
+let app = AXUIElementCreateApplication(pid)
+let focus: AXUIElement? = attr(app, kAXFocusedUIElementAttribute).map { $0 as! AXUIElement }
+print("    app focus: " + (focus.map { "\(facts($0)) · placeholder '\(attr($0, "AXPlaceholderValue") as? String ?? "none")'" } ?? "none"))
+var queue: [AXUIElement] = (attr(app, kAXWindowsAttribute) as? [AXUIElement]) ?? []
+var seen = 0, hits = 0
+while !queue.isEmpty, seen < 20000 {
+  let e = queue.removeFirst(); seen += 1
+  let role = attr(e, kAXRoleAttribute) as? String ?? ""
+  let names: [(String, String?)] = [("title", attr(e, kAXTitleAttribute) as? String), ("description", attr(e, kAXDescriptionAttribute) as? String),
+    ("placeholder", attr(e, "AXPlaceholderValue") as? String), ("value", role == "AXStaticText" ? attr(e, kAXValueAttribute) as? String : nil)]
+  if let m = names.first(where: { ($0.1 ?? "").lowercased().hasPrefix("tag —") }) {
+    hits += 1
+    print("    tag element \(hits): \(facts(e)) · matched by its \(m.0) '\(m.1!)' · is the app's focus: \(focus.map { CFEqual($0, e) ? "yes" : "no" } ?? "no focus")")
+    let around = ((attr(e, kAXParentAttribute).map { attr($0 as! AXUIElement, kAXChildrenAttribute) as? [AXUIElement] ?? [] }) ?? []) + ((attr(e, kAXChildrenAttribute) as? [AXUIElement]) ?? [])
+    for x in around where !CFEqual(x, e) && ["AXTextField", "AXTextArea", "AXComboBox"].contains(attr(x, kAXRoleAttribute) as? String ?? "") { print("      beside or inside it: \(facts(x))") }
+  }
+  queue += (attr(e, kAXChildrenAttribute) as? [AXUIElement]) ?? []
+}
+if hits == 0 { print("    tag element: none (\(seen) elements read)") }
