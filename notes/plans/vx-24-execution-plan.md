@@ -191,6 +191,12 @@ The page shown to her: `notes/plans/vx-24/sitting-1-the-poem.html` — the examp
 
 **Her answers:** (pending)
 
+### The riders offer (put to her 2026-12-24)
+
+Three open tickets in the import and export area, offered at kickoff as the run rules ask: VX-118 (Medium, a bug: a Variorum text file dropped on the sidebar or on Snippets lands with its markers as text; route those drops through the one importer), VX-120 (Low, a bug: a bundle handed straight to Import walks in as a book), VX-581 (Low: export save dialogs remember a folder per wing). Recommended: add VX-118 only, since the new files are tried at those same drop doors anyway. VX-1000 (a book as a folder of notes that Import reads back) is left for the next run, the book's working copy. VX-262 stays parked at her earlier word.
+
+**Her answer:** (pending)
+
 ### Round 3 — the details (not yet put to her)
 
 What a reader sees about the piece (title, author line, take labels) · whether an untick is remembered the next time she publishes the same note, and on her other Mac (it matters more under R-24-1: a remembered untick is what keeps a draft out of a republication) · what the two files and their doors are called.
@@ -214,6 +220,6 @@ The publish sheet's screen comes to her separately, drawn over screenshots of to
 
 | When | What |
 |---|---|
-| 2026-12-24 | Round 1 answered (R-24-1…3); three calls made for her inside R-24-1 and told to her; round 2 put to her in plain chat and on her questions page. Main at `6955d643c` merged in. |
+| 2026-12-24 | Round 1 answered (R-24-1…3); three calls made for her inside R-24-1 and told to her; round 2 put to her in plain chat and on her questions page. Main at `18ed1f540` merged in. The riders offer put to her. |
 | 2026-12-23 | Round 1 of the opening conversation put to her (three questions, §6); the page committed. |
 | 2026-12-23 | Kickoff: branch and worktree made, the in-flight row on `main` (`a2e6faddb`), VX-24 and VX-47 In Progress, the record opened. Read in: the accepted lineup, her Dec 21 and Dec 23 words, the text format, the export and import code, Lenses, the reader's prototype and its closeout, the two example files. Today's exports of the example poem were produced by the real export code, with a throwaway test that is not committed. |
