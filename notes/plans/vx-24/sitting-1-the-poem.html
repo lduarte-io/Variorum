@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sharing a note: the example poem, today's export, and the first three questions</title>
+<style>
+  :root { color-scheme: light dark; }
+  body { font: 16px/1.55 -apple-system, system-ui, sans-serif; max-width: 46rem; margin: 2.5rem auto; padding: 0 1.25rem; }
+  h1 { font-size: 1.6rem; line-height: 1.25; margin-bottom: .3rem; }
+  h2 { font-size: 1.2rem; margin-top: 2.6rem; border-top: 1px solid #8884; padding-top: 1.3rem; }
+  h3 { font-size: 1rem; margin-top: 1.6rem; }
+  p.lede { color: #777; margin-top: 0; }
+  table { border-collapse: collapse; width: 100%; margin: 1rem 0; }
+  th, td { text-align: left; vertical-align: top; padding: .5rem .6rem; border-bottom: 1px solid #8883; }
+  th { font-weight: 600; white-space: nowrap; }
+  pre { background: #8881; border: 1px solid #8883; border-radius: 6px; padding: .9rem 1rem; overflow-x: auto;
+        font: 13px/1.5 ui-monospace, Menlo, monospace; white-space: pre-wrap; }
+  .q { border: 1px solid #8884; border-radius: 8px; padding: .2rem 1.1rem 1rem; margin: 1.4rem 0; }
+  .rec { border-left: 3px solid #5a9; padding-left: .8rem; }
+  .opt { margin: .7rem 0; }
+  .opt b { display: block; }
+  .small { color: #777; font-size: .9rem; }
+  code { font: 13px ui-monospace, Menlo, monospace; }
+</style>
+</head>
+<body>
+
+<h1>Sharing a note: the example poem, today's export, and the first three questions</h1>
+<p class="lede">VX-24, the opening conversation. Nothing is built and no file format is chosen until these are answered.
+The two exports below were written by the app's own export code, run on this poem.</p>
+
+<h2>1. The poem, as it sits in a library</h2>
+<p>A note called <b>Platform</b>, in a book called <b>Platform Poems</b>, beside a second note called <b>Signal</b>.
+It has three blocks.</p>
+<table>
+<tr><th>Block</th><th>Its takes</th><th>Also on it</th></tr>
+<tr><td>Opening</td>
+    <td><b>A</b> “A moth rests on the timetable.” (the note's choice)<br><b>B</b> “The timetable flutters.”</td>
+    <td>An earlier wording, kept as a commit</td></tr>
+<tr><td>Middle</td>
+    <td>One block of two paragraphs:<br>“The porter has gone home.”<br>“One blue lamp remains.”</td><td></td></tr>
+<tr><td>Ending</td>
+    <td><b>C</b> “Your train is early.” (the note's choice)<br><b>D</b> “I am late.” (labelled “night”)<br>a take left blank on purpose<br>a line set aside</td>
+    <td>A comment</td></tr>
+</table>
+<p>One Lens, <b>Night</b>, picks ending D and nothing else, so its opening follows the note.</p>
+<p>The note reads A, middle, C. Through Night it reads A, middle, D.</p>
+<p class="small">The set-aside line, the comment and the earlier wording are written as <code>ORCHARD-PRIVATE-73</code>,
+<code>SECRET-COMMENT-37</code> and <code>EARLY-DRAFT-09</code>, so that a search of any file can prove they are absent.</p>
+<p class="small">This example will sit in the public app repository as a test fixture. Its lines are a made-up sample.
+If you would rather the tests carry a poem you choose, say so and it is swapped.</p>
+
+<h2>2. Today: File ▸ Export Note…</h2>
+<p>This is the whole file, exactly as the app writes it today.</p>
+<pre>{v:2} {t:&quot;Platform&quot;}
+
+A moth rests on the timetable.
+
+--- Alternates for this block ---
+
+take: 1
+
+The timetable flutters.
+
+--- end alternates ---
+
+--- next block ---
+
+The porter has gone home.
+
+One blue lamp remains.
+
+--- next block ---
+
+Your train is early.
+
+--- Alternates for this block ---
+
+take: 1
+
+ORCHARD-PRIVATE-73
+
+take: &quot;night&quot;
+
+I am late.
+
+--- end alternates ---</pre>
+<p>What went out: take B and the set-aside line, because today's export writes every take that has words in it.</p>
+<p>What did not: the Night Lens, the blank take, the comment, the earlier wording, and the fact that C is the take the note chose.</p>
+<p>So today's file cannot hold a draft back, and it cannot name a reading.</p>
+
+<h2>3. Today: the book's Export Markdown…</h2>
+<p>The whole file for the book Platform Poems.</p>
+<pre># Platform Poems
+
+## Platform
+
+A moth rests on the timetable.
+
+The porter has gone home.
+
+One blue lamp remains.
+
+Your train is early.
+
+## Signal
+
+The signal holds at amber.</pre>
+<p>A book exports as one flat document: a heading per note and the chosen words. No takes at all, so nobody could go on working with it.</p>
+
+<h2>4. The three new things, on this poem</h2>
+<h3>A working copy</h3>
+<p>A file you hand to someone. They open it in their own library and get Platform as a note of their own: A and B, C and D,
+the blank take, Night, ready to keep working on. Their copy and yours are separate from then on.</p>
+<h3>A published edition</h3>
+<p>A file for readers. You choose what is in it and see it first. For this poem: A, the middle, C and D, and the Night Lens.
+Take B, the set-aside line, the comment and the earlier wording are not in the file at all.</p>
+<h3>The browser reader</h3>
+<p>A page that opens an edition, on your blog or from a file on disk that is never uploaded. A reader starts on the reading you chose,
+can switch to Night, can change any single passage to another published take, and can go back to a named Lens.</p>
+
+<h2>5. The first three questions</h2>
+<p>These are the same three the question dialog asks. Each has my recommendation first.</p>
+
+<div class="q">
+<h3>Question 1. How do you choose what goes into a published story?</h3>
+<p>You want readers to get A with C or D, and never B or the set-aside line. Before anything is saved, the sheet shows the poem
+in the same reader a visitor gets, with a list beside it of what is in the file and what is left out.</p>
+<div class="opt rec"><b>Start from readings (recommended)</b>
+You tick the readings to publish: the note as it reads now, and any Lens. Every take those readings show goes in (A, C, D).
+Everything else stays out unless you tick that take yourself, which is how a third ending that no Lens uses gets in.
+A forgotten tick leaves something out. It never lets a draft out.</div>
+<div class="opt"><b>Everything unless unticked</b>
+All takes with words start ticked (A, B, C, D, the set-aside line) and you untick what stays private. Faster when you want readers
+to see it all. One forgotten untick publishes a draft.</div>
+<div class="opt"><b>Mark takes while writing</b>
+Each take gets a lasting “public” mark that you set in Takes, and Publish gathers the marked ones. You can see it while you write.
+It is new stored data that has to sync across your devices, which needs a server change at your go, and it is one more thing to keep up on every take.</div>
+</div>
+
+<div class="q">
+<h3>Question 2. What travels in a working copy?</h3>
+<p>Under every option the file holds: the blocks in order, every take (blank ones too) with its label and place, which take is chosen,
+locks, Lenses, block names, callouts, the title, tags and date. Under every option it leaves behind: links to other notes, the book the note
+sits in, files on your Mac that it refers to, stars, and AI sharing and Private marks.</p>
+<p>The open part, on this poem, is the comment on the ending and the earlier wording of the opening.
+The plan's row for this work, written in August, says a note travels “with its takes, commits, and lineage”.</p>
+<div class="opt rec"><b>Whole, with two switches (recommended)</b>
+The file holds everything. The export sheet has two ticks, both on to start: comments, and history (commits, archived takes,
+the earlier blocks a merge or divide left behind, saved Versions). You untick one before sending to someone who should not read your notes to yourself.</div>
+<div class="opt"><b>Always the whole note</b>
+No switches. One sentence on the sheet says the file holds every take, comment and commit. Nothing is ever lost.
+To send less you would delete from a duplicate first.</div>
+<div class="opt"><b>The writing only</b>
+Takes, choices, Lenses, names and callouts. Comments and history never travel. Safest to hand out. The receiver cannot go back to an
+earlier wording, and moving your own note between libraries loses its history.</div>
+</div>
+
+<div class="q">
+<h3>Question 3. How far do books go now?</h3>
+<p>A Lens belongs to one note. So a published book would be a contents page over notes that each keep their own readings, with no reading
+that runs across the whole book. Doing books as well as notes is more than one run should hold, so anything beyond notes would be a second run
+started right behind this one.</p>
+<div class="opt rec"><b>A book's working copy next (recommended)</b>
+This run: notes, all three pieces. Right behind it: a whole book as a working copy, with its notes and all their takes, its chapters,
+order and settings, opening as a book in another library. A published book for readers waits until you have used a published note.</div>
+<div class="opt"><b>Notes only for now</b>
+This run does notes. Books keep today's flat export until you ask.</div>
+<div class="opt"><b>Books in all three</b>
+Also publish a whole book to the reader: a contents page, chapters, each note with its own Lenses. Two more runs behind this one,
+and the reader's lead works out the contents page with you.</div>
+</div>
+
+<h2>6. What the next rounds ask</h2>
+<p>Round 2, the reader's side: whether a reader's own mix is kept or can be shared; what Publish hands you and what a reader can download;
+which file opens where.</p>
+<p>Round 3, the details: what a reader sees about the piece (title, author, take labels); whether Publish remembers what you included last time;
+what the two files and their doors are called.</p>
+<p>The screen for the publish sheet comes to you separately, drawn over screenshots of today's app.</p>
+
+</body>
+</html>

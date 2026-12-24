@@ -130,7 +130,38 @@ The 13b constitution, carried verbatim as this phase's binding principles (`.cla
 
 *Her answers are recorded here in her words, the same turn they arrive. Until a question is answered nothing is built on it.*
 
-(The questions and her answers land below.)
+The page shown to her: `notes/plans/vx-24/sitting-1-the-poem.html` — the example poem as it sits in a library, today's Export Note… file and today's book export for it (both written by the app's own export code, run on the poem by a throwaway test), the three new things said on the poem, and round 1's questions. She was told the example will sit in the public repo as a test fixture and can be swapped for a poem she chooses.
+
+**How the questions are brought:** three at a time, the context inside each question, the recommendation first; after a round her answers are recorded here and the next round waits for her word.
+
+### Round 1 — what is inside the two files (put to her 2026-12-23)
+
+**Q1. How the author chooses what goes into a published story.** Example: she wants readers to get opening A with ending C or D, and never opening B or the set-aside line. Before anything is saved the sheet shows the poem in the same reader a visitor gets, with a list of what is in the file and what is left out.
+- (a) *Recommended — start from readings.* She ticks the readings to publish: the note as it reads now, and any Lens. Every take those readings show goes in. Everything else stays out unless she ticks that take herself, which is how a third ending that no Lens uses gets in. A forgotten tick leaves something out and never lets a draft out.
+- (b) Everything unless unticked. All takes with words start ticked; she unticks what stays private.
+- (c) Mark takes while writing. A lasting mark on each take, set in Takes; Publish gathers the marked ones. New synced data (a schema change and a server change at her go).
+
+**Q2. What travels in a working copy.** Under every option: the blocks in order, every take (blank ones too) with its label and place, which take is chosen, locks, Lenses, block names, callouts, the title, tags and date. Left behind under every option: links to other notes, the book the note sits in, files on her Mac that it refers to, stars, AI sharing and Private marks.
+- (a) *Recommended — whole, with two switches.* The file holds everything; two ticks on the export sheet, both on to start: comments, and history (commits, archived takes, the earlier blocks a merge or divide left behind, saved Versions).
+- (b) Always the whole note, no switches.
+- (c) The writing only: comments and history never travel.
+
+**Q3. How far books go now.** A Lens belongs to one note, so a published book would be a contents page over notes that each keep their own readings. Books as well as notes is more than one run should hold (the sizing guidance: at most two phase-sized units), so anything beyond notes is a second run started right behind this one.
+- (a) *Recommended — a book's working copy next.* This run: notes, all three pieces. Right behind it: a whole book as a working copy. A published book waits until she has used a published note.
+- (b) Notes only for now.
+- (c) Books in all three, a published book in the reader included.
+
+**Her answers:** (pending)
+
+### Round 2 — the reader's side (not yet put to her)
+
+Whether a reader's own mix is kept or can be shared · what Publish hands the author and what a reader can download · which file opens where (an edition opened in Variorum; a working copy handed to the reader).
+
+### Round 3 — the details (not yet put to her)
+
+What a reader sees about the piece (title, author line, take labels) · whether Publish remembers what was included last time · what the two files and their doors are called.
+
+The publish sheet's screen comes to her separately, drawn over screenshots of today's app (ledger row 4).
 
 ## 7. Ledger
 
@@ -145,4 +176,5 @@ The 13b constitution, carried verbatim as this phase's binding principles (`.cla
 
 | When | What |
 |---|---|
+| 2026-12-23 | Round 1 of the opening conversation put to her (three questions, §6); the page committed. |
 | 2026-12-23 | Kickoff: branch and worktree made, the in-flight row on `main` (`a2e6faddb`), VX-24 and VX-47 In Progress, the record opened. Read in: the accepted lineup, her Dec 21 and Dec 23 words, the text format, the export and import code, Lenses, the reader's prototype and its closeout, the two example files. Today's exports of the example poem were produced by the real export code, with a throwaway test that is not committed. |
