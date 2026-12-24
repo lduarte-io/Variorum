@@ -746,6 +746,12 @@ B1 needs a build place and turns for hosted tests; B2 to B4 need the simulator. 
 - One trace left outside the worktree: while checking how a simulator keeps its keychain, a read-only query was made of the file of a stock simulator that was shut down, and SQLite rewrote the small index file beside it (`…-shm`). The database and its log are as they were. The scripts read a copy instead.
 - To clean up at the end of the unit: the device `b-phone-measure`, and both worktrees' `DerivedData`.
 
+**Part 2, the first build** (opened 2026-12-24 16:39; a build place only: no boot, no install, no launch, no test)
+
+- R-A8, the launch check's result beside the count: WRITTEN, UNCOMPILED. `MeasuringFence.launchCheckPassed`, false until the fence has met this launch's own check and refused it.
+- The build: NOT STARTED.
+- The product, read: NOT STARTED.
+
 **The D-3 check, over everything this branch changes, the working tree included** (run before every commit of this turn; this is the last):
 
 ```

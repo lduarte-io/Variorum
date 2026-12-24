@@ -36,6 +36,10 @@ nonisolated final class MeasuringFence: URLProtocol {
     /// is 0 when nothing asked.
     static var refusedRequests: Int { refusals.withLock { $0.requests } }
 
+    /// Whether the fence met this launch's own check and refused it. False until it has. A count of 0 says that nothing
+    /// asked only where this is true, so whatever carries the one carries the other.
+    static var launchCheckPassed: Bool { refusals.withLock { $0.selfCheckRefused } }
+
     /// Registered before anything of the app is made, so no client can be built or used ahead of it.
     static func putUp() {
         URLProtocol.registerClass(MeasuringFence.self)
