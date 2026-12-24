@@ -901,7 +901,7 @@ One fresh Opus reviewer (xhigh), `notes/REVIEW_PROMPT.md` verbatim. Its file is 
 
 #### BATCH 3 RECORD
 
-**BATCH 3 IS OPEN (2026-12-24, opened 11:57). The pins are written and their lines on the old tree recorded; nothing under `Sources` has changed yet. Every row below that is not marked DONE is PENDING.**
+**BATCH 3 IS OPEN (2026-12-24, opened 11:57). The pins are written, their lines on the old tree recorded, and m1's rule is in. Every row below that is not marked DONE is PENDING.**
 
 ##### LIVE STATUS
 
@@ -912,11 +912,11 @@ One fresh Opus reviewer (xhigh), `notes/REVIEW_PROMPT.md` verbatim. Its file is 
 | 1b | M1 (b): the other device's unsent words, the delete's reply lost and heard | DONE: RED in all four cells, the heard ones too; held, 8 known issues naming VX-1436: `LostReplyParagraphTests/wordsTypedElsewhereInAParagraphDeletedAndPutBack` |
 | 1c | M1 (c): the same with the other device's whole round | DONE: GREEN on the old tree, plain: `LostReplyParagraphTests/wordsUploadedElsewhereFromAParagraphDeletedAndPutBack` |
 | 1d | S-1, the confirm: the delete cut after the block's own row | DONE: CONFIRMED, RED on both roads; held, 4 known issues naming VX-1436: `LostReplyParagraphTests/aParagraphWhoseDeleteWasCutBetweenTwoUploadCallsAndPutBack` |
-| 1e | m1: a redone merge and a redone divide, the minted half never synced, B uploads only | RED on the old tree, not held (deliverable 2 turns it green): `LostReplyStructuralActTests/anActMadeAgainReachesAnotherDeviceWholeInOneUpload` |
+| 1e | m1: a redone merge and a redone divide, the minted half never synced, B uploads only | DONE: RED on the old tree, GREEN with deliverable 2, plain: `LostReplyStructuralActTests/anActMadeAgainReachesAnotherDeviceWholeInOneUpload` |
 | 1f | m2: a redone book's own copy | DONE: RED on both roads; held, 4 known issues naming VX-1334 and P-1334-1: `LostReplyStructuralActTests/aBooksOwnCopyMadeAgainAfterItsUndoWentUnheard` |
 | 1g | m3: a new paragraph typed after the put-back | DONE: RED; held, 4 known issues naming VX-1437: `LostReplyStandingRuleTests/aParagraphTypedInAPutBackNoteBeforeItsDeleteHasLanded` |
-| 2 | m1's rule in `refusalMustWait` | NEXT |
-| 3 | m5: the list renamed for what it decides, with its doc | NOT STARTED |
+| 2 | m1's rule in `refusalMustWait` | DONE (this commit), green; its revert is row 5 |
+| 3 | m5: the list renamed for what it decides, with its doc | NEXT |
 | 4 | The comment pass: m2, m3, S-2, the sentence m1 falsified | NOT STARTED |
 | 5 | Red-on-old for deliverable 2, by revert | NOT STARTED; no revert is applied |
 | 6 | The runs | NOT STARTED |
@@ -949,3 +949,9 @@ The second (12:02), with M1 (b), S-1, m2 and m3 held, one assertion to a known i
 The 4 that are not known are m1's.
 
 **How S-1's cut is made, because it decides the outcome.** `sync_push` applies one call whole or not at all, so a delete can be cut only between two CALLS; the pin sends one row a call and loses the first call's reply. The rows of a call never made are not remembered as sent. (The fake's other fault, a connection that dies inside a call, would leave all three remembered: PENDING, a throwaway run to say what that shows.)
+
+##### m1's rule, as built
+
+`refusalMustWait` alone, in the brief's three clauses: a parent's own row waits at version 0 (and `push` sets the flag, as before); this device's own delete of any other row (one step up, its digest held) waits exactly while a parent is put off; any other deleted row waits at version 0. The one thing that moved is a row at version 0 that is this device's own delete, with no parent put off: it no longer waits, so `meetServerRow` keeps it and the next iteration of the same push sends it up. `Sync/Merge.swift` is untouched by it.
+
+**Green** (12:03, the same filter): "Test run with 46 tests in 7 suites passed after 1.977 seconds with 70 known issues." The 70: the put-back pin's 48, pin 7c's 2, and the 20 this batch holds (M1 (b) 8, S-1 4, m2 4, m3 4). Every pin of batches 0 to 2 keeps its result, the version-0 pin, pin 7d and P-1334-B2-1's pin among them.

@@ -435,48 +435,54 @@ public struct SyncEngine: Sendable {
         return report
     }
 
-    /// A refused row whose current state is TOMBSTONED while the local row is
-    /// LIVE at base 0: "my never-acked row was killed before I learned",
-    /// reachable only through a drain whose answers never came (rows travel
-    /// nowhere but by push). It is left enqueued and untouched, what was sent
-    /// of it still remembered, and a download brings the death.
+    /// Whether a refused row waits for a download: left enqueued and
+    /// untouched, what was sent of it still remembered. ASKED FIRST, for every
+    /// table, ahead of whether the row is this device's own upload
+    /// (`meetServerRow`), and only of a row whose current state is TOMBSTONED
+    /// while the local row is LIVE:
     ///
-    /// Landing that tombstone here delivers a death outside SyncSpec §9's
-    /// ordering authority, ahead of any context: the local cascade would take
-    /// the stranded children (tag applications, Journal memberships) that §7
-    /// promises to the keeper, and no repair leg could fire on either device.
-    /// The refusal itself proves the current state sits on the feed beyond our
-    /// cursor, so a later download delivers the death IN seq order, where the
-    /// repairs adjudicate with full context: a tag retirement lands with its
-    /// fold pointer, cascades nothing, and the settle files its stranded
-    /// children under the survivor.
+    /// - A PARENT's own row (`deathTakesAFamily`: a note, a book, a tag)
+    ///   waits at base 0.
+    /// - THIS DEVICE'S OWN DELETE of any other row (its digest held, one step
+    ///   up) waits only while a parent is put off, and then whatever its base.
+    /// - ANOTHER DEVICE'S DELETE of any other row waits at base 0.
     ///
-    /// ASKED FIRST, for every table, ahead of whether the row is this device's
-    /// own upload (`meetServerRow`). Her own delete met by a put-back is this
-    /// shape too, when the delete was the row's first upload: a paragraph of a
-    /// note made, filled and deleted before any sync would be known for this
-    /// device's own and go up live, ahead of the note's delete that has yet to
-    /// land here and take it down. The download brings the note's row first.
+    /// WHY A DEATH WAITS AT BASE 0: "my never-acked row was killed before I
+    /// learned", reachable only through a drain whose answers never came (rows
+    /// travel nowhere but by push). Landing that tombstone here delivers a
+    /// death outside SyncSpec §9's ordering authority, ahead of any context:
+    /// the local cascade would take the stranded children (tag applications,
+    /// Journal memberships) that §7 promises to the keeper, and no repair leg
+    /// could fire on either device. The refusal itself proves the current
+    /// state sits on the feed beyond our cursor, so a later download delivers
+    /// the death IN seq order, where the repairs adjudicate with full context:
+    /// a tag retirement lands with its fold pointer, cascades nothing, and the
+    /// settle files its stranded children under the survivor.
     ///
-    /// ONCE A PARENT IS PUT OFF (`parentPutOff`; `deathTakesAFamily` says which
-    /// rows are parents, and each drains ahead of its children), so is every
-    /// later row of the same push whose current state is this device's own
-    /// delete, one step up, while the local row is live, whatever its version:
-    /// a synced paragraph moved into that note before it was deleted stands
-    /// above version 0 and would go up live the same way. The download then
-    /// decides the family, the parent first. With no parent put off nothing
-    /// more waits, so the rows of a divide or a merge she turned round go up
-    /// together (P-1334-B2-1).
+    /// WHY HER OWN DELETE DOES NOT WAIT: no death lands here. `meetServerRow`
+    /// keeps the row she put back, and this same push sends it up again. So
+    /// the rows of a merge or a divide she turned round go up together, a
+    /// piece never synced among them; that piece alone held back, another
+    /// device would read the note without it until this device's next round.
+    ///
+    /// WHY IT WAITS ONCE A PARENT IS PUT OFF (`parentPutOff`; a parent drains
+    /// ahead of its children): the parent's delete has yet to land here and
+    /// take its family down again. A paragraph of a put-back note, known for
+    /// this device's own, would go up live ahead of that, a live child of a
+    /// note the server holds dead. Its base tells nothing: a paragraph made
+    /// with the note stands at 0, one synced before and moved into it stands
+    /// above (P-1334-B2-1). The download then decides the family, the parent
+    /// first.
     private func refusalMustWait(
         _ db: Database, local: SyncRow, current: SyncRow, parentPutOff: Bool
     ) throws -> Bool {
         guard current.isTombstoned, !local.isTombstoned else { return false }
-        if local.syncVersion == 0 { return true }
-        guard parentPutOff, !Self.deathTakesAFamily(current.table),
-              current.syncVersion == local.syncVersion + 1
-        else { return false }
-        return try SentRows.holds(
-            db, table: current.table, rowID: current.rowID, digest: current.contentDigest)
+        let neverAccepted = local.syncVersion == 0
+        if Self.deathTakesAFamily(current.table) { return neverAccepted }
+        let isOwnDelete = try current.syncVersion == local.syncVersion + 1
+            && SentRows.holds(
+                db, table: current.table, rowID: current.rowID, digest: current.contentDigest)
+        return isOwnDelete ? parentPutOff : neverAccepted
     }
 
     private struct ChunkResult: Sendable {
