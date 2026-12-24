@@ -621,6 +621,9 @@ nonisolated enum MCPPaneCopy {
         // sent; every act on a shelf, on the shelf sent (titled while it
         // resolved).
         case "list_shelves": return "listing a wing\u{2019}s shelves"
+        // What waits at a book's Arrivals, logged on the book sent (untitled,
+        // as every listing is).
+        case "list_arrivals": return "listing a book\u{2019}s Arrivals"
         case "create_shelf": return "making a shelf in \(at)"
         case "rename_shelf": return "renaming " + shelfWords(target)
         case "set_shelf_glyph": return "setting the glyph of " + shelfWords(target)
@@ -830,6 +833,7 @@ nonisolated enum MCPPaneCopy {
         // book's are); a renamed shelf under its NEW name; the rest on the
         // shelf.
         case "list_shelves": return "listed a wing\u{2019}s shelves" + times
+        case "list_arrivals": return "listed a book\u{2019}s Arrivals" + times
         case "create_shelf":
             return n == 1 ? target.map { "made the shelf \($0)" } ?? "made a shelf" : "made \(n) shelves"
         case "rename_shelf": return (target.map { "renamed a shelf to \($0)" } ?? "renamed a shelf") + times

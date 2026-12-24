@@ -266,7 +266,7 @@ One fresh `opus-implementer` per batch; each batch is one unit, none phase-sized
 | # | Piece | Contract | Status |
 |---|---|---|---|
 | B2a-1 | `list_arrivals`: the catalog entry, the read, its wire suite written first | A-1169-5 | DONE. `MCPListArrivalsServerTests` red on the tree before (38 issues in 12 tests, the tool unknown), green after; 14 two-store arms (`arrivalsArms`, `arrivalsAfterProposingArms`), the walk green. One constraint the contract did not foresee, put to the orchestrator and ruled A-1169-9 (PROVISIONAL, P-1169-4 in her bundle) |
-| B2a-2 | Its Activity words in both tenses (`MCPPaneCopy`), its rows on `list_my_activity`, its two-store arms | A-1169-5, G-2, G-7 | NOT STARTED |
+| B2a-2 | Its Activity words in both tenses (`MCPPaneCopy`), its rows on `list_my_activity`, its two-store arms | A-1169-5, G-2, G-7 | DONE. "listed a book’s Arrivals" · "listing a book’s Arrivals", its pin beside `list_wings`' in `MCPWingFacesTests`; the app and its test target compile (`build-for-testing`, `TEST BUILD SUCCEEDED`). That pin's run: PENDING, the Mac window |
 | B2a-3 | The narrow-and-revoke suite: batch 1's four answers and `list_arrivals`, three ways out of reach | §13 O-1, headless | DONE. `MCPNarrowAndRevokeServerTests`: 17 arms in four transcripts (the revoke asked twice, of the note's own grant and of the wing's). Every arm green at once on the current tree: the property held, nothing was fixed. That each arm can go red: PENDING |
 | B2a-4 | The MCP module and the touched core suites, headless; the app target compiled | — | PENDING |
 | B2a-5 | The comment pass; this record brought current; the Mac suites owed, by type name | — | PENDING |
