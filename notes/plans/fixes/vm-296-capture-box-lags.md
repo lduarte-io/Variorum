@@ -338,6 +338,71 @@ result line quoted, the device id, the run commands, and anything you saw in the
 
 *(The implementer's: LIVE STATUS first.)*
 
+**Not done in part one, by the brief:** no test was run, no simulator booted, no app launched. Every count and every
+time below is PENDING until the stage turn; so is every claim that a stand-in or a readout behaves as designed.
+
+#### LIVE STATUS (Unit S, implementer; opened 2026-12-23)
+
+| Piece | State |
+|---|---|
+| The two proposals (the fork reserved for the architect) | WRITTEN below, both PROVISIONAL |
+| The run's own simulator: `vm-296-capture`, an iPhone 17 Pro on iOS 27.0 | CREATED, not booted. Its id is not written here (this repo writes no simulator id); `xcrun simctl list devices \| grep vm-296-capture` gives it |
+| 1 · The counts (`Features/Perf/MobileTapProbe.swift`, one line at each counted site) | NOT STARTED |
+| 2 · The hosted test (`VariorumMobileTests/MobileCaptureBoxTapTests.swift`) | NOT STARTED |
+| 3 · The UI test (`VariorumMobileUITests/MobileCaptureBoxTapUITests.swift`) | NOT STARTED |
+| 4 · The frame-by-frame look | NOT STARTED: a one-tap test and the recording commands in part one, the frames and the table in the stage turn |
+| `build-for-testing`, both schemes; a Release build of the phone app | NOT STARTED |
+| The run commands, in order | NOT STARTED |
+
+#### The two proposals (PROVISIONAL)
+
+**Proposal 1 — how the hosted test stands a keyboard in.** Three roads were weighed:
+
+- **(a) The shell's `heldKeyboard` seam, with the window made shorter.** `heldKeyboard` is a value the shell is built
+  with. Changing it mid-test means building a second shell value from outside: the change arrives as a new parent
+  value (and builds the shell's models again in `init`), not as the shell's own state written inside `withAnimation`,
+  which is one of the two writes this unit exists to count. A shorter window also moves the resting foot the floor
+  compares against. It suits a still picture of the band, which is what its own suite uses it for.
+- **(b) A bottom safe-area inset on the hosting controller, with the keyboard's own notifications posted.** The inset
+  shrinks the room the shell's reader sees. The notifications make the shell's real probe
+  (`MobileKeyboardFloorProbe`) wake, read its own keyboard guide and hand its reading to the shell through the closure
+  the app uses, so `keyboardReading` and then `avoidanceSawKeyboard` are written exactly where the app writes them.
+  `heldKeyboard` is not used.
+- **(c) A real software keyboard in the test host.** The unit-test host raises none reliably
+  (`MobileKeyboardRevealUITests`' header), so a count from it could not become an assertion.
+
+**Chosen: (b).** What it does not reproduce, said beside every number it gives: the inset is the container's and not
+the keyboard's region (the same thing to the three roots, none of which opts out of the keyboard region; not the same
+to Write, so this stand-in is for the roots only), and the moment and the length of the rise are the test's
+constants. So the test runs two arms: the inset arriving **at once** (the count a later unit can assert) and arriving
+**animated** over the keyboard's length (to show whether bodies run once per change or once per frame). The test
+prints where the bar's foot came to rest, so a stand-in that did not reach the layout cannot pass as one that did.
+It attaches the simulator's hardware keyboard first, so no real keyboard can rise beside the stand-in, and it says so
+if one does. The real order and gaps come from the UI test; if they differ, the constants move to match.
+
+**The suite is gated** (`TEST_RUNNER_VM296_TAP=1`), as the her-paths speed suite is: it posts keyboard notifications
+to the whole process and sets the simulator's keyboard attachment, so it should not sit in another run's company
+until the fix's unit decides which of its counts to assert.
+
+**Proposal 2 — how the UI test reads the app.** Four roads were weighed:
+
+- **(a) The app's signposts or the simulator's log.** A UI test on iOS cannot read another process's log; reading it
+  from the Mac afterwards leaves the taps to be matched to the lines by hand, and the counts are not in it.
+- **(b) The app's own timing readout** (Settings ▸ Diagnostics ▸ Timing…). It begins at focus, mixes every tap into
+  one table, holds no counts, and a new count in it would be a line under `Shared/`.
+- **(c) One accessibility element the probe adds to the app's window, only when the UI test's launch environment asks
+  for it (`VARIORUM_TAP_PROBE=1`).** Its value is written when it is asked for, never when something happens, so it
+  causes no view update during a tap. The test taps, waits, and reads it once.
+- **(d) A file the app writes and the test reads.** It works only because the simulator does not hold the two apps
+  apart, and it writes to disk during the thing being timed or needs a second signal to write after it.
+
+**Chosen: (c).** The probe keeps one record per touch: the finger's down and up by the touch's own timestamps (so a
+tap that waited behind a busy main thread shows its wait, which the app's timer cannot), the moment a field took the
+caret and the keyboard's will-show and did-show by UIKit's own notifications, and every counted body with its time.
+The finger is seen by a recognizer that recognizes nothing, blocks nothing and is there only under the same launch
+environment. The control (the Library's search) is read by the same marks, so box and control are compared on one
+clock. **Neither proposal needs a line under `Shared/`, `Features/Write/` or any Release behaviour.**
+
 ## 11. Ledger
 
 | # | Item | Status | Owner |
