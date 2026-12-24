@@ -105,28 +105,46 @@ One operation, one transaction, one structural-undo entry, in the shape `importD
   "opening": "r1",
   "passages": [
     { "id": "p1", "takes": [ { "id": "p1a", "text": "A moth rests on the timetable." } ] },
-    { "id": "p2", "takes": [ { "id": "p2a", "text": "The porter has gone home.\n\nOne blue lamp remains." } ] },
+    { "id": "p2", "callout": { "kind": "callout", "color": "blue", "emoji": "💡" },
+                  "takes": [ { "id": "p2a", "text": "The porter has gone home.\n\nOne blue lamp remains." } ] },
     { "id": "p3", "takes": [ { "id": "p3a", "text": "Your train is early." },
                              { "id": "p3b", "text": "I am late." } ] }
   ],
   "readings": [
-    { "id": "r1", "name": "Default", "picks": { "p3": "p3a" } },
-    { "id": "r2", "name": "Night",   "picks": { "p3": "p3b" } }
+    { "id": "r1", "name": "Original", "picks": { "p3": "p3a" } },
+    { "id": "r2", "name": "Night",    "picks": { "p3": "p3b" } }
   ]
 }
 ```
 
-- **Passages** are the note's blocks in order. Each holds the takes left ticked, in fan order. A passage with one take needs no pick.
-- **Readings** are the named ways through: the note as it reads when published, under a name the author gives it, and each ticked Lens. **Every reading is stored fully resolved (D-5):** it names its take for every passage that has more than one. Nothing in a published file falls back to anything, so no later change to the source can move a published reading, and the file never has to carry a take only so that a fallback can resolve.
-- **`opening`** is the reading a reader starts on.
+- **Passages** are the note's blocks in order. Each holds the takes left ticked, in fan order, and the block's callout frame where it has one. A passage with one take needs no pick, and the Mac writes none; `picks` itself is always there, empty where there is nothing to pick. A block whose every live take is blank is no passage.
+- **Readings** are the named ways through: the note as it reads when published, under a name the author gives it ("Original" until she does: **PROVISIONAL**, hers in the third round), and each ticked Lens. **Every reading is stored fully resolved (D-5):** it names its take for every passage that has more than one. Nothing in a published file falls back to anything, so no later change to the source can move a published reading, and the file never has to carry a take only so that a fallback can resolve.
+- **`opening`** is the reading a reader starts on, one of the ticked ones.
+- **`title`** is absent when the note was never named.
 - A take that no reading picks is still in `takes`, and a reader can choose it. A reader builds its choices from `takes`, never from `readings` alone.
 - A reader's own mix is a set of picks that matches no named reading. It lives in the reader, never in the file.
+- **Ids** are counted over what is published (`p1`, its takes `p1a`, `p1b`; `r1`), so nothing in the numbering says that something was left out, and none is a library's or a working copy's. The same note with the same choices gives the same bytes. Nothing reads a pattern in an id: another writer's may be spelled any way.
 
-**The defaults in the publish sheet (R-24-1):** every live take with words is ticked; every Lens is ticked; the note's own reading is ticked and opens. A blank take starts unticked. An archived take is not offered. Each block keeps at least one take ticked. **PROVISIONAL (P-24-2):** the alternative is to let a whole passage be left out. Where the note's chosen take is unticked, that passage opens on the first ticked take in fan order; where a Lens picks an unticked take, that Lens reads the passage's opening take, and the sheet says so before anything is saved.
+**The defaults in the publish sheet (R-24-1):** every live take with words is ticked; every Lens is ticked; the note's own reading is ticked and opens. A blank take starts unticked. An archived take is not offered.
 
-**Never in a published file:** an unticked take; an archived or deleted take; comments; commits; lineage; saved Versions; tags; the book, the wing or any other note; stars and marks; any library id; any date but the one the author publishes under. Whether take labels, block names, an author line and a date are shown to readers is hers to say (the conversation's third round); until then none is written.
+**Where a choice leaves a gap,** the file is still whole and the sheet is told, before anything is saved, by one notice for each:
 
-**The preview is the file.** The sheet builds the bytes first, then shows them in the same reader a visitor gets, and lists what is in the file and what is left out from those same bytes.
+| The gap | What is published | The notice names |
+|---|---|---|
+| the note's own take on a passage is not ticked | the passage opens on the first ticked take in fan order | each reading that follows the note there, the take it reads in the note, the take it reads when published |
+| a Lens picks a take that is not ticked, or is archived | that Lens reads what the passage opens on | the same |
+| a reading then reads exactly as another ticked one | both, each under its own name | the two readings |
+| every live take of a block is blank | no passage for it, whatever is ticked there | the block |
+
+**Choices that are refused,** each by name: a block with words and no take ticked (**PROVISIONAL (P-24-2)**: the alternative is to let a whole passage be left out); no reading ticked; an opening that is not ticked; the note's own reading ticked with a blank name; a note with no words at all; a tick on something the note does not offer (an archived take, or an id from another read of the note).
+
+**Never in a published file:** an unticked take; an archived or deleted take; comments; commits; lineage; saved Versions; tags; links to the web; locks; the book, the wing or any other note; stars and marks; any library id; any date. Whether take labels, block names, an author line and a date are shown to readers is hers to say (the conversation's third round); until then none is written.
+
+**The preview is the file.** The sheet builds the bytes first, then shows them in the same reader a visitor gets. The list of what is in the file and what is left out is made from those same bytes, decoded, and the note they came from; the two are matched by order and words, since the file holds none of the note's ids. What is left out is counted over the blocks the note reads; what an earlier block or a saved Version holds is counted as that block or that Version.
+
+**The check** refuses a file whole, naming what it found: an id named twice; a passage with no take; a pick of a passage or a take that is not there, or of another passage's take; a reading with no pick for a passage that has several takes; an opening that names no reading; no reading at all; a reading whose name is blank; a known field that is missing or of the wrong type; a field that only a working copy has, at the top level, on a passage, a take or a reading; an unknown `variorum` number or kind. The lines, and the list of a working copy's fields, are agreed with the browser reader's lead (`agreed-with-the-reader.md` §2 and §3): the Mac and the reader refuse the same files.
+
+**Imported into Variorum (R-24-6),** a published file becomes an ordinary note through the working copy's import and its one undo: its passages as blocks, its takes as takes, the opening reading as what the note reads (each block's chosen take and its default), every other reading as a Lens that picks only where it differs from the opening one, the title as the title. The opening reading's name has no place in a note and is not kept. A Lens's date is the import's, since the file has none. Published again with everything ticked, the note gives the same readings.
 
 ## 7. What waits
 

@@ -151,9 +151,9 @@ struct PublishedExchangeFilesTests {
             }
             let (old, new) = (try ReaderPage(after), try ReaderPage(again))
             var takes: [String] = []
-            for (place, (was, is)) in zip(old.passages, new.passages).enumerated() where was.takes.map(\.text) != is.takes.map(\.text) {
-                takes.append("- passage \(place + 1) held " + was.takes.map { PublishingTicks.quoted($0.text) }.joined(separator: " · ")
-                    + "; it holds " + is.takes.map { PublishingTicks.quoted($0.text) }.joined(separator: " · "))
+            for (place, (one, two)) in zip(old.passages, new.passages).enumerated() where one.takes.map(\.text) != two.takes.map(\.text) {
+                takes.append("- passage \(place + 1) held " + one.takes.map { PublishingTicks.quoted($0.text) }.joined(separator: " · ")
+                    + "; it holds " + two.takes.map { PublishingTicks.quoted($0.text) }.joined(separator: " · "))
             }
             try folder.write(
                 [
