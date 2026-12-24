@@ -1,0 +1,278 @@
+//
+//  MobileCaptureBoxTapUITests.swift
+//  VariorumMobileUITests
+//
+//  **ONE TAP INTO THE CAPTURE BOX, WITH A REAL SOFTWARE KEYBOARD** — what it sets
+//  off in the app, and how long each part takes; and the same tap in the
+//  Library's search field as the control. The record is
+//  `notes/plans/fixes/vm-296-capture-box-lags.md` (§3.4 the road as traced by
+//  reading; §10.2 this instrument and the commands that run it).
+//
+//  HOW IT READS THE APP: it launches the app with `VARIORUM_TAP_PROBE=1`, which
+//  turns on the Debug build's `MobileTapProbe` and puts one accessibility element
+//  in the app's window. Its value is the last tap's record as JSON, written when
+//  it is asked for. The test taps, waits with no query in flight, then reads it
+//  once — so nothing the test does falls inside what it measures.
+//
+//  IT JUDGES NO NUMBER. It fails only when the instrument did: no readout, a tap
+//  that gave the field no caret, no software keyboard, a series short of its
+//  runs. The numbers come out as greppable lines, and each tap's record is kept
+//  as an attachment:
+//    `VM296-TAP|ui|<leg>|<series>|n=<taps>|median=…|min=…|max=…|<ms|count>`
+//    `VM296-TAP|ui|<leg>|timeline|tap=<n>|<moments>|<every run>`
+//  **Every duration is a simulator's**, of a Debug build: it is compared with
+//  another run of this test, never with a phone.
+//
+//  THE LEGS: `first` — the launch's first keyboard, kept apart; `box` — the box,
+//  with the app settled between taps; `search` — the Library's search field, the
+//  same way. Between taps a page change takes the keyboard down.
+//
+//  WHAT IT WRITES: nothing. No key is pressed, and an empty box files nothing.
+//
+//  It needs the SOFTWARE keyboard, which it asks for itself, and a DEDICATED
+//  simulator, never the shared suite device; it runs on the `TK2SpikeUITests`
+//  scheme's road, as `MobileKeyboardRevealUITests` does (whose header has the
+//  commands' shape). It is not part of the unit targets' whole-run gates.
+//
+
+import XCTest
+
+@MainActor
+final class MobileCaptureBoxTapUITests: XCTestCase {
+    private var app: XCUIApplication!
+    private static let taps = 7
+
+    func testWhatATapSetsOff() throws {
+        continueAfterFailure = false
+        try launchSettled()
+
+        // THE CONTROL: the app untouched, so a count that grows by itself is seen as such.
+        let before = try record()
+        pause(3)
+        let after = try record()
+        for site in after.totals.keys.sorted() {
+            line("untouched-3s", "\(site)", [Double((after.totals[site] ?? 0) - (before.totals[site] ?? 0))], "count")
+        }
+
+        try legs("first", field: captureBox, taps: 1, restingOn: "Bookcase", leavingTo: "Library")
+        try legs("box", field: captureBox, taps: Self.taps, restingOn: "Bookcase", leavingTo: "Library")
+        goTab("Library")
+        try legs("search", field: librarySearch, taps: Self.taps, restingOn: "Library", leavingTo: "Bookcase")
+        goTab("Bookcase")
+    }
+
+    /// One tap on the box after a still stretch, for a screen recording taken
+    /// from outside (`simctl io … recordVideo`): the launch's first keyboard is
+    /// spent before it, so the LAST rise in the recording is the one to look at.
+    func testOneTapForTheRecording() throws {
+        continueAfterFailure = false
+        try launchSettled()
+        try legs("clip-first", field: captureBox, taps: 1, restingOn: "Bookcase", leavingTo: "Library")
+        pause(3)
+        let box = captureBox()
+        print("VM296-TAP|ui|clip|the tap follows|\(Date().formatted(.iso8601))")
+        let tap = try tapAndRead(box, leg: "clip", number: 1)
+        report("clip", 1, tap)
+        pause(2)
+        goTab("Library")
+        goTab("Bookcase")
+    }
+
+    // MARK: - A leg
+
+    private func legs(
+        _ leg: String, field: () -> XCUIElement, taps: Int, restingOn page: String, leavingTo other: String
+    ) throws {
+        var records: [TapRecord] = []
+        for number in 1...taps {
+            let record = try tapAndRead(field(), leg: leg, number: number)
+            records.append(record)
+            report(leg, number, record)
+            if number == 1 {
+                let keyboard = app.keyboards.firstMatch
+                print("VM296-TAP|ui|\(leg)|the keyboard|\(keyboard.exists ? "\(keyboard.frame)" : "none")")
+            }
+            passKeyboardCard()
+            goTab(other)
+            goTab(page)
+            XCTAssertTrue(app.keyboards.firstMatch.waitForNonExistence(timeout: 4),
+                          "PREMISE: a page change takes the keyboard down (\(leg), tap \(number))")
+        }
+
+        func ms(_ name: String, _ value: (TapRecord) -> Double?) {
+            line(leg, name, records.compactMap(value), "ms")
+        }
+        ms("finger down to handled") { $0.moments["touchDownHandled"] }
+        ms("finger down to caret") { $0.moments["caret"] }
+        ms("finger up to caret") { record in record.gap("touchUp", "caret") }
+        ms("caret to keyboard announced") { $0.gap("caret", "keyboardWillShow") }
+        ms("caret to keyboard up") { $0.gap("caret", "keyboardDidShow") }
+        ms("keyboard up to the last run") { record in
+            guard let up = record.moments["keyboardDidShow"], let last = record.runs.last?.ms else { return nil }
+            return max(0, last - up)
+        }
+        // The app's own span exists for the box alone.
+        if records.contains(where: { $0.appSpanMS != nil }) { ms("the app's own box-to-keyboard span") { $0.appSpanMS } }
+
+        for site in records[0].counts.keys.sorted() {
+            let stages = ["caret", "rise", "settle"]
+            line(leg, "\(site) caret-to-rest",
+                 records.map { record in Double(stages.reduce(0) { $0 + (record.counts[site]?[$1] ?? 0) }) }, "count")
+            for stage in ["beforeCaret"] + stages {
+                line(leg, "\(site) \(stage)", records.map { Double($0.counts[site]?[stage] ?? 0) }, "count")
+            }
+        }
+        XCTAssertEqual(records.count, taps, "\(leg): gathered \(records.count) of \(taps) taps")
+    }
+
+    /// A tap with the app at rest before it and unwatched after it, then its
+    /// record.
+    private func tapAndRead(_ field: XCUIElement, leg: String, number: Int) throws -> TapRecord {
+        XCTAssertTrue(field.waitForExistence(timeout: 5), "the field is on the screen (\(leg), tap \(number))")
+        XCTAssertEqual(app.keyboards.count, 0, "PREMISE: no keyboard is up before the tap (\(leg), tap \(number))")
+        let last = try record().tap
+        pause(2)
+        field.tap()
+        // No query in here: each one walks the app's whole tree on its main thread.
+        pause(2.5)
+        let tap = try record()
+        XCTAssertEqual(tap.tap, last + 1, "INCONCLUSIVE: the record is not this one tap's (\(leg), tap \(number))")
+        XCTAssertNotNil(tap.moments["caret"], "INCONCLUSIVE: the tap gave no field the caret (\(leg), tap \(number))")
+        XCTAssertNotNil(tap.moments["keyboardDidShow"], """
+            INCONCLUSIVE: no software keyboard rose (\(leg), tap \(number)) — this test needs one
+            """)
+        if tap.quietMS < 500 {
+            print("VM296-TAP|ui|\(leg)|tap=\(number)|NOT AT REST: something ran \(Int(tap.quietMS)) ms before the reading")
+        }
+        return tap
+    }
+
+    // MARK: - The readout
+
+    /// `MobileTapSnapshot`'s shape, as the app encodes it.
+    private struct TapRecord: Decodable {
+        struct Run: Decodable {
+            var site: String
+            var ms: Double
+            var value: Double?
+        }
+
+        var tap: Int
+        var moments: [String: Double]
+        var counts: [String: [String: Int]]
+        var runs: [Run]
+        var quietMS: Double
+        var appSpanMS: Double?
+        var totals: [String: Int]
+
+        func gap(_ from: String, _ to: String) -> Double? {
+            guard let start = moments[from], let end = moments[to] else { return nil }
+            return end - start
+        }
+    }
+
+    private func record() throws -> TapRecord {
+        let readout = app.descendants(matching: .any).matching(identifier: "tap-probe").firstMatch
+        XCTAssertTrue(readout.waitForExistence(timeout: 5),
+                      "INCONCLUSIVE: no tap probe in the app — it needs a Debug build launched with VARIORUM_TAP_PROBE")
+        let text = try XCTUnwrap(readout.value as? String, "the tap probe has a value")
+        return try JSONDecoder().decode(TapRecord.self, from: Data(text.utf8))
+    }
+
+    // MARK: - The lines
+
+    private func line(_ leg: String, _ series: String, _ samples: [Double], _ unit: String) {
+        let sorted = samples.sorted()
+        let middle = sorted.count / 2
+        let median = sorted.isEmpty ? 0 : sorted.count % 2 == 1 ? sorted[middle] : (sorted[middle - 1] + sorted[middle]) / 2
+        func form(_ value: Double) -> String { String(format: unit == "ms" ? "%.1f" : "%g", value) }
+        print("VM296-TAP|ui|\(leg)|\(series)|n=\(samples.count)|median=\(form(median))"
+            + "|min=\(form(sorted.first ?? 0))|max=\(form(sorted.last ?? 0))|\(unit)")
+    }
+
+    private func report(_ leg: String, _ number: Int, _ tap: TapRecord) {
+        let moments = tap.moments.sorted { $0.value < $1.value }
+            .map { "\($0.key) \(String(format: "%.1f", $0.value))" }
+        let runs = tap.runs.map { run in
+            "\(String(format: "%.1f", run.ms)) \(run.site)" + (run.value.map { String(format: "(%.0f)", $0) } ?? "")
+        }
+        let text = "VM296-TAP|ui|\(leg)|timeline|tap=\(number)|\(moments.joined(separator: ", "))"
+            + "|\(runs.joined(separator: ", "))"
+        print(text)
+        let kept = XCTAttachment(string: text)
+        kept.name = "\(leg) tap \(number)"
+        kept.lifetime = .keepAlways
+        add(kept)
+    }
+
+    // MARK: - The app and its doors
+
+    /// The app up on the Bookcase, with a software keyboard to raise and nothing
+    /// of the launch still under way.
+    private func launchSettled() throws {
+        MobileKeyboardRevealUITests.setHardwareKeyboard(attached: false)
+        app = XCUIApplication()
+        app.launchEnvironment["VARIORUM_TAP_PROBE"] = "1"
+        app.launch()
+        XCTAssertTrue(app.wait(for: .runningForeground, timeout: 20), "the app came up")
+        passLobby()
+        XCTAssertTrue(door("Bookcase").waitForExistence(timeout: 10), "the shell is up (its bar's Bookcase door)")
+        goTab("Bookcase")
+        pause(10)
+    }
+
+    private func captureBox() -> XCUIElement {
+        let named = NSPredicate(format: "label ==[c] %@", "Quick note")
+        // A wrapping SwiftUI field reads as a text view; a text field is the other thing it could read as.
+        let asView = app.textViews.matching(named).firstMatch
+        return asView.waitForExistence(timeout: 3) ? asView : app.textFields.matching(named).firstMatch
+    }
+
+    private func librarySearch() -> XCUIElement { onScreen(app.textFields) }
+
+    private func door(_ label: String) -> XCUIElement {
+        onScreen(app.buttons.matching(NSPredicate(format: "label ==[c] %@", label)))
+    }
+
+    private func goTab(_ label: String) {
+        let tab = door(label)
+        XCTAssertTrue(tab.waitForExistence(timeout: 5), "the bar's \(label) door")
+        tab.tap()
+        pause(1)
+    }
+
+    /// The first match a finger could reach: the shell keeps its three pages
+    /// alive side by side, two of them off the screen.
+    private func onScreen(_ query: XCUIElementQuery) -> XCUIElement {
+        let first = query.firstMatch
+        _ = first.waitForExistence(timeout: 3)
+        return query.allElementsBoundByIndex.first { $0.isHittable } ?? first
+    }
+
+    /// Before the shell: a fresh library's once-shown cards, pressed through
+    /// (the words are never read or captured).
+    private func passLobby() {
+        let shell = app.buttons.matching(NSPredicate(format: "label ==[c] %@", "Bookcase")).firstMatch
+        let answers = NSPredicate(format: """
+            label CONTAINS[c] 'written them down' OR label ==[c] 'Not now' OR label ==[c] 'Always ask instead' \
+            OR label ==[c] 'OK'
+            """)
+        let deadline = Date().addingTimeInterval(40)
+        while !shell.exists, Date() < deadline {
+            let answer = app.buttons.matching(answers).firstMatch
+            if answer.exists, answer.isHittable { answer.tap() }
+            pause(1)
+        }
+    }
+
+    /// iOS's first-use keyboard card, pressed through while its sentence shows.
+    private func passKeyboardCard() {
+        let sentence = app.descendants(matching: .any).matching(NSPredicate(
+            format: "label CONTAINS[c] 'sliding your finger' OR label CONTAINS[c] 'speed up your typing'")).firstMatch
+        guard sentence.exists else { return }
+        let go = app.descendants(matching: .button).matching(NSPredicate(format: "label ==[c] 'Continue'")).firstMatch
+        if go.exists, go.isHittable { go.tap(); pause(1) }
+    }
+
+    private func pause(_ seconds: Double) { Thread.sleep(forTimeInterval: seconds) }
+}
