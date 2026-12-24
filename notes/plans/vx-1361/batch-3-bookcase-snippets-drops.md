@@ -2,7 +2,9 @@
 
 *The implementer's record. The brief is `notes/plans/fixes/vx-1361-drags-and-doors.md`, "BATCH 3 BRIEF", with the orchestrator's notes for this batch (LIFT given; no app build until BUILDS FREE; one walk serves batches 2 and 3). Nothing here is canon; what canon or another batch should take from it is under FOR THE ORCHESTRATOR.*
 
-**Not done (said first):** NO app build of any kind yet: the 1.7 release is building on this Mac. Every line of code and every pin below is WRITTEN, NOT YET COMPILED. No hosted run, no stage claim, no app launch by this session. Every RED and GREEN is PREDICTED; nothing is walked, and batch 2 was never walked either (its rows ride this walk).
+**Not done (said first):** no hosted run, no stage claim, no app launch by either session of this batch. Every RED and GREEN is PREDICTED, PENDING the window; nothing is walked, and batch 2 was never walked either (its rows ride this walk).
+
+*Two sessions wrote this. The first (to `6f7f6fc48`) wrote every piece without one compile. The continuation read that diff as its reviewer, compiled it and made the window plan exact; what it found is under THE CONTINUATION'S READ.*
 
 ## LIVE STATUS
 
@@ -13,11 +15,13 @@
 | 2 | The seam, kept on the old tree | WRITTEN, NOT YET COMPILED (`62be09aee`) |
 | 3 | The pins | WRITTEN, NOT YET COMPILED (`adbe72af0`) |
 | 4 | The fixes: the Bookcase (`2bbd5da37`) · Snippets (`ae10151c9`) · read back once (the commit after) | WRITTEN, NOT YET COMPILED |
-| 5 | Both trees built, one at a time at background priority; the source pins run headless; the WINDOW PLAN's SHAs | WAITING FOR BUILDS FREE |
+| 5 | The continuation's read of the product diff, before any build | DONE — two edits: the import pin's words (`8fba2177b`), the board's own target (`94c471ac5`) |
+| 5b | The fixed tree, `DerivedData/vx1361-b3` | IN PROGRESS — first build started 02:43 |
+| 5c | The early check for a DEBUG-only name; the old tree, `DerivedData/vx1361-b3-old`; the WINDOW PLAN's SHAs | NOT STARTED |
 | 6 | The window: O1, F1, F2 | PENDING the orchestrator's GO |
 | 7 | The walk (the checklist below, batches 2 and 3) | PENDING its driver |
 
-**What a fresh session does next:** build the fixed tree into `DerivedData/vx1361-b3` (compile fixes each their own commit); make the old tree (THE WINDOW PLAN says how); fill the SHAs; READY.
+**What a fresh session does next:** the first row above that is not DONE.
 
 ## THE TRACES
 
@@ -44,6 +48,11 @@
 - **Snippets** — `BlocksAreaView.importDrop`: batch 2's `PlainImportDrop` on both targets, each lighting itself; the outcome said on the page's own line (`SnippetsAreaModel.say`).
 - **Met on the way:** the page's line drew a refusal in the receipt's ink when a card's older receipt stood behind it, and a page's older words hid a card's newer ones; both would have shown at once with the import speaking there, so the line now knows which it is drawing and a card's act clears the page's words.
 - **Not touched:** what a note's drop does, which books accept a note, the choice sheet, any order rule, `DocumentImporter.swift`'s import, `Shared/`, `Sources/`, the editor. **No DEBUG oracle, probe or trace was added.**
+
+## THE CONTINUATION'S READ (the product diff read once as its reviewer, before the old tree)
+
+1. **A pin still asked for the old words.** `ImportFacesTests.droppedTextLandsInThePoolAsScraps` wanted "Added to the pool.", which P-1361-B3-5 changed; the fixed tree would have failed there. It asks for "Added to Snippets." now (a group its door did not name takes the page's name). `8fba2177b`.
+2. **The board's own target did not share the light it lends.** One outline is set by the board's target and by everything standing on it. A row or a header sets it again as the file moves, so another target's late farewell cannot put it out; the board's own did not, so a file carried off a row onto bare board could go dark there and stay dark, if AppKit tells the row second. The board wears the same target now (`OnBoardDrop` with no drags of its own), and `theOutlineStandsAsAFileCrossesFromARowToTheBareBoard` drives the crossing both ways round. `94c471ac5`. Which of the two AppKit tells first cannot be read off screen; walk row D3 shows it.
 
 ## THE PINS
 
