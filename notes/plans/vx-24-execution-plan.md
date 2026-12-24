@@ -273,7 +273,7 @@ One implementer session per batch. One ladder over the run's whole diff.
 | the export read | DONE — `Queries.workingCopy(_:postID:contents:)` in `Sources/VariorumCore/Queries/WorkingCopyExport.swift`, nil for a note that is not a live post. It reuses the app's own reads of a fan, its commits, comments, tags and Lenses. File ids are numbered after the options are applied, so the numbering never says that something was left out |
 | the import operation | DONE — `Operations.importWorkingCopy(_:wingId:)` in `Sources/VariorumCore/Operations/Operations+WorkingCopyImport.swift`. It checks the value again, then one write: `insertPost`, each block's fan through `copyFan`, locks, commits, comments, block tags, Lenses with their picks, the note's own fields, then its tags through `applyDocumentTags`. A lock and a seal go through their own bodies (`setVariantLockRows`, `sealPost`). One "Import" entry through `registerMintedContainerEntry`. Rows the store orders by `(created_at, id)` get ids that ascend within one date, so equal dates keep their order |
 | the tests and the soak | DONE — `WorkingCopyTests.swift` (22 tests), `WorkingCopySoakTests.swift` (6 seeds by default, `WORKING_COPY_SOAK_SEEDS=N` for more; 150 seeds green before the savepoint change below), `VariorumFileCodecTests.swift` (16 tests), over the example poem in `Support/WorkingCopyFixture.swift`. Teeth check done and restored: ten deliberate breaks (order within one date, a lock, a comment's date, the tag road, the default take, a take's parent, the undo entry, a library id in the file, archived takes with history off, and the savepoint) each failed the test that guards it |
-| the whole core package | PENDING — green before the last change (4,852 tests in the core target, 956 in the MCP target); the closing run is under way |
+| the whole core package | DONE — `swift test`, both targets, on the last code commit: "Test run with 4853 tests in 678 suites passed after 165.453 seconds with 15 known issues." (core; the same 15 as before the last change, none of them this batch's) and "Test run with 956 tests in 166 suites passed after 30.217 seconds." (the MCP door) |
 
 **PROVISIONAL calls** (each with its alternative)
 
@@ -282,6 +282,32 @@ One implementer session per batch. One ladder over the run's whole diff.
 | P-24-B1a-1 | The JSON is indented with its keys in alphabetical order, and a field that says nothing (no name, not locked, no comments) is left out | One compact line, or a hand-written field order with the header first |
 | P-24-B1a-2 | A field this build does not know is passed over. An unknown `variorum` number or `kind` is refused | Refuse any unknown field, so nothing is ever dropped unsaid. It waits on the reader's lead with the memo's §7 |
 | P-24-B1a-3 | Words that land under a seal or a lock with no commit of their own are insured by one quiet savepoint, because the landing runs the app's own seal and lock (AppSpec §9's insurance; Save a Version insures its sealed copy the same way). With history on nothing is added: the source's seal or lock already took it | No savepoint at the landing. Without history, one edit after unsealing would leave the original words nowhere in that library |
+
+**Where the memo was silent, and what was built**
+
+- §5's "a block with no live take" is read as no ACTIVE take (I10). A library can briefly hold a block whose every take is archived (two devices, before sync's repair); the export sends the take it shows as a live one, so the words are never lost and the file is never one the import refuses.
+- The chosen take is left out when the note names none that is in the file (it was deleted, or it is archived and history is off). The block then reads its default, as the app does. The default take is always named.
+- Not in the memo and not carried: whether the note itself is archived (it lands in view), and Canvas positions (the Canvas is in the Debug build only).
+- A block's and a take's own creation dates are the import's. Only a commit's, a comment's and a Lens's are kept.
+- A comment's "edited" is its stored `updated_at`, which Put back and undo/redo also move, so after one of those an unedited comment travels as edited. No screen shows that date on a live comment today.
+
+**What batch 1b needs to know**
+
+1. *Undo does not reach its rows yet.* `registerMintedContainerEntry` tombstones the note, and the cascade reaches only blocks with a LIVE placement. Archived blocks and the blocks a merge or divide left behind have none, and a saved Version is a container of its own. Those need an inverse and a redo of their own on the one stamp (`importBook`'s pair is the shape; `tombstoneNoteFamily` takes a note's Versions with it).
+2. *A lineage link's date must travel*, though the memo's list of dates does not name it. The "this commit is from before the split" warning compares a commit's date with the link's (`Queries.splitDates`, `commitPredatesSplit`). Links stamped with the import's date would make every imported commit look older than the split.
+3. *How the store knows them.* Left behind: live, no live placement, `last_container_id` = the note, `archived_at` NULL (`Queries.preservedOriginals`). Archived: the same with `archived_at` set. Put back to the old place needs the released placement row too, its `deleted_at` equal to `archived_at` for an archived block; without it the block returns at the note's end.
+4. *A saved Version* is recognised by `archived_at` equal to `created_at` plus a `version_of` link to a block of the note, and carries no `entry_date` (`mintNoteVersion`). Its kept date therefore has to be written to both columns.
+5. *Seams left for it.* `mintFileBlock` (import) does not place the block; the caller does. In the export, one block's work is inside `workingCopy`'s loop and wants lifting into a function of (block, chosen take). Lens picks of blocks no longer in the note are dropped today; with those blocks in the file they could stay. Every new id joins the one namespace `validate` checks.
+6. The soak already makes divides, merges and archived blocks; its text-export and readings checks hold whatever 1b adds.
+
+**Noticed, for the doors and for her** (nothing built)
+
+- A working copy of a journal entry lands with its journal profile and its date. If the library has no Journal entry for that day, ⌘J opens the imported note as the day's entry (`Queries.canonicalJournalEntry`'s second tier). Someone else's entry could open as hers.
+- "History" holds earlier wordings, so a sentence deleted from a take is still in that take's commits. The export sheet's tick should say so in plain words.
+- The receiving library tidies old quiet commits by its own setting: by default, those older than 90 days beyond a take's newest ten go at its next tidy, even when the sender's library keeps every one.
+- The file is indented JSON, so a person can open it and read their own words without Variorum.
+
+**For the closeout's canon** (not applied here): one contract line for `importWorkingCopy(_:wingId:)` beside `importDocument` in `notes/OperationContracts.md` and AppSpec §9.
 
 ## 7. Ledger
 
@@ -300,6 +326,7 @@ One implementer session per batch. One ladder over the run's whole diff.
 
 | When | What |
 |---|---|
+| 2026-12-24 | Batch 1a built and green in core: the model and codec, the export read, the import operation, their suites and soak (§6c's record). The app targets' compile is owed. |
 | 2026-12-24 | The provisional format memo written; the units named (§6a), the environment traps (§6b) and batch 1a's brief (§6c) written; the Debug app built for the look. Preflight for batch 1a: `notes/OperationContracts.md` read whole; `notes/QUESTIONS.md` read by search for import, export, the format and Lenses, not whole. |
 | 2026-12-24 | Round 1 answered (R-24-1…3); three calls made for her inside R-24-1 and told to her; round 2 put to her in plain chat and on her questions page. Main at `18ed1f540` merged in. The riders offer put to her. |
 | 2026-12-23 | Round 1 of the opening conversation put to her (three questions, §6); the page committed. |
