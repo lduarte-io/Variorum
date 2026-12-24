@@ -688,3 +688,23 @@ One fresh Opus reviewer (xhigh), `notes/REVIEW_PROMPT.md` verbatim, no framing. 
 **Not in this batch:** anything else in `merge`, the repairs or the two "arriving dead" sets; `m1`'s wording in SyncSpec (the closeout's); VX-1407; VX-1279.
 
 **The record:** LIVE STATUS first; each pin's red line and then its green one; the reverts; the runs; every existing test that had to change and why; anything found outside. Your final message is a short summary pointing at the record. **The environment traps: this file's section 6, binding verbatim.**
+
+#### BATCH 2 RECORD
+
+**OPEN (2026-12-24, 11:05).** A machine-wide build pause is on: nothing is built or run until the orchestrator says builds are free. Until then: the reading, the tests written, this record.
+
+##### LIVE STATUS
+
+| # | Piece | Status |
+|---|---|---|
+| R | Required reading | IN PROGRESS |
+| 1a | The B1 pin (divide, undo, lost reply, redo; the extract shape; both roads), red first | PENDING |
+| 1b | The M1 pin (merge, lost reply, undo; a fanned divide's undo; `revertDiverge`; both roads), red first | PENDING |
+| 2 | Condition 4 asked of `container`, `reading` and `tag` only; the first deferral ahead of case 1; the three doc comments | PENDING (nothing under `Sources` changes before 1a and 1b are seen red) |
+| 3 | The pins that must stand unchanged | PENDING |
+| 4 | The version-0 order's pin (the upload road first; the fake server read between the refused upload and the download) | PENDING |
+| 5 | n2: pin 7e's text cell, read after both stores are reopened | PENDING |
+| 6 | n1: the four comments | PENDING |
+| 7 | The two reverts | PENDING |
+| 8 | The runs (the lost-reply suites; every suite that drives the engine; the randomized test on its defaults and on 1 to 1000; the whole core; `PurgeSweepTeardownTests` alone) | PENDING |
+| 9 | What is OWED to the orchestrator, listed | PENDING |
