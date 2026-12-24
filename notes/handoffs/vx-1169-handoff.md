@@ -1,6 +1,6 @@
 # VX-1169 handoff — what an AI client can ask for (2026-12-24)
 
-**State: built and reviewed; NOT merged.** Three things are still to come and are marked PENDING below: the second Mac test window, the walk on the Debug app's door, and the merge gate.
+**State: built and reviewed; NOT merged.** Two things are still to come and are marked PENDING below: the walk on the Debug app's door, and the merge gate.
 
 ## Your checklist
 
@@ -31,7 +31,7 @@ Reads only: no operation of the app changed, and the only thing an AI's read wri
 The evidence, each line the run's own:
 - **The AI door's whole test module on the final code** (`e28d93fcc`): "✔ Test run with 1020 tests in 175 suites passed after 41.679 seconds." One test is skipped and counted in that number: the measurement that only runs when asked for. Two earlier whole runs that night failed, 13 and then 32 issues, while the machine was under heavy load from other work; 44 of the 45 were time limits, and every failing test passed in another run. They are in the record as failures.
 - **The app's tests, first window** (51 suites, before the review's fixes): "✔ Test run with 441 tests in 51 suites passed after 43.495 seconds."
-- **The app's tests, second window** (56 suites, on the final code): PENDING(window).
+- **The app's tests, second window** (56 suites, on the final code): "✔ Test run with 497 tests in 56 suites passed after 89.810 seconds." It is the first run of the field guide's new sentence and of every description changed late in the run.
 - **The review:** two rounds by a fresh reviewer each. Round 1 found one major problem (an Arrivals reason was left out in a case where the AI could see both books), three minor and two small ones; round 2 found none major, three minor and two small. Every finding was fixed; I checked the last round's fixes line by line. The reviewers read and did not run anything. Records: `notes/plans/fixes/vx-1169-ladder-round1.md`, `notes/plans/fixes/vx-1169-ladder-round2.md`.
 - **"A note taken out of an AI's reach stops showing":** a test suite takes a note away three ways (the share revoked, a wing share narrowed to a book the note is not in, the note made Private) and compares every new answer with a library where the note never existed. It passed at once for everything except the two things the review then found.
 - **The walk on the Debug app** (a real AI client through the app's own door, starting from one shared note and widening, then narrowing and revoking): PENDING(walk).
