@@ -17,7 +17,7 @@
 | Ticket | Priority | What it says | Batch |
 |---|---|---|---|
 | VX-1336 | High | A dragged row's plain-text payload can land as a raw id in a note's text (the Library row, the Pool row, other rows) | 1 |
-| VX-1337 | Medium | Sidebar drops act with no light and no sheet: any string imports a note, and a book row takes a membership silently. Its comment adds: the Open list's row reorder moved nothing in three driven takes; a Pool row held over the sidebar lights nothing | 2 |
+| VX-1337 | Medium | Sidebar drops act with no light and no sheet: any string imports a note, and a book row takes a membership silently. Its comment adds: the Open list's row reorder moved nothing in three driven takes; a Pool row held over the sidebar lights nothing. **Batch 1 found the book row of its walk (leg E6) was the Bookcase's, not a sidebar row** (the kept still; no sidebar row takes a note), so the membership half goes with batch 3 | 2 (the import, the Open list) · 3 (the book row) |
 | VX-1338 | Medium | The "Imported 1 note." receipt in the sidebar's foot never fades | 2 |
 | VX-1357 | Medium | Bookcase drops act without lighting (a book onto a shelf chip; a chip reorder), and a file dropped on a book row shows a raw refusal | 3 |
 | VX-1358 | Medium | Snippets' dashed drop zone takes a file and does nothing, saying nothing | 3 |
@@ -37,7 +37,7 @@
 |---|---|---|---|
 | 1 | **A note row's drag carries a declared type.** No drag that begins in the app publishes plain text unless plain text is what it carries | VX-1336 | Pins red on old: every drag source hands a declared token and no in-app target reads a string as an id (a source walk with a named allow-list); the editor's whole four-step drop refuses the token's pasteboard and its text is unchanged. The walk: a Library row and a Pool row dropped on the sidebar's empty area, into Write's text and on Snippets' zone — nothing minted, nothing typed; a row dropped on a book's row still joins that book |
 | 2 | **The sidebar's drops light where they act and say what they did** | VX-1337 · VX-1338 | Pins red on old for each traced fault; the walk of each drop in both voices, held and dropped. Where a driven drag cannot reach a sidebar target (VX-375), the orchestrator brings her the choice of roads |
-| 3 | **The Bookcase's and Snippets' drops** | VX-1357 · VX-1358 | Pins red on old; the walk: a book over a shelf chip, a chip reorder, a file on a book row, a file on the dashed zone |
+| 3 | **The Bookcase's and Snippets' drops** | VX-1357 · VX-1358 · VX-1337's book-row half | Pins red on old; the walk: a book over a shelf chip, a chip reorder, a note's row over a book's row (lit where it will join, and a line saying it landed), a file on a book row, a file on the dashed zone |
 | 4 | **The grips** | VX-1391 · VX-1359 (and VX-1354 if she adds it) | Pins red on old; the walk in both voices. VX-1391 is beside the editor seam (`Features/Editor/BlockDecor.swift`) |
 | 5 | **Words where a door fails or does nothing** | VX-1362 · VX-1348 | A source sweep pinned (no error's case name or description reaches a Mac face); each reachable face walked; VX-1348 built to her answer (HER QUESTIONS, 2) |
 | 6 | **The other window under a drag** | VX-1339 | A trace first (a DEBUG trace and a two-window walk on today's code). A fix only on a traced mechanism; without one the finding is recorded and returned to her |
@@ -46,7 +46,7 @@ Sizing, said plainly (`notes/PhaseSizingGuidance.md`): six small units, none pha
 
 ## THE CAST
 
-Fable orchestrates and never implements. One `opus-implementer` per batch, fresh, briefed by this file's named sections; fix passes go back to the same implementer while its context allows. One `opus-reviewer` per ladder round, fresh, on `notes/REVIEW_PROMPT.md` verbatim, over the whole run's diff after the last batch closes; it reads `notes/TEXTKIT2_NOTES.md` in full (batch 4 is beside the editor seam). A look is driven by a fresh Opus session and read by the orchestrator from the captures (the VX-1232 precedent, A-1232-9, with one change: a look never runs beside another agent). One agent at a time, always.
+Fable orchestrates and never implements. One `opus-implementer` per batch, fresh, briefed by this file's named sections; fix passes go back to the same implementer while its context allows. One `opus-reviewer` per ladder round, fresh, on `notes/REVIEW_PROMPT.md` verbatim, over the whole run's diff after the last batch closes; it reads `notes/TEXTKIT2_NOTES.md` in full (batch 4 is beside the editor seam). A hosted window is run by the orchestrator's own hands from the batch's WINDOW PLAN. A look is driven by a fresh Opus session when no other agent is live, else by the orchestrator's own hands, and read by the orchestrator from the captures (the VX-1232 precedent, A-1232-9, with one change: an agent never drives a look beside another agent). One agent at a time, always. **A batch's source pins read this worktree's files**, so the next batch's implementer writes nothing under `App/` until the orchestrator's LIFT says the earlier batch's hosted window has run.
 
 ## PREFLIGHT (2026-12-23; said plainly where it was partial)
 
@@ -128,7 +128,7 @@ Open beside this run: VX-1259 (the 1.7 release notes and skills), VX-1334 (`Sour
 - The pointer is `cliclick` (`c:`, `dd:` `dm:` `du:`, `w:`); every key goes through `Tools/WalkKit/keys.sh`. A drag is driven in small steps with waits, and captured WHILE held over each target (the lit line is the evidence), then dropped and captured again.
 - **Every look's checklist carries the seven cases per surface** (OBJECTIONS ON RECORD, OB-2): an eligible drop, a refused drop, a self drop where one exists, a cancel (Esc mid-drag, and a release over nothing), undo after a landed drop where the act has one, text dragged in from another app (TextEdit serves), and one unrelated destination. A case that does not exist on a surface is written as such, never left out.
 - **A driven drag may not reach a drop target in the sidebar** (VX-375, proven on main in October: the image moves, the source's session runs, and no sidebar `.dropDestination` is consulted; VX-1232's leg E did land `.onDrop` imports there). A sidebar row whose landing cannot be driven is reported as NOT DRIVABLE with what was tried — never as a pass, never as a product fault. The orchestrator then brings her the roads: her own hand on the Debug app, or a UI test that drags.
-- Dev-store content is the agents' to dress: make whatever notes, books and shelves the checklist needs through the app's own doors, and say in the record what was made.
+- Dev-store content is the agents' to dress: make whatever notes, books and shelves the checklist needs through the app's own doors, and say in the record what was made. **Notes titled "CMP …" belong to another effort's study: never drag, edit or delete one**; a walk's drag sources are its own throwaway notes. At release the stage holder is told which notes and books the walk made and whether they are still there. TextEdit is quit without saving into iCloud.
 - Captures go ONLY under the ignored `App/Variorum/DerivedData/vx1361-b<N>-screens/`: stills by `walk-cap`; motion by a screen recording of the window's rect, raw and uncut. Name each file for its checklist row. Run `words-guard` before any capture that could include Settings.
 - The driver's report is a table: checklist row · the file(s) · what was done · nothing about whether it "passed". The orchestrator reads the files.
 
@@ -137,8 +137,8 @@ Open beside this run: VX-1259 (the 1.7 release notes and skills), VX-1334 (`Sour
 | # | Item | State |
 |---|---|---|
 | 0 | Kickoff: worktree, branch, the in-flight row on main (`577748a99`), VX-1361 In Progress, announced to the stage holder, this plan | DONE 2026-12-23 |
-| 1 | Batch 1 — a note row's drag carries a declared type (VX-1336) | BRIEFED; the implementer spawned 2026-12-23 |
-| 2 | Batch 2 — the sidebar's drops (VX-1337 · VX-1338) | NOT STARTED; its brief is written when batch 1's accept sides are known |
+| 1 | Batch 1 — a note row's drag carries a declared type (VX-1336) | **BUILT, READY** (the record `notes/plans/vx-1361/batch-1-note-row-token.md`; the fix `4539799e3`, the pins `e62378be7`, the seam `805435a7f`; both trees built). The three source pins were seen red before the fix and green after it, headless; the hosted legs (O1, F1, F2) and the walk are REQUESTED of the stage holder and PENDING. Nothing hosted has run and nothing is walked |
+| 2 | Batch 2 — the sidebar's drops (VX-1337's import and Open-list halves · VX-1338) | BRIEFED 2026-12-24; its implementer reads and traces, and writes nothing under `App/` before LIFT |
 | 3 | Batch 3 — the Bookcase's and Snippets' drops (VX-1357 · VX-1358) | NOT STARTED |
 | 4 | Batch 4 — the grips (VX-1391 · VX-1359) | NOT STARTED |
 | 5 | Batch 5 — words where a door fails or does nothing (VX-1362 · VX-1348) | NOT STARTED |
@@ -158,6 +158,9 @@ None yet.
 ## HER BUNDLE (held for her; each built to the stated default and flipped at her word)
 
 The three kickoff questions (HER QUESTIONS). Every PROVISIONAL a batch makes is added here by the orchestrator when the batch closes.
+
+- **P-1361-B1-1 — what a file, or words from another app, do on a book's row in the Bookcase** (it arrives with batch 1's fix, and is HER QUESTIONS 3's default (a)). Built: the row takes a note's row and nothing else; a file dragged there reaches the Bookcase's own import under it (predicted; the walk's row C6b proves or refutes it), and words from another app are taken by nothing. Before: the row read both as a note id and refused. Alternatives: the file or the words become a note inside that book (new behaviour); the row takes them only to refuse in words of its own.
+- **For her to know (batch 1):** a note's row dragged out of Variorum into another app now drops nothing, where it dropped the raw id.
 
 ## OWED AT THE CLOSE (gathered as the run goes; beyond CLAUDE.md's standing ritual)
 
@@ -193,3 +196,26 @@ The three kickoff questions (HER QUESTIONS). Every PROVISIONAL a batch makes is 
 **The walk checklist you leave in your WINDOW PLAN** covers at least: a Library row and a Pool row, each held over and dropped on (a) the sidebar's empty area, (b) Write's text in a second window, (c) the Snippets area's dashed zone — nothing minted, nothing typed, no "Imported" line; (d) a Library row dropped on a Bookcase book row in a second window — the note joins; (e) the same onto the sidebar row of leg E6. Say for each whether the pointer shows the copy badge during the hold.
 
 **Reserved (STOP-AND-RETURN, beyond the traps' list):** any wish to change what a drop does; any source whose honest payload is unclear (is this text, or an id?); the Snippets rows' `PoolViewModel.dragProvider(blockID:)` if it publishes anything but its own declared type — write down what it publishes and stop before changing it, because the editor's pool branch reads it.
+
+### BATCH 2 BRIEF — the sidebar's drops light where they act and say what they did (VX-1337's import and Open-list halves · VX-1338)
+
+**LIFT first.** Batch 1's source pins read this worktree's files, and its hosted window has not run. Until the orchestrator's message says LIFT you write nothing under `App/`: read, trace, and write your record (`notes/plans/vx-1361/batch-2-sidebar-drops.md`). If you are ready to edit before LIFT, commit the record, push, and end your turn with the words WAITING FOR LIFT.
+
+**The faults, in her terms.** (1) Dropping text or a file on the sidebar makes a note, and nothing lights while she holds it there, so she cannot tell the drop will act. (2) After such a drop, "Imported 1 note." stands in the sidebar's foot until the app quits. (3) Dragging a row of the Open list to reorder it moved nothing in three driven takes.
+
+**Read beside this brief:** batch 1's record whole (`notes/plans/vx-1361/batch-1-note-row-token.md` — its inventory with the IMPORTS column, FOR THE ORCHESTRATOR, the pins you now inherit); the tickets VX-1337 (with its comment) and VX-1338 by title in `~/dev/variorum/notes/TICKETS.md`; `notes/plans/vx-1232/batch-4-look-b.md` rows E1, E5 and the end note of leg E; `notes/plans/vx-1232/batch-4-look-d.md` rows G1, G1b, G1c and I1; `notes/plans/fixes/vx-283-sidebar-library-polish.md` — its FOR A LATER READER and "U2c — THE MAIN-BUILD CONTROL" (a driven drag reaches no sidebar drop target: VX-375); the Bookcase's import drop as the pattern for a lit import (`Features/Shelf/ShelfView.swift`, the `BookcaseImportDrop` delegate with its `targeted` binding and outline; `Features/Import/DocumentImporter.swift`). SurfaceContracts: The app (the sidebar; the Open list and Starred; the status seam's paragraph, whole), Doors to the outside (Import).
+
+**What to build, each on its own traced mechanism and its own red pin.**
+1. **The sidebar's import lights while a drop there would act, and only then** (VX-1337). After batch 1 the only drags that reach it are files and text from outside the app. The light follows the Bookcase's import outline (the false-offer rule: nothing for a drag the door would not take). What the drop does is unchanged.
+2. **The import's words go through the one status seam** (VX-1338): a receipt for what landed, a refusal for what did not, each with the seam's own lifetime under `receipt_style`; nothing left standing in the sidebar's foot. Trace where today's line is written and why it has no lifetime before choosing the road. Where the receipt then shows is PROVISIONAL (`P-1361-B2-<k>`), with the alternative (the foot's own line, given a lifetime) beside it. The words themselves stay as they are unless the seam's vocabulary pins refuse them.
+3. **The Open list's reorder: a trace, and a fix only on a product fault.** VX-375 says a driven drag never consults a sidebar `.dropDestination`, on main itself, so three driven misses prove nothing about her hand. By reading and by the hosted pins (`OpenListDragFaceTests`, `OpenListDragMountTests`, `OpenListDropDoorTests`, `OpenListDropRuleTests`), decide which it is: a product fault you can state as a mechanism and pin red, or no fault found. No fault found is a finding: write what you ruled out and what a hand check would show, and the orchestrator asks her for that check. Never a speculative change to `Features/Library/OpenListDrag.swift`.
+4. **A Pool row held over the sidebar lights nothing** (the ticket's comment): after batch 1 nothing there takes a note's row, so dark is the honest face. Say so in your record with the pin that holds it; build nothing.
+
+**If she adds VX-118** (the sidebar's FILE drops go through the document importer) the orchestrator sends it as a separate message. Until then the sidebar's file drop keeps its plain import, and your record says in one line what a Variorum document dropped there does today.
+
+**The pins.** For 1: the door's lit state as a pure rule or an oracle the mounted column answers (lit for a file or foreign text, dark for a note's token, a book's token and an Open row's token). For 2: the import's receipt reaches the seam as a receipt and nothing writes the foot's line; red on old because the old line never clears. For 3: only if a fault is traced. Batch 1's `DragPayloadTests` allow-list is edited wherever a target's accepted types change, never loosened.
+
+**The walk checklist you leave** carries the seven cases (THE LOOK) for the sidebar's import in both voices: a Finder file and a line of TextEdit text, each HELD over the sidebar's empty area (the light), dropped (the note, the receipt, the receipt gone after its lifetime), cancelled with Esc and by a release outside; ⌥⌘Z after the import; a note's row and a book's row held there (dark); an Open row dragged to another slot (reported as driven or NOT DRIVABLE, never as a pass).
+
+**Reserved (STOP-AND-RETURN, beyond the traps' list):** any change to what the sidebar's drop does with text or a file; any change to the Open list's drop rule without a traced fault; `Features/Import/DocumentImporter.swift` unless VX-118 was added.
+
