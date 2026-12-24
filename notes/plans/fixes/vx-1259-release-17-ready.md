@@ -1,6 +1,6 @@
 # VX-1259 — 1.7 release readiness: the notes, the gate block, her look, the release
 
-**STATUS: THE NOTES CHANGE CLOSED 2026-12-24 (PR #88, merge `c16adaaa2`). HER LOOK AND THE RELEASE ARE OPEN**, in the same session, each at her word. `/run-phase vx-1259`, the Pro. What her look finds and what the release ran are added to this file's last two sections when they happen.
+**STATUS: THE NOTES CHANGE CLOSED 2026-12-24 (PR #88, merge `c16adaaa2`). HER LOOK IS DONE (2026-12-24). THE RELEASE IS OPEN**, in the same session, at her word. `/run-phase vx-1259`, the Pro. What her look found is in HER LOOK; what the release ran is added to THE RELEASE when it happens.
 
 ## FOR A LATER READER
 
@@ -29,7 +29,7 @@
 
 **The evidence lines that matter.** The ladder closed at round 3 with no blocker or major. The wave's product read of the final wording found no false statement about a fix and cleared the merge; its six points are in THE PRODUCT READ. The hosted leg over `WhatsNewTests` and `VersionSchemeTests` on the final tip is quoted under EVIDENCE. Headless: the release-notes guard reads clean, the version guard passes at 1.7, and the gate block is the same text in all three skills.
 
-**Tickets.** VX-1259 closes at the merge. Born: VX-1398 (the find bar's dead-key accent, left without a ticket when VX-1293 closed on R-1259-5), VX-1399 (AppSpec's line about where All wings sits in the wing menu; round 3, finding 4) and VX-1400 (the upgrade-and-send test, to land after the release).
+**Tickets.** VX-1259 closes at the merge. Born: VX-1398 (the find bar's dead-key accent, left without a ticket when VX-1293 closed on R-1259-5), VX-1399 (AppSpec's line about where All wings sits in the wing menu; round 3, finding 4), VX-1400 (the upgrade-and-send test, to land after the release), VX-1404 (dragging a note under another in a book's Outline does not work; from her look), VX-1405 (the Release build compiles again) and VX-1406 (no gate builds the Release configuration).
 
 **Open.** The release itself, which she cleared on 2026-12-24 (R-1259-15, R-1259-16) and which then stopped at its first build: main did not compile in the Release configuration (VX-1405, its own record `notes/plans/fixes/vx-1405-release-build-compiles.md`). The old-client upgrade check she added (R-1259-7), not yet run. The server's access token was dead and she replaced it (THE RELEASE). Done and no longer open: her read of the release notes (R-1259-8), her look (HER LOOK below), her wording review of the Delete Wing sentence (R-1259-14). LIVE STATUS below is the truth about each.
 
