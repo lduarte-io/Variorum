@@ -6,7 +6,7 @@
 
 ## FOR A LATER READER
 
-*Written when the round's fixes have landed and been checked.*
+**The mechanism as settled.** One finding was a behaviour: a waiting row at a book's Arrivals could name, by its present name, a tag the note no longer wears and the book's rule no longer names — taking a tag off a note does not end its wait. **The fix as built:** on a tagged row the tag is named only while the note still wears it or the asked book's stored rule names it, decided once a page from existing reads (`MCPArrivals.notesNamingTheirTag`, `e28d93fcc`). The rest is text: the residual ledger's entry 7 and its opening sentence on dates (`4be40171c`), one count in MCPSpec's THE READS (`7da3ea50f`), two lines of the plan. **The ruling:** A-1169-13, in the plan's §5; PROVISIONAL P-1169-6 for her. **The evidence:** the pin red on the unfixed source ("… failed after 138.820 seconds with 5 issues."), green after ("Test run with 70 tests in 12 suites passed after 122.010 seconds."), a revert for the arm that was green on both trees. **The ladder closed here:** round 2 found no blocker and no major, so no third round was earned; its fixes were checked line by line by the orchestrator (the last section). **Open:** the public paragraph in the residual ledger is one case short and waits for the author's wording.
 
 ## The findings, as the reviewer gave them
 
@@ -167,4 +167,12 @@ No Mac suite is newly owed; the description changed again, so ledger 29's bundle
 
 ## The orchestrator's line-by-line check of this round's fixes
 
-*(Written after the fixes land.)*
+*Read by the orchestrator on 2026-12-24, 07:10 MST, from the commits' own diffs; nothing was re-run.*
+
+- **Finding 1 (`e28d93fcc`), against A-1169-13.** `MCPArrivals.why` takes `namesTag` and says `tag`, and `tag` with `tag_deleted`, only when it is true; nothing else in the row changed. `MCPArrivals.notesNamingTheirTag` decides it for a page's rows at once (`MCPReadTools`: computed over the page before the row loop, so once a page): the stamped tag id and the ids the asked book's stored rule names (`RuleGrammar.tagIDs(of:)`) are both read through `Queries.resolveTags`, a live or a deleted tag reading as its root and an id that resolves to nothing never naming a tag; a note keeps the name when that root is among the rule's, or among the tags it wears now by `Queries.tagsWorn(_:byNotes:)`, the read `list_tags` counts by, on the note or on a block it places. No second spelling of either read; no core file changed. The worn side compares the worn tag's own id with the stamped id's root: `tagsWorn` returns live tags only (its doc: a retired or deleted tag is worn by nothing), so where a note's application still stands on a retired copy the name is left out — a fact omitted, nothing shown; recorded here, not built around. The description says the rule. The pins: the reviewer's sequence and the deleted form red on the unfixed source ("Test run with 20 tests in 2 suites failed after 138.820 seconds with 5 issues.", the fifth a new two-store arm), green after ("Test run with 70 tests in 12 suites passed after 122.010 seconds."); the pin for the ways that keep the name was green on both trees and its proof is the revert ("… failed after 20.253 seconds with 7 issues."). **As disposed.**
+- **Finding 2 (`4be40171c`).** Entry 7 says that the later moment can be a hidden book's; the ledger's opening sentence is qualified for dates and for "one bit"; the public paragraph is untouched and one line under it says it is one case short and waits for the author's wording. **As disposed.**
+- **Finding 5 (`7da3ea50f`).** THE READS says four cases, a malformed stored cause among them. **As disposed.**
+- **Findings 3 and 4** are in the plan (ledger 31 names both sentences and the pin the fix moves; P-1169-B3b-2 is marked superseded).
+- **F-L2-1 (the fix session's own):** a tag's name can also be in a client's reach through the asked book's outflow on `list_books`, or through another readable note that wears the tag; A-1169-13 names neither road, so such a row says the kind alone. Left as ruled: it omits a fact and shows nothing. It rides P-1169-6 to her.
+- **Not checked here and still owed:** the whole MCP module at this code, the Mac suites, the walk.
+
