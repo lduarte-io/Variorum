@@ -346,7 +346,8 @@ struct QuickEntryFileWithoutOpeningModelTests {
                     == "Nothing was filed \u{2014} that's only tags, and a note needs some words.",
                     "\(box.lastError ?? "nothing was said")")
             #expect(spoken(session) == nil, "nothing was filed, so nothing says where")
-            #expect(try await FileRig.livePostIDs(db).isEmpty)
+            let posts = try await FileRig.livePostIDs(db)
+            #expect(posts.isEmpty)
         }
     }
 
