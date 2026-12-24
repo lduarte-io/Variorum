@@ -474,7 +474,14 @@ public struct SyncEngine: Sendable {
     /// note the server holds dead. Its base tells nothing: a paragraph made
     /// with the note stands at 0, one synced before and moved into it stands
     /// above (P-1334-B2-1). The download then decides the family, the parent
-    /// first.
+    /// first: a delete's own row leads the upload that carried it (the drain's
+    /// order) and has not been written since, so the feed serves it ahead of
+    /// the family's.
+    ///
+    /// NOT DECIDED BY IT: a paragraph typed after the put-back. The server
+    /// never held it, so nothing refuses it; it goes up live beside the family
+    /// put off, and once the delete lands its block and its take live on under
+    /// a note in the Trash, on no surface until the note is put back (VX-1437).
     private func refusalMustWait(
         _ db: Database, local: SyncRow, current: SyncRow, parentPutOff: Bool
     ) throws -> Bool {

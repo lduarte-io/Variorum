@@ -67,8 +67,8 @@ extension SyncEngine {
     ///   and its landing is an occasion: `merge` lands it, clears its outbox
     ///   entry, and the tag fold spends a retired copy's colour on exactly
     ///   that (`settleClassColour`).
-    /// - **Not her own delete of a note, a book or a tag she has put back**
-    ///   (`isOwnDeleteMeetingAPutBack`).
+    /// - **Not her own delete of a note, a book or a tag she has put back**,
+    ///   by whatever door (`isOwnDeleteMeetingAPutBack`).
     private func isOwnUploadWithAChangeToKeep(
         _ db: Database, local: SyncRow, server: SyncRow, touched: TouchedRows
     ) throws -> Bool {
@@ -110,6 +110,12 @@ extension SyncEngine {
     /// takes the merge, so the delete wins: a note or a book is whole in the
     /// Trash on one stamp, where one Put back returns all of it, and a tag,
     /// which has no Trash, is deleted.
+    ///
+    /// A note's row can be one row of an act too: one that made a note (a
+    /// book's own copy, a duplicate), undone and then made again. It ends with
+    /// that note in the Trash while the act's other rows stand as she left
+    /// them, so a book given its own copy holds neither the original nor the
+    /// copy until the copy is put back (P-1334-1).
     ///
     /// "Put back" is read as `merge` reads live: a tag the fold retired
     /// PROVISIONALLY in this transaction (B1) counts as the live row it was,

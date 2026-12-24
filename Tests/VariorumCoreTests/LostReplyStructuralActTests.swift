@@ -6,10 +6,15 @@ import Testing
 /// A structural act is several rows, and its undo or redo turns all of them
 /// round at once. When the upload that carried it lost its reply, each of
 /// those rows comes back as this device sent it, some of them dead, and she
-/// has turned the act round since. The rule keeps every one of them as she
-/// left it (`SyncEngine.meetServerRow`): kept for one row and dropped for
-/// another, the act would end in a state that never existed, with words no
-/// surface shows. A placement a merge released is not a deleted note.
+/// has turned the act round since. The rule keeps them as she left them
+/// (`SyncEngine.meetServerRow`): kept for one row and dropped for another, the
+/// act would end in a state that never existed, with words no surface shows. A
+/// placement a merge released is not a deleted note.
+///
+/// One row of an act is the exception: a note's own
+/// (`SyncEngine.ownDeleteStandsOverAPutBack`). An act that made a note, undone
+/// and made again, ends with that note back in the Trash and its other rows as
+/// she left them, which is the last pin here, HELD under P-1334-1.
 ///
 /// The undo and the redo are the real ones (`UndoStack`), on the wire-shaped
 /// road.
@@ -38,8 +43,7 @@ struct LostReplyStructuralActTests {
         let cut: Cut
         let next: NextSync
         /// Whether the minted block had been synced before the undo. If not,
-        /// its FIRST upload is the undo's delete: a refused upload puts it off
-        /// (`refusalMustWait`) and the next download meets it.
+        /// its FIRST upload is the undo's delete, and it comes back at base 0.
         let mintedBlockWasSynced: Bool
         var testDescription: String {
             "\(cut), \(next) first, the minted block \(mintedBlockWasSynced ? "synced before the undo" : "never synced")"

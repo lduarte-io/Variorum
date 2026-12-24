@@ -366,11 +366,11 @@ extension LostReplyStandingRuleTests {
     /// The same order for a paragraph synced long ago: she makes a note, or a
     /// snippets group, moves the paragraph into it and deletes it, all before
     /// a sync; the reply is lost; she puts it back; the UPLOAD comes first.
-    /// The new home's own row is put off at version 0, but the paragraph's
-    /// rows stand at version 1, so it is the home put off ahead of them that
-    /// holds them back (`refusalMustWait`): known for B's own, they would go
-    /// up live ahead of the delete, and at rest the block and the take would
-    /// be alive on no surface under a home in the Trash.
+    /// The new home's own row is put off at version 0, and that alone holds
+    /// back the paragraph's rows, which stand at version 1
+    /// (`refusalMustWait`): known for B's own, they would go up live ahead of
+    /// the delete, and at rest the block and the take would be alive on no
+    /// surface under a home in the Trash.
     @Test(arguments: [ContainerKind.post, .pool])
     func aSyncedParagraphNeverReachesTheServerAheadOfItsNewHomesOwnDelete(kind: ContainerKind) async throws {
         let world = try LostReplyWorld(.upload)

@@ -917,8 +917,8 @@ One fresh Opus reviewer (xhigh), `notes/REVIEW_PROMPT.md` verbatim. Its file is 
 | 1g | m3: a new paragraph typed after the put-back | DONE: RED; held, 4 known issues naming VX-1437: `LostReplyStandingRuleTests/aParagraphTypedInAPutBackNoteBeforeItsDeleteHasLanded` |
 | 2 | m1's rule in `refusalMustWait` | DONE (this commit), green; its revert is row 5 |
 | 3 | m5: the list renamed for what it decides, with its doc | DONE (this commit): `ownDeleteStandsOverAPutBack`, no behaviour change, green |
-| 4 | The comment pass: m2, m3, S-2, the sentence m1 falsified | NEXT (the falsified sentence left with m1's rule, whose doc was rewritten there) |
-| 5 | Red-on-old for deliverable 2, by revert | NOT STARTED; no revert is applied |
+| 4 | The comment pass: m2, m3, S-2, the sentence m1 falsified | DONE (this commit), comments only: m2 in `isOwnDeleteMeetingAPutBack`'s doc and the structural suite's header; m3 and S-2 in `refusalMustWait`'s doc. The falsified sentence ("…go up together") left with m1's rule, whose doc was rewritten there; two comments beside earlier pins said a version-0 row is put off by itself, and are corrected |
+| 5 | Red-on-old for deliverable 2, by revert | ANNOUNCED (below), about to run; if the tree shows a change in `Merge.swift`, `SyncEngine.swift` or a file `ThrowawayTests.swift`, it is this |
 | 6 | The runs | NOT STARTED |
 | 7 | What is OWED to the orchestrator, listed | NOT STARTED |
 
@@ -955,3 +955,11 @@ The 4 that are not known are m1's.
 `refusalMustWait` alone, in the brief's three clauses: a parent's own row waits at version 0 (and `push` sets the flag, as before); this device's own delete of any other row (one step up, its digest held) waits exactly while a parent is put off; any other deleted row waits at version 0. The one thing that moved is a row at version 0 that is this device's own delete, with no parent put off: it no longer waits, so `meetServerRow` keeps it and the next iteration of the same push sends it up. `Sync/Merge.swift` is untouched by it.
 
 **Green** (12:03, the same filter): "Test run with 46 tests in 7 suites passed after 1.977 seconds with 70 known issues." The 70: the put-back pin's 48, pin 7c's 2, and the 20 this batch holds (M1 (b) 8, S-1 4, m2 4, m3 4). Every pin of batches 0 to 2 keeps its result, the version-0 pin, pin 7d and P-1334-B2-1's pin among them.
+
+##### The reverts
+
+**Announced (12:08), to start from the commit that carries this line.** One throwaway build over the committed tree: `SyncEngine.swift` and `Merge.swift` changed so that `VX1334_REVERT=<id>` in the environment picks one behaviour and unset is the committed one, and one uncommitted test file, `Tests/VariorumCoreTests/ThrowawayTests.swift`, for the two shapes the record still owes a run. None of the three is ever committed; restored with `git restore --staged --worktree` on the two sources and the test file removed; then `git status --short` and `git diff` empty.
+
+- `old`: `refusalMustWait` as it stood before deliverable 2 (any deleted row at version 0 waits). Due red: m1's two cells, and nothing else.
+- `ii`: clause (ii) removed literally (this device's own delete judged by clause (iii)). Due red: m1's two cells, and P-1334-B2-1's pin, whose rule is the other half of (ii).
+- `case1`: the own-upload question always answered no, which is today's road on `main`. A control for what M1 (b), S-1, m2 and m3 say of `main`.
