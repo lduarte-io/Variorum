@@ -457,6 +457,52 @@ One implementer session per batch. One ladder over the run's whole diff.
 | the pins, each red on old | NOT-STARTED |
 | the whole core package and the MCP target | NOT-STARTED |
 
+## 6f. Batch 3 — the published file in core
+
+**Brief (self-contained; a fresh implementer works from this section, §6b, the memo's §6 and §8, and the files it names).** It runs after batch 1c.
+
+**Required reading, in full, before any code:** `CLAUDE.md` and its loaded canon · this plan's §1, §3, §6 (R-24-1 and the three calls made inside it, above all), §6b (binding) and this brief · `notes/plans/vx-24/format-memo.md` whole (§6 is this batch's design, §8 its examples) · `notes/SessionResiliencyProtocol.md` · `Sources/VariorumCore/Domain/VariorumFile.swift` and `Queries/WorkingCopyExport.swift` as batches 1a and 1b left them, with their tests and `Support/WorkingCopyFixture.swift`.
+
+**The idea.** Publishing is a PURE function of two values: the note's working copy (which the export read already gives, whole) and the author's choices. No new read of the store, no row written, nothing on disk.
+
+**What to build**, in new files under `Sources/VariorumCore/Domain/` (and additions to `VariorumFile.swift` only where the published kind must share its codec):
+
+1. **The published value and its codec** per the memo's §6: the title, the passages in order (each with its takes left ticked, in fan order, and its callout frame), the named readings, each FULLY RESOLVED (a pick for every passage that has more than one take), and which reading opens. Ids are the file's own, fresh in each publication. Deterministic bytes. A whole-file check that refuses by name: an id named twice, a pick that names no take of its passage, a reading with no pick for a passage that has several takes, an opening that names no reading, no reading at all, an unknown `variorum` number or kind.
+2. **The author's choices**, a plain value: which readings are ticked (the note's own, under the name she gives it for readers, and each Lens), which takes are ticked on each block, and which reading opens.
+3. **The defaults of R-24-1**, as one pure function from a working copy to those choices: every live take that has words is ticked; a blank take starts unticked; an archived take is not offered at all; every Lens is ticked; the note's own reading is ticked and opens. The note's own reading needs a name for readers: the default is "Original" (PROVISIONAL, hers to rename in the conversation's third round).
+4. **The rules when a choice leaves a gap**, each surfaced as a notice the sheet can show BEFORE anything is saved, never silently: a block keeps at least one take ticked (P-24-2; the choices are refused otherwise, naming the block); a block whose every live take is blank is no passage; where the note's chosen take is unticked the passage opens on the first ticked take in fan order; where a Lens picks an unticked or absent take that Lens reads the passage's opening take; a reading that after this reads exactly as another ticked reading does is still published under its own name.
+5. **The list of what is in the file and what is left out**, computed from the published value and the working copy it came from: per passage the takes in and the takes left out, and by count the comments, commits, archived takes, archived and left-behind blocks, saved Versions, tags, block names and take labels that are not in the file.
+6. **Nothing else rides.** No comment, commit, archived or left-behind block, lineage link, saved Version, tag, reference, block name, take label, lock, date or library id is in a published value. (Whether take labels, block names, an author line and a date may be published is hers to say in the third round; build none.)
+
+**Not in this batch:** importing a published file into a library (waits on her second round) · a web page with the reader built in (the same) · any door, sheet or file on disk · any change to the working copy's shape or to an existing file outside this run's own.
+
+**Tests owed** (new suites; the four examples of the memo's §8 are built from the poem through operations, then published through the choices):
+
+- examples 1 to 4 each give the readings the memo's §8 names; example 2's eight steps are walked as a reader would (a set of picks, one passage changed at a time, each named reading restoring its own picks); in example 3 the third ending can be chosen with either opening though no reading picks it; in example 4 changing one passage leaves the other with the same words unchanged;
+- THE BYTES of each example are searched: the second opening (example 1), the set-aside line, the comment, the earlier wording, the other note's name, every take label and block name, every tag, and anything shaped like a library id or a date are absent;
+- the list of what is in and what is left out agrees with the bytes, item by item;
+- the same working copy and the same choices give the same bytes; a different publication of the same note gets ids that do not depend on the library's;
+- **a later edit cannot move a publication:** publish, then change the source (its chosen opening, a Lens pick, a take's words) and read the working copy again — the earlier published value still reads exactly as it did, and a NEW publication differs where the edit says it should;
+- every rule in 4, each by name, with its notice; every refusal of the whole-file check, each by name;
+- the defaults: a blank take unticked, an archived take not offered, every Lens ticked, the note's own reading opening.
+
+**The exchange files.** A test that, when `VX24_EXAMPLES_OUT` names a folder, writes the four examples' bytes there under the names in the memo's §8, so the reader's lead tests the Mac's own output and never a hand-written stand-in.
+
+**End state:** as the earlier batches' — the whole core package green in the foreground with its result line quoted, the record below current, every PROVISIONAL with its alternative (ids `P-24-B3-<k>`), the memo's §6 corrected in place where what you built differs, and what batch 4 (the publish sheet) needs to know.
+
+### Batch 3 record
+
+**LIVE STATUS** (the implementer writes this at its first commit and flips it with each piece)
+
+| Piece | Status |
+|---|---|
+| the published value, its codec and its check | NOT-STARTED |
+| the author's choices and the defaults | NOT-STARTED |
+| the rules where a choice leaves a gap, with their notices | NOT-STARTED |
+| the list of what is in and what is left out | NOT-STARTED |
+| the tests, the byte searches and the exchange files | NOT-STARTED |
+| the whole core package | NOT-STARTED |
+
 ## 7. Ledger
 
 | # | Item | Owner | Status |
@@ -471,7 +517,7 @@ One implementer session per batch. One ladder over the run's whole diff.
 | 9 | The app targets compiled against the new core (owed from batch 1a; no app build while the 1.7 release compiles) | orchestrator | open |
 | 10 | The export sheet's history tick says in plain words that history holds earlier wordings, deleted sentences included; and that the receiving library tidies old quiet commits by its own setting | batch 2, her wording | open |
 | 11 | Canon at closeout: one contract line for the working copy's import beside `importDocument` in `notes/OperationContracts.md` and AppSpec §9 | closeout | open |
-| 12 | Two existing bugs batch 1b noticed, to ticket: a set-aside block that is deleted and then put back returns still marked set aside; putting a deleted block back revives its links to blocks that are still deleted | orchestrator | open |
+| 12 | Two existing bugs batch 1b noticed | orchestrator | filed: VX-1409 (a set-aside block that is deleted and then put back returns still marked set aside) and VX-1410 (putting a deleted block back revives its links to blocks that are still deleted), both Low, Backlog |
 | 13 | The export sheet shows what the history tick adds, by count (saved Versions, earlier blocks), since each saved Version is the whole note again and nothing limits the file's size | batch 2 | open |
 | 8 | Queries added by this run go in files of their own (another run is adding reads in `Queries/` at the same time) | the batches | standing |
 
