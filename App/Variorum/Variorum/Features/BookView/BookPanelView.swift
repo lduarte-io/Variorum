@@ -615,13 +615,17 @@ private struct PanelDropSite: ViewModifier {
             .overlay(alignment: .top) {
                 if lit == .above(lineID) {
                     Rectangle().fill(tokens.ring).frame(height: 2)
+                        #if DEBUG
                         .panelDropLineProbe(BookPanelDropProbe.lineName(above: lineID))
+                        #endif
                 }
             }
             .overlay(alignment: .bottom) {
                 if lit == .below(lineID) {
                     Rectangle().fill(tokens.ring).frame(height: 2)
+                        #if DEBUG
                         .panelDropLineProbe(BookPanelDropProbe.lineName(below: lineID))
+                        #endif
                         // A zero-height frame on the row's foot, its content
                         // top-aligned: the line hangs DOWN from that edge.
                         .frame(height: 0, alignment: .top)
