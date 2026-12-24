@@ -282,7 +282,7 @@ struct BlockGripDropLineTests {
 }
 
 /// The rule's two spellings, by place and by id, over every order of up to five.
-@Suite("ReorderDropRule — one rule, two spellings")
+@Suite("ReorderDropRule — one rule, two spellings", .leftWindowsLetGo)
 struct ReorderDropRuleTests {
     @Test func bothSpellingsSayWhetherTheOrderChanges() {
         for count in 1...5 {
