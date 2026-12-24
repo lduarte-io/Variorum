@@ -10,13 +10,11 @@
   wave's private records in the business repo, its facts brought up to date after the turn. **No fix is briefed or built
   before her own words.** If she chooses the box and the shelf only, the shell's band and keyboard floor are asked
   of her again.
-- **Next, none of it waiting on her:** row K's comment is done. The first stage's ladder (Units S and T) has had
-  its first round (the record's §14.1: no blocker, one major, five minor, four nits, each ruled). Its major: the
-  tap's wait is shown to be the keyboard's own for a later tap only, and the launch's first keyboard is not
-  attributed. So part four of Unit S is owed (§10.8: the review's fixes in the measuring code, and a launch whose
-  first keyboard is a plain field, with one short stage turn), then round 2 with a fresh reviewer. Her answers then decide between the fix (Unit F, a second stage with its own
-  ladder; the orchestrator reads umbrella 5's plan, audit F §1 and §10, the VM-64 record's first section and the
-  box's and the shelf's code itself before it briefs anything) and the close.
+- **Nothing is in hand that does not wait on her.** All three simulator turns have run and are read (the record's
+  §3.11 to §3.13), and the first stage's ladder is closed after two rounds (§14). The record's §9 and its ledger
+  are the current state; read them, not this line, for what is open. Her answers decide between the fix (Unit F, a
+  second stage with its own ladder; the orchestrator reads umbrella 5's plan, audit F §1 and §10, the VM-64
+  record's first section and the box's and the shelf's code itself before it briefs anything) and the close.
 - **Owed before a merge is asked for:** main merged in while no builder is live; the phone's Release compile again
   only if code moves (ask `dec23-stage` first; a comment-only change is shown with `Tools/comment-only` against
   `804a3673c`, the built tree); the phone's test gate under a stage turn; the product read the coordinator starts;
@@ -204,9 +202,8 @@ asked for a simulator turn that has since run.)*
 > §3.11, §3.12, §11 and §14 as the current state; `notes/plans/fixes/vm-296-review-round-1.md`. Verify the record's
 > LIVE STATUS against git before you rely on it. Then tell the stage holder and the wave coordinator in two lines
 > that you have taken over, under the name the coordinator gives you; the claim name stays `vm-296-capture`.
-> What is open is in the record's §9 and its ledger: part four of Unit S (§10.8: the review's fixes in the measuring
-> code and the launch's first keyboard read for a plain field, with one short stage turn) and round 2 of the
-> ladder; her answers to Q-5 and Q-6, recorded in §12 as she gives them; then the fix or the close. Build no fix
+> What is open is in the record's §9 and its ledger, and nowhere else: take it from there. Her answers are
+> recorded in §12 as she gives them; they decide between the fix and the close. Build no fix
 > and brief none before she has answered in her own words. Never use the Variorum MCP tools. Ask her in plain
 > chat, never in a dialog. Her scope does not widen: measure both lags, fix the tap only if today's layout allows
 > it without touching the editor, only trace Open.
