@@ -893,6 +893,24 @@ same commit as each piece; commit per piece, push after each, add by path, no tr
 **Report back (this half) with:** your proposal for item 1 and what you chose; one pointer per piece; the build
 result lines quoted; the comment-only answer; the third turn's commands and its size in minutes.
 
+**The architect's rulings on part four's proposal (2026-12-24, before its build).** The proposal is §10.2's "Part
+four: the launch's first keyboard, proposed".
+- **Reaching the search by one press on the bar's Library door, then the settle; the box's launches pressing the
+  Bookcase door:** ACCEPTED, PROVISIONAL until the third turn shows that no keyboard rose on the way and that each
+  launch was a fresh process.
+- **The two launches beside the six:** ACCEPTED, both outside the series. The one before the six takes the boot's
+  first keyboard, so that cost does not fall on the box's first launch; it also says, as one reading, what a
+  boot's first keyboard costs, which the earlier turns' first readings may have carried (the 04:30 and 07:57
+  launches were each the first after a boot). The one after the six reads the box by way of the Library and back,
+  so a difference between the two series can be laid against the page change the search's launches make.
+- **The checks of item 3 going beyond the brief** (a missing count read as 0; the box's own span line vanishing
+  when no tap had it): ACCEPTED as part of making the checks able to fail.
+- **What the turn cannot tell, said before it runs:** both fields sit inside the app's shell. If the search is as
+  slow as the box as a launch's first keyboard, the extra wait is not the box's own, and the shell and the system
+  stay unseparated; if the box is slower, the difference is the box's. Three launches a side bound how small a
+  difference can be seen.
+- **The turn's size:** 15 minutes are granted by the stage holder; the suite starts only with nine or more left.
+
 ### 10.5 The architect's rulings on Unit S's forks (2026-12-24)
 
 - **How the hosted test stands a keyboard in** (part one's proposal 1: a bottom safe-area inset on the hosting
