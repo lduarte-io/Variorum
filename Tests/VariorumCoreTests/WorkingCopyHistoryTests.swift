@@ -360,6 +360,153 @@ struct WorkingCopyHistoryTests {
         }
     }
 
+    // MARK: - One act, one undo
+
+    /// What stands in `rows` and what died on its own day before: each row's
+    /// `deleted_at`, for the tables that have one.
+    private func deletions(
+        _ rows: [String: [String: [String: DatabaseValue]]]
+    ) -> [String: DatabaseValue] {
+        Dictionary(uniqueKeysWithValues: rows.filter { $0.key != "commit_point" }.values.flatMap { table in
+            table.map { ($0.key, $0.value["deleted_at"] ?? .null) }
+        })
+    }
+
+    /// The note as a file without its comments: reviving a comment moves its
+    /// stored edit date, which the file would say.
+    private func uncommented(_ db: AppDatabase, _ postID: String) throws -> Data {
+        try db.workingCopy(postID, .init(comments: false))
+    }
+
+    @Test func undoTakesBackEveryRowAndRedoReturnsTheSameRows() throws {
+        try withLibrary(seed: 40) { ops, db, stack in
+            let worked = try WorkedPoem(ops)
+            let data = try db.workingCopy(worked.post)
+            let family = [worked.post, worked.early, worked.late]
+            let source = try db.rows(ofFamily: family)
+            let everyBlock = try db.fetchInt("SELECT COUNT(*) FROM block WHERE deleted_at IS NULL")
+            let depth = stack.depth
+            let copy = try ops.importWorkingCopy(try File.workingCopy(from: data))
+            #expect(stack.depth == depth + 1)
+            let ids = [copy.post.id] + copy.versionIDs
+            let landed = try db.rows(ofFamily: ids)
+
+            for _ in 0..<2 {
+                #expect(try stack.undo(with: ops) == "Import")
+                let undone = try db.rows(ofFamily: ids)
+                #expect(undone.ids == landed.ids)
+                // One stamp on every row that was live. A slot released before
+                // the note was sent keeps the day it was released.
+                let before = deletions(landed), after = deletions(undone)
+                let stamps = Set(after.filter { before[$0.key] == .null }.values)
+                #expect(stamps.count == 1 && stamps != [.null])
+                #expect(before.filter { $0.value != .null }.allSatisfy { after[$0.key] == $0.value })
+                #expect(try db.fetchInt("SELECT COUNT(*) FROM block WHERE deleted_at IS NULL") == everyBlock)
+                #expect(try db.rows(ofFamily: family) == source)
+
+                #expect(try stack.redo(with: ops) == "Import")
+                #expect(try db.rows(ofFamily: ids).dropping(["updated_at"]) == landed.dropping(["updated_at"]))
+            }
+            #expect(try uncommented(db, copy.post.id) == uncommented(db, worked.post))
+            #expect(try listed(db, copy.post.id) == listed(db, worked.post))
+        }
+    }
+
+    @Test func whatAnUndoTookBackIsInTheTrash() throws {
+        try withLibrary(seed: 43) { ops, db, stack in
+            let copy = try ops.importWorkingCopy(try File.workingCopy(from: try db.workingCopy(try WorkedPoem(ops).post)))
+            func trash() throws -> [Queries.TrashItem] {
+                try db.read { try Queries.trash($0, now: copy.post.createdAt.addingTimeInterval(3600)) }
+            }
+            let before = Set(try trash().map(\.id))
+            #expect(try stack.undo(with: ops) == "Import")
+            let took = try trash().filter { !before.contains($0.id) }
+            // The note and its Versions, as deleting it by hand lists them, and
+            // a row for each block that had left it (PROVISIONAL P-24-B1b-3):
+            // the Trash folds a block into its note's row by a slot that died
+            // with them, and these blocks' slots were released long before.
+            #expect(Set(took.filter { $0.kind == .note }.map(\.id)) == Set([copy.post.id] + copy.versionIDs))
+            let blocks = took.filter { $0.kind == .block }
+            #expect(Set(blocks.map(\.id)) == Set(copy.archivedBlockIDs + copy.leftBehindBlockIDs))
+            #expect(blocks.allSatisfy { $0.noteID == copy.post.id && $0.noteIsDeleted })
+            #expect(took.count == 3 + 8)
+            // The redo takes them all out of it again.
+            #expect(try stack.redo(with: ops) == "Import")
+            #expect(Set(try trash().map(\.id)) == before)
+        }
+    }
+
+    @Test func undoReachesWhatTheWriterHasMovedSinceAndLeavesWhatIsNoLongerTheNotes() throws {
+        try withLibrary(seed: 41) { ops, db, stack in
+            let data = try db.workingCopy(try WorkedPoem(ops).post)
+            let copy = try ops.importWorkingCopy(try File.workingCopy(from: data))
+            let landedOn = stack.depth
+            func isLive(_ table: String, _ id: String) throws -> Bool { try db.deletedAt(table, id) == nil }
+
+            // A Version made a note of its own; one saved since; a block set
+            // aside put back; one left behind given to another note.
+            try ops.promoteNoteVersion(copy.versionIDs[0], of: copy.post.id)
+            let other = try ops.createPost(title: "Elsewhere").id
+            let (bench, gull) = (copy.archivedBlockIDs[1], try #require(try copy.leftBehindBlockIDs.first {
+                try text(db, $0) == "A gull walks the edge."
+            }))
+            try ops.placeBlock(gull, in: other)
+            _ = try ops.unarchiveBlock(bench)
+            #expect(try stack.undo(with: ops) == "Unarchive Block")
+            _ = try ops.unarchiveBlock(bench)
+            let since = try ops.saveNoteVersion(copy.post.id).post.id
+            while stack.depth > landedOn { _ = try stack.undo(with: ops) }
+            #expect(stack.topLabel == "Import")
+            _ = try ops.placeBlock(bench, in: copy.post.id)
+
+            #expect(try stack.undo(with: ops) == "Import")
+            for id in [copy.post.id, since] + copy.versionIDs { #expect(try !isLive("container", id)) }
+            for id in copy.blockIDs + copy.archivedBlockIDs + copy.leftBehindBlockIDs {
+                #expect(try isLive("block", id) == (id == gull))
+            }
+            #expect(try texts(db, other) == ["A gull walks the edge."])
+
+            #expect(try stack.redo(with: ops) == "Import")
+            for id in [copy.post.id] + copy.versionIDs { #expect(try isLive("container", id)) }
+            for id in copy.blockIDs + copy.archivedBlockIDs + copy.leftBehindBlockIDs {
+                #expect(try isLive("block", id))
+            }
+            #expect(try texts(db, other) == ["A gull walks the edge."])
+        }
+    }
+
+    @Test func undoAndRedoStandAsideWhereTheWriterHasActedSince() throws {
+        try withLibrary(seed: 42) { ops, db, stack in
+            let source = try WorkedPoem(ops).post
+            let data = try db.workingCopy(source)
+            // Deleted by hand first: nothing is left for the undo to take back.
+            let deleted = try ops.importWorkingCopy(try File.workingCopy(from: data))
+            try ops.deleteContainer(deleted.post.id)
+            let gone = try db.rows(ofFamily: [deleted.post.id] + deleted.versionIDs)
+            _ = try stack.undo(with: ops)
+            #expect(try db.rows(ofFamily: [deleted.post.id] + deleted.versionIDs) == gone)
+
+            // Put back from the Trash between the undo and the redo: the note
+            // is hers, and the redo brings the rest of its history to it.
+            let copy = try ops.importWorkingCopy(try File.workingCopy(from: data))
+            #expect(try stack.undo(with: ops) == "Import")
+            try ops.restoreContainer(copy.post.id)
+            #expect(try texts(db, copy.post.id) == texts(db, source))
+            #expect(try uncommented(db, copy.post.id) != uncommented(db, source))
+            #expect(try stack.redo(with: ops) == "Import")
+            #expect(try uncommented(db, copy.post.id) == uncommented(db, source))
+
+            // Deleted again after that Put back: the redo brings nothing to a
+            // note that is not there.
+            let last = try ops.importWorkingCopy(try File.workingCopy(from: data))
+            #expect(try stack.undo(with: ops) == "Import")
+            try ops.restoreContainer(last.post.id)
+            try ops.deleteContainer(last.post.id)
+            _ = try stack.redo(with: ops)
+            for id in last.archivedBlockIDs + last.leftBehindBlockIDs { #expect(try db.deletedAt("block", id) != nil) }
+        }
+    }
+
     // MARK: - What is not in the file
 
     @Test func historyOffLeavesOutEverythingThatLeftTheNote() throws {

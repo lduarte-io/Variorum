@@ -361,8 +361,8 @@ One implementer session per batch. One ladder over the run's whole diff.
 | left-behind blocks and lineage links | DONE — export `leftBehind`, `lineage`; import `insertLinks`; the same suite |
 | saved Versions | DONE — export `addVersions`, `lineage`; import `landVersion`; the same suite (listing, Restore, Promote, a Version whose block was joined, set aside or deleted, a journal entry's Version) |
 | link references | DONE — export `references`, import `insertReferences`; the same suite |
-| undo and redo over every minted row | IN PROGRESS |
-| the tests and the soak | NOT-STARTED |
+| undo and redo over every minted row | DONE — `Sources/VariorumCore/Operations/Operations+WorkingCopyUndo.swift`; the same suite (exact rows both ways twice; after a promote, a Put back, a block moved to another note, a delete by hand). One consequence in the Trash, P-24-B1b-3 below |
+| the tests and the soak | IN PROGRESS — the suites are written with each piece; the soak is next |
 | the whole core package | NOT-STARTED |
 
 **The design, settled before the first line of code** (traced in the files the brief names; a fresh session builds from this)
@@ -372,6 +372,21 @@ One implementer session per batch. One ladder over the run's whole diff.
 - Lineage is one flat list on the note, `lineage`: this block, from that block, `derived` or `version`, by which act, made when. It covers every pair of blocks in the file, a Version's blocks included. Only live links; only when both ends are in the file.
 - A saved Version is a value of its own, holding what `mintNoteVersion` gives one (title, profile, segmentation, floating notes, blocks) and the date it was saved. It lands with `created_at` = `archived_at` = `locked_at` = that date, which is the birth fact the store classifies by. It must be tied to a block of the note by a `version` link: the check refuses a file where it is not, and the export supplies the link where the store only has a dead one (the block it hung on was deleted).
 - Undo is a pair of its own, in `revertImportedBook`'s shape: the note's family through `tombstoneNoteFamily`, then every block the import minted that has no live placement, on the one stamp; the redo revives what is dead on that stamp.
+
+**PROVISIONAL calls** (each with its alternative)
+
+| Id | Built | The alternative |
+|---|---|---|
+| P-24-B1b-1 | The originals of a merge or a divide whose every descendant has been deleted are not in the file. The note's tray moves them to what is leaving, on the deleted block's clock (`Queries.originFamilyClocks`), so to the writer they went with it | Carry them until that clock runs out. The words of a paragraph she deleted would then be in the file she sends |
+| P-24-B1b-2 | A Version hangs on a block of its note. Where that block was deleted, the file hangs it on the note's first block; where the note has no block left at all, the file gives the note one empty block, as marking a blank note as a version does today (`markPostsAsVersions`) | Leave such a Version out of the file, or refuse the export |
+| P-24-B1b-3 | Undo tombstones the blocks that had left the note on the one stamp, as briefed. The Trash then lists each of them as a row of its own under the note, because it folds a block into its note's row only by a placement that died with both | **For the architect:** see "Proposed" below |
+
+**Proposed, not built (it edits two existing files): the Trash after an import is undone** (P-24-B1b-3)
+
+- *Traced.* `Queries.trash`'s block arm leaves a dead block out when one of its placements died on its own stamp together with that placement's note, or when it remembers no home and a placement died on its stamp. A block that had left its note has only a slot released earlier, on another day. So after an undo each such block is a row: on `WorkedPoem`, 11 rows (the note, its two Versions, and 8 blocks) where the undo of a note without history leaves one. A note with a long run of joins has hundreds of such blocks.
+- *The same cause, second face.* Put back on the note's row brings back what was placed and the Versions, not the archived and left-behind blocks (`restoreContainerRows` finds blocks by the same placement). ⇧⌥⌘Z brings back everything.
+- *The fix*, two edits: in `Queries/Trash.swift`'s block arm, leave out a block that died on the exact stamp of the note its `last_container_id` names; in `Operations+Container.swift`'s `restoreContainerRows`, revive the blocks whose home is this note and which died on its stamp without a slot, unplaced as they were. Expired rows are purged by their own stamp either way (`PurgeJanitor`), so nothing is stranded.
+- *Ways round it that were rejected.* Re-stamping the released slots with the undo's stamp hides the rows, and then Put back on the note would revive those slots: every archived and left-behind block would land in the text. A second stamp a moment earlier hides them safely, but breaks the one stamp and would have to be undone when the fix above lands. Leaving the blocks live, as deleting a note by hand does, keeps rows the import minted after its undo.
 
 ## 7. Ledger
 

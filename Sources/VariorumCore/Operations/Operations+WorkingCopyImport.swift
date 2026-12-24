@@ -39,17 +39,18 @@ extension Operations {
     @discardableResult
     public func importWorkingCopy(_ note: VariorumFile.Note, wingId: String = "") throws -> WorkingCopyImport {
         try note.validate()
-        let result = try database.write { db in
+        let (result, blockIDs) = try database.write { db in
             try requireLiveWing(db, wingId)
             return try mintWorkingCopy(db, note, wingId: wingId, now: date.now)
         }
-        registerMintedContainerEntry(label: Self.importUndoLabel, result.post.id)
+        registerWorkingCopyEntry(WorkingCopyMint(
+            postID: result.post.id, versionIDs: result.versionIDs, blockIDs: blockIDs))
         return result
     }
 
     private func mintWorkingCopy(
         _ db: Database, _ note: VariorumFile.Note, wingId: String, now: Date
-    ) throws -> WorkingCopyImport {
+    ) throws -> (WorkingCopyImport, everyBlock: [String]) {
         var post = try insertPost(
             db, title: VariorumFile.name(note.title), profile: note.profile, entryDate: note.entryDate,
             wingId: wingId)
@@ -98,10 +99,11 @@ extension Operations {
         // Last, so a living book hears a whole note.
         let worn = try applyDocumentTags(db, note.tagPaths, to: post.id, wingId: wingId, now: now)
         func landed(_ blocks: [VariorumFile.Block]) -> [String] { blocks.compactMap { landing.blocks[$0.id] } }
-        return WorkingCopyImport(
+        let result = WorkingCopyImport(
             post: post, blockIDs: landed(note.blocks), archivedBlockIDs: landed(note.archivedBlocks.map(\.block)),
             leftBehindBlockIDs: landed(note.leftBehindBlocks.map(\.block)), lensIDs: lensIDs,
             versionIDs: versionIDs, tagIDs: worn.map(\.id), tagPaths: worn.map(\.path))
+        return (result, landing.blocks.values.sorted())
     }
 
     /// What one import has minted so far: file ids → the rows they became.
