@@ -424,7 +424,7 @@ P-1361-B5-1 (the box keeps the tokens and says why) · P-1361-B5-2 (the pad clos
 | B2 | The words: `Registry/OpsRefusalCopy.swift`, `ReadingsViewModel.plainWords` | WRITTEN (`47c1f958d`). Not compiled |
 | B3 | The seventeen lines | WRITTEN (the Bookcase `8b69204ad`, the book page `e6f07106d`, one comment `972f7f051`, the import `f393137ce`). Not compiled |
 | B4 | VX-1348 at both capture doors | WRITTEN (`29c2367fe`). Not compiled |
-| B5 | The copy list | WRITTEN: seven bullets added, the lines of the changed files at their places today, three bullets whose code is gone taken out |
+| B5 | The copy list | WRITTEN: seven bullets added, the import's lines and the books' refusal lines at their places today (the other changed files' bullets keep the places they had before this batch), three bullets whose code is gone taken out |
 | B6 | The left-windows scan, the other source pins read against the diff, the fixed state built, the DEBUG-only sweep, the exact WINDOW PLAN | WAITS for the orchestrator's BUILD FREE |
 | B7 | The window, the old state in place, O1, the way back; the walk | PENDING the orchestrator |
 
@@ -503,3 +503,51 @@ P-1361-B5-1 (the box keeps the tokens and says why) · P-1361-B5-2 (the pad clos
 - **F1**, the pins of the table above, the seven wording suites among them, with `TagsRefusalWordsTests`, `ImportFacesTests`, `CRLFImportDoorTests`, `SidebarImportDropTests`, `SnippetsDropTests`, `CaptureTagDoorsTests`, `CaptureMicrosyntaxTests`, `LaneMoveFacesTests`, `NewNoteInBookTests`, `QuickNoteTests`.
 - **F2**, every suite that mounts a changed face. **O1**, P0's five on the old state, with batch 4's.
 - **The walk:** (g) above stands as written.
+
+---
+
+# THE BUILD SESSION (a fourth session; Part 1, the reading, 2026-12-24)
+
+**Not done (said first):** nothing is compiled and nothing has run. This is a reading of `git diff 1593485f2 HEAD -- App` against the declarations it calls. Every RED and GREEN is still a prediction.
+
+## LIVE STATUS — THE BUILD SESSION
+
+| # | Piece | State |
+|---|---|---|
+| S1 | Every hunk read as a compiler would, product and tests | DONE 2026-12-24 15:37. No line found that will not compile |
+| S2 | The pins read as a reviewer would; the sweep's list against its own patterns | DONE. No pin found that cannot fail, or fails for another reason |
+| S3 | The mends | ONE, in the copy list (two places); no line under `App/` changed |
+| S4 | The left-windows scan as a program, the build, the DEBUG-only text sweep, the exact WINDOW PLAN, O1 | WAITS for BUILD FREE |
+
+**Next, at BUILD FREE:** S4 in that order, with the two additions under "For Part 2" below.
+
+## WHAT THE READING CHECKED
+
+- **The product.** Each call against its declaration. The new enums and the extension are `nonisolated`, so the import's off-main closure and the nonisolated tests may call them. `CaptureWithoutWordsCopy` reads stored properties of a `nonisolated` type. The one pattern `catch` (`smartFilterUnsatisfiable(_, let reason)`) has a plain `catch` after it. Both `switch`es of `PlainImportCopy` end in `default`. `refuse(_:)` has a `String` and an `Error` form, and each changed call hands it a `String`. No caller of the removed `describeImportError` is left.
+- **The words that must not move.** `ShelfViewModel.run` lost its own arm for five shelf and wing cases: none is a books' sentence or a Mac arm, so all five still come from the shared table, word for word. `message` gives every answer it gave.
+- **The tests.** The test target is nonisolated by default, both new suites and their private types compile under that by reading, and the rig that makes their world is the one other suites already use. No test reaches a `private` name. No act runs outside its test's task: the one unstructured `Task` (a page's standing read) is started inside the scope and inherits it, and the import's detached read touches files only (O-1361-5).
+- **The sentences.** Each is the record's table (c), word for word.
+- **The unworded cases,** read off the three source files again: 110 cases, 38 unworded, the pin's 35 and the three chapter cases exactly. The sample list holds every case.
+- **The sweep.** Its list is 121 entries for 113 pairs of file and spelling, 257 sites. Its own nine patterns, run over the 455 files of the Mac app's folder with comment lines blanked, find 257, the same pair by pair. No two files with a site share a name. In the files that hold two kinds, each phrase picks out exactly its own lines. The old state's 26 issues add up as O1's table has them.
+- **The windows.** By reading, neither new file makes a window or names a rig that does; `CaptureMicrosyntaxDoorTests` and `QuickNoteParkTests` gained none. `QuickEntryFileWithoutOpeningTests.swift` carries the trait on its three suites. The scan itself is Part 2's.
+- **The counts.** 42 tests in P0: 2 · 11 · 14 · 7 · 8, as the outline has them; 19 are this batch's, 16 predicted red on old.
+
+## WHAT IT FOUND
+
+1. **The copy list, two places** (`notes/copy-pass/all-user-facing-strings.md`): the bullet of the undo label "Import" pointed at the import's old line, and a second "Import" bullet at a line whose code left that file (it is the open panel's button, in `DocumentImporter.swift`). MENDED. The record's B5 row claimed more than was done and is corrected in place.
+2. **The table of standing source pins above covers the hosted target only.** Four suites of the core package read the Mac app's sources too: `MCPWireNeutralityTests` (it reads `OpsRefusalCopy.swift` by name), `MCPProviderNeutralityTests`, `UndoLabelVocabularyTests`, `OutflowRetirementTests`. By reading the diff trips none: no pronoun and no provider's name in a new literal, no undo label changed, no retired column named. No hosted leg runs them.
+
+## WHAT READING COULD NOT SETTLE
+
+- **The store with a table taken away.** Nothing in the repo renames a table under a finished schema. SQLite rewrites every trigger, the search view and the foreign keys that name it, and refuses the rename if one of them does not parse. If it refuses, the four tests that take a table away (`aFileTheStoreCannotTakeIsSkippedInWords`, `aBookcaseActTheStoreCannotDoSaysThePlainSentence`, `aBookPagesActTheStoreCannotDoSaysThePlainSentence`, `aBookPageThatCannotBeReadSaysSo`) stop at the rename on both sides, with an error that names a trigger or a view and not a face. That is a red for the rig's sake, visible only at run time. The other way to the same fault, if it is needed, is `DROP TABLE` with foreign keys off, or a store closed under the model.
+- **How long the type checker takes** over the sweep's `groups` literal and the sentence that says a count is off. Both are typed; each would be split in two if the compiler complains.
+
+## FOR PART 2
+
+1. The four package suites by filter (`swift test --filter`), headless, no stage.
+2. The rename asked of a real in-memory store first, before a stage slot is spent on it: a throwaway package test or a print-only program, if the orchestrator allows it at BUILD FREE.
+
+## FOR THE ORCHESTRATOR (none built)
+
+- **#127(f)** in `notes/QUESTIONS.md` still says a capture of nothing but tokens files nothing and the box clears. P-1361-B5-1 and -2 take its other form. At the merge.
+- **`notes/SurfaceContracts.md`** says nothing about a capture of tokens alone, so its microsyntax line gains a clause at the merge and loses none.
