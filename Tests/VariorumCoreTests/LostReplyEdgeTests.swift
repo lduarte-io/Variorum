@@ -9,8 +9,9 @@ import Testing
 // across another device's edit, a closed store and a copied library.
 
 /// The rows the rule does NOT keep over: content that came back by another
-/// device's hand, a row still as it was sent, a delete, and every edit
-/// another device made in the gap.
+/// device's hand, a row still as it was sent, her delete of a note or a tag
+/// (with the order its family is judged in), and every edit another device
+/// made in the gap.
 extension LostReplyStandingRuleTests {
     /// Content identical to a sending is not proof: another device changed the
     /// setting B set and changed it back, so the row stands two versions past

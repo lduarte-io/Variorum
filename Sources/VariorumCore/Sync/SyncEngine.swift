@@ -210,9 +210,10 @@ public struct SyncEngine: Sendable {
         /// Rejects merged locally this call (each re-pushes next iteration
         /// or next call).
         public var rejected = 0
-        /// Rejects whose merged row references rows this store has not seen
-        /// yet (a straggler, SyncSpec §5) — left enqueued untouched; a pull
-        /// brings the referent, then the next push retries.
+        /// Rejects put off — left enqueued untouched until a pull brings what
+        /// they wait for, then the next push retries: rows this store has not
+        /// seen yet (a straggler, SyncSpec §5), or a delete in its own place
+        /// in the feed (`refusalMustWait`).
         public var deferred = 0
         /// Phase 13j: rows the server refused as PURGED (the ledger fence)
         /// — outbox entry dropped, local family removed. Never retried.
