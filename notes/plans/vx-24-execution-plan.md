@@ -350,7 +350,7 @@ One implementer session per batch. One ladder over the run's whole diff.
 
 ### Batch 1b record
 
-**NOT DONE in this batch, by the brief:** any app-target file, any file on disk, any door (batch 2); the published kind (batch 3). **OWED:** a compile of the app targets against this core (no app build runs while the 1.7 release compiles).
+**NOT DONE in this batch, by the brief:** any app-target file, any file on disk, any door (batch 2); the published kind (batch 3). No existing source file was edited: the code is batch 1a's three files and one new one, `Operations+WorkingCopyUndo.swift`. **One proposal waits on the architect** (P-24-B1b-3, under "Proposed" below). **OWED:** a compile of the app targets against this core (no app build runs while the 1.7 release compiles).
 
 **LIVE STATUS** (flipped in the same commit as each piece)
 
@@ -363,7 +363,7 @@ One implementer session per batch. One ladder over the run's whole diff.
 | link references | DONE — export `references`, import `insertReferences`; the same suite |
 | undo and redo over every minted row | DONE — `Sources/VariorumCore/Operations/Operations+WorkingCopyUndo.swift`; the same suite (exact rows both ways twice; after a promote, a Put back, a block moved to another note, a delete by hand). One consequence in the Trash, P-24-B1b-3 below |
 | the tests and the soak | the soak DONE — `WorkingCopySoakTests.swift` now runs merges and divides in each form, extract, archive and Put back, Versions with Restore, links to the web and the tray, compares the tray, the Versions pane and each block's splits and origins, checks redo, and ends by putting every archived block back in both notes. 6 seeds by default; 150 green ("Test run with 1 test in 1 suite passed after 594.568 seconds."); `WORKING_COPY_SOAK_SEED=N` runs one. Teeth check done and restored: 22 deliberate breaks (order within one date, a slot's date, a block's place, a link's date and act, a Version's birth fact and seal, what is leaving, the supplied link and block, each tick, a file reference, the archived date, a block's home, and each guard of the undo and the redo). 19 failed a test that guards them at once; three did not, and got tests of their own that fail on them |
-| the whole core package | PENDING |
+| the whole core package | DONE — `swift test`, both targets, on `525a8b504`: "Test run with 4880 tests in 679 suites passed after 152.983 seconds with 15 known issues." (core; the same 15 as before this batch, none of them its own) and "Test run with 956 tests in 166 suites passed after 27.626 seconds." (the MCP door). The batch's own four suites: "Test run with 66 tests in 4 suites passed after 26.357 seconds." |
 
 **The design, settled before the first line of code** (traced in the files the brief names; a fresh session builds from this)
 
@@ -381,14 +381,42 @@ One implementer session per batch. One ladder over the run's whole diff.
 |---|---|---|
 | P-24-B1b-1 | The originals of a merge or a divide whose every descendant has been deleted are not in the file. The note's tray moves them to what is leaving, on the deleted block's clock (`Queries.originFamilyClocks`), so to the writer they went with it | Carry them until that clock runs out. The words of a paragraph she deleted would then be in the file she sends |
 | P-24-B1b-2 | A Version hangs on a block of its note. Where that block was deleted, the file hangs it on the note's first block; where the note has no block left at all, the file gives the note one empty block, as marking a blank note as a version does today (`markPostsAsVersions`) | Leave such a Version out of the file, or refuse the export |
+| P-24-B1b-4 | "Left behind" is what the note's own tray keeps (`Queries.preservedOriginals`). Where a joined block was moved to another note, the blocks it was joined from stay with the first note's working copy, and the other note's has neither them nor the link | Follow the links from every block of the note, whichever note's tray holds the original |
+| P-24-B1b-5 | A Version carries what `mintNoteVersion` gives one, and no tags: the app gives a Version none | Carry a tag someone put on a Version, and land it without telling the living books |
+| P-24-B1b-6 | Undo of the import also takes a Version that was promoted to a note of its own since: the import made it | Leave a promoted Version standing |
 | P-24-B1b-3 | Undo tombstones the blocks that had left the note on the one stamp, as briefed. The Trash then lists each of them as a row of its own under the note, because it folds a block into its note's row only by a placement that died with both | **For the architect:** see "Proposed" below |
 
 **Proposed, not built (it edits two existing files): the Trash after an import is undone** (P-24-B1b-3)
 
 - *Traced.* `Queries.trash`'s block arm leaves a dead block out when one of its placements died on its own stamp together with that placement's note, or when it remembers no home and a placement died on its stamp. A block that had left its note has only a slot released earlier, on another day. So after an undo each such block is a row: on `WorkedPoem`, 11 rows (the note, its two Versions, and 8 blocks) where the undo of a note without history leaves one. A note with a long run of joins has hundreds of such blocks.
-- *The same cause, second face.* Put back on the note's row brings back what was placed and the Versions, not the archived and left-behind blocks (`restoreContainerRows` finds blocks by the same placement). ⇧⌥⌘Z brings back everything.
+- *The same cause, second face.* Put back on the note's row brings back what was placed and the Versions, not the archived and left-behind blocks (`restoreContainerRows` finds blocks by the same placement). ⇧⌥⌘Z brings back everything. Put back on one of the block rows after that lands the block at the note's end, and a set-aside one lands there still marked as set aside (the existing bug under "Noticed").
 - *The fix*, two edits: in `Queries/Trash.swift`'s block arm, leave out a block that died on the exact stamp of the note its `last_container_id` names; in `Operations+Container.swift`'s `restoreContainerRows`, revive the blocks whose home is this note and which died on its stamp without a slot, unplaced as they were. Expired rows are purged by their own stamp either way (`PurgeJanitor`), so nothing is stranded.
 - *Ways round it that were rejected.* Re-stamping the released slots with the undo's stamp hides the rows, and then Put back on the note would revive those slots: every archived and left-behind block would land in the text. A second stamp a moment earlier hides them safely, but breaks the one stamp and would have to be undone when the fix above lands. Leaving the blocks live, as deleting a note by hand does, keeps rows the import minted after its undo.
+
+**Where the memo was silent, and what was built**
+
+- A block out of the note carries where it stood as a count of the note's blocks before it. One that had no place of its own takes the note's end.
+- A left-behind block carries its place too. Nothing in the app reads it today; it is there because the two lists have one shape.
+- An address is carried when it names a host, which is what the reference panel's own door asks. Anything else is left out of a file and refused in one.
+- Files hold no cycle check on lineage links: a library can hold one after a sync race, every read of lineage is bounded against it, and a refusal would keep that note from being sent at all.
+
+**What batch 2 needs to know**
+
+1. *The calls.* `Queries.workingCopy(_:postID:contents:)` → `VariorumFile.data(for:)` to send, after the note's pending typing has landed; `VariorumFile.workingCopy(from:)` → `Operations.importWorkingCopy(_:wingId:)` to open. Both checks throw `VariorumFile.Failure`; it has four new cases or places since batch 1a (`linkNotInFile`, `duplicateLink`, `versionNotLinked`, and `malformed` at the new lists), and every case needs a plain sentence.
+2. *Telling the file from the text format.* `notJSON` and `notAVariorumFile` mean "not this format": hand the file to the text importer. Every other failure means it is a Variorum file and something is wrong with it: say so, and do not import its bytes as text.
+3. *The receipt can say what came.* `WorkingCopyImport` names the blocks, `archivedBlockIDs`, `leftBehindBlockIDs`, `versionIDs`, Lenses and tags. The value itself has the counts before a file is saved, for the export sheet (`note.versions.count`, `note.archivedBlocks.count`).
+4. *Undo is one entry, "Import",* and the bulk door folds several into one as it does today.
+5. *Size.* Each saved Version is the whole note again, and a merge or a divide leaves whole blocks behind, so the history tick can multiply a file's size. Nothing here limits it.
+6. *The app targets have not been compiled against this* (owed since batch 1a).
+
+**Noticed, for the doors and for her** (nothing built)
+
+- **The history tick sends more than earlier wordings.** A saved Version holds the whole note as it was, so a paragraph she deleted last month is in the file if a Version from before it is. Ledger row 10's sentence should cover it, and a count beside the tick ("3 saved Versions") would let her see it.
+- **An existing bug, not this batch's:** a block that was set aside, then deleted, then Put back lands in the note still marked as set aside. `restoreBlock` never clears `archived_at`, so the block is in the note and `archiveBlock` refuses it from then on (`blockAlreadyArchived`). Seen in a probe on this branch: `restoreBlock` answered `endOfNote`, the row had a live slot and its `archived_at`. The Mac's tray offers no Delete on a set-aside block, so today the way to it is through an undone import (above); the other doors were not checked. It wants a ticket.
+- **A second one, smaller:** putting a deleted block back revives its links to blocks that are still deleted (`flipBlockCascadeTombstones` asks only for the stamp), so "this commit is from before the split" can stay on a block whose other half is gone. The soak met it.
+- An unedited comment reads as edited in a file made after an undo and redo of the import (batch 1a's note on `updated_at`, met again here).
+
+**For the closeout's canon** (not applied here): the one contract line for `importWorkingCopy(_:wingId:)` (ledger row 11) says that the saved Versions and the blocks that left the note land with it, on their own dates, and that its undo reaches them.
 
 ## 7. Ledger
 
@@ -410,6 +438,7 @@ One implementer session per batch. One ladder over the run's whole diff.
 
 | When | What |
 |---|---|
+| 2026-12-24 | Batch 1b built and green in core: archived and left-behind blocks, lineage links, saved Versions, link references, and an undo that reaches all of it (§6d's record). One proposal for the architect: what the Trash shows after an import is undone (P-24-B1b-3). |
 | 2026-12-24 | Batch 1a built and green in core: the model and codec, the export read, the import operation, their suites and soak (§6c's record). The app targets' compile is owed. |
 | 2026-12-24 | Batch 1a DONE and checked by the orchestrator (the working copy of a note in core; its record in §6c); batch 1b briefed (§6d). No app build runs while the 1.7 release compiles. |
 | 2026-12-24 | The provisional format memo written; the units named (§6a), the environment traps (§6b) and batch 1a's brief (§6c) written; the Debug app built for the look. Preflight for batch 1a: `notes/OperationContracts.md` read whole; `notes/QUESTIONS.md` read by search for import, export, the format and Lenses, not whole. |
