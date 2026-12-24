@@ -445,8 +445,8 @@ public struct SyncEngine: Sendable {
     ///
     /// - A PARENT's own row (`ownDeleteStandsOverAPutBack`: a note, a book, a
     ///   tag) waits at base 0.
-    /// - THIS DEVICE'S OWN DELETE of any other row (its digest held, one step
-    ///   up) waits only while a parent is put off, and then whatever its base.
+    /// - THIS DEVICE'S OWN DELETE of any other row (`isOwnUpload`) waits only
+    ///   while a parent is put off, and then whatever its base.
     /// - ANOTHER DEVICE'S DELETE of any other row waits at base 0.
     ///
     /// WHY A DEATH WAITS AT BASE 0: "my never-acked row was killed before I
@@ -493,10 +493,7 @@ public struct SyncEngine: Sendable {
         guard current.isTombstoned, !local.isTombstoned else { return false }
         let neverAccepted = local.syncVersion == 0
         if Self.ownDeleteStandsOverAPutBack(current.table) { return neverAccepted }
-        let isOwnDelete = try current.syncVersion == local.syncVersion + 1
-            && SentRows.holds(
-                db, table: current.table, rowID: current.rowID, digest: current.contentDigest)
-        return isOwnDelete ? parentPutOff : neverAccepted
+        return try isOwnUpload(db, local: local, server: current) ? parentPutOff : neverAccepted
     }
 
     private struct ChunkResult: Sendable {
