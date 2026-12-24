@@ -975,6 +975,22 @@ later session: the mark reads right and the keyboard goes away as built (checks 
 | J · The second turn (the whole tap suite, the Open suite, one recorded Open) | RUN 2026-12-24, 07:51 to 08:12:00, whole: both suites and the recorded Open GREEN, each on its first run; the device shut down, the claim released seven minutes before its end. The four checks, the readings, the frame table and what stands are under "The second readings"; every printed line in `notes/plans/fixes/vm-296-second-readings.txt` |
 | K · The comment on the element that puts the keyboard away (`keyboardAway` in the probe) | DONE 2026-12-24, the comment corrected in place. It said no door of the app's is under the element, which is false: the element covers 2 to 18 points from the left edge, 300 to 316 down, and the pages' rows start 8 points in, so a row at that height has its first points under it. This row's own premise was false too: the turn's library had two books, and the run was not affected only because their rows end higher on the page. A comment and nothing else (`94b572816`); nothing built, nothing run. `Tools/comment-only --base 804a3673c -- App/Variorum` answers `comment-only: YES — 1 changed Swift file(s), each identical with comments stripped`, so the 05:18 products and the Release compile still stand for today's code |
 
+#### LIVE STATUS (part four, implementer; opened 2026-12-24)
+
+**Not done yet:** nothing of this part is compiled and nothing has run. Builds are paused on this machine; a row that says
+WRITTEN has not been through the compiler.
+
+| Piece | State |
+|---|---|
+| L · The proposal for the launch's first keyboard | WRITTEN and committed before the piece was built ("Part four: the launch's first keyboard, proposed", below); PROVISIONAL |
+| M · The launch's first keyboard, for the box and for the Library's search (a UI test class of its own) | NOT STARTED: the design is the proposal |
+| N · The hosted test's comments, true to what the run showed | NOT STARTED |
+| O · The three "gathered its runs" checks | NOT STARTED: each to check the samples of the series it prints and name the short one |
+| P · The probe's header | NOT STARTED |
+| Q · `build-for-testing`, the UI scheme and then the hosted one, Debug | HELD: waits for "builds free" |
+| R · The third turn's commands | NOT STARTED |
+| S · The third turn | NOT RUN: waits for a claim |
+
 #### The two proposals (PROVISIONAL)
 
 **Proposal 1 — how the hosted test stands a keyboard in.** Three roads were weighed:
@@ -1740,6 +1756,57 @@ after the press and its keyboard was up at 1324)
 - *Her phone:* nothing here is its number. The Open made there with the keyboard already away is still the sitting's to read.
 
 Every printed line, all three runs, is in `notes/plans/fixes/vm-296-second-readings.txt`.
+
+#### Part four: the launch's first keyboard, proposed (PROVISIONAL)
+
+*(Written before the piece was built. It needs no line in the app.)*
+
+**How a launch reaches the Library's search.** Three roads were weighed.
+
+- **(a) The bar's Library door, pressed once, then the settle.** A page change gives the caret to nothing, and the search takes it
+  only from a tap on it or from its glyph. The test shows this and does not assume it: the probe begins a record at each touch,
+  so the record begun by that press holds every keyboard notice since, and it must hold none.
+- **(b) A swipe to the page.** The same page change by a longer touch, which a test repeats less evenly.
+- **(c) The app launched on the Library.** The app always opens on the Bookcase and remembers no page, so this needs a line in
+  the app.
+
+**Chosen: (a).** The box's launches press the Bookcase door, as the tap suite's launch does. On the Bookcase that press does nothing
+(`selectPage` returns at once). So both launches have one press on the bar behind them, and one difference is left besides the field:
+the search's launch has changed its page.
+
+**How long "settled" is.** The tap suite's own waits for its first tap, for both fields: one second after the door, ten more, the
+record read, three more, the record read again, two more, the tap. That is sixteen seconds in which the test does nothing, about
+twenty with its reads. What is left of the launch by then is not assumed either: each launch prints how long before the tap a counted
+body last ran, and says so when it is under a second.
+
+**The same look-up for both.** A test's look-up walks the app's tree on its main thread. The tap suite looks for the box three times
+over about three seconds, by a kind it is not, and finds the search at once. Here one look-up finds either: the one text field a finger could
+reach on the page. Its name is read before the tap, so a launch that found the other field fails.
+
+**Two launches beside the six, each one row of a list and easy to take out.**
+
+- **One before them, apart.** In the first turn the first such launch was the slowest (654 ms from the touch to the announcement, then 412 and
+  321). Its window was spoiled and its library new, so nobody can say it was the boot; but the order box, search, box would lay any such cost on the
+  box alone. So a launch before the six spends the boot's first keyboard on each field, the box's and then the search's. It is printed
+  under a name of its own and is in neither series. Its box reading is reached as the second turn's first reading was.
+- **One after them, apart.** The box again, reached by way of the Library and back. If the search's launches read quicker than the box's,
+  this is the reading that says whether the page change was the reason. One reading, in neither series.
+
+**Between two launches** the keyboard is put down by the probe's own element, the same act for both fields; the app is ended and seen
+not running; two seconds; then the next launch. So every box launch follows a search's keyboard, and every search launch a box's.
+
+**That each launch is a fresh process** is checked, not taken from the launch call: the probe numbers its records from the process's
+start, so before the tap there has been the start's record and one for each door pressed, and no more.
+
+**A launch that goes wrong does not cost the others.** What failed is recorded, the run goes on to the next launch, and it ends red
+with its short series named.
+
+**What it prints.** For each launch one line (its number, its field, its clock time, the six times of the series, how long it had been
+still) and the same whole timeline the tap suite prints. Then, series by series, the box's three launches and under them the
+search's: touch to caret, caret to announced, touch to announced, announced to up, touch to up, the main thread's longest hold from the
+touch to up, its holds together from the touch to the announcement, and the counts.
+
+**Its size:** about forty seconds a launch, eight launches: five to six minutes.
 
 ## 11. Ledger
 
