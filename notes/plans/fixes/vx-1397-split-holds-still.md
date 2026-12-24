@@ -629,6 +629,8 @@ This answers the objection on the record: shape B should not be built without a 
 
 **LIVE STATUS**
 
+**Repair written at 09:07; the clean build starts when a slot opens.**
+
 *Not done in this batch so far: part 1 of the clean run is RED BY NAME and has to run again whole; two of the 38 new pins are red; none of the three reverts has run, so every "red on the old code" is PENDING.*
 
 | Piece | State |
@@ -643,12 +645,12 @@ This answers the objection on the record: shape B should not be built without a 
 | `main` merged into the branch | DONE, `f36cc3cec` (`main` at `7c961d4c9`: `a5b970bd1` and one notes-only commit after it), no conflict |
 | The phone target still compiles | YES: `xcodebuild build -scheme VariorumMobile -destination 'generic/platform=iOS Simulator'`, no simulator booted: `** BUILD SUCCEEDED **`, 03:55. The phone's own suites are not run here |
 
-**Builds are free for this run since 05:05.** (The orchestrator stopped the first build of `v1` at 04:21 by its own process id, for another effort's timed tests: its log ends `** TEST BUILD INTERRUPTED **`, `EXIT 75`, which is that stop and not a build error.) **No revert is in flight; the tree is clean.** (Builds were paused from 07:45 to 08:44.) Next: the two red pins traced and repaired, then all four products built again, since `clean` and `v1` below hold the pin that crashes its host.
+**Builds are free for this run since 05:05.** (The orchestrator stopped the first build of `v1` at 04:21 by its own process id, for another effort's timed tests: its log ends `** TEST BUILD INTERRUPTED **`, `EXIT 75`, which is that stop and not a build error.) **No revert is in flight; the tree is clean.** (Builds were paused from 07:45 to 08:44.) Next: `clean` built again with the repaired pins, then part 1 whole on a quiet Mac; the three reverts are built after it.
 
 | Products, under `App/Variorum/DerivedData/vx1397-u1a-variants/` | State |
 |---|---|
-| `clean`, built again from the tip | SET ASIDE, `** TEST BUILD SUCCEEDED **`, 05:45 |
-| `v1` | SET ASIDE, `** TEST BUILD SUCCEEDED **`, 06:22 |
+| `clean` | the first window's, 05:45; being replaced (it holds the pin that crashes) |
+| `v1` | built at 06:22 with the pin that crashes; to be built again after part 1 |
 | `v2` | NOT BUILT. It waited from 06:23 to 07:01 for a free slot (three builds at once on the machine; three to five ran all that time) and was not started: it could not have ended before the pause at 07:45 |
 | `v3` | NOT BUILT, after `v2` |
 
@@ -667,11 +669,18 @@ Parts 2 and 3 stand. Part 1 stays red until it runs again whole, in front, on a 
 
 **The reds:**
 
-- `SplitPaneLivenessTests.aWaitingPanesPagesListenToNoArrow`: "the instrument never saw: the page", then the crash, which is the pin's own read past the end of an array after that wait failed. Why the page never showed: PENDING, being traced. Until then nothing is known about a waiting pane's page-turn keys.
-- `WaitingEditorTests.herTypingLandsAsThePaneStartsToWait`: `Expectation failed: !h.model.hasOpenTail`, with the two blocks in the store. Whether the pin looks too early or the tail stays open: PENDING, being traced.
+- `SplitPaneLivenessTests.aWaitingPanesPagesListenToNoArrow`: "the instrument never saw: the page", then the crash, which is the pin's own read past the end of an array after that wait failed. TRACED, below: the pin's fault. Until it runs again nothing is known about a waiting pane's page-turn keys.
+- `WaitingEditorTests.herTypingLandsAsThePaneStartsToWait`: `Expectation failed: !h.model.hasOpenTail`, with the two blocks in the store. TRACED, below: the pin's fault.
 - `ActiveHostCloseTests.aRunAskedToBeActiveWasActiveFromTheHoldToHere`: the crash's consequence.
 
-**Then the stage again, as two claims:** part 1 whole, then the three reverts. No walk is planned by this batch: with the flag off she can see nothing different.
+**The two traces.** Each was taken as the app's fault until the trace said otherwise. Neither is; the repaired pins' run is PENDING.
+
+1. **The page never showed because the pin never pressed the switch.** It pressed with `selectSegment(withTag: 1)`, and SwiftUI gives its segments no tags. Measured with a small off-screen program holding Read's own picker: the tags are `[0, 0]`; `selectSegment(withTag: 1)` answers false, the control's action then sends the segment already selected, and the face stays `edit` with one switch on screen; `selectedSegment = 1` and the same action turn the face to `read` and bring the second switch. So Read was never asked for its page. The pin then read the second switch out of an array of one, which killed the host. Repaired: the press is by the segment's place (as `MCPPaneTabsTests` already does it), and everything read after a wait is `#require`d, so the pin fails and cannot crash. It also asserts more than it did: over three round trips the waiting pane shows the very leaves she left, the same views with the same words, and listens to no arrow.
+2. **The tail does close; the pin looked in the moment before.** The mint commits its block off the main actor (`TailCrystallizer.crystallizeIfNeeded`: `await runner.run`), and closes the tail when it is back on the main actor (`finishMint`). The pin's wait reads the store synchronously ON the main actor and stops at the first read that has both blocks; its next line asks about the tail in the same turn, before the mint can have come back. The run's own output agrees: the failure's printed value of `hasOpenTail`, read a moment later, is `false`. The pin now waits for the mint's own end (`awaitMintSettle`, the very task that closes the tail) and then asks. That is not a longer wait: a mint that ended with the tail open would fail it, and so would a tail never minted, because the store would not have the block. Ruling (f) is met. Looked at as the app's fault, the question left is a quit in that same moment: the leaving road an app with one surface has today lands its tail through the same kind of task, awaited by nobody, so the moment is no wider than it is now.
+
+The other new pins were read for the same two shapes (a value read after a wait that can fail, a page asked in the turn the store was read). No other array is read that way; three `⌘Z` steps now `#require` that there is something to undo.
+
+**Then the stage again, as two claims, both quiet:** part 1 whole, then the three reverts. No walk is planned by this batch: with the flag off she can see nothing different.
 
 **The suites for the clean run** are `notes/plans/vx-1397/u1a-suites.txt`: 431 types, a test host for each part (one host does not hold half the target safely). Regrouped at the stage holder's word: part 1 runs on a quiet Mac, parts 2 and 3 may run beside other work.
 

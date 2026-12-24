@@ -153,7 +153,7 @@ struct WaitingEditorTests {
             #expect(h.textView.selectedRange() == selection)
             #expect(h.textView.isEditable)
             #expect(h.documentText == "Alpha zebra beta.\nGamma delta.")
-            #expect(h.textView.undoManager?.canUndo == true, "⌘Z still has what she typed before she left")
+            try #require(h.textView.undoManager?.canUndo == true, "⌘Z still has what she typed before she left")
             h.textView.undoManager?.undo()
             #expect(h.documentText == Self.page)
         }
@@ -196,7 +196,12 @@ struct WaitingEditorTests {
             h.model.claims.follow(live: false)
             await settle(h) { (try? h.storeSlots().map(\.text)) == ["Alpha beta.!", "The last thing she typed"] }
             #expect(try h.storeSlots().map(\.text) == ["Alpha beta.!", "The last thing she typed"])
-            #expect(!h.model.hasOpenTail)
+            // The store has the block BEFORE the page does: the mint commits off
+            // the main actor and closes the tail when it is back on it. The mint's
+            // own end is what says so, and a mint that left the tail open would
+            // end too.
+            await h.model.awaitMintSettle()
+            #expect(!h.model.hasOpenTail, "and the page holds it as a block")
             #expect(h.documentText == "Alpha beta.!\nThe last thing she typed", "the page did not move")
             let savepoints = try await h.database.read { try Int.fetchOne($0, sql: "SELECT COUNT(*) FROM commit_point") }
             #expect(savepoints == 0, "a change of pane is not a leaving")

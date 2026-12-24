@@ -117,7 +117,7 @@ struct SplitPaneLivenessTests {
             let a = try #require(shell.editor(in: 0)), b = try #require(shell.editor(in: 1))
             a.setSelectedRange(NSRange(location: shell.a.ranges[1].location + 9, length: 0))
             a.insertText("zebra ", replacementRange: a.selectedRange())
-            #expect(a.undoManager?.canUndo == true, "the premise: A has something to undo")
+            try #require(a.undoManager?.canUndo == true, "the premise: A has something to undo")
             let typedInA = a.string
 
             await shell.activate(1)
@@ -131,7 +131,7 @@ struct SplitPaneLivenessTests {
             #expect(a.string == typedInA)
 
             await shell.activate(0)
-            #expect(a.undoManager?.canUndo == true, "and A's own ⌘Z is still there when she comes back")
+            try #require(a.undoManager?.canUndo == true, "and A's own ⌘Z is still there when she comes back")
             a.undoManager?.undo()
             #expect(!a.string.contains("zebra"))
         }
@@ -222,26 +222,28 @@ struct SplitPaneLivenessTests {
     }
 
     /// Paged Read turns its leaves on the window's arrow keys, so only the live
-    /// pane's may listen.
+    /// pane's may listen. The waiting pane goes on showing the very leaves she
+    /// left.
     @Test func aWaitingPanesPagesListenToNoArrow() async throws {
         try await withBothMounted { shell in
             await shell.setMode(.read, in: 1)
             let monitors = { SplitShell.views(PageTurnKeyMonitor.MonitorView.self, in: shell.hosting).count }
-            guard let faces = shell.segmented(in: 1).first else {
-                Issue.record("Read's edit · read switch is on screen")
-                return
+            try shell.press(segment: 1, ofSwitch: 0, in: 1)
+            try #require(await shell.wait("the page, with its own switch") { shell.segmented(in: 1).count == 2 })
+            #expect(ReadModeView.rememberedFace(postID: shell.b.id) == .read, "the premise: `read` was pressed")
+            try shell.press(segment: 1, ofSwitch: 1, in: 1)
+            try #require(await shell.wait("the pages, drawn and listening") {
+                monitors() == 1 && !shell.leaves(in: 1).isEmpty
+            })
+            let left = shell.leaves(in: 1)
+            for trip in 1...3 {
+                await shell.activate(0)
+                #expect(monitors() == 0, "trip \(trip): an arrow in the other pane turns nothing here")
+                #expect(shell.leaves(in: 1) == left, "trip \(trip): the waiting pane shows the leaves she left")
+                await shell.activate(1)
+                #expect(monitors() == 1, "trip \(trip): and they listen again")
+                #expect(shell.leaves(in: 1) == left, "trip \(trip)")
             }
-            faces.selectSegment(withTag: 1)
-            faces.sendAction(faces.action, to: faces.target)
-            await shell.wait("the page") { shell.segmented(in: 1).count == 2 }
-            let forms = shell.segmented(in: 1)[1]
-            forms.selectSegment(withTag: 1)
-            forms.sendAction(forms.action, to: forms.target)
-            await shell.wait("the pages, listening") { monitors() == 1 }
-            await shell.activate(0)
-            #expect(monitors() == 0, "an arrow in the other pane turns nothing here")
-            await shell.activate(1)
-            await shell.wait("the pages, listening again") { monitors() == 1 }
         }
     }
 
@@ -352,6 +354,31 @@ private extension SplitShell {
     /// The panes of a board that take characters.
     func livePanes(in index: Int) -> [PaneTextView] {
         inPane(PaneTextView.self, index).filter(\.isEditable)
+    }
+
+    /// The leaves of paper a pane has words drawn on: each page's own view and
+    /// what it shows of the note.
+    struct Leaf: Equatable {
+        let view: ObjectIdentifier
+        let shows: NSRange
+    }
+
+    func leaves(in index: Int) -> [Leaf] {
+        inPane(PageFrameNSView.self, index)
+            .filter { $0.visibleRange.length > 0 }
+            .map { Leaf(view: ObjectIdentifier($0), shows: NSRange(location: $0.visibleRange.location, length: $0.visibleRange.length)) }
+    }
+
+    /// Her press on a segmented switch, by the control's own action. The segment
+    /// is named by its PLACE: SwiftUI gives its segments no tags, so
+    /// `selectSegment(withTag:)` finds none and presses nothing.
+    func press(segment: Int, ofSwitch switchIndex: Int, in index: Int) throws {
+        let switches = segmented(in: index)
+        let control = try #require(
+            switches.indices.contains(switchIndex) ? switches[switchIndex] : nil,
+            "pane \(name(index)) shows \(switches.count) segmented switches")
+        control.selectedSegment = segment
+        _ = control.sendAction(control.action, to: control.target)
     }
 
     func segmented(in index: Int) -> [NSSegmentedControl] {
