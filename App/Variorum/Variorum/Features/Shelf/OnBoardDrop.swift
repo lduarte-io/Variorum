@@ -11,6 +11,7 @@
 //  import, which lights the board and lands it exactly as beside the rows.
 //
 
+import CoreTransferable
 import SwiftUI
 import UniformTypeIdentifiers
 

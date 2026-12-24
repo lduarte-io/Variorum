@@ -409,7 +409,7 @@ struct BlocksAreaView: View {
             .overlay {
                 if listingLit { ImportDropOutline(tokens: tokens) }
             }
-            if let message = message(area) {
+            if let message = messageLine(area) {
                 Text(tokens.chromeLabel(message.words))
                     .font(tokens.small)
                     .foregroundStyle(message.refusing ? tokens.alarm : tokens.muted)
@@ -428,7 +428,7 @@ struct BlocksAreaView: View {
 
     /// The page's one message line: what the page itself did, else what a
     /// card's own act did.
-    private func message(_ area: SnippetsAreaModel) -> (words: String, refusing: Bool)? {
+    private func messageLine(_ area: SnippetsAreaModel) -> (words: String, refusing: Bool)? {
         if let said = area.receipt { return (said, false) }
         if let refused = area.lastError { return (refused, true) }
         if let said = model.receipt { return (said, false) }

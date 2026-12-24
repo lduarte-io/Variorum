@@ -23,6 +23,7 @@
 //
 
 import AppKit
+import CoreTransferable
 import Dependencies
 import Foundation
 import GRDB

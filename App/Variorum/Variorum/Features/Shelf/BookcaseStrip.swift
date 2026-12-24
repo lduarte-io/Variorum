@@ -97,7 +97,8 @@ extension View {
         onHover: @escaping (Bool) -> Void, onDrop: @escaping @MainActor (BookcaseDrag) -> Bool
     ) -> some View {
         dropDestination(for: BookcaseDragToken.self) { tokens, _ in
-            tokens.first?.drag.map(onDrop) ?? false
+            guard let drag = tokens.first?.drag else { return false }
+            return onDrop(drag)
         } isTargeted: { onHover($0) }
     }
 }

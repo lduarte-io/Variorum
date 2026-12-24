@@ -5,8 +5,8 @@
 //  17y B2 — item (b): MY ORDER's hand placement and its AFFORDANCE.
 //
 //  The trace (the B2 RECORD): the row drop P-13id-U1-12 promised ("a book
-//  dropped on a row lands right above it") WAS built — `ShelfView`'s
-//  `bookcaseDropSite(enabled: placing)` → `ShelfViewModel.dropBook(_:before:)`,
+//  dropped on a row lands right above it") WAS built — `ShelfView.rowTakes`
+//  while `placing` → `ShelfViewModel.dropBook(_:before:)`,
 //  pinned at the model by `BookcaseViewModelTests.myOrdersDoorsAndTheCross
 //  ShelfDrop` — and was dead for the shared reason (the undeclared drag type,
 //  `DragTypeDeclarationTests`). Her second ask — drag bars, or an equivalent,
