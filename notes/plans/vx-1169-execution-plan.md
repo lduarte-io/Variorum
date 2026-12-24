@@ -614,7 +614,7 @@ A gathering's cap is not a cost: an extent is refused on a gathering, and only a
 |---|---|---|---|
 | B3b-1 | `notes/MCPSpec.md`: THE READS at the file's end; in-place corrections where a standing sentence is false today | 9, 20 | DONE. The bullet, and one correction (the first bullet's `waiting_count` clause); every other sentence there about `list_wings`, `list_notes`, `list_books`, `read_note`, comments and the tray was read against the code and stands |
 | B3b-2 | `notes/mcp-invisibility-residuals.md`: A-1169-9's residue | 20 | DONE. Entry 7, under the standing residuals outside the refusal class |
-| B3b-3 | The parity audit: reads rows 2, 3, 4, 9, 10, 14 and the description nit closed in place; act row 15's write half left open | 9 | NOT STARTED |
+| B3b-3 | The parity audit: reads rows 2, 3, 4, 9, 10, 14 and the description nit closed in place; act row 15's write half left open | 9 | DONE. Reads rows 11 and 13 untouched |
 | B3b-4 | The guide's MCP chapter: what Read gained; its pins; MCPSpec's sentence on the chapter | 9 | NOT STARTED |
 | B3b-5 | The comment pass over every file the run touched | 9 | NOT STARTED |
 | B3b-6 | The bundle for the next Mac window, built at the last code commit | 29 | NOT STARTED |
