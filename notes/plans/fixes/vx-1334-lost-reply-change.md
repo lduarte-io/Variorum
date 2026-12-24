@@ -838,7 +838,7 @@ The builder's record is accepted. Checked, not trusted: the tree clean and pushe
 - **RULED, one more small change before round 2:** the three table names stand in two places (`isOwnDeleteMeetingAPutBack` in `Merge.swift`, `deathTakesAFamily` in `SyncEngine.swift`). One rule, one home: `deathTakesAFamily` becomes the one list and the other asks it.
 - **ACCEPTED as a recorded corner, not built for:** a one-round gap in which another device can read a re-cut paragraph's first half alone, when the second half was never synced and the upload runs first, or when a parent is put off in the same push. Both devices end with both halves and no conflict take. It goes to the closeout's tickets.
 - **Found outside, to the closeout's tickets:** `pushDeferredCount`'s comment names one of the count's two reasons; a `lens` row's death takes its picks, revived only by an undo or redo of an AI client's lens act, no words involved.
-- **Still owed by the orchestrator before round 2 closes:** each of round 1's two pins seen red by its own run; both app test builds on the tip.
+- **Done by the orchestrator since:** each of round 1's two pins seen red by its own run (the section after this one); both app test builds on the tip `9d2b91914`, at `nice -n 10`, one after the other: `Variorum` "** TEST BUILD SUCCEEDED **" (11:43:03 to 11:44:46) and `VariorumMobile` "** TEST BUILD SUCCEEDED **" (11:44:46 to 11:45:23).
 
 #### The orchestrator's own red-on-old check of round 1's two pins (2026-12-24)
 
