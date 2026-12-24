@@ -1,0 +1,110 @@
+# VX-1169 — ladder round 2 (findings and dispositions)
+
+**Round 2 of the review ladder for VX-1169 (MCP parity, the reads).** A fresh `opus-reviewer`, `notes/REVIEW_PROMPT.md` verbatim with `{PHASE}` = `vx-1169` and an environment block that named the round and where round 1's findings and dispositions are; no account of what was built or fixed. It read the worktree at `b6c93c038` on 2026-12-24 (no code change after `9979a45ee`) and ran nothing: an app build of the orchestrator's was still running in the worktree while it read, and the word that builds were free had not reached it when it finished.
+
+**Tally: 0 BLOCKER · 0 MAJOR · 3 MINOR · 2 NIT.** No new BLOCKER or MAJOR, so no further round is earned: this is the ladder's final round. Its fixes get the orchestrator's line-by-line check against each finding (below), since no later round reads them.
+
+## FOR A LATER READER
+
+*Written when the round's fixes have landed and been checked.*
+
+## The findings, as the reviewer gave them
+
+Round 1's six findings are fixed as disposed. Findings 2, 4 and 5 below are text round 1's fixes left behind. Finding 3 is round 1's ticketed remainder, one sentence short. Finding 1 is new.
+
+**1. `[MINOR]` · `Sources/VariorumMCP/MCPArrivals.swift:33-40`, `Sources/VariorumCore/Queries/ArrivalQueries.swift:152, 178-200`, and A-1169-5 · `why.tag` gives the present name of a tag the waiting note no longer wears.**
+
+Mechanism:
+- A `tagged` row stores the tag's id.
+- Taking the tag off the note only tombstones the application, and intake does not hear it (`Operations+Tag.swift:506`). The row keeps waiting with its stamp.
+- `arrivalTagPaths` then resolves the id to the tag's current path. It never checks that the note, or anything else in reach, still wears the tag.
+
+What goes wrong:
+- She tags N, and it rings at book B. She takes the tag off N, takes it out of B's rule, and renames it.
+- A client holding only B and N now reads the new name in `why.tag`.
+- `list_tags`, built in this same run, leaves that tag out as one nothing in reach wears (A-1169-6). The two listings disagree about whether the tag may be named.
+- A deleted tag is named the same way, with `tag_deleted: true`.
+
+A-1169-5 rules "the tag's path now", so the build follows its contract. I found nothing in the plan or the residual ledger that considers this case. The class is close to the ledger's entry 5 (that a word exists as a tag).
+
+Proposed fix, the orchestrator's or hers to choose:
+- (a) say `tag` only while the waiting note still wears it or the book's current rule names it, and otherwise the kind alone; or
+- (b) keep it and record it in the residual ledger beside entry 5.
+
+If (a), the pin is the sequence above, expecting the new name nowhere in the answer. I expect it red today from reading; I have not run it. If (b), no pin applies.
+
+**2. `[MINOR]` · `notes/mcp-invisibility-residuals.md:22` (entry 7) against lines 7 and 30 · the ledger contradicts itself.** This is a documentation truth finding, so no pin applies.
+
+- **Line 30, the paste-ready public paragraph:** it says hiding fails "in only one kind of moment: when something hidden is in the way of what the AI asked to do". Entry 7 is a plain listing, where the AI asked for nothing that was blocked.
+- **Line 7:** it says a hidden thing's "dates" never cross. When she restores a hidden book and that sends a note back to waiting, the row's `waiting_since` is the moment of that restore (`Operations+Reading.swift:844` into `Operations+Ownership.swift:503-507`). Entry 7 mentions the later moment, but only as a sign that the note was once in the book.
+
+Proposed fix:
+- Have entry 7 say that `waiting_since` can be the moment something happened to the hidden book.
+- Qualify line 7 to match.
+- Reword the public paragraph, or flag it for her wording pass. It is hers to place.
+
+**3. `[MINOR]` · `notes/plans/vx-1169-execution-plan.md:230` (ledger 31) · the ticket names one of two false sentences.**
+
+- Ledger 31 covers "Came back while another book owns it".
+- `ArrivalsReviewCopy.swift:93` also says "Filed for today — another book owns it". That is false in the same way when the Journal owns its notes and a plain book holds the entry.
+- The new pin `aDaysEntryTheJournalCouldNotTakeSaysWhyByTheSameRule`, with `journalOwns: true`, builds exactly that state.
+- `BookArrivalsReviewTests.swift:160` pins the sentence, so the fix must move that pin.
+
+Proposed fix: widen ledger 31 to both sentences. The sentence predates this run, so no code change here.
+
+**4. `[NIT]` · `notes/plans/vx-1169-execution-plan.md:669` (P-1169-B3b-2) · a line for her bundle still makes the claim round 1 disproved.** It says entry 7 promises "that the missing `why` marks nothing". Entry 7 no longer says so. Mark the line superseded by P-1169-L1-3 in the ladder record, so her bundle does not carry it.
+
+**5. `[NIT]` · `notes/MCPSpec.md`, THE READS · "A row says no `why` in three cases".** A malformed stored cause is a fourth. The code's own doc says so (`MCPArrivals.swift:7`), and `whySaysTheStoredCause` tests it.
+
+## The reviewer's clean bill
+
+**Round 1's fixes**
+- **Finding 1 (the MAJOR).**
+  - `isExplained` asks `OwnershipDecision.verdict` over readable memberships only, as `add_note_to_book`'s refusal does.
+  - I traced every road that stamps `owned_elsewhere`, `journal_filing` or `wing_mend`: the revival pass and its thirteen call sites, the sync repair, the daily door and the wing mend. Except in the two states the record already lists (F-L1-2, F-L1-3), the amended rule answers what each leaves.
+  - The description's wording is true whenever the cause is said. A hidden book cannot cause it to be said.
+- **Finding 2.** Every current writer of a live arrival row stamps a cause, so entry 7's new inference is right.
+- **Finding 3.** An unknown `after` is dropped and the kind stays.
+- **Finding 4.** The question to her now carries the consequence.
+- **Finding 5.** Both comments are true, and the caller list is gone.
+- **Finding 6.** The order clause matches `ORDER BY rp.created_at, rp.id` and `waitingSince`.
+- **The new tests** build real states by the real roads. The narrow-and-revoke arm requires the cause to be shown before it leaves. The record says plainly that the two-store arm was never red on the old tree.
+- **The merge of main** brought notes only and needed no conflict resolution.
+
+**The plan's review foci**
+1. **R-825:** the new keys and both listings have two-store arms, refusals included. Findings 1 and 2 are the exceptions I found.
+2. **One decision each:** `readPlace` and `decide(_:reading:)` are shared with `list_notes`. Listings spend nothing and raise no ask.
+3. **Unreadable waiters:** the row, count, tag and proposer all drop, and the cursor resumes only over readable rows.
+4. **`list_tags`:** each wearer passes the per-note rule. Another wing's tag is absent, and a gone wing reads as Home's.
+5. **References:** no bookmark, path, bytes or page memory is sent, and a `file:` address is withheld.
+6. **Deleted comments:** both reads share one predicate, with purge intents fenced.
+7. **Existing answers:** each new key appears only with its fact.
+8. **Page bound:** I read the first-page placement of `references` and the per-block `deleted_comments`. I did not re-trace `fitPage`; round 1 did.
+9. **Gathering count:** one membership function, with the facts read once a call and pinned on statements.
+10. **P1:** the tag read is driven by the ids asked, with plan and work pins. `why` costs the note's memberships, and only for the three causes about another book.
+11. **Schemas and words:** both schemas are closed, the flags are classified, and both Activity tenses exist.
+12. **No writes:** the diff touches nothing under `Operations/`, `Sync/`, `Persistence/`, `Protection/` or `Server/`.
+
+No commit carries a trailer, and the worktree is clean.
+
+**Not verified by the reviewer:** every red, green and revert line in the round 1 record; the whole MCP module at the post-fix code (the plan's ledger 30); the Mac suites (ledger 29), including `TutorialSeeder.swift`'s sentence and its pin, which no finished build had compiled when it read; the Debug door walk.
+
+## Dispositions (the orchestrator's, arbitrated against the spec; same-model round)
+
+| # | Severity | Disposition | What changes |
+|---|---|---|---|
+| 1 | MINOR | **CONFIRMED, option (a), as A-1169-13.** R-825 decides it: a tag's present name, when the waiting note no longer wears the tag and the asked book's rule no longer names it, is something the client cannot reach, and `list_tags` in this same run already treats it so. A-1169-5's "the tag's path now" did not foresee a tag that has left the note. | **A-1169-13:** on a `tagged` row, `tag` (and `tag_deleted`) is said only while the fact is in the client's reach by another road too — the waiting note still wears that tag, on the note or on a block it places, or the asked book's stored rule names that tag by id (a folded copy reading as its survivor; a deleted tag's term still standing in the rule counts, since `list_books` reads that term's last name). Otherwise the row says the kind alone. The pin first, red on the current tree, by the reviewer's sequence: tag N, it rings at B, the tag comes off N and out of B's rule and is renamed; a client holding B and N finds the new name nowhere in the answer; and the two halves that keep the name (the note still wears it; the rule still names it). The description, MCPSpec's THE READS and the plan's A-1169-5 say so. PROVISIONAL **P-1169-6** for her bundle: the alternative was to keep the name and record it in the residual ledger beside entry 5. |
+| 2 | MINOR | **CONFIRMED** for the ledger's own text; the public paragraph is hers. | Entry 7 says that `waiting_since` can be the moment something happened to a hidden book; line 7's sentence about dates is qualified to match. The paste-ready public paragraph is NOT reworded by this run: a line under it says it is one case short since entry 7 and waits for her wording, and the orchestrator puts that to her (her bundle and her questions page). |
+| 3 | MINOR | **CONFIRMED.** | Ledger 31 names both sentences ("Came back while another book owns it" and "Filed for today — another book owns it") and the pin the fix must move. The orchestrator's edit in the plan; no code here. |
+| 4 | NIT | **CONFIRMED.** | P-1169-B3b-2's line in the plan is marked superseded by P-1169-L1-3. The orchestrator's edit. |
+| 5 | NIT | **CONFIRMED.** | THE READS counts the cases as the code's doc does: a malformed stored cause is one of them. |
+
+**Fix protocol.** The round 1 fix implementer, resumed in its own session (it holds this code's context), writes agree or dispute per finding under this table and applies findings 1, 2 and 5: finding 1 with its pin red on the current tree, the others as text. A dispute comes back to the orchestrator before that finding is touched. Findings 3 and 4 are the orchestrator's edits. Then the orchestrator's line-by-line check, written below.
+
+## The implementer's agree or dispute, and what landed
+
+*(Written by the fix session.)*
+
+## The orchestrator's line-by-line check of this round's fixes
+
+*(Written after the fixes land.)*
