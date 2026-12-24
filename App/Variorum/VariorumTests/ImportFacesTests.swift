@@ -108,7 +108,7 @@ struct ImportFacesTests {
             let pool = try session.operations.createPool(title: "Pool")
             await importer.importText("Scrap one.\n\nScrap two.", into: .pool(pool.id))
             #expect(importer.lastError == nil)
-            #expect(importer.lastReport == "Added to the pool.")
+            #expect(importer.lastReport == "Added to Snippets.", "a group its door did not name is said by the page's name")
             let texts = try await session.database.read { [poolID = pool.id] db in
                 try Queries.renderPost(db, containerID: poolID).map { $0.text ?? "" }
             }
