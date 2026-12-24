@@ -132,8 +132,11 @@ extension Queries {
     /// - of a live BOOK. A gathering holds nothing (the sitting record §1),
     ///   so its door is always empty here, even if a stray row stood on it
     ///   (the reverted-bind class, U1's F-4) — the face is a book's face.
+    ///
+    /// `calendar` words an untitled, undated note's day; the MCP door passes its
+    /// own, so a note has one title in every listing it answers.
     public static func bookArrivals(
-        _ db: Database, readingID: String, limit: Int
+        _ db: Database, readingID: String, limit: Int, calendar: Calendar = .current
     ) throws -> BookArrivals {
         guard let reading = try Queries.reading(db, id: readingID),
               reading.kind == .book
@@ -166,7 +169,7 @@ extension Queries {
                 postID: row["post_id"],
                 title: DisplayTitle.note(
                     title: row["title"], entryDate: row["entry_date"],
-                    createdAt: row["note_created_at"]),
+                    createdAt: row["note_created_at"], calendar: calendar),
                 arrivedAt: row["arrived_at"],
                 archived: row["archived"],
                 provenance: entry.provenance,

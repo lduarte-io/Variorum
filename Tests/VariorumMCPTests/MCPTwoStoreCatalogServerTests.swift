@@ -115,6 +115,8 @@ struct CatalogWorld: Sendable {
     // of its takes locked, a link and a file kept beside it, a comment deleted
     // (every store).
     var guarded = ""
+    // VX-1064: (A only) the hidden note that rang first at Traveler's Arrivals.
+    var hiddenWaiter = ""
 }
 
 /// One call of the walk.
@@ -338,6 +340,12 @@ struct MCPTwoStoreCatalogServerTests {
         for target in [StarTarget.post(w.second), .reading(w.traveler), .reading(w.interleavedGathering)] {
             try ops.setStarred(target, starred: true)
         }
+        // VX-1064: what waits at Traveler's Arrivals in reach — two notes tagged
+        // into it, and one whose cause says another book owns it (in A a hidden
+        // book does; in B and C none); in A the hidden waiter rang before them.
+        for waiter in [w.loose, w.capMember] { _ = try ops.applyTag(travel.id, toPost: waiter) }
+        _ = try ops.proposeNoteToBook(
+            w.ownedNote, book: w.traveler, provenance: .init(kind: .ownedElsewhere), undoLabel: "rung")
         // VX-1065: the note the read's own facts are read from — minted last,
         // its seal set last (a seal refuses every write above it).
         let guarded = try ops.createPost(title: "guarded")
@@ -452,6 +460,7 @@ struct MCPTwoStoreCatalogServerTests {
             })
             let waiter = try ops.createPost(title: "hidden waiter")
             _ = try ops.applyTag(travelTag, toPost: waiter.id)
+            w.hiddenWaiter = waiter.id
             let twin = try ops.createReading(name: "Traveler", kind: .book, wingId: w.studio)
             _ = try ops.setBookPrivate(twin.id, true)
             // A hidden note in the Fenced book, fenced by a hidden PRIVATE book
@@ -786,5 +795,6 @@ extension CatalogWorld {
         trashedAtticBook = a.trashedAtticBook; trashedJournal = a.trashedJournal
         deadHiddenChapter = a.deadHiddenChapter
         hiddenDeadTag = a.hiddenDeadTag; atticTopic = a.atticTopic
+        hiddenWaiter = a.hiddenWaiter
     }
 }

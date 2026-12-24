@@ -265,7 +265,7 @@ One fresh `opus-implementer` per batch; each batch is one unit, none phase-sized
 
 | # | Piece | Contract | Status |
 |---|---|---|---|
-| B2a-1 | `list_arrivals`: the catalog entry, the read, its wire suite written first | A-1169-5 | NOT STARTED |
+| B2a-1 | `list_arrivals`: the catalog entry, the read, its wire suite written first | A-1169-5 | DONE. `MCPListArrivalsServerTests` red on the tree before (38 issues in 12 tests, the tool unknown), green after; 14 two-store arms (`arrivalsArms`, `arrivalsAfterProposingArms`), the walk green. One constraint the contract did not foresee, built PROVISIONAL and put to the orchestrator (P-1169-B2a-1) |
 | B2a-2 | Its Activity words in both tenses (`MCPPaneCopy`), its rows on `list_my_activity`, its two-store arms | A-1169-5, G-2, G-7 | NOT STARTED |
 | B2a-3 | The narrow-and-revoke suite: batch 1's four answers and `list_arrivals`, three ways out of reach | §13 O-1, headless | NOT STARTED |
 | B2a-4 | The MCP module and the touched core suites, headless; the app target compiled | — | PENDING |

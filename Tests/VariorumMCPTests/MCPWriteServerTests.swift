@@ -50,10 +50,12 @@ struct MCPWriteServerTests {
             // and its one write, VX-811's propose_notes_to_book (a book grant
             // reaches a book — A-808-8). Suggest adds VX-173's batch doors and
             // VX-188's delete_comment. VX-261's list_my_activity is listed for
-            // every approved client (P-VX261-2).
+            // every approved client (P-VX261-2); VX-1064's list_arrivals by the
+            // book grant.
             #expect(names == ["list_books", "list_notes", "read_note", "search", "export_note", "show_in_app",
                               "add_take", "add_comment", "save_lens", "add_takes", "add_comments",
-                              "delete_comment", "list_my_activity", "list_note_lineage", "propose_notes_to_book"],
+                              "delete_comment", "list_my_activity", "list_note_lineage", "propose_notes_to_book",
+                              "list_arrivals"],
                     "a suggest grant lists read + suggest, never a write-new door (P-2)")
 
             let read = try json(try await call(connection, "read_note",
@@ -421,10 +423,11 @@ struct MCPWriteServerTests {
             // VX-261's list_my_activity names no note, block or take — it reads
             // the caller's own log rows. Nor does VX-392's list_wings — it lists
             // the caller's own wing grants. VX-1168: nor does list_shelves — it
-            // lists a wing's shelves.
+            // lists a wing's shelves. VX-1064: nor does list_arrivals — it lists
+            // what waits at a book.
             #expect(Set(calls.map(\.0)) == Set(MCPToolCatalog.all.map(\.name))
                 .subtracting(["list_books", "list_notes", "search", "list_my_activity", "list_wings",
-                              "list_shelves"]),
+                              "list_shelves", "list_arrivals"]),
                     "every door that names a note, a block or a take was tried")
             #expect(try snapshot() == before,
                     "every take that existed, every chosen pointer and every default is byte-identical")

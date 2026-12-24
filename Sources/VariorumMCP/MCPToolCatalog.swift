@@ -107,6 +107,8 @@ enum MCPToolCatalog {
         listNoteLineage,
         // A wing's shelves in strip order (`MCPToolCatalog+Shelves`).
         listShelves,
+        // What waits at a book's Arrivals (`MCPToolCatalog+Arrivals`).
+        listArrivals,
     ]
     static let suggest: [MCPToolDeclaration] = [
         addTake, addComment, saveLens,

@@ -60,6 +60,7 @@ struct MCPReadTools: Sendable {
             case MCPToolCatalog.listWings.name: return try listWings(clientName: clientName)
             case MCPToolCatalog.listNoteLineage.name: return try listNoteLineage(args, clientName: clientName)
             case MCPToolCatalog.listShelves.name: return try listShelves(args, clientName: clientName)
+            case MCPToolCatalog.listArrivals.name: return try listArrivals(args, clientName: clientName)
             default: return Outcome(text: "Unknown tool: \(name).", isError: true)
             }
         } catch let failure as ArgumentFailure {
@@ -79,6 +80,8 @@ struct MCPReadTools: Sendable {
         "list_note_lineage",
         // A wing's shelves (`MCPToolCatalog+Shelves`).
         "list_shelves",
+        // What waits at a book's Arrivals (`MCPToolCatalog+Arrivals`).
+        "list_arrivals",
     ]
 
     // MARK: - read_note / export_note
@@ -698,6 +701,89 @@ struct MCPReadTools: Sendable {
             return Outcome(text: try encode(["shelves": shelves]), isError: false)
         }
         try logAfter(clientName, MCPToolCatalog.listShelves.name, "wing", wingID, allowed: !outcome.isError)
+        return outcome
+    }
+
+    // MARK: - list_arrivals
+
+    /// **What waits at a book's Arrivals** (A-1169-5,
+    /// `notes/plans/vx-1169-execution-plan.md`): her review's rows
+    /// (`Queries.bookArrivals` — its one predicate, its order, its since-when and
+    /// its tag names), kept only where this client can READ the note.
+    ///
+    /// The book is decided by `list_notes(book_id:)`'s own functions (`readPlace`,
+    /// `decide(_:reading:)`): non-consuming, no ask raised, the one not-shared shape
+    /// for a hidden book and an id naming nothing alike. A waiting note is no member,
+    /// so a book grant alone reaches none of them; each passes the one rule on its
+    /// own. One the client cannot read is absent whole — its row, its tag, its
+    /// proposer — and never counted: `waiting_count` is the readable rows', and
+    /// `beyond_reach` is always said (R-825). No arrival row's id crosses: adding
+    /// and dismissing are hers (QUESTIONS #278).
+    ///
+    /// The cursor is the book listing's (VX-859): it names a note and resumes only
+    /// after one that waits here now and that this client can read; anything else
+    /// answers the stale sentence, a hidden waiter's id exactly as one naming nothing.
+    ///
+    /// One read snapshot, then the activity line in its own short write. ∝ the book's
+    /// waiting rows (`bookArrivals`' own bound), then the page.
+    private func listArrivals(_ args: [String: Value], clientName: String) throws -> Outcome {
+        let bookID = try requiredString(args, "book_id")
+        let limit = min(max(try optionalInt(args, "limit") ?? Self.defaultPageSize, 1), Self.maxPageSize)
+        let cursor = try optionalString(args, "cursor").map { raw in
+            guard let cursor = PageCursor(encoded: raw), cursor.shape == .waiting else {
+                throw ArgumentFailure(message: Self.staleCursorMessage)
+            }
+            return cursor
+        }
+        let outcome: Outcome = try database.read { db in
+            let standing = try MCPGrantAuthority.standing(db, clientName: clientName)
+            let place = try MCPGrantAuthority.readPlace(db, readingID: bookID)
+            let decision = MCPGrantAuthority.decide(standing, reading: place)
+            guard decision.isAllowed else { return refusal(decision, .book) }
+            if case .gathering = place {
+                return Outcome(
+                    text: Self.gatheringArrivalsWords(try Queries.mcpScopeTitle(db, kind: .gathering, id: bookID)),
+                    isError: true)
+            }
+            let waiting = try Queries.bookArrivals(
+                db, readingID: bookID, limit: Int(Int32.max), calendar: calendar).rows
+            let facts = try Queries.mcpNoteFacts(db, noteIDs: waiting.map(\.postID))
+            let readable = waiting.filter {
+                MCPGrantAuthority.decide(standing, note: facts[$0.postID], rung: .read, consumes: false).isAllowed
+            }
+            var start = 0
+            if let cursor {
+                guard let index = readable.firstIndex(where: { $0.postID == cursor.id }) else {
+                    return Outcome(text: Self.staleCursorMessage, isError: true)
+                }
+                start = index + 1
+            }
+            let page = readable.dropFirst(start).prefix(limit)
+            func readsBook(_ id: String) throws -> Bool {
+                MCPGrantAuthority.decide(
+                    standing, book: try Queries.mcpBookFacts(db, readingID: id), rung: .read).isAllowed
+            }
+            let arrivals = try page.map { arrival in
+                var entry: [String: Any] = [
+                    "note_id": arrival.postID, "title": arrival.title, "waiting_since": arrival.waitingSince,
+                ]
+                if arrival.archived { entry["archived"] = true }
+                if let why = try MCPArrivals.why(db, arrival, bookID: bookID, readsBook: readsBook) {
+                    entry["why"] = why
+                }
+                return entry
+            }
+            var answer: [String: Any] = [
+                "arrivals": arrivals, MCPBookFacts.waitingCountKey: readable.count,
+                MCPWriteTools.beyondReachKey: MCPWriteTools.beyondReachNotesListedWords,
+            ]
+            if start + page.count < readable.count, let last = page.last {
+                answer["next_cursor"] = PageCursor(
+                    shape: .waiting, key: String(start + page.count - 1), id: last.postID).encoded
+            }
+            return Outcome(text: try encode(answer), isError: false)
+        }
+        try logAfter(clientName, MCPToolCatalog.listArrivals.name, "book", bookID, allowed: !outcome.isError)
         return outcome
     }
 
@@ -1564,6 +1650,9 @@ struct PageCursor: Equatable, Sendable {
         /// VX-273: a GATHERING's assembly order — `(index, post id)`;
         /// resumes after the note it names.
         case gathering = "g"
+        /// What waits at a book's Arrivals (`list_arrivals`) — the readable
+        /// ordinal and the note it resumes after, as a book's cursor is.
+        case waiting = "w"
     }
 
     let shape: Shape
