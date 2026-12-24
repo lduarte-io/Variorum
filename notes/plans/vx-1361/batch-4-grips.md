@@ -16,11 +16,14 @@
 | S3 | The rig finds the board, not the bank (`CanvasDragTests.swift`) | DONE, COMPILED (`04b932d0b`) |
 | S4 | The pins require the card in hand; a failure prints its question, not the picture (`CanvasUnplaceDragTests.swift`) | DONE, COMPILED (`5e404f4d2`) |
 | S5 | The off-screen check (`probes/canvas-rig-offscreen.txt`) | DONE: the fault reproduced to the point, the mended rig on the card, the four pins as asked |
-| S6 | The fixed state, `App/Variorum/DerivedData/vx1361-b3` | **BUILT** from `5e404f4d2`'s files (`bft-b4-fix-1`: "** TEST BUILD SUCCEEDED **", exit 0 at 12:02:31, no error, no new warning; both signatures verify; the test binary holds the new words) |
-| S7 | P0, F1, F2 on the mended state | **NOT RUN: the orchestrator's.** The plan is below |
-| S8 | The old state in place, O1, the way back | NOT STARTED: waits for the orchestrator's word |
+| S6 | The fixed state, first build of this session | BUILT from `5e404f4d2`'s files, exit 0 at 12:02:31; replaced by S9's |
+| S7 | P0 on it (the orchestrator's, P0c) | **GREEN: 11 of 11, "✔ Test run with 11 tests in 3 suites passed after 9.608 seconds."** The real gesture passes the mended pins |
+| S8 | F1 on it (the orchestrator's) | RED by one of 65: `LeftWindowsCoverageTests.everyTestThatCanMakeAWindowSitsInASuiteThatLetsItGo`, for `ReorderDropRuleTests`. Mended (`1593485f2`; "The second red" below) |
+| S9 | The fixed state, `App/Variorum/DerivedData/vx1361-b3` | **BUILT at `1593485f2`** (`bft-b4-fix-2`: "** TEST BUILD SUCCEEDED **", exit 0 at 14:59:55, no error; the app's signature verifies) |
+| S10 | F1 again, F2 | **NOT RUN: the orchestrator's.** The plan below stands, its counts too |
+| S11 | The old state in place, O1, the way back | NOT STARTED: waits for the orchestrator's word |
 
-**Not done (said first):** no hosted run by this session, and nothing on screen. The app's code is unchanged since `a94c58ad3`: `git diff --stat a94c58ad3 HEAD -- App Sources Package.swift` names the two test files and nothing else. That the REAL gesture passes the mended pins is still a prediction; only P0 shows it.
+**Not done (said first):** no hosted run by this session, and nothing on screen. F2 and O1 have not run on any state. The app's code is unchanged since `a94c58ad3`: `git diff --stat a94c58ad3 HEAD -- App Sources Package.swift` names three test files and nothing else.
 
 **The mechanism.** The pins never touched the card: they pressed the mouse 11 points BELOW the window.
 - A pin asks the rig where the card's header is with `CanvasDragRig.windowPoint(boardX:boardY:)`, which converts a point of the board through the document of **the first scroll view found under the hosting view**. The rig took the canvas to hold one scroll view.
@@ -68,11 +71,37 @@
 
 **Left as it is:** the nit the builder held for this rebuild (`BlockGripDropLineTests` line 46, a requirement the compiler calls redundant). The fix brief keeps Write's pins as they are.
 
-**Machinery.** One build (12:01:30 to 12:02:31, none other running), four small compiles of print-only programs after it, at `nice -n 10`, one at a time. The programs' preference files were removed. No debugger, sampler or tracer; no stage claim; no instance of the app started.
+**Machinery.** Two builds (12:01:30 to 12:02:31; 14:58:50 to 14:59:55; none other running at either start), four small compiles of print-only programs after it, at `nice -n 10`, one at a time. The programs' preference files were removed. No debugger, sampler or tracer; no stage claim; no instance of the app started.
+
+### The second red: a standing pin that reads the test sources (F1, one of 65)
+
+**The mechanism.** `LeftWindowsCoverageTests` reads by FILE: every suite in a file that makes a window, itself or through a rig, must carry `.leftWindowsLetGo`. `BlockGripDropLineTests.swift` makes a window, and the rule's own small suite at its foot, `ReorderDropRuleTests`, carried no trait.
+
+**The mend: the trait, on that suite** (`1593485f2`, one line), not a file of its own. It is what this target does: of its 91 files that hold several suites with the trait on any, 89 carry it on every one, the pure rules' suites among them (`BookListModeRulesTests`, `OpenListDropRuleTests`, `ShellLandingRuleTests` and about twenty more). Of the other two, one is this file and one is a pair inside a suite that carries it. A pure rule's suite here goes without the trait only where its file makes no window. No opt-out was added.
+
+**Checked before the build:** the scan's own code (`LeftWindowsCoverage.swift`, which needs only Foundation), compiled into a print-only program and run over this tree. Before the mend: 923 files, 346 make a window, 2 tests uncovered, the red's own words. After: 0 uncovered. All three test files the batch added or changed make a window by its reading, and every suite in them is covered.
+
+### The other standing pins that read sources, against the batch's diff (`ac3f65581..1593485f2`)
+
+The product diff is four files under `App/Variorum/Variorum/` and the rule's old place. It adds 91 lines of code, which hold no string literal, no colour value, no alert, no `fixedSize`, no drag or drop spelling, no window, no defaults store, no key or menu, and no DEBUG guard.
+
+| Pin, in `pins` or `reg` | What it reads | Why the diff cannot trip it |
+|---|---|---|
+| `NoLiteralColourTests` · `DragPayloadTests` | every Mac source (the second, `Shared/` too) | passed in F1 on this very product code |
+| `LeftWindowsCoverageTests` | every test source; the only hosted pin that scans the tests | mended; its scan answers 0 uncovered |
+| `ChromeLineLimitTests` | every bare `.fixedSize()` in the Mac sources | none in any of the four files |
+| `AlertCancelSweepTests` | every alert in the Mac and shared sources | none added |
+| `DuplicateDoorsTests` | a retired label in every source; two row menus | no string added; the two files are unchanged |
+| `BlockTagSheetVoiceTests` | `CanvasView.swift` by name: it must not pass a noun | nothing about it added; the two Snippets files are unchanged |
+| `BookcaseDragFaceTests` · `CapabilityRegistryTests` · `PaneSurfaceTests` · `PanePublishDoorTests` · `TutorialCurrencyTests` | named files (the Bookcase, the Library, the command menu, the pane, the two bottom bars, `EditorView`, `TakesBoardView`) | none of them is in the diff |
+
+`DebugOracleOwnershipTests` and `CanvasDebugOnlyTests` read no source: they ask the code. The vocabulary sweeps are not in the lists, and the batch adds no words.
+
+**Outside the lists, for the merge gate:** the other hosted walkers were read by what they look for, and none looks for anything the diff adds (`MarkdownPaletteWritersTests` wants `NSAppearance(named` in one file, but reads only the app's folder, not these pins). In the core package `NoteMemorySeamSourcePinTests` names `CanvasViewModel.swift` and scans the tests: the model's store line is untouched, and the Canvas pins write the bank's memory through `NoteMemoryDefaults.store`, as it asks. Read, not run.
 
 ### The window plan, corrected (it replaces the numbers and the SHA of WINDOW PLAN parts 1 and 3; the commands and the lists of part 2 stand as written)
 
-**The product:** `DerivedData/vx1361-b3`, from `5e404f4d2`'s files. The app's code in it is `a94c58ad3`'s. No test was added or taken away, so the counts stand.
+**The product:** `DerivedData/vx1361-b3`, built at `1593485f2`. The app's code in it is `a94c58ad3`'s. No test or suite was added, renamed or taken away, so the counts stand. P0 has passed on the build before this one, which differs from it by the one trait.
 
 | Leg | Selection · `--expect-at-least` | Predicted, before it runs | Min |
 |---|---|---|---|
@@ -96,7 +125,7 @@
 | 5 | The off-screen reading, two print-only programs (`probes/grips-and-canvas-offscreen.txt`) | RUN 10:46: every Write pin as it asks; the Canvas as it should be, and one of the pins' own lines found wrong and mended |
 | 6 | The fixed state, `App/Variorum/DerivedData/vx1361-b3` | **BUILT at `a94c58ad3`** (`bft-b4-fixed-3`: "** TEST BUILD SUCCEEDED **", exit 0 at 10:48:27, 2026-12-24, 0 error lines). The app's and the test bundle's signatures verify; the test binary holds the new pins' words |
 | 7 | The DEBUG-only sweep · the counts | DONE (below) |
-| 8 | The window: P0, F1, F2 | P0 RED twice, by the pins' rig (THE FIX SESSION, above); mended and rebuilt; all three PENDING the orchestrator |
+| 8 | The window: P0, F1, F2 | P0 RED twice by the pins' rig, then GREEN; F1 RED by one standing pin, mended and rebuilt (THE FIX SESSION, above); F1 again and F2 PENDING the orchestrator |
 | 9 | The old state in place, O1, the way back | NOT STARTED: waits for the orchestrator's word and for BUILDS FREE |
 | 10 | The walk | PENDING its driver |
 
