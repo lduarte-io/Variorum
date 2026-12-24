@@ -2,25 +2,44 @@
 
 ## FOR A LATER READER
 
-PENDING — written when the traces are done. Until then, LIVE STATUS below is the truth.
+**Not done here:** the procedure has not been run. This file is the design made executable: eight traces, a build, and the steps a runner follows under a stage claim. The functions that touch the screen have never run live.
+
+**What it is.** Her ruling of 2026-12-23: before 1.7 is public, an upgrade from 1.6 that holds unsent changes is tried on a disposable old client. The client is the dev store on the Pro with the test account `del`, a Debug build of 1.6 (`1e2e7a2c4`, whose code is the published 1.6's), and a Debug build of 1.7.
+
+**What the traces say.** The five steps put to her can be done as written. Launching 1.6 without the road's switch does hold sync off; the procedure uses a closer form of the same hold, the switch with a list that names nobody, because then the waiting changes can be counted. The first-run walk script cannot drive either leg, since it ends by resetting the account, so both are done with the walk kit's own functions. What is waiting is read in two places: Data Safety's count, and the unencrypted copy the app can export. 1.7 opening the library before the deploy shows a plain "Sync error" with the reason under it, by design.
+
+**The procedure in ten lines.**
+1. Window A, before the deploy: reset `del`, set the dev store's folder aside whole with an md5 of every file.
+2. 1.6 makes a fresh library, signs in, turns sync on, sends two notes. Copy X0.
+3. 1.6 again with sync held: a new note, a changed note, a new tag. Copy X1; the server has not moved.
+4. 1.7 opens that library. Same count waiting, same rows, same words, the pause and its reason shown. Copy X2.
+5. Sign out, quit, keep the library, give the dev store back, compare every md5.
+6. Window B, once the server reads 16: the dev store aside again, the library back, 1.7 opens it, signs in.
+7. The first round sends everything that waited. Copy X3.
+8. A second, fresh library joins the account by its passphrase. Copy X4.
+9. A tool compares the copies row by row: nothing lost, nothing changed, no second take, nothing deleted.
+10. Sign out, give the dev store back, report; reset the account only after the verdict is read.
+
+**What it does not prove.** The real apps and the installer; an upgrade made while signed in and offline; a large library; two devices changing the same thing. The whole list is below.
+
+**Open.** (1) Whether the unsent changes are SENT can be seen only after the deploy, which cannot be undone. A rehearsal on a throwaway project would show it first; that is the author's call. (2) Whether her standing ruling on resetting test accounts covers this check. (3) `del`'s present state, read at step A0. No headless test covers a 1.6 store with waiting rows that upgrades and then sends; none was written.
 
 ## LIVE STATUS
 
 | Piece | State |
 |---|---|
 | The branch brought level with main | DONE (`a47e6e212`) |
-| The 1.6 checkout (`1e2e7a2c4`, detached, `~/dev/variorum-vx-1259-old16`) | DONE |
-| The 1.6 Debug build | DONE — "** BUILD SUCCEEDED **"; 1.6 (14057), bundle `io.lduarte.Variorum.debug`, at `~/Library/Developer/Xcode/DerivedData/variorum-16-oldclient/Build/Products/Debug/Variorum.app`. The published 1.6 is build 14054 (`91812f834`); the three commits between it and `1e2e7a2c4` change files under `notes/` only |
-| Trace 1, holding sync off | TRACED |
-| Trace 2, reading "unsent" from outside | TRACED |
-| Trace 3, the pause before the server moves | TRACED; its core pins run here, green |
-| Trace 4, the migrations | TRACED; its tests run here, green |
-| Trace 5, the first round after the server moves | TRACED; no single test covers it, said plainly and none written |
-| Trace 6, the second device | TRACED |
-| Trace 7, which account | TRACED from the records; the accounts' state today is not (production is not read in this batch) |
-| Trace 8, the dev slot | TRACED |
-| The procedure, Window A and Window B | PENDING |
-| The procedure run | NOT THIS FILE'S BATCH — a later runner session, under a stage claim |
+| The 1.6 checkout (`1e2e7a2c4`, detached, `~/dev/variorum-vx-1259-old16`) | DONE; clean after the build |
+| The 1.6 Debug build | DONE — "** BUILD SUCCEEDED **"; 1.6 (14057), bundle `io.lduarte.Variorum.debug`, at `~/Library/Developer/Xcode/DerivedData/variorum-16-oldclient/Build/Products/Debug/Variorum.app`. The published 1.6 is build 14054 (`91812f834`); the three commits between it and `1e2e7a2c4` change files under `notes/` only. Signed by the same team as the 1.7 product, so both reach the same keychain items |
+| The 1.7 Debug product | FOUND, not rebuilt — 1.7 (17125), `~/Library/Developer/Xcode/DerivedData/variorum-17-look-vx1259/Build/Products/Debug/Variorum.app`; main's code is identical to its tree outside `notes/` |
+| Traces 1, 2, 6 and 8 | TRACED |
+| Trace 3, the pause; trace 4, the migrations | TRACED, and their core tests run here: "✔ Test run with 16 tests in 3 suites passed after 0.127 seconds." |
+| Trace 5, the first round | TRACED; no single test covers it |
+| Trace 7, which account | TRACED from the records; the accounts' state today is not, production being out of this batch's reach |
+| The procedure, Window A and Window B | WRITTEN — its parts that touch no app were tried over temporary folders and synthetic files; its on-screen parts PENDING their first live use |
+| The two decisions that are the author's (FOR THE ORCHESTRATOR, 1 and 2) | WAITING |
+| Window A | NOT RUN — a runner session, under a stage claim. Its run folder: ‹written here when it opens› |
+| Window B | NOT RUN — inside the release window |
 
 ## THE TRACES
 
@@ -33,7 +52,7 @@ What makes most of these answers one answer for both builds: between the two com
 **What a launch without `VARIORUM_PROD_TEST_ROAD=1` does** (same at 1.6):
 
 - It never syncs. With no switch the road is `.none` (`ProtectionWalkSwitch.swift:253`), so a dev store's `allowsSync` is false (`AppServices.swift:395`), `connectSyncIfAllowed` returns on its first line (`:519`), and `SyncSession.configure` refuses too (`SyncSession.swift:178`). No sync chain exists, so becoming active, the outbox and the network path trigger nothing. Pinned: `SyncWalkFenceTests.withNoWalkSwitchTheDevStoreNeverSyncs`.
-- The stored session is kept and only read. `start()` reads the user id from the keychain (`AppServices.swift:320`, `AuthSession.swift:381`; 1.6 `:423`), shows the account as signed in, and stops at the fence. Nothing signs it out, and nothing refreshes its token, because a refresh happens only when a call asks for a session.
+- The stored session is kept and only read. `start()` reads the user id from the keychain (`AppServices.swift:320`, `AuthSession.swift:381`; 1.6 `:423`), shows the account as signed in, and stops at the fence. Nothing signs it out. Its token is refreshed only when a call asks for a session, and nothing in the launch does (opening the Account sheet or Settings ▸ Protection may).
 - Edits are captured. The outbox triggers sit in the database and fire on every insert and update unless a remote apply is running (`Triggers.swift:161`; 1.6 `:132`). New rows carry the account's owner id, because it is read from the same stored session (`AppBootstrap.swift:496`).
 - Nothing marks the library. The restore hold's file is written only by the copy doors, never by an ordinary launch; the cursor and the pull stage are written only by a round. Two things do run because no chain is configured: the owner adoption is skipped (the next road launch runs it, and it touches only rows with no owner), and the local purge sweep runs (`AppSession.swift:152`; 1.6 `:158`). The sweep takes only tombstones over 30 days old, live purge intents, and quiet savepoints over 90 days old (`PurgeJanitor.swift:527`), and it never takes a row the server has accepted (`:664`). A library made minutes earlier holds none of these.
 - The launch's seeds write nothing: a signed-in store with no clean round answers `.awaitingFirstSync` after 20 seconds and records nothing (`SampleLibrarySeeder.swift:1150`), and the dev scope's seed marks stand in any case.
@@ -72,7 +91,7 @@ The "Sync error" face shows no count, so the row alone cannot prove the outbox i
 
 **The unencrypted copy** (Settings ▸ Data Safety ▸ "Export an unencrypted copy of your library.") is the strongest reader. It is an ordinary SQLite file holding every synced row with its words, its `deleted_at` and its `sync_version` (`StorePlaintextExport.swift`, same at 1.6). It leaves out the outbox and the cursor (`:75`), but `sync_version` is 0 on a row the server has never accepted, so the copy says which new rows are unsent. This is how the procedure reads "word for word", "no conflict take" and "nothing in the Trash".
 
-**The app's log** (stderr of a launch with `OS_ACTIVITY_DT_MODE=YES`): "PROD TEST ROAD (VX-510): ARMED for this launch …", "PROD TEST ROAD (VX-510): REFUSED — …", "PROD TEST ROAD (VX-510): the signed-in account is not a listed test account — no sync chain composed", "road: created — library ‹id› …", "road: opened — library ‹id› …", "road: turnOnSync — library ‹id› now names account …". No log line, DEBUG probe or tool prints the outbox count; the two readers above are the only ones.
+**The app's log** (stderr of a launch with `OS_ACTIVITY_DT_MODE=YES`): "PROD TEST ROAD (VX-510): ARMED for this launch …", "PROD TEST ROAD (VX-510): REFUSED — …", "PROD TEST ROAD (VX-510): the signed-in account is not a listed test account — no sync chain composed", "road: created — library ‹id› …", "road: opened — library ‹id› …", "road: turnOnSync — library ‹id› now names account …". No log line, DEBUG probe or tool prints the outbox count; the two readers above are the only ones. The road's line is written when the services are made, so it appears only after the library has opened: a launch that first shows a notice or a lobby says nothing about the road until that is answered.
 
 ### 3. The pause before the server moves — TRACED, and its core half ran green here
 
@@ -130,3 +149,509 @@ The slot is one folder, `~/Library/Containers/io.lduarte.Variorum.debug/Data/Lib
 **The proof that the other effort's notes came back** is the folder's own: an md5 of every file taken at zero instances before the rename, the same list taken after the rename back, byte for byte the same, and the folder's inode the same. The store is encrypted, so no title is read. The comparison is made BEFORE any launch, because any open and quit changes the store's sidecars.
 
 **What the files do not hold.** This Mac remembers one library at a time (`ExecutorRepairs.swift:175`), so whichever library is opened after a swap greets its first launch once with "This is a different library than the one this Mac last had open" and an "OK". The next session to open the dev store meets it. The app's preferences are shared by every library and are not in the folder; the procedure exports them before and after and reads the difference.
+
+## THE PROCEDURE
+
+Two windows, one run folder, one runner. Every command runs from a terminal on the Pro that holds Accessibility, Screen Recording and Automation for System Events (the driver checks and refuses without them). Nothing here is run with `first-run-walk.sh`.
+
+**State.** The parts that touch no app were tried over temporary folders and synthetic files in this batch: the two renames with their md5 comparison, the refusals, the marker check, the server query's words against `prod-read.sh`'s fence, and every mode of the comparison tool, passing and failing. The parts that touch the screen have never run. Their first live use is Window A, on a library that holds only this check's test notes, so a fault in the driver there costs a stop and nothing else.
+
+### Rules for both windows
+
+- **The stop rule.** Any line beginning "STOP:" or "FAIL" ends the window's work. After it: press nothing more in the app, and reset nothing. Never reset the account, never delete a library folder or an unencrypted copy, and never run `first-run-walk.sh del`, until the orchestrator has read the evidence. The server's rows, the two libraries and the copies ARE the diagnosis.
+- **What a stop does do:** sign the app out if a face allows it, quit it (`wk_quit`), and give the dev slot back: `oc_aside stop-‹step›`, then `oc_return cmpA` in Window A or `oc_return cmpB` in Window B. A library set aside is kept, not lost. If the slot is already empty, only the return is owed. Then report, with the walk log's last lines.
+- **The words look.** Between "Record your twelve words…" and "I've written them down" take no capture and read no text from the screen.
+- **Secrets** are typed by `oc_secret` only, never printed, never typed any other way.
+- **The unencrypted copies** hold only this check's test sentences. They stay in the run folder, which git ignores, and are deleted at the end.
+- **Her app.** The guard stops everything while `/Applications/Variorum.app` runs or while someone is at the machine. It is never quit by a session.
+- **What's New.** Each build shows its sheet when the last version recorded differs. Press "Continue" before anything else on screen.
+- **Backups.** The dev app may copy each library's backups into its picked folder, `~/Documents/Variorum/Backups/‹the library id's first eight characters›`. Leave them, and name them in the report.
+- Captures (`wk_capture ‹name›`) are optional evidence. The words guard withholds them while a text box is on screen, so go to Archived first if one is wanted.
+
+### Setting up the run folder (once, before Window A)
+
+```sh
+export OC_RUN=$HOME/dev/variorum/App/Variorum/DerivedData/vx1259-oldclient/run-$(date -u +%Y%m%dT%H%M%SZ)
+mkdir -p $OC_RUN && chmod 700 $OC_RUN && print -r -- $OC_RUN
+DOC=‹the path of this file in the checkout you stand in›
+for f in oc-driver.zsh oc-compare.py ax-read.swift; do
+  awk -v f="$f" '/^```/ { if (on) exit; on = ($2 == f); next } on' "$DOC" > $OC_RUN/$f; [[ -s $OC_RUN/$f ]] || print "MISSING $f"
+done
+```
+
+Every later shell begins with `export OC_RUN=‹that path›; source $OC_RUN/oc-driver.zsh`. The same run folder serves both windows; write its path in this file's LIVE STATUS when Window A opens.
+
+### WINDOW A — before the server moves
+
+**The stage:** `Tools/stage claim --who vx-1259-old-client --reason "the old-client check, window A" --minutes 90`, through the coordinator if one is sitting. (The whole first-run walk with its set-aside and restore fitted inside such a claim with time to spare: `notes/plans/fixes/vx-623-walk-self-reset.md`, UNIT 2.) It may not overlap another effort's use of the dev store.
+
+| # | Do | Read | PASS |
+|---|---|---|---|
+| A0 | `wk_leg A0; oc_stage vx-1259-old-client && oc_setup && wk_zero && oc_marker 15 && oc_uid` · `defaults export io.lduarte.Variorum.debug $OC_RUN/prefs-before.plist` · `$OC_REPO/Tools/prod-reset-test-account.sh $OC_ACCOUNT --dry-run` | the setup line; zero instances; the marker; the helper's BEFORE line | "setup ok"; `[{"marker":15}]`; BEFORE shows `auth user 1` and `entitlement 1` |
+| A1 | `$OC_REPO/Tools/prod-reset-test-account.sh $OC_ACCOUNT --log $OC_RUN/reset-before.log` | its last line | "AT REST" |
+| A2 | `oc_aside cmpA` | the log line | "set aside whole", the number of files, the inode |
+| A3 | `wk_leg A3; oc_use old && wk_launch_road && oc_whats_new && oc_row_is "Signed out"` | the driver's lines; `grep 'road: created' $WK_APPLOG` | "the next launch opens 1.6 (14057)"; "PROD TEST ROAD ARMED"; "road: created — library ‹id›"; the row "Signed out" |
+| A4 | `oc_sign_in && oc_row_is "Sync isn't on for this library yet"` (presses "Sign in…", types Email and Password, presses "Sign In", waits for the sheet's "Sign out", presses "Close") | the row | that row |
+| A5 | `oc_words` (Settings ▸ Protection ▸ "Record your twelve words…" ▸ "Copy", stashed unread, "I've written them down", "Close") | the driver's line | "the words stashed (never printed)" |
+| A6 | `oc_turn_on && oc_row_is Synced` ("Turn on sync…", "New passphrase", "Again", "Your twelve words", "Turn on sync", then "Done") | the sheet; the row | "Synced. Your library is on your account now."; "Synced ‹time›" |
+| A7 | On the Bookcase: `oc_quick 'The kettle went on at six. {t:"OC one"}'` and `oc_quick 'The second note keeps its words and gains a tag. {t:"OC two"}'` (each files with ⌘⏎) · wait ten seconds · `wk_press "Sync now" AXButton && sleep 5 && oc_row_is Synced && oc_count` | Data Safety | "Everything written on this Mac has reached your account."; write down the number in "through change #‹n›" |
+| A8 | `oc_export X0 && oc_server A8 && wk_quit` | the copy; the server's counts | X0 holds 2 notes; `n_container` 2, `labelled_takes` 0; "zero instances" |
+| A9 | `wk_leg A9; oc_launch_held && oc_row_is "Sync off (dev store) — this account isn't a listed test account" && oc_count` | the driver's line; the row; Data Safety | "held launch …"; that row; "Signed in, but this Mac isn't syncing right now." with NO "would go up" line. Make no edit until all three are read |
+| A10 | `oc_edit_new` — edit 1, a new note from the quick entry | the page | the box clears; a line beginning "Filed" |
+| A11 | `oc_edit_change` — edit 2: ⌘K, "OC one", ⏎; the end of the note; the sentence pasted; ⌘S | the page | "The kettle went on at six. This sentence was added while sync was held." as ONE paragraph |
+| A12 | `oc_edit_tag` — edit 3: ⌘K, "OC two", ⏎; ⌘⇧I (Tag Note); "ocheld"; ⏎; ⎋ · then `oc_close_note` twice · `wk_quit` | the note's masthead | the tag "ocheld" on "OC two"; "zero instances" |
+| A13 | A second held launch, which edits nothing: `wk_leg A13; oc_launch_held && oc_count && oc_export X1 && oc_server A13 && oc_compare pending X0 X1 && oc_compare edits X1 && oc_same A8 A13 && wk_quit` | the count, N; the two verdicts; the server | "‹N› changes would go up when it does." Write N down; PASS pending; PASS edits; "the server is as it was at A8" |
+| A14 | THE UPGRADE: `wk_leg A14; oc_use new && wk_launch_road && oc_whats_new && oc_row_is "Sync error"; oc_row; $WK_BIN/ax-read $WK_PID texts 'schema versions'; oc_count` · then `wk_press Retry AXButton && sleep 5 && oc_count` | the row; the sentence; Data Safety, twice | "the next launch opens 1.7 (…)"; the library opens with no lobby and no notice; "Sync error"; the sentence with "(app 16, server 15)"; "N changes are still waiting to go up." with A13's N; the same N and the same "through change #" after "Retry" |
+| A15 | `oc_export X2 && oc_compare upgrade X1 X2 && oc_compare edits X2 && oc_server A15 && oc_same A13 A15` | the verdicts; the server | PASS upgrade; PASS edits; "the server is as it was at A13" |
+| A16 | `oc_sign_out && wk_quit` (Settings ▸ Protection ▸ "Sign out…" ▸ "Sign Out") | the row | "Signed out"; "zero instances" |
+| A17 | `oc_aside A && oc_return cmpA` · `defaults export io.lduarte.Variorum.debug $OC_RUN/prefs-after-A.plist`, read against `prefs-before.plist` · `$OC_REPO/Tools/stage release --who vx-1259-old-client` | the md5 comparison; the preferences | "returned whole … every md5 the same"; `appearanceChoice` and `variorum.whatsNew.lastVersion` as before (the window frame, the backup log, the idle mark and `variorum.calmAsks.*` keys for the new library may differ) |
+
+**Between the windows.** Library A waits in `Variorum-dev-oldclient-A`; the account waits with A's rows on the server. Until Window B ends nobody runs `first-run-walk.sh del` or the reset helper on `del`, signs that account in, deletes that folder, or puts a dev library into Castle. The next session to open the dev store meets "This is a different library than the one this Mac last had open" once and presses "OK".
+
+**Window A alone already settles** that 1.7 opens a 1.6 library holding unsent changes, keeps every row and word, and says why it is not syncing. If it fails, the release waits and the server is not moved.
+
+### WINDOW B — inside the release window, after the deploy's verify reads marker 16
+
+**The stage:** its own claim, `--who vx-1259-old-client --reason "the old-client check, window B" --minutes 60`, or the release's claim if one session holds both. The release's own first-run walk (`std`) may run just before this or just after, never at the same time. While this window is open every 1.6 anywhere is paused, so nothing optional is added to it.
+
+| # | Do | Read | PASS |
+|---|---|---|---|
+| B0 | `wk_leg B0; oc_stage vx-1259-old-client && oc_setup && wk_zero && oc_marker 16 && oc_server B0 && oc_same A15 B0` | the marker; the server | `[{"marker":16}]`; "the server is as it was at A15" |
+| B1 | `oc_aside cmpB && oc_return A` | both lines | library A "returned whole … every md5 the same": nobody touched it |
+| B2 | `wk_leg B2; oc_use new && oc_launch_notice && oc_row_is "Signed out" && oc_count` (answers "This is a different library than the one this Mac last had open" with "OK") | the notice; the row; Data Safety | the notice once; "Signed out"; "‹N› changes would go up when it does." with A14's N. One or two more is the quiet savepoint of trace 4, and B4's tool says exactly which rows |
+| B3 | `oc_sign_in && oc_row_is Synced 120 && oc_count` — no passphrase is asked, and the round starts by itself | the row; Data Safety | "Synced ‹time›" with no "pending"; "Everything written on this Mac has reached your account." |
+| B4 | `oc_export X3 && oc_compare sent X0 X2 X3 && oc_compare edits X3 && oc_server B4 && wk_quit` | the verdicts; the server | PASS sent; PASS edits; `n_container` 3, `n_tag` 1, `n_post_tag` 1, `labelled_takes` 0, `deleted_notes` 0 |
+| B5 | `oc_aside A2; wk_leg B5; wk_launch_road && oc_row_is "Sync isn't on for this library yet"` — the sign-in outlives the library | `grep 'road: created' $WK_APPLOG`; the row | "road: created — library ‹another id›"; that row |
+| B6 | `oc_join && oc_row_is Synced && oc_count` ("Sync this library…", "Your account's passphrase", "Sync this library", the notice's "OK", "Done") | the sheet; the row; Data Safety | "Synced. Your account's writing is in this library now."; "Synced ‹time›"; "Everything written on this Mac has reached your account." |
+| B7 | `oc_export X4 && oc_compare second X3 X4 && oc_compare edits X4 && oc_server B7` | the verdicts; the server | PASS second; PASS edits; `n_device_cursor` one more than in B4 |
+| B8 | By eye: `oc_open "OC one"`, then "OC two", then "OC three"; in each, ⌘2 (Takes) and ⌘1 (Write). Then Library in the sidebar and the Trash door on its masthead | the pages | the words of WHAT COUNTS AS SURVIVING; one take on every block; "The Trash is empty." |
+| B9 | `oc_sign_out && wk_quit` · `oc_aside B && oc_return cmpB` · the preferences as in A17 | the md5 comparison | "Signed out"; "zero instances"; "returned whole … every md5 the same" |
+| B10 | Report the verdict. ONLY after the orchestrator has read it: `$OC_REPO/Tools/prod-reset-test-account.sh $OC_ACCOUNT --log $OC_RUN/reset-after.log`; then delete `$OC_RUN/copies` and the folders `Variorum-dev-oldclient-A2` and `Variorum-dev-oldclient-B`; release the stage. The 1.6 checkout and its build folder go when the release is done: `git worktree remove ~/dev/variorum-vx-1259-old16` and `variorum-16-oldclient` | the helper's last line | "AT REST" |
+
+**If Window B fails.** The server is already at 16 and does not go back: the event has no rollback, and a mirror put back to 15 with the new columns still there would stop a 1.6 client at the first tag or book it pulled (the deploy checklist says the same of the in-between builds). So a failure here means every 1.6 stays paused, losing nothing, while 1.7 is mended or the publish is decided anyway. Which of those, and at what kind of failure, should be settled before the deploy, not in the window (FOR THE ORCHESTRATOR, 1).
+
+## WHAT COUNTS AS SURVIVING
+
+| What must hold | How it is read |
+|---|---|
+| "OC three", the new note, reads "This whole note was written while sync was held." | `oc_compare edits` on X2 (after the upgrade), X3 (after the round) and X4 (the second library) |
+| "OC one", the changed note, reads "The kettle went on at six. This sentence was added while sync was held." | the same |
+| "OC two" wears the tag "ocheld", and no other note does | the same |
+| The upgrade changed no row and no word, and only added the three empty columns | `oc_compare upgrade X1 X2` |
+| Everything that was waiting was sent, and nothing else moved | `oc_compare sent X0 X2 X3`; Data Safety's "Everything written on this Mac has reached your account."; the server's counts |
+| The second library holds the same rows, column for column | `oc_compare second X3 X4` |
+| No conflict take | `edits` fails on any block with two takes or any labelled take, and a conflict take is labelled "conflict"; the server's `labelled_takes` is 0; Takes by eye in B8 |
+| Nothing in the Trash that was not put there | `edits` fails on any `deleted_at` in any synced table and on any purge request; the server's `deleted_notes` is 0; "The Trash is empty." in B8 |
+| No error face | the row, at B3 and B6, reads "Synced ‹time›" and never "Sync error", "Sync paused …", "Sync locked …" or "Sync incomplete …". The one expected "Sync error" is A14's |
+
+## WHAT THE PROCEDURE DOES NOT PROVE
+
+- **The real apps and the installer.** Both builds are Debug builds of the release commits, on the dev store. Sparkle's update, the DMG, the notarized app, the Release configuration and the real app's own keychain items and container are not exercised. On her user account on the Pro, any build with the real id opens her real library, so that path needs a second macOS user and her hands.
+- **An upgrade done while signed in and offline.** Between the windows the app is signed out, because that is the Debug app's resting posture. A real person stays signed in. A14 does open 1.7 on the session 1.6 stored; the round that sends starts from a fresh sign-in.
+- **A large library or a long backlog.** Two notes and three edits, one push. No second pull window, no resumed download.
+- **Two devices changing the same thing.** Nothing else writes to the account while the edits wait, so no merge and no conflict is tried.
+- **Every kind of row.** Notes, blocks, takes, placements, savepoints, a tag and its application. Books, gatherings, comments, references, wings and deletions are not among the unsent edits.
+- **Castle.** The library and the account are in Standard.
+- **The phone.** Its upgrade from marker 15 is not touched.
+- **That sync is off because the network is.** The hold is the app's own refusal, not a lost connection.
+
+## FOR THE ORCHESTRATOR
+
+Each entry is a place where the design needed a decision. "Written to" is what the procedure above does today.
+
+1. **The half that matters most runs after the point of no return.** The design has the first three steps before the deploy "so a failure is found first". But whether the unsent changes are SENT can only be seen once the server is at 16, and the server does not go back. Options: (a) as put to her, with what a Window B failure means for the publish decided beforehand; (b) the whole check rehearsed first against a throwaway project that is taken from 15 to 16 with the same file, then Window B as a confirmation; (c) (b) alone, with Window B dropped. Both builds already carry the switch for a throwaway project (`VARIORUM_WALK_PROJECT_URL` and its key), and VX-329's deploy was rehearsed that way (SyncSpec §12). The earlier throwaway is deleted, so (b) needs a new Supabase project, which is hers to make. **Written to (a). My recommendation is (b), and the choice is the author's.** In (b) the account and the driver's launch change; the tables above do not.
+2. **The reset of the test account.** The check resets `del` before it starts and after its verdict. Her standing ruling covers "the walk" resetting its own allowlisted accounts. Options: (a) read it as covering this check, which uses the same accounts, helper and guards; (b) ask her in one line first; (c) make a new account each time instead. **Written to (a), PROVISIONAL.**
+3. **How sync is held off.** (a) A launch without the switch; (b) the switch with a list that names nobody; (c) signing out on the road. (a) is sound but shows no count and allows no unencrypted copy. (c) shows both, but the rows would be made with no owner and stamped later, which is less like a real 1.6. **Written to (b).** It hands the app a list that is not the allowlist file's. It can only ever admit nobody, but it is a new use of the road, so it is named here.
+4. **Which account.** `del`, with `castle` as the stand-in. **Written to `del`.** Its present state is unknown until A0's dry run. If it does not exist, it has to be signed up in the app and confirmed with `Tools/prod-confirm-test-user.sh`, or `castle` used and its standing Castle vault lost.
+5. **Which 1.7 opens the library in Window B.** The product on disk is 1.7 (17125), from `4906e40d7`. If any app code lands before the release, the Delete Wing sentence for instance, both windows should use a Debug build of the release commit (`OC_NEW=‹its path›`), and Window A should be run again on it. **Written to the product on disk while main's code is identical to it.**
+6. **Giving the dev store back.** (a) Files compared, no launch; (b) one launch to see the other effort's notes and press "OK" on the notice. (b) changes the store's sidecar files and spends the notice. **Written to (a)**, with the notice said to whoever opens it next.
+7. **The two launches of 1.6 with sync held** (A9 and A13). The second only settles the savepoints written on leaving a note, so that N is the same number before and after the upgrade. It can be dropped if a rise of one or two is accepted.
+8. **What this batch noticed and did not touch.** (i) The deploy checklist says the prod test road "refuses too until the window". The road arms; the round refuses, and with 1.7 today the walk script would write the account's vault before it stopped. A runner who reads "refuses" as "safe to start" would leave a vault behind. (ii) `castle-walk-lib.zsh` builds its own older words guard when none is in its folder, and that one does not fail closed. The driver puts the current one there first. (iii) `vx-510-first-run-sync.md` and `vx-623-walk-self-reset.md` have no FOR A LATER READER section, though records are pointed at by that name.
+
+## THE DRIVER
+
+Three files, taken out of this document by the loop under "Setting up the run folder". They live here, not in `Tools/`, because they serve one check.
+
+```zsh oc-driver.zsh
+# oc-driver.zsh - SOURCED by the runner in every shell of the check (`source $OC_RUN/oc-driver.zsh`), never executed.
+# It stands on Tools/WalkKit/castle-walk-lib.zsh (launches, presses, keys, captures, the quit) and adds what this check
+# needs. Every function prints "STOP: ..." and returns non-zero when its guard fails; the runner then stops.
+export OC_RUN=${OC_RUN:?set OC_RUN to the run folder first}
+OC_REPO=${OC_REPO:-$HOME/dev/variorum}
+OC_ACCOUNT=${OC_ACCOUNT:-del}                      # std belongs to the release's own first-run walk - never used here
+OC_DD=$HOME/Library/Developer/Xcode/DerivedData
+OC_OLD=${OC_OLD:-$OC_DD/variorum-16-oldclient/Build/Products/Debug/Variorum.app}      # 1.6 (14057)
+OC_NEW=${OC_NEW:-$OC_DD/variorum-17-look-vx1259/Build/Products/Debug/Variorum.app}    # 1.7 (17125), or the release commit's own
+OC_APP=$OC_OLD; [[ -f $OC_RUN/app.env ]] && source $OC_RUN/app.env
+WK_REPO=$OC_REPO WK_EV=$OC_RUN WK_APP=$OC_APP
+source $OC_REPO/Tools/WalkKit/castle-walk-lib.zsh
+OC_SUPPORT="$HOME/Library/Containers/$WK_DEBUG_ID/Data/Library/Application Support"
+OC_SLOT="$OC_SUPPORT/Variorum-dev"
+OC_NOBODY="nobody-vxtest@example.invalid"          # carries the marker, names no account: the held launch's whole list
+
+oc_use() {  # old | new - which app the next launch opens
+  case $1 in old) OC_APP=$OC_OLD ;; new) OC_APP=$OC_NEW ;; *) wk_stop "oc_use old|new"; return 1 ;; esac
+  WK_APP=$OC_APP; print -r -- "OC_APP=${(q)OC_APP}" > $OC_RUN/app.env
+  wk_log "the next launch opens $(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' $OC_APP/Contents/Info.plist) ($(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' $OC_APP/Contents/Info.plist))"
+}
+oc_setup() {  # the fail-closed words guard first (the library keeps a guard already built), then its own setup, then the text reader
+  mkdir -p $WK_BIN || return 1
+  swiftc -O -o $WK_BIN/words-guard $OC_REPO/Tools/WalkKit/words-guard.swift || { wk_stop "cannot compile the words guard"; return 1 }
+  swiftc -O -o $WK_BIN/ax-read $OC_RUN/ax-read.swift || { wk_stop "cannot compile ax-read"; return 1 }
+  [[ $OC_ACCOUNT == (castle|del) ]] || { wk_stop "the account is castle or del, never std"; return 1 }
+  local app; for app in $OC_OLD $OC_NEW; do
+    [[ -d $app && $(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' $app/Contents/Info.plist) == $WK_DEBUG_ID ]] || { wk_stop "no Debug build at $app"; return 1 }
+  done
+  [[ $(stat -f %Lp $WK_ALLOW) == 600 && ! -L $WK_ALLOW ]] || { wk_stop "the allowlist is not a regular mode-600 file"; return 1 }
+  wk_setup
+}
+oc_stage() { local s; s=$($OC_REPO/Tools/stage status 2>/dev/null); [[ $s == "STAGE HELD by '$1'"* ]] || { wk_stop "the stage is not held by '$1' (${s:-no answer})"; return 1 }; wk_log "$s" }
+
+# --- the slot: one whole-folder rename each way, with the md5 log before and the comparison after -----------------------
+oc_md5() {  # <folder> <log> - every regular file's md5 and path, relative and sorted
+  ( cd "$1" && find . -type f -print0 | LC_ALL=C sort -z | xargs -0 md5 -r ) > "$2"
+}
+oc_aside() {  # <name> - the slot folder WHOLE -> Variorum-dev-oldclient-<name>, its md5 log and inode kept
+  local dest="$OC_SUPPORT/Variorum-dev-oldclient-$1" ino
+  wk_zero || return 1
+  [[ -d $OC_SLOT && ! -L $OC_SLOT ]] || { wk_stop "there is no slot folder to set aside"; return 1 }
+  [[ ! -e $dest ]] || { wk_stop "${dest:t} already exists - never merge into a folder"; return 1 }
+  oc_md5 $OC_SLOT $OC_RUN/md5-$1.txt || { wk_stop "the md5 log failed"; return 1 }
+  ino=$(stat -f %i $OC_SLOT); print -r -- $ino > $OC_RUN/inode-$1.txt
+  mv -n $OC_SLOT $dest || { wk_stop "the rename failed - look before anything moves again"; return 1 }
+  [[ ! -e $OC_SLOT && $(stat -f %i $dest) == $ino ]] || { wk_stop "the rename did not prove out - look before anything moves again"; return 1 }
+  wk_log "set aside whole -> ${dest:t}: $(wc -l < $OC_RUN/md5-$1.txt | tr -d ' ') files, inode $ino"
+}
+oc_return() {  # <name> - the folder set aside as <name> back into the slot, every file's md5 the same as before
+  local src="$OC_SUPPORT/Variorum-dev-oldclient-$1"
+  wk_zero || return 1
+  [[ -d $src && -s $OC_RUN/md5-$1.txt && -s $OC_RUN/inode-$1.txt ]] || { wk_stop "nothing was set aside as '$1' by this run"; return 1 }
+  [[ ! -e $OC_SLOT ]] || { wk_stop "the slot is not empty - set its occupant aside first"; return 1 }
+  mv -n $src $OC_SLOT || { wk_stop "the rename back failed"; return 1 }
+  [[ ! -e $src && $(stat -f %i $OC_SLOT) == $(<$OC_RUN/inode-$1.txt) ]] || { wk_stop "the rename back did not prove out"; return 1 }
+  oc_md5 $OC_SLOT $OC_RUN/md5-$1-back.txt
+  cmp -s $OC_RUN/md5-$1.txt $OC_RUN/md5-$1-back.txt || { wk_stop "a file differs from the log taken before (diff $OC_RUN/md5-$1.txt $OC_RUN/md5-$1-back.txt) - launch nothing"; return 1 }
+  wk_log "returned whole <- ${src:t}: $(wc -l < $OC_RUN/md5-$1-back.txt | tr -d ' ') files, every md5 the same"
+}
+
+# --- launches -----------------------------------------------------------------------------------------------------------
+oc_launch_held() {  # the road's switch with a list that names nobody: signed in, no sync chain, and the app says so
+  wk_zero || return 1
+  $OC_REPO/Tools/WalkKit/guard.sh --author >/dev/null || { wk_stop "the author check failed before the launch"; return 1 }
+  WK_APPLOG=$WK_EV/app-$WK_LEG-$(date -u +%H%M%S).log
+  open -n --env VARIORUM_PROD_TEST_ROAD=1 --env VARIORUM_PRODTEST_EMAILS=$OC_NOBODY --env OS_ACTIVITY_DT_MODE=YES --stderr $WK_APPLOG $WK_APP
+  wk_find_pid || { wk_stop "the app did not start"; return 1 }
+  local envline i; envline=$(ps eww -p $WK_PID)
+  [[ $envline == *"VARIORUM_PRODTEST_EMAILS=$OC_NOBODY"* && $envline != *"VARIORUM_WALK_PROJECT_URL="* ]] || { unset envline; wk_stop "the held launch's environment is wrong - quit it"; return 1 }
+  unset envline
+  for i in {1..60}; do grep -q "is not a listed test account" $WK_APPLOG 2>/dev/null && break; sleep 1; done
+  grep -q "PROD TEST ROAD (VX-510): the signed-in account is not a listed test account" $WK_APPLOG \
+    || { wk_stop "the app never said it composed no sync chain - quit it before any edit"; return 1 }
+  wk_save; wk_log "held launch pid $WK_PID - signed in, no sync chain composed"
+}
+oc_launch_notice() {  # the road's launch of a library put back after another one was open: the notice first, then the road.
+  # The app's ARMED line comes only once the library is open, which waits for the notice's OK, so wk_launch_road would stop here.
+  wk_zero || return 1
+  $OC_REPO/Tools/WalkKit/guard.sh --author >/dev/null || { wk_stop "the author check failed before the launch"; return 1 }
+  local list e i; list=$(set -a; source $WK_ALLOW 2>/dev/null; set +a; print -r -- "${VARIORUM_PRODTEST_EMAILS:-}")
+  [[ -n ${list// /} ]] || { wk_stop "the allowlist names no account"; return 1 }
+  for e in ${=list}; do [[ $e == *vxtest* ]] || { unset list; wk_stop "an allowlist entry is unmarked"; return 1 }; done
+  WK_APPLOG=$WK_EV/app-$WK_LEG-$(date -u +%H%M%S).log
+  open -n --env VARIORUM_PROD_TEST_ROAD=1 --env VARIORUM_PRODTEST_EMAILS="$list" --env OS_ACTIVITY_DT_MODE=YES --stderr $WK_APPLOG $WK_APP
+  unset list
+  wk_find_pid || { wk_stop "the app did not start"; return 1 }; wk_save
+  wk_waitfor "This is a different library than the one this Mac last had open" 40 || { wk_stop "the notice never showed"; return 1 }
+  wk_press OK AXButton || return 1
+  for i in {1..60}; do grep -q "PROD TEST ROAD (VX-510): ARMED" $WK_APPLOG 2>/dev/null && { wk_log "road launch pid $WK_PID - the notice answered, PROD TEST ROAD ARMED"; return 0 }; sleep 1; done
+  wk_stop "the road did not arm after the notice"
+}
+oc_secret() {  # email | password | passphrase | words - typed by the helper, never printed
+  wk_author || return 1; wk_activate
+  $WK_PRODHELP $OC_ACCOUNT "$1" >/dev/null || { wk_stop "the typing helper refused '$1'"; return 1 }
+  wk_log "typed $OC_ACCOUNT's $1 (never printed)"; sleep $WK_GAP
+}
+
+# --- reading the screen ---------------------------------------------------------------------------------------------------
+oc_row() {  # the sync row's own texts, from the main window's sidebar (System Events: the one road that reaches it, VX-621)
+  osascript -e 'set AppleScript'"'"'s text item delimiters to linefeed' \
+    -e "tell application \"System Events\" to tell (first application process whose unix id is $WK_PID) to set v to value of every static text of group 1 of window \"Variorum Dev\"" \
+    -e 'v as text' 2>/dev/null | grep -iE '^(sync|signed|waiting to sync|another change|not synced|· )' | tee -a $WK_EV/rows.log
+}
+oc_row_is() {  # <the row's first words> <seconds>
+  local i; for i in $(seq 1 ${2:-30}); do oc_row | grep -qF -- "$1" && { wk_log "the row reads '$1…'"; return 0 }; sleep 1; done
+  wk_stop "the row never read '$1' (it reads: $(oc_row | tr '\n' '|'))"
+}
+oc_settings() {  # <pane> - Settings through the app menu, then the pane by name
+  wk_author || return 1; wk_activate
+  osascript -e "tell application \"System Events\" to tell (first application process whose unix id is $WK_PID) to click menu item \"Settings…\" of menu 1 of menu bar item 2 of menu bar 1" >/dev/null || { wk_stop "Settings did not open"; return 1 }
+  sleep $WK_GAP; wk_press "$1" AXButton
+}
+oc_close_settings() {
+  wk_author || return 1
+  osascript -e 'tell application "System Events"' -e "tell (first application process whose unix id is $WK_PID)" \
+    -e 'if exists window "Variorum Dev Settings" then click (first button whose subrole is "AXCloseButton") of window "Variorum Dev Settings"' \
+    -e 'end tell' -e 'end tell' >/dev/null 2>&1; sleep $WK_GAP
+}
+oc_scroll() {  # <lines, positive is down> - over the Settings window
+  local b; b=($(osascript -e "tell application \"System Events\" to tell (first application process whose unix id is $WK_PID) to tell window \"Variorum Dev Settings\" to get (item 1 of (get position) as text) & \" \" & (item 2 of (get position) as text) & \" \" & (item 1 of (get size) as text) & \" \" & (item 2 of (get size) as text)" 2>/dev/null))
+  (( ${#b} == 4 )) || { wk_stop "no Settings window to scroll"; return 1 }
+  wk_author || return 1; wk_activate
+  $WK_BIN/walk-scroll $(( b[1] + b[3] * 2 / 3 )) $(( b[2] + b[4] / 2 )) $1 >/dev/null; sleep $WK_GAP
+}
+OC_COUNT='(changes? (is|are) still waiting to go up|would go up when it does|has reached your account|through change #|isn.t syncing right now|keeps your library to itself|hasn.t received anything|No sync round has finished|Last completed round|Sync is off in this build)'
+oc_count() {  # Settings > Data Safety > "Your account": how many changes wait, and the last change received
+  oc_close_settings; oc_settings "Data Safety" || return 1
+  local i; for i in {1..14}; do $WK_BIN/ax-read $WK_PID texts "$OC_COUNT" > $WK_EV/count.tmp && break; oc_scroll 6 || return 1; done
+  [[ -s $WK_EV/count.tmp ]] || { wk_stop "Data Safety never showed its 'Your account' lines"; return 1 }
+  while read -r i; do wk_log "Data Safety: $i"; done < $WK_EV/count.tmp; oc_close_settings
+}
+
+# --- typing test words (never a secret) -----------------------------------------------------------------------------------
+oc_type() { local t=${1//\\/\\\\}; t=${t//\"/\\\"}; wk_keys "keystroke \"$t\"" }
+oc_editor() { local c; c=($($WK_BIN/ax-read $WK_PID editor)) && (( ${#c} == 2 )) || { wk_stop "no text area on screen"; return 1 }
+  $OC_REPO/Tools/WalkKit/click.sh $WK_PID $c[1] $c[2] >/dev/null || { wk_stop "the guarded click refused"; return 1 }; sleep $WK_GAP }
+oc_quick() { oc_editor && oc_type "$1" && wk_keys 'key code 36 using command down' && wk_log "filed from the quick entry: $1" }   # Command-Return files
+oc_open() { wk_keys 'keystroke "k" using command down' && wk_waitfor_prefix "Find anything" 10 && oc_type "$1" && sleep 2 && wk_enter && wk_log "opened '$1' from the palette" }
+
+# --- the unencrypted copy: the one reader that shows rows and words from outside ----------------------------------------
+oc_export() {  # <X0..X4> - Settings > Data Safety > "Export an unencrypted copy of your library." into its own folder
+  local dir=$OC_RUN/copies/$1 i; [[ ! -e $dir ]] || { wk_stop "$1 was taken already"; return 1 }
+  mkdir -p $dir && chmod 700 $dir || return 1
+  oc_close_settings; oc_settings "Data Safety" || return 1
+  for i in {1..14}; do $WK_BIN/vis-ax $WK_PID "Choose Where…" AXButton >/dev/null && break; oc_scroll 6 || return 1; done
+  wk_press "Choose Where…" AXButton && wk_waitfor "Enter your passphrase." 10 || { wk_stop "the export did not ask for the passphrase"; return 1 }
+  wk_focus "Passphrase" && oc_secret passphrase && wk_press "Choose Where…" AXButton || return 1
+  sleep 2; wk_keys 'keystroke "g" using {command down, shift down}' && oc_type "$dir" && wk_enter && sleep 1 && wk_enter || return 1
+  for i in {1..30}; do [[ -s $dir/Variorum-unencrypted.sqlite ]] && $WK_BIN/ax-read $WK_PID texts '^Written: ' >/dev/null && break; sleep 1; done
+  $WK_BIN/ax-read $WK_PID texts '^Written: ' >/dev/null || { wk_stop "the export never said 'Written: …'"; return 1 }
+  chmod 600 $dir/Variorum-unencrypted.sqlite; wk_press "Close" AXButton; oc_close_settings
+  wk_log "$1 written: $(stat -f %z $dir/Variorum-unencrypted.sqlite) bytes, $(sqlite3 -readonly $dir/Variorum-unencrypted.sqlite 'select count(*) from container') note(s)"
+}
+oc_compare() {  # pending X0 X1 | upgrade X1 X2 | sent X0 X1 X3 | second X3 X4 | edits X1
+  local mode=$1 c args=(); shift; for c in "$@"; do args+=($OC_RUN/copies/$c/Variorum-unencrypted.sqlite); done
+  python3 -I $OC_RUN/oc-compare.py $mode $args | tee -a $WK_EV/walk.log; return ${pipestatus[1]}
+}
+
+# --- production, one SELECT at a time through Tools/prod-read.sh -----------------------------------------------------------
+oc_marker() { local m; m=$(wk_prodread "select sync_schema_version() as marker"); wk_log "the server's marker: $m"; [[ $m == *"\"marker\":$1}"* ]] || { wk_stop "the marker is not $1"; return 1 } }
+oc_uid() {  # the account's id by its checked address (never printed), kept for this run
+  local upper=${(U)OC_ACCOUNT} email row
+  email=$(set -a; source $WK_ALLOW 2>/dev/null; set +a; eval "print -r -- \"\${VARIORUM_PRODTEST_${upper}_EMAIL:-}\"")
+  [[ $email =~ '^[a-z0-9._+-]+@[a-z0-9.-]+\.[a-z]+$' && $email == *vxtest* ]] || { unset email; wk_stop "the account's address is not plain and marked"; return 1 }
+  row=$(wk_prodread "select id from auth.users where email = '$email'"); unset email
+  WK_UID=$(print -r -- $row | grep -oE '[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}' | head -1)
+  [[ -n $WK_UID ]] || { wk_stop "no production account for $OC_ACCOUNT"; return 1 }; wk_save; wk_log "account id read (${WK_UID[1,8]}…)"
+}
+oc_server() {  # <label> - what the server holds for the account: counts and the feed's last number, no words
+  local t q="select (select last_seq from sync_tenant_seq where owner_id = '$WK_UID') as last_seq"
+  for t in container block variant commit_point container_block tag post_tag setting device_cursor; do q+=", (select count(*) from $t where owner_id = '$WK_UID') as n_$t"; done
+  q+=", (select count(*) from variant where owner_id = '$WK_UID' and label is not null) as labelled_takes, (select count(*) from container where owner_id = '$WK_UID' and deleted_at is not null) as deleted_notes"
+  local a; a=$(wk_prodread "$q"); [[ $a == '[{'* ]] || { wk_stop "the server read did not answer rows"; return 1 }
+  print -r -- $a > $OC_RUN/server-$1.json; wk_log "server ($1): $a"
+}
+
+# --- the steps, each with the faces' exact words -------------------------------------------------------------------------
+oc_whats_new() { wk_waitfor Continue 6 && wk_press Continue AXButton; return 0 }      # the sheet "What’s new in Variorum ‹version›", if it shows
+oc_sign_in() {  # the row's "Sign in…" -> the Account sheet: Email, Password, "Sign In"; its "Sign out" is the proof; "Close"
+  wk_press "Sign in…" AXButton && wk_waitfor Email 20 && wk_focus Email && oc_secret email && wk_focus Password && oc_secret password \
+    && wk_press "Sign In" AXButton && { wk_waitfor "Sign out" 60 || { wk_stop "the sign-in did not land"; return 1 } } && wk_press Close AXButton
+}
+oc_sign_out() {  # Settings > Protection > "Sign out…" -> "Sign Out"
+  oc_close_settings; oc_settings Protection && wk_press "Sign out…" AXButton && wk_waitfor "Sign Out" 15 && wk_press "Sign Out" AXButton \
+    && oc_close_settings && oc_row_is "Signed out" 30
+}
+oc_words() {  # Settings > Protection > "Record your twelve words…" -> "Copy" -> stashed unread -> "I've written them down" -> "Close"
+  oc_settings Protection && wk_press "Record your twelve words…" AXButton && wk_waitfor Copy 20 && wk_press Copy AXButton || return 1
+  $HOME/.variorum/bin/stash-prod-test-words $OC_ACCOUNT >/dev/null || { wk_stop "the stash refused the words"; return 1 }
+  wk_log "the words stashed (never printed)"; wk_press "I've written them down" AXButton || return 1
+  wk_waitfor Close 5 && wk_press Close AXButton; return 0
+}
+oc_turn_on() {  # "Turn on sync…" -> "New passphrase", "Again", "Your twelve words" -> "Turn on sync" -> the sheet's line -> "Done"
+  wk_press "Turn on sync…" AXButton && wk_waitfor "New passphrase" 20 && wk_focus "New passphrase" && oc_secret passphrase \
+    && wk_focus Again && oc_secret passphrase && wk_focus "Your twelve words" && oc_secret words && wk_press "Turn on sync" AXButton || return 1
+  wk_waitfor "Synced. Your library is on your account now." 180 || { wk_stop "the sheet never confirmed the first round"; return 1 }
+  wk_log "the sheet: Synced. Your library is on your account now."; wk_press Done AXButton && oc_close_settings
+}
+oc_join() {  # "Sync this library…" -> "Your account's passphrase" -> "Sync this library" -> the notice's "OK" if it shows -> the sheet's line -> "Done"
+  oc_close_settings; oc_settings Protection && wk_press "Sync this library…" AXButton && wk_waitfor "Your account's passphrase" 20 \
+    && wk_focus "Your account's passphrase" && oc_secret passphrase && wk_press "Sync this library" AXButton || return 1
+  local i noticed landed; for i in {1..180}; do
+    $WK_BIN/vis-ax $WK_PID "Synced. Your account's writing is in this library now." >/dev/null 2>&1 && { landed=1; break }
+    [[ -z $noticed ]] && VIS_AX_PREFIX=1 $WK_BIN/vis-ax $WK_PID "Your twelve words are" AXStaticText >/dev/null 2>&1 && { wk_press OK AXButton; noticed=1 }
+    sleep 1
+  done
+  [[ -n $landed ]] || { wk_stop "the join never confirmed its first round"; return 1 }
+  wk_log "the sheet: Synced. Your account's writing is in this library now."; wk_press Done AXButton && oc_close_settings
+}
+oc_paste() { print -rn -- "$1" | pbcopy && wk_keys 'keystroke "v" using command down' }
+oc_edit_new()    { oc_quick 'This whole note was written while sync was held. {t:"OC three"}' }
+oc_edit_change() { oc_open "OC one" && oc_editor && wk_keys 'key code 125 using command down' && oc_paste ' This sentence was added while sync was held.' && wk_keys 'keystroke "s" using command down' }   # to the end, paste, commit
+oc_edit_tag()    { oc_open "OC two" && wk_keys 'keystroke "i" using {command down, shift down}' && wk_waitfor_prefix "tag —" 10 && oc_type ocheld && wk_enter && wk_keys 'key code 53' }   # Tag Note, the path, Return, Escape
+oc_close_note()  { wk_keys 'keystroke "w" using {command down, shift down}' }
+oc_same() { cmp -s $OC_RUN/server-$1.json $OC_RUN/server-$2.json && wk_log "the server is as it was at $1" || { wk_stop "the server's answer differs between $1 and $2"; return 1 } }
+```
+
+```python oc-compare.py
+# oc-compare.py - reads the unencrypted copies the old-client check exports (read-only; nothing here writes a library).
+#   python3 -I oc-compare.py pending X0 X1    the rows new or changed between two copies (what the held edits touched)
+#   python3 -I oc-compare.py upgrade X1 X2    1.6's copy against 1.7's copy of the same library, before any round
+#   python3 -I oc-compare.py sent X0 X1 X3    the first round: everything pending was accepted, nothing else moved
+#   python3 -I oc-compare.py second X3 X4     the second library against the first
+#   python3 -I oc-compare.py edits X          the three edits, word for word, with no conflict take and nothing deleted
+# Prints what it found, then one line: "PASS <what>" (exit 0) or "FAIL <what>" (exit 1).
+import re, sqlite3, sys
+TABLES = ("container block variant commit_point edge container_block wing shelf reading reading_section reading_post tag "
+          "post_tag block_tag reference canvas_layout lens lens_choice block_comment setting purge_intent").split()
+NEW = {("reading", "lanes"), ("tag", "color"), ("tag", "folded_into")}          # v1_39 and v1_40, nothing else
+ONE = "The kettle went on at six."
+ADDED = " This sentence was added while sync was held."
+TWO = "The second note keeps its words and gains a tag."
+THREE = "This whole note was written while sync was held."
+TAG = "ocheld"
+
+def load(path):
+    db = sqlite3.connect("file:%s?mode=ro&immutable=1" % path, uri=True)
+    db.row_factory = sqlite3.Row
+    out = {}
+    for t in TABLES:
+        cols = [r["name"] for r in db.execute("PRAGMA table_info(%s)" % t)]
+        if not cols:
+            sys.exit(print("FAIL %s has no table %s - not a Variorum copy" % (path, t)) or 1)
+        pk = "key" if t == "setting" else "id"
+        out[t] = (cols, {r[pk]: dict(r) for r in db.execute("SELECT * FROM %s" % t)})
+    out["db"] = db
+    return out
+
+def auto_commit(t, row):
+    return t == "commit_point" and row["kind"] == "auto"
+
+def diff(a, b, ignore=()):
+    """(only in a, only in b, changed {(table, id): [columns]}) over the columns both copies have."""
+    gone, born, moved = [], [], {}
+    for t in TABLES:
+        (ca, ra), (cb, rb) = a[t], b[t]
+        shared = [c for c in ca if c in cb and c not in ignore]
+        gone += [(t, i) for i in ra if i not in rb]
+        born += [(t, i) for i in rb if i not in ra]
+        for i in ra.keys() & rb.keys():
+            cols = [c for c in shared if ra[i][c] != rb[i][c]]
+            if cols:
+                moved[(t, i)] = cols
+    return gone, born, moved
+
+def tally(rows):
+    n = {}
+    for t, _ in rows:
+        n[t] = n.get(t, 0) + 1
+    return ", ".join("%s %d" % kv for kv in sorted(n.items())) or "none"
+
+def verdict(what, faults):
+    for f in faults:
+        print("  - " + f)
+    print(("FAIL " if faults else "PASS ") + what)
+    sys.exit(1 if faults else 0)
+
+def versions(x):
+    return {(t, i): r["sync_version"] for t in TABLES for i, r in x[t][1].items()}
+
+mode, paths = sys.argv[1], sys.argv[2:]
+x = [load(p) for p in paths]
+if mode == "pending":
+    gone, born, moved = diff(x[0], x[1])
+    print("new rows: " + tally(born)); print("changed rows: " + tally(moved)); print("missing rows: " + tally(gone))
+    unsent = [k for k, v in versions(x[1]).items() if v == 0]
+    print("rows the server has never accepted (sync_version 0): " + tally(unsent))
+    faults = ["a row disappeared: %s %s" % k for k in gone]
+    if any(versions(x[0])[k] == 0 for k in versions(x[0])): faults.append("the first copy was taken before everything in it was sent")
+    if sorted(born) != sorted(unsent): faults.append("a new row already carries a server version - something was sent")
+    if any("sync_version" in c for c in moved.values()): faults.append("a synced row's server version moved - something was sent")
+    if not born or not moved: faults.append("the held edits left no new row or no changed row")
+    verdict("pending: the held edits are in the library and none was sent", faults)
+if mode == "upgrade":
+    gone, born, moved = diff(x[0], x[1])
+    extra = {(t, c) for t in TABLES for c in set(x[1][t][0]) ^ set(x[0][t][0])}
+    print("new columns: " + ", ".join(sorted("%s.%s" % e for e in extra))); print("new rows: " + tally(born))
+    faults = ["a row disappeared: %s %s" % k for k in gone] + ["a row changed: %s %s (%s)" % (t, i, ", ".join(c)) for (t, i), c in moved.items()]
+    faults += ["a row nobody made: %s %s" % k for k in born if not auto_commit(k[0], x[1][k[0]][1][k[1]])]
+    if extra != NEW: faults.append("the columns that differ are not exactly the three the upgrade adds")
+    faults += ["%s.%s is not empty on %s" % (t, c, i) for t, c in extra & NEW for i, r in x[1][t][1].items() if r[c] is not None]
+    verdict("upgrade: every row and every word is as 1.6 left it, the three new columns empty", faults)
+if mode == "sent":
+    _, born01, moved01 = diff(x[0], x[1])
+    pending = set(born01) | set(moved01)
+    gone, born, moved = diff(x[1], x[2], ignore=("sync_version",))
+    was, now = versions(x[1]), versions(x[2])
+    risen = {k for k in was if k in now and now[k] > was[k]}
+    print("pending before: %d; accepted since: %d; new rows: %s" % (len(pending), len(risen), tally(born)))
+    faults = ["a row disappeared: %s %s" % k for k in gone] + ["a row changed: %s %s (%s)" % (t, i, ", ".join(c)) for (t, i), c in moved.items()]
+    faults += ["a row nobody made: %s %s" % k for k in born if not auto_commit(k[0], x[2][k[0]][1][k[1]])]
+    faults += ["pending and not accepted: %s %s" % k for k in sorted(pending - risen)]
+    faults += ["never accepted: %s %s" % k for k, v in now.items() if v == 0]
+    also = risen - pending
+    if also: print("accepted without a changed word (re-sent as they stood): " + tally(also))
+    verdict("sent: every pending row was accepted by the server and no word moved", faults)
+if mode == "second":
+    gone, born, moved = diff(x[0], x[1])
+    print("rows in the first: %d; in the second: %d" % (len(versions(x[0])), len(versions(x[1]))))
+    faults = ["missing on the second library: %s %s" % k for k in gone] + ["different on the second library: %s %s (%s)" % (t, i, ", ".join(c)) for (t, i), c in moved.items()]
+    faults += ["only on the second library: %s %s" % k for k in born]
+    verdict("second: the second library holds the same rows, column for column", faults)
+if mode == "edits":
+    db = x[0]["db"]
+    def text(title):
+        ids = [r["id"] for r in db.execute("SELECT id FROM container WHERE title = ? AND kind = 'post' AND deleted_at IS NULL AND archived_at IS NULL", (title,))]
+        if len(ids) != 1: return None
+        rows = db.execute("""SELECT v.working_text AS w FROM container_block cb JOIN block b ON b.id = cb.block_id
+            JOIN variant v ON v.id = COALESCE((SELECT c.id FROM variant c WHERE c.id = cb.chosen_variant_id AND c.deleted_at IS NULL AND c.status = 'active'), b.default_variant_id)
+            WHERE cb.container_id = ? AND cb.deleted_at IS NULL ORDER BY cb.position, cb.id""", ids)
+        return "\n".join(r["w"] for r in rows)
+    faults = []
+    for title, want in (("OC one", ONE + ADDED), ("OC two", TWO), ("OC three", THREE)):
+        got = text(title)
+        print("%s: %r" % (title, got))
+        if got != want: faults.append("%s does not read %r" % (title, want))
+    tagged = [r["title"] for r in db.execute("""SELECT c.title FROM post_tag p JOIN tag t ON t.id = p.tag_id JOIN container c ON c.id = p.post_id
+        WHERE t.path = ? AND p.deleted_at IS NULL AND t.deleted_at IS NULL AND c.deleted_at IS NULL""", (TAG,))]
+    print("notes wearing %s: %s" % (TAG, tagged))
+    if tagged != ["OC two"]: faults.append("the tag %s is not on OC two alone" % TAG)
+    for t in TABLES:
+        if "deleted_at" in x[0][t][0]:
+            dead = [i for i, r in x[0][t][1].items() if r["deleted_at"] is not None]
+            if dead: faults.append("%d deleted row(s) in %s - nothing was deleted by hand" % (len(dead), t))
+    fans = db.execute("SELECT block_id, COUNT(*) AS n FROM variant WHERE deleted_at IS NULL GROUP BY block_id HAVING n > 1").fetchall()
+    if fans: faults.append("%d block(s) hold more than one take - no take was made by hand" % len(fans))
+    marked = [r["label"] for r in db.execute("SELECT label FROM variant WHERE label IS NOT NULL")]
+    if marked: faults.append("labelled take(s): %s" % marked)
+    if x[0]["purge_intent"][1]: faults.append("a purge was asked for - nothing was deleted for good by hand")
+    verdict("edits: the three edits stand word for word, one take a block, nothing deleted", faults)
+sys.exit(print("usage: pending|upgrade|sent|second|edits <copies>") or 2)
+```
+
+```swift ax-read.swift
+// ax-read <pid> texts <regex>   - the on-screen static texts of the pid that match, one a line (nothing else is printed)
+// ax-read <pid> editor          - "<x> <y>": the centre of the pid's largest text area (the quick entry box, or a note's editor)
+import ApplicationServices
+import Foundation
+let args = CommandLine.arguments
+guard args.count >= 3, let pid = pid_t(args[1]) else { exit(2) }
+func attr(_ e: AXUIElement, _ n: String) -> AnyObject? { var v: AnyObject?; return AXUIElementCopyAttributeValue(e, n as CFString, &v) == .success ? v : nil }
+var queue: [AXUIElement] = (attr(AXUIElementCreateApplication(pid), kAXWindowsAttribute) as? [AXUIElement]) ?? []
+var seen = 0, hits = 0, best = CGRect.zero
+let rule = args[2] == "texts" && args.count > 3 ? try! NSRegularExpression(pattern: args[3], options: [.caseInsensitive]) : nil
+while !queue.isEmpty, seen < 30000 {
+    let e = queue.removeFirst(); seen += 1
+    let role = attr(e, kAXRoleAttribute) as? String ?? ""
+    if let rule, role == "AXStaticText", let s = attr(e, kAXValueAttribute) as? String,
+       rule.firstMatch(in: s, range: NSRange(s.startIndex..., in: s)) != nil {
+        print(s.replacingOccurrences(of: "\n", with: " ")); hits += 1
+    }
+    if args[2] == "editor", role == "AXTextArea", let pv = attr(e, kAXPositionAttribute), let sv = attr(e, kAXSizeAttribute) {
+        var p = CGPoint.zero, s = CGSize.zero
+        AXValueGetValue(pv as! AXValue, .cgPoint, &p); AXValueGetValue(sv as! AXValue, .cgSize, &s)
+        if s.width * s.height > best.width * best.height { best = CGRect(origin: p, size: s) }
+    }
+    queue += (attr(e, kAXChildrenAttribute) as? [AXUIElement]) ?? []
+}
+if args[2] == "editor", best.width > 0 { print("\(Int(best.midX)) \(Int(best.midY))"); exit(0) }
+exit(hits > 0 ? 0 : 1)
+```
