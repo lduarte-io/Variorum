@@ -129,6 +129,7 @@ struct PublishingTicks {
                     switch take.kind {
                     case .words: Self.quoted(take.text)
                     case .blank: "a blank take"
+                    case .archived where Self.isBlank(take.text): "an archived blank take, not offered"
                     case .archived: "an archived take, not offered: \(Self.quoted(take.text))"
                     }
                 lines.append("- \(take.ticked ? "ticked" : "unticked"): take \(take.place), \(words)"
@@ -156,7 +157,7 @@ struct PublishingTicks {
         for block in blocks {
             for take in block.takes where !take.ticked || !block.isPassage {
                 lines.append("- block \(block.place), take \(take.place): "
-                    + (take.kind == .blank ? "the blank take" : Self.quoted(take.text)))
+                    + (Self.isBlank(take.text) ? "a blank take" : Self.quoted(take.text)))
             }
         }
         for reading in readings where !reading.ticked { lines.append("- the reading \(Self.quoted(reading.name))") }
@@ -250,20 +251,18 @@ struct PublishingTicks {
                 continue
             }
             for take in block.takes where !take.ticked {
-                switch take.kind {
-                case .blank:
+                let which = "block \(block.place), take \(take.place), \(take.kind == .archived ? "archived" : "unticked")"
+                if Self.isBlank(take.text) {
+                    // It has no words to search for, so its passage's takes are counted.
                     let place = out.firstIndex { $0.place == block.place } ?? 0
                     let expected = block.ticked.count { $0.kind == .blank }
                     find(
-                        "block \(block.place), take \(take.place), the blank take, unticked: passage \(place + 1) holds no blank take of it",
+                        "\(which), a blank take: passage \(place + 1) holds no blank take of it",
                         place < page.passages.count && page.passages[place].takes.count { Self.isBlank($0.text) } == expected)
-                case .words, .archived:
-                    let says = "block \(block.place), take \(take.place), \(take.kind == .archived ? "archived" : "unticked"), \(Self.quoted(take.text))"
-                    if published.contains(where: { $0.contains(take.text) }) {
-                        find("\(says): its words are also in a take that is ticked, and stand in the file as that take's", true)
-                    } else {
-                        find("\(says): searched for, absent", absent(take.text))
-                    }
+                } else if published.contains(where: { $0.contains(take.text) }) {
+                    find("\(which), \(Self.quoted(take.text)): its words are also in a take that is ticked, and stand in the file as that take's", true)
+                } else {
+                    find("\(which), \(Self.quoted(take.text)): searched for, absent", absent(take.text))
                 }
             }
         }

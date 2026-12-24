@@ -104,7 +104,7 @@ struct PublishedExchangeFilesTests {
             #expect(try broken { _ in }.isEmpty)
             for (change, says): ((inout VariorumFile.Published) -> Void, String) in [
                 ({ $0.passages[2].takes.append(.init(id: "p3c", text: PlatformPoem.setAside)) }, "ORCHARD-PRIVATE-73”: searched for"),
-                ({ $0.passages[2].takes.append(.init(id: "p3c", text: "")) }, "the blank take, unticked"),
+                ({ $0.passages[2].takes.append(.init(id: "p3c", text: "")) }, "unticked, a blank take"),
                 ({ $0.passages[0].takes[0].text += " " }, "take 1, ticked, “A moth rests on the timetable.”"),
                 ({ $0.passages[0].takes.swapAt(0, 1) }, "take 1, ticked, “A moth rests on the timetable.”"),
                 ({ $0.passages[1].callout = nil }, "passage 2's callout"),

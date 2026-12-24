@@ -646,7 +646,7 @@ The implementer built the two named edits, then found what the brief's stop rule
 
 ### Batch 3 record
 
-**NOT DONE in this batch, by the brief:** any door, any sheet, any file on disk but the exchange files a test writes, the web page with the reader built in. **Nothing below has been compiled or run until its row says so:** the batch started with no place for a build (§6b), so its first pieces are written and pushed unbuilt.
+**NOT DONE:** the whole core package and the MCP target have not been run on this batch's code; both are OWED and wait on a place of their own (last row). By the brief: no door, no sheet, no file on disk but the exchange files a test writes, no web page with the reader built in. No existing source file outside this run's own was edited.
 
 **LIVE STATUS** (flipped in the same commit as each piece)
 
@@ -658,11 +658,11 @@ The implementer built the two named edits, then found what the brief's stop rule
 | the list of what is in and what is left out | DONE — the same files (`inventory(of:from:)`), green |
 | the published file's import, through the working copy's import and its one undo | DONE — `Operations/Operations+PublishedImport.swift` over `VariorumFile.Published.workingCopy(made:)`; `PublishedImportTests.swift` green |
 | the lines agreed with the reader's lead, and its two files and its refused files run through the Mac's check | DONE — the lines a to g and the belt in `PublishedFileCodecTests.swift`; the two pinned files in `PublishedImportTests.swift`; every file of the folder, below |
-| the tests and the byte searches | DONE. First run, 10:16: "Test run with 80 tests in 6 suites failed after 4.623 seconds with 1 issue.", a fault in the test of example 2's walk (it built the poem twice in one library), fixed. A run on the committed code: PENDING |
+| the tests and the byte searches | DONE. On the committed code, 10:39: "Test run with 129 tests in 10 suites passed after 26.926 seconds." (this batch's five suites, the working copy's four with its soak, and the shared codec's; the publishing soak at 5,000 seeds). The first run, 10:16, was 79 of 80, the one a fault in a test |
 | the refusals with marks, the library searched | DONE — `Domain/VariorumFileRefusal.swift`; `aRefusedFileLeavesNoneOfItselfInTheLibrary` searches every column of every table and view |
-| the exchange files: four examples, each with its ticks, its check and its SHA-256; the pair for an edit after publishing | DONE — `PublishedExchangeFilesTests.swift`, written to `App/Variorum/DerivedData/vx-24-examples/` in this worktree (ignored by git); to be written again from the committed code at the end |
+| the exchange files: four examples, each with its ticks, its check and its SHA-256; the pair for an edit after publishing | DONE — `PublishedExchangeFilesTests.swift`; written at 10:39 to `App/Variorum/DerivedData/vx-24-examples/` in this worktree (ignored by git). `VX24_EXAMPLES_OUT=<folder>` writes them anywhere, the same bytes each time |
 | the teeth check | DONE and restored (`git diff` on the sources empty). 23 deliberate breaks, one build, a run for each; every one fails a test that guards it ("The deliberate breaks", below). Two pins were added for it: a block's default is the take it reads, and a Lens falls to the note's own take and not to the first |
-| the whole core package | OWED, a place of its own: `SWT_EXPERIMENTAL_MAXIMUM_PARALLELIZATION_WIDTH=24 nice -n 10 swift test -j 4` |
+| the whole core package | OWED, on a place of its own: `SWT_EXPERIMENTAL_MAXIMUM_PARALLELIZATION_WIDTH=24 nice -n 10 swift test -j 4`, which runs the core and the MCP target; the MCP target alone is the same line with `--filter VariorumMCPTests` |
 
 **The design, settled before the first line of code** (a fresh session builds from this)
 
@@ -695,6 +695,25 @@ The implementer built the two named edits, then found what the brief's stop rule
 | `refused-working` | `d03af87a29daca67d55a2cb9b156a9d35a92e09abd12030b342c0150599ba813` | refuses | refuses: `unsupportedKind("working")` |
 | `unknown-fields` | `4978c9acc85286750ae3b9bfceaa1cd8dbef82ac9c59a1b35e16da5b8b03263c` | opens | opens, and imports |
 
+**The exchange files, by hash** (`App/Variorum/DerivedData/vx-24-examples/`)
+
+| File | SHA-256 |
+|---|---|
+| `1-second-opening-private.json` | `28bb8a55bfcd73427112ef70902e55b3b36392b36e9c02aa5e6c91b6eef6c78b` |
+| `2-both-openings-both-endings.json` | `6752a8b27047e9ddc370eb7086412ed679eaf4d9d8a09f0d16daf66976f98796`, and the same again after the edit |
+| `2-after-the-edit.json` | `0d39ff9bc12e00e8194a171904eb7b7e5c0a1a40369007010a202b864cd26d10` |
+| `3-a-third-ending-no-reading-picks.json` | `bdbbed13583f8b2ef643014fe631a0e8394be1b43438188a4622bc5da4943649` |
+| `4-the-same-sentence-twice.json` | `bfe99af4e1c8377070740242448216661269ff3e6cfd52df951b00995ab4c38f` |
+| `refusals/unknown-kind.json` | `010113c9fe9d915dd0d338281ef925d5b351ca6e5e15554623e5f2960efa71f6` |
+| `refusals/unknown-number.json` | `70285d68c32eff4c02b9ee4ac8e3420bf6fcbd46ce0cfbe347ecd5c3f83424c7` |
+| `refusals/working-copy.json` | `d69840920bfa65c45877745b27bc7288a53fbba0dd7809b5f6f712ab751fc6f3` |
+
+- They read as the hand-written four do, by the same ids, and are not the same bytes: the Mac writes its keys in alphabetical order, and the middle passage carries the poem's callout.
+- The second example's second publication has *everything ticked*, as the brief asks and as a sheet opens. So the line set aside and the Lens "Old", unticked the first time, are in it; `2-after-the-edit.what-changed.md` says so apart from what the edit changed.
+- The marks were searched for in every column of every table and view of the library, the search index and the outbox among them, and the count of written rows did not move.
+
+**What the wide soak found, and where it was.** 5,000 seeds failed 13 times where 300 had passed. The fault was in the checker and not in the published file: a take that was archived AND blank was searched for as words, and its two line breaks are also the blank line the encoder leaves inside an empty `picks`. A blank take has no words to search for; it is now checked as every blank take is, by its passage's takes. No product code changed.
+
 **The deliberate breaks.** The six suites with none of them in: "Test run with 81 tests in 6 suites passed after 2.883 seconds." With each, by what failed:
 
 | The break | What failed |
@@ -706,11 +725,11 @@ The implementer built the two named edits, then found what the brief's stop rule
 | the notices dropped | the four gap tests, the soak |
 | a pick written for a one-take passage | `idsAreCountedOverWhatIsPublished` |
 | the callout dropped | `anExampleReadsAsItsAuthorTickedAndHoldsNothingElse`, `itLandsAsAnOrdinaryNoteWithNothingAddedToIt`, the soak |
-| the working copy's ids in the file | sixteen tests, the check itself among them |
+| the working copy's ids in the file | 26 tests, the check itself refusing the file in most |
 | a take's label in its text | the examples, the exchange files, `theListAgreesWithTheBytesItemByItem` |
 | a count wrong in the list | `whatIsLeftOutIsCounted` |
 | a list made for a note the piece did not come from | `aListIsMadeOnlyOfTheNoteThePieceCameFrom` |
-| the check without: the belt · a pick's own passage · a pick for every choice · the opening · a reading's name · a doubled id · `null` | `aFieldOnlyAWorkingCopyHasIsRefusedWhereverItStands` · `aPickNamesATakeOfItsOwnPassage` · `aPassageWithOneTakeNeedsNoPickAndOneWithSeveralNeedsOne` · `aReadingHasANameAndTheFileOpensOnOne` · the same · the run stops in the check's own table of ids · `aKnownFieldOfTheWrongTypeIsNamedByItsPlace`, `aPassageMayCarryACallout`; each but the last two also `aValueTheCheckRefusesIsNeverWritten` |
+| the check without: the belt · a pick's own passage · a pick for every choice · the opening · a reading's name · a doubled id · `null` | `aFieldOnlyAWorkingCopyHasIsRefusedWhereverItStands` · `aPickNamesATakeOfItsOwnPassage` · `aPassageWithOneTakeNeedsNoPickAndOneWithSeveralNeedsOne` · `aReadingHasANameAndTheFileOpensOnOne` · the same · the run stops in the check's own table of ids · `aKnownFieldOfTheWrongTypeIsNamedByItsPlace`, `aPassageMayCarryACallout`; the second to the fifth also `aValueTheCheckRefusesIsNeverWritten` |
 | an imported note reads its first takes; a block's default is its first take; a Lens holds every pick | `theReadersTwoFilesLandReadingAsTheyDo` each time |
 | a refusal that quotes the file | `aRefusedFileLeavesNoneOfItselfInTheLibrary`, `everyRefusalIsASentenceThatQuotesNothingOutOfTheFile` |
 
