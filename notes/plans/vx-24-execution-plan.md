@@ -214,7 +214,23 @@ The names of the two files and their doors come to her with the drawn screens, a
 
 **Her answers:** (pending)
 
-*Earlier note on this round:*
+### Round 4 — the screens, drawn (put to her 2026-12-24 in plain chat and on her questions page)
+
+The page shown to her: `notes/plans/vx-24/sitting-2-the-screens.html` — the two doors in the note ▾ menu beside a screenshot of today's menu; the working copy's export sheet with its two ticks, their counts and the sentences on what history holds; the publish sheet (the note's passages with a tick on every take and on every reading, the reader's page beside them, what is in the file and what is left out by count, the web page offered as one tick at the press); what Import says for each kind of file. The screenshots it is drawn over stay local (`notes/plans/vx-24-screens/`, ignored); a copy with them inlined is beside them for her other Mac. Round 3's three questions are drawn in at their recommended answers and marked 1 to 3; the three below are marked 4 to 6 on the page.
+
+**Q10. What the two files and their doors are called.** (a) *Recommended:* "working copy" and "edition"; the doors read Export Working Copy… and Publish…; a working copy saves as `Title.variorum`, an edition as `Title.edition.json`, which every device already knows as text. (b) Both are Variorum's own kind, `Title.variorum` and `Title.edition`: a later run could open either by a double-click; on a device without Variorum an edition is an unknown file. (c) The edition takes the plain name, `Title.variorum`, and the working copy is `Title.working.variorum`. Not in this run under any choice: opening a file in Variorum by double-clicking it.
+
+**Q11. How the web page is offered at the press (R-24-5).** (a) *Recommended:* one tick on the sheet, off each time. (b) The same tick, remembered on this Mac. (c) A second button that saves only the page.
+
+**Q12. The publish sheet's picture.** (a) *Recommended:* the note down the left with each take a card and a tick, the reader's page on the right. (b) Lenses' own picture, a column per reading; a take no reading shows needs a row of its own. (c) A smaller sheet with no preview in it, and a Preview button.
+
+**Said to her on the page as following from R-24-1:** a line she set aside as a take starts ticked, and so does a second opening no reading shows; the sheet marks each such take "no reading picks it".
+
+**Calls made in the drawings, told to her on the page (hers to reverse):** the two doors have no shortcuts; Import gets no new door; the export sheet puts counts only on the two things she chooses; the publish sheet lists what is left out by count and never by its words; both of the export sheet's ticks start on each time.
+
+**Her answers:** (pending)
+
+*Earlier note on round 3:*
 
 What a reader sees about the piece (title, author line, take labels) · whether an untick is remembered the next time she publishes the same note, and on her other Mac (it matters more under R-24-1: a remembered untick is what keeps a draft out of a republication) · what the two files and their doors are called.
 

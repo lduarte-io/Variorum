@@ -1,0 +1,346 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sharing and publishing a note: the screens, drawn</title>
+<style>
+  :root { color-scheme: light dark;
+    --room:#0f1a16; --card:#15261f; --cell:#1a2d25; --sel:#203730; --menu:#2a3832; --sep:#3d4844;
+    --ink:#d6d2c8; --muted:#8f978f; --faint:#5f6a63; --accent:#9ccfb4; --hair:#22352c;
+    --cyan:#6dd6d8; --lime:#cad86c; --clay:#d9946d; --note:#e7c66a; }
+  body { font: 16px/1.55 -apple-system, system-ui, sans-serif; max-width: 62rem; margin: 2.5rem auto; padding: 0 1.25rem; }
+  h1 { font-size: 1.6rem; line-height: 1.25; margin-bottom: .3rem; }
+  h2 { font-size: 1.2rem; margin-top: 2.8rem; border-top: 1px solid #8884; padding-top: 1.3rem; }
+  h3 { font-size: 1rem; margin-top: 1.6rem; }
+  p.lede { color: #777; margin-top: 0; }
+  .small { color: #777; font-size: .9rem; }
+  .prose { max-width: 46rem; }
+  table { border-collapse: collapse; width: 100%; margin: 1rem 0; }
+  th, td { text-align: left; vertical-align: top; padding: .5rem .6rem; border-bottom: 1px solid #8883; }
+  th { font-weight: 600; }
+  code { font: 13px ui-monospace, Menlo, monospace; }
+  .q { border: 1px solid #8884; border-radius: 8px; padding: .2rem 1.1rem 1rem; margin: 1.4rem 0; max-width: 46rem; }
+  .rec { border-left: 3px solid #5a9; padding-left: .8rem; }
+  .opt { margin: .7rem 0; }
+  .opt b { display: block; }
+  .tagq { display:inline-block; min-width:1.5em; height:1.5em; line-height:1.5em; text-align:center; border-radius:50%;
+          background:var(--note); color:#221; font:600 12px/1.5em -apple-system, system-ui, sans-serif; vertical-align: middle; }
+
+  /* ---- the drawings: the app's dark room, sampled from the screenshots ---- */
+  .pair { display:flex; gap:1.5rem; flex-wrap:wrap; align-items:flex-start; margin:1rem 0; }
+  .pair figure { margin:0; }
+  figcaption { color:#777; font-size:.85rem; margin-top:.4rem; max-width: 22rem; }
+  .shot { border-radius:10px; display:block; background:var(--menu); }
+  .menu { width:300px; background:var(--menu); color:var(--ink); border-radius:10px; padding:6px 0;
+          font: 15px/1.2 -apple-system, system-ui, sans-serif; box-shadow:0 10px 30px #0008; }
+  .menu div { padding:6px 18px; white-space:nowrap; }
+  .menu hr { border:0; border-top:1px solid var(--sep); margin:6px 18px; }
+  .menu .new { background:#33473f; box-shadow: inset 3px 0 0 var(--note); }
+  .menu .sub::after { content:"›"; float:right; color:var(--muted); }
+
+  .stage { position:relative; border-radius:12px; overflow:hidden; background:#000 center top / cover no-repeat; padding:44px 3% 40px; margin:1rem 0; }
+  .stage::before { content:""; position:absolute; inset:0; background:#000a; }
+  .sheet { position:relative; margin:0 auto; background:var(--room); color:var(--ink); border:1px solid var(--hair);
+           border-radius:12px; box-shadow:0 24px 70px #000c; font: 13.5px/1.45 -apple-system, system-ui, sans-serif; }
+  .sheet h4 { font: 600 19px/1.25 "Iowan Old Style", "Palatino", Georgia, serif; margin:0; color:var(--ink); }
+  .sheet .sub { color:var(--muted); margin:.25rem 0 0; }
+  .sheet .pad { padding:20px 24px; }
+  .sheet .rule { border-top:1px solid var(--hair); }
+  .sheet .label { color:var(--muted); font-size:11.5px; letter-spacing:.02em; margin:14px 0 6px; }
+  .sheet .muted { color:var(--muted); }
+  .sheet .faint { color:var(--faint); }
+  .serif { font-family: "Iowan Old Style", "Palatino", Georgia, serif; font-size:15.5px; line-height:1.45; }
+  .tick { display:flex; gap:10px; align-items:flex-start; margin:9px 0; }
+  .box { flex:none; width:15px; height:15px; border-radius:4px; border:1px solid #6a776f; margin-top:2px; position:relative; }
+  .box.on { background:var(--accent); border-color:var(--accent); }
+  .box.on::after { content:""; position:absolute; left:4px; top:1px; width:4px; height:8px; border:solid #0f1a16; border-width:0 2px 2px 0; transform:rotate(45deg); }
+  .radio { flex:none; width:14px; height:14px; border-radius:50%; border:1px solid #6a776f; margin-top:2px; position:relative; }
+  .radio.on::after { content:""; position:absolute; inset:3px; border-radius:50%; background:var(--accent); }
+  .btns { display:flex; justify-content:flex-end; gap:10px; align-items:center; }
+  .btn { padding:5px 16px; border-radius:7px; border:1px solid #4a5a52; color:var(--ink); background:#1b2a24; }
+  .btn.primary { background:var(--accent); border-color:var(--accent); color:#0f1a16; font-weight:600; }
+  .field { display:inline-block; min-width:170px; padding:3px 8px; border-radius:6px; border:1px solid #4a5a52; background:#0b1411; color:var(--ink); }
+  .chip { display:inline-block; padding:1px 7px; border-radius:4px; background:var(--sel); color:var(--accent); font-size:11.5px; margin-left:6px; white-space:nowrap; }
+  .chip.plain { background:#1b2a24; color:var(--muted); }
+  .chip.warn { background:#3a3320; color:var(--note); }
+  .n { position:absolute; margin-left:-30px; }
+  .take { border-left:3px solid var(--faint); background:var(--card); border-radius:0 7px 7px 0; padding:7px 10px; margin:6px 0; display:flex; gap:10px; align-items:flex-start; }
+  .take.c1 { border-left-color:var(--cyan); } .take.c2 { border-left-color:var(--lime); } .take.c3 { border-left-color:var(--clay); }
+  .take.off { opacity:.55; }
+  .take .words { flex:1; }
+  .cols { display:grid; grid-template-columns: 1.15fr 1fr; }
+  .cols > div + div { border-left:1px solid var(--hair); }
+  .reader { background:#f6f3ea; color:#222; border-radius:8px; padding:18px 20px; }
+  .reader h5 { font: 600 20px/1.2 "Iowan Old Style", "Palatino", Georgia, serif; margin:0 0 2px; }
+  .reader .by { color:#777; font-size:12px; margin-bottom:12px; }
+  .reader .rd { display:inline-block; padding:2px 9px; border-radius:12px; border:1px solid #bbb; font-size:12px; margin-right:5px; }
+  .reader .rd.on { background:#222; color:#f6f3ea; border-color:#222; }
+  .reader p { font: 16px/1.5 "Iowan Old Style", "Palatino", Georgia, serif; margin:12px 0 2px; }
+  .reader .alt { color:#777; font-size:11.5px; }
+  .notice { background:#2c2a1c; border:1px solid #5a5230; color:#e9dfb4; border-radius:7px; padding:8px 11px; margin:10px 0 0; }
+  .receipt { display:inline-block; background:#1c1d1f; color:#cfd3cd; border-radius:6px; padding:5px 12px; font: 13px -apple-system, system-ui, sans-serif; }
+  .refusal { display:inline-block; background:#2d2222; color:#f0d9d4; border-radius:6px; padding:5px 12px; font: 13px -apple-system, system-ui, sans-serif; }
+  .save { display:inline-block; background:var(--menu); color:var(--ink); border-radius:8px; padding:8px 14px; font: 13px -apple-system, system-ui, sans-serif; }
+  .save b { background:#0b1411; border:1px solid #4a5a52; border-radius:5px; padding:2px 8px; font-weight:500; }
+</style>
+</head>
+<body>
+
+<h1>Sharing and publishing a note: the screens, drawn</h1>
+<p class="lede prose">VX-24, the second page for you. Nothing on it is built. Every name, door and sheet below is a proposal, drawn
+over screenshots of today's app in the test library, and each stays provisional until you have answered. The example in the
+sheets is the poem “Platform” from the first page: an opening with takes A and B, a middle of two paragraphs, and an ending
+with takes C and D (D is labelled “night”), a line set aside as a take, and a take left blank. One Lens, “Night”, picks ending D. The counts in the sheets are made up for the drawing.</p>
+<p class="prose">A yellow number, like <span class="tagq">1</span>, marks a place where the drawing shows my recommended answer
+to a question that is still yours. Numbers 1 to 3 are round three's questions, which you have not answered yet. Numbers 4 to 6
+are three new ones about these screens, at the bottom.</p>
+
+<h2>1. The two doors</h2>
+<p class="prose">Today a note leaves through <b>Copy full text</b> and <b>Export Note…</b>. The two new doors sit right after them,
+in the same group, everywhere that group appears: the <b>note ▾</b> menu, the File menu, ⌘K, and a note row's right-click.</p>
+<div class="pair">
+  <figure>
+    <img class="shot" src="../vx-24-screens/today-note-menu.png" width="300" alt="Today's note menu, a screenshot: Save a Version, Versions…, Duplicate with Tags, Duplicate without Tags, Copy full text, Export Note…, Private, Allow AI here, Make every newline a block, Seal, Set date…, Move to Wing, Copy to Wing, Delete Note…">
+    <figcaption>Today: the note ▾ menu, a screenshot of the test library.</figcaption>
+  </figure>
+  <figure>
+    <div class="menu">
+      <div>Save a Version (⌘⇧S)</div><div>Versions…</div><div>Duplicate with Tags</div><div>Duplicate without Tags</div><hr>
+      <div>Copy full text</div><div>Export Note… (⌥⌘S)</div>
+      <div class="new">Export Working Copy… <span class="tagq">4</span></div>
+      <div class="new">Publish… <span class="tagq">4</span></div>
+      <div>Private — never shared with AI</div><div class="sub">Allow AI here</div><hr>
+      <div>Make every newline a block</div><hr><div>Seal</div><hr><div>Set date…</div><hr>
+      <div class="sub">Move to Wing</div><div class="sub">Copy to Wing</div><hr><div>Delete Note…</div>
+    </div>
+    <figcaption>With this run, drawn: two new rows, marked. Neither has a shortcut.</figcaption>
+  </figure>
+</div>
+<p class="prose"><b>Coming back in needs no new door.</b> File ▸ Import… reads both new files, and so does a file dropped on the
+sidebar, on Snippets or on the Bookcase. The app tells the new files from today's text files by what is inside them, never by
+the name. Section 4 shows what it says.</p>
+
+<h2>2. Export Working Copy…: the sheet</h2>
+<p class="prose">A working copy is the whole note, for someone to open in their own Variorum and keep working on (your answer:
+“Whole, with two switches”). The sheet's job is to say plainly what the two switches add, with counts, before anything is saved.</p>
+
+<div class="stage" style="background-image:url(../vx-24-screens/backdrop-takes.png)">
+  <div class="sheet" style="max-width:560px">
+    <div class="pad">
+      <h4>Export a working copy</h4>
+      <p class="sub">“Platform”, whole, for someone to open in their own Variorum and keep working on.</p>
+
+      <div class="label">Always in the file</div>
+      <div class="muted">Every block in order · every take, blank ones too, with its label · which take is chosen ·
+      1 Lens · block names, callouts and locks · the title, tags and date · links to web pages</div>
+
+      <div class="label">Your choice</div>
+      <div class="tick"><span class="box on"></span><div><b>Comments</b> <span class="muted">· 1 comment and the note's floating notes</span></div></div>
+      <div class="tick"><span class="box on"></span><div><b>History</b> <span class="muted">· 4 commits · 1 archived take · 2 earlier blocks · 2 saved Versions</span>
+        <div class="muted" style="margin-top:4px">History is earlier wording. A sentence you deleted is still in its take's commits,
+        and a paragraph you deleted is still in any saved Version from before. Untick History to send the note only as it
+        stands now.</div>
+        <div class="faint" style="margin-top:4px">The library that opens this file thins old automatic commits by its own setting.</div></div></div>
+
+      <div class="label">Never in the file</div>
+      <div class="muted">Anything in the Trash · links to other notes · the book and wing it sits in · files on your Mac ·
+      stars · AI sharing and Private marks</div>
+    </div>
+    <div class="rule"></div>
+    <div class="pad btns"><span class="btn">Cancel</span><span class="btn primary">Export…</span></div>
+  </div>
+</div>
+<p class="prose">Export… opens the ordinary save panel: <span class="save">Save As: <b>Platform.variorum</b> <span class="tagq">4</span></span>
+&nbsp; and the bar then says <span class="receipt">Exported “Platform.variorum”.</span></p>
+<ul class="prose">
+  <li>The counts are the note's own. With a tick off, its line greys and its counts leave the file.</li>
+  <li>“Earlier blocks” are paragraphs you set aside, and the originals a merge or a divide left behind.</li>
+  <li>The two sentences under History are the ones I most want your wording on. They exist because a saved Version is the
+  whole note as it was, so a paragraph deleted last month goes out with the file while History is ticked.</li>
+  <li>Both ticks start on each time. The sheet remembers nothing.</li>
+</ul>
+
+<h2>3. Publish…: the sheet</h2>
+<p class="prose">Publishing saves a file for readers and uploads nothing. Your answer was “everything unless unticked”: the sheet
+opens with every take that has words ticked and every reading ticked, and you untick what stays private. The left side is
+the choosing. The right side is the reader's own page showing exactly the file that would be saved, so what you see there is
+what a reader gets.</p>
+
+<div class="stage" style="background-image:url(../vx-24-screens/backdrop-lenses.png)">
+  <div class="sheet" style="max-width:940px">
+    <div class="pad" style="padding-bottom:14px">
+      <h4>Publish “Platform”</h4>
+      <p class="sub">Saves a file for readers. Nothing is uploaded. Readers can change any passage to any take you leave ticked.</p>
+    </div>
+    <div class="rule"></div>
+    <div class="cols">
+      <div class="pad">
+        <div class="label" style="margin-top:0">About the piece</div>
+        <div style="margin:4px 0"><span class="n tagq">1</span>By <span class="field muted">your name, typed once</span></div>
+        <div class="tick"><span class="box"></span><div>Show the date <span class="muted">· December 24, 2026</span></div></div>
+
+        <div class="label">Readings <span class="faint">· a reader can always return to one</span></div>
+        <div class="tick"><span class="box on"></span><div style="flex:1"><b>Original</b> <span class="muted">· the note as it reads now · rename</span></div><span class="radio on"></span><span class="muted">opens here</span></div>
+        <div class="tick"><span class="box on"></span><div style="flex:1"><b>Night</b> <span class="muted">· your Lens</span></div><span class="radio"></span><span class="faint">opens here</span></div>
+
+        <div class="label">Opening <span class="faint">· 2 takes</span></div>
+        <div class="take c1"><span class="box on"></span><div class="words serif">A moth rests on the timetable.</div><span class="chip">Original · Night</span></div>
+        <div class="take c1"><span class="box on"></span><div class="words serif">The timetable flutters.</div><span class="chip plain">no reading picks it</span></div>
+
+        <div class="label">Middle <span class="faint">· 1 take, always in</span></div>
+        <div class="take c2"><div class="words serif">The porter has gone home.<br><br>One blue lamp remains.</div></div>
+
+        <div class="label">Ending <span class="faint">· 4 takes</span></div>
+        <div class="take c3"><span class="box on"></span><div class="words serif">Your train is early.</div><span class="chip">Original</span></div>
+        <div class="take c3"><span class="box on"></span><div class="words serif">I am late. <span class="faint" style="font:12px -apple-system,sans-serif">label: night</span></div><span class="chip">Night</span></div>
+        <div class="take c3"><span class="box on"></span><div class="words serif">Nobody meets the last train.</div><span class="chip plain">no reading picks it</span></div>
+        <div class="take c3 off"><span class="box"></span><div class="words muted">a blank take · starts unticked</div></div>
+
+        <div class="tick" style="margin-top:14px"><span class="n tagq">2</span><span class="box"></span><div>Show take labels to readers</div></div>
+        <div class="faint" style="margin-top:8px"><span class="n tagq">3</span>The next time you publish this note, the sheet opens the way you left it,
+        and points out any take added since.</div>
+      </div>
+      <div class="pad">
+        <div class="label" style="margin-top:0">What a reader gets <span class="faint">· the reader's own page, showing this file</span></div>
+        <div class="reader">
+          <h5>Platform</h5>
+          <div class="by">by your name</div>
+          <div><span class="rd on">Original</span><span class="rd">Night</span></div>
+          <p>A moth rests on the timetable.</p><div class="alt">‹ 1 of 2 ›</div>
+          <p>The porter has gone home.</p><p>One blue lamp remains.</p>
+          <p>Your train is early.</p><div class="alt">‹ 1 of 3 ›</div>
+        </div>
+        <div class="faint" style="margin-top:8px">The page inside this box is the browser reader itself, built on the site's side.
+        What it looks like comes to you from there as a page you can try. This drawing only holds its place.</div>
+
+        <div class="label">In the file</div>
+        <div class="muted">The title · 3 passages · 6 takes · 2 readings</div>
+        <div class="label">Left out</div>
+        <div class="muted">1 blank take · 1 comment · 4 commits · 1 archived take · 2 earlier blocks · 2 saved Versions ·
+        tags · block names · take labels · the book and every other note</div>
+      </div>
+    </div>
+    <div class="rule"></div>
+    <div class="pad" style="display:flex; align-items:center; gap:14px">
+      <div style="flex:1" class="tick"><span class="n tagq">5</span><span class="box"></span><div>Also save a web page with the reader built in
+        <div class="muted">Anyone can open it by double-clicking, with no internet. Nothing is uploaded.</div></div></div>
+      <div class="btns"><span class="btn">Cancel</span><span class="btn primary">Publish…</span></div>
+    </div>
+  </div>
+</div>
+
+<p class="prose">Publish… opens the save panel: <span class="save">Save As: <b>Platform.edition.json</b> <span class="tagq">4</span></span>
+&nbsp; With the web page ticked it saves <b>Platform.html</b> beside it. The bar then says
+<span class="receipt">Published “Platform.edition.json”.</span></p>
+
+<h3>What follows from “everything unless unticked”, shown on the poem</h3>
+<ul class="prose">
+  <li><b>The line you set aside starts ticked.</b> “Nobody meets the last train.” is a take with words, so it goes out unless
+  you untick it. The sheet marks it “no reading picks it”, which is the sign to look at: a take that neither the note nor any
+  Lens shows is the likeliest one to be a draft.</li>
+  <li><b>The second opening goes out too,</b> and a reader can choose it, though no reading of yours shows it.</li>
+  <li>The blank take starts unticked, the one exception. Tick it when leaving the ending out is a reading you mean to offer.</li>
+  <li>An archived take is not on the sheet at all. Archiving is the lasting way to keep a draft out of every publication.</li>
+  <li>A passage keeps at least one take ticked. The last tick on a passage cannot be removed.</li>
+</ul>
+
+<h3>When an untick leaves a gap, the sheet says so before anything is saved</h3>
+<div class="stage" style="background-image:url(../vx-24-screens/backdrop-lenses.png); padding:30px 3%">
+  <div class="sheet" style="max-width:560px">
+    <div class="pad">
+      <div class="label" style="margin-top:0">Ending <span class="faint">· 4 takes</span></div>
+      <div class="take c3"><span class="box on"></span><div class="words serif">Your train is early.</div><span class="chip">Original · Night</span></div>
+      <div class="take c3 off"><span class="box"></span><div class="words serif">I am late.</div><span class="chip warn">Night picked this</span></div>
+      <div class="notice">Night picks an ending you have unticked. Published, Night will read “Your train is early.” there.
+      It then reads the same as Original, and is still published under its own name.</div>
+    </div>
+  </div>
+</div>
+
+<h2>4. Coming back in: what Import says</h2>
+<table class="prose">
+<tr><th>The file</th><th>What happens</th><th>The words</th></tr>
+<tr><td>A working copy</td><td>A new note in the Pool, in the wing you are in, with everything the file holds. One ⌥⌘Z takes it back.</td>
+    <td><span class="receipt">Imported “Platform”: 3 blocks, 7 takes, 1 Lens, 1 comment, 2 saved Versions.</span></td></tr>
+<tr><td>A published file</td><td>An ordinary new note holding exactly what was published: its takes as takes, the reading it opens on as the note's choice, each other reading as a Lens.</td>
+    <td><span class="receipt">Imported the edition “Platform”: 3 blocks, 6 takes, 1 Lens.</span></td></tr>
+<tr><td>A file from a newer Variorum</td><td>Nothing is imported.</td>
+    <td><span class="refusal">“Platform.variorum” was made by a newer Variorum. Update Variorum to open it.</span></td></tr>
+<tr><td>A damaged file</td><td>Nothing is imported, never half of it.</td>
+    <td><span class="refusal">“Platform.variorum” is damaged: a Lens picks a take that is not in the file. Nothing was imported.</span></td></tr>
+<tr><td>Today's text files</td><td colspan="2">Exactly as today.</td></tr>
+</table>
+
+<h2>5. Three questions about these screens</h2>
+
+<div class="q">
+<h3><span class="tagq">4</span> What the two files and their doors are called</h3>
+<p>The browser reader and your blog read only what is inside a file, never its name, so every choice here works on that side.
+The name is for people: you, and whoever receives the file.</p>
+<div class="opt rec"><b>(a) Recommended: “working copy” and “edition”.</b>
+The doors read <i>Export Working Copy…</i> and <i>Publish…</i>. A working copy is saved as <code>Platform.variorum</code>:
+Variorum's own kind of file, which only Variorum opens. A published file is called an <i>edition</i> everywhere the app and the
+reader speak, as in your blog's “Download this edition”, and is saved as <code>Platform.edition.json</code>. Every phone and
+computer already knows a name ending in .json as text, so a reader without Variorum can at least open it and see the words,
+and the reader page can tell them what to do next. The drawback: double-clicking an edition never opens Variorum; it comes in
+through File ▸ Import… or a drop.</div>
+<div class="opt"><b>(b) Both files are Variorum's own kind:</b> <code>Platform.variorum</code> and <code>Platform.edition</code>.
+A later run could make a double-click open either one in Variorum. On a device without Variorum an edition is an unknown file
+that nothing opens, so a reader has to be told about the reader page some other way.</div>
+<div class="opt"><b>(c) Swap which one gets the plain name:</b> the edition is <code>Platform.variorum</code>, since a published
+piece with its takes is what the word variorum means, and the working copy is <code>Platform.working.variorum</code>. The name
+readers see carries the app's name. The drawback: the file that is safe to put on a blog and the one that is not differ by
+one middle word.</div>
+<p class="small">Not in this run under any choice: opening a file in Variorum by double-clicking it. That is a new way into the
+app with its own questions (a locked library, a second window), and I would rather bring it to you by itself.</p>
+</div>
+
+<div class="q">
+<h3><span class="tagq">5</span> How the web page is offered when you publish</h3>
+<p>You said Publish hands you the data file, with the web page as an option at the same press.</p>
+<div class="opt rec"><b>(a) Recommended: one tick on the sheet, off each time.</b> “Also save a web page with the reader built in.”
+You see it beside the preview before you press, and one press saves both files into the folder you pick. The drawback: you
+tick it again each time you want the page.</div>
+<div class="opt"><b>(b) The same tick, remembered on this Mac.</b> If you find you always want the page, it stays ticked. The
+drawback: a forgotten tick saves a second file you did not mean to send.</div>
+<div class="opt"><b>(c) A second button, “Publish as Web Page…”.</b> It saves only the page. The drawback: two presses when
+you want both, and the sheet's foot gets a third button.</div>
+</div>
+
+<div class="q">
+<h3><span class="tagq">6</span> The publish sheet's picture</h3>
+<p>What you tick is takes, and a take that no reading shows has to be on the sheet too, since it goes out by default.</p>
+<div class="opt rec"><b>(a) Recommended: the note down the left, the reader's page on the right</b>, as drawn. Each passage
+lists its takes as cards with a tick, in the colours Takes mode already uses, and each card says which readings show it. The
+drawback: it is a large sheet, and a long note scrolls on both sides.</div>
+<div class="opt"><b>(b) Lenses' own picture:</b> one column per reading, as in Lenses mode, with a tick on each column's header
+and on each cell. You already read readings this way. The drawback: a take no reading shows has no column to sit in, so
+each such take needs a row of its own under the columns, and those are exactly the takes most worth seeing.</div>
+<div class="opt"><b>(c) A smaller sheet with no preview in it.</b> The ticks and the two lists only, and a Preview button that
+opens the reader's page in a window. The drawback: the check that matters most is one more press away.</div>
+</div>
+
+<h2>6. Round three, as drawn</h2>
+<p class="prose">Your three open questions from round three are drawn in at my recommended answers, so you can judge them in
+place. Each is still yours.</p>
+<table class="prose">
+<tr><td><span class="tagq">1</span></td><td><b>What a reader is told about a piece.</b> Drawn: the title, an author line you type once (remembered on this Mac), no
+date unless you tick it, and the note's own reading called “Original” until you rename it.</td></tr>
+<tr><td><span class="tagq">2</span></td><td><b>Take labels.</b> Drawn: one tick, off to start. Ticked, every published take's label goes out; unticked, none does.</td></tr>
+<tr><td><span class="tagq">3</span></td><td><b>Is an untick remembered?</b> Drawn: remembered with the note on this Mac; a take added since starts ticked and the sheet
+points it out.</td></tr>
+</table>
+
+<h2>7. Calls I made in these drawings, yours to reverse</h2>
+<ul class="prose">
+  <li>The two doors have no shortcuts.</li>
+  <li>Import gets no new door and no new menu row.</li>
+  <li>The export sheet shows what is always in and never in the file as two quiet lines, and puts the counts only on the
+  two things you choose.</li>
+  <li>The publish sheet lists what is left out by count, never by its words, so a comment's text is not shown again there.</li>
+  <li>A working copy lands in the wing you are standing in, like any imported file.</li>
+</ul>
+
+</body>
+</html>

@@ -46,4 +46,12 @@ The reader's lead makes one more file in the site's tests, "Crossing": an openin
 ## 6. Who asks her what
 
 - The reader's lead asks her §3 and §4, and what a friend who receives only the data file is to do with it.
-- This run brings her the names of the two files and their doors with the drawn screens, and uses whatever she answers the reader's lead about the file's name.
+- This run asks her the names of both files and their doors, once, with the drawn screens (`sitting-2-the-screens.html`); the reader's lead does not ask it and uses whatever she answers.
+
+## 7. A file's name (the reader's side, as its lead gave it on 2026-12-24)
+
+- Nothing on the reader's side reads a file's NAME: the chooser, the slot, the blog's build and the refusals read bytes only. A published file renamed to anything opens; a working copy renamed to anything is refused.
+- The reader's file chooser filters by no type and no extension, and stays so: a filter for an extension a phone does not know can leave the file greyed out and unchoosable.
+- On the blog a post's data rides inside the post's page, so her host never serves the data file as a file of its own; "Download this edition" saves under the data file's own name.
+- One place needs the extension: a page with the reader built in carries bytes and no name, so its download is named "<the piece's title, made safe for a file name>.<the published file's extension>" once she has answered. Until then it is a stand-in.
+- The reader's lead wants ONE word from her for the published thing and puts it in every sentence of the page; "edition" is the word in the one sentence that is already hers.
