@@ -107,9 +107,9 @@ No commit carries a trailer, and the worktree is clean.
 
 | # | Finding | Agree or dispute | The pin red on the tree before | The fix | Green after |
 |---|---|---|---|---|---|
-| 1 | MINOR: a tagged cause names a tag the note has lost (A-1169-13) | AGREE | PENDING | NOT STARTED | PENDING |
-| 2 | MINOR: the residual ledger against itself (text) | AGREE | none applies | NOT STARTED | none applies |
-| 5 | NIT: THE READS counts the cases (text) | AGREE | none applies | NOT STARTED | none applies |
+| 1 | MINOR: a tagged cause names a tag the note has lost (A-1169-13) | AGREE | RED (below) | DONE (`e28d93fcc`) | GREEN (below) |
+| 2 | MINOR: the residual ledger against itself (text) | AGREE | none applies | DONE (`4be40171c`) | none applies |
+| 5 | NIT: THE READS counts the cases (text) | AGREE | none applies | DONE (`7da3ea50f`) | none applies |
 | 3 | MINOR: ledger 31's second sentence | AGREE | none applies | the orchestrator's, in the plan | — |
 | 4 | NIT: P-1169-B3b-2's line | AGREE | none applies | the orchestrator's, in the plan | — |
 
@@ -124,6 +124,18 @@ No commit carries a trailer, and the worktree is clean.
 **Finding 4 — AGREE.** Entry 7 no longer says that a missing `why` marks nothing. The plan's line is marked superseded; nothing changed here.
 
 **Finding 5 — AGREE.** `ArrivalProvenance.decode` answers nil for a value it can't read, `why`'s first guard then gives none, and `whySaysTheStoredCause` rings such a row ("not json"). THE READS counted three cases and left it out.
+
+### Finding 1: the pin, before and after
+
+- **Red on the unfixed source** (the pins and the arm in the worktree, `Sources/` as committed at `9979a45ee`), `swift test --filter 'MCPListArrivalsServerTests|MCPTwoStoreCatalogServerTests'`: `Test run with 20 tests in 2 suites failed after 138.820 seconds with 5 issues.`
+  - `aTagTheNoteHasLostAndTheRuleHasDroppedIsNotNamed`, four issues: the new name in the answer, and the same tag named as deleted once it was.
+  - The two-store walk, one issue: a tag renamed beyond reach read by its new name in the store with hidden things and by its old one in the store without.
+- **After the fix**, `swift test --filter` over the same twelve suites as round 1's last run (`MCPListArrivalsServerTests`, `MCPNarrowAndRevokeServerTests`, `MCPTwoStoreCatalogServerTests`, `MCPHiddenCauseServerTests`, `MCPServerTests`, `MCPDocsTailTests`, `MCPListWingsServerTests`, `MCPTagDeletionHersAloneTests`, `MCPWireNeutralityTests`, `MCPProviderNeutralityTests`, `MCPArgumentSchemaTests`, `MCPNullIdentifierTests`): `Test run with 70 tests in 12 suites passed after 122.010 seconds.` No test skipped. (One doc comment's cost clause was made exact after this run, before the commit.)
+- `aTagTheNoteWearsOrTheRuleNamesIsNamedAsItIsNow` holds the halves that keep the name, so it was green on both trees; the revert below shows it can fail.
+
+### Shown able to fail
+
+**A REVERT IS IN FLIGHT when this line stands alone:** `notesNamingTheirTag` answers nothing, so no tag is ever named; restored with `git restore`.
 
 ## The orchestrator's line-by-line check of this round's fixes
 
