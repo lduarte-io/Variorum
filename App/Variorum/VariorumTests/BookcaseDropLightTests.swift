@@ -250,10 +250,19 @@ struct BookcaseDropLightTests {
     /// the one right after the dragged shelf lit too; a drop there rewrote the
     /// shelf's place for the same order). The line stands in the gap the shelf
     /// lands in.
+    ///
+    /// The shelf that MOVES is landed from the pin's own task, through
+    /// `ShelfViewModel.drop(_:onShelfName:)`, the one entry a name's drop action
+    /// calls: SwiftUI runs that action in a task of its own, where the test's
+    /// random source does not reach the position the move mints. The action
+    /// itself is driven by the two drops that mint nothing, a shelf where it
+    /// already stands and a book onto a name.
     @Test func aShelfDraggedAlongTheStripShowsTheLineItLandsAt() async throws {
         var shelves: [Shelf] = []
+        var book: Reading!
         try await withBoard { ops in
             shelves = try ["Work", "Ideas", "Later"].map { try ops.createShelf(name: $0) }
+            book = try ops.createReading(name: "essays", kind: .book)
         } _: { board in
             let names = try board.names()
             try #require(names.count == 4, "starred and the three shelves (\(names.count))")
@@ -281,13 +290,40 @@ struct BookcaseDropLightTests {
             await SwiftUIDropDrive.turn(0.4)
             #expect(try await stored() == before, "a drop there writes nothing")
 
-            let moving = board.info(pasteboard, over: names[3])
-            _ = await SwiftUIDropDrive.hold(moving, over: names[3])
-            await SwiftUIDropDrive.withRandomSource(outsideTheTest: {
-                #expect(await SwiftUIDropDrive.drop(moving, on: names[3]))
-                _ = await SwiftUIDropDrive.wait(upTo: 3) { board.model.shelves.map(\.name) == ["Ideas", "Work", "Later"] }
-            })
+            // The action, driven: it hands what was dropped, and its own name,
+            // to that entry.
+            let lifted = try await Board.pasteboard(board.model.beginDrag(.book(book.id)))
+            defer { lifted.releaseGlobally() }
+            let filing = board.info(lifted, over: names[3])
+            _ = await SwiftUIDropDrive.hold(filing, over: names[3])
+            #expect(await SwiftUIDropDrive.drop(filing, on: names[3]))
+            let (bookID, laterID) = (book.id, shelves[2].id)
+            let filed = await SwiftUIDropDrive.wait(upTo: 3) {
+                (try? await board.session.database.read { try Queries.reading($0, id: bookID)?.shelfId }) == laterID
+            }
+            #expect(filed, "a book dropped on Later's name is on Later")
+
+            // Where the line stood.
+            #expect(board.model.drop(.shelf(shelves[0].id), onShelfName: laterID))
+            _ = await SwiftUIDropDrive.wait(upTo: 3) { board.model.shelves.map(\.name) == ["Ideas", "Work", "Later"] }
             #expect(board.model.shelves.map(\.name) == ["Ideas", "Work", "Later"], "it landed at the line")
+
+            // One rule: every shelf over every name lights exactly where its
+            // drop moves it, and lands right before that name.
+            for dragged in shelves {
+                for name in shelves {
+                    let order = board.model.shelves.map(\.id)
+                    var wanted = order.filter { $0 != dragged.id }
+                    wanted.insert(dragged.id, at: wanted.firstIndex(of: name.id) ?? order.firstIndex(of: name.id) ?? 0)
+                    _ = board.model.beginDrag(.shelf(dragged.id))
+                    let lights = board.model.shelfNameDropLights(shelfID: name.id)
+                    let acts = board.model.drop(.shelf(dragged.id), onShelfName: name.id)
+                    #expect(lights == (wanted != order) && acts == lights,
+                            "\(dragged.name) over \(name.name): lights \(lights), acts \(acts), moves \(wanted != order)")
+                    if acts { _ = await SwiftUIDropDrive.wait(upTo: 3) { board.model.shelves.map(\.id) == wanted } }
+                    #expect(try await stored().map(\.id) == wanted, "\(dragged.name) before \(name.name)")
+                }
+            }
         }
     }
 

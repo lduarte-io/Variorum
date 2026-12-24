@@ -15,8 +15,10 @@
 //  WHOSE TASK THE DROP RUNS IN. A `DropDelegate`'s `performDrop` runs inside
 //  `performDragOperation`, so what it starts keeps the test's task-locals and
 //  with them the test's dependency scope. A `dropDestination`'s action runs
-//  after that call has answered, outside every test: a `withDependencies`
-//  around the pin does not reach it (`withRandomSource(outsideTheTest:)`).
+//  after that call has answered, in a task of SwiftUI's: a `withDependencies`
+//  around the pin does not reach it. So no pin lands an act there that reads a
+//  dependency from its caller's context (a new position's random source); it
+//  calls the entry the action calls, from its own task.
 //
 //  WHAT IT DOES NOT SHOW. A drag cannot be STARTED here, and nothing here says
 //  the system offers a real drag to the view: only a walk does. AppKit names
@@ -26,7 +28,6 @@
 //
 
 import AppKit
-@_spi(Internals) import Dependencies
 import Foundation
 
 @MainActor
@@ -69,30 +70,6 @@ enum SwiftUIDropDrive {
         target.concludeDragOperation(info)
         await turn()
         return true
-    }
-
-    /// Runs `landing`, a drop on a `dropDestination` whose act mints a position,
-    /// with the test's own random source answering outside the test too.
-    ///
-    /// `FractionalIndex.between` reads `\.withRandomNumberGenerator` from its
-    /// caller's context, and that action's context is no test's (the header):
-    /// the read found no value and raised "has no test implementation" with no
-    /// test around it. An operation's clock and ids are safe on the same road,
-    /// captured when the session was made. Where a pin hands in the executor
-    /// itself, wrap that instead (`MCPHerEditorDoorTests.ScopedRandomExecutor`).
-    ///
-    /// The value stands for this one act and is taken back, on every exit: the
-    /// library keeps what such a read finds for the rest of the process, so a
-    /// value left behind would silence the next road that loses its scope.
-    static func withRandomSource(outsideTheTest landing: () async throws -> Void) async rethrows {
-        @Dependency(\.withRandomNumberGenerator) var random
-        let source = random
-        let shared = DependencyValues._current.cachedValues
-        shared.resetCache()
-        defer { shared.resetCache() }
-        // Detached, so that the value is kept under no test, as it is read.
-        await Task.detached { prepareDependencies { $0.withRandomNumberGenerator = source } }.value
-        try await landing()
     }
 
     /// Lets the run loop and the main actor run for `seconds`.
