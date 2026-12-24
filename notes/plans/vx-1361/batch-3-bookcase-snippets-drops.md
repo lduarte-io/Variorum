@@ -93,6 +93,9 @@ Edited, nothing loosened: `DragPayloadTests` names the rows' new call, the one d
 5. **A gathering that hides owned notes** and would otherwise match an owned note lights, and its drop answers "Already showing", as it does today. Rare; not mended.
 6. **Canon, for the closeout.** SurfaceContracts, The Bookcase: the drop outline's ink and stand-off, the reorder line, the row's light and receipt, a file over a row or a header; it still says "a drop outline lights only where the drop would act", which now holds for a shelf over the name after it too. The app: Snippets' two drops light and speak on the page's line.
 
+7. **The Bookcase's outline lights for ANY file, a picture included, which the import then refuses by name.** That is the board's own rule from before this run (`BookcaseImportDrop`, in `DocumentImporter.swift`, reserved); it now holds over the rows too. Batch 2 made the sidebar dark for the same picture. If the two should agree, it is one line in that delegate. Walk row D7 shows it.
+8. **The copy list** (`notes/copy-pass/all-user-facing-strings.md`) still quotes "Added to the pool."; batch 5 brings its tail level.
+
 ## WINDOW PLAN (every leg `test-without-building` on prebuilt trees)
 
 **1. The products.** *(SHAs PENDING the builds.)*
@@ -194,6 +197,7 @@ reg=(${reg/#/-only-testing:VariorumTests/})
 | B4 | cancel | held over "B3 two" (lit), Esc | the line goes; the strip as it was |
 | B5 | undo | does not exist, as A5 | — |
 | B6 | the ⋯ panel | the window narrowed until ⋯ shows; its panel opened; one row over another, then over the row right after it | a line along the target row's top; nothing over the one after it. Put back, the window's width too. If the panel does not show, say so |
+| B7 | text from another app; unrelated | the first is A6 (the same targets). A chip carried onto a Pool row and onto the sidebar's empty area → released on each | nothing lit, nothing made |
 
 **C — a note's row over a book's row** (dragged from window 2: the Library for C1–C5, the Pool for C6)
 
@@ -218,7 +222,9 @@ reg=(${reg/#/-only-testing:VariorumTests/})
 | D3 | across them | the file moved slowly down over a header, three rows and the room beside them, held a moment in each | the outline stands throughout, never blinking out and staying out |
 | D4 | a folder | `b2-folder` on a row → dropped | the outline; a book on the shelf shown. ⌥⌘Z |
 | D5 | cancel | held over a row (lit), Esc; again, released back over Finder | the outline goes; nothing landed |
-| D6 | off the board | the file over the strip and over the quick-entry box → released back over Finder | say what shows; the import is the board's alone |
+| D6 | off the board, unrelated | the file over the strip and over the quick-entry box → released back over Finder | say what shows; the import is the board's alone |
+| D7 | refused | `b2-photo.png` on a row → dropped | the board's outline, as it lights beside the rows for any file (FOR THE ORCHESTRATOR 7); a refusal naming the file; no note |
+| D8 | text from another app; self | the TextEdit line over "Welcome"'s header and over bare board → released (over a row it is C9). A self drop does not exist: the board is no drag's source | nothing lit, nothing said |
 | S11 (B2) | beside the rows | `b2-import.md` over bare board → Esc | its outline as before |
 
 **E — Snippets** (window 2, "B3 group" picked)
@@ -239,11 +245,11 @@ reg=(${reg/#/-only-testing:VariorumTests/})
 
 | Row | Case | The gesture | What the captures must show |
 |---|---|---|---|
-| S1 (B2) ◐ | eligible: a file | `b2-import.md` over the sidebar's empty area → dropped; then `b2-import.txt` | an accent outline around the whole column; ONE note named for the file, holding its line; "Imported 1 note." on the page's own message line, never in the sidebar's foot; gone at 8 s |
+| S1 (B2) ◐ | eligible: a file | `b2-import.md` over the sidebar's empty area → dropped; then `b2-import.txt` | an accent outline around the whole column; ONE note named for the file, holding its line; "Imported 1 note." on the page's own message line, never in the sidebar's foot; gone at 8 s. **The file is read from Finder under the app's sandbox, which no pin covers** |
 | S2 (B2) ◐ | eligible: words | the TextEdit line, the same | as S1; the note's text is the line |
 | S3 (B2) | refused | `b2-photo.png`, then `b2-folder` → dropped | nothing lit (the "+" stays); a toast "Skipped: … (not plain text)."; no note |
 | S4 (B2) | cancelled | `b2-import.md` held (lit), Esc; again, released over Finder | the outline goes; no note; a click and a key work |
-| S5 (B2) | self and unrelated | a Library row, a Pool row, a book's row and an Open row, each over the sidebar's empty area → released | nothing lit, no "+", nothing made |
+| S5 (B2) | self and unrelated | a Library row, a Pool row, a book's row and an Open row, each over the sidebar's empty area (from this window's own Library, Pool, Bookcase and Open list) → released | nothing lit, no "+", nothing made |
 | S6 (B2) | undo | after S1's drop, ⌥⌘Z | the note goes; "Undid…" |
 | S7 (B2) | over a row | `b2-import.md` over an Open row, then over the AI section if it shows → dropped on the Open row | predicted since batch 1's C6b: nothing lights and nothing lands (FOR THE ORCHESTRATOR 2). Say what does |
 | S8 (B2) | the receipt's place | S2's drop with Snippets showing, then with a note in Read | say whether any line shows (P-1361-B2-1: predicted none, and the note is made) |
