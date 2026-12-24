@@ -1,0 +1,125 @@
+// VX-1361 batch 2, a throwaway probe kept as text. Built with the REAL Core/Views/SidebarLayout.swift and Features/Library/OpenListDrag.swift, and stubs for the
+// token (the same type id, declared in an embedded plist) and the workspace (a four-row list and its move):
+//   swiftc -swift-version 5 -enable-upcoming-feature IsolatedDefaultValues -default-isolation MainActor -D DEBUG main.swift stubs.swift SidebarLayout.swift OpenListDrag.swift
+// The window is never ordered in; the pasteboards are private; the ids are synthetic. It prints, for each place in the column and each kind of drag, the view
+// AppKit names as the drag target, what each registered view under the point answers, and one whole drop.
+import AppKit
+import SwiftUI
+import UniformTypeIdentifiers
+
+final class Info: NSObject, NSDraggingInfo {
+    let pb: NSPasteboard; weak var win: NSWindow?; var at: NSPoint
+    @objc var _lastDragDestinationOperation: UInt = 0
+    init(_ pb: NSPasteboard, _ win: NSWindow?, _ at: NSPoint) { self.pb = pb; self.win = win; self.at = at }
+    var draggingDestinationWindow: NSWindow? { win }
+    var draggingSourceOperationMask: NSDragOperation { [.copy, .generic] }
+    var draggingLocation: NSPoint { at }
+    var draggedImageLocation: NSPoint { .zero }
+    var draggedImage: NSImage? { nil }
+    var draggingPasteboard: NSPasteboard { pb }
+    var draggingSource: Any? { nil }
+    var draggingSequenceNumber: Int { 1 }
+    func slideDraggedImage(to screenPoint: NSPoint) {}
+    func enumerateDraggingItems(options: NSDraggingItemEnumerationOptions, for view: NSView?, classes classArray: [AnyClass], searchOptions: [NSPasteboard.ReadingOptionKey: Any], using block: @escaping (NSDraggingItem, Int, UnsafeMutablePointer<ObjCBool>) -> Void) {}
+    var numberOfValidItemsForDrop: Int { get { 1 } set {} }
+    var draggingFormation: NSDraggingFormation { get { .default } set {} }
+    var animatesToDestination: Bool { get { false } set {} }
+    var springLoadingHighlight: NSSpringLoadingHighlight { .none }
+    func resetSpringLoading() {}
+}
+
+let lay = SidebarLayout.self
+struct Column: View {
+    let state: OpenListDragState; let ws: WorkspaceModel
+    @State private var importing = false
+    var body: some View {
+        let shown = ws.openNotes.shown
+        VStack(spacing: 0) {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 0) {
+                    Text("areas").frame(height: 100)
+                    VStack(alignment: .leading, spacing: 0) {
+                        ScrollView {
+                            LazyVStack(alignment: .leading, spacing: 0) {
+                                ForEach(shown, id: \.self) { id in
+                                    HStack { Text(id); Spacer(); Button("x") {} .buttonStyle(.plain) }
+                                        .padding(.horizontal, 8).frame(height: 30).frame(maxWidth: .infinity, alignment: .leading)
+                                        .contentShape(Rectangle())
+                                        .overlay { OpenListRowHalves(state: state, noteID: id, rows: shown, workspace: ws, reach: 12) }
+                                        .onTapGesture {}
+                                        .draggable({ state.began(id); return SidebarView.OpenNoteDragToken(noteID: id, listID: state.listID) }())
+                                        .onDragSessionUpdated { state.dragSessionUpdated($0.phase) }
+                                        .modifier(OpenListRowDrop(state: state, noteID: id, rows: shown, workspace: ws))
+                                        .contextMenu { Button("Close") {} }
+                                        .id(id)
+                                }
+                            }.padding(.horizontal, 12)
+                        }
+                        .scrollBounceBehavior(.basedOnSize)
+                        .onScrollGeometryChange(for: SidebarLayout.ScrollWindow.self) { SidebarLayout.ScrollWindow(offset: $0.visibleRect.minY, viewport: $0.visibleRect.height, content: $0.contentSize.height) } action: { _, w in state.read(w) }
+                        .overlay { OpenListInsertionLine(state: state, rows: shown, rowHeight: 30, inset: 12, color: .blue) }
+                        .frame(maxHeight: 400).fixedSize(horizontal: false, vertical: true)
+                        Color.clear.frame(maxWidth: .infinity).frame(height: 40).contentShape(Rectangle())
+                            .modifier(OpenListEndZoneDrop(state: state, rows: shown, workspace: ws))
+                    }
+                }
+            }
+            Text("foot").frame(height: 40)
+        }
+        .frame(width: 230, height: 500)
+        .onDrop(of: [.fileURL, .plainText], isTargeted: Binding(get: { importing }, set: { importing = $0; print("      column targeted \($0)") })) { p in print("      column drop \(p.count)"); return true }
+    }
+}
+
+@MainActor func run() async throws {
+    let app = NSApplication.shared; app.setActivationPolicy(.prohibited)
+    let state = OpenListDragState(), ws = WorkspaceModel()
+    let host = NSHostingView(rootView: Column(state: state, ws: ws))
+    host.frame = NSRect(x: 0, y: 0, width: 230, height: 500)
+    let win = NSWindow(contentRect: host.frame, styleMask: [.borderless], backing: .buffered, defer: false)
+    win.isReleasedWhenClosed = false; win.contentView = host
+    func pump(_ s: Double = 0.1) async { let e = Date().addingTimeInterval(s); while Date() < e { RunLoop.main.run(until: Date().addingTimeInterval(0.01)); await Task.yield(); try? await Task.sleep(for: .milliseconds(2)) } }
+    host.layoutSubtreeIfNeeded(); await pump(0.4)
+    func name(_ v: NSView) -> String { let f = v.convert(v.bounds, to: nil); return "[y \(Int(500 - f.maxY))…\(Int(500 - f.minY)) x \(Int(f.minX))…\(Int(f.maxX)) hidden \(v.isHiddenOrHasHiddenAncestor)]" }
+    func dests(_ v: NSView, _ p: NSPoint) -> [NSView] {
+        var out: [NSView] = []; let l = v.convert(p, from: nil)
+        for s in v.subviews.reversed() { out += dests(s, p) }
+        if !v.registeredDraggedTypes.isEmpty && v.bounds.contains(l) { out.append(v) }
+        return out }
+    func front(_ i: Info) -> String { (win.perform(NSSelectorFromString("_findDragTargetFrom:"), with: i)?.takeUnretainedValue() as? NSView).map(name) ?? "nil" }
+    let tok = SidebarView.OpenNoteDragToken(noteID: "a", listID: state.listID)
+    let pb = NSPasteboard(name: .init("vx1361-r-\(UUID().uuidString)")); pb.clearContents()
+    pb.setData(try JSONEncoder().encode(tok), forType: .init("io.lduarte.variorum.open-note-row"))
+    print("type declared here:", UTType("io.lduarte.variorum.open-note-row")?.conforms(to: .data) as Any, "board", pb.types?.map(\.rawValue) ?? [])
+    let file = NSPasteboard(name: .init("vx1361-f-\(UUID().uuidString)")); file.clearContents(); file.writeObjects([URL(fileURLWithPath: "/tmp/x.md") as NSURL])
+    let words = NSPasteboard(name: .init("vx1361-w-\(UUID().uuidString)")); words.clearContents(); words.setString("hello", forType: .string)
+    func at(_ yTop: CGFloat) -> NSPoint { NSPoint(x: 115, y: 500 - yTop) }
+    // rows: a 100…130, b 130…160, c 160…190, d 190…220; the end zone 220…260
+    for inFlight in [false, true] {
+        if inFlight { state.began("a") } else { state.ended() }
+        await pump(0.2)
+        print("== in flight \(inFlight)")
+        for (place, y) in [("b upper", 137.0), ("b lower", 152.0), ("c lower", 182.0), ("end zone", 240.0), ("areas", 50.0)] {
+            for (what, board) in [("token", pb), ("file", file), ("words", words)] {
+                let i = Info(board, win, at(y))
+                print("  \(what) over \(place): AppKit's front target \(front(i))")
+                for v in dests(host, at(y)) {
+                    let e = v.draggingEntered(i); await pump(0.05); let u = v.draggingUpdated(i); await pump(0.05)
+                    print("     \(name(v)) entered \(e.rawValue) updated \(u.rawValue) target \(String(describing: state.target)) line \(String(describing: state.lineTop(rows: ws.openNotes.shown, rowHeight: 30)))")
+                    v.draggingExited(i); await pump(0.05)
+                }
+            }
+        }
+    }
+    print("== the whole drop: a on c's lower half, through the front view")
+    state.began("a"); await pump(0.2)
+    let i = Info(pb, win, at(182)); let v = dests(host, at(182))[0]
+    let e = v.draggingEntered(i); await pump(0.05); let u = v.draggingUpdated(i); await pump(0.05)
+    let pr = v.prepareForDragOperation(i), pe = v.performDragOperation(i); v.concludeDragOperation(i)
+    for _ in 0..<30 { await pump(0.1); if ws.openNotes.shown != ["a", "b", "c", "d"] { break } }
+    print("  entered \(e.rawValue) updated \(u.rawValue) prepare \(pr) perform \(pe) → \(ws.openNotes.shown) lastLanding \(String(describing: OpenListDropDoor.lastLanding))")
+    print("== cancel: a file held over the column then exited / ended")
+    let c = Info(file, win, at(50)); let cv = dests(host, at(50)).last!
+    _ = cv.draggingEntered(c); await pump(0.1); cv.draggingExited(c); await pump(0.1)
+}
+await { @MainActor in try? await run() }()
