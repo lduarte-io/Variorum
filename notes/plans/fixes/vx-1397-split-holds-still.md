@@ -629,7 +629,7 @@ This answers the objection on the record: shape B should not be built without a 
 
 **LIVE STATUS**
 
-**Repair written at 09:07; the clean build starts when a slot opens.**
+**Repair written at 09:07; the clean build started at 09:29.**
 
 *Not done in this batch so far: part 1 of the clean run is RED BY NAME and has to run again whole; two of the 38 new pins are red; none of the three reverts has run, so every "red on the old code" is PENDING.*
 
