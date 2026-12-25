@@ -135,6 +135,49 @@ Paths below are under `App/Variorum/` unless they start with `notes/` or `Source
 
 (Written by the round's implementer, per finding, before any fix.)
 
+### LIVE STATUS
+
+| # | Piece | State |
+|---|---|---|
+| R0 | The reading; the trace of each finding, with two print-only programs over the tree's own app library (built from `c73df1045`) | DONE 2026-12-24 (this commit) |
+| R1 | Finding 1: the pins, then the fix | NOT STARTED. The AI section's half is STOPPED: its line is under `Features/MCP/` |
+| R2 | Finding 5: the pins, then the fix | NOT STARTED |
+| R3 | Finding 3: the pins, then the fix, the sweep's entry with it | NOT STARTED |
+| R4 | Finding 6: the pin, then the fix | NOT STARTED |
+| R5 | Finding 9 (a test); findings 4, 10 and 11 (comments) | NOT STARTED |
+| R6 | The left-windows scan and the standing source pins against the diff | NOT STARTED |
+| R7 | The build into `App/Variorum/DerivedData/vx1361-b3` | NOT STARTED |
+| R8 | THE WINDOW PLAN, exact | NOT STARTED |
+| R9 | The window, red on old in place, the way back | PENDING the orchestrator |
+
+**What a fresh session does next:** the first row above that is not DONE.
+
+### THE TRACES
+
+Findings 2, 7 and 8 are the orchestrator's own (THE ORCHESTRATOR'S BOUNDS) and were not traced here.
+
+**1. AGREE, and it is WIDER than the finding says; neither of its two fixes works as worded.** Read off screen on the real column with three notes open (a titled window made deferred and never ordered in; the drag's target asked of AppKit's own search):
+- Over a row, AppKit's target is the row's HALF (`OpenListRowHalves`), at rest too. The halves carry `.allowsHitTesting(false)` at rest, and that does not take a drop target away: it is asked, takes no file and no words, and nothing behind it is asked. The row's own drop (`:261`) stands under the half and is never reached. In the room under the rows it is the end zone's (`:346`). In each place the column's import, asked directly, answers `.copy` and lights.
+- So "the halves already are" live only in flight is not true of a drop, nor is their doc's "a file never meets them". Making the row's floor and the end zone live like the halves would leave the half in front; handing on from the floor and the end zone alone would too.
+- **Fix taken: the second of the two, made real.** All the list's drops, the halves included, STAND only while the list's own drag is in flight: the view that takes the drop is not there at rest, so AppKit finds the column. **Why not the first** (a delegate that hands a file on, as `OnBoardDrop` does): it would move her own reorder off the per-row `dropDestination` that the Open list's record ruled and two pins hold (`eachRowIsATargetedDropOnMainsRoadAndNoSessionFormRemains`, `eachRowsTwoHalvesAreDropsOnMainsRoadLiveOnlyWhileItsDragIsInFlight`: "no legacy drop delegate remains"), and no driven drag has ever reached those rows, so nothing but her hand could show that it still works.
+- **What the fix leans on, tried off screen first** (the file's own structs with the change, in a column of the same shape): with the row's drag begun, the half, the floor and the end zone stand and take the row, the line lights, the row lands. At rest one target is left, the column's. The row's own view is not re-made as the drops come and go, so its drag is not cut. And a drop whose drag's end arrives FIRST still lands, though its target has left the window before SwiftUI runs its action: eight of eight.
+- **One thing changes for another window's Open row:** at rest this list no longer takes it (it took it, showed a "+", and refused at the release). Nothing landed before and nothing lands now.
+- **The other rows of the sidebar.** *The AI section's rows share the fault exactly* (`Features/MCP/MCPTrailSection.swift`, `MCPTrailRow.half(_:)`: two halves a row, `.allowsHitTesting(drag.inFlight(in: trail))`): read off screen on the real section, a file over any of its six halves is refused and the column stays dark. That file is closed to this round, so this half STOPS here; the line it needs is that the half's `dropDestination` stand only while `drag.inFlight(in: trail)`. *Not the mechanism:* the Starred list, the five areas and the mode rail have no drop target of their own, so the column is asked. The Bookcase's shelf names stand beside the board's import and not over it.
+
+**3. AGREE.** `refuse(_ error: Error)` ends in `OpsRefusalCopy.message(for:)`; its five callers are New Shelf, Delete Shelf, `reshelve`, `starBook`, `dropBook`. The operations behind them refuse with `invalidShelfName`, `wingNotFound`, `shelfNotFound`, `readingNotFound` and `placementAnchorNotOnShelf` alone; the shared table words all five, and neither reader puts another sentence before it. So the helper's change of reader moves one thing: a failure of the store, which is said as the Mac's plain sentence. No other face calls the helper (it is private), and `message(for:)` is not touched.
+
+**4. AGREE.** `BookcaseImportDrop.dropEntered` lights for any file URL, and `DocumentImporter.readFile` throws for a picture. Comment only, by the bounds.
+
+**5. AGREE.** `handleDrop` hands the files to `importFiles` once and then each piece of text to `importText` in turn, and each answer overwrites `said`. The door's own rule is one gesture, one batch, one report, one undo entry (its doc, and `aMultiProviderDropRegistersOneCompoundAndOneReport`); the pieces of text never joined it. **Fix: the first of the two proposed**, the words in the one batch, so one ⌥⌘Z takes back the whole drop, as it does for files.
+
+**6. AGREE with the fault; the proposed fix is WIDER than it.** `alreadyIn` reads `Queries.readingsContaining`, which leaves out a gathering that hides owned notes; the operation matches the rule and writes nothing. But the same gathering, for an owned note whose rule it does NOT yet meet, writes the tag: the drop acts. Closing the gathering to every owned note would leave that acting drop dark. **Fix: a gathering whose rule the note already meets counts as already in, hidden or not**, asked with the core's own pure evaluator (`GatheringLanes.matches`); the rule itself does not change. *For the orchestrator:* the receipt of both drops says the gathering shows the note, which a hiding one does not ("Already showing", "the gathering shows it now"); those words are not this round's.
+
+**9. AGREE; the proposed fix does not work as worded.** Without the file filter the walk also meets eight `.token(` of other types (a tag's colour, a cut's word, a shortcut's key). What marks a target's take is its `hover:`, which every one must carry, so the filter becomes that.
+
+**10. AGREE.** A comment only.
+
+**11. AGREE** (comment only, by the bounds). With seams on, the pool is bound to frames by position and drops its last views when fewer blocks are visible; `mouseUp` returns where the handle has no superview. With seams off the handle is kept only while its block is among the frames.
+
 ## THE ORCHESTRATOR'S BOUNDS, GIVEN BEFORE THE TRACE (2026-12-24 18:16; scope only, never whether a finding is true: that is the implementer's trace)
 
 - **1 (the Open list swallows a file or words):** in scope. It is the fault VX-1337 names on the surface this run opened, and the same shape O-1361-2 had mended on the Bookcase. If the trace agrees, fix it with its pin. No other open branch edits `OpenListDrag.swift` or `SidebarView.swift` (checked 18:14).
