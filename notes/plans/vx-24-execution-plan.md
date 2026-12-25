@@ -1320,7 +1320,16 @@ public static func inventory(
 
 ### The shared rules' record
 
-*(the builder's, from its first commit)*
+**Not done in part 1, on purpose:** no rule is built and no file under `Sources/` or `App/` has changed; this part measures and stops for the rulings.
+
+**LIVE STATUS (part 1, MEASURE; begun 2026-12-25 at 01:00).** No revert is in flight.
+
+| Piece | State |
+|---|---|
+| M-1 to M-6, `Tests/VariorumCoreTests/SharedRulesTests.swift` | IN PROGRESS: written with predicted answers first, then corrected to the measured ones |
+| M-7, the 104 shared cases in the folder test's file (`PublishedImportTests.swift`) | NOT STARTED |
+| The trace (Import's door; U+0000 out of the store) | read; to be written up |
+| The table and the proposals | PENDING the runs |
 
 ## 7. Ledger
 
