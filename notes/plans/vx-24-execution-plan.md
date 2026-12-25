@@ -1152,7 +1152,7 @@ The first is new. The second to the sixth are the import's and export's existing
 
 ### The format fixes' record
 
-**THE THREE PIECES DONE (2026-12-25, 00:06); the memo's three sentences are the next commit.** Not run, and not this builder's to run: the whole core package and the MCP target (OWED, commands below). The app targets were not compiled: no call they make changed.
+**UNIT CLOSED (2026-12-25, 00:08): the three pieces done, and the memo's three sentences brought level.** Not run, and not this builder's to run: the whole core package and the MCP target (OWED, commands below). The app targets were not compiled: no call they make changed.
 
 **LIVE STATUS** (flipped in the same commit as each piece)
 
@@ -1162,7 +1162,7 @@ The first is new. The second to the sixth are the import's and export's existing
 | 2. the list names each callout frame that goes out (finding 8) | DONE (`870f84019`, its tests' last edit in the commit after): `Inventory.Passage.callout`; the ticks files' line and the check's in `Support/PublishingTicks.swift`; one new test and four wider ones; red, then green, below |
 | 3. the list never infers a take from its words (finding 11) | DONE (`818eaf7b7`), as ruled: `Publication.origin`, `inventory(of:origin:from:)`, its doc comment; three tests in `PublishingTests.swift` and the soak held by ids; red twice, then green, below |
 | the two cases of `theCheckFindsWhatDoesNotHold` not shown red | DONE: red with the check's comparison of the frame taken out (G, below); neither is hollow |
-| the memo's three sentences | NOT STARTED |
+| the memo's three sentences (`format-memo.md` §6) | DONE: the refused choice, how the list is made, the frames it names |
 | the whole core package · the MCP target | OWED, below |
 
 **No revert is in flight.**
@@ -1206,7 +1206,7 @@ The first is new. The second to the sixth are the import's and export's existing
 **What was found on the way**
 
 - *A block with no live take is rarer than this section's brief says* (§6's fourth call is corrected since). The brief has it that two devices which each archive another take leave the block so for a while. As `Sync/Repairs.swift` reads, the repair runs in the same transaction that lands the second device's rows (`runPostApplyRepairs`), so a library is never seen between the two. The acts that archive or delete a take refuse a block's last live one (I10), and the schema allows the state. The fault and its cure stand: the export code has always had an answer for the state, and that answer sent archived words. But she would meet the stop only in a library that came by the state some other way. The new test's comment says it as the code has it.
-- *The memo's §6 was behind the code* in three sentences: the refused choices, what the list names, and how it is made. They are brought level in a commit of their own.
+- *The memo's §6 was behind the code* in three sentences: the refused choices, what the list names, and how it is made. They are brought level, and nothing else of the memo is touched.
 - *The exchange folder's ticks and check files are one line behind.* Written again, three of the examples and the edited one gain "passage 2's callout: kind “callout”, colour “blue”, emoji “💡”" among what is in the file, and the check says the same words. No `.json` and no hash changes.
 
 **What the publish sheet's batch needs to know, changed by this unit** (it stands over items 1, 2, 3 and 5 of batch 3's list, §6f)
