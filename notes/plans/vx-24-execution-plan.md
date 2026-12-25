@@ -2084,12 +2084,26 @@ The three with no scripted break:
 
 | Piece | Status |
 |---|---|
-| 0. the two traces | NOT-STARTED |
+| 0. the two traces | IN-PROGRESS: A-1's is written below; C-1's is read from the code and PENDING a headless probe that shows it (no source line is changed for it) |
 | 1. A-1: the pins red, the mend, green, the revert verified | NOT-STARTED |
 | 2. C-1: the pin red, the mend, green, the revert verified | NOT-STARTED |
 | 3. `build-for-testing` on the final tree; the product's number and code hash | NOT-STARTED |
 | 4. the freeze commands' output, every hunk named | NOT-STARTED |
 | 5. the record's end: built, tested, not verified, OWED | NOT-STARTED |
+
+**Not done, first (kept current):** nothing is built or run yet; both mends are unwritten.
+
+#### Trace A-1 (read from the code, 2026-12-25)
+
+Every door of Export Working Copy… ends in one line: `WorkingCopyDoor.open` or `ShellActions.exportWorkingCopy()` writes a `WorkingCopyRequest` with a fresh token on the window's `ShellRouter`. The window's modifier (`WorkingCopyExportPresenter`, `WorkingCopyExportSheet.swift`) sees it change, sets it back to nil and starts `open(_:)`. That asks `WorkingCopyExport.offer` (the pending typing lands, the note is read) and then meets the guard at line 212: `guard sheet == nil, !commands.paletteOverWriteTakesPanel(inWindow: windowID) else { return }`. The request is spent by then and nothing holds it, so the bare `return` is the whole answer: no sheet, no word, and nothing later.
+
+- *Over the takes (seen in turn A).* `CommandRouter.paletteOverWriteTakesPanel(inWindow:)` is true while the take panel of that window holds anything handed to it by `presentPaletteOverWriteTakesPanel`: the ⌘K palette, the publish sheet, or this sheet itself. The panel has one such place, so there is nowhere to open.
+- *Already up (by the code, not seen).* `sheet` is non-nil while the window's own export sheet stands. File's row and ⌘K stay reachable by the menu bar's own rules, and the press ends at the same `return`.
+- *Where a word is owed and where it is not.* `offer` speaks its own refusals (the note gone, the note holding nothing) before the guard, so those presses are answered. The guard is the one silent end.
+- *Not reached by it:* a pick of ⌘K's own row over the panel. The panel tells the router that the palette has gone before it runs the held pick (`WriteTakesPanel.paletteDismissed`), so the request comes after, and the guard passes.
+- *What the mend must add beside the words.* The guard stands after the read. Once it speaks, two quick presses would make the second one say "already open" of a sheet the first is just bringing. Publish… drops the second press while the first is being answered (`isOpening`); so must this.
+
+The mend needs no file the brief does not name, no operation, and nothing of the editor's seam.
 
 ## 7. Ledger
 
