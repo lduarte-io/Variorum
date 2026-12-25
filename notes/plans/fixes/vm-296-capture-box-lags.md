@@ -6109,16 +6109,16 @@ at the clock.
 **Not done:** the log reader was read and not run, so its new lines are judged from its code and from the readings on file. Four things in §10.25 cannot be read back from the disk any more and rest on
 its word: the first builds' four hashes, that build's `TK2SpikeUITests` log, each build's start time, and the counts of other builds and of free space. Everything else in §10.26 was read.
 
-**In one line:** no blocker, no major, one minor and seven nits; nothing changes what a test judges, what the reader counts, or what the app does.
+**In one line:** no blocker, no major, one minor and eight nits; nothing changes what a test judges, what the reader counts, or what the app does.
 
 #### LIVE STATUS (the sanity pass, reader; opened 2026-12-25, 06:02)
 
 | # | Commit | State |
 |---|---|---|
-| 1 | `fab6166f1`, the third rise test | READ: finding 1 (MINOR) and finding 2 (NIT), both in the printed line and not in the verdict |
+| 1 | `fab6166f1`, the third rise test | READ: finding 1 (MINOR) and finding 2 (NIT), both in the printed line and not in the verdict; finding 9 (NIT), a sentence of its header |
 | 2 | `edea82d47`, the log reader's checks | READ: the five changes are as asked; finding 7 (NIT) |
 | 3 | `9560634e4`, the comparison's code off | READ: nothing found |
-| 4 | `07a56b365`, `5bc13c95a`, `ff0475b7d`, the comment pass | READ: findings 3 to 6 (NIT) |
+| 4 | `07a56b365`, `5bc13c95a`, `ff0475b7d`, the comment pass | READ: findings 3 to 6 and 9 (NIT) |
 | 5 | `db9d4a107`, two sentences of the layout tests | READ: nothing found |
 | 6 | `c2a2fbb0f`, three helpers removed | READ: nothing found |
 | 7 | `f7224be80`, one branch in the mend's line | READ: it is ruling 7; nothing found in it. What its neighbours still say is findings 1 and 2 |
@@ -6133,10 +6133,11 @@ its word: the first builds' four hashes, that build's `TK2SpikeUITests` log, eac
 | 2 | NIT | The same function, `:230` and `:234` | **Two more sentences say more than their inputs.** (a) "NOT SEEN: … the keyboard's whole room" is chosen from the pages and the keyboard's top alone. It is relative to the ordinary rise, which nothing checks for having had the whole room, and it does not look at the box: with equal pages and a box that settles lower, the shell did take room away on this rise, and the line says NOT SEEN. (b) "came out N short, and was left so" is the last `else`, so it also covers a box that settles between the two heights, or below the ordinary one: a room changed in part, or by more than the shortfall, was not "left so". No road to either is known, and the heights stand beside the sentence in the line |
 | 3 | NIT | `MobileQuickNote.swift:1036` to `1038` | "⏎ opens the note at any height, **so the box holds ONE wrapped paragraph**". The box can hold several: only a change of exactly one inserted newline is a Return (`isTypedReturn`, 381), a paste keeps every newline it carries, and `aBulkPasteKeepsItsNewlines` holds the box's text at "one\n\ntwo". The file says so itself at 43 to 47 and 369 to 380. The old sentence said it too; the pass wrote it again, as a consequence. True as: no typed newline, so the height is about wrapping |
 | 4 | NIT | `MobileShelfView.swift:207` to `209` | "when that row does not exist — an account with no Journal, or one she deleted". Two reachable cases are missing, and the nearer one is this row's own door: the daily Journal's menu offers Archive in Delete's place (`rowActs`), and `Queries.bookshelf` leaves archived books out. The other is standing in a wing that is not the Journal's (`books` is the wing's, `dailyBookID` is not). The code is right in all of them: it asks whether the row is there |
-| 5 | NIT | `MobileShelfView.swift:5` to `6` | The header gives the top line as "the wing's name and the Settings gear". It also carries the New Note glyph (260), as the comment at 248 to 250 says |
+| 5 | NIT | `MobileShelfView.swift:5` to `6`, and `56` to `57` | Two lists with one missing each. The header gives the top line as "the wing's name and the Settings gear"; it also carries the New Note glyph (260), as the comment at 248 to 250 says. And `onOpenForWriting` is "the Today button's landing AND the New Note door's"; it is the capture box's Open as well (121) |
 | 6 | NIT | `MobileShelfView.swift:163` to `165` | "never a computed `Binding(get:set:)`" has lost its reason. The pointer that went (`§15's trap (a)`) led to it: a dialog bound through one never presents. The pointer that stays leads to a second rule, whose own comment says that this one "names a SYNTAX". The reason still stands in `notes/plans/mobile-round-2.md` §15 and in `MobileTrashTests`' header. This is the one necessary thing the pass took away |
 | 7 | NIT | `vm-296-keyboard-log.py:120`, and `:17` | "A tap has one of each" is what the brief assumed, and §10.22's reading made it false: on all 128 taps the start is written twice, and Contacts' ask twice on all 44. The reader stays as it is by §10.21's ruling 19, so this is for whoever brings the control back. For the same reader, line 17 names a test class that is no longer in the tree and does not name `e781300f1`, which has it |
 | 8 | NIT | §10.25, "For the gate", under the hosted table | "The run changes no other hosted file but the one comment." True when written, not since `db9d4a107`: against main the run now touches `MobileQuickNoteTests.swift` and `MobileShelfLayoutTests.swift` (comments in both) beside its own `MobileShelfOpeningTests.swift` |
+| 9 | NIT | `MobileCaptureBoxRiseUITests.swift:22` to `24`, and `MobileShelfOpeningTests.swift:170` to `171` | "Where the system takes less of the page than the keyboard covers, the shell mends the page's foot". Only where UIKit's keyboard guide still has the keyboard's true top: `lift` is the page's foot less that guide's top. In the one shortfall on file after a note's keyboard (iOS 26.2) the guide was 52 short as well, so the shell mended nothing (`MobileEditorTextView.swift:1007` to `1012`; §10.22 says it too), and "left so" is in the test's line for that case. The second sentence is the pass's own rewording |
 
 **SUSPECTED, and older than this run:** `MobileShelfLayoutTests.swift:30`, in the paragraph commit 5 edited, calls 430 × 932 "an iPhone 16 Pro Max". As far as I know that phone is 440 × 956, and 430 × 932 is the
 16 Plus's. The device's own list would settle it. Nothing asserted there turns on the name.
@@ -6188,7 +6189,7 @@ its word: the first builds' four hashes, that build's `TK2SpikeUITests` log, eac
 **The proof, run by me at `34538fb1f`:** "comment-only: NO — 2 of 11 changed file(s) not comment-only: …/MobileTapProbe.swift, …/MobileCaptureBoxRiseUITests.swift", the two that are code by ruling, and no other. At `ff0475b7d` it says YES
 for 10 files and at `db9d4a107` YES for 11, line for line as §10.25 has it.
 
-- **True of the code beside it?** Every changed comment was read in its file. All are, but for findings 3, 4 and 5.
+- **True of the code beside it?** Every changed comment was read in its file. All are, but for findings 3, 4, 5 and 9.
 - **Every pointer opened.** Right: QUESTIONS #191 and #194; P-47-6 (`notes/QUESTIONS.md`); C-4a-2 (the same); R-260-11; R-47-1; R-pre13u-1; SW-1 and SW-5; VM-225; VM-273; A5-1, A5-3, A5-7, A5-8, R26 and R27 (`notes/plans/mobile-round-2.md` §11, §40,
   §41); `vm-296-open-trace.md`, whose candidates are its §7; and every identifier in backticks, each found (`wait`, `file()`, `adopt`, `ownsTheWholeNote`, `MobileStarredView`, `deleteBookPresented`,
   `theWritingFloorIsAGuaranteeInEveryShelfState`, `MobileKeyboardFloor`). **P-296-F2 and P-296-F3 are found in this record only** (§10.9's rulings 3 and 4): `notes/QUESTIONS.md` gets them at the merge, which is still owed.
