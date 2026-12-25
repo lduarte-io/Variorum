@@ -432,6 +432,61 @@ struct BookcaseDropLightTests {
         }
     }
 
+    /// **RED ON OLD** (a gathering that hides owned notes lit for one its rule
+    /// already matched, and the drop wrote nothing). The oracle is the drop's
+    /// own operation, asked after the lights are read: a gathering's row lights
+    /// exactly where the drop writes something, whether or not the gathering
+    /// shows a note that an owned book holds.
+    @Test func aGatheringLightsOnlyWhereTheDropWouldWrite() async throws {
+        var note: Container!
+        var asked: [Reading] = []
+        try await withBoard { ops in
+            let (garden, tide, ebb) = (try ops.createTag(name: "garden"), try ops.createTag(name: "tide"),
+                                       try ops.createTag(name: "ebb"))
+            note = try ops.createPost(title: "owned")
+            let home = try ops.createReading(name: "home", kind: .book)
+            _ = try ops.setReadingOwned(home.id, owned: true)
+            _ = try ops.addPostToReading(note.id, to: home.id)
+            try ops.applyTag(garden.id, toPost: note.id)
+            try ops.setStarred(.post(note.id), starred: true)
+            // The two that write come last: what they write, the others would read.
+            let rules: [(String, RuleTerm, hides: Bool)] = [
+                ("its tag, hidden", .tag(garden.id), true),
+                ("its tag, shown", .tag(garden.id), false),
+                ("the star, hidden", .star, true),
+                ("either tag, hidden", .or([.tag(tide.id), .tag(garden.id)]), true),
+                ("its tag and not another, hidden", .and([.tag(garden.id), .not(.tag(tide.id))]), true),
+                ("another tag, hidden", .tag(tide.id), true),
+                ("a third tag, shown", .tag(ebb.id), false),
+            ]
+            asked = try rules.map { name, rule, hides in
+                let made = try ops.createReading(name: name, kind: .gathering, querySpec: try RuleGrammar.encode(rule))
+                try ops.setReadingHideOwned(made.id, hides)
+                return made
+            }
+        } _: { board in
+            let id = note.id
+            let standing = try await board.session.database.read { try NoteStanding.read($0, noteID: id, boardWing: "") }
+            let lit = Set(board.model.books.filter { NoteRowDropRule.lights($0, boardWing: "", note: standing) }.map(\.reading.id))
+
+            let hidden = try #require(asked.first)
+            let pasteboard = try await Board.pasteboard(NoteDragToken.began(id))
+            defer { pasteboard.releaseGlobally() }
+            let row = try board.row(hidden)
+            let dark = try await held(
+                pasteboard, over: try board.target(of: hidden), on: board, in: row.insetBy(dx: -12, dy: -1),
+                contrast: Self.atAll, wait: true)
+            #expect(dark.changed.isEmpty, "\(hidden.name): the row stays dark")
+            #expect(dark.operation == .copy, "and still takes the drop")
+
+            for gathering in asked {
+                let wrote = try !board.session.operations.collectPostIntoSmartReading(id, into: gathering.id).alreadyMatched
+                #expect(lit.contains(gathering.id) == wrote,
+                        "\(gathering.name): lights \(lit.contains(gathering.id)), the drop writes \(wrote)")
+            }
+        }
+    }
+
     /// **RED ON OLD** (the plain add cleared the last error and said nothing).
     @Test func aNoteThatJoinsABookIsSaid() async throws {
         var world = Notes()
