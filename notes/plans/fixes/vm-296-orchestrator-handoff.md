@@ -1,7 +1,23 @@
 # VM-296 — the orchestrator's handoff (drafted early, kept current)
 
 **WHERE IT STANDS (kept current by the lead in the seat: the second from 2026-12-24 06:45, the third from 15:08, the fourth from
-20:09, the fifth from 21:41, the sixth from 23:32).**
+20:09, the fifth from 21:41, the sixth from 23:32, the seventh from 2026-12-25 00:18).**
+
+**A SEVENTH LEAD HOLDS THE SEAT since 2026-12-25 00:18** (the block "READY FOR A SEVENTH LEAD" below it stands
+but for what this block replaces). It checked the state for itself (the record's §9, its last row) and the sixth
+lead's seat was closed at 00:18.
+
+- **The stage holder's newer word replaces the times in item 2 below:** the control's REQUEST by about 2:30 and
+  READY by 3:00, for the quiet part at about 3:15; no build from 2:55 until the quiet part is lifted; a short
+  untimed turn before it (§7, the bullet for the seventh lead's takeover).
+- **The control is briefed in §10.18;** its implementer opens §10.19 and proposes first.
+- **What this seat has read, and what it still owes:** the record by the sections the block below names for the
+  control; the master plan's table of running efforts and latest closeout; the board's rows for this run and a
+  search of its areas; the resiliency protocol and the workflow record whole; the questions ledger by search.
+  Owed before the ladder: "The app" and "The Bookcase and books" in full, the review prompt, the flakes list,
+  §10.5, the rulings that close §10.8, §10.9's rulings, §10.10's "The build" and "The turn's readings", §14 and
+  the fix's own diff.
+- **This seat's context, by its own log:** about 235,000 tokens after the read-in and the takeover (00:18).
 
 **READY FOR A SEVENTH LEAD AT THE SEAM "THE SECOND PASS'S TURN RUN AND READ", written 2026-12-24 at 23:46,
 before that turn. This block is the newest word in this file. The sixth lead stays in the seat until the seventh

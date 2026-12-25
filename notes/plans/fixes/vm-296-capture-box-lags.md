@@ -532,6 +532,18 @@ or Unit M gives one; written onto VM-77, which stays open.
   tree, the hashes of both folders (the app's code library must differ between the trees, the UI test bundle must
   be the same in both), the `grep` on the run files, the device shut down, and a runner able to start within two
   minutes.
+- **The stage holder's terms at the seventh lead's takeover (2026-12-25 00:20).** Those of the sixth lead's
+  takeover hold word for word for the builds (Debug only, `nice -n 10`, `-jobs 4`, one of this run's at a time, at
+  most three builds on the machine in all and a start only at two or fewer, into `DerivedData/vm-296-s`,
+  `Products-reverted` under the four conditions), with one addition: **no build from 2:55 on 2026-12-25 until the
+  stage holder lifts the quiet part.** 43 GB were free. **A short untimed turn** before the timed one, to see the
+  control's measuring code run at all: REQUEST with its minutes once the proposal is ruled; READY by about 1:15
+  gets a place at about 1:25 or 2:30, about 12 minutes with the boot; the device shut down after it. **The timed
+  turn** stands inside the quiet part at about 3:15, after another run's four runs: this run's device is booted
+  during the last of those on a line from the stage holder, which is a go for the boot only, and the claim comes
+  after that run's release. Its REQUEST by 2:30 names the minutes without the boot, the repeats on each tree and
+  their order (alternating), the load it needs, what counts as a difference and what would show the control field
+  unfair, both written before the run. READY by 3:00.
 - **The sitting with her phone** is asked for once, by the phone editor's study (the session P-phone), with the
   requests pooled. This run's request is §5's Unit M, sent through the wave coordinator.
 - **A product read** of this run's choices by a fresh reader comes before it is called complete.
@@ -580,6 +592,7 @@ or Unit M gives one; written onto VM-77, which stays open.
 | The orchestrator's seat, the fifth lead | TOOK OVER 2026-12-24 21:41, at the seam "the stage turn run and read", having checked for itself: the worktree clean and level with origin at `00cb76322`, no build or test of this run running (none on the machine), the device shut down, no stage claim of this run open; the fourth lead's seat was closed at 21:41. It read in by the sections the handoff names, FOR A LATER READER first (about 247 thousand tokens by its own log at the takeover, about 316 thousand after the app's own preflight). The stage holder's terms as sent at this takeover are §7's bullet of that name. Her four questions are unanswered (§8: Q-6, Q-7, Q-8, and ledger row 13). Next: the mend of the two tests (§10.12), a fresh implementer, its proposal first |
 | The mend of Unit F's two tests | PROPOSED (`cd70ece13`), RULED (§10.12's closing block, `60f39c470`), WRITTEN in test code only and BUILT on both trees (`3c616b219`), RUN 2026-12-24, 22:56:06 to 23:10, by a fresh runner (§10.14): eleven tests on each tree, each as predicted (§10.13, "The mend's readings" and the rulings under them). TESTED: the pin red on today's tree and green on the fix again; both mended tests green on both trees. READ: the caret before her words was the test's own tap, not the app's (ledger row 17 closed, no ticket). Nothing here is walked. Owed, in order: the second small pass in test code (the words test taps by a finger's coordinate on a word; the reading's class off the branch); `notes/MobileSoul.md`'s principle sections; the ladder for stage 2; the final comment pass; main merged in; the phone's gate with the whole tap suite; the phone's Release compile; her answers to Q-7 and ledger row 13 before any ready line; the close |
 | The orchestrator's seat, the sixth lead | TOOK OVER 2026-12-24 23:32, at the seam "the mend's turn run and read", having checked for itself: the worktree clean and level with origin at `fdb7b9d55`, no build or test of this run running (none on the machine), the device shut down, no stage claim of this run open; the fifth lead's seat was closed at 23:32. It read in by the sections the handoff names, FOR A LATER READER first, and the app's own preflight (about 332 thousand tokens by its own log at the takeover). Her answers to Q-7 and ledger row 13 came the same minute (§12, R-296-3 and R-296-4), so neither holds a ready-to-merge line. Q-6 and Q-8 are unanswered and hold nothing. The second small pass: briefed (§10.15), proposed, ruled, written and built (`8338601eb`), its turn RUN 2026-12-25, 00:02:37 to 00:13:16, and READ (§10.16, "The second pass's readings" and the rulings under them): two tests on each tree, each as predicted. TESTED; nothing walked. Her report of 2026-12-24 on the keyboard's lag is ledger row 20. This seat stood past its context guideline and hands over here. Owed, in order: the control of row 20 before the ladder closes; the ladder for stage 2; the final comment pass; main merged in; the phone's gate with the tap, Open and launch suites; the phone's Release compile; the close |
+| The orchestrator's seat, the seventh lead | TOOK OVER 2026-12-25 00:18, at the seam "the second pass's turn run and read", having checked for itself: the worktree clean and level with origin at `7edd1d7f7`, no build or test of this run running (none on the machine), the device shut down, no stage claim of this run open; the sixth lead's seat was closed at 00:18. It read in by the sections the handoff names, FOR A LATER READER first, and the app's own preflight with the master plan and the board in part (her ruling of 2026-12-24), about 235 thousand tokens by its own log. The two contract sections are read before the ladder, the first piece that touches those surfaces. The stage holder's terms as sent at this takeover are §7's bullet of that name. The phone study confirmed the same hour that the sitting's list holds the field in another app, on video. Q-6 and Q-8 are unanswered and hold nothing. Next: the control of ledger row 20, briefed in §10.18, a fresh implementer, its proposal first |
 
 ## 10. Briefs
 
@@ -3943,6 +3956,134 @@ predicted one is the result, never a reason for a second run.** Never past the c
 step.
 
 **Report** "tested" only for what a run's own line shows; nothing here is walked.
+
+### 10.18 Row 20 — the control outside the app's shell (a fresh session; measuring code only)
+
+**You are the implementer of the control of ledger row 20 in the run VM-296.** One session. Work only in
+`~/dev/variorum-vm-296` on the branch `vm-296-capture-box-lags`. **You write measuring and test code only: no
+behaviour of the app changes, and you fix nothing in the app.**
+
+**Why.** Her report of 2026-12-24, whole: "I also want to say that I don't get what the deal is with "the wait is
+ios raising its keyboard". on other apps, when i click a field to enter, it moves up smoothly and constantly and the
+keyboard is instantly up. on variorum, there's a distinct lag after pressing before the keyboard is raised". This run
+had told her that the tap's wait was the system raising its keyboard. That was a reading of two fields of this app
+beside each other, the box and the Library's search (§3.12, §3.13); no field outside the app's shell was ever read,
+on any device. Her phone decides in the end, at her sitting, on video. What this turn can add is the same
+comparison on this run's simulator, and no sentence of yours calls the wait the system's or the keyboard's own.
+
+**The one question.** On this run's simulator, from a finger's touch to the keyboard starting to rise, and from
+there to the keyboard standing: is the quick note box slower than a field outside this app's shell, by how much, and
+is it the same on today's tree and on the fix?
+
+**Two controls. Weigh both, and say what you would build and why.**
+- **A, a field in a system app:** the comparison her words make. Opened from the UI test by the system app's own
+  identifier. No probe hears another process, so it is read from the simulator's own recording, picture by picture,
+  and the box and the Library's search are read the same way in the same recording.
+- **B, a bare field inside this app's own process and outside the shell:** Debug only, in `Features/Perf/`, heard by
+  the same probe as the box, so its numbers are like for like with the probe's on file. It cannot speak of other
+  apps. It parts the shell's own share from what the process, its Debug build and the keyboard carry, so it is what
+  would say where the time is if A shows the app slower. Say what B still shares with the shell (the shell's
+  listeners still hear its keyboard).
+- **The architect's lean, not a ruling:** A is what the turn exists for. B beside it only if it fits the limits
+  below with no line outside `Features/Perf/` and the UI test target, and only if the turn's minutes carry it. If B
+  cannot be shown without such a line, B is not built: say so in the proposal and look for no way round.
+
+**What the proposal settles in writing, before anything is built.** This is the half of the work that cannot be
+mended after the run.
+1. **The field in the system app, and why it is a fair one.** It should bring the same keyboard as the box (its
+   kind, the bar above it, its height), from a rest with no keyboard up, in an app that shows no first-run sheet and
+   no alert on the way. Name it and the runner-up, and say how you know what this simulator's runtime carries
+   without booting it.
+2. **How the finger's touch is placed in the recording,** since no finger is in the picture. One road, offered and
+   not ruled: the runner's log says when it made each tap; in this app the probe hears the touch arrive, so the gap
+   between the two can be measured tap by tap here and its spread stated; and the recording's clock can be tied to
+   the probe's by what both show in this app. Then every field, the box included, is read by ONE method, and the
+   probe's own numbers for the box and the search are the check on it: if the method's reading of the box is
+   further from the probe's than the error you state, the method has failed and the turn says nothing of the system
+   app. If you know a better road, propose it.
+3. **The method's error in milliseconds** (the pictures' spacing, dropped pictures, the gap's spread), and so the
+   smallest difference it can show.
+4. **The series.** Later taps first: how many taps a field on each tree, in what order (the fields turn about so
+   that none is always first; the trees turn about), each from a rest of how long. A launch's first keyboard only if
+   the minutes carry it: say whether, and what is lost if not. The minutes of the timed turn without the boot and
+   its settle.
+5. **What counts as a difference, in numbers, written before the run:** the gap between medians and what the ranges
+   must do, for "the box is slower", for "no difference this turn can see" and for "not settled". Take the spreads
+   from the series on file (§10.2, "The second readings" and "The third readings").
+6. **What would show the control unfair,** each checked from the run's own output: at the least a keyboard of
+   another kind or height; a keyboard up or on its way out at a tap; a cold process inside a warm series; a field
+   found only after a miss (ledger row 14's three seconds); dropped pictures around a tap; the load above your
+   limit. Say the load above which the timed run does not start.
+7. **What each outcome may be said to show, and what it may not.** At the least: a field inside this app's own
+   process cannot speak of other apps; for the system app's field, how a Debug build against a shipped app, a cold
+   process and the keyboard's kind are each ruled out or left open; that it is a simulator and never her phone;
+   that the fix was not built to shorten the wait. Write the sentence that would go to her for each of the three
+   outcomes of item 5, in plain words.
+8. **A short untimed turn before the timed one** (about 12 minutes with the boot; nothing in it is timed): what it
+   runs to show that the system app opens, the field is found, the recording is made and can be read, and no sheet
+   or prompt appears; and what you could still mend after it.
+9. **Every file you would touch,** and what of it compiles in Release. The answer wanted: nothing beyond what the
+   probe already has.
+
+**The limits. If your design needs to cross one, stop and report before writing a line: it is neither yours nor
+the architect's to cross.**
+- Inside the existing UI test target (`App/Variorum/VariorumMobileUITests/`) and
+  `App/Variorum/VariorumMobile/Features/Perf/`, under Debug only.
+- No new target, scheme, build configuration, bundle identifier of ours, entitlement or project-file change.
+  Opening a system app from the UI test by its own identifier is allowed.
+- No line in the shell (`Features/Shell/`), in the app's entry, under `Features/Write/` or under `Shared/`; no
+  `Sync/`, custody, keychain or schema line.
+- No debugger, no `xctrace`, no Instruments, nothing that makes macOS ask for a password or a permission.
+- This run's own simulator only (`D52829FC-D5E7-41A9-BD01-44930EF9F03C`), and nothing installed on it but this
+  run's products.
+- No existing test's call or outcome changes: the tap, the Open, the launch and the rise suites read as they do
+  now.
+
+**Read first, yourself:** `CLAUDE.md`; this file's FOR A LATER READER, §1, §2, §7 whole (its bullet for the seventh
+lead's takeover is the one in force; its last bullet is the environment traps), §3.12, §3.13, §5's Unit M (the M3
+lines), ledger rows 14 and 20, §12's last entry; §10.8 with its rulings (the form of a control read turn about); in
+§10.2, "Part four: the launch's first keyboard, proposed", "The third turn, in order", "The second readings" and
+"The third readings"; §10.7 from "Under the claim" to the end of its rulings (the claim's end, the go files, the
+note file, the shell-call rule); in §10.10, "The stage turn, in order" for how the recorded tap was made and read;
+in §10.11, "One rule for every command line", "The turn's terms", its halts and "The checkpoint rules, restated",
+which bind you as written; §10.16's "The build" and "The stage turn, in order" (the two trees' products, the run
+files, `hosted-run`'s form); `notes/SessionResiliencyProtocol.md`; then `Features/Perf/MobileTapProbe.swift`,
+`MobileCaptureBoxTapUITests.swift` with `CaptureBoxTapCase`, `MobileLaunchFirstKeyboardUITests.swift`,
+`notes/plans/fixes/vm-296-rise-frames.py`, `Tools/hosted-run --help` and `Tools/assert-tests-ran --help`.
+
+**Stops.**
+1. **"Proposed".** Open "### 10.19 Row 20 — the control: the implementer's closeout", a LIVE STATUS table first,
+   then "#### The control, proposed" with items 1 to 9 and, last, "Where a ruling is wanted". Committed and pushed.
+   Build nothing and boot nothing. Report with the commit.
+2. **After the architect's rulings: written, then built.** The code is committed and pushed before the first build.
+   Then the phone's UI test scheme, `build-for-testing`, on both trees, as §10.16's "The build" has it: the revert
+   (`notes/plans/fixes/vm-296-unit-f-revert.patch`) named in LIVE STATUS, committed and pushed before it is applied;
+   "no revert is in flight" after the fix is back; the old `Products-reverted` replaced under §7's four conditions;
+   the quiet run file made again. The phone's own scheme is not needed for this turn and is not built. **You start
+   no build until the architect has passed you your place. The terms are §7's bullet for the seventh lead's
+   takeover: no build starts from 2:55 on 2026-12-25 until the architect says the quiet part is lifted.** Your
+   report at "built" is sent on as the turn's READY, so it has, in this order: the tip and `git status --short`; the
+   `** TEST BUILD SUCCEEDED **` lines with their times; the hashes of the app's code library and of the UI test
+   bundle in both folders (the UI test bundle is the same in both; the app's library differs between the trees);
+   the `grep` on the run files; the tests counted from the built bundles. Then the two turns' commands, under
+   "#### The untimed turn, in order" and "#### The timed turn, in order", each with its minutes.
+3. **Under a claim, when you are resumed with the claim's end.** The architect takes the claim and you never claim.
+   Boot, quiet `intelligencetasksd`, settle five minutes, run through `Tools/hosted-run` as written, shut the
+   device down, release, note the time from `date`. In the timed turn nothing timed starts without its go file
+   (§10.7). An outcome other than the expected one is the result, never a reason for a second run. Never past the
+   claim's end. After the release, with no stage needed: the readings under "#### The control's readings" in your
+   section, every printed line and the frame table in files beside this record, the clips in the gitignored
+   `notes/plans/vm-296-screens/`. Simulator times are never written as her phone's.
+
+**The checkpoint rules, restated.** Commit per coherent piece and push after every commit (the pre-push guard runs
+on each; a refusal is fixed in the commit, never bypassed); a LIVE STATUS table from your first commit, flipped in
+the same commit as each piece, every unverified claim marked PENDING; waits in the foreground only; no subagent
+but one Sonnet lookup for an external fact; no commit trailer; never `git add -A`; the repo is public, so no
+commit, comment or record names a session, a tab or a private folder. Comments in code follow `CLAUDE.md`'s rule:
+what is true now and why, one pointer at most, no dates.
+
+**Report back** at each stop with the commit; at stop 1 with the proposal's items 1, 2, 5 and 7 in full and your
+own token count.
 
 ## 11. Ledger
 
