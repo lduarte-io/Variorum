@@ -2272,14 +2272,14 @@ Verified by the orchestrator, from git, the files, the built product and the tur
 **LIVE STATUS** (one line per piece; opened 2026-12-25 09:19)
 
 - Reading: DONE, in the brief's order. `notes/CastleRules.md` and `notes/OperationContracts.md` are read before piece 9.
-- Piece 1, the recorder: NOT-STARTED. The design: one object for each opening of a seeded note, held by the editor's model (`measuring`, unobserved, nil otherwise), so a hook is one read of it; events are values in memory; one file object with a serial utility queue makes the lines and writes them.
-- Piece 2, Record and the seeded notes: NOT-STARTED. A stored switch of the app's own; a small table by note id, empty until something fills it.
-- Piece 3, the listener, way 1: NOT-STARTED. Way 2 and its rig go. The ear makes each heard change on a copy of the page at once and keeps only a bounded account of it.
-- Piece 4, items 1 to 5, 7 and 8 of 6.2: NOT-STARTED.
-- Piece 5, the stops, both layers and both kinds: NOT-STARTED.
-- Piece 6, the file: NOT-STARTED.
-- Piece 7, what each change costs: NOT-STARTED.
-- Piece 8, from session B1a's closing notes: NOT-STARTED. The count of the editor's attribute writes rests on the hosted turn (PENDING).
+- Piece 1, the recorder: IN-PROGRESS (written 09:28, not compiled). `Measuring/MeasuringRecorder.swift`, one object for each opening of a seeded note, held by the editor's model (`measuring`, unobserved, nil otherwise), so a hook is one read of it; its events are values (`MeasuringEvents.swift`), and one file object with a serial utility queue makes the lines and writes them. Left: compile, test.
+- Piece 2, Record and the seeded notes: IN-PROGRESS (written 09:28, not compiled). `Measuring/MeasuringRecord.swift`: the stored switch (`VariorumMeasuringRecord`, off until set) and the table by note id, empty until something fills it. Left: compile, test.
+- Piece 3, the listener, way 1: IN-PROGRESS (written 09:28, not compiled). `MeasuringListening.swift` without way 2; put on in `attach(textView:)`, off as the leaving ends. The ear makes each heard change on a copy of the page at once and keeps a bounded account of it (`MeasuringPage.swift`). Left: the suite without way 2's rig, compile, test.
+- Piece 4, items 1 to 5, 7 and 8 of 6.2: IN-PROGRESS (written 09:28, not compiled). The hooks stand in the three editor files; the crossing count is `MeasuringCrossing.swift`. The three overrides about marked text are in `MobileEditorTextView.swift`, PENDING the comparison without them. Left: compile, test.
+- Piece 5, the stops, both layers and both kinds: IN-PROGRESS (written 09:28, not compiled). `MeasuringStop.passedHere` round the editor's five callbacks; the canary's handler set beside the first binding. Left: compile, test.
+- Piece 6, the file: IN-PROGRESS (written 09:28, not compiled). `MeasuringRecordFile.swift`, `MeasuringHeader.swift`. Left: compile, test.
+- Piece 7, what each change costs: IN-PROGRESS (written 09:28, not compiled). The change's whole time, the audit's and the record's own on its line, the median and largest of each in the visit's closing lines. Left: compile, test.
+- Piece 8, from session B1a's closing notes: IN-PROGRESS (written 09:28, not compiled). The listener hears the four attribute calls too and counts those made while a report is answered; it is one switch (`MeasuringRecord.Hearing.attributeWrites`), PENDING the hosted comparison.
 - Piece 9, the typed comparison in the app: NOT-STARTED. The last piece, after the rest is built, hosted-tested and pushed.
 - The hosted tests, the build, the hosted turn's script: NOT-STARTED.
 

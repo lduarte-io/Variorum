@@ -69,6 +69,10 @@ nonisolated final class MeasuringFence: URLProtocol {
             } else {
                 MeasuringLog.shout("fence: NOT UP; the launch's own check was not refused by it")
             }
+            // Every header carries both of the fence's numbers, so a launch that records has its header from here on.
+            await MainActor.run {
+                if MeasuringRecord.shared.isOn { MeasuringRecord.shared.writeHeader() }
+            }
         }
     }
 

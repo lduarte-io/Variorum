@@ -1138,6 +1138,34 @@ final class MobileEditorTextView: UITextView {
         canary.checkpoint(self, context: "after mutation")
     }
 
+    #if MEASURING_BUILD
+    // MARK: Marked text, written down (VM-297)
+
+    // The three calls the input system makes about marked text, each noted and then made as it was asked. That their
+    // being overridden changes nothing UIKit does is what `MeasuringRecorderTests` holds.
+
+    override func setMarkedText(_ markedText: String?, selectedRange: NSRange) {
+        let measuring = editorModel?.measuring
+        measuring?.markCallBegins("setMarkedText", markedText ?? "", selected: selectedRange)
+        super.setMarkedText(markedText, selectedRange: selectedRange)
+        measuring?.markCallEnded()
+    }
+
+    override func setAttributedMarkedText(_ markedText: NSAttributedString?, selectedRange: NSRange) {
+        let measuring = editorModel?.measuring
+        measuring?.markCallBegins("setAttributedMarkedText", markedText?.string ?? "", selected: selectedRange)
+        super.setAttributedMarkedText(markedText, selectedRange: selectedRange)
+        measuring?.markCallEnded()
+    }
+
+    override func unmarkText() {
+        let measuring = editorModel?.measuring
+        measuring?.markCallBegins("unmarkText", nil, selected: nil)
+        super.unmarkText()
+        measuring?.markCallEnded()
+    }
+    #endif
+
     // MARK: Paste
 
     override func paste(_ sender: Any?) {

@@ -49,6 +49,7 @@ enum MeasuringStart {
         guard AppBootstrap.Launch.thisProcess == .app else { return AppBootstrap() }
         MeasuringFence.checkItself()
         MeasuringMark.putUp()
+        MeasuringRecord.shared.watchTheAppLeave()
         let storeURL: URL
         do {
             storeURL = try AppDatabase.defaultStoreURL(variant: .dev)

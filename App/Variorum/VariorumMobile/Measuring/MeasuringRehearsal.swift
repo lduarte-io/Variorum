@@ -214,7 +214,7 @@ enum MeasuringRehearsal {
             }
             MeasuringLog.say("note: made")
         } catch {
-            MeasuringLog.shout("note: could not be made or read (\(error))")
+            MeasuringLog.shout("note: could not be made or read")
         }
     }
 

@@ -1,0 +1,221 @@
+//
+//  MeasuringRecord.swift
+//  VariorumMobile
+//
+//  VM-297 — THE RECORD: WHETHER IT IS ON, WHICH NOTES IT IS OF, AND WHO WRITES IT.
+//  This file is compiled into the measuring build only (`MEASURING_BUILD`, the
+//  phone target's Debug configuration on the measuring branch).
+//
+//  · RECORD is a stored switch of this app's own: off at install, and then as it
+//    was left, across a relaunch (D-10, B-6). It takes effect at the next opening
+//    of a note.
+//  · THE SEEDED NOTES are the ones this build made and may write about. A note that
+//    is not in the table gets no recorder and no listener, and nothing of it is
+//    written.
+//  · THE RECORDER of one opening (`MeasuringRecorder`) is made here and held by that
+//    note's editor.
+//
+//  In a test runner's host the app's own record has an empty table, so no editor of
+//  a suite's is recorded; a suite that wants one binds a record of its own.
+//  (`notes/plans/vm-297-phone-editor-measuring-build.md`, P1, P2 and P8.)
+//
+
+#if MEASURING_BUILD
+
+import UIKit
+import VariorumCore
+
+/// A note this build made, and what for.
+nonisolated struct MeasuringSeededNote: Codable, Equatable, Sendable {
+    /// The row it serves, as the sitting names it: "1c · 3".
+    let row: String
+    /// The word that tells this copy from the others.
+    let marker: String
+    /// The probe it was made for, by its name; nil for none.
+    var probe: String?
+}
+
+/// "Is this note seeded, and for what?" Empty until something fills it.
+@MainActor
+struct MeasuringSeeds {
+    private(set) var notes: [String: MeasuringSeededNote] = [:]
+
+    subscript(postID: String) -> MeasuringSeededNote? { notes[postID] }
+
+    mutating func add(_ note: MeasuringSeededNote, postID: String) { notes[postID] = note }
+    mutating func removeAll() { notes = [:] }
+}
+
+@MainActor
+final class MeasuringRecord {
+    /// The app's own.
+    static let shared = MeasuringRecord(
+        defaults: .standard,
+        file: MeasuringRecordFile(url: FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
+            .appendingPathComponent("measuring-record.txt")))
+
+    /// TESTS ONLY, never bound in the app: a suite's own record, seen by its task and by nothing running beside it.
+    @TaskLocal static var inATest: MeasuringRecord?
+
+    static var current: MeasuringRecord { inATest ?? shared }
+
+    /// What is listened to beside the replacements. Each is a call of a system object's that this build hears, so each
+    /// has its own test that hearing it changes nothing (`MeasuringRecorderTests`).
+    struct Hearing: Equatable {
+        /// The storage's calls that write attributes: how the editor's own writes are counted.
+        var attributeWrites = true
+        /// The text view's three calls about marked text. Without them the names of the attributes a replacement wears
+        /// are kept instead.
+        var marks = true
+    }
+
+    var seeds = MeasuringSeeds()
+    let file: MeasuringRecordFile
+    let hearing: Hearing
+    let clock: () -> UInt64
+    let calendar: () -> Date
+    private let defaults: UserDefaults
+    private var visits = 0
+    private var headerIsWritten = false
+    private var background: (any NSObjectProtocol)?
+
+    private struct Open {
+        weak var recorder: MeasuringRecorder?
+    }
+    private var open: [Open] = []
+
+    private struct Unrecorded {
+        weak var model: MobileEditorViewModel?
+        let note: MeasuringSeededNote
+    }
+    /// Seeded notes that were opened while Record was off.
+    private var unrecorded: [Unrecorded] = []
+
+    init(
+        defaults: UserDefaults, file: MeasuringRecordFile, hearing: Hearing = Hearing(),
+        clock: @escaping () -> UInt64 = MeasuringClock.now, calendar: @escaping () -> Date = { Date() }
+    ) {
+        self.defaults = defaults
+        self.file = file
+        self.hearing = hearing
+        self.clock = clock
+        self.calendar = calendar
+    }
+
+    // MARK: Record
+
+    static let recordKey = "VariorumMeasuringRecord"
+
+    /// A launch argument of the same name (`-VariorumMeasuringRecord YES`) stands over the stored answer for that launch.
+    var isOn: Bool {
+        get { defaults.bool(forKey: Self.recordKey) }
+        set {
+            defaults.set(newValue, forKey: Self.recordKey)
+            guard newValue else { return }
+            for one in unrecorded where one.model?.textView?.window != nil {
+                writeHeader()
+                file.append(MeasuringEntry(at: nil, event: .lines(
+                    ["== row \(one.note.row) · marker \(one.note.marker) · opened before Record was on: nothing of it is here =="])))
+            }
+            unrecorded = []
+        }
+    }
+
+    // MARK: A launch
+
+    /// Called once in the app's own process, at its start: what is pending is written as the app leaves the screen.
+    func watchTheAppLeave() {
+        guard background == nil else { return }
+        background = NotificationCenter.default.addObserver(
+            forName: UIApplication.didEnterBackgroundNotification, object: nil, queue: nil
+        ) { [file] _ in file.flush(waiting: true) }
+    }
+
+    /// The header of this launch, once, before anything else of it: at the start when Record is on, else at the first
+    /// opening it records.
+    func writeHeader() {
+        guard !headerIsWritten else { return }
+        headerIsWritten = true
+        file.append(MeasuringEntry(at: nil, event: .lines(MeasuringHeader.lines(record: self))))
+    }
+
+    // MARK: A visit
+
+    /// The recorder of this opening of the note, or nil: Record is off, or the build did not seed the note.
+    func begin(for model: MobileEditorViewModel, in textView: MobileEditorTextView) -> MeasuringRecorder? {
+        model.measuring?.end(why: "the note was given another page")
+        guard let note = seeds[model.postID] else { return nil }
+        guard isOn else {
+            unrecorded.removeAll { $0.model == nil || $0.model === model }
+            unrecorded.append(Unrecorded(model: model, note: note))
+            return nil
+        }
+        writeHeader()
+        visits += 1
+        let recorder = MeasuringRecorder(of: model, in: textView, note: note, visit: visits, record: self)
+        open.removeAll { $0.recorder == nil }
+        open.append(Open(recorder: recorder))
+        return recorder
+    }
+
+    func ended(_ recorder: MeasuringRecorder) {
+        open.removeAll { $0.recorder == nil || $0.recorder === recorder }
+    }
+
+    // MARK: A stop
+
+    /// Writes a stop into the visit it stands in, before the stop is passed: the one that is answering a question or a
+    /// report, else every open one, since the stop's handler is not told whose it is.
+    func stopped(_ kind: MeasuringStopped.Kind, at place: String) {
+        let recorders = open.compactMap(\.recorder)
+        let answering = recorders.filter(\.isAnswering)
+        for recorder in answering.isEmpty ? recorders : answering {
+            recorder.stopped(kind, at: place, openVisits: recorders.count)
+        }
+        if !recorders.isEmpty { file.flush(waiting: true) }
+    }
+
+    /// The same for the fallback canary, which knows its view: the visits whose page it is.
+    func fellBack(_ place: String) {
+        let recorders = open.compactMap(\.recorder).filter(\.hasFallenBack)
+        for recorder in recorders { recorder.stopped(.fallback, at: place, openVisits: recorders.count) }
+        if !recorders.isEmpty { file.flush(waiting: true) }
+    }
+
+    // MARK: An export
+
+    /// The record as one text: a header of the moment with the whole file's totals, then the file.
+    func export() -> String {
+        let written = file.contents()
+        return (MeasuringHeader.exportLines(record: self, totals: Self.totals(of: written)) + ["", written])
+            .joined(separator: "\n")
+    }
+
+    struct Totals: Equatable {
+        var opened = 0
+        var ended = 0
+        var bindingMisses = 0
+        var bindingReads = 0
+        /// Stops passed and fallbacks, together.
+        var stops = 0
+    }
+
+    /// Added up from the file's own lines, so that a relaunch in the middle of a sitting loses none of it. A visit that
+    /// never closed (the app ended in it) has no closing lines: `opened` less `ended` says how many.
+    static func totals(of written: String) -> Totals {
+        var totals = Totals()
+        for line in written.split(separator: "\n") {
+            if line.hasPrefix("== visit ") { totals.opened += 1 }
+            if line.hasPrefix("== end of visit ") { totals.ended += 1 }
+            if line.firstMatch(of: /^ *[0-9.]+ STOP /) != nil { totals.stops += 1 }
+            if let found = line.firstMatch(of: /the first binding did not reach (\d+) of (\d+) questions and reports/),
+               line.hasPrefix("  questions ") {
+                totals.bindingMisses += Int(found.1) ?? 0
+                totals.bindingReads += Int(found.2) ?? 0
+            }
+        }
+        return totals
+    }
+}
+
+#endif

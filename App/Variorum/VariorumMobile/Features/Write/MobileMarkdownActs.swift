@@ -38,6 +38,12 @@ enum MobileMarkdownActs {
     static func gateAllows(
         _ textView: UITextView, range: NSRange, replacement: String
     ) -> Bool {
+        #if MEASURING_BUILD
+        // VM-297: the record says who asked, and this question is the app's own.
+        let measuring = (textView as? MobileEditorTextView)?.editorModel?.measuring
+        measuring?.theAppAsks()
+        defer { measuring?.theAppHasAsked() }
+        #endif
         guard let delegate = textView.delegate,
               let answer = delegate.textView?(
                   textView, shouldChangeTextIn: range, replacementText: replacement)

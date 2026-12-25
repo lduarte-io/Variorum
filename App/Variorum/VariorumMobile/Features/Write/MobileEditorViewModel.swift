@@ -146,6 +146,11 @@ final class MobileEditorViewModel {
     /// the walk tests' bare views — gets the SAME police with no wiring to
     /// forget. `UITextView.delegate` is weak; this is the strong home.
     @ObservationIgnored private var gateDelegate: MobileEditorGateDelegate?
+    #if MEASURING_BUILD
+    /// VM-297: what writes this opening's record, while Record is on and the note is one the measuring build seeded; nil
+    /// otherwise, so each hook costs one read of it. Nothing of the editor reads it.
+    @ObservationIgnored var measuring: MeasuringRecorder?
+    #endif
     @ObservationIgnored private var ledger = EditorSurfaceLedger()
     /// The gate's approved edit, BOUND to what it approved (`ArmedEdit`'s
     /// doc comment carries the whole mechanism) — never a bare verdict with
@@ -390,6 +395,9 @@ final class MobileEditorViewModel {
         // lost that race. Nothing in `finish()` touches the canary, so first
         // is free. (`MobileFallbackCanary.deinit` closes the same class from
         // the other end, for every path that never reaches a teardown.)
+        #if MEASURING_BUILD
+        measuring?.leaving()
+        #endif
         textView?.disarmCanary()
         afterDisarm()
         // A gesture the gate refused so a compound could reproduce it
@@ -414,6 +422,10 @@ final class MobileEditorViewModel {
             autosave.stopObserving(autosaveToken)
             self.autosaveToken = nil
         }
+        #if MEASURING_BUILD
+        // The leaving's last act: the listener comes off. A page shown again meanwhile keeps its recorder.
+        if measuring?.left() == true { measuring = nil }
+        #endif
     }
 
     // MARK: - Liveness (the authority's face on the VM)
@@ -542,6 +554,10 @@ final class MobileEditorViewModel {
         // The page's place reaches the session memory as the surface
         // leaves its window (the one moment its layout still answers).
         textView.onLeavingWindow = { [weak self] place in self?.rememberPlace(place) }
+        #if MEASURING_BUILD
+        // Before the canary's first look and the first render, so both are in the record of a note that has one.
+        measuring = MeasuringRecord.current.begin(for: self, in: textView)
+        #endif
         textView.armCanary()
         attach(storage: textView.textStorage)
         // The takes chrome (badge/gutter/marker/pill) + the swipe-peek
@@ -665,6 +681,10 @@ final class MobileEditorViewModel {
     /// **The authoritative first load is the LIVE observation's first
     /// value** (`loadLive`): one whole-note read per open.
     func arrive(focus: Bool) async {
+        #if MEASURING_BUILD
+        // A page shown again after its leaving is a visit of its own.
+        if measuring == nil, let textView { measuring = MeasuringRecord.current.begin(for: self, in: textView) }
+        #endif
         await loadLive()
         if let place = placeMemory?.place(for: postID) {
             textView?.restore(place)
@@ -2151,6 +2171,9 @@ final class MobileEditorViewModel {
             // E1 — recorded so nothing that reaches storage is invisible to
             // the experiment (a pure append).
             MobileEditTrace.suppressedReport(editedRange: editedRange, delta: delta)
+            #if MEASURING_BUILD
+            measuring?.theAppWrote()
+            #endif
             return
         }
         // THE BINDING: the gate's answer is consumed ONLY while it still describes the edit
@@ -2211,6 +2234,9 @@ final class MobileEditorViewModel {
                     && Self.refuses(fallbackVerdict(
                         editedRange: editedRange, delta: delta, changedCharacters: nil))
             })
+        #if MEASURING_BUILD
+        measuring?.routed(verdict, boundToTheQuestion: bound != nil, fromTheFirstReport: changedCharacters != nil)
+        #endif
         switch verdict {
         case .block(let i):
             // The mutators REFUSE rather than trap (BlockRangeIndex's
@@ -2302,7 +2328,13 @@ final class MobileEditorViewModel {
                 storage, range: editedRange, base: MobileEditorStyle.baseFont,
                 palette: MobileEditorStyle.markdownPalette)
         }
+        #if MEASURING_BUILD
+        measuring?.auditBegins()
+        #endif
         auditIdentityProjection()
+        #if MEASURING_BUILD
+        measuring?.auditEnded()
+        #endif
         textView?.canaryCheckpointAfterMutation()
         // Badge/gutter/marker geometry follows every character edit (the
         // overlay-geometry law — every input axis; equality-gated inside, so
@@ -2738,16 +2770,34 @@ final class MobileEditorGateDelegate: NSObject, UITextViewDelegate {
         replacementText text: String
     ) -> Bool {
         guard let model else { return true }
+        #if MEASURING_BUILD
+        // The question and its answer are written down round the editor's own call, and a Debug stop inside it is passed.
+        model.measuring?.asks(range, text, firstBindingReached: MeasuringStop.reachesHere)
+        let answer = MeasuringStop.passedHere {
+            model.shouldChangeText(
+                in: range,
+                replacement: text,
+                isPaste: (textView as? MobileEditorTextView)?.isPasting == true)
+        }
+        model.measuring?.answered(answer)
+        return answer
+        #else
         return model.shouldChangeText(
             in: range,
             replacement: text,
             isPaste: (textView as? MobileEditorTextView)?.isPasting == true)
+        #endif
     }
 
     /// The caret has landed (a tap, a keystroke's caret move, a
     /// programmatic placement) — the markdown face settles its honour of it.
     func textViewDidChangeSelection(_ textView: UITextView) {
+        #if MEASURING_BUILD
+        MeasuringStop.passedHere { model?.settleMarkdownCaret() }
+        model?.measuring?.selectionTold("the selection changed")
+        #else
         model?.settleMarkdownCaret()
+        #endif
     }
 
     /// A typed edit has landed. Settled here too so the honour never
@@ -2755,7 +2805,12 @@ final class MobileEditorGateDelegate: NSObject, UITextViewDelegate {
     /// edit's own (caret-blind) restyle — the second settle of a keystroke
     /// finds nothing changed and writes nothing.
     func textViewDidChange(_ textView: UITextView) {
+        #if MEASURING_BUILD
+        MeasuringStop.passedHere { model?.settleMarkdownCaret() }
+        model?.measuring?.selectionTold("the text changed")
+        #else
         model?.settleMarkdownCaret()
+        #endif
     }
 
     /// A reveal's animation has ended — the scroll authority's
@@ -2795,7 +2850,13 @@ final class MobileStorageObserver: NSObject, NSTextStorageDelegate {
         changeInLength delta: Int
     ) {
         MainActor.assumeIsolated {
+            #if MEASURING_BUILD
+            model?.measuring?.firstReport(
+                editedMask, editedRange, delta, firstBindingReached: MeasuringStop.reachesHere)
+            MeasuringStop.passedHere { capture.willProcess(editedMask, range: editedRange, delta: delta) }
+            #else
             capture.willProcess(editedMask, range: editedRange, delta: delta)
+            #endif
         }
     }
 
@@ -2812,8 +2873,20 @@ final class MobileStorageObserver: NSObject, NSTextStorageDelegate {
             // `storageDidEdit` or not) can neither read the value nor leave one
             // behind for a later report.
             let changed = capture.take(reportedRange: editedRange, delta: delta)
+            #if MEASURING_BUILD
+            let measuring = model?.measuring
+            measuring?.finalReport(
+                editedMask, editedRange, delta, firstBindingReached: MeasuringStop.reachesHere)
+            #endif
             guard editedMask.contains(.editedCharacters) else { return }
+            #if MEASURING_BUILD
+            MeasuringStop.passedHere {
+                model?.storageDidEdit(editedRange, changeInLength: delta, changedCharacters: changed)
+            }
+            measuring?.finalReportAnswered()
+            #else
             model?.storageDidEdit(editedRange, changeInLength: delta, changedCharacters: changed)
+            #endif
         }
     }
 }
