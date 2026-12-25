@@ -26,6 +26,9 @@ nonisolated enum PublishPreviewRule {
         case stay
     }
 
+    /// The page's address: it is given as text, with none of its own.
+    static let page = "about:blank"
+
     /// `pageOwed` is whether the app has just handed the web view a page that
     /// has not come up yet. Nothing but the app loads one, so the page's own
     /// address passes then and at no other moment.
@@ -35,8 +38,8 @@ nonisolated enum PublishPreviewRule {
         if inNewWindow { return openable(url).map(Answer.open) ?? .stay }
         guard inMainFrame, kind == .other || kind == .linkActivated, let address = url?.absoluteString
         else { return .stay }
-        if address == "about:blank" { return pageOwed ? .go : .stay }
-        return address.hasPrefix("about:blank#reading=") ? .go : .stay
+        if address == page { return pageOwed ? .go : .stay }
+        return address.hasPrefix("\(page)#reading=") ? .go : .stay
     }
 
     /// An `http` or `https` address, and no other kind.
@@ -110,7 +113,9 @@ final class PublishPreviewPane: NSObject, WKNavigationDelegate, WKUIDelegate {
             inMainFrame: action.targetFrame?.isMainFrame ?? false, pageOwed: pagesOwed > 0)
         switch answer {
         case .go:
-            if action.request.url?.fragment == nil { pagesOwed -= 1 }
+            // By the whole address: the `URL` a web view gives for a move inside
+            // `about:blank` has no `fragment`.
+            if action.request.url?.absoluteString == PublishPreviewRule.page { pagesOwed -= 1 }
             decisionHandler(.allow)
         case .open(let url):
             decisionHandler(.cancel)
