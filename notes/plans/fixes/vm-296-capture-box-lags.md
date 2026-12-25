@@ -3032,8 +3032,9 @@ below binds the build.
 
 *(The implementer's: LIVE STATUS first.)*
 
-**Not done at this stop, by the brief:** nothing is built, no test has run, no simulator was booted and no line of code has
-changed, the tests' own included. What follows is by reading: the code, and the evidence folders and pictures of the turns already
+**Not done at stop 2, by the brief:** the two tests are mended and the reading is written, and all of it is built on both trees; **no
+test has run, no simulator was booted and nothing was launched.** So every "GREEN" and every place of the caret below is what is
+expected, not what was read. The proposal is by reading: the code, and the evidence folders and pictures of the turns already
 run. SUSPECTED means reading cannot settle it.
 
 #### LIVE STATUS (the mend, implementer; opened 2026-12-24)
@@ -3044,7 +3045,7 @@ run. SUSPECTED means reading cannot settle it.
 | N2 · Piece 1: the words test mended, and the reading that tells the app from the test's tap | BUILT (`5eff48290`; compiled in N4), not run. The reading is `VariorumMobileUITests/MobileCaptureBoxCaretUITests.swift` |
 | N3 · Piece 2: her text size made to reach the shelf in `theOpenBoxFollowsHerBooksAndHerTextSize` | BUILT (`5eff48290`; compiled in N4), not run |
 | N4 · The four builds (both test schemes on both trees), the old `Products-reverted` replaced | BUILT 2026-12-24 on `5eff48290`'s test code, one at a time, one other build on the machine at each start, 48 GB free. *Today's tree* (the revert named in this table and pushed first, `c91ad12e9`): `TK2SpikeUITests` 21:58:15 to 21:58:33, `VariorumMobile` 21:58:33 to 21:58:47. *The fix, restored from its commit:* `TK2SpikeUITests` 21:58:52 to 21:59:06, `VariorumMobile` 21:59:06 to 21:59:13. Each `** TEST BUILD SUCCEEDED **`, exit 0, no warning in the three test files. The quiet run file was made again after each UI build. **`Products-reverted` now holds a different product under the old name:** the old one was removed first; the last turn's logs name its path as the command they ran, nothing reads from it, and the red runs' evidence folders stay (`f-old-hosted`, `f-old-rise`). The hashes, the run files' paths and the tests by count are under "The build" |
-| N5 · The stage turn | NOT STARTED. Its size and what is expected of each test are below |
+| N5 · The stage turn, by a fresh runner | NOT RUN. Its commands are under "The stage turn, in order"; 25 minutes asked, about 16 expected |
 
 No revert is in flight. (One was, 21:58:15 to 21:58:52 on 2026-12-24, for the first two builds.)
 
@@ -3233,6 +3234,155 @@ folders, as they are today.
    shelf reads and this target already uses. *The other arm* is closer to a device and may raise a real keyboard, which this suite must not.
 4. **The reading on the fix too** (1.8 minutes, in the 16). Recommended: yes, since only there does the box stand one line high with
    the caret in it, which is what parts (a) from (b).
+
+#### The build (stop 2: built, not tested, not walked)
+
+**What was written** (`5eff48290`, test code only; no line of the app and no existing suite):
+
+- **The words test** (`testHerWordsAndTheCaretStandThroughARise`): the same tap as on file; her words as before; the next letter gives
+  "xKept.", named as where today's box leaves the caret and not where a writer would want it, with its limit said in the comment. The
+  file's header is corrected.
+- **The reading** (`VariorumMobileUITests/MobileCaptureBoxCaretUITests.swift`, one test, `testWhereATapLeavesTheCaret`): the six taps.
+- **The text-size test** (`theOpenBoxFollowsHerBooksAndHerTextSize`): the size set in the environment (`SizedShelf`), a fresh list of
+  heights after it, the PREMISE, and the drawn height. Its comment says what it does not show.
+- **`vm-296-rise-frames.py`** gives the caret's x. On the last clip's 52 pictures its tops are what they were, each at x 32.0.
+
+**What differs from the proposal, and why**
+
+1. The reading's class has a file of its own, not the pin's, so that taking it off the branch is one deleted file.
+2. The tap that puts the caret back at the end before a fold is made only when the caret is not there already: a tap on a standing caret
+   opens the edit menu, which could take the next touch.
+3. Each tap's line carries its time instead of the words' end, which is the same number each time (x 135) and is in the file's comment.
+
+**How the pictures outlive a run that passes** (ruling 1). Each is an attachment with `lifetime = .keepAlways`. The run file's
+`keepNever` is for the system's own attachments only. **Shown on file:** `turn2-open` ran from the same quiet run file, passed, and its bundle
+gives back the one picture that test had kept the same way; so do the timelines of `f-new-clip`, which passed too. The command is
+`xcrun xcresulttool export attachments --path <evidence>/result.xcresult --output-path <folder>`, tried on that bundle with the renaming below.
+
+**The products**
+
+| First 16 of the SHA-256 | The fix (`Build/Products`) | Today's tree (`Products-reverted`) |
+|---|---|---|
+| `VariorumMobile.debug.dylib` (**the app's code**) | `9501451cef914b9c` | `6325aeb37d7a81d0` |
+| `VariorumMobile` (the 40 KB stub) | `fcb5e6268cd5f0ed` | `2f92ff2fc59dc0f9` |
+| `VariorumMobileTests` | `f8256ae8a7eca146` | `c5da7ae075769b8d` |
+| `VariorumMobileUITests` | `3adb6232ab312585` | `3adb6232ab312585` |
+
+- **Which is which:** the fix's library calls `boxMotion` once, today's never. Both libraries are, to the byte, the ones the last turn ran.
+- **The two hosted bundles differ in 332 bytes and hold the same tests:** their code, strings and constants (`__text`, `__cstring`, `__const`)
+  are identical; the link's own id is not. They were built from one commit.
+- **The run files:** in all three of `Products-reverted`, `Build/Products` 0 times and `/Users/` 0 times; every product by `__TESTROOT__`.
+- **The tests, counted from the built bundles, the same in both folders:** `MobileShelfOpeningTests` 8, `MobileCaptureBoxRiseUITests` 2,
+  `MobileCaptureBoxCaretUITests` 1. Eleven a tree.
+
+#### The stage turn, in order
+
+For a runner who has read §10.11's terms and halts, §7's bullet for the fifth lead's takeover, and this section. From `App/Variorum/` in
+this worktree. The claim is `vm-296-capture`, **25 minutes**, held already when you are resumed: you never claim. Nothing is timed, so no
+quiet window. **Everything is built; you build nothing, and no line of code changes in the turn.**
+
+**A, before the claim (reading only).** The tree clean; the products as built:
+
+```sh
+D=Debug-iphonesimulator/VariorumMobile.app/VariorumMobile.debug.dylib
+shasum -a 256 DerivedData/vm-296-s/{Build/Products,Products-reverted}/$D | cut -c1-16      # 9501451cef914b9c, then 6325aeb37d7a81d0
+ls -d DerivedData/vm-296-s-evidence/n-* 2>/dev/null     # "no matches found": hosted-run refuses a used folder
+```
+
+**B, under the claim.** Each step's shell begins with this block.
+
+```sh
+UDID=D52829FC-D5E7-41A9-BD01-44930EF9F03C;  DEST="platform=iOS Simulator,id=$UDID"
+NEW=DerivedData/vm-296-s/Build/Products;  OLD=DerivedData/vm-296-s/Products-reverted
+XM=VariorumMobile_VariorumMobile_iphonesimulator27.1-arm64.xctestrun
+XQ=TK2SpikeUITests_TK2SpikeUITests_iphonesimulator27.1-arm64-quiet.xctestrun
+E=DerivedData/vm-296-s-evidence;  SCREENS=../../notes/plans/vm-296-screens
+run() {   # <evidence> <at least> <run file> <suite>
+  ../../Tools/hosted-run --targeted --evidence $E/$1 --expect-at-least $2 \
+    -- xcodebuild test-without-building -xctestrun "$3" -destination "$DEST" -only-testing:$4; }
+caret() {   # <old|new> <products>: the reading, with the simulator's own recording beside it
+  xcrun simctl io "$UDID" recordVideo --codec=h264 --force $SCREENS/caret-$1.mp4 & REC=$!
+  sleep 2;  run n-$1-caret 1 $2/$XQ VariorumMobileUITests/MobileCaptureBoxCaretUITests
+  kill -INT $REC; wait $REC; }
+
+# 1 — boot, quiet the crash-looping daemon, arm accessibility, settle five minutes (5.6 min)
+xcrun simctl boot "$UDID" && xcrun simctl bootstatus "$UDID" -b
+xcrun simctl spawn "$UDID" launchctl disable system/com.apple.intelligencetasksd
+xcrun simctl spawn "$UDID" launchctl bootout system/com.apple.intelligencetasksd
+xcrun simctl spawn "$UDID" defaults write com.apple.Accessibility ApplicationAccessibilityEnabled -bool true
+sleep 150                  # twice, each in a call of its own if the shell cuts long ones short
+sleep 150; uptime
+
+# 2 — TODAY'S TREE (4.8 min): RED, RED, GREEN are the wanted answers
+run n-old-hosted 8 $OLD/$XM VariorumMobileTests/MobileShelfOpeningTests
+run n-old-rise 2 $OLD/$XQ VariorumMobileUITests/MobileCaptureBoxRiseUITests
+caret old $OLD
+
+# 3 — THE FIX (4.8 min): GREEN three times. Start the last line only with four minutes or more of the claim left
+run n-new-hosted 8 $NEW/$XM VariorumMobileTests/MobileShelfOpeningTests
+run n-new-rise 2 $NEW/$XQ VariorumMobileUITests/MobileCaptureBoxRiseUITests
+caret new $NEW
+
+# 4 — down (0.3 min), then the release, and its time noted
+xcrun simctl shutdown "$UDID"
+(cd ~/dev/variorum && Tools/stage release --who vm-296-capture); date
+```
+
+**The minutes:** 5.6 + 4.8 + 4.8 + 0.3 = 15.5, about 16 with the gaps, of 25. The rest is for halt 1.
+
+**What each test should say:** the table under "The stage turn proposed". In short, `n-old-hosted` 2 of 8 green (the mended text-size test and the
+caret at 7), `n-old-rise` 1 of 2 (the mended words test), everything else on the six runs green but the pin on today's tree, which is red.
+
+**Halts** (§10.11's 1 stands as written; its 2 to 5 are replaced by these):
+1. 0 tests executed: one fresh boot with its settle and one retry into a new folder (`…-b`), if ten minutes of the claim are left; else stop.
+2. The pin green on today's tree, or red there with another message than "THE RISE … handed 542, above the 248"; or red on the fix.
+3. One of the two mended tests red on either tree.
+4. An "INCONCLUSIVE" or a "PREMISE" line in any run.
+   For 2, 3 and 4: finish the run you are in, go on with the steps that are left if the time allows, change nothing, and say it first in the
+   report. For the pin red on the fix: finish the run, shut down, release, report.
+5. Short of time: the last line of step 3 is dropped, and nothing else.
+
+**C, after the release (no stage needed).** The first block of B again, then:
+
+```sh
+FIX=../../notes/plans/fixes
+grep -hE 'Test run with|Executed [0-9]+ test|VERDICT' $E/n-*/result.txt
+grep -h '|heights|' $E/n-old-rise/console.log;  echo ---;  grep -h '|heights|' $E/n-new-rise/console.log
+grep -hE 'THE RISE|THE WAY BACK|INCONCLUSIVE|PREMISE|xKept' $E/n-*-rise/console.log $E/n-*-caret/console.log
+grep -hE 'recorded an issue|failed after|passed after' $E/n-old-hosted/console.log $E/n-new-hosted/console.log
+grep -h '|ui|caret|' $E/n-old-caret/console.log;  echo ---;  grep -h '|ui|caret|' $E/n-new-caret/console.log
+grep -h 'VM296-TAP|' $E/n-*/console.log > $FIX/vm-296-mend-readings.txt
+
+for t in old new; do
+  # the twelve pictures of a run, by name, and each caret's place (a blink leaves "none" in one of a pair)
+  xcrun xcresulttool export attachments --path $E/n-$t-caret/result.xcresult --output-path $SCREENS/caret-$t-kept
+  python3 - $SCREENS/caret-$t-kept <<'PY'
+import json, os, re, sys
+out = sys.argv[1]
+for test in json.load(open(out + '/manifest.json')):
+    for a in test['attachments']:
+        if a['exportedFileName'].endswith('.png'):
+            name = re.sub(r'_\d+_[0-9A-F-]{36}', '', a['suggestedHumanReadableName'])
+            os.rename(f"{out}/{a['exportedFileName']}", f"{out}/{name}")
+PY
+  python3 $FIX/vm-296-rise-frames.py $SCREENS/caret-$t-kept
+  # the recording: every picture that differs from the one before it; then the first six of each time a caret comes
+  mkdir -p $SCREENS/caret-$t
+  ffmpeg -v info -y -i $SCREENS/caret-$t.mp4 -vf "mpdecimate=hi=256:lo=128:frac=0.001,showinfo" -fps_mode passthrough \
+    $SCREENS/caret-$t/%04d.png 2> $SCREENS/caret-$t/frames.log
+  python3 $FIX/vm-296-rise-frames.py $SCREENS/caret-$t > $SCREENS/caret-$t/measured.txt
+  echo "== $t"; awk -F'|' '{c=($3 ~ /none/)?0:1} c && gone>=15 {n=6; print "---"} {gone=c?0:gone+1} n-->0 {print}' $SCREENS/caret-$t/measured.txt
+done
+```
+
+- **In the last list** the first group is the launch's first tap, on an empty box; the four after it are taps 3 to 6. (Tried on the first turn's clip,
+  which has two taps: two groups.) If the groups do not come out as five, take the taps by the clock in their lines.
+- **What to write,** under "#### The mend's readings" at the end of this section, LIVE STATUS row N5 flipped in the same commit: each run's own
+  result line and `hosted-run`'s verdict; test by test on both trees; the heights; the two size numbers (434 and 464.57 are expected); then
+  the six taps in one table a tree: the finger, the caret's x in the kept picture **before the letter**, where the letter landed, and for taps 3 to 6 the
+  caret's x in the recording's **first** picture that shows it and whether it moves after. x 32 is the start, x 62 to 89 is "two", x 135 is the end.
+- **Then the verdict,** by the table "How the answer is read", in its words. It is a reading and not a judgment of the app: whose it is, and what
+  follows, is the architect's (§10.12's rulings 2 and 3).
 
 ## 11. Ledger
 
