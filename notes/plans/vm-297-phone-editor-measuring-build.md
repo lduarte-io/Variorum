@@ -1931,7 +1931,7 @@ The road HOLDS if every context in which a real fire site can run goes on. If on
 **LIVE STATUS** (one line per piece; opened 2026-12-24 19:43)
 
 - Reading: DONE, in the brief's order.
-- Piece 2, the stop bound from the measuring build's own entry: WRITTEN AND BUILT (2026-12-24 19:54), `Measuring/MeasuringStop.swift`, three lines round `@main` in `VariorumMobileApp.swift`, and `-MeasuringStop <place>` in `Measuring/MeasuringRehearsal.swift`. RAN ON A SIMULATOR (2026-12-24 20:03): the app goes on past the stop at each of the four places a real fire site was found to stand in, and ends at the two where none was ("Turn (c), results"). The handler tells the two kinds apart (`MeasuringStopTests`, turn 2). DONE.
+- Piece 2, the stop bound from the measuring build's own entry: WRITTEN AND BUILT (2026-12-24 19:54), `Measuring/MeasuringStop.swift`, two added lines round `@main` in `VariorumMobileApp.swift`, and `-MeasuringStop <place>` in `Measuring/MeasuringRehearsal.swift`. RAN ON A SIMULATOR (2026-12-24 20:03): the app goes on past the stop at each of the four places a real fire site was found to stand in, and ends at the two where none was ("Turn (c), results"). The handler tells the two kinds apart (`MeasuringStopTests`, turn 2). DONE.
 - Piece 1, the three-way run: WRITTEN AND BUILT (2026-12-24 19:54), `Measuring/MeasuringListening.swift` and the hosted suite `VariorumMobileTests/MeasuringListeningTests.swift`. RAN ON A SIMULATOR (2026-12-25 08:30): way 1 and way 2 are BOTH observers by the brief's two tests ("Turn (c), results: turn 2"). DONE; which one stays is not this session's to choose.
 - The build and the product read: DONE, below.
 - The scripts of the two turns: WRITTEN below. Both have run as written.
