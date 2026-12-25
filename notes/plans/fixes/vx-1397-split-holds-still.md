@@ -1536,10 +1536,42 @@ The replacement pin's last wait is now a reading and not a `#require`: a red say
 | Piece | State |
 |---|---|
 | Required reading | DONE (07:50) |
-| 0. `aCompareSheJumpedFarIntoWhileItWaitedOpensAFewRowsEarlier`: app or pin | IN PROGRESS: the trace. No mend before the look file's section 30 |
+| 0. `aCompareSheJumpedFarIntoWhileItWaitedOpensAFewRowsEarlier`: app or pin | TRACED: **the PIN's**, below. It reads panes the app has taken off the page. Nothing is mended before the look file's section 30 |
 | 1. The old pin's deletion (its condition is met: the look file, section 29) | NOT STARTED |
 | 2. `clean-4` | NOT STARTED: built once, on the tree that holds both the deletion and the ruled mend |
 | 3. The seven reverts of the second half | NOT STARTED |
+
+**Item 0, the trace: the PIN's fault, and the page she sees never moved.** `Page.top` takes the topmost `PaneTextView` whose frame lies on the page. It asks whether the pane is in a window and not whether anything hides it. A lazy column leaves the panes of rows it has taken off the page in the view tree, HIDDEN, where they last stood; so the pin named a pane that is not drawn. (`SplitShell.mainPage(in:)`, a few lines away, does leave out what is hidden.)
+
+*Shown in the third turn's rig*, whose readings are the app's to the tenth of a point, with the pin's rule beside the same rule over the panes nothing hides, and the page's pixels compared after each of four changes of pane (`probes/u1b-hidden-panes-probe.swift.txt`; the tally of 24 runs, 48 jumps):
+
+| | The pin's rule | What is drawn at the top | The page's pixels |
+|---|---|---|---|
+| jumped 1,811 while it waited | "B7 at 167.0" in 23 runs (with longer rests before the jump, "B31 at 283.5" in 11 of 12) | **B27 at 294.0** | the same after every change |
+| the same, later changes of pane | "B27 at 294.0", the length 9347, 9741, … | B27 at 294.0 | the same |
+| jumped 2,400 while active | "B39 at 269.5" (in other runs "B38 at 288.5", "B9 at 127.0") | **B36 at 312.0** | the same after every change |
+| the same, later changes | "B36 at 312.0", the length 8846, 9145, … | B36 at 312.0 | the same |
+
+(One run in 24 landed the 1,811 jump on B24, at a length of 10033, and stood there too.)
+
+- *Every reading the app has printed is in that table:* B31 and B7 while it waited, B27 at 294.0 once active; B39 (and B38, in `red-flip`) when left, B36 at 312.0 when back. In each pair the second is the drawn pane, and it was drawn all along. What changed between the two readings is that the column had let go of its hidden panes.
+- *Shown in the app itself, by a picture kept since batch 0:* at the large size, Compare scrolled by 900, the log says `top pane "A26 begins here, in plai" at -101.0` (`runs/part1.log`), and the window's picture of that same moment (`large-mode-Compare-1-active`) begins at A9 and ends at A19. No A26 is on it. *What is not shown in the app:* the two jumps themselves, which have no picture; for them the rig speaks.
+
+*Why it read "B7" once and "B31" twice.* The first page lays 17 or 18 rows at a pane's 24-pt start; the panes grow, the column places its rows again and hides all but the first two. The hidden panes keep the place they had while growing (B3 and B4 stand above the page's own start), except for a few that got their real place first: which ones differs from run to run (B3, B5, B9 or B7 in the rig). B7's real place is 1662, on the page after a jump to 1,811 and above everything the jump laid out. So it is a matter of moments and not of the board, and no wait makes it steady: the hidden panes stay until the column lets them go.
+
+*The brief's other questions.*
+
+- **What the third turn changed in the order of waits: nothing on this road.** `.jump` goes straight to `SplitShell.scroll(page, by:)`, the call the pin made before, with the same rest of 1.2 s before the reading.
+- **Had the waiting board drawn the rows the jump landed among? Yes:** in the rig they are drawn by the first turn after the jump (about 90 ms), and nothing on the page changes in the rest of the 1.2 s.
+- **Can she make this act?** Not on a waiting pane: a press on its scroller makes the pane the active one before the scroll. On the active pane she can, and the page stands.
+
+*What this takes with it; for the architect.*
+
+1. **The third turn's trace of red 2 is wrong**, and the ruling on it rests on it (the look file, section 26, item 4): there is no "placed again three or four rows off". Both stepped pins and both known-issue marks were built for a misreading. VX-1469 as filed describes a movement that nothing has shown.
+2. *Its open question is answered:* `aWaitingPaneShowsItsOwnModeWhereSheLeftIt` stayed green because both its readings name the same hidden pane; the column lets them go at a later change.
+3. **The same reader serves batch 0's mode pins and `SplitWaitingPlaceTests`,** in every mode that draws its words in panes (Takes, Lenses, Compare). A green there after a jump may compare one hidden pane with itself. Mended, each compares what is drawn. That they stay green is a PREDICTION. Under `flip-off` they are still red: the page is back at offset 0.
+
+*The mend proposed (not built).* (a) `SplitFocusStabilityTests.swift`, `SplitModeStabilityTests.Page.init`: the topmost pane is chosen among those nothing hides, `!view.isHiddenOrHasHiddenAncestor` in its guard. It waits for nothing. This is batch 0's file, so it needs the word. (b) The two marks then come off, because the page stands and a mark that records nothing fails: the two jump tests stay as plain pins of the same act under names that say what they now ask, and `firstBlock` and `stands(aFewRowsBefore:)`, which only the marks used, go. The stepped scroll may stay as it is.
 
 ## THE ARCHITECT'S RULING on Batch 0's proposal (2026-12-24 — the gate closes; build shape B)
 

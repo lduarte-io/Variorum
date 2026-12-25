@@ -1,0 +1,53 @@
+// Which pane a pin finds at the top of Compare's page after one jump, and which one is drawn there: the pin's own rule
+// (`SplitModeStabilityTests.Page.top`) beside the same rule over the panes nothing hides, and the page's pixels compared,
+// through four changes of pane. The views are those of `u1b-compare-column-probe.swift.txt`; this is only what drives them:
+//   (sed '/^let app = /,$d' u1b-compare-column-probe.swift.txt; cat u1b-hidden-panes-probe.swift.txt) > p.swift
+//   swiftc -Onone p.swift -o p && ./p 24
+// Off screen, never shown, activation prohibited.
+@MainActor func scroller(_ h: NSView) -> NSScrollView { views(NSScrollView.self, h).max(by: { ($0.documentView?.frame.height ?? 0) < ($1.documentView?.frame.height ?? 0) })! }
+// The topmost pane by the pin's own rule (`SplitModeStabilityTests.Page.top`), and by the same rule over the panes nothing hides.
+@MainActor func top(_ h: NSView, shownOnly: Bool) -> String {
+    let s = scroller(h), shown = s.convert(s.bounds, to: h)
+    let t = views(Pane.self, s).filter { $0.window != nil && !(shownOnly && $0.isHiddenOrHasHiddenAncestor) }
+        .map { ($0, $0.convert($0.bounds, to: h)) }
+        .filter { $0.1.maxY > shown.minY + 1 && $0.1.minY < shown.maxY }
+        .min { ($0.1.minY, $0.1.minX) < ($1.1.minY, $1.1.minX) }
+    return t.map { "\($0.0.string.prefix(3).trimmingCharacters(in: .whitespaces)) at \(String(format: "%.1f", $0.1.minY))" } ?? "none"
+}
+@MainActor func pixels(_ h: NSView) -> Data {
+    let s = scroller(h), r = s.convert(s.bounds, to: h)
+    let rep = h.bitmapImageRepForCachingDisplay(in: r)!; h.cacheDisplay(in: r, to: rep); return rep.tiffRepresentation!
+}
+@MainActor func say(_ h: NSView) -> String {
+    let s = scroller(h)
+    return String(format: "offset %.0f of %.0f", s.contentView.bounds.minY, s.documentView!.frame.height) + " · the pin's rule \(top(h, shownOnly: false)) · nothing hidden counted \(top(h, shownOnly: true))"
+}
+let app = NSApplication.shared
+app.setActivationPolicy(.prohibited)
+app.finishLaunching()
+let runs = Int(CommandLine.arguments.dropFirst().first ?? "3") ?? 3
+Task { @MainActor in
+    var told: [String: Int] = [:]
+    for _ in 1...runs { for whileWaiting in [true, false] {
+        let shell = Shell()
+        let w = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 1098, height: 872), styleMask: [.titled], backing: .buffered, defer: false)
+        w.isReleasedWhenClosed = false
+        let h = NSHostingView(rootView: Shell2Root(shell: shell)); h.frame = NSRect(x: 0, y: 0, width: 1098, height: 872); w.contentView = h
+        await rest(w, h, 0.8)
+        if whileWaiting { shell.active = 0; await rest(w, h, 0.4) }
+        let s = scroller(h), c = s.contentView
+        c.scroll(to: NSPoint(x: 0, y: whileWaiting ? 1811 : 2400)); s.reflectScrolledClipView(c)
+        await rest(w, h, 0.6)
+        let drawn = pixels(h)
+        var line = "\(whileWaiting ? "jumped 1811 while it waited" : "jumped 2400 while active   "): \(say(h))"
+        for _ in 1...4 {
+            shell.active = 1 - shell.active; await rest(w, h, 0.5)
+            line += "\n      \(shell.active == 1 ? "B live   " : "B waiting") \(say(h)) · pixels \(drawn == pixels(h) ? "the same" : "DIFFER")"
+        }
+        told[line, default: 0] += 1
+        w.close()
+    } }
+    for (line, times) in told.sorted(by: { ($0.key, $0.value) < ($1.key, $1.value) }) { print("\(times) x  \(line)") }
+    exit(0)
+}
+app.run()
