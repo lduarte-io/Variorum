@@ -1527,6 +1527,20 @@ The replacement pin's last wait is now a reading and not a `#require`: a red say
 - **Batch 0's other mode pin, `aWaitingPaneShowsItsOwnModeWhereSheLeftIt`, stays unedited (the orchestrator's word):** it still scrolls in one jump, its laptop Compare case could meet VX-1469, and a red there is read against that ticket by its own message and traced before anything is changed. *Why it has stayed green:* it reads the page once, after the change that makes Compare's pane WAIT, and in both kept logs the page stood through that one ("2400.0 of 8538.0 … B39 … at 269.5", active and waiting alike); the two reds were read after a change that made the pane LIVE. Why the one places the rows again and the other does not is NOT KNOWN: in the rig starting to wait moved the page too, in some runs.
 - "Older than the flip" is measured in the rig alone; that one pane meets it on today's code is READ.
 
+#### Fourth turn (2026-12-25, opened 07:39; the one red traced first, then the old pin's deletion and the second half of the reverts; implementer: Opus)
+
+**LIVE STATUS**
+
+*Nothing of this turn has run: no test, no app. What is said of a run is a prediction. No revert is in the tree.*
+
+| Piece | State |
+|---|---|
+| Required reading | DONE (07:50) |
+| 0. `aCompareSheJumpedFarIntoWhileItWaitedOpensAFewRowsEarlier`: app or pin | IN PROGRESS: the trace. No mend before the look file's section 30 |
+| 1. The old pin's deletion (its condition is met: the look file, section 29) | NOT STARTED |
+| 2. `clean-4` | NOT STARTED: built once, on the tree that holds both the deletion and the ruled mend |
+| 3. The seven reverts of the second half | NOT STARTED |
+
 ## THE ARCHITECT'S RULING on Batch 0's proposal (2026-12-24 — the gate closes; build shape B)
 
 **Ruled: shape B, for the split, in the key window.** Each pane keeps the surface it holds; what moves when she changes panes is which one is live. Batch 0 is ACCEPTED: its pins state the wanted behaviour, its trace was confirmed by its own run except where it says otherwise, and it answered the objection on the record property by property.
